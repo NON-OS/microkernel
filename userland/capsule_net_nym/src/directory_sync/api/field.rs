@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! JSON field readers for node records: string, u64 (bare or quoted), a number inside
+//! a nested object, and a dotted-quad IPv4 that refuses host names.
+
 use alloc::vec::Vec;
 
 use crate::json::{find_key, read_string, read_u64};

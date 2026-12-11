@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_DESTINATION`: bind a session to the identity of an exit, encryption key and
+//! gateway (100-byte body); a second session holding a destination gets `E_BUSY`.
+
 use crate::protocol::{E_BAD_LEN, E_BUSY, E_NO_SESSION, E_OK, OP_SET_DESTINATION};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;

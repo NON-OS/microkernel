@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `prepare_built`: pad a message to whole packets and split it into at most 255
+//! fragments numbered from one.
+
 use alloc::vec::Vec;
 
 use super::fragment::{Fragment, MAX_FRAGMENTS};

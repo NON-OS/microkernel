@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The handlers for each net.nym IPC op and the gateway receive path.
+
 mod address;
 mod close;
 mod control;

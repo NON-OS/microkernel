@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install`: a signed `NYMD` version 1 directory, checked for length, validity window
+//! and issuer signature, parsed into nodes and stored as `Signed`.
+
 use super::clock;
 use super::directory::{DirectoryMeta, ParsedDirectory, Provenance};
 use super::layout;

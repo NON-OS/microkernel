@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `establish`: wait for the TCP connection, upgrade to WebSocket, register for a
+//! shared key when the gateway identity is known, then claim free bandwidth.
+
 use super::ws;
 use crate::protocol::E_GATEWAY_PROTO;
 use crate::state::{Gateway, Transport};

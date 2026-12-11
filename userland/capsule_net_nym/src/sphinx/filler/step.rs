@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `filler_step`: grow the filler by one slot and XOR in the last `i` slots of the hop
+//! keystream, refusing an accumulator of the wrong length.
+
 use super::FILLER_STEP_SIZE_INCREASE;
 use alloc::vec::Vec;
 

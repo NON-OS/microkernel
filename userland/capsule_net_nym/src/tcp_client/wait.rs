@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wait_established`: poll the connection state for up to 5 seconds; CLOSED after
+//! opening is refused (7), an unexpected state is 100 plus its code.
+
 use nonos_libc::{mk_uptime_ms, mk_yield};
 
 use super::state::{state, CLOSED, ESTABLISHED, SYN_RECEIVED, SYN_SENT};

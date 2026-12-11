@@ -14,8 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use alloc::vec::Vec;
+//! `parse`: expiry (u64), issuer, Ed25519 signature over expiry and payload, 136 to
+//! 1024 bytes; the material is BLAKE3 of the whole body.
+
 use crate::crypto::ed25519_verify::verify as ed25519_verify;
+use alloc::vec::Vec;
 
 use super::error::CredentialError;
 use super::types::StoredCredential;

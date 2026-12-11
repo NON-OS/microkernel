@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check`: a session opens only on a ready topology; missing gives `NoTopology`, any
+//! other state `StaleTopology`.
+
 use super::types::TableError;
 use crate::topology;
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SEND`: a payload of at most `MIX_PAYLOAD_MAX`, sent as Sphinx for a session
+//! with a destination, else as a credential-bound wire packet queued for output.
+
 use crate::packet;
 use crate::protocol::{
     E_AUTHORITY_MISSING, E_AUTHORITY_UNTRUSTED, E_BAD_LEN, E_CREDENTIAL_EXPIRED, E_CRYPTO,

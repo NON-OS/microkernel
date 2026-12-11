@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_u64` reads a decimal integer with overflow checks; `read_bytes` reads a JSON
+//! array of numbers 0 to 255.
+
 /// Read an unsigned integer starting at `at`.
 pub fn read_u64(text: &[u8], mut at: usize) -> Option<u64> {
     while at < text.len() && (text[at] as char).is_whitespace() {

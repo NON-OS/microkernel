@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_TOPOLOGY_STATUS`: a u32 status (0 missing to 4 untrusted authority), then the
+//! directory epoch and validity window, 28 bytes.
+
 use crate::protocol::{E_OK, OP_TOPOLOGY_STATUS};
 use crate::server::parse_req::Request;
 use crate::server::respond::respond;

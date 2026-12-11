@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `WsWire`: the handshake `Wire` over WebSocket frames, at most 8192 bytes each and a
+//! 5-second wait per reply.
+
 use super::wire::{HandshakeError, Wire};
 use crate::gateway_client::ws;
 use alloc::vec;

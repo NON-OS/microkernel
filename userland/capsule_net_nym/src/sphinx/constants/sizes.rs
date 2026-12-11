@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Derived Sphinx sizes, checked at compile time: 348-byte header, 2413-byte regular
+//! packet, 288-byte expanded secret; and the ack iv, fragment id and payload widths.
+
 use super::fields::*;
 
 /// What a forwarding hop is told: where to send it, the flag, the delay, the

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! X25519 through `x25519_public_into` and `x25519_shared_into`, returning
+//! `CryptoError::Ecdh` unless all 32 bytes come back.
+
 use nonos_libc::{x25519_public_into, x25519_shared_into};
 
 use super::types::CryptoError;

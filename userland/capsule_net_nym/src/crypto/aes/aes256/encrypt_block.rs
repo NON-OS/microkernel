@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aes256::encrypt_block`: 14 rounds over the shared AES-128 round steps, the last
+//! round without MixColumns, and its own `add_round_key`.
+
 use super::super::mix_columns::mix_columns;
 use super::super::shift_rows::shift_rows;
 use super::super::sub_bytes::sub_bytes;

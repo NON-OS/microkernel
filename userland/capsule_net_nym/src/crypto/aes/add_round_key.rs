@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aes128::add_round_key`: XOR four big-endian schedule words of one round into the
+//! column-major state.
+
 use super::types::{Aes128, BLOCK_BYTES};
 
 impl Aes128 {

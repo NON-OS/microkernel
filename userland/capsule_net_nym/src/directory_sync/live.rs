@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Nym API host, its pinned address, and the skimmed active-node paths for mixnodes,
+//! entry gateways and exit gateways, each fetched by role.
+
 use alloc::vec::Vec;
 
 use super::roles::fetch_role;

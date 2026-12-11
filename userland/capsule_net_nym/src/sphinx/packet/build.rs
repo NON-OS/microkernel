@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_packet`: build the header, pad the message to the regular payload width, and
+//! seal one LIONESS layer per hop.
+
 use super::types::SphinxPacket;
 use crate::crypto::types::CryptoError;
 use crate::sphinx::constants::VERSION_LENGTH;

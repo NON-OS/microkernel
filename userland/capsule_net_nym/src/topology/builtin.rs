@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install`: publish the compiled bootstrap mixnodes as an unsigned `Image` directory,
+//! three per layer with a 50 ms hop delay and no expiry.
+
 use alloc::vec::Vec;
 
 use super::directory::{DirectoryMeta, ParsedDirectory, Provenance};

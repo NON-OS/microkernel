@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: an ephemeral X25519 public key, version 1 and hop count, the hop blocks,
+//! then masks applied from the last hop back; keys are zeroed after.
+
 use super::types::{EPK_LEN, HOP_BYTES, PREFIX_LEN, ROUTE_HEADER_LEN};
 use super::{blocks, mask};
 use crate::crypto::{fill_random, x25519_public};

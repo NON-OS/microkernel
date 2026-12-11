@@ -14,7 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_idle_ms, ipc_call, slice::service::service_lookup_into, mk_uptime_ms};
+//! `wait_for_lease`: poll net.dhcp.client LEASE_STATUS op every 250 ms until the
+//! lease is bound, failing with code 25 after 30 seconds.
+
+use nonos_libc::{ipc_call, mk_idle_ms, mk_uptime_ms, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"net.dhcp.client";
 const MAGIC: u32 = 0x4E44_4843;

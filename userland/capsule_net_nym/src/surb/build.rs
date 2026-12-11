@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_surb`: a Sphinx header for a route home addressed to this client, the first
+//! hop address, the payload key seeds, and a random 16-byte reply key.
+
 use super::types::{ReplySurb, SURB_KEY_BYTES};
 use crate::crypto::random::fill_random;
 use crate::crypto::types::CryptoError;

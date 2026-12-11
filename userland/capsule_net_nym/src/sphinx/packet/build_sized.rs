@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_packet_sized`: `build_packet` with the payload padded to a given width, as
+//! acknowledgement packets need.
+
 use super::types::SphinxPacket;
 use crate::crypto::types::CryptoError;
 use crate::sphinx::constants::VERSION_LENGTH;

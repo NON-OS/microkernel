@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run_handshake`: send the init frame, read the gateway ephemeral and material,
+//! derive the shared key, finish, and wipe the key unless the gateway accepts it.
+
 use super::derive::derive_shared_key;
 use super::ephemeral::new_ephemeral;
 use super::finish::{finish, map_frame};

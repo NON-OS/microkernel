@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ready`: gather the sender tag, client identity, ack key, reply blocks and a route
+//! home before a message is built, refusing with the code of the missing piece.
+
 use alloc::vec::Vec;
 
 use crate::crypto::random::fill_random;

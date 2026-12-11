@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `route_seed`: BLAKE3 over key, credential, session id and flags, picking the route.
+
 use alloc::vec::Vec;
 
 use crate::crypto::{blake3, Key};

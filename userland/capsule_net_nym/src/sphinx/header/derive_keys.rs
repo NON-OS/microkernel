@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive_hop_keys`: the shared secret of each hop from X25519 of its key with the ephemeral
+//! scalar and every earlier blinding factor, then expanded.
+
 use crate::crypto::ecdh::x25519_shared;
 use crate::crypto::types::CryptoError;
 use crate::sphinx::keys::{expand_shared_secret, ExpandedSharedSecret};

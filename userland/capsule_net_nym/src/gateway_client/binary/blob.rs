@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `make_encrypted_blob`: kind byte, encrypted flag 1, a random 12-byte nonce, then the
+//! payload sealed with AES-256-GCM-SIV under the gateway shared key.
+
 use super::kinds::{HEADER_BYTES, NONCE_BYTES};
 use crate::crypto::gcm_siv::seal;
 use crate::crypto::random::fill_random;

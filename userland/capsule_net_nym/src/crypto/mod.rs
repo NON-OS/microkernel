@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Ciphers, hashes and key derivation net.nym uses, in-capsule or through libc calls.
+
 pub mod aes;
 pub mod blake2b;
 pub mod chacha20;

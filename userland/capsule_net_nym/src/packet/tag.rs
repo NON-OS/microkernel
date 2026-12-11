@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `compute`: the 32-byte replay tag, BLAKE3 over session id, flags, nonce and
+//! ciphertext.
+
 use alloc::vec::Vec;
 
 use crate::crypto::{blake3, Nonce};

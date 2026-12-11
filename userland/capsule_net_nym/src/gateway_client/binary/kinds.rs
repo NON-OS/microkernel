@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Binary gateway frame layout: kind 1 forwards a Sphinx packet, a 2-byte header, a
+//! 12-byte nonce.
+
 /// Forward a Sphinx packet to the mixnet.
 pub const KIND_FORWARD_SPHINX: u8 = 1;
 

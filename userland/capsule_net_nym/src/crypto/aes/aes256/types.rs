@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aes256` and its sizes (32-byte key, 14 rounds, 60 schedule words); `Drop` zeroes
+//! the round keys with volatile stores.
+
 pub const KEY_BYTES: usize = 32;
 pub(super) const ROUNDS: usize = 14;
 pub(super) const NK: usize = 8;

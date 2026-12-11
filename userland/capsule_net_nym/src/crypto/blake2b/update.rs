@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Blake2b::update`: fill the 128-byte buffer and compress a full one only once more
+//! input follows, so the final block keeps its last-block flag.
+
 use super::types::{Blake2b, BLOCK_BYTES};
 
 impl Blake2b {

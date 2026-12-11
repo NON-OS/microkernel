@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ctr64Be`: an `Aes128` cipher and a 16-byte counter block started at the given iv.
+
 use super::super::types::BLOCK_BYTES;
 use super::super::Aes128;
 

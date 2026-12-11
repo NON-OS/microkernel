@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `surb_bytes`: reply key, header, first hop address, then one payload key seed per
+//! hop, as the far end reads a reply block.
+
 use alloc::vec::Vec;
 
 use super::types::{ReplySurb, SURB_KEY_BYTES};

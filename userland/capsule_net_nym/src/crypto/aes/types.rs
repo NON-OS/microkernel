@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aes128` and its sizes (16-byte block and key, 10 rounds, 44 schedule words);
+//! `Drop` zeroes the round keys with volatile stores.
+
 pub const BLOCK_BYTES: usize = 16;
 pub const KEY_BYTES: usize = 16;
 pub(super) const ROUNDS: usize = 10;

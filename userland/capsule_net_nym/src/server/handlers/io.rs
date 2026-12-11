@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Little-endian u16, u32 and IPv4 readers at an offset in a request body, `E_BAD_LEN`
+//! when short.
+
 use crate::protocol::E_BAD_LEN;
 
 pub fn u16_at(body: &[u8], off: usize) -> Result<u16, u16> {

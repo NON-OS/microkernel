@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `seal_material`: Ed25519-sign own ephemeral those of then the gateway, and seal the
+//! signature with AES-256-GCM-SIV under the shared key and a random nonce.
+
 use super::material::Material;
 use super::sizes::{EPHEMERAL_BYTES, NONCE_BYTES, SIGNATURE_BYTES};
+use crate::crypto::ed25519::sign as ed25519_sign;
 use crate::crypto::gcm_siv::seal;
 use crate::crypto::random::fill_random;
 use crate::crypto::types::CryptoError;
-use crate::crypto::ed25519::sign as ed25519_sign;
 
 /// Sign both ephemeral keys with our identity and seal under the derived key.
 ///

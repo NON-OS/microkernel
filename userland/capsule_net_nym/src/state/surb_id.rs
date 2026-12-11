@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `create`: a random nonzero u32 SURB id not already held by the owner, with its
+//! 32-byte seed, in at most 8 tries.
+
 use super::surb_types::Surb;
 use crate::crypto::fill_random;
 

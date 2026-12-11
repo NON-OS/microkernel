@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hop_key`: HKDF-SHA256 with the credential as salt, the DH result as IKM, and info
+//! `NONOS-NYM-SPHINX-HOP-v1` plus seed and hop index.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

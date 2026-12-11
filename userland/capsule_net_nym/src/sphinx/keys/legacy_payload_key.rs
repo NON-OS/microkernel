@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExpandedSharedSecret::legacy_payload_key`: the v1 payload key, 192 bytes taken
+//! directly from the expansion.
+
 use super::super::constants::PAYLOAD_KEY_SIZE;
 use super::offsets::PAYLOAD_KEY_AT;
 use super::types::ExpandedSharedSecret;

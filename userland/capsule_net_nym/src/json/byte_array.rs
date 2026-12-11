@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `push_bytes`: bytes written as a JSON array of numbers, the serde form of `Vec<u8>`.
+
 use super::number::push_u64;
 use alloc::string::String;
 

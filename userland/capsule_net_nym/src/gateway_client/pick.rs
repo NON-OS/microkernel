@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pick`: choose a gateway from the directory list when it has entries, else from
+//! the compiled bootstrap list, at `(offset + index)` modulo its length.
+
 use crate::state::{
     bootstrap_gateway, directory_gateway, directory_gateway_count, Gateway, BOOTSTRAP_GATEWAYS,
 };

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ctr64Be::apply`: encrypt the counter block, XOR it into each 16-byte chunk, then
+//! bump the counter; the same call encrypts and decrypts.
+
 use super::super::types::BLOCK_BYTES;
 use super::types::Ctr64Be;
 

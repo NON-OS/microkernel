@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BOOTSTRAP_GATEWAYS`: five compiled entry gateways (IPv4, port 9000, Ed25519
+//! identity) and `bootstrap_gateway`, the WebSocket record for one.
+
 use super::gateway::{Gateway, Transport};
 
 /// A gateway IPv4 address and the port it takes client sessions on.

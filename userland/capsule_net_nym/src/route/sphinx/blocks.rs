@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `write`: per hop, X25519 with the packet key of the hop, derive the hop key, and write
+//! the hop block at `PREFIX_LEN + idx * HOP_BYTES`.
+
 use super::types::{HOP_BYTES, PREFIX_LEN, ROUTE_HEADER_LEN};
 use super::{hop, key};
 use crate::crypto::x25519_shared;

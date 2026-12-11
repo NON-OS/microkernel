@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `encode`: the wire packet, magic, version, flags, session, nonce, route header, the
+//! padded plaintext sealed with ChaCha20-Poly1305, and a BLAKE3 replay tag.
+
 use crate::crypto::{fill_random, seal, Key, Nonce};
 use crate::protocol::{MIX_PAYLOAD_MAX, NYM_PAYLOAD_BYTES, WIRE_PACKET_MAX};
 use crate::route;

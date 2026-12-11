@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `register`: run the registration handshake at protocol version 3 with the client
+//! identity, mapping any failure to `E_GATEWAY_PROTO`.
+
 use super::handshake::{run_handshake, Identity, WsWire};
 use crate::protocol::E_GATEWAY_PROTO;
 use crate::state::Gateway;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `xtime`: multiply a byte by x in GF(2^8), reducing by 0x1B without a branch.
+
 /// Multiply by x in GF(2^8). Branch-free so the reduction does not depend on
 /// the data byte.
 pub(crate) fn xtime(byte: u8) -> u8 {

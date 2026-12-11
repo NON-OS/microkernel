@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_CREATE_SURB`: for a held session and a valid credential, create a SURB with an
+//! optional u64 TTL and return its u32 id and 32-byte tag.
+
 use crate::protocol::{
     E_AUTHORITY_MISSING, E_AUTHORITY_UNTRUSTED, E_BAD_LEN, E_CREDENTIAL_EXPIRED, E_CRYPTO,
     E_NO_CREDENTIAL, E_NO_SESSION, E_OK, OP_CREATE_SURB,

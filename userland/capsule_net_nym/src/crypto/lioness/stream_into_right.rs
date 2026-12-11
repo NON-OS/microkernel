@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `stream_into_right`: ChaCha20 keyed with the round key XOR the left half, zero
+//! nonce, run over the right half; the derived key is wiped after.
+
 use super::super::chacha20::{ChaCha20, KEY_BYTES as STREAM_KEY_BYTES, NONCE_BYTES};
 use super::wipe::wipe;
 

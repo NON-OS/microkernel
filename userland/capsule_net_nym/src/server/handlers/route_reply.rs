@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `route_reply`: a pushed payload is an ack (by width), a reply fragment under one of
+//! the client reply-block keys, or forwarded; whole replies are delivered.
+
 use nonos_libc::mk_uptime_ms;
 use spin::Mutex;
 

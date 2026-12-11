@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Lioness::new`: slice the 192-byte key into k1 (32), k2 (64), k3 (32), k4 (64);
+//! `Drop` wipes all four.
+
 use super::super::chacha20::KEY_BYTES as STREAM_KEY_BYTES;
 use super::types::{Lioness, KEY_BYTES, MAC_KEY_BYTES};
 use super::wipe::wipe;

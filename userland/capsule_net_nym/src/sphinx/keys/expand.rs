@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `expand_shared_secret`: HKDF-SHA256 of the DH of one hop result into the 288-byte
+//! `ExpandedSharedSecret`, with the fixed info string and empty salt.
+
 use super::super::constants::{
     EXPANDED_SHARED_SECRET_HKDF_INFO, EXPANDED_SHARED_SECRET_HKDF_SALT,
     EXPANDED_SHARED_SECRET_LENGTH,

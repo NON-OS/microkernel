@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_COVER` (admin only): an empty body reads the cover profile, one byte sets it;
+//! the reply is the byte in force.
+
 use crate::protocol::{E_BAD_LEN, E_OK, E_PERM, OP_SET_COVER};
 use crate::server::authz::admin;
 use crate::server::parse_req::Request;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mul_x`: multiply a POLYVAL element by x modulo x^128 + x^127 + x^126 + x^121 + 1.
+
 /// Multiply by the indeterminate, reducing modulo
 /// x^128 + x^127 + x^126 + x^121 + 1.
 ///

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mix_columns`: each column multiplied by the AES matrix [2 3 1 1] over GF(2^8),
+//! built from `xtime`.
+
 use super::types::BLOCK_BYTES;
 use super::xtime::xtime;
 

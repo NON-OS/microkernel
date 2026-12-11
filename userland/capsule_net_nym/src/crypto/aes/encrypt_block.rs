@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aes128::encrypt_block`: the initial AddRoundKey, nine full rounds, then a final
+//! round of SubBytes, ShiftRows and AddRoundKey without MixColumns.
+
 use super::mix_columns::mix_columns;
 use super::shift_rows::shift_rows;
 use super::sub_bytes::sub_bytes;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Lioness::encrypt_block`: split at 32 bytes and run stream, MAC, stream, MAC with
+//! k1..k4; a block of 32 bytes or fewer is refused with `BlockTooShort`.
+
 use super::mac_into_left::mac_into_left;
 use super::stream_into_right::stream_into_right;
 use super::types::{BlockTooShort, Lioness, MAC_BYTES};

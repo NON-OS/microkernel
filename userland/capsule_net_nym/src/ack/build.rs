@@ -14,6 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_surb_ack`: the address of the first hop padded to `PADDED_ADDRESS_BYTES`, then a
+//! Sphinx packet of `ACK_PAYLOAD_SIZE` addressed back to this client with the encrypted
+//! fragment id as payload.
+
 use alloc::vec::Vec;
 
 use super::plaintext::ack_plaintext;

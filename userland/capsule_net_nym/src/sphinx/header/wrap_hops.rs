@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `wrap_forward_hops`: from the last hop back, each hop routing info names the next
+//! hop, its delay and MAC, is encrypted under its key, and gets a new MAC.
+
 use crate::crypto::types::CryptoError;
 use crate::sphinx::constants::{
     ENCRYPTED_ROUTING_INFO_SIZE, FORWARD_HOP_FLAG, HEADER_INTEGRITY_MAC_SIZE, VERSION_LENGTH,

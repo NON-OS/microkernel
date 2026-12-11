@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `TcpIo`: the `nonos_tls::Io` byte stream over a net.tcp stream, refusing reads and
+//! writes once its `Budget` is spent.
+
 use nonos_tls::{Io, SessionError};
 
 use super::budget::Budget;

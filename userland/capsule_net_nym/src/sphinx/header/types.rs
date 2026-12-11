@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SphinxHeader`: 32-byte ephemeral key, 16-byte integrity MAC, 300-byte routing info.
+
 use crate::sphinx::constants::{ENCRYPTED_ROUTING_INFO_SIZE, HEADER_INTEGRITY_MAC_SIZE};
 
 /// The 348-byte header: the ephemeral key of the sender, the MAC over the routing

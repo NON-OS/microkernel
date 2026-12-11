@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: the route header for a session, from a route seed, the topology route it
+//! picks, and `sphinx::build`.
+
 use super::{seed, sphinx};
 use crate::crypto::Key;
 use crate::packet::PacketError;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HKDF-Expand over HMAC-BLAKE3: at most 255 blocks of 32 bytes, counter from one,
+//! each block fed back, and every intermediate buffer wiped.
+
 use super::super::types::CryptoError;
 use super::super::wipe::wipe;
 use super::hmac::hmac_blake3;

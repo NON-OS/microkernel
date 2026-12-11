@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Blake2b` state (hash words, 128-byte buffer, 128-bit counter, output length);
+//! `Drop` zeroes the hash words and buffer with volatile stores.
+
 pub(super) const BLOCK_BYTES: usize = 128;
 
 pub struct Blake2b {

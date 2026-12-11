@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `respond`: write the 20-byte reply header (magic, version, op, errno, request id,
+//! length) and send it with its payload by `ipc_reply`.
+
 use nonos_libc::ipc_reply;
 
 use crate::protocol::MAGIC;

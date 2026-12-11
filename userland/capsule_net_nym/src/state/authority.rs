@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The installed 32-byte authority key (all-zero refused) and `trusted`, a
+//! constant-time comparison of an issuer against it.
+
 use spin::Mutex;
 
 static AUTHORITY: Mutex<Option<[u8; 32]>> = Mutex::new(None);

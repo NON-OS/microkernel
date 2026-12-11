@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_IDENTITY` (admin only): a 64-byte body of Ed25519 seed and public key,
+//! installed as the client identity, with the local seed copy wiped.
+
 use crate::protocol::{E_BAD_LEN, E_OK, E_PERM, OP_SET_IDENTITY};
 use crate::server::authz::admin;
 use crate::server::parse_req::Request;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The net.nym IPC serve loop, its idle ticks, the send queue and link state.
+
 mod authz;
 pub mod busy_gap;
 mod busy_ticks;

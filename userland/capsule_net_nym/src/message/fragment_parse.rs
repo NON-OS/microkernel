@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: read an unlinked fragment header, refusing a missing marker bit, a linked
+//! set, a zero total or position, or a position past the total.
+
 use super::fragment::{Fragment, SET_ID_MARKER, UNLINKED_HEADER_LEN};
 
 /// Read back a fragment header, returning it with the payload that followed.

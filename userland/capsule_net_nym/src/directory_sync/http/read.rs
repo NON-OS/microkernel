@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `response`: read an HTTP response of at most 16 KiB until its Content-Length is
+//! met, or the headers are done at an empty read, within 8 seconds.
+
 use alloc::vec::Vec;
 use nonos_libc::{mk_uptime_ms, mk_yield};
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AES-256-GCM-SIV `seal`: derive per-nonce keys, compute the tag over AAD and
+//! plaintext, encrypt with it as counter, and append the 16-byte tag.
+
 use super::ctr32::apply_ctr32;
 use super::derive_keys::derive_keys;
 use super::tag::compute_tag;

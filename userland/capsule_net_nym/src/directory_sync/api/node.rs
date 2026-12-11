@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_node`: one API object to a topology `Node`, dropping any record without a
+//! public IPv4, valid ports, a mix layer of 1 to 3, or both base58 keys.
+
 use super::base58::decode32;
 use super::field::{ipv4_field, nested_u64, string_field, u64_field};
 use super::node_admit::{port, public_unicast};

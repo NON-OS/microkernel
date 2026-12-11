@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Fixed HKDF info and salt strings for the expanded shared secret and the payload key.
+
 /// Archimedes, transliterated. Fixed by the network: it is HKDF `info`, so a
 /// single character different yields different keys at every hop.
 pub const EXPANDED_SHARED_SECRET_HKDF_INFO: &[u8] =

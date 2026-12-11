@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wire packet sizes, the `FLAG_REPLY` bit (0x01 unused), and `PacketError`.
+
 use crate::crypto::TAG_BYTES;
 use crate::protocol::{NYM_HEADER_BYTES, NYM_PAYLOAD_BYTES};
 

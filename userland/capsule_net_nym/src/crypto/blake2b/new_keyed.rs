@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Blake2b::new_keyed`: key length and output length go into the parameter word, and
+//! a nonempty key is fed as a zero-padded first 128-byte block.
+
 use super::iv::IV;
 use super::types::{Blake2b, BLOCK_BYTES};
 

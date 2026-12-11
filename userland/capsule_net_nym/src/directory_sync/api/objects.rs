@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `objects`: split a JSON array into up to `cap` top-level objects by brace depth,
+//! skipping braces inside strings.
+
 use alloc::vec::Vec;
 
 /// Split a JSON array into its top-level objects.

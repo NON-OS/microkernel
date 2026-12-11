@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExpandedSharedSecret::stream_cipher_key`: the first 16 bytes, keying the routing
+//! info and filler keystream.
+
 use super::super::constants::STREAM_CIPHER_KEY_SIZE;
 use super::offsets::STREAM_CIPHER_KEY_AT;
 use super::types::ExpandedSharedSecret;

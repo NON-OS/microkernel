@@ -13,6 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The gateway shared key in one locked slot tied to its connection, lent only through
+//! `with_gateway_key` and wiped when cleared or set on another link.
+
 use spin::Mutex;
 
 use super::key_slot::{wipe_slot, Link, Slot};

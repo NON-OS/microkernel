@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.nym capsule entry: init the heap, wait for setup, install the built-in topology,
+//! then run the serve loop, which connects the gateway when idle.
+
 #![no_std]
 #![no_main]
 

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `packet_shared_key`: a fresh X25519 pair per packet, agreed with the recipient key
+//! and run through HKDF-BLAKE3 to a 16-byte key.
+
 use crate::crypto::hkdf_blake3::{expand, extract};
 use crate::crypto::types::CryptoError;
 use crate::crypto::{fill_random, x25519_public, x25519_shared};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dot`: POLYVAL field multiplication a * b * x^-128, by shift-and-add then 128
+//! divisions by x.
+
 use super::mul_x::mul_x;
 use super::mul_x_inv::mul_x_inv;
 

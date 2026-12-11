@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Fetching and staging the Nym node directory over HTTP and TLS.
+
 mod api;
 mod budget;
 mod budget_roles;

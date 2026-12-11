@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open_reply`: match the leading key digest to a stored reply-block key, take it, and
+//! decrypt the rest with AES-128-CTR from a zero counter.
+
 use alloc::vec::Vec;
 
 use super::types::DIGEST_BYTES;

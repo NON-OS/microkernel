@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `seal`: ChaCha20-Poly1305 through the `encrypt_into` call (algorithm 0), refusing an
+//! output buffer shorter than plaintext plus `TAG_BYTES`.
+
 use nonos_libc::encrypt_into;
 
 use super::types::{CryptoError, Key, Nonce, TAG_BYTES};

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `now_ms`: wall-clock milliseconds, or `TopologyError::Clock` if the clock is unset.
+
 use nonos_libc::mk_time_millis;
 
 use super::types::TopologyError;

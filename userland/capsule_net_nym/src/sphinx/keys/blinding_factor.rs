@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExpandedSharedSecret::blinding_factor`: the 32 bytes after the payload key, which
+//! blind the group element for the next hop.
+
 use super::super::constants::BLINDING_FACTOR_SIZE;
 use super::offsets::BLINDING_FACTOR_AT;
 use super::types::ExpandedSharedSecret;

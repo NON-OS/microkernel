@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `seal_payload`: one LIONESS encryption per hop key, applied from the last hop to the
+//! first.
+
 use crate::crypto::lioness::Lioness;
 use crate::sphinx::constants::PAYLOAD_KEY_SIZE;
 

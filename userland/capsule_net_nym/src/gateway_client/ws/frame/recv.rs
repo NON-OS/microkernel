@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `recv_binary`: return the next text or binary frame, answering pings, skipping
+//! oversized frames, keeping leftovers, with `E_TIMEOUT` 200 and `E_CLOSED` 201.
+
 use nonos_libc::{mk_uptime_ms, mk_yield};
 
 use super::carry;

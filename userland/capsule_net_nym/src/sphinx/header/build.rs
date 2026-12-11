@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_header`: hop keys, filler, final block, MAC, forward hops wrapped backwards,
+//! the ephemeral public key, and payload keys by the derivation of the version.
+
 use super::built::BuiltHeader;
 use super::derive_keys::derive_hop_keys;
 use super::final_block::build_final_block;
@@ -22,11 +25,11 @@ use super::wrap_hops::wrap_forward_hops;
 use crate::crypto::ecdh::x25519_public;
 use crate::crypto::types::CryptoError;
 use crate::sphinx::constants::{uses_key_seeds, VERSION_LENGTH};
-use crate::sphinx::keys::derive_payload_key;
-use alloc::vec::Vec;
 use crate::sphinx::filler::build_filler;
+use crate::sphinx::keys::derive_payload_key;
 use crate::sphinx::mac::compute_mac;
 use crate::sphinx::node::{Destination, Node};
+use alloc::vec::Vec;
 
 /// Build a header for `route`, ending at `destination`.
 pub fn build_header(

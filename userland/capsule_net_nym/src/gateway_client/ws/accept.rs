@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify`: require a 101 status and a `Sec-WebSocket-Accept` equal to base64 of
+//! SHA-1 over the client key and the RFC 6455 GUID.
+
 use super::{base64, sha1};
 
 const GUID: &[u8] = b"258EAFA5-E914-47DA-95CA-C5AB0DC85B11";

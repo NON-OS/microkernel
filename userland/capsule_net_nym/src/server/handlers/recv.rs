@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_RECV`: hand back what is queued for the session, up to the reply buffer, after
+//! draining the gateway for at most 250 ms if nothing is.
+
 use super::recv_drain::drain_stream;
 use crate::protocol::{E_BAD_LEN, E_NO_SESSION, E_OK, E_RX_EMPTY, MIX_PAYLOAD_MAX, OP_RECV};
 use crate::server::handlers::io::u32_at;

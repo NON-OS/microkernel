@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.tcp `connect` (op 3, returns the stream handle), `recv` (op 6, an empty socket
+//! reads as 0 bytes) and `close` (op 7).
+
 use super::envelope::call;
 use super::errno::{E_ERRNO, E_LEN, RX_EMPTY};
 

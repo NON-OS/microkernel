@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mac_into_left`: keyed BLAKE2b-256 over the right half, XORed into the 32-byte left
+//! half, with the digest wiped after.
+
 use super::super::blake2b::Blake2b;
 use super::types::{MAC_BYTES, MAC_KEY_BYTES};
 use super::wipe::wipe;

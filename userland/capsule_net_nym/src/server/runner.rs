@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run`: wait up to 400 ms for a request; idle turns run directory, connect,
+//! keepalive, pump, resend and send ticks, and busy turns still run the clocks.
+
 use alloc::vec;
 use nonos_libc::ipc_recv_from;
 

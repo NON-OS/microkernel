@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `sub_bytes`: the computed S-box (`sub_byte`) applied to all 16 state bytes.
+
 use super::sub_byte::sub_byte;
 use super::types::BLOCK_BYTES;
 

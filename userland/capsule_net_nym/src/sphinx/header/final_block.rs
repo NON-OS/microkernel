@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_final_block`: the routing info of the final hop, padded, encrypted under the last
+//! hop key, and completed with the filler.
+
 use crate::crypto::types::CryptoError;
 use crate::sphinx::constants::{ENCRYPTED_ROUTING_INFO_SIZE, FINAL_HOP_FLAG, VERSION_LENGTH};
 use crate::sphinx::final_routing::{

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fill_random`: fill a buffer through the `random_fill` call, failing with
+//! `CryptoError::Random` on a short fill.
+
 use nonos_libc::random_fill;
 
 use super::types::CryptoError;

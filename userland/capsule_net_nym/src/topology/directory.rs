@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Provenance` (image, signed, fetched), `DirectoryMeta` (epoch, validity window,
+//! issuer) and `ParsedDirectory`.
+
 use alloc::vec::Vec;
 
 use super::types::Node;

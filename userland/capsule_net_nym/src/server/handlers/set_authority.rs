@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_AUTHORITY` (admin only): install the authority key and reset every session.
+
 use crate::protocol::{E_BAD_LEN, E_OK, E_PERM, OP_SET_AUTHORITY};
 use crate::server::authz::admin;
 use crate::server::parse_req::Request;

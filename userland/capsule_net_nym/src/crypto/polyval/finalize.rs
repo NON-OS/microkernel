@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Polyval::finalize`: the accumulator as 16 little-endian bytes; `Drop` zeroes the
+//! key and accumulator with volatile stores.
+
 use super::types::Polyval;
 
 impl Polyval {

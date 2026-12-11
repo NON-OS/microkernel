@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `padded_plaintext`: a u16 length, the plaintext, then random fill to
+//! `AEAD_PLAIN_BYTES`.
+
 use alloc::{vec, vec::Vec};
 
 use crate::crypto::fill_random;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Fragment`: the unlinked 7-byte header (set id with the top bit set, total, current,
+//! zero link byte) ahead of the payload, at most 255 fragments.
+
 use alloc::vec::Vec;
 
 /// Bytes a fragment header takes when its set stands alone.

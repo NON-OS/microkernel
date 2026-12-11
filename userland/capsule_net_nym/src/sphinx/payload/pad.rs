@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pad_payload_to`: 16 zero bytes, the message, 0x01, then zeros to the width;
+//! `pad_payload` uses the 2065-byte regular width.
+
 use crate::sphinx::constants::{PAYLOAD_OVERHEAD_SIZE, REGULAR_PAYLOAD_SIZE, SECURITY_PARAMETER};
 use alloc::vec::Vec;
 

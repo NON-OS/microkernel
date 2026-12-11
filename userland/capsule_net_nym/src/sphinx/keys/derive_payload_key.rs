@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive_payload_key`: HKDF-SHA256 of a 16-byte v2 seed into the 192-byte LIONESS key,
+//! with the fixed payload-key salt and info.
+
 use super::super::constants::{
     PAYLOAD_KEY_HKDF_INFO, PAYLOAD_KEY_HKDF_SALT, PAYLOAD_KEY_SEED_SIZE, PAYLOAD_KEY_SIZE,
 };

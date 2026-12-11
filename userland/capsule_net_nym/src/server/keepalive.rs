@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `keepalive_tick`: ping a bound gateway every 20 seconds and drop the binding when
+//! the ping fails.
+
 use core::sync::atomic::{AtomicI64, Ordering};
 use nonos_libc::mk_uptime_ms;
 

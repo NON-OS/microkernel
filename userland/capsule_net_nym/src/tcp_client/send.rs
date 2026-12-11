@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_all`: write in segments of at most 1460 bytes through op 5, re-offering what
+//! the socket did not take until a 10-second deadline.
+
 use alloc::vec;
 use nonos_libc::{mk_uptime_ms, mk_yield};
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The route header carried in the net.nym wire packet.
+
 mod header;
 mod seed;
 mod sphinx;

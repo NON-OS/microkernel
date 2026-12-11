@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ChaCha20::new`: the RFC 8439 state from constants, a 32-byte key and a 12-byte
+//! nonce, with the block counter at zero as LIONESS uses it.
+
 use super::types::{ChaCha20, CONSTANTS, KEY_BYTES, NONCE_BYTES};
 
 impl ChaCha20 {

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Surb` records, a 64-entry cap, and the TTL rule: 0 means 10 minutes, otherwise
+//! clamped to 30 seconds through 24 hours.
+
 pub(super) const CAP: usize = 64;
 pub(super) const DEFAULT_TTL_MS: u64 = 600_000;
 const MIN_TTL_MS: u64 = 30_000;

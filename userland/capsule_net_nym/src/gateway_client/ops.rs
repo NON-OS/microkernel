@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Gateway `connect`, `send`, `recv`, `close` and `ping` over raw TCP or WebSocket; a
+//! connect that fails to establish closes its socket.
+
 use super::establish::establish;
 use super::ws;
 use crate::state::{Gateway, Transport};

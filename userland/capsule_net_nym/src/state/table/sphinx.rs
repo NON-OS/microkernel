@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The Sphinx session: the one session with a destination, how many have one, and
+//! whether a given session does.
+
 use super::types::Table;
 use crate::state::Session;
 

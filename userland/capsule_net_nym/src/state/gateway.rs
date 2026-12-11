@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Gateway` (IPv4, port, stream, transport, Ed25519 identity) and `Transport` (raw TCP
+//! or WebSocket); `link` names the connection the shared key belongs to.
+
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Transport {
     RawTcp,

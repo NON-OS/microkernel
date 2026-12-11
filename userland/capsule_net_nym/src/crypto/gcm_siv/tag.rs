@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `compute_tag`: POLYVAL over zero-padded AAD, plaintext and their bit lengths, XORed
+//! with the nonce, top bit cleared, then encrypted under AES-256.
+
 use super::super::aes::Aes256;
 use super::super::polyval::Polyval;
 

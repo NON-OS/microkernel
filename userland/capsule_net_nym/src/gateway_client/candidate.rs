@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `connect_candidate`: try one bootstrap gateway per call, walking the list from a
+//! random per-boot start offset, and record the gateway that connects.
+
 use super::ops::connect;
 use super::pick::pick;
 use crate::state::TABLE;

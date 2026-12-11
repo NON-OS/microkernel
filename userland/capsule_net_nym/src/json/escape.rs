@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `escape_into`: JSON string escaping for quote, backslash, \n, \r, \t, and other
+//! control characters as \u00XX.
+
 use alloc::string::String;
 
 /// Escape the characters JSON forbids raw in a string. Control bytes go out

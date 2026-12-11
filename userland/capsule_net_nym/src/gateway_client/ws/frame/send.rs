@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Masked client frames for binary, text, close, ping and pong, with a random mask
+//! and a payload of at most 65535 bytes.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

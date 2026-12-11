@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Entry gateways from the live directory by index, dialled on their `ws_port`, and
+//! the counts of entry and exit gateways it lists.
+
 use super::gateway::{Gateway, Transport};
 use crate::topology::{self, Role};
 

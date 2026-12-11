@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply_ctr32`: AES-256 counter mode from the tag with its top bit set and a 32-bit
+//! little-endian counter in the first four bytes, as AES-GCM-SIV specifies.
+
 use super::super::aes::Aes256;
 
 /// The counter mode of GCM-SIV: a 32-bit little-endian counter in the first four

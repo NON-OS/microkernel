@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The session table: its capacity, open and close, gateway binding and reset.
+
 mod ended;
 mod gateway_set;
 mod ops;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aes128::new`: the FIPS 197 key expansion from a 16-byte key into 44 words, with
+//! RotWord, SubWord and the rcon doubled by `xtime`.
+
 use super::sub_word::sub_word;
 use super::types::{Aes128, EXPANDED_WORDS, KEY_BYTES};
 use super::xtime::xtime;

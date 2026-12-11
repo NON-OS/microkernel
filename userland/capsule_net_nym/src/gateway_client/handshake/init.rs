@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `init_message`: the first registration message, identity key then ephemeral key
+//! then salt.
+
 use super::sizes::{EPHEMERAL_BYTES, IDENTITY_BYTES, INIT_BYTES, SALT_BYTES};
 
 /// First message: who we are, a throwaway key, and the salt that binds the

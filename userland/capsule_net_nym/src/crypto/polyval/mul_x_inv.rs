@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mul_x_inv`: divide a POLYVAL element by x, folding in 0xE1 << 120 when it is odd.
+
 /// Divide by the indeterminate.
 ///
 /// From the same polynomial, x^-1 = x^127 + x^126 + x^125 + x^120, so an odd

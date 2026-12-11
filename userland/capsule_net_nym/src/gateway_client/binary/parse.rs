@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_blob`: require the encrypted flag, take the 12-byte nonce, and open the rest
+//! with AES-256-GCM-SIV, returning nothing on any failure.
+
 use super::kinds::{HEADER_BYTES, NONCE_BYTES};
 use crate::crypto::gcm_siv::open;
 use alloc::vec::Vec;

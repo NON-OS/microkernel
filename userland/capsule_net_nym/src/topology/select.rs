@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `route`: one mix from each of layers 1 to 3 and an exit gateway, each drawn from the
+//! installed directory by the seed with its own salt.
+
 use alloc::vec::Vec;
 
 use super::draw::draw;

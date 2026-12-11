@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! WebSocket upgrade: send the GET with a random base64 key, read headers for up to
+//! 5 seconds and 2048 bytes, and require a matching accept value.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

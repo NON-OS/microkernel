@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Hop block: an HMAC-SHA256 tag, then delay, IPv4, port, role id (1 entry, 2 mix,
+//! 3 exit), layer and the first 13 identity bytes.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

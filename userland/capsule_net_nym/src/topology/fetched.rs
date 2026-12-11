@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `install_fetched`: install a node list from the API as `Fetched`, epoch the current
+//! time and valid for one hour.
+
 use alloc::vec::Vec;
 
 use super::clock;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pump_tick`: drain whatever the gateway already holds on an idle tick, without
+//! waiting.
+
 use crate::server::handlers::drain_stream;
 
 /// Read the gateway on an idle tick.

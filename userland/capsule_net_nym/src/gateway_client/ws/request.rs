@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: the WebSocket upgrade GET for `ip:port` with the given key and version 13.
+
 extern crate alloc;
 
 use alloc::format;

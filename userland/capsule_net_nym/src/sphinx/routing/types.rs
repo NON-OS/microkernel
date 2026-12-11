@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `RoutingInformation`: flag, version, next address, delay, next MAC and truncated
+//! next routing info for one forward hop.
+
 use crate::sphinx::constants::{
     DELAY_LENGTH, HEADER_INTEGRITY_MAC_SIZE, NODE_ADDRESS_LENGTH, TRUNCATED_ROUTING_INFO_SIZE,
     VERSION_LENGTH,

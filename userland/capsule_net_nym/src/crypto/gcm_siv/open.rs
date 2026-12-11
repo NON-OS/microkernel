@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! AES-256-GCM-SIV `open`: decrypt with the received tag, recompute it over the
+//! plaintext, and return nothing unless the two match under a constant-time compare.
+
 use super::ctr32::apply_ctr32;
 use super::derive_keys::derive_keys;
 use super::tag::compute_tag;

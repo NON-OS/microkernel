@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExpandedSharedSecret`: one hop 288 bytes of key material; `Drop` zeroes them with
+//! volatile stores.
+
 use super::super::constants::EXPANDED_SHARED_SECRET_LENGTH;
 
 /// The key material of one hop, before it is cut into pieces.

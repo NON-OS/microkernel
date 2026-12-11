@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The WebSocket client a gateway session runs over (RFC 6455).
+
 mod accept;
 mod base64;
 mod frame;

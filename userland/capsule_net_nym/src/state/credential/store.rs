@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The installed credential: `install` verifies against the clock, `material` returns
+//! its 32 bytes only while unexpired and from a trusted issuer.
+
 use nonos_libc::mk_time_millis;
 use spin::Mutex;
 

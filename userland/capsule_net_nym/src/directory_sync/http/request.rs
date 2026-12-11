@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build`: the HTTP/1.1 GET request for a directory source, with Host, an
+//! octet-stream Accept and `Connection: close`.
+
 use alloc::vec::Vec;
 
 use crate::directory_sync::DirectorySource;

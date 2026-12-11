@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `encrypt_final`: XOR the padded final block with the last hop AES-128-CTR
+//! keystream.
+
 use crate::crypto::aes::Ctr64Be;
 use crate::sphinx::constants::STREAM_CIPHER_KEY_SIZE;
 use alloc::vec;

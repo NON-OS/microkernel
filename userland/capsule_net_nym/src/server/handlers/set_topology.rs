@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_TOPOLOGY` (admin only): install a signed topology and reset every session.
+
 use crate::protocol::{E_OK, E_PERM, OP_SET_TOPOLOGY};
 use crate::server::authz::admin;
 use crate::server::parse_req::Request;

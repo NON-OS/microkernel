@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ChaCha20` and its sizes (32-byte key, 12-byte nonce, 64-byte block, "expand
+//! 32-byte k" constants); `Drop` zeroes the state with volatile stores.
+
 pub const KEY_BYTES: usize = 32;
 pub const NONCE_BYTES: usize = 12;
 pub(super) const BLOCK_BYTES: usize = 64;

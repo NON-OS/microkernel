@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_filler`: fold the keystream tail of each hop into the filler, for at most
+//! `MAX_PATH_LENGTH` hops.
+
 use super::keystream::pseudorandom_bytes;
 use super::step::filler_step;
 use crate::sphinx::constants::MAX_PATH_LENGTH;

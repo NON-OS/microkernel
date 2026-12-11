@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Blake2b::finalize`: count and zero-pad the buffered tail, compress it as the last
+//! block, and write `out_len` bytes of the state little-endian.
+
 use super::types::Blake2b;
 
 impl Blake2b {

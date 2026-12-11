@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `call`: one net.tcp IPC request with the 20-byte `NTCP` header, checking the reply
+//! magic, op, errno and length, each failure with its own code.
+
 use alloc::vec;
 
 use super::errno::{E_CALL, E_ERRNO, E_LEN, E_MAGIC, E_OP, E_SHORT};

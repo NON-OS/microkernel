@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SEND_REPLY`: a u32 SURB id and 32-byte tag, consumed once, then the payload sent
+//! with `FLAG_REPLY` on the session it names.
+
 use crate::packet::FLAG_REPLY;
 use crate::protocol::{E_BAD_LEN, E_NO_SESSION, MIX_PAYLOAD_MAX, OP_SEND_REPLY};
 use crate::server::handlers::io::u32_at;

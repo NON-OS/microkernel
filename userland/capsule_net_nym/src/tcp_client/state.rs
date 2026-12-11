@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `state`: net.tcp op 9, the one-byte connection state (SYN_SENT, SYN_RECEIVED,
+//! ESTABLISHED, CLOSED), with call and length failures kept apart.
+
 use super::envelope::call;
 
 const OP_STATE: u16 = 9;

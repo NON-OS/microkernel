@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse_gateway_material`: split the gateway reply of `GATEWAY_MATERIAL_BYTES` into
+//! its ephemeral key and `Material`.
+
 use super::material::Material;
 use super::sizes::{EPHEMERAL_BYTES, GATEWAY_MATERIAL_BYTES};
 

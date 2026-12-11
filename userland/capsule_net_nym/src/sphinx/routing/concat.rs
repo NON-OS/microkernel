@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `concatenate`: flag, version, next address, delay, next MAC and truncated next
+//! routing info, in wire order.
+
 use super::types::RoutingInformation;
 use crate::sphinx::constants::ENCRYPTED_ROUTING_INFO_SIZE;
 use alloc::vec::Vec;

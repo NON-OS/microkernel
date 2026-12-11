@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! WebSocket frame reading and writing on a net.tcp stream.
+
 mod carry;
 mod parse;
 mod read;

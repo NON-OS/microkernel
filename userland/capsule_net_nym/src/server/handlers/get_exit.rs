@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_GET_EXIT`: the directory exit at the asked index as identity, encryption key and
+//! gateway, 96 bytes, or `E_NO_ROUTE`.
+
 use super::find_exit::find_exit;
 use crate::protocol::{E_NO_ROUTE, E_OK, OP_GET_EXIT};
 use crate::server::parse_req::Request;

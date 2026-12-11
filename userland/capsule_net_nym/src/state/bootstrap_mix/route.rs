@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `bootstrap_route`: one compiled mix per layer, chosen by a seed byte within that
+//! the block of layer, with zero delay and no identity.
+
 use super::table::{BOOTSTRAP_MIXNODES, PER_LAYER};
 use crate::topology::{Node, Role};
 

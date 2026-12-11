@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fetch_tls`: wait for a DHCP lease, then try each pinned address in turn over TLS
+//! checked against the host name, returning the first body or the last error.
+
 use alloc::vec::Vec;
 
 use super::fetch_at::fetch_at;

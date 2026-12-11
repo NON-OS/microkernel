@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ctr64Be::bump`: add one to the low 64 bits of the counter, big-endian, wrapping
+//! within them while the high 64 bits stay fixed.
+
 use super::types::Ctr64Be;
 
 impl Ctr64Be {

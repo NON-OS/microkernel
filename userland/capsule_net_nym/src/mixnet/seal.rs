@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `seal_one`: a fresh route and delays per packet, a Sphinx packet framed for the
+//! gateway, and its total delay in ms; `hop_delays_for` draws delays for n hops.
+
 use alloc::vec::Vec;
 
 use super::delays::hop_delays;

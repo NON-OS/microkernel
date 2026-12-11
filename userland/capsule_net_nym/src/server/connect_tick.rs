@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `connect_tick`: dial one gateway candidate per idle tick while unbound and allowed;
+//! `gateway_lost` clears the shared key and counts the loss once.
+
 use core::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
 use super::link_state;

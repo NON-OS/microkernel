@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `next`: parse one WebSocket frame from held bytes into text, binary, close, ping,
+//! pong or oversized; unknown opcodes and unset FIN are `E_BAD_FRAME`.
+
 use super::read;
 use super::types::{Frame, FrameKind};
 

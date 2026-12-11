@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ChaCha20::apply`: XOR one 64-byte keystream block into each chunk of the data.
+
 use super::types::{ChaCha20, BLOCK_BYTES};
 
 impl ChaCha20 {

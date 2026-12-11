@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `mix`: the BLAKE2b G function, two message words over four state words with
+//! rotations 32, 24, 16 and 63.
+
 #[allow(clippy::too_many_arguments)]
 pub(super) fn mix(v: &mut [u64; 16], a: usize, b: usize, c: usize, d: usize, x: u64, y: u64) {
     v[a] = v[a].wrapping_add(v[b]).wrapping_add(x);

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ChaCha20::next_block`: twenty rounds (ten column and diagonal pairs), the input
+//! added back, serialized little-endian, then the block counter advanced.
+
 use super::quarter::quarter;
 use super::types::{ChaCha20, BLOCK_BYTES};
 

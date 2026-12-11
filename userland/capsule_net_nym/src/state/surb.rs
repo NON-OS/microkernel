@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The SURB table: `create` adds one (at most 64, oldest dropped) with an HMAC tag and
+//! expiry, `consume` removes a match by owner, id and tag; expired ones are pruned.
+
 use alloc::vec::Vec;
 use nonos_libc::mk_time_millis;
 use spin::Mutex;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Line`: a fixed 96-byte debug line with the `[NYM] ` prefix, truncated rather than
+//! wrapped, with decimal number formatting and no allocation.
+
 /// Longest line this will emit. Anything past it is dropped rather than
 /// wrapped, because a torn line is worse to read than a short one.
 pub const LINE_MAX: usize = 96;

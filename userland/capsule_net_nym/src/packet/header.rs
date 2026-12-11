@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Wire packet magic `NYMP`, version 1, and the byte offsets of its header fields.
+
 pub const WIRE_MAGIC: u32 = 0x4E59_4D50;
 pub const WIRE_VERSION: u8 = 1;
 pub const OFF_FLAGS: usize = 5;

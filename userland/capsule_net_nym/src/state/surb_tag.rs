@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `make`: the SURB tag, HMAC-SHA256 under the credential over owner, session, id and
+//! seed; `matches` compares two tags in constant time.
+
 use alloc::vec::Vec;
 
 use crate::crypto::hmac_sha256;

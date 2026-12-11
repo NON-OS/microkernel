@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The timing policy: `install` takes a 4-byte body, cover burst clamped to 1..=8 and
+//! delay jitter to 10..=10000 ms; `policy` reads both.
+
 use core::sync::atomic::{AtomicU16, Ordering};
 
 static COVER_BURST: AtomicU16 = AtomicU16::new(1);

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `send_sphinx`: build the packets of a message with reply blocks and queue them for the
+//! sending clock, or refuse with `E_NO_ROUTE` when they cannot be built.
+
 use crate::mixnet::{encode_message, Addressed};
 use crate::protocol::{E_NO_ROUTE, E_OK};
 use crate::server::handlers::send_ready::ready;

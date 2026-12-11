@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SphinxHeader::to_bytes`: ephemeral key, MAC, then routing info, `HEADER_SIZE` bytes.
+
 use super::types::SphinxHeader;
 use crate::sphinx::constants::{HEADER_INTEGRITY_MAC_SIZE, HEADER_SIZE};
 

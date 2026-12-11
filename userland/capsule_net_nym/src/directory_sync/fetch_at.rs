@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `fetch_at`: one HTTPS GET to port 443 at a given IP over `nonos_tls::exchange`,
+//! judged against the RTC clock; a non-OK status or TLS failure returns 20 or 22.
+
 use alloc::format;
 use alloc::vec::Vec;
 use nonos_tls::{exchange, rtc_now};

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `truncate`: the first `TRUNCATED_ROUTING_INFO_SIZE` (240) bytes of the routing info.
+
 use crate::sphinx::constants::{ENCRYPTED_ROUTING_INFO_SIZE, TRUNCATED_ROUTING_INFO_SIZE};
 
 /// Drop the tail a hop will never see. The next hop refills that space from

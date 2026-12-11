@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The store of reply-block keys by BLAKE3 digest: `remember` on build, `take` when a
+//! reply names one, `held` for the count.
+
 use spin::Mutex;
 
 use super::store::{KeyStore, DIGEST_BYTES};

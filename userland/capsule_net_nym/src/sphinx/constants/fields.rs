@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Sphinx field widths from k = 16 bytes and a 5-hop maximum path: addresses,
+//! identifier, flag, delay, version, MAC and key sizes, and the 192-byte payload key.
+
 /// k in the Sphinx paper, in bytes.
 pub const SECURITY_PARAMETER: usize = 16;
 

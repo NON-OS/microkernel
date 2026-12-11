@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: the 20-byte IPC request header (magic, version 1, op, request id, length)
+//! and its body; `refused` names the op and id a bad frame is answered under.
+
 use crate::protocol::{E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION, MAGIC};
 
 pub const HDR_LEN: usize = 20;

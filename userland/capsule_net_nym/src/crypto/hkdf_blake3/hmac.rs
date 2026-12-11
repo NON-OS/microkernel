@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hmac_blake3`: RFC 2104 HMAC over BLAKE3 with a 64-byte block, a longer key hashed
+//! first, and the padded key and both digests wiped before return.
+
 use super::super::hash::blake3;
 use super::super::types::CryptoError;
 use super::super::wipe::wipe;

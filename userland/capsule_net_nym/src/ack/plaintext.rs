@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ack_plaintext`: a random iv, then the fragment id encrypted under the ack key with
+//! AES-128-CTR (`Ctr64Be`) and that iv.
+
 use super::types::{ACK_IV_BYTES, ACK_PLAINTEXT_BYTES, FRAG_ID_BYTES};
 use crate::crypto::aes::Ctr64Be;
 use crate::crypto::random::fill_random;

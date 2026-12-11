@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table` and the global `TABLE`: 32 sessions at most, 16 per owner, and the
+//! `TableError` cases.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

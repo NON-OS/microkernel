@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The installed directory: `replace` refuses an empty, oversized, stale-epoch or
+//! out-of-window one; `snapshot` returns nodes only while fresh and admissible.
+
 use alloc::vec::Vec;
 use spin::Mutex;
 

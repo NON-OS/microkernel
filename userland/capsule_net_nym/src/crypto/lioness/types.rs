@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Lioness` round keys and sizes: 32-byte MAC width, 64-byte MAC keys, and a 192-byte
+//! key equal to the payload key size of Sphinx.
+
 use super::super::chacha20::KEY_BYTES as STREAM_KEY_BYTES;
 
 /// Blake2bMac<U32>: the digest width, and so the left-half width.

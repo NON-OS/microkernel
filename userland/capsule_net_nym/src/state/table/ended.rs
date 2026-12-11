@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table::held_by` counts the sessions of an owner; `close_ended` zeroizes and removes the
+//! sessions of every owner that has ended.
+
 /*
  * The owner of Only a session can close it, so a client that ended without
  * closing left each of its sessions here for good: a place in the table, a

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ephemeral`: a fresh X25519 key pair and salt per registration; `Drop` wipes the
+//! secret.
+
 use super::sizes::{EPHEMERAL_BYTES, SALT_BYTES};
 use super::wire::HandshakeError;
 use crate::crypto::ecdh::x25519_public;

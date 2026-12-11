@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table::open` (32 sessions, 16 per owner, a ready topology and a bound gateway),
+//! `with_mut`, `close` with zeroize, and session id allocation from 1.
+
 use super::super::{Gateway, Session};
 use super::topology_gate;
 use super::types::{Table, TableError, PER_OWNER, TABLE_CAP};

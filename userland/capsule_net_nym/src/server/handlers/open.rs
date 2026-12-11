@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_OPEN_SESSION`: draw a session key and open a table entry, reaping ended sessions
+//! once when the table is full; returns the u32 session id.
+
 use crate::crypto::{fill_random, Key};
 use crate::protocol::{
     E_CRYPTO, E_NO_GATEWAY, E_NO_TOPOLOGY, E_OK, E_TABLE_FULL, E_TOPOLOGY_EXPIRED, OP_OPEN_SESSION,

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `padded_len`: the routing-info size less one filler slot per hop after the first;
+//! nothing for an empty route.
+
 use crate::sphinx::constants::ENCRYPTED_ROUTING_INFO_SIZE;
 use crate::sphinx::filler::FILLER_STEP_SIZE_INCREASE;
 

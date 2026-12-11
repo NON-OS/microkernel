@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `directory_tick`: run one directory sync step when a fetch is due, the retry time
+//! has passed, and net.tcp is known.
+
 use core::sync::atomic::Ordering;
 
 use super::directory_clock::{now_ms, NEXT_TRY_MS};
@@ -23,7 +26,6 @@ use crate::setup;
 use crate::state::{directory_exit_count, directory_gateway_count};
 use crate::topology;
 use crate::trace;
-
 
 /// Fetch the node list while nothing is asking to be served.
 pub fn directory_tick() {
@@ -43,4 +45,3 @@ pub fn directory_tick() {
     trace::say(b"directory: fetching");
     record(sync_step(tcp_port));
 }
-

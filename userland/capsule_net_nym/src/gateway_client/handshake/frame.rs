@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Handshake text frames: `encode` a tagged byte request, `decode` its `data` field,
+//! and report a `handshakeError` frame as `Refused`.
+
 use crate::json::{find_key, read_bytes, read_string, tagged_bytes_request};
 use alloc::string::String;
 use alloc::vec::Vec;

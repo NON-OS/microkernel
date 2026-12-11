@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Directory wire constants (`NYMD`, 128-byte header, 76-byte nodes, at most 512),
+//! four route hops, and the `Node`, `Role` and error and status types.
+
 pub const DIR_MAGIC: [u8; 4] = *b"NYMD";
 pub const DIR_VERSION: u8 = 1;
 pub const DIR_HEADER_LEN: usize = 128;

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_CLOSE`: close the session of the caller by id, `E_NO_SESSION` if it holds none.
+
 use crate::protocol::{E_NO_SESSION, E_OK, OP_CLOSE};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;

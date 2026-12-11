@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ReplayWindow`: the last 64 replay tags; `accept` refuses a tag already held.
+
 use crate::packet::REPLAY_TAG_LEN;
 
 const DEPTH: usize = 64;

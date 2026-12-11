@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Polyval::new` and `update`: load 16-byte blocks little-endian, XOR into the
+//! accumulator, and multiply by H with `dot`.
+
 use super::dot::dot;
 use super::types::Polyval;
 

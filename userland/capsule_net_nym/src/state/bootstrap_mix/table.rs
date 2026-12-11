@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BOOTSTRAP_MIXNODES`: nine compiled mixnodes, three per layer from layer one, each
+//! IPv4, mix port 1789 and X25519 packet key.
+
 /// Real operator mixnodes, three per layer, layer one first.
 ///
 /// The order matters: a route takes one from each layer in sequence, because

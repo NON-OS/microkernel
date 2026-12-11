@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `apply`: XOR an HKDF-SHA256 mask (info `NONOS-NYM-SPHINX-MASK-v1`, seed, index)
+//! over the header from the block of a hop onward.
+
 extern crate alloc;
 
 use alloc::vec;

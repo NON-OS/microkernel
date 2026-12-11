@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Byte offsets of the stream key, MAC key, payload key and blinding factor within the
+//! expanded shared secret.
+
 use super::super::constants::{INTEGRITY_MAC_KEY_SIZE, PAYLOAD_KEY_SIZE, STREAM_CIPHER_KEY_SIZE};
 
 pub(super) const STREAM_CIPHER_KEY_AT: usize = 0;

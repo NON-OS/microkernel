@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `route_home`: the drawn mix layers, then the gateway of this client from the directory
+//! as the last hop; nothing until that gateway is listed.
+
 use alloc::vec::Vec;
 
 use super::address::routing_address;

@@ -14,10 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `verify_material`: open the sealed signature of the gateway and check it with Ed25519
+//! over gateway ephemeral then own ephemeral against the listed identity.
+
 use super::material::Material;
 use super::sizes::{EPHEMERAL_BYTES, IDENTITY_BYTES, SIGNATURE_BYTES};
-use crate::crypto::gcm_siv::open;
 use crate::crypto::ed25519_verify::verify as ed25519_verify;
+use crate::crypto::gcm_siv::open;
 
 /// Check the gateway holds the identity the directory lists. Without this the
 /// exchange authenticates nobody and anyone answering on the socket could

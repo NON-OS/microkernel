@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `note_control`: classify a gateway clear-text JSON control message and trace its
+//! `message` or `type`, quoted to at most 56 bytes.
+
 use super::said::said;
 pub use super::said::Said;
 use crate::json::{find_key, read_string};

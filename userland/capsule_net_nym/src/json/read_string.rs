@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `read_string`: a quoted JSON string with \n, \r and \t undone and other escapes
+//! taken literally.
+
 use alloc::string::String;
 
 /// Read a JSON string starting at `at`, undoing the basic escapes.

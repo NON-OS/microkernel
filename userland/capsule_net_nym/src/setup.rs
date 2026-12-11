@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `run` looks up the net.tcp service port and stores it; `tcp_port` reads it back.
+
 use core::sync::atomic::{AtomicU32, Ordering};
 use nonos_libc::slice::service::service_lookup_into;
 

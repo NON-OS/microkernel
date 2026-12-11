@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `parse`: one node record (role 1 entry, 2 mix, 3 exit; layer, delay, IPv4, port,
+//! identity, packet key, ws port), `None` for an unknown role.
+
 use super::types::{Node, Role};
 
 pub fn parse(chunk: &[u8]) -> Option<Node> {

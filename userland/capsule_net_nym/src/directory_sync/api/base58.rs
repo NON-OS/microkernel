@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `decode32`: Bitcoin-alphabet base58 to exactly 32 bytes, refusing empty text,
+//! overflow, and any spelling whose leading '1 differ from its zero bytes.
+
 /// Bitcoin-style base58, which is how Nym renders every key in an address.
 const ALPHABET: &[u8; 58] = b"123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 

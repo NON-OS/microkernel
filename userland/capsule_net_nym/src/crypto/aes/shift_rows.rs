@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `shift_rows`: row r of the column-major state rotates left by r positions.
+
 use super::types::BLOCK_BYTES;
 
 /// Row r shifts left by r. State is column-major, so row r of column c lives

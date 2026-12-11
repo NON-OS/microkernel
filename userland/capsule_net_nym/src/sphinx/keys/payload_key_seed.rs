@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ExpandedSharedSecret::payload_key_seed`: the v2 seed, the first 16 bytes of the
+//! payload key region.
+
 use super::super::constants::PAYLOAD_KEY_SEED_SIZE;
 use super::offsets::PAYLOAD_KEY_AT;
 use super::types::ExpandedSharedSecret;

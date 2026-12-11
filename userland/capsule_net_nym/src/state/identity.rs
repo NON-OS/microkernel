@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The client Ed25519 identity: generated on first use if none was installed, never
+//! persisted, and its seed wiped on every drop.
+
 use spin::Mutex;
 
 /// The client identity the gateway handshake signs with.

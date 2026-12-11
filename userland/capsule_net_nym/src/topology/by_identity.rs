@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `node_by_identity`: the record of the installed directory for an Ed25519 identity.
+
 use super::store;
 use super::types::Node;
 

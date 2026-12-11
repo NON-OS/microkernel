@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ReplySurb`: a 16-byte AES-128-CTR reply key, Sphinx header, first hop address and
+//! per-hop payload key seeds.
+
 use alloc::vec::Vec;
 
 use crate::sphinx::constants::{HEADER_SIZE, NODE_ADDRESS_LENGTH, PAYLOAD_KEY_SEED_SIZE};

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `FinalRoutingInformation`: flag, version, destination and identifier for the last
+//! hop, with no address or delay.
+
 use crate::sphinx::constants::{DESTINATION_ADDRESS_LENGTH, IDENTIFIER_LENGTH, VERSION_LENGTH};
 
 /// What the last hop is told. No address or delay: it forwards to nobody.

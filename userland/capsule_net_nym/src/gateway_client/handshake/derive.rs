@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive_shared_key`: X25519 of the ephemerals, HKDF-BLAKE3 extract with the client
+//! salt, expand to 32 bytes, wiping the DH result and PRK.
+
 use super::sizes::{EPHEMERAL_BYTES, SALT_BYTES};
 use crate::crypto::ecdh::x25519_shared;
 use crate::crypto::hkdf_blake3::{expand, extract};

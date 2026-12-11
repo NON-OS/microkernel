@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Assembly`: the fragments of one set held by position, with count, bytes held and
+//! the time the last one arrived.
+
 use alloc::vec::Vec;
 
 /// Fragments of one message, held until all of them have arrived.

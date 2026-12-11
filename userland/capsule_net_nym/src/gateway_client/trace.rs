@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `[NET-NYM] gateway` debug lines: the stage and code of a failed connection, and
+//! the IPv4 address a session bound to.
+
 use nonos_libc::slice::bytes::debug_line;
 
 /// Report which stage of a gateway connection failed, and with what. Without

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HKDF-Extract over HMAC-BLAKE3: the salt is the HMAC key and the IKM the message.
+
 use super::super::types::CryptoError;
 use super::hmac::hmac_blake3;
 

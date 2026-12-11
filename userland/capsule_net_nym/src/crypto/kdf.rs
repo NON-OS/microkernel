@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! HMAC-SHA256 and HKDF-SHA256 through the `hmac_sha256_into` and `hkdf_sha256_into`
+//! calls; HKDF input goes as a frame of four u16 lengths, each capped at 65535.
+
 extern crate alloc;
 
 use alloc::vec::Vec;
@@ -22,8 +25,7 @@ use nonos_libc::{hkdf_sha256_into, hmac_sha256_into};
 use super::types::CryptoError;
 
 pub fn hmac_sha256(key: &[u8], data: &[u8], out: &mut [u8; 32]) -> Result<(), CryptoError> {
-    let n =
-        hmac_sha256_into(&key, &data, out);
+    let n = hmac_sha256_into(&key, &data, out);
     if n == out.len() as i64 {
         Ok(())
     } else {

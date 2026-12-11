@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `hop_delays`: one exponential per-hop delay in nanoseconds for each hop of the route,
+//! mean 15 ms, drawn fresh from random bytes.
+
 use super::exp_delay::exp_delay_ns;
 use crate::crypto::random::fill_random;
 use crate::topology;

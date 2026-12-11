@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_CREDENTIAL` (admin only): install a credential, mapping each
+//! `CredentialError` to its reply code.
+
 use crate::protocol::{
     E_AUTHORITY_MISSING, E_AUTHORITY_UNTRUSTED, E_BAD_LEN, E_CREDENTIAL_EXPIRED, E_CRYPTO, E_OK,
     E_PERM, E_TOPOLOGY_AUTH, OP_SET_CREDENTIAL,

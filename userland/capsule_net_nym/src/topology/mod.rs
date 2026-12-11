@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The mix topology: install, verify, store and select routes through it.
+
 pub(crate) mod admissible;
 mod builtin;
 mod by_identity;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `combine_with_filler`: the encrypted final block followed by the filler, which must
+//! total `ENCRYPTED_ROUTING_INFO_SIZE` bytes.
+
 use crate::sphinx::constants::ENCRYPTED_ROUTING_INFO_SIZE;
 use alloc::vec::Vec;
 

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `map`: each `TopologyError` to the net.nym reply code it is answered with.
+
 use crate::protocol::{
     E_AUTHORITY_MISSING, E_AUTHORITY_UNTRUSTED, E_BAD_LEN, E_BAD_MAGIC, E_BAD_VERSION, E_CRYPTO,
     E_TOPOLOGY_AUTH, E_TOPOLOGY_STALE,

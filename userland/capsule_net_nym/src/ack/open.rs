@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `open_ack`: a payload of exactly `ACK_PLAINTEXT_BYTES` splits into iv and fragment id,
+//! and the id is decrypted with AES-128-CTR under the ack key.
+
 use super::types::{ACK_IV_BYTES, ACK_PLAINTEXT_BYTES, FRAG_ID_BYTES};
 use crate::crypto::aes::Ctr64Be;
 

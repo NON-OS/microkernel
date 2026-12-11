@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Table::has_session`: whether an owner holds the session id.
+
 use super::types::Table;
 
 impl Table {

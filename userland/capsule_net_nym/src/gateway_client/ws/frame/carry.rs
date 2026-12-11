@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `CARRY`: bytes read past the last complete frame, held per stream between calls
+//! and dropped when a different stream asks.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

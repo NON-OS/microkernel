@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The net.tcp client: connect, send, receive, close and connection state over IPC.
+
 mod envelope;
 mod errno;
 mod ops;

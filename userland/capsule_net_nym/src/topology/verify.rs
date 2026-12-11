@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `check`: the issuer must be the trusted authority and the Ed25519 signature at bytes
+//! 64..128 must verify over the signed message.
+
 use crate::crypto::ed25519_verify::verify as ed25519_verify;
 
 use super::layout;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `frame_mix_packet`: packet type 0, the first hop 7-byte IPv4 routing address, then
+//! the Sphinx packet, as the gateway takes it.
+
 use alloc::vec::Vec;
 
 /// A forward packet destined for the mixnet rather than a reply.

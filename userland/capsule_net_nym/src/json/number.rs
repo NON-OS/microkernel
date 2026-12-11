@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `push_u64`: append an unsigned integer in decimal without a formatter.
+
 use alloc::string::String;
 
 /// Append an unsigned integer without a formatter.

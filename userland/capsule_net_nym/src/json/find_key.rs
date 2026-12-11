@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `find_key`: the offset just past `"key":` at depth 1, skipping keys in nested objects
+//! and text inside strings.
+
 /// Byte offset just past `"key":` at the top level of `text`.
 ///
 /// Depth-aware so a matching key inside a nested object is not mistaken for

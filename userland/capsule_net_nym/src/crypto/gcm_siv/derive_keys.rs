@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `derive_keys`: RFC 8452 per-nonce keys, the first halves of six AES-256 counter
+//! blocks giving a 16-byte authentication key and a 32-byte encryption key.
+
 use super::super::aes::Aes256;
 
 /// Per-nonce key derivation, RFC 8452 section 4.

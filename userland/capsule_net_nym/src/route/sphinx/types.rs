@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Route header sizes: 32-byte ephemeral key, 34-byte prefix, and the rest split evenly
+//! across `ROUTE_HOPS`.
+
 use crate::topology::ROUTE_HOPS;
 
 pub const ROUTE_HEADER_LEN: usize = crate::packet::HEADER_LEN - crate::packet::OFF_HEADER_RANDOM;

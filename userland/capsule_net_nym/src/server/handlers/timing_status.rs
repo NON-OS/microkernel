@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::protocol::{E_OK, OP_TIMING_STATUS};
-use crate::server::parse_req::Request;
-use crate::server::respond::respond;
+//! `OP_TIMING_STATUS`: 20 bytes of cover burst, delay jitter, cover profile, next tick
+//! time, and the profile out and in ceilings in KiB per second.
+
 use crate::message::PLAINTEXT_PER_PACKET;
 use crate::mixnet::ceiling::ceilings;
 use crate::mixnet::cover_clock::{profile_of, LOW_RATE};
+use crate::protocol::{E_OK, OP_TIMING_STATUS};
+use crate::server::parse_req::Request;
+use crate::server::respond::respond;
 use crate::sphinx::constants::{HEADER_SIZE, PAYLOAD_KEY_SEED_SIZE};
 use crate::state;
 

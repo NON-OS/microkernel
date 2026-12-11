@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Ctr64Be::keystream`: zero the buffer and apply the cipher, giving the raw keystream
+//! Sphinx filler is built from.
+
 use super::types::Ctr64Be;
 
 impl Ctr64Be {

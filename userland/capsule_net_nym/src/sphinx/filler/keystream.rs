@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `pseudorandom_bytes`: `STREAM_CIPHER_OUTPUT_LENGTH` bytes of AES-128-CTR keystream
+//! under the stream of a hop key with a zero iv.
+
 use crate::crypto::aes::Ctr64Be;
 use crate::sphinx::constants::{STREAM_CIPHER_KEY_SIZE, STREAM_CIPHER_OUTPUT_LENGTH};
 use alloc::vec;

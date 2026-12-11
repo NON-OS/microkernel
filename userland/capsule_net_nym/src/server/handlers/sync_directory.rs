@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SYNC_DIRECTORY` (admin only): with no source, one step of the API fetch; with
+//! one, fetch over HTTP, install the topology and reset sessions.
+
 use crate::directory_sync;
 use crate::protocol::{
     E_DIRECTORY_PROTO, E_DIRECTORY_SOURCE, E_NO_TCP, E_OK, E_PERM, OP_SYNC_DIRECTORY,

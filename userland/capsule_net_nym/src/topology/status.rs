@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `current`: the topology status: missing, clock unset, expired window, ready for an
+//! image table, else ready only if the issuer is admissible.
+
 use super::directory::Provenance;
 use super::types::TopologyStatus;
 use super::{clock, store};

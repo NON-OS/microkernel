@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `routing_address`: the Sphinx routing address of a mix, IPv4 marker 4, big-endian port,
+//! four octets, zero padded to `NODE_ADDRESS_LENGTH`.
+
 use crate::sphinx::constants::NODE_ADDRESS_LENGTH;
 
 /// IPv4 marker in the first byte of a routing address.

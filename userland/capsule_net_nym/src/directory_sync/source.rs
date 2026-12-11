@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `DirectorySource` and `parse`: a body of IPv4, port, host and path lengths, then
+//! host and path (each 1 to 96 bytes, path starting with '/'); errors are code 4.
+
 use alloc::vec::Vec;
 
 const MAX_HOST: usize = 96;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `tagged_bytes_request`: `{"type", "protocolVersion", "data"}` with data as a byte
+//! array, the shape of every handshake frame sent.
+
 use super::byte_array::push_bytes;
 use super::escape::escape_into;
 use super::number::push_u64;

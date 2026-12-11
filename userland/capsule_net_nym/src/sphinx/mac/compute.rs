@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `compute_mac`: HMAC-SHA256 over the encrypted routing info, truncated to 16 bytes.
+
 use crate::crypto::kdf::hmac_sha256;
 use crate::crypto::types::CryptoError;
 use crate::sphinx::constants::{HEADER_INTEGRITY_MAC_SIZE, INTEGRITY_MAC_KEY_SIZE};

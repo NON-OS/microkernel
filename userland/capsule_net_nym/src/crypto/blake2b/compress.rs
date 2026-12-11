@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Blake2b::compress`: twelve rounds of the G mix over the 16-word state, with the
+//! 128-bit byte counter in v12..v13 and v14 inverted for the last block.
+
 use super::iv::IV;
 use super::mix::mix;
 use super::sigma::SIGMA;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `say`, `say_num`, `say_two` and `say_text`: `[NYM]` debug lines with a stage and up
+//! to two numbers or quoted text, control bytes replaced by '.'.
+
 use nonos_libc::slice::bytes::debug_line;
 
 use super::write::Line;

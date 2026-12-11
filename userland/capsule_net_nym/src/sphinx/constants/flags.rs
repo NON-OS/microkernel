@@ -14,5 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Sphinx hop flags: 1 for a forward hop, 2 for the final hop.
+
 pub const FORWARD_HOP_FLAG: u8 = 1;
 pub const FINAL_HOP_FLAG: u8 = 2;

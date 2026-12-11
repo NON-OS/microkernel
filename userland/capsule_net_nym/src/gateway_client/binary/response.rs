@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `is_pushed_message`: only kind 1, a mix message the gateway pushes, is accepted.
+
 /// A message the gateway pushed to us from the mixnet.
 pub const KIND_PUSHED_MIX_MESSAGE: u8 = 1;
 

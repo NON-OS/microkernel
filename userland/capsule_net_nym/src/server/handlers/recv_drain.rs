@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `drain_stream`: read up to 16 gateway frames (only the first waits), route text to
+//! control and binary to accept, and drop the gateway on close or a bad frame.
+
 use alloc::vec;
 
 use super::recv_accept::accept;

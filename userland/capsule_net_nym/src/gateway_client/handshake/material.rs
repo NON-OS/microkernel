@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Material`: a sealed signature followed by its nonce, of exactly `MATERIAL_BYTES`.
+
 use super::sizes::{MATERIAL_BYTES, NONCE_BYTES};
 use alloc::vec::Vec;
 

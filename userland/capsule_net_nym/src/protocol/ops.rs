@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.nym IPC op numbers, 1 (`OP_HEALTHCHECK`) to 22 (`OP_ADDRESS`).
+
 pub const OP_HEALTHCHECK: u16 = 1;
 pub const OP_SET_GATEWAY: u16 = 2;
 pub const OP_OPEN_SESSION: u16 = 3;

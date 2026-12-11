@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Polyval` state for RFC 8452: the key H and the accumulator, each as two u64 words.
+
 /// POLYVAL state, RFC 8452 section 3.
 ///
 /// This is the field of GHASH seen the other way round: POLYVAL works in a

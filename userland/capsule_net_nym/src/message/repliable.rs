@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Repliable messages: type, sender tag, content tag, a u16 count of reply SURBs with
+//! their hops and key rotation, then data; plus marker-byte padding and `unpad`.
+
 use alloc::vec::Vec;
 
 use super::types::{

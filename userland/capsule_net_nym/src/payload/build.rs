@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `build_payload`: the ack, then a per-packet ephemeral public key, then the fragment
+//! encrypted with AES-128-CTR under the key agreed with the recipient.
+
 use alloc::vec::Vec;
 
 use super::shared::packet_shared_key;

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_TIMING` (admin only): install the timing policy from the body, `E_BAD_LEN`
+//! if it does not parse.
+
 use crate::protocol::{E_BAD_LEN, E_OK, E_PERM, OP_SET_TIMING};
 use crate::server::authz::admin;
 use crate::server::parse_req::Request;

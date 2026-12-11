@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `add_padding`: final hop flag, version, destination and identifier, then random
+//! bytes up to `padded_len(route_len)`.
+
 use super::padded_len::padded_len;
 use super::types::FinalRoutingInformation;
 use crate::crypto::random::fill_random;

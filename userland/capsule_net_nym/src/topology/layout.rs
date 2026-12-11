@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Signed directory layout: `check_len` (u16 node count, 1 to `NODE_CAP`, exact
+//! length), the signed message (first 64 bytes plus nodes), and `u64_at`.
+
 use alloc::vec::Vec;
 
 use super::types::{TopologyError, DIR_HEADER_LEN, NODE_CAP, NODE_WIRE_LEN};

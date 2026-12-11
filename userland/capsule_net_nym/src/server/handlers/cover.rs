@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_COVER_TICK`: check the body (empty or one u32) and answer; no cover is sent on
+//! request.
+
 use crate::protocol::{E_BAD_LEN, OP_COVER_TICK};
 use crate::server::handlers::io::u32_at;
 use crate::server::parse_req::Request;

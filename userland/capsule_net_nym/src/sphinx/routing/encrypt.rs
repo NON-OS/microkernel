@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `encrypt_routing_info`: the concatenated fields, which must be 300 bytes, XORed
+//! with the hop AES-128-CTR keystream.
+
 use super::concat::concatenate;
 use super::types::RoutingInformation;
 use crate::crypto::aes::Ctr64Be;

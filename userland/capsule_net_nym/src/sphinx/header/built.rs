@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `BuiltHeader`: the header with the per-hop payload keys and payload key seeds the
+//! sender keeps.
+
 use super::types::SphinxHeader;
 use crate::sphinx::constants::{PAYLOAD_KEY_SEED_SIZE, PAYLOAD_KEY_SIZE};
 use alloc::vec::Vec;

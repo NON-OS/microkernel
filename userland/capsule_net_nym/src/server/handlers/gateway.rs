@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `OP_SET_GATEWAY` (admin only): parse IPv4, port, transport and optional identity,
+//! connect, and close the gateway it replaces.
+
 use crate::gateway_client;
 use crate::protocol::{E_GATEWAY_PROTO, E_NO_TCP, E_OK, E_PERM, OP_SET_GATEWAY};
 use crate::server::authz::admin;

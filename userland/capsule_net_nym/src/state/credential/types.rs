@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `StoredCredential`: expiry in ms, the 32-byte issuer key, and the 32-byte material.
+
 #[derive(Clone, Copy)]
 pub struct StoredCredential {
     pub expiry_ms: u64,

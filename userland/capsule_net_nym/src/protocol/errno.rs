@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.nym reply codes, 0 (`E_OK`) to 24 (`E_BUSY`).
+
 pub const E_OK: u16 = 0;
 pub const E_BAD_MAGIC: u16 = 1;
 pub const E_BAD_VERSION: u16 = 2;

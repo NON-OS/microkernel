@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Registration handshake sizes, checked at compile time: init 80 bytes, material 92,
+//! gateway material 124.
+
 pub const IDENTITY_BYTES: usize = 32;
 pub const SIGNATURE_BYTES: usize = 64;
 pub const EPHEMERAL_BYTES: usize = 32;

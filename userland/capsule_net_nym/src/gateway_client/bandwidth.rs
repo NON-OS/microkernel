@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `claim_free_bandwidth`: send the `claimFreeTestnetBandwidth` text frame without
+//! waiting for the reply of the gateway.
+
 use super::ws;
 use crate::protocol::E_GATEWAY_PROTO;
 

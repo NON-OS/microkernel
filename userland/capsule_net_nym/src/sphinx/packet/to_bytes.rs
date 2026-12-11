@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `SphinxPacket::to_bytes` and `to_bytes_sized`: header then payload, refusing a
+//! payload whose length is not the given width.
+
 use super::types::SphinxPacket;
 use crate::sphinx::constants::{HEADER_SIZE, REGULAR_PAYLOAD_SIZE};
 use alloc::vec::Vec;

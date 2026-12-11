@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Size limits: 1024-byte mix payload, 365-byte header, 2048-byte payload, and 32 KiB
+//! per IPC request or reply body.
+
 pub const MIX_PAYLOAD_MAX: usize = 1024;
 pub const NYM_HEADER_BYTES: usize = 365;
 pub const NYM_PAYLOAD_BYTES: usize = 2048;

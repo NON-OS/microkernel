@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `blake3`: a 32-byte BLAKE3 digest through the `hash_into` call (algorithm 0).
+
 use nonos_libc::hash_into;
 
 use super::types::CryptoError;

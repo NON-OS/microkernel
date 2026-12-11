@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `dispatch`: route each IPC op to its handler; an unknown op returns false.
+
 use super::{
     address, close, cover, gateway, get_exit, health, open, recv, recv_batch, send, send_reply,
     set_authority, set_cover, set_credential, set_destination, set_identity, set_timing,

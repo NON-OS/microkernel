@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Frame length and payload copy: 7-bit and 16-bit lengths only (64-bit is refused),
+//! `FRAME_MAX` 64 KiB, unmasking, and error codes 202 and 203.
+
 // These share a space with what net.tcp reports through the same call, and
 // with the timeout and close below. They used to be 8 and 9, the same as a
 // timeout and a close and as a net.tcp call that never completed: a frame

@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `Aes256::new`: the FIPS 197 key expansion for Nk = 8, with the extra SubWord on
+//! every word where `i % 8 == 4`.
+
 use super::super::sub_word::sub_word;
 use super::super::xtime::xtime;
 use super::types::{Aes256, EXPANDED_WORDS, KEY_BYTES, NK};

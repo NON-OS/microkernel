@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `ack_key`: one 16-byte acknowledgement key per client, drawn from random on first
+//! use; nothing is returned if no randomness is available.
+
 use spin::Mutex;
 
 use crate::crypto::random::fill_random;

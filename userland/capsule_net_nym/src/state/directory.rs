@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The directory source last installed by `OP_SYNC_DIRECTORY`, held under a lock.
+
 use spin::Mutex;
 
 use crate::directory_sync::DirectorySource;
