@@ -14,15 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The calls refused on purpose (serve/refused.rs) and the table the
+//! The calls refused on purpose (the tables of serve/refused_own.rs,
+//! refused_gone.rs and refused_absent.rs) and the table the
 //! personality page shows of them name the same calls with the same errno,
 //! so the page says what a guest is answered.
 
-const CODE: &str = include_str!("../../../capsule_linux/src/linux/serve/refused.rs");
+const CODE: [&str; 3] = [
+    include_str!("../../../capsule_linux/src/linux/serve/refused_own.rs"),
+    include_str!("../../../capsule_linux/src/linux/serve/refused_gone.rs"),
+    include_str!("../../../capsule_linux/src/linux/serve/refused_absent.rs"),
+];
 const PAGE: &str = include_str!("../../../../docs/userland/linux-personality.md");
 
 fn in_code() -> Vec<(String, &'static str)> {
-    CODE.lines()
+    CODE.iter()
+        .flat_map(|table| table.lines())
         .filter(|l| l.trim_start().starts_with('(') && l.contains(", \""))
         .map(|l| {
             let errno = if l.contains("ENOSYS") { "ENOSYS" } else { "EPERM" };
@@ -48,6 +54,6 @@ fn the_page_and_the_code_refuse_the_same_calls_the_same_way() {
     let mut page = on_page();
     code.sort();
     page.sort();
-    assert_eq!(code.len(), 78, "the refusals counted on the page");
+    assert_eq!(code.len(), 112, "the refusals counted on the page");
     assert_eq!(code, page);
 }

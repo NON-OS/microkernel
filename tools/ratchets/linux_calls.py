@@ -16,7 +16,8 @@
 """The syscalls the Linux personality serves, and the ones x86_64 defines.
 
 --self-test builds a personality whose table sits in a family directory
-(serve/table/), as the does of capsule_linux, and fails unless its calls count.
+(serve/table/), as the one of capsule_linux does, and whose refusals are in two
+tables, and fails unless its calls and both tables count.
 """
 
 import argparse
@@ -55,14 +56,14 @@ REFUSAL = re.compile(r'\((\d+), (PERM|errno::E[A-Z]+), "([a-z_0-9]+):')
 
 
 def refused(root):
-    """Each call refused on purpose (serve/refused.rs): its number, to the
-    errno it answers and the name its reason starts with."""
-    text = (root / LINUX / "src/linux/serve/refused.rs").read_text()
+    """Each call refused on purpose (the tables of serve/refused*.rs): its
+    number, to the errno it answers and the name its reason starts with."""
     out = {}
-    for n, code, name in REFUSAL.findall(text):
-        if int(n) in out:
-            raise ValueError(f"refused.rs: call {n} is refused twice")
-        out[int(n)] = ("EPERM" if code == "PERM" else code.split("::")[1], name)
+    for path in sorted((root / LINUX / "src/linux/serve").glob("refused*.rs")):
+        for n, code, name in REFUSAL.findall(path.read_text()):
+            if int(n) in out:
+                raise ValueError(f"{path.name}: call {n} is refused twice")
+            out[int(n)] = ("EPERM" if code == "PERM" else code.split("::")[1], name)
     return out
 
 
@@ -81,7 +82,8 @@ FIXTURE = {
     "src/linux/abi/nr_file.rs": "pub const WRITE: u64 = 1;\npub const OPEN: u64 = 2;\n",
     "src/linux/serve/dispatch.rs": "match n { nr::READ => read(), _ => table::answer(n) }\n",
     "src/linux/serve/table/file.rs": "use super::nr_file as nf;\nmatch n { nf::WRITE => write() }\n",
-    "src/linux/serve/refused.rs": '(2, PERM, "open: a fixture"),\n',
+    "src/linux/serve/refused_own.rs": '(2, PERM, "open: a fixture"),\n',
+    "src/linux/serve/refused_gone.rs": '(3, errno::ENOSYS, "close: a fixture"),\n',
 }
 
 
@@ -95,8 +97,8 @@ def self_test():
         got = served(root)
         names = sorted(defined(root)[n] for n in got)
         barred = refused(root)
-    if barred != {2: ("EPERM", "open")}:
-        print(f"linux_calls: self-test failed, refused {barred}, want open with EPERM")
+    if barred != {2: ("EPERM", "open"), 3: ("ENOSYS", "close")}:
+        print(f"linux_calls: self-test failed, refused {barred}, want open and close, a table each")
         return 1
     if names != ["read", "write"]:
         print(f"linux_calls: self-test failed, served {names}, want read and write")

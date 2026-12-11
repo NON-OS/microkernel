@@ -51,8 +51,11 @@ pub mod pidfd;
 pub mod random_flags;
 #[path = "../../../../capsule_linux/src/linux/call/signal_act/mod.rs"]
 pub mod signal_act;
+/* adjtimex and clock_adjtime, over the host clock. */
 #[path = "../../../../capsule_linux/src/linux/call/spawn/tasks.rs"]
 pub mod tasks;
+#[path = "../../../../capsule_linux/src/linux/call/timex.rs"]
+pub mod timex;
 #[path = "../../../../capsule_linux/src/linux/call/spawn/vfork_flags.rs"]
 pub mod vfork_flags;
 #[path = "../../../../capsule_linux/src/linux/call/spawn/vfork_plan.rs"]

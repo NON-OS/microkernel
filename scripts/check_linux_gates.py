@@ -51,13 +51,13 @@ def check(lines):
         bad.append(f"{f}: answers a guest's frame and is not in guest-gates.txt")
     for f in sorted(replies - found):
         bad.append(f"{f}: listed as answering a frame, and does not")
-    refused = (LINUX / "serve/refused.rs").read_text()
-    named = re.findall(r"\((\d+), ([\w:]+), \"", refused)
-    if not named:
-        bad.append("serve/refused.rs: no refused call found by the pattern")
-    for nr, code in named:
-        if code not in ("PERM", "errno::EPERM", "errno::ENOSYS"):
-            bad.append(f"serve/refused.rs: call {nr} is refused with {code}, not EPERM or ENOSYS")
+    for table in ("refused_own.rs", "refused_gone.rs", "refused_absent.rs"):
+        named = re.findall(r"\((\d+), ([\w:]+), \"", (LINUX / "serve" / table).read_text())
+        if not named:
+            bad.append(f"serve/{table}: no refused call found by the pattern")
+        for nr, code in named:
+            if code not in ("PERM", "errno::EPERM", "errno::ENOSYS"):
+                bad.append(f"serve/{table}: call {nr} is refused with {code}, not EPERM or ENOSYS")
     return bad, gates, len(replies)
 
 def main() -> int:

@@ -20,6 +20,10 @@
 //! tests running side by side never see those of each other.
 
 mod foreign;
+/* The frame of a refused call, as the capsule is handed it. */
+#[path = "../../../libc/src/foreign_frame.rs"]
+mod foreign_frame;
 pub mod peer;
 
 pub use foreign::{mk_foreign_reply, set_gone, take_replies};
+pub use foreign_frame::{ForeignFrame, FOREIGN_NR_DIED, FOREIGN_NR_INTERRUPTED};

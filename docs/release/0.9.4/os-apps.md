@@ -61,7 +61,7 @@ against Linux on the same machine.
 | O-R10 | clang and lld build sqlite, and sqlite passes its own tests | platform | open |
 | O-R11 | go build builds a real program | platform | open |
 | O-R12 | NØNOS builds its own userland tools on NØNOS | platform | open |
-| O-R13 | every Linux call the stock toolchains make is served (A2.0) | platform | open |
+| O-R13 | every Linux call the stock toolchains make is served (A2.0). The row measures the Linux personality, `userland/capsule_linux`. Of the 88 calls the host builds of cargo, clang, gcc, clang++ with lld and go made under strace (`userland/capsule_linux/abi/toolchain-calls.txt`), 88 are served. Of the 373 x86_64 calls, 256 are served, 112 are refused on purpose and 5 are unserved: `splice`, `tee`, `vmsplice`, `remap_file_pages` and `process_mrelease` (`python3 tools/nonos-linux-coverage --list --needed userland/capsule_linux/abi/toolchain-calls.txt`). The calls of the musl toolchains on the packages drive are named only by a booted run, which is not yet shown | platform | open |
 | O-R14 | every runtime above on aarch64 (A3) | platform | open |
 | O-R15 | `nonos dev`: new, grant, build, sign, prove, run, install, publish, end to end on a booted image | platform | open |
 | O-R16 | an SDK and documentation an outside developer follows to publish an application, tested by one | platform | open |

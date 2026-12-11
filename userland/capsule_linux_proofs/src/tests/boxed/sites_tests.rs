@@ -27,6 +27,7 @@ const SITES: &[((&str, &str), &str)] = &[
     (src!("app/gate.rs"), "boxed::of_needs(needs)"),
     (src!("app/calls.rs"), "Kind::Call"),
     (src!("serve/refused.rs"), "Kind::Barred"),
+    (src!("serve/refused.rs"), "refused_own::decided(number)?"),
     (src!("serve/unserved.rs"), "Kind::Unserved"),
     (src!("net/socket_kind.rs"), "Kind::Network"),
     (src!("net/offline.rs"), "Kind::Network"),

@@ -30,6 +30,10 @@ pub mod numa;
 pub mod numa_move;
 #[cfg(test)]
 mod numa_move_tests;
+#[path = "../../../../../capsule_linux/src/linux/call/mem/numa_pages.rs"]
+pub mod numa_pages;
+#[cfg(test)]
+mod numa_pages_tests;
 #[cfg(test)]
 mod numa_tests;
 #[path = "../../../../../capsule_linux/src/linux/call/mem/pkey.rs"]

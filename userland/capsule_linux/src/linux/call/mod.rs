@@ -73,6 +73,7 @@ mod spawn;
 mod thread;
 mod timeops;
 mod timer;
+mod timex;
 mod umask;
 mod uname;
 mod vector;
