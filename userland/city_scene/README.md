@@ -7,18 +7,12 @@ draws it in Street. `no_std` with `alloc`, no `unsafe`, no floats.
 
 ## The art
 
-The towers and the people are drawn here for NØNOS. The rest is Warped
-City by Luis Zuno (@ansimuz), public domain, from the sources `nonos_scene`
-carries (`../nonos_scene/art/city/src`).
+All of it is drawn for NØNOS, in code with no source image:
 
-- Read from `nonos_scene` baked art (Warped City):
-  - the dusk and the far blocks;
-  - the catwalk and its struts;
-  - the lamps and the jobs board;
-  - the shinobi, who is the user;
-  - the android, who keeps the town hall.
-- Drawn here in code for NØNOS, with no source image, into
-  `art/baked/*.npx`, in the format `nonos_scene` reads:
+- Read from `nonos_scene` baked art: the night and the skylines, the
+  catwalk and its struts, the lamps and the jobs board, the shinobi, who
+  is the user, and the android, who keeps the town hall.
+- Drawn here into `art/baked/*.npx`, in the format `nonos_scene` reads:
   - The seven towers (`art/draw.py`). Every pane has an unlit twin, so a
     the windows of the tower can be dark.
   - A worker, and a builder under a hard hat (`art/people.py`). Their
@@ -27,8 +21,8 @@ carries (`../nonos_scene/art/city/src`).
 
 Art that does not decode is left blank and named in `Art::broken`.
 
-`art/PROVENANCE.md` names the source file of every image the Street draws,
-with the packs' licence copied beside it.
+`art/PROVENANCE.md` names the script that draws every image the Street
+draws.
 
 ## How a frame is made (`Scene::render`)
 

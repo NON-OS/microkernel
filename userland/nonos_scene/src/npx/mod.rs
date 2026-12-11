@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The baked art of the city (`art/city/baked/*.npx`, written by
-//! `art/city/bake.py`): palette-indexed, run-length images, frames side by
+//! the `art/city/draw_*.py` scripts): palette-indexed, run-length images, frames side by
 //! side. Index 0 is clear; a palette entry is index - 1. An image may carry
 //! the unlit twin of each colour, for the towers' windows. A map with no
 //! palette (the towers' windows) holds numbers, not colours.

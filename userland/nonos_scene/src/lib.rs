@@ -18,7 +18,7 @@
 //! square pixels to a character cell, along which the player shinobi
 //! runs to the places the machine is used from.
 //!
-//! The art is baked (`art/city/bake.py`) into palette-indexed images built
+//! The art is drawn in code (`art/city/draw_*.py`) into palette-indexed images built
 //! in (`npx`, `art`). Each frame the still backdrop (`backdrop`) is drawn
 //! again only when the camera or a window moved; over it go the motes
 //! (`motes`), the street lights (`lamps`), the places' things (`props`),

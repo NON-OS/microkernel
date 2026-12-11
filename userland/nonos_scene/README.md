@@ -9,27 +9,16 @@ word of its own. `capsule_terminal` uses it.
 
 ## The art
 
-The sky, the far and near skylines, the catwalk and its struts are drawn
-for NØNOS by `art/city/draw_sky.py`, and the towers and their window map
-by `art/city/draw_towers.py`, and the props (the antenna of the console,
-monitor and control boxes, the sign of the hotel, the banners, the street lamps
-and the jobs board) by `art/city/draw_props.py` and `art/city/draw_signs.py`,
-in code with no source image. The towers'
-windows are bands of floors, 36 in all, numbered west to east; every pane
-has an unlit twin, so a window can be dark. The
-rest of the city is Warped City and Warped City 2 by Luis Zuno (@ansimuz),
-public domain and free to modify and redistribute
-(`art/city/src/LICENSE.txt`; only the packs' music asks for credit, and
-none is used). `art/city/src` holds the source images as published;
-`art/city/bake.py` (Pillow) turns them into `art/city/baked/*.npx`, which
-the crate builds in. The bake:
-
-- dresses the runner of the pack as a shinobi: a round hood over the spiked
-  hair, the eye band in the cyan of the brand, a mask, slate tunic, navy
-  trousers and wrapped arms, and a red scarf that hangs when standing and
-  streams back when running;
-- makes the keeper the android of the pack at rest, breathing: its pack idle
-  draws and aims a rifle, and a shopkeeper does not.
+The street is drawn for NØNOS, in code with no source image, by the
+scripts in `art/city` (each names what it draws), into
+`art/city/baked/*.npx`, which the crate builds in: `draw_sky.py` (the
+night, the skylines, the catwalk and its struts), `draw_towers.py` (the
+towers and their window map), `draw_props.py` and `draw_signs.py` (the
+the things of the console, the hotel sign, the banners, the lamps and the jobs
+board) and `draw_figures.py` (the shinobi, who is the user, and the
+keeper). The towers' windows are bands of floors, 36 in all, numbered west
+to east; every pane has an unlit twin, so a window can be dark. The
+shinobi scarf hangs at rest and streams back running.
 
 An `.npx` is palette-indexed and run-length coded; `npx::Image::read`
 checks every index against the palette and refuses short or mis-sized
@@ -110,5 +99,4 @@ build and frame time and bytes per frame at three sizes and colour depths.
 pixels, a cell), for drawing it to an image off the machine. The tests
 under `tests/` hold the art to decoding, the street to its places, every
 counter to showing, and `Drive` to its rules. To change the art, edit
-one of the `art/city/draw_*.py` scripts or `art/city/bake.py` (and its
-sources) and run it from `art/city`.
+one of the `art/city/draw_*.py` scripts and run it from `art/city`.
