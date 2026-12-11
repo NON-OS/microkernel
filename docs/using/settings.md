@@ -30,11 +30,11 @@ The panels, in sidebar order:
 
 | Panel | What it covers |
 |---|---|
-| General | This machine name, the clock and notifications. |
+| General | `This machine name, the clock and notifications.` |
 | Network | How NONOS connects to networks and the internet. |
 | Wi-Fi | Find and join a wireless network. |
 | Bluetooth | Pair a keyboard or mouse, and see its battery. |
-| Security | This machine keys and the protections the kernel keeps on. |
+| Security | `This machine keys and the protections the kernel keeps on.` |
 | Appearance | The wallpaper and how the pointer moves. |
 | Privacy | What this machine keeps once it is switched off. |
 | Sound | System tones and how loud they are. |
@@ -58,7 +58,7 @@ The panels, in sidebar order:
 |---|---|
 | `Default network` | The route the [Browser](browser.md) starts on, and the one Music downloads and the `curl` of the Terminal and `git` take: `Nym mixnet`, `Tor` or `Direct`. A route never falls back to another. |
 | `Connection`, `IP address`, `Gateway`, `DNS` | What the DHCP client holds, read live. |
-| `Network address` | Where the wired card address came from, as its driver says. On Hyper-V: `Private, new each boot`, or `Assigned by Hyper-V` with the line under it: Hyper-V drops a chosen address unless MAC spoofing is on for the adapter of this VM. Empty for a card that always uses the address it drew for the boot. |
+| `Network address` | Where the address of the wired card came from, as its driver says. On Hyper-V: `Private, new each boot`, or `Assigned by Hyper-V` with the line under it: `Hyper-V drops a chosen address unless MAC spoofing is on for this VM adapter.` Empty for a card that always uses the address it drew for the boot. |
 | `Wireless adapter` | The name of the first wireless controller on the PCI bus, or `None detected`. It names the adapter only; it does not say NONOS drives it. |
 
 The note under `Default network` says Qwen downloads take it. They do not in this release: model downloads take Tor whatever this row says, unless you ask for one download to go direct, and the wallet turns a `Direct` choice into Nym or Tor. See [Privacy networks](privacy-network.md) for what each route hides and costs.

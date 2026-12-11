@@ -5,7 +5,7 @@ sweep of the controller, and the probe of the HID driver, which reaches only
 the address the controller bound. The rest of the search is in [finding the
 pad](i2c-hid-finding.md).
 
-## The controller sweep
+## The sweep of the controller
 
 The Intel reference firmware declares its pad as TPD0 with
 I2cSerialBusV2(0x0000, ...) and patches the address in from NVS in its `_INI`
@@ -29,12 +29,12 @@ whose configuration register the HID register pointer 01 00 would write; and
 
 A pad at any other address, or one that does not acknowledge a plain read
 (the notes of the descriptor probe say some ELAN parts do not), is not found this
-way. Once the kernel evaluates the pad `_CRS` I2cSerialBus resource (K13 in
+way. Once the kernel evaluates the `_CRS` I2cSerialBus resource of the pad (K13 in
 the plan), the declaration carries the real address and
 the sweep goes. `sweep_tests` and `sweep_neighbour_tests` in
 `i2c_transfer_proofs`, and `bystander_tests` in `i2c_hid_proofs`, prove it.
 
-## The HID driver scan
+## The scan of the HID driver
 
 `driver.i2c_hid0` scans no address. It asks the controller through
 `OP_ACPI_HID` which device it bound and probes that address alone, at the

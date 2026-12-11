@@ -21,14 +21,14 @@ The panels show the step and detail word on any stage short of ready
 (`userland/nonos_wifi_client/src/driver/stop.rs`, `StopWhy::intel`): the
 Settings Wi-Fi link row reads `Intel Wi-Fi: stopped at 8: a firmware setup
 command failed (0x0101c801)` (MCC_UPDATE_CMD, group 1 command 0xC8, timed
-out), the setup wizard network line the same; the words for each step are
+out), the network line of the setup wizard the same; the words for each step are
 `intel_step_text`. A restart under way (stage 9) shows its own stage line.
 
 In 0x6000i, the image number is 0 for so-a0-gf-a0, 1 for so-a0-hr-b0, 2 for ty-a0-gf-a0 and 3 for ma-b0-gf-a0 ([`userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs:50-62`](../../../../userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs#L50-L62 "Image"), `Image`).
 
 ## The older driver protocol
 
-The NIWF protocol of the driver and the legacy firmware load it carried are deleted; a request that is neither the Wi-Fi control family nor the link protocol of the net_core gets no reply (`userland/capsule_driver_iwlwifi/src/server/control/route.rs`, `Route::Other`).
+The NIWF protocol of the driver itself and the legacy firmware load it carried are deleted; a request that is neither the Wi-Fi control family nor the net_core link protocol gets no reply (`userland/capsule_driver_iwlwifi/src/server/control/route.rs`, `Route::Other`).
 
 ## Firmware
 

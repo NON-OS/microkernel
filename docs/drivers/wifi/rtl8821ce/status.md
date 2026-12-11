@@ -8,7 +8,7 @@ log rtl8821ce
 
 Not tested in this release.
 
-Without Debug those lines are dropped, and the Settings Wi-Fi panel stage line is the record.
+Without Debug those lines are dropped, and the stage line of the Settings Wi-Fi panel is the record.
 
 ## Tests
 

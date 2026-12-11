@@ -10,8 +10,8 @@ of three kinds, and `mk_irq_bind` documents them
 
 - `flags` 0 is legacy INTx: `irq_source` is the line of the record and `vector_count`
   is 0.
-- `MK_IRQ_BIND_MSIX` takes a run of 1 to 64 vectors, no more than the device
-  MSI-X table holds, programmed from entry 0; `irq_source` is 0. Grant ids and
+- `MK_IRQ_BIND_MSIX` takes a run of 1 to 64 vectors, no more than the
+  MSI-X table of the device holds, programmed from entry 0; `irq_source` is 0. Grant ids and
   vectors of the run are the base plus `i`.
 - `MK_IRQ_BIND_MSI` takes one MSI vector, for a function without MSI-X.
 
@@ -44,7 +44,7 @@ these:
   sleeping, through the broker `poll`
   ([`src/hardware/broker/irq/poll.rs:27-35`](../../src/hardware/broker/irq/poll.rs#L27-L35 "poll")).
 - `mk_irq_ack(grant_id)` unmasks an INTx line once the driver has cleared the
-  the status of the device; for MSI and MSI-X `ack_grant` changes nothing
+  status of the device; for MSI and MSI-X `ack_grant` changes nothing
   ([`src/hardware/broker/irq/release/ack.rs:27-44`](../../src/hardware/broker/irq/release/ack.rs#L27-L44 "ack_grant")).
 
 `mk_irq_unbind(grant_id)` gives the grant back.

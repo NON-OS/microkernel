@@ -47,7 +47,7 @@ There is no login and no password. The `login` service starts with nothing on sc
 6. Network route. Which network the browser and the Terminal use. The screen describes Qwen downloads under each choice, but they do not follow it: downloads for an install, a Qwen model or a Linux package go over [Tor](../overview/glossary-stark-proof.md#tor-network) whatever this step says, unless you ask for one download to go direct.
    - `Nym mixnet (default)`: hides who you talk to, even from someone watching the whole internet. Pages and downloads are slow.
    - `Tor`: onion routing through three relays, much faster than the mixnet. Someone watching both ends at once could match the traffic.
-   - `Direct`: no anonymity network. Every site and your own network see this machine address. The wallet still reads the chain over [Nym](../overview/glossary-linux-personality.md#nym-mixnet) or Tor.
+   - `Direct`: no anonymity network. Every site, the model mirror and your own network see the address of this machine. The wallet still reads the chain over [Nym](../overview/glossary-linux-personality.md#nym-mixnet) or Tor.
 
    A route that fails never falls back to another, and Settings changes the choice later. See [Privacy networks](../using/privacy-network.md).
 7. Privacy. Three statements, with no switch:

@@ -18,7 +18,7 @@ one for measuring the boot chain, as the module comment says above `transact`
   ([`src/security/tpm/transport/tpm2_start.rs:23-25`](../../src/security/tpm/transport/tpm2_start.rs#L23-L25 "START_FIFO")). A table whose length or
   checksum is wrong is ignored by `tpm2_table`
   ([`src/security/tpm/transport/acpi.rs:30-48`](../../src/security/tpm/transport/acpi.rs#L30-L48 "tpm2_table")).
-- The interface of the part id register.
+- The interface id register of the part itself.
 
 When the two disagree the TPM is refused, because the two register files
 overlap. A CRB control area outside the window, as an AMD firmware TPM has, is

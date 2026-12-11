@@ -26,7 +26,7 @@ services may grab chosen kinds of event, so that those events go to them alone:
 the boot splash, the setup wizard, the input probe, `desktop_shell` and the
 installer. Any other sender is refused (`GRABBERS`,
 `userland/capsule_input_router/src/route/grab_rule.rs`). Each is known by the
-pid the registry gives its name, and those names are the image: no
+pid the registry gives its name, and those names are those of the image itself: no
 capsule may register one at run time (`is_runtime_registrable`,
 `src/services/registry/reserved.rs`).
 
@@ -59,8 +59,8 @@ Four groups of keys never reach the focused window:
   reserved: a grab or the trusted hold takes it like any key.
 - Alt+Tab, and Shift+Alt+Tab, go to `desktop_shell` over focus the same way,
   which moves focus to the next or the previous window and shows the switcher
-  (`is_switch_chord` in the same file). Tab alone and Ctrl+Tab stay the
-  those of window.
+  (`is_switch_chord` in the same file). Tab alone and Ctrl+Tab stay with the
+  window.
 - Mute, Volume Down, Volume Up and Power go to `desktop_shell` whatever has
   focus (`is_shell_key`,
   [`userland/capsule_input_router/src/route/shell_keys.rs:42-44`](../../../userland/capsule_input_router/src/route/shell_keys.rs#L42-L44 "is_shell_key")).
