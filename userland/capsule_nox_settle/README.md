@@ -45,7 +45,9 @@ Every connection goes over `Route::for_wallet()`: Nym, else Tor, never
 Direct. A route that is down answers ENETDOWN. One RPC host is asked per
 chain, the list of the wallet; a failure moves to the next, and a host swapped
 in must first answer eth_chainId with the chain id. CHANNEL_STATE reads
-`settled` from a second host as well and answers EIO when the two disagree.
+`settled` from a second host as well and answers EIO when the two disagree,
+and so does READ for the views `settle_proto` `TWO_HOSTS` names: orderOf and
+credit of the escrow, reproduced and claimOf of the release registry.
 A release is fetched over https with the chain of the host checked, at most 1 MiB,
 and a redirect is refused, never followed.
 

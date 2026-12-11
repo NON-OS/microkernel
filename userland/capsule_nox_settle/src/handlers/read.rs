@@ -15,15 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! READ: one view of the table, on a config contract that passed its
-//! checks; the raw ABI return as words.
+//! checks; the raw ABI return as words. A view settle_proto `two_hosts`
+//! names is read again from a second host, and EIO when the two differ.
 
 use alloc::vec::Vec;
 
 use nonos_settle_proto::{
-    read_reply, view, view_calldata, PoolSource, Read, EFBIG, EINVAL, ENOENT, EPROTO,
+    agreed, read_reply, two_hosts, view, view_calldata, PoolSource, Read, EFBIG, EINVAL, ENOENT,
+    EPROTO,
 };
 
-use crate::chain::eth_call;
+use crate::chain::{eth_call, eth_calls_at};
 use crate::settle::Settle;
 
 pub fn read(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
@@ -35,7 +37,10 @@ pub fn read(s: &mut Settle, body: &[u8]) -> Result<Vec<u8>, i32> {
         return Err(ENOENT);
     }
     let at = s.live.usable(&mut s.rpc, r.chain_id, v.contract)?;
-    let ret = eth_call(&mut s.rpc, r.chain_id, &at, data)?;
+    let ret = eth_call(&mut s.rpc, r.chain_id, &at, data.clone())?;
+    if two_hosts(r.view) {
+        agreed(&ret, &eth_calls_at(&mut s.rpc, r.chain_id, &[(at, data)], true)?)?;
+    }
     let (words, []) = ret.as_chunks::<32>() else { return Err(EPROTO) };
     if pool.is_some() && words.len() != 1 {
         return Err(EPROTO);
