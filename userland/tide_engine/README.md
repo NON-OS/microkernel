@@ -74,6 +74,14 @@ the same token. Before Tide took Llama rotary layout it parted from
 both at the first token. This is the layout the R1 Llama 70B planner
 uses.
 
+A model split across files: Qwen2.5-Coder-7B-Instruct Q4_K_M, the two
+gguf-split parts the model set pins (digests checked), the ChatML prompt
+"Write a C function that reverses a string in place." with a system
+line, 64 greedy tokens. Tide gives the 64 tokens of llama.cpp, which both its
+attention paths agree on. Streamed through the tide, the parts read as one
+span, the receipts of two sampled sessions are the resident ones
+(c2d2c227...), at 621 MiB peak memory for the 4.7 GB model.
+
 Reproduce: `cargo build --release` in `userland/tide_bench`, then
 `tide-run MODEL 151644,872,198,... 64 4` prints the token ids.
 

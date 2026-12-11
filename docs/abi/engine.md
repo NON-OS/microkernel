@@ -39,6 +39,11 @@ fitted model (a compact model of the experts and neurons this machine work
 uses, with the full model as fallback) only if it passed the same sealed
 tests as the full one; the receipt names whichever produced the tokens.
 
+A model split across files (gguf-split `-00001-of-0000N` parts) is named
+by the digest of its first part, the part that holds the metadata of the model; the
+engine opens the other parts the catalogue pins beside it, checks each
+against its own digest, and reads them as one model.
+
 ## Sessions, prefixes and requests
 
 A session is the context of one agent: its tokens and its KV cache, stored at
