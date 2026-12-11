@@ -32,6 +32,10 @@ const ROWS_PER_TASK: usize = TILE_ROWS;
 /// model activations fit the L2 of a core beside the weights.
 const ACTS_PER_TILE: usize = 32;
 
+/// Activations one transposing task writes: one cache line of each
+/// the outputs of weight row.
+const TRANSPOSE_ACTS: usize = 16;
+
 /// `xs` holds `xs.len() / t.row_len` activation rows; the result holds, for
 /// each of them in order, `t.rows` outputs.
 pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
@@ -94,8 +98,16 @@ pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
         return by_row;
     }
     let mut out = vec![0f32; t.rows * batch];
-    pool.chunks(&mut out, t.rows, &|b, o| {
-        o.iter_mut().zip(by_row[b..].iter().step_by(batch)).for_each(|(o, v)| *o = *v);
+    // Each task writes a run of activations whole, reading each weight
+    // row run of them together rather than one value a row apart.
+    pool.chunks(&mut out, TRANSPOSE_ACTS * t.rows, &|c, o| {
+        let first = c * TRANSPOSE_ACTS;
+        let n = o.len() / t.rows;
+        for (r, col) in by_row.chunks_exact(batch).enumerate() {
+            for (i, v) in col[first..first + n].iter().enumerate() {
+                o[i * t.rows + r] = *v;
+            }
+        }
     });
     out
 }
