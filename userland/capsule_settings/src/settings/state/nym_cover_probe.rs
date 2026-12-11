@@ -18,7 +18,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::nym_cover::{read, request, NymCover, HDR_LEN, STATUS_LEN};
 
@@ -34,7 +34,7 @@ pub fn probe_nym_cover() -> NymCover {
     let req = request();
     let mut resp = [0u8; HDR_LEN + STATUS_LEN];
     let got =
-        mk_ipc_call_timeout(port as u64, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len(), CALL_TIMEOUT_MS);
+        ipc_call(port as u64, &req, &mut resp[..], CALL_TIMEOUT_MS);
     if got <= 0 {
         return NymCover::NoService;
     }

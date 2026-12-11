@@ -20,7 +20,7 @@
 use core::ptr;
 
 use nonos_audio_proto::{output_status_request, read_output_status, HDR_LEN, OUTPUT_REPLY_LEN};
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::audio_output::AudioOutput;
 
@@ -37,7 +37,7 @@ pub fn probe_audio_output() -> AudioOutput {
     let n = output_status_request(&mut req, 1);
     let mut resp = [0u8; OUTPUT_REPLY_LEN];
     let got =
-        mk_ipc_call_timeout(port as u64, req.as_ptr(), n, resp.as_mut_ptr(), resp.len(), CALL_TIMEOUT_MS);
+        ipc_call(port as u64, &req[..n], &mut resp[..], CALL_TIMEOUT_MS);
     if got <= 0 {
         return AudioOutput::NoService;
     }

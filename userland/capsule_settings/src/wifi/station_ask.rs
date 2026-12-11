@@ -17,7 +17,7 @@
 //! it (station.rs). It is decided before the link first comes up and does
 //! not change while the system runs, so a page asks until it is answered.
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::station::{station_of, stats_request, REPLY_LEN};
 
@@ -33,7 +33,7 @@ pub fn station_source(id: u32) -> Option<u32> {
     let tx = stats_request(id);
     let mut rx = [0u8; REPLY_LEN];
     let (tl, rl) = (tx.len(), rx.len());
-    let got = mk_ipc_call_timeout(port as u64, tx.as_ptr(), tl, rx.as_mut_ptr(), rl, TIMEOUT_MS);
+    let got = ipc_call(port as u64, &tx[..tl], &mut rx[..rl], TIMEOUT_MS);
     let end = usize::try_from(got).ok().filter(|&g| g <= rx.len())?;
     station_of(&rx[..end], id)
 }

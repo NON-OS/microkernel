@@ -20,7 +20,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 const SHELL: &[u8] = b"desktop_shell";
 const NDSH_MAGIC: u32 = 0x4E44_5348;
@@ -56,7 +56,7 @@ pub fn call(op: u16, body: &[u8], out: &mut [u8]) -> Result<(), i32> {
     tx[HDR_LEN..n].copy_from_slice(&body[..n - HDR_LEN]);
     let mut rx = [0u8; HDR_LEN + 4 + ANSWER_MAX];
     let want = HDR_LEN + 4 + out.len().min(ANSWER_MAX);
-    let got = mk_ipc_call_timeout(port as u64, tx.as_ptr(), n, rx.as_mut_ptr(), want, TIMEOUT_MS);
+    let got = ipc_call(port as u64, &tx[..n], &mut rx[..want], TIMEOUT_MS);
     if got < (HDR_LEN + 4) as i64 || rx[0..4] != NDSH_MAGIC.to_le_bytes() {
         return Err(E_IO);
     }
