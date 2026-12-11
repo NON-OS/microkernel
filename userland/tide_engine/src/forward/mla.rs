@@ -26,15 +26,32 @@ use crate::model::Attn;
 use alloc::vec;
 use alloc::vec::Vec;
 
+/// The Q of every row before the rotary: from the input, or for a low-rank
+/// query from the normed `q_a` projection of it.
+pub fn query(cx: Ctx, layer: usize, x: &[f32]) -> Vec<f32> {
+    let Attn::Mla { q, q_a, .. } = &cx.refs.layers[layer].attn else {
+        return Vec::new();
+    };
+    let Some([a, norm]) = q_a else { return matmul(cx, q, x) };
+    let qr = cx.cfg.q_rank;
+    let a = matmul(cx, a, x);
+    let w = cx.store.f32s(norm);
+    let mut low = vec![0f32; a.len()];
+    for (ar, lr) in a.chunks_exact(qr).zip(low.chunks_exact_mut(qr)) {
+        rms_norm(ar, &w, cx.cfg.rms_eps, lr);
+    }
+    matmul(cx, q, &low)
+}
+
 /// The Q of every row, turned; every row K and V written to the caches.
 pub fn project(cx: Ctx, layer: usize, rows: &[Row], x: &[f32], kvs: &mut [KvCache]) -> Vec<f32> {
     let c = cx.cfg;
-    let Attn::Mla { q, kv_a, kv_norm, kv_b } = &cx.refs.layers[layer].attn else {
+    let Attn::Mla { kv_a, kv_norm, kv_b, .. } = &cx.refs.layers[layer].attn else {
         return Vec::new();
     };
     let (hd, hv, rot, rank) = (c.head_dim, c.head_dim_v, c.n_rot, c.kv_rank);
     let nope = hd - rot;
-    let mut q = matmul(cx, q, x);
+    let mut q = query(cx, layer, x);
     let a = matmul(cx, kv_a, x);
     let w = cx.store.f32s(kv_norm);
     let mut latent = vec![0f32; rows.len() * rank];

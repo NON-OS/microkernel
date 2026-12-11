@@ -46,6 +46,8 @@ pub struct Config {
     pub attn_scale: f32,
     /// The latent width of DeepSeek-V2; 0 for the others.
     pub kv_rank: usize,
+    /// The low-rank query width of DeepSeek-V3; 0 for a whole Q.
+    pub q_rank: usize,
     /// Layers before the first mixture of experts, dense.
     pub dense_lead: usize,
 }
