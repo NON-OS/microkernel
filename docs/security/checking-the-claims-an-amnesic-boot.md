@@ -31,7 +31,7 @@ changed, and exits 1 when there is one (`added`,
 
 The tool reads at most 64 rows and stops with `<image>: <n> entries, above 64`
 when the table holds more (`MAX`, `tools/nonos-amnesic-check:29-40`). The store
-format allows 512, and the comment beside that limit puts the store of the image at
+format allows 512, and the comment beside that limit puts the image store at
 some 220 entries (`MAX_ENTRIES`,
 [`userland/nonos_disk_map/src/container.rs:41-47`](../../userland/nonos_disk_map/src/container.rs#L41-L47 "MAX_ENTRIES")). The QEMU disk packs the Linux
 userland: 19 programs at four files each, 76 rows before Perl and Tcl
@@ -76,7 +76,7 @@ find. After each boot, not only the last, it compares with what went in:
 - the data disk, byte for byte, naming every changed sector;
 - the EFI system partition, which QEMU serves read-write from a directory,
   path for path and file for file;
-- the variable store of the firmware, variable by variable, with
+- the firmware variable store, variable by variable, with
   `tools/nonos-efi-vars`.
 
 `tools/nonos-efi-vars` refuses a store that is not an edk2 NV-data volume
@@ -87,7 +87,7 @@ always writes some. A changed variable passes only when it is one of the exact
 
 - the variable error flag, the iSCSI attempt order and `Attempt N`, memory type
   statistics, the DHCPv6 client id and the monotonic counter;
-- the per-NIC IPv4 and IPv6 records, named for the address of the NIC
+- the per-NIC IPv4 and IPv6 records, named for the address of the NIC itself
   (`--nic-mac`);
 - the boot manager `Boot####`, `BootOrder`, `Key####`, `ConIn`, `ConOut`,
   `ErrOut`, `Lang`, `PlatformLang` and `Timeout`.

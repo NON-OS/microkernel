@@ -5,7 +5,7 @@ Where NONOS keeps secrets, what protects each one, what is lost at power off, an
 ## The short version
 
 - The keys that protect data across boots are derived from the [TPM](../overview/glossary-stark-proof.md#tpm) on demand and never stored. The same machine in the same boot state gets the same key; any other machine or boot state gets a different one.
-- Key records in the keyring live in RAM and are gone at reboot. The sealed records of the wallet are the exception, and they open only on this machine.
+- Key records in the keyring live in RAM and are gone at reboot. The wallet sealed records are the exception, and they open only on this machine.
 - On an installed disk, the [data volume](../overview/glossary-claim-epoch.md#data-volume) is encrypted per sector. On a live boot it lives in RAM under a key made for that boot.
 - The capsule store on the NONOS disk, the [package store](../overview/glossary-linux-personality.md#package-store), is not encrypted. A file persisted there is readable by anyone who holds the disk, unless the [capsule](../overview/glossary-boot-root-record.md#capsule) that wrote it sealed it first.
 - An orderly shutdown or reboot wipes process memory, kernel stacks, the kernel key vault and its heap, but not the data volume key, the token MAC key or a live boot in-memory volume. The desktop Power Off and the installers' restart run it, through the power capsule (see [Wiped at shutdown and reboot](#wiped-at-shutdown-and-reboot)). A panic wipes the kernel heap and powers off, but not process memory (`src/security/zerostate/panic_wipe.rs`). A forced power-off or a power cut wipes nothing.
@@ -57,7 +57,7 @@ The anonymous device proof uses a second TPM-derived value, the [device secret](
 
 ## The keyring
 
-The keyring capsule, `capsule_keyring`, stores key records for the capsules that use it and signs with the keys of the wallet. Its [manifest](../overview/glossary-linux-personality.md#manifest) asks for `IPC`, `Memory` and `Crypto` (together 0x38) and the `Keyring` bit, `CAPSULE_REQUIRED_CAPS := 0x10000038` (`userland/capsule_keyring/Capsule.mk:17`), so it has no file system, network or device access.
+The keyring capsule, `capsule_keyring`, stores key records for the capsules that use it and signs with the wallet keys. Its [manifest](../overview/glossary-linux-personality.md#manifest) asks for `IPC`, `Memory` and `Crypto` (together 0x38) and the `Keyring` bit, `CAPSULE_REQUIRED_CAPS := 0x10000038` (`userland/capsule_keyring/Capsule.mk:17`), so it has no file system, network or device access.
 
 - Records live in a `Store` in the capsule memory and are gone at reboot ([`userland/capsule_keyring/src/store/types/store.rs:20-23`](../../userland/capsule_keyring/src/store/types/store.rs#L20-L23 "Store")).
 - The store holds `MAX_KEYS`, 128 records, and at most `MAX_KEYS_PER_OWNER`, 16, for one capsule ([`userland/capsule_keyring/src/store/types/constants.rs:21`](../../userland/capsule_keyring/src/store/types/constants.rs#L21 "MAX_KEYS_PER_OWNER")).
@@ -89,7 +89,7 @@ The wallet keeps the two keyring blobs under `/data`, as `VAULT_PATH` and `WORDS
 
 The Shield capsule never uses the vault root in this release. `open_with` sets `live` to true on every boot ([`userland/capsule_shield/src/ops/open.rs:33-64`](../../userland/capsule_shield/src/ops/open.rs#L33-L64 "open_with")), so its store is kept in memory under `ROOT_LIVE`, `/run/shield` ([`userland/capsule_shield/src/ops/folder.rs:32`](../../userland/capsule_shield/src/ops/folder.rs#L32 "ROOT_LIVE")). `root` then wraps the file key under a key `session` draws once for the boot ([`userland/capsule_shield/src/guard.rs:36-51`](../../userland/capsule_shield/src/guard.rs#L36-L51 "session")). The store is gone at reboot, and the recovery words open the account again.
 
-What a sealed record does not do, by design (`userland/nonos_vault/src/lib.rs`): it does not survive a firmware, bootloader or kernel change, because a moved PCR changes the root; and it does not stop rollback, because an older blob opens as well as a newer one. Keep the recovery phrase of the wallet written down.
+What a sealed record does not do, by design (`userland/nonos_vault/src/lib.rs`): it does not survive a firmware, bootloader or kernel change, because a moved PCR changes the root; and it does not stop rollback, because an older blob opens as well as a newer one. Keep the wallet recovery phrase written down.
 
 ## The data volume
 
@@ -107,7 +107,7 @@ A new bootloader changes PCR 4, so an update that brings one would leave a way-3
 
 The next boot opens the volume under its own key when it can, and clears the record (`clear`, [`src/fs/blockfs_volume/handover/sector.rs:57-62`](../../src/fs/blockfs_volume/handover/sector.rs#L57-L62 "clear")). When it cannot, the record opens it, and `moved_to` wraps the key again under the key of this boot and writes the header twice, each write read back: first with the record kept, then without it, so the disk holds a header some boot opens at every step ([`src/fs/blockfs_volume/handover/rewrap.rs:31-46`](../../src/fs/blockfs_volume/handover/rewrap.rs#L31-L46 "moved_to"); `moved`, [`src/fs/blockfs_volume/handover/layout.rs:32-36`](../../src/fs/blockfs_volume/handover/layout.rs#L32-L36 "moved")). Either way the record lasts one boot. `[DATA] the handover opened the volume; it now opens under this bootloader` and `[DATA] a handover this boot did not need is cleared` go to the serial console.
 
-What it costs: from the prepare to that boot, a kernel the release approved opens the volume on this machine firmware and Secure Boot state, whatever bootloader measured it. With Secure Boot on, PCR 7 still says the keys of the firmware allowed the bootloader. With it off, a bootloader that extends PCR 9 with the measurement of an approved kernel and then starts another kernel would open the volume, and a copy of the disk taken in that window keeps the record. Prepare right before the update, not days ahead.
+What it costs: from the prepare to that boot, a kernel the release approved opens the volume on this machine firmware and Secure Boot state, whatever bootloader measured it. With Secure Boot on, PCR 7 still says the firmware keys allowed the bootloader. With it off, a bootloader that extends PCR 9 with an approved kernel measurement and then starts another kernel would open the volume, and a copy of the disk taken in that window keeps the record. Prepare right before the update, not days ahead.
 
 The kernel can also key the volume with a passphrase. `sys_data_passphrase` takes 1 to `PASSPHRASE_MAX` bytes, 256, and at least `CREATE_MIN`, 8, to create one, and wipes its copy afterwards ([`src/syscall/microkernel/data/passphrase.rs:33-60`](../../src/syscall/microkernel/data/passphrase.rs#L33-L60 "CREATE_MIN")). The passphrase is stretched with Argon2id at `RECOMMENDED` settings: 64 MiB of memory, 3 passes and a parallelism of 4 ([`src/crypto/util/argon2/params.rs:30-33`](../../src/crypto/util/argon2/params.rs#L30-L33 "RECOMMENDED")). No capsule in this release calls the libc wrapper `mk_data_volume_passphrase` ([`userland/libc/src/data.rs:95-101`](../../userland/libc/src/data.rs#L95-L101 "mk_data_volume_passphrase")), and the setup wizard says there is no passphrase-keyed volume (`WHY` in [`userland/capsule_setup_wizard/src/render/screens/mode.rs:20-30`](../../userland/capsule_setup_wizard/src/render/screens/mode.rs#L20-L30 "WHY")).
 
@@ -140,13 +140,13 @@ On an installed system, a file persisted to the store is in the clear on the dis
 
 1. Stop every claimed device from mastering the bus.
 2. Zero every frame a live DMA grant holds.
-3. Wipe each process code and memory regions in its own address space.
+3. Wipe the code and memory regions of each process in its own address space.
 4. Scrub every user-space frame by walking the page tables, unless the paging lock is held.
 5. Wipe the kernel stacks.
 6. Clear the file system caches and the crypto file system state.
 7. Wipe the host and domain names.
-8. Zero the key vault of the kernel.
-9. Wipe the log buffer of the kernel in RAM.
+8. Zero the kernel key vault.
+9. Wipe the kernel log buffer in RAM.
 10. Erase the whole kernel heap, last.
 
 What it does not reach:

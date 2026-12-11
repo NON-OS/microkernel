@@ -4,7 +4,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 
 ## A boot sends nothing unexpected
 
-What a boot sent is read off the wire, in two captures of the card of the guest.
+What a boot sent is read off the wire, in two captures of the guest card.
 A QEMU boot with a network card, `QEMU_NET_MODE` set to `nat` or `hostfwd`,
 adds two `filter-dump`s of that card netdev ([`mk/10-qemu.mk:141-160`](../../mk/10-qemu.mk#L141-L160 "hostfwd"), and
 `capture` in `tools/nonos_qemu/machine.py` for `tools/nonos-qemu --capture`):
@@ -37,7 +37,7 @@ The allow-list is a committed file, `tools/nonos_egress/allowlist.json` (format 
 
 - The directory API of Nym: `live.rs` and `fetch_at.rs` `HTTPS_PORT`, in `capsule_net_nym/src/directory_sync`;
 - the Nym gateways it enters through, each with its port: `capsule_net_nym/src/state/bootstrap.rs` (it reaches no mix node itself);
-- The directory authorities of Tor, each with its `dir_port`: `capsule_net_anon/src/directory/authority/list.rs`. These are marked as authorities.
+- The Tor directory authorities, each with its `dir_port`: `capsule_net_anon/src/directory/authority/list.rs`. These are marked as authorities.
 
 `--check-allowlist` scrapes those sources (`scrape.py`) and exits 2 when they say something else, so a changed pin waits for a reviewer to commit the new list. The DHCP of the firmware, from the address of the NIC before the OS sends, is held to the three DHCP rules too; it is spared the other rules of only the guest. Relays come from the ingress: each TCP stream an authority sent from its pinned address and port is joined, its HTTP body inflated when it is zlib, and the address of each `r` line with its ORPort (and DirPort, when it has one) taken.
 
@@ -51,7 +51,7 @@ python3 tools/nonos-pcap-egress EGRESS --ingress INGRESS --json report.json
 
 `--self-test` builds a clean boot, one capture per rule, and the evasions an image under test could try:
 
-- DNS from the host address of QEMU;
+- DNS from the QEMU host address;
 - anything but ARP, DHCP or neighbour discovery from the NIC address before the OS, and the DHCP of the firmware with a vendor class, an option it may not send, or an off-network destination;
 - DHCP to an address the guest picked, with data in option 224, or a renewal to a server the egress alone names, or one a NAK named;
 - a consensus sent in the egress, or from the address of an authority on another port;
@@ -101,7 +101,7 @@ peer that is neither pinned nor a relay the consensus of an authority named
 boot and judge commands and runs nothing.
 
 The boot opens no TCP port on the host: the console goes to
-`<dir>/serial.log` and the monitor of QEMU to the socket `target/qemu/qmp.sock`
+`<dir>/serial.log` and the QEMU monitor to the socket `target/qemu/qmp.sock`
 of the checkout it runs from, so two runs need two checkouts, not two port
 ranges. `<dir>` receives `egress.pcap`, `egress-in.pcap`, `serial.log`,
 `judge.json`, and `pv1.json` or `pv2.json` with the verdict, the commit, the

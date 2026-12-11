@@ -10,7 +10,7 @@ The MkDevice*, MkMmio*, MkIrq*, MkDma*, MkPio* and MkPciConfig* syscalls over cr
 
 - **high** `syscall/microkernel/device.rs:180`: no per-capsule device scope; any Driver holder can claim, map and DMA any unclaimed device, and the verifier found Admin passes the same gates (authority_broker.rs), so the installer could claim the NIC on an air-gapped profile. -> K6
 - **medium**, was high (a device that lies about its BAR already has DMA before it is claimed) `hardware/broker/mmio/map.rs:76`: MkMmioMap maps a device-reported BAR base with no check against RAM, the kernel image or the APIC pages; the checked decoder the audit proposed would still admit RAM. -> K6
-- **medium** `drivers/pci/manager/probe.rs:68`: the device table of the broker is built by decode_all_bars_unchecked. -> K6 (its map-time check covers it)
+- **medium** `drivers/pci/manager/probe.rs:68`: the broker device table is built by decode_all_bars_unchecked. -> K6 (its map-time check covers it)
 - **medium** `hardware/broker/confine/attach.rs:45`: the unconfined fallback; the same defect as iommu.md attach.rs:62. -> K1
 - **refuted**, was medium (the capsule writes device_addr into its own device, and unconfined it already reaches all memory) `hardware/broker/dma/map/transaction.rs:48`: MkDmaMap returns a host-physical device_addr when unconfined. -> no fix needed; K1 removes the case
 - **low**, was medium (the bases are MMIO-hole addresses, and i2c_pci needs its own for the LPSS remap) `syscall/microkernel/device.rs:153`: MkDeviceList gives every DeviceEnum holder all physical BAR bases. -> K10

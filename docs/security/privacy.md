@@ -3,7 +3,7 @@
 NONOS sends nothing about you anywhere: there is no telemetry, no crash report,
 no update check and no account; a capture of a booted first boot judged
 2284 frames, each to a pinned peer ([privacy guarantees](privacy-guarantees.md), §7). This page and its parts list every capsule that
-can reach the network and every place the code names of the image, with why it is
+can reach the network and every place the image code names, with why it is
 there and how to turn it off. A check holds the list to the code, so a new way
 off the machine cannot land without a row here.
 
@@ -27,7 +27,7 @@ anything:
 1. A DHCP request for an address, from a random hardware address made this boot.
 2. The directory fetch of the Nym mixnet client, its gateway connection and its first
    mix routes, to addresses fixed in the image.
-3. The consensus fetch of the Tor client from its directory authorities, then the
+3. The Tor client consensus fetch from its directory authorities, then the
    circuits it builds.
 
 Nothing else leaves until you open a program that connects. None of these
@@ -64,7 +64,7 @@ their first column; the rest of each row is for people.
 
 What the check cannot see: an address put together at run time from parts, or
 one a capsule is handed as data. The places that do this are named in their
-rows: the pages of the browser, the Nym and Tor directories, and the model
+rows: the browser pages, the Nym and Tor directories, and the model
 catalogue.
 
 ## See also

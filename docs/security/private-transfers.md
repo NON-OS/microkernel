@@ -39,7 +39,7 @@ transfer moves, so a sender cannot change, redirect or take anything.
   and units, nullifiers, the relation the proof enforces, the tree.
 - [Lean](private-transfers/lean.md): what is proved, under which
   hypotheses, and what is not.
-- [Gas](private-transfers/gas.md): the execution of the pool by part, the
+- [Gas](private-transfers/gas.md): the execution of the pool itself by part, the
   whole transaction by proof size and verifier cost, the anvil end to end;
   every figure tied to the test that measures it.
 - [No one needed](private-transfers/independence.md): no role, server,

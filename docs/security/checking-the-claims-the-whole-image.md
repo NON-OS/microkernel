@@ -25,7 +25,7 @@ the lines of a fixed list of kernel directories, every architecture included
 `nonos-tcb`. Its capability names stop at bit 31 (`CAPABILITIES`,
 [`tools/nonos_console.py:57-68`](../../tools/nonos_console.py#L57-L68 "CAPABILITIES")), so bits 32 to 35 print as a raw `bit:0x` value.
 
-Its `attack` section copies the manifest of an attested capsule to a scratch
+Its `attack` section copies an attested capsule manifest to a scratch
 directory and runs `capsule-sign verify-manifest` on it. The untouched copy must
 be accepted; a flipped byte, another capsule certificate and a manifest
 granting `ProcessControl` must be refused; it also checks the magic of a trailer and

@@ -30,7 +30,7 @@ RTL8169/8168/8111/810x and RTL8125, identified by XID, polled, in the image. Pat
 
 virtio-net over the legacy or modern transport, 64 RX and 8 TX buffers of 2 KiB, polled, in the image. Paths under userland/capsule_driver_virtio_net/src/ unless they start with userland/. Under a vIOMMU its legacy transport has the virtio_gpu and virtio_rng defect (media.md); K5 refuses that at claim.
 
-- **high**, was critical (the trigger is hypervisor configuration, not an attacker; default QEMU 256 is unaffected; critical if bhyve or tuned libvirt is a target) `init/program_queue.rs:32`: the legacy path accepts any QueueNumMax, so with 512 or 1024 entries the avail of the device and used rings lie past the 12 KiB grant and it reads and writes neighbouring frames. -> D1
+- **high**, was critical (the trigger is hypervisor configuration, not an attacker; default the QEMU 256 is unaffected; critical if bhyve or tuned libvirt is a target) `init/program_queue.rs:32`: the legacy path accepts any QueueNumMax, so with 512 or 1024 entries the device avail and used rings lie past the 12 KiB grant and it reads and writes neighbouring frames. -> D1
 - **high** `server/handlers/rx_packet.rs:43`: a frame of 1525 to 2038 bytes panics OP_RX_PACKET and kills the capsule; drivers are never respawned, so networking is down until reboot. -> D1
 - **medium** `server/handlers/rx_fill.rs:40`: an oversize frame pushes a batch past the buffer of the net.core and the whole batch is lost. -> D1 (the same cap in take_one)
 - **medium** `tx.rs:60`: TX waits for each frame with a 200,000-yield spin, one frame in flight. -> wave 4

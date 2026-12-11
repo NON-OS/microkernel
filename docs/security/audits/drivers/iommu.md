@@ -1,16 +1,16 @@
 # IOMMU
 
 Kernel DMA and interrupt isolation: VT-d and AMD-Vi, DMAR and IVRS parsing,
-and the confine step of the broker. Index and notation: README.md.
+and the broker confine step. Index and notation: README.md.
 
 ## kernel iommu: partial
 
 VT-d bring-up, capsule domains and invalidation in ring 0; the AMD-Vi backend is off in the default build (microkernel-core). Paths under src/arch/x86_64/ unless they start with src/.
 
-- **critical** `iommu/unit/bringup/domain.rs:33`: every enumerated PCI function sits in a read-write identity domain over all RAM until a capsule claims it (AMD-Vi: passthrough DTEs), so an undriven or hostile device can rewrite kernel memory and the tables of the IOMMU. -> K2
-- **high**, was critical (interrupt spoofing and a kernel crash, no path to memory corruption found) `iommu/remap/enable.rs:46`: interrupt remapping is not built in microkernel-core and keeps CFI set when built (AMD DTEs leave IV clear), so the device of a capsule can send any vector, NMI, INIT or SMI to any CPU; vectors 17, 21, 29 and 30 misalign the error-code frame. -> K3, K4
+- **critical** `iommu/unit/bringup/domain.rs:33`: every enumerated PCI function sits in a read-write identity domain over all RAM until a capsule claims it (AMD-Vi: passthrough DTEs), so an undriven or hostile device can rewrite kernel memory and the tables of the IOMMU itself. -> K2
+- **high**, was critical (interrupt spoofing and a kernel crash, no path to memory corruption found) `iommu/remap/enable.rs:46`: interrupt remapping is not built in microkernel-core and keeps CFI set when built (AMD DTEs leave IV clear), so a capsule device can send any vector, NMI, INIT or SMI to any CPU; vectors 17, 21, 29 and 30 misalign the error-code frame. -> K3, K4
 - **critical** `src/hardware/broker/confine/attach.rs:66`: fail open; where no unit translates a device (every AMD machine on the default build, VT-d off or failed, a device outside every scope) the claim and every DMA grant succeed with host-physical addresses. The live branch is the translates() check just above line 62. -> K1
-- **medium**, was high (on the success path the window is a few ms before any capsule runs) `iommu/unit/report/init.rs:51`: firmware PMRs and translation are cleared before the tables of the kernel exist and never restored when bring-up fails; AMD units firmware left on are stopped even without the AMD backend; the DMAR opt-in flag is never read. -> K1
+- **medium**, was high (on the success path the window is a few ms before any capsule runs) `iommu/unit/report/init.rs:51`: firmware PMRs and translation are cleared before the kernel tables exist and never restored when bring-up fails; AMD units firmware left on are stopped even without the AMD backend; the DMAR opt-in flag is never read. -> K1
 - **medium**, was high (needs an invalidation failure a capsule cannot normally cause) `iommu/mapping/map_range.rs:74`: a map whose invalidation fails leaves its leaves live while the broker frees the frames; the AMD map has the same shape. -> K1
 - **medium** `acpi/parser/other/dmar.rs:100`: a ninth segment-0 DRHD (often the INCLUDE_PCI_ALL unit) is dropped silently and more than 256 functions fails bring-up open, while the posture still reports enforcing. -> K11
 - **medium** `iommu/device/map_device.rs:62`: an attach whose invalidation fails leaves the context entry live but drops the binding, so the device shares a reused domain id with another domain and can never be claimed again. -> none
@@ -31,7 +31,7 @@ VT-d bring-up, capsule domains and invalidation in ring 0; the AMD-Vi backend is
 The verifier confirmed both remaining criticals and re-rated the other three
 as shown. Its policy was adopted: every requester id starts
 blocked, a claim fails where no unit confines the device, firmware DMA
-protection stays until the tables of the kernel are live, and a frame returns to
+protection stays until the kernel tables are live, and a frame returns to
 the allocator only after an invalidation covering it succeeded. It notes that
 docs/overview/threat-model.md:33 ("refuses a claim the unit cannot confine")
 overstates the guarantee of the today.

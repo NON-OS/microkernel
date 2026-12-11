@@ -5,7 +5,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 ## Ring 0 stays within its budget
 
 `tools/nonos-tcb` counts what runs in ring 0. It takes the kernel source files
-that rustc dep-info for the newest kernel build lists, and counts their
+the dep-info of that rustc for the newest kernel build lists, and counts their
 non-comment lines under `src/` (`kernel_files` and `code_lines`,
 `tools/nonos-tcb:52-60`). A file in that set counts whole, code a `cfg` removes
 included, so the number is an upper bound; generated files, `include_bytes!`

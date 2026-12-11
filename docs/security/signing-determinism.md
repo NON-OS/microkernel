@@ -26,7 +26,7 @@ signatures cannot take different modes.
 
 ## Why
 
-The seal signs the manifest of every capsule. With the hedged mode each seal drew
+The seal signs every capsule manifest. With the hedged mode each seal drew
 fresh randomness, so two seals of the same inputs with the same keys gave
 different manifests, a different kernel, and a different image. With the
 deterministic mode a sealed image is a function of its inputs and keys,
@@ -88,7 +88,7 @@ preferred:
 `NONOS_ENROLL_KEY` names a path, never the key, and is not set in CI. A
 missing key, a key of another length, an all-zero key, or a key file group
 or others can read (any mode but 600 or 400) stops enrollment;
-it never falls back to the draws of the system. `.keys/` is git-ignored, and the
+it never falls back to the system draws. `.keys/` is git-ignored, and the
 seal refuses to stage anything under it (`tools/nonos_seal/keys.py`).
 
 ## P-256 approvals, RFC 6979
@@ -145,7 +145,7 @@ zero mode never reaches a key pair while both run at once.
 `nonos-stark-enroll selftest` holds the derivation: the PRF repeats, and
 another key, another tag or another split of the parts each give another
 output; one key and one input list enroll to the same root and trailers
-twice; each of the three attempts of the prover and another format get their
+twice; each of the prover three attempts and another format get their
 own blinding; and proofs of one slot under two keys differ and both verify
 (`nonos-stark-enroll/src/selftest_derive.rs`).
 

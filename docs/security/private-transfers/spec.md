@@ -82,6 +82,6 @@ transfers; a wallet sees the window before it proves.
 ## Events and discovery
 
 The event carries the index and a hash of the record, not the ciphertext. A
-wallet finds each transfer by its event, fetches the transaction calldata
+wallet finds each transfer by its event, fetches the calldata of the transaction
 (one more RPC call per transfer), checks it against the hash of the event, and
 reads the ciphertext and commitments from it.

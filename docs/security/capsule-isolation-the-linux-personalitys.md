@@ -13,7 +13,7 @@ A guest holds nothing. `empty_guest` creates the process, installs an empty
 capability set with `install_spawn`, and logs `[FOREIGN] guest pid=<pid>
 caps=<mask>` with the mask read back ([`src/process/foreign/spawn_guest.rs:42-59`](../../src/process/foreign/spawn_guest.rs#L42-L59 "install_spawn")).
 With no bits, every NONOS call a guest could make fails the cap table, except
-`MkTtyQuery`, which only describes the streams of the caller
+`MkTtyQuery`, which only describes the streams of the caller itself
 (`src/syscall/contract/cap_table/mk_surface.rs:45-51`).
 
 A NONOS system call number is four ASCII bytes packed by `tag4`
@@ -42,7 +42,7 @@ Inside `capsule_linux`:
   reached through `net.sockets`, which serves only holders of `Network`
   ([`src/userspace/capsule_linux/roles.rs:42-51`](../../src/userspace/capsule_linux/roles.rs#L42-L51 "Network")). The `RUN` and `TERMINAL` roles
   ask for nothing extra ([`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL")).
-- `under_root` places every guest path under the family root or its private
+- `under_root` places every guest path under the root of the family or its private
   directories, and `writable` keeps the shared tree read-only to guests; only an
   install writes it (`userland/capsule_linux/src/linux/file/root.rs:34-65`).
 - `not_loopback` refuses a bind or listen outside 127.0.0.0/8 with `EACCES`
@@ -60,7 +60,7 @@ Inside `capsule_linux`:
 ## Host tests
 
 Some of these rules are compiled into host test crates by path, so the tests run
-the code of the kernel. The broker `unconfined_allowed` is mounted as `posture`
+the code of the kernel itself. The broker `unconfined_allowed` is mounted as `posture`
 in `kernel_proofs` ([`userland/kernel_proofs/src/confine_posture/mod.rs:23-24`](../../userland/kernel_proofs/src/confine_posture/mod.rs#L23-L24 "posture")),
 and `held.rs`, with `HELD` and `inbox_admits`, as `held`
 (`userland/kernel_proofs/src/ipc_held_tests/mod.rs:23-24`). At this commit

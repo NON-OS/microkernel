@@ -75,7 +75,7 @@ verdict: FAILED, 1 of 1 refused
 | 305, 306 | slot | (transcript) the slot is padding, or of another kind |
 | 401 to 407 | stark | `nox_verify` refused the proof (400 plus its refusal code) |
 
-`--allow-dev` accepts the trailers of a development image (the path alone, no
+`--allow-dev` accepts a development image trailers (the path alone, no
 STARK). Each is reported as `path only ... never a release`, and the report is
 those of never a release.
 
@@ -142,7 +142,7 @@ It checks enrollment, the path and the STARK, and nothing else:
   need escaping), and no unchecked run ever reading as verified.
 
 `web/smoke.mjs` runs the browser module through the loader of the page. It checks
-the committed material, the fixture cases and flipped trailers, and requires
+the committed material, the cases of the fixture and flipped trailers, and requires
 each report to match the command line byte for byte.
 
 `nonos-proof-verify/fuzz` holds two cargo-fuzz targets. `trailer` runs the

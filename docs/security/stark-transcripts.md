@@ -3,7 +3,7 @@
 This page is for someone checking a claim: that the kernel attestation
 profile in `stark-attest` stays sound although its FRI low-degree test runs
 in a transcript of its own, separate from the STARK transcript that binds
-the context of the proof. Parts (b) and (c) are written arguments, reviewed by
+the proof context. Parts (b) and (c) are written arguments, reviewed by
 hand. Part (a) is also stated and proved in Lean, with the hash as a
 parameter: `formal/Formal/Stark/Transcript.lean`.
 

@@ -4,12 +4,12 @@ Part of [Capsule isolation](capsule-isolation.md).
 
 ## The capability check on every NONOS system call, continued
 
-A refusal is passed by `log_deny` to the structured log of the kernel as `[CAP-DENY]
+A refusal is passed by `log_deny` to the kernel structured log as `[CAP-DENY]
 pid=<pid> syscall=<name>(<number>)` ([`src/syscall/contract/dispatch.rs:51-54`](../../src/syscall/contract/dispatch.rs#L51-L54 "log_deny")).
 That `log` writes only when a log manager is installed, and nothing in the
 kernel calls its `init` (`src/log/manager/api.rs:29-56`), so in this release the
 line is dropped. It reaches neither the screen nor the [serial
-console](../overview/glossary-rollback-index.md#serial-console), and the Terminal `log`
+console](../overview/glossary-rollback-index.md#serial-console), and the `log` of the Terminal
 command does not show refusals.
 
 Revoking a bit through `revoke` mints a new token and raises the epoch, so the

@@ -25,7 +25,7 @@ for the line (`stale` and `seen`, `tools/nonos-mutant:50-68`).
 | `ipc-inbox-gate` | `src/syscall/microkernel/ipc/send_caps.rs` | a send by pid reaches the inbox of a process past the gates of what it serves | `[ATTACK] cap-escape ESCAPED: net.sockets' inbox by its pid without Network, MkIpcSendToPid returned` |
 | `register-right` | `src/syscall/microkernel/ipc/register_allowed.rs` | a runtime name is claimed without RegisterService | `[ATTACK] cap-escape ESCAPED: register net.dns without RegisterService, MkServiceRegister returned` |
 
-The kernel `keep` puts the frame of a parked guest aside, out of the resume slot,
+The kernel `keep` puts a parked guest frame aside, out of the resume slot,
 because a guest switched back from that slot would return to user mode with its
 system call number as the answer (`src/process/foreign/trap_frame.rs:19-32`).
 

@@ -73,4 +73,4 @@ The directory fetch is not anonymous. It leaves before any mixnet exists, and th
 - [How the Nym and Tor transports are built](anonymity-transports.md): the index, the shared parts and what is tested
 - [How the Nym transport is built](anonymity-transports-nym.md)
 - [How the Tor transport is built](anonymity-transports-tor.md)
-- [Privacy networks](../using/privacy-network.md): the user view of the three choices
+- [Privacy networks](../using/privacy-network.md): the view of the user of the three choices

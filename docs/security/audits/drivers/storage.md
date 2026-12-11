@@ -1,6 +1,6 @@
 # Storage
 
-nvme, ahci, virtio_blk, usb_msc and the nonos_blk_client of the installer.
+nvme, ahci, virtio_blk, usb_msc and the installer nonos_blk_client.
 Index and notation: README.md.
 
 ## capsule_driver_nvme: partial
@@ -23,11 +23,11 @@ SATA AHCI capsule behind driver.ahci0 (one disk, one command in slot 0), with an
 - **high** `engine/completion.rs:48`: a stale PxTFD.ERR left by a failed command fails the next command on its first poll, and the recovery then clears ST under a command the drive may be running (a write reported failed may land). -> D6
 - **high**, was medium (wrong data, or a write to the wrong LBA, after a slow error recovery) `engine/kick.rs:45`: a timed-out command is cleared with CLO only, never COMRESET, so the late data of the abandoned command completes the next request. -> D6
 - **medium** `engine/recover.rs:27`: recovery never escalates when PxCMD.CR will not clear, and later commands are written to PxCI with ST off. -> wave 4
-- **medium** `engine/issue.rs:36`: the pre-issue wait can spend the whole budget, after which the command is issued and abandoned; the worst case (about 39 s) overruns the 35 s reply of the kernel wait. -> wave 4
+- **medium** `engine/issue.rs:36`: the pre-issue wait can spend the whole budget, after which the command is issued and abandoned; the worst case (about 39 s) overruns the kernel 35 s reply wait. -> wave 4
 - **low**, was medium (crosses no confidentiality boundary; the CLO path above is the realistic source) `engine/build.rs:70`: PRDBC is never checked, so a short transfer returns stale buffer contents. -> D6
 - **medium** `clock/wait.rs:31`: every wait busy-spins a core for up to 30 s; the bound IRQ is never enabled. -> wave 4
-- **refuted**, was medium (Bus Master is already on from the boot of the kernel pass; see kernel-grants-and-ipc.md) `setup/open.rs:45`: Bus Master is enabled before the BIOS handoff and HBA reset. -> K6 fixes the boot pass
-- **low**, was medium (every reader already holds StoreWrite, and the erase confirmation of the installer uses it) `server/handlers/identify.rs:42`: the drive serial is sent over IPC. -> D6 keeps it
+- **refuted**, was medium (Bus Master is already on from the kernel boot pass; see kernel-grants-and-ipc.md) `setup/open.rs:45`: Bus Master is enabled before the BIOS handoff and HBA reset. -> K6 fixes the boot pass
+- **low**, was medium (every reader already holds StoreWrite, and the installer erase confirmation uses it) `server/handlers/identify.rs:42`: the drive serial is sent over IPC. -> D6 keeps it
 - **medium** `constants/regs/port_bits.rs:31`: no hotplug or surprise removal, and no re-IDENTIFY after a COMRESET, so a swapped disk is served with the old bounds. -> wave 4
 - **medium** `identity/capacity.rs:48`: only 512-byte-sector LBA48 disks are served; 4Kn and LBA28 disks are refused. -> wave 4
 - **medium** `constants/ata.rs:33`: one command at a time, 32 KiB per command, no NCQ, one disk. -> wave 4
