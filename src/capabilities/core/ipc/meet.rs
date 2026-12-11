@@ -46,6 +46,16 @@ pub(super) fn endpoint(tables: &[Table], ipc: &Ipc, caller: Pid, h: Handle, righ
     Ok(k)
 }
 
+/// The receiver waiting longest on `ep` and the slot it named for a
+/// capability, left on its queue.
+pub(super) fn peek_receiver(ipc: &Ipc, ep: u64) -> Option<(Pid, Handle)> {
+    let r = ipc.queues[ep as usize].head?;
+    match ipc.th[r as usize] {
+        TState::RecvBlocked { land, .. } => Some((r, land)),
+        _ => None,
+    }
+}
+
 /// The receiver waiting longest on `ep`, taken off its queue.
 pub(super) fn take_receiver(ipc: &mut Ipc, ep: u64) -> Option<Pid> {
     let r = ipc.queues[ep as usize].head?;

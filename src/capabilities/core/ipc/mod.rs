@@ -23,11 +23,15 @@
 //! endpoint queues its waiters first in, first out, so a send or receive
 //! costs the same however many threads the machine runs.
 
+mod cancel;
 mod meet;
 mod reply;
 mod rule;
+mod transfer;
 mod types;
 
+pub use cancel::cancel_gone;
 pub use reply::reply;
+pub use transfer::transfer;
 pub use rule::{receive, send};
 pub use types::{Delivered, Ipc, IpcError, Msg, Queue, Received, Sent, TState, MSG_WORDS, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND};

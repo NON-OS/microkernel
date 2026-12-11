@@ -27,3 +27,5 @@ mod tests;
 mod sized_tests;
 #[cfg(test)]
 mod ipc_tests;
+#[cfg(test)]
+mod transfer_tests;

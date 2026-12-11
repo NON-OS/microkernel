@@ -54,9 +54,10 @@ pub fn send(tables: &[Table], ipc: &mut Ipc, clock: &mut u64, caller: Pid, h: Ha
 }
 
 /// `receive` through handle `h`: take the message of the sender that
-/// blocked first on the endpoint, or block. Refused while the caller owes
-/// a reply to a call it took.
-pub fn receive(tables: &[Table], ipc: &mut Ipc, clock: &mut u64, caller: Pid, h: Handle) -> Result<Received, IpcError> {
+/// blocked first on the endpoint, or block, naming `land` as the slot a
+/// capability sent with Grant may land in (0 takes none). Refused while
+/// the caller owes a reply to a call it took.
+pub fn receive(tables: &[Table], ipc: &mut Ipc, clock: &mut u64, caller: Pid, h: Handle, land: Handle) -> Result<Received, IpcError> {
     let k = endpoint(tables, ipc, caller, h, RIGHT_RECV)?;
     let c = caller as usize;
     if ipc.reply_to[c].is_some() {
@@ -75,7 +76,7 @@ pub fn receive(tables: &[Table], ipc: &mut Ipc, clock: &mut u64, caller: Pid, h:
             Received::Took { from: q }
         }
         None => {
-            ipc.th[c] = TState::RecvBlocked { ep: k.object, h };
+            ipc.th[c] = TState::RecvBlocked { ep: k.object, h, land };
             push(ipc, k.object, caller);
             Received::Blocked
         }

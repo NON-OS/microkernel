@@ -46,7 +46,8 @@ impl Msg {
 pub enum TState {
     Running,
     SendBlocked { ep: u64, h: Handle, badge: u64, msg: Msg, call: bool },
-    RecvBlocked { ep: u64, h: Handle },
+    /// `land` is the slot a capability sent with Grant lands in, 0 for none.
+    RecvBlocked { ep: u64, h: Handle, land: Handle },
     ReplyWait { server: Pid },
 }
 
@@ -105,6 +106,11 @@ pub enum IpcError {
     NoRight,
     OwesReply,
     NoCaller,
+    /// A transfer found no receiver waiting on the endpoint.
+    NoReceiver,
+    /// The receiver named no landing slot, or the capability cannot land
+    /// there (class not admitted, slot invalid or full).
+    NoLanding,
     ClockExhausted,
 }
 

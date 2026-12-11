@@ -43,7 +43,7 @@ fn a_send_with_no_receiver_blocks_and_the_receive_takes_it() {
     let (t, mut ipc) = world(2);
     let mut clock = 1;
     assert_eq!(send(&t, &mut ipc, &mut clock, 0, 1, msg(5), false), Ok(Sent::Blocked));
-    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1), Ok(Received::Took { from: 0 }));
+    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1, 0), Ok(Received::Took { from: 0 }));
     assert_eq!(ipc.inbox[1].unwrap().msg.words[0], 5);
     assert_eq!((ipc.th[0], ipc.th[1]), (TState::Running, TState::Running));
     assert_eq!(clock, 3);
@@ -53,7 +53,7 @@ fn a_send_with_no_receiver_blocks_and_the_receive_takes_it() {
 fn a_waiting_receiver_is_handed_the_send() {
     let (t, mut ipc) = world(2);
     let mut clock = 1;
-    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1), Ok(Received::Blocked));
+    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1, 0), Ok(Received::Blocked));
     assert_eq!(send(&t, &mut ipc, &mut clock, 0, 1, msg(9), false), Ok(Sent::Delivered { to: 1 }));
     assert_eq!(ipc.inbox[1].unwrap().msg.words[0], 9);
     assert_eq!(ipc.th[1], TState::Running);
@@ -63,10 +63,10 @@ fn a_waiting_receiver_is_handed_the_send() {
 fn a_call_waits_for_its_one_reply_and_the_server_answers_before_receiving() {
     let (t, mut ipc) = world(2);
     let mut clock = 1;
-    receive(&t, &mut ipc, &mut clock, 1, 1).unwrap();
+    receive(&t, &mut ipc, &mut clock, 1, 1, 0).unwrap();
     send(&t, &mut ipc, &mut clock, 0, 1, msg(1), true).unwrap();
     assert_eq!(ipc.th[0], TState::ReplyWait { server: 1 });
-    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1), Err(IpcError::OwesReply));
+    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1, 0), Err(IpcError::OwesReply));
     assert_eq!(reply(&mut ipc, &mut clock, 1, msg(2)), Ok(0));
     let got = ipc.inbox[0].unwrap();
     assert_eq!((got.badge, got.msg.words[0], ipc.th[0]), (0, 2, TState::Running));
@@ -81,9 +81,9 @@ fn the_sender_that_blocked_first_is_taken_first() {
         send(&t, &mut ipc, &mut clock, p, 1, msg(p as u64), false).unwrap();
     }
     for want in [2, 0, 3] {
-        assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1), Ok(Received::Took { from: want }));
+        assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1, 0), Ok(Received::Took { from: want }));
     }
-    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1), Ok(Received::Blocked));
+    assert_eq!(receive(&t, &mut ipc, &mut clock, 1, 1, 0), Ok(Received::Blocked));
 }
 
 #[test]
@@ -108,7 +108,7 @@ fn a_badge_minted_by_the_core_arrives_with_the_message() {
     let (mut t, mut ipc) = world(2);
     let mut clock = 1;
     step(&mut t, &mut clock, 0, Call::Mint { src: 1, dst: 5, rights: RIGHT_SEND, badge: 0xBEEF }).unwrap();
-    receive(&t, &mut ipc, &mut clock, 1, 1).unwrap();
+    receive(&t, &mut ipc, &mut clock, 1, 1, 0).unwrap();
     send(&t, &mut ipc, &mut clock, 0, 5, msg(4), false).unwrap();
     assert_eq!(ipc.inbox[1].unwrap().badge, 0xBEEF);
 }
@@ -157,7 +157,7 @@ fn the_queues_match_a_first_in_first_out_model() {
                 }
             }
         } else {
-            let got = receive(&t, &mut ipc, &mut clock, p, 1 + e as u32).unwrap();
+            let got = receive(&t, &mut ipc, &mut clock, p, 1 + e as u32, 0).unwrap();
             match senders[e as usize].pop_front() {
                 Some((q, w)) => {
                     assert_eq!(got, Received::Took { from: q });
