@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup, mk_time_millis};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
 use nonos_payment_proto::{reply_body, request, Drain, DrainRequest, DrainSign, ReplyError};
 use nonos_payment_proto::{VoucherRecord, DRAIN_ROWS_MAX, HDR_LEN, OP_DRAIN, SERVICE};
 use nonos_payment_proto::{STATUS_LEN, VOUCHER_RECORD_LEN};
@@ -33,7 +33,7 @@ const RAW_MAX: usize = 8 * 1024;
 
 fn call(body: &[u8], max: usize) -> Result<Vec<u8>, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {
+    if service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || pid == 0 {
         return Err(EAGAIN);
     }
     let id = u32::try_from(mk_time_millis() & i64::from(u32::MAX)).unwrap_or(0);

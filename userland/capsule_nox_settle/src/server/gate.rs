@@ -17,12 +17,12 @@
 //! the caller table of settle_proto (v1.4.7), asked of the registry now: which
 //! pid owns each name the op admits.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 use nonos_settle_proto::{admits, admits_flags, fetch_callers};
 
 fn owner_of(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc == 0 && pid != 0).then_some(pid)
 }
 

@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_send, mk_ipc_send_to_pid, mk_uptime_ms};
+use nonos_libc::{ipc_recv_from, ipc_send, ipc_send_to_pid, mk_uptime_ms};
 use nonos_settle_proto::{parse_header, status_reply, EINVAL, FLAG_ASYNC, HDR_LEN, MAX_RAW_TX};
 
 use super::call::Call;
@@ -41,7 +41,7 @@ pub fn run() -> ! {
         }
         let wait = next_drain.saturating_sub(mk_uptime_ms()).max(1) as u64;
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(0, buf.as_mut_ptr(), MAX_MSG, wait, &mut sender);
+        let n = ipc_recv_from(0, &mut buf[..MAX_MSG], wait, &mut sender, None);
         if n <= 0 {
             continue;
         }
@@ -61,8 +61,8 @@ pub fn run() -> ! {
             None => status_reply(0, 0, 0, EINVAL),
         };
         let _ = match to_pid {
-            true => mk_ipc_send_to_pid(sender, resp.as_ptr(), resp.len()),
-            false => mk_ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ptr(), resp.len()),
+            true => ipc_send_to_pid(sender, resp.as_ref()),
+            false => ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ref()),
         };
     }
 }
