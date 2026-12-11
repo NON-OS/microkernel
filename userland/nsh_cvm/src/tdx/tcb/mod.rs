@@ -13,14 +13,17 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Intel TCB Info for TDX: opened under the TCB Signing certificate and the
-//! pinned root, and the platform and module TCB judged against it.
+//! Intel TCB Info and QE Identity for TDX: opened under the TCB Signing
+//! certificate and the pinned root, and the platform, the TDX module and
+//! the quoting enclave judged against them.
 
 mod doc;
 mod field;
 mod level;
 mod open;
+mod qe;
 
 pub use doc::{Level, Module, TcbInfo};
 pub use level::grade;
 pub use open::open;
+pub use qe::{open_qe, qe_grade, QeIdentity};

@@ -5,7 +5,8 @@ for checking hardware evidence at all, and the SEV-SNP check, are in
 [nsh-v1-cvm.md](nsh-v1-cvm.md).
 
 Implemented in: `userland/nsh_cvm/src/tdx/`. Proofs:
-`userland/nsh_cvm_proofs` (`tdx_accept`, `tdx_refuse`, `tdx_fields`).
+`userland/nsh_cvm_proofs` (`tdx_accept`, `tdx_refuse`, `tdx_fields`, `tdx_revoke`,
+`tdx_tcb_info`, `tdx_tcb_grade`, `tdx_qe_identity`, `json_reader`).
 
 ## The evidence
 
@@ -68,6 +69,8 @@ an attestation key a genuine quoting enclave vouched for.
 | 11 | The QE report is signed by the PCK key. | `tdx-qe-signature` |
 | 12 | The QE report data is SHA-256 of the attestation key and the QE authentication data, then 32 zero bytes. | `tdx-qe-binding` |
 | 13 | The QE is the Intel TDX quoting enclave (MRSIGNER and ISVPRODID above), not in debug mode, at the lowest ISVSVN of the policy or above. | `tdx-qe-identity` |
+| 13a | The QE Identity of the policy is signed like the TCB Info (step 17) under the same chain, is `TD_QE` version 2, and is current at the time of the check at the lowest evaluation number of the policy or above. | `tdx-qe-collateral` |
+| 13b | The QE matches the QE Identity (MRSIGNER, ISVPRODID, MISCSELECT and ATTRIBUTES under their masks), and the first QE Identity level whose ISVSVN it meets has a grade the policy admits. That grade joins the TCB grade of the verdict. | `tdx-qe-identity` |
 | 14 | The quote signature verifies under the attestation key, over the header and the body. | `tdx-signature` |
 | 15 | TEE_TCB_SVN, and the TCB components and PCE SVN of the PCK, are each at least the policy minimum. | `tdx-tcb-low` |
 | 16 | MRSIGNERSEAM and the SEAM attributes are zero: the TDX module is the one Intel signs. | `tdx-seam` |
@@ -100,19 +103,18 @@ Implemented in: `userland/nsh_cvm/src/tdx/check.rs`,
 | `crls` | Intel revocation lists, DER: the SGX Root CA list (`certificates.trustedservices.intel.com/IntelSGXRootCA.der`) and the PCK Platform and Processor CA lists (`api.trustedservices.intel.com/sgx/certification/v4/pckcrl?ca=platform` and `ca=processor`, `encoding=der`). On 2026-12-09 the root list revoked nothing and ran to 2027-02-26; the Platform CA list revoked 57 PCK certificates and the Processor CA list 13, each running 30 days. |
 | `now` | The time of the check, seconds since 1970, from the clock of the client. |
 | `tcb_info`, `tcb_chain` | The TCB Info for the FMSPC of the platform, as `api.trustedservices.intel.com/tdx/certification/v4/tcb?fmspc=` serves it, and the PEM chain from its `TCB-Info-Issuer-Chain` header. On 2026-12-10 each file ran 30 days at evaluation 20. |
-| `min_tcb_evaluation` | The lowest `tcbEvaluationDataNumber` the TCB Info may carry, so a client never takes an older file. |
-| `worst_tcb` | `UpToDate` or `OutOfDate`: the worst grade admitted. |
+| `qe_identity` | The QE Identity, as `api.trustedservices.intel.com/tdx/certification/v4/qe/identity` serves it; its `SGX-Enclave-Identity-Issuer-Chain` header carries the same chain. On 2026-12-10 it ran 30 days at evaluation 20 with one level, ISVSVN 4, `UpToDate`. |
+| `min_tcb_evaluation` | The lowest `tcbEvaluationDataNumber` the TCB Info and the QE Identity may carry, so a client never takes an older file. |
+| `worst_tcb` | `UpToDate` or `OutOfDate`: the worst grade admitted, for the platform, the module and the QE alike. |
 
 ## What the check does not establish
 
-- **QE Identity and advisories.** Intel also publishes a signed QE
-  Identity, and the TCB levels name advisory ids. The check reads neither:
-  `min_qe_svn` stands in for the QE Identity levels, and the advisory ids
-  are not reported. The TCB Info (steps 17 and 18) and the revocation
-  lists (steps 9 and 10) are read.
+- **Advisories.** The TCB levels name Intel advisory ids; the check does
+  not report them. The TCB Info (steps 17 and 18), the QE Identity (steps
+  13a and 13b) and the revocation lists (steps 9 and 10) are read.
 - **A trusted clock.** `now` is the clock of the client, which makes no
   network call. A client whose clock is set back accepts a list or a TCB
-  Info past its `nextUpdate`; a signed bundle of the lists with a floor on their issue
+  Info or QE Identity past its `nextUpdate`; a signed bundle of the lists with a floor on their issue
   time is not built.
 - **Certificate validity periods.** The check reads no certificate
   `notAfter`.
@@ -136,4 +138,5 @@ Implemented in: `userland/nsh_cvm/src/tdx/check.rs`,
   ISVSVN 6 where `TDX_01` asks 11) and passes only under `worst_tcb`
   `OutOfDate`. The version 5 platform meets no level (PCK SGX component 8
   at 3 where every level asks 5) and is refused `tdx-tcb-status` under
-  every policy.
+  every policy. Both quoting enclaves, ISVSVN 6 and 7, are `UpToDate`
+  under the QE Identity of the same day.

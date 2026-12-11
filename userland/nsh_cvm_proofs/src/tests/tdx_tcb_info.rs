@@ -85,8 +85,11 @@ fn the_check_refuses_collateral_that_does_not_fit() {
     assert_eq!(run(&|_| ()).unwrap().tcb, TcbGrade::OutOfDate);
     assert_eq!(run(&|p| p.tcb_info = TCB_V5).err(), Some(R::TcbInfo));
     assert_eq!(run(&|p| p.tcb_info = b"{}").err(), Some(R::TcbInfo));
-    assert_eq!(run(&|p| p.min_tcb_evaluation = 21).err(), Some(R::TcbInfo));
-    assert_eq!(run(&|p| p.now = WINDOWS[0].1 - 1).err(), Some(R::TcbInfo));
+    // The QE Identity, read first, carries the same evaluation floor and
+    // was issued after both TCB Info files, so it refuses these first; the
+    // TCB Info window and floor are shown on `open` above.
+    assert_eq!(run(&|p| p.min_tcb_evaluation = 21).err(), Some(R::QeCollateral));
+    assert_eq!(run(&|p| p.now = WINDOWS[0].1 - 1).err(), Some(R::QeCollateral));
     assert_eq!(run(&|p| p.worst_tcb = TcbGrade::UpToDate).err(), Some(R::TcbStatus));
 }
 

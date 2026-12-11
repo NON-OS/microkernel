@@ -35,7 +35,9 @@ pub const INTEL_CRLS: [&[u8]; 3] = [ROOT_CRL, PLATFORM_CRL, PROCESSOR_CRL];
 pub const TCB_V4: &[u8] = include_bytes!("../vectors/tdx/collateral/tcb-B0C06F000000.json");
 pub const TCB_V5: &[u8] = include_bytes!("../vectors/tdx/collateral/tcb-90C06F000000.json");
 pub const TCB_CHAIN: &[u8] = include_bytes!("../vectors/tdx/collateral/tcb-chain.pem");
-/// 2026-12-11 00:00:00 UTC: inside every list and both TCB Info files.
+/// The Intel QE Identity for TDX, signed under the same chain.
+pub const QE_IDENTITY: &[u8] = include_bytes!("../vectors/tdx/collateral/qe-identity.json");
+/// 2026-12-11 00:00:00 UTC: inside every list and every collateral file.
 pub const TDX_NOW: u64 = 1_796_947_200;
 /// 2027-01-08 22:27:03 UTC, the nextUpdate of the Platform CA list.
 pub const PLATFORM_NEXT: u64 = 1_799_447_223;
@@ -88,6 +90,7 @@ pub fn policy<'a>(releases: &'a [TdxRelease], q: &[u8]) -> TdxPolicy<'a> {
         crls: &INTEL_CRLS,
         now: TDX_NOW,
         tcb_info: tcb_info(q),
+        qe_identity: QE_IDENTITY,
         tcb_chain: TCB_CHAIN,
         min_tcb_evaluation: 0,
         worst_tcb: TcbGrade::OutOfDate,
