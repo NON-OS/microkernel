@@ -64,3 +64,22 @@ fn the_digest_folds_domain_count_and_records_in_order() {
     let flipped = t(b"DSDT", 0, b"z");
     assert_ne!(digest(&[a, b]), digest(&[flipped, b]), "a byte of a table counts");
 }
+
+/// The digest of a fixed list, byte for byte as the kernel has always made
+/// it (taken from the code before its loop was rewritten for the
+/// extraction), and as the encoding spells it out: the domain, the count
+/// big-endian, then each record.
+#[test]
+fn the_digest_of_a_fixed_list_never_moves() {
+    let list =
+        [t(b"DSDT", 0, b"definition block"), t(b"SSDT", 1, b""), t(b"SSDT", 2, &[0xa5; 300])];
+    let mut h = blake3::Hasher::new();
+    h.update(DOMAIN);
+    h.update(&3u32.to_be_bytes());
+    h.update(&list[0].encode());
+    h.update(&list[1].encode());
+    h.update(&list[2].encode());
+    assert_eq!(digest(&list), *h.finalize().as_bytes());
+    let hex: String = digest(&list).iter().map(|b| format!("{b:02x}")).collect();
+    assert_eq!(hex, "efa9de780d316d3ee5de2fb0de6925d209c625b69e0a3e23414b0caee187c9e1");
+}

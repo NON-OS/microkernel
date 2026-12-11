@@ -63,8 +63,10 @@ pub fn digest(list: &[Measured]) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
     h.update(DOMAIN);
     h.update(&(list.len() as u32).to_be_bytes());
-    for m in list {
-        h.update(&m.encode());
+    let mut i = 0;
+    while i < list.len() {
+        h.update(&list[i].encode());
+        i += 1;
     }
     *h.finalize().as_bytes()
 }
