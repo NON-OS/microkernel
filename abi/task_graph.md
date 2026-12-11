@@ -60,19 +60,19 @@ A file is refused, with the reason, when:
 
 All BLAKE3-256. `|` is concatenation; `u16`, `u32`, `u64` are big-endian.
 
-- **seal root** = BLAKE3(`NONOS.taskgraph.seal.v1` | for each seal in path
+- seal root = BLAKE3(`NONOS.taskgraph.seal.v1` | for each seal in path
   byte order: `u16` path length | path | file hash). This is what the user
   approves: their one approval covers exactly these test bytes.
-- **graph hash** = BLAKE3(`NONOS.taskgraph.graph.v1` | canonical bytes). The
+- graph hash = BLAKE3(`NONOS.taskgraph.graph.v1` | canonical bytes). The
   canonical bytes (`agent_graph::encode`) are the meaning of the file with its order
   and comments gone: the header, the project, the prompt hash, the seal root,
   the roles in the order above, the budget in the order above, then each task
   in id byte order with its sorted dependencies, sorted folders, sorted proved
   paths and its four limits. Two files with one meaning have one hash.
-- **tree hash** = BLAKE3(`NONOS.taskgraph.tree.v1` | for each regular file in
+- tree hash = BLAKE3(`NONOS.taskgraph.tree.v1` | for each regular file in
   path byte order: `u16` path length | path | BLAKE3 of its bytes). The state
   of a worktree; empty folders are not part of it.
-- **box word** of a task: `allow:/tmp/wt/<folder>,...` over its sorted
+- box word of a task: `allow:/tmp/wt/<folder>,...` over its sorted
   folders, read by `capsule_linux` folder rule
   (`userland/capsule_linux/src/linux/boxed/folders.rs`), with its box hash from
   `userland/capsule_linux/src/linux/boxed/hash.rs`. The worktree is mounted at
@@ -95,7 +95,7 @@ All BLAKE3-256. `|` is concatenation; `u16`, `u32`, `u64` are big-endian.
 Any other move is refused and is not an event. A task is `rewound` when its
 tests are red, its reviewer rejects it, or its attempt wrote outside its
 folders; it is `exhausted` when its `attempts`, `tokens`, `wall` or `nox` are
-spent. The **loop guard**: an attempt whose diff hash equals the diff of an
+spent. The loop guard: an attempt whose diff hash equals the diff of an
 earlier failed attempt of the same task from the same base tree is a repeat; a
 second repeat ends the task `exhausted`.
 
@@ -150,10 +150,8 @@ nothing runs until the user has approved the sealed tests.
 proves and every one that passed on its base tree. An attempt is green when
 none of them failed: the sealed tests are the only binding gate. A tester
 failing test does not stop a green attempt being reviewed and merged; it is
-evidence the reviewer weighs, and it may still be the cause of a `red`
-rewind, which a log made before this rule shows. (Since the first benchmark
-a fold reviews a green attempt whatever its testers' tests did; every
-earlier log still replays.) The rule is
+evidence the reviewer weighs. A fold still accepts a `red` rewind caused by
+the test of a tester, so older logs replay. The rule is
 `agent_graph::rules::may_merge`, which the forge runs and the Lean proofs in
 `verification/extraction` are about. Since every sealed test is
 some task to prove, and each merge keeps every test that passed before it,

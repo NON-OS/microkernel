@@ -2,9 +2,9 @@
 
 The city draws agents thinking and working as it happens. It reads them from
 NEVL v1 (`abi/event_log.md`, the City event log), the same log the flight recorder and the jury
-read. The agent loop (`userland/agent_forge`) already writes `task_open`,
-`task_close`, `test_sealed`, `wallet` and `sealed_approval` there. The kinds below
-add what a live view needs. The byte layout is in
+read. The agent loop (`userland/agent_forge`) writes `task_open`,
+`task_close`, `test_sealed`, `test_run`, `box_run`, `build_done`, `wallet` and
+`sealed_approval` there. The kinds below add what a live view needs. The byte layout is in
 [event_log_agents.toml](event_log_agents.toml).
 
 They are new kinds under the rule of v1 for new kinds: the next numbers in the agent

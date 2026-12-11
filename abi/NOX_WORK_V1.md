@@ -1,94 +1,65 @@
-# NOX work payment ABI, version 1
+# NOX work contracts ABI
 
-Status: DRAFT, proposed for freeze. Nothing here is deployed. The contracts
-are TO BUILD under `nox/package/contracts/`; this page is the interface they and
-the OS must agree on byte for byte.
-
-This page fixes the on-chain surface through which NØNOS machines pay each
-other for what they built and learned, and put collateral behind what they
-sign. It covers:
-- the three contracts and their slots in `nonos_nox_config`;
-- every identifier derivation and tag;
-- the EIP-712 domains and the one new typed struct;
-- the TPM quote a machine registers with;
-- every external function and event;
-- the token rules the contracts keep.
-
-What is frozen is the meaning and encoding of each item below. Once the
-contracts compile, a selector table generated from them joins this page, and
-a test pins every selector, event topic and typehash against it. After the
-freeze, any change to them is a version bump.
+This page is the interface between the OS and the NOX work contracts in
+`nox/vyper/src` (Vyper 0.4.3, not deployed): the contracts and their config
+slots, the token behaviour they rely on, the identifiers, the typed data and
+the TPM quote. The calls, events and structs of each contract are on
+[NOX_WORK_V1_CALLS.md](NOX_WORK_V1_CALLS.md). The Vyper sources are the
+source of truth. Where the tables of the OS (`userland/settle_proto/src/kinds.rs`,
+`views.rs`, `market/topics.rs`) disagree with them, the differences are
+listed once, in `docs/nox/os-contracts.md`, "OS and Vyper ABI differences".
 
 ## 1. Contracts and config slots
 
-| Contract | Holds funds | `nonos_nox_config` slot | EIP-712 domain |
+| Contract | Holds NOX | `nonos_nox_config` slot | EIP-712 domain |
 |---|---|---|---|
-| NoxMachineBond | bonds, slash credit | `publisher_bond` | "NONOS Bond", "1" |
-| NoxWorkSettlement | escrow, channels, bounties, fee pools | `settlement` | "NONOS Settlement", "1" |
-| NoxJury | nothing | none (read through settlement) | none |
+| NoxMachineBond | bonds, credits, undistributed slash shares | `PublisherBond` | "NONOS Bond", "1" |
+| NoxWorkSettlement | held payments, channel deposits, bounties, pools, credits | `Settlement` | "NONOS Settlement", "1" |
+| NoxJury | appeal deposits, credits | `Jury` | none |
+| NoxReleaseRegistry | challenge fees and stakes, credits | `ReleaseRegistry` | none |
+| NoxQuoteCheck | nothing | none | none |
 
-`listing_registry` names the address of NoxWorkSettlement: listings live there.
-`escrow` (chunked fair delivery, `nonos_nox_chunks`) and `proof_anchor` are
-not part of version 1 and stay `None`.
+Listings live in the settlement; the `ListingRegistry` slot and its "NONOS
+Listing" domain belong to a different contract and stay `None`, as do
+`Escrow` and `ProofAnchor`. The `ProofBounty` slot names
+`nox/package/contracts/src/NoxProofBounty.sol`, which has no counterpart in
+the Vyper set.
 
-the kind table of settle_proto (`userland/settle_proto/src/kinds.rs`) addresses
-the `publisher_bond` slot with two sets of calls. Kinds 27 and 28 are
-NoxMachineBond. Kinds 2 to 5 (`bond(bytes32,uint256)`,
-`setDeliveryAgent(bytes32,address)`, `requestUnbond(bytes32)`,
-`withdraw(bytes32)`) are those of an earlier publisher bond, and NoxMachineBond
-has none of them: on a version 1 deployment each reverts, moving nothing.
-Every other selector the table sends to the five contracts exists on its
-contract (47 of 51, checked against `forge inspect ... methodIdentifiers`).
-The view table (`views.rs`) has the views of the same earlier bond in that slot
-(`bondOf`, `deliveryAgentOf`, `MIN_BOND`, `UNBOND_DELAY`, `escrow`); they
-revert on version 1, and its other 15 settlement and bond views exist.
-`nox/package/contracts/tools/kinds_parity.py`, run by `tools/check.sh`,
-holds both tables to the contracts.
+The contracts are paired at construction and refuse to deploy otherwise:
 
-All three are immutable: no proxy, no upgrade path, no owner that can move
-funds. Bond and Settlement learn the address of each other at construction
-(CREATE address prediction), and each refuses to deploy if the other does not
-name it back.
+- NoxMachineBond takes the token, treasury, settlement, jury, release
+  registry, the quote check (its runtime code hash is a constant), up to three
+  further client contracts, one to four enrolment roots, up to four genesis
+  releases, the minimum bond, and the held-bond cap start and ceiling. The
+  registry is its first client.
+- NoxWorkSettlement takes the token, bond, jury, team address, the held-funds
+  cap start and ceiling and the jury fee, and requires
+  `bond.settlement()` to be itself and `bond.jury()` to be the jury.
+- NoxJury takes the bond, the settlement and up to four clients, and requires
+  `bond.jury()` to be itself, `bond.settlement()` to be the settlement, and
+  each client to be a bond client.
+- NoxReleaseRegistry takes the bond, jury, treasury, jury fee and challenge
+  stake, and requires `bond.isClient(self)`.
 
-Reusing the "NONOS Settlement" domain and its `Voucher` struct means
-`nonos_nox_meter`, `capsule_payment` and `settle_proto` keep their typehash,
-selectors and channel id unchanged.
+## 2. Token behaviour the contracts rely on
 
-## 2. Token rules the contracts keep
+$NOX runs its final implementation (`abi/NOX_CONTRACTS.md`). Transfers
+between a wallet and a contract are untaxed; only the listed pair is taxed.
+The contracts do not depend on that. `nox/vyper/src/nox_flow.vy`:
 
-NOX is the V3_1 token at `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`
-(`abi/nox_deployment.json`). Its behaviour, read from mainnet and exercised
-on a fork in `nox/package/contracts/test/fork/`:
-- a transfer fee the Safe can set, skipped when either side is fee exempt;
-- a blacklist the Safe controls (`isBlacklisted`, `blacklistRenounced` false);
-- a revert on a zero-amount transfer between two non-exempt addresses;
-- pause and emergency-stop switches held by the Safe.
+1. measures every pull by the balance change and reverts `"fee charged"`
+   unless it equals the amount;
+2. never moves zero;
+3. pays every payout as a credit, withdrawn by its holder to any address it
+   names, so a recipient that reverts blocks only itself.
 
-Observed on a local anvil fork of mainnet at block 26,550,7xx (2026-12-03),
-with `fees()` = (0, 300, 0, 1000, 9000, 0, 0):
-- a transfer into the Uniswap pair arrived at 97 of 100 sent;
-- a wallet-to-wallet transfer and a buy from the pair arrived whole;
-- a zero-amount wallet-to-wallet transfer reverted with `Error("8")`;
-- P256VERIFY at `0x100` answered 1 for a valid vector.
-
-The fee schedule is the Safe to change, so the contracts never rely on
-the current zero wallet-to-wallet fee.
-
-So:
-1. Both contracts must be fee exempt before they accept funds. Every pull
-   measures the balance change and reverts `FeeCharged` unless it equals the
-   amount asked for.
-2. No contract ever transfers zero.
-3. Every payout is pull-based: value is credited, and its holder calls
-   `withdrawCredit(to)` naming any destination. A blacklisted or reverting
-   recipient blocks only itself.
-4. A pause or blacklist of a contract by the Safe of the token freezes NOX in
-   it. The contracts cannot prevent that; THREAT-MODEL records it.
+NoxMachineBond also refuses new bond while its NOX balance is below what it
+owes (`solvent()`).
 
 ## 3. Identifiers
 
-Tags are `keccak256` of the ASCII label. The six already in
-`nonos_nox_config::tags` keep their values.
+Tags are `keccak256` of the ASCII label. `nonos_nox_config::tags` holds the
+same values.
 
 | Tag | Label | Value |
 |---|---|---|
@@ -99,87 +70,102 @@ Tags are `keccak256` of the ASCII label. The six already in
 | ENROL_TAG | NONOS.nox.enrol.v1 | 0x0b9e3c14506040646d7cf8f48669e70031be8ddcec9bead906afca9b14559884 |
 | QUOTE_TAG | NONOS.nox.quote.v1 | 0xac44bbffc7dc33d58ff88cdbe74f0d695aca0114cb9100c9c7fb74a789d93d3d |
 | IMAGE_TAG | NONOS.nox.image.v1 | 0x633228099b7191b82bcf3ed5de7a0609f5d002adc3fcc10e9afb7fc069691331 |
+| RELEASE_TAG | NONOS.nox.release.v1 | 0x77721460c4979894ffb77be556e591c2530f4f8cf95f1677009b6b0659ff9519 |
 | BOUNTY_TAG | NONOS.nox.bounty.v1 | 0x3b936c1c4de2bda4dcaa3d14dfcd2a8dbce6edc880cccc9273b3d1334eac8ba2 |
 | VAULT_TAG | NONOS.nox.vault.v1 | 0x73d3a317a97622bc1487af80d9eec9f89c80c314e4a80b88c938767317050bd6 |
 | JURY_TAG | NONOS.nox.jury.v1 | 0x00be27992531df99da948e024070dff3d3b8760f85f0dc7f1907117a15720ed4 |
+| ANCHOR_TAG | NONOS.nox.anchor.v1 | 0x9776ed79da77f4caddfefd1f6c13acaa214c5be262cd17b8410a915003446fda |
 
-Derivations, all `keccak256(abi.encode(...))`:
+Derivations, `keccak256(abi.encode(...))` unless stated:
 
     machineId  = (MACHINE_TAG, ekHash)
     enrolLeaf  = keccak256(keccak256(abi.encode(ENROL_TAG, ekHash, akX, akY)))
-    imageId    = (IMAGE_TAG, pcrSelectHash, pcrDigest)
-    quoteNonce = sha256(abi.encode(QUOTE_TAG, chainId, bond, machineId,
+    imageId    = (IMAGE_TAG, sha256(pcrSelection), pcrDigest)
+    releaseId  = (RELEASE_TAG, imageId, releaseSet)
+    challenge  = sha256(abi.encode(QUOTE_TAG, chainId, bond, machineId,
                         operator, refBlock, blockhash(refBlock)))
     listingId  = (LISTING_TAG, chainId, settlement, machineId, contentHash, salt)
     orderId    = (ORDER_TAG, chainId, settlement, buyer, listingId, orderNonce)
     channelId  = (CHANNEL_TAG, chainId, settlement, payer, payee, listingId,
-                  openNonce)                          [unchanged from the meter]
+                  openNonce)
     bountyId   = (BOUNTY_TAG, chainId, settlement, poster, postNonce)
     vaultCommit= (VAULT_TAG, bountyId, vaultHash, vaultKey)
     juryId     = (JURY_TAG, chainId, jury, subjectKind, subjectId, round)
     voteCommit = (juryId, machineId, vote, salt)
+    anchorId   = (ANCHOR_TAG, chainId, registry, publisher, sourceHash,
+                  recipeDigest)
+    claimId    = (anchorId, digest)
 
-`ekHash` is BLAKE3 of the EK public area of the TPM, the key the device registry
-already uses (`docs/proposals/nox-marketplace-seller-enrollment.md`).
-`quoteNonce` is SHA-256 because it travels inside the TPM `extraData`.
-`refBlock` must be one of the 256 most recent blocks when the quote lands.
+`ekHash` is BLAKE3 of the EK public area of the TPM. `refBlock` must be one of
+the 256 blocks before the call. `round` is 0 for a first panel and 2 for an
+appeal panel. `orderNonce` and `postNonce` count per caller from 0;
+`openNonce(payer)` is readable.
 
 ## 4. Typed data
 
-Existing, unchanged, "NONOS Settlement" domain:
+"NONOS Settlement" domain, signed by the payer of a channel:
 
     Voucher(bytes32 channelId,address payer,address payee,bytes32 listingId,
             bytes32 unit,uint256 cumulative,uint64 seq,uint64 expiry,
             bytes32 usageRoot)
     typehash 0x6481006cfbd6bb98804dafc05500eb2c23dbdb5206a1d046cdb9b2621c2780fe
 
-New, "NONOS Bond" domain. Everything a bonded machine asserts is a Statement
-signed by its operator key (secp256k1, keyring op 30, low-s):
+"NONOS Bond" domain, signed by the operator of a bonded machine key (secp256k1,
+keyring op 30, low s, v 27 or 28):
 
     Statement(bytes32 machineId,uint8 kind,bytes32 subject,uint64 seq,
               bytes32 body,bytes32 release,uint32 attestation)
     typehash 0xbf243e78bed2fab9e21076f3679039139c8f60480e9ef6b286d9ccb06e7154e0
 
-| kind | name | subject | body |
-|---|---|---|---|
-| 1 | LISTING | listingId | keccak256(abi.encode(Listing)) |
-| 2 | RECEIPT | orderId or job id | BLAKE3 of the delivered result |
-| 3 | SCORE | listingId | hash of the score claim on the published benchmark |
-| 4 | CLAIM | bountyId | hash of the submitted solution |
-| 5 | VOTE | juryId | voteCommit |
+Both domains are `EIP712Domain(string name,string version,uint256 chainId,
+address verifyingContract)`, computed per call. Neither contract exposes
+`eip712Domain()`.
 
-`release` is the imageId the machine says it ran; `attestation` is the index
-of the machine attestation it ran under (0 is the registration quote).
+| kind | name | subject | body | checked on chain by |
+|---|---|---|---|---|
+| 1 | LISTING | listingId | keccak256(abi.encode(Listing)) | `list` |
+| 2 | RECEIPT | orderId or job id | BLAKE3 of the delivered result | none |
+| 3 | SCORE | listingId | the hash of the score claim (`skill_pack.md`) | none |
+| 4 | CLAIM | bountyId | the hash of the solution | `claimBounty` |
+| 5 | VOTE | juryId | voteCommit | none; `commitVote` takes the commit directly |
 
-Provable lying, each judged on chain with no human:
-- **Equivocation**: two Statements with equal (machineId, kind, subject, seq)
-  and different body, both validly signed.
-- **Contradiction**: a Statement whose `release` differs from the imageId the
-  machine attestation number `attestation` proved, or that names an
-  attestation the machine never made.
-- **Lost jury**: a jury majority found a RECEIPT or SCORE did not reproduce.
+`list` and `claimBounty` also require the machine to be active, `release`
+to equal the machine current release and `attestation + 1` to equal its
+attestation count. `release` is a releaseId.
 
-Each slashes the whole bond of the machine: half is credited to the prover, half
-is spread over every other active bond by stake; the ekHash of the machine may
-never register again.
+Any validly signed Statement, of any kind, is evidence for a slash:
+
+- Equivocation (`proveEquivocation`, reason 1): two Statements with equal
+  machineId, kind, subject and seq and different body.
+- Contradiction (`proveContradiction`, reason 2): a Statement whose
+  `attestation` the machine never made, or whose `release` differs from the
+  release that attestation recorded.
+
+The slash of a client (`slashFor`, reason 3) follows a verdict it received. Each
+takes the whole bond of the machine: half is credited to the prover, the rest is
+spread over the other active bonds, or credited to the treasury when none
+is active. A slashed machine id cannot register again.
 
 ## 5. The TPM quote
 
-`quoteInfo` is the TPM 2.0 `TPMS_ATTEST` the AK signed, verbatim. The bond
-contract parses it and requires:
-- magic `0xff544347` (TPM_GENERATED_VALUE) and type `0x8018` (ATTEST_QUOTE);
-- `extraData` exactly the 32-byte `quoteNonce` above;
-- `sha256` over the `TPML_PCR_SELECTION` bytes equal to the release
-  `pcrSelectHash`, and `pcrDigest` equal to its `pcrDigest`;
-- an ECDSA P-256 signature (r, s) over `sha256(quoteInfo)` by (akX, akY),
-  checked through the P256VERIFY precompile at address `0x100` (EIP-7951).
+`register` and `reattest` take a `Posture` and a TPM 2.0 `TPMS_ATTEST` quote
+of at most 256 bytes, signed by the attestation key. NoxQuoteCheck requires:
 
-The AK reaches the TPM through the enrolment root: `enrolLeaf` must sit under
-a root the timelock accepted. Root anchoring and its trust are in
-`nox/package/contracts/spec/TPM-QUOTE.md`.
+- `dmaVendor` 1 to 4 (VT-d, AMD-Vi, SMMUv3, DART), `dmaEnforcing` true,
+  `unconfinedGrants` 0 and `identityDevices` 0;
+- magic `0xff544347` and type `0x8018`;
+- `extraData` equal to BLAKE3 of `"nonos.attest.bind.v4" | challenge |
+  registryRoot | releaseSet | dmaVendor (1 byte) | dmaEnforcing (1 byte) |
+  unconfinedGrants (4 bytes, big-endian) | identityDevices (4 bytes,
+  big-endian)`, as `src/security/attest_doc/binding.rs` folds it;
+- `keccak256(abi.encode(IMAGE_TAG, sha256(pcrSelection), pcrDigest))` equal
+  to the `image` given;
+- a P-256 signature (r, s) over `sha256(quote)` by (akX, akY), checked
+  through the P256VERIFY precompile at `0x100` (EIP-7951).
 
-## 6 to 9. The contracts' calls
-
-Sections 6 to 9 are on [NOX_WORK_V1_CALLS.md](NOX_WORK_V1_CALLS.md), numbered
-as here: NoxMachineBond (6), NoxWorkSettlement (7), fees and pools (8) and
-NoxJury (9). They are part of this version and frozen with it.
+The bond then requires `enrolLeaf` to reach one of its enrolment roots
+(sorted-pair keccak256 Merkle proof, at most 32 nodes), and the releaseId to
+count: either the registry reports `reproduced(anchorId, releaseId)`, or
+`anchorId` is zero, the releaseId is a genesis release, and fewer than 180
+days have passed since the bond was deployed. Every attestation emits
+`PostureAttested`.

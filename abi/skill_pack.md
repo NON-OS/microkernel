@@ -1,8 +1,8 @@
 # Skill pack v1: a fine-tuned adapter and the score it is offered on
 
 A skill pack is what a NONOS machine lists when it offers a LoRA adapter it
-trained on its own verified work: listing kind 2, SKILL_PACK, in
-[NOX_WORK_V1.md](NOX_WORK_V1.md) section 7. `forge pack` writes one;
+trained on its own verified work: listing kind 2, skill pack
+([NOX_WORK_V1_CALLS.md](NOX_WORK_V1_CALLS.md), NoxWorkSettlement). `forge pack` writes one;
 `forge examples` and `tools/nonos-agent-learn.py` make what goes in it.
 
 ## Files
@@ -29,7 +29,7 @@ examples examples.jsonl <hash of examples.jsonl> <number of examples>
 claim CLAIM <hash of CLAIM>
 ```
 
-The **package hash**, a listing `contentHash`, is the hash of `MANIFEST`.
+The package hash, a listing `contentHash`, is the hash of `MANIFEST`.
 
 ## CLAIM
 
@@ -49,7 +49,7 @@ in name order. The seal root of a project is the BLAKE3 seal root of its sealed
 tests ([task_graph.md](task_graph.md) section 3), so the claim names exactly
 the tests it was scored on.
 
-The **claim hash**, a listing `claimHash`, is the hash of `CLAIM`.
+The claim hash, a listing `claimHash`, is the hash of `CLAIM`.
 
 ## The SCORE Statement
 
@@ -59,8 +59,10 @@ listingId and whose `body` is the claim hash, signed by the keyring with
 the operator key of the machine. `forge pack --listing <id>`, given the
 machine (`--machine`, `--release`, `--attestation`, `--chain`, and `--bond`
 where the config holds no bond contract for the chain), writes it to
-`SCORE.json` with every hash its signature is over. A claim that a jury
-finds does not reproduce is then a lost jury for that machine.
+`SCORE.json` with every hash its signature is over. `--release` is the
+release the attestation of the machine recorded (a releaseId, NOX_WORK_V1.md
+section 3). No call reads a SCORE Statement; signed, it is evidence for
+`proveEquivocation` and `proveContradiction`.
 
 ## What the score of a project means
 
@@ -73,7 +75,8 @@ the examples did not come from.
 ## How a claim is challenged
 
 Anyone can rerun the held-out projects with the base model, with and
-without the adapter, and grade them the same way. A jury (NOX_WORK_V1.md
-section 9) that finds the claim does not reproduce decides
-`challengeScore` against the listing. Model runs on CPU are not bit-exact
+without the adapter, and grade them the same way. `challengeScore` on
+the listing opens a jury (NoxJury, [NOX_WORK_V1_CALLS.md](NOX_WORK_V1_CALLS.md));
+if it finds the claim does not reproduce, the bond of the listing machine is
+slashed for the challenger and the listing is withdrawn. Model runs on CPU are not bit-exact
 across machines, so a jury compares the score, not every token.

@@ -51,8 +51,10 @@ MkPioRelease(grant_id: u64) -> 0
 `MkDeviceList` with `count == 0` returns the number of matching devices and
 writes nothing; `class == 0` lists every device, and a class no device has
 gives an empty list. `MkMmioMap` packs `bar_and_flags = (bar_index << 32) |
-flags` (`src/syscall/microkernel/dispatch/unpack.rs`). `MkIrqWait` returns 1
-when it slept its whole timeout with the sequence unmoved.
+flags` (`src/syscall/microkernel/dispatch/unpack.rs`). `MkIrqWait` with
+`grant_id == 0` waits on every grant the caller holds; it writes the
+sequence to pass as the next `last_seq`, may return early on any wake, and
+returns 1 when it slept its whole timeout with the sequence unmoved.
 
 Output records, `repr(C)`, little-endian:
 
@@ -84,11 +86,13 @@ DeviceRecord {
     flags:        u32       // CLAIMED=1, DISABLED=2 (fenced: never claimed),
                             // EXTERNAL=4 (behind an external-facing port),
                             // DEPS_UNMET=8, IRQ_EDGE=16, IRQ_ACTIVE_LOW=32,
-                            // DMA_NONCOHERENT=64: its DMA does not snoop
+                            // DMA_NONCOHERENT=64: its DMA does not snoop;
+                            // its cacheable grants need libc
+                            // mk_dma_sync_for_device / _for_cpu
     bar_count:    u8        // valid BAR slot span, not compacted count
     irq_line:     u8        // PCI interrupt line (0xFF none)
     irq_pin:      u8        // PCI interrupt pin (0 none)
-    _pad1:        u8
+    numa_node:    u8        // proximity domain, 0xFF when unknown
     irq_source:   u32       // PCI: the interrupt line
     bars:         [Bar; 6]  // hardware BAR indices preserved; holes are zeroed,
                             // but for the aux words noted under Bar

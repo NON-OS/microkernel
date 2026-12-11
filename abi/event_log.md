@@ -16,10 +16,10 @@ The byte layout and the kind registry are in [event_log.toml](event_log.toml).
 A log is a 32-byte header followed by records, and nothing else. All
 integers are little-endian, as in the rest of the ABI.
 
-- **Header.** `NEVL`, version 1, header length 32, a 16-byte `log_id` drawn
+- The header: `NEVL`, version 1, header length 32, a 16-byte `log_id` drawn
   at random when the log is created, and `start_ms`, the wall-clock
   milliseconds since the Unix epoch when it began.
-- **Record.** A 24-byte head (`seq u64`, `t_ms u64`, `kind u16`,
+- A record: a 24-byte head (`seq u64`, `t_ms u64`, `kind u16`,
   `source u16`, `len u32`) and then `len` bytes of body.
   - `seq` is 0 for the first record and goes up by one each time.
   - `t_ms` counts from `start_ms` and never goes backwards. A writer raises
@@ -30,7 +30,7 @@ integers are little-endian, as in the rest of the ABI.
   - The body is the fields of the kind in order, with no padding. A text field is
     a u16 length followed by that many bytes of UTF-8, at most 1024. A flag
     is one byte, 0 or 1. A body is at most 4096 bytes.
-- **One encoding.** Readers refuse any of these:
+- Readers refuse any of these, so each log has one encoding:
   - a body with bytes left over, or one cut short;
   - a flag or closed value outside its set;
   - a load above 1000 permille;
@@ -44,7 +44,7 @@ The chain starts as `SHA-256("NONOS.eventlog.chain.v1" | header)`. Each
 the whole bytes of record, head and body, then fold in:
 `chain = SHA-256(chain | record)`.
 
-Every 256 records the writer appends a **seal**, kind `0x0001`. Its body is
+Every 256 records the writer appends a seal, kind `0x0001`. Its body is
 the chain just before the seal, and its time equals the record before it.
 The writer also seals when asked, for example before a log is shared or
 closed.
@@ -92,27 +92,27 @@ A juror asks the user for the thing by its hash and checks it.
 
 ## 4. Where each kind comes from today
 
-The kernel pushes nothing. Every kernel kind is produced by polling and
-comparing snapshots, and the producer is named here so every pixel can be
-traced back.
+The kernel pushes nothing. Every kernel kind is produced by `city_sense`
+polling the kernel and comparing successive readings.
 
 | Kind | Real source now |
 |---|---|
 | `refusal` | `[CAP-DENY] pid= syscall=Name(nr)` and `[CAP-KILL] pid= capsule= syscall=Name(0x..)` lines read through `MkLogTail` (AttestRead; only on builds with `nonos-log-tail` or `capsule-serial-debug`). The capsule name comes from the kill line, or from `MkProcStat` for a deny. |
-| `capsule_start`, `capsule_exit` | Differences between successive `MkProcStat` snapshots (valid token). The measurement comes from `MkAttestEntries` (AttestRead). An exit code is known only for the children of the producer (`MkWait`). Otherwise it is recorded as -1. |
-| `box_run` | The `[BOX] v=1` report line (`capsule_linux/src/linux/boxed/line.rs`) read through `MkLogTail`. |
-| `compute_load` | `run_ticks` and `mem_kb` summed across `MkProcStat` snapshots. |
-| `edit`, `task_open`, `task_close` | The agents' task graph once it lands. Until then, a host producer turns real commits into edits (one per file per commit, author as agent), and nothing else. |
-| `test_sealed` | The agents' task graph when its suites are sealed. `digest` is the seal root the approval covers of the user. The town hall lists the suites with no `sealed_approval` yet. Added after v1 was frozen, under its rule for new kinds. |
-| `test_run`, `build_done` | The agent forge (`userland/agent_forge`). A `test_run` is one per the sealed tests of the attempt, and one for those of the tester. A `build_done` is one per test file the box builds before it runs: the task, whether it built, how long the compiler ran, the SHA-256 of what it made as the artifact (Python marshalled code), the SHA-256 of the source as the receipt, and `c`, `rust` or `python` as the target. The shipped package writes one more, with task `0xFFFFFFFF`, the SHA-256 of the manifest, the NTGE log SHA-256 and the project name. |
-| `receipt` | A receipt the city is handed for a program (`receipt_chain.md`), named by its id `L7`, with the ELF BLAKE3 and the admission kind byte exactly as link 5 carries it. The city draws a seal only for a receipt whose every link the NOX receipt checker passes, and draws kind 4 plainly, as a local build. There is no producer yet: none are written until the receipt store lands. Added after v1 was frozen, under its rule for new kinds. |
+| `capsule_start`, `capsule_exit` | Differences between successive `MkProcStat` readings (valid token). The measurement comes from `MkAttestEntries` (AttestRead). An exit code is known only for the children of the producer (`MkWait`). Otherwise it is recorded as -1. |
+| `box_run` | The `[BOX] v=1` report line (`capsule_linux/src/linux/boxed/line.rs`) read through `MkLogTail`, and the agent forge for each tested attempt. |
+| `compute_load` | `run_ticks` and `mem_kb` summed across `MkProcStat` readings. |
+| `task_open`, `task_close` | The agent forge (`userland/agent_forge/src/nevl/mirror.rs`), from its task graph events. `city_feed` also writes them on a host, one task per commit. |
+| `edit` | `city_feed` on a host: one per file per commit, the author of the commit as agent (`city_feed/src/git.rs`, `tree.rs`). |
+| `test_sealed` | The agent forge, when the suites of a task graph are sealed. `digest` is the seal root the approval covers of the user. The town hall lists the suites with no `sealed_approval` yet. |
+| `test_run`, `build_done` | The agent forge (`userland/agent_forge`); `city_feed` also writes `test_run` from cargo test output. A `test_run` is one per the sealed tests of the attempt, and one for those of the tester. A `build_done` is one per test file the box builds before it runs: the task, whether it built, how long the compiler ran, the SHA-256 of what it made as the artifact (Python marshalled code), the SHA-256 of the source as the receipt, and `c`, `rust` or `python` as the target. The shipped package writes one more, with task `0xFFFFFFFF`, the SHA-256 of the manifest, the NTGE log SHA-256 and the project name. |
+| `receipt` | A receipt the city is handed for a program (`receipt_chain.md`), named by its id `L7`, with the ELF BLAKE3 and the admission kind byte exactly as link 5 carries it. The city draws a seal only for a receipt whose every link the NOX receipt checker passes, and draws kind 4 plainly, as a local build. No component writes it. |
 | `engine_stats` | The Tide engine, one per model a stats window (a second): the share of the window it ran waves, the tokens it made a second, the context its sessions hold, its memory and the name of the model. engine.tide writes it as a `[TIDE] nevl` kernel log line. |
 | `engine_wave` | The Tide engine, one per wave it runs: tokens over waves is the gate tokens per wave. engine.tide writes it as a `[TIDE] nevl` kernel log line, as it writes `engine_stats`. |
 | `engine_replay` | The Tide engine, one per inference record a jury re-runs (proof by re-execution, not a zero-knowledge proof): matched over all is the determinism rate. `record` is the digest of the record, BLAKE3 under `NONOS.engine.inference.v1` (`abi/engine.toml`), not a SHA-256. |
 | `engine_agent` | The Tide engine, beside each `engine_stats`: one for every session alive on the model, with the wave the window ended at, its latest request, the tokens that request has made, the wave that made its latest, its tokens a second over the window, its priority and whether it is running, idle or asleep. At most 128 a model a window (the largest class agents), the lowest sessions first, so the city sees each agent live at a bounded rate. |
-| `wallet` | The NOX wallet. It keeps its ledger in memory and exports none, so there is no source yet. |
+| `wallet` | The agent forge, one per payment the keyring granted an agent (`agent_forge/src/nevl/mirror.rs`). The NOX wallet capsule writes none. |
 | `permission`, `sealed_approval`, `command` | the input of the user at the town hall, written by the city at each of the actions of the user. |
-| `peer_visit`, `message` | the Nym client of the city, in a later milestone. |
+| `peer_visit`, `message` | The city capsule, from the notes `city_agora` returns for visits and messages over Nym (`capsule_city/src/city/agora/notes.rs`). |
 
 ## 5. Replay, rewind and fork
 
@@ -120,11 +120,10 @@ The state of the city is a pure function of the records of a log, folded in orde
 Replaying a log through record `n` always draws the same city. Rewind is
 replay to an earlier `seq`.
 
-The recorder may keep snapshots of state to make seeking fast. Snapshots
-are derived from the log and never written into it, so they cannot
-disagree with it.
+The recorder may cache folded states to make seeking fast. A cached state
+is derived from the log and never written into it.
 
-A **fork** is a new log with its own `log_id`. Its first record is `fork`
+A fork is a new log with its own `log_id`. Its first record is `fork`
 (0x0002) and names three things:
 
 - the parent `log_id`;

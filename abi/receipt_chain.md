@@ -19,7 +19,7 @@ graph (`task_graph.md`), the event log (`event_log.md`) and the payment ABI
 
 | # | link | what it holds | what it must agree with |
 |---|---|---|---|
-| 1 | `tests` | the task graph hash, the seal root, the prompt hash | the sealed tests the user approved (`task_graph.md` §3) |
+| 1 | `tests` | the task graph hash, the seal root, the prompt hash | the sealed tests the user approved (`task_graph.md` section 3) |
 | 2 | `source` | the tree hash, the commit id | link the tests of 1 are in the tree, at their sealed hashes |
 | 3 | `build` | the BLAKE3 of the ELF, the toolchain, the recipe, the inference records | the tree of link 2 |
 | 4 | `proofs` | the Lean proof sources' tree hash, the axiom profile digest, theorem, extra-axiom and sorry counts | the same source tree as link 2; sorry count 0 |
@@ -38,13 +38,13 @@ Nothing is ever shown as passed when it was not run.
 All integers are little-endian, as in the rest of the ABI. A text field is
 a `u16` length and then that many bytes of UTF-8, with at most 1024 bytes.
 
-- **Header**, 16 bytes: `NONOSRCP`, version `u16` = 1, link count `u16` = 7,
+- Header, 16 bytes: `NONOSRCP`, version `u16` = 1, link count `u16` = 7,
   and a reserved `u32` = 0.
-- **Link**, an 8-byte head and then its body. The head is `kind u16`, a
+- Link, an 8-byte head and then its body. The head is `kind u16`, a
   reserved `u16` = 0, and `len u32`. Links come in kind order, 1 to 7, each
   exactly once. A body is at most 1 MiB, which is the most log a NONOSATT
   document carries.
-- **Attachments** (a proof bundle only, §5) follow link 7.
+- Attachments (a proof bundle only, section 5) follow link 7.
 
 A reader refuses all of these:
 
@@ -61,10 +61,10 @@ The hashes of All the chain are BLAKE3-256. `|` is concatenation.
 
 - `L0` = BLAKE3(`NONOS.receipt.genesis.v1` | the 16 header bytes)
 - `Li` = BLAKE3(`NONOS.receipt.link.v1` | `L(i-1)` | link i head | link the body of i)
-- the **chain head** is `L6`. The machine quotes it: link the document of 7 is
+- the chain head is `L6`. The machine quotes it: link the document of 7 is
   made with `L6` as its challenge, so the signature of the TPM covers links 1 to 6
   through `qualifying_data` (`src/security/attest_doc/binding.rs`).
-- the **receipt id** is `L7`. The Agora lists it, the seal of the city carries it,
+- the receipt id is `L7`. The Agora lists it, the seal of the city carries it,
   and a NEVL `receipt` event names it.
 
 Link 3 `recipe_digest` names how the toolchain was asked to build:
@@ -87,14 +87,14 @@ Each step either passes or fails with the link name and the field that
 failed. The checker reports the first failure and also every step after it,
 marked as not reached. It runs offline.
 
-1. **tests**: the seal count and the seal root are present. With the bundle
+1. `tests`: the seal count and the seal root are present. With the bundle
    test files, it recomputes the seal root from them.
-2. **source**: with the source of the bundle, it recomputes the tree hash, and
+2. `source`: with the source of the bundle, it recomputes the tree hash, and
    checks that every sealed path is in it at its sealed hash.
-3. **build**: the tree hash equals link 2. With the ELF of the bundle, BLAKE3
+3. `build`: the tree hash equals link 2. With the ELF of the bundle, BLAKE3
    of it equals `elf_digest`. The digest of each inference record is that of an
    attached record (the Tide engine, proof by re-execution).
-4. **proofs**: `sorry_count` is 0, and `extra_axioms` is the count the
+4. `proofs`: `sorry_count` is 0, and `extra_axioms` is the count the
    axiom profile lists beyond `propext`, `Classical.choice` and `Quot.sound`;
    every reader shows that count beside the seal. With the bundle proof
    sources, the checker recomputes `lean_tree_hash` and, where the Lean
@@ -102,14 +102,14 @@ marked as not reached. It runs offline.
    against the tree of link 2, `lake build`, and `check_axioms.sh`, and compares
    the profile with `profile_digest`. Without the toolchain this step checks
    the digests only, and says so; it never reports the proofs as re-checked.
-5. **admission**: SHA-256 of `cert` equals the first 32 bytes of the body. The
+5. `admission`: SHA-256 of `cert` equals the first 32 bytes of the body. The
    kind byte is 1, 2, 3 or 4, and it is shown exactly as it is. With the
    the trailer of the bundle, SHA-256 of it equals the verifier digest, and its STARK
    proof verifies (`nonos-proof-verify`) for `elf_digest`.
-6. **results**: the seal root equals link 1, the ELF digest equals link those of 3,
+6. `results`: the seal root equals link 1, the ELF digest equals link those of 3,
    and the outcomes cover every sealed path, in path byte order, each once.
    The link passes only when every outcome is pass.
-7. **quote**: the document parses and its quote verifies (`attest_receipt`,
+7. `quote`: the document parses and its quote verifies (`attest_receipt`,
    `nonos-attest-path`, never a second parser). Its qualifying data folds
    `L6`. Replaying its event log gives the quoted PCR 14, and the log holds
    link the body of 5. If the program is still running, the document registry
