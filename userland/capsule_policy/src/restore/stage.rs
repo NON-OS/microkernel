@@ -24,7 +24,7 @@
 /// Where the restore stands.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
-    /// Waiting for vfs to load the store from disk.
+    /// Waiting for vfs to load setup and Settings' records from disk.
     Settle,
     /// Reading the marker of the setup.
     Marker,

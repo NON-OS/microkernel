@@ -35,6 +35,10 @@ pub struct Load {
     /// Entries left out because they were damaged: refused by the table
     /// decode before the walk, or by their digest at the end of it.
     pub(super) refused: usize,
+    /// How many early records lead the walk (`early`).
+    pub(super) early: usize,
+    /// Whether they have been handed over.
+    pub(super) early_given: bool,
 }
 
 pub enum Step {

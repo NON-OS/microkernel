@@ -67,6 +67,12 @@ pub fn tick() {
         WRITTEN.store(c, Ordering::Relaxed);
         return;
     }
+    // Kept only once vfs has read all of the store, so the record is not
+    // written beside entries it has yet to walk.
+    if !crate::restore::store_whole() {
+        NOT_BEFORE.store(now.saturating_add(QUIET_MS), Ordering::Relaxed);
+        return;
+    }
     let kept = super::attempt::once();
     WRITTEN.store(written_after(WRITTEN.load(Ordering::Relaxed), c, kept), Ordering::Relaxed);
     if !kept {

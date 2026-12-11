@@ -25,7 +25,7 @@ use super::call::call;
 use super::constants::{HDR_LEN, OP_STORE_STATUS};
 
 pub fn store_status() -> Option<(u32, bool)> {
-    let mut rx = vec![0u8; HDR_LEN + 12];
+    let mut rx = vec![0u8; HDR_LEN + 16];
     let total = call(OP_STORE_STATUS, &[], &mut rx)?;
     if total < HDR_LEN + 12 {
         return None;

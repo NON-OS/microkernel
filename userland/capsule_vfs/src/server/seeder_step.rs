@@ -38,7 +38,13 @@ impl PackageSeeder {
             return;
         };
         match load.step_for(SLICE_MS) {
-            Step::More => {}
+            Step::More => {
+                if let Some(early) = load.take_early() {
+                    store.adopt_staged(early);
+                    crate::blk::status::settle_early();
+                    note(b"[VFSD] setup and settings records staged\n");
+                }
+            }
             Step::Done(staged, refused) => {
                 store.adopt_staged(staged);
                 crate::blk::status::loaded(refused);

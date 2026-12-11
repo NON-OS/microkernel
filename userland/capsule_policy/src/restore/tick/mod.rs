@@ -16,8 +16,9 @@
 
 //! Asking vfs, between requests, whether setup kept anything.
 //!
-//! vfs loads the store from disk after this service has started, and until it
-//! has, a missing file proves nothing. So the server loop calls in here between
+//! vfs loads the store from disk after this service has started, setup and
+//! Settings' records ahead of the rest, and until it has them a missing file
+//! proves nothing. So the server loop calls in here between
 //! requests, at most every quarter second, one ask each time, each bounded so
 //! the loop is never held past the wait of a client, and it stops once vfs has
 //! settled: the answers are restored, or there were none to restore.
@@ -25,4 +26,4 @@
 mod ask;
 mod wait;
 
-pub use wait::{settled, tick};
+pub use wait::{settled, store_whole, tick};

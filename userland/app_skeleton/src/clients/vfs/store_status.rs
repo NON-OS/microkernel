@@ -24,7 +24,7 @@ const ERR_TRANSPORT: i32 = -5;
 /// operation succeeded; any other value is the status enum of the server.
 pub fn store_status() -> Result<u32, i32> {
     let port = super::resolve::vfs_port();
-    let mut rx = vec![0u8; HDR_LEN + 12];
+    let mut rx = vec![0u8; HDR_LEN + 16];
     let (status, len) = super::call::call(port, super::types::OP_STORE_STATUS, 19, &[], &mut rx)
         .map_err(|_| ERR_TRANSPORT)?;
     if status != 0 {
@@ -41,7 +41,7 @@ pub fn store_status() -> Result<u32, i32> {
 /// sends only the code reads as settled, which is what it always behaved as.
 pub fn store_settled() -> Result<bool, i32> {
     let port = super::resolve::vfs_port();
-    let mut rx = vec![0u8; HDR_LEN + 12];
+    let mut rx = vec![0u8; HDR_LEN + 16];
     let (status, len) = super::call::call(port, super::types::OP_STORE_STATUS, 19, &[], &mut rx)
         .map_err(|_| ERR_TRANSPORT)?;
     if status != 0 {
@@ -51,4 +51,23 @@ pub fn store_settled() -> Result<bool, i32> {
         return Ok(true);
     }
     read_u32(&rx, HDR_LEN + 8).map(|v| v != 0).map_err(|_| ERR_TRANSPORT)
+}
+
+/// Whether vfs has the records the boot asks about first: setup, what
+/// Settings kept, and the lock. They are walked ahead of the rest of the
+/// store, so this turns true long before `store_settled` on a large one. A
+/// vfs that does not send the word answers with `store_settled`.
+pub fn store_early_settled() -> Result<bool, i32> {
+    let port = super::resolve::vfs_port();
+    let mut rx = vec![0u8; HDR_LEN + 16];
+    let (status, len) = super::call::call(port, super::types::OP_STORE_STATUS, 19, &[], &mut rx)
+        .map_err(|_| ERR_TRANSPORT)?;
+    if status != 0 {
+        return Err(status);
+    }
+    if len < HDR_LEN + 12 {
+        return Ok(true);
+    }
+    let at = if len < HDR_LEN + 16 { HDR_LEN + 8 } else { HDR_LEN + 12 };
+    read_u32(&rx, at).map(|v| v != 0).map_err(|_| ERR_TRANSPORT)
 }

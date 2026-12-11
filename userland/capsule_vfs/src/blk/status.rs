@@ -29,12 +29,26 @@ static STORE_STATUS: AtomicU32 = AtomicU32::new(0);
 /// that is not there may simply not be loaded yet.
 static SETTLED: AtomicBool = AtomicBool::new(false);
 
+/// Set once the records the boot asks about first (`load::early`) have all
+/// been walked and the ones that verified adopted.
+static EARLY_SETTLED: AtomicBool = AtomicBool::new(false);
+
 pub fn settle() {
     SETTLED.store(true, Ordering::Release);
 }
 
 pub fn settled() -> bool {
     SETTLED.load(Ordering::Acquire)
+}
+
+pub fn settle_early() {
+    EARLY_SETTLED.store(true, Ordering::Release);
+}
+
+/// Whether a missing setup, settings or lock record is really absent. The
+/// whole store settling says so too, loaded or given up on.
+pub fn early_settled() -> bool {
+    EARLY_SETTLED.load(Ordering::Acquire) || settled()
 }
 
 pub fn clear() {

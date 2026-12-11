@@ -34,6 +34,8 @@ mod tests_corrupt;
 #[cfg(test)]
 mod tests_damage;
 #[cfg(test)]
+mod tests_early;
+#[cfg(test)]
 mod tests_errno;
 #[cfg(test)]
 mod tests_load;

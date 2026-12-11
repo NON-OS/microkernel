@@ -35,6 +35,7 @@
 
 mod begin;
 mod chunk;
+pub mod early;
 mod step;
 mod types;
 

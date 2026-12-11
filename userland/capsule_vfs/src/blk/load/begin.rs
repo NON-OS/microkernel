@@ -26,6 +26,7 @@ use super::super::store::{sector_span, STORE_BASE_LBA};
 use super::super::store_header::{entry_count, ENTRY_LEN, HEADER_LEN};
 use super::super::store_toc::{decode, Window};
 use super::super::wire::SECTOR_SIZE;
+use super::early::early_first;
 use super::types::Load;
 
 impl Load {
@@ -43,12 +44,16 @@ impl Load {
         read_span(STORE_BASE_LBA, &mut toc)?;
         let window = Window { base: STORE_BASE_LBA * SECTOR_SIZE as u64, end: capacity_bytes };
         let toc = decode(&toc, count, window)?;
+        let mut entries = toc.entries;
+        let early = early_first(&mut entries);
         Ok(Load {
             idx: 0,
             data: Vec::new(),
-            staged: Vec::with_capacity(toc.entries.len()),
+            staged: Vec::with_capacity(entries.len()),
             refused: toc.refused,
-            toc: toc.entries,
+            toc: entries,
+            early,
+            early_given: false,
         })
     }
 }

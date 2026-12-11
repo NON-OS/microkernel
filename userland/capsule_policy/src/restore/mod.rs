@@ -22,7 +22,7 @@ mod stage;
 mod tick;
 mod values;
 
-pub use tick::{settled, tick};
+pub use tick::{settled, store_whole, tick};
 
 /// True when a read of `field` must wait for the restore (`awaits`).
 pub fn awaits_restore(field: nonos_policy_proto::Field) -> bool {

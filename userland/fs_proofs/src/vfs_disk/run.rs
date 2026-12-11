@@ -20,6 +20,7 @@
 use std::sync::{Mutex, MutexGuard};
 
 use super::blk::error::BlkError;
+use super::blk::load::early::is_early;
 use super::blk::load::{Load, Step};
 
 /// The files a load staged: each name with its bytes, in table order.
@@ -51,8 +52,14 @@ pub fn errno(e: BlkError) -> i32 {
 
 /// Files as name, length and digest, so a failing comparison prints a line
 /// per file rather than every byte of them.
+///
+/// In the order a load walks them: the records the boot asks about first
+/// (`is_early`), then the rest in table order.
 pub fn digests(files: &[(String, Vec<u8>)]) -> Vec<(String, usize, [u8; 16])> {
-    files.iter().map(|(n, d)| (n.clone(), d.len(), nonos_disk_map::digest16(d))).collect()
+    let mut out: Vec<_> =
+        files.iter().map(|(n, d)| (n.clone(), d.len(), nonos_disk_map::digest16(d))).collect();
+    out.sort_by_key(|(name, _, _)| !is_early(name));
+    out
 }
 
 /// What a boot finds after `op` is cut short at every sector it writes.
