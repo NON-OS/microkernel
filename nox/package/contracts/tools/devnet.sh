@@ -25,8 +25,9 @@ forge script script/DeployDevnet.s.sol --rpc-url "$LOCAL" --broadcast \
 BOND=$(cast compute-address "$DEPLOYER" --nonce 0 | awk '{print $NF}')
 WORK=$(cast compute-address "$DEPLOYER" --nonce 1 | awk '{print $NF}')
 JURY=$(cast compute-address "$DEPLOYER" --nonce 2 | awk '{print $NF}')
+REGISTRY=$(cast compute-address "$DEPLOYER" --nonce 3 | awk '{print $NF}')
 cast rpc anvil_impersonateAccount "$SAFE" --rpc-url "$LOCAL" >/dev/null
-for c in "$BOND" "$WORK"; do
+for c in "$BOND" "$WORK" "$REGISTRY"; do
     cast send "$NOX" 'setExemptions(address,bool,bool)' "$c" true true \
         --from "$SAFE" --unlocked --rpc-url "$LOCAL" >/dev/null
 done
@@ -39,6 +40,7 @@ for tx, rc in zip(run["transactions"], run["receipts"]):
     print(f'{tx["contractName"]} {tx["contractAddress"]} block {int(rc["blockNumber"], 16)}')
 PY
 echo "exempt bond $(cast call "$NOX" 'feeExempt(address)(bool)' "$BOND" --rpc-url "$LOCAL")" \
-    "settlement $(cast call "$NOX" 'feeExempt(address)(bool)' "$WORK" --rpc-url "$LOCAL")"
+    "settlement $(cast call "$NOX" 'feeExempt(address)(bool)' "$WORK" --rpc-url "$LOCAL")" \
+    "registry $(cast call "$NOX" 'feeExempt(address)(bool)' "$REGISTRY" --rpc-url "$LOCAL")"
 echo "devnet up on $LOCAL (chain 31337); stop it with: kill %1"
 wait

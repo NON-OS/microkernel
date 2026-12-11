@@ -64,7 +64,15 @@ abstract contract BondFixture is Test, StatementSigner {
     /// jury so tests can act as them.
     function deploy() internal virtual {
         bond = new NoxMachineBond(
-            nox, treasury, settlementAddr, juryAddr, timelock, guardian, MIN_BOND, 1_000_000 ether
+            nox,
+            treasury,
+            settlementAddr,
+            juryAddr,
+            new address[](0),
+            timelock,
+            guardian,
+            MIN_BOND,
+            1_000_000 ether
         );
     }
 

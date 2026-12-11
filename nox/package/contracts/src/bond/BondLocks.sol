@@ -11,7 +11,7 @@ abstract contract BondLocks is BondState {
     using DrawTree for DrawTree.Tree;
 
     modifier onlyLocker() {
-        if (msg.sender != settlement && msg.sender != jury) revert NotLocker();
+        if (!_locker(msg.sender)) revert NotLocker();
         _;
     }
 

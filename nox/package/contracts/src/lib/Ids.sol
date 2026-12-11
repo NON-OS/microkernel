@@ -96,4 +96,22 @@ library Ids {
     {
         return keccak256(abi.encode(juryId, machineId, vote, salt));
     }
+
+    /// @dev An anchored release: who published which source tree, built by
+    /// which recipe, on this chain and registry.
+    function anchor(address registry, address publisher, bytes32 sourceHash, bytes32 recipe)
+        internal
+        view
+        returns (bytes32)
+    {
+        return
+            keccak256(
+                abi.encode(Tags.ANCHOR, block.chainid, registry, publisher, sourceHash, recipe)
+            );
+    }
+
+    /// @dev One digest claimed for one anchored release.
+    function claim(bytes32 anchorId, bytes32 digest) internal pure returns (bytes32) {
+        return keccak256(abi.encode(anchorId, digest));
+    }
 }

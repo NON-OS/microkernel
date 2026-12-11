@@ -34,6 +34,7 @@ contract BondGuardTest is BondFixture {
             treasury,
             settlementAddr,
             juryAddr,
+            new address[](0),
             timelock,
             guardian,
             MIN_BOND,

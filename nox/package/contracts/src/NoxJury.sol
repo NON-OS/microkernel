@@ -9,8 +9,10 @@ import {JuryState} from "./jury/JuryState.sol";
 /// @title NoxJury
 /// @notice Juries of five bonded machines drawn by bond weight, voting by
 /// commit-reveal on whether a result reproduces. It holds no funds: seats
-/// are bond locked through NoxMachineBond, and the settlement pays from the
-/// verdict it is told.
+/// are bond locked through NoxMachineBond, and the contract that opened a
+/// panel (the settlement or a client) pays from the verdict it is told.
 contract NoxJury is JuryResolve {
-    constructor(INoxMachineBond bond_, address settlement_) JuryState(bond_, settlement_) {}
+    constructor(INoxMachineBond bond_, address settlement_, address[] memory clients_)
+        JuryState(bond_, settlement_, clients_)
+    {}
 }

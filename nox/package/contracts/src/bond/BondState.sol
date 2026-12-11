@@ -35,15 +35,35 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     mapping(bytes32 => Release) public releases;
     mapping(bytes32 => bool) public enrolRoots;
     mapping(address => uint256) public credit;
+    /// Contracts besides the settlement and the jury that may lock and
+    /// slash, fixed at construction (abi/NOX_WORK_V1_2.md).
+    mapping(address => bool) public isClient;
     DrawTree.Tree internal tree;
 
-    constructor(IERC20 nox_, address treasury_, address settlement_, address jury_) {
-        if (address(nox_) == address(0) || treasury_ == address(0)) revert ZeroAddress();
+    constructor(
+        IERC20 nox_,
+        address treasury_,
+        address settlement_,
+        address jury_,
+        address[] memory clients_
+    ) {
+        if (address(nox_) == address(0) || treasury_ == address(0)) {
+            revert ZeroAddress();
+        }
         if (settlement_ == address(0) || jury_ == address(0)) revert ZeroAddress();
         nox = nox_;
         treasury = treasury_;
         settlement = settlement_;
         jury = jury_;
+        for (uint256 i; i < clients_.length; ++i) {
+            if (clients_[i] == address(0)) revert ZeroAddress();
+            isClient[clients_[i]] = true;
+        }
+    }
+
+    /// @dev The settlement, the jury, or a client fixed at construction.
+    function _locker(address who) internal view returns (bool) {
+        return who == settlement || who == jury || isClient[who];
     }
 
     function _machine(bytes32 machineId) internal view returns (Machine storage m) {

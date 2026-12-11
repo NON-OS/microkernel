@@ -4,6 +4,7 @@
 pragma solidity 0.8.31;
 import {NoxJury} from "../../src/NoxJury.sol";
 import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
+import {NoxReleaseRegistry} from "../../src/NoxReleaseRegistry.sol";
 import {NoxWorkSettlement} from "../../src/NoxWorkSettlement.sol";
 import {ForkFixture} from "./ForkFixture.sol";
 
@@ -28,14 +29,19 @@ contract ForkMeterTest is ForkFixture {
         vm.setNonceUnsafe(DEPLOYER, 0);
         settlementAddr = vm.computeCreateAddress(DEPLOYER, 1);
         juryAddr = vm.computeCreateAddress(DEPLOYER, 2);
+        address[] memory clients = new address[](1);
+        clients[0] = vm.computeCreateAddress(DEPLOYER, 3);
         vm.startPrank(DEPLOYER);
         bond = new NoxMachineBond(
-            nox, treasury, settlementAddr, juryAddr, timelock, guardian, MIN_BOND, CAP
+            nox, treasury, settlementAddr, juryAddr, clients, timelock, guardian, MIN_BOND, CAP
         );
         work = new NoxWorkSettlement(
             nox, bond, NoxJury(juryAddr), treasury, timelock, guardian, FEE_BPS, JURY_FEE, CAP
         );
-        jury = new NoxJury(bond, address(work));
+        jury = new NoxJury(bond, address(work), clients);
+        registry = new NoxReleaseRegistry(
+            nox, bond, jury, treasury, timelock, guardian, JURY_FEE, ANCHOR_STAKE
+        );
         vm.stopPrank();
     }
 

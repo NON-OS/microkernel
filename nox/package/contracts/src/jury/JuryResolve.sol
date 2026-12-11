@@ -7,7 +7,7 @@ import {JuryVotes} from "./JuryVotes.sol";
 
 /// @notice Turning revealed votes into a verdict. Bit i of the outcome is
 /// set when at least three revealed votes set it; the jurors whose vote
-/// equals the outcome are reported to the settlement to be paid.
+/// equals the outcome are reported to the contract that opened the panel.
 abstract contract JuryResolve is JuryVotes {
     function resolve(bytes32 juryId) external {
         Panel storage p = _panel(juryId);
@@ -31,14 +31,14 @@ abstract contract JuryResolve is JuryVotes {
         p.state = PanelState.Resolved;
         _unseat(p);
         emit Verdict(juryId, outcome, n);
-        IVerdictSink(settlement).onVerdict(juryId, outcome, false, winners);
+        IVerdictSink(clientOf[juryId]).onVerdict(juryId, outcome, false, winners);
     }
 
     function _fail(bytes32 juryId, Panel storage p) internal override {
         p.state = PanelState.Failed;
         _unseat(p);
         emit JuryFailed(juryId);
-        IVerdictSink(settlement).onVerdict(juryId, 0, true, new address[](0));
+        IVerdictSink(clientOf[juryId]).onVerdict(juryId, 0, true, new address[](0));
     }
 
     function _outcome(Panel storage p) private view returns (uint256 outcome) {

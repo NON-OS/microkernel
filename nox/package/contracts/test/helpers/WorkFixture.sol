@@ -4,6 +4,7 @@
 pragma solidity 0.8.31;
 import {NoxJury} from "../../src/NoxJury.sol";
 import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
+import {NoxReleaseRegistry} from "../../src/NoxReleaseRegistry.sol";
 import {NoxWorkSettlement} from "../../src/NoxWorkSettlement.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {IWorkTypes} from "../../src/interfaces/IWorkTypes.sol";
@@ -11,16 +12,18 @@ import {Ids} from "../../src/lib/Ids.sol";
 import {Statements} from "../../src/lib/Statements.sol";
 import {BondFixture} from "./BondFixture.sol";
 
-/// @notice All three contracts, paired the way a deployment pairs them: the
-/// bond is built with the addresses the settlement and jury will be created
-/// at, and each refuses to deploy unless the others name it back.
+/// @notice Every contract, paired the way a deployment pairs them: the bond
+/// is built with the addresses the settlement, jury and registry will be
+/// created at, and each refuses to deploy unless the others name it back.
 abstract contract WorkFixture is BondFixture {
     uint16 internal constant FEE_BPS = 500;
     uint256 internal constant JURY_FEE = 50 ether;
     uint256 internal constant CAP = 10_000_000 ether;
+    uint256 internal constant ANCHOR_STAKE = 100 ether;
 
     NoxWorkSettlement internal work;
     NoxJury internal jury;
+    NoxReleaseRegistry internal registry;
     mapping(bytes32 => Rig) internal rigOf;
     Rig[] internal city;
 
@@ -28,13 +31,18 @@ abstract contract WorkFixture is BondFixture {
         uint64 nonce = vm.getNonce(address(this));
         settlementAddr = vm.computeCreateAddress(address(this), nonce + 1);
         juryAddr = vm.computeCreateAddress(address(this), nonce + 2);
+        address[] memory clients = new address[](1);
+        clients[0] = vm.computeCreateAddress(address(this), nonce + 3);
         bond = new NoxMachineBond(
-            nox, treasury, settlementAddr, juryAddr, timelock, guardian, MIN_BOND, CAP
+            nox, treasury, settlementAddr, juryAddr, clients, timelock, guardian, MIN_BOND, CAP
         );
         work = new NoxWorkSettlement(
             nox, bond, NoxJury(juryAddr), treasury, timelock, guardian, FEE_BPS, JURY_FEE, CAP
         );
-        jury = new NoxJury(bond, address(work));
+        jury = new NoxJury(bond, address(work), clients);
+        registry = new NoxReleaseRegistry(
+            nox, bond, jury, treasury, timelock, guardian, JURY_FEE, ANCHOR_STAKE
+        );
     }
 
     function funded(address who, uint256 amount) internal returns (address) {

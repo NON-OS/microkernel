@@ -46,10 +46,10 @@ abstract contract BondSlash is BondState, EIP712 {
         _slash(s.machineId, SlashReason.Contradiction, msg.sender);
     }
 
-    /// @dev Called by the settlement or the jury once a jury majority found
-    /// a machine's signed result did not reproduce.
+    /// @dev Called by the settlement, the jury or a client once a jury
+    /// majority found a machine's signed result did not reproduce.
     function slashFor(bytes32 machineId, address prover) external nonReentrant returns (uint256) {
-        if (msg.sender != settlement && msg.sender != jury) revert NotLocker();
+        if (!_locker(msg.sender)) revert NotLocker();
         return _slash(machineId, SlashReason.LostJury, prover);
     }
 

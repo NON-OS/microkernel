@@ -24,12 +24,13 @@ contract NoxMachineBond is BondAdmin, BondRegister, BondBound, BondExit, BondLoc
         address treasury_,
         address settlement_,
         address jury_,
+        address[] memory clients_,
         address timelock_,
         address guardian_,
         uint256 minBond_,
         uint256 cap_
     )
-        BondState(nox_, treasury_, settlement_, jury_)
+        BondState(nox_, treasury_, settlement_, jury_, clients_)
         Guarded(timelock_, guardian_)
         EIP712("NONOS Bond", "1")
     {

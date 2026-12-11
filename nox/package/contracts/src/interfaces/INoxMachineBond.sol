@@ -72,4 +72,5 @@ interface INoxMachineBond is INoxMachineBondTypes {
     function operatorOf(bytes32 machineId) external view returns (address);
     function settlement() external view returns (address);
     function jury() external view returns (address);
+    function isClient(address who) external view returns (bool);
 }

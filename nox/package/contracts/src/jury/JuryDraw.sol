@@ -12,11 +12,12 @@ abstract contract JuryDraw is JuryState {
         external
         returns (bytes32 juryId)
     {
-        if (msg.sender != settlement) revert NotSettlement();
+        if (msg.sender != settlement && !isClient[msg.sender]) revert NotSettlement();
         if (exclude.length > MAX_EXCLUDE) revert WrongState();
         juryId = Ids.jury(address(this), subjectKind, subjectId, 0);
         Panel storage p = panels[juryId];
         if (p.state != PanelState.None) revert WrongState();
+        clientOf[juryId] = msg.sender;
         p.subjectKind = subjectKind;
         p.subjectId = subjectId;
         p.state = PanelState.Open;

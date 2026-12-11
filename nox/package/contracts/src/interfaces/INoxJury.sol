@@ -60,6 +60,8 @@ interface INoxJury {
     function resolve(bytes32 juryId) external;
     function panelOf(bytes32 juryId) external view returns (Panel memory);
     function settlement() external view returns (address);
+    function isClient(address who) external view returns (bool);
+    function clientOf(bytes32 juryId) external view returns (address);
 }
 
 /// @notice What the settlement exposes to the jury: the verdict callback.

@@ -6,7 +6,8 @@ import {INoxJury, IVerdictSink} from "../interfaces/INoxJury.sol";
 import {INoxMachineBond} from "../interfaces/INoxMachineBond.sol";
 
 /// @notice Storage and pairing of NoxJury. Panels are keyed by the id fixed
-/// when the settlement opens them; a redraw reuses the id with round 1.
+/// when the settlement or a client opens them; a redraw reuses the id with
+/// round 1.
 abstract contract JuryState is INoxJury {
     uint8 internal constant SIZE = 5;
     uint8 internal constant MAJORITY = 3;
@@ -21,12 +22,21 @@ abstract contract JuryState is INoxJury {
     address public immutable settlement;
 
     mapping(bytes32 => Panel) internal panels;
+    /// Contracts besides the settlement that may open panels, fixed at
+    /// construction; each must be a client of the bond too.
+    mapping(address => bool) public isClient;
+    /// Who opened each panel, and is told its verdict.
+    mapping(bytes32 => address) public clientOf;
 
-    constructor(INoxMachineBond bond_, address settlement_) {
+    constructor(INoxMachineBond bond_, address settlement_, address[] memory clients_) {
         if (bond_.jury() != address(this) || bond_.settlement() != settlement_) revert NotPaired();
         if (IVerdictSink(settlement_).jury() != address(this)) revert NotPaired();
         bond = bond_;
         settlement = settlement_;
+        for (uint256 i; i < clients_.length; ++i) {
+            if (!bond_.isClient(clients_[i])) revert NotPaired();
+            isClient[clients_[i]] = true;
+        }
     }
 
     function panelOf(bytes32 juryId) external view returns (Panel memory) {
