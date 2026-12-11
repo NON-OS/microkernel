@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_mmap, mk_munmap};
+use nonos_libc::{slice::service::mmap_fresh, mk_munmap};
 
 use crate::compositor_client;
 
@@ -38,7 +38,7 @@ pub fn allocate(compositor_port: u32, request_id: u32) -> Result<Overlay, &'stat
     let byte_len =
         (stride as u64).checked_mul(display.height as u64).ok_or("overlay size overflow")?;
     let base =
-        mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+        mmap_fresh(byte_len as usize, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     if (base as isize) <= 0 {
         return Err("overlay mmap failed");
     }
