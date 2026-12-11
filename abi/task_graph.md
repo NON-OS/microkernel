@@ -35,7 +35,7 @@ read or refused with its number, never skipped. The first line read is
 | `budget <unit> <n>` | the whole allowance of the project | `nox`, `tokens`, `wall`, `attempts`, each once, all four |
 | `task <id> <title>` | a task | 1 to 512; id `[a-z0-9-]`, 1 to 32, unique; title the rest of the line, 1 to 120 bytes |
 | `after <id> <dep>` | `id` starts only once `dep` merged | each pair once |
-| `writes <id> <folder>` | a folder the task may write | 1 to 8 per task |
+| `writes <id> <path>` | a folder the task may write in, or one file it may write | 1 to 8 per task |
 | `proves <id> <path>` | a sealed test the task must turn green | any number per task |
 | `limit <id> <unit> <n>` | the allowance of the task | all four units, each once per task |
 

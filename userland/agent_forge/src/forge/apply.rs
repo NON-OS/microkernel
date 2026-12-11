@@ -47,6 +47,12 @@ pub fn apply<E: Engine>(
         if write_allowed(writable(task, path), path, &sealed) {
             let at = wt.join(&e.path);
             at.parent().map(fs::create_dir_all).transpose()?;
+            // A task may name a file as what it writes; the worktree made an
+            // empty folder there for the box to bind, and the file takes its
+            // place. A folder with anything in it stays, and the write fails.
+            if at.is_dir() {
+                fs::remove_dir(&at)?;
+            }
             fs::write(at, &e.content)?;
         } else {
             w.rec.emit(
