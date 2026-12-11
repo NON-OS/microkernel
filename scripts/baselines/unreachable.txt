@@ -403,7 +403,6 @@ src/memory/unified/query.rs:24 translate_virtual
 src/memory/unified/query.rs:29 is_address_mapped
 src/memory/unified/query.rs:33 handle_unified_page_fault
 src/memory/unified/system.rs:28 init_all_memory_subsystems
-src/memory/unified/system.rs:41 verify_all_memory_integrity
 src/memory/unified/tlb.rs:25 flush_tlb_range
 src/process/scheduler/deadline/queue_ops.rs:78 task_count
 src/security/boot/secure_boot/api.rs:43 get_boot_measurements

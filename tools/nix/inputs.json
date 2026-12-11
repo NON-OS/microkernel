@@ -1900,6 +1900,9 @@
    "src/arch/aarch64/boot/memory/span.rs",
    "src/arch/aarch64/boot/memory/usable.rs",
    "src/arch/aarch64/mmu/image_bounds.rs",
+   "src/arch/iommu_backend",
+   "src/arch/x86_64/iommu/backend",
+   "src/memory",
    "userland/boot_memory_proofs"
   ],
   "md": [],

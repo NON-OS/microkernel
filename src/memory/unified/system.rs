@@ -14,17 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `init_all_memory_subsystems` runs layout, physical, frame, heap,
-//! allocator, check, module protection and KASLR init in order;
-//! `verify_all_memory_integrity` runs the heap, stack and kernel checks.
+//! Initialize the layout, physical and frame allocators, heap, memory safety and KASLR.
 
-use super::super::{
-    buddy_alloc as allocator,
-    hardening::{verify_kernel_data_integrity, verify_kernel_page_tables},
-    heap, kaslr, layout, phys, safety,
-};
+use super::super::{buddy_alloc as allocator, heap, kaslr, layout, phys, safety};
 use crate::memory::addr::PhysAddr;
 
+/// Initialize memory subsystems in order and return the first initialization error.
 pub fn init_all_memory_subsystems() -> Result<(), &'static str> {
     layout::validate_layout().map_err(|_| "Layout validation failed")?;
     phys::init(PhysAddr::new(0x100000), PhysAddr::new(0x40000000))
@@ -35,24 +30,5 @@ pub fn init_all_memory_subsystems() -> Result<(), &'static str> {
     safety::init().map_err(|_| "Safety module init failed")?;
     super::super::hardening::init_module_memory_protection();
     kaslr::validate().map_err(|_| "KASLR validation failed")?;
-    Ok(())
-}
-
-pub fn verify_all_memory_integrity() -> Result<(), &'static str> {
-    if !heap::verify_heap_integrity() {
-        return Err("Heap integrity check failed");
-    }
-    if !safety::verify_stack_integrity() {
-        return Err("Stack integrity check failed");
-    }
-    if !kaslr::verify_slide_integrity() {
-        return Err("KASLR integrity check failed");
-    }
-    if !verify_kernel_data_integrity() {
-        return Err("Kernel data integrity check failed");
-    }
-    if !verify_kernel_page_tables() {
-        return Err("Page table integrity check failed");
-    }
     Ok(())
 }

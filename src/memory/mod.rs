@@ -71,5 +71,5 @@ pub use paging as nonos_paging;
 pub use unified::{
     flush_tlb_all, flush_tlb_range, handle_unified_page_fault, init_all_memory_subsystems,
     init_unified_vm, is_address_mapped, map_memory, phys_to_virt, translate_virtual, unmap_memory,
-    verify_all_memory_integrity, virt_to_phys, MemoryProtection, MemoryType,
+    virt_to_phys, MemoryProtection, MemoryType,
 };
