@@ -20,13 +20,13 @@ the release table quotes: the commit, the image sha256 and the logs."""
 import argparse
 import sys
 
-from . import amnesic, capture, refusals
+from . import amnesic, at_rest, capture, claims, identifying, refusals
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="nonos-privacy", description=__doc__.split("\n", 1)[0])
     sub = ap.add_subparsers(dest="row", required=True)
-    for module in (capture, refusals, amnesic):
+    for module in (capture, identifying, at_rest, refusals, amnesic, claims):
         module.add(sub)
     a = ap.parse_args(argv)
     return a.func(a)
