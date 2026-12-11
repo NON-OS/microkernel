@@ -9,6 +9,7 @@ meets laptops' and servers' firmware without the machine.
 | What | Where | Licence |
 |---|---|---|
 | ACPI tables of 662 machines, as acpidump wrote them | [github.com/linuxhw/ACPI](https://github.com/linuxhw/ACPI) at commit `d6d30c6ef6f45506567f25a302c64f009d8f5f4e` (5 January 2025), collected by the Linux Hardware Project (linux-hardware.org) from its users' `hw-probe -dump-acpi` uploads | CC BY 4.0 |
+| The same machines' PCI functions, from `lspci -vvnn` | [github.com/linuxhw/LsPCI](https://github.com/linuxhw/LsPCI) at commit `716d5be960ffcac591ebb3309361bdce17cf6079` (7 January 2025), filed under the same hardware ids. The first report of each machine in path order is used. | CC BY 4.0 |
 
 Every table is read back from acpidump text output byte for byte by
 `tools/acpi_corpus`. A dump that cannot be read back exactly is refused by
@@ -83,11 +84,44 @@ A refused SSDT adds nothing to the namespace, and the rest still load
 two `aml-misplaced` patterns are firmware outside the grammar or a gap in
 `nonos_aml`.
 
+## The device matcher
+
+Each PCI function class, subclass, programming interface and vendor and
+device ids go to the matcher of the kernel: `classify_family`
+(`src/hardware/inventory/classify.rs`), then `family_driver` (`driver.rs`),
+each mounted by `#[path]`. A function no driver claims is named by why it is
+unclaimed. Either the classifier knows no family for it (`no-family`), or its
+family has no driver (`family-without-driver`, which covers bridges, for
+example). Only ids are taken from a report. `classify_device`, which also
+reads BARs, is not replayed.
+
+This says which driver the kernel would start for the ids of a machine. It does
+not say the driver serves the part. That is for tier 3 to show.
+
+Result on the same run, for 662 machines and 19,467 PCI functions: **0
+panicked**. 5,631 functions matched a driver. 10,610 were
+`family-without-driver` and 3,226 were `no-family`. lspci itself lost the ids
+of 30 functions in these reports: 24 names cut short with "...", and 6 lines
+with a pcilib error spliced in. Those functions are set aside by name in
+`pci-refused.tsv`.
+
+| Controller | Machines with one | Machines where at least one matched a driver |
+|---|---|---|
+| Storage (class 01) | 644 | 602 |
+| Network (class 02) | 651 | 571 |
+| Display (class 03) | 661 | 363 |
+
+The most common families with no driver are discrete AMD and NVIDIA display
+controllers (394 functions of class 0300 under `family-without-driver`). The
+most common functions with no family are Ethernet controllers the classifier
+does not know (129 functions of class 0200).
+
+`tests/matcher.rs` runs the committed machines' 491 functions. It also runs
+every class, subclass and interface byte for each vendor those machines
+carry, more than 100 million inputs, with no panic.
+
 ## Not covered yet
 
-- **PCI ID lists against the device matcher.** No per-machine PCI list has
-  been gathered with a clear licence yet. Until one is, the matcher is not
-  part of this corpus.
 - **`-acpitable` under QEMU.** Booting the image with a corpus SSDT added
   through QEMU `-acpitable` has not been run yet.
 - **Real hardware answers.** the host of the replay refuses every region access.
