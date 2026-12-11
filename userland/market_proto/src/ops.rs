@@ -36,10 +36,15 @@ pub const OP_TRUST_LOCAL: u16 = 11;
 /// An NRV1 review read from another machine (abi/review.md). Taken only
 /// from the City, which carries reviews between machines over the Agora.
 pub const OP_PUT_REVIEW: u16 = 12;
-/// The reviews kept for a listing, newest first, as `reviews_body` lays out.
+/// The reviews kept for a listing, as `reviews_answer` lays out.
 pub const OP_GET_REVIEWS: u16 = 13;
 /// The one service that may put a review read from another machine.
 pub const REVIEW_PEER: &[u8] = b"app.city";
+/// A review the person wrote and confirmed here, signed by the market.
+pub const OP_WRITE_REVIEW: u16 = 14;
+/// The one service that may ask for a review written here: the shell, which
+/// asks the person in its own prompt first.
+pub const REVIEW_WRITER: &[u8] = b"desktop_shell";
 /// The validator a release of a trusted local key names: the person, on this
 /// machine, not the marketplace operator.
 pub const LOCAL_VALIDATOR: &str = "this machine";

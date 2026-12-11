@@ -21,10 +21,11 @@ use nonos_review::Refused;
 
 use super::book::NotPut;
 
-/// Only the City carries reviews from other machines: a put from any other
-/// sender, or while the City is not running, is refused with `E_PERM`.
-pub fn from_peer(sender: u32, city: Option<u32>) -> Result<(), i32> {
-    (sender != 0 && city == Some(sender)).then_some(()).ok_or(E_PERM)
+/// Only the one service an op names may send it: the City puts reviews
+/// from other machines, the shell asks for one written here. From any other
+/// sender, or while that service is not running, it is refused with `E_PERM`.
+pub fn from_only(sender: u32, service: Option<u32>) -> Result<(), i32> {
+    (sender != 0 && service == Some(sender)).then_some(()).ok_or(E_PERM)
 }
 
 /// 0 for a review kept, or the errno its refusal reads as.

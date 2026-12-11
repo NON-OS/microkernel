@@ -17,7 +17,9 @@
 //! The reviews of a listing as its card says them. Every record the market
 //! serves is read and checked again here (nonos_review): one refused, or of
 //! another listing, is not counted or shown. A review not of the release
-//! shown says so, and so does every review while no release is known.
+//! shown says so, and so does every review while no release is known. The
+//! review written on this machine comes first and says so; the words under
+//! the reviews say the others were not checked here.
 
 use alloc::vec::Vec;
 
@@ -37,23 +39,37 @@ pub struct Said {
     pub text: Vec<u8>,
     /// Not of the release shown, or no release is known to be shown.
     pub other_release: bool,
+    /// Written on this machine.
+    pub here: bool,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
 pub struct Reviews {
     pub count: usize,
+    /// How many came from other machines.
+    pub others: usize,
     /// The average stars in tenths, rounded: 43 is 4.3.
     pub tenths: usize,
     pub newest: Vec<Said>,
 }
 
-/// The reviews of `listing` among `records`, newest first as served, read
-/// again; `package` is the release the card shows, when known.
-pub fn summed(records: &[&[u8]], listing: &[u8], package: Option<[u8; 32]>) -> Reviews {
-    let read: Vec<_> =
-        records.iter().filter_map(|r| read(r).ok()).filter(|r| r.listing == listing).collect();
+/// The reviews of `listing` among `records` as served, the first `mine`
+/// written here, read again; `package` is the release the card shows.
+pub fn summed(
+    records: &[&[u8]],
+    mine: usize,
+    listing: &[u8],
+    package: Option<[u8; 32]>,
+) -> Reviews {
+    let read: Vec<_> = records
+        .iter()
+        .enumerate()
+        .filter_map(|(i, r)| read(r).ok().map(|r| (i < mine, r)))
+        .filter(|(_, r)| r.listing == listing)
+        .collect();
     let count = read.len();
-    let stars: usize = read.iter().map(|r| usize::from(r.stars)).sum();
+    let others = read.iter().filter(|(here, _)| !here).count();
+    let stars: usize = read.iter().map(|(_, r)| usize::from(r.stars)).sum();
     let tenths = match count {
         0 => 0,
         n => (stars.saturating_mul(10).saturating_add(n / 2)) / n,
@@ -61,13 +77,14 @@ pub fn summed(records: &[&[u8]], listing: &[u8], package: Option<[u8; 32]>) -> R
     let newest = read
         .into_iter()
         .take(SHOWN)
-        .map(|r| Said {
+        .map(|(here, r)| Said {
             stars: r.stars,
             other_release: package != Some(r.release),
             text: r.text.replace('\n', " ").into_bytes(),
+            here,
         })
         .collect();
-    Reviews { count, tenths, newest }
+    Reviews { count, others, tenths, newest }
 }
 
 /// "4.3 of 5 stars from 12 reviews", or what an empty list means.
@@ -80,9 +97,11 @@ pub fn headline(r: &Reviews) -> Vec<u8> {
     [average.as_bytes(), noun].concat()
 }
 
-/// "5 stars: Quick to open.", marked when it is not of the release shown.
+/// "5 stars: Quick to open.", marked when written here and when it is not
+/// of the release shown.
 pub fn said_line(s: &Said) -> Vec<u8> {
     let stars: &[u8] = if s.stars == 1 { b" star" } else { b" stars" };
+    let here: &[u8] = if s.here { b" (written here)" } else { b"" };
     let other: &[u8] = if s.other_release { b" (not the release shown)" } else { b"" };
-    [&[b'0' + s.stars.min(9)][..], stars, other, b": ", &s.text].concat()
+    [&[b'0' + s.stars.min(9)][..], stars, here, other, b": ", &s.text].concat()
 }

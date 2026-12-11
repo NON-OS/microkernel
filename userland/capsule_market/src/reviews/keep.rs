@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reviews kept in one file beside the local listings, written whole
-//! after each change, and read back once vfs has loaded its store: the
-//! wire form of a reviews answer (market_proto), in the order they arrived.
-//! A record refused on the way back is said on the log and left out.
+//! Each pool of reviews kept in one file beside the local listings, written
+//! whole after each change, and read back once vfs has loaded its store:
+//! the records in the wire form of market_proto, in the order kept. A
+//! record refused on the way back is said on the log and left out.
 //!
 //! No failure wipes the reviews of earlier boots. A file that is there but
 //! cannot be read is asked for again, never taken as absent. Nothing is
@@ -31,81 +31,79 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::clients::vfs;
 use nonos_libc::mk_getpid;
 use nonos_market_proto::{parse_reviews, reviews_body};
-use nonos_review::MAX_LEN;
 
-use super::book::{Book, NotPut, TOTAL};
+use super::book::NotPut;
+use super::files::File;
+use super::pool::Pool;
 use crate::boot_index::say;
 
-const DIR: &[u8] = b"/nonos/marketplace/local";
-pub const FILE: &[u8] = b"/nonos/marketplace/local/reviews.nrvs";
-const SIDE: &[u8] = b"/nonos/marketplace/local/reviews.nrvs.new";
-const ASIDE: &[u8] = b"/nonos/marketplace/local/reviews.nrvs.bad";
-/// The count, and each record with its length, at the most kept.
-const FILE_MAX: usize = 2 + TOTAL * (2 + MAX_LEN);
-
-pub fn save(book: &Book) {
-    if !book.loaded() {
+pub fn save<P: Pool>(pool: &P, f: &File) {
+    if !pool.loaded() {
         return;
     }
-    let Some(body) = reviews_body(&book.records()) else {
-        return say(b"[MARKET] the reviews did not fit their file; kept this boot only\n");
+    let Some(body) = reviews_body(&pool.records()) else {
+        return say(
+            &[b"[MARKET] ", f.what, b" did not fit their file; kept this boot only\n"].concat()
+        );
     };
-    if let Err(why) = write(FILE, &body) {
-        say(&[b"[MARKET] the reviews were not written to disk: ", why.as_bytes(), b"\n"].concat());
+    if let Err(why) = write(f.path, f.side, &body) {
+        say(&[b"[MARKET] ", f.what, b" were not written to disk: ", why.as_bytes(), b"\n"].concat());
     }
 }
 
 /// `data` in place of `path`, or `path` as it was.
-fn write(path: &[u8], data: &[u8]) -> Result<(), &'static str> {
+pub fn write(path: &[u8], side: &[u8], data: &[u8]) -> Result<(), &'static str> {
     let pid = mk_getpid();
-    let _ = vfs::mkdir(pid, DIR);
-    let _ = vfs::unlink(pid, SIDE);
-    vfs::write_file(pid, SIDE, data)?;
-    vfs::rename(pid, SIDE, path)?;
+    let _ = vfs::mkdir(pid, super::files::DIR);
+    let _ = vfs::unlink(pid, side);
+    vfs::write_file(pid, side, data)?;
+    vfs::rename(pid, side, path)?;
     vfs::persist(pid, path)
 }
 
-/// False until the file is read or known absent, so the caller asks again.
-pub fn restore(book: &mut Book) -> bool {
-    if vfs::store_settled() != Ok(true) {
-        return false;
-    }
+/// The bytes of `path`, empty when it is not there; None to ask again.
+pub fn read_whole(path: &[u8], max: usize) -> Option<Vec<u8>> {
     let pid = mk_getpid();
-    let raw = match vfs::lookup(pid, FILE) {
-        Err(_) => return false,
-        Ok(None) => Vec::new(),
+    match vfs::lookup(pid, path) {
+        Err(_) => None,
+        Ok(None) => Some(Vec::new()),
         Ok(Some(_)) => {
             // One byte past the cap, so a longer file is refused, never cut.
-            let cap = u32::try_from(FILE_MAX).map_or(u32::MAX, |c| c.saturating_add(1));
-            let Ok(raw) = vfs::read_file(pid, FILE, cap) else { return false };
-            raw
+            let cap = u32::try_from(max).map_or(u32::MAX, |c| c.saturating_add(1));
+            vfs::read_file(pid, path, cap).ok()
         }
-    };
+    }
+}
+
+/// False until the file is read or known absent, so the caller asks again.
+/// The caller has seen vfs load its store.
+pub fn restore<P: Pool>(pool: &mut P, f: &File) -> bool {
+    let Some(raw) = read_whole(f.path, f.max) else { return false };
     let (records, aside) = match parse_reviews(&raw) {
-        Some(r) if raw.len() <= FILE_MAX => (r, false),
+        Some(r) if raw.len() <= f.max => (r, false),
         _ if raw.is_empty() => (Vec::new(), false),
-        _ => match write(ASIDE, &raw) {
+        _ => match write(f.aside, f.side, &raw) {
             Ok(()) => {
-                say(b"[MARKET] the kept reviews file is not whole; it was set aside\n");
+                say(&[b"[MARKET] the file of ", f.what, b" is not whole; it was set aside\n"]
+                    .concat());
                 (Vec::new(), true)
             }
-            // Never written over: the reviews of this boot stay in memory.
+            // Never written over: what this boot took stays in memory.
             Err(_) => return true,
         },
     };
-    let refused = book.reload(&records);
-    for why in &refused {
+    for why in pool.reload(&records) {
         let said: &[u8] = match why {
             NotPut::Refused(r) => r.said().as_bytes(),
-            NotPut::Held => b"its key has a later review of that app",
+            NotPut::Held => b"another review of its key and app is kept",
             NotPut::Unlisted => b"its app is not listed",
         };
-        say(&[b"[MARKET] a kept review was refused: ", said, b"\n"].concat());
+        say(&[b"[MARKET] one of ", f.what, b" was refused: ", said, b"\n"].concat());
     }
     // Written when what is held is not the file, record for record: reviews
     // that came early, records refused, or a file set aside.
-    if aside || book.records() != records {
-        save(book);
+    if aside || pool.records() != records {
+        save(pool, f);
     }
     true
 }

@@ -40,3 +40,21 @@ fn a_release_is_listed_only_under_its_own_listing() {
     assert!(!store.lists_release(other.as_bytes(), &package), "the package of another listing");
     assert!(!store.lists_release(b"community.nowhere", &package));
 }
+
+#[test]
+fn the_release_a_review_written_here_names_is_the_one_an_install_takes() {
+    let mut store = Store::empty();
+    let mut catalogue = index();
+    let entry = &catalogue.entries[0];
+    let (id, first) = (entry.listing_id.clone(), entry.releases[0].package_hash);
+    assert_eq!(store.default_package(id.as_bytes()), None, "nothing loaded yet");
+    let mut escrow = catalogue.entries[0].clone();
+    escrow.listing_id = "community.escrow".into();
+    escrow.releases.iter_mut().for_each(|r| r.package_hash = [0; 32]);
+    catalogue.entries.push(escrow);
+    let releases = catalogue.entries.iter().map(|e| e.releases.len()).sum();
+    store.install(catalogue, true, vec![true; releases]);
+    assert_eq!(store.default_package(id.as_bytes()), Some(first));
+    assert_eq!(store.default_package(b"community.escrow"), None, "pinned by its chunk root");
+    assert_eq!(store.default_package(b"community.nowhere"), None);
+}

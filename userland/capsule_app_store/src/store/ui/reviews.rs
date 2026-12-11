@@ -52,7 +52,7 @@ pub fn paint(fb: &mut PaintBuffer, listing: &Listing, (left, room): (u32, u32), 
         let line = said_line(said);
         lines(fb, as_str(&line), &mut top, r.text_2, LINES_EACH);
     }
-    if reviews.count > 0 {
+    if reviews.others > 0 {
         lines(fb, SIGNED, &mut top, r.muted, LINES_EACH);
     }
     top + s.px(AFTER) as i32
