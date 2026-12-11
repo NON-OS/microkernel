@@ -16,12 +16,13 @@
 
 //! From the task lines of a planner to a graph file: the forge writes everything
 //! a planner should not decide (the hashes, the roles, the limits and the
-//! budget they add up to) and keeps the task lines of only the planner.
+//! budget they add up to) and keeps the task lines of only the planner, tidied.
 
 use agent_graph::hash::{file, hex};
 use agent_graph::{Role, Unit};
 
 use super::config::Config;
+use super::tidy::tidy;
 
 const KEPT: [&str; 4] = ["task ", "writes ", "proves ", "after "];
 
@@ -48,6 +49,7 @@ pub fn compose(
         })
         .filter(|l| KEPT.iter().any(|k| l.starts_with(k)))
         .collect();
+    let lines = tidy(lines, seals);
     let ids: Vec<&str> =
         lines.iter().filter_map(|l| l.strip_prefix("task ")?.split(' ').next()).collect();
     let mut out =

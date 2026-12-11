@@ -98,3 +98,24 @@ fn a_project_on_existing_code_falls_back_on_its_top_folders() {
     let writes: Vec<&[u8]> = g.tasks[0].writes.iter().map(|w| w.as_slice()).collect();
     assert_eq!(writes, [b"src".as_slice(), b"userland".as_slice()]);
 }
+
+#[test]
+fn a_task_copied_from_the_worked_example_is_dropped_before_the_plan_is_read() {
+    // The answer of the planner in the benchmark 08-reverse-lines, word for word.
+    let answer = "task wordcount the word counting module\nwrites wordcount src\n\
+proves wordcount tests/sealed/test_wordcount.py\n\ntask add src/add.sh\nwrites add src\n\
+proves add tests/sealed/test_add.sh\nafter wordcount add\nafter wordcount";
+    let text = compose("adder", PROMPT, &seals(), answer, &config(false));
+    let g = parse(text.as_bytes()).unwrap_or_else(|e| panic!("{}: {}\n{text}", e.line, e.why));
+    assert_eq!(g.tasks.len(), 1);
+    assert_eq!(g.tasks[0].id, b"add");
+    assert!(g.tasks[0].after.is_empty());
+}
+
+#[test]
+fn a_malformed_line_of_the_projects_own_task_is_left_for_the_reader() {
+    let answer = "task add adds\nwrites add src\nproves add";
+    let text = compose("adder", PROMPT, &seals(), answer, &config(false));
+    assert!(text.contains("\nproves add\n"), "{text}");
+    assert!(parse(text.as_bytes()).is_err());
+}

@@ -36,6 +36,7 @@ mod ship;
 mod spec;
 mod steps;
 mod talk;
+mod tidy;
 mod trace;
 mod verify;
 
