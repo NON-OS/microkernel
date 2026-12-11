@@ -296,7 +296,7 @@ def check_tree(root):
     """The real tree parses, and its parsers agree with what the kernel says."""
     gates = kern.syscall_gates(root)
     assert gates["MMAP"].kind == "all" and gates["MMAP"].names == {"Memory"}
-    assert gates["MDLS"].kind == "any" and gates["MDLS"].names == {"DeviceEnum", "Admin"}
+    assert gates["MDLS"].kind == "all" and gates["MDLS"].names == {"DeviceEnum"}
     assert gates["MDBG"].strength == kern.DIAGNOSTIC
     kern.handler_gates(root)
     names, _ = kern.network_services(root)
