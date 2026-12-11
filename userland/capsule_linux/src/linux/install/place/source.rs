@@ -34,7 +34,7 @@ pub(super) fn elf(e: &Entry) -> bool {
 pub(super) fn src<'a>(at: &[u8], bytes: &'a [u8]) -> Source<'a> {
     let name = at.strip_prefix(b"/").unwrap_or(at).to_vec();
     let exec = bytes.starts_with(b"\x7fELF") || bytes.starts_with(b"#!");
-    Source { name, kind: Kind::File, exec, bytes }
+    Source { name, kind: Kind::File, exec, bytes, piece: None }
 }
 
 /// The trailer for an ELF, said when there is none, as vouch_elf says it.

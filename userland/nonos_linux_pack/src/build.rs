@@ -21,8 +21,11 @@
 use alloc::vec::Vec;
 
 use crate::format::{pages, up, DATA_ALIGN, DIGEST_LEN, ENTRY_LEN, HEADER_LEN};
-use crate::format::{MAX_ENTRIES, MAX_PACK, TARGET_MAX, VERSION, VERSION_V1};
+use crate::format::{
+    MAX_ENTRIES, MAX_PACK, PIECE_LEN, TARGET_MAX, VERSION, VERSION_V1, VERSION_V3,
+};
 use crate::kind::Kind;
+use crate::piece::Piece;
 use crate::refused::Refused;
 
 /// One file, directory or link of a package: its path under the package
@@ -33,28 +36,42 @@ pub struct Source<'a> {
     pub kind: Kind,
     pub exec: bool,
     pub bytes: &'a [u8],
+    /// Which piece of a larger file `bytes` are, for a file only.
+    pub piece: Option<Piece>,
 }
 
-/// A pack in the current version (2).
+/// A pack in version 3 when it holds a piece, else in version 2, so a pack
+/// with no piece is the bytes it was before pieces were.
 pub fn build(sources: Vec<Source>) -> Result<Vec<u8>, Refused> {
-    build_version(sources, VERSION)
+    let version = match sources.iter().any(|s| s.piece.is_some()) {
+        true => VERSION_V3,
+        false => VERSION,
+    };
+    build_version(sources, version)
 }
 
-/// A pack in `version`, 1 or 2: version 1 is what devices installed before
-/// version 2 hold, and is still read.
+/// A pack in `version`, 1 to 3: version 1 is what devices installed before
+/// version 2 hold, and is still read. Only version 3 holds pieces, and it
+/// holds at least one.
 pub fn build_version(mut sources: Vec<Source>, version: u16) -> Result<Vec<u8>, Refused> {
-    if version != VERSION && version != VERSION_V1 {
+    let piece_count = sources.iter().filter(|s| s.piece.is_some()).count();
+    let pieced = version == VERSION_V3;
+    if ![VERSION_V1, VERSION, VERSION_V3].contains(&version)
+        || pieced != (piece_count > 0)
+        || piece_count > usize::from(u16::MAX)
+    {
         return Err(Refused::Build);
     }
-    let paged = version == VERSION;
+    let paged = version != VERSION_V1;
     sources.sort_by(|a, b| a.name.cmp(&b.name));
     let ok = |s: &Source| match s.kind {
         Kind::Dir => s.bytes.is_empty(),
         Kind::Link => (1..=TARGET_MAX).contains(&s.bytes.len()) && !s.bytes.contains(&0),
-        Kind::File => true,
+        Kind::File => s.piece.is_none_or(|p| p.holds(s.bytes.len() as u64)),
     };
+    let whole = |s: &Source| s.kind == Kind::File || s.piece.is_none();
     let fits = sources.len() <= MAX_ENTRIES
-        && sources.iter().all(|s| crate::name::valid(&s.name) && ok(s))
+        && sources.iter().all(|s| crate::name::valid(&s.name) && ok(s) && whole(s))
         && sources.windows(2).all(|w| w[0].name < w[1].name);
     if !fits {
         return Err(Refused::Build);
@@ -66,7 +83,9 @@ pub fn build_version(mut sources: Vec<Source>, version: u16) -> Result<Vec<u8>, 
         false => 0,
     };
     let pages_len = page_count * DIGEST_LEN;
-    let data_off = up(names_off + names_len + pages_len, DATA_ALIGN).ok_or(Refused::Build)?;
+    let pieces_len = piece_count * PIECE_LEN;
+    let data_off =
+        up(names_off + names_len + pages_len + pieces_len, DATA_ALIGN).ok_or(Refused::Build)?;
     let mut at = Vec::with_capacity(sources.len());
     let mut end = data_off;
     for s in &sources {
@@ -86,6 +105,7 @@ pub fn build_version(mut sources: Vec<Source>, version: u16) -> Result<Vec<u8>, 
         version,
         names: (names_off, names_len),
         pages_len,
+        pieces: piece_count,
         data: data_off,
         end,
     };

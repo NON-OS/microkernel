@@ -19,7 +19,7 @@
 use nonos_linux_pack::{Kind, Source};
 
 pub fn src<'a>(name: &str, kind: Kind, exec: bool, bytes: &'a [u8]) -> Source<'a> {
-    Source { name: name.as_bytes().to_vec(), kind, exec, bytes }
+    Source { name: name.as_bytes().to_vec(), kind, exec, bytes, piece: None }
 }
 
 /// the shape of vim in little: a program, a link to it, a runtime directory.

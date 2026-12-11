@@ -24,7 +24,7 @@ use std::{env, fs, path::PathBuf};
 use nonos_linux_pack::{build, Kind, Source};
 
 fn src<'a>(name: &str, kind: Kind, exec: bool, bytes: &'a [u8]) -> Source<'a> {
-    Source { name: name.as_bytes().to_vec(), kind, exec, bytes }
+    Source { name: name.as_bytes().to_vec(), kind, exec, bytes, piece: None }
 }
 
 fn shapes(bodies: &[Vec<u8>]) -> Vec<Vec<Source<'_>>> {

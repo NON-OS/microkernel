@@ -35,8 +35,20 @@ fn body() -> Vec<u8> {
 
 fn pack(b: &[u8]) -> Vec<u8> {
     let s = vec![
-        Source { name: b"usr/lib/libbig.so.1".to_vec(), kind: Kind::File, exec: false, bytes: b },
-        Source { name: b"usr/lib/small".to_vec(), kind: Kind::File, exec: false, bytes: b"tiny" },
+        Source {
+            name: b"usr/lib/libbig.so.1".to_vec(),
+            kind: Kind::File,
+            exec: false,
+            bytes: b,
+            piece: None,
+        },
+        Source {
+            name: b"usr/lib/small".to_vec(),
+            kind: Kind::File,
+            exec: false,
+            bytes: b"tiny",
+            piece: None,
+        },
     ];
     build(s).unwrap()
 }

@@ -16,8 +16,9 @@
 
 //! Where everything in a pack must be: each name right after the last in
 //! the names block, the bytes of each file at the one place the builder puts
-//! them, the page of a version 2 file digests right after those of the last file,
-//! every byte between zero, and nothing past the last file.
+//! them, the page of a version 2 file digests right after those of the last file, a
+//! version 3 piece table naming each piece once, in order, every byte
+//! between zero, and nothing past the last file.
 
 use crate::format::{up, DIGEST_LEN, VERSION_V1};
 use crate::index::Index;
@@ -59,7 +60,8 @@ pub fn placed(index: &Index<'_>, data: Option<&[u8]>) -> Result<(), Refused> {
             end = end.max(e.data.end);
         }
     }
-    let names_whole = name_at == header.names.1 && zero(&head[header.pages.1..header.data]);
+    crate::piece::rising(head, header.pieces, header.count)?;
+    let names_whole = name_at == header.names.1 && zero(&head[header.pieces.1..header.data]);
     let table_whole = page * DIGEST_LEN == header.pages.1 - header.pages.0;
     // Not a byte past those of the last file: one pack has one length.
     if !names_whole || !table_whole || end != index.len {

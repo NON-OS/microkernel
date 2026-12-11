@@ -50,7 +50,7 @@ fuzz_target!(|data: &[u8]| {
                 }
             },
         };
-        sources.push(Source { name: e.name.to_vec(), kind: e.kind, exec: e.exec, bytes });
+        sources.push(Source { name: e.name.to_vec(), kind: e.kind, exec: e.exec, bytes, piece: e.piece });
     }
     if whole {
         assert_eq!(build(sources).expect("rebuilt"), data, "one pack has one layout");

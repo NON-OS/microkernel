@@ -14,16 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The pack layout, versions 1 and 2. All integers are little-endian and
+//! The layout of the pack, versions 1 to 3. All integers are little-endian and
 //! every offset is from the start of the pack. Version 2 keeps one digest for
 //! each 4 KiB page of each file in the head, after the names, so a reader
 //! checks only the pages it reads, and starts a file of a page or more on a
-//! page; `build` writes version 2, and both are read.
+//! page. Version 3 is version 2 with a piece table after the page digests:
+//! a file larger than one store object is cut into pieces, each a file of
+//! its own pack (piece.rs). `build` writes version 3 only for a pack that
+//! holds a piece, version 2 otherwise, and every version is read.
 
 pub const MAGIC: [u8; 8] = *b"NONOSPK2";
 pub const VERSION: u16 = 2;
 pub const MAGIC_V1: [u8; 8] = *b"NONOSPK1";
 pub const VERSION_V1: u16 = 1;
+pub const MAGIC_V3: [u8; 8] = *b"NONOSPK3";
+pub const VERSION_V3: u16 = 3;
+/// One piece record: entry (u32), number (u16), count (u16), where in the
+/// whole file the piece starts (u64), the length of the whole file (u64), the
+/// whole file digest (16), and eight zero bytes.
+pub const PIECE_LEN: usize = 48;
+/// The longest file pieces make: what a u32 page number reaches.
+pub const MAX_WHOLE: u64 = (u32::MAX as u64) * PAGE as u64;
 /// The page of a version 2 file: where its bytes start, and what one page
 /// digest covers (the last page of a file, its bytes to the file end).
 pub const PAGE: usize = 4096;

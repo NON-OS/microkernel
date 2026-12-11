@@ -19,7 +19,7 @@
 
 use crate::format::{
     u16_at, u32_at, u64_at, up, DATA_ALIGN, DIGEST_LEN, ENTRY_LEN, HEADER_LEN, MAGIC, MAGIC_V1,
-    MAX_ENTRIES, MAX_PACK, VERSION, VERSION_V1,
+    MAGIC_V3, MAX_ENTRIES, MAX_PACK, PIECE_LEN, VERSION, VERSION_V1, VERSION_V3,
 };
 use crate::refused::Refused;
 
@@ -30,19 +30,29 @@ pub struct Header {
     pub names: (usize, usize),
     /// The page digests, right after the names; empty in version 1.
     pub pages: (usize, usize),
+    /// The piece records, right after the page digests; empty before
+    /// version 3.
+    pub pieces: (usize, usize),
     pub data: usize,
 }
 
 /// `b` holds at least the header; `len` is the length of the whole pack.
 pub fn header(b: &[u8], len: usize) -> Result<Header, Refused> {
-    if b.len() < HEADER_LEN || u16_at(b, 10) != 0 {
+    if b.len() < HEADER_LEN {
         return Err(Refused::Magic);
     }
     let version = match (&b[..8], u16_at(b, 8)) {
         (m, VERSION_V1) if m == MAGIC_V1 => VERSION_V1,
         (m, VERSION) if m == MAGIC => VERSION,
+        (m, VERSION_V3) if m == MAGIC_V3 => VERSION_V3,
         _ => return Err(Refused::Magic),
     };
+    // Version 3 counts its pieces where the earlier versions keep zero, and
+    // has at least one: a pack with none is written as version 2.
+    let piece_count = u16_at(b, 10) as usize;
+    if (version == VERSION_V3) != (piece_count > 0) {
+        return Err(Refused::Magic);
+    }
     if len > MAX_PACK || u32_at(b, 12) as usize > MAX_ENTRIES {
         return Err(Refused::TooLarge);
     }
@@ -53,6 +63,7 @@ pub fn header(b: &[u8], len: usize) -> Result<Header, Refused> {
     let index_end = HEADER_LEN + count * ENTRY_LEN;
     let names_end = index_end.checked_add(names_len).ok_or(Refused::Layout)?;
     let pages_end = names_end.checked_add(pages_len).ok_or(Refused::Layout)?;
+    let pieces_end = pages_end + piece_count * PIECE_LEN;
     let pages_ok = match version {
         VERSION_V1 => pages_len == 0,
         _ => pages_len % DIGEST_LEN == 0,
@@ -61,7 +72,8 @@ pub fn header(b: &[u8], len: usize) -> Result<Header, Refused> {
         && index_len == count * ENTRY_LEN
         && names_off == index_end
         && pages_ok
-        && Some(data_off) == up(pages_end, DATA_ALIGN)
+        && piece_count <= count
+        && Some(data_off) == up(pieces_end, DATA_ALIGN)
         && data_off <= len;
     if !laid_out {
         return Err(Refused::Layout);
@@ -71,6 +83,7 @@ pub fn header(b: &[u8], len: usize) -> Result<Header, Refused> {
         count,
         names: (names_off, names_end),
         pages: (names_end, pages_end),
+        pieces: (pages_end, pieces_end),
         data: data_off,
     })
 }

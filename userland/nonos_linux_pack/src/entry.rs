@@ -23,6 +23,7 @@ use crate::format::{pages, u16_at, u32_at, u64_at, DIGEST_LEN, ENTRY_LEN};
 use crate::format::{HEADER_LEN, TARGET_MAX, VERSION_V1};
 use crate::header::Header;
 use crate::kind::Kind;
+use crate::piece::Piece;
 use crate::refused::Refused;
 
 /// A file, a directory, or a symbolic link and its target (`data`).
@@ -37,6 +38,8 @@ pub struct Entry<'a> {
     /// empty for a directory, a link, an empty file and every version 1
     /// entry.
     pub pages: Range<usize>,
+    /// Which piece of a larger file this file is, in a version 3 pack.
+    pub piece: Option<Piece>,
 }
 
 /// `b` is the head of the pack, its first `h.data` bytes; `pack_len`, its length.
@@ -74,5 +77,9 @@ pub fn entry<'a>(b: &'a [u8], pack_len: usize, h: &Header, i: usize) -> Result<E
     if kind == Kind::Dir && digest != [0; DIGEST_LEN] {
         return Err(Refused::Data);
     }
-    Ok(Entry { name, kind, exec, data: start..end, digest, pages: page_list })
+    let piece = crate::piece::of(b, h.pieces, i)?;
+    if piece.is_some_and(|p| kind != Kind::File || !p.holds(n as u64)) {
+        return Err(Refused::Data);
+    }
+    Ok(Entry { name, kind, exec, data: start..end, digest, pages: page_list, piece })
 }
