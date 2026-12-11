@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Error mapping for the VFS backend: a plain local error, and the
-// translation of the service's negative unix errnos into the ErrorKind
+// translation of the service negative unix errnos into the ErrorKind
 // std callers match on (fs::exists, create_new, and friends).
 
 use crate::io::{Error, ErrorKind};

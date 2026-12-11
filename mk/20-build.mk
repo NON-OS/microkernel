@@ -20,7 +20,7 @@ nonos-mk-verify-capsule-attest: nonos-mk-all-capsules-attested
 # different source of truth, so no single compromised input passes quietly:
 #   A  the trust artifact ledger, against the baked SHA-256 list
 #   B  every manifest signature, Ed25519 + ML-DSA-65 against the trust anchor
-#   C  every binary's .nonos.caps section, against the manifest it shipped with
+#   C  the .nonos.caps section of every binary, against the manifest it shipped with
 #   D  every STARK membership trailer, re-verified with the same nonos-stark
 #      gate the kernel runs at spawn and the bootloader runs before the jump
 #   E  the policy root proven in D, byte-embedded in the kernel that boots
@@ -100,7 +100,7 @@ $(SIGN_TOOL): nonos-mk-check-deps $(SIGN_TOOL_SRCS)
 # Bootloader
 #
 # The .efi target is a real file; it must depend only on real
-# input files so make's mtime check can short-circuit re-entry.
+# input files so make mtime check can short-circuit re-entry.
 # Phony prerequisites would force `cargo build` on every smoke
 # run even when no source has changed. Toolchain and key bootstrap
 # are tracked via real stamp/key files instead.
@@ -110,7 +110,7 @@ BOOTLOADER_SRCS := $(shell find $(BOOTLOADER_DIR)/src -type f -name '*.rs' 2>/de
                    $(BOOTLOADER_DIR)/Cargo.lock \
                    $(BOOTLOADER_DIR)/build.rs
 
-# The toolchain is the flake shell's, rust-src included, so this only checks
+# The toolchain is the flake shell, rust-src included, so this only checks
 # that one is on PATH; nothing is installed from here.
 $(TARGET_DIR)/.nonos-toolchain.stamp:
 	@mkdir -p $(TARGET_DIR)
@@ -129,7 +129,7 @@ BOOTLOADER_POLICY ?= standard-qemu
 # When NONOS_TRUST_ANCHOR_PUBKEY points at a 32-byte public key, the bootloader
 # bakes the trust anchor from it directly and the private signing seed is never
 # read at build time. Production build/CI machines set this and hold no secret;
-# only the offline signer's machine holds the seed for the sign step.
+# the machine of only the offline signer holds the seed for the sign step.
 NONOS_TRUST_ANCHOR_PUBKEY ?=
 
 $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi: \
@@ -152,7 +152,7 @@ $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_boot.efi: \
 # flags in nonos-bootloader/.cargo/config.toml, which cargo ignores
 # whenever the env var is set. The two additions make the loader
 # byte-reproducible: checkout paths would otherwise reach the binary
-# through panic locations, and the linker's debug directory carries a
+# through panic locations, and the debug directory of the linker carries a
 # PDB record no UEFI release has any use for. -Zlocation-detail=none then
 # drops the relative src/...rs path the remap leaves in each panic location
 #.
@@ -161,11 +161,11 @@ nonos-mk-bootloader: $(BOOTLOADER_DIR)/target/x86_64-unknown-uefi/release/nonos_
 
 # The same loader for aarch64-unknown-uefi, which leaves UEFI by the arm64
 # boot protocol (nonos-bootloader/src/arch/aarch64). It is the loader that
-# U-Boot's UEFI would start on a board, and under m1n1 on Apple silicon.
+# U-Boot UEFI would start on a board, and under m1n1 on Apple silicon.
 #
-# The loader checks the kernel's self-attestation against the root baked in
+# The loader checks the kernel self-attestation against the root baked in
 # here before it jumps, and refuses every kernel when that root is zero, in
-# every policy. So ARM_KERNEL_ATTEST_ROOT_BIN names an aarch64 kernel's
+# every policy. So ARM_KERNEL_ATTEST_ROOT_BIN names an aarch64 kernel
 # enrolled root (nonos-stark-enroll kernel <elf> <root> <trailer>). The
 # x86_64 root is never passed: it vouches for a different image. Without a
 # root a standard or production build stops in build.rs and says so.
@@ -195,7 +195,7 @@ nonos-mk-arm-bootloader: $(ARM_BOOT_EFI)
 
 # An aarch64 ESP the loader above boots from: the kernel enrolled, signed and
 # carrying its self-attestation trailer, and a loader built against that
-# kernel's root. The steps are the x86_64 chain's (kernel_signed.bin,
+# the root of the kernel. The steps are the x86_64 chain (kernel_signed.bin,
 # KERNEL_ATTEST_STAMP, kernel_attested.bin), with the same tools, which read
 # an ELF of either architecture.
 #
@@ -211,9 +211,9 @@ ARM_ATTEST_TRAILER := $(ARM_ATTEST_DIR)/kernel.zk_trailer.bin
 ARM_ESP_DIR := $(TARGET_DIR)/esp-aarch64
 
 # The evidence the kernel checks the aarch64 loader against, as nonos-mk-esp
-# lays it out for x86_64: the loader's STARK trailer under a root of its own,
+# lays it out for x86_64: the STARK trailer of the loader under a root of its own,
 # and the boot-root record a device policy key signs for that root. The root
-# is the arm loader's, never the x86_64 one in the trust tree, so it lives
+# is that of the arm loader, never the x86_64 one in the trust tree, so it lives
 # beside the build. A signed record for it, when a maintainer has made one,
 # is ARM_BOOT_ROOT_APPROVAL; without one the scratch policy key signs, and
 # without that key the ESP carries neither file and the kernel stops at its
@@ -293,10 +293,10 @@ nonos-mk-arm-boot-evidence: $(NONOS_STARK_ENROLL)
 		echo "aarch64 boot-root record: SCRATCH, signed by $(DEVICE_POLICY_KEY), epoch $(NONOS_ROLLBACK_INDEX)"; \
 	fi
 
-# Boot that ESP under QEMU virt with edk2's aarch64 firmware (AAVMF, from the
-# flake's shell). acpi=off makes the firmware publish the device tree the
+# Boot that ESP under QEMU virt with the aarch64 firmware of edk2 (AAVMF, from the
+# flake shell). acpi=off makes the firmware publish the device tree the
 # loader refuses to boot without; the rest are ARM_QEMU_FLAGS' reasons. The
-# variable store is a copy, so a run never writes the firmware's own file.
+# variable store is a copy, so a run never writes the file of the firmware.
 ARM_AAVMF_VARS_RW := $(TARGET_DIR)/qemu-AAVMF_VARS.fd
 nonos-mk-arm-esp-run:
 	@test -n "$(AAVMF)" -a -n "$(AAVMF_VARS)" || { \
@@ -407,7 +407,7 @@ $(NONOS_RT_OBJ): $(NONOS_RT_SRCS) | $(TARGET_DIR)/.nonos-toolchain.stamp
 			-Zbuild-std=core -- --emit obj=$(NONOS_RT_OBJ); }
 	@test -f $(NONOS_RT_OBJ) || { echo "nonos_rt.o was not produced"; exit 1; }
 
-# std platform layer: the flake's shell carries a copy of the pinned rust-src
+# std platform layer: the shell of the flake carries a copy of the pinned rust-src
 # with toolchain/nonos-std applied (tools/nix/capsules.nix, rustStd), so
 # -Zbuild-std=std turns unmodified `use std::...` crates into NONOS binaries.
 # This stamp only checks that the sysroot on PATH carries the current layer;
@@ -524,8 +524,8 @@ $(GO_NONOS): userland/nonos_go/build.sh $(wildcard userland/nonos_go/patches/*.p
 .PHONY: nonos-mk-go
 nonos-mk-go: $(GO_NONOS)
 
-# The Go standard library's test runner (userland/capsule_go_tests), built
-# by the port's toolchain from its source in the tree.
+# The test runner of the Go standard library (userland/capsule_go_tests), built
+# by the toolchain of the port from its source in the tree.
 GO_TESTS_BIN := $(TARGET_DIR)/upstream-go-tests/bin/go_tests
 $(GO_TESTS_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_tests/src/*.go) userland/capsule_go_tests/src/go.mod
 	@echo "Building the Go test runner capsule for NONOS..."
@@ -533,7 +533,7 @@ $(GO_TESTS_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_tests/src/*.go) user
 	@cd userland/capsule_go_tests/src && GOOS=nonos GOARCH=amd64 CGO_ENABLED=0 GOTOOLCHAIN=local GOFLAGS= \
 		GOCACHE=$(abspath $(GO_NONOS_DIR))/cache $(abspath $(GO_NONOS)) build -trimpath -buildvcs=false -o $(abspath $@) .
 
-# The Go port's bring-up proof (userland/capsule_go_proof), built by that
+# The Go port bring-up proof (userland/capsule_go_proof), built by that
 # toolchain from its source in the tree.
 GO_PROOF_BIN := $(TARGET_DIR)/upstream-go-proof/bin/go_proof
 $(GO_PROOF_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_proof/src/*.go) userland/capsule_go_proof/src/go.mod
@@ -545,7 +545,7 @@ $(GO_PROOF_BIN): $(GO_NONOS) $(wildcard userland/capsule_go_proof/src/*.go) user
 # Installed crates.io command-line tools, cross-compiled unmodified for
 # x86_64-nonos from the byte-identical source vendored under upstream-src (cargo
 # only honors [patch] for path builds, so shimmed crates must build with --path).
-# Each tool's Capsule.mk consumes target/upstream-<bin>/bin/<bin>; this template
+# Each tool Capsule.mk consumes target/upstream-<bin>/bin/<bin>; this template
 # is the one rule that builds it, so adding a tool is a name in NONOS_TOOL_BINS
 # plus its `nonos-app add`, not a new recipe. getrandom-backed tools take the
 # RDRAND backend, which nonos x86_64 always has.
@@ -665,7 +665,7 @@ endif
 nonos-mk-trust-policy: $(NONOS_TRUST_ANCHOR_POLICY_BIN)
 
 # Per-capsule build, cert, and manifest rules live in each `userland/<capsule>/Capsule.mk`.
-# Including the file pulls the capsule's metadata into scope and fires `nonos-mk/capsule.mk`
+# Including the file pulls the metadata of the capsule into scope and fires `nonos-mk/capsule.mk`
 # which materialises the standard target set:
 #   nonos-mk-<slug>           build the userland ELF
 #   nonos-mk-<slug>-sign      sign cert + manifest
@@ -839,7 +839,7 @@ ifeq ($(NONOS_LINUX_GUESTS),1)
 include userland/linux_guests/Guests.mk
 endif
 
-# Orchestration helper: union of every verified capsule's artifact
+# Orchestration helper: union of every verified capsule artifact
 # triple. Smoke and test targets that need proof_io plus another
 # capsule depend on `$(proof-io_ARTIFACTS)` directly.
 NONOS_VERIFIED_ARTIFACTS = $(foreach slug,$(NONOS_VERIFIED_CAPSULES),$($(slug)_ARTIFACTS))
@@ -847,9 +847,9 @@ NONOS_VERIFIED_CAPSULE_MKS = $(foreach slug,$(NONOS_VERIFIED_CAPSULES),$($(slug)
 
 # Capsule attestation policy, transparent post-quantum STARK. The enrollment
 # produces the policy root over the actual capsule measurements and every
-# capsule's NZKSTRK2 trailer together, each re-checked against the exact
+# the NZKSTRK2 trailer of the capsule together, each re-checked against the exact
 # spawn-gate parse before it is written. The nonos-mk/capsule.mk companion
-# depends each trailer on this rule, so building any capsule's artifacts
+# depends each trailer on this rule, so building any capsule artifacts
 # triggers the single enrollment. This replaces the curve enrolled-secret
 # pipeline, which was not post-quantum.
 # Which capsules go under the root. Every verified capsule by default, which
@@ -866,12 +866,12 @@ ifeq ($(NONOS_TRUST_REUSE),1)
 $(ZK_CAPSULE_ROOT):
 	@test -f $@ || { echo "::error::$@ is not committed; a reuse build cannot enroll"; exit 1; }
 else
-# The root and trailers prove each capsule's bytes and capabilities, not who
+# The root and trailers prove each capsule bytes and capabilities, not who
 # signed it, so a tree whose committed enrollment already proves these exact
 # binaries keeps it, as the seal does (tools/nonos_seal/capsules.py): checked
 # by the gate the kernel runs at spawn, and only enrolled afresh when that
 # check fails. A scratch-key build re-signs every capsule, and re-proving the
-# whole set on a CI runner's two prover slots took hours for the same root.
+# whole set on the two prover slots of a CI runner took hours for the same root.
 $(ZK_CAPSULE_ROOT): $(NONOS_STARK_ENROLL) \
 		$(foreach s,$(NONOS_ENROLLED_CAPSULES),$($(s)_BIN) $($(s)_MANIFEST))
 	@mkdir -p $(dir $(ZK_CAPSULE_ROOT)) $(NONOS_BAKED_TRUST_DIR)/capsules
@@ -906,7 +906,7 @@ nonos-mk-print-verified-bins:
 nonos-mk-all-capsules-attested: $(NONOS_VERIFIED_ARTIFACTS)
 	@echo "Signed and attested $(words $(NONOS_VERIFIED_CAPSULES)) included capsules."
 
-# Enroll the kernel's own measurement and emit its self-attestation root and
+# Enroll the measurement of the kernel and emit its self-attestation root and
 # trailer. The bootloader embeds the root (NONOS_KERNEL_ATTEST_ROOT) and verifies
 # the trailer, carried in the kernel image footer, before jumping. The tool
 # re-checks the trailer against the same verifier the bootloader runs.
@@ -930,7 +930,7 @@ $(KERNEL_ATTEST_STAMP): $(KERNEL_ATTEST_ELF) $(NONOS_STARK_ENROLL)
 
 # With the attest gate on, the loader bakes the root that enrollment
 # produces, so a fresh tree must enroll before the loader compiles;
-# under -j the two otherwise race and the loader's build script
+# under -j the two otherwise race and the loader build script
 # refuses, correctly. Gate off, a standalone loader build stays free
 # of any enrollment. Declared here because the stamp path is assigned
 # just above; earlier in the file it would expand empty and bind
@@ -951,7 +951,7 @@ nonos-mk-kernel-attest: $(KERNEL_ATTEST_STAMP)
 	@echo "Kernel self-attestation enrolled: root $(KERNEL_ATTEST_ROOT_BIN)"
 
 # Enroll the bootloader as built, then check it with the bootloader leaf kind.
-# Run after the loader's last rebuild, since the root is over its exact bytes.
+# Run after the last rebuild of the loader, since the root is over its exact bytes.
 # Kept when the root and trailer on disk already prove these exact bytes: a
 # proof is not deterministic, so re-proving an unchanged loader gave a new
 # root on every nonos-mk-esp and the trust tree never settled.
@@ -1176,12 +1176,12 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 #
 # The compile reads only the Ed25519 seed, which build.rs uses to sign the
 # embedded manifest. Nothing here signs with ML-DSA, so the target asks for the
-# seed alone rather than minting an ML-DSA keypair it never reads. CI's
+# seed alone rather than minting an ML-DSA keypair it never reads. CI
 # build-aarch64 lane runs this target, so the lane builds what a developer does.
 #
 # Each aarch64 recipe names the aarch64 user target. This makefile exports
 # x86_64-nonos-user for the whole userland pipeline, and build.rs refuses to
-# embed capsules built for another architecture than the kernel's.
+# embed capsules built for another architecture than those of the kernel.
 .PHONY: nonos-mk-arm nonos-mk-arm-image nonos-mk-arm-run-image nonos-mk-arm-trap-sp0 nonos-mk-arm-trap-kernel-abort nonos-mk-arm-trap-stack-overflow nonos-mk-arm-trap-thread-stack nonos-mk-arm-proof-timer-fiq nonos-mk-arm-bench nonos-mk-bench-micro nonos-mk-arm-run nonos-mk-arm-gui nonos-mk-arm-gui-capsules nonos-mk-arm-gui-run
 #
 # ARM_CAPSULES names capsules, by slug, for the kernel to carry. Each is built
@@ -1211,7 +1211,7 @@ nonos-mk-arm: | $(SIGNING_KEY)
 		--no-default-features --features $(ARM_KERNEL_FEATURES)
 
 # The same kernel as an arm64 Image, for loaders that hand over a device tree.
-# QEMU's -kernel passes one in x0 for an Image and none for an ELF, and the
+# The -kernel of QEMU passes one in x0 for an Image and none for an ELF, and the
 # header start.S puts first is what tells the two apart. objcopy keeps it: the
 # Image is the load segments from the link address on, BSS left to the kernel.
 LLVM_OBJCOPY ?= llvm-objcopy
@@ -1271,7 +1271,7 @@ nonos-mk-arm-proof-timer-fiq:
 #
 #   gic-version=3   virt defaults to a GICv2. The kernel drives either, chosen
 #                   from the device tree or, booted as an ELF without one, from
-#                   the CPU's ID registers; v3 is what this lane checks.
+#                   the ID registers of the CPU; v3 is what this lane checks.
 #   -cpu max        advertises the optional features, so the paths guarded by an
 #                   ID register check are the ones that actually run. It is the
 #                   closer proxy for a Neoverse or an M series part than a72 is,
@@ -1279,15 +1279,15 @@ nonos-mk-arm-proof-timer-fiq:
 #   virtio-rng-pci  the RNG refuses to seed from nothing, so without an entropy
 #                   source the boot stops at init_rng and says so.
 #
-# Every run boots the arm64 Image, as real loaders do, with QEMU's device tree
+# Every run boots the arm64 Image, as real loaders do, with QEMU device tree
 # in x0. The kernel is a static PIE that relocates itself, so its ELF is ET_DYN,
-# which not every QEMU's ELF loader takes; the Image is the boot protocol's own
-# form and the one a Pi's firmware and U-Boot load.
+# which not the ELF loader of every QEMU takes; the Image is the boot protocol
+# form and the one a Pi firmware and U-Boot load.
 ARM_QEMU_FLAGS := -M virt,gic-version=3 -cpu max -m 512 -nographic \
 		-serial mon:stdio -device virtio-rng-pci
 
 # Build with the in-kernel microbenchmarks compiled in and boot far enough to
-# print them. The numbers are cycle counts from the kernel's own paths, so they
+# print them. The numbers are cycle counts from the paths of the kernel, so they
 # belong to this image and this machine, not to a marketing table.
 nonos-mk-arm-bench: nonos-mk-ensure-signing-key
 	@echo "Building kernel (aarch64, microkernel-core + nonos-bench-micro)..."
@@ -1459,7 +1459,7 @@ nonos-mk-audio-player-smoketest-test: $(proof-io_ARTIFACTS) \
 # is what ships and what the ISO carries; do not fold this into it.
 # The capsules that link against the std platform layer, kept separate from
 # the base set. The layer reaches the kernel through its pal trap, with each
-# architecture's registers (toolchain/nonos-std/sys/pal/nonos/trap.rs), so they
+# the registers of the architecture (toolchain/nonos-std/sys/pal/nonos/trap.rs), so they
 # build for every user target; the arm desktop does not carry them yet.
 # tokio-smoke is deliberately absent. It is the async runtime gate: a timer
 # raced against an idle accept, forever, to prove the mio waker self-wakes.
@@ -1479,7 +1479,7 @@ DESKTOP_STD_TOOL_ARTIFACTS := $(std-proof_ARTIFACTS) $(ripgrep_ARTIFACTS) \
 		$(libc-test_ARTIFACTS) \
 		$(cpython_ARTIFACTS)
 
-# Named by slug so the two flavours below stay in step. A capsule's
+# Named by slug so the two flavours below stay in step. A capsule
 # `_ARTIFACTS` includes its STARK attestation trailer, and generating one
 # enrols every capsule in the policy root, tool capsules included.
 DESKTOP_BASE_SLUGS := proof-io ramfs keyring entropy crypto vfs \
@@ -1715,7 +1715,7 @@ nonos-mk-esp: \
 		--elf $(MICROKERNEL_BIN) --staged $(ESP_DIR)/EFI/nonos/kernel.bin
 	@echo "ESP ready at $(ESP_DIR)"
 
-# The record the kernel checks the loader against, for this build's bootloader
+# The record the kernel checks the loader against, for this build bootloader
 # root. Without it every image halts at "The bootloader could not be checked".
 # the signed record is used when it names this root, and refused when it
 # names another; with no record, the scratch policy key signs one, at the
@@ -1742,14 +1742,14 @@ nonos-mk-boot-root-record:
 	fi
 
 # Produce a real, flashable GPT disk image with a FAT32 EFI System Partition.
-# Unlike the ESP directory (which only QEMU's virtual-FAT can boot), this
+# Unlike the ESP directory (which only QEMU virtual-FAT can boot), this
 # exercises a genuine partition table and filesystem, so it boots off a USB on
 # real hardware and off `-drive format=raw` in QEMU.
 # The stick is laid out as an installed disk is: the store at LBA 256, below
 # the 120 MiB the kernel reads a store from, and the ESP from 128 MiB. The kernel
 # asks a USB disk first and keeps the one that carries a store, so a live
 # session runs its Linux tree and apps from the stick and keeps its state
-# there. mk/40-run.mk adds the store's contents as prerequisites.
+# there. mk/40-run.mk adds the store contents as prerequisites.
 USB_ESP_MIB := 128
 # Where the firmware package comes from: a linux-firmware tree named by
 # NONOS_FIRMWARE_SOURCE, or the pinned commit fetched once into target/.
@@ -1772,14 +1772,14 @@ nonos-mk-usb-img: nonos-mk-esp
 	@echo "  Flash (Linux): sudo dd if=$(USB_IMG) of=/dev/sdX  bs=4M oflag=direct && sync"
 
 # The first stage between iBoot and the kernel on Apple silicon
-# (nonos-apple-stage1). It checks the kernel's self-attestation against an
+# (nonos-apple-stage1). It checks the kernel self-attestation against an
 # enrolled root the same way the aarch64 loader does, ARM_KERNEL_ATTEST_ROOT_BIN:
 # without the root its build.rs stops and says so, so the stage has no
 # development mode.
 APPLE_STAGE1_DIR := nonos-apple-stage1
 APPLE_STAGE1_OUT := target/apple-stage1
 APPLE_STAGE1_ELF = $(APPLE_STAGE1_DIR)/target/aarch64-unknown-none-softfloat/release/nonos-apple-stage1
-# The check's own trust, made fresh each run and used for nothing else.
+# The trust of the check, made fresh each run and used for nothing else.
 APPLE_STAGE1_SCRATCH := $(APPLE_STAGE1_OUT)/scratch-trust
 
 .PHONY: nonos-mk-apple-stage1 nonos-mk-apple-stage1-check

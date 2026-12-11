@@ -20,7 +20,7 @@ Every cell carries the [IOMMU] posture line its QEMU device calls for. A cell
 with an intel-iommu must not hear that DMA is unrestricted, must hear its
 devices blocked until claimed, and must never take the no-IOMMU posture. A
 cell with no IOMMU, or an amd-iommu the kernel does not put in service, must
-take that posture by its own line and print it in the posture line's tail,
+take that posture by its own line and print it in the tail of the posture line,
 so a machine running with its devices unconfined always says so.
 """
 
@@ -34,7 +34,7 @@ AMD_VI_NAMED = "[AMD-VI] IVRS present"
 POSTURE = re.compile(r"\[IOMMU\] (\S+) present, enforcing=(\d), unconfined grants=(\d+)([^\n]*)")
 # The posture each IOMMU QEMU can present must produce: (vendor, enforcing).
 EXPECTED_POSTURE = {"": ("none", "0"), "intel-iommu": ("intel-vt-d", "1"), "amd-iommu": ("amd-vi", "0")}
-# The no-IOMMU posture's own line, said once when the boot takes it.
+# The line of the no-IOMMU posture, said once when the boot takes it.
 TAKEN = re.compile(r"\[IOMMU\] posture=dma-unconfined reason=(\S+) profile=")
 TAIL = ", posture=dma-unconfined"
 

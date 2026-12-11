@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The statement's hashes, computed directly. The circuit constrains exactly
+//! The hashes of the statement, computed directly. The circuit constrains exactly
 //! these, and the tests hold the two to each other and to the gates' own leaf.
 
 use stark_proofs::crypto::stark::air::RATE;
@@ -34,7 +34,7 @@ pub fn words_of(d: &[u8; 32]) -> [Fp; RATE] {
     out
 }
 
-/// A slot's leaf from its context digest: `nonos_attest_path::leaf_of`,
+/// The leaf of a slot from its context digest: `nonos_attest_path::leaf_of`,
 /// written as the one compression the circuit walks first.
 pub fn leaf(kind: u64, d: &[u8; 32]) -> [Fp; RATE] {
     let w = words_of(d);
@@ -52,7 +52,7 @@ pub fn commit(s: &[Fp; RATE]) -> [Fp; RATE] {
     )
 }
 
-/// The device's tag under a scope: one per device per scope, unlinkable across
+/// The tag of the device under a scope: one per device per scope, unlinkable across
 /// scopes without `s`.
 pub fn tag(s: &[Fp; RATE], e: &[Fp; 2]) -> [Fp; RATE] {
     hasher().compress(&[Fp::from_u64(TAG_DOMAIN), s[0], s[1], s[2]], &[s[3], e[0], e[1], Fp::ZERO])

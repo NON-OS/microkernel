@@ -18,7 +18,7 @@
 // issue OP_CONNECT for each until one succeeds. net.sockets answers a connect
 // when the handshake is up or has failed, and gives up on one after 8 s
 // (capsule_net_sockets connect/pending/start.rs). A plain connect waits a
-// little longer than that, so the service's verdict ends it. connect_timeout
+// little longer than that, so the verdict of the service ends it. connect_timeout
 // waits as long as it is told; a connect it abandons is closed by net.sockets
 // when the handshake settles, since no caller heard it succeed.
 

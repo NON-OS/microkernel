@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-// The page: the form becomes the command line's arguments and its files, the
+// The page: the form becomes the command line arguments and its files, the
 // module runs them, and the v1 JSON report it prints is what is shown. The
 // page decides nothing about a proof itself.
 
@@ -17,7 +17,7 @@ function showFor(mode) {
   }
 }
 
-/* Names the module sees: each file's own name, made unique, never starting
+/* Names the module sees: the name of each file, made unique, never starting
  * with "-" so no name reads as an option. */
 function namer() {
   const used = new Set();
@@ -100,7 +100,7 @@ function render(code, report, args, stderr) {
 
 async function verify() {
   $("go").disabled = true;
-  // A result on screen is only ever this run's: the last one goes first.
+  // A result on screen is only ever that of this run: the last one goes first.
   $("out").classList.add("hidden");
   $("verdict").className = "";
   $("verdict").textContent = "";

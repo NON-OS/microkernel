@@ -20,8 +20,8 @@
 use nonos_attest_path::{parse_v4, root_words, verify, Kind, MAGIC};
 use nox_verify::statements::ATTEST;
 
-/// The depth every gate folds to (the kernel's POLICY_TREE_DEPTH, the enroll
-/// tool's DEPTH).
+/// The depth every gate folds to (the POLICY_TREE_DEPTH of the kernel, the enroll
+/// tool DEPTH).
 pub const DEPTH: usize = 8;
 
 /// What a trailer that passed carried.
@@ -30,13 +30,13 @@ pub enum Proof {
     /// A v4 trailer: the path folds to the root and the STARK verifies.
     Stark,
     /// A development trailer: the path alone, no STARK. Only a development
-    /// image's gates take it; a release refuses it.
+    /// image gates take it; a release refuses it.
     PathOnly,
 }
 
 /// Why a trailer was refused. Each has a stable stage name and code, for a
-/// log or a script; the codes follow the boot gate's STARK band for the
-/// verifier's own refusals (400 plus `Refusal::code`).
+/// log or a script; the codes follow the STARK band of the boot gate for the
+/// the refusals of verifier (400 plus `Refusal::code`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Refused {
     /// Not a v4 trailer of the expected kind: magic, kind byte, a length out
@@ -95,7 +95,7 @@ impl Refused {
     }
 }
 
-/// The statement's kind number for a leaf kind, as the gates name it. A
+/// The kind number of the statement for a leaf kind, as the gates name it. A
 /// padding leaf is never proven.
 pub fn statement_kind(kind: Kind) -> Option<u64> {
     match kind {
@@ -108,7 +108,7 @@ pub fn statement_kind(kind: Kind) -> Option<u64> {
 
 /// Check trailer `t` of `kind` against `root` for context `ctx`, as the gates
 /// do: a strict v4 parse for this kind, the path folded to `root`, then the
-/// STARK over the statement's words built from `root` and `ctx`. With
+/// STARK over the words of the statement built from `root` and `ctx`. With
 /// `allow_path_only`, a development trailer (the v3 path alone) is folded the
 /// same way and reported as `Proof::PathOnly`, never as a STARK.
 pub fn check_v4(

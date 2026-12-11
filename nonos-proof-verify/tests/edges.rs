@@ -16,7 +16,7 @@
 
 //! The edges a mutation run found untested: what the report names, the
 //! argument edges, the JSON escaping, the bounds, the slot reader and the
-//! transcript reader's lines.
+//! the lines of transcript reader.
 
 mod common;
 
@@ -48,7 +48,7 @@ fn the_report_names_the_root_and_measurement_exactly() {
     assert_eq!(v["root"]["hex"], plain_hex(&root(&fx("caps_root.bin"))));
     let want = plain_hex(blake3::hash(&bytes(&fx("a.elf"))).as_bytes());
     assert_eq!(v["results"][0]["measurement"], want);
-    // In a transcript, the slot's own measurement and capabilities.
+    // In a transcript, the measurement of the slot and capabilities.
     let (_, v) = json(&["transcript", &fx("caps_root.bin.transcript"), &fx("b.trailer")]);
     assert_eq!(
         v["results"][0]["measurement"],
@@ -83,7 +83,7 @@ fn the_text_says_what_kind_of_pass_it_was() {
     let (c, text) = cli(&["transcript", &tr, &t]);
     assert_eq!(c, 0);
     assert!(text.contains("verdict: VERIFIED, 1 of 1, release root, STARK proofs"), "{text}");
-    // The same slot's path lifted out: a development trailer under the release
+    // The path of the same slot lifted out: a development trailer under the release
     // root passes with --allow-dev, and is not a release.
     let d = scratch("edges_lifted");
     let lifted = write(&d, "about.dev", &bytes(&t)[13..13 + 266]);
@@ -145,7 +145,7 @@ fn options_end_at_the_double_dash() {
     assert_eq!(c, 2, "{text}");
     assert!(text.starts_with("nonos-proof-verify "), "the text report, not help or JSON: {text}");
     assert!(text.contains("cannot read --help"), "{text}");
-    // A lone "-" is a file's name, not an option.
+    // A lone "-" is the name of a file, not an option.
     let mut a: Vec<&str> = base.to_vec();
     a.push("-");
     let (c, v) = json(&a);
@@ -334,8 +334,8 @@ fn a_tree_holds_one_to_two_hundred_fifty_six_slots() {
     assert!(rebuild(&over, &seed).unwrap_err().contains("257 slots"));
 }
 
-/// Review finding: help or the version anywhere but the command's place, or
-/// as an option's value, once exited 0 without checking anything.
+/// Review finding: help or the version anywhere but the place of the command, or
+/// as the value of an option, once exited 0 without checking anything.
 #[test]
 fn help_and_version_never_stand_in_for_a_verification() {
     let base = [
@@ -376,7 +376,7 @@ fn help_and_version_never_stand_in_for_a_verification() {
     assert_eq!(cli(&["-V"]).0, 0);
 }
 
-/// Review finding: a file's name with a line break once added lines to the
+/// Review finding: the name of a file with a line break once added lines to the
 /// text report. Each name and reason is now one escaped line.
 #[test]
 fn a_file_name_cannot_add_a_line_to_the_report() {
@@ -416,8 +416,8 @@ fn an_argument_that_is_not_utf8_cannot_be_checked() {
     assert!(String::from_utf8_lossy(&out.stderr).contains("not UTF-8"));
 }
 
-/// The last mutation run's survivors: the counts in the verdict line, the
-/// library's own `run`, the image named, and why a trailer was not read.
+/// The survivors of the last mutation run: the counts in the verdict line, the
+/// the `run` of library, the image named, and why a trailer was not read.
 #[test]
 fn the_report_counts_and_names_what_it_checked() {
     let tr = fx("caps_root.bin.transcript");

@@ -5,7 +5,7 @@ third_party/redox/*
 
 # Build outputs
 target/
-# nix build's links to its outputs
+# the links of nix build to its outputs
 /result
 /result-*
 *.iso
@@ -17,7 +17,7 @@ target/
 !userland/*_proofs/vectors/*.bin
 # Register tables generated from rtw89 under BSD-3-Clause (tables/README.md).
 !userland/capsule_driver_rtl8852be/tables/*.bin
-# The RTL8821C Bluetooth patch, linux-firmware's, pinned (firmware/README.md).
+# The RTL8821C Bluetooth patch, those of linux-firmware, pinned (firmware/README.md).
 !userland/capsule_driver_bt_usb/firmware/*.bin
 # The pinned wallet vectors Test 5 proves on the machine.
 !userland/capsule_shield_vectors/vectors/*/proof-format7.bin
@@ -122,5 +122,5 @@ ci-reports/**/nonos-kernel*
 # Proof vectors are inputs, not build outputs.
 !userland/*_proofs/vectors/*.bin
 
-# nonos-ci/fuzz-run.sh writes each run's log and summary here.
+# nonos-ci/fuzz-run.sh writes each run log and summary here.
 /fuzz-out/

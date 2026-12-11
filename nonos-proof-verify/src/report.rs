@@ -27,7 +27,7 @@ use crate::roots::{release_of, Release};
 pub const FORMAT: &str = "nonos-proof-verify";
 pub const FORMAT_VERSION: u32 = 1;
 
-/// The run's answer, and the process's exit code for it.
+/// The run answer, and the exit code of the process for it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Verdict {
     Verified,
@@ -141,7 +141,7 @@ impl Report {
         self.root.as_ref().and_then(release_of)
     }
 
-    /// A release's verdict: verified, under a committed release root, with
+    /// The verdict of a release: verified, under a committed release root, with
     /// every trailer a STARK. A development trailer or root is never one.
     pub fn release(&self) -> bool {
         self.verdict() == Verdict::Verified
@@ -259,7 +259,7 @@ fn line(x: &Subject, release: Option<&Release>) -> String {
 }
 
 /// A name or reason as one line of text: control characters and line
-/// separators escaped, so a file's name cannot add a line to the report.
+/// separators escaped, so the name of a file cannot add a line to the report.
 pub fn shown(s: &str) -> String {
     s.chars()
         .map(|c| match c {

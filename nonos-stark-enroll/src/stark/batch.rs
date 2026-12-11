@@ -98,7 +98,7 @@ fn workers() -> usize {
 
 const PER_PROOF: u64 = 3_500_000_000;
 
-/// The machine's memory: /proc/meminfo on Linux, hw.memsize on macOS.
+/// The memory of the machine: /proc/meminfo on Linux, hw.memsize on macOS.
 fn memory_bytes() -> Option<u64> {
     if let Ok(info) = std::fs::read_to_string("/proc/meminfo") {
         let kb = info.lines().find(|l| l.starts_with("MemTotal:"))?.split_whitespace().nth(1)?;

@@ -165,7 +165,7 @@ fn refusals_exit_one() {
         ]
         .map(String::from)
         .to_vec(),
-        // a capsule trailer offered as the kernel's
+        // a capsule trailer offered as the kernel
         ["kernel", "--root", &fx("caps_root.bin"), "--image", &fx("a.elf"), &fx("a.trailer")]
             .map(String::from)
             .to_vec(),

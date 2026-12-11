@@ -21,17 +21,17 @@
 //! properties, then its children, each child a node laid out the same way.
 //! A property is a 32-byte NUL-padded name, a u32 length whose top bit
 //! marks a placeholder iBoot fills in (masked off here), and the value
-//! padded to four bytes. A node's name is its `name` property. The layout
-//! is the one m1n1 and Linux's Apple support read; none of their code is
+//! padded to four bytes. The name of a node is its `name` property. The layout
+//! is the one m1n1 and the Apple support of Linux read; none of their code is
 //! used.
 //!
 //! The tree comes from firmware, so nothing in it is trusted: every offset
 //! and length is checked against the blob, nesting is bounded, and a walk
 //! stops at a fixed number of nodes. Reading never allocates.
 
-/// Nesting deeper than this is refused; Apple's trees are under twelve.
+/// Nesting deeper than this is refused; the trees of Apple are under twelve.
 pub const MAX_DEPTH: usize = 32;
-/// A walk visits at most this many nodes; Apple's trees have about two
+/// A walk visits at most this many nodes; the trees of Apple have about two
 /// thousand.
 pub const MAX_NODES: usize = 1 << 16;
 
@@ -46,7 +46,7 @@ pub enum AdtError {
     Truncated,
     /// Nesting deeper than `MAX_DEPTH`, or more nodes than `MAX_NODES`.
     TooLarge,
-    /// A property's value is not the shape asked for.
+    /// The value of a property is not the shape asked for.
     BadValue,
     /// An address does not translate through its parents' `ranges`.
     Untranslatable,
@@ -166,7 +166,7 @@ impl<'a> Node<'a> {
         self.props().find(|p| p.name == name.as_bytes()).map(|p| p.value)
     }
 
-    /// The node's name, from its `name` property, without the NUL.
+    /// The name of the node, from its `name` property, without the NUL.
     pub fn name(&self) -> &'a [u8] {
         let value = self.prop("name").unwrap_or(&[]);
         let len = value.iter().position(|b| *b == 0).unwrap_or(value.len());
@@ -220,7 +220,7 @@ impl<'a> Node<'a> {
             .unwrap_or(false)
     }
 
-    /// Cells per address and per size for this node's children: its own
+    /// Cells per address and per size for the children of this node: its own
     /// `#address-cells` and `#size-cells`, 2 and 2 when absent.
     pub fn cells(&self) -> (usize, usize) {
         let a = self.u32("#address-cells").unwrap_or(2) as usize;
@@ -267,9 +267,9 @@ impl<'a, const N: usize> Lineage<'a, N> {
         self.nodes[self.len - 1].unwrap_or_else(|| unreachable!())
     }
 
-    /// Entry `index` of the node's `reg`, as a physical address and size:
-    /// decoded with its parent's cell counts, then carried up through every
-    /// ancestor's `ranges` (child address, parent address, size, each in the
+    /// Entry `index` of the node `reg`, as a physical address and size:
+    /// decoded with the cell counts of its parent, then carried up through every
+    /// ancestor `ranges` (child address, parent address, size, each in the
     /// cells that level gives). An ancestor without `ranges` passes addresses
     /// through as they are; one with `ranges` must hold the address in one of
     /// its windows.
@@ -290,8 +290,8 @@ impl<'a, const N: usize> Lineage<'a, N> {
         }
         let mut addr = read_cells(reg, at, ac)?;
         let size = read_cells(reg, at + ac * 4, sc)?;
-        // Up from the parent: each bus maps its children's addresses into its
-        // own parent's space.
+        // Up from the parent: each bus maps its children addresses into its
+        // the space of own parent.
         for level in (1..self.len - 1).rev() {
             let bus = self.nodes[level].ok_or(AdtError::BadValue)?;
             let above = self.nodes[level - 1].ok_or(AdtError::BadValue)?;
@@ -301,7 +301,7 @@ impl<'a, const N: usize> Lineage<'a, N> {
     }
 }
 
-/// `addr` in `bus`'s child space, in `above`'s space through `bus`'s
+/// `addr` in `bus` child space, in `above` space through `bus`
 /// `ranges`. The whole of `[addr, addr + size)` must fit one window.
 fn translate(bus: Node<'_>, above: Node<'_>, addr: u64, size: u64) -> Result<u64, AdtError> {
     let Some(ranges) = bus.prop("ranges") else {

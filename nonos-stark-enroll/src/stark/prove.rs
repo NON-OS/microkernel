@@ -22,7 +22,7 @@ use super::check::check_v4;
 use super::witness::{witness_of, words};
 use crate::io::os_random;
 
-/* Fresh blinding draws before a slot is given up, as the prover's own rank rule. */
+/* Fresh blinding draws before a slot is given up, as the rank rule of the prover. */
 const ATTEMPTS: usize = 3;
 
 /// The v4 trailer for one enrolled slot: its v3 `path` and a STARK proof of the
@@ -53,7 +53,7 @@ pub fn prove_v4(root: &[u8; 32], kind: Kind, ctx: &[u8], path: &[u8]) -> Result<
 }
 
 /*
- * The prover's words and the gates' words come from two implementations. A
+ * The prover words and the gates' words come from two implementations. A
  * proof is only made when they agree, so a drift between them is an enrollment
  * error, never a kernel that refuses its own boot.
  */

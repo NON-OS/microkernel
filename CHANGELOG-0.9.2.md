@@ -9,7 +9,7 @@ that made it. What a boot must still confirm is listed at the end and, step by s
 
 ### Virtio behind the IOMMU
 
-With QEMU's intel-iommu, virtio devices must carry `iommu_platform=on`, and QEMU then offers them
+With QEMU intel-iommu, virtio devices must carry `iommu_platform=on`, and QEMU then offers them
 as modern-only virtio 1.0 functions. The drivers spoke only the legacy transport, the broker
 refused their MSI-X BAR, and each driver retried bring-up in a tight loop.
 
@@ -19,7 +19,7 @@ refused their MSI-X BAR, and each driver retried bring-up in a tight loop.
  and programs queues with read-back. `virtio_transport_proofs` holds it with 70 tests.
 - virtio-net uses the 12-byte header VERSION_1 requires and reads its MAC under the config
  generation. virtio-blk binds INTx or MSI-X with its vectors programmed and read back.
- virtio-rng reads each completion from its own used element (it served the first request's
+ virtio-rng reads each completion from its own used element (it served the first request
  length for every later one) and drops a bad used id. virtio-gpu reads its config at the modern
  offsets (it read past the structure before) and compares the whole used id.
 - Kernel side, in the VT-d unit: global command writes never resend the one-shot bits
@@ -44,11 +44,11 @@ Pages over Nym never finished: the reply path broke in several places.
 - Each poll returned at most one exit message, net.nym split a long message and passed its tail
  on as whole, and net.socks5 held a poll for a second while the browser waited 60 ms. A batched
  read (`OP_RECV_BATCH`) returns everything that came back, whole, up to 32 KiB per answer, and
- net.socks5's inbox is bounded per stream and in total.
+ the inbox of net.socks5 is bounded per stream and in total.
 - net.socks5 recovers a session net.nym lost with its gateway link.
-- The 21-byte frames seen live are most likely acknowledgements of this machine's own packets,
+- The 21-byte frames seen live are most likely acknowledgements of the packets of this machine,
  which means requests arrived and replies did not.
-- The terminal's mixnet path never worked: it sent raw SOCKS bytes, never polled, and went direct
+- The mixnet path of the terminal never worked: it sent raw SOCKS bytes, never polled, and went direct
  when net.socks5 was absent whatever the chosen network. It now speaks the numbered framing and
  refuses to go direct unless Direct is chosen.
 
@@ -58,7 +58,7 @@ including 20,000 random replies through every parser.
 ### A store install of Qwen fetches its model
 
 Installing a Qwen app failed with NotProvided because the installer looked the model up as a
-package. The Linux personality's installer now treats the model as a declared dependency: a file
+package. The installer of the Linux personality now treats the model as a declared dependency: a file
 already verified on the data volume is not fetched again, a missing one is handed to
 `tool.model-fetch`, and every file must match its pin before the tier counts as installed. Each
 failure (no data volume, locked volume, no network, a hash mismatch, two installs at once, a tier
@@ -87,7 +87,7 @@ each round was a broker claim, refusal and release.
 ### The anonymity dashboard
 
 About has a Proofs screen, second in its list: the attestation of what is running and the route
-this machine's traffic takes, with a verdict (anonymous, exposed, not established, unknown).
+the traffic of this machine takes, with a verdict (anonymous, exposed, not established, unknown).
 Route reports come only from the transports themselves: the attest service keeps a board of them
 and accepts a report only from the process the kernel attests as `net.anon` or `net.nym`, with
 the Network capability. net.anon reports its consensus, signatures and circuit stage, and
@@ -99,44 +99,43 @@ authorisation and the verdict.
 
 - **DMA after release.** A released device could keep writing into frames the kernel had already
  freed on a machine without an IOMMU. The broker now stops bus mastering before it frees a
- released device's DMA frames, and at shutdown stops every device before the zerostate wipe,
+ released the DMA frames of the device, and at shutdown stops every device before the zerostate wipe,
  which now also wipes live DMA buffers.
-- **munmap over device windows.** `MkMunmap` over the broker's DMA or MMIO windows freed frames a
+- **munmap over device windows.** `MkMunmap` over the broker DMA or MMIO windows freed frames a
  device still held. Both windows are now refused to `munmap` and to a fixed `mmap`.
 - **The attack suite** (`userland/capsule_attack`, `nonos-ci/attack_suite_check.py`) tries every
  row of the isolation matrix with raw syscalls: every call a capability gates, made without it
  (twenty of them); a send to each traffic service without Network; registering a service without
  RegisterService; kernel and foreign addresses to MkDebug, IPC, MkMmap, MkMunmap, MkProcStat and
  MkAttestStatus; the broker windows; and, last, a loop that never yields followed by a write to
- the null page. The checker reads the kernel's trap line for that fault and requires the log to
+ the null page. The checker reads the trap line of the kernel for that fault and requires the log to
  go on. It now fails any matrix row that has no refusal line of its own.
 
 - **Raw disk sectors.** Any capsule could reach a disk driver with MkIpcCall. NVMe and AHCI read
  and wrote raw sectors for any sender, and virtio-blk guarded only its writes, so any app could
- read every sector of the disk, another system's unencrypted partitions among them, and through
- NVMe or SATA overwrite them. Each disk driver now serves everything but a health check to the
- kernel's own client and to a StoreWrite holder, asked of the kernel on every request, and
+ read every sector of the disk, another system unencrypted partitions among them, and through
+ NVMe or SATA overwrite them. Each disk driver now serves everything but a health check to the client of the kernel and to a StoreWrite holder, asked of the kernel on every request, and
  answers EACCES otherwise. The installer holds StoreWrite for the disk it writes. The attack
  capsule reads a raw sector and writes past the end of each disk that runs.
 - **Sends by pid.** Every endpoint a process serves is read from its one inbox, and
  `MkIpcSendToPid` wrote into that inbox checking none of their gates. A capsule without Network
  could look up net.sockets' pid and write to it as if it held Network. A send by pid now passes
  the gate of every endpoint the process serves, as a send by name does.
-- **Network cards.** Any capsule could send to a card's driver, which transmits what it is sent
+- **Network cards.** Any capsule could send to the driver of a card, which transmits what it is sent
  and hands back what it hears, past the stack, the chosen route and Network: raw frames on the
- wire from any app, and iwlwifi's firmware commands and raw transmit among them. The six cards'
+ wire from any app, and iwlwifi firmware commands and raw transmit among them. The six cards'
  endpoints now take only the services that drive them, net.core and net.l2 for a wired card,
  net.core and the Settings and setup Wi-Fi panels for a Wi-Fi card, by name or by pid. The
  attack capsule tries net.sockets' inbox by pid and each running card by name and by pid.
-- **The wallet's sealed key.** The wallet keeps its key sealed at /data/wallet.vault, under a
+- **The wallet sealed key.** The wallet keeps its key sealed at /data/wallet.vault, under a
  record the keyring opens for whoever presents it, and any capsule holding FileSystem can read
- that file. A capsule could open it under its own pid and sign or export the wallet's key, or
- seal a key of its own and swap the file so the wallet showed the attacker's address for
+ that file. A capsule could open it under its own pid and sign or export the key of the wallet, or
+ seal a key of its own and swap the file so the wallet showed the address of the attacker for
  deposits. The keyring now seals and opens that record for the wallet alone, in any of its
  windows, asked of the registry on every request (`capsule_keyring/src/server/vault_gate`).
 - **Every other device.** The same held for the rest: any capsule could call the USB and I2C
  keyboards' drivers and read keystrokes back, or feed USB key reports that arrive as typed
- keys; drive the USB and I2C controllers raw, a USB disk's sectors among what is behind them;
+ keys; drive the USB and I2C controllers raw, a USB disk sectors among what is behind them;
  put its own surface on the whole screen through the GPU; and play through the sound card. The
  keyboards, pointers, random source and USB storage now answer the kernel alone; the USB
  controller takes the USB keyboard and storage drivers, the I2C controller the I2C keyboard,
@@ -151,8 +150,8 @@ outside the network the person chose.
 
 - **The app SDK.** `nonos_std::net` connected every app over a direct socket and looked every
  name up in the clear, whatever network was chosen. A connection now follows the chosen network
- as the system's own route client reads it: a direct socket on Direct, net.sockets' mixnet
- socket with the name sent to the exit unresolved on Nym, and the route client's tunnel on
+ as the route client of the system reads it: a direct socket on Direct, net.sockets' mixnet
+ socket with the name sent to the exit unresolved on Nym, and the tunnel of the route client on
  Anyone (one stream per app at a time, a second refused rather than ending the first). A chosen
  network that is not running refuses with its reason. A name lookup, a datagram socket and a
  listener on an address other than 127.0.0.0/8 are refused off Direct. `route_link_proofs`
@@ -167,7 +166,7 @@ outside the network the person chose.
 - **git over HTTPS** went direct on every clone and fetch, with the host name in clear DNS. It now
  leaves through the chosen network, and a route that is down stops it before anything is sent.
 - **The wallet** resolved its RPC host in clear DNS and connected directly whatever the setting,
- which tied this machine's address to the wallet's addresses at the RPC provider. Every request
+ which tied the address of this machine to the addresses of the wallet at the RPC provider. Every request
  now leaves through the chosen network, with the host name sent unresolved to the exit. The
  status line names the route that carried it.
 - **Time.** net.ntp asked a fixed time server at every boot. It now asks only when Direct is
@@ -185,11 +184,11 @@ outside the network the person chose.
 - **Anyone and the browser.** net.anon answered a repeated exchange number with the answer it had
  kept, even when new bytes came with it, so a request sent after a missed poll was dropped and a
  page could stall on its first exchange. New bytes are now carried, as net.socks5 already did.
-- **The browser with its network gone.** When the chosen network's service was missing at a
+- **The browser with its network gone.** When the service of the chosen network was missing at a
  navigation, the browser turned its route off, and off meant direct. Fetches still running for
  the page before, images and relaunches, then opened sockets through net.sockets, looked their
  hosts up in clear DNS and connected direct while Nym or Anyone was chosen. A socket, a connect
- and a DNS lookup now go direct only when Direct is the reader's choice; a private choice with
+ and a DNS lookup now go direct only when Direct is the choice of the reader; a private choice with
  no route open is refused (`capsule_browser/src/browser/net/mixnet/leave.rs`).
 - **Nym after the first hour.** A node list fetched from the API is good for an hour, but the
  fetch ran only until the list first held a gateway and an exit. An hour into the boot every
@@ -213,19 +212,19 @@ outside the network the person chose.
 
 ## Capabilities
 
-- `scripts/cap_audit.py` reads every capsule's code, its linked crates and the kernel's
+- `scripts/cap_audit.py` reads every capsule code, its linked crates and the kernel
  capability table, and reports each granted bit with no call behind it and each call its mask
  does not cover. It runs on 96 capsules and has its own self-test.
 - `docs/release/0.9.2/capabilities.md` documents all 36 bits with the kernel line that checks
- each, and every capsule's mask with a verdict per bit.
+ each, and the mask of every capsule with a verdict per bit.
 
-- **Applied.** Every mask is held to what its code calls, with the kernel's grant changed in the
+- **Applied.** Every mask is held to what its code calls, with the grant of the kernel changed in the
  same commit. login gained the display bits it waited on forever. Bits nothing uses were
  dropped: IO and StoreWrite from nonos-install, Keyring from vfs, Crypto from socks5, the
  display query from four capsules, Irq from four drivers that poll. Debug is optional in 27
  capsules and granted only by a `capsule-serial-debug` build; the Linux personality and the
  attack capsule keep it required. `scripts/cap_audit.py --strict` passes on the whole tree, with
- the attack capsule and toolkit's unused render op exempt.
+ the attack capsule and the unused render of the toolkit op exempt.
 - **FileSystem means something.** vfs served any capsule that could send it a message, so the
  FileSystem bit was a label. vfs now serves the kernel and holders of FileSystem alone, asked of
  the kernel on every request, and every capsule that reads or writes through it holds the bit:
@@ -233,16 +232,15 @@ outside the network the person chose.
  command-line tool sandbox. `fs_proofs` and `cap_audit` hold both sides, so the gate and the
  grants cannot drift apart.
 - **virtio-net** draws a new station address every boot, as the wired drivers already did, and
- never takes the device's MAC feature.
+ never takes the MAC feature of the device.
 - **CoreExec is held by what calls it.** The bit admits four syscalls: `MkGetPid`, `MkArgs`,
- `MkCapsuleLoad` and `MkCapsuleVerify`. 45 services called none of them and lose it, the kernel's
- spawn grant with them. crypto and market drop Crypto, which gates only the kernel's own
- primitives; both compute in process. `scripts/check_mirror_caps.py` evaluates every
+ `MkCapsuleLoad` and `MkCapsuleVerify`. 45 services called none of them and lose it, the kernel
+ spawn grant with them. crypto and market drop Crypto, which gates only the primitives of the kernel; both compute in process. `scripts/check_mirror_caps.py` evaluates every
  `requested_caps` a spawn file names and fails on a bit outside the manifest, since a mask cut in
  `Capsule.mk` and left in the mirror stops that capsule at boot. It also holds each README that
  quotes a mask to its manifest: 16 had drifted, some since before 0.9.2.
 
-## The kernel's syscalls
+## The kernel syscalls
 
 Every syscall a capsule can make was reviewed for its pointers, lengths and arithmetic; the trust
 path (signature checks, the capability check, the spawn gate) is unchanged. `kernel_proofs` went
@@ -260,7 +258,7 @@ from 136 to 189 tests.
  dropped). Each is now refused with EINVAL.
 - Local sign and verify and capsule loads took caller-sized buffers (up to 64 MiB) infallibly, so a
  heap that could not hold one halted the machine. They now answer ENOMEM.
-- Draining input events or a child's output with a bad buffer took the keystrokes or the line and
+- Draining input events or the output of a child with a bad buffer took the keystrokes or the line and
  then failed. The buffer is checked first.
 - A Linux guest whose kernel stack or empty capability set could not be made was left in the
  process table with its pid, never run and never ended. It is now ended, as a guest that cannot
@@ -271,8 +269,8 @@ from 136 to 189 tests.
  half of any one inbox, so a capsule that floods a service leaves the other half to everyone
  else. A send past that is answered as a full inbox already was (EAGAIN, or EBUSY for a reply).
  Nothing caps all one sender has waiting: a reply waits in the inbox of the client that asked,
- so such a cap would let a client that never reads its replies spend a server's whole allowance.
- Each inbox's stats now show the bytes it holds.
+ so such a cap would let a client that never reads its replies spend the whole allowance of a server.
+ Each inbox stats now show the bytes it holds.
 
 ## Services and requests they cannot read
 
@@ -281,20 +279,20 @@ from 136 to 189 tests.
  net.dhcp, net.l2, net.nym, net.core, toolkit, keyring, installer, payment, ramfs,
  wallpaper_catalog, audio (every request while no sink was attached), virtio_gpu, usb_msc,
  usb_hid, i2c_pci, i2c_hid, iwlwifi, hda and rtl8821ce. The caller waited out its whole timeout,
- and the call kept its place in the kernel's queue of replies that service owes, 64 deep, so a
+ and the call kept its place in the kernel queue of replies that service owes, 64 deep, so a
  program sending junk could leave every other caller of the service refused as busy. Each now
  answers with an error under the op and request id the frame carried.
-- **One caller, one share.** A call's place in that queue is kept until the service answers, even
+- **One caller, one share.** the place of a call in that queue is kept until the service answers, even
  after the caller stopped waiting, so a late answer is discarded instead of being taken for the
- caller's next call. A service that never answers a request kept the place until the caller
- exited. One caller now holds at most 8 of a service's 64 places; past that only its own calls
+ the next call of the caller. A service that never answers a request kept the place until the caller
+ exited. One caller now holds at most 8 of the 64 places of a service; past that only its own calls
  are refused. `kernel_proofs` holds the share.
-- The toolkit's button paint added a button's width to its position unchecked; a button at the
+- The button paint of the toolkit added the width of a button to its position unchecked; a button at the
  edge of the coordinate range panicked the toolkit. It saturates.
-- Every request-serving capsule's request decode is driven with 200,000 seeded hostile inputs
- and a named boundary set on the host; apps are covered through app_skeleton's delivery decode.
+- The request decode of every request-serving capsule is driven with 200,000 seeded hostile inputs
+ and a named boundary set on the host; apps are covered through the delivery decode of app_skeleton.
  New proof crates: clipboard, policy, wallpaper_catalog, seq_wire, udp, dhcp, l2, net_core,
- net_anon and service_header, with image_codec's decode in `image_codec_proofs`.
+ net_anon and service_header, with the decode of image_codec in `image_codec_proofs`.
 
 ## Recovery
 
@@ -319,64 +317,63 @@ Each fix below came with a test that fails on the old code.
  CertificateVerify is refused, the chain walk is capped at ten certificates, and records over
  the RFC 8446 limits end the session. The wallet had its own copy of the subjectAltName bug,
  which put every RPC call open to a man in the middle; it now uses the fixed matcher.
-- **TCP.** Two reordered full segments crashed net.tcp. A listener's connection never sent first.
+- **TCP.** Two reordered full segments crashed net.tcp. The connection of a listener never sent first.
  A blind reset could kill a connection, an ACK reopening a zero window was ignored, data after
- our FIN was dropped, and segments from broadcast or impossible sources were taken. The peer's
+ our FIN was dropped, and segments from broadcast or impossible sources were taken. The peer
  MSS is read and honoured, and the reassembly buffer drains across the sequence wrap. A closed
  window holding data back with nothing in flight is probed (RFC 9293 3.8.6.1), from the
  retransmission timeout doubling to 60 s; a peer that answers is kept however long its reader
  takes, and one that leaves eight probes unanswered is dropped. Before, a lost reopening left the
  queued data unsent for good. A read that at least doubles a small window announces the room at
  once, where a peer that saw the window closed used to wait for its own probe. A SYN to a
- listening port left an entry that never ended, and every application's sockets reach net.tcp
+ listening port left an entry that never ended, and the sockets of every application reach net.tcp
  as one owner, so at most 31 forged SYNs refused every later connection on the machine, outgoing
  ones included. A listener now holds at most eight half-open connections, the oldest giving way to
  a new SYN, and each ends 30 s after its SYN unless the peer finished it. For the same reason a
- closed connection's minute in TIME-WAIT held one of those places, so the 33rd connection closed
+ closed the minute of the connection in TIME-WAIT held one of those places, so the 33rd connection closed
  within a minute refused every new one, and a peer that never sent its FIN held one for good in
  FIN-WAIT-2. TIME-WAIT no longer counts and gives way, oldest first, when the table is full;
  FIN-WAIT-2 ends after 60 s.
-- **Sockets.** net.sockets kept a client's sockets after the client ended, each with the stream,
+- **Sockets.** net.sockets kept the sockets of a client after the client ended, each with the stream,
  port or mixnet connection behind it, so a client crashing in a loop filled its 256 slots and
  every later socket on the machine was refused; one client could also open all 256. The sockets
  of an ended client are now freed and their transports released, and one client holds at most
  half the table. `sockets_proofs` holds both. net.tcp does the same for the capsules that use
- it directly, the terminal among them: an ended owner's connections are reset, so their peers
- stop waiting, and freed. net.udp kept an ended client's ports, so a service that came back
+ it directly, the terminal among them: the connections of an ended owner are reset, so their peers
+ stop waiting, and freed. net.udp kept the ports of an ended client, so a service that came back
  could not bind its own port again; a bind that finds its port or the last place taken now frees
- ended clients' ports first, and one client binds at most half of the 64. net.anon's 32
- streams were shared the same way: one caller could open them all, and a caller that ended left
+ ended clients' ports first, and one client binds at most half of the 32 streams of the 64. net.anon were shared the same way: one caller could open them all, and a caller that ended left
  its streams, ended by the exit or not, for good. One caller now opens at most half, and every
- two seconds an ended caller's streams are ended at the exit and dropped. net.socks5, the Nym
+ two seconds the streams of an ended caller are ended at the exit and dropped. net.socks5, the Nym
  route for the browser, the terminal and the wallet, held a slot, a tunnel and up to 1 MiB for
  each of its 32 callers, and one that crashed held them for good: after 32 crashes the Nym route
- refused every program. It also kept one reply for every caller ever seen. An ended caller's
+ refused every program. It also kept one reply for every caller ever seen. An ended caller
  slot, tunnel, held bytes and kept reply are now freed.
-- **net.nym and net.core.** net.nym's 32 mixnet sessions, each with a key and up to 2 MiB of
- replies, were never freed when a client ended, and a dead client's session held the directory
- refresh back for good, since the refresh waits for an empty table. An ended client's sessions
+- **net.nym and net.core.** the 32 mixnet sessions of net.nym, each with a key and up to 2 MiB of
+ replies, were never freed when a client ended, and the session of a dead client held the directory
+ refresh back for good, since the refresh waits for an empty table. An ended client sessions
  are now closed and their keys wiped, and one client opens at most 16. In the desktop build
- net.core is the TCP and UDP stack: an ended client's connections are released as its close
+ net.core is the TCP and UDP stack: the connections of an ended client are released as its close
  would release them and its ports unbound, and one client, net.sockets included, holds at most
  half of each table. Switching between wired and Wi-Fi rebuilt the stack but kept the clients'
- handles into the old one, so a client's bytes could reach another client's connection or end
- net.core; the old stack's connections and ports are now forgotten, and their next call is told
+ handles into the old one, so the bytes of a client could reach another client connection or end
+ net.core; the old stack connections and ports are now forgotten, and their next call is told
  the socket is gone.
 - **HTTP.** Bodies are framed as RFC 9112 6.3 says: conflicting Content-Length values are
  refused, the last transfer coding decides chunking, 204 and 304 carry no body, interim
- responses are skipped, every chunk's CRLF is checked, field names are held to the token
+ responses are skipped, the CRLF of every chunk is checked, field names are held to the token
  grammar ("Content-Length : 5" was a smuggling vector), and a response head is capped at 64 KiB.
 - **DNS.** The answer is the one for the name asked, along its CNAME chain, with compression
- pointers that can only go backwards. Garbage from the server's address no longer ends a lookup,
+ pointers that can only go backwards. Garbage from the server address no longer ends a lookup,
  and no answer is cached longer than a day.
 - **NTP.** A reply whose transmit time had the top bit set but fell before 1970 was subtracted
  unchecked. The release build wrapped it to a clock thousands of years off and set it; any
  server, or anyone on the path of the direct route NTP takes, could send one. It is refused. The
  proof that should have caught it passed only because CI builds proofs in release, where the
- proof's own arithmetic wrapped the same way.
+ the arithmetic of the proof wrapped the same way.
 - **DHCP lease.** In builds with the split stack, any program that could reach net.dhcp could
- release the machine's address, taking it off the network, or have it broadcast its MAC in a
- fresh exchange as often as it liked. Request, renew and release are now the Settings app's
+ release the address of the machine, taking it off the network, or have it broadcast its MAC in a
+ fresh exchange as often as it liked. Request, renew and release are now the Settings app
  alone (E_PERM to anyone else); net.dhcp takes its lease at boot by itself, as before, and
  every client can still read the lease.
 - **IP, DHCP, ARP.** No reply to a broadcast echo, no datagram from an impossible source, a
@@ -388,9 +385,9 @@ Each fix below came with a test that fails on the old code.
 Each fix below came with a test that fails on the old logic; `capsule_linux_proofs` went from 134
 to 295 tests.
 
-- **What a guest can make the personality and the store hold.** A guest's /tmp and other private
- directories were bounded at half its family's memory and not at all in names, so a guest could
- fill the store's 2048 names, leaving no capsule able to create a file, or write enough to run
+- **What a guest can make the personality and the store hold.** A guest /tmp and other private
+ directories were bounded at half the memory of its family and not at all in names, so a guest could
+ fill the 2048 names of the store, leaving no capsule able to create a file, or write enough to run
  capsule_vfs out of memory and take the store down for everyone. They now hold 16 MiB and 128
  names (ENOSPC past either, and statfs says so); a hard link across mounts is EXDEV instead of a
  copy of an installed library; and files being written count against the same quota while they
@@ -400,7 +397,7 @@ to 295 tests.
  record locks stop at 4096 (ENOLCK), and a family stops at 512 tasks (EAGAIN from fork and clone,
  reported as RLIMIT_NPROC), so a fork bomb ends. A punched hole after a refused resize no longer
  allocates the refused length, which aborted the family.
-- A process's /proc image record goes when the process is reaped, so a long shell loop no longer
+- The /proc image record of a process goes when the process is reaped, so a long shell loop no longer
  grows the personality. A bad path answers ENAMETOOLONG, EBADF, ENOTDIR or ENOENT as Linux does,
  and an empty one is refused (`rmdir("")` removed the working directory). An execve vector too
  large is E2BIG instead of cut short.
@@ -410,10 +407,10 @@ to 295 tests.
  (EAGAIN past that), twice what the personality allows a family.
 - A guest ended from another CPU, as its terminal closed say, had its page tables and memory freed
  on a later tick while its supervisor could still be copying into it, from its own CPU, through
- the kernel's mapping: the write then landed in memory already handed to another process. The
- kernel now frees a guest's memory only with no such copy in progress, and a copy checks that
+ the mapping of the kernel: the write then landed in memory already handed to another process. The
+ kernel now frees the memory of a guest only with no such copy in progress, and a copy checks that
  the guest is still its own inside the same lock it copies under.
-- mmap, mprotect, mremap and munmap check their arguments in Linux's order; mremap's end can no
+- mmap, mprotect, mremap and munmap check their arguments in the order of Linux; the end of mremap can no
  longer wrap; MAP_FIXED below the minimum address is refused; the region list is capped at
  65530, as vm.max_map_count is.
 - futex decodes its operation as Linux does, and a bitset wake wakes only matching waiters, so
@@ -426,17 +423,17 @@ to 295 tests.
 - What a guest can make the personality hold is bounded: descriptor slots, SCM_RIGHTS
  descriptors and a cmsg walk that used to loop forever, message gather, DNS sizes, Wayland
  objects, the symlink table. Error paths no longer leak pipes, eventfds, timerfds or signalfds.
-- Terminal ioctls answer in the family's numbers; TIOCGPGRP no longer leaks the kernel's pid, and
+- Terminal ioctls answer in the numbers of the family; TIOCGPGRP no longer leaks the pid of the kernel, and
  TIOCSWINSZ raises SIGWINCH. readv and writev check the descriptor before the iovec array and
  every length in it; one pwritev2 call crashed the capsule before. A timer near the top of the
- clock no longer fires in a busy loop. wait4 and waitid read their options as an int, so musl's
+ clock no longer fires in a busy loop. wait4 and waitid read their options as an int, so musl
  __WCLONE is accepted.
-- A guest's outbound streams follow the network the person chose. Under Anyone they go through
- net.anon's stream front, and with net.anon stopped a connect fails as unreachable with a
+- The outbound streams of a guest follow the network the person chose. Under Anyone they go through
+ net.anon stream front, and with net.anon stopped a connect fails as unreachable with a
  `[LINUX]` line naming the Anyone network; nothing else is tried. Under Nym, or a default that
  cannot be read, they stay on the Nym mixnet as before, and under Direct too, since a guest never
  reaches the network directly. Before, every guest stream took the mixnet, so under Anyone each
- connect failed and a guest's traffic left on a network nobody chose. Past net.anon's share of
+ connect failed and the traffic of a guest left on a network nobody chose. Past net.anon share of
  16 streams a guest gets ENOBUFS. `capsule_linux_proofs` holds the route over every choice, each
  stream closed exactly once, a bounded receive buffer and hostile replies, 203 to 241 tests.
 - The syscall scanner now sees calls routed through every number-module alias: 17 served calls
@@ -444,14 +441,14 @@ to 295 tests.
 - **Twelve Linux tools, built in the tree, in every image.** `sqlite3` 3.53.4, `qjs` (QuickJS
  2026-06-04), `jq` 1.8.2, `tclsh` 8.6.18, `mruby` 3.4.0, `rg` 15.2.0, `fd` 10.5.0, `gojq`
  0.12.19, `perl` 5.44.0, `nano` 9.2, `make` 4.4.1 and the `openssl` 3.5.9 tool are in every
- image's store with their proofs, so each runs on a fresh boot with no network and no install.
+ the store of the image with their proofs, so each runs on a fresh boot with no network and no install.
  Each is built from a pinned upstream source (each pin says what it was checked against), as a
  static, non-PIE executable with no build path in it, and a rebuild gives the same bytes. Each
- program's build now sees only its own recipe and pins (`tools/linux-userland/`), so an edit to
+ the build of the program now sees only its own recipe and pins (`tools/linux-userland/`), so an edit to
  one no longer rebuilds Python. `docs/handbook/linux/tools-0.9.2.md` lists every tool with its
  pin, size, licence and how it reaches a machine.
 - **An install leaves through the network the person chose, to a named mirror.** Package fetches
- went over the Nym mixnet whatever the setting, to Alpine's CDN by the literal address
+ went over the Nym mixnet whatever the setting, to the CDN of Alpine by the literal address
  151.101.66.132. They now go through `Route::chosen` like every capsule holding Network, to
  `dl-cdn.alpinelinux.org`, which the route resolves where it leaves. A chosen network that is
  not running stops an install before anything is fetched, as `NoNetwork`, instead of reading
@@ -461,8 +458,8 @@ to 295 tests.
  is listed as `linux.nonos-<tool>`, pinned by the BLAKE3 of its content and served by the NONOS
  package mirror `nonos.toml` names (`linux_packages`; empty by default, which lists none). The
  path on the mirror is the pin, so the mirror is trusted with nothing. 0.9.2 declares none.
- `capsule_linux_proofs` holds the reader, the mirror's naming and the tool names, and reads the
- seal's own content tar back with the personality's tar reader: 310 to 330 tests.
+ `capsule_linux_proofs` holds the reader, the mirror naming and the tool names, and reads the
+ the content of the seal tar back with the tar reader of the personality: 310 to 330 tests.
 
 ## Filesystem and store
 
@@ -475,14 +472,14 @@ to 295 tests.
  store is 218 entries and 85.6 MiB loaded, leaving 10.4 MiB and 294 entries for what a person
  keeps.
 - **A kept file draws on the budget the next boot counts it against.** vfs checked every write
- against all the store's bytes, the streamed wallpaper collection included, so on a standard
- image no file could be kept: the wallet's vault, Settings and the market catalogue all failed.
+ against all the bytes of the store, the streamed wallpaper collection included, so on a standard
+ image no file could be kept: the wallet vault, Settings and the market catalogue all failed.
  A wallpaper written past the streamed budget was taken and then refused at the next boot.
-- `tools/nonos-store-check IMAGE` reads an image's store as vfs does and names each entry it
+- `tools/nonos-store-check IMAGE` reads the store of an image as vfs does and names each entry it
  would refuse, and why; a boot says only "store status 9".
 - An append that grew the table wrote over the first payload on every packed store; the payload
  is now moved first. A removal cut short by a power loss could serve one name with another
- file's bytes; it now leaves the old store, the new one, or one slot refused.
+ the bytes of the file; it now leaves the old store, the new one, or one slot refused.
 - No disk, a faulting disk, a damaged store and a full store are four different errnos. A store
  write with no disk answers ENODEV, as a read does.
 - ramfs bounds each file and the whole of `/ram`, so a large lseek no longer aborts it.
@@ -495,11 +492,11 @@ to 295 tests.
  the packages staged from disk are not held to it.
 - A Linux run that crashed left its private files under /linux-private for good, since the
  personality aborts on a panic before it can remove them. vfs now removes and wipes the private
- files of a run that ended, within two seconds, as it closes an ended client's handles.
-- vfs's 256 file handles and ramfs's 1024 were never closed when the client that held them
+ files of a run that ended, within two seconds, as it closes the handles of an ended client.
+- the 256 file handles of vfs and ramfs 1024 were never closed when the client that held them
  ended, so a client crashing in a loop filled the table and every later open on the machine was
- refused; one client could also take every handle. An ended client's handles are now closed and
- one client holds at most half; the kernel's own handles are never taken.
+ refused; one client could also take every handle. The handles of an ended client are now closed and
+ one client holds at most half; the handles of the kernel are never taken.
 - The ESP the installer writes is read back by an independent FAT checker. It found three
  writer faults, now fixed.
 
@@ -517,7 +514,7 @@ input is too large, instead of drawing nothing, keeping stale content, or freezi
 - **Settings.** A silent policy service froze the first paint for about eight seconds and
  defaults passed for stored values. The first read stops at the first timeout and says the
  values shown are not stored.
-- **Files.** A failed listing showed as an empty folder, or kept the previous folder's entries
+- **Files.** A failed listing showed as an empty folder, or kept the previous folder entries
  under the new name, and its retry never fired. It now says the files are not available and why,
  and retries on the next key or click.
 - **Text editor.** A file over 256 KiB on a mount where stat fails opened cut short, and the next
@@ -534,11 +531,11 @@ input is too large, instead of drawing nothing, keeping stale content, or freezi
  The calculator names its error and its readout holds the widest value it can compute. An empty
  readme is named.
 
-- **Audio streams are their opener's.** Stream ids are sequential and a stream answered any
- client, so a program could feed, pause or close another's stream by guessing its id, and a
+- **Audio streams are those of their opener.** Stream ids are sequential and a stream answered any
+ client, so a program could feed, pause or close the stream of another by guessing its id, and a
  player that crashed kept its slot for good: four crashes and no program could play a stream.
  A stream now answers only the client that opened it, one client holds at most two of the four,
- and an ended client's streams are closed. `audio_proto_proofs` holds all three.
+ and the streams of an ended client are closed. `audio_proto_proofs` holds all three.
 - **The keyring and login.** An release keys stayed in memory and kept their places after the project ended, so eight ended wallets filled the keyring. They are now wiped and dropped. A login
  session whose owner ended stayed open, so every later login answered busy; it is now locked.
 
@@ -560,8 +557,8 @@ this release. Their tests grew.
 - hda found no controller where firmware left the legacy interrupt line at 0xFF, which is common
  on laptops that expect MSI. Discovery no longer asks about the interrupt; the bind asks for INTx
  only when a line was routed, then MSI-X, then polls.
-- Malformed-input proofs for parsers that had none: rtl8139's receive gate, rtl8169's receive
- descriptors, ps2's aux packets, ahci's request header and body.
+- Malformed-input proofs for parsers that had none: the receive gate of the rtl8139, rtl8169 receive
+ descriptors, ps2 aux packets, ahci request header and body.
 - virtio-net read a used entry whose descriptor id named no primed slot from the slot that id
  folded onto, which the device might still own, and then posted the wild id back to the
  device as a free buffer. The entry is now consumed and dropped, and nothing is refilled.
@@ -586,12 +583,12 @@ this release. Their tests grew.
  failed command left FIS receive off, so on QEMU one error failed every later command until a
  reboot. A port named past the mapped ABAR window faulted the capsule.
 - xHCI: the event ring, and every wait and poll that reads it, run on the host over a model of
- the controller's producer, with a 200,000-round hostile fuzz. They found three faults, each
+ the producer of the controller, with a 200,000-round hostile fuzz. They found three faults, each
  fixed. The driver zeroed each event it read, so once the ring wrapped, every cleared slot read
  as a new event: from the 64th event on it read phantom events, ran ahead of the controller and
  timed out on real ones. An interrupt-IN residual larger than the request handed up the stale
  buffer as a new report. A transfer event completed a transfer on its pointer alone; it must now
- name the transfer's slot and endpoint too.
+ name the slot of the transfer and endpoint too.
 - USB HID: the descriptor walk and every report decode have host proofs against a hostile
  device, a 200,000-round fuzz per surface among them, and they found eight faults, each fixed.
  An endpoint after a cut interface record bound to the interface before it. Endpoint 0 and
@@ -615,17 +612,17 @@ this release. Their tests grew.
  firmware by MAC and RF type, boots it to ALIVE in grants of 64 pages or less, and scans
  passively.
 - **iwlwifi joins.** On AX211 (SO) the Intel driver now joins WPA2-PSK and WPA3-SAE networks
- (hash-to-element and hunting-and-pecking) and carries data both ways through net.core's link
+ (hash-to-element and hunting-and-pecking) and carries data both ways through net.core link
  protocol, with the same shared MLME, SAE, supplicant and CCMP code as the RTL8821CE; the
  pairwise and group keys are installed in the firmware and group rekeys follow. It finds a
  network by listening only, so a hidden network is not joined, and before the link opens it
  sends nothing but authentication, association and EAPOL. It now holds Crypto (mask 0xF8038):
- it draws a fresh, locally administered station address every boot, and each join's nonces and
+ it draws a fresh, locally administered station address every boot, and the nonces of each join and
  SAE secrets; without randomness it only scans, from a fixed address that never reaches the
- air. It answers net.core's link probes, so the stack no longer waits out a timeout on an Intel
+ air. It answers the link probes of the net.core, so the stack no longer waits out a timeout on an Intel
  card. The Wi-Fi client sends it joins, the RTL8821CE still asked first on a machine with both,
- and net.core's autojoin uses it. Every firmware command it sends was checked against Linux
- v6.12's headers with gcc, 133 sizes and offsets, all matching
+ and the autojoin of the net.core uses it. Every firmware command it sends was checked against Linux
+ the headers of v6.12 with gcc, 133 sizes and offsets, all matching
 .
 - **The shared Wi-Fi core** runs the four-way and group key handshakes as 802.11-2020 12.7 says
  (group rekey, a repeated message 1, the RSNE in message 3 checked against the beacon, a forged
@@ -646,22 +643,22 @@ this release. Their tests grew.
  while the window manager hit-tested its own stack, so the window on top was not always the one
  a click reached. Both now stack by raise order, and a press on a window raises and focuses it
  in the same press that starts a drag on its title bar.
-- A title-bar drag keeps the pointer until the release, so the terminal's tab strip can no longer
- steal it. The resize band no longer starts on the title bar's right end.
-- The dock's window stays under application windows, so a press on a maximised window's lower
+- A title-bar drag keeps the pointer until the release, so the tab strip of the terminal can no longer
+ steal it. The resize band no longer starts on the right end of the title bar.
+- The window of the dock stays under application windows, so a press on a maximised window lower
  edge no longer launches a dock app. A moved or closed window leaves nothing behind, and a dead
- app's window goes within a second.
-- One program opens at most half the window manager's 256 windows, and a tray app that ended
+ the window of app goes within a second.
+- One program opens at most half the 256 windows of the window manager, and a tray app that ended
  loses its tray items; one app holds at most half the tray.
-- A surface's slot was freed only when its owner exited; unmapping a surface kept its slot. The
+- The slot of a surface was freed only when its owner exited; unmapping a surface kept its slot. The
  machine has 256. image_codec registers one per decoded image and never exits, the image viewer
  one per image it sends, and an app one per resize, so a few hundred images or resizes left no
  slot for any new window. An owner that unmaps the whole of a surface now gives it up: its slot
  is freed at once, or once the last process that attached it lets go. image_codec also kept
  every decoded image, up to 64 MiB each, for good. It now lets an image go once the client asks
  for the next one, has ended or has waited 30 s, and holds at most four.
-- The compositor raised any program's window to the top when asked, from any sender, so a program
- could put its window over another's at will, over a password prompt among them, while keys
+- The compositor raised the window of any program to the top when asked, from any sender, so a program
+ could put its window over another at will, over a password prompt among them, while keys
  still went to the window underneath. Only the window manager, which owns the stacking order,
  may raise a window now; anyone else gets E_PERM.
 - Setup and the installer lay out from the canvas on one scale (1, 1.5, 2) and one 8 px rhythm,
@@ -683,7 +680,7 @@ this release. Their tests grew.
 ## Known gaps
 
 - The kernel profiles (`microkernel-full-gui`, `microkernel-desktop-gui`, through
- `microkernel-desktop-base`) still turn on `capsule-serial-debug`. The build's `hardened` and
+ `microkernel-desktop-base`) still turn on `capsule-serial-debug`. The build `hardened` and
  `airgapped` profiles (`tools/nix/config.nix`) take it out of everything those turn on, so an
  image built from either grants no capsule Debug; the default `standard` profile keeps it, and
  capsules on it still write serial lines. A release image is built `hardened`.
@@ -700,9 +697,9 @@ this release. Their tests grew.
  reaches no network under any choice.
 - DMA escape is proven by construction and by host proofs of the IOVA allocator; the refusal
  itself needs a boot with the vIOMMU on.
-- Most driver manifests lack the Debug capability, so a driver's own lines (beyond the kernel's
+- Most driver manifests lack the Debug capability, so the lines of a driver (beyond the kernel
  `[EXIT]` line) do not reach serial.
-- The login capsule's START_SESSION cannot succeed: it asks the keyring to unlock a key for the
+- The START_SESSION of the login capsule cannot succeed: it asks the keyring to unlock a key for the
  caller, and the keyring unlocks only for the program that asks it. Nothing in the tree starts a
  session today, so no flow depends on it; fixing it changes how the keyring hands keys to
  another program, which is left for a reviewed change.
@@ -718,4 +715,4 @@ this release. Their tests grew.
  there, so the exec gate refuses to run it; every tool the image carries runs, since each proves
  itself through its publisher (`docs/handbook/linux/tools-0.9.2.md`, "Trust").
 - An install shows Queued, Installing, then the result; there is no byte count while a package
- downloads, which needs a progress field in the kernel's install status.
+ downloads, which needs a progress field in the install status of the kernel.

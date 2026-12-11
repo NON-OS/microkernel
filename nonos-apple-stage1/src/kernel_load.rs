@@ -20,17 +20,17 @@
 //!
 //! The UEFI aarch64 loader is the specification. Its segment rules
 //! (nonos-bootloader/src/loader/core/segment_check.rs) are repeated here
-//! because that file reads goblin's types and logs through UEFI: p_memsz at
+//! because that file reads goblin types and logs through UEFI: p_memsz at
 //! least p_filesz, the file bytes inside the image, no segment both writable
 //! and executable, the target p_paddr or else p_vaddr, at most `MAX_LOADS`,
 //! and a span no larger than `MAX_KERNEL_SIZE`. Its routing and footprint
-//! rules, and its reading of the arm64 Image header, are the loader's own
+//! rules, and its reading of the arm64 Image header, are the loader
 //! files, mounted as they are (`image_rules`, `image_header`): only a
 //! self-relocating ET_DYN linked low is placed, in a 2 MiB block at its
 //! link offset, across what its header claims.
 //!
 //! Where the stage is stricter, since it chooses the block itself rather
-//! than asking firmware for one: the entry must lie in a segment's file
+//! than asking firmware for one: the entry must lie in a segment file
 //! bytes (the loader requires that only to read the header), segments may
 //! not overlap one another, and the block may not touch anything the stage
 //! names as in use.
@@ -38,11 +38,11 @@
 use crate::image_header::image_size;
 use crate::image_rules::{footprint_rule, route, Route};
 
-/// The loader's table size for PT_LOADs (loader/core/constants.rs).
+/// The table size of the loader for PT_LOADs (loader/core/constants.rs).
 pub const MAX_LOADS: usize = 32;
-/// The loader's ceiling on a kernel's span (loader/types/constants.rs).
+/// The ceiling of the loader on the span of a kernel (loader/types/constants.rs).
 pub const MAX_KERNEL_SIZE: u64 = 512 << 20;
-/// The arm64 Image's block alignment (the loader's IMAGE_ALIGN on aarch64).
+/// The block alignment of the arm64 Image (the loader IMAGE_ALIGN on aarch64).
 pub const BLOCK: u64 = 0x20_0000;
 /// Where the x86_64 upper half begins (loader/types/constants.rs); an image
 /// linked there is never placed by address.
@@ -63,7 +63,7 @@ pub enum Unplaceable {
     NotElf,
     /// Built for another machine than AArch64.
     NotAarch64,
-    /// Not a self-relocating ET_DYN linked low (the loader's `route`).
+    /// Not a self-relocating ET_DYN linked low (the loader `route`).
     Route,
     /// The program header table lies outside the image or is malformed.
     Headers,
@@ -77,9 +77,9 @@ pub enum Unplaceable {
     Overlap,
     /// The span is empty, or larger than `MAX_KERNEL_SIZE`, or overflows.
     Size,
-    /// The entry is not in a segment's file bytes.
+    /// The entry is not in the file bytes of a segment.
     Entry,
-    /// No arm64 Image header at the entry (the loader's `footprint_rule`).
+    /// No arm64 Image header at the entry (the loader `footprint_rule`).
     NoHeader,
 }
 
@@ -97,7 +97,7 @@ pub struct Segment {
 pub struct Layout {
     pub segments: [Segment; MAX_LOADS],
     pub count: usize,
-    /// The lowest target, and the image's offset in its block.
+    /// The lowest target, and the offset of the image in its block.
     pub virt_min: u64,
     pub entry: u64,
     /// Bytes from `virt_min`: the span raised to what the header claims.
@@ -114,8 +114,8 @@ fn u64_at(b: &[u8], at: usize) -> Option<u64> {
     Some(u64::from_le_bytes(b.get(at..at.checked_add(8)?)?.try_into().ok()?))
 }
 
-/// Read the ELF's loadable segments and work out its footprint, by the
-/// loader's rules and the stage's stricter ones.
+/// Read the loadable segments of the ELF and work out its footprint, by the
+/// loader rules and the stricter ones of the stage.
 pub fn read(elf: &[u8]) -> Result<Layout, Unplaceable> {
     if elf.len() < 64 || elf[..4] != *b"\x7fELF" || elf[4] != 2 || elf[5] != 1 {
         return Err(Unplaceable::NotElf);
@@ -191,7 +191,7 @@ pub fn read(elf: &[u8]) -> Result<Layout, Unplaceable> {
             }
         }
     }
-    // The header the loader reads: the entry's segment's file bytes.
+    // The header the loader reads: the entry segment file bytes.
     let holder = loaded
         .iter()
         .find(|s| entry >= s.target && entry - s.target < s.filesz)
@@ -211,19 +211,19 @@ pub fn read(elf: &[u8]) -> Result<Layout, Unplaceable> {
 /// Where the image lies once placed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Placed {
-    /// The 2 MiB block's base.
+    /// The base of the 2 MiB block.
     pub block: u64,
-    /// The image's lowest byte: `block` plus `virt_min`'s offset in a block.
+    /// The lowest byte of the image: `block` plus `virt_min` offset in a block.
     pub load: u64,
     /// The physical entry.
     pub entry: u64,
-    /// One past the footprint's last byte.
+    /// One past the last byte of the footprint.
     pub end: u64,
 }
 
-/// The first 2 MiB block at or above `top` (iBoot's top_of_kernel_data),
-/// inside `[ram_base, ram_end)`, whose bytes from the block's base to the
-/// footprint's end touch none of `avoid` (base, length). None when RAM has
+/// The first 2 MiB block at or above `top` (iBoot top_of_kernel_data),
+/// inside `[ram_base, ram_end)`, whose bytes from the base of the block to the
+/// the end of the footprint touch none of `avoid` (base, length). None when RAM has
 /// no such block or any bound overflows.
 pub fn place(
     layout: &Layout,
@@ -259,7 +259,7 @@ pub fn place(
     None
 }
 
-/// Where each segment's file bytes go and how many bytes past them are
+/// Where the file bytes of each segment go and how many bytes past them are
 /// zeroed: (destination, source offset, file bytes, zeroed bytes).
 pub fn writes<'a>(
     layout: &'a Layout,

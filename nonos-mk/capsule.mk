@@ -1,6 +1,6 @@
 # NØNOS shared capsule build/sign/verify macro.
 #
-# A `userland/<capsule>/Capsule.mk` declares the capsule's identity
+# A `userland/<capsule>/Capsule.mk` declares the capsule identity
 # in CAPSULE_* variables and then `include nonos-mk/capsule.mk` to
 # materialise the standard target set:
 #
@@ -67,7 +67,7 @@ NONOS_BAKED_TRUST_DIR ?= nonos-data/trust
 # this file undefines every input after each capsule, and `$(or)` gives each
 # its default whenever it is unset or empty.
 _NONOS_CAPSULE_OPTIONAL_CAPS := $(or $(CAPSULE_OPTIONAL_CAPS),0x0)
-# The certificate's ceiling bounds every capability the manifest may name, the
+# The ceiling of the certificate bounds every capability the manifest may name, the
 # optional ones included, so by default it is required | optional. The spawn
 # gate installs an optional bit only when the build grants it, so this widens
 # what may be granted, never what is.
@@ -86,7 +86,7 @@ _NONOS_CAPSULE_COMMA         := ,
 NONOS_UNWIND_RUSTFLAGS       := -Cpanic=unwind -Clink-arg=--eh-frame-hdr
 _NONOS_CAPSULE_BUILD_STD     := $(or $(CAPSULE_BUILD_STD),core$(_NONOS_CAPSULE_COMMA)alloc)
 _NONOS_CAPSULE_BUILD_STD_FEAT := $(or $(CAPSULE_BUILD_STD_FEATURES),compiler-builtins-mem)$(if $(findstring panic_unwind,$(_NONOS_CAPSULE_BUILD_STD)),$(_NONOS_CAPSULE_COMMA)panic-unwind,)
-# A feature list replaces the sysroot's defaults, panic-unwind among them, so
+# A feature list replaces the defaults of the sysroot, panic-unwind among them, so
 # a capsule that unwinds names it again: without it std is built with no
 # unwinder hookup (sys/pal/nonos/unwind.rs) and every panic aborts with
 # "failed to initiate panic, error 5" (_URC_END_OF_STACK).
@@ -101,7 +101,7 @@ _NONOS_CAPSULE_PREBUILT_BIN  := $(strip $(CAPSULE_PREBUILT_BIN))
 
 # Slug-namespaced variable snapshot. These are evaluated at
 # include time so subsequent Capsule.mk files (which reassign
-# CAPSULE_*) cannot disturb a prior capsule's metadata.
+# CAPSULE_*) cannot disturb the metadata of a prior capsule.
 $(CAPSULE_SLUG)_DIR              := $(CAPSULE_DIR)
 $(CAPSULE_SLUG)_BIN_NAME         := $(CAPSULE_BIN_NAME)
 $(CAPSULE_SLUG)_TARGET           := $(_NONOS_CAPSULE_TARGET)
@@ -145,20 +145,20 @@ $(CAPSULE_SLUG)_UNWINDS          := $(findstring panic_unwind,$(_NONOS_CAPSULE_B
 $(CAPSULE_SLUG)_METADATA         := $(_NONOS_CAPSULE_METADATA)
 $(CAPSULE_SLUG)_FEATURE          := $(_NONOS_CAPSULE_FEATURE)
 $(CAPSULE_SLUG)_CARGO_FEATURES   := $(_NONOS_CAPSULE_CARGO_FEATURES)
-# NONOS_CAPSULE_BINS names the flake's capsules output (nix build .#capsules,
+# NONOS_CAPSULE_BINS names the capsules output of the flake (nix build .#capsules,
 # laid out <slug>/<bin>): every capsule then takes the binary the seal enrolled
 # and signed, instead of a cargo build of its own, whose paths and so whose
-# bytes differ from the flake's. The production CI lane checks the committed
+# bytes differ from those of the flake. The production CI lane checks the committed
 # trust set this way; unset, nothing changes.
 $(CAPSULE_SLUG)_PREBUILT_BIN     := $(if $(NONOS_CAPSULE_BINS),$(NONOS_CAPSULE_BINS)/$(CAPSULE_SLUG)/$(CAPSULE_BIN_NAME),$(_NONOS_CAPSULE_PREBUILT_BIN))
 $(CAPSULE_SLUG)_KERNEL_MIRROR    := $(CAPSULE_KERNEL_MIRROR)
 $(CAPSULE_SLUG)_DEV_ONLY         := $(strip $(CAPSULE_DEV_ONLY))
 # A capsule whose program is a libtest harness (the std test suite): the
-# binary target is compiled with rustc --test, so libtest's main runs the
-# crate's #[test] functions. Abort-on-panic needs panic-abort-tests, under
+# binary target is compiled with rustc --test, so libtest main runs the
+# crate #[test] functions. Abort-on-panic needs panic-abort-tests, under
 # which libtest runs each test in a child process of its own.
 $(CAPSULE_SLUG)_TEST_HARNESS     := $(strip $(CAPSULE_TEST_HARNESS))
-# Cargo features for the development capsule set alone (the flake's
+# Cargo features for the development capsule set alone (the flake
 # capsules-dev, which only an image that is not a release takes). No make
 # lane builds with them; scripts/check_dev_capsule_set.py holds every release
 # path to the set make declares.
@@ -192,7 +192,7 @@ endif
 # block clears it, leaving the list empty.
 # A capsule that sets CAPSULE_DEV_ONLY is a development test: it goes on
 # NONOS_DEV_CAPSULES instead, which no make lane signs or enrolls, and the
-# flake's seal enrolls it only for a development image (tools/nonos_seal).
+# the seal of the flake enrolls it only for a development image (tools/nonos_seal).
 ifeq ($(strip $(CAPSULE_DEV_ONLY)),)
 NONOS_VERIFIED_CAPSULES := $(NONOS_VERIFIED_CAPSULES) $(CAPSULE_SLUG)
 else
@@ -254,7 +254,7 @@ $(1)_NONOS_ID_HEX = $$(shell $$(CAPSULE_SIGN_BIN) derive-id \
 	--recovery "$$($(1)_RECOVERY)")
 
 # Under NONOS_TRUST_REUSE the committed artifacts are the truth and no
-# signing runs: the pipeline holds no seeds by design. Each capsule's
+# signing runs: the pipeline holds no seeds by design. Each capsule
 # rule instead proves the committed certificate and manifest verify
 # under the baked policy and that the freshly built ELF measures to
 # the enrolled payload hash. A capsule that drifts fails by name; the
@@ -338,7 +338,7 @@ endif
 # transparent STARK enrollment ($(ZK_CAPSULE_ROOT) rule in the top Makefile),
 # which writes the policy root and every trailer together so the root commits to
 # the real capsule measurements. Each trailer therefore depends only on that
-# step; building any capsule's artifacts triggers the single enrollment.
+# step; building the artifacts of any capsule triggers the single enrollment.
 $$($(1)_ATTESTATION): $$(ZK_CAPSULE_ROOT)
 	@test -f $$@ || { echo "trailer $$@ was not produced by STARK enrollment"; exit 1; }
 

@@ -1,7 +1,7 @@
 # NØNOS trust keystore: custody and production ceremony
 
 This repository is the NØNOS trust keystore. It holds only **public** trust
-material: the trust-anchor public key and policy, each capsule's publisher public
+material: the trust-anchor public key and policy, each capsule publisher public
 keys, signed identity certificates, signed manifests, the transparent capsule
 attestation root and commitments, and the per-capsule attestation trailers.
 
@@ -33,7 +33,7 @@ transparent (no trusted setup) enrolled-secret proof.
 | Secret | Where it lives | Rotation impact |
 |---|---|---|
 | Trust anchor seed | offline signer only; pub baked into the bootloader | re-issues every capsule certificate; new anchor pub must be re-baked |
-| Per-capsule publisher seed | offline signer only; pub committed here | re-signs that capsule's cert + manifest |
+| Per-capsule publisher seed | offline signer only; pub committed here | re-signs that capsule cert + manifest |
 | ZK capsule enrollment seed | offline signer only; never committed | re-enrolls the attestation root; re-attests every trailer |
 | ZK boot enrollment seed | offline signer only; never committed | re-enrolls the boot identity root |
 
@@ -109,7 +109,7 @@ seed is a known value and must not be used for a production release.
 
 ## Rotation
 
-- **Publisher key rotation** (routine): regenerate that capsule's keypair,
+- **Publisher key rotation** (routine): regenerate that the keypair of the capsule,
   re-run step 4 scoped to the capsule (`make nonos-mk-<slug>-sign`), commit the
   new pub + cert + manifest, and (because the manifest changed) re-attest.
 - **Anchor rotation** (rare, high impact): mint a new anchor, re-issue every

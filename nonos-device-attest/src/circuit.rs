@@ -23,15 +23,15 @@
 //! | device | lane 0 device domain, lanes 5 to 7 zero | `s`, path in R | R |
 //! | tag | lane 0 tag domain, lanes 5 and 6 the scope, lane 7 zero | `s` | t |
 //!
-//! Row 0 of an opening is the first compression's state, `[node, sibling]`. So
-//! each region's first step is the leaf hash, and pinning lanes 0 and 5 to 7
+//! Row 0 of an opening is the state of the first compression, `[node, sibling]`. So
+//! the first step of each region is the leaf hash, and pinning lanes 0 and 5 to 7
 //! fixes the domain and the kind while lanes 1 to 4 carry the private digest.
 //! The kind is pinned, never witnessed: a bootloader slot cannot open as a
 //! kernel, and a padding slot, kind 2, opens as neither.
 //!
 //! The one binding between regions is `s`: lanes 1 to 4 of row 0 in the device
 //! region equal the same lanes in the tag region, so the tag is the enrolled
-//! device's and no other secret's.
+//! device and those of no other secret.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -63,7 +63,7 @@ pub struct Built {
 }
 
 /// A chain whose first compression is pinned at row 0 and whose walked digest
-/// is pinned to `root` at the checkpoint's successor row.
+/// is pinned to `root` at the successor row of the checkpoint.
 fn chain(opening: Opening, pins: [(usize, Fp); 4], root: [Fp; RATE]) -> MultiMembership {
     let depth = opening.siblings.len();
     let mut bound: Vec<(usize, usize, Fp)> = pins.iter().map(|&(c, v)| (c, 0, v)).collect();
@@ -93,7 +93,7 @@ fn blank(depth: usize) -> Path {
  */
 #[derive(Default, Clone, Copy)]
 pub(crate) struct Forge {
-    /// The kind written into the bootloader chain's lane 5.
+    /// The kind written into the bootloader chain lane 5.
     pub boot_kind: Option<u64>,
     /// The secret written into the tag region.
     pub tag_secret: Option<[Fp; RATE]>,
@@ -121,8 +121,8 @@ fn slot_chain(
 }
 
 /*
- * Build the circuit for `st`. With a witness it is the prover's, traces filled;
- * without, it is the verifier's shape, whose constraints, boundaries and
+ * Build the circuit for `st`. With a witness it is the prover, traces filled;
+ * without, it is the shape of the verifier, whose constraints, boundaries and
  * periodic columns depend on the statement alone.
  */
 pub fn build(st: &Statement, w: Option<&Witness>) -> Option<Built> {

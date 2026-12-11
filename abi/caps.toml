@@ -59,8 +59,8 @@ RAW_NET_CAPTURE         = 0x0000_8000_0000_0000
 #
 # A group is policy rather than something derivable from the enum, so these
 # stay hand written. What keeps them honest is that each is the mask of a real
-# capsule: SERVICE is the keyring's, GRAPHICS_SERVICE is the wallet's without
-# its network and crypto, OPER is the process manager's.
+# capsule: SERVICE is that of the keyring, GRAPHICS_SERVICE is the wallet without
+# its network and crypto, OPER is that of the process manager.
 [groups]
 BASIC   = ["CORE_EXEC","MEMORY"]
 SERVICE = ["CORE_EXEC","MEMORY","IPC"]

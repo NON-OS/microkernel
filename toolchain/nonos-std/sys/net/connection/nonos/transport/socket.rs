@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Socket primitives over net.sockets: open a socket of a given kind, send a
-// bounded payload on a handle, receive into a caller's buffer, and close it. The stream and datagram
+// bounded payload on a handle, receive into the buffer of a caller, and close it. The stream and datagram
 // types build their operations on these.
 
 use super::consts::{BODY, MAX_PAYLOAD, OP_CLOSE, OP_POLL, OP_RECV, OP_SEND, OP_SOCKET};
@@ -66,7 +66,7 @@ static OWED: Mutex<Vec<Owed>> = Mutex::new(Vec::new());
 ///
 /// Each read states how much it can take, so the service never hands it more
 /// than fits: without that the service sent up to 1536 bytes and whatever
-/// the caller's buffer could not hold was lost. Each read is numbered: the
+/// the buffer of the caller could not hold was lost. Each read is numbered: the
 /// service takes bytes out of the socket before its answer arrives, and an
 /// answer the caller has stopped waiting for is dropped, so a read that
 /// lapsed (a nonblocking one does, every millisecond) asks again by the same
@@ -110,7 +110,7 @@ pub(crate) fn recv_numbered(handle: u32, buf: &mut [u8], timeout_ms: u64, stream
 // The statuses a read with nothing to give yet is answered with.
 const E_NO_TRANSPORT: u16 = 6;
 const E_RX_EMPTY: u16 = 18;
-// OP_POLL's bit for a peer that has finished, nothing left to read.
+// The bit of OP_POLL for a peer that has finished, nothing left to read.
 const POLL_FINISHED: u8 = 0x04;
 
 fn answer(
@@ -165,7 +165,7 @@ fn answer(
             buf[..n].copy_from_slice(&data[..n]);
             if data.len() > n {
                 // Only a repeat of a longer read can bring more than this
-                // caller asked for; the rest is the next read's.
+                // caller asked for; the rest is that of the next read.
                 let o = Owed { handle, seq, want, surplus: data[n..].to_vec() };
                 OWED.lock().unwrap_or_else(|e| e.into_inner()).push(o);
             }

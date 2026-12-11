@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The self-test's tree: a proofs crate that mounts a capsule's tested file, a
+"""The tree of the self-test: a proofs crate that mounts the tested file of a capsule, a
 marked crate, an unmarked one on the list, and one with test helpers only."""
 
 import subprocess

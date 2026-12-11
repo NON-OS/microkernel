@@ -15,15 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The device tree the stage hands the kernel: the machine `machine::read`
-//! found, written in the bindings the kernel's finders read, so nothing
+//! found, written in the bindings the finders of the kernel read, so nothing
 //! Apple-specific is left for the kernel to decode but the AIC itself.
 //!
 //! Every core is started by the stage and parked on a spin table, so each
 //! CPU node names `spin-table` and its own 64-bit release slot, and the
-//! stage's pages (its image, the spin table, this tree) are reserved, never
-//! handed to the kernel's allocator. The timer is written as the AIC binding
-//! writes it, three cells naming a FIQ: the kernel reads a FIQ's number n as
-//! its per-CPU line 16 + n, and ticks on EL1's physical timer, FIQ 2.
+//! the pages of the stage (its image, the spin table, this tree) are reserved, never
+//! handed to the allocator of the kernel. The timer is written as the AIC binding
+//! writes it, three cells naming a FIQ: the kernel reads the number of a FIQ n as
+//! its per-CPU line 16 + n, and ticks on the physical timer of EL1, FIQ 2.
 
 use crate::fdt_write::{FdtWriteError, FdtWriter};
 use crate::machine::Machine;
@@ -39,9 +39,9 @@ const AIC_PHANDLE: u32 = 1;
 /// What the stage decided about memory before writing the tree.
 #[derive(Clone, Copy, Debug)]
 pub struct Plan {
-    /// The stage's own pages, spin table and tree among them.
+    /// The pages of the stage, spin table and tree among them.
     pub reserved: (u64, u64),
-    /// Core `i` of the machine's list waits on `spin_table + 8 * i`.
+    /// Core `i` of the list of the machine waits on `spin_table + 8 * i`.
     pub spin_table: u64,
 }
 

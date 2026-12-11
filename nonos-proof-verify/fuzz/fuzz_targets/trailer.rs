@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The whole check against a real enrollment (the test fixture's capsule A,
+//! The whole check against a real enrollment (the capsule A of the test fixture,
 //! a real STARK) admits only the honest trailer, and the slot reader never
 //! panics. Most inputs flip, extend or cut the honest v4 trailer or the
 //! honest development path, so the search stays near the bytes that pass.

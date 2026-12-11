@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The memory the stage's kernel checks allocate from: one arena, handed
+//! The memory the kernel checks of the stage allocate from: one arena, handed
 //! out first fit from a list of free blocks kept in address order, each
 //! freed block merged with the free blocks either side of it, so the arena
 //! comes back whole once everything is freed.
 //!
 //! Blocks are multiples of 16 bytes on 16-byte boundaries. A free block
-//! holds its own size and the next free block's address in its first 16
-//! bytes; an allocated one holds nothing extra, since the caller's layout
+//! holds its own size and the address of the next free block in its first 16
+//! bytes; an allocated one holds nothing extra, since the caller layout
 //! gives its size back on free. Alignment past 16 is met by splitting the
 //! front of a free block off as a free block of its own. Only one core
 //! ever allocates (the others are parked before the arena exists), so
@@ -30,7 +30,7 @@
 use core::alloc::Layout;
 use core::ptr::{null_mut, NonNull};
 
-/// Every block's size and address are multiples of this.
+/// Every block size and address are multiples of this.
 pub const GRAIN: usize = 16;
 
 #[repr(C)]
@@ -95,7 +95,7 @@ impl Heap {
         self.peak
     }
 
-    /// The arena's size.
+    /// The size of the arena.
     #[allow(dead_code)] // for the host tests
     pub fn capacity(&self) -> usize {
         self.end - self.start
@@ -118,12 +118,12 @@ impl Heap {
             if let Some((p, e)) = fits {
                 let front = p - at;
                 let back = at + blk_size - e;
-                // What takes this block's place on the list: the front, if
+                // What takes the place of this block on the list: the front, if
                 // alignment left one, then the back, if any is left.
                 let mut link = next;
                 if back > 0 {
                     let b = e as *mut Free;
-                    // SAFETY: [e, at + blk_size) is the free block's tail,
+                    // SAFETY: [e, at + blk_size) is the tail of the free block,
                     // a whole number of grains, at least one.
                     unsafe { b.write(Free { size: back, next: link }) };
                     link = b;
@@ -152,7 +152,7 @@ impl Heap {
     /// Give back a block `alloc` returned for `layout`.
     ///
     /// # Safety
-    /// `ptr` came from this heap's `alloc` with the same `layout`, and is
+    /// `ptr` came from this heap `alloc` with the same `layout`, and is
     /// not used again.
     pub unsafe fn dealloc(&mut self, ptr: NonNull<u8>, layout: Layout) {
         let Some(size) = block_size(layout) else { return };
@@ -167,7 +167,7 @@ impl Heap {
             next = unsafe { (*next).next };
         }
         let node = at as *mut Free;
-        // SAFETY: the block is the caller's to give back, whole grains.
+        // SAFETY: the block is the caller to give back, whole grains.
         unsafe { node.write(Free { size, next }) };
         // Merge with the next free block when they touch.
         if !next.is_null() && at + size == next as usize {
@@ -212,7 +212,7 @@ impl Heap {
     }
 }
 
-/// Where an arena of `len` bytes goes: from `top`, iBoot's
+/// Where an arena of `len` bytes goes: from `top`, iBoot
 /// top_of_kernel_data (the end of what it placed in RAM for its payload),
 /// up to a 16 KiB page, as m1n1 places its heap; moved past any range in
 /// `avoid` it would overlap; and wholly inside RAM `[ram_base, ram_end)`.

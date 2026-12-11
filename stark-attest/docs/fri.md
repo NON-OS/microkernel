@@ -18,7 +18,7 @@ the final constant. A prover who committed to something far from low-degree
 gets caught at each query with probability bounded by the proximity gap;
 queries compound independently.
 
-`src/fri/domain.rs` builds the evaluation domains from the field's `2^32`
+`src/fri/domain.rs` builds the evaluation domains from the field `2^32`
 two-adic subgroup; `fold.rs` is the fold; `prove.rs`/`verify.rs` the
 protocol; `types.rs` the proof shape.
 
@@ -26,7 +26,7 @@ protocol; `types.rs` the proof shape.
 
 | Module | Challenges | Commitments | Consumer |
 |---|---|---|---|
-| `fri` | `Fp` | Keccak | the recursive verifier's arithmetization target |
+| `fri` | `Fp` | Keccak | the arithmetization target of the recursive verifier |
 | `fri_ext` | `Fp2` + grind | Keccak | the money-grade path: every real attestation proof |
 | `fri_poseidon` | `Fp` | Poseidon | FRI that an AIR can verify: recursion, base strength |
 | `fri_poseidon_ext` | `Fp2` + grind | Poseidon | recursion at money-grade strength |
@@ -53,7 +53,7 @@ the query count, grind bits and extra blowup explicitly from
 [the parameter authority](params.md), never from the proof. A proof cannot
 carry its own security level; a trailer that claims fewer queries than the
 verifier demands simply fails. The same holds for the domain: the verifier
-recomputes the expected domain from the AIR's shape and
+recomputes the expected domain from the shape of the AIR and
 `EXTRA_BLOWUP_BITS = 3`, so an undersized commitment is rejected structurally.
 
 ## Cost shape

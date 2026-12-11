@@ -2,7 +2,7 @@
 
 <p align="center">
   An operating system where every program runs in a box.<br>
-  The box is a short list in the program's signed listing, and every call the program makes is checked against it.
+  The box is a short list in the signed listing of the program, and every call the program makes is checked against it.
 </p>
 
 <p align="center">
@@ -40,17 +40,17 @@ this page points at code or at evidence in the tree, and what 0.9.3 does not do 
 
 | | |
 |---|---|
-| ![A boot, with the kernel's STARK proof checked before anything runs](docs/media/boot-verified.jpg) | ![A live session, which says plainly that nothing in it is kept](docs/media/live-session.jpg) |
-| The boot checks the kernel's STARK proof before it starts anything. This one ran under KVM, which has no TPM, and the screen says so. | A live session says it keeps nothing: files, settings and models are gone when the machine stops. Install NØNOS to keep them. |
+| ![A boot, with the STARK proof of the kernel checked before anything runs](docs/media/boot-verified.jpg) | ![A live session, which says plainly that nothing in it is kept](docs/media/live-session.jpg) |
+| The boot checks the STARK proof of the kernel before it starts anything. This one ran under KVM, which has no TPM, and the screen says so. | A live session says it keeps nothing: files, settings and models are gone when the machine stops. Install NØNOS to keep them. |
 
 First-boot setup, one screen at a time:
 
 | | | |
 |---|---|---|
 | ![Keyboard layout](docs/media/setup-keyboard.jpg) | ![Your name](docs/media/setup-name.jpg) | ![Network route](docs/media/setup-route.jpg) |
-| Pick a keyboard layout. Ctrl+Alt+Space switches layouts at any time. | Name the account. | Choose the network the machine's traffic leaves through: the Nym mixnet, Tor, or direct. |
+| Pick a keyboard layout. Ctrl+Alt+Space switches layouts at any time. | Name the account. | Choose the network the traffic of the machine leaves through: the Nym mixnet, Tor, or direct. |
 | ![Privacy](docs/media/setup-privacy.jpg) | ![Appearance](docs/media/setup-appearance.jpg) | ![Local model](docs/media/setup-model.jpg) |
-| What the machine does without being asked: a random MAC address at each start, memory wiped at shutdown, and no telemetry because there is no switch for it. | Choose which wallpapers are kept in the session and which is the desktop's. | Pick a Qwen model that fits this machine's memory, or none. |
+| What the machine does without being asked: a random MAC address at each start, memory wiped at shutdown, and no telemetry because there is no switch for it. | Choose which wallpapers are kept in the session and which is that of the desktop. | Pick a Qwen model that fits the memory of this machine, or none. |
 | ![Apps](docs/media/setup-apps.jpg) | ![Installed software](docs/media/setup-software.jpg) | ![Review](docs/media/setup-review.jpg) |
 | Turn the desktop apps on or off: browser, wallet, App store, files, editor, media, Linux programs. | Decide whether software installed here may run, or only NØNOS software. | Review the choices before the desktop starts. |
 
@@ -63,7 +63,7 @@ First-boot setup, one screen at a time:
 | ![The NØNOS Wallet: the keys are made on this machine and never leave it](docs/media/wallet.jpg) | ![Settings, showing the network the machine uses](docs/media/settings-network.jpg) |
 | The NØNOS Wallet. Its first screen says the keys are made on this machine and never leave it. | Settings shows the network the machine is using, and changes it. |
 
-### The kernel's side
+### The kernel side
 
 ![The audit table: every process and what it is granted](docs/media/audit.jpg)
 
@@ -87,7 +87,7 @@ Telegram, which runs in the box its listing names.
 |---|---|---|
 | Read your files | `FILES_HOME` gives a program its own home and nothing else | `cat: can't open '/home/nonos/wallet-seed.txt': No such file or directory`. Its `/home` is empty. |
 | Find a wallet anywhere | | `find / -name '*wallet*'` finds nothing, because no file of yours is in its world |
-| Read another program's memory | a Linux program is never granted it | `[LINUX] refused ptrace: a guest does not inspect or steer another` |
+| Read the memory of another program | a Linux program is never granted it | `[LINUX] refused ptrace: a guest does not inspect or steer another` |
 | Open a connection out | `NET_ANON`, over Nym or Tor | `[LINUX] refused an internet socket: its policy does not grant NET_ANON, NET_LISTEN_LO or SERVE_ONE` |
 | Start another program | `EXEC` | `[LINUX] refused execve: its policy does not grant EXEC` |
 | Read the keyboard | not in the box | `cat: can't open '/dev/input/event0': No such file or directory` |
@@ -129,7 +129,7 @@ separate them.
 
 The changes a person would notice:
 
-- Linux programs in windows. A Wayland bridge puts a program's window on the desktop, with a title bar and close, minimise and maximise buttons. KeePassXC, Telegram Desktop, foot and swayimg have drawn their windows on booted images. mpv and zathura are listed.
+- Linux programs in windows. A Wayland bridge puts the window of a program on the desktop, with a title bar and close, minimise and maximise buttons. KeePassXC, Telegram Desktop, foot and swayimg have drawn their windows on booted images. mpv and zathura are listed.
 - Pseudo-terminals. Linux programs open `/dev/ptmx` and `/dev/pts/N`, so a terminal emulator can start its shell.
 - Monero over Nym and Tor. The Monero wallet syncs from its node through the mixnet or the onion network. A fresh wallet has refreshed in full on a KVM host, over the Anyone network that net.anon joined before it moved to Tor.
 - Installing Linux apps. An install checks every package against the signed index and fetches them one at a time over the chosen network. A failure names the package and the check that stopped it.
@@ -152,10 +152,10 @@ The words in the last column are the box:
 |---|---|
 | `WAYLAND` | a window of its own |
 | `TTY` | the terminal |
-| `FILES_HOME` | the program's own home, and no other files |
+| `FILES_HOME` | the home of the program, and no other files |
 | `EXEC` | the right to start other programs |
 | `NET_ANON` | the network, only over Nym or Tor |
-| `NET_LISTEN_LO` | listening on the machine's own loopback and nowhere else |
+| `NET_LISTEN_LO` | listening on the loopback of the machine and nowhere else |
 | `JIT` | making code as the program runs |
 
 With a window:
@@ -163,12 +163,12 @@ With a window:
 | Program | What it is | Its box |
 |---|---|---|
 | swayimg | An image viewer that opens in its own window: PNG, JPEG, GIF, WebP, SVG and more, with zoom, pan and a slideshow. | `WAYLAND · FILES_HOME` |
-| Telegram Desktop | Telegram's desktop client, in its own window. | `WAYLAND · FILES_HOME · NET_ANON` |
+| Telegram Desktop | Telegram desktop client, in its own window. | `WAYLAND · FILES_HOME · NET_ANON` |
 | KeePassXC | A password manager that keeps your passwords in one encrypted file in its own home, offline. | `WAYLAND · FILES_HOME` |
 | foot (terminal) | A fast Wayland terminal in its own window, running a shell. | `WAYLAND · TTY · FILES_HOME · EXEC` |
 | mpv (media player) | A media player in its own window, for the video and audio files in its own home. | `WAYLAND · FILES_HOME` |
 | zathura (PDF viewer) | A keyboard-driven PDF viewer that opens in its own window. | `WAYLAND · FILES_HOME` |
-| DarkFi (chat app) | DarkFi's desktop app, built here from v0.5.0 without tor or i2p. | `WAYLAND · FILES_HOME · NET_ANON` |
+| DarkFi (chat app) | DarkFi desktop app, built here from v0.5.0 without tor or i2p. | `WAYLAND · FILES_HOME · NET_ANON` |
 
 In the terminal:
 
@@ -184,7 +184,7 @@ In the terminal:
 | ncdu | See what takes the space in a directory tree, and clean it up. | `TTY · FILES_HOME` |
 | fzf | A fuzzy finder for files, lines and anything else piped into it. | `TTY · FILES_HOME · EXEC` |
 | Git | Version control for repositories on this machine: init, commit, branch, merge, log and diff. | `TTY · FILES_HOME · EXEC` |
-| tig | A text interface for browsing a Git repository's history. | `TTY · FILES_HOME · EXEC` |
+| tig | A text interface for browsing the history of a Git repository. | `TTY · FILES_HOME · EXEC` |
 | lazygit | A terminal interface for Git: stage, commit, branch and rebase with a few keys. | `TTY · FILES_HOME · EXEC` |
 | age | Simple, modern file encryption, offline, to a passphrase or to a recipient key made elsewhere. | `TTY · FILES_HOME` |
 | minisign | Sign files and verify signatures, offline, with tiny Ed25519 keys. | `TTY · FILES_HOME` |
@@ -192,12 +192,12 @@ In the terminal:
 | LAME | Encode audio files to MP3. | `TTY · FILES_HOME` |
 | Geth (dev chain) | go-ethereum for local development: geth --dev runs a private chain on this machine with its console. | `TTY · FILES_HOME · NET_LISTEN_LO` |
 | Profanity (XMPP, OMEMO) | A terminal XMPP chat client with OMEMO end-to-end encryption. | `TTY · FILES_HOME · NET_ANON` |
-| Monero wallet (CLI) | Monero's command-line wallet. | `TTY · FILES_HOME · NET_ANON` |
-| DarkFi wallet (drk) | DarkFi's command-line wallet, built here from DarkFi v0.5.0 without its tor and i2p transports, as a prompt in the... | `TTY · FILES_HOME · NET_ANON` |
-| DarkFi local dev chain | A DarkFi chain of your own, for trying the wallet, transfers and contracts: DarkFi's darkfid on its localnet, the... | `TTY · FILES_HOME · NET_LISTEN_LO · JIT` |
-| DarkIRC (P2P chat) | DarkFi's peer-to-peer IRC, in the Terminal: the darkirc daemon, built here from DarkFi v0.5.0 without its tor and... | `TTY · FILES_HOME · NET_ANON · NET_LISTEN_LO` |
-| SimpleX Chat (terminal) | SimpleX Chat v7.0.3 in a terminal: SimpleX's own release binary, not built here, pinned by sha256 and BLAKE3 and... | `TTY · FILES_HOME · NET_ANON` |
-| SimpleX Chat core | the engine for NØNOS's SimpleX window; not for direct use | `FILES_HOME · NET_ANON` |
+| Monero wallet (CLI) | Monero command-line wallet. | `TTY · FILES_HOME · NET_ANON` |
+| DarkFi wallet (drk) | DarkFi command-line wallet, built here from DarkFi v0.5.0 without its tor and i2p transports, as a prompt in the... | `TTY · FILES_HOME · NET_ANON` |
+| DarkFi local dev chain | A DarkFi chain of your own, for trying the wallet, transfers and contracts: The darkfid of DarkFi on its localnet, the... | `TTY · FILES_HOME · NET_LISTEN_LO · JIT` |
+| DarkIRC (P2P chat) | DarkFi peer-to-peer IRC, in the Terminal: the darkirc daemon, built here from DarkFi v0.5.0 without its tor and... | `TTY · FILES_HOME · NET_ANON · NET_LISTEN_LO` |
+| SimpleX Chat (terminal) | SimpleX Chat v7.0.3 in a terminal: The release binary of SimpleX, not built here, pinned by sha256 and BLAKE3 and... | `TTY · FILES_HOME · NET_ANON` |
+| SimpleX Chat core | the engine for the SimpleX window of NØNOS; not for direct use | `FILES_HOME · NET_ANON` |
 
 [The Marketplace](docs/using/marketplace.md) explains installing, and [the Linux box](docs/using/linux-box.md)
 what a box holds.
@@ -212,7 +212,7 @@ what a box holds.
 | Wallet | BIP39 and HD keys held by the keyring capsule, sealed to the TPM, signing in ring 3 |
 | Local model | a private Qwen model installed from the store, checked against its published hashes and kept on the encrypted data volume |
 | Network | Nym mixnet by default, Tor, or direct; chosen in setup and changed in Settings |
-| Install | amnesic by default; first-boot setup and an installer that writes NØNOS to a disk only when the person types the disk's word |
+| Install | amnesic by default; first-boot setup and an installer that writes NØNOS to a disk only when the person types the word of the disk |
 | Proofs screen | About shows every admitted capsule with its measurement and enroller, and how traffic is leaving right now |
 
 ## Drivers
@@ -259,7 +259,7 @@ the operating system runs in ring 3, drivers included.
 
 *Figure 5. IPC between capsules: the gates on a send. Sources: [`docs/kernel/ipc.md`](docs/kernel/ipc.md).*
 
-A capability is one of 48 bits, defined once in [abi/caps.toml](abi/caps.toml). A capsule's
+A capability is one of 48 bits, defined once in [abi/caps.toml](abi/caps.toml). A capsule
 word is fixed when it is enrolled, the kernel installs it from the verified manifest at spawn,
 and every syscall is checked against it. A capsule that was never enrolled for the network
 holds no socket and cannot send to the network services' inboxes by pid. Driver capsules reach
@@ -279,7 +279,7 @@ is in service.
 Everything that runs is a capsule. There are 152, each a directory with a `Capsule.mk` that names
 its service and its capability word. A capsule is compiled ahead of time, signed with Ed25519
 and ML-DSA-65, enrolled under the STARK policy root and shipped inside the kernel image or the
-image's store. At spawn the kernel checks the certificate, the manifest and the proof, then
+the store of the image. At spawn the kernel checks the certificate, the manifest and the proof, then
 installs the capabilities from the manifest.
 
 ![Capsule admission: certificate, manifest, STARK gate, start](docs/media/diagram-capsule-admission.svg)
@@ -296,14 +296,14 @@ asked for. Every capsule is listed with its service and decoded word in
 <details>
 <summary><strong>Privacy</strong>: an amnesic machine and a network you choose</summary>
 
-The machine forgets because it has almost nothing to remember with. The kernel's file tree
+The machine forgets because it has almost nothing to remember with. The kernel file tree
 lives in RAM. Every boot is amnesic: nothing reaches a disk unless the person chose to install
-in first-boot setup, and then only the installer and the system's own store may touch a disk's
+in first-boot setup, and then only the installer and the store of the system may touch a disk
 raw sectors. At shutdown the kernel stops every device, then wipes live device buffers, every
-process's memory, the kernel stacks, the filesystem caches and the keys. That wipe sits on the
+the memory of the process, the kernel stacks, the filesystem caches and the keys. That wipe sits on the
 one path that powers the machine off, and Lean proves no reachable state reaches off without it.
 
-A program's traffic leaves by the network the person chose:
+The traffic leaves of a program by the network the person chose:
 
 - Nym mixnet, the default. Each packet is a Sphinx packet across three mix layers to an exit
  gateway, with single-use reply blocks for the way back.
@@ -313,17 +313,17 @@ A program's traffic leaves by the network the person chose:
 When the chosen network is down, the browser, the terminal, the wallet and the Linux guests
 send nothing another way. Network cards transmit from a new locally administered address every
 boot. The private model runs without the network, and its files come only through the
-installer's checked fetch.
+the checked fetch of installer.
 
 Some traffic does not follow the choice. The Nym and Tor capsules fetch their directories
 and build their paths from boot on every image that carries them, so a machine set to Direct
-still shows Nym and Tor traffic on its local network. Programs built on the toolchain's Rust
-std connect direct. The TPM's counter keeps a count of boots. These and the other gaps are listed
+still shows Nym and Tor traffic on its local network. Programs built on the toolchain Rust
+std connect direct. The counter of the TPM keeps a count of boots. These and the other gaps are listed
 on the privacy page.
 
-![How a program's traffic leaves the machine: Nym, Tor or direct, through net.socks5](docs/media/diagram-network-routes.svg)
+![How the traffic of a program leaves the machine: Nym, Tor or direct, through net.socks5](docs/media/diagram-network-routes.svg)
 
-*Figure 7. How a program's traffic leaves the machine. Sources: [`docs/security/anonymity-transports.md`](docs/security/anonymity-transports.md).*
+*Figure 7. How the traffic of a program leaves the machine. Sources: [`docs/security/anonymity-transports.md`](docs/security/anonymity-transports.md).*
 
 The whole model, with what it does not cover, is in [privacy](docs/security/README.md),
 [the amnesic design](docs/security/protections-and-limits.md), [storage](docs/drivers/storage/README.md) and
@@ -418,8 +418,8 @@ On Windows, run the same two commands inside WSL2, or open the repository in its
 (`.devcontainer/`), which has Nix already.
 
 The toolchain, every crate and every C source are pinned by hash, and the build runs offline in
-Nix's sandbox. `make` ends with a receipt: every artifact by sha256, the toolchain and every
-pinned input, the kernel's own bytes held to the profile's promises, and `REPRODUCED` when the
+The sandbox of Nix. `make` ends with a receipt: every artifact by sha256, the toolchain and every
+pinned input, the bytes of the kernel held to the promises of the profile, and `REPRODUCED` when the
 artifacts are byte for byte the ones in the committed `receipts/<profile>.json`. Those artifacts
 are unsigned, and no build ever needs a key. Enrolling and signing take keys only the release
 holder has:
@@ -433,11 +433,11 @@ A build is one of the profiles below, set in `nonos.toml` or as `PROFILE=airgapp
 
 | profile | for | what it adds or takes away |
 |---|---|---|
-| standard | a person's own machine | every driver, the desktop, first-boot setup and the installer; no capsule writes to a serial console |
+| standard | the machine of a person | every driver, the desktop, first-boot setup and the installer; no capsule writes to a serial console |
 | hardened | a machine that may be seized | standard, with Secure Boot and a TPM required at boot |
 | airgapped | keys that must never touch a network | hardened, with no network driver, stack or online program compiled in |
 | qemu | trying NONOS in a virtual machine | the desktop, without the drivers only real hardware has |
-| dev | working on NONOS | the loader's development policy; never sealed for release |
+| dev | working on NONOS | the development policy of the loader; never sealed for release |
 | selftest | the self-test | dev, with a capsule that tries what an attacker would at boot ([docs/security/self-test.md](docs/security/self-test.md)) |
 | core | kernel work | the microkernel and its base capsules, no desktop |
 
@@ -451,7 +451,7 @@ guide, from installing Nix on each platform to an installed disk.
 
 The release notes say what works, what does not, and how each line was shown:
 
-- [Known issues](docs/release/0.9.3-known-issues.md): a Linux app's home lives in memory and is gone at power off, creating a wallet on a machine with no TPM makes the keyring restart, SimpleX's desktop window is not in this release, and some programs listed in the Marketplace have not been booted.
+- [Known issues](docs/release/0.9.3-known-issues.md): a Linux app home lives in memory and is gone at power off, creating a wallet on a machine with no TPM makes the keyring restart, the desktop window of SimpleX is not in this release, and some programs listed in the Marketplace have not been booted.
 - [Security limits](docs/release/0.9.3-security-limits.md): on a machine whose firmware left VT-d or AMD-Vi off, a Standard boot goes on with device DMA unconfined and says so on its `[IOMMU]` line.
 - [Supported hardware](docs/release/0.9.3-supported-hardware.md): what has run on real silicon and what has run only in its host model.
 - [Upgrade notes](docs/release/0.9.3-upgrade-notes.md): moving an installed system to 0.9.3.

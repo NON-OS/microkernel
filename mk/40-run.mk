@@ -9,7 +9,7 @@
 # two goals on one command line. MAKEFLAGS carries -j unconditionally
 # (mk/00-config.mk), so in either shape make is free to start the pack chain
 # while the kernel is still compiling, and the ESP ships the link before this
-# one. The boot then reports the previous build's behaviour and the reader
+# one. The boot then reports the previous build behaviour and the reader
 # attributes it to the tree in front of them, which is worse than a failure
 # because it passes. Two sub-makes is the only construction that orders them,
 # and nonos-mk-esp checks the result.
@@ -25,8 +25,8 @@ endef
 # nonos-mk-run, nonos-mk-run-serial and nonos-mk-run-serial-log add them.
 # tools/nonos_qemu/lane_disks.py and lane_devices.py hold the lanes, so make and
 # `nix run .#qemu -- --lane` boot the same machine. A nic= lane takes the
-# virtio NIC's place, vmware-svga the virtio GPU's, and tpm-tis tpm-crb's
-# (nonos-mk-run's TPM). A new lane is a line there, not here.
+# virtio the place of NIC, vmware-svga the virtio those of GPU, and tpm-tis tpm-crb
+# (nonos-mk-run TPM). A new lane is a line there, not here.
 QEMU_LANES ?=
 QEMU_LANE_DIR := $(TARGET_DIR)/lanes
 nonos_lanes = $(NONOS_PYTHON) tools/nonos-qemu-lanes $(1) --dir "$(QEMU_LANE_DIR)" \
@@ -66,7 +66,7 @@ $(QEMU_BLK_IMG):
 QEMU_BLK_STORE_STAMP := $(QEMU_BLK_IMG).store.stamp
 
 # The image carries no sample films: they were taken out of the tree. The
-# store's media group stays, empty, so the seal and make declare the same
+# the media group of the store stays, empty, so the seal and make declare the same
 # store (tools/nix/store.json).
 NONOS_STORE_MEDIA_ENTRIES :=
 
@@ -105,7 +105,7 @@ NONOS_STORE_DEV_ENTRIES := \
 		--entry /capsules/attack.manifest.bin=$(attack_MANIFEST) \
 		--entry /capsules/attack.zk_trailer.bin=$(attack_ATTESTATION)
 
-# CPython's standard library and the files getpath looks for under its /usr
+# CPython standard library and the files getpath looks for under its /usr
 # prefix (userland/capsule_cpython), from the build beside the interpreter.
 NONOS_STORE_DEMO_ENTRIES += \
 		--entry /usr/lib/python314.zip=target/upstream-cpython/lib/python314.zip \
@@ -113,9 +113,9 @@ NONOS_STORE_DEMO_ENTRIES += \
 		--entry /usr/lib/python3.14/lib-dynload/README=target/upstream-cpython/lib/python3.14/lib-dynload/README \
 		--entry /usr/lib/python3.14/build-details.json=target/upstream-cpython/lib/python3.14/build-details.json
 
-# CPython's test suite, one zip, and nonos_regrtest.py, which unpacks it under
+# The test suite of CPython, one zip, and nonos_regrtest.py, which unpacks it under
 # /tmp and runs it a module at a time (userland/nonos_cpython). Some 10 MiB
-# the desktop has no use for: the seal packs it only when nonos.toml's [store]
+# the desktop has no use for: the seal packs it only when nonos.toml [store]
 # asks for cpython_tests, and the QEMU disk only with NONOS_CPYTHON_TESTS=1.
 NONOS_STORE_CPYTHON_TEST_ENTRIES := \
 		--entry /usr/lib/python314-tests.zip=target/upstream-cpython/lib/python314-tests.zip \
@@ -123,7 +123,7 @@ NONOS_STORE_CPYTHON_TEST_ENTRIES := \
 		--entry /usr/lib/python3.14/site-packages/nonos-regrtest.pth=target/upstream-cpython/lib/nonos-regrtest.pth
 
 # The wallpaper collection: every wallpaper, end to end, in
-# nonos-data/wallpapers/catalog.txt's order. vfs streams it from the disk and
+# nonos-data/wallpapers/catalog.txt order. vfs streams it from the disk and
 # never loads it (nonos_disk_map STREAMED_PREFIX); the wallpaper catalog reads
 # only the wallpapers kept at setup out of it, each held to its pinned SHA-256.
 NONOS_WALLPAPER_COLLECTION := $(TARGET_DIR)/wallpapers/collection
@@ -132,7 +132,7 @@ $(NONOS_WALLPAPER_COLLECTION): tools/nonos-wallpaper-pack nonos-data/wallpapers/
 		$(wildcard nonos-data/wallpapers/*.jpg)
 	@$(NONOS_PYTHON) tools/nonos-wallpaper-pack pack $@
 
-# Every store a NONOS disk carries, the QEMU disk's and the stick's: the demo
+# Every store a NONOS disk carries, the QEMU disk and those of the stick: the demo
 # capsules, the sample films, the Linux userland, and the test guests when
 # NONOS_LINUX_GUESTS=1.
 NONOS_STORE_DEPS := $(std-proof_ARTIFACTS) $(gui_demo_ARTIFACTS) $(game_2048_ARTIFACTS) \
@@ -415,8 +415,8 @@ nonos-mk-static: nonos-mk-check-caps nonos-mk-check-assumptions
 	@./nonos-ci/run-static-checks.sh
 	@$(NONOS_PYTHON) nonos-ci/check-capsule-targets.py
 
-# Ring 0's size against its budget, from the kernel the last build produced.
-# Run after `nonos-mk-capsules`; TCB_BUDGET picks another profile's file.
+# The size of Ring 0 against its budget, from the kernel the last build produced.
+# Run after `nonos-mk-capsules`; TCB_BUDGET picks the file of another profile.
 TCB_BUDGET ?= nonos-ci/baselines/tcb-x86_64-capsules.txt
 .PHONY: nonos-mk-tcb
 nonos-mk-tcb:

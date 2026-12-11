@@ -1,11 +1,11 @@
 # nonos-proof-verify
 
-The proof verifier anyone can run. It checks a kernel's, a loader's or a
-capsule's v4 attestation trailer against a policy root the way the gates
+The proof verifier anyone can run. It checks those of a kernel, a loader or a
+the v4 attestation trailer of capsule against a policy root the way the gates
 check it: a strict parse, the Merkle path folded by `nonos-attest-path`, then
 the STARK proof of the same slot verified by `nox_verify`. The context comes
 from the image itself. `nonos-stark-enroll` re-checks every trailer it writes
-with this crate's `check_v4`, so enrolling and verifying share one check.
+with this crate `check_v4`, so enrolling and verifying share one check.
 
 ```sh
 cargo build --release
@@ -16,9 +16,9 @@ target/release/nonos-proof-verify transcript \
 
 | Command | Checks |
 |---|---|
-| `capsule --root R --image ELF --caps HEX TRAILER...` | the spawn gate's check |
-| `kernel --root R --image IMAGE TRAILER...` | the loader's check of the kernel |
-| `bootloader --root R --image EFI TRAILER...` | the kernel's check of its loader (Authenticode) |
+| `capsule --root R --image ELF --caps HEX TRAILER...` | the check of the spawn gate |
+| `kernel --root R --image IMAGE TRAILER...` | the loader check of the kernel |
+| `bootloader --root R --image EFI TRAILER...` | the kernel check of its loader (Authenticode) |
 | `transcript FILE [--root R] TRAILER...` | the root rebuilt from its transcript, each trailer in the slot it opens |
 
 Options: `--json` (the v1 report), `--allow-dev` (accept path-only
@@ -34,7 +34,7 @@ The full page, with the codes and the JSON schema, is
 ## In a browser
 
 `wasm/` compiles this crate to a WebAssembly module with no imports and no
-bindings. It runs the command line's own `cli` over files the page hands it,
+bindings. It runs the `cli` of the command line over files the page hands it,
 so for the same arguments and files it prints the same report and exit code.
 `web/` is the page: pick the files, and it shows the verdict, the root, each
 trailer, the v1 JSON and the equivalent command. Nothing leaves the tab.
@@ -47,9 +47,9 @@ node web/smoke.mjs wasm/target/wasm32-unknown-unknown/release/nonos_proof_verify
   target/release/nonos-proof-verify
 ```
 
-`web/smoke.mjs` drives the module through the page's own loader. It checks
-every committed capsule trailer, the fixture's cases and flipped trailers,
-and compares each report byte for byte with the command line's.
+`web/smoke.mjs` drives the module through the loader of the page. It checks
+every committed capsule trailer, the fixture cases and flipped trailers,
+and compares each report byte for byte with those of the command line.
 
 ## Verification
 

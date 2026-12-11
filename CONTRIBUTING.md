@@ -19,8 +19,8 @@ The same two commands on every machine:
 | anywhere with Docker | open the repository in the devcontainer (`.devcontainer/`, VS Code or Codespaces); Nix is already there |
 
 Nothing else comes from your machine. The toolchain, every crate and every C source are pinned by
-hash, and the build runs offline in Nix's sandbox, so your artifacts have the same hashes as
-everyone else's. `nix develop` gives you the same tools for work by hand. `make help` lists the
+hash, and the build runs offline in the sandbox of Nix, so your artifacts have the same hashes as
+everyone else. `nix develop` gives you the same tools for work by hand. `make help` lists the
 short forms.
 
 [`docs/build/`](docs/build/README.md) is the guide, one page per step: installing Nix on each

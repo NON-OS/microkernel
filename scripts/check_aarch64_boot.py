@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Boot the aarch64 kernel under QEMU virt and hold its serial log to one cell's claims.
+"""Boot the aarch64 kernel under QEMU virt and hold its serial log to the claims of one cell.
 
 core               the core profile reaches its named markers in order, and no
                    trap, refusal or panic line appears on the way
@@ -34,20 +34,20 @@ high-ram           the core image entered at EL2 the way m1n1 enters it on
                    kernel must still move to TTBR1 and map its sections as
                    declared, which below 4 GiB alone it used to
 esp                the ESP nonos-mk-arm-esp lays out, booted by edk2 rather than
-                   -kernel: the kernel says it took the NONOS loader's handoff
+                   -kernel: the kernel says it took the NONOS loader handoff
                    with its signature verified, then reaches the core markers,
                    and neither loader nor kernel prints a fatal line
 esp-userspace      the same ESP built with a scratch device policy key, so it
-                   also carries the loader's trailer and a boot-root record the
+                   also carries the loader trailer and a boot-root record the
                    kernel trusts: the kernel admits the loader, enters
-                   userspace and spawns init's capsules, with no trap, refusal,
+                   userspace and the capsules of spawns init, with no trap, refusal,
                    fatal line or stop at the check of the loader on the way
 trap-stack-overflow built with nonos-trap-proof-stack-overflow, on four CPUs:
                    CPU 1 recurses until its stack runs out, then the boot CPU,
-                   whose stack is the one below CPU 1's in the stack window,
+                   whose stack is the one below CPU 1 in the stack window,
                    says it came through and does the same. Exactly two [TRAP]
-                   lines, CPU 1's then CPU 0's, each a kernel stack overflow on
-                   that CPU's own window stack, a same-EL data abort with a
+                   lines, CPU 1 then those of CPU 0, each a kernel stack overflow on
+                   that the window stack of CPU, a same-EL data abort with a
                    translation fault on a write, and a fault address and SP in
                    the unmapped half below that stack
 trap-thread-stack  built with nonos-trap-proof-thread-stack: once the frame
@@ -58,33 +58,33 @@ trap-thread-stack  built with nonos-trap-proof-thread-stack: once the frame
                    stack overflow on that second stack with its fault address
                    and SP in the unmapped half below it
 proof-timer-fiq    built with nonos-proof-timer-fiq, on four CPUs: each moves
-                   the timer's PPI to Group 0, which a GICv3 signals as an FIQ,
+                   the PPI of the timer to Group 0, which a GICv3 signals as an FIQ,
                    and says so; CPUs 1 to 3, idle once up, each take a hundred
                    ticks through the FIQ vectors. The boot CPU stops at the
                    check of the loader, masked, as in the core cell, whose
                    markers it must reach, with no trap or panic on the way
-esp-capsules       esp-userspace with init's capsules built in (ARM_CAPSULES):
-                   the kernel verifies each one's signature and spawns it, and
+esp-capsules       esp-userspace with the capsules of the init built in (ARM_CAPSULES):
+                   the kernel verifies the signature of each one and spawns it, and
                    says so for ramfs, keyring, entropy, crypto and vfs in turn;
                    none is reported not built in, and no stack runs out. Built
                    with capsule-serial-debug, init then runs proof_io, which
-                   must pass the syscall boundary's proof
-apple-aic          the core image with virt's GIC node swapped for an AIC3 node
-                   as Apple's M3 and later name theirs, under a SoC name the
-                   bindings do not list, and virt's ECAM host left out as an
+                   must pass the syscall boundary proof
+apple-aic          the core image with the GIC node of the virt swapped for an AIC3 node
+                   as Apple M3 and later name theirs, under a SoC name the
+                   bindings do not list, and the ECAM host of the virt left out as an
                    Apple tree has none: the kernel finds the AIC by its
                    fallback name and says which revision and windows it found,
-                   moves to TTBR1 with them mapped, reads the AIC's capability
-                   registers and refuses what it reads there, virt's GIC
-                   distributor, as no AIC's counts, with no trap on the way
-uboot-userspace    the esp-userspace ESP booted by U-Boot's UEFI rather than
-                   edk2's, which is what runs after m1n1 on Apple silicon: U-Boot
+                   moves to TTBR1 with them mapped, reads the AIC capability
+                   registers and refuses what it reads there, virt GIC
+                   distributor, as the counts of no AIC, with no trap on the way
+uboot-userspace    the esp-userspace ESP booted by the UEFI of U-Boot rather than
+                   those of edk2, which is what runs after m1n1 on Apple silicon: U-Boot
                    says it started before anything else, and the boot then makes
                    every claim esp-userspace makes
 
 QEMU boots the arm64 Image made from the ELF (arm64_image.py), as real
 loaders do, with its device tree in x0. The kernel is a static PIE that
-relocates itself, and an ELF of type ET_DYN is not a form every QEMU's ELF
+relocates itself, and an ELF of type ET_DYN is not a form every QEMU ELF
 loader takes. virt places the Image at RAM base 0x4000_0000 plus text_offset
 0x8_0000, which is the link address, so the ELR a trap reports is read
 against the ELF unchanged.
@@ -114,7 +114,7 @@ QEMU_FLAGS = ["-M", "virt,gic-version=3", "-cpu", "max", "-m", "512", "-nographi
               "-serial", "mon:stdio", "-device", "virtio-rng-pci"]
 SETTLE_SECS = 3.0
 
-# A boot without a NONOS loader has no evidence for the kernel's check of the
+# A boot without a NONOS loader has no evidence for the kernel check of the
 # bootloader, so it must stop there, never start userspace (C-50).
 STOP = "[ERROR] bootloader not admitted by the kernel's check; stopping"
 CORE_MARKERS = ["[KSEC] 4/4 sections mapped as declared", "[NONOS] Core ready",
@@ -123,7 +123,7 @@ NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC",
          "[UKERNEL] Entering userspace", "[INIT] Starting"]
 
 # Booted through the NONOS loader under edk2, the kernel must say it took the
-# loader's handoff with its signature verified before anything core prints,
+# the handoff of the loader with its signature verified before anything core prints,
 # and the loader must not have stopped on a fatal error first.
 HANDOFF = "[BOOT] NONOS loader handoff taken: kernel verified=1"
 ESP_MARKERS = [HANDOFF] + CORE_MARKERS
@@ -136,18 +136,18 @@ USER_MARKERS = [HANDOFF, "[KSEC] 4/4 sections mapped as declared", "[NONOS] Core
                 "[UKERNEL] Entering userspace", "[INIT] Starting", USER_DONE]
 USER_NEVER = ["[TRAP]", "KERNEL FATAL TRAP", "[BOOT] refused", "KERNEL PANIC", "[FATAL]",
               "bootloader refused", STOP]
-# init's capsules, in the order init starts them (src/userspace/init).
+# the capsules of the init, in the order init starts them (src/userspace/init).
 CAPSULES_SPAWNED = [f"[{name}] capsule spawned" for name in ("RAMFS", "KEYRING", "ENTROPY", "CRYPTO", "VFS")]
 # proof_io, which init starts last in an image with capsule-serial-debug:
-# a clock read in a loop, then the syscall boundary's refusals
+# a clock read in a loop, then the syscall boundary refusals
 # (userland/capsule_proof_io).
 SYSCALL_PROOF = "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer invalid-size retired-enosys"
 CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF]
 CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL"]
-# virt's GIC node rewritten as an AIC3 at the same address, with the register
-# windows Linux's apple,aic2 binding gives AIC2 and AIC3: core, then the event
+# the GIC node of the virt rewritten as an AIC3 at the same address, with the register
+# windows Linux apple,aic2 binding gives AIC2 and AIC3: core, then the event
 # register. The SoC name is one the bindings do not list, so only the
-# fallback can match. The node keeps the GIC's phandle, so every
+# fallback can match. The node keeps the phandle of the GIC, so every
 # interrupt-parent in the tree now names it.
 AIC_BASE = 0x800_0000
 AIC_CORE_SIZE = 0xC000
@@ -156,22 +156,22 @@ AIC_COMPATIBLE = ("apple,t8142-aic3", "apple,t8122-aic3")
 AIC_LINE = (f"[DT] Apple AIC3 core=0x{AIC_BASE:016X}+0x{AIC_CORE_SIZE:016X} "
             f"event=0x{AIC_EVENT:016X}+0x{4:016X} interrupt-cells=3")
 # The kernel takes the AIC, maps its windows and reads its capability
-# registers. What it reads there is virt's GIC distributor, whose INFO3 slot
+# registers. What it reads there is the GIC distributor of the virt, whose INFO3 slot
 # (GICD_TYPER2) is zero, so it must refuse the counts, never bring an AIC up
 # on them, and never fault on the way.
 AIC_PROBED = ("[BOOT] refused: interrupt controller: "
               "the Apple AIC reports interrupt counts this kernel does not accept")
 AIC_MARKERS = ["[NONOS] dtb at", AIC_LINE, "[MMU] the kernel runs from TTBR1", AIC_PROBED]
-# The refusal is the claim here, so it leaves NEVER's refusal out; any other
+# The refusal is the claim here, so it leaves the refusal of NEVER out; any other
 # refusal still fails the cell, having no AIC_PROBED in it.
 AIC_NEVER = [n for n in NEVER if n != "[BOOT] refused"] + [
     "[NONOS] Core ready", "names no GIC", "does not drive yet", "[AIC] AIC3 up"]
-# U-Boot's banner, which it prints before it looks for anything to boot. edk2
-# never prints it, so a boot that has it was U-Boot's. The ESP and the claims
-# are esp-userspace's, as is what ends the run.
+# U-Boot banner, which it prints before it looks for anything to boot. edk2
+# never prints it, so a boot that has it was that of U-Boot. The ESP and the claims
+# are those of esp-userspace, as is what ends the run.
 UBOOT = "U-Boot 20"
 UBOOT_MARKERS = [UBOOT] + USER_MARKERS
-# Apple's RAM starts above 4 GiB and m1n1 loads the kernel there. virt's RAM
+# Apple RAM starts above 4 GiB and m1n1 loads the kernel there. virt RAM
 # starts at 1 GiB, so the high-ram cell boots with 8 GiB, a device tree that
 # declares only the part from 4 GiB, and a stub at the reset vector that does
 # what m1n1 does: enter the Image at EL2, MMU off, x0 the tree.
@@ -181,15 +181,15 @@ HIGH_DTB = 0x1_0800_0000
 HIGH_DTB_LINE = f"[NONOS] dtb at 0x{HIGH_DTB:016X}"
 HIGH_MARKERS = [HIGH_DTB_LINE, "[MMU] the kernel runs from TTBR1"] + CORE_MARKERS
 HIGH_NEVER = NEVER + ["high alias incomplete", "W^X not held"]
-# virt's memory node for HIGH_RAM_MIB, <0 0x40000000 2 0>, and the same RAM
+# the memory node of the virt for HIGH_RAM_MIB, <0 0x40000000 2 0>, and the same RAM
 # from 4 GiB up, <1 0 1 0x40000000>: one cell pair each, so the tree keeps
 # its size and the property is rewritten in place.
 VIRT_MEM_REG = bytes.fromhex("00000000400000000000000200000000")
 HIGH_MEM_REG = bytes.fromhex("00000001000000000000000140000000")
 
-# Apple's M3 and later start RAM at 1 TiB (an M5's device tree gives
+# Apple M3 and later start RAM at 1 TiB (the device tree of an M5 gives
 # dram-base 0x100_0000_0000), past the 512 GiB one level 0 entry spans.
-# virt's RAM starts at 1 GiB, so the tera-ram cell gives QEMU enough to reach
+# the RAM starts of the virt at 1 GiB, so the tera-ram cell gives QEMU enough to reach
 # past 1 TiB, backed by a sparse file so none of it is allocated until
 # touched, and declares only TERA_RAM_SIZE of it from TERA_RAM_BASE. The
 # Image and the tree go inside that, entered at EL2 by the high-ram stub.
@@ -201,7 +201,7 @@ TERA_DTB = TERA_RAM_BASE + 0x800_0000
 TERA_DTB_LINE = f"[NONOS] dtb at 0x{TERA_DTB:016X}"
 TERA_MARKERS = [TERA_DTB_LINE, "[MMU] the kernel runs from TTBR1"] + CORE_MARKERS
 TERA_NEVER = HIGH_NEVER + ["out of level 2 tables", "not identity mapped"]
-# virt's memory node for TERA_QEMU_GIB from 1 GiB, <0 0x40000000 0x104 0>,
+# the memory node of the virt for TERA_QEMU_GIB from 1 GiB, <0 0x40000000 0x104 0>,
 # and TERA_RAM_SIZE from 1 TiB, <0x100 0 2 0>, rewritten in place.
 TERA_VIRT_MEM_REG = bytes.fromhex("0000000040000000" "0000010400000000")
 TERA_MEM_REG = bytes.fromhex("0000010000000000" "0000000200000000")
@@ -218,7 +218,7 @@ SPSR_M_EL1T = 0b0100
 
 ABORT_LINE = re.compile(rf"^\[TRAP\] KERNEL FATAL TRAP: Page Fault esr={HEX} elr={HEX} sp={HEX} origin=EL1$")
 ABORT_DETAIL = "[TRAP] far=0x0000400000000000 read not-present EL1"
-# The virt timer's EL1 physical PPI (src/arch/aarch64/timer/preemption).
+# The EL1 physical PPI of the virt timer (src/arch/aarch64/timer/preemption).
 FIQ_MOVED = [f"[FIQ-PROOF] cpu={cpu} tick intid=30 in Group 0" for cpu in range(4)]
 FIQ_TOOK = [f"[FIQ-PROOF] cpu={cpu} took 100 ticks as FIQ" for cpu in (1, 2, 3)]
 EC_DATA_ABORT_SAME = 0x25
@@ -228,7 +228,7 @@ WNR = 1 << 6
 OVERFLOW_LINE = re.compile(rf"^\[TRAP\] kernel stack overflow cpu=(\d+) stack={HEX}\.\.{HEX} "
                            rf"esr={HEX} far={HEX} elr={HEX} spsr={HEX} sp={HEX}$")
 OVERFLOW_THROUGH = "[TRAP-PROOF] cpu=1 stopped; the boot CPU's stack came through"
-# src/arch/aarch64/mmu/stack_window.rs: CPU n's stack is the lower half of
+# src/arch/aarch64/mmu/stack_window.rs: CPU n stack is the lower half of
 # slot n + 1, and the half below it is never mapped.
 STACK_WINDOW = 0xFFFF_FE80_0000_0000
 STACK_SLOT = 0x1_0000
@@ -243,7 +243,7 @@ THREAD_FREED = re.compile(r"^\[TRAP-PROOF\] stack a held 0x([0-9A-F]{16}) 0x([0-
                           r"freed=(\d) translates=(\d) in use=(\d+)$")
 
 
-# The kernel's TTBR1 alias of its image: KERNEL_SPACE_START plus the link
+# The kernel TTBR1 alias of its image: KERNEL_SPACE_START plus the link
 # address (src/arch/aarch64/mmu/geometry.rs), where it runs once `move_high`
 # has moved it and said so on the console (src/arch/aarch64/boot/high.rs).
 KERNEL_HIGH = 0xFFFF_8000_0000_0000
@@ -251,7 +251,7 @@ RUNS_HIGH = "[MMU] the kernel runs from TTBR1"
 
 
 def image_address(lines, addr):
-    """The link address an ELR names: itself, or its TTBR1 alias's, once the
+    """The link address an ELR names: itself, or those of its TTBR1 alias, once the
     log says the kernel moved there. Before that line a high ELR is no
     address of the image."""
     if addr >= KERNEL_HIGH and RUNS_HIGH in lines:
@@ -311,7 +311,7 @@ def judge_aic(lines, elf):
 
 
 def judge_uboot(lines, elf):
-    """U-Boot's banner as a line of its own, then esp-userspace's claims."""
+    """U-Boot banner as a line of its own, then the claims of esp-userspace."""
     failed = judge_core(lines, elf, UBOOT_MARKERS, USER_NEVER)
     if not any(line.startswith(UBOOT) for line in lines):
         failed.append(f"no line starts with U-Boot's banner, {UBOOT!r}")
@@ -478,7 +478,7 @@ CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", 
 
 
 def kernel_args(elf, cell):
-    """QEMU's -kernel on the ELF's Image, as virt places it at the link address."""
+    """The -kernel of QEMU on the Image of the ELF, as virt places it at the link address."""
     img = image(elf)
     if text_offset(img) != 0x8_0000:
         raise ValueError(f"text_offset {text_offset(img):#x}: ELR would not match the ELF")
@@ -497,8 +497,8 @@ def mov64(rd, value, op=0xD2800000):
 
 
 def m1n1_stub(dtb, entry):
-    """x0 = dtb, x1-x3 = 0, branch to entry: the arm64 boot protocol's state,
-    at EL2 with the MMU off, as QEMU's reset leaves it for -bios."""
+    """x0 = dtb, x1-x3 = 0, branch to entry: the state of the arm64 boot protocol,
+    at EL2 with the MMU off, as the reset of QEMU leaves it for -bios."""
     orr_zero = [0xAA1F03E0 | rd for rd in (1, 2, 3)]
     words = mov64(0, dtb) + orr_zero + mov64(4, entry) + [0xD61F0080]
     return b"".join(w.to_bytes(4, "little") for w in words)
@@ -552,7 +552,7 @@ def tera_args(qemu, elf):
 
 
 def aic_args(qemu, elf):
-    """The core image with virt's own tree, its GIC node made an AIC3."""
+    """The core image with the tree of the virt, its GIC node made an AIC3."""
     tmp = Path(tempfile.mkdtemp())
     stock = tmp / "virt.dtb"
     subprocess.run([qemu, "-M", f"{QEMU_FLAGS[1]},dumpdtb={stock}", *QEMU_FLAGS[2:]],
@@ -570,8 +570,8 @@ def aic_args(qemu, elf):
                  ("reg", fdt_tree.cells(0, AIC_BASE, 0, AIC_CORE_SIZE, 0, AIC_EVENT, 0, 4)),
                  ("reg-names", fdt_tree.strings("core", "event"))]
     gic.children = []
-    # virt's generic ECAM host routes its INTx to the GIC this replaced. An
-    # Apple machine's PCIe is apple,pcie, a host the kernel does not parse,
+    # the generic ECAM host of the virt routes its INTx to the GIC this replaced. An
+    # The PCIe of Apple machine is apple,pcie, a host the kernel does not parse,
     # so its tree has no such routes for the kernel to refuse.
     pcie = [n for n in root.children if "pci-host-ecam-generic" in fdt_tree.compatible(n)]
     if len(pcie) != 1:
@@ -583,7 +583,7 @@ def aic_args(qemu, elf):
 
 def esp_args(esp, firmware, varstore):
     """edk2 booting the ESP, with acpi=off so it publishes the device tree the
-    loader needs. The variable store is a copy, never the firmware's file."""
+    loader needs. The variable store is a copy, never the file of the firmware."""
     vars_copy = Path(tempfile.mkdtemp()) / "vars.fd"
     vars_copy.write_bytes(Path(varstore).read_bytes())
     flags = [f if f != "virt,gic-version=3" else "virt,gic-version=3,acpi=off" for f in QEMU_FLAGS]
@@ -595,7 +595,7 @@ def esp_args(esp, firmware, varstore):
 
 
 def uboot_args(esp, uboot):
-    """U-Boot's qemu_arm64 build as the firmware, finding the ESP on a
+    """U-Boot qemu_arm64 build as the firmware, finding the ESP on a
     virtio disk as its distro boot does, with no variable store: U-Boot keeps
     none on virt. The machine is the one esp_args boots."""
     flags = [f if f != "512" else "1024" for f in QEMU_FLAGS]
@@ -657,8 +657,8 @@ def self_test():
         "esr=0x0000000096000047 far=0xFFFFFE800000FFA0 elr=0xFFFF8000400E9820 "
         "spsr=0x0000000000400005 sp=0xFFFFFE800000FFB0",
     ]
-    # What the boot printed with the vectors' stack check taken out: CPU 1's
-    # fault walked through the guard into the boot CPU's stack.
+    # What the boot printed with the vectors' stack check taken out: CPU 1
+    # fault walked through the guard into the boot the stack of CPU.
     unchecked_overflow = [
         "[TRAP-PROOF] cpu=1 recursing from sp=0xFFFFFE8000027DA0",
         "[TRAP] KERNEL FATAL TRAP: Arithmetic esr=0x0000000096000047 elr=0xFFFF8000400E7FEC "

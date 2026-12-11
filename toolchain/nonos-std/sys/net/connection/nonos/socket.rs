@@ -18,7 +18,7 @@
 // through: `TcpStream`, `TcpListener` and `UdpSocket` each hold a `Socket`,
 // and a `Socket` holds the `FileDesc` whose table slot maps back to the
 // net.sockets handle. Closing is RAII through the descriptor; the handle
-// itself is the table's single source of truth.
+// itself is the table single source of truth.
 
 use super::transport::{close, err};
 use crate::io;

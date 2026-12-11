@@ -9,7 +9,7 @@ agreeing everywhere.
 pub const LOG_ROUNDS: u32 = 5;        // 32 Poseidon rounds in the AIR hash
 pub const N_QUERIES: usize = 32;      // independent FRI queries
 pub const GRIND_BITS: u32 = 16;       // transcript proof-of-work
-pub const EXTRA_BLOWUP_BITS: u32 = 3; // blowup beyond the AIR's own
+pub const EXTRA_BLOWUP_BITS: u32 = 3; // blowup beyond the AIR
 ```
 
 ## Why one file matters more than four numbers
@@ -23,7 +23,7 @@ drift is the dangerous direction, and it is silent: a verifier that checks 16
 queries against a prover that ground 32 accepts everything it should, at half
 the soundness anyone reading the other copies believes the system has. One
 module, imported everywhere, turns that entire failure class into a compile
-error. The module's own doc comment says exactly this, because the reason is
+error. The doc comment of the module says exactly this, because the reason is
 more important than the values.
 
 Changing any value re-defines what every existing trailer verifies against.
@@ -32,7 +32,7 @@ every artifact must be re-enrolled.
 
 ## What each parameter buys
 
-**`LOG_ROUNDS = 5`.** The AIR's in-circuit hash is a width-8 Poseidon (distinct
+**`LOG_ROUNDS = 5`.** The AIR in-circuit hash is a width-8 Poseidon (distinct
 from the width-12 one the Merkle tree and FRI transcript use outside the
 circuit), run for `2^5 = 32` rounds, all of them full rounds. The published
 schedule for a Poseidon of this field and S-box shape is 8 full plus 22
@@ -56,11 +56,11 @@ work to any grinding attack on challenge selection for the cost of a fraction
 of a second at proving time, and is free to verify.
 
 **`EXTRA_BLOWUP_BITS = 3`.** The evaluation domain is 8 times larger than the
-AIR's own minimum blowup, improving the proximity of the low-degree test per
+The minimum blowup of AIR, improving the proximity of the low-degree test per
 query. Larger blowup means larger proofs and slower proving; three extra bits
 is the chosen point on that curve.
 
-## The verifier's contract
+## The verifier contract
 
 `stark_verify_ext_blown_bound` takes `N_QUERIES`, `GRIND_BITS` and
 `EXTRA_BLOWUP_BITS` explicitly, and the AIR takes `LOG_ROUNDS` in two places

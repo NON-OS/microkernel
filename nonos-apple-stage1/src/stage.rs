@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The booting core's work, from the boot arguments to the kernel's tree
+//! The work of the booting core, from the boot arguments to the kernel tree
 //! and the check of the kernel the stage carries.
 //!
 //! The MMU is off throughout, so every address the tree and the arguments
 //! give is used as it is, and every access to device registers is ordered
-//! as written. Each step's outcome is kept in `STAGE1_STATUS`, so a stop is
+//! as written. The outcome of each step is kept in `STAGE1_STATUS`, so a stop is
 //! told by the last step reached: on a machine through the framebuffer
 //! once there is a console, under QEMU through semihosting (feature
 //! "semihosting").
@@ -49,15 +49,15 @@ pub enum Stop {
     BadMachine = 0x30,
     /// RAM the identity map cannot describe in whole gigabytes.
     BadMap = 0x35,
-    /// No room in the payload's RAM for the arena.
+    /// No room in the RAM of the payload for the arena.
     NoArena = 0x38,
     TreeTooLarge = 0x40,
-    /// Everything up to the kernel's tree is done, and no kernel is carried.
+    /// Everything up to the tree of the kernel is done, and no kernel is carried.
     NoKernel = 0x50,
     /// A kernel header whose image is empty, too long, or past what iBoot
     /// loaded.
     BadCarry = 0x51,
-    /// The kernel's image is not one the loader reads.
+    /// The image of the kernel is not one the loader reads.
     KernelImage = 0x52,
     /// The kernel is signed by someone the stage does not trust.
     KernelSigner = 0x53,
@@ -65,7 +65,7 @@ pub enum Stop {
     KernelSignature = 0x54,
     /// The kernel carries no self-attestation proof.
     KernelNoProof = 0x55,
-    /// The kernel's self-attestation does not hold against the enrolled root.
+    /// The kernel self-attestation does not hold against the enrolled root.
     KernelAttestation = 0x56,
     /// The admitted kernel is not one the loader places: not a
     /// self-relocating AArch64 ET_DYN linked low with an arm64 Image header,
@@ -84,7 +84,7 @@ static mut STAGE1_STATUS: u64 = 0;
 #[no_mangle]
 static mut STAGE1_STARTED: u64 = 0;
 
-/// The identity map's tables, page aligned as a table base must be.
+/// The tables of the identity map, page aligned as a table base must be.
 #[repr(C, align(4096))]
 struct Tables {
     l0: [u64; ENTRIES],
@@ -94,17 +94,17 @@ static mut TABLES: Tables = Tables { l0: [0; ENTRIES], l1: [[0; ENTRIES]; SLOTS]
 /// Where the console draws, so what it drew with caching on can be cleaned.
 static mut FB_BASE: u64 = 0;
 
-/// The arena's size: room for the kernel checks' proof and signature
+/// The size of the arena: room for the kernel checks' proof and signature
 /// work, many times what they were seen to need at once.
 const ARENA: u64 = 64 << 20;
 const FDT_LEN: usize = 64 * 1024;
-/// The kernel's tree, on the 8-byte boundary the arm64 boot protocol asks
+/// The tree of the kernel, on the 8-byte boundary the arm64 boot protocol asks
 /// of the tree passed in x0.
 #[repr(C, align(8))]
 struct Tree([u8; FDT_LEN]);
 static mut FDT: Tree = Tree([0; FDT_LEN]);
 static mut FDT_STRINGS: [u8; 4096] = [0; 4096];
-/// The length of the kernel's tree once written.
+/// The length of the tree of the kernel once written.
 #[no_mangle]
 static mut STAGE1_FDT_LEN: u64 = 0;
 
@@ -250,17 +250,17 @@ pub fn run(args_at: u64, base: u64) -> ! {
         c.dec(up);
         c.write(b"\n");
     }
-    // The linker's symbol for the end of the image, bss included.
+    // The symbol of the linker for the end of the image, bss included.
     let end = addr_of!(__image_end) as u64;
     // The kernel the stage carries, right after it in what iBoot loaded.
-    // SAFETY: iBoot loaded at least the header's room past the stage when
+    // SAFETY: iBoot loaded at least the room of the header past the stage when
     // it carries a kernel, and RAM goes on past the stage when it does not.
     let header = unsafe { &*(end as *const [u8; carry::HEADER_LEN as usize]) };
     let carried = match carry::find(end, header, args.top_of_kernel_data) {
         Ok(c) => c,
         Err(_) => stop(&mut con, Stop::BadCarry),
     };
-    // What the stage keeps reading: itself, then the kernel's image.
+    // What the stage keeps reading: itself, then the image of the kernel.
     let kept_end = match carried {
         Carried::Image { at, len } => at + len,
         Carried::Nothing => end,
@@ -299,7 +299,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
         fb,
     ];
     let ram_end = args.phys_base.saturating_add(args.mem_size);
-    // Room for the checks' work and for the stage's own copy of the image,
+    // Room for the checks' work and for the stage copy of the image,
     // which is the only copy checked and loaded (`copy_in`).
     let carried_len = match carried {
         Carried::Image { len, .. } => len,
@@ -329,7 +329,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
     #[cfg(feature = "semihosting")]
     crate::semihosting::dump(b"stage1-arena.bin\0", &arena.to_le_bytes());
     // A refusal stops inside `admit`; coming back means admitted. What is
-    // admitted is the stage's copy, never the bytes iBoot loaded, so
+    // admitted is the copy of the stage, never the bytes iBoot loaded, so
     // nothing can change between the check and the load.
     let admitted = match carried {
         Carried::Image { at, len } => {
@@ -345,7 +345,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
         Carried::Nothing => None,
     };
     let plan = Plan { reserved: (base, end - base), spin_table: addr_of!(STAGE1_SPIN) as u64 };
-    // SAFETY: only the booting core touches the tree's buffers.
+    // SAFETY: only the booting core touches the buffers of the tree.
     let written = unsafe {
         kernel_tree::write(&m, &plan, &mut (*addr_of_mut!(FDT)).0, &mut *addr_of_mut!(FDT_STRINGS))
     };
@@ -372,7 +372,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
         load(&mut con, kernel, args.top_of_kernel_data, args.phys_base, ram_end, &avoid)
     });
     // Caching off again before anything that runs with the MMU off reads
-    // what was written: the tree, the stage's own data, the screen, and the
+    // what was written: the tree, the data of the stage, the screen, and the
     // kernel (cleaned in `load`).
     cpu::clean(base, end);
     show(&con);
@@ -381,7 +381,7 @@ pub fn run(args_at: u64, base: u64) -> ! {
     status(4);
     let Some(entry) = entry else { stop(&mut con, Stop::NoKernel) };
     status(Stop::KernelEntering as u64);
-    // SAFETY: the MMU and caches are off; the kernel's image, its tree and
+    // SAFETY: the MMU and caches are off; the image of the kernel, its tree and
     // the spin table its secondaries wait on were cleaned to the point of
     // coherency with the MMU on; `entry` is inside the image `load` placed
     // and wrote, and the tree is the one written above.
@@ -420,7 +420,7 @@ unsafe fn scribble(at: u64, len: u64) {
     unsafe { core::ptr::write_bytes(at as *mut u8, 0xA5, len as usize) };
 }
 
-/// Place the admitted kernel by the loader's rules, write its segments and
+/// Place the admitted kernel by the rules of the loader, write its segments and
 /// zero what follows their file bytes, and clean it to the point of
 /// coherency. Stops when it cannot be placed. Returns the physical entry.
 fn load(
@@ -437,7 +437,7 @@ fn load(
     };
     cpu::invalidate(placed.block, placed.end);
     for (to, from, file, zero) in kernel_load::writes(&layout, &placed) {
-        // SAFETY: `read` held each segment's file bytes inside `kernel` and
+        // SAFETY: `read` held each segment file bytes inside `kernel` and
         // `place` put `[load, end)`, which holds every destination, inside
         // RAM and clear of everything the stage still uses; the map is on
         // and the block is RAM, mapped Normal.
@@ -475,7 +475,7 @@ fn load(
 
 /// Check the kernel as the loader does, signatures first, then its
 /// self-attestation, and stop at the first refusal. The checks run with
-/// caching on: ML-DSA's lock is an exclusive load and store, which Device
+/// caching on: The lock of ML-DSA is an exclusive load and store, which Device
 /// memory does not promise to keep.
 fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> &'a [u8] {
     let trust = Anchors {
@@ -531,19 +531,19 @@ fn admit<'a>(con: &mut Option<Console>, image: &'a [u8]) -> &'a [u8] {
     signed.kernel
 }
 
-/// How deep the booting core's stack has reached: it starts zeroed with
+/// How deep the stack of the booting core has reached: it starts zeroed with
 /// the rest of `.bss` and grows down, so the lowest byte not zero marks the
 /// deepest point. A frame that wrote only zeros there would hide, so this
 /// is a floor, not an exact figure.
 fn stack_used() -> usize {
-    // SAFETY: reading the booting core's own stack, below where it runs.
+    // SAFETY: reading the stack of the booting core, below where it runs.
     let stack = unsafe { &*addr_of!(STAGE1_STACKS[0]) };
     STACK - stack.iter().position(|b| *b != 0).unwrap_or(STACK)
 }
 
 /// Fill the core table, then start every core but this one and wait up to
 /// 100 ms for each to check in, as m1n1 waits. A core that does not is
-/// left; the kernel's roster counts what came up.
+/// left; the roster of the kernel counts what came up.
 fn start_cores(m: &Machine, base: u64) -> (u64, u64) {
     let cpus = m.cpus[..m.cpu_count].iter().flatten();
     for (i, cpu) in cpus.clone().enumerate().take(CORES) {
@@ -553,7 +553,7 @@ fn start_cores(m: &Machine, base: u64) -> (u64, u64) {
     dsb();
     let (mut started, mut up) = (0u64, 0u64);
     for (i, cpu) in cpus.enumerate().take(CORES).filter(|(_, c)| !c.boot) {
-        // SAFETY: the tree names the core's implementation registers.
+        // SAFETY: the tree names the implementation registers of the core.
         let rvbar = unsafe { read_volatile(cpu.impl_reg as *const u64) };
         let Ok(writes) = start::writes(m, cpu, base, rvbar) else { continue };
         for w in writes.into_iter().flatten() {

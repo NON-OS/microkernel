@@ -24,7 +24,7 @@ ignore = []
 
 [licenses]
 # Anything not in this list trips the licenses check. AGPL-3.0 is the
-# project's own; the rest are FOSS-compatible commodities accepted by
+# project; the rest are FOSS-compatible commodities accepted by
 # the audit team.
 allow = [
     "0BSD",                          # smoltcp 0.11.0, managed 0.8.0 (BSD Zero Clause; OSI-approved, public-domain-equivalent)

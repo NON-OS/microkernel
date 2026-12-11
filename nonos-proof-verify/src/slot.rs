@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Which slot a trailer opens. The path's direction bits, from the leaf up,
-//! are the slot's index, bit k at level k, the way `Tree::trailer` writes
+//! Which slot a trailer opens. The direction bits of the path, from the leaf up,
+//! are the index of the slot, bit k at level k, the way `Tree::trailer` writes
 //! them. This only says which transcript slot to build the context from; the
 //! check then decides, so a trailer that lies about its slot is refused.
 
@@ -25,7 +25,7 @@ use crate::check::DEPTH;
 
 const PATH_LEN: usize = 9 + DEPTH * 32 + DEPTH.div_ceil(8);
 
-/// What a trailer says it is: a v4 trailer's kind, or none for a development
+/// What a trailer says it is: the kind of a v4 trailer, or none for a development
 /// trailer (the path alone), and the slot its path opens.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Opens {

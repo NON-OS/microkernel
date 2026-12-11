@@ -16,7 +16,7 @@
 
 //! Writing a flattened device tree (Devicetree Specification v0.4, chapter
 //! 5) into a fixed buffer: the tree the first stage hands the NONOS kernel
-//! in place of Apple's.
+//! in place of those of Apple.
 //!
 //! The structure block is written as nodes and properties come, and the
 //! property names are gathered in a second, caller-supplied buffer, then
@@ -83,7 +83,7 @@ impl<'b> FdtWriter<'b> {
         Ok(())
     }
 
-    /// Open a node; the root's name is empty.
+    /// Open a node; the name of the root is empty.
     pub fn begin_node(&mut self, name: &str) -> Result<(), FdtWriteError> {
         if name.as_bytes().contains(&0) {
             return Err(FdtWriteError::Malformed);
@@ -185,7 +185,7 @@ impl<'b> FdtWriter<'b> {
     }
 
     /// Close the tree, copy the names after it and write the header. The
-    /// tree's length, which the header also gives.
+    /// the length of the tree, which the header also gives.
     pub fn finish(mut self) -> Result<usize, FdtWriteError> {
         if self.depth != 0 {
             return Err(FdtWriteError::Malformed);

@@ -1,6 +1,6 @@
 # nonos-mk
 
-The shared build machinery for NONOS capsules. The kernel repository's
+The shared build machinery for NONOS capsules. The kernel repository
 top-level Makefile includes one `Capsule.mk` per capsule, and each of
 those includes `capsule.mk` from here, which materializes the standard
 target set for that capsule: build, sign, verify, and key checks.
@@ -17,7 +17,7 @@ way. A capsule cannot opt out of verification by writing its own rules.
 ## Two trust modes
 
 The default mode is the signing flow: certificates and manifests are
-produced under the project's seeds and verified immediately after.
+produced under the seeds of the project and verified immediately after.
 
 Under `NONOS_TRUST_REUSE=1` nothing signs. The committed artifacts are
 asserted to exist, verified under the baked policy, and every freshly

@@ -2,7 +2,7 @@ ENTRY(_start)
 OUTPUT_ARCH(riscv)
 OUTPUT_FORMAT(elf64-littleriscv)
 
-/* riscv64 kernel image, linked at 0x80200000: QEMU virt's RAM base plus the
+/* riscv64 kernel image, linked at 0x80200000: QEMU virt RAM base plus the
  * 2 MiB the SBI firmware keeps. The section bounds below are what the boot
  * page tables map, each with its own rights. */
 

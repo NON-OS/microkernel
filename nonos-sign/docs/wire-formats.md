@@ -11,10 +11,10 @@ exactly its declared bytes.
 
 ## Schema 1: trust-anchor policy
 
-The root of the chain: the anchor's keys and the revocation state.
+The root of the chain: the anchor keys and the revocation state.
 It carries no signature, deliberately. A signature on the root would
-only chain to itself; the policy's integrity comes from being baked,
-into the kernel image, the bootloader's verification, and the
+only chain to itself; the integrity of the policy comes from being baked,
+into the kernel image, the bootloader verification, and the
 keystore ledger, so replacing it means replacing artifacts whose
 hashes are published and independently rebuilt.
 
@@ -31,7 +31,7 @@ hashes are published and independently rebuilt.
 
 ## Schema 2: NONOS-ID certificate
 
-A publisher's identity, signed by the trust anchor. The certificate is
+The identity of a publisher, signed by the trust anchor. The certificate is
 what bounds a publisher: which namespaces it may sign for and the
 capability ceiling nothing it signs may exceed.
 
@@ -44,7 +44,7 @@ capability ceiling nothing it signs may exceed.
 | allowed_caps_ceiling | u64 | the hard upper bound for every manifest under this cert |
 | metadata_len + metadata | u8 + bytes | ≤ 256, informational |
 | valid_from_ms, valid_until_ms | u64 ×2 | validity window |
-| trust_anchor_epoch | u64 | must match the policy's epoch |
+| trust_anchor_epoch | u64 | must match the epoch of the policy |
 | publisher_key_count | u8 | at most 4, at most 2 per algorithm |
 | publisher_keys[] | | per key: alg u8, key_id 16, pubkey_len u16, pubkey |
 | signature trailer | | trust-anchor signatures |
@@ -67,7 +67,7 @@ One capsule binary, bound to one certificate, signed by the publisher.
 | endpoints[] | | per endpoint: kind u8, port u32, name_len u8 + name (≤ 48) |
 | signature trailer | | publisher signatures |
 
-`required_caps | optional_caps` must fit under the certificate's
+`required_caps | optional_caps` must fit under the certificate
 ceiling; the verifier refuses a manifest that asks for more than its
 publisher was ever allowed to grant.
 

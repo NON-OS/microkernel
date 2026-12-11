@@ -21,9 +21,9 @@
 // bytes of source IPv4 and two of source port (little endian) ahead of the
 // payload (capsule_net_udp recv/deliver.rs, capsule_net_core udp/recv.rs).
 // Those six bytes were returned as data, so every datagram read began with
-// its sender's address and recv_from named no sender. A read now asks for a
+// its sender address and recv_from named no sender. A read now asks for a
 // whole datagram, takes the sender from those bytes and hands back the
-// payload, cut to the caller's buffer as UDP cuts it: the rest of that
+// payload, cut to the buffer of the caller as UDP cuts it: the rest of that
 // datagram is gone, not left for the next read.
 
 use super::UdpSocket;
@@ -33,7 +33,7 @@ use crate::sys::net::connection::nonos::transport::{RECV_MAX, recv_numbered};
 use crate::sys::unsupported;
 use crate::vec::Vec;
 
-// Source IPv4 and port ahead of each datagram's payload.
+// Source IPv4 and port ahead of the payload of each datagram.
 const SOURCE: usize = 6;
 
 impl UdpSocket {

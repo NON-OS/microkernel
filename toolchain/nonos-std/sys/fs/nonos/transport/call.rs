@@ -73,7 +73,7 @@ pub(crate) fn read_u32(b: &[u8], off: usize) -> u32 {
 
 /* A file call this slow says so on serial, once each: whether vfs answered
  * late or the caller slept past an answer that had come is told by the
- * kernel's own lines around it. Op and time only, never a path. */
+ * the lines around of kernel it. Op and time only, never a path. */
 const SLOW_MS: u64 = 1_000;
 
 fn now_ms() -> u64 {

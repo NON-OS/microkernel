@@ -36,12 +36,12 @@ pub fn boot_ctx(image: &[u8]) -> Vec<u8> {
     c
 }
 
-/// The context digest the gate's leaf hashes, from the gate's own function.
+/// The context digest the leaf hashes of the gate, from the function of the gate.
 pub fn digest(ctx: &[u8]) -> [u8; 32] {
     nonos_attest_path::context_digest(ctx).expect("context")
 }
 
-/// The path of `index` read out of the enroll tool's trailer, as the circuit
+/// The path of `index` read out of the trailer of the enroll tool, as the circuit
 /// takes it.
 fn path_of(tree: &Tree, index: usize, depth: usize) -> Path {
     let t = tree.trailer(index).expect("trailer");
@@ -59,7 +59,7 @@ fn to_fp(d: [u8; 32]) -> [Fp; RATE] {
     words_of(&d)
 }
 
-/// A tree of `kind` slots, the enroll tool's shape, with `ctxs` in the first
+/// A tree of `kind` slots, the shape of the enroll tool, with `ctxs` in the first
 /// slots. Returns the root and the tree.
 pub fn enrolled(kind: Kind, ctxs: &[Vec<u8>]) -> ([Fp; RATE], Tree) {
     let h = GateHasher::new();

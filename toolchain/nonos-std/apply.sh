@@ -284,7 +284,7 @@ NONOS_FD_SEAM = ('\n#[cfg(target_vendor = "nonos")]\n'
 # prefix), and std already parses them with sys/path/unix.rs. Its
 # is_absolute asks for a Windows-style prefix as well on any target outside
 # its list, so on NONOS no path was ever absolute: Path::is_absolute was
-# false for "/tmp", and std::path::absolute and current_exe's callers were
+# false for "/tmp", and std::path::absolute and the callers of current_exe were
 # misled. A root is enough here, as on Unix.
 sub_once(f"{sysdir}/path/unix.rs",
     'if cfg!(any(unix, target_os = "hermit", target_os = "wasi", target_os = "motor")) {',
@@ -299,9 +299,9 @@ sub_once(f"{stddir}/src/os/fd/mod.rs",
 # Unwinding, as Xous has it: the pure-Rust `unwinding` crate (already in
 # library/Cargo.lock for Xous, so vendored for build-std) with a custom
 # eh_frame finder the PAL registers at start (sys/pal/nonos/unwind.rs).
-# cfg_select takes the first arm that matches, and unwind's "no unwinder"
+# cfg_select takes the first arm that matches, and unwind "no unwinder"
 # arm names target_os = "none", which this target is; so nonos leaves that
-# arm and joins Xous's. A capsule built with panic=abort never links any of
+# arm and joins those of Xous. A capsule built with panic=abort never links any of
 # it.
 libdir = stddir.rsplit("/", 1)[0]
 sub_once(f"{libdir}/unwind/src/lib.rs",
@@ -316,7 +316,7 @@ sub_once(f"{libdir}/unwind/Cargo.toml",
     "[target.'cfg(target_os = \"xous\")'.dependencies]\nunwinding",
     "[target.'cfg(any(target_os = \"xous\", target_vendor = \"nonos\"))'.dependencies]\nunwinding",
     'target_vendor = \"nonos\"))\'.dependencies]\nunwinding')
-# panic_unwind's runtime and std's personality routine: the Itanium (gcc)
+# panic_unwind runtime and std personality routine: the Itanium (gcc)
 # ones, as every unwinding Unix and Xous use.
 sub_once(f"{libdir}/panic_unwind/src/lib.rs",
     '        target_os = "xous",\n        target_os = "solid_asp3",\n',

@@ -19,7 +19,7 @@
 // know, and a bare one (`*-unknown-none*`) has no C library, so for either
 // the C is built freestanding for the bare architecture, as nonos_qjs does.
 // The allocator, exit and randomness calls the C makes are renamed and
-// answered by this crate's Rust side.
+// answered by the Rust side of this crate.
 
 use std::env;
 use std::path::PathBuf;
@@ -42,7 +42,7 @@ fn main() {
 
     let mut b = cc::Build::new();
     b.files(&files).include(&src).include(&common).define("MLDSA65", None).opt_level(2);
-    // Every call the C makes outside itself is renamed to this crate's, so
+    // Every call the C makes outside itself is renamed to that of this crate, so
     // the crate links beside any libc a capsule or a host already has.
     for name in ["malloc", "free", "exit"] {
         b.define(name, Some(format!("nonos_mldsa65_{name}").as_str()));
@@ -55,7 +55,7 @@ fn main() {
     }
     b.warnings(false);
     let target = env::var("TARGET").unwrap_or_default();
-    // Rust's own bare triples; a capsule's JSON target also says os "none",
+    // The bare triples of Rust; the JSON target of a capsule also says os "none",
     // and keeps its flags as they are.
     let bare =
         !target.contains("nonos") && env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "none");

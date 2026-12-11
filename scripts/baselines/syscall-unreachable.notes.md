@@ -9,30 +9,30 @@ something needed them and found them unwired.
 
 Current set, and why each is still here:
 
-- `SYS_SET_TLS` (MSTB): the std PAL's thread support is the intended
+- `SYS_SET_TLS` (MSTB): the thread support of the std PAL is the intended
   consumer. Check the PAL before treating as dark. (`SYS_THREAD_SPAWN`,
-  MTSP, left the list when libc's `thread` module wrapped it for no_std
+  MTSP, left the list when libc `thread` module wrapped it for no_std
   workers.)
 - `SYS_STDOUT_WRITE` (MSOW): std uses `MkProcOutput`. Dark.
 - `SYS_DEV_ROOT_REQUEST` (MDRQ): device root handoff. Dark.
-- `SYS_USB_PORT_FACTS` (MUPF): a USB host's port facts (connectable,
+- `SYS_USB_PORT_FACTS` (MUPF): the port facts of a USB host (connectable,
   user-visible, internal or external), as capsule_acpi declares them with
-  `MkAcpiUsbPorts`. Published by 7cc87a9ab1 (letter F-36) on the
+  `MkAcpiUsbPorts`. Published under letter F-36 on the
   DeviceEnum gate. F-36 names no reader, and no USB driver or libc
   wrapper asks yet.
 - `SYS_NUMA_NODE_OF` (MNNO): the proximity domain of a physical range.
-  Added by bb22f96fac (F-40), published in `abi/syscalls.toml` by
-  4984e28ca6 (F-41), on the DeviceEnum gate. F-40: the allocator does not
+  Added under F-40, published in `abi/syscalls.toml` under
+  F-41, on the DeviceEnum gate. F-40: the allocator does not
   consume it; nothing in userland asks yet.
-- `SYS_NUMA_DISTANCE` (MNDS): SLIT's distance between two domains. Same
+- `SYS_NUMA_DISTANCE` (MNDS): The distance of SLIT between two domains. Same
   commits, letters and gate as MNNO; nothing asks yet.
-- `SYS_DEVICE_NODE` (MDNN): a device's full u32 domain, kept and
+- `SYS_DEVICE_NODE` (MDNN): the full u32 domain of a device, kept and
   published at a project decision. The device
-  record's `numa_node` byte, which that decision added to the kernel record and
+  record `numa_node` byte, which that decision added to the kernel record and
   the libc mirror, carries the same domain up to 254; nothing asks for
   the full value yet.
-- `SYS_NUMA_HMAT` (MNHM): HMAT's latency or bandwidth between an
-  initiator and a target domain. Published by 5fa1f433e8 (F-46) on the
+- `SYS_NUMA_HMAT` (MNHM): HMAT latency or bandwidth between an
+  initiator and a target domain. Published under F-46 on the
   DeviceEnum gate, as MNDS. F-46 keeps the attached initiator for the
   allocator, unused yet; nothing in userland asks yet.
 

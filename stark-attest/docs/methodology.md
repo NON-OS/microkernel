@@ -4,7 +4,7 @@ Every performance and security figure this project publishes lands in the
 repository as JSON, produced by a binary anyone can run, carrying the
 conditions that produced it. This page is the discipline behind those files:
 what is measured, how, what the guards are, and one worked example of the
-guards catching this project's own benchmark lying. If you adopt one thing
+guards catching the benchmark lying of this project. If you adopt one thing
 from this repository, the candidates are the constants-as-rule pattern in
 [poseidon-spec.md](poseidon-spec.md) and this page.
 
@@ -18,7 +18,7 @@ from this repository, the candidates are the constants-as-rule pattern in
 
 The `measure` job in CI runs all three on every push and commits the results
 on main, so the canonical numbers are produced by a public runner from public
-code, not by an author's machine. A locally produced record is still a valid
+code, not by the machine of an author. A locally produced record is still a valid
 record, because every record names its host; it is simply not the canonical
 one.
 
@@ -56,12 +56,12 @@ so a parameter downgrade cannot pass silently.
 
 **Both models, always.** The provable unique-decoding floor and the
 conjectured list-decoding figure are published side by side, with the honest
-reading in the artifact's own text: the truth lies between them and no
+reading in the text of the artifact: the truth lies between them and no
 independent analysis of this crate pins it. Reporting only the flattering
 model is advocacy, not measurement.
 
 **The parameters are auditable from outside.** `regenerate-constants`
-re-derives the in-circuit permutation's entire parameter set from the
+re-derives the entire parameter of the in-circuit permutation set from the
 published rule, independently of the implementation, and CI fails if the
 compiled crate disagrees with the rule.
 

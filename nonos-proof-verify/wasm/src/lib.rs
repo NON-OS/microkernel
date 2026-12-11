@@ -74,7 +74,7 @@ pub extern "C" fn npv_alloc(len: usize) -> *mut u8 {
 #[no_mangle]
 pub unsafe extern "C" fn npv_free(ptr: *mut u8, len: usize) {
     if let (false, Some(l)) = (ptr.is_null() || len == 0, layout(len)) {
-        // SAFETY: the caller's contract: `ptr` is `npv_alloc(len)`'s.
+        // SAFETY: the contract of the caller: `ptr` is `npv_alloc(len)`.
         unsafe { std::alloc::dealloc(ptr, l) }
     }
 }
@@ -93,7 +93,7 @@ unsafe fn bytes<'a>(ptr: *const u8, len: usize) -> Option<&'a [u8]> {
     match (ptr.is_null(), len) {
         (_, 0) => Some(&[]),
         (true, _) => None,
-        // SAFETY: non-null, and the caller's contract gives `len` bytes.
+        // SAFETY: non-null, and the contract of the caller gives `len` bytes.
         (false, _) => Some(unsafe { core::slice::from_raw_parts(ptr, len) }),
     }
 }
@@ -108,7 +108,7 @@ pub unsafe extern "C" fn npv_file(
     data: *const u8,
     len: usize,
 ) -> u32 {
-    // SAFETY: the caller's contract, passed through.
+    // SAFETY: the contract of the caller, passed through.
     let (Some(n), Some(d)) = (unsafe { bytes(name, name_len) }, unsafe { bytes(data, len) }) else {
         return BAD;
     };
@@ -137,7 +137,7 @@ pub fn run(args: &[String]) -> i32 {
 /// `args` points to `len` readable bytes, or is null with `len` 0.
 #[no_mangle]
 pub unsafe extern "C" fn npv_run(args: *const u8, len: usize) -> i32 {
-    // SAFETY: the caller's contract, passed through.
+    // SAFETY: the contract of the caller, passed through.
     let Some(b) = (unsafe { bytes(args, len) }) else {
         return 2;
     };
@@ -152,7 +152,7 @@ pub unsafe extern "C" fn npv_run(args: *const u8, len: usize) -> i32 {
 fn copy_out(s: &str, buf: *mut u8, len: usize) -> usize {
     if !buf.is_null() {
         let n = s.len().min(len);
-        // SAFETY: the caller's contract gives `len` writable bytes at `buf`.
+        // SAFETY: the contract of the caller gives `len` writable bytes at `buf`.
         unsafe { core::ptr::copy_nonoverlapping(s.as_ptr(), buf, n) };
     }
     s.len()
@@ -160,7 +160,7 @@ fn copy_out(s: &str, buf: *mut u8, len: usize) -> usize {
 
 /// # Safety
 /// `buf` is null or points to `len` writable bytes. Copies at most `len`
-/// bytes of the last run's report and returns its full length.
+/// bytes of the report of the last run and returns its full length.
 #[no_mangle]
 pub unsafe extern "C" fn npv_stdout(buf: *mut u8, len: usize) -> usize {
     copy_out(&state().stdout, buf, len)
@@ -199,7 +199,7 @@ mod tests {
         String::from_utf8(buf).unwrap()
     }
 
-    /// One test, as the module's state is one per instance.
+    /// One test, as the state of the module is one per instance.
     #[test]
     fn the_page_answers_as_the_command_does() {
         npv_reset();

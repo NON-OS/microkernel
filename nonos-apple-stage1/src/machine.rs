@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the stage needs to know about the machine, read from the ADT: RAM,
-//! the AIC, every core and how to start it, the power manager's window and
+//! the AIC, every core and how to start it, the window of the power manager and
 //! the console UART. Everything is checked as it is read; a tree that does
 //! not describe a machine the stage can boot is refused, by what it lacks.
 
 use crate::adt::{Adt, AdtError, Lineage};
 
-/// The most cores the stage keeps: Apple's largest parts have 32.
+/// The most cores the stage keeps: The largest parts of Apple have 32.
 pub const MAX_CPUS: usize = 32;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -59,7 +59,7 @@ pub struct Aic {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Cpu {
-    /// The core's MPIDR affinity: core in Aff0, cluster in Aff1, die in Aff2.
+    /// The MPIDR affinity of the core: core in Aff0, cluster in Aff1, die in Aff2.
     pub mpidr: u64,
     pub die: u32,
     pub cluster: u32,
@@ -77,14 +77,14 @@ pub struct Machine {
     pub dram_base: u64,
     pub dram_size: u64,
     pub aic: Aic,
-    /// The power manager's first window, which cores are started through.
+    /// The first window of the power manager, which cores are started through.
     pub pmgr: (u64, u64),
     pub uart: Option<(u64, u64)>,
     pub cpus: [Option<Cpu>; MAX_CPUS],
     pub cpu_count: usize,
 }
 
-/// A CPU node's `reg`: core in bits 7:0, cluster in 10:8, die in 14:11.
+/// A CPU node `reg`: core in bits 7:0, cluster in 10:8, die in 14:11.
 fn split_cpu_reg(reg: u32) -> (u32, u32, u32) {
     (reg & 0xff, (reg >> 8) & 0x7, (reg >> 11) & 0xf)
 }

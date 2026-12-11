@@ -517,7 +517,7 @@ fn rerun_on_capsule_binaries() {
 ///
 /// The build system passes `NONOS_USER_TARGET` so the capsules the kernel bakes
 /// in are built for the same architecture it is. Without it the default follows
-/// the kernel's own architecture, so a plain `cargo build` of an aarch64 kernel
+/// the architecture of the kernel, so a plain `cargo build` of an aarch64 kernel
 /// never embeds x86_64 capsules. A value naming another architecture is refused:
 /// the kernel would load binaries its CPU cannot run.
 fn user_target() -> String {

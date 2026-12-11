@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz targets for the proof verifier's two readers of untrusted input: the
+# Fuzz targets for the proof verifier two readers of untrusted input: the
 # trailer (with the full check behind it, STARK included) and the policy
 # transcript. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 

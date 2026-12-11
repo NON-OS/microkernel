@@ -16,26 +16,26 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """Boot the NONOS first stage for Apple silicon under QEMU as iBoot would.
 
-QEMU has no Apple machine, so this does iBoot's part: an Apple device tree
-(ADT) and XNU-style boot arguments are written into virt's RAM, the raw
+QEMU has no Apple machine, so this does the part of iBoot: an Apple device tree
+(ADT) and XNU-style boot arguments are written into the RAM of the virt, the raw
 stage is loaded at a 16 KiB-aligned address, and a stub at the reset vector
 enters it at EL2, MMU off, 0x800 in, with x0 the arguments. Every register
 window the tree names (AIC, power manager, core implementation registers,
-UART) is scratch RAM, so the stage's writes land harmlessly; no secondary
+UART) is scratch RAM, so the stage writes land harmlessly; no secondary
 core comes up, since virt starts them only through PSCI.
 
 The stage is built with its "semihosting" feature: it reports each step to
 the host, writes the device tree it made for the kernel to a host file, and
 ends the emulation with its stop code. The check holds the steps, the stop
-(0x50: everything up to the kernel's tree done, no kernel to enter yet) and
+(0x50: everything up to the tree of the kernel done, no kernel to enter yet) and
 the tree itself to what the stage was given, at two load addresses, so the
-stage's relocation of itself is exercised too; and a load address that is
+stage relocation of itself is exercised too; and a load address that is
 not 16 KiB-aligned must stop it before anything runs.
 
 With --kernel, the stage carries a signed and attested kernel image, as
 the UEFI loader reads one from the ESP, appended past its .bss: the
 reporting test kernel (apple_stage1_test_kernel.py --entered). The stage
-must copy it, check the copy, place it in the 2 MiB block this script's
+must copy it, check the copy, place it in the 2 MiB block this script
 own model of the rule predicts, write its segments, zero its BSS and enter
 it at EL2 with the MMU off and x0 its tree, saying 0x58 last. The block is
 filled with 0xA5 before the boot, so a BSS the kernel finds zero was zeroed
@@ -72,7 +72,7 @@ import apple_stage1_test_kernel as test_kernel  # noqa: E402
 import fdt_tree  # noqa: E402
 from check_aarch64_boot import mov64  # noqa: E402
 
-# RAM where an M3 or later has it, from 1 TiB: QEMU's RAM reaching it is a
+# RAM where an M3 or later has it, from 1 TiB: The RAM of QEMU reaching it is a
 # sparse file, so nothing is allocated but what is touched. The register
 # windows stay in RAM below, which the stage maps as Device.
 QEMU_GIB = 1040
@@ -86,7 +86,7 @@ AIC, AIC_LEN, IACK = 0x4F00_0000, 0x1_0000, 0x4000
 PMGR = 0x4E00_0000
 IMPL = (0x4D00_0000, 0x4D10_0000)
 UART = 0x4C00_0000
-# iBoot's top_of_kernel_data: the arena goes on the 16 KiB page from here.
+# the top_of_kernel_data of iBoot: the arena goes on the 16 KiB page from here.
 TOP = RAM + 0x0500_0000
 ARENA = 64 << 20
 # Two loads below TOP, and one just above it, where the arena has to step
@@ -97,13 +97,13 @@ STOP_NO_KERNEL = 0x50
 BAD_CARRY, KERNEL_IMAGE, KERNEL_SIGNER, KERNEL_SIGNATURE = 0x51, 0x52, 0x53, 0x54
 KERNEL_NO_PROOF, KERNEL_ATTESTATION = 0x55, 0x56
 KERNEL_UNPLACEABLE, KERNEL_ENTERING, NO_KERNEL_ROOM = 0x57, 0x58, 0x59
-# virt's RAM starts here: the backing file's first byte.
+# virt RAM starts here: the first byte of the backing file.
 VIRT_RAM = 0x4000_0000
 # The boot argument bytes the stage reads (boot_args::HEADER_LEN).
 ARGS_READ = 112
-# The kernel's block, as the loader aligns it (IMAGE_ALIGN).
+# The block of the kernel, as the loader aligns it (IMAGE_ALIGN).
 BLOCK = 0x20_0000
-# The entered test kernel's link offset and the bytes it takes from there.
+# The link of the entered test kernel offset and the bytes it takes from there.
 KERNEL_TEXT = test_kernel.TEXT
 KERNEL_FOOTPRINT = (test_kernel.DATA + test_kernel.DATA_FILE + test_kernel.BSS_LEN
                     + test_kernel.STACK_ROOM - test_kernel.TEXT)
@@ -120,7 +120,7 @@ ISB = 0xD5033FDF
 def iboot_stub(args, entry, e2h):
     """What iBoot leaves: x0 the boot arguments, x1-x3 zero, EL2 with the MMU
     off, then a branch to the entry. With `e2h`, HCR_EL2.E2H set first, as
-    Apple's cores hold it, so the stage takes TCR_EL2's EL1 layout."""
+    The cores of Apple hold it, so the stage takes the EL1 layout of TCR_EL2."""
     words = []
     if e2h:
         words += mov64(5, 1 << 34) + [MSR_HCR_EL2_X5, ISB]
@@ -156,7 +156,7 @@ def adt_write(node, out):
 
 
 def machine_adt():
-    """A two-core machine in virt's RAM, shaped as an M5's tree is."""
+    """A two-core machine in the RAM of the virt, shaped as the tree of an M5 is."""
     cpu = lambda i, reg, running: adt_node(f"cpu{i}", [  # noqa: E731
         ("reg", u32(reg)), ("cpu-impl-reg", u64s(IMPL[i], 0x9010)),
         ("state", strs("running" if running else "waiting"))])
@@ -235,7 +235,7 @@ def boot(qemu, stage, load, deadline, e2h=False, top=TOP, mem_size=RAM_SIZE, vid
 def judge(code, lines, tmp, load, elf, stop=STOP_NO_KERNEL, top=TOP, kept=None, arena_len=ARENA, exit=None):
     """What is wrong with one boot at `load`, or nothing. `kept` is how much
     of what was loaded the stage keeps reading: itself, and any kernel.
-    `exit` is the code the run ends with, when not the stage's `stop`."""
+    `exit` is the code the run ends with, when not the stage `stop`."""
     bad = []
     want = [f"[STAGE1] status 0x{v:016x}" for v in STEPS[:-1] + (stop,)]
     if lines != want:
@@ -347,7 +347,7 @@ def arena_at(load, kept, top):
 
 def model_block(top, ram_end, avoid, virt_min=KERNEL_TEXT, footprint=KERNEL_FOOTPRINT):
     """The 2 MiB block the stage must pick, worked out here on its own: the
-    first from `top` whose bytes up to the footprint's end touch nothing in
+    first from `top` whose bytes up to the end of the footprint touch nothing in
     `avoid` and end inside RAM, or None."""
     up = lambda v: (v + BLOCK - 1) & ~(BLOCK - 1)  # noqa: E731
     length = (virt_min & (BLOCK - 1)) + footprint

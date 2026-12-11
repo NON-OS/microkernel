@@ -14,12 +14,12 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""The audit's parsers held to small trees whose answers are known, then the
+"""The parsers of the audit held to small trees whose answers are known, then the
 real tree read end to end. Read by cap_audit --selftest.
 
 Each case is one way the audit was wrong while it was written: a `;` inside
 `[u8; 32]` taken for the end of a signature, a module list kept in an
-include!d file, a binary calling its own package's library with no
+include!d file, a binary calling the library of its own package with no
 dependency line, a comment naming a wrapper counted as a call."""
 
 import tempfile
@@ -125,7 +125,7 @@ def check_wrappers(tmp):
 
 
 def check_link(tmp, w):
-    """A binary that reaches the libc only through its own package's library,
+    """A binary that reaches the libc only through the library of its own package,
     and a raw syscall written as a bare constant."""
     _write(tmp, {
         "userland/capsule_x/Capsule.mk": (
@@ -224,7 +224,7 @@ def check_assess():
 def check_vfs_reach(tmp):
     """vfs is reached by its name, by its fixed port, or through the client
     module that writes the name once. A name in a table of names is not a
-    message, the client module's own name is its definition, and the bit is
+    message, the name of the client module is its definition, and the bit is
     owed by a capsule whose own code reaches vfs, not by every crate that
     links the client."""
     _write(tmp, {

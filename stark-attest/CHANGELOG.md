@@ -9,13 +9,13 @@ and removing them would remove the proof.
 ### The engine unified
 
 The `nonos-stark` crate in this tree is the merge of two lineages that had
-been developed apart: the NONOS kernel's attestation engine and the zkolang
+been developed apart: the NONOS kernel attestation engine and the zkolang
 shielded-transfer engine. Unifying them under both test corpora surfaced
 three defects that neither deployment could see alone, each in code the other
 side exercised differently:
 
 - **A completeness bug in the extension-field deep check** (from the
-  transfers lineage's fix): a padding case the kernel's assemblies never
+  transfers lineage fix): a padding case the kernel assemblies never
   triggered.
 - **A root divergence in the streamed periodic committer**: an AIR with no
   periodic columns produced an empty tree through the materialized committer
@@ -23,13 +23,13 @@ side exercised differently:
   roots, decided by which committer ran. Every transfers-side AIR carries
   periodic columns, so only the kernel corpus could catch it. Both sides
   derived the identical fix independently, and the edge case now lives in the
-  crate's own tests.
+  the tests of the crate.
 - **An emitter-verifier differential in the canonical trailer entry point**:
   `verify_attestation_trailer` read the sibling and direction regions in the
   opposite order from the builder beside it, and then routed the proof into
   the retired base-field pipeline with no grinding and no extra blowup. No
   deployed consumer ever noticed, because the kernel and the bootloader each
-  carry their own parse; the crate's front door disagreed with its own
+  carry their own parse; the front door of the crate disagreed with its own
   factory and nothing walked through it until the gate was compiled to
   WebAssembly for the browser page. Fixed to the deployed wire format and
   pipeline; a round-trip test now builds a trailer and verifies it through
@@ -50,8 +50,8 @@ including when it does not transfer to other systems, is in
 
 ### The browser verifier
 
-`verifier-wasm/` compiles the deployment's gate to 94 KB of WebAssembly, and
-`web/` verifies a real enrolled kernel's trailer in the visitor's tab, with a
+`verifier-wasm/` compiles the gate of the deployment to 94 KB of WebAssembly, and
+`web/` verifies the trailer of a real enrolled kernel in the tab of the visitor, with a
 one-bit tamper button. The build and a headless verification run in CI.
 
 ### Measurement as a first-class artifact
@@ -72,14 +72,14 @@ caught you, they are not testing you.
 ### Machine-checked facts
 
 Twelve Lean 4 modules, core library only, no `sorry`, CI-audited axioms:
-the trailer parse's totality, the padding separation that survives a hash
+the totality of the trailer parse, the padding separation that survives a hash
 break, the no-downgrade property of the parameters, the Goldilocks reduction
-identity, and the transfers lineage's streaming and batch-inversion facts,
+identity, and the transfers lineage streaming and batch-inversion facts,
 imported verbatim with provenance.
 
 ### Reproducible parameters
 
-The in-circuit Poseidon's constants derive from BLAKE3 of a public domain
+The constants of the in-circuit Poseidon derive from BLAKE3 of a public domain
 string and a Cauchy matrix that is MDS by theorem. `regenerate-constants`
 re-derives every one independently of the implementation, and CI fails on any
 mismatch. The specification is `docs/poseidon-spec.md`.

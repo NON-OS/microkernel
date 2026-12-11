@@ -7,7 +7,7 @@ capsule paints the desktop with them.
 Since 0.9.3 the build ships the four NØNOS wallpapers below, by the NØNOS
 team, in this order. The first, `nonos-canyon-neon`, is the default and the
 picture the desktop shows before the catalog answers. The order is the
-catalog's (`nonos-data/wallpapers/catalog.txt`) and is written out in
+catalog (`nonos-data/wallpapers/catalog.txt`) and is written out in
 [MANIFEST.txt](MANIFEST.txt).
 
 The earlier collection, 62 wallpapers by Eric Jordan in four families, was

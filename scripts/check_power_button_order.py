@@ -11,12 +11,12 @@
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU Affero General Public License for more details.
-"""Hold the power button's arming to after device interrupt routing.
+"""Hold the arming of the power button to after device interrupt routing.
 
-Arming masks the SCI's IO-APIC line and then sets PWRBTN_EN. The IO-APIC's
+Arming masks the SCI IO-APIC line and then sets PWRBTN_EN. The IO-APIC
 chips are recorded only by init_from_acpi (init_broker_irq_routing), and the
-SCI's record is made earlier, at the broker's seeding. Armed from there the
-mask is refused and the button stays dead (551520c30, P-05). So:
+The record of SCI is made earlier, at the seeding of the broker. Armed from there the
+mask is refused and the button stays dead (P-05). So:
 
   1. register_sci (src/hardware/broker/acpi/sci.rs) never arms.
   2. src/arch/init_broker_irq_routing.rs calls arm_power_button() only in

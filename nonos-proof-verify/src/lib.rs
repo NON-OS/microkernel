@@ -18,8 +18,8 @@
 //! trailer: the path from its slot to a policy root and a STARK proof of the
 //! same slot. This crate checks one the way the gates do, with the gates' own
 //! path crate (`nonos-attest-path`) and STARK verifier (`nox_verify`), over a
-//! context it builds itself from the image, so anyone can repeat the boot's
-//! and the spawn's decision off the machine.
+//! context it builds itself from the image, so anyone can repeat the boot
+//! and the decision of the spawn off the machine.
 
 mod check;
 #[cfg(feature = "release-roots")]

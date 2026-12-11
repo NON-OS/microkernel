@@ -20,9 +20,9 @@ use nox_verify::statements::ATTEST;
 
 use super::error::BootError;
 
-/// The boot epoch every boot slot is enrolled at, the enroll tool's.
+/// The boot epoch every boot slot is enrolled at, that of the enroll tool.
 pub const BOOT_EPOCH: u64 = 1;
-/// The bootloader tree's depth, the enroll tool's.
+/// The depth of the bootloader tree, those of the enroll tool.
 pub const DEPTH: usize = 8;
 
 /*
@@ -38,7 +38,7 @@ pub fn membership(
 ) -> Result<(), BootError> {
     let ctx = boot_context(measurement, BOOT_EPOCH);
     /*
-     * A development image's loader carries the path alone: the same context
+     * The loader of a development image carries the path alone: the same context
      * and the same root, without the STARK proof. Only the dev-attest feature
      * builds this, and only a development kernel turns it on.
      */

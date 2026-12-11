@@ -47,7 +47,7 @@ pub enum Error {
     Entropy,
     /// The prover produced nothing.
     Prover,
-    /// The proof does not verify, or is not at this circuit's point.
+    /// The proof does not verify, or is not at the point of this circuit.
     NotVerified(String),
     /// The proof verified but its zero-knowledge certificate was not reached.
     /// Nothing was returned: prove again with fresh entropy.
@@ -144,7 +144,7 @@ pub(crate) fn prove_forged(
     Ok(Proof { bytes })
 }
 
-/// The rank condition on the proof about to leave, over this circuit's shape.
+/// The rank condition on the proof about to leave, over the shape of this circuit.
 fn certify(st: &Statement, rounds: &StarkProofExtRounds) -> Result<(), Error> {
     let shape = build(st, None).ok_or(Error::Shape)?.wired;
     let r = check_fri_rank_rounds(shape, rounds, &st.publics(), EXTRA_BLOWUP_BITS, RANK_ATTEMPTS)
@@ -175,7 +175,7 @@ fn verify_rounds(st: &Statement, rounds: &StarkProofExtRounds) -> Result<(), Err
     .map_err(|why| Error::NotVerified(why.to_string()))
 }
 
-/// Verify a proof's bytes against the statement alone. The header must name
+/// Verify a proof bytes against the statement alone. The header must name
 /// this circuit at shape A, so a proof at a weaker point is refused before it
 /// is read. The periodic root is recomputed from the shape, never taken from
 /// the prover.

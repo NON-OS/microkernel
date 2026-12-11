@@ -21,7 +21,7 @@ use crate::poseidon::Poseidon;
 /// New with v3, so no v2 context digest reads as a v3 one.
 const DOMAIN: &[u8] = b"NONOS-ATTEST-PATH-LEAF-v3";
 
-/// "NONOSLV3": lane 0 of the leaf permutation, apart from the hybrid measurement's.
+/// "NONOSLV3": lane 0 of the leaf permutation, apart from those of the hybrid measurement.
 const LEAF_DOMAIN: u64 = 0x4E4F_4E4F_534C_5633;
 
 const PAD_DOMAIN: &[u8] = b"NONOS-ATTEST-PATH-PAD-v3";
@@ -72,8 +72,8 @@ pub fn leaf_of(h: &Poseidon, kind: Kind, digest: &[u8; 32]) -> Digest {
 
 /*
  * The leaf is the whole context, not the image alone. A gate rebuilds the
- * context from what it is about to run and grant (the kernel's measurement and
- * boot epoch, or a capsule's measurement, its capability word and the policy
+ * context from what it is about to run and grant (the measurement of the kernel and
+ * boot epoch, or a capsule measurement, its capability word and the policy
  * epoch), so a path only folds to the root when every one of those is the value
  * that was enrolled.
  */
@@ -82,7 +82,7 @@ pub fn leaf(h: &Poseidon, kind: Kind, ctx: &[u8]) -> Option<Digest> {
 }
 
 /*
- * A padding slot's digest comes from a seed the enroll tool draws once per tree
+ * The digest of a padding slot comes from a seed the enroll tool draws once per tree
  * and records in the transcript, not from a constant. No gate asks for the Pad
  * kind and the circuit pins the kind, so this is depth: a pad digest is never a
  * value known before the tree was enrolled.

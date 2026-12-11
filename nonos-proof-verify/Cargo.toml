@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# The proof verifier anyone can run: a kernel, bootloader or capsule's v4
+# The proof verifier anyone can run: a kernel, bootloader or capsule v4
 # trailer checked against a policy root exactly as the gates check it, with
 # the gates' own path crate and STARK verifier, and nothing proven here.
 
@@ -36,7 +36,7 @@ required-features = ["release-roots"]
 
 [features]
 # The committed release roots compiled in, so a report can say whether the
-# root it checked against is a release's, and the report, runner and CLI
+# root it checked against is that of a release, and the report, runner and CLI
 # built on them. nonos-stark-enroll leaves it off: it writes those roots, and
 # a tool compiled from them was rebuilt by every enrolment, re-enrolling the
 # kernel after the loader had baked its root.

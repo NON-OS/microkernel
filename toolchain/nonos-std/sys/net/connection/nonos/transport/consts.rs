@@ -16,7 +16,7 @@
 
 // Net service protocol constants: the net.sockets and net.dns service names
 // and magics, the frame body offset and payload cap, the socket operation
-// codes, and the kernel's timed-out errno.
+// codes, and the kernel timed-out errno.
 
 pub(crate) const SK_NAME: &[u8] = b"net.sockets";
 pub(crate) const SK_MAGIC: u32 = 0x4E53_4B54;
@@ -36,7 +36,7 @@ pub(crate) const OP_CLOSE: u16 = 9;
 // getsockopt/setsockopt/connect_host, which this PAL does not use).
 pub(crate) const OP_POLL: u16 = 13;
 
-// The kernel's synchronous IPC call returns this when its deadline lapses.
+// The synchronous IPC call of the kernel returns this when its deadline lapses.
 pub(crate) const ERRNO_TIMEDOUT: i64 = -110;
 // net.sockets' answer to a stream read on an open connection with nothing
 // queued yet. The end of the stream is a read answered with no bytes.

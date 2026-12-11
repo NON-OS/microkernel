@@ -23,9 +23,9 @@ use crate::io::{self, IoSlice};
 use crate::sys::fs::nonos::transport::{BODY_OFF, OP_WRITE, call, getpid, read_u32};
 use crate::vec::Vec;
 
-// The most one OP_WRITE carries: the store's payload ceiling
+// The most one OP_WRITE carries: the store payload ceiling
 // (capsule_vfs protocol MAX_PAYLOAD_BYTES, 65536) less the pid and fd ahead
-// of the data. A larger buffer went out as one message the store's frame
+// of the data. A larger buffer went out as one message the store frame
 // cannot hold, and the call failed outright; a write takes what fits and
 // says how much, as write may, and write_all sends the rest.
 const MAX_WRITE: usize = 65536 - 8;

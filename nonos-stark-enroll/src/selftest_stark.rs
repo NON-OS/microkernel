@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The STARK half under attack: a proof is about one slot only, and the gate's
+//! The STARK half under attack: a proof is about one slot only, and the gate
 //! two checks must be about the same slot.
 
 use nonos_attest_path::{encode_v4, parse_v4, Kind, MAX_PROOF_V4};

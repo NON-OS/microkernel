@@ -1,7 +1,7 @@
 # Anatomy of a Capsule.mk
 
 A capsule declares itself in a dozen variables and inherits everything
-else. The macro turns that declaration into the capsule's build, sign,
+else. The macro turns that declaration into the capsule build, sign,
 and verify machinery, so two capsules can only differ where their
 declarations differ.
 
@@ -14,7 +14,7 @@ declarations differ.
 | `CAPSULE_DOMAIN` | the publisher domain the NONOS-ID derives from |
 | `CAPSULE_DIR` | the crate directory under `userland/` |
 | `CAPSULE_BIN_NAME` | the cargo binary name; artifact and key names derive from it |
-| `CAPSULE_NAMESPACE` | the manifest namespace, checked against the certificate's globs |
+| `CAPSULE_NAMESPACE` | the manifest namespace, checked against the certificate globs |
 | `CAPSULE_SERVICE_ENDPOINT` | `service:<port>:<name>`, declared in the signed manifest |
 | `CAPSULE_REPLY_ENDPOINT` | `reply:<port>:<name>`, likewise |
 | `CAPSULE_REQUIRED_CAPS` | the capability mask the kernel grants at spawn |
@@ -44,7 +44,7 @@ nothing in the macro ever writes a seed anywhere else.
 ## What the macro materializes
 
 For slug `foo` the include produces `nonos-mk-foo` (build the ELF),
-`nonos-mk-foo-sign` (certificate and manifest under the project's
+`nonos-mk-foo-sign` (certificate and manifest under the project
 seeds), `nonos-mk-foo-verify` (the chain checked back), and
 `nonos-mk-check-foo-keys` (assert the publisher material exists before
 anything signs). The artifact paths follow the bin name into the
@@ -59,7 +59,7 @@ that never saw it.
 ## The build rule
 
 Compiled capsules build with cargo against the declared target with
-`-Z build-std` for the declared core set; the rule's prerequisites are
+`-Z build-std` for the declared core set; the prerequisites of the rule are
 the crate sources, its lockfile, the shared libc, and the declared
 extras, so a source change rebuilds and an artifact change re-signs,
 while a cached binary can never satisfy a changed source. Prebuilt

@@ -1,12 +1,12 @@
 // NONOS std threads over the MTSP syscall. The kernel clones the current
-// capsule's address space handle into a fresh schedulable task, so a thread
+// capsule address space handle into a fresh schedulable task, so a thread
 // here is a task sharing memory and capabilities with its spawner. The
 // spawn ABI carries only an entry point and a stack pointer, so the new
 // stack carries two words, thread_start and the ThreadInit pointer, and the
-// pal's trampoline (thread_regs) calls the one with the other. Join polls
+// the trampoline of pal (thread_regs) calls the one with the other. Join polls
 // MPAL (pid-alive) with a yield between probes; the kernel reaps a dead task
 // from the process table within a timer tick, after which its user stack is
-// provably untouched and can be unmapped. A detached thread's stack is kept
+// provably untouched and can be unmapped. The stack of a detached thread is kept
 // until a later spawn or join finds the thread gone. Each stack is its own
 // mapping between two guard pages (MkMmap MAP_GUARDED).
 
@@ -32,7 +32,7 @@ const N_MK_MUNMAP: i64 = tag4(b"MUMP");
 
 // Read and write, and MAP_GUARDED: the kernel keeps an unmapped page on each
 // side of the stack, so an overflow faults instead of running into whatever
-// lies below it. Rust's stack probes touch every page of a large frame, so
+// lies below it. The stack probes of Rust touch every page of a large frame, so
 // no frame jumps the guard.
 const STACK_FLAGS: u64 = 0x1 | 0x2 | 0x100;
 const PAGE: usize = 4096;
@@ -40,7 +40,7 @@ const PAGE: usize = 4096;
 /// A thread stack of `size` bytes (a page multiple), between guard pages.
 fn map_stack(size: usize) -> Option<*mut u8> {
     // SAFETY: MMAP with no address maps fresh pages and touches no memory
-    // of the caller's.
+    // of those of the caller.
     let r = unsafe { crate::sys::pal::trap::trap(N_MK_MMAP, 0, size as u64, STACK_FLAGS, 0, 0, 0) };
     (r > 0).then_some(r as *mut u8)
 }
@@ -50,7 +50,7 @@ fn map_stack(size: usize) -> Option<*mut u8> {
 /// # Safety
 /// No thread may run on the stack any more.
 unsafe fn unmap_stack(base: *mut u8, size: usize) {
-    // SAFETY: the caller's; MUMP of exactly the mapped range.
+    // SAFETY: those of the caller; MUMP of exactly the mapped range.
     let _ = unsafe { crate::sys::pal::trap::trap(N_MK_MUNMAP, base as u64, size as u64, 0, 0, 0, 0) };
 }
 
@@ -133,7 +133,7 @@ impl Thread {
     pub unsafe fn new(stack: usize, init: Box<ThreadInit>) -> io::Result<Thread> {
         sweep_detached();
         // Whole pages, so the stack meets its guard pages exactly; the top is
-        // page aligned, which gives the ABI's sixteen bytes and room above
+        // page aligned, which gives the sixteen bytes of the ABI and room above
         // the entry stack pointer for the two words the trampoline reads.
         let size = stack.max(DEFAULT_MIN_STACK_SIZE);
         let size = size
@@ -220,13 +220,13 @@ fn sweep_detached() {
     });
 }
 
-// MkProcStat's header (src/syscall/microkernel/procstat_header.rs), read
+// The header of MkProcStat (src/syscall/microkernel/procstat_header.rs), read
 // as little-endian words: the layout version is the high half of word 1
 // (byte 12), the cores online the low half of word 16 (byte 128), there
 // from version 4. Fields are only ever appended, so a newer kernel still
 // answers here.
 const PROC_STAT_CPUS_SINCE: u32 = 4;
-// The kernel's own MAX_CPUS.
+// The MAX_CPUS of the kernel.
 const MAX_CPUS: u32 = 256;
 
 pub fn available_parallelism() -> io::Result<NonZero<usize>> {

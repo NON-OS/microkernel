@@ -18,13 +18,13 @@
 
 MkArgs hands a process its argv joined with NULs; userland reads it into a
 buffer, and an argv longer than the buffer comes back as nothing. Since I-C5
-an install's argv is about 720 bytes and a 256-byte read lost it, so the
+the argv of an install is about 720 bytes and a 256-byte read lost it, so the
 install ran in the run heap. This check fails when:
-  - the kernel's ARGV_BYTES_MAX and nonos_libc's ARGV_BYTES_MAX differ;
-  - MkToolRun's MAX_ARGV is larger than ARGV_BYTES_MAX;
-  - anything under src/ writes a process's argv but set_argv (argv.rs), or
+  - the kernel ARGV_BYTES_MAX and the ARGV_BYTES_MAX of nonos_libc differ;
+  the MAX_ARGV of - MkToolRun is larger than ARGV_BYTES_MAX;
+  - anything under src/ writes the argv of a process but set_argv (argv.rs), or
     set_argv stops refusing an argv that does not fit;
-  - capsule_linux's heap.rs reads its args into anything but
+  the heap.rs of - capsule_linux reads its args into anything but
     nonos_libc::ARGV_BYTES_MAX.
 --self-test proves each rule bites on a decoy.
 """

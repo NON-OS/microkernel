@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The stage's few system register and cache operations, at EL2. Each
-//! `unsafe` block says what it changes; the order of the MMU's steps is the
-//! Arm ARM's (DDI 0487, D8.2 and D7.5).
+//! The stage few system register and cache operations, at EL2. Each
+//! `unsafe` block says what it changes; the order of the steps of the MMU is the
+//! Arm ARM (DDI 0487, D8.2 and D7.5).
 
 use core::arch::asm;
 
-/// SCTLR_EL2's MMU, data cache and instruction cache enables: the same
+/// SCTLR_EL2 MMU, data cache and instruction cache enables: the same
 /// bits in either layout E2H selects.
 const SCTLR_M: u64 = 1 << 0;
 const SCTLR_C: u64 = 1 << 2;
 const SCTLR_I: u64 = 1 << 12;
 
-/// Whether HCR_EL2.E2H is set, which changes TCR_EL2's layout.
+/// Whether HCR_EL2.E2H is set, which changes the layout of TCR_EL2.
 pub fn e2h() -> bool {
     let hcr: u64;
     // SAFETY: reading HCR_EL2 at EL2 has no effect.
@@ -141,7 +141,7 @@ pub unsafe fn off() {
 /// # Safety
 /// The MMU and caches are off (`off`), everything the kernel reads before
 /// its own MMU is on was cleaned to the point of coherency, `entry` is the
-/// placed image's physical entry and `fdt` the kernel's tree.
+/// placed image physical entry and `fdt` the kernel tree.
 pub unsafe fn enter(entry: u64, fdt: u64) -> ! {
     unsafe {
         asm!(

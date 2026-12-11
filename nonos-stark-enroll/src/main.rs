@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Enrollment tool. Commits capsule and kernel contexts to one policy tree and
-//! emits each slot's path trailer, the trailer the attestation gates fold. The
+//! emits the path trailer of each slot, the trailer the attestation gates fold. The
 //! tree is padded to the gates' depth with a leaf of the Pad kind, which no gate
 //! asks for; every trailer is re-checked with the gates' own check before it is
 //! written; and the whole tree is written down as a transcript, from which the

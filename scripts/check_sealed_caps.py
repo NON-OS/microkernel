@@ -16,8 +16,8 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The caps a sealed manifest grants, held to what tools/nix/capsules.json says.
 
-The kernel embeds each capsule's signed manifest from nonos-data/trust, and
-the manifest's required and optional caps are what the capsule is granted.
+The kernel embeds the signed manifest of each capsule from nonos-data/trust, and
+the manifest required and optional caps are what the capsule is granted.
 A Capsule.mk that narrows or widens a grant changes capsules.json at once,
 but the sealed manifest only at the next seal; until then the image would
 ship the old grant under the new code. Given the slugs a kernel ships, this
@@ -40,7 +40,7 @@ class Undecodable(Exception):
 
 
 def caps(blob):
-    """(required, optional) from a manifest's header (schema 3, big-endian)."""
+    """(required, optional) from the header of a manifest (schema 3, big-endian)."""
     try:
         if struct.unpack_from(">H", blob)[0] != SCHEMA:
             raise Undecodable("not a schema 3 manifest")

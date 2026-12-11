@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The auditor's transcript. Nothing in a policy tree is secret, so all of it is
+//! The transcript of the auditor. Nothing in a policy tree is secret, so all of it is
 //! written down, and the root must be recomputable from this file alone.
 
 use crate::context::{BOOT_EPOCH, DEPTH, POLICY_EPOCH};

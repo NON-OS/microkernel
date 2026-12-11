@@ -16,7 +16,7 @@
 """The machines the kernel has to boot on.
 
 One cell is one QEMU configuration. The table is the claim: every shipping
-image boots on each of these, every time, and the runner's job is to find the
+image boots on each of these, every time, and the job of the runner is to find the
 one that does not. `profile` names which built ESP the cell boots, since the
 multiprocessor image is a separate build of the same tree.
 """

@@ -29,7 +29,7 @@ and it has real parameters, not demonstration ones:
   is 8 full plus 22 partial; since a partial round S-boxes one lane instead of
   eight, 32 full rounds strictly dominate. The caveat, carried in
   [params.md](params.md) and [security.md](security.md): the width and round
-  constants are this crate's own, so the margin defends the round count, not
+  constants are this crate, so the margin defends the round count, not
   the pedigree of the constants.
 
 This is the hash inside the membership tree that the STARK opens, which is why
@@ -53,8 +53,8 @@ STARK. Same protocol, different hash, different consumer.
 | Poseidon w8 | the membership tree the AIR opens | cheap as constraints |
 | Poseidon commitments | `fri_poseidon*` | makes FRI verification arithmetizable, enabling recursion |
 
-BLAKE3 also appears in the system, but not in this crate's cryptography: it is
+BLAKE3 also appears in the system, but not in the cryptography of this crate: it is
 the artifact measurement (the leaf *content* is a BLAKE3 digest of the
 artifact, computed by the enrollment tool and bound into the proof context).
-The proof machinery never depends on BLAKE3's algebraic structure; it treats
+The proof machinery never depends on the algebraic structure of BLAKE3; it treats
 the measurement as opaque bytes.

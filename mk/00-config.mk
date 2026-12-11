@@ -1,7 +1,7 @@
 # Paths, versions and keys: the global variables every other module builds on.
 # No targets live here.
 #
-# These lanes run inside the flake's shell only (the Makefile enters it), so
+# These lanes run inside the shell of the flake only (the Makefile enters it), so
 # every tool below is the pinned one on PATH and nothing here asks which
 # operating system it is on.
 
@@ -25,8 +25,8 @@ export CARGO_INCREMENTAL := 0
 # build failure and interleaved output gets in the way.
 #
 # How wide is a memory question rather than a core-count one. A rustc pass over
-# the kernel crate holds a couple of gigabytes, and make's fan-out multiplies
-# that by cargo's own, so sizing purely off logical cores oversubscribes badly:
+# the kernel crate holds a couple of gigabytes, and make fan-out multiplies
+# that by cargo, so sizing purely off logical cores oversubscribes badly:
 # eight make jobs each starting an eight-way cargo is dozens of concurrent
 # rustc on a machine that fits about six. That drives the host into swap, where
 # the build gets slower than it was serial and anything else running, a QEMU
@@ -43,13 +43,13 @@ NONOS_JOBS ?= $(shell \
 MAKEFLAGS += -j$(NONOS_JOBS)
 export CARGO_BUILD_JOBS ?= 2
 
-# The toolchain is the flake's: rust-toolchain.toml read through rust-overlay,
+# The toolchain is that of the flake: rust-toolchain.toml read through rust-overlay,
 # with the std platform layer already applied (tools/nix/capsules.nix). The
 # name stays for the recipes that pass it; with no rustup it changes nothing.
 TOOLCHAIN := $(shell sed -n 's/^channel = "\(.*\)"/\1/p' rust-toolchain.toml)
 CARGO     := cargo
 NONOS_PYTHON ?= python3
-# Compares a capsule's `.nonos.caps` section against the capability set its
+# Compares a capsule `.nonos.caps` section against the capability set its
 # manifest is about to be signed for. Runs before every manifest signature, so
 # a manifest granting powers the source never declared is never signed.
 NONOS_CAPS_CHECK ?= $(NONOS_PYTHON) scripts/check_declared_caps.py
@@ -80,7 +80,7 @@ KERNEL_MLDSA65_PUB ?= $(KERNEL_MLDSA65_PREFIX).pub
 NONOS_TRUST_DIR := nonos-data/trust
 
 # Transparent post-quantum STARK enrollment. Produces the capsule policy root
-# and every capsule's money-grade membership trailer, verified by the same
+# and every capsule money-grade membership trailer, verified by the same
 # nonos-attest-path the kernel and bootloader link.
 NONOS_STARK_ENROLL := nonos-stark-enroll/target/$(HOST_TARGET)/release/nonos-stark-enroll
 CAPSULE_SIGN_BIN := nonos-sign/target/release/capsule-sign
@@ -89,12 +89,12 @@ ZK_CAPSULE_ROOT  ?= $(NONOS_TRUST_DIR)/policy/zk_capsule_policy_root.bin
 # attested kernel build depends on the capsule enrollment having run first.
 ZK_POLICY_ROOT   ?= $(ZK_CAPSULE_ROOT)
 # Kernel self-attestation: the bootloader embeds this root and verifies the
-# kernel's own STARK membership trailer before the jump. Provisioned by the
+# the STARK membership trailer of kernel before the jump. Provisioned by the
 # kernel enrollment step below.
 KERNEL_ATTEST_ROOT_BIN ?= $(NONOS_TRUST_DIR)/policy/kernel_attest_root.bin
 KERNEL_ATTEST_TRAILER  ?= $(TARGET_DIR)/kernel-attest/kernel.zk_trailer.bin
 KERNEL_ATTEST_ELF      ?= $(TARGET_DIR)/x86_64-nonos/release/nonos-kernel
-# The bootloader's own tree. It cannot share the kernel's, since the loader
+# The tree of the bootloader. It cannot share those of the kernel, since the loader
 # embeds the kernel root; this root is embedded in nothing and is published with
 # the release for the device proof and outside verifiers to open.
 BOOTLOADER_ATTEST_ROOT_BIN ?= $(NONOS_TRUST_DIR)/policy/bootloader_attest_root.bin

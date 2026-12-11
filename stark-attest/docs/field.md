@@ -7,7 +7,7 @@ p = 2^64 - 2^32 + 1 = 0xFFFF_FFFF_0000_0001
 ```
 
 `src/field/` holds the base field, its quadratic extension, and a generic
-tower form of the same extension. The layout follows the crate's house style
+tower form of the same extension. The layout follows the crate house style
 of one concern per file: `element.rs` the type and constants, `ops.rs` the
 ring operations, `exp.rs` exponentiation, `ext.rs` the concrete `Fp2`,
 `tower.rs` the generic `Ext2<F>`, `felt.rs` the trait that lets code be
@@ -67,11 +67,11 @@ Frobenius as conjugation.
 `tower.rs` provides `Ext2<F: Felt>`, the same construction generic over its
 base: `Ext2<Fp>` is `Fp2` again, and `Ext2<Fp2>` is a degree-4 tower when a
 consumer needs one. The generic form exists for consumers that build proof
-systems over larger extensions; the crate's own attestation path uses `Fp2`.
+systems over larger extensions; the attestation path of the crate uses `Fp2`.
 
 Two types encoding the same field is a duplicate-truth risk: if their
 arithmetic ever disagreed, code could be sound under one and broken under the
-other. The tower's tests assert element-for-element agreement between
+other. The tests of the tower assert element-for-element agreement between
 `Ext2<Fp>` and `Fp2` across the operations, and that test is a permanent
 gate, not a development aid: any change to either file that breaks the
 agreement fails the suite.

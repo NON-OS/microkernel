@@ -17,8 +17,8 @@
 //! A request run to a report: files read, measurements taken, each trailer
 //! checked. Every file that cannot be read, and every image that cannot be
 //! measured, is a could-not-check, never a pass and never a failure. Files
-//! come through a reader, the file system's for the command line and the
-//! page's own for the browser build, so both run this code and no other.
+//! come through a reader, the file system for the command line and the
+//! page for the browser build, so both run this code and no other.
 
 use nonos_attest_path::{root_words, Kind};
 
@@ -48,7 +48,7 @@ pub struct Request {
     pub allow_dev: bool,
 }
 
-/// Where a request's named files come from.
+/// Where the named files of a request come from.
 pub type Reader<'a> = &'a dyn Fn(&str) -> Result<Vec<u8>, String>;
 
 /// A file from the file system, refused when it is not a regular file or is
@@ -167,7 +167,7 @@ fn direct(
     }
 }
 
-/// A trailer's bytes checked against a slot measured from its image, under
+/// The bytes of a trailer checked against a slot measured from its image, under
 /// `root`: the check behind `capsule`, `kernel` and `bootloader`, here and in
 /// the browser build.
 pub fn against(
@@ -230,7 +230,7 @@ fn slotted(read: Reader, tr: &transcript::Transcript, t: &str, allow_dev: bool) 
     }
 }
 
-/// A trailer's bytes checked in the transcript slot its path opens: the check
+/// The bytes of a trailer checked in the transcript slot its path opens: the check
 /// behind `transcript`, here and in the browser build.
 pub fn in_slot(tr: &transcript::Transcript, label: &str, bytes: &[u8], allow_dev: bool) -> Subject {
     let mut s = Subject::new(label);

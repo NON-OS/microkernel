@@ -18,7 +18,7 @@
 // on the socket and applied to every send and receive. The stack sends with
 // a time to live of 64 and has no broadcast or multicast, so a setter asking
 // for what the stack does succeeds and anything else answers Unsupported,
-// never a silent success. net.sockets reports no datagram's source, so
+// never a silent success. net.sockets reports the source of no datagram, so
 // recv_from cannot name it.
 
 use super::UdpSocket;

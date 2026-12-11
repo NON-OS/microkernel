@@ -30,7 +30,7 @@ the field rather than biased by the modulus.
 Fiat-Shamir is only sound if every challenge is derived after the material it
 must bind. The prover absorbs the trace commitment before drawing the
 composition challenge, absorbs the composition commitment before the DEEP
-point, absorbs each FRI layer root before that layer's fold challenge, and
+point, absorbs each FRI layer root before the fold challenge of that layer, and
 absorbs everything before the query indices. The verifier re-runs the same
 sequence and gets the same challenges only if it saw the same commitments;
 any reordering or omission yields different challenges and a failed proof.
@@ -49,12 +49,12 @@ single hash.
 Behind the `parallel` feature the nonce search fans out across cores. The
 found nonce is the same class of object either way and the transcript that
 absorbs it is identical, so serial and parallel proving remain bit-exact;
-the consumer's digest gate holds that property under test.
+the digest gate of the consumer holds that property under test.
 
 ## What the transcript does not do
 
 It does not authenticate the parameters. Query count, grind bits and blowup
-come from [the parameter authority](params.md) on the verifier's side, never
+come from [the parameter authority](params.md) on the side of the verifier, never
 from transcript material, so a prover cannot talk the verifier down to a
 weaker check. And it does not hide anything: transcripts are deterministic
 functions of public material, which is exactly what makes the proofs

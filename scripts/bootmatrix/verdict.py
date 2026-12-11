@@ -15,14 +15,14 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """What a serial log has to say for the boot to count.
 
-The markers are the kernel's own lines, the same ones nonos-verify reads. A cell with more
+The markers are the lines of the kernel, the same ones nonos-verify reads. A cell with more
 than one CPU must hear from every one of them. Every cell must carry the [IOMMU] lines its
 QEMU device calls for (iommu.py). A cell with its store on a USB stick must hear
 driver.usb_msc0 bind it at the block length the stick has and the block layer settle on it.
 Every cell must see the ring-0 restrictions read back on: SMEP, SMAP, NX and WP, from the
-kernel's own [CPU-PROT] line rather than from what the code asked the part for. A q35 cell
+kernel [CPU-PROT] line rather than from what the code asked the part for. A q35 cell
 must hear the power button armed, PWRBTN_EN set (power.py). Every cell waits
-for the kernel's boot census and must find it green (census.py).
+for the boot census of the kernel and must find it green (census.py).
 """
 
 import re

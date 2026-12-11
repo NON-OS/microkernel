@@ -5,7 +5,7 @@ attestation. The tools are not a simulation. They link `nonos-attest-path`, the
 same path check the bootloader and the kernel run, and `embed-trailer`, operate
 on the same image byte layout the boot path parses, and reach the verdict the
 path half of the gate reaches. The STARK half (`nox_verify`, from NON-OS/STARKs)
-is not linked here: the gates run it, and the enroll tool's selftest holds it.
+is not linked here: the gates run it, and the enroll tool selftest holds it.
 
 ## Threat model
 
@@ -16,10 +16,10 @@ computer. Both layers commit to a Merkle root and prove membership of a context.
 - Kernel self-attestation. Before the bootloader jumps, it measures the kernel
   region, binds the measurement to the boot epoch, and verifies a trailer proving
   that measurement is a member of the enrolled root. Enrollment is
-  `nonos-stark-enroll` with the STARK project's prover; the path check is
+  `nonos-stark-enroll` with the prover of the STARK project; the path check is
   `nonos-attest-path` and the proof check `nox_verify`, the same in the
   bootloader, the kernel and the enroll tool.
-- Capsule attestation. At spawn, the kernel binds a capsule's ELF hash, its
+- Capsule attestation. At spawn, the kernel binds the ELF hash of a capsule, its
   granted capabilities, and the policy epoch, and verifies membership against the
   policy root before it runs.
 

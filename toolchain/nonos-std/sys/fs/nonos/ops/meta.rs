@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// By-path metadata setters: permissions through the store's chmod, and file
+// By-path metadata setters: permissions through the store chmod, and file
 // times refused as Unsupported, since the store has no call to set them.
 
 use crate::io;
@@ -24,8 +24,8 @@ use crate::sys::fs::nonos::ops::stat;
 use crate::sys::fs::nonos::transport::{OP_CHMOD, call, getpid, path_body, vfs_port};
 
 // NONOS permissions say only whether a file may be written, so a mode follows
-// from that and the file's type: the owner's write bit set or clear, read
-// (and for a directory, search) always. The store's chmod records the mode;
+// from that and the type of the file: the write bit of the owner set or clear, read
+// (and for a directory, search) always. The chmod of the store records the mode;
 // a path under a read-only part of the store answers PermissionDenied.
 pub fn set_perm(p: &Path, perm: FilePermissions) -> io::Result<()> {
     let is_dir = stat(p)?.file_type().is_dir();
@@ -40,7 +40,7 @@ pub fn set_perm(p: &Path, perm: FilePermissions) -> io::Result<()> {
     call(vfs_port()?, OP_CHMOD, &body, 0).map(drop)
 }
 
-// The store stamps a file's modified time as it writes and keeps no other
+// The store stamps the modified time of a file as it writes and keeps no other
 // time, and has no call to set one. Saying it was done would be untrue.
 pub fn set_times(_p: &Path, _times: FileTimes) -> io::Result<()> {
     Err(io::const_error!(io::ErrorKind::Unsupported, "the NONOS store keeps no settable file times"))

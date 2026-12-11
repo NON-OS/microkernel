@@ -10,7 +10,7 @@
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU Affero General Public License for more details.
-"""check_devnet_feature.py --self-test: each rule passes the tree's own shapes
+"""check_devnet_feature.py --self-test: each rule passes the shapes of the tree
 and refuses each way a release could be given the local test chain."""
 
 import json

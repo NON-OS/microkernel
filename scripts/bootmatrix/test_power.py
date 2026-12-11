@@ -24,8 +24,8 @@ from bootmatrix.cell import Cell
 Q35 = Cell("q35-iommu-up", "up", "q35", 1, iommu="intel-iommu")
 PC = Cell("i440fx-up", "up", "pc", 1)
 ARMED = "[ACPI] sci irq=9 device=0x000000000000000D\n[ACPI] power button: SCI line masked, PM1_EN=0x0000000000000100\n"
-# The line 551520c30 printed on standard-dev: the arm call ran at the broker's
-# seeding, before routing (privacy/p05-evidence 23aa9e816, serial line 101).
+# The line a standard-dev boot printed: the arm call ran at the broker
+# seeding, before routing (docs/security/privacy-evidence/2026-10-25/p05-2).
 EARLY = ("[ACPI] sci irq=9 device=0x000000000000000D\n"
          "[ACPI] power button: the SCI line could not be masked, so PWRBTN_EN stays clear\n")
 

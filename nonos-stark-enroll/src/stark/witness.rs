@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A v3 path as the prover's witness, and a root as its four words.
+//! A v3 path as the witness of the prover, and a root as its four words.
 
 use stark_proofs::attest::Witness;
 use stark_proofs::crypto::stark::field::Fp;

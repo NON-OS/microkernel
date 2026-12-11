@@ -13,14 +13,14 @@ root, all hybrid-signed with Ed25519 and ML-DSA-65:
 
 | Artifact | Made by | Bound to |
 |----------|---------|----------|
-| trust-anchor policy | `mk-trust-policy` | the anchor's two public keys and an epoch |
-| NONOS-ID certificate | `sign-id-cert` | a publisher's keys, namespace globs, a capability ceiling |
+| trust-anchor policy | `mk-trust-policy` | the two public keys of the anchor and an epoch |
+| NONOS-ID certificate | `sign-id-cert` | the keys of a publisher, namespace globs, a capability ceiling |
 | capsule manifest | `sign-manifest` | the certificate and the exact BLAKE3 of one capsule ELF |
 
 Verification is the same chain run backwards: `verify-manifest` checks
 the certificate against the policy, the manifest against the
 certificate, and, with `--elf`, that a given binary measures to the
-manifest's enrolled payload hash. That last check is the reuse gate:
+the enrolled payload hash of manifest. That last check is the reuse gate:
 a build pipeline that holds no seeds proves a rebuilt capsule is the
 enrolled capsule instead of re-signing it.
 

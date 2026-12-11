@@ -44,12 +44,11 @@ what is inherited, and what is not proven.
 
 An artifact set is padded to a fixed-width Merkle tree of the in-circuit
 Poseidon over the members' measurements; the root is the statement. A trailer
-proves knowledge of one leaf's authentication path, with the proof
-transcript-bound to the artifact's BLAKE3 measurement and caller-chosen
+proves knowledge of the authentication path of one leaf, with the proof
+transcript-bound to the artifact BLAKE3 measurement and caller-chosen
 context bytes, so membership, content and metadata verify as one check. The
 proof is a DEEP STARK over the membership AIR, low-degree-tested by FRI with
 challenges from the quadratic extension and a ground transcript, committed
-with Keccak, and every soundness parameter comes from the verifier's own
-parameter module, never from the proof. Proving streams per coset, so memory stays flat as traces grow, and costs
+with Keccak, and every soundness parameter comes from the parameter module of the verifier, never from the proof. Proving streams per coset, so memory stays flat as traces grow, and costs
 seconds per member at enrollment; verification costs milliseconds anywhere,
 forever, with nothing trusted but hash functions.

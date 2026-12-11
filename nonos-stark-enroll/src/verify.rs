@@ -24,7 +24,7 @@ use crate::io::{die, hash_of, hex, read, read_root};
 use crate::measure::authenticode_of;
 use crate::stark::check_v4;
 
-/// Re-check a shipped capsule set with the spawn gate's own check.
+/// Re-check a shipped capsule set with the check of the spawn gate.
 pub fn verify_capsules(root_path: &str, specs: &[String]) {
     let root = read_root(root_path);
     let mut failed = 0usize;
@@ -41,7 +41,7 @@ pub fn verify_capsules(root_path: &str, specs: &[String]) {
     println!("verified {} capsule paths under root {}", specs.len(), hex(&root));
 }
 
-/// Re-check the kernel's trailer, the check the bootloader repeats before the jump.
+/// Re-check the trailer of the kernel, the check the bootloader repeats before the jump.
 pub fn verify_kernel(root_path: &str, image: &str, trailer: &str) {
     let root = read_root(root_path);
     if let Err(e) = check_v4(&root, Kind::Kernel, &kernel_context(&hash_of(image)), &read(trailer))
@@ -51,7 +51,7 @@ pub fn verify_kernel(root_path: &str, image: &str, trailer: &str) {
     println!("verified kernel self-attestation under root {}", hex(&root));
 }
 
-/// Re-check the bootloader's trailer under its own tree, with the bootloader leaf kind,
+/// Re-check the trailer of the bootloader under its own tree, with the bootloader leaf kind,
 /// so a kernel leaf can never stand in for it.
 pub fn verify_bootloader(root_path: &str, image: &str, trailer: &str) {
     let root = read_root(root_path);

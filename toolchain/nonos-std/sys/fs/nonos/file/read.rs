@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // File reads over the VFS: OP_READ up to 64 KiB a call, plus the BorrowedCursor
-// and vectored adapters std's Read impl drives through this one primitive.
+// and vectored adapters std Read impl drives through this one primitive.
 
 use super::File;
 use crate::io::{self, BorrowedCursor, IoSliceMut};

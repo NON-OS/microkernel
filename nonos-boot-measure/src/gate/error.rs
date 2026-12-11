@@ -28,7 +28,7 @@ pub enum BootError {
     NoApplication,
     /// The trailer is not a v4 bootloader trailer.
     Trailer,
-    /// The measurement's path does not fold to the signed root.
+    /// The path of the measurement does not fold to the signed root.
     Path,
     /// The signed root is not four canonical words.
     Root,

@@ -22,7 +22,7 @@ wrappers every syscall goes through. Linking them is not evidence of
 anything, since each wraps every call the kernel has; calling a wrapper is.
 Every other crate is read whole: a call anywhere in a linked crate counts for
 every capsule that links it, because the audit cannot tell which of a
-library's functions a capsule reaches, and must not call a bit unused because
+library functions a capsule reaches, and must not call a bit unused because
 of that.
 """
 
@@ -46,7 +46,7 @@ NAME_LIT = re.compile(r"[a-z][\w\-]*(?:\.[\w\-]+)+|[a-z][a-z0-9]*(?:_[a-z0-9]+)+
 WORD_SERVICES = frozenset({"keyring"})
 # A service reached by its fixed port rather than its name.
 PORT_CONST = re.compile(r"\b(\w*PORT\w*)\s*:\s*u32\s*=\s*(\d+)\s*;")
-# Client modules that write a service's name once, inside themselves, so a
+# Client modules that write the name of a service once, inside themselves, so a
 # crate reaches the service by importing the module and never writes the name.
 # Each maps the service to the pattern that imports its client and the
 # directory the client lives in, whose own name and port are its definition,
@@ -264,7 +264,7 @@ def _imports(src, aliases):
 
 def crate_uses(root, label, files, wrappers, wrapper_aliases):
     """Every Use in a set of files. `wrapper_aliases` maps the names this
-    crate calls a wrapper crate by to that crate's key; a crate that does not
+    crate calls a wrapper crate by to the key of that crate; a crate that does not
     depend on a wrapper crate cannot call into it, whatever its functions are
     named."""
     keys = set(wrapper_aliases.values())
@@ -359,7 +359,7 @@ def asm_uses(root, label, path):
 
 
 def asm_files(files):
-    """Assembly sources named by include_str! in a crate's Rust files."""
+    """Assembly sources named by include_str! in the Rust files of a crate."""
     out = []
     for path in files:
         for m in INCLUDE_STR.finditer(Source.read(path).plain):
@@ -385,8 +385,8 @@ class Linked:
 
 
 def _entries(crate_dir, bin_name, as_root):
-    """The files a crate's build starts from. A capsule's binary can call its
-    own package's library by the package name, with no dependency line to
+    """The files the build of a crate starts from. The binary of a capsule can call its
+    the library of own package by the package name, with no dependency line to
     say so, so the root reads both."""
     toml = crate_dir / "Cargo.toml"
     deps, lib, bins, default, feats = cargo_manifest(toml)
@@ -398,7 +398,7 @@ def _entries(crate_dir, bin_name, as_root):
 
 
 def link(root, capsule, wrappers, cache):
-    """Walk the capsule's path dependencies and collect every Use."""
+    """Walk the path dependencies of the capsule and collect every Use."""
     out = Linked()
     crate_dir = root / capsule.dir
     if (crate_dir / "Cargo.toml").is_file():
@@ -445,7 +445,7 @@ def _walk(root, crate_dir, bin_name, as_root, wrappers, cache, out, seen):
                 out.libc_features |= set(dep.features)
                 if dep.default_features:
                     out.libc_features |= {"heap", "panic-handler"}
-    # A feature this crate turns on by default may forward to libc's.
+    # A feature this crate turns on by default may forward to those of libc.
     if as_root:
         for f in default:
             for target in feats.get(f, ()):
@@ -528,8 +528,8 @@ Wrappers.EMPTY = _Empty()
 
 
 def declared_caps(root, capsule):
-    """The `.nonos.caps` value the capsule's own source declares, or None.
-    Names resolve through userland/nonos_cap, as the source's do."""
+    """The `.nonos.caps` value the source of the capsule declares, or None.
+    Names resolve through userland/nonos_cap, as the do of the source."""
     names = {n: int(v) for n, v in re.findall(
         r"pub const (CAP_\w+)\s*:\s*u64\s*=\s*(\d+)\s*;",
         (root / "userland/nonos_cap/src/bits.rs").read_text())}

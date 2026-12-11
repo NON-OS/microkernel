@@ -14,7 +14,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Hold every capsule's capability mask against what its code can be shown
+"""Hold the capability mask of every capsule against what its code can be shown
 to need.
 
 A mask is three numbers that must agree: CAPSULE_REQUIRED_CAPS in Capsule.mk,
@@ -29,11 +29,11 @@ it links can reach whose gate names the bit, a network service it names, a
 service endpoint it owns, a handler check (kernel side, cap_audit_kernel), or
 a service that asks MkCapCheck of its caller: virtio_blk for StoreWrite, and
 vfs for FileSystem, reached by the vfs_pool name, by port 4104, or through
-app_skeleton's vfs client. A name written as one entry of a table of names
+the vfs client of app_skeleton. A name written as one entry of a table of names
 is not a message to that service. A crates.io tool is held to the tool
 sandbox, SANDBOX_CAPS, which its manifest must name, and to the bits vfs
 asks, which it must be spawned with.
-MkAppLaunch asks no bit of a capsule that owns the desktop shell's endpoint or
+MkAppLaunch asks no bit of a capsule that owns the endpoint of the desktop shell or
 one SERVES pairs with a listing (cap_audit_launch), as the kernel asks none.
 Each bit is then reported as used (with the file and line of one use), as no
 evidence found, or, for a bit something needs and the mask lacks, as one that
@@ -46,7 +46,7 @@ No evidence is not proof of no use. The audit is wrong when:
   - a service name is assembled at runtime or read from a message;
   - a kernel check is added and not listed in cap_audit_kernel.
 It over-counts the other way on purpose: a linked crate is read whole, code
-behind every cfg is read, and a crates.io tool's lockfile names crates for
+behind every cfg is read, and the lockfile of a crates.io tool names crates for
 every target. So "used" may be generous, and "no evidence" must be read by a
 person before a bit is dropped.
 """
@@ -126,7 +126,7 @@ class Finding:
 
 
 def assess(capsule, uses, kernel, root_crate):
-    """Credit each gate a capsule's uses reach to the bits it holds, and
+    """Credit each gate the uses of a capsule reach to the bits it holds, and
     record every gate it cannot satisfy."""
     granted = capsule.granted
     credit = {}
@@ -218,8 +218,7 @@ def assess(capsule, uses, kernel, root_crate):
 
 
 def _best(findings, root_crate):
-    """The findings worth printing first: strongest, then the capsule's own
-    code before a dependency's, one per distinct call site."""
+    """The findings worth printing first: strongest, then the code of the capsule before those of a dependency, one per distinct call site."""
     seen, out = set(), []
     for f in sorted(findings, key=lambda f: (RANK[f.strength], f.use.crate != root_crate,
                                              f.use.cite)):
@@ -311,7 +310,7 @@ def audit_one(root, capsule, kernel, wrappers, cache):
 
 def strict_failures(reports):
     """What --strict refuses, one line per capsule and rule: a call the
-    capsule's own code makes with no bit for it, Debug required outside
+    the code of the capsule makes with no bit for it, Debug required outside
     DEBUG_REQUIRED, and a crates.io tool whose manifest lacks part of the
     tool sandbox or that is spawned without the bits vfs asks. A capsule in
     EXEMPT is not held to these."""

@@ -12,8 +12,8 @@ trailers is on [the STARK layer page](../docs/handbook/trust/stark.md).
 | verb | what it does |
 |---|---|
 | `capsules <root.bin> <CAPS:image:trailer-out> ...` | one 256-slot tree over every capsule given, each with its capability word |
-| `kernel <image> <root.bin> <trailer.bin>` | a one-slot tree over the kernel's BLAKE3 |
-| `bootloader <image.efi> <root.bin> <trailer.bin>` | a one-slot tree over the loader's PE Authenticode SHA-256 |
+| `kernel <image> <root.bin> <trailer.bin>` | a one-slot tree over the BLAKE3 of the kernel |
+| `bootloader <image.efi> <root.bin> <trailer.bin>` | a one-slot tree over the PE Authenticode SHA-256 of the loader |
 | `verify`, `verify-kernel`, `verify-bootloader` | re-check written trailers with the gates' own check |
 | `recompute <root.bin.transcript>` | rebuild a root from its transcript alone and compare |
 | `refusal-variants <root.bin> <CAPS:image:trailer> <outdir>` | broken trailers for the test-only refusal profile |
@@ -21,8 +21,8 @@ trailers is on [the STARK layer page](../docs/handbook/trust/stark.md).
 | `selftest` | the enroll, trailer and gate loop end to end, with spliced and flipped proofs refused |
 
 Every leaf not given a slot is a padding leaf drawn from a 32-byte seed read
-from `/dev/urandom`. Each path is folded with the gate's `verify` before its
-proof is made, and each finished trailer goes through the gate's full check,
+from `/dev/urandom`. Each path is folded with the gate `verify` before its
+proof is made, and each finished trailer goes through the full check of the gate,
 path and `nox_verify`, before it is written. A trailer the boot would refuse
 never leaves the tool. Beside the root it writes `<root>.transcript`: the
 depth, both epochs, the pad seed, every slot and the root. Nothing in a tree
@@ -40,7 +40,7 @@ proof prints one `progress:` line on stderr with the count, the slot, the time
 spent and an estimate of the time left. Proving every capsule takes hours.
 
 The prover `stark_proofs` (with `fri8` and `parallel`) and the verifier
-`nox_verify` come from STARKs main. The commit is the flake's `starks` input,
+`nox_verify` come from STARKs main. The commit is the flake `starks` input,
 which `tools/nonos-starks-sync` writes into `Cargo.lock`.
 
 ## Build and use

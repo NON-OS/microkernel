@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The trust anchors the stage checks the kernel against, written by the
-//! UEFI loader's own code (nonos-bootloader/build_trust.rs), so the two
+//! UEFI loader code (nonos-bootloader/build_trust.rs), so the two
 //! cannot disagree about which kernel they admit.
 //!
 //! The stage has no development mode. It always needs the Ed25519 key
 //! (NONOS_TRUST_ANCHOR_PUBKEY, or the seed at NONOS_SIGNING_KEY), the
-//! ML-DSA-65 key (NONOS_MLDSA65_PUBKEY) and the kernel's enrolled
+//! ML-DSA-65 key (NONOS_MLDSA65_PUBKEY) and the kernel enrolled
 //! attestation root (NONOS_KERNEL_ATTEST_ROOT, never zero), and a build
 //! without one stops.
 

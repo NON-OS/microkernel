@@ -11,9 +11,9 @@
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU Affero General Public License for more details.
 """The one place under tools/nix a test may name devnet: a feature lane in
-tools/nix/test-lanes.json, which runs a library's tests with the feature on.
+tools/nix/test-lanes.json, which runs the tests of a library with the feature on.
 cargo test builds nothing an image takes, so the lane ships nothing; but a
-capsule's lane is refused all the same, so the only crates that ever build
+the lane of capsule is refused all the same, so the only crates that ever build
 with devnet on are libraries under test and the development capsule set."""
 
 import json
@@ -22,12 +22,12 @@ import os
 from devnet_feature_scan import WORD
 
 LANES = "tools/nix/test-lanes.json"
-# What scripts/test_lanes writes for a manifest's feature-lanes = ["devnet"].
+# What scripts/test_lanes writes for a manifest feature-lanes = ["devnet"].
 SUFFIX, ARGS = "+devnet", "--features devnet"
 
 
 def capsule_dirs(root):
-    """Every capsule's directory: the catalogue's, and each with a Capsule.mk."""
+    """The directory of every capsule: those of the catalogue, and each with a Capsule.mk."""
     path = root / "tools/nix/capsules.json"
     dirs = {e["dir"] for e in json.loads(path.read_text())} if path.is_file() else set()
     base = root / "userland"
@@ -41,7 +41,7 @@ def in_capsule(d, capsules):
 
 
 def lanes(path, text, capsules):
-    """A lane names devnet only as a non-capsule crate's devnet feature lane."""
+    """A lane names devnet only as the devnet feature lane of a non-capsule crate."""
     try:
         table = json.loads(text)
     except ValueError:

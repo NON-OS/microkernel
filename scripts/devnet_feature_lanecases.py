@@ -10,8 +10,8 @@
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU Affero General Public License for more details.
-"""The self-test's cases for the test lane rule: a library's devnet lane
-passes, and a capsule's lane, a lane that is not a feature lane, and a
+"""The cases of the self-test for the test lane rule: a library devnet lane
+passes, and the lane of a capsule, a lane that is not a feature lane, and a
 release path that names the same arguments are each refused."""
 
 import json

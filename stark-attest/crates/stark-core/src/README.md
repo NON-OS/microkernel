@@ -59,7 +59,7 @@ check it:
 
 A proof reduces trust; it does not eliminate it. This system rests on:
 
-- **The random-oracle model.** Fiat-Shamir instantiates the verifier's
+- **The random-oracle model.** Fiat-Shamir instantiates the verifier
   challenges with BLAKE3. Soundness of the non-interactive proof is in the
   random-oracle model, with BLAKE3 as the oracle. The transcript tests show
   the construction binds and separates as a random oracle would; they do not

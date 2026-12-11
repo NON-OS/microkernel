@@ -72,12 +72,12 @@ pub struct Output {
 /// Run the command line `args` (without the program name), with files from
 /// `read`.
 pub fn cli(args: &[String], read: Reader) -> Output {
-    // Options end at "--": past it, "--json" is a file's name.
+    // Options end at "--": past it, "--json" is the name of a file.
     let opts = &args[..args.iter().position(|a| a == "--").unwrap_or(args.len())];
     let json = opts.iter().any(|a| a == "--json");
     let out = |code, stdout: String| Output { code, stdout, stderr: String::new() };
-    // Help and the version are commands, taken in the command's place alone:
-    // anywhere else they are an unknown option or a file's name, never an
+    // Help and the version are commands, taken in the place of the command alone:
+    // anywhere else they are an unknown option or the name of a file, never an
     // exit 0 for a run that verified nothing.
     match args.first().map(String::as_str) {
         Some("-h" | "--help") => return out(0, HELP.into()),

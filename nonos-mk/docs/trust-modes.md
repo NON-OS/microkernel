@@ -30,7 +30,7 @@ committed keystore is the truth to be checked, not regenerated:
 
 The measurement equality is the load-bearing check. It converts the
 question "can CI sign this capsule" (which must always be no) into
-"is CI's build of this capsule the enrolled build", which is
+"is CI build of this capsule the enrolled build", which is
 answerable from public material and fails by name when a build
 drifts. The cure for that failure is making the capsule reproducible,
 never minting a key: enrollment happens over reproducible-builder
@@ -38,7 +38,7 @@ output precisely so this equality can hold everywhere.
 
 ## Choosing a mode
 
-Nothing chooses implicitly. The kernel repository's production lanes
+Nothing chooses implicitly. The kernel repository production lanes
 export the flag in their provisioning steps; developer machines and
 scratch lanes never set it. A rule that behaves differently between
 the modes carries the `ifeq` visibly at its definition, so reading

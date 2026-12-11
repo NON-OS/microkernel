@@ -28,7 +28,7 @@ Four kinds of check decide what a capsule may do:
             stops rather than reporting against a kernel that no longer exists.
   service   the registry: reaching a network service takes Network, and owning
             a service endpoint takes what reaching it takes.
-  spawn     the capsule's own kernel mirror, the grant the spawn site passes,
+  spawn     the kernel mirror of the capsule, the grant the spawn site passes,
             which must stay inside the manifest or the spawn is refused.
 """
 
@@ -219,8 +219,8 @@ def endpoint_owner_cite(root):
 
 
 def _asked_bit(root, path, const, anchor, name):
-    """The cite of a service's MkCapCheck, once its constant is checked to be
-    the kernel's bit of that name."""
+    """The cite of the MkCapCheck of a service, once its constant is checked to be
+    the kernel bit of that name."""
     cite = _anchor(root, path, anchor)
     shift = re.search(const + r": u64 = 1 << (\d+);", (root / path).read_text())
     if not shift or 1 << int(shift.group(1)) != bits(root).get(name):
@@ -231,7 +231,7 @@ def _asked_bit(root, path, const, anchor, name):
 def service_acls(root, handle_of):
     """Checks a userland service makes on its caller through MkCapCheck.
 
-    virtio_blk and vfs do this. Each rule lives in the service's own source
+    virtio_blk and vfs do this. Each rule lives in the source of the service
     and is read from there, so a change to the bit it asks for shows up here.
     vfs is reached by name, through the vfs client module, or by its fixed
     port, read from its Capsule.mk."""
@@ -291,7 +291,7 @@ def tool_sandbox(root, bit_of):
 
 
 def sandboxed_tools(root):
-    """The binary names of the registry's tools spawned with SANDBOX_CAPS:
+    """The binary names of the tools of the registry spawned with SANDBOX_CAPS:
     every tool_capsule! entry that names no capability set of its own."""
     text = (root / TOOL_REGISTRY).read_text()
     out = set()

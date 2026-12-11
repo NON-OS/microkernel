@@ -15,31 +15,31 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // std::process on NONOS: a signed program started with MkProcSpawn as this
-// process's own child.
+// the child of the process.
 //
 // A program is named by its store path without the extension, or by a bare
 // name looked up under /capsules. Its four signed files are read and handed
 // to the kernel, which verifies them as any capsule load and bounds the child
-// inside this process's capabilities; this process needs ProcessSpawn.
+// inside the capabilities of this process; this process needs ProcessSpawn.
 //
-// The child's arguments go behind the start header that carries its working
+// The arguments of the child go behind the start header that carries its working
 // directory and environment (args/nonos.rs reads it on the other side). The
-// environment is inherited: the parent's, with the Command's changes.
+// environment is inherited: those of the parent, with the changes of the Command.
 //
 // Spawning needs ProcessSpawn. A program without it is told so by spawn, as
 // PermissionDenied, and never makes the call: the kernel ends a capsule that
 // calls outside its manifest.
 //
-// The kernel routes each of a child's streams from its first instruction
-// (MkProcSpawn's reserved word): its stdout and its stderr each into a pipe
-// this process reads (MkProcOutput, MkProcError), on to this process's own
+// The kernel routes each of the streams of a child from its first instruction
+// (MkProcSpawn reserved word): its stdout and its stderr each into a pipe
+// this process reads (MkProcOutput, MkProcError), on to this process
 // stdout or stderr, or nowhere; its stdin from a pipe this process feeds with
-// MkProcInput, or from this process's own stdin. Dropping the stdin pipe
-// closes it. Reading a child's stdout and stderr together, as output() does,
+// MkProcInput, or from the stdin of this process. Dropping the stdin pipe
+// closes it. Reading the stdout of a child and stderr together, as output() does,
 // takes from whichever has bytes, so a child blocked on a full stderr pipe
-// is never left waiting behind a stdout read. A file or another child's pipe
+// is never left waiting behind a stdout read. A file or another child pipe
 // as a stream needs a relay this layer does not have, and is refused rather
-// than dropped, as is a stream sent to the other of this process's streams
+// than dropped, as is a stream sent to the other of this process streams
 // than the kernel can route it to.
 
 use super::env::{CommandEnv, CommandEnvs};
@@ -75,20 +75,20 @@ const ECHILD: i64 = -10;
 const EBUSY: i64 = -16;
 const SIGKILL: u64 = 9;
 
-// The child's stdout route, in MkProcSpawn's reserved word (the kernel's
-// process::stdio_route): a pipe this process reads, this process's own
+// The stdout route of the child, in the reserved word of MkProcSpawn (the kernel
+// process::stdio_route): a pipe this process reads, this process
 // stdout, or nowhere.
 const ROUTE_PIPE: u32 = 1;
 const ROUTE_PARENT: u32 = 2;
 const ROUTE_NULL: u32 = 3;
-// The child's stderr route, in the same word's bits 2-3: the same values
-// but for 0, which sends stderr on along the child's own stdout route.
+// The stderr route of the child, in the same word bits 2-3: the same values
+// but for 0, which sends stderr on along the stdout route of the child.
 const STDERR_SHIFT: u32 = 2;
 const STDERR_AS_STDOUT: u32 = 0;
-// The child's stdin route, in the same word's bits 4-5: this process's own
+// The stdin route of the child, in the same word bits 4-5: this process
 // stdin, inherited.
 const STDIN_PARENT: u32 = 1 << 4;
-/// The kernel's bound on the argument blob (ARGV_BYTES_MAX).
+/// The kernel bound on the argument blob (ARGV_BYTES_MAX).
 const ARGV_MAX: usize = 4096;
 /// One MkProcOutput read; the kernel hands back whole messages.
 const OUT_CHUNK: usize = 4096;
@@ -163,7 +163,7 @@ pub enum Stdio {
     MakePipe,
     ParentStdout,
     ParentStderr,
-    /// Another child's pipe or a file: needs a relay, refused at spawn.
+    /// Another child pipe or a file: needs a relay, refused at spawn.
     #[allow(dead_code)]
     Relay(&'static str),
     #[allow(dead_code)]
@@ -229,8 +229,8 @@ impl Command {
         self.cwd.as_ref().map(|cs| Path::new(cs))
     }
 
-    // The store path the program's four files share, without extension. A
-    // program named by its image (current_exe's /capsules/<name>.elf) is the
+    // The store path the four files share of the program, without extension. A
+    // program named by its image (current_exe /capsules/<name>.elf) is the
     // same program.
     fn base(&self) -> PathBuf {
         let p = Path::new(&self.program);
@@ -243,9 +243,9 @@ impl Command {
         crate::sys::pal::cwd::absolute(&p)
     }
 
-    // A local build's file root, sent in place of a manifest: NONOS_FILE_ROOT
+    // A the file root of local build, sent in place of a manifest: NONOS_FILE_ROOT
     // as the child will see it, or else its working directory. The kernel
-    // holds it inside this process's own root, and refuses one outside.
+    // holds it inside the root of this process, and refuses one outside.
     fn file_root(&self) -> Vec<u8> {
         let named = self.env.capture().remove(OsStr::new(local_spawn::FILE_ROOT_VAR));
         let dir = match named {
@@ -338,9 +338,9 @@ impl Command {
         let args = self.start_blob()?;
         // A signed program carries its certificate, manifest and trailer
         // beside it. One with no certificate is a program this machine built
-        // (cargo's build scripts and tests): with LocalSign it is vouched for
+        // (cargo build scripts and tests): with LocalSign it is vouched for
         // here and started in the local form, held to a file root; without,
-        // it is not this process's to start.
+        // it is not this process to start.
         let (elf, cert, manifest, trailer, requested) = match read(".nonos_id_cert.bin") {
             Ok(cert) => {
                 (read(".elf")?, cert, read(".manifest.bin")?, read(".zk_trailer.bin")?, 0)
@@ -361,13 +361,13 @@ impl Command {
             }
             Err(e) => return Err(e),
         };
-        // Where the child's stdout and stderr go, which the kernel applies
+        // Where the child stdout and stderr go, which the kernel applies
         // from its first instruction: a pipe this side reads, with the child
-        // waiting when it is full; this process's own stream of that name,
-        // inherited; or nowhere. The kernel hands a child's stream on only to
-        // the parent's stream of the same name, so stdout sent to this
-        // process's stderr has no route; stderr sent to this process's stdout
-        // has one only while the child's stdout goes there too, by following
+        // waiting when it is full; this process stream of that name,
+        // inherited; or nowhere. The kernel hands the stream of a child on only to
+        // the parent stream of the same name, so stdout sent to this
+        // the stderr of the process has no route; stderr sent to this process stdout
+        // has one only while the stdout of the child goes there too, by following
         // it.
         let out = match stdout {
             Stdio::MakePipe => ROUTE_PIPE,
@@ -394,9 +394,9 @@ impl Command {
         };
         let route = out | (err << STDERR_SHIFT) | match stdin {
             // The child reads what this process reads, as a Unix child shares
-            // its parent's stdin. It used to be given an empty, closed one.
+            // the stdin of its parent. It used to be given an empty, closed one.
             Stdio::Inherit => STDIN_PARENT,
-            // A pipe this side feeds, or nothing: the child's own stdin.
+            // A pipe this side feeds, or nothing: the stdin of the child.
             _ => 0,
         };
         let req = SpawnRequest {
@@ -422,7 +422,7 @@ impl Command {
         let mut pipes = StdioPipes { stdin: None, stdout: None, stderr: None };
         match stdin {
             Stdio::MakePipe => pipes.stdin = Some(ChildPipe::input(pid)),
-            // Read through to this process's own stdin: nothing to close.
+            // Read through to the stdin of this process: nothing to close.
             Stdio::Inherit => {}
             _ => close_input(pid),
         }
@@ -636,7 +636,7 @@ pub struct ChildPipe {
 
 enum PipeKind {
     Input { pid: u32 },
-    /// A child's stdout (MkProcOutput) or stderr (MkProcError): `call` reads
+    /// A child stdout (MkProcOutput) or stderr (MkProcError): `call` reads
     /// one queued message into `buf`.
     Output { pid: u32, call: i64, buf: Vec<u8>, at: usize, done: bool },
     Empty,
@@ -816,7 +816,7 @@ impl Drop for ChildPipe {
     }
 }
 
-/// Both of a child's output pipes to their ends, taking from whichever has
+/// Both of the output pipes of a child to their ends, taking from whichever has
 /// bytes. Reading one to its end first would leave the child blocked on the
 /// other once that filled, and the read waiting on a child that never ends.
 pub fn read_output(

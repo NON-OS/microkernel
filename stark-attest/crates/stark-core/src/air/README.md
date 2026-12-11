@@ -26,7 +26,7 @@ polynomial and sizes the domain. One engine proves any AIR.
 A FRI proof is checked by re-deriving the fold challenges from the transcript,
 opening two values per query per layer under committed roots, folding those
 openings with the challenges, and checking the final layer is the constant the
-folds land on. Done as separate proofs, the verifier's work is
+folds land on. Done as separate proofs, the work of the verifier is
 `O(queries x layers)`. The monolith fuses all of it into one trace so the
 verification is a single STARK whose cost does not grow with the number of
 queries or layers.
@@ -35,10 +35,10 @@ It is assembled from four pieces:
 
 | File | Role |
 |---|---|
-| `fused.rs` (`Fused`) | stack heterogeneous-width AIRs into one trace, a per-row selector activating one region's transitions at a time, verified as one STARK |
+| `fused.rs` (`Fused`) | stack heterogeneous-width AIRs into one trace, a per-row selector activating the transitions of one region at a time, verified as one STARK |
 | `wired.rs` (`Wired`) | `Fused` plus a grand-product column running a Plonk copy constraint over chosen columns: a public wiring forces cells in different regions to hold equal values |
 | `trace_fold.rs` (`TraceFold`) | a FRI fold whose folding challenge is witnessed in trace column zero, so the wiring can bind it |
-| `multi_membership.rs` (`opened_cells`) | the `(row, column)` of each opening's committed scalar, so the wiring can bind it |
+| `multi_membership.rs` (`opened_cells`) | the `(row, column)` of the committed scalar of each opening, so the wiring can bind it |
 
 The lookup argument (`lookup.rs`, `TupleLookup`) range-checks the query indices.
 

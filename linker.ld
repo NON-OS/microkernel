@@ -65,7 +65,7 @@ SECTIONS {
 
     /* Layout-stable observation ring for the `dbg-ring` feature.
      * Pinned ahead of .bss with its own ALIGN so that growing other
-     * statics does not shift the ring's VA. Tagged NOBITS via
+     * statics does not shift the VA of the ring. Tagged NOBITS via
      * NOLOAD-equivalent: the ring is zero-initialised at the call
      * site (magic field flips from 0 to "NDBG" on first emit). */
     .nonos.dbg_ring ALIGN(0x1000) : {

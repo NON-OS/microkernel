@@ -35,7 +35,7 @@ pub fn verify_path(root: &[u8; 32], index: usize, leaf: Fp, path: &[[u8; 32]]) -
     idx == 0 && node == *root
 }
 
-/// Verify a wide-leaf path: recompute the row's leaf from all its column values
+/// Verify a wide-leaf path: recompute the leaf of the row from all its column values
 /// and walk the path to the root. One path authenticates a whole trace row.
 pub fn verify_path_wide(root: &[u8; 32], index: usize, row: &[Fp], path: &[[u8; 32]]) -> bool {
     let mut node = hash_leaf_wide(row);
@@ -48,7 +48,7 @@ pub fn verify_path_wide(root: &[u8; 32], index: usize, row: &[Fp], path: &[[u8; 
 }
 
 /// Verify a wide PERIODIC-leaf path against the baked preprocessed commitment:
-/// the row's leaf recomputed from every periodic-column value under the
+/// the leaf of the row recomputed from every periodic-column value under the
 /// periodic domain, so a periodic opening can never be replayed as a trace row.
 pub fn verify_path_wide_periodic(
     root: &[u8; 32],

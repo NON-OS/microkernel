@@ -4,9 +4,9 @@ This directory holds a vendored snapshot of [PQClean](https://github.com/PQClean
 the reference C implementations of post-quantum cryptographic primitives.
 
 Upstream commit: `3730b32aa50ba9e712592c1476bdd048f5f6ed7e`. Every file here
-other than this one is byte-identical to that commit's, and upstream's `test/`
+other than this one is byte-identical to that commit, and the upstream `test/`
 directory (129 files) is left out. The directories compiled below are also
-identical to upstream's last commit, `0586a824fc0d49df0b6b6e9179d8d15d06d0974f`;
+identical to the last upstream commit, `0586a824fc0d49df0b6b6e9179d8d15d06d0974f`;
 the 20 upstream CI workflow files under `.github/workflows` are the ones that
 differ between the two. Checked file by file against a clone of upstream for
 NKA-2026-017.
@@ -35,7 +35,7 @@ ML-DSA-87) are present on disk but never compiled by `build.rs` (kernel) or
 
 ## Tamper detection
 
-A hash of the vendored tree's committed listing is pinned: every path under
+A hash of the committed listing of the vendored tree is pinned: every path under
 this directory with its git object id, this file left out, hashed with
 `git hash-object`. `nonos-ci/check-pqclean-pin.sh` computes it from `HEAD`
 and compares; `nonos-ci/run-static-checks.sh` runs it, and CI runs that
@@ -80,7 +80,7 @@ Default Rust toolchain `cc` defaults; no kernel-only flags.
 
 ## Compliance note
 
-Upstream PQClean's SECURITY.md does not make explicit security claims and
+The upstream PQClean SECURITY.md does not make explicit security claims and
 recommends an expert review before production use. The NONOS production
 posture requires hybrid Ed25519 + ML-DSA-65 so the trust chain never
 relies on PQClean alone -- classical signatures act as a defense-in-depth

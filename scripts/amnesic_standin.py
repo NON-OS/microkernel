@@ -15,12 +15,12 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """A stand-in for tools/nonos-qemu, for scripts/amnesic_boot_check_selftest.sh.
-It lays the machine as nonos-qemu does, with nonos-qemu's own disk.prepare and
+It lays the machine as nonos-qemu does, with the disk.prepare of nonos-qemu and
 disk.vars_store (--keep-machine included), writes the serial lines the check
 requires of a boot, and makes the one write AMNESIC_WRITE names for this boot:
-main:esp, main:disk, main:vars, settle:esp, or none. A fresh boot's store is
+main:esp, main:disk, main:vars, settle:esp, or none. The store of a fresh boot is
 the one a real first boot left (testdata/ovmf-vars-first-boot.fd.gz, from
-faultproof-dev under this flake's OVMF): firmware fills the store on a first
+faultproof-dev under this flake OVMF): firmware fills the store on a first
 boot, and the check takes an untouched store for no boot at all."""
 
 import argparse
@@ -32,7 +32,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 from nonos_qemu import disk  # noqa: E402
 
 TARGET = "target/qemu"
-# EFI_GLOBAL_VARIABLE, 8be4df61-93ca-11d2-aa0d-00e098032b8c, as a store holds it.
+# EFI_GLOBAL_VARIABLE, 8be4df61-93ca-11d2-aa0dc, as a store holds it.
 GLOBAL = bytes.fromhex("61dfe48bca93d211aa0d00e098032b8c")
 FIRST_BOOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "testdata", "ovmf-vars-first-boot.fd.gz")
 
@@ -62,7 +62,7 @@ def main():
             f.write(b"x")
     elif write == f"{boot}:vars":
         # A variable under a GUID the firmware never writes: a live EFI
-        # global variable's GUID, one byte changed in place. A live record of
+        # the GUID of global variable, one byte changed in place. A live record of
         # the authenticated store: StartId 0x55AA, state VAR_ADDED (0x3F),
         # the vendor GUID 44 bytes in.
         with open(store, "r+b") as f:

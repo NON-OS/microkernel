@@ -18,7 +18,7 @@
 // stack never delays a small segment, never lingers on close and sends with
 // a time to live of 64, so a setter asking for that succeeds and anything
 // else answers Unsupported, never a silent success. net.sockets reports
-// neither a connection's local address nor an accepted one's peer, so those
+// neither a connection local address nor the peer of an accepted one, so those
 // queries say so rather than invent 0.0.0.0:0. It has no half close either,
 // so shutdown is Unsupported until the service gains one.
 

@@ -4,9 +4,9 @@ Attest a set of artifacts with one 32-byte statement, transparently, and
 post-quantum. Then verify it anywhere, including in a browser tab.
 
 `stark-attest` commits a set of files (a release, a firmware image and its
-components, a package registry snapshot, an operating system's userland) to a
+components, a package registry snapshot, the userland of an operating system) to a
 single Merkle root, and issues each member a self-contained trailer: a STARK
-membership proof binding that member's measurement, a caller-chosen context,
+membership proof binding the measurement of that member, a caller-chosen context,
 and an epoch, under that root. Anyone holding the root can verify any member
 in milliseconds. There is no trusted setup, no ceremony, and no toxic waste;
 the construction rests on hashing (Poseidon over the Goldilocks field, FRI
@@ -18,17 +18,17 @@ first gates on. The gates on NONOS main
 have since moved to v4 trailers and the `nox_verify` verifier from
 NON-OS/STARKs; this crate checks the v3 trailers. The crate is also
 the engine of the zkolang shielded-transfer stack, and the two deployments
-develop it against each other's test corpora, which has repeatedly caught
+develop it against the test corpora of each other, which has repeatedly caught
 defects neither could see alone. The prover and the verifier read their
 soundness parameters from one module (`attest_params.rs`), so a drift between
 the two is a compile error, not a quiet downgrade.
 
 ## Verify it yourself, right now
 
-This crate's verifier compiles to WebAssembly. `verifier-wasm/` builds
+The verifier compiles of this crate to WebAssembly. `verifier-wasm/` builds
 `verify_attestation_trailer`, the v3 check the NONOS kernel ran at spawn before
 it moved to `nox_verify`, into 94 KB of wasm, and
-`web/` is a dependency-free page that loads a real enrolled kernel's trailer
+`web/` is a dependency-free page that loads a real enrolled kernel trailer
 and root, verifies the STARK in your tab in about 100 ms, and lets you flip
 one bit of the proof to watch it get refused. Nothing leaves your machine.
 
@@ -39,7 +39,7 @@ node web/smoke.mjs        # headless: verifies the fixture, then refuses a tampe
 
 In the NONOS tree, no workflow builds or tests this crate on push. Only
 `ci-release-artifacts.yml` builds the wasm verifier, for a release. The CI
-this README mentions below is the crate's own, from before it was folded in.
+this README mentions below is the crate, from before it was folded in.
 `userland/stark_proofs` tests the engine through `nix flake check`.
 
 ## The numbers, and where they come from
@@ -47,7 +47,7 @@ this README mentions below is the crate's own, from before it was folded in.
 Every figure this repository publishes is produced by CI on a public runner
 and committed into `bench/` as JSON with raw samples, host, commit, and the
 compiled parameters. The canonical records are in the repo; the discipline
-behind them, including the audit that once caught this repository's own
+behind them, including the audit that once caught this repository
 benchmark reporting elided work, is [docs/methodology.md](docs/methodology.md).
 
 From the current records, on the CI runner:
@@ -61,7 +61,7 @@ From the current records, on the CI runner:
 | enroll 64 MiB of artifacts, hybrid measurement | 16.7 ms |
 
 The last two rows are the same security statement for this deployment,
-because the proof context already binds each artifact's BLAKE3 digest; the
+because the proof context already binds the BLAKE3 digest of each artifact; the
 hybrid removes redundant work rather than adding an assumption. The docs say
 precisely when that reasoning does not transfer to other systems:
 [docs/membership.md](docs/membership.md).
@@ -78,13 +78,13 @@ printing the axiom dependencies of every advertised theorem and failing on
 anything beyond the two core axioms. It covers the security seams, not just
 algorithms: the trailer parse is total (no input reads out of bounds), no
 admissible artifact can occupy a reserved padding slot even against a broken
-hash, the verifier's soundness parameters are its own whatever a proof
+hash, the soundness parameters of the verifier are its own whatever a proof
 claims, and the fast Goldilocks reduction agrees with the plain modulus on
 all inputs. What the proofs are about, and what they are not, is stated in
 [lean/README.md](lean/README.md); the model-versus-code gap is real and one
 consequence of it is documented honestly in the changelog.
 
-The in-circuit Poseidon's parameters are derived, not tabulated: round
+The parameters of the in-circuit Poseidon are derived, not tabulated: round
 constants from BLAKE3 of a public domain string, a Cauchy diffusion matrix
 that is MDS by theorem. A binary re-derives all of them independently and CI
 fails if the compiled crate disagrees: [docs/poseidon-spec.md](docs/poseidon-spec.md).
@@ -102,9 +102,9 @@ membership under it, offline, with a verifier small enough to embed anywhere,
 including a web page.
 
 The proofs bind three things at once, and all three are checked in one
-verification: the artifact's measurement, a context the issuer chooses (in
+verification: the measurement of the artifact, a context the issuer chooses (in
 NONOS it is the capability mask a capsule was granted), and an epoch (so
-yesterday's set cannot answer for today's). A swapped artifact, a tampered
+the set of the yesterday cannot answer for those of today). A swapped artifact, a tampered
 context, and a replayed epoch all fail the same gate. Ten adversarial forgery
 classes are exercised in CI on every push, and all of them are refused.
 

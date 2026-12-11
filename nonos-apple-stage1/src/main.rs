@@ -48,7 +48,7 @@ mod stage;
 mod start;
 mod sys;
 
-// The UEFI loader's own kernel checks, mounted as they are, so the stage
+// The kernel checks of the UEFI loader, mounted as they are, so the stage
 // reads the same image format, signs over the same message and proves the
 // same attestation. image_format names itself `crate::image_format`.
 #[allow(dead_code, unused_imports, clippy::op_ref)]
@@ -56,12 +56,12 @@ mod sys;
 mod image_format;
 #[path = "../../nonos-bootloader/src/kernel_verify/signature_message.rs"]
 mod signature_message;
-// Its path-only check exists only under the loader's dev-attest feature,
-// which the stage has not; proof_len is the loader's, for its display.
+// Its path-only check exists only under the loader dev-attest feature,
+// which the stage has not; proof_len is that of the loader, for its display.
 #[allow(dead_code)]
 #[path = "../../nonos-bootloader/src/kernel_verify/self_attest.rs"]
 mod self_attest;
-// The loader's rules for which kernels it places and how many bytes they
+// The rules of the loader for which kernels it places and how many bytes they
 // take, and its reading of the arm64 Image header (kernel_load).
 #[allow(dead_code)]
 #[path = "../../nonos-bootloader/src/loader/core/exec/image_rules.rs"]
@@ -80,7 +80,7 @@ use core::panic::PanicInfo;
 
 /// Cores the stage keeps a stack, a spin slot and a check-in for.
 pub const CORES: usize = machine::MAX_CPUS;
-/// Each core's stack in the stage. Only the booting core's runs Rust, and
+/// The stack of each core in the stage. Only the booting core runs Rust, and
 /// the kernel checks run on it: ML-DSA-65 verification keeps its matrix
 /// on the stack. The deepest the checks were seen to reach is in the
 /// README; this leaves several times that.
@@ -180,25 +180,25 @@ stage1_park:
     cores = const CORES,
 );
 
-/// The booting core's stack. Secondary cores need none: they only spin.
+/// The stack of the booting core. Secondary cores need none: they only spin.
 #[no_mangle]
 pub static mut STAGE1_STACKS: [[u8; STACK]; 1] = [[0; STACK]; 1];
-/// Each core's MPIDR affinity, by its place in the machine's list.
+/// The MPIDR affinity of each core, by its place in the list of the machine.
 #[no_mangle]
 static mut STAGE1_MPIDRS: [u64; CORES] = [u64::MAX; CORES];
 /// Set by each secondary as it reaches its spin slot.
 #[no_mangle]
 static mut STAGE1_CHECKIN: [u64; CORES] = [0; CORES];
-/// The spin table the kernel's tree names: core `i` waits on slot `i`.
+/// The spin table the tree names of the kernel: core `i` waits on slot `i`.
 #[no_mangle]
 static mut STAGE1_SPIN: [u64; CORES] = [0; CORES];
 
-/// The entry code's call, before any other Rust: write every relocation.
+/// The call of the entry code, before any other Rust: write every relocation.
 /// 0, or the `Refused` value the entry code parks on.
 ///
 /// # Safety
-/// The booting core, MMU off, before anything reads the image's data; the
-/// arguments are the linker's symbols as the entry code found them.
+/// The booting core, MMU off, before anything reads the data of the image; the
+/// arguments are the linker symbols as the entry code found them.
 #[no_mangle]
 unsafe extern "C" fn stage1_relocate(
     start: *const relocate::Rela,
@@ -215,7 +215,7 @@ unsafe extern "C" fn stage1_relocate(
     for r in relas {
         let place = (base + r.offset) as *mut u64;
         // SAFETY: `check` proved the place inside the loaded image and
-        // aligned; nothing reads the image's data yet.
+        // aligned; nothing reads the data of the image yet.
         unsafe { core::ptr::write_volatile(place, relocate::value(r, base)) };
     }
     0

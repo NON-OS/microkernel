@@ -18,7 +18,7 @@
 // address, and accept a connection into a fresh TcpStream. The handle is
 // owned through a `Socket` descriptor so close is RAII in the fd table. The
 // local address is remembered for socket_addr. Nonblocking is kept on the
-// listener; ttl takes the stack's 64 and only_v6 answers Unsupported, the
+// listener; ttl takes the stack 64 and only_v6 answers Unsupported, the
 // stack being IPv4 only.
 
 use crate::fmt;
@@ -78,7 +78,7 @@ impl TcpListener {
         Ok(self.local)
     }
     /// net.sockets does not report the peer of an accepted connection, so
-    /// the address returned is 0.0.0.0:0, and the stream's peer_addr says
+    /// the address returned is 0.0.0.0:0, and the peer_addr of the stream says
     /// Unsupported rather than repeat it.
     ///
     /// net.sockets answers an accept with no connection waiting at once,

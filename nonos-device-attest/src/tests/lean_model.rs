@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The STARK project's Lean model of this circuit, `lean/Shield/Device.lean`, read
+//! The STARK project Lean model of this circuit, `lean/Shield/Device.lean`, read
 //! from the text the pinned commit ships, so the tie below always compares the
-//! circuit with the model of the same commit. The circuit's side is read here
-//! too, in the model's terms.
+//! circuit with the model of the same commit. The side of the circuit is read here
+//! too, in the terms of the model.
 
 use alloc::vec::Vec;
 use stark_proofs::crypto::stark::air::{Air, ShieldRegion, WiredMultiGen};
@@ -37,7 +37,7 @@ pub(super) fn list(name: &str) -> Vec<usize> {
 }
 
 /// The numbers of a definition written as an expression, from `:=` to the
-/// blank line that ends it, such as `wire`'s two region starts.
+/// blank line that ends it, such as `wire` two region starts.
 pub(super) fn numbers_in(name: &str) -> Vec<usize> {
     let key = alloc::format!("def {name} ");
     let at = DEVICE.find(&key).unwrap_or_else(|| panic!("the model has no def {name}"));
@@ -47,7 +47,7 @@ pub(super) fn numbers_in(name: &str) -> Vec<usize> {
     rest[open..end].split(|c: char| !c.is_ascii_digit()).filter_map(|t| t.parse().ok()).collect()
 }
 
-/// Each region's rows, and each chain's schedule and pinned cells.
+/// Each region rows, and each chain schedule and pinned cells.
 pub(super) fn regions(air: &WiredMultiGen) -> Vec<(usize, Option<(usize, usize, usize)>, usize)> {
     let shape = |g: &ShieldRegion| match g {
         ShieldRegion::Membership(m) => (Air::rows(m), Some(m.schedule()), Air::boundary(m).len()),

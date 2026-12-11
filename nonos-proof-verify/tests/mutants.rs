@@ -17,7 +17,7 @@
 //! Every honest trailer in the fixture passes, and every change to what it
 //! is checked for is refused: a flipped byte anywhere, the wrong root, a
 //! swapped image, a cut or extended trailer, a changed capability bit, a
-//! changed kind, another epoch's context.
+//! changed kind, the context of another epoch.
 
 mod common;
 
@@ -104,7 +104,7 @@ fn the_wrong_root_is_refused() {
 fn a_swapped_image_is_refused() {
     let caps = root(&fx("caps_root.bin"));
     let a = bytes(&fx("a.trailer"));
-    // B's image with A's capabilities, B's image and capabilities, the kernel's.
+    // The image of B with A capabilities, B image and capabilities, those of the kernel.
     for ctx in [
         capsule_ctx("b.elf", CAPS_A),
         capsule_ctx("b.elf", CAPS_B),
@@ -187,7 +187,7 @@ fn another_kind_is_refused() {
         t[8] = b;
         assert_eq!(refused(check_v4(&caps, Kind::Capsule, &ctx, &t, false)), Refused::Malformed);
     }
-    // A kernel trailer's proof never stands for a capsule, nor a capsule's for
+    // The proof of a kernel trailer never stands for a capsule, nor a capsule for
     // a kernel, even when the path would.
     let k = root(&fx("kernel_root.bin"));
     let kt = bytes(&fx("kernel.trailer"));
@@ -200,7 +200,7 @@ fn another_kind_is_refused() {
     );
 }
 
-/// The STARK alone is checked too: A's proof spliced onto B's path, which
+/// The STARK alone is checked too: The proof of a spliced onto the path of B, which
 /// folds for B, is refused by the verifier.
 #[test]
 fn a_proof_from_another_slot_is_refused() {
@@ -228,7 +228,7 @@ fn a_development_trailer_is_refused_unless_allowed_and_never_a_stark() {
     assert_eq!(refused(check_v4(&caps, Kind::Capsule, &ctx, &a, true)), Refused::Path);
     let other = capsule_ctx("a.elf", CAPS_B);
     assert_eq!(refused(check_v4(&dev, Kind::Capsule, &other, &a, true)), Refused::Path);
-    // A v4 trailer's path, lifted out alone, is a development trailer.
+    // A the path of v4 trailer, lifted out alone, is a development trailer.
     let lifted = bytes(&fx("a.trailer"))[13..13 + 266].to_vec();
     assert_eq!(
         refused(check_v4(&caps, Kind::Capsule, &ctx, &lifted, false)),

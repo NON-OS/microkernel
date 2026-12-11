@@ -129,7 +129,7 @@ cargo test -p nonos-stark --lib
 cargo run --release --bin soundness -- /tmp/s.json
 ```
 
-The first checks the permutation against the crate's vectors; the second prints
+The first checks the permutation against the vectors of the crate; the second prints
 the round count and the parameters actually compiled in, so a reader can
 confirm the numbers on this page match the code rather than the intention.
 

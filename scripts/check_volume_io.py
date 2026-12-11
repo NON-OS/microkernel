@@ -11,7 +11,7 @@
 # but WITHOUT ANY WARRANTY; without even the implied warranty of
 # MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 # GNU Affero General Public License for more details.
-"""Only crate::fs opens a data volume scope (privacy/volume-gate).
+"""Only crate::fs opens a data volume scope .
 
 A scope lets the kernel's data volume I/O pass the block clients' gate as
 the kernel. The token, `VolumeIo`, has a field private to

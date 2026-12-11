@@ -16,9 +16,9 @@ of file; each answers the reasons a file breaks them, or nothing."""
 import json
 import re
 
-# The development-only features: devnet, the local test chain's RPC and its
-# TLS root (tools/devnet/tls); std-tls-chain, spawn_proof's TLS check and the
-# std proof's own throwaway root (tools/std-tls). The same rules hold for each.
+# The development-only features: devnet, the local test chain RPC and its
+# TLS root (tools/devnet/tls); std-tls-chain, spawn_proof TLS check and the
+# the throwaway root of std proof (tools/std-tls). The same rules hold for each.
 WORD = re.compile(r"\b(devnet|std-tls-chain)\b")
 # The release ELF check names the strings it looks for, one per line.
 NAMES = "tools/nix/release_names.nix"
@@ -53,13 +53,13 @@ def cargo(path, text):
 
 
 def capsule_mk(path, text):
-    """Only CAPSULE_DEV_CARGO_FEATURES, the development set's, names devnet."""
+    """Only CAPSULE_DEV_CARGO_FEATURES, those of the development set, names devnet."""
     return [f"{path}:{n}: devnet outside CAPSULE_DEV_CARGO_FEATURES" for n, line in lines(text)
             if WORD.search(line) and not line.lstrip().startswith("CAPSULE_DEV_CARGO_FEATURES ")]
 
 
 def catalogue(path, text, allowed):
-    """Only the keys allowed name devnet: capsules-dev.json's dev_cargo_features."""
+    """Only the keys allowed name devnet: the dev_cargo_features of capsules-dev.json."""
     return [f"{path}: {e.get('slug')}.{k} names devnet" for e in json.loads(text) for k, v in e.items()
             if k not in allowed and isinstance(v, str) and WORD.search(v)]
 

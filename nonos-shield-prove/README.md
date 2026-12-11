@@ -1,6 +1,6 @@
 # nonos-shield-prove
 
-The NOX Shield spend prover the OS runs: the production pool's statement
+The NOX Shield spend prover the OS runs: the production pool statement
 (37 limbs, the not-before time on a 600 second grid), proved without std on
 one core inside a capsule. It is the prove path of STARKs' `nox_prover`,
 with the host modules it used (files, `/dev/urandom`, process exits) taken
@@ -12,7 +12,7 @@ out, built on the STARKs commit the flake pins.
 | `prove_cached(...)` | the same from a cache an earlier proof left |
 | `verify`, `share`, `verify_shared` | the format 5 check, the format 7 form the pool reads, and its check |
 
-The request and seed are the pool's own JSON shapes. A proof is verified
+The request and seed are the JSON shapes of the pool. A proof is verified
 and its zero-knowledge rank condition certified before it is returned.
 
 ## The gate

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's decision about the bootloader, whole: what to check, in which
-//! order, and what each refusal is. The kernel brings only the TPM's answers
+//! The decision of the kernel about the bootloader, whole: what to check, in which
+//! order, and what each refusal is. The kernel brings only the TPM answers
 //! and the release key; everything else is here, where it is tested.
 
 mod error;

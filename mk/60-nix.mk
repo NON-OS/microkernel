@@ -1,7 +1,7 @@
 # The seam between the capsule declarations and the flake.
 #
 # Every capsule is declared once, in its userland/*/Capsule.mk, and the
-# image's package store once, in mk/40-run.mk and Userland.mk. The flake
+# the package store of the image once, in mk/40-run.mk and Userland.mk. The flake
 # (flake.nix, tools/nix/) builds the capsules and tools/nonos-seal signs and
 # packs them; both read these declarations through the two JSON files below,
 # which these targets print. tools/nix/capsules.json and tools/nix/store.json
@@ -54,10 +54,10 @@ nonos-mk-capsule-catalogue:
 	$(foreach s,$(NONOS_CATALOGUE_CAPSULES),$(call nonos_catalogue_print,$(s)))
 	@printf ']\n'
 
-# The development set's cargo features (CAPSULE_DEV_CARGO_FEATURES), kept out
-# of capsules.json: the kernel's source and every image copy that file, so a
+# The cargo features of the development set (CAPSULE_DEV_CARGO_FEATURES), kept out
+# of capsules.json: the kernel source and every image copy that file, so a
 # field there would change every release build. tools/nix/capsules-dev.json
-# keeps the rows that name some, and only capsules.nix's bySlugDev reads it.
+# keeps the rows that name some, and only capsules.nix bySlugDev reads it.
 nonos_dev_entry = {"slug":$(call nonos_json,$(1)),"dev_cargo_features":$(call nonos_json,$($(1)_DEV_CARGO_FEATURES))}
 
 nonos-mk-capsule-dev-catalogue:
@@ -73,7 +73,7 @@ nonos_store_group = $(call nonos_json,$(strip $(subst --entry ,,$(1))))
 # The Linux packages follow the groups: each program the image does not carry
 # (LINUX_USERLAND_PACKAGE in userland/linux_userland/Userland.mk), by name,
 # with its files in the same form. The seal publishes them for the
-# Marketplace's Linux tab.
+# The Linux tab of Marketplace.
 define nonos_package_print
 @printf '%s %s: %s\n' '$(if $(filter $(1),$(firstword $(LINUX_USERLAND_PACKAGES))),,$(_boot_comma))' \
 	'$(call nonos_json,$(1))' '$(call nonos_json,$(LINUX_USERLAND_PACKAGE_$(1)))'

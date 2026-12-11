@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The statement's hashes against the gates' own.
+//! The statement hashes against the gates' own.
 
 use nonos_attest_path::{digest_to_bytes, leaf_of, Kind, Poseidon as GateHasher};
 
@@ -22,7 +22,7 @@ use super::fixture::fixture;
 use crate::domain::{KIND_BOOTLOADER, KIND_KERNEL};
 use crate::native::{leaf, scope, words_of};
 
-/// The circuit's first compression is the gate's leaf, for both kinds, so the
+/// The first compression of the circuit is the leaf of the gate, for both kinds, so the
 /// proof opens the very trees the gates check.
 #[test]
 fn the_first_compression_is_the_gates_leaf() {

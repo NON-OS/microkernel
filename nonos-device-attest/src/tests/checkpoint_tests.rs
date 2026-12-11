@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The checkpoint rule in all four regions: the row a region's last
+//! The checkpoint rule in all four regions: the row a region last
 //! compression writes, whose rate lanes the root or tag pin reads.
 //!
-//! The STARK project's `checkpoint_test`, over this circuit. Every cell the
+//! The STARK project `checkpoint_test`, over this circuit. Every cell the
 //! per-row rules read on a checkpoint row and its successor, changed alone, is
 //! refused. And a checkpoint made to show a digest its walk never reached is
 //! refused in every region: a wrong sibling below it with the true root shown,
@@ -31,7 +31,7 @@ use super::satisfy::{honest, violation};
 const WIDTH: usize = 8;
 const RATE: usize = 4;
 
-/// Every (kind, row) the rule treats as a checkpoint: the kind's own
+/// Every (kind, row) the rule treats as a checkpoint: the kind
 /// checkpoint selector, its last periodic slot. The launch rule has no such
 /// slot; there it is the slot boundary whose successor the honest walk leaves
 /// with an empty capacity.
@@ -64,8 +64,8 @@ fn checkpoint_rows(
 }
 
 /// Re-fill a region from `from` to its last live row so every transition holds
-/// after a cell was changed: the squares from each row's state, then the next
-/// row's state from the transition's residual.
+/// after a cell was changed: the squares from the state of each row, then the next
+/// the state of the row from the transition residual.
 fn refill(air: &impl Air, t: &mut [Fp], per: &[Vec<Fp>], from: usize, last_live: usize) {
     let w = air.trace_width();
     let sq = WIDTH + 1 + RATE;

@@ -10,7 +10,7 @@ repository.
 | Path | Holds |
 |------|-------|
 | `trust/policy/` | the sealed trust-anchor policy and the capsule policy root |
-| `trust/keys/` | every publisher's Ed25519 and ML-DSA-65 public keys |
+| `trust/keys/` | every publisher Ed25519 and ML-DSA-65 public keys |
 | `trust/capsules/` | per capsule: NONOS-ID certificate, signed manifest, STARK membership trailer |
 | `trust/MANIFEST.sha256` | the ledger: one hash per artifact, pinned and CI-checked |
 

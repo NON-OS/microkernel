@@ -41,7 +41,7 @@ path = "tests/release.rs"
 
 # uninlined_format_args is a purely stylistic lint whose default level has
 # moved between clippy versions, so pin it here to keep CI deterministic
-# regardless of the toolchain's current default.
+# regardless of the current default of the toolchain.
 [lints.clippy]
 uninlined_format_args = "allow"
 
@@ -51,7 +51,7 @@ rand = "0.8"
 hex = "0.4"
 blake3 = "1"
 base64 = "0.22"
-# The kernel's admission decoders, run before the signer's own.
+# The admission decoders of the kernel, run before the signer.
 admission_proofs = { path = "../userland/admission_proofs" }
 
 [build-dependencies]

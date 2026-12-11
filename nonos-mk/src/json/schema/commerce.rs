@@ -34,7 +34,7 @@ pub struct CommerceJson {
     pub settle_mode: String,
     #[serde(default)]
     pub proof_reqs: Vec<ProofReqJson>,
-    /// The payee's PublisherBinding signature, made in its wallet.
+    /// The PublisherBinding signature of the payee, made in its wallet.
     #[serde(default)]
     pub binding_sig: String,
 }
@@ -57,7 +57,7 @@ pub struct ReleaseExtJson {
     pub content_len: u64,
     #[serde(default)]
     pub proof_anchors: Vec<String>,
-    /// The payee's ReleaseAttest signature, made in its wallet.
+    /// The ReleaseAttest signature of the payee, made in its wallet.
     #[serde(default)]
     pub release_attest_sig: String,
 }

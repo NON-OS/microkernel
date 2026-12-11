@@ -32,20 +32,20 @@ their provenance intact, because they prove facts about machinery this crate
 also runs: **`Hash.lean`** (the MiMC S-box exponent is coprime to the group
 order, so the permutation the hash iterates is a bijection),
 **`Opening.lean`** (the opening boundary of the batched membership AIR pins
-each opening's first state from the committed columns), **`Wiring.lean`**
+the first state of each opening from the committed columns), **`Wiring.lean`**
 (the single-permutation wiring argument enforces exactly the binding classes
 it claims), **`Poly.lean`** (the Horner gadgets equal their expanded
 polynomials), and **`Math.lean`** (the repeated-squaring powers equal plain
 products).
 
 One correction is recorded here rather than hidden. `Trailer.lean` originally
-modelled the canonical verifier's parse, and proved it total, faithfully, for
+modelled the parse of the canonical verifier, and proved it total, faithfully, for
 a layout that turned out to disagree with the builder beside it and with
 every deployed consumer. The totality theorems were true of the model and the
 model was wrong about the wire. The module is restated over the deployed
 layout and a round-trip test in the crate now ties the model to the bytes;
 the lesson, that a proof binds a model and only a test binds the model to the
-code, is stated in the module's own docstring.
+code, is stated in the docstring of the module.
 
 The module names carry the `Zkolang` namespace because the files are imported
 verbatim from the proof corpus they were written in; renaming modules would
@@ -73,13 +73,13 @@ not just its algorithms:
   break. It is a domain separation proof, not a collision argument.
 - **`Zkolang/Params.lean`**: the verifier cannot be talked down. Soundness
   parameters come from one module and nothing a prover supplies can influence
-  them; the theorems state that the effective parameters equal the verifier's
+  them; the theorems state that the effective parameters equal the verifier
   own for every claim a proof might carry, that the survival bound is monotone
   in the query count, and pin the deployed values so a silent change to
   `attest_params` breaks a proof rather than a promise.
 
 Every theorem depends on at most `propext` and `Quot.sound`, the two axioms of
-Lean's core logic, and CI enforces that with `#print axioms` on each advertised
+Lean core logic, and CI enforces that with `#print axioms` on each advertised
 result plus a scan for `sorry`. A claimed proof that quietly acquired an axiom
 or a hole fails the build.
 
@@ -90,4 +90,4 @@ honest map of what is proven, tested, and inherited across the whole crate is
 [../docs/security.md](../docs/security.md).
 
 Build with `lake build` under the toolchain pinned in `lean-toolchain`, or
-through the flake's checks.
+through the checks of the flake.

@@ -31,7 +31,7 @@ pub struct FileAttr {
     // create, write and truncate. 0: no time is known, because the store had
     // no clock yet or the reply carried none.
     mtime: u64,
-    // The store's writable flag: the mode's owner-write bit, and not under a
+    // The store writable flag: the mode owner-write bit, and not under a
     // read-only part of the store.
     writable: bool,
 }

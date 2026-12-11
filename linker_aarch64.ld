@@ -3,7 +3,7 @@ OUTPUT_ARCH(aarch64)
 OUTPUT_FORMAT(elf64-littleaarch64)
 
 /* aarch64 kernel image, a static position-independent executable. Linked
- * at QEMU virt's RAM + 512 KiB, and runs wherever a loader puts it at a
+ * at QEMU virt RAM + 512 KiB, and runs wherever a loader puts it at a
  * 2 MiB aligned base + 512 KiB: the entry stub applies .rela.dyn, every
  * entry R_AARCH64_RELATIVE, before anything reads a pointer from data
  * (boot/relocate). It runs identity-mapped where it was loaded until
@@ -13,7 +13,7 @@ PHDRS {
     text   PT_LOAD FLAGS(5);  /* r-x */
     rodata PT_LOAD FLAGS(4);  /* r-- */
     data   PT_LOAD FLAGS(6);  /* rw- */
-    /* The static PIE's dynamic table, inside the data segment: what a tool
+    /* The the dynamic table of static PIE, inside the data segment: what a tool
        or loader finds the relocations through (ELF gABI, PT_DYNAMIC). */
     dynamic PT_DYNAMIC;
 }
@@ -95,9 +95,9 @@ SECTIONS {
 
     __kernel_image_end = .;
     _end = .;
-    /* The Image header's image_size: everything a loader must leave free. */
+    /* The image_size of the Image header: everything a loader must leave free. */
     __kernel_image_size = __kernel_image_end - __kernel_image_start;
-    /* The names the shared memory layout reads the image's bounds by
+    /* The names the shared memory layout reads the bounds of the image by
        (memory/layout): the broker keeps every device grant off these frames. */
     __kernel_start = __kernel_image_start;
     __kernel_end = __kernel_image_end;

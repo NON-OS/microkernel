@@ -1,7 +1,7 @@
 # nonos-proof-verify test fixture
 
 Real enrollments made by `nonos-stark-enroll` 0.2.0, with real STARK proofs
-from the STARK project at the revision the enroll tool's `Cargo.lock` pins. Nothing
+from the STARK project at the revision the enroll tool `Cargo.lock` pins. Nothing
 here is a release: the roots are development roots, and the verifier says so.
 
 | Files | What |

@@ -14,26 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's signature, checked as the UEFI loader checks it
-//! (nonos-bootloader/src/kernel_verify): the loader's own image format code
+//! The signature of the kernel, checked as the UEFI loader checks it
+//! (nonos-bootloader/src/kernel_verify): the image format code of the loader
 //! reads the footer and its regions and refuses anything but BLAKE3 and the
 //! Ed25519 + ML-DSA-65 pair; the bundle must name the two signers the stage
-//! was built to trust; and both signatures must hold over the loader's own
-//! message, the kernel's BLAKE3 hash and its rollback index. Both are
-//! checked whatever the other's outcome, and only both admit.
+//! was built to trust; and both signatures must hold over the loader
+//! message, the kernel BLAKE3 hash and its rollback index. Both are
+//! checked whatever the other outcome, and only both admit.
 //!
 //! Where the stage is stricter: Ed25519 is checked with `verify_strict`,
 //! which also refuses a small-order key or a non-canonical signature that
 //! the plain check lets through. A signature made by sign-kernel passes
 //! either way.
 //!
-//! The self-attestation proof is the stage's next check (`stage::admit`);
+//! The self-attestation proof is the next check of the stage (`stage::admit`);
 //! this file only says whether the image carries one.
 
 use crate::image_format::{validate_image, ImageValidationError};
 use crate::signature_message::signed_kernel_message;
 
-/// The signature bundle's layout (nonos-bootloader signature_policy.rs).
+/// The layout of the signature bundle (nonos-bootloader signature_policy.rs).
 pub const BUNDLE_MAGIC: [u8; 8] = *b"NKRSIG2\0";
 const ED_ID: core::ops::Range<usize> = 8..40;
 const ED_SIG: core::ops::Range<usize> = 40..104;
@@ -43,7 +43,7 @@ const PQ_SIG: core::ops::RangeFrom<usize> = 136..;
 /// Whom the stage trusts to sign a kernel.
 pub struct Anchors<'a> {
     pub ed25519: &'a [u8; 32],
-    /// The loader's id for that key: BLAKE3 derive_key over it.
+    /// The id of the loader for that key: BLAKE3 derive_key over it.
     pub ed25519_id: &'a [u8; 32],
     pub mldsa65: &'a [u8; nonos_mldsa65::PUBLIC_LEN],
 }
@@ -83,7 +83,7 @@ fn same(a: &[u8], b: &[u8]) -> bool {
 
 pub fn signed<'a>(image: &'a [u8], trust: &Anchors) -> Result<Signed<'a>, Refused> {
     let parsed = validate_image(image).map_err(Refused::Image)?;
-    // validate_image held the bundle to the hybrid's exact length.
+    // validate_image held the bundle to the exact length of the hybrid.
     let sig = parsed.signature_bytes;
     let ids_ok = same(&sig[..8], &BUNDLE_MAGIC)
         & same(&sig[ED_ID], trust.ed25519_id)

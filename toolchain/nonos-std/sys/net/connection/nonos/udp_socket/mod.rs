@@ -35,7 +35,7 @@ use core::sync::atomic::{AtomicBool, AtomicU64};
 pub struct UdpSocket {
     pub(super) socket: Socket,
     pub(super) local: SocketAddr,
-    // As TcpStream's: 0 ms is no deadline, and a nonblocking call waits 1 ms
+    // As those of TcpStream: 0 ms is no deadline, and a nonblocking call waits 1 ms
     // and answers WouldBlock when that lapses.
     pub(super) read_timeout_ms: AtomicU64,
     pub(super) write_timeout_ms: AtomicU64,

@@ -53,7 +53,7 @@ LIST = 6           # pid u32, path                       -> repeated (len u8, na
                    # is a directory if marked or if anything is beneath it.
                    # Names over 255 bytes, whatever passes MAX_LIST_BYTES
                    # (65536), and paths the caller may not see (another
-                   # process's private scratch, a guarded tree) are left out
+                   # the private scratch of the process, a guarded tree) are left out
                    # with no error, so a large directory reads short: there is
                    # no continuation.
 HEALTHCHECK = 7
@@ -119,7 +119,7 @@ header_len = 20
 status_offset = 8
 body_offset = 20
 max_send = 1536    # what one SEND is sized for; a runtime splits larger writes
-max_recv = 32768   # the server clamps a RECV's asked size to this
+max_recv = 32768   # the server clamps the asked size of a RECV to this
 
 # An endpoint is handle u32, ipv4 [u8; 4], port u16 (10 bytes). The socket
 # layer is IPv4 only: family 4 is the only family SOCKET accepts.
@@ -138,7 +138,7 @@ RECV = 8           # handle u32 [, seq u32 [, want u32]]   -> bytes
                    # failed before its answer arrived is sent again with the
                    # same seq, and the service hands back what it had already
                    # taken off the connection for it. Without want the
-                   # service sends at most 1536 bytes. A datagram's bytes
+                   # service sends at most 1536 bytes. A datagram bytes
                    # start with its sender: ipv4 [u8; 4], port u16.
 CLOSE = 9          # handle u32
 GETSOCKOPT = 10    # handle u32 -> kind u32, flags u32 (bit0 bound, bit1 listening,
@@ -148,21 +148,21 @@ CONNECT_HOST = 12  # handle u32, port u16, len u16, name (1..=253 bytes),
                    # resolved inside the socket layer
 POLL = 13          # handle u32 -> bits u8 (bit0 readable, bit1 writable, bit2
                    # finished: the peer will send nothing more and nothing is
-                   # left to read). A stream asks net.tcp's op 10, which
+                   # left to read). A stream asks net.tcp op 10, which
                    # net.core serves (the standard image, net-core feature) and
                    # the legacy split stack (capsule_net_tcp) does not: there
                    # POLL fails with NO_TRANSPORT for every stream, and a
                    # runtime must not read that failure as a dead connection.
                    # A datagram socket answers by its bound port.
 CONNECT_NB = 14    # endpoint; returns once the connection attempt is started,
-                   # and POLL's writable bit says it is established
+                   # and the writable bit of POLL says it is established
 WATCH = 15         # handle u32, interest u8 (1 readable, 2 writable), 0 [u8; 3],
                    # token u64, waiter u32 (20 bytes)        -> level u8
 UNWATCH = 16       # handle u32
 ARM = 17           # seq u64 (0 for none)                   -> a doorbell
                    # Readiness pushed instead of polled. WATCH names a thread
-                   # of the caller's own process to ring with the token when
-                   # the socket's readiness rises, and answers the level now;
+                   # of the process of the caller to ring with the token when
+                   # the socket readiness rises, and answers the level now;
                    # level and doorbell bits are 1 readable, 2 writable, 4 hung
                    # up, 8 failed. A doorbell is a message to that thread:
                    # magic u32 "NRDY" | version u16 (1) | port u32 | seq u64
@@ -177,7 +177,7 @@ STREAM = 1
 DATAGRAM = 2
 MIXNET = 3
 
-# The errno a runtime reports for each code. NO_TRANSPORT is the server's
+# The errno a runtime reports for each code. NO_TRANSPORT is the server
 # catch-all for a failure below it, so its errno depends on the op.
 [sockets.status]
 OK = { code = 0 }
@@ -196,7 +196,7 @@ ALREADY_BOUND = { code = 13, errno = "EINVAL" }
 BAD_ADDR = { code = 14, errno = "EADDRNOTAVAIL" }
 NAME_REFUSED = { code = 15, errno = "EACCES" }
 NO_DNS = { code = 16, errno = "EHOSTUNREACH" }   # no DNS server reachable (a connect by name)
-BAD_WAITER = { code = 17, errno = "EINVAL" }     # WATCH named a thread outside the caller's process
+BAD_WAITER = { code = 17, errno = "EINVAL" }     # WATCH named a thread outside the caller process
 RX_EMPTY = { code = 18, errno = "EAGAIN" }       # a stream RECV with nothing queued yet
 # 11 is unassigned. An unknown code is EPROTO, never retried.
 #
@@ -207,8 +207,8 @@ RX_EMPTY = { code = 18, errno = "EAGAIN" }       # a stream RECV with nothing qu
 #
 # A stream RECV tells its three cases apart: RX_EMPTY is nothing queued on a
 # connection still open (a blocking read waits and asks again, a non-blocking
-# one is EAGAIN); OK with no bytes is the end of the stream, the peer's FIN
-# with everything before it read (net.tcp's STATE is CloseWait, Closing,
+# one is EAGAIN); OK with no bytes is the end of the stream, the peer FIN
+# with everything before it read (the STATE of net.tcp is CloseWait, Closing,
 # TimeWait or LastAck, on either stack); NO_TRANSPORT is net.tcp refusing the
 # read, a connection that is gone. A connection net.core has reset and still
 # holds reads as RX_EMPTY (its STATE is closed, not one of the four), while
@@ -216,7 +216,7 @@ RX_EMPTY = { code = 18, errno = "EAGAIN" }       # a stream RECV with nothing qu
 # not ECONNRESET, until net.core tells the two apart.
 #
 # A datagram RECV and an ACCEPT still answer NO_TRANSPORT when nothing has
-# arrived yet (the transport's empty queue is folded into it); neither means
+# arrived yet (the empty queue of the transport is folded into it); neither means
 # the socket is gone. An ACCEPT answers TABLE_FULL when a connection waits
 # but net.sockets holds every handle it may (the connection stays queued),
 # and NOT_BOUND once the listener itself is gone (the route left Direct, or
@@ -253,7 +253,7 @@ SET_UPSTREAM = 5   # privileged, legacy only; not for runtimes
 # BAD_OP: an AAAA lookup answered BAD_OP is no record of that type, not a
 # failure of the name.
 
-# capsule_net_dns: getaddrinfo results, and Go's DNSError classes, for each
+# capsule_net_dns: getaddrinfo results, and the DNSError classes of Go, for each
 # code.
 [dns.status]
 OK = { code = 0 }
@@ -269,11 +269,11 @@ PERM = { code = 10, eai = "EAI_FAIL" }
 # 5 is unassigned. An unknown code is EAI_FAIL. A lookup or call failure
 # (net.dns not registered, or MICL failing) is EAI_AGAIN.
 #
-# The RESOLVE handlers answer with the exchange's own status: NXDOMAIN,
+# The RESOLVE handlers answer with the status of the exchange: NXDOMAIN,
 # TIMEOUT or SERVFAIL. A reply that carries no address of the asked type is
 # NXDOMAIN, as an empty answer section is.
 
-# net.core (src/protocol/dns.rs). smoltcp's resolver does not say why a
+# net.core (src/protocol/dns.rs). the resolver of smoltcp does not say why a
 # server answered without an address, so a name that does not exist is
 # SERVFAIL 10 here, never NXDOMAIN.
 [dns.core_status]

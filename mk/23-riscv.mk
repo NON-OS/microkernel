@@ -1,7 +1,7 @@
-# The riscv64 kernel's build and boot rules, beside the other kernels' in
+# The riscv64 kernel build and boot rules, beside the other kernels' in
 # mk/20-build.mk.
 
-# The riscv64 kernel, for rustc's own RV64GC bare-metal target. It boots
+# The riscv64 kernel, for the RV64GC bare-metal target of rustc. It boots
 # under QEMU virt with OpenSBI as far as the VM layer, which is not ported
 # yet, and stops there by name; nonos-mk-riscv-boot-check holds it to that.
 RISCV_KERNEL := $(TARGET_DIR)/riscv64gc-unknown-none-elf/release/nonos-kernel

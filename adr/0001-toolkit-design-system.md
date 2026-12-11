@@ -1,11 +1,11 @@
 # ADR 0001: one design system, in the toolkit
 
-**Status:** proposed, 2026-10-16. Branch `feat/toolkit-design-system`, stacked on #621.
+**Status:** proposed, 2026-10-16.
 The specification is [docs/userland/design-system](../docs/userland/design-system/README.md).
 
 ## Context
 
-The aim: an app's interface should take far less code to write, and every app should follow
+The aim: the interface of an app should take far less code to write, and every app should follow
 the theme the person picks. What the tree holds today:
 
 - 37 `theme.rs`, `palette.rs`, `tokens.rs` and `colors.rs` files under `userland/`. 19 capsules
@@ -24,13 +24,13 @@ the theme the person picks. What the tree holds today:
   the 8 `THEME_LABELS`); Settings has no row for it, nothing reads it, `theme_of` has no caller,
   and no client sends `TOOLKIT_OP_THEME_APPLY`.
 - A screen costs a lot: Settings' `ui/` is 2,680 lines, about 800 of them cards, rows and
-  switches; App Store's is 1,157 and draws square cards where Settings draws round ones. Settings
+  switches; App Store is 1,157 and draws square cards where Settings draws round ones. Settings
   already holds working `PaintBuffer` widgets for all of it.
 
 ## Decision
 
 1. Drawing needs no IPC. Tokens are plain data an app reaches with a `use`. The runtime store
-   carries the person's choice between processes; it is not how a colour is read.
+   carries the choice of the person between processes; it is not how a colour is read.
 2. A theme stays a scheme of 5 seeds. The full palette, about 24 to 30 roles (hover, pressed,
    selected, focus, separator, on-accent, muted, quiet, disabled), is derived from the seeds with
    `theme::derive` and `theme::legible`. Status colours (ok, warn, danger) are fixed per scheme.
@@ -58,7 +58,7 @@ the theme the person picks. What the tree holds today:
 - Themes the person defines, which would need colours on the wire.
 - Retiring `components/`, `design/color.rs` and `theme/chrome/`. They are dead code, reported
   rather than removed: no crate calls any of them.
-- Whether `app_skeleton`'s loop wakes while an app is idle, which decides where that check runs.
+- Whether `app_skeleton` loop wakes while an app is idle, which decides where that check runs.
 
 ## Consequences
 

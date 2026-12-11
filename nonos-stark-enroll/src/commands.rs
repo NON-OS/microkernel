@@ -39,9 +39,9 @@ pub fn kernel(image: &str, root_out: &str, trailer_out: &str) {
 
 /*
  * The bootloader gets a tree of its own, under its Authenticode digest. It cannot
- * share the kernel's: the bootloader embeds the kernel root, so its measurement
+ * share those of the kernel: the bootloader embeds the kernel root, so its measurement
  * would depend on a root that depends on it. The release signs this root in
- * boot_root.approval, and the anonymous proof opens it beside the kernel's.
+ * boot_root.approval, and the anonymous proof opens it beside those of the kernel.
  */
 pub fn bootloader(image: &str, root_out: &str, trailer_out: &str) {
     emit(&[Slot::Bootloader(authenticode_of(image))], root_out, &[trailer_out]);

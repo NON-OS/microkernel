@@ -28,8 +28,8 @@ pub struct Policy {
 }
 
 /*
- * Leaves in slot order, the rest padded with Pad leaves drawn from the tree's
- * pad seed. Every slot leaves as a v4 trailer: its path, checked with the gate's
+ * Leaves in slot order, the rest padded with Pad leaves drawn from the tree
+ * pad seed. Every slot leaves as a v4 trailer: its path, checked with the gate
  * own fold, and a STARK proof of the same slot, checked with the gates'
  * verifier. A trailer that would be refused at boot is an error here instead.
  */
@@ -63,8 +63,8 @@ pub fn enroll(slots: &[Slot], pad_seed: &[u8; 32]) -> Result<Policy, String> {
 
 /*
  * NONOS_ENROLL_PATHS=1: every trailer is the path alone, already checked
- * above with the gate's own fold, and no STARK proof is made. Only a
- * development image's gates (nonos-dev-attest, the loader's dev-attest) take
+ * above with the fold of the gate, and no STARK proof is made. Only a
+ * development image gates (nonos-dev-attest, the loader dev-attest) take
  * such a trailer; a release refuses it. The seal sets it for a development
  * image and never for any other.
  */
