@@ -182,6 +182,10 @@ let
       kernel = [ "microkernel-desktop-gui" "nonos-dev-attest" "nonos-capsule-net-raw" "nonos-capsule-lab-probe" "nonos-capsule-attack" ];
       loader = "dev-qemu";
       drop = [ ];
+      # The lab nonos-qemu --lab gives it (tools/nonos_qemu/machine.py): the
+      # card at 00:10.0, its address from the DHCP of that network, and the network.
+      # nonos.toml [lab] names another.
+      lab = { nic = "00:10.0"; addr = "10.9.0.15"; nets = "10.9.0.0/24"; };
     };
     recon-lab = {
       about = "the dev image that runs the recon probe once at boot against a lab server on the QEMU host, with the lab scope a development vfs seeds";
@@ -229,9 +233,11 @@ let
   resolve =
     raw:
     let
-      c = lib.recursiveUpdate defaults raw;
+      profile = raw.profile or defaults.profile;
+      p = profiles.${profile} or (throw "nonos.toml: profile \"${profile}\" is not one of ${toString (builtins.attrNames profiles)}");
+      # A profile that names its lab (lab) starts from it; nonos.toml may name another.
+      c = lib.recursiveUpdate (defaults // lib.optionalAttrs (p ? lab) { inherit (p) lab; }) raw;
       unknown = lib.subtractLists (builtins.attrNames defaults ++ [ "loader" ]) (builtins.attrNames raw);
-      p = profiles.${c.profile} or (throw "nonos.toml: profile \"${c.profile}\" is not one of ${toString (builtins.attrNames profiles)}");
       loader = if c.dev then "dev-qemu" else raw.loader or p.loader;
       # A development twin keeps the capsule serial output its profile kernel
       # has, whatever the profile takes out (docs/build/profiles.md): bring-up
