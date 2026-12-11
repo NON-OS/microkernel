@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::job::PingJob;
 use super::IP_SERVICE;
@@ -31,7 +31,7 @@ pub enum Probe {
 pub fn lookup_ip_service() -> Option<u32> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(IP_SERVICE.as_ptr(), IP_SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(IP_SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return None;
     }

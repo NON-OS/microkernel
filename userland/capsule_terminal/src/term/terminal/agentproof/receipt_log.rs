@@ -25,7 +25,7 @@
 
 use alloc::string::String;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// Receipt bytes a row carries: a row is one write the kernel takes whole.
 const ROW: usize = 96;
@@ -39,5 +39,5 @@ pub fn keep(napr: &[u8], seal: u64) -> bool {
         alloc::format!("[AGENTPROOF-RECEIPT] {hex}\n")
     });
     let end = String::from("[AGENTPROOF-RECEIPT] v=1 end\n");
-    [head].into_iter().chain(rows).chain([end]).all(|l| mk_debug(l.as_ptr(), l.len()) >= 0)
+    [head].into_iter().chain(rows).chain([end]).all(|l| debug_line(l.as_ref()) >= 0)
 }

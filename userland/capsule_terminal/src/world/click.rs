@@ -65,5 +65,5 @@ impl World {
 /// figure, and the place to use there.
 fn clicked(x: f32, spot: Option<nonos_scene::Spot>) {
     let line = alloc::format!("[WORLD] clicked: to x {x:.1}, for {spot:?}\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }

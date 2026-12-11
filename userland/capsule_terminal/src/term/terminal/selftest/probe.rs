@@ -16,7 +16,7 @@
 
 //! Running one line through the shell and grading what it left on screen.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use nonos_vt::Term;
 
 use crate::term::state::State;
@@ -52,5 +52,5 @@ pub(super) fn mark(step: &[u8], ok: bool) {
     n += copy_into(&mut buf[n..], b"[TERMINAL-TEST] ");
     n += copy_into(&mut buf[n..], step);
     n += copy_into(&mut buf[n..], if ok { b" ok\n" } else { b" FAIL\n" });
-    let _ = mk_debug(buf.as_ptr(), n);
+    let _ = debug_line(&buf[..n]);
 }

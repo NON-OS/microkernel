@@ -61,5 +61,5 @@ pub(super) fn missing(m: Missing, exit: i32, out: &mut Output<'_>) {
 /// `[BOX-NET]` and `[BOX]` lines, from its keyed frames, or this module
 /// `[BOX-MISSING]`.
 fn to_log(line: &[u8]) -> bool {
-    super::box_log::log(line, |p| nonos_libc::mk_debug(p.as_ptr(), p.len()))
+    super::box_log::log(line, |p| nonos_libc::slice::bytes::debug_line(p.as_ref()))
 }

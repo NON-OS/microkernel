@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec::Vec;
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::gateway::push_gateway;
 use super::status::status;
@@ -32,7 +32,7 @@ const SERVICE: &[u8] = b"net.nym";
 pub fn run(state: &mut State) -> bool {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         state.scrollback.push_error(b"nym: capsule not running");
         return false;

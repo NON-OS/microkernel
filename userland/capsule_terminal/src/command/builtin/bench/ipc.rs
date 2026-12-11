@@ -25,7 +25,7 @@
 //! so what gets timed is the transport rather than the work at the far end.
 //! A service that did anything would report its own cost as ours.
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use super::ipc_wire::{HDR_LEN, MAGIC, OP_HEALTHCHECK, SERVICE, TIMEOUT_MS, VERSION};
 
@@ -41,7 +41,7 @@ impl Peer {
     pub fn find() -> Option<Self> {
         let mut port = 0u32;
         let mut pid = 0u32;
-        let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
         if rc != 0 || port == 0 {
             return None;
         }

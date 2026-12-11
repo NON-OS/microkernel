@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec::Vec;
-use nonos_libc::{mk_time_rtc, RtcTime};
+use nonos_libc::{time_rtc_into, RtcTime};
 
 use crate::term::state::State;
 
 pub fn run(state: &mut State) -> bool {
     let mut t = RtcTime::default();
-    if mk_time_rtc(&mut t as *mut RtcTime) < 0 {
+    if time_rtc_into(&mut t) < 0 {
         state.scrollback.push_error(b"date: clock unavailable");
         return false;
     }

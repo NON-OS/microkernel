@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec::Vec;
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 pub(super) const HDR: usize = 20;
 pub(super) const OP_CONNECT: u16 = 3;
@@ -52,7 +52,7 @@ pub(super) fn lookup() -> Option<u32> {
     let name = b"net.tcp";
     let mut port: u32 = 0;
     let mut pid: u32 = 0;
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         None
     } else {

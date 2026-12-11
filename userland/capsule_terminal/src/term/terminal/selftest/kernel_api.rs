@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_kill, mk_stdin_read, mk_wait};
+use nonos_libc::{mk_kill, slice::bytes::stdin_read, mk_wait};
 
 use super::mark;
 
@@ -27,5 +27,5 @@ pub fn run() {
     mark(b"kill-eperm", mk_kill(1, SIGTERM) == ERRNO_PERM);
 
     let mut buf = [0u8; 16];
-    mark(b"stdin-empty", mk_stdin_read(buf.as_mut_ptr(), buf.len() as u64) == 0);
+    mark(b"stdin-empty", stdin_read(&mut buf[..]) == 0);
 }

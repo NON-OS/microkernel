@@ -52,7 +52,7 @@ impl Timing {
             s / n,
             p / n
         );
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
         *self = Timing { since_ms: now_ms, ..Timing::default() };
     }
 }

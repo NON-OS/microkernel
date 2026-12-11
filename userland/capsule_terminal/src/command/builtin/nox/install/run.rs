@@ -61,5 +61,5 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
 }
 
 pub(super) fn debug_marker(msg: &[u8]) {
-    let _ = nonos_libc::mk_debug(msg.as_ptr(), msg.len());
+    let _ = nonos_libc::slice::bytes::debug_line(msg.as_ref());
 }

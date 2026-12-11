@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::term::state::State;
 
@@ -65,5 +65,5 @@ fn run(state: &mut State) {
     run_ext(state);
 
     let pass = b"[TERMINAL-TEST] PASS\n";
-    let _ = mk_debug(pass.as_ptr(), pass.len());
+    let _ = debug_line(pass.as_ref());
 }

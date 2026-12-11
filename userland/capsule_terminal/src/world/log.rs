@@ -28,14 +28,14 @@ pub fn note(lit: usize, shown: &mut usize, rate: f64) {
     }
     *shown = lit;
     let line = format!("[WORLD] lit windows {lit}, context switches {} /s\n", rate as u64);
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
 
 /// A line naming any art that did not decode and is not drawn.
 pub fn broken(names: &[&str]) {
     if !names.is_empty() {
         let line = format!("[WORLD] art not drawn, did not decode: {names:?}\n");
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }
 
@@ -43,7 +43,7 @@ pub fn broken(names: &[&str]) {
 /// at, so a recorded session shows what the player did.
 pub fn pressed(spot: Option<nonos_scene::Spot>) {
     let line = format!("[WORLD] E at {spot:?}\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }
 
 /// The place the figure last stood at, as `near` logged it: 0 none, else
@@ -56,7 +56,7 @@ pub fn near(spot: Option<nonos_scene::Spot>, (x, z): (f32, f32)) {
     let at = spot.map_or(0, |s| s as u8 + 1);
     if NEAR.swap(at, Ordering::Relaxed) != at {
         let line = format!("[WORLD] near {spot:?} at x {x:.1}, z {z:.1}\n");
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }
 
@@ -70,6 +70,6 @@ pub fn held(bits: u8, at: Option<(f32, f32)>) {
     if HELD.swap(bits, Ordering::Relaxed) != bits {
         let (x, z) = at.unwrap_or((0.0, 0.0));
         let line = format!("[WORLD] keys held {bits:04b} at x {x:.1}, z {z:.1}\n");
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
 }

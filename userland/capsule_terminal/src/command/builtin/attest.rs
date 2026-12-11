@@ -25,7 +25,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_attest_status, AttestStatus, ZK_PATH_ONLY, ZK_STARK};
+use nonos_libc::{attest_status_into, AttestStatus, ZK_PATH_ONLY, ZK_STARK};
 
 use crate::command::output::Output;
 
@@ -56,7 +56,7 @@ pub fn pcr(out: &mut Output<'_>, _argv: &[&[u8]]) -> bool {
 
 fn read() -> Option<AttestStatus> {
     let mut att = AttestStatus::default();
-    if mk_attest_status(&mut att) != 0 {
+    if attest_status_into(&mut att) != 0 {
         return None;
     }
     Some(att)

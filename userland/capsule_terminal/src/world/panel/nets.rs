@@ -19,7 +19,7 @@
 //! holding the street still.
 
 use alloc::{format, string::String};
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 /// The name of a capsule, its protocol magic and status op; the header
 /// length; how long a status may take, in ms, before it is called busy.
@@ -32,7 +32,7 @@ const WAIT_MS: u64 = 40;
 /// The reply body to `op` of `(service, magic, op)`, or why there is none.
 pub(crate) fn ask((service, magic, op): Ask) -> Result<[u8; 16], &'static str> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(service.as_ptr(), service.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return Err("not running");
     }

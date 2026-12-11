@@ -20,7 +20,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use super::offline_gate::{offline_line, LeaseSeen};
 use crate::rail::net_decode::{decode_lease, HDR_LEN, REPLY_LEN, REPLY_MIN};
@@ -38,7 +38,7 @@ pub fn offline(command: &[u8]) -> Option<Vec<u8>> {
 fn lease_seen() -> LeaseSeen {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return LeaseSeen::NoClient;
     }

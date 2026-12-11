@@ -25,7 +25,7 @@
 
 use nonos_gitcred::client::{basic, release_request, released, Secret, RELEASE_REPLY_MAX};
 use nonos_gitcred::wipe::wipe;
-use nonos_libc::{mk_getpid, mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_getpid, mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"keyring";
 /// The keyring answers from its table; it derives nothing for a RELEASE.
@@ -37,7 +37,7 @@ const SEQ: u32 = 1;
 /// either way (fail.rs), and nothing the keyring said is shown.
 pub(super) fn authorization(host: &str, path: &str) -> Option<Secret> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return None;
     }

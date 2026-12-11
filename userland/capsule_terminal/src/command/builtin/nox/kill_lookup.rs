@@ -16,11 +16,11 @@
 
 //! The pid a service name answers to in the registry.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 // The pid of the registry for a live service, if one answers to `name`.
 pub(super) fn lookup(name: &[u8]) -> Option<u64> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc == 0 && port != 0 && pid != 0).then_some(pid as u64)
 }

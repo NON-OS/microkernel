@@ -25,7 +25,7 @@ pub fn boxed(args: &[&[u8]]) -> Result<Option<[u8; KEY_LEN]>, &'static [u8]> {
         return Ok(None);
     }
     let mut key = [0u8; KEY_LEN];
-    match nonos_libc::crypto_random(key.as_mut_ptr(), KEY_LEN) {
+    match nonos_libc::random_fill(&mut key[..KEY_LEN]) {
         n if n < 0 => Err(b"linux: --box needs a random key, and none could be drawn"),
         _ => Ok(Some(key)),
     }

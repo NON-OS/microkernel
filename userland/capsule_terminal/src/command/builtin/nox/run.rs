@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_send_to_pid, mk_service_lookup};
+use nonos_libc::{ipc_send_to_pid, slice::service::service_lookup_into};
 
 use crate::term::state::State;
 
@@ -36,7 +36,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     let service = resolve_service(args[0]);
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(service.as_ptr(), service.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         state.scrollback.push_error(b"run: no such app");
         return false;
@@ -45,7 +45,7 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     frame[0..4].copy_from_slice(&CONTROL_MAGIC.to_le_bytes());
     frame[4..6].copy_from_slice(&CONTROL_VERSION.to_le_bytes());
     frame[6..8].copy_from_slice(&OP_FOCUS_SELF.to_le_bytes());
-    if mk_ipc_send_to_pid(pid, frame.as_ptr(), frame.len()) >= 0 {
+    if ipc_send_to_pid(pid, frame.as_ref()) >= 0 {
         state.scrollback.push_line(b"launched");
         true
     } else {

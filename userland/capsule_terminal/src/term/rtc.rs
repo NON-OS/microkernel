@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_time_rtc, RtcTime};
+use nonos_libc::{time_rtc_into, RtcTime};
 
 pub fn fmt_hms(h: u8, m: u8, s: u8) -> [u8; 8] {
     let mut out = *b"00:00:00";
@@ -29,7 +29,7 @@ pub fn fmt_hms(h: u8, m: u8, s: u8) -> [u8; 8] {
 
 pub fn rtc_hms() -> [u8; 8] {
     let mut t = RtcTime::default();
-    if mk_time_rtc(&mut t as *mut RtcTime) == 0 {
+    if time_rtc_into(&mut t) == 0 {
         fmt_hms(t.hour, t.minute, t.second)
     } else {
         *b"--:--:--"

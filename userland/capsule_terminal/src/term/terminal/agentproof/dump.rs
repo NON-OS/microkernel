@@ -18,14 +18,14 @@
 //! a time as `[AGENTPROOF-OUT] <row>`, history first, so a host reads the
 //! the output of the program beside the line of the box.
 
-use nonos_libc::{mk_debug, mk_exit};
+use nonos_libc::{slice::bytes::debug_line, mk_exit};
 
 use crate::term::state::State;
 
 /// One line to the serial log, in the pieces the kernel takes (256 bytes).
 pub fn say(line: &str) {
     for piece in line.as_bytes().chunks(256) {
-        let _ = mk_debug(piece.as_ptr(), piece.len());
+        let _ = debug_line(piece.as_ref());
     }
 }
 

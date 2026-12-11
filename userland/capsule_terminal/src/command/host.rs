@@ -34,7 +34,7 @@ pub struct TermHost<'a> {
 
 impl Host for TermHost<'_> {
     fn random(&mut self, buf: &mut [u8]) -> bool {
-        let rc = nonos_libc::crypto_random(buf.as_mut_ptr(), buf.len());
+        let rc = nonos_libc::random_fill(&mut buf[..]);
         usize::try_from(rc).ok() == Some(buf.len())
     }
 

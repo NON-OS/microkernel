@@ -16,7 +16,7 @@
 
 //! The entry of the selftest capsule: heap, waiting for vfs, the run, the exit.
 
-use nonos_libc::{heap_init, mk_debug, mk_exit, mk_yield, HeapError};
+use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit, mk_yield, HeapError};
 
 use super::{run, run_cmd};
 use crate::term::state::State;
@@ -46,7 +46,7 @@ pub fn main() -> ! {
 }
 
 fn exit_fail(msg: &[u8]) -> ! {
-    let _ = mk_debug(msg.as_ptr(), msg.len());
+    let _ = debug_line(msg.as_ref());
     mk_exit(1);
 }
 

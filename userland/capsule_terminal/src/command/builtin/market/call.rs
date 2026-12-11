@@ -22,7 +22,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 use nonos_market_proto::{reply_body, request, SERVICE};
 
 use super::failure::Failure;
@@ -58,6 +58,6 @@ pub(super) fn call(op: u16, body: &[u8]) -> Result<Vec<u8>, Failure> {
 /// The port the market announced, if it has.
 fn port() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0 && port != 0).then_some(port)
 }
