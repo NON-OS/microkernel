@@ -3,6 +3,17 @@
 Changes on `main` since 0.9.3.5 that the next trust seal has to take in. The
 ceremony is in `nonos-data/trust/CEREMONY.md`.
 
+## Capsules whose grant changed
+
+A release image ships the committed manifest, and the kernel build refuses one
+that grants other caps than its `Capsule.mk` (`scripts/check_sealed_caps.py`),
+so the next seal signs these again. `tools/nonos-preflight` says each on every
+run (`PENDING`) and fails on any other.
+
+| Capsule | Sealed | Capsule.mk | Why |
+|---|---|---|---|
+| browser | `0x183d` / `0x100` | `0x187d` / `0x100` | FileSystem, for downloads |
+
 ## The proof corpus root changes
 
 The corpus root is the hash `verification/lean/proof-corpus-root.sh` prints, the one the kernel attestation binds to. It changes twice in this work, so the next seal enrols the new root, and an attestation checked against the old one fails.

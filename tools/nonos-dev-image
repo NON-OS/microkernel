@@ -520,6 +520,10 @@ def main():
     if a.agentproof_job and a.profile != "gauntlet":
         sys.exit("nonos-dev-image: --agentproof-job builds the gauntlet profile, whose apps start at boot")
     attr = "dev" if a.profile == "dev" else f"{a.profile}-dev"
+    # The image's configuration, on the host and before any build: the
+    # checks that would otherwise fail hours into a KVM run.
+    if subprocess.run([sys.executable, str(ROOT / "tools/nonos-preflight"), "--profile", attr]).returncode:
+        sys.exit("nonos-dev-image: tools/nonos-preflight refused this image's configuration")
     place_tree()
     print(f"nonos-dev-image: {attr}, in {TREE.relative_to(ROOT)} ({tree_home()})")
     sync()

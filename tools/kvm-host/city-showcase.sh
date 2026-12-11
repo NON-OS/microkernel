@@ -39,6 +39,10 @@ short="$(git rev-parse --short=10 HEAD)"
 out="${NONOS_GATE_RESULTS:-$HOME/gate-results}/$short/showcase"
 mkdir -p "$out"
 
+# The configuration first, on the host, in under a minute: a store over its
+# bound, a stale seal or a lane missing capsule stops here, not hours in.
+tools/nonos-preflight --profile city-dev > "$out/preflight.log" 2>&1 ||
+    { echo "city-showcase: preflight failed, see $out/preflight.log" >&2; cat "$out/preflight.log" >&2; exit 1; }
 image=target/dev/tree/target/release/city-dev/nonos.img
 build="make dev-image PROFILE=city"
 $build > "$out/image.log" 2>&1 || { echo "city-showcase: image failed, see $out/image.log" >&2; exit 1; }

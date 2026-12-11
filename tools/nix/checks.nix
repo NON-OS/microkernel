@@ -277,6 +277,7 @@ let
       "scripts/check_unreachable.py --self-test" "scripts/check_unreachable.py"
       "scripts/cap_audit_kill.py --self-test" "scripts/cap_audit_kill.py --strict"
       "scripts/check_attest_probe_caps.py --self-test" "scripts/check_attest_probe_caps.py"
+      "-m unittest discover -s tools/nonos_preflight -t tools -p 'test_*.py'" "tools/nonos-preflight --skip-inputs"
       "scripts/check_driver_proofs.py"
       "scripts/check_dark_features.py --self-test" "scripts/check_dark_features.py"
       "scripts/check_test_lanes.py --self-test" "scripts/check_test_lanes.py"
@@ -384,6 +385,16 @@ let
         make -s --no-print-directory NONOS_IN_FLAKE=1 NONOS_QUIET=1 nonos-mk-$c-catalogue 2>/dev/null > $TMPDIR/$c.json
       done
       python3 tools/nix/catalogues.py --check
+      touch $out
+    '';
+    # profiles.json is each profile as config.nix resolves it, which
+    # tools/nonos-preflight reads with no nix; a profile, a feature or
+    # nonos.toml changed without `tools/nonos-preflight --write-profiles`
+    # fails here.
+    profiles-json = pkgs.runCommand "profiles-json" { nativeBuildInputs = [ pkgs.jq pkgs.diffutils ]; } ''
+      jq -S . ${pkgs.writeText "profiles.json" (builtins.toJSON (import ./profiles.nix { inherit lib; root = src.root; }))} > want
+      jq -S . ${src.root + "/tools/nix/profiles.json"} > have
+      diff -u have want || { echo "tools/nix/profiles.json is stale: run tools/nonos-preflight --write-profiles"; exit 1; }
       touch $out
     '';
     # Every capsule make builds is built for the user target asked of it
