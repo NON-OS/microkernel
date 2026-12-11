@@ -26,5 +26,5 @@ fn a_long_line_is_cut_and_still_ends_in_its_newline() {
 fn the_capsule_sends_every_line_framed() {
     let log = include_str!("../../capsule_acpi/src/sys/log.rs");
     assert!(log.contains("let line = framed(self.0, MAX);"));
-    assert_eq!(log.matches("mk_debug(").count(), 1, "a second way out of the line");
+    assert_eq!(log.matches("debug_line(").count(), 1, "a second way out of the line");
 }

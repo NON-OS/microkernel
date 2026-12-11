@@ -44,14 +44,14 @@ fn secrets() -> u64 {
         .fold(0, |a, b| a | b)
 }
 
-fn uses_mk_debug(dir: &std::path::Path) -> bool {
+fn uses_debug_line(dir: &std::path::Path) -> bool {
     std::fs::read_dir(dir).unwrap().flatten().any(|e| {
         let p = e.path();
         if p.is_dir() {
-            return uses_mk_debug(&p);
+            return uses_debug_line(&p);
         }
         p.extension().is_some_and(|x| x == "rs")
-            && std::fs::read_to_string(&p).unwrap().contains("mk_debug(")
+            && std::fs::read_to_string(&p).unwrap().contains("debug_line(")
     })
 }
 
@@ -83,7 +83,7 @@ fn policy_holds_no_secret_so_debug_is_not_withheld() {
 }
 
 #[test]
-fn the_capsule_still_logs_through_mk_debug() {
+fn the_capsule_still_logs_through_debug_line() {
     let src = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../capsule_policy/src");
-    assert!(uses_mk_debug(&src), "the grant is for these lines");
+    assert!(uses_debug_line(&src), "the grant is for these lines");
 }

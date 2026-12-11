@@ -61,3 +61,6 @@ pub use mmio_access::{
     mmio_read16, mmio_read32, mmio_read64, mmio_read8, mmio_write16, mmio_write32, mmio_write64,
     mmio_write8,
 };
+
+mod safe_forms;
+pub use safe_forms::*;

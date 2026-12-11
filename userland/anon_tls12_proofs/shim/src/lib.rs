@@ -143,3 +143,6 @@ pub fn crypto_encrypt_aad(algo: u64, key: *const u8, nonce: *const u8, frame: *c
 pub fn crypto_decrypt_aad(algo: u64, key: *const u8, nonce: *const u8, frame: *const u8, frame_len: usize, out: *mut u8) -> i64 {
     aead(false, algo, key, nonce, frame, frame_len, out)
 }
+
+mod safe_forms;
+pub use safe_forms::*;

@@ -25,7 +25,7 @@
 #[path = "syscall.rs"]
 mod load;
 
-pub use load::{reset, take, N_MK_CAPSULE_LOAD};
+pub use load::{reset, take, N_MK_CAPSULE_LOAD, N_MK_PROC_SPAWN};
 
 pub const N_MK_CAPSULE_VERIFY: i64 = load::tag::tag4(b"MCVF");
 pub const N_MK_SERVICE_LOOKUP: i64 = load::tag::tag4(b"MSVL");

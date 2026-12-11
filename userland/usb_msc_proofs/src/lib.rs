@@ -9,6 +9,11 @@ extern crate alloc;
 extern crate self as nonos_libc;
 pub(crate) use xhci::mk_ipc_call_timeout;
 
+/// the ipc_call of libc, on the stand-in driver.xhci0 above, waiting as asked.
+pub(crate) fn ipc_call(endpoint: u64, req: &[u8], resp: &mut [u8], timeout_ms: u64) -> i64 {
+    mk_ipc_call_timeout(endpoint, req.as_ptr(), req.len(), resp.as_mut_ptr(), resp.len(), timeout_ms)
+}
+
 #[path = "../../capsule_driver_usb_msc/src/bot/mod.rs"]
 pub mod bot;
 /// The clock of the driver, kept by the tests.

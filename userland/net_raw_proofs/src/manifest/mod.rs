@@ -43,7 +43,18 @@ const GATES: &[(&str, u64)] = &[
     ("mk_pid_alive", 0),
     ("mk_time_millis", 0),
     ("mk_cap_check", 0),
+    // the safe forms of libc (H-57): the same calls, the same gates.
+    ("args_into", CORE_EXEC),        // MkArgs: can_getpid
+    ("debug_line", DEBUG),           // MkDebug: can_debug
+    ("ipc_call", IPC),               // MkIpcCall: can_ipc
+    ("ipc_recv_from", IPC),          // MkIpcRecvFrom: can_ipc
+    ("ipc_reply", IPC),              // MkIpcReply: can_ipc
+    ("service_lookup_into", IPC),    // MkServiceLookup: can_ipc
 ];
+
+/// The safe forms the scan finds besides every `mk_` call.
+pub(super) const SAFE_NAMES: &[&str] =
+    &["args_into", "debug_line", "ipc_call", "ipc_recv_from", "ipc_reply", "service_lookup_into"];
 
 /// The raw capsules, by directory beside this crate. Named as paths, so the
 /// flake builds this crate with each capsule whole (tools/nix/inputs.py): a

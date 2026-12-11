@@ -25,3 +25,6 @@ pub use ipc::{
     logged, mk_cap_check, mk_debug, mk_getpid, mk_idle_ms, mk_ipc_recv_from, mk_ipc_send, mk_yield, recv_ready,
     sent, store_write, Deadline,
 };
+
+mod safe_forms;
+pub use safe_forms::*;

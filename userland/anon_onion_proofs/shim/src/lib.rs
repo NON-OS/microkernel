@@ -164,3 +164,6 @@ pub fn mk_service_lookup(_name: *const u8, _len: usize, _port: *mut u32, _pid: *
 pub fn mk_pid_alive(_pid: u32) -> bool {
     true
 }
+
+mod safe_forms;
+pub use safe_forms::*;

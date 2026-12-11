@@ -196,7 +196,7 @@ fn wipe_zeroes_every_byte_and_the_hkdf_tail_is_zero_before_truncation() {
     assert!(zero < cut);
     // And the runner wipes the request and the reply once it is sent.
     let runner = include_str!("../../capsule_crypto/src/server/runner.rs");
-    let sent = runner.find("mk_ipc_send(").unwrap();
+    let sent = runner.find("ipc_send(KERNEL_REPLY_ENDPOINT").unwrap();
     for wipe in ["wipe(&mut buf[..n]);", "wipe(&mut resp);"] {
         assert!(runner.find(wipe).is_some_and(|at| at > sent), "{wipe} not after the send");
     }

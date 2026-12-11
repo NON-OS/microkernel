@@ -51,7 +51,7 @@ fn an_installer_may_restart_and_may_not_power_off() {
 #[test]
 fn the_runner_classifies_the_kernel_stamped_sender() {
     let r = flat(RUNNER);
-    let stamped = r.find("RECV_TIMEOUT_MS,&mutsender_pid,);").expect("the kernel's sender");
+    let stamped = r.find("RECV_TIMEOUT_MS,&mutsender_pid,None);").expect("the kernel's sender");
     let who = r.find("letfrom=classify(|s|super::caller::runs(sender_pid,s));").expect("classify");
     assert!(stamped < who && who < r.find("letfrom_shell=from==Caller::Shell;").unwrap());
     let sets = r.matches("sender_pid=").count() - r.matches("sender_pid==").count();

@@ -29,3 +29,6 @@ pub unsafe fn mmio_read32(_addr: usize) -> u32 {
 /// # Safety
 /// Never dereferences `addr`.
 pub unsafe fn mmio_write32(_addr: usize, _value: u32) {}
+
+mod safe_forms;
+pub use safe_forms::*;

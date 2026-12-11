@@ -73,12 +73,15 @@ const CALLERS: &[(&str, &str)] = &[
     ("nonos_gfx_pool/src/anon.rs", include_str!("../../../nonos_gfx_pool/src/anon.rs")),
 ];
 
-/// The text after each mk_mmap call in `src`: up to the next call, and at
-/// most 600 characters, which holds the check that follows a call.
-fn after_calls(src: &str) -> impl Iterator<Item = &str> {
-    src.split("mk_mmap(")
+/// The text after each map call in `src` (mk_mmap, or the mmap_fresh of libc,
+/// which passes the answer of the kernel on as mk_mmap did): up to the next call,
+/// and at most 600 characters, which holds the check that follows a call.
+fn after_calls(src: &str) -> Vec<String> {
+    src.replace("mmap_fresh(", "mk_mmap(")
+        .split("mk_mmap(")
         .skip(1)
-        .map(|rest| rest.char_indices().nth(600).map_or(rest, |(i, _)| &rest[..i]))
+        .map(|rest| rest.char_indices().nth(600).map_or(rest, |(i, _)| &rest[..i]).to_string())
+        .collect()
 }
 
 fn refuses_negative(after: &str) -> bool {
@@ -91,7 +94,7 @@ fn every_caller_refuses_a_negative_answer() {
         let mut calls = 0;
         for after in after_calls(src) {
             calls += 1;
-            assert!(refuses_negative(after), "{name}: a map's answer is checked for null alone");
+            assert!(refuses_negative(&after), "{name}: a map's answer is checked for null alone");
         }
         assert!(calls > 0, "{name} no longer calls mk_mmap; take it off the list");
     }
@@ -100,8 +103,8 @@ fn every_caller_refuses_a_negative_answer() {
 #[test]
 fn a_null_check_alone_is_caught() {
     let only_null = "mk_mmap(core::ptr::null_mut(), n, 3, 0x22, -1, 0);\n    if va.is_null() {";
-    assert!(after_calls(only_null).any(|a| !refuses_negative(a)));
+    assert!(after_calls(only_null).iter().any(|a| !refuses_negative(a)));
     let negative =
         "mk_mmap(core::ptr::null_mut(), n, 3, 0x22, -1, 0);\n    if (va as isize) <= 0 {";
-    assert!(after_calls(negative).all(refuses_negative));
+    assert!(after_calls(negative).iter().all(|a| refuses_negative(a)));
 }

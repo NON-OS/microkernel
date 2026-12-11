@@ -23,8 +23,8 @@ fn every_answer_passes_its_return_on() {
     let frame = include_str!("../../../capsule_prove/src/job/serve_frame.rs");
     let drain = include_str!("../../../capsule_prove/src/job/drain.rs");
     assert!(
-        frame.contains("let rc = mk_ipc_reply_to(m.request,") && frame.contains("j.replied(rc);")
+        frame.contains("let rc = ipc_reply_to(m.request,") && frame.contains("j.replied(rc);")
     );
-    assert!(drain.contains("job.replied(mk_ipc_reply_to(m.request,"));
-    assert!(![frame, drain].iter().any(|t| t.contains("mk_ipc_reply(")), "by pid");
+    assert!(drain.contains("job.replied(ipc_reply_to(m.request,"));
+    assert!(![frame, drain].iter().any(|t| t.contains("ipc_reply(")), "by pid");
 }

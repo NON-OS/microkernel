@@ -134,3 +134,6 @@ fn fill(ptr: *mut u8, data: &[u8]) {
 pub fn mk_admin_policy_push(_field_id: u32, _kind: u32, _value: *const u8, _len: u32) -> i64 {
     0
 }
+
+mod safe_forms;
+pub use safe_forms::*;

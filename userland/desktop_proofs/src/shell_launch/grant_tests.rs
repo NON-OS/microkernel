@@ -60,7 +60,7 @@ fn the_token_is_armed_only_around_its_own_handling_and_a_request_s_grant_is_pass
     assert!(GRANT.contains("const OP_PASSED: u16 = 0x0015;"));
     // A store app the launcher opens is granted before its focus frame too.
     let grant = WAKE.find("grant_running(pid)").expect("store apps are granted");
-    assert!(grant < WAKE.find("mk_ipc_send_to_pid(pid").expect("the focus frame"));
+    assert!(grant < WAKE.find("ipc_send_to_pid(pid").expect("the focus frame"));
     for op in ["handlers::open_with::handle(", "handlers::launch_by_name::launch("] {
         let at = DISPATCH.find(op).expect(op);
         let before = &DISPATCH[..at];

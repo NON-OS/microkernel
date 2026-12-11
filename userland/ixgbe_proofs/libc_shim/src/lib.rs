@@ -32,3 +32,6 @@ pub use entropy::{crypto_random, entropy, Entropy};
 /// The PCI Command bits, as nonos_libc broker/pci.rs defines them.
 pub const MK_PCI_CMD_MEMORY_SPACE: u16 = 1 << 1;
 pub const MK_PCI_CMD_BUS_MASTER: u16 = 1 << 2;
+
+mod safe_forms;
+pub use safe_forms::*;

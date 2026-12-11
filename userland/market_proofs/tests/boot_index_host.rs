@@ -56,3 +56,15 @@ mod reason_tests;
 
 pub use debug::mk_debug;
 pub use process::mk_getpid;
+
+/// libc slice::bytes::debug_line, on the real mk_debug of libc above.
+pub mod slice {
+    pub mod bytes {
+        pub fn debug_line(line: &[u8]) -> i64 {
+            if line.is_empty() {
+                return -22;
+            }
+            crate::mk_debug(line.as_ptr(), line.len())
+        }
+    }
+}

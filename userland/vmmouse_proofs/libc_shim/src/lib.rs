@@ -33,3 +33,6 @@ pub use input::{
 };
 pub use ipc::{idled, logged, mk_debug, mk_idle_ms};
 pub use vendor::Hypervisor;
+
+mod safe_forms;
+pub use safe_forms::*;

@@ -36,3 +36,6 @@ mod devices;
 pub use devices::{
     mk_device_list, set_devices, Bar, DeviceRecord, BAR_KIND_MMIO, BAR_KIND_PIO, BUS_KIND_PCI,
 };
+
+mod safe_forms;
+pub use safe_forms::*;

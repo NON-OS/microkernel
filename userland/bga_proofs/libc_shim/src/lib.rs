@@ -61,3 +61,6 @@ pub use surface::{
 };
 pub use surface_registry::{mk_surface_release, mk_surface_share, released, shares, Share};
 pub use watch::watch;
+
+mod safe_forms;
+pub use safe_forms::*;

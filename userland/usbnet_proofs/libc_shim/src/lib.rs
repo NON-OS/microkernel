@@ -21,3 +21,6 @@ pub use inbox::{mk_ipc_recv_from, mk_ipc_reply};
 pub use ipc::{calls, forget_calls, mk_ipc_call_timeout, mk_service_lookup, play, Asked};
 pub use serial::serial;
 pub use time::{advance, mk_uptime_ms, Deadline};
+
+mod safe_forms;
+pub use safe_forms::*;

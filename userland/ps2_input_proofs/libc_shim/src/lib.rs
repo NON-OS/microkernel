@@ -41,3 +41,6 @@ pub use input::{
 };
 pub use port::{attach, mk_pio_read, mk_pio_release, mk_pio_write, Attached, Port};
 pub use time::{mk_idle_ms, mk_uptime_ms, slept_ms, Deadline};
+
+mod safe_forms;
+pub use safe_forms::*;

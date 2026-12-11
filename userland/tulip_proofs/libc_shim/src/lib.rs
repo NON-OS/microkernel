@@ -39,3 +39,6 @@ pub use pci::{
     mk_pci_config_write, pci_writes, script_pci, MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER,
     MK_PCI_CMD_INTX_DISABLE, MK_PCI_CMD_MEMORY_SPACE,
 };
+
+mod safe_forms;
+pub use safe_forms::*;

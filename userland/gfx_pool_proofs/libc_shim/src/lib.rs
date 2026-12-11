@@ -38,3 +38,6 @@ pub use registry::{mk_surface_register, mk_surface_release, Entry};
 pub use service::{mk_getpid, mk_service_lookup, set_compositor, OWN_PID};
 pub use share::mk_surface_share;
 pub use surface_registry::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
+
+mod safe_forms;
+pub use safe_forms::*;

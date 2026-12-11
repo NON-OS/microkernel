@@ -65,7 +65,7 @@ fn every_reason_the_kernel_gives_is_named_and_its_depth_ignored() {
 
 #[test]
 fn the_wait_names_the_kernels_reason_and_keeps_waiting() {
-    assert!(LINE.contains("if nonos_display_refusal(0, &mut word as *mut u32) < 0 {"));
+    assert!(LINE.contains("let (rc, word) = display_refusal(0);\n    let why = if rc < 0 {"));
     assert!(LINE.contains("({} bits a pixel)\", reason(word), (word >> 8) & 0xFF)"));
     assert!(LINE.contains("String::from(gop_why)"), "with a framebuffer, run_gop's own reason");
     assert_eq!(WAIT.matches("say(&waiting_line(").count(), 2, "said only as note says");

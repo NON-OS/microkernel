@@ -34,7 +34,7 @@ fn link_status_is_still_taken() {
 #[test]
 fn the_driver_draws_its_address() {
     let station = include_str!("../../capsule_driver_virtio_net/src/setup/station.rs");
-    assert!(station.contains("crypto_random"));
+    assert!(station.contains("random_fill"));
     assert!(station.contains("apply(&mut mac)"));
     for path in [
         include_str!("../../capsule_driver_virtio_net/src/setup/legacy.rs"),

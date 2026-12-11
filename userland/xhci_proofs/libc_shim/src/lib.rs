@@ -70,3 +70,6 @@ pub use pci_config::{config_value, offer_config};
 pub use process::{mk_pid_alive, pid_exits};
 pub use said::{mk_debug, take_said};
 pub use unmap::mk_dma_unmap;
+
+mod safe_forms;
+pub use safe_forms::*;

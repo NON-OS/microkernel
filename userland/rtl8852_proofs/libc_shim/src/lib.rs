@@ -22,3 +22,6 @@ pub mod types;
 pub use broker::*;
 pub use console::*;
 pub use services::*;
+
+mod safe_forms;
+pub use safe_forms::*;

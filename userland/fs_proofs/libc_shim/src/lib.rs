@@ -39,3 +39,6 @@ pub use debug::mk_debug;
 pub use drive::{mk_drive_read, mk_time_millis};
 pub use store::{mk_store_read, mk_store_write};
 pub use thread::mk_syscall_raw;
+
+mod safe_forms;
+pub use safe_forms::*;

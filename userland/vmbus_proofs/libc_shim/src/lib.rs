@@ -42,3 +42,6 @@ pub use hv::{
 };
 pub use ipc::{logged, mk_debug, mk_idle_ms, mk_yield, now_ms, Deadline};
 pub use script::{calls, script, Script};
+
+mod safe_forms;
+pub use safe_forms::*;

@@ -66,3 +66,6 @@ pub use quiet::*;
 pub use seat::WorkerSeat;
 pub use surface::*;
 pub use time::{mk_time_rtc, Deadline, RtcTime};
+
+mod safe_forms;
+pub use safe_forms::*;

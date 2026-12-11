@@ -34,14 +34,14 @@ fn a_reply_held_on_one_thread_holds_no_other_threads_reply() {
         let held = captured(|| {
             i.wait();
             d.wait();
-            send([7u8; 4].as_ptr(), 4);
+            send(&[7u8; 4]);
         });
         (held, take_replies().len(), sender(), vouched())
     });
     inside.wait();
     set_sender(9);
     vouch();
-    send([1u8; 8].as_ptr(), 8);
+    send(&[1u8; 8]);
     assert_eq!(take_replies().len(), 1, "sent while the other thread holds its own");
     done.wait();
     let (held, sent, its_sender, its_vouch) = holder.join().expect("the holder");

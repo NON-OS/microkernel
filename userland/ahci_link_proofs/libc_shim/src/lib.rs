@@ -71,3 +71,6 @@ pub use types::{Bar, DmaMapOut, IrqBindOut, MmioMapOut, BAR_KIND_MMIO, BAR_KIND_
 /// policy, at the path nonos_libc re-exports it under.
 #[path = "../../../libc/src/bringup/policy.rs"]
 pub mod bringup;
+
+mod safe_forms;
+pub use safe_forms::*;

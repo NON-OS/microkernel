@@ -38,3 +38,6 @@ pub fn mk_ipc_call(_port: u64, _req: *const u8, _len: usize, resp: *mut u8, cap:
         n as i64
     })
 }
+
+mod safe_forms;
+pub use safe_forms::*;

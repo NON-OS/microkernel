@@ -56,7 +56,7 @@ fn each_notice_names_its_owners_window_and_no_other() {
 
 #[test]
 fn the_notice_goes_to_the_owner_alone_on_the_focus_edge() {
-    let to_owner = "mk_ipc_send_to_pid(notice.owner_pid, frame.as_ptr()";
+    let to_owner = "ipc_send_to_pid(notice.owner_pid, frame.as_ref())";
     assert!(SEND.contains(to_owner), "to the named owner");
     let kind = "NOTIFY_KIND_KEYS, notice.owner_pid, notice.window_id, has";
     assert!(SEND.contains(kind), "the project's kind");

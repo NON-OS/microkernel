@@ -46,3 +46,6 @@ pub use ipc::{logged, mk_debug, mk_idle_ms};
 pub use mmio::{mk_mmio_map, mk_mmio_unmap, set_memory, MmioMapOut};
 pub use pio::{install_ports, mk_pio_write, Ports};
 pub use script::{calls, script, Script};
+
+mod safe_forms;
+pub use safe_forms::*;

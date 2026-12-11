@@ -65,3 +65,6 @@ pub fn mk_input_event_post(ev: *const InputEvent) -> i64 {
 pub fn posted() -> Vec<InputEvent> {
     POSTED.with(|p| std::mem::take(&mut *p.borrow_mut()))
 }
+
+mod safe_forms;
+pub use safe_forms::*;

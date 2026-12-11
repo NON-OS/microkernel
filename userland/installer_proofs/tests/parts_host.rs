@@ -34,6 +34,8 @@ mod capsule_load;
 pub mod clients;
 #[path = "support/fixtures.rs"]
 mod fixtures;
+#[path = "support/slice_spawn.rs"]
+pub mod slice;
 #[path = "support/syscall.rs"]
 mod syscall;
 

@@ -57,7 +57,7 @@ fn nothing_the_server_runs_gives_the_device_back_or_leaves() {
     // Every turn settles first, so a stall the commands of a request hit is
     // recovered before the next frame is read.
     let settled = LOOP.find("settle(&mut driver)").expect("settle");
-    assert!(settled < LOOP.find("mk_ipc_recv_from(").expect("the receive"));
+    assert!(settled < LOOP.find("ipc_recv_from(").expect("the receive"));
 }
 
 // Before the service is registered no client can have the surface: the
@@ -65,7 +65,7 @@ fn nothing_the_server_runs_gives_the_device_back_or_leaves() {
 // stops the device and gives it back before the capsule leaves.
 #[test]
 fn a_failed_registration_resets_and_releases_the_device_before_leaving() {
-    let register = MAIN.find("mk_service_register(").expect("registration");
+    let register = MAIN.find("service_register(").expect("registration");
     let after = &MAIN[register..];
     let leave = after.find("mk_exit(").expect("an exit on failure");
     assert!(after[..leave].contains("driver.quiesce()"), "left with the device live");

@@ -41,3 +41,6 @@ pub use crypto::{crypto_x25519_public, crypto_x25519_shared};
 pub use ipc::{mk_ipc_call, mk_service_lookup, POOL_PORT};
 pub use silent::{mk_ipc_call_timeout, silence, waits};
 pub use time::{mk_time_millis, mk_time_rtc, mk_uptime_ms, mk_yield, skip_ms, RtcTime};
+
+mod safe_forms;
+pub use safe_forms::*;

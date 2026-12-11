@@ -130,3 +130,6 @@ pub fn advance_ms(ms: i64) {
 pub fn reset() {
     IPC.with(|ipc| *ipc.borrow_mut() = Ipc::default());
 }
+
+mod safe_forms;
+pub use safe_forms::*;

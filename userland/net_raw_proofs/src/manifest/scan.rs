@@ -20,7 +20,8 @@ use std::path::Path;
 
 use super::capsule_dir;
 
-/// Each `mk_name(` the source of the capsule calls, in src/ and every directory
+/// Each `mk_name(`, and each of the safe forms of libc (SAFE_NAMES), the capsule
+/// source calls, in src/ and every directory
 /// under it, so a module split into its own directory is still read.
 pub(super) fn calls(capsule: &str) -> Vec<String> {
     let mut out = Vec::new();
@@ -36,7 +37,11 @@ fn scan(dir: &Path, out: &mut Vec<String>) {
             continue;
         }
         let text = std::fs::read_to_string(path).expect("source");
-        for (i, _) in text.match_indices("mk_") {
+        let starts = text.match_indices("mk_").map(|(i, _)| i);
+        let safe = super::SAFE_NAMES.iter().flat_map(|n| text.match_indices(n).map(|(i, _)| i));
+        let mut at: Vec<usize> = starts.chain(safe).collect();
+        at.sort_unstable();
+        for i in at {
             let word: String =
                 text[i..].chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
             let before = text[..i].chars().next_back();

@@ -60,8 +60,8 @@ pub fn the_log_writer_is_fed_the_keyed_lines_only() {
         "Some(l) => {\n            if !hold.net_lines().into_iter().chain([l]).all(to_log) {";
     assert!(draw.contains(logged));
     /* The one writer of the log, fed the keyed lines or the missing line of the terminal. */
-    assert_eq!(draw.matches("mk_debug(").count(), 1);
-    assert!(draw.contains("bool {\n    super::box_log::log(line, |p| nonos_libc::mk_debug("));
+    assert_eq!(draw.matches("debug_line(").count(), 1);
+    assert!(draw.contains("bool {\n    super::box_log::log(line, |p| nonos_libc::slice::bytes::debug_line("));
     assert_eq!(draw.matches("to_log(").count(), 2);
     assert_eq!(draw.matches("to_log").count(), 3);
     assert!(draw.contains("let l = missing_line(m, exit);\n    if !to_log(l.as_bytes()) {"));

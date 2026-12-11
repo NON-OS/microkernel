@@ -43,7 +43,7 @@ const BOOT: &str = include_str!("../../capsule_acpi/src/boot/sci.rs");
 #[test]
 fn the_sci_line_is_opened_once_bound() {
     let flat: String = CLAIM.split_whitespace().collect();
-    let bind = flat.find("mk_irq_bind(rec.device_id").expect("the SCI is bound");
+    let bind = flat.find("irq_bind_into(rec.device_id").expect("the SCI is bound");
     let ack = flat.find("let_=mk_irq_ack(out.grant_id);").expect("and its line opened");
     assert!(bind < ack && flat[ack..].starts_with("let_=mk_irq_ack(out.grant_id);Some(Sci"));
 }

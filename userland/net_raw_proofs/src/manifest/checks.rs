@@ -42,5 +42,5 @@ fn a_call_outside_the_manifest_is_caught() {
     // net.raw as it first booted: IPC|Memory and the raw bits, no CoreExec.
     let first = 0xC000_0000_0018u64;
     assert_ne!(first & CORE_EXEC, CORE_EXEC);
-    assert!(calls("../capsule_net_raw").iter().any(|c| c == "mk_args"));
+    assert!(calls("../capsule_net_raw").iter().any(|c| c == "args_into"));
 }

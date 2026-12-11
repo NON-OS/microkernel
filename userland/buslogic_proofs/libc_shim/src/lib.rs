@@ -45,3 +45,6 @@ pub use ipc::{
 };
 pub use pio::{install_ports, mk_pio_read, mk_pio_write, Ports};
 pub use script::{calls, script, Script};
+
+mod safe_forms;
+pub use safe_forms::*;

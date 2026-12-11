@@ -29,6 +29,8 @@ use std::cell::{Cell, RefCell};
 use crate::CapsuleLoadRequest;
 
 pub const N_MK_CAPSULE_LOAD: i64 = tag::tag4(b"MCLD");
+/// Named by libc slice/spawn.rs; these tests make no spawn.
+pub const N_MK_PROC_SPAWN: i64 = tag::tag4(b"MSPN");
 
 pub struct Load {
     pub num: i64,
