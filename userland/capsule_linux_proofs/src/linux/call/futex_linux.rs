@@ -22,6 +22,8 @@
 //! documents: priority inheritance ENOTSUP, the realtime clock beside
 //! anything but WAIT_BITSET ENOSYS. For the fuzz target and the tests.
 
+use alloc::vec::Vec;
+
 use super::futex_op::Cmd;
 use crate::linux::guest::futex_pick::MATCH_ANY;
 
@@ -77,4 +79,34 @@ pub fn linux_wake_op(val3: u64, old: u32) -> Result<(u32, bool), i64> {
 /// one before it compares, so zero or less is one.
 pub fn linux_wake_count(val: u64) -> u64 {
     (val as u32 as i32).max(1) as u64
+}
+
+/// futex_requeue walk of the waiters on `from`, oldest first, for counts
+/// already checked non-negative: the first `nr_wake` woken, the next
+/// `nr_requeue` moved to `to`, and the answer, every one it took, for
+/// FUTEX_REQUEUE and FUTEX_CMP_REQUEUE alike.
+pub fn linux_requeue(waits: &[(u32, u64)], from: u64, nr_wake: i64, nr_requeue: i64) -> Requeued {
+    let (mut woken, mut moved, mut task_count) = (Vec::new(), Vec::new(), 0i64);
+    for &(tid, word) in waits {
+        if task_count - nr_wake >= nr_requeue {
+            break;
+        }
+        if word != from {
+            continue;
+        }
+        task_count += 1;
+        if task_count <= nr_wake {
+            woken.push(tid)
+        } else {
+            moved.push(tid)
+        }
+    }
+    Requeued { woken, moved, answer: task_count }
+}
+
+/// The threads a requeue woke and moved, and what the call answers.
+pub struct Requeued {
+    pub woken: Vec<u32>,
+    pub moved: Vec<u32>,
+    pub answer: i64,
 }

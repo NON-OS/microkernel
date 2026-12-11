@@ -20,7 +20,9 @@
 //! and the word of FUTEX_WAKE_OP are decoded as Linux decodes them, its op an
 //! int; a deadline is never earlier than the one asked and never
 //! overflows; a wake or requeue takes no more waiters than its counts, and
-//! the waiters it does not take stay where they were.
+//! the waiters it does not take stay where they were. A requeue of either
+//! form wakes, moves and answers as the futex_requeue of Linux: the woken plus
+//! the moved.
 
 #![no_main]
 
@@ -95,22 +97,24 @@ fuzz_target!(|d: &[u8]| {
     let fits = |&(_, w): &(usize, &(u32, u64))| w.1 == uaddr2 && bits_of(w.0) & val3 as u32 != 0;
     let all: Vec<usize> = g.waits.iter().enumerate().filter(fits).map(|(i, _)| i).collect();
     assert_eq!(picked, all[..all.len().min(usize::from(d[11]))], "not the oldest that fit");
-    let on = |g: &Guest, a: u64| g.waits.iter().filter(|w| w.1 == a).count() as u64;
-    let (before, to_before, total) = (on(&g, from), on(&g, to), g.waits.len() as u64);
     let expect = (d[8] & 2 != 0).then_some(val3 as u32);
-    let Answer::Reply(got) = requeue(&mut g, [from, val, val2, to], expect) else { panic!() };
     let (wake, moved) = ((val as u32 as i32) as i64, (val2 as u32 as i32) as i64);
+    let (waits, total) = (g.waits.clone(), g.waits.len());
+    let Answer::Reply(got) = requeue(&mut g, [from, val, val2, to], expect) else { panic!() };
     if wake < 0 || moved < 0 {
         return assert_eq!(got as i64, -EINVAL);
     }
     let seen = g.read(from, 4).map(|b| u32::from_le_bytes(b.try_into().unwrap()));
     if expect.is_some_and(|v| Some(v) != seen) {
-        return assert_eq!((got as i64, g.waits.len() as u64), (-EAGAIN, total));
+        return assert_eq!((got as i64, g.waits.len()), (-EAGAIN, total));
     }
-    let woken = total - g.waits.len() as u64;
-    let shifted = (before - woken).min(moved as u64);
-    assert_eq!(woken, before.min(wake as u64), "a wake past its count, or short of it");
-    assert!(from == to || on(&g, from) == before - woken - shifted, "a requeue past its count");
-    assert_eq!(on(&g, to), if from == to { before - woken } else { to_before + shifted });
-    assert_eq!(got, if expect.is_some() { woken + shifted } else { woken });
+    /* Both forms answer the woken plus the moved, as futex_requeue does. */
+    let linux = linux_requeue(&waits, from, wake, moved);
+    assert_eq!(got as i64, linux.answer, "requeue answered other than Linux");
+    let left: Vec<(u32, u64)> = waits
+        .iter()
+        .filter(|w| !linux.woken.contains(&w.0))
+        .map(|&(t, w)| (t, if linux.moved.contains(&t) { to } else { w }))
+        .collect();
+    assert_eq!(g.waits, left, "a waiter woken, moved or left other than Linux's");
 });

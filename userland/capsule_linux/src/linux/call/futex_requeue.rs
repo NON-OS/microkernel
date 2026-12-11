@@ -22,9 +22,9 @@ use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 use crate::linux::serve::Answer;
 
-/// `[uaddr, wake, move, uaddr2]`; `expect` is the val3 of CMP_REQUEUE. Plain
-/// requeue answers how many it woke, the compare form how many it woke or
-/// moved.
+/// `[uaddr, wake, move, uaddr2]`; `expect` is the val3 of CMP_REQUEUE. Both
+/// forms answer how many waiters they woke plus how many they moved, as
+/// The futex_requeue of Linux answers its task count.
 pub fn requeue(guest: &mut Guest, a: [u64; 4], expect: Option<u32>) -> Answer {
     let [from, wake, moved, to] = a;
     let (wake, moved) = match super::futex_op::requeue_counts(wake, moved) {
@@ -44,7 +44,7 @@ pub fn requeue(guest: &mut Guest, a: [u64; 4], expect: Option<u32>) -> Answer {
         w.1 = to;
         shifted += 1;
     }
-    Answer::value(errno::ok(if expect.is_some() { woken + shifted } else { woken }))
+    Answer::value(errno::ok(woken + shifted))
 }
 
 /// The futex word at `uaddr`.
