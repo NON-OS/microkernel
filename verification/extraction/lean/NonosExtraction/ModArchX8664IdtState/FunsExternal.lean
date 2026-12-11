@@ -82,7 +82,7 @@ axiom arch.x86_64.idt.state.IRQ_HANDLERS.INIT
     (core.sync.atomic.private.Align8 (MutRawPtr Unit)))
 
 /-- [nonos_m_arch_x86_64_idt_state::arch::x86_64::idt::state::SYSCALL_HANDLER]
-    Source: 'src/arch/x86_64/idt/../../../../../../../../src/arch/x86_64/idt/state.rs', lines 42:0-42:91 -/
+    Source: 'src/arch/x86_64/idt/../../../../../../../../src/arch/x86_64/idt/state.rs', lines 42:0-42:80 -/
 axiom arch.x86_64.idt.state.SYSCALL_HANDLER
   :
   Result (core.sync.atomic.Atomic (MutRawPtr Unit)
