@@ -1,0 +1,39 @@
+# nonos_js: the standalone JavaScript runtime
+
+`js` is QuickJS-ng `qjs` with its `qjs:std` and `qjs:os` modules, built
+against the NONOS C library (`userland/nonos_musl`) as one static program
+for x86_64 or aarch64. It runs a script or a module (`js app.js`), evaluates
+an expression (`js -e '...'`), or starts the REPL. The engine is the
+release the browser embeds as a library (`userland/nonos_qjs`, QuickJS-ng
+0.15.1); this is the command a terminal or an agent runs JavaScript with.
+
+## Building
+
+```
+userland/nonos_musl/build.sh target/nonos_musl            # or target/nonos_musl-aarch64 aarch64
+userland/nonos_js/build.sh target/nonos_js                 # or target/nonos_js-aarch64 aarch64
+```
+
+`build.sh` fetches the release amalgam and the tag `qjs.c`, `gen/repl.c`,
+`gen/standalone.c` and `cutils.h`, each held to the sha256 it pins (`QJS_DIR`
+names a directory that already holds them), applies `patches/`, and links
+`$OUT/bin/js`: a static PIE whose only relocations are relative.
+
+## What maps, and onto what
+
+| Module | On NONOS |
+|---|---|
+| `qjs:std`: files, `loadFile`, `writeFile`, `getenv`, `evalScript`, `strerror` | the C library files over vfs_pool, its environment |
+| `qjs:os`: `open`, `read`, `write`, `readdir`, `stat`, `utimes`, `rename`, `remove`, `mkdir`, `getcwd`, `chdir`, `now`, `sleepAsync`, `setTimeout`, `setInterval` | the same calls of the C library, with file times set through the SETTIMES of the vfs_pool |
+| `qjs:os` `exec` | `posix_spawn` over MkProcSpawn (`patches/os-exec-spawn.patch`): stdin, stdout, stderr, cwd and env as asked; `block` waits for it. A program needs a signed manifest, or a LocalSign vouch, to start, as any spawn does |
+| `qjs:os` `exec` with `uid`, `gid` or `groups` | refused with a TypeError: NONOS has no users or groups |
+| `qjs:os` `signal`, `kill` | those of the C library: no signal reaches a native process, so a handler is recorded and never runs |
+| `qjs:os` `Worker` | threads over MkThreadSpawn, as pthreads are |
+
+## Not yet in the image
+
+A capsule in the image is signed under its own publisher keys, which the
+project owner generates (`nonos-data/trust/keys`); a capsule declaration
+for `js`, as `userland/capsule_cpython` declares CPython, follows once
+those keys exist. Until then `js` is built here and carried as any
+locally built program is.

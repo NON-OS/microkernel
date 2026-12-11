@@ -1,0 +1,72 @@
+os.exec: spawn the child on NONOS
+
+os.exec forked, then exec'd in the child. NONOS makes a process from a
+signed program and never by copying one, so fork is ENOSYS and every
+os.exec threw "fork error". Under __NONOS__ the child is spawned with
+posix_spawn (posix_spawnp for usePath), which the NONOS C library serves
+over MkProcSpawn: stdin, stdout and stderr are the descriptors the options
+name, cwd is a chdir action, and env is the child's environment. NONOS has
+no users or groups, so a uid, gid or groups option is refused rather than
+ignored. block and the returned pid are as before. Every other platform
+keeps the fork path unchanged.
+
+--- a/quickjs-amalgam.c
++++ b/quickjs-amalgam.c
+@@ -81501,6 +81501,9 @@
+ #include <dlfcn.h>
+ #include <termios.h>
+ #include <sys/resource.h>
++#if defined(__NONOS__)
++#include <spawn.h>
++#endif
+ #include <sys/wait.h>
+ #include <grp.h>
+ #endif
+@@ -85167,6 +85170,39 @@
+     js_once(&js_os_exec_once, js_os_exec_once_init);
+ #endif
+ 
++#if defined(__NONOS__)
++    /* NONOS makes a process from a signed program, never by copying this
++       one, so the child is spawned: its standard streams are the
++       descriptors asked for and its directory is cwd. NONOS has no users
++       or groups, so a uid, gid or groups to change to is refused rather
++       than ignored. */
++    if (uid != -1 || gid != -1 || ngroups != -1) {
++        JS_ThrowTypeError(ctx, "exec: NONOS has no users or groups to change to");
++        goto exception;
++    }
++    {
++        posix_spawn_file_actions_t acts;
++        pid_t child;
++        int err = posix_spawn_file_actions_init(&acts);
++        for(i = 0; i < 3 && !err; i++) {
++            if (std_fds[i] != i)
++                err = posix_spawn_file_actions_adddup2(&acts, std_fds[i], i);
++        }
++        if (cwd && !err)
++            err = posix_spawn_file_actions_addchdir_np(&acts, cwd);
++        if (!file)
++            file = exec_argv[0];
++        if (!err)
++            err = (use_path ? posix_spawnp : posix_spawn)(&child, file, &acts, NULL,
++                                                          (char **)exec_argv, envp);
++        posix_spawn_file_actions_destroy(&acts);
++        if (err) {
++            JS_ThrowTypeError(ctx, "exec: %s", strerror(err));
++            goto exception;
++        }
++        pid = child;
++    }
++#else
+     pid = fork();
+     if (pid < 0) {
+         JS_ThrowTypeError(ctx, "fork error");
+@@ -85215,6 +85251,7 @@
+             ret = execve(file, (char **)exec_argv, envp);
+         _exit(127);
+     }
++#endif
+     /* parent */
+     if (block_flag) {
+         for(;;) {
