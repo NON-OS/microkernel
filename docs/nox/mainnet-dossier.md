@@ -211,28 +211,28 @@ token, the twelve contracts landed at their planned addresses, and
 `deploy_plan.self_check` passed. Each creation was measured as a
 transaction of its own (review G1), under Prague rules; creation calls no
 MODEXP, so Osaka prices it the same. Its output has sha256
-`0c813d747b1edcd25a6ee383d42b76e9ade6bab89a70ba0c7fcfa1635576859e`.
+`136c6238fb0d161268b84d1a08c386986a3ead207fbb90c901228e22152d189a`.
 
 | Order | Contract | Runtime bytes | Creation gas |
 |---|---|---:|---:|
 | 0 | NoxV4Openings | 10,644 | 2,347,388 |
 | 1 | NoxV4Verifier | 19,834 | 4,327,588 |
 | 2 | NoxQuoteCheck | 7,984 | 1,775,444 |
-| 3 | NoxMachineBond | 22,926 | 5,024,482 |
-| 4 | NoxWorkSettlement | 24,264 | 5,304,869 |
-| 5 | NoxJury | 16,804 | 3,703,182 |
-| 6 | NoxReleaseRegistry | 9,659 | 2,147,640 |
-| 7 | NoxProofBounty | 14,364 | 3,171,573 |
+| 3 | NoxMachineBond | 24,512 | 5,367,502 |
+| 4 | NoxWorkSettlement | 24,527 | 5,361,645 |
+| 5 | NoxJury | 17,570 | 3,871,222 |
+| 6 | NoxReleaseRegistry | 9,873 | 2,193,706 |
+| 7 | NoxProofBounty | 14,578 | 3,217,666 |
 | 8 | NoxDepositForwarder | 517 | 167,683 |
 | 9 | NoxChunkEscrow | 13,738 | 3,033,105 |
 | 10 | NoxListingRegistry | 2,443 | 581,694 |
 | 11 | NoxProofAnchor | 587 | 180,520 |
 
-The twelve creations take 31,765,168 gas in all. It runs again with
-the mainnet configuration once the owner gives it. Each runtime is at most the EIP-170 limit of 24,576
-bytes (NoxWorkSettlement is closest, 24,264 bytes, a margin of 312) and
-each creation is under the Osaka per-transaction gas cap of 2^24 =
-16,777,216 (EIP-7825; the largest, NoxWorkSettlement, takes 5,304,869);
+The twelve creations take 32,425,163 gas in all. It runs again with the mainnet
+configuration once the owner gives it. Each runtime is at most the EIP-170 limit of
+24,576 bytes (NoxWorkSettlement is closest, 24,527 bytes, a margin of 49; NoxMachineBond
+24,512, a margin of 64) and each creation is under the Osaka per-transaction gas cap of 2^24 =
+16,777,216 (EIP-7825; the largest, NoxMachineBond, takes 5,367,502);
 `nox/vyper/tests/test_mainnet_dossier.py` asserts both for every
 contract and prints each margin.
 
