@@ -32,7 +32,10 @@ import sys
 from pathlib import Path
 
 CAPSULES = Path("tools/nix/capsules.json")
-SCHEMA = 3
+# The versions whose head this reads: 3, and 4, which adds the IPC peer list
+# after the endpoints and keeps the head.
+SCHEMAS = (3, 4)
+SCHEMA = 4
 
 
 class Undecodable(Exception):
@@ -40,10 +43,10 @@ class Undecodable(Exception):
 
 
 def caps(blob):
-    """(required, optional) from the header of a manifest (schema 3, big-endian)."""
+    """(required, optional) from the header of a manifest (schema 3 or 4, big-endian)."""
     try:
-        if struct.unpack_from(">H", blob)[0] != SCHEMA:
-            raise Undecodable("not a schema 3 manifest")
+        if struct.unpack_from(">H", blob)[0] not in SCHEMAS:
+            raise Undecodable("not a schema 3 or 4 manifest")
         at = 2 + 32
         at += 1 + blob[at]
         at += 12
@@ -68,20 +71,20 @@ def stale(entries, read):
     return out
 
 
-def _manifest(required, optional):
+def _manifest(required, optional, schema=SCHEMA):
     ns, triple = b"systems.nonos.x", b"x86_64-nonos-user"
-    head = struct.pack(">H", SCHEMA) + bytes(32) + bytes([len(ns)]) + ns + bytes(12)
+    head = struct.pack(">H", schema) + bytes(32) + bytes([len(ns)]) + ns + bytes(12)
     return head + bytes([len(triple)]) + triple + bytes(32) + struct.pack(">QQ", required, optional)
 
 
 def self_test():
-    blobs = {"a.bin": _manifest(0x18, 0x100), "b.bin": _manifest(0x38, 0)}
+    blobs = {"a.bin": _manifest(0x18, 0x100), "b.bin": _manifest(0x38, 0, schema=3)}
     entries = [{"slug": "a", "manifest": "a.bin", "required_caps": "0x18", "optional_caps": "0x100"},
                {"slug": "b", "manifest": "b.bin", "required_caps": "0x10000038", "optional_caps": "0x0"},
                {"slug": "c", "manifest": "c.bin", "required_caps": "0x8", "optional_caps": "0x0"}]
     got = stale(entries, blobs.get)
     assert got == [("b", (0x38, 0), (0x10000038, 0))], got
-    for bad in (b"", b"\x00\x02" + bytes(80), _manifest(1, 2)[:-3]):
+    for bad in (b"", b"\x00\x02" + bytes(80), b"\x00\x05" + bytes(80), _manifest(1, 2)[:-3]):
         try:
             caps(bad)
         except Undecodable:

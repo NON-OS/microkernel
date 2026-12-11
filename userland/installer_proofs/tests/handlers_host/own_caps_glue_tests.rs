@@ -33,6 +33,7 @@ fn value(src: &str, name: &str) -> String {
 fn the_installer_reads_the_head_with_the_kernel_s_layout() {
     for (own, kernel) in [
         ("SCHEMA", "MANIFEST_SCHEMA_VERSION"),
+        ("SCHEMA_V3", "MANIFEST_SCHEMA_V3"),
         ("CERT_ID", "NONOS_ID_CERT_ID_LEN"),
         ("PAYLOAD_HASH", "PAYLOAD_HASH_LEN"),
     ] {

@@ -21,8 +21,11 @@
 //! which is safe here: the kernel checks the signature of the manifest before the
 //! spawn, and a request beyond the signed manifest is refused.
 
-/* The head as `security/capsule_manifest/decode/header.rs` reads it. */
-const SCHEMA: u16 = 3;
+/* The head as `security/capsule_manifest/decode/header.rs` reads it: v4, and
+ * v3, whose head is the same; v4 adds the IPC peer list after the endpoints.
+ * */
+const SCHEMA: u16 = 4;
+const SCHEMA_V3: u16 = 3;
 const CERT_ID: usize = 32;
 const PAYLOAD_HASH: usize = 32;
 
@@ -44,7 +47,8 @@ pub(super) fn own_caps(m: &[u8]) -> Option<u64> {
         at += n;
         Some(s)
     };
-    if u16::from_be_bytes(take(2)?.try_into().ok()?) != SCHEMA {
+    let schema = u16::from_be_bytes(take(2)?.try_into().ok()?);
+    if schema != SCHEMA && schema != SCHEMA_V3 {
         return None;
     }
     take(CERT_ID)?;
