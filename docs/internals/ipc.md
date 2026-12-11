@@ -39,17 +39,17 @@ src/ipc/
 
 | Item | Where | What it does |
 |---|---|---|
-| `TOTAL_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:20` | All inboxes together: 96 MiB. |
-| `INBOX_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:21` | One inbox: 16 MiB. |
-| `SHARE_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:22` | One sender into one inbox: 8 MiB (half an inbox). |
-| `OWN_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:25` | One thread group across the inboxes its own threads own: 8 MiB. |
-| `total_cap` | `src/ipc/nonos_inbox/budget/limits.rs:30` | The total on this machine: half the kernel heap, at most `TOTAL_BYTES_MAX`. |
-| `try_enqueue_strict` | `src/ipc/nonos_inbox/enqueue.rs:29` | Budgeted enqueue; fails if over budget. |
-| `try_dequeue_existing` | `src/ipc/nonos_inbox/query.rs:28` | Pop one message from an inbox. |
-| `register_inbox` | `src/ipc/nonos_inbox/register.rs:32` | Create a named inbox for an owner pid. |
-| `struct IpcMessage` | `src/ipc/nonos_channel/message.rs:29` | The wire envelope (`validate_integrity` at `:71`). |
-| `route_admits` | `src/ipc/route_gate.rs:28` | Peer-list permission check before a send. |
-| `kernel_route_ipc_corr` | `src/ipc/kernel_ipc.rs:31` | Route a message to an inbox. |
+| `TOTAL_BYTES_MAX` | [`src/ipc/nonos_inbox/budget/limits.rs:20`](../../src/ipc/nonos_inbox/budget/limits.rs#L20 "TOTAL_BYTES_MAX") | All inboxes together: 96 MiB. |
+| `INBOX_BYTES_MAX` | [`src/ipc/nonos_inbox/budget/limits.rs:21`](../../src/ipc/nonos_inbox/budget/limits.rs#L21 "INBOX_BYTES_MAX") | One inbox: 16 MiB. |
+| `SHARE_BYTES_MAX` | [`src/ipc/nonos_inbox/budget/limits.rs:22`](../../src/ipc/nonos_inbox/budget/limits.rs#L22 "SHARE_BYTES_MAX") | One sender into one inbox: 8 MiB (half an inbox). |
+| `OWN_BYTES_MAX` | [`src/ipc/nonos_inbox/budget/limits.rs:25`](../../src/ipc/nonos_inbox/budget/limits.rs#L25 "OWN_BYTES_MAX") | One thread group across the inboxes its own threads own: 8 MiB. |
+| `total_cap` | [`src/ipc/nonos_inbox/budget/limits.rs:30`](../../src/ipc/nonos_inbox/budget/limits.rs#L30 "total_cap") | The total on this machine: half the kernel heap, at most `TOTAL_BYTES_MAX`. |
+| `try_enqueue_strict` | [`src/ipc/nonos_inbox/enqueue.rs:29`](../../src/ipc/nonos_inbox/enqueue.rs#L29 "try_enqueue_strict") | Budgeted enqueue; fails if over budget. |
+| `try_dequeue_existing` | [`src/ipc/nonos_inbox/query.rs:28`](../../src/ipc/nonos_inbox/query.rs#L28 "try_dequeue_existing") | Pop one message from an inbox. |
+| `register_inbox` | [`src/ipc/nonos_inbox/register.rs:32`](../../src/ipc/nonos_inbox/register.rs#L32 "register_inbox") | Create a named inbox for an owner pid. |
+| `struct IpcMessage` | [`src/ipc/nonos_channel/message.rs:29`](../../src/ipc/nonos_channel/message.rs#L29 "IpcMessage") | The wire envelope (`validate_integrity` at `:71`). |
+| `route_admits` | [`src/ipc/route_gate.rs:28`](../../src/ipc/route_gate.rs#L28 "route_admits") | Peer-list permission check before a send. |
+| `kernel_route_ipc_corr` | [`src/ipc/kernel_ipc.rs:31`](../../src/ipc/kernel_ipc.rs#L31 "kernel_route_ipc_corr") | Route a message to an inbox. |
 
 ## Wiring
 

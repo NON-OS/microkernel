@@ -26,7 +26,7 @@ flowchart TB
     x86 --> x86sub
 ```
 
-`src/arch/mod.rs:49-55` gates the three backends by target, and `:62-70` aliases the selected one to the crate-wide `Arch` type and re-exports it. The arch-neutral modules (`abi` with the `ArchOps` trait, `cpu`, `paging`, `interrupt_controller`, `trap`, `port_io`, `console`, `wall_clock`, `firmware_table`) are the shape; the per-arch directories are the implementation.
+[`src/arch/mod.rs:74-80`](../../src/arch/mod.rs#L74-L80 "ArchOps") gates the three backends by target, and `:62-70` aliases the selected one to the crate-wide `Arch` type and re-exports it. The arch-neutral modules (`abi` with the `ArchOps` trait, `cpu`, `paging`, `interrupt_controller`, `trap`, `port_io`, `console`, `wall_clock`, `firmware_table`) are the shape; the per-arch directories are the implementation.
 
 ## The x86_64 backend
 
@@ -51,19 +51,19 @@ Note there is no x86_64 `smp/` directory: AP startup lives in `interrupt/apic/ip
 
 | Item | Where | What it does |
 |---|---|---|
-| `syscall_handler` | `src/arch/x86_64/syscall/manager/entry.rs:24` | The `#[no_mangle]` syscall C entry; redirects unknown numbers to `process::foreign`. |
-| `init` / `init_ap` (syscall MSRs) | `src/arch/x86_64/syscall/manager/init.rs:31` / `:44` | Program LSTAR/STAR/SFMASK and enable `EFER.SCE`, on the BSP and APs. |
-| `IA32_LSTAR` et al. | `src/arch/x86_64/syscall/msr.rs:19` | The syscall MSR constants; `read_msr`/`write_msr` at `:37`/`:53`. |
-| `init` (GDT) | `src/arch/x86_64/gdt/ops_init.rs:27` | Load the GDT and TSS. |
-| `init` / `load_idt` | `src/arch/x86_64/idt/ops/init.rs:34` / `:51` | Build the IDT and issue `lidt`. |
-| `init_apic` | `src/arch/x86_64/interrupt/apic/init.rs:68` | Bring up the local APIC. |
-| `init_ap_lapic` | `src/arch/x86_64/interrupt/apic/init_ap.rs:29` | AP-side LAPIC bring-up. |
-| `map` / `unmap` (IOMMU) | `src/arch/x86_64/iommu/backend/dispatch.rs:40` / `:54` | The vendor-neutral IOMMU op surface. |
-| `select_vendor` / `detect` | `src/arch/x86_64/iommu/backend/select.rs:28` / `:43` | Choose VT-d vs AMD-Vi. |
-| `init` (IOMMU unit) | `src/arch/x86_64/iommu/unit/bringup/init.rs:27` | Bring up the hardware IOMMU unit. |
-| `map_range` / `unmap_range` | `src/arch/x86_64/iommu/mapping/map_range.rs:32` / `unmap_range.rs:33` | Map/unmap an IOMMU range. |
-| `parse_madt` | `src/arch/x86_64/acpi/parser/madt/parse.rs:30` | Parse the MADT (CPUs, APICs, IOAPICs). |
-| `local_id` / `end_of_interrupt` / `send_ipi` | `src/arch/x86_64/interrupt_controller/ops.rs:26` / `:28` / `:39` | The neutral interrupt-controller surface. |
+| `syscall_handler` | [`src/arch/x86_64/syscall/manager/entry.rs:24`](../../src/arch/x86_64/syscall/manager/entry.rs#L24 "syscall_handler") | The `#[no_mangle]` syscall C entry; redirects unknown numbers to `process::foreign`. |
+| `init` / `init_ap` (syscall MSRs) | [`src/arch/x86_64/syscall/manager/init.rs:31`](../../src/arch/x86_64/syscall/manager/init.rs#L31 "init") / `:44` | Program LSTAR/STAR/SFMASK and enable `EFER.SCE`, on the BSP and APs. |
+| `IA32_LSTAR` et al. | [`src/arch/x86_64/syscall/msr.rs:62`](../../src/arch/x86_64/syscall/msr.rs#L62 "IA32_LSTAR") | The syscall MSR constants; `read_msr`/`write_msr` at `:37`/`:53`. |
+| `init` (GDT) | [`src/arch/x86_64/gdt/ops_init.rs:27`](../../src/arch/x86_64/gdt/ops_init.rs#L27 "init") | Load the GDT and TSS. |
+| `init` / `load_idt` | [`src/arch/x86_64/idt/ops/init.rs:34`](../../src/arch/x86_64/idt/ops/init.rs#L34 "init") / `:51` | Build the IDT and issue `lidt`. |
+| `init_apic` | [`src/arch/x86_64/interrupt/apic/init.rs:76`](../../src/arch/x86_64/interrupt/apic/init.rs#L76 "init_apic") | Bring up the local APIC. |
+| `init_ap_lapic` | [`src/arch/x86_64/interrupt/apic/init_ap.rs:29`](../../src/arch/x86_64/interrupt/apic/init_ap.rs#L29 "init_ap_lapic") | AP-side LAPIC bring-up. |
+| `map` / `unmap` (IOMMU) | [`src/arch/x86_64/iommu/backend/dispatch.rs:40`](../../src/arch/x86_64/iommu/backend/dispatch.rs#L40 "map") / `:54` | The vendor-neutral IOMMU op surface. |
+| `select_vendor` / `detect` | [`src/arch/x86_64/iommu/backend/select.rs:28`](../../src/arch/x86_64/iommu/backend/select.rs#L28 "select_vendor") / `:43` | Choose VT-d vs AMD-Vi. |
+| `init` (IOMMU unit) | [`src/arch/x86_64/iommu/unit/bringup/init.rs:27`](../../src/arch/x86_64/iommu/unit/bringup/init.rs#L27 "init") | Bring up the hardware IOMMU unit. |
+| `map_range` / `unmap_range` | [`src/arch/x86_64/iommu/mapping/map_range.rs:31`](../../src/arch/x86_64/iommu/mapping/map_range.rs#L31 "map_range") / `unmap_range.rs:33` | Map/unmap an IOMMU range. |
+| `parse_madt` | [`src/arch/x86_64/acpi/parser/madt/parse.rs:30`](../../src/arch/x86_64/acpi/parser/madt/parse.rs#L30 "parse_madt") | Parse the MADT (CPUs, APICs, IOAPICs). |
+| `local_id` / `end_of_interrupt` / `send_ipi` | [`src/arch/x86_64/interrupt_controller/ops.rs:26`](../../src/arch/x86_64/interrupt_controller/ops.rs#L26 "local_id") / `:28` / `:39` | The neutral interrupt-controller surface. |
 
 ## Wiring
 

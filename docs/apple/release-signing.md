@@ -84,7 +84,7 @@ for it: the raw image padded to its `__image_end` symbol, a header of
 (`nonos-apple-stage1/src/carry.rs`).
 
 Before it appends the kernel, the tool admits it as the stage does
-(`nonos-apple-stage1/src/stage.rs`), with the code of the stage mounted from
+(`nonos-apple-stage1/src/stage/admit.rs`), with the code of the stage itself mounted from
 its source:
 
 1. `kernel_check::signed`: the image format, the two signers' ids, and both
@@ -110,7 +110,7 @@ reader and the read-back (`fuzz/targets.json`).
 same `SOURCE_DATE_EPOCH`, keys and enrolment, give the same `boot.bin`
 except for the carried kernel ML-DSA-65 signature. ML-DSA-65 signs
 hedged, with fresh randomness each time, as FIPS 204 recommends, so those
-3,309 bytes differ from build to build, and the two signatures in `boot.bin.sig`
+3,309 bytes differ from build to build, and `boot.bin.sig` two signatures
 with them. Every other byte must match:
 
     python3 scripts/check_boot_object_repro.py A/boot.bin B/boot.bin
@@ -150,8 +150,8 @@ release keys, and the release signature would vouch for it.
         cargo build --release
 
 Built without features, it trusts the release keys alone and refuses
-`--dev-trust` (`src/cli.rs`). Its build stops without both keys
-(`build.rs`).
+`--dev-trust` (`tools/nonos-install-mac/src/cli.rs`). Its build stops without both keys
+(`tools/nonos-install-mac/build.rs`).
 
 ## 6. Placing the stage
 
@@ -159,7 +159,7 @@ Built without features, it trusts the release keys alone and refuses
         --sha256 <boot.bin SHA-256>
 
 The folder holds `boot.bin` and `boot.bin.sig`. The installer checks the
-SHA-256 and both signatures before it writes anything (`src/verify.rs`).
+SHA-256 and both signatures before it writes anything (`tools/nonos-install-mac/src/verify.rs`).
 The NONOS volume and the macOS on it come first, and recoveryOS comes
 after, as in steps 3, 4 and 6 of [install-a1-dev.md](install-a1-dev.md).
 

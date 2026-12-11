@@ -14,7 +14,7 @@ nix run .#seal -- --profile hardened --release
 
 Not tested in this release.
 
-`make seal` runs `nix run .#seal`, which runs `tools/nonos-seal` with the flake tools on `PATH` (`seal`, [`tools/nix/apps.nix:40`](../../tools/nix/apps.nix#L40 "seal")). Run any other way, it stops and says to run it as `nix run .#seal` from the checkout (`preflight`, [`tools/nonos_seal/__main__.py:42-44`](../../tools/nonos_seal/__main__.py#L42-L44 "preflight")).
+`make seal` runs `nix run .#seal`, which runs `tools/nonos-seal` with the flake tools on `PATH` (`seal`, [`tools/nix/apps.nix:41`](../../tools/nix/apps.nix#L41 "seal")). Run any other way, it stops and says to run it as `nix run .#seal` from the checkout (`preflight`, [`tools/nonos_seal/__main__.py:42-44`](../../tools/nonos_seal/__main__.py#L42-L44 "preflight")).
 
 | option | effect |
 |---|---|
@@ -23,7 +23,7 @@ Not tested in this release.
 | `--out DIR` | where the sealed image goes, `target/release` by default |
 | `--mirror URL` | the NONOS model repository the model catalogue names |
 
-The options are defined in `main` (`tools/nonos_seal/__main__.py:100-107`).
+The options are defined in `main` ([`tools/nonos_seal/__main__.py:109-116`](../../tools/nonos_seal/__main__.py#L109-L116 "main")).
 
 ## Who runs it
 
@@ -51,7 +51,7 @@ The seal runs six phases in the order the trust chain needs them (`say`, `tools/
 5. image: the kernel signed with its [trailer](../overview/glossary-amnesic-boot.md#trailer) embedded, the boot records, Secure Boot signing of the loader when the db key is present, then the ESP, the package store, the USB image and the ISO. Without the device policy key there is no `kernel.approval`, and the [TPM](../overview/glossary-stark-proof.md#tpm) keeps the [device secret](../overview/glossary-claim-epoch.md#device-secret) sealed (`records`, [`tools/nonos_seal/chain.py:77-94`](../../tools/nonos_seal/chain.py#L77-L94 "records")).
 6. verify: every check the boot will make, run against what was written, then a fresh build of the tree compared with what was sealed.
 
-Each phase writes only public files into `nonos-data/` and stages them with `git add` through `stage`, which first refuses to run if git would track a private key (`stage`, [`tools/nonos_seal/keys.py:84-86`](../../tools/nonos_seal/keys.py#L84-L86 "stage")). The next phase then asks the flake to build its artifact from the tree as it now stands.
+Each phase writes only public files into `nonos-data/` and stages them with `git add` through `stage`, which first refuses to run if git would track a private key (`stage`, [`tools/nonos_seal/keys.py:87-89`](../../tools/nonos_seal/keys.py#L87-L89 "stage")). The next phase then asks the flake to build its artifact from the tree as it now stands.
 
 ## What it signs
 
@@ -83,9 +83,9 @@ Everything goes to `target/release/<name>/`, where the name is that of the profi
 
 The [ESP](../overview/glossary-dma-pool.md#esp) holds `EFI/BOOT/BOOTX64.EFI`, and under `EFI/nonos/` the signed `kernel.bin`, `bootloader.trailer`, `boot_root.approval`, `boot.cfg` and, when the seal made one, `kernel.approval`, with `startup.nsh` at its root (`esp`, [`tools/nonos_seal/media.py:59-74`](../../tools/nonos_seal/media.py#L59-L74 "esp")). The description of the seal says these are the files the installer writes to a disk, so the stick and the installed disk boot the same files (`tools/nonos_seal/media.py`).
 
-The USB image starts as a 384 MiB GPT disk with one EFI partition named `NONOS-ESP` from 128 MiB, and the [package store](../overview/glossary-linux-personality.md#package-store) written from LBA 256 (`USB_MB`, [`tools/nonos_seal/media.py:38-39`](../../tools/nonos_seal/media.py#L38-L39 "USB_MB"), `usb`, [`tools/nonos_seal/media.py:150-161`](../../tools/nonos_seal/media.py#L150-L161 "USB_MB")). The seal then lays the files of the pinned `qwen3-0.6b` Qwen tier past the ESP and moves the backup of the partition table to the new end of the disk (`stick_tier`, [`tools/nonos_seal/media.py:166-179`](../../tools/nonos_seal/media.py#L166-L179 "stick_tier")). That step downloads the tier from huggingface.co unless its files are already in `target/models/files` and match their pins (`fetch`, [`tools/nonos_qwen_tier/download.py:59-86`](../../tools/nonos_qwen_tier/download.py#L59-L86 "fetch")).
+The USB image starts as a 384 MiB GPT disk with one EFI partition named `NONOS-ESP` from 128 MiB, and the [package store](../overview/glossary-linux-personality.md#package-store) written from LBA 256 (`USB_MB`, [`tools/nonos_seal/media.py:30-31`](../../tools/nonos_seal/media.py#L30-L31 "USB_MB"), `usb`, [`tools/nonos_seal/media.py:59-70`](../../tools/nonos_seal/media.py#L59-L70 "USB_MB")). The seal then lays the files of the pinned `qwen3-0.6b` Qwen tier past the ESP and moves the backup of the partition table to the new end of the disk (`stick_tier`, [`tools/nonos_seal/media.py:81-94`](../../tools/nonos_seal/media.py#L81-L94 "stick_tier")). That step downloads the tier from huggingface.co unless its files are already in `target/models/files` and match their pins (`fetch`, [`tools/nonos_qwen_tier/download.py:59-86`](../../tools/nonos_qwen_tier/download.py#L59-L86 "fetch")).
 
-The FAT serial and every timestamp on the media are pinned, so the media carry no clock (`IMAGE_DATE`, [`tools/nonos_seal/media.py:50-52`](../../tools/nonos_seal/media.py#L50-L52 "IMAGE_DATE")).
+The FAT serial and every timestamp on the media are pinned, so the media carry no clock (`IMAGE_DATE`, [`tools/nonos_seal/media.py:43-45`](../../tools/nonos_seal/media.py#L43-L45 "IMAGE_DATE")).
 
 After a seal, commit the files it staged under `nonos-data/`, so the next `nix build` of the tree gives exactly the sealed kernel and loader (`say`, `tools/nonos_seal/__main__.py:168-170`).
 

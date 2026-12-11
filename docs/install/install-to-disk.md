@@ -127,7 +127,7 @@ Installing to an internal NVMe disk and booting from it was reported on real har
 
 - Start the installer
   - What the installer writes: `INTRO`, [`userland/capsule_install/src/install/ui/screens/welcome.rs:32-33`](../../userland/capsule_install/src/install/ui/screens/welcome.rs#L32-L33 "INTRO").
-  - Mode starts on Install on an install boot: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:76`](../../userland/capsule_setup_wizard/src/state.rs#L76 "mode_sel").
+  - Mode starts on Install on an install boot: `mode_sel`, [`userland/capsule_setup_wizard/src/state.rs:82`](../../userland/capsule_setup_wizard/src/state.rs#L82 "mode_sel").
   - Kept answers open the installer at once: `install_boot`, [`userland/capsule_setup_wizard/src/main.rs:40-42`](../../userland/capsule_setup_wizard/src/main.rs#L40-L42 "install_boot").
   - Install on the Mode step hands over the screen on any boot: `Ended::Installer`, [`src/userspace/init/supervisor/after_setup.rs:38-45`](../../src/userspace/init/supervisor/after_setup.rs#L38-L45 "Installer").
   - The Install tile on the dock: `tile(LauncherIcon::Install, ...)`, `userland/capsule_desktop_shell/src/state/apps/table.rs:39`.

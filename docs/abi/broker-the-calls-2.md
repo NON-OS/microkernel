@@ -11,7 +11,7 @@ Part of [Broker](broker.md).
 - `claim` asks `attach` to move the device into the claiming capsule [IOMMU
   domain](../overview/glossary-hardware-broker.md#iommu-domain) before it powers the device, and
   refuses the claim with `Unconfined` when an IOMMU unit in service will not
-  take it (`src/hardware/broker/claim/claim.rs:37-44`). `sys_device_claim`
+  take it ([`src/syscall/microkernel/device.rs:30-37`](../../src/syscall/microkernel/device.rs#L30-L37 "sys_device_claim")). `sys_device_claim`
   returns that refusal as `EPERM` ([`src/syscall/microkernel/device.rs:30-44`](../../src/syscall/microkernel/device.rs#L30-L44 "sys_device_claim")).
   When no IOMMU unit in service covers the device, or its interrupts are not
   remapped, the claim is refused with `Unconfined` too; only a kernel built
@@ -19,7 +19,7 @@ Part of [Broker](broker.md).
   memory, and the serial log says so for that claim
   (`src/hardware/broker/confine/decide.rs`). A record with no PCI address,
   such as an ACPI or PS/2 one, is not attached at all, since `pci_address` finds
-  nothing for it (`src/hardware/broker/confine/table.rs:39-43`).
+  nothing for it ([`src/hardware/broker/confine/table.rs:75-79`](../../src/hardware/broker/confine/table.rs#L75-L79 "pci_address")).
 - `sys_device_release` stops bus mastering first, then tears down every MMIO,
   IRQ, DMA and port grant on the device, then drops the claim
   ([`src/syscall/microkernel/device.rs:52-62`](../../src/syscall/microkernel/device.rs#L52-L62 "sys_device_release")). When a capsule exits, the exit

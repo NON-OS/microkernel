@@ -18,13 +18,13 @@ runs:
   ([`src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs:40-49`](../../src/kernel_core/process_spawn/capsule_spawn/attested_parent.rs#L40-L49 "attest")).
 - `ProcessControl`: `sys_kill` lets a holder, or an `Admin` holder, end a
   process it does not parent or supervise
-  (`src/syscall/microkernel/kill.rs:49-58`), and `sees_all` shows it the full
+  ([`src/syscall/microkernel/procstat_redact.rs:30-39`](../../src/syscall/microkernel/procstat_redact.rs#L30-L39 "sees_all")), and `sees_all` shows it the full
   process table ([`src/syscall/microkernel/procstat_redact.rs:30-35`](../../src/syscall/microkernel/procstat_redact.rs#L30-L35 "sees_all")).
 - `Keyring`: `gate_caller` refuses every operation of the kernel keyring
   client to a caller without it
   ([`src/security/keyring_capsule/capability.rs:30-39`](../../src/security/keyring_capsule/capability.rs#L30-L39 "gate_caller")). The only users of the client
   are `mount_volume` and `format_volume`, and nothing calls either
-  (`src/fs/blockfs_volume/mount_volume.rs:26-27`,
+  ([`src/fs/blockfs_volume/mount_volume.rs:29-30`](../../src/fs/blockfs_volume/mount_volume.rs#L29-L30 "mount_volume"),
   [`src/fs/blockfs_volume/format_volume.rs:25-28`](../../src/fs/blockfs_volume/format_volume.rs#L25-L28 "format_volume")), so the check never runs in
   0.9.2.
 - `Entropy`: no kernel code asks for it. The kernel client `get_stats` and

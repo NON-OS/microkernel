@@ -11,11 +11,11 @@ under `tools/nonos-install-mac/`.
 
 `partition` shrinks the APFS container of macOS with `diskutil apfs
 resizeContainer` and adds two partitions after it: the boot area, 4 GiB,
-and the data area, 128 GiB (`BOOT_SIZE`, `DATA_SIZE` in `src/disks.rs`).
-macOS keeps at least 60 GB free (`MIN_FREE` in `src/guard.rs`). No volume
+and the data area, 128 GiB (`BOOT_SIZE`, `DATA_SIZE` in `tools/nonos-install-mac/src/disks.rs`).
+macOS keeps at least 60 GB free (`MIN_FREE` in `tools/nonos-install-mac/src/guard.rs`). No volume
 is erased or formatted. `uninstall` erases exactly the two recorded
 partitions and grows the container of macOS back to the size recorded before
-the shrink (`src/flow_unpartition.rs`).
+the shrink (`tools/nonos-install-mac/src/flow_unpartition.rs`).
 
 ```mermaid
 sequenceDiagram
@@ -39,17 +39,17 @@ sequenceDiagram
 
 - **A Time Machine backup completed today or yesterday**, by the Mac
   local time. `partition` reads `tmutil latestbackup` and stops without one
-  (`src/disks.rs`, `fresh_backup`). It also stops while a backup is running
-  (`tmutil status`, `src/preflight.rs`).
+  (`tools/nonos-install-mac/src/disks.rs`, `fresh_backup`). It also stops while a backup is running
+  (`tmutil status`, `tools/nonos-install-mac/src/preflight.rs`).
 - **The charger plugged in.** `partition` stops unless `pmset -g batt`
-  says `Now drawing from 'AC Power'` (`src/preflight.rs`).
+  says `Now drawing from 'AC Power'` (`tools/nonos-install-mac/src/preflight.rs`).
 - **FileVault settled.** Run `fdesetup status`. `FileVault is On.` or
   `FileVault is Off.` is fine. If it says encryption or decryption is in
   progress, wait until it ends: `partition` stops while any volume of
-  the container of macOS is locked or converting (`src/flow_partition.rs`).
+  The macOS container is locked or converting (`tools/nonos-install-mac/src/flow_partition.rs`).
 - **macOS alone on the internal SSD**, as a new Mac has it. `partition`
   changes only the layout of Apple and stops beside anything else
-  (`src/layout.rs`).
+  (`tools/nonos-install-mac/src/layout.rs`).
 - At least 202 GB free in macOS: the two areas (141.7 GB) and the 60 GB that must
   stay free.
 
@@ -66,7 +66,7 @@ step 2, and `A1` naming the folder with the public keys:
         cargo build --release --features partition,dev-trust
 
 Without the `RUSTFLAGS` line the build stops at compile time: the flag is
-the sign-off that the partition code was reviewed (`src/main.rs`). Drop
+the sign-off that the partition code was reviewed (`tools/nonos-install-mac/src/main.rs`). Drop
 `dev-trust` when `boot.bin` is signed with the release keys
 ([release-signing.md](release-signing.md)).
 
@@ -117,7 +117,7 @@ the step named. Every refusal below comes before anything is written.
 
 A stop after the resize says so and prints how to restore macOS. Running
 `uninstall` restores it in every such case, including a run cut off by a
-power loss between adding an area and recording it (`src/flow_unrecorded.rs`).
+power loss between adding an area and recording it (`tools/nonos-install-mac/src/flow_unrecorded.rs`).
 
 ## Removing it
 

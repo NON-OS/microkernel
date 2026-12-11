@@ -9,9 +9,8 @@ These three modules are the device layer of the kernel, and the division between
 | Item | Where | What it does |
 |---|---|---|
 | `init` | `src/bus/pci/init.rs:25` | Enumerate the PCI bus. |
-| `pci_read32` / `pci_write32` | `src/bus/pci/config.rs:23` / `:37` | Raw config-space access (8/16/32-bit). |
-| `enable_bus_master` | `src/bus/pci/enable.rs:22` | Enable bus mastering / memory / I/O space. |
-| `find_device_by_id` / `enumerate_devices` | `src/bus/pci/find.rs:31` / `:84` | Find a device, or list them all. |
+| `pci_read32` / `pci_write32` | [`src/bus/pci/config.rs:23`](../../src/bus/pci/config.rs#L23 "pci_read32") / `:37` | Raw config-space access (8/16/32-bit). |
+| `find_device_by_id` / `enumerate_devices` | [`src/bus/pci/find.rs:67`](../../src/bus/pci/find.rs#L67 "enumerate_devices") / `:84` | Find a device, or list them all. |
 | `struct PciDevice` | `src/bus/pci/types.rs:34` | A discovered PCI device. |
 
 ## drivers
@@ -20,7 +19,7 @@ These three modules are the device layer of the kernel, and the division between
 
 | Item | Where | What it does |
 |---|---|---|
-| `init_pci` | `src/drivers/pci/manager/global.rs:34` | Initialize the kernel PCI manager. |
+| `init_pci` | [`src/drivers/pci/manager/global.rs:34`](../../src/drivers/pci/manager/global.rs#L34 "init_pci") | Initialize the kernel PCI manager. |
 
 ## Parts
 

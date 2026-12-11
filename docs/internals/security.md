@@ -43,14 +43,14 @@ src/security/
 
 | Item | Where | What it does |
 |---|---|---|
-| `install_caps` | `src/security/capsule_manifest/verify/caps_bits.rs:45` | The capability word: `required | (optional & granted)`. |
+| `install_caps` | [`src/security/capsule_manifest/verify/caps_bits.rs:45`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45 "install_caps") | The capability word: `required | (optional & granted)`. |
 | `verify_with_publisher` | [`src/security/capsule_manifest/verify/publisher.rs:32`](../../src/security/capsule_manifest/verify/publisher.rs#L32 "verify_with_publisher") | Verify a manifest against its publisher cert. |
-| signed-region check | `src/security/capsule_manifest/verify/dispatch.rs:21` | Uses `crypto::asymmetric` to verify the signed region. |
-| `verify_capsule_attestation` | `src/security/capsule_attest/verify.rs:33` | Prove a capsule image against a policy root. |
-| `measure` | `src/security/capsule_attest/measure.rs:26` | The capsule image digest: `blake3::hash(elf)`. |
-| `transact` (TPM) | `src/security/tpm/mod.rs:37` | The TPM command transport (CRB driver under `crb/`). |
-| `ak_sign` / `ak_public` | `src/security/tpm/enroll/ak_calls.rs:40` / `:31` | Attestation-key sign and public read. |
-| `parse_quote` | `src/security/tpm/quote/response.rs:37` | Parse a TPM PCR quote. |
+| signed-region check | [`src/security/capsule_manifest/verify/dispatch.rs:21`](../../src/security/capsule_manifest/verify/dispatch.rs#L21 "asymmetric") | Uses `crypto::asymmetric` to verify the signed region. |
+| `verify_capsule_attestation` | [`src/security/capsule_attest/verify.rs:33`](../../src/security/capsule_attest/verify.rs#L33 "verify_capsule_attestation") | Prove a capsule image against a policy root. |
+| `measure` | [`src/security/capsule_attest/measure.rs:26`](../../src/security/capsule_attest/measure.rs#L26 "measure") | The capsule image digest: `blake3::hash(elf)`. |
+| `transact` (TPM) | [`src/security/tpm/mod.rs:41`](../../src/security/tpm/mod.rs#L41 "transact") | The TPM command transport (CRB driver under `crb/`). |
+| `ak_sign` / `ak_public` | [`src/security/tpm/enroll/ak_calls.rs:40`](../../src/security/tpm/enroll/ak_calls.rs#L40 "ak_sign") / `:31` | Attestation-key sign and public read. |
+| `parse_quote` | [`src/security/tpm/quote/response.rs:37`](../../src/security/tpm/quote/response.rs#L37 "parse_quote") | Parse a TPM PCR quote. |
 
 ## Wiring
 

@@ -78,7 +78,7 @@ device-tree property: the ADT carries no `dma-coherent`, so the stage writes
 none and the kernel reads none. Linux Apple DART driver sets
 `coherent_walk` for every DART it drives (AsahiLinux/linux at 201be96,
 `drivers/iommu/apple-dart.c` line 804), and its `io-pgtable-dart.c`
-(line 414) refuses a non-coherent walk; m1n1 (`src/dart.c` at 1c6e5d8)
+(line 414) refuses a non-coherent walk; m1n1 (its `dart.c` at 1c6e5d8)
 writes its tables with a store barrier alone. Table stores therefore take a
 `dsb st` before each TLB command and before the TTBR write, and no cache
 maintenance. Any DART that is not `dart,t8110` is refused.
@@ -141,7 +141,7 @@ each 0xc000 long, then two `PSWR`. Its one mapper, `mapper-usb0`, is
 stream 1, and the node `sid` is `<1, 14>`. The two sources agree on the
 second window and differ on the first:
 
-- m1n1 (`src/usb.c` at 1c6e5d8, `usb_dart_init`) programs window 1 alone,
+- m1n1 (its `usb.c` at 1c6e5d8, `usb_dart_init`) programs window 1 alone,
   with the stream of the mapper;
 - The t8112 tree of Asahi Linux (at 201be96) gives the controller both,
   `iommus = <&dwc3_0_dart_0 0>, <&dwc3_0_dart_1 1>`: stream 0 on the

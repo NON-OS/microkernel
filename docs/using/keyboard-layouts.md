@@ -99,7 +99,7 @@ The code behind each section, at the commit in the footer.
   - The letters each accent makes, and Space: `compose` in `userland/nonos_keymap/src/dead.rs`.
   - The accent held for the next key, Shift waited through, a repeat of the letter: `dead_press` and `accented` in `userland/nonos_keymap/src/held.rs`.
 - Choosing a layout at first boot
-  - The keys of the step: `on_key` in [`userland/capsule_setup_wizard/src/render/screens/keyboard.rs:43-44`](../../userland/capsule_setup_wizard/src/render/screens/keyboard.rs#L43-L44 "on_key"), and `list_nav` in [`userland/capsule_setup_wizard/src/server/step.rs:32`](../../userland/capsule_setup_wizard/src/server/step.rs#L32 "list_nav").
+  - The keys of the step: `on_key` in [`userland/capsule_setup_wizard/src/render/screens/keyboard.rs:43-44`](../../userland/capsule_setup_wizard/src/render/screens/keyboard.rs#L43-L44 "on_key"), and `list_nav` in [`userland/capsule_setup_wizard/src/server/step.rs:39`](../../userland/capsule_setup_wizard/src/server/step.rs#L39 "list_nav").
   - The layout written as you leave the step: `write_on_advance` in [`userland/capsule_setup_wizard/src/render/screens/keyboard_live.rs:13-22`](../../userland/capsule_setup_wizard/src/render/screens/keyboard_live.rs#L13-L22 "write_on_advance").
 - Switching while you type
   - The cycle order: `Layout::next` in [`userland/nonos_keymap/src/layout.rs:55-57`](../../userland/nonos_keymap/src/layout.rs#L55-L57 "next").

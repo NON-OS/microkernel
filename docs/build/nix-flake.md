@@ -50,9 +50,9 @@ On x86_64-linux this lists 175 packages:
 
 | app | runs | used by |
 |---|---|---|
-| `seal` | `tools/nonos-seal` with the flake tools on `PATH` (`seal`, [`tools/nix/apps.nix:40`](../../tools/nix/apps.nix#L40 "seal")) | `make seal` |
+| `seal` | `tools/nonos-seal` with the flake tools on `PATH` (`seal`, [`tools/nix/apps.nix:41`](../../tools/nix/apps.nix#L41 "seal")) | `make seal` |
 | `qemu` | `tools/nonos-qemu`, with QEMU, swtpm and the firmware (`qemu`, [`tools/nix/apps.nix:43-53`](../../tools/nix/apps.nix#L43-L53 "qemu")) | `make boot` |
-| `receipt` | `tools/nonos-receipt` (`receipt`, [`tools/nix/apps.nix:56`](../../tools/nix/apps.nix#L56 "receipt")) | `make build` |
+| `receipt` | `tools/nonos-receipt` (`receipt`, [`tools/nix/apps.nix:57`](../../tools/nix/apps.nix#L57 "receipt")) | `make build` |
 | `check-report` | `tools/nonos-check-report` (`report`, [`tools/nix/apps.nix:19`](../../tools/nix/apps.nix#L19 "report")) | `make check` |
 
 Every app first moves to the root of the git checkout it was started in, and refuses to run outside one (`root`, [`tools/nix/apps.nix:15-16`](../../tools/nix/apps.nix#L15-L16 "root")). [seal.md](seal.md) and [make-targets.md](make-targets.md) describe the seal and the QEMU runner, and [host-tools.md](host-tools.md) the other programs under `tools/` that the apps, the checks and the make targets run.

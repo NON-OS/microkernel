@@ -37,15 +37,15 @@ src/process/
 
 | Item | Where | What it does |
 |---|---|---|
-| `struct ProcessControlBlock` | `src/process/core/pcb.rs:31` | The PCB: the whole state of one process. |
-| `create_process` | `src/process/core/table/create.rs:31` | Allocate a new process in the table. |
+| `struct ProcessControlBlock` | [`src/process/core/pcb.rs:29`](../../src/process/core/pcb.rs#L29 "ProcessControlBlock") | The PCB: the whole state of one process. |
+| `create_process` | [`src/process/core/table/create.rs:32`](../../src/process/core/table/create.rs#L32 "create_process") | Allocate a new process in the table. |
 | `context_switch` | `src/process/core/api.rs:57` | Switch the CPU to a given pid. |
 | `update_load_averages` / `load_averages_fixed` | `src/process/scheduler/loadavg/mod.rs` | Fold the runnable count into the 1, 5 and 15 minute load averages on the timer tick; read them for `MkProcStat`. |
-| `teardown` | `src/process/exit/teardown.rs:25` | Tear a process down; releases its hardware claims at `:48-51`. |
-| `exit_and_yield` | `src/process/exit/exit_and_yield.rs:26` | Exit the current process and reschedule; never returns. |
-| `exec_process` | `src/process/userspace/transitions.rs:32` | Enter user mode for a process image. |
-| `struct ForeignFrame` | `src/process/foreign/frame.rs:36` | A parked Linux-guest register frame. |
-| `is_foreign` | `src/process/foreign/registry.rs:41` | Whether a pid is a Linux guest. |
+| `teardown` | [`src/process/exit/teardown.rs:25`](../../src/process/exit/teardown.rs#L25 "teardown") | Tear a process down; releases its hardware claims at `:48-51`. |
+| `exit_and_yield` | [`src/process/exit/exit_and_yield.rs:26`](../../src/process/exit/exit_and_yield.rs#L26 "exit_and_yield") | Exit the current process and reschedule; never returns. |
+| `jump_to_usermode` / `return_to_usermode` | [`src/process/userspace/transitions.rs:20`](../../src/process/userspace/transitions.rs#L20 "jump_to_usermode") | Enter user mode, and return to it after a trap. |
+| `struct ForeignFrame` | [`src/process/foreign/frame.rs:37`](../../src/process/foreign/frame.rs#L37 "ForeignFrame") | A parked Linux-guest register frame. |
+| `is_foreign` | [`src/process/foreign/registry.rs:44`](../../src/process/foreign/registry.rs#L44 "is_foreign") | Whether a pid is a Linux guest. |
 
 ### The canonical scheduler
 
@@ -53,17 +53,17 @@ src/process/
 
 | Item | Where | What it does |
 |---|---|---|
-| `run` | `src/process/scheduler/core.rs:64` | The main dispatcher loop; never returns. |
-| `enter` | `src/process/scheduler/core.rs:101` | Enter the scheduler. |
-| `init` | `src/process/scheduler/core.rs:43` | Initialize scheduler state. |
-| `add_to_run_queue` | `src/process/scheduler/dispatch/run_queue.rs:41` | Make a pid runnable. |
-| `sleep_until` | `src/process/scheduler/dispatch/sleep.rs:19` | Sleep a pid until a wake time. |
+| `run` | [`src/process/scheduler/core.rs:64`](../../src/process/scheduler/core.rs#L64 "run") | The main dispatcher loop; never returns. |
+| `enter` | [`src/process/scheduler/core.rs:101`](../../src/process/scheduler/core.rs#L101 "enter") | Enter the scheduler. |
+| `init` | [`src/process/scheduler/core.rs:43`](../../src/process/scheduler/core.rs#L43 "init") | Initialize scheduler state. |
+| `add_to_run_queue` | [`src/process/scheduler/dispatch/run_queue.rs:41`](../../src/process/scheduler/dispatch/run_queue.rs#L41 "add_to_run_queue") | Make a pid runnable. |
+| `sleep_until` | [`src/process/scheduler/dispatch/sleep.rs:19`](../../src/process/scheduler/dispatch/sleep.rs#L19 "sleep_until") | Sleep a pid until a wake time. |
 | `tick` / `yield_now` | `src/process/scheduler/preemption/mod.rs:37` / `:35` | The preemption tick and voluntary yield. |
-| `struct RunQueue` | `src/process/scheduler/runqueue/types.rs:23` | The run queue itself. |
+| `struct RunQueue` | [`src/process/scheduler/runqueue/types.rs:23`](../../src/process/scheduler/runqueue/types.rs#L23 "RunQueue") | The run queue itself. |
 
 ## sched
 
-`src/sched/` is **a forwarding shim only**: frozen, no new code (`src/sched/mod.rs:17-22` names it the Phase-1 kill list and points at `src/process/scheduler` as the canonical authority). Every item in it is a `pub use crate::process::scheduler::…` re-export. Despite that, `crate::sched::*` is the path the rest of the kernel actually calls: `crate::sched::tick()`, `add_to_run_queue`, `yield_now`, `wake_process`: so external callers go through `sched`, which forwards into `process::scheduler`. When reading the tree, treat `sched` as the public name and `process::scheduler` as the implementation.
+`src/sched/` is **a forwarding shim only**: frozen, no new code ([`src/sched/mod.rs:30-35`](../../src/sched/mod.rs#L30-L35 "scheduler") names it the Phase-1 kill list and points at `src/process/scheduler` as the canonical authority). Every item in it is a `pub use crate::process::scheduler::…` re-export. Despite that, `crate::sched::*` is the path the rest of the kernel actually calls: `crate::sched::tick()`, `add_to_run_queue`, `yield_now`, `wake_process`: so external callers go through `sched`, which forwards into `process::scheduler`. When reading the tree, treat `sched` as the public name and `process::scheduler` as the implementation.
 
 ## smp
 
@@ -71,14 +71,14 @@ src/process/
 
 | Item | Where | What it does |
 |---|---|---|
-| `init_bsp` | `src/smp/init/bsp.rs:28` | Boot-CPU SMP init. |
-| `start_aps` | `src/smp/init/start.rs:31` | Bring every application processor online. |
-| `ap_entry` | `src/smp/ap/entry.rs:29` | The AP trampoline entry point. |
-| `current_cpu` / `is_bsp` | `src/smp/cpu.rs:33` / `:43` | The current CPU descriptor; whether it is the boot CPU. |
-| `call_on_cpu` / `call_on_all` | `src/smp/ipi/operations.rs:46` / `:75` | Targeted and broadcast IPIs. |
-| `install_ipi_gates` | `src/smp/mod.rs:57` | Install the IPI vectors into the IDT. |
+| `init_bsp` | [`src/smp/init/bsp.rs:28`](../../src/smp/init/bsp.rs#L28 "init_bsp") | Boot-CPU SMP init. |
+| `start_aps` | [`src/smp/init/start.rs:31`](../../src/smp/init/start.rs#L31 "start_aps") | Bring every application processor online. |
+| `ap_entry` | [`src/smp/ap/entry.rs:29`](../../src/smp/ap/entry.rs#L29 "ap_entry") | The AP trampoline entry point. |
+| `current_cpu` / `is_bsp` | [`src/smp/cpu.rs:33`](../../src/smp/cpu.rs#L33 "current_cpu") / `:43` | The current CPU descriptor; whether it is the boot CPU. |
+| `call_on_cpu` / `call_on_all` | [`src/smp/ipi/operations.rs:44`](../../src/smp/ipi/operations.rs#L44 "call_on_cpu") / `:75` | Targeted and broadcast IPIs. |
+| `install_ipi_gates` | [`src/smp/mod.rs:56`](../../src/smp/mod.rs#L56 "ipi") | Install the IPI vectors into the IDT. |
 
-`init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) (`src/interrupts/idt/table.rs:44`), and `src/smp/preempt.rs:45` calls back into the scheduler.
+`init_bsp` is called from the core-services init stage and `start_aps` from `start_secondary.rs`. `smp` injects its IPI vectors **into** [interrupts](interrupts.md) (`src/interrupts/idt/table.rs:44`), and the scheduler asks `preempt_enabled` ([`src/smp/preempt.rs:24`](../../src/smp/preempt.rs#L24 "preempt_enabled")) whether this CPU may switch.
 
 ## Wiring
 

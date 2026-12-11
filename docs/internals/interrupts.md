@@ -38,21 +38,21 @@ src/interrupts/
 
 | Item | Where | What it does |
 |---|---|---|
-| `init` (IDT) | `src/interrupts/idt/init.rs:21` | Build and load the IDT (re-exported as `init_idt`). |
-| `install_ipi_gates` call | `src/interrupts/idt/table.rs:44` | Pulls the SMP IPI gates into the table. |
-| `allocate_vector` | `src/interrupts/allocation/allocator.rs:24` | Allocate an interrupt vector. |
-| `free_vector` | `src/interrupts/allocation/allocator.rs:38` | Release a vector. |
-| `on_timer_interrupt` | `src/interrupts/timer/tick.rs:21` | The timer ISR body; drives the scheduler. |
-| `tick` | `src/interrupts/timer/tick.rs:78` | Bump the tick counter. |
-| `set_tick_hook` | `src/interrupts/timer/hooks.rs:27` | Register a periodic tick hook. |
+| `init` (IDT) | [`src/interrupts/idt/init.rs:21`](../../src/interrupts/idt/init.rs#L21 "init") | Build and load the IDT (re-exported as `init_idt`). |
+| `install_ipi_gates` call | [`src/interrupts/idt/table.rs:44`](../../src/interrupts/idt/table.rs#L44 "install_ipi_gates") | Pulls the SMP IPI gates into the table. |
+| `allocate_vector` | [`src/interrupts/allocation/allocator.rs:24`](../../src/interrupts/allocation/allocator.rs#L24 "allocate_vector") | Allocate an interrupt vector. |
+| `free_vector` | [`src/interrupts/allocation/allocator.rs:38`](../../src/interrupts/allocation/allocator.rs#L38 "free_vector") | Release a vector. |
+| `on_timer_interrupt` | [`src/interrupts/timer/tick.rs:21`](../../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt") | The timer ISR body; drives the scheduler. |
+| `tick` | [`src/interrupts/timer/tick.rs:21`](../../src/interrupts/timer/tick.rs#L21 "on_timer_interrupt") | Bump the tick counter. |
+| `set_tick_hook` | [`src/interrupts/timer/hooks.rs:27`](../../src/interrupts/timer/hooks.rs#L27 "set_tick_hook") | Register a periodic tick hook. |
 | `get_interrupt_stats` | `src/interrupts/mod.rs:94` | Read the interrupt stats. |
-| exception handlers | `src/interrupts/mod.rs:46-52` | `page_fault`, `double_fault`, `general_protection_fault`, timer, syscall. |
-| interrupt-context guards | `src/interrupts/mod.rs:89-92` | `in_interrupt_context`, `InterruptGuard`, `disable_interrupts_guard`. |
+| exception handlers | [`src/interrupts/mod.rs:49-55`](../../src/interrupts/mod.rs#L49-L55 "page_fault") | `page_fault`, `double_fault`, `general_protection_fault`, timer, syscall. |
+| interrupt-context guards | [`src/interrupts/mod.rs:90-93`](../../src/interrupts/mod.rs#L90-L93 "in_interrupt_context") | `in_interrupt_context`, `InterruptGuard`, `disable_interrupts_guard`. |
 
 ## Wiring
 
 - **Reached from:** early kernel init (the IDT is built and loaded there) and every hardware interrupt or CPU exception thereafter.
-- **Receives from [smp](process.md#smp):** `src/interrupts/idt/table.rs:44` installs `crate::smp::install_ipi_gates` into the IDT: so smp injects its vectors here.
+- **Receives from [smp](process.md#smp):** [`src/interrupts/idt/table.rs:44`](../../src/interrupts/idt/table.rs#L44 "install_ipi_gates") installs `crate::smp::install_ipi_gates` into the IDT: so smp injects its vectors here.
 - **Drives [process](process.md):** the timer path calls `crate::sched::tick()` (`timer/tick.rs:40`), `check_sleeping_processes` (`:43`) and `need_reschedule`/`clear_reschedule` (`:61-63`); exception handlers call `crate::process::exit::exit_and_yield(...)` to kill a faulting process (for example `handlers/exceptions/segment.rs:85`, `stack.rs:52`, `divide.rs:41`). It also feeds `kernel_core::surface_registry` on each tick.
 - **Calls into [arch](arch.md):** the APIC and PIC drivers here sit on the arch interrupt hardware.
 

@@ -34,13 +34,12 @@ src/sys/
 
 | Item | Where | What it does |
 |---|---|---|
-| `struct Time` / `get_time` | `src/sys/clock/time.rs:23` / `:26` | An RTC wall-clock snapshot. |
-| `unix_timestamp` | `src/sys/clock/mod.rs:39` | Derived Unix time from the RTC. |
-| `io_wait` | `src/sys/io/ops.rs:76` | The port-I/O settle wait (with `inb`/`outb`). |
-| `trace` / `trace_str` | `src/sys/serial/mod.rs:40` / `:42` | The serial debug sink. |
-| `struct Site` / `refused` | `src/sys/diag/mod.rs:35` / `:54` | Structured refusal diagnostics. |
-| `idt_setup` | `src/sys/mod.rs:40` | The IDT setup re-export. |
-| timer re-exports | `src/sys/mod.rs:60-66` | `delay_ms`, `register_callback`, `uptime_ms`, `Stopwatch`, `rdtsc`. |
+| `struct Time` / `get_time` | [`src/sys/clock/time.rs:23`](../../src/sys/clock/time.rs#L23 "Time") / `:26` | An RTC wall-clock snapshot. |
+| `unix_timestamp` | [`src/sys/clock/mod.rs:36`](../../src/sys/clock/mod.rs#L36 "unix_timestamp") | Derived Unix time from the RTC. |
+| `io_wait` | [`src/sys/io/ops.rs:76`](../../src/sys/io/ops.rs#L76 "io_wait") | The port-I/O settle wait (with `inb`/`outb`). |
+| `struct Site` / `refused` | [`src/sys/diag/mod.rs:38`](../../src/sys/diag/mod.rs#L38 "Site") / `:54` | Structured refusal diagnostics. |
+| `idt_setup` | [`src/sys/mod.rs:40`](../../src/sys/mod.rs#L40 "idt_setup") | The IDT setup re-export. |
+| timer re-exports | [`src/sys/timer/callback.rs:33-39`](../../src/sys/timer/callback.rs#L33-L39 "register_callback") | `delay_ms`, `register_callback`, `uptime_ms`, `Stopwatch`, `rdtsc`. |
 
 ## time
 
@@ -55,9 +54,9 @@ src/time/
 
 | Item | Where | What it does |
 |---|---|---|
-| `now_ns` | `src/time/now.rs:37` | Raw monotonic nanoseconds from the counter. |
-| `timestamp_millis` / `timestamp_secs` | `src/time/units.rs:26` / `:32` | Elapsed milliseconds and seconds. |
-| `monotonic_ns` | `src/time/units.rs:52` | Monotonic nanoseconds. |
+| `now_ns` | [`src/time/now.rs:37`](../../src/time/now.rs#L37 "now_ns") | Raw monotonic nanoseconds from the counter. |
+| `timestamp_millis` / `timestamp_secs` | [`src/time/units.rs:26`](../../src/time/units.rs#L26 "timestamp_millis") / `:32` | Elapsed milliseconds and seconds. |
+| `monotonic_ns` | [`src/time/units.rs:46`](../../src/time/units.rs#L46 "monotonic_ns") | Monotonic nanoseconds. |
 | `anchor` / `set_counter_hz_if_unknown` | `src/time/mod.rs` (via `boot`) | The calibration API. |
 
 ## log
@@ -76,12 +75,12 @@ src/log/
 | Item | Where | What it does |
 |---|---|---|
 | `init` | `src/log/manager/api.rs:29` | Install the global `LogManager`. |
-| `log` | `src/log/manager/api.rs:52` | Record a severity-tagged entry. |
-| `enter_panic_mode` / `log_critical` | `src/log/manager/api.rs:58` / `:59` | Panic-path logging. |
-| `get_log_entries` | `src/log/manager/api.rs:70` | Read the buffered entries back. |
-| `enum Severity` | `src/log/types/severity.rs:21` | The log levels and their colours. |
-| `trait LogBackend` | `src/log/backend/traits.rs:19` | The backend interface (RAM, VGA). |
-| `dbg_emit` | `src/log/dbg_ring/emit.rs:26` | Emit a binary trace record. |
+| `log` | [`src/log/manager/api.rs:52`](../../src/log/manager/api.rs#L52 "get_recent_logs") | Record a severity-tagged entry. |
+| `enter_panic_mode` / `log_critical` | [`src/log/manager/api.rs:36`](../../src/log/manager/api.rs#L36 "log_critical") / `:59` | Panic-path logging. |
+| `get_log_entries` | [`src/log/manager/api.rs:44`](../../src/log/manager/api.rs#L44 "get_log_entries") | Read the buffered entries back. |
+| `enum Severity` | [`src/log/types/severity.rs:18`](../../src/log/types/severity.rs#L18 "Severity") | The log levels and their colours. |
+| `trait LogBackend` | [`src/log/backend/traits.rs:19`](../../src/log/backend/traits.rs#L19 "LogBackend") | The backend interface (RAM, VGA). |
+| `dbg_emit` | [`src/log/dbg_ring/emit.rs:26`](../../src/log/dbg_ring/emit.rs#L26 "dbg_emit") | Emit a binary trace record. |
 | the macro surface | `src/log/mod.rs:41-53` | `debug!`, `info!`, `warn!`, `error!`, `security_log!`, `log_fatal!`. |
 
 ## Wiring

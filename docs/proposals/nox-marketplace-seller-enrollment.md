@@ -86,8 +86,8 @@ so that trusting it becomes optional for anyone willing to audit.
 - **Verification stays local.** The buyer checks the device proof against a root they already hold. Its
   cost does not grow with the number of sellers.
 - **The registry has a ceiling.** `Registry::new` accepts a depth of at most `MAX_DEVICE_DEPTH`, 20
-  (`nonos-device-attest/src/registry.rs:49`). One registry therefore holds at most 2^20 devices, about a
-  million, and `enroll` refuses past `1 << depth` (`nonos-device-attest/src/registry.rs:106`). That is ample for launch. Past
+  ([`nonos-device-attest/src/registry.rs:49`](../../nonos-device-attest/src/registry.rs#L49 "MAX_DEVICE_DEPTH")). One registry therefore holds at most 2^20 devices, about a
+  million, and `enroll` refuses past `1 << depth` ([`nonos-device-attest/src/registry.rs:95`](../../nonos-device-attest/src/registry.rs#L95 "enroll")). That is ample for launch. Past
   it, the fix is more registrars, which needs no change to the circuit.
 
 ## What it costs

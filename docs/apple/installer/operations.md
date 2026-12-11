@@ -20,14 +20,14 @@ keys `boot.bin` is checked against, and stops without them (`build.rs`):
 
 The partition build also needs `RUSTFLAGS="--cfg release_partition_reviewed"`,
 given only once its code is signed off; without it, debug and release
-builds with `--features partition` stop at compile time (`src/main.rs`).
+builds with `--features partition` stop at compile time (`tools/nonos-install-mac/src/main.rs`).
 The release binary built without the feature contains no
 `resizeContainer`, `eraseVolume` or `addPartition` string.
 
 ## Testing
 
 Every decision that names a disk is made in code that runs on any host,
-against a recorded Mac (`src/tests/fixture.rs`, `Recorded`), which answers
+against a recorded Mac (`tools/nonos-install-mac/src/tests/fixture.rs`, `Recorded`), which answers
 each `diskutil` and `tmutil` command as the Mac did:
 
     cargo test                       # the build without partition
@@ -39,7 +39,7 @@ Both run in CI as the lanes `tools/nonos-install-mac` and
 The recorded Mac models what matters to the decisions, each checked by the
 tests that use it:
 
-- An Apple M5 Mac as recorded (`src/tests/fixtures/m5/`): `diskutil apfs
+- An Apple M5 Mac as recorded (`tools/nonos-install-mac/src/tests/fixtures/m5/`): `diskutil apfs
   list`, `apfs listVolumeGroups`, `list` and `info /`, with UUIDs replaced
   by stable values and its own volume names replaced by generic
   ones. the root of macOS is the sealed snapshot of its System volume.
@@ -78,7 +78,7 @@ constructor beside `Recorded::m5()`.
 
 | Behaviour | State |
 |---|---|
-| The decisions above, on the M5 recorded `diskutil` output | Shown by the tests |
+| The decisions above, on the recorded `diskutil` output of the M5 | Shown by the tests |
 | `prepare`, `stage`, `recovery.sh` and `uninstall` on the machine | Not yet shown; the A1 run ([../install-a1-dev.md](../install-a1-dev.md)) shows them |
 | The prompts recoveryOS shows on the M5 | Not yet shown; photographed at the A1 run |
 | `/private/var/db/nonos-install` made on the machine | Not yet shown; the log of the A1 run shows it |

@@ -44,13 +44,13 @@ src/userspace/
 
 | Item | Where | What it does |
 |---|---|---|
-| `run_init` | `src/userspace/init/entry.rs:20` | The fixed-order capsule bring-up, then the supervisor loop; never returns. |
-| `run_init` re-export | `src/userspace/mod.rs:77` | The entry `kernel_core` calls. |
-| `spawn_ramfs` … `spawn_market` | `src/userspace/init/spawn_plan/orchestrator.rs:17-62` | The ordered bring-up stages. |
-| `WATCHED` | `src/userspace/init/supervisor/watch_rule.rs:28` | The 30 capsules init restarts (drivers, apps, setup excluded). |
-| `is_watched` / `next` | `src/userspace/init/supervisor/watch_rule.rs:61` / `:85` | Whether a name is watched; the Leave/Restart/GiveUp decision. |
-| `init_loop` | `src/userspace/init/supervisor/loop_impl.rs:28` | The never-returning supervisor loop. |
-| `request` (runtime app) | `src/userspace/init/instance_spawn/request.rs:23` | Queue a runtime app spawn. |
+| `run_init` | [`src/userspace/init/entry.rs:21`](../../src/userspace/init/entry.rs#L21 "run_init") | The fixed-order capsule bring-up, then the supervisor loop; never returns. |
+| `run_init` re-export | [`src/userspace/mod.rs:82`](../../src/userspace/mod.rs#L82 "run_init") | The entry `kernel_core` calls. |
+| `spawn_ramfs` … `spawn_market` | [`src/userspace/init/spawn_plan/orchestrator.rs:113-115`](../../src/userspace/init/spawn_plan/orchestrator.rs#L113-L115 "spawn_market") | The ordered bring-up stages. |
+| `WATCHED` | [`src/userspace/init/supervisor/watch_rule.rs:28`](../../src/userspace/init/supervisor/watch_rule.rs#L28 "WATCHED") | The 30 capsules init restarts (drivers, apps, setup excluded). |
+| `is_watched` / `next` | [`src/userspace/init/supervisor/watch_rule.rs:63`](../../src/userspace/init/supervisor/watch_rule.rs#L63 "is_watched") / `:85` | Whether a name is watched; the Leave/Restart/GiveUp decision. |
+| `init_loop` | [`src/userspace/init/supervisor/loop_impl.rs:27`](../../src/userspace/init/supervisor/loop_impl.rs#L27 "init_loop") | The never-returning supervisor loop. |
+| `request` (runtime app) | [`src/userspace/init/instance_spawn/request.rs:39`](../../src/userspace/init/instance_spawn/request.rs#L39 "request") | Queue a runtime app spawn. |
 
 ## Wiring
 

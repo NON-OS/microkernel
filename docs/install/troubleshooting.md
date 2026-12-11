@@ -191,7 +191,7 @@ The two `refused with EIO` lines print when a program, such as the model fetcher
 - Setup and Wi-Fi
   - `card not supported yet`: `NoAirPath` in `userland/nonos_wifi_client/src/driver/stage.rs:60`.
   - The join lines: `join_text` in [`userland/nonos_wifi_client/src/driver/join_text.rs:18-37`](../../userland/nonos_wifi_client/src/driver/join_text.rs#L18-L37 "join_text").
-  - Why a network was not remembered: `text` in `userland/nonos_wifi_client/src/saved/error.rs:31-36`.
+  - Why a network was not remembered: `text` in [`userland/nonos_wifi_client/src/saved/error.rs:40-45`](../../userland/nonos_wifi_client/src/saved/error.rs#L40-L45 "text").
 - The installer
   - The Welcome messages: `load` in [`userland/capsule_install/src/install/source/load.rs:52-65`](../../userland/capsule_install/src/install/source/load.rs#L52-L65 "load").
   - No disk, and RST or VMD: `NO_DISK` and `RAID` in [`userland/capsule_install/src/install/ui/screens/disks.rs:34-36`](../../userland/capsule_install/src/install/ui/screens/disks.rs#L34-L36 "NO_DISK").

@@ -76,7 +76,7 @@ Without `DISK`, `make usb` prints the path of the sealed image, or says there is
 
 ## Options of a QEMU boot
 
-`make boot`, `make dev-boot` and `nix run .#qemu` run the QEMU runner in `tools/nonos_qemu`. Pass options after `--`, or through `QEMU_ARGS` (`args`, [`tools/nonos_qemu/__main__.py:66-88`](../../tools/nonos_qemu/__main__.py#L66-L88 "args")):
+`make boot`, `make dev-boot` and `nix run .#qemu` run the QEMU runner in `tools/nonos_qemu`. Pass options after `--`, or through `QEMU_ARGS` (`args`, [`tools/nonos_qemu/__main__.py:64-78`](../../tools/nonos_qemu/__main__.py#L64-L78 "args")):
 
 | option | what it does |
 |---|---|
@@ -102,7 +102,7 @@ A boot runs from the [ESP](../overview/glossary-dma-pool.md#esp), copied out of 
 
 `--model auto` takes the largest Qwen3 tier whose file, plus a fifth, plus 512 MiB for the runtime, fits in the memory less 1 GiB (`fits`, [`tools/nonos_qemu/disk.py:128-142`](../../tools/nonos_qemu/disk.py#L128-L142 "fits")). The runner fetches the pinned files of the tier once into `target/models/files`, checks them against their pins, and lays them only on a new data disk (`lay_models`, [`tools/nonos_qemu/disk.py:154-163`](../../tools/nonos_qemu/disk.py#L154-L163 "lay_models")). Fetching needs the network.
 
-With `--headless --timeout N`, a boot passes when every `--expect` pattern appears on the serial console before the deadline. With no pattern, a boot still running at the deadline passes and one that stopped fails (`watch`, [`tools/nonos_qemu/__main__.py:148-166`](../../tools/nonos_qemu/__main__.py#L148-L166 "watch")).
+With `--headless --timeout N`, a boot passes when every `--expect` pattern appears on the serial console before the deadline. With no pattern, a boot still running at the deadline passes and one that stopped fails (`watch`, [`tools/nonos_qemu/watch.py:50`](../../tools/nonos_qemu/watch.py#L50 "watch")).
 
 ## The targets in `mk/`
 
@@ -112,11 +112,11 @@ These targets sign with a local development key. The first target that needs one
 
 | target | what it does |
 |---|---|
-| `nonos-mk-run` | builds the kernel and the ESP, then boots under QEMU with a software TPM and NAT networking; quit with Ctrl+A then X (`nonos_kernel_and_esp`, `mk/40-run.mk:107-120`) |
-| `nonos-mk-run-net` | the same with port forwards to the guest SSH and HTTP ports (`QEMU_NET_MODE`, `mk/40-run.mk:122-123`) |
+| `nonos-mk-run` | builds the kernel and the ESP, then boots under QEMU with a software TPM and NAT networking; quit with Ctrl+A then X (`nonos_kernel_and_esp`, [`mk/40-run.mk:16-29`](../../mk/40-run.mk#L16-L29 "nonos_kernel_and_esp")) |
+| `nonos-mk-run-net` | the same with port forwards to the guest SSH and HTTP ports (`QEMU_NET_MODE`, [`mk/40-run.mk:227-228`](../../mk/40-run.mk#L227-L228 "QEMU_NET_MODE")) |
 | `nonos-mk-run-serial-log` | a headless boot that writes the serial console to `QEMU_SERIAL_LOG` (`QEMU_SERIAL_LOG`, [`mk/40-run.mk:317-327`](../../mk/40-run.mk#L317-L327 "QEMU_SERIAL_LOG")) |
-| `nonos-mk-run-smp-serial-log` | the same with `QEMU_SMP` CPUs and a kernel built with `nonos-smp` (`QEMU_SMP`, `mk/40-run.mk:419-429`) |
-| `nonos-mk-debug` | waits for GDB on port 1234 before the first instruction (`nonos_kernel_and_esp`, `mk/40-run.mk:228-235`) |
+| `nonos-mk-run-smp-serial-log` | the same with `QEMU_SMP` CPUs and a kernel built with `nonos-smp` (`QEMU_SMP`, [`mk/40-run.mk:359-369`](../../mk/40-run.mk#L359-L369 "QEMU_SMP")) |
+| `nonos-mk-debug` | waits for GDB on port 1234 before the first instruction (`nonos_kernel_and_esp`, [`mk/40-run.mk:212-219`](../../mk/40-run.mk#L212-L219 "nonos_kernel_and_esp")) |
 | `nonos-mk-run-iommu-serial-log` | boots under TCG with an emulated Intel [IOMMU](../overview/glossary-hardware-broker.md#iommu), so the DMA remapping code runs (`QEMU_IOMMU_OPTS`, [`mk/40-run.mk:609-621`](../../mk/40-run.mk#L609-L621 "QEMU_IOMMU_OPTS")) |
 | `nonos-mk-boot-matrix` | boots every cell of the machine matrix `BOOT_MATRIX_REPEAT` times, 5 by default, each within `BOOT_MATRIX_TIMEOUT` seconds, 300 by default (`BOOT_MATRIX_REPEAT`, [`mk/40-run.mk:620-642`](../../mk/40-run.mk#L620-L642 "BOOT_MATRIX_REPEAT")) |
 | `nonos-mk-desktop-gui-prod` then `nonos-mk-esp` | the contributor path to a desktop: a kernel with the capsules of the desktop built in, then its ESP. `nonos-mk-esp` alone packs whatever kernel is on disk, by default `microkernel-core`, which starts no capsules; it names the kernel it packs and warns when it is that one (`KERNEL_PROFILE_RECORD`, `mk/20-build.mk`) |

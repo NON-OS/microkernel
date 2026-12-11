@@ -67,7 +67,7 @@ eMMC is no longer served by this capsule; `driver.sdhci0` serves it, see [SD car
 ## How it was verified
 
 - `userland/ahci_link_proofs` is the [proof crate](../../overview/glossary-peer-list.md#proof-crate). It runs the link checks, the disk choice, the IDENTIFY rules, request spans, hostile completion waits, port recovery, the RST remap rule and the VMD refusal on the host, and checks that the VMD list of the capsule matches the kernel: 99 tests pass on this commit.
-- No QEMU target names an AHCI device, but the run targets boot the q35 machine, whose own AHCI controller takes each drive given without an interface: the ESP drive ([`mk/40-run.mk:444-445`](../../../mk/40-run.mk#L444-L445 "ESP_DIR"), `ESP_DIR`), or the whole stick when `tools/nonos_qemu` boots it with `--stick` (`tools/nonos_qemu/machine.py:70-74`, `boot`). No QEMU run of the SATA path is reported for this release.
+- No QEMU target names an AHCI device, but the run targets boot the q35 machine, whose own AHCI controller takes each drive given without an interface: the ESP drive ([`mk/40-run.mk:444-445`](../../../mk/40-run.mk#L444-L445 "ESP_DIR"), `ESP_DIR`), or the whole stick when `tools/nonos_qemu` boots it with `--stick` ([`tools/nonos_qemu/machine.py:70-74`](../../../tools/nonos_qemu/machine.py#L70-L74 "vnc_secret"), `boot`). No QEMU run of the SATA path is reported for this release.
 - Not tested on hardware in this release.
 
 ## See also
