@@ -96,12 +96,17 @@ theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (r ≠ .Ok () → t' = t ∧ clock' = clock)
 ```
 
-### E5. Create refines the specification
+### E5. Create refines the specification: proved
 
-- Module: a new `NonosExtraction/CapCoreCreateRefinement.lean` over a new
-  `ModCapabilitiesCoreCreate`, the module_crate extraction of
-  `src/capabilities/core/create.rs`, using the core `abs` once M2
-  rebuilds it.
+`NonosExtraction/CapCoreCreateRefinement.lean`, `create_refines`, over the
+step module, which extracts `create.rs::create` with the core (modules.json
+`with`). The post-state is read with `createBase`, the ghost `created` and
+`made` the creation sets of an object; the caller acts on its table (`hacts`, as
+every table step asks) in place of the `hrun` below. Axioms: propext,
+Classical.choice, Quot.sound. The statement as first written follows.
+
+- Module: `NonosExtraction/CapCoreCreateRefinement.lean`, over the
+  extraction of `src/capabilities/core/create.rs`.
 - Caller: `core::make`, which makes endpoints and notifications for the
   running kernel (`capabilities::held`). It picks the id from
   `core::objects`: the generation sits above the index, and an index is
