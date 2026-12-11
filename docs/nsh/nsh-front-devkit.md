@@ -9,7 +9,7 @@ in-guest boot test. It is the companion to the nsh specification in `docs/nsh`
 
 Both are release capsules, shipped by the `server` profile alone
 (`nonos-server`); a sealed release admits them only through the release
-signer, whose public halves are committed under `nonos-data/trust/`. The release build
+signing ceremony (`nonos-data/trust/`, `CEREMONY.md`). The release build
 and the steps of the operator are in [nsh-server-runbook.md](nsh-server-runbook.md).
 This note covers the development side: the devkit and the development twin,
 which use throwaway keys only. Nothing here signs or enrols anything with the
@@ -32,9 +32,9 @@ So the host is split across two capsules:
   Memory, CoreExec), not `Network`. It answers one measured caller,
   `nsh.front`, turning a challenge into the kernel real NONOSATT v5
   document (`sys_attest_doc`) and the registry (`sys_attest_entries`). It
-  also holds the hybrid keys of the host, which the machine makes at its first
+  also holds the host hybrid keys, which the machine makes at its first
   boot and seals to its TPM, signs the server of each digest nsh.front asks it
-  to, and reads the enrolment of the machine, role table and revocation list
+  to, and reads the enrolment of the machine itself, role table and revocation list
   for each connection (nsh-server-runbook.md, sections 3 to 5). Because it has no network, the quote never
   leaves the machine through it; because `nsh.front` has no `AttestRead`, it
   can never fetch a quote itself. The quote `nsh.front` presents is bound to
@@ -61,8 +61,8 @@ the client terminal an escape.
 machine only through `nonos_shell::host::Host`, which nsh.front answers from
 its own grant (`capsule_nsh_front/src/shell_host.rs`): randomness, the clocks,
 memory, the process table (`ps`), the measured-boot state (`attest`, `pcr`),
-and the service registry of the kernel (`service NAME...`, also `svc`, which prints
-each name port and serving pid; a name is 1 to 64 bytes of printable ASCII
+and the kernel service registry (`service NAME...`, also `svc`, which prints
+the port of each name and serving pid; a name is 1 to 64 bytes of printable ASCII
 and is checked before the kernel is asked). Under Network, and only while
 the chosen network is Direct, `nslookup HOST` and `ping HOST`: the route is
 read before either is asked (`nonos_route_link::direct_refusal`), and off
@@ -77,7 +77,7 @@ if the role holds IPC, and `nslookup` and `ping` only if it holds Network,
 which no shipped role does at login (nsh-v1-roles.md). A refused command says
 which capability the role lacks and asks the machine nothing.
 nsh.front holds no filesystem capability, so no file is read and `diff` says
-so. What the other commands of the terminal would need, none of which nsh.front
+so. What the terminal other commands would need, none of which nsh.front
 holds: `fs` commands and redirects to files need FileSystem; `git` needs
 FileSystem and Network; `market` needs AppInstall; `nox` install needs
 AppInstall and SpawnWindow; `jobs`, `bg`, `fg`, `tool` and `linux` need
@@ -85,7 +85,7 @@ SpawnWindow and every capability of the tool started; `log`, `capsules` and
 `receipt` need AttestRead, which the AttestRead versus Network split keeps
 from nsh.front. An escalation is refused, as no second-session launcher
 exists in the guest yet.
-The client sends the size of the terminal at login and again whenever it changes
+The client sends the terminal size at login and again whenever it changes
 (`nsh_client/src/connect/resize.rs`), each as a `WINDOW` frame.
 
 ## Ports
@@ -110,7 +110,7 @@ The client sends the size of the terminal at login and again whenever it changes
   same way (`capsule_nsh_front/src/turn_away.rs`, `newcomers.rs`).
 - **Refusals on the serial line.** The client is told one reason code at
   most, and nothing for some refusals (nsh-v1-refusals.md). nsh.front
-  writes the whole `Why` of the server for each one, a line
+  writes the server whole `Why` for each one, a line
   `[NSH-FRONT] refused or ended: Login(Expired)`, on a development image
   serial console (`capsule_nsh_front/src/refused_said.rs`); a failed relay
   to nsh.attest has its own `[NSH-FRONT] attest relay` line. An image
@@ -126,7 +126,7 @@ exception, and only in a development image: it binds a clearnet TCP listener
 on `0.0.0.0:2222` through net.sockets' Direct route.
 
 - **Where it is reachable.** The dev image boots under QEMU with user-mode
-  networking. The only interface of the guest is the emulated NIC behind QEMU
+  networking. The guest only interface is the emulated NIC behind the QEMU
   NAT, which accepts no inbound connection except through a host port
   forward. `nix run .#qemu -- --forward 2222:2222` adds one bound to the
   the loopback of the host (`hostfwd=tcp:127.0.0.1:2222-:2222`), so the listener is

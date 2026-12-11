@@ -51,7 +51,7 @@ A capability list names kernel capabilities by name, never by bit number.
 | Field | Size |
 |---|---|
 | version | `u8`, `CAP_LIST_VERSION` = `0x82`: version 2, high bit set |
-| count | `u8`, 0 to 64 (`MAX_CAPS`, one per bit of the mask of the kernel) |
+| count | `u8`, 0 to 64 (`MAX_CAPS`, one per bit of the kernel mask) |
 | each name | `bytes8(1..32)`, capability shape |
 
 - Names are in strictly ascending byte order: no name twice, one encoding. Whether a list may be empty is set by the body that carries it.
@@ -173,7 +173,7 @@ Both hellos share a 10-byte preamble.
   ciphertext: nothing short, nothing more.
 - The client makes its X-Wing key pair from 32 fresh random bytes made for
   this one connection. The key pair is used once: decapsulation consumes it.
-- The server encapsulates to the key of the client with 64 fresh random bytes
+- The server encapsulates to the client key with 64 fresh random bytes
   used for nothing else. An encapsulation key that is not a valid X-Wing
   key is refused.
 - Both sides then hold the same 32-byte shared secret `ss`.

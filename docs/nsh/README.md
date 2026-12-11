@@ -36,7 +36,7 @@ logs in with a role grant signed by a hybrid key.
 | [nsh-v1-record-check.md](nsh-v1-record-check.md) | Checking a record offline. | `userland/nsh_client` (checker) |
 | [nsh-v1-record-keep.md](nsh-v1-record-keep.md) | Keeping records on a host. | `userland/nsh_record_store` |
 | [nsh-v1-refusals.md](nsh-v1-refusals.md) | Every refusal by side, its reason code, what is logged and what is told. | `userland/nsh_client`, `userland/nsh_attest`, `userland/nsh_roles`, `userland/nsh_server`, `userland/nsh_wire` |
-| [nsh-server-runbook.md](nsh-server-runbook.md) | The `server` profile: where the host keys live, the seal, the first boot of a machine, its enrolment and records, what the client says. | `userland/capsule_nsh_attest`, `userland/capsule_nsh_front`, `userland/nsh_front_wire` |
+| [nsh-server-runbook.md](nsh-server-runbook.md) | The `server` profile: where the host keys live, the seal, a machine first boot, its enrolment and records, what the client says. | `userland/capsule_nsh_attest`, `userland/capsule_nsh_front`, `userland/nsh_front_wire` |
 
 ## Crates
 
@@ -48,7 +48,7 @@ logs in with a role grant signed by a hybrid key.
 | `userland/nsh_attest` | The `NONOSATT` version 6 checker: steps 1 to 7. |
 | `userland/nsh_cvm` | The check of the hardware report of a confidential VM: SEV-SNP reports with VCEK and VLEK certificates under the pinned AMD keys, and TDX quotes with PCK chains under the pinned Intel root. `no_std`. |
 | `userland/nsh_roles` | `nsh-policy/1`, `nsh-revoke/1`, the shipped roles, the server login and escalation checks. |
-| `userland/nsh_server` | The host state machine: the hellos, `HOST_PROOF` over the document of the kernel, the login through `nsh_roles`, the session, escalations, and the record it writes, checkpoints and signs. |
+| `userland/nsh_server` | The host state machine: the hellos, `HOST_PROOF` over the kernel document, the login through `nsh_roles`, the session, escalations, and the record it writes, checkpoints and signs. |
 | `src/security/attest_doc` | The kernel `NONOSATT` version 6 encoder and the quote binding. |
 | `src/security/attest_registry` | The capsule registry, its 45-byte entry and its root. |
 | `tools/nsh-enrol` | the enrolment tool of the fleet operator. |

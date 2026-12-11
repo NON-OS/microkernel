@@ -34,9 +34,9 @@ must name.
    checked online only: offline there is no typed host and no clock. PCRs
    0, 1, 2 and 7 in the document equal those of the certificate.
 5. **The chain.** Every checkpoint given parses, names the header
-   `session_id`, and verifies under the header `host`. The chain is
+   `session_id`, and verifies under the `host` of the header. The chain is
    recomputed over the entries. After each entry a checkpoint names, the
-   chain equals the checkpoint `chain`. Every checkpoint names an entry
+   chain equals the `chain` of the checkpoint. Every checkpoint names an entry
    the record holds. The chain after the last entry equals the footer
    `chain`.
 6. **The signature.** Both halves of the footer `sig` verify under the
@@ -62,7 +62,7 @@ is. Such a record is never reported complete.
 
 ### The result
 
-A checker reports the header `session_id`, `subject` and `start_ms`, and
+A checker reports the `session_id` of the header, `subject` and `start_ms`, and
 one verdict:
 
 | Verdict | Meaning |

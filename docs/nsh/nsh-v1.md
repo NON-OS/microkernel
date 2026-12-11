@@ -10,7 +10,7 @@ The parts:
 - [nsh-v1-wire-session.md](nsh-v1-wire-session.md): the session frames and reason codes.
 - [nsh-v1-attest.md](nsh-v1-attest.md): how the client checks a host.
 - [nonosatt-v6.md](nonosatt-v6.md): the attestation document.
-- [nsh-v1-roles.md](nsh-v1-roles.md): grants, the role table, the checks of the server.
+- [nsh-v1-roles.md](nsh-v1-roles.md): grants, the role table, the server checks.
 - [nsh-v1-record.md](nsh-v1-record.md): the session record.
 - [nsh-v1-refusals.md](nsh-v1-refusals.md): every refusal and what each side is told.
 
@@ -19,7 +19,7 @@ The parts:
 | Party | What it is | What it holds |
 |---|---|---|
 | Host | An attested NØNOS machine that serves nsh. | A hybrid host key pair, an enrolment certificate (`nsh-enrol/1`) signed by the enrolment authority of the fleet, a TPM attestation key, a signed role table (`nsh-policy/1`) and a signed revocation list (`nsh-revoke/1`). |
-| Client | the machine of the operator. | A client policy: the fleet id, the enrolment authorities' keys, the accepted releases and the withdrawn enrolments. |
+| Client | The machine of the operator. | A client policy: the fleet id, the enrolment authorities' keys, the accepted releases and the withdrawn enrolments. |
 | User | A person who logs in through the client. | A hybrid user key pair and a base role grant (`nsh-grant/1`) for that key; optionally escalation grants. |
 
 - The client checks the host before it sends any credential: the host
@@ -96,7 +96,7 @@ Implemented in: `userland/nsh_wire/src/keys.rs`, `userland/nsh_crypto/src/kem.rs
   `HOST_PROOF` carries an attestation document with up to 1 MiB of event
   log. A version 1 peer, whose cap is 256 KiB, is told `VERSION` at the
   hello, before any proof is sent.
-- A hello version and suite are judged before its size. A peer that
+- The version of a hello and suite are judged before its size. A peer that
   speaks another version is told `VERSION`, whatever size its hello is.
 - Bodies inside frames carry their own versions: `nsh-enrol/1`,
   `nsh-grant/1`, `nsh-record/1`, `nsh-ckpt/1`, `nsh-policy/1`,

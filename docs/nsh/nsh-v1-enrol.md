@@ -49,7 +49,7 @@ checked it gives:
 |---|---|
 | `fleet_id` | 16 bytes, not all zeros |
 | enrolment authorities | 1 to 16 hybrid public keys, none twice (by key id) |
-| accepted releases | 1 to 64; each has a version, PCR 8, PCR 9, loader digest, `nsh.front` measurement and network set (0 to 32 measurements of the network stack of the release, each once, never the front), none all zeros; no two share a PCR 9 |
+| accepted releases | 1 to 64; each has a version, PCR 8, PCR 9, loader digest, `nsh.front` measurement and network set (0 to 32 measurements of the release network stack, each once, never the front), none all zeros; no two share a PCR 9 |
 | revoked enrolments | 0 to 65 536 SHA-512 certificate digests |
 
 A policy that could never admit a host, or could admit an unmeasured one,
@@ -95,12 +95,12 @@ the machine of the operator.
    0600) and `authority.public` (1984 bytes, Ed25519 then ML-DSA-65). The
    tool prints the key id.
 2. **challenge.** A fresh 32-byte nonce and the enrolment challenge for
-   the host of the machine keys:
+   the machine host keys:
    `SHA-256("nsh-enrol challenge\0" || nonce || H(host keys))`.
    The machine is asked for a `NONOSATT` version 6 document over it.
 3. **body.** From the document, the nonce, the AK, the host keys, the host
    name, the fleet id, the release loader digests, the expected boot
-   applications, a validity of 1 to 3650 days and the authority public
+   applications, a validity of 1 to 3650 days and the public of the authority
    key, the tool makes every field of the certificate before `sig`. It
    refuses unless:
    - the document parses as version 6, answers the enrolment challenge,
@@ -117,13 +117,13 @@ the machine of the operator.
    PCRs 0, 1, 2 and 7 are taken from the document. `authority` is the key
    id of the public key of the authority. The body is shown with its SHA-256.
 4. **sign.** Only the body whose SHA-256 is given as `--expect`, only
-   while it has not run out, and only if its `authority` is this key id.
+   while it has not run out, and only if its `authority` is the id of this key.
    Both halves sign `SHA-512("nsh/1 enrol\0" || body)`. The certificate is
    then parsed and verified as the client will, shown, and written.
 5. **show** and **inspect** check and describe a certificate or a document.
 
-- The tool does not show that the AK lives in the TPM of the machine. That is
-  the job of the registrar: MakeCredential to the EK of the machine, answered by
+- The tool does not show that the AK lives in the machine TPM. That is
+  the job of the registrar: MakeCredential to the machine EK, answered by
   `src/security/tpm/enroll` (`activate_credential`).
 - A file is written whole or not at all, and never over an existing one.
 

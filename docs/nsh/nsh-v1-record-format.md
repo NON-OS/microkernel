@@ -22,7 +22,7 @@ A record is a header, zero or more entries, and a footer.
 | reserved | 2 | zero |
 | `session_id` | 16 | the id `AUTH_OK` gave |
 | `start_ms` | `u64` | |
-| `transcript` | 64 | `TH(SERVER_HELLO)` of the handshake of the session |
+| `transcript` | 64 | `TH(SERVER_HELLO)` of the session handshake |
 | `host` | `HybridPublic`, 1984 | the host keys |
 | `enrol` | `bytes16(1..4205)` | the `nsh-enrol/1` certificate `HOST_PROOF` carried |
 | `doc_hash` | 64 | SHA-512 of the attestation document `HOST_PROOF` carried |
@@ -72,7 +72,7 @@ Implemented in: `userland/nsh_wire/src/record/header.rs`, `userland/nsh_wire/src
   once.
 
 - `REFUSED_CALL` names a call the kernel refused the session capsule: `tag`
-  is the identifier of the kernel for the syscall, as its refused-call report
+  is the kernel identifier for the syscall, as its refused-call report
   gives it, and `cap` the capability the capsule lacked.
 - `COMMAND` holds a command line as the shell ran it, 1 to 4096 bytes. A
   role whose flags keep digests, and any line over 4096 bytes, is written
