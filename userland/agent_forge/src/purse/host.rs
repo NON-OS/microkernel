@@ -67,7 +67,7 @@ impl Keyring for HostKeyring {
     fn spend(&mut self, agent: &[u8; 32], ask: &Ask) -> Result<(), Refusal> {
         match self.table.check(agent, ask, self.clock.ms()) {
             Ok(_) => {
-                self.table.charge(agent, ask.amount);
+                self.table.charge(agent, ask);
                 Ok(())
             }
             Err(why) => {

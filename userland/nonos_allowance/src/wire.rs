@@ -56,6 +56,7 @@ pub fn status(r: Refusal) -> i32 {
         Refusal::Recipient => E_ACCES,
         Refusal::OverLimit => E_DQUOT,
         Refusal::NotTransfer | Refusal::Recipients | Refusal::Chain | Refusal::Fee => E_INVAL,
+        Refusal::Nothing => E_INVAL,
         Refusal::Expired => E_TIME,
         Refusal::Full => E_NOSPC,
     }
@@ -96,6 +97,7 @@ pub fn parse_allow(b: &[u8], owner_pid: u32, now: u64) -> Option<Allowance> {
         max_fee: u128::from_le_bytes(*max_fee),
         limit: u128::from_le_bytes(*limit),
         spent: 0,
+        fees: 0,
         expires: now.saturating_add(u64::from_le_bytes(*for_ms)),
         recipients,
     })

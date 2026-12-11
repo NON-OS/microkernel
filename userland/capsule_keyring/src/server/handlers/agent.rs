@@ -77,7 +77,8 @@ fn spend(agents: &mut Agents, store: &mut Store, body: &[u8]) -> Result<Vec<u8>,
         agents.log.record(agent, [0; 20], 0, Refusal::NotTransfer);
         return Err(status(Refusal::NotTransfer));
     };
-    let ask = Ask::of_tx((recipient, amount), tx.chain_be, &tx.gas, &tx.max_fee);
+    let fees = (&tx.gas, &tx.max_fee, &tx.max_priority);
+    let ask = Ask::of_tx((recipient, amount), tx.chain_be, fees);
     let (owner, key) = match agents.table.check(&agent, &ask, now()) {
         Ok(a) => (a.owner_pid, a.key),
         Err(why) => {
@@ -86,7 +87,7 @@ fn spend(agents: &mut Agents, store: &mut Store, body: &[u8]) -> Result<Vec<u8>,
         }
     };
     let signed = sign_frame(store, &frame(owner, key), owner)?;
-    agents.table.charge(&agent, amount);
+    agents.table.charge(&agent, &ask);
     Ok(signed)
 }
 

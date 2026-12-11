@@ -32,6 +32,7 @@ fn allowance(limit: u128, recipients: Vec<[u8; 20]>) -> Allowance {
         max_fee: FEES,
         limit,
         spent: 0,
+        fees: 0,
         expires: u64::MAX,
         recipients,
     }
@@ -41,16 +42,16 @@ const SEPOLIA: u64 = 11_155_111;
 /// The fee ceiling of the owner: 0.003 of the coin of the chain.
 const FEES: u128 = 3_000_000_000_000_000;
 
-/// A payment on the chain of the allowance, its fee within the ceiling.
+/// A payment on the chain of the allowance, its fee far within the ceiling.
 fn ask(recipient: [u8; 20], amount: u128) -> Ask {
-    Ask { recipient, amount, chain: SEPOLIA, fee: Some(FEES) }
+    Ask { recipient, amount, chain: SEPOLIA, fee: Some(1_000) }
 }
 
 /// What the keyring does with one SPEND it has read as a NOX payment.
 fn spend(t: &mut Table, log: &mut Log, recipient: [u8; 20], amount: u128) -> Result<(), Refusal> {
     match t.check(&AGENT, &ask(recipient, amount), 0) {
         Ok(_) => {
-            t.charge(&AGENT, amount);
+            t.charge(&AGENT, &ask(recipient, amount));
             Ok(())
         }
         Err(why) => {
@@ -92,7 +93,7 @@ fn no_allowance_no_payment() {
 fn an_owner_allowing_again_never_clears_what_was_spent() {
     let mut t = Table::default();
     t.allow(allowance(100, vec![SHOP]), 0).unwrap_or_else(|r| panic!("{r:?}"));
-    t.charge(&AGENT, 90);
+    t.charge(&AGENT, &ask(SHOP, 90));
     let mut again = allowance(150, vec![SHOP, OTHER]);
     again.spent = 0;
     t.allow(again, 0).unwrap_or_else(|r| panic!("{r:?}"));
@@ -105,7 +106,7 @@ fn an_owner_allowing_again_never_clears_what_was_spent() {
 fn an_amount_past_any_limit_is_refused_not_wrapped() {
     let mut t = Table::default();
     t.allow(allowance(u128::MAX, vec![SHOP]), 0).unwrap_or_else(|r| panic!("{r:?}"));
-    t.charge(&AGENT, 2);
+    t.charge(&AGENT, &ask(SHOP, 2));
     assert_eq!(t.check(&AGENT, &ask(SHOP, u128::MAX), 0).err(), Some(Refusal::OverLimit));
 }
 

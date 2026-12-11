@@ -30,15 +30,17 @@ pub struct Ask {
 
 impl Ask {
     /// The ask of a NOX transfer of `amount` to `recipient`, in a
-    /// transaction for chain `chain_be` with gas limit `gas` and max fee per
-    /// gas `max_fee`, each as the transaction carries it: big-endian.
+    /// transaction for chain `chain_be` with gas limit `gas`, max fee per gas
+    /// `max_fee` and priority fee per gas `tip`, each as the transaction
+    /// carries it: big-endian. A tip above the max fee is no fee the keyring
+    /// signs: its fee is none, as one past any number is.
     pub fn of_tx(
         (recipient, amount): ([u8; 20], u128),
         chain_be: [u8; 8],
-        gas: &[u8; 32],
-        max_fee: &[u8; 32],
+        (gas, max_fee, tip): (&[u8; 32], &[u8; 32], &[u8; 32]),
     ) -> Ask {
-        let fee = word(gas).zip(word(max_fee)).and_then(|(g, f)| g.checked_mul(f));
+        let fair = |f: u128| word(tip).filter(|t| *t <= f).map(|_| f);
+        let fee = (word(gas).zip(word(max_fee).and_then(fair))).and_then(|(g, f)| g.checked_mul(f));
         Ask { recipient, amount, chain: u64::from_be_bytes(chain_be), fee }
     }
 }

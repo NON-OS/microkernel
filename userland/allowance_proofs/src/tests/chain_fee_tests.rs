@@ -37,6 +37,7 @@ fn table() -> Table {
         max_fee: FEES,
         limit: 100,
         spent: 0,
+        fees: 0,
         expires: u64::MAX,
         recipients: vec![SHOP],
     };
@@ -52,7 +53,7 @@ fn word(v: u128) -> [u8; 32] {
 }
 
 fn tx(chain: u64, gas: [u8; 32], max_fee: [u8; 32]) -> Ask {
-    Ask::of_tx((SHOP, 10), chain.to_be_bytes(), &gas, &max_fee)
+    Ask::of_tx((SHOP, 10), chain.to_be_bytes(), (&gas, &max_fee, &word(0)))
 }
 
 #[test]
@@ -88,4 +89,35 @@ fn every_refusal_reads_back_from_its_number() {
     for r in [Refusal::Chain, Refusal::Fee, Refusal::OverLimit, Refusal::Recipients] {
         assert_eq!(Refusal::from_code(r as u8), Some(r));
     }
+}
+
+#[test]
+fn fees_are_counted_against_the_ceiling_in_all() {
+    let mut t = table();
+    let gwei = 1_000_000_000;
+    // 65,000 gas at 20 gwei is 0.0013: two fit under 0.003, a third does not.
+    let pay = tx(SEPOLIA, word(65_000), word(20 * gwei));
+    for _ in 0..2 {
+        assert!(t.check(&AGENT, &pay, 0).is_ok());
+        t.charge(&AGENT, &pay);
+    }
+    assert_eq!(t.check(&AGENT, &pay, 0).err(), Some(Refusal::Fee));
+    assert_eq!(t.get(&AGENT).map(|a| (a.spent, a.fees)), Some((20, 2_600_000_000_000_000)));
+}
+
+#[test]
+fn a_payment_of_nothing_is_refused() {
+    let t = table();
+    let nothing = Ask::of_tx((SHOP, 0), SEPOLIA.to_be_bytes(), (&word(1), &word(1), &word(0)));
+    assert_eq!(t.check(&AGENT, &nothing, 0).err(), Some(Refusal::Nothing));
+}
+
+#[test]
+fn a_tip_above_the_max_fee_is_refused() {
+    let t = table();
+    let fees = (&word(21_000), &word(10), &word(11));
+    let ask = Ask::of_tx((SHOP, 10), SEPOLIA.to_be_bytes(), fees);
+    assert_eq!(t.check(&AGENT, &ask, 0).err(), Some(Refusal::Fee));
+    let fees = (&word(21_000), &word(10), &word(10));
+    assert!(t.check(&AGENT, &Ask::of_tx((SHOP, 10), SEPOLIA.to_be_bytes(), fees), 0).is_ok());
 }

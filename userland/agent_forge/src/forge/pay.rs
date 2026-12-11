@@ -33,9 +33,10 @@ use crate::purse::{agent_id, asked, Keyring};
 pub fn pay<E: Engine>(w: &mut Work<E>, i: u16, n: u16, answer: &str) -> Result<(), ForgeError> {
     let agent = w.agents[usize::from(i)];
     for a in asked(answer) {
-        // The forge writes no transaction; it asks on the chain of the owner with
-        // the ceiling as its fee, and the keyring that signs one holds it there.
-        let (chain, fee) = (w.cfg.chain, Some(w.cfg.max_fee));
+        // The forge writes no transaction and pays no fee: it asks on the
+        // owner chain, and the keyring that signs a transaction counts that
+        // the fee of the transaction against the ceiling.
+        let (chain, fee) = (w.cfg.chain, Some(0));
         let ask = Ask { recipient: a.recipient, amount: a.amount, chain, fee };
         let granted = w.keyring.spend(&agent, &ask).is_ok();
         // The address as a 32-byte word, as the chain writes it.
@@ -75,6 +76,7 @@ pub fn allow(
                 max_fee: cfg.max_fee,
                 limit,
                 spent: 0,
+                fees: 0,
                 expires: 0,
                 recipients: cfg.pay.clone(),
             };

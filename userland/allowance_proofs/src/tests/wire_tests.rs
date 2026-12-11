@@ -30,6 +30,7 @@ fn sample() -> Allowance {
         max_fee: 3_000_000_000_000_000,
         limit: 1_000_000,
         spent: 0,
+        fees: 0,
         expires: u64::MAX,
         recipients: vec![[1; 20], [2; 20]],
     }

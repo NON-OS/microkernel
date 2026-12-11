@@ -33,6 +33,7 @@ fn allowance(agent: u8, expires: u64) -> Allowance {
         max_fee: 10,
         limit: 100,
         spent: 0,
+        fees: 0,
         expires,
         recipients: vec![SHOP],
     }

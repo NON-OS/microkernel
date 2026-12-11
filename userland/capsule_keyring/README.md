@@ -136,12 +136,14 @@ smallest unit and one to sixteen recipients; at most 32 agents hold one.
 `OP_SPEND` signs only a NOX payment: a transaction to the NOX token contract
 of its chain (`nonos_nox_config`), worth no ether, whose data is exactly
 `transfer(address,uint256)`. The allowance must name the transaction chain
-id, hold the most it could pay in fees (gas limit times max fee per gas) to
-its `max_fee` ceiling, name its recipient and have the amount left under its
-limit; then it is signed with the key of the owner, as
-the owner, and only once signed is it counted. A payment refused for what it
+id, pay more than nothing, carry a priority fee no higher than its max fee
+per gas, keep the most it could pay in fees (gas limit times max fee per
+gas), added to what its earlier payments could have, within its `max_fee`
+ceiling for all of them, name its recipient and have the amount left under
+its limit; then it is signed with the key of the owner, as the owner, and only
+once signed are its amount and its fee counted. A payment refused for what it
 asked is answered `ENOENT` (no allowance), `EACCES` (a recipient not named),
-`EDQUOT` (past the limit) or `EINVAL` (not a NOX transfer, another chain, or a fee past the ceiling), and kept in the
+`EDQUOT` (past the limit) or `EINVAL` (not a NOX transfer, another chain, a fee past the ceiling or a tip past the max fee, or a payment of 0), and kept in the
 refusal log, the newest 64, numbered so a reader that kept the last number
 knows what it missed. Allowances last the run of the keyring at most: each one
 expires at the uptime its `for_ms` set (a spend after it is answered

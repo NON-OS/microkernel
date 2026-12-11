@@ -42,15 +42,28 @@ pub enum Refusal {
     Fee = 8,
     /// The time of the allowance has run out.
     Expired = 9,
+    /// The payment pays nothing: a transfer of 0, which only costs fees.
+    Nothing = 10,
 }
 
 impl Refusal {
     /// A refusal from its number on the wire.
     pub fn from_code(code: u8) -> Option<Refusal> {
         use Refusal::*;
-        [NoAllowance, Recipient, OverLimit, NotTransfer, Full, Recipients, Chain, Fee, Expired]
-            .into_iter()
-            .find(|r| *r as u8 == code)
+        [
+            NoAllowance,
+            Recipient,
+            OverLimit,
+            NotTransfer,
+            Full,
+            Recipients,
+            Chain,
+            Fee,
+            Expired,
+            Nothing,
+        ]
+        .into_iter()
+        .find(|r| *r as u8 == code)
     }
 }
 

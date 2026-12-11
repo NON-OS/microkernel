@@ -36,13 +36,16 @@ pub struct Allowance {
     pub owner_pid: u32,
     /// The chain id its payments must be for.
     pub chain: u64,
-    /// The most one payment may pay in fees: its gas times its max fee per
-    /// gas, in the smallest unit of the chain.
+    /// The most all its payments may pay in fees together, each payment
+    /// fee counted as its gas times its max fee per gas, in the chain
+    /// smallest unit.
     pub max_fee: u128,
     /// The most it may pay in all, in the smallest unit of NOX.
     pub limit: u128,
     /// What it has paid so far; the new allowance of an owner never clears it.
     pub spent: u128,
+    /// The fees its payments could have cost so far, kept as `spent` is.
+    pub fees: u128,
     /// The uptime of the keyring, in ms, from which it pays nothing more and its
     /// place in the table may be taken.
     pub expires: u64,
@@ -70,11 +73,13 @@ impl Table {
         match self.entries.iter_mut().find(|e| e.agent == a.agent) {
             Some(e) => {
                 a.spent = e.spent;
+                a.fees = e.fees;
                 *e = a;
             }
             None if full => return Err(Refusal::Full),
             None => {
                 a.spent = 0;
+                a.fees = 0;
                 self.entries.push(a);
             }
         }
@@ -93,7 +98,11 @@ impl Table {
         if ask.chain != a.chain {
             return Err(Refusal::Chain);
         }
-        if ask.fee.is_none_or(|f| f > a.max_fee) {
+        if ask.amount == 0 {
+            return Err(Refusal::Nothing);
+        }
+        let fees = ask.fee.and_then(|f| a.fees.checked_add(f));
+        if fees.is_none_or(|f| f > a.max_fee) {
             return Err(Refusal::Fee);
         }
         admits(a.recipients.contains(&ask.recipient), a.spent, ask.amount, a.limit)
@@ -101,11 +110,12 @@ impl Table {
             .map_err(Refusal::from)
     }
 
-    /// Counts a signed payment against the limit of the agent. `check` has said
-    /// it fits, so it cannot pass the limit.
-    pub fn charge(&mut self, agent: &[u8; 32], amount: u128) {
+    /// Counts a signed payment against the agent limit and its fees
+    /// against the fee ceiling. `check` has said both fit.
+    pub fn charge(&mut self, agent: &[u8; 32], ask: &Ask) {
         if let Some(a) = self.entries.iter_mut().find(|e| e.agent == *agent) {
-            a.spent = a.spent.saturating_add(amount);
+            a.spent = a.spent.saturating_add(ask.amount);
+            a.fees = a.fees.saturating_add(ask.fee.unwrap_or(u128::MAX));
         }
     }
 
