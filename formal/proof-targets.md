@@ -180,7 +180,12 @@ that changes a capability slot of an existing object was made possible by
 an acting process holding a capability to it (`run_slot_integrity`, under
 `Formal.Cap.Inv` of the state before), and a call keeps every holding inside
 a transfer-closed policy that covered the holdings before it
-(`run_confined`, under `IpcInv`). Axioms as for `run_refines`.
+(`run_confined`, under `IpcInv`). `CapCoreLifeBadgeRefinement.lean` adds
+`run_badge` (a call keeps `BadgeInv`: a badged capability traces back to a
+mint from an unbadged one), `run_label_confined` (holdings stay within a
+labelled policy, new objects labelled by their one holder) and
+`run_obj_integrity` (notification words, thread levels and memory objects
+change only on authority over them). Axioms as for `run_refines`.
 
 ## Spec (formal/Formal/Cap)
 
