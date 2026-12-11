@@ -19,7 +19,7 @@
 //! last change did not reach the cause of the error is all the forge can add
 //! without reading the code for it.
 
-use super::apply::Applied;
+use super::applied::Applied;
 use super::posix::bashisms;
 use super::shadow::shadows;
 use crate::agents::{written, TESTS_FAILED};
@@ -36,14 +36,7 @@ pub fn red(
     told: Option<&str>,
 ) -> String {
     let (again, hidden, bash) = (again(told, report), shadows(change), bashisms(change));
-    let refused = match applied.refused.is_empty() {
-        true => String::new(),
-        false => format!(
-            "These files were outside this task's folders and were not written: {}. \
-             Write only in your folders; another task writes the rest.\n",
-            applied.refused.join(", ")
-        ),
-    };
+    let refused = applied.outside();
     let missed = applied.told();
     format!(
         "{}{refused}{missed}{unparsed}{TESTS_FAILED}{report}{again}{hidden}{bash}",
