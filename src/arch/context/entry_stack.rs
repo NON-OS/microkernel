@@ -54,3 +54,19 @@ pub(crate) const fn entry_sp_for(isa: Isa, top: u64) -> u64 {
 pub(crate) const fn entry_stack_pointer(top: u64) -> u64 {
     entry_sp_for(BUILT, top)
 }
+
+/// Whether `sp` is a stack pointer `isa` can enter user mode with. aarch64
+/// and riscv64 need a 16-byte boundary: entered off one, compiled code forms
+/// addresses from SP that miss their fields by 8 bytes. x86_64 takes any, as
+/// a capsule enters 8 below the boundary and a Linux guest on it.
+pub(crate) const fn entry_sp_valid_for(isa: Isa, sp: u64) -> bool {
+    match isa {
+        Isa::X86_64 => true,
+        Isa::Aarch64 | Isa::Riscv64 => sp.is_multiple_of(16),
+    }
+}
+
+/// Whether this build can enter user mode with the stack pointer `sp`.
+pub(crate) const fn entry_sp_valid(sp: u64) -> bool {
+    entry_sp_valid_for(BUILT, sp)
+}
