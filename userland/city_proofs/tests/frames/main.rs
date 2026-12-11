@@ -17,6 +17,7 @@
 //! pictures when DEMO_SHOTS names a directory (`png`).
 
 mod bounds;
+mod egress;
 mod neon;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;

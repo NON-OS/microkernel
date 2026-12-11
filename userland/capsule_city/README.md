@@ -93,8 +93,11 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
 - CoreExec, IPC, Memory, GraphicsDisplayQuery and GraphicsSurfaceCreate for
   the window.
 - Network, beside IPC, for the line of the Agora to `net.nym`: the kernel refuses
-  a send to net.nym from a capsule that holds IPC alone. The Agora reaches
-  nothing but net.nym, so every byte it sends leaves through the mixnet.
+  a send to net.nym from a capsule that holds IPC alone. Network lets a
+  capsule send to any network service, and the kernel has no rule that keeps
+  the City to one. What keeps it to net.nym is its code, which names no
+  other network service: `city_proofs/tests/frames/egress.rs` follows every
+  crate the City is built from and fails if one does.
 - FileSystem for the flight recorder logs under `/home/.city`.
 - AttestRead for an unredacted process table, the attestation registry
   and the log tail.
