@@ -9,3 +9,9 @@ pub mod flags;
 mod backend;
 
 pub use backend::*;
+
+/// The riscv64 backend, mounted beside the one the host compiles.
+#[path = "../../../../../../src/arch/paging/descriptor/riscv64.rs"]
+pub mod riscv64;
+#[cfg(test)]
+mod riscv64_tests;
