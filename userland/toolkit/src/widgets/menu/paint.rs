@@ -79,8 +79,7 @@ impl Menu<'_> {
     /// coordinates: content coordinates when drawn through `Scrolled`, so
     /// pass the pointer y plus the scroll.
     pub fn hit(&self, at: Rect, x: i32, y: i32) -> Option<usize> {
-        let lines = self.parts(at).lines;
-        let i = lines.iter().position(|line| contains(line.row, x, y))?;
+        let i = self.rows(at).position(|row| contains(row, x, y))?;
         (self.items[i].live() && !self.state.disabled).then_some(i)
     }
 }

@@ -49,18 +49,27 @@ impl Menu<'_> {
         let body = Rect { h: at.h - drop, ..at };
         let shadow = Rect { y: at.y.saturating_add(drop), ..body };
         let radius = s.px(CONTROL_RADIUS).min(body.h / 2).min(body.w / 2);
-        let inner = inset(body, sp(SPACE.xs));
-        let (bottom, mut y, mut lines) = (inner.y.saturating_add(inner.h), inner.y, Vec::new());
         let (widest_keys, widest_tag) = (self.widest().1, self.widest_tag());
-        for item in self.items {
-            let h = Self::row_h(item);
-            if y.saturating_add(h) > bottom {
-                break;
-            }
-            lines.push(self.line(Rect { y, h, ..inner }, item, widest_keys, widest_tag));
-            y = y.saturating_add(h);
-        }
+        let rows = self.rows(at).zip(self.items);
+        let lines = rows.map(|(row, item)| self.line(row, item, widest_keys, widest_tag)).collect();
         Parts { body, shadow, radius, row_radius: radius.saturating_sub(sp(SPACE.xs)), lines }
+    }
+
+    /// The body of each row that fits, in item order, as `parts` places
+    /// them, without the text: `hit` runs on every pointer move, and the
+    /// rows alone measure no word.
+    pub(super) fn rows(&self, at: Rect) -> impl Iterator<Item = Rect> + '_ {
+        let body = Rect { h: at.h - Self::drop().min(at.h), ..at };
+        let inner = inset(body, scale().px(u32::from(SPACE.xs)));
+        let bottom = inner.y.saturating_add(inner.h);
+        let mut y = inner.y;
+        self.items.iter().map_while(move |item| {
+            let h = Self::row_h(item);
+            let fits = y.saturating_add(h) <= bottom;
+            let row = Rect { y, h, ..inner };
+            y = y.saturating_add(h);
+            fits.then_some(row)
+        })
     }
 
     /// How many items, from the first, `draw` shows in `at`: the rest cross
