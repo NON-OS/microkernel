@@ -235,7 +235,13 @@ runs it. INVARIANTS.md has the invariant tests.
   `test_anUnopenedVaultLapsesToTheClaimants`,
   `test_atMostEightClaimsAndNoneAfterTheDeadline`,
   `test_attack_anOverlongExclusionIsRefused`,
-  `test_attack_onlyTheSettlementOrAClientOpensAPanel`.
+  `test_attack_onlyTheSettlementOrAClientOpensAPanel`,
+  `test_creditSentToTheZeroAddressStays`.
+- A withdrawal to address 0 is refused: four contracts check it, and the
+  jury, which does not, relies on the token refusing the transfer (the
+  live token does, `test_anAppealReversesAVerdictOnTheLiveToken`); either
+  way the credit stays. A token upgrade that allowed it (X15) would burn
+  the credit of only the caller.
 - Left over: `settle` takes a caller-sized array; only that caller pays for
   it, and the meter keeps it under SETTLE_GAS_MAX.
 

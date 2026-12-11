@@ -2,6 +2,7 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
+import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
 import {Ids} from "../../src/lib/Ids.sol";
 import {ForkFixture} from "./ForkFixture.sol";
 
@@ -46,6 +47,15 @@ contract ForkAppealTest is ForkFixture {
         assertEq(NOX.balanceOf(address(jury)), deposit);
         decide(appealId, all(0));
         assertEq(_withdraw(buyer), 900 ether);
+        // The jury has no zero-address check of its own: the live token
+        // (its current implementation, THREAT-MODEL X15) refuses the
+        // transfer, and the credit stays.
+        vm.prank(appellant);
+        vm.expectRevert(
+            abi.encodeWithSelector(IERC20Errors.ERC20InvalidReceiver.selector, address(0))
+        );
+        jury.withdrawCredit(address(0));
+        assertEq(jury.credit(appellant), deposit);
         uint256 before = NOX.balanceOf(appellant);
         vm.prank(appellant);
         jury.withdrawCredit(appellant);

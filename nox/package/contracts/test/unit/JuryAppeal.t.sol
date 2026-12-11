@@ -2,6 +2,7 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
+import {IERC20Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
 import {IWorkTypes} from "../../src/interfaces/IWorkTypes.sol";
@@ -98,5 +99,20 @@ contract JuryAppealTest is AppealFixture {
     function test_nothingToWithdrawIsRefused() public {
         vm.expectRevert(INoxJury.NothingToWithdraw.selector);
         jury.withdrawCredit(address(this));
+    }
+
+    /// The jury has no zero-address check: the token refuses the transfer
+    /// (on the fork, the live token, test_anAppealReversesAVerdictOnTheLiveToken),
+    /// and a credit sent nowhere stays to be withdrawn.
+    function test_creditSentToTheZeroAddressStays() public {
+        decide(juryId, [uint256(1), 1, 1, 0, 0]);
+        decide(_appeal(), all(0));
+        vm.prank(appellant);
+        vm.expectRevert(
+            abi.encodeWithSelector(IERC20Errors.ERC20InvalidReceiver.selector, address(0))
+        );
+        jury.withdrawCredit(address(0));
+        assertEq(jury.credit(appellant), deposit);
+        _solvent();
     }
 }
