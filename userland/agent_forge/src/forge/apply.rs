@@ -94,7 +94,7 @@ pub fn apply<E: Engine>(
         let old = fs::read(&at).ok().and_then(|b| String::from_utf8(b).ok());
         let here = old.as_deref().map_or(Err(0), |old| patched(old, &p.hunks));
         let id = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].id).into_owned();
-        match here.or_else(|k| on_last(&w.dir, (&id, n), &p.path, &p.hunks).ok_or(k)) {
+        match here.or_else(|k| on_last(&w.dir, (&id, i, n), &p.path, &p.hunks).ok_or(k)) {
             Ok(new) => {
                 at.parent().map(fs::create_dir_all).transpose()?;
                 wrote(w, (i, n), &p.path, None)?;

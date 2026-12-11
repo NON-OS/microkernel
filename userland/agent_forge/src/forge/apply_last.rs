@@ -27,17 +27,24 @@ use std::path::Path;
 
 use crate::agents::patched;
 
-/// The file at `path` as the latest earlier attempt of task `id` that the
-/// `hunks` apply to left it, with them applied; none when there is no such
-/// attempt before attempt `n` in the run at `dir`.
+/// The file at `path` as an earlier attempt of task `id` left it, with
+/// the `hunks` applied: of the attempts before `n` in the run at `dir`
+/// that they apply to, the one whose file the coder was shown (it is in
+/// what attempt `n` of task `i` was told), else the latest; none when
+/// they apply to no attempt.
 pub fn on_last(
     dir: &Path,
-    (id, n): (&str, u16),
+    (id, i, n): (&str, u16, u16),
     path: &str,
     hunks: &[(String, String)],
 ) -> Option<String> {
-    (1..n).rev().find_map(|k| {
-        let was = dir.join("wt").join(format!("{id}-{k}")).join(path);
-        patched(&fs::read_to_string(was).ok()?, hunks).ok()
-    })
+    let told = fs::read_to_string(dir.join("told").join(format!("{i}.txt"))).unwrap_or_default();
+    let fits = |k: u16| {
+        let was = fs::read_to_string(dir.join("wt").join(format!("{id}-{k}")).join(path)).ok()?;
+        let shown = told.contains(&format!("FILE: {path}\n```\n{was}```"));
+        Some((patched(&was, hunks).ok()?, shown))
+    };
+    let all: Vec<(String, bool)> = (1..n).rev().filter_map(fits).collect();
+    let pick = all.iter().find(|(_, shown)| *shown).or(all.first());
+    pick.map(|(text, _)| text.clone())
 }

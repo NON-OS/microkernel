@@ -22,11 +22,8 @@
 use super::apply::Applied;
 use super::posix::bashisms;
 use super::shadow::shadows;
-use crate::agents::written;
+use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
-
-/// The line that opens the test report in what a red attempt is told.
-pub const TESTS_FAILED: &str = "\nThe tests failed:\n";
 
 /// What the next attempt is told of a red one: what it wrote, the files it
 /// wrote outside its folders that were refused, the files that do not

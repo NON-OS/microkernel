@@ -18,6 +18,7 @@
 //! turn green (read-only), what of its own worktree fits (view.rs) and
 //! nothing else, and why its last attempt failed.
 
+use super::close::{close, MEND, WHOLE};
 use super::view::view;
 use crate::engine::Message;
 use crate::tree::Tree;
@@ -77,11 +78,8 @@ pub fn coder(b: &CoderBrief) -> Vec<Message> {
         u.push_str(&format!("\n{p}\n"));
     }
     if let Some(f) = b.failure {
-        u.push_str(&format!(
-            "\nYour last attempt failed.\n{f}\nThe worktree is back where that attempt started, \
-             so nothing it wrote is kept. Fix it: answer with every file the task needs, \
-             in full, the ones that were right as well.\n"
-        ));
+        let ask = if close(f) { MEND } else { WHOLE };
+        u.push_str(&format!("\nYour last attempt failed.\n{f}\n{ask}\n"));
     }
     vec![Message::system(RULES), Message::user(u)]
 }

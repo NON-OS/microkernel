@@ -16,6 +16,7 @@
 
 //! The four roles: what each is told, and how its answer is read.
 
+mod close;
 mod coder;
 mod edits;
 mod lang;
@@ -28,6 +29,7 @@ mod verdict;
 mod view;
 mod written;
 
+pub use close::{close, MEND, TESTS_FAILED, WHOLE};
 pub use coder::{coder, titled, CoderBrief};
 pub use edits::{edits, Edit};
 pub use lang::Lang;
