@@ -27,5 +27,12 @@
    "name": "UUPSUpgradeable.__self",
    "expected": "the implementation's own address"
   }
- ]
+ ],
+ "deployed": {
+  "address": "0x961df76e76c4455fb7580A5E0330F03e4C07d409",
+  "creation_tx": "0x7c8e77e3faa52680ac4c94d0f4289b7bc584d55521c4a1e32461a4a476fc0d7d",
+  "block": 26574141,
+  "upgrade_tx": "0xbf76c90ac1b47e4a598c7fe520a5a9c81f1aa8c38eaa2ed04f751b73a199142b",
+  "upgrade_block": 26574147
+ }
 }
