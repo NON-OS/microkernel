@@ -186,7 +186,8 @@ def main():
     c.add_argument("--companion", action="store_true",
                    help="film a browser on a second display beside the guest (qr:, browse:, flip: steps)")
     c.add_argument("--machine", default="x86_64", choices=capture.MACHINES,
-                   help="aarch64-serial: the aarch64 kernel ELF as --image, its serial boot filmed")
+                   help="aarch64-serial: the aarch64 kernel ELF as --image, its serial boot filmed; "
+                        "vm: a prepared VM disk as --image (a Kali qcow2), under KVM as a snapshot")
     c = sub.add_parser("cards")
     c.add_argument("film")
     c.add_argument("--out", required=True)

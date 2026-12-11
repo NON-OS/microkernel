@@ -40,7 +40,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import companion, presets
+from . import companion, presets, typist
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -140,7 +140,20 @@ def aarch64_serial(kernel, serial, qmp):
             "-qmp", f"unix:{qmp},server=on,wait=off"]
 
 
-MACHINES = ("x86_64", "aarch64-serial")
+def vm(disk, serial, qmp, size, smp=4, mem="8G"):
+    """A prepared VM disk (a Kali qcow2, say) under KVM, its display a
+    virtio GPU at the master raster, shown full screen; run as a snapshot,
+    so every take starts from the same disk and writes nothing back."""
+    w, h = size
+    return ["qemu-system-x86_64", "-enable-kvm", "-cpu", "host", "-smp", str(smp), "-m", mem,
+            "-drive", f"file={disk},if=virtio,snapshot=on", "-device", f"virtio-vga,xres={w},yres={h}",
+            "-display", "gtk,zoom-to-fit=on,full-screen=on,show-menubar=off",
+            "-serial", f"file:{serial}", "-device", "virtio-rng-pci",
+            "-nic", "user,model=virtio-net-pci,restrict=on",
+            "-qmp", f"unix:{qmp},server=on,wait=off"]
+
+
+MACHINES = ("x86_64", "aarch64-serial", "vm")
 
 
 def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", machine_kind="x86_64",
@@ -168,10 +181,13 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", ma
     started = time.time()
     marks = Marks(out / "marks.tsv", started)
     comp = companion.Companion(out, size, FPS).start() if with_companion else None
-    if machine_kind == "aarch64-serial":
+    # The typing of a scene is seeded by its steps: the same scene types the
+    # same way on every take.
+    steps_seed = int(hashlib.sha256("\n".join(steps).encode()).hexdigest()[:12], 16)
+    if machine_kind in ("aarch64-serial", "vm"):
         qmp_path.parent.mkdir(parents=True, exist_ok=True)
-        qemu = subprocess.Popen(aarch64_serial(image, serial, qmp_path), cwd=ROOT,
-                                stdout=open(out / "qemu.log", "w"), stderr=subprocess.STDOUT,
+        cmd = aarch64_serial(image, serial, qmp_path) if machine_kind != "vm" else vm(image, serial, qmp_path, size)
+        qemu = subprocess.Popen(cmd, cwd=ROOT, stdout=open(out / "qemu.log", "w"), stderr=subprocess.STDOUT,
                                 env=record.display_env(display))
     else:
         qemu = machine.start(ROOT, image, out, serial, qemu_args(size, extra), display)
@@ -182,6 +198,8 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", ma
         for s in steps:
             marks.note(s)
             done = companion.step(s, comp, q, out)
+            if done is None:
+                done = typist.step(s, q, out, seed=steps_seed)
             if done is None:
                 done = run(q, s, out, str(serial))
             if not done:

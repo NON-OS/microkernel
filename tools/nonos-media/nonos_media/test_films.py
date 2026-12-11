@@ -17,7 +17,7 @@ from . import edl, presets
 
 HERE = Path(__file__).resolve().parents[1]
 KINDS = {"until", "after", "wait", "pause", "say", "shot", "key", "hold", "seek", "goto", "type", "move", "abs",
-         "click", "press", "release", "regs", "unplug", "qr", "browse", "flip"}
+         "click", "press", "release", "regs", "unplug", "qr", "browse", "flip", "human", "human-typo", "human-keys", "idle"}
 
 
 def scene_steps(scene):

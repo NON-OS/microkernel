@@ -21,7 +21,9 @@
                 from the start mark to a stop mark, to "settle" (the
                 screen holds still) or to "first-frame" (what opened is
                 first drawn); measure.py. With a timer, in and out may
-                be "timer+F": F frames from where the clock stops
+                be "timer+F": F frames from where the clock stops;
+                speed = N: a time-lapse of every Nth frame, allowed only
+                with a timer, whose clock keeps the true time and says xN
                 beside = { label }: the companion screen of the take
                 (companion.py) beside the guest, on the same clock, each
                 pane under its label
@@ -69,6 +71,7 @@ class Piece:
     held: int = 0  # card frames drawn; the rest is the last one held
     timer: tuple = None  # (label, start, stop, text file) of a speed clock
     beside: tuple = None  # (companion master, frame offset, label files, input index)
+    speed: int = 1  # a time-lapse shows every Nth frame of the master
 
 
 def load_edl(path):
@@ -218,14 +221,18 @@ def resolve(edl, base=None, cache=None, check=True):
                 for k in ("in", "out"))
         if b <= a:
             raise EdlError(f"edl: shot {i + 1} ends before it starts ({a} to {b})")
-        piece = Piece("take", src, a, b - a, s)
+        speed = int(s.get("speed", 1))
+        if speed > 1 and "timer" not in s:
+            raise EdlError(f"edl: shot {i + 1} is a time-lapse with no clock; a time-lapse shows the true time")
+        piece = Piece("take", src, a, -(-(b - a) // speed), s)
+        piece.speed = speed
         if "beside" in s:
             piece.beside = companion_of(src.parent, a, s["beside"], Path(cache or base / ".cards"), i, check)
         if timed:
             start, stop = timed
             text = Path(cache or base / ".cards") / f"timer-{i + 1}-{start}-{stop}.txt"
             text.parent.mkdir(parents=True, exist_ok=True)
-            text.write_text(measure.stopwatch(t["label"], a, start, stop, fps), encoding="utf-8")
+            text.write_text(measure.stopwatch(t["label"], a, start, stop, fps, speed), encoding="utf-8")
             piece.timer = (t["label"], start, stop, text)
         pieces.append(piece)
     return pieces
@@ -265,6 +272,12 @@ def chain(p, i, size, fps, grade):
         look += (f",drawtext=fontfile='{FONT_MONO}':textfile='{p.timer[3]}':expansion=normal:"
                  f"fontsize={round(40 * k)}:fontcolor=white:box=1:boxcolor=black@0.78:"
                  f"boxborderw={round(16 * k)}:x={round(96 * k)}:y=h-{round(150 * k)}")
+    if p.speed > 1:
+        # Every Nth real frame, none blended: the time-lapse shows only
+        # frames the machine drew.
+        lapse = (f"select='not(mod(n\\,{p.speed}))',setpts=N/{fps}/TB,")
+        return (f"[{i}:v]trim=start_frame={p.start}:end_frame={p.start + p.frames * p.speed},setpts=PTS-STARTPTS,"
+                f"{lapse}{cut}{fit}{look},{even},trim=end_frame={p.frames}[v{i}]")
     return (f"[{i}:v]trim=start_frame={p.start}:end_frame={p.start + p.frames},setpts=PTS-STARTPTS,"
             f"{cut}{fit}{look},{even}[v{i}]")
 

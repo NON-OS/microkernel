@@ -19,6 +19,9 @@ films/*.toml ───build────▶ edit.mkv (FFV1 + FLAC) ──encode�
 | `nonos_media/brand.py` | palette, type ramp and motion, parsed from the crate source |
 | `nonos_media/kit.py` | the kit marks rasterised as they are, never redrawn: `MARK` the tile, `ICON` the bare zero |
 | `nonos_media/companion.py` | a browser on a second display filmed beside the guest, on the same clock |
+| `nonos_media/typist.py` | typing into a VM at human timing, as key presses: `human:`, `human-typo:`, `human-keys:`, `idle:` |
+| `nonos_media/beats.py` | the beat grid of a music track, measured from the file: tempo, beats, downbeats, bar loudness |
+| `break-it/README.md` | the runbook of BREAK IT, filmed on a Kali VM (`--machine vm`) |
 | `nonos_media/measure.py` | speed timings from a take, and the clock burned in from frame numbers |
 | `nonos_media/title.py`, `plate.py` | title cards and grid plates at any raster, with their entrance; `GRID`, the grid tokens |
 | `nonos_media/capture.py` | a take: Xvfb, QEMU full screen, x11grab at 60 fps, the step marks |
@@ -121,7 +124,9 @@ the loudness of the website boot sound. A film with `hold` in `[film]` says
 why it may not be cut yet (a gate still open, a screen the system does not
 draw yet) and every build refuses it.
 
-A speed shot carries a clock: `timer = { label, start, stop }`. It starts on
+A time-lapse (`speed = N` on a take shot) shows every Nth real frame, none
+blended, and is allowed only with a clock, which keeps the true elapsed
+time and says `×N`. A speed shot carries a clock: `timer = { label, start, stop }`. It starts on
 a step mark (a key press, or frame 0 for power-on) and stops on a step mark,
 where the screen holds still for 0.5 s (`settle`, ffmpeg freezedetect), or
 on the first frame of what opened (`first-frame`, a scene change; City

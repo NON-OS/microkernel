@@ -75,14 +75,17 @@ def timing(take, start, stop, fps=60):
     return start, known[key]
 
 
-def stopwatch(label, first, start, stop, fps=60):
+def stopwatch(label, first, start, stop, fps=60, speed=1):
     """drawtext text for a clock over a shot whose first frame is master
     frame `first`: LABEL then seconds and hundredths since `start`, held at
-    the timing once `stop` is reached."""
-    e = f"clip(n+{first}-{start},0,{stop - start})"
+    the timing once `stop` is reached. In a time-lapse (`speed` N, every
+    Nth frame shown) the clock still reads the true elapsed time, from the
+    master frame each shown frame is, and says the speed, xN."""
+    e = f"clip(n*{speed}+{first}-{start},0,{stop - start})"
     secs = f"%{{eif:trunc({e}/{fps}):d}}"
     cents = f"%{{eif:mod(trunc({e}*100/{fps}),100):d:2}}"
-    return f"{label.upper()}   {secs}.{cents} s"
+    lapse = f"   \u00d7{speed}" if speed > 1 else ""
+    return f"{label.upper()}   {secs}.{cents} s{lapse}"
 
 
 def seconds(start, stop, fps=60):

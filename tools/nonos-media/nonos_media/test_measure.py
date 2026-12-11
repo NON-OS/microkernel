@@ -61,8 +61,20 @@ class MeasureTest(unittest.TestCase):
     def test_the_clock_counts_from_its_start_and_holds(self):
         text = measure.stopwatch("Terminal", 100, 110, 170)
         self.assertTrue(text.startswith("TERMINAL   "))
-        self.assertIn("clip(n+100-110,0,60)", text)
+        self.assertIn("clip(n*1+100-110,0,60)", text)
         self.assertEqual(measure.seconds(110, 170), 1.0)
+
+    def test_a_time_lapse_keeps_the_true_clock(self):
+        text = measure.stopwatch("Attack", 0, 0, 600, speed=8)
+        self.assertIn("clip(n*8+0-0,0,600)", text)
+        self.assertTrue(text.endswith(" \u00d78"), text)
+        f = self.dir / "lapse.toml"
+        f.write_text(EDL.format(t=self.sha).replace('out = "timer+30"', 'out = 200\nspeed = 4'), encoding="utf-8")
+        r = edl.build(f, self.dir / "lapse.mkv")
+        self.assertEqual(r["frames"], 50)
+        f.write_text(f.read_text().replace("timer = ", "#timer = "), encoding="utf-8")
+        with self.assertRaisesRegex(edl.EdlError, "true time"):
+            edl.build(f, self.dir / "lapse-noclock.mkv")
 
     def test_a_cut_with_a_clock_rebuilds_byte_for_byte(self):
         f = self.dir / "speed.toml"
