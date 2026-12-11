@@ -24,7 +24,11 @@ pub const APPEARANCE: &[Block] = &[
         title: "Theme",
         note: Some("Every app follows this, within about a second."),
         pill: Pill::None,
-        rows: &[Row::Field(Field::Theme), Row::Field(Field::HighContrast)],
+        rows: &[
+            Row::Field(Field::Theme),
+            Row::Field(Field::HighContrast),
+            Row::Field(Field::AnimationsEnabled),
+        ],
     },
     Block { title: "Desktop", note: None, pill: Pill::None, rows: &[Row::Field(Field::Wallpaper)] },
     Block {
