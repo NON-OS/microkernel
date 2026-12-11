@@ -15,6 +15,7 @@ trailers is on [the STARK layer page](../docs/handbook/trust/stark.md).
 | `kernel <image> <root.bin> <trailer.bin>` | a one-slot tree over the BLAKE3 of the kernel |
 | `bootloader <image.efi> <root.bin> <trailer.bin>` | a one-slot tree over the PE Authenticode SHA-256 of the loader |
 | `verify`, `verify-kernel`, `verify-bootloader` | re-check written trailers with the gates' own check |
+| `verify-exact` | `verify`, then require the transcript beside the root to hold exactly the shipped capsules: the seal check, so no stale slot ships |
 | `recompute <root.bin.transcript>` | rebuild a root from its transcript alone and compare |
 | `refusal-variants <root.bin> <CAPS:image:trailer> <outdir>` | broken trailers for the test-only refusal profile |
 | `authenticode <image.efi>` | print the digest the firmware would log for a loader |
@@ -54,7 +55,7 @@ and `bootloader` in that order. The roots it writes are committed under
 
 ## What it does not do
 
-- It has no cargo tests; `selftest` is its check.
+- Its cargo tests cover the exact-set comparison only; `selftest` is its check.
 - The epochs in every context are fixed at 1.
 - It signs nothing. The release records over the roots are made by
   `tools/nonos-policy-approve` with the device policy key.

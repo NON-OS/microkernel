@@ -24,6 +24,7 @@
 mod commands;
 mod context;
 mod derive;
+mod exact;
 mod io;
 mod measure;
 mod native;
@@ -45,6 +46,7 @@ fn usage() -> ! {
          nonos-stark-enroll bootloader <bootloader.efi> <root.bin> <trailer.bin>\n  \
          nonos-stark-enroll capsules <root.bin> <CAPS:image:trailer-out> ...\n  \
          nonos-stark-enroll verify <root.bin> <CAPS:image:trailer> ...\n  \
+         nonos-stark-enroll verify-exact <root.bin> <CAPS:image:trailer> ...\n  \
          nonos-stark-enroll verify-kernel <root.bin> <kernel-image> <trailer>\n  \
          nonos-stark-enroll verify-bootloader <root.bin> <bootloader.efi> <trailer>\n  \
          nonos-stark-enroll recompute <root.bin.transcript>\n  \
@@ -61,6 +63,7 @@ fn main() {
         (Some("bootloader"), 5) => commands::bootloader(&a[2], &a[3], &a[4]),
         (Some("capsules"), n) if n >= 4 => commands::capsules(&a[2], &a[3..]),
         (Some("verify"), n) if n >= 4 => verify::verify_capsules(&a[2], &a[3..]),
+        (Some("verify-exact"), n) if n >= 4 => verify::verify_exact(&a[2], &a[3..]),
         (Some("verify-kernel"), 5) => verify::verify_kernel(&a[2], &a[3], &a[4]),
         (Some("verify-bootloader"), 5) => verify::verify_bootloader(&a[2], &a[3], &a[4]),
         (Some("recompute"), 3) => commands::recompute_file(&a[2]),

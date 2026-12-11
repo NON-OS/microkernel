@@ -161,15 +161,17 @@ def sign_variant(step, tools, e, v):
 def enrolled(step, tools, specs):
     """Whether the root and trailers already in the tree prove these capsules,
     by the check the spawn gate runs of the kernel at boot: each trailer against
-    this capsule BLAKE3 and capability word. Proving the set takes hours, and
-    a seal that stopped after enrolling should not have to do it again; any
-    capsule whose bytes or capabilities changed fails the check, and then the
-    whole set is enrolled afresh."""
+    this capsule BLAKE3 and capability word, and the transcript beside the
+    root holding exactly these capsules. Proving the set takes hours, and a
+    seal that stopped after enrolling should not have to do it again; any
+    capsule whose bytes or capabilities changed, or a slot of a capsule that
+    no longer ships, fails the check, and then the whole set is enrolled
+    afresh."""
     trailers = [s.rsplit(":", 1)[1] for s in specs]
     if not os.path.isfile(CAPSULE_ROOT) or not all(os.path.isfile(t) for t in trailers):
         return False
     say("  checking the enrollment already in the tree")
-    return bool(step.run(tools.enroll, "verify", CAPSULE_ROOT, *specs, may_fail=True))
+    return bool(step.run(tools.enroll, "verify-exact", CAPSULE_ROOT, *specs, may_fail=True))
 
 
 def seal(step, tools, capsules_out, release, kept=False):

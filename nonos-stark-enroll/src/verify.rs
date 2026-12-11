@@ -26,6 +26,18 @@ use crate::stark::check_v4;
 
 /// Re-check a shipped capsule set with the check of the spawn gate.
 pub fn verify_capsules(root_path: &str, specs: &[String]) {
+    verify_set(root_path, specs);
+}
+
+/// `verify`, and then the transcript beside the root holds exactly these
+/// capsules: the seal check, so no stale slot ships.
+pub fn verify_exact(root_path: &str, specs: &[String]) {
+    let root = verify_set(root_path, specs);
+    let shipped: Vec<_> = specs.iter().map(|s| spec(s)).map(|(c, i, _)| (hash_of(i), c)).collect();
+    crate::exact::require(root_path, &root, &shipped);
+}
+
+fn verify_set(root_path: &str, specs: &[String]) -> [u8; 32] {
     let root = read_root(root_path);
     let mut failed = 0usize;
     for s in specs {
@@ -39,6 +51,7 @@ pub fn verify_capsules(root_path: &str, specs: &[String]) {
         die(&format!("{failed} of {} capsule paths failed under root {}", specs.len(), hex(&root)));
     }
     println!("verified {} capsule paths under root {}", specs.len(), hex(&root));
+    root
 }
 
 /// Re-check the trailer of the kernel, the check the bootloader repeats before the jump.
