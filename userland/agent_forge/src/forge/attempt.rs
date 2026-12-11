@@ -19,7 +19,6 @@
 //! the testers' extra tests, the reviewer, and the merge or the rewind.
 
 use std::fs;
-use std::time::Instant;
 
 use agent_graph::event::{Event, Why};
 use agent_graph::Role;
@@ -72,11 +71,9 @@ pub fn attempt<E: Engine>(
         return Ok(end);
     }
 
-    let since = Instant::now();
     let Step::Go((score, report)) = test(w, i, n, &wt, &writes, &after)? else {
         return Ok(Next::Ended);
     };
-    w.spent(i, n, 0, since)?;
     if w.over(i)? {
         return Ok(Next::Ended);
     }

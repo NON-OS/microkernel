@@ -20,6 +20,7 @@
 
 use std::fs;
 use std::path::Path;
+use std::time::Instant;
 
 use agent_graph::event::{Event, Verdict};
 use agent_graph::Role;
@@ -27,7 +28,7 @@ use agent_graph::Role;
 use super::error::ForgeError;
 use super::steps::{Step, Work};
 use crate::agents::{approves, edits, reviewer, tester};
-use crate::check::{command, failures, run_tests, Score};
+use crate::check::{failures, run_tests, Score};
 use crate::engine::Engine;
 use crate::jail::Boxed;
 use crate::tree::{unified, Change, Tree};
@@ -52,7 +53,9 @@ pub fn test<E: Engine>(
         .filter(|s| w.passing[*s] || task.proves.contains(&(*s as u16)))
         .map(|s| w.sealed[s].0.clone())
         .collect();
+    let since = Instant::now();
     let sealed = run_tests(&Boxed { stage: &stage, worktree: wt, writes, added: None }, &binding);
+    w.spent(i, n, 0, since)?;
     let mut added = Vec::new();
     if w.cfg.testers && sealed.iter().all(|o| o.passed) {
         let code: String = after
@@ -66,16 +69,20 @@ pub fn test<E: Engine>(
         let Step::Go(answer) = w.ask(i, n, Role::Tester, &messages)? else {
             return Ok(Step::Ended);
         };
-        let extra = edits(&answer)
-            .into_iter()
-            .find(|e| command(&e.path).is_some() && !e.path.contains('/'));
+        // The forge names the file: the name of a tester for it may be one its
+        // the runner of the language cannot load, which would fail a good change.
+        let ext = binding.first().and_then(|p| p.rsplit_once('.')).map_or("py", |(_, e)| e);
+        let name = format!("test_extra.{ext}");
+        let extra = edits(&answer).into_iter().find(|e| e.path.ends_with(&format!(".{ext}")));
         if let Some(extra) = extra {
             let dir =
                 w.dir.join("added").join(format!("{}-{n}", String::from_utf8_lossy(&task.id)));
             fs::create_dir_all(&dir)?;
-            fs::write(dir.join(&extra.path), &extra.content)?;
+            fs::write(dir.join(&name), &extra.content)?;
             let boxed = Boxed { stage: &stage, worktree: wt, writes, added: Some(&dir) };
-            added = run_tests(&boxed, &[format!("{ADDED}/{}", extra.path)]);
+            let since = Instant::now();
+            added = run_tests(&boxed, &[format!("{ADDED}/{name}")]);
+            w.spent(i, n, 0, since)?;
         }
     }
     let report = failures(&[sealed.as_slice(), added.as_slice()].concat());
