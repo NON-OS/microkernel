@@ -28,7 +28,7 @@ replies go to its own kernel reply endpoint, 0x1_0000_001C (port 5201).
 Every argument reaches an RPC host or a URL, so each op answers only its
 callers (settle_proto `callers`, v1.4.7), by which registry names the
 kernel-stamped sender owns: HEALTHCHECK anyone; BROADCAST payment and the
-wallet; CHANNEL_STATE, GAS, OPENED, PURCHASED, READ and INTENT those two, app.store,
+wallet; CHANNEL_STATE, GAS, OPENED, PURCHASED, HEAD, READ and INTENT those two, app.store,
 market.index and the installer; FETCH app.store and market.index; SETTLE
 the wallet and the installer.
 
@@ -100,6 +100,10 @@ id, into the service inbox of the meter (v1.4.15).
   Settlement (NoxWorkSettlement), the proof of a paid install. Like OPENED
   it is EAGAIN while the transaction is unmined and ENOENT if it reverted or
   emitted none.
+- HEAD (14): eth_blockNumber, then eth_getBlockByNumber for the block
+  HEAD_DEPTH below it, its number and hash. A block of another number is
+  EPROTO. The bond contract reads the same hash by blockhash(), so a host
+  that answered another one costs a registration that does not estimate.
 - FETCH: RELEASE fetches a release document (one schema 3 release in the
   index encoding, the plan) and holds it only if it decodes whole and
   keccak256 of its v3 signing form, recomputed from the decoded release, is
