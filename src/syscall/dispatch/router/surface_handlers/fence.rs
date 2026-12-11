@@ -32,7 +32,7 @@ pub(in super::super) fn do_fence_release(handle: u64) -> SyscallResult {
         return errno(ESRCH);
     };
     match release_fence(holder, handle) {
-        Ok(n) => SyscallResult::success_audited(i64::from(n)),
+        Ok(n) => SyscallResult::success(i64::from(n)),
         Err(e) => errno(map_err(e)),
     }
 }
@@ -47,7 +47,7 @@ pub(in super::super) fn do_fence_wait(sid: u64, seen: u64, timeout_ms: u64) -> S
     };
     let holder = crate::hardware::broker::holder_of(pid);
     match wait_fence(holder, pid, sid, seen, timeout_ms) {
-        Ok(n) => SyscallResult::success_audited(i64::from(n)),
+        Ok(n) => SyscallResult::success(i64::from(n)),
         Err(e) => errno(map_err(e)),
     }
 }

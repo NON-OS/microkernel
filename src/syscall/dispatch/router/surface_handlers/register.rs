@@ -53,7 +53,7 @@ pub(in super::super) fn do_register(desc_ptr: u64) -> SyscallResult {
             crate::kernel_core::process_spawn::capsule_spawn::launch_trace::on_surface(pid);
             log_display_mode(&desc);
             super::linux_window::note(pid, &desc);
-            SyscallResult::success_audited(sid as i64)
+            SyscallResult::success(sid as i64)
         }
         Err(e) => errno(map_err(e)),
     }

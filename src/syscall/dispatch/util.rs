@@ -23,7 +23,7 @@ use crate::syscall::SyscallResult;
 
 #[inline]
 pub fn errno(e: i32) -> SyscallResult {
-    SyscallResult { value: -(e as i64), capability_consumed: false, audit_required: true }
+    SyscallResult { value: -(e as i64), capability_consumed: false }
 }
 
 #[inline]

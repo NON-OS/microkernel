@@ -50,5 +50,5 @@ fn deliver(buf: u64, buffer: &[u8], len: u64) -> SyscallResult {
     if copy_to_user(buf, buffer).is_err() {
         return errno(14);
     }
-    SyscallResult { value: len as i64, capability_consumed: false, audit_required: false }
+    SyscallResult { value: len as i64, capability_consumed: false }
 }

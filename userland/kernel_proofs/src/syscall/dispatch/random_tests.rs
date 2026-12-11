@@ -70,7 +70,6 @@ fn an_unsigned_empty_word_draws_nothing() {
 fn draw(len: u64) -> Vec<u8> {
     let r = handle_crypto_random(BUF, len);
     assert_eq!(r.value, len as i64);
-    assert!(!r.audit_required);
     let mut out = user_written();
     assert_eq!(out.len(), 1);
     let (at, bytes) = out.remove(0);

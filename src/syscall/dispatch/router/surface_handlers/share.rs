@@ -50,10 +50,10 @@ pub(in super::super) fn do_share(sid: u64, target: u64, flags: u64) -> SyscallRe
     };
     // the process of the project: its handle, and no right recorded.
     let Some(target) = target else {
-        return SyscallResult::success_audited(handle as i64);
+        return SyscallResult::success(handle as i64);
     };
     match share_surface(pid, handle, target, write) {
-        Ok(h) => SyscallResult::success_audited(h as i64),
+        Ok(h) => SyscallResult::success(h as i64),
         Err(e) => errno(map_err(e)),
     }
 }
@@ -68,7 +68,7 @@ pub(in super::super) fn do_attach(handle: u64, out_desc_ptr: u64) -> SyscallResu
             if out_desc_ptr != 0 && write_user_value(out_desc_ptr, &desc).is_err() {
                 return errno(EFAULT);
             }
-            SyscallResult::success_audited(va as i64)
+            SyscallResult::success(va as i64)
         }
         Err(e) => errno(map_err(e)),
     }

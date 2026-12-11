@@ -49,5 +49,5 @@ pub(super) fn write_result(ptr: u64, bytes: &[u8]) -> SyscallResult {
     if copy_to_user(ptr, bytes).is_err() {
         return errno(14);
     }
-    SyscallResult { value: bytes.len() as i64, capability_consumed: false, audit_required: true }
+    SyscallResult { value: bytes.len() as i64, capability_consumed: false }
 }

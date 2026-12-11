@@ -76,7 +76,7 @@ pub(super) fn blit(
         (Some(top), _) => {
             let top = top as usize;
             if rect_y >= top {
-                return SyscallResult::success_audited(0);
+                return SyscallResult::success(0);
             }
             (rect_x, rect_y, rect_w, rect_h.min(top - rect_y))
         }
@@ -137,5 +137,5 @@ pub(super) fn blit(
         }
     }
     crate::security::workbench::ask::after_present(rect_y as u32, (rect_y + rect_h) as u32);
-    SyscallResult::success_audited(0)
+    SyscallResult::success(0)
 }

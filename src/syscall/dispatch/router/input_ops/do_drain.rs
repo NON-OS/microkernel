@@ -22,9 +22,7 @@ use crate::usercopy::{copy_to_user, validate_user_write};
 
 /// The fields of InputEvent fill its 32 bytes exactly: no padding byte is ever
 /// copied out to userland.
-const _: () = assert!(
-    core::mem::size_of::<InputEvent>() == 2 + 2 + 4 + 4 * 4 + 8
-);
+const _: () = assert!(core::mem::size_of::<InputEvent>() == 2 + 2 + 4 + 4 * 4 + 8);
 
 pub(super) fn do_drain(out_ptr: u64, max_events: u64) -> SyscallResult {
     if out_ptr == 0 || max_events == 0 {
@@ -42,7 +40,7 @@ pub(super) fn do_drain(out_ptr: u64, max_events: u64) -> SyscallResult {
     let mut scratch = [InputEvent::default(); MAX_DRAIN];
     let n = drain_input(&mut scratch[..cap]);
     if n == 0 {
-        return SyscallResult::success_audited(0);
+        return SyscallResult::success(0);
     }
     if option_env!("NONOS_FBCONSOLE").is_some() {
         crate::interrupts::timer::heartbeat::input_drain_blip();
@@ -65,5 +63,5 @@ pub(super) fn do_drain(out_ptr: u64, max_events: u64) -> SyscallResult {
         return errno(EFAULT);
     }
     crate::sys::bench::mark_once(&FIRST_INPUT_DRAIN, b"input_drain_first");
-    SyscallResult::success_audited(n as i64)
+    SyscallResult::success(n as i64)
 }

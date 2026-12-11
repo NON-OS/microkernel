@@ -25,21 +25,6 @@ theorem syscall_types_result_SyscallResult_success_never_fails (value : Std.I64)
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold syscall.types.result.SyscallResult.success; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
-/-- `success_audited` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem syscall_types_result_SyscallResult_success_audited_never_fails (value : Std.I64) :
-    syscall.types.result.SyscallResult.success_audited value ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold syscall.types.result.SyscallResult.success_audited; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [syscall.types.result.SyscallResult.success_audited, lift])
-  | no_sorry (unfold syscall.types.result.SyscallResult.success_audited; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold syscall.types.result.SyscallResult.success_audited; simp_all)
-  | no_sorry (unfold syscall.types.result.SyscallResult.success_audited; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold syscall.types.result.SyscallResult.success_audited; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold syscall.types.result.SyscallResult.success_audited; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-
 /-- `is_error` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -56,6 +41,5 @@ theorem syscall_types_result_SyscallResult_is_error_never_fails (self : syscall.
   | no_sorry (unfold syscall.types.result.SyscallResult.is_error; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModSyscallTypesResultRefinement.syscall_types_result_SyscallResult_success_never_fails
-#print axioms NonosExtraction.ModSyscallTypesResultRefinement.syscall_types_result_SyscallResult_success_audited_never_fails
 #print axioms NonosExtraction.ModSyscallTypesResultRefinement.syscall_types_result_SyscallResult_is_error_never_fails
 end NonosExtraction.ModSyscallTypesResultRefinement

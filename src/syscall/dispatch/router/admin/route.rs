@@ -47,5 +47,5 @@ pub(in crate::syscall::dispatch::router) fn handle(
         SyscallNumber::AdminPolicyPush => policy_push(a0, a1, a2, a3),
         _ => E_NOSYS,
     };
-    SyscallResult { value, capability_consumed: false, audit_required: true }
+    SyscallResult { value, capability_consumed: false }
 }

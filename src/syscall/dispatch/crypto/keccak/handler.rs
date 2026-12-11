@@ -49,5 +49,5 @@ pub fn handle_crypto_keccak256(data: u64, len: u64, out: u64, out_len: u64) -> S
     if copy_to_user(out, &digest).is_err() {
         return errno(14);
     }
-    SyscallResult { value: 32, capability_consumed: false, audit_required: true }
+    SyscallResult { value: 32, capability_consumed: false }
 }

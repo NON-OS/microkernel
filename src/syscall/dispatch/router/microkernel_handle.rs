@@ -29,5 +29,5 @@ pub(super) fn handle(
     a5: u64,
 ) -> SyscallResult {
     let value = dispatch_microkernel_syscall(nr as u64, a0, a1, a2, a3, a4, a5);
-    SyscallResult { value, capability_consumed: false, audit_required: true }
+    SyscallResult { value, capability_consumed: false }
 }

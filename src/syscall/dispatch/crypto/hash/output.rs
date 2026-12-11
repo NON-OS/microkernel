@@ -31,15 +31,11 @@ pub(super) fn write_or_truncate(digest: &[u8], out: u64, out_len: u64) -> Syscal
     if copy_to_user(out, digest).is_err() {
         return errno(14);
     }
-    SyscallResult { value: digest.len() as i64, capability_consumed: false, audit_required: true }
+    SyscallResult { value: digest.len() as i64, capability_consumed: false }
 }
 
 fn ok_truncated(digest: &[u8]) -> SyscallResult {
     let mut id_bytes = [0u8; 8];
     id_bytes.copy_from_slice(&digest[..8]);
-    SyscallResult {
-        value: u64::from_le_bytes(id_bytes) as i64,
-        capability_consumed: false,
-        audit_required: false,
-    }
+    SyscallResult { value: u64::from_le_bytes(id_bytes) as i64, capability_consumed: false }
 }

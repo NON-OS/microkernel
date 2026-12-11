@@ -55,7 +55,7 @@ pub(in super::super) fn do_vsync_wait(display: u64) -> SyscallResult {
         return errno(EINVAL);
     };
     match wait_for_vsync(display, pid) {
-        Ok(deadline) => SyscallResult::success_audited(deadline as i64),
+        Ok(deadline) => SyscallResult::success(deadline as i64),
         Err(e) => errno(map_err(e)),
     }
 }

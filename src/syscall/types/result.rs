@@ -14,29 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `SyscallResult`: a call value, or its errno, with whether it is
-//! audited.
+//! `SyscallResult`: a call value, or its errno.
 
 pub struct SyscallResult {
     pub value: i64,
     pub capability_consumed: bool,
-    pub audit_required: bool,
 }
 
 impl SyscallResult {
     #[inline]
     pub const fn success(value: i64) -> Self {
-        Self { value, capability_consumed: false, audit_required: false }
-    }
-
-    #[inline]
-    pub const fn success_audited(value: i64) -> Self {
-        Self { value, capability_consumed: false, audit_required: true }
+        Self { value, capability_consumed: false }
     }
 
     #[inline]
     pub const fn error(errno: i32) -> Self {
-        Self { value: -(errno as i64), capability_consumed: false, audit_required: true }
+        Self { value: -(errno as i64), capability_consumed: false }
     }
 
     #[inline]

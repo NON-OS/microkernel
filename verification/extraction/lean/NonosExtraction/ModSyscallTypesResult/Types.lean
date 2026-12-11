@@ -15,11 +15,10 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_types_result
 
 /-- [nonos_m_syscall_types_result::syscall::types::result::SyscallResult]
-    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 17:0-21:1
+    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 19:0-22:1
     Visibility: public -/
 structure syscall.types.result.SyscallResult where
   value : Std.I64
   capability_consumed : Bool
-  audit_required : Bool
 
 end nonos_m_syscall_types_result

@@ -71,5 +71,5 @@ fn handle_display_dimensions(
     if writes.iter().any(|&(at, v)| at != 0 && write_user_value(at, &v).is_err()) {
         return errno(EFAULT);
     }
-    SyscallResult::success_audited(0)
+    SyscallResult::success(0)
 }

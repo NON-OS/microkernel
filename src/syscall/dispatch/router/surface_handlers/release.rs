@@ -41,7 +41,7 @@ pub(in super::super) fn do_release(handle: u64) -> SyscallResult {
     // the project letting go takes back what it named.
     crate::kernel_core::surface_registry::share::owner_releases(pid, handle);
     match drop_attach(pid, handle) {
-        Ok(n) => SyscallResult::success_audited(n as i64),
+        Ok(n) => SyscallResult::success(n as i64),
         Err(e) => errno(map_err(e)),
     }
 }

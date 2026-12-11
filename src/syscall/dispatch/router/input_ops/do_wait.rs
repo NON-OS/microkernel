@@ -52,7 +52,7 @@ pub(super) fn do_wait(last_seq: u64, timeout_ms: u64, out_ptr: u64) -> SyscallRe
             if write_user_value(out_ptr, &seq).is_err() {
                 return errno(EFAULT);
             }
-            return SyscallResult::success_audited(0);
+            return SyscallResult::success(0);
         }
         let deadline = if timeout_ms == 0 {
             crate::time::timestamp_millis().saturating_add(DEFAULT_WAIT_MS)

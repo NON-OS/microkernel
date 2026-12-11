@@ -30,7 +30,11 @@ pub(super) fn read_array<const N: usize>(ptr: u64) -> Result<[u8; N], SyscallRes
     Ok(out)
 }
 
-pub(in crate::syscall::dispatch::crypto) fn read_vec(ptr: u64, len: u64, max: usize) -> Result<Vec<u8>, SyscallResult> {
+pub(in crate::syscall::dispatch::crypto) fn read_vec(
+    ptr: u64,
+    len: u64,
+    max: usize,
+) -> Result<Vec<u8>, SyscallResult> {
     if ptr == 0 || len == 0 || len as usize > max {
         return Err(errno(22));
     }
@@ -46,5 +50,5 @@ pub(in crate::syscall::dispatch::crypto) fn write(ptr: u64, bytes: &[u8]) -> Sys
     if copy_to_user(ptr, bytes).is_err() {
         return errno(14);
     }
-    SyscallResult { value: bytes.len() as i64, capability_consumed: false, audit_required: true }
+    SyscallResult { value: bytes.len() as i64, capability_consumed: false }
 }

@@ -16,37 +16,30 @@ set_option maxRecDepth 2048
 namespace nonos_m_syscall_types_result
 
 /-- [nonos_m_syscall_types_result::syscall::types::result::{nonos_m_syscall_types_result::syscall::types::result::SyscallResult}::success]:
-    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 25:4-27:5
+    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 26:4-28:5
     Visibility: public -/
 def syscall.types.result.SyscallResult.success
   (value : Std.I64) : Result syscall.types.result.SyscallResult := do
-  ok { value, capability_consumed := false, audit_required := false }
-
-/-- [nonos_m_syscall_types_result::syscall::types::result::{nonos_m_syscall_types_result::syscall::types::result::SyscallResult}::success_audited]:
-    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 30:4-32:5
-    Visibility: public -/
-def syscall.types.result.SyscallResult.success_audited
-  (value : Std.I64) : Result syscall.types.result.SyscallResult := do
-  ok { value, capability_consumed := false, audit_required := true }
+  ok { value, capability_consumed := false }
 
 /-- [nonos_m_syscall_types_result::syscall::types::result::{nonos_m_syscall_types_result::syscall::types::result::SyscallResult}::error]:
-    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 35:4-37:5
+    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 31:4-33:5
     Visibility: public -/
 def syscall.types.result.SyscallResult.error
   (errno : Std.I32) : Result syscall.types.result.SyscallResult := do
   let i ← lift (IScalar.cast .I64 errno)
   let i1 ← -. i
-  ok { value := i1, capability_consumed := false, audit_required := true }
+  ok { value := i1, capability_consumed := false }
 
 /-- [nonos_m_syscall_types_result::syscall::types::result::{nonos_m_syscall_types_result::syscall::types::result::SyscallResult}::is_error]:
-    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 40:4-42:5
+    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 36:4-38:5
     Visibility: public -/
 def syscall.types.result.SyscallResult.is_error
   (self : syscall.types.result.SyscallResult) : Result Bool := do
   ok (self.value < 0#i64)
 
 /-- [nonos_m_syscall_types_result::syscall::types::result::{nonos_m_syscall_types_result::syscall::types::result::SyscallResult}::errno]:
-    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 45:4-51:5
+    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 41:4-47:5
     Visibility: public -/
 def syscall.types.result.SyscallResult.errno
   (self : syscall.types.result.SyscallResult) : Result (Option Std.I32) := do
@@ -58,7 +51,7 @@ def syscall.types.result.SyscallResult.errno
   else ok none
 
 /-- [nonos_m_syscall_types_result::syscall::types::result::errno]:
-    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 55:0-57:1
+    Source: 'src/syscall/types/../../../../../../../src/syscall/types/result.rs', lines 51:0-53:1
     Visibility: public -/
 def syscall.types.result.errno
   (e : Std.I32) : Result syscall.types.result.SyscallResult := do
