@@ -119,6 +119,7 @@ fn a_tester_test_that_never_reaches_the_code_is_not_held_against_it() {
     assert!(unreached("E       NameError: name 'slugify' is not defined"));
     assert!(unreached("E   ModuleNotFoundError: No module named 'slugs'"));
     assert!(unreached("ERROR collecting added/test_extra.py"));
+    assert!(unreached("no tests ran in 0.00s"));
     assert!(!unreached("E       AssertionError: assert 'a-b' == 'ab'"));
     assert!(!unreached("FAIL - hello world\n  expected: [3]\n  actual:   []"));
 }

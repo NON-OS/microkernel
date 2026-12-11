@@ -57,6 +57,11 @@ testing (Q4_K_M, Q8_0 for Qwen3), through the server of llama.cpp.
   correct change. A tester test that never reaches the code, when the sealed tests already
   did, is now dropped as the mistake of the tester.
 
+- **bench6**, stopped at 3 of 5: in 05-fizzbuzz the file of the tester held no test
+  at all, pytest reported "no tests ran" as a failure, and the reviewer rejected a correct change
+  while saying it was correct. The file of a tester with no test is now dropped with the others that
+  never reach the code. (04-run-length was a model miss, as in bench2.)
+
 How often the test of a tester fails on a change whose sealed tests all pass is measured from the
 logs with `forge testers <runs>`. On the seven runs of bench3 it was 6 of 7 such attempts (85.7%),
 with Qwen3 1.7B as the tester: a weakness of the tester, published as it is, and the reason its

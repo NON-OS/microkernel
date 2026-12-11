@@ -66,9 +66,17 @@ fn tail(s: &str, n: usize) -> &str {
 }
 
 /// The failure is the test never reaching the code: a name it never
-/// imported, a module it named wrongly, or a file its runner could not load.
+/// imported, a module it named wrongly, a file its runner could not load, or
+/// a file with no test in it at all.
 pub fn unreached(output: &str) -> bool {
-    ["NameError", "ImportError", "ModuleNotFoundError", "ERROR collecting", "ReferenceError"]
-        .iter()
-        .any(|m| output.contains(m))
+    [
+        "NameError",
+        "ImportError",
+        "ModuleNotFoundError",
+        "ERROR collecting",
+        "ReferenceError",
+        "no tests ran",
+    ]
+    .iter()
+    .any(|m| output.contains(m))
 }
