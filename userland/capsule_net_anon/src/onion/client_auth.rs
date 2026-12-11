@@ -32,6 +32,7 @@ use alloc::vec::Vec;
 use nonos_aes::Ctr256Be;
 
 use crate::crypto::keccak::Shake256;
+pub(crate) use crate::crypto::wipe::wipe;
 use crate::directory::base64::decode;
 use crate::directory::lines::{arg, lines};
 
@@ -181,13 +182,4 @@ fn base32_key(text: &[u8]) -> Option<[u8; 32]> {
         return None;
     }
     Some(out)
-}
-
-pub(crate) fn wipe(bytes: &mut [u8]) {
-    for byte in bytes.iter_mut() {
-        /* SAFETY: eKisNonos <ekisanon@proton.me>. Client secrets and cookie keys, wiped
-         * with a store the optimiser may not remove. */
-        unsafe { core::ptr::write_volatile(byte, 0) };
-    }
-    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }

@@ -20,6 +20,7 @@
 //! ephemeral key it holds, so this file never sees a secret scalar.
 
 use crate::crypto::equal;
+use crate::crypto::wipe::wipe;
 use crate::crypto::keccak::{mac_sha3_256, Shake256};
 
 const PROTOID: &[u8] = b"tor-hs-ntor-curve25519-sha3-256-1";
@@ -107,13 +108,4 @@ pub fn rend_keys(
     let mut keys = [0u8; HOP_KEY_BYTES];
     kdf.squeeze(&mut keys);
     Some(keys)
-}
-
-fn wipe(bytes: &mut [u8]) {
-    for byte in bytes.iter_mut() {
-        /* SAFETY: eKisNonos <ekisanon@proton.me>. Handshake secrets, wiped with a store
-         * the optimiser may not remove. */
-        unsafe { core::ptr::write_volatile(byte, 0) };
-    }
-    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }

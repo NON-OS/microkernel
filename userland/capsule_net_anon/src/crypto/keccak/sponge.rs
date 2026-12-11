@@ -76,9 +76,12 @@ impl Drop for Sponge {
     fn drop(&mut self) {
         for lane in self.state.iter_mut() {
             /*
-             * SAFETY: eKisNonos <ekisanon@proton.me>. The state has absorbed key material
-             * (descriptor secrets, hs-ntor inputs), so it is wiped with a
-             * store the optimiser may not remove.
+             * SAFETY: `lane` comes from `iter_mut` over `self.state`, so it
+             * is a valid, aligned, exclusive `&mut u64` for this store, and
+             * `drop` holds `&mut self`, so nothing else reads the sponge.
+             * Volatile because the state has absorbed key material
+             * (descriptor secrets, hs-ntor inputs) and a plain store into a
+             * value being dropped may be removed.
              */
             unsafe { core::ptr::write_volatile(lane, 0) };
         }

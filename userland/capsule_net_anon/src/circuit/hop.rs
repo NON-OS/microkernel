@@ -89,11 +89,9 @@ impl Hop {
             RunningDigest::Sha3(forward_digest),
             RunningDigest::Sha3(backward_digest),
         );
-        for byte in forward_key.iter_mut().chain(backward_key.iter_mut()) {
-            /* SAFETY: eKisNonos <ekisanon@proton.me>. Copies of hop keys, now in the
-             * the schedule of cipher; the stack copies are wiped. */
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
+        // Copies of hop keys, now in the schedule of the cipher: the stack copies go.
+        crate::crypto::wipe::wipe(&mut forward_key);
+        crate::crypto::wipe::wipe(&mut backward_key);
         hop
     }
 

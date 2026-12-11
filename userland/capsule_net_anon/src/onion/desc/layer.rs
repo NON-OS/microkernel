@@ -27,6 +27,7 @@ extern crate alloc;
 use alloc::vec::Vec;
 
 use crate::crypto::equal;
+use crate::crypto::wipe::wipe;
 use crate::crypto::keccak::{sha3_256_parts, Shake256};
 use nonos_aes::Ctr256Be;
 
@@ -72,13 +73,4 @@ pub fn open(blob: &[u8], secret: &[u8], subcredential: &[u8; 32], revision: u64,
         plain.truncate(end);
     }
     (!plain.is_empty()).then_some(plain)
-}
-
-fn wipe(bytes: &mut [u8]) {
-    for byte in bytes.iter_mut() {
-        /* SAFETY: eKisNonos <ekisanon@proton.me>. Layer keys, wiped with a store the
-         * optimiser may not remove. */
-        unsafe { core::ptr::write_volatile(byte, 0) };
-    }
-    core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }

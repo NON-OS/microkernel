@@ -40,8 +40,10 @@ pub struct Sha1 {
 impl Drop for Sha1 {
     fn drop(&mut self) {
         for word in self.state.iter_mut() {
-            /* SAFETY: eKisNonos <ekisanon@proton.me>. A live field of a value being
-             * dropped; the volatile store keeps the wipe. */
+            /* SAFETY: `word` comes from `iter_mut` over `self.state`, so it
+             * is a valid, aligned, exclusive `&mut u32`, and `drop` holds
+             * `&mut self`. Volatile because the state is seeded with key
+             * material and a plain store into a dropped value may be removed. */
             unsafe { core::ptr::write_volatile(word, 0) };
         }
         crate::crypto::wipe::wipe(&mut self.block);

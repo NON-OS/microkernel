@@ -72,13 +72,7 @@ pub fn x25519(secret: &[u8; SCALAR_BYTES], peer: &[u8; POINT_BYTES]) -> Result<[
 
 impl Drop for Ephemeral {
     fn drop(&mut self) {
-        for byte in self.secret.iter_mut() {
-            /*
-             * SAFETY: eKisNonos <ekisanon@proton.me>. The scalar must be gone when the hop
-             * is, and a plain store into a value being dropped is removable.
-             */
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
-        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
+        // The scalar must be gone when the hop is.
+        super::wipe::wipe(&mut self.secret);
     }
 }
