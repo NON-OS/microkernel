@@ -17,8 +17,9 @@
 //! What fails a package before any of it is written: a member name that is
 //! malformed or the personality (member/name.rs), one that takes the
 //! place of the files of the image (member/image.rs), or a path another
-//! installed package holds (member/conflict.rs). Said with the member and
-//! the reason; the install fails as Refused and nothing of it lands.
+//! installed package holds (member/conflict.rs), or a piece of a larger file
+//! where pieces are not declared (all.rs). Said with the member and the
+//! reason; the install fails as Refused and nothing of it lands.
 
 use alloc::format;
 use alloc::vec::Vec;
@@ -33,9 +34,16 @@ use super::super::Why;
 use super::image::IMAGE_FILES;
 use crate::linux::file::visible;
 
-pub(super) fn check(entries: &[Entry], pkg: &str) -> Result<(), Why> {
+pub(super) fn check(entries: &[Entry], pkg: &str, pieces: bool) -> Result<(), Why> {
     let mut mine: Vec<Vec<u8>> = Vec::new();
     for e in entries {
+        if super::super::member::piece::undeclared(e.piece, pieces) {
+            return refuse(
+                pkg,
+                &e.name,
+                "a piece of a larger file, which only an image declaring pieces carries",
+            );
+        }
         let target = match &e.kind {
             Kind::Hardlink(to) => Some(to.as_slice()),
             _ => None,

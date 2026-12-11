@@ -15,7 +15,7 @@ use nonos_libc::mk_debug;
 use super::super::auth::Verified;
 use super::super::http::reach::reachable;
 use super::super::mirror::parse;
-use super::super::place::all::unpack;
+use super::super::place::all::unpack_member;
 use super::super::{timing, Why};
 use super::fetch::{self, Mirror};
 use super::member::{carries_program, fits};
@@ -91,7 +91,8 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
             false => String::from_utf8_lossy(member.name).into_owned(),
         };
         let files = Verified::checked(tar);
-        timing::placing(|| unpack(&files, &name, chosen, false))?;
+        let pieces = head.version == nonos_app_image::VERSION_PIECES;
+        timing::placing(|| unpack_member(&files, &name, chosen, pieces))?;
         names.push(name);
     }
     super::super::record::closure::keep(pkg, &names)?;

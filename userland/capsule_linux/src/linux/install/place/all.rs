@@ -36,8 +36,30 @@ use crate::linux::file::visible;
 /// is taken out again and the install fails as `Partial`. Its program is
 /// recorded only once every file is in.
 pub fn unpack(files: &Verified, name: &str, chosen: bool, merged: bool) -> Result<usize, Why> {
+    place(files, name, chosen, merged, false)
+}
+
+/// An image member, whose files may carry pieces of larger files when the
+/// image declares them (nonos_app_image VERSION_PIECES); any other
+/// the piece record of the package fails it (check.rs).
+pub fn unpack_member(
+    files: &Verified,
+    name: &str,
+    chosen: bool,
+    pieces: bool,
+) -> Result<usize, Why> {
+    place(files, name, chosen, false, pieces)
+}
+
+fn place(
+    files: &Verified,
+    name: &str,
+    chosen: bool,
+    merged: bool,
+    pieces: bool,
+) -> Result<usize, Why> {
     let archive = walk(files.files());
-    super::check::check(&archive.entries, name)?;
+    super::check::check(&archive.entries, name, pieces)?;
     let put = super::packed::place(&archive.entries, name, chosen && held())?;
     let (landed, failed) = (put.landed, put.failed);
     let mut links: Vec<(Vec<u8>, Vec<u8>)> = Vec::new();

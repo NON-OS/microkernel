@@ -18,7 +18,9 @@
 //! the first is named by its path, a `..` component and its number, which
 //! no member may name (name.rs): so the first piece holds the path against
 //! every other file, and each later piece is held once, by the package
-//! that placed it, and taken out with it.
+//! that placed it, and taken out with it. A piece is placed only from an
+//! image that declares pieces (nonos_app_image VERSION_PIECES): any other
+//! package carrying the record is refused, never placed as a file.
 
 use alloc::string::String;
 use alloc::vec::Vec;
@@ -30,4 +32,9 @@ pub fn recorded(at: &[u8], piece: Option<Piece>) -> Vec<u8> {
         Some(p) => alloc::format!("{}/../{}", String::from_utf8_lossy(at), p.number).into_bytes(),
         None => at.to_vec(),
     }
+}
+
+/// Whether the piece record of a file fails its package: one where none are declared.
+pub fn undeclared(piece: Option<Piece>, declared: bool) -> bool {
+    piece.is_some() && !declared
 }

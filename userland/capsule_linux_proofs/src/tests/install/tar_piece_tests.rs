@@ -21,7 +21,7 @@
 
 use nonos_linux_pack::Piece;
 
-use crate::install::member::piece::recorded;
+use crate::install::member::piece::{recorded, undeclared};
 use crate::install::tar::{walk, Kind};
 use crate::install::tar_piece::piece;
 
@@ -100,4 +100,12 @@ fn the_first_piece_holds_the_path_and_each_later_one_a_name_no_member_has() {
     assert_eq!(recorded(b"/usr/lib/libLLVM.so", p(2)), b"/usr/lib/libLLVM.so/../2");
     let refused = crate::install::member::name::member_refused(b"usr/lib/libLLVM.so/../2");
     assert!(refused.is_some(), "no member names a later piece's record");
+}
+
+#[test]
+fn a_piece_is_placed_only_where_the_image_declares_pieces() {
+    let p = Some(Piece { number: 0, count: 2, at: 0, whole: 8192, id: id() });
+    assert!(undeclared(p, false), "an apk, or a version 1 image's member");
+    assert!(!undeclared(p, true));
+    assert!(!undeclared(None, false));
 }
