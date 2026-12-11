@@ -211,7 +211,6 @@ bare 2 src/arch/x86_64/cpu/msr_core.rs
 bare 1 src/arch/x86_64/cpu/state_init.rs
 bare 3 src/arch/x86_64/cpu/tsc.rs
 bare 5 src/arch/x86_64/diag/user_proof/page_walk.rs
-bare 7 src/arch/x86_64/gdt/fs_gs.rs
 bare 2 src/arch/x86_64/gdt/ops_init.rs
 bare 4 src/arch/x86_64/gdt/ops_stack.rs
 bare 1 src/arch/x86_64/gdt/percpu_load.rs
