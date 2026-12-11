@@ -654,8 +654,8 @@ def sysMkAcpiMeasured : Nat := 1414349133 -- MAMT
 def sysMkAcpiLoaded : Nat := 1145848141 -- MALD
 def sysMkAcpiThermalLimit : Nat := 1280590157 -- MATL
 
-/-- Syscalls in the ABI: 207; claimed by the table: 207. -/
-def abiCount : Nat := 207
-def claimedCount : Nat := 207
+/-- Syscalls in the ABI: 208; claimed by the table: 208. -/
+def abiCount : Nat := 208
+def claimedCount : Nat := 208
 
 end Formal.Data

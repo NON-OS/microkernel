@@ -44,13 +44,16 @@ fn a_right_code_is_not_a_miss_and_the_count_never_wraps() {
 
 #[test]
 fn a_wrong_code_is_counted_and_a_closed_boot_arms_nothing() {
-    let pending = include_str!("../../../../src/security/dev_roots/pending.rs");
-    let at = |s: &str| pending.find(s).unwrap_or(usize::MAX);
-    let count = at("self.misses = counted(self.misses, correct);");
-    assert!(at("let correct = self.challenge == answer;") < count);
-    assert!(at("self.misses = counted(") < at("self.live = false;"));
+    // The rule (pending_rule.rs, extracted and proved) takes the root only
+    // on the right code; consent.rs counts each answer to an armed code
+    // under the same lock, a miss being an answer that brought no root.
     let consent = include_str!("../../../../src/security/dev_roots/consent.rs");
     let at = |s: &str| consent.find(s).unwrap_or(usize::MAX);
+    let lock = at("let mut pending = PENDING.lock();\n    let armed = pending.live;");
+    let redeem = at("let root = pending.redeem(answer);");
+    let count = at("pending.misses = counted(pending.misses, root.is_some());");
+    assert!(lock < redeem && redeem < count && count < usize::MAX);
+    assert!(at("if armed {") < count);
     assert!(at("if !open(pending.misses) {") < at("random_u32_secure()"));
     assert!(at("return Err(EnrolError::Closed);") < at("pending.arm(root, challenge);"));
 }

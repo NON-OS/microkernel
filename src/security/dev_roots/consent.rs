@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::error::EnrolError;
-use super::misses::open;
+use super::misses::{counted, open};
 use super::pending::PENDING;
 
 /// Six digits, so it is short enough to read off a screen and retype without
@@ -68,5 +68,13 @@ pub(super) fn arm_challenge(root: [u8; 32]) -> Result<u32, EnrolError> {
 
 /// Complete an enrolment if `answer` matches the displayed code.
 pub(super) fn redeem(answer: u32) -> Option<[u8; 32]> {
-    PENDING.lock().redeem(answer)
+    let mut pending = PENDING.lock();
+    let armed = pending.live;
+    let root = pending.redeem(answer);
+    // An answer to an armed code is right exactly when a root comes back;
+    // a wrong one counts toward closing enrolment (misses.rs).
+    if armed {
+        pending.misses = counted(pending.misses, root.is_some());
+    }
+    root
 }

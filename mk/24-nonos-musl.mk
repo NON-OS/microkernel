@@ -10,3 +10,11 @@ $(NONOS_MUSL_CC): userland/nonos_musl/build.sh userland/nonos_musl/nonos-cc.in \
 		$(wildcard userland/nonos_musl/overlay/*/* userland/nonos_musl/overlay/*/*/* \
 			userland/nonos_musl/overlay/*/*/*/*)
 	userland/nonos_musl/build.sh $(NONOS_MUSL_DIR)
+
+# The same library for another machine (aarch64), into a directory of its
+# own: target/nonos_musl-<arch>. The capsules built for that machine name its
+# nonos-cc, so the C library is still built here and nowhere else.
+target/nonos_musl-%/nonos-cc: userland/nonos_musl/build.sh userland/nonos_musl/nonos-cc.in \
+		$(wildcard userland/nonos_musl/overlay/*/* userland/nonos_musl/overlay/*/*/* \
+			userland/nonos_musl/overlay/*/*/*/*)
+	userland/nonos_musl/build.sh target/nonos_musl-$* $*
