@@ -47,7 +47,7 @@ impl Frame {
     }
 
     fn write(&self, offset: u64, value: u32) {
-        // SAFETY: as `read`.
+        // SAFETY: the same reasons as `read`.
         unsafe { write_volatile(mapped::<u32>(self.va, offset), value) };
     }
 

@@ -129,7 +129,7 @@ fn l3_for(offset: u64) -> Result<&'static mut PageTable, ThreadStackError> {
             let pa = zeroed_frame()?;
             // The zeroed table is visible to the walker before the entry
             // that points at it.
-            // SAFETY: a barrier.
+            // SAFETY: DSB ISHST only waits for earlier stores; it writes nothing.
             unsafe { core::arch::asm!("dsb ishst", options(nostack, preserves_flags)) };
             l2.set_table(index, pa);
             pa
@@ -170,7 +170,8 @@ pub fn alloc_thread_stack() -> Result<u64, ThreadStackError> {
     }
     // The stack zeroed pages and their entries are visible before anything
     // runs on it. The entries were empty, so no TLB holds them.
-    // SAFETY: barriers.
+    // SAFETY: DSB ISHST and ISB only wait for stores and resynchronize the
+    // instruction stream; they write nothing.
     unsafe { core::arch::asm!("dsb ishst", "isb", options(nostack, preserves_flags)) };
     slots.set(slot, true);
     Ok(base + STACK_SIZE)

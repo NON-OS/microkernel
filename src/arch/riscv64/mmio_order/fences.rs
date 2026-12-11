@@ -29,7 +29,7 @@ pub(crate) fn fence_writes() {
 /// Every earlier read, from memory or a device, before every later one.
 #[inline(always)]
 pub(crate) fn fence_reads() {
-    // SAFETY: as above.
+    // SAFETY: the same reasons as the block above.
     unsafe { core::arch::asm!("fence ir, ir", options(nostack, preserves_flags)) };
     compiler_fence(Ordering::Acquire);
 }
@@ -38,6 +38,6 @@ pub(crate) fn fence_reads() {
 #[inline(always)]
 pub(crate) fn fence_full() {
     compiler_fence(Ordering::SeqCst);
-    // SAFETY: as above.
+    // SAFETY: the same reasons as the block above.
     unsafe { core::arch::asm!("fence iorw, iorw", options(nostack, preserves_flags)) };
 }

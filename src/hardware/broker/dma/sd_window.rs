@@ -42,7 +42,7 @@ impl Window for Regs {
         if off >= self.span {
             return false;
         }
-        // SAFETY: as for `read8`.
+        // SAFETY: the same window and bounds as for `read8`.
         unsafe { core::ptr::write_volatile((self.va + off) as *mut u8, v) };
         true
     }

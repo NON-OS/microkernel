@@ -108,7 +108,9 @@ impl BootHandoffV1 {
             return None;
         }
 
-        // SAFETY: len validated above
+        // SAFETY: the loop above read every byte of [ptr, ptr + len) through
+        // this fn contract (mapped and valid for the string), and found no
+        // NUL before len.
         let slice = unsafe { core::slice::from_raw_parts(ptr, len) };
         core::str::from_utf8(slice).ok()
     }

@@ -44,7 +44,7 @@ impl Regs {
     }
 
     pub(super) fn write32(self, offset: u64, value: u32) {
-        // SAFETY: as `read32`.
+        // SAFETY: the same reasons as `read32`.
         unsafe { write_volatile(device::<u32>(self.0, offset), value) }
     }
 
@@ -54,7 +54,7 @@ impl Regs {
     }
 
     pub(super) fn write64(self, offset: u64, value: u64) {
-        // SAFETY: as `read64`.
+        // SAFETY: the same reasons as `read64`.
         unsafe { write_volatile(device::<u64>(self.0, offset), value) }
     }
 

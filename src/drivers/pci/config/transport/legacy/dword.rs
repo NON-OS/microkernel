@@ -42,7 +42,7 @@ pub(super) fn read(bus: u8, device: u8, function: u8, offset: u16) -> Option<u32
 pub(super) fn write(bus: u8, device: u8, function: u8, offset: u16, value: u32) -> Option<()> {
     let addr = config_address(bus, device, function, offset)?;
     let _guard = PORT_LOCK.lock();
-    // SAFETY: as for `read`.
+    // SAFETY: the same window and bounds as for `read`.
     unsafe {
         outl(PCI_CONFIG_ADDRESS, addr);
         outl(PCI_CONFIG_DATA, value);

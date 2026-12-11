@@ -40,7 +40,7 @@ impl Regs {
     }
 
     pub(super) fn write32(&self, offset: u64, value: u32) {
-        // SAFETY: as for `read32`.
+        // SAFETY: the same window and bounds as for `read32`.
         unsafe { write_volatile(mapped::<u32>(self.va, offset), value) }
     }
 

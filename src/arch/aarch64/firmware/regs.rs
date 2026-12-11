@@ -51,7 +51,7 @@ pub(super) fn send(regs: u64, message: u32) -> bool {
     if !wait(|| read(regs, WRITE_STATUS) & FULL == 0) {
         return false;
     }
-    // SAFETY: as for `read`.
+    // SAFETY: the same window and bounds as for `read`.
     unsafe { core::ptr::write_volatile(mapped::<u32>(regs, WRITE), message) };
     true
 }

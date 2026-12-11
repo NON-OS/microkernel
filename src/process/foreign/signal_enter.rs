@@ -33,7 +33,7 @@ pub(super) fn deliver(pid: u32, ctx: SavedUser) -> ! {
 /// As `deliver`, leaving the handler.
 pub(super) fn sigreturn(pid: u32, ctx: SavedUser) -> ! {
     leave_fpu(pid);
-    // SAFETY: as in `deliver`.
+    // SAFETY: the same reasons as in `deliver`.
     unsafe { resume(ctx, tls_of(pid)) }
 }
 

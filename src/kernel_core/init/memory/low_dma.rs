@@ -44,7 +44,7 @@ pub(super) fn find_low_dma_region(handoff: &BootHandoffV1) -> (u64, usize) {
         low_usable,
         crate::hardware::broker::dma::pool::sizing::LOW32_MAX_PAGES_TRACKED,
     );
-    // SAFETY: as above.
+    // SAFETY: the same reasons as the block above.
     unsafe {
         for (start, end) in handoff.mmap.usable_regions() {
             let (base, pages) = low_window(start, end);

@@ -42,7 +42,7 @@ pub fn start() -> Result<u32, &'static [u8]> {
     // other: the count of the frame, read between two of those of this CPU, lies
     // between them. Each read completes before the next starts.
     let before = current_count();
-    // SAFETY: barriers only.
+    // SAFETY: ISB only resynchronizes the instruction stream; it writes nothing.
     unsafe { asm!("isb", options(nostack)) };
     let seen = frame.count();
     // SAFETY: DSB and ISB only wait for earlier accesses and resynchronize the instruction stream;

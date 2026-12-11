@@ -61,7 +61,7 @@ fn platform_bit(rec: &crate::hardware::broker::DeviceRecord) -> Option<bool> {
         // against its size above) and inside the one uncached page just mapped,
         // which is unmapped once this returns and used by nothing else.
         let read = |r: u64| unsafe { core::ptr::read_volatile(reg(r)) };
-        // SAFETY: as above.
+        // SAFETY: the same reasons as the block above.
         let write = |r: u64, v: u32| unsafe { core::ptr::write_volatile(reg(r), v) };
         access_platform(read, write)
     })

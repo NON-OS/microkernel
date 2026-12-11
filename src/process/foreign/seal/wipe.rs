@@ -26,7 +26,7 @@ use super::sealed::Sealed;
 fn clear(hist: &mut [u32], salt: &mut [u64; 4], diag: &mut [u8; 32]) {
     // SAFETY: each is a valid, aligned element of a slice borrowed mutably.
     hist.iter_mut().for_each(|h| unsafe { write_volatile(h, 0) });
-    // SAFETY: as above.
+    // SAFETY: the same reasons as the block above.
     salt.iter_mut().for_each(|s| unsafe { write_volatile(s, 0) });
     wipe_bytes(diag);
 }

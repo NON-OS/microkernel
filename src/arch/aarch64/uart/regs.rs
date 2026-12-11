@@ -44,7 +44,7 @@ impl Regs {
     }
 
     pub(crate) fn write(&self, reg: u64, value: u32) {
-        // SAFETY: as for `read`.
+        // SAFETY: the same window and bounds as for `read`.
         unsafe {
             match self.width {
                 4 => write_volatile(self.at::<u32>(reg), value),

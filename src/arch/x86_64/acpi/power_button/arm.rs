@@ -66,7 +66,7 @@ pub fn arm(sci_irq: u8, held: bool) {
             },
         }
     }
-    // SAFETY: as above.
+    // SAFETY: the same reasons as the block above.
     let back = unsafe { inw(en_a) };
     Line::new().str(b"[ACPI] power button: SCI line masked, PM1_EN=").hex(u64::from(back)).end();
 }

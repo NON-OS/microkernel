@@ -42,7 +42,7 @@ impl MemoryMap {
 
     /// Usable regions as `[start, end)`; a region whose end does not fit a
     /// u64 ends at the top.
-    // SAFETY: as `entries`.
+    // SAFETY: the same reasons as `entries`.
     pub unsafe fn usable_regions(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
         // SAFETY: entries' contract, which is this fn.
         unsafe {
@@ -53,7 +53,7 @@ impl MemoryMap {
         }
     }
 
-    // SAFETY: as `entries`.
+    // SAFETY: the same reasons as `entries`.
     pub unsafe fn total_usable_memory(&self) -> u64 {
         // SAFETY: entries' contract, which is this fn.
         unsafe {

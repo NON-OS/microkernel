@@ -33,7 +33,7 @@ impl Pl011 {
     }
 
     pub(super) fn write_reg(&self, offset: u64, value: u32) {
-        // SAFETY: as for `read_reg`.
+        // SAFETY: the same window and bounds as for `read_reg`.
         unsafe { write_volatile(device::<u32>(self.base, offset), value) }
     }
 }

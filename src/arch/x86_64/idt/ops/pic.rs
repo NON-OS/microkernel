@@ -57,7 +57,8 @@ pub fn disable_pic() {
 }
 
 pub fn set_pic_masks(mask1: u8, mask2: u8) {
-    // SAFETY: Setting PIC masks.
+    // SAFETY: OCW1 writes to the 8259 data ports set which lines are masked;
+    // every PIC vector has a gate, and port I/O touches no memory.
     unsafe {
         outb(PIC1_DATA, mask1);
         outb(PIC2_DATA, mask2);
@@ -65,6 +66,6 @@ pub fn set_pic_masks(mask1: u8, mask2: u8) {
 }
 
 pub fn get_pic_masks() -> (u8, u8) {
-    // SAFETY: Reading PIC masks.
+    // SAFETY: reading the 8259 data ports returns the masks; no effect.
     unsafe { (inb(PIC1_DATA), inb(PIC2_DATA)) }
 }

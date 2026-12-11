@@ -51,7 +51,7 @@ pub fn make_block_uncached(pa: u64) -> Result<(), &'static str> {
     tlb::flush_tlb_page(direct);
     high.set_block(l2, pa, &UNCACHED);
     tlb::flush_tlb_page(direct);
-    // SAFETY: as above.
+    // SAFETY: the same reasons as the block above.
     if let Some(low) = unsafe { existing_l2_for(pa, Half::Identity) } {
         if low.block_address(l2) == Some(pa) {
             low.clear_entry(l2);

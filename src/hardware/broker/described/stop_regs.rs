@@ -28,7 +28,7 @@ fn read(at: u64) -> u32 {
 }
 
 fn write(at: u64, value: u32) {
-    // SAFETY: as for `read`.
+    // SAFETY: the same window and bounds as for `read`.
     unsafe { core::ptr::write_volatile(at as *mut u32, value) }
 }
 

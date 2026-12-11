@@ -57,7 +57,7 @@ pub(super) fn enable_fp_simd() {
     if !has_feature(CpuFeature::Sve) {
         return;
     }
-    // SAFETY: as above.
+    // SAFETY: the same reasons as the block above.
     unsafe {
         asm!(
             "mrs {tmp}, cpacr_el1",

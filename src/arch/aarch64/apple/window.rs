@@ -44,7 +44,7 @@ impl Regs for Window {
     }
 
     fn write(&self, offset: u32, value: u32) {
-        // SAFETY: as for `read`.
+        // SAFETY: the same window and bounds as for `read`.
         unsafe { write_volatile(device::<u32>(self.base, u64::from(offset)), value) }
     }
 }

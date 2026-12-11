@@ -91,7 +91,7 @@ impl RegisterBus for PortBus {
 
     fn write_mem(&mut self, phys: u64, bits: u8, value: u64) -> bool {
         Self::with_mapped(phys, bits, |va| {
-            // SAFETY: as for `read_mem`.
+            // SAFETY: the same window and bounds as for `read_mem`.
             unsafe {
                 match bits {
                     8 => core::ptr::write_volatile(va as *mut u8, value as u8),
