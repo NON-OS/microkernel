@@ -86,6 +86,45 @@ fn container(reference: &str, vols: &[Vol], free: u64) -> Value {
     Value::Dictionary(c)
 }
 
+/// `diskutil apfs listVolumeGroups -plist` for `vols`: each volume with a
+/// group under it, its first role as its Role.
+pub fn volume_groups(vols: &[Vol]) -> Vec<u8> {
+    let mut refs: Vec<String> = Vec::new();
+    for r in vols.iter().map(|v| container_of(v.0)) {
+        if !refs.contains(&r) {
+            refs.push(r);
+        }
+    }
+    let containers = refs.iter().map(|r| {
+        let mut ids: Vec<&str> = Vec::new();
+        for g in vols.iter().filter(|v| container_of(v.0) == *r).filter_map(|v| v.3) {
+            if !ids.contains(&g) {
+                ids.push(g);
+            }
+        }
+        let groups = ids.iter().map(|g| {
+            let members = vols.iter().filter(|v| v.3 == Some(g)).map(|v| {
+                let mut m = Dictionary::new();
+                m.insert("DeviceIdentifier".into(), v.0.into());
+                m.insert("DiskUUID".into(), uuid_of(v.0).into());
+                m.insert("Role".into(), v.2.first().copied().unwrap_or("").into());
+                Value::Dictionary(m)
+            });
+            let mut d = Dictionary::new();
+            d.insert("APFSVolumeGroupUUID".into(), (*g).into());
+            d.insert("Volumes".into(), Value::Array(members.collect()));
+            Value::Dictionary(d)
+        });
+        let mut c = Dictionary::new();
+        c.insert("ContainerReference".into(), r.as_str().into());
+        c.insert("VolumeGroups".into(), Value::Array(groups.collect()));
+        Value::Dictionary(c)
+    });
+    let mut top = Dictionary::new();
+    top.insert("Containers".into(), Value::Array(containers.collect()));
+    xml(Value::Dictionary(top))
+}
+
 pub fn info_of(v: &Vol) -> Vec<u8> {
     let mut d = Dictionary::new();
     d.insert("DeviceIdentifier".into(), v.0.into());
@@ -121,6 +160,9 @@ pub struct Recorded {
     pub add_fails: Option<bool>,
     /// Unlocking brings up another volume under the device of the data volume.
     pub unlock_swaps: bool,
+    /// `diskutil info -plist /` as recorded on a machine, in place of the
+    /// built snapshot.
+    pub root: Option<Vec<u8>>,
     pub logged: Vec<String>,
 }
 
@@ -138,10 +180,50 @@ impl Recorded {
             fail_writes: false,
             add_fails: None,
             unlock_swaps: false,
+            root: None,
             logged: Vec::new(),
         }
     }
 }
+
+impl Recorded {
+    /// The slice after disk3 highest, where addVolume puts a new volume.
+    fn next_slice(&self) -> &'static str {
+        let slice = |d: &str| d.strip_prefix("disk3s").and_then(|n| n.parse::<u32>().ok());
+        let n = self.vols.iter().filter_map(|v| slice(v.0)).max().unwrap_or(0) + 1;
+        Box::leak(format!("disk3s{n}").into_boxed_str())
+    }
+
+    /// The M5 of the owner, from its recorded diskutil output (fixtures/m5): every
+    /// volume of `apfs list` with its group from `listVolumeGroups`, and the
+    /// recorded root. UUIDs in the recordings are stable fakes.
+    pub fn m5() -> Self {
+        let leak = |s: &str| -> &'static str { Box::leak(s.to_owned().into_boxed_str()) };
+        let list = crate::apfs::containers(M5_APFS_LIST).unwrap();
+        let groups = crate::apfs::members(M5_GROUPS).unwrap();
+        let vols: Vec<Vol> = list
+            .iter()
+            .flat_map(|c| &c.volumes)
+            .map(|v| {
+                let roles: Vec<&'static str> = v.roles.iter().map(|r| leak(r)).collect();
+                let group = groups.iter().find(|m| m.device == v.device).map(|m| leak(&m.group));
+                let roles: &'static [&'static str] = Box::leak(roles.into_boxed_slice());
+                (leak(&v.device), leak(&v.name), roles, group, None)
+            })
+            .collect();
+        let free = list.iter().find(|c| c.reference == "disk3").unwrap().free;
+        let mut mac = Recorded::new(&vols, free, true);
+        mac.root = Some(M5_ROOT.to_vec());
+        mac
+    }
+}
+
+pub const M5_APFS_LIST: &[u8] = include_bytes!("fixtures/m5/apfs-list.plist");
+pub const M5_GROUPS: &[u8] = include_bytes!("fixtures/m5/apfs-volume-groups.plist");
+pub const M5_ROOT: &[u8] = include_bytes!("fixtures/m5/info-root.plist");
+pub const M5_DISKS: &[u8] = include_bytes!("fixtures/m5/disk-list.plist");
+/// the volume group of macOS on the M5 of the owner, as recorded.
+pub const M5_GROUP: &str = "00000000-0000-4000-8000-000000000004";
 
 impl Mac for Recorded {
     fn run(&mut self, prog: &str, args: &[&str]) -> Ran {
@@ -149,6 +231,7 @@ impl Mac for Recorded {
         let out = match (prog, args) {
             // macOS 11 and later: the root is the System volume sealed
             // snapshot, here with no group of its own.
+            ("diskutil", ["info", "-plist", "/"]) if self.root.is_some() => self.root.clone(),
             ("diskutil", ["info", "-plist", "/"]) => {
                 Some(info_of(&("disk3s3s1", "Macintosh HD", &[], None, Some("/"))))
             }
@@ -156,16 +239,19 @@ impl Mac for Recorded {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
             }
             ("diskutil", ["apfs", "list", "-plist"]) => Some(apfs_list(&self.vols, self.free)),
+            ("diskutil", ["apfs", "listVolumeGroups", "-plist"]) => Some(volume_groups(&self.vols)),
             ("diskutil", ["apfs", "addVolume", "disk3", "APFS", "NONOS"])
                 if self.add_fails.is_some() =>
             {
                 if self.add_fails == Some(true) {
-                    self.vols.push(("disk3s7", "NONOS", &[], None, Some("/Volumes/NONOS")));
+                    let dev = self.next_slice();
+                    self.vols.push((dev, "NONOS", &[], None, Some("/Volumes/NONOS")));
                 }
                 None
             }
             ("diskutil", ["apfs", "addVolume", "disk3", "APFS", "NONOS"]) => {
-                self.vols.push(("disk3s7", "NONOS", &[], None, Some("/Volumes/NONOS")));
+                let dev = self.next_slice();
+                self.vols.push((dev, "NONOS", &[], None, Some("/Volumes/NONOS")));
                 if self.tamper {
                     self.vols[0].1 = "Macintosh HD - Data 1";
                 }

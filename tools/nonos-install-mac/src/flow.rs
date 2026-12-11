@@ -5,7 +5,7 @@
 //! NONOS volumes. The default macOS group is read from the running system
 //! every time and never named by any command run.
 
-use crate::apfs::{containers, info, Container, Info};
+use crate::apfs::{containers, info, members, Container, Info, Member};
 use crate::guard::{plan_add, Refusal, VOLUME_NAME};
 use crate::mac::Mac;
 use crate::record::{parse, render, Record};
@@ -79,19 +79,32 @@ pub(crate) fn list<M: Mac>(mac: &mut M, when: &str) -> Result<Vec<Container>, St
     Ok(cs)
 }
 
+/// Every volume group member (apfs.rs `members`).
+pub(crate) fn groups<M: Mac>(mac: &mut M) -> Result<Vec<Member>, Stop> {
+    let raw =
+        plist(mac, &["apfs", "listVolumeGroups", "-plist"], "diskutil apfs listVolumeGroups")?;
+    members(&raw).map_err(|e| Stop::Unreadable(e.0))
+}
+
+/// The group a volume belongs to, if any.
+pub(crate) fn group_of(members: &[Member], device: &str) -> Option<String> {
+    members.iter().find(|m| m.device == device).map(|m| m.group.clone())
+}
+
 /// What diskutil says of the group of macOS: the volume of the running system, and
-/// every volume in that group with its UUID and roles. `prepare` holds it
-/// unchanged across addVolume.
+/// every volume in that group with its UUID, role and name. `prepare` holds
+/// it unchanged across addVolume.
 pub(crate) fn default_view<M: Mac>(mac: &mut M, cs: &[Container]) -> Result<Vec<String>, Stop> {
     let sys = running(mac)?;
     let group = sys.group.clone().ok_or(Stop::Unreadable("the running system's group"))?;
     let mut view = vec![format!("{} {} {} {group}", sys.device, sys.name, sys.container)];
-    for v in cs.iter().flat_map(|c| &c.volumes) {
-        let raw = plist(mac, &["info", "-plist", &v.device], "diskutil info")?;
-        let g = info(&raw).map_err(|e| Stop::Unreadable(e.0))?.group;
-        if g.is_some_and(|g| g.eq_ignore_ascii_case(&group)) {
-            view.push(format!("{} {} {} {}", v.device, v.name, v.uuid, v.roles.join(",")));
-        }
+    for m in groups(mac)?.iter().filter(|m| m.group.eq_ignore_ascii_case(&group)) {
+        let name = cs
+            .iter()
+            .flat_map(|c| &c.volumes)
+            .find(|v| v.device == m.device)
+            .map(|v| v.name.as_str());
+        view.push(format!("{} {} {} {} {}", m.device, m.uuid, m.role, name.unwrap_or("?"), group));
     }
     Ok(view)
 }

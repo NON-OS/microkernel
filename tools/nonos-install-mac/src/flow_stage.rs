@@ -2,7 +2,7 @@
 //! `stage` and `uninstall` (flow.rs has `prepare`).
 
 use crate::apfs::{info, Info};
-use crate::flow::{list, plist, running, Stop, DIR};
+use crate::flow::{group_of, groups, list, plist, running, Stop, DIR};
 use crate::guard::{nonos_group, plan_remove, Refusal, Removal};
 use crate::mac::Mac;
 use crate::record::{parse, render};
@@ -48,8 +48,11 @@ pub fn stage<M: Mac>(
     }
     let (system_uuid, data_uuid) = (system.uuid.clone(), data.uuid.clone());
     let (system, data) = (system.device.clone(), data.device.clone());
-    let group = nonos_group(&default, &info_of(mac, &data)?).map_err(Stop::Refused)?;
-    if info_of(mac, &system)?.group.as_deref() != Some(group.as_str()) {
+    let ms = groups(mac)?;
+    let mut data_info = info_of(mac, &data)?;
+    data_info.group = group_of(&ms, &data);
+    let group = nonos_group(&default, &data_info).map_err(Stop::Refused)?;
+    if group_of(&ms, &system).as_deref() != Some(group.as_str()) {
         return Err(Stop::Unreadable("the NONOS system and data volumes are in different groups"));
     }
     mac.log(&format!("NONOS volume group {group}; system {system}, data {data}"));
@@ -98,12 +101,9 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
     let default = running(mac)?.group.ok_or(Stop::Unreadable("the running system's group"))?;
     mac.log(&format!("macOS's volume group {default}; the record: {}", render(&record).trim()));
     let cs = list(mac, "before")?;
-    let mut groups = Vec::new();
-    for v in cs.iter().flat_map(|c| &c.volumes) {
-        groups.push((v.device.clone(), info_of(mac, &v.device)?.group));
-    }
-    let group_of = |v: &crate::apfs::Volume| groups.iter().find(|g| g.0 == v.device)?.1.clone();
-    let ran = match plan_remove(&record, &cs, &default, group_of).map_err(Stop::Refused)? {
+    let ms = groups(mac)?;
+    let in_group = |v: &crate::apfs::Volume| group_of(&ms, &v.device);
+    let ran = match plan_remove(&record, &cs, &default, in_group).map_err(Stop::Refused)? {
         Removal::Group(g) => mac.run("diskutil", &["apfs", "deleteVolumeGroup", &g]),
         Removal::Volume(uuid) => mac.run("diskutil", &["apfs", "deleteVolume", &uuid]),
     };
