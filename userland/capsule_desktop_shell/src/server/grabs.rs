@@ -29,7 +29,7 @@ pub fn sync(ctx: &mut Context) {
             || ctx.pending.pending_pkg_install.is_some()
             || ctx.pending.live_prompt.showing()
             || ctx.pending.pending_delete.showing()
-            || ctx.pending.trust_ask.is_some()
+            || ctx.pending.asked()
             || ctx.trusted.attention != crate::state::attention::Attention::None
             || ctx.lock.in_band(),
         rename: ctx.desk_ui.rename.is_some(),

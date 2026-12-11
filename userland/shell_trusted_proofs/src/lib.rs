@@ -67,6 +67,8 @@ mod power_off_tests;
 #[cfg(test)]
 mod relay_tests;
 #[cfg(test)]
+mod review_ask_tests;
+#[cfg(test)]
 mod router_tests;
 #[cfg(test)]
 mod toast_claim_tests;

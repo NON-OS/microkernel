@@ -43,10 +43,10 @@ pub fn on_event(state: &mut State, event: InputEvent) -> EventOutcome {
         return EventOutcome::Idle;
     }
     /*
-     * Escape closes the window, unless the search field has it: see
-     * `event_search`, which gives it back.
+     * Escape closes the window, unless the search field or a review being
+     * written has it: see `event_search` and `draft`, which give it back.
      */
-    if event.code == KEY_ESC && !state.search.active {
+    if event.code == KEY_ESC && !state.search.active && state.draft.is_none() {
         return EventOutcome::Close;
     }
     let out = on_key(state, event.code);

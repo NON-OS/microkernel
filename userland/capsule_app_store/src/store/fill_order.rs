@@ -17,7 +17,10 @@
 //! The order the market is asked about listings in, apart from the asking
 //! so the proofs can hold it.
 
+use alloc::vec::Vec;
+
 use super::listing::{Known, Listing};
+use super::reviews::shows;
 use super::verdict::Verdict;
 
 /// How often the gates are asked again while the bond is read, and how far apart.
@@ -48,8 +51,9 @@ pub fn recheck(k: &mut Known, now: u64) {
     let v = k.readiness.map(|r| Verdict::of(&r));
     let buying = k.buying && v == Some(Verdict::ToBuy);
     k.trusting &= !k.vouched;
-    let checking = v == Some(Verdict::Checking) || buying || k.trusting;
-    let most = match (k.buying, k.trusting) {
+    let posting = k.posting.as_ref().is_some_and(|p| !shows(k.reviews.as_ref(), p));
+    let checking = v == Some(Verdict::Checking) || buying || k.trusting || posting;
+    let most = match (k.buying, k.trusting || posting) {
         (true, _) => BUY_RECHECKS,
         (false, true) => TRUST_RECHECKS,
         (false, false) => RECHECKS,
@@ -57,4 +61,14 @@ pub fn recheck(k: &mut Known, now: u64) {
     k.recheck_at = (checking && k.rechecks < most).then(|| now + RECHECK_MS);
     k.rechecks += u8::from(k.recheck_at.is_some());
     k.trusting &= k.recheck_at.is_some();
+    if !posting || k.recheck_at.is_none() {
+        k.posting = None;
+    }
+}
+
+/// Read the reviews again until they show the review the person posted:
+/// the prompt waits on a click, so the store cannot know when it lands.
+pub fn await_post(k: &mut Known, stars: u8, text: Vec<u8>, now_ms: u64) {
+    k.posting = Some((stars, text));
+    (k.rechecks, k.recheck_at) = (0, Some(now_ms + RECHECK_MS));
 }

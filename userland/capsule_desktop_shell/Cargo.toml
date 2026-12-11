@@ -38,9 +38,12 @@ nonos_policy_proto = { path = "../policy_proto" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 # The lock screen passphrase rules and the lock wire of the keyring.
 nonos_lock = { path = "../nonos_lock" }
-# The market request that trusts a developer key, and the key id the
-# Marketplace card shows, hashed here with BLAKE3 (server/handlers/trust_key).
+# The market requests that trust a developer key and post a review, and the
+# key id the Marketplace card shows, hashed here with BLAKE3
+# (server/handlers/trust_key, server/handlers/review_ask). The review rules
+# check the words the review prompt shows before it is raised.
 nonos_market_proto = { path = "../market_proto" }
+nonos_review = { path = "../nonos_review" }
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 nonos_toolkit = { path = "../toolkit" }
 # The clipboard client the apps use, for Ctrl+V in the fields of the shell.

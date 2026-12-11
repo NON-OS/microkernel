@@ -37,6 +37,8 @@ mod purchase_chain;
 mod ready;
 mod reasons;
 mod recheck;
+mod review_draft;
+mod review_post;
 mod reviews;
 mod trust_ask;
 mod trust_recheck;

@@ -17,7 +17,9 @@ path = "src/lib.rs"
 # The notice levels name the tones of the toolkit, which the toasts of the shell are
 # drawn in; built for the host without the capsule runtime.
 nonos_toolkit = { path = "../toolkit", default-features = false }
-# The trust prompt frames its market request and names the developer key
-# as the Marketplace card does.
+# The trust and review prompts frame their market requests, and the trust
+# prompt names the developer key as the Marketplace card does.
 nonos_market_proto = { path = "../market_proto" }
+# The review prompt checks the words it shows by the rules of the review.
+nonos_review = { path = "../nonos_review" }
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }

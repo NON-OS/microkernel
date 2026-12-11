@@ -9,11 +9,14 @@
 
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
+use alloc::vec::Vec;
+
 use super::asked::Asked;
 use super::fill_step::now_ms;
 use super::market::next_id;
 use super::state::State;
-use super::trust_ask::{answer, await_trust, body_of, request, wants, REPLY_LEN, SHELL};
+use super::trust_ask::{answer, await_trust, body_of, request, wants, OP_ASK_TRUST_KEY};
+use super::trust_ask::{REPLY_LEN, SHELL};
 use super::trust_said::Trust;
 
 const TIMEOUT_MS: u64 = 1_000;
@@ -23,7 +26,9 @@ impl State {
     /// yet, or None when the selection is not one.
     pub fn ask_trust(&mut self) -> Option<Asked> {
         let l = self.current().filter(|l| wants(l))?;
-        let trust = body_of(l).map_or(Trust::Unsendable, |body| call(&body));
+        let ask =
+            |body: Vec<u8>| ask_shell(OP_ASK_TRUST_KEY, &body).map_or(Trust::Silent, Trust::Said);
+        let trust = body_of(l).map_or(Trust::Unsendable, ask);
         if trust == Trust::Said(0) {
             if let Some(l) = self.current_mut() {
                 await_trust(&mut l.known, now_ms());
@@ -33,16 +38,18 @@ impl State {
     }
 }
 
-fn call(body: &[u8]) -> Trust {
+/// Ask the shell, which answers each ask with a status; None when no
+/// shell holds its service or it did not answer in time.
+pub(super) fn ask_shell(op: u16, body: &[u8]) -> Option<i32> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = service_lookup_into(SHELL, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
-        return Trust::Silent;
+        return None;
     }
     let id = next_id();
-    let Some(tx) = request(id, body) else { return Trust::Unsendable };
+    let tx = request(op, id, body)?;
     let mut rx = [0u8; REPLY_LEN];
     let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     let got = usize::try_from(n).ok().and_then(|n| rx.get(..n));
-    got.and_then(|rx| answer(rx, id)).map_or(Trust::Silent, Trust::Said)
+    got.and_then(|rx| answer(rx, op, id))
 }

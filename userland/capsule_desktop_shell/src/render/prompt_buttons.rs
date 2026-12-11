@@ -29,6 +29,8 @@ pub const APPROVE: Buttons = [("Approve", Kind::Primary), ("Cancel", Kind::Secon
 /// The trust prompt for a developer key.
 pub const TRUST: Buttons = [("Trust", Kind::Primary), ("Not now", Kind::Secondary)];
 
+pub const REVIEW: Buttons = [("Post", Kind::Primary), ("Cancel", Kind::Secondary)];
+
 /// The offer of the live session to install NONOS.
 pub const INSTALL: Buttons = [("Install NONOS", Kind::Primary), ("Not now", Kind::Secondary)];
 

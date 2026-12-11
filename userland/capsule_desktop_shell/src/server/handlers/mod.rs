@@ -46,6 +46,7 @@ pub mod lid;
 pub mod linux_window;
 pub mod live_prompt;
 pub mod lock_prompt;
+pub(crate) mod market_call;
 pub(crate) mod menu_key;
 pub mod menubar_action;
 pub mod menubar_click;
@@ -57,6 +58,7 @@ pub mod pkg_install;
 pub mod power_off;
 pub mod prompt_click;
 pub mod relay_table;
+pub mod review_ask;
 pub mod run_linux;
 #[cfg(feature = "scene-direct")]
 pub mod scene;

@@ -34,6 +34,7 @@ pub enum Prompt {
     Live,
     Delete,
     Trust,
+    Review,
     Consent,
     Package,
 }
@@ -59,6 +60,8 @@ pub(crate) fn up(ctx: &Context) -> Option<Prompt> {
         Some(Prompt::Delete)
     } else if ctx.pending.trust_ask.is_some() {
         Some(Prompt::Trust)
+    } else if ctx.pending.review_ask.is_some() {
+        Some(Prompt::Review)
     } else if ctx.pending.pending_consent.is_some() {
         Some(Prompt::Consent)
     } else if ctx.pending.pending_pkg_install.is_some() {
@@ -92,6 +95,7 @@ pub(crate) fn answer(ctx: &mut Context, by: Routed, which: Prompt, choice: Choic
         Prompt::Live => super::live_prompt::answer(ctx, choice),
         Prompt::Delete => super::delete_prompt::answer(ctx, choice),
         Prompt::Trust => super::trust_key::key(ctx, choice),
+        Prompt::Review => super::review_ask::key(ctx, choice),
         Prompt::Consent => super::consent::key(ctx, choice),
         Prompt::Package => super::pkg_consent::answer(ctx, choice),
     }

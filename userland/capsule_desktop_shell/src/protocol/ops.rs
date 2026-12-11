@@ -56,3 +56,7 @@ pub const OP_ASK_TRUST_KEY: u16 = 0x0016;
 /// nonos_launch_proto on this same endpoint, and 0x0016 is OP_ASK_TRUST_KEY.
 #[cfg(feature = "scene-direct")]
 pub const OP_SCENE: u16 = 0x0017;
+/// From the Marketplace only: ask the person to post a review they wrote
+/// there, and on a click on Post hand it to the market to sign
+/// (server/handlers/review_ask).
+pub const OP_ASK_REVIEW: u16 = 0x0018;

@@ -2986,6 +2986,7 @@
  "userland/capsule_desktop_shell": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -3008,7 +3009,10 @@
    "userland/launch_proto",
    "userland/libc",
    "userland/market_proto",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
    "userland/nonos_lock",
+   "userland/nonos_review",
    "userland/nonos_surface/src/present.rs",
    "userland/nonos_surface/src/swap_driver.rs",
    "userland/nonos_surface/src/swap_present.rs",
@@ -6609,6 +6613,7 @@
    "userland/market_proto/fuzz",
    "userland/nonos_dev/templates/rust",
    "userland/nonos_git/fuzz",
+   "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -6964,6 +6969,7 @@
    "userland/nonos_nox_config",
    "userland/nonos_receipt",
    "userland/nonos_receipt_check",
+   "userland/nonos_review",
    "userland/nonos_route_link",
    "userland/nonos_scene",
    "userland/nonos_seal",
@@ -9157,6 +9163,7 @@
    "userland/capsule_app_store/src/store/built_here.rs",
    "userland/capsule_app_store/src/store/channel_held.rs",
    "userland/capsule_app_store/src/store/developer_key.rs",
+   "userland/capsule_app_store/src/store/draft.rs",
    "userland/capsule_app_store/src/store/fill_order.rs",
    "userland/capsule_app_store/src/store/gate_words.rs",
    "userland/capsule_app_store/src/store/listing.rs",
@@ -9185,6 +9192,7 @@
    "userland/capsule_app_store/src/store/purchase_said.rs",
    "userland/capsule_app_store/src/store/reasons.rs",
    "userland/capsule_app_store/src/store/refused.rs",
+   "userland/capsule_app_store/src/store/review_said.rs",
    "userland/capsule_app_store/src/store/reviews.rs",
    "userland/capsule_app_store/src/store/search.rs",
    "userland/capsule_app_store/src/store/search_match.rs",
@@ -12314,6 +12322,7 @@
  "userland/shell_trusted_proofs": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/nonos_review/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
@@ -12348,6 +12357,8 @@
    "userland/capsule_desktop_shell/src/state/input_source_rule.rs",
    "userland/capsule_desktop_shell/src/state/notify.rs",
    "userland/capsule_desktop_shell/src/state/power_off.rs",
+   "userland/capsule_desktop_shell/src/state/review_ask.rs",
+   "userland/capsule_desktop_shell/src/state/review_words.rs",
    "userland/capsule_desktop_shell/src/state/toast",
    "userland/capsule_desktop_shell/src/state/trust_ask.rs",
    "userland/capsule_desktop_shell/src/state/trust_words.rs",
@@ -12358,6 +12369,9 @@
    "userland/compositor/src/protocol/ops.rs",
    "userland/libc",
    "userland/market_proto",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_review",
    "userland/shell_trusted_proofs",
    "userland/toolkit"
   ],

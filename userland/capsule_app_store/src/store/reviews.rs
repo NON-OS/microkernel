@@ -88,6 +88,12 @@ pub fn summed(
 }
 
 /// "4.3 of 5 stars from 12 reviews", or what an empty list means.
+/// Whether the reviews show one written here with these stars and words.
+pub fn shows(r: Option<&Reviews>, (stars, text): &(u8, Vec<u8>)) -> bool {
+    let mine = |s: &Said| s.here && s.stars == *stars && s.text == *text;
+    r.is_some_and(|r| r.newest.iter().any(mine))
+}
+
 pub fn headline(r: &Reviews) -> Vec<u8> {
     if r.count == 0 {
         return NONE_YET.to_vec();

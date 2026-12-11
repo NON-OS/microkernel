@@ -109,8 +109,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_ed25519"
+version = "0.1.0"
+dependencies = [
+ "nonos_hash",
+ "spin",
+]
+
+[[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_market_proto"
 version = "0.1.0"
+
+[[package]]
+name = "nonos_review"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos_ed25519",
+]
 
 [[package]]
 name = "nonos_toolkit"
@@ -146,6 +166,7 @@ version = "0.3.0"
 dependencies = [
  "blake3",
  "nonos_market_proto",
+ "nonos_review",
  "nonos_toolkit",
 ]
 

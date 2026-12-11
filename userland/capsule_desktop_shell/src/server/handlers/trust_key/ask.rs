@@ -24,7 +24,7 @@ fn from_store(sender: u32) -> bool {
 }
 
 pub fn handle(ctx: &mut Context, sender: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
-    let busy = ctx.pending.trust_ask.is_some() || wants_band(ctx);
+    let busy = ctx.pending.asked() || wants_band(ctx);
     let ask = match check(from_store(sender), body, busy, mk_uptime_ms()) {
         Ok(ask) => ask,
         Err(why) => {

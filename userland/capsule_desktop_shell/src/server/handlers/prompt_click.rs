@@ -25,6 +25,8 @@ pub fn click(ctx: &mut Context, by: Routed, px: u32, py: u32) -> bool {
             super::consent::click(ctx, choice);
         } else if which == Prompt::Trust {
             super::trust_key::click(ctx, choice);
+        } else if which == Prompt::Review {
+            super::review_ask::click(ctx, choice);
         } else {
             answer(ctx, by, which, choice);
         }

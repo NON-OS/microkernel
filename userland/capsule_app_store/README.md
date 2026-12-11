@@ -97,6 +97,12 @@ ask:` and why (`src/store/trust_ask.rs`, `trust_said.rs`). Trust in the prompt; 
 read again every 5 seconds for two minutes, or on `r`, and once it reads as vouched for Enter
 runs the app in the Terminal.
 
+`w` on an app installed here opens a review under its reviews: left and right pick 1 to 5 stars,
+typing adds up to 280 printable characters, Enter asks the shell (OP_ASK_REVIEW) to show it for a
+click on Post, and Esc drops it (`src/store/draft.rs`, `review_send.rs`). The window never holds the
+review key: the market signs what the shell hands it. Once the prompt is up the reviews are read
+again every 5 seconds, for two minutes, until they show it (`fill_order.rs`).
+
 ## State and privacy
 
 In memory only: the listings with the install progress of each one, the cursor, scroll, tab, search

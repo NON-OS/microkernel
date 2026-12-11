@@ -46,6 +46,9 @@ pub struct Pending {
     /// The developer key the Marketplace asked the person to trust, or None
     /// when no trust prompt is up.
     pub trust_ask: Option<crate::state::trust_ask::TrustAsk>,
+    /// The review the Marketplace asked the person to post, or None when no
+    /// review prompt is up.
+    pub review_ask: Option<crate::state::review_ask::ReviewAsk>,
 }
 
 impl Default for Pending {
@@ -67,6 +70,12 @@ impl Pending {
             login_terminal: crate::state::login_terminal::LoginTerminal::new(),
             pending_delete: crate::state::delete_prompt::DeletePrompt::new(),
             trust_ask: None,
+            review_ask: None,
         }
+    }
+
+    /// Whether a prompt the Marketplace raised is up: a trust or a review.
+    pub fn asked(&self) -> bool {
+        self.trust_ask.is_some() || self.review_ask.is_some()
     }
 }
