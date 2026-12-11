@@ -19,7 +19,7 @@
 //! reports. Failure, or a window shorter than the registers the bring-up
 //! writes, releases the device claim so the broker is left clean.
 
-use nonos_libc::{mk_device_release, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 
 use crate::constants::pci::{BAR_INDEX, BAR_OFFSET};
 use crate::constants::regs::BAR0_MIN_BYTES;
@@ -30,7 +30,7 @@ const PAGE_MASK: u64 = 0xFFF;
 pub fn map(dev: Found, claim_epoch: u64) -> Result<MmioMapOut, &'static str> {
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let length = dev.bar0_size.saturating_add(PAGE_MASK) & !PAGE_MASK;
-    let r = mk_mmio_map(dev.device_id, claim_epoch, BAR_INDEX, 0, BAR_OFFSET, length, &mut out);
+    let r = mmio_map_into(dev.device_id, claim_epoch, BAR_INDEX, 0, BAR_OFFSET, length, &mut out);
     if r < 0 || out.length < BAR0_MIN_BYTES {
         let _ = mk_device_release(dev.device_id);
         return Err(if r < 0 { "mmio map failed" } else { "BAR0 mapped short" });
