@@ -18,7 +18,7 @@
 //! heard only with the optional Debug cap. None starts `[PROVE] syscall
 //! buckets`, so the boot verdict counts the prover one set alone.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::proof_fail::decimal;
 use super::proof_seq::{Phase, DEVICE, ISOLATION, READING};
@@ -27,7 +27,7 @@ use super::proof_state::Run;
 /// `[STORE-PROVE] ` and the parts, as one whole line.
 pub fn say(parts: &[&[u8]]) {
     let line = [&[&b"[STORE-PROVE] "[..]], parts, &[&b"\n"[..]]].concat().concat();
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(&line);
 }
 
 /// The word of the stage, for a stage the job works in.
