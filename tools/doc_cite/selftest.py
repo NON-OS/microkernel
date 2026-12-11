@@ -3,9 +3,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 """Each form and each failure on a scratch tree."""
 import os
+import subprocess
 import tempfile
 
-from cites import page_cites
+from cites import page_cites, top_dirs
 from check import problem, _lines
 from fix import symbol_of, find, prose_names, link
 
@@ -57,5 +58,15 @@ def run():
         line_cite = [c for c in cites if c.form == "line" and c.first == 2 and c.last == 2][0]
         assert prose_names(lines, line_cite)[0] == "open_vault"
         assert link(root, "docs/p.md", "src/v.rs", 2, 2, "open_vault") == '[`src/v.rs:2`](../src/v.rs#L2 "open_vault")'
+        os.makedirs(os.path.join(root, "target/qemu"))
+        with open(os.path.join(root, "target/qemu/serial.log"), "w") as f:
+            f.write("boot\n")
+        with open(os.path.join(root, "docs/p.md"), "w") as f:
+            f.write(PAGE)
+        subprocess.run(["git", "init", "-q", root], check=True)
+        subprocess.run(["git", "add", "src", "docs/p.md"], cwd=root, check=True)
+        assert top_dirs(root) == {"src", "docs"}, top_dirs(root)
+        built = page_cites(root, "docs/p.md", "Log in `target/qemu/serial.log`.", top_dirs(root))
+        assert built == [], built
     print("doc_cite: selftest ok")
     return 0
