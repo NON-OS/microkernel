@@ -19,6 +19,8 @@
 #[cfg(test)]
 mod acpi_tests;
 #[cfg(test)]
+mod bench_precision_tests;
+#[cfg(test)]
 mod capsule_tests;
 #[cfg(test)]
 mod capsule_text_tests;

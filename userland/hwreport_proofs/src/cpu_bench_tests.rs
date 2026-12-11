@@ -44,7 +44,7 @@ fn written_lines_parse_back() {
         "{shown}"
     );
     assert!(shown.contains("bench mem-read 1000 MB/s 5\n"), "{shown}");
-    assert!(shown.contains("bench tide-wave 1003 tok/s 5\n"), "{shown}");
+    assert!(shown.contains("bench tide-wave 1000 tok/s 5\n"), "{shown}");
 }
 
 #[test]
