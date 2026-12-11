@@ -18,7 +18,7 @@ IPC-only USB HID class driver above driver.xhci0: boot keyboards and mice, hubs,
 - **medium** `orchestrator/binding.rs:24`: no keyboard LED output reports, so Caps Lock state is invisible at a password prompt. -> wave 4
 - **medium** `server/pump_once.rs:25`: every endpoint is polled over IPC about 1000 times a second, and there is no suspend. -> wave 4
 - InputSource also lets this capsule drain every keystroke: see kernel-grants-and-ipc.md, authority_broker.rs:72 (high, was medium, K8).
-- low: `orchestrator/poll/drain_endpoint.rs:32` drain loop has no per-pass cap; `xhci/call.rs:53` xHCI replies not matched to their request; kernel mirror client out of sync, since resolved: its probe call is gone, and it now sends only `OP_HEALTHCHECK` and `OP_GET_STATE`, whose codes match the driver (`src/userspace/capsule_driver_usb_hid/protocol/ops.rs:17-22`); `userland/capsule_driver_usb_hid/README.md:244` README contradicts the code; `descriptors/parse.rs:24` file over 75 lines.
+- low: `orchestrator/poll/drain_endpoint.rs:32` drain loop has no per-pass cap; `xhci/call.rs:53` xHCI replies not matched to their request; kernel mirror client out of sync, since resolved: its probe call is gone, and it now sends only `OP_HEALTHCHECK` and `OP_GET_STATE`, whose codes match the driver (`src/userspace/capsule_driver_usb_hid/protocol/ops.rs:17-22`); [`userland/capsule_driver_usb_hid/src/protocol/ops.rs:22`](../../../../userland/capsule_driver_usb_hid/src/protocol/ops.rs#L22 "OP_GET_STATE") README contradicts the code; `descriptors/parse.rs:24` file over 75 lines.
 
 ## capsule_driver_i2c_hid: partial
 
@@ -30,8 +30,8 @@ HID-over-I2C touchpad class driver over driver.i2c_pci0, with a gesture engine. 
 - **medium** `hid/report_desc/parse/walk.rs:48`: the report-descriptor walker mis-lays out legal descriptors (offsets reset per Report ID, no Push/Pop, usage ranges ignored). -> wave 4
 - **medium** `server/runner/run.rs:26`: where no GPIO doorbell is mapped, the input register is read every 2 ms forever. -> wave 4
 - **medium** `hid/power/wake.rs:44`: no suspend or resume, and a device reset is not detected. -> wave 4
-- **medium** `userland/input_proofs/src/hid_touchpad_tests.rs:111`: the report-descriptor parser has no hostile-input or fuzz tests. -> wave 4
-- low: `input/poll/read_frame.rs:58` diagnostic sentinels and hex dumps in the production path; `input/gesture/on_touch.rs:26` files over 75 lines; `i2c_client/acpi_hid.rs:67` peer-supplied slave address truncated without validation; `userland/capsule_driver_i2c_hid/README.md:78` README says the doorbell op is not served.
+- **medium** [`userland/input_proofs/src/hid_touchpad_tests.rs:111`](../../../../userland/input_proofs/src/hid_touchpad_tests.rs#L111 "garbage_descriptor_is_not_absolute_touch"): the report-descriptor parser has no hostile-input or fuzz tests. -> wave 4
+- low: `input/poll/read_frame.rs:58` diagnostic sentinels and hex dumps in the production path; `input/gesture/on_touch.rs:26` files over 75 lines; `i2c_client/acpi_hid.rs:67` peer-supplied slave address truncated without validation; [`userland/capsule_driver_i2c_hid/README.md:78`](../../../../userland/capsule_driver_i2c_hid/README.md#L78 "gates") README says the doorbell op is not served.
 
 ## capsule_driver_i2c_pci: near
 

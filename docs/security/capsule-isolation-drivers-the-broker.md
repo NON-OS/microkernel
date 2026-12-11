@@ -6,7 +6,7 @@ Part of [Capsule isolation](capsule-isolation.md).
 
 A driver is a capsule that holds broker bits, and each broker call asks for its
 own bit, starting with `can_device_enum` for the device list
-(`src/syscall/contract/cap_table/mk_device.rs:24-38`).
+([`src/syscall/contract/cap_table/mk_device.rs:24-38`](../../src/syscall/contract/cap_table/mk_device.rs#L24-L38 "can_device_enum")).
 
 | Bit | Calls | What it grants |
 |---|---|---|
@@ -44,7 +44,7 @@ Where confinement is not possible:
   (`src/hardware/broker/confine/attach.rs`).
 - A device with no PCI requester id, such as a controller found through ACPI,
   gets no domain, and its claim prints no line: `pci_address` returns nothing
-  for it (`src/hardware/broker/confine/table.rs:35-43`).
+  for it ([`src/hardware/broker/confine/table.rs:75-79`](../../src/hardware/broker/confine/table.rs#L75-L79 "pci_address")).
 - With a unit in service, any other failure to give the device a domain refuses
   the claim.
 
@@ -58,6 +58,6 @@ line shows `enforcing=1` and `unconfined grants=0`. On an image built with
 `capsule-serial-debug` (the standard, qemu and dev profiles) the kernel keeps a
 copy of the serial console in memory, and the Terminal command `log iommu vt-d`
 shows these lines from it; a hardened or air-gapped image keeps no copy (`keep`
-in `src/sys/serial/tail.rs:51-54`).
+in [`src/sys/serial/tail.rs:51-54`](../../src/sys/serial/tail.rs#L51-L54 "keep")).
 
 The other broker paths are narrow too:

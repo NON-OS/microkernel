@@ -36,13 +36,13 @@ A pass prints `[tcb] <files> files, <lines> lines of ring 0 code` with the
 the name of dep-info file, one line per top-level module, then `[tcb] baseline
 132664, delta` and the difference, and exits 0. A count above the budget prints
 `::error::tcb grew past its baseline` and exits 1 (`held`,
-`tools/ratchets/budget.py:21-35`). Without a built kernel it prints `no kernel
+[`tools/ratchets/budget.py:21-35`](../../tools/ratchets/budget.py#L21-L35 "held")). Without a built kernel it prints `no kernel
 dep-info; build the kernel first` and exits 2 (`kernel_files`,
-`tools/ratchets/kernel_files.py:26-31`), which is what it printed in this tree.
+[`tools/ratchets/kernel_files.py:26-31`](../../tools/ratchets/kernel_files.py#L26-L31 "kernel_files")), which is what it printed in this tree.
 
 `nonos-verify build` runs `make nonos-mk-capsules`, then this count against the
 capsules budget, as its `tcb-budget` check (`run_logged`,
-`nonos-verify/src/build.rs:41-57`). The `verify` job of `ci-build.yml` runs
+[`nonos-verify/src/build.rs:41-57`](../../nonos-verify/src/build.rs#L41-L57 "run_logged")). The `verify` job of `ci-build.yml` runs
 `nonos-verify build` (`.github/workflows/ci-build.yml:133-166`), and the `ci`
 workflow calls it on every pull request and every push to `main` and `develop`
 (`.github/workflows/ci.yml:7-10`). The flake does not run it. No count from a

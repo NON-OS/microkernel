@@ -7,15 +7,15 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 In the Terminal, `log [word ...]` prints the serial console lines the kernel
 keeps in memory: the newest 200, or every line that names one of the words,
 ignoring case (`NEWEST`,
-`userland/capsule_terminal/src/command/builtin/log.rs:29-55`). The kernel keeps
+[`userland/capsule_terminal/src/command/builtin/log.rs:30-56`](../../userland/capsule_terminal/src/command/builtin/log.rs#L30-L56 "NEWEST")). The kernel keeps
 the first 64 KiB of the boot and the last 64 KiB (`HEAD` and `CAPACITY`,
-`src/sys/serial/tail.rs:27-32`), and only in an image built with
+[`src/sys/serial/tail.rs:27-32`](../../src/sys/serial/tail.rs#L27-L32 "CAPACITY")), and only in an image built with
 `capsule-serial-debug`, which the hardened and airgapped [build
 profiles](../overview/glossary-boot-root-record.md#build-profile) drop
-(`debugFeatures`, `tools/nix/config.nix:84`, `tools/nix/config.nix:92`). The
+(`debugFeatures`, [`tools/nix/config.nix:76`](../../tools/nix/config.nix#L76 "debugFeatures"), [`tools/nix/config.nix:76`](../../tools/nix/config.nix#L76 "debugFeatures")). The
 call needs `AttestRead` (`can_attest_read`,
-`src/syscall/contract/cap_table/mk.rs:59`), which the Terminal holds
-(`CAPSULE_REQUIRED_CAPS`, `userland/capsule_terminal/Capsule.mk:17-22`). The
+[`src/syscall/caps/checks/system.rs:56`](../../src/syscall/caps/checks/system.rs#L56 "can_attest_read")), which the Terminal holds
+(`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_terminal/Capsule.mk:24-29`](../../userland/capsule_terminal/Capsule.mk#L24-L29 "CAPSULE_REQUIRED_CAPS")). The
 spawn gate writes one line for each capsule whose trailer it checks:
 `[ZK-ATTEST] ok <name> <authority>`, `[ZK-ATTEST] FAIL <name>: <reason>` or
 `[ZK-ATTEST] none <name>` (`print`,
@@ -29,7 +29,7 @@ Not tested in this release.
 
 `receipt` prints what the kernel recorded about every running capsule, read with
 `mk_attest_entries`
-(`userland/capsule_terminal/src/command/builtin/receipt/run.rs:36`), which needs
+([`userland/capsule_terminal/src/command/builtin/receipt/run.rs:36`](../../userland/capsule_terminal/src/command/builtin/receipt/run.rs#L36 "mk_attest_entries")), which needs
 `AttestRead` too (`src/syscall/contract/cap_table/mk.rs:58`).
 [Terminal](../using/terminal.md) has the other commands.
 

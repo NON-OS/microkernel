@@ -5,7 +5,7 @@ Part of [Capsule isolation](capsule-isolation.md).
 ## The capability check on every NONOS system call, continued
 
 A refusal is passed by `log_deny` to the structured log of the kernel as `[CAP-DENY]
-pid=<pid> syscall=<name>(<number>)` (`src/syscall/contract/dispatch.rs:47-50`).
+pid=<pid> syscall=<name>(<number>)` ([`src/syscall/contract/dispatch.rs:51-54`](../../src/syscall/contract/dispatch.rs#L51-L54 "log_deny")).
 That `log` writes only when a log manager is installed, and nothing in the
 kernel calls its `init` (`src/log/manager/api.rs:29-56`), so in this release the
 line is dropped. It reaches neither the screen nor the [serial
@@ -13,28 +13,28 @@ console](../overview/glossary-rollback-index.md#serial-console), and the Termina
 command does not show refusals.
 
 Revoking a bit through `revoke` mints a new token and raises the epoch, so the
-older token fails at the next call (`src/process/caps/calls.rs:52-75`, `src/process/caps/reissue.rs:33-52`). A process
+older token fails at the next call ([`src/process/caps/calls.rs:52-75`](../../src/process/caps/calls.rs#L52-L75 "revoke"), [`src/process/caps/reissue.rs:34-53`](../../src/process/caps/reissue.rs#L34-L53 "revoke")). A process
 receives its [manifest](../overview/glossary-linux-personality.md#manifest) bits once:
-`install_spawn` refuses a second install (`src/process/caps/calls.rs:100-113`). After
+`install_spawn` refuses a second install ([`src/process/caps/calls.rs:100-113`](../../src/process/caps/calls.rs#L100-L113 "install_spawn")). After
 that it gains bits only from an `Admin` holder: `sys_cap_grant` refuses a caller
 without `Admin` and any bit the caller does not hold itself, while
 `sys_cap_revoke` needs `Admin` alone
-(`src/syscall/microkernel/capability/handlers.rs:33-66`).
+([`src/syscall/microkernel/capability/handlers.rs:33-66`](../../src/syscall/microkernel/capability/handlers.rs#L33-L66 "Admin")).
 
 Two limits apply to the check itself:
 
 - The token is bound to a pid, an address space and a boot, not to a code
   measurement. `mint`, which `new_token` calls, writes 32 zero bytes into
-  `subject_measurement` (`src/process/caps/mint.rs:48`).
+  `subject_measurement` ([`src/process/caps/mint.rs:48`](../../src/process/caps/mint.rs#L48 "subject_measurement")).
 - `Admin` stands in for no broker bit at the gate: `can_driver`, `can_mmio`,
   `can_irq`, `can_dma` and `can_pio` each ask for their own bit alone
-  (`src/capabilities/token/types/authority_broker.rs:29-51`). A capsule holding
+  ([`src/capabilities/token/types/authority_broker.rs:49-67`](../../src/capabilities/token/types/authority_broker.rs#L49-L67 "can_pio")). A capsule holding
   `Admin` cannot claim a device, map its registers, take DMA buffers or bind its
   interrupts. Four `Capsule.mk` files in this tree request `Admin` in
   `CAPSULE_REQUIRED_CAPS`: `capsule_install`, `tool_install`, `capsule_policy`
-  and `capsule_power` (`userland/capsule_install/Capsule.mk:25`,
+  and `capsule_power` ([`userland/capsule_install/Capsule.mk:25`](../../userland/capsule_install/Capsule.mk#L25 "CAPSULE_REQUIRED_CAPS"),
   `userland/tool_install/Capsule.mk:23`,
   `userland/capsule_policy/Capsule.mk:19`,
   `userland/capsule_power/Capsule.mk:13`). `Admin` does not imply the right to
   enrol a signing root (`can_enrol_dev_root` in
-  `src/capabilities/token/types/authority_admin.rs:45-54`).
+  [`src/capabilities/token/types/authority_admin.rs:52-60`](../../src/capabilities/token/types/authority_admin.rs#L52-L60 "can_enrol_dev_root")).

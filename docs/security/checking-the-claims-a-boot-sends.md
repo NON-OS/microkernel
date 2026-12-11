@@ -6,7 +6,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 
 What a boot sent is read off the wire, in two captures of the card of the guest.
 A QEMU boot with a network card, `QEMU_NET_MODE` set to `nat` or `hostfwd`,
-adds two `filter-dump`s of the netdev of that card (`mk/10-qemu.mk:124-143`, and
+adds two `filter-dump`s of that card netdev ([`mk/10-qemu.mk:141-160`](../../mk/10-qemu.mk#L141-L160 "hostfwd"), and
 `capture` in `tools/nonos_qemu/machine.py` for `tools/nonos-qemu --capture`):
 
 - `queue=rx`, the receive queue of the netdev, to `QEMU_NET_CAPTURE`: every frame the guest sent, and nothing else. This is the egress, and it is what is judged.
@@ -74,9 +74,9 @@ or `STOPPED` (5), and writes `report.json` to `target/no-telemetry`.
 
 `make nonos-mk-qemu-net-audit` checks the QEMU command lines instead, read from
 five `make -n` runs of the serial boot targets (`default_cmd`,
-`scripts/audit_qemu_network_mode.sh:30-43`). Its first check expects the default
+[`scripts/audit_qemu_network_mode.sh:24-37`](../../scripts/audit_qemu_network_mode.sh#L24-L37 "default_cmd")). Its first check expects the default
 serial boot to attach no network card, but `QEMU_NET_MODE` defaults to `nat`
-(`mk/10-qemu.mk:35`), so by the code that check fails at this commit.
+([`mk/10-qemu.mk:39`](../../mk/10-qemu.mk#L39 "QEMU_NET_MODE")), so by the code that check fails at this commit.
 
 Only make runs the boot forms: the target `ci-soak` runs the capture and
 `ci-security` the audit (`mk/50-ci.mk`). No GitHub workflow calls either target.

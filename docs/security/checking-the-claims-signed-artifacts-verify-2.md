@@ -24,13 +24,13 @@ image uses it to place a tampered copy of the guest suite at
 `/linux/bin/tampered` and of `libprobe.so` at `/linux/lib/libprobe_bad.so`, each
 beside the proofs of the good file, which the personality must refuse however they
 are reached (`LINUX_GUEST_TAMPERED` and `LINUX_GUEST_BAD_LIB`,
-`userland/linux_guests/GuestFiles.mk:23-43`). The `dyn` guest prints `[GUEST]
+[`userland/linux_guests/GuestFiles.mk:36-56`](../../userland/linux_guests/GuestFiles.mk#L36-L56 "LINUX_GUEST_BAD_LIB")). The `dyn` guest prints `[GUEST]
 dyn ESCAPED: the tampered library loaded` if the bad library loads
 (`userland/linux_guests/c/dyn.c:26`).
 
 The tamper targets are broken at this commit. `nonos-mk-tamper`,
 `nonos-mk-tamper-restore` and `nonos-mk-tamper-status` run `tamper_kernel.sh`
-from `nonos-utils` on the kernel in `ESP_DIR` (`mk/40-run.mk:237-245`), and that
+from `nonos-utils` on the kernel in `ESP_DIR` ([`mk/40-run.mk:444-452`](../../mk/40-run.mk#L444-L452 "ESP_DIR")), and that
 script is not in the tree, so each fails before it touches anything.
 `nonos-mk-tamper-run` still boots the current
 [ESP](../overview/glossary-dma-pool.md#esp) under `QEMU` without rebuilding it

@@ -35,7 +35,7 @@ personality](../overview/glossary-linux-personality.md#linux-personality) from
 inside. A Rust guest prints each attempt as `[GUEST] <guest> refused <what>
 errno=<n>` or `[GUEST] <guest> ESCAPED <what>: <how>`, and the guest ends with
 `held` or `BROKEN` and a nonzero exit status on any escape (`check` and
-`finish`, `userland/linux_guests/src/report.rs:44-74`). With every control in
+`finish`, [`userland/linux_guests/src/report.rs:66-75`](../../userland/linux_guests/src/report.rs#L66-L75 "finish")). With every control in
 place no `ESCAPED` line appears. With one removed, its line must.
 
 The `[ATTACK]` lines come from the attack capsule in the [self-test](self-test.md)

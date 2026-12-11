@@ -33,10 +33,10 @@ The tool reads at most 64 rows and stops with `<image>: <n> entries, above 64`
 when the table holds more (`MAX`, `tools/nonos-amnesic-check:29-40`). The store
 format allows 512, and the comment beside that limit puts the store of the image at
 some 220 entries (`MAX_ENTRIES`,
-`userland/nonos_disk_map/src/container.rs:35-41`). The QEMU disk packs the Linux
+[`userland/nonos_disk_map/src/container.rs:41-47`](../../userland/nonos_disk_map/src/container.rs#L41-L47 "MAX_ENTRIES")). The QEMU disk packs the Linux
 userland: 19 programs at four files each, 76 rows before Perl and Tcl
 library files (`LINUX_USERLAND_STORE_ENTRIES`,
-`userland/linux_userland/Userland.mk:135-138`,
+[`userland/linux_userland/Userland.mk:138-141`](../../userland/linux_userland/Userland.mk#L138-L141 "LINUX_USERLAND_STORE_ENTRIES"),
 `userland/linux_userland/Userland.mk:153-181`), so by the code the check stops
 at its first command on that disk. A scratch store of 70 rows gave exactly that
 error here.
