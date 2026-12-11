@@ -1,9 +1,10 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The installer files never follow a link: a link as the file, or
-//! anywhere above it, is refused for writing, reading and the log; a write
-//! replaces the file whole through a new one renamed over it.
+//! anywhere above it, is refused for writing, reading, the log and making
+//! folders; a write replaces the file whole through a new one renamed over
+//! it; a relative path or one with .. is refused.
 
-use crate::files::{append, has_link, make_dir, read, write};
+use crate::files::{append, make_dir, read, write};
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::PathBuf;
 
@@ -38,11 +39,21 @@ fn a_link_as_the_file_or_above_it_is_never_followed() {
     assert!(read(&d.join("record.txt")).is_none());
     assert!(append(&d.join("record.txt")).is_none());
     symlink(&elsewhere, d.join("Logs")).unwrap();
-    assert!(has_link(&d.join("Logs/new.log")));
     assert!(!write(&d.join("Logs/new.log"), b"evil", false));
     assert!(append(&d.join("Logs/new.log")).is_none());
     assert!(!make_dir(&d.join("Logs/sub")));
     assert_eq!(std::fs::read(elsewhere.join("victim")).unwrap(), b"keep");
     assert!(!elsewhere.join("new.log").exists());
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
+#[test]
+fn folders_are_made_and_a_relative_or_dotted_path_is_refused() {
+    let d = scratch("dirs");
+    assert!(make_dir(&d.join("Library/Logs")) && d.join("Library/Logs").is_dir());
+    assert!(write(&d.join("Library/Logs/x.log"), b"1", false));
+    assert!(!write(std::path::Path::new("relative/x"), b"1", false));
+    assert!(!write(&d.join("Library/../Library/Logs/y.log"), b"1", false));
+    assert!(read(&d.join("Library/Logs/x.log")).is_some());
     std::fs::remove_dir_all(&d).unwrap();
 }

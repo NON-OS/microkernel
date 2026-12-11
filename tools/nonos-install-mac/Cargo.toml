@@ -24,6 +24,7 @@ sha2 = "0.10"
 blake3 = "1.5"
 ed25519-dalek = { version = "2.1.1", default-features = false }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+libc = "0.2"
 
 [features]
 # Development builds only: `--dev-trust <dir>` checks boot.bin against
