@@ -71,6 +71,21 @@ theorem admitted_is_the_rule (vendor device : Std.U16) (ap : Option Bool) :
   · have hvv : vendor.val ≠ 0x1AF4 := fun e => h (UScalar.eq_of_val_eq (by rw [e, hv]))
     simp [h, hvv]
 
+/-- A modern virtio device: vendor 0x1AF4, device 0x1040 to 0x107F. -/
+theorem is_modern_virtio_is_the_rule (vendor device : Std.U16) :
+    hardware.broker.confine.virtio_rule.is_modern_virtio vendor device =
+      ok (decide (vendor.val = 0x1AF4 ∧ 4160 ≤ device.val ∧ device.val ≤ 4223)) := by
+  have hv : hardware.broker.confine.virtio_rule.VIRTIO_VENDOR.val = 0x1AF4 := by
+    unfold hardware.broker.confine.virtio_rule.VIRTIO_VENDOR; rfl
+  unfold hardware.broker.confine.virtio_rule.is_modern_virtio
+  by_cases h : vendor = hardware.broker.confine.virtio_rule.VIRTIO_VENDOR
+  · simp only [h, if_true, modern_r, contains_range, bind_tc_ok,
+      show (4160#u16 : Std.U16).val = 4160 from rfl, show (4223#u16 : Std.U16).val = 4223 from rfl]
+    simp [hv]
+  · have hvv : vendor.val ≠ 0x1AF4 := fun e => h (UScalar.eq_of_val_eq (by rw [e, hv]))
+    simp [h, hvv]
+
 #print axioms NonosExtraction.VirtioAdmit.admitted_is_the_rule
+#print axioms NonosExtraction.VirtioAdmit.is_modern_virtio_is_the_rule
 
 end NonosExtraction.VirtioAdmit
