@@ -12281,6 +12281,7 @@
    "VERSION",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
+   "userland/app_skeleton/src/log_line.rs",
    "userland/assets/icons",
    "userland/base64",
    "userland/capsule_model_fetch/src/default_tier",

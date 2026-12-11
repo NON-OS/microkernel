@@ -20,6 +20,8 @@ use crate::term::state::State;
 
 #[path = "unknown_open.rs"]
 mod open;
+#[path = "open_name.rs"]
+mod open_name;
 pub(super) use open::open as launch_named;
 
 /// A name nothing runs: an app of the desktop opened by it, else said to

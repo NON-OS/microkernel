@@ -57,6 +57,22 @@ pub mod world {
 }
 
 pub mod slice {
+    /// The kernel log: each line the Terminal writes, kept per test thread.
+    pub mod bytes {
+        use std::cell::RefCell;
+
+        thread_local!(static SAID: RefCell<Vec<Vec<u8>>> = const { RefCell::new(Vec::new()) });
+
+        pub fn debug_line(line: &[u8]) -> i64 {
+            SAID.with(|said| said.borrow_mut().push(line.to_vec()));
+            0
+        }
+
+        pub fn last_said() -> Option<Vec<u8>> {
+            SAID.with(|said| said.borrow().last().cloned())
+        }
+    }
+
     pub mod service {
         pub fn service_lookup_into(name: &[u8], _: Option<&mut u32>, pid: Option<&mut u32>) -> i64 {
             if name != b"app.terminal" {

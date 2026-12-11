@@ -27,9 +27,14 @@ STAGES = [
     ("city frame", "[CITY-FT]"),
 ]
 
-# A line that says why the path stopped: an app with no window, a panic, or
-# an endpoint the kernel refused at spawn for capabilities the capsule lacks.
-FAULT = re.compile(r"^.*(\[APP-FAIL\]|\[PANIC\]|\[SPAWN\][^\n]*missing 0x|panicked at)[^\n]*$", re.M)
+# A line that says why the path stopped: an app with no window, a panic, an
+# endpoint the kernel refused at spawn for capabilities the capsule lacks, or
+# the Terminal unable to open an app by its name (its [TERM-OPEN] lines).
+FAULT = re.compile(
+    r"^.*(\[APP-FAIL\]|\[PANIC\]|\[SPAWN\][^\n]*missing 0x|panicked at"
+    r"|\[TERM-OPEN\][^\n]*(?:not opened|the list failed|no app by that name))[^\n]*$",
+    re.M,
+)
 
 
 class Stopped(RuntimeError):
