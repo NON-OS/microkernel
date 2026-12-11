@@ -27,6 +27,8 @@ pub mod debug_held;
 pub mod display;
 #[path = "../../../libc/src/slice/into.rs"]
 pub mod into;
+#[path = "../../../libc/src/slice/kept_roots.rs"]
+pub mod kept_roots;
 #[path = "../../../libc/src/slice/out.rs"]
 pub mod out;
 #[path = "../../../libc/src/slice/service.rs"]

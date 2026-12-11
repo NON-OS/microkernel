@@ -25,6 +25,7 @@ mod gitcred_callers;
 mod lock_callers;
 mod ops;
 mod retired;
+mod roots_callers;
 mod types;
 mod types_guard;
 
@@ -38,6 +39,7 @@ pub use gated::wallet_only;
 pub use gitcred_callers::gitcred_may_ask;
 pub use lock_callers::lock_may_ask;
 pub use retired::retired;
+pub use roots_callers::roots_may_ask;
 pub use types::{
     Request, KERNEL_REPLY_ENDPOINT, OP_COUNT, OP_DELETE, OP_LIST, OP_LIST_WALLET_RAILS, OP_LOCK,
     OP_METADATA, OP_RETRIEVE, OP_SHIELD_MATERIAL, OP_SHIELD_OPEN, OP_SHIELD_SEAL,

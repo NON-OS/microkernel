@@ -25,6 +25,7 @@ mod tests;
 mod tests_broker;
 mod tests_debug;
 mod tests_into;
+mod tests_kept_roots;
 mod tests_out;
 mod tests_spawn;
 mod tests_surface;

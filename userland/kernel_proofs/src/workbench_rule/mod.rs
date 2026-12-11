@@ -24,6 +24,10 @@ mod answer_tests;
 #[cfg(test)]
 mod consent_enrol_tests;
 #[cfg(test)]
+mod consent_kept_len_tests;
+#[cfg(test)]
+mod consent_persist_tests;
+#[cfg(test)]
 mod consent_pin_tests;
 #[cfg(test)]
 mod consent_publish_tests;

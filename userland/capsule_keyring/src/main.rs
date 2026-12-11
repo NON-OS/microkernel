@@ -26,6 +26,7 @@ mod entropy;
 mod gitcred;
 mod lock;
 mod protocol;
+mod roots;
 mod server;
 mod store;
 mod vault;

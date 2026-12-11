@@ -33,11 +33,9 @@ pub enum ReleaseError {
     Rule(Refusal),
     /// The attestation registry lost a capsule: no authority is added.
     RegistryIncomplete,
-    /// No machine key, so no list can be sealed or checked.
-    NoKey,
     /// The kept list failed its check and none of it was loaded.
     Refused,
-    /// A list was already restored this boot, or a release root enrolled.
+    /// A list was already restored this boot.
     Again,
 }
 

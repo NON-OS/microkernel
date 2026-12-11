@@ -8868,6 +8868,7 @@
    "userland/libc/src/slice/debug_held.rs",
    "userland/libc/src/slice/display.rs",
    "userland/libc/src/slice/into.rs",
+   "userland/libc/src/slice/kept_roots.rs",
    "userland/libc/src/slice/out.rs",
    "userland/libc/src/slice/service.rs",
    "userland/libc/src/slice/spawn.rs",
