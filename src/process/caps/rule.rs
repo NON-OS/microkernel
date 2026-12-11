@@ -29,6 +29,15 @@ pub(crate) enum Change {
     Set(u64),
 }
 
+/// Why a change to the authority of a thread group did not fully go through.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Refusal {
+    /// No signing key or boot session: no token could be minted.
+    Unsigned,
+    /// The epoch of a member is at its top; that member now holds nothing.
+    EpochExhausted,
+}
+
 /// The set every member of the group holds after `change`, from `from`, the
 /// bits of the PCB the change was asked for.
 pub(crate) const fn new_set(from: u64, change: Change) -> u64 {
@@ -70,5 +79,18 @@ pub(crate) const fn issue(set: u64, change: Change, current: u64, advanced: Opti
     match advanced {
         Some(epoch) => Issue { epoch, held: set, exhausted: false },
         None => Issue { epoch: u64::MAX, held: 0, exhausted: true },
+    }
+}
+
+/// The outcome of the group after one more member, from `so_far`. An exhausted
+/// epoch is reported over a failed mint, and the first failed mint over
+/// success, so the caller learns that a revoke left a member with nothing.
+pub(crate) const fn settle(so_far: Result<(), Refusal>, exhausted: bool, minted: bool) -> Result<(), Refusal> {
+    if exhausted {
+        return Err(Refusal::EpochExhausted);
+    }
+    match so_far {
+        Ok(()) if !minted => Err(Refusal::Unsigned),
+        other => other,
     }
 }

@@ -19,21 +19,13 @@ use core::sync::atomic::Ordering;
 use super::authority::{publish, withdraw, Cells};
 use super::epoch::advance;
 use super::mint::{mint, Binding};
-pub(crate) use super::rule::Change;
-use super::rule::{advances_epoch, issue, new_set};
+pub(crate) use super::rule::{Change, Refusal};
+use super::rule::{advances_epoch, issue, new_set, settle};
 
 /// One PCB of a thread group: its authority cells and what its token binds.
 pub(crate) struct Member<'a> {
     pub cells: Cells<'a>,
     pub binding: Binding,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub(crate) enum Refusal {
-    /// No signing key or boot session: no token could be minted.
-    Unsigned,
-    /// The epoch of a member is at its top; that member now holds nothing.
-    EpochExhausted,
 }
 
 /*
@@ -52,19 +44,12 @@ pub(crate) fn reissue(members: &[Member], from: u64, change: Change) -> Result<(
     for m in members {
         let advanced = if advances_epoch(change) { advance(m.cells.epoch) } else { None };
         let given = issue(bits, change, m.cells.epoch.load(Ordering::Acquire), advanced);
-        if given.exhausted {
-            outcome = Err(Refusal::EpochExhausted);
-        }
-        match mint(given.held, Binding { epoch: given.epoch, ..m.binding }) {
+        let minted = mint(given.held, Binding { epoch: given.epoch, ..m.binding });
+        outcome = settle(outcome, given.exhausted, minted.is_some());
+        match minted {
             Some(token) => publish(&m.cells, token),
-            None => {
-                if advances_epoch(change) {
-                    withdraw(&m.cells);
-                }
-                if outcome.is_ok() {
-                    outcome = Err(Refusal::Unsigned);
-                }
-            }
+            None if advances_epoch(change) => withdraw(&m.cells),
+            None => {}
         }
     }
     outcome

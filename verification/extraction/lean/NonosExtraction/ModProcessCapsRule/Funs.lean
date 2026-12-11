@@ -38,8 +38,95 @@ def process.caps.rule.Change.Insts.CoreMarkerCopy : core.marker.Copy
   cloneInst := process.caps.rule.Change.Insts.CoreCloneClone
 }
 
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::fmt::Debug for nonos_m_process_caps_rule::process::caps::rule::Refusal}::fmt]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:9-33:14
+    Visibility: public -/
+def process.caps.rule.Refusal.Insts.CoreFmtDebug.fmt
+  (self : process.caps.rule.Refusal) (f : core.fmt.Formatter) :
+  Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
+  := do
+  match self with
+  | process.caps.rule.Refusal.Unsigned =>
+    core.fmt.Formatter.write_str f (toStr "Unsigned")
+  | process.caps.rule.Refusal.EpochExhausted =>
+    core.fmt.Formatter.write_str f (toStr "EpochExhausted")
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::fmt::Debug for nonos_m_process_caps_rule::process::caps::rule::Refusal}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:9-33:14 -/
+@[reducible]
+def process.caps.rule.Refusal.Insts.CoreFmtDebug : core.fmt.Debug
+  process.caps.rule.Refusal := {
+  fmt := process.caps.rule.Refusal.Insts.CoreFmtDebug.fmt
+}
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Refusal}::clone]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:16-33:21
+    Visibility: public -/
+def process.caps.rule.Refusal.Insts.CoreCloneClone.clone
+  (self : process.caps.rule.Refusal) : Result process.caps.rule.Refusal := do
+  ok self
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Refusal}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:16-33:21 -/
+@[reducible]
+def process.caps.rule.Refusal.Insts.CoreCloneClone : core.clone.Clone
+  process.caps.rule.Refusal := {
+  clone := process.caps.rule.Refusal.Insts.CoreCloneClone.clone
+}
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::marker::Copy for nonos_m_process_caps_rule::process::caps::rule::Refusal}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:23-33:27 -/
+@[reducible]
+def process.caps.rule.Refusal.Insts.CoreMarkerCopy : core.marker.Copy
+  process.caps.rule.Refusal := {
+  cloneInst := process.caps.rule.Refusal.Insts.CoreCloneClone
+}
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::marker::StructuralPartialEq for nonos_m_process_caps_rule::process::caps::rule::Refusal}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:29-33:38 -/
+@[reducible]
+def process.caps.rule.Refusal.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq process.caps.rule.Refusal := {
+}
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::PartialEq<nonos_m_process_caps_rule::process::caps::rule::Refusal> for nonos_m_process_caps_rule::process::caps::rule::Refusal}::eq]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:29-33:38
+    Visibility: public -/
+def process.caps.rule.Refusal.Insts.CoreCmpPartialEqRefusal.eq
+  (self : process.caps.rule.Refusal) (other : process.caps.rule.Refusal) :
+  Result Bool
+  := do
+  let self1 := read_discriminant self
+  let other1 := read_discriminant other
+  ok (self1 = other1)
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::PartialEq<nonos_m_process_caps_rule::process::caps::rule::Refusal> for nonos_m_process_caps_rule::process::caps::rule::Refusal}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:29-33:38 -/
+@[reducible]
+def process.caps.rule.Refusal.Insts.CoreCmpPartialEqRefusal :
+  core.cmp.PartialEq process.caps.rule.Refusal process.caps.rule.Refusal := {
+  eq := process.caps.rule.Refusal.Insts.CoreCmpPartialEqRefusal.eq
+}
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::Eq for nonos_m_process_caps_rule::process::caps::rule::Refusal}::assert_fields_are_eq]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:40-33:42
+    Visibility: public -/
+def process.caps.rule.Refusal.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : process.caps.rule.Refusal) : Result Unit := do
+  ok ()
+
+/-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::cmp::Eq for nonos_m_process_caps_rule::process::caps::rule::Refusal}]
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 33:40-33:42 -/
+@[reducible]
+def process.caps.rule.Refusal.Insts.CoreCmpEq : core.cmp.Eq
+  process.caps.rule.Refusal := {
+  partialEqInst := process.caps.rule.Refusal.Insts.CoreCmpPartialEqRefusal
+  assert_fields_are_eq :=
+    process.caps.rule.Refusal.Insts.CoreCmpEq.assert_fields_are_eq
+}
+
 /-- [nonos_m_process_caps_rule::process::caps::rule::new_set]:
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 34:0-40:1 -/
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 43:0-49:1 -/
 def process.caps.rule.new_set
   (from1 : Std.U64) (change : process.caps.rule.Change) : Result Std.U64 := do
   match change with
@@ -50,7 +137,7 @@ def process.caps.rule.new_set
   | process.caps.rule.Change.Set bits => ok bits
 
 /-- [nonos_m_process_caps_rule::process::caps::rule::advances_epoch]:
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 43:0-45:1 -/
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 52:0-54:1 -/
 def process.caps.rule.advances_epoch
   (change : process.caps.rule.Change) : Result Bool := do
   match change with
@@ -59,20 +146,20 @@ def process.caps.rule.advances_epoch
   | process.caps.rule.Change.Set _ => ok false
 
 /-- [nonos_m_process_caps_rule::process::caps::rule::next_epoch]:
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 49:0-51:1 -/
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 58:0-60:1 -/
 def process.caps.rule.next_epoch
   (seen : Std.U64) : Result (Option Std.U64) := do
   ok (U64.checked_add seen 1#u64)
 
 /-- [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Issue}::clone]:
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 54:9-54:14
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 63:9-63:14
     Visibility: public -/
 def process.caps.rule.Issue.Insts.CoreCloneClone.clone
   (self : process.caps.rule.Issue) : Result process.caps.rule.Issue := do
   ok self
 
 /-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::clone::Clone for nonos_m_process_caps_rule::process::caps::rule::Issue}]
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 54:9-54:14 -/
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 63:9-63:14 -/
 @[reducible]
 def process.caps.rule.Issue.Insts.CoreCloneClone : core.clone.Clone
   process.caps.rule.Issue := {
@@ -80,7 +167,7 @@ def process.caps.rule.Issue.Insts.CoreCloneClone : core.clone.Clone
 }
 
 /-- Trait implementation: [nonos_m_process_caps_rule::process::caps::rule::{impl core::marker::Copy for nonos_m_process_caps_rule::process::caps::rule::Issue}]
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 54:16-54:20 -/
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 63:16-63:20 -/
 @[reducible]
 def process.caps.rule.Issue.Insts.CoreMarkerCopy : core.marker.Copy
   process.caps.rule.Issue := {
@@ -88,7 +175,7 @@ def process.caps.rule.Issue.Insts.CoreMarkerCopy : core.marker.Copy
 }
 
 /-- [nonos_m_process_caps_rule::process::caps::rule::issue]:
-    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 66:0-74:1 -/
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 75:0-83:1 -/
 def process.caps.rule.issue
   (set : Std.U64) (change : process.caps.rule.Change) (current : Std.U64)
   (advanced : Option Std.U64) :
@@ -102,5 +189,22 @@ def process.caps.rule.issue
       ok { epoch := core.num.U64.MAX, held := 0#u64, exhausted := true }
     | some epoch => ok { epoch, held := set, exhausted := false }
   else ok { epoch := current, held := set, exhausted := false }
+
+/-- [nonos_m_process_caps_rule::process::caps::rule::settle]:
+    Source: 'src/process/caps/../../../../../../../src/process/caps/rule.rs', lines 88:0-96:1 -/
+def process.caps.rule.settle
+  (so_far : core.result.Result Unit process.caps.rule.Refusal)
+  (exhausted : Bool) (minted : Bool) :
+  Result (core.result.Result Unit process.caps.rule.Refusal)
+  := do
+  if exhausted
+  then ok (core.result.Result.Err process.caps.rule.Refusal.EpochExhausted)
+  else
+    match so_far with
+    | core.result.Result.Ok _ =>
+      if minted
+      then ok (core.result.Result.Ok ())
+      else ok (core.result.Result.Err process.caps.rule.Refusal.Unsigned)
+    | core.result.Result.Err _ => ok so_far
 
 end nonos_m_process_caps_rule
