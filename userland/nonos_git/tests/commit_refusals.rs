@@ -94,10 +94,14 @@ fn a_merge_in_progress_always_has_something_to_record() {
     git(dir, &["checkout", "--quiet", "main"]);
     fs::write(dir.join("f"), "main\n").unwrap();
     git(dir, &[&c[..], &["commit", "--quiet", "-am", "m"]].concat());
+    // The merge conflicts, so it fails, but only after writing MERGE_HEAD.
+    // It still wants an identity: without one, as in a sandbox with no git
+    // config, git refuses before it starts and there is no merge to test.
     let _ = std::process::Command::new("git")
         .current_dir(dir)
-        .args(["merge", "--quiet", "side"])
+        .args([&c[..], &["merge", "--quiet", "side"]].concat())
         .output();
+    assert!(dir.join(".git/MERGE_HEAD").is_file(), "a merge is in progress");
     // Resolved by keeping our side: the tree equals those of HEAD, yet git commits
     // the merge, since MERGE_HEAD is a second parent to record.
     fs::write(dir.join("f"), "main\n").unwrap();
