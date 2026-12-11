@@ -22,9 +22,11 @@ use std::sync::Mutex;
 
 use crate::ufs::env::DmaBuf;
 
-/// A region, 8-byte aligned, kept alive while the model can reach it.
+/// A region, 8-byte aligned, kept alive while the model can reach it. The
+/// words are held as a raw allocation, not a Vec: the driver and the model
+/// write them through their address, so no Rust reference to them lives.
 pub struct Region {
-    words: Vec<u64>,
+    words: *mut [u64],
 }
 
 /// Every live region host span, so a bus address the driver wrote is
@@ -33,21 +35,24 @@ static LIVE: Mutex<Vec<(u64, usize)>> = Mutex::new(Vec::new());
 
 impl Region {
     pub fn new(bytes: usize) -> Self {
-        let words = vec![0; bytes.div_ceil(8)];
-        LIVE.lock().unwrap().push((words.as_ptr() as u64, words.len() * 8));
+        let words = Box::into_raw(vec![0u64; bytes.div_ceil(8)].into_boxed_slice());
+        LIVE.lock().unwrap().push((words as *mut u64 as u64, words.len() * 8));
         Self { words }
     }
 
     pub fn buf(&self) -> DmaBuf {
-        let va = self.words.as_ptr() as u64;
+        let va = self.words as *mut u64 as u64;
         DmaBuf { va, bus: va, len: self.words.len() * 8 }
     }
 }
 
 impl Drop for Region {
     fn drop(&mut self) {
-        let at = self.words.as_ptr() as u64;
+        let at = self.words as *mut u64 as u64;
         LIVE.lock().unwrap().retain(|&(base, _)| base != at);
+        // SAFETY: `words` came from Box::into_raw in `new` and is freed once,
+        // here; its span left LIVE above, so the model follows it no more.
+        drop(unsafe { Box::from_raw(self.words) });
     }
 }
 
@@ -62,15 +67,15 @@ fn reached(bus: u64, len: usize) {
 
 pub fn read(bus: u64, out: &mut [u8]) {
     reached(bus, out.len());
-    // SAFETY: `reached` found the span inside a live region, whose words
-    // nothing else borrows while the model runs.
+    // SAFETY: `reached` found the span inside a live region, a raw
+    // allocation no Rust reference points into.
     unsafe { std::ptr::copy_nonoverlapping(bus as *const u8, out.as_mut_ptr(), out.len()) };
 }
 
 pub fn write(bus: u64, src: &[u8]) {
     reached(bus, src.len());
-    // SAFETY: `reached` found the span inside a live region, whose words
-    // nothing else borrows while the model runs.
+    // SAFETY: `reached` found the span inside a live region, a raw
+    // allocation no Rust reference points into.
     unsafe { std::ptr::copy_nonoverlapping(src.as_ptr(), bus as *mut u8, src.len()) };
 }
 
