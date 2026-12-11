@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::write::Line;
 
@@ -22,7 +22,7 @@ use super::write::Line;
 pub fn say(stage: &[u8]) {
     let mut line = Line::new(stage);
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }
 
 /// Report a step with the one number that explains it.
@@ -30,7 +30,7 @@ pub fn say_num(stage: &[u8], value: u64) {
     let mut line = Line::new(stage);
     line.num(value);
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }
 
 /// Report a step with two numbers, for the cases where one does not say
@@ -40,7 +40,7 @@ pub fn say_two(stage: &[u8], first: u64, second: u64) {
     line.num(first);
     line.num(second);
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }
 
 /// Report a step alongside a slice of text something else produced.
@@ -55,5 +55,5 @@ pub fn say_text(stage: &[u8], body: &[u8]) {
         line.text(&[if (0x20..0x7f).contains(&b) { b } else { b'.' }]);
     }
     let (bytes, len) = line.finish();
-    mk_debug(bytes.as_ptr(), len);
+    debug_line(&bytes[..len]);
 }

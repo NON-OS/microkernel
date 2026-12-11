@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// Report which stage of a gateway connection failed, and with what. Without
 /// this a failure is only an absence of traffic in a capture.
@@ -35,7 +35,7 @@ pub fn fail(stage: &[u8], code: u16) {
     n += 1;
     n += write_u16(&mut line[n..], code);
     line[n] = b'\n';
-    mk_debug(line.as_ptr(), n + 1);
+    debug_line(&line[..n + 1]);
 }
 
 /// Report the gateway a session was established with.
@@ -54,7 +54,7 @@ pub fn bound(ip: [u8; 4]) {
         n += write_u16(&mut line[n..], octet as u16);
     }
     line[n] = b'\n';
-    mk_debug(line.as_ptr(), n + 1);
+    debug_line(&line[..n + 1]);
 }
 
 fn write_u16(out: &mut [u8], mut v: u16) -> usize {

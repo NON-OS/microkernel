@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, mk_service_lookup, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, slice::service::service_lookup_into, mk_uptime_ms};
 
 const SERVICE: &[u8] = b"net.dhcp.client";
 const MAGIC: u32 = 0x4E44_4843;
@@ -46,7 +46,7 @@ pub(super) fn wait_for_lease() -> Result<(), u16> {
 fn online() -> bool {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return false;
     }

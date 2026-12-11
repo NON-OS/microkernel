@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use alloc::vec;
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use crate::protocol::IPC_PAYLOAD_MAX;
 
@@ -35,7 +35,7 @@ pub fn run() -> ! {
         let mut sender = 0u32;
         // Woken for the next tick of the sender as well as for a request.
         let wait = super::outbound::wait_ms(IDLE_MS);
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender, None);
         // Before the directory tick, which waits for the sessions to empty.
         super::reap::reap_if_due();
         if n <= 0 || sender == 0 {

@@ -16,7 +16,7 @@
 
 //! Waiting for the transport net.nym sits on.
 
-use nonos_libc::mk_ipc_recv;
+use nonos_libc::ipc_recv;
 
 use crate::setup;
 
@@ -36,6 +36,6 @@ pub fn wait_for_setup() {
         if setup::run().is_ok() {
             return;
         }
-        let _ = mk_ipc_recv(OWN_INBOX, idle.as_mut_ptr(), idle.len(), RETRY_BACKOFF_MS);
+        let _ = ipc_recv(OWN_INBOX, &mut idle[..], RETRY_BACKOFF_MS);
     }
 }

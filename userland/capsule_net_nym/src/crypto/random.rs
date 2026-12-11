@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 use super::types::CryptoError;
 
 pub fn fill_random(out: &mut [u8]) -> Result<(), CryptoError> {
-    if crypto_random(out.as_mut_ptr(), out.len()) == out.len() as i64 {
+    if random_fill(&mut out[..]) == out.len() as i64 {
         Ok(())
     } else {
         Err(CryptoError::Random)

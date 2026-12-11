@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use core::sync::atomic::{AtomicU32, Ordering};
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 static TCP_PORT: AtomicU32 = AtomicU32::new(0);
 
@@ -37,7 +37,7 @@ pub fn tcp_port() -> u32 {
 fn lookup(name: &[u8]) -> Result<u32, SetupError> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 || port == 0 {
+    if service_lookup_into(&name, Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
         return Err(SetupError::TcpMissing);
     }
     Ok(port)
