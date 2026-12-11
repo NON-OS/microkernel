@@ -77,13 +77,14 @@ pub fn parse(bytes: &[u8]) -> Option<Snapshot> {
     };
     for e in bytes[HEADER_LEN..].chunks_exact(ENTRY_LEN).take(count) {
         let len = (e[5] as usize).min(24);
-        let name = core::str::from_utf8(&e[40..40 + len]).unwrap_or("");
+        // A name that is not UTF-8 shows its bad bytes marked, not hidden.
+        let name = String::from_utf8_lossy(&e[40..40 + len]);
         snap.procs.push(Proc {
             pid: u32_at(e, 0),
             state: e[4],
             caps: u64_at(e, 16),
             mem_kb: u64_at(e, 24),
-            name: String::from(name),
+            name: name.into_owned(),
         });
     }
     Some(snap)

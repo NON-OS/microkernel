@@ -47,11 +47,17 @@ pub struct Refused<'a> {
     pub capsule: Option<&'a str>,
 }
 
-pub fn refusal(line: &str) -> Option<Refused<'_>> {
+/// The refusal a `[CAP-DENY]` or `[CAP-KILL]` line reports; a line without
+/// either is none, and one with either that does not read is named.
+pub fn refusal(line: &str) -> Result<Option<Refused<'_>>, &'static str> {
     let killed = line.contains("[CAP-KILL]");
     if !killed && !line.contains("[CAP-DENY]") {
-        return None;
+        return Ok(None);
     }
+    refused(line, killed).map(Some).ok_or("a capability refusal line that does not read")
+}
+
+fn refused(line: &str, killed: bool) -> Option<Refused<'_>> {
     let call = field(line, "syscall")?;
     let nr = call.split_once('(')?.1.strip_suffix(')')?;
     Some(Refused {
@@ -71,10 +77,16 @@ pub struct Boxed<'a> {
     pub exit: i32,
 }
 
-pub fn box_report(line: &str) -> Option<Boxed<'_>> {
+/// What a `[BOX] v=1` line reports; a line without it is none, and one
+/// with it that does not read is named.
+pub fn box_report(line: &str) -> Result<Option<Boxed<'_>>, &'static str> {
     if !line.contains("[BOX] v=1 ") {
-        return None;
+        return Ok(None);
     }
+    boxed(line).map(Some).ok_or("a sandbox report line that does not read")
+}
+
+fn boxed(line: &str) -> Option<Boxed<'_>> {
     let hex = field(line, "policy")?;
     let mut policy = [0u8; 32];
     if hex.len() != 64 {

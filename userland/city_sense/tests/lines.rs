@@ -42,19 +42,20 @@ fn the_formats_are_the_ones_the_sources_write() {
 
 #[test]
 fn deny_and_kill_lines_read_whole_or_not_at_all() {
-    let deny = refusal("[CAP-DENY] pid=7 syscall=MkLogTail(1196379981)").unwrap();
+    let deny = refusal("[CAP-DENY] pid=7 syscall=MkLogTail(1196379981)").unwrap().unwrap();
     assert_eq!(deny, Refused { pid: 7, syscall: 1196379981, killed: false, capsule: None });
     let kill = refusal(
         "x [CAP-KILL] pid=7 capsule=hello syscall=MkDebug(0x44424747) allowlist=manifest:0x1",
     )
+    .unwrap()
     .unwrap();
     assert_eq!(
         kill,
         Refused { pid: 7, syscall: 0x4442_4747, killed: true, capsule: Some("hello") }
     );
-    assert_eq!(refusal("[CAP-DENY] pid=x syscall=A(1)"), None);
-    assert_eq!(refusal("[CAP-KILL] pid=1 syscall=A(0x1)"), None, "a kill line names its capsule");
-    assert_eq!(refusal("[IPC-DENY] pid=1 syscall=A(1)"), None);
+    assert!(refusal("[CAP-DENY] pid=x syscall=A(1)").is_err(), "a pid that does not read");
+    assert!(refusal("[CAP-KILL] pid=1 syscall=A(0x1)").is_err(), "a kill line names its capsule");
+    assert_eq!(refusal("[IPC-DENY] pid=1 syscall=A(1)"), Ok(None), "and other lines are not ours");
 }
 
 #[test]
@@ -62,13 +63,14 @@ fn a_box_line_needs_every_kind_and_a_whole_policy() {
     let policy = "0f".repeat(32);
     let kinds = "write=1 network=0 exec=2 jit=0 display=0 models=0 call=4 barred=0 unserved=1";
     let line = format!("[BOX] v=1 preset=learn enforced=no policy={policy} refused=8 {kinds} started=no exit=127 source=capsule_linux");
-    let b = box_report(&line).unwrap();
+    let b = box_report(&line).unwrap().unwrap();
     assert_eq!(
         (b.preset, b.policy[0], b.refused, b.started, b.exit),
         ("learn", 0x0f, [1, 0, 2, 0, 0, 0, 4, 0, 1], false, 127)
     );
-    assert!(box_report(&line.replace(" call=4", "")).is_none());
-    assert!(box_report(&line.replace(&policy, "0f")).is_none());
+    assert!(box_report(&line.replace(" call=4", "")).is_err());
+    assert!(box_report(&line.replace(&policy, "0f")).is_err());
+    assert_eq!(box_report("[BOX] v=2 preset=x"), Ok(None), "another version is not this reader's");
     assert_eq!(field("a=1 ba=2", "a"), Some("1"));
     assert_eq!(field("ba=2", "a"), None);
 }

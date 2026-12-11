@@ -105,3 +105,23 @@ fn the_tails_new_lines_are_refusals_and_box_runs() {
         Event::BoxRun(_)
     ));
 }
+
+#[test]
+fn a_line_for_the_city_that_does_not_read_is_counted_and_named() {
+    let (mut w, mut s) = (log(), Sense::new());
+    let t = table(1, 0, &[(41, 2, "hello", 1)]);
+    let mut tail = b"[CAP-DENY] pid=3 syscall=MkLogTail(1196379981)\n".to_vec();
+    s.look(&mut w, 1, &t, &[], Some(&tail)).unwrap();
+    tail.extend_from_slice(b"[CAP-DENY] pid=forty syscall=MkLogTail(1)\n");
+    tail.extend_from_slice(b"[CAP-KILL] \xFF pid=41\n");
+    tail.extend_from_slice(b"\xFF an unrelated line\n");
+    let found = s.look(&mut w, 2, &t, &[], Some(&tail)).unwrap();
+    assert_eq!(
+        (found.refusals, found.unread),
+        (0, 2),
+        "two of ours did not read; one was not ours"
+    );
+    assert_eq!(found.why, Some("a kernel line for the city that is not UTF-8"));
+    let odd = s.look(&mut w, 3, &[1, 2, 3], &[], None).unwrap();
+    assert_eq!(odd.why, Some("a process table this reader does not know"));
+}
