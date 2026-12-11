@@ -11602,6 +11602,18 @@
    "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
   ]
  },
+ "userland/tide_abi_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/engine.toml",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_abi_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/tls_proofs": {
   "exclude": [
    "userland/tls_proofs/fuzz"
