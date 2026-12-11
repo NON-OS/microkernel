@@ -15,7 +15,8 @@ reachable. A successful call is one step (`run_refines`), a refused one
 changes nothing, a mask change is a chain of steps (`set_mask_refines`), a
 join or a leave one step, a close a chain of steps (`close_refines`), and
 `run_ready`, `set_mask_ready`, `join_ready`, `leave_ready` and
-`close_ready` carry `Ready` on. `runs_inv`: the invariants of the
+`close_ready` carry `Ready` on; a leave that closes the group is
+`leave_last_runs`. `runs_inv`: the invariants of the
 specification hold of each state.
 -/
 
@@ -91,6 +92,10 @@ theorem runs_reachable : Ready P kd b' (tabs h') h'.ipc ∧
       e with heq | ⟨s, hst, hstep⟩
     · exact absurd heq hne
     · exact Formal.Cap.Reachable.step (steps_reachable hr1 hst) hstep
+  | @leaveLast b1 h1 h2 group tid key _ ht hg hclk hsp hlive hlead hown hin e ih =>
+    obtain ⟨R1, hr1⟩ := ih
+    exact leave_last_runs P kd b1 h1 h2 group key tid h64 R1 hr1 ht hg hclk hsp hlive hlead hown
+      hin e
 
 include h64 hslots hkd R hr r in
 /-- **The invariants of the specification hold along every such run.** -/

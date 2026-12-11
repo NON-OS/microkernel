@@ -30,6 +30,7 @@ The premises beyond `leave_post`, by name:
 
 import NonosExtraction.CapCoreResetShapeRefinement
 import NonosExtraction.CapCoreCloseExitRefinement
+import NonosExtraction.LeavePostRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -100,13 +101,9 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
   have hme : absI kd (leaveBase base tid.val) (lvHeld h1 w i2 sp).tables (lvHeld h1 w i2 sp).ipc
       (lvHeld h1 w i2 sp).clock = Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val := by
     simp only [lvHeld]; rw [a1, a2]; exact e
-  -- The first step: the thread leaves.
-  have step1 : Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val) := by
-    by_cases hst : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = tid.val
-    · have htg : tid.val = group.val := by rw [← hst, hsp]
-      exact Formal.Cap.Step.threadLeaveLeader _ _ hst (by rw [htg]; exact hlive)
-    · exact Formal.Cap.Step.threadLeave _ _ hst
+  -- The first step: the thread leaves, and the facts close needs after it.
+  obtain ⟨step1, F1, F2, F3, F4⟩ := leave_post_facts P (absI kd base h.tables h.ipc h.clock)
+    tid.val group.val hinv J hsp hlive hlead hown hin
   -- Kernel facts where close starts.
   obtain ⟨-, -, -, a4, -, -, a7, -⟩ :=
     abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea
@@ -139,41 +136,7 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
       · exact hblk q x y hr hy' hs
   -- Specification facts where close starts: those of threadLeavePost.
   have J' : Formal.Cap.IpcInv P (absI kd (leaveBase base tid.val) (lvHeld h1 w i2 sp).tables
-      (lvHeld h1 w i2 sp).ipc (lvHeld h1 w i2 sp).clock) := by
-    rw [hme]; exact Formal.Cap.ipcinv_step hinv J step1
-  have hacts' : Formal.Cap.Acts (absI kd (leaveBase base tid.val) (lvHeld h1 w i2 sp).tables
-      (lvHeld h1 w i2 sp).ipc (lvHeld h1 w i2 sp).clock) group.val := by
-    rw [hme]
-    refine ⟨hlive, group.val, ?_, ?_⟩
-    · show (if group.val = tid.val ∨ _ then Formal.Cap.TState.running else _) = _
-      by_cases htg : tid.val = group.val
-      · rw [if_pos (Or.inl htg.symm)]
-      · rw [(hlead htg).1]; split <;> rfl
-    · show Formal.Cap.setF _ tid.val tid.val group.val = group.val
-      unfold Formal.Cap.setF
-      by_cases htg : tid.val = group.val
-      · rw [if_pos htg.symm]; exact htg
-      · rw [if_neg (Ne.symm htg)]; exact (hlead htg).2
-  have hown' : ∀ u, (absI kd (leaveBase base tid.val) (lvHeld h1 w i2 sp).tables
-      (lvHeld h1 w i2 sp).ipc (lvHeld h1 w i2 sp).clock).ipc.space u = group.val → u = group.val := by
-    rw [hme]
-    intro u hu
-    change Formal.Cap.setF _ tid.val tid.val u = group.val at hu
-    unfold Formal.Cap.setF at hu
-    by_cases hut : u = tid.val
-    · rw [if_pos hut] at hu; rw [hut]; exact hu
-    · rw [if_neg hut] at hu
-      rcases hown u hu with e | e
-      · exact e
-      · exact absurd e hut
-  have hin' : (absI kd (leaveBase base tid.val) (lvHeld h1 w i2 sp).tables
-      (lvHeld h1 w i2 sp).ipc (lvHeld h1 w i2 sp).clock).ipc.inbox group.val = none := by
-    rw [hme]
-    show Formal.Cap.setF _ tid.val none group.val = none
-    unfold Formal.Cap.setF
-    by_cases htg : tid.val = group.val
-    · rw [if_pos htg.symm]
-    · rw [if_neg (Ne.symm htg)]; exact hin htg
+      (lvHeld h1 w i2 sp).ipc (lvHeld h1 w i2 sp).clock) := by rw [hme]; exact F1
   have hpast' : ∀ q, (lvHeld h1 w i2 sp).ipc.th.length ≤ q →
       (leaveBase base tid.val).ipc.th q = .running ∧ (leaveBase base tid.val).ipc.replyTo q = none := by
     intro q hq
@@ -181,7 +144,7 @@ theorem leave_last_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kin
   rcases close_refines P kd (leaveBase base tid.val) (lvHeld h1 w i2 sp) h' group key Sm
       (by rw [lth]; exact hL) (by rw [lth]; exact hg) (by rw [ltab]; exact hn) hpast' hblk'
       (by rw [ltab]; exact G) h64 (by show h1.clock.val + 4096 ≤ U64.max; rw [a2]; exact hclk)
-      J' hacts' hown' hin' hclose with e' | ⟨s, hs, st⟩
+      J' (by rw [hme]; exact F2) (by rw [hme]; exact F3) (by rw [hme]; exact F4) hclose with e' | ⟨s, hs, st⟩
   · left; rw [e', hme]; exact step1
   · right
     rw [hme] at hs
