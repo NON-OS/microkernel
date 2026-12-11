@@ -35,7 +35,15 @@ def postOf : capabilities.core.types.Call → Formal.Cap.St → Formal.Cap.St �
   | .Revoke _ => Formal.Cap.cancelled
   | _ => fun _ x => x
 
-/-- **Each call step, with the post-state named.** -/
+/-- The label of a table call by `c`. -/
+def actOf (c : Std.U32) : capabilities.core.types.Call → Formal.Cap.Act
+  | .Copy hs hd rights => .copy c.val hs.val hd.val rights.val
+  | .Mint hs hd rights b => .mint c.val hs.val hd.val rights.val b.val
+  | .Move hs hd => .move c.val hs.val hd.val
+  | .Delete h => .delete c.val h.val
+  | .Revoke h => .revoke c.val h.val
+
+/-- **Each call step, with the post-state and the label named.** -/
 theorem step_exact (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c : Std.U32)
     (call : capabilities.core.types.Call)
@@ -44,8 +52,8 @@ theorem step_exact (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (O : IdxOk t) (hpa : ParAddr t) (hlc : LinksCover t) (hsz : 2 * total t + 2 ≤ Usize.max)
     (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.step.step t clock c call ⦃ r =>
-      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
-        (postOf call (abs kd base t clock) (abs kd base r.2.1 r.2.2)) c.val) ∧
+      (r.1 = .Ok () → Formal.Cap.StepAs P (abs kd base t clock)
+        (postOf call (abs kd base t clock) (abs kd base r.2.1 r.2.2)) (actOf c call)) ∧
       (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   match call with
   | .Copy hs hd rights =>

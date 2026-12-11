@@ -9,7 +9,7 @@ any later version. See <https://www.gnu.org/licenses/>.
 
 **`life::run` refines the specification (E4).** A table call through
 `life::run`, the IPC state included: from a `Good` state, a call that
-returns `Ok` is one `Formal.Cap.Step` of `absI` taken by `pid` (`StepOf`),
+returns `Ok` is one `Formal.Cap.Step` of `absI` with the label `actOf` (`StepAs`),
 Revoke, Move and Delete with the waiters of every emptied slot woken
 (`step_exact`, then `cancel_gone_abs`); a refused call leaves `Held` as it was.
 The IPC premises are those of `cancel_gone_abs`, over the state before the call.
@@ -44,8 +44,8 @@ theorem run_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (hblk : ∀ q x y, h.ipc.th.val[q]? = some x → h.ipc.space.val[q]? = some y →
       (tAbs x).slot ≠ none → spaceAbs (tabs h).length q y = y.val)
     (e : capabilities.core.life.run h pid key call = ok (res, h')) :
-    (res = .Ok () → Formal.Cap.StepOf P (absI kd base (tabs h) h.ipc h.clock)
-      (absI kd base (tabs h') h'.ipc h'.clock) pid.val) ∧
+    (res = .Ok () → Formal.Cap.StepAs P (absI kd base (tabs h) h.ipc h.clock)
+      (absI kd base (tabs h') h'.ipc h'.clock) (actOf pid call)) ∧
     (res ≠ .Ok () → h' = h) := by
   let base' : Formal.Cap.St := { base with ipc := ipcAbs base.ipc h.ipc (tabs h).length }
   have hA : absI kd base (tabs h) h.ipc h.clock = abs kd base' (tabs h) h.clock := rfl
@@ -102,8 +102,8 @@ theorem run_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
           have done : ∀ J : Ipc,
               ipcAbs base.ipc J (Slice.length (alloc.vec.Vec.deref s1)) =
                 (postOf call (abs kd base' (tabs h) h.clock) (abs kd base' s1 i)).ipc →
-              Formal.Cap.StepOf P (absI kd base (tabs h) h.ipc h.clock)
-                (absI kd base (alloc.vec.Vec.deref s1) J i) pid.val := by
+              Formal.Cap.StepAs P (absI kd base (tabs h) h.ipc h.clock)
+                (absI kd base (alloc.vec.Vec.deref s1) J i) (actOf pid call) := by
             intro J hJ
             have eq : absI kd base (alloc.vec.Vec.deref s1) J i =
                 postOf call (abs kd base' (tabs h) h.clock) (abs kd base' s1 i) := by

@@ -5552,6 +5552,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_does",
+  "file": "NonosExtraction/CapCoreLifePairRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_isolated_maps",
   "file": "NonosExtraction/CapCoreLifeLocalityRefinement.lean",
   "area": "Cap",
@@ -5645,6 +5658,19 @@
  {
   "theorem": "NonosExtraction.CapCoreView.run_outside_kept",
   "file": "NonosExtraction/CapCoreLifeActorRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.run_paired_both",
+  "file": "NonosExtraction/CapCoreLifePairRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
   "axioms": [

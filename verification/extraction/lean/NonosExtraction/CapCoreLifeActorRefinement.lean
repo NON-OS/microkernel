@@ -52,8 +52,9 @@ variable (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 include G h64 hslots hkd hacts S hL hpast hblk e in
 /-- **A successful `life::run` is a specification step taken by `pid`.** -/
 theorem run_by : Formal.Cap.StepOf P (absI kd base (tabs h) h.ipc h.clock)
-    (absI kd base (tabs h') h'.ipc h'.clock) pid.val :=
-  (run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl
+    (absI kd base (tabs h') h'.ipc h'.clock) pid.val := by
+  have := ((run_refines P kd base h pid key call _ h' G h64 hslots hkd hacts S hL hpast hblk e).1 rfl).of
+  cases call <;> exact this
 
 include G h64 hslots hkd hacts S hL hpast hblk e I J in
 /-- **A table `life::run` changed is one `pid` reaches.** -/

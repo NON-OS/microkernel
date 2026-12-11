@@ -206,6 +206,7 @@ Quot.sound.
 Open: the allocation channel. Which fresh object, pid, slot and frame a call
 is given is global; the theorem takes each member call as taken in both runs
 and says nothing of a call that succeeds in one and fails in the other. Over
-the code, the label of a `life::run` call is not named by the refinement.
+the code `run_refines` names the label of the five table calls of `life::run`
+(`run_paired_both`); the other entries of the core are not labelled.
 Outside the model: timing and scheduling channels, DMA (release row F-10) and
 multicore (F-8).

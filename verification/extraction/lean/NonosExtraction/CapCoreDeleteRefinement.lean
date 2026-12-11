@@ -33,8 +33,8 @@ theorem delete_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (O : IdxOk t) (hpa : ParAddr t) (hsz : 2 * total t + 2 ≤ Usize.max)
     (hacts : Formal.Cap.Acts (abs kd base t clock) c.val) :
     capabilities.core.relink.delete t clock c h ⦃ r =>
-      (r.1 = .Ok () → Formal.Cap.StepOf P (abs kd base t clock)
-        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) c.val) ∧
+      (r.1 = .Ok () → Formal.Cap.StepAs P (abs kd base t clock)
+        (Formal.Cap.cancelled (abs kd base t clock) (abs kd base r.2.1 r.2.2)) (.delete c.val h.val)) ∧
       (r.1 ≠ .Ok () → r.2 = (t, clock)) ⦄ := by
   unfold capabilities.core.relink.delete
   simp only [handle_ok_spec, get_spec, bind_tc_ok, lift]
@@ -73,7 +73,7 @@ theorem delete_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
           have := lookup_abs_slot kd base t clock ⟨c, h⟩; rw [hk] at this; exact this
         have e := abs_reparent_put kd base clock n hcu (rows_trans hrows (rows_putV _ _ _))
         rw [e]
-        have := Formal.Cap.StepOf.delete (P := P) _ c.val h.val _ hl hacts
+        have := Formal.Cap.StepAs.delete (P := P) _ c.val h.val _ hl hacts
         unfold Formal.Cap.deletePost at this
         convert this using 1
         simp only [Formal.Cap.cancelled, Formal.Cap.St.tick, Option.map_none]
