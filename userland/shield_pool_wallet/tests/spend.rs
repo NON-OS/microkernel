@@ -73,4 +73,20 @@ fn a_withdrawal_is_built_for_its_sender_or_as_an_operation_that_pays_its_own_gas
     // 12 units held: 12 and its one unit of relay are one too many.
     assert_eq!(alice.withdraw_by_operation([0x77; 20], &ETH, 12, gas).err(), Some(Stop::Funds));
     assert!(alice.insert(&ETH, SENDER).is_ok());
+
+    let proved = prove(built, &|_| {}).unwrap();
+    let call = alice.operation(&proved, gas, SENDER).unwrap();
+    assert_eq!((call.to, call.value), (shielded_pool_core::account::ENTRY_POINT, 0));
+    let handle_ops =
+        b"handleOps((address,uint256,bytes,bytes,bytes32,uint256,bytes32,bytes,bytes)[],address)";
+    assert_eq!(call.data[..4], keccak256(handle_ops)[..4]);
+    assert_eq!(call.data[48..68], SENDER);
+    // A relay that does not cover the caps of the operation is refused.
+    assert_eq!(
+        alice.operation(&proved, Gas::withdrawal(1 << 40, 1), SENDER).err(),
+        Some(Stop::Build)
+    );
+    // A transfer proved for a sender is not an operation.
+    let direct = prove(alice.withdraw([0x77; 20], &ETH, 10, SENDER).unwrap(), &|_| {}).unwrap();
+    assert_eq!(alice.operation(&direct, gas, SENDER).err(), Some(Stop::Build));
 }

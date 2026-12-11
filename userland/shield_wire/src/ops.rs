@@ -85,6 +85,30 @@ pub const OP_POOL_SYNC: u16 = 21;
 /// `open` (0 or 1), then `chain`, `pool`, `address`, `read_to` (the next
 /// block a sync reads, absent before the first), `transfers` and `waiting`
 /// (the records settled and the payments not yet in the tree, of anyone),
-/// and one `held` value an asset, `0x asset|spendable|pending|notes`, in
-/// units of the pool, ETH first. Answered at once.
+/// and one `held` value an asset, `0x asset|spendable|pending|notes|unit`,
+/// the sums in units of the pool and `unit` the base units of the asset in
+/// one of them, empty when the pool could not be asked. ETH first.
+/// Answered at once.
 pub const OP_POOL_STATE: u16 = 22;
+/// The calls of a public payment into a note of the open account. Fields:
+/// the 0x asset (zero is ETH) and the units. A job; its RESULT holds
+/// `unit` (base units of the asset in one unit of the pool), `cost` and
+/// the 0.3% `fee` inside it, both in base units, `cm` (the commitment the
+/// Pay log of this payment carries), and one `call` value for each call
+/// the account sends, in order: `0x to|wei|bytes`. A token has two, the
+/// approval of exactly `cost` and then the payment.
+pub const OP_POOL_DEPOSIT: u16 = 23;
+/// Plan and prove a transfer of the open account. Fields, by the first:
+/// `send`, asset, units, the nox1 receiver, the 0x sender of the
+/// transaction; `insert`, asset, sender; `withdraw`, asset, units, the 0x
+/// receiver, sender; `operation`, asset, units, receiver, sender, then the
+/// fee cap and the tip cap in wei a gas: the withdrawal as an ERC-4337
+/// operation that pays the sender back out of the note. A job; its RESULT
+/// holds `kind`, `proof_bytes`, `relay` (units of the note set aside for
+/// gas, 0 unless an operation) and the one `call` that settles it.
+pub const OP_POOL_SPEND: u16 = 24;
+/// One piece of the calldata of a call the last DEPOSIT or SPEND named.
+/// Fields: the index of the call and the byte offset. Answered at once
+/// with `data` (0x hex, at most 6,000 bytes) and `left`, the bytes after
+/// this piece. The calls are forgotten at LOCK and at the next open.
+pub const OP_POOL_CALL: u16 = 25;

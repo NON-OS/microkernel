@@ -26,7 +26,12 @@ pub fn pool_sync() -> Answer {
         let mut node = Node::of(session.pool().chain_id)?;
         let read = session
             .sync(&mut node, &|block, head| crate::steps::serial(&format!("pool: {block}/{head}")))
-            .map_err(|stop| super::sync::scan_failed(stop))?;
+            .map_err(super::sync::scan_failed)?;
+        let pool = session.pool();
+        for held in session.held() {
+            // A unit that cannot be asked now leaves its amount in units.
+            let _ = super::pool_units::of(&mut node, &pool.address, &held.asset);
+        }
         let mut v = remember(session, true)?;
         v.put("head", &read.head.to_string()).put("events", &read.events.to_string());
         Ok(v)

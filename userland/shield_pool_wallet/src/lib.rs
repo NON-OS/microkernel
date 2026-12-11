@@ -24,6 +24,7 @@
 mod chain;
 mod deposit;
 mod held;
+mod operation;
 mod pages;
 mod session;
 mod spend;
