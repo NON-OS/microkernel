@@ -17,11 +17,11 @@
 """Write the per-syscall refinement rows of the extracted capability table.
 
 `CapTableRefinement` proves the extracted `cap_table::is_allowed` equal to the
-model's `capTableAllows` for every syscall. One theorem per syscall, spread
+model `capTableAllows` for every syscall. One theorem per syscall, spread
 over several modules, lets lake check them side by side; the closing theorem
 then dispatches on the syscall to its row. The rows, the capability indices
-and the tactic's unfolding set are read from the extracted Lean, and each
-row's model entry from formal/Formal/Data/Syscalls.lean, so a syscall
+and the unfolding set of the tactic are read from the extracted Lean, and each
+model entry of a row from formal/Formal/Data/Syscalls.lean, so a syscall
 or a capability added to the kernel changes these files, and --check fails
 until they are written again and proved.
 """
@@ -68,7 +68,7 @@ def tactic_module(caps, unfold):
     lines = [HEADER + '''
 The capability indices, read off the declaration order, and the tactic every
 row runs: unfold the extracted table and the token checks down to membership
-in the token's list, evaluate the model's table entry, and compare.
+in the list of the token, evaluate the table entry of the model, and compare.
 -/
 
 import NonosExtraction.CapTableRefinementLemmas
@@ -87,9 +87,9 @@ open nonos_x_cap_table
         'Formal.Req.eval', 'has_word_holds', 'word_ne_zero_iff', 'Bool.and_assoc',
         'Bool.or_assoc'])
     lines.append('''
-/-- One row: the extracted table against the model's entry, for a token
+/-- One row: the extracted table against the entry of the model, for a token
     whose validity is `is_valid_spec`. The row hands it the entry, checked
-    against the model's table by `rfl`. -/
+    against the table of the model by `rfl`. -/
 macro "cap_row" h:term "," hp:term : tactic =>
   `(tactic| (simp [%s, is_valid_spec _ $h, $hp:term] <;>
       first | rfl | ((repeat' split) <;>
@@ -140,10 +140,10 @@ def closing_module(nchunks, syscalls):
     imports = '\n'.join('import NonosExtraction.CapTableRefinementRows%d' % k for k in range(nchunks))
     arms = '\n'.join('  | .%s => row_%s t h l' % (n, n) for n in syscalls)
     return HEADER + '''
-The extracted capability table is the model's. For every syscall and every
+The extracted capability table is that of the model. For every syscall and every
 token with no expiry (every process token, `process::caps::new_token`), the
-kernel's `cap_table::is_allowed`, translated by Aeneas from the Rust, returns
-exactly what `Formal.capTableAllows` computes on the token's word. The model's
+kernel `cap_table::is_allowed`, translated by Aeneas from the Rust, returns
+exactly what `Formal.capTableAllows` computes on the word of the token. The model
 table is generated from the same Rust by formal/scripts/gen_tables.py; this
 theorem replaces trust in that generator with a proof, entry by entry.
 -/
