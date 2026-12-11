@@ -21,6 +21,8 @@ mod chat_marked;
 mod pre;
 mod pre_cases;
 mod pre_ds;
+mod pre_ds3;
+mod pre_ds3_cases;
 mod pre_ds_cases;
 mod pre_smollm;
 mod unicode;

@@ -14,7 +14,13 @@ template the GGUF file of a model carries, `no_std` with `alloc`.
   15.1 letter and number tables, the version the tables of llama.cpp hold;
   and DeepSeek-V2 (`deepseek-llm`), six patterns in turn each cutting the
   pieces the last left, with C++'s regex rules as llama.cpp runs them (its
-  `\s` is that of ASCII, every other space turned into one before matching).
+  `\s` is the ASCII one, every other space turned into one before
+  matching); and that of DeepSeek-V3 (`deepseek-v3`), three patterns in turn
+  over the same
+  collapsed classes, with the punctuation, symbol and mark tables beside
+  the letters and numbers. Its cases come from
+  `../tide_text_proofs/pre_ds3_cases.py`, which renders the llama.cpp method
+  with Python `re`.
   A vocabulary may lack tokens for the bytes UTF-8 never holds.
   `unicode.py` writes the tables; `unicode.py --check` fails when they are
   stale.

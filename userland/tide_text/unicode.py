@@ -14,9 +14,10 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Writes src/unicode/letters.rs and numbers.rs: the code point ranges of
-Unicode general categories L and N, which the pre-tokenizers' \\p{L} and
-\\p{N} name. Generated from the Unicode 15.1 tables of Python, the version
+"""Writes src/unicode/letters.rs, numbers.rs, punctuation.rs, symbols.rs
+and marks.rs: the code point ranges of the Unicode general categories L,
+N, P, S and M, which \\p{L}, \\p{N}, \\p{P}, \\p{S} and \\p{M} name in the
+pre-tokenizers. Generated from the Unicode 15.1 tables of Python, the version
 the tables of llama.cpp hold, so a text splits as llama.cpp splits it.
 
     python3 unicode.py          rewrite the tables
@@ -61,6 +62,9 @@ def main():
     files = {
         HERE / "src/unicode/letters.rs": table("LETTERS", "Unicode's letters (category L)", ranges("L")),
         HERE / "src/unicode/numbers.rs": table("NUMBERS", "Unicode's numbers (category N)", ranges("N")),
+        HERE / "src/unicode/punctuation.rs": table("PUNCTUATION", "The punctuation of Unicode (category P)", ranges("P")),
+        HERE / "src/unicode/symbols.rs": table("SYMBOLS", "The symbols of Unicode (category S)", ranges("S")),
+        HERE / "src/unicode/marks.rs": table("MARKS", "The marks of Unicode (category M)", ranges("M")),
     }
     stale = [p for p, text in files.items() if not p.exists() or p.read_text() != text]
     if "--check" in sys.argv:

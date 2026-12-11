@@ -71,8 +71,19 @@ fn at(rule: usize, cs: &[char], p: usize, end: usize) -> Option<usize> {
 
 /// The pieces of `cs`, as ranges of characters, in order.
 pub fn pieces(cs: &[char]) -> Vec<Range<usize>> {
+    cascade(cs, 6, &at)
+}
+
+/// The end of the match of rule `rule` starting at `p` in `cs`, within a
+/// piece ending at `end`.
+pub(crate) type Rule = dyn Fn(usize, &[char], usize, usize) -> Option<usize>;
+
+/// Patterns `0..rules` in turn, `at(rule, cs, p, end)` the end of the
+/// match of a rule starting at `p` within a piece ending at `end`: each
+/// cuts every piece into its matches and the text between them.
+pub(crate) fn cascade(cs: &[char], rules: usize, at: &Rule) -> Vec<Range<usize>> {
     let mut pieces = alloc::vec![0..cs.len()];
-    for rule in 0..6 {
+    for rule in 0..rules {
         let mut next = Vec::with_capacity(pieces.len());
         for r in pieces {
             let (mut p, mut gap) = (r.start, r.start);
