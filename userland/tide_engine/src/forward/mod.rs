@@ -19,6 +19,7 @@
 //! be alone, so a token never depends on what else shared its wave.
 
 mod attention;
+mod attention_rows;
 mod ctx;
 mod layer;
 mod logits;
