@@ -14,10 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::{compiler_fence, Ordering};
+//! Seal and open ChaCha20-Poly1305 records.
+
+mod state;
+mod tag;
+
+pub use state::SealState;
+use tag::{poly_key, tag};
 
 use crate::chacha20;
-use crate::poly1305::Poly1305;
 
 pub const NONCE_LEN: usize = 12;
 pub const TAG_LEN: usize = 16;
@@ -32,38 +37,6 @@ pub enum SealError {
     AuthFailed,
     /// The provided buffer was too short to hold ciphertext plus tag.
     ShortBuffer,
-}
-
-/// Derive the Poly1305 one-time key: ChaCha20 block 0, first 32 bytes.
-fn poly_key(key: &[u8; 32], nonce: &[u8; NONCE_LEN]) -> [u8; 32] {
-    let block = chacha20::block(key, nonce, 0);
-    let mut out = [0u8; 32];
-    out.copy_from_slice(&block[..32]);
-    out
-}
-
-/// Compute the AEAD tag over associated data and ciphertext, per RFC 8439:
-/// aad, zero pad to 16, ciphertext, zero pad to 16, then the two little-endian
-/// 64-bit lengths.
-fn tag(otk: &[u8; 32], aad: &[u8], ciphertext: &[u8]) -> [u8; 16] {
-    let mut mac = Poly1305::new(otk);
-    mac.update(aad);
-    pad16(&mut mac, aad.len());
-    mac.update(ciphertext);
-    pad16(&mut mac, ciphertext.len());
-    let mut lengths = [0u8; 16];
-    lengths[..8].copy_from_slice(&(aad.len() as u64).to_le_bytes());
-    lengths[8..].copy_from_slice(&(ciphertext.len() as u64).to_le_bytes());
-    mac.update(&lengths);
-    mac.finalize()
-}
-
-fn pad16(mac: &mut Poly1305, len: usize) {
-    let rem = len % 16;
-    if rem != 0 {
-        let zeros = [0u8; 16];
-        mac.update(&zeros[..16 - rem]);
-    }
 }
 
 /// Seal `plaintext` into `out`, which must be `plaintext.len() + TAG_LEN`
@@ -124,75 +97,16 @@ pub fn open(
 }
 
 /// Constant-time 16-byte tag comparison: never short-circuits, so tag
-/// verification does not leak how many bytes matched.
+/// verification does not leak how many bytes matched. Each byte difference
+/// passes through `black_box`; without it the compiler turns the OR of the
+/// differences into a compare that stops at the first differing byte.
 fn ct_eq(a: &[u8; 16], b: &[u8]) -> bool {
     if b.len() != 16 {
         return false;
     }
     let mut diff = 0u8;
     for i in 0..16 {
-        diff |= a[i] ^ b[i];
+        diff |= core::hint::black_box(a[i] ^ b[i]);
     }
-    compiler_fence(Ordering::SeqCst);
     diff == 0
-}
-
-/// A per-key nonce sequencer. The 96-bit nonce is a monotonic counter, so no
-/// two seals under one key ever share a nonce, the property Poly1305 security
-/// depends on. Persist `next` alongside the ciphertext; on reload, continue
-/// from it so a nonce is never replayed across reboots.
-pub struct SealState {
-    key: [u8; 32],
-    next: u64,
-}
-
-impl SealState {
-    pub fn new(key: [u8; 32], next: u64) -> Self {
-        Self { key, next }
-    }
-
-    /// The next counter value that will be used, for persisting alongside the
-    /// blob so nonces do not repeat after a reboot.
-    pub fn counter(&self) -> u64 {
-        self.next
-    }
-
-    /// Seal with the next fresh nonce, advancing the counter. Fails closed if
-    /// the counter would wrap, rather than reuse a nonce.
-    pub fn seal_next(
-        &mut self,
-        aad: &[u8],
-        plaintext: &[u8],
-        out: &mut [u8],
-    ) -> Result<(u64, usize), SealError> {
-        let counter = self.next;
-        let mut nonce = [0u8; NONCE_LEN];
-        nonce[4..].copy_from_slice(&counter.to_le_bytes());
-        let n = seal(&self.key, &nonce, aad, plaintext, out)?;
-        self.next = counter.checked_add(1).ok_or(SealError::NonceExhausted)?;
-        Ok((counter, n))
-    }
-
-    /// Open a blob sealed at `counter` by this key.
-    pub fn open_at(
-        &self,
-        counter: u64,
-        aad: &[u8],
-        sealed: &[u8],
-        out: &mut [u8],
-    ) -> Result<usize, SealError> {
-        let mut nonce = [0u8; NONCE_LEN];
-        nonce[4..].copy_from_slice(&counter.to_le_bytes());
-        open(&self.key, &nonce, aad, sealed, out)
-    }
-}
-
-impl Drop for SealState {
-    fn drop(&mut self) {
-        for b in self.key.iter_mut() {
-            // SAFETY: volatile write so the key wipe is not optimized out.
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
-        compiler_fence(Ordering::SeqCst);
-    }
 }
