@@ -38,9 +38,9 @@ def with_gic(flags, version):
 
 
 def direct_flags(cell):
-    """Select the DMA-confined machine for the timer and SME proof cells."""
+    """Select the DMA-confined machine for core, timer and SME cells."""
     flags = QEMU_FLAGS
-    if cell in ("proof-timer-fiq", "proof-sme", "proof-sme-nofa64"):
+    if cell in ("core", "proof-timer-fiq", "proof-sme", "proof-sme-nofa64"):
         confined = {
             "virt,gic-version=3": "virt,gic-version=3,iommu=smmuv3",
             "virtio-rng-pci": "virtio-rng-pci,disable-legacy=on,iommu_platform=on",

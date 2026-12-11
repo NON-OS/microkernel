@@ -44,15 +44,18 @@ def self_test():
     flags_in = [QEMU_FLAGS, QEMU_FLAGS, ["-M", "virt,gic-version=3,acpi=off"] + QEMU_FLAGS[2:]]
     wrong += [("gic", i) for i, ((v, want), given) in enumerate(zip(gics, flags_in))
               if with_gic(given, v) != want]
-    for cell in ("proof-timer-fiq", "proof-sme", "proof-sme-nofa64"):
+    for cell in ("core", "proof-timer-fiq", "proof-sme", "proof-sme-nofa64"):
         flags = direct_flags(cell)
         if ("virt,gic-version=3,iommu=smmuv3" not in flags
                 or "virtio-rng-pci,disable-legacy=on,iommu_platform=on" not in flags):
             wrong.append((cell, "DMA transport"))
     if direct_flags("proof-timer-fiq")[-2:] != ["-smp", "4"]:
         wrong.append(("proof-timer-fiq", "CPU count"))
-    if direct_flags("core") != QEMU_FLAGS:
-        wrong.append(("core", "DMA transport"))
+    for gic in (2, 3):
+        if f"virt,gic-version={gic},iommu=smmuv3" not in with_gic(direct_flags("core"), gic):
+            wrong.append(("core", gic))
+    if direct_flags("trap-sp0") != QEMU_FLAGS:
+        wrong.append(("trap-sp0", "DMA transport"))
     if wrong:
         print(f"aarch64-boot: self-test failed on cases {wrong}")
         return 1
