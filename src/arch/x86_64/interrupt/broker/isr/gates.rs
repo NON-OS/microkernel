@@ -14,36 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Per-vector ISR entries for the broker IRQ pool. Each entry is an
-//! `extern "x86-interrupt"` function the IDT can install directly.
-//! All entries tail-call the broker dispatcher with their own vector
-//! number; the dispatcher does the bookkeeping and acks the LAPIC.
-//!
-//! The pool covers 64 vectors at `BROKER_VEC_MIN..=BROKER_VEC_MAX`
-//! (`0x81..=0xC0`). Both legacy INTx grants and MSI/MSI-X grants
-//! terminate here: the LAPIC vectors them to one of these entries
-//! whether the IO-APIC or an MSI-X table did the original routing.
-//!
-//! Hard-IRQ rules in this path:
-//!   * never take a sleeping or contended lock
-//!   * never call into IPC, paging, or the scheduler
-//!   * never allocate
-//!   * the only writes are the per-grant atomic counters and the
-//!     IO-APIC mask register (a pair of MMIO writes serialised by
-//!     a short spin-lock per chip)
+//! One entry per broker vector, `0x81` through `0xC0`.
 
 use x86_64::structures::idt::InterruptStackFrame;
 
+use super::gate::broker_irq_entry;
 use crate::hardware::broker::irq::dispatch;
-
-macro_rules! broker_irq_entry {
-    ($name:ident, $vector:expr) => {
-        pub extern "x86-interrupt" fn $name(_frame: InterruptStackFrame) {
-            crate::arch::x86_64::interrupt::clear_ac();
-            dispatch::on_vector($vector);
-        }
-    };
-}
 
 broker_irq_entry!(irq_broker_81, 0x81);
 broker_irq_entry!(irq_broker_82, 0x82);
@@ -109,72 +85,3 @@ broker_irq_entry!(irq_broker_bd, 0xBD);
 broker_irq_entry!(irq_broker_be, 0xBE);
 broker_irq_entry!(irq_broker_bf, 0xBF);
 broker_irq_entry!(irq_broker_c0, 0xC0);
-
-pub type IrqHandler = extern "x86-interrupt" fn(InterruptStackFrame);
-
-pub const ENTRIES: [IrqHandler; super::vectors::BROKER_VEC_COUNT] = [
-    irq_broker_81,
-    irq_broker_82,
-    irq_broker_83,
-    irq_broker_84,
-    irq_broker_85,
-    irq_broker_86,
-    irq_broker_87,
-    irq_broker_88,
-    irq_broker_89,
-    irq_broker_8a,
-    irq_broker_8b,
-    irq_broker_8c,
-    irq_broker_8d,
-    irq_broker_8e,
-    irq_broker_8f,
-    irq_broker_90,
-    irq_broker_91,
-    irq_broker_92,
-    irq_broker_93,
-    irq_broker_94,
-    irq_broker_95,
-    irq_broker_96,
-    irq_broker_97,
-    irq_broker_98,
-    irq_broker_99,
-    irq_broker_9a,
-    irq_broker_9b,
-    irq_broker_9c,
-    irq_broker_9d,
-    irq_broker_9e,
-    irq_broker_9f,
-    irq_broker_a0,
-    irq_broker_a1,
-    irq_broker_a2,
-    irq_broker_a3,
-    irq_broker_a4,
-    irq_broker_a5,
-    irq_broker_a6,
-    irq_broker_a7,
-    irq_broker_a8,
-    irq_broker_a9,
-    irq_broker_aa,
-    irq_broker_ab,
-    irq_broker_ac,
-    irq_broker_ad,
-    irq_broker_ae,
-    irq_broker_af,
-    irq_broker_b0,
-    irq_broker_b1,
-    irq_broker_b2,
-    irq_broker_b3,
-    irq_broker_b4,
-    irq_broker_b5,
-    irq_broker_b6,
-    irq_broker_b7,
-    irq_broker_b8,
-    irq_broker_b9,
-    irq_broker_ba,
-    irq_broker_bb,
-    irq_broker_bc,
-    irq_broker_bd,
-    irq_broker_be,
-    irq_broker_bf,
-    irq_broker_c0,
-];
