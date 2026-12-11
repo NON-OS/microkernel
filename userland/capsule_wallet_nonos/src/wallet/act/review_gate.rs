@@ -72,7 +72,7 @@ pub fn gate_passes(
 ) -> bool {
     let Some(pin) = pinned_at(chain_id, to) else { return true };
     if !pin.read() {
-        return true;
+        return false;
     }
     let slot = match pin.slot() {
         Some(_) => match answer(resp, ID_SLOT) {

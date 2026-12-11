@@ -41,6 +41,6 @@ pub fn pin_matches(
             want[12..].copy_from_slice(&implementation);
             slot == Some(&want[..]) && final_code_matches(code, &implementation, &hash, keccak)
         }
-        PinnedCode::Unread => true,
+        PinnedCode::Unread => false,
     }
 }

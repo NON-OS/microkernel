@@ -98,11 +98,17 @@ fn a_transfer_to_an_address_with_no_pin_needs_no_read() {
 }
 
 #[test]
-fn sepolia_is_unread_and_passes_while_mainnet_never_passes_unread() {
-    let sepolia_nox = address(11_155_111, Contract::NoxToken).unwrap();
-    assert!(gate_reads(11_155_111, &sepolia_nox).is_empty());
-    assert_eq!(gated(11_155_111, &sepolia_nox, b"[]", kec, || Ok(())), Ok(()));
-    let (r, wire) = review_then_send(b"[]");
-    assert_eq!(r, Err(UNRECOGNISED));
-    assert!(wire.is_empty());
+fn configured_addresses_without_code_pins_never_open_a_draft() {
+    let chain = 11_155_111;
+    for contract in [Contract::NoxToken, Contract::ShieldPool, Contract::AmountPolicy] {
+        let to = address(chain, contract).unwrap();
+        assert!(gate_reads(chain, &to).is_empty());
+        let mut drafted = false;
+        let result = gated(chain, &to, b"[]", kec, || {
+            drafted = true;
+            Ok(())
+        });
+        assert_eq!(result, Err(UNRECOGNISED));
+        assert!(!drafted);
+    }
 }

@@ -30,8 +30,8 @@ pub enum PinnedCode {
     /// its two __self words zeroed (final_token.rs).
     NoxFinal { implementation: [u8; 20], hash: [u8; 32] },
     /// Code never read into the tree: a Sepolia contract whose source is not
-    /// here and whose chain the build tools do not read. It passes the gate
-    /// unchecked, and mainnet and the devnet refuse it when the crate builds.
+    /// here and whose chain the build tools do not read. The runtime gate refuses this address.
+    /// Mainnet and devnet also refuse it at build time.
     Unread,
 }
 
