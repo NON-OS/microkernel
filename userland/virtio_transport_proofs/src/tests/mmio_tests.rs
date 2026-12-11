@@ -29,6 +29,8 @@ fn page() -> Box<Page> {
 #[test]
 fn reads_and_writes_land_at_their_offsets() {
     let mut p = page();
+    // SAFETY: 0x40..0x80 lies inside the boxed 4096-byte page `p`, which
+    // outlives `r`.
     let r = unsafe { Mmio::new(p.0.as_mut_ptr().add(0x40), 0x40) };
     r.w32(0, 0x1122_3344);
     r.w16(4, 0x5566);
@@ -42,6 +44,8 @@ fn reads_and_writes_land_at_their_offsets() {
 #[test]
 fn outside_the_region_reads_all_ones_and_writes_nothing() {
     let mut p = page();
+    // SAFETY: 0x40..0x50 lies inside the boxed 4096-byte page `p`, which
+    // outlives `r`.
     let r = unsafe { Mmio::new(p.0.as_mut_ptr().add(0x40), 0x10) };
     p.0[0x50] = 0xAA;
     assert_eq!(r.r8(0x10), u8::MAX);
@@ -59,6 +63,7 @@ fn outside_the_region_reads_all_ones_and_writes_nothing() {
 #[test]
 fn a_misaligned_access_is_refused() {
     let mut p = page();
+    // SAFETY: 0..0x40 lies inside the boxed 4096-byte page `p`, which outlives `r`.
     let r = unsafe { Mmio::new(p.0.as_mut_ptr(), 0x40) };
     r.w32(2, 0xFFFF_FFFF);
     r.w16(1, 0xFFFF);
@@ -67,6 +72,8 @@ fn a_misaligned_access_is_refused() {
     assert_eq!(r.r16(3), u16::MAX);
     // The alignment counts of the base: a region starting two bytes into a
     // page has no aligned 32-bit register at offset 0.
+    // SAFETY: 2..0x12 lies inside the boxed 4096-byte page `p`, which
+    // outlives `odd`.
     let odd = unsafe { Mmio::new(p.0.as_mut_ptr().add(2), 0x10) };
     odd.w32(0, 0xFFFF_FFFF);
     assert!(p.0.iter().all(|&b| b == 0));
@@ -77,6 +84,7 @@ fn a_misaligned_access_is_refused() {
 #[test]
 fn a_64_bit_register_is_written_low_half_first() {
     let mut p = page();
+    // SAFETY: 0..0x38 lies inside the boxed 4096-byte page `p`, which outlives `r`.
     let r = unsafe { Mmio::new(p.0.as_mut_ptr(), 0x38) };
     r.w64(QUEUE_DESC, 0x0000_0001_2345_6000);
     assert_eq!(r.r32(QUEUE_DESC), 0x2345_6000);

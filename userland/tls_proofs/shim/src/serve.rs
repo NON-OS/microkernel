@@ -61,6 +61,8 @@ pub(crate) fn kernel_call(op: u16, body: &[u8]) -> Result<Vec<u8>, i64> {
 
 /// Copy `bytes` to the buffer of a caller and return the count, as a syscall does.
 pub(crate) fn deliver(bytes: &[u8], out: *mut u8) -> i64 {
+    // SAFETY: every caller passes an `out` buffer the code under test sized
+    // for the whole answer it asked for, as the real syscall requires.
     unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len()) };
     bytes.len() as i64
 }
@@ -70,5 +72,7 @@ pub(crate) fn input<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
     if len == 0 {
         return &[];
     }
+    // SAFETY: `len` is non-zero here, and the code under test passes `len`
+    // bytes of its own at `ptr` for the call.
     unsafe { core::slice::from_raw_parts(ptr, len) }
 }

@@ -49,6 +49,8 @@ impl Ring {
     /// for, nothing offered, nothing used.
     pub fn new(va: u64, size: u16) -> Self {
         let ring = Self { va, size, avail_idx: 0, last_used: 0 };
+        // SAFETY: the avail ring flags and index words, inside the grant first
+        // page, which constants::layout lays out.
         unsafe {
             write_volatile(ring.at::<u16>(AVAIL_OFF), AVAIL_F_NO_INTERRUPT);
             write_volatile(ring.at::<u16>(AVAIL_OFF + 2), 0);
@@ -67,6 +69,9 @@ impl Ring {
             let d = DESC_OFF + i * 16;
             let last = i + 1 == chain.len();
             let flags = if s.write { DESC_F_WRITE } else { 0 } | if last { 0 } else { DESC_F_NEXT };
+            // SAFETY: `i` is below the length of the chain, at most QUEUE_MIN, which every
+            // ring holds, so descriptor `i` lies in the table inside the grant;
+            // the device reads none of it before the index below publishes it.
             unsafe {
                 write_volatile(self.at::<u64>(d), s.addr);
                 write_volatile(self.at::<u32>(d + 8), s.len);
@@ -75,16 +80,22 @@ impl Ring {
             }
         }
         let slot = (self.avail_idx % self.size) as usize;
+        // SAFETY: `slot` is taken modulo `size`, so the entry lies inside the
+        // avail ring in the grant.
         unsafe { write_volatile(self.at::<u16>(AVAIL_OFF + 4 + slot * 2), 0) };
         // The descriptors and the entry must be visible before the index
         // that publishes them.
         fence(Ordering::Release);
         self.avail_idx = self.avail_idx.wrapping_add(1);
+        // SAFETY: the index word of the avail ring in the grant; the Release fence
+        // above orders the descriptors and entry before it.
         unsafe { write_volatile(self.at::<u16>(AVAIL_OFF + 2), self.avail_idx) };
     }
 
     /// Whether the device has returned a chain.
     pub fn returned(&self) -> bool {
+        // SAFETY: the index word of the used ring in the grant; volatile, since the
+        // device writes it.
         unsafe { read_volatile(self.at::<u16>(USED_OFF + 2)) != self.last_used }
     }
 
@@ -98,6 +109,8 @@ impl Ring {
         // the index that covers them is seen.
         fence(Ordering::Acquire);
         let e = USED_OFF + 4 + (self.last_used % self.size) as usize * 8;
+        // SAFETY: the element is taken modulo `size`, so it lies inside the used
+        // ring; the Acquire fence above made it the driver to read.
         let used =
             unsafe { (read_volatile(self.at::<u32>(e)), read_volatile(self.at::<u32>(e + 4))) };
         self.last_used = self.last_used.wrapping_add(1);

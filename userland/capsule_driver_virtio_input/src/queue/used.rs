@@ -33,6 +33,8 @@ pub struct Used {
 // SAFETY anchor: see ring.rs.
 impl EventRing {
     pub fn take(&mut self) -> Option<Used> {
+        // SAFETY: the index word of the used ring, inside the DMA page; volatile, since
+        // the device writes it.
         let idx = unsafe { read_volatile(self.at::<u16>(USED_OFF + 2)) };
         if idx == self.last_used {
             return None;
@@ -42,6 +44,8 @@ impl EventRing {
         fence(Ordering::Acquire);
         let slot = (self.last_used % self.size) as usize;
         let e = USED_OFF + 4 + slot * 8;
+        // SAFETY: `slot` is taken modulo `size`, so the element lies inside the used
+        // ring; the Acquire fence above made it the driver to read.
         let used =
             unsafe { Used { id: read_volatile(self.at(e)), len: read_volatile(self.at(e + 4)) } };
         self.last_used = self.last_used.wrapping_add(1);
@@ -51,6 +55,8 @@ impl EventRing {
     /// The eight bytes the device wrote into buffer `id`.
     pub fn event(&self, id: u16) -> [u8; EVENT_BYTES] {
         let off = EVENTS_OFF + (id % self.size) as usize * EVENT_BYTES;
+        // SAFETY: `id % size` names one of the event buffers laid out from
+        // EVENTS_OFF inside the DMA page.
         unsafe { read_volatile(self.at::<[u8; EVENT_BYTES]>(off)) }
     }
 }

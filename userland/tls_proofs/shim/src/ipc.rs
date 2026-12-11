@@ -28,6 +28,8 @@ pub fn mk_service_lookup(name: *const u8, len: usize, port: *mut u32, pid: *mut 
     if input(name, len) != b"crypto_pool" {
         return ENOENT;
     }
+    // SAFETY: this stands in for the libc call the code under test makes,
+    // whose `port` and `pid` are its own live out-slots.
     unsafe {
         *port = POOL_PORT;
         *pid = POOL_PID;
@@ -56,6 +58,7 @@ pub fn mk_ipc_call(
     });
     let reply = crate::serve::answer(message);
     let n = reply.len().min(cap);
+    // SAFETY: `n` is at most `cap`, the length of the caller `resp` buffer.
     unsafe { core::ptr::copy_nonoverlapping(reply.as_ptr(), resp, n) };
     n as i64
 }

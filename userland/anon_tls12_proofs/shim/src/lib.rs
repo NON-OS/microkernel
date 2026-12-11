@@ -59,16 +59,22 @@ fn slice<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
     if len == 0 {
         return &[];
     }
+    // SAFETY: `len` is non-zero here, and the code under test passes `len`
+    // bytes of its own at `ptr` for the call.
     unsafe { core::slice::from_raw_parts(ptr, len) }
 }
 
 fn deliver(bytes: &[u8], out: *mut u8) -> i64 {
+    // SAFETY: every caller passes an `out` buffer the code under test sized
+    // for the whole answer it asked for, as the real syscall requires.
     unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len()) };
     bytes.len() as i64
 }
 
 /// xorshift64*: not a cryptographic source, which a replay does not want.
 pub fn crypto_random(buf: *mut u8, len: usize) -> i64 {
+    // SAFETY: this stands in for the libc call the code under test makes,
+    // which always passes `len` bytes of its own at `buf`.
     let out = unsafe { core::slice::from_raw_parts_mut(buf, len) };
     for byte in out.iter_mut() {
         let next = RANDOM.with(|r| {

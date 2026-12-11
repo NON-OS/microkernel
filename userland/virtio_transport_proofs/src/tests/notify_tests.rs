@@ -83,6 +83,8 @@ fn a_doorbell_write_through_the_region_cannot_leave_it() {
     // through the mapped notify region. A refused offset never reaches the
     // region, and the region refuses an offset that would wrap the address.
     let mut page = Box::new(Page([0; 4096]));
+    // SAFETY: 0x100..0x110 lies inside the boxed 4096-byte page, which
+    // outlives `area`.
     let area = unsafe { Mmio::new(page.0.as_mut_ptr().add(0x100), 0x10) };
     let off = notify_offset(3, 4, area.len()).expect("inside");
     area.w16(off, 0xBEEF);

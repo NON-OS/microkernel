@@ -55,10 +55,14 @@ fn bytes<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
     if len == 0 {
         return &[];
     }
+    // SAFETY: `len` is non-zero here, and the code under test passes `len`
+    // bytes of its own at `ptr` for the call.
     unsafe { std::slice::from_raw_parts(ptr, len) }
 }
 
 fn out<'a>(ptr: *mut u8, len: usize) -> &'a mut [u8] {
+    // SAFETY: the code under test passes `len` writable bytes of its own at
+    // `ptr` for the call.
     unsafe { std::slice::from_raw_parts_mut(ptr, len) }
 }
 

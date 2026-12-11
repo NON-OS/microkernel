@@ -37,18 +37,25 @@ fn shrank(by: usize) {
     LIVE.with(|l| l.set(l.get().saturating_sub(by)));
 }
 
+// SAFETY: every call is passed to System unchanged; the counting only
+// reads sizes, so the contract of System is the whole of this one.
 unsafe impl GlobalAlloc for Counting {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
         grew(l.size());
+        // SAFETY: the `alloc` request of the caller, passed to System unchanged.
         unsafe { System.alloc(l) }
     }
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
         shrank(l.size());
+        // SAFETY: `p` came from System through this allocator with this layout,
+        // as the caller `dealloc` contract says.
         unsafe { System.dealloc(p, l) }
     }
     unsafe fn realloc(&self, p: *mut u8, l: Layout, new: usize) -> *mut u8 {
         shrank(l.size());
         grew(new);
+        // SAFETY: `p` came from System through this allocator with this layout,
+        // and `new` is that of the caller, as `realloc` contract says.
         unsafe { System.realloc(p, l, new) }
     }
 }

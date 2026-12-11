@@ -50,6 +50,9 @@ impl EventRing {
         for i in 0..self.size {
             let d = DESC_OFF + i as usize * 16;
             let buf = self.dev + (EVENTS_OFF + i as usize * EVENT_BYTES) as u64;
+            // SAFETY: descriptor `i` is below `size`, at most QUEUE_MAX, so it lies in
+            // the table at DESC_OFF inside the DMA page constants::queue lays out;
+            // the device reads none of it before it is offered.
             unsafe {
                 write_volatile(self.at::<u64>(d), buf);
                 write_volatile(self.at::<u32>(d + 8), EVENT_BYTES as u32);
@@ -57,6 +60,7 @@ impl EventRing {
                 write_volatile(self.at::<u16>(d + 14), 0);
             }
         }
+        // SAFETY: the flags word of the avail ring at AVAIL_OFF, inside the DMA page.
         unsafe { write_volatile(self.at::<u16>(AVAIL_OFF), AVAIL_F_NO_INTERRUPT) };
         for i in 0..self.size {
             self.offer(i);
@@ -66,10 +70,14 @@ impl EventRing {
     /// Put descriptor `id` back on the available ring.
     pub fn offer(&mut self, id: u16) {
         let slot = (self.avail_idx % self.size) as usize;
+        // SAFETY: `slot` is taken modulo `size`, so the entry lies inside the
+        // avail ring in the DMA page.
         unsafe { write_volatile(self.at::<u16>(AVAIL_OFF + 4 + slot * 2), id) };
         // The entry must be visible before the index that publishes it.
         fence(Ordering::Release);
         self.avail_idx = self.avail_idx.wrapping_add(1);
+        // SAFETY: the index word of the avail ring, inside the DMA page; the Release
+        // fence above orders the entry before it.
         unsafe { write_volatile(self.at::<u16>(AVAIL_OFF + 2), self.avail_idx) };
     }
 }

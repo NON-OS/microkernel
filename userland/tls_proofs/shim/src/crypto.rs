@@ -30,6 +30,8 @@ thread_local! {
 }
 
 pub fn crypto_random(buf: *mut u8, len: usize) -> i64 {
+    // SAFETY: this stands in for the libc call the code under test makes,
+    // which always passes `len` bytes of its own at `buf`.
     let out = unsafe { core::slice::from_raw_parts_mut(buf, len) };
     RNG.with(|rng| rng.borrow_mut().fill_bytes(out));
     len as i64
