@@ -183,7 +183,11 @@ positions where they are (`engine/keep.rs`, `kv/head.rs`). Positions many
 caches read are counted once in the bytes the engine reports, and freed
 when the last cache that reads them goes. A request read from a kept head
 makes the tokens the whole prompt makes, at 16, 8 and 4 bits
-(`userland/tide_engine_proofs/src/tests/prefix_keep.rs`).
+(`userland/tide_engine_proofs/src/tests/prefix_keep.rs`). A thousand
+sessions on one kept prefix of 24 tokens each answer as their whole
+prompt alone, and the engine holds the prefix once and each session only
+its own positions
+(`userland/tide_engine_proofs/src/tests/thousand_agents.rs`).
 
 ## Why
 
