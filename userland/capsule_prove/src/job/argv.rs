@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_args, slice::bytes::args_into};
+use nonos_libc::{slice::bytes::args_into};
 
 const JOB_ARG: &[u8] = b"--nonos-prove-job";
 /// More argv than this is not the three words of init: no job is bound.
@@ -29,7 +29,7 @@ const ARGS_MAX: usize = 64 * 1024;
 
 /// argv, NUL separated, as the kernel hands it over.
 fn args() -> Vec<Vec<u8>> {
-    let needed = mk_args(core::ptr::null_mut(), 0);
+    let needed = args_into(&mut []);
     let Some(len) = usize::try_from(needed).ok().filter(|&n| n <= ARGS_MAX) else {
         return Vec::new();
     };
