@@ -36,7 +36,12 @@ mkdir -p "$OUT"
 saved="$(mktemp)"
 cp nonos.toml "$saved"
 restore() { cp "$saved" nonos.toml; rm -f "$saved"; }
+# nonos.toml is put back on every way out: a finished run, a failed build or
+# boot (set -e), and an interrupt or the TERM of an outer timeout, each turned
+# into an exit so the EXIT trap runs.
 trap restore EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 python3 - <<'PY'
 import re
