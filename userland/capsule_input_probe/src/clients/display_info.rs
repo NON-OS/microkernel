@@ -1,7 +1,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 const MAGIC: u32 = 0x4E43_4D50;
 const VERSION: u16 = 1;
@@ -34,7 +34,7 @@ fn read_u32(rx: &[u8], off: usize) -> Result<u32, i32> {
 pub fn query_display_info(port: u32, request_id: u32) -> Result<DisplayInfo, i32> {
     let tx = header(OP_DISPLAY_INFO, request_id);
     let mut rx = vec![0u8; RESP_LEN];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     if rc < RESP_LEN as i64 {
         return Err(-11);
     }

@@ -17,7 +17,7 @@
 //! The surface of the probe: mapped, registered and shared for the compositor.
 
 use nonos_libc::{
-    mk_mmap, mk_surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+    mk_mmap, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
 
 const PROT_READ_WRITE: i32 = 0x3;
@@ -44,7 +44,7 @@ pub fn make(width: u32, height: u32, stride: u32) -> Result<(u64, i64), &'static
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         return Err("surface register rejected");
     }

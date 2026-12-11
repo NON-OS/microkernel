@@ -1,7 +1,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::placement::Placement;
 
@@ -16,7 +16,7 @@ const DAMAGE_REQ_LEN: usize = 16;
 
 fn call_status(port: u32, tx: &[u8]) -> Result<(), i32> {
     let mut rx = vec![0u8; HDR_LEN + 4];
-    let rc = mk_ipc_call(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], 0);
     if rc < (HDR_LEN + 4) as i64 {
         return Err(-11);
     }

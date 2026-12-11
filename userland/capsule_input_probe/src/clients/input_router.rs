@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use crate::protocol::{encode_request, OP_GRAB_REQUEST, OP_SUBSCRIBE, REQ_HDR_LEN};
 
@@ -10,7 +10,7 @@ const STATUS_LEN: usize = 4;
 
 fn call_status(router_port: u32, tx: &[u8]) -> Result<(), i32> {
     let mut rx = vec![0u8; REQ_HDR_LEN + STATUS_LEN];
-    let rc = mk_ipc_call(router_port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(router_port as u64, &tx, &mut rx[..], 0);
     if rc < (REQ_HDR_LEN + STATUS_LEN) as i64 {
         return Err(-11);
     }
