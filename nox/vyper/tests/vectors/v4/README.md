@@ -13,3 +13,13 @@ records; `tests/test_v4_header.py` checks every file against them.
 | `attest-bootloader.proof.bin` | 115280 | `d61d18245d842ce8f0011aa3996ce4de6246577e5da0918c349781e10a87010b` |
 
 Accepted parameter id: `ca819110ed337eeeb9dfa3282d9c0a6c37e5e6eabb45170c2158be0c12117f89`.
+
+`positions.json` holds the 26 query positions, in draw order over the
+2^23 domain, that the verifier of v4 draws for each proof. `verify_rounds` in
+`nonos-stark/src/air/verify_ext_rounds.rs` returns them but v4 does not
+export them for a format-7 proof. They were printed by a copy of that commit
+with one test-only accessor around `verify_rounds`, and they are not part of
+v4. `tests/test_v4_trees.py` checks, through the shared-path walk, that every
+opened value of each proof lies under its committed root at these positions.
+At any other position some value does not. The transcript unit is to draw
+them itself and be tested against this file.
