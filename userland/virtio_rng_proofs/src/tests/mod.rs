@@ -23,6 +23,7 @@ mod drive;
 mod model;
 mod ring;
 
+mod escape_tests;
 mod fill_tests;
 mod hostile_tests;
 mod late_tests;

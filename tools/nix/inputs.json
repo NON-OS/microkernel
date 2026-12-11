@@ -13608,6 +13608,7 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "src/hardware/broker/confine/iova_space.rs",
    "userland/capsule_driver_virtio_rng/src",
    "userland/libc/src/broker/dma_order.rs",
    "userland/libc/src/broker/mmio_access.rs",
