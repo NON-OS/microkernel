@@ -15,10 +15,14 @@ extracted `life::run`:
   object `q` also holds.
 * `run_isolated_tables`: a set of processes that no acting outsider shares
   an object with keeps every one of its tables across a call made outside it.
+* `run_isolated_objects` and `run_isolated_maps`: such a call changes no
+  existing object private to the set, and no mapping of an address space
+  private to it whose mappings name only memory objects private to it.
 -/
 
 import NonosExtraction.CapCoreLifeBadgeRefinement
 import Formal.Cap.TableLocality
+import Formal.Cap.Isolation
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -65,9 +69,34 @@ theorem run_isolated_tables (I : Formal.Cap.Inv P (absI kd base (tabs h) h.ipc h
       (absI kd base (tabs h) h.ipc h.clock).lookup ⟨q, hd⟩ :=
   Formal.Cap.isolated_tables I J
     (run_step P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e) D hout hiso hq hd
+
+include G h64 hslots hkd hacts S hL hpast hblk e in
+/-- **`life::run` keeps the existing objects private to an isolated set.** -/
+theorem run_isolated_objects (D : Formal.Cap.Pid → Prop)
+    (hout : ∀ c, Formal.Cap.Acts (absI kd base (tabs h) h.ipc h.clock) c → ¬ D c)
+    {o : Formal.Cap.ObjRef} (hold : (absI kd base (tabs h) h.ipc h.clock).created o ≠ none)
+    (hp : Formal.Cap.PrivateTo (absI kd base (tabs h) h.ipc h.clock) D o) :
+    ¬ Formal.Cap.ObjChanged (absI kd base (tabs h) h.ipc h.clock)
+      (absI kd base (tabs h') h'.ipc h'.clock) o :=
+  Formal.Cap.isolated_objects
+    (run_step P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e) D hout hold hp
+
+include G h64 hslots hkd hacts S hL hpast hblk e in
+/-- **`life::run` keeps the mappings private to an isolated set.** -/
+theorem run_isolated_maps (D : Formal.Cap.Pid → Prop)
+    (hout : ∀ c, Formal.Cap.Acts (absI kd base (tabs h) h.ipc h.clock) c → ¬ D c)
+    {o : Formal.Cap.ObjRef} (hp : Formal.Cap.PrivateTo (absI kd base (tabs h) h.ipc h.clock) D o)
+    (hm : ∀ va x, (absI kd base (tabs h) h.ipc h.clock).mem.maps o va = some x →
+      Formal.Cap.PrivateTo (absI kd base (tabs h) h.ipc h.clock) D x.mo) :
+    (absI kd base (tabs h') h'.ipc h'.clock).mem.maps o =
+      (absI kd base (tabs h) h.ipc h.clock).mem.maps o :=
+  Formal.Cap.isolated_maps
+    (run_step P kd base h pid key call h' G h64 hslots hkd hacts S hL hpast hblk e) D hout hp hm
 end
 
 #print axioms run_table_locality
 #print axioms run_isolated_tables
+#print axioms run_isolated_objects
+#print axioms run_isolated_maps
 
 end NonosExtraction.CapCoreView
