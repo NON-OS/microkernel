@@ -160,6 +160,23 @@ pub fn volume_groups(vols: &[Vol]) -> Vec<u8> {
     xml(Value::Dictionary(top))
 }
 
+/// `plist` with `key` taken out of every dictionary.
+pub fn without(plist: &[u8], key: &str) -> Vec<u8> {
+    fn walk(v: &mut Value, key: &str) {
+        match v {
+            Value::Array(a) => a.iter_mut().for_each(|v| walk(v, key)),
+            Value::Dictionary(d) => {
+                d.remove(key);
+                d.values_mut().for_each(|v| walk(v, key));
+            }
+            _ => {}
+        }
+    }
+    let mut v = Value::from_reader(std::io::Cursor::new(plist)).unwrap();
+    walk(&mut v, key);
+    xml(v)
+}
+
 /// `plist` with `key` set to `to` in every dictionary whose `at` is `value`.
 pub fn set_in(plist: &[u8], at: &str, value: &str, key: &str, to: bool) -> Vec<u8> {
     fn walk(v: &mut Value, at: &str, value: &str, key: &str, to: bool) {
@@ -243,6 +260,8 @@ pub struct Recorded {
     pub arrives_on_add: Option<Partition>,
     /// This volume carries this `diskutil apfs list` flag, set true.
     pub volume_flag: Option<(&'static str, &'static str)>,
+    /// `diskutil list -plist` leaves this key out of every partition.
+    pub disk_list_without: Option<&'static str>,
     list_fails: bool,
     pub logged: Vec<String>,
 }
@@ -274,6 +293,7 @@ impl Recorded {
             list_fails_after_add: false,
             arrives_on_add: None,
             volume_flag: None,
+            disk_list_without: None,
             list_fails: false,
             logged: Vec::new(),
         }
@@ -434,7 +454,10 @@ impl Mac for Recorded {
                 })
             }
             ("diskutil", ["list", "-plist"]) if std::mem::take(&mut self.list_fails) => None,
-            ("diskutil", ["list", "-plist"]) => Some(disk_list(&self.parts)),
+            ("diskutil", ["list", "-plist"]) => Some(match self.disk_list_without {
+                Some(key) => without(&disk_list(&self.parts), key),
+                None => disk_list(&self.parts),
+            }),
             ("diskutil", ["apfs", "resizeContainer", dev, size]) => self.resize(dev, size),
             ("diskutil", ["addPartition", after, kind, "%noformat%", size]) => {
                 self.add_part(after, kind, size)

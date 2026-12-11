@@ -13,6 +13,8 @@ mod layout_tests;
 #[cfg(feature = "partition")]
 mod partition_disks_tests;
 #[cfg(feature = "partition")]
+mod partition_records_tests;
+#[cfg(feature = "partition")]
 mod partition_tests;
 mod records_tests;
 mod recovery_tests;
