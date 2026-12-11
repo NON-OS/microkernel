@@ -37,6 +37,8 @@ mod arm_sme_rows;
 mod arm_sme_table;
 #[cfg(target_arch = "aarch64")]
 mod arm_table;
+#[cfg(target_arch = "aarch64")]
+mod arm_table_k;
 mod batch;
 mod class;
 #[cfg(target_arch = "aarch64")]
