@@ -1,6 +1,8 @@
 # Installing a paid work listing
 
-Status: DESIGNED, being built in the order below. This page says how a
+Status: EXISTS in the OS and tested on the host (market_proofs,
+wallet_proofs, the meter and payment_proto tests). Not yet walked on a
+development image: the development catalogue has no Work entry (GATES). This page says how a
 listing sold once on NoxWorkSettlement reaches the store, how a machine
 buys it, and what the install gate checks of the market before init installs
 it. Every piece that reads the chain reads it through settle; nothing here
