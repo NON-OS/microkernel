@@ -42,6 +42,7 @@ struct Entry:
 bond: public(immutable(INoxMachineBond))
 listings: HashMap[bytes32, Entry]
 
+# Emitted when a listing is created.
 event Listed:
     listingId: indexed(bytes32)
     machineId: indexed(bytes32)
@@ -50,6 +51,7 @@ event Listed:
     price: uint256
     payout: address
 
+# Emitted when a listing becomes inactive.
 event Delisted:
     listingId: indexed(bytes32)
 
@@ -63,6 +65,21 @@ def __init__(bond_: INoxMachineBond):
 @external
 @nonreentrant
 def list(l: Listing, s: INoxMachineBond.Statement, sig: Bytes[96]) -> bytes32:
+    """
+    @notice Creates a listing for a bonded machine from its signed LISTING
+            statement and locks the stake of the listing in the bond of the machine.
+    @param l The listing terms.
+    @param s The statement; its subject is the listing id and its body the hash
+             of l.
+    @param sig The signature over s, checked by the bond.
+    @return The listing id, derived from the chain, this contract, the machine,
+            l.contentHash and l.salt.
+    @dev Reverts if the listing id exists, the price model or kind is out of
+         range, the payout is the zero address, the stake is below the bond
+         seat lock, or the statement does not match, names an inactive machine,
+         is not under the machine current release and newest attestation, or
+         fails the signature check of the bond.
+    """
     lid: bytes32 = keccak256(abi_encode(TAG_LISTING, chain.id, self, s.machineId, l.contentHash, l.salt))
     assert self.listings[lid].machineId == empty(bytes32), "listing exists"
     assert l.priceModel <= ESCROWED and l.kind != 0 and l.kind <= 4, "bad listing"
@@ -78,6 +95,13 @@ def list(l: Listing, s: INoxMachineBond.Statement, sig: Bytes[96]) -> bytes32:
 @external
 @nonreentrant
 def delist(lid: bytes32):
+    """
+    @notice Deactivates a listing. Its stake is unlocked once no order or
+            challenge is open against it.
+    @param lid The listing id.
+    @dev Reverts if the listing is unknown, the caller is not the machine
+         operator, or the listing is already inactive.
+    """
     e: Entry = self._entry(lid)
     assert msg.sender == staticcall bond.operatorOf(e.machineId), "not operator"
     assert e.active, "wrong state"
@@ -87,6 +111,11 @@ def delist(lid: bytes32):
 @external
 @view
 def listingOf(lid: bytes32) -> Entry:
+    """
+    @notice The stored entry of a listing, empty if unknown.
+    @param lid The listing id.
+    @return The entry.
+    """
     return self.listings[lid]
 
 

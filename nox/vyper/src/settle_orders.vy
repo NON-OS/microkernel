@@ -40,6 +40,7 @@ struct Order:
 orders: HashMap[bytes32, Order]
 order_nonce: HashMap[address, uint256]
 
+# Emitted when an order is placed.
 event Purchased:
     orderId: indexed(bytes32)
     listingId: indexed(bytes32)
@@ -47,6 +48,7 @@ event Purchased:
     price: uint256
     escrowed: bool
 
+# Emitted when an order is paid out or refunded.
 event OrderClosed:
     orderId: indexed(bytes32)
     outcome: uint8
@@ -55,6 +57,16 @@ event OrderClosed:
 @external
 @nonreentrant
 def buy(lid: bytes32, max_price: uint256) -> bytes32:
+    """
+    @notice Buys a PAID listing and settles at once: the listing payout
+            address is credited the price less the fee.
+    @param lid The listing id.
+    @param max_price The highest price the caller accepts.
+    @return The order id.
+    @dev Reverts if the listing is unknown or inactive, its machine is
+         inactive, its price model is not PAID, its price is above max_price,
+         held funds would exceed the cap, or the token pull fails.
+    """
     e: settle_listings.Entry = settle_listings._usable(lid, settle_listings.PAID)
     oid: bytes32 = self._order(lid, e.listing.price, max_price, False)
     self.orders[oid].state = PAID
@@ -67,6 +79,16 @@ def buy(lid: bytes32, max_price: uint256) -> bytes32:
 @external
 @nonreentrant
 def buyEscrowed(lid: bytes32, max_price: uint256) -> bytes32:
+    """
+    @notice Buys an ESCROWED listing. The price is held until the buyer
+            confirms, the delivery window passes, or a contest is decided.
+    @param lid The listing id.
+    @param max_price The highest price the caller accepts.
+    @return The order id.
+    @dev Reverts if the listing is unknown or inactive, its machine is
+         inactive, its price model is not ESCROWED, its price is above
+         max_price, held funds would exceed the cap, or the token pull fails.
+    """
     e: settle_listings.Entry = settle_listings._usable(lid, settle_listings.ESCROWED)
     oid: bytes32 = self._order(lid, e.listing.price, max_price, True)
     self.orders[oid].state = HELD
@@ -78,6 +100,12 @@ def buyEscrowed(lid: bytes32, max_price: uint256) -> bytes32:
 @external
 @nonreentrant
 def confirm(oid: bytes32):
+    """
+    @notice Pays a held order to the payout address of the listing, less the fee.
+            Only the buyer of the order can call it.
+    @param oid The order id.
+    @dev Reverts if the caller is not the buyer or the order is not held.
+    """
     assert msg.sender == self.orders[oid].buyer, "not buyer"
     assert self.orders[oid].state == HELD, "wrong state"
     self._pay_order(oid)
@@ -86,6 +114,12 @@ def confirm(oid: bytes32):
 @external
 @nonreentrant
 def collect(oid: bytes32):
+    """
+    @notice Pays a held order to the payout address of the listing, less the fee,
+            once its delivery window has passed. Anyone can call it.
+    @param oid The order id.
+    @dev Reverts if the order is not held or the delivery window has not passed.
+    """
     assert self.orders[oid].state == HELD, "wrong state"
     assert block.timestamp >= convert(self.orders[oid].heldUntil, uint256), "too early"
     self._pay_order(oid)
@@ -94,6 +128,11 @@ def collect(oid: bytes32):
 @external
 @view
 def orderOf(oid: bytes32) -> Order:
+    """
+    @notice The stored order, empty if unknown.
+    @param oid The order id.
+    @return The order.
+    """
     return self.orders[oid]
 
 

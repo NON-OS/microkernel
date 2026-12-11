@@ -41,6 +41,7 @@ jury: public(immutable(INoxJuryOpen))  # paired: the jury the bond names
 juryFee: public(immutable(uint256))
 disputes: HashMap[bytes32, Dispute]
 
+# Emitted when the score of a listing is challenged.
 event ScoreChallenged:
     listingId: indexed(bytes32)
     challenger: indexed(address)
@@ -57,6 +58,14 @@ def __init__(jury_: INoxJuryOpen, jury_fee: uint256):
 @external
 @nonreentrant
 def contest(oid: bytes32):
+    """
+    @notice Contests a held order within its delivery window and opens a jury
+            on it. The buyer pays the jury fee.
+    @param oid The order id.
+    @dev Reverts if the caller is not the buyer, the order is not held, the
+         delivery window has passed, held funds would exceed the cap, or the
+         token pull fails.
+    """
     o: settle_orders.Order = settle_orders.orders[oid]
     assert msg.sender == o.buyer, "not buyer"
     assert o.state == settle_orders.HELD, "wrong state"
@@ -69,6 +78,14 @@ def contest(oid: bytes32):
 @external
 @nonreentrant
 def challengeScore(lid: bytes32) -> bytes32:
+    """
+    @notice Opens a jury on a listing claimed score. The caller pays the jury
+            fee and a deposit equal to the stake of the listing.
+    @param lid The listing id.
+    @return The jury id.
+    @dev Reverts if the listing is unknown, inactive or has no claim hash, held
+         funds would exceed the cap, or the token pull fails.
+    """
     e: settle_listings.Entry = settle_listings._entry(lid)
     assert e.active and e.listing.claimHash != empty(bytes32), "wrong state"
     settle_listings._open(lid)

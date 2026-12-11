@@ -21,17 +21,20 @@ pool_claimed: public(HashMap[uint256, HashMap[uint8, HashMap[address, bool]]])
 pool_paid: public(HashMap[uint256, HashMap[uint8, uint256]])
 weight_paid: public(HashMap[uint256, HashMap[uint8, uint256]])
 
+# Emitted when an account withdraws its credit.
 event CreditWithdrawn:
     account: indexed(address)
     to: indexed(address)
     amount: uint256
 
+# Emitted when an account claims its share of the pool of an epoch.
 event PoolClaimed:
     pool: indexed(uint8)
     epoch: indexed(uint256)
     account: indexed(address)
     amount: uint256
 
+# Emitted when an ended pool with no weight rolls into the current epoch.
 event PoolRolled:
     pool: indexed(uint8)
     epoch: indexed(uint256)
@@ -63,12 +66,27 @@ def _share(pool: uint8, epoch: uint256, account: address) -> uint256:
 @external
 @view
 def pool_share(pool: uint8, epoch: uint256, account: address) -> uint256:
+    """
+    @notice The amount an account can claim from a pool in an epoch. Zero once
+            claimed or without weight; the last unpaid weight takes what is
+            left of the pot.
+    @param pool The pool, 1 for work or 2 for creators.
+    @param epoch The epoch.
+    @param account The account.
+    @return The claimable amount.
+    """
     return self._share(pool, epoch, account)
 
 
 @external
 @nonreentrant
 def withdraw_credit(to: address):
+    """
+    @notice Sends all of the credit of the caller to an address.
+    @param to The recipient.
+    @dev Reverts if to is the zero address, the caller has no credit, or the
+         token transfer fails or moves a different amount.
+    """
     assert to != empty(address), "zero address"
     amount: uint256 = settle_ledger._debit_all(msg.sender)
     assert amount != 0, "nothing to withdraw"
@@ -79,6 +97,15 @@ def withdraw_credit(to: address):
 @external
 @nonreentrant
 def claim_pool(pool: uint8, epoch: uint256, to: address):
+    """
+    @notice Sends the caller share of the pool of an ended epoch to an address and
+            marks it claimed.
+    @param pool The pool, 1 for work or 2 for creators.
+    @param epoch The ended epoch.
+    @param to The recipient.
+    @dev Reverts if the pool is unknown, the epoch has not ended, to is the zero
+         address, or the share is zero.
+    """
     assert self._known(pool), "unknown pool"
     assert epoch < settle_ledger._epoch_now(), "epoch not over"
     assert to != empty(address), "zero address"
@@ -94,6 +121,14 @@ def claim_pool(pool: uint8, epoch: uint256, to: address):
 
 @external
 def roll_pool(pool: uint8, epoch: uint256):
+    """
+    @notice Moves the pot of an ended epoch pool that has no weight into the
+            same pool of the current epoch. Anyone can call it.
+    @param pool The pool, 1 for work or 2 for creators.
+    @param epoch The ended epoch.
+    @dev Reverts if the pool is unknown, the epoch has not ended, the pool has
+         weight, or its pot is empty.
+    """
     assert self._known(pool), "unknown pool"
     now: uint256 = settle_ledger._epoch_now()
     assert epoch < now, "epoch not over"

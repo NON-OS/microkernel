@@ -53,6 +53,7 @@ struct Bounty:
 bounties: HashMap[bytes32, Bounty]
 postNonce: HashMap[address, uint256]
 
+# Emitted when a bounty is posted.
 event BountyPosted:
     bountyId: indexed(bytes32)
     poster: indexed(address)
@@ -60,17 +61,20 @@ event BountyPosted:
     claimEnd: uint64
     revealEnd: uint64
 
+# Emitted when a machine claims a bounty.
 event BountyClaimed:
     bountyId: indexed(bytes32)
     machineId: indexed(bytes32)
     index: uint8
     solution: bytes32
 
+# Emitted when a poster reveals the vault of a bounty.
 event VaultOpened:
     bountyId: indexed(bytes32)
     vaultHash: bytes32
     vaultKey: bytes32
 
+# Emitted when a bounty closes, with its outcome.
 event BountyClosed:
     bountyId: indexed(bytes32)
     outcome: uint8
@@ -80,6 +84,19 @@ event BountyClosed:
 @external
 @nonreentrant
 def post(vault_commit: bytes32, reward: uint256, claim_end: uint64, reveal_end: uint64) -> bytes32:
+    """
+    @notice Posts a bounty. Pulls the reward and the jury fee into escrow and
+            sets the stake lock of each claim to the current seat lock of the bond.
+    @param vault_commit keccak256 of the vault tag, bounty id, vault hash and
+                        vault key.
+    @param reward The reward.
+    @param claim_end The end of the claim window.
+    @param reveal_end The end of the reveal window.
+    @return The bounty id.
+    @dev Reverts if claim_end is not in the future, reveal_end is less than one
+         day after claim_end, reward is zero, held funds would exceed the cap,
+         or the token pull fails.
+    """
     assert convert(claim_end, uint256) > block.timestamp, "bad windows"
     assert convert(reveal_end, uint256) >= convert(claim_end, uint256) + REVEAL_MIN, "bad windows"
     assert reward != 0, "zero amount"
@@ -106,6 +123,16 @@ def post(vault_commit: bytes32, reward: uint256, claim_end: uint64, reveal_end: 
 @external
 @nonreentrant
 def claimBounty(bid: bytes32, s: settle_listings.INoxMachineBond.Statement, sig: Bytes[96]):
+    """
+    @notice Records the claim of a bonded machine on an open bounty and locks the
+            claim stake in its bond. The statement body is the solution.
+    @param bid The bounty id.
+    @param s A CLAIM statement whose subject is bid.
+    @param sig The signature over s, checked by the bond.
+    @dev Reverts if the bounty is not open, the claim window has ended, it
+         already has eight claims, the machine has already claimed it, or the
+         statement is invalid.
+    """
     b: Bounty = self.bounties[bid]
     assert b.state == B_OPEN, "wrong state"
     assert block.timestamp < convert(b.claimEnd, uint256), "too late"
@@ -124,6 +151,17 @@ def claimBounty(bid: bytes32, s: settle_listings.INoxMachineBond.Statement, sig:
 @external
 @nonreentrant
 def openVault(bid: bytes32, vault_hash: bytes32, vault_key: bytes32):
+    """
+    @notice Reveals the vault of a bounty in the reveal window. With no claims the
+            bounty closes and the poster is credited the pot; otherwise a jury
+            is opened that excludes the claimant machines.
+    @param bid The bounty id.
+    @param vault_hash the hash of the vault.
+    @param vault_key the key of the vault.
+    @dev Reverts if the caller is not the poster, the bounty is not open, the
+         claim window has not ended, the reveal window has ended, or the reveal
+         does not match the commitment.
+    """
     b: Bounty = self.bounties[bid]
     assert msg.sender == b.poster, "not poster"
     assert b.state == B_OPEN, "wrong state"
@@ -147,6 +185,11 @@ def openVault(bid: bytes32, vault_hash: bytes32, vault_key: bytes32):
 @external
 @view
 def bountyOf(bid: bytes32) -> Bounty:
+    """
+    @notice The stored bounty, empty if unknown.
+    @param bid The bounty id.
+    @return The bounty.
+    """
     return self.bounties[bid]
 
 

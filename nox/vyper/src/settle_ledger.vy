@@ -33,6 +33,7 @@ pool_pot: public(HashMap[uint256, HashMap[uint8, uint256]])
 pool_weight: public(HashMap[uint256, HashMap[uint8, uint256]])
 weight_of: public(HashMap[uint256, HashMap[uint8, HashMap[address, uint256]]])
 
+# Emitted when a settlement takes a nonzero fee into the pools of the epoch.
 event FeeTaken:
     subject: indexed(bytes32)
     fee: uint256
@@ -63,6 +64,11 @@ def _cap_at(t: uint256) -> uint256:
 @external
 @view
 def cap() -> uint256:
+    """
+    @notice The cap on total held funds now: cap_start doubled once per whole
+            year since genesis, at most cap_ceiling.
+    @return The current cap.
+    """
     return self._cap_at(block.timestamp)
 
 
@@ -75,6 +81,10 @@ def _epoch_now() -> uint256:
 @external
 @view
 def epoch_now() -> uint256:
+    """
+    @notice The index of the current one-week epoch, counted from genesis.
+    @return The current epoch.
+    """
     return self._epoch_now()
 
 

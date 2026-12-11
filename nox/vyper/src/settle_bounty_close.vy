@@ -25,6 +25,14 @@ uses: settle_bounties
 @external
 @nonreentrant
 def lapseBounty(bid: bytes32):
+    """
+    @notice Closes an open bounty whose reveal window ended without the vault
+            opened. The reward and jury fee are credited in equal parts to the
+            owners of the claimant machines, the first taking the remainder;
+            with no claims they go to the poster. Anyone can call it.
+    @param bid The bounty id.
+    @dev Reverts if the bounty is not open or the reveal window has not ended.
+    """
     b: settle_bounties.Bounty = settle_bounties.bounties[bid]
     assert b.state == settle_bounties.B_OPEN, "wrong state"
     assert block.timestamp >= convert(b.revealEnd, uint256), "too early"
@@ -48,6 +56,19 @@ def lapseBounty(bid: bytes32):
 @external
 @nonreentrant
 def onVerdict(jid: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
+    """
+    @notice the verdict callback of the jury. Order and score disputes are resolved
+            by settle_disputes. For a bounty, a failed jury returns the pot to
+            the poster; otherwise the jurors are paid the jury fee and the owner
+            of the earliest claim marked in outcome is paid the reward less the
+            fee, or the poster is credited the reward if no claim is marked.
+    @param jid The jury id.
+    @param outcome The verdict: bit 0 for an order or score means the claim
+                   holds; for a bounty, bit i marks claim i as passing.
+    @param failed True if the jury failed.
+    @param winners The jurors who voted with the verdict.
+    @dev Reverts if the caller is not the jury or jid has no open dispute.
+    """
     assert msg.sender == settle_disputes.jury.address, "not jury"
     d: settle_disputes.Dispute = settle_disputes.disputes[jid]
     assert d.kind != 0, "unknown dispute"
