@@ -111,4 +111,15 @@ contract WorkChannelsTest is WorkFixture {
         work.open(host, id, 1 ether, expiry, reclaim);
         vm.stopPrank();
     }
+
+    function test_topUpAddsToTheDepositUntilExpiry() public {
+        vm.prank(meter);
+        work.topUp(channelId, 50 ether);
+        assertEq(work.deposited(channelId), 150 ether);
+        assertTrue(balanceSheet());
+        vm.warp(expiry);
+        vm.prank(meter);
+        vm.expectRevert(IWorkEvents.WrongState.selector);
+        work.topUp(channelId, 1 ether);
+    }
 }
