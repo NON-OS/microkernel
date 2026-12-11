@@ -197,3 +197,8 @@ import Formal
 #print axioms Formal.Nox.capAt_le_ceiling
 #print axioms Formal.Nox.capAt_saturates
 #print axioms Formal.Nox.capAt_saturates_by_256
+#print axioms Formal.Nox.lock_only_lockers
+#print axioms Formal.Nox.lockers_fixed
+#print axioms Formal.Nox.locked_le_bond
+#print axioms Formal.Nox.paired_unique
+#print axioms Formal.Nox.unpaired_cannot_lock

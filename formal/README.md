@@ -136,6 +136,12 @@ that hold, settle, refund, pay a pool share and withdraw.
   division for every shift amount, the left shift runs only when its result
   fits a word, and the cap stays at the ceiling once it reaches it, at the
   latest 256 years after deployment.
+- `lock_only_lockers`, `lockers_fixed`, `locked_le_bond`, `paired_unique`,
+  `unpaired_cannot_lock` (`BondPair.lean`): only the settlement and the jury
+  the bond names at construction lock or unlock stake, no call changes who
+  they are, locked stake never exceeds the bond, and since the settlement
+  constructor refuses a bond that does not name it, a bond pairs with one
+  settlement only.
 - `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`,
   `settle_pays`: parameters are fixed at deployment and no call returns new
   ones; every call but a withdrawal has the same outcome whoever makes it; a
