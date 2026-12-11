@@ -11,7 +11,6 @@ ModArchX8664SyscallManagerInit/Funs arch.x86_64.syscall.msr_star.setup_star
 ModArchX8664SyscallManagerProgram/Funs arch.x86_64.syscall.manager.program.program_this_cpu
 ModArchX8664SyscallManagerProgram/Funs arch.x86_64.syscall.msr_star.setup_star
 ModCapabilitiesTokenSigningKey/Funs capabilities.token.signing_key.set_signing_key
-ModCryptoUtilArgon2Fill/Funs crypto.util.argon2.fill.fill_all
 ModDriversPciTypesDevice/Funs drivers.pci.constants.helpers.class_name
 ModDriversPciTypesDevice/Funs drivers.pci.types.class_code.ClassCode.name
 ModDriversPciTypesDevice/Funs drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt

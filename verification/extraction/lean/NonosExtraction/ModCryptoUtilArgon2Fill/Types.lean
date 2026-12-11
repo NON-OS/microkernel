@@ -58,6 +58,11 @@ def crypto.util.argon2.block.compress.closure :=
 @[reducible]
 def crypto.util.argon2.block.gb.closure := Unit
 
+/-- Trait declaration: [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::Between]
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 27:0-29:1 -/
+structure crypto.util.argon2.fill.Between (Self : Type) where
+  between : Self → Result Self
+
 /-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::memory::Memory]
     Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/memory.rs', lines 30:0-32:1 -/
 structure crypto.util.argon2.memory.Memory where

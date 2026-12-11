@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 15 awaiting Aeneas support, 3 awaiting a
+Totals: 21 trusted and stated, 15 awaiting Aeneas support, 2 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -50,7 +50,6 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `arch.x86_64.syscall.manager.program.program_this_cpu` | `src/arch/x86_64/syscall/manager/program.rs:24` | asm, static | trusted, stated |
 | `arch.x86_64.syscall.msr_star.setup_star` | `src/arch/x86_64/syscall/msr_star.rs:39` | asm, static | trusted, stated |
 | `capabilities.token.signing_key.set_signing_key` | `src/capabilities/token/signing_key.rs:21` | static | trusted, stated |
-| `crypto.util.argon2.fill.fill_all` | `src/crypto/util/argon2/fill.rs:30` | iterator | subsystem rewrite |
 | `drivers.pci.constants.helpers.class_name` | `src/drivers/pci/constants/helpers.rs:26` | string | Aeneas support |
 | `drivers.pci.types.class_code.ClassCode.name` | `src/drivers/pci/types/class_code.rs:32` | string | Aeneas support |
 | `drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt` | `src/drivers/pci/types/device.rs:59` | fmt | Aeneas support |

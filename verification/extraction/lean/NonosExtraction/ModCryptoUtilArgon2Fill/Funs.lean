@@ -716,15 +716,142 @@ def crypto.util.argon2.segment.fill_segment
     shape.seg_len shape.blocks shape.passes shape.y mem at1.pass at1.lane
     at1.slice scratch independent addresses1 lane_base
 
-/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]:
-    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 30:0-42:1 -/
-def crypto.util.argon2.fill.fill_all
-  (shape : crypto.util.argon2.index.Shape)
-  (mem : crypto.util.argon2.memory.Memory)
-  (between : Dyn (fun _dyn => core.ops.function.FnMut _dyn Unit Unit)) :
-  Result (crypto.util.argon2.memory.Memory × (Dyn (fun _dyn =>
-    core.ops.function.FnMut _dyn Unit Unit)))
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]: loop body 2:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 43:12-48:13 -/
+@[rust_loop_body]
+def crypto.util.argon2.fill.fill_all_loop0_loop0_loop0.body
+  {B : Type} (BetweenInst : crypto.util.argon2.fill.Between B) (i : Std.Usize)
+  (i1 : Std.Usize) (i2 : Std.Usize) (i3 : Std.Usize) (i4 : Std.U32)
+  (i5 : Std.U32) (pass : Std.U32) (slice : Std.Usize)
+  (mem : crypto.util.argon2.memory.Memory) (after : B)
+  (scratch : Array Std.U64 128#usize) (lane : Std.Usize) :
+  Result (ControlFlow (crypto.util.argon2.memory.Memory × B × (Array Std.U64
+    128#usize) × Std.Usize) (crypto.util.argon2.memory.Memory × B × (Array
+    Std.U64 128#usize)))
   := do
-  sorry
+  if lane < i
+  then
+    let (mem1, scratch1) ←
+      crypto.util.argon2.segment.fill_segment
+        {
+          lanes := i,
+          lane_len := i1,
+          seg_len := i2,
+          blocks := i3,
+          passes := i4,
+          y := i5
+        } mem { pass, lane, slice, index := 0#usize } scratch
+    let after1 ← BetweenInst.between after
+    let lane1 ← lane + 1#usize
+    ok (cont (mem1, after1, scratch1, lane1))
+  else ok (done (mem, after, scratch))
+
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]: loop 2:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 43:12-48:13 -/
+@[rust_loop]
+def crypto.util.argon2.fill.fill_all_loop0_loop0_loop0
+  {B : Type} (BetweenInst : crypto.util.argon2.fill.Between B) (i : Std.Usize)
+  (i1 : Std.Usize) (i2 : Std.Usize) (i3 : Std.Usize) (i4 : Std.U32)
+  (i5 : Std.U32) (mem : crypto.util.argon2.memory.Memory) (after : B)
+  (scratch : Array Std.U64 128#usize) (pass : Std.U32) (slice : Std.Usize)
+  (lane : Std.Usize) :
+  Result (crypto.util.argon2.memory.Memory × B × (Array Std.U64 128#usize))
+  := do
+  loop
+    (fun (mem1, after1, scratch1, lane1) =>
+      crypto.util.argon2.fill.fill_all_loop0_loop0_loop0.body BetweenInst i i1
+      i2 i3 i4 i5 pass slice mem1 after1 scratch1 lane1)
+    (mem, after, scratch, lane)
+
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]: loop body 1:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 41:8-50:9 -/
+@[rust_loop_body]
+def crypto.util.argon2.fill.fill_all_loop0_loop0.body
+  {B : Type} (BetweenInst : crypto.util.argon2.fill.Between B) (i : Std.Usize)
+  (i1 : Std.Usize) (i2 : Std.Usize) (i3 : Std.Usize) (i4 : Std.U32)
+  (i5 : Std.U32) (pass : Std.U32) (mem : crypto.util.argon2.memory.Memory)
+  (after : B) (scratch : Array Std.U64 128#usize) (slice : Std.Usize) :
+  Result (ControlFlow (crypto.util.argon2.memory.Memory × B × (Array Std.U64
+    128#usize) × Std.Usize) (crypto.util.argon2.memory.Memory × B × (Array
+    Std.U64 128#usize)))
+  := do
+  if slice < crypto.util.argon2.index.SLICES
+  then
+    let (mem1, after1, scratch1) ←
+      crypto.util.argon2.fill.fill_all_loop0_loop0_loop0 BetweenInst i i1 i2 i3
+        i4 i5 mem after scratch pass slice 0#usize
+    let slice1 ← slice + 1#usize
+    ok (cont (mem1, after1, scratch1, slice1))
+  else ok (done (mem, after, scratch))
+
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]: loop 1:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 41:8-50:9 -/
+@[rust_loop]
+def crypto.util.argon2.fill.fill_all_loop0_loop0
+  {B : Type} (BetweenInst : crypto.util.argon2.fill.Between B) (i : Std.Usize)
+  (i1 : Std.Usize) (i2 : Std.Usize) (i3 : Std.Usize) (i4 : Std.U32)
+  (i5 : Std.U32) (mem : crypto.util.argon2.memory.Memory) (after : B)
+  (scratch : Array Std.U64 128#usize) (pass : Std.U32) (slice : Std.Usize) :
+  Result (crypto.util.argon2.memory.Memory × B × (Array Std.U64 128#usize))
+  := do
+  loop
+    (fun (mem1, after1, scratch1, slice1) =>
+      crypto.util.argon2.fill.fill_all_loop0_loop0.body BetweenInst i i1 i2 i3
+      i4 i5 pass mem1 after1 scratch1 slice1)
+    (mem, after, scratch, slice)
+
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]: loop body 0:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 39:4-52:5 -/
+@[rust_loop_body]
+def crypto.util.argon2.fill.fill_all_loop0.body
+  {B : Type} (BetweenInst : crypto.util.argon2.fill.Between B)
+  (shape : crypto.util.argon2.index.Shape)
+  (mem : crypto.util.argon2.memory.Memory) (after : B)
+  (scratch : Array Std.U64 128#usize) (pass : Std.U32) :
+  Result (ControlFlow (crypto.util.argon2.memory.Memory × B × (Array Std.U64
+    128#usize) × Std.U32) (crypto.util.argon2.memory.Memory × B × (Array
+    Std.U64 128#usize)))
+  := do
+  if pass < shape.passes
+  then
+    let (mem1, after1, scratch1) ←
+      crypto.util.argon2.fill.fill_all_loop0_loop0 BetweenInst shape.lanes
+        shape.lane_len shape.seg_len shape.blocks shape.passes shape.y mem
+        after scratch pass 0#usize
+    let pass1 ← pass + 1#u32
+    ok (cont (mem1, after1, scratch1, pass1))
+  else ok (done (mem, after, scratch))
+
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]: loop 0:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 39:4-52:5 -/
+@[rust_loop]
+def crypto.util.argon2.fill.fill_all_loop0
+  {B : Type} (BetweenInst : crypto.util.argon2.fill.Between B)
+  (shape : crypto.util.argon2.index.Shape)
+  (mem : crypto.util.argon2.memory.Memory) (after : B)
+  (scratch : Array Std.U64 128#usize) (pass : Std.U32) :
+  Result (crypto.util.argon2.memory.Memory × B × (Array Std.U64 128#usize))
+  := do
+  loop
+    (fun (mem1, after1, scratch1, pass1) =>
+      crypto.util.argon2.fill.fill_all_loop0.body BetweenInst shape mem1 after1
+      scratch1 pass1)
+    (mem, after, scratch, pass)
+
+/-- [nonos_m_crypto_util_argon2_fill::crypto::util::argon2::fill::fill_all]:
+    Source: 'src/crypto/util/argon2/../../../../../../../../src/crypto/util/argon2/fill.rs', lines 36:0-54:1 -/
+def crypto.util.argon2.fill.fill_all
+  {B : Type} (BetweenInst : crypto.util.argon2.fill.Between B)
+  (shape : crypto.util.argon2.index.Shape)
+  (mem : crypto.util.argon2.memory.Memory) (after : B) :
+  Result (crypto.util.argon2.memory.Memory × B)
+  := do
+  let scratch := Array.repeat 128#usize 0#u64
+  let (mem1, after1, scratch1) ←
+    crypto.util.argon2.fill.fill_all_loop0 BetweenInst shape mem after scratch
+      0#u32
+  let (s, _) ← lift (Array.to_slice_mut scratch1)
+  let _ ← crypto.util.argon2.wipe.wipe s
+  ok (mem1, after1)
 
 end nonos_m_crypto_util_argon2_fill
