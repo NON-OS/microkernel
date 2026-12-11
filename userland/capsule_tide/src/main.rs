@@ -50,8 +50,11 @@ mod gate_steps;
 mod gate_stock;
 #[cfg(feature = "gate")]
 mod gate_timed;
+#[cfg(feature = "gate")]
+mod gate_train;
 mod host;
 mod memory;
+mod night;
 mod server;
 #[cfg(feature = "gate")]
 mod shares;

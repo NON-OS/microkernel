@@ -21,7 +21,7 @@
 //! more held-out places than before; otherwise the drafter keeps what it
 //! had. The same lessons and seed give the same adapter on any machine.
 
-use super::head::Head;
+use super::head::{Head, CANDIDATES};
 use super::lessons::Lesson;
 use super::train::{accepted, example, train, Example};
 use crate::forward::{forward, Ctx, Row};
@@ -30,8 +30,9 @@ use alloc::vec::Vec;
 
 /// The examples one night learns from, newest lessons first: what their
 /// hidden states and candidates hold in memory (about 4 KiB each for a
-/// 896-wide drafter) stays bounded.
-pub const EXAMPLES: usize = 16_384;
+/// 896-wide drafter) and the drafter passes it takes stay bounded: a
+/// night blocks the service while it runs.
+pub const EXAMPLES: usize = 4096;
 const EPOCHS: usize = 8;
 const RATE: f32 = 0.05;
 
@@ -46,6 +47,8 @@ pub struct Night {
     pub after: usize,
     /// The adapter to draft with from now on, if it did better.
     pub kept: Option<Head>,
+    /// The memory the night held: its examples and the adapter it trained.
+    pub bytes: u64,
 }
 
 /// The examples of one lesson on the drafter `cx`.
@@ -81,6 +84,9 @@ pub fn night(
     let mut trained = start;
     train(&mut trained, &learn, EPOCHS, RATE);
     let after = accepted(&trained, &held);
+    let example = cx.cfg.n_embd * 4 + CANDIDATES * 8 + 16;
+    let bytes =
+        ((learn.len() + held.len()) * example + (trained.a.len() + trained.b.len()) * 4) as u64;
     Night {
         lessons: lessons.len(),
         learned: learn.len(),
@@ -88,5 +94,6 @@ pub fn night(
         before,
         after,
         kept: (after > before).then_some(trained),
+        bytes,
     }
 }

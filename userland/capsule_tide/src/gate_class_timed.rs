@@ -24,6 +24,7 @@ use crate::gate_copy::copy;
 use crate::gate_draft::draft;
 use crate::gate_memo::memo;
 use crate::gate_speed::speed;
+use crate::gate_train::train;
 use crate::host::TideHost;
 use crate::stats::note;
 use alloc::format;
@@ -50,6 +51,20 @@ pub fn run(
             if let Err((step, e)) = draft(host, s, &label, info, (d, dinfo)) {
                 note(
                     format!("[TIDE-DRAFT] {label} with {d}: failed at {step}: errno {e}\n")
+                        .as_bytes(),
+                );
+            }
+        }
+        for (tier, info) in members.iter().filter(|(_, i)| coders.contains(&i.handle)) {
+            let label = format!("class {class} {tier}");
+            if let Err((step, e)) = train(host, s, &label, info, dinfo) {
+                note(format!("[TIDE-TRAIN] {label}: failed at {step}: errno {e}\n").as_bytes());
+                continue;
+            }
+            let after = format!("class {class} {tier}/night");
+            if let Err((step, e)) = draft(host, s, &after, info, (d, dinfo)) {
+                note(
+                    format!("[TIDE-DRAFT] {after} with {d}: failed at {step}: errno {e}\n")
                         .as_bytes(),
                 );
             }

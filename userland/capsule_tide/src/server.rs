@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The service loop: a request answered as it comes, and while sessions
 //! have work, a wave between requests, so a caller polling for tokens
-//! always finds the engine moving.
+//! always finds the engine moving. Idle for a minute, it runs the
+//! the night of the drafter (`night`).
 
 use crate::host::TideHost;
 use alloc::vec;
@@ -27,8 +28,6 @@ use tide_engine::service::Service;
 const SERVICE_PORT: u64 = 4620;
 /// Sessions beyond those that always ride a wave.
 const WAVE_WIDTH: usize = 32;
-/// A receive waits for ever when nothing is running.
-const WAIT_FOREVER: u64 = 0;
 
 pub fn run(sized: crate::memory::Sized) -> ! {
     crate::stats::workers(crate::workers::hire());
@@ -38,7 +37,8 @@ pub fn run(sized: crate::memory::Sized) -> ! {
     crate::gate::run(&mut host, &mut service);
     let (mut inbox, mut outbox) = (vec![0u8; MAX_FRAME_BYTES], vec![0u8; MAX_FRAME_BYTES]);
     loop {
-        let wait = if service.busy() { MK_IPC_NO_WAIT } else { WAIT_FOREVER };
+        // Idle, the receive waits IDLE_MS, and a night runs if nothing came.
+        let wait = if service.busy() { MK_IPC_NO_WAIT } else { crate::night::IDLE_MS };
         let mut sender = 0u32;
         let got =
             mk_ipc_recv_from(SERVICE_PORT, inbox.as_mut_ptr(), inbox.len(), wait, &mut sender);
@@ -55,6 +55,8 @@ pub fn run(sized: crate::memory::Sized) -> ! {
             if let Err(e) = service.step(&mut host, WAVE_WIDTH) {
                 crate::stats::fault(e);
             }
+        } else if got < 0 && wait == crate::night::IDLE_MS {
+            crate::night::tonight(&mut host, &mut service);
         }
     }
 }
