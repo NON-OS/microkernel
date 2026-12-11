@@ -31,6 +31,7 @@ pub enum Fault {
     Fork(LogError),
     Save(&'static str),
     Recordings(&'static str),
+    Unread(&'static str),
 }
 
 impl Fault {
@@ -43,6 +44,7 @@ impl Fault {
             Fault::Fork(_) => "Forking the tape failed",
             Fault::Save(_) => "Saving the log failed",
             Fault::Recordings(_) => "Opening the recordings failed",
+            Fault::Unread(_) => "The kernel said something the city could not read",
         }
     }
 
@@ -50,7 +52,7 @@ impl Fault {
     pub fn why(self) -> &'static str {
         match self {
             Fault::Write(e) | Fault::Fold(e) | Fault::Look(e) | Fault::Fork(e) => e.says(),
-            Fault::Save(s) | Fault::Recordings(s) => s,
+            Fault::Save(s) | Fault::Recordings(s) | Fault::Unread(s) => s,
         }
     }
 }
@@ -73,11 +75,16 @@ impl Faults {
         match r {
             Ok(v) => Some(v),
             Err(e) => {
-                self.last = Some((now, name(e)));
-                self.count += 1;
+                self.raise(now, name(e));
                 None
             }
         }
+    }
+
+    /// Keeps `fault` as the latest at `now`.
+    pub fn raise(&mut self, now: u64, fault: Fault) {
+        self.last = Some((now, fault));
+        self.count += 1;
     }
 
     /// The fault to show at `now`, if one is recent enough.

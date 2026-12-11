@@ -55,7 +55,9 @@ impl CityApp {
         // look tries again.
         let (t, now) = (self.log_time(), self.now);
         let r = self.eyes.look(&mut self.log, t);
-        self.hud.faults.note(now, r, Fault::Look);
+        if let Some(why) = self.hud.faults.note(now, r, Fault::Look).and_then(|f| f.why) {
+            self.hud.faults.raise(now, Fault::Unread(why));
+        }
         self.fold();
         let open = super::square::open_to_visitors(self);
         let records = self.log.len();
