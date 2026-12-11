@@ -5,13 +5,13 @@
 # part by part (cfiles). It was run on the host first through sh/oracle.sh,
 # which is the oracle.
 $(LINUX_GUESTS_C)/cfiles: $(wildcard $(LINUX_GUESTS_DIR)/c/cfiles/*.[ch])
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $(filter %.c,$^)
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $(filter %.c,$^)
 $(eval $(call LINUX_GUEST,cfiles,5020,5021,$(LINUX_GUESTS_C)/cfiles))
 
 # /dev, /proc and /sys as a program reads them, isolation, and no host fact
 # in any file (cproc, run as "cproc one two"); oracle as for cfiles.
 $(LINUX_GUESTS_C)/cproc: $(wildcard $(LINUX_GUESTS_DIR)/c/cproc/*.[ch])
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $(filter %.c,$^)
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $(filter %.c,$^)
 $(eval $(call LINUX_GUEST,cproc,5022,5023,$(LINUX_GUESTS_C)/cproc))
 
 # Go os, io/fs and path/filepath with flock (goos); oracle as for cfiles.

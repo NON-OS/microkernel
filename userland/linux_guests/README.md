@@ -5,8 +5,8 @@ is a guest built for x86_64 Linux, then signed and enrolled through the capsule 
 as a shipped Linux program is, so the personality proves it before it runs and no check is
 weakened for a test. Most check one area against what Linux does and exit non-zero when the
 personality answers otherwise. The handbook pages are
-[`docs/handbook/linux/personality.md`](../../docs/handbook/linux/personality.md) and
-[`docs/handbook/linux/userland-tools.md`](../../docs/handbook/linux/userland-tools.md).
+[`docs/userland/linux-personality.md`](../../docs/userland/linux-personality.md) and
+[`docs/using/linux-programs.md`](../../docs/using/linux-programs.md).
 
 ## When it is built
 
@@ -45,5 +45,8 @@ The embedded BusyBox is also enrolled as a guest from the store, from
 - The comment above the `busybox` guest in `Guests.mk` calls it the static busybox of Alpine. The
   binary is the one `tools/nonos-busybox-build` makes from upstream source with the committed
   config.
-- The C guests need `musl-gcc` and the musl shared libc at `/usr/lib/x86_64-linux-musl`, and
-  the Go guests a Go toolchain at `/usr/local/go/bin/go`, from the host.
+- The C guests are built by `MUSL_CC` against musl, whose shared libc `MUSL_LIBC` names. In
+  the dev shell (`nix develop`, which the Makefile enters) these are the musl compiler of zig and
+  nixpkgs' musl (`tools/nix/shell.nix`); on a host outside it, `musl-gcc` and the libc at
+  `/usr/lib/x86_64-linux-musl`. The Go guests need a Go toolchain at `/usr/local/go/bin/go`
+  from the host.

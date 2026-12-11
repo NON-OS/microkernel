@@ -91,21 +91,25 @@ $(eval $(call LINUX_GUEST,busybox,5032,5033,userland/capsule_linux/guests/busybo
 # is also its libc. Each is proved like any program; the loader refuses a
 # library whose bytes were not.
 LINUX_GUESTS_C := $(TARGET_DIR)/linux-guests/c
-# the libc.so of musl, which is also its loader: Debian by default; the dev shell
-# names the Nix store (tools/nix/shell.nix).
-MUSL_LIBC ?= /usr/lib/x86_64-linux-musl/libc.so
+# The C compiler for musl and musl libc.so, which is also its loader: the
+# dev shell (NONOS_LINUX_MUSL_CC and NONOS_LINUX_MUSL_LIBC, tools/nix/shell.nix), or a
+# Debian host musl-tools. Each writes /lib/ld-musl-x86_64.so.1 as a dynamic
+# the interpreter of the program, where the ldmusl guest serves the loader.
+MUSL_CC := $(or $(NONOS_LINUX_MUSL_CC),musl-gcc)
+MUSL_LIBC := $(or $(NONOS_LINUX_MUSL_LIBC),/usr/lib/x86_64-linux-musl/libc.so)
 $(LINUX_GUESTS_C)/libprobe.so: $(LINUX_GUESTS_DIR)/c/probe_lib.c
-	@mkdir -p $(@D) && musl-gcc -shared -fPIC -O2 -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -shared -fPIC -O2 -Wl,-soname,libprobe.so -o $@ $<
 $(LINUX_GUESTS_C)/dyn: $(LINUX_GUESTS_DIR)/c/dyn.c $(LINUX_GUESTS_C)/libprobe.so
-	@musl-gcc -O2 -o $@ $< -L$(LINUX_GUESTS_C) -lprobe
+	@$(MUSL_CC) -O2 -o $@ $< -L$(LINUX_GUESTS_C) -lprobe
 $(eval $(call LINUX_GUEST,dyn,4958,4959,$(LINUX_GUESTS_C)/dyn))
 $(eval $(call LINUX_GUEST,libprobe,5034,5035,$(LINUX_GUESTS_C)/libprobe.so,/lib/libprobe.so))
 $(eval $(call LINUX_GUEST,ldmusl,4962,4963,$(MUSL_LIBC),/lib/ld-musl-x86_64.so.1))
 
 # Tier 1: static Go binaries, the cheapest guests: no cgo, no loader, no libc.
-# Built here with the toolchain the container carries. A tool that comes up at
-# all proves the runtime threads, memory and signals under the personality.
-GO := /usr/local/go/bin/go
+# Built with the pinned Go of the dev shell (NONOS_GO, tools/nix/shell.nix), or a
+# host at /usr/local/go off the shell. A tool that comes up at all proves
+# the runtime threads, memory and signals under the personality.
+GO := $(or $(NONOS_GO),/usr/local/go/bin/go)
 GO_OUT := $(TARGET_DIR)/linux-guests/go
 $(GO_OUT)/%: $(LINUX_GUESTS_DIR)/go/%/main.go
 	@mkdir -p $(@D) && cd $(LINUX_GUESTS_DIR)/go/$* && \
@@ -136,29 +140,29 @@ include $(LINUX_GUESTS_DIR)/QwenGuest.mk
 # half-close, epoll on a listener, end of file, EAGAIN, MSG_PEEK, EPIPE, an
 # accept and a receive that wait, the options a server sets, and fork.
 $(LINUX_GUESTS_C)/csock: $(LINUX_GUESTS_DIR)/c/csock.c $(wildcard $(LINUX_GUESTS_DIR)/c/csock_*.h)
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,csock,5000,5001,$(LINUX_GUESTS_C)/csock))
 
 # Datagrams on the loopback of the family: an echo, a connected socket, MSG_TRUNC,
 # a refused port, sendmmsg and recvmmsg, and no peer at all.
 $(LINUX_GUESTS_C)/cudp: $(LINUX_GUESTS_DIR)/c/cudp.c $(wildcard $(LINUX_GUESTS_DIR)/c/cudp_*.h)
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cudp,5004,5005,$(LINUX_GUESTS_C)/cudp))
 
 # What the sockets of a guest may reach, and what a descriptor number alone gets.
 $(LINUX_GUESTS_C)/cpolicy: $(LINUX_GUESTS_DIR)/c/cpolicy.c $(wildcard $(LINUX_GUESTS_DIR)/c/cpolicy_*.h)
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cpolicy,5006,5007,$(LINUX_GUESTS_C)/cpolicy))
 
 # A guest blocked in accept with nothing happening, for the wakeups of the loop.
 $(LINUX_GUESTS_C)/cidle: $(LINUX_GUESTS_DIR)/c/cidle.c $(wildcard $(LINUX_GUESTS_DIR)/c/cidle_*.h)
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cidle,5008,5009,$(LINUX_GUESTS_C)/cidle))
 
 # Unix sockets with names: a path, what it leaves behind, abstract names,
 # a connected datagram socket, autobind, and a connection across fork.
 $(LINUX_GUESTS_C)/cunix: $(LINUX_GUESTS_DIR)/c/cunix.c $(wildcard $(LINUX_GUESTS_DIR)/c/cunix_*.h)
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cunix,5010,5011,$(LINUX_GUESTS_C)/cunix))
 # The memory proofs, one program whose first argument names the proof, so the
 # store carries one binary and one set of proofs for all five:
@@ -177,12 +181,12 @@ MEMPROOF_SRCS := $(foreach p,memproof $(MEMPROOF_PARTS) $(MEMPROOF_SHARED),\
 $(LINUX_GUESTS_C)/memproof: $(MEMPROOF_SRCS)
 	@mkdir -p $(@D)/memproof.o
 	@for p in $(MEMPROOF_PARTS); do \
-		musl-gcc -O2 -c -Dmain=$${p}_main -o $(@D)/memproof.o/$$p.o $(LINUX_GUESTS_DIR)/c/$$p.c || exit 1; \
+		$(MUSL_CC) -O2 -c -Dmain=$${p}_main -o $(@D)/memproof.o/$$p.o $(LINUX_GUESTS_DIR)/c/$$p.c || exit 1; \
 	done
 	@for p in $(MEMPROOF_SHARED); do \
-		musl-gcc -O2 -c -o $(@D)/memproof.o/$$p.o $(LINUX_GUESTS_DIR)/c/$$p.c || exit 1; \
+		$(MUSL_CC) -O2 -c -o $(@D)/memproof.o/$$p.o $(LINUX_GUESTS_DIR)/c/$$p.c || exit 1; \
 	done
-	@musl-gcc -O2 -static -o $@ $(LINUX_GUESTS_DIR)/c/memproof.c \
+	@$(MUSL_CC) -O2 -static -o $@ $(LINUX_GUESTS_DIR)/c/memproof.c \
 		$(foreach p,$(MEMPROOF_PARTS) $(MEMPROOF_SHARED),$(@D)/memproof.o/$(p).o)
 $(eval $(call LINUX_GUEST,memproof,4980,4981,$(LINUX_GUESTS_C)/memproof))
 # the standard-library tests of Go as guests, opt in (GoSuite.mk).

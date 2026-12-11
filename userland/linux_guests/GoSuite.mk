@@ -25,7 +25,7 @@ $(GO_STD_OUT)/%.test: $(GO)
 		GOCACHE=$(abspath $(GO_OUT))/cache GOPATH=$(abspath $(GO_OUT))/path \
 		$(GO) test -c -o $(abspath $@) $(subst _,/,$*)
 $(LINUX_GUESTS_C)/gostd: $(LINUX_GUESTS_DIR)/go/std/gostd.c
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,gostd,$(call go_suite_id,1),$(call go_suite_id,2),$(LINUX_GUESTS_C)/gostd))
 $(foreach i,$(shell seq 1 $(words $(NONOS_LINUX_GO_SUITE_PKGS))),$(eval $(call LINUX_GUEST,gs$(subst /,,$(word $(i),$(NONOS_LINUX_GO_SUITE_PKGS))),$(call go_suite_id,$(shell expr 1 + 2 \* $(i))),$(call go_suite_id,$(shell expr 2 + 2 \* $(i))),$(GO_STD_OUT)/$(subst /,_,$(word $(i),$(NONOS_LINUX_GO_SUITE_PKGS))).test)))
 # A 12 MB program that execs itself: it runs only if the personality lets the
@@ -37,7 +37,7 @@ ifeq ($(call go_suite_id,$(shell expr 1 + $(GO_SUITE_EXECBIG_AT))),)
 $(error NONOS_LINUX_GO_SUITE_EXECBIG=1 needs a free id pair; name at most 28 packages)
 endif
 $(LINUX_GUESTS_C)/execbig: $(LINUX_GUESTS_DIR)/go/std/execbig.c
-	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
+	@mkdir -p $(@D) && $(MUSL_CC) -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,execbig,$(call go_suite_id,$(GO_SUITE_EXECBIG_AT)),$(call go_suite_id,$(shell expr 1 + $(GO_SUITE_EXECBIG_AT))),$(LINUX_GUESTS_C)/execbig))
 endif
 endif
