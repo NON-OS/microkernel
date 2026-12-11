@@ -62,7 +62,9 @@ pub(in crate::syscall::microkernel) fn sys_device_secret(out_ptr: u64, out_len: 
     }
     let written = crate::usercopy::write_user_bytes(out_ptr, &bytes);
     secure_zero_slice(&mut bytes);
-    secure_zero(words.as_mut_ptr().cast::<u8>(), core::mem::size_of_val(&words));
+    // SAFETY: `words` is a local array this function owns; the range is
+    // exactly its bytes, and nothing else holds it.
+    unsafe { secure_zero(words.as_mut_ptr().cast::<u8>(), core::mem::size_of_val(&words)) };
     match written {
         Ok(()) => 0,
         Err(_) => ERRNO_FAULT,

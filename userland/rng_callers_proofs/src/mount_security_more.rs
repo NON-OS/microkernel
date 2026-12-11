@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // The rest of `security`, included into it: the key store, the memory
-// sanitizer's canary and erase passes (the scrub routine stands in), and
-// the quantum engine's generator and key vault, whose proofs sit inside
+// sanitizer canary and erase passes (the scrub routine stands in), and
+// the quantum engine generator and key vault, whose proofs sit inside
 // it. Its key generation stands in.
 
 #[path = "../../../src/security/crypto"]
@@ -32,6 +32,7 @@ pub mod hardening {
         mod primitives;
         pub mod state;
         pub mod types;
+        pub mod zero;
         pub use crate::stand_in::scrub_asm;
     }
 }

@@ -50,7 +50,13 @@ unsafe fn scrub_subtree(table_phys: u64, level: u8, base_va: u64) {
         if level == 1 || pte_is_huge(value) {
             let device = crate::hardware::broker::touches_device_window(va, span);
             if scrubbed_at_end(leaf(false, device)) {
-                crate::security::secure_zero((DIRECTMAP_BASE + next) as *mut u8, span as usize);
+                // SAFETY: a present leaf of this live space names `span` bytes
+                // of RAM (scrubbed_at_end refuses a device window), which the
+                // directmap covers read-write; by the contract no one else
+                // changes the space while it is scrubbed.
+                unsafe {
+                    crate::security::secure_zero((DIRECTMAP_BASE + next) as *mut u8, span as usize)
+                };
             }
         } else {
             // SAFETY: a present entry below the leaf level that is not a

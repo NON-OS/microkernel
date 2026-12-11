@@ -77,7 +77,10 @@ unsafe fn free_subtree(table_phys: u64, level: u8, keep: &[PhysAddr], base_va: u
             let frame = (DIRECTMAP_BASE + next_phys) as *mut u8;
             release(
                 leaf(kept, device),
-                || crate::security::secure_zero(frame, span as usize),
+                // SAFETY: release runs this only for a frame of RAM this space
+                // alone held (leaf: not kept, not a device window), reached
+                // through the directmap, before the frame is freed.
+                || unsafe { crate::security::secure_zero(frame, span as usize) },
                 || _ = frame_alloc::deallocate_frame(PhysAddr::new(next_phys)),
             );
         } else {
