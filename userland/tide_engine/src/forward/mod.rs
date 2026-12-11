@@ -1,0 +1,38 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The forward pass, a layer at a time over a batch of rows. A row is one
+//! token of one session; the batch of a wave holds rows of many sessions, and a
+//! prefill holds many positions of one. Every row is computed as it would
+//! be alone, so a token never depends on what else shared its wave.
+
+mod attention;
+mod ctx;
+mod dot8;
+mod layer;
+mod logits;
+mod matmul;
+mod norm;
+mod rope;
+mod wave;
+
+pub use ctx::Ctx;
+pub use dot8::dot8;
+pub use layer::apply_layer;
+pub use logits::logits;
+pub use matmul::matmul;
+pub use norm::rms_norm;
+pub use rope::rope_neox;
+pub use wave::{embed, forward, Row};
