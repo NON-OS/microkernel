@@ -44,6 +44,7 @@ pub mod observability;
 mod periodic;
 pub mod policy;
 pub mod quantum;
+pub mod send_consent;
 pub mod tpm;
 pub mod workbench;
 pub(crate) mod zerostate;

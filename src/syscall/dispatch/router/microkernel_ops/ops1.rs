@@ -69,5 +69,7 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkLogTail
             | MkBootCensus
             | MkTpmVendor
+            | MkSendConsentAsk
+            | MkSendConsentRedeem
     )
 }
