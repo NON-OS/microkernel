@@ -16,9 +16,11 @@
 
 // Establishing a TcpStream: walk the resolved addresses, open a socket and
 // issue OP_CONNECT for each until one succeeds. net.sockets answers a connect
-// when the handshake is up or has failed, and gives up on one after 8 s
-// (capsule_net_sockets connect/pending/start.rs). A plain connect waits a
-// little longer than that, so the verdict of the service ends it. connect_timeout
+// when the handshake is up or has failed, giving up on a direct one after 8 s
+// (capsule_net_sockets connect/pending/start.rs) and on one carried through
+// Tor or Nym after 45 s, the bound on opening a tunnel (nonos_route_link
+// OPEN_MS). A plain connect waits a little longer than the longer of the two,
+// so the verdict of the service ends it. connect_timeout
 // waits as long as it is told; a connect it abandons is closed by net.sockets
 // when the handshake settles, since no caller heard it succeed.
 
@@ -62,5 +64,5 @@ impl TcpStream {
     }
 }
 
-/// How long a plain connect waits: past net.sockets' 8 s handshake deadline.
-const CONNECT_WAIT_MS: u64 = 9_000;
+/// How long a plain connect waits: past net.sockets' 45 s tunnel deadline.
+const CONNECT_WAIT_MS: u64 = 46_000;
