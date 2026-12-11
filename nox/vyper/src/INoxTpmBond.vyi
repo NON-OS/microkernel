@@ -70,3 +70,24 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
     @return The bond slashed.
     """
     ...
+
+
+@view
+@external
+def drawWeight() -> uint256:
+    """
+    @notice Returns the total draw weight at the start of the epoch.
+    @return The total draw weight.
+    """
+    ...
+
+
+@view
+@external
+def sample(target: uint256) -> bytes32:
+    """
+    @notice Returns the machine whose slot holds `target` in the draw.
+    @param target A weight below drawWeight().
+    @return The machine id.
+    """
+    ...

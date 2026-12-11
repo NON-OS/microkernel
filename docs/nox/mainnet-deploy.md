@@ -111,13 +111,13 @@ the tree with the pinned compiler and compare with `DOSSIER.txt`.
 
 ## Rehearsed
 
-On a fork of mainnet at block 26,600,651, nothing sent, with the devnet
+On a fork of mainnet at block 26,601,144, nothing sent, with the devnet
 values and a fresh stand-in deployer: `plan` passed against the live
 $NOX; `before` found the deployer at nonce 0 and the thirteen addresses
 empty; the thirteen creations from `deploy_commands.py` order landed at
 their planned addresses; `after` passed its 45 checks and returned the
 thirteen pins. `nox/vyper/tools/fork_dry_run.py` at the same block passed, with the
-sizes and creation gas the dossier records (33,064,499 gas for the
+sizes and creation gas the dossier records (33,258,167 gas for the
 thirteen).
 
 ## Checklist
