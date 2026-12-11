@@ -17,8 +17,6 @@
 //! The trampoline built once the kernel runs high, and each exposed CPU's
 //! turn to use it.
 
-use core::sync::atomic::Ordering;
-
 use spin::Once;
 
 use super::state::{self, EXPOSED};
