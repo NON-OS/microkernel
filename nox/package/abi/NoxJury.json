@@ -10,6 +10,11 @@
         "internalType": "address",
         "name": "settlement_",
         "type": "address"
+      },
+      {
+        "internalType": "address[]",
+        "name": "clients_",
+        "type": "address[]"
       }
     ],
     "stateMutability": "nonpayable",
@@ -21,6 +26,25 @@
     "outputs": [
       {
         "internalType": "contract INoxMachineBond",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "clientOf",
+    "outputs": [
+      {
+        "internalType": "address",
         "name": "",
         "type": "address"
       }
@@ -62,6 +86,25 @@
     "name": "draw",
     "outputs": [],
     "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "address",
+        "name": "",
+        "type": "address"
+      }
+    ],
+    "name": "isClient",
+    "outputs": [
+      {
+        "internalType": "bool",
+        "name": "",
+        "type": "bool"
+      }
+    ],
+    "stateMutability": "view",
     "type": "function"
   },
   {

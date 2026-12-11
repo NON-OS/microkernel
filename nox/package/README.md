@@ -13,7 +13,7 @@ the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
 | NoxJury | `contracts/src/NoxJury.sol`, `contracts/spec/JURY-EVIDENCE.md` | EXISTS, tested |
 | Fee router: cap 10%, timelocked, 70% verifiers, 20% creators, 10% treasury | inside NoxWorkSettlement (`settlement/SettlePools.sol`, `lib/FeeSplit.sol`) | EXISTS, tested |
 | NoxProofBounty | | TO BUILD |
-| NoxReleaseRegistry | | TO BUILD |
+| NoxReleaseRegistry | `contracts/src/NoxReleaseRegistry.sol`, `contracts/spec/RELEASE-REGISTRY.md`, `abi/NOX_WORK_V1_2.md` | EXISTS, tested |
 | ABI JSON | `abi/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
 | Storage layouts | `layout/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
 | Invariants, each with its test | `contracts/spec/INVARIANTS.md` | EXISTS |
