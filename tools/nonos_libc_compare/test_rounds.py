@@ -26,11 +26,12 @@ PY = SUITES["regrtest"]
 CXX = SUITES["libcxx-test"]
 ZIG = SUITES["zig-std"]
 LUA = SUITES["lua"]
+RUBY = SUITES["ruby"]
 
 
 class Rounds(unittest.TestCase):
     def test_each_whole_run_is_its_committed_steps(self):
-        for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (ZIG, 8), (LUA, 4), (PY, 60)):
+        for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (ZIG, 8), (LUA, 4), (RUBY, 16), (PY, 60)):
             lines = rounds.lines_of(suite)
             setup, one = rounds.split(lines, suite.resume)
             self.assertEqual(lines.count(suite.resume), rounds_in_file)
@@ -62,6 +63,11 @@ class Rounds(unittest.TestCase):
         out = rounds.steps(LUA, 17, 2)
         commands = [l for l in out if l.startswith("type:lua-test")]
         self.assertEqual(commands, ["type:lua-test 17", LUA.resume])
+
+    def test_a_later_boot_starts_ruby_test_at_its_case(self):
+        out = rounds.steps(RUBY, 1700, 2)
+        commands = [l for l in out if l.startswith("type:ruby-test")]
+        self.assertEqual(commands, ["type:ruby-test 1700", RUBY.resume])
 
     def test_a_later_boot_writes_the_regrtest_place_then_resumes(self):
         out = rounds.steps(PY, 412, 2)

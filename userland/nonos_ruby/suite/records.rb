@@ -1,0 +1,23 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The records of the ruby-test runner, one line each, on a descriptor of
+# their own: a case that redirects, reopens or closes the standard output
+# does not take the verdicts with it. What the cases printed is flushed
+# first and every record starts on a line of its own, as the records of the
+# lua-test runner do (userland/nonos_lua/suite/records.h).
+
+module RubyTest
+  class Records
+    def initialize(io = STDOUT)
+      @out = io.dup
+      @out.sync = true
+    end
+
+    def record(line)
+      [$stdout, $stderr, STDOUT, STDERR].uniq.each { |s| s.flush rescue nil }
+      @out.write("\n#{line}\n")
+    end
+  end
+end

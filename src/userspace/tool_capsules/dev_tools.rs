@@ -75,6 +75,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "../../../target/upstream-lua-test/bin/lua-test",
             "lua-test"
         ),
+        // ruby-test, the CRuby tests on the NONOS C library (userland/capsule_ruby_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-ruby-test"))]
+        tool_capsule!(
+            "tool.ruby-test",
+            5248,
+            "endpoint.tool.ruby-test.reply",
+            5249,
+            "../../../target/upstream-ruby-test/bin/ruby-test",
+            "ruby-test"
+        ),
     ]);
 }
 

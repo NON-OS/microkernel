@@ -1,0 +1,56 @@
+RUN 0 bootstraptest/test_a.rb@8
+PASS bootstraptest/test_a.rb@8
+RUN 1 bootstraptest/test_a.rb@9
+FAIL bootstraptest/test_a.rb@9 ("3" (expected "2"))
+SKIP bootstraptest/test_a.rb@10: forks a process
+RUN 3 bootstraptest/test_a.rb@11
+TIMEOUT bootstraptest/test_a.rb@11 (not finished in 1 seconds)
+SKIP bootstraptest/test_a.rb@12: checks how its process ends: the in-process runner gives it none
+SKIP bootstraptest/test_a.rb@13: runs under the interpreter option --enable-frozen-string-literal
+SKIP bootstraptest/test_a.rb@14: changes a class of the core, which every case and the runner share
+RUN 7 bootstraptest/test_a.rb@15
+PASS bootstraptest/test_a.rb@15
+RUN 8 bootstraptest/test_a.rb@16
+PASS bootstraptest/test_a.rb@16
+RUN 9 bootstraptest/test_a.rb@17
+PASS bootstraptest/test_a.rb@17
+RUN 10 bootstraptest/test_a.rb@18
+PASS bootstraptest/test_a.rb@18
+RUN 11 bootstraptest/test_a.rb@19
+PASS bootstraptest/test_a.rb@19
+RUN 12 bootstraptest/test_a.rb@20
+PASS bootstraptest/test_a.rb@20
+RUN 13 bootstraptest/test_a.rb@21
+PASS bootstraptest/test_a.rb@21
+RUN 14 bootstraptest/test_a.rb@22
+PASS bootstraptest/test_a.rb@22
+RUN 15 bootstraptest/test_a.rb@23
+PASS bootstraptest/test_a.rb@23
+RUN 16 bootstraptest/test_a.rb@23+2
+PASS bootstraptest/test_a.rb@23+2
+RUN 17 bootstraptest/test_a.rb@24
+PASS bootstraptest/test_a.rb@24
+RUN 18 bootstraptest/test_a.rb@25
+PASS bootstraptest/test_a.rb@25
+RUN 19 bootstraptest/test_a.rb@26
+CRASH bootstraptest/test_a.rb@26 (it ended the process or was stopped)
+RUN 20 bootstraptest/test_a.rb@27
+PASS bootstraptest/test_a.rb@27
+RUN 21 bootstraptest/test_a.rb@28
+PASS bootstraptest/test_a.rb@28
+RUN 22 test/ruby/test_b.rb
+FAIL test/ruby/test_b.rb (1 of 4 tests failed, first TestRunnerCheckB#test_fail: <3> expected but was)
+RUN 23 test/ruby/test_c.rb
+PASS test/ruby/test_c.rb (1 passed, 1 skipped)
+RUN 24 test/ruby/test_d.rb
+TIMEOUT test/ruby/test_d.rb (not finished in 2 seconds)
+SUMMARY total 25 pass 16 fail 2 crash 1 timeout 2 skip 4
+SUMMARY already complete in this boot
+RUN 23 test/ruby/test_c.rb
+PASS test/ruby/test_c.rb (1 passed, 1 skipped)
+BATCH stops before 24 test/ruby/test_d.rb: run ruby-test resume
+RUN 24 test/ruby/test_d.rb
+TIMEOUT test/ruby/test_d.rb (not finished in 2 seconds)
+SUMMARY total 25 pass 1 fail 0 crash 0 timeout 1 skip 0
+ruby-test: usage: ruby-test [resume | N], N from 0 to 25
+ruby-test: the place of the run cannot be kept in RUBY_TEST_ROOT (Errno::ENOTDIR)

@@ -1,0 +1,213 @@
+# ruby-test, the bootstrap tests and a list of test/ruby files of CRuby built
+# for the NONOS C library, on a development image built with
+# nonos-capsule-ruby-test (tools/nonos-dev-image), driven with
+# tools/nonos-drive. Setup, the unlock, the Terminal and its console are the
+# steps of userland/nonos_musl/test/libc-test.steps, with the same throwaway
+# passphrase that only this disposable image ever sees. The console then runs
+# `ruby-test resume` round after round: the runner of userland/nonos_ruby/suite,
+# one case at a time in one interpreter, in batches of about 120 s, with its
+# place in /tmp/ruby-test.at. A case can run up to 180 s past the end of its
+# batch and still end before the next round. The Ctrl-C before each round
+# stops a case that has hung, which the next resume records as a CRASH, and
+# is nothing at a prompt; each round types the passphrase first, which
+# unlocks a locked screen and is a harmless "not found" at the prompt
+# otherwise. 16 rounds; where the run needs more, the next boot starts where
+# this one stopped (python3 -m nonos_libc_compare.rounds next). The results
+# are the RUN/PASS/FAIL/TIMEOUT/CRASH/SKIP/BATCH/SUMMARY lines, on the
+# Terminal and in serial.log.
+until:[SETUP-WIZARD] capsule spawned:1800
+wait:360
+key:ret
+wait:20
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+type:libctest1
+key:ret
+wait:20
+key:ret
+wait:20
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+shot:review
+key:ret
+until:name=desktop_shell:1800
+wait:150
+type:libctest1
+key:ret
+wait:40
+key:esc
+wait:5
+shot:desktop
+key:ctrl+alt+t
+wait:40
+shot:terminal
+key:esc
+wait:3
+key:ctrl+grave_accent
+wait:5
+shot:console
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-01
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-02
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-03
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-04
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-05
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-06
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-07
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-08
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-09
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-10
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-11
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-12
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-13
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-14
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-15
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:ruby-test resume
+key:ret
+wait:300
+shot:run-16

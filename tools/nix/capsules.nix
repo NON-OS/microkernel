@@ -609,12 +609,44 @@ let
     installPhase = "install -D -m 0755 $TMPDIR/lua/lua-test $out/bin/lua-test";
   };
 
+  # CRuby 4.0.9, the tarball tools/nonos_ruby/pins.py pins and checks.
+  rubyTarball = pkgs.fetchurl {
+    url = "https://cache.ruby-lang.org/pub/ruby/4.0/ruby-4.0.9.tar.xz";
+    sha256 = "a8057adb39f51ad6dc3106237504c93dd792bb515837b4fe7817ae21ed7e51f4";
+  };
+
+  # CRuby with its tests carried inside, on the NONOS C library
+  # (userland/capsule_ruby_test): the C library, then CRuby (build.sh builds
+  # the ruby of the build machine it needs from the same tarball, with the
+  # C compiler of stdenv, and the NONOS one with nonos-ruby-cc), then
+  # ruby-test from that build. binutils gives the objdump nonos-ruby-cc reads
+  # each object with and the readelf suite/build.sh checks the program with.
+  rubyTest = pkgs.stdenv.mkDerivation {
+    name = "nonos-upstream-ruby-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_ruby" "tools/nonos_ruby" "tools/nonos_rust_musl" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pkgs.binutils pkgs.gnumake
+      pkgs.gnupatch pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
+      mkdir -p $TMPDIR/dl && ln -s ${rubyTarball} $TMPDIR/dl/ruby-4.0.9.tar.xz
+      NONOS_SRC_CACHE=$TMPDIR/dl NONOS_MUSL=$TMPDIR/musl JOBS=$NIX_BUILD_CORES \
+        bash userland/nonos_ruby/build.sh $TMPDIR/ruby
+      bash userland/nonos_ruby/suite/build.sh $TMPDIR/ruby
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/ruby/bin/ruby-test $out/bin/ruby-test";
+  };
+
   upstream = {
     libc-test = libcTest;
     libcxx-test = libcxxTest;
     zig-test = zigTest;
     zig-std = zigStd;
     lua-test = luaTest;
+    ruby-test = rubyTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";
