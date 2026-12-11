@@ -34,6 +34,8 @@ pub fn run(budget: usize) -> ! {
     crate::stats::workers(crate::workers::hire());
     let mut host = TideHost::new(budget);
     let mut service = Service::default();
+    #[cfg(feature = "gate")]
+    crate::gate::run(&mut host, &mut service);
     let (mut inbox, mut outbox) = (vec![0u8; MAX_FRAME_BYTES], vec![0u8; MAX_FRAME_BYTES]);
     loop {
         let wait = if service.busy() { MK_IPC_NO_WAIT } else { WAIT_FOREVER };

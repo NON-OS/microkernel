@@ -22,6 +22,10 @@
 extern crate alloc;
 
 mod crew;
+#[cfg(feature = "gate")]
+mod gate;
+#[cfg(feature = "gate")]
+mod gate_call;
 mod host;
 mod memory;
 mod server;

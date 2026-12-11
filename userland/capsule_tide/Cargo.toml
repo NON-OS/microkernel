@@ -31,6 +31,11 @@ license = "AGPL-3.0"
 name = "tide"
 path = "src/main.rs"
 
+[features]
+# The Tide gate at start (src/gate.rs), for development images only:
+# Capsule.mk names it among CAPSULE_DEV_CARGO_FEATURES.
+gate = []
+
 [dependencies]
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_hash = { path = "../nonos_hash" }

@@ -22,5 +22,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_tide
 # artifacts: no make lane signs or enrolls it, and the flake seal enrolls
 # it only in a development image, where the gates of the engine are measured.
 CAPSULE_DEV_ONLY         := 1
+# The development set builds it with the Tide gate (src/gate.rs).
+CAPSULE_DEV_CARGO_FEATURES := gate
 
 include nonos-mk/capsule.mk

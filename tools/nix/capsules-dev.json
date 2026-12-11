@@ -22,5 +22,9 @@
  {
   "slug": "net-core",
   "dev_cargo_features": "dev-mirror"
+ },
+ {
+  "slug": "tide",
+  "dev_cargo_features": "gate"
  }
 ]
