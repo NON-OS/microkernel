@@ -117,3 +117,11 @@ against its maker until it is freed, whoever holds its capabilities.
 -- theorem made_bounded {P} {s} (hr : Reachable P s) (p : Pid) (m : Mask)
 --     (hm : s.maskOf p = some m) : s.made p ≤ limitOf m
 ```
+
+On the extracted code (`verification/extraction/lean/NonosExtraction/CapCoreQuotaRefinement.lean`,
+over `core/quota.rs`): `limit_for` returns 1024 or 64; `charge`, `release`
+and `forget` are proved as updates of the count and maker tables; `Acc`,
+the count of each pid equal to the number of live objects naming it as maker, is
+kept by a charge on a free index, a release and a forget; and `make_bounded`
+shows a charge that `room` admits leaves its maker at most its limit. Open:
+`St.made` and the premise on `Step.create` above.
