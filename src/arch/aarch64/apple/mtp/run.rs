@@ -1,0 +1,87 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! MTP running (docs/apple/input.md): each poll serves its RTKit session
+//! (syslog acknowledgements, I/O report echoes) and runs its HID transport,
+//! and every interface descriptor and report goes into RELAY, the bounded
+//! channel the HID capsule reads; nothing here decodes HID. Polled, never
+//! from interrupt context, so a plain lock is enough. RELAY is made when
+//! MTP comes up and is that of the only producer.
+
+use spin::Mutex;
+
+use super::super::dchid_pump::Pump;
+use super::super::dchid_start::Start;
+use super::super::hid_relay::Relay;
+use super::super::rtkit_session::{Event, SessionError};
+use super::driver::Mtp;
+
+/// The channel the HID capsule reads the HID bytes of MTP from; None until MTP
+/// is up.
+pub static RELAY: Mutex<Option<Relay>> = Mutex::new(None);
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PollError {
+    /// The RTKit of MTP stopped: the caller takes MTP down (`Mtp::stop`).
+    Session(SessionError),
+    /// The start of the HID transport could not queue a command.
+    Hid,
+}
+
+/// MTP and the HID transport over it.
+pub struct Running {
+    pub mtp: Mtp,
+    pub hid: Start,
+    pub pump: Pump,
+}
+
+impl Running {
+    pub fn new(mtp: Mtp) -> Self {
+        *RELAY.lock() = Some(Relay::default());
+        Running { mtp, hid: Start::default(), pump: Pump::default() }
+    }
+
+    /// One round at monotonic time `now`.
+    pub fn poll(&mut self, now: u64) -> Result<(), PollError> {
+        match self.mtp.session.poll(&mut self.mtp.memory) {
+            Ok(
+                Event::App(_)
+                | Event::Idle
+                | Event::Handled
+                | Event::Syslog { .. }
+                | Event::Dropped,
+            ) => {}
+            Err(e) => return Err(PollError::Session(e)),
+        }
+        let mut relay = RELAY.lock();
+        let push = |kind: u8, iface: u8, bytes: &[u8]| {
+            if let Some(r) = relay.as_mut() {
+                r.push(kind, iface, bytes);
+            }
+        };
+        let r = self.pump.step(&self.mtp.channel, &mut self.hid, now, push, |_| {});
+        r.map_err(|_| PollError::Hid)
+    }
+
+    /// Take MTP down: its runs unmapped, then freed, then its domain
+    /// dropped, and the relay closed.
+    pub fn stop(mut self) -> usize {
+        *RELAY.lock() = None;
+        let kept = self.mtp.memory.stop();
+        drop(self.mtp);
+        kept
+    }
+}

@@ -19,6 +19,8 @@
 
 mod described;
 mod driver;
+mod run;
 
 pub use described::{describe, described};
 pub use driver::{start, Mtp, BRING_UP_NS};
+pub use run::{PollError, Running, RELAY};

@@ -24,7 +24,7 @@ them into the tree of the kernel (`kernel_tree_mtp.rs`):
 
 | Node written | From | Holds |
 |---|---|---|
-| `mailbox@…`, `apple,asc-mailbox-v4` | `mtp` first window | the ASC mailbox, 0x8000 into it, as m1n1 `asc.c` (1c6e5d8) takes it |
+| `mailbox@…`, `apple,asc-mailbox-v4` | the first window of `mtp` | the ASC mailbox, 0x8000 into it, as m1n1 `asc.c` (1c6e5d8) takes it |
 | `input@…`, `apple,dockchannel-hid` | `dockchannel-mtp` windows 2 and 3 | `config` and `data`, and `apple,fifo-size` |
 
 `dockchannel-mtp` has six windows on the M5. They lie at the offsets
@@ -69,9 +69,19 @@ free is refused whole and counted, never cut short and never written over
 one unread; the sequence counts every record offered, so the reader sees
 the gap.
 
-Not yet built: the capability that gives the HID capsule the reading
-end, its manifest entry, the MTP front end of the capsule, and the decoders
-split from the USB transport if they are tied to it.
+`mtp::Running` (`mtp/run.rs`) holds MTP once it is up. Each poll serves
+its RTKit session and runs the HID transport; every interface
+descriptor and report goes into `mtp::RELAY`, which is made when MTP
+comes up and closed when it goes down. Messages MTP sends on its own
+RTKit endpoints carry nothing the kernel uses and are dropped. Taking MTP
+down closes the relay, unmaps its runs, frees them, then drops its
+domain.
+
+The decoders are split from the USB transport (`userland/hid_decode`).
+Not yet built: the capability and call that give the HID capsule the
+reading end and its manifest entry, the capsule MTP front end, and a
+decoder for the Apple multitouch reports of the trackpad, which are not a
+generic HID digitizer (Asahi Linux hands them to `hid-magicmouse`).
 
 ## Bringing MTP up
 
