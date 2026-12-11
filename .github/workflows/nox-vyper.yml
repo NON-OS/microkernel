@@ -39,5 +39,7 @@ jobs:
         run: python3 -I tools/gen_bytecode.py --check
       - name: No privileged or upgrade function
         run: python3 -I tools/check_no_privilege.py src/*.vy
+      - name: Every external that reaches an external call is non-reentrant
+        run: python3 -I tools/check_reentrancy.py src/*.vy
       - name: Tests
         run: python3 -m pytest -q -p no:cacheprovider tests

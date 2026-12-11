@@ -74,6 +74,7 @@ def buyEscrowed(lid: bytes32, max_price: uint256) -> bytes32:
 
 
 @external
+@nonreentrant
 def confirm(oid: bytes32):
     assert msg.sender == self.orders[oid].buyer, "not buyer"
     assert self.orders[oid].state == HELD, "wrong state"
@@ -81,6 +82,7 @@ def confirm(oid: bytes32):
 
 
 @external
+@nonreentrant
 def collect(oid: bytes32):
     assert self.orders[oid].state == HELD, "wrong state"
     assert block.timestamp >= convert(self.orders[oid].heldUntil, uint256), "too early"

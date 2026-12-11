@@ -61,6 +61,7 @@ def __init__(bond_: INoxMachineBond):
 
 
 @external
+@nonreentrant
 def list(l: Listing, s: INoxMachineBond.Statement, sig: Bytes[96]) -> bytes32:
     lid: bytes32 = keccak256(abi_encode(TAG_LISTING, chain.id, self, s.machineId, l.contentHash, l.salt))
     assert self.listings[lid].machineId == empty(bytes32), "listing exists"
@@ -75,6 +76,7 @@ def list(l: Listing, s: INoxMachineBond.Statement, sig: Bytes[96]) -> bytes32:
 
 
 @external
+@nonreentrant
 def delist(lid: bytes32):
     e: Entry = self._entry(lid)
     assert msg.sender == staticcall bond.operatorOf(e.machineId), "not operator"
