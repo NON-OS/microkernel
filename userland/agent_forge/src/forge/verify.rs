@@ -27,6 +27,7 @@ use super::error::ForgeError;
 use super::extra::{extra as extra_tests, Extra};
 use super::feed_steps::cases;
 use super::focus::focus;
+use super::raised::raised;
 use super::steps::{Step, Work};
 use crate::check::{failures, run_tests, Score};
 use crate::engine::Engine;
@@ -73,7 +74,7 @@ pub fn test<E: Engine>(
     // Extra tests that are set aside are counted, and are no evidence.
     let shown = if extra.aside { &[][..] } else { extra.ran.as_slice() };
     let mut report = failures(&[sealed.as_slice(), shown].concat());
-    let made = focus(&w.sealed, &report);
+    let made = focus(&w.sealed, &report) + &raised(&w.sealed, &report);
     report.push_str(&made);
     let now = (w.sealed.iter())
         .map(|(path, _)| sealed.iter().any(|o| o.passed && &o.path == path))
