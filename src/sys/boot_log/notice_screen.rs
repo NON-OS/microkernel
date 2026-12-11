@@ -98,7 +98,7 @@ fn room(fb: &KernelFramebuffer, band: u32) -> u32 {
 fn extent(fb: &KernelFramebuffer) -> Option<(u32, u32, u32)> {
     use super::state::{BAND_PITCH, LOG_Y, MIN_LOG_Y};
     use core::sync::atomic::Ordering::Relaxed;
-    if super::on_screen() {
+    if super::has_screen() {
         let unit = whole_rows(line_height(fb), BAND_PITCH.load(Relaxed));
         return Some((MIN_LOG_Y.load(Relaxed), LOG_Y.load(Relaxed), unit));
     }
