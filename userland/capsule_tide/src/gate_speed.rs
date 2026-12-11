@@ -21,6 +21,7 @@
 //! time to the first token, which holds the prompt and one decode step.
 
 use crate::gate_stock::{timed, PROMPT};
+use crate::gate_timed::Timed;
 use crate::host::TideHost;
 use crate::stats::note;
 use alloc::format;
@@ -28,13 +29,14 @@ use alloc::string::String;
 use tide_abi::{ModelInfo, Priority};
 use tide_engine::service::Service;
 
-/// Runs the timed session on `info` and writes its `[TIDE-SPEED]` line.
+/// Runs the timed session on `info`, writes its `[TIDE-SPEED]` line, and
+/// gives what it measured.
 pub fn speed(
     host: &mut TideHost,
     s: &mut Service,
     label: &str,
     info: &ModelInfo,
-) -> Result<(), (&'static str, i32)> {
+) -> Result<Timed, (&'static str, i32)> {
     let t = timed(host, s, info.handle, Priority::Interactive, (0, 0))?;
     note(
         format!(
@@ -47,7 +49,7 @@ pub fn speed(
         )
         .as_bytes(),
     );
-    Ok(())
+    Ok(t)
 }
 
 /// `n` tokens over `ms` as tokens a second with two decimals; "-" when the

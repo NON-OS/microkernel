@@ -32,6 +32,7 @@ LINES = ("[TIDE] tier 16g: heap 4096 MiB\n"
          "[TIDE-GATE] class 16g-r4 r1-llama-70b: determinism rate 32 of 32 records re-ran\n"
          "[TIDE-SPEED] class 16g-r4 r1-llama-70b: prompt 512 tokens, first token 90000 ms, "
          "5.69 tokens/s prompt; 128 tokens in 1280000 ms, 0.10 tokens/s decode\n"
+         "[TIDE-R4] r1-llama-70b: read 5539840 MiB in 1370000 ms over 129 waves, 4240 MB/s\n"
          "[TIDE-R4] done\n")
 
 
@@ -58,6 +59,7 @@ class R4(unittest.TestCase):
                       "| 32 of 32 | 0 |", report)
         self.assertIn("| 16g-r4 | 16384M | r1-llama-70b | 512 | 90000 | 5.69 | 128 | 0.10 |", report)
         self.assertIn("[TIDE-R4] done", report)
+        self.assertIn("read 5539840 MiB in 1370000 ms over 129 waves, 4240 MB/s", report)
 
 
 if __name__ == "__main__":

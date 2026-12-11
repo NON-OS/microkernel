@@ -24,9 +24,11 @@
 use crate::gate_call::{call, open_tier};
 use crate::gate_run::sessions;
 use crate::gate_speed::speed;
+use crate::gate_timed::Timed;
 use crate::host::TideHost;
 use crate::stats::note;
 use alloc::format;
+use alloc::string::String;
 use tide_abi::{errno, Handle, Op};
 use tide_engine::service::Service;
 
@@ -47,8 +49,11 @@ pub fn run(host: &mut TideHost, s: &mut Service) {
             if let Err((step, e)) = sessions(host, s, LABEL, &info, AGENTS) {
                 note(format!("[TIDE-GATE] {LABEL}: failed at {step}: errno {e}\n").as_bytes());
             }
-            if let Err((step, e)) = speed(host, s, LABEL, &info) {
-                note(format!("[TIDE-SPEED] {LABEL}: failed at {step}: errno {e}\n").as_bytes());
+            match speed(host, s, LABEL, &info) {
+                Ok(t) => note(read_line(&t).as_bytes()),
+                Err((step, e)) => {
+                    note(format!("[TIDE-SPEED] {LABEL}: failed at {step}: errno {e}\n").as_bytes())
+                }
             }
             if let Err(e) = call(s, host, Op::CloseModel, &Handle { id: info.handle as u64 }, &[]) {
                 note(format!("[TIDE-R4] {TIER}: failed at close: errno {e}\n").as_bytes());
@@ -56,4 +61,17 @@ pub fn run(host: &mut TideHost, s: &mut Service) {
         }
     }
     note(b"[TIDE-R4] done\n");
+}
+
+/// What the single session read from the drive over its whole time,
+/// prompt and decode, and the rate: the figure set against the drive
+/// rated sequential read.
+fn read_line(t: &Timed) -> String {
+    let ms = t.first_ms + t.decode_ms;
+    let mb_s = (t.streamed / 1000).checked_div(ms).unwrap_or(0);
+    format!(
+        "[TIDE-R4] {TIER}: read {} MiB in {ms} ms over {} waves, {mb_s} MB/s\n",
+        t.streamed >> 20,
+        t.waves
+    )
 }
