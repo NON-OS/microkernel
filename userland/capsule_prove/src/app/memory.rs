@@ -23,7 +23,7 @@
 
 use core::mem::size_of;
 
-use nonos_libc::{heap_init_sized, mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{heap_init_sized, slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 /// The heap held while the window is open: the prover peak, and the
 /// registry it rebuilds first, freed before the proof starts.
@@ -60,7 +60,7 @@ pub fn claim() -> Memory {
 fn free_kb() -> Option<u64> {
     const LEN: usize = size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>();
     let mut buf = [0u8; LEN];
-    if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
+    if proc_stat_into(&mut buf[..]) < 0 {
         return None;
     }
     /* SAFETY: the kernel wrote a whole header at the start of the buffer; it is
