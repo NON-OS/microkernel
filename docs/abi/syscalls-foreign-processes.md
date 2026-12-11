@@ -6,10 +6,14 @@ Part of [Syscalls](syscalls.md).
 
 A supervising capsule that holds `ForeignExec`, such as the [Linux
 personality](../overview/glossary-linux-personality.md#linux-personality), uses these to host
-programs the kernel has not verified. They exist on x86_64 only. On aarch64 and
-riscv64 the `foreign` module is built from `foreign_absent.rs` instead
-(`src/process/mod.rs:26-30`), and every call in it returns `ERRNO_NOSYS`, -38
-(`src/process/foreign_absent.rs:26-33`).
+programs the kernel has not verified. They exist on x86_64 and aarch64; each
+the guest register file of the architecture is in `src/arch/<arch>/guest`, behind
+`src/arch/guest.rs`. On riscv64 the `foreign` module is built from
+`foreign_absent.rs` instead (`src/process/mod.rs`), and every call in it returns
+`ERRNO_NOSYS`, -38 (`src/process/foreign_absent.rs:26-33`). The register words
+`MkForeignContext` and `MkForeignSignal` carry are those of the architecture: on
+x86_64 18 words in `struct sigcontext` order, on aarch64 34 (x0 to x30, sp, pc,
+pstate), of which only N, Z, C and V are kept from pstate.
 
 | Tag | Number | Name | Capability | Gate | Meaning |
 |---|---|---|---|---|---|

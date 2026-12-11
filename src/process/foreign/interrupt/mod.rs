@@ -32,4 +32,3 @@ mod tick;
 pub use call::sys_foreign_interrupt;
 pub(super) use marks::forget;
 pub use tick::on_user_tick;
-pub use crate::arch::guest::TICK_WORDS as TICK_FRAME_WORDS;

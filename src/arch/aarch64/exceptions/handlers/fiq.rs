@@ -33,26 +33,33 @@ use super::irq::serve;
 pub(crate) extern "C" fn aarch64_exc_fiq_current(frame: *mut ExceptionFrame) {
     // SAFETY: the frame the vector entry just built.
     let frame = unsafe { &*frame };
-    handle(frame, b"FIQ EL1", false)
+    handle(frame, b"FIQ EL1", false);
 }
 
 #[no_mangle]
 pub(crate) extern "C" fn aarch64_exc_fiq_lower(frame: *mut ExceptionFrame) {
-    // SAFETY: the frame the vector entry just built.
-    let frame = unsafe { &*frame };
+    // SAFETY: the frame the vector entry just built, restored to EL0 once
+    // this returns; nothing else holds it.
+    let frame = unsafe { &mut *frame };
     save_user_frame(frame);
-    handle(frame, b"FIQ EL0", true)
+    if handle(frame, b"FIQ EL0", true) {
+        // A marked guest stops after the tick, as on the IRQ path.
+        crate::process::foreign::on_user_tick(frame, ());
+    }
 }
 
-fn handle(frame: &ExceptionFrame, tag: &[u8], from_user: bool) {
+/// Serve one FIQ; true when it was the preemption tick.
+fn handle(frame: &ExceptionFrame, tag: &[u8], from_user: bool) -> bool {
     match entry::take_fiq() {
         Fiq::Taken(taken) => {
             #[cfg(feature = "nonos-proof-timer-fiq")]
             crate::arch::aarch64::timer::count_fiq_tick(taken.line);
-            serve(taken, frame, tag, from_user)
+            let tick = crate::arch::aarch64::timer::is_preemption_tick(taken.line);
+            serve(taken, frame, tag, from_user);
+            tick
         }
         // Withdrawn between the signal and the read, as on the IRQ path.
-        Fiq::Withdrawn => {}
+        Fiq::Withdrawn => false,
         Fiq::Unexplained => fatal_interrupt(tag, None, frame),
     }
 }

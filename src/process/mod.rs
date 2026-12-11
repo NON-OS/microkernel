@@ -22,9 +22,9 @@ pub mod caps_envelope;
 pub mod context;
 pub mod core;
 pub mod exit;
-#[cfg(target_arch = "x86_64")]
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub mod foreign;
-#[cfg(not(target_arch = "x86_64"))]
+#[cfg(target_arch = "riscv64")]
 #[path = "foreign_absent.rs"]
 pub mod foreign;
 pub mod job;

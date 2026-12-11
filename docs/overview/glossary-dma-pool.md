@@ -60,7 +60,7 @@ Explained in [Files](../using/files.md). Code:
 
 ## Foreign process
 
-<a id="guest"></a>A process that runs code the kernel has not verified, on x86_64 only; the Linux pages call it a guest. The Linux personality creates one with `MkForeignSpawn`, which needs ForeignExec, and it starts with a capability word of 0. A system call number the kernel does not know is parked for its supervising capsule to answer. Explained in [The Linux personality](../userland/linux-personality.md). Code: `src/process/foreign/spawn.rs`, `src/process/foreign/trap.rs`.
+<a id="guest"></a>A process that runs code the kernel has not verified, on x86_64 or aarch64; the Linux pages call it a guest. The Linux personality serves x86_64 Linux programs; its arm64 system-call table is not written yet. The Linux personality creates one with `MkForeignSpawn`, which needs ForeignExec, and it starts with a capability word of 0. A system call number the kernel does not know is parked for its supervising capsule to answer. Explained in [The Linux personality](../userland/linux-personality.md). Code: `src/process/foreign/spawn.rs`, `src/process/foreign/trap.rs`.
 
 ## Grant
 

@@ -31,7 +31,15 @@ pub(super) fn dispatch(frame: &mut ExceptionFrame) {
                 SyscallArgs::new([frame.x0, frame.x1, frame.x2, frame.x3, frame.x4, frame.x5]);
             contract_dispatch(sc, args).value as u64
         }
-        None => (-(errnos::ENOSYS as i64)) as u64,
+        // A number this kernel does not know: the Linux call of a guest, which its
+        // supervisor answers (process::foreign::redirect), or ENOSYS.
+        None => {
+            let args = [frame.x0, frame.x1, frame.x2, frame.x3, frame.x4, frame.x5];
+            match crate::process::foreign::redirect(frame.x8, args, frame) {
+                Some(value) => value,
+                None => (-(errnos::ENOSYS as i64)) as u64,
+            }
+        }
     };
     frame.x0 = result_word;
 }

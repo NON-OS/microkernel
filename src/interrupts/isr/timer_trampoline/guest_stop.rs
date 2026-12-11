@@ -20,7 +20,7 @@ use crate::process::userspace::types::UserContext;
 /// which a signal answer rewrites to enter the handler, with the FPU loaded
 /// from `fx`, which the same answer rewrites to the clean state of the handler.
 pub(super) fn on_user_tick(ctx: *mut UserContext, fx: *mut u8) {
-    let words = ctx.cast::<[u64; crate::process::foreign::TICK_FRAME_WORDS]>();
+    let words = ctx.cast::<crate::arch::guest::TickFrame>();
     /*
      * SAFETY: eKisNonos <ekisanon@proton.me> - the trampoline 160-byte frame, still on
      * this thread kernel stack and restored from on the way out; the 20

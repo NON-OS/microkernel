@@ -17,7 +17,7 @@
 use crate::security::hardening::speculation::kernel_entry;
 use crate::syscall::contract::{dispatch as contract_dispatch, SyscallArgs};
 use crate::syscall::numbers::SyscallNumber;
-use crate::process::foreign::FRAME_WORDS;
+use crate::arch::guest::FRAME_WORDS;
 use crate::syscall::types::errnos;
 
 #[no_mangle]

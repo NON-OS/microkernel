@@ -30,8 +30,8 @@ fn slot(pid: u32) -> &'static AtomicU64 {
 }
 
 /// `from` next yield goes to `to`, when it may run then (band_choice::prefer).
-/// Only foreign processes name one, and they run on x86_64 alone.
-#[cfg(target_arch = "x86_64")]
+/// Only foreign processes name one, hosted on x86_64 and aarch64.
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub(crate) fn hint(from: u32, to: u32) {
     if from != 0 && to != 0 && from != to {
         slot(from).store((u64::from(from) << 32) | u64::from(to), Ordering::Relaxed);

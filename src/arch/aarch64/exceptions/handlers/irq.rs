@@ -25,22 +25,31 @@ use crate::arch::aarch64::timer::is_preemption_tick;
 #[no_mangle]
 pub(crate) extern "C" fn aarch64_exc_irq_current(frame: *mut ExceptionFrame) {
     let frame = unsafe { &*frame };
-    handle(frame, b"IRQ EL1", false)
+    handle(frame, b"IRQ EL1", false);
 }
 
 #[no_mangle]
 pub(crate) extern "C" fn aarch64_exc_irq_lower(frame: *mut ExceptionFrame) {
-    let frame = unsafe { &*frame };
+    // SAFETY: vectors.S passes the frame it saved on this kernel stack and
+    // restores EL0 from it once this returns; nothing else holds it.
+    let frame = unsafe { &mut *frame };
 
     save_user_frame(frame);
-    handle(frame, b"IRQ EL0", true)
+    if handle(frame, b"IRQ EL0", true) {
+        // A guest its supervisor marked stops here, after the tick, as on
+        // x86_64 (process::foreign::on_user_tick).
+        crate::process::foreign::on_user_tick(frame, ());
+    }
 }
 
-fn handle(frame: &ExceptionFrame, tag: &[u8], from_user: bool) {
+/// Serve one interrupt; true when it was the preemption tick.
+fn handle(frame: &ExceptionFrame, tag: &[u8], from_user: bool) -> bool {
     let Some(taken) = entry::take_irq() else {
-        return;
+        return false;
     };
-    serve(taken, frame, tag, from_user)
+    let tick = is_preemption_tick(taken.line);
+    serve(taken, frame, tag, from_user);
+    tick
 }
 
 /// Run the handler for an acknowledged interrupt and finish it, for the IRQ

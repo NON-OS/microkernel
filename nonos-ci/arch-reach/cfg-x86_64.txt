@@ -235,16 +235,18 @@ src/process/core/entered.rs 1
 
 src/process/core/table/mod.rs 1
     create_process_with_parent, whose one caller outside the table is the foreign
-    personality, x86_64 only. Elsewhere: nothing: no foreign personality
+    personality, x86_64 and aarch64. Elsewhere (riscv64): nothing: no foreign personality
 
-src/process/mod.rs 2
-    GAP: foreign (guest) hosting. Elsewhere: no guest hosting; foreign_absent.rs answers ENOSYS
+src/process/mod.rs 1
+    GAP: foreign (guest) hosting on riscv64, which has no arch::guest register file. x86_64 and
+    aarch64 host guests; riscv64 takes foreign_absent.rs, which answers ENOSYS
 
 src/process/scheduler/preemption/syscall_rsp.rs 4
     save user RSP from GS at switch. Elsewhere: no-op; user SP kept in arch trap frame
 
 src/process/scheduler/selection/hand_off.rs 1
-    the yield hint foreign processes name. Elsewhere: nothing: there are no foreign processes
+    the yield hint foreign processes name, on x86_64 and aarch64. Elsewhere (riscv64): nothing:
+    there are no foreign processes
 
 src/process/userspace/mod.rs 5
     iretq/sysret entry, FS/GS base. Elsewhere: aarch64/riscv64 user entry in arch context

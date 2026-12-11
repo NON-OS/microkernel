@@ -17,9 +17,8 @@
 //! The register file of a hosted guest (process::foreign) as this
 //! architecture keeps it: what a trapped syscall leaves on the kernel stack,
 //! the words a supervisor reads and writes for a parked guest, the frame a
-//! timer tick saves when it stops a guest, and where the guest resumes. x86_64 and aarch64 each give one; process::foreign runs
-//! on x86_64, and on aarch64 it is still foreign_absent.rs, so nothing
-//! there reaches this module yet.
+//! timer tick saves when it stops a guest, and where the guest resumes. x86_64 and aarch64 each give one, and process::foreign
+//! hosts guests on both; riscv64 has no guest hosting (foreign_absent.rs).
 
 #[cfg(target_arch = "x86_64")]
 pub use super::x86_64::guest::{

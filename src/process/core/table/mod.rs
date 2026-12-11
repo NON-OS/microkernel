@@ -35,8 +35,9 @@ mod workbench;
 pub(crate) use ambient::AMBIENT_CAPS;
 pub use claim::{claim_new, release_new};
 pub(crate) use create::create_installing;
-/* Its one caller outside this module is the foreign personality, x86_64 only. */
-#[cfg(target_arch = "x86_64")]
+/* Its one caller outside this module is the foreign personality, hosted on
+ * x86_64 and aarch64. */
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
 pub(crate) use create::create_process_with_parent;
 pub use create::{create_process, create_process_with_mem};
 pub use current_pid::CURRENT_PID;
