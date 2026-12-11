@@ -16,6 +16,7 @@
 //! The state of the engine: one model, its sessions and their caches, the
 //! receipts of finished requests, and the counters status reports.
 
+use super::memo::Memo;
 use super::events::WaveDone;
 use super::prefix::Prefix;
 use super::Session;
@@ -54,6 +55,8 @@ pub struct Engine {
     pub(super) rows_per_wave: usize,
     /// The last wave run, until the host takes it (`take_wave`).
     pub(super) last_wave: Option<WaveDone>,
+    /// Deterministic requests' answers, by their receipt inputs (`memo`).
+    pub(super) memo: Memo,
 }
 
 impl Engine {
@@ -97,6 +100,7 @@ impl Engine {
             prefixes: Vec::new(),
             rows_per_wave: usize::MAX,
             last_wave: None,
+            memo: Memo::default(),
         }
     }
 
@@ -108,6 +112,11 @@ impl Engine {
     /// The last wave run since the host last asked, for its event log.
     pub fn take_wave(&mut self) -> Option<WaveDone> {
         self.last_wave.take()
+    }
+
+    /// Deterministic requests asked of the memo, and those it answered.
+    pub fn memo_counts(&self) -> (u64, u64) {
+        (self.memo.asked, self.memo.answered)
     }
 
     pub(super) fn session_mut(&mut self, id: u64) -> Result<&mut Session, i32> {

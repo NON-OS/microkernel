@@ -127,7 +127,11 @@ impl Engine {
             self.accepted += kept as u64;
             if !r.running() {
                 let (id, receipt) = (r.id, r.receipt(&base));
+                let answer = r.memo.map(|k| (k, r.produced.clone(), r.state));
                 self.keep_receipt(id, receipt);
+                if let Some((k, tokens, end)) = answer {
+                    self.memo.keep(k, &tokens, end);
+                }
             }
         }
         self.tokens += made as u64;

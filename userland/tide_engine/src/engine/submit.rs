@@ -18,7 +18,7 @@
 use super::{Engine, Request};
 use crate::sample::Sampling;
 use alloc::vec::Vec;
-use tide_abi::{errno, token_digest, EndState};
+use tide_abi::{errno, token_digest, EndState, Mode};
 
 /// What submit carries besides the session.
 pub struct Submission<'a> {
@@ -35,6 +35,8 @@ impl Engine {
     pub fn submit(&mut self, session: u64, s: Submission) -> Result<u64, i32> {
         let (n_ctx, n_vocab, wave) = (self.cfg.n_ctx, self.cfg.n_vocab as u32, self.waves);
         let id = self.next_request;
+        let spec = self.session_mut(session)?.spec;
+        let base = self.base_for(&spec);
         let sess = self.session_mut(session)?;
         if sess.busy() {
             return Err(errno::EBUSY);
@@ -69,8 +71,12 @@ impl Engine {
             n_input: s.input.len() as u32,
             input_sha256: token_digest(sess.context.iter().copied()),
             last_wave: wave,
+            memo: None,
         });
         self.next_request += 1;
+        if base.mode == Mode::Deterministic {
+            self.answer_from_memo(session, &base)?;
+        }
         Ok(id)
     }
 

@@ -23,6 +23,7 @@ mod draft;
 pub mod events;
 mod finish;
 mod hibernate;
+mod memo;
 mod owned;
 mod prefix;
 mod receipts;

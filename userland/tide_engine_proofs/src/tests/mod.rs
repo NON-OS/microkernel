@@ -34,6 +34,7 @@ mod kv;
 mod kv_formats;
 mod kv_widths;
 mod machines;
+mod memo;
 mod models;
 mod moe;
 mod owned;

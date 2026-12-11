@@ -36,6 +36,9 @@ pub struct Request {
     pub input_sha256: [u8; 32],
     /// The wave that produced the latest token.
     pub last_wave: u64,
+    /// Its memo key, kept with its answer when it ends; none outside
+    /// deterministic mode.
+    pub memo: Option<[u8; 32]>,
 }
 
 impl Request {
