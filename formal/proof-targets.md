@@ -138,6 +138,11 @@ theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
   The leader leaving while threads remain refines the separate step
   `Step.threadLeaveLeader` (`leave_leader_refines`), which keeps the table
   live for them. Open: the leave of the last member (`close`, the `exit` row).
+  Done there so far: `close_loop_spec`, the Delete loop as a chain of
+  `Step.delete`, and `delete_succeeds`, by which `close` spent-clock
+  fallback (reparent and clear by hand) is unreachable while
+  clock + slots ≤ u64::MAX, so it is dead code in every state the theorem
+  covers. `cancel_gone_ok` states the cancel `close` runs after the loop.
 - Caller: thread create and thread exit, through `capabilities::held`
   (`join` and `leave`), and spawn and the last exit (`open` and `close`).
 - `join` refines `Step.threadJoin` when the thread is `Fresh` and the

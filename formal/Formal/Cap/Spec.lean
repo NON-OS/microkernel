@@ -391,7 +391,9 @@ inductive Step (P : Plat) : St → St → Prop
       Acts s c →
       Step P s (spawnPost s c child (verified &&& m &&& P.ceiling) o r h)
   /-- Process exit, once its table is empty and every thread that joined it
-      has left: its last thread, the one at its own pid, ends. -/
+      has left: its last thread, the one at its own pid, ends. The clock does
+      not move: the kernel `close` advances it once per Delete that empties
+      the table, and not again. -/
   | exit (s : St) (p : Pid) :
       s.maskOf p ≠ none → (∀ h, s.lookup ⟨p, h⟩ = none) →
       (s.ipc.th p = .running ∧ ∀ u, s.ipc.space u = p → u = p) →
