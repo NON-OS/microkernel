@@ -15,18 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // Metadata and the operations that have no VFS by-fd form. file_attr and
-// size stat the path captured at open, and set_permissions sets it there;
-// duplicate is unsupported (the protocol has no dup). set_times sets the
-// the times of the path, as set_permissions does its mode.
+// size stat the path captured at open, and set_permissions and set_times set
+// it there. duplicate is dup(2): a second descriptor over the same vfs
+// handle, so the two share an offset and a lock as an open file description
+// does, and the handle closes when the last of them drops.
 
 use super::File;
 use crate::io;
+use crate::os::fd::{AsRawFd, FromRawFd};
 use crate::path::Path;
+use crate::sys::fd::{FileDesc, dup_fd};
 use crate::sys::fs::nonos::attr::{FileAttr, FilePermissions};
-use crate::sys::fs::nonos::times::FileTimes;
 use crate::sys::fs::nonos::ops::stat;
+use crate::sys::fs::nonos::times::FileTimes;
 use crate::sys::fs::nonos::transport::err;
-use crate::sys::unsupported;
 
 impl File {
     pub fn file_attr(&self) -> io::Result<FileAttr> {
@@ -38,7 +40,11 @@ impl File {
     }
 
     pub fn duplicate(&self) -> io::Result<File> {
-        unsupported()
+        let raw = dup_fd(self.desc.as_raw_fd())?;
+        // SAFETY: dup_fd has just installed `raw` in the descriptor table, so
+        // it is open, and nothing else holds it, so this is its one owner.
+        let desc = unsafe { FileDesc::from_raw_fd(raw) };
+        Ok(File { port: self.port, fd: self.fd, path: self.path.clone(), desc })
     }
 
     pub fn set_permissions(&self, perm: FilePermissions) -> io::Result<()> {

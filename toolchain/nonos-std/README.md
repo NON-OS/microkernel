@@ -49,7 +49,7 @@ returns `Unsupported` loudly; nothing pretends.
 | file locks: `lock`, `lock_shared`, `try_lock`, `try_lock_shared`, `unlock` | real | `OP_LOCK`, flock(2) semantics held by the store against the open handle: shared by any number of handles or exclusive to one, let go on unlock, on close, or when the process ends. The store never waits: a conflicting lock answers `EAGAIN`, which `try_lock` reports as `WouldBlock`, and a blocking lock asks again 1 ms apart, backing off to 10 ms |
 | symlink, hard link | Unsupported error | the store has none of them; each call answers `ErrorKind::Unsupported`, never a silent success |
 | `remove_dir_all` | real | walks `read_dir`, then removes each entry |
-| `File::duplicate` | Unsupported error | the protocol has no by-fd dup |
+| `File::duplicate` (`try_clone`) | real | dup(2): a second descriptor over the same vfs handle, so the copies share one offset and one lock, as an open file description does; the handle closes when the last of them drops |
 | threads: spawn/join/sleep/yield | real | `MTSP` spawn, `MPAL`+`MYLD` polling join, `MTMS` sleep |
 | thread-local (`thread_local!`) | real | per-thread key table, address carried in fs base via `MSTB`, restored by the scheduler per task |
 | TLS destructors | real | dtor list run at thread exit / runtime cleanup |
@@ -100,8 +100,8 @@ non-ASCII letters.
   the seek semantics among its tests (`cargo test`; `nix flake check` runs it
   as `proofs-fs_proofs`).
 - Boot: `capsule_std_proof` prints one PASS/FAIL line per subsystem
-  (crates.io code, threads+channels+mutex, env, fs incl. seek, TCP socket
-  against a host responder) and is spawned through the signed, attested
+  (crates.io code, threads+channels+mutex, env, fs incl. seek, file times,
+  locks and duplicated handles, TCP socket against a host responder) and is spawned through the signed, attested
   capsule path.
 
 The handbook page for this layer is
