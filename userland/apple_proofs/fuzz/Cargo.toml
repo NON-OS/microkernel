@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
 # Fuzz targets for the Apple coprocessors' messages: The management of RTKit and
-# system endpoints as the mailbox delivers them. Run one with:
+# system endpoints as the mailbox delivers them, and its boot handshake. Run one with:
 # cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]
@@ -34,6 +34,13 @@ apple_proofs = { path = ".." }
 [[bin]]
 name = "rtkit_message"
 path = "fuzz_targets/rtkit_message.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rtkit_boot"
+path = "fuzz_targets/rtkit_boot.rs"
 test = false
 doc = false
 bench = false

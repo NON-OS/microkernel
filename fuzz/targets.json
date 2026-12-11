@@ -503,6 +503,10 @@
     {
       "crate": "userland/apple_proofs",
       "target": "rtkit_message"
+    },
+    {
+      "crate": "userland/apple_proofs",
+      "target": "rtkit_boot"
     }
   ],
   "not_in_ci": [
