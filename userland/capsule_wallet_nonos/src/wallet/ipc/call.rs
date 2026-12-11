@@ -16,7 +16,7 @@
 
 use alloc::{vec, vec::Vec};
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::constants::HDR_LEN;
 use super::keyring_wait::KEYRING_TIMEOUT_MS;
@@ -28,14 +28,7 @@ pub fn keyring_call(port: u32, op: u16, payload: &[u8], rx_len: usize) -> Result
     tx.extend_from_slice(&0u16.to_le_bytes());
     tx.extend_from_slice(payload);
     let mut rx = vec![0u8; HDR_LEN + rx_len];
-    let rc = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        KEYRING_TIMEOUT_MS,
-    );
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], KEYRING_TIMEOUT_MS);
     /* The request may carry a secret (an imported key, recovery words): no
      * copy of it stays in the heap. Nor does an answer that is not handed
      * on. */

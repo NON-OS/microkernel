@@ -28,7 +28,7 @@ pub struct Kec;
 impl Keccak for Kec {
     fn keccak256(&self, data: &[u8]) -> [u8; 32] {
         let mut out = [0u8; 32];
-        if nonos_libc::crypto_keccak256(data.as_ptr(), data.len(), out.as_mut_ptr(), 32) != 32 {
+        if nonos_libc::keccak256_into(&data, &mut out) != 32 {
             // A hash the service did not give is no hash: an all-zero word
             // matches no id, typehash or digest the screen checks against.
             out = [0u8; 32];

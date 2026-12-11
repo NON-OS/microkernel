@@ -22,7 +22,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
 use nonos_market_proto::{reply_body, request, SERVICE};
 
 use super::reading_step::{TOO_LONG, UNREAD};
@@ -39,8 +39,7 @@ pub(super) fn ask(op: u16, body: &[u8]) -> Result<Vec<u8>, &'static str> {
     let id = mk_time_millis() as u32;
     let tx = request(op, id, body).ok_or(TOO_LONG)?;
     let mut rx = vec![0u8; REPLY_MAX];
-    let (out, cap) = (rx.as_mut_ptr(), rx.len());
-    let n = mk_ipc_call_timeout(port as u64, tx.as_ptr(), tx.len(), out, cap, TIMEOUT_MS);
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n <= 0 {
         return Err(SILENT);
     }

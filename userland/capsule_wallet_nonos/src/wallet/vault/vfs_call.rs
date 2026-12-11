@@ -18,7 +18,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 use super::super::answer::Answer;
 use super::{HDR_LEN, MAGIC, VERSION, VFS_PORT};
@@ -37,14 +37,7 @@ pub(in crate::wallet::vault) fn call(op: u16, body: &[u8], rx: &mut [u8]) -> Ans
     tx.extend_from_slice(&1u32.to_le_bytes());
     tx.extend_from_slice(&(body.len() as u32).to_le_bytes());
     tx.extend_from_slice(body);
-    let rc = mk_ipc_call_timeout(
-        VFS_PORT as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let rc = ipc_call(VFS_PORT as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if rc <= 0 || (rc as usize) < HDR_LEN + 4 {
         return Answer::Silent;
     }

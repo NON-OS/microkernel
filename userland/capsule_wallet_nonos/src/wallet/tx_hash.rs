@@ -15,5 +15,5 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub fn tx_hash(raw: &[u8], out: &mut [u8; 32]) -> bool {
-    nonos_libc::crypto_keccak256(raw.as_ptr(), raw.len(), out.as_mut_ptr(), 32) == 32
+    nonos_libc::keccak256_into(raw, out) == 32
 }

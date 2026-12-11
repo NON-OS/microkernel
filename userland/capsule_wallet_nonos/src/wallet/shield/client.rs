@@ -25,7 +25,7 @@ use alloc::string::String;
 use alloc::vec;
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use shield_wire::{decode_reply, encode_request, SERVICE};
 use zeroize::Zeroize;
 
@@ -58,8 +58,7 @@ pub fn call(op: u16, fields: &[&str]) -> Result<Answer, &'static str> {
     let seq = SEQ.fetch_add(1, Ordering::Relaxed);
     let mut tx = encode_request(seq, op, fields);
     let mut rx = vec![0u8; RX_LEN];
-    let (out, cap) = (rx.as_mut_ptr(), rx.len());
-    let rc = mk_ipc_call_timeout(port as u64, tx.as_ptr(), tx.len(), out, cap, TIMEOUT_MS);
+    let rc = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     tx.zeroize();
     if rc < 8 {
         return Err(NO_ANSWER);
