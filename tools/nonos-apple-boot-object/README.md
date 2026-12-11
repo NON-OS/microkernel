@@ -11,11 +11,18 @@ handles public material only.
 ```
 nonos-apple-boot-object --stage-raw <boot.bin> --stage-elf <elf> \
     --kernel <kernel_attested.bin> --ed25519-pub <file> \
-    --mldsa65-pub <file> --attest-root <file> --floor <n> --output <file>
+    --mldsa65-pub <file> --attest-root <file> --floor <n> --output <file> \
+    [--stage-trailer <file> --boot-record <file>]
 ```
 
-Every flag is required. `--stage-elf` is the ELF of the stage, read for the
-symbols that say where the kernel goes (`src/elf_symbol.rs`). The make target
+The first eight flags are required. `--stage-elf` is the ELF of the stage, read for the
+symbols that say where the kernel goes (`src/elf_symbol.rs`) and where its
+relocation table lies, for the measurement of the stage it prints
+(`src/stage_measure.rs`). `--stage-trailer` and `--boot-record` go together:
+the trailer `nonos-stark-enroll apple-stage1` wrote for that measurement and
+the boot-root record signed for its root, appended after the kernel as the
+stage reads them (`src/evidence.rs`,
+`nonos-apple-stage1/src/carry_evidence.rs`); neither is checked here. The make target
 `nonos-mk-apple-boot-object` (`mk/20-build.mk`) runs it with the release
 public keys and the enrolled attestation root.
 
@@ -27,6 +34,7 @@ cargo build --release
 cargo test
 ```
 
+`tests/evidence.rs` (4 tests) appends and reads back the evidence blocks.
 `tests/carry.rs` (7 tests) composes boot objects from the fixtures in
 `tests/fixture` and checks that a good kernel is carried and each damaged one
 is refused. The CI lane is `tools/nonos-apple-boot-object`

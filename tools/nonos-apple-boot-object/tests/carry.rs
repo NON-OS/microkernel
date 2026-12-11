@@ -24,7 +24,7 @@ use fixture::{stage_elf, Keys, Trailer};
 use nonos_apple_boot_object::admitted::NotAdmitted;
 use nonos_apple_boot_object::carry::{self, CarryError, HEADER_LEN, MAGIC};
 use nonos_apple_boot_object::kernel_check::Refused;
-use nonos_apple_boot_object::{check, compose, elf_symbol, Carried, Refusal};
+use nonos_apple_boot_object::{check, compose, elf_symbol, Refusal};
 
 const IMAGE_END: u64 = 0x2_0000;
 static RAW: [u8; 0x1_8000] = [0x11; 0x1_8000];
@@ -44,7 +44,7 @@ fn the_stage_reads_what_compose_writes() {
     assert_eq!(found, image);
     assert_eq!(&object[at + 16..], &kernel[..]);
     let carried = check(&object, IMAGE_END, &keys.trust(9)).unwrap();
-    assert_eq!(carried, Carried { len: kernel.len() as u64, rollback_index: 9 });
+    assert_eq!((carried.len, carried.rollback_index), (kernel.len() as u64, 9));
 }
 
 #[test]

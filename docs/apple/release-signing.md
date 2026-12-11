@@ -20,7 +20,11 @@ sequenceDiagram
     B->>O: enrolled kernel ELF, attestation root, trailer
     O->>O: sign-kernel --rollback-index N
     O->>B: kernel_signed.bin
-    B->>B: embed the trailer, build boot.bin with the kernel
+    B->>B: embed the trailer, build and enrol the stage
+    B->>O: stage attestation root
+    O->>O: sign the boot-root record (device policy key)
+    O->>B: boot_root.approval
+    B->>B: build boot.bin with the kernel, trailer and record
     B->>O: boot.bin
     O->>O: sign-kernel --boot-object
     O->>O: build the release installer
@@ -98,6 +102,41 @@ its source:
 It then reads the whole object back as the stage does, and prints its size,
 the kernel rollback index and the SHA-256 of the object. The result is
 `target/apple-stage1/boot-object/boot.bin`.
+
+**The evidence the kernel checks the stage against.** The kernel admits
+the loader that started it before it trusts anything that loader handed
+over. A UEFI loader is hashed by Authenticode; the stage cannot be, since
+iBoot loads it raw and it relocates itself. So the stage measures itself
+(`nonos-apple-stage1/src/stage/measure.rs`): SHA-256 under its own
+domain over the image to `__load_end`, every relocated slot read as zero
+(`nonos-boot-measure/src/apple_stage.rs`). It copies its `.data` aside
+before any of it is written, hashes once the caches are on, and hands
+the kernel the 32 bytes as handoff module kind 11. The kernel holds them
+to the same STARK membership proof and signed boot-root record as a
+UEFI loader (`gate::self_reported_measurement`).
+
+`nonos-mk-apple-stage-evidence`, which the target runs after the stage
+is built, enrols that measurement in a tree of its own:
+
+    nonos-stark-enroll apple-stage1 <stage ELF> boot.bin \
+        stage_attest_root.bin stage.zk_trailer.bin
+
+The boot-root record for `stage_attest_root.bin` is signed with the
+device policy key outside the build, and named to it as
+`APPLE_BOOT_ROOT_APPROVAL` (by default boot_root_apple.approval in the
+policy directory of the trust tree, once signed); its first 32 bytes
+must be the root this build printed, or the target stops. The tool then
+appends the trailer and the record after the kernel, each as a block of
+a magic (`NONOSBTR`, `NONOSBRR`), a length and the bytes, eight-aligned
+(`nonos-apple-stage1/src/carry_evidence.rs`), and prints the
+measurement. The stage hands both over where iBoot loaded them, as
+modules 5 and 6, and keeps them out of the memory the kernel may reuse.
+
+Without a record the object carries no evidence and the kernel stops at
+its check of the stage: `The bootloader could not be checked`. The stage
+measurement changes with every byte of the stage, its baked-in keys,
+root and floor among them, so a new stage needs a new enrolment and a new
+record.
 
 `tests/carry.rs` in the tool builds objects from a real enrolment
 (`tests/fixture`) and holds the refusals: a kernel signed by other keys, a

@@ -7,6 +7,8 @@
 
 # Transparent STARK enrollment tool, the production capsule attestation prover.
 STARK_ENROLL_SRCS := $(shell find nonos-stark-enroll/src -type f -name '*.rs' 2>/dev/null) \
+                     tools/nonos-apple-boot-object/src/stage_measure.rs \
+                     tools/nonos-apple-boot-object/src/elf_symbol.rs \
                      nonos-stark-enroll/Cargo.toml
 $(NONOS_STARK_ENROLL): nonos-mk-check-deps $(STARK_ENROLL_SRCS)
 	@echo "Building transparent STARK enrollment tool..."
@@ -1858,7 +1860,7 @@ APPLE_BOOT_OBJECT_OUT := $(APPLE_STAGE1_OUT)/boot-object
 
 $(APPLE_BOOT_OBJECT_TOOL): $(shell find $(APPLE_BOOT_OBJECT_DIR)/src -name '*.rs' 2>/dev/null) \
 		$(APPLE_BOOT_OBJECT_DIR)/Cargo.toml $(APPLE_BOOT_OBJECT_DIR)/Cargo.lock \
-		$(addprefix nonos-apple-stage1/src/,carry.rs kernel_check.rs admitted.rs) \
+		$(addprefix nonos-apple-stage1/src/,carry.rs carry_evidence.rs kernel_check.rs admitted.rs) \
 		$(shell find $(BOOTLOADER_DIR)/src/image_format -name '*.rs' 2>/dev/null) \
 		$(addprefix $(BOOTLOADER_DIR)/src/kernel_verify/,signature_message.rs self_attest_check.rs)
 	@cd $(APPLE_BOOT_OBJECT_DIR) && RUSTFLAGS="" RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
@@ -1871,12 +1873,51 @@ nonos-mk-apple-boot-object: $(APPLE_BOOT_OBJECT_TOOL)
 	@$(call apple_named,KERNEL_MLDSA65_PUB)
 	@$(call apple_named,ARM_KERNEL_ATTEST_ROOT_BIN)
 	@$(MAKE) --no-print-directory nonos-mk-apple-stage1
+	@$(MAKE) --no-print-directory nonos-mk-apple-stage-evidence
 	@mkdir -p $(APPLE_BOOT_OBJECT_OUT)
 	@$(APPLE_BOOT_OBJECT_TOOL) --stage-raw $(APPLE_STAGE1_OUT)/boot.bin \
 		--stage-elf $(APPLE_STAGE1_ELF) --kernel $(APPLE_KERNEL) \
 		--ed25519-pub $(NONOS_TRUST_ANCHOR_PUBKEY) --mldsa65-pub $(KERNEL_MLDSA65_PUB) \
 		--attest-root $(ARM_KERNEL_ATTEST_ROOT_BIN) \
+		$(if $(wildcard $(APPLE_STAGE_RECORD)),--stage-trailer $(APPLE_STAGE_TRAILER) --boot-record $(APPLE_STAGE_RECORD)) \
 		--floor $(APPLE_ROLLBACK_FLOOR) --output $(APPLE_BOOT_OBJECT_OUT)/boot.bin
+
+# The evidence the kernel checks the stage against, as nonos-mk-arm-boot-evidence
+# makes it for the aarch64 loader: the stage enrolled under the measurement it
+# takes of itself (nonos-stark-enroll apple-stage1), in a tree of its own, and
+# the boot-root record the device policy key signs for that root. The signed
+# release record is APPLE_BOOT_ROOT_APPROVAL; without one the scratch policy
+# key signs, and without that key the object carries neither and the kernel
+# stops at its check of the stage. The record is never made here for a
+# release: a maintainer signs it for the root this prints.
+APPLE_STAGE_EVIDENCE := $(APPLE_STAGE1_OUT)/evidence
+APPLE_STAGE_ROOT := $(APPLE_STAGE_EVIDENCE)/stage_attest_root.bin
+APPLE_STAGE_TRAILER := $(APPLE_STAGE_EVIDENCE)/stage.zk_trailer.bin
+APPLE_STAGE_RECORD := $(APPLE_STAGE_EVIDENCE)/boot_root.approval
+APPLE_BOOT_ROOT_APPROVAL ?= $(NONOS_TRUST_DIR)/policy/boot_root_apple.approval
+
+.PHONY: nonos-mk-apple-stage-evidence
+nonos-mk-apple-stage-evidence: $(NONOS_STARK_ENROLL)
+	@rm -rf $(APPLE_STAGE_EVIDENCE) && mkdir -p $(APPLE_STAGE_EVIDENCE)
+	@echo "Enrolling the Apple first stage (about a minute)..."
+	@$(NONOS_STARK_ENROLL) apple-stage1 $(APPLE_STAGE1_ELF) $(APPLE_STAGE1_OUT)/boot.bin \
+		$(APPLE_STAGE_ROOT) $(APPLE_STAGE_TRAILER)
+	@if [ -f "$(APPLE_BOOT_ROOT_APPROVAL)" ]; then \
+		[ "$$(od -An -v -tx1 -N32 "$(APPLE_BOOT_ROOT_APPROVAL)")" = \
+		  "$$(od -An -v -tx1 -N32 $(APPLE_STAGE_ROOT))" ] || { \
+			echo "$(APPLE_BOOT_ROOT_APPROVAL) names another stage root; a maintainer signs one for this build"; \
+			exit 1; }; \
+		cp "$(APPLE_BOOT_ROOT_APPROVAL)" $(APPLE_STAGE_RECORD); \
+		echo "Apple stage boot-root record: the signed release record"; \
+	elif [ -f "$(DEVICE_POLICY_KEY)" ]; then \
+		$(NONOS_PYTHON) tools/nonos-policy-approve boot-root --root $(APPLE_STAGE_ROOT) \
+			--epoch $(NONOS_ROLLBACK_INDEX) --key "$(DEVICE_POLICY_KEY)" \
+			--out $(APPLE_STAGE_RECORD) >/dev/null || exit 1; \
+		echo "Apple stage boot-root record: SCRATCH, signed by $(DEVICE_POLICY_KEY)"; \
+	else \
+		echo "Apple stage boot evidence: no record at $(APPLE_BOOT_ROOT_APPROVAL) and no policy key;"; \
+		echo "  the kernel will stop at its check of the stage"; \
+	fi
 
 # Throwaway keys and two test kernels (scripts/apple_stage1_test_kernel.py),
 # each enrolled under a root of its own, signed at rollback index 7 and
@@ -1999,6 +2040,13 @@ nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 	@cp $(APPLE_STAGE1_DIR)/target/kernel-check/aarch64-unknown-none-softfloat/release/nonos-apple-stage1 \
 		$(APPLE_KERNEL_CHECK)/stage.elf
 	@$(LLVM_OBJCOPY) -O binary $(APPLE_KERNEL_CHECK)/stage.elf $(APPLE_KERNEL_CHECK)/stage.bin
+	@# The stage enrolled under the measurement it takes of itself. QEMU stops
+	@# the kernel at its first IPI, before its check of the stage, so the
+	@# record only has to be carried and handed over, never signed.
+	@$(NONOS_STARK_ENROLL) apple-stage1 $(APPLE_KERNEL_CHECK)/stage.elf $(APPLE_KERNEL_CHECK)/stage.bin \
+		$(APPLE_KERNEL_CHECK)/stage-root.bin $(APPLE_KERNEL_CHECK)/stage-trailer.bin
+	@printf 'a boot-root record the kernel never reaches under QEMU' > $(APPLE_KERNEL_CHECK)/record.bin
 	@python3 scripts/check_apple_kernel.py --stage $(APPLE_KERNEL_CHECK)/stage.bin \
 		--elf $(APPLE_KERNEL_CHECK)/stage.elf --kernel $(APPLE_KERNEL_CHECK)/attested.bin \
-		--kernel-elf $(APPLE_KERNEL_CHECK)/kernel.elf
+		--kernel-elf $(APPLE_KERNEL_CHECK)/kernel.elf \
+		--trailer $(APPLE_KERNEL_CHECK)/stage-trailer.bin --record $(APPLE_KERNEL_CHECK)/record.bin

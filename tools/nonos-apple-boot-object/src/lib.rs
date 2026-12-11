@@ -19,7 +19,9 @@
 
 pub mod compose;
 pub mod elf_symbol;
+pub mod evidence;
 pub mod public_key;
+pub mod stage_measure;
 
 // The stage reading of the carried kernel, its signatures and its
 // admission, mounted as they are, with the image format of the loader, signed
@@ -29,6 +31,8 @@ pub mod public_key;
 pub mod admitted;
 #[path = "../../../nonos-apple-stage1/src/carry.rs"]
 pub mod carry;
+#[path = "../../../nonos-apple-stage1/src/carry_evidence.rs"]
+pub mod carry_evidence;
 #[allow(dead_code, unused_imports, clippy::op_ref)]
 #[path = "../../../nonos-bootloader/src/image_format/mod.rs"]
 pub mod image_format;
