@@ -17,7 +17,7 @@
 //! the indicator shows it (indicator.rs). Whether it answered that the
 //! indicator is shown is OP_START to act on.
 
-use nonos_libc::{mk_ipc_call, mk_service_lookup};
+use nonos_libc::{mk_ipc_call, slice::service::service_lookup_into};
 
 use crate::indicator::{notice, shown};
 
@@ -29,7 +29,7 @@ const CAMERA: u32 = 1;
 /// compositor or it does not know the op yet.
 pub fn capture(on: bool) -> bool {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(COMPOSITOR.as_ptr(), COMPOSITOR.len(), &mut port, &mut pid) != 0 {
+    if service_lookup_into(COMPOSITOR.as_ref(), Some(&mut port), Some(&mut pid)) != 0 {
         return false;
     }
     let req = notice(CAMERA, on);
