@@ -1,0 +1,22 @@
+[package]
+name = "nonos_nox_work"
+version = "0.1.0"
+edition = "2021"
+description = "Ids, signed words and calldata for the NOX work contracts, no_std"
+license = "AGPL-3.0"
+
+[package.metadata.nonos]
+test-lane = true
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+nonos_hash = { path = "../nonos_hash" }
+nonos_marketplace_abi = { path = "../marketplace_abi" }
+nonos_nox_config = { path = "../nonos_nox_config" }
+
+# keccak-256 on the host, so every hash is checked against an independent
+# implementation.
+[dev-dependencies]
+sha3 = { version = "=0.10.9", default-features = false }

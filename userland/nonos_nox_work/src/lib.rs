@@ -1,0 +1,36 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the OS sends to the NOX work contracts (abi/NOX_WORK_V1.md), built
+//! once and shared by the wallet, app.store and the agents: the ids, the
+//! words of a Listing, a Registration and a Statement (the last signed
+//! through the keyring typed-data entry 4), and the calldata of the calls
+//! a machine and a buyer make. Pure and no_std; hashes are injected.
+
+#![cfg_attr(not(test), no_std)]
+
+extern crate alloc;
+
+pub mod abi;
+pub mod calls;
+pub mod listing;
+pub mod registration;
+pub mod statement;
+
+pub use calls::{buy, buy_escrowed, claim_bounty, list, register};
+pub use listing::Listing;
+pub use registration::Registration;
+pub use statement::Statement;
