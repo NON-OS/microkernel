@@ -20,7 +20,7 @@ A caller sends 16-byte `frame_v1` frames and a body to the service
 | `submit` | 5 | One request: prompt tokens and a token budget |
 | `poll` | 6 | Tokens made so far and the state of the request |
 | `cancel` | 7 | Stops a request |
-| `hibernate` | 8 | Moves the cache of a session to the volume |
+| `hibernate` | 8 | Moves a session cache to the volume |
 | `resume` | 9 | Brings it back |
 | `close_session` | 10 | Releases a session |
 | `receipt` | 11 | the receipt of the finished request |
@@ -52,10 +52,10 @@ The engine is `no_std` with `alloc`. Its host supplies:
 | Trait | Module | What it gives the engine |
 |---|---|---|
 | `Pool` | `pool` | `chunks(data, chunk_len, f)`: calls `f` once per chunk, on any worker, in any order |
-| `Store` | `model::store` | the bytes of a tensor, for a model held in memory |
+| `Store` | `model::store` | The bytes of a tensor, for a model held in memory |
 | `PartRead` | `tide::parts` | Bytes of a model part at an offset, for a streamed model |
 | `Prefetch` | `tide::prefetch` | Reads of file ranges started ahead of use, taken in order |
-| `Vault` | `engine::hibernate` | Where the cache of a sleeping session goes, with its SHA-256 |
+| `Vault` | `engine::hibernate` | Where a sleeping session cache goes, with its SHA-256 |
 | `Host` | `service::host` | Model opening against the catalogue, runners, the clock, the event log, whether a process is alive |
 
 `Runner` (`engine::runner`) is the interface of the engine between a

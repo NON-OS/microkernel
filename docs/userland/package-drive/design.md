@@ -43,7 +43,7 @@ the keys it is given, the trust anchor that signs capsules, and refuses the
 header as `Signature` if either fails. The signed part holds the role, the
 label, the serial, the domain and every root, so none of them can change
 without both signatures. `sig::at_least` refuses a serial below the floor
-the reader holds for the role of the drive as `Rollback`, so an older signed image
+the reader holds for the drive role as `Rollback`, so an older signed image
 cannot replace a newer one. `pack::sign::sign` writes both signatures on the
 host; `nonos-drive-pack` calls it when given both `--sign-*` seed files,
 and writes the image unsigned otherwise.
@@ -86,7 +86,7 @@ Nothing is used before step 3 passes. `reader::Drive`
   the least recently used first. A chunk enters the cache only after it
   passes, so a later read of it is a copy and an unchecked byte is never
   kept.
-- `stream_at` reads whole chunks straight into the caller buffer and checks
+- `stream_at` reads whole chunks straight into the buffer of the caller and checks
   them there, the edges through one chunk of scratch, and keeps nothing but
   digest groups (at most 64, 8 GiB of data worth). A chunk that fails is
   zeroed where it was read, so the buffer holds no unchecked byte.
@@ -99,12 +99,12 @@ tail is read as whole sectors.
 The head is the record count and the offset of the pool, which must be
 `8 + count * 72`. A record ([`userland/nonos_pkg_drive/src/entry.rs:36-49`](../../../userland/nonos_pkg_drive/src/entry.rs#L36-L49 "Entry")) holds the path and link target as
 offsets into the pool, the kind (file, directory, link), a flag for a
-catalogue SHA-256, the mode, a file offset into the data and its size, and
+catalogue SHA-256, the mode, the offset of a file into the data and its size, and
 the SHA-256.
 
 `Table::check` ([`userland/nonos_pkg_drive/src/table_check.rs:26-64`](../../../userland/nonos_pkg_drive/src/table_check.rs#L26-L64 "check")) refuses a table that breaks any rule:
 
-- a path is 1 to 4096 bytes from the root of the drive, with no NUL, and its
+- a path is 1 to 4096 bytes from the drive root, with no NUL, and its
   parts are split by single `/` with none empty, `.` or `..`;
 - paths are sorted bytewise, with no two alike;
 - the parent of every path is a directory in the table, except at the top;

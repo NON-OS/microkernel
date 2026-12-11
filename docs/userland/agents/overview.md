@@ -46,7 +46,7 @@ when the project ships, `package/` with its receipt.
 
 ## Not yet shown
 
-- The forge on a booted NØNOS image with the box of the kernel
-  (`linux --box`); runs so far use the namespaces of the host (`jail/`).
+- The forge on a booted NØNOS image with the box of the kernel itself
+  (`linux --box`); runs so far use the host namespaces (`jail/`).
 - The 50-prompt benchmark on every machine class (row C2): built, with 10
   of 50 run on small models (`docs/release/0.9.4-gates.md`).

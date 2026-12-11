@@ -5,7 +5,7 @@ content, and the rules in [the plan](README.md). Each step also:
 
 - wires hover, press and focus for the controls it moves;
 - deletes the private files it replaces;
-- adds the UI folder of the app to `SCOPES` in `scripts/check_ui_literals.py`.
+- adds the app UI folder to `SCOPES` in `scripts/check_ui_literals.py`.
 
 Commits read `refactor(<app>): draw with the shared widgets`, unless the step says otherwise.
 

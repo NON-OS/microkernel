@@ -16,12 +16,12 @@ and hands the bytes in.
 | `Groups::group(g, &[u8]) -> Group` | group `g` digests, held to the list |
 | `Group::of(c)` | the group chunk `c` is in |
 | `Group::chunk(c, &[u8])` | chunk `c` bytes, held to their digest |
-| `Table::check(&Header, Vec<u8>)` | the entry table, held to the header digest and every rule |
+| `Table::check(&Header, Vec<u8>)` | the entry table, held to the digest of the header and every rule |
 | `Table::find(path)` | the entry at a path |
 | `Table::children(dir)` | the entries directly in a directory, `""` for the root |
 | `Table::by_sha256(&[u8; 32])` | the file whose catalogue SHA-256 that is |
 | `Table::entry(i)` | entry `i`, in path order |
-| `sig::verify(block, &Keys)` | both header signatures, against the anchor ed25519 and ML-DSA-65 keys |
+| `sig::verify(block, &Keys)` | both header signatures, against the ed25519 of the anchor and ML-DSA-65 keys |
 | `sig::at_least(&Header, floor)` | the serial at or above the floor |
 
 The reader, over a device `Sectors` (`read(lba, out)` of whole sectors,
@@ -82,6 +82,6 @@ first time a path under it is asked for, and again at most once a second
 while no drive answers. The store hands every path under `/pkg`, and every
 handle from `0x4000_0000` up, to the mount; the handlers refuse a write
 intent under `/pkg` (`path/is_read_only.rs`). A listing of `/pkg` gives
-the paths of the drive; a listing of a directory above it shows `/pkg/` alone.
+the drive paths; a listing of a directory above it shows `/pkg/` alone.
 Checked chunks are kept in a 32 MiB cache. Without a drive, or without the
 vfs `DrivePackages` right, `/pkg` is absent.

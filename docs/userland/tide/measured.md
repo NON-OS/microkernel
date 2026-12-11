@@ -49,7 +49,7 @@ Seconds, Tide / llama.cpp:
 
 ## Against the machine limits
 
-The rate of each kernel as a share of the limit its work meets, on the same
+Each kernel rate as a share of the limit its work meets, on the same
 machine, every figure the best of four runs. The tile kernels of Prefill meet
 the core byte multiplier: `tide-peak` runs each class multiplier back
 to back with no dependence between results (vpmaddubsw for avx2 and

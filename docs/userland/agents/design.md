@@ -51,13 +51,13 @@ on the final tree, and stopped when any task ended exhausted or blocked.
   diff hash equals an earlier failed attempt from the same base tree is
   a repeat; a second repeat ends the task exhausted.
 - **The box** (`jail/`): new user, mount, network and pid namespaces, a
-  root of the program folders of the system read-only, and the worktree at
+  root of the system program folders read-only, and the worktree at
   `/tmp/wt` read-only but for the folders of the task. A refused write is a
   `refused` event.
 - **The test runners** (`check/`): a shell or JavaScript test file runs
   as it is. A C, Rust or Python file is built in the box first (`cc
   -std=c11`, `rustc --test` from the first toolchain the run names,
-  Python `compile`) and then run. A file that does not build fails, and
+  The Python `compile`) and then run. A file that does not build fails, and
   so does a Rust file with no test in it. Each build is a `build_done`
   record in `log.nevl`.
 
@@ -76,6 +76,6 @@ line `<name> tide <gguf>` puts a model on Tide.
   that path.
 - **Every move replayed before it is written.** A log that replays is one
   a jury can check without trusting the run.
-- **Deterministic sessions on Tide.** the answer of a question is fixed by the
+- **Deterministic sessions on Tide.** The answer of a question is fixed by the
   model, the prompt and the seed, so a receipt names it and a second
   machine re-runs it ([docs/userland/tide/records.md](../tide/records.md)).

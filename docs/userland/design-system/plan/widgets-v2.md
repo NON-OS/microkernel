@@ -20,7 +20,7 @@ readability in every scheme and state, the same as version 1.
 
 ## Rules particular to these
 
-- **Menu and Tooltip draw inside the window of the app,** over what is already painted. A
+- **Menu and Tooltip draw inside the window of the app itself,** over what is already painted. A
   separate popup window (`WindowKind::Popup`) is left for later.
   - `Menu::place(anchor, bounds)` returns the `Rect` to draw at. It opens below the anchor, and
     flips above or shifts left to stay inside `bounds`.
@@ -30,7 +30,7 @@ readability in every scheme and state, the same as version 1.
 - **Dialog:** the app keeps the focused button. Its buttons are `Button`s, so they press and
   focus like any other. The scrim is the `scrim` role, drawn with a blend.
 - **Table:** it draws only the rows it is given, so a long list passes the visible slice with
-  `.first(k)`, the slice index in the whole list, and scrolls by whole rows under a header
+  `.first(k)`, the index of the slice in the whole list, and scrolls by whole rows under a header
   that stays put. Drawn through `Scrolled`, the whole table scrolls, header too. A `Col` is a title and a width, fixed or a share of what is left
   (`rect::share`). `Cell` says which row and column were hit, or which header, for sorting.
 - **Toast:** it draws the tones that `Pill` already has: `Plain`, `Accent`, `Ok`, `Warn`,
@@ -40,6 +40,6 @@ readability in every scheme and state, the same as version 1.
 
 ## Still later
 
-- A popup window for menus that must leave the window of the app, such as the menu bar of the shell.
+- A popup window for menus that must leave the app window, such as the shell menu bar.
 - Text selection inside `Field`; editing stays those of the app.
 - Drag and drop, and animation.

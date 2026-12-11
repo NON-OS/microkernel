@@ -10,7 +10,7 @@ A catalogue app is an Alpine v3.20 package. Its release pins the BLAKE3 of the `
 - else its first ELF under `usr/bin`, in archive order;
 - or, for a package of many programs, the one its recipe names as `program` (monero `usr/bin/monero-wallet-cli`).
 
-On the device a market install records the program whose bytes its policy names: of the names under `usr/bin` whose last copy is an ELF of those bytes, `usr/bin/<package>` if it is one, else the first in archive order. A policy naming bytes the package does not carry records nothing, and the install is refused. The generator holds a recipe `program` to that same rule and refuses one that would lead the device to another name (`tools/nonos_market_catalogue/apk.py`, `chosen_by_bytes`).
+On the device a market install records the program whose bytes its policy names: of the names under `usr/bin` whose last copy is an ELF of those bytes, `usr/bin/<package>` if it is one, else the first in archive order. A policy naming bytes the package does not carry records nothing, and the install is refused. The generator holds the `program` of a recipe to that same rule and refuses one that would lead the device to another name (`tools/nonos_market_catalogue/apk.py`, `chosen_by_bytes`).
 
 The bytes hashed are the last copy of that name, which is the one that lands. A package whose `usr/bin/<package>` is not an ELF is refused, never passed over (`tools/nonos_market_catalogue/apk.py`, `program`).
 
@@ -22,9 +22,9 @@ The policy of a market release names one program, the one its listing starts. Ev
 
 The box is kept by path, so three ways around it are open today. Each ends in the default box of the project: the terminal, the person home, exec, every Linux call and no network.
 
-- **Dependencies:** the dependencies of a listed package install unheld (tig pulls git, bat pulls less, vim pulls xxd), and each runs in the default box.
+- **Dependencies:** a listed package dependencies install unheld (tig pulls git, bat pulls less, vim pulls xxd), and each runs in the default box.
 - **A copy:** a held ELF copied to another path along with its trailer.
-- **The loader:** `/lib/ld-musl-x86_64.so.1 <program>`, because the gate of the loader checks only the trailer.
+- **The loader:** `/lib/ld-musl-x86_64.so.1 <program>`, because the loader gate checks only the trailer.
 
 The fix is to tie a policy to the hash of the program, not its path, so that a copy or a loader exec keeps its box.
 
@@ -146,7 +146,7 @@ takes the first of these that holds the sources lock `B` and `S`:
 
 - the cache, `~/.cache/nonos/linux-sources/<B>.tar` (or
   `$NONOS_LINUX_SOURCES_CACHE`), filled by every earlier run;
-- the content branch `content/linux-sources` of the checkout `origin`, read
+- the content branch `content/linux-sources` of the `origin` of the checkout, read
   with `git fetch` and `git show` alone;
 - for a recipe naming upstream release binary, upstream itself through
   `tools/nonos-source-asset`.
@@ -174,7 +174,7 @@ still requires every source recipe.
 - `S`, the size of the tar;
 - `G` and `R`, its logo BLAKE3s.
 
-A missing file pins nothing, and any other format, shape or encoding is refused whole (`tools/nonos_market_catalogue/source_lock.py`, `read`). A run stops, naming the package and the field, when a rebuild content, its size, the recipe commit or a logo is not the one pinned. It also stops for a recipe with no pin, or a pin with no recipe. `--update-lock` writes the sources lock as well, but only on a run with a mirror. The design also pins the nix narHash of the source; that waits for `tools/nix/sources/`.
+A missing file pins nothing, and any other format, shape or encoding is refused whole (`tools/nonos_market_catalogue/source_lock.py`, `read`). A run stops, naming the package and the field, when the content of a rebuild, its size, the commit of the recipe or a logo is not the one pinned. It also stops for a recipe with no pin, or a pin with no recipe. `--update-lock` writes the sources lock as well, but only on a run with a mirror. The design also pins the nix narHash of the source; that waits for `tools/nix/sources/`.
 
 ```sh
 python3 tools/nonos-market-catalogue --out OUT.json --no-nonos --operator-pubkey <64 hex> \

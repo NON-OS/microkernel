@@ -38,7 +38,7 @@ The crate root re-exports one module per area ([`userland/libc/src/lib.rs:154-20
 | storage | `mk_store_read`, `mk_store_write`, the [data volume](../overview/glossary-claim-epoch.md#data-volume) calls |
 | Linux guests | the `mk_foreign_*` calls the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) uses |
 | logging | `mk_debug`, one line of at most 256 bytes on the serial log, refused to a capsule without Debug |
-| other | reboot and shutdown, attestation queries, capability checks, process statistics, the standard streams of the terminal |
+| other | reboot and shutdown, attestation queries, capability checks, process statistics, the terminal standard streams |
 
 The 256-byte bound is `MAX_LEN` in the kernel handler ([`src/syscall/microkernel/debug.rs:39-47`](../../src/syscall/microkernel/debug.rs#L39-L47 "MAX_LEN"), `MAX_LEN`). Having a function does not mean a capsule may call it. Each call has a gate in the kernel, most of them a capability, and a capsule that fails it gets an error back; see [Manifests and capabilities](manifests-and-capabilities.md).
 

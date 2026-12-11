@@ -2,12 +2,10 @@
 
 The construction drones that circle a rising tower carry a lamp. A lamp
 lights the pixel it is drawn on, and its glow reaches the bloom. The glow
-used to be added to that pixel whether or not the drone was the nearest
-thing there. A drone behind a
-nearer building therefore lit the face of the building, and whether it did
-depended on which of the two was drawn first. Now the glow goes only where
-the drone itself shows (`city_neon/src/drones.rs`), whatever was drawn
-first, which `city_proofs` holds in `tests/frames/drone_glow.rs`.
+goes only where the drone itself shows (`city_neon/src/drones.rs`): a
+drone behind a nearer building never lights the face of that building,
+whatever was drawn first, which `city_proofs` holds in
+`tests/frames/drone_glow.rs`.
 
 The crops below are the same 240 by 160 pixels of the Neon look at
 958x497, the picture a 1080p window scales up, frame 316 of the recorded

@@ -3,7 +3,7 @@
 A package drive is a read-only image on a drive of its own: a toolchain, or a
 set of model files, too large for the package store the vfs loads whole
 (16 MiB, `userland/linux_guests/Guests.mk`). A reader checks every 64 KiB it
-reads against a BLAKE3 tree whose root the header of the drive carries. These pages
+reads against a BLAKE3 tree whose root the drive header carries. These pages
 are for someone packing a drive, reading one, or changing the format.
 
 | Page | What it answers |

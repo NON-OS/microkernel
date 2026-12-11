@@ -55,7 +55,7 @@ then `cargo build` of a hello world, on a booted image.
 
 A package drive is never written by NONOS: no call writes to it, and the
 packer runs on a host. It is not the data volume, whose bytes are encrypted;
-the bytes of a drive are plaintext, and their integrity comes from the digest tree.
+a drive bytes are plaintext, and their integrity comes from the digest tree.
 The digest tree shows that the drive is unchanged since its header was
 written. Who wrote it is the two signatures of the header (`sig::verify`), and the
 the floor of serial keeps an older signed image out.

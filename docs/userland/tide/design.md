@@ -9,7 +9,7 @@ it. The code is in `userland/tide_engine/src`.
 
 `engine::Engine::step` gathers every session with work into one batch of
 rows (wave and interactive sessions, background ones while slots are
-free, in session order) and hands it to the model `Runner`. The runner
+free, in session order) and hands it to the `Runner` of the model. The runner
 applies each layer to every row before the next layer is needed, then
 the output matrix, and the engine samples the logits of each row.
 
@@ -120,7 +120,7 @@ this CPU has equals scalar on rows with every kind of tail.
 | `Wasm128` | wasm simd128 | byte pairs by i32x4.dot_i16x8 | row by row |
 
 `kernels::best` takes the last class in `BUILT` the CPU and its OS run.
-AMX needs the OS grant of the tile state; on a Linux host
+AMX needs the grant of the OS of the tile state; on a Linux host
 `tide_bench` asks for it (`arch_prctl(ARCH_REQ_XCOMP_PERM)`), and the
 The XCR0 of NØNOS kernel does not enable it, so there the class stays off.
 
@@ -157,7 +157,7 @@ to the full ranking of the spec.
 
 ## Caches
 
-The KV cache of a session holds 16, 8 or 4 bits a value (`kv`). The 4-bit
+A session KV cache holds 16, 8 or 4 bits a value (`kv`). The 4-bit
 width keeps keys at 8 bits (Q8_0) and values at 4 (Q4_0): 4-bit keys
 agreed with the top of f16 token at 58% of positions, against 95.3% for this
 form (`tide-kv`, gate M5). A shared prefix is run once; sessions on it

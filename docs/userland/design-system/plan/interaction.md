@@ -1,7 +1,7 @@
 # Interaction: hover, press and focus
 
 Every widget draws five states through `State`: hovered, focused, pressed, selected and disabled.
-Before round 2 no app reported hover or press, except the menus of the desktop shell. Each app now
+Before round 2 no app reported hover or press, except the desktop shell menus. Each app now
 gains both as it moves onto the shared widgets; see [Migration, round 2](migration-2.md).
 
 ## What already arrives

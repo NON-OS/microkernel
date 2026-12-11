@@ -96,4 +96,4 @@ are those of the ladder, listed in `docs/release/0.9.4-tide-ladder.md`.
 ## Limits
 
 - ARM speeds: NEON, dot and SME run here only under QEMU, which says
-  nothing of the speed of a real core.
+  nothing of a real core speed.

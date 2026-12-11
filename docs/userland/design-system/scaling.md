@@ -48,6 +48,6 @@ The other way, a click is hit-tested in screen pixels and handed to the scripts 
 
 - The installer and first-boot setup keep their own scale, through `nonos_brand`, since they run outside the desktop.
 - Scripts see no `window.devicePixelRatio`; the JavaScript engine does not define it.
-- A plain-text or error page wraps at the logical width of the manifest, not the CSS viewport (`userland/capsule_browser/src/browser/fetch/render_lines.rs:31`).
+- A plain-text or error page wraps at the manifest logical width, not the CSS viewport (`userland/capsule_browser/src/browser/fetch/render_lines.rs:31`).
 - The scroll offset of a page is kept in screen pixels and is not rescaled when the scale changes.
 - Gradient stops and CSS filters are worked out in CSS pixels, not converted.

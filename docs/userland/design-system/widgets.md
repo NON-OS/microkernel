@@ -58,7 +58,7 @@ Keyboard focus belongs to the app. It keeps the focused index, moves it on Tab a
 - each ink, read back from drawn pixels, reaches its contrast floor on its fill in every state;
 - the states draw in the order above.
 
-The whole crate has 283 tests, and all passed. `scripts/check_ui_literals.py` fails on a new ARGB literal in the widgets or in the UI of an app.
+The whole crate has 283 tests, and all passed. `scripts/check_ui_literals.py` fails on a new ARGB literal in the widgets or in an app UI.
 
 ## Adding a widget
 
