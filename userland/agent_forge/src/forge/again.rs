@@ -1,0 +1,49 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A failure the coder was already told of. A small model handed the same
+//! error twice tends to make the same change a third time; saying that the
+//! last change did not reach the cause of the error is all the forge can add
+//! without reading the code for it.
+
+/// The lines of a test report that name its errors: pytest `E` lines and
+/// any line naming an error or a failed assertion.
+fn errors(report: &str) -> Vec<&str> {
+    report
+        .lines()
+        .map(str::trim_end)
+        .filter(|l| {
+            l.starts_with("E ")
+                || l.contains("Error:")
+                || l.contains("Error ")
+                || l.contains("FAIL -")
+        })
+        .filter(|l| !l.trim_start_matches('E').trim().is_empty())
+        .collect()
+}
+
+/// What to add to the report of a red attempt when its errors are all ones the
+/// attempt was already told of: nothing, when any is new or none is named.
+pub fn again(told: Option<&str>, report: &str) -> &'static str {
+    let found = errors(report);
+    match told {
+        Some(t) if !found.is_empty() && found.iter().all(|e| t.contains(e)) => {
+            "\nThis is the same error the attempt before failed with: that change did not \
+             reach its cause. Read the error again and look for its cause somewhere else.\n"
+        }
+        _ => "",
+    }
+}

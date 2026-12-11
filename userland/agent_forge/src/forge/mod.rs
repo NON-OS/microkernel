@@ -17,6 +17,7 @@
 //! A project run: the plan, the attempts of each task, the merges and the ship,
 //! every step recorded as an NTGE event the replay has accepted.
 
+mod again;
 mod apply;
 mod attempt;
 mod audit;
@@ -43,6 +44,7 @@ mod told;
 mod trace;
 mod verify;
 
+pub use again::again;
 pub use audit::audit;
 pub use compose::compose;
 pub use config::Config;
