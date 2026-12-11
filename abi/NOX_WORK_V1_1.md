@@ -9,6 +9,25 @@ its exact form.
 
 NoxMachineBond:
 
+    struct Posture { bytes32 registryRoot; uint8 dmaVendor; bool dmaEnforcing;
+                     uint32 unconfinedGrants; uint32 identityDevices; }
+    registerBound(Registration r, Posture p, bytes quoteInfo, bytes32 sigR,
+                  bytes32 sigS, bytes32[] enrolProof, uint256 amount)
+                  -> bytes32 machineId                       [0x27ca3f77]
+    reattestBound(bytes32 machineId, bytes32 release, uint64 refBlock,
+                  Posture p, bytes quoteInfo, bytes32 sigR, bytes32 sigS)
+                                                             [0x911b1a07]
+    PostureAttested(bytes32 indexed machineId, uint32 attestation,
+                    bytes32 registryRoot, uint8 dmaVendor, bool dmaEnforcing,
+                    uint32 unconfinedGrants, uint32 identityDevices)
+
+These take the quote a NØNOS kernel actually signs. Its extraData is
+BLAKE3 of the nonce, the capsule registry root and the DMA posture
+(spec/TPM-QUOTE.md, "Two forms of extraData"). The version-1 `register`
+cannot accept that quote, because it requires the raw nonce, so
+`registerBound` is how a NØNOS machine registers. settle_proto kind 27
+admits both.
+
     claimRewards(bytes32 machineId)          [anyone; credits the owner]
     pendingRewards(bytes32 machineId) -> uint256
     ownerOf(bytes32 machineId) -> address
