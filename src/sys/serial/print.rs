@@ -36,13 +36,15 @@ pub fn passthrough(s: &[u8]) {
     print(s);
 }
 
-/// A whole line, begun at column 0 (column.rs), in one write under the lock.
+/// A whole line, begun at column 0 (column.rs), in one write under the lock,
+/// and on the screen in a bring-up build (boot_log::mirror).
 pub fn line(s: &[u8]) {
     with_serial_lock(|| {
         emit(super::column::opening());
         emit(s);
         emit(b"\r\n");
     });
+    crate::sys::boot_log::mirror(s);
 }
 
 /// A whole line for the console and nothing else: never kept in the tail
@@ -65,4 +67,5 @@ pub fn println(s: &[u8]) {
     if s.starts_with(b"[FATAL]") {
         crate::sys::boot_log::fatal_line(s);
     }
+    crate::sys::boot_log::mirror(s);
 }

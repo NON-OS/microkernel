@@ -33,6 +33,6 @@ pub(crate) use draw::{fill_rect, scale};
 pub(crate) use font::get_char_bitmap;
 pub use init::{disable_display, init_after_fb, on_screen};
 pub use notice_screen::show_notice;
-pub use output::{error, fatal_line, info, ok, stage, warn};
+pub use output::{error, fatal_line, info, mirror, ok, stage, warn};
 pub(crate) use panic_screen::draw_text;
 pub use panic_screen::show as panic_screen;
