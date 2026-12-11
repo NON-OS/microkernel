@@ -19,6 +19,8 @@ github.com/linuxhw/ACPI (CC BY 4.0) at the commit docs/hardware/corpus.md pins.
 
   python3 -m acpi_corpus SOURCE OUT      write OUT/<hwid>/<SIG>.<n>.table and OUT/manifest.tsv
   python3 -m acpi_corpus --check OUT     every table in the manifest is there, at its digest
+  python3 -m acpi_corpus --pci LSPCI OUT  OUT/pci.tsv: the PCI functions of the machines of OUT,
+                                         from a checkout of github.com/linuxhw/LsPCI (CC BY 4.0)
 
 A table is written as .table, not .bin: the tree ignores every .bin, which
 is how key files are kept out of it. Only the tables the replay feeds are kept: the license and product-key
@@ -31,6 +33,7 @@ import sys
 
 from nonos_linux_pack.blake3 import blake3
 
+from . import pci
 from .acpidump import Refused, checksum_ok, tables
 
 KEEP = ("DSDT", "SSDT", "APIC", "FACP", "MCFG", "DMAR", "IVRS")
@@ -99,15 +102,28 @@ def check(out):
     return 1 if bad else 0
 
 
+def pci_lists(source, out):
+    with open(os.path.join(out, "manifest.tsv"), encoding="utf-8") as f:
+        hwids = {line.split("\t")[1] for line in list(f)[1:]}
+    functions, machines, refused = pci.extract(source, out, hwids)
+    print(f"acpi_corpus: {functions} PCI functions of {machines} machines, {refused} set aside")
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(prog="acpi_corpus", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--check", metavar="OUT")
+    ap.add_argument("--pci", metavar="LSPCI")
     ap.add_argument("source", nargs="?")
     ap.add_argument("out", nargs="?")
     a = ap.parse_args()
     if a.check:
         return check(a.check)
+    if a.pci:
+        if not a.source:
+            ap.error("--pci LSPCI OUT")
+        return pci_lists(a.pci, a.source)
     if not a.source or not a.out:
         ap.error("SOURCE and OUT, or --check OUT")
     return extract(a.source, a.out)
