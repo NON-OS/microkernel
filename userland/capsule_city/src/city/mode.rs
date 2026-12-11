@@ -62,6 +62,8 @@ pub enum Action {
     /// message the picked one, paste the address of a peer, open or close this
     /// city to visitors.
     Agora,
+    /// Open or close the receipt panel.
+    Receipt,
     Greet,
     Visit,
     Compose,
@@ -98,6 +100,7 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (_, Some('[')) => Action::Speed(false),
         (_, Some('f')) => Action::Fork,
         (_, Some('a')) => Action::Agora,
+        (_, Some('k')) => Action::Receipt,
         (_, Some('g')) => Action::Greet,
         (_, Some('v')) => Action::Visit,
         (_, Some('m')) => Action::Compose,

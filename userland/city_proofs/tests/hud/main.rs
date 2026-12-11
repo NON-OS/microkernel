@@ -26,6 +26,7 @@ mod faults;
 mod keys;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
+mod receipt_shots;
 mod shots;
 mod street;
 mod timeline;

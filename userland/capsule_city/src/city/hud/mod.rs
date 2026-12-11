@@ -24,6 +24,7 @@ mod fault;
 mod legend;
 mod map;
 mod numbers;
+mod receipt;
 mod recordings;
 mod slider;
 mod spectate;

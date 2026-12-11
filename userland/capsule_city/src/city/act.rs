@@ -50,6 +50,7 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
             }
         }
         Action::Legend => app.hud.legend = !app.hud.legend,
+        Action::Receipt => app.hud.receipt = app.hud.receipt.xor(Some(0)),
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {
                 Some(_) => None,
@@ -78,6 +79,9 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
 /// Esc steps back one layer: the list, then the replay, then off the
 /// street, then the window.
 fn close(app: &mut CityApp) -> EventOutcome {
+    if app.hud.receipt.take().is_some() {
+        return EventOutcome::Repaint;
+    }
     if app.hud.recordings.take().is_some() {
         return EventOutcome::Repaint;
     }
@@ -97,6 +101,9 @@ fn pick(app: &mut CityApp, by: i32) {
     if app.square.panel {
         let last = app.square.agora.peers.len().saturating_sub(1) as i64;
         app.square.picked = (app.square.picked as i64 + by as i64).clamp(0, last) as usize;
+    } else if let Some(picked) = &mut app.hud.receipt {
+        let last = app.tape.head().receipts.len().saturating_sub(1) as i64;
+        *picked = (*picked as i64 + by as i64).clamp(0, last) as usize;
     } else if let Some((names, picked)) = &mut app.hud.recordings {
         *picked =
             (*picked as i64 + by as i64).clamp(0, names.len().saturating_sub(1) as i64) as usize;

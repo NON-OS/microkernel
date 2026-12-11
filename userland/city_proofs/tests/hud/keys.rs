@@ -74,7 +74,7 @@ fn the_pick_stays_among_the_agents() {
 }
 
 #[test]
-fn the_agoras_keys_are_letters_in_every_mode() {
+fn the_agora_and_receipt_keys_are_letters_in_every_mode() {
     for mode in [Mode::Watch, Mode::Command, Mode::Spectate] {
         for (c, action) in [
             ('a', Action::Agora),
@@ -83,6 +83,7 @@ fn the_agoras_keys_are_letters_in_every_mode() {
             ('m', Action::Compose),
             ('p', Action::Paste),
             ('O', Action::Gate),
+            ('k', Action::Receipt),
         ] {
             assert_eq!(on_key(mode, c as u32), action, "{c}");
         }

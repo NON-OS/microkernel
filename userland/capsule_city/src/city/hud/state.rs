@@ -16,10 +16,12 @@
 //! What the display remembers between frames, and what the time slider is
 //! handed each frame.
 
+use alloc::collections::BTreeMap;
 use alloc::string::String;
 use alloc::vec::Vec;
 
 use nonos_city::recorder::{Bounds, Playhead};
+use nonos_city::world::Checked;
 
 use crate::city::fault::Faults;
 use crate::city::mode::Mode;
@@ -30,6 +32,11 @@ pub struct Hud {
     pub picked: usize,
     /// The recordings listed and the one picked, while the list is open.
     pub recordings: Option<(Vec<String>, usize)>,
+    /// The receipt picked while the receipt panel is open.
+    pub receipt: Option<usize>,
+    /// What a receipt checker reported, by receipt id. A receipt with no
+    /// report here shows every link as not checked.
+    pub checks: BTreeMap<[u8; 32], Checked>,
     /// The recording being replayed, by file name.
     pub replaying: Option<String>,
     /// In Street: whether the picked agent is within the reach of the owner,
@@ -55,6 +62,8 @@ impl Hud {
             legend: false,
             picked: 0,
             recordings: None,
+            receipt: None,
+            checks: BTreeMap::new(),
             replaying: None,
             near: false,
             at_hall: false,
