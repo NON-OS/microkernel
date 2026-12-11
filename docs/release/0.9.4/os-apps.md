@@ -51,7 +51,7 @@ against Linux on the same machine.
 |---|---|---|---|
 | O-R1 | Rust: the std test suite (A1: 498 of 504 booted; 511 of 512 on Linux) | platform | built |
 | O-R2 | C: the NØNOS libc against libc-test. At a later change (development image with the `nonos-tool-capsules` feature, sha256 2a314d95…512f432c37, KVM), libc-test 63e36e9 gives SUMMARY total 343 pass 305 fail 27 crash 4 timeout 2 skip 5; stock musl 1.2.6 on Linux gives 343 pass 316 fail 19 crash 2 timeout 1 skip 5. `tools/nonos_libc_compare`: 301 pass on both, 4 pass only on NØNOS, 15 pass only on Linux. The 15: functional popen, pthread_cancel (timeout), sem_open (crash), socket, spawn, utime, vfork; regression lseek-large, malloc-oom (crash), pthread_cond_wait-cancel_ignored, pthread_create-oom (crash), sem_close-unmap (crash), sigaltstack, sigreturn, statvfs. Done when NØNOS passes every test Linux passes | platform | open |
-| O-R3 | C++: libc++ test suite | platform | open |
+| O-R3 | C++: libc++ test suite. At a later change, `userland/nonos_libcxx/build.sh` builds libc++.a for x86_64, and `build-libcxx-test.sh` with ONLY=std/containers links 1521 tests into one static-pie runner (sha256 9f154476…20fc43db), 516 left out by the selector (requires 373, expected 66, unsupported 62, reads 14, other 1) and one failing to build: list.modifiers/insert_range, whose GCC-only `-fconstexpr-ops-limit` the selector passes to clang. Not yet run on a booted image; the other std/ directories not yet built | platform | open |
 | O-R4 | Go: go test std | platform | open |
 | O-R5 | Python: the full regrtest; pip installs offline from the package drive | platform | open |
 | O-R6 | JavaScript: test262 standalone; the Node core subset | platform | open |
