@@ -26,31 +26,15 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 use nonos_marketplace_abi::{
-    decode_entry_document, encode_and_sign, encode_entry_document, release_signing_bytes,
-    MarketplaceEntry, MarketplaceIndex, CURRENT_SCHEMA,
+    encode_and_sign, encode_entry_document, release_signing_bytes, MarketplaceIndex, CURRENT_SCHEMA,
 };
 
-use super::fields::{entry, release, Built, APP_PREFIX};
+use super::check::{checked, Refusal};
+use super::fields::{entry, Built};
+use super::parts::parts;
 
-/// The largest proposal a key holder reads.
-pub const PROPOSAL_MAX: usize = 64 * 1024;
 /// The operator a local index names: this machine, not a market operator.
 pub const OPERATOR_ID: &str = "local";
-
-#[derive(Debug, PartialEq, Eq)]
-pub enum Refusal {
-    TooLong,
-    /// Not one whole entry document of the current schema.
-    Unreadable,
-    /// Not exactly one release with its schema 3 fields.
-    Shape,
-    /// The entry names another publisher key.
-    NotThisKey,
-    /// The id is not `community.` and a name.
-    NotCommunity,
-    /// The release already carries a signature.
-    AlreadySigned,
-}
 
 /// The id a person reads for a developer key: BLAKE3-256 of the public key,
 /// as the keyring and the Marketplace window show it.
@@ -60,27 +44,7 @@ pub fn key_id(public: &[u8; 32]) -> [u8; 32] {
 
 /// The unsigned proposal for what `nonos dev build` left.
 pub fn proposal(b: &Built<'_>, publisher: [u8; 32]) -> Vec<u8> {
-    encode_entry_document(&entry(b, publisher, release(b)))
-}
-
-fn checked(doc: &[u8], key: [u8; 32]) -> Result<MarketplaceEntry, Refusal> {
-    if doc.len() > PROPOSAL_MAX {
-        return Err(Refusal::TooLong);
-    }
-    let e = decode_entry_document(doc).map_err(|_| Refusal::Unreadable)?;
-    if e.releases.len() != 1 || e.releases[0].ext.is_none() {
-        return Err(Refusal::Shape);
-    }
-    if e.publisher_pubkey != key {
-        return Err(Refusal::NotThisKey);
-    }
-    if !e.listing_id.strip_prefix(APP_PREFIX).is_some_and(|n| !n.is_empty()) {
-        return Err(Refusal::NotCommunity);
-    }
-    if !e.releases[0].publisher_signature.is_empty() {
-        return Err(Refusal::AlreadySigned);
-    }
-    Ok(e)
+    encode_entry_document(&entry(&parts(b), publisher))
 }
 
 /// The app name, release id and BLAKE3-256 of the proposal, for the
