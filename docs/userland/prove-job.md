@@ -29,7 +29,7 @@ The serve loop receive waits no longer than the nearer of these deadlines, and a
 
 ## Proof
 
-`userland/prove_proofs` mounts `answer.rs`, `state.rs`, `state_ops.rs` and `exit_rule.rs` as they ship (`src/job/mod.rs`):
+`userland/prove_proofs` mounts `answer.rs`, `state.rs`, `state_ops.rs` and `exit_rule.rs` as they ship ([`userland/prove_proofs/src/job/mod.rs:20-33`](../../userland/prove_proofs/src/job/mod.rs#L20-L33 "answer")):
 
 - `tests/job_exit_tests.rs`: a failed job tells its asker the code, then exits; the STATUS of another pid frees nothing; an unread failure exits after 30 s, and a frame from the asker restarts the 30 s; a Done job exits once fetched, never at 30 s.
 - `tests/job_told_tests.rs`: a failure is read only when its answer was taken (rc 0); after ETIMEDOUT or ENOENT nothing is read, a later frame reads nothing, and the next STATUS carries it again; an answer that did not carry the failure reads nothing.

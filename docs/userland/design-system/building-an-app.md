@@ -8,16 +8,16 @@ The Clock is four tabs, Clock, Stopwatch, Timer and Set, over a tab strip, with 
 
 | Piece | Where | What it does |
 |---|---|---|
-| Entry | `src/main.rs` | `run(clock::Clock::new)` hands the app to the skeleton |
-| App | `src/clock/app.rs` | the skeleton `App` trait: manifest, events, paint, tick |
-| Manifest | `src/clock/manifest.rs` | the window: title, logical size, input |
-| Controls | `src/clock/controls.rs` | every button logical rect and the one hit test |
-| Hover | `src/clock/hover.rs` | the `Pointer`, what is under it and how each control looks |
+| Entry | [`userland/capsule_clock/src/main.rs`](../../../userland/capsule_clock/src/main.rs) | `run(clock::Clock::new)` hands the app to the skeleton |
+| App | [`userland/capsule_clock/src/clock/app.rs`](../../../userland/capsule_clock/src/clock/app.rs) | the `App` trait of the skeleton: manifest, events, paint, tick |
+| Manifest | [`userland/capsule_clock/src/clock/manifest.rs`](../../../userland/capsule_clock/src/clock/manifest.rs) | the window: title, logical size, input |
+| Controls | [`userland/capsule_clock/src/clock/controls.rs`](../../../userland/capsule_clock/src/clock/controls.rs) | the logical rect of every button and the one hit test |
+| Hover | [`userland/capsule_clock/src/clock/hover.rs`](../../../userland/capsule_clock/src/clock/hover.rs) | the `Pointer`, what is under it and how each control looks |
 | Paint | `src/clock/paint*.rs` | widgets drawn into the controls' rects |
 
 ## 1. The window, in logical pixels
 
-The manifest asks for 360 by 440 ([`userland/capsule_clock/src/clock/manifest.rs:19-38`](../../../userland/capsule_clock/src/clock/manifest.rs#L19-L38 "WIDTH")). Those are [logical pixels](sizes.md): the skeleton multiplies them by the [display scale](scaling.md) before it opens the window, so the Clock gets 720 by 880 of content on a 2x panel without saying anything about it (`userland/app_skeleton/src/runner/fit_display.rs:58-60`). It also asks for pointer moves and button presses, which hover needs.
+The manifest asks for 360 by 440 ([`userland/capsule_clock/src/clock/manifest.rs:19-38`](../../../userland/capsule_clock/src/clock/manifest.rs#L19-L38 "WIDTH")). Those are [logical pixels](sizes.md): the skeleton multiplies them by the [display scale](scaling.md) before it opens the window, so the Clock gets 720 by 880 of content on a 2x panel without saying anything about it ([`userland/app_skeleton/src/runner/fit_display.rs:52-54`](../../../userland/app_skeleton/src/runner/fit_display.rs#L52-L54 "scale")). It also asks for pointer moves and button presses, which hover needs.
 
 ## 2. Controls: one rect, one hit test
 

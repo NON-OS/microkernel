@@ -33,7 +33,7 @@ Part of [Capabilities](capabilities.md).
   grants, and every bit must lie inside the envelope of the target, its manifest
   required and optional bits under the image ceiling, recorded at spawn
   (`grant_rule::grant_decision`, `src/process/caps_envelope.rs`); `grant` then
-  mints a new token with the bits added (`src/process/caps.rs`).
+  mints a new token with the bits added ([`src/process/caps/calls.rs:41-48`](../../src/process/caps/calls.rs#L41-L48 "grant")).
 - `MkCapRevoke(pid, mask)` lets a process drop its own bits with a valid
   token alone. Revoking from another process needs `Admin` and being init or
   the target parent, and a process that owns the compositor, the input

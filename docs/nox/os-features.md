@@ -87,7 +87,7 @@ must be the escrow `FORWARDER_INITCODE_HASH()`: Vyper clone initcode
 has a 9-byte loader, where `nonos_nox_chunks::clone_initcode_hash`
 assumes the 10-byte one. The hash is generated, never typed in:
 `nox/vyper/tools/escrow_pins.py` deploys the set with `deploy_plan` in a
-local EVM from the devnet inputs of `tools/devnet.py`, reads
+local EVM from the devnet inputs of [`nox/vyper/tools/devnet.py`](../../nox/vyper/tools/devnet.py), reads
 `FORWARDER_INITCODE_HASH()` and writes `nonos_nox_config/src/escrow_pins.rs`;
 `--check` fails on any difference, in `nox-vyper.yml` and in
 `tests/test_escrow_pins.py`. Only the devnet (31337, a `devnet` build) has a

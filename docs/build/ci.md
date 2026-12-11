@@ -106,7 +106,7 @@ The flake checks of this commit were built on one x86_64-linux machine for this 
 |---|---|---|
 | `proofs-rtl8169_proofs` | failed | its tests passed; clippy then refused a hand-written `div_ceil` near `leading_zeros` in [`userland/capsule_driver_rtl8169/src/log/line.rs:41`](../../userland/capsule_driver_rtl8169/src/log/line.rs#L41 "leading_zeros") |
 | `proofs-usb_msc_proofs` | failed | clippy asks for a `Default` beside the `new` in [`userland/capsule_driver_usb_msc/src/state/types.rs:49`](../../userland/capsule_driver_usb_msc/src/state/types.rs#L49 "default") |
-| `proofs-xhci_proofs` | failed | clippy refuses two assertions in its tests, in `userland/xhci_proofs/src/conformance/silicon_tests.rs` and `userland/xhci_proofs/src/event_ring/address_tests.rs` |
+| `proofs-xhci_proofs` | failed | clippy refuses two assertions in its tests, in the silicon conformance tests under `userland/xhci_proofs/src/conformance/silicon/` and `userland/xhci_proofs/src/event_ring/address_tests.rs` |
 | `static-hygiene` | failed | `scripts/check_stubs.py` counts 15 new admissions of unsupported work against its baseline |
 | `static-abi` | failed | `scripts/check_prebuilt.py` finds two binaries it cannot classify: the market index and the model catalogue under `nonos-data/` |
 | `static-tree` | failed | `nonos-ci/run-static-checks.sh` refuses the `read` and `write` imports in [`userland/capsule_driver_ahci/src/server/handlers/mod.rs:27`](../../userland/capsule_driver_ahci/src/server/handlers/mod.rs#L27 "write") |

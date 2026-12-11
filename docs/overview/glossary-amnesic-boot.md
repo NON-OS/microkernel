@@ -37,7 +37,7 @@ tick when it holds, a cross when it is broken and a dash when it could not be
 read, and never draws an unread part as a pass. Explained in [STARK
 attestation](../security/stark-attestation.md#who-checks-them). Code:
 `src/security/attest_registry/mod.rs`,
-`userland/capsule_about/src/about/data/proofs/session.rs`,
+[`userland/capsule_about/src/about/data/proofs/session/mod.rs`](../../userland/capsule_about/src/about/data/proofs/session/mod.rs),
 `userland/capsule_about/src/about/ui/screens/verify_mark.rs`.
 
 ## Attestation trailer

@@ -27,7 +27,7 @@ sequenceDiagram
    certificate](glossary-linux-personality.md#nonos-id-certificate) against the [trust
    anchor](glossary-stark-proof.md#trust-anchor) under `NONOS_PRODUCTION_POLICY`, which
    requires both Ed25519 and ML-DSA-65
-   (`src/security/nonos_id_cert/policy.rs:33-35`).
+   ([`src/security/nonos_id_cert/policy.rs:28-29`](../../src/security/nonos_id_cert/policy.rs#L28-L29 "NONOS_PRODUCTION_POLICY")).
 2. `verify_with_publisher` checks the manifest and the ELF image under the same
    policy and returns `install_caps`, the capabilities to install
    ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:68-80`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L68-L80 "install_caps")).

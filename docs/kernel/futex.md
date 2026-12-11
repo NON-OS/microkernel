@@ -75,7 +75,7 @@ A futex call from a Linux program never reaches these calls. The [Linux personal
 ## Tests
 
 - The waiter list of the kernel itself, the `waiters` module, is compiled into the `kernel_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate), which runs the order a wait takes its steps in against every interleaving with one waker ([`userland/kernel_proofs/src/futex_waiters/mod.rs:31`](../../userland/kernel_proofs/src/futex_waiters/mod.rs#L31 "waiters")). That crate passes on this commit.
-- The Linux futex decoding is tested in the `capsule_linux_proofs` proof crate (`userland/capsule_linux_proofs/src/tests/futex_tests.rs`), which also passes on this commit.
+- The Linux futex decoding is tested in the `capsule_linux_proofs` proof crate ([`userland/capsule_linux_proofs/src/tests/calls/futex_tests/decode.rs`](../../userland/capsule_linux_proofs/src/tests/calls/futex_tests/decode.rs)), which also passes on this commit.
 
 ## Limits
 

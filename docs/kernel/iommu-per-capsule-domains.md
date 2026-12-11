@@ -36,8 +36,9 @@ flowchart TD
   one, and `attach_device` puts it in the capsule domain
   (`src/hardware/broker/confine/join.rs`).
 - Drives behind one VMD share a requester id; one capsule may hold several of
-  them, and a second capsule is refused the shared id with `Refused`
-  (`src/hardware/broker/confine/attach.rs:76-86`).
+  them, and a second capsule is refused the shared id with `GroupHeld`
+  ([`src/hardware/broker/confine/shared.rs:37-42`](../../src/hardware/broker/confine/shared.rs#L37-L42 "requester"),
+  [`src/hardware/broker/confine/one.rs:52-54`](../../src/hardware/broker/confine/one.rs#L52-L54 "held_elsewhere")).
 - A device with no PCI requester id, such as a controller found through ACPI, is
   no bus master: `pci_address` returns nothing for it and the claim goes ahead
   with no DMA grant ever made (`src/hardware/broker/confine/table.rs`), but

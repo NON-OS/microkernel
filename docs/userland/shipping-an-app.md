@@ -81,7 +81,7 @@ python3 tools/nix/inputs.py
 
 Not tested in this release.
 
-- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:387-395`](../../tools/nix/checks.nix#L387-L395 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
+- `catalogues.py` asks make what the declarations say and rewrites `tools/nix/capsules.json` and `tools/nix/store.json` from it, and the flake `catalogues` check fails while either is stale ([`tools/nix/checks.nix:402-410`](../../tools/nix/checks.nix#L402-L410 "catalogues"), `catalogues`). The flake builds and the seal signs only what `capsules.json` lists ([`tools/nonos_seal/capsules.py:64-66`](../../tools/nonos_seal/capsules.py#L64-L66 "catalogue"), `catalogue`).
 - `inputs.py` rewrites `tools/nix/inputs.json`, which changes with every new crate root, path dependency, `#[path]` or `include_bytes!`; the new crate and the four `include_bytes!` of the kernel mirror below are such changes ([`tools/nix/checks.nix:273-276`](../../tools/nix/checks.nix#L273-L276 "inputs"), `inputs`). At this commit the `inputs` check already fails for `userland/capsule_market`, `userland/capsule_model_fetch` and `userland/model_fetch_proofs`.
 
 ## 3. The Cargo feature and the profile
@@ -147,7 +147,7 @@ To see the key names a build needs:
 python3 tools/nonos-capsule-key-prefixes
 ```
 
-On this tree it prints 97 names on one line, `hello` the 38th. For a release, the key ceremony, `tools/nonos-key-ceremony`, makes one pair per name (`tools/nonos-capsule-key-prefixes:17-19`, `CAPSULE_BIN_NAME`).
+On this tree it prints 97 names on one line, `hello` the 38th. For a release, the release signer makes one pair per name (`tools/nonos-capsule-key-prefixes:17-19`, `CAPSULE_BIN_NAME`).
 
 A [development image](../overview/glossary-claim-epoch.md#development-image) needs no real key. On every run, `tools/nonos-dev-image` runs the CI bootstrap in its keys-only mode, inside its copy of the tree (`tools/nonos-dev-image:117-126`, `keys`). That makes throwaway keys there, among them a pair for every capsule an include line names and a pair for each other entry of `tools/nix/capsules.json` that has none (`nonos-ci/scratch-trust-bootstrap.sh:86-109`, `NONOS_SCRATCH_KEYS_ONLY`). The seal stops at a catalogue entry without keys ([`tools/nonos_seal/capsules.py:97-98`](../../tools/nonos_seal/capsules.py#L97-L98 "require"), `require`), and signs nothing the catalogue does not list.
 
