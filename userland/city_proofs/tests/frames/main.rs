@@ -59,4 +59,5 @@ mod small_window;
 mod spread;
 mod tower_kept;
 mod trace;
+mod trace_4k;
 mod trail_half;

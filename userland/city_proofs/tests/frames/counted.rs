@@ -24,6 +24,8 @@ use std::cell::Cell;
 struct Counted;
 
 thread_local! {
+    static RECORDING: Cell<bool> = const { Cell::new(false) };
+    static EVENTS: std::cell::RefCell<Vec<(u8, usize, usize, usize)>> = const { std::cell::RefCell::new(Vec::new()) };
     static LIVE: Cell<isize> = const { Cell::new(0) };
     static PEAK: Cell<isize> = const { Cell::new(0) };
     static LARGEST: Cell<usize> = const { Cell::new(0) };
@@ -56,11 +58,14 @@ unsafe impl GlobalAlloc for Counted {
         count(l.size() as isize);
         asked(l.size());
         // SAFETY: `l` is the layout of the caller, nonzero in size as `alloc` requires.
-        unsafe { System.alloc(l) }
+        let p = unsafe { System.alloc(l) };
+        note((0, l.size(), p as usize, 0));
+        p
     }
 
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
         count(-(l.size() as isize));
+        note((1, l.size(), p as usize, 0));
         // SAFETY: `p` came from `System` through `alloc` or `realloc` here with `l`.
         unsafe { System.dealloc(p, l) }
     }
@@ -69,7 +74,9 @@ unsafe impl GlobalAlloc for Counted {
         count(size as isize - l.size() as isize);
         asked(size);
         // SAFETY: `p` came from `System` with `l`; `size` is the caller, nonzero.
-        unsafe { System.realloc(p, l, size) }
+        let q = unsafe { System.realloc(p, l, size) };
+        note((2, size, p as usize, q as usize));
+        q
     }
 }
 
@@ -97,4 +104,19 @@ pub fn from_now() {
     PEAK.with(|p| p.set(live()));
     LARGEST.with(|l| l.set(0));
     LARGE.with(|l| l.set(0));
+}
+
+/// Record each alloc (0, size, block), free (1, size, block) and realloc
+/// (2, new size, old block, new block) this thread makes while `on`.
+pub fn record(on: bool) -> Vec<(u8, usize, usize, usize)> {
+    RECORDING.with(|r| r.set(on));
+    EVENTS.with(|e| core::mem::take(&mut *e.borrow_mut()))
+}
+
+fn note(ev: (u8, usize, usize, usize)) {
+    if RECORDING.try_with(Cell::get).unwrap_or(false) {
+        RECORDING.with(|r| r.set(false));
+        EVENTS.with(|e| e.borrow_mut().push(ev));
+        RECORDING.with(|r| r.set(true));
+    }
 }

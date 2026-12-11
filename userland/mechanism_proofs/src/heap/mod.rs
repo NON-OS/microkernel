@@ -68,5 +68,7 @@ pub mod regions;
 #[cfg(test)]
 mod regions_race_tests;
 #[cfg(test)]
+mod replay_tests;
+#[cfg(test)]
 #[path = "../../../../userland/libc/src/heap/span.rs"]
 pub mod span;
