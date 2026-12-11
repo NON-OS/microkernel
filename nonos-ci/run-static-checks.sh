@@ -5229,6 +5229,16 @@ else
     fail_with "a tracked Cargo.lock pins a crate below its advisory floor or one deny.toml bans"
 fi
 
+# The C library is built by one rule, mk/24-nonos-musl.mk: two capsules each
+# running its build.sh raced in a parallel make over target/nonos_musl.
+musl_runs="$(make --no-print-directory -n -B target/upstream-libc-test/bin/libc-test \
+    target/upstream-cpython/bin/cpython 2>/dev/null | grep -c 'nonos_musl/build.sh')"
+if [ "${musl_runs}" = "1" ]; then
+    note ok "one make of libc-test and CPython builds the C library once (nonos-musl-once)"
+else
+    fail_with "one make of libc-test and CPython builds the C library ${musl_runs} times, not once"
+fi
+
 # The attest lane extra-cap fixture is one capsule-sign accepts, so the
 # kernel is the one that refuses its extra cap.
 if arf_out="$(python3 nonos-ci/attest_refusal_fixture_check.py 2>&1)"; then

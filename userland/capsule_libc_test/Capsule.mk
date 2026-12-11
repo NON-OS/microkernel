@@ -32,7 +32,7 @@ include nonos-mk/capsule.mk
 
 # The make build of the binary the Nix build makes in capsules.nix.
 LIBC_TEST_SRC ?= $(HOME)/libc-test
-target/upstream-libc-test/bin/libc-test: $(wildcard userland/nonos_musl/overlay/*/* userland/nonos_musl/overlay/*/*/* userland/nonos_musl/overlay/*/*/*/* userland/nonos_musl/test/*)
-	userland/nonos_musl/build.sh target/nonos_musl
+# The C library comes from its one rule in mk/24-nonos-musl.mk.
+target/upstream-libc-test/bin/libc-test: target/nonos_musl/nonos-cc $(wildcard userland/nonos_musl/test/*)
 	LIBC_TEST_CC=target/nonos_musl/nonos-cc userland/nonos_musl/test/build-libc-test.sh $(LIBC_TEST_SRC) target/upstream-libc-test/build
 	mkdir -p $(@D) && cp target/upstream-libc-test/build/libc-test $@

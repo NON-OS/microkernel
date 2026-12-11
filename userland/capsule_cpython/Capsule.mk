@@ -26,6 +26,6 @@ include nonos-mk/capsule.mk
 
 # Outside Nix: the C library, then CPython against it. The standard library
 # lands beside the interpreter, in target/upstream-cpython/lib.
-target/upstream-cpython/bin/cpython: userland/nonos_cpython/build.sh $(wildcard userland/nonos_cpython/patches/*)
-	userland/nonos_musl/build.sh target/nonos_musl
+# The C library comes from its one rule in mk/24-nonos-musl.mk.
+target/upstream-cpython/bin/cpython: target/nonos_musl/nonos-cc userland/nonos_cpython/build.sh $(wildcard userland/nonos_cpython/patches/*)
 	NONOS_CC=target/nonos_musl/nonos-cc userland/nonos_cpython/build.sh target/upstream-cpython
