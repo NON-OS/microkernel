@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 12 awaiting Aeneas support, none awaiting a
+Totals: 21 trusted and stated, 10 awaiting Aeneas support, none awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -68,7 +68,6 @@ translate that no module includes.
 
 | Function | Source | Why |
 |---|---|---|
-| `smp::cpu_stage::Stage::as_str` | `src/smp/cpu_stage_text.rs:22` | display only; `cpu_stage.rs` holds the stage as its `repr(u32)` number and no string, and no module extracts it yet |
 | `capabilities::types::Capability::all` | `src/capabilities/types/table.rs` | borrow of a constant slice; `bits_to_caps` walks the 64 bits through `from_bit`, so no module reaches it |
 
 ## The holes
@@ -87,7 +86,6 @@ translate that no module includes.
 | `drivers.pci.constants.helpers.class_name` | `src/drivers/pci/constants/helpers.rs:26` | string | Aeneas support |
 | `drivers.pci.types.class_code.ClassCode.name` | `src/drivers/pci/types/class_code.rs:32` | string | Aeneas support |
 | `drivers.pci.types.device.PciDevice.Insts.CoreFmtDisplay.fmt` | `src/drivers/pci/types/device.rs:59` | fmt | Aeneas support |
-| `elf.errors.types.strings.ElfError.as_str` | `src/elf/errors/types/strings.rs:20` | string | Aeneas support |
 | `hardware.boot_census.rule.Class.name` | `src/hardware/boot_census/rule.rs:54` | string | Aeneas support |
 | `hardware.boot_census.rule.Seen.word` | `src/hardware/boot_census/rule.rs:80` | string | Aeneas support |
 | `hardware.boot_census.rule.battery` | `src/hardware/boot_census/rule.rs:192` | string | Aeneas support |
@@ -100,7 +98,6 @@ translate that no module includes.
 | `memory.layout.manager.state.kernel_end` | `src/memory/layout/manager/state.rs:92` | linker static | trusted, stated |
 | `memory.layout.manager.state.kernel_sections` | `src/memory/layout/manager/state.rs:47` | linker static | trusted, stated |
 | `memory.layout.manager.state.kernel_start` | `src/memory/layout/manager/state.rs:88` | linker static | trusted, stated |
-| `process.core.inbox_name.InboxName.as_str` | `src/process/core/inbox_name.rs:54` | string | Aeneas support |
 | `smp.ticket.TicketMutex.served.closure` | `src/smp/ticket.rs:89` | closure, atomic | trusted, stated |
 | `smp.ticket.TicketMutex.try_lock.closure` | `src/smp/ticket.rs:89` | closure, atomic | trusted, stated |
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref` | `src/smp/ticket_guard.rs:42` | raw pointer | trusted, stated |
