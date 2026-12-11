@@ -24,12 +24,12 @@ use alloc::vec;
 use alloc::vec::Vec;
 use nonos_hash::Sha256;
 use tide_abi::{errno, ModelInfo, OpenModel};
+use crate::workers::Hands;
 use tide_engine::catalogue;
 use tide_engine::engine::{Engine, Held, ModelId, Riding};
 use tide_engine::gguf::Gguf;
 use tide_engine::kernels;
 use tide_engine::model::{Config, ModelRefs};
-use tide_engine::pool::Serial;
 use tide_engine::tide::{Parts, Plan};
 
 fn vocab_digest(g: &Gguf) -> [u8; 32] {
@@ -84,13 +84,13 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
     let (runner, held, mib): (Box<dyn tide_engine::engine::Runner>, u64, u32) = if span <= room {
         let mut file = vec![0u8; span as usize];
         parts.read_into(0, &mut file).map_err(|_| errno::EIO)?;
-        (Box::new(Held { pool: Serial, kernels, file, cfg, refs }), span, (span >> 20) as u32)
+        (Box::new(Held { pool: Hands, kernels, file, cfg, refs }), span, (span >> 20) as u32)
     } else {
         let plan = Plan::new(&refs, &mut parts).map_err(|_| errno::EIO)?;
         info.layer_bytes_max = plan.max_unit;
         (info.resident_bytes, info.streamed) = (0, true);
         let mib = (plan.max_unit >> 20) as u32;
-        (Box::new(Riding { pool: Serial, kernels, cfg, refs, plan, io: parts }), 0, mib)
+        (Box::new(Riding { pool: Hands, kernels, cfg, refs, plan, io: parts }), 0, mib)
     };
     let id = ModelId { sha256: req.model_sha256, cpu_class: kernels.class, engine_version: 1 };
     Ok((Opened { handle, tier, held, mib, vocab, runner }, info, Engine::new(cfg, id)))

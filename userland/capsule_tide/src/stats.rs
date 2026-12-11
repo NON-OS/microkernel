@@ -36,3 +36,9 @@ pub fn fault(e: tide_engine::tide::IoError) {
     };
     let _ = mk_debug(l.as_ptr(), l.len());
 }
+
+/// How many worker threads the engine has beside its own, once, at start.
+pub fn workers(n: u32) {
+    let l = crate::text::workers_line(n);
+    let _ = mk_debug(l.as_ptr(), l.len());
+}

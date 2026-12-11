@@ -52,6 +52,11 @@ pub fn stats_line(kind: u16, source: u16, body: &[u8]) -> Vec<u8> {
     l
 }
 
+/// `[TIDE] workers <n>`: the threads computing beside the engine.
+pub fn workers_line(n: u32) -> Vec<u8> {
+    alloc::format!("[TIDE] workers {n}\n").into_bytes()
+}
+
 pub const HEAP_MIN: usize = 64 << 20;
 pub const HEAP_MAX: usize = 4 << 30;
 

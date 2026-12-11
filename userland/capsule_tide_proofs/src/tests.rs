@@ -13,7 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use super::text::{heap_sizes, sleep_name, stats_line, volume_name, HEAP_MAX, HEAP_MIN};
+use super::text::{
+    heap_sizes, sleep_name, stats_line, volume_name, workers_line, HEAP_MAX, HEAP_MIN,
+};
 use tide_engine::catalogue::MODELS;
 
 /// The names of the data volume: a slash and 1 to 63 of [A-Za-z0-9._-].
@@ -63,4 +65,10 @@ fn heaps_follow_what_is_free() {
         let s = heap_sizes(free);
         assert!(s[0] >= s[1] && s[1] >= s[2] && s[2] == HEAP_MIN);
     }
+}
+
+#[test]
+fn the_workers_line() {
+    assert_eq!(workers_line(0), b"[TIDE] workers 0\n");
+    assert_eq!(workers_line(15), b"[TIDE] workers 15\n");
 }

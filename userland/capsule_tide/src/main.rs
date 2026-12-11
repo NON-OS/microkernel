@@ -21,6 +21,7 @@
 
 extern crate alloc;
 
+mod crew;
 mod host;
 mod memory;
 mod server;
@@ -28,6 +29,7 @@ mod stats;
 mod text;
 mod vault;
 mod volume;
+mod workers;
 
 use nonos_libc::mk_exit;
 

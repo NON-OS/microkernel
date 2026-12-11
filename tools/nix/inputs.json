@@ -5109,7 +5109,9 @@
    "userland/capsule_tide_proofs",
    "userland/nonos_hash",
    "userland/tide_abi",
-   "userland/tide_engine"
+   "userland/tide_bench",
+   "userland/tide_engine",
+   "userland/tide_text"
   ],
   "md": [],
   "signed": []

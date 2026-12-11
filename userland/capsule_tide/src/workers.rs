@@ -1,0 +1,77 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The crew on NONOS: one worker thread per processor beyond the first,
+//! each on its own guarded stack (libc `WorkerSeat`), sleeping on the
+//! the futex of kernel between jobs. The workers only compute: they make no IPC
+//! call, so no service ever sees the id of a worker in place of those of the engine.
+
+use crate::crew::{Crew, Park};
+use core::sync::atomic::AtomicU32;
+use nonos_libc::{mk_syscall_raw, WorkerSeat};
+use tide_engine::pool::Pool;
+
+/// The syscall tag of the kernel, as the numbers table of libc builds it.
+const fn tag4(b: &[u8; 4]) -> i64 {
+    (b[0] as i64) | ((b[1] as i64) << 8) | ((b[2] as i64) << 16) | ((b[3] as i64) << 24)
+}
+
+const FUTEX_WAIT: i64 = tag4(b"MFTW");
+const FUTEX_WAKE: i64 = tag4(b"MFTK");
+
+/// The most workers: sixteen processors' worth.
+const MOST: usize = 15;
+
+pub struct Futex;
+
+impl Park for Futex {
+    fn wait(&self, word: &AtomicU32, expected: u32) {
+        // Untimed: the kernel caps the sleep at its safety bound, and the
+        // crew looks at the word again on return.
+        mk_syscall_raw(FUTEX_WAIT, [word.as_ptr() as u64, u64::from(expected), 0, 0, 0, 0]);
+    }
+
+    fn wake_all(&self, word: &AtomicU32) {
+        mk_syscall_raw(FUTEX_WAKE, [word.as_ptr() as u64, u64::from(u32::MAX), 0, 0, 0, 0]);
+    }
+}
+
+static CREW: Crew<Futex> = Crew::new(Futex);
+static SEATS: [WorkerSeat; MOST] = [const { WorkerSeat::new() }; MOST];
+
+fn hand(_: usize) {
+    CREW.work()
+}
+
+/// Starts a worker for every processor beyond this one; the number that
+/// started. A refused spawn leaves the crew smaller, never wrong.
+pub fn hire() -> u32 {
+    let cpus = crate::memory::stat().map_or(1, |h| h.cpus_online as usize);
+    for seat in SEATS.iter().take(cpus.saturating_sub(1).min(MOST)) {
+        if seat.spawn(hand, 0).is_ok() {
+            CREW.joined();
+        }
+    }
+    CREW.hands()
+}
+
+/// The pool of the engine: the crew, with this thread taking chunks too.
+pub struct Hands;
+
+impl Pool for Hands {
+    fn chunks(&self, data: &mut [f32], chunk_len: usize, f: &(dyn Fn(usize, &mut [f32]) + Sync)) {
+        CREW.chunks(data, chunk_len, f)
+    }
+}

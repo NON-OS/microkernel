@@ -31,6 +31,7 @@ const WAVE_WIDTH: usize = 32;
 const WAIT_FOREVER: u64 = 0;
 
 pub fn run(budget: usize) -> ! {
+    crate::stats::workers(crate::workers::hire());
     let mut host = TideHost::new(budget);
     let mut service = Service::default();
     let (mut inbox, mut outbox) = (vec![0u8; MAX_FRAME_BYTES], vec![0u8; MAX_FRAME_BYTES]);

@@ -28,4 +28,5 @@ license = "AGPL-3.0"
 path = "src/lib.rs"
 
 [dependencies]
+tide_bench = { path = "../tide_bench" }
 tide_engine = { path = "../tide_engine" }

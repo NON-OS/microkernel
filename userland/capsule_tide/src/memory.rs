@@ -22,7 +22,8 @@ use core::mem::size_of;
 use nonos_libc::procstat::PROC_STAT_VERSION;
 use nonos_libc::{heap_init, heap_init_sized, mk_proc_stat, ProcStatEntry, ProcStatHeader};
 
-fn free_bytes() -> Option<usize> {
+/// The kernel process-stat header: memory and processors.
+pub fn stat() -> Option<ProcStatHeader> {
     let mut buf = [0u8; size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>()];
     if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
         return None;
@@ -30,7 +31,11 @@ fn free_bytes() -> Option<usize> {
     // SAFETY: `buf` holds a whole header, and every bit pattern is a valid
     // ProcStatHeader, which is plain integers.
     let h: ProcStatHeader = unsafe { core::ptr::read_unaligned(buf.as_ptr().cast()) };
-    (h.version >= PROC_STAT_VERSION && h.mem_total_kb > 0).then_some(h.mem_free_kb as usize * 1024)
+    (h.version >= PROC_STAT_VERSION && h.mem_total_kb > 0).then_some(h)
+}
+
+fn free_bytes() -> Option<usize> {
+    stat().map(|h| h.mem_free_kb as usize * 1024)
 }
 
 /// Makes the heap; the bytes of models it may hold in memory, or None
