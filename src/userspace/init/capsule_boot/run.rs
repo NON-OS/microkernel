@@ -38,7 +38,13 @@ pub(crate) fn boot(
         Err(e) => {
             super::failures::note(e);
             crate::sys::bringup::event(prefix, crate::sys::bringup::Ev::Failed);
-            boot_log::error(super::error::message(prefix, e).as_str());
+            // A capsule the build or profile left out is a choice, as
+            // failures::note counts it, and reads as one on the screen.
+            let said = super::error::message(prefix, e);
+            match e {
+                SpawnError::FeatureDisabled | SpawnError::ProfileRefused => boot_log::info(&said),
+                _ => boot_log::error(&said),
+            }
         }
     }
 }
