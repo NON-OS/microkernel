@@ -16,7 +16,7 @@
 
 //! The service, under the name the compositor looks up after those of virtio-gpu.
 
-use nonos_libc::mk_service_register;
+use nonos_libc::slice::service::service_register;
 
 pub const SERVICE_NAME: &[u8] = b"driver.bga0";
 /// Service 4240 and reply 4241, as Capsule.mk declares them. The kernel
@@ -28,5 +28,5 @@ pub const SERVICE_PORT: u32 = 4240;
 /// Whether the kernel took the service. Only the compositor is meant to
 /// reach it (C6): the kernel holder table names who may send to it.
 pub fn announce() -> bool {
-    mk_service_register(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), SERVICE_PORT) >= 0
+    service_register(&SERVICE_NAME, SERVICE_PORT) >= 0
 }

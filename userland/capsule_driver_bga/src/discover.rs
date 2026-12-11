@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::constants::{
     CLASS_DISPLAY, DEVICE_BGA, FB_BAR, PCI_CLASS_DISPLAY, REG_BAR, REG_BAR_MIN, VENDOR_QEMU_BOCHS,
@@ -35,7 +35,7 @@ pub struct Found {
 /// reached only through I/O ports 0x1ce/0x1cf is not served: no Pio.
 pub fn find_bga() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(CLASS_DISPLAY, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(CLASS_DISPLAY, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }
