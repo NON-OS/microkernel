@@ -283,6 +283,19 @@ Events (the channel event is the meter, unchanged):
     FeeTaken(bytes32 indexed subject, uint256 fee, uint64 epoch)
     CreditWithdrawn(address indexed account, address indexed to, uint256 amount)
 
+Which of these the OS decodes, and what holds them to one shape:
+
+| Event | Read by | Held by |
+|---|---|---|
+| ChannelOpened | settle_proto `opened_log.rs` (the meter and `capsule_nox_settle` confirm a channel open with it) | `test_theChannelOpenedLogIsTheShapeTheOsReads` (`LogParity.t.sol`): three indexed topics, five data words |
+| Purchased | settle_proto `purchased.rs`, `nonos_nox_receipt` `verify/purchase.rs` | `test_thePurchasedLogIsTheShapeTheOsReads`: three indexed topics, two data words |
+
+No OS code reads Listed or Delisted yet. Version 1 deploys no
+ListingRegistry (`listing_registry` and `escrow` are `None` in
+`nonos_nox_config` deployment tables), so the OS Published, Withdrawn
+and Delivered scans do not run, and no scan reads listings from the
+settlement in their place.
+
 ## 8. Fees and pools
 
 `fee = amount * feeBps / 10000` on every settled payment (purchase, voucher
