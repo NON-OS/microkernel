@@ -20,6 +20,8 @@ pub trait Mac {
     fn log(&mut self, line: &str);
     /// Write `bytes` to `path`, executable when `exec`.
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool;
+    /// The bytes at `path`, if it can be read.
+    fn read(&mut self, path: &str) -> Option<Vec<u8>>;
 }
 
 /// The real Mac, logging to `log` and to the terminal.
@@ -79,5 +81,9 @@ impl Mac for System {
             if ok { "ok" } else { "failed" }
         ));
         ok
+    }
+
+    fn read(&mut self, path: &str) -> Option<Vec<u8>> {
+        std::fs::read(path).ok()
     }
 }

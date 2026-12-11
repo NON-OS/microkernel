@@ -6,6 +6,7 @@
 //! anything this program does, install or uninstall.
 
 use crate::apfs::{Container, Info, Volume};
+use crate::record::Record;
 
 /// The name of the NONOS volume; macOS names its data volume `NONOS - Data`.
 pub const VOLUME_NAME: &str = "NONOS";
@@ -31,6 +32,10 @@ pub enum Refusal {
     DefaultGroup(String),
     /// A volume to delete is not that of NONOS.
     NotOurs(String),
+    /// No record of what the installer made: nothing is removed by name.
+    NoRecord,
+    /// The default group or its volumes read differently after a step.
+    DefaultChanged,
 }
 
 fn is_nonos(name: &str) -> bool {
@@ -73,26 +78,54 @@ pub fn nonos_group(default_group: &str, nonos: &Info) -> Result<String, Refusal>
     Ok(group)
 }
 
-/// The volumes to delete to uninstall: every volume named NONOS or NONOS -
-/// Data. `group_of` gives the group of each one from `diskutil info`; a volume
-/// of the default group, or none at all, stops the whole uninstall.
-pub fn plan_remove<'a>(
-    containers: &'a [Container],
+/// What uninstall removes: the recorded group whole, or, before macOS
+/// was installed onto it, the one volume `prepare` added.
+#[derive(Debug, PartialEq, Eq)]
+pub enum Removal {
+    Group(String),
+    Volume(String),
+}
+
+const SHARED: [&str; 3] = ["Preboot", "Recovery", "VM"];
+
+/// Exactly what `record` names, never selected by name: a group that is not
+/// the default and whose every volume is NONOS or NONOS - Data in no shared
+/// role, or the added volume while it still has no group. `group_of` gives
+/// the group of a volume from `diskutil info`.
+pub fn plan_remove(
+    record: &Record,
+    containers: &[Container],
     default_group: &str,
     group_of: impl Fn(&Volume) -> Option<String>,
-) -> Result<Vec<&'a Volume>, Refusal> {
-    let ours: Vec<&Volume> =
-        containers.iter().flat_map(|c| &c.volumes).filter(|v| is_nonos(&v.name)).collect();
-    if ours.is_empty() {
+) -> Result<Removal, Refusal> {
+    let all: Vec<&Volume> = containers.iter().flat_map(|c| &c.volumes).collect();
+    let added =
+        record.volume.as_ref().and_then(|u| all.iter().find(|v| v.uuid.eq_ignore_ascii_case(u)));
+    let group = match (&record.group, added) {
+        (Some(g), _) => g.clone(),
+        (None, Some(v)) => match group_of(v) {
+            Some(g) => g,
+            None if v.name == VOLUME_NAME && v.roles.is_empty() => {
+                return Ok(Removal::Volume(v.device.clone()))
+            }
+            None => return Err(Refusal::NotOurs(v.device.clone())),
+        },
+        (None, None) => return Err(Refusal::NoRecord),
+    };
+    if group.eq_ignore_ascii_case(default_group) {
+        return Err(Refusal::DefaultGroup(group));
+    }
+    let members: Vec<&&Volume> = all
+        .iter()
+        .filter(|v| group_of(v).is_some_and(|g| g.eq_ignore_ascii_case(&group)))
+        .collect();
+    if members.is_empty() {
         return Err(Refusal::NotThere);
     }
-    for v in &ours {
-        if group_of(v).is_some_and(|g| g.eq_ignore_ascii_case(default_group)) {
-            return Err(Refusal::DefaultGroup(v.device.clone()));
-        }
-        if v.roles.iter().any(|r| r == "Preboot" || r == "Recovery" || r == "VM") {
+    for v in members {
+        if !is_nonos(&v.name) || v.roles.iter().any(|r| SHARED.contains(&r.as_str())) {
             return Err(Refusal::NotOurs(v.device.clone()));
         }
     }
-    Ok(ours)
+    Ok(Removal::Group(group))
 }

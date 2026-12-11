@@ -6,8 +6,9 @@
 //! every time and never named by any command run.
 
 use crate::apfs::{containers, info, Container, Info};
-use crate::guard::{plan_add, Refusal};
+use crate::guard::{plan_add, Refusal, VOLUME_NAME};
 use crate::mac::Mac;
+use crate::record::{parse, render, Record};
 
 pub const DIR: &str = "nonos-install";
 
@@ -56,9 +57,29 @@ pub(crate) fn list<M: Mac>(mac: &mut M, when: &str) -> Result<Vec<Container>, St
     Ok(cs)
 }
 
-/// Add the NONOS volume. `waived` is the explicit word of the person that they
-/// have no Time Machine backup and go on regardless.
-pub fn prepare<M: Mac>(mac: &mut M, waived: bool) -> Result<(), Stop> {
+/// What diskutil says of the group of macOS: the volume of the running system, and
+/// every volume in that group with its UUID and roles. `prepare` holds it
+/// unchanged across addVolume.
+pub(crate) fn default_view<M: Mac>(mac: &mut M, cs: &[Container]) -> Result<Vec<String>, Stop> {
+    let sys = running(mac)?;
+    let group = sys.group.clone().ok_or(Stop::Unreadable("the running system's group"))?;
+    let mut view = vec![format!("{} {} {} {group}", sys.device, sys.name, sys.container)];
+    for v in cs.iter().flat_map(|c| &c.volumes) {
+        let raw = plist(mac, &["info", "-plist", &v.device], "diskutil info")?;
+        let g = info(&raw).map_err(|e| Stop::Unreadable(e.0))?.group;
+        if g.is_some_and(|g| g.eq_ignore_ascii_case(&group)) {
+            view.push(format!("{} {} {} {}", v.device, v.name, v.uuid, v.roles.join(",")));
+        }
+    }
+    Ok(view)
+}
+
+/// Add the NONOS volume, and record it in `record_at`. `waived` is the
+/// person explicit word that they have no Time Machine backup and go on.
+pub fn prepare<M: Mac>(mac: &mut M, waived: bool, record_at: &str) -> Result<(), Stop> {
+    if mac.read(record_at).and_then(|r| parse(&r)).is_some_and(|r| r != Record::default()) {
+        return Err(Stop::Refused(Refusal::AlreadyThere(record_at.to_owned())));
+    }
     let sys = running(mac)?;
     let default = sys.group.clone().ok_or(Stop::Unreadable("the running system's group"))?;
     mac.log(&format!(
@@ -77,11 +98,25 @@ pub fn prepare<M: Mac>(mac: &mut M, waived: bool) -> Result<(), Stop> {
     }
     let before = list(mac, "before")?;
     let args = plan_add(&sys, &before, backed || waived).map_err(Stop::Refused)?;
+    let view = default_view(mac, &before)?;
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
     if !mac.run("diskutil", &args).ok {
         return Err(Stop::Command("diskutil apfs addVolume"));
     }
-    list(mac, "after")?;
+    let after = list(mac, "after")?;
+    if default_view(mac, &after)? != view {
+        mac.log("macOS's volume group reads differently after addVolume: stopping");
+        return Err(Stop::Refused(Refusal::DefaultChanged));
+    }
+    let known = |u: &str| before.iter().flat_map(|c| &c.volumes).any(|v| v.uuid == u);
+    let added =
+        after.iter().flat_map(|c| &c.volumes).find(|v| v.name == VOLUME_NAME && !known(&v.uuid));
+    let added = added.ok_or(Stop::Unreadable("the added NONOS volume"))?;
+    let record = Record { volume: Some(added.uuid.clone()), group: None };
+    if !mac.write(record_at, render(&record).as_bytes(), false) {
+        return Err(Stop::Command("writing the install record"));
+    }
+    mac.log(&format!("added {} ({}), recorded in {record_at}", added.device, added.uuid));
     mac.log("next: install macOS onto NONOS, then run `nonos-install-mac stage`");
     Ok(())
 }

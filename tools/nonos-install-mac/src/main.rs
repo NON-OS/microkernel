@@ -16,6 +16,7 @@ mod flow;
 mod flow_stage;
 mod guard;
 mod mac;
+mod record;
 mod recovery;
 #[cfg(test)]
 mod tests;
@@ -66,6 +67,9 @@ fn main() {
     let logs = format!("{home}/Library/Logs");
     let _ = std::fs::create_dir_all(&logs);
     let path = format!("{logs}/nonos-install-mac.log");
+    let state = format!("{home}/Library/Application Support/NONOS");
+    let _ = std::fs::create_dir_all(&state);
+    let record_at = format!("{state}/install-record.txt");
     let log = std::fs::OpenOptions::new().create(true).append(true).open(&path);
     let Ok(log) = log else {
         eprintln!("cannot open the log {path}");
@@ -77,7 +81,7 @@ fn main() {
     mac.log(&format!("release keys: Ed25519 fingerprint {}", verify::trust::KEY_FINGERPRINT));
     let done = match args.first().map(String::as_str) {
         Some("prepare") => {
-            flow::prepare(&mut mac, args.iter().any(|a| a == "--go-on-without-backup"))
+            flow::prepare(&mut mac, args.iter().any(|a| a == "--go-on-without-backup"), &record_at)
         }
         Some("stage") => {
             let (Some(from), Some(sha)) = (value(&args, "--from"), value(&args, "--sha256")) else {
@@ -89,12 +93,13 @@ fn main() {
             match (object, bundle) {
                 (Some(o), Some(b)) => {
                     let keys = verify::release_keys();
-                    flow_stage::stage(&mut mac, &o, sha, &b, &keys, &made_by).map(|_| ())
+                    flow_stage::stage(&mut mac, &o, sha, &b, &keys, &made_by, &record_at)
+                        .map(|_| ())
                 }
                 _ => Err(flow::Stop::Command("fetching boot.bin and boot.bin.sig")),
             }
         }
-        Some("uninstall") => flow_stage::uninstall(&mut mac),
+        Some("uninstall") => flow_stage::uninstall(&mut mac, &record_at),
         _ => {
             eprintln!("{USAGE}");
             std::process::exit(2);

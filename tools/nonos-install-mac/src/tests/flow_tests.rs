@@ -1,28 +1,35 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The three commands on a recorded Mac: the volume added only to the
-//! running container and only with a backup and 60 GB free; nothing written
-//! before boot.bin verifies; the default group never in any command run or
-//! file written; uninstall deleting the NONOS volumes alone.
+//! running container, only with a backup and 60 GB free, and recorded;
+//! the group of macOS read the same after the add; nothing written before
+//! boot.bin verifies; the default group never in any command run or file
+//! written.
 
 use super::fixture::*;
 use super::verify_tests::{object, test_keys};
 use crate::flow::{prepare, Stop, DIR};
-use crate::flow_stage::{stage, uninstall};
+use crate::flow_stage::stage;
 use crate::guard::{Refusal, MIN_FREE};
+use crate::record::{parse, Record};
 use crate::verify::sha256_hex;
 
-const NONOS: [Vol; 2] = [
+pub const REC: &str = "/Users/o/Library/Application Support/NONOS/install-record.txt";
+
+pub const NONOS: [Vol; 2] = [
     ("disk3s7", "NONOS - Data", &["Data"], Some(NONOS_GROUP), Some("/Volumes/NONOS - Data")),
     ("disk3s8", "NONOS", &["System"], Some(NONOS_GROUP), None),
 ];
 
-fn never_names_default(mac: &Recorded) {
+pub fn record(mac: &mut Recorded, volume: Option<&str>, group: Option<&str>) {
+    let r = Record { volume: volume.map(uuid_of), group: group.map(str::to_owned) };
+    mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
+}
+
+pub fn never_names_default(mac: &Recorded) {
     for c in &mac.ran {
         assert!(!c.contains(DEFAULT_GROUP), "{c}");
-        assert!(
-            !c.contains("disk3s1") && !c.contains("disk3s3") || c.starts_with("diskutil info"),
-            "{c}"
-        );
+        let names_macos = c.contains("disk3s1") || c.contains("disk3s3");
+        assert!(!names_macos || c.starts_with("diskutil info"), "{c}");
     }
     for (path, bytes, _) in &mac.written {
         assert!(!String::from_utf8_lossy(bytes).contains(DEFAULT_GROUP), "{path}");
@@ -30,51 +37,69 @@ fn never_names_default(mac: &Recorded) {
 }
 
 #[test]
-fn prepare_adds_the_volume_to_the_running_container_and_lists_before_and_after() {
+fn prepare_adds_and_records_the_volume_in_the_running_container() {
     let mut mac = Recorded::new(&MACOS, MIN_FREE, true);
-    assert_eq!(prepare(&mut mac, false), Ok(()));
+    assert_eq!(prepare(&mut mac, false, REC), Ok(()));
     let adds: Vec<_> = mac.ran.iter().filter(|c| c.contains("addVolume")).collect();
     assert_eq!(adds, ["diskutil apfs addVolume disk3 APFS NONOS"]);
     assert_eq!(mac.ran.iter().filter(|c| *c == "diskutil apfs list -plist").count(), 2);
     assert!(!mac.ran.iter().any(|c| c.contains("erase") || c.contains("resize")));
+    let r = parse(&mac.files[REC]).unwrap();
+    assert_eq!(r, Record { volume: Some(uuid_of("disk3s7")), group: None });
     never_names_default(&mac);
 }
 
 #[test]
 fn prepare_refuses_without_a_backup_or_room_or_twice() {
     let mut mac = Recorded::new(&MACOS, MIN_FREE, false);
-    assert_eq!(prepare(&mut mac, false), Err(Stop::Refused(Refusal::NoBackup)));
+    assert_eq!(prepare(&mut mac, false, REC), Err(Stop::Refused(Refusal::NoBackup)));
     let mut waived = Recorded::new(&MACOS, MIN_FREE, false);
-    assert_eq!(prepare(&mut waived, true), Ok(()));
+    assert_eq!(prepare(&mut waived, true, REC), Ok(()));
+    assert_eq!(
+        prepare(&mut waived, true, REC),
+        Err(Stop::Refused(Refusal::AlreadyThere(REC.into())))
+    );
     let mut small = Recorded::new(&MACOS, MIN_FREE - 1, true);
-    assert_eq!(
-        prepare(&mut small, false),
-        Err(Stop::Refused(Refusal::TooLittleFree { free: MIN_FREE - 1 }))
-    );
-    let again = [MACOS.as_slice(), &NONOS].concat();
-    let mut mac = Recorded::new(&again, MIN_FREE * 2, true);
-    assert_eq!(
-        prepare(&mut mac, false),
-        Err(Stop::Refused(Refusal::AlreadyThere("disk3s7".into())))
-    );
-    for m in [&mac, &small] {
+    let r = prepare(&mut small, false, REC);
+    assert_eq!(r, Err(Stop::Refused(Refusal::TooLittleFree { free: MIN_FREE - 1 })));
+    let mut there = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE * 2, true);
+    let r = prepare(&mut there, false, REC);
+    assert_eq!(r, Err(Stop::Refused(Refusal::AlreadyThere("disk3s7".into()))));
+    for m in [&mac, &there, &small] {
         assert!(!m.ran.iter().any(|c| c.contains("addVolume")));
     }
 }
 
 #[test]
-fn stage_writes_the_verified_object_and_the_script_for_nonos_group() {
-    let k = test_keys(7);
+fn prepare_stops_if_macos_group_reads_differently_after_the_add() {
+    let mut mac = Recorded::new(&MACOS, MIN_FREE, true);
+    mac.tamper = true;
+    assert_eq!(prepare(&mut mac, false, REC), Err(Stop::Refused(Refusal::DefaultChanged)));
+    assert!(!mac.files.contains_key(REC), "nothing recorded");
+}
+
+fn staged(mac: &mut Recorded, seed: u8) -> Result<String, Stop> {
+    let k = test_keys(seed);
     let o = object();
-    let vols = [MACOS.as_slice(), &NONOS].concat();
-    let mut mac = Recorded::new(&vols, MIN_FREE, true);
-    let got = stage(&mut mac, &o, &sha256_hex(&o), &k.sign(&o), &k.keys(), "test");
-    assert_eq!(got, Ok(NONOS_GROUP.to_owned()));
+    stage(mac, &o, &sha256_hex(&o), &k.sign(&o), &k.keys(), "test", REC)
+}
+
+#[test]
+fn stage_writes_the_verified_object_script_and_record_for_nonos_group() {
+    let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
+    record(&mut mac, Some("disk3s7"), None);
+    assert_eq!(staged(&mut mac, 7), Ok(NONOS_GROUP.to_owned()));
     let dir = format!("/Volumes/NONOS - Data/{DIR}");
-    assert_eq!(mac.written[0], (format!("{dir}/boot.bin"), o.clone(), false));
-    assert_eq!(mac.written[1].0, format!("{dir}/recovery.sh"));
-    assert!(mac.written[1].2, "the script is executable");
-    assert!(String::from_utf8_lossy(&mac.written[1].1).contains(NONOS_GROUP));
+    let paths: Vec<&str> = mac.written.iter().map(|w| w.0.as_str()).collect();
+    let boot = format!("{dir}/boot.bin");
+    let script = format!("{dir}/recovery.sh");
+    let copy = format!("{dir}/install-record.txt");
+    assert_eq!(paths, [REC, &boot, &script, &copy]);
+    assert_eq!(mac.written[1].1, object());
+    assert!(mac.written[2].2, "the script is executable");
+    assert!(String::from_utf8_lossy(&mac.written[2].1).contains(NONOS_GROUP));
+    let r = parse(&mac.files[REC]).unwrap();
+    assert_eq!(r.group.as_deref(), Some(NONOS_GROUP));
     never_names_default(&mac);
 }
 
@@ -82,52 +107,31 @@ fn stage_writes_the_verified_object_and_the_script_for_nonos_group() {
 fn stage_runs_nothing_before_the_object_verifies() {
     let k = test_keys(8);
     let o = object();
-    let vols = [MACOS.as_slice(), &NONOS].concat();
-    let mut mac = Recorded::new(&vols, MIN_FREE, true);
+    let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
+    record(&mut mac, Some("disk3s7"), None);
     let mut sig = k.sign(&o);
     sig[50] ^= 1;
-    assert!(matches!(
-        stage(&mut mac, &o, &sha256_hex(&o), &sig, &k.keys(), "t"),
-        Err(Stop::Verify(_))
-    ));
+    let r = stage(&mut mac, &o, &sha256_hex(&o), &sig, &k.keys(), "t", REC);
+    assert!(matches!(r, Err(Stop::Verify(_))));
     assert!(mac.ran.is_empty() && mac.written.is_empty());
 }
 
 #[test]
-fn stage_unlocks_a_locked_data_volume_and_refuses_before_macos_is_installed() {
-    let k = test_keys(9);
-    let o = object();
+fn stage_refuses_volumes_it_did_not_add_and_unlocks_a_locked_one() {
+    let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
+    assert_eq!(staged(&mut mac, 9), Err(Stop::Refused(Refusal::NoRecord)));
+    record(&mut mac, Some("disk3s5"), None);
+    assert_eq!(staged(&mut mac, 9), Err(Stop::Refused(Refusal::NotOurs("disk3s7".into()))));
+    assert!(mac.written.is_empty());
     let mut locked = NONOS;
     locked[0].4 = None;
     let mut mac = Recorded::new(&[MACOS.as_slice(), &locked].concat(), MIN_FREE, true);
+    record(&mut mac, Some("disk3s7"), None);
     mac.unlock_mounts = Some("/Volumes/NONOS - Data");
-    assert!(stage(&mut mac, &o, &sha256_hex(&o), &k.sign(&o), &k.keys(), "t").is_ok());
+    assert!(staged(&mut mac, 9).is_ok());
     assert!(mac.ran.iter().any(|c| c == "diskutil apfs unlockVolume disk3s7 (asks)"));
-    let bare = [MACOS.as_slice(), &[("disk3s7", "NONOS", &[] as &[&str], None, None)]].concat();
-    let mut mac = Recorded::new(&bare, MIN_FREE, true);
-    let r = stage(&mut mac, &o, &sha256_hex(&o), &k.sign(&o), &k.keys(), "t");
-    assert_eq!(r, Err(Stop::Refused(Refusal::NoGroupYet)));
-    assert!(mac.written.is_empty());
-}
-
-#[test]
-fn uninstall_deletes_the_nonos_volumes_alone() {
-    let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
-    assert_eq!(uninstall(&mut mac), Ok(()));
-    let deletes: Vec<_> = mac.ran.iter().filter(|c| c.contains("deleteVolume")).cloned().collect();
-    assert_eq!(
-        deletes,
-        ["diskutil apfs deleteVolume disk3s7", "diskutil apfs deleteVolume disk3s8"]
-    );
-    assert_eq!(mac.vols, MACOS.to_vec());
-    never_names_default(&mac);
-}
-
-#[test]
-fn uninstall_refuses_a_nonos_named_volume_in_the_default_group() {
-    let mut odd = NONOS;
-    odd[1].3 = Some(DEFAULT_GROUP);
-    let mut mac = Recorded::new(&[MACOS.as_slice(), &odd].concat(), MIN_FREE, true);
-    assert_eq!(uninstall(&mut mac), Err(Stop::Refused(Refusal::DefaultGroup("disk3s8".into()))));
-    assert!(!mac.ran.iter().any(|c| c.contains("deleteVolume")));
+    let bare: [Vol; 1] = [("disk3s7", "NONOS", &[], None, None)];
+    let mut mac = Recorded::new(&[MACOS.as_slice(), &bare].concat(), MIN_FREE, true);
+    record(&mut mac, Some("disk3s7"), None);
+    assert_eq!(staged(&mut mac, 9), Err(Stop::Refused(Refusal::NoGroupYet)));
 }

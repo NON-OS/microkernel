@@ -1,0 +1,51 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! What the installer made, written when it made it, so uninstall removes
+//! exactly that and never selects by name: the APFS volume `prepare` added,
+//! and the install of the volume group macOS onto it created, recorded by
+//! `stage`. Kept in the Library of the invoking user (and beside boot.bin on the
+//! NONOS data volume), one `key UUID` line each.
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Record {
+    /// The volume `prepare` added.
+    pub volume: Option<String>,
+    /// The volume group of the NONOS install, from `stage`.
+    pub group: Option<String>,
+}
+
+/// An APFS UUID as diskutil prints it: 8-4-4-4-12 hex digits.
+pub fn is_uuid(s: &str) -> bool {
+    let parts: Vec<&str> = s.split('-').collect();
+    parts.iter().map(|p| p.len()).eq([8, 4, 4, 4, 12])
+        && parts.iter().all(|p| p.chars().all(|c| c.is_ascii_hexdigit()))
+}
+
+/// The record in `text`; None if any line is not one this program writes.
+pub fn parse(text: &[u8]) -> Option<Record> {
+    let mut r = Record::default();
+    for line in std::str::from_utf8(text).ok()?.lines().filter(|l| !l.is_empty()) {
+        let (key, uuid) = line.split_once(' ')?;
+        if !is_uuid(uuid) {
+            return None;
+        }
+        let slot = match key {
+            "volume" => &mut r.volume,
+            "group" => &mut r.group,
+            _ => return None,
+        };
+        if slot.replace(uuid.to_owned()).is_some() {
+            return None;
+        }
+    }
+    Some(r)
+}
+
+pub fn render(r: &Record) -> String {
+    let mut out = String::new();
+    for (key, v) in [("volume", &r.volume), ("group", &r.group)] {
+        if let Some(uuid) = v {
+            out.push_str(&format!("{key} {uuid}\n"));
+        }
+    }
+    out
+}

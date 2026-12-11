@@ -33,6 +33,12 @@ pub const MACOS: [Vol; 5] = [
     ("disk3s6", "VM", &["VM"], None, None),
 ];
 
+/// A stable fake volume UUID for a device, in diskutil 8-4-4-4-12 form.
+pub fn uuid_of(dev: &str) -> String {
+    let n: u64 = dev.rsplit('s').next().and_then(|n| n.parse().ok()).unwrap_or(0);
+    format!("00000000-0000-4000-8000-{n:012}")
+}
+
 pub fn xml(v: Value) -> Vec<u8> {
     let mut out = Vec::new();
     v.to_writer_xml(&mut out).unwrap();
@@ -44,7 +50,7 @@ pub fn apfs_list(vols: &[Vol], free: u64) -> Vec<u8> {
         let mut d = Dictionary::new();
         d.insert("DeviceIdentifier".into(), dev.into());
         d.insert("Name".into(), name.into());
-        d.insert("APFSVolumeUUID".into(), format!("UUID-{dev}").into());
+        d.insert("APFSVolumeUUID".into(), uuid_of(dev).into());
         d.insert("Roles".into(), Value::Array(roles.iter().map(|&r| r.into()).collect()));
         d.insert("FileVault".into(), true.into());
         d.insert("Locked".into(), false.into());
@@ -84,6 +90,10 @@ pub struct Recorded {
     pub ran: Vec<String>,
     pub written: Vec<(String, Vec<u8>, bool)>,
     pub unlock_mounts: Option<&'static str>,
+    pub files: std::collections::HashMap<String, Vec<u8>>,
+    /// addVolume also renames the data volume of macOS: a Mac that changed
+    /// the group of macOS under the installer.
+    pub tamper: bool,
 }
 
 impl Recorded {
@@ -95,6 +105,8 @@ impl Recorded {
             ran: Vec::new(),
             written: Vec::new(),
             unlock_mounts: None,
+            files: Default::default(),
+            tamper: false,
         }
     }
 }
@@ -110,6 +122,13 @@ impl Mac for Recorded {
             ("diskutil", ["apfs", "list", "-plist"]) => Some(apfs_list(&self.vols, self.free)),
             ("diskutil", ["apfs", "addVolume", "disk3", "APFS", "NONOS"]) => {
                 self.vols.push(("disk3s7", "NONOS", &[], None, Some("/Volumes/NONOS")));
+                if self.tamper {
+                    self.vols[0].1 = "Macintosh HD - Data 1";
+                }
+                Some(Vec::new())
+            }
+            ("diskutil", ["apfs", "deleteVolumeGroup", g]) => {
+                self.vols.retain(|v| v.3 != Some(*g));
                 Some(Vec::new())
             }
             ("diskutil", ["apfs", "deleteVolume", dev]) => {
@@ -138,6 +157,11 @@ impl Mac for Recorded {
 
     fn write(&mut self, path: &str, bytes: &[u8], exec: bool) -> bool {
         self.written.push((path.to_owned(), bytes.to_vec(), exec));
+        self.files.insert(path.to_owned(), bytes.to_vec());
         true
+    }
+
+    fn read(&mut self, path: &str) -> Option<Vec<u8>> {
+        self.files.get(path).cloned()
     }
 }
