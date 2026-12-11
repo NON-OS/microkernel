@@ -21,22 +21,21 @@ use crate::peer::{connect, fresh, request, sent, set_auto, state_of, Auto, Seg};
 use crate::peer::{inject, ACK, PEER_ISS, SYN};
 use crate::protocol::{OP_ACCEPT, OP_LISTEN};
 use crate::server::tcp_rx::drain_one;
-use crate::server::tick::tick;
 use crate::state::TABLE;
-use crate::tcp::{State, HALF_OPEN_MAX, HALF_OPEN_MS, MAX_CONN_PER_PID};
+use crate::tcp::{State, HALF_OPEN_MAX, MAX_CONN_PER_PID};
 
 const PORT: u16 = 2222;
-const ESTABLISHED: u8 = 3;
-const START_MS: u64 = 1_000_000;
+pub(super) const ESTABLISHED: u8 = 3;
+pub(super) const START_MS: u64 = 1_000_000;
 
-fn listen() -> u32 {
+pub(super) fn listen() -> u32 {
     let (errno, body) = request(OP_LISTEN, &PORT.to_le_bytes());
     assert_eq!(errno, 0, "listen");
     u32::from_le_bytes([body[0], body[1], body[2], body[3]])
 }
 
 /// A SYN from `sport` on the remote host, as a forger or a slow client sends.
-fn syn_from(sport: u16) {
+pub(super) fn syn_from(sport: u16) {
     let mut s = Seg::from_peer(PORT, PEER_ISS, 0, SYN, &[]);
     s.sport = sport;
     inject(s);
@@ -44,7 +43,7 @@ fn syn_from(sport: u16) {
 }
 
 /// The ACK that finishes `sport` handshake, from the SYN-ACK it was sent.
-fn finish(sport: u16, synack_seq: u32) {
+pub(super) fn finish(sport: u16, synack_seq: u32) {
     let mut s =
         Seg::from_peer(PORT, PEER_ISS.wrapping_add(1), synack_seq.wrapping_add(1), ACK, &[]);
     s.sport = sport;
@@ -52,7 +51,7 @@ fn finish(sport: u16, synack_seq: u32) {
     while drain_one() {}
 }
 
-fn synack_to(sport: u16) -> u32 {
+pub(super) fn synack_to(sport: u16) -> u32 {
     let out = sent();
     out.iter()
         .find(|s| s.dport == sport && s.has(SYN) && s.has(ACK))
@@ -61,7 +60,7 @@ fn synack_to(sport: u16) -> u32 {
 }
 
 /// The remote ports of the half-open connections the capsule holds.
-fn half_open() -> Vec<u16> {
+pub(super) fn half_open() -> Vec<u16> {
     let mut t = TABLE.lock();
     t.entries_mut()
         .iter()
@@ -70,7 +69,7 @@ fn half_open() -> Vec<u16> {
         .collect()
 }
 
-fn at(ms: u64) {
+pub(super) fn at(ms: u64) {
     nonos_libc::set_time(ms as i64);
 }
 
@@ -119,46 +118,4 @@ fn a_new_syn_past_the_bound_takes_the_oldest_place() {
     assert_eq!(errno, 0, "the client that answered is accepted");
     let c = u32::from_le_bytes([body[0], body[1], body[2], body[3]]);
     assert_eq!(state_of(c), Some(ESTABLISHED));
-}
-
-#[test]
-fn a_half_open_connection_ends_when_its_window_does() {
-    let _g = fresh();
-    set_auto(Auto { answer_synack: false, ..Auto::plain() });
-    listen();
-    at(START_MS);
-    syn_from(4000);
-    at(START_MS + HALF_OPEN_MS - 1);
-    tick();
-    assert_eq!(half_open(), vec![4000], "still inside its window");
-    at(START_MS + HALF_OPEN_MS);
-    tick();
-    assert!(half_open().is_empty(), "the unfinished handshake ended");
-}
-
-#[test]
-fn a_finished_handshake_outlives_the_window() {
-    let _g = fresh();
-    set_auto(Auto { answer_synack: false, ..Auto::plain() });
-    let l = listen();
-    at(START_MS);
-    syn_from(5000);
-    finish(5000, synack_to(5000));
-    let (errno, body) = request(OP_ACCEPT, &l.to_le_bytes());
-    assert_eq!(errno, 0);
-    let c = u32::from_le_bytes([body[0], body[1], body[2], body[3]]);
-    at(START_MS + 4 * HALF_OPEN_MS);
-    tick();
-    assert_eq!(state_of(c), Some(ESTABLISHED), "the window applies to half-open entries only");
-}
-
-#[test]
-fn a_repeated_syn_keeps_its_one_place() {
-    let _g = fresh();
-    set_auto(Auto { answer_synack: false, ..Auto::plain() });
-    listen();
-    for _ in 0..3 * HALF_OPEN_MAX {
-        syn_from(6000);
-    }
-    assert_eq!(half_open(), vec![6000], "a retransmitted SYN answers again from the same entry");
 }
