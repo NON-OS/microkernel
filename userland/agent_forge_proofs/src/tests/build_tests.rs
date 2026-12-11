@@ -37,7 +37,7 @@ fn sysroot() -> PathBuf {
 }
 
 /// Runs the one test file `name` holding `text` in a fresh box.
-fn tested(name: &str, text: &str) -> (Outcome, [u8; 32]) {
+pub(super) fn tested(name: &str, text: &str) -> (Outcome, [u8; 32]) {
     let s = Scratch::new("build");
     let (wt, stage) = (s.path().join("wt"), s.path().join("stage"));
     let path = format!("tests/sealed/{name}");

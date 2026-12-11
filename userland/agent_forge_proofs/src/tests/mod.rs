@@ -45,6 +45,7 @@ mod patch_run_tests;
 mod patch_tests;
 mod pins_tests;
 mod plan_tests;
+mod pytest_diff_tests;
 mod receipt_tests;
 mod recover_tests;
 mod report_tests;
