@@ -21,7 +21,7 @@ use core::cell::RefCell;
 use super::kept::Kept;
 use crate::nbtc::wire::REPLY_MAX;
 use crate::nbtc::{answer, busy, caller, Board};
-use nonos_libc::{ipc_reply, mk_service_lookup, mk_uptime_ms};
+use nonos_libc::{ipc_reply, slice::service::service_lookup_into, mk_uptime_ms};
 
 pub(super) fn serve(board: &RefCell<Board<Kept>>, request: &[u8], from: u32) {
     let who = caller(from, owner_of);
@@ -42,6 +42,6 @@ pub(super) fn now() -> u64 {
 /// The pid that holds `name` now, from the registry.
 fn owner_of(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
     (rc == 0 && pid != 0).then_some(pid)
 }

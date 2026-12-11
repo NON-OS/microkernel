@@ -22,12 +22,12 @@ use super::env::CapsuleEnv;
 use super::say::say;
 use nonos_bt_bond::LocalIrk;
 use nonos_bt_smp::pairing::Random;
-use nonos_libc::{crypto_random, mk_exit};
+use nonos_libc::{random_fill, mk_exit};
 
 const EXIT_NO_RANDOM: i32 = 3;
 
 pub fn draw(out: &mut [u8]) {
-    if crypto_random(out.as_mut_ptr(), out.len()) < 0 {
+    if random_fill(&mut out[..]) < 0 {
         say(&[b"the kernel's random source failed; stopping"]);
         mk_exit(EXIT_NO_RANDOM);
     }

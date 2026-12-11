@@ -22,7 +22,7 @@
 
 use super::ipc::Ipc;
 use super::keyring::Keyring;
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const KEYRING: &[u8] = b"keyring";
 const OURS: &[u8] = b"driver.bt_usb0";
@@ -37,6 +37,6 @@ pub fn connect() -> Option<Keyring<Ipc>> {
 /// A service port and the pid that holds its name.
 fn lookup(name: &[u8]) -> Option<(u32, u32)> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
     (rc >= 0 && port != 0 && pid != 0).then_some((port, pid))
 }
