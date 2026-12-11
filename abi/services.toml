@@ -187,6 +187,14 @@ ARM = 17           # seq u64 (0 for none)                   -> a doorbell
                    # doorbell named by seq and answers, in the same layout under
                    # seq 0, everything that thread has yet to be told. A
                    # mixnet socket cannot be watched (BAD_KIND).
+PEEK = 18          # handle u32, seq u32, want u32           -> bytes
+                   # What the next RECV would hand back, left for it: the
+                   # service takes the bytes off the transport and holds them
+                   # for that RECV. seq is the number the next RECV of the reader
+                   # will carry, and a read of it whose answer was lost is the
+                   # answer, as it comes first. The end of a stream is an empty
+                   # answer; a datagram is held whole, sender first. Held
+                   # bytes make the socket readable to POLL and WATCH.
 
 [sockets.kind]
 STREAM = 1

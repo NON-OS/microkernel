@@ -37,7 +37,13 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
-    match poll_socket(sock) {
+    let held = super::held::len(key);
+    // Held bytes are an answer even when the transport cannot give one.
+    let polled = match poll_socket(sock) {
+        Err(_) if held > 0 => Ok(0),
+        polled => polled,
+    };
+    match polled.map(|bits| with_held(bits, held)) {
         Ok(bits) => {
             if tx.len() > 20 {
                 tx[20] = bits;
@@ -62,6 +68,16 @@ fn poll_socket(sock: Socket) -> Result<u8, u16> {
             None => Err(E_NOT_CONNECTED),
         },
         _ => Err(E_NOT_CONNECTED),
+    }
+}
+
+/// Bytes a peek holds are readable, and a stream with bytes held is not yet
+/// finished, whatever its transport says.
+fn with_held(bits: u8, held: usize) -> u8 {
+    if held == 0 {
+        bits
+    } else {
+        (bits | 0x01) & !0x04
     }
 }
 

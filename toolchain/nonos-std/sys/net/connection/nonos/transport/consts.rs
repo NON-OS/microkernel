@@ -35,6 +35,8 @@ pub(crate) const OP_CLOSE: u16 = 9;
 // Non-consuming readiness poll for a stream socket (ops 10-12 are
 // getsockopt/setsockopt/connect_host, which this PAL does not use).
 pub(crate) const OP_POLL: u16 = 13;
+// What the next read would hand back, left for it (transport/peek.rs).
+pub(crate) const OP_PEEK: u16 = 18;
 
 // The synchronous IPC call of the kernel returns this when its deadline lapses.
 pub(crate) const ERRNO_TIMEDOUT: i64 = -110;

@@ -43,3 +43,5 @@ pub const OP_CONNECT_NB: u16 = 14;
 pub const OP_WATCH: u16 = 15;
 pub const OP_UNWATCH: u16 = 16;
 pub const OP_ARM: u16 = 17;
+// What the next RECV would hand back, left for it (server/handlers/held.rs).
+pub const OP_PEEK: u16 = 18;

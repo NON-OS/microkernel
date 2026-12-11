@@ -14,23 +14,35 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// TcpStream reads and writes. Each carries the configured deadline (or 1 ms
-// when nonblocking) into the IPC call and maps a lapse to WouldBlock in
-// nonblocking mode. peek is unsupported (the net stack has no peek yet).
+// TcpStream reads, peeks and writes. Each carries the configured deadline
+// (or 1 ms when nonblocking) into the IPC call and maps a lapse to
+// WouldBlock in nonblocking mode. A peek is net.sockets' PEEK, which holds
+// the bytes it shows for the next read (transport/peek.rs).
 
 use super::TcpStream;
 use crate::io::{self, BorrowedCursor, IoSlice, IoSliceMut};
 use crate::sys::net::connection::nonos::transport::{
-    BODY, E_RX_EMPTY, MAX_PAYLOAD, OP_RECV, OP_SEND, sk_answer, sk_timed, status_error,
+    BODY, E_RX_EMPTY, MAX_PAYLOAD, OP_RECV, OP_SEND, peek, sk_answer, sk_timed, status_error,
 };
 use crate::time::Instant;
-use crate::sys::unsupported;
 use crate::vec::Vec;
 use core::sync::atomic::Ordering::Relaxed;
 
 impl TcpStream {
-    pub fn peek(&self, _: &mut [u8]) -> io::Result<usize> {
-        unsupported()
+    // What the next read would return, left for it: waits as a read does,
+    // and 0 only at the end of the stream.
+    pub fn peek(&self, buf: &mut [u8]) -> io::Result<usize> {
+        let handle = self.socket.handle()?;
+        let nb = self.nonblocking.load(Relaxed);
+        let t = if nb { 1 } else { self.read_timeout_ms.load(Relaxed) };
+        let cap = buf.len().min(MAX_PAYLOAD);
+        let seq = self.recv_seq.load(Relaxed);
+        match peek(handle, &mut buf[..cap], seq, t, true) {
+            Err(e) if nb && e.kind() == io::ErrorKind::TimedOut => {
+                Err(io::Error::from(io::ErrorKind::WouldBlock))
+            }
+            r => r,
+        }
     }
 
     // A read waits for bytes, as the std contract asks, and returns 0 only

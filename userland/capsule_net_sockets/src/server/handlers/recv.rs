@@ -16,6 +16,7 @@
 
 use crate::clients::{tcp, udp};
 use crate::protocol::{E_NOT_CONNECTED, E_NO_HANDLE, E_NO_TRANSPORT, E_OK, E_RX_EMPTY, OP_RECV};
+use crate::server::handlers::held;
 use crate::server::handlers::io::u32_at;
 use crate::server::handlers::mixnet_recv::recv_mixnet;
 use crate::server::handlers::recv_cap::recv_cap;
@@ -45,7 +46,13 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Some(Err(e)) => return status(pid, req, e, tx),
         _ => {}
     }
-    match recv_socket(sock, &mut tx[out]) {
+    // What a peek took off the transport is the front of what is read.
+    let datagram = sock.kind == Kind::Datagram;
+    let got = match held::take(key, &mut tx[out.clone()], datagram) {
+        Some(n) => Ok(n),
+        None => recv_socket(sock, &mut tx[out]),
+    };
+    match got {
         Ok(n) => {
             if let Some(seq) = seq.filter(|_| n > 0) {
                 recv_replay::keep(key, seq, &tx[20..20 + n]);
@@ -62,7 +69,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     }
 }
 
-fn recv_socket(sock: Socket, out: &mut [u8]) -> Result<usize, u16> {
+pub(super) fn recv_socket(sock: Socket, out: &mut [u8]) -> Result<usize, u16> {
     match sock.kind {
         // An empty queue on an open stream is E_RX_EMPTY; the end of the
         // stream is E_OK with no bytes.

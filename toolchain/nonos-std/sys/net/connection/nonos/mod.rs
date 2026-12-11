@@ -17,8 +17,8 @@
 // NONOS std net: TCP/UDP over the net.sockets capsule and DNS over the
 // net.dns capsule, via IPC. Connect/read/write, bind/accept and send/recv
 // are wired; read/write timeouts and nonblocking mode are enforced through
-// the IPC call deadline. peek, IPv6 and multicast stay unsupported (the
-// userland stack is IPv4).
+// the IPC call deadline. peek is net.sockets' PEEK. IPv6 and multicast stay
+// unsupported (the userland stack is IPv4).
 //
 // The shared plumbing lives in `transport`; the std-facing socket types are
 // split by concern into `tcp_stream`, `udp_socket`, `tcp_listener` and

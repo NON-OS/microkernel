@@ -54,5 +54,6 @@ pub fn release(sock: &Socket) -> Result<(), u16> {
         }
     }
     super::recv_replay::release(key);
+    super::held::release(key);
     Ok(())
 }

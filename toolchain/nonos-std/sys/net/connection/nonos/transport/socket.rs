@@ -180,6 +180,13 @@ fn answer(
     }
 }
 
+/// The number of a read of `handle` whose answer never arrived, which its
+/// next read will carry; 0 when none is owed.
+pub(crate) fn owed_read(handle: u32) -> u32 {
+    let all = OWED.lock().unwrap_or_else(|e| e.into_inner());
+    all.iter().find(|o| o.handle == handle && o.surplus.is_empty()).map_or(0, |o| o.seq)
+}
+
 /// Forget what a closed handle was owed, so a later socket given the same
 /// handle starts clean.
 pub(crate) fn forget_reads(handle: u32) {

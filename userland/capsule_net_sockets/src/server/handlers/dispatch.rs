@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::{
-    accept, bind, close, connect, getsockopt, health, listen, poll, recv, send, setsockopt, socket,
-    watch,
+    accept, bind, close, connect, getsockopt, health, listen, peek, poll, recv, send, setsockopt,
+    socket, watch,
 };
 use crate::protocol::*;
 use crate::server::parse_req::Request;
@@ -33,6 +33,7 @@ pub fn dispatch(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) -> bool {
         OP_CONNECT_HOST => connect::handle_host(pid, req, body, tx),
         OP_SEND => send::handle(pid, req, body, tx),
         OP_RECV => recv::handle(pid, req, body, tx),
+        OP_PEEK => peek::handle(pid, req, body, tx),
         OP_CLOSE => close::handle(pid, req, body, tx),
         OP_GETSOCKOPT => getsockopt::handle(pid, req, body, tx),
         OP_SETSOCKOPT => setsockopt::handle(pid, req, body, tx),
