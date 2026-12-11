@@ -17,7 +17,7 @@
 //! The board of the attest service, asked once.
 
 use core::ptr;
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 use nonos_route_proof::{
     ask_frame, read_answer, reply_body, Latest, ANSWER_FRAME_LEN, ATTEST_SERVICE, OP_PROOF_ROUTE,
 };
@@ -26,25 +26,13 @@ const BOARD_REPLY_MS: u64 = 100;
 
 pub(super) fn board() -> Option<(Latest, Latest)> {
     let mut port = 0u32;
-    let rc = mk_service_lookup(
-        ATTEST_SERVICE.as_ptr(),
-        ATTEST_SERVICE.len(),
-        &mut port as *mut u32,
-        ptr::null_mut(),
-    );
+    let rc = service_lookup_into(&ATTEST_SERVICE, Some(&mut port), None);
     if rc != 0 || port == 0 {
         return None;
     }
     let ask = ask_frame(1);
     let mut reply = [0u8; ANSWER_FRAME_LEN];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        ask.as_ptr(),
-        ask.len(),
-        reply.as_mut_ptr(),
-        reply.len(),
-        BOARD_REPLY_MS,
-    );
+    let n = ipc_call(port as u64, &ask, &mut reply[..], BOARD_REPLY_MS);
     if n <= 0 {
         return None;
     }
