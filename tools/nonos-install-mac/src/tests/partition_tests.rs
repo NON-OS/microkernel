@@ -90,11 +90,26 @@ fn no_fresh_backup_too_little_room_or_a_second_run_changes_nothing() {
     let mut twice = Recorded::m5();
     partition(&mut twice, 0, REC, NOW).unwrap();
     let r = partition(&mut twice, 0, REC, NOW);
-    assert_eq!(r, Err(Stop::Refused(Refusal::AlreadyThere(REC.into()))));
+    assert_eq!(r, Err(Stop::Refused(Refusal::ShrunkAlready(store(&twice).uuid))));
     for m in [&stale, &full] {
         assert!(!m.ran.iter().any(|c| c.contains("resizeContainer") || c.contains("addPartition")));
     }
     assert_eq!(twice.ran.iter().filter(|c| c.contains("resizeContainer")).count(), 1);
+}
+
+/// A run that stopped after the shrink and before any partition recorded
+/// only the store: another run must not shrink macOS a second time.
+#[test]
+fn a_store_alone_on_record_stops_a_second_shrink() {
+    let mut mac = Recorded::m5();
+    let r = Record { store: Some(store(&mac).uuid), ..Default::default() };
+    mac.files.insert(REC.into(), render(&r).into_bytes());
+    let before = mac.parts.clone();
+    let r = partition(&mut mac, 0, REC, NOW);
+    assert_eq!(r, Err(Stop::Refused(Refusal::ShrunkAlready(store(&mac).uuid))));
+    assert!(mac.logged.iter().any(|l| l.contains("run `nonos-install-mac uninstall` first")));
+    assert_eq!(mac.parts, before);
+    assert!(!mac.ran.iter().any(|c| c.contains("resizeContainer") || c.contains("addPartition")));
 }
 
 #[test]

@@ -36,6 +36,9 @@ pub enum Refusal {
     NoRecord,
     /// The default group or its volumes read differently after a step.
     DefaultChanged,
+    /// The record names the store of macOS: its container was shrunk for NONOS
+    /// already, so another shrink waits for uninstall to grow it back.
+    ShrunkAlready(String),
 }
 
 fn is_nonos(name: &str) -> bool {

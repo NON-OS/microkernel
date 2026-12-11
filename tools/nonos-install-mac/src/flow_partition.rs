@@ -59,6 +59,15 @@ fn add<M: Mac>(mac: &mut M, after: &str, kind: &str, size: u64) -> Result<Partit
 
 pub fn partition<M: Mac>(mac: &mut M, data: u64, record_at: &str, now: u64) -> Result<(), Stop> {
     let mut record = mac.read(record_at).and_then(|r| parse(&r)).unwrap_or_default();
+    if let Some(store) = record.store.clone() {
+        // Recorded before any partition is added: a run that stopped after
+        // the shrink leaves only this, and another would shrink macOS again.
+        mac.log(&format!(
+            "macOS's container was shrunk for NONOS already (store {store}, in {record_at}): \
+             run `nonos-install-mac uninstall` first, which grows it back"
+        ));
+        return Err(Stop::Refused(Refusal::ShrunkAlready(store)));
+    }
     if record.boot.is_some() || record.data.is_some() {
         return Err(Stop::Refused(Refusal::AlreadyThere(record_at.to_owned())));
     }
