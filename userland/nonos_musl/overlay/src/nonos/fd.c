@@ -40,7 +40,9 @@
 
 enum { OP_OPEN = 1, OP_CLOSE, OP_READ, OP_WRITE, OP_STAT, OP_LIST,
        OP_MKDIR = 8, OP_UNLINK, OP_RENAME, OP_RMDIR, OP_TRUNCATE = 13, OP_CHMOD = 15,
-       OP_SEEK = 16 };
+       OP_SEEK = 16, OP_SETTIMES = 27 };
+/* In an OP_SETTIMES payload: leave this time as the store has it. */
+#define VFS_TIME_OMIT UINT64_MAX
 enum { VO_CREATE = 1, VO_TRUNC = 2, VO_APPEND = 4 };
 
 #define MSOW_CHUNK 240
@@ -402,7 +404,7 @@ static size_t put_path(unsigned char *b, const char *path)
 	return 1 + l;
 }
 
-struct vstat { uint64_t size; uint32_t flags; uint64_t mtime_ms; };
+struct vstat { uint64_t size; uint32_t flags; uint64_t mtime_ms, atime_ms; };
 /* The flag bits of STAT (capsule_vfs server/handlers/stat.rs). */
 #define VFS_DIR 1
 #define VFS_WRITABLE 2
@@ -428,13 +430,13 @@ static long implicit_dir(const char *path, struct vstat *st)
 	if (n <= 0) return n < 0 && n != -ENOENT ? n : -ENOENT;
 	st->size = 0;
 	st->flags = 1;
-	st->mtime_ms = 0;
+	st->mtime_ms = st->atime_ms = 0;
 	return 0;
 }
 
 static long vfs_stat(const char *path, struct vstat *st)
 {
-	unsigned char body[1 + NONOS_PATH_MAX], out[24];
+	unsigned char body[1 + NONOS_PATH_MAX], out[36];
 	size_t bl = put_path(body, path);
 	long n = vfs_call(current_pid(), OP_STAT, body, bl, out, sizeof out);
 	if (n == -ENOENT) return implicit_dir(path, st);
@@ -442,8 +444,10 @@ static long vfs_stat(const char *path, struct vstat *st)
 	if (n < 12) return -EIO;
 	memcpy(&st->size, out, 8);
 	memcpy(&st->flags, out + 8, 4);
-	st->mtime_ms = 0;
+	/* Modified, then accessed: a store that sends fewer leaves them 0. */
+	st->mtime_ms = st->atime_ms = 0;
 	if (n >= 20) memcpy(&st->mtime_ms, out + 12, 8);
+	if (n >= 28) memcpy(&st->atime_ms, out + 20, 8);
 	return 0;
 }
 
@@ -451,6 +455,34 @@ static long vfs_path_op(uint16_t op, const char *path)
 {
 	unsigned char body[1 + NONOS_PATH_MAX];
 	return vfs_call(current_pid(), op, body, put_path(body, path), 0, 0);
+}
+
+/* One time of a utimensat pair as the milliseconds of the store: UTIME_NOW the
+ * wall clock, UTIME_OMIT the word that keeps it. The store counts from
+ * 1970, so an earlier time is EINVAL rather than wrapped. */
+static long time_word(const struct timespec *t, uint64_t *out)
+{
+	if (t->tv_nsec == UTIME_OMIT) { *out = VFS_TIME_OMIT; return 0; }
+	if (t->tv_nsec == UTIME_NOW) { *out = __nonos_now_wall_ms(); return 0; }
+	if (t->tv_nsec < 0 || t->tv_nsec >= 1000000000 || t->tv_sec < 0) return -EINVAL;
+	if ((uint64_t)t->tv_sec > (VFS_TIME_OMIT - 1) / 1000 - 1) return -EINVAL;
+	*out = (uint64_t)t->tv_sec * 1000 + t->tv_nsec / 1000000;
+	return 0;
+}
+
+/* utimensat on a resolved path: times NULL is both now, as Linux has it. */
+static long do_utimens(const char *path, const struct timespec *ts)
+{
+	static const struct timespec now[2] = { { 0, UTIME_NOW }, { 0, UTIME_NOW } };
+	unsigned char body[1 + NONOS_PATH_MAX + 16];
+	uint64_t w[2];
+	long rc;
+	if (!ts) ts = now;
+	if ((rc = time_word(&ts[0], &w[0])) || (rc = time_word(&ts[1], &w[1]))) return rc;
+	size_t bl = put_path(body, path);
+	memcpy(body + bl, w, 16);
+	rc = vfs_call(current_pid(), OP_SETTIMES, body, bl + 16, 0, 0);
+	return rc < 0 ? rc : 0;
 }
 
 /* ------------------------------------------------------------ stat */
@@ -485,8 +517,13 @@ static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v,
 	k->st_size = isdir ? 0 : v->size;
 	k->st_blksize = 4096;
 	k->st_blocks = k->st_size / 512 + (k->st_size % 512 != 0);
-	k->st_atime_sec = k->st_mtime_sec = k->st_ctime_sec = v->mtime_ms / 1000;
-	k->st_atime_nsec = k->st_mtime_nsec = k->st_ctime_nsec = (v->mtime_ms % 1000) * 1000000;
+	/* The store keeps no change time: the modification stands for it, as
+	 * nothing but a write or truncate changes a file there. */
+	uint64_t a = v->atime_ms ? v->atime_ms : v->mtime_ms;
+	k->st_mtime_sec = k->st_ctime_sec = v->mtime_ms / 1000;
+	k->st_mtime_nsec = k->st_ctime_nsec = (v->mtime_ms % 1000) * 1000000;
+	k->st_atime_sec = a / 1000;
+	k->st_atime_nsec = (a % 1000) * 1000000;
 	return 0;
 }
 
@@ -2058,11 +2095,19 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 		rc = file_mode_mask;
 		file_mode_mask = a & 0777;
 		return rc;
-#ifdef SYS_utimes
-	case SYS_utimes: case SYS_utime: case SYS_futimesat:
-#endif
 	case SYS_utimensat:
-		return -ENOSYS;     /* the store sets times itself, on write */
+		/* the utimes of musl, utime and futimesat all come here: their own
+		 * calls are made only when this one is ENOSYS. A null path is
+		 * futimens, the file of the descriptor. */
+		if (d & ~AT_SYMLINK_NOFOLLOW) return -EINVAL;
+		if (!b) {
+			if (!(o = __nonos_fd_get(a))) return -EBADF;
+			if (o->kind == K_FILE || o->kind == K_DIR) ofd_path(o, path);
+			else path[0] = 0;
+			__nonos_ofd_put(o);
+			if (!path[0]) return -EPERM;
+		} else if ((rc = __nonos_resolve(a, (const char *)b, path))) return rc;
+		return do_utimens(path, (const struct timespec *)c);
 	case SYS_flock:
 		if (!(o = __nonos_fd_get(a))) return -EBADF;
 		rc = __nonos_lock_flock(o, b);
