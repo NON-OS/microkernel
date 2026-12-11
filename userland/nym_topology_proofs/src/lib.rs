@@ -12,11 +12,14 @@ pub mod refresh;
 
 pub mod directory_sync;
 pub mod json;
+pub mod topology;
 
 #[cfg(test)]
 mod base58_tests;
 #[cfg(test)]
 mod draw_tests;
+#[cfg(test)]
+mod node_admit_tests;
 #[cfg(test)]
 mod refresh_tests;
 #[cfg(test)]

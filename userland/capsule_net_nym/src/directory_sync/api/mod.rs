@@ -25,6 +25,7 @@ mod data_span;
 pub(super) mod field;
 mod find_array;
 mod node;
+mod node_admit;
 mod node_objects;
 mod objects;
 #[cfg(test)]

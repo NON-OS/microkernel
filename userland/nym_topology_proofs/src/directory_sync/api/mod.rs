@@ -9,6 +9,10 @@ mod data_span;
 pub mod field;
 #[path = "../../../../capsule_net_nym/src/directory_sync/api/find_array.rs"]
 mod find_array;
+#[path = "../../../../capsule_net_nym/src/directory_sync/api/node.rs"]
+pub mod node;
+#[path = "../../../../capsule_net_nym/src/directory_sync/api/node_admit.rs"]
+pub mod node_admit;
 #[path = "../../../../capsule_net_nym/src/directory_sync/api/node_objects.rs"]
 mod node_objects;
 #[path = "../../../../capsule_net_nym/src/directory_sync/api/objects.rs"]
