@@ -39,7 +39,7 @@ pub struct Prepared {
 pub fn prepare(cx: Ctx, ty: GgmlType, row_len: usize, xs: &[f32]) -> Prepared {
     let mut acts: Vec<Act> = xs.chunks_exact(row_len).map(|_| Act::F32(Vec::new())).collect();
     let quantize = |i: usize, a: &mut Act| {
-        *a = Act::quantize(ty, &xs[i * row_len..(i + 1) * row_len]);
+        *a = Act::quantize_on(cx.kernels, ty, &xs[i * row_len..(i + 1) * row_len]);
     };
     // One row, a decoding step, is not worth handing out.
     match acts.as_mut_slice() {

@@ -118,6 +118,13 @@ design they change is in [design.md](design.md).
   AMX build, three more: 172.5 against 188.2 (0.92x, from 0.86x).
   Fused multiply-adds in the same kernels, measured first, bought
   nothing (170.5 to 174.3, within noise), so the bits stay.
+- **Activations quantized to Q8_K on AVX2.** The x86 classes make the
+  K-quants' activations eight values a register, by the scalar code
+  operations, a block with a NaN, an infinity or an overflowing scale
+  left to the scalar code; the bits of every class are checked against it
+  (`quantize_classes`). Its profile share on the AMX class fell from 5.1%
+  to 2.2%. pp2048, nine pairs: AMX 172.3 to 175.3 tok/s (seven faster),
+  AVX2 97.6 to 97.3 (flat).
 
 ## Set aside
 
@@ -211,3 +218,8 @@ it; none won, so none is in the engine.
   tiles.** The Q4_K reorder above applied to Q6_K: pp2048, six pairs,
   98.8 to 99.6 tok/s (three faster), within noise; Q6_K is about a tenth
   of the prefill of the class.
+- **Plain loops for the closures around tile loads.** The AMX fold
+  quad loads, the AMX tile sums' rows and the VNNI Q4_K sums' group
+  loads built their arrays through closures; plain loops in their place
+  measured pp2048, three pairs each, AMX 166.9 to 164.8 and VNNI 139.0
+  to 136.1 tok/s: the compiler already inlined these.

@@ -73,6 +73,7 @@ arch_mods!("x86_64";
     x86_vnni,
     x86_vnni_k,
     x86_out,
+    x86_q8k,
     x86_vnni_k4,
     x86_vnni_k4_narrow,
     x86_vnni_k4_sums,
@@ -94,6 +95,7 @@ mod fold;
 mod gate;
 pub(crate) mod plain;
 pub(crate) mod plain_low;
+pub mod quantize;
 mod scalar;
 mod set;
 mod set_rows;

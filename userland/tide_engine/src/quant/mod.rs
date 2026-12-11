@@ -32,7 +32,7 @@ pub(crate) mod q5_1;
 pub(crate) mod q5_k;
 pub(crate) mod q6_k;
 pub(crate) mod q8_0;
-mod q8_k;
+pub(crate) mod q8_k;
 mod ty;
 
 pub use act::Act;

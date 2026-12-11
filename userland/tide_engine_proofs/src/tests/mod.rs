@@ -72,6 +72,7 @@ mod quant_q5;
 mod quant_q5_more;
 mod quant_q5_rows;
 mod quant_q8;
+mod quantize_classes;
 mod read_buffers;
 mod recent;
 mod recent_fuzz;

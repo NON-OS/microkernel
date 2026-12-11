@@ -19,7 +19,7 @@
 
 use super::f16::{f16_to_f32, f32_to_f16};
 use super::{q8_0, q8_k, GgmlType};
-use crate::kernels::{ActRow, BatchKind};
+use crate::kernels::{ActRow, BatchKind, Kernels};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -62,6 +62,21 @@ impl Act {
             }
             GgmlType::F16 => Act::F16(x.iter().map(|v| f16_to_f32(f32_to_f16(*v))).collect()),
             GgmlType::F32 => Act::F32(x.to_vec()),
+        }
+    }
+
+    /// `quantize`, its bits exactly, with the K-quants' Q8_K made on `k`
+    /// class (`kernels::quantize`).
+    pub fn quantize_on(k: &Kernels, ty: GgmlType, x: &[f32]) -> Act {
+        match ty {
+            GgmlType::Q2K | GgmlType::Q3K | GgmlType::Q4K | GgmlType::Q5K | GgmlType::Q6K => {
+                let n = x.len() / q8_k::QK;
+                let (mut d, mut qs, mut bsums) =
+                    (vec![0f32; n], vec![0i8; x.len()], vec![0i16; n * 16]);
+                crate::kernels::quantize::q8_k(k, x, &mut d, &mut qs, &mut bsums);
+                Act::Q8K { ty, d, qs, bsums }
+            }
+            _ => Act::quantize(ty, x),
         }
     }
 
