@@ -14,7 +14,8 @@ over linear memory, so a page and node load one module.
 | `tide_piece(token, out, cap)` | the text of `token` |
 
 Each step runs on the calling thread, on the class `kernels::best` gives
-the build, and greedy sampling picks each token, so a run gives the
+the build (`Wasm128` with simd128, its integer block sums sixteen bytes at
+a time), and greedy sampling picks each token, so a run gives the
 native scalar tokens bit for bit. `web/tide.js` wraps the exports
 (`Tide.load`, a `chat` generator of text pieces); `web/index.html` asks a
 question, and with `?bench` times decode on fixed ids.
@@ -45,5 +46,7 @@ same tokens as `tide-run` on the scalar class:
 | Runtime | Decode, tokens per second |
 |---|---|
 | native scalar, one thread | 13.0 |
-| node 22, wasm scalar | 6.7 |
-| Chromium (Playwright), wasm scalar | 5.8 to 6.5 |
+| node 22, wasm scalar | 5.6 to 6.5 |
+| node 22, wasm simd128 (`Wasm128`) | 18.9 to 19.1 |
+| Chromium (Playwright), wasm scalar | 5.7 to 6.1 |
+| Chromium (Playwright), wasm simd128 | 14.3 to 17.0 |

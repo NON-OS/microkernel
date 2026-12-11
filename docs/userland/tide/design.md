@@ -112,11 +112,12 @@ this CPU has equals scalar on rows with every kind of tail.
 | `Scalar` | any | portable Rust | row by row |
 | `X86V3` | AVX2, F16C | 256-bit byte products | AVX2 batch, blocks unpacked once |
 | `X86Avx512` | AVX-512BW | 512-bit steps | AVX2 batch |
-| `X86Vnni` | AVX-512 VNNI | VNNI for Q8_0 | K-quants: the AMX split sums by VNNI; Q8_0 AVX2 batch |
+| `X86Vnni` | AVX-512 VNNI | VNNI for Q8_0 | K-quants: the AMX split sums by VNNI; Q8_0 vpdpbusd tiles |
 | `X86Amx` | AMX-TILE, AMX-INT8 | VNNI and AVX-512BW rows | TDPBSSD tiles |
 | `ArmNeon` | NEON | widened byte products | row by row |
 | `ArmDot` | SDOT | four byte products per lane | row by row |
 | `ArmSme` | SME, SME_I8I32 | dot rows | SMOPA tiles |
+| `Wasm128` | wasm simd128 | byte pairs by i32x4.dot_i16x8 | row by row |
 
 `kernels::best` takes the last class in `BUILT` the CPU and its OS run.
 AMX needs the OS grant of the tile state; on a Linux host
@@ -126,8 +127,8 @@ The XCR0 of NØNOS kernel does not enable it, so there the class stays off.
 On x86-64 the K-quant row kernels ask for every cache line of the block
 twelve blocks ahead (`kernels::x86::ahead`). One thread does not keep
 enough loads in flight to read at the rate of the memory on its own; without
-the prefetch, Q4_K decoding spent 18% of its kernel time waiting on a
-the last load of block (perf on the bench host, commit c87fbea2c).
+the prefetch, Q4_K decoding spent 18% of its kernel time waiting on the
+last load of a block (perf on the bench host).
 
 The AMX kernels issue four tile products, each into its own sum tile,
 before storing any (`kernels::x86_amx_four`), so the unit does not wait on

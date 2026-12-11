@@ -68,6 +68,7 @@ x86_amx    = 5
 arm_neon   = 16
 arm_dot    = 17  # NEON with the dot-product extension
 arm_sme    = 18
+wasm128    = 32  # wasm simd128
 
 [kv_bits]
 q4  = 4

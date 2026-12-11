@@ -18,7 +18,7 @@
 use tide_engine::kernels::{self, Kernels};
 use tide_engine::CpuClass;
 
-const NAMES: [(&str, CpuClass); 8] = [
+const NAMES: [(&str, CpuClass); 9] = [
     ("scalar", CpuClass::Scalar),
     ("avx2", CpuClass::X86V3),
     ("avx512", CpuClass::X86Avx512),
@@ -27,6 +27,7 @@ const NAMES: [(&str, CpuClass); 8] = [
     ("neon", CpuClass::ArmNeon),
     ("dot", CpuClass::ArmDot),
     ("sme", CpuClass::ArmSme),
+    ("wasm128", CpuClass::Wasm128),
 ];
 
 pub fn class_named(name: &str) -> Option<CpuClass> {
