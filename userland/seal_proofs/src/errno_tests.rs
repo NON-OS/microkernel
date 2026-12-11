@@ -39,6 +39,7 @@ fn every_errno_is_its_linux_number_negated() {
         (ERRNO_NOTTY, 25),
         (ERRNO_FBIG, 27),
         (ERRNO_NOSPC, 28),
+        (ERRNO_PIPE, 32),
         (ERRNO_RANGE, 34),
         (ERRNO_NOSYS, 38),
         (ERRNO_BADMSG, 74),
