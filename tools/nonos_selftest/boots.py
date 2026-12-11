@@ -24,6 +24,8 @@ import collections
 import os
 import re
 
+from . import startup
+
 TREE = "target/dev/tree"
 DEV_IMAGE = f"{TREE}/target/release/selftest-dev/nonos.img"
 
@@ -109,8 +111,10 @@ def last_line(body):
 
 
 def capsule_cannot_finish(stalled):
-    """attack_cut_short first, for its exact reason, then the stall."""
-    return lambda body: attack_cut_short(body) or stalled(body)
+    """attack_cut_short first, for its exact reason, then a service of the
+    base system that did not start (the boot runs on to its patterns with
+    the desktop dark), then the stall."""
+    return lambda body: attack_cut_short(body) or startup.refusal(body) or stalled(body)
 
 
 def in_copy(root):
