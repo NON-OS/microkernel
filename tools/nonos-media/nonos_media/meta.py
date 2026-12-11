@@ -28,6 +28,8 @@ STRUCTURAL = {
     "duration": None,
 }
 ALLOWED = {"title", "copyright", "license", "licence"}
+# Text a film carries: no container fields; leaks.py reads its words.
+TEXT = {".vtt", ".json", ".toml", ".steps", ".ass", ".md"}
 PNG_CHUNKS = {b"IHDR", b"PLTE", b"IDAT", b"IEND", b"sRGB", b"gAMA", b"cHRM", b"pHYs", b"tRNS", b"sBIT"}
 
 
@@ -86,7 +88,7 @@ def check(path):
     path = Path(path)
     if path.suffix.lower() == ".png":
         return [f"png chunk {c.decode('latin-1')}" for c in png_chunks(path) if c not in PNG_CHUNKS]
-    if path.suffix.lower() == ".vtt":
+    if path.suffix.lower() in TEXT:
         return []
     return extra(probe(path))
 

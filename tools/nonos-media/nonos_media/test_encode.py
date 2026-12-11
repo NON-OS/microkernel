@@ -63,6 +63,11 @@ class EncodeTest(unittest.TestCase):
         encode.poster(self.src, out, 30)
         self.assertEqual(meta.check(out), [])
 
+    def test_text_has_no_container_to_probe(self):
+        note = self.dir / "manifest.json"
+        note.write_text("{}")
+        self.assertEqual(meta.check(note), [])
+
     def test_the_check_names_what_is_left(self):
         bad = self.dir / "bad.mp4"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(self.src), "-t", "0.2", "-c:v", "libx264",
