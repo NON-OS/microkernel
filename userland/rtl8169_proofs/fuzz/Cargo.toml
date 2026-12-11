@@ -1,0 +1,27 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the rtl8169 receive path: the descriptors and the
+# interrupt status the part writes, read by the recv_one of the driver.
+[package]
+name = "rtl8169_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos_devmodel = { path = "../../nonos_devmodel" }
+rtl8169_proofs = { path = "..", features = ["fuzzing"] }
+
+[[bin]]
+name = "rtl8169_rx"
+path = "fuzz_targets/rtl8169_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]

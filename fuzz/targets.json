@@ -189,6 +189,10 @@
       "target": "net_raw_hear"
     },
     {
+      "crate": "userland/rtl8169_proofs",
+      "target": "rtl8169_rx"
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

@@ -46,6 +46,11 @@ pub mod init;
 pub mod link;
 #[path = "../../capsule_driver_rtl8169/src/log/mod.rs"]
 pub mod log;
+/// Rings and buffers in host memory and the driver record over them, for
+/// the fuzz targets; the tests reach the same file through `tests`.
+#[cfg(feature = "fuzzing")]
+#[path = "tests/memory.rs"]
+pub mod memory;
 /// The request header another capsule sends; decoded before anything else.
 #[path = "../../capsule_driver_rtl8169/src/protocol/mod.rs"]
 pub mod protocol;
