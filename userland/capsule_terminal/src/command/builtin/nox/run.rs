@@ -22,10 +22,7 @@ const CONTROL_MAGIC: u32 = u32::from_le_bytes(*b"NCTL");
 const CONTROL_VERSION: u16 = 1;
 const OP_FOCUS_SELF: u16 = 1;
 
-// Launch (focus) a desktop app from the shell. Every app capsule is
-// already running, so this resolves its service and sends the same
-// NCTL focus-self control frame the dock launcher uses, bringing the
-// the window of app forward.
+/// Open a desktop app by its label. Legacy service names focus a running app.
 pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     if args.is_empty() {
         state
@@ -33,10 +30,13 @@ pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
             .push_line(b"usage: run <app>  (files editor settings calc about procs term)");
         return false;
     }
+    if let Some(opened) = super::unknown::launch_named(state, args[0], &args[1..]) {
+        return opened;
+    }
     let service = resolve_service(args[0]);
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
+    let rc = service_lookup_into(service, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         state.scrollback.push_error(b"run: no such app");
         return false;
