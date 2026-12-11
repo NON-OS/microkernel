@@ -1,0 +1,117 @@
+# NRC, the NONOS receipt chain: sealed tests to TPM quote. abi/receipt_chain.md
+# is the prose; this table is what the tests of the receipt crate hold the code to.
+# Kind numbers are frozen once published; a new link or attachment kind takes
+# a new number, and a change to the body of a link is a new version.
+
+version = 1
+magic = "NONOSRCP"
+endian = "little"
+
+[header]
+size_bytes = 16
+magic      = {offset = 0,  type = "u8[8]"}
+version    = {offset = 8,  type = "u16"}
+link_count = {offset = 10, type = "u16", const = 6}
+reserved   = {offset = 12, type = "u32", const = 0}
+
+[link_head]
+size_bytes = 8
+kind     = {offset = 0, type = "u16"}
+reserved = {offset = 2, type = "u16", const = 0}
+len      = {offset = 4, type = "u32"}
+
+[chain]
+hash = "blake3"
+genesis = "NONOS.receipt.genesis.v1"
+link = "NONOS.receipt.link.v1"
+recipe = "NONOS.receipt.recipe.v1"
+head_after = 5
+
+[limits]
+max_text = 1024
+max_body = 1048576
+max_cert = 4096
+max_seals = 256
+max_inferences = 1024
+
+# A body is its fields in order, no padding. text = u16 length + UTF-8.
+# flag = u8 0 or 1. bytes = u16 length + that many bytes. Closed values are
+# u8 and list their meanings. "[T] * field" repeats T that many times.
+
+[links.tests]
+kind = 1
+fields = [
+  {name = "origin",      type = "u8", values = {0 = "task graph", 1 = "person"}},
+  {name = "graph_hash",  type = "u8[32]"},
+  {name = "prompt_hash", type = "u8[32]"},
+  {name = "seal_root",   type = "u8[32]"},
+  {name = "seal_count",  type = "u16"},
+  {name = "approved_ms", type = "u64"},
+]
+
+[links.source]
+kind = 2
+fields = [
+  {name = "tree_hash", type = "u8[32]"},
+  {name = "vcs",       type = "u8", values = {0 = "none", 1 = "git sha-1", 2 = "git sha-256"}},
+  {name = "commit",    type = "bytes", len_by_vcs = {0 = 0, 1 = 20, 2 = 32}},
+]
+
+[links.build]
+kind = 3
+fields = [
+  {name = "elf_digest",       type = "u8[32]"},
+  {name = "tree_hash",        type = "u8[32]"},
+  {name = "target",           type = "text"},
+  {name = "toolchain_digest", type = "u8[32]"},
+  {name = "recipe_digest",    type = "u8[32]"},
+  {name = "author",           type = "u8", values = {0 = "person", 1 = "agent", 2 = "vendor ci"}},
+  {name = "reproducible",     type = "flag"},
+  {name = "inference_count",  type = "u16"},
+  {name = "inferences",       type = "[u8[32]] * inference_count"},
+]
+
+[links.admission]
+kind = 4
+fields = [
+  {name = "event_body", type = "u8[65]", layout = "sha256(cert) | sha256(trailer) | kind"},
+  {name = "cert",       type = "bytes"},
+]
+kinds = {1 = "vendor", 2 = "path only", 3 = "developer root", 4 = "local build"}
+
+[links.results]
+kind = 5
+fields = [
+  {name = "seal_root",  type = "u8[32]"},
+  {name = "elf_digest", type = "u8[32]"},
+  {name = "log_id",     type = "u8[16]"},
+  {name = "first_seq",  type = "u64"},
+  {name = "last_seq",   type = "u64"},
+  {name = "count",      type = "u16"},
+  {name = "outcomes",   type = "[outcome] * count"},
+]
+outcome = [
+  {name = "path",        type = "text"},
+  {name = "result",      type = "u8", values = {0 = "fail", 1 = "pass", 2 = "not run"}},
+  {name = "duration_ms", type = "u32"},
+]
+
+[links.quote]
+kind = 6
+fields = [
+  {name = "document", type = "u8[len]", format = "NONOSATT v5, challenge = L5"},
+]
+
+[attachment_head]
+size_bytes = 8
+kind     = {offset = 0, type = "u16"}
+reserved = {offset = 2, type = "u16", const = 0}
+len      = {offset = 4, type = "u32"}
+
+[attachments]
+elf       = {kind = 1, once = true,  body = "the ELF"}
+trailer   = {kind = 2, once = true,  body = "the capsule trailer: STARK proof or local tag"}
+source    = {kind = 3, once = true,  body = "per file in path byte order: text path | u32 len | bytes"}
+test_file = {kind = 4, once = false, body = "text path | the file's bytes to the end"}
+inference = {kind = 5, once = false, body = "an engine inference record (engine.toml)"}
+events    = {kind = 6, once = true,  body = "a NEVL log holding first_seq..last_seq"}
