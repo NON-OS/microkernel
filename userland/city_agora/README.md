@@ -27,9 +27,27 @@ servers. `no_std` with `alloc`.
   - The bytes are checked as they grow with `nonos_eventlog::Checker`.
   - Only what the seals of the visited log prove is offered to be drawn.
 
+- `Agora`: what a city keeps of the Agora.
+  - It holds the peers heard from (at most `PEERS_MAX`), the visits made
+    and whether the owner lets others visit.
+  - `hello`, `visit` and `say` return frames to send.
+  - `on_message` handles one delivered message. It remembers greetings,
+    answers asks or refuses them as the owner decided, lays parts and asks
+    for the next run, and keeps refusals.
+  - A visit served, a visit completed and a message sent or heard become
+    `Note`s, records for the log of the city.
+- `nymwire`: the net.nym IPC wire as a city speaks it: the request header,
+  a reply read back, and `Joiner`, which puts batched records back into
+  whole messages across reads.
+
 Tests:
 - `tests/frames.rs`: every kind, the payload bound, the refusals, and
   addresses in hex.
+- `tests/agora.rs`: two cities over a mixnet that scrambles the order.
+  They greet. One visits the other and ends holding its log, proven by its
+  seals, and both record the visit. A message is recorded on both sides
+  under one digest. A closed city refuses.
+- `tests/nymwire.rs`: the IPC header, and records joined and dropped.
 - `tests/visit.rs`: logs rebuilt byte for byte from scrambled deliveries;
   an unsealed tail held but not drawn; closed logs, changed bytes and stray
   parts.
