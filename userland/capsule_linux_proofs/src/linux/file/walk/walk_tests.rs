@@ -40,7 +40,7 @@ fn random_path(s: &mut u64) -> Vec<u8> {
     for _ in 0..(xorshift(s) % 7) {
         p.extend_from_slice(NAMES[(xorshift(s) % NAMES.len() as u64) as usize]);
         p.push(b'/');
-        if xorshift(s) % 5 == 0 {
+        if xorshift(s).is_multiple_of(5) {
             p.push(b'/');
         }
     }
