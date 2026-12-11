@@ -62,7 +62,7 @@ arch_mods!("x86_64";
     x86_vnni_k4,
     x86_vnni_k4_sums,
     x86_vnni_q6,
-    x86_vnni_tile,
+    x86_vnni_q6_sums,
     x86_wide,
     x86_wide_k,
     x86_wide_q6,
@@ -79,6 +79,7 @@ pub(crate) mod plain_low;
 mod scalar;
 mod set;
 mod tiles;
+mod tiles_sums;
 
 pub use batch::{ActRow, BatchKind};
 

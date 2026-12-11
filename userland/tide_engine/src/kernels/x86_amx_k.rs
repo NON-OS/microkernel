@@ -75,7 +75,7 @@ pub(super) unsafe fn q4_k(
             for (j, group) in pair.iter().enumerate() {
                 let (h, l) =
                     if pair.len() == 2 { (&c4[2 * j], &c4[2 * j + 1]) } else { (&c2[0], &c2[1]) };
-                let quads = super::tiles::quads(packed, acts.len(), len, 2 * k + j, b);
+                let quads = super::tiles_sums::quads(packed, acts.len(), len, 2 * k + j, b);
                 fold_block(&mut acc[j], h, l, rows, group, b, quads);
             }
         }

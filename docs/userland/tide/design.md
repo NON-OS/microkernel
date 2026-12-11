@@ -123,12 +123,12 @@ a store it would read straight back.
 Without AMX, the VNNI class forms the K-quants' block sums sixteen
 activations to a register: the packed batch holds sixteen activations'
 four bytes side by side, so one broadcast weight dword meets all of them
-in one `vpdpbusd`. The nibbles of Q4_K are summed a sub-block at a time and
-then scaled, half the products of the tile unit hi and lo runs
-(`kernels::x86_vnni_k4`); Q6_K takes the runs of the AMX kernel, its signed hi
-run met as hi + 64 with 64 times the block sum of each activation taken back
-out (`kernels::x86_vnni_q6`). The AMX kernels' fold and store follow
-unchanged.
+in one `vpdpbusd`. Each sub-block of a row is summed and then multiplied
+by its scale, half the products of the tile unit hi and lo runs: Q4_K
+nibbles as they are (`kernels::x86_vnni_k4`), Q6_K values plus 32, the
+32 taken back out from the activations' sub-block sums, which the packed
+batch carries once (`kernels::tiles_sums`, `kernels::x86_vnni_q6`). The
+AMX kernels' fold and store follow unchanged.
 
 ## Sampling
 
