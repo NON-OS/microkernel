@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_exit, mk_ipc_recv_from, mk_uptime_ms, recv_ready, EXIT_ABSENT};
+use nonos_libc::{mk_exit, ipc_recv_from, mk_uptime_ms, recv_ready, EXIT_ABSENT};
 
 use super::dispatch::dispatch;
 use crate::drive::pass;
@@ -38,7 +38,7 @@ pub fn run(mut state: State) -> ! {
         }
         let wait = state.pace.inbox_wait_ms(now_ms());
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender_pid);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender_pid, None);
         // A receive that failed without waiting sleeps here, so the passes
         // below keep their pace even if the inbox is gone.
         let ready = recv_ready(n);

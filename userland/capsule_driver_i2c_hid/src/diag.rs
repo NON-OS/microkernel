@@ -20,5 +20,5 @@
 pub fn line(s: alloc::string::String) {
     let b = s.as_bytes();
     let len = b.len().min(256);
-    let _ = nonos_libc::mk_debug(b.as_ptr(), len);
+    let _ = nonos_libc::slice::bytes::debug_line(&b[..len]);
 }

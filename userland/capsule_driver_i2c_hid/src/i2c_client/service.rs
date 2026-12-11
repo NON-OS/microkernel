@@ -1,4 +1,4 @@
-use nonos_libc::{mk_idle_ms, mk_service_lookup};
+use nonos_libc::{mk_idle_ms, slice::service::service_lookup_into};
 
 // The kernel registers driver.i2c_pci0 when it spawns the controller driver,
 // which it does before this one, and drops it when that driver exits (no
@@ -20,7 +20,7 @@ fn lookup_once() -> Option<(u32, u32)> {
     let name = b"driver.i2c_pci0";
     let mut port = 0u32;
     let mut pid = 0u32;
-    let r = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let r = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (r >= 0 && port != 0 && pid != 0).then_some((port, pid))
 }
 
