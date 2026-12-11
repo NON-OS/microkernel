@@ -17,35 +17,12 @@
 """Kernel and capsule features added to the copy alone, each behind its gate
 in tools/nonos-dev-image."""
 
-import json
 import re
 import sys
 import tomllib
 
 from . import paths, tree
-
-
-def selftest_panic():
-    """The capsule_linux of the selftest image is built with selftest-panic, so
-    its boot shows the answer of the Terminal to a panic inside a box. Only
-    here, in the capsules.json of the copy, for this profile: the next build of
-    any other profile copies the file of the checkout back, and
-    scripts/check_copy_only_features.py fails any committed build that names
-    the feature."""
-    path = paths.TREE / "tools/nix/capsules.json"
-    path.write_text(json.dumps(panicking(json.loads(path.read_text())), indent=1) + "\n")
-    tree.commit()
-
-
-def panicking(entries):
-    """The entries of capsules.json with selftest-panic added to the
-    cargo_features of capsule_linux, keeping any it already has
-    (scripts/selftest_panic_fixture.py)."""
-    for e in entries:
-        if e["slug"] == "linux":
-            have = [f for f in e["cargo_features"].split(",") if f]
-            e["cargo_features"] = ",".join(have + ["selftest-panic"] * ("selftest-panic" not in have))
-    return entries
+from .catalogue import catalogue_add, with_cargo_feature
 
 
 def with_features(text, names):
@@ -74,14 +51,7 @@ def bringup_trace():
     the copy only; scripts/check_copy_only_features.py keeps the one of the
     capsule out of every committed build."""
     add_features(["nonos-bringup-trace"], "the trace")
-    path = paths.TREE / "tools/nix/capsules.json"
-    entries = json.loads(path.read_text())
-    for e in entries:
-        if e["slug"] == "acpi":
-            have = [f for f in e["cargo_features"].split(",") if f]
-            e["cargo_features"] = ",".join(have + ["bringup-trace"] * ("bringup-trace" not in have))
-    path.write_text(json.dumps(entries, indent=1) + "\n")
-    tree.commit()
+    catalogue_add(lambda entries: with_cargo_feature(entries, ("acpi",), "bringup-trace"))
 
 
 def cargo_features():

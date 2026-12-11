@@ -28,7 +28,7 @@ use super::result::{DrainResult, Frame};
 
 /// Take every message waiting, in order, and say what the frame loop must do.
 /// A close, minimise or maximise ends the drain there; the rest gather.
-/// `wm` is the WM's port, the window and the request id.
+/// `wm` is the WM port, the window and the request id.
 pub(in crate::runner) fn drain<A: App>(
     app: &mut A,
     drag_state: &mut DragState,
@@ -55,11 +55,15 @@ pub(in crate::runner) fn drain<A: App>(
                 out.restore = true;
                 continue;
             }
+            ControlOutcome::PlaceSelf(x, y, w, h) => {
+                out.place_self = Some((x, y, w, h));
+                continue;
+            }
             ControlOutcome::Handled => continue,
             ControlOutcome::NotControl => {}
         }
         // Routed input only: a frame any other process sent is not the user,
-        // and goes to the app's peer_frame, which drops it unless it asked.
+        // and goes to the peer_frame of the app, which drops it unless it asked.
         if !from_router(sender) {
             out.repaint |= app.peer_frame(sender, msg);
             continue;

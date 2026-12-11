@@ -29,6 +29,8 @@ def parser(description):
                          "lane run inside target/dev/tree, as tools/nonos-selftest does")
     ap.add_argument("--bringup-trace", action="store_true",
                     help="the bring-up trace: [BRINGUP] and the ACPI capsule's trace lines on serial")
+    ap.add_argument("--scene", action="store_true",
+                    help="scene lines from the Terminal place an app window exactly, for composed shots")
     ap.add_argument("--nsh", action="store_true",
                     help="nsh.front and nsh.attest in the kernel, and the devkit's throwaway records "
                          "and client files beside the copy")

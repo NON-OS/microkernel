@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two calls to the desktop shell, on its NDSH frame: the list, and a
-//! launch by label. A reply is a status word and then the body
-//! nonos_launch_proto reads; its readers refuse a malformed body whole.
+//! The calls to the desktop shell, on its NDSH frame: the list, a launch by
+//! label, and with scene-direct a scene request line. A reply is a status
+//! word and then the body nonos_launch_proto reads; its readers refuse a
+//! malformed body whole.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -32,22 +33,36 @@ use super::Room;
 // term/handed/ask.rs is.
 const NDSH: u32 = 0x4E44_5348;
 const E_PERM: i32 = -1;
+/// The scene op of desktop_shell, built with scene-direct there as here.
+#[cfg(feature = "scene-direct")]
+const OP_SCENE: u16 = 0x0017;
 
-/// The reply body after the status word, or why there is none.
+/// The body of the reply after the status word, or why there is none.
 fn call(op: u16, body: &[u8], room: usize) -> Result<Vec<u8>, &'static str> {
+    // A signed status: 0 is an answer, a negative one an errno and no body.
+    match answer(op, body, room)? {
+        (0, rest) => Ok(rest),
+        (E_PERM, _) => Err("the desktop shell answers only a Terminal window on its desktop"),
+        _ => Err("the desktop shell refused the request"),
+    }
+}
+
+/// The status word of the reply and the body after it.
+fn answer(op: u16, body: &[u8], room: usize) -> Result<(i32, Vec<u8>), &'static str> {
     let shell = lookup_service(b"desktop_shell").ok_or("the desktop shell is not running")?;
     let mut rx = vec![0u8; HDR_LEN + 4 + room];
     let n = call_payload(shell.port, NDSH, op, 1, body, &mut rx)
         .map_err(|_| "the desktop shell did not answer")?;
-    let reply = rx.get(HDR_LEN..n).ok_or("the desktop shell's answer was cut short")?;
+    let reply = rx.get(HDR_LEN..n).ok_or("the answer of the desktop shell was cut short")?;
     let (status, rest) =
-        reply.split_at_checked(4).ok_or("the desktop shell's answer was cut short")?;
-    // A signed status: 0 is an answer, a negative one an errno and no body.
-    match i32::from_le_bytes([status[0], status[1], status[2], status[3]]) {
-        0 => Ok(rest.to_vec()),
-        E_PERM => Err("the desktop shell answers only a Terminal window on its desktop"),
-        _ => Err("the desktop shell refused the request"),
-    }
+        reply.split_at_checked(4).ok_or("the answer of the desktop shell was cut short")?;
+    Ok((i32::from_le_bytes([status[0], status[1], status[2], status[3]]), rest.to_vec()))
+}
+
+/// Send one scene request line (OP_SCENE); the shell answers a status alone.
+#[cfg(feature = "scene-direct")]
+pub fn scene(line: &[u8]) -> Result<i32, &'static str> {
+    answer(OP_SCENE, line, 0).map(|(status, _)| status)
 }
 
 pub fn list() -> Result<Vec<Room>, &'static str> {

@@ -53,6 +53,8 @@ mod request_id;
 pub mod router_notice;
 pub mod says;
 pub mod scale;
+#[cfg(feature = "scene-direct")]
+pub mod scene;
 pub mod store_word;
 pub mod system_key;
 pub mod taskbar;

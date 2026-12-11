@@ -31,6 +31,11 @@ nonos-autorun-selftest = []
 # image turns it on, in its own copy of the tree; scripts/check_copy_only_features.py
 # fails any committed build that names it.
 agentproof-headless = []
+# The scene command, which sends its line to the desktop shell (OP_SCENE) to
+# place an app window for a composed screenshot. Only a development image
+# built with tools/nonos-dev-image --scene turns it on, in its own copy;
+# scripts/check_copy_only_features.py fails any committed build that names it.
+scene-direct = []
 # What only terminal_line_proofs reads (the route tables' name lists, the
 # last box report policy); never on in the capsule.
 line-proofs = []

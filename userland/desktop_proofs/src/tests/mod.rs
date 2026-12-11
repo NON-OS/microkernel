@@ -56,6 +56,7 @@ mod role_contrast_tests;
 mod round_fill_tests;
 mod round_stroke_tests;
 mod says_tests;
+mod scene_parse_tests;
 mod shadow_reach_tests;
 mod shell_scale_tests;
 mod store_word_tests;

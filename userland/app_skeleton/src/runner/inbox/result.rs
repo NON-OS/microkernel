@@ -28,17 +28,20 @@ pub(in crate::runner) struct DrainResult {
     pub maximize: bool,
     pub restore: bool,
     pub move_to: Option<(u32, u32)>,
-    /// A drag of the maximized window's title bar left full screen there
+    /// A drag of the title bar of the maximized window left full screen there
     /// (drag/unmaximize.rs); the last of the drain, nearest the pointer.
     pub unmaximize: Option<super::super::drag::Grip>,
     pub resize_to: Option<(u32, u32)>,
     /// A drag of the left or top edge: origin and size together.
     pub place: Option<nonos_toolkit::decorations::Placed>,
+    /// The desktop shell asked for the window at x, y, width, height
+    /// (control_frame.rs OP_PLACE_SELF); the last asked holds.
+    pub place_self: Option<(u32, u32, u32, u32)>,
     /// The WM said the window took (true) or lost (false) the keyboard.
     pub focused: Option<bool>,
 }
 
-/// The window's size, place and state, as one drain sees it.
+/// The window size, place and state, as one drain sees it.
 #[derive(Clone, Copy)]
 pub(in crate::runner) struct Frame {
     pub width: u32,

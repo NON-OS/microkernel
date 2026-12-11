@@ -26,6 +26,11 @@ pub(super) fn exec(state: &mut State, args: &[&[u8]]) -> Outcome {
     if args.is_empty() {
         return Outcome::Repaint;
     }
+    #[cfg(feature = "scene-direct")]
+    if args[0] == b"scene" {
+        builtin::scene::run(state, &args[1..]);
+        return Outcome::Repaint;
+    }
     match route(args[0]) {
         Some(Shell::Nox) => return builtin::nox::dispatch(state, &args[1..]),
         Some(Shell::Info(cmd)) => exec_info::run(state, cmd, args),

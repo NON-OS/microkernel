@@ -50,6 +50,8 @@ pub mod proc_table;
 pub mod ps;
 pub mod qwen;
 pub mod receipt;
+#[cfg(feature = "scene-direct")]
+pub mod scene;
 pub mod service;
 pub mod theme;
 pub mod tool;

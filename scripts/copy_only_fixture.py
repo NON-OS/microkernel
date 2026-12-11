@@ -27,7 +27,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 FILES = ["tools/nix/capsules.json", "userland/capsule_linux/Cargo.toml", "tools/nonos-dev-image",
          "userland/capsule_linux/Capsule.mk", "userland/capsule_terminal/Cargo.toml",
-         "userland/capsule_acpi/Cargo.toml", "userland/capsule_acpi/Capsule.mk"]
+         "userland/capsule_acpi/Cargo.toml", "userland/capsule_acpi/Capsule.mk",
+         "userland/capsule_desktop_shell/Cargo.toml"]
 
 
 def tree(tmp: Path) -> Path:
@@ -67,11 +68,17 @@ MUTANTS = {
     "trace default": lambda t: edit(t, "userland/capsule_acpi/Cargo.toml", "[features]\n",
                                     '[features]\ndefault = ["bringup-trace"]\n'),
     "trace ungated": lambda t: edit(t, "tools/nonos-dev-image", "if a.bringup_trace:", "if 1:"),
+    "scene capsules.json": lambda t: json_on(t, "desktop-shell", "scene-direct"),
+    "scene terminal default": lambda t: edit(t, "userland/capsule_terminal/Cargo.toml", "[features]\n",
+                                             '[features]\ndefault = ["scene-direct"]\n'),
+    "scene shell default": lambda t: edit(t, "userland/capsule_desktop_shell/Cargo.toml", "default = []",
+                                          'default = ["scene-direct"]'),
+    "scene ungated": lambda t: edit(t, "tools/nonos-dev-image", "if a.scene:", "if 1:"),
 }
 
 
 def keeps_features() -> bool:
-    """The selftest copy adds selftest-panic to capsule_linux's cargo_features
+    """The selftest copy adds selftest-panic to capsule_linux cargo_features
     and drops none it has: a release feature, or one another row gave it."""
     loader = SourceFileLoader("nonos_dev_image", str(ROOT / "tools/nonos-dev-image"))
     tool = module_from_spec(spec_from_loader(loader.name, loader))

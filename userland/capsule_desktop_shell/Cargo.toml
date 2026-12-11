@@ -20,6 +20,12 @@ shell-frametime = []
 # drawn, registered with the window manager or listening, and windows size and
 # place against the whole height below the menu bar. Capsule.mk turns it on.
 desktop-dock = []
+# A scene line from a Terminal window (OP_SCENE) asks an app to place its own
+# window to an exact rectangle (OP_PLACE_SELF), for a composed screenshot. Only
+# a development image built with tools/nonos-dev-image --scene turns it on, in
+# its own copy; scripts/check_copy_only_features.py fails any committed build
+# that names it.
+scene-direct = []
 
 [dependencies]
 # The tone the alert and the startup chime ask the audio service for, and the

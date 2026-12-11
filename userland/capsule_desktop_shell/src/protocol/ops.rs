@@ -50,3 +50,9 @@ pub const OP_LINUX_WINDOW: u16 = 0x0013;
 /// From the Marketplace only: ask the person to trust a developer key, and
 /// on a click on Trust hand it to the market (server/handlers/trust_key).
 pub const OP_ASK_TRUST_KEY: u16 = 0x0016;
+/// From a Terminal window only, on a development image built with
+/// scene-direct: one scene request line, an app window placed to an exact
+/// rectangle (scene.rs). 0x0014 and 0x0015 are the launch ops of
+/// nonos_launch_proto on this same endpoint, and 0x0016 is OP_ASK_TRUST_KEY.
+#[cfg(feature = "scene-direct")]
+pub const OP_SCENE: u16 = 0x0017;

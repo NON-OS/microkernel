@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The proofs of app_skeleton's runner pieces and of the desk built from
+//! The proofs of the runner pieces of app_skeleton and of the desk built from
 //! them, one level under `runner`, whose items they reach.
 
+mod control_frame_tests;
 mod delivery_tests;
 mod drag_tests;
 mod finish_band_tests;
