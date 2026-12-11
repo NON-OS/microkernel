@@ -15,6 +15,7 @@ abstract contract BondExit is BondState {
         Machine storage m = _machine(machineId);
         if (m.status != Status.Active) revert NotActive(machineId);
         _withinCap(amount);
+        _touch(machineId);
         _harvest(m);
         m.bond += amount;
         totalBonded += amount;
@@ -40,6 +41,7 @@ abstract contract BondExit is BondState {
         Machine storage m = _machine(machineId);
         if (msg.sender != m.owner) revert NotOwner();
         if (m.status != Status.Active) revert NotActive(machineId);
+        _touch(machineId);
         _harvest(m);
         _weighOut(machineId, m);
         m.status = Status.Exiting;
@@ -56,6 +58,8 @@ abstract contract BondExit is BondState {
         if (m.status != Status.Exiting) revert NotActive(machineId);
         if (block.timestamp < m.exitAt) revert ExitPending(m.exitAt);
         if (m.locked != 0) revert StillLocked(m.locked);
+        if (owing[machineId] != 0) revert StillOwed(machineId);
+        _touch(machineId);
         uint256 amount = m.bond;
         m.bond = 0;
         m.status = Status.Closed;

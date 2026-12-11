@@ -77,6 +77,9 @@ contract BondEventsTest is BondFixture {
         losers[0] = g.machineId;
         address[] memory winners = new address[](1);
         winners[0] = makeAddr("winner");
+        nextEpoch();
+        vm.prank(juryAddr);
+        bond.seat(g.machineId, 100 ether);
         vm.expectEmit(address(bond));
         emit B.Forfeited(g.machineId, 100 ether);
         vm.expectEmit(address(bond));

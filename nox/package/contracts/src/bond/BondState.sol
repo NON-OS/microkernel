@@ -44,6 +44,19 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     mapping(bytes32 => uint256) public warming;
     mapping(bytes32 => uint64) public warmAt;
     DrawTree.Tree internal tree;
+    /// Each machine as it stood when the current epoch began, for the jury
+    /// draw (review J1): free bond in bits 0..95, the seats reserved on it
+    /// in this epoch in 96..191, the epoch tag (its number plus one) in
+    /// 192..223 and the status in 224..231. Written before any change of the
+    /// status, bond, locks or owing of the machine in a later epoch.
+    mapping(bytes32 => uint256) internal start;
+    /// Seat bond a machine still owes: the part of a jury seat its free bond
+    /// could not lock when it was seated (bits 0..95), and the part of a
+    /// forfeited seat not yet taken (debt, bits 96..191).
+    mapping(bytes32 => uint256) public owing;
+
+    uint256 internal constant AMOUNT_MAX = 2 ** 96 - 1;
+    uint256 internal constant TAG_MAX = 2 ** 32 - 1;
 
     constructor(
         IERC20 nox_,
@@ -66,9 +79,77 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
         }
     }
 
-    /// @dev The settlement, the jury, or a client fixed at construction.
+    /// @dev The settlement or a client fixed at construction. The jury holds
+    /// seats through seat and unseat, not lock and unlock (review J1).
     function _locker(address who) internal view returns (bool) {
-        return who == settlement || who == jury || isClient[who];
+        return who == settlement || isClient[who];
+    }
+
+    /// @dev Who may slash after a lost jury: a locker or the jury.
+    function _slasher(address who) internal view returns (bool) {
+        return _locker(who) || who == jury;
+    }
+
+    function _tag() internal view returns (uint256) {
+        return block.number / DrawTree.EPOCH_BLOCKS + 1;
+    }
+
+    function _seatOwed(bytes32 machineId) internal view returns (uint256) {
+        return owing[machineId] & AMOUNT_MAX;
+    }
+
+    function _seatDebt(bytes32 machineId) internal view returns (uint256) {
+        return (owing[machineId] >> 96) & AMOUNT_MAX;
+    }
+
+    function _setOwing(bytes32 machineId, uint256 owed, uint256 debt) internal {
+        if (owed > AMOUNT_MAX || debt > AMOUNT_MAX) revert AmountOutOfRange();
+        owing[machineId] = owed | (debt << 96);
+    }
+
+    /// @dev Bond neither locked nor owed to a seat.
+    function _freeNow(bytes32 machineId) internal view returns (uint256) {
+        Machine storage m = machines[machineId];
+        uint256 held = m.locked + _seatOwed(machineId) + _seatDebt(machineId);
+        return held >= m.bond ? 0 : m.bond - held;
+    }
+
+    /// @dev Records the machine as it stands, once per epoch, before it changes.
+    function _touch(bytes32 machineId) internal {
+        uint256 w = start[machineId];
+        uint256 t = _tag();
+        if ((w >> 192) & TAG_MAX < t) {
+            uint256 free = _freeNow(machineId);
+            if (free > AMOUNT_MAX) revert AmountOutOfRange();
+            start[machineId] = free | (t << 192) | (uint256(machines[machineId].status) << 224);
+        }
+    }
+
+    /// @dev The machine may take a seat of `seat` in this epoch: active when
+    /// the epoch began, on a release that counts now, with free bond at the
+    /// epoch start covering the seats reserved on it in this epoch and this.
+    function _drawable(bytes32 machineId, uint256 seat) internal view returns (bool) {
+        uint256 w = start[machineId];
+        Machine storage m = machines[machineId];
+        uint256 status = uint256(m.status);
+        uint256 free = _freeNow(machineId);
+        uint256 seated = 0;
+        if ((w >> 192) & TAG_MAX >= _tag()) {
+            status = (w >> 224) & 255;
+            free = w & AMOUNT_MAX;
+            seated = (w >> 96) & AMOUNT_MAX;
+        }
+        if (status != uint256(Status.Active) || !_live(m.release)) return false;
+        return free >= seated + seat;
+    }
+
+    /// @dev Counts a seat taken in this epoch against the start bond.
+    function _reserve(bytes32 machineId, uint256 seat) internal {
+        _touch(machineId);
+        uint256 w = start[machineId];
+        uint256 seated = ((w >> 96) & AMOUNT_MAX) + seat;
+        if (seated > AMOUNT_MAX) revert AmountOutOfRange();
+        start[machineId] = (w & ~(AMOUNT_MAX << 96)) | (seated << 96);
     }
 
     function _machine(bytes32 machineId) internal view returns (Machine storage m) {
@@ -113,6 +194,43 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
         tree.sub(m.slot, m.bond - warming[machineId]);
         totalActiveBond -= m.bond;
         warming[machineId] = 0;
+    }
+
+    /// @dev Takes `amount` out of the bond of an active or exiting machine,
+    /// with the draw, warming and reward accounting a smaller bond needs.
+    function _cut(bytes32 machineId, uint256 amount) internal {
+        Machine storage m = machines[machineId];
+        _harvest(m);
+        if (m.status == Status.Active) {
+            uint256 w = warming[machineId];
+            uint256 cold = amount < w ? amount : w;
+            warming[machineId] = w - cold;
+            tree.sub(m.slot, amount - cold);
+            totalActiveBond -= amount;
+        }
+        m.bond -= amount;
+        totalBonded -= amount;
+        _rebase(m);
+        emit Forfeited(machineId, amount);
+        emit BondChanged(machineId, m.bond, m.locked);
+    }
+
+    /// @dev Free bond pays first what the machine owes its seats, into the
+    /// seat locks, then its debt from forfeited seats, which is taken and
+    /// returned (review J1). Nothing for a slashed or closed machine.
+    function _settle(bytes32 machineId) internal returns (uint256 taken) {
+        Machine storage m = machines[machineId];
+        if (m.status != Status.Active && m.status != Status.Exiting) return 0;
+        uint256 owed = _seatOwed(machineId);
+        uint256 debt = _seatDebt(machineId);
+        if (owed == 0 && debt == 0) return 0;
+        _touch(machineId);
+        uint256 raw = m.bond > m.locked ? m.bond - m.locked : 0;
+        uint256 paid = owed < raw ? owed : raw;
+        taken = debt < raw - paid ? debt : raw - paid;
+        _setOwing(machineId, owed - paid, debt - taken);
+        m.locked += paid;
+        if (taken != 0) _cut(machineId, taken);
     }
 
     function _distribute(uint256 amount) internal {

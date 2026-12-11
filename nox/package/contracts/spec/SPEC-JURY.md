@@ -9,15 +9,20 @@ deposits and the credit they become.
 
 - `open(subjectKind, subjectId, exclude)`: at most 9 exclusions; `juryId =
   keccak256(JURY_TAG, chainid, jury, subjectKind, subjectId, 0)` must be
-  new; `drawBlock = block.number + DRAW_DELAY`.
-- `draw`: anyone, once `block.number > drawBlock`. If the hash of that block is
-  no longer readable, `drawBlock` moves to `block.number + DRAW_DELAY` and
-  nothing else happens. Otherwise the seat is `seatLock()` and, for up to
-  64 tries, `keccak256(seed, t) % drawWeight` picks a machine by warmed
-  bond weight, where `seed = keccak256(blockhash, juryId, round)`; an
-  excluded, already seated, ineligible or under-bonded machine is skipped,
-  and the seat of each seated juror is locked. With fewer than 5 seated, the
-  seats are released and the panel fails at once.
+  new; `drawBlock = block.number + DRAW_DELAY`, or the same delay into the
+  next bond epoch (7,200 blocks) when the current one ends first. The
+  panel joins the draw queue; a redraw or an appeal joins it again.
+- `draw`: anyone, for the panel at the head of the queue (`NotFirst`
+  otherwise), once `block.number > drawBlock`. Outside the epoch of the
+  draw block, or once that hash is no longer readable, `drawBlock` moves
+  forward and nothing else happens. Otherwise the seat is `seatLock()`
+  and, for up to 64 tries, `keccak256(seed, t) % drawWeight` picks a
+  machine by warmed bond weight as it stood when the epoch began, where
+  `seed = keccak256(blockhash, juryId, round)`; an excluded, already
+  seated or not `drawable` machine is skipped, and each juror is seated
+  through `bond.seat`. Nothing done once the seed is public moves the
+  seats (review J1). The head of the queue moves on; with fewer than 5
+  seated, the seats are released and the panel fails at once.
 
 ## Votes
 

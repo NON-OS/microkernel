@@ -46,5 +46,23 @@
     "offset": 0,
     "slot": 7,
     "type": "uint256"
+  },
+  {
+    "label": "queued",
+    "offset": 0,
+    "slot": 8,
+    "type": "mapping(uint256 => bytes32)"
+  },
+  {
+    "label": "queueHead",
+    "offset": 0,
+    "slot": 9,
+    "type": "uint256"
+  },
+  {
+    "label": "queueTail",
+    "offset": 0,
+    "slot": 10,
+    "type": "uint256"
   }
 ]

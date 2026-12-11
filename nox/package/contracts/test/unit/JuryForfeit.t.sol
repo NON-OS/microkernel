@@ -48,14 +48,14 @@ contract JuryForfeitTest is WorkFixture {
             assertEq(uint8(_juror(i).status), uint8(INoxMachineBondTypes.Status.Active));
             assertEq(_juror(i).locked, 0);
         }
-        assertEq(bond.drawWeight(), weight - 2 * seat);
+        assertEq(liveWeight(), weight - 2 * seat);
         assertEq(bond.totalBonded(), bonded - 2 * seat);
     }
 
     function test_aUnanimousPanelForfeitsNothing() public {
         judge(juryId, [uint256(1), 1, 1, 1, 1]);
         assertEq(bond.totalBonded(), bonded);
-        assertEq(bond.drawWeight(), weight);
+        assertEq(liveWeight(), weight);
     }
 
     function test_tooFewRevealsChargesTheSilentAndRedraws() public {

@@ -5,6 +5,7 @@ pragma solidity 0.8.31;
 import {Test} from "forge-std/Test.sol";
 import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
 import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
+import {DrawTree} from "../../src/lib/DrawTree.sol";
 import {Ids} from "../../src/lib/Ids.sol";
 import {Statements} from "../../src/lib/Statements.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
@@ -44,6 +45,21 @@ abstract contract BondFixture is Test, StatementSigner {
         bytes32 selectHash = sha256(QuoteBuilder.selection());
         vm.prank(timelock);
         release = bond.publishRelease(selectHash, DIGEST, keccak256("manifest"));
+    }
+
+    /// @dev Into the next bond epoch, where the jury draw sees every bond
+    /// change made before (review J1).
+    function nextEpoch() internal {
+        vm.roll((block.number / DrawTree.EPOCH_BLOCKS + 1) * DrawTree.EPOCH_BLOCKS + 10);
+    }
+
+    /// @dev The draw weight the next epoch will read: every bond change made
+    /// so far. The block number is put back.
+    function liveWeight() internal returns (uint256 w) {
+        uint256 b = vm.getBlockNumber();
+        vm.roll(b + DrawTree.EPOCH_BLOCKS);
+        w = bond.drawWeight();
+        vm.roll(b);
     }
 
     function clock() internal virtual {

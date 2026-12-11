@@ -29,11 +29,12 @@ abstract contract JuryAppeal is JurySeats {
         Panel storage a = panels[appealId];
         (a.subjectKind, a.subjectId, a.round) = (p.subjectKind, p.subjectId, ROUND_APPEAL);
         a.state = PanelState.Open;
-        a.drawBlock = uint64(block.number) + DRAW_DELAY;
+        a.drawBlock = _drawBlock();
         a.exclude = p.exclude;
         for (uint256 i; i < SIZE; ++i) {
             a.exclude.push(p.jurors[i]);
         }
+        _enqueue(appealId);
         NoxFlow.pull(nox, msg.sender, deposit);
         emit Appealed(juryId, appealId, msg.sender, deposit);
         emit JuryOpened(appealId, a.subjectKind, a.subjectId, a.drawBlock);

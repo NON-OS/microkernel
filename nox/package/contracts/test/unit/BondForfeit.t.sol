@@ -21,19 +21,49 @@ contract BondForfeitTest is WorkFixture {
     }
 
     /// A forfeit takes bond still warming first, so the draw tree never
-    /// loses weight it was not given.
+    /// loses weight it was not given. The seat is taken from what it locked.
     function test_aForfeitTakesWarmingBondFirst() public {
         bytes32 id = city[0].machineId;
         mint(address(this), 50 ether);
         nox.approve(address(bond), 50 ether);
         bond.topUpBond(id, 50 ether);
         uint256 weight = bond.drawWeight();
+        vm.prank(address(jury));
+        bond.seat(id, 80 ether);
         bytes32[] memory losers = new bytes32[](1);
         losers[0] = id;
         vm.prank(address(jury));
         assertEq(bond.forfeit(losers, 80 ether, new address[](0)), 80 ether);
         assertEq(bond.warming(id), 0);
+        assertEq(bond.drawWeight(), weight, "the draw reads the epoch start");
+        nextEpoch();
         assertEq(bond.drawWeight(), weight - 30 ether);
+    }
+
+    /// A seat the free bond cannot cover is owed; forfeiting it leaves debt,
+    /// taken from the next bond that frees (review J1).
+    function test_aSeatOwedBecomesDebtAndIsTakenWhenBondFrees() public {
+        bytes32 id = city[0].machineId;
+        uint256 free = bond.freeBond(id);
+        vm.prank(address(work));
+        bond.lock(id, free);
+        vm.prank(address(jury));
+        bond.seat(id, 80 ether);
+        (uint256 owed,) = bond.owingOf(id);
+        assertEq(owed, 80 ether);
+        bytes32[] memory losers = new bytes32[](1);
+        losers[0] = id;
+        vm.prank(address(jury));
+        assertEq(bond.forfeit(losers, 80 ether, new address[](0)), 0);
+        (uint256 owed2, uint256 debt) = bond.owingOf(id);
+        assertEq(owed2, 0);
+        assertEq(debt, 80 ether);
+        uint256 before = bond.machineOf(id).bond;
+        vm.prank(address(work));
+        bond.unlock(id, free);
+        (, debt) = bond.owingOf(id);
+        assertEq(debt, 0);
+        assertEq(bond.machineOf(id).bond, before - 80 ether);
     }
 
     /// A slashed juror has nothing left to forfeit, and charging it is a

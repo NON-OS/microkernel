@@ -57,6 +57,11 @@ interface INoxMachineBond is INoxMachineBondTypes {
 
     function lock(bytes32 machineId, uint256 amount) external;
     function unlock(bytes32 machineId, uint256 amount) external;
+    function seat(bytes32 machineId, uint256 amount) external;
+    function unseat(bytes32 machineId, uint256 amount) external;
+    function settleOwing(bytes32 machineId) external;
+    function drawable(bytes32 machineId, uint256 amount) external view returns (bool);
+    function owingOf(bytes32 machineId) external view returns (uint256 owed, uint256 debt);
     function slashFor(bytes32 machineId, address prover) external returns (uint256 amount);
 
     function machineOf(bytes32 machineId) external view returns (Machine memory);

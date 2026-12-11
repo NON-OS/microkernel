@@ -22,6 +22,9 @@ abstract contract JuryState is INoxJury {
     /// An appeal deposits this many seat locks.
     uint256 public constant APPEAL_SEATS = 5;
     uint8 internal constant ROUND_APPEAL = 2;
+    /// The bond epoch (DrawTree.EPOCH_BLOCKS): a panel is drawn in the epoch
+    /// of its draw block, on the bond as it stood when that epoch began.
+    uint256 internal constant EPOCH_BLOCKS = 7200;
 
     INoxMachineBond public immutable bond;
     address public immutable settlement;
@@ -40,6 +43,11 @@ abstract contract JuryState is INoxJury {
     /// NOX held as appeal deposits, and owed as credit (I21).
     uint256 public held;
     uint256 public totalCredit;
+    /// Panels waiting for a draw, in the order they opened (review J1):
+    /// only the one at the head may be drawn.
+    mapping(uint256 => bytes32) public queued;
+    uint256 public queueHead;
+    uint256 public queueTail;
 
     constructor(INoxMachineBond bond_, address settlement_, address[] memory clients_) {
         if (bond_.jury() != address(this) || bond_.settlement() != settlement_) revert NotPaired();
@@ -85,12 +93,27 @@ abstract contract JuryState is INoxJury {
 
     function _unseat(Panel storage p) internal {
         for (uint256 i; i < p.seated; ++i) {
-            bond.unlock(p.jurors[i], p.seat);
+            bond.unseat(p.jurors[i], p.seat);
         }
     }
 
-    /// @dev Clears a panel's settled seats and votes so round 1 starts empty.
-    function _reopen(Panel storage p) internal {
+    function _enqueue(bytes32 juryId) internal {
+        queued[queueTail++] = juryId;
+    }
+
+    /// @dev A draw block DRAW_DELAY ahead, inside the current epoch, or the
+    /// same delay into the next epoch when the current one ends first.
+    function _drawBlock() internal view returns (uint64) {
+        uint256 b = block.number + DRAW_DELAY;
+        if (b / EPOCH_BLOCKS != block.number / EPOCH_BLOCKS) {
+            b = (block.number / EPOCH_BLOCKS + 1) * EPOCH_BLOCKS + DRAW_DELAY;
+        }
+        return uint64(b);
+    }
+
+    /// @dev Clears the settled seats and votes of a panel so round 1 starts
+    /// empty, and queues it for a new draw.
+    function _reopen(bytes32 juryId, Panel storage p) internal {
         delete p.jurors;
         delete p.commits;
         delete p.votes;
@@ -98,6 +121,7 @@ abstract contract JuryState is INoxJury {
         p.revealed = 0;
         p.round = 1;
         p.state = PanelState.Open;
-        p.drawBlock = uint64(block.number) + DRAW_DELAY;
+        p.drawBlock = _drawBlock();
+        _enqueue(juryId);
     }
 }

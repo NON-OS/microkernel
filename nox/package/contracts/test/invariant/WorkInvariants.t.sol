@@ -55,7 +55,7 @@ contract WorkInvariants is WorkFixture {
     /// I1, I8, I11: the bond holds every bond and credit, no machine has
     /// more locked than bonded, and the draw weight is the active bond
     /// less what is still warming (I19).
-    function invariant_bondSolvencyAndLocks() public view {
+    function invariant_bondSolvencyAndLocks() public {
         uint256 bonds;
         for (uint256 i; i < city.length; ++i) {
             INoxMachineBondTypes.Machine memory m = bond.machineOf(city[i].machineId);
@@ -68,6 +68,6 @@ contract WorkInvariants is WorkFixture {
         for (uint256 i; i < city.length; ++i) {
             still += bond.warming(city[i].machineId);
         }
-        assertEq(bond.drawWeight() + still, bond.totalActiveBond());
+        assertEq(liveWeight() + still, bond.totalActiveBond());
     }
 }

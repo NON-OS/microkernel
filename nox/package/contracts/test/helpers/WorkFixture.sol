@@ -100,6 +100,7 @@ abstract contract WorkFixture is BondFixture, JuryDriver {
         for (uint256 i = from; i < city.length; ++i) {
             bond.warm(city[i].machineId);
         }
+        nextEpoch();
     }
 
     function drivenJury() internal view override returns (INoxJury) {

@@ -116,4 +116,7 @@ interface INoxMachineBondTypes {
     error NotLying();
     error NothingToSlash(bytes32 machineId);
     error NothingToWithdraw();
+    error AmountOutOfRange();
+    error NotDrawable(bytes32 machineId);
+    error StillOwed(bytes32 machineId);
 }

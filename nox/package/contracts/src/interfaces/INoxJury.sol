@@ -66,6 +66,7 @@ interface INoxJury {
     event SeatsForfeited(bytes32 indexed juryId, bytes32[] jurors, uint256 taken);
 
     error NotSettlement();
+    error NotFirst();
     error NotPaired();
     error UnknownJury(bytes32 juryId);
     error WrongState();

@@ -20,6 +20,7 @@ contract BondRegisterTest is BondFixture {
         bond.sample(0);
         vm.warp(vm.getBlockTimestamp() + bond.WARMUP());
         bond.warm(g.machineId);
+        nextEpoch();
         assertEq(bond.sample(0), g.machineId);
         assertEq(nox.balanceOf(address(bond)), MIN_BOND);
     }
