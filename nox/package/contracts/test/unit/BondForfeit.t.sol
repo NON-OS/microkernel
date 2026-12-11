@@ -24,9 +24,7 @@ contract BondForfeitTest is WorkFixture {
     /// loses weight it was not given. The seat is taken from what it locked.
     function test_aForfeitTakesWarmingBondFirst() public {
         bytes32 id = city[0].machineId;
-        mint(address(this), 50 ether);
-        nox.approve(address(bond), 50 ether);
-        bond.topUpBond(id, 50 ether);
+        topUp(city[0], 50 ether);
         uint256 weight = bond.drawWeight();
         vm.prank(address(jury));
         bond.seat(id, 80 ether);

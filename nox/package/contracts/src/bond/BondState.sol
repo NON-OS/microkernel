@@ -193,7 +193,8 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     /// seat. Adding more restarts the wait for all of it still warming.
     function _weighIn(bytes32 machineId, uint256 amount) internal {
         totalActiveBond += amount;
-        uint256 w = warming[machineId] + amount;
+        // Bond whose warmup has passed is warmed first: new bond never delays it.
+        uint256 w = (block.timestamp >= warmAt[machineId] ? 0 : warming[machineId]) + amount;
         uint64 at = uint64(block.timestamp) + WARMUP;
         (warming[machineId], warmAt[machineId]) = (w, at);
         emit Warming(machineId, w, at);

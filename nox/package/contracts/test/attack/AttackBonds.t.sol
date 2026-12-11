@@ -64,9 +64,7 @@ contract AttackBondsTest is WorkFixture {
 
     function test_attack_aTopUpJustBeforeTheDrawAddsNoOdds() public {
         uint256 weight = bond.drawWeight();
-        mint(address(this), WHALE);
-        nox.approve(address(bond), WHALE);
-        bond.topUpBond(city[0].machineId, WHALE);
+        topUp(city[0], WHALE);
         assertEq(bond.drawWeight(), weight);
         assertEq(bond.warming(city[0].machineId), WHALE);
     }

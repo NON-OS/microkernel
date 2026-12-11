@@ -50,12 +50,14 @@ contract BondEventsTest is BondFixture {
 
     function test_aTopUpWarmsAndLocksAreLogged() public {
         register(g, MIN_BOND);
-        mint(address(this), 500 ether);
+        mint(g.owner, 500 ether);
+        vm.prank(g.owner);
         nox.approve(address(bond), 500 ether);
         vm.expectEmit(address(bond));
         emit B.Warming(g.machineId, MIN_BOND + 500 ether, _at(bond.WARMUP()));
         vm.expectEmit(address(bond));
         emit B.BondChanged(g.machineId, MIN_BOND + 500 ether, 0);
+        vm.prank(g.owner);
         bond.topUpBond(g.machineId, 500 ether);
         vm.warp(_at(bond.WARMUP()));
         vm.expectEmit(address(bond));

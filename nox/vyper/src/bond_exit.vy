@@ -38,15 +38,19 @@ event CreditWithdrawn:
 @nonreentrant
 def topUpBond(machineId: bytes32, amount: uint256):
     """
-    @notice Adds `amount` of NOX, pulled from the caller, to an active
-            the bond of the machine after harvesting its pending share to the owner.
-            The added bond weighs in the draw only after WARMUP.
+    @notice Adds `amount` of NOX, pulled from the caller, to the bond of an
+            active machine after harvesting its pending share to the owner.
+            The added bond weighs in the draw only after WARMUP. Only the
+            owner or the operator may add: a top up restarts the warmup of
+            bond still warming, which no stranger may do to a machine.
     @param machineId The machine whose bond grows.
     @param amount The amount pulled from the caller.
-    @dev Reverts if the machine is unknown or not active, if the total
-         bonded would exceed the cap, or if the contract is insolvent.
+    @dev Reverts if the machine is unknown or not active, if the caller is
+         neither its owner nor its operator, if the total bonded would
+         exceed the cap, or if the contract is insolvent.
     """
     m: bond_state.Machine = bond_state._machine(machineId)
+    self._r_not_owner(msg.sender == m.owner or msg.sender == m.operator)
     self._r_not_active(m.status == bond_state.ACTIVE)
     bond_state._within_cap(amount)
     assert bond_state._solvent(nox_flow.nox.address), "insolvent"

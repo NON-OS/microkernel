@@ -37,9 +37,7 @@ contract MarketFeedFixtureTest is WorkFixture, MarketFeedEvents {
         funded(buyer, 10_000 ether);
         funded(poster, 10_000 ether);
         (Rig memory honest, Rig memory liar) = (city[12], city[13]);
-        mint(address(this), 0.5 ether);
-        nox.approve(address(bond), 0.5 ether);
-        bond.topUpBond(honest.machineId, 0.5 ether);
+        topUp(honest, 0.5 ether);
         bytes32 id = listed(honest, listing(1, 1, 20 ether, makeAddr("payout"), bytes32(0)));
         vm.prank(buyer);
         work.buy(id, 20 ether);

@@ -57,11 +57,7 @@ contract AttackDrawGrindTest is WorkFixture {
     function test_attack_bondAddedAfterTheSeedChangesNoSeat() public {
         bytes32 honest = _honest();
         vm.roll(uint256(seedBlock) + 1);
-        address whale = funded(makeAddr("whale"), 200 * MIN_BOND);
-        vm.startPrank(whale);
-        nox.approve(address(bond), type(uint256).max);
-        bond.topUpBond(city[0].machineId, 100 * MIN_BOND);
-        vm.stopPrank();
+        topUp(city[0], 100 * MIN_BOND);
         registered(50 * MIN_BOND);
         jury.draw(juryId);
         assertEq(keccak256(abi.encode(jury.panelOf(juryId).jurors)), honest, "the same five");
