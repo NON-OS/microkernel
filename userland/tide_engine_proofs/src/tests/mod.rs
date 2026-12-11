@@ -55,6 +55,7 @@ mod records;
 mod rope;
 mod sampler;
 mod sampler_spec;
+mod self_draft;
 mod service;
 mod service_owner;
 mod service_refusals;

@@ -26,6 +26,7 @@ mod model_refs;
 mod ranges;
 mod refs;
 mod rotary;
+mod skip;
 mod store;
 
 pub use arch::{Arch, Experts, RopeStyle};
@@ -35,4 +36,5 @@ pub use model_refs::ModelRefs;
 pub use ranges::ranges;
 pub use refs::TensorRef;
 pub use rotary::{angle as rotary_angle, Yarn};
+pub use skip::{self_draft_sha256, skipping, SkipError};
 pub use store::{Resident, Store};
