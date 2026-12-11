@@ -16,6 +16,7 @@
 
 mod app_orchestrator;
 mod apps;
+mod apps_work;
 mod apps_tools;
 mod boot;
 mod core;

@@ -110,7 +110,7 @@ A plain `make` on a tree where a capsule the profile ships has no certificate, m
 
 ## 5. The spawn-plan entry
 
-`spawn_hello` starts hello at boot when its feature is on, and does nothing without it (`src/userspace/init/spawn_plan/apps.rs:79-85`, `spawn_hello`). It is one call in the spawn plan `spawn` (`src/userspace/init/spawn_plan/apps.rs:17-33`, `spawn`).
+`spawn_hello` starts hello at boot when its feature is on, and does nothing without it (`src/userspace/init/spawn_plan/apps.rs:74-80`, `spawn_hello`). It is one call in the spawn plan `spawn` (`src/userspace/init/spawn_plan/apps.rs:17-28`, `spawn`).
 
 - `capsule` skips an app turned off at first-boot setup (`src/userspace/init/spawn_plan/boot.rs:20-31`, `capsule_off`). Only the names `capsule_off` lists can be turned off, so a new app always starts unless it is given a switch (`src/userspace/init/app_choice/names.rs:24-36`, `capsule_off`).
 - The serial log then shows `[APP-HELLO] capsule spawned`, or the reason the gate refused it (`src/userspace/init/capsule_boot/run.rs:21-33`, `boot_log`).
