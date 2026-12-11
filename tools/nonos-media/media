@@ -62,10 +62,10 @@ def do_capture(a):
         print(f"media: {free} GB free at the take folder; a capture needs {FREE_GB} GB")
         return 2
     command = (f"tools/nonos-media/media capture --image {a.image} --scene {a.scene} --raster {a.raster} "
-               f"--machine {a.machine} --out {a.out}")
+               f"--machine {a.machine}{' --companion' if a.companion else ''} --out {a.out}")
     values = dict(v.split("=", 1) for v in a.set)
     ok = capture.take(a.image, steps_of(a.scene, values), a.out, a.raster, a.qemu_arg, a.scene, command,
-                      a.machine)
+                      a.machine, a.companion)
     print(f"media: capture {'kept' if ok else 'FAILED'}: {(Path(a.out) / 'take.json').read_text()}")
     return 0 if ok else 1
 
@@ -183,6 +183,8 @@ def main():
     c.add_argument("--out", required=True)
     c.add_argument("--qemu-arg", action="append", default=[])
     c.add_argument("--set", action="append", default=[], metavar="NAME=VALUE")
+    c.add_argument("--companion", action="store_true",
+                   help="film a browser on a second display beside the guest (qr:, browse:, flip: steps)")
     c.add_argument("--machine", default="x86_64", choices=capture.MACHINES,
                    help="aarch64-serial: the aarch64 kernel ELF as --image, its serial boot filmed")
     c = sub.add_parser("cards")

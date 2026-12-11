@@ -1,8 +1,10 @@
-# Proven software, one take with no cuts: prove in the Terminal, its steps
-# streaming with their times, then About with the QR code a phone scans.
-# The verifier half (VERIFIED, then FAILED after one byte is flipped) is
-# filmed as the capture decision for it says; prove and the verifier come
-# with their own release.
+# Proven software, one take with no cut, filmed with --companion: prove
+# in the Terminal, its steps streaming with their times; About with its
+# QR code; the code read from the screen and its address opened in a
+# browser beside the guest (the verifier, any browser) until VERIFIED;
+# one byte of the proof flipped and the verifier opened again until
+# FAILED. {proof_file} is the proof the verifier reads, under the take
+# folder; {proof_offset} is a byte inside its signed part.
 until:stepped aside at:1500
 until:live session: offering the installer:180
 wait:4
@@ -21,5 +23,12 @@ type:about
 key:ret
 wait:8
 shot:about-qr
-wait:60
+qr:
+wait:20
+shot:verified
+flip:{proof_file}:{proof_offset}
+qr:
+wait:20
+shot:failed
+wait:4
 shot:end

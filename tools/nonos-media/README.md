@@ -18,6 +18,7 @@ films/*.toml ───build────▶ edit.mkv (FFV1 + FLAC) ──encode�
 | `media` | the command line, one stage per subcommand (`media --help`) |
 | `nonos_media/brand.py` | palette, type ramp and motion, parsed from the crate source |
 | `nonos_media/kit.py` | the kit marks rasterised as they are, never redrawn: `MARK` the tile, `ICON` the bare zero |
+| `nonos_media/companion.py` | a browser on a second display filmed beside the guest, on the same clock |
 | `nonos_media/measure.py` | speed timings from a take, and the clock burned in from frame numbers |
 | `nonos_media/title.py`, `plate.py` | title cards and grid plates at any raster, with their entrance; `GRID`, the grid tokens |
 | `nonos_media/capture.py` | a take: Xvfb, QEMU full screen, x11grab at 60 fps, the step marks |
@@ -182,7 +183,7 @@ are a decal, not a scannable code.
 | line weight (every line) | 1 |
 | hairline | white at 6% |
 | registration cross | 12 across, white at 25% |
-| telemetry | JetBrains Mono 15, tracking 0.18 em, `text-3`, baseline 18 above the frame |
+| telemetry | JetBrains Mono caps 15, tracking 0.18 em, `text` at 35%, baseline 18 above the frame |
 | baseline unit | 10 |
 
 The same tokens serve the loader and the website; once they are in
@@ -214,6 +215,16 @@ documentation clips of 20 to 60 s with captions on every window and no
 music, the boot clip once and as a loop (held, as below), and proven
 software, one take with no cut from `prove` to the verifier (held until
 `prove` and the verifier land).
+
+Proven software is filmed with `--companion`: a second Xvfb display at the
+same raster, its own lossless grab, and a browser in kiosk mode (no address
+bar, no window frame). `qr:` reads the QR code on the guest screen
+(zbarimg) and opens its address there, `flip:PATH:OFFSET` flips one bit of
+a file under the take folder, and the edit sets the two screens side by
+side (`beside = { label }`), lined up by the offset between the two grabs,
+the browser pane labelled `verifier, any browser`. The companion grab is
+held to the same clock rule as the guest. It needs zbar-tools and a
+Chromium on the build host.
 `media storyboard` gives each a shot list with lengths.
 
 ## Open items

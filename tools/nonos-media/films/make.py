@@ -201,6 +201,8 @@ def toml(film, ms, shots, audio=None):
                 lines.append(f"crop = {q(s[5])}")
             if len(s) > 6 and s[6]:
                 lines.append(f"timer = {card_toml(s[6])}")
+            if len(s) > 7 and s[7]:
+                lines.append(f"beside = {card_toml(s[7])}")
         if s[3]:
             lines.append(f"caption = {q(s[3])}")
         if s[4]:
@@ -302,9 +304,9 @@ def films(takes):
         plain(fid, label, shots, {w[0] for w in windows}, True, hold)
     # Proven software: one take in real time, no cut, from prove to the end.
     proven = [("card", {"kind": "card", "label": "Proven software", "headline": "Check it yourself"}, 150, "", 0),
-              ("prove", "@type:prove", "@shot:end", "", 0), end]
+              ("prove", "@type:prove", "@shot:end", "", 0, None, None, {"label": "verifier, any browser"}), end]
     plain("proven", "Proven software", proven, {"prove"}, True,
-          "prove, About with its QR code and the verifier land first; then the phone half needs its capture path")
+          "prove, About with its QR code and the browser verifier land first")
     for task, name, scene, windows, hold in DOCS:
         shots = [("card", {"kind": "card", "label": "How to", "headline": name}, 120, "", 10)]
         shots += [(scene, a, b, f"media.doc.{task}.{key}", 10) for a, b, key in windows] + [end]

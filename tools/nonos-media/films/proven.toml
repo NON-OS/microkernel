@@ -9,7 +9,7 @@ grade = "film"
 style = "plate"
 deliver = ["h264:1920x1080", "av1:1920x1080"]
 poster_frame = 120
-hold = "prove, About with its QR code and the verifier land first; then the phone half needs its capture path"
+hold = "prove, About with its QR code and the browser verifier land first"
 
 [masters]
 prove = { take = "../takes/prove-1080p60", sha256 = "pending" }
@@ -22,6 +22,7 @@ frames = 150
 master = "prove"
 in = "@type:prove"
 out = "@shot:end"
+beside = { label = "verifier, any browser" }
 
 [[shot]]
 card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }

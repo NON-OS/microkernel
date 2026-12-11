@@ -24,6 +24,9 @@ Nothing but the guest is on that display: no window manager, no host
 desktop, no pointer (draw_mouse 0; the guest draws its own). The serial
 log goes to a file, never to the screen.
 
+With a companion (companion.py), a second display with a browser is
+filmed beside the guest on the same clock, for a check made from outside.
+
 Each step is logged with the frame it began on (marks.tsv), so an edit
 names its in and out points by step (edl.py: `@city+30`) and a take of the
 same scene on the same image lines up with the last one."""
@@ -37,7 +40,7 @@ import sys
 import time
 from pathlib import Path
 
-from . import presets
+from . import companion, presets
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -140,7 +143,8 @@ def aarch64_serial(kernel, serial, qmp):
 MACHINES = ("x86_64", "aarch64-serial")
 
 
-def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", machine_kind="x86_64"):
+def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", machine_kind="x86_64",
+         with_companion=False):
     """Boot `image`, film `steps`, write the master and take.json to `out`.
     True when every step happened and the take kept its clock."""
     from nonos_drive import fill, machine, record
@@ -163,6 +167,7 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", ma
                           stdout=open(out / "ffmpeg.log", "w"), stderr=subprocess.STDOUT)
     started = time.time()
     marks = Marks(out / "marks.tsv", started)
+    comp = companion.Companion(out, size, FPS).start() if with_companion else None
     if machine_kind == "aarch64-serial":
         qmp_path.parent.mkdir(parents=True, exist_ok=True)
         qemu = subprocess.Popen(aarch64_serial(image, serial, qmp_path), cwd=ROOT,
@@ -176,7 +181,10 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", ma
         ok = True
         for s in steps:
             marks.note(s)
-            if not run(q, s, out, str(serial)):
+            done = companion.step(s, comp, q, out)
+            if done is None:
+                done = run(q, s, out, str(serial))
+            if not done:
                 ok = False
                 break
         marks.note("end")
@@ -187,10 +195,22 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", ma
         q.quit()
     finally:
         record.stop(ff)
+        if comp is not None:
+            comp.stop()
         machine.stop(qemu)
         filler.stop()
         record.stop(xvfb)
     kept, why = whole(progress.read_text() if progress.exists() else "")
+    side = {}
+    if comp is not None:
+        cprog = out / "companion.progress"
+        ckept, cwhy = whole(cprog.read_text() if cprog.exists() else "")
+        kept, why = kept and ckept, f"{why}; companion: {cwhy}"
+        if kept and ok:
+            side = {"companion_frames": to_master(out / "companion-grab.mkv", out / "companion.mkv"),
+                    "companion_sha256": sha256(out / "companion.mkv"),
+                    "companion_offset": round((comp.started - started) * FPS)}
+            (out / "companion-grab.mkv").unlink()
     frames = to_master(grab, out / "master.mkv") if kept and ok else 0
     commit = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True,
                             text=True).stdout.strip()
@@ -198,9 +218,10 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", ma
                                 capture_output=True, text=True).stdout.strip())
     steps_hash = hashlib.sha256("\n".join(steps).encode()).hexdigest()
     info = {"commit": commit, "tree_dirty": dirty, "scene": scene, "steps_sha256": steps_hash,
-            "command": command, "measure_command": command, "raster": raster, "machine": machine_kind, "fps": FPS, "steps_done": ok, "clock": why, "frames": frames,
+            "command": command, "measure_command": command, "raster": raster, "machine": machine_kind,
+            "fps": FPS, "steps_done": ok, "clock": why, "frames": frames,
             "image_sha256": sha256(image), "master_sha256": sha256(out / "master.mkv") if frames else None,
-            "serial_sha256": sha256(serial)}
+            "serial_sha256": sha256(serial), **side}
     (out / "take.json").write_text(json.dumps(info, indent=2) + "\n", encoding="utf-8")
     if frames:
         grab.unlink()

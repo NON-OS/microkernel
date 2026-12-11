@@ -35,6 +35,7 @@ GRID = {
     "mark_px": 12,
     "mark_alpha": 0.25,
     "telemetry_px": 15,
+    "telemetry_alpha": 0.35,
     "telemetry_rise_px": 18,
     "baseline_px": 10,
 }
@@ -133,8 +134,8 @@ def render(card, width, height, t_ms=None, leave_at=None, brand=None):
     x0 = m + 2 * p.px("baseline_px")
     top = card.extras.get("top", [])
     if top:
-        p.text((m, m - p.px("telemetry_rise_px")), "  /  ".join(top), lab, "text-3", label=True, alpha=a0,
-               anchor="ls")
+        p.text((m, m - p.px("telemetry_rise_px")), "  /  ".join(top), lab, "text", label=True,
+               alpha=a0 * GRID["telemetry_alpha"], anchor="ls")
     p.mark(x0 + 18 * u, m + 2 * p.px("baseline_px") + 22 * u, 36 * u, a0)
     a, r = entrance(t_ms, 1, b.motion, leave_at)
     lift = 24 * u * r
@@ -155,7 +156,7 @@ def render(card, width, height, t_ms=None, leave_at=None, brand=None):
     step = 2 * p.px("baseline_px") + lab * u
     yb = height - m - 2 * p.px("baseline_px") - len(rows) * step
     for k, v in rows:
-        p.text((x0, yb), k, lab, "text-3", label=True, alpha=a, anchor="la")
+        p.text((x0, yb), k, lab, "text", label=True, alpha=a * GRID["telemetry_alpha"], anchor="la")
         p.text((x0 + 2 * col, yb), v, lab, "text-2", label=True, alpha=a, anchor="la")
         yb += step
     digest = card.extras.get("digest")

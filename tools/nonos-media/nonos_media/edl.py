@@ -22,6 +22,9 @@
                 screen holds still) or to "first-frame" (what opened is
                 first drawn); measure.py. With a timer, in and out may
                 be "timer+F": F frames from where the clock stops
+                beside = { label }: the companion screen of the take
+                (companion.py) beside the guest, on the same clock, each
+                pane under its label
     [[shot]]    card = { kind, label, headline, ... }, frames: a title
     [[shot]]    still = "PATH", sha256, frames: a picture from the tree
                 (a screen golden) held, PATH from the repository root
@@ -46,6 +49,7 @@ from pathlib import Path
 
 from . import cards, clean, lut, measure, meta, presets, sound
 from .capture import ROOT, read_marks, sha256
+from .plate import GRID
 
 FONT_MONO = ROOT / "userland/assets/fonts/JetBrainsMono-Regular.ttf"
 MARK = re.compile(r"^@(?P<step>.+?)(?:#(?P<nth>\d+))?(?P<off>[+-]\d+)?$")
@@ -64,6 +68,7 @@ class Piece:
     shot: dict = field(default_factory=dict)
     held: int = 0  # card frames drawn; the rest is the last one held
     timer: tuple = None  # (label, start, stop, text file) of a speed clock
+    beside: tuple = None  # (companion master, frame offset, label files, input index)
 
 
 def load_edl(path):
@@ -89,6 +94,45 @@ def point(p, marks):
     if len(hits) < nth:
         raise EdlError(f"edl: no step {nth} starting {m['step']!r} in the take")
     return hits[nth - 1] + int(m["off"] or 0)
+
+
+def companion_of(take, a, beside, cache, i, check=True):
+    """The companion screen of a take, for a shot that starts on master
+    frame `a`: its master, the frame offset between the two grabs, and
+    the two pane labels written to files for drawtext."""
+    info = json.loads((take / "take.json").read_text())
+    path = take / "companion.mkv"
+    if check and sha256(path) != info.get("companion_sha256"):
+        raise EdlError(f"edl: the companion of {take.name} is missing or not the one filmed")
+    offset = int(info["companion_offset"])
+    if a - offset < 0:
+        raise EdlError(f"edl: the shot starts before the companion screen was filmed ({take.name})")
+    cache.mkdir(parents=True, exist_ok=True)
+    left, right = cache / f"pane-{i + 1}-a.txt", cache / f"pane-{i + 1}-b.txt"
+    left.write_text(beside.get("left", "NØNOS").upper(), encoding="utf-8")
+    right.write_text(beside["label"].upper(), encoding="utf-8")
+    return (path, offset, (left, right), None)
+
+
+def panes(p, i, size, fps, look, even):
+    """The guest and its companion side by side on the grid, each under
+    its label in the telemetry face: one uncut frame."""
+    w, h = size
+    k = min(w, h) / 1080
+    m, gap = GRID["margin_px"] * k, 24 * k
+    pw = int((w - 2 * m - gap) / 2) // 2 * 2
+    ph = int(pw * 9 / 16) // 2 * 2
+    y, x1, x2 = int((h - ph) / 2), int(m), int(m + pw + gap)
+    path, offset, (left, right), c = p.beside
+    font = (f"fontfile='{FONT_MONO}':fontsize={round(GRID['telemetry_px'] * k)}:"
+            f"fontcolor=white@{GRID['telemetry_alpha']}:y={int(y - 28 * k)}")
+    span = f"start_frame={{}}:end_frame={{}},setpts=PTS-STARTPTS,scale={pw}:{ph}:flags=lanczos"
+    return (f"[{i}:v]trim={span.format(p.start, p.start + p.frames)}[pa{i}];"
+            f"[{c}:v]trim={span.format(p.start - offset, p.start - offset + p.frames)}[pb{i}];"
+            f"color=c=black:s={w}x{h}:r={fps}:d={p.frames / fps}[bg{i}];"
+            f"[bg{i}][pa{i}]overlay={x1}:{y}:shortest=1[pc{i}];[pc{i}][pb{i}]overlay={x2}:{y}:shortest=1,"
+            f"drawtext={font}:textfile='{left}':x={x1},drawtext={font}:textfile='{right}':x={x2}"
+            f"{look},trim=end_frame={p.frames},{even}[v{i}]")
 
 
 def at_timer(p, timed):
@@ -175,6 +219,8 @@ def resolve(edl, base=None, cache=None, check=True):
         if b <= a:
             raise EdlError(f"edl: shot {i + 1} ends before it starts ({a} to {b})")
         piece = Piece("take", src, a, b - a, s)
+        if "beside" in s:
+            piece.beside = companion_of(src.parent, a, s["beside"], Path(cache or base / ".cards"), i, check)
         if timed:
             start, stop = timed
             text = Path(cache or base / ".cards") / f"timer-{i + 1}-{start}-{stop}.txt"
@@ -211,6 +257,8 @@ def chain(p, i, size, fps, grade):
     crop = p.shot.get("crop")
     cut = f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}," if crop else ""
     look = f",lut3d=file='{grade}'" if grade else ""
+    if p.beside:
+        return panes(p, i, size, fps, look, even)
     if p.timer:
         # The speed clock, bottom left on the grid, in the label face.
         k = min(w, h) / 1080
@@ -280,6 +328,10 @@ def command(edl, pieces, out, base=None):
             raise EdlError(f"edl: sound {a['file']} is not the one the edit names (sha256)")
         inputs += ["-i", str(f)]
         sounds.append((f, int(a.get("at", 0)), float(a.get("gain_db", 0))))
+    for p in pieces:
+        if p.beside:
+            p.beside = (*p.beside[:3], inputs.count("-i"))
+            inputs += ["-i", str(p.beside[0])]
     grade = lut.path(film.get("grade", "neutral"), base / ".cards")
     fg, frames = graph(pieces, size, fps, grade, sounds, int(film.get("loop", 0)))
     maps = ["-map", "[vout]"] + (["-map", "[aout]", *presets.master_audio()] if sounds else [])
