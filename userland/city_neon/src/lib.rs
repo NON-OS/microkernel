@@ -40,6 +40,7 @@ pub mod gbuf;
 pub mod glyphs;
 pub mod ground;
 pub mod hall;
+pub mod harbour;
 pub mod iso;
 pub mod lamps;
 pub mod lanes;

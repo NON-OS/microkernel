@@ -23,6 +23,10 @@ Milestone pictures are in `docs/shots/`.
      two fronts, each pixel shaded by where on its face it lies.
    - Ground (`ground`): paved plots with kerbs, and wet asphalt streets
      with lane dashes and puddles, on the block grid of the city.
+   - The harbour (`harbour`): its block is moving water with three
+     piers, and each recent build is a ship at a berth: cargo glowing cyan
+     if the build was signed, a red mast light if it failed. A minute after
+     its build the ship sails out.
    - Buildings (`building`, `tower`, `facade`, `roof`, `style`, `sign`)
      are worked out from the record of their file:
      - lines give floors, size the footprint, edits the setbacks, and
@@ -86,9 +90,10 @@ Milestone pictures are in `docs/shots/`.
   - a frame drawn the same twice;
   - standing back, tiles in sight, and chunks (`tests/scale.rs`);
   - the crowd states, walks and figures (`tests/crowd.rs`);
-  - the furniture (`tests/furniture.rs`) and landmarks (`tests/landmarks.rs`).
+  - the furniture (`tests/furniture.rs`), landmarks (`tests/landmarks.rs`)
+    and the harbour (`tests/harbour.rs`).
 - `userland/city_proofs`:
   - `tests/frames/neon.rs` draws the busiest district of the fixture close up,
     halfway back, and the whole city; agents at their doors; and an agent
-    walking the street.
+    walking the street; and the harbour with its ships.
   - `examples/neon_bench.rs` times frames at 16 and 64 agents.

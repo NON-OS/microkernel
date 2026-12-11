@@ -104,3 +104,14 @@ fn the_town_hall_and_the_power_plant() {
     let px = shot(&city, now, city_neon::hall::middle(), 1, (1280, 720), 2);
     png::save("neon_landmarks_1280x720", &px, 1280);
 }
+
+#[test]
+fn the_harbour_with_its_ships() {
+    let city = neon_city();
+    assert!(!city.ships.is_empty(), "the trace has builds to ship");
+    let last = city.ships.iter().map(|s| s.t_ms).max().unwrap_or(0);
+    let (bx, by) = block_origin(nonos_city::world::layout::HARBOUR_BLOCK);
+    let at = (bx as i64 * TILE + TILE * 3, by as i64 * TILE + TILE * 7 / 2);
+    let px = shot(&city, last + 20_000, at, 0, (1280, 720), 2);
+    png::save("neon_harbour_1280x720", &px, 1280);
+}

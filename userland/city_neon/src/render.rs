@@ -13,22 +13,20 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A whole frame of the neon city: the ground, every building in sight and
-//! the street lamps drawn into the buffers, the lamps' pools on the ground,
-//! then the wet streets, the bloom, the light pass
-//! and the rain, into a picture scaled up whole onto the screen at a zoom
-//! of 1, 2 or 4.
+//! A whole frame of the neon city: the ground, the harbour, every building
+//! and figure in sight drawn into the buffers, then the wet streets, the
+//! bloom, the light pass and the rain.
 
 use alloc::vec::Vec;
 use nonos_city::world::layout::block_origin;
 use nonos_city::City;
 
 use super::bloom::bloom;
-use super::chunks::{Chunks, Key};
+use super::chunks::{key, Chunks, Key};
 use super::crowd::crowd;
 use super::furniture::furniture;
 use super::gbuf::Gbuf;
-use super::ground::tile;
+use super::ground::{street, tile};
 use super::iso::{View, TILE};
 use super::lamps::street_lights;
 use super::light::compose;
@@ -84,20 +82,21 @@ impl Neon {
         let chunks = &self.chunks;
         let tiles: Vec<(i64, i64)> =
             view.tiles(w as i64, h as i64, 0).filter(|&(x, y)| chunks.ground(x, y)).collect();
+        let harbour = super::harbour::chunk();
         for &t in &tiles {
-            tile(&mut self.g, &view, t);
+            if key(t.0, t.1) == harbour && !street(t.0, t.1) {
+                super::harbour::tile(&mut self.g, &view, t, now);
+            } else {
+                tile(&mut self.g, &view, t);
+            }
         }
         super::tower::towers(&mut self.g, &view, city, &self.chunks, now);
         furniture(&mut self.g, &view, &tiles, city.power.load_permille, now);
         super::hall::draw(&mut self.g, &view, city, now);
+        super::harbour::draw(&mut self.g, &view, &city.ships, now);
         super::plant::draw(&mut self.g, &view, city.power.load_permille, now);
-        let blocks: Vec<Key> = self
-            .chunks
-            .used
-            .iter()
-            .copied()
-            .filter(|&k| self.chunks.near(&view, k, w, h))
-            .collect();
+        let near = |k: &Key| self.chunks.near(&view, *k, w, h);
+        let blocks: Vec<Key> = self.chunks.used.iter().copied().filter(near).collect();
         super::traffic::traffic(&mut self.g, &view, &blocks, now);
         super::drones::drones(&mut self.g, &view, &blocks, now);
         super::drones::walkers(&mut self.g, &view, &blocks, now);
