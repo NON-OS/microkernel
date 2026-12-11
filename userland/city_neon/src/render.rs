@@ -22,11 +22,10 @@ use nonos_city::world::layout::block_origin;
 use nonos_city::City;
 
 use super::bloom::bloom;
-use super::chunks::{key, Chunks};
+use super::chunks::Chunks;
 use super::crowd::crowd;
 use super::furniture::furniture;
 use super::gbuf::Gbuf;
-use super::ground::{street, tile};
 use super::iso::{View, TILE};
 use super::lamps::street_lights;
 use super::light::compose;
@@ -45,8 +44,10 @@ pub struct Neon {
     /// for the ASCII look to set over the type (marks.rs).
     pub names: Vec<super::marks::Mark>,
     pub agents: Vec<super::marks::Agent>,
-    /// The finished towers, kept drawn (tower_kept.rs).
+    /// The finished towers, kept drawn (tower_kept.rs), and the still
+    /// scene they stand in (still.rs).
     pub kept: super::tower_kept::Kept,
+    pub still: super::still::Still,
 }
 
 /// Where building `id` stands: its plot middle, in units.
@@ -67,6 +68,7 @@ impl Neon {
             names: Vec::new(),
             agents: Vec::new(),
             kept: super::tower_kept::Kept::default(),
+            still: super::still::Still::default(),
         }
     }
 
@@ -86,21 +88,19 @@ impl Neon {
             self.out = alloc::vec![0; w * h];
             self.lit.forget();
         }
-        self.g.clear();
         let view = View::centred(centre.0, centre.1, (w as i64 / 2, h as i64 / 2), out);
         self.chunks.update(city);
         let chunks = &self.chunks;
         let tiles: Vec<(i64, i64)> =
             view.tiles(w as i64, h as i64, 0).filter(|&(x, y)| chunks.ground(x, y)).collect();
-        let harbour = super::harbour::chunk();
-        for &t in &tiles {
-            if key(t.0, t.1) == harbour && !street(t.0, t.1) {
-                super::harbour::tile(&mut self.g, &view, t);
-            } else {
-                tile(&mut self.g, &view, t);
-            }
+        let placed = super::tower::placed(&view, (w as i64, h as i64), city, chunks, now);
+        // The still scene from its kept copy (still.rs), or drawn afresh.
+        let ground = |g: &mut Gbuf, v: &View| super::ground::ground(g, v, &tiles);
+        if !self.still.lay(&mut self.g, &view, &placed, &mut self.kept, ground) {
+            self.g.clear();
+            ground(&mut self.g, &view);
+            super::tower::towers(&mut self.g, &view, &placed, &mut self.kept, now);
         }
-        super::tower::towers(&mut self.g, &view, city, &self.chunks, &mut self.kept, now);
         self.kept.sweep();
         furniture(&mut self.g, &view, &tiles, city.power.load_permille, now);
         super::hall::draw(&mut self.g, &view, city, now);

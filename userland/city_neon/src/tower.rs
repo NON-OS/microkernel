@@ -31,6 +31,7 @@ use super::roof::{gear, roof};
 use super::style::STYLES;
 use super::tower_kept::{keeps, Kept};
 use alloc::collections::BTreeSet;
+use alloc::vec::Vec;
 use nonos_city::City;
 
 /// Draws `s` with the middle of its footprint at (cu, cv).
@@ -92,12 +93,15 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
     }
 }
 
-/// Every building on the chunks the view can see, drawn where it stands:
-/// a finished one laid from its kept sprite (tower_kept.rs).
-pub fn towers(g: &mut Gbuf, view: &View, city: &City, chunks: &Chunks, kept: &mut Kept, now: u64) {
-    let (w, h) = (g.w as i64, g.h as i64);
+/// A building in view: its spec at this moment and the middle of its footprint.
+pub type Placed = (Spec, (i64, i64));
+
+/// Every building on the chunks the view can see over a `w` by `h` frame,
+/// in the order they are drawn.
+pub fn placed(view: &View, (w, h): (i64, i64), city: &City, chunks: &Chunks, now: u64) -> Vec<Placed> {
     let tall = (MOST * FLOOR + 40) >> view.out;
     let near: BTreeSet<Key> = view.tiles(w, h, MOST * FLOOR).map(|(x, y)| key(x, y)).collect();
+    let mut out = Vec::new();
     for &id in near.iter().filter_map(|k| chunks.buildings.get(k)).flatten() {
         let (u, v) = plot(city, id);
         let (x, y) = view.at(u, v, 0);
@@ -107,11 +111,19 @@ pub fn towers(g: &mut Gbuf, view: &View, city: &City, chunks: &Chunks, kept: &mu
         let s = spec(city, id, now, STYLES.len());
         let first =
             chunks.buildings.get(&key_of(city, id)).and_then(|ids| ids.first()) == Some(&id);
-        let s = if first { landmark(s) } else { s };
-        if keeps(&s) {
-            kept.lay(g, view, &s, (u, v), now);
+        out.push((if first { landmark(s) } else { s }, (u, v)));
+    }
+    out
+}
+
+/// The buildings `placed`, each drawn where it stands: a finished one laid
+/// from its kept sprite (tower_kept.rs).
+pub fn towers(g: &mut Gbuf, view: &View, placed: &[Placed], kept: &mut Kept, now: u64) {
+    for (s, at) in placed {
+        if keeps(s) {
+            kept.lay(g, view, s, *at, now);
         } else {
-            tower(g, view, &s, (u, v), now);
+            tower(g, view, s, *at, now);
         }
     }
 }

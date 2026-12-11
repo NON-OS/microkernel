@@ -46,3 +46,23 @@ fn kept_towers_draw_the_frame_straight_towers_do() {
         }
     }
 }
+
+/// A view held still: once every tower in it has its sprite, the kept
+/// still scene is copied in and only its flicker moves, tick by tick; and
+/// when work warms a tower or ages stain it, the scene is laid again. Every
+/// frame equal to drawing it all afresh.
+#[test]
+fn the_kept_still_scene_draws_the_frame_straight_drawing_does() {
+    let city = replay(TERMINAL16).expect("the recorded log reads");
+    for out in [0u32, 1, 2] {
+        let (mut kept, mut straight) = (Neon::new(), Neon::new());
+        straight.kept.straight = true;
+        for i in 0..90u64 {
+            let now = city.t_ms + 60_000 + i * 61 + (i / 30) * 9_000;
+            kept.render(&city, now, (TILE * 4, TILE * 4), out, 320, 180);
+            straight.render(&city, now, (TILE * 4, TILE * 4), out, 320, 180);
+            assert!(same(&kept, &straight), "frame {i} at out {out}");
+            assert_eq!(kept.out, straight.out, "lit the same, frame {i} at out {out}");
+        }
+    }
+}

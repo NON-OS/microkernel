@@ -75,22 +75,34 @@ pub fn keeps(s: &Spec) -> bool {
 impl Kept {
     /// Lay finished tower `s`, the middle of its footprint at (cu, cv), into `g`.
     pub fn lay(&mut self, g: &mut Gbuf, view: &View, s: &Spec, at: (i64, i64), now: u64) {
-        let foot = view.at(at.0, at.1, 0);
+        if !self.ready(view, s, at) {
+            return super::tower::tower(g, view, s, at, now);
+        }
+        if let Some(h) = self.held.get(&s.id) {
+            h.sprite.lay(g, view.at(at.0, at.1, 0), s.state.tick);
+        }
+    }
+
+    /// Whether finished tower `s` has its sprite for `view`, drawing it
+    /// now if the frame budget and the cap allow; marked laid either way.
+    pub fn ready(&mut self, view: &View, s: &Spec, at: (i64, i64)) -> bool {
         let fresh = self.held.get(&s.id).is_some_and(|h| h.look == look(s) && h.out == view.out);
         if !fresh && (self.straight || self.drawn >= BUDGET || self.bytes >= CAP) {
-            return super::tower::tower(g, view, s, at, now);
+            return false;
         }
         if !fresh {
             self.drawn += 1;
-            let sprite = Sprite::new(view, s, foot, at);
+            let sprite = Sprite::new(view, s, view.at(at.0, at.1, 0), at);
             self.bytes += sprite.bytes();
             let old = self.held.insert(s.id, Held { look: look(s), out: view.out, sprite, used: false });
             self.bytes -= old.map_or(0, |h| h.sprite.bytes());
         }
-        if let Some(h) = self.held.get_mut(&s.id) {
-            h.used = true;
-            h.sprite.lay(g, foot, s.state.tick);
-        }
+        self.held.get_mut(&s.id).map(|h| h.used = true).is_some()
+    }
+
+    /// The sprite kept for building `id`.
+    pub fn sprite(&self, id: usize) -> Option<&Sprite> {
+        self.held.get(&id).map(|h| &h.sprite)
     }
 
     /// The bytes the kept sprites hold.

@@ -22,6 +22,7 @@
 use nonos_city::render::building::scramble;
 use nonos_city::world::layout::{BLOCK, PLOTS};
 
+use super::chunks::key;
 use super::gbuf::{kind, Gbuf, Texel};
 use super::iso::{View, TILE};
 use super::palette::*;
@@ -86,5 +87,24 @@ pub fn tile(g: &mut Gbuf, view: &View, (tx, ty): (i64, i64)) {
     } else {
         let grain = scramble(tx as u32, ty as u32, 5);
         flat(g, view, b, kind::WALK, &mut |a, c| paving(a, c, grain ^ (a * c) as u32));
+    }
+}
+
+/// The ground under the view: every tile in `tiles` that can reach `g`
+/// through `view`, the water of the harbour where it lies.
+pub fn ground(g: &mut Gbuf, view: &View, tiles: &[(i64, i64)]) {
+    let harbour = super::harbour::chunk();
+    // A tile reaches at most the width of a tile from the pixel of its corner.
+    let (reach, w, h) = (2 * TILE, g.w as i64, g.h as i64);
+    let near = |&&(tx, ty): &&(i64, i64)| {
+        let (x, y) = view.at(tx * TILE, ty * TILE, 0);
+        x > -reach && y > -reach && x < w + reach && y < h + reach
+    };
+    for &t in tiles.iter().filter(near) {
+        if key(t.0, t.1) == harbour && !street(t.0, t.1) {
+            super::harbour::tile(g, view, t);
+        } else {
+            tile(g, view, t);
+        }
     }
 }

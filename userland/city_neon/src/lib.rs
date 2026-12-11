@@ -63,6 +63,7 @@ pub mod rooms;
 pub mod sea;
 pub mod shape;
 pub mod sign;
+pub mod still;
 pub mod style;
 pub mod tower;
 pub mod tower_kept;
