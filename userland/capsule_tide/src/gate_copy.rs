@@ -47,7 +47,7 @@ pub fn copy(
     let user = format!("{ASK}\n\n```rust\n{FILE}```");
     let (prompt, stop) = agent_tokens::chat(words, &[("user", &user)]);
     let source = words.plain(FILE);
-    let plain = Ask { prompt: &prompt, stop: &stop, max_new: ANSWER, source: &[] };
+    let plain = Ask { prompt: &prompt, stop: &stop, max_new: ANSWER, source: &[], seed: None };
     let alone = timed_ask(host, s, info.handle, Priority::Interactive, (0, 0), &plain)?;
     let granted = Ask { source: &source, ..plain };
     let with = timed_ask(host, s, info.handle, Priority::Interactive, (0, 0), &granted)?;

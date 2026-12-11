@@ -24,6 +24,7 @@
 use crate::gate_call::{body, call};
 use crate::gate_steps::{status, steps};
 use crate::host::TideHost;
+use core::sync::atomic::{AtomicU64, Ordering};
 use tide_abi::{Handle, KvBits, Mode, Op, OpenSession, Priority, PutSource, Receipt, Submit};
 use tide_engine::service::{Host, Service};
 
@@ -42,13 +43,20 @@ pub struct Timed {
 }
 
 /// What a timed session asks: its prompt and stop tokens, the tokens it
-/// may make, and a granted span it copies drafts from (empty for none).
+/// may make, a granted span it copies drafts from (empty for none), and
+/// its seed. Without one each session takes a seed no other took, so the
+/// engine memo never answers a run from an earlier one (receipts name
+/// the seed); greedy runs make the same tokens whatever it is.
 pub struct Ask<'a> {
     pub prompt: &'a [u32],
     pub stop: &'a [u32],
     pub max_new: u32,
     pub source: &'a [u32],
+    pub seed: Option<u64>,
 }
+
+/// The seeds given out so far.
+static SEEDS: AtomicU64 = AtomicU64::new(1);
 
 /// The session on `model`, at `priority`, with `draft` proposing `draft_k`
 /// tokens a wave (0 and 0 for none), asked `ask`. The session is closed
@@ -66,7 +74,7 @@ pub fn timed_ask(
         draft: draft.0,
         priority,
         mode: Mode::Deterministic,
-        seed: 1,
+        seed: ask.seed.unwrap_or_else(|| SEEDS.fetch_add(1, Ordering::Relaxed) << 32),
         kv_bits: KvBits::Q8,
         draft_k: draft.1,
         prefix: [0; 32],

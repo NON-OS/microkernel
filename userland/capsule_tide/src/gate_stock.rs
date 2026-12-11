@@ -43,7 +43,12 @@ pub fn timed(
     priority: Priority,
     draft: (u32, u32),
 ) -> Result<Timed, (&'static str, i32)> {
-    let prompt: Vec<u32> = TEXT.iter().copied().cycle().take(PROMPT).collect();
-    let ask = Ask { prompt: &prompt, stop: &[], max_new: DECODE + 1, source: &[] };
+    let prompt = prompt();
+    let ask = Ask { prompt: &prompt, stop: &[], max_new: DECODE + 1, source: &[], seed: None };
     timed_ask(host, s, model, priority, draft, &ask)
+}
+
+/// The stock prompt: the four prompts of the gate repeated to PROMPT tokens.
+pub fn prompt() -> Vec<u32> {
+    TEXT.iter().copied().cycle().take(PROMPT).collect()
 }
