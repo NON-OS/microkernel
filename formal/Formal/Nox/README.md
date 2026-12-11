@@ -112,3 +112,6 @@ that hold, settle, refund, pay a pool share and withdraw.
   every slot free to lose, join or move between classes in the epoch, is
   at most the slots a draw can seat in both regimes (genesis releases
   counting or not), and exact when slots only lose weight.
+- `one_loss`, `loss_bound` (`DrawCount.lean`): the epoch records a slot at
+  most once whatever it does, so k slots that lose and retake weight any
+  number of times lower the count by at most k.

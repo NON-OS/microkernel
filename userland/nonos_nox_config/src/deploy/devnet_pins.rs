@@ -23,9 +23,9 @@
 //! after deploy_plan deploys it from the devnet inputs of tools/devnet.py at
 //! the blocks and times tools/devnet.py mines it at.
 
-/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 23196 bytes.
+/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 23288 bytes.
 pub(super) const BOND: [u8; 32] =
-    crate::hex::hex32("db4917009fda47f83add6dab244f1bfa893502e49a561e107455a61c496e3917");
+    crate::hex::hex32("16a6e5e8a51556f82c9713157fc2061f89df68d7fece3e9374ccace0f72114e1");
 
 /// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 23500 bytes.
 pub(super) const SETTLEMENT: [u8; 32] =

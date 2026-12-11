@@ -50,6 +50,10 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
     DrawTree.Tree internal tree;
     /// The draw weight each machine has in the tree now (J2).
     mapping(bytes32 => uint256) public drawn;
+    /// The epoch tag in which the machine was last recorded as a loss of
+    /// draw weight: one machine is recorded once an epoch, however often
+    /// its weight falls and returns.
+    mapping(bytes32 => uint256) internal downAt;
     /// Each machine as it stood when the current epoch began, for the jury
     /// draw (review J1): free bond in bits 0..95, the seats reserved on it
     /// in this epoch in 96..191, the epoch tag (its number plus one) in
@@ -264,8 +268,14 @@ abstract contract BondState is INoxMachineBond, Guarded, ReentrancyGuard {
         uint256 slot = machines[machineId].slot;
         if (want > had) tree.add(slot, want - had);
         else tree.sub(slot, had - want);
-        if (had == 0) tree.countStep(true);
-        else if (want == 0) tree.countStep(false);
+        if (had == 0) {
+            tree.countStep(true, false);
+        } else if (want == 0) {
+            uint256 tag = DrawTree.epochTag();
+            bool first = downAt[machineId] != tag;
+            if (first) downAt[machineId] = tag;
+            tree.countStep(false, first);
+        }
         drawn[machineId] = want;
     }
 

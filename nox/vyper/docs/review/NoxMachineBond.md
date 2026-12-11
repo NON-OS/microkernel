@@ -167,6 +167,14 @@ the other half. Tests: `test_a_fake_found_not_genuine_frees_the_key_for_its_tpm`
 `test_any_other_slash_keeps_the_id_closed`,
 `test_the_first_id_is_the_hash_of_the_key_hash_alone`.
 
+### B11 (High, fixed) A machine was recorded as lost once a cycle
+
+The bond side of NoxJury J9: `_sync` recorded a loss of draw weight every
+time the weight of a machine fell to zero, so one machine that lost and
+retook its weight counted as many machines gone. `_sync` now records a
+machine once an epoch (`downAt`). See [NoxJury.md](NoxJury.md), J9, for
+the effect, the bound that remains and the tests.
+
 ## Open
 
 - None in this review that needs a contract change.

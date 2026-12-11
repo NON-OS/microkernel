@@ -63,7 +63,10 @@ def main(argv):
         raise SystemExit(__doc__.split("\n\n")[-1].strip())
     with open(argv[2]) as f:
         p = json.load(f)  # a configuration in plan mode, else a plan
-    boa.fork(argv[3], block_identifier=int(argv[4]) if len(argv) == 5 else "latest")
+    # No disk cache: every read comes from the node asked. A cache keyed by
+    # chain and block number would answer for another chain of the same id
+    # (a local fork rehearsed earlier) with the code that chain had.
+    boa.fork(argv[3], block_identifier=int(argv[4]) if len(argv) == 5 else "latest", cache_dir=None)
     if argv[1] == "plan":
         out = deploy_plan.plan(p)
     else:

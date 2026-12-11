@@ -140,7 +140,7 @@ The rule in the contracts:
   still limit it to one seat of five.
 - Size: the count words live in the bond and the arithmetic in the jury,
   which reads the genesis end from the bond at construction. Deployed
-  code, immutables included: NoxMachineBond 23,196 B, 1,380 under EIP-170;
+  code, immutables included: NoxMachineBond 23,288 B, 1,288 under EIP-170;
   NoxWorkSettlement 23,500 B, 1,076 under; NoxJury 17,570 B; all `codesize`.
 - Gas, cold, against the code before J2 on the same 25 machines
   (`nox/vyper/docs/gas.md`): `finalize` +114k, the largest, as each of the five
@@ -202,35 +202,35 @@ mainnet waits for the explicit decision of row E-10 taken at that time.
 
 The fork dry run reads mainnet state and sends nothing:
 `python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26601144` ran at block
-26,601,144, reading from mainnet.gateway.tenderly.co into a local
-titanoboa EVM, with the stand-in configuration (devnet values, a fresh
+26,601,144, reading through a local anvil fork of that block into a
+local titanoboa EVM, with the stand-in configuration (devnet values, a fresh
 deployer, no treasury): the final checks of $NOX passed against the live
 token, the thirteen contracts landed at their planned addresses, and
 `deploy_plan.self_check` passed. Each creation was measured as a
 transaction of its own (review G1), under Prague rules; creation calls no
 MODEXP, so Osaka prices it the same. Its output has sha256
-`49557eaf37f8bb7847acd9b175b1f2c752381d2c666eadf7043942d0353108d7`.
+`be536fb40c1e069e734b4445447586d38fbc0b68a27ba4bbece83cb982ab5347`.
 
 | Order | Contract | Runtime bytes | Creation gas |
 |---|---|---:|---:|
 | 0 | NoxV4Openings | 10,644 | 2,347,388 |
 | 1 | NoxV4Verifier | 19,834 | 4,327,588 |
 | 2 | NoxQuoteCheck | 7,984 | 1,775,444 |
-| 3 | NoxMachineBond | 23,196 | 5,079,799 |
+| 3 | NoxMachineBond | 23,288 | 5,099,518 |
 | 4 | NoxWorkSettlement | 23,500 | 5,140,871 |
 | 5 | NoxJury | 17,570 | 3,874,562 |
-| 6 | NoxReleaseRegistry | 9,873 | 2,193,706 |
+| 6 | NoxReleaseRegistry | 9,873 | 2,193,718 |
 | 7 | NoxProofBounty | 14,578 | 3,217,666 |
 | 8 | NoxDepositForwarder | 517 | 167,683 |
 | 9 | NoxChunkEscrow | 13,738 | 3,033,105 |
-| 10 | NoxListingRegistry | 2,443 | 581,694 |
+| 10 | NoxListingRegistry | 2,443 | 581,682 |
 | 11 | NoxProofAnchor | 587 | 180,520 |
 | 12 | NoxTpmChallenge | 6,188 | 1,398,271 |
 
-The thirteen creations take 33,318,297 gas in all; the run repeats with the mainnet
+The thirteen creations take 33,338,016 gas in all; the run repeats with the mainnet
 configuration. Each runtime is at most the EIP-170 limit of
 24,576 bytes (NoxWorkSettlement is closest, 23,500 bytes, a margin of 1,076; NoxMachineBond
-23,196, a margin of 1,380) and each creation is under the Osaka per-transaction gas cap of 2^24 =
+23,288, a margin of 1,288) and each creation is under the Osaka per-transaction gas cap of 2^24 =
 16,777,216 (EIP-7825; the largest, NoxWorkSettlement, takes 5,140,871);
 `nox/vyper/tests/test_mainnet_dossier.py` asserts both for every
 contract and prints each margin.

@@ -5616,6 +5616,35 @@
   ]
  },
  {
+  "theorem": "Formal.Nox.DrawCount.one_loss",
+  "file": "Formal/Nox/DrawCount.lean",
+  "tier": "model",
+  "code": [
+   "bond_draw.vy",
+   "nox/vyper/src/jury_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.DrawCount.loss_bound",
+  "file": "Formal/Nox/DrawCount.lean",
+  "tier": "model",
+  "code": [
+   "bond_draw.vy",
+   "nox/vyper/src/jury_state.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
   "theorem": "Formal.Boot.Admit.admit_names_cert",
   "file": "Formal/Boot/AdmitChecks.lean",
   "tier": "model",
