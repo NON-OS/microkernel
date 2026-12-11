@@ -44,8 +44,9 @@ pub fn handle_ack(e: &mut Entry, hdr: &TcpHeader) -> bool {
     if seq::leq(e.tcb.send.una, hdr.ack)
         && crate::tcp::window::should_update(e.tcb.send.wl1, e.tcb.send.wl2, hdr.seq, e.tcb.send.una, hdr.ack)
     {
-        opened = hdr.window > e.tcb.send.wnd;
-        e.tcb.send.wnd = hdr.window;
+        let window = e.tcb.send.window_of(hdr.window);
+        opened = window > e.tcb.send.wnd;
+        e.tcb.send.wnd = window;
         // The peer answered, a probe or anything else: it is still there.
         e.persist.unanswered = 0;
         e.tcb.send.wl1 = hdr.seq;

@@ -26,7 +26,9 @@ pub fn step(e: &mut Entry, hdr: &TcpHeader) -> RxAction {
     {
         e.tcb.recv.nxt = hdr.seq.wrapping_add(1);
         e.tcb.send.una = hdr.ack;
-        e.tcb.send.wnd = hdr.window;
+        // The the window of SYN-ACK is never scaled (RFC 7323 2.2).
+        e.tcb.send.agree_scale(crate::tcp::syn_profile::NORMALISED, hdr.wscale);
+        e.tcb.send.wnd = u32::from(hdr.window);
         e.tcb.send.mss = crate::tcp::send_mss(hdr.mss);
         e.tcb.send.wl1 = hdr.seq;
         e.tcb.send.wl2 = hdr.ack;

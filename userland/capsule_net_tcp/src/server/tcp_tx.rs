@@ -22,8 +22,10 @@ use crate::tcp::syn_profile::{syn_options, NORMALISED};
 use crate::tcp::{build, BuildRequest, Endpoint4, Tcb, FLAG_ACK, FLAG_RST, FLAG_SYN, MSS};
 
 pub fn send(tcb: Tcb, flags: u8, payload: &[u8]) -> Result<(), &'static str> {
-    // Options ride on the SYN and SYN-ACK only (syn_profile.rs).
-    let (area, len) = if flags & FLAG_SYN != 0 { syn_options(NORMALISED, MSS as u16) } else { ([0; 4], 0) };
+    // Options ride on the SYN and SYN-ACK only (syn_profile.rs). A SYN offers
+    // a window scale; a SYN-ACK answers one only when the SYN carried it.
+    let scale = flags & FLAG_ACK == 0 || tcb.send.scaling;
+    let (area, len) = if flags & FLAG_SYN != 0 { syn_options(NORMALISED, MSS as u16, scale) } else { ([0; 8], 0) };
     let mut seg = vec![0u8; 20 + len + payload.len()];
     let req = BuildRequest {
         src: tcb.local.ip,

@@ -18,7 +18,7 @@ use crate::state::Entry;
 use crate::tcp::{TcpHeader, FLAG_ACK};
 
 pub fn handle_dup_ack(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) {
-    if !(hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.una && hdr.window == e.tcb.send.wnd && payload.is_empty()) {
+    if !(hdr.has_flag(FLAG_ACK) && hdr.ack == e.tcb.send.una && e.tcb.send.window_of(hdr.window) == e.tcb.send.wnd && payload.is_empty()) {
         return;
     }
     if e.retx.is_empty() || !e.cc.on_dup_ack() {

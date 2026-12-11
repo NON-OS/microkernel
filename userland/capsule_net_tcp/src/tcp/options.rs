@@ -17,18 +17,42 @@
 const END: u8 = 0;
 const NOP: u8 = 1;
 const MSS: u8 = 2;
+const WSCALE: u8 = 3;
+/// The largest shift a window scale option may name (RFC 7323 2.3); a larger
+/// one is taken as this.
+pub const WSCALE_MAX: u8 = 14;
 
 /*
  * The options area between the fixed header and the data (RFC 9293 3.1):
  * end-of-list and no-operation are one byte, every other option is a kind,
  * a length counting both, and that many bytes. A length under two or past
  * the area ends the walk with what was read so far, so no length a sender
- * writes can step outside the header. Only the MSS is used. A window scale
- * option is read past and not applied: this stack never sends one, and RFC
- * 7323 applies scaling only when both SYNs carry it.
+ * writes can step outside the header. The MSS and the window scale are used.
  */
 pub fn peer_mss(options: &[u8]) -> Option<u16> {
     let mut mss = None;
+    walk(options, |kind, body| {
+        if kind == MSS && body.len() == 2 {
+            mss = Some(u16::from_be_bytes([body[0], body[1]]));
+        }
+    });
+    mss
+}
+
+/// The shift a window scale option names (RFC 7323 2.2), capped at
+/// WSCALE_MAX, or None when the segment carried none well formed.
+pub fn peer_wscale(options: &[u8]) -> Option<u8> {
+    let mut shift = None;
+    walk(options, |kind, body| {
+        if kind == WSCALE && body.len() == 1 {
+            shift = Some(body[0].min(WSCALE_MAX));
+        }
+    });
+    shift
+}
+
+/// Each option past end-of-list and no-operation, as its kind and body.
+fn walk(options: &[u8], mut each: impl FnMut(u8, &[u8])) {
     let mut at = 0usize;
     while let Some(&kind) = options.get(at) {
         match kind {
@@ -41,12 +65,9 @@ pub fn peer_mss(options: &[u8]) -> Option<u16> {
                 if len < 2 {
                     break;
                 }
-                if kind == MSS && body.len() == 2 {
-                    mss = Some(u16::from_be_bytes([body[0], body[1]]));
-                }
+                each(kind, body);
                 at += len;
             }
         }
     }
-    mss
 }

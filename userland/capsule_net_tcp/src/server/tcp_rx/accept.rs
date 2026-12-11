@@ -15,9 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use crate::state::TABLE;
-use crate::tcp::{Endpoint4, State, Tcb};
+use crate::tcp::{Endpoint4, State, Tcb, TcpHeader};
 
-pub fn syn(local: Endpoint4, remote: Endpoint4, seq: u32, mss: Option<u16>) -> Option<Tcb> {
+pub fn syn(local: Endpoint4, remote: Endpoint4, hdr: &TcpHeader) -> Option<Tcb> {
+    let (seq, mss) = (hdr.seq, hdr.mss);
     let mut table = TABLE.lock();
     if let Some(e) = table.connection_match_mut(local, remote) {
         if e.tcb.state == State::SynReceived {
@@ -43,7 +44,10 @@ pub fn syn(local: Endpoint4, remote: Endpoint4, seq: u32, mss: Option<u16>) -> O
     // RFC 9293: SND.UNA = ISS until the peer acknowledges the SYN.
     tcb.send.una = iss;
     tcb.send.nxt = iss;
-    tcb.send.wnd = 8192;
+    // The window of the SYN, never scaled (RFC 7323 2.2), and its scale,
+    // which the SYN-ACK answers only if it was offered.
+    tcb.send.wnd = u32::from(hdr.window);
+    tcb.send.agree_scale(crate::tcp::syn_profile::NORMALISED, hdr.wscale);
     tcb.send.mss = crate::tcp::send_mss(mss);
     let tx_tcb = tcb;
     tcb.send.nxt = iss.wrapping_add(1);

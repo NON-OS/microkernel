@@ -35,7 +35,7 @@ pub fn step(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) -> RxAction {
     // A duplicate ACK leaves the window as it was (RFC 5681 section 2); one
     // that moved it is a window update, judged against the window before it.
     let window_before = e.tcb.send.wnd;
-    if !handle_ack::handle_ack(e, hdr) && hdr.window == window_before {
+    if !handle_ack::handle_ack(e, hdr) && e.tcb.send.window_of(hdr.window) == window_before {
         handle_dup_ack::handle_dup_ack(e, hdr, payload);
     }
     handle_payload::handle_payload(e, hdr, payload);

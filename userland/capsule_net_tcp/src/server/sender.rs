@@ -30,7 +30,7 @@ pub fn drain_send(e: &mut Entry) {
         let usable = window::usable(
             e.tcb.send.una,
             e.tcb.send.nxt,
-            e.tcb.send.wnd as u32,
+            e.tcb.send.wnd,
             e.cc.cwnd(),
         );
         if usable == 0 || e.snd_buf.is_empty() {

@@ -26,7 +26,7 @@ const SRC: [u8; 4] = [10, 0, 2, 15];
 const DST: [u8; 4] = [93, 184, 216, 34];
 
 fn syn_bytes(normalised: bool) -> Vec<u8> {
-    let (area, len) = syn_options(normalised, 1460);
+    let (area, len) = syn_options(normalised, 1460, true);
     let req = BuildRequest {
         src: SRC,
         dst: DST,
@@ -55,14 +55,15 @@ fn the_shipped_syn_carries_no_options_and_a_window_of_8192() {
 }
 
 #[test]
-fn the_normalised_syn_carries_the_mss_and_a_window_of_29200() {
+fn the_normalised_syn_carries_the_mss_a_window_scale_and_a_window_of_29200() {
     let b = syn_bytes(true);
-    assert_eq!(b.len(), 24);
-    assert_eq!(b[12] >> 4, 6, "data offset counts the option word");
-    assert_eq!(&b[20..24], &[2, 4, 0x05, 0xb4]);
+    assert_eq!(b.len(), 28);
+    assert_eq!(b[12] >> 4, 7, "data offset counts the two option words");
+    assert_eq!(&b[20..28], &[2, 4, 0x05, 0xb4, 1, 3, 3, 0]);
     assert_eq!(u16::from_be_bytes([b[14], b[15]]), 29200);
     let (h, payload) = parse(&SRC, &DST, &b).ok().expect("its own reader accepts it");
     assert_eq!(h.mss, Some(1460));
+    assert_eq!(h.wscale, Some(0), "a scale of 0: offered, so a peer's is read");
     assert_eq!(h.window, 29200);
     assert!(payload.is_empty());
 }
@@ -100,7 +101,7 @@ fn the_syn_the_capsule_sends_is_the_profile_it_was_built_with() {
     let _g = fresh();
     let _ = connect();
     let syn = sent().into_iter().find(|s| s.flags & SYN != 0).expect("a SYN went out");
-    let (area, len) = syn_options(NORMALISED, 1460);
+    let (area, len) = syn_options(NORMALISED, 1460, true);
     assert_eq!(syn.options, area[..len].to_vec());
     assert_eq!(syn.window, syn_window(NORMALISED));
 }

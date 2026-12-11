@@ -31,6 +31,17 @@ fn every_nonos_script_passes() {
     assert_eq!((c.fail, c.na), (0, 0), "\n{text}");
 }
 
+/// The scripts that hold only in the SYN profile the capsule ships, whose
+/// SYNs carry its options: run in the normalised-syn lane.
+#[cfg(feature = "normalised-syn")]
+#[test]
+fn every_shipped_nonos_script_passes() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("drill/nonos_shipped");
+    let (text, c) = suite(&dir);
+    assert!(c.pass + c.core > 0, "the scripts ran:\n{text}");
+    assert_eq!((c.fail, c.na), (0, 0), "\n{text}");
+}
+
 #[test]
 #[ignore = "runs packetdrill's suite, fetched by drill/run.sh"]
 fn packetdrill_suite() {

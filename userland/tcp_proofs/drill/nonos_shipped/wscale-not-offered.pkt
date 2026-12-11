@@ -1,0 +1,15 @@
+// NONOS, as shipped (normalised-syn): a peer's SYN offers no window scale,
+// so the SYN-ACK carries none (RFC 7323 1.3) and the peer's windows are
+// read as they are: a window of 100 lets 100 bytes of a 4000-byte write go.
+
+    0 socket(..., SOCK_STREAM, IPPROTO_TCP) = 3
+   +0 bind(3, ..., ...) = 0
+   +0 listen(3, 1) = 0
+
+   +0 < S 0:0(0) win 65535 <mss 1460>
+   +0 > S. 0:0(0) ack 1 <mss 1460>
+   +0 < . 1:1(0) ack 1 win 100
+   +0 accept(3, ..., ...) = 4
+
+   +0 write(4, ..., 4000) = 4000
+   +0 > P. 1:101(100) ack 1

@@ -28,7 +28,7 @@ use crate::tcp::{State, TcpHeader, FLAG_FIN};
 pub fn complete(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) -> RxAction {
     e.tcb.state = State::Established;
     e.tcb.send.una = hdr.ack;
-    e.tcb.send.wnd = hdr.window;
+    e.tcb.send.wnd = e.tcb.send.window_of(hdr.window);
     e.tcb.send.wl1 = hdr.seq;
     e.tcb.send.wl2 = hdr.ack;
     if payload.is_empty() && !hdr.has_flag(FLAG_FIN) {

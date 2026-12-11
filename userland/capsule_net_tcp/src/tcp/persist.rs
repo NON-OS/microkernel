@@ -47,7 +47,7 @@ impl Persist {
 
 /// Whether a closed window holds back queued data with nothing in flight,
 /// so no ACK is owed that would reopen it.
-pub fn stalled(snd_wnd: u16, snd_una: u32, snd_nxt: u32, queued: usize) -> bool {
+pub fn stalled(snd_wnd: u32, snd_una: u32, snd_nxt: u32, queued: usize) -> bool {
     snd_wnd == 0 && snd_una == snd_nxt && queued > 0
 }
 

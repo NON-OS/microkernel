@@ -45,7 +45,7 @@ pub fn drain_one() -> bool {
         RxAction::Reap(_) | RxAction::None => {}
     }
     if hdr.has_flag(FLAG_SYN) && !hdr.has_flag(FLAG_ACK) {
-        if let Some(plan) = accept::syn(local, remote, hdr.seq, hdr.mss) {
+        if let Some(plan) = accept::syn(local, remote, &hdr) {
             let _ = tcp_tx::send(plan, FLAG_SYN | FLAG_ACK, &[]);
         }
     }

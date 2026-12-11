@@ -26,12 +26,36 @@ pub struct Endpoint4 {
 pub struct SendVars {
     pub una: u32,
     pub nxt: u32,
-    pub wnd: u16,
+    /// The window of the peer, its scale applied: up to 65535 << 14.
+    pub wnd: u32,
     pub iss: u32,
     pub wl1: u32,
     pub wl2: u32,
     /// The largest segment the peer takes, from its SYN; 0 until known.
     pub mss: u16,
+    /// Whether both SYNs carried a window scale option (RFC 7323 2.2), so
+    /// every later window the peer sends is shifted by `scale`.
+    pub scaling: bool,
+    pub scale: u8,
+}
+
+impl SendVars {
+    /// The window a segment that is not a SYN advertises, its scale applied
+    /// once both SYNs agreed one (RFC 7323 2.3); a SYN is never scaled.
+    pub fn window_of(&self, raw: u16) -> u32 {
+        if self.scaling {
+            u32::from(raw) << self.scale
+        } else {
+            u32::from(raw)
+        }
+    }
+
+    /// Takes the window scale of the peer from its SYN or SYN-ACK: on only when
+    /// it sent one and this end offered one too.
+    pub fn agree_scale(&mut self, offered: bool, peer: Option<u8>) {
+        self.scaling = offered && peer.is_some();
+        self.scale = if self.scaling { peer.unwrap_or(0) } else { 0 };
+    }
 }
 
 #[derive(Clone, Copy, Default)]

@@ -92,6 +92,7 @@
  "userland/settle_proto": "",
  "userland/shield_core": "",
  "userland/shield_wire": "",
+ "userland/tcp_proofs+normalised-syn": "--features normalised-syn",
  "userland/terminal_line_proofs+direct-route": "--features direct-route",
  "userland/tide_bench": "",
  "userland/tide_engine": "",

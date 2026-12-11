@@ -33,6 +33,8 @@ pub struct TcpHeader {
     pub window: u16,
     /// The MSS option, when the segment carried a well formed one.
     pub mss: Option<u16>,
+    /// The shift of the window scale option, when the segment carried one.
+    pub wscale: Option<u8>,
 }
 
 impl TcpHeader {

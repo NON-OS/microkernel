@@ -21,7 +21,7 @@ net.ip -> net.l2 -> NIC driver
 the desktop image does not carry it: there `net.core` registers the `net.tcp`
 name and answers with smoltcp. it is built into the `microkernel-input-e2e-ps2`
 test image. the capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ## Microkernel contract
 
@@ -122,8 +122,11 @@ offset  size  field
 on the wire to `net.ip` the segments are RFC 9293 TCP: the ISS is `iss_for`,
 SipHash-2-4 over the four tuple under a key from `crypto_random`, added to the
 clock. `peer_mss` reads the MSS option of the peer and `send_mss` never sends a
-larger segment, 536 bytes when the SYN named none. window scaling, SACK and
-timestamps are not negotiated.
+larger segment, 536 bytes when the SYN named none. window scaling (RFC 7323) is
+offered on every SYN with a shift of 0, answered on a SYN-ACK only when the SYN
+offered it, and once both did `peer_wscale` shift is applied to every later
+window the peer sends (`SendVars::window_of`). SACK and timestamps are not
+negotiated.
 
 ## State ownership
 
@@ -172,7 +175,7 @@ buffer.
 
 - `OP_CONNECT` blocks the whole server, for up to eight seconds, while the
   handshake runs.
-- no window scaling, SACK or timestamps.
+- no SACK or timestamps; the windows of this end are never scaled (shift 0).
 - no TLS, DNS or socket handles: those belong to the callers and `net.sockets`.
 - no fault injection in this capsule; the `tcp-chaos` feature of `net.ip` is the
   only one, and nothing here drops segments on purpose.

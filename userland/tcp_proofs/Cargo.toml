@@ -27,3 +27,7 @@ spin = { version = "0.9", default-features = false, features = ["mutex", "spin_m
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
+
+# The proofs again in the profile the capsule ships, normalised-syn on.
+[package.metadata.nonos]
+feature-lanes = ["normalised-syn"]
