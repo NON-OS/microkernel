@@ -24,14 +24,20 @@ call and at its exit, in nanoseconds
 
 The Terminal `linux` command starts the Linux personality in the
 `app.linux.term` role (src/userspace/capsule_linux/roles.rs), so each such
-line with status 0 is one `linux true` from the spawn call to its end."""
+line with status 0 is one `linux true` from the spawn call to its end.
+
+A launch that reaches its first frame ends its line `total=<us> end=frame`
+instead, `total` from the spawn call to the frame: the start of an app as a
+person sees it, the first_frame figures."""
 
 import re
 
 NAME = "app.linux.term"
 FIGURE = "linux_start_true"
+FIRST = "first_frame"
 EXIT = re.compile(r"\[LAUNCH\] (\S+) pid=\d+ .* end=exit status=(-?\d+|-) "
                   r"spawn_ns=(\d+) exit_ns=(\d+)\s*$")
+FRAMED = re.compile(r"\[LAUNCH\] (\S+) pid=\d+ .* total=(\d+) end=frame\s*$")
 
 
 def ended(text, name=NAME):
@@ -54,7 +60,27 @@ def percentile(ordered, p):
 def figure(text):
     """The figure over this boot runs that ended with status 0, as the
     probe gives a spread: its value is the p50. None with no such run."""
-    ms = sorted(t for status, t in ended(text) if status == "0")
+    return spread(t for status, t in ended(text) if status == "0")
+
+
+def framed(text):
+    """(name, ms from spawn to first frame) of each launch that drew one."""
+    return [(m.group(1), int(m.group(2)) / 1e3)
+            for m in map(FRAMED.search, text.splitlines()) if m]
+
+
+def starts(text):
+    """`first_frame.<name>`: each name that drew a first frame, its spread."""
+    by = {}
+    for name, ms in framed(text):
+        by.setdefault(name, []).append(ms)
+    return {f"{FIRST}.{name}": spread(ms) for name, ms in by.items()}
+
+
+def spread(times):
+    """The figure over `times` in ms, as the probe gives a spread: its value
+    is the p50. None with no time."""
+    ms = sorted(times)
     if not ms:
         return None
     p50, p99, peak = (percentile(ms, p) for p in (50, 99, 100))

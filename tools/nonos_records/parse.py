@@ -76,6 +76,7 @@ def parse(text):
     if linux:
         figures[launch.FIGURE] = linux
         skipped.pop(launch.FIGURE, None)
+    figures.update(launch.starts(text))
     return {"done": done, "lines": lines, "figures": figures, "skipped": skipped,
             "volume_in_memory": IN_MEMORY in text, "launches": launch.ended(text)}
 
