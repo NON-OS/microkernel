@@ -11,6 +11,7 @@ mod evict;
 #[cfg(feature = "install-fast-route")]
 mod fast;
 mod fetch;
+mod fetch_all;
 mod member;
 pub(super) mod named;
 mod open;
@@ -19,6 +20,7 @@ pub(super) mod prune;
 mod reuse;
 pub(super) mod room;
 pub(super) mod route_pick;
+mod route_use;
 mod run;
 pub(super) mod sched;
 mod span;

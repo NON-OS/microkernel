@@ -9,24 +9,19 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-use nonos_app_image::{next, ChunkList, Head, Role};
+use nonos_app_image::{ChunkList, Head, Role};
 use nonos_libc::mk_debug;
 
 use super::super::auth::Verified;
-use super::super::http::reach::reachable;
-use super::super::mirror::parse;
 use super::super::place::all::unpack_member;
 use super::super::{timing, Why};
 use super::fetch::{self, Mirror};
+use super::fetch_all::{fetch_missing, fetched};
 use super::member::{carries_program, fits};
-use super::named::{image_path, list_path};
-use super::route_pick::{asked, route, width, Route};
-use super::sched::Sched;
+use super::named::list_path;
+use super::route_pick::Route;
+use super::route_use::{chosen, reach};
 use super::{assemble, cache, evict, open, reuse};
-use crate::linux::file::{key, store_read};
-
-/// Asks for one chunk, after the first, when a stream breaks.
-const AGAIN: usize = 3;
 
 pub fn install(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
     timing::timed(|| install_all(pkg, pin))
@@ -102,92 +97,7 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
     Ok(())
 }
 
-/// The mirror and route this build and setting give, or None without one.
-fn chosen() -> Option<(&'static str, u16, Route)> {
-    let fast_at = fast_mirror();
-    let setting = store_read(&key(b"/etc/nonos-install-fast-route"), 16).ok();
-    let r = route(cfg!(feature = "install-fast-route"), asked(setting.as_deref()), fast_at);
-    let at = match r {
-        Route::Fast => fast_at,
-        Route::Mixnet => option_env!("NONOS_PACKAGE_MIRROR"),
-    };
-    let (name, port, _) = parse(at.filter(|m| !m.is_empty())?);
-    Some((name, port, r))
-}
-
-/// The mirror of the fast route, an address, named when the build was made.
-fn fast_mirror() -> Option<&'static str> {
-    match cfg!(feature = "install-fast-route") {
-        true => option_env!("NONOS_FAST_MIRROR"),
-        false => None,
-    }
-}
-
-/// The route is up: Tor has a circuit, or the fast route needs none.
-fn reach(m: &Mirror) -> Result<(), Why> {
-    match m.route {
-        Route::Mixnet => reachable(m.at),
-        Route::Fast => Ok(()),
-    }
-}
-
-/// Every chunk not kept, fetched in order, `width` at a time, each held to
-/// its digest and kept: on the mixnet by the window of named streams
-/// (window.rs), on the fast route in batches. One that does not come after
-/// its asks ends the install; those that came stay for the next one.
-fn fetch_missing(m: &Mirror, pin: &[u8; 32], list: &ChunkList) -> Result<(), Why> {
-    let mut held: Vec<bool> = (0..list.count()).map(|i| cache::present(pin, list, i)).collect();
-    let kept = held.iter().filter(|h| **h).count();
-    if kept > 0 {
-        say(&alloc::format!("{kept} of {} chunks already here", list.count()));
-    }
-    if kept < list.count() {
-        reach(m)?;
-    }
-    if m.route == Route::Mixnet {
-        let mut sched = Sched::new(held, width(m.route));
-        return match super::window::fetch(m, pin, list, &image_path(pin), &mut sched) {
-            true => Ok(()),
-            false => Err(refused("its chunks stopped coming; what came is kept for the next try")),
-        };
-    }
-    let mut misses = 0;
-    loop {
-        let mut batch = Vec::new();
-        while let Some(i) = next(&held, &batch, width(m.route)) {
-            batch.push(i);
-        }
-        if batch.is_empty() {
-            return Ok(());
-        }
-        let ranges: Vec<_> = batch.iter().filter_map(|i| list.range(*i)).collect();
-        let got = fetch::many(m, &image_path(pin), &ranges, list.total);
-        let mut came = false;
-        for (i, bytes) in batch.iter().zip(got) {
-            if let Some(b) = bytes.filter(|b| list.holds(*i, b)) {
-                // One the store would not take is fetched again when it is read.
-                let _ = cache::keep_chunk(pin, *i, &b);
-                (held[*i], came) = (true, true);
-            }
-        }
-        misses = if came { 0 } else { misses + 1 };
-        if misses > AGAIN {
-            return Err(refused("its chunks stopped coming; what came is kept for the next try"));
-        }
-    }
-}
-
-/// Chunk `i` fetched now, when it was not kept or is no longer its digest.
-fn fetched(m: &Mirror, pin: &[u8; 32], list: &ChunkList, i: usize) -> Option<Vec<u8>> {
-    let r = list.range(i)?;
-    let b = (0..=AGAIN).find_map(|_| {
-        fetch::chunk(m, &image_path(pin), &r, list.total).filter(|b| list.holds(i, b))
-    })?;
-    cache::keep_chunk(pin, i, &b);
-    Some(b)
-}
-
-fn refused(why: &str) -> Why {
+pub(super) fn refused(why: &str) -> Why {
     say(why);
     super::super::refuse::tell("image", "", why);
     Why::PACKAGE
