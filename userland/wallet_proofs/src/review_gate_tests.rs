@@ -26,12 +26,15 @@ use nonos_nox_config::*;
 #[test]
 fn the_review_reads_the_proxy_slot_and_the_implementation_code() {
     let reads = gate_reads(MAINNET_ID, &nox());
-    assert_eq!(reads.len(), 2);
+    assert_eq!(reads.len(), 3);
     let slot = String::from_utf8(reads[0].clone()).unwrap();
     assert!(slot.contains("eth_getStorageAt") && slot.contains(&hex(&nox())[2..]));
     assert!(slot.contains(&hex(&IMPLEMENTATION_SLOT)[2..]));
     let code = String::from_utf8(reads[1].clone()).unwrap();
     assert!(code.contains("eth_getCode") && code.contains(&hex(&NOX_FINAL_IMPLEMENTATION)[2..]));
+    let version = String::from_utf8(reads[2].clone()).unwrap();
+    assert!(version.contains("eth_call") && version.contains("0x9d7b52c2"));
+    assert!(version.contains(&hex(&nox())[2..]));
     assert!(gate_reads(MAINNET_ID, &[0x42; 20]).is_empty());
 }
 
@@ -69,6 +72,8 @@ fn a_missing_or_failed_read_sends_nothing_to_the_rpc() {
     let good_slot = slot_of(&NOX_FINAL_IMPLEMENTATION);
     let code = final_like(&NOX_FINAL_IMPLEMENTATION);
     for resp in [
+        batch_with_version(Some(&good_slot), Some(&code), None),
+        batch_with_version(Some(&good_slot), Some(&code), Some(&[0; 96])),
         batch(None, Some(&code)),
         batch(Some(&good_slot), None),
         batch(Some(&good_slot), Some(&[])),
