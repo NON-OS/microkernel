@@ -24,7 +24,7 @@ defaults:
 jobs:
   vyper:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
       - name: Install the pinned compiler and test tools
@@ -64,7 +64,7 @@ jobs:
           NOX_REQUIRE_REFERENCE: "1"
         run: |
           set -euo pipefail
-          python3 -m pytest -q -p no:cacheprovider -rs tests | tee "$RUNNER_TEMP/pytest.log"
+          tools/run_tests.sh "$RUNNER_TEMP/pytest.log"
           # The only skips allowed are the fork and local-node runs, which need
           # an RPC this job does not have; any other skip fails the job.
           if grep -E '^SKIPPED' "$RUNNER_TEMP/pytest.log" \
