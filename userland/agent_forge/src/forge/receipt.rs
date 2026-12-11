@@ -21,16 +21,11 @@
 use std::fs;
 
 use agent_graph::hash::hex;
-use serde_json::json;
 
 use super::error::ForgeError;
 use super::steps::Work;
 use crate::engine::Engine;
-use crate::purse::{keccak, Statement, RECEIPT, STATEMENT_TYPE};
-
-fn h(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02x}")).collect()
-}
+use crate::purse::{signed_json, Statement, RECEIPT};
 
 /// Signs and writes the receipt, when the run names a machine.
 pub fn receipt<E: Engine>(
@@ -49,21 +44,9 @@ pub fn receipt<E: Engine>(
         attestation: m.attestation,
     };
     let signed = w.keyring.sign_statement(&m, &s).map_err(ForgeError::Receipt)?;
-    let out = json!({
-        "format": "nonos.forge.receipt.v1",
-        "statement": {
-            "machineId": h(&s.machine), "kind": s.kind, "subject": h(&s.subject), "seq": s.seq,
-            "body": h(&s.body), "release": h(&s.release), "attestation": s.attestation,
-        },
-        "typehash": h(&keccak(STATEMENT_TYPE.as_bytes())),
-        "chainId": m.chain_id,
-        "domainSeparator": h(&signed.domain_separator),
-        "structHash": h(&signed.struct_hash),
-        "digest": h(&signed.digest),
-        "signer": h(&signed.signer),
-        "signature": h(&signed.signature),
-        "package": String::from_utf8_lossy(&hex(&package)),
-    });
+    let mut out = signed_json(&s, &signed, m.chain_id);
+    out["format"] = "nonos.forge.receipt.v1".into();
+    out["package"] = String::from_utf8_lossy(&hex(&package)).into();
     fs::write(w.dir.join("package/RECEIPT.json"), out.to_string())?;
     Ok(())
 }

@@ -25,6 +25,7 @@ use sha3::{Digest, Keccak256};
 pub const STATEMENT_TYPE: &str = "Statement(bytes32 machineId,uint8 kind,bytes32 subject,\
 uint64 seq,bytes32 body,bytes32 release,uint32 attestation)";
 pub const RECEIPT: u8 = 2;
+pub const SCORE: u8 = 3;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Statement {

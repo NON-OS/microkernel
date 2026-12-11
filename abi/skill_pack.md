@@ -7,13 +7,14 @@ trained on its own verified work: listing kind 2, SKILL_PACK, in
 
 ## Files
 
-A pack is a folder of four files:
+A pack is a folder of four files, and a fifth once it is listed:
 
 - `adapter.gguf`: the LoRA adapter, as llama.cpp loads it with `--lora`.
 - `examples.jsonl`: the verified examples it was trained on, one per line,
   as `forge examples` wrote them; each names the run log that vouches for it.
 - `CLAIM`: the score claim.
 - `MANIFEST`: the contents of the pack by their hashes.
+- `SCORE.json`, when listed: the machine signed SCORE Statement.
 
 All hashes are SHA-256, written as 64 lower-case hex digits. All text is
 UTF-8 with `\n` line ends and a final `\n`.
@@ -49,6 +50,17 @@ tests ([task_graph.md](task_graph.md) section 3), so the claim names exactly
 the tests it was scored on.
 
 The **claim hash**, a listing `claimHash`, is the hash of `CLAIM`.
+
+## The SCORE Statement
+
+Listed, the claim is also asserted by the listing machine: a Statement
+(NOX_WORK_V1.md section 4) of kind 3, SCORE, whose `subject` is the
+listingId and whose `body` is the claim hash, signed by the keyring with
+the operator key of the machine. `forge pack --listing <id>`, given the
+machine (`--machine`, `--release`, `--attestation`, `--chain`, and `--bond`
+where the config holds no bond contract for the chain), writes it to
+`SCORE.json` with every hash its signature is over. A claim that a jury
+finds does not reproduce is then a lost jury for that machine.
 
 ## What the score of a project means
 
