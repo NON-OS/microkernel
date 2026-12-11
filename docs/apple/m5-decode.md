@@ -1,6 +1,6 @@
 # Decode on the M5, beside llama.cpp
 
-The decode rate of Tide on the MacBook Air M5 under macOS, beside llama.cpp
+Tide prompt and decode rates on the MacBook Air M5 under macOS, beside llama.cpp
 CPU and Metal builds, on the same model file, threads and machine. The run
 measures the engine Tide carries into NØNOS on Apple silicon, the SME class
 among it, before NØNOS boots there; the figure on NØNOS itself follows row
@@ -36,18 +36,25 @@ with its int8 products (step 1); `tide-run ... sme` then stops with
 `sme: no such class on this CPU`. The second table, 128 activations sixteen
 rows at a time, is where SME carries a batch.
 
-## 3. Tide decode
+## 3. Tide prompt and decode
 
     M=<dir>/DeepSeek-R1-Distill-Qwen-7B-Q4_K_M.gguf
+    P=$(seq -s, 1 512)
     for class in dot sme best; do
-      userland/tide_bench/target/release/tide-run "$M" 1,2,3,4 128 4 "$class"
+      userland/tide_bench/target/release/tide-run "$M" "$P" 128 4 "$class"
     done
 
-Four threads, one per performance core. Each run prints the class it ran
-on and `decode 127 tokens <s> (<rate> tok/s)`. A decode is one token
-matrix-vector products, sixteen rows at a time where SME tiles them; the
-`sme` class gives the bits of the `dot` class, so the tokens printed on `out`
-are the same three times.
+Four threads, one per performance core; a 512-token prompt, then 128
+tokens decoded greedily. Each run prints the class it ran on, then
+`prefill 512 tokens ... (<rate> tok/s); decode 127 tokens ... (<rate>
+tok/s)`, which set beside llama-bench `pp512` and `tg128`.
+
+The SME tiles take a batch of at least sixteen activations (four for
+Q8_0; `tiles::tile_from`): the rows of the prompt, never one decoding
+the single token of sequence. So the prompt rate of the `sme` class is the streaming
+those of unit, and its decode rate is the `dot` kernels', which it runs one row
+at a time. Both classes give the same bits, so the tokens printed on
+`out` are the same three times.
 
 ## 4. llama.cpp, CPU and Metal
 
@@ -63,12 +70,12 @@ At the commit `tools/nix/sources.txt` pins:
     llama.cpp/build-cpu/bin/llama-bench -m "$M" -p 512 -n 128 -t 4 -r 3
     llama.cpp/build-metal/bin/llama-bench -m "$M" -p 512 -n 128 -ngl 99 -r 3
 
-`tg128` is the decode rate of llama.cpp, which sets beside Tide `decode`.
+`pp512` and `tg128` are llama.cpp prompt and decode rates.
 
 ## How the run is filed
 
 The output of all four steps, as text, with the macOS version
 (`sw_vers`) and the repository commit the bench was built at, goes in the
-the results table as row A-11 decode figure: Tide by class, then
-llama.cpp CPU and Metal, tokens per second each, with Tide best over each
-of llama.cpp two. No other figure is recorded for the M5 until this run.
+the results table as row A-11 figures: prompt and decode tokens per
+second, Tide by class, then llama.cpp CPU and Metal, with Tide best over
+each of llama.cpp two. No other figure is recorded for the M5 until this run.
