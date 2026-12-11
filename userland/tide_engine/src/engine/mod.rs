@@ -28,6 +28,7 @@ mod runner;
 mod session;
 mod sessions;
 mod state;
+pub mod stats;
 mod submit;
 mod wave_plan;
 

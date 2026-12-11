@@ -37,4 +37,14 @@ pub trait Host {
     fn same_vocab(&self, a: u32, b: u32) -> bool;
 
     fn vault(&mut self) -> &mut dyn Vault;
+
+    /// Milliseconds on the monotonic clock of the host.
+    fn now_ms(&self) -> u64;
+
+    /// The name of the model as the catalogue gives it, and the MiB its weights
+    /// hold in memory.
+    fn describe(&self, handle: u32) -> (&str, u32);
+
+    /// Appends a record to the event log.
+    fn log(&mut self, kind: u16, source: u16, body: &[u8]);
 }

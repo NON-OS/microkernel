@@ -26,7 +26,7 @@ use tide_engine::service::Service;
 fn a_request_through_bytes_alone() {
     let models = [open("qwen3"), open("qwen2")];
     let kept = kept(&models);
-    let mut h = Tiny { kept: &kept, runners: Vec::new(), shelf: Default::default() };
+    let mut h = Tiny::new(&kept);
     let mut svc = Service::default();
     let a = open_model(&mut svc, &mut h, kept[0].sha256);
     let b = open_model(&mut svc, &mut h, kept[1].sha256);

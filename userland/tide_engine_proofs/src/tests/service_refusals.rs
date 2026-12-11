@@ -25,7 +25,7 @@ use tide_engine::service::Service;
 fn refusals() {
     let models = [open("qwen3")];
     let kept = kept(&models);
-    let mut h = Tiny { kept: &kept, runners: Vec::new(), shelf: Default::default() };
+    let mut h = Tiny::new(&kept);
     let mut svc = Service::default();
     let bad = OpenModel {
         model_sha256: [9; 32],

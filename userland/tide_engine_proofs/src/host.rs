@@ -14,9 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A Host for the service proofs: the tiny models, named by their files'
-//! SHA-256, run resident, with an in-memory vault.
+//! SHA-256, run resident, with an in-memory vault, a clock that moves 300
+//! ms each time it is read, and an event log kept in memory.
 
 use crate::tests::hibernate::Shelf;
+use std::cell::Cell;
 use tide_abi::{errno, ModelInfo, OpenModel};
 use tide_engine::engine::{Engine, ModelId, Resident, Runner, Vault};
 use tide_engine::forward::Ctx;
@@ -38,6 +40,21 @@ pub struct Tiny<'a> {
     pub kept: &'a [Kept<'a>],
     pub runners: Vec<(u32, Resident<'a>)>,
     pub shelf: Shelf,
+    pub clock: Cell<u64>,
+    /// Records logged: kind, source, body.
+    pub events: Vec<(u16, u16, Vec<u8>)>,
+}
+
+impl<'a> Tiny<'a> {
+    pub fn new(kept: &'a [Kept<'a>]) -> Tiny<'a> {
+        Tiny {
+            kept,
+            runners: Vec::new(),
+            shelf: Shelf::default(),
+            clock: Cell::new(0),
+            events: Vec::new(),
+        }
+    }
 }
 
 impl<'a> Host for Tiny<'a> {
@@ -94,5 +111,18 @@ impl<'a> Host for Tiny<'a> {
 
     fn vault(&mut self) -> &mut dyn Vault {
         &mut self.shelf
+    }
+
+    fn now_ms(&self) -> u64 {
+        self.clock.set(self.clock.get() + 300);
+        self.clock.get()
+    }
+
+    fn describe(&self, _handle: u32) -> (&str, u32) {
+        ("tiny", 1)
+    }
+
+    fn log(&mut self, kind: u16, source: u16, body: &[u8]) {
+        self.events.push((kind, source, body.to_vec()));
     }
 }

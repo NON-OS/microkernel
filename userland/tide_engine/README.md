@@ -184,6 +184,14 @@ the tide. The proofs show the receipt of a request is the same alone, beside
 three other sessions, in a reused cache slot and through the tide, and
 that every refusal the ABI page names happens.
 
+Each second the service writes a record for each model to the NONOS
+event log (NEVL kind `engine_stats`, 0x0401, from the engine source):
+the share of the second spent in waves, tokens per second, the context
+the sessions hold against what they could hold, the memory the weights
+take, and the name of the model. `engine::stats` forms the body exactly as
+abi/event_log.toml lays it out; framing and chaining the record are the
+those of event log, and the host `log` hands it there.
+
 ## Gate M4: speculative waves
 
 With a draft model attached, the draft of each session proposes up to K tokens

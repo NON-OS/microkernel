@@ -18,6 +18,7 @@
 use super::dispatch::{done, only, reply};
 use super::table::Model;
 use super::{Host, Service};
+use crate::engine::stats::Meter;
 use alloc::vec::Vec;
 use tide_abi::{
     errno, Handle, KvBits, ModelInfo, Op, OpenModel, Prefix, PutPrefix, Reader, WireError,
@@ -34,7 +35,8 @@ impl Service {
         done(r)?;
         let handle = self.new_handle();
         let (info, engine) = host.open_model(handle, &req)?;
-        self.models.push(Model { handle, engine, draft: 0 });
+        let meter = Meter::new(host.now_ms(), &engine);
+        self.models.push(Model { handle, engine, draft: 0, meter });
         reply(out, Op::OpenModel, &ModelInfo { handle, ..info }, &[])
     }
 
