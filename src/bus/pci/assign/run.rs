@@ -23,6 +23,7 @@
 
 use super::access::{read16, read8};
 use super::device::assign_device;
+use super::note::note_device;
 
 const VENDOR_ID: u8 = 0x00;
 const HEADER_TYPE: u8 = 0x0E;
@@ -36,10 +37,32 @@ const MAX_FUNCTION: u8 = 8;
 
 /// Walk config space and assign whatever firmware left unassigned.
 ///
-/// Returns how many functions were given at least one address, which is zero
-/// on a machine whose firmware already did the work.
+/// Two passes: the first records every range firmware already placed a BAR
+/// in, the second assigns the empty BARs around them, so no assignment lands
+/// on a device that already decodes there. When a held range cannot be
+/// recorded nothing is assigned: a window that cannot be kept clear is not
+/// carved at all. Returns how many functions were given at least one
+/// address, zero on a machine whose firmware already did the work.
 pub fn assign_unassigned() -> usize {
+    if !each_endpoint(&mut |b, d, f| note_device(b, d, f)) {
+        crate::sys::serial::println(b"[PCI] held BAR ranges exceed the record: no BAR assigned");
+        return 0;
+    }
     let mut assigned = 0;
+    each_endpoint(&mut |b, d, f| {
+        if assign_device(b, d, f) {
+            assigned += 1;
+        }
+        true
+    });
+    assigned
+}
+
+/// Call `visit` on every endpoint function; false when any call was.
+/// Bridges carry windows rather than BARs, and programming those means
+/// deciding the whole bus hierarchy, so endpoints only.
+fn each_endpoint(visit: &mut dyn FnMut(u8, u8, u8) -> bool) -> bool {
+    let mut all = true;
     for bus in 0..MAX_BUS {
         let bus = bus as u8;
         for device in 0..MAX_DEVICE {
@@ -52,18 +75,12 @@ pub fn assign_unassigned() -> usize {
                 if read16(bus, device, function, VENDOR_ID) == INVALID_VENDOR {
                     continue;
                 }
-                // Bridges carry windows rather than BARs, and programming those
-                // means deciding the whole bus hierarchy. Nothing behind a
-                // bridge is reachable until that is done, so endpoints only.
                 let kind = read8(bus, device, function, HEADER_TYPE) & HEADER_TYPE_MASK;
-                if kind != HEADER_TYPE_ENDPOINT {
-                    continue;
-                }
-                if assign_device(bus, device, function) {
-                    assigned += 1;
+                if kind == HEADER_TYPE_ENDPOINT {
+                    all &= visit(bus, device, function);
                 }
             }
         }
     }
-    assigned
+    all
 }

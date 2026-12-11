@@ -21,10 +21,13 @@
 mod access;
 mod boot_command;
 mod carve;
+mod clear;
 pub(crate) mod command_rule;
 mod device;
 pub(crate) mod half_write;
 mod held;
+mod held_ranges;
+mod note;
 mod run;
 mod size;
 mod window;

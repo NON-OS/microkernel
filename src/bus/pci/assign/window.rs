@@ -20,7 +20,8 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
-use super::carve::carve;
+use super::clear::carve_clear;
+use super::held_ranges;
 
 static MMIO_NEXT: AtomicU64 = AtomicU64::new(0);
 static MMIO_END: AtomicU64 = AtomicU64::new(0);
@@ -40,20 +41,22 @@ pub fn set_windows(mmio_base: u64, mmio_size: u64, io_base: u64, io_size: u64) {
 /// which leaves the BAR unassigned rather than handing back an address the
 /// bridge does not forward.
 pub(super) fn alloc_mmio(size: u64) -> Option<u64> {
-    alloc_from(&MMIO_NEXT, &MMIO_END, size)
+    alloc_from(&MMIO_NEXT, &MMIO_END, size, false)
 }
 
 /// Same, for the bridge I/O window.
 pub(super) fn alloc_io(size: u64) -> Option<u64> {
-    alloc_from(&IO_NEXT, &IO_END, size)
+    alloc_from(&IO_NEXT, &IO_END, size, true)
 }
 
-/// Advance the cursor of one window, retrying when another CPU wins the exchange.
-fn alloc_from(next: &AtomicU64, end: &AtomicU64, size: u64) -> Option<u64> {
+/// Advance the cursor of one window past the ranges firmware holds in it,
+/// retrying when another CPU wins the exchange.
+fn alloc_from(next: &AtomicU64, end: &AtomicU64, size: u64, is_io: bool) -> Option<u64> {
     let limit = end.load(Ordering::SeqCst);
     loop {
         let cursor = next.load(Ordering::SeqCst);
-        let (base, after) = carve(cursor, limit, size)?;
+        let (base, after) =
+            held_ranges::with(is_io, |held| carve_clear(cursor, limit, size, held))?;
         if next.compare_exchange(cursor, after, Ordering::SeqCst, Ordering::SeqCst).is_ok() {
             return Some(base);
         }
