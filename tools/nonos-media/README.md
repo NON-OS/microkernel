@@ -26,6 +26,7 @@ films/*.toml ───build────▶ edit.mkv (FFV1 + FLAC) ──encode�
 | `nonos_media/clean.py`, `meta.py`, `leaks.py` | fields taken out, fields checked, text checked |
 | `nonos_media/captions.py` | WebVTT and burned ASS captions from i18n keys |
 | `nonos_media/sound.py` | the film sound, synthesised; CC0-1.0 per asset |
+| `sound/web-sound.json` | the website boot sound parameters, copied from its `tokens/sound.json` |
 | `nonos_media/lut.py` | the grades, `neutral` and `film`, as .cube files |
 | `nonos_media/manifest.py` | the record of a film |
 | `nonos_media/storyboard.py` | a shot list per film with lengths, step lines and cards, before any take |
@@ -206,11 +207,13 @@ and every film EDL current and pointing only at steps its scene takes.
 
 ## Films
 
-`films/make.py` writes 36 EDLs: the hero (16:9 at 1080 and 4K), its 30 s
+`films/make.py` writes 37 EDLs: the hero (16:9 at 1080 and 4K), its 30 s
 and 15 s cuts in 16:9, 9:16 and 1:1, nine chapters, the speed film, three
 developer films (Python; pip and Go held on gates O-R5 and O-R11), eleven
 documentation clips of 20 to 60 s with captions on every window and no
-music, and the boot clip once and as a loop (held, as below).
+music, the boot clip once and as a loop (held, as below), and proven
+software, one take with no cut from `prove` to the verifier (held until
+`prove` and the verifier land).
 `media storyboard` gives each a shot list with lengths.
 
 ## Open items
@@ -222,8 +225,6 @@ music, and the boot clip once and as a loop (held, as below).
 - The website i18n source (`NON-OS/nonos.software`, `i18n/<locale>/media.json`,
   20 locales): captions read the same layout here until the website copy
   is filled.
-- The website boot sound parameters (`sound.json`): `sound.WEB_CHIME` holds
-  the proposal until then.
 - The film licence: the EDLs say `CC-BY-4.0` as a placeholder.
 - Lanes: `vault`, the second guest for `nsh`; the Wallet `Local dev chain`
   network routed to the host anvil for `transfer` and `nox-install`; the

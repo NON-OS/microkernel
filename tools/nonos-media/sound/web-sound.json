@@ -1,0 +1,12 @@
+{
+  "source": "nonos.software tokens/sound.json",
+  "format": {"rate_hz": 48000, "loudness_lufs": -23.0, "true_peak_db": -1.0},
+  "envelope": {"attack_ms": 8, "decay_ms": 600},
+  "tones": {"root": 220.0, "fifth": 329.63, "minor_second": 233.08},
+  "events": {
+    "boot.chime": {"tones": ["root", "fifth"], "stagger_ms": 120},
+    "verify.pass": {"tones": ["root", "fifth"], "stagger_ms": 0},
+    "verify.refuse": {"tones": ["root", "minor_second"], "stagger_ms": 0},
+    "ui.tick": {"tones": ["fifth"], "stagger_ms": 0, "gain_db": -18, "decay_ms": 60}
+  }
+}

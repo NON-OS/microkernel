@@ -300,6 +300,11 @@ def films(takes):
             card["line"] = line
         shots = [("card", card, 150, "", 12)] + [(sc, a, b, "", 12) for sc, a, b in windows] + [end]
         plain(fid, label, shots, {w[0] for w in windows}, True, hold)
+    # Proven software: one take in real time, no cut, from prove to the end.
+    proven = [("card", {"kind": "card", "label": "Proven software", "headline": "Check it yourself"}, 150, "", 0),
+              ("prove", "@type:prove", "@shot:end", "", 0), end]
+    plain("proven", "Proven software", proven, {"prove"}, True,
+          "prove, About with its QR code and the verifier land first; then the phone half needs its capture path")
     for task, name, scene, windows, hold in DOCS:
         shots = [("card", {"kind": "card", "label": "How to", "headline": name}, 120, "", 10)]
         shots += [(scene, a, b, f"media.doc.{task}.{key}", 10) for a, b, key in windows] + [end]

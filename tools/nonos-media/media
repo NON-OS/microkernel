@@ -89,7 +89,7 @@ def do_cards(a):
 
 
 def do_sound(a):
-    sig = {"chime": lambda: sound.chime(), "refusal": lambda: sound.refusal(), "tick": lambda: sound.tick(),
+    sig = {"chime": lambda: sound.chime(), "refusal": lambda: sound.refusal(), "check": lambda: sound.check(), "tick": lambda: sound.tick(),
            "bed": lambda: sound.bed(a.seconds), "pulse": lambda: sound.pulse(a.seconds)}[a.kind]()
     sound.write(a.out, sig)
     print(f"media: {a.out} {capture.sha256(a.out)} {sound.LICENCE} ({sound.LICENCES[a.kind]})")

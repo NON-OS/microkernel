@@ -72,9 +72,25 @@ class CaptionTest(unittest.TestCase):
 
 
 class SoundTest(unittest.TestCase):
+    def test_the_boot_sound_is_the_website_one(self):
+        import numpy as np
+        self.assertEqual(sound.WEB["tones"]["fifth"], 329.63)
+        chime = sound.chime()[:, 0]
+        # The fifth enters 120 ms after the root.
+        lag = round(0.12 * sound.RATE)
+        head = abs(np.fft.rfft(chime[:lag], n=sound.RATE))
+        self.assertGreater(head[220], 5 * head[330])
+        spectrum = abs(np.fft.rfft(sound.refusal()[:, 0]))
+        freqs = np.fft.rfftfreq(len(sound.refusal()), 1 / sound.RATE)
+        top = sorted(freqs[np.argsort(spectrum)[-2:]])
+        self.assertAlmostEqual(top[0], 220.0, delta=1.0)
+        self.assertAlmostEqual(top[1], 233.08, delta=1.0)
+        self.assertLess(abs(sound.tick()).max(), abs(sound.check()).max() / 4)
+
     def test_every_sound_repeats_to_the_byte(self):
         with tempfile.TemporaryDirectory() as d:
-            for name, sig in (("chime", sound.chime), ("tick", sound.tick), ("bed", lambda: sound.bed(4))):
+            for name, sig in (("chime", sound.chime), ("check", sound.check), ("refusal", sound.refusal),
+                              ("tick", sound.tick), ("bed", lambda: sound.bed(4))):
                 a, b = Path(d) / f"{name}1.wav", Path(d) / f"{name}2.wav"
                 sound.write(a, sig())
                 sound.write(b, sig())
