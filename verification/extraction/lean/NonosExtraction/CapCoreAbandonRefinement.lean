@@ -134,7 +134,10 @@ theorem abandon_ok (h h1 : Held) (tid : Std.U32) (S : IpcShape h.ipc)
       h1.ipc.inbox.val = h.ipc.inbox.val.set tid.val none ∧
       h1.ipc.reply_to.val = (clrRt h.ipc.th.val h.ipc.reply_to.val tid.val tid).set tid.val none ∧
       h1.ipc.th.val = relTh h.ipc.th.val
-        ((clrRt h.ipc.th.val h.ipc.reply_to.val tid.val tid)[tid.val]?) tid.val := by
+        ((clrRt h.ipc.th.val h.ipc.reply_to.val tid.val tid)[tid.val]?) tid.val ∧
+      (h1.ipc.next = h.ipc.next ∧ h1.ipc.queues = h.ipc.queues ∨
+        ∃ ep u, capabilities.core.ipc.cancel.unlink h.ipc ep tid = ok u ∧
+          h1.ipc.next = u.next ∧ h1.ipc.queues = u.queues) := by
   unfold capabilities.core.outcome.abandon at e
   simp only [lift, bind_tc_ok] at e
   rw [if_neg (by scalar_tac)] at e
@@ -148,20 +151,23 @@ theorem abandon_ok (h h1 : Held) (tid : Std.U32) (S : IpcShape h.ipc)
   have L3 : h.ipc.th.val.length = h.ipc.space.val.length := S.space
   -- the first half: i1 keeps th, space and inbox, and its reply slots are clrRt
   have hi1 : i1.th = h.ipc.th ∧ i1.space = h.ipc.space ∧ i1.inbox = h.ipc.inbox ∧
-      i1.reply_to.val = clrRt h.ipc.th.val h.ipc.reply_to.val tid.val tid := by
+      i1.reply_to.val = clrRt h.ipc.th.val h.ipc.reply_to.val tid.val tid ∧
+      (i1.next = h.ipc.next ∧ i1.queues = h.ipc.queues ∨
+        ∃ ep u, capabilities.core.ipc.cancel.unlink h.ipc ep tid = ok u ∧
+          i1.next = u.next ∧ i1.queues = u.queues) := by
     have hx : h.ipc.th.val[tid.val]? = some (h.ipc.th.val[(UScalar.cast .Usize tid).val]'(by scalar_tac)) := by
       rw [List.getElem?_eq_getElem (by scalar_tac)]; simp [cast_u32_usize]
     revert hM hx
     generalize (h.ipc.th.val[(UScalar.cast .Usize tid).val]'(by scalar_tac)) = x0
     intro hM hx
     cases x0 with
-    | Running => cases hM; exact ⟨rfl, rfl, rfl, by unfold clrRt; rw [hx]⟩
+    | Running => cases hM; exact ⟨rfl, rfl, rfl, by unfold clrRt; rw [hx], Or.inl ⟨rfl, rfl⟩⟩
     | SendBlocked ep a b c d =>
       obtain ⟨u1, u2, u3, u4⟩ := unlink_keeps _ _ _ _ hM
-      exact ⟨u1, u2, u3, by unfold clrRt; rw [hx]; rw [u4]⟩
+      exact ⟨u1, u2, u3, by unfold clrRt; rw [hx]; rw [u4], Or.inr ⟨_, _, hM, rfl, rfl⟩⟩
     | RecvBlocked ep a b =>
       obtain ⟨u1, u2, u3, u4⟩ := unlink_keeps _ _ _ _ hM
-      exact ⟨u1, u2, u3, by unfold clrRt; rw [hx]; rw [u4]⟩
+      exact ⟨u1, u2, u3, by unfold clrRt; rw [hx]; rw [u4], Or.inr ⟨_, _, hM, rfl, rfl⟩⟩
     | ReplyWait server =>
       obtain ⟨o, hg, hM⟩ := bind_ok_inv hM
       simp [core.slice.Slice.get, core.slice.index.SliceIndexUsizeSlice, alloc.vec.Vec.deref] at hg
@@ -185,11 +191,11 @@ theorem abandon_ok (h h1 : Held) (tid : Std.U32) (S : IpcShape h.ipc)
           rw [cast_u32_usize]; exact lt_of_getElem?_some hc
         obtain ⟨x5, e5⟩ := imu_eq _ _ hs
         rw [e5] at hM; simp only [bind_tc_ok] at hM
-        cases hM; exact ⟨rfl, rfl, rfl, by simp [alloc.vec.Vec.set, cast_u32_usize]⟩
+        cases hM; exact ⟨rfl, rfl, rfl, by simp [alloc.vec.Vec.set, cast_u32_usize], Or.inl ⟨rfl, rfl⟩⟩
       · rw [if_neg hc]
         simp only [hc, decide_false, Bool.false_eq_true, if_false, bind_tc_ok] at hM
-        cases hM; exact ⟨rfl, rfl, rfl, rfl⟩
-  obtain ⟨g1, g2, g3, g4⟩ := hi1
+        cases hM; exact ⟨rfl, rfl, rfl, rfl, Or.inl ⟨rfl, rfl⟩⟩
+  obtain ⟨g1, g2, g3, g4, g5⟩ := hi1
   simp only [alloc.vec.Vec.index_mut_slice_index] at hT
   have c : (UScalar.cast .Usize tid).val = tid.val := cast_u32_usize tid
   have hrl : (UScalar.cast .Usize tid).val < i1.reply_to.val.length := by
@@ -224,27 +230,30 @@ theorem abandon_ok (h h1 : Held) (tid : Std.U32) (S : IpcShape h.ipc)
       h1.tables = h.tables ∧ h1.clock = h.clock ∧ h1.members = h.members ∧
       h1.ipc.space = h.ipc.space ∧ h1.ipc.inbox.val = h.ipc.inbox.val.set tid.val none ∧
       h1.ipc.reply_to.val = (clrRt h.ipc.th.val h.ipc.reply_to.val tid.val tid).set tid.val none ∧
-      h1.ipc.th.val = v.val.set tid.val .Running := by
+      h1.ipc.th.val = v.val.set tid.val .Running ∧ h1.ipc.next = i1.next ∧
+      h1.ipc.queues = i1.queues := by
     intro v hv hT
     rw [imu_val _ _ (show (UScalar.cast .Usize tid).val < v.val.length by rw [hv]; exact hth1), imu_val _ _ hin1] at hT
     simp only [bind_tc_ok] at hT
     obtain ⟨w, _, hT⟩ := bind_ok_inv hT
     cases hT
-    refine ⟨rfl, rfl, rfl, g2, ?_, ?_, ?_⟩ <;> simp [abHeld, alloc.vec.Vec.set, c, g3, g4]
+    refine ⟨rfl, rfl, rfl, g2, ?_, ?_, ?_, rfl, rfl⟩ <;> simp [abHeld, alloc.vec.Vec.set, c, g3, g4]
   rcases o0 with _ | x
   · simp only [bind_tc_ok] at hT
-    have := fin i1.th rfl hT
-    refine ⟨this.1, this.2.1, this.2.2.1, this.2.2.2.1, this.2.2.2.2.1, this.2.2.2.2.2.1, ?_⟩
-    rw [this.2.2.2.2.2.2]; unfold relTh; rw [ho, g1]
+    obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8, f9⟩ := fin i1.th rfl hT
+    refine ⟨f1, f2, f3, f4, f5, f6, ?_, ?_⟩
+    · rw [f7]; unfold relTh; rw [ho, g1]
+    · rw [f8, f9]; exact g5
   · have hx : x.val < i1.th.val.length := by
       rw [g1]; exact S.owed tid.val x (clr_get _ _ _ _ _ _ ho)
     have cx : (UScalar.cast .Usize x).val = x.val := cast_u32_usize x
     simp only at hT
     rw [imu_val _ _ (show (UScalar.cast .Usize x).val < i1.th.val.length by rw [cx]; exact hx)] at hT
     simp only [bind_tc_ok] at hT
-    have := fin _ (by simp [alloc.vec.Vec.set]) hT
-    refine ⟨this.1, this.2.1, this.2.2.1, this.2.2.2.1, this.2.2.2.2.1, this.2.2.2.2.2.1, ?_⟩
-    rw [this.2.2.2.2.2.2]; unfold relTh; rw [ho]; simp [alloc.vec.Vec.set, cx, g1]
+    obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8, f9⟩ := fin _ (by simp [alloc.vec.Vec.set]) hT
+    refine ⟨f1, f2, f3, f4, f5, f6, ?_, ?_⟩
+    · rw [f7]; unfold relTh; rw [ho]; simp [alloc.vec.Vec.set, cx, g1]
+    · rw [f8, f9]; exact g5
 
 
 end NonosExtraction.CapCoreView

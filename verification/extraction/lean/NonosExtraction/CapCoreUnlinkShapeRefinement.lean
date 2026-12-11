@@ -210,7 +210,56 @@ theorem unlink_shape (ipc r : Ipc) (ep : Std.U64) (p : Std.U32) (S : IpcShape ip
     have QO : QOnly ipc { ipc with next := v, queues := v1 } := ⟨rfl, rfl, rfl, rfl, l1, l2⟩
     exact ⟨shape_of S QO (fun i q' hq' => Q' i q' hq') (fun p' x hx => L' p' x hx), QO⟩
 
+theorem relTh_length (th : List TSt) (o : Option (Option Std.U32)) (t : Nat) :
+    (relTh th o t).length = th.length := by
+  unfold relTh; split <;> simp
+
+/-- **`abandon` keeps `IpcShape`**: it resets the entries of the leaving thread and those of the caller it owed, and unlinks it from the queue it
+    was blocked on. -/
+theorem abandon_shape (h h1 : Held) (tid : Std.U32) (S : IpcShape h.ipc)
+    (ht : tid.val < h.ipc.th.val.length)
+    (e : capabilities.core.outcome.abandon h tid = ok h1) : IpcShape h1.ipc := by
+  obtain ⟨-, -, -, a4, a5, a6, a7, a8⟩ := abandon_ok h h1 tid S ht e
+  have lth : h1.ipc.th.val.length = h.ipc.th.val.length := by rw [a7, relTh_length]
+  -- the queue half, from h or from the unlink
+  have qs : h1.ipc.th.length = h1.ipc.next.length ∧
+      (∀ (i : Nat) (q : Queue), h1.ipc.queues.val[i]? = some q →
+        ∀ x, q.head = some x → x.val < h1.ipc.th.length) ∧
+      (∀ (i : Nat) (q : Queue), h1.ipc.queues.val[i]? = some q →
+        ∀ x, q.tail = some x → x.val < h1.ipc.th.length) ∧
+      (∀ (p : Nat) (x : Std.U32), h1.ipc.next.val[p]? = some (some x) →
+        x.val < h1.ipc.th.length) := by
+    have lt : h1.ipc.th.length = h.ipc.th.length := lth
+    rcases a8 with ⟨n1, q1⟩ | ⟨ep, u, eu, n1, q1⟩
+    · rw [lt, n1, q1]; exact ⟨S.next, S.qheads, S.qtails, S.links⟩
+    · obtain ⟨Su, Qu⟩ := unlink_shape h.ipc u ep tid S eu
+      have ut : u.th.length = h.ipc.th.length := by rw [Qu.th]
+      rw [lt, n1, q1, ← ut]; exact ⟨Su.next, Su.qheads, Su.qtails, Su.links⟩
+  obtain ⟨qn, qh, qt, ql⟩ := qs
+  exact {
+    space := by
+      show h1.ipc.th.val.length = h1.ipc.space.val.length
+      rw [lth, a4]; exact S.space
+    inbox := by
+      show h1.ipc.th.val.length = h1.ipc.inbox.val.length
+      rw [lth, a5, List.length_set]; exact S.inbox
+    reply := by
+      show h1.ipc.th.val.length = h1.ipc.reply_to.val.length
+      rw [lth, a6, List.length_set, clr_length]; exact S.reply
+    qheads := qh
+    owed := fun p x hx => by
+      rw [a6, List.getElem?_set] at hx
+      show x.val < h1.ipc.th.val.length
+      rw [lth]
+      split at hx
+      · split at hx <;> cases hx
+      · exact S.owed p x (clr_get _ _ _ _ _ _ hx)
+    next := qn
+    qtails := qt
+    links := ql }
+
 #print axioms loop_partial
 #print axioms unlink_shape
+#print axioms abandon_shape
 
 end NonosExtraction.CapCoreView

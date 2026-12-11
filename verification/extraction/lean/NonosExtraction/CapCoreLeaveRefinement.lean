@@ -169,7 +169,7 @@ theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     · injection hstep with hstep; injection hstep with _ hstep; exact hstep.symm
   clear hstep
   subst hh'
-  obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea
+  obtain ⟨a1, a2, a3, a4, a5, a6, a7, -⟩ := abandon_ok (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) h1 tid S ht ea
   simp only [memHeld] at a1 a2 a3 a4 a5 a6 a7
   have hth1 : tid.val < h1.ipc.th.val.length := by rw [a7]; simp [relTh]; split <;> simp [ht]
   obtain ⟨r1, r2, r3, r4⟩ := reset_ok2 h1.ipc tid i2 hth1 er
