@@ -23,8 +23,7 @@ from conftest import fund, load
 from jury_kit import DAY, commit, mine_with_hashes
 from market import JURY_FEE, RELEASE, SEAT, Operator, build
 
-pytestmark = pytest.mark.skipif(not reference.available(),
-                                reason="build nox/package first: forge build --no-lint")
+pytestmark = reference.gate()
 TAG_VAULT = keccak(b"NONOS.nox.vault.v1")
 BUYER = boa.env.generate_address("xbuyer")
 PAYOUT = boa.env.generate_address("xpayout")

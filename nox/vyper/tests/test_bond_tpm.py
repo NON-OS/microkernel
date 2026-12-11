@@ -19,7 +19,7 @@ from hypothesis import HealthCheck, given, settings, strategies as st
 
 import p256
 from conftest import load
-from reference import _deploy_artifact
+from reference import _deploy_artifact, gate
 
 REF = os.path.join(os.path.dirname(__file__), "..", "..", "package", "contracts", "out",
                    "QuoteParser.t.sol", "QuoteHarness.json")
@@ -52,8 +52,6 @@ def h():
 
 @pytest.fixture(scope="module")
 def ref():
-    if not os.path.exists(REF):
-        pytest.skip("reference not built (nox/package/contracts, forge build)")
     return _deploy_artifact(REF, [], [], "QuoteHarness")
 
 
@@ -90,6 +88,7 @@ def both(h, ref, q):
     return want
 
 
+@gate(REF)
 def test_the_reference_cases_agree(h, ref):
     c = b"\x42" * 32
     for q in [quote(c), quote(c, banks=((0x0b, b"\xff\xff\xff"), (0x04, b"\x01\x00\x00"))),
@@ -101,6 +100,7 @@ def test_the_reference_cases_agree(h, ref):
         both(h, ref, q[:n])
 
 
+@gate(REF)
 @settings(max_examples=150, deadline=None, suppress_health_check=[HealthCheck.function_scoped_fixture])
 @given(at=st.integers(0, 130), value=st.integers(0, 255), cut=st.integers(0, 3),
        banks=st.integers(1, 4), size=st.integers(0, 8))

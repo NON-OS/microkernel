@@ -26,8 +26,7 @@ from conftest import load
 from market import Operator
 from vouchers import sign, voucher
 
-pytestmark = pytest.mark.skipif(not reference.available(),
-                                reason="build nox/package first: forge build --no-lint")
+pytestmark = reference.gate()
 PAID, ESCROWED = 1, 3
 ACTORS = [boa.env.generate_address(f"diff{i}") for i in range(3)]
 PAYOUT = boa.env.generate_address("diffpayout")

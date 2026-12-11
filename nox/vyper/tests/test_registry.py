@@ -21,7 +21,7 @@ from hypothesis.stateful import RuleBasedStateMachine, invariant, rule
 
 from conftest import SRC, load
 from market import next_address
-from reference import _deploy_artifact
+from reference import _deploy_artifact, gate
 
 REF = os.path.join(os.path.dirname(__file__), "..", "..", "package", "contracts", "out",
                    "NoxReleaseRegistry.sol", "NoxReleaseRegistry.json")
@@ -142,10 +142,9 @@ class Registry(RuleBasedStateMachine):
                 assert v.r.reproduced(va, d) == r.r.reproduced(ra, d)
 
 
-# Differential against the forge build of the reference: skipped, like
-# test_differential, until nox/package/contracts is built (README).
-TestRegistry = pytest.mark.skipif(not os.path.exists(REF), reason="reference not built")(
-    Registry.TestCase)
+# Differential against the forge build of the reference (reference.gate: a skip
+# with the build command locally, a failure in CI).
+TestRegistry = gate(REF)(Registry.TestCase)
 TestRegistry.settings = settings(max_examples=40, stateful_step_count=30, deadline=None)
 
 

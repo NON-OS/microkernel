@@ -23,6 +23,18 @@ def load(name, *args):
     return boa.load(os.path.join(HERE, "harness", name), *args)
 
 
+@pytest.fixture(autouse=True)
+def _fresh_traces():
+    """titanoboa keeps every storage write and keccak preimage of the session,
+    keyed by address, to print the storage of a contract when a call reverts.
+    Addresses repeat between tests, so a contract could inherit another
+    writes and the printing of an expected revert crash (a nested map
+    keys decoded against a flat map). Each test starts with empty traces."""
+    boa.env.sha3_trace = {}
+    boa.env.sstore_trace = {}
+    yield
+
+
 @pytest.fixture
 def team():
     return boa.env.generate_address("team")

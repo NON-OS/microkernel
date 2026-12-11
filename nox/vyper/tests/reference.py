@@ -9,6 +9,7 @@ import json
 import os
 
 import boa
+import pytest
 from boa.contracts.abi.abi_contract import ABIContractFactory
 from eth_abi import encode
 
@@ -21,8 +22,24 @@ FEE_BPS = 1000
 ROLE = boa.env.generate_address("timelock")
 
 
-def available():
-    return os.path.exists(ARTIFACT)
+BUILD = ("forge reference not built: run `cd nox/package/contracts && "
+         "python3 -I tools/fetch_deps.py && forge build --no-lint`")
+
+
+def available(path=ARTIFACT):
+    return os.path.exists(path)
+
+
+def gate(path=ARTIFACT):
+    """The mark for a test that runs against the forge-built reference: none
+    when it is built; a skip naming the build command when it is not; and,
+    with NOX_REQUIRE_REFERENCE=1 (CI), a failure at collection, so CI never
+    passes by skipping."""
+    if available(path):
+        return pytest.mark.skipif(False, reason="")
+    if os.environ.get("NOX_REQUIRE_REFERENCE") == "1":
+        raise RuntimeError(f"NOX_REQUIRE_REFERENCE=1 and {BUILD}")
+    return pytest.mark.skip(reason=BUILD)
 
 
 def build_reference(token, treasury):
