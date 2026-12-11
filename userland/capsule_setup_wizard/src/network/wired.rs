@@ -5,8 +5,6 @@
 //! asking the person (capsule_net_core/src/setup.rs). So a registered wired
 //! driver is what the step reports: it is used when a cable is plugged in.
 
-use core::ptr;
-
 use nonos_libc::slice::service::service_lookup_into;
 
 // The kernel table of the cards it starts, which net_core reads too.

@@ -27,6 +27,12 @@ pub struct NameState {
     pub refused: Option<(u8, Refused)>,
 }
 
+impl Default for NameState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 impl NameState {
     pub const fn new() -> Self {
         Self { line: [0; NAME_MAX], len: 0, refused: None }
