@@ -17,10 +17,9 @@
 //! The chosen network of the person, as connect and listen ask it.
 
 use nonos_libc::mk_debug;
-use nonos_policy_proto::Field;
+use nonos_route_choice::Choice;
 
 use super::addr_route::{addr_route, Way};
-use super::connect::is_direct;
 use crate::protocol::E_BAD_ADDR;
 
 /* Said once per refusal, without the address, which the log does not keep. */
@@ -29,13 +28,10 @@ and neither anonymity network carries a datagram socket\n";
 const LOCAL_REFUSED: &[u8] = b"[SOCKETS] connect refused: the chosen network is not Direct, \
 and no Tor or Nym exit reaches a local or private address\n";
 
-/// Whether the chosen network is Direct, asked afresh each time
-/// (`is_direct` holds the rule).
+/// Whether the chosen network is Direct, asked afresh each time and mapped
+/// by nonos_route_choice alone.
 pub fn direct_chosen() -> bool {
-    is_direct(
-        nonos_policy_client::lookup()
-            .and_then(|port| nonos_policy_client::get_u8(port, Field::NetworkRoute)),
-    )
+    nonos_route_choice::read().choice == Choice::Direct
 }
 
 /// Where a connect on a socket of this kind goes, said in the log when

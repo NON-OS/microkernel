@@ -26,6 +26,7 @@ version = "0.3.0"
 dependencies = [
  "nonos_policy_client",
  "nonos_policy_proto",
+ "nonos_route_choice",
  "nonos_route_link",
  "nonos_socket",
  "nonos_userland_libc",

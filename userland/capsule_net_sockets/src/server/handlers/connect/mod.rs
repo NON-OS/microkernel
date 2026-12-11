@@ -36,5 +36,4 @@ mod update_stream_nb;
 pub use handle::handle;
 pub use handle_host::{handle_host, handle_host_nb};
 pub use handle_nb::handle as handle_nb;
-pub use host_target::is_direct;
 pub use pending::{advance, cancel as cancel_pending, waiting};
