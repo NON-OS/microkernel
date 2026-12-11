@@ -2,13 +2,23 @@
 // NONOS Operating System
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
+import {Vm} from "forge-std/Vm.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
+import {INoxProofBounty as P} from "../../src/interfaces/INoxProofBounty.sol";
 import {SealedFixture} from "../helpers/SealedFixture.sol";
 
 /// @notice PROOF-BOUNTY.md P21, P22 and P25: what a sealed bounty pays, and
 /// to whom when the seal is missing or does not open.
 contract ProofSealedPayTest is SealedFixture {
     function test_aSealedBountyPaysTheEarliestPassingClaim() public {
+        INoxJury.Panel memory panel = jury.panelOf(juryId);
+        bytes32[5] memory keys;
+        for (uint256 i; i < 5; ++i) {
+            keys[i] = proofs.sealKey(panel.jurors[i]);
+        }
+        // The log the OS reads (nonos_nox_work sealed.rs), field by field.
+        vm.expectEmit(address(proofs));
+        emit P.Sealed(bountyId, juryId, panel.jurors, keys, wraps());
         sealPanel(juryId);
         voteOn(juryId, all(6));
         settleAppeal(jury, juryId);
@@ -18,7 +28,19 @@ contract ProofSealedPayTest is SealedFixture {
 
     function test_anUnsealedPanelPaysTheRevealedClaimants() public {
         voteOn(juryId, all(6));
+        vm.recordLogs();
         settleAppeal(jury, juryId);
+        Vm.Log[] memory logs = vm.getRecordedLogs();
+        uint256 defaulted;
+        for (uint256 i; i < logs.length; ++i) {
+            if (logs[i].emitter != address(proofs) || logs[i].topics[0] != P.Defaulted.selector) {
+                continue;
+            }
+            assertEq(logs[i].topics[1], bountyId);
+            assertEq(logs[i].data, abi.encode(uint8(2)), "two revealed claims paid");
+            ++defaulted;
+        }
+        assertEq(defaulted, 1);
         assertEq(proofs.credit(city[1].owner), REWARD / 2);
         assertEq(proofs.credit(city[2].owner), REWARD / 2);
         assertEq(proofs.credit(city[0].owner), 0, "an unrevealed claim is paid nothing");
