@@ -34,6 +34,11 @@ jobs:
       - uses: ./.github/actions/nix-setup
         with:
           cache: ${{ vars.NONOS_CACHIX }}
+      # The production loader check enrolls the kernel first, and enrollment
+      # reads its enroll key from .keys: the public scratch values, which
+      # carry no trust, as the build and boot lanes place them.
+      - name: Provision scratch trust material
+        run: bash nonos-ci/setup-signing-key.sh
       - name: nonos-verify evidence
         run: cargo run --release --manifest-path nonos-verify/Cargo.toml -- evidence
       - name: Upload evidence artifacts
