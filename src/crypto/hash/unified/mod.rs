@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The unified hash surface: `Hash256`, SHA-256, HMAC and HKDF over
-//! SHA-256 and SHA-384, BLAKE3, SHA3-256, RIPEMD-160 and the SHA-1 kept
-//! for WPA and the TPM bank.
+//! SHA-256 and SHA-384, BLAKE3, SHA3-256, RIPEMD-160 and the SHA-1 of the
+//! TPM SHA-1 bank, which no caller outside the crate reaches.
 
 mod blake3;
 mod hkdf;
@@ -24,11 +24,9 @@ pub(crate) mod hkdf_sha384;
 mod hmac;
 pub(crate) mod hmac_sha384;
 mod ripemd160;
+mod sha1_tpm;
 pub mod sha256;
 mod sha3;
-// SHA-1 needed for WPA compatibility
-pub mod sha1;
-mod sha1_tpm;
 
 pub type Hash256 = [u8; 32];
 
@@ -41,7 +39,3 @@ pub use ripemd160::ripemd160;
 pub(crate) use sha1_tpm::tpm_bank_sha1;
 pub use sha256::sha256;
 pub use sha3::sha3_256_hash;
-
-// SHA-1 for WPA compatibility
-#[allow(deprecated)]
-pub use sha1::sha1;

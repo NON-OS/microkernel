@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The hash layer: BLAKE3, SHA-3 and Keccak, SHA-384, SHA-512 and the
-//! unified SHA-256, HMAC, HKDF, RIPEMD-160 and legacy SHA-1 surface.
+//! unified SHA-256, HMAC, HKDF and RIPEMD-160 surface, and the TPM bank SHA-1.
 
 pub mod blake3;
 pub mod sha3;
@@ -30,7 +30,3 @@ pub use sha512::{sha512, sha512_hash, Hash512};
 pub(crate) use unified::tpm_bank_sha1;
 pub use unified::{hkdf_expand, hmac_sha256, hmac_verify, ripemd160, sha256, Hash256};
 pub use unified::{hkdf_expand_sha384, hkdf_extract_sha384, hmac_sha384};
-
-// SHA-1 is needed for WPA authentication (legacy but required for compatibility)
-#[allow(deprecated)]
-pub use unified::sha1;
