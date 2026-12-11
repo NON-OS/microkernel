@@ -7,10 +7,12 @@ import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
 import {NoxProofBounty} from "../../src/NoxProofBounty.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
 import {Ids} from "../../src/lib/Ids.sol";
+import {MockNox} from "../helpers/MockNox.sol";
 import {AppealWait} from "../helpers/AppealWait.sol";
 
 /// @notice Random posts, commits, reveals, judgements with random votes,
-/// withdrawals and time against NoxProofBounty.
+/// appeals with their own random votes, withdrawals and time against
+/// NoxProofBounty and its jury. The handler is its own appellant.
 contract ProofHandler is AppealWait {
     NoxProofBounty internal proofs;
     NoxJury internal jury;
@@ -19,8 +21,14 @@ contract ProofHandler is AppealWait {
     address internal poster;
     bytes32[] public bountyIds;
 
+    uint8 internal appealVotes;
+    bool internal appealIt;
+
     constructor(NoxProofBounty p, NoxJury j, NoxMachineBond b, bytes32[] memory m, address who) {
         (proofs, jury, bond, machines, poster) = (p, j, b, m, who);
+        MockNox nox = MockNox(address(b.nox()));
+        nox.mint(address(this), 1e30);
+        nox.approve(address(j), type(uint256).max);
     }
 
     function count() external view returns (uint256) {
@@ -61,8 +69,9 @@ contract ProofHandler is AppealWait {
         try proofs.reveal(id, m, keccak256(abi.encode(m)), id) {} catch {}
     }
 
-    function judge(uint256 which, uint8 votes, uint8 present) external {
+    function judge(uint256 which, uint8 votes, uint8 present, uint8 second, bool appeal) external {
         if (bountyIds.length == 0) return;
+        (appealVotes, appealIt) = (second, appeal);
         bytes32 id;
         try proofs.judge(bountyIds[which % bountyIds.length]) returns (bytes32 j) {
             id = j;
@@ -96,7 +105,20 @@ contract ProofHandler is AppealWait {
         }
         vm.warp(p.revealEnd);
         jury.resolve(id);
-        settleAppeal(jury, id);
+        if (!appealIt || jury.decisionOf(id).state != INoxJury.DecisionState.Appealable) {
+            return settleAppeal(jury, id);
+        }
+        appealIt = false;
+        bytes32 a = jury.appeal(id);
+        INoxJury.Panel memory ap = jury.panelOf(a);
+        vm.roll(uint256(ap.drawBlock) + 1);
+        jury.draw(a);
+        ap = jury.panelOf(a);
+        if (ap.state == INoxJury.PanelState.Drawn) _vote(a, ap, appealVotes, 0x1f);
+    }
+
+    function withdrawJury() external {
+        try jury.withdrawCredit(address(this)) {} catch {}
     }
 
     function wait(uint32 s) external {

@@ -6,7 +6,8 @@ import {INoxProofBounty as P} from "../../src/interfaces/INoxProofBounty.sol";
 import {WorkFixture} from "../helpers/WorkFixture.sol";
 import {ProofHandler} from "./ProofHandler.sol";
 
-/// @notice PROOF-BOUNTY.md P14 to P16 under random sequences.
+/// @notice PROOF-BOUNTY.md P14 to P16, and INVARIANTS I21 for the jury,
+/// under random sequences with appeals.
 contract ProofInvariants is WorkFixture {
     ProofHandler internal handler;
     address internal poster = makeAddr("poster");
@@ -23,6 +24,11 @@ contract ProofInvariants is WorkFixture {
         vm.prank(poster);
         nox.approve(address(proofs), type(uint256).max);
         targetContract(address(handler));
+    }
+
+    /// I21: the jury holds exactly its appeal deposits and its credit.
+    function invariant_juryHoldsItsDepositsAndCredit() public view {
+        assertEq(nox.balanceOf(address(jury)), jury.held() + jury.totalCredit());
     }
 
     /// P14: every NOX it holds is credit or an open bounty's.
