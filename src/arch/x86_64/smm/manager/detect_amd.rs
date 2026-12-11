@@ -24,9 +24,12 @@ use crate::arch::x86_64::smm::types::{SmmRegion, SmmRegionType};
 
 impl SmmManager {
     pub(super) fn detect_amd_regions(&self, regions: &mut Vec<SmmRegion>) -> Result<(), SmmError> {
-        let smm_base = unsafe { read_msr(amd_msr::SMM_BASE) };
-        let smm_addr = unsafe { read_msr(amd_msr::SMM_ADDR) };
-        let smm_mask = unsafe { read_msr(amd_msr::SMM_MASK) };
+        // SAFETY: SMM_BASE, SMM_ADDR and SMM_MASK exist on every AMD CPU,
+        // the only vendor this path runs for, and are read at ring 0; a
+        // read changes no state.
+        let (smm_base, smm_addr, smm_mask) = unsafe {
+            (read_msr(amd_msr::SMM_BASE), read_msr(amd_msr::SMM_ADDR), read_msr(amd_msr::SMM_MASK))
+        };
 
         let smm_enabled = (smm_mask & 1) != 0;
         let smm_locked = (smm_mask & amd_msr::LOCK_BIT) != 0;

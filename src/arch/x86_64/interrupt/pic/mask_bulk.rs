@@ -20,6 +20,7 @@ use super::state::*;
 use core::sync::atomic::Ordering;
 
 pub fn mask_all() {
+    // SAFETY: masking every line only stops the 8259 raising interrupts.
     unsafe {
         mask_all_internal();
     }
@@ -29,7 +30,11 @@ pub fn get_masks() -> (u8, u8) {
     (MASTER_MASK.load(Ordering::Acquire), SLAVE_MASK.load(Ordering::Acquire))
 }
 
+/// # Safety
+/// Every line `master` and `slave` leave unmasked has a handler installed.
 pub unsafe fn set_masks(master: u8, slave: u8) {
+    // SAFETY: the 8259 data ports take the mask (OCW1) here; which lines it
+    // opens is the contract of this fn. Port I/O touches no memory.
     unsafe {
         outb(PIC1_DATA, master);
         outb(PIC2_DATA, slave);
@@ -40,6 +45,7 @@ pub unsafe fn set_masks(master: u8, slave: u8) {
 
 #[inline]
 pub(crate) unsafe fn mask_all_internal() {
+    // SAFETY: OCW1 of all ones masks every line; port I/O touches no memory.
     unsafe {
         outb(PIC1_DATA, 0xFF);
         outb(PIC2_DATA, 0xFF);

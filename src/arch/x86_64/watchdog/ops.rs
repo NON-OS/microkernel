@@ -22,6 +22,10 @@ use core::sync::atomic::Ordering;
 
 pub fn enable() {
     if detect_tco_watchdog() {
+        // SAFETY: TCO1_CNT and TCO_RLD are the TCO registers of the chipset,
+        // present once detect_tco_watchdog found the block; clearing
+        // TCO_TMR_HLT starts the timer and the reload restarts its count.
+        // Port I/O touches no memory.
         unsafe {
             let cnt = inw(TCO1_CNT);
             outw(TCO1_CNT, cnt & !0x0800);
@@ -34,6 +38,8 @@ pub fn enable() {
 
 pub fn disable() {
     if ENABLED.load(Ordering::Relaxed) {
+        // SAFETY: the TCO block found by enable; setting TCO_TMR_HLT stops
+        // the timer. Port I/O touches no memory.
         unsafe {
             let cnt = inw(TCO1_CNT);
             outw(TCO1_CNT, cnt | 0x0800);
@@ -44,6 +50,8 @@ pub fn disable() {
 
 pub fn kick() {
     if ENABLED.load(Ordering::Relaxed) {
+        // SAFETY: the TCO block found by enable; a write to TCO_RLD only
+        // restarts the countdown. Port I/O touches no memory.
         unsafe {
             outb(TCO_RLD, 0x01);
         }
