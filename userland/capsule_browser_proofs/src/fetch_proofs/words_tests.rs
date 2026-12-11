@@ -101,5 +101,13 @@ fn a_network_s_refusals_and_absences_are_sentences() {
     plain("absent", Network::Direct.absent());
 }
 
+#[test]
+fn a_tor_connection_failure_names_the_route_and_next_step() {
+    assert_eq!(
+        words("socks connect rejected", TOR, "example.org"),
+        "Could not reach example.org through Tor. Check your network connection and route status, then reload."
+    );
+}
+
 #[path = "words_said_tests.rs"]
 mod said_tests;
