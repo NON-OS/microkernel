@@ -1,0 +1,22 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+
+#[path = "../../../../../../../src/capabilities/core/derive.rs"]
+pub mod derive;
+
+#[path = "../../../../../../../src/capabilities/core/relink.rs"]
+pub mod relink;
+
+#[path = "../../../../../../../src/capabilities/core/revoke.rs"]
+pub mod revoke;
+
+#[path = "../../../../../../../src/capabilities/core/slot.rs"]
+pub mod slot;
+
+#[path = "../../../../../../../src/capabilities/core/step.rs"]
+pub mod step;
+
+#[path = "../../../../../../../src/capabilities/core/types.rs"]
+pub mod types;
+
+pub use step::step;
+pub use types::{Call, Cap, CapError, Handle, Pid, SlotRef, Table, SLOTS};
