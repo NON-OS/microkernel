@@ -16,7 +16,7 @@
 //! The agents' request reads as they write it, and the answer has the
 //! fields they read: the content and the token counts.
 
-use crate::chat::{answer, parse, Reply};
+use crate::chat::{answer, parse, split_reasoning, Reply};
 use serde_json::Value;
 
 #[test]
@@ -46,6 +46,7 @@ fn the_agents_request() {
 fn the_answer() {
     let r = Reply {
         text: "Hello \"you\"".into(),
+        reasoning: String::new(),
         prompt_tokens: 12,
         completion_tokens: 3,
         finish: "stop",
@@ -57,4 +58,22 @@ fn the_answer() {
         (v["usage"]["prompt_tokens"].as_u64(), v["usage"]["completion_tokens"].as_u64()),
         (Some(12), Some(3))
     );
+}
+
+#[test]
+fn thinking_apart_from_the_answer() {
+    let s = |t: &str| split_reasoning(t);
+    assert_eq!(s("<think>\n\n</think>\n\n2 + 2 = 4."), ("2 + 2 = 4.".into(), String::new()));
+    assert_eq!(s("<think>sum it</think>4"), ("4".into(), "sum it".into()));
+    assert_eq!(s("<think>still going"), (String::new(), "still going".into()));
+    assert_eq!(s("4 <think>x</think>"), ("4 <think>x</think>".into(), String::new()));
+    let r = Reply {
+        text: "4".into(),
+        reasoning: "sum it".into(),
+        prompt_tokens: 1,
+        completion_tokens: 1,
+        finish: "stop",
+    };
+    let v: Value = serde_json::from_slice(&answer(&r, "m")).unwrap();
+    assert_eq!(v["choices"][0]["message"]["reasoning_content"], "sum it");
 }

@@ -18,6 +18,9 @@ names it instead and nothing else changes.
 - Sampling at temperature 0 is greedy; above it, the engine
   deterministic sampler with the server top-k 40 and top-p 0.95, seeded
   by `seed`, so an answer is a function of its request.
+- A `<think>` block opening the answer is returned apart, as
+  `reasoning_content`, the way llama.cpp server parts Qwen3 and R1
+  thinking from their answers.
 - One request at a time, as `-np 1` asks; LoRA adapters are refused.
 
 ## Gate: the agents' client against Tide
@@ -31,6 +34,11 @@ the 4-vCPU Xeon:
 | "What is the capital of France?", one word asked | "Paris", finish `stop`, 2 answer tokens; 2.4 s |
 | "Say hi.", temperature 0.7, seed 3 | "Hi there! How can I help you today?", finish `stop` |
 | An unknown path; a body that is not JSON | 404; 400 with the reason |
+
+Qwen3-32B Q4_K_M (19.8 GB) on the 15 GiB host rides the tide on its own,
+being larger than half the memory: "What is 2+2? /no_think", 12 tokens at
+temperature 0, answered "2 + 2 = 4." in 168 s, the server peak memory
+659 MiB.
 
 The agents' own engine client, `agent_forge::engine::Llama` built from
 their branch unchanged, given `tide-serve` as its server: it started it,

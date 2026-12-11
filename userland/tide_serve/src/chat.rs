@@ -60,6 +60,8 @@ pub fn parse(body: &[u8]) -> Result<ChatAsk, String> {
 
 pub struct Reply {
     pub text: String,
+    /// What the model thought before answering, in its `<think>` block.
+    pub reasoning: String,
     pub prompt_tokens: usize,
     pub completion_tokens: usize,
     /// "stop" when the model ended its turn or met a stop text, "length"
@@ -67,13 +69,30 @@ pub struct Reply {
     pub finish: &'static str,
 }
 
+/// The answer and the thinking before it, as llama.cpp server parts
+/// them: a `<think>` block opening the text is the reasoning, and an
+/// unclosed one is all reasoning.
+pub fn split_reasoning(text: &str) -> (String, String) {
+    let Some(rest) = text.trim_start().strip_prefix("<think>") else {
+        return (text.to_string(), String::new());
+    };
+    match rest.split_once("</think>") {
+        Some((thought, answer)) => (answer.trim_start().to_string(), thought.trim().to_string()),
+        None => (String::new(), rest.trim().to_string()),
+    }
+}
+
 pub fn answer(r: &Reply, model: &str) -> Vec<u8> {
+    let mut message = json!({"role": "assistant", "content": r.text});
+    if !r.reasoning.is_empty() {
+        message["reasoning_content"] = json!(r.reasoning);
+    }
     json!({
         "object": "chat.completion",
         "model": model,
         "choices": [{
             "index": 0,
-            "message": {"role": "assistant", "content": r.text},
+            "message": message,
             "finish_reason": r.finish,
         }],
         "usage": {

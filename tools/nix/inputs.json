@@ -11643,6 +11643,20 @@
   "md": [],
   "signed": []
  },
+ "userland/tide_serve": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_bench",
+   "userland/tide_engine",
+   "userland/tide_serve",
+   "userland/tide_text"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/tide_text_proofs": {
   "exclude": [],
   "include": [

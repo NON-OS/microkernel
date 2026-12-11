@@ -17,7 +17,7 @@
 //! template, its tokens submitted to a session of its own, the waves run
 //! until the model ends its turn or runs out, the tokens back to text.
 
-use crate::chat::{ChatAsk, Reply};
+use crate::chat::{split_reasoning, ChatAsk, Reply};
 use tide_abi::{EndState, KvBits, Mode, Priority};
 use tide_engine::engine::{Engine, Runner, SessionSpec, Submission};
 use tide_text::{Message, Template, Tokenizer};
@@ -79,7 +79,8 @@ impl Model<'_> {
             text.truncate(at);
         }
         let finish = if state == EndState::Stop || cut.is_some() { "stop" } else { "length" };
-        Ok(Reply { text, prompt_tokens: input.len(), completion_tokens, finish })
+        let (text, reasoning) = split_reasoning(&text);
+        Ok(Reply { text, reasoning, prompt_tokens: input.len(), completion_tokens, finish })
     }
 }
 
