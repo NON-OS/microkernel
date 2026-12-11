@@ -19,7 +19,7 @@
 //! too, refused: its caller waits in its call for one. Every second the
 //! slots of clients that exited are given back (server/many/owners.rs).
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_pid_alive, recv_ready, Deadline};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_pid_alive, recv_ready, Deadline};
 
 use crate::server::many::serve;
 use crate::server::reply::status;
@@ -42,7 +42,7 @@ pub fn run(mut host: Host) -> ! {
             sweep_due = Deadline::after_ms(SWEEP_MS);
         }
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), SWEEP_MS, &mut sender);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], SWEEP_MS, &mut sender, None);
         if !recv_ready(n) || sender == 0 {
             continue;
         }
@@ -55,7 +55,7 @@ pub fn run(mut host: Host) -> ! {
             None => status(&mut tx, &unknown(msg), E_INVAL),
         };
         // A lost reply leaves the caller to its own timeout.
-        let _ = mk_ipc_reply(sender, tx.as_ptr(), len);
+        let _ = ipc_reply(sender, &tx[..len]);
     }
 }
 

@@ -16,7 +16,7 @@
 
 //! The one console line the driver gives once it serves.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::setup::Host;
 
@@ -32,6 +32,6 @@ pub fn started(host: &Host) {
                 line[at + i] = DIGITS[(v >> (12 - 4 * i)) as usize & 0xF];
             }
         }
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(&line);
     }
 }
