@@ -24,13 +24,13 @@ use crate::sizing::{heap_bytes, model_bytes};
 use crate::stats::{note, say};
 use core::mem::size_of;
 use nonos_libc::procstat::PROC_STAT_VERSION;
-use nonos_libc::{heap_init, heap_init_sized, mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{heap_init, heap_init_sized, slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 use tide_engine::tiers::{self, Class};
 
 /// The kernel process-stat header: memory and processors.
 pub fn stat() -> Option<ProcStatHeader> {
     let mut buf = [0u8; size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>()];
-    if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
+    if proc_stat_into(&mut buf[..]) < 0 {
         return None;
     }
     // SAFETY: `buf` holds a whole header, and every bit pattern is a valid

@@ -21,7 +21,7 @@
 use super::blocks::SURFACE;
 use alloc::alloc::{alloc_zeroed, Layout};
 use nonos_libc::{
-    mk_getpid, mk_surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+    mk_getpid, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
 
 const PAGE: usize = 4096;
@@ -57,7 +57,7 @@ impl Surface {
         };
         // The register answers the id of the surface; the attach the kernel lends
         // is the handle of the owner, which a share to its own process gives.
-        let sid = mk_surface_register(&desc);
+        let sid = surface_register(&desc);
         if sid < 0 {
             return Err(sid);
         }
