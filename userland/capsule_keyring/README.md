@@ -128,7 +128,8 @@ smallest unit and one to sixteen recipients; at most 32 agents hold one.
 
 | Op | Callers | Body after `pid u32` | Answer |
 |---|---|---|---|
-| `OP_ALLOW` | the windows of the wallet | `agent[32], key u32, chain u64, max_fee u128, limit u128, count u8, recipient[20] x count` | none; an agent allowed again keeps what it spent |
+| `OP_ALLOW` | the windows of the wallet | `agent[32], key u32, chain u64, max_fee u128, for_ms u64, limit u128, count u8, recipient[20] x count` | none; an agent allowed again keeps what it spent; it expires `for_ms` after the keyring reads it |
+| `OP_REVOKE` (53) | the wallet that set the allowance | `agent[32]` | none; `ENOENT` when that wallet set none for it |
 | `OP_SPEND` | no one yet (see below) | `agent[32]`, then `OP_SIGN_TX` frame from its chain id on | the signed transaction |
 | `OP_REFUSED` | the wallet windows | `from u32` | `count u8`, then `number u32, agent[32], recipient[20], amount u128, why u8` for each refusal numbered `from` or later |
 
@@ -142,7 +143,10 @@ the owner, and only once signed is it counted. A payment refused for what it
 asked is answered `ENOENT` (no allowance), `EACCES` (a recipient not named),
 `EDQUOT` (past the limit) or `EINVAL` (not a NOX transfer, another chain, or a fee past the ceiling), and kept in the
 refusal log, the newest 64, numbered so a reader that kept the last number
-knows what it missed. Allowances last the run of the keyring. No caller may
+knows what it missed. Allowances last the run of the keyring at most: each one
+expires at the uptime its `for_ms` set (a spend after it is answered
+`ETIME`), a full table of 32 lets go of the expired ones to take a new one,
+and the wallet that set one may revoke it. No caller may
 `OP_SPEND` yet: the keyring knows a caller by the service name it holds, and
 nothing reserves the name of a forge as init reserves the wallets', so it gets a
 caller only when a forge capsule ships under a reserved name. The gate is

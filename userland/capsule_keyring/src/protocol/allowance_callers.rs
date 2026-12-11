@@ -23,7 +23,7 @@
 //! and pay from the allowances of an owner. SPEND gets its caller when a forge
 //! capsule ships under a name init reserves for it.
 
-use nonos_allowance::wire::{OP_ALLOW, OP_REFUSED, OP_SPEND};
+use nonos_allowance::wire::{OP_ALLOW, OP_REFUSED, OP_REVOKE, OP_SPEND};
 
 const WALLETS: [&[u8]; 3] = [b"app.nonos_wallet", b"app.nonos_wallet.1", b"app.nonos_wallet.2"];
 /// Who may SPEND: no one, until the name of a forge capsule is reserved.
@@ -31,7 +31,7 @@ const SPENDERS: [&[u8]; 0] = [];
 
 pub fn allowance_callers(op: u16) -> Option<&'static [&'static [u8]]> {
     match op {
-        OP_ALLOW => Some(&WALLETS),
+        OP_ALLOW | OP_REVOKE => Some(&WALLETS),
         OP_SPEND => Some(&SPENDERS),
         OP_REFUSED => Some(&WALLETS),
         _ => None,

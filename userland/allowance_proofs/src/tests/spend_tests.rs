@@ -32,6 +32,7 @@ fn allowance(limit: u128, recipients: Vec<[u8; 20]>) -> Allowance {
         max_fee: FEES,
         limit,
         spent: 0,
+        expires: u64::MAX,
         recipients,
     }
 }
@@ -47,7 +48,7 @@ fn ask(recipient: [u8; 20], amount: u128) -> Ask {
 
 /// What the keyring does with one SPEND it has read as a NOX payment.
 fn spend(t: &mut Table, log: &mut Log, recipient: [u8; 20], amount: u128) -> Result<(), Refusal> {
-    match t.check(&AGENT, &ask(recipient, amount)) {
+    match t.check(&AGENT, &ask(recipient, amount), 0) {
         Ok(_) => {
             t.charge(&AGENT, amount);
             Ok(())
@@ -62,7 +63,7 @@ fn spend(t: &mut Table, log: &mut Log, recipient: [u8; 20], amount: u128) -> Res
 #[test]
 fn an_agent_told_to_overspend_is_refused_and_it_is_kept() {
     let (mut t, mut log) = (Table::default(), Log::default());
-    t.allow(allowance(100, vec![SHOP])).unwrap_or_else(|r| panic!("{r:?}"));
+    t.allow(allowance(100, vec![SHOP]), 0).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(spend(&mut t, &mut log, SHOP, 60), Ok(()));
     assert_eq!(spend(&mut t, &mut log, SHOP, 41), Err(Refusal::OverLimit));
     assert_eq!(spend(&mut t, &mut log, OTHER, 1), Err(Refusal::Recipient));
@@ -84,45 +85,45 @@ fn an_agent_told_to_overspend_is_refused_and_it_is_kept() {
 #[test]
 fn no_allowance_no_payment() {
     let t = Table::default();
-    assert_eq!(t.check(&AGENT, &ask(SHOP, 0)).err(), Some(Refusal::NoAllowance));
+    assert_eq!(t.check(&AGENT, &ask(SHOP, 0), 0).err(), Some(Refusal::NoAllowance));
 }
 
 #[test]
 fn an_owner_allowing_again_never_clears_what_was_spent() {
     let mut t = Table::default();
-    t.allow(allowance(100, vec![SHOP])).unwrap_or_else(|r| panic!("{r:?}"));
+    t.allow(allowance(100, vec![SHOP]), 0).unwrap_or_else(|r| panic!("{r:?}"));
     t.charge(&AGENT, 90);
     let mut again = allowance(150, vec![SHOP, OTHER]);
     again.spent = 0;
-    t.allow(again).unwrap_or_else(|r| panic!("{r:?}"));
+    t.allow(again, 0).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(t.get(&AGENT).map(|a| (a.spent, a.limit)), Some((90, 150)));
-    assert_eq!(t.check(&AGENT, &ask(OTHER, 61)).err(), Some(Refusal::OverLimit));
-    assert!(t.check(&AGENT, &ask(OTHER, 60)).is_ok());
+    assert_eq!(t.check(&AGENT, &ask(OTHER, 61), 0).err(), Some(Refusal::OverLimit));
+    assert!(t.check(&AGENT, &ask(OTHER, 60), 0).is_ok());
 }
 
 #[test]
 fn an_amount_past_any_limit_is_refused_not_wrapped() {
     let mut t = Table::default();
-    t.allow(allowance(u128::MAX, vec![SHOP])).unwrap_or_else(|r| panic!("{r:?}"));
+    t.allow(allowance(u128::MAX, vec![SHOP]), 0).unwrap_or_else(|r| panic!("{r:?}"));
     t.charge(&AGENT, 2);
-    assert_eq!(t.check(&AGENT, &ask(SHOP, u128::MAX)).err(), Some(Refusal::OverLimit));
+    assert_eq!(t.check(&AGENT, &ask(SHOP, u128::MAX), 0).err(), Some(Refusal::OverLimit));
 }
 
 #[test]
 fn an_allowance_names_one_to_sixteen_recipients_and_the_table_holds_thirty_two() {
     let mut t = Table::default();
-    assert_eq!(t.allow(allowance(1, vec![])), Err(Refusal::Recipients));
-    assert_eq!(t.allow(allowance(1, vec![SHOP; 17])), Err(Refusal::Recipients));
+    assert_eq!(t.allow(allowance(1, vec![]), 0), Err(Refusal::Recipients));
+    assert_eq!(t.allow(allowance(1, vec![SHOP; 17]), 0), Err(Refusal::Recipients));
     for i in 0..32u8 {
         let mut a = allowance(1, vec![SHOP]);
         a.agent = [i; 32];
-        assert_eq!(t.allow(a), Ok(()));
+        assert_eq!(t.allow(a, 0), Ok(()));
     }
     let mut late = allowance(1, vec![SHOP]);
     late.agent = [99; 32];
-    assert_eq!(t.allow(late), Err(Refusal::Full));
+    assert_eq!(t.allow(late, 0), Err(Refusal::Full));
     assert_eq!(
-        t.allow(allowance(5, vec![OTHER])),
+        t.allow(allowance(5, vec![OTHER]), 0),
         Ok(()),
         "an agent already held is updated, not added"
     );

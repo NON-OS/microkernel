@@ -37,9 +37,10 @@ fn table() -> Table {
         max_fee: FEES,
         limit: 100,
         spent: 0,
+        expires: u64::MAX,
         recipients: vec![SHOP],
     };
-    t.allow(a).unwrap_or_else(|r| panic!("{r:?}"));
+    t.allow(a, 0).unwrap_or_else(|r| panic!("{r:?}"));
     t
 }
 
@@ -58,9 +59,9 @@ fn tx(chain: u64, gas: [u8; 32], max_fee: [u8; 32]) -> Ask {
 fn an_allowance_for_one_chain_is_refused_on_another() {
     let t = table();
     let gwei = 1_000_000_000;
-    assert!(t.check(&AGENT, &tx(SEPOLIA, word(65_000), word(30 * gwei))).is_ok());
+    assert!(t.check(&AGENT, &tx(SEPOLIA, word(65_000), word(30 * gwei)), 0).is_ok());
     assert_eq!(
-        t.check(&AGENT, &tx(MAINNET, word(65_000), word(30 * gwei))).err(),
+        t.check(&AGENT, &tx(MAINNET, word(65_000), word(30 * gwei)), 0).err(),
         Some(Refusal::Chain)
     );
 }
@@ -69,16 +70,16 @@ fn an_allowance_for_one_chain_is_refused_on_another() {
 fn a_fee_past_the_ceiling_or_past_any_number_is_refused() {
     let t = table();
     // 65,000 gas at 46.16 gwei is just within 0.003; at 46.2 gwei, past it.
-    assert!(t.check(&AGENT, &tx(SEPOLIA, word(65_000), word(46_153_846_153))).is_ok());
+    assert!(t.check(&AGENT, &tx(SEPOLIA, word(65_000), word(46_153_846_153)), 0).is_ok());
     assert_eq!(
-        t.check(&AGENT, &tx(SEPOLIA, word(65_000), word(46_200_000_000))).err(),
+        t.check(&AGENT, &tx(SEPOLIA, word(65_000), word(46_200_000_000)), 0).err(),
         Some(Refusal::Fee)
     );
     let mut huge = [0; 32];
     huge[0] = 1;
-    assert_eq!(t.check(&AGENT, &tx(SEPOLIA, word(1), huge)).err(), Some(Refusal::Fee));
+    assert_eq!(t.check(&AGENT, &tx(SEPOLIA, word(1), huge), 0).err(), Some(Refusal::Fee));
     let (g, f) = (word(u128::MAX / 2), word(3));
-    assert_eq!(t.check(&AGENT, &tx(SEPOLIA, g, f)).err(), Some(Refusal::Fee));
+    assert_eq!(t.check(&AGENT, &tx(SEPOLIA, g, f), 0).err(), Some(Refusal::Fee));
     assert_eq!(t.get(&AGENT).map(|a| a.spent), Some(0));
 }
 

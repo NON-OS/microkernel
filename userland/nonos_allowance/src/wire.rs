@@ -23,24 +23,23 @@
 //!
 //! | op | caller | request after pid | reply body |
 //! |---|---|---|---|
-//! | 50 ALLOW | a wallet | agent [32], key u32, chain u64, max_fee u128, limit u128, count u8, recipient [20] x count | none |
+//! | 50 ALLOW | a wallet | agent [32], key u32, chain u64, max_fee u128, for_ms u64, limit u128, count u8, recipient [20] x count | none |
 //! | 51 SPEND | no one yet: a forge capsule under a name init reserves | agent [32], then the frame of OP_SIGN_TX from its chain id on | the signed transaction |
 //! | 52 REFUSED | a wallet | from u32 | count u8, then per refusal: number u32, agent [32], recipient [20], amount u128, why u8 |
+//! | 53 REVOKE | the wallet that allowed it | agent [32] | none |
 //!
 //! SPEND names no key: the agent pays from the key its allowance names, and
 //! only if what it asks to sign is a NOX transfer its allowance covers, on
 //! the chain it names, with a fee no higher than its ceiling.
 
-use alloc::vec::Vec;
-
-use crate::log::{Log, Refused};
 use crate::table::{Allowance, Refusal};
 
 pub const OP_ALLOW: u16 = 50;
 pub const OP_SPEND: u16 = 51;
 pub const OP_REFUSED: u16 = 52;
+pub const OP_REVOKE: u16 = 53;
 /// Every allowance op.
-pub const OPS: [u16; 3] = [OP_ALLOW, OP_SPEND, OP_REFUSED];
+pub const OPS: [u16; 4] = [OP_ALLOW, OP_SPEND, OP_REFUSED, OP_REVOKE];
 
 pub const OK: i32 = 0;
 pub const E_NOENT: i32 = -2;
@@ -48,6 +47,7 @@ pub const E_ACCES: i32 = -13;
 pub const E_INVAL: i32 = -22;
 pub const E_NOSPC: i32 = -28;
 pub const E_DQUOT: i32 = -122;
+pub const E_TIME: i32 = -62;
 
 /// The status a refusal is answered with.
 pub fn status(r: Refusal) -> i32 {
@@ -56,6 +56,7 @@ pub fn status(r: Refusal) -> i32 {
         Refusal::Recipient => E_ACCES,
         Refusal::OverLimit => E_DQUOT,
         Refusal::NotTransfer | Refusal::Recipients | Refusal::Chain | Refusal::Fee => E_INVAL,
+        Refusal::Expired => E_TIME,
         Refusal::Full => E_NOSPC,
     }
 }
@@ -66,12 +67,14 @@ pub fn caller(p: &[u8]) -> Option<(u32, &[u8])> {
     Some((u32::from_le_bytes(*pid), rest))
 }
 
-/// The allowance ALLOW sets, for the owner `owner_pid` that asked.
-pub fn parse_allow(b: &[u8], owner_pid: u32) -> Option<Allowance> {
+/// The allowance ALLOW sets, for the owner `owner_pid` that asked at uptime
+/// `now`: it expires `for_ms` later.
+pub fn parse_allow(b: &[u8], owner_pid: u32, now: u64) -> Option<Allowance> {
     let (agent, b) = b.split_first_chunk::<32>()?;
     let (key, b) = b.split_first_chunk::<4>()?;
     let (chain, b) = b.split_first_chunk::<8>()?;
     let (max_fee, b) = b.split_first_chunk::<16>()?;
+    let (for_ms, b) = b.split_first_chunk::<8>()?;
     let (limit, b) = b.split_first_chunk::<16>()?;
     let (count, b) = b.split_first()?;
     if b.len() != usize::from(*count) * 20 {
@@ -93,6 +96,7 @@ pub fn parse_allow(b: &[u8], owner_pid: u32) -> Option<Allowance> {
         max_fee: u128::from_le_bytes(*max_fee),
         limit: u128::from_le_bytes(*limit),
         spent: 0,
+        expires: now.saturating_add(u64::from_le_bytes(*for_ms)),
         recipients,
     })
 }
@@ -103,25 +107,9 @@ pub fn parse_spend(b: &[u8]) -> Option<([u8; 32], &[u8])> {
     Some((*agent, tx))
 }
 
-/// The first number of REFUSED wanted.
-pub fn parse_refused(b: &[u8]) -> Option<u32> {
-    b.try_into().ok().map(u32::from_le_bytes)
+/// The agent of REVOKE.
+pub fn parse_revoke(b: &[u8]) -> Option<[u8; 32]> {
+    b.try_into().ok()
 }
 
-/// REFUSED reply: every kept refusal numbered `from` or later.
-pub fn put_refused(log: &Log, from: u32) -> Vec<u8> {
-    let wanted: Vec<&Refused> = log.iter().filter(|r| r.number >= from).collect();
-    let mut out = Vec::with_capacity(1 + wanted.len() * ENTRY);
-    // The log keeps at most 64, which a u8 count always holds.
-    out.push(wanted.len() as u8);
-    for r in wanted {
-        out.extend_from_slice(&r.number.to_le_bytes());
-        out.extend_from_slice(&r.agent);
-        out.extend_from_slice(&r.recipient);
-        out.extend_from_slice(&r.amount.to_le_bytes());
-        out.push(r.why as u8);
-    }
-    out
-}
-
-const ENTRY: usize = 4 + 32 + 20 + 16 + 1;
+pub use crate::wire_refused::{parse_refused, put_refused};

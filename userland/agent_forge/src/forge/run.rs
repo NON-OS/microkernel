@@ -28,6 +28,7 @@ use agent_graph::PROJECT;
 use super::config::Config;
 use super::error::ForgeError;
 use super::feed_run::begun;
+use super::pay::revoke_all;
 use super::plan::{plan, Plan};
 use super::recorder::Recorder;
 use super::schedule::build_all;
@@ -104,6 +105,7 @@ pub(super) fn finish<E: Engine>(
     planned: bool,
 ) -> Result<Outcome, ForgeError> {
     build_all(&mut w)?;
+    revoke_all(w.keyring, w.cfg, &w.agents)?;
     let tasks = w.graph.tasks.len();
     let merged = w.rec.project().runs.iter().filter(|r| r.state == State::Merged).count();
     if merged == tasks && w.rec.project().status() == Status::Running {

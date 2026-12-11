@@ -23,8 +23,10 @@ use nonos_allowance::{Allowance, Ask, Refusal};
 use super::statement::{Machine, Signed, Statement};
 
 pub trait Keyring {
-    /// The allowance of the owner for one agent.
-    fn allow(&mut self, a: Allowance) -> Result<(), Refusal>;
+    /// The allowance of the owner for one agent, for `for_ms` from now.
+    fn allow(&mut self, a: Allowance, for_ms: u64) -> Result<(), Refusal>;
+    /// Takes the allowance of the agent away.
+    fn revoke(&mut self, agent: &[u8; 32]) -> Result<(), Refusal>;
     /// Pays what `ask` asks for `agent`, if its allowance covers it.
     fn spend(&mut self, agent: &[u8; 32], ask: &Ask) -> Result<(), Refusal>;
     /// Signs `s` with the operator key of `machine`, or says why not.

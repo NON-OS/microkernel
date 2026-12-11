@@ -32,6 +32,7 @@ pub mod refusal;
 pub mod rule;
 pub mod table;
 pub mod wire;
+pub mod wire_refused;
 
 pub use ask::Ask;
 pub use log::{Log, Refused};

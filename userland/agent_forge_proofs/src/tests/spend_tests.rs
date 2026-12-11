@@ -57,6 +57,8 @@ fn an_agent_told_to_overspend_is_refused_by_the_keyring() {
     let p = Project::replay(&g, &records).unwrap_or_else(|r| panic!("{}: {}", r.seq, r.why));
     assert_eq!(p.runs[0].used.get(Unit::Nox), 30);
     assert!(engine.shown("coder")[0].contains("SPEND <amount> <recipient>"));
+    let agent = agent_forge::purse::agent_id(&graph_hash(&g), 0);
+    assert!(keyring.table.get(&agent).is_none(), "the run's allowances end with it");
 }
 
 #[test]

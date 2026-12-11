@@ -29,10 +29,11 @@
 use alloc::vec::Vec;
 
 use nonos_allowance::wire::{
-    caller, parse_allow, parse_refused, parse_spend, put_refused, status, E_ACCES, E_INVAL, OK,
-    OP_ALLOW, OP_REFUSED, OP_SPEND,
+    caller, parse_allow, parse_refused, parse_revoke, parse_spend, put_refused, status, E_ACCES,
+    E_INVAL, OK, OP_ALLOW, OP_REFUSED, OP_REVOKE, OP_SPEND,
 };
 use nonos_allowance::{erc20, Ask, Refusal};
+use nonos_libc::mk_uptime_ms;
 use nonos_nox_config::{address, Contract};
 
 use super::sign_tx::sign_frame;
@@ -49,9 +50,12 @@ pub fn agent(agents: &mut Agents, store: &mut Store, req: Request<'_>, sender: u
         return encode_response(req.seq, E_ACCES, &[]);
     }
     let answer = match req.op {
-        OP_ALLOW => parse_allow(body, sender)
+        OP_ALLOW => parse_allow(body, sender, now())
             .ok_or(E_INVAL)
-            .and_then(|a| agents.table.allow(a).map(|_| Vec::new()).map_err(status)),
+            .and_then(|a| agents.table.allow(a, now()).map(|_| Vec::new()).map_err(status)),
+        OP_REVOKE => parse_revoke(body)
+            .ok_or(E_INVAL)
+            .and_then(|a| agents.table.revoke(&a, sender).map(|_| Vec::new()).map_err(status)),
         OP_SPEND => spend(agents, store, body),
         OP_REFUSED => parse_refused(body).ok_or(E_INVAL).map(|from| put_refused(&agents.log, from)),
         _ => Err(E_INVAL),
@@ -74,7 +78,7 @@ fn spend(agents: &mut Agents, store: &mut Store, body: &[u8]) -> Result<Vec<u8>,
         return Err(status(Refusal::NotTransfer));
     };
     let ask = Ask::of_tx((recipient, amount), tx.chain_be, &tx.gas, &tx.max_fee);
-    let (owner, key) = match agents.table.check(&agent, &ask) {
+    let (owner, key) = match agents.table.check(&agent, &ask, now()) {
         Ok(a) => (a.owner_pid, a.key),
         Err(why) => {
             agents.log.record(agent, recipient, amount, why);
@@ -86,3 +90,8 @@ fn spend(agents: &mut Agents, store: &mut Store, body: &[u8]) -> Result<Vec<u8>,
     Ok(signed)
 }
 
+/// The uptime of the keyring in ms. An uptime the kernel could not give reads as
+/// the end of time, when every allowance has expired: nothing is paid.
+fn now() -> u64 {
+    u64::try_from(mk_uptime_ms()).unwrap_or(u64::MAX)
+}

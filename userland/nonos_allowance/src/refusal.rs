@@ -40,13 +40,15 @@ pub enum Refusal {
     /// The most the transaction could pay in fees, gas times its max fee
     /// per gas, is past the fee ceiling of the allowance.
     Fee = 8,
+    /// The time of the allowance has run out.
+    Expired = 9,
 }
 
 impl Refusal {
     /// A refusal from its number on the wire.
     pub fn from_code(code: u8) -> Option<Refusal> {
         use Refusal::*;
-        [NoAllowance, Recipient, OverLimit, NotTransfer, Full, Recipients, Chain, Fee]
+        [NoAllowance, Recipient, OverLimit, NotTransfer, Full, Recipients, Chain, Fee, Expired]
             .into_iter()
             .find(|r| *r as u8 == code)
     }

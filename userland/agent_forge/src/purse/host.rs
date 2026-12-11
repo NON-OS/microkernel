@@ -19,6 +19,8 @@
 //! payment exactly as the capsule does; it pays no chain. It signs a
 //! Statement as op 30 does, with the operator key it was given, if any.
 
+use std::time::Instant;
+
 use nonos_allowance::{Allowance, Ask, Log, Refusal, Table};
 
 use super::keyring::Keyring;
@@ -30,15 +32,38 @@ pub struct HostKeyring {
     pub log: Log,
     /// The machine operator key; none, and it signs nothing.
     pub operator: Option<[u8; 32]>,
+    /// Its uptime, by which allowances expire.
+    pub clock: Clock,
+}
+
+/// Time since the keyring started, as the uptime of the capsule is.
+pub struct Clock(Instant);
+
+impl Default for Clock {
+    fn default() -> Clock {
+        Clock(Instant::now())
+    }
+}
+
+impl Clock {
+    pub fn ms(&self) -> u64 {
+        u64::try_from(self.0.elapsed().as_millis()).unwrap_or(u64::MAX)
+    }
 }
 
 impl Keyring for HostKeyring {
-    fn allow(&mut self, a: Allowance) -> Result<(), Refusal> {
-        self.table.allow(a)
+    fn allow(&mut self, mut a: Allowance, for_ms: u64) -> Result<(), Refusal> {
+        let now = self.clock.ms();
+        a.expires = now.saturating_add(for_ms);
+        self.table.allow(a, now)
+    }
+
+    fn revoke(&mut self, agent: &[u8; 32]) -> Result<(), Refusal> {
+        self.table.revoke(agent, 0)
     }
 
     fn spend(&mut self, agent: &[u8; 32], ask: &Ask) -> Result<(), Refusal> {
-        match self.table.check(agent, ask) {
+        match self.table.check(agent, ask, self.clock.ms()) {
             Ok(_) => {
                 self.table.charge(agent, ask.amount);
                 Ok(())

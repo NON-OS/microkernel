@@ -30,18 +30,19 @@ fn sample() -> Allowance {
         max_fee: 3_000_000_000_000_000,
         limit: 1_000_000,
         spent: 0,
+        expires: u64::MAX,
         recipients: vec![[1; 20], [2; 20]],
     }
 }
 
 #[test]
 fn allow_reads_back_as_written() {
-    let frame = allow(44, &sample());
+    let frame = allow(44, &sample(), 5_000);
     let (pid, body) = caller(&frame).unwrap_or_else(|| panic!("no pid"));
     assert_eq!(pid, 44);
-    assert_eq!(parse_allow(body, 44), Some(sample()));
-    assert_eq!(parse_allow(&body[..body.len() - 1], 44), None);
-    assert_eq!(parse_allow(&[body, &[0]].concat(), 44), None);
+    assert_eq!(parse_allow(body, 44, u64::MAX - 5_000), Some(sample()));
+    assert_eq!(parse_allow(&body[..body.len() - 1], 44, 0), None);
+    assert_eq!(parse_allow(&[body, &[0]].concat(), 44, 0), None);
 }
 
 #[test]

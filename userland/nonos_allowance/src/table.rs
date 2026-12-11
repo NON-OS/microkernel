@@ -43,6 +43,9 @@ pub struct Allowance {
     pub limit: u128,
     /// What it has paid so far; the new allowance of an owner never clears it.
     pub spent: u128,
+    /// The uptime of the keyring, in ms, from which it pays nothing more and its
+    /// place in the table may be taken.
+    pub expires: u64,
     pub recipients: Vec<[u8; 20]>,
 }
 
@@ -52,10 +55,16 @@ pub struct Table {
 }
 
 impl Table {
-    /// Sets the allowance of an agent. An agent allowed again keeps what it spent.
-    pub fn allow(&mut self, mut a: Allowance) -> Result<(), Refusal> {
+    /// Sets the allowance of an agent at uptime `now`. An agent allowed again
+    /// keeps what it spent. A full table first lets go of allowances that
+    /// have expired; an agent allowed after its old one was let go or
+    /// revoked starts afresh.
+    pub fn allow(&mut self, mut a: Allowance, now: u64) -> Result<(), Refusal> {
         if a.recipients.is_empty() || a.recipients.len() > RECIPIENTS {
             return Err(Refusal::Recipients);
+        }
+        if self.entries.len() == AGENTS {
+            self.entries.retain(|e| e.expires > now || e.agent == a.agent);
         }
         let full = self.entries.len() == AGENTS;
         match self.entries.iter_mut().find(|e| e.agent == a.agent) {
@@ -72,11 +81,15 @@ impl Table {
         Ok(())
     }
 
-    /// The allowance of the agent, if it covers what `ask` would sign: its chain,
+    /// The allowance of the agent at uptime `now`, if it has not expired and it
+    /// covers what `ask` would sign: its chain,
     /// its fee within the ceiling, a named recipient and room in the limit.
     /// Nothing is counted: a payment is charged only once it is signed.
-    pub fn check(&self, agent: &[u8; 32], ask: &Ask) -> Result<&Allowance, Refusal> {
+    pub fn check(&self, agent: &[u8; 32], ask: &Ask, now: u64) -> Result<&Allowance, Refusal> {
         let a = self.get(agent).ok_or(Refusal::NoAllowance)?;
+        if now >= a.expires {
+            return Err(Refusal::Expired);
+        }
         if ask.chain != a.chain {
             return Err(Refusal::Chain);
         }
@@ -94,6 +107,15 @@ impl Table {
         if let Some(a) = self.entries.iter_mut().find(|e| e.agent == *agent) {
             a.spent = a.spent.saturating_add(amount);
         }
+    }
+
+    /// Takes away `agent` allowance, if `owner_pid` is the owner that set it.
+    pub fn revoke(&mut self, agent: &[u8; 32], owner_pid: u32) -> Result<(), Refusal> {
+        let at = (self.entries.iter())
+            .position(|e| e.agent == *agent && e.owner_pid == owner_pid)
+            .ok_or(Refusal::NoAllowance)?;
+        self.entries.remove(at);
+        Ok(())
     }
 
     pub fn get(&self, agent: &[u8; 32]) -> Option<&Allowance> {

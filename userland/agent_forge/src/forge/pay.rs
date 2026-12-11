@@ -21,7 +21,7 @@
 use agent_graph::encode::graph_hash;
 use agent_graph::event::Event;
 use agent_graph::{Graph, Unit};
-use nonos_allowance::{Allowance, Ask};
+use nonos_allowance::{Allowance, Ask, Refusal};
 
 use super::config::Config;
 use super::error::ForgeError;
@@ -74,15 +74,39 @@ pub fn allow(
                 max_fee: cfg.max_fee,
                 limit,
                 spent: 0,
+                expires: 0,
                 recipients: cfg.pay.clone(),
             };
-            keyring.allow(a).map_err(|why| {
+            // It lasts as long as its task may: the wall time of the task.
+            keyring.allow(a, t.limit.get(Unit::Wall).saturating_mul(1000)).map_err(|why| {
                 ForgeError::Plan(format!("the keyring refused an allowance: {why:?}"))
             })?;
         }
         agents.push(agent);
     }
     Ok(agents)
+}
+
+/// The allowance of every task taken away once the run is over: none of its
+/// agents pays again, and the table of the keyring has room for those of the next run.
+/// One already gone, expired and let go, is gone as it should be.
+pub fn revoke_all(
+    keyring: &mut dyn Keyring,
+    cfg: &Config,
+    agents: &[[u8; 32]],
+) -> Result<(), ForgeError> {
+    if cfg.pay.is_empty() {
+        return Ok(());
+    }
+    for agent in agents {
+        match keyring.revoke(agent) {
+            Ok(()) | Err(Refusal::NoAllowance) => {}
+            Err(why) => {
+                return Err(ForgeError::Plan(format!("the keyring refused a revoke: {why:?}")))
+            }
+        }
+    }
+    Ok(())
 }
 
 /// What a coder is told of paying: nothing when its owner lets it pay no

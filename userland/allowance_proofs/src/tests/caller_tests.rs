@@ -19,7 +19,7 @@
 //! forge name (not even the capsule that took `app.forge`), and no pid 0
 //! reaches any of them.
 
-use nonos_allowance::wire::{OP_ALLOW, OP_REFUSED, OP_SPEND};
+use nonos_allowance::wire::{OP_ALLOW, OP_REFUSED, OP_REVOKE, OP_SPEND};
 
 use crate::callers::allowance_may_ask;
 
@@ -38,12 +38,13 @@ fn owner_of(name: &[u8]) -> Option<u32> {
 fn each_op_has_its_callers_and_no_others() {
     let may = |op, pid| allowance_may_ask(op, pid, owner_of);
     assert!(may(OP_ALLOW, 10) && may(OP_ALLOW, 12));
+    assert!(may(OP_REVOKE, 10) && !may(OP_REVOKE, 20) && !may(OP_REVOKE, 30));
     assert!(!may(OP_ALLOW, 20) && !may(OP_ALLOW, 30));
     assert!(!may(OP_SPEND, 20), "app.forge is a name any capsule could take");
     assert!(!may(OP_SPEND, 10) && !may(OP_SPEND, 30));
     assert!(may(OP_REFUSED, 10) && !may(OP_REFUSED, 20) && !may(OP_REFUSED, 30));
-    for op in [OP_ALLOW, OP_SPEND, OP_REFUSED] {
+    for op in [OP_ALLOW, OP_SPEND, OP_REFUSED, OP_REVOKE] {
         assert!(!allowance_may_ask(op, 0, |_| Some(0)), "pid 0 asks nothing");
     }
-    assert!(!may(25, 10) && !may(53, 20));
+    assert!(!may(25, 10) && !may(54, 20));
 }

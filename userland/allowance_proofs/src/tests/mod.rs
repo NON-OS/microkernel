@@ -16,6 +16,7 @@
 
 mod caller_tests;
 mod chain_fee_tests;
+mod expiry_tests;
 mod log_tests;
 mod payment_tests;
 mod spend_tests;

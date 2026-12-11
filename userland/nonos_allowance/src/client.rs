@@ -22,14 +22,16 @@ use alloc::vec::Vec;
 use crate::log::Refused;
 use crate::table::{Allowance, Refusal};
 
-/// ALLOW, from the owner with pid `pid`. Its `owner_pid` and `spent` are
-/// the keyring to set and are not sent.
-pub fn allow(pid: u32, a: &Allowance) -> Vec<u8> {
+/// ALLOW, from the owner with pid `pid`, to last `for_ms` from when the
+/// keyring reads it. Its `owner_pid`, `spent` and `expires` are the
+/// keyring to set and are not sent.
+pub fn allow(pid: u32, a: &Allowance, for_ms: u64) -> Vec<u8> {
     let mut out = pid.to_le_bytes().to_vec();
     out.extend_from_slice(&a.agent);
     out.extend_from_slice(&a.key.to_le_bytes());
     out.extend_from_slice(&a.chain.to_le_bytes());
     out.extend_from_slice(&a.max_fee.to_le_bytes());
+    out.extend_from_slice(&for_ms.to_le_bytes());
     out.extend_from_slice(&a.limit.to_le_bytes());
     out.push(a.recipients.len() as u8);
     a.recipients.iter().for_each(|r| out.extend_from_slice(r));
@@ -39,6 +41,11 @@ pub fn allow(pid: u32, a: &Allowance) -> Vec<u8> {
 /// SPEND: `tx` is the frame of OP_SIGN_TX from its chain id on.
 pub fn spend(pid: u32, agent: &[u8; 32], tx: &[u8]) -> Vec<u8> {
     [&pid.to_le_bytes()[..], agent, tx].concat()
+}
+
+/// REVOKE of `agent` allowance.
+pub fn revoke(pid: u32, agent: &[u8; 32]) -> Vec<u8> {
+    [&pid.to_le_bytes()[..], agent].concat()
 }
 
 /// REFUSED, for every refusal numbered `from` or later.
