@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The harbour, where builds ship: moving water that mirrors what stands
+//! The harbour, where builds ship: still water that mirrors what stands
 //! over it, three piers, and a ship for each recent build, its cargo cyan if
 //! signed, a red mast light if failed, sailing out a minute after.
 
@@ -38,13 +38,13 @@ pub fn chunk() -> Key {
     key(x as i64, y as i64)
 }
 
-/// A water pixel at (u, v): deep teal, with swells rolling across it and
-/// their crests catching a little cyan, drifting with the clock.
-pub fn water(u: i64, v: i64, now: u64) -> Texel {
-    let wobble = ((u / 3 + (now / 160) as i64).rem_euclid(8) - 4).abs();
-    let phase = (v * 3 + wobble + (now / 240) as i64).rem_euclid(23);
+/// A water pixel at (u, v): deep teal, with still swells across it and
+/// their crests catching a little cyan.
+pub fn water(u: i64, v: i64) -> Texel {
+    let wobble = ((u / 3).rem_euclid(8) - 4).abs();
+    let phase = (v * 3 + wobble).rem_euclid(23);
     let deep = mix(DUSK, 0x0016_4258, 110);
-    let glint = scramble(u as u32, v as u32, (now / 400) as u32).is_multiple_of(211);
+    let glint = scramble(u as u32, v as u32, 7).is_multiple_of(211);
     match phase {
         _ if glint => Texel { albedo: MIST, emit: scale(CYAN, 40) },
         0 => Texel { albedo: mix(MIST, CYAN, 90), emit: scale(CYAN, 30) },
@@ -54,10 +54,10 @@ pub fn water(u: i64, v: i64, now: u64) -> Texel {
 }
 
 /// The water tile of the harbour (tx, ty).
-pub fn tile(g: &mut Gbuf, view: &View, (tx, ty): (i64, i64), now: u64) {
+pub fn tile(g: &mut Gbuf, view: &View, (tx, ty): (i64, i64)) {
     let (u0, v0) = (tx * TILE, ty * TILE);
     let b = Block { u0, v0, u1: u0 + TILE, v1: v0 + TILE, z0: 0, z1: 0 };
-    flat(g, view, b, kind::STREET, &mut |a, c| water(u0 + a, v0 + c, now));
+    flat(g, view, b, kind::STREET, &mut |a, c| water(u0 + a, v0 + c));
 }
 
 fn hull(g: &mut Gbuf, view: &View, (u, v): (i64, i64), ship: &Ship, seed: u32) {

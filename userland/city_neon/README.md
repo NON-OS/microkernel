@@ -23,7 +23,7 @@ Milestone pictures are in `docs/shots/`.
      two fronts, each pixel shaded by where on its face it lies.
    - Ground (`ground`): paved plots with kerbs, and wet asphalt streets
      with lane dashes and puddles, on the block grid of the city.
-   - The harbour (`harbour`): its block is moving water with three
+   - The harbour (`harbour`): its block is still water with three
      piers, and each recent build is a ship at a berth: cargo glowing cyan
      if the build was signed, a red mast light if it failed. A minute after
      its build the ship sails out.

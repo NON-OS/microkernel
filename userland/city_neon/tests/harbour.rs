@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The harbour: its water ripples with the clock, a signed build ship
+//! The harbour: its water has lit crests, a signed build ship
 //! carries cargo glowing cyan, a failed one a red light at its mast, and a
 //! ship sails out of the harbour once its minute at the berth is done.
 
@@ -41,9 +41,10 @@ fn has(g: &Gbuf, c: u32) -> bool {
 }
 
 #[test]
-fn the_water_moves() {
-    let frame = |now| (0..64 * 24).map(|i| water(i % 64, i / 64, now).albedo).collect::<Vec<_>>();
-    assert_ne!(frame(0), frame(900), "the ripples drift with the clock");
+fn the_water_has_crests_and_stays_still() {
+    let patch = || (0..64 * 24).map(|i| water(i % 64, i / 64)).collect::<Vec<_>>();
+    assert!(patch().iter().any(|t| t.emit != 0), "a crest catches the light");
+    assert_eq!(patch(), patch(), "and the same water is drawn every time");
 }
 
 #[test]

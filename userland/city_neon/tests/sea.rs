@@ -25,7 +25,7 @@ fn the_sea_reaches_every_edge_at_every_distance() {
     for out in 0..=5 {
         let mut g = Gbuf::new(96, 64);
         g.clear();
-        sea(&mut g, &View::centred(-500, 300, (48, 32), out), 1234);
+        sea(&mut g, &View::centred(-500, 300, (48, 32), out));
         assert!(g.kind.iter().all(|&k| k == kind::STREET), "out {out}");
         assert!(g.depth.windows(96 * 2).all(|w| w[0] < w[96 + 1]), "nearer down the frame");
     }
@@ -37,6 +37,6 @@ fn the_sea_leaves_what_is_drawn() {
     g.clear();
     g.kind[0] = kind::LEFT;
     g.albedo[0] = 7;
-    sea(&mut g, &View::centred(0, 0, (4, 4), 0), 0);
+    sea(&mut g, &View::centred(0, 0, (4, 4), 0));
     assert_eq!((g.kind[0], g.albedo[0]), (kind::LEFT, 7));
 }

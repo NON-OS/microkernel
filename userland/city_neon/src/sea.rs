@@ -25,7 +25,7 @@ use super::iso::{depth, View};
 use super::palette::{mix, scale, NIGHT};
 
 /// Fills every pixel still showing sky with the sea under it.
-pub fn sea(g: &mut Gbuf, view: &View, now: u64) {
+pub fn sea(g: &mut Gbuf, view: &View) {
     let k = view.step();
     for y in 0..g.h {
         // On the ground, a row is u + v = across and a column u - v = down.
@@ -37,7 +37,7 @@ pub fn sea(g: &mut Gbuf, view: &View, now: u64) {
             }
             let down = (x as i64 - view.ox) * k;
             let (u, v) = ((across + down) / 2, (across - down) / 2);
-            let t = water(u, v, now);
+            let t = water(u, v);
             g.depth[i] = depth(u, v);
             g.kind[i] = kind::STREET;
             // Open water is calmer and darker than that of the harbour, and its

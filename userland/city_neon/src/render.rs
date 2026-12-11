@@ -77,7 +77,7 @@ impl Neon {
         let harbour = super::harbour::chunk();
         for &t in &tiles {
             if key(t.0, t.1) == harbour && !street(t.0, t.1) {
-                super::harbour::tile(&mut self.g, &view, t, now);
+                super::harbour::tile(&mut self.g, &view, t);
             } else {
                 tile(&mut self.g, &view, t);
             }
@@ -91,7 +91,7 @@ impl Neon {
             super::avatar::draw(&mut self.g, &view, &p);
         }
         street_lights(&mut self.g, &view, &tiles, city.power.load_permille, now);
-        super::sea::sea(&mut self.g, &view, now);
+        super::sea::sea(&mut self.g, &view);
         let wet = reflect(&self.g);
         let b = bloom(&self.g.emit, w, h);
         compose(&self.g, &b, &wet, &mut self.out);
