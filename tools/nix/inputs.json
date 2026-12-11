@@ -10450,6 +10450,34 @@
   "md": [],
   "signed": []
  },
+ "userland/payment_proofs": {
+  "exclude": [
+   "userland/nonos_eth_rpc/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "userland/capsule_payment/src/handlers/orders.rs",
+   "userland/capsule_payment/src/keccak.rs",
+   "userland/capsule_payment/src/server/call.rs",
+   "userland/capsule_payment/src/server/status.rs",
+   "userland/capsule_payment/src/wipe.rs",
+   "userland/marketplace_abi",
+   "userland/nonos_equix",
+   "userland/nonos_eth_rpc",
+   "userland/nonos_hash",
+   "userland/nonos_nox_chunks",
+   "userland/nonos_nox_config",
+   "userland/nonos_nox_meter",
+   "userland/nonos_nox_work",
+   "userland/nonos_seal",
+   "userland/nonos_secp256k1",
+   "userland/payment_proofs",
+   "userland/payment_proto",
+   "userland/settle_proto"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/payment_proto": {
   "exclude": [],
   "include": [

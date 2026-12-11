@@ -92,6 +92,7 @@
  "userland/nonos_vt": "",
  "userland/nonos_wifi_core": "",
  "userland/openpgp": "",
+ "userland/payment_proofs+devnet": "--features devnet",
  "userland/payment_proto": "",
  "userland/policy_proto": "",
  "userland/route_link_proofs+direct-route": "--features direct-route",

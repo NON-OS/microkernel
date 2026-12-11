@@ -1,0 +1,36 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Host tests for the meter (capsule_payment): ORDER_NEW and ORDER_STATUS, the
+# escrow order handlers, and the pure helpers they answer through. The real
+# files from `capsule_payment` are pulled in with `#[path]`, so `cargo test`
+# checks the code that ships; the modules those files reach that ask the
+# kernel (the clock, the random source, the sealed offer and order files, the
+# job table) are host stand-ins (src/stand_ins.rs).
+[package]
+name = "payment_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_marketplace_abi = { path = "../marketplace_abi" }
+nonos_nox_chunks = { path = "../nonos_nox_chunks" }
+nonos_nox_config = { path = "../nonos_nox_config" }
+nonos_nox_meter = { path = "../nonos_nox_meter" }
+nonos_payment_proto = { path = "../payment_proto" }
+# The pin the meter hashes with (src/keccak.rs).
+sha3 = { version = "=0.10.9", default-features = false }
+
+[features]
+# The tests as the development capsule set builds the files they mount, with
+# the local test chain (P5) and its pinned forwarder hash.
+devnet = ["nonos_nox_config/devnet"]
+
+# The tests again with devnet on.
+[package.metadata.nonos]
+feature-lanes = ["devnet"]
