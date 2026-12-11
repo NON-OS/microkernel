@@ -21,25 +21,36 @@ use super::{
     CYCLE, INSTRET, SATP, SCAUSE, SCOUNTEREN, SEPC, SIE, SIP, SSCRATCH, SSTATUS, STVAL, STVEC, TIME,
 };
 
+/// CSRR of the CSR named `$name`.
+macro_rules! csrr {
+    ($name:literal) => {{
+        let v: usize;
+        // SAFETY: a read of a supervisor CSR or a user counter, which the
+        // kernel runs privileged enough to read; it changes no state and
+        // writes only the output register. A counter the M-mode firmware
+        // hides raises an illegal-instruction trap, which is defined.
+        unsafe { asm!(concat!("csrr {}, ", $name), out(reg) v, options(nostack)) };
+        v
+    }};
+}
+
 pub fn read_csr(csr: usize) -> CsrResult<usize> {
-    let value: usize;
-    match csr {
-        SSTATUS => unsafe { asm!("csrr {}, sstatus", out(reg) value, options(nostack)) },
-        SIE => unsafe { asm!("csrr {}, sie", out(reg) value, options(nostack)) },
-        STVEC => unsafe { asm!("csrr {}, stvec", out(reg) value, options(nostack)) },
-        SCOUNTEREN => unsafe { asm!("csrr {}, scounteren", out(reg) value, options(nostack)) },
-        SSCRATCH => unsafe { asm!("csrr {}, sscratch", out(reg) value, options(nostack)) },
-        SEPC => unsafe { asm!("csrr {}, sepc", out(reg) value, options(nostack)) },
-        SCAUSE => unsafe { asm!("csrr {}, scause", out(reg) value, options(nostack)) },
-        STVAL => unsafe { asm!("csrr {}, stval", out(reg) value, options(nostack)) },
-        SIP => unsafe { asm!("csrr {}, sip", out(reg) value, options(nostack)) },
-        SATP => unsafe { asm!("csrr {}, satp", out(reg) value, options(nostack)) },
-        CYCLE => unsafe { asm!("csrr {}, cycle", out(reg) value, options(nostack)) },
-        TIME => unsafe { asm!("csrr {}, time", out(reg) value, options(nostack)) },
-        INSTRET => unsafe { asm!("csrr {}, instret", out(reg) value, options(nostack)) },
+    Ok(match csr {
+        SSTATUS => csrr!("sstatus"),
+        SIE => csrr!("sie"),
+        STVEC => csrr!("stvec"),
+        SCOUNTEREN => csrr!("scounteren"),
+        SSCRATCH => csrr!("sscratch"),
+        SEPC => csrr!("sepc"),
+        SCAUSE => csrr!("scause"),
+        STVAL => csrr!("stval"),
+        SIP => csrr!("sip"),
+        SATP => csrr!("satp"),
+        CYCLE => csrr!("cycle"),
+        TIME => csrr!("time"),
+        INSTRET => csrr!("instret"),
         _ => return Err(CsrError::UnsupportedRead(csr)),
-    }
-    Ok(value)
+    })
 }
 
 pub fn read_sstatus() -> CsrResult<usize> {

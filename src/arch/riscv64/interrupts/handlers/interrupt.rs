@@ -62,7 +62,10 @@ fn handle_external() {
 }
 
 fn handle_software() {
-    if clear_csr(SIP, SIP_SSIP).is_err() {
+    // SAFETY: the software interrupt is being handled here; its only effect,
+    // a reschedule request, is raised just below, so dropping the pending
+    // bit loses nothing.
+    if unsafe { clear_csr(SIP, SIP_SSIP) }.is_err() {
         fatal();
     }
     set_reschedule();

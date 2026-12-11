@@ -19,21 +19,44 @@ use core::arch::asm;
 use super::{CsrError, CsrResult};
 use super::{SIE, SIP, SSTATUS};
 
-pub fn set_csr(csr: usize, bits: usize) -> CsrResult<()> {
+/// `$op` (csrs or csrc) of `$bits` in the CSR named `$name`.
+macro_rules! csr_bits {
+    ($op:literal, $name:literal, $bits:expr) => {
+        // SAFETY: an atomic set or clear of bits in SSTATUS, SIE or SIP,
+        // which the kernel runs privileged enough to change. The state it
+        // leaves (interrupts on or off, user access on or off, a pending
+        // bit acknowledged) is the caller to answer for, per the fn
+        // contract. No memory option is claimed, so memory stays ordered
+        // around an interrupt or SUM change.
+        unsafe { asm!(concat!($op, " ", $name, ", {}"), in(reg) $bits, options(nostack)) }
+    };
+}
+
+/// Sets `bits` in SSTATUS, SIE or SIP.
+///
+/// # Safety
+/// The caller is ready for the state the bits turn on: interrupts taken
+/// from here on, or user memory reachable from supervisor mode.
+pub unsafe fn set_csr(csr: usize, bits: usize) -> CsrResult<()> {
     match csr {
-        SSTATUS => unsafe { asm!("csrs sstatus, {}", in(reg) bits, options(nostack)) },
-        SIE => unsafe { asm!("csrs sie, {}", in(reg) bits, options(nostack)) },
-        SIP => unsafe { asm!("csrs sip, {}", in(reg) bits, options(nostack)) },
+        SSTATUS => csr_bits!("csrs", "sstatus", bits),
+        SIE => csr_bits!("csrs", "sie", bits),
+        SIP => csr_bits!("csrs", "sip", bits),
         _ => return Err(CsrError::UnsupportedBitOp(csr)),
     }
     Ok(())
 }
 
-pub fn clear_csr(csr: usize, bits: usize) -> CsrResult<()> {
+/// Clears `bits` in SSTATUS, SIE or SIP.
+///
+/// # Safety
+/// The caller is ready for the state the bits turn off: an interrupt
+/// source masked, or a pending interrupt dropped as handled.
+pub unsafe fn clear_csr(csr: usize, bits: usize) -> CsrResult<()> {
     match csr {
-        SSTATUS => unsafe { asm!("csrc sstatus, {}", in(reg) bits, options(nostack)) },
-        SIE => unsafe { asm!("csrc sie, {}", in(reg) bits, options(nostack)) },
-        SIP => unsafe { asm!("csrc sip, {}", in(reg) bits, options(nostack)) },
+        SSTATUS => csr_bits!("csrc", "sstatus", bits),
+        SIE => csr_bits!("csrc", "sie", bits),
+        SIP => csr_bits!("csrc", "sip", bits),
         _ => return Err(CsrError::UnsupportedBitOp(csr)),
     }
     Ok(())

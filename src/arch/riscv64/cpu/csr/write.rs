@@ -19,18 +19,38 @@ use core::arch::asm;
 use super::{CsrError, CsrResult};
 use super::{SATP, SCAUSE, SCOUNTEREN, SEPC, SIE, SIP, SSCRATCH, SSTATUS, STVAL, STVEC};
 
-pub fn write_csr(csr: usize, value: usize) -> CsrResult<()> {
+/// CSRW of `$v` to the CSR named `$name`.
+macro_rules! csrw {
+    ($name:literal, $v:expr) => {
+        // SAFETY: a write to a supervisor CSR, which the kernel runs
+        // privileged enough to make. What the new value means (a trap
+        // vector, a page table root, an interrupt enable) is this fn
+        // caller to answer for, per the contract of write_csr. No memory
+        // option is claimed, so the compiler keeps memory ordered around a
+        // SATP or STVEC change.
+        unsafe { asm!(concat!("csrw ", $name, ", {}"), in(reg) $v, options(nostack)) }
+    };
+}
+
+/// Writes `value` to the supervisor CSR `csr`.
+///
+/// # Safety
+/// The value must be one the kernel can run with: STVEC the address of a
+/// trap entry, SATP a page table root mapping the running kernel, SSTATUS
+/// and SIE an interrupt and access state the caller is ready for, SEPC and
+/// SSCRATCH what the next trap return or entry expects.
+pub unsafe fn write_csr(csr: usize, value: usize) -> CsrResult<()> {
     match csr {
-        SSTATUS => unsafe { asm!("csrw sstatus, {}", in(reg) value, options(nostack)) },
-        SIE => unsafe { asm!("csrw sie, {}", in(reg) value, options(nostack)) },
-        STVEC => unsafe { asm!("csrw stvec, {}", in(reg) value, options(nostack)) },
-        SCOUNTEREN => unsafe { asm!("csrw scounteren, {}", in(reg) value, options(nostack)) },
-        SSCRATCH => unsafe { asm!("csrw sscratch, {}", in(reg) value, options(nostack)) },
-        SEPC => unsafe { asm!("csrw sepc, {}", in(reg) value, options(nostack)) },
-        SCAUSE => unsafe { asm!("csrw scause, {}", in(reg) value, options(nostack)) },
-        STVAL => unsafe { asm!("csrw stval, {}", in(reg) value, options(nostack)) },
-        SIP => unsafe { asm!("csrw sip, {}", in(reg) value, options(nostack)) },
-        SATP => unsafe { asm!("csrw satp, {}", in(reg) value, options(nostack)) },
+        SSTATUS => csrw!("sstatus", value),
+        SIE => csrw!("sie", value),
+        STVEC => csrw!("stvec", value),
+        SCOUNTEREN => csrw!("scounteren", value),
+        SSCRATCH => csrw!("sscratch", value),
+        SEPC => csrw!("sepc", value),
+        SCAUSE => csrw!("scause", value),
+        STVAL => csrw!("stval", value),
+        SIP => csrw!("sip", value),
+        SATP => csrw!("satp", value),
         _ => return Err(CsrError::UnsupportedWrite(csr)),
     }
     Ok(())

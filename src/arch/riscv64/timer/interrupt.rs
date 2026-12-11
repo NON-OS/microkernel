@@ -25,12 +25,10 @@ pub fn handle_timer_interrupt(from_user: bool) {
     if set_next_timer(default_tick_delta()).is_err() {
         super::super::cpu::halt();
     }
-    if super::super::cpu::csr::clear_csr(
-        super::super::cpu::csr::SIP,
-        super::super::cpu::csr::SIP_STIP,
-    )
-    .is_err()
-    {
+    use super::super::cpu::csr::{clear_csr, SIP, SIP_STIP};
+    // SAFETY: the timer interrupt is being handled here and the next one is
+    // already armed above, so dropping its pending bit loses nothing.
+    if unsafe { clear_csr(SIP, SIP_STIP) }.is_err() {
         super::super::cpu::halt();
     }
     crate::process::scheduler::preemption::tick();

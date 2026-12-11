@@ -24,7 +24,9 @@ pub fn install_stvec() {
     if base & 0x3 != 0 {
         crate::arch::riscv64::cpu::halt();
     }
-    if write_csr(STVEC, base | STVEC_MODE_DIRECT).is_err() {
+    // SAFETY: `base` is the address of the trap entry, 4-byte aligned (checked
+    // above) as direct mode needs, so every trap from here lands there.
+    if unsafe { write_csr(STVEC, base | STVEC_MODE_DIRECT) }.is_err() {
         crate::arch::riscv64::cpu::halt();
     }
 }

@@ -148,9 +148,6 @@ bare 1 src/arch/riscv64/context/resume.rs
 bare 1 src/arch/riscv64/context/switch/address_space.rs
 bare 1 src/arch/riscv64/context/switch/first_entry.rs
 bare 1 src/arch/riscv64/context/switch/resume.rs
-bare 6 src/arch/riscv64/cpu/csr/bits.rs
-bare 13 src/arch/riscv64/cpu/csr/read.rs
-bare 10 src/arch/riscv64/cpu/csr/write.rs
 bare 6 src/arch/riscv64/cpu/fence.rs
 bare 1 src/arch/riscv64/cpu/halt.rs
 bare 1 src/arch/riscv64/cpu/id.rs
