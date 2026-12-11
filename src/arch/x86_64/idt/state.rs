@@ -35,12 +35,12 @@ pub(crate) static TOTAL_INTERRUPTS: AtomicU64 = AtomicU64::new(0);
 pub(crate) static EXCEPTION_COUNT: AtomicU64 = AtomicU64::new(0);
 pub(crate) static IRQ_COUNT: AtomicU64 = AtomicU64::new(0);
 
-pub(crate) static IRQ_HANDLERS: [AtomicPtr<()>; 16] = {
+pub(super) static IRQ_HANDLERS: [AtomicPtr<()>; 16] = {
     const INIT: AtomicPtr<()> = AtomicPtr::new(null::<()>() as *mut ());
     [INIT; 16]
 };
-pub(crate) static SYSCALL_HANDLER: AtomicPtr<()> = AtomicPtr::new(null::<()>() as *mut ());
-pub(crate) static OTHER_HANDLERS: [AtomicPtr<()>; 256] = {
+static SYSCALL_HANDLER: AtomicPtr<()> = AtomicPtr::new(null::<()>() as *mut ());
+static OTHER_HANDLERS: [AtomicPtr<()>; 256] = {
     const INIT: AtomicPtr<()> = AtomicPtr::new(null::<()>() as *mut ());
     [INIT; 256]
 };
@@ -59,6 +59,9 @@ pub(crate) fn get_irq_handler(irq: u8) -> Option<fn(u8)> {
     if ptr.is_null() {
         None
     } else {
+        // SAFETY: the slot is that of the IDT module; set_irq_handler stores a
+        // `fn(u8)` cast to a pointer and the unregister path stores null.
+        // Non-null, so this turns it back into the same fn pointer.
         Some(unsafe { core::mem::transmute::<*mut (), fn(u8)>(ptr) })
     }
 }
@@ -72,6 +75,12 @@ pub(crate) fn get_syscall_handler() -> Option<fn(&mut InterruptFrame)> {
     if ptr.is_null() {
         None
     } else {
+        // SAFETY: only set_syscall_handler stores here (the slot is private),
+        // and it stores a `fn(&mut InterruptFrame)` cast to a pointer;
+        // non-null, so this turns it back into the same fn pointer.
+        // SAFETY: only set_other_handler stores here (the slots are
+        // private), and it stores a `fn(&mut InterruptFrame)` cast to a
+        // pointer; non-null, so this turns it back into that fn pointer.
         Some(unsafe { core::mem::transmute::<*mut (), fn(&mut InterruptFrame)>(ptr) })
     }
 }

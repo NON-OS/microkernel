@@ -204,8 +204,7 @@ bare 2 src/arch/x86_64/gdt/segments.rs
 bare 1 src/arch/x86_64/gdt/syscall.rs
 bare 1 src/arch/x86_64/idt/entry_types.rs
 bare 3 src/arch/x86_64/idt/handlers/utils_io.rs
-bare 3 src/arch/x86_64/idt/ops/init.rs
-bare 3 src/arch/x86_64/idt/state.rs
+bare 1 src/arch/x86_64/idt/state.rs
 bare 2 src/arch/x86_64/interrupt/apic/init.rs
 bare 1 src/arch/x86_64/interrupt/apic/init_xapic.rs
 bare 2 src/arch/x86_64/interrupt/apic/state.rs
@@ -267,7 +266,6 @@ bare 1 src/interrupts/idt/table_trampolines.rs
 bare 1 src/interrupts/safety/context.rs
 bare 1 src/log/dbg_ring/emit.rs
 bare 2 src/log/dbg_ring/storage.rs
-bare 4 src/nonos_main.rs
 bare 1 src/process/context/full/resume_user.rs
 bare 3 src/process/context/full/save.rs
 bare 2 src/process/scheduler/preemption/switch.rs

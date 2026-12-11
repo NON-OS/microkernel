@@ -35,7 +35,7 @@ pub use manifest_embed::*;
 // tree pointer instead. Two entries, one per boot protocol, and only the one
 // belonging to the target is compiled so the symbol is defined once.
 #[cfg(target_arch = "x86_64")]
-use nonos_kernel::boot::handoff::init_handoff;
+use nonos_kernel::boot::handoff::{init_handoff, plausible};
 #[cfg(target_arch = "x86_64")]
 use nonos_kernel::boot::main::init_core_systems;
 #[cfg(target_arch = "x86_64")]
@@ -54,10 +54,15 @@ extern "C" fn kernel_entry(handoff_ptr: u64) -> ! {
     // unvalidated handoff before anything that could hang or halt runs.
     // On a machine with no serial console this orange bar is the only
     // proof the jump from the bootloader ever landed.
-    if handoff_ptr != 0 {
+    if plausible(handoff_ptr) {
+        // SAFETY: non-null, aligned and canonical (plausible); the loader
+        // passes the directmap address of the handoff it built, mapped and
+        // left in place for the life of the kernel. paint reads its fields only.
         let raw = unsafe { &*(handoff_ptr as *const nonos_kernel::boot::handoff::BootHandoffV1) };
         nonos_kernel::boot::entry_marker::paint(raw, 0, 0xFFFF_8000);
     }
+    // SAFETY: two bytes to the data port of COM1 at 0x3F8, a breadcrumb; port
+    // I/O touches no memory, and the clobbered DX and AL are declared.
     unsafe {
         core::arch::asm!(
             "mov dx, 0x3F8", "mov al, 'R'", "out dx, al",
@@ -71,6 +76,8 @@ extern "C" fn kernel_entry(handoff_ptr: u64) -> ! {
         serial::println(b"[NONOS] CRITICAL: No handoff!");
         fallback::vga_fallback();
     }
+    // SAFETY: the pointer the loader passed in RDI, its handoff; init_handoff
+    // checks its shape, magic and version before handing back a reference.
     let handoff = match unsafe { init_handoff(handoff_ptr) } {
         Ok(h) => {
             serial::println(b"[NONOS] Handoff OK");
@@ -80,9 +87,13 @@ extern "C" fn kernel_entry(handoff_ptr: u64) -> ! {
             serial::println(b"[NONOS] Handoff FAIL");
             let mut l = serial::Line::new();
             l.str(b"[NONOS] Handoff ERR: ").str(err.as_str().as_bytes()).end();
-            let raw =
-                unsafe { &*(handoff_ptr as *const nonos_kernel::boot::handoff::BootHandoffV1) };
-            nonos_kernel::boot::entry_marker::paint(raw, 0, 0xFFFF_0000);
+            if plausible(handoff_ptr) {
+                // SAFETY: as for the entry breadcrumb above: plausible, and
+                // the mapped handoff of the loader; paint reads its fields only.
+                let raw =
+                    unsafe { &*(handoff_ptr as *const nonos_kernel::boot::handoff::BootHandoffV1) };
+                nonos_kernel::boot::entry_marker::paint(raw, 0, 0xFFFF_0000);
+            }
             fallback::vga_fallback();
         }
     };

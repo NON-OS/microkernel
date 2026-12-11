@@ -37,8 +37,15 @@ fn is_canonical(addr: u64) -> bool {
     upper == 0 || upper == 0x1FFFF
 }
 
+/// Whether `ptr` could point at a handoff: non-null, aligned for one and
+/// canonical. What it points at is the word of the loader, checked by
+/// init_handoff magic and version.
+pub fn plausible(ptr: u64) -> bool {
+    ptr != 0 && ptr % HANDOFF_ALIGNMENT == 0 && is_canonical(ptr)
+}
+
 pub unsafe fn init_handoff(ptr: u64) -> Result<&'static BootHandoffV1, HandoffError> {
-    if ptr == 0 || ptr % HANDOFF_ALIGNMENT != 0 || !is_canonical(ptr) {
+    if !plausible(ptr) {
         return Err(HandoffError::NullPointer);
     }
 

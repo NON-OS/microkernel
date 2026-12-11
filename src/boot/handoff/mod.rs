@@ -19,7 +19,7 @@ pub mod kernel_handoff;
 pub mod types;
 
 pub use api::{
-    boot_profile, get_handoff, init_handoff, install_requested, is_initialized, total_memory,
+    boot_profile, get_handoff, init_handoff, install_requested, plausible, is_initialized, total_memory,
     wipe_boot_seed, BootProfile, HandoffError,
 };
 pub use kernel_handoff::{

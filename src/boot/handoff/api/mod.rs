@@ -23,6 +23,6 @@ mod security;
 
 pub use cleanup::wipe_boot_seed;
 pub use error::{FbGeometryReason, HandoffError};
-pub use init::init_handoff;
+pub use init::{init_handoff, plausible};
 pub use profile::{boot_profile, BootProfile};
 pub use query::{get_handoff, install_requested, is_initialized, total_memory};

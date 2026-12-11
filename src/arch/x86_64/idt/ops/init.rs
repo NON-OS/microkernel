@@ -36,6 +36,9 @@ pub fn init() -> Result<(), IdtError> {
         return Err(IdtError::AlreadyInitialized);
     }
     crate::arch::x86_64::interrupt::cli();
+    // SAFETY: INITIALIZING was claimed above, so this is the one writer of
+    // IDT and no CPU has loaded it yet; interrupts are off (cli), so no
+    // vector runs on a half-built table. load_idt points IDTR at the static.
     unsafe {
         let idt = &mut *addr_of_mut!(IDT);
         setup_exceptions(idt);
@@ -48,7 +51,12 @@ pub fn init() -> Result<(), IdtError> {
     Ok(())
 }
 
+/// # Safety
+/// IDT is fully built (init ran on the BSP) and stays in place, as a
+/// static does.
 unsafe fn load_idt() {
+    // SAFETY: LIDT reads the 10-byte descriptor at `&ptr`, a live local
+    // (readonly), and points IDTR at the static IDT, built per the contract.
     unsafe {
         let idt_ptr = addr_of_mut!(IDT);
         let ptr = IdtPtr {
@@ -62,6 +70,7 @@ unsafe fn load_idt() {
 // AP-side load against the IDT prepared by the BSP. Caller must ensure
 // `init()` ran on the BSP before any AP reaches this point.
 pub unsafe fn load_on_ap() {
+    // SAFETY: the contract of the caller above: init ran on the BSP.
     unsafe { load_idt() }
 }
 
