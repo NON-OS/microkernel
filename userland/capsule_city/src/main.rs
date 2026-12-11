@@ -25,7 +25,21 @@ use nonos_app_skeleton::run;
 
 /// # Safety
 /// The kernel enters here once, on the fresh stack of the capsule.
+/* The renderer keeps the backdrop of the city in a layer of the size of the window:
+ * 8.3 MB at 1920x1080 and 33.2 MB at 3840x2160. With the rest of the City,
+ * which a 1080p window fits beside in the 16 MiB default, a 4K window needs
+ * about 42 MB, so the City claims 64 MiB before the skeleton starts. If the
+ * claim fails the skeleton keeps the default, and a frame too large for it
+ * is said as a fault ("does not fit in the City memory"), not a crash. */
+const CITY_HEAP: usize = 64 * 1024 * 1024;
+
+/// # Safety
+///
+/// This is the capsule entry point. The loader calls it exactly once on a
+/// freshly initialized stack with no live Rust state, and it never returns.
+/// It must not be called from Rust code.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
+    let _ = nonos_libc::heap_init_sized(CITY_HEAP);
     run(city::CityApp::new)
 }
