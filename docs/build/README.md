@@ -56,7 +56,7 @@ The work splits in two, and NONOS keeps the halves apart.
 
 The build turns the source tree into unsigned artifacts with `nix build`: the kernel, every capsule, the Linux userland and the bootloader. It needs no key. The build script of the kernel signs a legacy manifest section that nothing reads, so the flake hands it a published placeholder that is the same on every machine (`placeholder`, `tools/nix/image.nix:37-46`). The flake is designed so that two builds of one commit and one `nonos.toml` give the same bytes; [reproducible-builds.md](reproducible-builds.md) says how to check that, and what has not been checked.
 
-The seal adds what only signing keys can add. It [enrolls](../overview/glossary-dma-pool.md#enrollment) every capsule, the kernel and the loader under STARK roots, signs the kernel, signs the loader for [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) when the Secure Boot db key is present (`secure_boot`, `tools/nonos_seal/chain.py:97-105`), and writes a sealed image: a disk image for a USB stick and an ISO. You boot the sealed image under QEMU or write it to a USB stick. The seal draws fresh randomness for every proof and signs with keys the build never sees, so two seals of one commit are not identical (`BOUNDARY`, `tools/nix/manifest.py:25-29`).
+The seal adds what only signing keys can add. It [enrolls](../overview/glossary-dma-pool.md#enrollment) every capsule, the kernel and the loader under STARK roots, signs the kernel, signs the loader for [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) when the Secure Boot db key is present (`secure_boot`, `tools/nonos_seal/chain.py:97-105`), and writes a sealed image: a disk image for a USB stick and an ISO. You boot the sealed image under QEMU or write it to a USB stick. The seal signs with keys the build never sees, so its output sits outside the reproducibility boundary of the build (`BOUNDARY`, `tools/nix/manifest.py:25-29`); with the same keys and inputs it is deterministic too: ML-DSA-65 and P-256 sign deterministically and the draws of the enrollment are derived under the enroll key ([Deterministic signing and enrollment](../security/signing-determinism.md)), and two clean seals of one commit give the same ESP.
 
 | | the build | the seal |
 |---|---|---|
@@ -64,7 +64,7 @@ The seal adds what only signing keys can add. It [enrolls](../overview/glossary-
 | who runs it | anyone | the maintainers for a release; anyone, with throwaway keys, through `make dev-image` |
 | needs a key | no | yes |
 | output | `result/` | one folder per profile under `target/release/` |
-| same bytes on two machines | yes, by design | no, by design |
+| same bytes on two machines | yes, by design | yes, with the same keys and inputs |
 
 ## What `make` leaves in `result/`
 
@@ -95,6 +95,20 @@ nix build .#hardened
 Not tested in this release.
 
 Both build the `hardened` profile with the rest of `nonos.toml` unchanged (`ATTR`, `Makefile:43`). [profiles.md](profiles.md) lists the seven profiles and what each takes out.
+
+## Figures
+
+The checks a change runs before an image, on a 4-core cloud container at
+2993ee9d1b, with `CARGO_TARGET_DIR` empty for the first run:
+
+| What | Command | First run | Again, unchanged |
+|---|---|---:|---:|
+| kernel, x86_64 | `cargo check --release --target x86_64-nonos.json -Zbuild-std=core,alloc -Zbuild-std-features=compiler-builtins-mem` | 104 s | 1 s |
+| kernel, aarch64 | the same with `--target aarch64-nonos.json --features nonos-arch-preview` | 42 s | 0 s |
+| the input list of the flake | `python3 tools/nix/inputs.py --check` | 89 s | |
+
+Both kernel checks together left 424 MB in the target directory. The aarch64
+run came second, in the same target directory as the x86_64 one.
 
 ## The build pages
 
