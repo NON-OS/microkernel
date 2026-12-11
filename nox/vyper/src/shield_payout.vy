@@ -3,31 +3,16 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 """
-@title The shielded pool gas reserve and payouts
-@notice The reserve is ETH accounted apart from shielded value: seeded at
-        deployment, raised by the fees of each executed batch, lowered by each
-        ERC-4337 prefund. It has no owner and no withdrawal path. A payout
-        forwards bounded gas, 2,300 for ETH and TOKEN_GAS for the token; one
-        that fails is credited to its recipient, so no recipient can make a
-        the execution revert of the batch. Credits are paid out by `take`.
+@title The shielded pool payouts
+@notice A payout forwards bounded gas, 2,300 for ETH and TOKEN_GAS for the
+        token; one that fails is credited to its recipient, so no recipient
+        can make a transfer revert or spend the gas of the transaction. Credits
+        are paid out by `take`.
 """
 
 TOKEN_GAS: constant(uint256) = 60000
 
-reserve: public(uint256)
 owed: public(HashMap[address, HashMap[address, uint256]])
-
-
-@internal
-def seed(amount: uint256):
-    self.reserve += amount
-
-
-@internal
-def draw(amount: uint256):
-    """Lowers the reserve by a prefund; refuses one it cannot cover."""
-    assert self.reserve >= amount, "reserve"
-    self.reserve -= amount
 
 
 @internal

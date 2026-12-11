@@ -1,36 +1,46 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""Reference model of the shielded transfer record and the batch digest
-(docs/security/private-transfers.md; src/shield_record.vy). The transfer
-AIR in NON-OS/STARKs computes `digest` over these exact bytes, and the final
-the only public input of proof is `batch_digest`."""
+"""Reference model of the record of a shielded transfer and of the 54 public
+words its proof is checked against (docs/security/private-transfers.md;
+src/shield_record.vy, src/shield_statement.vy). NON-OS/STARKs' transfer AIR
+takes exactly these words as its public input."""
 
 from eth_hash.auto import keccak
 
-WORDS = ("root", "nf0", "nf1", "cm0", "cm1", "cm2", "fee", "tip", "asset", "amount_in", "amount_out", "counterparty")
+WORDS = ("insert_index", "root_index", "new_root", "nf0", "nf1", "cm0", "cm1", "cm2",
+         "fee", "tip", "asset", "amount_in", "amount_out", "counterparty")
 NOTES = 1378
 RECORD = 32 * len(WORDS) + NOTES
-NMAX = 32
 VALUE_LIMIT = 2**62
+INDEX_LIMIT = 2**30
 UNIT = 10**9
+P = 2**64 - 2**32 + 1
 VALUES = ("fee", "tip", "amount_in", "amount_out")
+INDICES = ("insert_index", "root_index")
 ADDRESSES = ("asset", "counterparty")
+PUB = 66
 
 
 class RecordError(ValueError):
     pass
 
 
+def field_ok(w):
+    x = int.from_bytes(w, "big")
+    return all((x >> (64 * i)) & (2**64 - 1) < P for i in range(4))
+
+
 def encode(rec):
-    """A record as the pool reads it: 12 big-endian words, then the ciphertext."""
+    """A record as the pool reads it: 14 big-endian words, then the ciphertext."""
     if rec["amount_in"] and rec["amount_out"]:
         raise RecordError("both ways")
     out = b""
     for name in WORDS:
         v = rec[name]
-        if name in VALUES:
-            if not 0 <= v < VALUE_LIMIT:
+        if name in VALUES + INDICES:
+            limit = VALUE_LIMIT if name in VALUES else INDEX_LIMIT
+            if not 0 <= v < limit:
                 raise RecordError(f"{name} out of range")
             out += v.to_bytes(32, "big")
         elif name in ADDRESSES:
@@ -38,8 +48,8 @@ def encode(rec):
                 raise RecordError(f"{name} is not 20 bytes")
             out += bytes(12) + v
         else:
-            if len(v) != 32:
-                raise RecordError(f"{name} is not 32 bytes")
+            if len(v) != 32 or not field_ok(v):
+                raise RecordError(f"{name} is not a field word")
             out += v
     if len(rec["notes"]) != NOTES:
         raise RecordError("ciphertext length")
@@ -53,11 +63,8 @@ def decode(raw):
     rec = {}
     for i, name in enumerate(WORDS):
         w = raw[32 * i : 32 * i + 32]
-        if name in VALUES:
-            v = int.from_bytes(w, "big")
-            if v >= VALUE_LIMIT:
-                raise RecordError(f"{name} out of range")
-            rec[name] = v
+        if name in VALUES + INDICES:
+            rec[name] = int.from_bytes(w, "big")
         elif name in ADDRESSES:
             if any(w[:12]):
                 raise RecordError(f"{name} word")
@@ -65,34 +72,35 @@ def decode(raw):
         else:
             rec[name] = w
     rec["notes"] = raw[32 * len(WORDS) :]
-    if rec["amount_in"] and rec["amount_out"]:
-        raise RecordError("both ways")
+    if encode(rec) != raw:
+        raise RecordError("not canonical")
     return rec
 
 
-def digest(raw):
-    """d = keccak256(record)."""
-    if len(raw) != RECORD:
-        raise RecordError("record length")
-    return keccak(raw)
+def limbs(x, k, bits=64):
+    return [(x >> (bits * i)) & (2**bits - 1) for i in range(k)]
 
 
-def chain(digests):
-    """h_0 = 0, h_i = keccak256(h_{i-1} || d_i)."""
-    if not 0 < len(digests) <= NMAX:
-        raise RecordError("batch size")
-    h = bytes(32)
-    for d in digests:
-        h = keccak(h + d)
-    return h
+def public_words(raw, chain_id, pool, payee, r_old, r_mem):
+    """The 66 words, in order: chain id, pool, payee, R_old, R_mem, R', n,
+    nf0, nf1, cm0, cm1, cm2, fee, tip, amount in, amount out, asset,
+    counterparty, c = keccak256(ciphertext). Field words are four 64-bit
+    limbs, low first, each already below p; addresses are five 32-bit limbs
+    and c eight, low first, so every word is canonical and nothing is
+    reduced."""
+    rec = decode(raw)
+    n = lambda b: int.from_bytes(b, "big")
+    out = [chain_id] + limbs(n(pool), 5, 32) + limbs(n(payee), 5, 32) + limbs(n(r_old), 4) + limbs(n(r_mem), 4)
+    out += limbs(n(rec["new_root"]), 4) + [rec["insert_index"]]
+    for f in ("nf0", "nf1", "cm0", "cm1", "cm2"):
+        out += limbs(n(rec[f]), 4)
+    out += [rec["fee"], rec["tip"], rec["amount_in"], rec["amount_out"]]
+    out += limbs(n(rec["asset"]), 5, 32) + limbs(n(rec["counterparty"]), 5, 32)
+    out += limbs(n(keccak(rec["notes"])), 8, 32)
+    assert len(out) == PUB and all(w < P for w in out)
+    return out
 
 
-def batch_digest(records, chain_id, pool, gasbind, payee):
-    """D = keccak256(abi.encode(uint256 chain_id, address pool, bytes32 h, bytes32 gasbind, address payee))."""
-    h = chain([digest(r) for r in records])
-    return keccak(chain_id.to_bytes(32, "big") + bytes(12) + pool + h + gasbind + bytes(12) + payee)
-
-
-def gasbind(account_gas_limits, pre_verification_gas, gas_fees):
-    """keccak256(abi.encode(bytes32, uint256, bytes32)) of the ERC-4337 gas words."""
-    return keccak(account_gas_limits + pre_verification_gas.to_bytes(32, "big") + gas_fees)
+def stand_in_proof(words):
+    """What the test stand-in verifier accepts: keccak256 of the 66 words."""
+    return keccak(b"".join(w.to_bytes(32, "big") for w in words))

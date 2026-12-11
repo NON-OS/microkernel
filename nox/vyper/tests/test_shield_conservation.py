@@ -2,9 +2,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 """Money is conserved: random sequences of deposits, transfers, withdrawals,
-refused payouts, claims, ERC-4337 operations and refused attempts, checked
-after every step against a ghost model of the unspent notes. Per asset:
-  ETH held   = unspent ETH notes + credits owed in ETH + the gas reserve
+refused payouts, claims and refused attempts, checked after every step
+against a ghost model of the unspent notes. Per asset:
+  ETH held   = unspent ETH notes + credits owed in ETH
   token held = unspent token notes + credits owed in the token
 and the spent set of the pool is that of exactly the model. Every record the model
 makes satisfies the transfer relation; the stand-in verifier accepts any
@@ -29,9 +29,7 @@ REJECT = """
 def __default__():
     raise "no"
 """
-EP = K.entrypoint()
 NOX = load("token.vy", 0)
-BUNDLER = boa.env.generate_address("bundler")
 REJECTER = boa.loads(REJECT)
 
 
@@ -40,11 +38,10 @@ class Conservation(RuleBasedStateMachine):
     def deploy(self):
         self.anchor = boa.env.anchor()
         self.anchor.__enter__()
-        self.pool, _ = K.deploy(EP, NOX)
+        self.pool, _ = K.deploy(NOX)
         self.tok = bytes.fromhex(NOX.address[2:])
         self.me = boa.env.eoa
         boa.env.set_balance(self.me, 10**24)
-        boa.env.set_balance(BUNDLER, 10**24)
         NOX.mint(self.me, 10**30)
         NOX.approve(self.pool.address, 2**256 - 1)
         self.notes = {ETH: [], self.tok: []}  # unspent: (nf, value in units)
@@ -56,20 +53,16 @@ class Conservation(RuleBasedStateMachine):
 
     # ---- helpers -------------------------------------------------------
     def _nf(self):
-        return os.urandom(24) + bytes(8)  # top limb zero keeps every limb canonical
+        return K.word()
 
     def _record(self, ins, outs, asset, fee=0, tip=0, a_in=0, a_out=0, to=bytes(20)):
         nfs = [n for n, _ in ins] + [self._nf() for _ in range(2 - len(ins))]
-        raw = bytearray(K.record(fee=fee, tip=tip, amount_in=a_in, amount_out=a_out, asset=asset, to=to))
-        raw[32:64], raw[64:96] = nfs[0], nfs[1]
-        for k in range(3):
-            raw[96 + 32 * k : 96 + 32 * k + 24] = os.urandom(24)
-            raw[96 + 32 * k + 24 : 128 + 32 * k] = bytes(8)
+        raw = bytearray(K.record(self.pool, fee=fee, tip=tip, amount_in=a_in, amount_out=a_out, asset=asset, to=to))
+        raw[96:128], raw[128:160] = nfs[0], nfs[1]
         return bytes(raw), nfs
 
     def _settle(self, raw, value=0, payee=None):
-        payee = payee or self.me
-        self.pool.settle(raw, K.proof(self.pool, [raw], payee), payee, value=value)
+        K.settle(self.pool, raw, payee=payee or self.me, value=value)
         K.new_tx()
 
     def _apply(self, nfs, ins, asset, outs):
@@ -123,19 +116,6 @@ class Conservation(RuleBasedStateMachine):
             self.pool.claim(REJECTER.address, K.EMPTY)
         K.new_tx()
 
-    @rule(data=st.data())
-    def transfer_by_bundler(self, data):
-        need = K.fee_for(1)
-        rich = [n for n in self.notes[ETH] if n[1] >= need]
-        if not rich:
-            self.deposit(need + data.draw(st.integers(0, 10**6)), False)
-            rich = [n for n in self.notes[ETH] if n[1] >= need]
-        note = data.draw(st.sampled_from(rich))
-        raw, nfs = self._record([note], [], ETH, fee=need)
-        EP.handleOps([K.user_op(self.pool, [raw], boa.env.generate_address("p"))], BUNDLER, sender=BUNDLER)
-        K.new_tx()
-        self._apply(nfs, [note], ETH, [note[1] - need] if note[1] > need else [])
-
     # ---- refused attempts: each must change nothing ----------------------
     @precondition(lambda self: self.spent)
     @rule(data=st.data())
@@ -154,11 +134,11 @@ class Conservation(RuleBasedStateMachine):
         K.new_tx()
 
     @rule()
-    def unknown_root(self):
+    def stale_insert(self):
         raw = bytearray(self._record([], [], ETH)[0])
-        raw[0:32] = os.urandom(32)
-        with boa.reverts("root"):
-            self._settle(bytes(raw))
+        raw[0:32] = (self.pool.count() + 1).to_bytes(32, "big")
+        with boa.reverts("stale"):
+            self.pool.settle(bytes(raw), b"\0" * 32, self.me)
         K.new_tx()
 
     @rule()
@@ -175,7 +155,7 @@ class Conservation(RuleBasedStateMachine):
             return
         held = boa.env.get_balance(self.pool.address)
         notes = sum(v for _, v in self.notes[ETH]) * U
-        assert held == notes + self.pool.reserve() + self.pool.owed(REJECTER.address, K.EMPTY)
+        assert held == notes + self.pool.owed(REJECTER.address, K.EMPTY)
 
     @invariant()
     def token_is_conserved(self):

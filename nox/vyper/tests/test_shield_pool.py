@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""NoxShieldPool: deployment, the direct path (deposits, payouts, fees and
-tips), the ERC-4337 path through the real EntryPoint v0.8.0, and what each
-refuses. The stand-in verifier accepts only the batch digest itself, so
-every byte the pool binds is tested to be bound."""
+"""NoxShieldPool: one transfer, one proof, one settle. Deposits, payouts,
+fees and tips; every refusal; credits; the window of the root ring at exactly
+8,191 and 8,192 later transfers; and a racing transfer refused as stale.
+The stand-in verifier accepts only keccak256 of the 66 public words, so
+every word the pool binds is tested to be bound."""
+
+import os
 
 import boa
 import pytest
+from eth_hash.auto import keccak
 
 import shield_kit as K
 import shield_record as sr
@@ -18,136 +22,126 @@ U = sr.UNIT
 
 @pytest.fixture
 def env():
-    ep = K.entrypoint()
     nox = load("token.vy", 0)
-    pool, v = K.deploy(ep, nox)
-    boa.env.set_balance(boa.env.eoa, 10**21)
-    bundler = boa.env.generate_address("bundler")
-    boa.env.set_balance(bundler, 10**21)
-    return ep, nox, pool, bundler
+    pool, v = K.deploy(nox)
+    boa.env.set_balance(boa.env.eoa, 10**24)
+    return nox, pool
 
 
-def settle(pool, recs, payee, value=0, proof=None, sender=None):
-    p = K.proof(pool, recs, payee) if proof is None else proof
-    if len(recs) == 1:
-        pool.settle(recs[0], p, payee, value=value, sender=sender or boa.env.eoa)
-    else:
-        pool.settle_batch(b"".join(recs), p, payee, value=value, sender=sender or boa.env.eoa)
+def me():
+    return bytes.fromhex(boa.env.eoa[2:])
 
 
-def test_deployment_stakes_and_seeds(env):
-    ep, nox, pool, _ = env
-    assert pool.reserve() == K.SEED and pool.TOKEN() == nox.address
-    assert pool.known(K.EMPTY_ROOT) and pool.count() == 0
-    info = ep.getDepositInfo(pool.address)
-    assert info[1] and info[2] == K.STAKE and info[3] == 86400
+def bad(pool, rec, reason, **kw):
+    with boa.reverts(reason):
+        K.settle(pool, rec, **kw)
 
 
-def test_deployment_refuses_a_verifier_of_other_code(env):
-    ep, nox, _, _ = env
-    other = load("shield_verifier_stub.vy")
-    boa.env.set_balance(boa.env.eoa, 10**20)
+def test_deployment(env):
+    nox, pool = env
+    assert pool.TOKEN() == nox.address and pool.count() == 0
+    assert pool.root(0) == K.EMPTY_ROOT and pool.EMPTY_ROOT() == K.EMPTY_ROOT
+
+
+def test_deployment_refuses_other_verifier_code_and_a_bad_root(env):
+    nox, _ = env
+    v = load("shield_verifier_stub.vy")
+    path = os.path.join(K.SRC, "NoxShieldPool.vy")
     with boa.reverts("verifier code"):
-        boa.load(K.os.path.join(K.SRC, "NoxShieldPool.vy"), ep.address, other.address, b"\x01" * 32,
-                 nox.address, K.STAKE, 86400, value=K.STAKE)
+        boa.load(path, v.address, b"\x01" * 32, nox.address, K.EMPTY_ROOT)
+    with boa.reverts("field word"):
+        boa.load(path, v.address, keccak(boa.env.get_code(v.address)), nox.address, b"\xff" * 32)
 
 
-def test_eth_deposit_then_withdrawal(env):
-    _, _, pool, _ = env
-    me = boa.env.eoa
-    dep = K.record(amount_in=7, to=bytes.fromhex(me[2:]))
-    settle(pool, [dep], me, value=7 * U)
-    assert pool.spent(dep[32:64]) and pool.count() == 1
-    out = boa.env.generate_address("out")
-    w = K.record(fee=2, tip=1, amount_out=5, to=bytes.fromhex(out[2:]))
+def test_eth_deposit_transfer_withdrawal(env):
+    _, pool = env
+    K.settle(pool, K.record(pool, amount_in=7, to=me()), value=7 * U)
+    rec = K.record(pool, fee=2, tip=1)
     payee = boa.env.generate_address("payee")
-    settle(pool, [w], payee)
-    assert boa.env.get_balance(out) == 5 * U and boa.env.get_balance(payee) == 3 * U
+    K.settle(pool, rec, payee=payee)
+    assert boa.env.get_balance(payee) == 3 * U and pool.spent(rec[96:128]) and pool.spent(rec[128:160])
+    out = os.urandom(20)
+    K.settle(pool, K.record(pool, amount_out=4, to=out))
+    assert boa.env.get_balance("0x" + out.hex()) == 4 * U and pool.count() == 3
+    assert boa.env.get_balance(pool.address) == 0
 
 
 def test_token_deposit_and_withdrawal(env):
-    _, nox, pool, _ = env
-    me = boa.env.eoa
-    nox.mint(me, 100 * U)
+    nox, pool = env
+    tok = bytes.fromhex(nox.address[2:])
+    nox.mint(boa.env.eoa, 100 * U)
     nox.approve(pool.address, 100 * U)
-    settle(pool, [K.record(amount_in=40, asset=bytes.fromhex(nox.address[2:]), to=bytes.fromhex(me[2:]))], me)
+    K.settle(pool, K.record(pool, amount_in=40, asset=tok, to=me()))
     assert nox.balanceOf(pool.address) == 40 * U
-    out = boa.env.generate_address("out")
-    settle(pool, [K.record(amount_out=15, asset=bytes.fromhex(nox.address[2:]), to=bytes.fromhex(out[2:]))], me)
-    assert nox.balanceOf(out) == 15 * U
+    out = os.urandom(20)
+    K.settle(pool, K.record(pool, amount_out=15, asset=tok, to=out))
+    assert nox.balanceOf("0x" + out.hex()) == 15 * U
 
 
-def test_direct_refusals(env):
-    _, _, pool, _ = env
-    me = boa.env.eoa
-    r = K.record()
-    settle(pool, [r], me)
-    with boa.reverts("spent"):
-        settle(pool, [r], me)
-    with boa.reverts("claimed"):
-        r2 = K.record()
-        settle(pool, [r2, r2], me)
-    with boa.reverts("root"):
-        settle(pool, [K.record(root=b"\x01" * 32)], me)
-    with boa.reverts("asset"):
-        settle(pool, [K.record(asset=b"\x02" * 20)], me)
-    with boa.reverts("depositor"):
-        settle(pool, [K.record(amount_in=1, to=b"\x03" * 20)], me, value=U)
-    with boa.reverts("value"):
-        settle(pool, [K.record(amount_in=1, to=bytes.fromhex(me[2:]))], me, value=U - 1)
-    good = K.record()
-    with boa.reverts("proof"):
-        settle(pool, [good], me, proof=K.proof(pool, [good], boa.env.generate_address("other")))
+def test_new_root_is_recorded_and_used(env):
+    _, pool = env
+    rec = K.record(pool)
+    K.settle(pool, rec)
+    assert pool.root(1) == rec[64:96]
+    K.settle(pool, K.record(pool, root_index=1))
+    K.settle(pool, K.record(pool, root_index=0))
+
+
+def test_refusals(env):
+    nox, pool = env
+    r = K.record(pool)
+    K.settle(pool, r)
+    again = bytearray(K.record(pool))
+    again[96:128] = r[96:128]
+    bad(pool, bytes(again), "spent")
+    twin = bytearray(K.record(pool))
+    twin[128:160] = twin[96:128]
+    bad(pool, bytes(twin), "spent")
+    bad(pool, K.record(pool, insert_index=0), "stale")
+    bad(pool, K.record(pool, root_index=2), "root window", proof_bytes=b"\0" * 32)
+    bad(pool, K.record(pool, asset=b"\x02" * 20), "asset")
+    bad(pool, K.record(pool, amount_in=1, to=b"\x03" * 20), "depositor", value=U)
+    bad(pool, K.record(pool, amount_in=1, to=me()), "value", value=U - 1)
+    bad(pool, K.record(pool, amount_out=1, to=me()), "value", value=1)
+    good = K.record(pool)
+    bad(pool, good, "proof", payee=boa.env.generate_address("other"), proof_bytes=K.proof(pool, good, boa.env.eoa))
     tampered = good[:-1] + bytes([good[-1] ^ 1])
-    with boa.reverts("proof"):
-        settle(pool, [tampered], me, proof=K.proof(pool, [good], me))
+    bad(pool, tampered, "proof", proof_bytes=K.proof(pool, good, boa.env.eoa))
+    for word in (2, 3, 8, 13):
+        t = bytearray(good)
+        t[32 * word + 31] ^= 1
+        bad(pool, bytes(t), "proof", proof_bytes=K.proof(pool, good, boa.env.eoa))
+    with boa.reverts("record shape"):
+        pool.settle(good[:-1], K.proof(pool, good, boa.env.eoa), boa.env.eoa)
+    assert pool.count() == 1
 
 
-def test_bundler_path_pays_from_the_reserve(env):
-    ep, _, pool, bundler = env
-    recs = [K.record(fee=K.fee_for(3)) for _ in range(3)]
-    payee = boa.env.generate_address("payee")
-    before = pool.reserve()
-    ep.handleOps([K.user_op(pool, recs, payee)], bundler, sender=bundler)
-    assert all(pool.spent(r[32:64]) and pool.spent(r[64:96]) for r in recs)
-    assert pool.count() == 3
-    assert pool.reserve() > before, "fees above the prefund raise the reserve"
+def test_a_racing_transfer_is_refused_as_stale(env):
+    _, pool = env
+    a, b = K.record(pool), K.record(pool)
+    pa, pb = K.proof(pool, a, boa.env.eoa), K.proof(pool, b, boa.env.eoa)
+    pool.settle(a, pa, boa.env.eoa)
+    with boa.reverts("stale"):
+        pool.settle(b, pb, boa.env.eoa)
 
 
-@pytest.mark.parametrize("what", ["floor", "gas word", "deposit", "fee", "nonce", "payee"])
-def test_bundler_path_refusals(env, what):
-    ep, _, pool, bundler = env
-    payee = boa.env.generate_address("payee")
-    fee = K.fee_for(1)
-    rec = K.record(fee=fee, amount_in=1 if what == "deposit" else 0)
-    if what == "fee":
-        rec = K.record(fee=fee - 1)
-    tamper = {
-        "floor": None,
-        "gas word": lambda op: op.__setitem__(5, op[5] + 1),
-        "nonce": lambda op: op.__setitem__(1, op[1] + 1),
-        "payee": lambda op: op.__setitem__(3, op[3][:48] + b"\x01" + op[3][49:]),
-    }.get(what)
-    cgl = K.EXEC_BASE + K.EXEC_PER - 1 if what == "floor" else None
-    op = K.user_op(pool, [rec], payee, cgl=cgl, tamper=tamper)
-    with boa.reverts():
-        ep.handleOps([op], bundler, sender=bundler)
-    assert not pool.spent(rec[32:64])
-
-
-def test_one_note_in_two_operations_of_one_bundle(env):
-    ep, _, pool, bundler = env
-    payee = boa.env.generate_address("payee")
-    a = K.record(fee=K.fee_for(1))
-    b = bytearray(K.record(fee=K.fee_for(1)))
-    b[64:96] = a[64:96]
-    with boa.reverts():
-        ep.handleOps([K.user_op(pool, [a], payee), K.user_op(pool, [bytes(b)], payee)], bundler, sender=bundler)
-    assert not pool.spent(a[64:96])
+@pytest.mark.parametrize("later,ok", [(8191, True), (8192, False)])
+def test_root_window_boundary(env, later, ok):
+    """root_i stays usable for exactly the next 8,191 transfers."""
+    _, pool = env
+    K.settle(pool, K.record(pool))
+    boa.env.set_storage(pool.address, 1, 1 + later)  # count after `later` more transfers
+    slot = int.from_bytes(keccak((0).to_bytes(32, "big") + ((1 + later) % 8192).to_bytes(32, "big")), "big")
+    boa.env.set_storage(pool.address, slot, int.from_bytes(K.word(), "big"))
+    rec = K.record(pool, root_index=1)
+    if ok:
+        K.settle(pool, rec)
+    else:
+        bad(pool, rec, "root window", proof_bytes=b"\0" * 32)
 
 
 def test_refused_payout_is_credited_then_claimed(env):
-    ep, _, pool, bundler = env
+    _, pool = env
     rejecter = boa.loads("""
 # pragma version 0.4.3
 accept: public(bool)
@@ -159,58 +153,12 @@ def open():
 def __default__():
     assert self.accept
 """)
-    boa.env.set_balance(pool.address, boa.env.get_balance(pool.address) + 10 * U)
-    rec = K.record(fee=K.fee_for(1), amount_out=4, to=bytes.fromhex(rejecter.address[2:]))
-    ep.handleOps([K.user_op(pool, [rec], boa.env.generate_address("p"))], bundler, sender=bundler)
-    assert pool.spent(rec[32:64]) and pool.owed(rejecter.address, K.EMPTY) == 4 * U
+    K.settle(pool, K.record(pool, amount_in=10, to=me()), value=10 * U)
+    rec = K.record(pool, amount_out=4, to=bytes.fromhex(rejecter.address[2:]))
+    K.settle(pool, rec)
+    assert pool.spent(rec[96:128]) and pool.owed(rejecter.address, K.EMPTY) == 4 * U
     rejecter.open()
     pool.claim(rejecter.address, K.EMPTY)
-    assert boa.env.get_balance(rejecter.address) == 4 * U and pool.owed(rejecter.address, K.EMPTY) == 0
+    assert boa.env.get_balance(rejecter.address) == 4 * U
     with boa.reverts("nothing owed"):
         pool.claim(rejecter.address, K.EMPTY)
-
-
-def test_callData_layout_cannot_hide_unproved_records(env):
-    """execute() decodes by ABI offsets; an offset pointing past the proved
-    records at others must be refused in validation."""
-    ep, _, pool, bundler = env
-    payee = boa.env.generate_address("payee")
-    proved = K.record(fee=K.fee_for(1))
-    thief = boa.env.generate_address("thief")
-    boa.env.set_balance(pool.address, boa.env.get_balance(pool.address) + 10**20)
-    unproved = K.record(amount_out=10**10, to=bytes.fromhex(thief[2:]))
-
-    def smuggle(op):
-        cd = bytearray(op[3])
-        pad = b"\0" * ((-len(proved)) % 32)
-        tail_at = len(cd) - 4
-        cd += sr.RECORD.to_bytes(32, "big") + unproved + pad
-        cd[4:36] = tail_at.to_bytes(32, "big")
-        op[3] = bytes(cd)
-
-    for tamper in (smuggle, lambda op: op.__setitem__(3, op[3] + b"\0" * 32)):
-        with boa.reverts():
-            ep.handleOps([K.user_op(pool, [proved], payee, tamper=tamper)], bundler, sender=bundler)
-    assert boa.env.get_balance(thief) == 0 and not pool.spent(unproved[32:64])
-
-
-@pytest.mark.parametrize("word", [1, 2, 3, 4, 5])
-def test_non_canonical_field_words_are_refused(env, word):
-    """A nullifier or commitment limb at or above the Goldilocks modulus has a
-    second encoding of the same value; the pool refuses it."""
-    _, _, pool, _ = env
-    raw = bytearray(K.record())
-    raw[32 * word + 24 : 32 * word + 32] = (2**64 - 2**32 + 1).to_bytes(8, "big")
-    with boa.reverts("field word"):
-        settle(pool, [bytes(raw)], boa.env.eoa)
-
-
-def test_batch_and_single_paths_agree(env):
-    _, _, pool, _ = env
-    recs = [K.record() for _ in range(3)]
-    settle(pool, recs, boa.env.eoa)
-    one = K.record()
-    settle(pool, [one], boa.env.eoa)
-    assert pool.count() == 4 and all(pool.spent(r[32:64]) for r in recs + [one])
-    with boa.reverts("record shape"):
-        pool.settle(one[:-1], K.proof(pool, [one], boa.env.eoa), boa.env.eoa)

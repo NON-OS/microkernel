@@ -1,15 +1,17 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""The gas tables of docs/security/private-transfers/proofs.md and
-bundler-path.md, measured on NoxShieldPool. The final layer is not built
-yet: a stand-in verifier burns each modelled row execution gas and the
-proof is the modelled size in near-random bytes. Pool execution, calldata
-and the EIP-7623 floor are measured. Every transfer withdraws ETH to an
-address with no balance, the costliest case. Run with -s to print the
-table."""
+"""The gas of one private transfer on NoxShieldPool
+(docs/security/private-transfers/proofs.md). The execution of the pool E is
+pinned in total and by part, in steady state: the ring slot already written,
+a stand-in verifier that accepts anything, its own cost subtracted. Each part
+is measured by compiling the pool without it. The whole transaction, by the
+EIP-7623 formula, is measured for a range of proof sizes and verifier costs
+with a stand-in that burns the modelled execution. Run with -s to print."""
 
 import os
+import shutil
+import tempfile
 
 import boa
 import pytest
@@ -18,96 +20,90 @@ from eth_hash.auto import keccak
 import shield_kit as K
 from conftest import load
 
-# Rate, proof bytes, verifier execution: the model of the final layer.
-ROWS = [("2^-4", 78_000, 1_000_000), ("2^-8", 50_000, 540_000),
-        ("2^-12", 42_000, 420_000), ("2^-16", 37_000, 350_000)]
-# The batch size from which each row is under 600,000 per transfer with margin.
-# At 2^-16, N = 3 measures within about 10,000 of 600,000 and is left out.
-UNDER_600K = {"2^-4": 6, "2^-8": 4, "2^-12": 4, "2^-16": 4}
-CAP = 500_000
+ANY = """
+# pragma version 0.4.3
+@external
+@view
+def verify(proof: Bytes[16384], pub: uint256[66]) -> bool:
+    return True
+"""
+C0 = 100_000
+# part name -> (patches that remove it, cap in gas)
+PARTS = {
+    "nullifier writes": ([("shield_spend.vy", "    self.spent[nf] = True", "    pass")], 41_000),
+    "root ring write and count": ([("shield_ring.vy", "    self.ring[(n + 1) % RING] = new_root\n    self.count = n + 1",
+                                    "    pass")], 3_000),
+    "public words": ([("NoxShieldPool.vy", "    pub: uint256[st.PUB] = st.words(payee, r_old, r_mem, w, c)",
+                       "    pub: uint256[st.PUB] = empty(uint256[st.PUB])")], 15_000),
+    "verifier call": ([("NoxShieldPool.vy", '    assert staticcall Verifier(VERIFIER).verify(proof, pub), "proof"',
+                        "    pass")], 7_500),
+    "event": ([("NoxShieldPool.vy", "    log Transfer(index=n, record=keccak256(record))\n", "")], 2_000),
+}
+E_TRANSFER, E_WITHDRAWAL = 85_000, 120_000
+
+
+def build(patches):
+    d = tempfile.mkdtemp()
+    shutil.copytree(K.SRC, os.path.join(d, "src"))
+    for f, a, b in patches:
+        p = os.path.join(d, "src", f)
+        s = open(p).read()
+        assert a in s, (f, a)
+        open(p, "w").write(s.replace(a, b))
+    return os.path.join(d, "src", "NoxShieldPool.vy")
+
+
+def steady_execution(path, verifier, withdraw=False):
+    nox = load("token.vy", 0)
+    pool = boa.load(path, verifier.address, keccak(boa.env.get_code(verifier.address)), nox.address, K.EMPTY_ROOT)
+    boa.env.set_balance(boa.env.eoa, 10**24)
+    boa.env.set_balance(pool.address, 10**24)
+    boa.env.set_storage(pool.address, 1, C0)
+    for k in (C0, C0 + 1, C0 - 5):
+        slot = int.from_bytes(keccak((0).to_bytes(32, "big") + (k % 8192).to_bytes(32, "big")), "big")
+        boa.env.set_storage(pool.address, slot, int.from_bytes(K.word(), "big"))
+    kw = {"amount_out": 10**6, "to": os.urandom(20)} if withdraw else {}
+    K.settle(pool, K.record(pool, root_index=C0 - 5, **kw))
+    return pool._computation.get_gas_used()
+
+
+def test_pool_execution_in_total_and_by_part():
+    v = boa.loads(ANY)
+    v.verify(b"\0" * 32, [0] * 66)
+    stand_in = v._computation.get_gas_used()
+    full = steady_execution(build([]), v)
+    e = full - stand_in
+    w = steady_execution(build([]), v, withdraw=True) - stand_in
+    print(f"\nE transfer {e:,}, withdrawal to a new account {w:,}")
+    assert e <= E_TRANSFER and w <= E_WITHDRAWAL
+    for name, (patches, cap) in PARTS.items():
+        part = full - steady_execution(build(patches), v)
+        print(f"  {name:28s} {part:>7,}")
+        assert 0 < part <= cap, f"{name}: {part:,} over {cap:,}"
 
 
 def tx_gas(data, execution):
-    """Intrinsic + calldata + execution, or the EIP-7623 floor if higher."""
     nz = sum(1 for b in data if b)
     z = len(data) - nz
     return max(21_000 + 16 * nz + 4 * z + execution, 21_000 + 10 * (z + 4 * nz))
 
 
-def batch_gas(size, burn, n):
+@pytest.mark.parametrize("size", [8192, 12288, 16384])
+@pytest.mark.parametrize("burn", [250_000, 350_000, 450_000])
+def test_whole_transaction(size, burn):
+    """One transfer as a whole transaction, by proof size and verifier cost."""
     nox = load("token.vy", 0)
-    ep = K.entrypoint()
-    pool, _ = K.deploy(ep, nox, verifier=load("shield_verifier_burn.vy", burn))
-    boa.env.set_balance(pool.address, boa.env.get_balance(pool.address) + 10**22)
-    boa.env.set_balance(boa.env.eoa, 10**22)
-    recs = [K.record(fee=1, amount_out=10**6, to=os.urandom(20)) for _ in range(n)]
-    payee = boa.env.generate_address("payee")
-    proof = K.proof(pool, recs, payee) + os.urandom(size - 32)
-    if n == 1 and size <= 16384:
-        data = pool.settle.prepare_calldata(recs[0], proof, payee)
-        pool.settle(recs[0], proof, payee)
-    else:
-        data = pool.settle_batch.prepare_calldata(b"".join(recs), proof, payee)
-        pool.settle_batch(b"".join(recs), proof, payee)
-    return tx_gas(data, pool._computation.get_gas_used())
-
-
-def validation_gas(size, burn, n):
-    nox = load("token.vy", 0)
-    ep = K.entrypoint()
-    pool, _ = K.deploy(ep, nox, verifier=load("shield_verifier_burn.vy", burn))
-    recs = [K.record(fee=K.fee_for(n)) for _ in range(n)]
-    payee = boa.env.generate_address("payee")
-    op = list(K.user_op(pool, recs, payee))
-    op[8] = op[8] + os.urandom(size - 32)
-    with boa.env.prank(ep.address):
-        pool.validateUserOp(tuple(op), b"\0" * 32, 0)
-    return pool._computation.get_gas_used()
-
-
-@pytest.mark.parametrize("row", ROWS, ids=[r[0] for r in ROWS])
-def test_per_transfer_gas(row):
-    name, size, burn = row
-    per = {n: batch_gas(size, burn, n) // n for n in (1, 2, 3, 4, 6, 8, 32)}
-    print(f"\n{name}: " + ", ".join(f"N={n} {g:,}" for n, g in per.items()))
-    k = UNDER_600K[name]
-    assert per[k] < 600_000, f"{name}: N={k} is {per[k]:,} per transfer"
-    assert per[2] >= 600_000, f"{name}: N=2 under 600,000 contradicts the page"
-
-
-@pytest.mark.parametrize("row", ROWS, ids=[r[0] for r in ROWS])
-def test_validation_against_the_bundler_cap(row):
-    """Every modelled row exceeds the 500,000 validation cap of ERC-7562; the share of the pool at N = 1 leaves the verifier at most about 330,000."""
-    name, size, burn = row
-    v1, v8 = validation_gas(size, burn, 1), validation_gas(size, burn, 8)
-    print(f"\n{name}: validation N=1 {v1:,} (pool {v1 - burn:,}), N=8 {v8:,} (pool {v8 - burn:,})")
-    assert v1 > CAP
-    assert CAP - (v1 - burn) >= 300_000, "the pool's share leaves the verifier under 300,000 at N = 1"
-
-
-def test_pool_execution_for_one_transfer():
-    """The execution E of the pool for one transfer by settle, steady state,
-    the the cost of stand-in verifier subtracted. Pinned so a change that
-    raises it fails here (docs/security/private-transfers/proofs.md)."""
-    nox = load("token.vy", 0)
-    ep = K.entrypoint()
-    pool, v = K.deploy(ep, nox)
-    boa.env.set_balance(boa.env.eoa, 10**22)
-    boa.env.set_balance(pool.address, 10**22)
-    boa.env.set_storage(pool.address, 1, 0b101101001110100110101100101011)
-    for i in range(30):
-        slot = int.from_bytes(keccak((0).to_bytes(32, "big") + i.to_bytes(32, "big")), "big")
-        boa.env.set_storage(pool.address, slot, i + 1)
-    d = os.urandom(32)
-    v.verify(d, d)
-    stub = v._computation.get_gas_used()
-    warm = K.record()
-    pool.settle(warm, K.proof(pool, [warm], boa.env.eoa), boa.env.eoa)
+    pool, _ = K.deploy(nox, verifier=load("shield_verifier_burn.vy", burn))
+    boa.env.set_balance(boa.env.eoa, 10**24)
+    K.settle(pool, K.record(pool))
     K.new_tx()
-    for kw, cap in (({}, 120_000), ({"amount_out": 10**6, "to": os.urandom(20)}, 160_000)):
-        rec = K.record(**kw)
-        pool.settle(rec, K.proof(pool, [rec], boa.env.eoa), boa.env.eoa)
-        e = pool._computation.get_gas_used() - stub
-        print(f"\nE {kw and 'withdrawal' or 'transfer'}: {e:,}")
-        assert e <= cap, f"E {e:,} over {cap:,}"
-        K.new_tx()
+    rec = K.record(pool)
+    proof = K.proof(pool, rec, boa.env.eoa) + os.urandom(size - 32)
+    data = pool.settle.prepare_calldata(rec, proof, boa.env.eoa)
+    pool.settle(rec, proof, boa.env.eoa)
+    total = tx_gas(data, pool._computation.get_gas_used())
+    print(f"\nproof {size:,} B, verifier {burn:,}: {total:,}")
+    if size == 8192 and burn == 250_000:
+        assert total < 600_000, "the single-transfer budget is reachable at 8 KB and 250k"
+    if size == 16384 and burn == 450_000:
+        assert total > 600_000, "a 16 KB proof at 450k is over the budget"

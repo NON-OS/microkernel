@@ -4,109 +4,137 @@
 """End to end on a local anvil node (Prague): NOX v2 at its real snapshot
 supply, the pool, and a user who deposits ETH and NOX, transfers privately
 and withdraws both to addresses that hold nothing. Every step is a real
-signed transaction to the local node, and the gas of each receipt is
-recorded. Nothing leaves the machine: the node is spawned here, on
+signed transaction sent over JSON-RPC to the node, and each receipt gas
+is recorded. Nothing leaves the machine: the node is spawned here, on
 localhost, with the published development accounts of anvil. Skipped unless
-anvil is found (NOX_ANVIL, or anvil on PATH). The final-layer verifier is
-the stand-in that accepts the batch digest itself, until NON-OS/STARKs
-ships it. Run with -s to print the gas table."""
+anvil is found (NOX_ANVIL, or anvil on PATH). The verifier is the stand-in
+that accepts keccak256 of the 66 public words, until NON-OS/STARKs ships
+it. Run with -s to print the gas table."""
 
+import json
 import os
 import shutil
 import socket
 import subprocess
 import time
+import urllib.request
 
 import boa
 import pytest
-from boa.network import NetworkEnv
+from eth_abi import decode, encode
 from eth_account import Account
+from eth_hash.auto import keccak
+from eth_utils import to_checksum_address
 
 import shield_kit as K
 import shield_record as sr
+from conftest import HERE
 
 ANVIL = os.environ.get("NOX_ANVIL") or shutil.which("anvil")
-# the published development keys of anvil (its default mnemonic), never funded anywhere real.
-DEV_KEYS = ["0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80",
-            "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"]
+# the published development key of anvil (its default mnemonic), never funded anywhere real.
+DEV_KEY = "0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80"
 SUPPLY = 795_461_437_198_953_677_663_408_004  # the supply of the old token at the snapshot block
 U = sr.UNIT
 
 pytestmark = pytest.mark.skipif(not ANVIL, reason="anvil not installed")
 
 
+class Node:
+    def __init__(self, url, key):
+        self.url, self.acct, self.id = url, Account.from_key(key), 0
+        self.chain_id = int(self.rpc("eth_chainId"), 16)
+
+    def rpc(self, method, *params):
+        self.id += 1
+        body = json.dumps({"jsonrpc": "2.0", "id": self.id, "method": method, "params": list(params)}).encode()
+        req = urllib.request.Request(self.url, body, {"Content-Type": "application/json"})
+        out = json.loads(urllib.request.urlopen(req).read())
+        if "error" in out:
+            raise RuntimeError(out["error"])
+        return out["result"]
+
+    def send(self, to, data, value=0):
+        nonce = int(self.rpc("eth_getTransactionCount", self.acct.address, "pending"), 16)
+        tx = {"chainId": self.chain_id, "nonce": nonce, "to": to and to_checksum_address(to), "data": data, "value": value, "gas": 10_000_000,
+              "maxFeePerGas": 10**10, "maxPriorityFeePerGas": 10**9, "type": 2}
+        h = self.rpc("eth_sendRawTransaction", "0x" + self.acct.sign_transaction(tx).raw_transaction.hex())
+        receipt = None
+        for _ in range(200):  # the local node mines at once; its receipt lands within milliseconds
+            receipt = self.rpc("eth_getTransactionReceipt", h)
+            if receipt:
+                break
+            time.sleep(0.01)
+        assert receipt and receipt["status"] == "0x1", receipt
+        return receipt
+
+    def deploy(self, path, types, args):
+        c = boa.load_partial(path)
+        code = c.compiler_data.bytecode + encode(types, args)
+        return self.send(None, "0x" + code.hex())["contractAddress"]
+
+    def call(self, to, sig, types, args, out):
+        data = "0x" + keccak(sig.encode())[:4].hex() + encode(types, args).hex()
+        return decode(out, bytes.fromhex(self.rpc("eth_call", {"to": to, "data": data}, "latest")[2:]))
+
+    def tx(self, to, sig, types, args, value=0):
+        return self.send(to, "0x" + keccak(sig.encode())[:4].hex() + encode(types, args).hex(), value)
+
+
 @pytest.fixture(scope="module")
-def chain():
+def node():
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
-    node = subprocess.Popen([ANVIL, "--port", str(port), "--hardfork", "prague", "--silent"])
-    url = f"http://127.0.0.1:{port}"
+    proc = subprocess.Popen([ANVIL, "--port", str(port), "--hardfork", "prague", "--silent"])
     for _ in range(100):
         try:
             socket.create_connection(("127.0.0.1", port), timeout=0.1).close()
             break
         except OSError:
             time.sleep(0.1)
-    env = NetworkEnv.from_url(url)
-    receipts = []
-    send = env._send_txn
-
-    def recording(*a, **kw):
-        tx, receipt, trace = send(*a, **kw)
-        receipts.append(receipt)
-        return tx, receipt, trace
-
-    env._send_txn = recording
     try:
-        with boa.swap_env(env):
-            deployer, user = (Account.from_key(k) for k in DEV_KEYS)
-            boa.env.add_account(deployer)
-            boa.env.add_account(user)
-            yield env, deployer, user, receipts
+        yield Node(f"http://127.0.0.1:{port}", DEV_KEY)
     finally:
-        node.terminate()
-        node.wait()
+        proc.terminate()
+        proc.wait()
 
 
-def gas_of(receipts):
-    return int(receipts[-1]["gasUsed"], 16)
+def test_lone_transfer_end_to_end(node):
+    me = node.acct.address
+    v = node.deploy(os.path.join(HERE, "harness", "shield_verifier_stub.vy"), [], [])
+    nox = node.deploy(os.path.join(K.SRC, "NoxToken.vy"), ["string", "string", "uint8", "uint256", "address"],
+                      ["NOX", "NOX", 18, SUPPLY, me])
+    codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
+    pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address", "bytes32"],
+                       [v, codehash, nox, K.EMPTY_ROOT])
+    assert node.call(nox, "totalSupply()", [], [], ["uint256"])[0] == SUPPLY
+    roots = [K.EMPTY_ROOT]
+    pool_b, me_b, tok = bytes.fromhex(pool[2:]), bytes.fromhex(me[2:]), bytes.fromhex(nox[2:])
 
+    def settle(value=0, root_index=None, **kw):
+        n = len(roots) - 1
+        i = n if root_index is None else root_index
+        rec = sr.encode({"insert_index": n, "root_index": i, "new_root": K.word(), "nf0": K.word(), "nf1": K.word(),
+                         "cm0": K.word(), "cm1": K.word(), "cm2": K.word(), "fee": 0, "tip": 0, "amount_in": 0,
+                         "amount_out": 0, "asset": bytes(20), "counterparty": bytes(20),
+                         "notes": os.urandom(sr.NOTES), **kw})
+        words = sr.public_words(rec, node.chain_id, pool_b, me_b, roots[n], roots[i])
+        receipt = node.tx(pool, "settle(bytes,bytes,address)", ["bytes", "bytes", "address"],
+                          [rec, sr.stand_in_proof(words), me], value)
+        roots.append(rec[64:96])
+        return int(receipt["gasUsed"], 16)
 
-def test_lone_transfer_end_to_end(chain):
-    env, deployer, user, receipts = chain
-    boa.env.eoa = deployer.address
-    from conftest import load
-    v = load("shield_verifier_stub.vy")
-    nox = load(os.path.join(K.SRC, "NoxToken.vy"), "NOX", "NOX", 18, SUPPLY, user.address)
-    ep = K.entrypoint()
-    from eth_hash.auto import keccak
-    pool = boa.load(os.path.join(K.SRC, "NoxShieldPool.vy"), ep.address, v.address,
-                    keccak(boa.env.get_code(v.address)), nox.address, K.STAKE, 86400, value=K.STAKE + K.SEED)
-    assert nox.totalSupply() == SUPPLY
-    chain_id = env.get_chain_id()
-    pool_b = bytes.fromhex(pool.address[2:])
-
-    def settle(rec, sender, value=0):
-        boa.env.eoa = sender
-        proof = sr.batch_digest([rec], chain_id, pool_b, bytes(32), bytes.fromhex(sender[2:]))
-        pool.settle(rec, proof, sender, value=value)
-        return gas_of(receipts)
-
-    me = bytes.fromhex(user.address[2:])
     table = {}
-    table["deposit ETH"] = settle(K.record(amount_in=2 * 10**9, to=me), user.address, value=2 * 10**9 * U)
-    boa.env.eoa = user.address
-    nox.approve(pool.address, 10**9 * U)
-    table["deposit NOX"] = settle(K.record(amount_in=10**9, asset=bytes.fromhex(nox.address[2:]), to=me), user.address)
-    table["private transfer"] = settle(K.record(fee=0), user.address)
+    table["deposit ETH"] = settle(value=2 * 10**9 * U, amount_in=2 * 10**9, counterparty=me_b)
+    node.tx(nox, "approve(address,uint256)", ["address", "uint256"], [pool, 10**9 * U])
+    table["deposit NOX"] = settle(amount_in=10**9, asset=tok, counterparty=me_b)
+    table["private transfer"] = settle(root_index=1)
     empty_eth, empty_nox = os.urandom(20), os.urandom(20)
-    table["withdraw ETH to an empty address"] = settle(K.record(amount_out=10**9, to=empty_eth), user.address)
-    table["withdraw NOX to an empty address"] = settle(
-        K.record(amount_out=4 * 10**8, asset=bytes.fromhex(nox.address[2:]), to=empty_nox), user.address)
-    assert env.get_balance("0x" + empty_eth.hex()) == 10**9 * U
-    assert nox.balanceOf("0x" + empty_nox.hex()) == 4 * 10**8 * U
-    assert pool.count() == 5
-    print("\nlocal anvil, whole transactions (stand-in verifier):")
+    table["withdraw ETH to an empty address"] = settle(amount_out=10**9, counterparty=empty_eth)
+    table["withdraw NOX to an empty address"] = settle(amount_out=4 * 10**8, asset=tok, counterparty=empty_nox)
+    assert node.call(pool, "count()", [], [], ["uint256"])[0] == 5
+    assert int(node.rpc("eth_getBalance", "0x" + empty_eth.hex(), "latest"), 16) == 10**9 * U
+    assert node.call(nox, "balanceOf(address)", ["address"], ["0x" + empty_nox.hex()], ["uint256"])[0] == 4 * 10**8 * U
+    print("\nlocal anvil, whole transactions (stand-in verifier, 32-byte proof):")
     for k, g in table.items():
         print(f"  {k:36s} {g:>9,}")
