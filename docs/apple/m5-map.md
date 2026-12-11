@@ -190,9 +190,12 @@ task has its own TPIDR2_EL0, and a foreign exec starts with none of it. A foreig
 refused while streaming mode or ZA is live, and the handlers of the libc start
 with both off, as AAPCS64 holds at the call that raises them. HWCAP2 names
 SME, SME2 and SME2p1 at spawn (`cpu/hwcap.rs`, `cpu/start_words.rs`). A
-core without SME refuses, and says why. Missing: SME saved across an
+core without SME refuses, and says why. Tide `sme` class tiles a batch
+of sixteen activations or more through the streaming unit outer
+products (`kernels/arm_sme*.rs`), and on macOS the bench declares it from
+sysctl ([decode on the M5](m5-decode.md)). Missing: SME saved across an
 asynchronous redirect (ADR 0002, with that call), a run on the M5, and
-SME2 kernels in Tide.
+the Tide capsule on NØNOS declaring the class from the hwcaps of the kernel.
 
 ## Device classes, for production ready
 
