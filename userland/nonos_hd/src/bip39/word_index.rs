@@ -14,39 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Look up an English mnemonic word across the entire dictionary.
+
 use crate::wordlist::ENGLISH_WORDLIST;
 
-/// Look up a typed word in the BIP39 list. The list is lexicographically
-/// sorted, so binary search resolves in eleven comparisons. Case-insensitive
-/// over ASCII, since users type recovery phrases in whatever case.
+/// Look up a typed word in the BIP39 list, case-insensitive over ASCII,
+/// since users type recovery phrases in whatever case. Every entry is
+/// compared on its first eight bytes (the longest word has eight) with no
+/// early exit, and a match is kept under a mask, so the time depends on
+/// the length of the typed word but not on which word it is.
 pub fn word_index(word: &[u8]) -> Option<u16> {
-    let mut lo = 0usize;
-    let mut hi = ENGLISH_WORDLIST.len();
-    while lo < hi {
-        let mid = lo + (hi - lo) / 2;
-        match cmp_ascii_ci(word, ENGLISH_WORDLIST[mid].as_bytes()) {
-            core::cmp::Ordering::Equal => return Some(mid as u16),
-            core::cmp::Ordering::Less => hi = mid,
-            core::cmp::Ordering::Greater => lo = mid + 1,
+    let mut found = 0u32;
+    for (i, entry) in ENGLISH_WORDLIST.iter().enumerate() {
+        let entry = entry.as_bytes();
+        let mut diff = u32::from(word.len() != entry.len());
+        for k in 0..8 {
+            let x = word.get(k).map_or(0, u8::to_ascii_lowercase);
+            let y = entry.get(k).map_or(0, u8::to_ascii_lowercase);
+            diff |= u32::from(x ^ y);
         }
+        let hit = ((diff | diff.wrapping_neg()) >> 31) ^ 1;
+        found |= (i as u32 + 1) & core::hint::black_box(0u32.wrapping_sub(hit));
     }
-    None
-}
-
-fn cmp_ascii_ci(a: &[u8], b: &[u8]) -> core::cmp::Ordering {
-    let mut i = 0;
-    loop {
-        match (a.get(i), b.get(i)) {
-            (None, None) => return core::cmp::Ordering::Equal,
-            (None, Some(_)) => return core::cmp::Ordering::Less,
-            (Some(_), None) => return core::cmp::Ordering::Greater,
-            (Some(&x), Some(&y)) => {
-                let (x, y) = (x.to_ascii_lowercase(), y.to_ascii_lowercase());
-                if x != y {
-                    return x.cmp(&y);
-                }
-            }
-        }
-        i += 1;
-    }
+    found.checked_sub(1).map(|i| i as u16)
 }
