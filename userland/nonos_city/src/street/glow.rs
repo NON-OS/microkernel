@@ -19,7 +19,7 @@
 //! the rows and runs inside its shape are visited.
 
 use super::camera::{Camera, NEAR};
-use super::target::{Target, IZ_ONE};
+use super::target::{Ink, Target, IZ_ONE};
 use super::trig::{cos, sin, ONE, V3};
 
 /// The largest a glow is drawn, in pixels from its middle.
@@ -44,7 +44,7 @@ fn ellipse(
     (cx, cy): (i64, i64),
     (rx, ry): (i64, i64),
     iz: i64,
-    c: u32,
+    ink: Ink,
     alpha: u32,
 ) {
     let (rx, ry) = (rx.clamp(1, MOST), ry.clamp(1, MOST));
@@ -55,7 +55,7 @@ fn ellipse(
             let d = dx * dx * 256 / (rx * rx) + row;
             if d < 256 {
                 let fall = (256 - d) as u32;
-                t.glow_at((cx + dx) as i32, (cy + dy) as i32, iz, c, alpha * fall * fall / 65536);
+                t.ink_at((cx + dx) as i32, (cy + dy) as i32, iz, ink, alpha * fall * fall / 65536);
             }
         }
     }
@@ -69,12 +69,22 @@ pub fn project_glow(t: &mut Target, cam: &Camera, at: V3, r: i64, c: u32, alpha:
     }
     let (sx, sy, z) = cam.project(v);
     let rp = r * cam.focal / z;
-    ellipse(t, (sx >> 4, sy >> 4), (rp, rp), IZ_ONE / z, c, alpha);
+    ellipse(t, (sx >> 4, sy >> 4), (rp, rp), IZ_ONE / z, Ink::Light(c), alpha);
 }
 
-/// A pool of light `r` wide on the ground at `at`: as wide as a glow, and
-/// as tall as the ground between its near and far edges looks.
+/// A pool of light `r` wide on the ground at `at`.
 pub fn pool(t: &mut Target, cam: &Camera, at: V3, r: i64, c: u32, alpha: u32) {
+    on_ground(t, cam, at, r, Ink::Light(c), alpha);
+}
+
+/// The soft shadow `r` wide a person casts on the ground at `at`.
+pub fn shadow(t: &mut Target, cam: &Camera, at: V3, r: i64, alpha: u32) {
+    on_ground(t, cam, at, r, Ink::Shade, alpha);
+}
+
+/// An ellipse on the ground `r` wide at `at`: as wide as a glow there, and
+/// as tall as the ground between its near and far edges looks.
+fn on_ground(t: &mut Target, cam: &Camera, at: V3, r: i64, ink: Ink, alpha: u32) {
     let (s, k) = (sin(cam.yaw), cos(cam.yaw));
     let edge = |by: i64| at.plus(super::trig::v3(s * by / ONE, 0, k * by / ONE));
     let (near, far, mid) = (cam.view(edge(-r)), cam.view(edge(r)), cam.view(at));
@@ -88,5 +98,5 @@ pub fn pool(t: &mut Target, cam: &Camera, at: V3, r: i64, c: u32, alpha: u32) {
     // what stands nearer than that.
     let iz = IZ_ONE / near.z.max(NEAR);
     let (cx, cy) = (sx >> 4, (top + bottom) / 2);
-    ellipse(t, (cx, cy), (r * cam.focal / z, (bottom - top) / 2), iz, c, alpha);
+    ellipse(t, (cx, cy), (r * cam.focal / z, (bottom - top) / 2), iz, ink, alpha);
 }

@@ -16,10 +16,10 @@
 //! The owner on foot: they start in the open, never step into a tower, and
 //! the camera behind them comes in where a wall would cut it off.
 
-use nonos_city::street::scene::BACK;
 use nonos_city::street::stride::{blocked, boom, start, step};
 use nonos_city::street::trig::{v3, TURN};
 use nonos_city::street::walk::spot;
+use nonos_city::street::BACK;
 use nonos_city::street::{building_base, Walker};
 use nonos_city::City;
 use nonos_eventlog::*;

@@ -83,12 +83,23 @@ impl<'f, 'a> Target<'f, 'a> {
         self.frame.row_mut(y).fill(seen);
     }
 
-    /// Adds light at (x, y) if nothing nearer than `iz` stands there: a glow
-    /// shines on what is behind it, not through what is in front.
-    pub fn glow_at(&mut self, x: i32, y: i32, iz: i64, c: u32, alpha: u32) {
+    /// Adds light at (x, y), or takes it away, if nothing nearer than `iz`
+    /// stands there: a glow shines on what is behind it, not through what
+    /// is in front, and a shadow falls on the ground, not on who casts it.
+    pub fn ink_at(&mut self, x: i32, y: i32, iz: i64, ink: Ink, alpha: u32) {
         let inside = x >= 0 && y >= 0 && x < self.width() && y < self.height();
         if inside && self.depth[(y * self.frame.width() + x) as usize] <= iz as u32 {
-            self.frame.add_px(x, y, c, alpha);
+            match ink {
+                Ink::Light(c) => self.frame.add_px(x, y, c, alpha),
+                Ink::Shade => self.frame.blend(x, y, 0xFF00_0000, alpha),
+            }
         }
     }
+}
+
+/// What a glow does to what lies behind it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Ink {
+    Light(u32),
+    Shade,
 }

@@ -19,7 +19,7 @@
 //! wall.
 
 use super::place::{building_base, crossing, plot_centre, TILE};
-use super::scene::Walker;
+use super::rig::Walker;
 use super::trig::{cos, sin, v3, ONE, TURN, V3};
 use crate::world::layout::{HALL_BLOCK, PLANT_BLOCK};
 use crate::world::City;
