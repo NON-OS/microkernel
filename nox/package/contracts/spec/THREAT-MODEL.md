@@ -1,136 +1,248 @@
 # Threat model
 
-Status: DESIGNED. This page lists who can attack, what each attacker can do,
-and what the design does about it. Wherever the design does not stop an
-attack, it says so. Nothing here claims a property that a test or an audit
-has not established.
+Status: BUILT for the attacks marked with a test, DESIGNED where marked.
+This page is written from the side of the attacker. Each attack says who makes
+it, what they try, what stops it, the test that shows it stopped, and what
+is left over. Nothing here claims a property that a test has not shown;
+where nothing stops an attack, the page says so.
 
 ## Assets
 
-- NOX held in the two contracts: bonds, escrow, channels, bounties, pools
-  and credits.
-- The integrity of a bond: a slash must follow proven lying, and nothing
-  else.
+- NOX held by the contracts: bonds, escrow, channels, bounties, pools,
+  jury deposits and credits.
+- The integrity of a bond: a slash or forfeit follows proven lying or a
+  seat not kept, and nothing else.
 - The secrecy of a bounty tests until judging.
-- The fairness of a jury draw.
+- The fairness of a jury draw and of its verdict.
 
-## Actors
+## Attackers
 
-| Actor | Capability |
-|---|---|
-| A1 Buyer, poster, challenger | any calls, any amounts, many addresses |
-| A2 Seller machine | a registered TPM; may run modified software after attesting |
-| A3 Juror machine | drawn by chance; may collude with others |
-| A4 Block proposer | orders transactions; may withhold a block |
-| A5 Registrar | admits leaves to an enrolment root |
-| A6 Token Safe (3/5) | sets NOX fees and blacklist, pauses the token, can upgrade the implementation of the token |
-| A7 Timelock holders | publish and revoke releases, accept roots, set the fee and caps after a delay |
-| A8 Guardian | pauses inflows |
+| | Attacker | Can |
+|---|---|---|
+| A1 | Buyer, poster, challenger, appellant | any calls, any amounts, many addresses |
+| A2 | Seller machine | a registered TPM; may run modified software after attesting |
+| A3 | Juror machines | drawn by chance; may collude or take bribes |
+| A4 | Block proposer | orders transactions; may withhold a block |
+| A5 | Registrar | admits EK/AK leaves to an enrolment root |
+| A6 | Token Safe (3/5) | sets NOX fees and blacklist, pauses or upgrades the token |
+| A7 | Timelock holders | publish and revoke releases, accept roots, set fee and caps after a delay |
+| A8 | Guardian | pauses inflows |
+| A9 | Capital | flash loans, borrowed or short-held NOX |
 
-## Threats and responses
+## Attacks
 
-**T1 Software TPM registers** (A2, A5).
-- The quote check alone does not stop it.
-- The enrolment root is what stops it: the registrar checks the EK chain and
-  activates the credential.
-- **Residual risk:** a dishonest or careless registrar. Its transcript is
-  public and anyone can audit it. Slashing a registrar is DESIGNED, not
-  built.
+Each test named below is in `test/`; `forge test --match-test <name>`
+runs it. INVARIANTS.md has the invariant tests.
 
-**T2 Machine attests, then runs modified software** (A2).
-- A quote proves the boot state at quote time only.
-- The response is economic. Anything the machine signs that does not
-  reproduce can be challenged, and a lost jury takes the whole bond.
-- What it cannot catch: work no one disputes.
-- A machine registered through `registerBound` has its capsule registry
-  root and DMA posture signed into the quote and published.
-  `unconfinedGrants > 0`, or an IOMMU not enforcing, means device DMA
-  could reach the kernel after the quote. Version 1 records this and does
-  not refuse it; requiring an enforcing IOMMU is a governance choice that
-  would shut out machines without one.
+**X1 Sybil farm: many fake machines** (A2, A5).
+- Try: register software TPMs, or one TPM many times, to win draws or farm
+  pools.
+- Stops it: a quote must be signed by an AK whose EK/AK leaf is in an
+  enrolment root the timelock accepted; one EK is one machine forever, even
+  after a slash; each machine locks at least `minBond`, so N machines cost
+  N × `minBond` of NOX locked 21 days past exit.
+- Tests: `test_refusesAnUnenrolledKey`, `test_oneTpmIsOneMachine`,
+  `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`,
+  `test_refusesASmallBondAndOneOverTheCap`,
+  `test_washBuyingRecoversAtMostAFifthOfTheFee`.
+- Left over: a dishonest or careless registrar (A5) admits fake leaves. Its
+  transcript is public; slashing a registrar is DESIGNED, not built.
+  Draw weight is by bond, not by machine count, so splitting one bond over
+  many machines buys no extra odds.
 
-**T3 Equivocation and replayed statements** (A2).
-- Statements are EIP-712 under the domain of the bond, so they bind the chain and
-  the contract.
-- Two different bodies for one (kind, subject, seq) are slashable by anyone.
+**X2 Quote replay or forgery** (A1, A2).
+- Try: replay the quote of another machine, reuse an old one, change the image or
+  operator, or forge the P-256 signature.
+- Stops it: the nonce of the quote binds the address of the bond, the machine, the
+  operator, a recent block and the hash of that block; the digest must be a live
+  release; the signature is checked by the P256VERIFY precompile (EIP-7951,
+  0x100). There is no software fallback: where the precompile is missing
+  the call answers empty, which reads as a bad signature, so a valid quote
+  fails closed rather than an invalid one passing.
+- Tests: `test_refusesAStaleQuote`, `test_refusesAQuoteOfAnotherImage`,
+  `test_refusesAQuoteSignedByAnotherKey`,
+  `test_refusesAQuoteForAnotherOperator`, `test_refusesARevokedRelease`,
+  `testFuzz_p256AcceptsOnlyTheSignedDigest`,
+  `test_attack_withoutThePrecompileEveryQuoteIsRefused` (run as prague),
+  `test_attack_withThePrecompileTheSameQuotePasses`,
+  `check_quoteRefusesAnyOtherMagic` (halmos).
+- Left over: a quote proves the boot state at quote time only (X5).
 
-**T4 Jury capture** (A3).
-- An attacker needs 3 of the 5 seats. The draw is weighted by bond, so their
-  odds rise with the fraction of total bond they hold.
-- Seats lock `seatLock`. A minority juror is not slashed in v1; they only
-  lose the fee.
-- **Residual risk:** an attacker with a large share of the bond.
-  ECONOMICS shows the cost per fraction of capture.
+**X3 Flash-loan or just-in-time bond** (A9, A3).
+- Try: borrow NOX, bond it just before a draw to win seats, and repay in the
+  same transaction or soon after.
+- Stops it: new bond warms for 7 days before it weighs in the draw (I19),
+  and bond that has entered leaves only 21 days after `requestExit`, so a
+  loan cannot be repaid from it.
+- Tests: `testFuzz_attack_aFlashBondIsNeverDrawn` (a machine holding 95% of
+  all bond, 1000 seeds, never drawn), `test_attack_aTopUpJustBeforeTheDrawAddsNoOdds`,
+  `test_attack_aFlashBondCannotLeaveForTwentyOneDays`,
+  `test_newBondWeighsInTheDrawOnlyAfterItsWarmUp`,
+  `invariant_warmingBondIsNeverDrawn`.
+- Left over: capital held for 7 days does buy odds in proportion to its share
+  of warmed bond; that is the design (X4).
 
-**T5 Draw bias** (A4).
-- The seed is the hash of a block fixed DRAW_DELAY blocks in advance. The
-  proposer of that block can withhold it and lose the block reward. That
-  gives one re-roll per withheld block.
-- Accepted for v1 and documented.
-- A beacon-based seed (EIP-4788 roots) is a candidate for v2.
+**X4 Jury capture: bias, bribery, collusion** (A3, A4).
+- Try: hold or bribe 3 of 5 seats and vote a false verdict; copy another
+  the vote of the juror; skip revealing to stall.
+- Stops it:
+  - seats are drawn by warmed bond weight from a seed fixed 5 blocks ahead;
+  - votes are commit-reveal, each commit bound to its juror;
+  - a juror that does not reveal, or reveals other than the final verdict,
+    forfeits its seat lock to those who kept theirs (I20);
+  - anyone may appeal within 2 days by depositing 5 seat locks; five fresh
+    jurors, none from the first panel, give a final verdict, and the first
+    panel is charged against it (I21).
+- Tests: `testFuzz_aPanelIsFiveDistinctLockedJurorsNotTheSeller`,
+  `testFuzz_theVerdictIsTheMajorityAndRepeats`,
+  `test_votesStayHiddenUntilTheCommitWindowCloses`,
+  `test_theMinorityForfeitsItsSeatsToTheMajority`,
+  `test_tooFewRevealsChargesTheSilentAndRedraws`,
+  `test_aReversalRefundsTheAppellantAndChargesTheFirstMajority`,
+  `testFuzz_anAppealEndsFinalSolventAndUnlocked`.
+- Left over: an attacker holding enough warmed bond to win 3 seats on both
+  panels wins. With share p of warmed bond, the chance of 3 or more of 5
+  seats on one panel is about Σ C(5,k) p^k (1−p)^(5−k) for k ≥ 3 (0.16 at
+  p = 0.3, 0.5 at p = 0.5), and both panels must fall. ECONOMICS prices
+  this. A bribe paid off chain is not visible; the forfeit and appeal make
+  a bribed false vote cost the seat lock when an appeal reverses it.
 
-**T6 Copying jury votes** (A3).
-- Commit-reveal stops it.
-- A juror who never reveals is not counted. Fewer than 3 reveals causes one
-  redraw.
+**X5 Draw-seed grinding** (A4, A1).
+- Try: a proposer withholds the seed block; a caller waits for a hash it
+  likes.
+- Stops it: the seed block is fixed when the panel opens, and no draw runs
+  before it exists. Past 256 blocks its hash is gone, and the draw moves to
+  a block not yet made instead of using any later hash.
+- Tests: `test_attack_nobodyDrawsBeforeTheSeedBlockExists`,
+  `test_attack_waitingOutTheSeedMovesTheDrawForward`.
+- Left over: a proposer may withhold the seed block at the price of its
+  block reward, one re-roll per block withheld. A beacon-root seed
+  (EIP-4788) is a v2 candidate.
 
-**T7 Bounty test leakage** (A1).
-- Only `vaultCommit` is on chain until the poster opens the vault. The
-  ciphertext is distributed off chain under that commitment.
-- After judging, the key is public, and so are the tests. That is intended:
-  it lets anyone audit the jury.
-- **Residual risk:** a poster who never opens the vault. lapseBounty pays the
-  claimants instead.
+**X6 Machine attests, then runs modified software** (A2).
+- Try: register honestly, then sell results from altered software.
+- Stops it: anything it signs that does not reproduce can be challenged; a
+  lost jury takes the whole bond, half to the prover; two signed bodies for
+  one slot are slashable by anyone.
+- Tests: `test_aScoreThatDoesNotReproduceCostsTheBond`,
+  `test_aRejectedDeliveryRefundsTheBuyerAndSlashesTheSeller`,
+  `test_equivocationSlashesTheWholeBondHalfToTheProver`,
+  `check_equivocationIsExactlyOneSlotTwoBodies` (halmos),
+  `test_anExitingMachineIsStillSlashable`.
+- Left over: work nobody disputes is not checked. `registerBound` publishes
+  the capsule registry root and DMA posture; v1 records an unconfined
+  posture and does not refuse it.
 
-**T8 Wash trading for pools** (A1, A2).
-- The creator pool is weighted by fees paid, and is 20% of fees.
-- A farm that pays fee `f` gets back at most `0.2f`.
-- The work pool is weighted only by jury seats on the winning side.
+**X7 Hidden-test leak** (A1, A3).
+- Try: read the tests of a bounty before claims close, then fit a solution.
+- Stops it: only `vaultCommit` is on chain until claims close; the vault
+  cannot open before the deadline and must be the one committed.
+- Tests: `test_theVaultOpensOnlyAfterClaimsClose`,
+  `test_theVaultMustBeTheOneCommitted`, `test_anUnopenedVaultLapsesToTheClaimants`.
+- Left over: DESIGNED, not built: encrypting the tests to the drawn jurors'
+  keys so that only the panel reads them before the reveal. Today the key is
+  public once the vault opens, so anyone can audit the jury afterwards.
 
-**T9 Fee-on-transfer and zero transfers** (token).
-- Every pull checks the received amount, and no code path transfers zero.
-- The contracts require fee exemption, and the fork tests run against the
-  real bytecode.
+**X8 Front-running a claim, proof or vote** (A1, A3, A4).
+- Try: copy a pending claim, proof or vote from the mempool.
+- Stops it: proof claims and votes are commit-reveal; each commit hashes the
+  committing machine, so a copied commit never reveals for another machine.
+  Bounty claims are signed statements of the claiming machine, one per
+  machine, closed at the deadline; the earliest passing claim wins.
+- Tests: `test_aRevealMustMatchItsOwnCommitInTheWindow`,
+  `test_aCommitLocksASeatAndIsTheOperatorsOnce`,
+  `test_theEarliestRevealedPassingProofWins`,
+  `test_claimsCloseAtTheDeadlineAndOnePerMachine`,
+  `test_theEarliestPassingClaimWins`.
+- Left over: after the vault opens, solutions are public by design.
 
-**T10 Token-level freeze** (A6).
-- The Safe can blacklist or pause either contract, or upgrade NOX itself.
-  Any of these freezes or changes every balance.
-- The contracts cannot prevent it.
-- Buyers and sellers must be told (LEGAL-QUESTIONS C2).
+**X9 Dispute griefing** (A1).
+- Try: contest every sale, challenge every score or release, appeal every
+  verdict, to delay payment.
+- Stops it: every dispute pulls `juryFee` whole; a challenge also pulls a
+  stake; an appeal pulls 5 seat locks; the loser pays. Delay is bounded:
+  one redraw, one appeal.
+- Tests: `test_aPostPullsTheRewardAndTheJuryFeeWhole`,
+  `test_aChallengePullsFeeAndStakeAndNoAttesterJudgesIt`,
+  `test_anUpheldVerdictPaysTheDepositToTheSecondMajority`,
+  `test_aFailedPanelIsNotAppealable`.
+- Left over: a griefer willing to lose the fee and deposit delays one
+  payout by one redraw and one appeal: about 14 days in all.
 
-**T11 Payout blocking** (A1).
-- Payouts are pull-only and name any destination. A blacklisted recipient
-  blocks only itself.
+**X10 Release-registry mass attestation** (A2, A3).
+- Try: many machines attest a release digest that does not reproduce, so
+  it counts as reproduced.
+- Stops it: at most 9 attesters per digest, 3 needed, each locking a seat
+  for the window; one challenge with a jury that excludes them, and a
+  refuted digest slashes every attester and refunds the stake.
+- Tests: `test_aDigestTakesAtMostNineAttesters`,
+  `test_aDigestCountsWithThreeAttestersOnceEveryWindowPassed`,
+  `test_aRefutedDigestSlashesEveryAttesterAndRefundsTheStake`,
+  `invariant_aRefutedDigestLeavesNoAttesterBonded`.
+- Left over: if no one challenges within the window, the digest counts.
 
-**T12 Reentrancy** (all).
-- NOX is the only token, and it makes no recipient callback.
-- Every state change happens before the transfer, and every external entry
-  is nonReentrant.
+**X11 Reentrancy** (A1, hostile token).
+- Try: re-enter a withdrawal from inside its own transfer.
+- Stops it: NOX makes no recipient callback; every state change precedes the
+  transfer and every external entry that moves NOX is `nonReentrant` (the
+  jury `withdrawCredit` zeroes the credit first). A test token that does
+  call the recipient back mid-transfer still pays once.
+- Tests: `test_attack_aPayeeReenteringTheSettlementIsPaidOnce`,
+  `test_attack_aPayeeReenteringTheBondIsPaidOnce`.
 
-**T13 Timelock abuse** (A7).
-- Changes wait for the delay.
-- The fee is capped at 10% in code.
-- Revoking a release only makes machines inactive; it moves no funds.
-- Accepting a bad enrolment root admits fake machines. That is the largest
-  governance power, and GOVERNANCE limits it.
+**X12 Rounding, fee-on-transfer, zero transfers** (A1, A6).
+- Try: profit from rounding; pay a contract less than it records.
+- Stops it: fee parts sum exactly to the fee (proved by halmos), dust goes
+  to the treasury; every pull checks the amount that arrived; no path sends
+  zero.
+- Tests: `check_feePartsSumExactlyToTheFee` (halmos),
+  `testFuzz_feePartsSumAndStayUnderTheCap`, `test_aPullThatArrivesShortIsRefused`,
+  `test_aTransferFeeIsRefusedUntilTheContractIsExempt` (fork),
+  `test_theTokenRefusesZeroAndAFreeSaleSendsNone`.
 
-**T14 Guardian abuse** (A8).
-- The guardian can only stop inflows (I17). Pause and unpause are
-  asymmetric: only the timelock can unpause.
+**X13 Blacklist, stuck funds and unbounded loops** (A1, A6).
+- Try: block others' payouts with a blacklisted address; lock funds
+  forever; make a call run out of gas.
+- Stops it: payouts are pull-only to any address, so a blacklisted
+  recipient blocks only itself; every held amount has a timed exit (lapse,
+  close, refund, withdraw); every loop is bounded: 8 claims, 5 jurors, 64
+  draw tries, 9 exclusions, 9 attesters, a Fenwick depth of 20.
+- Tests: `test_aBlacklistedPayoutBlocksOnlyItself` (fork),
+  `test_creditOfABlacklistedAccountLeavesToAnotherAddress`,
+  `test_closeReturnsTheRestAfterExpiryAndGrace`,
+  `test_anUnopenedVaultLapsesToTheClaimants`,
+  `test_atMostEightClaimsAndNoneAfterTheDeadline`,
+  `test_attack_anOverlongExclusionIsRefused`,
+  `test_attack_onlyTheSettlementOrAClientOpensAPanel`.
+- Left over: `settle` takes a caller-sized array; only that caller pays for
+  it, and the meter keeps it under SETTLE_GAS_MAX.
 
-**T15 Griefing with disputes** (A1).
-- Every dispute costs `juryFee`, and a challenge also costs `stake`. The
-  loser pays.
+**X14 Governance capture, timelock bypass, guardian abuse** (A6, A7, A8).
+- Try: change fees or caps at once; unpause or move funds as the guardian;
+  revoke a release to trap bonds.
+- Stops it: parameters change only from `timelock`, an immutable address;
+  the fee is capped at 10% in code; the guardian can only pause inflows,
+  never exits, and only the timelock unpauses (I17); revoking a release
+  makes machines inactive and moves no funds.
+- Tests: `test_theGuardianMovesNothing`,
+  `test_theGuardianCannotChangeParametersOrTakeFunds`,
+  `test_pauseStopsInflowsButNeverExits`,
+  `test_theGuardianPausesNewWorkButNeverALockRelease`,
+  `test_theFeeNeverExceedsTenPercent`,
+  `test_pauseStopsRegistrationOnlyTheTimelockLiftsIt`.
+- Left over: the delay lives in the timelock contract the owner deploys,
+  not in these contracts; the deploy script must check it. Accepting a bad
+  enrolment root admits fake machines; GOVERNANCE limits who can.
 
-**T16 Gas exhaustion** (all).
-- Every loop is bounded: at most 8 claims, 5 jurors, 64 draw tries, and a
-  Fenwick depth of 20.
-- `settle` takes a caller-sized array. The meter bounds it under
-  SETTLE_GAS_MAX.
+**X15 Token-level freeze** (A6).
+- Try: the token Safe blacklists or pauses a contract, or upgrades NOX.
+- Stops it: nothing here can.
+- Tests: `test_theSafeCanFreezeTheSettlementAndNothingHereStopsIt` (fork)
+  shows it.
+- Left over: buyers and sellers must be told.
 
 ## Out of scope
 
-- Confidentiality of inputs against the operator of a seller (physical access).
+- Confidentiality of inputs against the operator of a seller with physical
+  access.
 - RPC linkability; see `userland/capsule_nox_settle/README.md`.
-- Front-running of public bounty solutions after the vault opens. Claims are
-  sealed by their deadline, so the vault opens only after it.
