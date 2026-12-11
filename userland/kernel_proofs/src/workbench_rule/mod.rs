@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The developer workbench's decisions, run on the host: the kernel's own
+ * The decisions of the developer workbench, run on the host: the kernel
  * files, checked against a transcription of formal/Formal/Workbench.lean.
  */
 
@@ -23,6 +23,10 @@
 mod answer_tests;
 #[cfg(test)]
 mod consent_pin_tests;
+#[cfg(test)]
+mod consent_screen_tests;
+#[cfg(test)]
+mod consent_sources;
 #[cfg(test)]
 mod cred_tests;
 #[cfg(test)]
