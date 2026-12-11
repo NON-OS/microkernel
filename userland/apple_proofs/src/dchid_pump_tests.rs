@@ -66,10 +66,10 @@ fn stm_init() -> Vec<u8> {
     d
 }
 
-fn run(f: &Fifo, pump: &mut Pump, s: &mut Start, now: u64, reports: &mut Vec<(u8, Vec<u8>)>) {
+fn run(f: &Fifo, pump: &mut Pump, s: &mut Start, now: u64, reports: &mut Vec<(u8, u8, Vec<u8>)>) {
     let ch = Channel::new(f, 0x800).unwrap();
     for _ in 0..64 {
-        pump.step(&ch, s, now, |i, d| reports.push((i, d.to_vec())), |_| {}).unwrap();
+        pump.step(&ch, s, now, |k, i, d| reports.push((k, i, d.to_vec())), |_| {}).unwrap();
     }
 }
 
@@ -85,7 +85,7 @@ fn packets_a_few_bytes_at_a_time_start_stm_and_bring_reports() {
     f.inbound.borrow_mut().extend(packet(CHANNEL_REPORT, 0, 2, 0, &[1, 0, 4, 0]));
     run(&f, &mut pump, &mut s, 1, &mut reports);
     assert_eq!(s.ifaces[1].unwrap().phase, Phase::Enabled);
-    assert_eq!(reports, [(2, vec![1, 0, 4, 0])]);
+    assert_eq!(reports, [(2, 2, vec![1, 0, 4, 0])]);
     assert_eq!(pump.refused, 0);
 }
 
@@ -100,7 +100,7 @@ fn a_refused_packet_is_counted_and_the_next_one_read() {
     f.inbound.borrow_mut().extend([9, 0x12, 0, 0, 0, 2, 0, 0]);
     f.inbound.borrow_mut().extend(packet(CHANNEL_REPORT, 0, 3, 0, &[7; 4]));
     run(&f, &mut pump, &mut s, 0, &mut reports);
-    assert_eq!((pump.refused, reports), (2, vec![(3, vec![7; 4])]));
+    assert_eq!((pump.refused, reports), (2, vec![(2, 3, vec![7; 4])]));
 }
 
 #[test]
@@ -113,4 +113,18 @@ fn a_command_unanswered_for_a_second_fails() {
     assert_eq!(s.ifaces[1].unwrap().phase, Phase::Enabling);
     run(&f, &mut pump, &mut s, COMMAND_NS, &mut reports);
     assert_eq!(s.ifaces[1].unwrap().phase, Phase::Failed);
+}
+
+#[test]
+fn an_interfaces_descriptor_goes_up_before_its_reports() {
+    let f = Fifo { trickle: 0x800, ..Fifo::default() };
+    let (mut pump, mut s, mut reports) = (Pump::default(), Start::default(), Vec::new());
+    let mut init = stm_init();
+    init[3] = 2;
+    init[4..20].copy_from_slice(b"keyboard\0\0\0\0\0\0\0\0");
+    init.extend([0, 0, 3, 0, 0x05, 0x01, 0x09]);
+    f.inbound.borrow_mut().extend(packet(CHANNEL_REPORT, 0, 0, 0, &init));
+    f.inbound.borrow_mut().extend(packet(CHANNEL_REPORT, 0, 2, 0, &[1, 2, 3, 4]));
+    run(&f, &mut pump, &mut s, 0, &mut reports);
+    assert_eq!(reports, [(1, 2, vec![0x05, 0x01, 0x09]), (2, 2, vec![1, 2, 3, 4])]);
 }

@@ -1213,6 +1213,7 @@
    "src/arch/aarch64/apple/dchid_event_blocks.rs",
    "src/arch/aarch64/apple/dchid_frame.rs",
    "src/arch/aarch64/apple/dchid_pump.rs",
+   "src/arch/aarch64/apple/dchid_pump_route.rs",
    "src/arch/aarch64/apple/dchid_start.rs",
    "src/arch/aarch64/apple/dchid_start_cmd.rs",
    "src/arch/aarch64/apple/dchid_start_types.rs",

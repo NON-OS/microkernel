@@ -52,7 +52,7 @@ fuzz_target!(|data: &[u8]| {
             &ch,
             &mut s,
             now,
-            |iface, d| assert!((1..16).contains(&iface) && d.len() <= 0xfffc),
+            |_kind, iface, d| assert!((1..16).contains(&iface) && d.len() <= 0xfffc),
             |_| {},
         );
         if r.is_err() {

@@ -28,8 +28,8 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use super::dchid_event::{inbound, Inbound};
-use super::dchid_frame::{decode, rest_len, CHANNEL_CMD, HDR_LEN};
+use super::dchid_pump_route::route;
+use super::dchid_frame::{rest_len, HDR_LEN};
 use super::dchid_start::{Action, Start, StartError};
 use super::dockchannel::{Channel, ChannelRegs};
 
@@ -67,15 +67,18 @@ impl Default for Pump {
 
 impl Pump {
     /// One round at time `now`: commands out, bytes in, whole packets
-    /// handled. `report` takes each device report as (interface, bytes);
+    /// handled. `report` takes, as (kind, interface, bytes), each
+    /// the HID descriptor of the interface as its init event carries it
+    /// (`hid_relay::KIND_DESCRIPTOR`) and each device report
+    /// (`KIND_REPORT`);
     /// `action` each thing the start asks of the caller.
     pub fn step<R: ChannelRegs>(
         &mut self,
         ch: &Channel<R>,
         start: &mut Start,
         now: u64,
-        mut report: impl FnMut(u8, &[u8]),
-        mut action: impl FnMut(Action),
+        report: impl FnMut(u8, u8, &[u8]),
+        action: impl FnMut(Action),
     ) -> Result<(), StartError> {
         if self.tx_sent == self.tx_len {
             if start.waiting() && now.saturating_sub(self.sent_at) >= COMMAND_NS {
@@ -105,24 +108,10 @@ impl Pump {
         }
         let n = self.have;
         (self.have, self.want) = (0, HDR_LEN);
-        let Ok(p) = decode(&self.rx[..n]) else {
-            self.refused = self.refused.saturating_add(1);
-            return Ok(());
-        };
-        if p.channel == CHANNEL_CMD {
-            start.reply(p);
+        if route(&self.rx[..n], start, report, action)? {
             return Ok(());
         }
-        match inbound(p) {
-            Some(Inbound::Event(e)) => {
-                let raw = super::dchid_frame::sub_header(p.body).map_or(&[][..], |s| s.1);
-                if let Some(a) = start.event(e, raw)? {
-                    action(a);
-                }
-            }
-            Some(Inbound::Report { iface, data }) => report(iface, data),
-            None => {}
-        }
+        self.refused = self.refused.saturating_add(1);
         Ok(())
     }
 }

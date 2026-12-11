@@ -33,6 +33,7 @@ pub mod dchid_event;
 mod dchid_event_blocks;
 pub mod dchid_frame;
 pub mod dchid_pump;
+mod dchid_pump_route;
 pub mod dchid_start;
 mod dchid_start_cmd;
 pub mod dchid_start_types;
