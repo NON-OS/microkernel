@@ -7,7 +7,7 @@ pragma solidity 0.8.31;
 /// the proof bounty pay juries, keepers and claimants through this, so the
 /// shares and what is left always add back to the amount. The settlement
 /// keeps its own two lines: through this it would grow 16 bytes, and it has
-/// 1,782 left under EIP-170
+/// 1,790 left under EIP-170
 /// (testFuzz_anEvenSplitLosesAndMakesNothing).
 library EvenSplit {
     /// @dev `total` in `n` equal shares and what is left over, which is

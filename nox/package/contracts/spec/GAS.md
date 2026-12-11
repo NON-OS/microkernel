@@ -11,7 +11,7 @@ costs more than those of MockNox; a dash means the fork suite does not call it.
 Gas varies with state (a first write costs more than a later one), so
 the spread between min and max is real, not noise.
 
-No direct test call: 1 write function(s) and 36 views. A write function reached only from another
+No direct test call: 1 write function(s) and 29 views. A write function reached only from another
 contract is measured inside the row of its caller.
 
 ## NoxMachineBond
@@ -20,127 +20,127 @@ Deployment: 4,611,439 gas. Runtime code 20,446 bytes, 4,130 under the EIP-170 li
 
 | function | kind | calls | min | median | max | fork median |
 |---|---|---:|---:|---:|---:|---:|
-| `EXIT_DELAY()` | view | 0 | no direct test call | | | |
-| `WARMUP()` | view | 88 | 1,006 | 1,006 | 1,006 | 1,006 |
+| `EXIT_DELAY()` | view | 2 | 1,028 | 1,028 | 1,028 |, |
+| `WARMUP()` | view | 114 | 1,006 | 1,006 | 1,006 | 1,006 |
 | `accRewardPerBond()` | view | 0 | no direct test call | | | |
 | `attestedRelease(bytes32,uint32)` | view | 3 | 2,417 | 2,417 | 2,417 |, |
-| `cap()` | view | 3 | 2,493 | 2,493 | 2,493 | 493 |
+| `cap()` | view | 8 | 493 | 2,493 | 2,493 | 493 |
 | `claimRewards(bytes32)` | write | 1 | 76,194 | 76,194 | 76,194 |, |
 | `credit(address)` | view | 18 | 3,457 | 3,457 | 3,457 |, |
-| `drawWeight()` | view | 4,786 | 3,417 | 3,417 | 3,417 | 3,417 |
-| `eip712Domain()` | view | 1,113 | 2,046 | 2,046 | 2,046 | 2,046 |
+| `drawWeight()` | view | 13,256 | 3,417 | 3,417 | 3,417 | 3,417 |
+| `eip712Domain()` | view | 1,139 | 2,046 | 2,046 | 2,046 | 2,046 |
 | `enrolRoots(bytes32)` | view | 0 | no direct test call | | | |
-| `forfeit(bytes32[],uint256,address[])` | write | 3 | 29,239 | 29,286 | 215,177 |, |
-| `freeBond(bytes32)` | view | 23,845 | 5,507 | 5,507 | 5,507 | 5,507 |
-| `guardian()` | view | 0 |, |, |, | 521 |
-| `isActive(bytes32)` | view | 39,976 | 2,856 | 7,203 | 7,203 | 7,203 |
-| `isClient(address)` | view | 452 | 3,205 | 3,205 | 3,205 | 3,205 |
-| `jury()` | view | 226 | 191 | 191 | 191 | 191 |
-| `lock(bytes32,uint256)` | write | 5 | 25,217 | 34,231 | 55,971 |, |
-| `machineOf(bytes32)` | view | 5,009 | 14,494 | 18,494 | 18,494 | 14,494 |
-| `minBond()` | view | 3 | 2,977 | 2,977 | 2,977 | 977 |
-| `nox()` | view | 117 | 807 | 807 | 807 | 807 |
-| `operatorOf(bytes32)` | view | 84,652 | 3,053 | 3,053 | 3,053 | 3,053 |
-| `ownerOf(bytes32)` | view | 26,133 | 1,241 | 5,241 | 5,241 | 5,241 |
-| `pause()` | write | 4 | 22,055 | 45,289 | 45,289 |, |
-| `paused()` | view | 2 | 2,724 | 2,724 | 2,724 | 2,724 |
+| `forfeit(bytes32[],uint256,address[])` | write | 4 | 29,239 | 85,429 | 215,177 |, |
+| `freeBond(bytes32)` | view | 64,573 | 1,507 | 5,507 | 5,507 | 5,507 |
+| `guardian()` | view | 9 | 521 | 521 | 521 | 521 |
+| `isActive(bytes32)` | view | 81,081 | 1,203 | 5,203 | 7,203 | 7,203 |
+| `isClient(address)` | view | 657 | 1,205 | 3,205 | 3,205 | 3,205 |
+| `jury()` | view | 331 | 191 | 191 | 191 | 191 |
+| `lock(bytes32,uint256)` | write | 6 | 25,217 | 45,101 | 55,971 |, |
+| `machineOf(bytes32)` | view | 6,180 | 14,494 | 18,494 | 18,494 | 14,494 |
+| `minBond()` | view | 9 | 977 | 2,977 | 2,977 | 977 |
+| `nox()` | view | 180 | 807 | 807 | 807 | 807 |
+| `operatorOf(bytes32)` | view | 143,446 | 3,053 | 3,053 | 3,053 | 3,053 |
+| `ownerOf(bytes32)` | view | 43,083 | 1,241 | 5,241 | 5,241 | 5,241 |
+| `pause()` | write | 5 | 22,055 | 45,289 | 45,289 |, |
+| `paused()` | view | 10 | 2,724 | 2,724 | 2,724 | 2,724 |
 | `pendingRewards(bytes32)` | view | 1 | 9,956 | 9,956 | 9,956 |, |
 | `proveContradiction((bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | write | 3 | 39,791 | 152,343 | 154,673 |, |
 | `proveEquivocation((bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes,(bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | write | 3 | 45,219 | 45,582 | 168,547 |, |
-| `publishRelease(bytes32,bytes32,bytes32)` | write | 150 | 46,936 | 47,320 | 47,320 | 47,320 |
+| `publishRelease(bytes32,bytes32,bytes32)` | write | 201 | 46,936 | 47,320 | 47,320 | 47,320 |
 | `reattest(bytes32,bytes32,uint64,bytes,bytes32,bytes32)` | write | 1 | 81,795 | 81,795 | 81,795 |, |
 | `reattestBound(bytes32,bytes32,uint64,(bytes32,uint8,bool,uint32,uint32),bytes,bytes32,bytes32)` | write | 1 | 230,146 | 230,146 | 230,146 |, |
-| `register((bytes32,bytes32,bytes32,address,address,bytes32,uint64),bytes,bytes32,bytes32,bytes32[],uint256)` | write | 1,274 | 38,250 | 316,126 | 419,058 | 342,378 |
+| `register((bytes32,bytes32,bytes32,address,address,bytes32,uint64),bytes,bytes32,bytes32,bytes32[],uint256)` | write | 1,607 | 38,250 | 316,126 | 419,058 | 342,378 |
 | `registerBound((bytes32,bytes32,bytes32,address,address,bytes32,uint64),(bytes32,uint8,bool,uint32,uint32),bytes,bytes32,bytes32,bytes32[],uint256)` | write | 2 | 534,521 | 534,521 | 534,521 |, |
 | `releases(bytes32)` | view | 0 | no direct test call | | | |
-| `requestExit(bytes32)` | write | 4,059 | 26,362 | 26,530 | 160,256 | 160,256 |
-| `revokeRelease(bytes32)` | write | 4 | 29,112 | 29,112 | 29,112 |, |
-| `sample(uint256)` | view | 35,635 | 2,389 | 12,072 | 53,564 | 9,818 |
-| `seatLock()` | view | 28,268 | 2,677 | 2,677 | 2,677 | 2,677 |
-| `setCap(uint256)` | write | 1 | 21,753 | 21,753 | 21,753 |, |
-| `setEnrolRoot(bytes32,bool)` | write | 1,276 | 25,806 | 45,706 | 45,706 | 45,706 |
-| `setMinBond(uint256)` | write | 1 | 21,985 | 21,985 | 21,985 |, |
-| `settlement()` | view | 226 | 565 | 565 | 565 | 565 |
-| `slashFor(bytes32,address)` | write | 8 | 29,801 | 142,462 | 180,192 |, |
-| `timelock()` | view | 0 |, |, |, | 1,203 |
-| `topUpBond(bytes32,uint256)` | write | 4,024 | 31,648 | 31,696 | 104,602 |, |
+| `requestExit(bytes32)` | write | 4,181 | 26,362 | 26,530 | 158,256 | 160,256 |
+| `revokeRelease(bytes32)` | write | 5 | 29,112 | 29,112 | 29,112 |, |
+| `sample(uint256)` | view | 148,629 | 2,389 | 9,818 | 53,564 | 9,818 |
+| `seatLock()` | view | 37,950 | 2,677 | 2,677 | 2,677 | 2,677 |
+| `setCap(uint256)` | write | 2 | 21,753 | 24,807 | 27,862 |, |
+| `setEnrolRoot(bytes32,bool)` | write | 1,610 | 25,806 | 45,706 | 45,706 | 45,706 |
+| `setMinBond(uint256)` | write | 2 | 21,985 | 25,043 | 28,101 |, |
+| `settlement()` | view | 331 | 565 | 565 | 565 | 565 |
+| `slashFor(bytes32,address)` | write | 10 | 29,801 | 143,462 | 223,744 |, |
+| `timelock()` | view | 10 | 1,203 | 1,203 | 1,203 | 1,203 |
+| `topUpBond(bytes32,uint256)` | write | 4,112 | 31,532 | 31,696 | 104,602 |, |
 | `totalActiveBond()` | view | 4 | 2,735 | 2,735 | 2,735 |, |
 | `totalBonded()` | view | 10 | 2,581 | 2,581 | 2,581 |, |
 | `treasury()` | view | 0 | no direct test call | | | |
 | `undistributed()` | view | 0 | no direct test call | | | |
-| `unlock(bytes32,uint256)` | write | 2 | 25,483 | 27,554 | 29,625 |, |
-| `unpause()` | write | 4 | 21,530 | 22,005 | 22,481 |, |
-| `verifyStatement((bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | view | 1,103 | 5,819 | 5,819 | 5,819 | 5,819 |
-| `warm(bytes32)` | write | 1,035 | 27,257 | 151,709 | 521,367 | 151,709 |
-| `warmAt(bytes32)` | view | 739 | 2,378 | 2,378 | 2,378 |, |
-| `warming(bytes32)` | view | 4,110 | 2,492 | 2,492 | 2,492 |, |
-| `withdrawBond(bytes32)` | write | 6 | 26,968 | 42,984 | 61,674 | 61,674 |
-| `withdrawCredit(address)` | write | 4 | 27,126 | 41,853 | 94,464 | 72,928 |
+| `unlock(bytes32,uint256)` | write | 3 | 25,483 | 29,581 | 29,625 |, |
+| `unpause()` | write | 5 | 21,530 | 22,481 | 22,481 |, |
+| `verifyStatement((bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | view | 1,124 | 5,819 | 5,819 | 5,819 | 5,819 |
+| `warm(bytes32)` | write | 1,320 | 27,257 | 151,709 | 521,367 | 151,709 |
+| `warmAt(bytes32)` | view | 731 | 2,378 | 2,378 | 2,378 |, |
+| `warming(bytes32)` | view | 4,220 | 2,492 | 2,492 | 2,492 |, |
+| `withdrawBond(bytes32)` | write | 7 | 26,968 | 56,874 | 61,674 | 61,674 |
+| `withdrawCredit(address)` | write | 5,629 | 27,126 | 29,548 | 94,464 | 64,378 |
 
 ## NoxWorkSettlement
 
-Deployment: 5,097,367 gas. Runtime code 22,794 bytes, 1,782 under the EIP-170 limit of 24,576.
+Deployment: 5,095,601 gas. Runtime code 22,786 bytes, 1,790 under the EIP-170 limit of 24,576.
 
 | function | kind | calls | min | median | max | fork median |
 |---|---|---:|---:|---:|---:|---:|
 | `DELIVERY_WINDOW()` | view | 0 | no direct test call | | | |
-| `EPOCH()` | view | 0 | no direct test call | | | |
-| `GRACE()` | view | 0 | no direct test call | | | |
+| `EPOCH()` | view | 1 | 1,019 | 1,019 | 1,019 |, |
+| `GRACE()` | view | 2 | 268 | 268 | 268 |, |
 | `bond()` | view | 0 | no direct test call | | | |
-| `bountyOf(bytes32)` | view | 10,656 | 32,800 | 32,800 | 32,800 |, |
-| `buy(bytes32,uint256)` | write | 7,805 | 29,191 | 209,948 | 365,810 | 389,718 |
-| `buyEscrowed(bytes32,uint256)` | write | 7,219 | 151,545 | 151,857 | 203,157 | 229,027 |
-| `cap()` | view | 4 | 2,569 | 2,569 | 2,569 | 569 |
-| `challengeScore(bytes32)` | write | 2 | 332,281 | 332,281 | 332,281 |, |
-| `channelOf(bytes32)` | view | 5,424 | 16,008 | 16,008 | 16,008 |, |
-| `claimBounty(bytes32,(bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | write | 9 | 32,562 | 119,742 | 121,995 | 119,682 |
-| `claimPool(uint8,uint64,address)` | write | 2,062 | 28,648 | 86,780 | 95,336 |, |
-| `close(bytes32)` | write | 60 | 33,800 | 89,302 | 89,314 | 84,514 |
-| `closed(bytes32)` | view | 11,049 | 2,746 | 2,746 | 2,746 |, |
-| `collect(bytes32)` | write | 292 | 24,495 | 92,494 | 177,994 |, |
-| `confirm(bytes32)` | write | 1,902 | 87,959 | 92,771 | 235,401 |, |
-| `contest(bytes32)` | write | 536 | 274,014 | 274,014 | 274,014 | 300,184 |
-| `credit(address)` | view | 6,694 | 3,584 | 3,584 | 3,584 | 3,584 |
-| `delist(bytes32)` | write | 1 | 36,888 | 36,888 | 36,888 |, |
-| `deposited(bytes32)` | view | 5,432 | 2,508 | 2,508 | 2,508 | 2,508 |
-| `eip712Domain()` | view | 5,429 | 2,093 | 2,093 | 2,093 | 2,093 |
-| `epochNow()` | view | 1 | 530 | 530 | 530 |, |
-| `expiryOf(bytes32)` | view | 16,430 | 2,774 | 2,774 | 2,774 |, |
-| `feeBps()` | view | 518 | 2,514 | 2,514 | 2,514 | 514 |
+| `bountyOf(bytes32)` | view | 7,639 | 32,800 | 32,800 | 32,800 |, |
+| `buy(bytes32,uint256)` | write | 5,543 | 29,191 | 226,784 | 365,810 | 389,718 |
+| `buyEscrowed(bytes32,uint256)` | write | 9,838 | 41,002 | 151,857 | 205,107 | 229,027 |
+| `cap()` | view | 8 | 569 | 2,569 | 2,569 | 569 |
+| `challengeScore(bytes32)` | write | 3 | 298,081 | 332,281 | 332,281 |, |
+| `channelOf(bytes32)` | view | 2,966 | 16,008 | 16,008 | 16,008 |, |
+| `claimBounty(bytes32,(bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | write | 14 | 32,562 | 119,880 | 122,259 | 119,682 |
+| `claimPool(uint8,uint64,address)` | write | 2,064 | 28,459 | 86,780 | 95,336 |, |
+| `close(bytes32)` | write | 1,006 | 29,440 | 89,302 | 89,314 | 84,514 |
+| `closed(bytes32)` | view | 9,113 | 2,746 | 2,746 | 2,746 |, |
+| `collect(bytes32)` | write | 626 | 24,495 | 126,694 | 229,294 |, |
+| `confirm(bytes32)` | write | 1,167 | 24,712 | 126,971 | 235,401 |, |
+| `contest(bytes32)` | write | 4,480 | 31,331 | 274,014 | 276,276 | 300,184 |
+| `credit(address)` | view | 5,514 | 3,584 | 3,584 | 3,584 | 3,584 |
+| `delist(bytes32)` | write | 2 | 36,888 | 38,799 | 40,710 |, |
+| `deposited(bytes32)` | view | 2,970 | 2,508 | 2,508 | 2,508 | 2,508 |
+| `eip712Domain()` | view | 2,972 | 2,093 | 2,093 | 2,093 | 2,093 |
+| `epochNow()` | view | 3 | 530 | 530 | 530 |, |
+| `expiryOf(bytes32)` | view | 10,888 | 2,774 | 2,774 | 2,774 |, |
+| `feeBps()` | view | 523 | 514 | 2,514 | 2,514 | 514 |
 | `genesis()` | view | 0 | no direct test call | | | |
-| `guardian()` | view | 0 |, |, |, | 619 |
-| `held()` | view | 274 | 3,144 | 3,144 | 3,144 | 3,144 |
-| `jury()` | view | 113 | 201 | 201 | 201 | 201 |
-| `juryFee()` | view | 4 | 3,188 | 3,188 | 3,188 | 1,188 |
-| `lapseBounty(bytes32)` | write | 1,225 | 53,560 | 70,672 | 138,249 |, |
-| `list((uint8,uint8,bytes32,uint256,address,bytes32,bytes32,uint256,bytes32),(bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | write | 1,096 | 70,304 | 280,453 | 280,777 | 277,605 |
+| `guardian()` | view | 8 | 619 | 619 | 619 | 619 |
+| `held()` | view | 278 | 3,144 | 3,144 | 3,144 | 3,144 |
+| `jury()` | view | 171 | 0 | 201 | 201 | 201 |
+| `juryFee()` | view | 8 | 1,188 | 3,188 | 3,188 | 1,188 |
+| `lapseBounty(bytes32)` | write | 1,735 | 53,560 | 70,672 | 138,249 |, |
+| `list((uint8,uint8,bytes32,uint256,address,bytes32,bytes32,uint256,bytes32),(bytes32,uint8,bytes32,uint64,bytes32,bytes32,uint32),bytes)` | write | 1,117 | 36,670 | 280,453 | 297,889 | 277,605 |
 | `listingOf(bytes32)` | view | 2 | 23,839 | 23,839 | 23,839 |, |
 | `nox()` | view | 0 | no direct test call | | | |
 | `onVerdict(bytes32,uint256,bool,address[])` | write | 0 | no direct test call | | | |
-| `open(address,bytes32,uint256,uint64,address)` | write | 6,627 | 30,930 | 201,843 | 233,399 | 265,079 |
+| `open(address,bytes32,uint256,uint64,address)` | write | 5,527 | 30,774 | 201,843 | 233,399 | 265,079 |
 | `openNonce(address)` | view | 1 | 3,407 | 3,407 | 3,407 |, |
-| `openVault(bytes32,bytes32,bytes32)` | write | 4 | 33,408 | 143,685 | 276,093 | 250,867 |
-| `orderOf(bytes32)` | view | 6,485 | 8,310 | 8,310 | 8,310 |, |
-| `pause()` | write | 3 | 22,095 | 28,233 | 28,233 |, |
-| `paused()` | view | 2 | 2,870 | 2,870 | 2,870 | 870 |
+| `openVault(bytes32,bytes32,bytes32)` | write | 6 | 33,408 | 263,810 | 276,093 | 250,867 |
+| `orderOf(bytes32)` | view | 4,812 | 8,310 | 8,310 | 8,310 |, |
+| `pause()` | write | 4 | 22,095 | 28,233 | 28,233 |, |
+| `paused()` | view | 10 | 870 | 2,870 | 2,870 | 870 |
 | `poolClaimed(uint64,uint8,address)` | view | 0 | no direct test call | | | |
 | `poolPot(uint64,uint8)` | view | 259 | 3,096 | 3,096 | 3,096 |, |
 | `poolShare(uint8,uint64,address)` | view | 0 | no direct test call | | | |
 | `poolWeight(uint64,uint8)` | view | 0 | no direct test call | | | |
-| `pooled()` | view | 273 | 3,342 | 3,342 | 3,342 | 3,342 |
-| `post(bytes32,uint256,uint64,uint64)` | write | 6,618 | 203,174 | 203,294 | 254,594 | 280,728 |
-| `setCap(uint256)` | write | 5 | 21,926 | 22,440 | 27,960 |, |
-| `setFeeBps(uint16)` | write | 519 | 21,480 | 21,540 | 27,520 |, |
-| `setJuryFee(uint256)` | write | 4 | 21,924 | 21,996 | 28,019 |, |
-| `settle((bytes32,address,address,bytes32,bytes32,uint256,uint64,uint64,bytes32)[],bytes[])` | write | 5,431 | 36,200 | 124,615 | 261,895 | 263,182 |
-| `settled(bytes32)` | view | 7 | 3,546 | 3,546 | 3,546 | 3,546 |
-| `timelock()` | view | 0 |, |, |, | 1,304 |
-| `topUp(bytes32,uint256)` | write | 2 | 36,779 | 52,146 | 67,513 |, |
-| `totalCredit()` | view | 273 | 3,166 | 3,166 | 3,166 | 3,166 |
+| `pooled()` | view | 276 | 3,342 | 3,342 | 3,342 | 3,342 |
+| `post(bytes32,uint256,uint64,uint64)` | write | 5,524 | 30,413 | 220,286 | 254,594 | 280,728 |
+| `setCap(uint256)` | write | 6 | 21,926 | 25,194 | 27,972 |, |
+| `setFeeBps(uint16)` | write | 520 | 21,480 | 21,540 | 27,520 |, |
+| `setJuryFee(uint256)` | write | 5 | 21,924 | 21,996 | 28,031 |, |
+| `settle((bytes32,address,address,bytes32,bytes32,uint256,uint64,uint64,bytes32)[],bytes[])` | write | 2,974 | 36,200 | 141,769 | 261,895 | 263,182 |
+| `settled(bytes32)` | view | 3 | 3,546 | 3,546 | 3,546 | 3,546 |
+| `timelock()` | view | 8 | 1,304 | 1,304 | 1,304 | 1,304 |
+| `topUp(bytes32,uint256)` | write | 5 | 32,463 | 43,453 | 67,513 |, |
+| `totalCredit()` | view | 276 | 3,166 | 3,166 | 3,166 | 3,166 |
 | `treasury()` | view | 0 | no direct test call | | | |
-| `unpause()` | write | 3 | 21,631 | 21,631 | 27,382 |, |
+| `unpause()` | write | 4 | 21,631 | 24,506 | 27,382 |, |
 | `weightOf(uint64,uint8,address)` | view | 2 | 3,801 | 3,801 | 3,801 |, |
-| `withdrawCredit(address)` | write | 1,607 | 29,708 | 47,384 | 99,908 | 86,763 |
+| `withdrawCredit(address)` | write | 7,096 | 29,708 | 29,708 | 99,908 | 86,763 |
 
 ## NoxJury
 
@@ -148,27 +148,27 @@ Deployment: 2,541,631 gas. Runtime code 11,157 bytes, 13,419 under the EIP-170 l
 
 | function | kind | calls | min | median | max | fork median |
 |---|---|---:|---:|---:|---:|---:|
-| `APPEAL_SEATS()` | view | 8 | 356 | 356 | 356 | 356 |
+| `APPEAL_SEATS()` | view | 16 | 356 | 356 | 356 | 356 |
 | `APPEAL_WINDOW()` | view | 0 | no direct test call | | | |
-| `appeal(bytes32)` | write | 149 | 24,372 | 380,943 | 435,978 | 411,983 |
+| `appeal(bytes32)` | write | 1,391 | 24,372 | 387,424 | 484,532 | 411,983 |
 | `appealOf(bytes32)` | view | 2 | 2,318 | 2,318 | 2,318 |, |
 | `bond()` | view | 0 |, |, |, | 311 |
 | `clientOf(bytes32)` | view | 1 | 2,703 | 2,703 | 2,703 |, |
-| `commitVote(bytes32,bytes32,bytes32)` | write | 11,259 | 58,173 | 62,907 | 67,641 | 62,913 |
-| `credit(address)` | view | 4 | 2,775 | 2,775 | 2,775 |, |
-| `decisionOf(bytes32)` | view | 4,232 | 11,953 | 11,953 | 23,489 | 23,489 |
-| `draw(bytes32)` | write | 4,771 | 24,317 | 495,833 | 822,547 | 543,283 |
-| `finalize(bytes32)` | write | 1,813 | 24,211 | 649,229 | 1,041,814 | 627,125 |
-| `held()` | view | 262 | 2,550 | 2,550 | 2,550 |, |
-| `isClient(address)` | view | 226 | 2,604 | 2,604 | 2,604 | 2,604 |
-| `nox()` | view | 0 |, |, |, | 355 |
+| `commitVote(bytes32,bytes32,bytes32)` | write | 25,645 | 36,429 | 62,907 | 67,641 | 62,919 |
+| `credit(address)` | view | 7 | 2,775 | 2,775 | 2,775 | 2,775 |
+| `decisionOf(bytes32)` | view | 10,813 | 11,953 | 11,953 | 23,489 | 23,489 |
+| `draw(bytes32)` | write | 13,242 | 24,111 | 494,195 | 1,858,040 | 543,283 |
+| `finalize(bytes32)` | write | 2,018 | 24,211 | 672,492 | 926,472 | 602,230 |
+| `held()` | view | 265 | 2,550 | 2,550 | 2,550 |, |
+| `isClient(address)` | view | 338 | 604 | 2,604 | 2,604 | 2,604 |
+| `nox()` | view | 6 | 355 | 355 | 355 | 355 |
 | `open(uint8,bytes32,bytes32[])` | write | 2 | 24,610 | 25,650 | 26,690 |, |
-| `panelOf(bytes32)` | view | 12,811 | 48,041 | 48,041 | 64,000 | 48,041 |
-| `resolve(bytes32)` | write | 4,247 | 143,945 | 353,877 | 1,186,128 | 284,976 |
-| `revealVote(bytes32,bytes32,uint256,bytes32)` | write | 11,260 | 31,460 | 53,110 | 73,034 | 58,350 |
-| `settlement()` | view | 0 |, |, |, | 223 |
-| `totalCredit()` | view | 262 | 2,572 | 2,572 | 2,572 |, |
-| `withdrawCredit(address)` | write | 9,506 | 23,978 | 23,978 | 51,484 | 55,637 |
+| `panelOf(bytes32)` | view | 34,358 | 48,041 | 48,041 | 68,560 | 48,041 |
+| `resolve(bytes32)` | write | 12,008 | 143,933 | 383,701 | 1,359,297 | 284,976 |
+| `revealVote(bytes32,bytes32,uint256,bytes32)` | write | 25,644 | 31,460 | 53,110 | 73,034 | 58,350 |
+| `settlement()` | view | 10 | 223 | 223 | 223 | 223 |
+| `totalCredit()` | view | 265 | 2,572 | 2,572 | 2,572 |, |
+| `withdrawCredit(address)` | write | 28,949 | 23,978 | 23,978 | 72,513 | 48,368 |
 
 ## NoxReleaseRegistry
 
@@ -178,35 +178,35 @@ Deployment: 1,836,507 gas. Runtime code 7,835 bytes, 16,741 under the EIP-170 li
 |---|---|---:|---:|---:|---:|---:|
 | `MAX_ATTESTERS()` | view | 0 | no direct test call | | | |
 | `QUORUM()` | view | 0 | no direct test call | | | |
-| `SUBJECT_RELEASE()` | view | 0 | no direct test call | | | |
-| `WINDOW()` | view | 0 | no direct test call | | | |
+| `SUBJECT_RELEASE()` | view | 2 | 788 | 788 | 788 |, |
+| `WINDOW()` | view | 1 | 612 | 612 | 612 |, |
 | `anchorOf(bytes32)` | view | 1 | 11,793 | 11,793 | 11,793 |, |
-| `attest(bytes32,bytes32,bytes32)` | write | 13,228 | 25,260 | 43,553 | 279,142 |, |
+| `attest(bytes32,bytes32,bytes32)` | write | 13,891 | 25,260 | 177,552 | 279,142 | 177,540 |
 | `attestationOf(bytes32,bytes32)` | view | 0 | no direct test call | | | |
 | `bond()` | view | 0 | no direct test call | | | |
-| `challenge(bytes32,bytes32)` | write | 13,357 | 24,912 | 32,573 | 456,809 |, |
-| `claimOf(bytes32)` | view | 7 | 18,751 | 18,751 | 23,293 |, |
+| `challenge(bytes32,bytes32)` | write | 13,193 | 24,912 | 32,573 | 432,446 | 385,551 |
+| `claimOf(bytes32)` | view | 7 | 21,022 | 23,293 | 25,564 | 23,293 |
 | `claimOfJury(bytes32)` | view | 0 | no direct test call | | | |
-| `credit(address)` | view | 10 | 3,001 | 3,001 | 3,001 |, |
-| `guardian()` | view | 0 |, |, |, | 344 |
-| `held()` | view | 9 | 2,671 | 2,671 | 2,671 |, |
-| `jury()` | view | 0 |, |, |, | 190 |
+| `credit(address)` | view | 12 | 3,001 | 3,001 | 3,001 |, |
+| `guardian()` | view | 8 | 344 | 344 | 344 | 344 |
+| `held()` | view | 10 | 2,671 | 2,671 | 2,671 | 2,671 |
+| `jury()` | view | 10 | 190 | 190 | 190 | 190 |
 | `juryFee()` | view | 1 | 2,737 | 2,737 | 2,737 |, |
 | `nox()` | view | 0 | no direct test call | | | |
-| `onVerdict(bytes32,uint256,bool,address[])` | write | 1 | 27,659 | 27,659 | 27,659 |, |
-| `pause()` | write | 3 | 21,666 | 44,904 | 44,904 |, |
-| `paused()` | view | 2 | 2,459 | 2,459 | 2,459 | 2,459 |
-| `publish(bytes32,bytes32,bytes32)` | write | 21 | 24,602 | 138,751 | 138,751 |, |
-| `releaseLock(bytes32,bytes32)` | write | 13,057 | 30,185 | 30,209 | 70,906 |, |
+| `onVerdict(bytes32,uint256,bool,address[])` | write | 2 | 27,659 | 28,947 | 30,235 |, |
+| `pause()` | write | 4 | 21,666 | 44,904 | 44,904 |, |
+| `paused()` | view | 10 | 2,459 | 2,459 | 2,459 | 2,459 |
+| `publish(bytes32,bytes32,bytes32)` | write | 28 | 24,602 | 138,751 | 138,763 | 138,763 |
+| `releaseLock(bytes32,bytes32)` | write | 13,922 | 30,185 | 30,209 | 70,906 |, |
 | `reproduced(bytes32,bytes32)` | view | 5 | 2,718 | 7,079 | 7,079 |, |
-| `setFees(uint256,uint256)` | write | 2 | 22,160 | 27,582 | 33,005 |, |
-| `stake()` | view | 1 | 2,360 | 2,360 | 2,360 | 360 |
-| `timelock()` | view | 0 |, |, |, | 743 |
-| `totalCredit()` | view | 6 | 2,693 | 2,693 | 2,693 |, |
+| `setFees(uint256,uint256)` | write | 3 | 22,160 | 33,005 | 33,005 |, |
+| `stake()` | view | 4 | 360 | 2,360 | 2,360 | 360 |
+| `timelock()` | view | 8 | 743 | 743 | 743 | 743 |
+| `totalCredit()` | view | 7 | 2,693 | 2,693 | 2,693 | 2,693 |
 | `treasury()` | view | 0 | no direct test call | | | |
-| `unpause()` | write | 3 | 21,378 | 21,378 | 22,329 |, |
+| `unpause()` | write | 4 | 21,378 | 21,853 | 22,329 |, |
 | `windowEnd(bytes32)` | view | 0 | no direct test call | | | |
-| `withdrawCredit(address)` | write | 13,174 | 29,252 | 29,264 | 63,967 |, |
+| `withdrawCredit(address)` | write | 13,459 | 29,252 | 29,264 | 81,848 | 69,158 |
 
 ## NoxProofBounty
 
@@ -217,33 +217,33 @@ Deployment: 2,457,502 gas. Runtime code 10,822 bytes, 13,754 under the EIP-170 l
 | `MAX_CLAIMS()` | view | 0 | no direct test call | | | |
 | `MIN_REVEAL()` | view | 0 | no direct test call | | | |
 | `SEAL_FAILED_BIT()` | view | 0 | no direct test call | | | |
-| `SUBJECT_PROOF()` | view | 0 | no direct test call | | | |
+| `SUBJECT_PROOF()` | view | 1 | 290 | 290 | 290 |, |
 | `WRAP_LEN()` | view | 1 | 334 | 334 | 334 |, |
 | `bond()` | view | 0 | no direct test call | | | |
-| `bountyOf(bytes32)` | view | 10 | 74,049 | 74,049 | 74,049 |, |
+| `bountyOf(bytes32)` | view | 17 | 74,049 | 74,049 | 74,049 |, |
 | `bountyOfJury(bytes32)` | view | 0 | no direct test call | | | |
-| `commit(bytes32,bytes32,bytes32)` | write | 8,373 | 25,598 | 108,394 | 141,181 |, |
-| `credit(address)` | view | 18 | 3,032 | 3,032 | 3,032 |, |
-| `guardian()` | view | 0 |, |, |, | 377 |
-| `held()` | view | 17 | 2,767 | 2,767 | 2,767 |, |
-| `judge(bytes32)` | write | 8,546 | 29,838 | 29,838 | 272,205 |, |
-| `jury()` | view | 0 |, |, |, | 201 |
-| `juryFee()` | view | 1 | 2,811 | 2,811 | 2,811 | 811 |
+| `commit(bytes32,bytes32,bytes32)` | write | 8,441 | 25,598 | 110,635 | 141,181 | 125,482 |
+| `credit(address)` | view | 20 | 3,032 | 3,032 | 3,032 |, |
+| `guardian()` | view | 8 | 377 | 377 | 377 | 377 |
+| `held()` | view | 18 | 2,767 | 2,767 | 2,767 | 2,767 |
+| `judge(bytes32)` | write | 8,456 | 29,838 | 29,838 | 247,657 | 198,561 |
+| `jury()` | view | 10 | 201 | 201 | 201 | 201 |
+| `juryFee()` | view | 4 | 811 | 2,811 | 2,811 | 811 |
 | `nox()` | view | 0 | no direct test call | | | |
-| `onVerdict(bytes32,uint256,bool,address[])` | write | 1 | 27,725 | 27,725 | 27,725 |, |
-| `pause()` | write | 3 | 21,760 | 44,994 | 44,994 |, |
-| `paused()` | view | 2 | 2,536 | 2,536 | 2,536 | 2,536 |
-| `post(bytes32,uint256,uint64,uint64)` | write | 4,600 | 24,799 | 203,195 | 254,567 |, |
-| `postNonce(address)` | view | 11 | 2,856 | 2,856 | 2,856 |, |
-| `postSealed(bytes32,uint256,uint64,uint64)` | write | 4,831 | 223,119 | 223,167 | 274,539 |, |
-| `reveal(bytes32,bytes32,bytes32,bytes32)` | write | 8,388 | 25,607 | 26,280 | 69,230 |, |
-| `seal(bytes32,bytes32,bytes[5])` | write | 11 | 32,490 | 106,701 | 159,640 |, |
-| `sealKey(bytes32)` | view | 0 | no direct test call | | | |
+| `onVerdict(bytes32,uint256,bool,address[])` | write | 2 | 27,725 | 29,012 | 30,300 |, |
+| `pause()` | write | 5 | 21,760 | 44,994 | 44,994 |, |
+| `paused()` | view | 10 | 2,536 | 2,536 | 2,536 | 2,536 |
+| `post(bytes32,uint256,uint64,uint64)` | write | 4,748 | 24,799 | 203,207 | 256,805 |, |
+| `postNonce(address)` | view | 12 | 2,856 | 2,856 | 2,856 |, |
+| `postSealed(bytes32,uint256,uint64,uint64)` | write | 4,599 | 223,119 | 223,179 | 274,539 | 300,685 |
+| `reveal(bytes32,bytes32,bytes32,bytes32)` | write | 8,480 | 25,607 | 26,280 | 71,609 | 64,136 |
+| `seal(bytes32,bytes32,bytes[5])` | write | 11 | 32,490 | 106,701 | 159,640 | 140,397 |
+| `sealKey(bytes32)` | view | 5 | 2,436 | 2,436 | 2,436 |, |
 | `sealOf(bytes32)` | view | 1 | 2,414 | 2,414 | 2,414 |, |
-| `setJuryFee(uint256)` | write | 2 | 21,684 | 24,695 | 27,706 |, |
-| `setSealKey(bytes32,bytes32)` | write | 100 | 28,008 | 51,932 | 51,932 |, |
-| `timelock()` | view | 0 |, |, |, | 817 |
-| `totalCredit()` | view | 12 | 2,789 | 2,789 | 2,789 |, |
+| `setJuryFee(uint256)` | write | 3 | 21,684 | 27,706 | 27,706 |, |
+| `setSealKey(bytes32,bytes32)` | write | 101 | 28,008 | 51,932 | 51,932 | 51,932 |
+| `timelock()` | view | 8 | 817 | 817 | 817 | 817 |
+| `totalCredit()` | view | 13 | 2,789 | 2,789 | 2,789 | 2,789 |
 | `treasury()` | view | 0 | no direct test call | | | |
-| `unpause()` | write | 2 | 21,411 | 21,886 | 22,362 |, |
-| `withdrawCredit(address)` | write | 9,585 | 29,290 | 29,302 | 64,005 |, |
+| `unpause()` | write | 3 | 21,411 | 22,362 | 22,362 |, |
+| `withdrawCredit(address)` | write | 9,191 | 29,290 | 29,302 | 77,142 | 86,296 |

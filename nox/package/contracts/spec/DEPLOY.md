@@ -94,8 +94,8 @@ What that chain must have, and what happens when it does not:
   `NONOS_NOX_MAINNET_V3_1`, or the script refuses. A chain without it needs
   NOX deployed or bridged there first, and the Safe of that token.
 - **The Safe and a TimelockController** on that chain, set up as step 1.
-- **Room for the deployment:** 16,544,446 gas for the five contracts; the
-  settlement alone is 5,097,367, so a chain whose block gas limit is below
+- **Room for the deployment:** 16,542,680 gas for the five contracts; the
+  settlement alone is 5,095,601, so a chain whose block gas limit is below
   that cannot take it in one transaction.
 - **Blocks with a timestamp and a recent block hash**, as every Ethereum
   chain gives: the seed of the jury is a block hash fixed five blocks ahead, and
@@ -121,5 +121,5 @@ the sender at nonce 6. The same `deploy()` is tested both ways:
   by name: `test_eachDifferentValueIsNamed` and
   `test_aPausedContractIsRefusedAtBirth` (`test/deploy/DeployVerify.t.sol`).
 
-Deployment costs 16,544,446 gas for the five contracts (spec/GAS.md:
-4,611,439 + 5,097,367 + 2,541,631 + 1,836,507 + 2,457,502).
+Deployment costs 16,542,680 gas for the five contracts (spec/GAS.md:
+4,611,439 + 5,095,601 + 2,541,631 + 1,836,507 + 2,457,502).
