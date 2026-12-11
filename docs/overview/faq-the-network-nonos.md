@@ -30,8 +30,9 @@ The `qemu` [build profile](glossary-boot-root-record.md#build-profile) is the de
 machines. It carries 11 of the 18 driver capsules and leaves out the Wi-Fi
 drivers, the Intel and Realtek Ethernet drivers and the I2C drivers. From a
 checkout with Nix, the `Makefile` builds a development image, by default the
-development twin of the `qemu` profile, and boots it under QEMU with a software
-TPM attached:
+development twin of the `qemu` profile with the City and the Tide engine added
+(`BARE=1` leaves them out), and boots it under QEMU with a software TPM
+attached:
 
 ```sh
 make dev-image
