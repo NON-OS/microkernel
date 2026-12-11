@@ -26,7 +26,6 @@
 //! run of products is one assembly block between SMSTART and SMSTOP. Linux
 //! saves the streaming state; the host declares the class from its hwcaps.
 
-use super::batch::{ActRow, BatchKind};
 use super::tiles::TILE_ROWS;
 use core::arch::asm;
 
@@ -105,23 +104,4 @@ pub(super) unsafe fn sums(
             options(nostack),
         )
     };
-}
-
-/// Sixteen rows of `kind` against the packed batch; `Kernels::rows16`
-/// checked the lengths and the kind.
-pub(super) fn rows16(
-    kind: BatchKind,
-    w: &[u8],
-    row_bytes: usize,
-    acts: &[ActRow],
-    packed: &[i8],
-    out: &mut [f32],
-) {
-    use super::{arm_sme_k, arm_sme_rows};
-    match kind {
-        BatchKind::Q8_0 => arm_sme_rows::q8_0(w, row_bytes, acts, packed, out),
-        BatchKind::Q4K => arm_sme_k::q4_k(w, row_bytes, acts, packed, out),
-        BatchKind::Q6K => arm_sme_k::q6_k(w, row_bytes, acts, packed, out),
-        BatchKind::Q5_0 => {}
-    }
 }

@@ -14,14 +14,29 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The table of the SME class: the dot-product kernels for rows one at a time,
-//! the outer products of the streaming unit for sixteen rows (`arm_sme`).
+//! the outer products of the streaming unit for sixteen rows (`arm_sme`),
+//! each format folded by `arm_sme_rows` and `arm_sme_k`. The table
+//! expansion brings `ActRow` and `BatchKind` into scope.
 
 use super::arm_dot::dot;
 
-super::arm_table::arm_table!(
-    SME,
-    tide_abi::CpuClass::ArmSme,
-    "neon,dotprod",
-    dot,
-    Some(super::arm_sme::rows16)
-);
+super::arm_table::arm_table!(SME, tide_abi::CpuClass::ArmSme, "neon,dotprod", dot, Some(rows16));
+
+/// Sixteen rows of `kind` against the packed batch; `Kernels::rows16`
+/// checked the lengths and the kind.
+fn rows16(
+    kind: BatchKind,
+    w: &[u8],
+    row_bytes: usize,
+    acts: &[ActRow],
+    packed: &[i8],
+    out: &mut [f32],
+) {
+    use super::{arm_sme_k, arm_sme_rows};
+    match kind {
+        BatchKind::Q8_0 => arm_sme_rows::q8_0(w, row_bytes, acts, packed, out),
+        BatchKind::Q4K => arm_sme_k::q4_k(w, row_bytes, acts, packed, out),
+        BatchKind::Q6K => arm_sme_k::q6_k(w, row_bytes, acts, packed, out),
+        BatchKind::Q5_0 => {}
+    }
+}
