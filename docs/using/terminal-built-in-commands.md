@@ -2,7 +2,7 @@
 
 The second part of [Terminal](terminal.md).
 
-`help` lists the commands in groups, and `help <command>` shows the usage of one command. These are the 70 commands it documents, grouped here much as `help` groups them.
+`help` lists the commands in groups, and `help <command>` shows the usage of one command. The tables group built-in commands by task.
 
 | Files | What it does |
 |---|---|
@@ -33,6 +33,8 @@ The second part of [Terminal](terminal.md).
 | `nl` | Number the lines. |
 | `tac` | Reverse the order of the lines. |
 | `rev` | Reverse the characters in each line. |
+| `hex <text...>`, `hex -d <hex...>` | Join text arguments with single spaces and print their bytes as lowercase hex. With `-d`, decode hex to bytes, ignoring ASCII whitespace. An odd digit count or a non-hex byte fails. |
+| `b64 <text...>`, `b64 -d <base64>` | Join text arguments with single spaces and encode their bytes as Base64. With `-d`, decode Base64 to bytes. Invalid input fails. |
 
 | System and identity | What it does |
 |---|---|
@@ -50,6 +52,7 @@ The second part of [Terminal](terminal.md).
 | `bench` | Cycle costs of the kernel primitives, as percentiles. |
 | `whoami`, `id` | Your name, then this capsule and who the kernel says signed it. |
 | `date` | The real-time clock, as year-month-day hour:minute:second UTC. |
+| `rand [count]` | Draw bytes from the kernel and print lowercase hex. The default is 16 bytes. Counts from 1 to 256 are accepted. A bad count or a refused draw fails. |
 | `uptime` | How long the system has run, from the monotonic clock. |
 | `latency` | How long the last keys typed in this tab took to reach the screen, from the arrival of the key to the frame it changed being painted: the middle, the 95th percentile and the worst, in milliseconds, over up to 64 keys. A key that changes only the line repaints the input row alone. |
 
@@ -83,6 +86,7 @@ The second part of [Terminal](terminal.md).
 | `theme [name]` | Switch the terminal colours, or list them. |
 | `clear` | Empty the scrollback. |
 | `help [command]` | The grouped list, or one command in detail. |
+| `man <command>` | Print the same built-in command page as `help <command>`, with usage and any examples. A missing or unknown name fails. |
 | `exit` | Close this terminal. `quit` is the same. |
 
 The shell also answers to names `help` does not list: `dir` (`ls`), `del` (`rm`), `caps` (`capsules`), `svc` (`service`), `host` (`nslookup`), `ip` (`ifconfig`), `bat` (`battery`), `profile` (`theme`), `commands` (`help`), and the nox names `where`, `in`, `read`, `copy`, `mk` and `move`. It also has `write <file> <text>`, `keep <path>` (see [Files](files.md)), `basename`, `dirname`, `apps`, `display`, `motd`, `neofetch`, and `pull` and `push`, which copy a file from or to a host over plain TCP.
