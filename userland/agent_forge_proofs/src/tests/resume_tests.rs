@@ -29,7 +29,6 @@ use agent_forge::forge::{resume_project, run_project, Config, ForgeError, Order,
 use agent_forge::purse::HostKeyring;
 use agent_forge::tree::Tree;
 use agent_graph::event::{Event, Why};
-use agent_graph::Unit;
 
 use crate::nevl_read::read;
 use crate::project::{config, log, script, BAD, GOOD, KEY, PROMPT, SEALED, TEST};
@@ -37,9 +36,9 @@ use crate::scratch::Scratch;
 use crate::script::Script;
 
 /// An engine that stops the forge dead at its `left`th question.
-struct Crash<'a> {
-    inner: &'a mut Script,
-    left: usize,
+pub(super) struct Crash<'a> {
+    pub(super) inner: &'a mut Script,
+    pub(super) left: usize,
 }
 
 impl Engine for Crash<'_> {
@@ -50,11 +49,15 @@ impl Engine for Crash<'_> {
     }
 }
 
-fn go<E: Engine>(engine: &mut E, dir: &Path, resume: bool) -> Result<Outcome, ForgeError> {
+pub(super) fn go<E: Engine>(
+    engine: &mut E,
+    dir: &Path,
+    resume: bool,
+) -> Result<Outcome, ForgeError> {
     go_paying(engine, dir, resume, &config(false), &mut HostKeyring::default())
 }
 
-fn go_paying<E: Engine>(
+pub(super) fn go_paying<E: Engine>(
     engine: &mut E,
     dir: &Path,
     resume: bool,
@@ -115,63 +118,4 @@ fn a_shipped_run_resumed_stays_shipped_and_asks_nothing() {
     let again = go(&mut idle, s.path(), true).unwrap_or_else(|e| panic!("{e}"));
     assert!(again.shipped && idle.asked.is_empty());
     assert_eq!(log(s.path()).len(), count);
-}
-
-#[test]
-fn a_log_that_does_not_replay_is_not_resumed() {
-    let s = Scratch::new("resume-forged");
-    let _ = go(&mut script(&[BAD, BAD, BAD]), s.path(), false);
-    let path = s.path().join("run/log.ntge");
-    let mut bytes = fs::read(&path).unwrap_or_default();
-    let mid = bytes.len() / 2;
-    bytes[mid] ^= 1;
-    fs::write(&path, &bytes).unwrap_or_else(|e| panic!("{e}"));
-    let refused = go(&mut script(&[GOOD]), s.path(), true);
-    assert!(matches!(refused, Err(ForgeError::Refused(_))), "{refused:?}");
-}
-
-#[test]
-fn a_run_without_its_plan_record_is_not_resumed() {
-    let s = Scratch::new("resume-noplan");
-    let _ = go(&mut script(&[BAD, BAD, BAD]), s.path(), false);
-    fs::remove_file(s.path().join("run/plan.txt")).unwrap_or_else(|e| panic!("{e}"));
-    let refused = go(&mut script(&[GOOD]), s.path(), true);
-    assert!(
-        matches!(&refused, Err(ForgeError::Resume(w)) if w.starts_with("plan.txt")),
-        "{refused:?}"
-    );
-}
-
-#[test]
-fn a_resumed_agent_may_pay_only_what_its_log_left_it() {
-    let s = Scratch::new("resume-pay");
-    let mut cfg = config(false);
-    cfg.limit.set(Unit::Nox, 40);
-    cfg.pay = vec![[0xA1; 20]];
-    let shop = "a1".repeat(20);
-    let pays = |n: u32| format!("SPEND {n} {shop}\n{BAD}");
-    let mut first = script(&[&pays(30), GOOD]);
-    let crashed = catch_unwind(AssertUnwindSafe(|| {
-        go_paying(
-            &mut Crash { inner: &mut first, left: 3 },
-            s.path(),
-            false,
-            &cfg,
-            &mut HostKeyring::default(),
-        )
-    }));
-    assert!(crashed.is_err());
-    // A new forge process: its keyring has never heard of the 30 paid.
-    let mut second = script(&[&format!("SPEND 20 {shop}\nSPEND 10 {shop}\n{GOOD}")]);
-    let o = go_paying(&mut second, s.path(), true, &cfg, &mut HostKeyring::default())
-        .unwrap_or_else(|e| panic!("{e}"));
-    assert!(o.shipped);
-    let spends: Vec<(u64, bool)> = log(s.path())
-        .iter()
-        .filter_map(|r| match r.event {
-            Event::Spend { amount, granted, .. } => Some((amount, granted)),
-            _ => None,
-        })
-        .collect();
-    assert_eq!(spends, [(30, true), (20, false), (10, true)]);
 }

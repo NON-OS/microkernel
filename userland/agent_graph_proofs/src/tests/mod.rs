@@ -18,6 +18,7 @@ mod approval_tests;
 mod box_tests;
 mod cycle_tests;
 mod event_tests;
+mod guard_tests;
 mod hash_tests;
 mod limit_tests;
 mod merge_tests;
