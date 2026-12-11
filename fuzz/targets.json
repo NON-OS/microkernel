@@ -202,6 +202,11 @@
       "target": "cdc_ecm_rx"
     },
     {
+      "crate": "userland/ax88179_proofs",
+      "target": "ax88179_rx",
+      "seed": true
+    },
+    {
       "crate": "userland/mio_ready_proofs",
       "target": "mio_ready_parse"
     },

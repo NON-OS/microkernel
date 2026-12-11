@@ -13,6 +13,12 @@ edition = "2021"
 [lib]
 path = "src/lib.rs"
 
+[features]
+# The scripted chip, its bound driver and the receive framing model
+# (src/chip.rs, src/harness.rs, src/rx_model.rs) made public for the fuzz
+# targets in fuzz/.
+fuzzing = []
+
 [dependencies]
 nonos_usbnet = { package = "usbnet_proofs", path = "../usbnet_proofs" }
 
