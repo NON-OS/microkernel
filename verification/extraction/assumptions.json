@@ -7862,14 +7862,10 @@
   "tier": "extracted",
   "axioms": [
    "propext",
-   "Classical.choice",
-   "Quot.sound",
-   "borrow_decides_less_than._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "borrow_decides_less_than._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Closure.five_levels_only_when_neither_fits",
@@ -7931,13 +7927,10 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "borrow_decides_less_than._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "borrow_decides_less_than._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Closure.the_comparison_is_less_than",
@@ -7947,13 +7940,10 @@
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "borrow_decides_less_than._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "borrow_decides_less_than._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Closure.the_outer_sagaw_bits_are_not_read",
