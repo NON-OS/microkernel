@@ -99,7 +99,17 @@ mounted() {{ [ "$(field "$1" 'Mounted')" = "Yes" ] && [ -n "$2" ] && [ -d "$2" ]
 mounted "$DATA_UUID" "$DATA" || {{ say "the NONOS data volume is not mounted ('$DATA')"; exit 1; }}
 mounted "$SYSTEM_UUID" "$SYSTEM" || {{ say "the NONOS system volume is not mounted ('$SYSTEM'): nothing changed"; exit 1; }}
 OBJECT="$DATA/{dir}/boot.bin"
-GOT="$(shasum -a 256 "$OBJECT" | cut -d' ' -f1)"
+# shasum is perl; where recoveryOS lacks it, openssl's digest.
+digest() {{
+    if command -v shasum >/dev/null 2>&1; then
+        shasum -a 256 "$1" | cut -d' ' -f1
+    elif command -v openssl >/dev/null 2>&1; then
+        openssl dgst -sha256 "$1" | sed 's/^.*= *//'
+    else
+        return 1
+    fi
+}}
+GOT="$(digest "$OBJECT")" || {{ say "no SHA-256 tool here (shasum or openssl): nothing changed"; exit 1; }}
 [ "$GOT" = "$SHA256" ] || {{ say "boot.bin is not the one the installer verified ($GOT)"; exit 1; }}
 say "boot.bin $SHA256 as verified"
 

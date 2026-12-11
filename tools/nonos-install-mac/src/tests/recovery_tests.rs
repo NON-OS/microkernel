@@ -66,7 +66,21 @@ enum Show {
     Moves,
 }
 
-fn stand_ins(dir: &Path, sys: (&str, &str, &str), data: (&str, &str, &str), show: Show) {
+/// The SHA-256 tool the stand-in recoveryOS has.
+#[derive(Clone, Copy, PartialEq)]
+enum Digest {
+    Shasum,
+    Openssl,
+    Neither,
+}
+
+fn stand_ins(
+    dir: &Path,
+    sys: (&str, &str, &str),
+    data: (&str, &str, &str),
+    show: Show,
+    digest: Digest,
+) {
     let bin = dir.join("bin");
     std::fs::create_dir_all(&bin).unwrap();
     std::fs::create_dir_all(dir.join("data/nonos-install")).unwrap();
@@ -92,12 +106,31 @@ fn stand_ins(dir: &Path, sys: (&str, &str, &str), data: (&str, &str, &str), show
         ("diskutil", format!("case \"$1\" in info) case \"$2\" in\n{}{}  *) exit 1 ;; esac ;; *) exit 0 ;; esac\n", info(sys, "sys", show), info(data, "data", Show::Mounted))),
         ("bputil", format!("case \"$1\" in -d) printf 'Paired: Paired\\nOS environment: one true recoveryOS\\n' ;; *) echo \"bputil $*\" >>{d}/calls ;; esac\n")),
         ("shasum", format!("echo \"{SHA}  $3\"\n")),
+        ("openssl", format!("echo \"SHA2-256($3)= {SHA}\"\n")),
         ("kmutil", format!("echo \"kmutil $*\" >>{d}/calls\n")),
     ];
-    for (name, body) in tools {
+    let absent = match digest {
+        Digest::Shasum => "openssl",
+        Digest::Openssl => "shasum",
+        Digest::Neither => "",
+    };
+    for (name, body) in tools.into_iter().filter(|t| t.0 != absent) {
+        if digest == Digest::Neither && (name == "shasum" || name == "openssl") {
+            continue;
+        }
         let p = bin.join(name);
         std::fs::write(&p, format!("#!/bin/sh\n{body}")).unwrap();
         std::process::Command::new("chmod").arg("+x").arg(&p).status().unwrap();
+    }
+    // The script ordinary tools, and nothing else from this host.
+    for tool in ["sed", "grep", "cut", "date", "cp", "cat"] {
+        let found = std::process::Command::new("sh")
+            .arg("-c")
+            .arg(format!("command -v {tool}"))
+            .output()
+            .unwrap();
+        let at = String::from_utf8(found.stdout).unwrap();
+        std::os::unix::fs::symlink(at.trim(), bin.join(tool)).unwrap();
     }
 }
 
@@ -113,18 +146,27 @@ fn run_shown(
     tag: &str,
     show: Show,
 ) -> (bool, String) {
+    run_with(sys, data, tag, show, Digest::Shasum)
+}
+
+fn run_with(
+    sys: (&str, &str, &str),
+    data: (&str, &str, &str),
+    tag: &str,
+    show: Show,
+    digest: Digest,
+) -> (bool, String) {
     // One at a time: a stand-in written while another test forks can be
     // held open by that child, and exec then fails with ETXTBSY.
     let _one = RUNS.lock().unwrap_or_else(|e| e.into_inner());
     let dir: PathBuf = std::env::temp_dir().join(format!("nonos-rec-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
-    stand_ins(&dir, sys, data, show);
+    stand_ins(&dir, sys, data, show, digest);
     let s = script(&target(NONOS_GROUP, sys.0, data.0), "test").unwrap();
-    let path = std::env::var("PATH").unwrap_or_default();
-    let ok = std::process::Command::new("sh")
+    let ok = std::process::Command::new("/bin/sh")
         .arg("-c")
         .arg(s)
-        .env("PATH", format!("{}:{path}", dir.join("bin").display()))
+        .env("PATH", dir.join("bin"))
         .output()
         .unwrap()
         .status
@@ -192,4 +234,15 @@ fn a_system_volume_that_moves_after_bputil_is_never_given_to_kmutil() {
     let (ok, calls) = run_shown(nonos, nonos_data, "moves", Show::Moves);
     assert!(!ok, "{calls}");
     assert_eq!(calls.lines().collect::<Vec<_>>(), [format!("bputil -nc -v {NONOS_GROUP}")]);
+}
+
+#[test]
+fn openssl_stands_in_for_a_missing_shasum_and_neither_stops_the_script() {
+    let (sys, data) = (uuid_of("disk3s8"), uuid_of("disk3s7"));
+    let nonos = (sys.as_str(), NONOS_GROUP, "NONOS");
+    let nonos_data = (data.as_str(), NONOS_GROUP, "NONOS - Data");
+    let (ok, calls) = run_with(nonos, nonos_data, "openssl", Show::Mounted, Digest::Openssl);
+    assert!(ok && calls.lines().count() == 2, "{calls}");
+    let (ok, calls) = run_with(nonos, nonos_data, "neither", Show::Mounted, Digest::Neither);
+    assert!(!ok && calls.is_empty(), "{calls}");
 }
