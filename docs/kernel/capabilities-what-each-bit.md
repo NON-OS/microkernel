@@ -63,3 +63,5 @@ holds `Admin`.
 | 45 | `Workbench` | Reserved for the personality of the developer workbench: sealing and admitting what a workbench built, for that workbench alone. No capsule holds it yet and no syscall is gated on it yet. Never ambient. |
 | 46 | `RawNetInject` | Nothing in the kernel: net.raw asks for it before it puts a hand-built IP packet on the lab card. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
 | 47 | `RawNetCapture` | Nothing in the kernel: net.raw asks for it before it hands back the frames the lab card hears, other hosts' among them. Only a lab build lets a spawn keep it. Never ambient; no nsh role may hold it. `Admin` does not imply it. |
+| 48 | `DrivePackages` | `MkDriveRead` of role 1, the packages data drive (toolchain trees): those of the vfs. Never ambient. |
+| 49 | `DriveModels` | `MkDriveRead` of role 2, the models data drive: those of engine.tide. Never ambient. |

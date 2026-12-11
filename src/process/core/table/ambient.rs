@@ -56,7 +56,9 @@ const FORBIDDEN_AMBIENT: u64 = Capability::Admin.bit()
     | Capability::ProcessSpawn.bit()
     | Capability::Workbench.bit()
     | Capability::RawNetInject.bit()
-    | Capability::RawNetCapture.bit();
+    | Capability::RawNetCapture.bit()
+    | Capability::DrivePackages.bit()
+    | Capability::DriveModels.bit();
 
 const _: () = assert!(
     AMBIENT_CAPS & FORBIDDEN_AMBIENT == 0,

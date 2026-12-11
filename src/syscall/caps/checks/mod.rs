@@ -19,6 +19,7 @@
 // capability domain so the cap surface stays grep-able as it grows.
 
 mod core_exec;
+mod drive;
 mod fs;
 mod graphics;
 mod hardware;

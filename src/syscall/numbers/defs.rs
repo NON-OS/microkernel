@@ -71,6 +71,7 @@ pub enum SyscallNumber {
     MkDataStat = crate::syscall::abi::tag4(b"MDST"),
     MkDataRead = crate::syscall::abi::tag4(b"MDRD"),
     MkDataImportRead = crate::syscall::abi::tag4(b"MDIR"),
+    MkDriveRead = crate::syscall::abi::tag4(b"MDVR"),
     MkDataPassphrase = crate::syscall::abi::tag4(b"MDPW"),
     MkDataHandover = crate::syscall::abi::tag4(b"MDHO"),
     MkDataFeedBegin = crate::syscall::abi::tag4(b"MDFB"),

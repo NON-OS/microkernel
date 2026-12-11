@@ -36,6 +36,8 @@ pub const SYS_DATA_STAT: u64 = tag4(b"MDST");
 pub const SYS_DATA_READ: u64 = tag4(b"MDRD");
 /// A range of a plan import, written by the drive into a lent surface (Tide direct reads).
 pub const SYS_DATA_IMPORT_READ: u64 = tag4(b"MDIR");
+/// Sectors of a read-only data drive, by role (block_device/data_drive).
+pub const SYS_DRIVE_READ: u64 = tag4(b"MDVR");
 pub const SYS_DATA_PASSPHRASE: u64 = tag4(b"MDPW");
 /// The data volume key sealed once more for the first boot of the next release.
 pub const SYS_DATA_HANDOVER: u64 = tag4(b"MDHO");

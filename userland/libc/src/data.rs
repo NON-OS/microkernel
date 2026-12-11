@@ -17,7 +17,7 @@
 //! The machine data volume, by names of a slash and 1 to 63 [A-Za-z0-9._-]; errnos negative.
 
 use crate::syscall::{
-    call_raw, N_MK_DATA_FEED, N_MK_DATA_FEED_BEGIN, N_MK_DATA_IMPORT, N_MK_DATA_IMPORT_READ,
+    call_raw, N_MK_DATA_FEED, N_MK_DATA_FEED_BEGIN, N_MK_DATA_IMPORT, N_MK_DATA_IMPORT_READ, N_MK_DRIVE_READ,
     N_MK_DATA_PASSPHRASE, N_MK_DATA_READ, N_MK_DATA_REMOVE, N_MK_DATA_STAT,
 };
 
@@ -55,6 +55,16 @@ pub fn mk_data_read_peer(name: &[u8], offset: u64, pid: u32, addr: u64, len: u64
 /// import of that length, EINVAL off a sector or past the surface.
 pub fn mk_data_import_read(handle: u64, import_bytes: u64, offset: u64, len: u64) -> i64 {
     call_raw(N_MK_DATA_IMPORT_READ, [handle, import_bytes, offset, len, 0, 0])
+}
+
+/// Read `buf.len()` bytes, whole sectors and at most 32 KiB, from sector
+/// `lba` of the read-only data drive of `role` (1 packages, 2 models).
+/// Needs the right of that role (DrivePackages, DriveModels); no handle, so any
+/// thread may call it. Its length; ENODEV with no drive of that role,
+/// EINVAL off a sector, over 32 KiB or past the drive, EPERM without the
+/// right. The bytes are those of the drive: check each chunk against its tree.
+pub fn mk_drive_read(role: u64, lba: u64, buf: &mut [u8]) -> i64 {
+    call_raw(N_MK_DRIVE_READ, [role, lba, buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0])
 }
 
 /// Key the data volume with `passphrase`, 1 to 256 bytes (8 to `create` one over a ring never

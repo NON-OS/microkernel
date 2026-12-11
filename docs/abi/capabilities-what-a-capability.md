@@ -81,3 +81,5 @@ checks it instead.
 | 45 | `0x200000000000` | `Workbench` | `WORKBENCH` | Seal and admit what a developer workbench built, for that workbench alone. Reserved for the workbench personality; held by no capsule yet. Never ambient. | |
 | 46 | `0x400000000000` | `RawNetInject` | `RAW_NET_INJECT` | Put a hand-built IP packet on the lab card, past the stack. The net.raw of a lab build alone; a standard build never lets a spawn keep it. | |
 | 47 | `0x800000000000` | `RawNetCapture` | `RAW_NET_CAPTURE` | Read every frame the lab card hears, other hosts' included. The net.raw of a lab build alone; a standard build never lets a spawn keep it. | |
+| 48 | `0x1000000000000` | `DrivePackages` | `DRIVE_PACKAGES` | Read the packages data drive (`MkDriveRead` role 1). those of The vfs. | |
+| 49 | `0x2000000000000` | `DriveModels` | `DRIVE_MODELS` | Read the models data drive (`MkDriveRead` role 2). those of engine.tide. | |

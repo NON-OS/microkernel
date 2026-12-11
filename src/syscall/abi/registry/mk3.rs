@@ -75,4 +75,5 @@ pub(super) const ENTRIES: &[AbiEntry] = &[
     e(b"MKEP", SyscallNumber::MkKeeping, "MkKeeping"),
     e(b"MDIM", SyscallNumber::MkDataImport, "MkDataImport"),
     e(b"MDIR", SyscallNumber::MkDataImportRead, "MkDataImportRead"),
+    e(b"MDVR", SyscallNumber::MkDriveRead, "MkDriveRead"),
 ];

@@ -53,6 +53,8 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkDataPassphrase
         | SyscallNumber::MkDataHandover => caps.can_store_write() && caps.can_open_files(),
         SyscallNumber::MkDataStat | SyscallNumber::MkDataRead => caps.can_open_files(),
+        /* The right of Either drive; the handler holds each role to its own. */
+        SyscallNumber::MkDriveRead => caps.can_drive_read(),
         SyscallNumber::MkDataFeedBegin
         | SyscallNumber::MkDataFeed
         | SyscallNumber::MkDataRemove => caps.can_stream_import(),

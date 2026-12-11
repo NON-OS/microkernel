@@ -69,6 +69,8 @@ pub fn cap_bit(name: &str) -> Option<u64> {
         "Workbench" => 35184372088832,
         "RawNetInject" => 70368744177664,
         "RawNetCapture" => 140737488355328,
+        "DrivePackages" => 281474976710656,
+        "DriveModels" => 562949953421312,
         _ => return None,
     };
     Some(bit)

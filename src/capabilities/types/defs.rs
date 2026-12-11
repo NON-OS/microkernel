@@ -89,4 +89,8 @@ capability_table! {
     RawNetInject = 1 << 46,
     /// Read every frame the lab card hears, other hosts' included: those of net.raw, in a lab build alone.
     RawNetCapture = 1 << 47,
+    /// Read the packages data drive (toolchain trees): those of the vfs.
+    DrivePackages = 1 << 48,
+    /// Read the models data drive: those of engine.tide.
+    DriveModels = 1 << 49,
 }

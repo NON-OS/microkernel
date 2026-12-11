@@ -90,6 +90,7 @@ MDGR = 0x5247444D
 MDHO = 0x4F48444D
 MDIM = 0x4D49444D
 MDIR = 0x5249444D
+MDVR = 0x5256444D
 MDPW = 0x5750444D
 MDRC = 0x4352444D
 MDRD = 0x4452444D
@@ -1172,8 +1173,13 @@ args = [{name="name_ptr",type="u64",dir="in"},{name="name_len",type="u64",dir="i
 ret  = {type="i64"}
 [desc.MDIR]
 nr   = 0x5249444D
-caps = ["FileSystem"]
+caps = ["FileSystem", "StoreWrite"]
 args = [{name="handle",type="u64",dir="in"},{name="import_bytes",type="u64",dir="in"},{name="offset",type="u64",dir="in"},{name="len",type="u64",dir="in"}]
+ret  = {type="i64"}
+[desc.MDVR]
+nr   = 0x5256444D
+caps_any = ["DrivePackages", "DriveModels"]
+args = [{name="role",type="u64",dir="in"},{name="lba",type="u64",dir="in"},{name="buf",type="u64",dir="in"},{name="len",type="u64",dir="in"}]
 ret  = {type="i64"}
 [desc.MDPW]
 nr   = 0x5750444D

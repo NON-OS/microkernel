@@ -10,6 +10,8 @@ caps.bits DEVICE_ENUM 32768
 caps.bits DEVICE_SECRET 34359738368
 caps.bits DMA 524288
 caps.bits DRIVER 65536
+caps.bits DRIVE_MODELS 562949953421312
+caps.bits DRIVE_PACKAGES 281474976710656
 caps.bits ENROL_DEV_ROOT 134217728
 caps.bits ENTROPY 536870912
 caps.bits FILE_SYSTEM 64
@@ -163,6 +165,7 @@ syscalls.numbers MDRO 1330791501
 syscalls.numbers MDRQ 1364345933
 syscalls.numbers MDST 1414743117
 syscalls.numbers MDUS 1398096973
+syscalls.numbers MDVR 1381385293
 syscalls.numbers MDVS 1398162509
 syscalls.numbers MDVW 1465271373
 syscalls.numbers MENR 1380861261

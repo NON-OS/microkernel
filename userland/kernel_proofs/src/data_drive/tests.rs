@@ -73,3 +73,27 @@ fn a_data_drive_is_never_written() {
     assert!(s.contains("||super::data_drive::is_data_drive(backend){continue;}"));
     assert!(!DRIVE.contains("write(") && !DRIVE.contains("write::") && !DRIVE.contains("write_"), "no write in the drive module");
 }
+
+const HANDLER: &str = include_str!("../../../../src/syscall/microkernel/drive_read.rs");
+const RIGHTS: &str = include_str!("../../../../src/syscall/caps/checks/drive.rs");
+const TABLE: &str = include_str!("../../../../src/syscall/contract/cap_table/mk_device.rs");
+const AMBIENT: &str = include_str!("../../../../src/process/core/table/ambient.rs");
+
+fn flat(s: &str) -> String {
+    s.split_whitespace().collect()
+}
+
+/// The right of each role reads the drive of that role alone, asked before anything
+/// is read; the gate of the call takes either right; and neither is ever ambient.
+#[test]
+fn each_role_is_read_under_its_own_right() {
+    let r = flat(RIGHTS);
+    assert!(r.contains("1=>Some(Capability::DrivePackages),2=>Some(Capability::DriveModels),_=>None,"));
+    assert!(r.contains("drive_right(role).is_some_and(|c|self.grants(c))&&self.is_valid()"));
+    let h = flat(HANDLER);
+    let gate = h.find("if!crate::syscall::caps::current_caps_or_default().can_drive_role(role){returnERRNO_PERM;}").expect("gate");
+    assert!(gate < h.find("read_drive(role,lba,&mutbuf)").expect("read"), "asked first");
+    assert!(flat(TABLE).contains("SyscallNumber::MkDriveRead=>caps.can_drive_read(),"));
+    let a = flat(AMBIENT);
+    assert!(a.contains("|Capability::DrivePackages.bit()|Capability::DriveModels.bit();"), "never ambient");
+}

@@ -87,6 +87,7 @@ def abiSyscalls : List (Nat × String × String) := [
   (1414743117, "MDST", "MkDataStat"),
   (1146242125, "MDRD", "MkDataRead"),
   (1380533325, "MDIR", "MkDataImportRead"),
+  (1381385293, "MDVR", "MkDriveRead"),
   (1464878157, "MDPW", "MkDataPassphrase"),
   (1330136141, "MDHO", "MkDataHandover"),
   (1111901261, "MDFB", "MkDataFeedBegin"),
@@ -318,6 +319,7 @@ def capTable : List (Nat × Req) := [
   (1414743117, (.and (.has 6) .valid)), -- MkDataStat (mk_device)
   (1146242125, (.and (.has 6) .valid)), -- MkDataRead (mk_device)
   (1380533325, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataImportRead (mk_device)
+  (1381385293, (.and (.or (.has 48) (.has 49)) .valid)), -- MkDriveRead (mk_device)
   (1464878157, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataPassphrase (mk_device)
   (1330136141, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataHandover (mk_device)
   (1111901261, (.and (.has 34) .valid)), -- MkDataFeedBegin (mk_device)
@@ -546,6 +548,7 @@ def sysMkDataImport : Nat := 1296647245 -- MDIM
 def sysMkDataStat : Nat := 1414743117 -- MDST
 def sysMkDataRead : Nat := 1146242125 -- MDRD
 def sysMkDataImportRead : Nat := 1380533325 -- MDIR
+def sysMkDriveRead : Nat := 1381385293 -- MDVR
 def sysMkDataPassphrase : Nat := 1464878157 -- MDPW
 def sysMkDataHandover : Nat := 1330136141 -- MDHO
 def sysMkDataFeedBegin : Nat := 1111901261 -- MDFB
@@ -705,8 +708,8 @@ def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 
-/-- Syscalls in the ABI: 225; claimed by the table: 225. -/
-def abiCount : Nat := 225
-def claimedCount : Nat := 225
+/-- Syscalls in the ABI: 226; claimed by the table: 226. -/
+def abiCount : Nat := 226
+def claimedCount : Nat := 226
 
 end Formal.Data

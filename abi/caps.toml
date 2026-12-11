@@ -51,6 +51,8 @@ PROCESS_SPAWN           = 0x0000_1000_0000_0000
 WORKBENCH               = 0x0000_2000_0000_0000
 RAW_NET_INJECT          = 0x0000_4000_0000_0000
 RAW_NET_CAPTURE         = 0x0000_8000_0000_0000
+DRIVE_PACKAGES          = 0x0001_0000_0000_0000
+DRIVE_MODELS            = 0x0002_0000_0000_0000
 
 # Named bundles, each the set a class of capsule is actually spawned with in
 # this tree. They named LOG, YIELD, TIME and KSTAT until now, which are not

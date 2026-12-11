@@ -67,6 +67,8 @@ impl Capability {
             Self::Workbench => "Workbench",
             Self::RawNetInject => "RawNetInject",
             Self::RawNetCapture => "RawNetCapture",
+            Self::DrivePackages => "DrivePackages",
+            Self::DriveModels => "DriveModels",
         }
     }
 }

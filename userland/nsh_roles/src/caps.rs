@@ -21,7 +21,7 @@
 
 /// Every kernel capability, at the index of its bit.
 #[rustfmt::skip]
-pub const KERNEL_CAPS: [&str; 48] = [
+pub const KERNEL_CAPS: [&str; 50] = [
     "CoreExec", "IO", "Network", "IPC", "Memory", "Crypto", "FileSystem", "Hardware",
     "Debug", "Admin", "RegisterService", "GraphicsDisplayQuery", "GraphicsSurfaceCreate",
     "GraphicsSurfaceMap", "GraphicsPresent", "DeviceEnum", "Driver", "Mmio", "Irq", "Dma",
@@ -30,6 +30,7 @@ pub const KERNEL_CAPS: [&str; 48] = [
     "ForeignExec", "LocalSign", "StreamImport", "DeviceSecret", "InputConsumer",
     "CameraCapture", "MicrophoneCapture", "ScreenCapture", "UserFiles", "AcpiOwner",
     "PolicyPush", "PowerControl", "ProcessSpawn", "Workbench", "RawNetInject", "RawNetCapture",
+    "DrivePackages", "DriveModels",
 ];
 
 /// Never in any ceiling: a login must never be able to mint authority,
