@@ -89,6 +89,13 @@ pub enum Feed {
         path: String,
         reason: String,
     },
+    PlanTask {
+        task: u32,
+        /// The task it follows in the plan, or u32::MAX for none.
+        parent: u32,
+        role: u8,
+        title: String,
+    },
     TestCase {
         task: u32,
         attempt: u16,
@@ -112,6 +119,7 @@ impl Feed {
             Feed::Review { .. } => 0x010A,
             Feed::Spend { .. } => 0x010B,
             Feed::Refused { .. } => 0x010C,
+            Feed::PlanTask { .. } => 0x010D,
             Feed::TestCase { .. } => 0x0203,
         }
     }

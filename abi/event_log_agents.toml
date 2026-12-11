@@ -51,6 +51,11 @@ number = 0x010C
 source = 1
 body = "task u32, agent u16, attempt u16, what u8 (0 write outside the task's folders, 1 sealed test, 2 the box), path text, reason text"
 
+[kinds.plan_task]
+number = 0x010D
+source = 1
+body = "task u32, parent u32 (u32::MAX for none), role u8 (as agent's), title text"
+
 [kinds.test_case]
 number = 0x0203
 source = 2

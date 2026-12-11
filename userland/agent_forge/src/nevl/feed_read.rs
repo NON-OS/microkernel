@@ -20,6 +20,7 @@
 //! not UTF-8 or too long.
 
 use super::feed::Feed;
+use super::feed_rest::rest;
 use super::reader::Reader;
 
 /// The feed record of kind `kind` with body `body`; None for a kind that is
@@ -80,45 +81,7 @@ pub fn read_feed(kind: u16, body: &[u8]) -> Option<Result<Feed, String>> {
                 tree: r.arr()?,
             })
         })(),
-        0x010A => (|| {
-            Ok(Feed::Review {
-                task: r.u32()?,
-                agent: r.u16()?,
-                attempt: r.u16()?,
-                verdict: r.closed(2)?,
-                reason: r.text()?,
-            })
-        })(),
-        0x010B => (|| {
-            Ok(Feed::Spend {
-                task: r.u32()?,
-                agent: r.u16()?,
-                tokens: r.u64()?,
-                wall_ms: r.u64()?,
-                nox: r.u128()?,
-            })
-        })(),
-        0x010C => (|| {
-            Ok(Feed::Refused {
-                task: r.u32()?,
-                agent: r.u16()?,
-                attempt: r.u16()?,
-                what: r.closed(2)?,
-                path: r.text()?,
-                reason: r.text()?,
-            })
-        })(),
-        0x0203 => (|| {
-            Ok(Feed::TestCase {
-                task: r.u32()?,
-                attempt: r.u16()?,
-                sealed: r.flag()?,
-                result: r.closed(2)?,
-                duration_ms: r.u32()?,
-                name: r.text()?,
-            })
-        })(),
-        _ => return None,
+        _ => rest(kind, &mut r)?,
     };
     Some(f.and_then(|f| match r.at == body.len() {
         true => Ok(f),

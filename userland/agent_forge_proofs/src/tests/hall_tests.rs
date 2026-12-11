@@ -73,7 +73,13 @@ fn the_hall_shows_the_plan_and_tests_and_the_run_builds_that_plan() {
     let log = fs::read(project.join("hall/log.nevl")).unwrap_or_default();
     let records = read(&log).unwrap_or_else(|why| panic!("{why}"));
     let kinds: Vec<u16> = records.iter().map(|r| r.2).collect();
-    assert_eq!(&kinds[..6], [0x0104, 0x0104, 0x0104, 0x0104, 0x0105, TEST_SEALED]);
+    assert_eq!(&kinds[..7], [0x0104, 0x0104, 0x0104, 0x0104, 0x0105, 0x010D, TEST_SEALED]);
+    let Some(Ok(Feed::PlanTask { task: 0, parent: u32::MAX, role: 1, title })) =
+        read_feed(records[5].2, &records[5].3)
+    else {
+        panic!("{:?}", records[5]);
+    };
+    assert_eq!(title, "the doubling module");
     let Some(Ok(Feed::Plan { tasks: 1, planned: true, .. })) =
         read_feed(records[4].2, &records[4].3)
     else {

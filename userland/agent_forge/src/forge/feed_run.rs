@@ -30,7 +30,7 @@ use super::feed::cut;
 use super::recorder::Recorder;
 use crate::nevl::Feed;
 
-/// The agents of the run, one per role, and the plan for `goal`. A run with no
+/// The agents of the run, one per role, the plan for `goal`, and each of its tasks. A run with no
 /// `models.lock` (one driven by a script, not a model) names no model:
 /// its agents' models are all zero.
 pub fn begun(
@@ -63,8 +63,18 @@ pub fn begun(
     let graph = rec.project().graph;
     let tasks = u16::try_from(graph.tasks.len())
         .map_err(|_| ForgeError::Plan("more tasks than a plan record counts".into()))?;
-    let (graph, seal_root) = (graph_hash(graph), rec.project().seal_root);
-    rec.feed(&Feed::Plan { tasks, planned, graph, seal_root, goal: cut(goal).to_string() })
+    let (hash, seal_root) = (graph_hash(graph), rec.project().seal_root);
+    rec.feed(&Feed::Plan { tasks, planned, graph: hash, seal_root, goal: cut(goal).to_string() })?;
+    // Each task as the plan lays it out, before any is begun: the blueprint.
+    let laid: Vec<Feed> = (graph.tasks.iter().enumerate())
+        .map(|(i, t)| Feed::PlanTask {
+            task: i as u32,
+            parent: t.after.first().map_or(u32::MAX, |d| u32::from(*d)),
+            role: Role::Coder as u8,
+            title: cut(&String::from_utf8_lossy(&t.title)).to_string(),
+        })
+        .collect();
+    laid.iter().try_for_each(|f| rec.feed(f))
 }
 
 /// A role engine, model and adapter from its line of a models lock:

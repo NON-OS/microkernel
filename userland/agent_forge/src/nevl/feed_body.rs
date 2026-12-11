@@ -62,6 +62,9 @@ impl Feed {
             Feed::Refused { task, agent, attempt, what, path, reason } => {
                 b.u32(*task).u16(*agent).u16(*attempt).u8(*what).text(path).text(reason)
             }
+            Feed::PlanTask { task, parent, role, title } => {
+                b.u32(*task).u32(*parent).u8(*role).text(title)
+            }
             Feed::TestCase { task, attempt, sealed, result, duration_ms, name } => {
                 b.u32(*task).u16(*attempt).flag(*sealed).u8(*result).u32(*duration_ms).text(name)
             }

@@ -43,6 +43,7 @@ fn names(feed: &[Feed]) -> Vec<String> {
         .map(|f| match f {
             Feed::Agent { .. } => "agent".into(),
             Feed::Plan { .. } => "plan".into(),
+            Feed::PlanTask { task, title, .. } => format!("plan_task {task} {title}"),
             Feed::Attempt { attempt, .. } => format!("attempt {attempt}"),
             Feed::Tokens { role, .. } => format!("tokens {role}"),
             Feed::Writing { path, .. } => format!("writing {path}"),
@@ -67,6 +68,7 @@ fn a_run_feeds_the_city_what_it_did_in_order() {
         "agent",
         "agent",
         "plan",
+        "plan_task 0 the adding script",
         "attempt 1",
         "tokens 1",
         "spend",
@@ -138,7 +140,7 @@ fn a_write_to_a_sealed_test_is_fed_as_refused() {
     let mut engine = script(&[CHEAT, GOOD]);
     let (outcome, dir) = run(&mut engine, &config(false));
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
-    let first: Vec<String> = names(&feed(&dir)).into_iter().skip(5).take(6).collect();
+    let first: Vec<String> = names(&feed(&dir)).into_iter().skip(6).take(6).collect();
     let refused = format!("refused 1 {SEALED}");
     assert_eq!(
         first,

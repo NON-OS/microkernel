@@ -22,6 +22,7 @@ mod body;
 mod feed;
 mod feed_body;
 mod feed_read;
+mod feed_rest;
 mod mirror;
 mod reader;
 mod reopen;

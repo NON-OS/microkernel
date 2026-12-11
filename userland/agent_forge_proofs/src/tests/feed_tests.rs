@@ -69,6 +69,7 @@ fn every() -> Vec<Feed> {
             path: "lib/x.sh".into(),
             reason: "outside the task's folders".into(),
         },
+        Feed::PlanTask { task: 3, parent: 1, role: 1, title: "the lexer".into() },
         Feed::TestCase {
             task: 7,
             attempt: 2,
@@ -95,6 +96,7 @@ fn every_kind_round_trips_at_the_tables_number_and_size() {
             Feed::Review { reason, .. } => reason.len(),
             Feed::Refused { path, reason, .. } => path.len() + reason.len(),
             Feed::TestCase { name, .. } => name.len(),
+            Feed::PlanTask { title, .. } => title.len(),
             _ => 0,
         };
         assert_eq!(body.len(), fixed + 2 * texts + text_bytes, "{f:?}");
