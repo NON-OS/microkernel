@@ -59,16 +59,9 @@ impl<H: Copy, const N: usize> Handles<H, N> {
         Some(at as u32 + 1)
     }
 
-    /// Every connection a listener took that is still held. Its slot stays
-    /// with its owner until the CLOSE of that client, so a handle the client
-    /// still holds never comes to name another connection.
-    pub fn passive(&self) -> Vec<H> {
-        self.slots
-            .iter()
-            .zip(self.passive.iter())
-            .filter(|(_, p)| **p)
-            .filter_map(|(s, _)| s.map(|(_, h)| h))
-            .collect()
+    /// Every connection held: its owner, its handle, whether a listener took it.
+    pub fn each(&self) -> impl Iterator<Item = (u32, H, bool)> + '_ {
+        self.slots.iter().zip(self.passive.iter()).filter_map(|(s, p)| s.map(|(o, h)| (o, h, *p)))
     }
 
     /// Whether `index` is a connection a listener took, held by `sender_pid`.

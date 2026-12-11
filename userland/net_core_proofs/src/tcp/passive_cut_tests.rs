@@ -36,6 +36,11 @@ fn c(stored: Option<u8>) -> crate::route_choice::Choice {
     crate::route_choice::choice(stored).choice
 }
 
+/// Every connection a listener took that is still held, as the reap reads them.
+fn passive(t: &Handles<u8, 8>) -> Vec<u8> {
+    t.each().filter(|e| e.2).map(|e| e.1).collect()
+}
+
 const SOCKETS: u32 = 31;
 const REAP: &str = include_str!("../../../capsule_net_core/src/server/reap.rs");
 const ACCEPT: &str = include_str!("../../../capsule_net_core/src/server/handlers/tcp/accept.rs");
@@ -48,7 +53,7 @@ fn only_accepted_connections_are_passive() {
     let own = t.alloc(SOCKETS, 1).unwrap();
     let took = t.alloc_passive(SOCKETS, 2).unwrap();
     t.alloc(SOCKETS + 1, 3).unwrap();
-    assert_eq!(t.passive(), vec![2]);
+    assert_eq!(passive(&t), vec![2]);
     assert_eq!(t.get(own, SOCKETS), Some(1));
     assert_eq!(t.get(took, SOCKETS), Some(2));
 }
@@ -57,7 +62,7 @@ fn only_accepted_connections_are_passive() {
 fn listing_them_leaves_every_slot_with_its_owner() {
     let mut t: Handles<u8, 8> = Handles::new();
     let took = t.alloc_passive(SOCKETS, 2).unwrap();
-    let _ = t.passive();
+    let _ = passive(&t);
     assert_eq!(t.get(took, SOCKETS), Some(2));
     assert_eq!(t.alloc(SOCKETS, 9), Some(took + 1), "the slot is not given out again");
 }
@@ -68,17 +73,17 @@ fn a_freed_or_reaped_slot_is_not_passive_when_reused() {
     let took = t.alloc_passive(SOCKETS, 2).unwrap();
     t.free(took, SOCKETS);
     assert_eq!(t.alloc(SOCKETS, 5), Some(took));
-    assert!(t.passive().is_empty());
+    assert!(passive(&t).is_empty());
 
     let took = t.alloc_passive(SOCKETS + 1, 6).unwrap();
     assert_eq!(t.take_ended(|pid| pid != SOCKETS + 1), vec![6]);
     assert_eq!(t.alloc(SOCKETS, 7), Some(took));
-    assert!(t.passive().is_empty());
+    assert!(passive(&t).is_empty());
 
     t.alloc_passive(SOCKETS, 8).unwrap();
     t.forget_all();
     t.alloc(SOCKETS, 9).unwrap();
-    assert!(t.passive().is_empty());
+    assert!(passive(&t).is_empty());
 }
 
 #[test]
@@ -86,7 +91,7 @@ fn a_free_by_someone_else_leaves_it_passive() {
     let mut t: Handles<u8, 8> = Handles::new();
     let took = t.alloc_passive(SOCKETS, 2).unwrap();
     t.free(took, SOCKETS + 1);
-    assert_eq!(t.passive(), vec![2]);
+    assert_eq!(passive(&t), vec![2]);
 }
 
 #[test]
@@ -124,8 +129,8 @@ fn accept_hands_out_passive_handles_and_the_reap_cuts_them_off_direct() {
     assert!(ACCEPT.contains("handles::alloc_passive(sender_pid, h)"));
     assert!(!ACCEPT.contains("handles::alloc(sender_pid"));
     let at = |s: &str| REAP.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    assert!(at("let passive = handles::passive();") < at("!gate::passive_may_stay(route())"));
-    assert!(at("!gate::passive_may_stay(route())") < at("cut = passive;"));
+    assert!(at("if listeners::any() && !gate::passive_may_stay(chosen) {") < at("let cut = handles::refused_by("));
+    assert!(REAP.contains("gate::conn_may_stay(owner, passive, &carriers, chosen)"));
     assert!(at("cut_off(sockets, sock_handle);") < at("fn cut_off("));
     assert!(REAP.contains("reset(sockets.get_mut::<tcp::Socket>(sock_handle));"));
     assert!(!REAP.contains("handles::free"), "a cut connection keeps its slot");
@@ -148,7 +153,7 @@ fn only_its_owner_sees_a_connection_as_passive() {
 #[test]
 fn a_send_on_an_accepted_connection_off_direct_resets_it_and_sends_nothing() {
     let at = |s: &str| SEND.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    let cut = "let cut = handles::is_passive(app_handle, sender_pid) && !gate::passive_may_stay(route());";
+    let cut = "let cut = !gate::conn_may_stay(sender_pid, passive, &transports(), route());";
     assert!(at(cut) < at("if cut {"));
     assert!(at("if cut {") < at("reset(sock);"));
     assert!(at("reset(sock);") < at("return Err(tcp::SendError::InvalidState);"));
@@ -166,8 +171,9 @@ fn a_reset_connection_takes_no_more_bytes() {
 #[test]
 fn a_recv_on_an_accepted_connection_off_direct_resets_it_and_reads_nothing() {
     let at = |s: &str| RECV.find(s).unwrap_or_else(|| panic!("{s} is gone"));
-    let cut = "let cut = handles::is_passive(app_handle, sender_pid) && !gate::passive_may_stay(route());";
-    assert!(at("handles::get(app_handle, sender_pid)") < at(cut));
+    let cut = "let cut = !gate::conn_may_stay(sender_pid, passive, &transports(), route());";
+    assert!(at("handles::get(app_handle, sender_pid)") < at("let passive = handles::is_passive(app_handle, sender_pid);"));
+    assert!(at("let passive = handles::is_passive(app_handle, sender_pid);") < at(cut));
     assert!(at(cut) < at("if cut {"));
     assert!(at("if cut {") < at("reset(sock);"));
     assert!(at("reset(sock);") < at("return Err(tcp::RecvError::InvalidState);"));

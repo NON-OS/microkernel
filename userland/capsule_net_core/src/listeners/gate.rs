@@ -47,6 +47,18 @@ pub fn passive_may_stay(chosen: Choice) -> bool {
     listeners_may_stay(chosen)
 }
 
+/// Whether a connection held by `owner_pid` may go on sending and reading:
+/// one a listener took (`passive`) only while Direct is chosen, and one the
+/// client opened itself only while it still may connect (connect_allowed).
+/// A direct connection opened on Direct does not go on in the clear once the
+/// person chooses another route: it is reset, never carried another way.
+pub fn conn_may_stay(owner_pid: u32, passive: bool, transports: &[Option<u32>], chosen: Choice) -> bool {
+    if passive {
+        return passive_may_stay(chosen);
+    }
+    connect_allowed(owner_pid, transports, chosen)
+}
+
 /// Whether `sender_pid` may open a connection or send a datagram to an
 /// address it names: anyone while the user has chosen the Direct route, and
 /// otherwise only the anonymity transports (`transports`, the pids of

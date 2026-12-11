@@ -70,8 +70,12 @@ pub fn service_pid(name: &[u8]) -> Option<u32> {
 /// Whether `sender_pid` may reach an address it names (gate::connect_allowed),
 /// for TCP connect and UDP send alike.
 pub fn may_connect(sender_pid: u32) -> bool {
-    let transports = [service_pid(b"net.nym"), service_pid(b"net.anon")];
-    gate::connect_allowed(sender_pid, &transports, route())
+    gate::connect_allowed(sender_pid, &transports(), route())
+}
+
+/// The anonymity transports' pids, as the service registry gives them.
+pub fn transports() -> [Option<u32>; 2] {
+    [service_pid(b"net.nym"), service_pid(b"net.anon")]
 }
 
 /// The same, for a TCP connect that already has its destination

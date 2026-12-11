@@ -20,7 +20,6 @@
 //! Direct: looked for at most every REAP_GAP_MS, and at once when a connect
 //! or bind finds no room.
 
-use alloc::vec::Vec;
 use core::sync::atomic::{AtomicI64, Ordering};
 
 use nonos_libc::{mk_pid_alive, mk_uptime_ms};
@@ -29,7 +28,7 @@ use smoltcp::socket::tcp;
 
 use crate::listeners::{self, gate};
 use crate::server::handlers::tcp::close::release;
-use crate::server::handlers::tcp::listen::route;
+use crate::server::handlers::tcp::listen::{route, transports};
 use crate::server::handlers::tcp::reset::reset;
 use crate::{handles, state, udp_ports};
 
@@ -48,14 +47,15 @@ pub fn reap_now() {
     crate::watch::forget_ended(alive);
     let mut conns = handles::take_ended(alive);
     conns.extend(listeners::take_ended(alive));
-    let mut cut = Vec::new();
-    // A listener, and every connection one took, lives only while the
-    // Direct route is chosen.
-    let passive = handles::passive();
-    if (listeners::any() || !passive.is_empty()) && !gate::passive_may_stay(route()) {
+    // A listener lives only while the Direct route is chosen, and every
+    // connection only while the route it was made on holds
+    // (gate::conn_may_stay): off Direct, a direct one is reset, never moved.
+    let chosen = route();
+    if listeners::any() && !gate::passive_may_stay(chosen) {
         conns.extend(listeners::take_all());
-        cut = passive;
     }
+    let carriers = transports();
+    let cut = handles::refused_by(|owner, passive| gate::conn_may_stay(owner, passive, &carriers, chosen));
     let ports = udp_ports::take_ended(alive);
     if conns.is_empty() && ports.is_empty() && cut.is_empty() {
         return;
@@ -73,7 +73,7 @@ pub fn reap_now() {
     });
 }
 
-/// Reset a connection a listener took, off the Direct route. Its handle
+/// Reset a connection off the route it was made on. Its handle
 /// stays with its owner, whose reads now find it finished (POLL_FINISHED)
 /// and whose CLOSE frees the slot, so the handle never names another
 /// connection in between. What its peer sent and nobody read is dropped.

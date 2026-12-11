@@ -25,6 +25,7 @@ mod listeners;
 mod liveness_tests;
 mod orphan_tests;
 pub(crate) mod pair;
+mod direct_cut_tests;
 mod passive_cut_tests;
 #[path = "../../../capsule_net_core/src/server/handlers/tcp/poll_bits.rs"]
 pub mod poll_bits;
