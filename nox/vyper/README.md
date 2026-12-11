@@ -10,8 +10,9 @@ Nothing here is deployed on any network, and nothing here has been audited.
 For review: `docs/specification.md` (what each contract does),
 `docs/threat-model.md` (trust assumptions, adversaries, defences),
 `docs/economics.md` (fees, bonds, slashes, stakes, gas) and
-`docs/audit-scope.md` (files, questions, materials, exclusions) and
-`docs/submitters.md` (what each call makes public).
+`docs/audit-scope.md` (files, questions, materials, exclusions),
+`docs/submitters.md` (what each call makes public). `tools/check_old_token.sh`
+confirms the old token upgrade powers against a chain and a local fork.
 
 ## Contract size
 

@@ -31,9 +31,18 @@ before deployment. `tools/snapshot_root.py` requires the deployer to name
 every holder with code and lists each one with its balance, largest first.
 
 **The old token upgrade powers.** The NOX v2 switch rests on the old
-token Safe being able to upgrade it (implementation `V3_1`). This is
-read from its source and has not yet been confirmed on a mainnet fork. That
-confirmation stays open under E-9 and E-12.
+token Safe being able to upgrade it. This was confirmed at mainnet block
+26,571,166 by `tools/check_old_token.sh`:
+
+- The token (`noxVersion()` is `NONOS_NOX_MAINNET_V3_1`) is an ERC-1967
+  UUPS proxy (OpenZeppelin 5.0.0) over implementation `0x9bf9…fb3c`.
+- The Safe `0x3a52…7Ccc`, 3 of 5 owners, holds both `UPGRADER_ROLE` and
+  `DEFAULT_ADMIN_ROLE`.
+- On a local fork, `upgradeToAndCall` from any other address reverts with
+  `AccessControlUnauthorizedAccount`, and from the Safe it succeeds.
+
+So the Safe can replace the code of the token at any time. Anyone can rerun
+the script at a later block.
 
 **Supply bound.** `NoxToken` refuses a supply of `2^61 · 10^9` base units
 or more (`MAX_SUPPLY`), and the snapshot tool refuses the same. A shielded
