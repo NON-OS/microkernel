@@ -92,3 +92,16 @@ pub fn lossy_read_loop(line: &str) -> bool {
             && line.contains("IFS=")
             && all[read + 1..].first().is_some_and(|f| f.starts_with('-') && f.contains('r')))
 }
+
+/// An `echo` whose whole text is one variable: `echo "$line"` or
+/// `echo ${name}`, with nothing else to print.
+pub fn echo_of_variable(line: &str) -> bool {
+    let name = |v: &str| !v.is_empty() && v.chars().all(|c| c.is_alphanumeric() || c == '_');
+    line.split([';', '|', '&']).any(|part| {
+        let p = part.trim();
+        let p = ["then ", "do ", "else "].iter().find_map(|k| p.strip_prefix(k)).unwrap_or(p);
+        let Some(said) = p.trim_start().strip_prefix("echo ") else { return false };
+        let Some(v) = said.trim().strip_prefix('$') else { return false };
+        name(v.strip_prefix('{').and_then(|v| v.strip_suffix('}')).unwrap_or(v))
+    })
+}

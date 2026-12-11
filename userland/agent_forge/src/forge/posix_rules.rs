@@ -27,7 +27,7 @@ pub struct Rule {
     pub instead: &'static str,
 }
 
-pub static RULES: [Rule; 17] = [
+pub static RULES: [Rule; 18] = [
     Rule {
         found: |l| l.contains("[[ "),
         instead: "`[[ ]]` is bash. Use `[ ]`: `[ \"$a\" = \"$b\" ]` for strings, \
@@ -102,5 +102,11 @@ pub static RULES: [Rule; 17] = [
                   with no newline at its end, `read` without `-r` drops backslashes, and \
                   without `IFS=` it trims the spaces at both ends. The loop that keeps every \
                   line whole is `while IFS= read -r line || [ -n \"$line\" ]; do ...; done`.",
+    },
+    Rule {
+        found: m::echo_of_variable,
+        instead: "`echo \"$var\"` can change the text: a POSIX `echo` reads a backslash in \
+                  it as an escape, and an empty variable still prints a newline. Print a \
+                  variable as it is with `printf '%s\\n' \"$var\"`.",
     },
 ];

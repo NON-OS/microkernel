@@ -77,7 +77,10 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
 - each form of bash in a shell script, with its line and the POSIX form
   to write in its place (`forge/posix.rs`, the forms in
   `forge/posix_rules.rs`): the box runs a strict POSIX `sh`, whose error
-  for `for ((`, `[[` or `${var:i:1}` names no remedy.
+  for `for ((`, `[[` or `${var:i:1}` names no remedy. Two forms a POSIX
+  `sh` takes and that lose text are named the same way: a `while read`
+  loop that drops a last line or changes it, and an `echo` of one
+  variable, which reads a backslash in the text as an escape.
 
 An attempt that changes nothing (no file, or an edit that applies to
 nothing) is told so, and what the attempt before it was told is passed on
