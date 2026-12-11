@@ -33,9 +33,12 @@ impl<R: AscRegs> Session<R> {
         buffers: &mut B,
     ) -> Result<Event, SessionError> {
         let e = m.endpoint;
+        // `system` routes the endpoints of only RTKit (below 0x20) here; an
+        // endpoint with no bit is refused all the same, never shifted out.
+        let bit = 1u32.checked_shl(u32::from(e)).ok_or(SessionError::BadBuffer(e))?;
         match sys {
             System::BufferRequest { .. } | System::OslogBufferRequest { .. }
-                if self.given & (1 << e) != 0 =>
+                if self.given & bit != 0 =>
             {
                 Err(if e == ep::CRASHLOG {
                     SessionError::Crashed
@@ -47,14 +50,14 @@ impl<R: AscRegs> Session<R> {
                 let at = buffers.give(e, u64::from(pages) * PAGE, (iova != 0).then_some(iova));
                 let at = at.ok_or(SessionError::NoBuffer(e))?;
                 let reply = buffer_reply(e, pages, at).ok_or(SessionError::BadBuffer(e))?;
-                self.given |= 1 << e;
+                self.given |= bit;
                 self.send(reply).map(|()| Event::Handled)
             }
             System::OslogBufferRequest { bytes, iova } => {
                 let at = buffers.give(e, u64::from(bytes), (iova != 0).then_some(iova));
                 let at = at.ok_or(SessionError::NoBuffer(e))?;
                 let reply = oslog_reply(bytes, at).ok_or(SessionError::BadBuffer(e))?;
-                self.given |= 1 << e;
+                self.given |= bit;
                 self.send(reply).map(|()| Event::Handled)
             }
             System::SyslogEntry { index } => {

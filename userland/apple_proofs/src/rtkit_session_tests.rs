@@ -125,3 +125,22 @@ fn messages_are_held_while_the_fifo_is_full_and_posted_in_order() {
     }
     assert_eq!(s.send_app(Message { endpoint: 0x20, payload: 0 }), Err(SessionError::Stalled));
 }
+
+#[test]
+fn only_rtkits_own_endpoints_reach_the_buffer_service() {
+    use crate::apple::rtkit_system::system;
+    for endpoint in 0..=u8::MAX {
+        let m = Message { endpoint, payload: 1 << 52 };
+        assert_eq!(system(m).is_some(), (1..0x20).contains(&endpoint), "endpoint {endpoint:#x}");
+    }
+    let (model, mut b) = (Model::new(16), Mapper::default());
+    let mut s = booted(&model, &mut b);
+    model.to_ap.borrow_mut().push_back(((1 << 52) | (1 << 44), 0xff));
+    let m = Message { endpoint: 0xff, payload: (1 << 52) | (1 << 44) };
+    assert_eq!(
+        s.poll(&mut b),
+        Ok(Event::App(m)),
+        "a buffer-shaped message to 0xff is the driver's"
+    );
+    assert!(b.0.is_empty());
+}
