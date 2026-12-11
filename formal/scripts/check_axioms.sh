@@ -41,4 +41,7 @@ if [ -n "$hits$axioms" ]; then
   printf '%s\n%s\n' "$hits" "$axioms" >&2
   exit 1
 fi
+# The per-theorem assumption table (F-12) is current for this profile.
+python3 "$(dirname "$0")/assumptions.py" <(printf '%s\n' "$profile") --check
+python3 "$(dirname "$0")/test_assumptions.py" <(printf '%s\n' "$profile")
 echo "check_axioms: ok" >&2
