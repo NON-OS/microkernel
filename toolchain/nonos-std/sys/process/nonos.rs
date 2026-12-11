@@ -46,13 +46,15 @@ pub use crate::ffi::OsString as EnvKey;
 use crate::ffi::{OsStr, OsString};
 use crate::io::{self, BorrowedCursor, IoSlice, IoSliceMut, Read, Write};
 use crate::num::NonZero;
-use crate::path::{Path, PathBuf};
+use crate::path::Path;
 use crate::process::StdioPipes;
 use crate::sys::fs::File;
 use crate::sys::pal::local_spawn;
 use crate::{fmt, mem};
 
+mod program;
 mod relay;
+mod search;
 use relay::{Relay, Sink, Source};
 
 const fn tag4(b: &[u8; 4]) -> i64 {
@@ -247,35 +249,6 @@ impl Command {
         self.cwd.as_ref().map(|cs| Path::new(cs))
     }
 
-    // The store path the four files share of the program, without extension. A
-    // program named by its image (current_exe /capsules/<name>.elf) is the
-    // same program.
-    fn base(&self) -> PathBuf {
-        let p = Path::new(&self.program);
-        let p = if p.extension().is_some_and(|e| e == "elf") { &p.with_extension("") } else { p };
-        let p = if p.components().count() > 1 || p.is_absolute() {
-            p.to_path_buf()
-        } else {
-            Path::new("/capsules").join(p)
-        };
-        crate::sys::pal::cwd::absolute(&p)
-    }
-
-    // A the file root of local build, sent in place of a manifest: NONOS_FILE_ROOT
-    // as the child will see it, or else its working directory. The kernel
-    // holds it inside the root of this process, and refuses one outside.
-    fn file_root(&self) -> Vec<u8> {
-        let named = self.env.capture().remove(OsStr::new(local_spawn::FILE_ROOT_VAR));
-        let dir = match named {
-            Some(v) => crate::sys::pal::cwd::absolute(Path::new(&v)),
-            None => match &self.cwd {
-                Some(dir) => crate::sys::pal::cwd::absolute(Path::new(dir)),
-                None => crate::sys::pal::cwd::get(),
-            },
-        };
-        dir.into_os_string().into_encoded_bytes()
-    }
-
     fn start_blob(&self) -> io::Result<Vec<u8>> {
         let cwd = match &self.cwd {
             Some(dir) => crate::sys::pal::cwd::absolute(Path::new(dir)),
@@ -315,7 +288,8 @@ impl Command {
         default: Stdio,
         needs_stdin: bool,
     ) -> io::Result<(Process, StdioPipes)> {
-        let stdin = self.stdin.take().unwrap_or(if needs_stdin { Stdio::Inherit } else { Stdio::Null });
+        let stdin =
+            self.stdin.take().unwrap_or(if needs_stdin { Stdio::Inherit } else { Stdio::Null });
         let stdout = self.stdout.take().unwrap_or(match default {
             Stdio::MakePipe => Stdio::MakePipe,
             Stdio::Null => Stdio::Null,
@@ -366,38 +340,15 @@ impl Command {
                 "this program does not hold ProcessSpawn"
             ));
         }
-        let base = self.base();
-        let read = |ext: &str| -> io::Result<Vec<u8>> {
-            let mut p = base.clone().into_os_string();
-            p.push(ext);
-            crate::fs::read(&p)
-        };
         let args = self.start_blob()?;
-        // A signed program carries its certificate, manifest and trailer
-        // beside it. One with no certificate is a program this machine built
-        // (cargo build scripts and tests): with LocalSign it is vouched for
-        // here and started in the local form, held to a file root; without,
-        // it is not this process to start.
-        let (elf, cert, manifest, trailer, requested) = match read(".nonos_id_cert.bin") {
-            Ok(cert) => {
-                (read(".elf")?, cert, read(".manifest.bin")?, read(".zk_trailer.bin")?, 0)
-            }
-            Err(e)
-                if e.kind() == io::ErrorKind::NotFound
-                    && local_spawn::holds(local_spawn::LOCAL_SIGN) =>
-            {
-                let elf = match read(".elf") {
-                    Ok(elf) => elf,
-                    Err(e) if e.kind() == io::ErrorKind::NotFound => crate::fs::read(&base)?,
-                    Err(e) => return Err(e),
-                };
-                let caps = local_spawn::caps();
-                let refused = |rc| errno(rc, "MkLocalSign refused the program");
-                let trailer = local_spawn::tag(&elf, caps).map_err(refused)?;
-                (elf, Vec::new(), self.file_root(), trailer, caps)
-            }
-            Err(e) => return Err(e),
-        };
+        // The program (nonos/program.rs), a bare name looked for in the PATH
+        // the child will see, and its file root should it be a local build.
+        let env = self.env.capture();
+        let var = |name: &str| env.get(OsStr::new(name)).map(OsString::as_os_str);
+        let base = program::base(&self.program, var("PATH"));
+        let root = || program::file_root(var(local_spawn::FILE_ROOT_VAR), self.get_current_dir());
+        let program::Program { elf, cert, manifest, trailer, requested } =
+            program::read(&base, root)?;
         let route = out | (err << STDERR_SHIFT) | input;
         let req = SpawnRequest {
             elf_ptr: elf.as_ptr() as u64,
@@ -676,10 +627,18 @@ pub struct ChildPipe {
 }
 
 enum PipeKind {
-    Input { pid: u32 },
+    Input {
+        pid: u32,
+    },
     /// A child stdout (MkProcOutput) or stderr (MkProcError): `call` reads
     /// one queued message into `buf`.
-    Output { pid: u32, call: i64, buf: Vec<u8>, at: usize, done: bool },
+    Output {
+        pid: u32,
+        call: i64,
+        buf: Vec<u8>,
+        at: usize,
+        done: bool,
+    },
     Empty,
 }
 
@@ -699,7 +658,15 @@ impl ChildPipe {
     }
 
     fn output(pid: u32) -> ChildPipe {
-        ChildPipe { kind: PipeKind::Output { pid, call: N_MK_PROC_OUTPUT, buf: Vec::new(), at: 0, done: false } }
+        ChildPipe {
+            kind: PipeKind::Output {
+                pid,
+                call: N_MK_PROC_OUTPUT,
+                buf: Vec::new(),
+                at: 0,
+                done: false,
+            },
+        }
     }
 
     /// A child stdout or stderr, read here; not its stdin.
@@ -708,7 +675,15 @@ impl ChildPipe {
     }
 
     fn error(pid: u32) -> ChildPipe {
-        ChildPipe { kind: PipeKind::Output { pid, call: N_MK_PROC_ERROR, buf: Vec::new(), at: 0, done: false } }
+        ChildPipe {
+            kind: PipeKind::Output {
+                pid,
+                call: N_MK_PROC_ERROR,
+                buf: Vec::new(),
+                at: 0,
+                done: false,
+            },
+        }
     }
 
     /// One look, without waiting: bytes buffered, the end of the stream, or
@@ -778,7 +753,10 @@ impl ChildPipe {
             PipeKind::Output { .. } => {}
             PipeKind::Empty => return Ok(0),
             PipeKind::Input { .. } => {
-                return Err(io::const_error!(io::ErrorKind::Unsupported, "a child's stdin is write only"));
+                return Err(io::const_error!(
+                    io::ErrorKind::Unsupported,
+                    "the stdin of a child is write only"
+                ));
             }
         }
         loop {
@@ -821,7 +799,10 @@ impl ChildPipe {
 
     pub fn write(&self, data: &[u8]) -> io::Result<usize> {
         let PipeKind::Input { pid } = self.kind else {
-            return Err(io::const_error!(io::ErrorKind::Unsupported, "a child's output is read only"));
+            return Err(io::const_error!(
+                io::ErrorKind::Unsupported,
+                "the output of a child is read only"
+            ));
         };
         if data.is_empty() {
             return Ok(0);
@@ -833,7 +814,10 @@ impl ChildPipe {
                 return Ok(n);
             }
             if rc != EBUSY {
-                return Err(io::const_error!(io::ErrorKind::BrokenPipe, "the child's stdin is gone"));
+                return Err(io::const_error!(
+                    io::ErrorKind::BrokenPipe,
+                    "the stdin of the child is gone"
+                ));
             }
             if !alive(pid) {
                 return Err(io::const_error!(io::ErrorKind::BrokenPipe, "the child has exited"));
@@ -874,7 +858,9 @@ pub fn read_output(
     let (mut out_done, mut err_done) = (false, false);
     while !(out_done && err_done) {
         let mut moved = false;
-        for (pipe, into, done) in [(&mut out, &mut *stdout, &mut out_done), (&mut err, &mut *stderr, &mut err_done)] {
+        for (pipe, into, done) in
+            [(&mut out, &mut *stdout, &mut out_done), (&mut err, &mut *stderr, &mut err_done)]
+        {
             if *done {
                 continue;
             }
