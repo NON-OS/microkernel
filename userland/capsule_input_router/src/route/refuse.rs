@@ -41,7 +41,9 @@ pub(super) fn refused(
         return true;
     }
     let attention = chord::is_secure_attention(event.kind, event.code, event.flags);
-    if !refuse(attention, hold, route, shell) {
+    let locked = ctx.session_locked
+        || super::session_lock::posted_locked(ctx.unlocked_ms, event.timestamp_ns);
+    if !refuse(attention, locked, hold, route, shell) {
         return false;
     }
     if attention {

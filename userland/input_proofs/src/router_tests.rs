@@ -23,6 +23,8 @@
 mod router_auto_lock_tests;
 #[path = "router_bond_hold_tests.rs"]
 mod router_bond_hold_tests;
+#[path = "router_bond_lock_tests.rs"]
+mod router_bond_lock_tests;
 #[path = "router_bond_kit.rs"]
 pub(crate) mod router_bond_kit;
 #[path = "router_bond_tests.rs"]

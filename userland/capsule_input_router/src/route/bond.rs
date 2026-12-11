@@ -50,10 +50,13 @@ pub fn unproven(flags: u16) -> bool {
 }
 
 /// Whether such an event is on the secure path: the secure attention chord,
-/// or anything while the trusted band is held (the lock screen, a system
-/// prompt) except a release going back to the window its press went to.
-pub fn refuse(attention: bool, hold: Option<u32>, route: Route, shell: u32) -> bool {
-    if attention {
+/// anything while the session is locked, or anything while the trusted band
+/// is held (the lock screen, a system prompt) except a release going back to
+/// the window its press went to. The lock alone once depended on the
+/// the hold of the compositor, which lapses at every lock start and whenever the
+/// compositor stalls (NKA-2026-115).
+pub fn refuse(attention: bool, locked: bool, hold: Option<u32>, route: Route, shell: u32) -> bool {
+    if attention || locked {
         return true;
     }
     let Some(holder) = hold else { return false };
