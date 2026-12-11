@@ -45,3 +45,8 @@ nonos_keymap = { path = "../nonos_keymap" }
 # The proofs again with direct-route on, as a development build.
 [package.metadata.nonos]
 feature-lanes = ["direct-route"]
+
+# The decoders and layout run their budgets out in the proofs; unoptimised,
+# the 256 MiB fill budget of an SVG takes past the 10 s it is bounded by.
+[profile.dev]
+opt-level = 1
