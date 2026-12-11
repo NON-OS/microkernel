@@ -54,6 +54,7 @@ def Part1 : List syscall.numbers.defs.SyscallNumber := [
     syscall.numbers.defs.SyscallNumber.MkGetPid,
     syscall.numbers.defs.SyscallNumber.MkArgs,
     syscall.numbers.defs.SyscallNumber.MkThreadSpawn,
+    syscall.numbers.defs.SyscallNumber.MkThreadName,
     syscall.numbers.defs.SyscallNumber.MkSetTls,
     syscall.numbers.defs.SyscallNumber.MkYield,
     syscall.numbers.defs.SyscallNumber.MkTimeMillis,
