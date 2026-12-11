@@ -24,12 +24,20 @@ flowchart LR
 3. Run the static checks that read the whole tree. Most compare against a
    [baseline](../overview/glossary-amnesic-boot.md#baseline) that may only
    shrink.
-4. Run `nix flake check`, or `make check`, before you push.
+4. Run `tools/nonos-unit-check`, then `nix flake check` or `make check`,
+   before you push.
 5. Open a pull request against `main`.
 6. CI runs the workflows that [Review](review.md) lists.
 7. Review follows. Reviewers ask for evidence: a serial log, a failing proof, a
    diff.
 8. Merge. A maintainer merges the pull request.
+
+For step 4, `tools/nonos-unit-check` holds the commits you are about to push:
+rustfmt, the line limit, no new `#[allow]`, no key material, and
+`tools/nix/inputs.json` current (`python3 tools/nix/inputs.py --check`). A
+change that adds a file a crate reads, or a crate, carries the regenerated
+`inputs.json` in the same commit; run `python3 tools/nix/inputs.py` and commit
+what it writes.
 
 For step 2, `tools/nix/inputs.json` lists the paths each crate reads, so this
 prints the proof crates that read a given file:

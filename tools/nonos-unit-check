@@ -30,7 +30,10 @@ HEAD, is held to:
   OVER   at most 75 lines, and a file already over 75 may only shrink;
   ALLOW  no #[allow] or #![allow] added (scripts/check_allows.py says why);
 
-and the unit's added lines may carry no private key material (KEY). Files
+and the unit's added lines may carry no private key material (KEY), and
+tools/nix/inputs.json must be what the tree reads (INPUTS: tools/nix/inputs.py
+--check), so a unit that adds a file a crate reads carries the regeneration
+with it, not a later unit after main fails. Files
 written by a tool that say not to edit them, and the extraction crates
 tools/extraction/closure_crate.py writes, are skipped. The merge base, not
 REF itself, is the comparison, so a unit that has not merged the newest main
@@ -103,7 +106,18 @@ def findings(root, base):
             out.append(f"ALLOW {path}")
     if any(KEY.match(line) for line in git(root, "diff", since, "HEAD").splitlines()):
         out.append("KEY private key material in the unit's lines")
+    if not inputs_current(root):
+        out.append("INPUTS tools/nix/inputs.json is not current: python3 tools/nix/inputs.py")
     return out
+
+
+def inputs_current(root):
+    """Whether tools/nix/inputs.json is what the tree reads; a tree without
+    the generator has nothing to hold."""
+    gen = root / "tools/nix/inputs.py"
+    if not gen.exists():
+        return True
+    return subprocess.run([sys.executable, str(gen), "--check"], cwd=root, capture_output=True).returncode == 0
 
 
 TEXT = re.compile(r'include_(?:str|bytes)!\(\s*"([^"]+)"')
@@ -196,6 +210,9 @@ def self_test():
         long_fn = body(80)
         (root / "grown.rs").write_text(f"pub fn f() {{\n{long_fn}}}\n")
         (root / "kept.rs").write_text(f"pub fn k() {{\n{body(88)}}}\n")
+        # A stand-in generator: current unless the tree holds `stale`.
+        (root / "tools/nix").mkdir(parents=True)
+        (root / "tools/nix/inputs.py").write_text("import os, sys\nsys.exit(1 if os.path.exists('stale') else 0)\n")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "base")
         git(root, "checkout", "-q", "-b", "unit")
@@ -208,11 +225,13 @@ def self_test():
         (root / "verification/extraction/tree/x").mkdir(parents=True)
         (root / "verification/extraction/tree/x/mod.rs").write_text("pub use a::{b,c};\n")
         (root / "notes.txt").write_text("-----BEGIN " + "PRIVATE KEY-----\n")
+        (root / "stale").write_text("")
         git(root, "add", "-A")
         git(root, "commit", "-q", "-m", "unit")
         got = sorted(findings(root, "main"))
         want = sorted(["OVER 82->83 grown.rs", "OVER 0->82 new_long.rs", "FMT off.rs",
-                       "ALLOW allowed.rs", "KEY private key material in the unit's lines"])
+                       "ALLOW allowed.rs", "KEY private key material in the unit's lines",
+                       "INPUTS tools/nix/inputs.json is not current: python3 tools/nix/inputs.py"])
         if got != want:
             print(f"unit-check: self-test failed\n  got  {got}\n  want {want}")
             return 1
@@ -231,7 +250,7 @@ def self_test():
             return 1
     if not reached_self_test():
         return 1
-    print("unit-check: self-test passed, 5 findings made and caught, a clean unit passed,")
+    print("unit-check: self-test passed, 6 findings made and caught, a clean unit passed,")
     print("unit-check: and --reached found each crate a change reaches and no other")
     return 0
 
