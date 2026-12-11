@@ -63,6 +63,23 @@ impl<T> TicketMutex<T> {
         taken.ok().map(|_| TicketGuard::new(self))
     }
 
+    /// The lock, taken from whoever holds it or waits for it, served at once.
+    /// Every number drawn before is passed over for good, and the lock is
+    /// left serving in order after this hold, so this CPU later takes are
+    /// served as usual.
+    ///
+    /// # Safety
+    ///
+    /// Every other CPU that holds or waits for this lock has halted and never
+    /// runs again: the power-off wipe after `smp::others_halted`. A holder
+    /// halted mid-update can have left the data half changed, which the
+    /// caller must accept.
+    pub unsafe fn take_over(&self) -> TicketGuard<'_, T> {
+        let ticket = self.next.fetch_add(1, AcqRel);
+        self.serving.store(ticket, Release);
+        TicketGuard::new(self)
+    }
+
     pub(super) fn data(&self) -> *mut T {
         self.data.get()
     }

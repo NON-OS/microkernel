@@ -56,7 +56,10 @@ pub fn sanitize_process_memory(pid: u64) {
     }
 }
 
-pub fn zerostate_shutdown_wipe() {
+/// The power-off wipe. `others_halted` is whether every other CPU said it
+/// halted: only then are the paging lock taken over and the kernel stacks
+/// zeroed, since a CPU still running may be on any of them.
+pub fn zerostate_shutdown_wipe(others_halted: bool) {
     crate::log::info!("[SANITIZE] ZeroState shutdown wipe initiated");
 
     let saved_level = SANITIZATION_LEVEL.load(Ordering::Relaxed);
@@ -75,7 +78,7 @@ pub fn zerostate_shutdown_wipe() {
     // The VMAs of a process need not name every page it maps: the data of its image,
     // an arena or a stack can lie outside them. Its page tables name them
     // all, so every live address space is walked and scrubbed as well.
-    if crate::memory::paging::manager::scrub_every_user_space().is_none() {
+    if crate::memory::paging::manager::scrub_every_user_space(others_halted).is_none() {
         crate::sys::serial::print(b"[ZS] user frames not scrubbed: the paging lock is held\n");
     }
 
@@ -83,7 +86,11 @@ pub fn zerostate_shutdown_wipe() {
     // in from user space, key material a syscall touched. They come from the
     // page allocator, so neither the heap erase nor the process wipe reaches
     // them.
-    wipe_kernel_stacks();
+    if others_halted {
+        wipe_kernel_stacks();
+    } else {
+        crate::sys::serial::print(b"[ZS] kernel stacks not wiped: a cpu did not halt\n");
+    }
 
     // The host and domain names the person typed live in statics, which the
     // heap erase below never reaches.

@@ -15,11 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The entry of the power-off wipe to the paging manager. The other CPUs are
-//! parked by then and one may hold the lock, so it is tried once, never
-//! waited on: `None` when it is held.
+//! stopped by then and one may hold the lock. When every one of them has
+//! said it halted, the lock is taken over: a capsule looping MkMunmap on
+//! every CPU held it at the moment of the stop, and the one try the wipe
+//! made skipped the frames of every process (NKA-2026-077). When one has not, it
+//! is tried once, never waited on: `None` when it is held.
 
 use super::globals::PAGING_MANAGER;
 
-pub fn scrub_every_user_space() -> Option<usize> {
+pub fn scrub_every_user_space(others_halted: bool) -> Option<usize> {
+    if others_halted {
+        // SAFETY: every other CPU has halted and never runs again, so no
+        // holder or waiter of the lock touches the manager after this.
+        let manager = unsafe { PAGING_MANAGER.take_over() };
+        return Some(manager.scrub_user_spaces());
+    }
     PAGING_MANAGER.try_lock().map(|manager| manager.scrub_user_spaces())
 }

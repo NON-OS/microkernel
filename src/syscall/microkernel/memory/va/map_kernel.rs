@@ -37,16 +37,7 @@ impl MapOps for Kernel {
     }
 
     fn window(&mut self) {
-        if crate::arch::cpu::interrupts_enabled() {
-            return;
-        }
-        crate::arch::enable_interrupts();
-        // On x86_64, STI keeps interrupts masked for one more instruction;
-        // this pause is that instruction, so a pending interrupt is taken
-        // after it, before the mask closes. A bare `sti; cli` would let
-        // nothing in.
-        core::hint::spin_loop();
-        crate::arch::disable_interrupts();
+        super::window::take_pending_interrupts();
     }
 
     fn allocate(&mut self) -> Option<PhysAddr> {

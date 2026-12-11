@@ -24,6 +24,8 @@
 mod race_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod wipe_tests;
 #[path = "../../../../src/smp/ticket.rs"]
 pub mod ticket;
 #[path = "../../../../src/smp/ticket_guard.rs"]

@@ -19,6 +19,7 @@ use crate::memory::paging::unmap_page;
 use crate::memory::VirtAddr;
 
 use super::super::consts::PAGE_SIZE;
+use super::map_loop::WINDOW_PAGES;
 
 /*
  * Unmap `pages` pages from `addr` for `pid` and free their frames. Frames of
@@ -34,6 +35,9 @@ pub(in super::super) fn unmap_range(pid: u32, addr: u64, pages: u64) {
     // The registry holds surfaces by process, not thread.
     let mut held = Held::collect(crate::hardware::broker::holder_of(pid), addr, len);
     for i in 0..pages as usize {
+        if i % WINDOW_PAGES == 0 && i > 0 {
+            super::window::take_pending_interrupts();
+        }
         /*
          * Up to a gigabyte unmapped with interrupts masked. Answer TLB
          * shootdowns between pages; the frame of each page is freed before the

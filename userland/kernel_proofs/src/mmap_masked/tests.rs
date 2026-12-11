@@ -151,10 +151,10 @@ fn a_page_that_cannot_be_mapped_frees_its_frame_then_undoes_the_rest() {
     }
 }
 
-/// map_fresh.rs and map_kernel.rs without whitespace: the half of the kernel,
-/// read as text.
+/// map_fresh.rs, map_kernel.rs and window.rs without whitespace: the
+/// kernel half, read as text.
 fn kernel_side() -> String {
-    ["map_fresh.rs", "map_kernel.rs"]
+    ["map_fresh.rs", "map_kernel.rs", "window.rs"]
         .iter()
         .map(|f| {
             let path = format!("{}/../../src/syscall/microkernel/memory/va/{f}", env!("CARGO_MANIFEST_DIR"));
@@ -170,7 +170,10 @@ fn kernel_side() -> String {
 fn the_kernels_window_opens_only_a_masked_cpu_and_masks_it_again() {
     let k = kernel_side();
     let at = k.find("fnwindow(&mutself){").expect("the kernel's window");
-    let body = &k[at..at + k[at..].find("fnallocate").unwrap()];
+    let window = &k[at..at + k[at..].find("fnallocate").unwrap()];
+    assert!(window.contains("super::window::take_pending_interrupts();"));
+    let at = k.find("pub(super)fntake_pending_interrupts(){").expect("the shared window");
+    let body = &k[at..];
     assert!(
         body.contains("ifcrate::arch::cpu::interrupts_enabled(){return;}"),
         "a CPU already taking interrupts is left as it is"

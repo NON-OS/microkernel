@@ -22,6 +22,7 @@ mod release_va;
 mod reserve_va;
 mod rollback_mapped_pages;
 mod unmap_range;
+mod window;
 
 pub(super) use any_mapped::any_mapped;
 pub(super) use map_fresh::map_fresh;

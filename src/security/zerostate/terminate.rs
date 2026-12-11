@@ -59,7 +59,15 @@ fn end(off: PowerOff, leave_ms: u64) -> ! {
     }
     super::leave::run(off, leave_ms);
     let _ = broadcast_ipi(Ipi::Stop);
-    zerostate_shutdown_wipe();
+    // The stop is taken only where interrupts are let in; a CPU masked in a
+    // long walk never took it and went on behind the wipe. So the wipe waits,
+    // bounded, for every CPU to say it halted, and halts by NMI any that has
+    // not (NKA-2026-077).
+    let halted = crate::smp::others_halted() || {
+        crate::smp::send_panic_ipi();
+        crate::smp::others_halted()
+    };
+    zerostate_shutdown_wipe(halted);
     enter(off)
 }
 
