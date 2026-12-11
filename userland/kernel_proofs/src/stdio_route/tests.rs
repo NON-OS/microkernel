@@ -117,7 +117,7 @@ fn a_chain_of_inherited_streams_ends_within_the_hop_bound() {
     // A write from the deepest child a bounded tree allows climbs through
     // every ancestor and stops at the top one: MAX_DEPTH + 1 steps.
     let depth = crate::spawn_bounds::child_bounds::MAX_DEPTH;
-    assert!(depth + 1 <= MAX_HOPS, "depth {depth} against {MAX_HOPS} hops");
+    assert!(depth < MAX_HOPS, "depth {depth} against {MAX_HOPS} hops");
 }
 
 #[test]
