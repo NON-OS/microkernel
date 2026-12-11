@@ -23,7 +23,16 @@ use super::{Request, SessionSpec};
 use crate::sample::Sampling;
 use alloc::vec::Vec;
 use nonos_hash::sha256;
-use tide_abi::{errno, EndState, KvBits, Mode, Priority};
+use tide_abi::{errno, prefix_id, EndState, KvBits, Mode, Priority};
+
+/// What an image holds.
+pub(super) struct Image {
+    pub spec: SessionSpec,
+    /// The tokens of the context that are the prefix of the spec.
+    pub held: usize,
+    pub context: Vec<u32>,
+    pub request: Option<Request>,
+}
 
 struct Reader<'a>(&'a [u8]);
 
@@ -47,13 +56,11 @@ impl Reader<'_> {
     }
 }
 
-/// What an image holds: the spec, the context, and the request with no id
-/// yet. `EIO` for an image that is cut, changed or not one; `EINVAL` for
-/// one of another model than `model`.
-pub(super) fn read(
-    model: &[u8; 32],
-    bytes: &[u8],
-) -> Result<(SessionSpec, Vec<u32>, Option<Request>), i32> {
+/// What an image holds: the spec, the context, the tokens of it that are
+/// the prefix the spec names, and the request with no id yet. `EIO` for
+/// an image that is cut, changed or not one; `EINVAL` for one of another
+/// model than `model`.
+pub(super) fn read(model: &[u8; 32], bytes: &[u8]) -> Result<Image, i32> {
     let (body, sum) = bytes.split_at_checked(bytes.len().saturating_sub(32)).ok_or(errno::EIO)?;
     if sum != sha256(body).as_slice() || !body.starts_with(MAGIC) {
         return Err(errno::EIO);
@@ -71,7 +78,15 @@ pub(super) fn read(
         seed: r.take().map(u64::from_le_bytes)?,
         prefix: [0; 32],
     };
+    let held = r.word()? as usize;
     let context = r.tokens()?;
+    let spec = match held {
+        0 => spec,
+        n if n <= context.len() => {
+            SessionSpec { prefix: prefix_id(model, context[..n].iter().copied()), ..spec }
+        }
+        _ => return Err(errno::EIO),
+    };
     let request = match r.word()? {
         0 => None,
         1 => Some(request(&mut r, spec.seed)?),
@@ -80,7 +95,7 @@ pub(super) fn read(
     if !r.0.is_empty() {
         return Err(errno::EIO);
     }
-    Ok((spec, context, request))
+    Ok(Image { spec, held, context, request })
 }
 
 fn request(r: &mut Reader, seed: u64) -> Result<Request, i32> {

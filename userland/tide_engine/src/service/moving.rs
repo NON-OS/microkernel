@@ -18,12 +18,14 @@
 //! its image, and an image opened as a session of the caller in an engine
 //! of the same model (docs/abi/engine.md). The image goes four bytes to a
 //! u32 word, little-endian, the last word padded with zero bytes. An image
-//! too long for the reply leaves its session where it was.
+//! too long for the reply leaves its session where it was. A session
+//! opened on a prefix arrives on it, the prefix run first if this engine
+//! does not hold it.
 
 use super::dispatch::{done, only, reply};
 use super::requests::global;
 use super::table::Named;
-use super::Service;
+use super::{Host, Service};
 use alloc::vec::Vec;
 use tide_abi::{errno, Arrive, Arrived, Handle, Image, Op, Reader, WireError};
 
@@ -54,6 +56,7 @@ impl Service {
     pub(super) fn arrive(
         &mut self,
         caller: u32,
+        host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
     ) -> Result<usize, i32> {
@@ -65,7 +68,12 @@ impl Service {
             return Err(errno::EINVAL);
         }
         image.truncate(req.n_bytes as usize);
-        let (local, request) = self.model(req.model)?.engine.arrive(&image)?;
+        let (runner, _) = host.runners(req.model, 0);
+        let engine = &mut self.model(req.model)?.engine;
+        let (local, request) = match runner {
+            Some(runner) => engine.arrive_on(runner, &image)?,
+            None => engine.arrive(&image)?,
+        };
         let session = self.session_id();
         self.sessions.push(Named { id: session, owner: caller, model: req.model, local });
         let request = request.map_or(0, |n| global(req.model, n));
