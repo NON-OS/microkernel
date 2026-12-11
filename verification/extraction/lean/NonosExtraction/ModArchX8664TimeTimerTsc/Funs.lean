@@ -30,14 +30,14 @@ def arch.x86_64.time.timer.state.TSC_FREQUENCY
   core.sync.atomic.AtomicU64Align8U64.new 0#u64
 
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::get_tsc_frequency]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 53:0-55:1
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 58:0-60:1
     Visibility: public -/
 def arch.x86_64.time.timer.tsc.get_tsc_frequency : Result Std.U64 := do
   let a ← arch.x86_64.time.timer.state.TSC_FREQUENCY
   core.sync.atomic.AtomicU64Align8U64.load a core.sync.atomic.Ordering.Relaxed
 
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::tsc_to_ns]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 57:0-63:1
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 62:0-68:1
     Visibility: public -/
 def arch.x86_64.time.timer.tsc.tsc_to_ns
   (tsc_ticks : Std.U64) : Result Std.U64 := do
@@ -51,7 +51,7 @@ def arch.x86_64.time.timer.tsc.tsc_to_ns
        i / freq
 
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::ns_to_tsc]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 65:0-71:1
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 70:0-76:1
     Visibility: public -/
 def arch.x86_64.time.timer.tsc.ns_to_tsc
   (nanoseconds : Std.U64) : Result Std.U64 := do

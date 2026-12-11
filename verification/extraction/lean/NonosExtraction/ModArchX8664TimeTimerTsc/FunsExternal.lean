@@ -19,11 +19,11 @@ set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_time_timer_tsc
 
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::rdtsc]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 21:0-35:1 -/
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 21:0-37:1 -/
 axiom arch.x86_64.time.timer.tsc.rdtsc : Result Std.U64
 
 /-- [nonos_m_arch_x86_64_time_timer_tsc::arch::x86_64::time::timer::tsc::rdtscp]:
-    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 37:0-51:1
+    Source: 'src/arch/x86_64/time/timer/../../../../../../../../../src/arch/x86_64/time/timer/tsc.rs', lines 39:0-56:1
     Visibility: public -/
 axiom arch.x86_64.time.timer.tsc.rdtscp : Result (Std.U64 × Std.U32)
 

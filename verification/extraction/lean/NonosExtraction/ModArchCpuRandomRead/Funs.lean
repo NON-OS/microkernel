@@ -193,7 +193,7 @@ def arch.cpu_random.available.entropy_available : Result Bool := do
 def arch.x86_64.cpu_random.read.RDRAND_ATTEMPTS : Std.U32 := 10#u32
 
 /-- [nonos_m_arch_cpu_random_read::arch::cpu_random::read::random_u64]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/read.rs', lines 29:0-41:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/read.rs', lines 29:0-42:1 -/
 def arch.cpu_random.read.random_u64 : Result (Option Std.U64) := do
   let b ← arch.cpu_random.available.random_available
   if b
@@ -206,7 +206,7 @@ def arch.cpu_random.read.random_u64 : Result (Option Std.U64) := do
 def arch.x86_64.cpu_random.read.RDSEED_ATTEMPTS : Std.U32 := 100#u32
 
 /-- [nonos_m_arch_cpu_random_read::arch::cpu_random::read::entropy_u64]:
-    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/read.rs', lines 45:0-59:1 -/
+    Source: 'src/arch/cpu_random/../../../../../../../src/arch/cpu_random/read.rs', lines 46:0-62:1 -/
 def arch.cpu_random.read.entropy_u64 : Result (Option Std.U64) := do
   let b ← arch.cpu_random.available.entropy_available
   if b
