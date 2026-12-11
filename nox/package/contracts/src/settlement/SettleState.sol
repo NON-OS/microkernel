@@ -49,6 +49,12 @@ abstract contract SettleState is IWorkTypes, IWorkEvents, Guarded, ReentrancyGua
     mapping(bytes32 => Channel) internal channels;
     mapping(bytes32 => Bounty) internal bounties;
     mapping(bytes32 => Dispute) internal disputes;
+    /// Score challenges opened on each listing, and whether one is open
+    /// (review S1): challenge n opens its jury on the subject
+    /// keccak256(abi.encode(listingId, n)), so a listing whose score jury
+    /// failed can be challenged again, one jury at a time.
+    mapping(bytes32 => uint256) public scoreChallenges;
+    mapping(bytes32 => bool) internal scoreOpen;
     mapping(address => uint256) internal orderNonce;
     mapping(address => uint64) public openNonce;
     mapping(address => uint256) internal postNonce;
