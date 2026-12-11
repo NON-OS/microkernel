@@ -39,9 +39,9 @@ pub struct Parts<R> {
     reader: R,
     /// (start in the span, length) of each part.
     parts: Vec<(u64, u64)>,
-    ready: VecDeque<Result<SpanBuf, IoError>>,
-    free: Vec<SpanBuf>,
-    read: u64,
+    pub(super) ready: VecDeque<Result<SpanBuf, IoError>>,
+    pub(super) free: Vec<SpanBuf>,
+    pub(super) read: u64,
 }
 
 impl<R: PartRead> Parts<R> {
@@ -95,32 +95,5 @@ impl<R: PartRead> Parts<R> {
 
     pub fn is_empty(&self) -> bool {
         self.len() == 0
-    }
-}
-
-impl<R: PartRead> Prefetch for Parts<R> {
-    fn start(&mut self, start: u64, end: u64) {
-        let mut buf = self.free.pop().unwrap_or_default();
-        buf.bytes.clear();
-        buf.bytes.resize(end.saturating_sub(start) as usize, 0);
-        (buf.base, buf.start, buf.len) = (start, 0, buf.bytes.len());
-        let r = self.read_into(start, &mut buf.bytes).map(|()| buf);
-        self.ready.push_back(r);
-    }
-
-    fn take(&mut self) -> Result<SpanBuf, IoError> {
-        self.ready.pop_front().unwrap_or(Err(IoError::Device))
-    }
-
-    fn give(&mut self, buf: SpanBuf) {
-        self.free.push(buf);
-    }
-
-    fn read_at(&mut self, offset: u64, out: &mut [u8]) -> Result<(), IoError> {
-        self.read_into(offset, out)
-    }
-
-    fn bytes_read(&self) -> u64 {
-        self.read
     }
 }

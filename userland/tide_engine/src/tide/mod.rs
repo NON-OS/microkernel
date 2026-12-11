@@ -25,6 +25,7 @@ mod head;
 mod hooks;
 mod moe_layer;
 mod parts;
+mod parts_prefetch;
 mod plan;
 mod prefetch;
 mod reads;
