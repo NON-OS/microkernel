@@ -18,9 +18,10 @@
 //! list and never in the record: M, the list MkSealRead gives and the seal
 //! are what they were, and only MkFamilyFact reads a kind.
 //!
-//! The partition is the two calls that measure, which is all the kernel
-//! knows: a local trailer this machine minted (MkLocalVerify), or a
-//! the chain of the publisher (MkCapsuleVerify). A Linux policy is only ever vouched
+//! The partition is the three calls that measure, which is all the kernel
+//! knows: a local trailer this machine minted (MkLocalVerify), a
+//! publisher chain (MkCapsuleVerify), or a file of the packages drive the
+//! kernel read through itself, every chunk checked (MkDriveProof). A Linux policy is only ever vouched
 //! for locally, under its own domain, and this machine mints nothing plain
 //! in that domain, so a front asks LOCAL for a policy; a program may be
 //! either.
@@ -29,5 +30,8 @@
 pub(crate) const LOCAL: u8 = 1;
 /// Accepted under the chain of a publisher (MkCapsuleVerify).
 pub(crate) const PUBLISHER: u8 = 2;
+/// A file of the packages drive, its proof digest D (MkDriveProof). Kinds
+/// are bits of a mask, so this one is 4: 3 would read as LOCAL | PUBLISHER.
+pub(crate) const DRIVE: u8 = 4;
 /// Every kind there is; a mask outside it is no question.
-pub(crate) const ALL: u8 = LOCAL | PUBLISHER;
+pub(crate) const ALL: u8 = LOCAL | PUBLISHER | DRIVE;

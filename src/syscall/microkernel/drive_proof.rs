@@ -22,8 +22,9 @@
 //! again over the caller `image`. They must be equal: the bytes the caller
 //! holds are the file of the drive. The answer, 56 bytes at `out_ptr`, is D, the
 //! the serial of drive, the file size and the class of the image (0 release, 1 dev),
-//! the class of the anchor the drive header verified under. Nothing is
-//! granted: no capability, no mapping.
+//! the class of the anchor the drive header verified under. D goes into the
+//! the family list of caller under kind DRIVE, as an exec measurement; nothing
+//! is granted: no capability, no mapping.
 //!
 //! ENODEV no drive has the role; ENOENT no file there; EFBIG the file is
 //! past PROGRAM_MAX; EIO a root, chunk or read did not check; ESTALE the
@@ -34,6 +35,7 @@ use nonos_pkg_drive::proof::{FileProof, PIECE_BYTES};
 
 use super::errnos::{ERRNO_ACCES, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOMEM, ERRNO_PERM};
 use super::drive_proof_rule::{answer, walk_errno};
+use crate::process::foreign::seal::kind::DRIVE;
 use crate::hardware::block_device::data_drive::walk::{walk, Walked};
 
 /// The largest file a proof reads: the PROGRAM_MAX of capsule_linux.
@@ -74,6 +76,9 @@ pub fn sys_drive_proof(role: u64, path_ptr: u64, path_len: u64, image_ptr: u64, 
     if crate::usercopy::copy_to_user(out_ptr, &answer(&w)).is_err() {
         return ERRNO_FAULT;
     }
+    // The exec measurement: D in the family list of the caller, the kernel
+    // word that it read this file of the drive and the image is it.
+    crate::process::foreign::seal::measured(&w.digest, DRIVE);
     0
 }
 

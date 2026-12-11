@@ -34,3 +34,5 @@ mod header_tests;
 mod generation_tests;
 #[cfg(test)]
 mod walk_tests;
+#[cfg(test)]
+mod seal_kind_tests;
