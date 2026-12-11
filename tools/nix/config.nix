@@ -344,6 +344,10 @@ let
     # The Zig std checks are a development tool, signed by a development seal alone.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-zig-test" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-zig-test is for development images only (dev = true)";
+
+    # The Lua test suite is a development tool, signed by a development seal alone.
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-lua-test" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-lua-test is for development images only (dev = true)";
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:

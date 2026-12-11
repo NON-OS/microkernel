@@ -74,4 +74,6 @@ pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     ("tool.libcxx-test", "systems.nonos.tool.libcxx-test"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-zig-test"))]
     ("tool.zig-test", "systems.nonos.tool.zig-test"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-lua-test"))]
+    ("tool.lua-test", "systems.nonos.tool.lua-test"),
 ];

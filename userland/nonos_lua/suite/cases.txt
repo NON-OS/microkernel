@@ -1,0 +1,41 @@
+# The files all.lua of the pinned Lua test suite runs, in its order, for the
+# lua-test runner (runner.c, cases.h):
+#   run NAME HOW WANT
+# HOW is how all.lua loads the file: plain (loadfile), dump (through
+# string.dump) or strip (through string.dump without debug information).
+# WANT is the value all.lua holds the file to return: an integer, deep (the
+# global function of calls.lua) or - for none.
+#   skip NAME REASON
+# is a file all.lua names and the portable mode does not run.
+# userland/nonos_lua/build.sh refuses a list that does not name exactly the
+# files all.lua names.
+skip main.lua returns at once in the portable mode: it runs the lua program through a shell
+run gc.lua plain -
+run db.lua dump -
+run calls.lua dump deep
+run strings.lua plain -
+run literals.lua plain -
+run tpack.lua dump -
+run attrib.lua dump 27
+run gengc.lua dump -
+run locals.lua dump 5
+run constructs.lua dump -
+run code.lua strip -
+skip big.lua not run in the portable mode: all.lua leaves it out under _soft
+run cstack.lua dump -
+run nextvar.lua dump -
+run pm.lua dump -
+run utf8.lua dump -
+run api.lua dump -
+run memerr.lua dump -
+run events.lua dump 12
+run vararg.lua dump -
+run closure.lua dump -
+run coroutine.lua dump -
+run goto.lua strip -
+run errors.lua dump -
+run math.lua dump -
+run sort.lua strip -
+run bitwise.lua dump -
+run verybig.lua strip 10
+run files.lua dump -

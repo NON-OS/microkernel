@@ -1,0 +1,31 @@
+SKIP main.lua: returns at once in the portable mode: it runs the lua program through a shell
+SKIP big.lua: not run in the portable mode: all.lua leaves it out under _soft
+PASS gc.lua
+PASS db.lua
+PASS calls.lua
+PASS strings.lua
+FAIL literals.lua (literals.lua:300: assertion failed!)
+PASS tpack.lua
+PASS attrib.lua
+PASS gengc.lua
+PASS locals.lua
+PASS constructs.lua
+PASS code.lua
+PASS cstack.lua
+PASS nextvar.lua
+PASS pm.lua
+PASS utf8.lua
+PASS api.lua
+PASS memerr.lua
+PASS events.lua
+PASS vararg.lua
+PASS closure.lua
+PASS coroutine.lua
+PASS goto.lua
+PASS errors.lua
+PASS math.lua
+PASS sort.lua
+PASS bitwise.lua
+PASS verybig.lua
+PASS files.lua
+SUMMARY total 30 pass 27 fail 1 crash 0 timeout 0 skip 2

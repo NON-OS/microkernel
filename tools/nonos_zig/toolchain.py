@@ -25,10 +25,11 @@ from nonos_rust_musl.tree import fetch
 from . import pins
 
 
-def unpack(tarball, out):
-    """OUT/NAME from `tarball`, every member inside OUT/NAME; returns the zig path."""
-    root = os.path.join(out, pins.NAME)
-    zig = os.path.join(root, "zig")
+def unpack(tarball, out, name=pins.NAME, made="zig"):
+    """OUT/NAME from `tarball`, every member inside OUT/NAME; returns the
+    path of `made` in it, whose presence says it is unpacked already."""
+    root = os.path.join(out, name)
+    zig = os.path.join(root, made)
     if os.path.isfile(zig):
         return zig
     part = root + ".part"
@@ -36,12 +37,12 @@ def unpack(tarball, out):
     os.makedirs(part)
     with tarfile.open(tarball) as t:
         for m in t.getmembers():
-            name = m.name.split("/", 1)[1] if "/" in m.name else ""
-            if m.name.split("/", 1)[0] != pins.NAME or not (m.isfile() or m.isdir()):
-                raise SystemExit(f"{tarball}: {m.name} is not a file or directory under {pins.NAME}")
-            if not name:
+            inner = m.name.split("/", 1)[1] if "/" in m.name else ""
+            if m.name.split("/", 1)[0] != name or not (m.isfile() or m.isdir()):
+                raise SystemExit(f"{tarball}: {m.name} is not a file or directory under {name}")
+            if not inner:
                 continue
-            dest = os.path.normpath(os.path.join(part, name))
+            dest = os.path.normpath(os.path.join(part, inner))
             if not dest.startswith(part + os.sep):
                 raise SystemExit(f"{tarball}: {m.name} leaves the tree")
             if m.isdir():
