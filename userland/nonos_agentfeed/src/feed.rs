@@ -18,6 +18,8 @@
 //! (abi/event_log_agents.md, .toml): each its fields, and its body.
 
 /// One record of the agent feed.
+use alloc::string::String;
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Feed {
     Agent {

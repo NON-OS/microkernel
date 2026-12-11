@@ -18,21 +18,13 @@
 //! the flight recorder replays and the jury checks: written beside the NTGE
 //! log, record by record, as the events of the forge happen.
 
-mod body;
-mod feed;
-mod feed_body;
-mod feed_read;
-mod feed_rest;
 mod mirror;
-mod reader;
 mod reopen;
 mod scan;
 mod tested;
 mod writer;
 
-pub use body::{Body, MAX_TEXT};
-pub use feed::Feed;
-pub use feed_read::read_feed;
 pub use mirror::{mirror, Mirror};
+pub use nonos_agentfeed::{read_feed, Body, Feed, MAX_TEXT};
 pub use scan::{approved_ms, wall_ms_of};
 pub use writer::{Nevl, SEAL_EVERY};

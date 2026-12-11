@@ -18,7 +18,7 @@
 //! outside its set, a flag that is not 0 or 1, or a text that is not UTF-8
 //! is refused; a kind that is not the feed is not read as one.
 
-use agent_forge::nevl::{read_feed, Feed};
+use nonos_agentfeed::{read_feed, Feed};
 
 #[test]
 fn a_bad_body_is_refused_and_other_kinds_are_not_the_feeds() {

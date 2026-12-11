@@ -1,0 +1,18 @@
+# NØNOS userland: nonos_agentfeed
+#
+# The agent feed the city draws (abi/event_log_agents.md): each kind of
+# record the agent loop writes into its NEVL log, its encoder and its
+# decoder. no_std with alloc, so the loop that writes the records and the
+# city capsule that reads them share one layout.
+
+[package]
+name = "nonos_agentfeed"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]

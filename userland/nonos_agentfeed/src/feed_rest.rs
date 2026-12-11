@@ -16,6 +16,8 @@
 
 //! The kinds of the feed from 0x010A on, read for `read_feed`.
 
+use alloc::string::String;
+
 use super::feed::Feed;
 use super::reader::Reader;
 

@@ -19,6 +19,9 @@
 //! that is not 0 or 1, a closed value outside its set, or a text that is
 //! not UTF-8 or too long.
 
+use alloc::format;
+use alloc::string::String;
+
 use super::feed::Feed;
 use super::feed_rest::rest;
 use super::reader::Reader;

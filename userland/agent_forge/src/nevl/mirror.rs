@@ -24,9 +24,9 @@ use std::io;
 use agent_graph::event::{Event, Record};
 use agent_graph::Graph;
 
-use super::body::Body;
 use super::tested::tested;
 use super::writer::Nevl;
+use nonos_agentfeed::Body;
 
 const TASK_OPEN: u16 = 0x0101;
 const TASK_CLOSE: u16 = 0x0102;

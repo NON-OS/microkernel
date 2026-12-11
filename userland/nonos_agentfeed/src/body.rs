@@ -17,6 +17,8 @@
 //! The body of a record: its fields in order, little-endian, no padding; a text
 //! is a u16 length and at most 1024 bytes of UTF-8, cut on a character.
 
+use alloc::vec::Vec;
+
 pub const MAX_TEXT: usize = 1024;
 
 #[derive(Default)]

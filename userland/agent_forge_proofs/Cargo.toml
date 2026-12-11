@@ -21,6 +21,7 @@ path = "src/lib.rs"
 [dependencies]
 agent_forge = { path = "../agent_forge" }
 agent_graph = { path = "../agent_graph" }
+nonos_agentfeed = { path = "../nonos_agentfeed" }
 nonos_allowance = { path = "../nonos_allowance" }
 # The signer of a receipt, recovered from its signature as a chain recovers it.
 nonos_secp256k1 = { path = "../nonos_secp256k1" }

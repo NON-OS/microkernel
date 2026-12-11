@@ -17,6 +17,10 @@
 //! A body read field by field, refusing what is cut short, a closed value
 //! outside its set, and a text that is too long or not UTF-8.
 
+use alloc::format;
+use alloc::string::String;
+use alloc::string::ToString;
+
 use super::body::MAX_TEXT;
 
 /// A body read field by field.

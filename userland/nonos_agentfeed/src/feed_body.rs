@@ -16,6 +16,8 @@
 
 //! The body of a feed record: its fields in the order of the table (abi/event_log_agents.toml).
 
+use alloc::vec::Vec;
+
 use super::body::Body;
 use super::feed::Feed;
 

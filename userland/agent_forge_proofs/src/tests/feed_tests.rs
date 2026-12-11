@@ -17,7 +17,7 @@
 //! The kinds of the agent feed round-trip byte for byte, sit at the numbers and
 //! sizes abi/event_log_agents.toml gives them, read from the table itself.
 
-use agent_forge::nevl::{read_feed, Feed};
+use nonos_agentfeed::{read_feed, Feed};
 
 use super::feed_table::table;
 

@@ -20,9 +20,9 @@
 
 use std::io;
 
-use super::body::Body;
 use super::mirror::Mirror;
 use super::writer::Nevl;
+use nonos_agentfeed::Body;
 
 const TEST_RUN: u16 = 0x0201;
 const BOX_RUN: u16 = 0x0304;
