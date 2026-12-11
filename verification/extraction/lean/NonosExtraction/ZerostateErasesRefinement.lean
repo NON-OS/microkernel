@@ -102,7 +102,7 @@ private theorem walk (old new : Slice Std.U8) (hl : old.val.length = new.val.len
 
 /-- **Unarmed, a write may only erase.** -/
 theorem erases_only_is_erasure (old new : Slice Std.U8) :
-    erases_only old new = ok (decide (old.val.length = new.val.length ∧
+    security.zerostate.keep_rule.erases_only old new = ok (decide (old.val.length = new.val.length ∧
       ∀ p ∈ old.val.zip new.val, Keeps p.1 p.2)) := by
   unfold erases_only
   by_cases hl : old.val.length = new.val.length
@@ -125,8 +125,8 @@ theorem erases_only_is_erasure (old new : Slice Std.U8) :
 
 /-- Armed, anything; unarmed, only an erasure. -/
 theorem may_write_is_rule (armed : Bool) (old new : Slice Std.U8) :
-    may_write armed old new =
-      if armed then ok true else erases_only old new := by
+    security.zerostate.keep_rule.may_write armed old new =
+      if armed then ok true else security.zerostate.keep_rule.erases_only old new := by
   cases armed <;> rfl
 
 #print axioms NonosExtraction.ZerostateErases.erases_only_is_erasure
