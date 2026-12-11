@@ -82,3 +82,11 @@ fn one_entry_goes_only_into_a_value_that_holds_it() {
     assert_eq!(proc_stat_one(&mut short), -22);
     assert_eq!(calls(), before);
 }
+
+#[test]
+fn a_thread_group_asks_with_the_pid_and_no_address() {
+    answer(812);
+    assert_eq!(mk_thread_group(813), 812);
+    assert_eq!(last(), (N_MK_THREAD_GROUP, [813, 0, 0, 0, 0, 0]));
+    answer(0);
+}

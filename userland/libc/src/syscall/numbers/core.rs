@@ -23,6 +23,8 @@ pub(crate) const N_MK_FILE_ROOT: i64 = tag4(b"MFRT");
 pub(crate) const N_MK_EXIT: i64 = tag4(b"MEXT");
 pub(crate) const N_MK_PID_ALIVE: i64 = tag4(b"MPAL");
 pub(crate) const N_MK_GETPID: i64 = tag4(b"MGPD");
+/// MkThreadGroup(pid): the thread group `pid` belongs to; reads no address.
+pub(crate) const N_MK_THREAD_GROUP: i64 = tag4(b"MTGR");
 pub(crate) const N_MK_ARGS: i64 = tag4(b"MKAR");
 pub(crate) const N_MK_YIELD: i64 = tag4(b"MYLD");
 pub(crate) const N_MK_TIME_MILLIS: i64 = tag4(b"MTMS");

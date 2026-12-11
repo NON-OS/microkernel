@@ -189,7 +189,8 @@ pub use surface_registry::{
     INPUT_KIND_POINTER_ABS, INPUT_KIND_POINTER_REL, INPUT_KIND_TOUCH, INPUT_KIND_WHEEL,
     SURFACE_FORMAT_ARGB8888,
 };
-pub use syscall::mk_syscall_raw;
+pub use slice::bytes::mk_thread_group;
+pub use syscall::{call_raw as syscall_raw, mk_syscall_raw};
 pub use thread::{
     mk_thread_name_get, mk_thread_name_set, mk_thread_spawn, Handoff, Look, WorkerSeat,
     THREAD_LABEL_LEN, WORKER_STACK,

@@ -17,7 +17,7 @@
 
 use super::super::syscall::{
     call_raw, N_ADMIN_POLICY_PUSH, N_MK_ARGS, N_MK_DEBUG, N_MK_PROC_INPUT, N_MK_PROC_OUTPUT,
-    N_MK_PROC_STAT, N_MK_STDIN_READ, N_MK_STORE_READ, N_MK_STORE_WRITE,
+    N_MK_PROC_STAT, N_MK_STDIN_READ, N_MK_STORE_READ, N_MK_STORE_WRITE, N_MK_THREAD_GROUP,
 };
 
 const EINVAL: i64 = -22;
@@ -101,4 +101,9 @@ pub fn admin_policy_push(field_id: u32, kind: u32, value: &[u8]) -> i64 {
         N_ADMIN_POLICY_PUSH,
         [field_id as u64, kind as u64, value.as_ptr() as u64, len as u64, 0, 0],
     )
+}
+
+/// The thread group (the process) `pid` belongs to, or the errno.
+pub fn mk_thread_group(pid: u32) -> i64 {
+    call(N_MK_THREAD_GROUP, [pid as u64, 0, 0, 0, 0, 0])
 }
