@@ -6,8 +6,6 @@
 
 #[path = "../../../../../src/hardware/inventory/classify.rs"]
 mod classify;
-// svga_ports, which reads the BARs of a device record, has no use without one.
-#[allow(dead_code)]
 #[path = "../../../../../src/hardware/inventory/classify_display.rs"]
 mod classify_display;
 #[path = "../../../../../src/hardware/inventory/classify_network.rs"]
@@ -36,3 +34,11 @@ mod vmd;
 pub use classify::classify_family;
 pub use driver::family_driver;
 pub use family::HardwareFamily;
+
+/// The kernel `svga_ports` on a record that carries BARs, as the broker
+/// builds one: whether an SVGA II function index and value ports are in
+/// the BAR its vendor id puts them in. A device list has no BARs, so the
+/// replay does not reach it; tests/svga_ports.rs does.
+pub fn svga_ports(rec: &crate::hardware::broker::DeviceRecord) -> bool {
+    classify_display::svga_ports(rec)
+}
