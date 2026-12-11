@@ -87,7 +87,7 @@ pub fn ep_reply(msg: &[u8]) -> i64 {
     call_raw(N_EP_REPLY_RECEIVE, [0, msg.as_ptr() as u64, msg.len() as u64, 0, 0, 0])
 }
 
-/// OR `bits` into the notification at `n`.
+/// OR `bits`, and the badge of the capability at `n`, into its notification.
 pub fn ntf_signal(n: u32, bits: u64) -> i64 {
     call_raw(N_NTF_SIGNAL, [n as u64, bits, 0, 0, 0, 0])
 }

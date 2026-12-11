@@ -33,7 +33,7 @@ an endpoint held with `Grant` carrying it into a slot the receiver named
 | `KCAL` | `call(ep: H, msg: Va, len: u32, caps: Va, ncaps: u32, reply: Va, rlen: u32) -> u32` | Send and wait for the one-shot reply |
 | `KRCV` | `receive(ep: H, buf: Va, len: u32, caps_out: Va, info: Va, timeout_ns: u64) -> Badge` | Wait for a message; returns the badge of the sender |
 | `KRPY` | `reply_receive(ep: H, msg: Va, len: u32, buf: Va, blen: u32, info: Va) -> Badge` | Answer the last call and wait for the next |
-| `KSIG` | `notify(n: H, bits: u64)` | OR bits into a notification |
+| `KSIG` | `notify(n: H, bits: u64)` | OR bits, and the badge of the capability, into a notification |
 | `KWAI` | `wait(n: H, timeout_ns: u64) -> u64` | Take and clear pending bits |
 
 Endpoints and notifications are made by `KNEW` (`object_new(kind: u8, dst: H)`),

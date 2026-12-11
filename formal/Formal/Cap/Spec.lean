@@ -363,11 +363,14 @@ inductive Step (P : Plat) : St → St → Prop
   | reply (s : St) (c q : Pid) (m : List Nat) :
       s.ipc.th c = .running → s.ipc.replyTo c = some q →
       Step P s (replyPost s c q m)
-  /-- `notify`: OR bits into a notification. -/
+  /-- `notify`: OR the caller bits, and the badge of the capability it
+      signals through, into a notification. The badge is what tells one
+      signaller from another: a minted notification capability always
+      sets its bits. -/
   | signal (s : St) (c : Pid) (h : Handle) (k : Cap) (bits : Nat) :
       s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .notification →
       has k.rights P.signalRight = true →
-      Step P s (signalPost s k.obj bits)
+      Step P s (signalPost s k.obj (bits ||| k.badge))
   /-- `wait`: take and clear the pending bits of a notification. -/
   | wait (s : St) (c : Pid) (h : Handle) (k : Cap) :
       s.ipc.th c = .running → s.lookup ⟨s.ipc.space c, h⟩ = some k → k.kind = .notification →

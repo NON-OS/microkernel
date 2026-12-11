@@ -65,11 +65,13 @@ fn notification(tables: &[Table], ipc: &Ipc, notes: &Notes, caller: Pid, h: Hand
     Ok(k)
 }
 
-/// OR `bits` into the word of the notification at `caller` handle `h`.
+/// OR `bits`, and the badge of the capability at `caller` handle `h`,
+/// into the word of its notification: the badge tells one signaller from
+/// another, as `Formal.Cap.Step.signal` has it.
 pub fn signal(tables: &[Table], ipc: &Ipc, notes: &mut Notes, clock: &mut u64, caller: Pid, h: Handle, bits: u64) -> Result<(), IpcError> {
     let k = notification(tables, ipc, notes, caller, h, RIGHT_SIGNAL)?;
     let next = tick(clock)?;
-    notes.word[ix(k.object)] |= bits;
+    notes.word[ix(k.object)] |= bits | k.badge;
     *clock = next;
     Ok(())
 }

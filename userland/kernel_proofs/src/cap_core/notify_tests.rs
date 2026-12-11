@@ -55,3 +55,17 @@ fn rights_kinds_and_bounds_are_held_and_a_refusal_changes_nothing() {
     assert_eq!(signal(&t, &ipc, &mut n, &mut clock, 5, 1, 2), Err(IpcError::NoCaller));
     assert_eq!((n.word.clone(), clock), before);
 }
+
+/// The badge of a minted notification capability goes in with every signal, so
+/// a waiter can tell signallers apart whatever bits each one sends.
+#[test]
+fn a_badged_signal_carries_its_badge() {
+    let (mut t, ipc, mut n) = world();
+    let mut clock = 1;
+    t[0].slots[4] = Some(Cap { object: 2, kind: KIND_NOTIFICATION, class: 3, rights: RIGHT_SIGNAL, badge: 0b1000_0000, parent: None, born: 0 });
+    signal(&t, &ipc, &mut n, &mut clock, 0, 4, 0).unwrap();
+    assert_eq!(wait(&t, &ipc, &mut n, &mut clock, 1, 1), Ok(0b1000_0000), "no bits sent, the badge arrives");
+    signal(&t, &ipc, &mut n, &mut clock, 0, 4, 0b1).unwrap();
+    signal(&t, &ipc, &mut n, &mut clock, 0, 1, 0b10).unwrap();
+    assert_eq!(wait(&t, &ipc, &mut n, &mut clock, 1, 1), Ok(0b1000_0011));
+}

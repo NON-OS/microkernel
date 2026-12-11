@@ -823,7 +823,7 @@ theorem notification_authorized {P : Plat} {s s' : St} (st : Step P s s') {o : O
       has k.rights P.signalRight = true := by
   cases st with
   | signal c h k bits hc hk hkind hsig =>
-    change has (setF s.ipc.notif k.obj (s.ipc.notif k.obj ||| bits) o) i = true at hnew
+    change has (setF s.ipc.notif k.obj (s.ipc.notif k.obj ||| (bits ||| k.badge)) o) i = true at hnew
     rw [setF_apply] at hnew
     split at hnew
     · rename_i e; subst e; exact ⟨_, k, hk, rfl, hkind, hsig⟩
