@@ -18,8 +18,8 @@ encrypted at rest. Every record carries a label: the capability that
 covers it (a project folder, a mail account, a browser profile, a note).
 
 Recall is a system call, and the kernel filters by label before ranking.
-A thought recall returns only records whose labels its grants cover. A
-coding agent on project A cannot recall project B, the person messages
+The recall of a thought returns only records whose labels its grants cover. A
+coding agent on project A cannot recall project B, the messages of the person
 or their browsing, however it phrases the query, and every refused recall
 is recorded and shown on the desktop.
 
@@ -38,8 +38,8 @@ is recorded and shown on the desktop.
 5. Amnesic mode. A login marked amnesic writes no memory records and
    leaves nothing on disk.
 
-Labels come from the capability table of the kernel, not from an application
-promise: the grant that lets a program open a folder is the same grant
+Labels come from the capability table of the kernel, not from the
+promise of an application: the grant that lets a program open a folder is the same grant
 that lets a thought recall it.
 
 ## Release gates
@@ -51,4 +51,4 @@ that lets a thought recall it.
 | M3 | after a label is forgotten, a disk scan shows its records unreadable with every remaining key |
 | M4 | an amnesic login: the disk after shutdown shows no memory written |
 | M5 | Lean: recall returns only records whose label is in the grants of the caller, proved over the extracted filter |
-| M6 | prompt injection through a recalled document cannot widen a thought grants |
+| M6 | prompt injection through a recalled document cannot widen the grants of a thought |

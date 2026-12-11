@@ -44,7 +44,7 @@ Exists: 67 driver capsules.
 | Other | HD Audio, Intel display, smart cards and FIDO keys, virtio set |
 
 Missing: most drivers have run only under QEMU. Each must run at the
-the rated speed of the device on real hardware. The HP laptop still needs ACPI
+rated speed of the device on real hardware. The HP laptop still needs ACPI
 battery, lid and suspend, and its exact Wi-Fi and touchpad confirmed. The
 M5 needs its own set ([apple.md](apple.md)). GPU drivers follow the
 release.
@@ -79,7 +79,7 @@ measured ([privacy.md](privacy.md)).
 
 Done when: the privacy rows PV1 to PV3 pass, and throughput and latency
 are published against Linux on the same machine, and the Tor and Nym
-clients against Arti, C Tor and the client of Nym.
+clients against Arti, C Tor and the Nym client itself.
 
 ## Desktop applications
 
@@ -112,7 +112,7 @@ applications (Wayland) in a window of the desktop; file grants asked in
 words.
 
 Done when: the 200 most installed packages run their own test suites,
-the linux lane passes, and the refused escape shows of a Linux program on the
+the linux lane passes, and the refused escape of a Linux program shows on the
 desktop.
 
 ## NØNOS applications and the Agora
@@ -124,7 +124,7 @@ capsules.
 
 How publishing works: a developer writes an application,
 `nonos dev build` compiles it on the machine and signs it with the
-the root key of the developer, the local prover makes its proof, and
+root key of the developer, the local prover makes its proof, and
 `nonos dev publish` lists it in the Agora with its capabilities in words,
 its receipt chain and its price. Another machine installs it only through
 the six gates, and it runs with only what the person grants.

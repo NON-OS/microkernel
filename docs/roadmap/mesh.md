@@ -1,4 +1,4 @@
-# The Mesh: the person machines as one
+# The Mesh: the machines of a person as one
 
 Built on the thought ([thought.md](thought.md)) and Tide ([tide.md](tide.md)).
 
@@ -27,8 +27,8 @@ each machine holds and streams its own share.
 3. Pipelined waves. Machine 1 computes its layers for a wave and sends the
    hidden states on; while machine 2 computes, machine 1 starts the next
    wave.
-4. Moving thoughts. `thought_move` sends a thought KV pages and control
-   block to another paired machine, which continues with the same next
+4. Moving thoughts. `thought_move` sends the KV pages and control
+   block of a thought to another paired machine, which continues with the same next
    token.
 5. Determinism. The split and its order are part of the receipt; a re-run
    on the same split gives the same bytes.

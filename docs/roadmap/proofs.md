@@ -31,6 +31,6 @@ and is never described as one.
 | P3 | `nonos-verify <receipt>` works offline on NØNOS, Linux and macOS |
 | P4 | every seal on the desktop opens a receipt P3 accepts |
 | P5 | a recorded task re-run by a third party matches byte for byte |
-| P6 | a proof bundle posted publicly verifies on someone else machine |
+| P6 | a proof bundle posted publicly verifies on the machine of someone else |
 | P7 | prover time, proof size and security bits published from a booted image |
-| L1 | Lean over the extracted code: the receipt chain, the agent box rules (sealed tests, worktree, spend), thought fork isolation, the recall filter, Mesh pairing, stage the checks of 1; no `sorry`, no `admit`, no new axiom |
+| L1 | Lean over the extracted code: the receipt chain, the agent box rules (sealed tests, worktree, spend), thought fork isolation, the recall filter, Mesh pairing, the checks of stage 1; no `sorry`, no `admit`, no new axiom |

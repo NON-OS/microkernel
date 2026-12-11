@@ -3,7 +3,7 @@
 Code: `agent_forge`, `agent_graph`, `agent_tokens`, `agentproof_policy`,
 `agentproof_receipt`.
 
-## From the person side
+## From the side of the person
 
 The person types a goal ("a Rust command-line tool that syncs my notes to
 my other laptop, encrypted"). A plan and a set of acceptance tests appear.
@@ -45,7 +45,7 @@ proof.
 
 ## NØNOS improving itself
 
-The agents of the machine work on the source tree of NØNOS, which ships on the
+The agents of the machine work on the source tree of NØNOS itself, which ships on the
 package drive, the same way they work on the project of a user:
 
 1. Find. Each night the improver reads what the machine measured: failing or
@@ -59,7 +59,7 @@ package drive, the same way they work on the project of a user:
    Lean build stays green with no new hole, and a benchmark change is faster
    on this machine by more than its noise. The receipt chain records each.
 4. Apply. A change outside the trust path (applications, the City, the
-   engine kernels and tuning, tools) is built into the inactive boot slot
+   kernels and tuning of the engine, tools) is built into the inactive boot slot
    and taken on the next boot. A failed boot or a slower measurement rolls
    back to the other slot. A change on the trust path (boot chain,
    capabilities, system calls, cryptography, keyring, admission) is never

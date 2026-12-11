@@ -15,7 +15,7 @@ unmodified Linux binaries.
 
 | Row | Scope | Gate |
 |---|---|---|
-| A1 | the full Rust standard library platform layer: threads, file system, network (through grants), time, process | the test suite of the standard library passes on a booted image, counts published |
+| A1 | the full Rust standard library platform layer: threads, file system, network (through grants), time, process | the test suite of the standard library itself passes on a booted image, counts published |
 | A2.0 | every Linux call the stock toolchains make | served by the Linux personality |
 | A2.1 | native runtimes: Rust, C (POSIX libc), C++ (libc++), Go, Python with the full standard library and offline pip, JavaScript (standalone and Node-compatible), WASM | each runs its own test suite on a booted image |
 | A2.2 | native compilers: rustc and cargo, clang and lld, go build | clang builds a large C project and a C++ project; NØNOS builds its own userland tools |

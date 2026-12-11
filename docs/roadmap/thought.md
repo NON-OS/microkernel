@@ -29,7 +29,7 @@ Numbered in `tide_abi`.
 |---|---|---|
 | `thought_create(model, grants, seed)` | a new thought on a model the machine holds | under 1 ms |
 | `thought_feed(t, tokens)` | add input; the prefill joins the next wave | prefill at the machine roofline |
-| `thought_step(t, n)` | request n tokens; t joins Tide next waves | one wave per step for all thoughts |
+| `thought_step(t, n)` | request n tokens; t joins the next Tide waves | one wave per step for all thoughts |
 | `thought_fork(t) -> t2` | a child sharing every KV page copy-on-write | under 50 µs, no bytes copied |
 | `thought_join(a, b, rule)` | keep the one the rule selects, free the pages of the other | pages freed |
 | `thought_sleep(t)` | KV pages and control block to NVMe; RAM freed | drive speed |
@@ -42,8 +42,8 @@ Numbered in `tide_abi`.
 
 Pages. Working memory is kernel pages owned by a KV object with a
 reference count per page. Fork maps the same pages read-only into the
-child, and the first write to a page copies that page only. A project
-shared prefix (specification, files, sealed tests) is computed once, and
+child, and the first write to a page copies that page only. The
+shared prefix of a project (specification, files, sealed tests) is computed once, and
 the KV of every agent starts from it.
 
 Scheduling. The scheduler knows thoughts. Each Tide wave takes the ready
@@ -75,7 +75,7 @@ receipt that proves it identical; thoughts that move between machines.
 | Row | Gate |
 |---|---|
 | TH1 | `thought_fork` of a thought with 32k tokens of context: under 50 µs and no bytes copied, measured in an x86-64 KVM guest and on an HP laptop with 8 GB |
-| TH2 | 1,000 forked thoughts on one 8k-token project: RAM used is one prefix plus each thought pages |
+| TH2 | 1,000 forked thoughts on one 8k-token project: RAM used is one prefix plus the pages of each thought itself |
 | TH3 | sleep and wake 500 thoughts across a reboot: each continues with the identical next token |
 | TH4 | a read of an ungranted folder and a recall outside scope are both refused and recorded |
 | TH5 | `thought_replay` of 100 recorded receipts on a second machine of the class: all byte-identical |

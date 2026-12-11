@@ -1,15 +1,15 @@
 # The world: published listings carried over Nym
 
 Built on the open world of the City ([city.md](city.md), rows W3) and on the
-the listings of the marketplace ([nox-agora.md](nox-agora.md)).
+listings of the marketplace ([nox-agora.md](nox-agora.md)).
 
 Status: design. No part of it is built.
 
 A program published on one NØNOS machine appears on the public map of every
 other machine that reaches the mesh, with no server run by NØNOS or by any
-publisher. Machines carry each other listings over Nym. Each machine keeps
+publisher. Machines carry the listings of other machines over Nym. Each machine keeps
 what it has fetched, checks every record against its signature, and draws the
-districts of other machines from them. Nym directory, gateways and
+districts of other machines from them. The Nym directory, gateways and
 mixnodes are the transport. Tor onion services are a second transport for
 the same records.
 
@@ -22,13 +22,13 @@ the same records.
   machine to one Nym address.
 - **A visitor** is any other machine. It keeps a fresh Nym identity each
   boot, as `net.nym` does today, and only pulls: it sends no HELLO, holds no
-  inbox for others, and is in the peer book of no machine.
+  inbox for others, and is in no machine peer book.
 
 ## Records
 
 All three records are in one `no_std` crate, `world_record`, with bounded
 decoding, verification and fuzz targets. Each record is signed by its
-the key of publisher, an ed25519 and an ML-DSA-65 key, both required, as a
+key of the publisher, an ed25519 and an ML-DSA-65 key, both required, as a
 marketplace release is.
 
 | Record | Fields | Lifetime |
@@ -38,12 +38,12 @@ marketplace release is.
 | TOMBSTONE | listing id, `seq` | until the expiry of the listing |
 
 - The listing id is derived from the publisher key by `marketplace_abi`
-  rule, so a listing cannot claim another publisher id.
+  rule, so a listing cannot claim the id of another publisher.
 - A higher `seq` replaces a lower one; an equal or lower `seq` is refused, so
   an old record cannot come back.
 - A TOMBSTONE with a higher `seq` delists a listing. A listing under a
   tombstone, or past its expiry, is dropped and never forwarded.
-- Every record fits the 512 KiB message of Nym (`userland/capsule_net_nym`,
+- Every record fits the Nym 512 KiB message (`userland/capsule_net_nym`,
   reassembly cap); anything larger is refused before it is read.
 
 ## Admission
@@ -56,9 +56,9 @@ count is per publisher key.
 2. The listing id matches the publisher key, and `seq` is above the held one.
 3. The receipt verifies against the release of the listing.
 4. `NoxMachineBond.isActive(machineId)` is true. The machine reads it with
-   `eth_call` through the chain read of the wallet, over Nym, from the wallet
-   fixed RPC hosts (`ethereum-rpc.publicnode.com`,
-   `mainnet.gateway.tenderly.co`, `rpc.mevblocker.io`; Sepolia for test
+   `eth_call` through the chain read of the wallet, over Nym, from the
+   fixed RPC hosts of the wallet (`ethereum-rpc.publicnode.com`,
+   `mainnet.gateway.tenderly.co`, `rpc.mevblocker.io`; those of Sepolia for test
    images; `userland/capsule_wallet_nonos/src/wallet/chain.rs`). The answer is
    cached for one hour per `machineId`.
 
@@ -73,15 +73,15 @@ again for one hour.
 - **Reconciliation** runs every 5 minutes with 3 publishers from the peer
   book, picked at random. It is range-based: the 32-byte listing ids are
   split into 16 buckets by their first 4 bits, and each side sends one hash
-  per bucket, BLAKE3 over the bucket sorted `(id, seq)` pairs. Only the
+  per bucket, BLAKE3 over the sorted `(id, seq)` pairs of the bucket. Only the
   buckets that differ are split again by the next 4 bits, until a bucket
   holds at most 32 pairs, which are then sent whole. For 10,000 listings
   that differ in a few, each round is about 600 bytes and the exchange ends
   in four rounds, against 400 KB for a flat digest. Replies come back on
   `net.nym` reply blocks.
 - **The peer book** holds the HELLOs of the publishers whose listings are
-  held, a seed set of stable publisher HELLOs signed into the release
-  store, and HELLOs the user enters as a code. A HELLO past its expiry is
+  held, a seed set of stable publisher HELLOs signed into the
+  store of the release, and HELLOs the user enters as a code. A HELLO past its expiry is
   dropped.
 
 ## Limits
@@ -92,7 +92,7 @@ again for one hour.
 | bytes taken per publisher key | 2 MiB a minute |
 | listings per publisher key | 64 |
 | updates per listing | 1 a minute |
-| store | 64 MiB; districts least recently visited are dropped first; the listings of the machine and installed programs are kept |
+| store | 64 MiB; districts least recently visited are dropped first; the listings of the machine itself and installed programs are kept |
 
 ## What a visitor fetches
 

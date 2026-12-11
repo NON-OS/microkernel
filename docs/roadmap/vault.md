@@ -4,8 +4,8 @@ Code: `nonos_vault`, `capsule_keyring`, `capsule_net_nym`,
 `nsh_record_store`.
 
 Every project is versioned from its first keystroke, so work is never
-lost and nothing needs saving. Backups go encrypted to the person other
-machines or a drive. Publishing goes to the Agora or a forge under a name
+lost and nothing needs saving. Backups go encrypted to the other
+machines of the person or a drive. Publishing goes to the Agora or a forge under a name
 that says nothing about the person.
 
 ## Components and gates

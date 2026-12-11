@@ -3,7 +3,7 @@
 | Machine | What it proves | How it is driven |
 |---|---|---|
 | KVM build host | every RAM class with memory caps (4, 8, 16, 32 GB); every selftest lane; the release gate (`tools/kvm-host/gate.sh`) | remote runners, each with its own checkout and QEMU ports |
-| HP laptop, 8 GB, MX550 | bare-metal x86_64, the 8 GB class, a real laptop NVMe, Wi-Fi and battery | a network KVM (screen and keyboard over the network), a switched power outlet, a runner on a machine beside it |
+| HP laptop, 8 GB, MX550 | bare-metal x86_64, the 8 GB class, the NVMe, Wi-Fi and battery of a real laptop | a network KVM (screen and keyboard over the network), a switched power outlet, a runner on a machine beside it |
 | MacBook Air M5, 24 GB | native Apple silicon ([apple.md](apple.md)); MLX and llama.cpp under macOS as the reference | booted on the hardware; photographs of the panel |
 | a 16 GB laptop | the 16 GB records (70B for 32 agents) | as the HP |
 | a 4 GB machine | the floor: NØNOS and a model running at all | as the HP |
@@ -29,7 +29,7 @@ the evidence is in three tiers:
 3. **Hardware receipts** ([docs/hardware/hwreport.md](../hardware/hwreport.md)).
    `nonos hwreport` runs on a real machine, takes its device inventory, the
    selftest and the benchmarks, and returns a receipt signed by that
-   the TPM of the machine. The compatibility list is made only of these receipts,
+   TPM of the machine. The compatibility list is made only of these receipts,
    and each row names the receipt behind it.
 
 Speeds (Tide, NVMe, frames per second) count only from tier 3, or from

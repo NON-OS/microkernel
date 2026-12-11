@@ -44,9 +44,9 @@ and the two digests must match before the release signer signs (SC-4).
 
 - Migration: a newer version reads the data formats of the older version and
   converts them in the trial boot; a rollback restores the older copy.
-- Uninstall removes only the volumes of NØNOS and boot entries, leaving the
+- Uninstall removes only the volumes and boot entries of NØNOS itself, leaving the
   other system booting with its data intact.
 - Recovery: a boot menu entry starts a minimal recovery system from the
   spare slot: roll back, restore from backup, or reinstall.
-- Restore to a new machine from an encrypted backup, with the user
-  recovery words.
+- Restore to a new machine from an encrypted backup, with the
+  recovery words of the user.

@@ -58,7 +58,7 @@ pairing.
 
 ## Rules for every theorem
 
-- No `sorry`, no `admit`; the three standard axioms of only Lean, printed per
+- No `sorry`, no `admit`; only the three standard Lean axioms, printed per
   headline theorem.
 - Checked in CI with no step allowed to fail silently.
 - Bound to code that runs: a binding to code the compiler removes fails CI.

@@ -29,7 +29,7 @@ until its gate has run.
    and the rest stream; the hardware planner chooses the split.
 4. Speculative waves. A small drafter (0.6B to 1.7B) proposes k tokens per
    thought and one pass verifies them all. The output is exactly the large
-   those of model.
+   model.
 5. Mixture-of-experts. Only the experts some ready thought routes to are
    read; the router runs one layer ahead.
 
@@ -45,7 +45,7 @@ until its gate has run.
 | B9 | interactive beside agents | reserved slot | chat latency with 32 agents running |
 | B10 | kernels per CPU | AVX2, AVX-512, VNNI, AMX-INT8; NEON, SVE2, SME2 | Roofline 80 |
 | B11 | deterministic mode | fixed reduction order, slots, seeded sampling | identical tokens on two machines of a class |
-| T11 | nightly drafter | fine-tune a 0.6-1.7B drafter each night on the large model outputs over the person work | acceptance length rises; output unchanged |
+| T11 | nightly drafter | fine-tune a 0.6-1.7B drafter each night on the outputs of the large model over the work of the person | acceptance length rises; output unchanged |
 | T13 | per-person precision | frequently used experts at higher precision in RAM, the rest at 2 bits on NVMe | RAM share, tokens per second, sealed-test pass rate unchanged |
 | T14 | vector quantisation | 2 to 2.5 bits per weight, decoded in the kernels | quality and tokens per second per pack |
 | T15 | hardware planner | measure ISA, cores, caches, RAM and NVMe bandwidth, power; choose model, bits, drafter, agent count and split; re-plan on power and heat | within 10% of exhaustive search |
@@ -84,7 +84,7 @@ about 81 GB of disk and runs on a rented machine.
 | R5 | fewest joules per token in each class |
 | R7 | every record re-checkable byte for byte |
 | R8 | a 30B mixture-of-experts model on 8 GB, decoding faster than llama.cpp on the same machine with 32 GB |
-| R9 | the largest model per GB of RAM in each class: published as parameters per GB at 1 token per second or more, beside llama.cpp largest on the same machine |
+| R9 | the largest model per GB of RAM in each class: published as parameters per GB at 1 token per second or more, beside the largest llama.cpp model on the same machine |
 | R10 | a model 4 times the size of RAM, cold start to first token in under 10 seconds |
 
 GPU records follow the release.
