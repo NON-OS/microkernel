@@ -17,8 +17,8 @@
 
 void _start_c(long *p);
 
-static int got_argc;
-static char **got_argv;
+int got_argc;
+char **got_argv;
 
 int fake_libc_start_main(int (*m)(), int argc, char **argv, void (*i)(), void (*f)(), void (*l)())
 {
@@ -93,11 +93,14 @@ static int c4_program_headers(void)
 	return 0;
 }
 
+int c5_hwcap(void);
+
 static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "c1_args_grew", c1_args_grew },
 	{ "c2_full_argv", c2_full_argv },
 	{ "c3_many_args", c3_many_args },
 	{ "c4_program_headers", c4_program_headers },
+	{ "c5_hwcap", c5_hwcap },
 	{ 0, 0 },
 };
 

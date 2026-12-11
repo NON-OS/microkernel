@@ -26,6 +26,8 @@ LOCKS = "src/nonos/locks.c"
 SPAWN = "src/nonos/spawn.c"
 SOCK = "src/nonos/sock.c"
 CRT = "crt/crt1.c"
+CRT_ARGS = "crt/start_args.h"
+CRT_HWCAP = "crt/start_hwcap.h"
 
 # name: (test, binary, [(file, fixed text, text before the fix)])
 REVERTS = {
@@ -412,19 +414,25 @@ REVERTS = {
         (FD, "\t\tif (r == -ENOSPC) {", "\t\tif (0) {"),
     ]),
     "c1": ("c1_args_grew", "crt_tests", [
-        (CRT, "\tif (n < 0 || n > cap - 1) n = 0;", "\tif (n < 0) n = 0;"),
+        (CRT_ARGS, "\tif (n < 0 || n > cap - 1) n = 0;", "\tif (n < 0) n = 0;"),
     ]),
     "c2": ("c2_full_argv", "crt_tests", [
-        (CRT, "\tif (need > ARGS_INLINE - 1) {", "\tif (need > ARGS_INLINE) {"),
-        (CRT, "(long)buf, cap - 1,", "(long)buf, cap,"),
-        (CRT, "\tif (n < 0 || n > cap - 1) n = 0;", "\tif (n < 0) n = 0;"),
-        (CRT, "\tbuf[n] = 0;\n", ""),
+        (CRT_ARGS, "\tif (need > ARGS_INLINE - 1) {", "\tif (need > ARGS_INLINE) {"),
+        (CRT_ARGS, "(long)buf, cap - 1,", "(long)buf, cap,"),
+        (CRT_ARGS, "\tif (n < 0 || n > cap - 1) n = 0;", "\tif (n < 0) n = 0;"),
+        (CRT_ARGS, "\tbuf[n] = 0;\n", ""),
     ]),
     "c3": ("c3_many_args", "crt_tests", [
         (CRT, "#define MAX_SLOTS 2049", "#define MAX_SLOTS 1024"),
     ]),
     "c4": ("c4_program_headers", "crt_tests", [
         (CRT, "\tif (&__ehdr_start) {", "\tif (0) {"),
+    ]),
+    "c5": ("c5_hwcap", "crt_tests", [
+        (CRT, "\t*p++ = AT_HWCAP;  *p++ = (long)hwcap;\n", ""),
+    ]),
+    "c5-digits": ("c5_hwcap", "crt_tests", [
+        (CRT_HWCAP, "\t\tif (d < 0) return;\n", ""),
     ]),
 }
 
