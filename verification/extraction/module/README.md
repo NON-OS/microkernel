@@ -41,7 +41,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `boot_panic_stage` | `src/boot/panic/stage.rs` | `NonosExtraction.ModBootPanicStage` | `PanicStageRefinement` |
 | `capabilities_bits` | `src/capabilities/bits.rs` | `NonosExtraction.ModCapabilitiesBits` | `CapsResolveRefinement` |
 | `capabilities_core_quota` | `src/capabilities/core/quota.rs` | `NonosExtraction.ModCapabilitiesCoreQuota` | `CapCoreQuotaRefinement` |
-| `capabilities_core_step` | `src/capabilities/core/step.rs` | `NonosExtraction.ModCapabilitiesCoreStep` | `CapCoreViewRefinement` |
+| `capabilities_core_step` | `src/capabilities/core/step.rs` | `NonosExtraction.ModCapabilitiesCoreStep` | `CapCoreViewRefinement`, `RetainKeepsRefinement` |
 | `crypto_asymmetric_alg_id_types` | `src/crypto/asymmetric/alg_id/types.rs` | `NonosExtraction.ModCryptoAsymmetricAlgIdTypes` | `AlgIdCodeRefinement` |
 | `crypto_util_argon2_params` | `src/crypto/util/argon2/params.rs` | `NonosExtraction.ModCryptoUtilArgon2Params` | `Argon2BlocksRefinement` |
 | `crypto_util_rng_entropy_health` | `src/crypto/util/rng/entropy/health.rs` | `NonosExtraction.ModCryptoUtilRngEntropyHealth` | `EntropyHealthTestsRefinement` |

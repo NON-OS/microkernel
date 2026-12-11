@@ -37131,6 +37131,54 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.close_loop_keeps",
+  "file": "NonosExtraction/CloseSpaceRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.close_member",
+  "file": "NonosExtraction/SpaceCloseRefinement.lean",
+  "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.close_space",
+  "file": "NonosExtraction/CloseSpaceRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.join_member",
   "file": "NonosExtraction/SpaceJoinRefinement.lean",
   "area": "Space",
@@ -37160,6 +37208,87 @@
   "externals": [
    "alloc.collections.btree.map.BTreeMap"
   ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.leave_member",
+  "file": "NonosExtraction/SpaceLeaveRefinement.lean",
+  "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.vec.Vec.is_empty",
+   "alloc.collections.btree.map.BTreeMap",
+   "core.borrow.Borrow.Blanket.borrow",
+   "alloc.collections.btree.map.BTreeMap.remove"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap",
+   "alloc.collections.btree.map.BTreeMap.remove",
+   "alloc.vec.Vec.is_empty",
+   "core.borrow.Borrow.Blanket.borrow"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.leave_shape",
+  "file": "NonosExtraction/LeaveShapeRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.vec.Vec.is_empty",
+   "alloc.collections.btree.map.BTreeMap",
+   "core.borrow.Borrow.Blanket.borrow",
+   "alloc.collections.btree.map.BTreeMap.remove"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap",
+   "alloc.collections.btree.map.BTreeMap.remove",
+   "alloc.vec.Vec.is_empty",
+   "core.borrow.Borrow.Blanket.borrow"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.reach_space",
+  "file": "NonosExtraction/ReachSpaceRefinement.lean",
+  "area": "Reach",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.reset_space",
+  "file": "NonosExtraction/ReachSpaceRefinement.lean",
+  "area": "Reach",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.retain_keeps",
+  "file": "NonosExtraction/RetainKeepsRefinement.lean",
+  "area": "Retain",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
   "bv_decide": []
  },
  {
