@@ -2,19 +2,19 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""Rebuild the extracted modules a change reaches and fail on drift.
+"""Rebuild the extracted modules and crates a change reaches; fail on drift.
 
   tools/extraction/check_changed.py [BASE]
 
 Lists the kernel and userland .rs files changed since BASE (default
-origin/main), finds every module in modules.json whose crate includes one of
-them by #[path] (directly, or through a mounted directory mod.rs), rebuilds
-each next to the committed one with module_crate.check_one, and fails when
-its Types.lean, TypesExternal.lean or Funs.lean differs from what is
-committed: a source change that alters extracted code lands with its
-regeneration. With Charon or Aeneas not installed it says so and passes,
-so a session without them can still push; module_crate.py --check in CI is
-the full gate.
+origin/main), finds every module in modules.json and every crate in
+crates.json that includes one of them by #[path] (directly, or through a
+mod.rs of a mounted directory), and rebuilds each next to the committed one:
+modules with module_crate.check_one, crates with regen.regen_one. It fails
+when a translation differs from what is committed, so a source change that
+alters extracted code lands with its regeneration. With Charon or Aeneas
+not installed it fails when anything is reached and passes otherwise;
+module_crate.py --check and regen.py in CI are the full gate.
 """
 
 import os
@@ -70,15 +70,18 @@ def main(argv):
         d = ROOT / "verification/extraction/module" / mc.names(s)[1]
         if s in files or (d.exists() and any(reaches(mounts(d), f) for f in files)):
             want.append(s)
+    crates = [c for c in json.loads((ROOT / "verification/extraction/crates.json").read_text())["crates"]
+              if any(reaches(mounts(ROOT / c["dir"]), f) for f in files)]
     # Without the tools a unit that reaches an extracted module cannot be
     # held to its Lean, and passing it let drift onto main; one that reaches
     # none has nothing to check.
     missing = [t for t in ("charon", "aeneas") if shutil.which(t) is None]
     if missing:
         tools = " and ".join(missing)
-        if want:
+        reached = want + [c["name"] for c in crates]
+        if reached:
             print("check-changed: FAIL, %s not found and %d extracted modules reached: %s%s"
-                  % (tools, len(want), ", ".join(want[:8]), ", ..." if len(want) > 8 else ""))
+                  % (tools, len(reached), ", ".join(reached[:8]), ", ..." if len(reached) > 8 else ""))
             return 1
         print("check-changed: %s not found; no extracted module reached" % tools)
         return 0
@@ -93,8 +96,15 @@ def main(argv):
             shutil.rmtree(lean, ignore_errors=True)
         print("%s  %s%s" % ("FAIL" if why else "ok  ", s, (": " + why) if why else ""))
         bad += bool(why)
-    print("check-changed: %d modules, %d drifted" % (len(want), bad))
-    return 1 if bad else 0
+    import regen
+    cbad = 0
+    with tempfile.TemporaryDirectory(prefix="nonos-changed-") as work:
+        for c in crates:
+            why = regen.regen_one(ROOT, c, Path(work), False)
+            print("%s  %s%s" % ("FAIL" if why else "ok  ", c["name"], (": " + why.splitlines()[0]) if why else ""))
+            cbad += bool(why)
+    print("check-changed: %d modules, %d drifted; %d crates, %d drifted" % (len(want), bad, len(crates), cbad))
+    return 1 if bad or cbad else 0
 
 
 if __name__ == "__main__":
