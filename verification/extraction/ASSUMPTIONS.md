@@ -18,22 +18,13 @@ three is present, so the release identity is unaffected by everything below.
 
 ## The decision procedure
 
-**`<theorem>._native.bv_decide.ax_N`**, 3 theorems: `borrow_decides_less_than`
-and the two comparisons built on it (`Closure.lean`).
-
-`bv_decide` reduces a bitvector goal to SAT, runs a solver, and checks the
-resulting LRAT certificate. The check runs as compiled code rather than in the
-Lean kernel, so each use generates an axiom of the form
-`Std.Tactic.BVDecide.Reflect.verifyBVExpr <expr> <cert> = true`. `verifyBVExpr`
-is a function; the axiom asserts that evaluating it returned true.
-
-What is trusted is the certificate checker and the compiler that built it. The
-SAT solver is not trusted, because its certificate is checked. This is the same
-class of trust as `native_decide`.
-
-It is used where a property holds for every value of a machine word and no
-smaller statement would do, for example that computing a borrow as
-`a ^ ((a ^ b) | ((a - b) ^ b))` decides unsigned less-than on all 2^64 pairs.
+**`<theorem>._native.bv_decide.ax_N`**, no theorem. `bv_decide` checks an LRAT
+certificate as compiled code rather than in the Lean kernel, and each use that
+reaches the solver adds an axiom of this shape. The last three
+(`borrow_decides_less_than` and the two comparisons built on it, `Closure.lean`)
+are now proved in the kernel, and the mask identities bit by bit
+(`MaskBits.lean`). `stated_axioms.py` still recognises the shape, so a new use
+has to be stated here before it lands.
 
 ## Atomics
 

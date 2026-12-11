@@ -26,24 +26,11 @@ its sixty-four bit sibling had the general theorem. `the_comparison_is_less_than
 is the general statement: for every pair of thirty-two bit words, the extracted
 function returns one exactly when the first is below the second.
 
-That proof leans on `bv_decide`, which discharges the bitvector identity by SAT
-and checks the resulting LRAT certificate. The check runs as compiled code rather
-than in the Lean kernel, so it contributes trust beyond the three axioms of Lean.
+That proof rests on `borrow_decides_less_than`, proved here in the Lean kernel
+from the top bits of `x`, `y` and `x - y`: where the two differ in their top
+bit the answer is that bit, and where they agree `x - y` wraps exactly when
+`x < y`. No step uses `bv_decide`, so nothing here rests on a native check.
 
-Stated precisely, because an earlier version of this paragraph was not. The
-tactic generates one axiom per theorem, named `<theorem>._native.bv_decide.ax_N`,
-and its statement is an equation `verifyBVExpr <expr> <cert> = true`.
-`verifyBVExpr` is a function; the axiom asserts that evaluating it returned true.
-That is the same class of trust as `native_decide`: trust in compiled code, not
-in the SAT solver, whose certificate is checked.
-
-Three theorems across this project carry such an axiom: this identity and the
-two comparisons built on it, and `EVIDENCE.json` records the figure. The other
-mask identities are proved bit by bit (`MaskBits.lean`), and a `bv_decide`
-goal closed by reduction generates no axiom.
-
-None of it reaches the core corpus under `verification/lean`, and
-`proof-corpus-root.sh` still refuses to emit a root for anything outside the three of Lean, which is the claim the release identity makes.
 -/
 
 import NonosExtraction.Caps
@@ -60,14 +47,27 @@ namespace NonosExtraction.Closure
 
 /-! ### The borrow identity
 
-    Stated on plain bitvectors first, so the SAT-backed step is one small lemma
+    Stated on plain bitvectors first, so the bit-level step is one small lemma
     with a readable statement rather than something buried in a larger proof. -/
 
 /-- Computing a borrow as `a ^ ((a ^ b) | ((a - b) ^ b))` and taking the top bit
     decides unsigned less-than, for every pair of thirty-two bit words. -/
 theorem borrow_decides_less_than (x y : BitVec 32) :
     (x ^^^ ((x ^^^ y) ||| ((x - y) ^^^ y))) >>> 31 = if x < y then 1#32 else 0#32 := by
-  bv_decide
+  have key : ∀ v : BitVec 32, v >>> 31 = if v.msb then 1#32 else 0#32 := by
+    intro v; apply BitVec.eq_of_toNat_eq; rw [BitVec.toNat_ushiftRight]
+    rw [BitVec.msb_eq_decide]; split <;> simp_all <;> omega
+  rw [key]
+  simp only [BitVec.msb_xor, BitVec.msb_or]
+  simp only [BitVec.msb_eq_decide, BitVec.toNat_sub, BitVec.lt_def]
+  have hx := x.isLt; have hy := y.isLt
+  simp only [show 32 - 1 = 31 from rfl]
+  by_cases p1 : 2 ^ 31 ≤ x.toNat <;> by_cases p2 : 2 ^ 31 ≤ y.toNat <;>
+    by_cases p3 : 2 ^ 31 ≤ (2 ^ 32 - y.toNat + x.toNat) % 2 ^ 32 <;>
+    by_cases p4 : x.toNat < y.toNat <;>
+    simp only [p1, p2, p3, p4, decide_true, decide_false, Bool.xor_true, Bool.xor_false,
+      Bool.true_or, Bool.false_or, Bool.not_true, Bool.not_false, if_true, if_false] <;>
+    first | rfl | (exfalso; omega)
 
 /-- The shape the code had before the fix does not decide it. One witness is
     enough to refute a universal claim, and this is the smallest one: the top of
