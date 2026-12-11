@@ -21,6 +21,7 @@ pub mod beside;
 mod class;
 pub mod det;
 pub mod direct;
+pub mod fitted;
 pub mod forced;
 mod header;
 mod load;

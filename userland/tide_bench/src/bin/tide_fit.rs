@@ -19,7 +19,8 @@
 //! kept in memory up to BUDGET_MIB; then SESSIONS other sessions, with other
 //! prompts, run with the full model and with the fitted one. Prints the
 //! bytes read per wave and the tokens/s of each, and the outputs' digest,
-//! which the two share exactly.
+//! which the two share exactly. The fitted model is written to the working
+//! directory as `tide-fitted-<digest>`, the file engine.tide serves it from.
 
 use core::cell::RefCell;
 use std::path::Path;
@@ -69,6 +70,9 @@ fn main() {
     };
     let expert = (gate.bytes + up.bytes + down.bytes) / x.count as u64;
     let fitted = profile.borrow().fit(budget, expert);
+    let file = tide_bench::fitted::write(Path::new(&args[1]), &fitted, Path::new("."))
+        .unwrap_or_else(|e| fail(e));
+    println!("fitted model written to {}: put it on the data volume by that name", file.display());
     let cache =
         ExpertCache::load(&fitted, &cfg, &refs, &mut io).unwrap_or_else(|e| fail(format!("{e:?}")));
     println!(
