@@ -19,11 +19,18 @@
 //! is at or above it rather than a smaller size that would be silently raised.
 
 mod bands;
+#[cfg(feature = "desktop-dock")]
+mod launchpad_bands;
 mod lines;
 mod scale;
 mod sizes;
 
 pub use bands::{input_head_h, input_row_h, menubar_h};
+#[cfg(feature = "desktop-dock")]
+pub use launchpad_bands::{
+    launchpad_cell_h, launchpad_grid_top, launchpad_search_h, launchpad_search_y, launchpad_tile,
+    launchpad_title_y,
+};
 pub use lines::{line_h, top_y_centered, valid_str};
 pub use scale::{px, scale, scaled, set_scale};
 pub use sizes::{BRAND_PX, LABEL_PX, MENU_PX, META_PX, STATUS_PX, TITLE_PX, UI_PX};

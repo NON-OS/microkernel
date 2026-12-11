@@ -7,18 +7,12 @@
 
 use crate::render::ui_font;
 
-const TILE_LOGICAL: u32 = 72;
 const CELL_W_LOGICAL: u32 = 120;
-const CELL_H_LOGICAL: u32 = 108;
-const TITLE_Y_LOGICAL: u32 = 56;
-const SEARCH_Y_LOGICAL: u32 = 96;
 const SEARCH_W_LOGICAL: u32 = 360;
-const SEARCH_H_LOGICAL: u32 = 36;
-const GRID_TOP_LOGICAL: u32 = 168;
 const DOTS_BAND_LOGICAL: u32 = 44;
 
 pub(super) fn tile() -> u32 {
-    ui_font::px(TILE_LOGICAL)
+    ui_font::launchpad_tile().0
 }
 
 pub(super) fn cell_w() -> u32 {
@@ -26,15 +20,15 @@ pub(super) fn cell_w() -> u32 {
 }
 
 pub(super) fn cell_h() -> u32 {
-    ui_font::px(CELL_H_LOGICAL)
+    ui_font::launchpad_cell_h()
 }
 
 pub(super) fn title_y() -> u32 {
-    ui_font::px(TITLE_Y_LOGICAL)
+    ui_font::launchpad_title_y()
 }
 
 pub(super) fn search_y() -> u32 {
-    ui_font::px(SEARCH_Y_LOGICAL)
+    ui_font::launchpad_search_y()
 }
 
 pub(super) fn search_w() -> u32 {
@@ -42,11 +36,11 @@ pub(super) fn search_w() -> u32 {
 }
 
 pub(super) fn search_h() -> u32 {
-    ui_font::px(SEARCH_H_LOGICAL)
+    ui_font::launchpad_search_h()
 }
 
 pub(super) fn grid_top() -> u32 {
-    ui_font::px(GRID_TOP_LOGICAL)
+    ui_font::launchpad_grid_top()
 }
 
 pub(super) fn dots_band() -> u32 {

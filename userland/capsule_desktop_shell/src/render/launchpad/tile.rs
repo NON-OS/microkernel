@@ -20,10 +20,8 @@ use crate::render::ui_font::valid_str;
 use crate::state::{Context, LAUNCHER_APPS, TOOL_APPS};
 use nonos_toolkit::widgets::{Align, Ink, Label, Rect};
 
-const LABEL_GAP_LOGICAL: u32 = 8;
-
 fn label_gap() -> u32 {
-    ui_font::px(LABEL_GAP_LOGICAL)
+    ui_font::launchpad_tile().1
 }
 
 pub(super) fn paint(ctx: &Context, cell: usize, t: Target) {
