@@ -16,10 +16,8 @@
 //! The heap a class needs (abi/engine.toml [tiers_v1]), and the room its
 //! models take in it: the held models of the class, streamed windows and
 //! resident caches, and a slack for the working memory of the engine taken out of
-//! the reserve of the system, so the heap still fits the free memory of the class;
-//! and how the agents of the class are shared among its members.
+//! the reserve of the system, so the heap still fits the free memory of the class.
 
-use alloc::vec::Vec;
 use tide_engine::tiers::{model_mib, Class, Mode, Refusal, RESERVE_MIB};
 
 /// The working memory of the engine beside the class models and caches:
@@ -44,12 +42,4 @@ pub fn model_bytes(class: &Class) -> Result<u64, Refusal> {
         };
     }
     Ok(sum * MIB)
-}
-
-/// Each member share of the agents of the class: as even as can be, the first
-/// members taking the rest, and every member at least one.
-pub fn shares(agents: u32, members: usize) -> Vec<usize> {
-    let n = members.max(1);
-    let (each, rest) = (agents as usize / n, agents as usize % n);
-    (0..members).map(|i| (each + usize::from(i < rest)).max(1)).collect()
 }

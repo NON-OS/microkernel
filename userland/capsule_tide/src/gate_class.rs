@@ -22,7 +22,7 @@
 use crate::gate_call::open_tier;
 use crate::gate_run::sessions;
 use crate::host::TideHost;
-use crate::sizing::shares;
+use crate::shares::shares;
 use crate::stats::note;
 use alloc::format;
 use alloc::string::String;

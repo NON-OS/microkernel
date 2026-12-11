@@ -35,6 +35,8 @@ mod gate_run;
 mod host;
 mod memory;
 mod server;
+#[cfg(feature = "gate")]
+mod shares;
 mod sizing;
 mod stats;
 mod text;

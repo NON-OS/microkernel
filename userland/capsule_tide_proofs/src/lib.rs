@@ -32,6 +32,8 @@ mod crew;
 mod fitted_rule;
 #[path = "../../capsule_tide/src/host/keep.rs"]
 mod keep;
+#[path = "../../capsule_tide/src/shares.rs"]
+mod shares;
 #[path = "../../capsule_tide/src/sizing.rs"]
 mod sizing;
 #[path = "../../capsule_tide/src/text.rs"]

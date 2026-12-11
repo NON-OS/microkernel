@@ -65,7 +65,7 @@ fn holding_and_windows() {
 
 #[test]
 fn the_agents_are_shared_among_the_members() {
-    use crate::sizing::shares;
+    use crate::shares::shares;
     assert_eq!(shares(4, 1), [4]);
     assert_eq!(shares(8, 2), [4, 4]);
     assert_eq!(shares(64, 3), [22, 21, 21]);
