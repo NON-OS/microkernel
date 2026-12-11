@@ -25,7 +25,7 @@ in `specification.md`; what a transaction makes public is in
 | Party | Can | Cannot |
 |---|---|---|
 | any account | call every open function: register a machine with a valid quote, buy, open channels, post bounties, anchor and challenge releases, appeal, prove equivocation or contradiction for half the bond, settle shielded transfers, and run the timed steps (`warm`, `claimRewards`, `collect`, `close`, `lapseBounty`, `draw`, `resolve`, `finalize`, `releaseLock`, `roll_pool`, the escrow `release` and `fundFrom`, the proof bounty `judge`) | change a parameter or pairing; take the credit of another address; move funds outside the rules below |
-| machine operator | reattest, sign listing and claim statements, delist, attest releases, commit and reveal the machine votes | withdraw or move the bond; sign two statements for one slot without losing the whole bond |
+| machine operator | reattest, sign listing and claim statements, delist, attest releases, commit and reveal the votes of the machine; while the machine is active, publish rows in the listing registry under any publisher key and update or withdraw the rows bound to its machine | withdraw or move the bond; sign two statements for one slot without losing the whole bond; update or withdraw a registry row bound to another machine; publish again a withdrawn row; publish, update or withdraw while its machine is not active |
 | machine owner | request exit, withdraw the bond 21 days later with nothing locked, receive slash shares and credit | withdraw while any bond is locked or before the delay |
 | buyer | confirm an escrowed order, contest it within 3 days | take a held payment back outside a verdict |
 | chunk escrow buyer | fund an order from its account or its deposit address, prove a chunk bad within 3 days of delivery, refund to its committed address a disputed order, an undelivered order after its deadline, or NOX left at the deposit address | take back an order whose key was delivered and whose chunks hash as listed; refund to any address but the committed one |
@@ -36,6 +36,7 @@ in `specification.md`; what a transaction makes public is in
 | bounty poster | open the vault in the reveal window | recover the pot after letting the reveal window pass with claims |
 | settlement, registry | lock, unlock, and slash a machine on a verdict they received; open juries | forfeit bond |
 | proof bounty | lock and unlock claim locks; open juries | slash; take more than reward and fee from a bounty |
+| any account, at the proof anchor | anchor any nonzero hash under kind 1 and any scope, first | change or remove an anchoring once made; anchor under another kind |
 | deposit forwarder clone | approve the escrow for an amount the escrow names | move NOX by itself, or for anyone but the escrow |
 | jury | lock, unlock, forfeit losing jurors' free bond up to a seat lock, report verdicts | slash |
 | `team` address | receive 30% of every fee and jury fee remainders, and withdraw that credit | call anything with effect beyond its own credit (`Privilege.lean`, `team_no_power`) |
@@ -81,6 +82,8 @@ compiled ABI.
 | draining a deposit address | only the escrow can make a clone approve, and the escrow pulls only the amount of the order in `fundFrom` and only to the committed refund address of the order in `refund` |
 | other code at a deposit address | the escrow takes only a forwarder whose runtime code hashes to `FORWARDER_CODEHASH` and names it, and the code of a clone is fixed by its initcode |
 | claiming a proof seen in a reveal | a commitment binds the machine and precedes every reveal |
+| a stranger rewriting or withdrawing the release row of a publisher | a row is bound to the machine of its first publish; only the operator of that machine, while the machine is active, updates or withdraws it (`tests/test_listing_registry.py`, `tests/test_listing_invariant.py`) |
+| a later anchoring moving the block of an anchor | the first anchoring of a triple is kept; a later one changes nothing and logs nothing (`check_first_anchor_kept`, `tests/test_proof_anchor.py`) |
 
 ## Known limits
 
@@ -125,6 +128,33 @@ compiled ABI.
 - The proof bounty has no cap on what it holds.
 - An operator key is the operator to keep: a stolen key can sign
   statements that slash the bond of its machine.
+- The listing registry cannot check the publisher Ed25519 or ML-DSA-65
+  release signature (the EVM has no precompile for either). Any active
+  the operator of the machine can publish a row naming any publisher key, so the
+  first publish of a `(listingId, releaseId)` pair can be taken by a
+  machine that is not that of the publisher, which then blocks the publisher
+  from that pair. Readers accept a row only when its `bondId` is the bond
+  the publisher-signed commerce block names and its `releaseHash` matches
+  a document that publisher signed.
+- The OS derives the commerce block `bond_id` as
+  `keccak256(abi.encode(BOND_TAG, payee, publisherKey))`
+  (`marketplace_abi/src/ids/derive.rs`), the bond of the Listing market id,
+  while the registry takes `bondId` to be a `NoxMachineBond` machine id.
+  A wallet that sends the derived bond id is refused (`"not operator"`)
+  unless that word happens to be a machine id whose operator it is.
+- A machine that is not active (exiting, exited or slashed, or whose
+  release no longer counts) can neither update nor withdraw its rows; they
+  stay published. Readers drop rows of an inactive bond themselves, with
+  `NoxMachineBond.isActive`.
+- `settle_proto/src/registry_current.rs` reads the Published and Withdrawn
+  logs and does not filter by bond; it shows the latest publish of a pair
+  that no Withdrawn names. Since the registry refuses a publish of a pair
+  bound to another machine and any publish after a withdrawal, the logs
+  never show a pair rewritten by a second machine or republished after
+  its withdrawal.
+- An anchor proves only that the hash existed by its block. Anyone may
+  anchor any hash under any scope, including a listing id that is not
+  theirs; `Anchored` names the sender.
 - No relayer exists. Every call is sent by the account it concerns.
 
 ## Out of scope

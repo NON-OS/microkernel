@@ -34,8 +34,9 @@ the wallet (`capsule_wallet_nonos`) and the meter (`capsule_payment`) sign
 through the keyring. The wallet has two market modes
 (`capsule_wallet_nonos/src/wallet/publisher/market.rs`): Work, served by the
 work contracts, and Listing, which calls an Escrow, served by
-`NoxChunkEscrow`, and a ListingBond, a ListingRegistry and a ProofAnchor
-that exist in no source tree here.
+`NoxChunkEscrow`, a ListingRegistry, served by `NoxListingRegistry`, a
+ProofAnchor, served by `NoxProofAnchor`, and a ListingBond that exists in
+no source tree here.
 
 ## Token reads after the final upgrade
 
@@ -67,13 +68,20 @@ the set with the pinned vyper and fails when an entry of `kinds.rs`,
 signature, selector, argument forms and indexed parameters in the contract
 its slot names. Each config slot is served by a contract of the set
 (`Settlement`, `PublisherBond`, `Jury`, `ReleaseRegistry`, `Escrow` by
-`NoxChunkEscrow`, `ProofBounty` by `NoxProofBounty`), has none
-(`NoxToken`, `ListingRegistry`, `ProofAnchor`, `AmountPolicy`), or is
+`NoxChunkEscrow`, `ProofBounty` by `NoxProofBounty`, `ListingRegistry` by
+`NoxListingRegistry`, `ProofAnchor` by `NoxProofAnchor`), has none
+(`NoxToken`, `AmountPolicy`), or is
 exempt (`ShieldPool`: the deployed Sepolia pool, Solidity; the Vyper
 NoxShieldPool ABI differs and is aligned separately); entries on a slot
 with none or exempt are not compared. The test also holds
 `settle_proto/src/delivered_log.rs` `Delivered(bytes32,bytes32)`, its
-order id indexed, to `NoxChunkEscrow`. The differences that remain:
+order id indexed, to `NoxChunkEscrow`; `settle_proto/src/registry_log.rs`
+`Published` and `Withdrawn` (topic0 as pinned in `registry_topics.rs`, the
+indexed parameters as the reader takes them) to `NoxListingRegistry`; and
+the answers the landed check of the wallet reads
+(`capsule_wallet_nonos/src/wallet/intent/landed.rs`), `releaseOf` four
+words and `anchoredAt` one `uint64`, to the two contracts. The
+differences that remain:
 
 | OS expects | Vyper set has | Where the OS uses it |
 |---|---|---|
@@ -118,6 +126,8 @@ Each figure in the sections below is a constant of the Vyper set.
 | escrow chunk, Merkle path | 1024 bytes, at most 40 nodes | `grep -n "^CHUNK\|^MAX_DEPTH" nox/vyper/src/escrow_chunk.vy` |
 | proof bounty `SUBJECT_PROOF`, `MAX_CLAIMS`, `MIN_REVEAL`, `SEAL_FAILED_BIT`, `WRAP_LEN` | 5, 8, 86,400 s, 7, 80 bytes | `grep -n "^SUBJECT_PROOF\|^MAX_CLAIMS\|^MIN_REVEAL\|^SEAL_FAILED_BIT\|^WRAP_LEN" nox/vyper/src/proof_state.vy` |
 | `PROVABLE_BITS`, `FUNDS_THRESHOLD_BITS` | 78, 100 | `grep -n "BITS: public" nox/vyper/src/NoxV4Verifier.vy` |
+| listing registry `MAX_URI` | 256 bytes, settle_proto `MAX_URL` | `grep -n "^MAX_URI" nox/vyper/src/NoxListingRegistry.vy; grep -n "MAX_URL" userland/settle_proto/src/fetch/form.rs` |
+| proof anchor `RELEASE_PROOF` | 1 | `grep -n "^RELEASE_PROOF" nox/vyper/src/NoxProofAnchor.vy` |
 
 ## 1. Machine bond and publisher admission
 
@@ -203,13 +213,41 @@ assumes the 10-byte one.
 
 ## 7. Release publication and withdrawal
 
-The ListingRegistry slot of the OS: kinds 6 and 7, view 40, the `Published` and
-`Withdrawn` scans of `capsule_nox_settle/src/handlers/listing.rs`, and the
-domain "NONOS Listing". Not built.
+| | |
+|---|---|
+| Purpose | Each release a publisher offers, the hash of its signed release document and the URI it is fetched from, so a machine finds new and withdrawn releases from the chain. |
+| Called by | Kinds 6 and 7 (`capsule_wallet_nonos/src/wallet/intent/entry_publish.rs`, `entry_release.rs`), read back by view 40 (`landed_read.rs`, `landed.rs`); settle LISTING, op 11, which scans the `Published` and `Withdrawn` logs (`capsule_nox_settle/src/handlers/listing.rs`, `settle_proto/src/registry_log.rs`, `registry_current.rs`); the domain "NONOS Listing", view 41, checked at the start of the settle (`capsule_nox_settle/src/chain/check.rs`). |
+| Contract | `NoxListingRegistry.vy`: `publish(bytes32,bytes32,bytes32,bytes32,bytes32,string)` 0x8a6b25dd, `withdraw(bytes32,bytes32)` 0x63615149, `releaseOf(bytes32,bytes32)` 0xfb9006bf, `eip712Domain()`, `listingIdOf`; events `Published(bytes32,bytes32,bytes32,bytes32,string)` with listing id, release id and bond id indexed, and `Withdrawn(bytes32,bytes32)`. The listing id is recomputed as `keccak256(abi.encode(LISTING_TAG, publisherKey, appIdHash))`. |
+| NOX flows | None. No approve names this contract as spender. |
+| Trust | The contract cannot check the publisher Ed25519 or ML-DSA-65 signature. `bondId` is a `NoxMachineBond` machine id: `publish` requires the caller to be its operator and the machine active, and the first publish of a `(listingId, releaseId)` row binds the row to it. The operator of Only that machine, while it is active, publishes the row again (updating its hash and URI) or withdraws it; a withdrawal is final. Readers accept a row only when its `bondId` is the bond the publisher-signed commerce block names and its `releaseHash` matches a document that publisher signed. |
+
+No admin, no upgrade. Fixed at deployment: the machine bond. Constant:
+`MAX_URI`, the OS `MAX_URL`. The registry is deployed after the chunk
+escrow by `nox/vyper/tools/deploy_plan.py` and is no client of the bond.
+The wallet `bond_id` is the Listing market
+`keccak256(abi.encode(BOND_TAG, payee, publisherKey))`
+(`marketplace_abi/src/ids/derive.rs`), not a machine id, and the wallet
+offers release rows only in the Listing market (`publisher/market.rs`);
+a publish naming that id is refused unless it is a machine id whose
+operator sends it. A machine that is no longer active can neither update
+nor withdraw its rows; readers drop rows of an inactive bond with
+`NoxMachineBond.isActive`. Specification and limits:
+`nox/vyper/docs/specification.md`, `nox/vyper/docs/threat-model.md`.
 
 ## 8. Proof anchors
 
-The ProofAnchor slot of the OS: kind 8 and view 50. Not built.
+| | |
+|---|---|
+| Purpose | Record that a 32-byte hash existed by a given block, under a kind and a scope: the proof anchors of a release. |
+| Called by | Kind 8, one kind-1 anchor per `proof_anchors` word of a schema 3 release, scoped to the listing id (`capsule_wallet_nonos/src/wallet/intent/entry_release.rs`); view 50 `anchoredAt(bytes32,uint8,bytes32)` read back by `landed.rs`. |
+| Contract | `NoxProofAnchor.vy`: `anchor(bytes32,uint8,bytes32)` 0x5c4993f7, `anchoredAt(bytes32,uint8,bytes32)` 0xc4aea52d returning the block number as `uint64`; event `Anchored(bytes32,uint8,bytes32,address)` with the anchor, kind and scope indexed and the sender as data. |
+| NOX flows | None. |
+| Trust | Anyone may anchor. The first anchoring of a triple is kept; a later one is not refused and changes nothing, so a wallet that sends a repeated `proof_anchors` word or resends an anchor still lands. An anchor proves the hash existed by that block, not who made it. |
+
+No admin, no upgrade. Fixed at deployment: nothing. Constant:
+`RELEASE_PROOF`, kind 1, the only kind; any other kind and a zero anchor
+are refused, and a further kind is a new deployment. Deployed last by
+`nox/vyper/tools/deploy_plan.py`.
 
 ## 9. Proof bounties
 

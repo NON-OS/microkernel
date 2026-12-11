@@ -3,8 +3,8 @@
 The NØNOS contract set in Vyper: a machine bond that admits one machine
 per TPM on a checked quote, a work settlement with a fixed 10% fee, a jury
 of five bonded machines, a release registry, a proof bounty, an encrypted
-package escrow with chunk disputes and its deposit forwarder, a TPM quote
-check, a STARK verifier in two contracts, and a shielded pool. The set holds the existing
+package escrow with chunk disputes and its deposit forwarder, a listing
+registry, a proof anchor, a TPM quote check, a STARK verifier in two contracts, and a shielded pool. The set holds the existing
 $NOX token and deploys no token of its own. It is not deployed on any
 network and has not been audited.
 
@@ -46,6 +46,8 @@ implementation.
 | `NoxProofBounty` | proof and sealed-test bounties judged by the jury | 13,692 | 160 | 13,852 |
 | `NoxChunkEscrow` | encrypted package orders, chunk disputes, refunds, fee pools | 13,514 | 224 | 13,738 |
 | `NoxDepositForwarder` | the code of every order deposit address | 485 | 32 | 517 |
+| `NoxListingRegistry` | release publication, updates and withdrawal by bonded machines | 2,411 | 32 | 2,443 |
+| `NoxProofAnchor` | the block a hash was first anchored at | 587 | 0 | 587 |
 | `NoxShieldPool` | private transfers of ETH and $NOX | 5,890 | 64 | 5,954 |
 
 Sizes are in bytes, as compiled by the pinned Vyper; the EIP-170 limit is

@@ -35,7 +35,7 @@ The constants in the tables below are those of the source files; `grep
 
 ## The set
 
-`tools/deploy_plan.py` deploys ten contracts in this order, each
+`tools/deploy_plan.py` deploys twelve contracts in this order, each
 constructor checking its pairing with the others. `NoxShieldPool` is
 deployed on its own by `tools/shield_plan.py`.
 
@@ -51,6 +51,8 @@ deployed on its own by `tools/shield_plan.py`.
 | 8 | `NoxProofBounty` | rewards and jury fees, credit | the bond names this contract as a client and the given jury as its jury; the jury names this contract among its clients; nonzero treasury |
 | 9 | `NoxDepositForwarder` | nothing | nonzero escrow |
 | 10 | `NoxChunkEscrow` | held orders, fee pools, credit | the runtime code hashes of the forwarder to `FORWARDER_CODEHASH`, is `FORWARDER_RUNTIME` bytes plus one immutable word, and names this contract; nonzero team; `0 < cap_start <= cap_ceiling` |
+| 11 | `NoxListingRegistry` | nothing | nonzero bond |
+| 12 | `NoxProofAnchor` | nothing | none |
 
 The bond is deployed before the settlement, jury, registry and proof
 bounty, so its constructor takes their addresses as predicted from the
@@ -58,8 +60,11 @@ the nonces of the deployer; the client list of the bond is the proof bounty, the
 registry being its first client by construction. The jury names the
 registry and the proof bounty as its clients. The forwarder takes the
 the predicted address of escrow. The three contracts after the first seven
-leave the seven nonces and addresses as they were. The chunk escrow is a
-client of neither the bond nor the jury.
+leave the seven nonces and addresses as they were, and the listing
+registry and proof anchor, deployed last, leave those of the ten. The chunk
+escrow, the listing registry and the proof anchor are clients of neither
+the bond nor the jury; the registry only reads the bond `isActive` and
+`operatorOf`.
 `formal/Formal/Nox/Deploy.lean` lists every state-changing function with
 who may call it and every call between contracts;
 `tests/test_deploy_privilege.py` holds that table to the compiled ABI.
@@ -584,6 +589,80 @@ reasons.
 | chunk | 1024 bytes |
 | Merkle path | at most 40 nodes |
 | fee | 1000 basis points, `fee_split.vy` |
+
+## NoxListingRegistry
+
+Purpose: the releases a publisher offers, each with the hash of its signed
+release document and the URI it is fetched from, so a machine finds new and
+withdrawn releases from the chain (`docs/nox/os-contracts.md`, piece 7). It
+serves the ListingRegistry slot of the OS: kinds 6 and 7 of
+`userland/settle_proto/src/kinds.rs`, views 40 and 41 of `views.rs`, and the
+two logs `settle_proto/src/registry_log.rs` reads. No NOX moves.
+
+A row is one release of one listing, keyed by `(listingId, releaseId)`.
+The listing id is recomputed from the call as marketplace_abi derives it:
+`keccak256(abi_encode(LISTING_TAG, publisherKey, appIdHash))`, with
+`LISTING_TAG = keccak256("NONOS.nox.listing.v1")`. The release id is taken
+as given. The bond id is a machine id of `NoxMachineBond`. The first
+publish of a row binds it to that machine for good.
+
+State: per row the release hash, the machine (`bondId`), the block of its
+latest publish (`publishedAt`) and `withdrawn`. Immutable: `bond`.
+
+| Function | Caller | Effect |
+|---|---|---|
+| `publish(publisherKey, appIdHash, releaseId, releaseHash, bondId, uri) -> bytes32` | operator of machine `bondId`, while it is active | Requires a nonzero `releaseHash` and a `uri` of 1 to `MAX_URI` bytes. A new row is bound to `bondId`; a row published before is updated, its hash, URI and block replaced, only by the same machine and only while not withdrawn. Emits `Published` on every publish. Returns the listing id. |
+| `withdraw(listingId, releaseId)` | operator of the machine of the row, while it is active | Marks a published row withdrawn, for good, and emits `Withdrawn`. |
+
+Views: `releaseOf(listingId, releaseId)` (release hash, machine, block of
+the latest publish, withdrawn; four static words, all zero for a row never
+published), `listingIdOf(publisherKey, appIdHash)`, `bond`, `MAX_URI`,
+`eip712Domain` ("NONOS Listing", version 1, this chain and this contract;
+the registry verifies no signature; the OS start-up check reads it,
+`capsule_nox_settle/src/chain/check.rs`).
+
+Events: `Published(listingId indexed, releaseId indexed, releaseHash,
+bondId indexed, uri)` and `Withdrawn(listingId indexed, releaseId
+indexed)`, whose topic0 values are those pinned in
+`settle_proto/src/registry_topics.rs`.
+
+Reverts: `"zero bond"` (constructor), `"zero release hash"`, `"empty
+uri"`, `"not operator"`, `"machine not active"`, `"withdrawn"`, `"other
+bond"`, `"unknown release"`. A `uri` longer than `MAX_URI` fails ABI
+decoding with no reason. `publish` and `withdraw` are `@nonreentrant`;
+the only calls they make are static calls to the bond.
+
+| Constant | Value |
+|---|---|
+| `LISTING_TAG` | `0xfc28c341928084c4d621b5d5ca20ad5fe5f9626b525ba55ca86203e2b12545b4` |
+| `MAX_URI` | 256 bytes, the OS `MAX_URL` (`settle_proto/src/fetch/form.rs`) |
+
+## NoxProofAnchor
+
+Purpose: records the block by which a 32-byte hash existed, under a kind
+and a scope (`docs/nox/os-contracts.md`, piece 8). It serves the OS
+ProofAnchor slot: kind 8 and view 50. Kind 1 is a release proof anchor:
+one `proof_anchors` word of a schema 3 release, scoped to its listing id
+(`capsule_wallet_nonos/src/wallet/intent/entry_release.rs`). No NOX moves.
+
+State: per `(anchor, kind, scope)` the block of its first anchoring.
+Immutables: none.
+
+| Function | Caller | Effect |
+|---|---|---|
+| `anchor(anchor, kind, scope)` | anyone | Requires a nonzero `anchor` and `kind == RELEASE_PROOF`. Records the block and emits `Anchored` if the triple was never anchored; otherwise changes nothing and emits nothing. |
+
+Views: `anchoredAt(anchor, kind, scope)` (the block of the first
+anchoring, 0 if none), `RELEASE_PROOF`.
+
+Events: `Anchored(anchor indexed, kind indexed, scope indexed, sender)`.
+
+Reverts: `"zero anchor"`, `"unknown kind"`. A `kind` above 255 fails ABI
+decoding with no reason.
+
+| Constant | Value |
+|---|---|
+| `RELEASE_PROOF` | 1 |
 
 ## NoxShieldPool
 

@@ -13,7 +13,7 @@ python3 -I tools/check_reentrancy.py src/*.vy
 ```
 
 Each parses every file with the parser of the pinned compiler and exits 1 on a
-finding; on the current sources each prints `60 files, 0 findings`.
+finding; on the current sources each prints `62 files, 0 findings`.
 
 `check_no_privilege.py` refuses `selfdestruct`, a code-deploying builtin,
 `tx.origin`, a `raw_call` other than a literal static call or a bounded
@@ -58,6 +58,7 @@ built first (`cd nox/package/contracts && python3 -I tools/fetch_deps.py
 | proof bounty | `test_bounty.py`, `test_bounty_invariant.py`, `test_differential_bounty.py` | every function, revert and verdict branch of `NoxProofBounty`, the OS `seal(bytes32,bytes32,bytes[5])` through the fallback; under random sequences the results of `Bounty*.lean` (P8, P14, P15, the cover, `payout_whole`, `closes_once`, P22 and P24) and every claim lock released; against the Solidity reference on fuzzed bounties, every observable agrees |
 | the set together | `test_nox_deploy.py`, `test_nox_access.py`, `test_market_invariant.py`, `test_gas_table.py` | the contracts deployed with their pairings: registration, attestation, challenge and slash; paid, escrowed and bounty paths ending in withdrawals; under random sequences no token is created or lost; the gas table in `gas.md` |
 | deployment and privilege | `test_deploy_plan.py`, `test_deploy_privilege.py`, `test_no_privilege.py`, `test_reentrancy_check.py`, `test_size.py` | the plan deploys and self-checks; `Deploy.lean` tables equal the compiled ABI and every paired function refuses an ordinary account; the checkers; every contract under EIP-170 |
+| listing registry and proof anchor | `test_listing_registry.py`, `test_listing_invariant.py`, `test_proof_anchor.py`, `test_os_abi.py` | every function and revert of `NoxListingRegistry` and `NoxProofAnchor`; the listing id as marketplace_abi derives it; the Published and Withdrawn logs parsed byte for byte as `settle_proto/src/registry_log.rs` parses them, URIs of 1 to 256 bytes; `releaseOf` and `anchoredAt` answers in the word counts the landed check of the wallet reads; the publish and withdraw rules against `NoxMachineBond` with a registered machine that then requests exit; under random sequences by four machines, a stranger and machines turning inactive, every call accepted exactly when a Python model accepts it, every row equal to those of the model, a row bound to its first machine for good, a withdrawn row unchanged, and the rows `registry_current.rs` would build from the logs equal to the live rows of the model; the first anchoring of a triple kept; the OS kinds 6 to 8 and views 40, 41 and 50 against the compiled ABI |
 | differential | `test_differential.py`, `test_differential_jury.py`, `test_differential_bounty.py` | the settlement, jury and proof bounty against the Solidity reference in `nox/package/contracts` on fuzzed sequences; every observable agrees except the fee split of the settlement, which differs by design |
 | STARK verifier | `test_v4_header.py`, `test_v4_decode.py`, `test_v4_trees.py`, `test_v4_transcript.py`, `test_v4_fri.py`, `test_v4_deep.py`, `test_v4_compose.py`, `test_v4_verifier.py` | each stage against a line-by-line Python mirror of the Rust v4 verifier on the three pinned attestation proofs and fuzzed changes; the two contracts end to end, every sampled byte change refused |
 | shielded pool | `test_shield_pool.py`, `test_shield_record.py`, `test_shield_conservation.py`, `test_shield_trust.py`, `test_shield_plan.py`, `test_shield_notes.py`, `test_shield_change.py`, `test_shield_gas.py` | every refusal and the root window; the record against pinned vectors; per asset, holdings equal unspent notes plus credits under random sequences; no role or restricted entry; the deployment plan |
@@ -69,8 +70,8 @@ The invariant suites use Hypothesis stateful machines on titanoboa:
 `test_ledger_invariant.py`, `test_bond_invariant.py`,
 `test_bond_reward.py`, `test_bond_draw.py`, `test_market_invariant.py`,
 `test_registry.py`, `test_differential.py`, `test_escrow_invariant.py`,
-`test_bounty_invariant.py`, `test_shield_conservation.py`.
-`NOX_DEEP=N` raises each of the first nine to at least N sequences
+`test_bounty_invariant.py`, `test_listing_invariant.py`,
+`test_shield_conservation.py`. `NOX_DEEP=N` raises each of the first ten to at least N sequences
 (`tests/conftest.py`, `runs`); `SHIELD_EXAMPLES=N` sets the last. A failure
 replays with the same `NOX_DEEP` and `--hypothesis-seed`. echidna and
 medusa are not used.
@@ -84,15 +85,17 @@ cap, privilege, on `tests/harness/ledger_harness.vy`) and
 `symbolic/test/BondReward.t.sol` (slash shares, on
 `tests/harness/bond_reward_harness.vy`, bonds below 2^64) and
 `symbolic/test/BountyShare.t.sol` (the equal shares of the proof bounty, on
-`tests/harness/proof_share_harness.vy`).
+`tests/harness/proof_share_harness.vy`) and `symbolic/test/ProofAnchor.t.sol`
+(on `src/NoxProofAnchor.vy` itself).
 
 ```sh
 tools/run_halmos.sh
 ```
 
-runs the thirteen checks below on the default of the halmos solver and fails unless
+runs the fourteen checks below on the default of the halmos solver and fails unless
 each passes; the three share checks run with `--storage-layout generic
---loop 4` and fail if a loop is left unexplored.
+--loop 4` and fail if a loop is left unexplored, and
+`check_first_anchor_kept` with `--storage-layout generic`.
 
 | Check | Property | Lean |
 |---|---|---|
@@ -108,9 +111,12 @@ each passes; the three share checks run with `--storage-layout generic
 | `check_shares_whole` | three equal shares and the remainder credit exactly the amount, out of exactly as much held, for any recipients | `Bounty.lean`, `shares_amt` |
 | `check_shares_equal` | two distinct recipients get `amount / 2` each and the treasury the rest, under two wei | `shares`, `evenSplit` |
 | `check_shares_none` | with no recipient the treasury is credited all of it | `evenSplit` |
+| `check_first_anchor_kept` | after any caller anchors a nonzero hash under kind 1, any later `anchor` call by any caller with any arguments, at a later block, leaves that the block of triple unchanged | none |
 
 The money moves of the chunk escrow are `settle_ledger.vy`, whose split and
 cap the checks above cover; no escrow-specific halmos check is added.
+`NoxListingRegistry` has no halmos check: its rules depend on answers of
+the bond, which the stateful suite above covers with the test bond.
 
 Five checks are run by hand with bitwuzla, from `nox/vyper/symbolic`:
 

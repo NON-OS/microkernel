@@ -6,7 +6,7 @@ deployer sends them.
 
 ## Deploying the set
 
-`tools/deploy_plan.py` plans the ten contracts of the set on an
+`tools/deploy_plan.py` plans the twelve contracts of the set on an
 existing token. It is run as `deploy_plan.py CONFIG.json > PLAN.json`, or
 from Python as `deploy_plan.plan(config)`. Planning reads the token, so it
 runs on a fork of the target chain (`boa.fork(RPC)`), as
@@ -39,15 +39,17 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
    `"nonos.attest.release-set.v1"`, the count and the distinct capsule
    measurements in ascending order). Anyone can recompute it from the
    published image.
-3. Predicts every address from the nonces of the deployer and builds the ten
+3. Predicts every address from the nonces of the deployer and builds the twelve
    creation transactions in order: openings, verifier, quote check, bond,
    settlement, jury, registry, proof bounty, deposit forwarder, chunk
-   escrow. The bond names the proof bounty as its client and the jury
-   names the registry and the proof bounty, each by predicted address; the
-   forwarder names those of the escrow. The three after the registry leave the
-   the nonces of first seven as they were.
+   escrow, listing registry, proof anchor. The bond names the proof bounty
+   as its client and the jury names the registry and the proof bounty,
+   each by predicted address; the forwarder names those of the escrow; the
+   listing registry names those of the bond. The three after the registry leave
+   the first seven nonces as they were, and the listing registry and
+   proof anchor leave those of the first ten. Neither takes a configuration key.
 4. Where the token has code, checks it (below).
-5. Sends the ten transactions in a local EVM from the same deployer and
+5. Sends the twelve transactions in a local EVM from the same deployer and
    nonces, the pairing check of every constructor included, and runs the
    self-check on the result.
 
@@ -69,15 +71,19 @@ For every token, `token_ok` then requires 18 decimals and a supply below
 
 ### After sending
 
-The deployer sends the ten transactions as planned, from that address
+The deployer sends the twelve transactions as planned, from that address
 and those nonces, and runs `deploy_plan.self_check(PLAN)` read-only on a
 fork of the chain. It confirms that each address holds the planned runtime
 code followed only by immutable data, repeats the token checks, and reads
-back 37 pairings and parameters (`grep -c '^        ("'
+back 42 pairings and parameters (`grep -c '^        ("'
 tools/deploy_plan.py`), among them the verifier `RELEASES_FUNDS` False,
 the registry and the proof bounty as the clients of the bond, the two clients of the jury, the escrow and forwarder naming each other, the escrow deposit
 initcode hash, and the escrow `MAX_DELIVERY` and `DISPUTE_WINDOW` equal
-to those of the OS. The OS `forwarder_initcode_hash` for the chain
+to those of the OS, the bond of the listing registry, that the registry is no client
+of the bond, its `MAX_URI` equal to the OS `MAX_URL` (256), its EIP-712
+domain name "NONOS Listing", version 1, chain and address, and the proof
+anchor `RELEASE_PROOF` equal to the OS kind 1. The OS
+`forwarder_initcode_hash` for the chain
 (`userland/nonos_nox_config/src/escrow.rs`) is pinned to the escrow
 `FORWARDER_INITCODE_HASH()`. A nonce spent elsewhere first, or
 other code at a planned address, fails it (`tests/test_deploy_plan.py`).
