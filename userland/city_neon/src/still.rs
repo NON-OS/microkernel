@@ -16,7 +16,8 @@
 //! The still scene kept: the ground and every finished tower in view, laid
 //! into a G-buffer of its own and copied into each frame, the moving city
 //! drawn over the copy. Each pixel remembers which tower won it, so when the
-//! flicker tick moves the flickering pixels of only that tower change, where it
+//! the flicker tick moves of tower (each tower keeps its own) only that tower
+//! flickering pixels change, where it
 //! still holds them: a flicker changes the light of a pixel, never what stands
 //! there. When the look of a tower (tower_kept.rs) changes, only the box it
 //! covered and now covers is laid again: the ground and every tower over
@@ -43,7 +44,8 @@ pub struct Still {
     g: Option<Gbuf>,
     /// Which tower holds each pixel: its place in `towers`, from 1; 0 none.
     owner: Vec<u32>,
-    tick: u8,
+    /// The flicker tick of each tower, modulo 7, as the scene shows it.
+    ticks: Vec<u8>,
 }
 
 /// The pixel of `g` a sprite box pixel `at` lands on, its foot at `foot`.

@@ -53,7 +53,7 @@ impl Still {
             self.view = None;
             return false;
         };
-        let t = placed.first().map_or(0, |(s, _)| (s.state.tick % TICKS) as u8);
+        let ticks: Vec<u8> = placed.iter().map(|(s, _)| (s.state.tick % TICKS) as u8).collect();
         let same = self.view == Some((*view, g.w, g.h))
             && self.towers.len() == placed.len()
             && self.towers.iter().zip(placed).all(|(a, (s, at))| a.0.id == s.id && a.1 == *at);
@@ -66,12 +66,10 @@ impl Still {
                     self.towers[k] = (l, *at, areas[k]);
                 }
             }
-            if self.tick != t {
-                let still = self.g.as_mut().expect("laid before");
-                for (k, (s, at)) in placed.iter().enumerate() {
-                    if let Some(sp) = kept.sprite(s.id) {
-                        repatch(sp, still, &self.owner, k as u32 + 1, view.at(at.0, at.1, 0), (self.tick, t));
-                    }
+            let still = self.g.as_mut().expect("laid before");
+            for (k, (s, at)) in placed.iter().enumerate().filter(|(k, _)| self.ticks[*k] != ticks[*k]) {
+                if let Some(sp) = kept.sprite(s.id) {
+                    repatch(sp, still, &self.owner, k as u32 + 1, view.at(at.0, at.1, 0), (self.ticks[k], ticks[k]));
                 }
             }
         } else {
@@ -79,7 +77,7 @@ impl Still {
             self.towers = placed.iter().zip(&areas).map(|((s, at), a)| (look(s), *at, *a)).collect();
             redo.push([0, 0, g.w as i64, g.h as i64]);
         }
-        self.tick = t;
+        self.ticks = ticks;
         for r in redo {
             self.recompose(r, (g.w, g.h), view, placed, kept, &ground);
         }
@@ -112,7 +110,7 @@ impl Still {
                 continue;
             }
             if let Some(sp) = kept.sprite(s.id) {
-                lay_owned(sp, &mut part, &mut owner, k as u32 + 1, at.at(foot.0, foot.1, 0), self.tick);
+                lay_owned(sp, &mut part, &mut owner, k as u32 + 1, at.at(foot.0, foot.1, 0), self.ticks[k]);
             }
         }
         let still = self.g.get_or_insert_with(|| Gbuf::new(w, h));
