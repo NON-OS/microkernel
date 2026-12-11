@@ -80,7 +80,7 @@ the code of - musl asks for Linux-numbered system calls through
 | SysV IPC: msgget, semget, shmget and their ctl and op calls | ENOSYS | they exist to share between processes, and NONOS shares no memory between processes; POSIX semaphores and mutexes work within one |
 | statvfs, fstatvfs | ENOSYS | the USAGE of the store answers how many files and bytes it holds, not how many bytes it can hold (a budget each machine sizes, capsule_vfs budget_size.rs), so free and total space cannot be given; adding the capacity to USAGE would let it |
 | sem_open (named semaphores) | ENOSYS | a name exists to share a semaphore with other processes, and NONOS shares no memory between them; the work of sem_init within one; sem_unlink finds no name (ENOENT) |
-| lseek past 128 MiB, a write that would grow a file past it | EINVAL, EFBIG | the largest file of the store (capsule_vfs MAX_FILE_BYTES), as Linux answers past the largest file of a filesystem |
+| a write that would grow a file past 256 MiB | EFBIG | the largest file of the store (capsule_vfs MAX_FILE_BYTES), as Linux answers past the largest file of a filesystem; a seek past it is kept, as Linux keeps one |
 | popen, system | EPERM, or ENOENT with ProcessSpawn | they run a command by `/bin/sh`, and NONOS has no shell to start one (posix_spawn of a program by its path works) |
 | timerfd on CLOCK_REALTIME_ALARM or CLOCK_BOOTTIME_ALARM | EPERM | as Linux without CAP_WAKE_ALARM: NONOS does not suspend, so there is nothing to wake |
 | TFD_TIMER_CANCEL_ON_SET | EOPNOTSUPP | NONOS tells a process of no step of the wall clock, so the timer could not be cancelled by one |

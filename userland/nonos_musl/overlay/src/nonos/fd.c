@@ -1179,9 +1179,10 @@ static long file_read(struct nonos_ofd *o, void *buf, size_t len)
 static long file_seek(struct nonos_ofd *o, long off, int whence);
 
 /* The largest file of the store (capsule_vfs store/fdtable/types.rs
- * MAX_FILE_BYTES): a seek past it is EINVAL, a write past it refused. */
+ * MAX_FILE_BYTES, 256 MiB): a seek may go past it, as the may of Linux, and the
+ * write that would carry a file past it is refused (EFBIG). */
 #ifndef VFS_MAX_FILE
-#define VFS_MAX_FILE (1UL << 27)
+#define VFS_MAX_FILE (1UL << 28)
 #endif
 
 static long file_write(struct nonos_ofd *o, const void *buf, size_t len)

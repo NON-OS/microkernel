@@ -92,6 +92,27 @@ fn a_read_past_the_end_returns_nothing_and_keeps_the_position() {
 }
 
 #[test]
+fn a_position_past_the_largest_file_is_kept_and_only_a_write_there_refused() {
+    // lseek past 2 GiB (libc-test regression/lseek-large): a position is a
+    // number, as Linux has it; the write that would carry the file past
+    // the per-file cap is what the store refuses.
+    use crate::vfs_store::SeekWhence;
+    let mut s = Store::new();
+    put(&mut s, "/f", b"01234567");
+    let fd = s.open("/f", PID, false, false, false, false, true).unwrap();
+    for pos in [0x7fff_ffffi64, 0x8000_0000, 0xffff_ffff, 0x1_0000_0001, 0x1_ffff_ffff] {
+        assert_eq!(s.seek(fd, PID, SeekWhence::Set, pos), Ok(pos as u64));
+        assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 0), Ok(pos as u64));
+    }
+    assert_eq!(s.read(fd, PID, 16).unwrap(), b"");
+    assert_eq!(s.write(fd, PID, b"x"), Err(StoreError::Full));
+    assert_eq!(s.seek(fd, PID, SeekWhence::Set, i64::MAX), Ok(i64::MAX as u64));
+    assert_eq!(s.seek(fd, PID, SeekWhence::Cur, 1), Err(StoreError::Inval));
+    assert_eq!(s.seek(fd, PID, SeekWhence::Set, -1), Err(StoreError::Inval));
+    assert_eq!(get(&mut s, "/f"), b"01234567");
+}
+
+#[test]
 fn a_read_after_the_file_shrank_under_the_handle_returns_nothing() {
     // The other way a position passes the end: a truncate by path while a
     // handle is open past the new length. The read once sliced from the old

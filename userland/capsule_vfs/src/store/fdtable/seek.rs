@@ -14,13 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::types::{SeekWhence, Store, StoreError, MAX_FILE_BYTES};
+use super::types::{SeekWhence, Store, StoreError};
 
 impl Store {
-    // Move the cursor of an open fd. Positions past end-of-file are allowed up
-    // to the per-file cap, matching POSIX: a later write zero-fills the
-    // gap (the write path already resizes), and a read there returns
-    // nothing. Negative results are invalid.
+    // Move the cursor of an open fd. Any position past end-of-file is allowed,
+    // as POSIX and Linux allow it: a position is a number, not storage. A
+    // later write zero-fills the gap, and one that would carry the file
+    // past the per-file cap is refused there (write.rs); a read there
+    // returns nothing. Negative results are invalid.
     pub fn seek(
         &mut self,
         fd: u32,
@@ -41,7 +42,7 @@ impl Store {
             SeekWhence::End => self.size_of(file_idx) as i64,
         };
         let target = base.checked_add(offset).ok_or(StoreError::Inval)?;
-        if target < 0 || target > MAX_FILE_BYTES as i64 {
+        if target < 0 {
             return Err(StoreError::Inval);
         }
         if let Some(entry) = self.fds[fd as usize].as_mut() {
