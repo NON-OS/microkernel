@@ -93,6 +93,8 @@ def ofIdx : Nat → Option Cap
   | 45 => some .Workbench
   | 46 => some .RawNetInject
   | 47 => some .RawNetCapture
+  | 48 => some .DrivePackages
+  | 49 => some .DriveModels
   | _ => none
 
 theorem ofIdx_idx (c : Cap) : ofIdx (idx c) = some c := by

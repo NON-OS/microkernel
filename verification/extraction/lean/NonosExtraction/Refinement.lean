@@ -80,6 +80,8 @@ def idx : capabilities.types.defs.Capability → Nat
   | .Workbench => 45
   | .RawNetInject => 46
   | .RawNetCapture => 47
+  | .DrivePackages => 48
+  | .DriveModels => 49
 
 theorem idx_lt_64 (cap : capabilities.types.defs.Capability) : idx cap < 64 := by
   cases cap <;> decide
