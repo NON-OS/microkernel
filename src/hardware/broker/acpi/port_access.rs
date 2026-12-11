@@ -23,6 +23,7 @@ use crate::arch::port_io::{inb, inl, inw, outb, outl, outw};
 use core::sync::atomic::{AtomicBool, Ordering};
 
 static TOLD_SLEEP_ENABLE: AtomicBool = AtomicBool::new(false);
+static TOLD_RESET: AtomicBool = AtomicBool::new(false);
 
 pub fn port_read(pid: u32, at: u64, width: u8) -> Result<u32, RegionError> {
     let p = port(pid, at, width)?;
@@ -45,6 +46,14 @@ pub fn port_write(pid: u32, at: u64, width: u8, value: u32) -> Result<(), Region
             crate::sys::serial::println(b"[ACPI] refused: a port write setting SLP_EN");
         }
         return Err(RegionError::SleepEnable);
+    }
+    // The i8042 resets the processor on these, as the PIO broker refuses
+    // them to the PS/2 driver: the ACPI owner is held to the same rule.
+    if crate::hardware::broker::pio::resets_machine(p, width, value) {
+        if !TOLD_RESET.swap(true, Ordering::Relaxed) {
+            crate::sys::serial::println(b"[ACPI] refused: an i8042 reset command");
+        }
+        return Err(RegionError::ResetsMachine);
     }
     // SAFETY: as for `port_read`; the value is cut to the width asked for.
     unsafe {

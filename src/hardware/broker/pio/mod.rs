@@ -30,6 +30,7 @@ mod width;
 mod window;
 
 pub use access::{grant_for_caller, read, write};
+pub(crate) use access::resets_machine;
 pub(in crate::hardware::broker) use fixed_view::intx_view;
 pub use release::{release_all_for_pid, release_for_device, release_grant};
 pub use types::{PioError, PioGrantRequest, PioGrantResult, PioWidth};

@@ -20,4 +20,6 @@
 
 #[path = "../../../../src/hardware/broker/pio/access/reset_rule.rs"]
 pub mod reset_rule;
+#[cfg(test)]
+mod acpi_tests;
 mod tests;

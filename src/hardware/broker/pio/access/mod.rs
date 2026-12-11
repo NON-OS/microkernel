@@ -29,3 +29,4 @@ mod write;
 pub use grant_for_caller::grant_for_caller;
 pub use read::read;
 pub use write::write;
+pub(crate) use reset_rule::resets_machine;

@@ -38,4 +38,7 @@ pub enum RegionError {
     Platform,
     /// A port write that would set SLP_EN, the kernel alone (`sleep_enable`).
     SleepEnable,
+    /// A port write that would put a reset command on the i8042, which
+    /// resets the processor with no ZeroState wipe (NKA-2026-085).
+    ResetsMachine,
 }
