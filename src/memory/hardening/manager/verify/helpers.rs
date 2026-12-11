@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::image_range::inside;
+use super::image_range::{inside, read_only_end};
 use crate::memory::layout;
 
 /// `N` bytes of the kernel image read-only part from `start`, copied out:
@@ -23,8 +23,8 @@ use crate::memory::layout;
 /// caller can read an address that is not mapped for the life of the kernel.
 pub fn read_image_bytes<const N: usize>(start: usize) -> Result<[u8; N], &'static str> {
     let lo = layout::kernel_start() as usize;
-    let hi = layout::kernel_sections().iter().filter(|s| !s.rw).map(|s| s.end).max();
-    if !inside(start, N, lo, hi.unwrap_or(0) as usize) {
+    let hi = read_only_end(layout::kernel_sections().iter().map(|s| (s.rw, s.end)));
+    if !inside(start, N, lo, hi) {
         return Err("Range is not in the kernel's read-only image");
     }
     let mut out = [0u8; N];

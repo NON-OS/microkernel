@@ -25,3 +25,17 @@ pub(crate) const fn inside(start: usize, n: usize, lo: usize, hi: usize) -> bool
         None => false,
     }
 }
+
+/// The end of the image read-only part: the highest end among the
+/// sections that are not writable, given as (writable, end). Writable
+/// sections (data, bss) never count, so a read past rodata into them is
+/// refused; with no read-only section the part is empty (0).
+pub(crate) fn read_only_end(sections: impl Iterator<Item = (bool, u64)>) -> usize {
+    let mut hi: u64 = 0;
+    for (rw, end) in sections {
+        if !rw && end > hi {
+            hi = end;
+        }
+    }
+    hi as usize
+}

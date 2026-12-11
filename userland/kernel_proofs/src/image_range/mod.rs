@@ -25,7 +25,7 @@ mod image_range;
 
 #[cfg(test)]
 mod tests {
-    use super::image_range::inside;
+    use super::image_range::{inside, read_only_end};
 
     #[test]
     fn a_range_is_inside_only_when_both_ends_are() {
@@ -39,5 +39,19 @@ mod tests {
     fn an_end_that_overflows_is_nowhere() {
         assert!(!inside(usize::MAX - 4, 16, 0, usize::MAX));
         assert!(!inside(usize::MAX, 1, 0, usize::MAX));
+    }
+
+    /// The bound read_image_bytes takes: the end of the last read-only
+    /// section, never those of a writable one, and nothing when there is none.
+    #[test]
+    fn the_upper_bound_is_the_end_of_the_read_only_sections() {
+        let text = (false, 0x8000);
+        let rodata = (false, 0xA000);
+        let data = (true, 0xC000);
+        assert_eq!(read_only_end([text, rodata, data].into_iter()), 0xA000);
+        assert_eq!(read_only_end([data, rodata, text].into_iter()), 0xA000, "any order");
+        assert_eq!(read_only_end([data].into_iter()), 0);
+        assert!(!inside(0xA000, 16, 0x1000, read_only_end([text, rodata, data].into_iter())), "past rodata, into data");
+        assert!(!inside(0x1000, 1, 0x1000, read_only_end([data].into_iter())), "no read-only part: nothing");
     }
 }
