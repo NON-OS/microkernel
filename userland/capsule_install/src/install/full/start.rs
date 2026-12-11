@@ -20,7 +20,7 @@
  * the colour of this one while the running image is read.
  */
 
-use nonos_libc::{heap_init, mk_debug, mk_exit, HeapError};
+use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit, HeapError};
 
 use super::surface::{open, Surface};
 use crate::install::ui::full::BACKDROP;
@@ -40,7 +40,7 @@ pub(super) fn start() -> Surface {
 
 fn refused(why: &str) -> ! {
     for part in [&b"[INSTALL] cannot take the screen: "[..], why.as_bytes(), b"\n"] {
-        let _ = mk_debug(part.as_ptr(), part.len());
+        let _ = debug_line(&part);
     }
     mk_exit(2)
 }
