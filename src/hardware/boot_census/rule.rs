@@ -239,13 +239,15 @@ pub struct Tally {
 impl Tally {
     pub fn of(rows: &[Row]) -> Tally {
         let mut t = Tally::default();
-        for r in rows {
-            match r.seen {
+        let mut i = 0;
+        while i < rows.len() {
+            match rows[i].seen {
                 Seen::Up => t.up += 1,
                 Seen::Absent(_) => t.absent += 1,
                 Seen::Missing(_) => t.missing += 1,
                 Seen::Held(_) => t.held += 1,
             }
+            i += 1;
         }
         t
     }
