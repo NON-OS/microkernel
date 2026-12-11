@@ -582,6 +582,55 @@
   "md": [],
   "signed": []
  },
+ "userland/acpi_replay_proofs": {
+  "exclude": [
+   "userland/nonos_aml/fuzz"
+  ],
+  "include": [
+   ".cargo",
+   "src/arch/x86_64/acpi/hw/fadt_decode.rs",
+   "src/arch/x86_64/acpi/hw/gas.rs",
+   "src/arch/x86_64/acpi/parser/madt/walk.rs",
+   "src/arch/x86_64/acpi/parser/other/acpi_path.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_andd.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_cover.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_namespace_scope.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_namespace_walk.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_parse.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_rmrr.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_scope.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_scope_walk.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_translated.rs",
+   "src/arch/x86_64/acpi/parser/other/dmar_walk.rs",
+   "src/arch/x86_64/acpi/parser/other/ivhd_alias.rs",
+   "src/arch/x86_64/acpi/parser/other/ivhd_entry.rs",
+   "src/arch/x86_64/acpi/parser/other/ivhd_kind.rs",
+   "src/arch/x86_64/acpi/parser/other/ivhd_scope.rs",
+   "src/arch/x86_64/acpi/parser/other/ivhd_special.rs",
+   "src/arch/x86_64/acpi/parser/other/ivrs_walk.rs",
+   "src/arch/x86_64/acpi/parser/other/mcfg_decode.rs",
+   "src/hardware/broker/device/bar.rs",
+   "src/hardware/broker/device/flags.rs",
+   "src/hardware/broker/device/record.rs",
+   "src/hardware/inventory/classify.rs",
+   "src/hardware/inventory/classify_display.rs",
+   "src/hardware/inventory/classify_network.rs",
+   "src/hardware/inventory/classify_serial_bus.rs",
+   "src/hardware/inventory/classify_storage.rs",
+   "src/hardware/inventory/driver.rs",
+   "src/hardware/inventory/emmc.rs",
+   "src/hardware/inventory/family.rs",
+   "src/hardware/inventory/intel_ethernet_ids.rs",
+   "src/hardware/inventory/mediatek_ids.rs",
+   "src/hardware/inventory/realtek_ids.rs",
+   "src/hardware/inventory/sd_host.rs",
+   "src/hardware/inventory/vmd.rs",
+   "userland/acpi_replay_proofs",
+   "userland/nonos_aml"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/admission_proofs": {
   "exclude": [
    "userland/admission_proofs/fuzz"
@@ -7527,6 +7576,7 @@
    "src/hardware/boot_census/when.rs",
    "userland/capsule_about/src/about/data/census.rs",
    "userland/hwreport_proofs",
+   "userland/hwreport_seal",
    "userland/nonos_hwreport"
   ],
   "md": [],
