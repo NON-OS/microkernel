@@ -40,6 +40,10 @@ pub mod handoff {
 pub mod handoff_fb;
 #[path = "../../../nonos-apple-stage1/src/heap.rs"]
 pub mod heap;
+#[path = "../../../nonos-apple-stage1/src/heap_alloc.rs"]
+pub mod heap_alloc;
+#[path = "../../../nonos-apple-stage1/src/heap_place.rs"]
+pub mod heap_place;
 #[path = "../../../nonos-apple-stage1/src/kernel_check.rs"]
 pub mod kernel_check;
 #[path = "../../../nonos-apple-stage1/src/kernel_load.rs"]

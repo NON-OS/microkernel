@@ -46,6 +46,8 @@ mod fdt_write;
 mod handoff;
 mod handoff_write;
 mod heap;
+mod heap_alloc;
+mod heap_place;
 mod kernel_check;
 mod kernel_load;
 mod kernel_load_elf;

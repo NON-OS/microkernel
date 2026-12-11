@@ -1267,6 +1267,8 @@
    "nonos-apple-stage1/src/fdt_write.rs",
    "nonos-apple-stage1/src/handoff_fb.rs",
    "nonos-apple-stage1/src/heap.rs",
+   "nonos-apple-stage1/src/heap_alloc.rs",
+   "nonos-apple-stage1/src/heap_place.rs",
    "nonos-apple-stage1/src/kernel_check.rs",
    "nonos-apple-stage1/src/kernel_load.rs",
    "nonos-apple-stage1/src/kernel_load_elf.rs",

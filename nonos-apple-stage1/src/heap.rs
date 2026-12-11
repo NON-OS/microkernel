@@ -28,27 +28,29 @@
 //! nothing here locks.
 
 use core::alloc::Layout;
-use core::ptr::{null_mut, NonNull};
+use core::ptr::null_mut;
+
+pub use crate::heap_place::place;
 
 /// Every block size and address are multiples of this.
 pub const GRAIN: usize = 16;
 
 #[repr(C)]
-struct Free {
-    size: usize,
-    next: *mut Free,
+pub(crate) struct Free {
+    pub(crate) size: usize,
+    pub(crate) next: *mut Free,
 }
 
 /// An arena and the free blocks in it.
 pub struct Heap {
-    start: usize,
-    end: usize,
-    head: *mut Free,
-    used: usize,
-    peak: usize,
+    pub(crate) start: usize,
+    pub(crate) end: usize,
+    pub(crate) head: *mut Free,
+    pub(crate) used: usize,
+    pub(crate) peak: usize,
 }
 
-const fn round_up(v: usize, to: usize) -> Option<usize> {
+pub(crate) const fn round_up(v: usize, to: usize) -> Option<usize> {
     match v.checked_add(to - 1) {
         Some(x) => Some(x & !(to - 1)),
         None => None,
@@ -56,7 +58,7 @@ const fn round_up(v: usize, to: usize) -> Option<usize> {
 }
 
 /// The size of the block a request of `layout` takes.
-fn block_size(layout: Layout) -> Option<usize> {
+pub(crate) fn block_size(layout: Layout) -> Option<usize> {
     round_up(layout.size().max(GRAIN), GRAIN)
 }
 
@@ -101,100 +103,6 @@ impl Heap {
         self.end - self.start
     }
 
-    /// A block for `layout`, or `None` when no free block holds one.
-    pub fn alloc(&mut self, layout: Layout) -> Option<NonNull<u8>> {
-        let size = block_size(layout)?;
-        let align = layout.align().max(GRAIN);
-        let mut prev: *mut Free = null_mut();
-        let mut cur = self.head;
-        while !cur.is_null() {
-            // SAFETY: every node on the list is a free block inside the
-            // arena, written by this heap and not handed out since.
-            let (blk_size, next) = unsafe { ((*cur).size, (*cur).next) };
-            let at = cur as usize;
-            let fits = round_up(at, align)
-                .and_then(|p| p.checked_add(size).map(|e| (p, e)))
-                .filter(|&(_, e)| e <= at + blk_size);
-            if let Some((p, e)) = fits {
-                let front = p - at;
-                let back = at + blk_size - e;
-                // What takes the place of this block on the list: the front, if
-                // alignment left one, then the back, if any is left.
-                let mut link = next;
-                if back > 0 {
-                    let b = e as *mut Free;
-                    // SAFETY: [e, at + blk_size) is the tail of the free block,
-                    // a whole number of grains, at least one.
-                    unsafe { b.write(Free { size: back, next: link }) };
-                    link = b;
-                }
-                if front > 0 {
-                    // SAFETY: `cur` stays a free block, cut to its front.
-                    unsafe { cur.write(Free { size: front, next: link }) };
-                    link = cur;
-                }
-                if prev.is_null() {
-                    self.head = link;
-                } else {
-                    // SAFETY: `prev` is the free block before `cur`.
-                    unsafe { (*prev).next = link };
-                }
-                self.used += size;
-                self.peak = self.peak.max(self.used);
-                return NonNull::new(p as *mut u8);
-            }
-            prev = cur;
-            cur = next;
-        }
-        None
-    }
-
-    /// Give back a block `alloc` returned for `layout`.
-    ///
-    /// # Safety
-    /// `ptr` came from this heap `alloc` with the same `layout`, and is
-    /// not used again.
-    pub unsafe fn dealloc(&mut self, ptr: NonNull<u8>, layout: Layout) {
-        let Some(size) = block_size(layout) else { return };
-        let at = ptr.as_ptr() as usize;
-        debug_assert!(at >= self.start && at + size <= self.end && at.is_multiple_of(GRAIN));
-        // The free blocks either side of `at`.
-        let mut prev: *mut Free = null_mut();
-        let mut next = self.head;
-        while !next.is_null() && (next as usize) < at {
-            prev = next;
-            // SAFETY: a node on the list.
-            next = unsafe { (*next).next };
-        }
-        let node = at as *mut Free;
-        // SAFETY: the block is the caller to give back, whole grains.
-        unsafe { node.write(Free { size, next }) };
-        // Merge with the next free block when they touch.
-        if !next.is_null() && at + size == next as usize {
-            // SAFETY: both are free blocks; `next` is absorbed into `node`.
-            unsafe {
-                (*node).size += (*next).size;
-                (*node).next = (*next).next;
-            }
-        }
-        // And with the previous one.
-        // SAFETY: read only when `prev` is a node on the list.
-        let prev_end = if prev.is_null() { 0 } else { prev as usize + unsafe { (*prev).size } };
-        if !prev.is_null() && prev_end == at {
-            // SAFETY: both are free blocks; `node` is absorbed into `prev`.
-            unsafe {
-                (*prev).size += (*node).size;
-                (*prev).next = (*node).next;
-            }
-        } else if prev.is_null() {
-            self.head = node;
-        } else {
-            // SAFETY: `prev` is the free block before `node`.
-            unsafe { (*prev).next = node };
-        }
-        self.used -= size;
-    }
-
     /// The free blocks, as (address, size), in order.
     #[allow(dead_code)] // for the host tests
     pub fn free_blocks(&self, out: &mut [(usize, usize)]) -> usize {
@@ -210,25 +118,4 @@ impl Heap {
         }
         n
     }
-}
-
-/// Where an arena of `len` bytes goes: from `top`, iBoot
-/// top_of_kernel_data (the end of what it placed in RAM for its payload),
-/// up to a 16 KiB page, as m1n1 places its heap; moved past any range in
-/// `avoid` it would overlap; and wholly inside RAM `[ram_base, ram_end)`.
-/// `None` when it does not fit.
-pub fn place(top: u64, len: u64, ram_base: u64, ram_end: u64, avoid: &[(u64, u64)]) -> Option<u64> {
-    const PAGE: u64 = 0x4000;
-    let up = |v: u64| v.checked_add(PAGE - 1).map(|x| x & !(PAGE - 1));
-    let mut at = up(top.max(ram_base))?;
-    // Each move is past the end of a range it overlapped, so at most one
-    // per range before it overlaps none.
-    for _ in 0..=avoid.len() {
-        let end = at.checked_add(len)?;
-        match avoid.iter().find(|&&(b, l)| l > 0 && b < end && at < b.saturating_add(l)) {
-            Some(&(b, l)) => at = up(b.checked_add(l)?)?,
-            None => return (end <= ram_end).then_some(at),
-        }
-    }
-    None
 }
