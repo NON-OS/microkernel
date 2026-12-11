@@ -27,14 +27,11 @@ use super::window::Window;
  * Surfaces `pid` registered from [addr, end) stop being attachable: their
  * frame list leaves the slot. A fully unmapped window nobody else maps
  * frees its slot. A fully unmapped window that another process still has
- * attached becomes an orphan the registry frees later, slot and frames. A
- * partly unmapped attached window stays live and keeps the unmapped frames
- * allocated, unless it is the pin of a guest, which becomes an orphan then too
- * (unmap_rule.rs): a guest owns no surface but its pins. Caller holds the
- * gate, so no attach runs meanwhile.
+ * attached becomes an orphan the registry frees later, slot and frames, and
+ * so does a partly unmapped one, a guest pin or the surface of an owner alike
+ * (unmap_rule.rs). Caller holds the gate, so no attach runs meanwhile.
  */
 pub(super) fn claim_owned(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) {
-    let pin = crate::process::foreign::is_foreign(pid);
     let mut hits: Vec<(usize, SurfaceHandle, bool)> = Vec::new();
     for (idx, entry) in SLOTS.lock().iter().enumerate() {
         let Some(slot) = entry.as_ref() else { continue };
@@ -53,7 +50,7 @@ pub(super) fn claim_owned(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) 
             continue;
         }
         let base = slot.owner_base_va;
-        match on_unmap(attached, whole, pin) {
+        match on_unmap(attached, whole) {
             OnUnmap::Free => {
                 slot.frames = Vec::new();
                 drop(slots);
@@ -69,7 +66,6 @@ pub(super) fn claim_owned(pid: u32, addr: u64, end: u64, out: &mut Vec<Window>) 
                 w.orphan = Some((pid, handle));
                 out.push(w);
             }
-            OnUnmap::Keep => out.push(Window::held(base, slot.frames.clone())),
         }
     }
 }

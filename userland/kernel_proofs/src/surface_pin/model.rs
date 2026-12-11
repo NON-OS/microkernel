@@ -232,7 +232,7 @@ impl World {
             let i = self.surface(handle).unwrap();
             let s = self.surfaces[i].clone();
             let whole = from <= s.base && s.base + s.frames.len() <= to;
-            match on_unmap(self.viewed(handle), whole, true) {
+            match on_unmap(self.viewed(handle), whole) {
                 OnUnmap::Free => {
                     self.surfaces.remove(i);
                 }
@@ -243,7 +243,6 @@ impl World {
                     self.orphans.push(Orphan { handle, owner: g, frames, free });
                     held.extend(s.frames.iter().map(|&f| (f, true)));
                 }
-                OnUnmap::Keep => held.extend(s.frames.iter().map(|&f| (f, false))),
             }
         }
         for o in self.orphans.iter().filter(|o| o.owner == g) {

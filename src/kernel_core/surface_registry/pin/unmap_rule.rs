@@ -31,6 +31,11 @@
  * down in parts that each kept their frames, and once the compositor let
  * the pin go the slot went and those frames were never freed: a pinned
  * Telegram window lost its buffer frames each time it made new ones.
+ *
+ * The surface of an owner is given up the same way (NKA-2026-070). Kept on a
+ * part unmap, its unmapped frames stayed in the slot and nothing listed
+ * them to free: unmapped again in a second part, or kept until the owner
+ * exited after the last holder had let go, they were never freed.
  */
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -39,26 +44,19 @@ pub enum OnUnmap {
     Free,
     /// Nobody else maps it and part stays mapped: it stops being attachable.
     Detach,
-    /// Another process maps it and all of it is gone: its frames, and now its
-    /// slot, wait for the last holder to let go.
+    /// Another process maps it, and all or part of it is gone: its frames,
+    /// and now its slot, wait for the last holder to let go. What the project
+    /// unmaps then and later is freed once that process lets go, and what it
+    /// still maps stays its own until it unmaps it or exits (exit_owned.rs).
     Orphan,
-    /// Another process maps it and part stays mapped: the frames stay
-    /// allocated and the surface stays live. those of Never a pin.
-    Keep,
 }
 
 /// `attached`: a process other than the project holds an attach record.
-/// `whole`: the munmap covers every page of the window of the project. `pin`:
-/// the project is a guest and the surface its pin. A pin another process
-/// maps becomes an orphan on a part unmap too: what the guest unmaps then
-/// and later is freed once that process lets go, and what it still maps
-/// stays its own until it unmaps it or exits (exit_owned.rs).
-pub fn on_unmap(attached: bool, whole: bool, pin: bool) -> OnUnmap {
+/// `whole`: the munmap covers every page of the window of the project.
+pub fn on_unmap(attached: bool, whole: bool) -> OnUnmap {
     match (attached, whole) {
         (false, true) => OnUnmap::Free,
         (false, false) => OnUnmap::Detach,
-        (true, true) => OnUnmap::Orphan,
-        (true, false) if pin => OnUnmap::Orphan,
-        (true, false) => OnUnmap::Keep,
+        (true, _) => OnUnmap::Orphan,
     }
 }

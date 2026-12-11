@@ -58,8 +58,8 @@ theorem kernel_core_surface_registry_pin_unmap_rule_OnUnmap_Insts_CoreCmpEq_asse
 /-- `on_unmap` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
-theorem kernel_core_surface_registry_pin_unmap_rule_on_unmap_never_fails (attached : Bool) (whole : Bool) (pin : Bool) :
-    kernel_core.surface_registry.pin.unmap_rule.on_unmap attached whole pin ⦃ _ => True ⦄ := by
+theorem kernel_core_surface_registry_pin_unmap_rule_on_unmap_never_fails (attached : Bool) (whole : Bool) :
+    kernel_core.surface_registry.pin.unmap_rule.on_unmap attached whole ⦃ _ => True ⦄ := by
   first
   | no_sorry (unfold kernel_core.surface_registry.pin.unmap_rule.on_unmap; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
   | no_sorry (simp [kernel_core.surface_registry.pin.unmap_rule.on_unmap, lift])
