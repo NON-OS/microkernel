@@ -48,7 +48,7 @@ fn the_world_flags_keep_the_street_look_and_drop_the_rest() {
     let got = decode(&encode(&Prefs { world: 0xFF, ..Prefs::default() }));
     assert_eq!(got.world, 0b111);
     assert_eq!(decode(&encode(&Prefs { world: 0b100, ..Prefs::default() })).world, 0b100);
-    assert_eq!(Prefs::default().world & 0b100, 0, "glacier is the default look");
+    assert_eq!(Prefs::default().world & 0b100, 0b100, "the street starts with its original colors");
 }
 
 /// The slot table is fixed, and the file is untrusted: a count or a length past

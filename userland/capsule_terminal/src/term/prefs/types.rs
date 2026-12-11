@@ -64,7 +64,7 @@ impl Default for Prefs {
             font_scale: 2,
             cursor: 0,
             rails: 0,
-            world: 0,
+            world: 0b100,
             projects: [Project::default(); MAX_PROJECTS],
             project_count: 0,
         }
