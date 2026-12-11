@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Each About screen reports the height it paints: at 1x, 1.25x, 1.5x and 2x,
-//! in a window grown by the scale, its last painted row is its extent's last,
+//! in a window grown by the scale, its last painted row is its extent last,
 //! so the wheel and End stop at its foot. Its own binary, so setting the scale
 //! races no other test.
 
@@ -28,7 +28,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::{scale, set_scale};
 use nonos_toolkit::widgets::Rect;
 
-/// The height the section reports, before the frame lifts it to the pane's.
+/// The height the section reports, before the frame lifts it to those of the pane.
 fn extent(s: &State, r: &Rect) -> u32 {
     match s.section {
         Section::Overview => overview::content_h(r),

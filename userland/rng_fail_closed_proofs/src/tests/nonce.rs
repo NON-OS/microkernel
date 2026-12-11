@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A token's 128-bit nonce is refused before seeding, never zeros. The
+//! A token 128-bit nonce is refused before seeding, never zeros. The
 //! 64-bit nonce, which only has to be unique, falls back to a count.
 
 use crate::nonce::{current_nonce_counter, default_nonce, secure_nonce_128};

@@ -16,7 +16,7 @@
 
 //! The MMIO mappings an attempt makes: BAR0 uncached (registers must not
 //! be combined or reordered), and a window of the aperture write-combining
-//! for the one read of firmware's picture.
+//! for the one read of the picture of the firmware.
 
 use nonos_libc::{mk_mmio_map, MmioMapOut};
 

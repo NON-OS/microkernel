@@ -6,13 +6,13 @@ The summary is in [README.md](README.md).
 ## Current implemented surface
 
 - Intel LPSS I2C PCI discovery across Skylake through Meteor Lake-era ids, and
-  ACPI-only controllers from the broker's ACPI records.
+  ACPI-only controllers from the ACPI records of the broker.
 - The touchpads in reach named to the HID driver in turn, the bound one first
   (`OP_ACPI_HID`).
 - Brokered device claim and BAR0 MMIO map, the LPSS remap taken from the
-  controller's own record read back once claimed.
+  the record of the controller read back once claimed.
 - Touchpads paired with their host controller by the device_id the kernel
-  resolved the declaration's ResourceSource to, or, left unresolved, with a
+  resolved the ResourceSource of the declaration to, or, left unresolved, with a
   PCI function by the "I2Cn" name it declares.
 - DesignWare component-type read, enable/status/timing/FIFO register telemetry.
 - Interrupt mask and clear during setup.
@@ -62,4 +62,4 @@ DMA, SMBus, sensor fusion, or input focus.
 - Static gate: `bash nonos-ci/run-static-checks.sh`
 - Proofs: `userland/i2c_pci_proofs`, `userland/i2c_transfer_proofs`,
   `userland/i2c_hid_proofs`.
-- Handbook: [drivers](../../docs/handbook/drivers.md).
+- Handbook: [drivers](../../docs/drivers/README.md).

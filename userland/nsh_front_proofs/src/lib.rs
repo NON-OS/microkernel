@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! nsh.front's and nsh.attest's pure modules, mounted from the capsules'
+//! nsh.front and the pure modules of nsh.attest, mounted from the capsules'
 //! sources.
 
 extern crate alloc;
 
-// nsh.attest's reply frames, the other end of the relay.
+// the reply frames of the nsh.attest, the other end of the relay.
 #[path = "../../capsule_nsh_attest/src/reply.rs"]
 pub mod attest_reply;
-// nsh.attest's serial lines, its enrolment challenge, and the host keys'
+// nsh.attest serial lines, its enrolment challenge, and the host keys'
 // sealed layout and label.
 #[path = "../../capsule_nsh_front/src/accepted.rs"]
 pub mod accepted;

@@ -18,9 +18,9 @@
 //! hold it.
 //!
 //! net.tcp answers net.sockets alone for a listen, and keys every handle by
-//! net.sockets' pid, so it cannot tell one app's handle from another's: the
-//! split is held here. A mixnet socket's transport handle is net.nym's, and
-//! a connected stream's is a connection's; either could be any number,
+//! net.sockets' pid, so it cannot tell the handle of one app from another: the
+//! split is held here. The transport handle of a mixnet socket is that of net.nym, and
+//! a connected stream is that of a connection; either could be any number,
 //! one that net.tcp gave a listener among them, so an accept takes only from
 //! a stream socket this app put into listening.
 
@@ -46,9 +46,9 @@ pub fn accept_parent(sock: &Socket) -> Result<u32, u16> {
     Ok(sock.transport_handle)
 }
 
-/// net.tcp's ACCEPT answer when no connection has finished its handshake.
+/// the ACCEPT answer of net.tcp when no connection has finished its handshake.
 pub const TCP_RX_EMPTY: u16 = 11;
-/// net.tcp's ACCEPT answer when one has and net.sockets holds every
+/// the ACCEPT answer of net.tcp when one has and net.sockets holds every
 /// connection handle it may; the connection stays queued.
 pub const TCP_NO_ROOM: u16 = 16;
 

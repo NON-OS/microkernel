@@ -17,7 +17,7 @@
 use core::sync::atomic::{compiler_fence, Ordering};
 
 // Overwrite a buffer with zeros before its memory is freed or truncated, so a
-// deleted file's contents cannot linger in reclaimed heap. Volatile writes plus
+// the contents of deleted file cannot linger in reclaimed heap. Volatile writes plus
 // a compiler fence stop the optimiser from eliding the erase as a dead store.
 pub(super) fn zeroize(buf: &mut [u8]) {
     for byte in buf.iter_mut() {

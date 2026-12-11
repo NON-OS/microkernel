@@ -16,7 +16,7 @@
 
 // One descriptor per packaged file: a NUL-padded absolute vfs path, then the
 // absolute byte extent of its payload on the device. Every extent is bounded
-// to the store's payload window and against a total allocation budget before
+// to the payload window of the store and against a total allocation budget before
 // any of it is read, so a hostile table cannot exhaust the capsule heap or
 // send a read outside the store.
 //
@@ -43,12 +43,12 @@ pub struct TocEntry {
     pub offset: u64,
     pub len: u64,
     pub digest: [u8; 16],
-    /// The descriptor's place in the table, which a write patches.
+    /// The place of the descriptor in the table, which a write patches.
     pub slot: usize,
 }
 
 /// Where payloads may lie, in bytes from the start of the disk: from the
-/// store's first byte, past the table the header's count needs, up to
+/// the first byte of store, past the table the count needs of the header, up to
 /// `end`. An extent anywhere else names the GPT, the table itself or the
 /// disk plan, and the kernel would refuse the read as if the disk had.
 #[derive(Clone, Copy, Debug)]
@@ -137,7 +137,7 @@ fn say_refused(what: &str, why: &str) {
 
 /// One descriptor, or `None` when any field of it is out of bounds: an
 /// extent that wraps, is not on a sector or lies outside `floor..end`, or a
-/// name `valid_name` refuses. Its budget is the caller's to check.
+/// name `valid_name` refuses. Its budget is the caller to check.
 fn descriptor(raw: &[u8], slot: usize, floor: u64, end: u64) -> Option<TocEntry> {
     let offset = le_u64(raw, NAME_LEN);
     let len = le_u64(raw, NAME_LEN + 8);

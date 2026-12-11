@@ -47,7 +47,7 @@ mod market_tests;
 mod minted_tests;
 mod mirror_fence_tests;
 mod mirror_paths_tests;
-/* capsule_linux's build script's mirror fence, beside the route it reads. */
+/* capsule_linux build script mirror fence, beside the route it reads. */
 #[path = "."]
 mod fence {
     pub use crate::route;

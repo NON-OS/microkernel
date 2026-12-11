@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A whole receipt verifies, and says what it carries.
-//! The writer's clear, by layout alone (napr/doc_clear.rs), gives the bytes
-//! the verifier's reader (napr/doc_form.rs) does, for docs with and without
+//! The writer clear, by layout alone (napr/doc_clear.rs), gives the bytes
+//! the reader of the verifier (napr/doc_form.rs) does, for docs with and without
 //! a log, and nothing for a doc that is not v5.
 
 use agentproof_receipt::napr::doc_clear::{clear, COUNT_AT, LOG_AT, PCRS};
@@ -42,7 +42,7 @@ fn the_layout_clear_is_the_readers_clear() {
     assert!(clear(&v4).is_none(), "another version");
 }
 
-/// The registry's complete flag is not under the quote (nsh_attest doc/mod.rs):
+/// The complete flag of the registry is not under the quote (nsh_attest doc/mod.rs):
 /// a receipt carries it clear, a doc that sets it is refused, and a flip of
 /// it in a receipt is refused too, so a receipt claims nothing of it.
 #[test]

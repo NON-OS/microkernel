@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who may open a listener on net.core's `net.tcp`: net.sockets alone, and
+//! Who may open a listener on net.core `net.tcp`: net.sockets alone, and
 //! only while the user has chosen the Direct route. Any capsule holding
 //! Network can reach `net.tcp`, so this is checked here and not left to
 //! net.sockets' own check.
@@ -72,10 +72,10 @@ pub fn connect_allowed(sender_pid: u32, transports: &[Option<u32>], chosen: Opti
 }
 
 /// The same, plus the one destination a development build dials directly
-/// off whatever route is chosen: the host's own dev-mirror relay, reached
-/// at the address QEMU's user network gives the host
-/// (capsule_linux's install/mirror.rs, docs/build/dev-mirror.md). That
-/// relay is the host's own loopback, never the clearnet, so answering it
+/// off whatever route is chosen: the dev-mirror relay of the host, reached
+/// at the address the user network of QEMU gives the host
+/// (capsule_linux install/mirror.rs, docs/build/dev-mirror.md). That
+/// relay is the loopback of the host, never the clearnet, so answering it
 /// outside Direct leaks nothing the route is meant to hide; this build
 /// carries no such address otherwise, since a release mirror is named, not
 /// addressed (mirror.rs::AT).

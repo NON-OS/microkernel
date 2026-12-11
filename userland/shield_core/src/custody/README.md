@@ -1,7 +1,7 @@
 # Custody
 
 The recovery phrase, the seed and the sealed vault, with what this module trusts and what a hostile
-neighbour can do. What is checked and what is not is in [20-security-status.md](../../../docs/20-security-status.md).
+neighbour can do. What is checked and what is not is in 20-security-status.md.
 
 ## What this owns
 

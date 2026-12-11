@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a dialog's panel, shadow, title, body, note and buttons sit in `at`,
+//! Where a dialog panel, shadow, title, body, note and buttons sit in `at`,
 //! which draw and hit share.
 
 use alloc::string::String;
@@ -43,11 +43,11 @@ pub(super) struct Parts {
 }
 
 impl Dialog<'_> {
-    /// The area is the dialog's size centred in `at` and cut to it. The
+    /// The area is the size of the dialog centred in `at` and cut to it. The
     /// panel fills it but the rows the shadow drops into, and the shadow is
     /// the panel moved down by its drop. Inside the padding the buttons'
     /// row takes the bottom, and the room above it stacks the title, the
-    /// body's lines and the note. When the room is short the title stays
+    /// body lines and the note. When the room is short the title stays
     /// while it fits, then the note, and the body keeps the lines that fit
     /// after them, at most `body_lines`, the last cut with `…`.
     pub(super) fn parts(&self, at: Rect) -> Parts {

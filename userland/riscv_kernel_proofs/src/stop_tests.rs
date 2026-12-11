@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Where the riscv64 boot defers or stops: PMP left to the firmware, a console
 //! that waits a bounded time, and a named stop while the VM layer is not
-//! ported. Read from the kernel's source.
+//! ported. Read from the source of the kernel.
 
 use crate::source::{code, order};
 

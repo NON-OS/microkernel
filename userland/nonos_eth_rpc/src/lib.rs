@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Ethereum JSON-RPC as bytes, no_std: requests, answers, eth_getLogs by
-//! address and topic0, HTTP/1.1. From the wallet's rpc module, plus logs.
+//! address and topic0, HTTP/1.1. From the wallet rpc module, plus logs.
 
 #![no_std]
 extern crate alloc;

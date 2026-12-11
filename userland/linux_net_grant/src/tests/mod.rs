@@ -16,7 +16,7 @@
 
 //! The grant rule held to the facts a test chooses: no NET_ANON gets none, a
 //! family the kernel proved neither the policy nor the program in gets none,
-//! a box is read from the kernel's argv alone and carries its destinations,
+//! a box is read from the argv of the kernel alone and carries its destinations,
 //! and a grant serves only the family it was made for.
 
 extern crate std;
@@ -35,12 +35,12 @@ use crate::{LOCAL, MAX_ROWS, PUBLISHER};
 const PID: u32 = 0x7F;
 const PROGRAM: [u8; 32] = [7; 32];
 
-/// The kernel as a test has it: each pid's live family by generation, what
+/// The kernel as a test has it: the live family of each pid by generation, what
 /// each family recorded, who holds Network, and the argv it set.
 #[derive(Default)]
 struct Kernel {
     generation: RefCell<BTreeMap<u32, u64>>,
-    /// Each family's measurements, with the kinds that verified them.
+    /// The measurements of each family, with the kinds that verified them.
     measured: RefCell<BTreeMap<(u64, [u8; 32]), u8>>,
     network: BTreeSet<u32>,
     argv: Option<Vec<u8>>,
@@ -55,7 +55,7 @@ impl Facts for Kernel {
     }
     fn holds(&self, pid: u32, m: &[u8; 32], kinds: u8) -> bool {
         // The family whose measurements are asked about, as it was when its
-        // generation was last given: a family's own record does not churn.
+        // generation was last given: the record of a family does not churn.
         let g = self.generation.borrow().get(&pid).copied().unwrap_or(0);
         let g = if self.churn.get() { g.saturating_sub(1) } else { g };
         g != 0 && self.measured.borrow().get(&(g, *m)).is_some_and(|k| k & kinds != 0)
@@ -74,14 +74,14 @@ impl Facts for Kernel {
 }
 
 impl Kernel {
-    /// `pid`'s family is now generation `g`, which recorded `measured` under
+    /// `pid` family is now generation `g`, which recorded `measured` under
     /// local trailers, as an install on this machine leaves them.
     fn family(&self, pid: u32, g: u64, measured: &[[u8; 32]]) {
         let local: Vec<([u8; 32], u8)> = measured.iter().map(|m| (*m, LOCAL)).collect();
         self.family_by(pid, g, &local);
     }
 
-    /// `pid`'s family is now generation `g`, which recorded each measurement
+    /// `pid` family is now generation `g`, which recorded each measurement
     /// under the kind beside it, as the kernel keeps them (seal/kind.rs).
     fn family_by(&self, pid: u32, g: u64, measured: &[([u8; 32], u8)]) {
         self.generation.borrow_mut().insert(pid, g);
@@ -154,11 +154,11 @@ fn a_program_shaped_attested_blob_that_parses_as_a_policy_is_refused() {
     assert_eq!(by_policy(PID, &p, &k), Ok(Grant::Policy { program: PROGRAM }), "vouched as a policy");
 }
 
-/// The policy domain's hash recorded under a publisher's chain: a payload a
+/// The hash of the policy domain recorded under the chain of a publisher: a payload a
 /// certified publisher signed that is exactly the domain and a policy, which
 /// a compromised personality had the kernel verify. The kernel says it was
 /// never a local trailer, so it vouches for nothing; the program may still be
-/// a publisher's.
+//those of / a publisher.
 #[test]
 fn a_publisher_verified_blob_that_is_the_domain_and_a_policy_is_refused_as_a_policy() {
     let p = policy(NET_ANON | FILES_HOME);
@@ -342,7 +342,7 @@ const ANON_LINE: &str = include_str!("../../../capsule_net_anon/src/server/grant
 const SOCKS_LINE: &str = include_str!("../../../capsule_socks5/src/server/grant_line.rs");
 
 /// Each front says a grant decision on the serial log by its code alone:
-/// the line's one function takes a u8 and nothing the decision read.
+/// the one function of the line takes a u8 and nothing the decision read.
 #[test]
 fn each_front_says_a_decision_by_its_code_alone() {
     for (line, gate) in [(ANON_LINE, ANON_GATE), (SOCKS_LINE, SOCKS_GATE)] {

@@ -26,7 +26,7 @@ use crate::server::respond::respond;
 /// shipped with it unable to reach anything. Asking the network instead means
 /// the answer is as current as the directory is.
 ///
-/// The reply is the exit's identity, its encryption key, and the gateway it
+/// The reply is the identity of the exit, its encryption key, and the gateway it
 /// sits behind, in that order.
 pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     // Callers ask by position so they can walk past one that will not answer.

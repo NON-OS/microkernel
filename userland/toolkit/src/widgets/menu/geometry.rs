@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a menu's panel, shadow and rows sit in `at`, which draw and hit
+//! Where a menu panel, shadow and rows sit in `at`, which draw and hit
 //! share.
 
 use alloc::vec::Vec;

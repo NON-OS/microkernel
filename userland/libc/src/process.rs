@@ -42,7 +42,7 @@ pub extern "C" fn mk_getpid() -> u32 {
     }
 }
 
-/// The most bytes an argv joins to, the kernel's ARGV_BYTES_MAX (pinned equal
+/// The most bytes an argv joins to, the ARGV_BYTES_MAX of the kernel (pinned equal
 /// by scripts/check_argv_bound.py): a buffer this size holds any argv.
 pub const ARGV_BYTES_MAX: usize = 4096;
 
@@ -58,13 +58,13 @@ pub extern "C" fn mk_kill(pid: u64, sig: u64) -> i64 {
     call_raw(N_MK_KILL, [pid, sig, 0, 0, 0, 0])
 }
 
-/// `MkJob` `op`: stop the child's thread group.
+/// `MkJob` `op`: stop the thread group of the child.
 pub const JOB_STOP: u64 = 1;
-/// `MkJob` `op`: continue the child's thread group.
+/// `MkJob` `op`: continue the thread group of the child.
 pub const JOB_CONTINUE: u64 = 2;
 
-/// Stop or continue the caller's own native child, for job control.
-/// 0 when done; -1 (EPERM) for any pid that is not the caller's child;
+/// Stop or continue the native child of the caller, for job control.
+/// 0 when done; -1 (EPERM) for any pid that is not the child of the caller;
 /// -11 (EAGAIN) when a stop did not finish in time, the child flagged and
 /// a second call finishing it; -22 (EINVAL) for a pid wider than 32 bits
 /// or another `op` (docs/kernel/job-control-stop.md).

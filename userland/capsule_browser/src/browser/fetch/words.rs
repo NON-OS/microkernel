@@ -22,8 +22,8 @@
 //! what, or whether to wait, retry or look elsewhere. The codes stay, since
 //! the retry rule reads them (`retryable_error`), and each is said here as
 //! one plain sentence that names what happened and what to do, on the way
-//! the request took. A code that is already a sentence (a network's
-//! refusal, route_link's words) is said as it is, with a capital and a stop.
+//! the request took. A code that is already a sentence (a network
+//! refusal, the words of route_link) is said as it is, with a capital and a stop.
 //!
 //! Pure; the proofs hold every code to a sentence.
 
@@ -45,7 +45,7 @@ use crate::browser::net::mixnet::{Network, Way};
 pub fn words(code: &str, way: Way, host: &str) -> String {
     let host = if host.is_empty() { "the site" } else { host };
     let proxy = service(way);
-    /* A sentence begins with the service's own name, or with a capital. */
+    /* A sentence begins with the name of the service, or with a capital. */
     let lead = if way.proxied() { proxy } else { "The SOCKS proxy you set" };
     let net = way.network();
     match code {

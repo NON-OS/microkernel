@@ -19,7 +19,7 @@ use super::info_row::KV_ADV;
 use super::layout::px;
 use super::open_with_table::handlers_for;
 
-// The panel's inner padding, the advance a section heading costs, the gap
+// The inner padding of the panel, the advance a section heading costs, the gap
 // between sections, and the band a row of quick-action tiles occupies.
 pub const PAD: u32 = 16;
 pub const SEC_H: u32 = 22;

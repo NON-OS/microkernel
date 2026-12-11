@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The argument rules of the capsule's calls, each a pure file of its own.
+//! The argument rules of the calls of the capsule, each a pure file of its own.
 
 #[path = "../../../../capsule_linux/src/linux/call/spawn/clone_flags/mod.rs"]
 pub mod clone_flags;

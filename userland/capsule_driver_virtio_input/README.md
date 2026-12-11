@@ -2,9 +2,9 @@
 
 ## Role
 
-`capsule_driver_virtio_input` drives virtio-input (PCI 1af4:1052): QEMU's
+`capsule_driver_virtio_input` drives virtio-input (PCI 1af4:1052): QEMU
 `virtio-tablet-pci`, `virtio-keyboard-pci` and `virtio-mouse-pci`, every
-function it finds. The tablet is what lets the pointer follow the host's
+function it finds. The tablet is what lets the pointer follow the host
 mouse without capturing it. Linux input events become NONOS input events on
 the kernel input ring, which the input router reads.
 
@@ -23,7 +23,7 @@ driver.virtio_input0 --MkInputEventPost--> kernel input ring --> input_router
   bus mastering; `MkPciConfigRead` reads the virtio capabilities.
 - `MkMmioMap` maps the common, notify and device configuration regions
   through the shared transport `userland/nonos_virtio`.
-- `MkDmaMap` takes one coherent page per function: the event queue's split
+- `MkDmaMap` takes one coherent page per function: the event queue split
   ring and an 8-byte buffer per descriptor.
 - No `MkIrqBind`: the driver polls every 4 ms when idle, and the available
   ring asks for no interrupt.
@@ -64,7 +64,7 @@ Per function: claim, PCI command, capability walk, map common/notify/device,
 the DMA page; reset, ACKNOWLEDGE, DRIVER, features (VERSION_1, and
 ACCESS_PLATFORM when offered), FEATURES_OK, the event queue (status queue
 left off), the ABS_X and ABS_Y ranges from the configuration, every buffer
-offered, DRIVER_OK, a kick. Then one loop drains every function's used ring,
+offered, DRIVER_OK, a kick. Then one loop drains the used ring of every function,
 offers each buffer again, and sleeps 4 ms when nothing came.
 
 ## Failure model
@@ -79,7 +79,7 @@ throws the gathered report away.
 
 - Tablet, mouse and keyboard; any number of each up to four functions.
 - Keys resolved through the active layout exactly as the PS/2 driver does
-  (Linux codes 1 to 88 are scan set 1's make codes), Ctrl+Alt+Space cycling
+  (Linux codes 1 to 88 are scan set 1 make codes), Ctrl+Alt+Space cycling
   the layout, mute and power acting once per press.
 
 ## Wire format
@@ -95,7 +95,7 @@ input router owns the cursor and where every event goes.
 ## Operating rules
 
 - Absolute positions always leave the driver in 0..`INPUT_ABS_MAX`.
-- A report's position is posted before its buttons.
+- The position of a report is posted before its buttons.
 - A release carries the code its press went down with.
 
 ## Release target
@@ -106,8 +106,7 @@ mouse without a grab, and a virtio keyboard types as a PS/2 one does.
 ## Release evidence
 
 `virtio_input_proofs` holds the ring over host memory, the event-to-report
-translation, the post order, the keyboard against the PS/2 driver's own
-tables, and libc's scaling. A boot is the project's.
+translation, the post order, the keyboard against the PS/2 the tables of driver, and the scaling of libc. A boot is that of the project.
 
 ## Release checklist
 

@@ -47,7 +47,7 @@ pub unsafe extern "C" fn njs_dom_set_text(host: *mut c_void, node: i32, text: *c
         return;
     }
     /*
-     * A text node's data is its own text; frameworks update it in place.
+     * The data of a text node is its own text; frameworks update it in place.
      * Elements replace their subtree with one fresh text child.
      */
     if d.nodes[node as usize].kind == NodeKind::Text {

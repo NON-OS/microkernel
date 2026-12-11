@@ -16,7 +16,7 @@
 
 //! Host-runnable proofs for the igc (I225/I226) driver capsule.
 //!
-//! The driver's own files are compiled here through #[path], unmodified, over
+//! The files of the driver are compiled here through #[path], unmodified, over
 //! the libc shim: descriptor parsing and encoding, the rings, the request
 //! decode, MDIC, STATUS decoding, and the reset, semaphore, PHY and queue
 //! sequences against a register window in host memory, with a modelled part
@@ -50,7 +50,7 @@ mod tests;
 
 /// OP_RX_PACKET refuses a frame the reply buffer cannot hold before it
 /// builds a reply, so no reply names bytes past the buffer (ledger H-12;
-/// the behaviour is tested against e1000's handler in e1000_proofs).
+/// the behaviour is tested against the handler of e1000 in e1000_proofs).
 #[cfg(test)]
 #[test]
 fn rx_packet_refuses_a_frame_the_reply_buffer_cannot_hold() {

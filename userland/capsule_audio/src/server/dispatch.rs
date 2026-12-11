@@ -70,7 +70,7 @@ pub fn handle(
     }
 }
 
-/// What the driver says this machine's audio is. A driver that does not
+/// What the driver says the audio of this machine is. A driver that does not
 /// answer in time (still bringing the controller up, or wedged) is reported
 /// as such and does not stop a stream from opening.
 fn output(sink: &Sink) -> (u32, u32) {
@@ -103,8 +103,8 @@ pub fn no_sink(msg: &[u8], tx: &mut [u8]) {
 
 /// Answer a frame nothing here can serve, one that does not decode, with
 /// E_INVAL. Its caller is
-/// blocked in its call until a reply comes, and the kernel holds the call's
-/// place in this service's reply queue until then: a frame left unanswered
+/// blocked in its call until a reply comes, and the kernel holds the call
+/// place in the reply queue of this service until then: a frame left unanswered
 /// costs its caller the whole timeout and the queue a slot for as long as the
 /// caller lives.
 pub fn refuse(msg: &[u8], tx: &mut [u8]) {

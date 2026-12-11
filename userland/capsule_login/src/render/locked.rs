@@ -22,11 +22,11 @@ use nonos_toolkit::theme::Roles;
 
 use crate::state::Context;
 
-/// The bar's top edge and its height, in pixels.
+/// The bar top edge and its height, in pixels.
 const BAR_TOP: u32 = 0x20;
 const BAR_H: u32 = 8;
 
-/// The theme's ground over the whole screen, and its accent in a bar across it.
+/// The theme ground over the whole screen, and its accent in a bar across it.
 pub fn draw_locked(ctx: &Context, r: &Roles) {
     fill(ctx.backing_va, ctx.width, ctx.height, ctx.stride, r.bg.argb());
     draw_bar(ctx, r.accent.argb());

@@ -47,7 +47,7 @@ pub fn rect(fb_w: u32, screen: Screen) -> (u32, u32, u32, u32) {
 
 /// The toolkit field over the whole box `rect` gives the hit test, drawing
 /// the magnifier inside its own body. The caret is at the end, where typing
-/// adds. The field draws the pointer's hover while it is not focused.
+/// adds. The field draws the hover of the pointer while it is not focused.
 pub fn paint(fb: &mut PaintBuffer, state: &State) {
     let (x, y, w, h) = rect(fb.width, state.screen);
     let focused = state.query_focused();

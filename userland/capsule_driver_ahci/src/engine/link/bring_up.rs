@@ -33,9 +33,9 @@ use crate::regs::Regs;
 /// drives reject.
 ///
 /// `NoDisk` when the PHY stays quiet for LINK_EMPTY_MS: the port is empty, as
-/// Linux's debounce after a hard reset decides it. The engine must be stopped.
+/// The debounce of Linux after a hard reset decides it. The engine must be stopped.
 pub(crate) fn link_up(regs: Regs, base: u32, ready_ms: u64) -> AhciResult<()> {
-    // SAFETY: the port's register block lies inside the mapped ABAR.
+    // SAFETY: the register block of the port lies inside the mapped ABAR.
     let r = |off: u32| unsafe { regs.r32(base + off) };
     // SAFETY: as above.
     unsafe {

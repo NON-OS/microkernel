@@ -40,7 +40,7 @@ impl RxRing {
         if status & OWN != 0 {
             return None;
         }
-        // The length and the frame are the driver's only once OWN is clear.
+        // The length and the frame are the only once OWN of the driver is clear.
         fence(Ordering::Acquire);
         let idx = self.head;
         self.head = (self.head + 1) % RX_DESC_COUNT as u16;

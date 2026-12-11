@@ -38,7 +38,7 @@ pub fn statfs(guest: &Guest, path: u64, out: u64) -> u64 {
 pub fn fstatfs(guest: &Guest, fd: u64, out: u64) -> u64 {
     match guest.fds.get(fd as usize).filter(|f| f.is_open()) {
         Some(f) if matches!(f.kind, Kind::File | Kind::Dir) => fill(guest, &f.path.clone(), out),
-        /* What has no path is on no mount a guest can name: the root's. */
+        /* What has no path is on no mount a guest can name: those of the root. */
         Some(_) => fill(guest, b"/", out),
         None => errno::fail(errno::EBADF),
     }

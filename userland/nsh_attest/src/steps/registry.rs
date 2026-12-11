@@ -19,17 +19,17 @@
 //! when its registry is complete, checked before and after the quote; the
 //! unbound flag that says so is only held to the 1 it always writes, never
 //! taken as the evidence. A release host runs vendor-root capsules only,
-//! for the whole boot, as step 5 holds PCR 14 to: every entry's authority
-//! is the vendor's, Network or not. Every capsule holding Network is the
-//! release's: its `nsh.front`, exactly once, or one of its network stack.
+//! for the whole boot, as step 5 holds PCR 14 to: every entry authority
+//! is that of the vendor, Network or not. Every capsule holding Network is the
+//! those of release: its `nsh.front`, exactly once, or one of its network stack.
 
 use super::format::{DOMAIN, ENTRY_LEN};
 use crate::{Doc, Refusal, Release};
 use alloc::vec::Vec;
 
-/// `Capability::Network` in the entry's mask (src/capabilities/types).
+/// `Capability::Network` in the mask of the entry (src/capabilities/types).
 pub const NETWORK: u64 = 1 << 2;
-/// The authority byte of a capsule the vendor's root admitted.
+/// The authority byte of a capsule the root of the vendor admitted.
 pub const VENDOR: u8 = 0;
 
 fn network(e: &[u8]) -> bool {

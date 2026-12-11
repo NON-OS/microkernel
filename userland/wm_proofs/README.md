@@ -17,7 +17,7 @@ through `#[path]`: geometry, the z stack and `raise`, focus and
 | `restack_tests` | a late compositor answer is a done raise; a lost one owes a restack, sent bottom first at a doubling interval |
 | `notify_send_tests` | a full subscriber inbox is waited on and the subscriber kept; a gone one is dropped |
 | `reopen_tests` | a window opened again takes the asked size, on screen, and is hit |
-| `full_screen_tests` | the green button's rect reaches the bottom edge at every scale; restore, minimise, reopen and close end full screen; an old client's zero flag never hides the dock; the notification keeps the envelope |
+| `full_screen_tests` | the rect of the green button reaches the bottom edge at every scale; restore, minimise, reopen and close end full screen; the zero flag of an old client never hides the dock; the notification keeps the envelope |
 | `geometry_tests` (resize) | a resize keeps the origin and takes the room left right of and below it |
 
 `window.rs`, `window_table.rs`, `server.rs` and `server_handlers.rs` give
@@ -25,4 +25,4 @@ the included files the module tree they expect. `userland/desktop_proofs`
 reuses `window.rs`.
 
 Run: `cargo test` in this directory. The window manager is described in
-[Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+[Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).

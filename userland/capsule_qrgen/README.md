@@ -53,5 +53,5 @@ No proof crate or host test covers this capsule.
   not pack `qrgen` into the store image, and no launch path for it was found outside this directory
   and the signed artifacts under `nonos-data/trust/capsules/`.
 
-Handbook: [app model](../../docs/handbook/desktop/app-model.md),
-[capsule catalogue](../../docs/handbook/apps/capsule-catalog.md).
+Handbook: [app model](../../docs/userland/writing-an-app.md),
+[capsule catalogue](../../docs/using/apps.md).

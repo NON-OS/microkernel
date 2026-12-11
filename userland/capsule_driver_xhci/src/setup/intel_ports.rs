@@ -17,7 +17,7 @@
 //! The switch-over itself (intel_ports_plan.rs says which writes): after the
 //! legacy handoff and before the ports are powered or scanned (sequence.rs),
 //! and back on teardown while the claim is still held (teardown.rs). Each
-//! write is the broker's masked form, naming only the bits it changes. A
+//! write is the masked form of the broker, naming only the bits it changes. A
 //! refusal or a read-back that differs is said once and the driver goes on
 //! with whatever ports are already its own.
 
@@ -59,7 +59,7 @@ pub fn switch(device_id: u64, epoch: u64, vendor: u16) -> Option<Switched> {
 }
 
 impl Switched {
-    /// The ports back to firmware's routing; nothing to say if the broker refuses.
+    /// The ports back to the routing of the firmware; nothing to say if the broker refuses.
     pub fn restore(&self) {
         for (at, mask, value) in restore_steps(self.masks).into_iter().filter(|s| s.1 != 0) {
             let _ =

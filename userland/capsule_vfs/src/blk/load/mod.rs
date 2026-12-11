@@ -23,7 +23,7 @@
 //! block round trips.
 //!
 //! vfs_pool ran it from the idle slot of its receive loop, so for the whole of
-//! that it answered nobody. The seeder's own comment said the cost was "up to
+//! that it answered nobody. The comment of the seeder said the cost was "up to
 //! one blk timeout per call"; it is one per chunk. Every caller that polled
 //! through the window spent a full IPC timeout per attempt, which is why the
 //! desktop shell logged forty dead calls a boot and why three separate clients

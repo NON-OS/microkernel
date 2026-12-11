@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The page-table entry the clock page is mapped with, through the kernel's
+//! The page-table entry the clock page is mapped with, through the kernel
 //! own permission-to-PTE conversion: present, user, read-only, no-execute,
 //! never global; and its address is a user page clear of the mmap window
 //! and the stack.

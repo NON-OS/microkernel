@@ -30,7 +30,7 @@ fn a_line_that_names_something_personal_is_dropped_whole() {
         "Ethernet MAC=00",
         "[USB] passphrase set",
         "Password: x",
-        "open /home/ek/notes",
+        "open /home/user/notes",
         "hostname box",
         "username root",
         "guid 1",

@@ -7,7 +7,7 @@ use crate::state::Context;
 pub use crate::keep::{INSTALL, USB_LIVE};
 
 /*
- * Setup's exit status in its low byte: 0 starts the desktop, and 3 hands the
+ * The exit status of Setup in its low byte: 0 starts the desktop, and 3 hands the
  * whole screen to the installer with no desktop behind it. The apps turned
  * off ride in the byte above (nonos_policy_proto::apps::exit_status).
  */
@@ -38,7 +38,7 @@ const WHY: [&[&[u8]]; 3] = [
 ];
 
 /// Whether this mode keeps state across boots: Install, on the disk the
-/// installer writes. Its answers stay out of this boot's store (`keep::answers_for`).
+/// installer writes. Its answers stay out of the store of this boot (`keep::answers_for`).
 pub fn keeps(ctx: &Context) -> bool {
     ctx.mode_sel == INSTALL
 }

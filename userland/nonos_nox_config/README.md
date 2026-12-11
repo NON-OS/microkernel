@@ -11,7 +11,7 @@ dependencies. It covers:
 
 the project is redeploying the marketplace contracts from scratch, so no other
 crate may name their addresses or a typehash, and a redeploy of them changes
-this crate and nothing else. The keyring's typed-data table
+this crate and nothing else. The keyring typed-data table
 (`server/typed/`, op 30) reads each struct, its domain and its verifying
 contract on each chain from here, so a deployed address reaches its signatures
 with no change there. The copies listed under Known copies are of contracts
@@ -27,14 +27,14 @@ receipt settlement.
     fees up to 300 bps that the Safe can change, skipped when either side is
     fee exempt, a blacklist, EIP-2612 permit under domain "NONOS" (no op-30
     entry uses it), and a revert on any zero-amount transfer between two
-    non-exempt addresses. Sepolia uses the wallet's test token.
+    non-exempt addresses. Sepolia uses the test of the wallet token.
   - Settlement, Escrow, PublisherBond, ListingRegistry, ProofAnchor. The
     PublisherBond label names the new NoxListingBond, not the
-    retired suite's NoxPublisherBond.
-  - ShieldPool: the Sepolia pool shield_core's ACTIVE pool names; `None` on
+    the NoxPublisherBond of retired suite.
+  - ShieldPool: the ACTIVE pool names of the Sepolia pool shield_core; `None` on
     mainnet until Shield L1 deploys there (O3).
 - Each contract is `Deployed { address, block }`: `block` is where a log read
-  starts. Mainnet NOX's is V3_1's block. Sepolia NOX's is not
+  starts. Mainnet NOX is the block of V3_1. Sepolia NOX is not
   recorded, so it is 0: unknown, and settle refuses log reads of it.
   `deployed()` answers both; `CONTRACTS` lists them in the order settle checks.
 - Every address is an `Option`. An undeployed contract is `None`, and
@@ -42,12 +42,12 @@ receipt settlement.
   contract is `None`, so every caller fails closed until the project deploys.
 - Domains: `SETTLEMENT`, `ESCROW`, `BOND` and `LISTING`, all version "1".
   - `domain_words` gives the 160 bytes the domain separator hashes.
-  - `domain_answer_matches` says whether a contract's ERC-5267
+  - `domain_answer_matches` says whether a contract ERC-5267
     eip712Domain() return is exactly that domain, at that chain and address.
   - The crate holds no keccak. The keyring and the capsules hash those bytes
-    with the kernel's keccak, and host tools with their own.
+    with the kernel keccak, and host tools with their own.
 - Typed structs: `VOUCHER`, `PUBLISHER_BINDING` and `RELEASE_ATTEST`. They are
-  listed in `TYPED` in the order of the keyring's table.
+  listed in `TYPED` in the order of the table of the keyring.
 - Tags: `CHANNEL_TAG`, `ORDER_TAG`, `BOND_TAG`, `LISTING_TAG`, `RELEASE_TAG`
   and `REFUND_TAG`, each the keccak256 of `NONOS.nox.<x>.v1`. Each is used as
   the first word inside `abi.encode` of its id or commitment.
@@ -66,11 +66,11 @@ they are, and each must match this crate where they overlap:
   `server/eip1559/consts.rs` (NOX, the retired receipt settlement address, the
   approve, stake and transfer selectors, and the staking proxy);
 - the wallet: `wallet/nox/constants.rs` (NOX, the staking proxy),
-  `wallet/chain.rs` (each chain's NOX), and
-  `wallet/screen/shield/consts.rs` (Sepolia's Shield pool, verifier,
-  registry, policy and NOX). The wallet's NOX address moves here in B7;
+  `wallet/chain.rs` (each chain NOX), and
+  `wallet/screen/shield/consts.rs` (Sepolia Shield pool, verifier,
+  registry, policy and NOX). The NOX address of the wallet moves here in B7;
 - shield_core: its pool and asset constants (`net/asset.rs`,
-  `evm/network.rs`), which are upstream's and kept verbatim.
+  `evm/network.rs`), which are upstream and kept verbatim.
 
 ## Tests
 

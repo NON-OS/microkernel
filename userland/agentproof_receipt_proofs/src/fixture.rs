@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! One boxed run's receipt, whole: a finished record by a trusted
+//! One the receipt of boxed run, whole: a finished record by a trusted
 //! supervisor whose slot 0 binds this app to this box, and a v5 document
-//! signed by the fixture's AK for this receipt's challenge, in the form a
+//! signed by the AK of the fixture for the challenge of this receipt, in the form a
 //! receipt carries it (fixture_bytes.rs).
 
 use agentproof_policy::boxed::hash::box_hash;

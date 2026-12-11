@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! What reads the tick's origin, read from the kernel's source: the one
+//! What reads the origin of the tick, read from the source of the kernel: the one
 //! per-CPU flag behind the dead-thread switch and band wake, and the
 //! lock-free tick point every arch reaches with the same origin.
 

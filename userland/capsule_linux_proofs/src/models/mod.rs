@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The personality's pinned models, assembled for the host.
+//! The pinned models of the personality, assembled for the host.
 
 #[path = "../../../capsule_linux/src/linux/install/apps.rs"]
 pub mod apps;

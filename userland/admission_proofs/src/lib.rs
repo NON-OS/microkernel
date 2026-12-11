@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's capsule manifest and NONOS-ID certificate decoders, mounted
+//! The kernel capsule manifest and NONOS-ID certificate decoders, mounted
 //! from `src/security` unchanged. Their algorithm ids resolve through the
 //! same `crate::crypto::asymmetric::alg_id` path the kernel gives them; the
 //! signature checks stay in the kernel and are not mounted here.

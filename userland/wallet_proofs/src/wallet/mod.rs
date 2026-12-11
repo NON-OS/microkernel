@@ -1,12 +1,12 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The capsule's own module shape, so files that reach for
+//! The module shape of the capsule, so files that reach for
 //! `crate::wallet::num` resolve here exactly as they do in the wallet.
 
 /* The guard on the presses that move value or sign. */
 pub mod arm;
 #[path = "../../../capsule_wallet_nonos/src/wallet/chain.rs"]
 pub mod chain;
-/* The capsule's event::hex_digit, which a fresh address is read with. */
+/* The capsule event::hex_digit, which a fresh address is read with. */
 pub mod event {
     pub use crate::address_text;
     pub use crate::hex_digit;
@@ -14,7 +14,7 @@ pub mod event {
 #[cfg(test)]
 pub mod meter;
 pub mod net;
-/* The names the capsule's nox module gives the pure files the fetch reads. */
+/* The names the nox module of the capsule gives the pure files the fetch reads. */
 pub mod nox {
     pub use crate::nox::apr_bps::apr_bps;
     pub use crate::nox::calldata_addr::calldata_addr;
@@ -26,7 +26,7 @@ pub mod nox {
 #[path = "../../../capsule_wallet_nonos/src/wallet/copy/rule.rs"]
 pub mod copy_rule;
 pub mod num;
-/* The capsule's order module, which the consent's terms name absolutely. */
+/* The order module of the capsule, which the terms of the consent name absolutely. */
 pub use crate::order;
 #[path = "../../../capsule_wallet_nonos/src/wallet/rpc/mod.rs"]
 pub mod rpc;

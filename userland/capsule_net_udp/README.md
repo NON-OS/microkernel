@@ -23,7 +23,7 @@ the desktop image does not carry it: there `net.core` registers the `net.udp`
 name itself. it is built into the `microkernel-net-udp` through
 `microkernel-net-ntp` profiles and the `microkernel-input-e2e-ps2` test image.
 the capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ## Microkernel contract
 
@@ -118,7 +118,7 @@ datagram.
 
 ## State ownership
 
-the bind table (`src/state/table.rs`) holds each port's owner pid and its rx
+the bind table (`src/state/table.rs`) holds each port owner pid and its rx
 ring. a port has one owner; `insert` refuses a port already bound and holds
 `MAX_BINDS`, 64, with at most `BINDS_PER_PID`, 32, per client. each port queues
 up to `RX_RING_DEPTH`, 32, datagrams. the kernel owns none of this.
@@ -130,7 +130,7 @@ up to `RX_RING_DEPTH`, 32, datagrams. the kernel owns none of this.
   every port on the machine.
 - free the ports of a client that ended without unbinding them, looked for when
   a bind is refused (`take_dead`).
-- `OP_RECV` serves from the port's ring and otherwise pulls one segment from
+- `OP_RECV` serves from the ring of the port and otherwise pulls one segment from
   `net.ip`, filing it under its destination port.
 - read `net.ip` only when a caller asks to receive.
 - answer unknown ops with `E_BAD_OP`.
@@ -157,7 +157,7 @@ per-client share and the freeing of ended clients' ports.
 - no retries, ordering or delivery guarantees: that is UDP.
 - no broadcast or multicast group membership.
 - no IPv6.
-- it holds no network route: a caller that follows the person's network choice
+- it holds no network route: a caller that follows the person network choice
   decides before it sends here.
 
 ## Verification

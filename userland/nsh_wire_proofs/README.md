@@ -8,11 +8,11 @@ Host tests for `nsh_wire`, the nsh/1 wire format. There are 82 tests.
 - **Order.** The kinds each stage admits are written out from the
   specification. The parser must admit exactly those kinds.
 - **Sizes.** The largest legal `HOST_PROOF`, `USER_AUTH` and `ESCALATE` must
-  fit their stage's cap.
+  fit the cap of their stage.
 - **Robustness.** Noise, and valid bodies with one byte changed or cut, must
   never make a parser panic.
 
-Each rule was also broken on purpose, one at a time, in `nsh_wire`'s source:
+Each rule was also broken on purpose, one at a time, in `nsh_wire` source:
 59 mutants, all caught.
 
 Run the tests with `cargo test` from this directory.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The active keyboard layout for USB keyboards: the policy store's choice,
+//! The active keyboard layout for USB keyboards: the choice of the policy store,
 //! cycled at runtime with Ctrl+Alt+Space. Per-driver state: a USB and a PS/2
 //! keyboard each follow the store and each keep their own cycle. A change in
 //! the store replaces the cycle.

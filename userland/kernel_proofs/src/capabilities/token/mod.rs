@@ -46,7 +46,7 @@ pub fn test_key() {
     let _ = set_signing_key(&[0x5a; 32]);
 }
 
-/// The kernel's unguessable nonce draw, as the proofs (and the fuzz build,
+/// The unguessable nonce of the kernel draw, as the proofs (and the fuzz build,
 /// which shares this module) reach it.
 pub fn secure_nonce() -> Result<[u8; 16], &'static str> {
     nonce::secure_nonce_128()

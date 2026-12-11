@@ -1,8 +1,8 @@
-# storvsc: Hyper-V's synthetic SCSI controller, on the VMBus channel the
+# storvsc: Hyper-V synthetic SCSI controller, on the VMBus channel the
 # VMBus core gives it (its record: 1414:5343 on the virtual bus, the relid in
-# irq_source). One coherent DMA grant for the channel's two rings and the
+# irq_source). One coherent DMA grant for the two rings of the channel and the
 # data buffer, polled (no Irq). Serves the disks and CD drives on its
-# targets on the block wire (NBW1) through nonos_scsi, to the kernel's
+# targets on the block wire (NBW1) through nonos_scsi, to the kernel
 # client and a StoreWrite holder alone.
 
 CAPSULE_SLUG             := driver-storvsc
@@ -16,8 +16,8 @@ CAPSULE_SERVICE_ENDPOINT := service:4304:driver.storvsc0
 CAPSULE_REPLY_ENDPOINT   := reply:4305:endpoint.4294967394
 # CoreExec|IPC|Memory|Driver|DeviceEnum|Dma = 0x98019. CoreExec for its own
 # pid, so a stray reply on its own reply endpoint is dropped rather than
-# answered. Driver for the channel record's claim and its MkHv* calls. No
-# Mmio or Pio: a channel has neither. No Irq: the driver polls the host's
+# answered. Driver for the channel record claim and its MkHv* calls. No
+# Mmio or Pio: a channel has neither. No Irq: the driver polls the host
 # ring.
 CAPSULE_REQUIRED_CAPS    := 0x98019
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the

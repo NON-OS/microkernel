@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The registers by name. A command is a write to CMD; a GET command's
+//! The registers by name. A command is a write to CMD; a GET command
 //! answer is the next read of CMD, and the capsule is one thread, which is
 //! what keeps the two together.
 

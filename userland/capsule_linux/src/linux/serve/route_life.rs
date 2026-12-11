@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every guest call starts here. One outside the program's declared calls is
+//! Every guest call starts here. One outside the declared calls of the program is
 //! refused at once, never parked or routed. Then the lifecycle and signal
 //! calls that can leave their caller parked (exit, a new process, a wait, a
 //! signal only the family can deliver) are answered, before `dispatch`.
@@ -27,7 +27,7 @@ use crate::linux::abi::{nr, nr_sig as ns};
 use crate::linux::call;
 use crate::linux::guest::Guest;
 
-/// clone's CLONE_THREAD: without it, clone makes a process.
+/// clone CLONE_THREAD: without it, clone makes a process.
 const CLONE_THREAD: u64 = 0x10000;
 
 /// One trap answered: refused, here, or by dispatch.

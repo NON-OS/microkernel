@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one line each attempt prints, built without an allocator: the attack's
+//! The one line each attempt prints, built without an allocator: the attack
 //! name, then what refused it and the errno, or what got through.
 
 use nonos_libc::mk_debug;
@@ -56,7 +56,7 @@ impl Line {
     }
 }
 
-/// The kernel's answer `rc` to `what`: refused on any errno, escaped otherwise.
+/// The answer of the kernel `rc` to `what`: refused on any errno, escaped otherwise.
 pub fn verdict(name: &[u8], what: &[u8], rc: i64) {
     let mut l = Line { buf: [0; MAX], len: 0 };
     l.push(b"[ATTACK] ").push(name);

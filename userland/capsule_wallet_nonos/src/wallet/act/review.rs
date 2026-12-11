@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A payment's review, read from the network without stopping the window.
-//! The form's checks run at the press; the nonce, the fee, the node's gas
+//! The review of a payment, read from the network without stopping the window.
+//! The checks of the form run at the press; the nonce, the fee, the node gas
 //! estimate and the recent blocks' fees then come in one batched request on
 //! one connection. The review shows only once
 //! all three are in and the payment still adds up. A staking transaction

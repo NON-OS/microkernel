@@ -26,7 +26,7 @@ use crate::sphinx::routing::{encrypt_routing_info, truncate, RoutingInformation}
 type Sealed = ([u8; ENCRYPTED_ROUTING_INFO_SIZE], [u8; HEADER_INTEGRITY_MAC_SIZE]);
 
 /// Wrap each earlier hop around the block built so far, working backwards.
-/// Hop n is told the address of hop n+1, which is why the first hop's own
+/// Hop n is told the address of hop n+1, which is why the first hop
 /// address never appears: the sender already knows it.
 pub fn wrap_forward_hops(
     route: &[Node],

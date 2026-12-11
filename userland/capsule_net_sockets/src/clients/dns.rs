@@ -22,13 +22,13 @@ use super::envelope::call_t;
 
 const MAGIC: u32 = 0x4E44_4E53;
 const RESOLVE_A: u16 = 2;
-/// The envelope's code for a call that went unanswered.
+/// The code of the envelope for a call that went unanswered.
 const NO_ANSWER: u16 = 15;
-/// net.dns's own answer when no upstream server replied in its 3 s.
+/// the answer of net.dns when no upstream server replied in its 3 s.
 const DNS_TIMEOUT: u16 = 6;
 /// How long a lookup may hold the serve loop. net.dns answers a name it can
 /// reach in well under this; with no upstream it did not answer at all, and
-/// every caller of this service waited out the kernel's 5 s default, once per
+/// every caller of this service waited out the 5 s default of the kernel, once per
 /// name, which froze the browser on a Direct page for up to 9 s.
 const RESOLVE_MS: u64 = 4_000;
 /// After net.dns went unanswered, or said no upstream server answered it,

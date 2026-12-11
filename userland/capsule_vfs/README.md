@@ -2,7 +2,7 @@
 
 ## Role
 
-`capsule_vfs` is the desktop's file store, the `vfs_pool` service. it holds
+`capsule_vfs` is the file store of the desktop, the `vfs_pool` service. it holds
 every file the desktop and its apps see in its own heap, as a flat table of
 named records, and it is the one capsule that reads and writes the capsule
 store on disk. files live in RAM and vanish at power off unless they are
@@ -25,7 +25,7 @@ capsule store on the NONOS disk (NONOSTR1 container at LBA 256)
 
 - `MkIpcRecvFrom` (`mk_ipc_recv_from`) receives requests on
   `service:4104:vfs_pool` and hands back the sender pid. replies go to an
-  ordinary caller with `MkIpcReply` (`mk_ipc_reply`), and to the kernel's own
+  ordinary caller with `MkIpcReply` (`mk_ipc_reply`), and to the kernel
   client (sender pid 0) with `MkIpcSend` (`mk_ipc_send`) to the reply endpoint
   `0x1_0000_0005`, declared as `reply:4105:endpoint.4294967301`.
 - `MkCapCheck` (`mk_cap_check`) asks the kernel, on every request, whether the
@@ -48,25 +48,24 @@ chmod, seek, the five store ops (`OP_STORE_PERSIST`, `OP_STORE_REMOVE`,
 `OP_STORE_STATUS`, `OP_STORE_INSTALL`, `OP_STORE_UNINSTALL`), dirstat,
 journal touch and list, search, and generation.
 
-every request carries the caller's pid first; it is kept only when it matches
-the sender the kernel stamped, or when the sender is pid 0, the kernel's own
-client. ordinary writes refuse the `/capsules` tree.
+every request carries the pid of the caller first; it is kept only when it matches
+the sender the kernel stamped, or when the sender is pid 0, the client of the kernel. ordinary writes refuse the `/capsules` tree.
 
 ## Authority
 
 the manifest grants `IPC` (`0x08`), `Memory` (`0x10`) and `StoreWrite`
 (`0x4000000`): `CAPSULE_REQUIRED_CAPS = 0x04000018`. `Debug` is the optional
-`0x100`, folded in only by a `capsule-serial-debug` build through the mirror's
+`0x100`, folded in only by a `capsule-serial-debug` build through the mirror
 `serial_debug_cap()`; with it, one line after seeding says how the store came
 up. it has no Keyring (the data volume opens with the machine key), and no
 driver, MMIO, IRQ, DMA, PIO, network, admin or direct block-device authority.
 
-it answers the kernel's own client (sender pid 0) and any sender the kernel
+it answers the client of the kernel (sender pid 0) and any sender the kernel
 says holds FileSystem, and refuses every other request with `EACCES` before
 any handler runs (`src/server/fs_gate.rs`). the kernel is asked with
 `MkCapCheck` on each request; no verdict is kept.
 
-a Linux app's home (`/linux-home`) and each run's private files
+a Linux app home (`/linux-home`) and each run private files
 (`/linux-private`) are reached only by a caller the kernel says holds
 ForeignExec, which only capsule_linux holds; any path a request names is
 normalized and asked about first, and a copy or removal of the root is held
@@ -75,7 +74,7 @@ journal shows a name inside them (`src/server/fs_gate/guard.rs`).
 
 ## Privacy and persistence
 
-files are held in the capsule's 320 MiB heap and are gone at power off. a file
+files are held in the 320 MiB heap of the capsule and are gone at power off. a file
 reaches the disk only through `OP_STORE_PERSIST`, which the capsule allows only
 when the policy service says `Field::Persistent` is true, and only for a file
 the caller created. on a boot that keeps nothing an all-zero payload is taken
@@ -93,14 +92,14 @@ drops only the RAM half on such a boot, so the disk is left as it was found. app
 ## Runtime lifecycle
 
 1. `_start` sets up the 320 MiB heap (`VFS_HEAP`), enough for the store loaded
-   whole plus a replaced file's new bytes and the request buffers; the kernel
+   whole plus a replaced file new bytes and the request buffers; the kernel
    backs a page only when it is first touched, so this reserves address space,
    not RAM a small store never uses.
 2. `run` seeds the tree (`/docs`, `/tmp`, `/capsules`, `/home/nonos/...`, a
    readme and sample files), writes one `[VFS] serving, store status NN` line,
    and serves.
 3. on idle polls a resumable load stages the store: header, table, then each
-   payload, checking each entry's digest. a damaged entry is left out and
+   payload, checking the digest of each entry. a damaged entry is left out and
    counted rather than failing the whole load. staged entries appear under
    their paths, owned by pid 0.
 
@@ -135,11 +134,11 @@ name carries a `u8` length prefix, so a name normalized to 256 bytes
 
 ## State ownership
 
-the file table and the open-handle table are the capsule's alone, in its heap;
+the file table and the open-handle table are the capsule alone, in its heap;
 no other process touches them. every file is owned by the pid that created it,
-except the seed, the kernel's files and the packages staged from disk, which
-are owned by pid 0. the on-disk store is the capsule's to write; the sealed
-data volume is the kernel's (`src/fs/blockfs_volume`), not this capsule's.
+except the seed, the kernel files and the packages staged from disk, which
+are owned by pid 0. the on-disk store is the capsule to write; the sealed
+data volume is the kernel (`src/fs/blockfs_volume`), those of not this capsule.
 
 ## Operating rules
 
@@ -153,7 +152,7 @@ data volume is the kernel's (`src/fs/blockfs_volume`), not this capsule's.
 - close the handles of a client that ended without closing them: looked for
   every two seconds while requests arrive, and at once when an open finds no
   room (`src/server/reap.rs`, `src/store/fdtable/reap.rs`), using `MkPidAlive`.
-  the kernel's own handles (owner 0) are never taken.
+  the handles of the kernel (owner 0) are never taken.
 - remove the `/linux-private/` files of a Linux run that ended without
   removing them, on the same sweep.
 - store writes are ordered so a power cut leaves the old table or the new one:
@@ -171,7 +170,7 @@ data volume is the kernel's (`src/fs/blockfs_volume`), not this capsule's.
 `userland/fs_proofs` runs the real store, block layer, protocol and handlers on
 the host, including the per-owner shares, the budget, the FileSystem gate,
 reaping, and appends and removals cut short. `userland/nonos_disk_map` holds
-the store's on-disk layout and its tests. build and sign with
+the store on-disk layout and its tests. build and sign with
 `make nonos-mk-vfs`, `nonos-mk-vfs-sign`, `nonos-mk-vfs-verify`.
 
 ## Release checklist
@@ -193,7 +192,7 @@ the store's on-disk layout and its tests. build and sign with
   (96 MiB) loaded whole into the heap, and `STREAMED_MAX_BYTES` (20 MiB)
   streamed from the device (the wallpaper collection).
 - no journaling filesystem and no encryption at rest in this capsule; the
-  sealed data volume is the kernel's.
+  sealed data volume is that of the kernel.
 
 ## Verification
 

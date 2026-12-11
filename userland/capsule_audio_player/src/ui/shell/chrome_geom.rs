@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the left rail's entries and the top bar's search field sit, which
+//! Where the left rail entries and the search field of the top bar sit, which
 //! their painters and the target table both read.
 
 use super::super::geometry::Rect;
@@ -46,7 +46,7 @@ pub fn field(r: Rect) -> Rect {
     Rect::new(r.x + m.s5, r.cy() - h / 2, w, h)
 }
 
-/// The folder chip at the top bar's right end.
+/// The folder chip at the right end of the top bar.
 pub fn chip(r: Rect) -> Rect {
     let (w, h) = (px(CHIP_W), px(FIELD_H));
     Rect::new(r.right() - metrics().s6 - w, r.cy() - h / 2, w, h)

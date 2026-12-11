@@ -29,7 +29,7 @@ use crate::state::Context;
 
 const SERVICE_INBOX: u64 = 0;
 /// The first receive of a drain blocks up to one 60 Hz frame. An incoming IPC
-/// (a client's damage or scene commit) resumes the receive immediately, so the
+/// (a client damage or scene commit) resumes the receive immediately, so the
 /// compositor wakes on the actual work instead of on the periodic vsync tick,
 /// which is unreliable on some hardware and left frames unpresented until a
 /// stray input event happened to wake the loop. The rest of the batch waits
@@ -75,8 +75,8 @@ pub fn drain_ipc(
         if dispatch(ctx, sender_pid, req, body, tx).is_err() {
             return first;
         }
-        // The requests that change what is on the screen start a frame's
-        // latency: the client's picture was ready when it was queued.
+        // The requests that change what is on the screen start a frame
+        // latency: the picture of the client was ready when it was queued.
         if matches!(
             op,
             OP_DAMAGE_COMMIT

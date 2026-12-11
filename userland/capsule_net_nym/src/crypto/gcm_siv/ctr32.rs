@@ -16,7 +16,7 @@
 
 use super::super::aes::Aes256;
 
-/// GCM-SIV's counter mode: a 32-bit little-endian counter in the first four
+/// The counter mode of GCM-SIV: a 32-bit little-endian counter in the first four
 /// bytes, not the big-endian tail counter CTR normally uses.
 pub fn apply_ctr32(enc_key: &[u8; 32], tag: &[u8; 16], data: &mut [u8]) {
     let cipher = Aes256::new(enc_key);

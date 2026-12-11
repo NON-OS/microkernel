@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Serving: one request answered per pass, then the station's work between
-//! requests. net_core's link operations are served to net.core's owner
+//! Serving: one request answered per pass, then the work of the station between
+//! requests. the link operations of net_core are served to net.core owner
 //! alone (`nonos_wifi_core::netif::gate`): the link puts raw frames on the
 //! air. Everything else (the Wi-Fi control family, the status op that
 //! carries the stage) goes to the shared station. A bring-up that stopped
@@ -16,9 +16,9 @@ use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_service_lookup};
 use nonos_wifi_core::netif::{is_link, link_admits, refuse_link, wire, MAX_RESPONSE};
 use nonos_wifi_core::softmac::SoftStation;
 
-/// The driver's own service inbox.
+/// The service inbox of the driver.
 const SERVICE_INBOX: u64 = 0;
-/// How long a pass waits for a request before the station's idle work.
+/// How long a pass waits for a request before the idle work of the station.
 const IDLE_TIMEOUT_MS: u64 = 100;
 const NET_CORE: &[u8] = b"net.core";
 

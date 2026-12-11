@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The family's record of what each process runs. */
+/* The family record of what each process runs. */
 
 use alloc::vec::Vec;
 use core::cell::RefCell;

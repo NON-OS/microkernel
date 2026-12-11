@@ -16,13 +16,13 @@
 
 //! The one-caller rule. nsh.attest answers nsh.front and no one else: a
 //! quote binds the machine, so even among capsules it is handed to exactly
-//! the measured front that relays it into a session it opened. The front's
+//! the measured front that relays it into a session it opened. The front
 //! pid is the one the kernel bound the `nsh.front` service name to at spawn,
 //! resolved fresh each request so a restarted front is followed, not
 //! impersonated.
 //!
 //! In a sealed release the front is named by its measurement, not only its
-//! pid; the kernel's registry binds `nsh.front` to the measured capsule, so
+//! pid; the registry of the kernel binds `nsh.front` to the measured capsule, so
 //! this pid check rides on that binding. The development image has no second
 //! Network capsule to race it.
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Idle: the screen blanks after the policy's timeout with no input and no
+//! Idle: the screen blanks after the timeout of the policy with no input and no
 //! inhibit, any input through the router wakes it, an inhibit holds back
 //! the blank but never wakes the screen, and the compositor is told each
 //! change once, a refused word again after a second.

@@ -39,13 +39,13 @@ use super::with_credential::Sent;
 /// send without end.
 const MAX_RESPONSE: usize = 64 * 1024 * 1024;
 
-/// Send `request`, with the transfer's credential once it has one, and
+/// Send `request`, with the credential of the transfer once it has one, and
 /// hand back the body.
 ///
 /// A 401 asks the keyring, once a transfer, for the credential covering
 /// this host and path, and sends the request again with it
 /// (with_credential.rs). The header is placed only in a request to the host
-/// the transfer is bound to, and sealed only once that host's certificate
+/// the transfer is bound to, and sealed only once that host certificate
 /// has verified (nonos_tls refuses to seal a request before). No redirect
 /// is followed: any status other than 200 ends the request, so a
 /// credential never goes to another host.
@@ -72,11 +72,11 @@ pub(super) fn round_trip(https: &mut Https, request: Vec<u8>) -> Result<Vec<u8>,
 /// The connection goes over the route the transport was made with, the
 /// network the person chose. It used to dial the host directly whatever
 /// that choice was, so every clone named this machine to the remote and
-/// asked for the remote's name in the clear. A route that is down, or a
+/// asked for the name of the remote in the clear. A route that is down, or a
 /// network that will not carry the connection, is unreachable with its
 /// reason kept for the person; nothing tries another way.
 ///
-/// A status other than 200 is not a body, because git's own error pages
+/// A status other than 200 is not a body, because the error pages of git
 /// are valid HTTP and would otherwise be parsed as a pack.
 fn once(https: &mut Https, request: &[u8]) -> Sent {
     let stream = match RouteStream::connect(https.route, &https.remote.host, 443) {

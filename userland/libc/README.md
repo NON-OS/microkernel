@@ -2,7 +2,7 @@
 
 The userland libc: the crate almost every capsule links. The package is
 `nonos_userland_libc`, imported as `nonos_libc`. It is `no_std` and exposes the
-kernel's syscall ABI as `extern "C"` functions named `mk_*`, plus the crypto
+the syscall ABI of kernel as `extern "C"` functions named `mk_*`, plus the crypto
 calls (`crypto_random`, `crypto_encrypt`, `crypto_hash` and the rest). 95
 `Cargo.toml` files under `userland/` depend on it.
 
@@ -37,7 +37,7 @@ A capsule built against real `std` turns both off (`default-features = false`).
 
 ## Building
 
-The crate is an `rlib`. Each capsule's own build compiles it with `-Zbuild-std`
+The crate is an `rlib`. The build compiles of each capsule it with `-Zbuild-std`
 for `userland/x86_64-nonos-user.json` (`nonos-mk/capsule.mk`, and
 `tools/nix/capsules.nix` under `nix build`).
 

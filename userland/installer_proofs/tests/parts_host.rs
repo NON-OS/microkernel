@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The load handler's part on its own: the Artifacts reader.
+//! The part of the load handler on its own: the Artifacts reader.
 //
 // artifacts.rs is mounted from the installer as it ships.
 // artifacts.rs names `nonos_libc` and `nonos_app_skeleton`, which this crate

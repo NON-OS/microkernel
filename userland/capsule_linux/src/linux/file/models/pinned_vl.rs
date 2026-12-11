@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Qwen3-VL 2B Instruct, from the Qwen team's own
+ * Qwen3-VL 2B Instruct, from the Qwen team
  * Qwen/Qwen3-VL-2B-Instruct-GGUF repository (Apache-2.0): the model at
  * Q4_K_M and its vision projector (mmproj) at Q8_0, each digest the one its
  * LFS pointer names. Both are needed: qwenchat opens the projector beside

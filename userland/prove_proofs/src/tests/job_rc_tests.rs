@@ -17,7 +17,7 @@
 //! Every answer the job sends goes by its request id, and what the kernel
 //! returns for it reaches the job (job_told_tests.rs: what it then means).
 
-/// Both places the job answers from pass the kernel's return on.
+/// Both places the job answers from pass the return of the kernel on.
 #[test]
 fn every_answer_passes_its_return_on() {
     let frame = include_str!("../../../capsule_prove/src/job/serve_frame.rs");

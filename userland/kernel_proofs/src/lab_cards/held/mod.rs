@@ -13,13 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! held_cards.rs, which reaches the cards as its grandparent's `nics`, as in
+//! held_cards.rs, which reaches the cards as its grandparent `nics`, as in
 //! the kernel.
 
 #[path = "../../../../../src/services/registry/held_cards.rs"]
 pub mod cards;
 
-/// The callers of `endpoint` when it is a network card, through the kernel's
+/// The callers of `endpoint` when it is a network card, through the kernel
 /// own lookup over nics.rs.
 pub fn card(endpoint: &str) -> Option<&'static [&'static str]> {
     cards::card_callers(endpoint)

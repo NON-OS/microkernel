@@ -41,7 +41,7 @@ const DATE_PX: f32 = 15.0;
 const CAT_H: u32 = 84;
 const STOR_H: u32 = 72;
 
-/// The greeting's and the date's type sizes at the display scale in force.
+/// The greeting and the type sizes of the date at the display scale in force.
 pub fn greet_px() -> f32 {
     font(GREET_PX)
 }
@@ -50,7 +50,7 @@ pub fn date_px() -> f32 {
     font(DATE_PX)
 }
 
-/// A category card's and a storage card's heights at the display scale.
+/// A category card and the heights of a storage card at the display scale.
 pub fn cat_h() -> u32 {
     px(CAT_H)
 }

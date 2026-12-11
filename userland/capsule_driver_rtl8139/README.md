@@ -20,8 +20,7 @@ The capsule reaches the NIC through broker authority only:
 - `MkDeviceList` locates the RTL8139 PCI function.
 - `MkDeviceClaim` owns the NIC claim.
 - `MkPciConfigWrite` writes Bus Master off at the claim and on only after the
-  reset, once the receive buffer and transmit slots name the driver's own
-  memory. I/O decode is the kernel boot pass's to turn on; the broker does
+  reset, once the receive buffer and transmit slots name the memory of the driver. I/O decode is the kernel boot pass to turn on; the broker does
   not let a driver write it.
 - `MkPioGrant`, `MkPioRead`, and `MkPioWrite` access the port BAR.
 - `MkDmaMap` allocates the receive buffer and transmit slots with
@@ -155,7 +154,7 @@ through `net.core`, teardown grant proof, and one compatible hardware boot.
 
 What only a boot on real silicon can confirm. The host proofs cover the parsers, the bring-up sequence against a model, and the bounded retry; these do not.
 
-- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule's own `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
+- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
 - With the device present but failing (disabled in firmware, or a forced setup error): at most seven claim and release rounds in the broker log over about six seconds, then one `device present, bring-up failed` line naming the last cause (with the Debug capability), and exit `EXIT_GAVE_UP` (6), which the kernel names as `[EXIT] <service> status 6: device present, bring-up failed and was given up`. The capsule holds no core while it waits.
 - The port grant reaches the part; the reset bit self-clears.
 - The station address in use is the drawn one and changes on every boot.
@@ -174,5 +173,5 @@ or packet capture facility belongs in this capsule.
 - Static gate: `bash nonos-ci/run-static-checks.sh`
 - Architecture check: RTL8139 must not map MMIO and must use broker PIO
   wrappers rather than inline assembly.
-- Documentation check: this README is part of CI's driver-capsule contract.
-- Handbook: [drivers](../../docs/handbook/drivers.md).
+- Documentation check: this README is part of CI driver-capsule contract.
+- Handbook: [drivers](../../docs/drivers/README.md).

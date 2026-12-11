@@ -21,7 +21,7 @@ use crate::sphinx::keys::ExpandedSharedSecret;
 use alloc::vec::Vec;
 
 /// The padding a header carries so its length never reveals how many hops are
-/// left. Built from every hop's key except the last one's.
+/// left. Built from the key of every hop except those of the last one.
 pub fn build_filler(secrets: &[ExpandedSharedSecret]) -> Option<Vec<u8>> {
     if secrets.len() > MAX_PATH_LENGTH {
         return None;

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! One DMAR read as the kernel reads it: admitted by its header, walked,
 //! and each DRHD, RMRR and ANDD given to its parser; what came back is
-//! held to each parser's rules here, the walk's own bounds in dmar_tests.
+//! held to each parser rules here, the bounds of the walk in dmar_tests.
 
 use super::admit::admitted;
 use crate::dmar_scope::dmar_andd::{parse_andd, MAX_NAME};
@@ -35,8 +35,8 @@ pub struct Seen {
     pub kept: u8,
 }
 
-/// A structure given to its kind's parser: `None` refused, else whether
-/// what it kept holds that parser's rules.
+/// A structure given to the parser of its kind: `None` refused, else whether
+/// what it kept holds that the rules of the parser.
 fn parsed(kind: u16, s: &[u8]) -> Option<bool> {
     match kind {
         0 => {

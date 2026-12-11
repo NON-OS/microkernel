@@ -34,7 +34,7 @@ pub fn connect(guest: &mut Guest, fd: u64, at: u64, len: u64) -> u64 {
     if !is_display(&path) {
         /*
          * Only the display is served here; every other name is a family
-         * socket's (net::unix_calls), which never reaches this call.
+         * socket (net::unix_calls), which never reaches this call.
          */
         return errno::fail(errno::ECONNREFUSED);
     }

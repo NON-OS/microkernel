@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The ids a guest runs as, which are root's; its groups, which are none;
- * and its execution domain, which is Linux's.
+ * The ids a guest runs as, which are those of root; its groups, which are none;
+ * and its execution domain, which is that of Linux.
  */
 
 use crate::linux::abi::errno;

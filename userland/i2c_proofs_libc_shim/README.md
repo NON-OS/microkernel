@@ -5,8 +5,8 @@ A host stand-in for `nonos_libc`, used by the I2C proof crates. The package is
 `capsule_driver_i2c_pci` and `capsule_driver_i2c_hid` sources those crates
 include by `#[path]` compile against it unchanged.
 
-There is one shim for both drivers because they talk over IPC: the HID side's
-call is answered by the controller side's handler in the same test, and a
+There is one shim for both drivers because they talk over IPC: the HID side
+call is answered by the handler of the controller side in the same test, and a
 dependency graph can hold only one crate named `nonos_libc`.
 
 ## What it provides
@@ -29,7 +29,7 @@ Every function keeps its state in thread-locals on the calling thread.
 - Device list: `DeviceRecord`, `Bar` and the bus and bar kind constants are
   `userland/libc/src/broker/types/{bar,bus,device}.rs` themselves, by
   `#[path]`. `mk_device_list` answers what `list_devices` last set, as the
-  kernel's `sys_device_list` does: class 0 for every record, a count of 0 for
+  kernel `sys_device_list` does: class 0 for every record, a count of 0 for
   how many, else the first `count`; or the errno it set.
 - Timing and output: `mk_idle_ms` and `mk_yield` add to counters
   (`slept_ms`, `yields`) without sleeping or yielding. `busy_scheduler(ms)`
@@ -57,5 +57,5 @@ other than `driver.i2c_pci0` fails lookup with -1.
 It has no tests of its own and no `Cargo.lock`, so `nix flake check` does not
 build it as a check. It runs inside `proofs-i2c_hid_proofs` and
 `proofs-i2c_transfer_proofs`. See [the proofs
-page](../../docs/handbook/verification/proofs.md) and
-[Drivers](../../docs/handbook/drivers.md).
+page](../../docs/overview/proving-the-kernel.md) and
+[Drivers](../../docs/drivers/README.md).

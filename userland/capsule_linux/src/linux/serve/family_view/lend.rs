@@ -23,7 +23,7 @@ use crate::linux::file::{self, View};
 use super::super::family::Family;
 use super::proc::proc_of;
 
-/* The personality itself: the namespace's pid 1, never shown under /proc. */
+/* The personality itself: the namespace pid 1, never shown under /proc. */
 pub(super) const HOST_NS: u32 = 1;
 
 impl Family {

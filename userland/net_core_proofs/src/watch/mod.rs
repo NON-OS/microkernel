@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! net.core's readiness hop, its own source: the watch table and doorbell
+//! the readiness hop of net.core, its own source: the watch table and doorbell
 //! writer it mounts from net.sockets, its key, its wire bodies and the
 //! engine that runs the hop with the stack left out. The doorbell reader
 //! and the table census are mounted too, so a proof reads what was sent

@@ -1,14 +1,13 @@
 # anon_link_proofs
 
-Host-runnable proofs for `net.anon`'s link handshake: the VERSIONS cell, the
+Host-runnable proofs for `net.anon` link handshake: the VERSIONS cell, the
 Ed25519 certificates and the CERTS cell chain that binds a TLS session to a
-relay's identity. The crate includes the capsule's own `link/` and `cell/`
-sources by `#[path]`, and takes Ed25519 and SHA-256 from the kernel's own
-primitives through `crypto_proofs`, so both halves are real code.
+the identity of the relay. The crate includes the `link/` of the capsule and `cell/`
+sources by `#[path]`, and takes Ed25519 and SHA-256 from the primitives of the kernel through `crypto_proofs`, so both halves are real code.
 
 The vectors in `vectors/` are a CERTS cell and the TLS leaf certificate
 captured from a live relay of the Anyone network, which `net.anon` joined before it moved to
-Tor; its link handshake is Tor's (`vectors/source.txt`). The tests check that
+Tor; its link handshake is Tor (`vectors/source.txt`). The tests check that
 the chain binds to the right identity, and that a tampered, reordered or
 mismatched chain is refused (`bind_tests`, `bind_tamper_tests`,
 `bind_reject_tests`), plus the certificate and version parsing.

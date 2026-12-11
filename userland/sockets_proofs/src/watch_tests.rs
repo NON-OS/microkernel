@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The watch table's rules, one test each, on the capsule's own source.
+//! The rules of the watch table, one test each, on the source of the capsule.
 
 use crate::sockets::SocketKey;
 use crate::watch::doorbell::{self, HEADER, MAX_ENTRIES};
@@ -130,7 +130,7 @@ fn another_threads_arm_touches_nothing() {
 }
 
 /// The kernel drops a doorbell that lands while its thread waits on a
-/// call's reply. The client then ARMs with a seq that is not the one out,
+/// the reply of the call. The client then ARMs with a seq that is not the one out,
 /// and what that doorbell carried comes back in the reply.
 #[test]
 fn a_lost_doorbell_is_handed_over_again_by_the_next_arm() {

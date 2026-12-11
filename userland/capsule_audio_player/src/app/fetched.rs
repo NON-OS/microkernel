@@ -64,7 +64,7 @@ impl PlayerApp {
         }
     }
 
-    /// A Downloads row's button.
+    /// The button of a Downloads row.
     pub(super) fn download_act(&mut self, id: u32, act: Act) {
         match act {
             Act::Cancel => {
@@ -117,7 +117,7 @@ impl PlayerApp {
         }
     }
 
-    /// Ctrl+V on the Search page: the clipboard's first line onto the query.
+    /// Ctrl+V on the Search page: the first line of the clipboard onto the query.
     pub(super) fn paste(&mut self) {
         // Room for an address and more, so a longer one is seen as cut.
         let mut buf = [0u8; 2048];
@@ -159,7 +159,7 @@ impl PlayerApp {
         true
     }
 
-    /// The bar's line for the running download; true when it changed.
+    /// The line of the bar for the running download; true when it changed.
     fn bar_moved(&mut self, id: u32) -> bool {
         let line = match self.downloads.get(id) {
             Some(r) => format!("Downloading {}: {}", r.name, row_text::status(r)),
@@ -195,7 +195,7 @@ impl PlayerApp {
     }
 }
 
-/// Where row `id`'s bytes go until it is whole: one file per row and window,
+/// Where row `id` bytes go until it is whole: one file per row and window,
 /// so a resume finds what came and two windows never share one.
 fn part_path(id: u32) -> String {
     format!("/tmp/music-{}-{id}.part", mk_getpid())

@@ -17,8 +17,8 @@
 //! The surfaces the compositor has mapped, by handle.
 //!
 //! A mapping is trusted only while the kernel still knows the surface. When
-//! a window's owner exits without a scene remove (a crash, a kill, a guest
-//! that ends), the kernel drops the surface's slot and keeps its frames as
+//! the owner of a window exits without a scene remove (a crash, a kill, a guest
+//! that ends), the kernel drops the slot of the surface and keeps its frames as
 //! an orphan until every other holder releases them. The cache used to
 //! answer from its own copy of the mapping for good: the dead window was
 //! never reaped, it stayed drawn, and (before the kernel kept such frames)
@@ -33,7 +33,7 @@ use crate::sw_blitter::Surface;
 
 /// One mapping per layer the scene can hold (scene/layer.rs MAX_LAYERS), so
 /// a full scene never leaves a layer unmapped. A mapping is a view of the
-/// owner's frames: page tables here, no copy of the pixels.
+/// owner frames: page tables here, no copy of the pixels.
 pub const MAX_ATTACH: usize = 64;
 const EMPTY: Surface = Surface { base_va: 0, stride: 0, width: 0, height: 0, byte_len: 0 };
 
@@ -43,7 +43,7 @@ pub trait SurfaceKernel {
     /// Map `handle` (or find the mapping already held), or `None` when the
     /// kernel has no such surface.
     fn attach(&mut self, handle: u64) -> Option<Surface>;
-    /// Drop this process's view of and reference to `handle`; false when the
+    /// Drop this process view of and reference to `handle`; false when the
     /// kernel refused.
     fn release(&mut self, handle: u64) -> bool;
 }
@@ -95,7 +95,7 @@ impl AttachCache {
     }
 
     /// Look `handle` up for a composite. `in_scene` holds the handles the
-    /// scene's layers are drawn from. A full cache makes room by letting go
+    /// scene layers are drawn from. A full cache makes room by letting go
     /// of the least recently used mapping no layer is drawn from, and maps
     /// nothing when there is none. It used to map such a surface afresh on
     /// every composite without keeping it, a mapping leaked each frame.
@@ -111,9 +111,9 @@ impl AttachCache {
         self.clock += 1;
         if let Some(i) = self.slots.iter().position(|s| s.in_use && s.handle == handle) {
             let Some(surface) = kernel.attach(handle) else {
-                // the project exited. The kernel keeps this process's attach
+                // the project exited. The kernel keeps this process attach
                 // record, and the orphaned frames, until it is released: let
-                // go now, or the window's memory is never freed.
+                // go now, or the memory of the window is never freed.
                 let _ = kernel.release(handle);
                 self.slots[i] = Slot::default();
                 return Attached::Gone;

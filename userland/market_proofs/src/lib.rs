@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The market capsule's readiness gate, included and exercised.
+//! The readiness gate of the market capsule, included and exercised.
 
 extern crate alloc;
 
@@ -39,7 +39,7 @@ mod index_decode_tests;
 pub mod release_wire;
 
 pub mod meter;
-// The meter's files name each other from its crate root.
+// The files of the meter name each other from its crate root.
 use meter::{budget, channel, error, state};
 pub mod store;
 

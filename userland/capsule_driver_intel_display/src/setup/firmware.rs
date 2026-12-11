@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Firmware's picture into both scanout surfaces before the plane moves to
+//! The picture of Firmware into both scanout surfaces before the plane moves to
 //! them, so taking the output over shows no black frame. It is read once
-//! through a write-combining window of the aperture at the plane's live
-//! graphics address (GMADR maps the GGTT's low part: PRM GMADR, as known
+//! through a write-combining window of the aperture at the plane live
+//! graphics address (GMADR maps the low part of the GGTT: PRM GMADR, as known
 //! to the author). A picture outside the aperture, or a window the broker
-//! refuses, leaves the surfaces black until the compositor's first FLUSH.
+//! refuses, leaves the surfaces black until the first FLUSH of the compositor.
 
 use alloc::vec;
 

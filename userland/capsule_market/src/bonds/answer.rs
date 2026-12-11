@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Settle's answers to the bond cache's reads, taken before any request:
-//! believed only from settle's registry pid, with the NSTL magic and the
+//! The answers of Settle to the reads of the bond cache, taken before any request:
+//! believed only from the registry pid of the settle, with the NSTL magic and the
 //! request id in flight.
 
 use nonos_settle_proto::{async_answer, parse_header, parse_read_reply, ReplyError, OP_READ};
@@ -23,7 +23,7 @@ use nonos_settle_proto::{async_answer, parse_header, parse_read_reply, ReplyErro
 use super::wire::{settle, Bonds};
 
 impl Bonds {
-    /// Whether `rx` was settle's frame, taken here and needing no reply.
+    /// Whether `rx` was the frame of settle, taken here and needing no reply.
     pub fn on_frame(&mut self, sender: u32, rx: &[u8], now_ms: u64) -> bool {
         if parse_header(rx).is_none() || sender == 0 || settle().map(|s| s.1) != Some(sender) {
             return false;

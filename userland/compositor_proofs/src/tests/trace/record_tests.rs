@@ -67,13 +67,13 @@ fn a_wait_longer_than_the_counter_has_run_starts_the_frame_at_zero() {
     assert_eq!(s.total, 400, "and the frame counted from the counter's zero");
 }
 
-// The cycle counter's rate is measured once, over the trace's first
+// The the rate of cycle counter is measured once, over the trace first
 // 100 ms, so it is a little off. A request that waited 2 ms, a minute
 // into a trace, at 3 GHz measured 0.1% slow: placed on the counter by
-// that rate from the trace's start, its queued millisecond came 60 ms
+// that rate from the start of the trace, its queued millisecond came 60 ms
 // early and the frame read a 62 ms wait (measured 0.1% fast it came
 // after its own receipt and read none). Kept as the milliseconds it
-// waited, it reads its 2 ms, the rate's error on 2 ms alone.
+// waited, it reads its 2 ms, the error of the rate on 2 ms alone.
 #[test]
 fn a_wait_does_not_grow_with_the_time_since_tracing_began() {
     let (truth, measured) = (3_000_000u64, 2_997_000u64);

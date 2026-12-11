@@ -16,10 +16,10 @@
 
 /*
  * The mounts a family sees, in one table: /proc/<pid>/mounts, mountinfo,
- * /proc/filesystems, statfs's f_type and stat's st_dev all come from it,
+ * /proc/filesystems, statfs f_type and stat st_dev all come from it,
  * so they agree with each other.
  *
- * The tree itself is the store, read-only to a guest; the family's private
+ * The tree itself is the store, read-only to a guest; the family private
  * directories are writable, and are the tmpfs mounts a Linux system has in
  * the same places; /dev, /proc and /sys are made by the personality.
  */

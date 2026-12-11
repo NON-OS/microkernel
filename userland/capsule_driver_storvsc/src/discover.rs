@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The channel in the device table: the record the VMBus core had the
-//! kernel make for the SCSI controller's channel, with its relid. The core
+//! kernel make for the channel of the SCSI controller, with its relid. The core
 //! gives it once the host has offered it, so the driver waits a while for
 //! it.
 
@@ -36,7 +36,7 @@ pub struct Found {
 /// How often the table is looked at while the channel is not there.
 const LOOK_MS: u64 = 100;
 
-/// The first SCSI channel's record, looked for until CHANNEL_MS pass.
+/// The record of the first SCSI channel, looked for until CHANNEL_MS pass.
 pub fn find() -> Option<Found> {
     let deadline = Deadline::after_ms(CHANNEL_MS);
     loop {
@@ -59,8 +59,8 @@ fn look() -> Option<Found> {
     buf[..core::cmp::min(n as usize, MAX_DEVICES)].iter().find_map(found)
 }
 
-/// The record as this driver takes it: a virtual-bus record of Microsoft's
-/// with the SCSI interface. Relid 0 is never a channel's.
+/// The record as this driver takes it: a virtual-bus record of Microsoft
+/// with the SCSI interface. Relid 0 is never that of a channel.
 pub fn found(r: &DeviceRecord) -> Option<Found> {
     let ours = r.bus_kind == BUS_KIND_VIRT && r.vendor == VMBUS_VENDOR && r.device == SCSI_DEVICE;
     (ours && r.irq_source != 0).then_some(Found { device_id: r.device_id, relid: r.irq_source })

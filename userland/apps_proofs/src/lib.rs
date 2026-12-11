@@ -23,7 +23,7 @@
 
 extern crate alloc;
 
-/// The calculator's arithmetic, why it stops and how it shows numbers and
+/// The arithmetic of the calculator, why it stops and how it shows numbers and
 /// errors, and its keypad: the window state, every button and the actions they
 /// run, the key map, where every control sits and the hover that names it,
 /// under `calc` as in the capsule so the files' `crate::calc::` and `super::`
@@ -94,7 +94,7 @@ pub mod calc {
     }
 }
 
-/// The clock's calendar arithmetic and what it says when the system clock
+/// The clock calendar arithmetic and what it says when the system clock
 /// cannot be read or set.
 #[path = "../../capsule_clock/src/clock/civil.rs"]
 pub mod clock_civil;
@@ -105,7 +105,7 @@ pub mod clock_stopwatch;
 #[path = "../../capsule_clock/src/clock/timer.rs"]
 pub mod clock_timer;
 
-/// The clock's tabs and where its buttons sit, which painting, clicks and
+/// The clock tabs and where its buttons sit, which painting, clicks and
 /// hover all read, and the window they are laid out in.
 #[path = "."]
 pub mod clock {
@@ -117,10 +117,10 @@ pub mod clock {
     pub mod tabs;
 }
 
-/// The file manager's target table where it needs no store: what a click or a
+/// The target table of the file manager where it needs no store: what a click or a
 /// hover names in the Browse list and grid, scrolled or not, on the selection
 /// band and in the sidebar, and the hover that feeds on it. `state` is the
-/// shim `fs_proofs` keeps for the two enums the list's columns name.
+/// shim `fs_proofs` keeps for the two enums the columns name of the list.
 #[path = "."]
 pub mod fm {
     #[path = "../../capsule_file_manager/src/fm/browse_hit.rs"]
@@ -164,7 +164,7 @@ pub mod image_budget;
 #[path = "../../capsule_image_viewer/src/viewer/says.rs"]
 pub mod image_says;
 
-/// What the image viewer's overlays say, where its gallery scrolls and which
+/// What the overlays of the image viewer say, where its gallery scrolls and which
 /// thumbnails it keeps, its prev and next buttons and the tiles a click or a
 /// hover names, the window it opens at, and how often it asks the shell for a
 /// file. Mounted as `viewer` at the root so the files' `crate::viewer::` paths
@@ -197,14 +197,14 @@ pub mod viewer {
 }
 
 /// Whether the markdown viewer lays out what it read from /readme.txt. Its
-/// parser's side (a blank file parses to no blocks) is proven with the parser
+/// the side of the parser (a blank file parses to no blocks) is proven with the parser
 /// in capsule_mdview/layout_tests.
 #[path = "../../capsule_mdview/src/mdview/verdict.rs"]
 pub mod mdview_verdict;
 
-/// Where the markdown viewer's lines sit, how far its wheel scrolls the page
-/// and the margin and window it draws them in, over the viewer's own line
-/// metrics. Mounted with a `layout` that names what the capsule's does, so the
+/// Where the lines of the markdown viewer sit, how far its wheel scrolls the page
+/// and the margin and window it draws them in, over the line of the viewer
+/// metrics. Mounted with a `layout` that names what the capsule does, so the
 /// files' `super::layout` resolves.
 #[path = "."]
 pub mod mdview_page {
@@ -251,7 +251,7 @@ pub mod video_full_screen;
 #[path = "../../capsule_video_player/src/app/open_arg_reply.rs"]
 pub mod video_open_arg;
 
-/// The video player's key map on its list pages, where printable keys type
+/// The key map of the video player on its list pages, where printable keys type
 /// into the search. `action.rs` names `crate::ui::screen::Route`.
 #[path = "."]
 pub mod video_event {
@@ -260,7 +260,7 @@ pub mod video_event {
     #[path = "../../capsule_video_player/src/event/key.rs"]
     pub mod key;
 }
-/// The video player's routes, where its list starts so the selection stays
+/// The routes of the video player, where its list starts so the selection stays
 /// in sight, where its pages and its player put each control, the one table
 /// a click and the hover search, and the hover itself.
 #[path = "."]
@@ -302,7 +302,7 @@ pub mod ui {
     }
 }
 
-/// The process monitor's table and status-strip notes.
+/// The process monitor table and status-strip notes.
 #[path = "../../capsule_process_manager/src/pm/state/notes.rs"]
 pub mod pm_notes;
 
@@ -312,14 +312,14 @@ pub mod pm_critical;
 #[path = "../../capsule_process_manager/src/pm/format.rs"]
 pub mod pm_format;
 
-/// A pasted line into the process monitor's search field.
+/// A pasted line into the search field of the process monitor.
 #[path = "../../capsule_process_manager/src/pm/state/query_paste.rs"]
 pub mod pm_query_paste;
 
-/// The audio player's transport (its play, pause and feed state machine) and
+/// The audio player transport (its play, pause and feed state machine) and
 /// what the window says when it cannot play. The transport names its decoder,
 /// resampler and debug marker by `crate::` paths, so those are mounted at this
-/// crate's root under the same names; the marker is a no-op here. `#[path = "."]`
+/// the root of the crate under the same names; the marker is a no-op here. `#[path = "."]`
 /// keeps the inline modules' includes relative to this directory, which has no
 /// `decode/` or `transport/` of its own.
 #[path = "../../capsule_audio_player/src/trouble.rs"]
@@ -338,7 +338,7 @@ pub mod decode {
     pub use decoder::{AudioInfo, Decoder};
 }
 
-/// The audio player's waveform bars, built as a track decodes, and the largest
+/// The audio player waveform bars, built as a track decodes, and the largest
 /// track it reads whole.
 #[path = "../../capsule_audio_player/src/peaks.rs"]
 pub mod peaks;
@@ -352,7 +352,7 @@ pub mod mark {
     pub fn mark(_line: &str) {}
 }
 
-/// Which files the audio player's library lists (only what its decoder opens),
+/// Which files the library lists of the audio player (only what its decoder opens),
 /// the order of its "By format" tab and what it does with a file the desktop
 /// shell hands it, under `library` as in the capsule so `super::track`
 /// resolves.
@@ -409,7 +409,7 @@ mod calc_paste_tests;
 mod clock_span_tests;
 #[cfg(test)]
 mod clock_tests;
-/// The file manager's proof windows and drawn-box checks, at the display
+/// The file manager proof windows and drawn-box checks, at the display
 /// scale in force.
 pub mod fm_check;
 pub mod fm_window;
@@ -431,7 +431,7 @@ mod pm_paste_tests;
 mod pm_tests;
 #[cfg(test)]
 mod video_browse_tests;
-/// The video player's proof windows, at the display scale in force.
+/// The proof windows of the video player, at the display scale in force.
 pub mod video_check;
 #[cfg(test)]
 mod video_full_screen_tests;
@@ -451,7 +451,7 @@ pub mod pm_screen;
 pub mod metrics;
 #[path = "../../capsule_process_manager/src/pm/ui/fit.rs"]
 pub mod pm_fit;
-/// The process monitor's hit test and the hover named by it, mounted as the
+/// The process monitor hit test and the hover named by it, mounted as the
 /// capsule has them over a stand-in for its state, under `pm` so the files'
 /// `crate::pm::` and `super::` paths resolve.
 #[path = "."]
@@ -516,13 +516,13 @@ mod pm_cut_tests;
 #[cfg(test)]
 mod pm_fit_tests;
 
-/// The audio player's load, read and decoded a tick at a time.
+/// The load of the audio player, read and decoded a tick at a time.
 #[path = "../../capsule_audio_player/src/loading.rs"]
 pub mod loading;
 
 /// Where the audio player puts each control, which track a click on its queue
 /// means, the one table a click and the hover search, and the hover itself,
-/// on the player's own geometry and type scale.
+/// on the geometry of the player and type scale.
 #[path = "."]
 pub mod audio_ui {
     #[path = "../../capsule_audio_player/src/ui/geometry.rs"]
@@ -576,11 +576,11 @@ pub mod audio_fetch_name;
 #[cfg(test)]
 mod audio_fetch_tests;
 
-/// The player's volume controls as the system's master volume.
+/// The volume of the player controls as the master volume of the system.
 #[path = "../../capsule_audio_player/src/volume.rs"]
 pub mod audio_volume;
 
-/// The player's keys away from the Search field.
+/// The player keys away from the Search field.
 #[path = "../../capsule_audio_player/src/ui/shortcut.rs"]
 pub mod audio_shortcut;
 
@@ -597,21 +597,21 @@ pub mod audio_downloads {
     pub mod row_text;
 }
 
-/// Where the cover art's grid motif draws its floor lines.
+/// Where the grid motif of the cover art draws its floor lines.
 #[path = "../../capsule_audio_player/src/ui/art/rungs.rs"]
 pub mod audio_rungs;
 
 #[cfg(test)]
 mod audio_downloads_tests;
 
-/// What Music reads from a file's tags, and how it groups a library.
+/// What Music reads from the tags of a file, and how it groups a library.
 #[path = "../../capsule_audio_player/src/library/tags/mod.rs"]
 pub mod audio_tags;
 
 #[cfg(test)]
 mod audio_tags_tests;
 
-/// The audio player's proof windows, at the display scale in force.
+/// The proof windows of the audio player, at the display scale in force.
 pub mod audio_check;
 #[cfg(test)]
 mod audio_hover_tests;
@@ -624,7 +624,7 @@ mod audio_time_tests;
 
 /// About: the Overview badge read from how the kernel admitted the window,
 /// the capability count from the word the kernel holds for it, and the
-/// Display screen's present path. Mounted as About's `data` so the files'
+/// The present path of Display screen. Mounted as About `data` so the files'
 /// `super::` paths resolve.
 #[path = "."]
 pub mod about_data {
@@ -650,7 +650,7 @@ mod about_old_wrap;
 mod about_wrap_tests;
 
 /// About whole: its sidebar, its wheel, every screen and the frame that
-/// paints them, mounted as About's own modules so the files' `crate::about::`
+/// paints them, mounted as the modules of About so the files' `crate::about::`
 /// and `super::` paths resolve. Its kernel reads are answered with fixed
 /// content (`about_double`), so a screen paints alike on every run.
 #[path = "."]
@@ -701,7 +701,7 @@ mod feed_tests;
 #[cfg(test)]
 mod gui_demo_tests;
 
-/// The input probe's echo, its surface state and its drawing, mounted as its
+/// The echo of the input probe, its surface state and its drawing, mounted as its
 /// own modules so the files' `super::` paths resolve.
 #[path = "."]
 pub mod input_probe {

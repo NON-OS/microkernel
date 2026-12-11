@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Text between a guest and the desktop's clipboard, both ways, as
+//! Text between a guest and the clipboard of the desktop, both ways, as
 //! clip/desk.rs carries it: a selection the guest sets with focus read
-//! through a pipe and copied there; the desktop's text offered while the
+//! through a pipe and copied there; the text of the desktop offered while the
 //! guest holds none, and written into the pipe a receive passes.
 
 use nonos_capsule_wayland_proofs::client::*;
@@ -28,7 +28,7 @@ const DEVICE: u32 = 31;
 const SOURCE: u32 = 32;
 const TEXT: &str = "text/plain;charset=utf-8";
 
-/// A shown window with the keyboard, a data device, and the desktop's
+/// A shown window with the keyboard, a data device, and the desktop
 /// clipboard service there.
 fn ready() -> Client {
     desk::with(|d| d.clipboard_on = true);
@@ -61,7 +61,7 @@ fn a_selection_set_with_focus_is_copied_to_the_desktop() {
     c.req(MANAGER, 0, &[A::U(SOURCE)]);
     c.req(SOURCE, 0, &[A::S(TEXT)]);
     c.req(DEVICE, 1, &[A::U(SOURCE), A::U(1)]);
-    // The source is asked to send its text, with a pipe's write end.
+    // The source is asked to send its text, with the write end of a pipe.
     let (bytes, fds) = c.s.recv(usize::MAX);
     assert_eq!(fds.len(), 1, "the write end");
     let mut at = 0;
@@ -86,7 +86,7 @@ fn a_selection_set_with_focus_is_copied_to_the_desktop() {
 fn the_desktops_text_is_pasted_into_a_guest_that_holds_none() {
     let mut c = ready();
     desk::with(|d| d.clipboard = b"from the desktop".to_vec());
-    // The keyboard entering again offers the desktop's selection.
+    // The keyboard entering again offers the selection of the desktop.
     let window = c.s.guest.scene.win.window.expect("open");
     desk::keys_notice(window, false);
     desk::keys_notice(window, true);

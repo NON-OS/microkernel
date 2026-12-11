@@ -16,10 +16,10 @@
 
 /*
  * The times the family set on its files with utimensat, which the store
- * cannot keep: it records one time, the last write's.
+ * cannot keep: it records one time, those of the last write.
  *
  * A time set here stands until the file is written again, which moves the
- * store's own time past it, as a write moves mtime on Linux.
+ * the time past of store it, as a write moves mtime on Linux.
  */
 
 use alloc::vec::Vec;
@@ -29,7 +29,7 @@ use core::cell::RefCell;
 pub struct Set {
     pub atime_ms: u64,
     pub mtime_ms: u64,
-    /* The store's time when these were set: a later write replaces them. */
+    /* The time of the store when these were set: a later write replaces them. */
     pub written_ms: u64,
 }
 

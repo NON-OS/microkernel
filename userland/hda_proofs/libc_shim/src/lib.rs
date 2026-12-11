@@ -18,7 +18,7 @@
 //!
 //! What matters most is the order. The broker frees a DMA frame the moment
 //! the grant behind it goes, so every broker call is recorded in order, each
-//! with what the controller's registers held as it was made, and a test reads
+//! with what the registers of the controller held as it was made, and a test reads
 //! the teardown off that log: what was stopped before bus mastering went off,
 //! and whether anything was given back before the release.
 
@@ -49,7 +49,7 @@ pub use records::{mk_device_list, offer_devices, Bar, DeviceRecord, BAR_KIND_MMI
 pub use serve::{mk_ipc_send, mk_irq_ack, mk_irq_wait, replies, MK_IRQ_WAIT_TIMED_OUT};
 pub use types::{DmaMapOut, IrqBindOut, MmioMapOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

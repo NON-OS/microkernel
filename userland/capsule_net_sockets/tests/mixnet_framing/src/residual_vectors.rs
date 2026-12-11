@@ -48,7 +48,7 @@ fn the_rest_comes_back_in_order() {
     release(k);
 }
 
-/// One socket's leftovers must never be served to another.
+/// The leftovers of one socket must never be served to another.
 #[test]
 fn a_socket_only_reads_its_own_leftovers() {
     let a = key(3);

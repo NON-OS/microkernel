@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The shield's custody. The shield runs the phones' wallet core, which
+//! The custody of the shield. The shield runs the phones' wallet core, which
 //! opens its account from the recovery words, so the keyring gives the words
 //! of an HD wallet to the wallet that owns it, and seals them to this machine
 //! and opens them again beside their account key. A wallet from a private key
@@ -135,12 +135,12 @@ pub fn shield_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<
     for (i, slot) in indices.iter_mut().take(count).enumerate() {
         *slot = u16::from_le_bytes([packed[1 + 2 * i], packed[2 + 2 * i]]);
     }
-    // Kept only beside the account they derive: never another wallet's words.
+    // Kept only beside the account they derive: the words of never another wallet.
     let theirs = crate::server::words_own::words_derive(&indices[..count], &key);
     wipe(&mut key);
     /*
      * Words sealed under the legacy root (ledger H-21) are sealed again under
-     * this capsule's bound root, only once they are known to be this wallet's,
+     * the bound root of this capsule, only once they are known to be that of this wallet,
      * and the new blob goes back for the caller to store in place of the old.
      * Not sealed now (no entropy): nothing goes back, and the next opening
      * tries again.

@@ -17,7 +17,7 @@
 /// Header shared by every net.nym request and reply.
 pub const HDR_LEN: usize = 20;
 
-/// Wire magic, matching the mixnet capsule's protocol.
+/// Wire magic, matching the protocol of the mixnet capsule.
 pub const MAGIC: u32 = 0x4E59_4D31;
 
 /// Frame a request. Layout is magic, version, op, errno, reserved, request id,

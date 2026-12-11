@@ -24,7 +24,7 @@ use super::dispatch::dispatch;
 use crate::jobs::{on_frame, solve_step, Work};
 use crate::meter::{uptime_ms, Meter};
 
-/// Its own reply inbox: 0x1_0000_0010 was driver_hda's too, and of two
+/// Its own reply inbox: 0x1_0000_0010 was driver_hda too, and of two
 /// holders of one reply inbox, the second registered could never answer.
 const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_001B;
 const MAX_MSG: usize = 4096;
@@ -37,9 +37,9 @@ pub fn run() -> ! {
         let mut sender = 0u32;
         let n = mk_ipc_recv_from(0, buf.as_mut_ptr(), MAX_MSG, work.wait_ms(), &mut sender);
         work.tick(uptime_ms());
-        // A slice of an offer's proof of work between requests (v1.4.34).
+        // A slice of an offer proof of work between requests (v1.4.34).
         solve_step(&mut work, &mut meter);
-        // A job step's answer from settle is taken here and needs no reply.
+        // The answer of a job step from settle is taken here and needs no reply.
         // A length past the buffer is not a frame this loop received whole.
         let Some(rx) = usize::try_from(n).ok().and_then(|n| buf.get(..n)).filter(|_| n > 0) else {
             continue;
@@ -53,9 +53,9 @@ pub fn run() -> ! {
                 dispatch(&mut meter, &mut work, &call)
             }
             /*
-             * Not this wire's frame: answered under op and id zero. The caller
+             * Not the frame of this wire: answered under op and id zero. The caller
              * is blocked in its call until a reply comes, and the kernel keeps
-             * its place in this service's reply queue until then.
+             * its place in the reply queue of this service until then.
              */
             None => status_reply(0, 0, 0, EINVAL),
         };

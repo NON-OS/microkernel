@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The host's ports through the PIO grant: the kernel runs every `in` and
+//! The host ports through the PIO grant: the kernel runs every `in` and
 //! `out`, bounded to the SMBus BAR.
 
 use nonos_libc::{mk_idle_ms, mk_pio_read, mk_pio_write, Deadline};

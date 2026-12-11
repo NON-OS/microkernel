@@ -5,10 +5,10 @@ real client, `nsh_client`, with the real `NONOSATT` checker, `nsh_attest`
 (`NonosAttester`), and the real role table, `nsh_roles`.
 
 The host is nsh_attest_proofs' passing spec. Its enrolment, its P-256 AK
-and its version 5 documents are built by that crate's builders, compiled
+and its version 5 documents are built by the builders of that crate, compiled
 here from their sources, and made afresh for each challenge the server
 asks the kernel for. The role table, revocation lists, grants and the
-user's keys are nsh_roles_proofs' builders, also compiled from source.
+the keys of the user are nsh_roles_proofs' builders, also compiled from source.
 Every signature is real: Ed25519 and ML-DSA-65 keys from fixed seeds.
 
 - **The good run** (`good`). The client accepts the host, the table admits
@@ -33,7 +33,7 @@ Every signature is real: Ed25519 and ML-DSA-65 keys from fixed seeds.
   `deny` says `BUSY`.
 - **The session** (`session`). Input, window and signals reach the host.
   Each body the rules refuse ends the session, and the record says
-  aborted. `CLOSE`, an exit, the idle timeout, the grant's end and a
+  aborted. `CLOSE`, an exit, the idle timeout, the grant end and a
   revocation each end with their own footer reason. Output is cut into
   frames and counted, commands, digests and refused calls are recorded,
   and host calls wait for a running session.
@@ -50,31 +50,31 @@ Every signature is real: Ed25519 and ML-DSA-65 keys from fixed seeds.
   A list is never replaced by an older one, or by one the table does not
   trust, and a refused install keeps the list held. A store that cannot
   vouch refuses logins and stops every session once.
-- **`nsh`** (`cli`). The client's command line runs against the loopback
+- **`nsh`** (`cli`). The command line of the client runs against the loopback
   host from the files an operator hands a user. It logs in, runs a
-  command, prints its output, keeps the record with the host's document,
-  and exits with the shell's status. It refuses a host attesting another
+  command, prints its output, keeps the record with the document of the host,
+  and exits with the status of the shell. It refuses a host attesting another
   handshake with 255, and bad arguments with 2.
-- **Noise** (`noise`). The fuzz target's oracle, `kit::noise`, runs on
+- **Noise** (`noise`). The oracle of the fuzz target, `kit::noise`, runs on
   fixed inputs: noise at each stage, every kind with bodies at their edges,
   and a good `USER_AUTH` flipped or cut short. The server never panics, and
   every frame it sends opens and is one the client may receive then.
   Nobody is admitted, nothing follows the end, and a record that ends
   checks.
 - **Loopback** (`loopback`). The server runs over TCP on 127.0.0.1 with
-  `/bin/sh` behind it and the system's randomness. An attested host runs
+  `/bin/sh` behind it and the randomness of the system. An attested host runs
   `echo nsh-loopback-$((6*7))` and the client sees `nsh-loopback-42`. A
   host whose kernel cannot attest, or attests another handshake, is
   refused before any credential leaves, and an expired grant is refused.
   The wire shows the hybrid suite. The plaintext hellos carry suite 1 with
   an X-Wing key of 1216 bytes (ML-KEM-768 then X25519) and a ciphertext of
-  1120. The record's Ed25519 and ML-DSA-65 halves each verify alone, and
+  1120. The record Ed25519 and ML-DSA-65 halves each verify alone, and
   spoiling either one fails the record.
 
 Each rule of `nsh_server` was also broken on purpose, one at a time: 35
 mutants, 34 caught. The one left removes the check that an `AUTH_REFUSED`
 code is one that frame may carry. It is equivalent: the only refusal
-outside that set is a login with an escalation grant, which `nsh_wire`'s
+outside that set is a login with an escalation grant, which `nsh_wire`
 `USER_AUTH` parser refuses first.
 
 The fuzz target is in `fuzz/`: `nsh_server_feed`, over `kit::noise`. Seed

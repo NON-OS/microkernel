@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A second thread that looks at the serve loop's breadcrumbs every
+//! A second thread that looks at the serve loop breadcrumbs every
 //! WATCH_MS and says, once, a turn stuck in one step: a stuck turn never
-//! ends, so the loop's own slow-turn line never comes. Its lines are built
+//! ends, so the slow-turn line never of the loop comes. Its lines are built
 //! on its stack, not the heap, whose lock the stuck loop may hold. Silence
 //! from it while callers go unanswered means the process is not running.
 

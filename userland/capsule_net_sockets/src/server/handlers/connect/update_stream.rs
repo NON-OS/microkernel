@@ -20,7 +20,7 @@ use crate::sockets::SocketKey;
 
 use super::pending;
 
-/// A blocking connect by address. The caller's reply waits until the
+/// A blocking connect by address. The reply of the caller waits until the
 /// handshake resolves; this service does not.
 pub fn update_stream(
     pid: u32,

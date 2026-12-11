@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz targets for the browser's stylesheet parser and cascade, its web font
+# Fuzz targets for the browser stylesheet parser and cascade, its web font
 # path and its image decoders, mounted by capsule_browser_proofs. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]

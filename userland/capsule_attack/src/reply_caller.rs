@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The caller reply-twice answers (reply_twice.rs): a worker thread whose
-//! one call to test.attack's own port is still waiting when the answer
+//! one call to the port of test.attack is still waiting when the answer
 //! comes, so the answer has a call to reach, and what that call got back.
 
 use core::sync::atomic::{AtomicI64, AtomicU8, Ordering};
@@ -40,8 +40,8 @@ fn call(body: usize) {
     RC.store(rc, Ordering::Release);
 }
 
-/// Start the call carrying `body` on the worker: the thread's id, which is
-/// the sender its request names, or the spawn's errno.
+/// Start the call carrying `body` on the worker: the id of the thread, which is
+/// the sender its request names, or the errno of the spawn.
 pub fn start(body: u8) -> Result<u32, i64> {
     SEAT.spawn(call, usize::from(body))
 }

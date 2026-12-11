@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Telling the reader a page's script was stopped.
+//! Telling the reader the script of a page was stopped.
 
 use alloc::string::String;
 
@@ -31,7 +31,7 @@ const NOTICE_MS: i64 = 8_000;
  * page stays as the code left it, usable. Saying nothing would leave the
  * reader with a page that silently half works, so the stop is said in the
  * status bubble at the bottom of the page and on the debug console. Run
- * once a tick, after the page's timers and whatever the tick's input and
+ * once a tick, after the page timers and whatever the input of the tick and
  * fetches ran: one stop, however it came about, is reported once.
  */
 /// Report a stopped script, and take the notice down when its time is up.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiPlatformDevice: a platform controller's record (the kernel's
+//! MkAcpiPlatformDevice: the record of a platform controller (the kernel
 //! `broker/acpi/platform_wire.rs` lays it out) handed over for the device
 //! table; the answer is the broker device id, new or already there.
 

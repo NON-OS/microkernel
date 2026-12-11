@@ -14,7 +14,7 @@ syscalls. capsule_nox_settle links it.
   does not read whole.
 - `http_post` frames a request for a host.
 
-Taken from the wallet's own rpc module (`capsule_wallet_nonos/src/wallet/rpc`,
+Taken from the rpc module of the wallet (`capsule_wallet_nonos/src/wallet/rpc`,
 B owns both); the wallet moves onto this crate in B8. Logs, quantities and
 the JSON scanning are new.
 

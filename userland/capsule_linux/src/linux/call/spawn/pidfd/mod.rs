@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! pidfds: the descriptor clone's CLONE_PIDFD gives a parent for its child.
+//! pidfds: the CLONE_PIDFD of the descriptor clone gives a parent for its child.
 //! One refers to one process: poll, select and epoll read it POLLIN once
 //! that process has ended, waitid(P_PIDFD) waits for it, and
 //! pidfd_send_signal signals it. pidfd_open is not served, so every pidfd
-//! here is a clone's.
+//! here is that of a clone.
 
 mod fd;
 mod give;

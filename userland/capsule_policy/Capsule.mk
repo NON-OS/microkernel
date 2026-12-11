@@ -13,7 +13,7 @@ CAPSULE_SERVICE_ENDPOINT := service:4108:policy
 CAPSULE_REPLY_ENDPOINT   := reply:4109:endpoint.policy.reply
 # CoreExec | IPC | Memory | FileSystem | PolicyPush
 #   = 0x01 | 0x08 | 0x10 | 0x40 | 0x40000000000 = 0x40000000059
-# PolicyPush gates AdminPolicyPush, the capsule's one kernel call. No Admin.
+# PolicyPush gates AdminPolicyPush, the one kernel call of the capsule. No Admin.
 # FileSystem: kept settings are restored through vfs (src/restore/tick.rs)
 # and kept there when they change (src/keep), which vfs serves only a
 # holder of it.

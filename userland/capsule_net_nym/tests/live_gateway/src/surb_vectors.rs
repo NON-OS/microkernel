@@ -1,4 +1,4 @@
-//! Reply blocks, against the layout nym's reader expects.
+//! Reply blocks, against the reader of the layout nym expects.
 
 use crate::sphinx_root::sphinx::constants::{
     HEADER_SIZE, NODE_ADDRESS_LENGTH, PAYLOAD_KEY_SIZE,

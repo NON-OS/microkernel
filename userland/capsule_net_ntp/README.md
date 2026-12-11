@@ -4,7 +4,7 @@
 
 `capsule_net_ntp` is the SNTP time-sync client, the handle `net.ntp.client`.
 when Direct is the network the person chose, it asks one fixed time server for
-the time over `net.udp`, checks the reply, and hands the server's transmit time
+the time over `net.udp`, checks the reply, and hands the server transmit time
 to the kernel with `MkTimeAdjust`. it repeats every 15 minutes. it serves no
 requests of its own.
 
@@ -24,7 +24,7 @@ kernel wall clock offset (src/syscall/microkernel/time.rs)
 
 it is built into the `microkernel-net-ntp` profile and the `nonos-ntp-smoketest`
 feature, and is not in the desktop image. the capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ## Microkernel contract
 
@@ -71,14 +71,14 @@ the capsule exposes no served endpoint. it drives `net.udp` as a client
 
 no CoreExec, Crypto, FileSystem or hardware bit. without Crypto the nonce is the
 clock rather than a random value. TimeSet is the one authority here that changes
-system state: whoever controls an accepted reply sets the machine's wall clock.
+system state: whoever controls an accepted reply sets the wall clock of the machine.
 the kernel installs the mask from the verified manifest at spawn and the capsule
 cannot widen it.
 
 ## Privacy and persistence
 
 - under Direct the request goes out in the clear. the server and every observer
-  on the path see the machine's address every 15 minutes, and the request's
+  on the path see the machine address every 15 minutes, and the request
   transmit timestamp carries the local clock.
 - nothing is persisted. the serial line `[NTP] SYNC ok unix_ms=<ms>` prints the
   time applied; `[NTP] time sync skipped: <reason>` says why nothing was asked.
@@ -86,14 +86,14 @@ cannot widen it.
 ## Runtime lifecycle
 
 spawned by the verified path. each turn of the loop asks
-`nonos_route_link::direct_refusal()`, which reads the policy store's default
+`nonos_route_link::direct_refusal()`, which reads the policy store default
 network. while the answer is a refusal, `step` (`src/decide.rs`) logs the reason
 once, the RTC time is kept, and the capsule looks again every `ROUTE_CHECK_MS`,
 30 s (`sleep_ms`, built on `MkYield`). an unknown or unreadable default counts as
 the mixnet and refuses. only once Direct is the default does it look up
 `net.udp`, bind its port and run the exchange, then sleep `RESYNC_INTERVAL_MS`,
 15 minutes, before the next turn. on a machine set to an anonymous network
-nothing of this capsule's touches the network. the `microkernel-net-ntp` profile
+nothing of this capsule touches the network. the `microkernel-net-ntp` profile
 carries no policy store, so there the default cannot be read and the capsule
 never asks a server.
 

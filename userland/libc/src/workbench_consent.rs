@@ -29,7 +29,7 @@ const ASK_CRED: u64 = 4;
 const APPLY: u64 = 5;
 const WITHDRAW: u64 = 6;
 
-/// An ask standing for the person's answer.
+/// An ask standing for the answer of the person.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ConsentTicket(pub u64);
 
@@ -59,7 +59,7 @@ fn ticket(rc: i64) -> Result<ConsentTicket, i64> {
 /// Ask to make a workbench. Err holds the negative errno: EBUSY while
 /// another ask stands, EAGAIN while the wait after a voided ask runs,
 /// ENODEV when the kernel cannot show a code no capsule can read (a display
-/// driver holds the screen), EINVAL for a change the workbench's rules
+/// driver holds the screen), EINVAL for a change the workbench rules
 /// would refuse.
 pub fn mk_ask_workbench_create() -> Result<ConsentTicket, i64> {
     ticket(call(ASK_CREATE, 0, 0, 0))
@@ -70,12 +70,12 @@ pub fn mk_ask_workbench_grant(id: u64, grants: u64) -> Result<ConsentTicket, i64
     ticket(call(ASK_GRANT, id, grants, 0))
 }
 
-/// Ask to let workbench `id`'s members reach `port`.
+/// Ask to let workbench `id` members reach `port`.
 pub fn mk_ask_workbench_allow(id: u64, port: u32) -> Result<ConsentTicket, i64> {
     ticket(call(ASK_ALLOW, id, u64::from(port), 0))
 }
 
-/// Ask to let workbench `id`'s members use a forge credential for `host`,
+/// Ask to let workbench `id` members use a forge credential for `host`,
 /// a DNS name of 1 to 253 bytes; case does not matter.
 pub fn mk_ask_workbench_cred(id: u64, host: &[u8]) -> Result<ConsentTicket, i64> {
     ticket(call(ASK_CRED, id, host.as_ptr() as u64, host.len() as u64))
@@ -84,7 +84,7 @@ pub fn mk_ask_workbench_cred(id: u64, host: &[u8]) -> Result<ConsentTicket, i64>
 /// How the ask `t` stands; once answered, the answer is final and the
 /// ticket spent. An approval must be applied within ten seconds of the
 /// person giving it. Err holds the negative errno: ENOENT once the ask has
-/// lapsed or is not this caller's, ESTALE when the workbench was paused or
+/// lapsed or is not that of this caller, ESTALE when the workbench was paused or
 /// revoked after the person was asked.
 pub fn mk_workbench_consent_apply(t: ConsentTicket) -> Result<ConsentAnswer, i64> {
     const EINPROGRESS: i64 = -115;

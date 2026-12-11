@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The receiver on, last. On the 82599 the security block's receive path is
+//! The receiver on, last. On the 82599 the receive path of the security block is
 //! held while RXCTRL.RXEN is written (an 82599 erratum, as observed,
 //! unverified); the X540 and X550 do not need it. If the
 //! security block does not report ready within its bound the receiver goes

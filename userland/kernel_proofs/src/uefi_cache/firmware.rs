@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Firmware that answers GetVariable with the specification's attribute words and
+/* Firmware that answers GetVariable with the attribute words of the specification and
  * error codes. Every other service answers EFI_UNSUPPORTED. */
 
 use crate::arch::x86_64::uefi::types::Guid;

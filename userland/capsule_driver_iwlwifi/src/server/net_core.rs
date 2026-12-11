@@ -6,7 +6,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-//! Which process owns net.core now, as the kernel's registry says. Asked on
+//! Which process owns net.core now, as the registry of the kernel says. Asked on
 //! each request that needs it rather than kept, so a net.core that restarts
 //! under a new pid is followed, and none at all admits nobody.
 

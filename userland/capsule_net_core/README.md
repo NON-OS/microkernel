@@ -55,7 +55,7 @@ id it could read, or answers under zeros when the frame is too short.
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS := 0x0047d`: CoreExec (`0x001`), Network (`0x004`), IPC
-(`0x008`), Memory (`0x010`), Crypto (`0x020`, the interface's random seed),
+(`0x008`), Memory (`0x010`), Crypto (`0x020`, the interface random seed),
 FileSystem (`0x040`) and RegisterService (`0x400`, the five names above).
 The capsule owns network stack state only. It does not own MMIO, IRQ, DMA, PIO,
 device enumeration, raw PCI config, or admin authority. It holds `FileSystem`
@@ -118,9 +118,9 @@ intent, not network-global state.
 - Let go of the connections and ports of a client that ended without closing them, as its own
   close and unbind would have: looked for every two seconds, and at once when a connect or bind
   finds no room (`src/server/reap.rs`).
-- A rebuilt stack forgets every client's connections and ports with the old socket set
+- A rebuilt stack forgets every client connections and ports with the old socket set
   (`src/state/store.rs`): their handles name sockets in a set that no longer exists, and the
-  client's next call is told the socket is gone.
+  the next call of the client is told the socket is gone.
 
 ## Release evidence
 
@@ -169,7 +169,7 @@ that took a SYN moves to its backlog of 4 and a fresh socket listens in its
 place (`src/listeners/arm.rs`). `OP_ACCEPT` hands out the oldest connection
 whose handshake is done and answers `E_RX_EMPTY` at once when none is;
 `OP_POLL` on a listener is readable while one waits. A route other than
-Direct, or the listener's owner ending, closes every listener at the next
+Direct, or the owner of the listener ending, closes every listener at the next
 reap.
 
 Not done: no AAAA lookups, no IPv6, and one thread for every caller.

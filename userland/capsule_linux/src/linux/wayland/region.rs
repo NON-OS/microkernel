@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! wl_region: the parts of a surface a client calls opaque, or that take
-//! input. A guest's window takes input everywhere, so an input region
+//! input. The window of a guest takes input everywhere, so an input region
 //! changes nothing. An opaque region is kept (region_cover.rs): one that
-//! covers a pinned window's whole surface lets the compositor put its
+//! covers the whole surface of a pinned window lets the compositor put its
 //! pixels down unblended (present/pinned/show.rs), as wl_surface allows
 //! for the opaque region. A region stays an object either way: a client
 //! names it in later requests, destroys it, and reuses its id.
@@ -51,7 +51,7 @@ pub fn step(guest: &mut Guest, id: u32, opcode: u16, args: &mut Args<'_>) {
 }
 
 /// wl_surface.set_opaque_region on `surface`: the region as it is now, or
-/// none for a null one, kept for the surface's next commit.
+/// none for a null one, kept for the next commit of the surface.
 pub fn set_opaque(guest: &mut Guest, surface: u32, args: &mut Args<'_>) {
     let Some(region) = args.u32() else { return };
     let steps = match region {
@@ -69,7 +69,7 @@ pub fn set_opaque(guest: &mut Guest, surface: u32, args: &mut Args<'_>) {
     }
 }
 
-/// The surface's commit applies the opaque region it was last given.
+/// The commit of the surface applies the opaque region it was last given.
 pub fn commit(guest: &mut Guest, surface: u32) {
     if let Some(s) = guest.scene.surfaces.iter_mut().find(|s| s.id == surface) {
         if let Some(steps) = s.opaque_said.take() {
@@ -78,11 +78,11 @@ pub fn commit(guest: &mut Guest, surface: u32) {
     }
 }
 
-/// Whether `surface`'s opaque region holds the whole of its buffer, `w` by
-/// `h` buffer pixels. The region is in surface pixels: a viewport's
+/// Whether `surface` opaque region holds the whole of its buffer, `w` by
+/// `h` buffer pixels. The region is in surface pixels: a viewport
 /// destination when the surface has one (wp_viewporter: the surface is
-/// that size, whatever the buffer's), else a buffer scale's share of the
-/// buffer's, rounded up so a part pixel is held too.
+/// that size, whatever those of the buffer), else a buffer scale share of the
+//those of / buffer, rounded up so a part pixel is held too.
 pub fn opaque_whole(scene: &Scene, surface: u32, (w, h): (u32, u32)) -> bool {
     let Some(s) = scene.surfaces.iter().find(|s| s.id == surface) else { return false };
     let (sw, sh) = match s.scale.dest {

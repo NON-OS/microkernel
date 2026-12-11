@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What MkTpmOwner's STATE reports on a real TPM 2.0 (NKA-2026-006): the
+//! What MkTpmOwner STATE reports on a real TPM 2.0 (NKA-2026-006): the
 //! owner and lockout authorisations as TPMA_PERMANENT gives them, and the
-//! floor pair checked against the loader's definition on the TPM's answer.
+//! floor pair checked against the definition of the loader on the answer of the TPM.
 
 use super::floor_release::{here, policy};
 use super::kernel_pair_names::{definition, is_ours, BASE, COUNTER};
@@ -30,7 +30,7 @@ use crate::security::tpm::owner::state;
 use crate::security::tpm::transact;
 
 fn submit(cmd: &[u8], out: &mut [u8]) -> Option<usize> {
-    // SAFETY: the test's own swtpm, over TCP.
+    // SAFETY: the swtpm of the test, over TCP.
     unsafe { transact(cmd, out) }.ok()
 }
 
@@ -51,9 +51,9 @@ fn a_new_tpm_has_no_owner_and_no_pair() {
     assert_eq!(s.word(), 0);
 }
 
-/// The kernel's definition of the pair, under a release key, is the one the
-/// loader defines under it: the kernel's name check passes the TPM's own
-/// answer for the loader's pair, and the two definitions are equal bytes.
+/// The kernel definition of the pair, under a release key, is the one the
+/// loader defines under it: the name check of the kernel passes the TPM
+/// answer for the pair of the loader, and the two definitions are equal bytes.
 #[test]
 fn the_loaders_pair_passes_the_kernels_name_check() {
     let Some(t) = Swtpm::start("the_loaders_pair_passes_the_kernels_name_check") else {
@@ -73,7 +73,7 @@ fn the_loaders_pair_passes_the_kernels_name_check() {
     }
 }
 
-/// The public area and name the TPM answers for `index`, through the loader's
+/// The public area and name the TPM answers for `index`, through the loader
 /// own command and parser.
 fn read_public(_t: &Swtpm, index: u32) -> (Vec<u8>, Vec<u8>) {
     let mut out = [0u8; 512];

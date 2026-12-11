@@ -21,8 +21,8 @@
  * holds what belongs to the description rather than to the descriptor: a
  * number naming the description, which dup and fork copy with the rest,
  * whether it was opened O_APPEND, and whether it was opened to read. The
- * description's offset is kept here too: after a fork, a child's write
- * moves the parent's offset, which is how a shell's output and its
+ * the offset of the description is kept here too: after a fork, a child write
+ * moves the offset of the parent, which is how a shell output and its
  * commands' output land one after the other in the same file. Two descriptors share a description
  * exactly when a dup or a fork made one from the other, as on Linux.
  */

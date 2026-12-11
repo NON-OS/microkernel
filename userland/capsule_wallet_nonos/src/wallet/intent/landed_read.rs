@@ -16,10 +16,10 @@
 
 /*
  * The READ (settle op 7, the plan) that says a sent publisher call landed:
- * the view of settle_proto's table and its argument words. Approve reads
- * NOX allowance (2) of `from` for the spender; the Bond's calls bondOf
+ * the view of settle_proto table and its argument words. Approve reads
+ * NOX allowance (2) of `from` for the spender; the Bond calls bondOf
  * (30), deliveryAgentOf (32) and credit (35); Publish and Withdraw the
- * registry's releaseOf (40); Anchor anchoredAt (50). landed.rs reads the
+ * registry releaseOf (40); Anchor anchoredAt (50). landed.rs reads the
  * answer.
  */
 
@@ -32,7 +32,7 @@ use super::abi::{addr, uint};
 use super::call::Publisher;
 use super::review_bond::At;
 
-/// listingId as the registry recomputes it from publish's words.
+/// listingId as the registry recomputes it from the words of publish.
 pub fn listing_of(k: &impl Keccak, publisher_key: &[u8; 32], app_id_hash: &[u8; 32]) -> [u8; 32] {
     k.keccak256(&[LISTING_TAG, *publisher_key, *app_id_hash].concat())
 }

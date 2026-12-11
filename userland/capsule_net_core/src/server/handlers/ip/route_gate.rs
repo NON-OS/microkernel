@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An ICMP message leaves in the clear, so net.ip sends one only on the
-//! Direct route, as net.dns resolves only there. The terminal's ping and an
-//! nsh session's both check the route before they ask; this holds it for
+//! Direct route, as net.dns resolves only there. The terminal ping and an
+//! nsh session both check the route before they ask; this holds it for
 //! every capsule that can reach net.ip.
 
 use nonos_policy_proto::route;

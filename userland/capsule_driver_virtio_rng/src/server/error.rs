@@ -16,7 +16,7 @@
 
 //! Single error-reply path. All handlers funnel through here so
 //! the response shape stays uniform: a 20-byte header echoing the
-//! request's op/flags/request_id followed by a four-byte status.
+//! request op/flags/request_id followed by a four-byte status.
 
 use nonos_libc::mk_ipc_send;
 

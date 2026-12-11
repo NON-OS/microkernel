@@ -6,7 +6,7 @@
  * sem_open fails with ENOSYS rather than hand back a semaphore no other
  * process would see. Unnamed semaphores (sem_init) work within a process.
  * No semaphore can come from sem_open, so sem_close has none to close.
- * sem_unlink stays musl's, and finds no such name (ENOENT).
+ * sem_unlink stays those of musl, and finds no such name (ENOENT).
  */
 #include <semaphore.h>
 #include <errno.h>

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
 //! A DMA region backed by a broker grant, mapped coherent and below 4 GiB:
-//! rtw89's buffer descriptors carry a 32-bit low address, and this driver
+//! the buffer descriptors of rtw89 carry a 32-bit low address, and this driver
 //! keeps the high bits zero (`ring::bd`), so a region above 4 GiB would be
 //! truncated and the card would reach other memory.
 

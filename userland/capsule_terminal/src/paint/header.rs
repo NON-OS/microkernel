@@ -21,7 +21,7 @@ use nonos_toolkit::design::text_role::TextRole;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, text, Rect, Row, Separator};
 
-/// The band's height in logical pixels.
+/// The height of the band in logical pixels.
 const HEADER_H: u32 = 28;
 const MARK: &str = "\u{00D8} NONOS";
 
@@ -37,7 +37,7 @@ pub fn cwd_shown(cwd: &str, w: u32) -> alloc::string::String {
     text::tail(cwd, lane / 2, scale().font(TextRole::Body.px()))
 }
 
-/// The system's mark and the working directory as one row on the window's
+/// The system mark and the working directory as one row on the window
 /// chrome, with a hairline under it.
 pub fn draw_header(cwd: &str, fb: &mut PaintBuffer) {
     let band = Rect { x: 0, y: 0, w: fb.width, h: header_h() };

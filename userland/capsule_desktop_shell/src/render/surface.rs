@@ -17,7 +17,7 @@
 use crate::state::Context;
 use nonos_toolkit::paint::PaintBuffer;
 
-/// A `PaintBuffer` over the shell's backing store, so chrome can draw with the
+/// A `PaintBuffer` over the backing store of the shell, so chrome can draw with the
 /// shared primitives instead of raw writes. The buffer aliases the surface, so a
 /// caller must finish with one before taking another.
 pub fn surface(ctx: &Context) -> PaintBuffer<'_> {

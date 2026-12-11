@@ -32,7 +32,7 @@ impl TxRing {
             if !unsafe { completed(c, self.comp_gen) } {
                 return;
             }
-            // The index is the device's only once the generation is seen.
+            // The index is the device only once the generation is seen.
             fence(Ordering::Acquire);
             let idx = unsafe { read_volatile(addr_of!((*c).d0)) } & COMP_IDX_MASK;
             if (idx as usize) < TX_RING {

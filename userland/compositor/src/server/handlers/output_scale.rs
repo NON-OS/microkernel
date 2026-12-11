@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NCMP 0x000D OUTPUT_SCALE: the shell's scale for one output. Body:
-//! output u32 (0 the first), quarters u32 (0 back to the panel's own rule,
+//! NCMP 0x000D OUTPUT_SCALE: the scale of the shell for one output. Body:
+//! output u32 (0 the first), quarters u32 (0 back to the rule of the panel,
 //! else one of 4, 5, 6, 8, 12, 16: 1, 1.25, 1.5, 2, 3 and 4 times). Only
 //! desktop_shell may choose (E_PERM otherwise); an output past the four the
 //! wire serves or another step is E_INVAL. The canvas is laid out again at
 //! once, with the pointer and damage mapped through the new scale, and
-//! clients learn the new canvas from DISPLAY_INFO. The answer's u32 is the
+//! clients learn the new canvas from DISPLAY_INFO. The u32 of the answer is the
 //! output 0 scale now in quarters.
 
 use nonos_libc::mk_service_lookup;

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How much of a row's right end a field's control takes, measured as the
-//! painters draw it, so the row's label and note end short of the value
+//! How much of a row right end the control of a field takes, measured as the
+//! painters draw it, so the row label and note end short of the value
 //! rather than running under it.
 
 use nonos_policy_proto::{enum_table, kind_of, Field, KIND_BOOL, KIND_I8, KIND_STR, KIND_U64, KIND_U8};
@@ -32,7 +32,7 @@ use super::control_str::{bool_text, CHOICE_END};
 use super::control_value::{choice_text, kept_text, number_text};
 use super::metrics::metrics;
 
-/// The width, from the row's right edge, that `field`'s control covers.
+/// The width, from the right edge of the row, that `field` control covers.
 pub fn room(state: &State, field: Field) -> u32 {
     let (m, s) = (metrics(), scale());
     let value = cached_value(state, field);

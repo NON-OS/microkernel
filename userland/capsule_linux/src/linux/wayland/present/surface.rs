@@ -27,8 +27,8 @@ const FORMAT_ARGB8888: u32 = 1;
 
 /// A surface over `pixels` at `shape`, shared read only with the
 /// compositor and, when it is not 0, the display driver that may scan it
-/// out (`peers`): its id and the compositor's handle, or the kernel's
-/// refusal, said. Registered for each of a window's buffers, and again at
+/// out (`peers`): its id and the compositor handle, or the kernel
+/// refusal, said. Registered for each of the buffers of a window, and again at
 /// each new shape (reshape.rs), since a registered surface keeps its size.
 pub fn register(
     pixels: &Pixels,
@@ -54,7 +54,7 @@ pub fn register(
         say(alloc::format!("[WAYLAND] surface {width}x{height} refused, rc {handle}\n"));
         return Err(if handle == 0 { -22 } else { handle });
     }
-    // The driver's share is its own: refused, the buffer is composed.
+    // The share of the driver is its own: refused, the buffer is composed.
     if driver != 0 {
         let rc = mk_surface_share(sid as u64, driver, 0);
         if rc <= 0 {

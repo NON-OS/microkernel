@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A commit that would record nothing is refused, as `git commit` refuses
-//! it: checked against git's own verdict (`git diff --cached --quiet`) on
+//! it: checked against the verdict of git (`git diff --cached --quiet`) on
 //! repositories git made, through a merge in progress, and before the
 //! first commit.
 
@@ -31,7 +31,7 @@ fn ours(s: &mut DirStorage) -> bool {
     nothing_to_commit(s, ".git", &tree).unwrap()
 }
 
-/// git's verdict: whether the index differs from HEAD at all.
+/// the verdict of git: whether the index differs from HEAD at all.
 fn theirs(dir: &std::path::Path) -> bool {
     std::process::Command::new("git")
         .current_dir(dir)
@@ -98,7 +98,7 @@ fn a_merge_in_progress_always_has_something_to_record() {
         .current_dir(dir)
         .args(["merge", "--quiet", "side"])
         .output();
-    // Resolved by keeping our side: the tree equals HEAD's, yet git commits
+    // Resolved by keeping our side: the tree equals those of HEAD, yet git commits
     // the merge, since MERGE_HEAD is a second parent to record.
     fs::write(dir.join("f"), "main\n").unwrap();
     git(dir, &["add", "f"]);

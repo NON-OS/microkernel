@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The pool's handlers that hold secrets, compiled from the capsule's files.
+//! The pool handlers that hold secrets, compiled from the files of the capsule.
 
 #[path = "../../../../capsule_crypto/src/server/handlers/aead_frame/mod.rs"]
 pub mod aead_frame;

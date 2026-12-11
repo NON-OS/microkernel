@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The input router's own proofs: focus, holds, the trusted band and its
+//! The proofs of the input router: focus, holds, the trusted band and its
 //! chords, the lid and brightness keys, the touchpad holds, and the bond
 //! between the router and the compositor. Each file sits beside lib.rs; a
 //! `#[path]` here is relative to src/.

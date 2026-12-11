@@ -4,7 +4,7 @@
 # Host-runnable proofs for the CDC-NCM driver: the shipped ncm module runs
 # here through #[path], binding a scripted device whose descriptors and NTB
 # parameters are laid out as USB NCM 1.0 sections 5 and 6 give them, and
-# moving NTBs built from section 3's layout through it, hostile ones too.
+# moving NTBs built from the layout of section 3 through it, hostile ones too.
 [package]
 name = "cdc_ncm_proofs"
 version = "0.3.0"

@@ -38,9 +38,9 @@ pub const LID_REQ_LEN: usize = 4;
 pub const FRAME_TRACE_REQ_LEN: usize = 4;
 pub const IDLE_BLANK_REQ_LEN: usize = 4;
 pub const PRESENT_REQ_LEN: usize = 32;
-/// PRESENT's body, then the handle the layer shows now.
+/// The body of PRESENT, then the handle the layer shows now.
 pub const PRESENT_LAYER_REQ_LEN: usize = 40;
-/// The layer's handle and the content's, its corner, its flags, the box of
+/// The layer handle and those of the content, its corner, its flags, the box of
 /// it that changed, the box of its surface drawn and a zero word: sixteen
 /// words.
 pub const LAYER_CONTENT_REQ_LEN: usize = 64;
@@ -49,9 +49,9 @@ pub const MAX_PARTS: usize = 4;
 /// A parts block: a count of 1 to MAX_PARTS, then MAX_PARTS boxes of four
 /// words, those past the count zero.
 pub const PARTS_LEN: usize = 4 + MAX_PARTS * 16;
-/// PRESENT_LAYER's body, then a parts block.
+/// The body of PRESENT_LAYER, then a parts block.
 pub const PRESENT_LAYER_PARTS_REQ_LEN: usize = PRESENT_LAYER_REQ_LEN + PARTS_LEN;
-/// LAYER_CONTENT's body, then a parts block.
+/// The body of LAYER_CONTENT, then a parts block.
 pub const LAYER_CONTENT_PARTS_REQ_LEN: usize = LAYER_CONTENT_REQ_LEN + PARTS_LEN;
 pub const BRIGHTNESS_STEP_REQ_LEN: usize = 4;
 pub const SET_VCP_REQ_LEN: usize = 12;

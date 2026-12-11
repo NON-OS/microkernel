@@ -55,7 +55,7 @@ pub fn vault_open(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u
     };
     /*
      * A blob sealed under the legacy root (ledger H-21) is sealed again under
-     * this capsule's bound root while the secret is in hand, and the new blob
+     * this capsule bound root while the secret is in hand, and the new blob
      * goes back after the id for the caller to store in place of the old one,
      * which any capsule holding Crypto could open. If it cannot be sealed now
      * (no entropy), the id alone goes back and the next opening tries again.

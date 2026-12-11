@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A headless run's receipt as the serial log keeps it, for the Gauntlet to
+//! The receipt of a headless run as the serial log keeps it, for the Gauntlet to
 //! read back (tools/agentproof_gauntlet/receipt.py):
 //!
 //! ```text
 //! [AGENTPROOF-RECEIPT] v=1 bytes=<n> seal=<16 hex>
-//! [AGENTPROOF-RECEIPT] <the receipt's next 96 bytes, as hex>
+//! [AGENTPROOF-RECEIPT] <the next 96 bytes of the receipt, as hex>
 //! [AGENTPROOF-RECEIPT] v=1 end
 //! ```
 

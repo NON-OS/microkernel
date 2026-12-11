@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The installer's pure parsers, included from the capsule.
+//! The pure parsers of the installer, included from the capsule.
 
 pub mod auth;
 
@@ -29,7 +29,7 @@ pub mod http_reply;
 #[path = "../../../capsule_linux/src/linux/install/mirror.rs"]
 pub mod mirror;
 
-// The market's check asks the tiers table, which the models module mounts.
+// The check of the market asks the tiers table, which the models module mounts.
 pub(crate) use crate::models::apps;
 pub mod market;
 #[path = "../../../capsule_linux/src/linux/install/proof_names.rs"]
@@ -59,7 +59,7 @@ pub mod pgp;
 pub mod manifest;
 #[path = "../../../capsule_linux/src/linux/install/member/mod.rs"]
 pub mod member;
-/* The link table's writer, which only the tests here call. */
+/* The writer of the link table, which only the tests here call. */
 #[cfg(test)]
 #[path = "../../../capsule_linux/src/linux/install/place_links/mod.rs"]
 pub mod place_links;

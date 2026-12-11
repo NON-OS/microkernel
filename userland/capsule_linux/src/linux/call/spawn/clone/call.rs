@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! clone's checks: what Linux refuses, and what this personality cannot make.
+//! the checks of clone: what Linux refuses, and what this personality cannot make.
 
 use nonos_libc::ForeignFrame;
 
@@ -27,16 +27,16 @@ use super::start::start;
 
 const CLONE_SETTLS: u64 = 0x80000;
 
-/// A Linux clone child resumes at the instruction after its parent's
-/// `syscall`, on its parent's registers with rax zero and rsp the new stack.
+/// A Linux clone child resumes at the instruction after its parent
+/// `syscall`, on its parent registers with rax zero and rsp the new stack.
 /// Both runtimes that start threads here call through a register in the
-/// child: musl's `__clone` pops the argument and calls r9, Go's calls r12.
+/// child: musl `__clone` pops the argument and calls r9, the calls of Go r12.
 pub fn clone(guest: &mut Guest, frame: &ForeignFrame) -> Answer {
     let a = frame.args();
     let (flags, stack) = (flags_of(a[0]), a[1]);
     /*
      * The fifth argument is a thread pointer only when the flag says so;
-     * without it the child keeps its parent's.
+     * without it the child keeps those of its parent.
      */
     let tls = if flags & CLONE_SETTLS != 0 { a[4] } else { 0 };
     /*
@@ -53,7 +53,7 @@ pub fn clone(guest: &mut Guest, frame: &ForeignFrame) -> Answer {
     }
     if frame.rip == 0 {
         /*
-         * The kernel is not yet passing the guest's return address, so there
+         * The kernel is not yet passing the return address of the guest, so there
          * is nowhere correct to start the child.
          */
         return Answer::value(errno::fail(errno::ENOSYS));

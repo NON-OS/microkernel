@@ -17,7 +17,7 @@
 //! Whether a name may be asked in the clear: only on the Direct route.
 //!
 //! net.sockets refuses a host lookup off Direct, but net.core answers
-//! RESOLVE_A to any caller holding the Network capability, the terminal's
+//! RESOLVE_A to any caller holding the Network capability, the terminal
 //! `ping` and `nox` among them, so the rule is held here too. The choice is
 //! read afresh for each lookup; a policy store that does not answer is not
 //! Direct, as every other reader of the choice takes it.

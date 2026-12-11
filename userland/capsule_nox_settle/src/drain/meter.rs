@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The meter's DRAIN, for settle alone (payment_proto): LIST pages through
+//! The DRAIN of the meter, for settle alone (payment_proto): LIST pages through
 //! the newest signed voucher of each channel; SIGN has the meter build and
 //! sign settle() from its own vouchers of the named channels.
 
@@ -52,7 +52,7 @@ fn call(body: &[u8], max: usize) -> Result<Vec<u8>, i32> {
     }
 }
 
-/// Every channel's newest signed voucher; a meter paging past 256 rows is EIO.
+/// Every channel newest signed voucher; a meter paging past 256 rows is EIO.
 pub fn vouchers() -> Result<Vec<VoucherRecord>, i32> {
     let mut all = Vec::new();
     for _ in 0..=u8::MAX {

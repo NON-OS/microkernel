@@ -7,7 +7,7 @@ The crate covers:
 
 - the role table, `nsh-policy/1`, and the revocation list, `nsh-revoke/1`:
   each is read exactly, and trusted only once its hybrid signature verifies;
-- the kernel's capability names, and the seventeen no role may ever hold;
+- the kernel capability names, and the seventeen no role may ever hold;
 - the three roles shipped: `auditor`, `deploy` and `operator`;
 - the checks on a login and on an escalation, in the order roles.md gives,
   each refusal its own typed `Refusal` with the one reason code it is told.
@@ -15,7 +15,7 @@ The crate covers:
 It is `no_std` with `alloc`, and builds for the host and the capsule target.
 Every time is u64 milliseconds the caller reads from the host clock; nothing
 here reads a clock. Grants, capability names and approvals are read by
-`nsh_wire`; the labelled digests are `nsh_crypto`'s, and the signatures are
+`nsh_wire`; the labelled digests are `nsh_crypto`, and the signatures are
 checked with `nonos_ed25519` and `nonos-mldsa65`. Both halves must verify.
 
 ## `nsh-policy/1`
@@ -67,7 +67,7 @@ Each role:
 | Field | Size |
 |---|---|
 | magic `"NSHV"`, version u16 = 1, reserved u16 = 0 | 8 |
-| fleet_id, the table's | 16 |
+| fleet_id, the table | 16 |
 | issued_ms | u64 |
 | count u16 (0 to 4096), then that many grant ids | 16 each |
 | signer key id: a role authority in the table | 32 |
@@ -77,12 +77,12 @@ Each role:
 - The signatures are over `H("nsh/1 revoke\0" || every field before them)`.
 - The host passes in the issue time of the newest list it has accepted; an
   older list is refused, the same one may be reloaded.
-- A list issued after `now`, or more than the table's maximum age before
+- A list issued after `now`, or more than the maximum age of the table before
   it, refuses every login and every escalation.
 
 ## Escalation
 
-An escalation grant's window, `not_after - not_before`, is at most one
+The window of an escalation grant, `not_after - not_before`, is at most one
 hour, and a longer one is refused outright. Since `not_before <= now`, this
 also keeps `not_after - now` within the hour roles.md asks for.
 
@@ -103,8 +103,8 @@ only by escalation. `Crypto` (TPM-bound machine keys) and `RegisterService`
 session capsules have their own key namespace and service names are scoped,
 which is a kernel change (K2 and later).
 
-**A role's ceiling bounds what a login can load.** The kernel refuses a
-capsule load whose capabilities pass its parent's and the ambient set
+**A role ceiling bounds what a login can load.** The kernel refuses a
+capsule load whose capabilities pass its parent and the ambient set
 (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs`),
 unless the parent is a launcher, one holding `SpawnWindow`. That is
 forbidden in every ceiling, so a session capsule is never a launcher.

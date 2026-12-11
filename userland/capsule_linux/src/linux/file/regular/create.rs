@@ -28,7 +28,7 @@ use super::open::install;
 
 /*
  * Linux makes the file at open, so stat sees it before anything is written;
- * here it is held empty in the family's copy until close puts it in the store.
+ * here it is held empty in the copy of the family until close puts it in the store.
  * It is a name all the same, which a full tmpfs refuses at open with ENOSPC.
  */
 pub fn create(guest: &mut Guest, path: Vec<u8>, flags: u64, mode: u64) -> u64 {

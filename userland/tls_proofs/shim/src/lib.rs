@@ -17,7 +17,7 @@
 //! The calls nonos_tls makes into nonos_userland_libc, answered on the host.
 //!
 //! Crypto calls are framed the way the kernel frames them and served by the
-//! crypto capsule's real dispatch. Each call is counted per thread, so a test
+//! the real dispatch of crypto capsule. Each call is counted per thread, so a test
 //! can say how many pool round trips a step of the handshake costs.
 
 extern crate alloc;

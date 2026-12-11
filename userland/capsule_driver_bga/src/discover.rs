@@ -31,7 +31,7 @@ pub struct Found {
     pub reg_size: u64,
 }
 
-/// QEMU's stdvga with its register BAR (machine types since 1.3). An adapter
+/// The stdvga of QEMU with its register BAR (machine types since 1.3). An adapter
 /// reached only through I/O ports 0x1ce/0x1cf is not served: no Pio.
 pub fn find_bga() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];

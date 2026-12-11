@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The suite's index: its Release verified against the pinned keyring, then
-//! each component's Packages file held to the checksum the Release gives it.
+//! The index of the suite: its Release verified against the pinned keyring, then
+//! the Packages file of each component held to the checksum the Release gives it.
 
 use alloc::format;
 use alloc::string::String;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One request through the capsule's dispatch.
+//! One request through the dispatch of the capsule.
 
 use alloc::vec::Vec;
 
@@ -23,7 +23,7 @@ use crate::protocol::{decode_request, encode_response, EINVAL};
 const MAGIC: u32 = 0x4e4f_4358;
 const REQUEST_ID: u32 = 7;
 
-/// The v1 frame the kernel's crypto client builds around a syscall's body.
+/// The v1 frame the crypto client of the kernel builds around the body of a syscall.
 pub(crate) fn frame(op: u16, body: &[u8]) -> Vec<u8> {
     let mut out = Vec::with_capacity(20 + body.len());
     out.extend_from_slice(&MAGIC.to_le_bytes());
@@ -36,7 +36,7 @@ pub(crate) fn frame(op: u16, body: &[u8]) -> Vec<u8> {
     out
 }
 
-/// What the capsule's runner does with one received message.
+/// What the runner of the capsule does with one received message.
 pub(crate) fn answer(message: &[u8]) -> Vec<u8> {
     match decode_request(message) {
         Ok(request) => crate::server::dispatch::dispatch(request),
@@ -59,13 +59,13 @@ pub(crate) fn kernel_call(op: u16, body: &[u8]) -> Result<Vec<u8>, i64> {
     Ok(reply[24..].to_vec())
 }
 
-/// Copy `bytes` to a caller's buffer and return the count, as a syscall does.
+/// Copy `bytes` to the buffer of a caller and return the count, as a syscall does.
 pub(crate) fn deliver(bytes: &[u8], out: *mut u8) -> i64 {
     unsafe { core::ptr::copy_nonoverlapping(bytes.as_ptr(), out, bytes.len()) };
     bytes.len() as i64
 }
 
-/// A caller's (pointer, length) as a slice.
+/// A caller (pointer, length) as a slice.
 pub(crate) fn input<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
     if len == 0 {
         return &[];

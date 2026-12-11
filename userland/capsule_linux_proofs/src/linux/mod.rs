@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule's pure call rules, mounted at the crate paths they name in
+//! The pure call rules of the capsule, mounted at the crate paths they name in
 //! the capsule (`crate::linux::abi::errno`, `crate::linux::guest`), so each
 //! compiles here exactly as it ships and finds what it uses where it looks.
 

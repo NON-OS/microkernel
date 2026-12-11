@@ -38,8 +38,8 @@ mod admission_cache {
 #[cfg(test)]
 mod cache_tests;
 
-// The clock page: the kernel's layout and writer, libc's reader, and the
-// kernel's own millisecond scaling the reader must agree with.
+// The clock page: the kernel layout and writer, libc reader, and the
+// kernel millisecond scaling the reader must agree with.
 #[cfg(test)]
 #[path = "../../../src/sys/clock/page/layout.rs"]
 mod clock_layout;

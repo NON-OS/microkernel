@@ -17,7 +17,7 @@
 //! The passive open as net.sockets holds it (handlers/passive.rs,
 //! listen_route.rs): a listen only on a bound stream socket with no
 //! transport, only on Direct; an accept only from a socket this app put into
-//! listening, so no handle of another kind can name another app's listener.
+//! listening, so no handle of another kind can name the listener of another app.
 
 use crate::protocol::{E_ALREADY_BOUND, E_NOT_BOUND, E_NO_TRANSPORT, E_TABLE_FULL};
 use crate::server::handlers::listen_route::listen_route;
@@ -30,7 +30,7 @@ use crate::sockets::{Kind, LocalAddr4, Socket, SocketKey};
 const LISTEN: &str = include_str!("../../capsule_net_sockets/src/server/handlers/listen.rs");
 const ACCEPT: &str = include_str!("../../capsule_net_sockets/src/server/handlers/accept.rs");
 
-/// A listener handle as net.core's net.tcp gives one.
+/// A listener handle as the net.tcp of the net.core gives one.
 const TCP_LISTENER: u32 = 0x4000_0001;
 
 fn socket(kind: Kind) -> Socket {

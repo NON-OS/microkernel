@@ -10,7 +10,7 @@ it until the project signs it.
 
 `driver.cdc_acm0` drives a USB CDC Abstract Control Model function: a USB
 serial adapter that speaks the class (microcontroller boards, consoles), or
-a modem's AT command port. It finds the function on any USB host's port,
+the AT command port of a modem. It finds the function on the port of any USB host,
 root or virtual (behind a hub), and serves one client at a time the bytes
 of the line, its settings, DTR and RTS, and what the device says of DCD,
 DSR and line errors.
@@ -21,8 +21,8 @@ app.terminal --NACM--> driver.cdc_acm0 --bulk IN/OUT, control--> host --> device
 ```
 
 The function finding, line coding, notifications, the holder and the read
-buffer are pure (`src/acm`); the host wire client is `nonos_usbnet`'s. This
-capsule adds the notification endpoint's client (`src/notify.rs`), the
+buffer are pure (`src/acm`); the host wire client is `nonos_usbnet`. This
+capsule adds the client of the notification endpoint (`src/notify.rs`), the
 binding (`src/bind.rs`), the requests (`src/ops.rs`, `src/control.rs`,
 `src/session.rs`) and the loop (`src/run.rs`, `src/pump.rs`).
 
@@ -37,7 +37,7 @@ binding (`src/bind.rs`), the requests (`src/ops.rs`, `src/control.rs`,
 
 ## Interface contract
 
-NACM version 1: the host wire's 20-byte header with magic `NACM`; a reply's
+NACM version 1: the host wire 20-byte header with magic `NACM`; a reply
 payload starts with a 4-byte status. Every op but HEALTHCHECK answers -19
 while there is no line, and every op but HEALTHCHECK and OPEN -1 from a
 caller that does not hold it.
@@ -68,19 +68,19 @@ RESET_BULK, ALLOC_TRANSFER_RING (0x09) and INTERRUPT_IN (0x0E).
 0x100`: Debug, in a serial-debug build only. No Driver, DeviceEnum, Mmio,
 Irq, Dma or Pio: it reaches the device only through a host. Its endpoint
 is held to `app.terminal` alone: a modem dials out, a network path outside
-the net stack's rules, so anything more is the project's to decide.
+the rules of the net stack, so anything more is the project to decide.
 
 ## Current implemented surface
 
 - One ACM function: a communications interface (class 2, subclass 2) whose
   Union names a data interface with a bulk pair. The ACM functional
-  descriptor's capabilities decide which requests are sent.
+  the capabilities of the descriptor decide which requests are sent.
 - 115200 8N1 set at bind where the device takes a line coding.
 - SERIAL_STATE from the interrupt IN endpoint where it has one.
 
 ## State ownership
 
-The capsule owns the device's slot from bind until it leaves, the holder,
+The capsule owns the slot of the device from bind until it leaves, the holder,
 the read buffer (16 KiB) and the last line state.
 
 ## Operating rules
@@ -124,14 +124,14 @@ the NACM framing. The held-table proofs in `kernel_proofs`. No boot yet.
 
 ## Release checklist
 
-- Signed as a separate step and added to an image's features.
-- A boot with a board that enumerates as ACM. QEMU's `usb-serial` is an
+- Signed as a separate step and added to the features of an image.
+- A boot with a board that enumerates as ACM. QEMU `usb-serial` is an
   FTDI chip, not ACM (as recalled, unverified), so it is no test of this.
 
 ## Real hardware bring-up checklist
 
 - A microcontroller board as ACM: bytes both ways at 115200 and at 1 Mbit/s.
-- A USB modem's AT port: `AT` answered `OK`, DCD seen when a call connects.
+- The AT port of a USB modem: `AT` answered `OK`, DCD seen when a call connects.
 - Unplugging while held: the holder sees -19, replugging binds again.
 
 ## Explicit non-goals today

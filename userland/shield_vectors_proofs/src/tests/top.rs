@@ -31,8 +31,8 @@ pub(super) fn sha256(b: &[u8]) -> String {
     Sha256::digest(b).iter().map(|x| format!("{x:02x}")).collect()
 }
 
-/// A tree top of one level of one node, `root`, in nox_prover's file format:
-/// NXTT, cut 0, one level, that level's length 1, then the node.
+/// A tree top of one level of one node, `root`, in the file format of nox_prover:
+/// NXTT, cut 0, one level, that level length 1, then the node.
 fn top(root: &[u8]) -> Vec<u8> {
     let mut b = b"NXTT".to_vec();
     for word in [0u32, 1, 1] {

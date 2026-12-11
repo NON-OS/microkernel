@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The keyboard at `crate::hid::keyboard`, the path the driver's
+//! The keyboard at `crate::hid::keyboard`, the path the driver
 //! `pub(in crate::hid::keyboard)` items are scoped to: the boot report
 //! decode and the per-interface state it feeds.
 

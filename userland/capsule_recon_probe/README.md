@@ -8,8 +8,8 @@ hash-chained audit log. The scope, signature and audit formats and the exit
 codes are those of the Python tools in `nonos_recon_core`, so one signed scope
 and one log serve both; that Python code is not in this repository.
 
-On NONOS the terminal runs it as `recon-probe` through the kernel's tool
-registry (`src/userspace/tool_capsules/registry.rs`), with the caller's
+On NONOS the terminal runs it as `recon-probe` through the kernel tool
+registry (`src/userspace/tool_capsules/registry.rs`), with the caller
 arguments; its output goes to that terminal.
 
 ## Usage
@@ -23,7 +23,7 @@ A run, in order (`src/main.rs`):
 1. Read the scope file once (at most 1 MiB) and its signature (`--firma`, or
    `FILE.sig`; at most 64 KiB), verify the signature against the trust root,
    and parse the bytes that were verified.
-2. Refuse the run if today (UTC) is outside the scope's `valido_dal` and
+2. Refuse the run if today (UTC) is outside the scope `valido_dal` and
    `valido_fino`, or if any target is malformed or outside the scope. Nothing
    runs when one target fails.
 3. Without `--esegui`: print what would be probed, append a `dry_run` record,
@@ -65,7 +65,7 @@ The audit log defaults to `recon-probe.audit.jsonl` in the working directory.
 One GET with `Connection: close` and `Accept-Encoding: identity`, reading at
 most 256 KiB (`src/sonda.rs`). It reports the status, time, `Server`,
 `Content-Type` and `Location` headers, body length and SHA-256, page title and
-the technologies named by the headers and the page's generator tag. A redirect
+the technologies named by the headers and the generator tag of the page. A redirect
 is reported, never followed. Connect and answer each have 10 s; a target that
 does not answer fails on its own and the run goes on. A backstop ends the
 process if the whole run passes `10 s * (3n + 1)` for n targets; the log then
@@ -79,7 +79,7 @@ SHA-256 over the previous hash, a newline and the canonical record
 hash, and the whole log is verified against it before every append; a log that
 fails stops the run. On NONOS, which has no file locks, a lock file
 `<log>.blocco` is created exclusively; one left by a run that died stops later
-runs until it is removed. Records name the scope's SHA-256, its signer and key
+runs until it is removed. Records name the SHA-256 of the scope, its signer and key
 fingerprint, the targets and the user (`nonos` on NONOS).
 
 ## Exit codes
@@ -93,10 +93,10 @@ missing, 6 not confirmed, 7 audit log or probe failed (`src/errors.rs`).
 `CAPSULE_REQUIRED_CAPS := 0x5D`: CoreExec, Network (its sockets, through
 `net.sockets`), IPC, Memory and FileSystem (scope, signature, trust root and
 audit log, through `vfs`). `CAPSULE_OPTIONAL_CAPS := 0x100`, Debug, asked only
-by a test image's lab run. The kernel's copy of the grant is `CAPS` in
+by the lab run of a test image. The kernel copy of the grant is `CAPS` in
 `src/userspace/capsule_recon_probe/mod.rs`; the tool registry spawns it with
 exactly that, and refuses to run it for a caller that does not itself hold
-those bits (`src/userspace/tool_capsules/bound.rs`). It reaches the kernel through the std layer's `Mk*` calls; it
+those bits (`src/userspace/tool_capsules/bound.rs`). It reaches the kernel through the std layer `Mk*` calls; it
 starts no process and touches no device. Its traffic goes in the clear: there
 is no TLS.
 

@@ -28,14 +28,14 @@ pub fn find_virtio_net() -> Option<Found> {
 }
 
 /*
- * A lab build runs this driver twice: the uplink's and the lab card's, each
+ * A lab build runs this driver twice: the uplink and those of the lab card, each
  * scoped by the kernel to its own function (the lab card at the location the
  * kernel was built with, the uplink anywhere else). Neither knows which is
- * which, and neither has to: each tries the functions in the broker's order
+ * which, and neither has to: each tries the functions in the broker order
  * and keeps the first one its claim is granted for (setup/sequence.rs).
  */
 
-/// The `index`th usable virtio-net function in the broker's list.
+/// The `index`th usable virtio-net function in the list of the broker.
 pub fn nth_virtio_net(index: usize) -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
     let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);

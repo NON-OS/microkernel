@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A running app's window raised: its newest window, or any live instance
+//! The window of a running app raised: its newest window, or any live instance
 //! of a service.
 
 use nonos_libc::{mk_ipc_send_to_pid, mk_pid_alive};
@@ -40,7 +40,7 @@ pub fn focus_service(service: &[u8]) -> LaunchOutcome {
     }
 }
 
-/// Raise app `index`'s newest window the window manager said is open,
+/// Raise app `index` newest window the window manager said is open,
 /// restoring it if minimised. A window whose process is gone is forgotten
 /// on the way (state/taskbar/route.rs). Failed when the app has no window
 /// left: the caller opens one, rather than handing the click to an instance

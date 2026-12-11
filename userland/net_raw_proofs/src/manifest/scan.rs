@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A capsule's source, read for the syscalls it makes.
+//! The source of a capsule, read for the syscalls it makes.
 
 use std::path::Path;
 
 use super::userland;
 
-/// Each `mk_name(` the capsule's source calls, in src/ and every directory
+/// Each `mk_name(` the source of the capsule calls, in src/ and every directory
 /// under it, so a module split into its own directory is still read.
 pub(super) fn calls(capsule: &str) -> Vec<String> {
     let mut out = Vec::new();

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A time utimensat names, set on the family's record of the file. */
+/* A time utimensat names, set on the family record of the file. */
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;

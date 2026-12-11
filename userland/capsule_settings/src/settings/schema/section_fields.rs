@@ -32,7 +32,7 @@ pub enum Slot {
     Action(super::rows::Action),
 }
 
-/// The row the cursor's `index` names.
+/// The row the cursor `index` names.
 pub fn slot_at(section: Section, index: usize) -> Option<Slot> {
     let mut n = 0;
     for b in blocks_for(section) {
@@ -53,7 +53,7 @@ pub fn slot_at(section: Section, index: usize) -> Option<Slot> {
     None
 }
 
-/// The field the cursor's `index` names, if that row is a field.
+/// The field the cursor `index` names, if that row is a field.
 pub fn field_at(section: Section, index: usize) -> Option<Field> {
     match slot_at(section, index)? {
         Slot::Field(f) => Some(f),

@@ -30,7 +30,7 @@ const FUND: &str = "The order is made. Fund it from the Shield: send exactly the
 /// The lead sentence, and the action offered beside Close, if any.
 pub fn lead(p: &Pending) -> (&'static str, Option<&'static str>) {
     match (&p.step, &p.read) {
-        // Said by the wallet's name in terms::lines (consent.rs), not here.
+        // Said by the name of the wallet in terms::lines (consent.rs), not here.
         (Step::Consent, Ok(Named::Escrow(_))) => (QUOTING, None),
         (Step::Consent, Err(why)) => (why, None),
         (Step::Offering(_), _) => (OFFERING, None),

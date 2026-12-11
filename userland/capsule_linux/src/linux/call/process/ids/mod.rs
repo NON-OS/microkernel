@@ -18,11 +18,11 @@
  * Who the guest is beyond its uid: its three ids, its groups, its nice
  * value, and its execution domain.
  *
- * Every id the personality reports is root's, and a guest holds no
- * capability (capget is refused), so Linux's rule for a process without
+ * Every id the personality reports is that of root, and a guest holds no
+ * capability (capget is refused), so the rule of Linux for a process without
  * CAP_SETUID applies: it may set an id only to one it already has, which
  * here is 0. A nice value is kept and reported, not acted on: the
- * family's threads are scheduled by NONOS, which does not read it.
+ * family threads are scheduled by NONOS, which does not read it.
  */
 
 mod creds;

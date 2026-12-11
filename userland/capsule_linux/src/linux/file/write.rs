@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * `write` on a file: at the descriptor's offset, or at the end when it
+ * `write` on a file: at the offset of the descriptor, or at the end when it
  * was opened O_APPEND, and the offset moves to where the write ended.
  */
 

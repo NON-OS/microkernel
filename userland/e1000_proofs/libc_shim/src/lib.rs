@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The things the included driver files take from `nonos_libc`, and the
-//! clock hook a test's part acts on the driver's looks through.
+//! clock hook the part of a test acts on the driver looks through.
 //!
 //! `crypto_random` is the one that matters. The station address is drawn
-//! from it, and the driver's promise is that when there is no entropy the
+//! from it, and the promise of the driver is that when there is no entropy the
 //! card is never brought on the air under the address in its EEPROM. The
 //! tests switch it off to hold the driver to that.
 
@@ -48,7 +48,7 @@ pub use pci::{MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_MEMORY_SPACE
 pub use pci_write::{mk_pci_config_update, mk_pci_config_write};
 pub use steps::{seen, watch, Part, Seen, Step};
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

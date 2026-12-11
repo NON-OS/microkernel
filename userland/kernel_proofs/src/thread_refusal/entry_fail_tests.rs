@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A failed entry leaves a kill's code standing (L77e): live_to, the one
+//! A failed entry leaves the code standing of a kill (L77e): live_to, the one
 //! store, is pinned whole, so no weaker guard lets mark_failed land over a
-//! Zombie; and each entry file's failure branches all call mark_failed.
+//! Zombie; and each entry file failure branches all call mark_failed.
 
 use super::entry_load_tests::body;
 use super::entry_tests::SW;
 
-// The failure branches of each entry file, in SW's order.
+// The failure branches of each entry file, in the order of SW.
 const FAILS: [usize; 7] = [3, 2, 2, 3, 4, 3, 4];
 
 #[test]

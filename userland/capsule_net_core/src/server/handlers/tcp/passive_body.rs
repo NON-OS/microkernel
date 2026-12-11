@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The bodies of LISTEN and ACCEPT as net.core decodes them: LISTEN carries
-//! the port to listen on, ACCEPT the listener's handle, both little endian.
+//! the port to listen on, ACCEPT the handle of the listener, both little endian.
 //! Bytes past them are not read.
 
 use crate::protocol::tcp::{E_BAD_ADDR, E_BAD_LEN};

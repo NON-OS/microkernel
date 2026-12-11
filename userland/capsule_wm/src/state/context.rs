@@ -34,7 +34,7 @@ pub struct Context {
     pub input_router_pid: u32,
     /// Whether the compositor is owed the stack again (restack.rs).
     pub restack: Restack,
-    /// KEYS notices an owner's full inbox has not taken yet (focus/owed_keys.rs).
+    /// KEYS notices the full inbox of an owner has not taken yet (focus/owed_keys.rs).
     pub owed_keys: OwedKeys,
     /// When the display size was last read (display_watch.rs).
     pub display: DisplayWatch,

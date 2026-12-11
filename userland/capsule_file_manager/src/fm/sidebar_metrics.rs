@@ -16,7 +16,7 @@
 
 use super::layout::{metrics, px};
 
-// The rail's own metrics. Every plate on it -- an active row's pill, the brand
+// The metrics of the rail. Every plate on it -- the pill of an active row, the brand
 // mark, the drive card -- is inset by the same amount from both edges, so the
 // column reads as one stack rather than as three differently-margined things.
 const RAIL_X: u32 = 8;
@@ -27,7 +27,7 @@ const RAIL_PAD: u32 = 12;
 const ICON_S: u32 = 22;
 const ICON_GAP: u32 = 12;
 
-/// The rail's metrics at the display scale in force, in drawing pixels: the
+/// The metrics of the rail at the display scale in force, in drawing pixels: the
 /// plate inset `x` and inner `pad`, the icon side, the width of a full-bleed
 /// plate and the left edge of the content inside one.
 pub struct Rail {
@@ -46,7 +46,7 @@ pub fn rail() -> Rail {
 }
 
 /// The height a single line of `px` text occupies, used to centre a run against
-/// an icon of a known size. The toolkit's real line metrics are not exported to
+/// an icon of a known size. The real line metrics of the toolkit are not exported to
 /// capsules, so this is the same 1.25em box the rest of the chrome assumes.
 pub fn line_box(px: f32) -> u32 {
     let clamped = if px < MIN_PX { MIN_PX } else { px };

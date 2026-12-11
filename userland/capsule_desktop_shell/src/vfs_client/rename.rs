@@ -29,7 +29,7 @@ use super::path;
 
 const EINVAL: i32 = -22;
 
-/// Ok, or why not: the server's errno, or `EINVAL` for a path it will not send.
+/// Ok, or why not: the server errno, or `EINVAL` for a path it will not send.
 pub fn rename(old: &[u8], new: &[u8]) -> Result<(), i32> {
     if !path::is_valid(old) || !path::is_valid(new) {
         return Err(EINVAL);

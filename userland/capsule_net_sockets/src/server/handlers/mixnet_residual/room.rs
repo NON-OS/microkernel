@@ -18,7 +18,7 @@ use super::types::{Slot, PER_PID_MAX, RESIDUAL};
 use crate::server::handlers::mixnet_frame::MAX_BODY;
 use crate::sockets::SocketKey;
 
-/// The slot `store` keeps `key`'s remainder in, while its process holds
+/// The slot `store` keeps `key` remainder in, while its process holds
 /// bytes in fewer than PER_PID_MAX: the one the socket already holds while
 /// it is drained, else the first free one. None when the socket still has
 /// bytes held, its process is at that bound, or every slot is held.

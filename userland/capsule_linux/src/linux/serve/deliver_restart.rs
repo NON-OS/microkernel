@@ -33,7 +33,7 @@ const RIP: usize = 16;
 const SYSCALL_LEN: u64 = 2;
 
 /// Set rax to what the handler returns into: the call again, or its answer.
-/// The parked frame's rax is still the call's number.
+/// The rax of the parked frame is still the number of the call.
 pub fn rewind(regs: &mut ForeignRegs, flags: u64, moved: u64, timed: bool) {
     match after(regs[RAX], flags, regs[R10], moved, timed) {
         After::Again => regs[RIP] = regs[RIP].wrapping_sub(SYSCALL_LEN),

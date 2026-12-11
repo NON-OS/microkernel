@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two bands the shell's surfaces are placed in.
+//! The two bands the surfaces of the shell are placed in.
 
-/// The desk's band: over the wallpaper's (0), under every application
-/// window's (2).
+/// The band of the desk: over the wallpaper (0), under every application
+/// window (2).
 pub const DESK_Z: u32 = 1;
 
-/// The chrome's band: over every application window, under the boot splash
+/// The band of the chrome: over every application window, under the boot splash
 /// (4_000_000), which covers the whole screen while the system starts.
 ///
-/// The shell used to hold one surface only, in the desk's band, so its menus,
+/// The shell used to hold one surface only, in the band of the desk, so its menus,
 /// the Launchpad, the right-click menu, toasts and consent dialogs all drew
 /// under any window open where they opened, while their clicks were still
 /// meant for them. The compositor keeps one layer per process and band, so

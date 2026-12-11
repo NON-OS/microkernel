@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One line for the kernel's log, `[AREA] what happened`, the line a failure
+//! One line for the log of the kernel, `[AREA] what happened`, the line a failure
 //! on the desktop leaves beside what it says on screen. MkDebug writes it to
-//! the serial console, and the kernel keeps the console's last lines in
-//! memory, where the Terminal's `log AREA` reads them on a laptop with no
+//! the serial console, and the kernel keeps the last lines of the console in
+//! memory, where the Terminal `log AREA` reads them on a laptop with no
 //! serial port. Built on the stack, so it can be said when the heap could
 //! not be had; pure but for `say`, so the host proofs hold the line.
 //!
@@ -99,7 +99,7 @@ impl Line {
     }
 }
 
-/// Write `line` to the kernel's log; false when the kernel refused it (the
+/// Write `line` to the log of the kernel; false when the kernel refused it (the
 /// caller holds no Debug), the one case it is not there for `log` to find.
 pub fn say(line: &Line) -> bool {
     let bytes = line.bytes();

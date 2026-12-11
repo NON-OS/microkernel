@@ -21,7 +21,7 @@ The capsule uses only Mk/broker interfaces:
 
 - `MkDeviceList` locates the virtio network device.
 - `MkDeviceClaim` owns the device claim.
-- `MkPioGrant` takes a transitional device's legacy I/O BAR, or `MkMmioMap`
+- `MkPioGrant` takes the legacy of a transitional device I/O BAR, or `MkMmioMap`
   maps the register window (legacy MMIO, or the modern structures).
 - Completions are polled: `setup::irq` turns the legacy INTx line off and no
   interrupt is bound, so the manifest holds no `Irq`.
@@ -41,7 +41,7 @@ the endpoint to them (`src/services/registry/held.rs`), by name and by pid.
 | `OP_HEALTHCHECK` | server liveness | status word |
 | `OP_LINK_STATUS` | link-up state | 1 byte |
 | `OP_MAC_ADDRESS` | the station address drawn this boot | 6 bytes |
-| `OP_TX_PACKET` | queue one Ethernet frame, 14 to 1514 bytes; `E_AGAIN` while every transmit buffer is still the device's | status word |
+| `OP_TX_PACKET` | queue one Ethernet frame, 14 to 1514 bytes; `E_AGAIN` while every transmit buffer is still the device | status word |
 | `OP_RX_PACKET` | poll one received frame, at most 1514 bytes | length plus frame bytes |
 | `OP_RX_BATCH` | every received frame waiting, in one reply; a request carrying a u32 batch number takes frames, and the same number asks again for a lost reply | frames |
 
@@ -108,7 +108,7 @@ is non-fatal. Protocol parsing never enters this driver.
 - Legacy and virtio 1.0 (modern) PCI transports, chosen per function.
 - Initializes RX/TX queues.
 - Validates queue physical addresses.
-- Draws a station address per bring-up and reports it; the device's MAC is never taken.
+- Draws a station address per bring-up and reports it; the MAC of the device is never taken.
 - Serves link, MAC, RX, RX batch and TX operations over IPC.
 - Keeps protocol parsing above the driver boundary.
 
@@ -167,7 +167,7 @@ capture, or traffic analytics live in this capsule.
   kernel network or driver code.
 - Documentation check: this README is part of the driver-capsule acceptance
   criteria.
-- Handbook: [drivers](../../docs/handbook/drivers.md).
+- Handbook: [drivers](../../docs/drivers/README.md).
 
 ## Real bring-up checklist
 
@@ -180,7 +180,7 @@ boot shows the rest. Under QEMU q35, confirm both ways:
 - Without an IOMMU (`-device virtio-net-pci`, transitional 0x1000 with its
   legacy I/O BAR and the virtio 1.0 structures): the log shows
   `[net-setup] transport` and then `modern pci`, `modern regmap`,
-  `negotiate`, `dma`, `queues`, `done`; net.core's link probe answers up;
+  `negotiate`, `dma`, `queues`, `done`; the link probe of net.core answers up;
   DHCP completes; TX and RX hold under load. With `disable-modern=on` the
   legacy path runs instead: `regmap`, `irq`, `negotiate`, `dma`, `queues`,
   `done`.
@@ -191,7 +191,7 @@ boot shows the rest. Under QEMU q35, confirm both ways:
   BAR1 and no claim and release loop; VERSION_1 and ACCESS_PLATFORM are
   negotiated; a ping round-trips and ARP replies parse (the 12-byte header is
   cut right); the VT-d log shows no DMA fault.
-- A NIC whose legacy QueueNumMax is not 256 (bhyve's 1024, or QEMU with
+- A NIC whose legacy QueueNumMax is not 256 (bhyve 1024, or QEMU with
   `rx_queue_size=1024` on a device without the modern structures): refused
   with `legacy queue size is not 256`, the device marked FAILED, no ring
   address written.
@@ -201,6 +201,6 @@ boot shows the rest. Under QEMU q35, confirm both ways:
 - A new MAC every boot. The driver never takes VIRTIO_NET_F_MAC and draws a
   locally administered address with `crypto_random` (`src/setup/station.rs`),
   which every capsule may call, so the manifest (0x1B8018) holds no Crypto. Confirm the address differs across two
-  boots and that DHCP completes. QEMU's virtio-net accepts every frame by
+  boots and that DHCP completes. QEMU virtio-net accepts every frame by
   default; a hypervisor that filters frames by the MAC it assigned would drop
   the traffic, and that host needs its filter relaxed.

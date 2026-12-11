@@ -22,12 +22,12 @@ extern crate alloc;
 #[path = "../../capsule_net_sockets/src/sockets/mod.rs"]
 pub mod sockets;
 
-/// The table's two bounds, read from the same source the capsule builds.
+/// The two bounds of the table, read from the same source the capsule builds.
 #[allow(dead_code, clippy::duplicate_mod)]
 #[path = "../../capsule_net_sockets/src/sockets/table/types.rs"]
 mod bounds;
 
-// The wire's errnos, magic and ops, which the header decode names.
+// The wire errnos, magic and ops, which the header decode names.
 #[path = "../../capsule_net_sockets/src/protocol/mod.rs"]
 pub mod protocol;
 

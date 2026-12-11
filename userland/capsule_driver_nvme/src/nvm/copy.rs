@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The data buffer between a request and the controller. A client is handed
-//! the buffer's bytes only after the read's own completion came back clean,
+//! the buffer bytes only after the completion of the read came back clean,
 //! and the buffer is filled only once no command given up on can still be
 //! moving data through it.
 
@@ -46,7 +46,7 @@ impl IoQueue {
         let dst = dst.get_mut(..bytes).ok_or(NvmeError::InvalidTransfer)?;
         self.transfer(regs, lba, sectors, false)?;
         // SAFETY: the data buffer is DATA_BYTES long, at least `bytes`, and
-        // the read's own completion was seen, so the controller is done
+        // the completion of the read was seen, so the controller is done
         // writing it.
         let src = unsafe { core::slice::from_raw_parts(self.data.user_va() as *const u8, bytes) };
         dst.copy_from_slice(src);
@@ -58,7 +58,7 @@ impl IoQueue {
         if src.len() != self.bytes(sectors)? {
             return Err(NvmeError::InvalidTransfer);
         }
-        // The buffer may still be the controller's, for a command given up on.
+        // The buffer may still be that of the controller, for a command given up on.
         self.settle(regs)?;
         // SAFETY: the data buffer is DATA_BYTES long, at least `src.len()`,
         // and no command is out, so the controller is not reading it.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for the kernel's family seal.
+//! Host proofs for the family seal of the kernel.
 
 extern crate alloc;
 
@@ -24,7 +24,7 @@ mod arch;
 mod errnos;
 #[cfg(test)]
 mod foreign;
-/// The Linux personality's launch, followed into the seal (linux/mod.rs).
+/// The launch of the Linux personality, followed into the seal (linux/mod.rs).
 #[cfg(test)]
 mod linux;
 /// The path the live read takes its errnos by, as in the kernel.
@@ -39,7 +39,7 @@ mod syscall {
         }
     }
 }
-/// The gate and the user copies the seal's reads take, standing in.
+/// The gate and the user copies the reads of the seal take, standing in.
 #[cfg(test)]
 mod stand_in;
 #[cfg(test)]

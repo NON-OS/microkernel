@@ -33,13 +33,13 @@ pub struct Entry<'a> {
     pub exec: bool,
     pub data: Range<usize>,
     pub digest: [u8; DIGEST_LEN],
-    /// A version 2 file's page digests, as indices into the head's table;
+    /// A version the page digests of 2 file, as indices into the table of the head;
     /// empty for a directory, a link, an empty file and every version 1
     /// entry.
     pub pages: Range<usize>,
 }
 
-/// `b` is the pack's head, its first `h.data` bytes; `pack_len`, its length.
+/// `b` is the head of the pack, its first `h.data` bytes; `pack_len`, its length.
 pub fn entry<'a>(b: &'a [u8], pack_len: usize, h: &Header, i: usize) -> Result<Entry<'a>, Refused> {
     let e = &b[HEADER_LEN + i * ENTRY_LEN..][..ENTRY_LEN];
     let (off, len) = (u32_at(e, 0) as usize, u16_at(e, 4) as usize);

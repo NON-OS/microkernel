@@ -11,7 +11,7 @@ image carries it until the project signs it.
 `capsule_driver_igb` is the Intel 82575, 82576, 82580, I350, I210 and I211
 GbE Ethernet driver capsule, for a copper port. It owns the PCI
 function, BAR0, one advanced RX queue, one advanced TX queue and raw
-Ethernet frame movement, and stops at the frame boundary. QEMU's `igb`
+Ethernet frame movement, and stops at the frame boundary. QEMU `igb`
 device is an 82576 and drives this path.
 
 ```text
@@ -64,7 +64,7 @@ without entropy. Nothing is stored.
 Discover, claim, enable bus mastering, map, take DMA grants, then bring the
 part up stage by stage (`bring/stage.rs`: PCIe master stop, reset, media check,
 address and filters, link with Go Link Disconnect cleared, PHY power-up
-under this port's SW/FW semaphore, MAC enables, TX queue, RX queue) and
+under this port SW/FW semaphore, MAC enables, TX queue, RX queue) and
 serve IPC until the process ends.
 
 ## Failure model
@@ -101,7 +101,7 @@ clock. Every step that can fail logs one `igb:` line.
 
 A signed, spawned raw-frame NIC service for the igb copper ports on
 servers, workstations and boards from 2008 onward (82576, I350, I210,
-I211), and for QEMU's `igb` device.
+I211), and for QEMU `igb` device.
 
 ## Release evidence
 
@@ -111,7 +111,7 @@ line, and DHCP completing through `net.core`.
 
 ## Release checklist
 
-- Signed as a separate step and added to the desktop image's features.
+- Signed as a separate step and added to the features of the desktop image.
 - The QEMU `igb` lane and one machine photographed with those lines.
 
 ## Explicit non-goals today

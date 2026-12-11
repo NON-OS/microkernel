@@ -14,9 +14,9 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz target for the kernel's capsule ELF header reader, mounted from src/elf
+# Fuzz target for the capsule ELF header reader of the kernel, mounted from src/elf
 # by kernel_proofs. Run with: cargo +nightly-2026-01-16 fuzz run elf_header
-# peer_rows holds MkPeerReadRows's layout check, src/process/foreign/
+# peer_rows holds the layout check of MkPeerReadRows, src/process/foreign/
 # peer_rows_shape.rs mounted unchanged: cargo +nightly-2026-01-16 fuzz run peer_rows
 
 [package]

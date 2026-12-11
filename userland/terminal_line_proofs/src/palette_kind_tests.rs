@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The palette's rows say what kind they are: at 1x and 2x, over a wide and
+//! The rows of the palette say what kind they are: at 1x and 2x, over a wide and
 //! a narrow body and after every query, each row drawn leads with its
-//! entry's tag, `cmd`, `run`, `tab`, `dir` or `act`, before its label.
+//! the tag of the entry, `cmd`, `run`, `tab`, `dir` or `act`, before its label.
 
 use nonos_toolkit::design::scale::set_scale;
 use nonos_toolkit::icons::IconId;

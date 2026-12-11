@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a button's body and label sit, which draw and hit share.
+//! Where a button body and label sit, which draw and hit share.
 
 use super::Button;
 use crate::decorations::Rect;
@@ -34,7 +34,7 @@ pub(super) struct Parts {
 }
 
 impl Button<'_> {
-    /// The label's width, and any icon's side and gap, plus `SPACE.lg` each
+    /// The label width, and any icon side and gap, plus `SPACE.lg` each
     /// side, by `CONTROL_H`.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();

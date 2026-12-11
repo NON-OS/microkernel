@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Escrow's fair delivery: content cut into 1024-byte chunks, the
+//! The fair delivery of Escrow: content cut into 1024-byte chunks, the
 //! plain and cipher Merkle trees over them, the per-order keystream, and the
 //! order and refund commitments. Pure and no_std; keccak comes from the
 //! caller, as marketplace_abi takes it.

@@ -52,7 +52,7 @@ pub fn check(addr: u64, len: usize) -> Result<Option<(u64, u64)>, error::Usercop
     policy::check_range(addr, len).map(|r| r.map(|range| (range.start_page, range.end_page)))
 }
 
-/// The handler-side copy out, over a host buffer: the kernel's bounds policy
+/// The handler-side copy out, over a host buffer: the kernel bounds policy
 /// decides, then the bytes land where `user_written` reads them back.
 #[cfg(test)]
 pub fn copy_to_user(user_ptr: u64, src: &[u8]) -> Result<(), error::UsercopyError> {

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! libc's clock-page reader against the kernel's writer: the same layout,
-//! the kernel's milliseconds, every malformed page refused, and no torn
+//! libc clock-page reader against the writer of the kernel: the same layout,
+//! the kernel milliseconds, every malformed page refused, and no torn
 //! read while the kernel writes on another thread.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

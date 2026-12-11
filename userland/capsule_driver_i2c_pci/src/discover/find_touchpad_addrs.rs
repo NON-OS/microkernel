@@ -20,7 +20,7 @@ use super::defs::{CLASS_I2C_HID, MAX_DEVICES};
 
 /// The touchpad entry a kernel I2C-HID record describes. The record layout
 /// is set by src/hardware/broker/acpi_i2c/hid_record.rs. Its bars[0] is
-/// kind None, a name the list shows every caller, and its base the host's
+/// kind None, a name the list shows every caller, and its base the host
 /// device_id: u64::MAX for none, and 0 a PCI id like any other. A bar of
 /// any other kind is a window whose base reads 0 to us, so it names none.
 fn touchpad_of(r: &DeviceRecord) -> Option<AcpiTouchpad> {

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Post a touchscreen's events (multitouch/screen.rs): a press as
+//! Post the events of a touchscreen (multitouch/screen.rs): a press as
 //! INPUT_KIND_TOUCH where the finger lands, a drag as POINTER_ABS, a lift
-//! as button 1 up, positions in the router's 0 to 7FFFh range.
+//! as button 1 up, positions in the router 0 to 7FFFh range.
 
 use nonos_libc::{
     mk_input_event_post, InputEvent, INPUT_KIND_BUTTON_UP, INPUT_KIND_POINTER_ABS, INPUT_KIND_TOUCH,

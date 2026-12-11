@@ -23,7 +23,7 @@ use super::usage::Usage;
 
 /*
  * What each process that has exited used, itself and the children it
- * waited for, kept for its parent's RUSAGE_CHILDREN.
+ * waited for, kept for the RUSAGE_CHILDREN of its parent.
  */
 pub(super) struct Ended(pub(super) RefCell<Vec<(u32, u32, Usage)>>);
 
@@ -43,7 +43,7 @@ pub fn ended(pid: u32, parent: u32, used: Usage) {
 }
 
 /*
- * What `pid`'s children used, those it has waited for, as Linux counts
+ * What `pid` children used, those it has waited for, as Linux counts
  * RUSAGE_CHILDREN: `waited` says which.
  */
 pub fn children(pid: u32, waited: impl Fn(u32) -> bool) -> Usage {

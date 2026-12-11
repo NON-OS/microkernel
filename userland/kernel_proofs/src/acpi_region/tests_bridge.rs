@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiPci's bridge narrowing: on a bridge every write touching 0x18 to
+//! The bridge narrowing of MkAcpiPci: on a bridge every write touching 0x18 to
 //! 0x2F is refused and a Command write may not change bus mastering; a
 //! function that is no bridge is never narrowed.
 

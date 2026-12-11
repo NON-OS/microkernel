@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Host proofs for confining described devices. `verdict` and the
-//! described `iommus` type are the kernel's own files.
+//! described `iommus` type are the files of the kernel.
 
 #[path = "../../../src/hardware/broker/described/iommus.rs"]
 pub mod described_iommus;

@@ -1,6 +1,6 @@
 # policy_proofs
 
-Host-runnable proofs for the policy service's request path. Every
+Host-runnable proofs for the request path of the policy service. Every
 settings read and every first-boot answer goes through it, and any
 process holding the endpoint can send it any bytes. The real store, the
 kernel push, the get and set handlers, the replies and `serve` are
@@ -16,4 +16,4 @@ real handlers and store, and checks each is answered exactly once, to its
 sender, with a whole header naming the op and field it answers.
 
 Run: `cargo test` in this directory. The policy store is described in
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+[System apps and services](../../docs/using/apps.md).

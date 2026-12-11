@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The trace's text: one header and one CSV row a frame, the same from the
+//! The text of the trace: one header and one CSV row a frame, the same from the
 //! capsule and the host harness.
 
 use alloc::format;
@@ -52,7 +52,7 @@ pub fn row(frame: u32, s: &Stages, rects: u32, pixels: u64, per_ms: u64) -> Stri
     )
 }
 
-/// Under a frame's row: the plane scanned a client buffer out, and the
+/// Under the row of a frame: the plane scanned a client buffer out, and the
 /// frame composed nothing but the band (its `pixels`).
 pub fn direct(frame: u32, handle: u64) -> String {
     format!("{TAG} # direct frame={frame} handle={handle:#x}\n")

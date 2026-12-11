@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What the front needs of one controller.
 //! Slots given out at the host, and a request carried to the controller
-//! its slot is bound to; a claimant's slot stands for the parked one
+//! its slot is bound to; the slot of a claimant stands for the parked one
 //! (nonos_usb_virt). give_back.rs gives slots back.
 
 use super::front::{Bind, Front};
@@ -23,7 +23,7 @@ use super::hc::Hc;
 use crate::server::reply::{bytes, status};
 use crate::wire::{Request, E_BUSY, E_INVAL, REQUEST_MAX};
 
-/// A free slot given out, `pid`'s until it gives it back (owners.rs).
+/// A free slot given out, `pid` until it gives it back (owners.rs).
 pub fn enable<H: Hc>(f: &mut Front<H>, pid: u32, req: &Request, tx: &mut [u8]) -> usize {
     match f.bound.iter().position(|b| *b == Bind::Free) {
         Some(i) => {
@@ -34,7 +34,7 @@ pub fn enable<H: Hc>(f: &mut Front<H>, pid: u32, req: &Request, tx: &mut [u8]) -
     }
 }
 
-/// `slot`'s request on its controller, as `body` with `slot` first; the
+/// the request of `slot` on its controller, as `body` with `slot` first; the
 /// slot is free again once a disable is served.
 pub(super) fn on<H: Hc>(
     f: &mut Front<H>,

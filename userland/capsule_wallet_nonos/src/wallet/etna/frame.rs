@@ -42,7 +42,7 @@ pub fn column_x(fb: &PaintBuffer) -> u32 {
 /// Ground, photograph and error banner, shifted up by `spec.scroll`.
 pub fn begin(fb: &mut PaintBuffer, spec: &FrameSpec) -> FrameLayout {
     let mut out = FrameLayout::default();
-    /* Everything this paint draws is laid for this window's width. */
+    /* Everything this paint draws is laid for the width of this window. */
     super::current::set(fb.width);
     fb.fill_rect(0, 0, fb.width, fb.height, INK);
     let x0 = column_x(fb);

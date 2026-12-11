@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The firmware's serial-bus records asked of capsule_acpi one index at a
-//! time, until one is a HID-over-SPI device on spi0's bus this driver can
+//! The firmware serial-bus records asked of capsule_acpi one index at a
+//! time, until one is a HID-over-SPI device on spi0 bus this driver can
 //! run.
 
 use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};

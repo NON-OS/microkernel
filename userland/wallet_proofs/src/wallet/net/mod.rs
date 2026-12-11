@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The capsule's net module shape: the route the wallet's requests go over,
+//! The net module shape of the capsule: the route the requests of the wallet go over,
 //! as the screens name it, and the reader for answers that come through an
 //! anonymity network. `Route` is named here as the capsule names it, so the
 //! files reach it as `super::Route` unchanged.

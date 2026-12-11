@@ -9,11 +9,11 @@ callers that seal many records under one key, so a nonce cannot repeat by
 accident.
 
 It is a library with no capsule, service or capability word. `nonos_vault`
-builds the machine-sealed records on it (the wallet's vault blob among them),
+builds the machine-sealed records on it (the vault blob of the wallet among them),
 `nonos_wifi_client` seals remembered Wi-Fi networks with it (and
 `capsule_settings_proofs` tests that sealing), and `capsule_wallet_nonos` uses
 its length constants. The vault path is described in
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
+[docs/using/wallet.md](../../docs/using/wallet.md).
 
 ## Tests
 

@@ -10,7 +10,7 @@ certificate check, not one per capsule. It is `no_std`.
 
 - In the caller: the transcript hash (SHA-256 and SHA-384), HKDF and the key
   schedule, and the record ciphers, ChaCha20-Poly1305 and AES-128-GCM. These
-  touch the traffic secrets, which already live in the caller's memory.
+  touch the traffic secrets, which already live in the memory of the caller.
 - In `crypto_pool`: the X25519 agreement and every signature check (RSA-PSS,
   RSA PKCS#1 v1.5 and ECDSA). A P-256 ECDHE share, for servers that refuse
   X25519, is computed in the caller with `p256`.
@@ -30,7 +30,7 @@ certificate check, not one per capsule. It is `no_std`.
   `src/roots/`.
 - Host names are matched against `subjectAltName` read as the extension it
   is, not as a byte pattern (`cert_dns_match`, exported as
-  `cert_names_host` so the browser's own walk uses the same rule).
+  `cert_names_host` so the walk of the browser uses the same rule).
 - One Certificate message per flight, and none after CertificateVerify.
 
 ## Records
@@ -41,7 +41,7 @@ session. Alerts are named by their standard description (`alert_name`).
 
 ## The API
 
-`exchange` runs a whole request and response over a caller's `Io`;
+`exchange` runs a whole request and response over a caller `Io`;
 `HandshakeState` drives the handshake one step at a time for callers that own
 their own loop; `AppReader`, `application_write`, `application_request` and
 `application_plaintext` carry application data once the keys are in place.
@@ -58,15 +58,15 @@ their own loop; `AppReader`, `application_write`, `application_request` and
 - `server_complete_unauthenticated` and `stream::connect_unauthenticated`
   complete a handshake without walking the chain, for a caller that checks the
   peer another way: `net.anon` uses it for relay links, which it binds to the
-  relay's Ed25519 identity through the CERTS cell.
+  the Ed25519 identity of the relay through the CERTS cell.
 
 ## Tests
 
-`userland/tls_proofs` includes the crate's sources on the host, with a stand-in
-libc that answers crypto calls with the crypto capsule's own handlers. It runs
+`userland/tls_proofs` includes the sources of the crate on the host, with a stand-in
+libc that answers crypto calls with the handlers of the crypto capsule. It runs
 the RFC 8448 handshake trace, bytes captured from a live relay of the Anyone network (which `net.anon` joined before Tor), the chain
 a re-signing gateway served, a played server, and the record, chain, name and
 flight-order rules. `.github/workflows/fuzz.yml` fuzzes it.
 
-See [the network stack](../../docs/handbook/network/stack.md) and
-[the browser](../../docs/handbook/apps/browser.md).
+See [the network stack](../../docs/using/wifi-and-networking.md) and
+[the browser](../../docs/using/browser.md).

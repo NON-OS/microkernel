@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who is asking, by the kernel's service registry: the pid that owns
+//! Who is asking, by the service registry of the kernel: the pid that owns
 //! app.store, or market.index. A lookup that misses names no one.
 
 use nonos_libc::mk_service_lookup;

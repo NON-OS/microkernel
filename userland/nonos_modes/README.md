@@ -15,13 +15,13 @@ only dependency is `nonos_edid`, whose `Detailed` is the timing type here.
   matches, else CVT. `resolve(&nonos_edid::Timing)`: an EDID timing made
   whole: its own detail, or the DMT or CVT timing its source names.
 - `clock_ok(&t, max_khz)`, `in_range(&t, &RangeLimits)`: the pixel clock,
-  and every rate against the monitor's range limits descriptor.
+  and every rate against the range limits descriptor of the monitor.
 - `carries(Link, pixel_khz, bpp)`: DisplayPort (8b/10b to HBR3, 128b/132b
   for UHBR) and TMDS (deep colour scales the character rate) capacity.
-- `fit(want, current, Option<&Range>, modes)`: the display wire's rule for
+- `fit(want, current, Option<&Range>, modes)`: the rule of the display wire for
   the size to ask for: nothing for a zero or current size; a range adapter
   clamped to 640x480..max, its width alignment and its surface budget; a
-  list adapter's largest mode inside the wanted size.
+  list the largest mode of adapter inside the wanted size.
 
 ## Sources
 

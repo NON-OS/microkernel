@@ -16,7 +16,7 @@
 
 //! One frame the serving loop received (serve.rs): the worker looked at
 //! first, so a STATUS reads its stage of now; the project heard; then an
-//! answer by the frame's request id, which says whether a project decision
+//! answer by the request of the frame id, which says whether a project decision
 //! took it, or the job started by the frame init spawned the prover for.
 
 use alloc::vec::Vec;
@@ -53,7 +53,7 @@ pub fn frame(
         return;
     }
     let body = body.to_vec();
-    // The failure's 30 s run from when it failed (exit_rule.rs).
+    // The 30 s run of the failure from when it failed (exit_rule.rs).
     let started = super::start::start(&h, &body, sender, held, buf);
     (s.job, s.finish) = match started {
         Some((j, f)) => (Some(Job { asker_ms: now(), ..j }), f),

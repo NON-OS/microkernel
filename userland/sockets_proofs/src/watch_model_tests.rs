@@ -21,7 +21,7 @@
 //! rise in an asked-for direction after the last time the client was told,
 //! or after it last met EAGAIN, reaches the client exactly once, and HUP or
 //! ERR reaches it once. Delivery is checked on what the client actually
-//! receives (doorbells and ARM replies), never on the table's insides, and
+//! receives (doorbells and ARM replies), never on the insides of the table, and
 //! a doorbell may be lost on the way, as the kernel drops one that lands
 //! while its thread waits on a call: the client, not knowing, ARMs with a
 //! seq that is not the one out, and must still be told everything.

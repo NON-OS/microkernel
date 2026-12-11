@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The loader's half and the kernel's agree: the flag, the codes, and every
+//! The loader half and the agree of the kernel: the flag, the codes, and every
 //! word the loader can make decodes to what the loader meant.
 
 use super::constants::flags as kernel;

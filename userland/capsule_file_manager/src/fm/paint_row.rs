@@ -32,7 +32,7 @@ const NAME_PX: f32 = 17.0;
 const SUB_PX: f32 = 14.0;
 const TAG_GAP: u32 = 16;
 
-/// One detail row's content, drawn over the `Row` `paint_rows` already laid
+/// One the content of detail row, drawn over the `Row` `paint_rows` already laid
 /// down. Every cell comes from `list_cols::cols` -- the layout the header strip
 /// and the hit-test read too -- and every string is placed by measurement,
 /// never by glyph count.

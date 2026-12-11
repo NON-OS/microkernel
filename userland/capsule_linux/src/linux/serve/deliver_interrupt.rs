@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A caught signal ending a parked thread's wait: the handler is entered over
+//! A caught signal ending the wait of a parked thread: the handler is entered over
 //! the parked call, whose answer is EINTR or a restart as deliver_restart
 //! decides, and a relative sleep writes what it had left first.
 
@@ -27,7 +27,7 @@ use crate::linux::guest::siginfo::SigInfo;
 use crate::linux::guest::Guest;
 use crate::linux::net::sock;
 
-/// End `tid`'s wait with a handler entered over its parked call.
+/// End `tid` wait with a handler entered over its parked call.
 pub fn interrupt(guest: &mut Guest, tid: u32, info: SigInfo) {
     let mut regs: ForeignRegs = [0; 18];
     if mk_foreign_context(tid, &mut regs) != 0 {

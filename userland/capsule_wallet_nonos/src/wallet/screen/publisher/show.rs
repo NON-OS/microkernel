@@ -16,7 +16,7 @@
 
 //! Publish (B8, the plan): sign a listing as its publisher. The person types
 //! the path of its entry document under /data; the screen shows the binding
-//! and each release's attest, and signs only what the person presses.
+//! and each release attest, and signs only what the person presses.
 
 use nonos_app_skeleton::PaintBuffer;
 

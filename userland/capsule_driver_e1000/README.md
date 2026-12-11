@@ -24,7 +24,7 @@ Hardware access is mediated by Mk and broker syscalls:
 - `MkDeviceClaim` owns the NIC claim and claim epoch.
 - `MkPciConfigWrite` writes the PCI Command word: Memory Space on, Bus Master
   off at the claim and on only after the reset, once both rings name the
-  driver's own memory.
+  the memory of the driver.
 - `MkMmioMap` maps BAR0, which must reach `BAR0_MIN_BYTES` (0x6000, past
   every register the bring-up writes), in the device record and as mapped.
 - `MkDmaMap` allocates RX/TX descriptors and packet buffers.
@@ -170,7 +170,7 @@ moving through `net.core`.
 
 What only a boot on real silicon can confirm. The host proofs cover the parsers, the bring-up sequence against a model, and the bounded retry; these do not.
 
-- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule's own `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
+- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
 - With the device present but failing (disabled in firmware, or a forced setup error): at most seven claim and release rounds in the broker log over about six seconds, then one `device present, bring-up failed` line naming the last cause (with the Debug capability), and exit `EXIT_GAVE_UP` (6), which the kernel names as `[EXIT] <service> status 6: device present, bring-up failed and was given up`. The capsule holds no core while it waits.
 - The 8254x completes CTRL.RST within 50 ms and the EEPROM reload within 20 ms.
 - Link comes up (link status reports up) with no interrupt line bound.
@@ -188,6 +188,6 @@ traffic analytics, or RSS/multi-queue policy lives in this capsule.
 - Static gate: `bash nonos-ci/run-static-checks.sh`
 - Architecture check: e1000 must remain free of kernel driver imports and use
   broker MMIO/DMA only.
-- Handbook: [drivers](../../docs/handbook/drivers.md).
+- Handbook: [drivers](../../docs/drivers/README.md).
 - Documentation check: this README is required by CI and must cover authority,
   privacy, current surface, release evidence, non-goals, and verification.

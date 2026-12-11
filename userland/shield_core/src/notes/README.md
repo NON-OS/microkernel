@@ -1,7 +1,7 @@
 # Note format and cipher
 
 What a note is, how it is sealed to a recipient, and what a sender or an observer can do with one.
-What is checked and what is not is in [20-security-status.md](../../../docs/20-security-status.md).
+What is checked and what is not is in 20-security-status.md.
 
 ## What this owns
 

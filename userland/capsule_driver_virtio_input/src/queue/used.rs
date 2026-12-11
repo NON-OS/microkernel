@@ -37,7 +37,7 @@ impl EventRing {
         if idx == self.last_used {
             return None;
         }
-        // The element and the buffer are the driver's only once the index
+        // The element and the buffer are the driver only once the index
         // that covers them is seen.
         fence(Ordering::Acquire);
         let slot = (self.last_used % self.size) as usize;

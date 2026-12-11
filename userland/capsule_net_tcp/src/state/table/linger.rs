@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Entries an application has closed and the stack keeps for the peer's
- * sake. Every application's sockets reach net.tcp as one owner, so these
- * must not hold that owner's places. TIME-WAIT absorbs a late segment of the
+ * Entries an application has closed and the stack keeps for the peer
+ * sake. The sockets of every application reach net.tcp as one owner, so these
+ * must not hold the places of that owner. TIME-WAIT absorbs a late segment of the
  * old connection for twice the MSL; it is not counted against the project, and
  * when the table is full the oldest gives its place, as Linux does past
  * tcp_max_tw_buckets. FIN-WAIT-2 waits for a FIN the peer may never send
  * (one that crashed, or a NAT that forgot it); it ends FIN_WAIT_2_MS after
- * our FIN was acknowledged, Linux's tcp_fin_timeout, unless the FIN came.
+ * our FIN was acknowledged, the tcp_fin_timeout of Linux, unless the FIN came.
  */
 
 use super::types::Table;

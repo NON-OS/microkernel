@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! spi0 taken for this driver, and the three things asked of it: the host
-//! opened (its key back), a transfer, and the device's doorbell.
+//! opened (its key back), a transfer, and the doorbell of the device.
 
 use alloc::vec::Vec;
 
@@ -28,7 +28,7 @@ const SERVICE: &[u8] = b"driver.spi0";
 const LOOKUPS: u32 = 10;
 const LOOKUP_MS: u64 = 300;
 
-/// spi0's port and the key its host goes by.
+/// spi0 port and the key its host goes by.
 pub fn open() -> Result<(u32, u64), &'static str> {
     let port = (0..LOOKUPS)
         .find_map(|i| {

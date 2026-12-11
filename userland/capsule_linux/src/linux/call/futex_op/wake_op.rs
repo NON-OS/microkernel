@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! FUTEX_WAKE_OP's operation, read as Linux's futex_atomic_op_inuser reads
+//! The operation of FUTEX_WAKE_OP, read as Linux futex_atomic_op_inuser reads
 //! it: what is done to the second word, and the test of its old value that
-//! decides whether that word's waiters are woken too. Qt's QSemaphore wakes
+//! decides whether the waiters of that word are woken too. The QSemaphore of Qt wakes
 //! through it. Pure, so the host proofs hold it.
 
 use crate::linux::abi::errno;

@@ -24,7 +24,7 @@ const MAX_DEVICES: usize = 128;
 #[derive(Clone, Copy)]
 pub struct Found {
     pub device_id: u64,
-    /// BAR1's size: VMMDevMemory must fit it.
+    /// The size of BAR1: VMMDevMemory must fit it.
     pub memory_bytes: u64,
 }
 

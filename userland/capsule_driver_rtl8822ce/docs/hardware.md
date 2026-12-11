@@ -27,7 +27,7 @@ carries the efuse MAC address, which is never read out.
 ### What a first run decides
 
 - Whether the uncalibrated receive path hears beacons at usable strength
-  (the scan list's signal column against a phone's): if not, IQK is next.
+  (the signal column of the scan list against a phone): if not, IQK is next.
 - Whether the TX power cap (18 dBm conducted) lets a join complete at a
   few metres.
 - Whether any card answers on 10ec:c82f, which Linux binds but no report

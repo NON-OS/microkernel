@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The desktop's antialiased draw path. Placement is by line box top, and the
+//! The antialiased draw path of the desktop. Placement is by line box top, and the
 //! advance it returns comes from the same face metrics `measure_aa` reads, so
 //! layout and paint never disagree.
 

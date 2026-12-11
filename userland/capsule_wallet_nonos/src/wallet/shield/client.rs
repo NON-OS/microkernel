@@ -16,7 +16,7 @@
 
 /*
  * One call to nonos.shield. Every call answers at once: the slow work
- * (opening, reading the chain, proving) runs as the service's one job, and
+ * (opening, reading the chain, proving) runs as the one job of the service, and
  * the wallet asks for its result on later ticks. A request that carried
  * words or a key is zeroed after it is sent.
  */

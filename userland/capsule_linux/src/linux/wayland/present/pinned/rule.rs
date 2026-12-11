@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! When a commit is shown from its pinned buffer, and when a buffer the
-//! window showed so is the client's again. Pure, so capsule_linux_proofs
+//! window showed so is the client again. Pure, so capsule_linux_proofs
 //! holds it.
 
 /// What the window and the commit are, as show.rs reads them.
@@ -26,12 +26,12 @@ pub struct Facts {
     /// Subsurfaces are laid on it, or their pixels kept: the bridge
     /// composes those into its own buffers.
     pub layered: bool,
-    /// A draw is owed, or a configure's fit is due: drawn whole by the copy.
+    /// A draw is owed, or the fit of a configure is due: drawn whole by the copy.
     pub owes: bool,
-    /// The buffer is of the window's shape, at its origin, and its frame
-    /// is the one the window's buffers are laid at.
+    /// The buffer is of the shape of the window, at its origin, and its frame
+    /// is the one the buffers of the window are laid at.
     pub same_shape: bool,
-    /// The frame's look is the one drawn: no control to light first.
+    /// The look of the frame is the one drawn: no control to light first.
     pub chrome_current: bool,
     /// Shown at its own size, not scaled: all of it, or the box of it its
     /// window geometry names, which the compositor draws as that box.
@@ -94,7 +94,7 @@ pub const RUN_MS: u64 = 100;
 pub const RUN_FRAMES: u32 = 3;
 
 /// The commits in a row, `was` before this one at `now`, each sooner than
-/// RUN_MS after its client's commit at `last` before it: none when `last`
+/// RUN_MS after the commit of its client at `last` before it: none when `last`
 /// is unknown or as long ago.
 pub fn run(was: u32, last: Option<u64>, now: u64) -> u32 {
     match last {
@@ -105,9 +105,9 @@ pub fn run(was: u32, last: Option<u64>, now: u64) -> u32 {
 
 /// Whether a commit at `now` to a window drawn on its own buffers is drawn
 /// by the copy, only the box said changed, and not pinned. `idle_back` is
-/// its client's last commit since the window gave its pin back at idle,
+/// the last commit of its client since the window gave its pin back at idle,
 /// `own_last` its last while the window showed its own buffers, `run` this
-/// commit's place in a run (run above); a window with neither has shown no
+/// the place of commit in a run (run above); a window with neither has shown no
 /// commit of its client yet, and is not paced.
 ///
 /// A client with no `spare` has one buffer to draw in, and a pin holds it:
@@ -117,7 +117,7 @@ pub fn run(was: u32, last: Option<u64>, now: u64) -> u32 {
 /// of the guest whole and composes it whole again: four whole frames, where
 /// the copy reads and composes only the box. Keys typed 200 ms apart, the
 /// second commit foot makes 30 ms after the first for a key, and a slow
-/// client's first commit after the window was drawn by the copy, came so
+/// the first commit of client after the window was drawn by the copy, came so
 /// on a guest. Only a run of RUN_FRAMES is pinned: its client draws on,
 /// finds its buffer held and draws its next frame in another.
 ///
@@ -145,7 +145,7 @@ pub fn paced(
 /// client drawing early does is draw a frame the compositor shows half new.
 pub const GIVE_BACK_MS: u64 = 1000;
 
-/// Whether a buffer taken off the layer `waited` ms ago is the client's
+/// Whether a buffer taken off the layer `waited` ms ago is the client
 /// again: the compositor moved its release count past `seen`, or the
 /// kernel no longer has the surface (a negative answer), so nothing reads
 /// it; or it waited GIVE_BACK_MS.

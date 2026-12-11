@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkPciDepart: take a function out of the kernel's device table. `Gone`
+//! MkPciDepart: take a function out of the device table of the kernel. `Gone`
 //! for one that has left (its holder loses everything it was given);
-//! `Eject` before firmware's `_EJ0`, which the kernel refuses (EBUSY)
+//! `Eject` before firmware `_EJ0`, which the kernel refuses (EBUSY)
 //! while anyone holds the function.
 
 use super::acpi::{ok, tag4, Errno};

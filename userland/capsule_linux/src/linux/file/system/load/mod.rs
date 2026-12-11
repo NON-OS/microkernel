@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The family's load average, measured. Linux averages the number of tasks
+ * The family load average, measured. Linux averages the number of tasks
  * running or waiting to run, sampled every five seconds and decayed by
  * fixed factors for one, five and fifteen minutes. The kernel does not say
  * how long a thread waited for the CPU, so this averages what it does
- * say: the share of each period the family's threads ran, from their
+ * say: the share of each period the threads of the family ran, from their
  * ticks. A family whose threads wait for a CPU another holds reads lower
  * than Linux would show.
  *

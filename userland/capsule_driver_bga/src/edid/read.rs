@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The EDID blob at BAR2+0, copied out of the window: the base block, then
-//! as many extensions as it counts, up to the window's size.
+//! as many extensions as it counts, up to the size of the window.
 
 use crate::constants::EDID_WINDOW;
 
-/// The blob's bytes into `out`; their count, 0 when the window holds none.
+/// The blob bytes into `out`; their count, 0 when the window holds none.
 ///
 /// # Safety
 /// `window` must map at least `EDID_WINDOW` readable bytes.

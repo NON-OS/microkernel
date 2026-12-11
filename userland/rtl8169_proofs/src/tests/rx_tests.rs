@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Receive against descriptors the part wrote, good and hostile. The length
-//! and the flags are the device's word; a descriptor that does not describe
+//! and the flags are the word of the device; a descriptor that does not describe
 //! one whole frame that fits is dropped, its slot handed back, and the cursor
 //! moved past it, and nothing is copied for it.
 

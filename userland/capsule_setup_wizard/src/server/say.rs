@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Setup's lines on the console.
+//! The lines of Setup on the console.
 
 /// Said on the console: a setup that never gets the keyboard looks like one
 /// waiting for a person.

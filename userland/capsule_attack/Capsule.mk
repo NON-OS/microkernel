@@ -1,6 +1,6 @@
 # attack capsule. Test only, for the attack suite: a capsule that tries what
 # an attacker would, and prints one [ATTACK] line per attempt with the
-# kernel's answer. Development images only: the selftest profile turns its
+# the answer of kernel. Development images only: the selftest profile turns its
 # kernel feature on, tools/nix/config.nix refuses it beside a release loader,
 # and src/userspace/capsule_attack refuses it beside nonos-release. It holds
 # the least a capsule runs on, so every attempt below is one it has no right

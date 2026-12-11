@@ -17,7 +17,7 @@
 use super::mul_x::mul_x;
 use super::mul_x_inv::mul_x_inv;
 
-/// POLYVAL's field operation: a * b * x^-128.
+/// The field operation of POLYVAL: a * b * x^-128.
 ///
 /// The trailing x^-128 is what separates POLYVAL from GHASH-style
 /// multiplication. Omitting it yields a tag that is self-consistent and

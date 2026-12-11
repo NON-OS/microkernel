@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Hyper-V network host behind the driver's channel. Its control side is
-//! nonos_vmbus's model of the host (the GPADLs, the open and the close, the
-//! clock); its network side (`netvsp`) is written from OpenVMM's netvsp, the
-//! host side Microsoft publishes, and nothing of the driver's code; past it
+//! A Hyper-V network host behind the channel of the driver. Its control side is
+//! nonos_vmbus model of the host (the GPADLs, the open and the close, the
+//! clock); its network side (`netvsp`) is written from the netvsp of OpenVMM, the
+//! host side Microsoft publishes, and nothing of the code of the driver; past it
 //! sits a switch with a DHCP server (`wire`). The host reads and writes the
 //! grants itself, by the page numbers it was handed, as Hyper-V does.
 
@@ -48,7 +48,7 @@ pub struct Grants {
 impl Grants {
     pub fn new() -> Self {
         let layout = Alloc::from_size_align(PAGES * PAGE, PAGE).unwrap();
-        // SAFETY: a non-zero, page-aligned layout; leaked for the test's life.
+        // SAFETY: a non-zero, page-aligned layout; leaked for the life of the test.
         Self { va: unsafe { alloc_zeroed(layout) } }
     }
 

@@ -25,7 +25,7 @@
 //! The property that earns this crate its place is the station address. The
 //! driver draws one and programs it; the factory address burned into the part
 //! is the one identifier an amnesic machine would otherwise announce to every
-//! network it joins, and the driver's promise is that it never falls back to
+//! network it joins, and the promise of the driver is that it never falls back to
 //! it. That is checked here with the entropy source switched off.
 
 // The server loop allocates its buffers through `alloc`, as in the capsule.

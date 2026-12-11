@@ -16,7 +16,7 @@
 
 
 /*
- * What MkMmap's flags argument may carry. The rule is included by path from
+ * What the flags argument of MkMmap may carry. The rule is included by path from
  * the kernel (syscall/microkernel/memory/consts.rs flags_refused).
  */
 

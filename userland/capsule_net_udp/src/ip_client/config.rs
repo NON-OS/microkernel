@@ -30,7 +30,7 @@ pub enum ConfigError {
     Refused(u16),
 }
 
-// Pull the IP capsule's interface config. UDP needs the source
+// Pull the interface of the IP capsule config. UDP needs the source
 // IPv4 to seal the pseudo-header checksum on outbound segments.
 pub fn read_ipv4(ip_port: u32) -> Result<[u8; 4], ConfigError> {
     let mut req = [0u8; IP_HDR_LEN];

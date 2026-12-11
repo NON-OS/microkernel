@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Cross-capsule isolation, as a standing regression: capsule A never maps
-//! or reads a frame of capsule B's unless B named A while the surface lived,
-//! and never after B took it back, released it, or exited, or after A's own
-//! pid went to a new process. Every decision on the way is the kernel's own
-//! code by `#[path]`: the slot's named receivers (`share/rule.rs`), the
+//! or reads a frame of capsule B unless B named A while the surface lived,
+//! and never after B took it back, released it, or exited, or after A
+//! pid went to a new process. Every decision on the way is the kernel
+//! code by `#[path]`: the named receivers of the slot (`share/rule.rs`), the
 //! rights with their write bit (`share/rights_rule.rs`, `rights_attach.rs`),
-//! the exiting owner's closing list (`pin/closing_rule.rs`), and where the
+//! the exiting owner closing list (`pin/closing_rule.rs`), and where the
 //! view lands (`process/mmap_va.rs`), with handles encoded as the kernel encodes
 //! them (`handle.rs`). The slot table and the order of the
 //! checks are restated from `share/attach_surface.rs` and `permit.rs`.
 //!
 //! What this does not run: the page tables and the TLB. That a view
-//! mapped into A's ASID is reachable from no other ASID is the paging
-//! code's, and is checked on hardware by capsule_attack's isolation lines.
+//! mapped into the ASID of a is reachable from no other ASID is the paging
+//! those of code, and is checked on hardware by the isolation lines of the capsule_attack.
 
 #[allow(clippy::duplicate_mod)]
 #[path = "../../../../src/kernel_core/surface_registry/share/rule.rs"]

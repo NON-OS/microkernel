@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading a mirror's reply through the network the person chose: the
+//! Reading the reply of a mirror through the network the person chose: the
 //! reader waits long for the first byte and per quiet stretch after it,
 //! stops once the reply is whole or the far end has finished, keeps what
 //! came before a break, and refuses a reply larger than anything it fetches.

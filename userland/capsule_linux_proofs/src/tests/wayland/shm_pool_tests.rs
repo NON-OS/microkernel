@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A wl_shm pool's pixels: found where its memfd is mapped now, from the
-//! file offset it was mapped at, and read only at the buffer's own shape
+//! The pixels of a wl_shm pool: found where its memfd is mapped now, from the
+//! file offset it was mapped at, and read only at the shape of the buffer
 //! inside the pool (guest/memfd_spans.rs, wayland/shm_fit.rs).
 
 use super::super::random::Regs;
@@ -56,7 +56,7 @@ fn a_memfd_unmapped_before_its_pool_is_read_is_found_nowhere() {
 
 /// The address an old pool was read at, mapped again for a wider one: the
 /// old buffer no longer finds it, so it is never read at its own stride over
-/// the new pool's rows.
+/// the rows of the new pool.
 #[test]
 fn an_address_mapped_again_for_another_memfd_is_not_the_old_ones() {
     let (a, len) = (0x80_0000, 64 * PAGE);
@@ -74,7 +74,7 @@ fn an_address_mapped_again_for_another_memfd_is_not_the_old_ones() {
     assert_eq!(s.len(), 1);
 }
 
-/// An unmap of a span's head, middle or tail leaves the rest naming the file
+/// An unmap of the head of a span, middle or tail leaves the rest naming the file
 /// bytes it maps.
 #[test]
 fn a_split_span_keeps_its_file_offsets() {
@@ -121,7 +121,7 @@ fn a_remapped_memfd_is_followed() {
     assert_eq!(resolve(&s, 5, PAGE, PAGE), Some(to));
 }
 
-/// Offsets and lengths are the guest's: none that wraps is recorded or found.
+/// Offsets and lengths are those of the guest: none that wraps is recorded or found.
 #[test]
 fn no_span_or_lookup_wraps() {
     let mut s = Vec::new();
@@ -221,7 +221,7 @@ fn an_oversized_buffer_is_not_read() {
     assert_eq!(read_len(0, u32::MAX, u32::MAX, u32::MAX, u64::MAX), None);
 }
 
-/// Over any buffer and pool: a read is the buffer's own stride times its
+/// Over any buffer and pool: a read is the stride times of the buffer its
 /// height, its rows as wide as its width at least, inside the pool.
 #[test]
 fn every_read_is_the_buffers_own_shape_inside_its_pool() {

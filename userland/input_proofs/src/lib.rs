@@ -26,12 +26,12 @@ pub mod event;
 #[path = "../../capsule_driver_ps2_input/src/mouse/packet.rs"]
 pub mod packet;
 // The PS/2 keycode table apps read for the keys that are not characters, and
-// the USB HID driver's map onto it.
+// the map of the USB HID driver onto it.
 #[path = "../../capsule_driver_ps2_input/src/keymap/set1/keycodes.rs"]
 pub mod ps2_keycodes;
 #[path = "../../capsule_driver_usb_hid/src/hid/usage_keycode/mod.rs"]
 pub mod usb_usage_keycode;
-// The USB HID driver's key repeat, which a PS/2 keyboard does itself.
+// The USB the key repeat of HID driver, which a PS/2 keyboard does itself.
 #[path = "../../capsule_driver_usb_hid/src/hid/keyboard/repeat/mod.rs"]
 pub mod usb_key_repeat;
 // What the PS/2 driver posts to the input ring for one decoded packet.
@@ -48,19 +48,19 @@ pub mod input {
 }
 
 // The HID report-descriptor parser and the absolute-touch decoder, under
-// the path the driver's own files name them by, `crate::hid`.
+// the path the files of the driver name them by, `crate::hid`.
 pub mod hid;
 
 // The touchpad gesture state machine (tap, move, two-finger scroll).
 #[path = "../../capsule_driver_i2c_hid/src/input/gesture/mod.rs"]
 pub mod gesture;
 
-// The compositor's damage accumulator, whose coalescing must never drop a
+// The damage accumulator of the compositor, whose coalescing must never drop a
 // damaged pixel or the screen tears.
 #[path = "../../compositor/src/state/damage/mod.rs"]
 pub mod damage;
 
-// The input router's routing, whole (router.rs), and its route tree.
+// The input router routing, whole (router.rs), and its route tree.
 mod router;
 pub use router::*;
 #[path = "../../capsule_input_router/src/route/mod.rs"]
@@ -69,7 +69,7 @@ pub mod route;
 #[path = "../../capsule_input_router/src/sources/stamp.rs"]
 pub mod router_stamp;
 
-// nonos_libc's reading of the router's delivery frame, against the shim's
+// nonos_libc reading of the delivery frame of the router, against the shim
 // InputEvent: the decoder every client links.
 #[cfg(test)]
 #[path = "."]

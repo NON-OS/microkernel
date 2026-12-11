@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * flock(2), and fcntl's record-lock commands, on the family's lock table.
+ * flock(2), and fcntl record-lock commands, on the lock table of the family.
  *
  * A lock that must wait answers `WAIT`, which the serve loop parks and
  * tries again after every call, as it does a read on an empty pipe.

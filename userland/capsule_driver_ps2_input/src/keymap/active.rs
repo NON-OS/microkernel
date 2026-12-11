@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The active keyboard layout: the policy store's choice, cycled at runtime
+//! The active keyboard layout: the choice of the policy store, cycled at runtime
 //! with Ctrl+Alt+Space. Nothing downstream resolves shift or layout (apps
 //! insert the event code as the final character), so the driver owns this
 //! state. A change in the store replaces it; a cycle lasts until the next one.

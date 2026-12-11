@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Putting a package's files into the store, under the Linux root.
+//! Putting a package files into the store, under the Linux root.
 
 use super::super::auth::Verified;
 use alloc::vec::Vec;
@@ -25,11 +25,11 @@ use super::super::Why;
 use super::entry::allowed;
 use crate::linux::file::visible;
 
-/// Unpack a package's authenticated files into the store and report how
-/// many landed. `name` is the package's own name, under which what it wrote
+/// Unpack a package authenticated files into the store and report how
+/// many landed. `name` is the name of the package, under which what it wrote
 /// is kept (`package_record`) so it can be taken out again; `chosen` says it
 /// is the package the person asked for, whose program is recorded so it can
-/// be started later; `merged`, that it is Debian's (deb/merged_usr.rs).
+/// be started later; `merged`, that it is Debian (deb/merged_usr.rs).
 ///
 /// All or nothing: a package with a file the store would not take, or
 /// links the table could not hold, is not installed. What of it was written

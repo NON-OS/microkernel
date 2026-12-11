@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Opening a regular file of the store or of the family's copies. */
+/* Opening a regular file of the store or of the copies of the family. */
 
 use alloc::vec::Vec;
 

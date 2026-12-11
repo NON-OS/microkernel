@@ -4,15 +4,15 @@
 market capsule serves on `market.index`, filtered into NONOS, Linux and Community tabs, and for the
 selected listing shows its publisher, release, and each of the six install gates with its own
 verdict. It is for a desktop user browsing what can be installed. It holds no install or payment
-logic of its own: it displays the market's answers and asks the kernel to queue an install.
+logic of its own: it displays the answers of the market and asks the kernel to queue an install.
 
 ## Role
 
 A `no_std` application on `nonos_app_skeleton` (`src/main.rs` calls `nonos_app_skeleton::run`
 with `store::Store::new`). The kernel embeds it under `nonos-capsule-app-store` through the mirror
 at `src/userspace/capsule_app_store/`. That feature is in `microkernel-desktop-base`, so the
-standard desktop images carry the window and the offline desktop does not. The handbook page is
-[docs/handbook/apps/market-and-store.md](../../docs/handbook/apps/market-and-store.md).
+standard desktop images carry the window and the offline desktop does not. The page is
+[docs/using/marketplace.md](../../docs/using/marketplace.md).
 
 ## Capabilities
 
@@ -46,26 +46,26 @@ on the first tick, and `src/store/fill.rs` asks ops 3 to 5 one listing a tick, t
 first, then each description in turn so the search can match it. Each answer is kept on its
 listing (`Known` in `src/store/listing.rs`) until `r` reloads; a market that stops answering is
 not asked again until then. Every reply is checked by `nonos_market_proto` (magic, version, op and
-request id), so an answer to an earlier call is never read as this one's. After an install
+request id), so an answer to an earlier call is never read as that of this one. After an install
 is asked for, the window polls `mk_app_install_status` and says what happened in words
 (`src/store/progress_text.rs`), wrapped to at most two lines of the detail pane. The words and
-whether a retry could help come from `nonos_market_proto::reason`, which the Terminal's `market`
-reads too. Codes 10 to 20 are the reasons a Qwen tier's model could not be fetched: no data
+whether a retry could help come from `nonos_market_proto::reason`, which the Terminal `market`
+reads too. Codes 10 to 20 are the reasons the model of a Qwen tier could not be fetched: no data
 volume (no NONOS disk at all, no retry), a locked volume, no network, no signed model catalogue listing it,
 a SHA-256 mismatch, a download cut short, no room, another download running, file names too long
 for the volume, a machine with less memory than the tier needs, or a volume that could not be
 reached (EIO or EAGAIN, a retry); 16 no room and 25 too little memory say that a live session holds
 its volume in memory, and only the first offers a retry. An installed listing says where it is
-held (`installed_line`): a package until restart, a model's tier in memory on a live session.
+held (`installed_line`): a package until restart, the tier of a model in memory on a live session.
 A reason no retry can change shows Live boot or Details on the
-button, never Retry. A Qwen tier's card says what installing it downloads and the memory it
+button, never Retry. The card of a Qwen tier says what installing it downloads and the memory it
 needs (`src/store/model_card.rs`): the pins' summed length, which `build.rs` reads from the
-personality's pin tables, and the model fetcher's own memory rule, `capsule_model_fetch/src/need.rs`,
+personality pin tables, and the memory rule of the model fetcher, `capsule_model_fetch/src/need.rs`,
 mounted by `#[path]`. Keys
 (`src/store/event_keys.rs`, `src/store/event_actions.rs`): arrows, Page Up and Down, Home and End
 move; Left and Right change tab; `/` opens search; Enter installs, waits or opens, and after an
 uninstall that stopped asks to uninstall again; `o` opens; `u` (or Remove on an installed card)
-uninstalls, and asks the system even for a listing this boot never installed, since a tier's model
+uninstalls, and asks the system even for a listing this boot never installed, since a tier model
 may be on the disk from an earlier boot (`src/store/next_step.rs`); `r` reloads. For an installed
 Linux listing the pane asks once per store session whether to prove how it ran (I-B9a,
 `src/store/proof.rs`): `y` asks the headless prover, `n` says not now or stops a run, `p` asks
@@ -73,7 +73,7 @@ again. Painting lives in `src/store/ui/`.
 
 ## State and privacy
 
-In memory only: the listings with each one's install progress, the cursor, scroll, tab, search
+In memory only: the listings with the install progress of each one, the cursor, scroll, tab, search
 text and the last answers from the market (`src/store/state.rs`), and a proof once made, wiped when
 dropped and never sent. It reads no files, writes nothing,
 and has no FileSystem or Network bit; it does not see package bytes or URLs (the release URL is
@@ -84,7 +84,7 @@ skipped in `src/store/market/release.rs`).
 - `make nonos-mk-app_store` and `make nonos-mk-app_store-sign`.
 
 `userland/model_fetch_proofs` mounts `src/store/progress.rs` and `progress_text.rs` and checks
-that every model reason reads as its own sentence. `userland/market_proofs` tests the market capsule's
+that every model reason reads as its own sentence. `userland/market_proofs` tests the market capsule
 readiness gate that this window displays, and mounts the search, the order the market is asked
 in, the progress words and buttons, and what Enter and `u` do (`src/store/next_step.rs`).
 

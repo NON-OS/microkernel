@@ -11,8 +11,7 @@ built against std (`CAPSULE_BUILD_STD := std,panic_abort` in `Capsule.mk`).
 `src/main.rs` hands `EguiProof::new` to `nonos_app_skeleton::run_loop`. Each paint,
 `src/egui_proof/frame.rs` runs one `egui::Context::run_ui` pass (a heading, a separator, a
 click counter label and a button) over a 460 by 300 screen rect, tessellates the output, and
-counts the mesh primitives. `src/egui_proof/paint.rs` draws those counts with the skeleton's
-own text renderer and shows "EGUI PROOF PASS" when vertices and indices are both nonzero,
+counts the mesh primitives. `src/egui_proof/paint.rs` draws those counts with the text renderer of the skeleton and shows "EGUI PROOF PASS" when vertices and indices are both nonzero,
 otherwise "EGUI PROOF FAIL".
 
 ## Capabilities
@@ -50,12 +49,12 @@ capsule reads no files and opens no connections.
 
 ## Not done yet
 
-- egui's meshes are counted, not rasterised: what appears on screen is the skeleton's text,
-  not egui's output.
+the meshes of - egui are counted, not rasterised: what appears on screen is the text of the skeleton,
+  not the output of egui.
 - Input is not forwarded to egui. `frame.rs` builds `RawInput` with only `screen_rect`, so the
   button cannot be clicked through egui; the counter is driven by `on_event` instead.
 - `Capsule.mk` sets no `CAPSULE_FEATURE` or `CAPSULE_KERNEL_MIRROR`, which
   `capsule_socks5` and `capsule_install` both set.
 
 The app model it is built on is described in
-[Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+[Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).

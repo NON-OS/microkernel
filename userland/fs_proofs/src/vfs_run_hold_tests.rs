@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A Linux run holds every pack of its program open, one a package, for as
-//! long as it runs. KeePassXC's closure is about 150 packages, and with 128
+//! long as it runs. The closure of KeePassXC is about 150 packages, and with 128
 //! handles an owner its last packs failed to open and Qt found no Wayland
-//! platform. An owner's share must hold the largest app's closure.
+//! platform. The share of an owner must hold the closure of the largest app.
 
 use crate::vfs_store::{Store, PER_OWNER_FDS};
 

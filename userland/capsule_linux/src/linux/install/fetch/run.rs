@@ -23,7 +23,7 @@ use nonos_libc::{mk_proc_output, mk_tool_run, mk_wait};
 
 const TOOL: &[u8] = b"tool.model-fetch";
 const ETIMEDOUT: i64 = -110;
-/* How long one wait lasts before the fetcher's output is drained again. */
+/* How long one wait lasts before the output of the fetcher is drained again. */
 const SLICE_MS: u64 = 200;
 /* The most the fetcher writes at once. */
 const LINE: usize = 256;

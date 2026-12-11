@@ -19,7 +19,7 @@
 
 use nonos_mac::{apply, MAC_LEN};
 
-/// Draw a station address. Fails closed: the hypervisor's address would
+/// Draw a station address. Fails closed: the address of the hypervisor would
 /// name this machine on every network, which is what this avoids.
 pub fn draw() -> Result<[u8; MAC_LEN], &'static str> {
     let mut mac = [0u8; MAC_LEN];

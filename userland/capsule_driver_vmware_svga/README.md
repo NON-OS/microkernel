@@ -3,9 +3,9 @@
 ## Role
 
 `capsule_driver_vmware_svga` drives the SVGA II display adapter (PCI
-15ad:0405): VMware Workstation's, Fusion's and ESXi's, VirtualBox's VMSVGA,
-and QEMU's `vmware-svga`; and VirtualBox's VBoxSVGA, the same registers
-under 80ee:beef with its BARs in VirtualBox's order. It sets the mode, keeps the compositor's surface,
+15ad:0405): those of VMware Workstation, Fusion and those of ESXi, the VMSVGA of VirtualBox,
+and QEMU `vmware-svga`; and the VBoxSVGA of VirtualBox, the same registers
+under 80ee:beef with its BARs in the order of VirtualBox. It sets the mode, keeps the surface of the compositor,
 copies what the compositor drew into the framebuffer and asks the host to
 redraw it. The compositor reaches it over the display wire, as it reaches
 virtio-gpu and bga, served by the shared `nonos_gfx_serve`.
@@ -30,7 +30,7 @@ kernel surface registry                                SVGA_CMD_UPDATE in the FI
   framebuffer BAR from its start for as much as VRAM_SIZE holds, so a mode
   set finds its frame mapped.
 - `MkMmap` and `MkSurfaceRegister`/`MkSurfaceShare` (through
-  `nonos_gfx_pool`) make each primary in the capsule's own memory when the
+  `nonos_gfx_pool`) make each primary in the memory of the capsule when the
   compositor asks for one; the framebuffer is never handed to another
   process.
 - No `MkDmaMap`, no `MkIrqBind`.
@@ -50,7 +50,7 @@ The display wire (`nonos_gfx_wire`, section 12), the same server bga runs:
 | `MODE_SET` | a mode VRAM holds, its pitch held to the mapping; the old mode put back otherwise |
 | `CURSOR` | ENOSYS |
 
-The first sender to take a primary owns it (the server's rule). Errors:
+The first sender to take a primary owns it (the server rule). Errors:
 `-22` a mode or rectangle that does not fit, `-38` no cursor, `-110` a FIFO
 that stayed full or whose indices left the ring.
 
@@ -71,8 +71,8 @@ Pixels live in the surface and VRAM only. Nothing is captured or kept.
 
 ## Runtime lifecycle
 
-Claim, port grant; SVGA_REG_ID 2 agreed; the firmware's mode registers saved;
-the FIFO mapped and laid out as Linux's vmw_fifo_create does (CONFIG_DONE
+Claim, port grant; SVGA_REG_ID 2 agreed; the mode registers of the firmware saved;
+the FIFO mapped and laid out as the vmw_fifo_create of Linux does (CONFIG_DONE
 dropped, MIN at least a page in, MAX, NEXT_CMD and STOP at MIN, BUSY cleared
 on an extended FIFO, CONFIG_DONE raised); the mode the firmware left kept
 when it is 32-bit and fits, else 1024x768, else a smaller one VRAM holds;
@@ -82,15 +82,15 @@ the framebuffer mapped; `driver.vmware_svga0` announced; serve.
 ## Failure model
 
 Every step names its failure. One after the FIFO is touched writes the
-firmware's mode registers back (the compositor may still be drawing into the
-firmware's framebuffer), then gives back every map, the port grant and the
+firmware mode registers back (the compositor may still be drawing into the
+firmware framebuffer), then gives back every map, the port grant and the
 claim. A full FIFO is waited on for 100 ms, pinging the host with SYNC, and
 the update dropped past that; the next frame redraws the area. Bring-up is
 tried a bounded number of times (`nonos_libc::start_driver`).
 
 ## Current implemented surface
 
-- One screen, 32 bits per pixel, the firmware's resolution or 1024x768,
+- One screen, 32 bits per pixel, the firmware resolution or 1024x768,
   and any mode VRAM holds on MODE_SET.
 - Software copy into VRAM; SVGA_CMD_UPDATE written a word at a time with
   NEXT_CMD moved after each, which every SVGA II host reads.
@@ -98,7 +98,7 @@ tried a bounded number of times (`nonos_libc::start_driver`).
 ## Wire format
 
 `NVGP` header (magic 0x4E564750, version 1, 20 bytes), payload length exactly
-matching the message, then a status word and the op's body.
+matching the message, then a status word and the body of the op.
 
 ## State ownership
 
@@ -108,7 +108,7 @@ compositor owns what is drawn.
 ## Operating rules
 
 - Never hand device memory to another process.
-- Put the firmware's mode back on any failed attempt.
+- Put the mode of the firmware back on any failed attempt.
 
 ## Release target
 
@@ -117,11 +117,11 @@ The desktop at the resolution the firmware chose, in VMware, VirtualBox
 
 ## Release evidence
 
-`vmware_svga_proofs` runs the whole bring-up against a model of the adapter's
+`vmware_svga_proofs` runs the whole bring-up against a model of the adapter
 registers and FIFO with the broker on host memory: the FIFO layout, the mode
 choice, the pitch, every refusal and what it gives back, CAPS and MODES,
 MODE_SET against VRAM and the pitch, STATE after a guest reset, flushes at
-the device's pitch across thousands of commands and the ring's wrap, a host
+the pitch of the device across thousands of commands and the wrap of the ring, a host
 that stops reading and a ring whose indices leave it, all through the
 shared wire server.
 

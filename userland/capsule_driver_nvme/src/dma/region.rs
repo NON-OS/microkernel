@@ -23,7 +23,7 @@ use crate::error::{NvmeError, NvmeResult};
 const PAGE_MASK: u64 = 0xfff;
 
 /// Memory the controller may be given. Dropping a region unmaps nothing:
-/// memory the controller may have seen goes back only with the device's
+/// memory the controller may have seen goes back only with the device
 /// release, which turns bus mastering off before it drains the grants, so
 /// no frame is freed while the device can still write it (C2). A failed
 /// disable, a command never answered, or a drop order cannot change that.

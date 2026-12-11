@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiCpu: one processor's tables, as `cpu::record` lays them out, for
-//! the kernel's frequency and idle control.
+//! MkAcpiCpu: the tables of one processor, as `cpu::record` lays them out, for
+//! the kernel frequency and idle control.
 
 use super::acpi::{ok, tag4, Errno};
 use nonos_libc::mk_syscall_raw;

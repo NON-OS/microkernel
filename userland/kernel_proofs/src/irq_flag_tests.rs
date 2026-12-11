@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! No `cli` or `sti` is a `nomem` asm. Marked `nomem`, the compiler may move
-//! a critical section's loads and stores out past the instruction that was
+//! a critical section loads and stores out past the instruction that was
 //! meant to bracket them. Every file that held one is read here.
 
 macro_rules! src {

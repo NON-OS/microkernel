@@ -23,7 +23,7 @@
 //! doorbell restarts the ring. One it had not yet taken up gets no Command
 //! Aborted: Command Ring Stopped names that TRB itself, and the next
 //! doorbell would run it, so the caller makes it a No Op (`give_up`). The
-//! events are the caller's to consume (`settle_abort`). A controller that
+//! events are the caller to consume (`settle_abort`). A controller that
 //! failed keeps CRR set, so it is not waited on.
 
 use nonos_libc::{mk_idle_ms, Deadline};

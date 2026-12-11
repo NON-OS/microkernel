@@ -20,7 +20,7 @@ use crate::regs::Regs;
 
 /// EarlyTxThres "no early transmit" (Linux NoEarlyTx).
 const NO_EARLY_TX: u8 = 0x3F;
-/// The register rtl8169_set_magic_reg writes, and Config2's 66 MHz bit.
+/// The register rtl8169_set_magic_reg writes, and the 66 MHz bit of Config2.
 const REG_MAGIC: usize = 0x7C;
 const PCI_CLOCK_66MHZ: u8 = 0x01;
 

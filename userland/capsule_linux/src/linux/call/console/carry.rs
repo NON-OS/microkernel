@@ -19,7 +19,7 @@
 use crate::linux::abi::errno;
 use crate::linux::console::{private, split, wipe};
 
-/// The longest line the kernel's debug channel and a private write take;
+/// The longest line the kernel debug channel and a private write take;
 /// each refuses a longer one whole (src/syscall/microkernel/debug.rs and
 /// private_write.rs MAX_LEN).
 const MAX_LINE: usize = 256;
@@ -27,11 +27,11 @@ const MAX_LINE: usize = 256;
 /*
  * Forwarded in pieces the kernel takes. The count returned is what was
  * carried: a write refused part way is a short write, as Linux reports one,
- * never a claimed success. A launcher's inbox that is full takes nothing,
+ * never a claimed success. A launcher inbox that is full takes nothing,
  * and that is EAGAIN, which parks a blocking writer until it drains.
  */
 /// `bytes` to the console from `stream` (1 stdout, 2 stderr), as `write`
-/// answers. On a split console each message leads with its stream's tag.
+/// answers. On a split console each message leads with the tag of its stream.
 pub fn carry(bytes: &[u8], stream: u8) -> u64 {
     let private = private();
     let tag = match (split(), stream) {

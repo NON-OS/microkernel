@@ -35,7 +35,7 @@ pub fn run_gop_once() -> Result<Context, &'static str> {
     Ok(Context::new(primary, 0, true))
 }
 
-/// The pid the kernel's registry holds `name` for, or None.
+/// The pid the registry of the kernel holds `name` for, or None.
 fn registered_pid(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);

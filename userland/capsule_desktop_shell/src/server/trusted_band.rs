@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Keeping the chrome in the band it belongs in (`state/trusted_rule.rs`),
-//! after every repaint and on the clock's tick: placed in the new band
+//! after every repaint and on the tick of the clock: placed in the new band
 //! first, then taken from the old, so the compositor never shows the chrome
 //! in neither. A place not answered taken leaves the chrome where it was
 //! and the other band owed a removal, as the compositor may still take it;

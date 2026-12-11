@@ -46,7 +46,7 @@ pub fn rooted_op(op: u16) -> bool {
 
 /// How many paths `op` names: what a request must carry for the root to be
 /// asked about each. A handle op names none; its handle came from an open
-/// this gate already held to the root, and handles are the process's own.
+/// this gate already held to the root, and handles are the process.
 pub(super) fn paths_named(op: u16) -> usize {
     match op {
         OP_RENAME | OP_COPY => 2,

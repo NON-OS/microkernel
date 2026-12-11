@@ -5,8 +5,8 @@
 `capsule_browser` is the graphical web browser capsule. It owns browser chrome,
 navigation state, HTML and CSS parsing, layout, paint, the TLS 1.3 client, the
 QuickJS bridge for page scripts, and the fetch machine for the user-facing
-browser app. The handbook page is
-[docs/handbook/apps/browser.md](../../docs/handbook/apps/browser.md).
+browser app. The page is
+[docs/using/browser.md](../../docs/using/browser.md).
 
 ```text
 desktop shell
@@ -47,25 +47,25 @@ offline desktop (`microkernel-desktop-offline`) does not.
 
 ## Network route
 
-The browser starts on the system's default network from the policy store
+The browser starts on the default network of the system from the policy store
 (`Field::NetworkRoute`), or the Nym mixnet when the store holds none, and the
 settings panel changes it for the next request. Nym goes through
 `net.socks5`, Tor through `net.anon`, Direct through `net.sockets` with
-names asked of `net.dns`. When the chosen network's service is not running
+names asked of `net.dns`. When the service of the chosen network is not running
 the navigation fails and nothing is sent.
 
 Each connection takes its way from its own host when it opens
 (`src/browser/net/mixnet/way.rs`, by `nonos_route_link::for_host`): an
 `.onion` address goes through `net.anon` whatever the choice, or is refused
 when `net.anon` is not running; everything a `.onion` page asks for leaves
-through Tor, its clearnet images too; any other page's connections take
-the reader's network. Direct is taken only on a page whose network is Direct
+through Tor, its clearnet images too; the connections of any other page take
+the network of the reader. Direct is taken only on a page whose network is Direct
 while the reader still has Direct chosen, and no refusal is ever answered by
 going another way. A typed `.onion` name is opened over plain http, the
 onion circuit already encrypting it. The rule is held in
 `capsule_browser_proofs` (`way_tests.rs`).
 
-A call to a proxy waits at most 60 ms on the window's thread. Bytes for the
+A call to a proxy waits at most 60 ms on the thread of the window. Bytes for the
 exit go in numbered frames; one the proxy has not answered is asked again,
 unchanged, on later ticks while the fetch waits in its sending state, and the
 proxy gives back the answer it kept, so they reach the exit once
@@ -76,7 +76,7 @@ a fetch in the step that sees it (`fetch/closed.rs`).
 
 The browser accepts keyboard and pointer events through the app skeleton,
 classifies the address bar input as a URL, an `about:` page or a search,
-fetches over HTTP/1.1 or HTTPS, parses the response, runs the page's scripts
+fetches over HTTP/1.1 or HTTPS, parses the response, runs the page scripts
 in QuickJS-ng through `nonos_qjs`, lays the page out and paints it into its
 compositor-owned surface.
 
@@ -92,11 +92,11 @@ not receive raw NIC frames, device registers, or kernel-global input state.
 The launcher starts the capsule with a 96 MiB heap. The browser creates a
 surface, paints chrome, and waits for navigation input. A navigation has its
 own fetch slot; stylesheets, scripts, images and fonts share a pool of up to
-eight connections, six to one host, and four through a network's proxy, where
+eight connections, six to one host, and four through the proxy of a network, where
 each is a stream of its own (frames naming a stream, `net/mixnet/streams.rs`)
 and a finished one is kept for the next request to its host, skipping the
-SOCKS handshake and the tunnel. Every wait is bounded by a budget: Nym's
-longest, Tor's half a minute of silence, direct shortest.
+SOCKS handshake and the tunnel. Every wait is bounded by a budget: Nym
+longest, Tor half a minute of silence, direct shortest.
 
 ## Failure model
 
@@ -118,6 +118,6 @@ not panic the capsule or leave sockets open.
 ## Tests
 
 `userland/capsule_browser_proofs`, `userland/capsule_browser_html_proofs` and
-`userland/browser_http_proofs` compile the capsule's own modules on the host.
+`userland/browser_http_proofs` compile the modules of the capsule on the host.
 The `harness` feature lets them build the render path without the syscall
 runtime.

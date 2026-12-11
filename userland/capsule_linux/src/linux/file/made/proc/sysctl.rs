@@ -18,7 +18,7 @@
  * /proc/sys: the few settings programs read, each from the declared surface.
  *
  * All are read-only to a guest: a family cannot rename the system or
- * change how it is run, so each file's mode says so, and a write is
+ * change how it is run, so the mode of each file says so, and a write is
  * refused at open.
  */
 

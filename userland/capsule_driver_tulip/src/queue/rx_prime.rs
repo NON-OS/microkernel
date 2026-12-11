@@ -25,7 +25,7 @@ use crate::constants::queue::{BUFFER_LEN, OWN, RDES1_RER, RX_DESC_COUNT};
 
 use super::rx::RxRing;
 
-/// Descriptor `idx`'s control word: its buffer's size, end-of-ring on the
+/// Descriptor `idx` control word: the size of its buffer, end-of-ring on the
 /// last.
 pub const fn rx_control(idx: u16) -> u32 {
     let ring_end = if idx as usize == RX_DESC_COUNT - 1 { RDES1_RER } else { 0 };

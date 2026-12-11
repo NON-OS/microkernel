@@ -27,7 +27,7 @@ pub use grow::grow;
 pub use init::{init, init_sized, HeapError};
 pub use stats::{reset_peak, stats, Stats};
 
-/// What the crate's root names the heap's calls by.
+/// What the crate root names the calls of the heap by.
 pub mod exports {
     pub use super::grow::grow as heap_grow;
     pub use super::init::INITIAL_HEAP_SIZE as HEAP_SIZE;

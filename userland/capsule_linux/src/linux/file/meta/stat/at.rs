@@ -27,7 +27,7 @@ use super::super::statbuf::{build, STAT_LEN};
 use super::calls::{AT_EMPTY_PATH, AT_SYMLINK_NOFOLLOW};
 
 /*
- * The *at form's metadata: the name against the directory descriptor,
+ * The *at the metadata of the form: the name against the directory descriptor,
  * or the descriptor itself for an empty name with AT_EMPTY_PATH.
  */
 pub fn meta_at(guest: &Guest, dirfd: u64, path_ptr: u64, flags: u64) -> Result<Meta, i64> {

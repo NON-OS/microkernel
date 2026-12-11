@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one real proof: the pure half's statement and witness, proven by
+//! The one real proof: the pure half statement and witness, proven by
 //! `nonos-device-attest`, verified, written in the output format, read back
 //! and verified again from the file alone. Minutes, and about 2.6 GB.
 

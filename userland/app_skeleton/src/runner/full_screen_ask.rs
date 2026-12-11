@@ -22,8 +22,8 @@
 //!
 //! The ask follows changes only, and gives back only what it took: a window
 //! the person made full screen with green stays so when the app stops
-//! asking, and green pressed while the app asks is the person's choice,
-//! which the app's next change does not undo.
+//! asking, and green pressed while the app asks is the choice of the person,
+//! which the next change of the app does not undo.
 
 /// What the runner does with the window this frame.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -35,7 +35,7 @@ pub enum Turn {
 
 #[derive(Clone, Copy)]
 pub struct FullScreenAsk {
-    /// The app's ask as last seen.
+    /// The ask of the app as last seen.
     seen: bool,
     /// The window is full screen because the app asked, not by green.
     by_ask: bool,
@@ -46,7 +46,7 @@ impl FullScreenAsk {
         Self { seen: false, by_ask: false }
     }
 
-    /// The app's ask this frame (`want`), with the window full screen or not
+    /// The app ask this frame (`want`), with the window full screen or not
     /// (`full`).
     pub fn step(&mut self, want: bool, full: bool) -> Turn {
         if want == self.seen {

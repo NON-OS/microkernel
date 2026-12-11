@@ -23,7 +23,7 @@ pub struct Regs {
 
 impl Regs {
     /// `base` is the user address of the mapped register BAR, at least
-    /// 0x1C bytes long (the BIER register's end), checked at setup.
+    /// 0x1C bytes long (the BIER register end), checked at setup.
     pub const fn new(base: u64) -> Self {
         Self { base }
     }

@@ -17,7 +17,7 @@
 //! Host proofs for the vmxnet3 driver. Every driver file below is the
 //! shipping source, included by path; only the 32-bit window under `regs`
 //! is replaced, by a model of the device that answers each access as
-//! vmxnet3_defs.h and QEMU's vmxnet3 describe.
+//! vmxnet3_defs.h and QEMU vmxnet3 describe.
 
 #[path = "../../capsule_driver_vmxnet3/src/constants/mod.rs"]
 pub mod constants;

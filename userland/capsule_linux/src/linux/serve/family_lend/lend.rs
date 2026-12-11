@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The family's pipes, eventfd counters and timerfd timers lent to the guest
+//! The family pipes, eventfd counters and timerfd timers lent to the guest
 //! being answered, with the note of what is open anywhere, and taken back.
 
 use alloc::vec::Vec;
@@ -33,7 +33,7 @@ impl Family {
         let events = self.named(Kind::Event, self.events.len());
         let timers = self.named(Kind::Timer, self.timers.len());
         let tasks = count(self.guests.iter().map(|g| (g.threads.len(), g.ended.len())));
-        // A memfd's seals go once no descriptor in the family names it.
+        // A the seals of the memfd go once no descriptor in the family names it.
         let names = |id| {
             self.guests
                 .iter()

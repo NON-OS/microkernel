@@ -1,6 +1,6 @@
 # http_proofs
 
-Host-runnable proofs for `nonos_http`'s response parser. The library is pulled
+Host-runnable proofs for `nonos_http` response parser. The library is pulled
 in by path, so the parser under test is the one that ships.
 
 - `status_line`: `HTTP/1.x`, three digits from 100 to 599, then a space or the
@@ -19,5 +19,5 @@ Run: `cd userland/http_proofs && cargo test --release`. `nix flake check` runs i
 `proofs-http_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.
 
-See [the network stack](../../docs/handbook/network/stack.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the network stack](../../docs/using/wifi-and-networking.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

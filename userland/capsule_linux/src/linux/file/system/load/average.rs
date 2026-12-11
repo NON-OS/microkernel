@@ -21,7 +21,7 @@ use super::state::LOAD;
 
 const FIXED_1: u64 = 1 << 11;
 
-/* Linux's EXP_1, EXP_5 and EXP_15: 2048/exp(5s/1min), /exp(5s/5min), /exp(5s/15min). */
+/* Linux EXP_1, EXP_5 and EXP_15: 2048/exp(5s/1min), /exp(5s/5min), /exp(5s/15min). */
 const EXP: [u64; 3] = [1884, 2014, 2037];
 
 const PERIOD_MS: u64 = 5000;
@@ -30,8 +30,8 @@ const PERIOD_MS: u64 = 5000;
 const SETTLED: u64 = 4096;
 
 /*
- * The three averages in Linux's fixed point, at `now_ms` since the family
- * started, with the family's live threads having run `live` ticks.
+ * The three averages in the fixed point of Linux, at `now_ms` since the family
+ * started, with the live threads of the family having run `live` ticks.
  */
 pub fn averages(now_ms: u64, live: u64) -> [u64; 3] {
     let mut s = LOAD.0.borrow_mut();
@@ -53,7 +53,7 @@ pub fn averages(now_ms: u64, live: u64) -> [u64; 3] {
 }
 
 /*
- * Linux's calc_load: one period's decay toward `share`, rounded up while
+ * The calc_load of Linux: the decay of one period toward `share`, rounded up while
  * rising.
  */
 fn decay(avg: u64, exp: u64, share: u64) -> u64 {

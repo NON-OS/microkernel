@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The `BOX` entry: BOX REPORT v1's fields, read exactly, with the kinds in
-//! that report's fixed order (docs/nsh/nsh-v1-record.md, "The `BOX`
+//! The `BOX` entry: The fields of BOX REPORT v1, read exactly, with the kinds in
+//! the fixed order of that report (docs/nsh/nsh-v1-record.md, "The `BOX`
 //! entry").
 
 use nsh_wire::record::{BOX_BODY, BOX_KINDS};
@@ -39,7 +39,7 @@ pub(super) fn run(b: &[u8]) -> Result<BoxRun<'_>, WireError> {
 
 #[test]
 fn the_described_example_reads_field_for_field() {
-    // The example line in the report's description: strict, write=1
+    // The example line in the description of the report: strict, write=1
     // network=1, exit 1.
     let b = layout(0, 1, 1, [1, 1, 0, 0, 0, 0, 0, 0, 0]);
     assert_eq!(b.len(), BOX_BODY);

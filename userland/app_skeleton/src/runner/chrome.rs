@@ -110,8 +110,7 @@ pub fn work_area(width: u32, height: u32, band: u32) -> (u32, u32, u32, u32) {
 /// display: full screen, the whole width from the foot of the menubar down
 /// to the bottom edge, over the band the dock is drawn in. The desktop shell
 /// hides the dock while such a window shows, and brings it over the window
-/// when the pointer touches the bottom edge (docs/handbook/desktop/
-/// 0.9.2-notes.md). The menubar stays, with its menus and clock.
+/// when the pointer touches the bottom edge (docs/using/desktop.md). The menubar stays, with its menus and clock.
 ///
 /// It was the work area, which stopped above the dock's band, so a
 /// "maximised" window left a band of desktop and the dock under it.

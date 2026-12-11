@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A path's metadata, from the store, the family's copies and the trees
+/* The metadata of a path, from the store, the family copies and the trees
  * the personality makes. */
 
 use super::super::super::super::synth::{self, S_IFDIR, S_IFLNK, S_IFREG};
@@ -31,7 +31,7 @@ pub const S_IFIFO: u32 = 0o010000;
 
 pub const S_IFSOCK: u32 = 0o140000;
 
-/* The path's metadata; its last component followed when `follow` is set. */
+/* The metadata of the path; its last component followed when `follow` is set. */
 pub fn of(guest: &Guest, named: alloc::vec::Vec<u8>, follow: bool) -> Result<Meta, i64> {
     let full = walk::follow(guest, named, follow);
     if !follow {

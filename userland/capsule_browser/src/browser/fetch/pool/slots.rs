@@ -30,9 +30,9 @@ pub struct Pool {
     pub idle: Vec<Idle>,
     /* Script bodies that arrived ahead of an earlier script, by order. */
     pub held: Vec<(u32, Vec<u8>)>,
-    /* The next script in the page's order to run. */
+    /* The next script in the order of the page to run. */
     pub run_order: u32,
-    /* How many scripts the page's plan holds while its load events have
+    /* How many scripts the plan of the page holds while its load events have
      * yet to fire; `None` once they have, or for a page with no engine. */
     pub scripts: Option<u32>,
     /* Image redirects waiting for a slot: target, key, hops so far. */

@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Find the RTL8822CE on the PCI bus through the broker's device list: the
+//! Find the RTL8822CE on the PCI bus through the device list of the broker: the
 //! Realtek vendor, an 8822CE device id, and its first memory BAR. rtw88 maps
 //! bar_id 2 (BAR0 is the I/O BAR), so the MMIO BAR is found, not assumed.
 

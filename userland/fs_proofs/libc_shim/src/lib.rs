@@ -16,14 +16,14 @@
 
 //! What the vfs block layer and ramfs take from `nonos_libc`, for the host.
 //!
-//! The store calls answer as the kernel's `MkStoreRead` and `MkStoreWrite`
+//! The store calls answer as the kernel `MkStoreRead` and `MkStoreWrite`
 //! do (`src/syscall/microkernel/store_*.rs`): the same window, the same
 //! request limits, the same errno for each refusal, and ENODEV on a read
 //! when no disk carries NONOS. Behind them is a disk in memory, one per test
 //! thread, which a test can take away, make fault, or cut the power to after
 //! a given number of sectors, so a proof can stop a write at every sector it
 //! puts down and read what the next boot would find. The crypto calls are
-//! ramfs's, with the kernel's sizes and refusals.
+//! those of ramfs, with the kernel sizes and refusals.
 
 mod clock;
 mod crypto;

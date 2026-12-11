@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! nonos.prove's wire: market_proto's header under "NPRV", replies a caller
+//! the wire of nonos.prove: the header of market_proto under "NPRV", replies a caller
 //! believes only for its own op and id, and bodies of exact length.
 
 use nonos_proof_abi::wire::{

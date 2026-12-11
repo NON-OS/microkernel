@@ -35,7 +35,7 @@ impl Kept {
     }
 }
 
-/* The names left before the next one is refused, as statfs's f_ffree. */
+/* The names left before the next one is refused, as statfs f_ffree. */
 pub fn names_free(now: Kept) -> u64 {
     PRIVATE_NAMES.saturating_sub(now.names)
 }

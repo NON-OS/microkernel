@@ -21,10 +21,10 @@
 //! held three, the quorum needs four, and every consensus after that failed
 //! with "held certs and needed 3 4": the missing certificates were never
 //! asked for again. Certificates are now kept across sweeps, only the ones
-//! not held are fetched, and the sweep is done only when a quorum's worth is
+//! not held are fetched, and the sweep is done only when the worth of a quorum is
 //! in. A consensus that names a signing key the client does not hold for an
 //! authority (one never fetched, or one rotated since) sends the client back
-//! for that authority's certificate. The one held is kept until a newer one
+//! for the certificate of that authority. The one held is kept until a newer one
 //! anchors: the directory transport is not authenticated, so a consensus
 //! alone is not reason enough to give up a certificate that anchored.
 //!
@@ -47,11 +47,11 @@ pub fn wanted(index: usize, held: &[usize], refetch: &[usize]) -> bool {
     !held.contains(&index) || refetch.contains(&index)
 }
 
-/// The authorities a consensus's signatures name whose named signing key is
+/// The authorities the signatures of a consensus name whose named signing key is
 /// not the one the client holds for them, in authority order and each once.
 ///
-/// `named` is each signature's (identity, signing key digest); `held` is
-/// each held certificate's (authority index, signing key digest); and
+/// `named` is each signature (identity, signing key digest); `held` is
+/// each held certificate (authority index, signing key digest); and
 /// `authorities` the v3 identities, by index. A line naming no known
 /// authority is skipped: it could never count towards the quorum.
 pub fn unheld(

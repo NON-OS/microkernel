@@ -26,7 +26,7 @@ use nonos_libc::{mk_ipc_recv, mk_service_lookup};
 const OWN_INBOX: u64 = 0;
 const RETRY_MS: u64 = 250;
 
-/// The resolved peers: the socket service and nsh.attest's endpoint.
+/// The resolved peers: the socket service and the endpoint of nsh.attest.
 pub struct Peers {
     pub net: Net,
     pub attest_port: u32,

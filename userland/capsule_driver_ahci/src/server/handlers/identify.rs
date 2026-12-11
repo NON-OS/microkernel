@@ -24,7 +24,7 @@ use crate::protocol::{
 use crate::server::error::reply_with_status;
 use crate::setup::Driver;
 
-/// OP_IDENTIFY: the served disk's size, sector size, model and serial, as
+/// OP_IDENTIFY: the served disk size, sector size, model and serial, as
 /// its IDENTIFY block gave them at bring-up (`protocol::identify_reply`).
 pub fn handle(driver: &Driver, req: &Request, tx: &mut [u8]) {
     let port = match driver.block.as_ref() {

@@ -16,7 +16,7 @@
 
 // HD wallet generation: hardware entropy becomes a 12-word BIP39 mnemonic,
 // the mnemonic becomes the m/44'/60'/0'/0/0 account key, and the key is
-// stored under the caller's pid. The response carries the wallet id and the
+// stored under the pid of the caller. The response carries the wallet id and the
 // word indices ONCE, for the one-time backup screen; the mnemonic is not
 // retained here in any form, so this response is the only chance to write it
 // down. Everything secret on this path is stack-local and wiped.

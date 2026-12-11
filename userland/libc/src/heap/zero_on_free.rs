@@ -51,7 +51,7 @@ impl ZeroOnFree {
     /// Grow the region by `by` bytes at its end.
     ///
     /// # Safety
-    /// The `by` bytes after the region's end must be writable, unaliased
+    /// The `by` bytes after the end of the region must be writable, unaliased
     /// memory of this process for the whole run.
     pub unsafe fn extend(&self, by: usize) {
         // SAFETY: the caller guarantees the memory; this only forwards it.

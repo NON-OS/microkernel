@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `USER_AUTH`: the user's hybrid public key, a base grant (never an
+//! `USER_AUTH`: the hybrid public key of the user, a base grant (never an
 //! escalation), and their
 //! signature over the transcript, which already holds `HOST_PROOF`. It is
 //! sent only after the client has accepted the host.
@@ -45,7 +45,7 @@ pub const MAX_GRANT: usize = 4
 /// escalation carries.
 pub const MAX_BASE_GRANT: usize = MAX_GRANT - MAX_APPROVALS * APPROVAL_LEN;
 
-/// The largest `USER_AUTH` body: the user's key, the base grant behind its
+/// The largest `USER_AUTH` body: the key of the user, the base grant behind its
 /// `u16` length, and the signature.
 pub const MAX_USER_AUTH: usize = HYBRID_PUBLIC_LEN + 2 + MAX_BASE_GRANT + HYBRID_SIG_LEN;
 

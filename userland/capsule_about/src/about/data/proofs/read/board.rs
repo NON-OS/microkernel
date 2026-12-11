@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The attest service's board, asked once.
+//! The board of the attest service, asked once.
 
 use core::ptr;
 use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};

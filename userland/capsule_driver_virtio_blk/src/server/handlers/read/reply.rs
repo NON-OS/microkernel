@@ -24,7 +24,7 @@ use nonos_libc::mk_ipc_send;
 
 const DATA_AT: usize = RESP_HDR_LEN + STATUS_LEN;
 
-/// The answered read's sectors, from the data buffer. A buffer the queue
+/// The sectors of the answered read, from the data buffer. A buffer the queue
 /// will not hand over (a request still holds it) or a reply that does not
 /// fit is answered E_IO, never with whatever the buffer held.
 pub(super) fn reply_read(driver: &mut Driver, req: &Request, tx: &mut [u8], bytes_n: usize) {

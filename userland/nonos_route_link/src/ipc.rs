@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A proxy's service port, reached by a bounded IPC call. The kernel stamps
+ * The service port of a proxy, reached by a bounded IPC call. The kernel stamps
  * each call with its own token, so an answer that arrives after its caller
  * stopped waiting is discarded rather than handed to the next call. A
  * carrier for a named stream names it in every frame it carries (`frame_on`).

@@ -16,14 +16,14 @@
 
 //! Whether a DATA cell arriving with the delivery windows as they stand may
 //! be taken. This side grants room only by its SENDMEs, and holds them back
-//! while a reader's buffer is above its high water: that is the only way it
+//! while the buffer of a reader is above its high water: that is the only way it
 //! can tell the exit to slow down. An exit that sends past the room it was
 //! given is ignoring it, and every byte it sends lands in a stream buffer
 //! here, so it is a protocol violation (tor-spec 7.3, 7.4) and the circuit
 //! is closed rather than the cell kept. Pure, so the host proofs hold it.
 
-/// The cell may be taken: the circuit's window, at the last hop, and the
-/// stream's, when the cell names a stream this side holds, both have room.
+/// The cell may be taken: the window of the circuit, at the last hop, and the
+//those of / stream, when the cell names a stream this side holds, both have room.
 pub fn within_windows(circuit: i32, stream: Option<i32>) -> bool {
     circuit > 0 && stream.is_none_or(|s| s > 0)
 }

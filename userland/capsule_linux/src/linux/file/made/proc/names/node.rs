@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The node a parsed /proc path is, for the asking process's view. */
+/* The node a parsed /proc path is, for the view of the asking process. */
 
 use alloc::vec::Vec;
 

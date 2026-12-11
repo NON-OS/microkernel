@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Transport for the installer's package ops. These carry a body, unlike the
+//! Transport for the package ops of the installer. These carry a body, unlike the
 //! listing calls in `call.rs`, and they wait out the full dual-signature verify
 //! the installer runs before it answers.
 

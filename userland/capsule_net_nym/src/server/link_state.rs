@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.nym's one gateway link's dial state (link_health), and its lines.
+//! net.nym one gateway link dial state (link_health), and its lines.
 
 use nonos_libc::mk_uptime_ms;
 use spin::Mutex;

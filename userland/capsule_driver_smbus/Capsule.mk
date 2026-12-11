@@ -14,7 +14,7 @@ CAPSULE_SERVICE_ENDPOINT := service:4244:driver.smbus0
 CAPSULE_REPLY_ENDPOINT   := reply:4245:endpoint.4294967328
 # IPC | Memory | DeviceEnum | Driver | Pio
 #   = 0x08 | 0x10 | 0x8000 | 0x10000 | 0x100000 = 0x118018
-# Pio for the host's ports. No Mmio, Irq or Dma: the host is polled and
+# Pio for the ports of the host. No Mmio, Irq or Dma: the host is polled and
 # moves every byte through its registers.
 CAPSULE_REQUIRED_CAPS    := 0x118018
 # Debug, granted only by a build that compiles `capsule-serial-debug`, for

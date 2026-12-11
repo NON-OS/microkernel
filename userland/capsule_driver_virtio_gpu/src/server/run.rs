@@ -16,12 +16,12 @@
 //! Every frame from the inbox answered by the wire server and the reply
 //! sent to the pid the kernel says sent it. The loop wakes at least every
 //! WATCH_MS, a frame or not, so a silent owner is seen (`Server::watch`):
-//! its screen is blanked from zeroed primaries, the host's copies included.
-//! Each turn reads the host's display events first, and an output that
+//! its screen is blanked from zeroed primaries, the copies of the host included.
+//! Each turn reads the host display events first, and an output that
 //! changed (turned off or back, or a new size wanted) is told to the
 //! compositor at once with OUTPUT_NOTICE rather than on its next poll.
 //! Each turn also settles the control queue (`recover`): a stall the last
-//! turn's commands hit is recovered in place, and a device left Down is
+//! the commands of turn hit is recovered in place, and a device left Down is
 //! told to the compositor as LEAVING.
 
 use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms, recv_ready};

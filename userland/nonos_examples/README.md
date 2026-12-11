@@ -11,4 +11,4 @@ Four small programs on `nonos_runtime`, each a separate crate with its own lock:
 
 The word only records what each program says it needs. None of them has a
 `Capsule.mk`, so none is signed, enrolled or carried by an image. See
-[the libc and std page](../../docs/handbook/userland/libc-and-std.md).
+[the libc and std page](../../docs/userland/libc.md).

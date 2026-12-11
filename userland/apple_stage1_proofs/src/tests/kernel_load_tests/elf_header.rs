@@ -8,7 +8,7 @@ fn reads_the_good_kernel() {
     assert_eq!(l.count, 2);
     assert_eq!(l.virt_min, TEXT);
     assert_eq!(l.entry, TEXT);
-    // The header's image_size, larger than the span 0x2100.
+    // The image_size of the header, larger than the span 0x2100.
     assert_eq!(l.footprint, 0x6100);
 }
 

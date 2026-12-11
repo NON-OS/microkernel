@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The wallpaper's place in the compositor's scene, asked for until the
+//! The place of the wallpaper in the scene of the compositor, asked for until the
 //! compositor says it has it.
 //!
 //! The compositor reads its requests between frames, and a frame it composes
-//! whole (at boot, and every few seconds to heal) can outlast a call's
+//! whole (at boot, and every few seconds to heal) can outlast a call
 //! budget; the scene submit used to get 16 ms, and one that timed out sent
 //! setup back to the start ("ipc.call late compositor after 16 ms", err
-//! ETIMEDOUT). Now the first try gets a frame's worth of time, and a submit
+//! ETIMEDOUT). Now the first try gets a frame worth of time, and a submit
 //! answered late counts as taken (state/submit_rule.rs). One the kernel did
 //! not deliver or the compositor refused is asked again by the service loop,
 //! at a growing interval: the compositor keeps one layer per owner and band,
@@ -36,7 +36,7 @@ use crate::state::Context;
 
 /// The band under every window.
 const BOTTOM_Z: u32 = 0;
-/// The first try, once the built-in picture is up: a whole frame's time.
+/// The first try, once the built-in picture is up: the time of a whole frame.
 pub const SETUP_MS: u64 = 250;
 /// A later try, from the service loop, whose own callers wait meanwhile.
 const RETRY_MS: u64 = 100;

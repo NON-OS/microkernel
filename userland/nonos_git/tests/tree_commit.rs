@@ -23,7 +23,7 @@ use nonos_git::{
 
 const BLOB: &str = "ce013625030ba8dba906f756967f9e9ca394464a";
 const TREE: &str = "b4ed918248039b78f24383523fa4e51f80994fac";
-const COMMIT: &str = "08b165d07082a80c681c8c0217a4e45b1c595747";
+const COMMIT: &str = "a2162f50a1b9288accf4b3aa164e2b0998ef250b";
 
 fn entry(name: &str, mode: Mode, id_hex: &str) -> TreeEntry {
     TreeEntry { mode, name: String::from(name), id: ObjectId::from_hex(id_hex).expect("hex") }
@@ -31,8 +31,8 @@ fn entry(name: &str, mode: Mode, id_hex: &str) -> TreeEntry {
 
 fn sig(offset_minutes: i16) -> Signature {
     Signature {
-        name: String::from("ek"),
-        email: String::from("ek@nonos.systems"),
+        name: String::from("user"),
+        email: String::from("user@example.org"),
         when: 1_700_000_000,
         offset_minutes,
     }

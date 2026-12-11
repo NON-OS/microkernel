@@ -26,7 +26,7 @@ use super::wallet_route::WalletRoute;
 pub const WAITING: &str =
     "Waiting for Nym or Tor: the wallet reaches the chain over nothing else.";
 
-/// None when `route` may carry the wallet's traffic; else why nothing opens.
+/// None when `route` may carry the traffic of the wallet; else why nothing opens.
 pub fn refused(route: WalletRoute) -> Option<&'static str> {
     match route {
         WalletRoute::Nym(_) | WalletRoute::Anon(_) => None,

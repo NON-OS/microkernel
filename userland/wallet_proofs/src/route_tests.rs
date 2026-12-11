@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The network the wallet's requests go over, as its screens say it, and
+//! The network the requests of the wallet go over, as its screens say it, and
 //! the reader for answers through an anonymity network: whole flights,
 //! early stops, and every wait bounded by time rather than by a count.
 
@@ -51,7 +51,7 @@ fn the_route_row_says_how_the_rpc_host_is_reached() {
     assert_eq!(route_value(None), "public RPC");
 }
 
-/* The wallet's RPC never leaves Direct: a Direct default goes over Nym,
+/* The RPC of the wallet never leaves Direct: a Direct default goes over Nym,
  * else Tor, and with neither there is no route at all. */
 #[test]
 fn the_wallet_reads_the_chain_only_over_an_anonymity_network() {

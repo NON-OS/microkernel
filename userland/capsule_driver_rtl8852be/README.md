@@ -15,13 +15,13 @@ net.core, Settings, setup wizard (the only senders the kernel admits)
 driver.rtl8852be0 -- brokered MMIO/DMA, polled --> Realtek RTL8852BE PCIe device
 ```
 
-It is a port of Linux v6.12's `drivers/net/wireless/realtek/rtw89/` for
+It is a port of Linux v6.12 `drivers/net/wireless/realtek/rtw89/` for
 this one chip, run as a 20 MHz legacy (802.11a/b/g rate) station. The
 station above the frames is the shared `nonos_wifi_core` soft-MAC station
 (`SoftStation`): scanning, authentication (open and WPA3-SAE),
 association, the WPA2 and WPA3 handshakes and the receive checks;
 CCMP-128 runs in the chip on keys the station installs, as rtw89 installs
-them (the station writes each data frame's CCMP header). IP, DHCP, DNS and sockets stay in the upper network
+them (the station writes each data frame CCMP header). IP, DHCP, DNS and sockets stay in the upper network
 capsules. The link protocol, which puts raw frames on the air, is served
 only to the process that owns `net.core` (`src/serve.rs`,
 `nonos_wifi_core::netif::gate`).
@@ -31,7 +31,7 @@ requests, once every 100 ms when none comes.
 
 ## What it does not do
 
-TSSI and DPK are not ported: TX power is open loop, from rtw89's
+TSSI and DPK are not ported: TX power is open loop, from rtw89
 world-wide regulation tables (`tables/gen_txpwr.py`). No HT, VHT or HE
 rates, no 40/80 MHz channels, no 6 GHz, no hardware crypto, no power
 save (the chip stays awake; no PS command is ever sent), no Bluetooth

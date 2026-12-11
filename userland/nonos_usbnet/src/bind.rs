@@ -17,7 +17,7 @@
 //! What a driver says about a device it was shown.
 
 pub enum Bind<N> {
-    /// The device is this driver's and is up.
+    /// The device is this driver and is up.
     Ours(N),
     /// A device of another kind; its slot is given back.
     NotOurs,

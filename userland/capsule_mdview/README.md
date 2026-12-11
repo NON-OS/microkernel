@@ -63,5 +63,5 @@ Network or Debug bit.
 - `src/mdview/layout/parse.rs` has styles only for three heading levels, body, bullet and code;
   emphasis, strong text and links come out as plain body text.
 
-Handbook: [app model](../../docs/handbook/desktop/app-model.md),
-[capsule catalogue](../../docs/handbook/apps/capsule-catalog.md).
+Handbook: [app model](../../docs/userland/writing-an-app.md),
+[capsule catalogue](../../docs/using/apps.md).

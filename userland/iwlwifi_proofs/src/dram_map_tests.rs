@@ -61,7 +61,7 @@ fn stage_places_each_chunk_on_its_own_page_and_copies_it() {
         assert!(a >= device_addr && a < device_addr + region.len() as u64);
     }
 
-    // The first LMAC chunk sits at the region base and holds that section's
+    // The first LMAC chunk sits at the region base and holds that section
     // bytes: a real copy, not just an address.
     assert_eq!(p.lmac[0], device_addr);
     let first = classify(AX210).lmac[0];

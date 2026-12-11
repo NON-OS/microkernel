@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Replies go to the driver's reply endpoint, which the kernel's client
-//! drains and the kernel's call primitive hands to a capsule caller.
+//! Replies go to the reply endpoint of the driver, which the kernel client
+//! drains and the call of the kernel primitive hands to a capsule caller.
 
 use nonos_libc::mk_ipc_send;
 

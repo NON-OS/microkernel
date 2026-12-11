@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The world's lines on the debug log for its newer parts: the apps open
-//! that light the hotel, the steps through the door, and the street's
+//! The lines of the world on the debug log for its newer parts: the apps open
+//! that light the hotel, the steps through the door, and the street
 //! refits, so a capture shows what the window did.
 
 use alloc::format;
@@ -26,7 +26,7 @@ pub fn apps(open: u8) {
     let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
 }
 
-/// A line when the desktop shell's list could not be read, and why.
+/// A line when the list of the desktop shell could not be read, and why.
 pub fn apps_unread(why: &str) {
     let line = format!("[WORLD] apps not read: {why}\n");
     let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
@@ -59,7 +59,7 @@ pub fn jobs(running: u8) {
     let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
 }
 
-/// A line when the anonymity network's state changes: what the antenna's
+/// A line when the state changes of the anonymity network: what the antenna
 /// beacon shows.
 pub fn net(state: u8) {
     let said = ["its client not answering", "up, no gateway yet", "holding a gateway"];

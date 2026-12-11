@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* chown and its forms: every file is root's, and stays so. */
+/* chown and its forms: every file is that of root, and stays so. */
 
 use nonos_libc::mk_debug;
 

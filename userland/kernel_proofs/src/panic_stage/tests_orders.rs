@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The claim over every order of entries by three CPUs, and the word's
+//! The claim over every order of entries by three CPUs, and the word
 //! packing of stage and owner.
 
 use super::helpers::enter;

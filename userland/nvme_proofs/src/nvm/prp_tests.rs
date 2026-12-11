@@ -17,7 +17,7 @@
 //! The PRP entries a transfer names: one page in PRP1, two in PRP1 and PRP2,
 //! more through the list page, whose entries walk the data buffer page by
 //! page. Every byte count the queue accepts stays inside the buffer, and a
-//! write's buffer holds exactly the client's bytes.
+//! the buffer of write holds exactly the bytes of the client.
 
 use super::constants::{DATA_BYTES, PAGE};
 use super::model::{io_queue, post};
@@ -25,10 +25,10 @@ use super::prp::build_prp;
 use crate::admin::Submission;
 use crate::completion_tests::entry;
 
-/// The list page's entry `i`.
+/// The entry of the list page `i`.
 fn listed(list_va: u64, i: u64) -> u64 {
     // SAFETY: `i` is below the entries a transfer of DATA_BYTES writes,
-    // inside the queue's one-page list.
+    // inside the queue one-page list.
     unsafe { core::ptr::read_volatile((list_va + i * 8) as *const u64) }
 }
 
@@ -58,12 +58,12 @@ fn a_write_names_the_buffer_holding_exactly_the_clients_bytes() {
     post(&io, 0, entry(1, 1, 0, 1));
     let src: Vec<u8> = (0..1024u32).map(|i| (i % 251) as u8).collect();
     assert!(io.write_from(regs, 9, 2, &src).is_ok());
-    // SAFETY: the queue's own submission ring, whose slot 0 the write took.
+    // SAFETY: the submission ring of the queue, whose slot 0 the write took.
     let cmd = unsafe { core::ptr::read_volatile(io.sq.user_va() as *const Submission) };
     let named = (cmd.cdw0 & 0xff, cmd.prp1, cmd.cdw10, cmd.cdw12);
     assert_eq!(named, (0x01, io.data.device_addr(), 9, 1), "write 2 blocks at 9");
     let at = io.data.user_va() as *const u8;
-    // SAFETY: the queue's own data buffer, DATA_BYTES of host memory.
+    // SAFETY: the data buffer of the queue, DATA_BYTES of host memory.
     let held = unsafe { core::slice::from_raw_parts(at, DATA_BYTES as usize) };
     assert_eq!(&held[..1024], &src[..]);
     assert!(held[1024..].iter().all(|&b| b == 0), "and nothing past them");

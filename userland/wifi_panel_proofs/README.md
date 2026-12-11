@@ -2,7 +2,7 @@
 
 Host-runnable proofs for the Wi-Fi client that Settings uses: the scan and
 connect wire format, driven against crafted scan buffers with no device and
-no renderer. The wire source, the client's join and link messages and its
+no renderer. The wire source, the client join and link messages and its
 saved-network list are included through `#[path]`, and
 `../nonos_wifi_client/src/wipe.rs` with them.
 
@@ -12,4 +12,4 @@ saved-network list are included through `#[path]`, and
 | `saved/saved_tests.rs` | the saved-network list, including the flags that keep a WPA3 network off WPA2 |
 
 Run: `cargo test` in this directory. Settings is described in
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+[System apps and services](../../docs/using/apps.md).

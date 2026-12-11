@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! INSTALL_READY's last byte: why the bond gate stands
+//! The last byte of INSTALL_READY: why the bond gate stands
 //! as it does. 0 is Unread, so a zero from anywhere still means "not read";
 //! only Unread is "could not be read", and each failure has its own
 //! sentence.
@@ -27,7 +27,7 @@ pub enum BondCode {
     /// Free, or no commerce block: no bond is asked for.
     NotNeeded = 1,
     Active = 2,
-    /// Another payee's or another publisher key's bond.
+    /// Another payee or another publisher key bond.
     NotThisListing = 3,
     /// Not active, or unbonding.
     Inactive = 4,

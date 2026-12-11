@@ -1,19 +1,19 @@
 # capsule_browser_proofs
 
-Host test crate for the browser engine in `userland/capsule_browser`. It compiles the engine's
+Host test crate for the browser engine in `userland/capsule_browser`. It compiles the engine
 module trees through `#[path]` and runs them against known answers, fixtures in `fixtures/`
 (fonts and images) and scripted network input, with no GUI. Its `harness` feature (on by
-default) is what makes the engine's direct cascade entry reachable (`Cargo.toml`). It links
+default) is what makes the direct cascade entry of the engine reachable (`Cargo.toml`). It links
 `nonos_toolkit`, `nonos_app_skeleton`, `nonos_inflate`, `nonos_brotli` and `tls_proofs`.
 
 ## What is under test
 
-`src/browser/mod.rs` mounts the capsule's real module roots from
+`src/browser/mod.rs` mounts the real module roots of the capsule from
 `../../../capsule_browser/src/browser/`: `css/`, `dom/`, `fonts/`, `html/`, `layout/`,
 `omnibox/`, `url/`, `http/`, `event/dom_print.rs`, `net/recv_pending.rs` and
 `fetch/enqueue_css/sheet.rs`. Narrower mirrors pick single files:
 
-- `src/browser/fetch/mod.rs`: the fetch machine's pure half (`fetch/connect.rs`,
+- `src/browser/fetch/mod.rs`: the pure half of the fetch machine (`fetch/connect.rs`,
   `deadline.rs`, `pool/`, `tls/`, `socks/`, `run.rs` and others).
 - `src/browser/image/mod.rs`: decode, ICO, JPEG, sniffing and the image store, plus
   `userland/base64/src/decode.rs`.
@@ -24,7 +24,7 @@ default) is what makes the engine's direct cascade entry reachable (`Cargo.toml`
 
 TLS comes from `tls_proofs` (`pub use tls_proofs as tls13`). `src/browser/manifest.rs` is a
 local stand-in carrying only the viewport size (1360 by 760). `src/render.rs` drives parse,
-cascade, box tree and layout in the capsule's call order.
+cascade, box tree and layout in the call order of the capsule.
 
 ## What the tests check
 

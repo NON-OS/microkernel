@@ -25,7 +25,7 @@ use super::super::super::family_ms;
 pub(super) const TICK_MS: u64 = 1000 / declared::HZ;
 
 /*
- * times: the process's and its waited-for children's ticks, and the
+ * times: the process and its waited-for the ticks of children, and the
  * ticks since the family started.
  */
 pub fn times(guest: &Guest, out: u64) -> u64 {

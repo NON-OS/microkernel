@@ -25,12 +25,12 @@ pub const MK_APP_INSTALL_DETAIL_MAX: usize = 120;
 
 /// Where an asked-for install of `listing` stands: 0 nothing asked, 1 queued,
 /// 2 installing, 3 installed, 4 refused before it started, 5 removing, 6
-/// removed, 16 plus the installer's reason code when it failed.
+/// removed, 16 plus the reason code of the installer when it failed.
 pub fn mk_app_install_status(listing: &[u8]) -> i64 {
     call_raw(N_MK_APP_INSTALL_STATUS, [listing.as_ptr() as u64, listing.len() as u64, 0, 0, 0, 0])
 }
 
-/// The line `listing`'s failed install left, into `out`: its length, 0 when
+/// The line `listing` failed install left, into `out`: its length, 0 when
 /// there is none, or a negative errno. `out` takes the longest line whole.
 pub fn mk_app_install_detail(listing: &[u8], out: &mut [u8; MK_APP_INSTALL_DETAIL_MAX]) -> i64 {
     let (l, o) = (listing.as_ptr() as u64, out.as_mut_ptr() as u64);

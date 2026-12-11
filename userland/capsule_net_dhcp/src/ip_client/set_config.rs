@@ -20,7 +20,7 @@ use super::header::{parse_response, write_request};
 use super::seq;
 use super::wire::{IP_HDR_LEN, OP_SET_CONFIG};
 
-// Body layout exactly matches `capsule_net_ip`'s set_config handler:
+// Body layout exactly matches `capsule_net_ip` set_config handler:
 // 4-byte IPv4 + 1-byte prefix + 4-byte gateway = 9 bytes.
 const BODY_LEN: usize = 9;
 

@@ -19,7 +19,7 @@
 // The listener table and its step name `alloc::vec::Vec`, as in net.core.
 extern crate alloc;
 
-// The wire's errnos, magics and ops, which the decode names.
+// The wire errnos, magics and ops, which the decode names.
 #[path = "../../capsule_net_core/src/protocol/mod.rs"]
 pub mod protocol;
 
@@ -79,5 +79,5 @@ mod refusal_tests;
 mod tcp;
 pub mod dhcp;
 pub mod udp;
-// net.core's readiness hop: the watch table it runs and the engine.
+// the readiness hop of the net.core: the watch table it runs and the engine.
 pub mod watch;

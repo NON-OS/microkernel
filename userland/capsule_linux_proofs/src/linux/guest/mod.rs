@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The pure part of the capsule's guest: page arithmetic and the layout of a
-//! guest's address space, re-exported under the names the capsule's
+//! The pure part of the guest of the capsule: page arithmetic and the layout of a
+//! the address space of the guest, re-exported under the names the capsule
 //! `guest` module gives them.
 
 #[path = "../../../../capsule_linux/src/linux/guest/fd_kind.rs"]

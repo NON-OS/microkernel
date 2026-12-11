@@ -1,7 +1,7 @@
 # usb_audio: USB Audio Class 1.0 playback driver. USB speakers, headsets and
 # DACs that play 48 kHz stereo 16-bit PCM through an isochronous OUT
 # endpoint. It finds its device through driver.xhci0, owns the class binding
-# and the stream's packet timing only, and serves audio.server the NHDA PCM
+# and the stream packet timing only, and serves audio.server the NHDA PCM
 # wire driver.hda0 serves.
 
 CAPSULE_SLUG             := driver-usb-audio

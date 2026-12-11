@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Positional pseudo-classes the engine used to drop as never-matching
 //! (nth-last-child, the of-type family), :empty with whitespace (content,
-//! as Chromium counts it) and :scope. Expected counts are Chromium's.
+//! as Chromium counts it) and :scope. Expected counts are those of Chromium.
 
 use capsule_browser_proofs::browser::{css, dom};
 

@@ -17,7 +17,7 @@
 use super::types::{Store, StoreError};
 
 impl Store {
-    /// A handle given up. One that could write gives its file's room past
+    /// A handle given up. One that could write gives the room of its file past
     /// its length back to the budget (budget.rs trim).
     pub fn close(&mut self, fd: u32, owner_pid: u32) -> Result<(), StoreError> {
         let slot = self.slot_mut(fd, owner_pid)?;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A tab strip's natural widths, which its size and its layout share.
+//! The natural widths of a tab strip, which its size and its layout share.
 
 use alloc::vec::Vec;
 
@@ -36,7 +36,7 @@ impl Tabs<'_> {
         scale().font(TextRole::Body.px())
     }
 
-    /// Each tab's natural width: its label and any lead plus `SPACE.md`
+    /// The natural width of each tab: its label and any lead plus `SPACE.md`
     /// each side.
     pub(super) fn widths(&self) -> Vec<u32> {
         let pad = scale().px(u32::from(SPACE.md)).saturating_mul(2);

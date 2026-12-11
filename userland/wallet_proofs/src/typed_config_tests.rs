@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Every verifying contract the keyring signs under is nonos_nox_config's,
+//! Every verifying contract the keyring signs under is that of nonos_nox_config,
 //! on every chain it signs for (D12), so a redeploy is a change there alone.
 //! Where the config has no address the entry refuses, as it does today.
 
@@ -28,7 +28,7 @@ use crate::server::typed::table::ENTRIES;
 
 const CHAINS: [Chain; 2] = [Chain::Mainnet, Chain::Sepolia];
 
-/// Each entry's verifying contract, written out so a table naming another fails.
+/// The verifying contract of each entry, written out so a table naming another fails.
 fn verifier(id: u16) -> Contract {
     match id {
         1 => Contract::Settlement,

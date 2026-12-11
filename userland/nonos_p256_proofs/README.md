@@ -3,7 +3,7 @@
 Host tests for `nonos_p256`, through its public API. Everything in `src/`
 is `#[cfg(test)]`.
 
-NIST's CAVP vector files could not be fetched where this was written
+The CAVP vector files of NIST could not be fetched where this was written
 (csrc.nist.gov is refused there). The known answers are instead:
 - the generator, as FIPS 186-4, D.1.2.3 prints it (recalled). It is
   confirmed by the curve equation and by having order r, which a mistyped

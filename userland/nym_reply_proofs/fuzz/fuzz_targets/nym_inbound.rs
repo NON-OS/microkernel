@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.nym's readers of gateway and client bytes, compiled from the capsule
+//! net.nym readers of gateway and client bytes, compiled from the capsule
 //! by nym_reply_proofs. None panics. A fragment header reads back to the
 //! bytes it came from; unpadding returns a prefix of its input; a WebSocket
 //! frame never claims more bytes than the buffer holds, and its payload fits

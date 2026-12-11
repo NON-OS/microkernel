@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! FUTEX_REQUEUE and FUTEX_CMP_REQUEUE: wake some waiters on one word and
-//! move more of them to wait on another, as musl's condition variables do
+//! move more of them to wait on another, as the condition variables of musl do
 //! to hand their waiters to the mutex.
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 use crate::linux::serve::Answer;
 
-/// `[uaddr, wake, move, uaddr2]`; `expect` is CMP_REQUEUE's val3. Plain
+/// `[uaddr, wake, move, uaddr2]`; `expect` is the val3 of CMP_REQUEUE. Plain
 /// requeue answers how many it woke, the compare form how many it woke or
 /// moved.
 pub fn requeue(guest: &mut Guest, a: [u64; 4], expect: Option<u32>) -> Answer {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Each test thread is a server of its own (server/served.rs): a reply one
-//! thread holds for the multiplexer never holds another thread's, and a
+//! thread holds for the multiplexer never holds those of another thread, and a
 //! sender or a vouch set on one is not seen on another. Shared, a test
 //! whose multiplexer held a reply swallowed the reply of a test beside it,
 //! and its release let a second reply through (the revive tests' flake).

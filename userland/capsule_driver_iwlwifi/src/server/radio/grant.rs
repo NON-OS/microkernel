@@ -17,11 +17,11 @@
 //! One broker DMA grant as a gen3 `Region`. The broker gives a network-class
 //! device at most 64 pages per grant (`dma_page_limit_for_class`), so the
 //! firmware and rings are spread over several grants as `plan` lays them out.
-//! Every host access is checked against the grant's length with `span` before
+//! Every host access is checked against the length of the grant with `span` before
 //! a byte moves; one that does not fit is refused, never performed. A fence on
 //! each side keeps the compiler from reordering a copy across the register
 //! write that hands the memory to the device, or the read that follows the
-//! device's index.
+//! the index of the device.
 
 use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut};
 
@@ -37,7 +37,7 @@ pub struct Grant {
 
 impl Grant {
     /// Map `len` bytes, rounded up to whole pages, for the device; `None`
-    /// when that is over the broker's per-grant limit or the broker refuses.
+    /// when that is over the broker per-grant limit or the broker refuses.
     pub fn map(device_id: u64, claim_epoch: u64, len: usize) -> Option<Grant> {
         let bytes = len.checked_add(PAGE - 1)? / PAGE * PAGE;
         if bytes == 0 || bytes > GRANT_MAX {
@@ -88,7 +88,7 @@ impl Region for Grant {
         let Some(r) = span(self.len, off, dst.len()) else { return false };
         nonos_libc::dma_mb();
         // SAFETY: as for `write`; the device may be writing elsewhere in the
-        // grant, but this range is one the caller's index says is complete.
+        // grant, but this range is one the index of the caller says is complete.
         unsafe {
             core::ptr::copy_nonoverlapping(
                 (self.va + r.start) as *const u8,

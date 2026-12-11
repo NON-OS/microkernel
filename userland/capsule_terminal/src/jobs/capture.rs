@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A running program's output sent to a file (`> f`, `>> f`) or dropped
+//! The output of a running program sent to a file (`> f`, `>> f`) or dropped
 //! (`> /dev/null`) instead of the screen. It is held as it arrives and
 //! written when the program ends, so the file holds what the program wrote,
 //! byte for byte, and a write that fails is said.
@@ -27,7 +27,7 @@ mod capture_end;
 mod capture_take;
 
 pub struct Capture {
-    /// The terminal's pid, which the vfs knows its files by.
+    /// The pid of the terminal, which the vfs knows its files by.
     owner: u32,
     /// The file, resolved against the directory it was typed in; empty
     /// for `/dev/null`.

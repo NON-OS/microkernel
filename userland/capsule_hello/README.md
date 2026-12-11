@@ -3,10 +3,10 @@
 ## Role
 
 `capsule_hello` is the minimal window app on `nonos_app_skeleton`: a 360 by
-220 window titled "Hello NONOS" that draws four labels from the toolkit's shared
+220 window titled "Hello NONOS" that draws four labels from the toolkit shared
 widgets, in the colours of the theme chosen in Settings, and closes on Esc. It is the reference app for the docs quickstart guide, and the smallest
-example of the skeleton's window path. How an app capsule is structured is in
-[docs/handbook/desktop/app-model.md](../../docs/handbook/desktop/app-model.md).
+example of the window path of the skeleton. How an app capsule is structured is in
+[docs/userland/writing-an-app.md](../../docs/userland/writing-an-app.md).
 
 ```text
 hello app -> nonos_app_skeleton -> compositor -> display driver

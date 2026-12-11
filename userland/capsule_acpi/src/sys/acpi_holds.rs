@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiHolds: whether a PCI function is claimed, as the capsule's own
+//! MkAcpiHolds: whether a PCI function is claimed, as the capsule
 //! look (mode 0, any holder), for the end-of-boot settle and an eject.
 //! HOLDER asks by device id instead (`holder.rs`).
 

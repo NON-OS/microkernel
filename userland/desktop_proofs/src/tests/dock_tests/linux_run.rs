@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A Linux run names its package as it starts (state/taskbar/linux_run.rs):
-//! a Qwen tier awaits its window as Qwen's whoever asked for the run, so a
-//! Qwen opened from the Terminal's `qwen window` comes back from its dock
+//! a Qwen tier awaits its window as Qwen whoever asked for the run, so a
+//! Qwen opened from the Terminal `qwen window` comes back from its dock
 //! tile too, and any other package ends the wait, so a store run that took
-//! the role ahead of the shell's queued Qwen is not taken for Qwen.
+//! the role ahead of the queued Qwen of the shell is not taken for Qwen.
 
 use super::rig::index_of;
 use crate::taskbar::{
@@ -80,8 +80,8 @@ fn a_name_that_is_no_tier_names_nothing() {
     }
 }
 
-/// The shell queued Qwen, but a store Open's run took the role first: that
-/// run names its own package, so its window is no app's and not Qwen's.
+/// The shell queued Qwen, but the run of a store Open took the role first: that
+/// run names its own package, so its window is no app and not that of Qwen.
 #[test]
 fn a_store_run_ahead_of_a_queued_qwen_is_not_qwen() {
     let mut t = new_taskbar_state();
@@ -91,7 +91,7 @@ fn a_store_run_ahead_of_a_queued_qwen_is_not_qwen() {
 }
 
 /// Qwen opened from the Terminal: the shell queued nothing, the run names
-/// its tier, and its window is tracked as Qwen's, so the tile raises it
+/// its tier, and its window is tracked as that of Qwen, so the tile raises it
 /// once minimised instead of asking for a second run.
 #[test]
 fn a_qwen_the_shell_did_not_queue_comes_back_from_the_dock() {

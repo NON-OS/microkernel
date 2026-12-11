@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The NØNOS palette on dark grounds, from nonos.software/brand, the same
-//! values the bootloader's screens use (nonos-bootloader/src/display/ink).
+//! values the screens of the bootloader use (nonos-bootloader/src/display/ink).
 
 pub const GROUND: u32 = 0xFF000000;
 pub const INK: u32 = 0xFF0A0B0D;

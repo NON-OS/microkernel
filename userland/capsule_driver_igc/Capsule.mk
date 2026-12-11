@@ -24,7 +24,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4273:endpoint.4294967391
 CAPSULE_REQUIRED_CAPS    := 0xB8018
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap(). Every igc: line goes
-# out through mk_debug, which is gated on it, so without this bound the project's
+# out through mk_debug, which is gated on it, so without this bound the project
 # `log igc` would show nothing of where a bring-up stopped.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/igc_capsule

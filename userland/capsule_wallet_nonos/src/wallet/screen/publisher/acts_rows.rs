@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Bond's rows and each release's, under the attests: each only asks
+//! The Bond rows and those of each release, under the attests: each only asks
 //! settle for a quote, and its review signs. Withdraw the bond waits on
 //! bondOf (Q6), the credit on credit (Q7), the bond on MIN_BOND and the
 //! allowance: greyed until each is read, none guessed.
@@ -30,7 +30,7 @@ use crate::wallet::intent::{credit_of, may_withdraw};
 use crate::wallet::send::amount_text;
 use crate::wallet::state::State;
 
-/// Each row's text, whether it is lit, and its row number.
+/// Each row text, whether it is lit, and its row number.
 pub fn rows(state: &State, e: &MarketplaceEntry) -> Vec<(String, bool, u8)> {
     let (p, me) = (&state.publisher, &state.acct.address);
     let v = &p.views;

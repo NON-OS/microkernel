@@ -16,8 +16,8 @@
 
 /*
  * Taking the screen: the heap the image is read into, the surface, and
- * the ground drawn at once, so the screen goes from setup's last frame to
- * this one's colour while the running image is read.
+ * the ground drawn at once, so the screen goes from the last frame of the setup to
+ * the colour of this one while the running image is read.
  */
 
 use nonos_libc::{heap_init, mk_debug, mk_exit, HeapError};

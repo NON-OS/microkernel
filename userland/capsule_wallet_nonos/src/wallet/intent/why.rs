@@ -16,8 +16,8 @@
 
 /*
  * Why a publisher call is not built from the entry. Every one is first
- * held to binding_plan's checks: the entry sells, pays this account, and
- * names this account's own bond for its publisher key.
+ * held to the checks of binding_plan: the entry sells, pays this account, and
+ * names the bond of this account for its publisher key.
  */
 
 use nonos_marketplace_abi::{Commerce, Keccak, MarketplaceEntry};
@@ -28,17 +28,17 @@ use super::super::publisher::{binding_plan, Refused};
 pub enum Why {
     /// The entry itself: not sold, another payee, not our bond, no release.
     Entry(Refused),
-    /// Below the Bond's MIN_BOND (READ 33), or 0.
+    /// Below the MIN_BOND of the Bond (READ 33), or 0.
     BelowMinBond,
-    /// An escrow listing's bond below its commerce unit_price.
+    /// An escrow the bond of the listing below its commerce unit_price.
     BelowUnitPrice,
     /// The typed text is not one address.
     NotAnAddress,
-    /// Mixed case that is not the address's EIP-55 spelling.
+    /// Mixed case that is not the EIP-55 spelling of the address.
     Checksum,
     /// The zero address, which delivers nothing.
     ZeroAgent,
-    /// bondOf's unlockAt is 0 or still ahead (READ 30).
+    /// bondOf unlockAt is 0 or still ahead (READ 30).
     Locked,
     /// The Bond holds no credit for this account (READ 35).
     NoCredit,
@@ -54,7 +54,7 @@ impl From<Refused> for Why {
     }
 }
 
-/// The entry's commerce once binding_plan takes it for `me`.
+/// The commerce of the entry once binding_plan takes it for `me`.
 pub(super) fn ours<'e>(
     k: &impl Keccak,
     e: &'e MarketplaceEntry,

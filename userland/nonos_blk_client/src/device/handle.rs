@@ -28,19 +28,19 @@ use crate::error::BlkError;
 #[derive(Clone, Copy, Debug)]
 pub struct BlockDevice {
     pub driver: Driver,
-    /// Which of the driver's service names answered: 0 for `driver.nvme0`.
+    /// Which of the service names of the driver answered: 0 for `driver.nvme0`.
     pub instance: u8,
-    /// Which disk behind that service, 0 first; only the block wire's
+    /// Which disk behind that service, 0 first; only the block wire
     /// drivers have more than unit 0.
     pub unit: u16,
     pub port: u32,
-    /// The size in 512-byte sectors, whatever the disk's own block size.
+    /// The size in 512-byte sectors, whatever the block size of the disk.
     pub sectors: u64,
     pub geometry: Geometry,
 }
 
 impl BlockDevice {
-    /// The port instance `instance` of the driver's service answers on,
+    /// The port instance `instance` of the service of the driver answers on,
     /// `None` when no such service is registered on this boot.
     pub fn lookup(driver: Driver, instance: u8) -> Option<u32> {
         let name = driver.service(instance)?;

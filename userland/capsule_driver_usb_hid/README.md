@@ -33,7 +33,7 @@ The manifest grants `IPC`, `Memory` and `InputSource`:
 CAPSULE_REQUIRED_CAPS = 0x200018
 ```
 
-`InputSource` admits `MkInputEventPost`. The kernel's consumer gate for
+`InputSource` admits `MkInputEventPost`. The consumer gate of the kernel for
 `MkInputEventDrain` and `MkInputEventWait` also accepts `InputSource`, so this
 capsule could drain the keystroke ring as `input_router` does; nothing in its
 code calls those.
@@ -104,7 +104,7 @@ every port of every host again after 64 ms with no report; then sleep on
 its inbox until the next endpoint is due, at most 16 ms, answering a request
 if one comes. An endpoint is asked as often as the controller serves it, and
 once quiet for a second every 8 ms. Each port is tried at most three times
-a minute, however often its device reconnects. Hubs are driver.usb_hub0's,
+a minute, however often its device reconnects. Hubs are those of driver.usb_hub0,
 which brings up their ports and gives each device below one as a virtual
 port.
 
@@ -165,7 +165,7 @@ then the key and pointer posts the input ring refused (u64 each).
 The capsule owns the bound endpoints and, for each, its own interface state:
 the keys its last report held, its modifiers and Caps Lock, the key it
 repeats, and its buttons; and diagnostic counters. A report from one device
-never changes another's state. `input_router` and the compositor own routing,
+never changes the state of another. `input_router` and the compositor own routing,
 focus, cursor position, acceleration, gestures, and delivery.
 
 ## Operating rules
@@ -216,7 +216,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
 - Hot-plugging a device after boot binds it on the next rescan.
 - A keyboard or mouse whose interrupt endpoint has packets larger than 8 bytes (16, 32 or 64 are common) delivers keys and motion; each read asks `driver.xhci0` for at most 8 bytes, the most it accepts.
 - Holding more keys than the keyboard can report, then letting go, leaves no key stuck and types no key twice.
-- A keyboard's volume and mute keys work; a gamepad or UPS moves and clicks nothing.
+- A keyboard volume and mute keys work; a gamepad or UPS moves and clicks nothing.
 - Pulling out a keyboard with a key held stops its repeat and releases the key.
 
 ## Explicit non-goals today
@@ -224,13 +224,13 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
 Vendor HID layouts (no vendor gamepad protocols), force feedback and output
 reports to pads, bitmap (n-key rollover) keyboards, multitouch past the first
 contact, touchpads, reports over 8 bytes (the most one `driver.xhci0` read
-returns) but a gamepad's, report descriptors over 512 bytes, endpoint
-scheduling, USB hub traversal (driver.usb_hub0's), USB suspend and
+returns) but a gamepad, report descriptors over 512 bytes, endpoint
+scheduling, USB hub traversal (those of driver.usb_hub0), USB suspend and
 compositor focus policy do not live in this slice. Boot interfaces stay in
 boot protocol. Caps, Num and Scroll Lock LEDs wait on D10: they need a
-SET_REPORT whose one-byte data stage `driver.xhci0`'s control transfer cannot
+SET_REPORT whose one-byte data stage `driver.xhci0` control transfer cannot
 carry yet (it takes the setup packet alone and sends a zeroed data stage),
-and D10's EP0 contract work adds OUT data stages. The loop still asks each
+and the EP0 contract work of D10 adds OUT data stages. The loop still asks each
 endpoint over IPC; completions sent by `driver.xhci0` would let it sleep
 until one comes.
 
@@ -251,8 +251,8 @@ until one comes.
   `userland/usb_proofs/README.md` says what each proves.
 - Runtime proof target: QEMU `qemu-xhci` keyboard and pointer device, with
   descriptor classification and input events confirmed on serial.
-- Handbook: [drivers](../../docs/handbook/drivers.md),
-  [compositor](../../docs/handbook/desktop/compositor.md).
+- Handbook: [drivers](../../docs/drivers/README.md),
+  [compositor](../../docs/using/desktop.md).
 
 ## Real hardware notes
 
@@ -263,21 +263,21 @@ until one comes.
   SET_IDLE(0), whose STALL is fine. One that STALLs SET_PROTOCOL stays in
   report protocol and is read through its report descriptor, so a report ID
   is never taken for modifier keys; it binds only if that is understood.
-- A device's interfaces in report protocol (media keys, system control, a
+- The interfaces of a device in report protocol (media keys, system control, a
   report-protocol mouse or touchscreen) bind only through their report
   descriptors. One whose descriptor names none of those but lays out a
   Joystick or Game Pad binds as a gamepad; a security key (usage page F1D0h)
   or a vendor channel binds nothing, and its slot is given back.
 - Each interface bound is claimed with the host (OP_CLAIM_INTERFACE), so a
-  composite device's other interfaces may be driven by another class
-  driver on the same slot (a key's FIDO interface by driver.fido0).
-- A gamepad's report descriptor gives its fields (Button page 1 to 32,
+  the other interfaces of composite device may be driven by another class
+  driver on the same slot (the FIDO interface of a key by driver.fido0).
+- The report descriptor of a gamepad gives its fields (Button page 1 to 32,
   Generic Desktop X to Wheel, the hat), with report IDs, Push and Pop,
   usage ranges and padding; hostile counts and nesting end bounded. Each
   change posts INPUT_KIND_PAD_BUTTON_DOWN/UP (code the button) or
   INPUT_KIND_PAD_AXIS (code the usage, x scaled to -32767..32767, the hat
-  0 to 7 or -1), y the pad's number; an unplugged pad lets its buttons up.
-  A pad's read is its whole packet, up to 64 bytes; others read at most 8.
+  0 to 7 or -1), y the number of the pad; an unplugged pad lets its buttons up.
+  The read of a pad is its whole packet, up to 64 bytes; others read at most 8.
 - Every interrupt-IN endpoint of a composite device is polled on its own
   DCI, so a wireless keyboard and mouse receiver gives both.
 - Devices behind hubs, docks and monitors bind through the virtual ports

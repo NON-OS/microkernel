@@ -26,7 +26,7 @@ use crate::turn::{turn, Turn};
 use crate::display::Bga;
 
 const SERVICE_INBOX: u64 = 0;
-/// Wake at least this often, so an owner's silence is seen (`Server::watch`).
+/// Wake at least this often, so the silence of an owner is seen (`Server::watch`).
 const WATCH_MS: u64 = 500;
 
 pub fn run(server: &mut Server<Bga, Pool>, device_id: u64) -> ! {

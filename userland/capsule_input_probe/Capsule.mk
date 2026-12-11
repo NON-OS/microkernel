@@ -1,7 +1,7 @@
 # input_probe capsule. Test-only input-echo surface for the
 # input-stack end-to-end harness: renders to a compositor surface
 # exactly like desktop_shell, subscribes to input deliveries and
-# echoes them back on-screen. Mirrors desktop_shell's leaf-renderer
+# echoes them back on-screen. Mirrors desktop_shell leaf-renderer
 # capset (no SurfaceMap/Present: those are compositor/driver caps).
 # IPC | Memory | GraphicsSurfaceCreate = 0x1018.
 # No GraphicsDisplayQuery: it learns the screen size from the compositor

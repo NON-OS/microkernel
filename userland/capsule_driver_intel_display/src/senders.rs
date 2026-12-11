@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who may set brightness and a monitor's controls, and read them: the
+//! Who may set brightness and the controls of a monitor, and read them: the
 //! compositor alone. The kernel lets no other process reach a display
 //! driver (its held table), so a right named for anyone else could never be
 //! used; the compositor takes these requests from the desktop shell alone
@@ -26,7 +26,7 @@ use nonos_libc::mk_service_lookup;
 /// The registry names allowed to set brightness.
 const SETTERS: [&str; 1] = ["compositor"];
 
-/// And those allowed to read a monitor's own controls (VCP).
+/// And those allowed to read the controls of a monitor (VCP).
 const READERS: [&str; 1] = ["compositor"];
 
 pub fn may_set(sender: u32) -> bool {

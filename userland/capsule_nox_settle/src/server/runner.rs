@@ -25,7 +25,7 @@ use super::gate::flags_admitted;
 use crate::drain::{drain_all, DRAIN_EVERY_MS};
 use crate::settle::Settle;
 
-/// This capsule's own reply inbox (Capsule.mk's reply endpoint).
+/// The reply inbox of this capsule (Capsule.mk reply endpoint).
 const KERNEL_REPLY_ENDPOINT: u64 = 0x1_0000_001C;
 /// The largest request: a BROADCAST of MAX_RAW_TX with its chain id.
 const MAX_MSG: usize = HDR_LEN + 8 + MAX_RAW_TX;
@@ -55,7 +55,7 @@ pub fn run() -> ! {
                 dispatch(&mut settle, sender, &call)
             }
             /*
-             * Not this wire's frame: answered under op and id zero, so the
+             * Not the frame of this wire: answered under op and id zero, so the
              * caller blocked in its call is released.
              */
             None => status_reply(0, 0, 0, EINVAL),

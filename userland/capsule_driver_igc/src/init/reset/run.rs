@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reset in igc_reset_hw_base's order. Firmware (PXE, UEFI UNDI) or a
+//! The reset in the order of the igc_reset_hw_base. Firmware (PXE, UEFI UNDI) or a
 //! previous OS can leave the queues running, and a reset landing on a
 //! bus-master cycle still in flight is what the master stop exists to
 //! prevent, so nothing is reset until that stop is seen. The reset then has
@@ -22,7 +22,7 @@
 //! and must not meet a queue still running.
 //!
 //! Queue 0 may come out of the reset enabled (Linux igc_setup_tctl and
-//! igb_setup_tctl write it off for that reason). That is the part's
+//! igb_setup_tctl write it off for that reason). That is the part
 //! default, not a failed reset, so both queues are written off here and
 //! given the clock to show it; only a queue that will not turn off, or an
 //! engine the reset left on, ends the attempt.

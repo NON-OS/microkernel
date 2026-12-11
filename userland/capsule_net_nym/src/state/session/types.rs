@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A client's session: where it sends, the keys it seals under, and what
+//! The session of a client: where it sends, the keys it seals under, and what
 //! waits for it to read.
 
 use crate::crypto::Key;
@@ -31,7 +31,7 @@ pub struct Session {
     /// Zero until set. Without one there is nowhere to route, so the session
     /// cannot be sealed as Sphinx.
     pub dest: [u8; 32],
-    /// The exit's x25519 key. A message is sealed for the exit alone under a
+    /// The x25519 key of the exit. A message is sealed for the exit alone under a
     /// key agreed against this, so the identity above cannot stand in for it:
     /// one names the destination, the other encrypts to it.
     pub dest_encryption: [u8; 32],

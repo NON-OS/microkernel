@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The capsule's intent files, each mounted, with every name the tests use;
-//! the capsule's own mod.rs re-exports only what the wallet calls.
+//! The intent files of the capsule, each mounted, with every name the tests use;
+//! the mod.rs of the capsule re-exports only what the wallet calls.
 
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/abi.rs"]
 mod abi;

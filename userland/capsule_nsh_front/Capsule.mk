@@ -1,10 +1,10 @@
 # nsh.front: the in-guest nsh/1 host. Holds CoreExec, Network, IPC and
 # Memory; NOT AttestRead, Crypto or FileSystem. It serves nsh/1 over a
-# net.sockets stream listener and relays each handshake's attestation
-# challenge, each signature the host makes and the machine's records through
+# net.sockets stream listener and relays each handshake attestation
+# challenge, each signature the host makes and the machine records through
 # nsh.attest. Holding Network, it can never be quoted to directly and holds
 # no host secret; that is the split. A release capsule, signed and enrolled
-# with the rest; only the server profile's kernel embeds it (docs/nsh).
+# with the rest; only the kernel of the server profile embeds it (docs/nsh).
 
 CAPSULE_SLUG             := nsh-front
 CAPSULE_HANDLE           := nsh.front

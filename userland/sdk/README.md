@@ -21,4 +21,4 @@ No `Capsule.mk` builds any of these, so no SDK app is signed, enrolled or in an
 image. The one capsule that uses a crate from here is `capsule_gui_proof`, on
 `nonos_std`, and it has no `Capsule.mk` either.
 
-See [the libc and std page](../../docs/handbook/userland/libc-and-std.md) and [the app model](../../docs/handbook/desktop/app-model.md).
+See [the libc and std page](../../docs/userland/libc.md) and [the app model](../../docs/userland/writing-an-app.md).

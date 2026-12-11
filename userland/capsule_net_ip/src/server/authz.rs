@@ -44,7 +44,7 @@ pub fn admin(sender_pid: u32) -> bool {
 }
 
 /// Whether `sender_pid` may send or take `proto` packets (carry.rs), with
-/// net.tcp's and net.udp's pids as the registry holds them now.
+/// net.tcp and net.udp pids as the registry holds them now.
 pub fn carries(sender_pid: u32, proto: Option<u8>) -> bool {
     let (tcp, udp) = match proto {
         Some(super::carry::PROTO_TCP) => (owner_pid(b"net.tcp"), None),

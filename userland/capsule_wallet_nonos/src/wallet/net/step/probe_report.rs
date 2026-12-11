@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The probe's findings as the status the settings screen shows, and its one
+//! The probe findings as the status the settings screen shows, and its one
 //! line on the serial console.
 
 use super::Probe;
@@ -31,7 +31,7 @@ impl Probe {
         let (tcp, tls) =
             reached.unwrap_or((none, crate::wallet::net::probe_tls_rpc::TlsProbe::blocked()));
         let route_ready = self.route_ready();
-        /* A network's refusal, or no route at all, is said in its own words. */
+        /* A network refusal, or no route at all, is said in its own words. */
         let refused = failed;
         NetStatus {
             rpc_connect_ok: tcp.connect,
@@ -49,7 +49,7 @@ impl Probe {
     }
 }
 
-/* Said when the answer came but named another network's chain id. */
+/* Said when the answer came but named another network chain id. */
 pub(super) const OTHER_CHAIN: &str = "the RPC host answered, but not with this network's chain id";
 
 /// One line on the serial console for each probe: the route, how it ended,

@@ -1,6 +1,6 @@
 ## Real hardware bring-up checklist: joins
 
-- WPA2-PSK, from the Settings panel or net_core's autojoin: within a few
+- WPA2-PSK, from the Settings panel or the autojoin of the net_core: within a few
   seconds `[iwlwifi] join: port open; sent 4 recv N eapol 2 state 4 refused
   0` (N at least 4), the panel reads Joined, the link op reports associated
   with AKM 2, and net_core binds `driver.iwlwifi0` and takes a DHCP lease;
@@ -13,10 +13,10 @@
   administered address that changes each boot; no probe request; Open System
   (algorithm 0) or SAE (algorithm 3) authentication, an association request
   with the RSNE (AKM 2 or 8, MFPC for SAE), EAPOL messages 2 and 4 in the
-  clear, then only CCMP-protected data. The access point's log shows the
+  clear, then only CCMP-protected data. The log of the access point shows the
   station authorized.
 - Refusals: a wrong WPA2 passphrase ends with code -6 (state 3, the access
-  point's deauthentication with reason 15 or a timeout); a wrong WPA3 password
+  the deauthentication of the point with reason 15 or a timeout); a wrong WPA3 password
   with -10; a network saved as WPA3 that now offers only WPA2 with -7 and
   nothing on the air; a hidden network with -2.
 - Group rekey: with the access point rekeying the group key every minute, the

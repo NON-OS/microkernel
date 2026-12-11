@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One line on the kernel's log for the display the desktop is drawn on.
-//! The Terminal's `log DISPLAY` reads it back on a laptop with no serial
-//! port, beside the kernel's `[FB]` line for the same framebuffer.
+//! One line on the log of the kernel for the display the desktop is drawn on.
+//! The Terminal `log DISPLAY` reads it back on a laptop with no serial
+//! port, beside the kernel `[FB]` line for the same framebuffer.
 
 use alloc::format;
 
@@ -27,7 +27,7 @@ pub fn say(line: &str) {
     let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
 }
 
-/// Which output the desktop went to, the screen's size and the canvas the
+/// Which output the desktop went to, the screen size and the canvas the
 /// clients were given for it: `[DISPLAY] on driver.bga0 1280x800, ...`.
 pub fn say_display(ctx: &Context, what: &str) {
     say(&format!(

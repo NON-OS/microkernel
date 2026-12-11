@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The world: the terminal's neon street, lit by the kernel's own counters.
+//! The world: the neon street of the terminal, lit by the counters of the kernel.
 //! Ctrl+` steps between it and the shell kept behind it. E acts where the
 //! figure stands (`act`); a first start opens with a walkthrough (`guide`).
 
@@ -52,7 +52,7 @@ use nonos_scene::drive::Drive;
 use nonos_scene::{Cell, Inputs, Renderer};
 
 pub struct World {
-    /// The world is in front; the shell's tabs are behind it.
+    /// The world is in front; the tabs of the shell are behind it.
     pub on: bool,
     scene: Option<Renderer>,
     drive: Drive,

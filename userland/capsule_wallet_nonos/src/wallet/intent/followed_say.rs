@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the publisher screen says of the send it follows, as the send
-//! ledger's fate reads, and of a BROADCAST answer naming another hash.
+//! the fate of ledger reads, and of a BROADCAST answer naming another hash.
 //! Only a send that may still land is said to be sent.
 
 use alloc::format;
@@ -53,7 +53,7 @@ pub fn said(hash: &[u8; 32], fate: Option<Fate>, more: &str) -> String {
     format!("{line}{more} Its own hash, the one followed:")
 }
 
-/// The node's BROADCAST answer, when it is not the hash followed: said on
+/// The BROADCAST answer of the node, when it is not the hash followed: said on
 /// its own line, as a warning, and never followed.
 pub fn echo_said(echo: Option<[u8; 32]>) -> Option<String> {
     let e = echo?;

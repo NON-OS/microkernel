@@ -21,7 +21,7 @@ path = "src/main.rs"
 nonos_audio_proto = { path = "../audio_proto" }
 nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_app_skeleton = { path = "../app_skeleton" }
-# The playing track's cover, decoded here from its tags (src/library/cover_art.rs).
+# The cover of the playing track, decoded here from its tags (src/library/cover_art.rs).
 nonos_toolkit = { path = "../toolkit", default-features = false }
 # Downloading an MP3 from an address over the chosen route (src/fetch/):
 # the route, TLS with the chain checked, and what a download decides.

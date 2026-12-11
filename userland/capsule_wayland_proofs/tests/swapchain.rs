@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A guest's window on two buffers (scene_buffers.rs, present/draw.rs):
+//! The window of a guest on two buffers (scene_buffers.rs, present/draw.rs):
 //! each commit drawn into the buffer the compositor is not showing, brought
-//! up to the picture first, then presented on the window's own layer. The
+//! up to the picture first, then presented on the layer of the window. The
 //! compositor double holds the buffer a present replaced until it composes
-//! (desk.rs), as the compositor's release fence does.
+//! (desk.rs), as the release fence of the compositor does.
 
 use nonos_app_skeleton::desk::{self, Call};
 use nonos_capsule_wayland_proofs::client::*;
@@ -30,7 +30,7 @@ const W: i32 = 320;
 const H: i32 = 200;
 const BLUE: u32 = 0xFF20_40A0;
 
-/// A toplevel's first configure acked and `W` by `H` of blue committed.
+/// The first configure of a toplevel acked and `W` by `H` of blue committed.
 fn window() -> Client {
     let mut c = toplevel(6);
     c.req(TOPLEVEL, 2, &[A::S("swap")]);
@@ -55,7 +55,7 @@ fn commit_box(c: &mut Client, n: u32, argb: u32, b: (i32, i32, i32, i32)) -> Vec
     c.events()
 }
 
-/// Buffer `n` holding `px`, the guest's whole picture, attached with only
+/// Buffer `n` holding `px`, the whole picture of the guest, attached with only
 /// the box `b` said damaged, as a client that redraws its changes does;
 /// the events after.
 fn commit_picture(c: &mut Client, n: u32, px: &[u32], b: (i32, i32, i32, i32)) -> Vec<Ev> {
@@ -77,14 +77,14 @@ fn commit_picture(c: &mut Client, n: u32, px: &[u32], b: (i32, i32, i32, i32)) -
     c.events()
 }
 
-/// Where the guest's pixels start in the shown window, frame and all.
+/// Where the pixels of the guest start in the shown window, frame and all.
 fn content_at(c: &Client) -> (usize, usize) {
     let (w, _, px) = pixels(&c.s.guest).expect("shown");
     let at = px.iter().position(|&p| p == BLUE).expect("the guest's pixels are shown");
     (at % w as usize, at / w as usize)
 }
 
-/// The guest's `W` by `H` as the window shows them.
+/// The guest `W` by `H` as the window shows them.
 fn content(c: &Client, (x0, y0): (usize, usize)) -> Vec<u32> {
     let (w, _, px) = pixels(&c.s.guest).expect("shown");
     let w = w as usize;

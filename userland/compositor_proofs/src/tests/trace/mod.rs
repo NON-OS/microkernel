@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frame trace's record, rate and line, and the harness that prints it.
+//! The frame trace record, rate and line, and the harness that prints it.
 
 mod harness_tests;
 mod record_tests;

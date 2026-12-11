@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The circuit's transitions as a straight-line program. The engine's own
+//! The circuit transitions as a straight-line program. The engine
 //! transition code runs over the recording value, so the tape is the
 //! constraints themselves, not a transcription of them.
 
@@ -30,7 +30,7 @@ pub struct Recorded {
     pub n_periodic: usize,
 }
 
-/// Inputs in the image's order: the frame, the periodic values, then the
+/// Inputs in the order of the image: the frame, the periodic values, then the
 /// four challenge components. Recorded on arbitrary distinct values, since
 /// the tape is a function of its inputs and not of the point it ran at.
 pub fn record(air: &WiredMultiGen) -> Recorded {

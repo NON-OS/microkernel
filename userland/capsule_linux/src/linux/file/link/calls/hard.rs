@@ -39,7 +39,7 @@ pub fn linkat(guest: &Guest, olddir: u64, old: u64, newdir: u64, new: u64) -> u6
         Err(e) => return errno::fail(e),
     };
     let from = super::super::super::walk::follow(guest, from, true);
-    /* A broker file has one name only; a second elsewhere would be another mount's. */
+    /* A broker file has one name only; a second elsewhere would be that of another mount. */
     if super::super::super::user::look(guest, &from).is_some() {
         return errno::fail(errno::EXDEV);
     }
@@ -52,7 +52,7 @@ pub fn linkat(guest: &Guest, olddir: u64, old: u64, newdir: u64, new: u64) -> u6
     if let Err(e) = same_mount(&from, &at) {
         return errno::fail(e);
     }
-    /* The store copies what it has: the family's copy goes in first. */
+    /* The store copies what it has: the copy of the family goes in first. */
     if let Err(e) = super::super::super::cache::flush(&from, true) {
         return errno::fail(e);
     }

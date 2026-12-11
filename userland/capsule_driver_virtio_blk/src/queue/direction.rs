@@ -45,7 +45,7 @@ impl Direction {
     }
 
     /// The device-writable bytes of the chain, which its used element must
-    /// report: a read's data, then the status byte.
+    /// report: the data of a read, then the status byte.
     pub(super) fn writable(self, data: u32) -> u32 {
         match self {
             Direction::Read => data.saturating_add(1),

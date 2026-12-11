@@ -22,7 +22,7 @@ use crate::state;
 
 use super::{connect_nym, install_transport, pending, status_host};
 
-/// Connect the caller's socket to an address its name resolved to. A stream
+/// Connect the socket of the caller to an address its name resolved to. A stream
 /// is answered when its handshake resolves; the others are answered here.
 pub fn finish(pid: u32, req: &Request, key: SocketKey, ip: [u8; 4], port: u16, tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {

@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The device numbers stat reports, and /dev/fd's links. */
+/* The device numbers stat reports, and /dev/fd links. */
 
 use super::super::synth::Node;
 use super::tree::{Dev, DEVICES};
 use crate::linux::pty;
 
-/* st_rdev, in the encoding glibc's and musl's makedev use. */
+/* st_rdev, in the encoding glibc and the makedev use of musl. */
 pub fn rdev(dev: Dev) -> u64 {
     if let Dev::Pts(n) = dev {
         return 136 << 8 | u64::from(n & 0xff) | u64::from(n & !0xff) << 12;

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * `uname`. Six fixed fields of sixty-five bytes, in Linux's order.
+ * `uname`. Six fixed fields of sixty-five bytes, in the order of Linux.
  *
  * `sysname` says Linux because it names the ABI this capsule implements,
  * which is the question the caller is asking: a program reads it to

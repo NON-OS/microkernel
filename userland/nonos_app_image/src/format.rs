@@ -15,25 +15,25 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The version 1 layouts of the image and its chunk list. All integers are
-//! little-endian and every offset is from the object's start.
+//! little-endian and every offset is from the start of the object.
 
 pub const IMAGE_MAGIC: [u8; 8] = *b"NONOSAI1";
 pub const LIST_MAGIC: [u8; 8] = *b"NONOSAC1";
 pub const VERSION: u16 = 1;
 pub const HEADER_LEN: usize = 64;
 pub const MEMBER_LEN: usize = 64;
-/// The chunk list's fixed part, before its digests.
+/// The fixed part of the chunk list, before its digests.
 pub const LIST_HEAD: usize = 32;
 pub const DIGEST_LEN: usize = 32;
-/// The most packages one image carries: the installer's own default bound
+/// The most packages one image carries: the default of the installer bound
 /// on a closure (capsule_linux install/limit.rs).
 pub const MAX_MEMBERS: usize = 1024;
 /// The largest image, header to last byte.
 pub const MAX_IMAGE: u64 = 1 << 30;
-/// The most a member's tar may hold once decompressed: what the device's xz
+/// The tar of the most a member may hold once decompressed: what the device xz
 /// decoder produces in one call (nonos_xz MAX_OUT).
 pub const MAX_RAW: u64 = 256 << 20;
-/// A member's name, an Alpine package name, at its longest.
+/// The name of a member, an Alpine package name, at its longest.
 pub const NAME_MAX: usize = 64;
 /// Chunk sizes, powers of two between these.
 pub const CHUNK_MIN: u32 = 64 << 10;

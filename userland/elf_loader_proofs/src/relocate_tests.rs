@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The loader's relocation pass (src/elf/loader/core/relocate.rs), run on
+//! The relocation pass of the loader (src/elf/loader/core/relocate.rs), run on
 //! the scenario of NKA-2026-020.
 //!
-//! The writable segment's two pages are backed by frames 0 and 2. Frame 1,
+//! The two pages of the writable segment are backed by frames 0 and 2. Frame 1,
 //! the one physically after the first data frame, is mapped nowhere in the
 //! capsule: it stands for the page table the next-fit allocator places
 //! there when populate_page takes a data frame and then a table frame
@@ -19,7 +19,7 @@ use crate::phys;
 const ASID: u32 = 7;
 const BASE: u64 = 0x40_0000;
 /// What the entry stores. A store at page end - 4 puts the high half at the
-/// start of the next frame, which is PT[0] in the finding's chain: a
+/// start of the next frame, which is PT[0] in the chain of the finding: a
 /// present, writable, user entry for physical page 0x12345.
 const VALUE: u64 = 0x1234_5007_dead_beef;
 const ADDEND: u64 = VALUE.wrapping_sub(BASE);

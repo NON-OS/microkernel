@@ -22,7 +22,7 @@ use crate::linux::guest::{Guest, Kind};
 use super::super::super::{cache, resolve, store};
 
 /*
- * Resize the family's copy; with no descriptor to close later, put it in
+ * Resize the copy of the family; with no descriptor to close later, put it in
  * the store now.
  */
 pub(crate) fn resize(path: &[u8], len: u64, kept: bool) -> u64 {

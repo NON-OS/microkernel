@@ -10,7 +10,7 @@ tree.
 with `tools/nix/locks/ripgrep-14.1.1.Cargo.lock` (the published lock with dependencies moved
 past their advisories) and builds it with `cargo install --path . --locked` for the
 `x86_64-nonos-user` target, with `-Zbuild-std=std,panic_abort` and the nonos-rt start object
-linked in, so the program's own `main` runs on the NONOS std layer. The result is
+linked in, so the `main` of the program runs on the NONOS std layer. The result is
 `target/upstream-ripgrep/rg` (`make nonos-mk-upstream-ripgrep`), which `CAPSULE_PREBUILT_BIN`
 hands to `nonos-mk/capsule.mk`. `nix build` fetches the same crate by the same sha256, puts the
 same lock in place, and builds with `--frozen` (`tools/nix/capsules.nix`).
@@ -30,7 +30,7 @@ Service `service:4820:tool.ripgrep`, reply `reply:4821:endpoint.tool.ripgrep.rep
 The kernel mirror `src/userspace/capsule_ripgrep` embeds the ELF, certificate, manifest and
 trailer under the kernel feature `nonos-capsule-ripgrep`. With that feature, init spawns it
 once at boot through the verified path with the sandbox set (`src/userspace/init/entry.rs`).
-The terminal's tool table does not list `rg`.
+The tool table of the terminal does not list `rg`.
 
-Handbook: [libc and std](../../docs/handbook/userland/libc-and-std.md),
-[capsule catalogue](../../docs/handbook/apps/capsule-catalog.md).
+Handbook: [libc and std](../../docs/userland/libc.md),
+[capsule catalogue](../../docs/using/apps.md).

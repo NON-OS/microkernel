@@ -2,14 +2,14 @@
 
 Startup (`setup`) discovers a supported Intel Wi-Fi PCI function, claims it,
 maps BAR0, binds INTx if the line is routed, else one MSI-X vector, else runs
-polled, then wakes the chip as Linux v6.12's probe does: the NIC taken first
-(`iwl_pcie_prepare_card_hw`), then D0A asked in the family's CSR layout and
+polled, then wakes the chip as the probe of Linux v6.12 does: the NIC taken first
+(`iwl_pcie_prepare_card_hw`), then D0A asked in the CSR layout of the family and
 the MAC clock awaited (`iwl_finish_nic_init`).
 
 Then, before the first request, the gen3 radio comes up once
 (`server/radio`): check the register window, read CSR_HW_REV, the CRF, CNVi
 and WFPM ids and CSR_HW_RF_ID (built from the CRF id on a blank OTP; a Bz
-MAC's step from the CNVi) as `iwl_pci_probe` does, take the NIC (prepare,
+The step of MAC from the CNVi) as `iwl_pci_probe` does, take the NIC (prepare,
 software reset, APM init), select the firmware, map
 the grants, lay out the context info, peripheral scratch, rings, image loader
 and firmware sections, kick the self-load, start the CPU (UREG_CPU_INIT_RUN
@@ -24,10 +24,10 @@ link contexts, each bounded by
 a 2 s reply wait.
 
 The serving loop then waits at most 50 ms for a request and, between
-requests, pumps a background passive UMAC scan over the NVM's channels: a
+requests, pumps a background passive UMAC scan over the channels of the NVM: a
 sweep is started, every received beacon or probe response goes through
 `nonos_wifi_core` into the shared scan list, the completion carrying this
-scan's uid ends it, and the next sweep starts after a 3 s rest. A sweep that
+scan uid ends it, and the next sweep starts after a 3 s rest. A sweep that
 runs past its budget (150 ms per channel plus 2 s) is given up and counted.
 Teardown is handled by process exit and broker revocation of the device, MMIO,
 IRQ, and DMA grants.

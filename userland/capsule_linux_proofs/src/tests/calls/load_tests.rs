@@ -18,7 +18,7 @@
  * A family whose threads run all the time reads as Linux reads one task
  * that never sleeps: after a minute from idle, 1 - (1884/2048)^12 on the
  * one-minute average, and the longer averages behind it. One test only,
- * because the averages are the family's one state.
+ * because the averages are the one state of the family.
  */
 
 use crate::calls::loadavg::load::{averages, exited, text};

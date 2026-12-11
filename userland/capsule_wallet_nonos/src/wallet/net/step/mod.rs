@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Network work the window's own thread can carry without stopping.
+//! Network work the thread of the window can carry without stopping.
 //!
 //! The refresh used to run whole inside one tick: through the Nym mixnet a
 //! routed read may wait a minute and a half, and the window froze for all

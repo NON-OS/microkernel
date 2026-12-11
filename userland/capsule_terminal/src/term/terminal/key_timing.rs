@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Which key `latency` times: the time from a key's press to the frame that
+//! Which key `latency` times: the time from the press of a key to the frame that
 //! shows it. A press was timed whether or not it asked for a frame, so a key
 //! that changes nothing on screen (a modifier alone, a key no binding takes)
 //! was timed to whatever frame came next, seconds later on an idle window,
-//! and its wait was counted as the key's. Only a press that asks for a frame
+//! and its wait was counted as that of the key. Only a press that asks for a frame
 //! starts the clock now; any other leaves the one already running.
 
 /// When the key being timed was pressed, after an event at `now`: `now` for

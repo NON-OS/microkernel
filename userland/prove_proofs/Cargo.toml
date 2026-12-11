@@ -1,11 +1,11 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for nonos.prove. The capsule's pure half
-# (userland/capsule_prove/src/assemble) and libc's readers it calls are
+# Host-runnable proofs for nonos.prove. The capsule pure half
+# (userland/capsule_prove/src/assemble) and libc readers it calls are
 # included via `#[path]`, so the files under test are the files that ship.
-# The kernel's own `MkBootSlots` encoders build the records, over trees the
-# enroll tool's way; the registry is nonos-device-attest's. The refusal tests
+# The kernel `MkBootSlots` encoders build the records, over trees the
+# enroll the way of the tool; the registry is that of nonos-device-attest. The refusal tests
 # prove nothing; one test makes a real proof and verifies it, which takes
 # minutes and about 2.6 GB.
 [package]
@@ -24,9 +24,9 @@ nonos-device-attest = { path = "../../nonos-device-attest" }
 nonos-attest-path = { path = "../../nonos-attest-path", features = ["alloc"] }
 nonos-boot-measure = { path = "../../nonos-boot-measure" }
 # What the market half of capsule_prove imports. STARKs at the
-# lock's commit.
+# the commit of the lock.
 nonos_proof_abi = { path = "../nonos_proof_abi" }
-# The receipt job's pure halves: which record, and what each frame does.
+# The pure halves of the receipt job: which record, and what each frame does.
 agentproof_receipt = { path = "../agentproof_receipt", default-features = false }
 agentproof_policy = { path = "../agentproof_policy" }
 nonos_linux_policy = { path = "../nonos_linux_policy" }

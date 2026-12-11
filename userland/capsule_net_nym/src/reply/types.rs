@@ -17,7 +17,7 @@
 //! Offsets a reply is read at.
 
 /// Bytes of the tag naming which reply block a reply came back on. It is a
-/// digest of that block's key, so it identifies one of ours to us and nothing
+/// digest of the key of that block, so it identifies one of ours to us and nothing
 /// to anyone else.
 pub const DIGEST_BYTES: usize = 32;
 

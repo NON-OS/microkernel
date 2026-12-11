@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The wallet's calls to the meter (payment_proto, wallet only). Each answers
- * at once: a job's network work runs in the meter, and the wallet asks for
+ * The calls of the wallet to the meter (payment_proto, wallet only). Each answers
+ * at once: the network work of a job runs in the meter, and the wallet asks for
  * its result on later ticks (v1.4.14).
  */
 
@@ -54,7 +54,7 @@ pub(super) fn call(op: u16, body: &[u8], max: usize) -> Result<Vec<u8>, i32> {
     }
 }
 
-/// The meter's ACCOUNT page from channel `from`, or None when it did not answer.
+/// The meter ACCOUNT page from channel `from`, or None when it did not answer.
 pub fn account(from: u8) -> Option<Account> {
     let max = HEAD_LEN + ACCOUNT_ROWS_MAX * ACCOUNT_ROW_LEN;
     Account::parse(&call(OP_ACCOUNT, &[from], max).ok()?)
@@ -64,7 +64,7 @@ pub fn set_budget(body: &[u8]) -> Result<(), i32> {
     call(OP_SET_BUDGET, body, 0).map(|_| ())
 }
 
-/// Start a job (OPEN START, TOPUP or CLOSE): its id, or the meter's status.
+/// Start a job (OPEN START, TOPUP or CLOSE): its id, or the status of the meter.
 pub fn start(op: u16, body: &[u8]) -> Result<u32, i32> {
     parse_job_id(&call(op, body, 4)?).ok_or(EIO)
 }

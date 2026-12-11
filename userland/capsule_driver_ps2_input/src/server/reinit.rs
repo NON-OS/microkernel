@@ -17,7 +17,7 @@
 //! A mouse that reset (KVM switch, re-plug, EC reset) comes back with
 //! reporting off and in the plain 3-byte report, so the serve loop brings
 //! it up again, the wheel knock included, while the keyboard is in use: a
-//! keyboard byte that lands meanwhile goes through the keyboard's decode
+//! keyboard byte that lands meanwhile goes through the keyboard decode
 //! like any other. One that does not come back, or that keeps resetting
 //! (a failing cable, an EC in a loop), is turned off as at start, and the
 //! console says so once.

@@ -16,7 +16,7 @@
 
 //! Guests map, pin, reprotect, unmap and exit; the compositor attaches and
 //! lets go. Each step does what pin_guest.rs, peer_unmap.rs, peer_protect.rs
-//! and the exit path do, through the kernel's own rules.
+//! and the exit path do, through the rules of the kernel.
 
 use std::collections::BTreeMap;
 
@@ -26,7 +26,7 @@ use super::rights_attach::{attach, Attach};
 use super::rights_rule::{grant, revoke_handle, Right};
 use super::unmap_rule::{on_unmap, OnUnmap};
 
-/// The compositor's pid; guests are 1, 2 and 3.
+/// The pid of the compositor; guests are 1, 2 and 3.
 pub const COMPOSITOR: u32 = 100;
 pub const PAGES: usize = 8;
 
@@ -34,7 +34,7 @@ pub const PAGES: usize = 8;
 pub enum Owner {
     Free,
     Guest(u32),
-    /// The compositor's own memory.
+    /// The memory of the compositor.
     Compositor,
     /// Kept by the registry for a view after its guest let it go.
     Registry,
@@ -46,11 +46,11 @@ pub struct Surface {
     pub owner: u32,
     pub base: usize,
     pub frames: Vec<u64>,
-    /// The guest's own reference and record: gone once it unpins.
+    /// The reference of the guest and record: gone once it unpins.
     pub owner_ref: bool,
 }
 
-/// A surface's frames the registry keeps for a view after its guest let
+/// A surface frames the registry keeps for a view after its guest let
 /// some or all of them go: `free` is what the guest unmapped, freed once
 /// the last view goes.
 #[derive(Clone)]
@@ -68,13 +68,13 @@ pub struct View {
     pub write: bool,
 }
 
-/// One slot of a guest's page table: (frame, user, exec), or empty.
+/// One slot of the page table of a guest: (frame, user, exec), or empty.
 pub type Page = Option<(u64, bool, bool)>;
 
 #[derive(Default)]
 pub struct World {
     pub frames: BTreeMap<u64, Owner>,
-    /// Each guest's pages: (frame, user, exec).
+    /// The pages of each guest: (frame, user, exec).
     pub tables: BTreeMap<u32, Vec<Page>>,
     pub surfaces: Vec<Surface>,
     /// Frames an unmap or exit left for views.
@@ -127,7 +127,7 @@ impl World {
             })
             .collect();
         let frames = pin_frames(&pages).ok()?;
-        // Every guest here is one supervisor's: they share its room.
+        // Every guest here is that of one supervisor: they share its room.
         if !room(self.surfaces.len()) {
             return None;
         }
@@ -151,7 +151,7 @@ impl World {
         self.views.iter().any(|v| v.handle == handle)
     }
 
-    /// MkPeerUnpin: no attach again; the guest's reference goes, and the
+    /// MkPeerUnpin: no attach again; the reference of the guest goes, and the
     /// slot with it when no view holds it.
     pub fn unpin(&mut self, handle: u64) {
         let Some(i) = self.surface(handle) else { return };
@@ -216,7 +216,7 @@ impl World {
         }
     }
 
-    /// MkPeerUnmap of `[from, to)`: unpinned first, then claim_owned's
+    /// MkPeerUnmap of `[from, to)`: unpinned first, then claim_owned
     /// windows and the orphans keep what a view still maps.
     pub fn unmap(&mut self, g: u32, from: usize, to: usize) {
         self.unpin_meeting(g, from, to);
@@ -264,7 +264,7 @@ impl World {
         }
     }
 
-    /// The guest's last thread ends: its surfaces another process maps
+    /// The last thread of the guest ends: its surfaces another process maps
     /// become orphans the teardown leaves alone, and so do the frames of its
     /// own orphans not yet listed to free (exit_owned.rs hold_own_orphans);
     /// the rest go, then every frame its tables still map is freed.
@@ -297,7 +297,7 @@ impl World {
     }
 
     /// What every view reads is a frame its own guest still has, or one the
-    /// registry keeps for it: never free, never another owner's.
+    /// registry keeps for it: never free, never another owner.
     pub fn check(&self) {
         for v in &self.views {
             assert!(!v.write, "a view of a guest's frame is writable");
@@ -320,7 +320,7 @@ impl World {
                 assert_eq!(self.frames[f], Owner::Guest(*g), "guest {g} maps a frame not its own");
             }
         }
-        // A frame the registry keeps is a live surface's or listed to free
+        // A frame the registry keeps is a live surface or listed to free
         // with an orphan; any other is never freed.
         for (f, owner) in &self.frames {
             if *owner == Owner::Registry {
@@ -331,7 +331,7 @@ impl World {
         }
     }
 
-    /// Frames neither free nor the compositor's own: none once every view
+    /// Frames neither free nor the compositor: none once every view
     /// has let go and every guest has exited.
     pub fn held(&self) -> usize {
         self.frames.values().filter(|o| !matches!(o, Owner::Free | Owner::Compositor)).count()

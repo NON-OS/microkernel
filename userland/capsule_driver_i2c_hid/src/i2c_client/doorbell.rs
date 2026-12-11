@@ -27,7 +27,7 @@ const CALL_TIMEOUT_MS: u64 = 25;
 // Header (20) + status (4) + present (4) + fired (4).
 const MIN_REPLY: usize = HDR_LEN + 4 + 8;
 
-/// Ask the host driver whether the pad's GPIO interrupt-status bit is latched
+/// Ask the host driver whether the pad GPIO interrupt-status bit is latched
 /// (a fresh input report is waiting). Returns (present, fired): `present` is
 /// false when the platform declared no usable doorbell. The host clears the
 /// bit when it reports fired.

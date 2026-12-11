@@ -26,24 +26,24 @@ report mode where it can:
 
 | Module | What it holds |
 |---|---|
-| `host` | `Host`, the GATT client as a state machine. It is fed the peripheral's ATT PDUs and the time. Each call returns the PDUs to send on CID 0x0004, the input events, and how discovery ended. |
+| `host` | `Host`, the GATT client as a state machine. It is fed the peripheral ATT PDUs and the time. Each call returns the PDUs to send on CID 0x0004, the input events, and how discovery ended. |
 | `report::map` | The Report Map parser (HID 1.11, 6.2.2) into a `Layout`, the decoding of an input report into the keys held, and the LED output report. |
 | `report` | `Keyboard` and `Mouse` turn boot reports into `Input` events: key and button down and up, and relative motion. `Locks` keeps the Num, Caps and Scroll Lock state. Keys are HID Keyboard page usages, so a capsule maps them with the same keymap as the USB keyboard driver. |
-| `server` | The host's own attribute database, and the answer to each request the peripheral sends (Vol 3, Part F, 3.4). |
+| `server` | the attribute database of the host, and the answer to each request the peripheral sends (Vol 3, Part F, 3.4). |
 | `uuids` | The UUIDs and characteristic properties it looks for and serves. |
 
 Discovery and configuration run in this order:
 0. Ask for a larger ATT_MTU (below).
 1. Find the HID services (UUID 0x1812) with Find By Type Value. At most
    4 are kept; any past them are left unread, as Battery Services are.
-2. Read each service's characteristic declarations with Read By Type.
+2. Read the characteristic declarations of each service with Read By Type.
 3. Keep the boot keyboard input (0x2A22) and boot mouse input (0x2A33)
    reports that can notify, Protocol Mode (0x2A4E), and the boot keyboard
    output reports (0x2A32) that take Write Without Response.
    For report mode it also keeps the Report Map (0x2A4B) and up to 16
    Reports (0x2A4D).
 4. Look at report mode for each service worth it (below).
-5. Find each boot report's CCCD with Find Information, within its own
+5. Find the CCCD of each boot report with Find Information, within its own
    characteristic.
 6. Write each Protocol Mode with a Write Command: 1 (report) for an
    upgraded service, 0 (boot) for the rest.
@@ -57,7 +57,7 @@ Before discovery the host sends an Exchange MTU Request (Vol 3, Part F,
 3.4.2), offering 247: a 251-octet LE data PDU less the 4-octet L2CAP
 header, well within the 512 octets the capsule reassembles. It asks once.
 
-A server's answer from 23 up to 247 becomes the bearer's ATT_MTU. Every
+The answer of a server from 23 up to 247 becomes the bearer ATT_MTU. Every
 other answer is ignored, never trusted, and the default 23 holds:
 - under 23;
 - over the offer;
@@ -71,8 +71,8 @@ the MTU the host keeps is still read whole. Discovery then goes on as
 before. An exchange with no answer ends the bearer at the ATT timeout,
 like any other request.
 
-The server's own Exchange MTU Response gives the same 247, so a peer's
-exchange and the host's agree. The server's responses stay within 23,
+The Exchange MTU Response of the server gives the same 247, so a peer
+exchange and the agree of the host. The responses of the server stay within 23,
 which any ATT_MTU allows.
 
 ## Report mode
@@ -88,14 +88,14 @@ boot reports needs no write, since it is in report mode from the start;
 if it has a Protocol Mode anyway, that is written to report mode.
 
 Each boot report keeps its own keys and buttons, so two boot keyboards,
-or two boot mice, in separate services never release each other's.
+or two boot mice, in separate services never release those of each other.
 
 For such a service the host:
 1. Reads the Report Map with a Read, then Read Blobs from the length so
-   far, while each answer fills a response at the bearer's ATT_MTU. An empty
+   far, while each answer fills a response at the bearer ATT_MTU. An empty
    answer, Attribute Not Long or Invalid Offset ends the map. A map past
    512 octets, the most HIDS 1.0 allows, is not read further.
-2. Finds each Report's Report Reference (0x2908) and CCCD with Find
+2. Finds each Report Report Reference (0x2908) and CCCD with Find
    Information, within its own characteristic, and reads the Reference:
    one octet of Report ID, one of type.
 3. Parses the map. The parser holds every count to a fixed bound: 512
@@ -111,7 +111,7 @@ For such a service the host:
 
 An input report then becomes the keys it holds: modifier and key bits,
 key arrays counted from their Logical Minimum, and Mute, Volume Increment
-and Volume Decrement as the Keyboard page's Mute, Volume Up and Volume
+and Volume Decrement as the Keyboard page Mute, Volume Up and Volume
 Down. A report shorter than its layout, a report with ErrorRollOver,
 POSTFail or ErrorUndefined, or one holding more than 32 keys changes
 nothing, as a phantom boot report does not.
@@ -119,10 +119,10 @@ nothing, as a phantom boot report does not.
 A pointer report becomes buttons 1 to 3 from the Button page, then
 relative X, Y and Wheel from the Generic Desktop page. Absolute axes, as
 a tablet has, are not read, so a tablet keeps boot mode. A value outside
-its field's logical extent counts as none. Each axis is clamped to −128
-to 127, the boot report's range, so a report-mode pointer cannot move
+the logical extent of its field counts as none. Each axis is clamped to −128
+to 127, the range of the boot report, so a report-mode pointer cannot move
 further in one report than a boot one. Motion comes first, then the
-wheel as `Input::Wheel` with HID's sign (positive away from the user),
+wheel as `Input::Wheel` with the sign of HID (positive away from the user),
 then the buttons that changed.
 
 Anything the peripheral gets wrong while report mode is looked at leaves
@@ -154,7 +154,7 @@ The battery client ends without touching HID when it hits any of these:
 - an ATT error, apart from Not Found. A refused read or CCCD write passes
   on to the next level instead, since a level may need more security than
   the reports;
-- the bearer's request budget. The battery yields it rather than end HID.
+- the request budget of the bearer. The battery yields it rather than end HID.
 
 The ATT timeout is the exception. It ends the bearer for every client on
 it (Vol 3, Part F, 3.3.3), so a battery request with no answer for 30 s

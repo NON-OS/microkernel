@@ -2,9 +2,9 @@
  * Sockets over net.sockets (abi/services.toml [sockets]). IPv4 TCP and UDP;
  * the socket layer has no IPv6 and no raw sockets, so those are refused with
  * EAFNOSUPPORT / ESOCKTNOSUPPORT. AF_UNIX sockets live in this process and
- * are unix.c's: a call on one is routed there.
+ * are those of unix.c: a call on one is routed there.
  *
- * The service's RECV and ACCEPT answer NO_TRANSPORT both when nothing has
+ * The service RECV and ACCEPT answer NO_TRANSPORT both when nothing has
  * arrived yet and when the connection is gone. A blocking call tells the two
  * apart with POLL, which fails only for a connection that is gone, and waits
  * (yielding) while it is alive; a non-blocking one returns EAGAIN.
@@ -43,14 +43,14 @@ enum { S_OK = 0, S_BAD_MAGIC, S_BAD_VERSION, S_BAD_OP, S_BAD_LEN, S_NO_HANDLE,
        S_NOT_CONNECTED = 12, S_ALREADY_BOUND, S_BAD_ADDR, S_NAME_REFUSED,
        S_NO_DNS, S_BAD_WAITER };
 enum { ST_BOUND = 1, ST_LISTENING = 2, ST_CONNECTED = 4 };
-/* POLL's answer (net.core protocol/tcp.rs): bit 0 readable, bit 1 writable,
+/* The answer of POLL (net.core protocol/tcp.rs): bit 0 readable, bit 1 writable,
  * bit 2 the peer has finished and nothing is left to read. */
 enum { POLL_READABLE = 1, POLL_WRITABLE = 2, POLL_FINISHED = 4 };
 
-/* A socket's state bits are read without a lock (send and receive check
+/* The state bits of a socket are read without a lock (send and receive check
  * them on every call) and set with an atomic or, so no bit is lost to two
  * threads changing one socket at once. Each change of state, bind, listen,
- * connect and shutdown, runs under the description's state_lock, which also
+ * connect and shutdown, runs under the state_lock of the description, which also
  * guards local_port and the peer address it writes (fd.h). */
 static int st(const struct nonos_ofd *o) { return __atomic_load_n(&o->sock_state, __ATOMIC_ACQUIRE); }
 static void st_set(struct nonos_ofd *o, int bits) { __atomic_fetch_or(&o->sock_state, bits, __ATOMIC_RELEASE); }
@@ -124,7 +124,7 @@ static long sk_call(uint16_t op, const void *body, size_t blen, void *out, size_
 	uint16_t status;
 	memcpy(&status, rx + 8, 2);
 	if (status) { free(tx); return -(0x10000 | status); }
-	/* A body bigger than the caller's buffer is a broken service (RECV is
+	/* A body bigger than the buffer of the caller is a broken service (RECV is
 	 * asked for at most cap): refuse it rather than return a count past
 	 * what was copied. */
 	n -= SK_HDR;
@@ -151,8 +151,8 @@ hidden void __nonos_sock_release(struct nonos_ofd *o)
 
 /* ------------------------------------------------------------ the stash */
 
-/* One non-blocking RECV, as __nonos_sock_recv's loop makes them, with the
- * same numbering: what it returns is the caller's from then on. */
+/* One non-blocking RECV, as __nonos_sock_recv loop makes them, with the
+ * same numbering: what it returns is the caller from then on. */
 static long recv_once(struct nonos_ofd *o, void *buf, size_t len)
 {
 	unsigned char b[12];
@@ -165,8 +165,8 @@ static long recv_once(struct nonos_ofd *o, void *buf, size_t len)
 	return r;
 }
 
-/* Bytes a readiness check stashed, handed out first: a stream's in order,
- * part now and the rest next time; a datagram's whole or cut, never split
+/* Bytes a readiness check stashed, handed out first: a stream in order,
+ * part now and the rest next time; a datagram whole or cut, never split
  * across two reads. -1 when nothing is stashed. Under stash_lock. */
 static long stash_take(struct nonos_ofd *o, void *buf, size_t len)
 {
@@ -256,13 +256,13 @@ hidden int __nonos_sock_ready(struct nonos_ofd *o)
 }
 
 /* Readiness pushed to a waiting thread (net.sockets WATCH, UNWATCH and ARM,
- * branch net-sockets-readiness-serve): poll.c's wait. A level or a doorbell
+ * branch net-sockets-readiness-serve): the wait of poll.c. A level or a doorbell
  * entry carries bits 1 readable, 2 writable, 4 hung up, 8 failed. */
 static int watch_absent;     /* the service answered WATCH as an op it lacks */
 
-/* Have net.sockets ring thread `tid` with `token` when o's readiness rises:
+/* Have net.sockets ring thread `tid` with `token` when the readiness of o rises:
  * 1 with the level now in *level; 0 when the service does not watch this
- * socket (never connected, a datagram socket with no port, the service's
+ * socket (never connected, a datagram socket with no port, the service
  * table full, or a service with no WATCH), and poll asks as it did. */
 hidden int __nonos_sock_watch(struct nonos_ofd *o, int events, uint64_t token,
                               uint32_t tid, int *level)
@@ -295,14 +295,14 @@ hidden void __nonos_sock_unwatch(struct nonos_ofd *o)
  * sitting unread) with whatever else the thread has yet to be told, in the
  * reply, a doorbell under seq 0, so the thread takes readiness only from a
  * reply to its own call, never from a message anyone could have sent.
- * The reply's length, or a negative number when the call failed. */
+ * The reply length, or a negative number when the call failed. */
 hidden long __nonos_sock_arm(void *out, size_t cap)
 {
 	uint64_t seq = 0;
 	return sk_call(OP_ARM, &seq, 8, out, cap);
 }
 
-/* What a level or doorbell's bits mean to poll on o. */
+/* What a level or the bits of the doorbell mean to poll on o. */
 hidden int __nonos_sock_bits(struct nonos_ofd *o, unsigned bits)
 {
 	int rev = 0;
@@ -469,7 +469,7 @@ static long do_accept(int fd, struct sockaddr *sa, socklen_t *len, int flags)
 	c->local_port = o->local_port;
 	UNLOCK(o->state_lock);
 	c->flags = O_RDWR | (flags & SOCK_NONBLOCK ? O_NONBLOCK : 0);
-	/* The service does not report the peer's address. */
+	/* The service does not report the address of the peer. */
 	if (sa && len) {
 		unsigned char zero[4] = {0};
 		put_in(sa, len, zero, 0);
@@ -488,8 +488,8 @@ static long do_connect(int fd, const struct sockaddr *sa, socklen_t len)
 	uint16_t port;
 	struct nonos_ofd *o = sock_get(fd, &err);
 	if (!o) return err;
-	/* Held through the connect, a blocking one's handshake included: only
-	 * another change to this socket's state waits on it. */
+	/* Held through the connect, the handshake of a blocking one included: only
+	 * another change to this socket state waits on it. */
 	LOCK(o->state_lock);
 	if ((err = get_in(sa, len, ip, &port))) goto out;
 	if (o->sock_type == SOCK_STREAM && (st(o) & ST_CONNECTED)) { err = -EISCONN; goto out; }
@@ -502,7 +502,7 @@ static long do_connect(int fd, const struct sockaddr *sa, socklen_t len)
 	 * not to 127.0.0.0/8: net.ip refuses loopback, which CONNECT answers
 	 * at once and CONNECT_NB never does (the connect would stay in
 	 * progress for ever). A local connect has no network to wait on, so
-	 * asking CONNECT keeps the service's answer, whatever it is. */
+	 * asking CONNECT keeps the answer of the service, whatever it is. */
 	int background = o->sock_type == SOCK_STREAM && (ofd_flags(o) & O_NONBLOCK) && ip[0] != 127;
 	uint16_t op = background ? OP_CONNECT_NB : OP_CONNECT;
 	err = sk_result(op, sk_call(op, b, sizeof b, 0, 0));
@@ -593,7 +593,7 @@ hidden long __nonos_sock_send(struct nonos_ofd *o, const void *buf, size_t len, 
 	return done;
 }
 
-/* What the service's RECV gives: a stream's next bytes, or one datagram
+/* What the RECV of the service gives: the next bytes of a stream, or one datagram
  * whole, with the UDP source header ahead of it (dgram_recv). */
 static long raw_recv(struct nonos_ofd *o, void *buf, size_t len, int flags)
 {
@@ -622,8 +622,8 @@ static long raw_recv(struct nonos_ofd *o, void *buf, size_t len, int flags)
 			/* An empty success and NO_TRANSPORT both mean nothing has
 			 * arrived yet; RECV does not tell a slow peer from one that has
 			 * closed. POLL does, where net.tcp serves it (net.core, the
-			 * standard image): FINISHED, bit 2, is the peer's FIN with
-			 * nothing left to read, the stream's end of file. Where POLL
+			 * standard image): FINISHED, bit 2, is the FIN of the peer with
+			 * nothing left to read, the stream end of file. Where POLL
 			 * fails (the legacy split stack has no op 10) nothing is
 			 * inferred, neither end of file nor a reset: the read waits,
 			 * or ends by SO_RCVTIMEO or O_NONBLOCK. */
@@ -642,14 +642,14 @@ static long raw_recv(struct nonos_ofd *o, void *buf, size_t len, int flags)
 	}
 }
 
-/* The UDP service puts each datagram's sender ahead of it: four bytes of
+/* The UDP service puts the sender of each datagram ahead of it: four bytes of
  * IPv4 and two of port, little endian (capsule_net_udp recv/deliver.rs,
  * capsule_net_core udp/recv.rs). */
 #define UDP_SOURCE 6
 
 /* One datagram: its payload cut to len, as UDP cuts it (the rest is gone,
- * never the next read's), its sender in ip and port, and its whole length
- * in *full. A connected socket takes its peer's datagrams only, as
+ those of * never the next read), its sender in ip and port, and its whole length
+ * in *full. A connected socket takes its peer datagrams only, as
  * connect(2) makes a UDP socket do; any other is dropped. */
 static long dgram_recv(struct nonos_ofd *o, void *buf, size_t len, int flags,
                        unsigned char ip[4], uint16_t *port, size_t *full)
@@ -678,8 +678,8 @@ static long dgram_recv(struct nonos_ofd *o, void *buf, size_t len, int flags,
 }
 
 /* recv(2) on a net.sockets descriptor: the sender, for a datagram, in ip
- * and port (left alone for a stream), and in *full a datagram's whole
- * length (a stream's: what was read). */
+ * and port (left alone for a stream), and in *full a datagram whole
+ * length those of (a stream: what was read). */
 static long sock_recv_from(struct nonos_ofd *o, void *buf, size_t len, int flags,
                            unsigned char ip[4], uint16_t *port, size_t *full)
 {
@@ -908,7 +908,7 @@ static int is_dgram(int fd)
 	return dgram;
 }
 
-/* sendmsg: a stream's iovecs in order; a datagram's gathered into one
+/* sendmsg: the iovecs of a stream in order; a datagram gathered into one
  * datagram, to msg_name if given, as UDP sends a message whole. */
 static long do_sendmsg(int fd, const struct msghdr *m, int flags)
 {

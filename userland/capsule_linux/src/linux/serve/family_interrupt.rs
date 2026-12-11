@@ -33,7 +33,7 @@ impl Family {
             let _ = mk_foreign_reply(tid, 0);
             return;
         };
-        /* No call is being answered: a handler returns to the thread's own rax. */
+        /* No call is being answered: a handler returns to the rax of the thread. */
         if !super::deliver::deliver_on(g, tid, regs) {
             let _ = mk_foreign_reply(tid, 0);
         }

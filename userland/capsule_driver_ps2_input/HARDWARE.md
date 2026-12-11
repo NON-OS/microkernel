@@ -9,7 +9,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
 the bring-up sequence against a model, and the bounded retry; these do not.
 
 - On a machine without the device: the broker log shows no claim for it and the
-  capsule exits at once with `EXIT_ABSENT` (2); the capsule's own `no controller
+  capsule exits at once with `EXIT_ABSENT` (2); the capsule `no controller
   present, not started` line needs the Debug capability, which this manifest
   does not grant, so the kernel prints `[EXIT] <service> status 2: no device
   present, not started` for it (`src/process/exit/end_note.rs`).

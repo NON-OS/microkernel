@@ -22,7 +22,7 @@ use super::super::metrics::{cap_h, metrics, px};
 
 const QROW_H: i32 = 46;
 
-/// One "Up next" row's height at the display scale.
+/// One "Up next" row height at the display scale.
 pub fn qrow_h() -> i32 {
     px(QROW_H)
 }
@@ -84,7 +84,7 @@ pub fn speaker_rect(r: Rect) -> Rect {
     Rect::new(b.x, vol_rect(r).cy() - px(11), px(22), px(22))
 }
 
-// The queue's heading. It names the one list the rail shows; the player has
+// The heading of the queue. It names the one list the rail shows; the player has
 // no lyrics or recommendations to switch to, so it is a label, not tabs.
 pub fn head_rect(r: Rect) -> Rect {
     let b = body(r);
@@ -107,7 +107,7 @@ pub fn queue_at(r: Rect, x: i32, y: i32) -> Option<usize> {
     (0..queue_visible(r)).find(|&i| queue_row(r, i).contains(x, y))
 }
 
-/// The track a click on the queue means: the one the row shows, the queue's
+/// The track a click on the queue means: the one the row shows, the queue
 /// `items()[row]`, as the painter draws it. The row number alone is that
 /// track only while the queue is in library order, so under shuffle a click
 /// played another.

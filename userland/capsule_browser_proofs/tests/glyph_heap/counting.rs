@@ -53,7 +53,7 @@ unsafe impl GlobalAlloc for Counting {
     }
 }
 
-/* What a measured call did to this thread's heap: the most bytes it held
+/* What a measured call did to the heap of this thread: the most bytes it held
 live above its start, the bytes still held when it returned, and how many
 allocations it made. */
 pub struct Heap {

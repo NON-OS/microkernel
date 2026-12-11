@@ -50,7 +50,7 @@ fn the_label_is_the_one_the_wifi_client_seals_under() {
     assert!(key.contains("const LABEL: &[u8] = b\"wifi/saved-networks\";"), "the client's label moved");
 }
 
-/// Each held namespace is BLAKE3 of its capsule's manifest namespace, the
+/// Each held namespace is BLAKE3 of the manifest namespace of its capsule, the
 /// hash spawn records; a rename in a Capsule.mk must move it.
 #[test]
 fn the_held_namespaces_are_the_three_manifests() {

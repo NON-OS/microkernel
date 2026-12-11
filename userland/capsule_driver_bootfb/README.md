@@ -9,7 +9,7 @@ driver are on a separate branch. `Capsule.mk` carries
 ## Role
 
 The boot framebuffer as a display driver of its own (PLAN G 5): the linear
-framebuffer firmware left (UEFI GOP on x86, a device tree's
+framebuffer firmware left (UEFI GOP on x86, a device tree
 `simple-framebuffer` on aarch64) served on the display wire at its one
 mode, so the compositor holds no device memory at all. It is served
 through `nonos_gfx_serve`; `Capsule.mk` names it (service 4572, reply
@@ -19,11 +19,11 @@ in host memory.
 
 ## Microkernel contract
 
-The promoted capsule declares `CAPSULE_REQUIRED_CAPS` with section 12's
+The promoted capsule declares `CAPSULE_REQUIRED_CAPS` with section 12
 VRAM display mask (0x39018), no Dma (nothing reads guest memory but the
 CPU), never Irq, Network or InputSource. It uses brokered `MkDeviceList` to
-find the boot framebuffer's record, `MkDeviceClaim`, and `MkMmioMap` with
-`MK_MMIO_MAP_WC` for the framebuffer's range.
+find the record of the boot framebuffer, `MkDeviceClaim`, and `MkMmioMap` with
+`MK_MMIO_MAP_WC` for the range of the framebuffer.
 
 ## Interface contract
 
@@ -43,7 +43,7 @@ Pixels pass through; nothing is read back or persisted.
 ## Runtime lifecycle
 
 Planned: claim the framebuffer record, map it write-combined, serve the
-wire; on exit the kernel's own present path takes the framebuffer back.
+wire; on exit the present path of the kernel takes the framebuffer back.
 
 ## Failure model
 
@@ -52,7 +52,7 @@ small for its mode, or a stride shorter than a line is refused at
 mapping: the compositor keeps its GOP path. FLUSH rectangles outside the
 mode are refused by the server before any copy.
 
-A GPU driver taking the scanout: the kernel ends bootfb's
+A GPU driver taking the scanout: the kernel ends bootfb
 claim and points its mapping at a zeroed sink page, without a fault. bootfb
 asks `mk_boot_framebuffer` on every wake (at least every 500 ms) and before
 every frame; any answer but its 24 bytes means the scanout is gone for the
@@ -67,14 +67,14 @@ boot) is one line and an exit (`start.rs`).
 
 `Fb::new` (the checked mapping), `Fb::copy_in`, `describe::{caps, mode,
 state}`, and `BootFb`, the `nonos_gfx_serve::Display` the capsule serves.
-`bring_up::bring_up` runs the kernel's order on the boot framebuffer's record
-(lead L31: firmware bus 5 device 0x0001, or on aarch64 C's device-tree
+`bring_up::bring_up` runs the order of the kernel on the boot framebuffer record
+(lead L31: firmware bus 5 device 0x0001, or on aarch64 C device-tree
 simple-framebuffer node, bus 4 device 4 with aux 0; class display 0x0030, one prefetchable
-MMIO bar from the first pixel's page to the last row's end, aux the first
-pixel's offset): `driver.bootfb0` announced, the claim, `mk_boot_framebuffer`'s
+MMIO bar from the page of the first pixel to the end of the last row, aux the first
+pixel offset): `driver.bootfb0` announced, the claim, `mk_boot_framebuffer`
 24-byte mode (`geometry::decode`), bar 0 mapped; any failure releases the
 claim. Three-byte pixels are refused with one line. It runs over the
-`firmware::Firmware` trait; the binary's is `libc_firmware::Libc`
+`firmware::Firmware` trait; the binary is `libc_firmware::Libc`
 (`mk_service_register` of `driver.bootfb0` on port 4572, `mk_device_claim`,
 `mk_boot_framebuffer`, `mk_mmio_map` of bar 0 write-combined), found by
 `discover::find` and served by `serve::run`.
@@ -96,7 +96,7 @@ capsule holds its claim.
 
 ## Operating rules
 
-No mode setting: the firmware's mode is the only one. Every copy is
+No mode setting: the mode of the firmware is the only one. Every copy is
 fenced before FLUSH answers.
 
 ## Release target
@@ -106,13 +106,13 @@ Every lane where no other display driver answers shows
 
 ## Release evidence
 
-`bootfb_proofs` passing; the project's boot on a GOP-only machine.
+`bootfb_proofs` passing; the boot of the project on a GOP-only machine.
 
 ## Release checklist
 
 - [x] Capsule crate (binary `driver_bootfb`).
 - [x] `Capsule.mk`, marked not in the image.
-- The kernel's boot framebuffer record, `MkBootFramebuffer` and the L79
+- The boot framebuffer record of the kernel, `MkBootFramebuffer` and the L79
   hand-off on main (a separate branch today).
 - Feature, mirror, scope row (a firmware-bus match), inventory and spawn
   entries, once they are.

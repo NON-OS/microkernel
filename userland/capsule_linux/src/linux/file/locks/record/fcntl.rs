@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* fcntl's record locks: F_GETLK, F_SETLK and F_SETLKW, and the OFD forms. */
+/* the record locks of fcntl: F_GETLK, F_SETLK and F_SETLKW, and the OFD forms. */
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;

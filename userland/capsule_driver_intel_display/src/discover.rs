@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Intel graphics function, if the device list has one this driver's
+//! The Intel graphics function, if the device list has one this driver
 //! id tables cover: display class, vendor 8086, BAR0 (GTTMMADR: registers
-//! and the GGTT) and BAR2 (GMADR, the aperture firmware's picture is read
+//! and the GGTT) and BAR2 (GMADR, the picture of the aperture firmware is read
 //! through) both memory BARs.
 
 use nonos_intel_display::ids::{family, Family};
 use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
-/// The broker's display class, and PCI's base class for display.
+/// The broker display class, and the base class of PCI for display.
 const CLASS_DISPLAY: u32 = 0x0030;
 const PCI_CLASS_DISPLAY: u8 = 0x03;
 const MAX_DEVICES: usize = 128;

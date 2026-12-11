@@ -16,7 +16,7 @@
 
 //! A thread killed from another CPU while a switch enters it stays dead
 //! (L77c): every entry path stores Running through the guarded store, and
-//! asks it before it loads the thread's stack or tables; the paths that
+//! asks it before it loads the thread stack or tables; the paths that
 //! entered nothing put it back Ready the same way.
 
 pub(super) const ENTERED: &str = include_str!("../../../../src/process/core/entered.rs");

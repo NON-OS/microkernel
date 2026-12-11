@@ -40,8 +40,8 @@ pub struct Addr {
 pub enum Link {
     /// Connected; the listener has one more connection to accept.
     Done,
-    /// Nothing listens there: Linux's loopback answers with a reset.
+    /// Nothing listens there: The loopback answers of Linux with a reset.
     Refused,
-    /// The listener's queue is full.
+    /// The queue of the listener is full.
     Full,
 }

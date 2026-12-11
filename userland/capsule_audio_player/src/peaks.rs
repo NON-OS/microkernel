@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A track's waveform built as it decodes, in memory that does not grow with
+//! The waveform of a track built as it decodes, in memory that does not grow with
 //! the track.
 //!
-//! The waveform used to be drawn from the whole track's PCM held at once:
-//! about 42 MB for four minutes of stereo at 44.1 kHz, more than the player's
+//! The waveform used to be drawn from the PCM of the whole track held at once:
+//! about 42 MB for four minutes of stereo at 44.1 kHz, more than the player
 //! heap, so an ordinary song ran it out of memory. Only the loudest sample of
 //! each stretch is kept here instead. When the stretches fill `MAX_PEAKS`,
 //! neighbours merge and each stretch doubles, so a track of any length holds
@@ -28,7 +28,7 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-/// The most stretch peaks held at once, whatever the track's length.
+/// The most stretch peaks held at once, whatever the length of the track.
 pub const MAX_PEAKS: usize = 4096;
 
 /// Samples in a stretch until the first merge.
@@ -76,7 +76,7 @@ impl Peaks {
         self.peaks.len()
     }
 
-    /// The waveform's `n_buckets` bars, each the loudest stretch under it,
+    /// The waveform `n_buckets` bars, each the loudest stretch under it,
     /// scaled so the loudest bar is 255. Silence, or no samples, is all zero.
     pub fn finish(mut self, n_buckets: usize) -> Vec<u8> {
         if self.fill > 0 {

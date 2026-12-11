@@ -25,7 +25,7 @@
 
 use nonos_libc::mk_syscall_raw;
 
-/// MkThreadGroup: a thread's process, or a process's own pid.
+/// MkThreadGroup: a thread process, or the pid of a process.
 const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 /// The process `sender` runs in. A pid the kernel no longer names (the

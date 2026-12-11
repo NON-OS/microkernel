@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A publisher transaction as it is signed. The calldata is the wallet's
+ * A publisher transaction as it is signed. The calldata is the wallet
  * own encode, built once when the send is made and never taken from
- * settle (D5): settle's quote gives only `to`, the nonce and the gas
+ * settle (D5): the quote of the settle gives only `to`, the nonce and the gas
  * terms, held first to the intent by quote_refusal. The review (page.rs)
  * is read back from this same calldata.
  */

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The active keyboard layout, kept as the PS/2 driver keeps it: the policy
-//! store's choice, cycled at runtime with Ctrl+Alt+Space. Nothing downstream
+//! the choice of store, cycled at runtime with Ctrl+Alt+Space. Nothing downstream
 //! resolves shift or layout (apps insert the event code as the final
 //! character), so the driver owns this state. A change in the store
 //! replaces it; a cycle lasts until the next one.

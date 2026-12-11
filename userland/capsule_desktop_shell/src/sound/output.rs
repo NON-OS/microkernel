@@ -30,15 +30,15 @@ use super::volume::REQUEST_ID;
 // call timeout (capsule_audio sink/client.rs) to say it is not answering.
 const OUTPUT_TIMEOUT_MS: u64 = 1100;
 
-// The service's output code once it is settled; NOT_LEARNT until then. A
-// machine's sound hardware does not change while it runs, so the answer is
+// The output code of the service once it is settled; NOT_LEARNT until then. A
+// the sound hardware of the machine does not change while it runs, so the answer is
 // asked for once and not on every key press, which keeps a held key from
 // waiting on the driver. "Not answering" is not settled: the driver may be
 // still bringing the controller up.
 const NOT_LEARNT: u32 = u32::MAX;
 static OUTPUT: AtomicU32 = AtomicU32::new(NOT_LEARNT);
 
-/// The service's output code, asked once it is settled; None when the service
+/// The output code of the service, asked once it is settled; None when the service
 /// did not say, in which case the level is shown as set.
 pub(super) fn output(port: u32) -> Option<u32> {
     let known = OUTPUT.load(Ordering::Relaxed);

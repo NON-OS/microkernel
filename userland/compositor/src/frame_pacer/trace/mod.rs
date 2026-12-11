@@ -16,7 +16,7 @@
 
 //! Per-stage frame timing. `record`,
 //! `calib` and `line` are pure and shared with the host harness; `clock`
-//! and `tracer` are the capsule's.
+//! and `tracer` are those of the capsule.
 
 pub mod calib;
 pub mod clock;

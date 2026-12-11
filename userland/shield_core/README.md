@@ -11,16 +11,16 @@ What differs from the phones:
 | `net::tor`: an embedded Tor (arti, tokio, rustls) | `net::tor` keeps the same interface and carries each stream over the network NONOS has chosen, Nym or Tor, through `nonos_route_link`, with TLS 1.3 from `nonos_tls`. Direct is refused, never fallen back to |
 | `.onion` landers | the same five `.onion` landers the phones use, primary first, which nonos_route_link sends through net.anon whatever the default network |
 | uniffi bindings | none: the capsule calls the Rust API |
-| Sepolia reads from publicnode first | Tenderly's gateway first, then ethpandaops, then publicnode: the STARK project found publicnode returns partial logs. A history short of `nextLeafIndex()` is refused on any server, as before |
-| `ffi::proxy` (the phone's SOCKS probe), `net::socks5`, `net::endpoint`, `net::policy` and their test | removed: there is no proxy to probe |
-| a spend proves with no progress reported | `prove_spend` passes `nox_prover`'s own progress callback to the cancel token, and `CancelToken::progress` gives the last phase finished and the fraction done, for the wallet's bar. The prover is unchanged |
+| Sepolia reads from publicnode first | the gateway of Tenderly first, then ethpandaops, then publicnode: the STARK project found publicnode returns partial logs. A history short of `nextLeafIndex()` is refused on any server, as before |
+| `ffi::proxy` (the phone SOCKS probe), `net::socks5`, `net::endpoint`, `net::policy` and their test | removed: there is no proxy to probe |
+| a spend proves with no progress reported | `prove_spend` passes `nox_prover` progress callback to the cancel token, and `CancelToken::progress` gives the last phase finished and the fraction done, for the bar of the wallet. The prover is unchanged |
 
 The prover is STARKs' `nox_prover`, unchanged, with `parallel` and
 `not_before`, at the commit the flake pins.
 
 ## Tests
 
-    cargo test --release                       # shield-core's unit and integration tests
+    cargo test --release                       # shield-core unit and integration tests
     PROD_VECTORS=<starks>/spec/wallet-vectors-not-before PROD_VECTORS_OUT=<dir> \
       cargo test --release --test prod_vectors -- --ignored
 

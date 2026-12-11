@@ -32,8 +32,8 @@ pub struct Stream {
     pub circuit: u32,
     /// The pid that opened it, or `owned::FRONT` for the SOCKS front.
     pub owner: u32,
-    /// For an install's stream, the pid of the SOCKS caller it was opened
-    /// for, so that caller's other streams take other circuits
+    /// For the stream of an install, the pid of the SOCKS caller it was opened
+    /// for, so the other streams of that caller take other circuits
     /// (manager/spread_rule.rs); 0 for any other stream.
     pub caller: u32,
     /// Which circuits it may ride (circuit/isolation.rs). Set by whoever

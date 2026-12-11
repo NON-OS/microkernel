@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Version 2: each file's bytes start on a page, one digest a page sits in
+//! Version 2: the bytes of each file start on a page, one digest a page sits in
 //! the head (so the trailer over the head binds it), and a page is served
 //! only as its digest. Version 1 packs still read.
 
@@ -25,7 +25,7 @@ use nonos_linux_pack::{
     build, build_version, Index, Kind, Pack, Refused, Source, HEADER_LEN, PAGE,
 };
 
-/// 3.5 pages, each page's bytes different from every other's.
+/// 3.5 pages, the bytes of each page different from those of every other.
 fn big() -> Vec<u8> {
     (0..PAGE * 7 / 2).map(|i| (i / PAGE * 31 + i % 251) as u8).collect()
 }
@@ -142,7 +142,7 @@ fn reordered_or_borrowed_pages_are_refused() {
     borrowed[to.start..to.start + n].copy_from_slice(&bytes[from.start..from.start + n]);
     let s = Pack::parse(&borrowed).unwrap();
     assert!(served(&s, b"usr/lib/libbig.so")[1].is_err());
-    // The same bytes at the same place in a twin are that twin's: a page is
+    // The same bytes at the same place in a twin are that those of twin: a page is
     // bound to its file and number by its slot in the table.
     assert_eq!(served(&p, b"usr/lib/libtwin.so"), served(&p, b"usr/lib/libbig.so"));
     assert_ne!(e.pages, twin.pages);

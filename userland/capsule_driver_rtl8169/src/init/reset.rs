@@ -23,7 +23,7 @@ use crate::regs::Regs;
 /// Linux rtl_hw_reset polls 100 times 100 us apart for CmdReset to clear.
 const RESET_MS: u64 = 10;
 
-/// The bring-up's reset: `part`, with a part that never comes out of it
+/// The reset of the bring-up: `part`, with a part that never comes out of it
 /// named on the console.
 pub fn run(regs: &Regs, ver: MacVersion) -> Result<(), &'static str> {
     let done = part(regs, ver);

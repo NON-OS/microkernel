@@ -16,8 +16,8 @@
 
 //! The address this station would transmit under, drawn fresh every boot as
 //! the RTL8821CE driver draws its own. Every access point logs the source of
-//! the frames a join sends, so neither the card's factory address (which the
-//! driver never reads) nor a fixed one is used for a join. The kernel's
+//! the frames a join sends, so neither the factory address of the card (which the
+//! driver never reads) nor a fixed one is used for a join. The kernel
 //! randomness (`CryptoRandom`, which every capsule may call) is the only
 //! source; `nonos_mac` makes the bytes a locally administered unicast address.
 
@@ -35,7 +35,7 @@ pub fn draw() -> Option<[u8; MAC_LEN]> {
     Some(mac)
 }
 
-/// Draw this boot's address key, from which each network gets its own
+/// Draw the address of this boot key, from which each network gets its own
 /// address, or `None` when the kernel gave no randomness.
 pub fn draw_key() -> Option<[u8; KEY_LEN]> {
     let mut key = [0u8; KEY_LEN];

@@ -4,7 +4,7 @@ Host tests for the aarch64 speculation decision, mounted by `#[path]` from
 `src/arch/aarch64/security/spectre/`:
 
 - `decide.rs` and `history.rs`: the plan for one CPU from its ID registers
-  (CSV2, CSV3, SSBS, ECBHB, CLRBHB, E0PD), its MIDR and the firmware's
+  (CSV2, CSV3, SSBS, ECBHB, CLRBHB, E0PD), its MIDR and the firmware
   SMCCC_ARCH_FEATURES answers. Walked over every combination of the fields
   at each value the decision tells apart, ten core classes and all 27
   firmware answers: ID registers outrank firmware, firmware outranks the

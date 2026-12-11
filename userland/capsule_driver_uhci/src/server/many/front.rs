@@ -19,7 +19,7 @@ use super::hc::Hc;
 use crate::devices::table::DEVS;
 use nonos_usb_virt::Virt;
 
-/// Controllers served at most: an ICH's six UHCI, with room.
+/// Controllers served at most: the six UHCI of an ICH, with room.
 pub const MAX_HC: usize = 8;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -38,7 +38,7 @@ pub struct Front<H: Hc> {
     pub virt: Virt,
     /// The client that enabled each slot, its only user (owners.rs).
     pub owner: [u32; DEVS],
-    /// Whether a client lives: the kernel's word (mk_pid_alive) once
+    /// Whether a client lives: the word of the kernel (mk_pid_alive) once
     /// setup gives it; until then every client does.
     pub alive: fn(u32) -> bool,
 }

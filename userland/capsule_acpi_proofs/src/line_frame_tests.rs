@@ -2,7 +2,7 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Every capsule line ends in its own newline and fits the kernel's 256
+//! Every capsule line ends in its own newline and fits the kernel 256
 //! bytes a call: on 28 October the q35 boot showed `[ACPI] dev` and `prt`
 //! lines run together, since the kernel passes capsule bytes through.
 

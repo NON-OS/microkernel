@@ -19,7 +19,7 @@
  *
  * uname, /proc, /sys and sysinfo all answer from these values and from
  * nothing else. Each is what NONOS declares to a Linux family, never a fact
- * of the machine underneath: the host's CPU model, memory size, boot id or
+ * of the machine underneath: the CPU model of the host, memory size, boot id or
  * name never reach a guest, so no two families can tell they share a host.
  */
 

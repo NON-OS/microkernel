@@ -38,18 +38,18 @@ pub struct Dom {
     /// copied here because that is what a script can reach.
     pub rects: Vec<[i32; 4]>,
     /// The viewport the document is laid out in, width and height, which a
-    /// script's matchMedia is judged against as the page's own @media is.
+    /// script matchMedia is judged against as the page @media is.
     pub viewport: (u32, u32),
     /// How far the page is scrolled down, which a script reads as
-    /// window.scrollY and takes off getBoundingClientRect's top.
+    /// window.scrollY and takes off the top of getBoundingClientRect.
     pub scroll_y: u32,
-    /// How tall the page was at its last layout, which a script's own
+    /// How tall the page was at its last layout, which a script
     /// scroll is held within.
     pub content_h: u32,
     /// The cascade result of each node at the last layout, which a
-    /// script's getComputedStyle reads (style_facts).
+    /// the getComputedStyle of the script reads (style_facts).
     pub facts: Vec<super::style_facts::Facts>,
-    /// The reader's session history as history.length reads it: how
+    /// The session history of the reader as history.length reads it: how
     /// many entries it holds and which is shown (State::note_history).
     pub history: (u32, u32),
     /// What the parser left out, as `limits::TRUNC_*` bits: nodes past the
@@ -87,7 +87,7 @@ impl Dom {
 
 impl Dom {
     /// Whether the parser left part of the page out: nodes past the node
-    /// cap, or attributes past a tag's or the document's limit, which loses
+    /// cap, or attributes past a tag or the limit of the document, which loses
     /// links, sources and classes. Nesting flattened past the depth cap is
     /// not counted: every node is still there, only placed beside rather
     /// than inside.

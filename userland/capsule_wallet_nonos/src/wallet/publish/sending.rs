@@ -32,13 +32,13 @@ pub struct Sending {
     pub step: IntentStep,
     pub queue: Vec<Publisher>,
     pub next_ms: u64,
-    /// Sign was pressed, armed; the chain's pending nonce is read first.
+    /// Sign was pressed, armed; the pending nonce of the chain is read first.
     pub pressed: bool,
     /// What the keyring signed, broadcast next.
     pub raw: Option<Vec<u8>>,
     /// The quote it was signed at and its own hash, for a broadcast unsure.
     pub signed: Option<(Quote, [u8; 32])>,
-    /// BROADCAST's answer when it names another hash: shown, never followed.
+    /// The answer of BROADCAST when it names another hash: shown, never followed.
     pub echo: Option<[u8; 32]>,
 }
 
@@ -55,9 +55,9 @@ pub enum Asked {
     Intent,
     Gas,
     Broadcast,
-    /// The sent call's own view, read until it lands.
+    /// The view of the sent call, read until it lands.
     Landed,
-    /// One of the views that grey the Bond's rows.
+    /// One of the views that grey the rows of the Bond.
     View(u16),
 }
 

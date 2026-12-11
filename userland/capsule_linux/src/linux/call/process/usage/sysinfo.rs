@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* sysinfo: the family's uptime, load, memory and threads. */
+/* sysinfo: the family uptime, load, memory and threads. */
 
 use crate::linux::abi::errno;
 use crate::linux::file::{self, declared};
@@ -35,11 +35,11 @@ pub fn sysinfo(guest: &Guest, out: u64) -> u64 {
     let mut put = |at: usize, v: u64| b[at..at + 8].copy_from_slice(&v.to_le_bytes());
     put(0, family_ms() / 1000); /* uptime */
     for (i, avg) in loads.iter().enumerate() {
-        put(8 + i * 8, avg << 5); /* loads, from Linux's 11 bits to sysinfo's 16 */
+        put(8 + i * 8, avg << 5); /* loads, from the 11 bits of Linux to sysinfo 16 */
     }
     let cached = file::cache_bytes();
     /*
-     * A tier is told the machine's memory (file::machine); others their own.
+     * A tier is told the memory of the machine (file::machine); others their own.
      */
     let (total, free) = file::machine::memory().unwrap_or((
         declared::MEMORY,
@@ -50,7 +50,7 @@ pub fn sysinfo(guest: &Guest, out: u64) -> u64 {
      */
     put(32, total);
     put(40, free);
-    put(48, cached); /* sharedram, the family's copies of tmpfs files */
+    put(48, cached); /* sharedram, the family copies of tmpfs files */
     b[80..82].copy_from_slice(&(threads.min(u16::MAX as usize) as u16).to_le_bytes()); /* procs */
     b[104..108].copy_from_slice(&1u32.to_le_bytes()); /* mem_unit */
     match guest.write(out, &b) {

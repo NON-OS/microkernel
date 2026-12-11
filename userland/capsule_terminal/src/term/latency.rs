@@ -42,7 +42,7 @@ impl Latency {
         Latency { ms: [0; KEEP], n: 0, next: 0 }
     }
 
-    /// Keep one key's time; past `KEEP` the oldest gives way.
+    /// Keep the time of one key; past `KEEP` the oldest gives way.
     pub fn push(&mut self, ms: u32) {
         self.ms[self.next] = ms;
         self.next = (self.next + 1) % KEEP;

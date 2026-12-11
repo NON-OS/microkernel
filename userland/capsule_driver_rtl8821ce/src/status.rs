@@ -19,8 +19,8 @@
 //! whether the wifi chip was found, powered and answering.
 //!
 //! Two levels. The bring-up markers use [`line`] and always print, since a first
-//! boot on new hardware needs them. The chatty per-request progress (each scan's
-//! counters, each join's handshake trace) uses [`debug`], which is compiled to a
+//! boot on new hardware needs them. The chatty per-request progress (each scan
+//! counters, the handshake trace of each join) uses [`debug`], which is compiled to a
 //! no-op while `DEBUG` is false, so a working desktop stays clean. The debug calls
 //! are left in the code: flip `DEBUG` to bring the trace back for the next
 //! hardware bring-up.

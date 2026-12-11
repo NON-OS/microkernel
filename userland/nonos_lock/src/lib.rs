@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lock screen's passphrase, as the keyring keeps it: never the
+//! The passphrase of the lock screen, as the keyring keeps it: never the
 //! passphrase, only an Argon2id tag of it under a random salt, with the
 //! count of wrong entries since the last right one.
 
@@ -22,7 +22,7 @@
 
 extern crate alloc;
 
-/* The kernel's Argon2 names its wipe by this path. */
+/* The Argon2 of the kernel names its wipe by this path. */
 mod crypto {
     pub mod constant_time {
         pub use crate::wipe::secure_zero;

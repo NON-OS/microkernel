@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! capsule_driver_virtio_blk's ops, header, endpoint and errnos.
+//! capsule_driver_virtio_blk ops, header, endpoint and errnos.
 
 #[path = "../../../capsule_driver_virtio_blk/src/protocol/endpoint.rs"]
 pub mod endpoint;

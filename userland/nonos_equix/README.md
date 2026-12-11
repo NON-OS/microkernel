@@ -1,7 +1,7 @@
 # nonos_equix
 
 `nonos_equix` is HashX and Equi-X, the client puzzle an onion service can ask
-for before it answers an introduction (Tor proposal 327, in Tor's
+for before it answers an introduction (Tor proposal 327, in Tor
 `src/ext/equix`). `no_std`, `alloc`, no dependencies.
 
 It is a port of the reference C, interpreter only. The reference can compile
@@ -13,9 +13,9 @@ function, and a service cannot tell which one a client used.
 
 - `HashX::new(seed)` builds the hash function a seed selects, or returns
   `None` for the roughly one seed in ten thousand whose program fails the
-  reference's uniformity rules. `HashX::hash(u64) -> u64` is the reference's
+  the uniformity rules of the reference. `HashX::hash(u64) -> u64` is the reference
   eight-byte output read little endian (Tor builds HashX with `HASHX_SIZE=8`).
-- `Solver::new()` reserves the solver's 1.9 MB fallibly and returns `None` if
+- `Solver::new()` reserves the 1.9 MB of the solver fallibly and returns `None` if
   the heap cannot give it. `solve(&hashx, &mut out)` finds up to eight
   solutions in one call. `start`, `hash_some(&hashx, budget)` and `finish(&mut
   out)` do the same work in slices, which is how the capsule keeps its event
@@ -25,17 +25,17 @@ function, and a service cannot tell which one a client used.
   `HashX` that has already been built.
 - `Solution::to_bytes` and `from_bytes` handle the 16-byte wire form, with
   each index little endian.
-- `Blake2b` is unkeyed BLAKE2b with a salt, for HashX's seed expansion and
-  for the onion service's effort check.
+- `Blake2b` is unkeyed BLAKE2b with a salt, for the seed expansion of HashX and
+  for the effort check of the onion service.
 
 ## What holds it
 
-`userland/equix_proofs` checks it against the C build of Tor's own
+`userland/equix_proofs` checks it against the C build of Tor
 `src/ext/equix` (`vectors/equix_gen.c` writes `vectors/equix.expect` from it;
 tor-0.4.9.17 and the Anyone fork it was first built from give the same file). The checks are:
 
 - HashX outputs for four seeds and five inputs each, including the upstream
-  suite's published values.
+  the published values of suite.
 - The seeds the reference refuses.
 - The exact solution lists, in order, for 32 challenges.
 - Every way of breaking a solution, including the upstream proof that only

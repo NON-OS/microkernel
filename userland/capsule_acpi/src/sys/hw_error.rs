@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! MkAcpiHwError: one decoded hardware error record, counted by severity on
-//! the kernel's posture line.
+//! the posture line of the kernel.
 
 use super::acpi::{ok, tag4, Errno};
 use nonos_libc::mk_syscall_raw;

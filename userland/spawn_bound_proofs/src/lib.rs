@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's `from_vfs/load/bound.rs` and `from_vfs/error.rs`, mounted at
-//! their module paths over the kernel's own capability table, beside the
-//! verified spawn's capability arithmetic. What they reach beyond that
+//! The kernel `from_vfs/load/bound.rs` and `from_vfs/error.rs`, mounted at
+//! their module paths over the capability table of the kernel, beside the
+//! the capability arithmetic of verified spawn. What they reach beyond that
 //! stands in (`stand_in`).
 
 #![cfg(test)]

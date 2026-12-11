@@ -22,7 +22,7 @@ const MAX_FLUSH_BYTES: u32 = 16;
 /// Answers false only when the buffer still shows full after the bound: a
 /// port with no i8042 behind it floats and reads 0xFF, which looks like a
 /// full buffer forever, and that is how a machine without a controller looks
-/// (Linux's i8042_controller_check makes the same call). A refused read
+/// (The i8042_controller_check of Linux makes the same call). A refused read
 /// proves nothing either way and answers true.
 pub fn flush_output(grant_id: u64) -> bool {
     flush_keys(grant_id, &mut |_| {})

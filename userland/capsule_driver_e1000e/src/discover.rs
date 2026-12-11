@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Find the first e1000e-family Ethernet function in the broker's device
+//! Find the first e1000e-family Ethernet function in the broker device
 //! list, with its family and the BAR0 window it decodes.
 
 mod support;

@@ -15,16 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where the Folders page puts its parts: the rail of folders down the left,
-//! the chosen folder's videos and the Open button under them.
+//! the chosen folder videos and the Open button under them.
 
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::widgets::Rect;
 
 use crate::catalog::folders::LABELS;
 
-/// The rail's rows: every folder, then one per root.
+/// The rows of the rail: every folder, then one per root.
 pub const RAIL_ROWS: usize = LABELS.len() + 1;
-/// The rail's heading, above its first row.
+/// The heading of the rail, above its first row.
 pub const RAIL_TOP: u32 = 28;
 pub const RAIL_W: u32 = 190;
 
@@ -40,7 +40,7 @@ pub fn rail_row(body: Rect, i: usize) -> Rect {
     Rect { x: body.x, y: body.y + s.px(RAIL_TOP) + i as u32 * row_h, w: s.px(RAIL_W), h: row_h }
 }
 
-/// Where the chosen folder's videos are drawn.
+/// Where the videos of the chosen folder are drawn.
 pub fn folder_area(body: Rect) -> Rect {
     let (s, left) = (scale(), scale().px(RAIL_W) + scale().px(GAP));
     let (w, h) = (body.w.saturating_sub(left), body.h.saturating_sub(s.px(ACTIONS_H)));

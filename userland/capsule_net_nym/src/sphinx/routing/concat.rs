@@ -19,7 +19,7 @@ use crate::sphinx::constants::ENCRYPTED_ROUTING_INFO_SIZE;
 use alloc::vec::Vec;
 
 /// Field order is the wire order and is not ours to choose: flag, version,
-/// address, delay, then the next hop's MAC and its truncated routing info.
+/// address, delay, then the next hop MAC and its truncated routing info.
 pub fn concatenate(info: &RoutingInformation) -> Vec<u8> {
     let mut out = Vec::with_capacity(ENCRYPTED_ROUTING_INFO_SIZE);
     out.push(info.flag);

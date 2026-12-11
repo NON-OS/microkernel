@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The fixed parts of the frame: the bar at the top with the way back and
-//! the screen's number and name, and the foot with the pinned actions and
+//! the screen number and name, and the foot with the pinned actions and
 //! the status line.
 
 use nonos_app_skeleton::PaintBuffer;
@@ -45,7 +45,7 @@ pub fn bar(fb: &mut PaintBuffer, x0: u32, spec: &FrameSpec) -> Option<Rect> {
     back
 }
 
-/// The photograph's height here: the phones' full 1290:860 at the column's
+/// The height of the photograph here: the phones' full 1290:860 at the column
 /// width, or on a window too short for it, half of what lies between the
 /// bar and the foot.
 pub fn band_height(fb: &PaintBuffer, spec: &FrameSpec) -> u32 {

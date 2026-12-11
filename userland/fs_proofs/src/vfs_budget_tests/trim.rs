@@ -13,18 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A written file's room past its length given back when its writer closes
+//! The room of a written file past its length given back when its writer closes
 //! it (`capsule_vfs/src/store/fdtable/budget.rs` trim), so files written a
 //! piece at a time are held to the budget by what they hold.
 
 use super::{file, A, MIB};
 use crate::vfs_store::{Store, StoreError, DATA_BYTES_MAX};
 
-/// What capsule_linux's packs go in as: app_skeleton's vfs write_file sends
+/// The packs of What capsule_linux go in as: app_skeleton vfs write_file sends
 /// a file 60 KiB a write.
 const PIECE: usize = 60 * 1024;
 
-/// Write `bytes` to a new file of A's, PIECE a write; its handle, still
+/// Write `bytes` to a new file of those of A, PIECE a write; its handle, still
 /// open, and the bytes written before a refusal.
 fn written(s: &mut Store, path: &str, bytes: usize) -> (u32, usize) {
     let fd = file(s, path, A);

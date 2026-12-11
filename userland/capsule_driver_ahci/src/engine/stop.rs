@@ -21,11 +21,11 @@ use crate::error::{AhciError, AhciResult};
 use crate::regs::Regs;
 
 /// Stop the command list engine and FIS receive. `Err` when CR or FR did not
-/// clear in time: the HBA may then still DMA into the port's command list
+/// clear in time: the HBA may then still DMA into the port command list
 /// or FIS region, and the caller must not give that memory back.
 pub(crate) fn stop(regs: Regs, base: u32) -> AhciResult<()> {
     stop_engine(regs, base)?;
-    // SAFETY: the port's register block lies inside the mapped ABAR.
+    // SAFETY: the register block of the port lies inside the mapped ABAR.
     unsafe {
         let cmd = regs.r32(base + PORT_CMD);
         regs.w32(base + PORT_CMD, cmd & !CMD_FRE);
@@ -45,7 +45,7 @@ pub(crate) fn stop(regs: Regs, base: u32) -> AhciResult<()> {
 /// once the engine stops; FRE may be cleared only after it has (AHCI 1.3.1,
 /// 10.1.2).
 pub(super) fn stop_engine(regs: Regs, base: u32) -> AhciResult<()> {
-    // SAFETY: the port's register block lies inside the mapped ABAR.
+    // SAFETY: the register block of the port lies inside the mapped ABAR.
     unsafe {
         let cmd = regs.r32(base + PORT_CMD);
         regs.w32(base + PORT_CMD, cmd & !CMD_ST);

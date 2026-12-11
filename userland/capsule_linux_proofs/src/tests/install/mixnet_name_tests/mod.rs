@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A guest's connect by name on a mixnet socket never reaches net.dns.
+//! The connect of a guest by name on a mixnet socket never reaches net.dns.
 //!
-//! The guest's stream goes through the mixnet, but net.sockets used to
+//! The stream of the guest goes through the mixnet, but net.sockets used to
 //! resolve the name it was handed through net.dns first, in the clear, for
 //! every socket kind, so every host a guest program reached was named to
-//! the resolver and the path. The name now travels nowhere: the mixnet's
+//! the resolver and the path. The name now travels nowhere: the mixnet
 //! frames carry an address, not a name, so the connect is refused and the
 //! guest is told the network is unreachable. Held end to end here: the
-//! capsule's own encoder, net.sockets' own reader, and its decision.
+//! the encoder of capsule, net.sockets' own reader, and its decision.
 
 mod direct;
 mod helpers;

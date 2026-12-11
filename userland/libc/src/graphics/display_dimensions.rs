@@ -31,7 +31,7 @@ pub extern "C" fn nonos_display_dimensions(
     )
 }
 
-/// The panel's physical size from its EDID, as the kernel had it from the
+/// The physical size of the panel from its EDID, as the kernel had it from the
 /// bootloader: width in millimetres in the low 16 bits, height in the high
 /// 16. Writes 0 when the firmware gave no size. Returns the syscall result.
 #[no_mangle]

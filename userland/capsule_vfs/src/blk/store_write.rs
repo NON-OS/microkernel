@@ -18,7 +18,7 @@
 //!
 //! In the order it lands: any payload in the way of the grown table moves
 //! (`store_room`), the new payload goes to a free extent nothing points at,
-//! the table's other sectors follow, and sector 0 with the new count is
+//! the other sectors of the table follow, and sector 0 with the new count is
 //! last. A write cut short anywhere leaves the store as it was or as it
 //! will be, never a descriptor naming bytes that did not land.
 use alloc::vec;
@@ -33,7 +33,7 @@ use super::store_table::Table;
 use super::store_toc::{room_for, valid_name, TocEntry, NAME_LEN};
 use super::wire::SECTOR_SIZE;
 
-/// The kernel's store write takes at most this much a call.
+/// The store of the kernel write takes at most this much a call.
 pub(super) const MAX_WRITE_BYTES: usize = 8192;
 
 pub fn append(name: &str, data: &[u8]) -> Result<(), BlkError> {
@@ -100,7 +100,7 @@ pub(super) fn write_payload(next_off: u64, data: &[u8]) -> Result<(), BlkError> 
     Ok(())
 }
 
-/// The one sector of the table that holds entry `index`'s offset and digest.
+/// The one sector of the table that holds entry `index` offset and digest.
 pub(super) fn commit_entry(region: &[u8], index: usize) -> Result<(), BlkError> {
     let sector = super::store_entry::entry_sector(index);
     let at = sector * SECTOR_SIZE;
@@ -119,7 +119,7 @@ pub(super) fn commit(region: &[u8]) -> Result<(), BlkError> {
 }
 
 /// No disk the kernel drives carries NONOS. The store may still have been
-/// read, from the loader's copy, so a keep is the first to hear of it.
+/// read, from the copy of the loader, so a keep is the first to hear of it.
 const ENODEV: i64 = -19;
 /// The kernel refuses a store write on a boot that keeps nothing.
 const EACCES_RC: i64 = -13;

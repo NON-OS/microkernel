@@ -29,7 +29,7 @@ pub const MISSING: &[u8] = b"no match ";
 pub const GAP: usize = 2;
 
 /// The label, and the part of the needle that fits in `room` cells after it
-/// and the gap. The part is the needle's end, cut at a character boundary.
+/// and the gap. The part is the end of the needle, cut at a character boundary.
 pub fn head(needle: &[u8], found: bool, room: usize) -> (&'static [u8], &[u8]) {
     let label = if found { FOUND } else { MISSING };
     let left = room.saturating_sub(label.len() + GAP);

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The publisher screen's views (views.rs) through settle's READ while no
+//! The views of the publisher screen (views.rs) through settle READ while no
 //! transaction is under way: the next one asked when due, on the network
 //! now, and its answer taken, or asked again after EVERY_MS.
 

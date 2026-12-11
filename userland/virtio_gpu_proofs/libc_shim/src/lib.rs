@@ -22,7 +22,7 @@
 //! memory kept per thread for a test to read back, and a device record
 //! carries the three fields discovery matches on. `mk_yield` is what a wait
 //! gives the processor up with; a test may hang a device step on it
-//! (`on_yield`), so a model answers the ring on the driver's own thread, one
+//! (`on_yield`), so a model answers the ring on the thread of the driver, one
 //! command at a time. There is no MkExit: an included file that
 //! called it would not build.
 
@@ -43,7 +43,7 @@ pub use release::{mk_device_release, on_release, releases};
 pub use reply::{mk_ipc_reply, replies};
 pub use yield_hook::{mk_yield, off_yield, on_yield};
 
-/// The fields of the broker's device record that discovery reads.
+/// The fields of the broker device record that discovery reads.
 pub struct DeviceRecord {
     pub vendor: u16,
     pub device: u16,
@@ -52,7 +52,7 @@ pub struct DeviceRecord {
 
 pub const BUS_KIND_PCI: u8 = 1;
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

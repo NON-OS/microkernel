@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One trap answered for whichever of the family's guests made it.
+//! One trap answered for whichever of the guests of the family made it.
 
 use core::mem;
 

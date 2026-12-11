@@ -16,8 +16,8 @@
 
 /*
  * What MkCapsuleLoad, MkProcSpawn and MkCapsuleVerify accept as each
- * artifact's length, checked before a byte is copied, and the pieces the
- * copy yields the CPU between (NKA-2026-051). The kernel's own file.
+ * the length of artifact, checked before a byte is copied, and the pieces the
+ * copy yields the CPU between (NKA-2026-051). The file of the kernel.
  */
 
 #[path = "../../../../src/syscall/microkernel/capsule_load/bounds.rs"]

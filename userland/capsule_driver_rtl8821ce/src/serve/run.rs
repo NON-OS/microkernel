@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
 //! The serving loop: one request answered per pass (answer.rs), then the
-//! link's clock and a step of the background scan (after.rs).
+//! link clock and a step of the background scan (after.rs).
 
 use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
 use nonos_wifi_core::netif::{wire, MAX_RESPONSE};
@@ -40,10 +40,10 @@ pub fn run(mapped: Option<Mapped>, stage: Stage) -> ! {
     let mut rx = [0u8; wire::HDR_LEN + wire::MAX_FRAME];
     let mut tx = [0u8; MAX_RESPONSE];
     loop {
-        // Reply to the sender's pid, not a shared reply endpoint: net_core and the
+        // Reply to the pid of the sender, not a shared reply endpoint: net_core and the
         // panel both call this driver, and a fixed endpoint routes answers by a
-        // FIFO that crosses under concurrent callers, so net_core's link-status
-        // reply could land in the panel's inbox.
+        // FIFO that crosses under concurrent callers, so net_core link-status
+        // reply could land in the inbox of the panel.
         let mut sender_pid = 0u32;
         let n = mk_ipc_recv_from(
             SERVICE_INBOX,

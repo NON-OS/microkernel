@@ -17,7 +17,7 @@
 //! MkAcpiMeasured: the firmware tables the kernel measured (F-90), one
 //! record a table in the order they were measured: signature (4 bytes),
 //! instance and length (u32 big-endian each), BLAKE3 digest (32 bytes).
-//! Their digest is the attest registry's pid 0 entry, so like
+//! Their digest is the pid 0 entry of the attest registry, so like
 //! `mk_attest_entries` they need not be believed. Needs AttestRead.
 
 use crate::syscall::call_raw;

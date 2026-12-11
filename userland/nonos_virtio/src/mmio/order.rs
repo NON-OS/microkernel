@@ -21,7 +21,7 @@
 //! shareability domains and DMB; recalled). x86_64 keeps write-back stores
 //! and uncached MMIO accesses in program order (Intel SDM Vol. 3A, memory
 //! ordering), so there these are compiler barriers. The same two as
-//! nonos_libc's `dma_wmb` and `dma_rmb`, here because this crate has no
+//! nonos_libc `dma_wmb` and `dma_rmb`, here because this crate has no
 //! dependencies and is proved on the host.
 
 use core::sync::atomic::{compiler_fence, Ordering};

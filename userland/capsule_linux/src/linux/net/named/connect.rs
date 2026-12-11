@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `connect` on a Unix socket. A connect to the display's path
+//! `connect` on a Unix socket. A connect to the display path
 //! turns the descriptor into the display connection this capsule serves
-//! itself (`unix`); every other name is the family's own.
+//! itself (`unix`); every other name is the family.
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
@@ -59,7 +59,7 @@ pub fn connect(guest: &mut Guest, fd: u64, id: u32, proto: Proto, at: u64, len: 
         match proto {
             Proto::Stream if s.connected => Err(errno::EISCONN),
             Proto::Stream if s.listening => Err(errno::EINVAL),
-            /* A Unix connect completes in the caller's call, blocking or not. */
+            /* A Unix connect completes in the call of the caller, blocking or not. */
             Proto::Stream => match t.join(id, target) {
                 Link::Done => Ok(()),
                 Link::Full => Err(errno::EAGAIN),

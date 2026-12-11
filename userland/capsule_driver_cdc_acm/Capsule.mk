@@ -1,5 +1,5 @@
 # cdc_acm: the USB CDC ACM serial driver. Finds a serial line or a
-# modem's AT port on any USB host's ports, root or virtual, and serves one
+# modem AT port on any USB host ports, root or virtual, and serves one
 # client at a time its bytes, settings and line state. Its endpoint is held
 # to the terminal. It touches no hardware: every request goes through the
 # host wire.
@@ -13,7 +13,7 @@ CAPSULE_FEATURE          := nonos-capsule-driver-cdc-acm
 CAPSULE_NAMESPACE        := systems.nonos.driver.cdc_acm0
 CAPSULE_SERVICE_ENDPOINT := service:4522:driver.cdc_acm0
 CAPSULE_REPLY_ENDPOINT   := reply:4523:endpoint.4294967482
-# IPC and Memory: the line is reached through a host's wire, so no
+# IPC and Memory: the line is reached through the wire of a host, so no
 # Driver/DeviceEnum/Mmio/Irq/Dma/Pio.
 CAPSULE_REQUIRED_CAPS    := 0x18
 # Debug, granted only by a build that compiles `capsule-serial-debug`, for

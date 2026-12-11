@@ -39,7 +39,7 @@ pub struct Key<'a> {
     pub mods: u8,
 }
 
-/// A pointer press as a page reads it, in the page area's coordinates.
+/// A pointer press as a page reads it, in the coordinates of the page area.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Press {
     pub x: i32,

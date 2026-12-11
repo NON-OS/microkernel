@@ -44,10 +44,10 @@ which carries its own tests.
 
 ## Boot root and the Ed25519 move
 
-`boot_root_tests.rs` checks the kernel's P-256 verification of a boot-root
+`boot_root_tests.rs` checks the kernel P-256 verification of a boot-root
 record against one that `tools/nonos-policy-approve boot-root` signed with
-Python's `cryptography` (the fixture in `nonos-boot-measure/src/tests/fixture`).
-`ed25519_migration_tests.rs` runs the kernel's Ed25519 and the userland
+Python `cryptography` (the fixture in `nonos-boot-measure/src/tests/fixture`).
+`ed25519_migration_tests.rs` runs the kernel Ed25519 and the userland
 `nonos_ed25519` over the same inputs and requires them to agree byte for byte.
 
 ## Interoperability
@@ -65,4 +65,4 @@ cargo kani                # all-input constant-time checks (requires Kani)
 ```
 
 `nix flake check` runs the tests as `proofs-crypto_proofs`. No CI job runs
-the Kani harnesses here. See [the proofs page](../../docs/handbook/verification/proofs.md).
+the Kani harnesses here. See [the proofs page](../../docs/overview/proving-the-kernel.md).

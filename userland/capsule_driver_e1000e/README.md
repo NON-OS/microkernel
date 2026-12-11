@@ -31,7 +31,7 @@ driver.e1000e_0 -- broker MMIO + DMA rings --> 82574 / I217 / I218 / I219
   `src/constants/ids.rs`.
 - `MkDeviceClaim` claims it; `MkPciConfigWrite` turns on Memory Space with
   Bus Master off. Bus Master goes on only with both units stopped and both
-  rings naming the driver's own memory: after the reset, and on an I219 that
+  rings naming the memory of the driver: after the reset, and on an I219 that
   has run on those rings and asks for a descriptor flush, for that flush,
   off again before the reset lands. `MkPciConfigRead` reads the I219
   descriptor ring status word (0xE4) before a reset.
@@ -69,7 +69,7 @@ each boot, and bring-up fails closed without entropy. Nothing is stored.
 ## Runtime lifecycle
 
 Discover, claim with Bus Master off, map, take DMA grants, then bring the
-part up in Linux's order (quiesce, PCH PHY workarounds, global reset,
+part up in the order of Linux (quiesce, PCH PHY workarounds, global reset,
 hardware bits, address, link, rings), turn Bus Master on, enable both units
 and serve IPC until the process ends.
 
@@ -80,10 +80,10 @@ rewriting TDBAL/RDBAL drops them, so the driver fails closed: Bus Master
 does not go on for a flush, and the part is reset with Bus Master off. A
 reset that does not complete ends the attempt as `I219 descriptors pending,
 a function reset is needed`, Bus Master never on, and the device goes back.
-The kernel's K10a function level reset at claim clears those descriptors
+The K10a function level of the kernel reset at claim clears those descriptors
 wherever the function offers FLR, so the word should read clear by then.
 The flush (Linux e1000_flush_desc_rings) runs only on descriptors the
-driver's own rings gave the part: before a transmit-hang recovery's reset,
+the rings of the driver gave the part: before the reset of a transmit-hang recovery,
 and at teardown.
 
 A transmit watchdog runs on every send: frames in flight with the link up
@@ -91,14 +91,14 @@ and none completed for 5 s is a hung transmitter. The part is quiesced and
 reset with Bus Master off, both rings restart from slot 0, and the part goes
 back on the air under the same station address, Bus Master on again.
 
-Teardown is stop (the I219 ring flush on the driver's own rings, then new
+Teardown is stop (the I219 ring flush on the rings of the driver, then new
 master requests blocked and waited out, both units stopped, DMA in flight
 drained), Bus Master off (the masked Command write, which names the bits it
 changes; the plain one only ORs bits on), reset, then `MkDeviceRelease`,
 which is the real guard: it clears Bus Master with a read-back before
 freeing every grant. A
 setup that fails on a DMA grant, before any ring was programmed, stops an
-older part the same way without the flush, and stops an I219's units
+older part the same way without the flush, and stops an I219 units
 without the reset: a reset over descriptors it may still hold is the unit
 hang the flush exists for, and the next attempt resets it with Bus Master
 off as above.
@@ -146,7 +146,7 @@ line and a `link up` line, and DHCP completing through `net.core`.
 
 ## Release checklist
 
-- Signed as a separate step and added to the image's features, with net.core,
+- Signed as a separate step and added to the features of the image, with net.core,
   net.l2, the setup wizard and capsule_attack re-signed for the NIC table.
 - QEMU `-device e1000e` frame round trip.
 - One I219 boot photographed with the lines in `docs/hardware/e1000e.md`.

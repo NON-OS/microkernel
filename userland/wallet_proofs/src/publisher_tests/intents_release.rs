@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A release's registry and anchor calls from the entry: ids as
-//! marketplace_abi derives them, the registry's own listingId recomputed
-//! from publish's words, a schema 2 release refused, and one kind 1 anchor
+//! A release registry and anchor calls from the entry: ids as
+//! marketplace_abi derives them, the listingId of the registry recomputed
+//! from the words of publish, a schema 2 release refused, and one kind 1 anchor
 //! per proof_anchors word (Q5).
 
 use nonos_marketplace_abi::{listing_id, release_hash, release_id, Keccak, SettleMode};

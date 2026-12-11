@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Entries 2 and 3: what a publisher's wallet signs to bond a key and to
+//! Entries 2 and 3: what a publisher wallet signs to bond a key and to
 //! stand behind a release. The person reviews both in the wallet
 //! before it asks, as for a transaction.
 

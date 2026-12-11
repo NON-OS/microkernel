@@ -4,9 +4,9 @@
 
 `capsule_driver_piix_ide` drives the Intel PIIX3 and PIIX4 IDE controllers
 (PCI 8086:7010, 8086:7111) and the ATA disks on their two channels: the
-disk controller of QEMU's `pc` machine, VirtualBox's default (IDE, PIIX4
+disk controller of QEMU `pc` machine, the default of VirtualBox (IDE, PIIX4
 or PIIX3) and Hyper-V Generation 1. It serves each disk on the block wire
-(`NBW1`) the kernel's block layer and the installer read.
+(`NBW1`) the kernel block layer and the installer read.
 
 ```text
 kernel block layer / installer --NBW1 (unit = slot)--> driver.piix_ide0
@@ -22,13 +22,13 @@ kernel block layer / installer --NBW1 (unit = slot)--> driver.piix_ide0
   `2c + 1`). A channel in compatibility mode decodes the ISA addresses
   (0x1F0/0x3F6, 0x170/0x376); the kernel lists them in those BARs
   (`src/hardware/broker/legacy/attach.rs`), never the floppy
-  controller's ports beside 0x3F6.
+  controller ports beside 0x3F6.
 - `MkDeviceClaim`; `MkPciConfigWrite` sets Bus Master and Interrupt Disable.
-- `MkPioGrant` on BAR4 and on each listed channel's two windows: every
+- `MkPioGrant` on BAR4 and on the two windows of each listed channel: every
   register access is a kernel `in` or `out` through a grant.
 - `MkDmaMap` once, coherent and below 4 GiB: the descriptor table in the
   first page, a 64 KiB transfer buffer after it.
-- No `MkMmioMap`, no `MkIrqBind`: nIEN holds each channel's interrupt down
+- No `MkMmioMap`, no `MkIrqBind`: nIEN holds each channel interrupt down
   and the driver polls the engine and the disk.
 - `MkIpcRecv` serves `service:4288:driver.piix_ide0`; replies go to
   `endpoint.4294967355`.
@@ -37,7 +37,7 @@ kernel block layer / installer --NBW1 (unit = slot)--> driver.piix_ide0
 
 The block wire, `NBW1` (magic 0x4E425731, version 1, 20-byte header: magic,
 version, op, flags, unit, request id, payload length). The reply echoes op,
-flags, unit and id, then an `i32` status and the op's body.
+flags, unit and id, then an `i32` status and the body of the op.
 
 | Op | Value | Request | Reply body |
 |---|---|---|---|
@@ -64,17 +64,17 @@ the engine was left with table unused), -110 (the disk did not finish in
 `CoreExec`, `IPC`, `Memory`, `Driver`, `DeviceEnum`, `Dma`, `Pio`
 (`CAPSULE_REQUIRED_CAPS = 0x198019`); `Debug` optional
 (`CAPSULE_OPTIONAL_CAPS = 0x100`). No `Mmio`, `Irq` or `Network`. CoreExec
-is for the driver's own pid: its serve loop also drains its reply
+is for the pid of the driver: its serve loop also drains its reply
 endpoint, and a reply no caller took comes back there; it is dropped
 rather than answered, which would start a flood.
 
 ```text
 allowed:   the PIIX IDE claim, its port windows, one DMA grant
-forbidden: any other device, the floppy controller's ports, network, files
+forbidden: any other device, the floppy controller ports, network, files
 ```
 
-Raw sectors hold every partition on a disk, another system's files among
-them, and the store the next boot trusts. Only the kernel's own client
+Raw sectors hold every partition on a disk, another system files among
+them, and the store the next boot trusts. Only the client of the kernel
 (sender pid 0) and a sender the kernel says holds StoreWrite (the
 installer, vfs) reach the medium; the kernel is asked on every request.
 A health check stays open.
@@ -82,7 +82,7 @@ A health check stays open.
 ## Privacy and persistence
 
 The driver keeps no sector beyond the request it serves; the buffer is
-overwritten by the next. The console names each disk's model and size and
+overwritten by the next. The console names each disk model and size and
 never its serial number, which identifies the one machine.
 
 ## Runtime lifecycle
@@ -93,7 +93,7 @@ floats high means nothing is attached and the channel is left; otherwise a
 software reset with nIEN held, then up to 5 s for the devices to leave
 busy. Each slot: selected, IDENTIFY DEVICE; a slot that answers zero is
 empty, one with the packet signature (14h/EBh) is a CD or DVD drive and is
-named and left, an ATA disk's 256 words are read and checked: LBA and DMA
+named and left, the 256 words of an ATA disk are read and checked: LBA and DMA
 required, 512-byte logical sectors, the capacity from words 100..103 with
 LBA48 or 60..61 without, flush from words 82..83. A controller with no disk
 behind it is given back whole and the driver leaves.
@@ -136,25 +136,25 @@ offset  size  request header        reply header
     20        payload               i32 status, then the body
 ```
 
-All fields little endian. The driver's copy of the wire is `src/wire`, the
+All fields little endian. The driver copy of the wire is `src/wire`, the
 same items under the same names as `nonos_blk_wire`; at integration it is
 replaced by the crate.
 
 ## State ownership
 
 The capsule owns the controller, its two channels and the buffer. The
-kernel's block layer owns what is read and written, and when.
+the block layer of kernel owns what is read and written, and when.
 
 ## Operating rules
 
 - Never let a channel raise its interrupt: nIEN stays set.
 - Never write a command to a disk that is busy or holds data.
-- Read the engine's status before stopping it.
+- Read the engine status before stopping it.
 - Never log a serial number.
 
 ## Release target
 
-Disks in QEMU's `pc` machine (`-hda`, `-drive if=ide`), VirtualBox's IDE
+Disks in QEMU `pc` machine (`-hda`, `-drive if=ide`), VirtualBox IDE
 controller and Hyper-V Generation 1, read and written through the block
 layer the other disk drivers serve.
 
@@ -162,21 +162,21 @@ layer the other disk drivers serve.
 
 `piix_ide_proofs` runs the shipping source against a model of the PIIX bus
 master function and the ATA and packet drives on its channels, as ATA, the
-82371AB data sheet and QEMU's piix answer: the order of the grants, the
+82371AB data sheet and the piix answer of QEMU: the order of the grants, the
 resets with nIEN held, every slot probed, a CD drive and a disk without DMA
 left by name, a floating channel and a channel stuck busy, every refusal
 and what it gives back, reads and writes byte for byte through the engine,
 the 64 KiB cut, LBA48 above and across 2^28, the slave of the secondary,
 a slow transfer, a draining engine, a disk error mid-transfer and after it,
 a short transfer, a hung disk timed out and its channel reset, the medium
-rule, the units, every malformed request, and the kernel's listing of
-compatibility-mode channels. A boot is the project's.
+rule, the units, every malformed request, and the kernel listing of
+compatibility-mode channels. A boot is that of the project.
 
 ## Release checklist
 
 - Signed manifest and kernel mirror present (`driver_piix_ide` keys).
 - `piix_ide_proofs` passes.
-- The kernel's block layer row for `driver.piix_ide0` (the maintainers').
+- The block layer row of the kernel for `driver.piix_ide0` (the maintainers').
 - QEMU `pc` with `-hda`, VirtualBox IDE and Hyper-V Gen 1 install to and
   boot from the disk.
 

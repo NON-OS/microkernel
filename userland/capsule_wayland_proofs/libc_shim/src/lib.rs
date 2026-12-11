@@ -23,7 +23,7 @@ pub mod world;
 
 pub use world::SurfaceDescriptor;
 
-/// The router's event as libc lays it out, for its delivery decoder.
+/// The event of the router as libc lays it out, for its delivery decoder.
 pub mod types {
     #[derive(Clone, Copy, Default)]
     pub struct InputEvent {
@@ -38,7 +38,7 @@ pub mod types {
     }
 }
 
-/// The router's delivery frame, read by the real decoder.
+/// The delivery frame of the router, read by the real decoder.
 #[path = "../../../libc/src/surface_registry/delivery.rs"]
 pub mod delivery;
 
@@ -47,15 +47,15 @@ pub use delivery::{
     DELIVERY_MAGIC, DELIVERY_VERSION,
 };
 
-/// The surface registry's ARGB8888, which display_info checks for.
+/// The ARGB8888 of the surface registry, which display_info checks for.
 pub const SURFACE_FORMAT_ARGB8888: u32 = 1;
 
-/// One line of the server's debug output, kept and echoed to stderr.
+/// One line of the debug output of the server, kept and echoed to stderr.
 pub fn mk_debug(buf: *const u8, len: usize) -> i64 {
     if buf.is_null() || len == 0 {
         return -22;
     }
-    // SAFETY: every caller passes a live slice's pointer and length.
+    // SAFETY: every caller passes a live slice pointer and length.
     let line = unsafe { core::slice::from_raw_parts(buf, len) };
     world::say(line);
     len as i64
@@ -93,13 +93,13 @@ pub extern "C" fn mk_surface_release(handle: u64) -> i64 {
     world::release(handle)
 }
 
-/// The release count of surface `sid`, the caller's own. The host does not
+/// The release count of surface `sid`, the caller. The host does not
 /// wait: the compositor double releases in the same thread (desk.rs).
 pub extern "C" fn mk_surface_fence_wait(sid: u64, _seen: u32, timeout_ms: u64) -> i64 {
     world::fence_wait(sid, timeout_ms)
 }
 
-/// The next frame the host put in the inbox, as the kernel's receive gives
+/// The next frame the host put in the inbox, as the receive of the kernel gives
 /// it: its length, or -11 (EAGAIN) when none waits.
 pub extern "C" fn mk_ipc_recv_from(
     _endpoint: u64,
@@ -110,8 +110,8 @@ pub extern "C" fn mk_ipc_recv_from(
 ) -> i64 {
     let Some((sender, frame)) = world::next_frame() else { return -11 };
     let n = frame.len().min(len);
-    // SAFETY: `buf` is the caller's buffer of `len` bytes; the sender slot
-    // is the caller's u32.
+    // SAFETY: `buf` is the caller buffer of `len` bytes; the sender slot
+    // is the u32 of the caller.
     unsafe {
         core::ptr::copy_nonoverlapping(frame.as_ptr(), buf, n);
         if !sender_pid_out.is_null() {
@@ -122,8 +122,8 @@ pub extern "C" fn mk_ipc_recv_from(
 }
 
 /// The pin calls (MkPeerPin, MkPeerUnpin): the host kernel double pins by
-/// registering the guest's span as a surface, so a pin's handle is a
-/// surface's here and its fence is that surface's (world.rs).
+/// registering the span of the guest as a surface, so the handle of a pin is a
+/// surface here and its fence is that surface (world.rs).
 pub mod peer {
     use super::world::{self, SurfaceDescriptor};
 
@@ -135,7 +135,7 @@ pub mod peer {
         world::unpin(handle)
     }
 
-    /// A surface's handle is its sid here (world.rs share).
+    /// The handle of a surface is its sid here (world.rs share).
     pub fn pin_sid(handle: u64) -> u64 {
         handle
     }

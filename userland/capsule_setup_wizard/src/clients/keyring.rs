@@ -25,7 +25,7 @@ const SERVICE: &[u8] = b"keyring";
 const TIMEOUT_MS: u64 = 60_000;
 const SEQ: u32 = 1;
 
-/// Whether the keyring took `passphrase` as the lock screen's.
+/// Whether the keyring took `passphrase` as those of the lock screen.
 pub fn set(passphrase: &[u8]) -> bool {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);

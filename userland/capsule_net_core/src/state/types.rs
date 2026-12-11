@@ -26,10 +26,10 @@ pub struct NetState {
     pub dns: DnsSockets,
 }
 
-/// Every DNS server a DHCP lease can name (smoltcp's DHCP client keeps three).
+/// Every DNS server a DHCP lease can name (the DHCP client of smoltcp keeps three).
 pub const DNS_SERVERS: usize = 3;
 
-/// One DNS socket per server the lease named, in the lease's order.
+/// One DNS socket per server the lease named, in the order of the lease.
 pub type DnsSockets = [Option<SocketHandle>; DNS_SERVERS];
 
 unsafe impl Send for NetState {}

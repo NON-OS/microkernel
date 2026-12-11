@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Sockets for this capsule's own use, rather than a guest's.
+//! Sockets for the use of this capsule, rather than those of a guest.
 
 use alloc::vec::Vec;
 

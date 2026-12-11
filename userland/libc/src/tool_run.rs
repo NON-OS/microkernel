@@ -9,7 +9,7 @@
 use crate::syscall::{call_raw, N_MK_TOOL_RUN};
 
 /// Run the baked tool named `name` (for example `b"tool.tokei"`) with `argv`, a
-/// NUL-separated `name\0arg1\0...` blob (empty for none). Returns the new tool's
+/// NUL-separated `name\0arg1\0...` blob (empty for none). Returns the new tool
 /// pid, or a negative errno.
 pub fn mk_tool_run(name: &[u8], argv: &[u8]) -> i64 {
     call_raw(

@@ -1,7 +1,7 @@
 # Discovery
 
 How the wallet decides which notes in the pool are its own, and what a hostile RPC or sender can do
-about it. What is checked and what is not is in [20-security-status.md](../../../docs/20-security-status.md).
+about it. What is checked and what is not is in 20-security-status.md.
 
 ## What this owns
 
@@ -20,7 +20,7 @@ and which of its notes are spent (`ChainScan`). Nothing is asked of a server, an
 the same events, so no request says which notes are whose.
 
 The choice between reading everything, filtering and private information retrieval is written up
-in [04-discovery.md](../../../docs/04-discovery.md). What is built is reading everything.
+in 04-discovery.md. What is built is reading everything.
 
 ## What it trusts
 

@@ -51,8 +51,8 @@ pub fn bind(path: &[u8], image: &[u8]) -> Result<AppIdentity, &'static str> {
     Ok(app)
 }
 
-/// A program out of this capsule's own image. No file stands beside it and
-/// the vendor table does not name it: it runs in the project's default box.
+/// A program out of the image of this capsule. No file stands beside it and
+/// the vendor table does not name it: it runs in the default box of the project.
 pub fn bind_built_in(image: &[u8]) -> AppIdentity {
     AppIdentity::built_in(*blake3::hash(image).as_bytes())
 }
@@ -67,8 +67,8 @@ fn vouched(path: &[u8]) -> Result<Option<Vec<u8>>, &'static str> {
     let trailer =
         store_read(&key(&beside(path, b".nonos_linux_policy.zk_trailer.bin")), MAX_TRAILER)
             .map_err(|_| crate::linux::install::unbound_why(&policy))?;
-    /* Verified under the policy's own domain, so the measurement the kernel
-     * keeps is one no program's trailer gives (nonos_linux_policy::vouch). */
+    /* Verified under the domain of the policy, so the measurement the kernel
+     * keeps is one the trailer of no program gives (nonos_linux_policy::vouch). */
     let vouched = [VOUCH_DOMAIN, &policy[..]].concat();
     if !nonos_libc::mk_local_verify(&vouched, GUEST_CAPS, &trailer) {
         return Err("its policy is not this machine's");

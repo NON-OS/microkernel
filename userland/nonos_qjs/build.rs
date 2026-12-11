@@ -71,7 +71,7 @@ fn main() {
         b.flag("-mno-red-zone");
     }
     // The riscv64 capsule target is hard-float (riscv64-nonos-user.json: +f,+d,
-    // lp64d). clang's bare triple defaults to soft-float, and lld refuses to
+    // lp64d). clang bare triple defaults to soft-float, and lld refuses to
     // link the two ABIs together.
     if arch == "riscv64" {
         b.flag("-march=rv64imafdc");

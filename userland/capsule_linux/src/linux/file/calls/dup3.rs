@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * dup3: dup2 with the copy's close-on-exec flag chosen in the same call, as
- * Go's forkExec does when it moves descriptors out of the way of the ones
+ * dup3: dup2 with the copy close-on-exec flag chosen in the same call, as
+ * Go forkExec does when it moves descriptors out of the way of the ones
  * the child is to have, so the moved copies are gone after its exec.
  */
 
@@ -31,7 +31,7 @@ pub fn dup3(guest: &mut Guest, from: u64, to: u64, flags: u64) -> u64 {
         Err(e) => return errno::fail(e),
     };
     let got = crate::linux::call::dup2(guest, from, to);
-    /* dup2 leaves the copy without the flag, as Linux's dup2 does. */
+    /* dup2 leaves the copy without the flag, as the dup2 of Linux does. */
     if (got as i64) >= 0 {
         if let Some(fd) = guest.fds.get_mut(to as usize) {
             fd.cloexec = cloexec;

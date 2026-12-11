@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One pacman package: its bytes held to the market's pin when it is the
-//! one chosen, to the database's SHA-256, and to its own signature.
+//! One pacman package: its bytes held to the pin of the market when it is the
+//! one chosen, to the SHA-256 of the database, and to its own signature.
 
 use alloc::format;
 use alloc::vec::Vec;

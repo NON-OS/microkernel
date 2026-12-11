@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! net.sockets' client for net.tcp, from the capsule's own source, so its
+//! net.sockets' client for net.tcp, from the source of the capsule, so its
 //! stream read runs here against a net.tcp played by the test.
 
 #[path = "../../capsule_net_sockets/src/clients/envelope.rs"]

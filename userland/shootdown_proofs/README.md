@@ -34,7 +34,7 @@ Three properties are checked in every reachable state:
 
 Every machine from 2 to 4 CPUs is searched, with every number of APs online
 at the start and both flush kinds (`invlpg` and a CR3 reload). Five CPUs are
-searched once for the kernel's rules. With the park path in play, where the
+searched once for the rules of the kernel. With the park path in play, where the
 boot CPU may ask any AP to park at any step of its bring-up, the step counter
 multiplies the states (395 thousand at three CPUs), so that path is searched
 up to three CPUs.
@@ -52,13 +52,13 @@ counterexample for each one:
 | leave the set at the park request, before `Parked` and INIT | the AP still runs with the old page after the round |
 | a checkpoint inside a lock | an AP can park holding it |
 
-`scripts/check_ap_checkpoints.py` holds the kernel's `bring_up` to the
-model's: every step followed by a checkpoint, and no lock held across its
+`scripts/check_ap_checkpoints.py` holds the kernel `bring_up` to the
+those of model: every step followed by a checkpoint, and no lock held across its
 statements.
 
 Memory is sequentially consistent in the model. The code gets that from its
 `SeqCst` fences. They sit before `select`, between marking a target and
-sending to it, and between the boot CPU's `Starting` store and INIT.
+sending to it, and between the boot CPU `Starting` store and INIT.
 
 ## Run
 

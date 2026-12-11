@@ -34,7 +34,7 @@ impl Engine {
     }
 
     /// Whether a listener of the last dispatched event called preventDefault.
-    /// The browser then skips the event's own action (following the link,
+    /// The browser then skips the action of the event (following the link,
     /// focusing the field, submitting the form), and only then.
     pub fn default_prevented(&self) -> bool {
         unsafe { njs_event_default_prevented() != 0 }
@@ -72,7 +72,7 @@ impl Engine {
         }
     }
 
-    /// The step through the reader's history a script asked for since this
+    /// The step through the reader history a script asked for since this
     /// was last called (`history.back()` is -1, `forward()` 1, `go(n)` n),
     /// parked like a navigation and cleared by reading.
     pub fn take_history_step(&self) -> Option<i32> {
@@ -82,7 +82,7 @@ impl Engine {
         }
     }
 
-    /// The window was resized and the document's viewport is the new size:
+    /// The window was resized and the viewport of the document is the new size:
     /// each media query list the page listens to whose answer changed hears
     /// `change`, then window hears `resize`. Runs on the time budget.
     pub fn viewport_changed(&self) {

@@ -13,13 +13,13 @@ up to 2^24 elements, a dimension up to 2^31 and a tensor up to 16 GiB.
 
 It is a library with no capsule, service or capability word, and nothing in
 the tree depends on it: `qwenchat`, the Linux guest that runs the models,
-reads them with llama.cpp's own loader. The local model is described in
-[docs/handbook/apps/local-ai.md](../../docs/handbook/apps/local-ai.md).
+reads them with the loader of llama.cpp. The local model is described in
+[docs/using/local-ai.md](../../docs/using/local-ai.md).
 
 ## Tests and tools
 
 - 12 host tests under `src/tests/`.
-- `examples/check.rs` prints what a GGUF file's header says:
+- `examples/check.rs` prints what the header of a GGUF file says:
   `cargo run --release --example check -- model.gguf`.
 - `fuzz/fuzz_targets/parse.rs` is a cargo-fuzz target for `parse`.
 

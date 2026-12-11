@@ -22,8 +22,8 @@ use crate::sphinx::final_routing::{
 use crate::sphinx::keys::ExpandedSharedSecret;
 use crate::sphinx::node::Destination;
 
-/// The last hop's routing block: destination and identifier, padded with
-/// random bytes, sealed under the last hop's key, then completed by the filler.
+/// The routing block of the last hop: destination and identifier, padded with
+/// random bytes, sealed under the key of the last hop, then completed by the filler.
 pub fn build_final_block(
     last: &ExpandedSharedSecret,
     destination: &Destination,

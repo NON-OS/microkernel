@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A request for an install, over Tor (`Route::for_installs`),
-//! whatever network the browser uses: Nym's exits rotate and end a long
-//! stream part way, Tor's circuits carry a whole package. The mirror is
+//! whatever network the browser uses: The exits of Nym rotate and end a long
+//! stream part way, the circuits of Tor carry a whole package. The mirror is
 //! named, and the Tor exit resolves the name, so an install names nothing
 //! in the clear. On a cold boot Tor takes minutes to build its first
 //! circuit, so an install waits for it, up to three minutes, saying how far
-//! it has got (tor.rs, the fetcher's own rule). A network that does
+//! it has got (tor.rs, the rule of the fetcher). A network that does
 //! not come up, or a stream it cannot open, is a refusal with its reason; no
 //! failure is answered by trying another way; a GET goes out again only on a
 //! fresh stream of the same route (keep.rs). The reading is route_read.rs.

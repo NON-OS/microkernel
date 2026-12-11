@@ -18,8 +18,8 @@
 //! navigation, function and lock keys, the keypad, and the volume and power
 //! keys.
 //!
-//! The codes are the PS/2 driver's keycode table
-//! (capsule_driver_ps2_input keymap/set1/keycodes.rs), which app_skeleton's
+//! The codes are the PS/2 driver keycode table
+//! (capsule_driver_ps2_input keymap/set1/keycodes.rs), which app_skeleton
 //! KEY_* constants and every app read. This driver posted its own 0xE000 page
 //! for the arrows, Home, End, Page Up, Page Down and Delete, and raw usages
 //! for F1 to F12 and Insert, so on a USB keyboard none of them did anything

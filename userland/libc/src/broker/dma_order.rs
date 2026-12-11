@@ -20,7 +20,7 @@
 //! so the barriers Rust emits for `fence` on aarch64 (DMB ISH) do not order
 //! what a device sees; the outer shareable forms do (Arm ARM, DDI 0487, the
 //! shareability domains and DMB). A `compiler_fence` emits no instruction at
-//! all. riscv64's `fence` names what it orders: i and o for device input and
+//! all. riscv64 `fence` names what it orders: i and o for device input and
 //! output, r and w for memory (the RISC-V memory model, RVWMO), so each
 //! barrier names the device side too. x86_64 orders write-back stores and
 //! uncached MMIO as program order already (Intel SDM Vol. 3A), so there these

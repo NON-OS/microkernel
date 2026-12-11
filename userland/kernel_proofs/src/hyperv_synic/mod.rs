@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The Hyper-V SynIC's pure parts, included by path: what the partition
+ * The pure parts of the Hyper-V SynIC, included by path: what the partition
  * must be offered, the MSR values, the hypercall words, a message slot,
  * the message ring, and what the VMBus core may post to the host.
  */

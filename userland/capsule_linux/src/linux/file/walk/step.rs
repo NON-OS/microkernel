@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* What a walk's caller is told at each step, and the walk with no limit. */
+/* What the caller of a walk is told at each step, and the walk with no limit. */
 
 use alloc::vec::Vec;
 

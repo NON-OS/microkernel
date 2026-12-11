@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A real device proof, bound to the record's ctx under the listing's scope.
+//! A real device proof, bound to the ctx of the record under the scope of the listing.
 
 use std::sync::OnceLock;
 

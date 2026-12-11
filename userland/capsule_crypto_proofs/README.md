@@ -1,6 +1,6 @@
 # capsule_crypto_proofs
 
-Host test crate for the crypto pool's RSA scheme selection. It compiles the handler file
+Host test crate for the RSA scheme selection of the crypto pool. It compiles the handler file
 `capsule_crypto` serves through `#[path]` and checks it against a real directory authority
 certificate and a SHA-1 PKCS#1 vector. It depends on the same `rsa`, `sha2`, `sha1` and
 `base64ct` crates that `capsule_crypto` pins (`Cargo.toml`).
@@ -18,16 +18,16 @@ v1.5 over a bare digest. `hashid` 3 (20 byte SHA-1) is accepted only under schem
 Local helpers: `src/cert/` (locate, PEM decode and parse the signed span, identity key and
 signature of a certificate) and `src/spki.rs` (wrap a PKCS#1 key into the
 SubjectPublicKeyInfo form `verify` takes). The certificate vector is
-`vectors/tor-authority-cert.txt`: gabelmoo's own certificate, as that Tor directory
+`vectors/tor-authority-cert.txt`: the certificate of gabelmoo, as that Tor directory
 authority served it at `131.188.40.189:80/tor/keys/authority` on 2026-11-27. The SHA-1 vector is in `src/tests/sha1_vector.rs`.
 
 ## What the tests check
 
 Test modules are listed in `src/tests.rs`:
 
-- `anchor_tests.rs`: the vector's identity key hashes to the hardcoded v3 identity
+- `anchor_tests.rs`: the identity key hashes of the vector to the hardcoded v3 identity
   (`the_identity_key_hashes_to_the_hardcoded_v3_identity`).
-- `unprefixed_tests.rs`: the certificate's own signature verifies under scheme 2, is refused
+- `unprefixed_tests.rs`: the signature verifies of the certificate under scheme 2, is refused
   under the prefixed schemes, and a tampered digest is refused
   (`a_real_authority_certificate_verifies_under_scheme_two`).
 - `sha1_prefixed_tests.rs`: a SHA-1 DigestInfo signature, the shape an Alpine index uses,

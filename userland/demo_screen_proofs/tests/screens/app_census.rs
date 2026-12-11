@@ -28,7 +28,7 @@ const ADAPTIVE: &str = "about app_store audio_player browser calculator file_man
     image_viewer input_proof install mdview process_manager qrgen settings simplex_ui \
     terminal text_editor video_player wallet_nonos";
 
-/// What the census reads: every capsule's source directory. Named as a glob so
+/// What the census reads: the source directory of every capsule. Named as a glob so
 /// tools/nix/inputs.py puts them all in the build sandbox, where the census
 /// would otherwise find only the apps this crate mounts.
 const CAPSULE_SOURCES: &str = "userland/capsule_*/src";

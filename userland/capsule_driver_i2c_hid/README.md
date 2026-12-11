@@ -49,10 +49,10 @@ usage 04h) from a touchpad (05h), and puts hybrid-mode frames together from the
 reports that carry them (Contact Count on the first, 0 on the rest). A
 touchscreen posts its first deliberate finger as a press (`INPUT_KIND_TOUCH`),
 drags (`INPUT_KIND_POINTER_ABS`) and a release (button 1 up), positions in the
-router's 0 to 7FFFh range. A pad reporting fingers in parallel gives the
+router 0 to 7FFFh range. A pad reporting fingers in parallel gives the
 gesture engine its first finger down and how many are down, so a first slot
 lifting while another finger stays is not read as every finger lifting. A pad
-with one finger collection keeps the touch layout's path.
+with one finger collection keeps the path of the touch layout.
 
 ## Wire format
 The `NHID` header, version `1`, in the 20-byte driver envelope; replies start
@@ -71,7 +71,7 @@ No hardware caps, no stored input, no focus routing, every transfer bounded
 boot on real pads is what is left ([RELEASE.md](RELEASE.md#release-target)).
 
 ## Release evidence
-Both capsules spawned signed and a real pad's descriptor decoded and delivered
+Both capsules spawned signed and the descriptor of a real pad decoded and delivered
 ([RELEASE.md](RELEASE.md#release-evidence)).
 
 ## Release checklist

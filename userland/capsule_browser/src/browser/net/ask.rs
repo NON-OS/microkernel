@@ -27,7 +27,7 @@ pub enum Fault {
     Lost,
     /* The service answered, with this status instead of success. */
     Status(u16),
-    /* Something answered that was not the service's frame. */
+    /* Something answered that was not the frame of the service. */
     Garbled,
 }
 

@@ -10,7 +10,7 @@ a driver capsule reaches a focused window. It owns no hardware and paints only
 a background; its product is a sequence of `MkDebug` markers ("surface
 composited", "surface ready", "key down", "pointer motion", "focus routed")
 ending in a PASS line (`src/proof/markers.rs`). The input path is described in
-[Compositor](../../docs/handbook/desktop/compositor.md).
+[Compositor](../../docs/using/desktop.md).
 
 ```text
 driver.ps2_kbd0 / driver.usb_hid0
@@ -34,7 +34,7 @@ runs this proof must compile that feature for the markers to appear.
 The required bits are CoreExec, IPC, Memory, GraphicsDisplayQuery and
 GraphicsSurfaceCreate, for the window. `nonos_app_skeleton::run` does the
 service lookups, the window, the subscription and the receive loop; the
-capsule's own code adds only `MkDebug` for the markers.
+the code of capsule adds only `MkDebug` for the markers.
 
 ## Interface contract
 

@@ -17,7 +17,7 @@
 //! The 256-bit IGTK (or BIGTK) a BIP-GMAC-256 link holds, with its key id
 //! (IEEE Std 802.11-2020, 12.7.1.4: 4 or 5 for an IGTK, 6 or 7 for a BIGTK).
 //! Kept apart from the 16-octet BIP-CMAC-128 key so neither can be handed
-//! to the other's MIC by mistake. The key is overwritten when dropped.
+//! to the MIC of the other by mistake. The key is overwritten when dropped.
 
 use core::ptr::write_volatile;
 use core::sync::atomic::{compiler_fence, Ordering};

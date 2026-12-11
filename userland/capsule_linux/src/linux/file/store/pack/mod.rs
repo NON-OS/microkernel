@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Installed packages as packs (nonos_linux_pack): one store object a
-//! package, its files served out of it. A package's pack lives beside the
+//! package, its files served out of it. The pack of a package lives beside the
 //! Linux trees, at `/linux-packs/<family>/<package>.pack` (paths.rs), with
 //! the trailer this machine minted over its index beside it. A run serves
-//! only its own family's packs, and of them only its program's closure's
+//! only its own family packs, and of them only its program closure
 //! when the install kept one (closure.rs).
 
 mod closure;

@@ -21,7 +21,7 @@ use core::sync::atomic::{AtomicU32, Ordering};
 use nonos_libc::mk_service_lookup;
 use nonos_market_proto::SERVICE;
 
-/// Request ids only have to differ from this process's other in-flight
+/// Request ids only have to differ from this process other in-flight
 /// calls, so a counter is enough and it never needs to survive a restart.
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 
@@ -29,7 +29,7 @@ pub fn next_id() -> u32 {
     NEXT_ID.fetch_add(1, Ordering::Relaxed)
 }
 
-/// The market's port, or zero when it has not announced one.
+/// The market port, or zero when it has not announced one.
 pub fn port() -> u32 {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;

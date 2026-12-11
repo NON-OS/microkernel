@@ -21,13 +21,13 @@ use nonos_libc::{heap_init, heap_init_sized, mk_args};
 
 use super::program_max::PROGRAM_MAX;
 
-/// An install holds a distribution's index while it resolves a closure.
-/// Kali's main is 21 MB fetched and 85 MB inflated, parsed into records
-/// beside it; Alpine's is a few.
+/// An install holds the index of a distribution while it resolves a closure.
+/// The main of Kali is 21 MB fetched and 85 MB inflated, parsed into records
+/// beside it; Alpine is a few.
 const INSTALL_HEAP: usize = 320 << 20;
 
 /// A run holds the program it loads, read whole from the store into one
-/// allocation of its size (file/store/bytes.rs), beside the family's own
+/// allocation of its size (file/store/bytes.rs), beside the family
 /// state. 64 MiB holds a program up to about 48 MiB.
 const RUN_HEAP: usize = 64 << 20;
 
@@ -46,12 +46,12 @@ pub fn init() {
     }
     if super::heap_choice::is_install(&buf, n) {
         // Twice that with memory to spare: one package is placed at about
-        // twice its size (install/fetch/room.rs), Telegram's past 100 MB.
+        // twice its size (install/fetch/room.rs), the past 100 MB of Telegram.
         let sizes = [INSTALL_HEAP * 2, INSTALL_HEAP, INSTALL_HEAP / 2];
         if sizes.iter().skip(usize::from(!spare())).any(|&s| heap_init_sized(s).is_ok()) {
             return;
         }
-        // Alpine's index still fits the default; a larger one fails where
+        // The index of Alpine still fits the default; a larger one fails where
         // it is read, with that reason, instead of here without one.
         let line = b"[LINUX] no room for a large index, installing in the default heap\n";
         let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());

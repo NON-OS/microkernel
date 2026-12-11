@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `qwen window [tier]` as typed: which lines ask for a window, what the
 //! kernel is sent for one, and that every word the terminal offers is a
-//! word the kernel's allowlist takes.
+//! word the allowlist of the kernel takes.
 
 use super::ask::parse as ask;
 use super::complete::words;

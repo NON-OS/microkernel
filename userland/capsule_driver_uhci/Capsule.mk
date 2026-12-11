@@ -1,6 +1,6 @@
 # uhci: a UHCI host controller, the USB 1.1 host of Intel and VIA chipsets
-# and of QEMU's and VMware's virtual machines, served on driver.uhci0 with
-# driver.xhci0's wire so the USB class drivers use it unchanged.
+# and of QEMU and the virtual machines of VMware, served on driver.uhci0 with
+# the wire of the driver.xhci0 so the USB class drivers use it unchanged.
 
 CAPSULE_SLUG             := driver-uhci
 CAPSULE_HANDLE           := driver.uhci0
@@ -13,7 +13,7 @@ CAPSULE_SERVICE_ENDPOINT := service:4508:driver.uhci0
 CAPSULE_REPLY_ENDPOINT   := reply:4509:endpoint.4294967395
 # IPC | Memory | DeviceEnum | Driver | Dma | Pio
 #   = 0x08 | 0x10 | 0x8000 | 0x10000 | 0x80000 | 0x100000 = 0x198018
-# Pio for the controller's registers, Dma for its schedule region. No Mmio
+# Pio for the registers of the controller, Dma for its schedule region. No Mmio
 # or Irq: the controller is polled.
 CAPSULE_REQUIRED_CAPS    := 0x198018
 # Debug, granted only by a build that compiles `capsule-serial-debug`.

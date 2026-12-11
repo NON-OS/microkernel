@@ -19,7 +19,7 @@ use alloc::vec::Vec;
 
 use super::flight::ClientFlight;
 
-/// The private keys are drawn into the flight's own boxes, so no stack copy
+/// The private keys are drawn into the boxes of the flight, so no stack copy
 /// of either is ever made; a flight dropped on a failure is wiped.
 pub fn client_flight(host: &[u8]) -> Option<ClientFlight> {
     let mut flight = ClientFlight {

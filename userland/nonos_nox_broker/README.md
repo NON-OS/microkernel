@@ -1,8 +1,8 @@
 # nonos_nox_broker
 
-The license broker's decision, without the capsule around it. `issue` prices
+The decision of the license broker, without the capsule around it. `issue` prices
 the tool through `nonos_nox_license`, checks with `nonos_nox_receipt` that the
-receipt pays the listing's payee at least that price in the token, refuses a
+receipt pays the payee of the listing at least that price in the token, refuses a
 funding transaction already redeemed, and returns the grant the buyer earned, one use
 per price paid. It never signs: the capsule that would hold the Ed25519 key
 signs the result.

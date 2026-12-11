@@ -23,7 +23,7 @@ use nonos_libc::nonos_display_refusal;
 
 use crate::refusal_note::{reason, LOG_AFTER_MS};
 
-/// `gop_why` is run_gop's own reason, said when the kernel has a framebuffer
+/// `gop_why` is the reason of run_gop, said when the kernel has a framebuffer
 /// and so no refusal to name; `later` is the line after the bound.
 pub fn waiting_line(gop_why: &str, later: bool) -> String {
     let mut word = 0u32;

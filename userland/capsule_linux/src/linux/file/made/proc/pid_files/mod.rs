@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The files in a process's /proc directory.
+ * The files in the /proc directory of a process.
  *
- * Every figure is the family's own: the image record for the name and the
- * argument block, the region list for the address space, and the kernel's
- * own count of the process's ticks, faults and resident pages. What the
+ * Every figure is the family: the image record for the name and the
+ * argument block, the region list for the address space, and the kernel
+ * own count of the process ticks, faults and resident pages. What the
  * personality cannot measure is left out, never made up.
  */
 

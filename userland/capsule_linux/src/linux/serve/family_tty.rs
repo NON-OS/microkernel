@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Ctrl+C typed on the family's terminal: SIGINT for every process in the
-//! foreground group, as Linux's tty raises it, whether or not anyone reads;
+//! Ctrl+C typed on the terminal of the family: SIGINT for every process in the
+//! foreground group, as the tty of Linux raises it, whether or not anyone reads;
 //! SIGKILL once it is pressed three times inside two seconds
 //! (console/intr_press.rs), so a guest that ignores SIGINT is still ended.
 
@@ -36,7 +36,7 @@ impl Family {
         if !console::take_interrupt() {
             return;
         }
-        // The group a shell set, else the first process's own (no job control).
+        // The group a shell set, else the first process (no job control).
         let fg = console::fg().or_else(|| self.guests.first().map(|g| outward(g.pgid)));
         let Some(fg) = fg else { return };
         let press = console::press();

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The input router's leave names nothing, and the hover moves nothing: what
+//! The input router leave names nothing, and the hover moves nothing: what
 //! every point of the window names is the same whatever is hovered, at 1x,
 //! 1.25x, 1.5x and 2x in a window grown by the same scale. The points are
 //! twelve logical pixels apart at every scale. Its own binary, so setting the

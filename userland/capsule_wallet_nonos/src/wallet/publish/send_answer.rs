@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Settle's answer to the publisher screen's request (send_ask.rs), taken
+ * The answer of Settle to the request of the publisher screen (send_ask.rs), taken
  * by the step that asked: the quote, the balance and shared nonce (Q8),
- * GAS again at Sign, unsure or dropped (send_retry.rs), the broadcast's
- * answer, kept apart from the hash followed, the call's view until it
+ * GAS again at Sign, unsure or dropped (send_retry.rs), the broadcast
+ * answer, kept apart from the hash followed, the view of the call until it
  * lands, unless the ledger says it will not. Any other answer is dropped.
  */
 
@@ -36,7 +36,7 @@ use crate::wallet::state::State;
 
 const NO_QUOTE: &str = "settle did not quote the transaction; try again";
 
-/// Whether the screen changed. The screen's views are views_poll.rs's.
+/// Whether the screen changed. The views of the screen are those of views_poll.rs.
 pub fn answered(state: &mut State, a: Asked, r: Result<Vec<u8>, i32>, now_ms: u64) -> bool {
     let words = |r: Result<Vec<u8>, i32>| r.ok().and_then(|b| parse_read_reply(&b));
     let gas = |r: Result<Vec<u8>, i32>| r.ok().and_then(|b| Gas::parse(&b));

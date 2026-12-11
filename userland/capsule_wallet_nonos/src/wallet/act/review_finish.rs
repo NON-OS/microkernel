@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The network's readings taken into the payment's review, and the ids
+//! The readings of the network taken into the review of the payment, and the ids
 //! each is asked under.
 
 use super::review_refuse::{asked_from, refuse};
@@ -47,7 +47,7 @@ pub(super) fn finish(state: &mut State, plan: Plan, ended: Ended) {
     }
     let field = |id| rpc::object_for_id(&resp, id).and_then(rpc::parse_u64);
     let taken = crate::wallet::event::take_nonce_and_fee(state, field(ID_NONCE), field(ID_FEE));
-    /* The fees offered come from this reading's blocks, or there are none. */
+    /* The fees offered come from the blocks of this reading, or there are none. */
     state.tx.offered_fees = rpc::object_for_id(&resp, ID_HISTORY)
         .and_then(crate::wallet::send::fees::parse_fee_history)
         .map(|(base, tips)| crate::wallet::send::fees::fees(base, tips));

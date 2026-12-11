@@ -29,11 +29,11 @@ use artifacts::Artifacts;
 // The caller hands us a store name, not the bytes: we read
 // /capsules/<name>.{elf,nonos_id_cert.bin,manifest.bin,zk_trailer.bin} and pass
 // them to the load syscall, which runs the full trust chain. A requested_caps
-// of 0 asks for the manifest's own set (own_caps.rs); the kernel refuses any
+// of 0 asks for the set of the manifest (own_caps.rs); the kernel refuses any
 // request beyond the manifest. `sender_pid` is the kernel-attested sender
-// (`mk_ipc_recv_from`), never a payload field. It becomes the child's parent,
-// so the kernel bounds the child by the sender's capabilities, not this
-// installer's, and the sender can `mk_wait`/`mk_kill` the child it asked for.
+// (`mk_ipc_recv_from`), never a payload field. It becomes the parent of the child,
+// so the kernel bounds the child by the capabilities of the sender, not this
+// those of installer, and the sender can `mk_wait`/`mk_kill` the child it asked for.
 pub fn load_by_name(req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let p = req.payload;
     if p.len() < 9 {
@@ -60,7 +60,7 @@ pub fn load_by_name(req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     };
     let load = artifacts.request(caps, args, sender_pid);
     // The blobs in `artifacts` stay owned by this stack frame until the
-    // syscall returns, so the kernel's copy reads live memory.
+    // syscall returns, so the copy of the kernel reads live memory.
     let rc = mk_capsule_load(&load as *const CapsuleLoadRequest);
     if rc < 0 {
         return encode_response(req.seq, rc as i32, &[]);

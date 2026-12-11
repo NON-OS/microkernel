@@ -19,15 +19,15 @@ capsule_attest -- MkProcStat (AttestRead) --> kernel process table
  +--> masks, invariant verdicts, route board
 ```
 
-The kernel's STARK and signature checks are described in
-[the STARK layer page](../../docs/handbook/trust/stark.md); this capsule is
+The kernel STARK and signature checks are described in
+[the STARK layer page](../../docs/security/stark-attestation.md); this capsule is
 not part of them.
 
 ## Microkernel contract
 
-- `MkIpcRecvFrom` on port `4444` reads queries with the sender's pid.
+- `MkIpcRecvFrom` on port `4444` reads queries with the pid of the sender.
 - `MkIpcReply` answers the sender.
-- `MkProcStat` reads the process table: every pid's spawn name, state and,
+- `MkProcStat` reads the process table: every pid spawn name, state and,
  because this capsule holds AttestRead, its capability mask.
 - `MkTimeMillis` reads the monotonic clock for `OP_PROOF_BOOT` and the route
  reports' ages.
@@ -39,22 +39,22 @@ not part of them.
 |---|---|---|
 | `OP_HEALTHCHECK` | 0x0001 | liveness ping |
 | `OP_PROOF_SUMMARY` | 0x0002 | product name, tagline and version |
-| `OP_PROOF_INVARIANTS` | 0x0003 | each invariant's name, claim and mechanism, then a verdict (holds, broken, unchecked) and the counts behind it |
+| `OP_PROOF_INVARIANTS` | 0x0003 | each invariant name, claim and mechanism, then a verdict (holds, broken, unchecked) and the counts behind it |
 | `OP_PROOF_BOOT` | 0x0004 | monotonic boot ms and a fixed bootloader label |
-| `OP_PROOF_CAPSULE_LIST` | 0x0005 | every running process's name and capability mask, from one read of the process table |
+| `OP_PROOF_CAPSULE_LIST` | 0x0005 | every running process name and capability mask, from one read of the process table |
 | `OP_ROUTE_REPORT` | 0x0006 | a transport posts its route report |
 | `OP_PROOF_ROUTE` | 0x0007 | the latest report from each transport, with its age; any caller may ask |
 
 `OP_ROUTE_REPORT` takes who sent it from the kernel, not from the message: the
-sender's pid from the IPC layer, then that pid's spawn name and mask from the
+the pid of the sender from the IPC layer, then that pid spawn name and mask from the
 process table. The board accepts a report about Nym only from `net.nym` and
 about Tor only from `net.anon`, each holding Network
 (`userland/route_proof/src/authorize.rs`). Reports name no relay, gateway or
 key.
 
 `OP_PROOF_BOOT` returns the string "NONOS bootloader (hybrid Ed25519 +
-ML-DSA-65)" as written in the source; it does not read the loader's verdict.
-The kernel's boot attestation record, `MkBootAttest`, is read by About and the
+ML-DSA-65)" as written in the source; it does not read the verdict of the loader.
+The boot attestation record of the kernel, `MkBootAttest`, is read by About and the
 installer, not by this capsule.
 
 ## Authority
@@ -66,7 +66,7 @@ installer, not by this capsule.
 | 0x01 | CoreExec | `MkExit`, the only way it ends |
 | 0x08 | IPC | receive and reply on port 4444 |
 | 0x10 | Memory | reply buffers |
-| 0x80000000 | AttestRead | see every process's mask through `MkProcStat`, which shows other processes' masks only to a holder of AttestRead or ProcessControl |
+| 0x80000000 | AttestRead | see the mask of every process through `MkProcStat`, which shows other processes' masks only to a holder of AttestRead or ProcessControl |
 
 `Debug` is absent on purpose: the capsule reports the SECRETS NOT LOGGED
 invariant and has no log surface of its own. It holds no Network.
@@ -78,7 +78,7 @@ invariant and has no log surface of its own. It holds no Network.
 3. Each loop iteration:
  - `mk_ipc_recv_from`; yield and retry when nothing arrived or the sender
  is pid 0.
- - Route the request with `handlers::route`, passing the sender's pid and
+ - Route the request with `handlers::route`, passing the pid of the sender and
  the board.
  - Reply to the sender.
 

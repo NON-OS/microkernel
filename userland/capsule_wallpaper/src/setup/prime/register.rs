@@ -24,7 +24,7 @@ use super::backing::Backing;
 /// shared under. The compositor is told about it later (server/scene), and
 /// asked again until it answers, so a compositor busy with a frame no longer
 /// sends setup back to the start. That used to map a new backing each round,
-/// a whole screen's worth, and leave the old one behind. Only `compositor`
+/// a whole screen worth, and leave the old one behind. Only `compositor`
 /// maps it, read-only.
 pub fn share_surface(backing: &Backing, compositor: u32) -> Result<u64, &'static str> {
     let desc = SurfaceDescriptor {

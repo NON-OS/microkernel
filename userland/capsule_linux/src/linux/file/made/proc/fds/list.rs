@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A process's descriptors as /proc/<pid>/fd lists them. */
+/* A process descriptors as /proc/<pid>/fd lists them. */
 
 use alloc::vec::Vec;
 
@@ -24,7 +24,7 @@ use super::super::super::view::Open;
 use super::info::{fd_target, flags_of};
 
 /*
- * Inode numbers for what has no file: the console's two streams, then
+ * Inode numbers for what has no file: the two streams of the console, then
  * each pipe by its buffer, then each socket by its handle.
  */
 pub const CONSOLE_IN: u64 = 1;

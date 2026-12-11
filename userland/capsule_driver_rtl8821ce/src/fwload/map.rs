@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
 //! The DMA regions the driver maps through the broker: the reserved-page
-//! path's two here, the data path's four through `map_dma32` as well.
+//! the two here of path, the data path four through `map_dma32` as well.
 
 use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
@@ -36,7 +36,7 @@ pub(super) fn map_regions(device_id: u64, claim_epoch: u64) -> Result<(Grant, Gr
 
 /*
  * Map `bytes` (whole pages) uncached and below 4 GiB, as rtw88 holds this
- * chip's rings and buffers (dma_alloc_coherent under a 32-bit mask): the
+ * chip rings and buffers (dma_alloc_coherent under a 32-bit mask): the
  * descriptors carry 32-bit addresses, so a region above 4 GiB would be
  * truncated and the card would read or write other memory. The broker
  * places a DMA32 map below 4 GiB or refuses it; a grant that still ends

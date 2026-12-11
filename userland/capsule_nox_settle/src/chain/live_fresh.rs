@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Before each intent, a contract's NOX flags are read again; one that now
+//! Before each intent, the NOX flags of a contract are read again; one that now
 //! fails is not deployed until the next start.
 
 use nonos_nox_config::Contract;

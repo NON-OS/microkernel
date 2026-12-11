@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Devices shared between class drivers: the claim table and the policing
-//! of a shared slot's pipes.
+//! of the pipes of a shared slot.
 
 mod authorize_tests;
 mod bind_wiring_tests;

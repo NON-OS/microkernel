@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A line's tag and newline, and finding it in the log.
+//! A line tag and newline, and finding it in the log.
 
 use nonos_app_skeleton::log_line::Line;
 
-/* The Terminal's `log` filter (capsule_terminal builtin/log.rs). */
+/* The Terminal `log` filter (capsule_terminal builtin/log.rs). */
 fn found_by(log: &[u8], word: &[u8]) -> Vec<Vec<u8>> {
     log.split(|&b| b == b'\n')
         .filter(|l| !l.is_empty())

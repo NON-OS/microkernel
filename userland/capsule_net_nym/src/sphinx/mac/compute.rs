@@ -19,7 +19,7 @@ use crate::crypto::types::CryptoError;
 use crate::sphinx::constants::{HEADER_INTEGRITY_MAC_SIZE, INTEGRITY_MAC_KEY_SIZE};
 
 /// HMAC-SHA256 over the encrypted routing info, truncated to the first 16
-/// bytes. Truncation is the specification's, not a shortcut.
+/// bytes. Truncation is that of the specification, not a shortcut.
 pub fn compute_mac(
     key: &[u8; INTEGRITY_MAC_KEY_SIZE],
     data: &[u8],

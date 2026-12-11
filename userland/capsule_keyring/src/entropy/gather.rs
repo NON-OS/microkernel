@@ -22,8 +22,8 @@ use super::rdrand::fill_hardware;
 ///
 ///   secret = kernel_pool XOR on_die_drbg
 ///
-/// The kernel entropy pool (capability-gated, mixed from the system's sources)
-/// is preferred, and the CPU's own RDRAND/RDSEED is XORed in. XOR means the
+/// The kernel entropy pool (capability-gated, mixed from the sources of the system)
+/// is preferred, and the CPU RDRAND/RDSEED is XORed in. XOR means the
 /// result is at least as strong as the stronger input: an attacker must break
 /// or predict BOTH the kernel pool and the on-die DRBG to recover the key. If
 /// exactly one source is available the secret still carries its full entropy;

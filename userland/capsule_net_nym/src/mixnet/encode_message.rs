@@ -74,7 +74,7 @@ pub struct Encoded {
 pub fn encode_built(addressed: &Addressed<'_>, message: Vec<u8>) -> Option<Vec<Encoded>> {
     let mut set_seed = [0u8; 4];
     fill_random(&mut set_seed).ok()?;
-    // The top bit is the header's own marker, so the id stays below it.
+    // The top bit is the marker of the header, so the id stays below it.
     let set_id = i32::from_be_bytes(set_seed) & 0x7fff_ffff;
 
     let Some(prepared) = prepare_built(message, set_id) else {

@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Putting a package's files into the store, under the Linux root.
+//! Putting a package files into the store, under the Linux root.
 //! One file of a package as its pack holds it, and the trailer beside an
 //! ELF the machine mints for it.
 

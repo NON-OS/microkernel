@@ -16,7 +16,7 @@
 
 //! Completion on the transmit ring: the part clears OWN on a descriptor it
 //! is done with, sent or abandoned after its retries. Either way the slot is
-//! free again; a transmit error is the wire's, not the caller's.
+//! free again; a transmit error is that of the wire, not those of the caller.
 
 use core::ptr::{addr_of, read_volatile};
 use core::sync::atomic::{fence, Ordering};

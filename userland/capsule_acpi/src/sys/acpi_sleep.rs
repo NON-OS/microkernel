@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiSleep: the SLP_TYP values \_S5 gave, for the kernel's soft-off.
+//! MkAcpiSleep: the SLP_TYP values \_S5 gave, for the kernel soft-off.
 
 use super::acpi::{ok, tag4, Errno};
 use nonos_aml::sleep::SleepTypes;

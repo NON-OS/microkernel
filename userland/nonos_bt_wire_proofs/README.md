@@ -20,4 +20,4 @@ and calls its public API. Everything in `src/` is `#[cfg(test)]`.
 | `reassembly_tests.rs` | 4 | fragments join; a header split across fragments; out-of-order, oversized and overlong fragments refused; a start over an unfinished PDU drops it and keeps the new one |
 
 Each expected byte string is laid out by hand from the cited section of the
-Core Specification. None is taken from another project's tests.
+Core Specification. None is taken from the tests of another project.

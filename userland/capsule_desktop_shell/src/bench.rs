@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Where the shell's start goes: each setup step as it is done, the serve
-//! loop's start, and the first requests answered with how long after the
-//! shell began. A caller that finds the shell's name registered at its spawn
+//! Where the start of the shell goes: each setup step as it is done, the serve
+//! loop start, and the first requests answered with how long after the
+//! shell began. A caller that finds the name of the shell registered at its spawn
 //! waits until the serve loop runs; these lines say how long that is. No line
 //! names a process.
 

@@ -13,7 +13,7 @@ chip identified from its TxConfig XID against Linux `rtl_chip_infos`, the
 8168 and 8125 register maps, the reset and the per-version stop on the clock,
 RxConfig, TxConfig and the start per family, the 8168g and 8125 init and start
 against modelled ERI and MAC OCP, link speed decode with 2500, the PCI ids,
-the setup sequence's claim-time Command word, Bus Master on only after the
+the setup sequence claim-time Command word, Bus Master on only after the
 reset and off before the device goes back, the transmit watchdog and the
 station address it keeps, and the IPC handlers through the server loop.
 See `docs/hardware/rtl8169.md`. The property this crate is
@@ -24,7 +24,7 @@ switched off.
 ## What it does not prove
 
 The broker, DMA mapping and IPC calls land in the shim, which answers as the
-kernel would; the kernel's side of them is not proven here. A real card's
+kernel would; the kernel side of them is not proven here. A real card
 behaviour needs a boot.
 
 ## Run
@@ -33,5 +33,5 @@ behaviour needs a boot.
 cd userland/rtl8169_proofs && cargo test --release
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

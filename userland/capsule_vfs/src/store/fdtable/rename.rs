@@ -56,7 +56,7 @@ impl Store {
         self.files.iter().any(|f| super::rename_rule::inside(&f.name, dir))
     }
 
-    /// `old` and everything below it take `new`'s name. The caller has
+    /// `old` and everything below it take `new` name. The caller has
     /// checked `new` is free and not below `old`.
     fn move_names(&mut self, old: &str, new: &str) {
         for f in self.files.iter_mut() {

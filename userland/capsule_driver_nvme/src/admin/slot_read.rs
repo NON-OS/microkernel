@@ -33,10 +33,10 @@ use super::entry_read::read_entry;
 pub unsafe fn read_slot(slot: u64) -> Completion {
     let status = (slot as usize + offset_of!(Completion, status)) as *const u16;
     read_entry(
-        // SAFETY: the status half-word lies inside the caller's slot.
+        // SAFETY: the status half-word lies inside the slot of the caller.
         || unsafe { read_volatile(status) },
         dma_rmb,
-        // SAFETY: the caller's slot.
+        // SAFETY: the slot of the caller.
         || unsafe { read_volatile(slot as *const Completion) },
     )
 }

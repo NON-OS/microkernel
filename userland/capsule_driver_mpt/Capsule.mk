@@ -1,11 +1,11 @@
 # mpt: the LSI Fusion-MPT SCSI controllers (1000:0030, the 53C1030;
-# 1000:0054, the SAS1068): VMware's LSI Logic Parallel and LSI Logic SAS,
-# VirtualBox's LsiLogic and LsiLogic SAS, QEMU's mptsas1068. The MPI 1.x
+# 1000:0054, the SAS1068): The LSI of VMware Logic Parallel and LSI Logic SAS,
+# VirtualBox LsiLogic and LsiLogic SAS, the mptsas1068 of QEMU. The MPI 1.x
 # message interface through one MMIO register window, one coherent DMA
 # grant below 4 GiB for the request frame, the reply frames, the sense
 # buffer and the data buffer, every interrupt masked and polled (no Irq).
 # Serves the disks and CD drives on its targets on the block wire (NBW1)
-# through nonos_scsi, to the kernel's client and a StoreWrite holder alone.
+# through nonos_scsi, to the kernel client and a StoreWrite holder alone.
 
 CAPSULE_SLUG             := driver-mpt
 CAPSULE_HANDLE           := driver.mpt0

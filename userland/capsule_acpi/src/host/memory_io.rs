@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One SystemMemory access at a mapped address: once, at the width asked,
-//! never split or merged. A region's units are aligned to its base, which
+//! never split or merged. The units of a region are aligned to its base, which
 //! need not be; an access that lands unaligned is made a byte at a time,
-//! the one case where firmware's single access becomes several.
+//! the one case where the single access of the firmware becomes several.
 
 fn aligned(va: u64, width: u32) -> bool {
     matches!(width, 1 | 2 | 4 | 8) && va.is_multiple_of(width as u64)

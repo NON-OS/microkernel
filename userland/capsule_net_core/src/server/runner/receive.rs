@@ -23,11 +23,11 @@ const SERVICE_INBOX: u64 = 0;
 
 /// Ticks of quiet left before the loop goes back to waiting patiently.
 static BUSY: AtomicU32 = AtomicU32::new(0);
-/// The kernel's id for the request received last, 0 when none is owed a
+/// The id of the kernel for the request received last, 0 when none is owed a
 /// reply: what a lookup held past its turn answers by (MkIpcReplyTo).
 static REQUEST: AtomicU64 = AtomicU64::new(0);
 
-/// The id of the request received last (MkIpcRecvReq's meta).
+/// The id of the request received last (MkIpcRecvReq meta).
 pub fn request() -> u64 {
     REQUEST.load(Ordering::Relaxed)
 }
@@ -42,7 +42,7 @@ pub fn request() -> u64 {
 /// back down when there is none.
 /// Whether the loop is in an active exchange rather than sitting quiet.
 ///
-/// Exposed so the serve loop can poll the device at the exchange's rate while
+/// Exposed so the serve loop can poll the device at the rate of the exchange while
 /// one is in flight, and fall back to a floor when there is nothing to carry.
 pub fn attentive() -> bool {
     BUSY.load(Ordering::Relaxed) > 0

@@ -36,11 +36,11 @@ pub(super) fn cpuinfo() -> Vec<u8> {
 }
 
 /*
- * The family's memory: what its processes hold resident, and the copies
+ * The family memory: what its processes hold resident, and the copies
  * of files it is writing (held/cache/), which are its page cache and, as a
- * tmpfs's pages are on Linux, its shared memory. Those copies can be put
+ * the pages of tmpfs are on Linux, its shared memory. Those copies can be put
  * in the store, so they count as available. No swap and no block-device
- * buffers exist. A tier's total and free are the machine's (file::machine).
+ * buffers exist. A tier total and free are the machine (file::machine).
  */
 pub(super) fn meminfo(v: &View) -> Vec<u8> {
     let cached = super::super::super::super::cache::bytes() / 1024;

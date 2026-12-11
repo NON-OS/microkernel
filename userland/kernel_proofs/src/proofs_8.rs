@@ -43,7 +43,7 @@ pub mod registry_names;
 mod safe_mode;
 #[path = "serial_line/mod.rs"]
 pub mod serial_line;
-// CPUID is x86_64's alone, so its proofs are too.
+// CPUID is x86_64 alone, so its proofs are too.
 #[path = "block_slow/mod.rs"]
 pub mod block_slow;
 /// The trip lock (L81b): rows, rule table and world model.

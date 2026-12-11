@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Two scanout surfaces of one size as DMA grants, high and write-combining
-//! (the display pool's), each contiguous from its first IOVA. Half a pair is
+//! those of (the display pool), each contiguous from its first IOVA. Half a pair is
 //! never kept: the first grant goes back when the second is refused.
 
 use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_HIGH, MK_DMA_MAP_WC};
@@ -30,7 +30,7 @@ pub struct Pair {
     pub len: usize,
 }
 
-/// One grant on its own, as the cursor image's: address, IOVA, grant id.
+/// One grant on its own, as those of the cursor image: address, IOVA, grant id.
 pub fn map_one(device_id: u64, epoch: u64, len: u64) -> IntelResult<(u64, u64, u64)> {
     one(device_id, epoch, len).map(|o| (o.user_va, o.device_addr, o.grant_id))
 }

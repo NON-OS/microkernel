@@ -18,9 +18,9 @@
 //! cap ceiling travel here; the installer reads the artifacts from the store
 //! itself, so the request stays small however large the capsule is. A missing
 //! installer, a refusal and a short reply all come back as Refused carrying the
-//! installer's status, so the caller can say why the launch failed.
+//! the status of the installer, so the caller can say why the launch failed.
 //!
-//! The shell's frame loop is the thread that asks, so the answer is waited for
+//! The frame loop of the shell is the thread that asks, so the answer is waited for
 //! only briefly: a load the installer is still running when the wait ends is
 //! InFlight, and the caller follows it on later turns (`state/launch.rs`).
 

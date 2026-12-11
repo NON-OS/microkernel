@@ -20,7 +20,7 @@ use crate::crypto::aes::Ctr64Be;
 use crate::sphinx::constants::{ENCRYPTED_ROUTING_INFO_SIZE, STREAM_CIPHER_KEY_SIZE};
 use alloc::vec;
 
-/// XOR the assembled fields with this hop's keystream.
+/// XOR the assembled fields with the keystream of this hop.
 pub fn encrypt_routing_info(
     info: &RoutingInformation,
     key: &[u8; STREAM_CIPHER_KEY_SIZE],

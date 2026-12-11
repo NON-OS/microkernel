@@ -65,7 +65,7 @@ fn a_misaligned_access_is_refused() {
     assert!(p.0.iter().all(|&b| b == 0));
     assert_eq!(r.r32(1), u32::MAX);
     assert_eq!(r.r16(3), u16::MAX);
-    // The base's own alignment counts: a region starting two bytes into a
+    // The alignment counts of the base: a region starting two bytes into a
     // page has no aligned 32-bit register at offset 0.
     let odd = unsafe { Mmio::new(p.0.as_mut_ptr().add(2), 0x10) };
     odd.w32(0, 0xFFFF_FFFF);

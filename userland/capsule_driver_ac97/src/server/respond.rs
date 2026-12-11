@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Replies go to the sender's call; only the audio server can call here
+//! Replies go to the call of the sender; only the audio server can call here
 //! (the kernel holds the endpoint to it).
 
 use nonos_libc::mk_ipc_reply;

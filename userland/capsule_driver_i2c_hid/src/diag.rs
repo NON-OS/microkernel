@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver's lines on the boot console: what it bound, gave up or left,
+//! The lines of the driver on the boot console: what it bound, gave up or left,
 //! in plain words. No report, frame or device identifier is ever printed.
 
 pub fn line(s: alloc::string::String) {

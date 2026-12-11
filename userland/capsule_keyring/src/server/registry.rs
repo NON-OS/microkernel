@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who owns a service name, by the registry's word at the moment of asking.
+//! Who owns a service name, by the word of the registry at the moment of asking.
 
 use nonos_libc::mk_service_lookup;
 

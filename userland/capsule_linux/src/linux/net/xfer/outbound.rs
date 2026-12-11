@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bytes out of a socket: to a stream's peer, a datagram to the port or the
+//! Bytes out of a socket: to the peer of a stream, a datagram to the port or the
 //! Unix name it is sent to, or a stream outside the family, which routed/
 //! or net.anon carries.
 

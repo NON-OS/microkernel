@@ -16,7 +16,7 @@
 
 //! Serving a guest-visible path out of the packs: whether it is there, and
 //! its bytes. A path the packs do not hold is None, and
-//! the store's own tree answers it instead.
+//! the tree of the store answers it instead.
 
 use alloc::vec::Vec;
 use core::ops::Range;
@@ -31,7 +31,7 @@ pub(super) fn name(visible: &[u8]) -> &[u8] {
 }
 
 /// Its size and whether it is a directory: one a pack names, or one with a
-/// pack's files below it; a name no pack has is known at once (names.rs).
+/// pack files below it; a name no pack has is known at once (names.rs).
 pub fn stat(visible: &[u8]) -> Option<(u64, bool)> {
     let n = name(visible);
     with(|packs| {

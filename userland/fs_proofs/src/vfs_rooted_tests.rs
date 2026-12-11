@@ -128,7 +128,7 @@ fn the_component_rule_is_the_kernels() {
             assert_eq!(inside(r, p), kernel_rules::inside_root(r, p), "{r} {p}");
         }
     }
-    // What the kernel stamps as a root, vfs's normalize leaves as it is, so
+    // What the kernel stamps as a root, vfs normalize leaves as it is, so
     // the two meet on the same spelling.
     for asked in ["/home/ws/crate", "/home//ws/./crate/", "/home/ws/x/../crate"] {
         let root = kernel_rules::normalize(asked).unwrap();

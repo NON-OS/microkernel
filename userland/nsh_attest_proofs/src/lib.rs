@@ -23,10 +23,10 @@
 extern crate alloc;
 
 mod build;
-/// The kernel's own document and encoder, unchanged.
+/// The document of the kernel and encoder, unchanged.
 #[path = "../../../src/security/attest_doc/document.rs"]
 pub mod kernel_document;
-/// The kernel's hashes, at the path its PCR 14 event builder names them.
+/// The hashes of the kernel, at the path its PCR 14 event builder names them.
 #[path = "../../../src/crypto"]
 pub mod crypto {
     pub mod hash {
@@ -42,7 +42,7 @@ pub mod crypto {
         pub use sha512::sha512;
     }
 }
-/// The kernel's PCR 14 event builder, unchanged.
+/// The PCR 14 event builder of the kernel, unchanged.
 #[path = "../../../src/security/capsule_measure"]
 pub mod kernel_measure {
     pub mod algs;

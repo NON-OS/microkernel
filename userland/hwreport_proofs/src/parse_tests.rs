@@ -38,7 +38,7 @@ fn each_wrong_line_is_refused_by_its_number() {
         (good.replace("NONOS-HWREPORT 1", "NONOS-HWREPORT 2"), Fault::NoHeader),
         (good.replace("posture dma-unconfined", "posture maybe"), Fault::Field(3)),
         (good.replace("claimed=1", "claimed=2"), Fault::Field(4)),
-        (good.replace("1536ccef3", "15 36"), Fault::Field(2)),
+        (good.replace("3a0b048ba", "15 36"), Fault::Field(2)),
         (good.replace("end 7", "end 8"), Fault::Count(8)),
         (good.replace("end 7", "end 07"), Fault::Field(8)),
         (good.replace("reason=", "reason=10.0.2.15 "), Fault::Leak(6)),

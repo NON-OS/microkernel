@@ -32,7 +32,7 @@ pub struct ServePipe {
 }
 
 impl ServePipe {
-    /// A connection; None while the endpoint or the core's listen is not up.
+    /// A connection; None while the endpoint or the listen of the core is not up.
     pub fn open() -> Option<Self> {
         let (mut port, mut pid) = (0u32, 0u32);
         let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);

@@ -46,7 +46,7 @@ impl RxRing {
         if !unsafe { completed(c, self.comp_gen) } {
             return None;
         }
-        // The words and the frame are the driver's only once the gen is seen.
+        // The words and the frame are the driver only once the gen is seen.
         fence(Ordering::Acquire);
         let (d0, d2) =
             unsafe { (read_volatile(addr_of!((*c).d0)), read_volatile(addr_of!((*c).d2))) };

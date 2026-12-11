@@ -26,7 +26,7 @@ use nonos_proof_abi::wire::Header;
 use super::errno::{EINVAL, ENOENT, EPERM};
 use super::transfer::Desk;
 
-/// The caller as the kernel's service registry names it.
+/// The caller as the service registry of the kernel names it.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Caller {
     pub pid: u32,

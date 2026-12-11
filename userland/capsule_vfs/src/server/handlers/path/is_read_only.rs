@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /// The trees no client may change: the signed capsule artifacts, and the
-/// recon probe's trust root, whose keys decide which scopes it accepts. vfs
+/// the trust root of recon probe, whose keys decide which scopes it accepts. vfs
 /// seeds both itself at boot, outside these handlers.
 const READ_ONLY_ROOTS: [&str; 2] = ["/capsules", "/etc/nonos-recon"];
 

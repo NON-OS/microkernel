@@ -17,11 +17,11 @@
 //! The network requesters a route can end at, from the validator.
 //!
 //! A requester is the service on an exit that opens connections on the
-//! client's behalf, and its address says who receives what leaves the
+//! client behalf, and its address says who receives what leaves the
 //! mixnet. That address used to be asked of each exit over plain HTTP on its
 //! node port, and nothing checked the answer: anyone on the path to one exit
-//! could name a requester of their own and become the client's exit. The
-//! validator publishes every node's self-description over the same TLS
+//! could name a requester of their own and become the exit of the client. The
+//! validator publishes every node self-description over the same TLS
 //! connection the node list comes from, so the address is taken from there,
 //! and one is kept only when the gateway it names is an exit gateway in the
 //! authenticated node list.
@@ -35,7 +35,7 @@ use super::exit_address::ExitAddress;
 use super::https::fetch_tls;
 use super::live::{API_ADDRESSES, API_HOST};
 
-/// The validator's node self-descriptions, every node in one answer.
+/// The validator node self-descriptions, every node in one answer.
 const DESCRIBED_PATH: &str = "/api/v1/nym-nodes/described";
 /// The whole document ran to 1,563,754 bytes for 841 nodes on 2026-09-28;
 /// this leaves room for the network to grow without letting an answer take

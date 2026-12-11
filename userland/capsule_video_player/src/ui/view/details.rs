@@ -58,7 +58,7 @@ pub fn paint(fb: &mut PaintBuffer, app: &VideoApp, outer: Rect) {
     let below = s.px(STRIP_H) + s.px(12);
     let body = Rect { y: outer.y + below, h: outer.h.saturating_sub(below), ..outer };
     /* The video the player has open, which a handed-over file or a search
-     * since can make other than the library's selected row. */
+     * since can make other than the selected row of the library. */
     let item = match app.playing_item() {
         Some(item) => item,
         None => {

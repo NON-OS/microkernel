@@ -39,7 +39,7 @@ fn every_rule_refuses_every_single_bit_flip_of_the_type_or_machine() {
 
 #[test]
 fn the_size_rule_comes_before_the_route_as_in_the_loader() {
-    // The loader's validate_elf bounds the span before load_kernel routes
+    // The loader validate_elf bounds the span before load_kernel routes
     // the image, so a too-large ET_EXEC is a size refusal, not a route one.
     let b = elf(
         2,

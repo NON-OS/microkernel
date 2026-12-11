@@ -3,8 +3,8 @@
 ## Role
 
 `capsule_keyring` is the in-memory key store: it keeps key records for the
-capsules that own them, holds the wallet's Ethereum and NOX keys, signs with
-them, and seals the wallet's account into a vault record that survives a reboot.
+capsules that own them, holds the wallet Ethereum and NOX keys, signs with
+them, and seals the account of the wallet into a vault record that survives a reboot.
 It ships and is spawned at init; it is not parked. The capsule catalog is
 [docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md),
 and the wallet page is
@@ -36,7 +36,7 @@ keyring -- resolve_caller --> in-memory store, 128 keys, 16 per owner
 - Crypto (`0x20`) is for the two kernel crypto syscalls the capsule drives:
   `crypto_random` (`CryptoRandom`) for generated keys and nonces, and
   `machine_key` (`CryptoMachineKey`) for the machine root the vault derives each
-  record's key from (`src/vault/root.rs`). secp256k1 signing and public keys are
+  the key of the record from (`src/vault/root.rs`). secp256k1 signing and public keys are
   computed in process by `nonos_secp256k1` (`src/server/secp.rs`), not by a
   kernel call. The kernel holds no user keys and no keyring policy.
 
@@ -50,16 +50,16 @@ keyring -- resolve_caller --> in-memory store, 128 keys, 16 per owner
 |---|---|
 | `OP_STORE`, `OP_RETRIEVE`, `OP_DELETE`, `OP_METADATA`, `OP_COUNT` | caller-owned key records |
 | `OP_LOCK`, `OP_UNLOCK` | lock or release one entry the caller owns |
-| `OP_LIST` (31) | `[pid u32][key type u8]` -> `[count u32][id u32 each]`: the caller's own ids of one kind |
+| `OP_LIST` (31) | `[pid u32][key type u8]` -> `[count u32][id u32 each]`: the caller ids of one kind |
 | `OP_WALLET_IMPORT`, `OP_WALLET_GENERATE`, `OP_WALLET_GENERATE_HD`, `OP_WALLET_RECOVER`, `OP_WALLET_DERIVE` | create or derive a wallet key: from a 32-byte secret, at random, or from a BIP39 mnemonic (m/44'/60'/0'/0/0) |
 | `OP_WALLET_ADDRESS`, `OP_WALLET_EXPORT` | the Ethereum address; the raw key, to its owner only |
-| `OP_SIGN_TYPED_DATA` | a recoverable EIP-712 signature over an entry of the keyring's own table (`src/server/typed/`); see below |
+| `OP_SIGN_TYPED_DATA` | a recoverable EIP-712 signature over an entry of the table of the keyring (`src/server/typed/`); see below |
 | `OP_SIGN_NOX_STAKE_APPROVE`, `OP_SIGN_NOX_STAKE`, `OP_SIGN_NOX_UNSTAKE`, `OP_SIGN_NOX_STAKE_LOCKED`, `OP_SIGN_TX` | raw signed EIP-1559 transactions |
 | `OP_LIST_WALLET_RAILS` | the wallet rails and their status |
-| `OP_VAULT_SEAL`, `OP_VAULT_OPEN`, `OP_SHIELD_MATERIAL`, `OP_SHIELD_SEAL`, `OP_SHIELD_OPEN` | seal, open and shield the wallet's account record; the wallet only |
+| `OP_VAULT_SEAL`, `OP_VAULT_OPEN`, `OP_SHIELD_MATERIAL`, `OP_SHIELD_SEAL`, `OP_SHIELD_OPEN` | seal, open and shield the account record of the wallet; the wallet only |
 | `OP_SIGN_NOX_RECEIPT` (11), `OP_SIGN_NOX_APPROVE` (12) | retired: EINVAL. Both signed for the retired, upgradeable ReceiptSettlement proxy; the numbers stay reserved (`src/protocol/retired.rs`) |
 | `OP_SIGN_ETH_TRANSFER` (13), `OP_SIGN_NOX_TRANSFER` (18) | retired: EINVAL. Each signed a plain transfer for any caller and no part of the OS asked for either; the numbers stay reserved |
-| `OP_LOCK_SET` (32), `OP_LOCK_CHECK` (33), `OP_LOCK_LOAD` (34), `OP_LOCK_STATE` (35) | the lock screen's passphrase verifier; see below |
+| `OP_LOCK_SET` (32), `OP_LOCK_CHECK` (33), `OP_LOCK_LOAD` (34), `OP_LOCK_STATE` (35) | the passphrase verifier of the lock screen; see below |
 
 Creating, importing and signing go only to the names that use them
 (`src/protocol/callers.rs`, asked by `src/server/key_gate.rs` before any
@@ -69,8 +69,8 @@ handler; anyone else gets `EACCES`):
 |---|---|
 | `OP_STORE` | `driver.bt_usb0` (its bond records) |
 | `OP_WALLET_GENERATE` | `payment` (the meter) |
-| `OP_WALLET_IMPORT`, `OP_SIGN_TX`, `OP_SIGN_TYPED_DATA` | the wallet's windows, `payment` |
-| `OP_WALLET_GENERATE_HD`, `_RECOVER`, `_DERIVE`, the four `OP_SIGN_NOX_STAKE*`/`UNSTAKE` ops | the wallet's windows |
+| `OP_WALLET_IMPORT`, `OP_SIGN_TX`, `OP_SIGN_TYPED_DATA` | the windows of the wallet, `payment` |
+| `OP_WALLET_GENERATE_HD`, `_RECOVER`, `_DERIVE`, the four `OP_SIGN_NOX_STAKE*`/`UNSTAKE` ops | the wallet windows |
 
 Each of these five names owns at most `MAX_KEYS_PER_OWNER` (16) entries,
 and a const assertion holds 5 x 16 within `MAX_KEYS` (128), so no other
@@ -89,12 +89,11 @@ answered, the records go to whichever pid owns the name now, so a restarted
 driver finds its bonds with `OP_LIST`. They last the boot only until
 Decision 27.
 
-### The lock screen's verifier (32 to 35)
+### The verifier of the lock screen (32 to 35)
 
 The keyring holds the one verifier the lock screen checks against
 (`src/lock/`, wire and record in `userland/nonos_lock`). It never holds the
-passphrase: a set or a check derives an Argon2id tag (RFC 9106's second
-recommended parameters: 64 MiB, three passes, four lanes; about 0.3 s a check
+passphrase: a set or a check derives an Argon2id tag (RFC the second recommended parameters of 9106: 64 MiB, three passes, four lanes; about 0.3 s a check
 on a 2.1 GHz Xeon core) under a 16-byte random salt, compares it with the
 held tag in constant time, and wipes the request, the derived tag and the
 work area. Wrong entries are counted in the record; after three, each next
@@ -113,39 +112,39 @@ The blob is the record sealed with `nonos_vault` under the machine key
 record in the clear, and a clear blob is taken back only on a machine with no
 TPM, so one cannot stand in for a sealed record. The shell keeps the blob on
 disk; the keyring keeps nothing. The gate is `src/protocol/lock_callers.rs`,
-apart from the key store's creators, since these callers own no keys. The
-keyring's heap is 16 MiB plus 68 MiB for the work area; when that much is not
+apart from the creators of the key store, since these callers own no keys. The
+the heap of keyring is 16 MiB plus 68 MiB for the work area; when that much is not
 to be had it starts with 16 MiB and a set or check answers `E_NOMEM`.
 
 ### `OP_SIGN_TYPED_DATA` (30)
 
 Request: `pid u32 | key u32 | entry u16 | reserved u16 = 0 | chain_id u64 | n u8 | n x 32-byte words`,
-little-endian, the words the EIP-712 encoding of the entry's fields in order.
+little-endian, the words the EIP-712 encoding of the fields of the entry in order.
 
 Reply, 181 bytes: `signer[20] | domainSeparator[32] | structHash[32] | digest[32] | sig[65]`.
 
 The caller never supplies a type, a domain or a verifying contract: those come
 from the table in `src/server/typed/`, which reads each struct, its domain and
-the contract's address on each chain from `nonos_nox_config`. It has three
+the address of the contract on each chain from `nonos_nox_config`. It has three
 entries:
 
 - 1, `Voucher` under "NONOS Settlement", callable by the `payment` service. Its
-  `payer` field must be the signing key's address.
+  `payer` field must be the address of the signing key.
 - 2, `PublisherBinding`, under "NONOS Bond", callable by the wallet.
 - 3, `ReleaseAttest`, under "NONOS Bond", callable by the wallet.
 
 A request is signed only when every one of these holds:
 
-- the caller owns one of the entry's services;
+- the caller owns one of the services of the entry;
 - `resolve_caller` passes;
 - the chain is mainnet or Sepolia;
-- the entry's contract is deployed on that chain;
-- every word is a canonical encoding of its field's type;
-- the key is the caller's own, unlocked and unexpired.
+- the contract of the entry is deployed on that chain;
+- every word is a canonical encoding of the type of its field;
+- the key is the caller, unlocked and unexpired.
 
 Failures answer `EACCES` for the caller, `ENOENT` for a contract not deployed,
 and `EINVAL` for anything else. No contract is deployed yet, so every entry
-refuses with `ENOENT`. `wallet_proofs` holds the table's pure code and pins its
+refuses with `ENOENT`. `wallet_proofs` holds the pure code of the table and pins its
 hashes.
 
 `OP_LIST_WALLET_RAILS` returns:
@@ -178,7 +177,7 @@ it.
 ## Privacy and persistence
 
 Key records live only in capsule memory and are gone at reboot. The one
-exception is the wallet's account: `OP_VAULT_SEAL` returns a blob sealed by
+exception is the account of the wallet: `OP_VAULT_SEAL` returns a blob sealed by
 `nonos_vault` under a key derived per record from the machine root, which the
 wallet keeps itself. Only the wallet may seal or open it: `may_use_vault`
 accepts a sender only when it owns one of `app.nonos_wallet`,
@@ -214,7 +213,7 @@ RLP under `src/server/rlp/`; the vault under `src/vault/`. Nothing else.
 ## Wire format
 
 Every request carries an 8-byte header: a `u32` sequence number and a `u16` op
-(`HDR_LEN = 8`, `src/protocol/types.rs`), then the op's payload. The reply echoes
+(`HDR_LEN = 8`, `src/protocol/types.rs`), then the payload of the op. The reply echoes
 the sequence number and carries a status with the result bytes. A frame shorter
 than the header is answered `EINVAL` under sequence 0. The kernel reply endpoint
 is `0x1_0000_0002`, distinct from ramfs, entropy and crypto so concurrent
@@ -234,8 +233,8 @@ is ever mirrored into kernel service state.
 - Drop the keys of an owner that ended, each wiped as its own delete would have;
   checked every two seconds while requests arrive, and before any request when
   the store is full (`src/server/reap.rs`, `src/store/ended.rs`). Records kept
-  for a name stay, for the name's next owner.
-- Only a `BOND_HOLDERS` name's owner stores key types 10 and 11.
+  for a name stay, for the next owner of the name.
+- Only the owner of a `BOND_HOLDERS` name stores key types 10 and 11.
 - `unlock` and its locking twin act only on an entry the caller owns.
 - Only the wallet pids may seal or open the vault.
 - Never mirror keys into kernel service state; wipe the receive buffer after
@@ -250,10 +249,10 @@ is ever mirrored into kernel service state.
 `userland/wallet_proofs` (`keyring_owner_tests.rs`) runs the real store on the
 host: the per-owner share and the dropping of ended owners' keys, with the vault
 gate rule exercised there too. `keyring_bond_tests.rs` covers records kept by
-name: refused through `OP_STORE`'s plain path, kept past their pid, adopted by
-the name's next owner, listed per kind, and the per-owner share across a
+name: refused through `OP_STORE` plain path, kept past their pid, adopted by
+the next owner of the name, listed per kind, and the per-owner share across a
 restart. The static gate `nonos-ci/run-static-checks.sh`
-runs `scripts/check_mirror_caps.py` over the spawn mirror's capability word.
+runs `scripts/check_mirror_caps.py` over the capability word of the spawn mirror.
 
 ## Release checklist
 
@@ -264,8 +263,8 @@ runs `scripts/check_mirror_caps.py` over the spawn mirror's capability word.
 
 ## Explicit non-goals today
 
-No hardware secure element or remote sync. The lock screen's passphrase is
-entered in the shell's trusted band and only checked here. The vault blob is stored
+No hardware secure element or remote sync. The passphrase of the lock screen is
+entered in the trusted band of the shell and only checked here. The vault blob is stored
 by the wallet, not here. The capsule serves no on-disk key file.
 
 ## Verification

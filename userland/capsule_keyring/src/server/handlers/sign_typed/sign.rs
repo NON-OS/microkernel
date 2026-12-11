@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! OP_SIGN_TYPED_DATA: an EIP-712 signature over one of the messages in the
-//! keyring's own table (server/typed), for a key the caller owns.
+//! the table of keyring (server/typed), for a key the caller owns.
 //!
 //! The caller names an entry and gives its field values. The type, the
 //! domain and the verifying contract come from the table, so no request

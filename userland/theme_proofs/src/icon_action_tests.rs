@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The action icons a window's chrome draws: each is a whole 192-pixel mask,
+//! The action icons the chrome of a window draws: each is a whole 192-pixel mask,
 //! marks something, keeps a clear border, and is not a copy of another icon.
 
 use nonos_toolkit::icons::{mask, IconId};

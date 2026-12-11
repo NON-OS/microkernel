@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The firmware tables' measurement (F-90): each record's bytes, the list
+//! The firmware tables' measurement (F-90): the bytes of each record, the list
 //! in hand-out order with an identical repeat skipped and a changed table
 //! kept, and one digest over the domain, the count and every record that
 //! any change of order, count, table or byte moves.

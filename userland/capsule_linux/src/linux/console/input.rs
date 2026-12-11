@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A guest reading the terminal: what the person typed, taken from the
-//! personality's stdin inbox into the family's queue as it is asked for.
+//! the stdin inbox of the personality into the queue of the family as it is asked for.
 
 use nonos_libc::mk_stdin_read;
 
@@ -47,7 +47,7 @@ pub(super) fn pull() {
     }
 }
 
-/// `read` of the console's input: what was typed, up to a line; an end of
+/// `read` of the input of the console: what was typed, up to a line; an end of
 /// file once for each typed; EAGAIN, which parks the reader, when nothing
 /// is waiting. A family on no terminal is typed nothing: end of file.
 pub fn read(guest: &Guest, buf: u64, len: u64) -> u64 {

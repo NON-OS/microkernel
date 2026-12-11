@@ -25,7 +25,7 @@
 //!
 //! Pure; the proofs hold it.
 
-/// Streams the browser names at one proxy, 1 to this. Below the proxy's
+/// Streams the browser names at one proxy, 1 to this. Below the proxy
 /// eight, which also counts the unnamed stream 0.
 pub const STREAMS: u32 = 7;
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a futex call asks for, decoded and checked as Linux's do_futex checks
+//! What a futex call asks for, decoded and checked as Linux do_futex checks
 //! it before any word is read. Pure, so the host proofs hold every refusal.
 
 use crate::linux::abi::errno;
@@ -35,7 +35,7 @@ const PI: [u64; 6] = [6, 7, 8, 11, 12, 13];
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Cmd {
     /// Wait while the word holds the value, to be woken by a wake whose
-    /// bitset meets `bits`. WAIT_BITSET's timeout is a deadline, WAIT's a
+    /// bitset meets `bits`. The timeout of WAIT_BITSET is a deadline, WAIT a
     /// distance from now.
     Wait { bits: u32, absolute: bool },
     /// Wake waiters on the word whose bitset meets `bits`.
@@ -45,13 +45,13 @@ pub enum Cmd {
     Requeue { compare: bool },
 }
 
-/// `futex(uaddr, op, val, timeout or val2, uaddr2, val3)`'s command, or the
+/// `futex(uaddr, op, val, timeout or val2, uaddr2, val3)` command, or the
 /// errno Linux refuses it with: FUTEX_CLOCK_REALTIME on anything but
 /// WAIT_BITSET, and any operation not served, ENOSYS; a zero bitset, and a
 /// word not on a four-byte boundary, EINVAL. Priority inheritance is
-/// ENOTSUP, the answer POSIX gives for a protocol a system lacks: musl's
+/// ENOTSUP, the answer POSIX gives for a protocol a system lacks: musl
 /// pthread_mutexattr_setprotocol probes with FUTEX_LOCK_PI and returns its
-/// errno, and PulseAudio (Telegram's audio) aborts on any but 0 or ENOTSUP.
+/// errno, and PulseAudio (Telegram audio) aborts on any but 0 or ENOTSUP.
 pub fn decode(uaddr: u64, op: u64, uaddr2: u64, val3: u64) -> Result<Cmd, i64> {
     let cmd = op & !(FUTEX_PRIVATE_FLAG | FUTEX_CLOCK_REALTIME);
     if op & FUTEX_CLOCK_REALTIME != 0 && cmd != FUTEX_WAIT_BITSET {

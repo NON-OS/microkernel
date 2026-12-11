@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The IPC framing of net.nym that stands alone: the records a batched read
-//! answers with, the sizes a session's buffers are counted in, and the
-//! request header's magic, errnos, ops and limits.
+//! answers with, the sizes the buffers of a session are counted in, and the
+//! request header magic, errnos, ops and limits.
 
 #[path = "../../capsule_net_nym/src/protocol/batch.rs"]
 pub mod batch;

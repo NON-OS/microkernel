@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiUsbPorts and MkAcpiExternalPort: a USB host's port facts, and a
+//! MkAcpiUsbPorts and MkAcpiExternalPort: a USB host port facts, and a
 //! PCIe port firmware calls external-facing, each named by its function.
 
 use super::acpi::{ok, tag4, Errno};
@@ -29,7 +29,7 @@ fn bus_devfn(f: Bdf) -> u64 {
     u64::from(f.1) << 8 | u64::from(f.2 << 3 | f.3)
 }
 
-/// The host's broker device id.
+/// The host broker device id.
 pub fn usb_ports(f: Bdf, facts: &[u8]) -> Result<u64, Errno> {
     let (ptr, len) = (facts.as_ptr() as u64, facts.len() as u64);
     ok(mk_syscall_raw(USB_PORTS, [u64::from(f.0), bus_devfn(f), ptr, len, 0, 0]))

@@ -41,7 +41,7 @@ pub fn sender() -> u32 {
     served(|s| s.sender.load(Ordering::Relaxed))
 }
 
-/// While set, a handler's reply is held in its buffer rather than sent, so
+/// While set, the reply of a handler is held in its buffer rather than sent, so
 /// the controller multiplexer can read it, rewrite the ids in it, and send
 /// it itself (`mux`). Run `f` so; returns the length of the reply it built,
 /// 0 if it sent none.

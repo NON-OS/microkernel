@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One .deb: held to the market's pin when it is the one chosen and to the
+//! One .deb: held to the pin of the market when it is the one chosen and to the
 //! SHA-256 the signed index gives it, then its data member unpacked.
 //! Maintainer scripts in the control member are never run.
 

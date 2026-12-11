@@ -20,7 +20,7 @@ use super::header::{parse_response, write_request};
 use super::seq;
 use super::wire::{L2_HDR_LEN, OP_SET_IP};
 
-// Body layout matches `capsule_net_l2`'s set_ip handler: 4-byte IPv4.
+// Body layout matches `capsule_net_l2` set_ip handler: 4-byte IPv4.
 const BODY_LEN: usize = 4;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

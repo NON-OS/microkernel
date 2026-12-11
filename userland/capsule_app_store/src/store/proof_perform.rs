@@ -17,7 +17,7 @@
 //! The call a step asks for, made, and the event it came to; None when
 //! nothing came. A STATUS waits CALL_MS: the job answers it at once while
 //! its worker thread proves (capsule_prove worker.rs). One that still times
-//! out is given up and the next tick asks again; the kernel drops the first's
+//! out is given up and the next tick asks again; the kernel drops the first
 //! late reply where it lands (recv_reply.rs), so the two never cross.
 
 use nonos_libc::{mk_prove_job, mk_service_lookup, mk_uptime_ms, PROVE_JOB_PROVE};
@@ -30,7 +30,7 @@ use super::proof_state::Run;
 const SERVICE: &[u8] = b"app.prove.job";
 /// Init spawns the prover on the ask; not up in this long, it did not start.
 const ASK_MS: i64 = 10_000;
-/// The job's QUIET_MS (capsule_prove/src/job/exit_rule.rs).
+/// The QUIET_MS of the job (capsule_prove/src/job/exit_rule.rs).
 const QUIET_MS: i64 = 10 * 60 * 1000;
 /// PROVE and STATUS are answered at once, and GET from a finished job.
 const CALL_MS: u64 = 2_000;

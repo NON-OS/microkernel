@@ -25,7 +25,7 @@ use super::ui::metrics::metrics;
 
 // Scroll is in pixels, not rows: the screens are cards and gauges of differing
 // heights, so a row index no longer names a position on any of them. The frame
-// funnel records the pane height and the active screen's content height on the
+// funnel records the pane height and the content height of the active screen on the
 // way through, which is the only place both are known at once.
 pub struct State {
     pub section: Section,

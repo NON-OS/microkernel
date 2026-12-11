@@ -61,7 +61,7 @@ pub mod uefi_attrs;
 pub mod uefi_revision;
 #[path = "usb_msc_report_tests.rs"]
 mod usb_msc_report_tests;
-/// The in-kernel virtio-rng's gate: never available while it cannot deliver.
+/// The in-kernel virtio-rng gate: never available while it cannot deliver.
 /// Which virtio devices may be confined.
 #[path = "virtio_confine/mod.rs"]
 pub mod virtio_confine;

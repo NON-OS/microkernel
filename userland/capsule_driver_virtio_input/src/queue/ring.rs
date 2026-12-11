@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The event queue's split ring. Every descriptor points at its own 8-byte
+//! The split ring of the event queue. Every descriptor points at its own 8-byte
 //! buffer for good; a buffer the device filled is read, then offered again.
 
 use core::ptr::write_volatile;

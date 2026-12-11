@@ -13,7 +13,7 @@
  *
  * fuzz-seeds/ holds the inputs that found a bug, each named for it: the two
  * stat-size-int64-max inputs lie a STAT size of INT64_MAX, which overflowed
- * the block count before 1196937e34 (UBSan: fd.c, signed overflow). They run
+ * the block count before the fix (UBSan: fd.c, signed overflow). They run
  * clean now; a fuzzer started on them replays them first.
  *
  * Every call is non-blocking: the fake clock never advances, so a blocking
@@ -141,7 +141,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *d, size_t n)
 		l.set_status = flags & 4 ? 1 : 0;
 		uint16_t bl; memcpy(&bl, d + at + 6, 2);
 		at += 8;
-		if (flags & 16) l.count_delta = (int8_t)d[at - 5];   /* the status word's high byte */
+		if (flags & 16) l.count_delta = (int8_t)d[at - 5];   /* the status word high byte */
 		if (flags & 8) {
 			size_t take = bl % sizeof bodies[i];
 			size_t have = n - at < take ? n - at : take;

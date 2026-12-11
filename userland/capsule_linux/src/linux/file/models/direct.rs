@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Reading a model straight into a guest: the kernel opens the model's
- * sealed sectors into the guest's own pages, so no copy of its bytes
- * passes through this capsule's memory on the way.
+ * Reading a model straight into a guest: the kernel opens the model
+ * sealed sectors into the pages of the guest, so no copy of its bytes
+ * passes through the memory of this capsule on the way.
  */
 
 use nonos_libc::mk_data_read_peer;
@@ -29,7 +29,7 @@ use super::name::{owns, volume_name};
 /*
  * The most one read moves. The kernel takes up to 4 MiB, but it opens the
  * range with interrupts masked, so a read is kept to what the rest of the
- * family's reads move.
+ * family reads move.
  */
 const MOST: u64 = 1 << 20;
 

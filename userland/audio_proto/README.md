@@ -53,4 +53,4 @@ returns zero when `out` is too short.
 (`src/sound/play.rs`). `userland/audio_proto_proofs` checks the header and
 tone layout against the offsets the server reads, and the refusal and
 stream-owner rules. The audio path is described in
-[Audio and media](../../docs/handbook/audio-and-media.md).
+[Audio and media](../../docs/using/audio.md).

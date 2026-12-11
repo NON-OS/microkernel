@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A client's surface lent to the display engine: attached here (its owner
+//! The surface of a client lent to the display engine: attached here (its owner
 //! must have named this driver a receiver), then imported read only into
-//! the device's IOMMU domain (`MkDmaImportSurface`). Given back in the
+//! the IOMMU domain of the device (`MkDmaImportSurface`). Given back in the
 //! other order: the import first, which the kernel answers only once the
 //! device can no longer read it, then the attach.
 
@@ -28,7 +28,7 @@ use nonos_libc::{
     DmaImportOut, SurfaceDescriptor,
 };
 
-/// The kernel's ENODEV: no IOMMU confines the device.
+/// The ENODEV of the kernel: no IOMMU confines the device.
 const K_ENODEV: i64 = -19;
 
 pub fn lend(device_id: u64, epoch: u64, handle: u64) -> Result<Lent, Errno> {

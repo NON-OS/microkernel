@@ -30,7 +30,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         }
     };
     // Off the Direct route only the anonymity transports reach the clearnet,
-    // and a development build's own dev-mirror relay (gate.rs).
+    // and a development build dev-mirror relay (gate.rs).
     if !may_connect_to(sender_pid, endpoint.remote, endpoint.port) {
         let _ = reply(sender_pid, MAGIC_NTCP, OP_CONNECT, E_REFUSED, req.request_id, &[], tx);
         return;

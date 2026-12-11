@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Which process owns net.core now, as the kernel's registry says. Asked on
+//! Which process owns net.core now, as the registry of the kernel says. Asked on
 //! each link request rather than kept, so a net.core that restarts under a
 //! new pid is followed, and none at all admits nobody.
 

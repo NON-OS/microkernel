@@ -23,11 +23,11 @@ use nsh_wire::WireError;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Verdict {
-    /// Every step passed, the footer's signature included.
+    /// Every step passed, the signature of the footer included.
     Complete {
         entries: u32,
         end_ms: u64,
-        /// The footer's end reason, 1 to 6.
+        /// The end reason of the footer, 1 to 6.
         end_reason: u8,
         /// The record holds a `BOX` entry, a kind that is still provisional
         /// (docs/nsh/nsh-v1-record.md): no host should sign one yet.
@@ -50,7 +50,7 @@ pub enum RecordRefusal {
     /// Steps 2 to 4: the document, the challenge, the enrolment or the
     /// firmware PCRs.
     Host(HostRefusal),
-    /// Step 5: the chain does not recompute to the footer's value.
+    /// Step 5: the chain does not recompute to the value of the footer.
     Chain,
     /// Step 6: the host keys' signature over the footer.
     Sig(Half),
@@ -60,12 +60,12 @@ pub enum RecordRefusal {
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CkptRefusal {
     Parse(WireError),
-    /// It names another session than the record's.
+    /// It names another session than those of the record.
     Session,
     /// The host keys' signature over it; the half that failed.
     Sig(Half),
     /// It covers an entry the record does not hold.
     Beyond,
-    /// The record's chain after its entry is not the value it signs.
+    /// The chain of the record after its entry is not the value it signs.
     Chain,
 }

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkMmap's backing loop (syscall/microkernel/memory/va/map_loop.rs), the
+//! The backing loop of MkMmap (syscall/microkernel/memory/va/map_loop.rs), the
 //! shipping source driven by a recorder: every frame zeroed before it is
 //! mapped, shootdowns served before every page, an interrupt window every
 //! WINDOW_PAGES pages and never more than that apart, and every failure

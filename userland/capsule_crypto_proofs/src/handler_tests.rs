@@ -68,7 +68,7 @@ fn hkdf_gives_rfc_5869_and_every_length_up_to_two_blocks() {
     let okm3 =
         "8da4e775a563c18f715f802a063c5a31b8a11f5c5ee1879ec3454e5f3c738d2d9d201395faa4b61a96c8";
     assert_eq!(hkdf(42, &[], &ikm, &[]), hex(okm3));
-    // Every shorter length is the same stream cut short (HKDF's defining
+    // Every shorter length is the same stream cut short (HKDF defining
     // property), checked at each length up to 64 against the 64-byte output
     // pyca/cryptography gives.
     let full = hex("3cb25f25faacd57a90434f64d0362f2a2d2d0a90cf1a5a4c5db02d56ecc4c5bf34007208d5b887185865b4b0a85a993b89b9b65683d60f0106d28fff039d0b6f");

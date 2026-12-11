@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The store's ask for the headless prover.
+//! The ask of the store for the headless prover.
 
 use crate::syscall::{call_raw, N_MK_PROVE_JOB};
 
-/// PROVE, the store's: the person's sealed run, proven for a listing.
+/// PROVE, those of the store: the sealed run of the person, proven for a listing.
 pub const PROVE_JOB_PROVE: u64 = 1;
-/// DELIVER, a vendor supervisor's: one served request, attested.
+/// DELIVER, a vendor supervisor: one served request, attested.
 pub const PROVE_JOB_DELIVER: u64 = 2;
-/// RECEIPT, a launcher's: the receipt of a boxed run it started (letter agent-02).
+/// RECEIPT, those of a launcher: the receipt of a boxed run it started (letter agent-02).
 pub const PROVE_JOB_RECEIPT: u64 = 3;
 
 /// Ask init for nonos.prove on app.prove.job, bound to this caller: 0, or
 /// EBUSY while one is asked for, a prover runs, or the DELIVER rate holds,
 /// or EPERM for a caller the kind does not take. The frame itself goes to
-/// app.prove.job in nonos_proof_abi::wire's frames.
+/// app.prove.job in the frames of the nonos_proof_abi::wire.
 pub fn mk_prove_job(kind: u64) -> i64 {
     call_raw(N_MK_PROVE_JOB, [kind, 0, 0, 0, 0, 0])
 }

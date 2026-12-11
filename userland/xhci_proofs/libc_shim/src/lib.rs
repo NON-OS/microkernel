@@ -21,8 +21,8 @@
 //! host memory a test can reach as the controller would (`grants`). The
 //! broker serves one device per test thread: a register window the test
 //! offers, the interrupt kinds it says the device has, and an ordered log
-//! of everything given back (`log`). The server's replies are kept for the
-//! test (`ipc`). Registers are reached through the real libc's ordered
+//! of everything given back (`log`). The replies of the server are kept for the
+//! test (`ipc`). Registers are reached through the real libc ordered
 //! accessors (`ordered`), as on the target.
 
 mod broker;
@@ -44,7 +44,7 @@ mod pci_config_write;
 mod process;
 mod said;
 mod unmap;
-/// libc's own park policy, run against the stand-ins here.
+/// the park policy of libc, run against the stand-ins here.
 #[path = "../../../libc/src/wait/mod.rs"]
 pub mod wait;
 

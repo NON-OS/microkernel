@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The chain views the publisher screen's rows wait on, read by settle's
- * READ for an entry that is this account's: bondOf (30) greys Withdraw
- * the bond until it unlocks (Q6), credit (35) the Bond's credit at 0
+ * The chain views the rows of the publisher screen wait on, read by settle
+ * READ for an entry that is that of this account: bondOf (30) greys Withdraw
+ * the bond until it unlocks (Q6), credit (35) the credit of the Bond at 0
  * (Q7); MIN_BOND (33) and NOX allowance (2) build the bond (Q1, Q2).
  * A row whose view has not answered stays greyed: none is guessed.
  */
@@ -42,7 +42,7 @@ pub struct Views {
 
 impl Views {
     /// The first view not yet read, as a READ; None once all are in, or
-    /// for an entry that is not this account's.
+    /// for an entry that is not that of this account.
     pub fn next(&self, k: &impl Keccak, e: &MarketplaceEntry, me: &[u8; 20]) -> Option<Read> {
         let at = |c| address(self.chain_id, c).ok();
         let read = |p: &Publisher| landed_read(k, p, me, &at);

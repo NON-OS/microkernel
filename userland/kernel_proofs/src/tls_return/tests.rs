@@ -22,7 +22,7 @@ const SIGNAL_ENTER: &str = include_str!("../../../../src/process/foreign/signal_
 const EXEC_ENTER: &str = include_str!("../../../../src/process/foreign/exec_enter.rs");
 const TICK: &str = include_str!("../../../../src/process/foreign/interrupt/tick.rs");
 
-/// One guest thread's view: what the CPU's FS register holds and what its
+/// The view of one guest thread: what the FS register of the CPU holds and what its
 /// control block holds.
 struct Thread {
     cpu_fs: u64,
@@ -40,7 +40,7 @@ impl Thread {
         self.cpu_fs = self.block;
     }
 
-    /// trap_wait's value return, before the fix and after it.
+    /// the value return of trap_wait, before the fix and after it.
     fn value_return(&mut self, reloads: bool) {
         if reloads {
             self.cpu_fs = self.block;
@@ -75,7 +75,7 @@ fn without_the_reload_an_unswitched_return_keeps_the_old_base() {
     assert_eq!(after_set_fs(true, false), 0x7fff_f000);
 }
 
-/// The text of the `Answer::Value` arm of trap_wait's settle.
+/// The text of the `Answer::Value` arm of the settle of trap_wait.
 fn value_arm() -> &'static str {
     let start = TRAP_WAIT.find("Answer::Value(value) =>").expect("settle answers a value");
     let rest = &TRAP_WAIT[start..];

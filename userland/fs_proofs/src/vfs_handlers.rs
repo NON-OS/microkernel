@@ -19,7 +19,7 @@
 // two support modules as siblings here gives the real handler sources the
 // module shape they compile against inside the capsule, which lets the wire
 // proofs call the production encoder instead of a copy of it. They are the
-// crate root's own includes, named again, so each source is compiled once.
+// crate the includes of root, named again, so each source is compiled once.
 
 pub(crate) use crate::vfs_path as path;
 pub(crate) use crate::vfs_util as util;
@@ -52,7 +52,7 @@ mod owned_tests;
 pub mod paths;
 #[path = "../../capsule_vfs/src/server/fs_gate/reach.rs"]
 pub mod reach;
-// What a caller held to a file root reaches (a local build's).
+// What a caller held to a file root reaches (those of a local build).
 #[path = "../../capsule_vfs/src/server/fs_gate/rooted.rs"]
 pub mod rooted;
 #[cfg(test)]

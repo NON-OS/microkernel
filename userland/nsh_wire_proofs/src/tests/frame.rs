@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The length field is judged before the body: at each stage's cap it
+//! The length field is judged before the body: at each stage cap it
 //! passes, one over it is `Oversize`, and a sealed frame too short to hold
 //! a type byte and a tag is `Short`.
 

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The contracts the OS calls, reads or signs for. NOX is the kept token; the
-//! rest are the project's new marketplace set, the Shield pool a
-//! meter is funded from, and that pool's AmountPolicy (v1.4.17).
+//! rest are the new marketplace set of the project, the Shield pool a
+//! meter is funded from, and that the AmountPolicy of the pool (v1.4.17).
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Contract {

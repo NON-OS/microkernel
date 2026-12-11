@@ -1,14 +1,14 @@
 # prove capsule. nonos.prove, the anonymous device proof: proves on the booted
 # OS that this machine runs an enrolled bootloader and kernel and is an
 # enrolled device, without naming it. A window on nonos_app_skeleton, opened
-# on demand only: it holds the prover's heap, 2816 MiB, while it is open, and
+# on demand only: it holds the heap of the prover, 2816 MiB, while it is open, and
 # closing it exits it, which zeroizes everything it held.
 #
 #   0x001         CoreExec               run at all
 #   0x008         IPC                    the window: compositor, wm, input router
-#   0x010         Memory                 the prover's heap
+#   0x010         Memory                 the prover heap
 #   0x020         Crypto                 CryptoRandom for the blinding, CryptoHash
-#                                        for the output file's digest
+#                                        for the output file digest
 #   0x040         FileSystem             read the request and the registry
 #                                        transcript from the data volume
 #   0x800         GraphicsDisplayQuery   the window

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Unbonding and the Bond's withdrawals: the bond only once bondOf's
+//! Unbonding and the withdrawals of the Bond: the bond only once bondOf
 //! unlockAt is set and reached (Q6), the credit to this account and only
 //! when there is some (Q7).
 

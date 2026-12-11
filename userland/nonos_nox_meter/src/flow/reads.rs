@@ -16,7 +16,7 @@
 
 //! What each job reads before anything else, view by view (READ), and its
 //! first ask. CLOSE reads GRACE; CLAIM what the pool credits the meter;
-//! ORDER_NEW the policy's paused() where there is one, then the escrow's
+//! ORDER_NEW the policy paused() where there is one, then the escrow
 //! depositAddress(orderId); ORDER_STATUS orderOf, NOX at the deposit
 //! address, and what the pool credits it where there is a pool.
 

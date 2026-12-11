@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/// Draw from the kernel's generator, on every architecture but x86_64.
+/// Draw from the generator of the kernel, on every architecture but x86_64.
 ///
 /// There is no unprivileged equivalent of RDRAND to reach for elsewhere. On
 /// aarch64, FEAT_RNG adds RNDR, but it is optional and absent on the Apple

@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The most a family's home (file/private/home.rs) may keep, in bytes and in
+ * The most the home of a family (file/private/home.rs) may keep, in bytes and in
  * names, and the most every home in the store keeps together, as the maintainers
- * ruled. A home lives in the store's memory for the boot, beside the
- * family's scratch, which keeps its own PRIVATE and PRIVATE_NAMES: a full
+ * ruled. A home lives in the memory of the store for the boot, beside the
+ * family scratch, which keeps its own PRIVATE and PRIVATE_NAMES: a full
  * home is ENOSPC there and leaves /tmp writable, and a full /tmp leaves the
  * home. A listing named in app/home_listings.rs keeps more, at most
- * HOME_MOST: Monero's wallet writes its cache whole beside the last, two
+ * HOME_MOST: The wallet of Monero writes its cache whole beside the last, two
  * copies past 16 MiB each. Every home together stays inside the 160 MiB
  * the store gives its clients on the smallest machine, so no number of
  * apps' homes ends the store for the rest.

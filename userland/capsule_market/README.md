@@ -46,11 +46,11 @@ the Terminal cannot disagree on them.
 |---|---|---|
 | 1 | `OP_LOAD_INDEX` | status; `E_INVAL`, `E_STALE` or `E_KEYREJECTED` on refusal |
 | 2 | `OP_LIST_APPS` | every listing |
-| 3 | `OP_GET_APP` | one listing's metadata |
+| 3 | `OP_GET_APP` | one listing metadata |
 | 4 | `OP_GET_RELEASE` | one release, or the first when the release id is empty |
 | 5 | `OP_INSTALL_READY` | the verdict and six gates, seven bytes |
 | 6 | `OP_HEALTHCHECK` | status |
-| 7 | `OP_GET_COMMERCE` | one release's commerce: verdicts, on-chain ids, chain, token, block |
+| 7 | `OP_GET_COMMERCE` | one release commerce: verdicts, on-chain ids, chain, token, block |
 
 a request whose declared `payload_len` runs past the received bytes is
 refused with `E_MSGSIZE` before any handler runs; an unknown op gets
@@ -91,7 +91,7 @@ key is public by design.
 - each catalogue goes through `load_verified` (`src/ingest`): `decode_index`,
   then the serial must be newer than the one held (any serial is accepted
   while `last_serial` is 0), then the operator key must be in
-  `TRUSTED_OPERATORS`, then the operator's ed25519 signature over the signed
+  `TRUSTED_OPERATORS`, then the ed25519 signature of the operator over the signed
   bytes must verify. a bad publisher signature blocks that release only, not
   the index.
 - at boot a stale serial is silent (it is the ordinary "no operator has
@@ -128,9 +128,9 @@ installer authenticates the bytes.
 commerce verdict (0 matches, 1 schema 2, 2 mismatch), the binding verdict (0
 valid, 1 no commerce, 2 wrong bond, 3 no bond contract on that chain, 4 wrong
 signer), the on-chain `listing_id`, `release_id` and `release_hash` (zero for
-schema 2), the token's chain id, the token contract and the commerce block,
+schema 2), the token chain id, the token contract and the commerce block,
 each length-prefixed. A release whose publisher signature did not verify is
-reported as a mismatch: an unsigned commerce hash is nobody's word. The
+reported as a mismatch: an unsigned commerce hash is the word of nobody. The
 hashes and the secp256k1 recovery run in this process from pure libraries
 (`blake3`, `sha3`, `nonos_secp256k1`), so the capsule needs no Crypto
 capability for them.
@@ -179,7 +179,7 @@ test and its fixtures.
 the capsule lists and verifies; it does not fetch, download or install, and it
 holds no per-caller state. it runs no key-rotation list, speaks no network,
 and its readiness verdict is advisory rather than an install authorization. it
-does not re-check a package's bytes; that is the installer's job once it has
+does not re-check the bytes of a package; that is the job of the installer once it has
 the file.
 
 ## Verification

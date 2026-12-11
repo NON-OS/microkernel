@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An image's head, held to the format before any member is read: the
-//! header, the member table and the names. Each member's place follows from
+//! The head of an image, held to the format before any member is read: the
+//! header, the member table and the names. The place of each member follows from
 //! the lengths before it, so the members tile the image from the end of the
 //! names to its last byte and one image has one reading.
 
@@ -33,7 +33,7 @@ pub struct Head<'a> {
 }
 
 impl<'a> Head<'a> {
-    /// `b` is the image's first `head_len` bytes, or more of it.
+    /// `b` is the first `head_len` bytes of the image, or more of it.
     pub fn parse(b: &'a [u8]) -> Result<Self, Refused> {
         let h: Header = header(b)?;
         if b.len() < h.data_at() {

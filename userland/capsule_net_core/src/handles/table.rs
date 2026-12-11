@@ -16,12 +16,12 @@
 
 //! The TCP connections net.core holds for its clients, each with the client
 //! that opened it and whether a listener took it (a passive open) rather
-//! than the client's own connect. Generic over the socket handle, so host
+//! than the connect of the client. Generic over the socket handle, so host
 //! proofs run the same table with a handle of their own.
 
 use alloc::vec::Vec;
 
-/// `N` connections, each the opener's pid and the stack's socket handle,
+/// `N` connections, each the opener pid and the socket handle of the stack,
 /// and for each slot whether its connection came in through a listener.
 pub struct Handles<H, const N: usize> {
     slots: [Option<(u32, H)>; N],
@@ -60,7 +60,7 @@ impl<H: Copy, const N: usize> Handles<H, N> {
     }
 
     /// Every connection a listener took that is still held. Its slot stays
-    /// with its owner until that client's own CLOSE, so a handle the client
+    /// with its owner until the CLOSE of that client, so a handle the client
     /// still holds never comes to name another connection.
     pub fn passive(&self) -> Vec<H> {
         self.slots
@@ -104,9 +104,9 @@ impl<H: Copy, const N: usize> Handles<H, N> {
     }
 
     /// Take out every connection whose client `alive` says has ended, for
-    /// the caller to let go of as that client's close would have. Only the
+    /// the caller to let go of as the close of that client would have. Only the
     /// client can close its connection, so one that ended without closing
-    /// held its place, and its peer's connection, for good.
+    /// held its place, and the connection of its peer, for good.
     pub fn take_ended(&mut self, alive: impl Fn(u32) -> bool) -> Vec<H> {
         let mut gone = Vec::new();
         for (slot, passive) in self.slots.iter_mut().zip(self.passive.iter_mut()) {

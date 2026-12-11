@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * fcntl's F_DUPFD and F_DUPFD_CLOEXEC: a second descriptor on the same open
+ * fcntl F_DUPFD and F_DUPFD_CLOEXEC: a second descriptor on the same open
  * file, at the lowest free number at or above the one asked for.
  *
- * The copy shares the description (held/desc/) and, for a file, the family's
+ * The copy shares the description (held/desc/) and, for a file, the family
  * copy of its bytes (held/cache/); a read through it opens its own stream
  * from the store when it needs one (held/rw/).
  */
@@ -32,7 +32,7 @@ pub fn dup_from(guest: &mut Guest, fd: u64, min: u64, cloexec: bool) -> u64 {
     let Some(from) = guest.fds.get(fd as usize).filter(|f| f.is_open()) else {
         return errno::fail(errno::EBADF);
     };
-    /* RLIMIT_NOFILE is the table's size. */
+    /* RLIMIT_NOFILE is the size of the table. */
     if min >= MAX_FDS as u64 {
         return errno::fail(errno::EINVAL);
     }

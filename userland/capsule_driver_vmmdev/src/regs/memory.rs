@@ -27,14 +27,14 @@ pub struct Memory {
 }
 
 impl Memory {
-    /// `base` maps at least the first page of BAR1, held for the driver's
+    /// `base` maps at least the first page of BAR1, held for the driver
     /// life.
     pub const fn new(base: u64) -> Self {
         Self { base }
     }
 
     fn word(&self, at: usize) -> u32 {
-        // SAFETY: `at` is one of the page's first three words, inside the
+        // SAFETY: `at` is one of the first three words of the page, inside the
         // mapping `new` was given.
         unsafe { read_volatile((self.base as usize + at) as *const u32) }
     }

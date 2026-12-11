@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-/// MkThreadGroup: a thread's process, or a process's own pid.
+/// MkThreadGroup: a thread process, or the pid of a process.
 const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 /// The process `pid` runs in, as the kernel holds it; None for a pid the
-/// kernel no longer names, which is then nobody's and is refused.
+/// kernel no longer names, which is then no and is refused.
 pub fn group_of(pid: u32) -> Option<u32> {
     if pid == 0 {
         return None;

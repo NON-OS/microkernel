@@ -1,6 +1,6 @@
 # bootfb_proofs
 
-Host proofs for the boot framebuffer capsule's display half, mounted by
+Host proofs for the display of the boot framebuffer capsule half, mounted by
 `#[path]` and served through the shared `nonos_gfx_serve` core against a
 framebuffer in host memory: the mapping checks (too small, a stride short
 of a line, an empty mode, a misaligned base, overflowing sizes), CAPS with

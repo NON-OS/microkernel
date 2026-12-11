@@ -25,7 +25,7 @@ use super::window::left_ms;
 use super::wire::{BULK_MAX, DATA_AT, HDR_LEN, MAGIC, VERSION};
 use crate::protocol::{E_IO, E_TIMEDOUT};
 
-/// Longer than xHCI's own wait for a transfer (5 s) plus its endpoint
+/// Longer than the wait of xHCI for a transfer (5 s) plus its endpoint
 /// recovery, so the controller, not this call, says why a transfer failed;
 /// shortened to what the open window has left.
 const CALL_TIMEOUT_MS: u64 = 12_000;
@@ -33,7 +33,7 @@ const CALL_TIMEOUT_MS: u64 = 12_000;
 static SEQ: AtomicU32 = AtomicU32::new(1);
 
 /// Send `op` with `body`, 4 + BULK_MAX bytes at most; the reply lands in
-/// `resp`. Returns the reply's data length after the status word, or the
+/// `resp`. Returns the data length of the reply after the status word, or the
 /// negative status, `E_TIMEDOUT` when the window ran out before or during
 /// the call, or `E_IO` when the call or its framing failed. A reply that
 /// comes after its call gave up is dropped by the kernel, which matches

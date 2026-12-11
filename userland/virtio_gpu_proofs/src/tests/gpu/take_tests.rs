@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The takeover and what the driver says of itself: every enabled scanout
-//! an output showing a zeroed surface of the host's size; CAPS, MODES and
+//! an output showing a zeroed surface of the size of the host; CAPS, MODES and
 //! STATE as the wire defines them for virtio-gpu.
 
 use nonos_gfx_wire::body::caps::{HINTS, MODE_RANGE, MODE_SET};

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's random source. Keys, nonces and addresses come from here.
+//! The random source of the kernel. Keys, nonces and addresses come from here.
 //! If it fails there is nothing safe to pair or hide behind, so the
 //! capsule stops rather than go on with values an observer could guess.
 
@@ -45,7 +45,7 @@ pub fn draw16() -> [u8; 16] {
     k
 }
 
-/// This host's IRK for this run, when the store could not keep one: peers
+/// The IRK of this host for this run, when the store could not keep one: peers
 /// bonded now cannot resolve this host after the capsule restarts.
 pub fn fresh_irk() -> LocalIrk {
     say(&[b"this host's IRK could not be kept; it lasts until the capsule stops"]);

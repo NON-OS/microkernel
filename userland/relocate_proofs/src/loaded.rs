@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! A PIE copied into host memory as the arm64 boot protocol places an Image:
-//! a 2 MiB aligned base plus text_offset, the link address's offset into its
-//! own 2 MiB block. Then relocated there by the kernel's own code.
+//! a 2 MiB aligned base plus text_offset, the link address offset into its
+//! own 2 MiB block. Then relocated there by the code of the kernel.
 
 use std::alloc::{alloc_zeroed, dealloc, Layout};
 
@@ -40,7 +40,7 @@ impl Loaded {
         unsafe { apply(&pie.relas, at) }
     }
 
-    /// The image's pointers rewritten for `run_base`, through where it is.
+    /// The pointers of the image rewritten for `run_base`, through where it is.
     pub fn rebase(&self, pie: &Pie, run_base: u64, writable: u64) -> Result<usize, Refused> {
         let at = Placement { link_base: pie.link_base, load_base: self.base, len: pie.len };
         // SAFETY: as for `relocate`.
@@ -49,7 +49,7 @@ impl Loaded {
 
     pub fn bytes(&self) -> &[u8] {
         let len = self.layout.size() - (self.base - self.block) as usize;
-        // SAFETY: the image is the allocation's tail from `base`, initialised.
+        // SAFETY: the image is the tail of the allocation from `base`, initialised.
         unsafe { std::slice::from_raw_parts(self.base as *const u8, len) }
     }
 

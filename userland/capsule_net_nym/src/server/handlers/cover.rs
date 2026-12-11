@@ -20,7 +20,7 @@ use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 
 /// A client asking for cover is answered and nothing more is sent. Cover
-/// leaves on the sender's own clocks (server/outbound), idle or not; a burst
+/// leaves on the clocks of the sender (server/outbound), idle or not; a burst
 /// sent on request would be a mark on the wire of exactly the moment a
 /// client was active. The body is still checked as before.
 pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {

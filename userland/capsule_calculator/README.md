@@ -12,8 +12,8 @@ Up and Down) to every one of them; a click on a row puts its result back on
 the Basic keypad. Arithmetic is `i128` fixed point with 8 fractional digits;
 overflow becomes a typed error, never a wrapped value. It is the worked
 example of an app capsule in the
-handbook's
-[Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+handbook
+[Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).
 
 ```text
 calculator (App trait)
@@ -29,7 +29,7 @@ wm (window) + compositor (scene, damage) + input_router (events)
 needs, the skeleton does: it registers and shares the surface, opens the
 window with the window manager, submits the scene to the compositor,
 subscribes to input and runs the frame loop. The calculator makes no
-syscall of its own beyond what the skeleton and the toolkit's paint
+syscall of its own beyond what the skeleton and the toolkit paint
 library do.
 
 ## Authority
@@ -65,7 +65,7 @@ Digits, `.`, `+ - * x /`, `=` or Enter, `%`, `n` (sign), `r` (square root),
 `q` (square), `i` (reciprocal), `m` recall, `M` store, `a` add to memory, `s`
 subtract from memory, `l` clear memory, `c` or Backspace clear, Esc closes
 (`src/calc/event/key_classifier.rs`). In Programmer mode `a` to `f` are the hex
-digits instead, as the keypad's A to F are. Ctrl+V or Shift+Insert enters a
+digits instead, as the A of the keypad to F are. Ctrl+V or Shift+Insert enters a
 copied number or sum as the keys that would type it (`src/calc/paste.rs`). The
 `00` key enters two zeros.
 
@@ -95,9 +95,9 @@ copied number or sum as the keys that would type it (`src/calc/paste.rs`). The
   formatter, the binary operations and the scientific functions, and
   checks that hostile input never wraps, panics or shows a wrong number.
   It also includes the window state, the keypads and their actions, the key
-  map and the History page's geometry (`calc_keypad_tests`): every digit key
+  map and the geometry of the History page (`calc_keypad_tests`): every digit key
   enters the digits on its label, the hex letters in Programmer mode, the
-  factorial's limits and History reaching all 32 entries. `calc_controls_tests`
+  factorial limits and History reaching all 32 entries. `calc_controls_tests`
   checks every key and control is named where it is drawn and none overlap, and
   `calc_hover_tests` that a move repaints only on crossing to another control.
 - `make nonos-mk-host-trust-verify` verifies

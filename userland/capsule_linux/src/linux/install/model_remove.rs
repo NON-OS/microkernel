@@ -15,26 +15,26 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Uninstalling a shipped tier: its program is the image's and stays; its
- * model files are taken off the data volume by the model fetcher's `remove`,
+ * Uninstalling a shipped tier: its program is the image and stays; its
+ * model files are taken off the data volume by the model fetcher `remove`,
  * which holds the right the kernel asks for that. Each way it can stop is
- * the uninstall's exit code (`Why`). Pure, so model_fetch_proofs holds it.
+ * the exit code of the uninstall (`Why`). Pure, so model_fetch_proofs holds it.
  */
 
 use super::fetch_exit::{BUSY, DONE, LOCKED, NO_MEMORY, NO_VOLUME, USAGE, VOLUME_FAILED};
 use super::why::Why;
 
-/* MkToolRun's errnos, negative. */
+/* The errnos of MkToolRun, negative. */
 const NOT_BUILT: i64 = -2;
 const RUNNING: i64 = -16;
 const NETDOWN: i64 = -100;
 
-/* Why the fetcher did not start to remove, from MkToolRun's errno. */
+/* Why the fetcher did not start to remove, from the errno of MkToolRun. */
 pub fn remove_not_started(rc: i64) -> Why {
     match rc {
         /* Built without the fetcher: nothing on this system can remove a model. */
         NOT_BUILT => Why::MODEL_KEPT,
-        /* One fetcher runs at a time; a download, or another tier's removal. */
+        /* One fetcher runs at a time; a download, or the removal of another tier. */
         RUNNING => Why::MODEL_BUSY,
         /*
          * The fetcher holds the network, so a boot that runs none never
@@ -45,7 +45,7 @@ pub fn remove_not_started(rc: i64) -> Why {
     }
 }
 
-/* The fetcher's exit status for `remove <tier>` as the uninstall's reason. */
+/* The exit status of the fetcher for `remove <tier>` as the reason of the uninstall. */
 pub fn removed(status: i64) -> Result<(), Why> {
     let Ok(status) = i32::try_from(status) else { return Err(Why::REMOVE_PARTIAL) };
     match status {

@@ -17,8 +17,8 @@
 /*
  * Extended attributes, kept by the family as tmpfs keeps them.
  *
- * The store holds a file's bytes and nothing beside them, so the family's
- * files keep their attributes here, for the family's life, which is the
+ * The store holds a file bytes and nothing beside them, so the family
+ * files keep their attributes here, for the life of the family, which is the
  * life of its private directories. The shared tree is read-only: its files
  * have none and can be given none (EROFS). /proc and /dev files do not
  * support them, as procfs does not (EOPNOTSUPP).

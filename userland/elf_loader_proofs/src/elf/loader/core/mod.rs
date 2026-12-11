@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The loader's passes over a mapped image and the files they call.
+//! The loader passes over a mapped image and the files they call.
 
 #[path = "../../../../../../src/elf/loader/core/entry.rs"]
 pub(crate) mod entry;

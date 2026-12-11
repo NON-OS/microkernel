@@ -24,9 +24,9 @@ use super::super::refuse::tell;
 
 /// The check `get::fetch` stopped at.
 pub(super) enum Check {
-    /// The market's pin on the package the person chose.
+    /// The pin of the market on the package the person chose.
     Market,
-    /// The signed index's checksum, and the data hash its control records.
+    /// The signed index checksum, and the data hash its control records.
     Index,
     /// Unpacking it ran out of memory.
     Memory,

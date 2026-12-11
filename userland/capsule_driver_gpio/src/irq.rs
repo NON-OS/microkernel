@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The controller's own interrupt, bound through the broker, which senses
-//! the line as its `_CRS` says (the record's trigger and polarity bits).
+//! The interrupt of the controller, bound through the broker, which senses
+//! the line as its `_CRS` says (the record trigger and polarity bits).
 //! A controller whose line will not bind is read on the old cadence.
 
 use crate::bank::Bank;
@@ -26,7 +26,7 @@ use nonos_libc::{DeviceRecord, IrqBindOut, IrqPollOut};
 
 const NO_LINE: u8 = 0xFF;
 
-/// The grant for the record's line; 0 for none, or a refused bind. Which
+/// The grant for the line of the record; 0 for none, or a refused bind. Which
 /// path the controller runs on is said on its start line.
 pub fn bind(r: &DeviceRecord, epoch: u64) -> u64 {
     let c = r.device;

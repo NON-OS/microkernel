@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's CSPRNG, the one source of every key, nonce and signing
+//! The CSPRNG of the kernel, the one source of every key, nonce and signing
 //! randomness nsh.attest uses. A fill that does not complete is a failure,
 //! never a short key.
 

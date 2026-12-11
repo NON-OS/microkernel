@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// The syscall audit's per-CPU record rings.
+// The syscall audit per-CPU record rings.
 #[path = "../../../../src/syscall/dispatch/audit/percpu.rs"]
 mod percpu;
 

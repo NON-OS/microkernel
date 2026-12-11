@@ -52,7 +52,7 @@ impl Io for TcpIo {
     fn read(&mut self, into: &mut [u8]) -> Result<usize, SessionError> {
         // A peer with nothing to say reads as zero bytes, not as an error, so
         // a session waiting on a handshake that never comes keeps asking. The
-        // budget is what ends that, rather than the session's own bound.
+        // budget is what ends that, rather than the bound of the session.
         if self.budget.spent() {
             return Err(SessionError::Io);
         }

@@ -9,18 +9,18 @@ link, and what it says on the log. The contract is in
 1. The first configuration with a communications interface of subclass
    0x06 whose Union it masters and names a CDC Data interface of the same
    configuration, an Ethernet Networking functional descriptor of 13 bytes,
-   and a data alternate 1 with exactly one bulk IN and one bulk OUT. QEMU's
+   and a data alternate 1 with exactly one bulk IN and one bulk OUT. QEMU
    usb-net offers RNDIS first and ECM second; ECM is taken.
 2. wMaxSegmentSize of 0 or under 1514 is refused; one above the 2048-byte
    receive buffer is clamped to it (no larger frames are turned on).
-3. Every interface of the configuration is held with the host's claim
+3. Every interface of the configuration is held with the host claim
    table; one another driver holds stops the bind, never taken over.
 4. The bulk pipes go to the host, then SET_CONFIGURATION, then
    SET_INTERFACE to alternate 1.
 5. SET_ETHERNET_PACKET_FILTER: directed, broadcast, all multicast and
    promiscuous.
 
-The station address is the run's drawn one. ECM has no request that gives
+The station address is the run drawn one. ECM has no request that gives
 the device an address, and the iMACAddress string is never read, so a
 device that filters on its own address would drop every frame sent to the
 drawn one unless its filter is open; net.core drops unicast meant for
@@ -60,7 +60,7 @@ link up.
 `started, looking for a device`; each port tried and why it was not taken,
 or `port N: bound` for the one taken;
 a failed bind step by name with its errno, the only line that names the
-device's vendor:product; when bound, `port N up, drawn station address,
+device vendor:product; when bound, `port N up, drawn station address,
 device filter opened`, or after a STALL `drawn station address not
 confirmed: device filter would not open`; and `device stopped answering,
 given back`. Without entropy, `no entropy for a station address, no device

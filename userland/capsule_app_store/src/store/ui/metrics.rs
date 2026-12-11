@@ -49,7 +49,7 @@ const TILE_GAP: u32 = 14;
 const SCROLL_GAP: u32 = 6;
 const SCROLL_W: u32 = 3;
 
-/// The action sits at a fixed width on the right so every card's button
+/// The action sits at a fixed width on the right so every card button
 /// starts at the same x and the eye can run straight down them.
 const ACTION_W: u32 = 96;
 const ACTION_H: u32 = 28;

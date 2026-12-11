@@ -36,7 +36,7 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V) -> ! {
         let mut sender = 0u32;
         let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), RX_BUF_LEN, bonds.wait_ms(), &mut sender);
         bonds.tick(now_ms());
-        // Settle's answer to a bond read is taken here and needs no reply.
+        // The answer of Settle to a bond read is taken here and needs no reply.
         /* A count past the buffer is not trusted: the frame is dropped. */
         let Some(frame) = usize::try_from(n).ok().and_then(|n| rx.get(..n)) else {
             continue;

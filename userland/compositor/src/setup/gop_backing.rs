@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The buffer a GOP-mode compositor draws into: the boot display's size,
+//! The buffer a GOP-mode compositor draws into: the size of the boot display,
 //! an anonymous mapping of its own, registered as a surface and attached
-//! back so the kernel's present path resolves it.
+//! back so the present path of the kernel resolves it.
 
 use nonos_libc::{mk_mmap, mk_surface_attach, mk_surface_register, nonos_display_dimensions};
 use nonos_libc::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};

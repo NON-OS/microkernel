@@ -29,7 +29,7 @@ credentials.
 
 Transmit power rests on two assumptions until the efuse power-by-rate tables
 are ported: an antenna gain of 2 dBi, and a power index counted in 0.5 dB
-steps of output. On them the index 0x24 is 18 dBm, the world domain's 20 dBm
+steps of output. On them the index 0x24 is 18 dBm, the 20 dBm of the world domain
 EIRP less the gain (`src/phy/txpower.rs`, `band_index`).
 
 ## Parts

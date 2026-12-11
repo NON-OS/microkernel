@@ -27,7 +27,7 @@ pub enum MacError {
     L2Refused,
 }
 
-// Ask the upstream `net.l2` for the NIC's MAC. DHCP needs it to
+// Ask the upstream `net.l2` for the MAC of the NIC. DHCP needs it to
 // stamp the BOOTP `chaddr` field and the source MAC of every
 // outgoing ethernet frame.
 pub fn read_mac(l2_port: u32) -> Result<[u8; 6], MacError> {

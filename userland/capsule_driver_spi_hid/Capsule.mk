@@ -1,6 +1,6 @@
 # spi_hid: HID over SPI. Fetches input reports through driver.spi0, the
-# only client spi0 admits, from the device the firmware's serial-bus record
-# names (capsule_acpi's SERIAL), and posts them as HID over I2C does. It
+# only client spi0 admits, from the device the firmware serial-bus record
+# names (capsule_acpi SERIAL), and posts them as HID over I2C does. It
 # holds no hardware.
 
 CAPSULE_SLUG             := driver-spi-hid

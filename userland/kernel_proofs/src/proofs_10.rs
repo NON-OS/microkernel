@@ -20,9 +20,9 @@
 /// Raw network access withheld at spawn outside a lab build.
 #[path = "lab_net/mod.rs"]
 pub mod lab_net;
-/// The syscall entry's saved frame, read from the assembly.
+/// The saved frame of the syscall entry, read from the assembly.
 #[path = "syscall_frame_tests.rs"]
 mod syscall_frame_tests;
-/// The TPM's MMIO window, kept from every driver.
+/// The MMIO window of the TPM, kept from every driver.
 #[path = "tpm_window_tests.rs"]
 mod tpm_window_tests;

@@ -15,9 +15,9 @@ package store. A `no_std` library with no dependencies, used by the installer
 | 131073 | `KEY_LBA`, magic `NONOSDK1` | the key header; a sector without the magic says a TPM keys the volume |
 | 262144 .. | `DATA_FLOOR` | the data volume, and anything the plan imports |
 
-`HEADER_RING_SECTORS` (256) is the data volume's header ring; the kernel
+`HEADER_RING_SECTORS` (256) is the header ring of the data volume; the kernel
 formats a volume only over a ring that is all zeros. `MIN_VOLUME_SECTORS` is
-the smallest volume the kernel's plan parser takes.
+the smallest volume the kernel plan parser takes.
 
 ## The store container
 
@@ -45,7 +45,7 @@ plan have copies too.
 ## Tests
 
 `tests/` (10 `#[test]` functions) checks the container format, and reads the
-kernel's and the host tools' sources to fail when a number there differs from
+kernel and the host tools' sources to fail when a number there differs from
 the one here: `cargo test` in this directory.
 
-See [storage](../../docs/handbook/storage.md).
+See [storage](../../docs/drivers/storage/README.md).

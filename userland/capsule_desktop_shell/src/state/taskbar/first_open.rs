@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! An app's first window goes to the process started for it at boot, which
+//! The first window of an app goes to the process started for it at boot, which
 //! waits idle for an open (app_skeleton runner/idle.rs), before any new
 //! instance is spawned. A dock click used to ask the kernel for a new
 //! instance first, so the boot Terminal never had a window and the first
@@ -29,7 +29,7 @@ pub enum FirstOpen {
     Spawn,
 }
 
-/// `base` is the pid the app's own name resolves to; `take` sends it the
+/// `base` is the pid the name of the app resolves to; `take` sends it the
 /// open frame and says whether it was taken.
 pub fn first_open(base: Option<u32>, take: impl FnOnce(u32) -> bool) -> FirstOpen {
     match base {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each entry's field list says what its type string says, member by
+//! The field list of each entry says what its type string says, member by
 //! member, so a word is checked against the type the contract decodes it as.
 
 use crate::server::typed::field::Kind;
@@ -53,7 +53,7 @@ fn the_ids_are_the_plans() {
     }
 }
 
-/// NOX's own EIP-2612 permit signs under domain "NONOS"; an entry there
+/// the EIP-2612 permit signs of NOX under domain "NONOS"; an entry there
 /// would let op 30 sign a permit.
 #[test]
 fn no_entry_signs_under_the_tokens_permit_domain() {

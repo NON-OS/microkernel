@@ -1,4 +1,4 @@
-# net_raw: a lab build's raw sockets. Sends client-built IPv4 packets on the
+# net_raw: the raw sockets of a lab build. Sends client-built IPv4 packets on the
 # lab card and hands back the frames it hears, to callers holding RawNetInject
 # and RawNetCapture. Exposes the `net.raw` endpoint.
 CAPSULE_SLUG             := net-raw
@@ -11,7 +11,7 @@ CAPSULE_NAMESPACE        := systems.nonos.net.raw
 CAPSULE_SERVICE_ENDPOINT := service:4452:net.raw
 CAPSULE_REPLY_ENDPOINT   := reply:4453:endpoint.net.raw.reply
 # CoreExec|IPC|Memory|RawNetInject|RawNetCapture: CoreExec for its spawn
-# arguments (MkArgs); the raw bits light the privacy band's raw network
+# arguments (MkArgs); the raw bits light the privacy band raw network
 # mark, and only a lab kernel lets net.raw keep them. Debug, for the
 # [CAP-DENY] line a refused caller leaves (MkDebug), is optional, as for
 # every capsule that only writes to the serial log.

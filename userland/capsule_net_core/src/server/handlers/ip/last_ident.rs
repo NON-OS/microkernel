@@ -21,9 +21,9 @@ use core::sync::atomic::{AtomicU64, Ordering};
 /// A poll carries only a protocol byte, so it has no identifier of its own to
 /// bind with. Remembering what was last sent is what lets a poll reach the
 /// same socket the request went out on. The sender is kept with it: any
-/// process holding net.ip's endpoint may poll, and the replies to one
-/// process's echo (the host that answered, and the payload) are that
-/// process's alone. A poll from anyone else finds nothing, and does not
+/// process holding the endpoint of net.ip may poll, and the replies to one
+/// process echo (the host that answered, and the payload) are that
+/// process alone. A poll from anyone else finds nothing, and does not
 /// take the reply away from the process waiting for it. Zero means nothing
 /// has been sent yet.
 static LAST: AtomicU64 = AtomicU64::new(0);
@@ -33,7 +33,7 @@ pub fn remember_ident(pid: u32, ident: u16) {
     LAST.store(pack(pid, ident), Ordering::Relaxed);
 }
 
-/// The identifier `pid` last sent with, if the last send was `pid`'s.
+/// The identifier `pid` last sent with, if the last send was `pid`.
 pub fn last_ident(pid: u32) -> Option<u16> {
     owned_by(LAST.load(Ordering::Relaxed), pid)
 }

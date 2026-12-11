@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The first UFS host in the broker's device list that the table names.
+//! The first UFS host in the device list of the broker that the table names.
 
 use alloc::vec;
 

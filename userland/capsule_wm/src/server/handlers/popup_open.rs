@@ -31,8 +31,8 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
         let _ = respond::status(sender_pid, req, E_INVAL, tx);
         return;
     };
-    // Over a window of the caller's own that is on screen: no process opens a
-    // popup over another's window.
+    // Over a window of the caller that is on screen: no process opens a
+    // popup over the window of another.
     let Some(parent) = ctx
         .windows
         .find(sender_pid, ask.parent_id)
@@ -50,7 +50,7 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
     }
     let z = ctx.z.allocate();
     let display = (ctx.display_width, ctx.display_height);
-    // The shell's own popups are drawn in its chrome, over the menubar too.
+    // The popups of the shell are drawn in its chrome, over the menubar too.
     let top = match sender_pid == super::shell_pid::shell_pid() {
         true => 0,
         false => menubar_for(display.0, display.1),

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One window of the guest's: a mapped toplevel, the NONOS surface its
+//! One window of those of the guest: a mapped toplevel, the NONOS surface its
 //! pixels are on, where that is, its frame and its mode.
 
 use super::fit::Fit;
@@ -24,20 +24,20 @@ use super::window_life::Shown;
 
 #[derive(Default)]
 pub struct Window {
-    /// The window manager's id for the window, kept across new surfaces.
+    /// The id of the window manager for the window, kept across new surfaces.
     pub window: Option<u32>,
     /// Whether the window has the keyboard, as the window manager last said
     /// (input/focus.rs): its toplevel is told `activated` while it does.
     pub focused: bool,
-    /// The buffer the window's layer shows now, which names the layer to
+    /// The buffer the layer of the window shows now, which names the layer to
     /// the compositor; it moves to the other buffer at each present.
     pub out: Option<u64>,
-    /// Where the window manager placed that surface's window on screen.
+    /// Where the window manager placed the window of that surface on screen.
     pub at: Option<(u32, u32)>,
     /// The width, height and stride that surface was registered at.
     pub shape: Option<Shape>,
-    /// The surface's point at the window's corner, in its logical pixels:
-    /// its window geometry's, or (0, 0) for a buffer shown whole
+    /// The point of the surface at the corner of the window, in its logical pixels:
+    /// those of its window geometry, or (0, 0) for a buffer shown whole
     /// (present/crop.rs). The pointer and what is placed on it count from it.
     pub origin: (i32, i32),
     /// The guest surface, and its toplevel, the window shows.
@@ -49,18 +49,18 @@ pub struct Window {
     /// its buffers let go of, its window kept so a restore shows it again
     /// where it was (present/hide.rs). Its commits are not shown meanwhile.
     pub minimized: bool,
-    /// The window's two buffers, one shown, one drawn (scene_buffers.rs).
+    /// The two buffers of the window, one shown, one drawn (scene_buffers.rs).
     pub bufs: Buffers,
     /// A draw that found no buffer to draw in, or whose present the
     /// compositor refused, still to be shown (present/owed.rs).
     pub owing: Option<super::present::owed::Owing>,
     /// The NØNOS frame drawn around it (present/frame/).
     pub frame: super::present::frame::Frame,
-    /// The window's own pixels before any subsurface was laid on them, kept
+    /// The pixels of the window before any subsurface was laid on them, kept
     /// while one shows, so a desynchronized commit repaints without them
     /// (subsurface/compose.rs).
     pub base: alloc::vec::Vec<u8>,
-    /// The client's buffer the window's layer draws over its own, from its
+    /// The client buffer the layer of the window draws over its own, from its
     /// pin, while it shows one so (present/pinned/).
     pub content: Option<super::present::pinned::held::Held>,
     /// When its client last committed, kept from the time the window gave

@@ -23,16 +23,16 @@ use nonos_libc::mk_ipc_call_timeout;
 use super::budget::may_start;
 use super::wire::{BULK_MAX, DATA_AT, E_IO, HDR_LEN, MAGIC, VERSION};
 
-/// Longer than xHCI's own wait for a transfer (5 s) plus its endpoint
+/// Longer than the wait of xHCI for a transfer (5 s) plus its endpoint
 /// recovery, so the controller, not this call, says why a transfer failed.
 const CALL_TIMEOUT_MS: u64 = 12_000;
 
 static SEQ: AtomicU32 = AtomicU32::new(1);
 
 /// Send `op` with `body`, 16 + BULK_MAX bytes at most; the reply lands in
-/// `resp`. Returns the reply's data length after the status word, or the
+/// `resp`. Returns the data length of the reply after the status word, or the
 /// negative status, or `E_IO` when the call or its framing failed, or
-/// `E_TIMEDOUT` when a bind's budget is spent.
+/// `E_TIMEDOUT` when the budget of a bind is spent.
 pub fn call(port: u32, op: u16, body: &[u8], resp: &mut [u8]) -> Result<usize, i32> {
     let mut req = [0u8; HDR_LEN + 16 + BULK_MAX];
     let total = HDR_LEN + body.len();

@@ -56,7 +56,7 @@ pub(super) fn claim(usblegsup: u64) {
     // Disable every SMI source and acknowledge pending SMI status so SMM stops
     // trapping on this controller once we own it.
     let ctlsts = usblegsup + 4;
-    // SAFETY: USBLEGCTLSTS, the capability's second dword, checked as above.
+    // SAFETY: USBLEGCTLSTS, the second dword of the capability, checked as above.
     let v = unsafe { mmio_read32(ctlsts) };
     // SAFETY: as above.
     unsafe { mmio_write32(ctlsts, (v & CTLSTS_DISABLE_SMI) | CTLSTS_SMI_EVENTS) };

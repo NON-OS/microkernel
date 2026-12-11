@@ -23,7 +23,7 @@
 //! run one table: WATCH answers the level now and arms what is not ready,
 //! a direction that falls is armed again, HUP once, one doorbell
 //! outstanding per waiter, and what a lost doorbell carried comes back in
-//! the next ARM's reply.
+//! the reply of the next ARM.
 
 #[path = "../../../capsule_net_sockets/src/watch/doorbell.rs"]
 pub mod doorbell;

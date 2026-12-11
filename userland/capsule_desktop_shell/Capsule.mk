@@ -14,11 +14,11 @@ CAPSULE_REPLY_ENDPOINT   := reply:4411:endpoint.desktop_shell.reply
 # CoreExec | Network | IPC | Memory | FileSystem | GraphicsSurfaceCreate | SpawnWindow
 # | Keyring
 # = 0x01 | 0x04 | 0x08 | 0x10 | 0x40 | 0x1000 | 0x1000000 | 0x10000000 = 0x1100105d
-# FileSystem: the desktop lists the root and asks the store's state through
+# FileSystem: the desktop lists the root and asks the state of the store through
 # vfs (src/vfs_client), which serves only a holder of it.
 # No GraphicsDisplayQuery: the shell learns the screen size from the
 # compositor and makes neither call that bit admits.
-# Keyring: the lock screen's passphrase is checked, set and its sealed
+# Keyring: the passphrase of the lock screen is checked, set and its sealed
 # record loaded through the keyring (src/keyring_client), whose endpoint
 # admits only a holder of it.
 # Debug, which is optional, carries the shell-frametime counter and the

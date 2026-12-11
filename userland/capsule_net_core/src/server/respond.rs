@@ -33,7 +33,7 @@ pub fn reply(
     mk_ipc_reply(sender_pid, tx.as_ptr(), n)
 }
 
-/// Answer a request held past its turn by the kernel's id for it, `ipc`
+/// Answer a request held past its turn by the id of the kernel for it, `ipc`
 /// (receive.rs): that call and no other. A call that gave up meanwhile
 /// is ETIMEDOUT and gets nothing; an `ipc` of 0 names none.
 pub fn reply_to(

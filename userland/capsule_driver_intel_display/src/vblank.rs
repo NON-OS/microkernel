@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The function's interrupt for the vertical blank: bound once after the
+//! The function interrupt for the vertical blank: bound once after the
 //! claim (MSI, else the routed INTx line), slept on by the flips through
-//! the engine's `Park`. No grant leaves every pipe polled.
+//! the engine `Park`. No grant leaves every pipe polled.
 
 use nonos_intel_display::engine::park::{Park, Woke};
 use nonos_libc::MK_IRQ_WAIT_TIMED_OUT;

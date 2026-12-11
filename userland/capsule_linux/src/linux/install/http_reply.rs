@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An HTTP/1.1 reply's framing: where the header ends, how long the body
+//! The framing of an HTTP/1.1 reply: where the header ends, how long the body
 //! says it is, and whether all of it has arrived. A socket read that returns
 //! nothing means "not yet", not "done", so the length is what ends a read.
 
 use alloc::vec::Vec;
 
-/// The header's end and the body length it states, once the header is in.
+/// The header end and the body length it states, once the header is in.
 pub fn framing(reply: &[u8]) -> Option<(usize, Option<usize>)> {
     let end = reply.windows(4).position(|w| w == b"\r\n\r\n")? + 4;
     let length = reply[..end].split(|b| *b == b'\n').find_map(|line| {
@@ -44,7 +44,7 @@ pub fn complete(reply: &[u8]) -> bool {
 /// error page or a truncated index parsed as a package is the worst outcome.
 pub fn body(mut raw: Vec<u8>) -> Option<Vec<u8>> {
     let (end, length) = framing(&raw)?;
-    // The code is the status line's second word, exactly: "HTTP/1.1 500 x
+    // The code is the second word of the status line, exactly: "HTTP/1.1 500 x
     // 200" is a 500.
     let status = raw[..end].split(|b| *b == b'\n').next()?;
     if status.split(|b| *b == b' ' || *b == b'\r').nth(1) != Some(b"200") {

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What a delivered reply says before it is filed: its size, and for a
-//! connection error the class of the exit's refusal (tunnel/refusal.rs),
+//! connection error the class of the refusal of the exit (tunnel/refusal.rs),
 //! never its message, which names the host.
 
 use nonos_libc::mk_debug;

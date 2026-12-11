@@ -1,8 +1,8 @@
 # std_tests: the upstream std integration tests (library/std/tests), merged into
 # one libtest program and run on a booted NONOS. Built with panic=unwind, so
-# libtest catches a test's panic as on any unwinding platform. spawn_proof
+# libtest catches the panic of a test as on any unwinding platform. spawn_proof
 # starts it from the store once its own checks are done and relays its output
-# to serial, so a development boot ends with libtest's pass, fail and ignore
+# to serial, so a development boot ends with the pass of the libtest, fail and ignore
 # counts.
 
 CAPSULE_BUILD_STD          := std,panic_unwind,test
@@ -23,10 +23,10 @@ CAPSULE_INSTANCE_ENDPOINTS := service:4536:std_tests.1 reply:4537:endpoint.std_t
                               service:4540:std_tests.3 reply:4541:endpoint.std_tests.3.reply
 # CoreExec | IPC | Memory | FileSystem, and ProcessSpawn (1 << 44) for the
 # process tests' children. All required: a child is started with exactly its
-# manifest's required set.
+# the required set of manifest.
 CAPSULE_REQUIRED_CAPS      := 0x100000000059
-# Debug (0x100) is not needed for the results: a test's output goes up its
-# inherited stdout to spawn_proof's, which reaches serial. Like every capsule
+# Debug (0x100) is not needed for the results: the output of a test goes up its
+# inherited stdout to those of spawn_proof, which reaches serial. Like every capsule
 # but the Linux console, it holds Debug only as optional.
 CAPSULE_OPTIONAL_CAPS      := 0x100
 CAPSULE_TEST_HARNESS       := 1

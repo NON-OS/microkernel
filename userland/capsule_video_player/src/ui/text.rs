@@ -36,7 +36,7 @@ pub fn head_px() -> f32 {
     scale().font(HEAD_PX)
 }
 
-/// A line box's height at the display scale in force, in drawing pixels.
+/// The height of a line box at the display scale in force, in drawing pixels.
 pub fn line_h() -> u32 {
     scale().px(LINE_H)
 }

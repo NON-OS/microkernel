@@ -9,7 +9,7 @@ use core::ptr;
 
 use nonos_libc::mk_service_lookup;
 
-// The kernel's table of the cards it starts, which net_core reads too.
+// The kernel table of the cards it starts, which net_core reads too.
 #[path = "../../../../src/services/registry/nics.rs"]
 mod nics;
 

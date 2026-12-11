@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The relay messages a client sends and reads to reach an onion service
-//! (Tor's hs_cell.c and src/trunnel/hs/*.trunnel).
+//! (Tor hs_cell.c and src/trunnel/hs/*.trunnel).
 
 extern crate alloc;
 
@@ -48,7 +48,7 @@ const ONION_KEY_NTOR: u8 = 1;
 /// asking the service to meet us at the rendezvous point with `cookie`,
 /// whose ntor key is `rp_onion_key` and whose link specifiers (count
 /// first) are `rp_specs`. `client` is our X; `keys` from `intro_keys`.
-/// `pow` is a solved puzzle's extension field, carried in the encrypted
+/// `pow` is the extension field of a solved puzzle, carried in the encrypted
 /// part where only the service reads it. `None` when the cell would not
 /// fit in one relay message.
 pub fn introduce1(
@@ -93,7 +93,7 @@ pub fn introduce1(
 }
 
 /// The status INTRODUCE_ACK carries: 0 is success, anything else is the
-/// introduction point's reason for not passing the request on.
+/// the reason of introduction point for not passing the request on.
 pub fn introduce_ack(body: &[u8]) -> Option<u16> {
     let status = u16::from_be_bytes([*body.first()?, *body.get(1)?]);
     /* Then the extension count and extensions, which carry nothing a
@@ -102,7 +102,7 @@ pub fn introduce_ack(body: &[u8]) -> Option<u16> {
     Some(status)
 }
 
-/// RENDEZVOUS2's handshake: the service's Y and its auth MAC.
+/// The handshake of RENDEZVOUS2: the service Y and its auth MAC.
 pub fn rendezvous2(body: &[u8]) -> Option<([u8; 32], [u8; 32])> {
     if body.len() < 64 {
         return None;

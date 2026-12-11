@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The locked session (route/session_lock.rs): while the shell's lock
+//! The locked session (route/session_lock.rs): while the shell lock
 //! screen is up no window hears a key go down, a button, a wheel step or a
 //! motion, whatever has focus or holds a grab, with or without the trusted
 //! hold; a key held when the lock came up is let go where it went down; only

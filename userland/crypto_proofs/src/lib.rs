@@ -25,7 +25,7 @@ extern crate alloc;
 // primitives expect from their parent module.
 pub mod crypto;
 pub mod hash;
-/* The kernel's attestation layouts, which only the tests read. */
+/* The attestation layouts of the kernel, which only the tests read. */
 #[cfg(test)]
 pub mod security;
 

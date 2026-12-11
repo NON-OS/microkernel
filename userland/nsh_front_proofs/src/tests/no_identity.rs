@@ -17,7 +17,7 @@
 //! nsh.front holds no host secret and compiles no identity in: no
 //! `include_bytes!`, no secret key type, no path into the identity files
 //! the devkit once wrote. Its signatures come from nsh.attest, and the
-//! machine's records are read for each connection. nsh.attest writes the
+//! the records of the machine are read for each connection. nsh.attest writes the
 //! host keys only sealed.
 
 use std::fs;

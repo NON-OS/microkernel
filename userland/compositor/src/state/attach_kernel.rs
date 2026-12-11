@@ -49,8 +49,8 @@ impl SurfaceKernel for Kernel {
 
 impl Owners for Kernel {
     /// The descriptor of a view of `handle` names its owner or, for one
-    /// pinned from a guest, the guest's supervisor. A view the cache holds
-    /// already is answered from the kernel's record, with no new mapping.
+    /// pinned from a guest, the supervisor of the guest. A view the cache holds
+    /// already is answered from the record of the kernel, with no new mapping.
     fn owner(&mut self, handle: u64) -> Option<u32> {
         let mut desc = SurfaceDescriptor::default();
         (mk_surface_attach(handle, &mut desc) > 0).then_some(desc.owner_pid)

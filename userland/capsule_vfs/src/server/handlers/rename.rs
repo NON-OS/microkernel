@@ -59,7 +59,7 @@ pub fn rename(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     if store.held_by_another(&old, pid) || store.held_by_another(&new, pid) {
         return encode_response(OP_RENAME, req.flags, req.request_id, EBUSY, &[]);
     }
-    // A byte after the new name asks for POSIX's replace: 1 moves a file onto
+    // A byte after the new name asks for the replace of POSIX: 1 moves a file onto
     // an existing file in one step. Without it, as callers before it send, an
     // existing destination is refused.
     let replace = after.get(1 + nl) == Some(&1);

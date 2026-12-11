@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Before soft-off, `capsule_acpi` runs the firmware's \_TTS(5) and
+//! Before soft-off, `capsule_acpi` runs the firmware \_TTS(5) and
 //! \_PTS(5) and gives the kernel the SLP_TYP values \_S5 evaluates to
 //! (ACPI 6.5, 16.1), so the PM1 write is the one firmware asked for, even
-//! where \_S5 is a method the kernel's constant reader cannot read. When
-//! the capsule is not running, the call times out and the kernel's own
+//! where \_S5 is a method the constant reader of the kernel cannot read. When
+//! the capsule is not running, the call times out and the kernel
 //! reading stands.
 
 use nonos_libc::mk_ipc_call_timeout;
@@ -29,7 +29,7 @@ const SOFT_OFF: u8 = 5;
 const WAIT_MS: u64 = 3_000;
 const EIO: i32 = -5;
 
-/// The capsule's status, or the call's error: 0 when firmware is ready.
+/// The capsule status, or the error of the call: 0 when firmware is ready.
 pub fn prepare_soft_off() -> i32 {
     let req = [OP_PREPARE_SLEEP, SOFT_OFF];
     let mut resp = [0u8; 16];

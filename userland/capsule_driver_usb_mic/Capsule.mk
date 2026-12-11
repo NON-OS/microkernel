@@ -1,7 +1,7 @@
 # usb_mic: the USB Audio capture driver. Finds a microphone on any USB
-# host's ports, root or virtual, and streams it only to a peer the kernel says
+# host ports, root or virtual, and streams it only to a peer the kernel says
 # holds MicrophoneCapture, asked at every open and start, while the
-# compositor's indicator shows it. It touches no hardware: every request
+# the indicator of the compositor shows it. It touches no hardware: every request
 # goes through the host wire.
 
 CAPSULE_SLUG             := driver-usb-mic
@@ -13,7 +13,7 @@ CAPSULE_FEATURE          := nonos-capsule-driver-usb-mic
 CAPSULE_NAMESPACE        := systems.nonos.driver.usb_mic0
 CAPSULE_SERVICE_ENDPOINT := service:4520:driver.usb_mic0
 CAPSULE_REPLY_ENDPOINT   := reply:4521:endpoint.4294967481
-# IPC and Memory: the microphone is reached through a host's wire, so no
+# IPC and Memory: the microphone is reached through the wire of a host, so no
 # Driver/DeviceEnum/Mmio/Irq/Dma/Pio. It never holds MicrophoneCapture.
 CAPSULE_REQUIRED_CAPS    := 0x18
 # Debug, granted only by a build that compiles `capsule-serial-debug`, for

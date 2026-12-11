@@ -39,12 +39,12 @@ Implemented and proven on the host against a modeled device
 (`iwlwifi_proofs`):
 
 - Joining WPA2-PSK and WPA3-SAE networks on AX211 (the SO family) and
-  carrying data both ways through net_core's link protocol, against the
+  carrying data both ways through the link protocol of net_core, against the
   modeled firmware and a scripted access point built from the shared core
-  (`join_tests`, `serve_tests`). Every firmware command's bytes are pinned to
+  (`join_tests`, `serve_tests`). The bytes of every firmware command are pinned to
   the Linux v6.12 structure and API version they encode (`station_cmd_tests`,
   `tx_path_tests`), and the bundled firmware files are held to those
-  versions. The layouts were then checked against Linux v6.12's own fw/api
+  versions. The layouts were then checked against Linux v6.12 fw/api
   headers compiled with gcc: all 133 sizes and field offsets match
   (rerun with its `run.sh`).
 - Intel Wi-Fi PCI discovery for 7265, 8265, 9260, AX200, AX210 and the SO
@@ -59,7 +59,7 @@ Implemented and proven on the host against a modeled device
   (free and used descriptors, closed index, restock), every index from the
   device masked to its ring and every buffer id checked.
 - The Wi-Fi control family status, scan, connect, disconnect and link
-  replies, and net_core's link protocol.
+  replies, and the link protocol of net_core.
 
 The 7265, 8265, 9260 and AX200 parts are found and refused by the gen3 radio
 before it maps any DMA; their firmware and the legacy load path are deleted.

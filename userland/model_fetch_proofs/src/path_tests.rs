@@ -18,7 +18,7 @@
  * The path a model download takes and what is said of it: Tor, as
  * installs, never Nym; direct only when they asked for it for that
  * download; an estimate and the offer before a large download over Tor; the time left only once it can be said honestly; where a
- * download stands as the store is answered; the store's `d` read by init
+ * download stands as the store is answered; the store `d` read by init
  * for a tier only; and the room refusal for a live boot and a disk.
  */
 
@@ -191,7 +191,7 @@ fn the_card_says_where_a_download_stands() {
     assert!(path_line(Route::Down(NYM_DOWN)).starts_with("Downloads over Tor, which is still starting"));
 }
 
-/* The store's `d` reaches the fetcher only for a tier, with the default release. */
+/* The store `d` reaches the fetcher only for a tier, with the default release. */
 #[test]
 fn init_reads_at_direct_only_for_a_tier() {
     assert_eq!(DIRECT, "@direct");

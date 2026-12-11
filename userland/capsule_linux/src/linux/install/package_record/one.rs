@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One package's manifest, where it is kept, written and read back.
+//! The manifest of one package, where it is kept, written and read back.
 
 use alloc::vec::Vec;
 

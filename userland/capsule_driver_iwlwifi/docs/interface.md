@@ -1,7 +1,7 @@
 ## Interface contract
 
 Two request families arrive on the one service inbox: the Wi-Fi control
-family and net_core's link protocol. Anything else gets no reply
+family and the link protocol of the net_core. Anything else gets no reply
 (`server/control/route.rs`, `Route::Other`).
 
 The Wi-Fi control family (`nonos_wifi_client`, tag `0x57494649`):
@@ -18,15 +18,15 @@ The Wi-Fi control family (`nonos_wifi_client`, tag `0x57494649`):
 
 The radio can join when it is up, a station address was drawn, and the
 firmware runs every join command at the layout this driver encodes
-(`gen3::station::ids`). The connect codes are the RTL8821CE's (-1 to -12,
+(`gen3::station::ids`). The connect codes are the RTL8821CE (-1 to -12,
 named in `nonos_wifi_client::driver::join_text`); -1 also covers a join
 command the firmware failed.
 
-net_core's link protocol (`nonos_wifi_core::netif`, tag "NNET"): link status,
+the link protocol of net_core (`nonos_wifi_core::netif`, tag "NNET"): link status,
 MAC address, transmit and receive one Ethernet frame. Until a port is open the
 link reads down and holds no address.
 
-The driver's own `NIWF` protocol is gone: nothing in the tree spoke it. Its
+The `NIWF` protocol of the driver is gone: nothing in the tree spoke it. Its
 reports (health, device, firmware, RF and DMA state), the legacy firmware
 stage, load and ALIVE wait, the receive poll, the host command and the older
 frame helpers were deleted with the code behind them, and a request carrying

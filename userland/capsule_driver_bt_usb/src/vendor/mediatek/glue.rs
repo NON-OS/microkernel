@@ -3,8 +3,8 @@
  * Copyright (C) 2026 NONOS Contributors (AGPL-3.0-or-later)
  */
 
-//! The capsule's `Port`: the bound controller's default endpoint through
-//! driver.xhci0, the desk's wait (which answers NBTC meanwhile), the
+//! The capsule `Port`: the default of the bound controller endpoint through
+//! driver.xhci0, the wait of the desk (which answers NBTC meanwhile), the
 //! package through `MkInstallSource` and SHA-256 through `CryptoHash`.
 
 use alloc::vec::Vec;
@@ -16,7 +16,7 @@ use nonos_usbnet::Bus;
 use super::port::Port;
 use crate::usb::XhciPipes;
 
-/// `CryptoHash`'s number for SHA-256.
+/// `CryptoHash` number for SHA-256.
 const SHA256: u64 = 1;
 
 pub struct Glue<'a>(pub &'a mut XhciPipes);

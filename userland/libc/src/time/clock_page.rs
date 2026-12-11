@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The monotonic clock read from the kernel's clock page, with no syscall.
-//! The layout is the kernel's (`src/sys/clock/page/layout.rs`), held equal
+//! The monotonic clock read from the clock page of the kernel, with no syscall.
+//! The layout is the kernel (`src/sys/clock/page/layout.rs`), held equal
 //! to this reader in `launch_proofs` (`clock_tests.rs`). Anything unexpected on the page
 //! (another magic or version, the counter not readable from user code, no
 //! rate, a write that never settles) answers None, and the caller uses
@@ -37,7 +37,7 @@ pub const FLAG_USER_COUNTER: u64 = 1 << 0;
 /// Reads before giving up on a page the kernel is writing.
 pub const TRIES: usize = 4;
 
-/// Milliseconds since the clock's zero at counter value `count`, or None.
+/// Milliseconds since the clock zero at counter value `count`, or None.
 pub fn read(words: &[AtomicU64], count: impl Fn() -> u64) -> Option<u64> {
     if words.len() < WORDS {
         return None;

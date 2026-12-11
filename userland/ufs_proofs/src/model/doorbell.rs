@@ -56,7 +56,7 @@ impl Model {
             _ => None,
         };
         let Some(mut rsp) = rsp else { return };
-        // The request's LUN and task tag come back in its response's header.
+        // The request LUN and task tag come back in the header of its response.
         (rsp[2], rsp[3]) = (upiu[2], upiu[3]);
         if let Some((_, at, v)) = self.lie.get().filter(|l| l.0 == rsp[0]) {
             rsp[at] = v;

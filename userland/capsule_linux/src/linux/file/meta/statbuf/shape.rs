@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* What stat says about a file, and a file's number and blocks. */
+/* What stat says about a file, and a file number and blocks. */
 
 /* Bytes of a `struct stat` on this architecture. */
 pub const STAT_LEN: usize = 144;
@@ -37,7 +37,7 @@ pub struct Meta {
 }
 
 /*
- * A file's number, stable for its path and never zero. Distinct numbers are
+ * The number of a file, stable for its path and never zero. Distinct numbers are
  * how a loader tells two libraries apart; zero for every file made each
  * dlopen after the first hand back the library already loaded.
  */

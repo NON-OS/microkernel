@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reclaim on volumes the kernel's code laid out: it frees exactly what
+//! The reclaim on volumes the code of the kernel laid out: it frees exactly what
 //! rewrites and removals left unreached, a block it frees never lands on a
 //! file still named, and a tree that does not add up frees nothing.
 
@@ -59,7 +59,7 @@ fn write(
     let node = v.write(dir, name, size, seed);
     let mut took: BTreeSet<u64> = v.given.difference(&before).copied().collect();
     took.remove(&node);
-    // A record block a first write grew the directory by is the directory's.
+    // A record block a first write grew the directory by is that of the directory.
     took.retain(|b| !v.blocks.get(b).is_some_and(|blk| blk[..8] == *b"NONOSDR1"));
     match files.insert((dir, name.to_vec()), (node, size, seed, took)) {
         Some((_, _, _, old)) => garbage.extend(old),

@@ -15,17 +15,17 @@ detail, counters) and the Settings Wi-Fi panel.
   device present but failing setup, at most seven claim and release rounds,
   then `EXIT_GAVE_UP` (6) and `[EXIT] <service> status 6: device present,
   bring-up failed and was given up`. The capsule holds no core while it waits.
-- Setup's wake: the NIC is taken first (NIC_READY, else PREPARE until it is,
+the wake of - Setup: the NIC is taken first (NIC_READY, else PREPARE until it is,
   which takes back a card a previous OS left to the management engine), then
-  D0A is asked in the family's CSR layout and the MAC clock awaited, as
-  Linux's probe does. A clock that never comes up fails setup (the gen3 path
+  D0A is asked in the CSR layout of the family and the MAC clock awaited, as
+  The probe of Linux does. A clock that never comes up fails setup (the gen3 path
   never runs); a NIC that never reports ready is left to the start, which
   names it (step 3, detail 1).
 - The panel: on any failure the Settings Wi-Fi link row reads `Intel Wi-Fi:
-  stopped at N: <what> (0x<detail>)`, and the setup wizard's network line
-  the same; N and the detail are the status reply's step and detail word
+  stopped at N: <what> (0x<detail>)`, and the setup wizard network line
+  the same; N and the detail are the status reply step and detail word
   (`docs/drivers/wifi/iwlwifi/status.md`).
-- Identity: `[iwlwifi] pci 0x000051f0` (or your platform's id; the card's
+- Identity: `[iwlwifi] pci 0x000051f0` (or the id of your platform; the card
   revision and RF id are no longer printed), then
   `[iwlwifi] firmware iwlwifi-so-a0-gf-a0-86.ucode` (or hr-b0-84). The
   per-card plans for the AX210, Meteor Lake, AX200 and AX201 paths are in

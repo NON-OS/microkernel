@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for the policy service's request path. Every settings read and
+//! Host proofs for the request path of the policy service. Every settings read and
 //! every first-boot answer goes through it, and any process holding the
 //! endpoint can send it any bytes. The `#[path]` includes pull in the real
 //! frame decode, handlers, replies and store under the `crate::` paths their
@@ -32,18 +32,18 @@ pub mod push;
 // The frame decode, the handlers and the replies; not the receive loop.
 pub mod server;
 
-// Which reads wait for the restore, and the restore's steps.
+// Which reads wait for the restore, and the steps of the restore.
 pub mod restore;
 
-// A job's passes and its first late ask.
+// A job passes and its first late ask.
 #[path = "../../capsule_policy/src/progress.rs"]
 pub mod progress;
 
-// The vfs client's per-process deadline, which bounds policy's every call.
+// The vfs client per-process deadline, which bounds the every call of the policy.
 #[path = "../../app_skeleton/src/clients/vfs/deadline.rs"]
 pub mod deadline;
 
-// The settings record's write, driven against a vfs that can be late.
+// The write of the settings record, driven against a vfs that can be late.
 #[allow(clippy::result_unit_err)]
 #[path = "../../capsule_policy/src/keep/write_steps.rs"]
 pub mod write_steps;

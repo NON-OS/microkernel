@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The probe's one client of net.raw: find it, and make a call.
+//! The probe one client of net.raw: find it, and make a call.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -24,7 +24,7 @@ use nonos_raw_wire::*;
 
 use crate::io::pause;
 
-/// net.raw's service port, and the last request id used.
+/// net.raw service port, and the last request id used.
 pub(crate) struct Raw {
     port: u64,
     rid: u32,
@@ -43,7 +43,7 @@ impl Raw {
         None
     }
 
-    /// A call's status and reply body.
+    /// A call status and reply body.
     pub(crate) fn call(&mut self, op: u16, body: &[u8]) -> (i32, Vec<u8>) {
         self.rid = self.rid.wrapping_add(1).max(1);
         let mut req = vec![0u8; MAX_REQUEST];

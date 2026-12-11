@@ -53,7 +53,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let _ = reply(sender_pid, MAGIC_NTCP, OP_CLOSE, E_OK, req.request_id, &[], tx);
 }
 
-/// A listener's socket and every connection it queued go as a client's
+/// A listener socket and every connection it queued go as a client
 /// close lets go of a connection.
 fn close_listener(sender_pid: u32, req: &Request, handle: u32, tx: &mut [u8]) {
     let closed = state::with_iface(|_iface, sockets, _dev| {
@@ -67,7 +67,7 @@ fn close_listener(sender_pid: u32, req: &Request, handle: u32, tx: &mut [u8]) {
     let _ = reply(sender_pid, MAGIC_NTCP, OP_CLOSE, errno, req.request_id, &[], tx);
 }
 
-/// Let go of a connection as its client's close does, leaving the stack to
+/// Let go of a connection as its client close does, leaving the stack to
 /// finish the exchange with the peer and drop the socket after.
 pub fn release(sockets: &mut SocketSet<'static>, sock_handle: SocketHandle) {
     let sock = sockets.get_mut::<tcp::Socket>(sock_handle);

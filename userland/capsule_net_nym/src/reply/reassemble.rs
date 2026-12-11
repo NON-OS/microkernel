@@ -128,7 +128,7 @@ impl Reassembly {
         }
 
         // The pool is bounded by what it holds, checked as each piece lands:
-        // a set's size is only known for certain once all of it is in.
+        // the size of a set is only known for certain once all of it is in.
         if self.bytes.saturating_add(payload.len()) > PENDING_BYTES_MAX {
             self.make_room(Some(header.set_id), payload.len());
         }

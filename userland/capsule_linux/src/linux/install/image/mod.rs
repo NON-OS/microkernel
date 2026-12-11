@@ -1,5 +1,5 @@
 //! An app installed from its prebuilt image (nonos_app_image): the chunk
-//! list fetched and held to the market's pin, each chunk fetched once,
+//! list fetched and held to the pin of the market, each chunk fetched once,
 //! held to its digest and kept in a cache named by the pin, then every
 //! member decompressed, held to its digest and placed as a package is. No
 //! package index is read and nothing is resolved here.

@@ -58,7 +58,7 @@ pub(super) fn named(to: &[u8], path: &[u8]) -> Meta {
 }
 
 /*
- * A console on a terminal, as Linux's first pseudo-terminal: a character
+ * A console on a terminal, as the first pseudo-terminal of Linux: a character
  * device (major 136, minor 0) that its owner reads and writes.
  */
 pub(super) fn tty() -> Meta {

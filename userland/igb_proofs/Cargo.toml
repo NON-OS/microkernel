@@ -4,7 +4,7 @@
 # Host-runnable proofs for the igb (82575 to I211) driver capsule. Builds for the
 # host so `cargo test` runs the real driver source (included via #[path])
 # against hostile descriptors and a modelled register file, without a boot
-# and without the part. QEMU's igb (an 82576) runs the capsule itself.
+# and without the part. The igb of QEMU (an 82576) runs the capsule itself.
 [package]
 name = "igb_proofs"
 version = "0.1.0"

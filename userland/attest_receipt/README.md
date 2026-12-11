@@ -11,7 +11,7 @@ features off.
 
 ## Kernel sources it compiles
 
-The format is not restated. `src/kernel/` pulls the kernel's own files in by
+The format is not restated. `src/kernel/` pulls the files of the kernel in by
 `#[path]`:
 
 - `src/security/attest_registry/format.rs` for `DOMAIN`
@@ -22,7 +22,7 @@ The format is not restated. `src/kernel/` pulls the kernel's own files in by
 
 A change to the fold or a renumbered capability breaks this build. The one
 thing restated is the authority byte (`Vendor` 0, `Publisher` 255,
-`Developer(s)` 1 + s), in `src/decode/authority.rs`, because the kernel's
+`Developer(s)` 1 + s), in `src/decode/authority.rs`, because the kernel
 `Authority` type cannot be included on its own.
 
 ## Public surface
@@ -66,10 +66,10 @@ No crate depends on it. It is the `nonos-receipt` tool.
 ## Tests
 
 23 unit tests under `src/tests/` and `src/hexcode.rs`: the fold matches the
-kernel's fold, the count and domain are bound, a widened mask, dropped entry,
+the fold of kernel, the count and domain are bound, a widened mask, dropped entry,
 reordered set, changed authority or swapped measurements is caught, a
 truncated set is refused, and the capability names come from the kernel table.
 `nix flake check` runs them as `proofs-attest_receipt`, since the crate is
 listed by name in `tools/nix/checks.nix`. There are no Kani proofs.
 
-See [TPM](../../docs/handbook/trust/tpm.md) for the attestation key and quotes.
+See [TPM](../../docs/security/measured-boot-and-tpm.md) for the attestation key and quotes.

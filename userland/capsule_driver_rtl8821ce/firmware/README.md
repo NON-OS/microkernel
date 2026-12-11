@@ -1,7 +1,7 @@
 # RTL8821CE firmware
 
 `rtw8821c_fw.bin` is Realtek RTL8821CE device firmware (version 24.11.0, H2C
-format 12), downloaded to the chip's 8051 at init. It is NOT part of the NONOS
+format 12), downloaded to the chip 8051 at init. It is NOT part of the NONOS
 source and is NOT covered by the AGPL: it is a redistributable binary from the
 linux-firmware project.
 

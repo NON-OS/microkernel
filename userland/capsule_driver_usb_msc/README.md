@@ -3,9 +3,9 @@
 ## Role
 
 `capsule_driver_usb_msc` is the USB Mass Storage class capsule. It finds one
-SCSI-transparent BOT device on driver.xhci0's ports, runs BOT/SCSI over the bulk
+SCSI-transparent BOT device on the ports of the driver.xhci0, runs BOT/SCSI over the bulk
 pipes driver.xhci0 keeps for it, and serves whole 512-byte sectors to the
-kernel's block layer (`src/hardware/usb_msc_capsule`).
+the block layer of kernel (`src/hardware/usb_msc_capsule`).
 
 ```text
 USB flash / disk
@@ -14,7 +14,7 @@ USB flash / disk
 driver.xhci0 -- descriptors + bulk transfers
         |
         v
-driver.usb_msc0 -- BOT/SCSI framing --> the kernel's block layer
+driver.usb_msc0 -- BOT/SCSI framing --> the kernel block layer
 ```
 
 The capsule is not a host-controller driver and is not a filesystem. PCI
@@ -31,12 +31,12 @@ CAPSULE_REQUIRED_CAPS = 0x19
 ```
 
 The service receives requests with `MkIpcRecvFrom`, replies with `MkIpcReply`
-(or `MkIpcSend` to the kernel's reply inbox), and calls driver.xhci0 with
+(or `MkIpcSend` to the kernel reply inbox), and calls driver.xhci0 with
 `MkIpcCall`. It makes no enumeration, MMIO, IRQ, DMA, or PIO broker syscalls.
 Its only state is in process memory: the bound device, BOT tags, counters.
 
 No capsule may send to `driver.usb_msc0`: the kernel holds the endpoint to an
-empty list (`src/services/registry/held.rs`), so only the kernel's own block
+empty list (`src/services/registry/held.rs`), so only the block of the kernel
 client reaches it, by name or by pid. Every op but the health check also
 checks for sender pid 0 itself (`src/server/admits.rs`).
 
@@ -78,7 +78,7 @@ reply `E_NO_MSC`.
 The capsule does not store product strings, serial numbers, raw descriptors,
 SCSI payloads, or block data. It keeps only the current endpoint binding table,
 the last issued BOT tag, diagnostic counters, and a digest of the served
-device's INQUIRY and serial number, in process memory. Capsule teardown
+device INQUIRY and serial number, in process memory. Capsule teardown
 drops that memory through normal userland process cleanup.
 
 ## Runtime lifecycle
@@ -118,15 +118,15 @@ device while its port waits (5 s, doubling to 80 s), then bound again; one
 without ends serving. A request out of its 18 s answers `E_TIMEDOUT`, which the
 kernel takes as a refusal and asks again.
 
-The trade-offs. Until the kernel's first READ or WRITE succeeds it holds nothing
+The trade-offs. Until the first READ or WRITE of the kernel succeeds it holds nothing
 of the medium, so a request that fails with a UNIT ATTENTION then is answered
-`E_AGAIN`, which the kernel's disk selection asks again where it passed the
+`E_AGAIN`, which the disk selection of the kernel asks again where it passed the
 stick over on `E_IO`, and the check asks TEST UNIT READY and READ CAPACITY again
 and serves what is there, its identity recorded afresh: another card may be
 served, before the kernel has chosen its disk by what it reads. After that read,
 a reader that says its medium changed loses the boot disk even with the same
 card in it. A stick with no serial number is served once a boot: a let-go of it
-ends serving rather than risk the kernel's writes landing on another stick. The
+ends serving rather than risk the writes of the kernel landing on another stick. The
 state reply ends with a re-bind generation, raised each time a device is served
 after the first or a medium is served afresh, so the kernel can read the store
 header again before it writes. A reader that says a power-on after a transport
@@ -155,14 +155,14 @@ USB mass-storage transport before issuing more commands.
 - Bounded transfer-length validation.
 - USB Attached SCSI at high speed (nonos_uas): a device with a UAS
   alternate (protocol 62h) on a high-speed port is bound by it, command and
-  status pipes on the host's first bulk pair, data pipes on its second
+  status pipes on the first bulk pair of the host, data pipes on its second
   (OP_CONFIGURE_BULK2, 0x23). One command in flight, tags 1 and 2 by turns (an IU
   for the other tag, or after the command ended, is let go and counted,
   eight at most); READ READY
   or WRITE READY before the data, a Sense IU at the end, and a CHECK
-  CONDITION's sense kept for the REQUEST SENSE that follows. At SuperSpeed
+  The sense of CONDITION kept for the REQUEST SENSE that follows. At SuperSpeed
   it moves on streams (OP_CONFIGURE_STREAMS, 0x24): three on the status and
-  data pipes, the command's data at once on the tag's stream, then its
+  data pipes, the data of the command at once on the stream of the tag, then its
   status there. A SuperSpeed device whose pipes take no streams is left to
   BOT; a UAS-only one of those is not bound, and the log names its
   interface (08h 06h 62h).
@@ -213,7 +213,7 @@ driver.xhci0 -> driver.usb_msc0 -> block service -> filesystem capsules
 ```
 
 The release target is a USB stick on QEMU xHCI carrying the NONOS store or disk
-plan, chosen by the kernel's block layer and read and written through here.
+plan, chosen by the block layer of the kernel and read and written through here.
 
 ## Release evidence
 
@@ -262,5 +262,5 @@ the check after it.
 - Runtime proof target: QEMU xHCI USB storage probe with INQUIRY, capacity, and
   one bounded read.
 - Proofs: `(cd userland/usb_msc_proofs && cargo test --release)`.
-- Handbook: [drivers](../../docs/handbook/drivers.md),
-  [storage](../../docs/handbook/storage.md).
+- Handbook: [drivers](../../docs/drivers/README.md),
+  [storage](../../docs/drivers/storage/README.md).

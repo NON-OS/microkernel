@@ -24,7 +24,7 @@ use super::strip_comments::strip_comments;
 /* The rules of a sheet in source order, with @media, @supports and
  * @container blocks already chosen for the current viewport, @layer
  * paths recorded on each rule, and '@layer' order and @property
- * statements kept as selector-less data rules. Each rule's src is its
+ * statements kept as selector-less data rules. The src of each rule is its
  * byte offset in the comment-stripped text. The rules kept stay within
  * the page budget, Rule::MAX_BYTES. */
 pub fn parse(css: &str) -> Vec<Rule> {

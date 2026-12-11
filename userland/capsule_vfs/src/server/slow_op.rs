@@ -18,7 +18,7 @@
 
 use nonos_libc::mk_debug;
 
-/// A handler that outlives its caller's timeout turns every reply into a drop
+/// A handler that outlives the timeout of its caller turns every reply into a drop
 /// and reads as a dead service. Name the op and the cost.
 pub(super) fn report(op: u16, spent: i64) {
     if spent <= 1000 {

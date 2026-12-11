@@ -21,7 +21,7 @@ use crate::protocol::{encode_notify, NOTIFY_KIND_POPUP_DONE, NOTIFY_LEN};
 use crate::state::Context;
 use crate::window::table::PER_OWNER;
 
-/// Close `owner_pid`'s popups over window `window_id`, and the popups over
+/// Close `owner_pid` popups over window `window_id`, and the popups over
 /// those, telling the project of each, the topmost first. With `itself`,
 /// `window_id` (a popup) closes too and is told of the same way.
 pub fn close_popups(ctx: &mut Context, owner_pid: u32, window_id: u32, itself: bool) {

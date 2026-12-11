@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frame's second pass: the bar, the footer and the status line.
+//! The second pass of the frame: the bar, the footer and the status line.
 
 use nonos_app_skeleton::PaintBuffer;
 

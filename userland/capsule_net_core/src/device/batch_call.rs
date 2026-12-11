@@ -30,7 +30,7 @@ use crate::protocol::header::{parse_response, write_request};
 use crate::protocol::ops::{HDR_LEN, OP_RX_BATCH};
 
 // A batch of up to 44 frames takes longer to copy than one frame, so its
-// bound is learned from the driver's answers between BATCH's floor and
+// bound is learned from the driver answers between the floor of BATCH and
 // ceiling (learned_bound.rs). A reply later than it is not lost: the driver
 // keeps it for the same number.
 

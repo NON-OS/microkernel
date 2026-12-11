@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Which network a connection leaves through, decided from the system's
+ * Which network a connection leaves through, decided from the system
  * default network and from which anonymity networks run, and from nothing
  * else, so the rule is held on the host (route_link_proofs, and
  * model_fetch_proofs for the fetcher that first carried it). The default is
@@ -47,12 +47,12 @@ pub const ONION_NEEDED: &str =
     "a .onion address is reached only over Tor, through net.anon, which is not running";
 
 /*
- * The route a download for an install takes, a Qwen tier's model or a
+ * The route a download for an install takes, a Qwen tier model or a
  * Linux package: Tor, whatever network the browser uses
- * (the default the person chose stays the browser's). Nym's exits rotate
- * and end a long stream part way; Tor's circuits carry gigabytes. A
+ * (the default the person chose stays those of the browser). The exits of Nym rotate
+ * and end a long stream part way; the circuits of Tor carry gigabytes. A
  * direct download is taken only when the person picks it for that download
- * (the fetcher's `--direct`). `anon` is net.anon's port, 0 when it has not
+ * (the fetcher `--direct`). `anon` is the port of net.anon, 0 when it has not
  * registered; then there is no route yet, and the caller waits for it.
  */
 pub fn install_route(anon: u32) -> Route {
@@ -65,7 +65,7 @@ pub fn install_route(anon: u32) -> Route {
 pub const TOR_INSTALLS_DOWN: &str =
     "Tor, which downloads installs, is not running yet";
 
-/* A Tor onion service's name: anything ending in ".onion", in any case,
+/* The name of a Tor onion service: anything ending in ".onion", in any case,
  * with any number of trailing dots. net.anon checks the rest and refuses a
  * malformed one, so no such name is ever handed to an exit. */
 pub fn is_onion(host: &str) -> bool {
@@ -75,8 +75,8 @@ pub fn is_onion(host: &str) -> bool {
 }
 
 /*
- * The route a wallet's chain reads and broadcasts take: never Direct, since
- * the RPC host would see this machine's address beside the account it asks
+ * The route a wallet chain reads and broadcasts take: never Direct, since
+ * the RPC host would see this machine address beside the account it asks
  * about. The default holds when it is Nym or Tor; a Direct default goes
  * over Nym (`nym`, the port of net.socks5) or else Tor (`anon`), and with
  * neither running there is no route, said as such, and nothing is read.
@@ -109,7 +109,7 @@ pub fn for_host(route: Route, host: &str, anon: u32) -> Route {
 }
 
 /*
- * The route for `default`, the policy store's answer (None when it could
+ * The route for `default`, the answer of the policy store (None when it could
  * not be asked), with `nym` and `anon` the ports of net.socks5 and net.anon,
  * 0 for one that is not running.
  */

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A runtime services table around the firmware's GetVariable, installed in a
- * fresh manager. The table is returned so it outlives the manager's pointer. */
+/* A runtime services table around the GetVariable of the firmware, installed in a
+ * fresh manager. The table is returned so it outlives the pointer of the manager. */
 
 use super::firmware::get_variable;
 use super::time::*;

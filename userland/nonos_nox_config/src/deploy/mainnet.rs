@@ -21,7 +21,7 @@ use crate::hex::hex20;
 // NOX is the live V3_1 token behind this proxy: fees the Safe can change,
 // skipped when either side is fee exempt, a blacklist, permit, and a revert
 // on a zero-amount transfer. Count what arrives, never what was sent, and
-// never send zero. Its block is V3_1's, the first the OS reads. The
+// never send zero. Its block is that of V3_1, the first the OS reads. The
 // marketplace set is not deployed, and Shield L1 is not on mainnet (O3).
 pub const MAINNET: Deployment = Deployment {
     nox_token: at(hex20("0a26c80be4e060e688d7c23addb92cbb5d2c9eca"), 25_960_151),

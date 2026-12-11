@@ -31,7 +31,7 @@ fn ok_claim(iommu: bool) -> Facts {
     Facts { claim: Some((true, true)), iommu }
 }
 
-/// A surface's frames, scattered as user pages are: two runs and a lone page.
+/// The frames of a surface, scattered as user pages are: two runs and a lone page.
 fn frames() -> Vec<u64> {
     vec![0x8_0000, 0x8_1000, 0x8_2000, 0x20_0000, 0x20_1000, 0x5_0000]
 }
@@ -72,7 +72,7 @@ fn refused_for_a_surface_the_caller_does_not_hold_attached() {
 fn frames_fold_into_runs_in_page_order() {
     let r = runs(frames().into_iter());
     assert_eq!(r, [(0x8_0000, 3 * PAGE), (0x20_0000, 2 * PAGE), (0x5_0000, PAGE)]);
-    // Adjacent but out of order is two runs: page order is the device's.
+    // Adjacent but out of order is two runs: page order is that of the device.
     assert_eq!(runs([0x2000u64, 0x1000].into_iter()), [(0x2000, PAGE), (0x1000, PAGE)]);
     assert!(runs(core::iter::empty()).is_empty());
 }

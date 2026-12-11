@@ -1,17 +1,17 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host-runnable proofs for the USB mass-storage driver's untrusted-input
+//! Host-runnable proofs for the USB mass-storage driver untrusted-input
 //! parsers.
 
 // The included driver files take `Vec` from `alloc`, as a no_std crate does.
 extern crate alloc;
-// The driver's xhci/call.rs calls driver.xhci0 through nonos_libc; here that
-// is this crate, whose root has the scripted controller's end of the call.
+// The driver xhci/call.rs calls driver.xhci0 through nonos_libc; here that
+// is this crate, whose root has the scripted controller end of the call.
 extern crate self as nonos_libc;
 pub(crate) use xhci::mk_ipc_call_timeout;
 
 #[path = "../../capsule_driver_usb_msc/src/bot/mod.rs"]
 pub mod bot;
-/// The driver's clock, kept by the tests.
+/// The clock of the driver, kept by the tests.
 pub mod clock;
 #[path = "../../capsule_driver_usb_msc/src/descriptors/mod.rs"]
 pub mod descriptors;

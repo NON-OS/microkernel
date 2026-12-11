@@ -2,10 +2,10 @@
 
 Host proofs for `nonos-mldsa65`. There are 6 tests.
 
-- **The published known answer.** The reference project's metadata gives
+- **The published known answer.** the metadata of the reference project gives
   the SHA-256 of the first ML-DSA-65 known-answer record (`nistkat-sha256`
   in `META.yml`). The test rebuilds that record through the crate alone,
-  using the NIST generator's seed and its AES-256 CTR DRBG (`src/drbg.rs`,
+  using the NIST generator seed and its AES-256 CTR DRBG (`src/drbg.rs`,
   over `nonos_aes`). The rebuilt record hashes to the published value.
 - **Agreement with nonos-sign.** `nonos-sign` is the host build of the
   source the kernel and the loader compile. It wrote
@@ -32,7 +32,7 @@ Host proofs for `nonos-mldsa65`. There are 6 tests.
 | Returning a key pair the C failed | survives, equivalent: the C never fails a key pair |
 | Returning a signature the C failed | survives, equivalent: the C never fails a signature |
 
-What the kernel's own compiled copy does is shown by the shared source
+What the compiled copy of the kernel does is shown by the shared source
 and the published known answer, not by running the kernel here.
 
 Run with `cargo test` from this directory.

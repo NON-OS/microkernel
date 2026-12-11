@@ -41,7 +41,7 @@ pub fn draw() -> Result<[u8; MAC_LEN], &'static str> {
 /// filters on this address whatever an earlier owner left there.
 pub fn program(pio: &Pio, mac: &[u8; MAC_LEN]) -> Result<(), &'static str> {
     // IDR takes writes only with the config lock open, as dwords, the way
-    // 8139too's set_mac_address writes it; the lock closes on every path.
+    // the set_mac_address of the 8139too writes it; the lock closes on every path.
     pio.w8(REG_CFG9346, CFG9346_UNLOCK)?;
     let wrote = write_idr(pio, mac);
     pio.w8(REG_CFG9346, CFG9346_LOCK)?;

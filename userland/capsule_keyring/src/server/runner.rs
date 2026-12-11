@@ -24,7 +24,7 @@ use super::reap::Reaper;
 use crate::protocol::{decode_request, encode_response, EINVAL, KERNEL_REPLY_ENDPOINT};
 use crate::store::Store;
 
-/// Room for the largest request: a signed settlement's calldata and its header.
+/// Room for the largest request: a signed settlement calldata and its header.
 const MAX_MSG: usize = super::handlers::SIGN_TX_MAX_DATA + 4096;
 
 pub fn run() -> ! {
@@ -46,7 +46,7 @@ pub fn run() -> ! {
             /*
              * Too short to carry a sequence number: answered under zero. The
              * caller is blocked in its call until a reply comes, and the
-             * kernel keeps its place in this service's reply queue until then.
+             * kernel keeps its place in the reply queue of this service until then.
              */
             None => encode_response(0, EINVAL, &[]),
         };

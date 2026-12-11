@@ -31,7 +31,7 @@ fn random_traffic_never_overlaps_and_frees_back_whole() {
                     assert!(p + len <= q || q + ql <= p, "seed {seed} step {step}: overlap");
                 }
                 let tag = rng.next() as u8;
-                // SAFETY: the block is this test's to write.
+                // SAFETY: the block is this test to write.
                 unsafe { core::ptr::write_bytes(p as *mut u8, tag, size) };
                 live.push((p, layout, tag));
             } else {

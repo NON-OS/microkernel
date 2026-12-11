@@ -19,9 +19,9 @@
 //! gives a reply 64 ms (device/budget.rs), and a turn runs to its end before
 //! the next request is taken, so its driver calls must fit in that together.
 //! A poll alone may spend its whole budget when the NIC driver answers late.
-//! The once-a-second probes (the bound link's carrier, a better interface,
+//! The once-a-second probes (the carrier of the bound link, a better interface,
 //! the Wi-Fi joins), each a driver call of its own, ran in the same turn
-//! after the poll, and a client's call made then ran out. A turn now polls or
+//! after the poll, and the call of a client made then ran out. A turn now polls or
 //! probes, never both: the probes take the turn they come due in, and the
 //! poll runs on the next. Times are uptime, which never goes back.
 

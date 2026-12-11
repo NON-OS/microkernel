@@ -66,12 +66,12 @@ mod release;
 mod robust;
 mod tool;
 
-/// The refusal a spec's host meets.
+/// The refusal the host of a spec meets.
 pub fn refused(s: Spec) -> Refusal {
     s.build().check().expect_err("this host must be refused")
 }
 
-/// A spec's host passes.
+/// The host of a spec passes.
 pub fn passes(s: Spec) {
     s.build().check().expect("this host must pass");
 }

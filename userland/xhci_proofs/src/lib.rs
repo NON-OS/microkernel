@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host-runnable proofs for the xHCI driver's TRB layer.
+//! Host-runnable proofs for the TRB layer of the xHCI driver.
 //! Every command and transfer the driver issues, and every event the
 //! controller returns, crosses the ring as a 16-byte TRB. The accessors that
 //! read device-written events (completion code, slot id, cycle, type) and
@@ -20,7 +20,7 @@ pub mod trb;
 /*
  * The controller, run against a register window and host DMA memory. Every
  * tree below is the shipping one whole, the server and the bring-up among
- * them; the shim's `mk_dma_map` hands the pool page-aligned host memory at a
+ * them; the shim `mk_dma_map` hands the pool page-aligned host memory at a
  * bus address of its own, and its broker serves the window a test offers.
  */
 extern crate alloc;

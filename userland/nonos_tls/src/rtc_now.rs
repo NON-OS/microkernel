@@ -18,7 +18,7 @@
 use nonos_libc::{mk_time_rtc, RtcTime};
 
 /// The wall clock as `YYYYMMDDhhmmss`, which is the shape the validity check
-/// compares against a certificate's notBefore and notAfter.
+/// compares against a certificate notBefore and notAfter.
 ///
 /// Zero when the clock cannot be read. A caller passing zero is saying it does
 /// not know the time, and every certificate then looks expired, which is the

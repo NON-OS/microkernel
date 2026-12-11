@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The probe's surface: mapped, registered and shared for the compositor.
+//! The surface of the probe: mapped, registered and shared for the compositor.
 
 use nonos_libc::{
     mk_mmap, mk_surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
@@ -23,7 +23,7 @@ use nonos_libc::{
 const PROT_READ_WRITE: i32 = 0x3;
 const MAP_PRIVATE_ANON: i32 = 0x22;
 
-/// The surface's backing address and its handle, shared with the compositor.
+/// The surface backing address and its handle, shared with the compositor.
 /// A refused map answers a negative errno, never null (sys_mmap).
 pub fn make(width: u32, height: u32, stride: u32) -> Result<(u64, i64), &'static str> {
     let byte_len = (stride as u64).checked_mul(height as u64).ok_or("surface size overflow")?;

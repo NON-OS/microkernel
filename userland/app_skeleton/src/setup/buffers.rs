@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A window's buffers: each mapped, registered and shared with the
+//! The buffers of a window: each mapped, registered and shared with the
 //! compositor read only, at one size. All or none: a buffer that fails
 //! gives back the ones before it.
 

@@ -24,7 +24,7 @@ pub struct NetState {
     pub joined: Option<ScanNetwork>,
     /// A join is running; the screen says so while the call blocks.
     pub joining: bool,
-    /// The last join's status code, for the line that says what happened.
+    /// The status code of the last join, for the line that says what happened.
     pub result: Option<i32>,
     /// Remember the joined network. Offered only when the mode keeps state.
     pub remember: bool,

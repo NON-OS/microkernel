@@ -25,7 +25,7 @@ const OP_FOCUS_SELF: u16 = 1;
 // Launch (focus) a desktop app from the shell. Every app capsule is
 // already running, so this resolves its service and sends the same
 // NCTL focus-self control frame the dock launcher uses, bringing the
-// app's window forward.
+// the window of app forward.
 pub fn run(state: &mut State, args: &[&[u8]]) -> bool {
     if args.is_empty() {
         state

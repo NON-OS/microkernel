@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! IPC: driver.xhci0 played by the proof. Every call is recorded with the
 //! timeout it was given; the responder returns the whole reply, cut to
-//! the caller's buffer as the kernel would, or `None` for a call that got
+//! the caller buffer as the kernel would, or `None` for a call that got
 //! no answer in time.
 
 use std::cell::RefCell;

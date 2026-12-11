@@ -1,9 +1,9 @@
-# nox_settle: the chain's reader and broadcaster for the meter, the wallet
+# nox_settle: the chain reader and broadcaster for the meter, the wallet
 # and the store. It holds no key: it reads views and logs, quotes
 # intents, fetches release bytes and verifies their hash, and sends what a
 # key holder signed. Every connection goes over Route::for_wallet(), the Nym
 # mixnet or Tor, never Direct. IPC, Memory, Network, and
-# Crypto for nonos_tls's randomness.
+# Crypto for the randomness of nonos_tls.
 
 CAPSULE_SLUG             := nox-settle
 CAPSULE_HANDLE           := nox_settle
@@ -13,7 +13,7 @@ CAPSULE_BIN_NAME         := nox_settle
 CAPSULE_FEATURE          := nonos-capsule-nox-settle
 CAPSULE_NAMESPACE        := systems.nonos.nox_settle
 # 4962 to 4969 belong to the Linux guests; 5200 to 5207 are the market
-# services'. The reply name is this capsule's own kernel reply
+# services'. The reply name is the kernel reply of this capsule
 # endpoint, 0x1_0000_001C.
 CAPSULE_SERVICE_ENDPOINT := service:5200:nox_settle
 CAPSULE_REPLY_ENDPOINT   := reply:5201:endpoint.4294967332

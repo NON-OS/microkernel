@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One read of the kernel's process table with MkProcStat, which the
+//! One read of the process table of the kernel with MkProcStat, which the
 //! terminal already calls for its rail, serving both the world and the
 //! signboard.
 

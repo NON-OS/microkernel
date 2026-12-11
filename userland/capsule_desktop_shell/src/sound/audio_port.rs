@@ -24,7 +24,7 @@ const SERVICE: &[u8] = b"audio.server";
 
 static PORT: AtomicU32 = AtomicU32::new(0);
 
-/// The service's port, or None while it is not registered.
+/// The service port, or None while it is not registered.
 pub(super) fn port() -> Option<u32> {
     let port = PORT.load(Ordering::Relaxed);
     if port != 0 {

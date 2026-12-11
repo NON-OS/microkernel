@@ -1,5 +1,5 @@
 /*
- * __nonos_syscall: every Linux-numbered request musl's code makes, answered
+ * __nonos_syscall: every Linux-numbered request the code of musl makes, answered
  * from NONOS calls and services. Files, directories and the console are in
  * fd.c, sockets in sock.c. Every number not answered there or here returns
  * -ENOSYS, and the numbers that answer with a fixed refusal say why below.
@@ -188,7 +188,7 @@ static unsigned long ts_ms(const struct timespec *ts)
 
 /* Whether the calling thread has been cancelled (pthread_cancel set its
  * flag) with cancellation enabled: a wait it is in then ends with EINTR,
- * and musl's cancellation point acts on the flag. */
+ * and the cancellation point of musl acts on the flag. */
 static int cancel_pending(void)
 {
 	pthread_t self = __pthread_self();
@@ -225,7 +225,7 @@ static long do_nanosleep(clockid_t clk, int flags, const struct timespec *req, s
 
 /* ------------------------------------------------------------ futex */
 
-/* set_robust_list and get_robust_list. A thread's robust list names the
+/* set_robust_list and get_robust_list. The robust list of a thread names the
  * robust mutexes it holds, for whoever must mark them when it dies. musl
  * walks its own list as a thread exits (pthread_exit), and a NONOS thread
  * ends no other way short of the whole process: so no kernel walk is
@@ -256,7 +256,7 @@ static long robust_set(void *head, size_t len)
 	return 0;
 }
 
-/* pid 0, or the caller's own id, is the calling thread, which may have
+/* pid 0, or the id of the caller, is the calling thread, which may have
  * registered nothing yet (an empty head, as on Linux). Another thread is
  * known by what it registered here: one that registered nothing, or a
  * thread of another process, is ESRCH. */
@@ -281,13 +281,13 @@ static long robust_get(long pid, void **head, size_t *len)
 /* Wakes per futex word, counted here. As on Linux, a FUTEX_WAIT that has
  * gone to sleep ends only when a FUTEX_WAKE names its word (or its time is
  * up): not because the word changed, and not because time passed. The
- * kernel's wait returns every 20 ms and when its word changes, and cannot
+ * kernel wait returns every 20 ms and when its word changes, and cannot
  * say which, and a program may rely on a thread nobody wakes staying
  * asleep (a deadlocked thread left behind does, in libc-test, while its
  * mutex is made again at the same address). NONOS has no memory shared
  * between processes, so every wake of a word comes from this process,
- * through here or a thread's exit (__nonos_exit_thread): each counts it in
- * the word's slot and wakes the slot, and a waiter sleeps on the slot's
+ * through here or the exit of a thread (__nonos_exit_thread): each counts it in
+ * the word slot and wakes the slot, and a waiter sleeps on the slot
  * count. Words that share a slot share a count, so a wake for one may end
  * a wait on another: a spurious return, which FUTEX_WAIT allows. */
 #define WAKE_SLOTS 256
@@ -306,7 +306,7 @@ hidden unsigned *__nonos_wake_slot(volatile int *uaddr)
 	return wake_slot(uaddr);
 }
 
-/* Count a wake of uaddr's word and wake whoever sleeps on its slot. */
+/* Count a wake of the word of uaddr and wake whoever sleeps on its slot. */
 static long futex_wake(volatile int *uaddr, int n)
 {
 	unsigned *slot = wake_slot(uaddr);
@@ -337,15 +337,15 @@ static long futex_wait_until(unsigned *slot, unsigned seen, long deadline, int c
 }
 
 
-/* FUTEX_LOCK_PI and FUTEX_UNLOCK_PI on Linux's word: the owner's thread id
+/* FUTEX_LOCK_PI and FUTEX_UNLOCK_PI on the word of Linux: the thread of the owner id
  * in the low 30 bits, FUTEX_WAITERS when someone waits, FUTEX_OWNER_DIED
- * once an owner ended holding it. The kernel's futex has no PI operations,
+ * once an owner ended holding it. The futex of the kernel has no PI operations,
  * so they are made here on the word, with what they promise of ownership:
  * a free word is taken, a held one waited on, one whose owner has ended is
  * taken with OWNER_DIED, a relock by the owner is EDEADLK, an unlock by
  * anyone else EPERM. NONOS has no thread priorities a process sees, so
  * there is no priority to lend the owner: the inheritance itself is the
- * part that is not there. A lock's time is absolute, on CLOCK_REALTIME. */
+ * part that is not there. The time of a lock is absolute, on CLOCK_REALTIME. */
 #define PI_TID 0x3fffffff
 #define PI_WAITERS 0x80000000u
 #define PI_OWNER_DIED 0x40000000
@@ -427,11 +427,11 @@ static long do_futex(volatile int *uaddr, int op, int val, const struct timespec
 	case FUTEX_REQUEUE:
 	case FUTEX_CMP_REQUEUE:
 		/* Wake val waiters and move up to val2 (passed where the time is)
-		 * onto uaddr2. Waiters sleep on their word's wake count here, which
+		 * onto uaddr2. Waiters sleep on the wake count of their word here, which
 		 * cannot be moved, so every waiter on the word is woken instead: a
 		 * requeued waiter would be woken from uaddr2 later, and one woken
 		 * now finds the word changed and waits again, as a spurious wake
-		 * lets it. musl's condition variables wake their waiters this way
+		 * lets it. the condition variables of musl wake their waiters this way
 		 * (unlock_requeue). */
 		if ((op & FUTEX_CMD_MASK) == FUTEX_CMP_REQUEUE && *uaddr != val3) return -EAGAIN;
 		if (val < 0 || (long)to < 0) return -EINVAL;
@@ -552,9 +552,9 @@ static long do_wait4(int pid, int *status, int options, void *ru)
 		 * waited for in slices, its output moved between them, so it never
 		 * stalls on a full queue while its parent waits. */
 		int pumped = __nonos_spawn_pump(pid);
-		/* MkWait answers the child's exit code, ETIMEDOUT when the time is
-		 * up, ECHILD for a pid that is not this thread's child. A death by
-		 * signal is reported as 128 + the signal (MkKill's teardown). */
+		/* MkWait answers the exit code of the child, ETIMEDOUT when the time is
+		 * up, ECHILD for a pid that is not the child of this thread. A death by
+		 * signal is reported as 128 + the signal (MkKill teardown). */
 		long r = __nonos_trap(MK_WAIT, pid, (options & WNOHANG) ? 0 : pumped ? 20 : 60000, 0, 0, 0, 0);
 		if (r == -ETIMEDOUT) {
 			if (options & WNOHANG) return 0;
@@ -585,15 +585,15 @@ static long do_kill(int pid, int sig)
 	return r == -EINVAL ? -ESRCH : r;
 }
 
-/* tkill and tgkill. No signal reaches a thread on NONOS. Two that musl's
+/* tkill and tgkill. No signal reaches a thread on NONOS. Two that musl
  * threads send need none: 0, which asks whether the thread is there, and
- * SIGCANCEL, which pthread_cancel sends once it has set the thread's cancel
+ * SIGCANCEL, which pthread_cancel sends once it has set the thread cancel
  * flag. The flag is what cancels: the thread acts on it at its next
  * cancellation point, and a futex wait or sleep it is blocked in ends
  * within 20 ms to let it (do_futex, do_nanosleep). A wait inside the
- * library's own calls (a pipe read, poll) is not ended early: the thread
+ * library calls (a pipe read, poll) is not ended early: the thread
  * is cancelled at its next cancellation point after it. Any other signal
- * is ENOSYS. A thread is this process's main thread or one started here. */
+ * is ENOSYS. A thread is this process main thread or one started here. */
 static int our_thread(uint32_t tid);
 
 static long do_tkill(int tgid, int tid, int sig)
@@ -634,7 +634,7 @@ static void limits_init(void)
 	if (done) return;
 	for (int i = 0; i < RLIM_NLIMITS; i++) limits[i].rlim_cur = limits[i].rlim_max = RLIM_INFINITY;
 	limits[RLIMIT_NOFILE].rlim_cur = limits[RLIMIT_NOFILE].rlim_max = NONOS_FD_MAX;
-	limits[RLIMIT_STACK].rlim_cur = limits[RLIMIT_STACK].rlim_max = 2 << 20;   /* the kernel's user stack */
+	limits[RLIMIT_STACK].rlim_cur = limits[RLIMIT_STACK].rlim_max = 2 << 20;   /* the kernel user stack */
 	limits[RLIMIT_CORE].rlim_cur = limits[RLIMIT_CORE].rlim_max = 0;
 	done = 1;
 }
@@ -724,7 +724,7 @@ static long dispatch(long n, long a, long b, long c, long d, long e, long f)
 		return r;
 	case SYS_mprotect:    return do_mprotect(a, b, c);
 	case SYS_madvise:     return 0;    /* advice; a kernel may ignore it */
-	case SYS_mremap:      return -ENOSYS;   /* musl's realloc falls back to copying */
+	case SYS_mremap:      return -ENOSYS;   /* the realloc of musl falls back to copying */
 	case SYS_brk:         return 0;    /* no break: malloc maps instead */
 	case SYS_clock_gettime: return do_clock_gettime(a, (void *)b);
 	case SYS_clock_getres:  return do_clock_getres(a, (void *)b);

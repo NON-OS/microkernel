@@ -1,6 +1,6 @@
 ## Interface contract
 
-Two request families arrive on the one service inbox: net_core's link
+Two request families arrive on the one service inbox: net_core link
 protocol (`nonos_wifi_core::netif`: link status, transmit, receive) and the
 Wi-Fi control family (`nonos_wifi_client`, tag `0x57494649`):
 

@@ -26,7 +26,7 @@ pub enum Step {
     Ordering(u32, Box<OrderNew>),
     /// The order is made: its deposit address waits for the NOX.
     Fund(Box<OrderMade>),
-    /// A voucher channel: OPEN START's job, then CONFIRM until it is mined.
+    /// A voucher channel: The job of OPEN START, then CONFIRM until it is mined.
     Opening(u32, Box<OpenStart>),
     Confirming(Box<OpenConfirm>, u64),
     Opened([u8; 32]),

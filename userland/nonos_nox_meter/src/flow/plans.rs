@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The transactions each job signs, from settle's GAS and its one read:
+//! The transactions each job signs, from settle GAS and its one read:
 //! GRACE for CLOSE, what is claimable for CLAIM.
 
 use alloc::vec::Vec;

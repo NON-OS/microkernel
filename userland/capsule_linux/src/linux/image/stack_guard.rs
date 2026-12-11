@@ -20,7 +20,7 @@
 pub const RANDOM_LEN: u64 = 16;
 
 /// Entropy comes from the system, never from a constant: a fixed value here
-/// would make every guest's stack guard the same, and a guard an attacker can
+/// would make every guest stack guard the same, and a guard an attacker can
 /// predict is not a guard.
 pub fn random() -> Option<[u8; RANDOM_LEN as usize]> {
     let mut out = [0u8; RANDOM_LEN as usize];

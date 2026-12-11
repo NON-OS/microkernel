@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! nonos_libc on the host, for net.anon's TLS 1.2 module.
+//! nonos_libc on the host, for the TLS 1.2 module of the net.anon.
 
 use std::cell::Cell;
 use std::time::Instant;

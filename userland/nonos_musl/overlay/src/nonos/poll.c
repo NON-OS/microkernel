@@ -3,7 +3,7 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * poll, ppoll, select and pselect over the library's descriptors.
+ * poll, ppoll, select and pselect over the descriptors of the library.
  *
  * Each kind answers its own readiness: pipes and Unix sockets exactly, from
  * their buffers (pipe.c); files, directories and /dev/null are always ready,
@@ -18,13 +18,13 @@
  * branch net-sockets-readiness-serve): a poll that has to wait on sockets has the service
  * ring its thread, and sleeps in its own inbox until a doorbell, the end
  * of its time, or a local change (sent to that inbox as well) wakes it.
- * The console's input, a child's output, a socket the service will not
+ * The input of the console, the output of a child, a socket the service will not
  * watch, and every socket under a service with no WATCH have no such
  * announcement: while a poll waits on any of them it looks again every few
  * milliseconds, at most POLL_SLICE_MS.
  *
- * A doorbell lands in the thread's inbox, and the kernel drops whatever
- * lands there while the thread waits on a call's reply, so a poll that
+ * A doorbell lands in the inbox of the thread, and the kernel drops whatever
+ * lands there while the thread waits on the reply of a call, so a poll that
  * has made calls since it last heard sends ARM(0) before it sleeps: the
  * service then hands back anything a lost doorbell carried.
  */
@@ -61,8 +61,8 @@ static int pollers;                  /* polls between checking and sleeping */
  * One that finds no room here looks again every POLL_SLICE_MS instead. */
 #define INBOX_SLEEPERS 32
 static uint32_t inbox_sleeper[INBOX_SLEEPERS];
-/* Whether a thread can send to its own process's threads (MkIpcSendToPid
- * to a peer-listed capsule's own pid is refused): 0 not yet seen, 1 seen
+/* Whether a thread can send to the threads of its own process (MkIpcSendToPid
+ * to the pid of a peer-listed capsule is refused): 0 not yet seen, 1 seen
  * to work, -1 refused. Until it is seen to work, a wait that a local
  * change should end looks again every POLL_SLICE_MS as well. */
 static int wake_sends;
@@ -105,7 +105,7 @@ static void due_min(long *due, long ms)
 	if (ms >= 0 && (*due < 0 || ms < *due)) *due = ms;
 }
 
-/* Each descriptor's events now, and how a wait on it learns of a change:
+/* Each descriptor events now, and how a wait on it learns of a change:
  * remote says how, *due when a timer among them next expires. */
 static int ready(int fd, int events, int *remote, long *due)
 {
@@ -187,9 +187,9 @@ static int check(struct pollfd *fds, nfds_t n, int *remote, long *due)
 
 /* ------------------------------------------------ the wait on doorbells */
 
-/* One pollfd's watch: the description held while net.sockets watches it
+/* The watch of one pollfd: the description held while net.sockets watches it
  * for this poll (0 when it does not), and the poll bits its level and the
- * service's replies have given it. */
+ * the replies of the service have given it. */
 struct watched {
 	struct nonos_ofd *o;
 	int told;
@@ -256,7 +256,7 @@ static int bits_now(struct pollfd *p, struct watched *w, int *remote, long *due)
 }
 
 /* Have net.sockets watch each socket among fds that it will: how many it
- * watches. A socket another thread's poll is watching (or this one's, for
+ * watches. A socket the poll of another thread is watching (or that of this one, for
  * a socket listed twice) is left to be checked. */
 static int watch_all(struct pollfd *fds, nfds_t n, struct watched *w, uint64_t gen, uint32_t me)
 {
@@ -358,13 +358,13 @@ static long watched_wait(struct pollfd *fds, nfds_t n, long timeout_ms, long dea
 		if ((remote & R_LOOK) || at < 0
 		    || ((remote & R_TOLD) && __atomic_load_n(&wake_sends, __ATOMIC_RELAXED) != 1))
 			if (nap < 0 || nap > POLL_SLICE_MS) nap = POLL_SLICE_MS;
-		/* MkIpcRecvFrom on the thread's own inbox: 0 waits without end. */
+		/* MkIpcRecvFrom on the inbox of the thread: 0 waits without end. */
 		uint32_t from = 0;
 		long k = __nonos_trap(MK_IPC_RECV_FROM, 0, (long)buf, INBOX_CAP,
 		                      nap < 0 ? 0 : nap, (long)&from, 0);
 		sleeper_remove(at);
 		if (k >= 4 && !memcmp(buf, "NRDY", 4)) {
-			/* A doorbell: what it carries comes back in ARM's reply. */
+			/* A doorbell: what it carries comes back in the reply of ARM. */
 			called = 1;
 		} else if (k < 0 && k != -ETIMEDOUT && k != -EAGAIN && k != -EINTR) {
 			/* No inbox to sleep in: sleep the slice and look again. */
@@ -432,7 +432,7 @@ static long ts_ms(const struct timespec *ts)
 	return ts->tv_sec * 1000 + (ts->tv_nsec + 999999) / 1000000;
 }
 
-/* select's sets, translated to and from a pollfd list. */
+/* the sets of the select, translated to and from a pollfd list. */
 static long select_ms(int nfds, fd_set *rd, fd_set *wr, fd_set *ex, long timeout_ms)
 {
 	if (nfds < 0 || nfds > FD_SETSIZE) return -EINVAL;
@@ -490,7 +490,7 @@ hidden long __nonos_poll_syscall(long n, long a, long b, long c, long d, long e,
 			ms = tv->tv_sec * 1000 + (tv->tv_usec + 999) / 1000;
 		}
 		long r = select_ms(a, (fd_set *)b, (fd_set *)c, (fd_set *)d, ms);
-		/* Linux counts the time down in a select's timeval; this leaves it
+		/* Linux counts the time down in the timeval of a select; this leaves it
 		 * at zero only when the whole time passed, as programs check. */
 		if (r == 0 && tv) tv->tv_sec = tv->tv_usec = 0;
 		return r;

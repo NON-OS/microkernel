@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host stand-in for libc's syscall bridge, under the real debug.rs.
+//! Host stand-in for the syscall bridge of libc, under the real debug.rs.
 //
-// Replaces libc's syscall/bridge/call_raw.rs (the SYSCALL trampoline), with
+// Replaces libc syscall/bridge/call_raw.rs (the SYSCALL trampoline), with
 // N_MK_DEBUG copied from numbers/broker.rs over the real tag4. call_raw
 // records the number and a copy of each line it is pointed at.
 

@@ -27,13 +27,13 @@ pub struct Listing {
     pub id: Vec<u8>,
     pub measurement: [u8; 32],
     pub name: Vec<u8>,
-    /// The market capsule's verdict across every install gate, taken as given.
+    /// The verdict of the market capsule across every install gate, taken as given.
     pub ready: bool,
     pub source: Source,
     /// Where an install of it stands, as the system last said.
     pub progress: super::progress::Progress,
     /// The last thing asked for it was an uninstall, so a failure is the
-    /// uninstall's and Retry asks to uninstall again.
+    /// uninstall and Retry asks to uninstall again.
     pub removing: bool,
     /// What the market said about it beyond the list, asked once per
     /// catalogue and kept: selecting it again, or typing a search, asks
@@ -42,7 +42,7 @@ pub struct Listing {
 }
 
 /// The answers kept for one listing. Each is asked once; a None after
-/// asking is the market's silence, shown as such rather than asked again
+/// asking is the silence of the market, shown as such rather than asked again
 /// on every frame.
 #[derive(Default)]
 pub struct Known {
@@ -50,7 +50,7 @@ pub struct Known {
     /// search can match descriptions.
     pub detail: Option<Detail>,
     pub described: bool,
-    /// A Linux listing's logo, asked with the description (OP_GET_LOGO).
+    /// The logo of a Linux listing, asked with the description (OP_GET_LOGO).
     pub logo: Option<super::market::Logo>,
     /// The default release and the install gates, asked when the listing
     /// is first selected.

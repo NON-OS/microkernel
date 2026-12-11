@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The family's memfd seals, by the identity every dup of a memfd shares
+ * The memfd seals of the family, by the identity every dup of a memfd shares
  * (fd_make.rs). A memfd with no entry was made without MFD_ALLOW_SEALING
  * and carries SEAL alone.
  */

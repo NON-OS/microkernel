@@ -16,12 +16,12 @@
 
 /*
  * sysinfo, getrusage and times: what the family has used, as the kernel
- * measured it for the family's own threads (file/system/cpu/), and the system
+ * measured it for the threads of the family (file/system/cpu/), and the system
  * as NONOS declares it (file/system/declared/). Two figures are not what Linux
  * means by them: the kernel keeps no peak resident size, so ru_maxrss is
  * the resident size at the call, and it does not tell a voluntary switch
  * from another, so ru_nvcsw counts every switch and ru_nivcsw none. The
- * store's reads and writes are not counted per process, so ru_inblock and
+ * store reads and writes are not counted per process, so ru_inblock and
  * ru_oublock are zero. The fields Linux itself leaves at zero are zero.
  */
 

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The run path asks the tool bound before each spawn it can make: the Linux
-//! personality's names, the model fetcher, and every embedded tool. Only init's self-test
-//! runs a tool as the kernel, outside any caller's bound.
+//! the names of the personality, the model fetcher, and every embedded tool. Only init self-test
+//! runs a tool as the kernel, outside any caller bound.
 
 #[test]
 fn the_run_path_checks_before_every_spawn() {
@@ -36,7 +36,7 @@ fn the_run_path_checks_before_every_spawn() {
     assert_eq!(code.matches("bound::check(").count(), 3);
 }
 
-/// The one unbounded run is the kernel's own, for init's boot self-test:
+/// The one unbounded run is the kernel, for init boot self-test:
 /// built only with that feature, called only from it, never by MkToolRun.
 #[test]
 fn only_init_s_self_test_takes_the_kernel_run() {

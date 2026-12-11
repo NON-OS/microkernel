@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Getting the client's pixels onto a NONOS surface.
+//! Getting the client pixels onto a NONOS surface.
 
 use crate::linux::guest::Guest;
 
@@ -38,14 +38,14 @@ pub fn present(guest: &mut Guest, surface: u32, buffer: u32) -> Drew {
             return Drew::Nothing;
         }
     };
-    // Presented by the compositor, as every other app's window is; the
+    // Presented by the compositor, as the window of every other app is; the
     // personality holds no GfxPresent and needs none. A buffer of a shape
     // the surface does not have gets one that has it (reshape.rs).
     if reshape(guest.scene.win.shape, src.shape) != Reshape::Same {
         super::super::popup::ends::end_all(guest);
         return show(guest, surface, &src);
     }
-    // Into the window's frame, painted around the guest's pixels (frame/).
+    // Into the frame of the window, painted around the pixels of the guest (frame/).
     let a = super::frame::now::around_shape(&guest.scene, src.shape);
     let bytes = window_bytes(a, &src);
     if !guest.scene.win.bufs.fits(bytes) {
@@ -54,8 +54,8 @@ pub fn present(guest: &mut Guest, surface: u32, buffer: u32) -> Drew {
         outgrown();
         return show(guest, surface, &src);
     }
-    // The frame took another shape with the content's size kept (a
-    // maximise or full screen acked, the client's buffer the same): the
+    // The frame took another shape with the size of the content kept (a
+    // maximise or full screen acked, the client buffer the same): the
     // bytes may fit, but rows drawn at the new stride into buffers laid at
     // the old one would shear, so the window gets buffers of its new shape.
     if guest.scene.win.bufs.shape() != a.laid(src.shape) {

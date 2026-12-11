@@ -27,7 +27,7 @@ use super::FocusModel;
 use crate::window::{Kind, Visibility, Window, WindowTable};
 
 /// Whether a window can be handed focus it did not ask for: a normal window
-/// or a dialog, on screen. A popup is not (the desktop shell's dock and toasts
+/// or a dialog, on screen. A popup is not (the desktop shell dock and toasts
 /// are popups, and a menu takes focus by being pressed), nor is a tooltip.
 fn takes_handed_focus(w: &Window) -> bool {
     w.visibility == Visibility::Visible && matches!(w.kind, Kind::Normal | Kind::Dialog)

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `latency`: how long keys take to reach the screen, over the last keys
-//! typed in this tab, from the event's arrival to its frame being painted.
+//! typed in this tab, from the arrival of the event to its frame being painted.
 
 use alloc::format;
 

@@ -22,8 +22,8 @@ use crate::protocol::parse;
 use crate::server::respond;
 use crate::state::Context;
 
-/// Handle what is in the inbox until it goes quiet or the loop's wake at
-/// uptime `wake_ms` (the next tick, or the next toast's expiry) is due.
+/// Handle what is in the inbox until it goes quiet or the wake of the loop at
+/// uptime `wake_ms` (the next tick, or the expiry of the next toast) is due.
 pub(super) fn drain(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8], wake_ms: i64) {
     loop {
         if wake_due(mk_uptime_ms(), wake_ms) {

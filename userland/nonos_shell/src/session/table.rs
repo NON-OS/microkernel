@@ -17,7 +17,7 @@
 //! The commands a session answers to, each a shared builtin (`nslookup` and
 //! `ping` ask the host, which answers them only on the Direct route), and
 //! the few that belong to the session itself: `true`, `false`, `exit`,
-//! `help`, `set`, `unset` and `env` over the session's variables, `alias`,
+//! `help`, `set`, `unset` and `env` over the variables of the session, `alias`,
 //! `unalias` and `type` (also `which`), `whoami`, `history`, `clear`, and
 //! `NAME=VALUE`.
 

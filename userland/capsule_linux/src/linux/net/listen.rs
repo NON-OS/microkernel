@@ -28,7 +28,7 @@ pub fn listen(guest: &mut Guest, fd: u64, backlog: u64) -> u64 {
         Ok(id) => id,
         Err(e) => return e,
     };
-    /* NET_LISTEN_LO, or SERVE_ONE's one listener, served before it listens. */
+    /* NET_LISTEN_LO, or the one listener of SERVE_ONE, served before it listens. */
     if let Err(e) = super::serve_one::gate(guest, id) {
         return e;
     }
@@ -42,7 +42,7 @@ pub fn listen(guest: &mut Guest, fd: u64, backlog: u64) -> u64 {
             /* A Unix socket must be bound first: Linux does not name it here. */
             (_, Domain::Unix, _) if s.uname.is_none() => return errno::fail(errno::EINVAL),
             (_, Domain::Unix, _) => {}
-            /* Linux would bind 0.0.0.0 here, which is not the family's own. */
+            /* Linux would bind 0.0.0.0 here, which is not the family. */
             (_, _, None) => return not_loopback("listen", Addr::default()),
             /* Listeners share an address only when each set SO_REUSEPORT. */
             (_, _, Some(at))
@@ -59,7 +59,7 @@ pub fn listen(guest: &mut Guest, fd: u64, backlog: u64) -> u64 {
         }
         if let Some(s) = t.get_mut(id) {
             s.listening = true;
-            /* An int, and somaxconn's 4096 is the most Linux keeps. */
+            /* An int, and somaxconn 4096 is the most Linux keeps. */
             s.backlog = (backlog as i32).clamp(0, 4096) as usize;
         }
         errno::ok(0)

@@ -18,7 +18,7 @@
 //! controllers: the root port names the controller, a slot id only
 //! reserved is enabled there (`mux_bind`), and the reply names the slot
 //! and port as the class driver knows them. A routed request is held
-//! against that controller's hubs first (`mux_routed`).
+//! against that controller hubs first (`mux_routed`).
 
 use alloc::vec::Vec;
 

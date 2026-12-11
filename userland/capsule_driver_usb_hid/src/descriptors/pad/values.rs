@@ -13,13 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A field's value, and what it means: an axis scaled from its logical
+//! A field value, and what it means: an axis scaled from its logical
 //! range to -32767..32767, the hat a direction 0 (up) to 7 clockwise and
 //! -1 centred (a 4-way hat gives 0, 2, 4, 6).
 
 use super::layout::Field;
 
-/// Field `f` of a report's data, sign-extended where its range is signed;
+/// Field `f` of the data of a report, sign-extended where its range is signed;
 /// `None` past the data that came.
 pub fn read_field(data: &[u8], f: &Field) -> Option<i32> {
     let (off, size) = (f.bit_offset as usize, f.bit_size as usize);
@@ -31,7 +31,7 @@ pub fn read_field(data: &[u8], f: &Field) -> Option<i32> {
     let negative = f.min < 0 && size < 64 && v >> (size - 1) & 1 != 0;
     // An unsigned field of 32 bits can hold more than an i32: past it, the
     // value is past any logical maximum, so it saturates there rather
-    // than wrapping to a negative one at the range's other end.
+    // than wrapping to a negative one at the other end of the range.
     Some(if negative { (v as i64 - (1i64 << size)) as i32 } else { v.min(i32::MAX as u64) as i32 })
 }
 

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! `crate::arch::aarch64::mmu` rebuilt from the kernel's files, unmodified;
-//! the TLB flush and the image's linker symbols are host stand-ins. The
-//! per-thread stacks (`thread_stacks`) and the runtime's uncached and
+//! `crate::arch::aarch64::mmu` rebuilt from the files of the kernel, unmodified;
+//! the TLB flush and the linker symbols of the image are host stand-ins. The
+//! per-thread stacks (`thread_stacks`) and the runtime uncached and
 //! translation paths are not mounted: the boot tables do not reach them.
 
 // A `#[path]` file not named mod.rs lends no directory: children restated.

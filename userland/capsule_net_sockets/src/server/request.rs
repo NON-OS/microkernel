@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Taking a request off the service inbox, and the kernel's id for it.
+//! Taking a request off the service inbox, and the id of the kernel for it.
 
 use core::sync::atomic::{AtomicU64, Ordering};
 use nonos_libc::ipc::{mk_ipc_recv_req, IpcReqMeta};
 
 const SERVICE_INBOX: u64 = 0;
 
-/// The kernel's id for the request taken last, 0 when none is owed a reply:
+/// The id of the kernel for the request taken last, 0 when none is owed a reply:
 /// what a connect answered after its turn answers by (MkIpcReplyTo).
 static REQUEST: AtomicU64 = AtomicU64::new(0);
 

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One round trip to net.anon's handle front.
+//! One round trip to the handle front of the net.anon.
 //!
-//! Streams there are keyed by the caller's pid and a stream id, so every
+//! Streams there are keyed by the caller pid and a stream id, so every
 //! stream belongs to this capsule and a guest can only reach one through a
 //! descriptor this capsule gave it.
 

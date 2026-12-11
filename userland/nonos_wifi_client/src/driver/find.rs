@@ -60,9 +60,9 @@ impl Driver {
     }
 
     /// Send one control request and wait for the reply, for callers that read
-    /// driver-specific fields (the RTL8821CE's data-path counters). Returns the
-    /// reply length when the reply is this request's. Nothing is sent when
-    /// the service's owner or port changed since it was found.
+    /// driver-specific fields (the RTL8821CE data-path counters). Returns the
+    /// reply length when the reply is that of this request. Nothing is sent when
+    /// the service owner or port changed since it was found.
     pub fn request(&self, op: u16, body: &[u8], resp: &mut [u8], timeout_ms: u64) -> Option<usize> {
         if holder(self.name) != Some((self.port, self.owner)) {
             return None;

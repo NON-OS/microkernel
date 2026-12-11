@@ -26,7 +26,7 @@ pub fn handle(ctx: &Context, req: &Request, tx: &mut [u8]) {
     let iman = iman_read(ctx.driver.layout.primary_intr_base);
     let cmd_cycle = ctx.driver.command_ring.cycle();
     let events_total = ctx.driver.event_ring.drained_total();
-    // Where the DCBAA and the scratchpad array sit is no client's business:
+    // Where the DCBAA and the scratchpad array sit is the business of no client:
     // on a machine without an IOMMU it is a physical address a compromised
     // class capsule could aim misdirected DMA at. Only whether each exists
     // is said, in the fields the addresses had.

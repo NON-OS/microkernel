@@ -27,7 +27,7 @@ struct Entry<H> {
     handle: H,
 }
 
-/// `N` bound ports, each found by its binder's pid and the port.
+/// `N` bound ports, each found by its binder pid and the port.
 pub struct Ports<H, const N: usize> {
     slots: [Option<Entry<H>>; N],
 }
@@ -84,7 +84,7 @@ impl<H: Copy, const N: usize> Ports<H, N> {
     }
 
     /// Take out every port whose client `alive` says has ended, for the
-    /// caller to unbind as that client's own unbind would have. Only the
+    /// caller to unbind as the unbind of that client would have. Only the
     /// client can unbind its port, so one that ended held it for good.
     pub fn take_ended(&mut self, alive: impl Fn(u32) -> bool) -> Vec<H> {
         let mut gone = Vec::new();

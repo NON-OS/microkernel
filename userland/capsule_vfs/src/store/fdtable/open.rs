@@ -38,7 +38,7 @@ impl Store {
             return Err(StoreError::Full);
         }
         // Exclusive: the name must be free, checked and created in this one
-        // request, so no other client's open falls between the two.
+        // request, so no other client open falls between the two.
         // A free handle is found before a file is created, so a full table
         // refuses without leaving a new empty file behind.
         let fd_slot = self.fds.iter().position(|s| s.is_none()).ok_or(StoreError::Full)?;
@@ -52,7 +52,7 @@ impl Store {
         }
         /*
          * The handle is writable only if the caller was allowed to write, the
-         * file's own permissions permit it, and no other process holds it as
+         * the permissions of the file permit it, and no other process holds it as
          * a pack (held.rs). Truncating a read-only file is refused.
          */
         let mode_writable = self.files[file_idx].mode & MODE_WRITE != 0;
@@ -65,7 +65,7 @@ impl Store {
             self.files[file_idx].data.clear();
         }
         // Every handle starts at the beginning, append ones too, as O_APPEND does: an append
-        // handle's writes go to the end whatever its position (write.rs), and its reads start
+        // the writes of handle go to the end whatever its position (write.rs), and its reads start
         // at the top, so a file opened to read and append is read whole first.
         self.fds[fd_slot] = Some(OpenFd { file_idx, owner_pid, pos: 0, append, writable });
         Ok(fd_slot as u32)

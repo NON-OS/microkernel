@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A file's data beyond read and write: the positional and vector forms,
- * copies between descriptors, a file's length, syncing, and the opens
+ * The data of a file beyond read and write: the positional and vector forms,
+ * copies between descriptors, the length of a file, syncing, and the opens
  * with more to say than openat.
  */
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver never takes the device's MAC feature, on either transport, so
+//! The driver never takes the MAC feature of the device, on either transport, so
 //! the address a hypervisor or a card hands out is never what it transmits.
 
 use crate::constants::{LEGACY_WANTED, MODERN_WANTED, VIRTIO_NET_F_MAC, VIRTIO_NET_F_STATUS};

@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The driver's loop: requests answered, the stream pumped while it runs,
+//! The loop of the driver: requests answered, the stream pumped while it runs,
 //! a camera looked for while there is none, a stream whose client the
 //! kernel says is gone stopped, and a camera gone from its port given back
 //! (its stream stopped first).

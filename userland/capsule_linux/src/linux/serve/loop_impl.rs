@@ -48,7 +48,7 @@ pub fn serve(guest: Guest) -> i32 {
         family.settle_sleeps();
         settle_frames(&mut family);
         family.settle_futex();
-        /* The served listener's frames, before parked calls retry (net/serve_one). */
+        /* The frames of the served listener, before parked calls retry (net/serve_one). */
         net::serve_one::pump();
         // After reap, so a write end that left with its process reads as end of file.
         family.reap();

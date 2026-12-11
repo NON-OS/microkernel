@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The bond gate: a sold listing's bond is active, at
+//! The bond gate: the bond of a sold listing is active, at
 //! least MIN_BOND and, in escrow, at least the price, on the chain the
-//! request names, as the market's own cache read it under an hour ago. No
+//! request names, as the cache of the market read it under an hour ago. No
 //! chain, or no reading, is Unread, and that never passes. The code is
-//! INSTALL_READY's last byte (v1.4.35).
+//! The last byte of INSTALL_READY (v1.4.35).
 
 use nonos_market_proto::BondCode;
 use nonos_marketplace_abi::{bond_verdict, BondVerdict, MarketplaceEntry, SettleMode};

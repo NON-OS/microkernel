@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! nonos_libc as net.anon's onion code calls it, on the host.
+//! nonos_libc as the onion code of net.anon calls it, on the host.
 //!
 //! The clock and the random source are per thread and set by the test, so a
 //! run is the same every time. X25519, SHA-256, HMAC and HKDF are computed
 //! here as the crypto pool would compute them. Every trace line net.anon
 //! writes is kept for the test to read. IPC reaches nothing: net.tcp and
-//! the pool's RSA verify are not part of the onion path.
+//! the RSA verify of the pool are not part of the onion path.
 
 #![allow(clippy::missing_safety_doc, clippy::not_unsafe_ptr_arg_deref)]
 
@@ -36,12 +36,12 @@ thread_local! {
     static LOG: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
 }
 
-/// Set this thread's clock, in milliseconds.
+/// Set the clock of this thread, in milliseconds.
 pub fn set_ms(ms: i64) {
     NOW_MS.with(|n| n.set(ms));
 }
 
-/// Seed this thread's random source.
+/// Seed the random source of this thread.
 pub fn seed(value: u64) {
     RANDOM.with(|r| r.set(value | 1));
 }
@@ -124,7 +124,7 @@ pub fn crypto_hmac_sha256(key: *const u8, key_len: usize, data: *const u8, data_
     32
 }
 
-/// The pool's frame: four little endian u16 widths (out, salt, ikm, info),
+/// The frame of the pool: four little endian u16 widths (out, salt, ikm, info),
 /// then salt, ikm and info.
 pub fn crypto_hkdf_sha256(frame: *const u8, frame_len: usize, okm: *mut u8, okm_len: usize) -> i64 {
     let f = bytes(frame, frame_len);

@@ -29,13 +29,13 @@ pub struct Transport {
     pub(super) volume_q15: i32, pub(super) muted_q15: i32, pub(super) decoder: Option<Box<dyn Decoder>>,
     pub(super) resampler: Resampler, pub(super) client: Box<dyn FeedSink>,
     pub(super) scratch_src: Vec<i16>, pub(super) scratch_out: Vec<i16>,
-    /// Why the last play stopped short of the end: the sink's failure.
+    /// Why the last play stopped short of the end: the failure of the sink.
     pub(super) fault: Option<&'static str>,
     /// Whether the sink holds a stream on the audio service. The service
     /// frees a stream only on close or when the owning process ends, and the
     /// boot instance never ends, so one left open is a slot lost for good.
     pub(super) stream: bool,
-    /// The decoder's own sample rate. Positions count its frames, so times
+    /// The sample rate of the decoder. Positions count its frames, so times
     /// and second-sized seeks go through it; they went through the 48 kHz
     /// output rate, so a 44.1 kHz track showed and skipped the wrong time.
     pub(super) rate: u32,
@@ -134,9 +134,9 @@ impl Transport {
     pub fn frames_to_ms(&self, frames: u64) -> u32 {
         (frames.saturating_mul(1000) / self.rate.max(1) as u64).min(u32::MAX as u64) as u32
     }
-    /// How many of this track's frames `secs` seconds is.
+    /// How many of the frames of this track `secs` seconds is.
     pub fn secs_to_frames(&self, secs: u32) -> u64 { secs as u64 * self.rate as u64 }
-    /// The output's level while it plays, 0 to 32767; 0 when it does not.
+    /// The level of the output while it plays, 0 to 32767; 0 when it does not.
     pub fn level(&self) -> u16 {
         if self.state == State::Playing { self.level } else { 0 }
     }
@@ -145,7 +145,7 @@ impl Transport {
 /*
  * A window that closes drops its app, and with it this transport: its stream
  * goes back to the audio service then. Without this the boot instance, which
- * never exits, kept each closed window's stream, and the service allows a
+ * never exits, kept the stream of each closed window, and the service allows a
  * process two, so the third window was refused sound.
  */
 impl Drop for Transport {

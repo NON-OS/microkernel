@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A purchase's calls to the meter (B8, the plan, the plan): TAKE from the
- * store's mailbox, and JOB for an order's jobs, whose results run longer
- * than a channel's: ORDER_NEW answers the deposit address and 14 words.
+ * The calls of a purchase to the meter (B8, the plan, the plan): TAKE from the
+ * store mailbox, and JOB for the jobs of an order, whose results run longer
+ * than a channel: ORDER_NEW answers the deposit address and 14 words.
  */
 
 use alloc::vec::Vec;
@@ -39,7 +39,7 @@ pub fn ready(r: &nonos_payment_proto::Ready) -> Result<(), i32> {
     call(OP_PURCHASE, &body, 0).map(|_| ())
 }
 
-/// LISTING_CAP (op 20): one listing's cap, the rest of the budget kept.
+/// LISTING_CAP (op 20): the cap of one listing, the rest of the budget kept.
 pub fn listing_cap(listing_id: [u8; 32], cap: u128) -> Result<(), i32> {
     let body = nonos_payment_proto::ListingCapAsk { listing_id, cap }.encode();
     call(nonos_payment_proto::OP_LISTING_CAP, &body, 0).map(|_| ())
@@ -50,14 +50,14 @@ pub fn open_confirm(body: &[u8]) -> Result<Vec<u8>, i32> {
     call(nonos_payment_proto::OP_OPEN, body, 32)
 }
 
-/// ORDER_REFUND: the order's refundTo and refundSalt, kept by the meter.
+/// ORDER_REFUND: the order refundTo and refundSalt, kept by the meter.
 pub fn order_refund(order_id: &[u8; 32]) -> Option<([u8; 20], [u8; 32])> {
     let b = call(nonos_payment_proto::OP_ORDER_REFUND, order_id, 52).ok()?;
     nonos_payment_proto::parse_refund_reply(&b)
 }
 
-/// JOB(id) for a purchase's job: EAGAIN while it runs, then its result,
-/// at most JOB_MAX: a bad chunk's dispute calldata runs past ORDER_NEW's.
+/// JOB(id) for the job of a purchase: EAGAIN while it runs, then its result,
+/// at most JOB_MAX: the dispute calldata of a bad chunk runs past those of ORDER_NEW.
 pub fn order_job(id: u32) -> Result<Vec<u8>, i32> {
     call(OP_JOB, &id.to_le_bytes(), JOB_MAX)
 }

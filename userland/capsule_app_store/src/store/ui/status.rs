@@ -39,7 +39,7 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
     rule.draw(fb, Rect { h: rule.size().1, ..strip });
     let lane = Rect { x: pad, w: state.fb_w.saturating_sub(pad * 2), ..strip };
     /*
-     * Enter's word is the card's button, so the hint never disagrees with it.
+     * The word of Enter is the button of the card, so the hint never disagrees with it.
      * With no NONOS disk Enter does nothing for a model, so it is not offered.
      */
     let current = state.current();
@@ -85,7 +85,7 @@ fn answer(fb: &mut PaintBuffer, state: &State, lane: Rect) -> u32 {
     at.w
 }
 
-/// Open's answer with the command that runs the app in the Terminal.
+/// The answer of Open with the command that runs the app in the Terminal.
 fn opening(asked: Asked, current: Option<&Listing>) -> Option<alloc::vec::Vec<u8>> {
     let name = current?.id.strip_prefix(b"linux.")?;
     let said = b"starting it; a terminal app runs in the Terminal: linux ";

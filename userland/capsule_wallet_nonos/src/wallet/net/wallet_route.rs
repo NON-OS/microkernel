@@ -19,7 +19,7 @@
 use super::private_route::WAITING;
 use super::Route;
 
-/* Every route a wallet field, argument or status carries. Route link's
+/* Every route a wallet field, argument or status carries. Route link
  * Direct has no case here, so no wallet code can take or show one. */
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum WalletRoute {
@@ -42,7 +42,7 @@ impl WalletRoute {
         }
     }
 
-    /// The route link's stream APIs take, or None when there is no route.
+    /// The route link stream APIs take, or None when there is no route.
     pub fn link(self) -> Option<Route> {
         match self {
             WalletRoute::Down(_) => None,

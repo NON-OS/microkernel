@@ -42,13 +42,13 @@ pub struct Guest {
     pub event_used: Vec<bool>,
     pub timer_used: Vec<bool>,
     /// eventfd counters, named by index from their descriptors. The
-    /// family's, lent with the pipes.
+    //those of / family, lent with the pipes.
     pub events: Vec<super::Event>,
     /// timerfd timers, the same way.
     pub timers: Vec<super::Timer>,
     /// Children this guest has forked, for wait to report on.
     pub children: Vec<u32>,
-    /// Tids of this guest's threads, not counting itself.
+    /// Tids of the threads of this guest, not counting itself.
     pub threads: Vec<u32>,
     /// The word each thread asked to have cleared when it exits, from
     /// CLONE_CHILD_CLEARTID or set_tid_address: zeroed and woken then,
@@ -67,7 +67,7 @@ pub struct Guest {
     pub objects: crate::linux::wayland::Objects,
     /// What those objects describe, and the surface it reaches.
     pub scene: crate::linux::wayland::Scene,
-    /// Signal dispositions and what is raised against this process's threads.
+    /// Signal dispositions and what is raised against the threads of this process.
     pub signals: super::sigqueue::Signals,
     /// What a relative path is relative to.
     pub cwd: Vec<u8>,
@@ -96,10 +96,10 @@ pub struct Guest {
     pub sleepers: Vec<(u64, u32)>,
     /// Calls parked until a descriptor they wait on is ready.
     pub blocked: Vec<super::Blocked>,
-    /// The image's symbolic links, read once and shared by the family.
+    /// The symbolic links of the image, read once and shared by the family.
     pub links: alloc::rc::Rc<super::Links>,
     /// The program it runs and the box it runs in (linux::app).
     pub app: crate::linux::app::AppIdentity,
-    /// Lets go of this process's family sockets when it is dropped (net::sock).
+    /// Lets go of the family sockets of this process when it is dropped (net::sock).
     pub sockets: crate::linux::net::sock::Holder,
 }

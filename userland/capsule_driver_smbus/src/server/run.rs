@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver's loop: each request waited for in the kernel and answered.
+//! The loop of the driver: each request waited for in the kernel and answered.
 
 use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, recv_ready};
 

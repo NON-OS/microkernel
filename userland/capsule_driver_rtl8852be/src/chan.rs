@@ -2,7 +2,7 @@
 
 //! A 20 MHz channel as rtw89 describes it (`rtw89_chan_create`, Linux v6.12
 //! rtw89 `chan.c`): band, subband (`rtw89_get_subband_type`), the gain
-//! bands derived from it (`phy.h`), and the BB's channel index
+//! bands derived from it (`phy.h`), and the BB channel index
 //! (`rtw89_encode_chan_idx`, `phy.c`). The station only ever tunes 20 MHz,
 //! so primary and centre channel are the same.
 
@@ -12,7 +12,7 @@ pub struct Chan {
     pub ch: u8,
 }
 
-/// rtw89's 5 GHz channel base table, `rtw89_ch_base_table[2..=5]`.
+/// the 5 GHz channel base table of rtw89, `rtw89_ch_base_table[2..=5]`.
 const BASE_5G: [u8; 4] = [36, 100, 132, 149];
 
 impl Chan {
@@ -49,7 +49,7 @@ impl Chan {
         }
     }
 
-    /// `rtw89_subband_to_gain_offset_band_of_ofdm`: index into the efuse's
+    /// `rtw89_subband_to_gain_offset_band_of_ofdm`: index into the efuse
     /// RX gain offsets (0 is CCK, 1 2G OFDM, then 5G low, mid, high).
     pub const fn ofdm_offset_band(self) -> usize {
         self.gain_band() + 1

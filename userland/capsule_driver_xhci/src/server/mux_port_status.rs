@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Port status across controllers: every controller's root ports, numbered
+//! Port status across controllers: the root ports of every controller, numbered
 //! as the class drivers know them.
 
 use super::mux::Mux;

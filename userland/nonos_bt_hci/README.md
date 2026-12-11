@@ -9,8 +9,8 @@ section. It builds on `nonos_bt_wire` for the packet formats.
 |---|---|
 | `transport` | `Transport`: whole HCI packets each way, polled, never waited on. |
 | `usb` | HCI over USB (Vol 4, Part B). Finds the Bluetooth interface (class E0/01/01) and its three endpoints in a configuration descriptor. Joins interrupt and bulk transfers into whole packets. `UsbHci` implements `Transport` over `UsbPipes`, which a capsule backs with its USB controller driver. |
-| `uart` | HCI over a UART, for controllers wired to a serial port. `h4` is the UART transport (Vol 4, Part A): a packet indicator, then the packet, cut by its own header's length; an octet that is no indicator ends the stream. `h5` is the Three-wire UART (Vol 4, Part D): SLIP framing, the four-octet header with its checksum, the optional 16-bit CRC, link establishment (SYNC, CONFIG and their responses), and reliable packets with sequence numbers, a sliding window and acknowledgement. Both implement `Transport` over `UartPort`, which a capsule backs with its serial driver. No vendor command and no firmware patch: no public specification covers either. |
-| `host` | `Host`: commands with command flow control and a poll budget (Vol 4, Part E, 4.4), events met while waiting kept in a bounded queue, bring-up, the event masks, passive scanning, and ACL data with buffer credits (Vol 4, Part E, 4.1.1). Opening a link as central (`connect`, Vol 4, Part E, 7.8.12 and 7.8.13), encrypting it (`encrypt`, 7.8.24), and new timing for it once a peripheral's request is accepted (`update_link`, 7.8.18). |
+| `uart` | HCI over a UART, for controllers wired to a serial port. `h4` is the UART transport (Vol 4, Part A): a packet indicator, then the packet, cut by the length of its own header; an octet that is no indicator ends the stream. `h5` is the Three-wire UART (Vol 4, Part D): SLIP framing, the four-octet header with its checksum, the optional 16-bit CRC, link establishment (SYNC, CONFIG and their responses), and reliable packets with sequence numbers, a sliding window and acknowledgement. Both implement `Transport` over `UartPort`, which a capsule backs with its serial driver. No vendor command and no firmware patch: no public specification covers either. |
+| `host` | `Host`: commands with command flow control and a poll budget (Vol 4, Part E, 4.4), events met while waiting kept in a bounded queue, bring-up, the event masks, passive scanning, and ACL data with buffer credits (Vol 4, Part E, 4.1.1). Opening a link as central (`connect`, Vol 4, Part E, 7.8.12 and 7.8.13), encrypting it (`encrypt`, 7.8.24), and new timing for it once the request of a peripheral is accepted (`update_link`, 7.8.18). |
 
 Bring-up uses standard commands only, in this order:
 1. Reset.
@@ -30,7 +30,7 @@ Bring-up uses standard commands only, in this order:
 
 No vendor command is sent. A controller that needs vendor setup or
 firmware before it answers these stops at the first one it fails, with
-that command's status or a timeout.
+that command status or a timeout.
 
 After bring-up, `connect` sends LE Create Connection for one named peer
 and waits for LE Connection Complete. If the peer is not heard within the

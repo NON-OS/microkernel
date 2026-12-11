@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The claimed function as the shared transport reaches it: the kernel's
+//! The claimed function as the shared transport reaches it: the kernel
 //! hardware broker, one call each.
 
 use nonos_libc::{mk_mmio_map, mk_mmio_unmap, mk_pci_config_read, MmioMapOut};
@@ -33,7 +33,7 @@ impl LibcBroker {
 
 // SAFETY: MkMmioMap installs `length` bytes at `user_va` in this address
 // space, readable and writable, and they stay until MkMmioUnmap or the
-// claim's release; the driver drops its window on both.
+// the release of the claim; the driver drops its window on both.
 unsafe impl Broker for LibcBroker {
     fn config_read32(&mut self, offset: u32) -> Option<u32> {
         let rc = mk_pci_config_read(self.device_id, self.claim_epoch, offset, 4);

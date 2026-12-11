@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.nym's session table, the files `state/table/mod.rs` names, with the
+//! the session table of the net.nym, the files `state/table/mod.rs` names, with the
 //! table type itself in reach so each proof can hold one of its own.
 
 #[path = "../../capsule_net_nym/src/state/table/ended.rs"]

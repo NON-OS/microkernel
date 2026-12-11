@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The family's file locks, with Linux's rules for who conflicts with whom.
+ * The file locks of the family, with the rules of Linux for who conflicts with whom.
  *
  * Three kinds, as on Linux. A flock lock belongs to an open file
  * description, so a dup or a fork shares it, and it goes when the last
@@ -23,7 +23,7 @@
  * belongs to a process, and goes when that process closes any descriptor
  * on the file, or exits. An OFD record lock (F_OFD_SETLK) is a record lock
  * owned by a description. flock locks never meet record locks; POSIX and
- * OFD locks meet each other. A process's own POSIX locks never conflict
+ * OFD locks meet each other. A process POSIX locks never conflict
  * with each other: a new one replaces the old over the range it covers.
  */
 

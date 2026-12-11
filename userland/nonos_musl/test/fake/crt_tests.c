@@ -1,5 +1,5 @@
 /*
- * Tests of the start code (overlay/crt/crt1.c) against a fake kernel's
+ * Tests of the start code (overlay/crt/crt1.c) against a fake kernel
  * MKAR (fake.h): C1-C3, argument counts and vectors past what MKAR
  * hands back. crt1.c is built with its
  * hand-off to libc renamed to fake_libc_start_main, which records what it
@@ -70,8 +70,8 @@ static int c3_many_args(void)
 	return 0;
 }
 
-/* The auxiliary vector names the program's own headers, so musl finds its
- * thread-local storage template (PT_TLS): the same headers the host's kernel
+/* The auxiliary vector names the headers of the program, so musl finds its
+ * thread-local storage template (PT_TLS): the same headers the host kernel
  * names for this test program, which crt1.c is linked into. */
 static int c4_program_headers(void)
 {

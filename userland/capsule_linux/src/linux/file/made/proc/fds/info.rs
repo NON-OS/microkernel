@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* What each descriptor names, and fdinfo's lines. */
+/* What each descriptor names, and the lines of the fdinfo. */
 
 use alloc::vec::Vec;
 

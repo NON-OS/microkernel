@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The endpoints held to their services, and the gate a send straight into a
-//! process's inbox must pass, run as the kernel runs them. On the old kernel
-//! MkIpcSendToPid checked nothing and every card's driver took any sender:
+//! the inbox of the process must pass, run as the kernel runs them. On the old kernel
+//! MkIpcSendToPid checked nothing and the driver of every card took any sender:
 //! `a_send_by_pid_takes_the_network_gate` and `a_card_refuses_an_app` fail
 //! there.
 
@@ -26,16 +26,16 @@ mod display_hints;
 mod held;
 #[path = "../../../../src/services/registry/addressed.rs"]
 mod registry_addressed;
-// held_table.rs reaches the cards as its grandparent's `nics`, as in the kernel.
+// held_table.rs reaches the cards as its grandparent `nics`, as in the kernel.
 #[path = "../../../../src/services/registry/nics.rs"]
 mod nics;
-// And the USB hosts as its grandparent's `usb_hosts`.
+// And the USB hosts as its grandparent `usb_hosts`.
 #[path = "../../../../src/services/registry/usb_hosts.rs"]
 mod usb_hosts;
-// MkServeOne's rule, with the SERVES table it mounts beside it.
+// The rule of MkServeOne, with the SERVES table it mounts beside it.
 #[path = "../../../../src/services/registry/serve_rule.rs"]
 mod serve_rule;
-// MkAppLaunch's rule for a capsule SERVES lists.
+// The rule of MkAppLaunch for a capsule SERVES lists.
 #[path = "../../../../src/syscall/microkernel/app_launch_rule.rs"]
 mod app_launch_rule;
 // And the one word such a launch may give its run.

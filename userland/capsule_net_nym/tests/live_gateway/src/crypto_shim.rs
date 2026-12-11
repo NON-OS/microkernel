@@ -1,4 +1,4 @@
-//! The capsule's own crypto, pulled in by path so this test exercises the
+//! The crypto of the capsule, pulled in by path so this test exercises the
 //! shipping code rather than a copy of it. Only the pieces that are syscalls
 //! in the capsule are stood in for here.
 

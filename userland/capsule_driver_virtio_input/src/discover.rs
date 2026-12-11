@@ -49,7 +49,7 @@ fn is_match(r: &DeviceRecord) -> bool {
     r.vendor == VIRTIO_VENDOR_ID && r.device == VIRTIO_INPUT_DEVICE_ID && r.bus_kind == BUS_KIND_PCI
 }
 
-/// The broker's BAR list in the shared transport's terms.
+/// The BAR list of the broker in the terms of the shared transport.
 fn bars(r: &DeviceRecord) -> Bars {
     let mut out = [BarInfo::ABSENT; 6];
     for (slot, bar) in out.iter_mut().zip(r.bars.iter()) {

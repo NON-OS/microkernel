@@ -28,7 +28,7 @@ use crate::protocol::{
 };
 
 pub fn run(o: &mut Opened) -> ! {
-    // One request's largest data, a READ reply or a WRITE body.
+    // The largest data of one request, a READ reply or a WRITE body.
     let most = o.ufs.max_bytes();
     let rx_len = HDR_LEN + RW_HEADER_LEN + most;
     let mut rx = vec![0u8; rx_len];

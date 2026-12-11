@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `Firmware` over the broker (lead L31): the service registered on G's
+//! `Firmware` over the broker (lead L31): the service registered on G
 //! bootfb port, the claim, `mk_boot_framebuffer`, bar 0 mapped
-//! write-combined (the kernel keeps its own mapping's type), the release.
+//! write-combined (the kernel keeps its own mapping type), the release.
 
 use nonos_libc::{
     mk_boot_framebuffer, mk_debug, mk_device_claim, mk_device_release, mk_mmio_map,
@@ -26,11 +26,11 @@ use nonos_libc::{
 use crate::firmware::{Firmware, Why};
 use crate::geometry::INFO_LEN;
 
-/// driver.bootfb0's port, from G's 4570-4609.
+/// the port of driver.bootfb0, from G 4570-4609.
 pub const PORT: u32 = 4572;
 const SERVICE: &[u8] = b"driver.bootfb0";
 const MK_MMIO_MAP_WC: u32 = 1 << 0;
-/// Registered already, by this process's spawn.
+/// Registered already, by the spawn of this process.
 const EEXIST: i64 = -17;
 /// The claim refused, final for the boot.
 const EPERM: i64 = -1;

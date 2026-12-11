@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The request page: one coherent DMA page whose whole span the request
-//! port's 32-bit address can name. A grant placed higher, or short, is
+//! port 32-bit address can name. A grant placed higher, or short, is
 //! given back.
 
 use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};

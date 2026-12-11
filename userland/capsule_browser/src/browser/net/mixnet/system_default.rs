@@ -18,9 +18,9 @@
 
 use super::choice::{choose, Network};
 
-/// Start from the system's default network, which setup asks for and
+/// Start from the default network of the system, which setup asks for and
 /// Settings changes. Left on the mixnet when the policy store holds none or
-/// cannot be asked; the reader's own choice in the browser still wins after.
+/// cannot be asked; the choice of the reader in the browser still wins after.
 pub fn from_system_default() {
     use nonos_policy_proto::{route, Field};
     let default = nonos_policy_client::lookup()

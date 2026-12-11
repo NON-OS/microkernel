@@ -19,7 +19,7 @@ use alloc::vec::Vec;
 /// Split a JSON array into its top-level objects.
 ///
 /// Brace counting rather than a full parse: the fields a route needs are
-/// flat, and a reader that understands less of a stranger's document is a
+/// flat, and a reader that understands less of the document of a stranger is a
 /// reader with less to get wrong. Strings are tracked so a brace inside one
 /// does not shift the depth.
 pub fn objects(text: &[u8], cap: usize) -> Vec<&[u8]> {

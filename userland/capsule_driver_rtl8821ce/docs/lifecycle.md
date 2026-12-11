@@ -6,12 +6,12 @@ calibration, draws the per-boot station address and programs it into the MAC,
 runs the MAC/BB/RF init tables, and serves IPC, polling the rings between
 requests and sweeping channels 1 to 13 in the background.
 
-A connect request hunts the target's beacon (probing only a hidden network),
-then joins under the request's policy: SAE when the network offers it with
+A connect request hunts the beacon of the target (probing only a hidden network),
+then joins under the policy of the request: SAE when the network offers it with
 management frame protection capable, PSK otherwise, and never PSK for a
 network the client saved as WPA3. The shared MLME runs authentication (SAE
 commit and confirm, or open), association with the RSN element it chose, and
-the four-way handshake, checking message 3's RSN element against the beacon;
+the four-way handshake, checking the RSN element of message 3 against the beacon;
 the pairwise and group keys go into the hardware crypto engine. Received data
 frames reach the stack only from the BSSID, protected, above the replay
 counter; group rekeys are answered and installed; a deauthentication takes the

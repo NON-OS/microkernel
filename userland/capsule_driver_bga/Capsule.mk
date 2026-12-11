@@ -1,6 +1,6 @@
 # bga: Bochs/QEMU standard VGA display adapter (1234:1111). PCI MMIO only,
 # polled: the DISPI registers behind BAR2 and the linear framebuffer in BAR0.
-# It keeps the firmware's mode when it can draw it, and serves the
+# It keeps the mode of the firmware when it can draw it, and serves the
 # compositor the display wire virtio-gpu speaks, from a surface in ordinary
 # memory it copies each flushed rectangle out of, so the framebuffer
 # mapping stays with the driver alone.
@@ -16,7 +16,7 @@ CAPSULE_SERVICE_ENDPOINT := service:4240:driver.bga0
 CAPSULE_REPLY_ENDPOINT   := reply:4241:endpoint.4294967326
 # IPC (0x08): MkServiceRegister, MkIpcRecvFrom and MkIpcReply, the wire;
 # MkServiceLookup of `compositor`, the one pid handed the surface.
-# Memory (0x10): MkMmap and MkMunmap of the surface's memory.
+# Memory (0x10): MkMmap and MkMunmap of the memory of the surface.
 # GraphicsSurfaceCreate (0x1000): MkSurfaceRegister, MkSurfaceShare and
 # MkSurfaceRelease of it, so the compositor can attach it.
 # DeviceEnum (0x8000): MkDeviceList, to find the adapter.

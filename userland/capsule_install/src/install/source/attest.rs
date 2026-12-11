@@ -63,7 +63,7 @@ impl Boot {
         }
     }
 
-    /// The boot log's own words for the verdict.
+    /// The words of the boot log for the verdict.
     pub fn verdict(&self) -> &'static str {
         match (self.available, self.attested, self.signature_ok) {
             (false, _, _) => "attestation status unavailable",

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The meter's wire: market_proto's 20-byte header under this service's own
+//! The wire of the meter: market_proto 20-byte header under this service
 //! magic, a status first in each reply, little-endian, lengths explicit.
 
 #![no_std]

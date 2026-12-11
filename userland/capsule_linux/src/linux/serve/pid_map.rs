@@ -17,8 +17,8 @@
 //! Where a pid crosses between a guest and the kernel.
 //!
 //! Every call that takes a pid is rewritten before it is answered, and every
-//! call that returns one is rewritten after, so no handler sees a guest's
-//! number and no guest sees a kernel's.
+//! call that returns one is rewritten after, so no handler sees a guest
+//! number and no guest sees those of a kernel.
 
 use nonos_libc::ForeignFrame;
 
@@ -63,7 +63,7 @@ fn args_in(ns: &PidNs, call: u64, a: &mut [u64; 6]) -> Result<(), u64> {
 }
 
 /// 0 and -1 mean the caller or everyone; a negative below that is a group,
-/// named by its leader's pid.
+/// named by the pid of its leader.
 fn one_in(ns: &PidNs, v: u64) -> Option<u64> {
     match v as i64 {
         -1..=0 => Some(v),

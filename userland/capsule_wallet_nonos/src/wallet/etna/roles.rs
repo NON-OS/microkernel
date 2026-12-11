@@ -35,7 +35,7 @@ pub enum Role {
 /// Face, size, tracking, capitals, colour.
 pub(super) struct Spec(pub Face, pub f32, pub f32, pub bool, pub u32);
 
-/// The role's spec at the type size of the window being painted.
+/// The spec of the role at the type size of the window being painted.
 pub(super) fn spec(role: Role) -> Spec {
     let Spec(face, px, track, caps, ink) = base(role);
     let k = super::current::now().scale_pct as f32 / 100.0;
@@ -44,7 +44,7 @@ pub(super) fn spec(role: Role) -> Spec {
 
 fn base(role: Role) -> Spec {
     match role {
-        /* The screen's name, as a title: the phones' step number and spaced
+        /* The name of the screen, as a title: the phones' step number and spaced
          * capitals read as a leftover label on a desktop. */
         Role::ScreenLabel => Spec(Face::SansMedium, 16.0, 0.0, false, TEXT),
         Role::Lead | Role::RowName => Spec(Face::Sans, 14.0, 0.0, false, TEXT_3),

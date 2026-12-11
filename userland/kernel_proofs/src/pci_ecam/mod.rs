@@ -17,7 +17,7 @@
 /*
  * PCI configuration access: whether an access names a register, which ECAM
  * window reaches a (segment, bus), what the route picks without one, and the
- * registry the windows are published in. The kernel's modules are included
+ * registry the windows are published in. The modules of the kernel are included
  * by path, in the same tree shape, so their relative imports resolve.
  *
  * Before them there was one global window, the ports aliased an offset of

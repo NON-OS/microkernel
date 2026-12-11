@@ -2,8 +2,8 @@
 
 ## Role
 
-`capsule_driver_vmxnet3` drives VMware's paravirtual network adapter
-(vmxnet3, PCI 15ad:07b0) in VMware Workstation, Fusion and ESXi, and QEMU's
+`capsule_driver_vmxnet3` drives the paravirtual network of VMware adapter
+(vmxnet3, PCI 15ad:07b0) in VMware Workstation, Fusion and ESXi, and QEMU
 `vmxnet3`. It sends and receives raw Ethernet frames for the stack capsules
 and contains no ARP, IP, TCP, UDP, DHCP, DNS, sockets, routing or firewall
 policy.
@@ -57,12 +57,12 @@ call.
 
 ```text
 allowed:   vmxnet3 claim, BAR0/BAR1 registers, DMA grants, kernel randomness, raw-frame IPC
-forbidden: IP stack, sockets, packet store, routing policy, kernel drivers, the host's MAC
+forbidden: IP stack, sockets, packet store, routing policy, kernel drivers, the host MAC
 ```
 
 ## Privacy and persistence
 
-Frames live only in the pools and IPC payloads. The hypervisor's address is
+Frames live only in the pools and IPC payloads. The address of the hypervisor is
 never asked for (no GET_PERM_MAC): MACL/MACH carry an address drawn per
 bring-up, which is the one the device filters on.
 
@@ -115,8 +115,8 @@ station address. `net.core` and `net.l2` own Ethernet and ARP.
 
 ## Release target
 
-A signed raw-frame NIC service that takes a DHCP lease through VMware's
-vmxnet3 and QEMU's `vmxnet3`.
+A signed raw-frame NIC service that takes a DHCP lease through VMware
+vmxnet3 and QEMU `vmxnet3`.
 
 ## Release evidence
 
@@ -124,7 +124,7 @@ vmxnet3 and QEMU's `vmxnet3`.
 checked byte by byte against vmxnet3_defs.h, ACTIVATE_DEV refusing a bad
 layout, both queues across many generation flips, dropped and stray
 completions, the refusal paths and their cleanup, and DMA confined to the
-grants. A boot under QEMU `-device vmxnet3` and in VMware is the project's.
+grants. A boot under QEMU `-device vmxnet3` and in VMware is that of the project.
 
 ## Release checklist
 

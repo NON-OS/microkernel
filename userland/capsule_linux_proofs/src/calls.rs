@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule's pure call code, mounted from its tree as it ships: the
+//! The pure call code of the capsule, mounted from its tree as it ships: the
 //! signal frame built and read back, the arithmetic of the timers that end in
-//! a signal, and the reading of exec's shebang line. None of it names the
-//! capsule's crate, so it runs here without a guest.
+//! a signal, and the reading of the shebang line of the exec. None of it names the
+//! the crate of capsule, so it runs here without a guest.
 
 #[path = "../../capsule_linux/src/linux/call/sigframe.rs"]
 pub mod sigframe;
@@ -40,6 +40,6 @@ pub mod exec_shebang;
 #[path = "../../capsule_linux/src/linux/call/limits/same.rs"]
 pub mod rlimit_same;
 
-/* The load average's arithmetic: file code, not a call, but as pure. */
+/* The load average arithmetic: file code, not a call, but as pure. */
 #[path = "load/mod.rs"]
 pub mod loadavg;

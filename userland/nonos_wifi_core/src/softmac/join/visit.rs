@@ -27,7 +27,7 @@ use crate::softmac::radio::{Env, Radio};
 /// The 802.11b/g rates a probe offers, the CCK ones basic.
 pub const PROBE_RATES: [u8; 8] = [0x82, 0x84, 0x8b, 0x96, 0x0c, 0x12, 0x18, 0x24];
 
-/// The target's beacon and where it was heard.
+/// The target beacon and where it was heard.
 pub struct Found {
     pub beacon: Vec<u8>,
     pub band: Band,

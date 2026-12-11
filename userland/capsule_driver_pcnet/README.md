@@ -3,8 +3,8 @@
 ## Role
 
 `capsule_driver_pcnet` drives the AMD PCnet family (Am79C970A PCnet-PCI II
-and Am79C973 PCnet-FAST III, PCI 1022:2000): VirtualBox's default network
-adapter and QEMU's `pcnet`. It sends and receives raw Ethernet frames for the
+and Am79C973 PCnet-FAST III, PCI 1022:2000): VirtualBox default network
+adapter and QEMU `pcnet`. It sends and receives raw Ethernet frames for the
 stack capsules and contains no ARP, IP, TCP, UDP, DHCP, DNS, sockets, routing
 or firewall policy.
 
@@ -80,7 +80,7 @@ grant goes back, so no DMA lands in pages the broker hands on.
 ## Failure model
 
 Every wait has a deadline. A part that never reads STOP after the reset, an id
-without AMD's code, an init block never taken, or a part that never starts is
+without the code of AMD, an init block never taken, or a part that never starts is
 refused with a named reason; the part is stopped and reset and every grant and
 the claim go back, last taken first. No entropy for the station address means
 the part is never initialised. Bring-up is tried a bounded number of times
@@ -118,15 +118,15 @@ station address. `net.core` and `net.l2` own Ethernet and ARP.
 
 ## Release target
 
-A signed raw-frame NIC service that takes a DHCP lease through VirtualBox's
-default adapter and QEMU's `pcnet`, protocol-blind.
+A signed raw-frame NIC service that takes a DHCP lease through VirtualBox
+default adapter and QEMU `pcnet`, protocol-blind.
 
 ## Release evidence
 
 `pcnet_proofs` holds the driver to a register-level model of the Am79C970A:
 bring-up order, the init block, descriptor ownership, FCS handling, batch
 bodies, every refusal path and its cleanup, and DMA confined to the grants.
-A boot under QEMU `-device pcnet` and under VirtualBox is the project's.
+A boot under QEMU `-device pcnet` and under VirtualBox is that of the project.
 
 ## Release checklist
 

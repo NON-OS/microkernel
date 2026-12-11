@@ -33,7 +33,7 @@ pub struct TabletReport {
     pub at: bool,
 }
 
-/// One absolute pointer interface's state: the buttons its last report
+/// The state of one absolute pointer interface: the buttons its last report
 /// held.
 #[derive(Default)]
 pub struct Tablet {

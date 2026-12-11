@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One call to capsule_nox_settle, on settle_proto's wire, found by name
+//! One call to capsule_nox_settle, on the wire of settle_proto, found by name
 //! each time. The reply is believed only for this call.
 
 use alloc::vec;
@@ -26,7 +26,7 @@ use nonos_settle_proto::{reply_body, request, ReplyError, HDR_LEN, SERVICE, STAT
 
 use crate::clients::port_of;
 
-/// The reply body, at most `max` bytes, or settle's status.
+/// The reply body, at most `max` bytes, or settle status.
 pub(super) fn settle_call(
     op: u16,
     body: &[u8],

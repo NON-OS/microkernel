@@ -15,18 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Forking a guest: a second process holding its register state, with zero
-//! in its return register, on its parent's stack or one the caller names.
+//! in its return register, on its parent stack or one the caller names.
 
 use crate::syscall::{call_raw, N_MK_FOREIGN_FORK};
 
-/// A second process holding a guest's register state, with zero in its return
+/// A second process holding the register state of a guest, with zero in its return
 /// register.
 pub fn mk_foreign_fork(pid: u32) -> i64 {
     mk_foreign_fork_at(pid, 0)
 }
 
-/// A fork whose child starts on `rsp` rather than its parent's stack pointer,
-/// as a clone that names a stack asks; zero keeps the parent's.
+/// A fork whose child starts on `rsp` rather than the stack pointer of its parent,
+/// as a clone that names a stack asks; zero keeps those of the parent.
 pub fn mk_foreign_fork_at(pid: u32, rsp: u64) -> i64 {
     call_raw(N_MK_FOREIGN_FORK, [pid as u64, rsp, 0, 0, 0, 0])
 }

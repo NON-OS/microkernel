@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a store app's launch says on screen: a toast for a refused load,
+//! The launch of What a store app says on screen: a toast for a refused load,
 //! naming a failed verification apart from any other refusal, and the
-//! words around an app's name.
+//! words around the name of an app.
 
 use crate::render::sync_toast_layer;
 use crate::state::{Context, NotifyLevel};
@@ -44,7 +44,7 @@ pub(super) fn toast(ctx: &mut Context, text: &[u8], level: NotifyLevel) {
     sync_toast_layer(ctx);
 }
 
-/// A toast's words around an app's name.
+/// A toast words around the name of an app.
 pub(super) fn said(before: &[u8], name: &[u8], after: &[u8]) -> Vec<u8> {
     let mut text = Vec::with_capacity(before.len() + name.len() + after.len());
     text.extend_from_slice(before);

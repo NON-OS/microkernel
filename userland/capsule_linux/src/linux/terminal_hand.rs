@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The store's Open of a program made for a terminal. A run started by the
+//! The store Open of a program made for a terminal. A run started by the
 //! store has no terminal, so such a program used to start with nothing to
 //! show it on and nothing to type into. Its box says what it is: TTY and no
 //! WAYLAND. That run asks the desktop shell to run `linux <package>` in the
@@ -50,7 +50,7 @@ pub(super) fn to_terminal(guest: &Guest) -> Result<(), &'static [u8]> {
     super::start_stop::stop("run in the Terminal", 0)
 }
 
-/// Whether this run, its box granting `mask`, is the store's window run of
+/// Whether this run, its box granting `mask`, is the store window run of
 /// a terminal program.
 pub(super) fn wants(mask: u64) -> bool {
     let window = matches!(super::request::run_request(), Some((_, Mode::Window)));
@@ -59,7 +59,7 @@ pub(super) fn wants(mask: u64) -> bool {
 
 /// Ask the shell to run the package in the Terminal; true when it took it.
 /// It is named as its market listing names it (`kali.<package>` for a
-/// Debian one), the word the Terminal's `linux` command runs it by.
+/// Debian one), the word the Terminal `linux` command runs it by.
 fn hand_over() -> bool {
     let Some((name, _)) = super::request::run_request() else {
         return false;

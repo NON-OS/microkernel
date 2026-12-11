@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for first-boot setup's and the installer's layouts. The brand
-//! crate's scale and text files, the compositor's canvas rule and each
+//! Host proofs for first-boot setup and the layouts of the installer. The brand
+//! crate scale and text files, the compositor canvas rule and each
 //! layout are the real sources, included by #[path]. The layouts name the
 //! brand as `nonos_brand::`, so this crate answers to that name too, with the
-//! brand's files at its root where their `super::` paths expect them.
+//! the files of the brand at its root where their `super::` paths expect them.
 
 extern crate alloc;
 extern crate self as nonos_brand;
@@ -47,16 +47,16 @@ pub use labels::{label, label_w, marker};
 pub use release::release;
 pub use type_set::{line_h, measure, text};
 
-// The compositor's rule for which screens get a half-size canvas.
+// The rule of the compositor for which screens get a half-size canvas.
 #[path = "../../compositor/src/setup/canvas_scale.rs"]
 pub mod canvas_scale;
 
-// The kernel boot console's copy of the same rule.
+// The kernel boot console copy of the same rule.
 #[cfg(test)]
 #[path = "../../../src/kernel_core/init/framebuffer/hidpi.rs"]
 pub mod kernel_hidpi;
 
-// First-boot setup's layout, its step names and the Qwen tier names.
+// First-boot setup layout, its step names and the Qwen tier names.
 #[path = "../../capsule_setup_wizard/src/render/layout.rs"]
 pub mod wizard_layout;
 
@@ -66,8 +66,8 @@ pub mod wizard_theme;
 #[path = "../../capsule_setup_wizard/src/qwen/labels.rs"]
 pub mod qwen_labels;
 
-// The Qwen step's offer and starting row, over the real pins; `need` sits
-// beside it, as in setup, so `super::need` is the fetcher's rule.
+// The Qwen step offer and starting row, over the real pins; `need` sits
+// beside it, as in setup, so `super::need` is the rule of the fetcher.
 #[path = "../../capsule_setup_wizard/src/qwen/default.rs"]
 pub mod qwen_default;
 #[path = "../../capsule_model_fetch/src/need.rs"]
@@ -97,13 +97,13 @@ pub mod row_bands;
 #[cfg(test)]
 mod row_bands_tests;
 
-// What setup takes a map's answer and the display's shape for.
+// What setup takes a map answer and the shape of the display for.
 #[path = "../../capsule_setup_wizard/src/setup/mapped.rs"]
 pub mod setup_mapped;
 #[cfg(test)]
 mod setup_mapped_tests;
 
-// The installer's sizes, full-screen layout, text placement and wrap.
+// The sizes of the installer, full-screen layout, text placement and wrap.
 pub mod installer;
 
 #[cfg(test)]

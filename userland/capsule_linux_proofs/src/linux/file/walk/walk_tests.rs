@@ -17,7 +17,7 @@
 //! Whatever path a guest names and whatever links its tree holds, a walk
 //! under a root ends, ends under that root, and ends at a path with no
 //! empty name, `.` or `..` left in it: the walk core as it ships, with a
-//! link table standing in for the guest's.
+//! link table standing in for those of the guest.
 
 use std::collections::HashMap;
 
@@ -88,7 +88,7 @@ fn every_walk_ends_under_its_root_with_no_dot_names() {
     }
 }
 
-/// A loop of links stops at Linux's MAXSYMLINKS (40) followed links.
+/// A loop of links stops at the MAXSYMLINKS of Linux (40) followed links.
 #[test]
 fn a_loop_of_links_is_followed_at_most_forty_times() {
     let links: HashMap<Vec<u8>, Vec<u8>> =

@@ -16,7 +16,7 @@
 
 //! Which part of the layout an input field can be, by the application
 //! collection it is in (HID Usage Tables). A field in any other collection,
-//! a gamepad's, a UPS's or a vendor's, is no part of it.
+//! those of a gamepad, a UPS or those of a vendor, is no part of it.
 
 use super::input::Input;
 use super::layout::Layout;

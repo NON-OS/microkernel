@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The book's `Default`, the proofs' alone: the kernel's static needs its
+//! The book `Default`, the proofs' alone: the static of the kernel needs its
 //! const `new`, and nothing in the kernel wants another way to make one.
 
 use crate::book::Book;

@@ -6,7 +6,7 @@
  * pretended: links (EPERM), file modes and owners (EPERM for chown;
  * chmod is accepted only as a no-op request for the modes the store always
  * gives), timestamps set by the caller (ENOSYS). Advisory locks are the
- * process's own (locks.c). O_EXCL is checked with a STAT before the create, which is
+ * process (locks.c). O_EXCL is checked with a STAT before the create, which is
  * not atomic against another process creating the same name in between.
  */
 #define _GNU_SOURCE
@@ -69,10 +69,10 @@ hidden struct nonos_ofd *__nonos_ofd_new(int kind)
 static long vfs_call(uint32_t pid, uint16_t op, const void *body, size_t blen,
                      void *out, size_t outcap);
 
-/* The pid every vfs_pool request carries: the calling thread's own, which
- * the service checks against the kernel's sender and refuses (EACCES) if it
- * is anyone else's. A handle opened on one thread and used on another is
- * sent with the thread using it, never with the opener's: the service keys
+/* The pid every vfs_pool request carries: the calling thread, which
+ * the service checks against the sender of the kernel and refuses (EACCES) if it
+ * is that of anyone else. A handle opened on one thread and used on another is
+ * sent with the thread using it, never with those of the opener: the service keys
  * handles by the caller (by thread at 551bbd3470, by process once
  * vfs/handles-per-process lands), never by what the payload claims. */
 static uint32_t current_pid(void)
@@ -86,7 +86,7 @@ static uint32_t current_pid(void)
  * on it is closed and its bytes wiped (capsule_vfs store/fdtable/unlink.rs).
  * POSIX keeps an unlinked file for whoever still has it open, and programs
  * count on that (a temporary file unlinked as soon as it is made, which
- * Python's tempfile.TemporaryFile and SQLite do). So an unlink of a file
+ * Python tempfile.TemporaryFile and SQLite do). So an unlink of a file
  * this process has open moves it instead to a hidden name in the same
  * directory, HIDDEN_PREFIX "<pid>.<n>", which listings leave out, and the
  * last close removes it. A process that ends without closing leaves it
@@ -132,7 +132,7 @@ static int files_remove(struct nonos_ofd *o, char out[NONOS_PATH_MAX + 1])
 	return last;
 }
 
-/* o's name now, copied under files_lock (a rename may change it). */
+/* the name of the o now, copied under files_lock (a rename may change it). */
 static void ofd_path(struct nonos_ofd *o, char out[NONOS_PATH_MAX + 1])
 {
 	LOCK(files_lock);
@@ -382,7 +382,7 @@ static long vfs_call(uint32_t pid, uint16_t op, const void *body, size_t blen,
 	} else if (status) {
 		rc = status;
 	} else {
-		/* A body bigger than the caller's buffer is more than any op
+		/* A body bigger than the buffer of the caller is more than any op
 		 * answers (a READ returns at most what it asked for): refuse it
 		 * rather than return a count past what was copied. */
 		rc = n - VFS_BODY;
@@ -403,7 +403,7 @@ static size_t put_path(unsigned char *b, const char *path)
 }
 
 struct vstat { uint64_t size; uint32_t flags; uint64_t mtime_ms; };
-/* STAT's flag bits (capsule_vfs server/handlers/stat.rs). */
+/* The flag bits of STAT (capsule_vfs server/handlers/stat.rs). */
 #define VFS_DIR 1
 #define VFS_WRITABLE 2
 
@@ -465,7 +465,7 @@ static uint64_t path_ino(const char *p)
 	return h ? h : 1;
 }
 
-/* The store's size is unsigned 64-bit, off_t is signed: a size off_t cannot
+/* The size of the store is unsigned 64-bit, off_t is signed: a size off_t cannot
  * hold is EOVERFLOW, as stat gives for a file too large to describe, and the
  * block count is computed so that no addition can overflow. */
 static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v, int isdir)
@@ -491,7 +491,7 @@ static long fill_kstat(struct kstat *k, const char *path, const struct vstat *v,
 }
 
 /* The devices the library answers for itself: the store keeps none. Each
- * is Linux's memory device of the same name, with its 1:minor number,
+ * is Linux memory device of the same name, with its 1:minor number,
  * which programs compare against. A K_NULL description keeps the minor in
  * its handle. */
 enum { DEV_NULL = NONOS_DEV_NULL_MINOR, DEV_ZERO = 5, DEV_FULL = 7, DEV_RANDOM = 8, DEV_URANDOM = 9 };
@@ -499,8 +499,8 @@ static const struct { const char *path; unsigned minor; } devices[] = {
 	{ "/dev/null", DEV_NULL },       /* reads end at once, writes go nowhere */
 	{ "/dev/zero", DEV_ZERO },       /* reads give zeros, writes go nowhere */
 	{ "/dev/full", DEV_FULL },       /* reads give zeros, writes fail ENOSPC */
-	{ "/dev/random", DEV_RANDOM },   /* reads give the kernel's random bytes */
-	{ "/dev/urandom", DEV_URANDOM }, /* the same: NONOS's source never blocks */
+	{ "/dev/random", DEV_RANDOM },   /* reads give the kernel random bytes */
+	{ "/dev/urandom", DEV_URANDOM }, /* the same: The source of NONOS never blocks */
 };
 
 /* The device a path names: its minor, or 0 for none. */
@@ -522,7 +522,7 @@ static void fill_device_kstat(struct kstat *k, unsigned minor)
 	k->st_blksize = 4096;
 }
 
-/* read(2) of a device: what it gives, as Linux's do. */
+/* read(2) of a device: what it gives, as the do of Linux. */
 static long device_read(struct nonos_ofd *o, void *buf, size_t len)
 {
 	switch (o->handle) {
@@ -582,7 +582,7 @@ static long stat_fd(struct nonos_ofd *o, struct kstat *k)
 		fill_device_kstat(k, o->handle);
 		return 0;
 	case K_TIMER:
-		/* Linux's anonymous inode: no file type, owner read and write. */
+		/* The anonymous inode of Linux: no file type, owner read and write. */
 		memset(k, 0, sizeof *k);
 		k->st_mode = 0600;
 		k->st_nlink = 1;
@@ -611,8 +611,8 @@ static long stat_fd(struct nonos_ofd *o, struct kstat *k)
 /* OP_LIST answers every stored path that begins with the prefix, whole and
  * at every depth: the directory itself, everything beneath it, and siblings
  * that only share the prefix ("/tmp/ab" when listing "/tmp/a"). This keeps
- * the directory's own entries, as capsule_linux's dir_children.rs does and
- * Rust std's readdir does: names under "<dir>/" (under "/" for the root),
+ * the entries of the directory, as capsule_linux dir_children.rs does and
+ * The readdir of Rust std does: names under "<dir>/" (under "/" for the root),
  * cut to their first component, each once, a directory when the store marks
  * it with a trailing '/' or anything is stored beneath it. The result is
  * written back over the listing in the same <len><name>[/] form, which is
@@ -662,12 +662,12 @@ static size_t children(const char *dir, unsigned char *buf, size_t len)
 	return out;
 }
 
-/* A directory's whole listing. One LIST carries at most VFS_MAX_DATA bytes,
+/* The whole listing of a directory. One LIST carries at most VFS_MAX_DATA bytes,
  * and the store leaves out with no error whatever does not fit (abi
  * services.toml, LIST), so a large directory, or a small one with much
  * stored beneath it, reads short from one call: a program would not see
- * some of its entries (Python's importer misses whole packages). The
- * store's prefix is a plain string prefix, so a reply that came back near
+ * some of its entries (the importer of Python misses whole packages). The
+ * store prefix is a plain string prefix, so a reply that came back near
  * the cap is asked again narrower, the prefix with each next character, and
  * so on down, until each reply is whole. A prefix that is a whole child
  * name followed by '/' is not narrowed: everything under it belongs to that
@@ -749,8 +749,8 @@ static long list_dir(const char *dir, struct listing *k)
 	k->cap = 4096;
 	unsigned char *scratch = malloc(VFS_MAX_DATA);
 	if (!k->buf || !scratch) { free(k->buf); free(scratch); k->buf = 0; return -ENOMEM; }
-	/* "<dir>/", where its children's names begin ("/" for the root): no
-	 * sibling that only shares the directory's name comes back with it. */
+	/* "<dir>/", where the names of its children begin ("/" for the root): no
+	 * sibling that only shares the name of the directory comes back with it. */
 	size_t pl = strlen(dir);
 	memcpy(prefix, dir, pl + 1);
 	if (pl > 1) { prefix[pl++] = '/'; prefix[pl] = 0; }
@@ -771,7 +771,7 @@ static long load_listing(struct nonos_ofd *o)
 	return 0;
 }
 
-/* The device that names the process's terminal (tty_stream). */
+/* The device that names the terminal of the process (tty_stream). */
 #define TTY_DEVICE "/dev/tty"
 static int tty_stream(void);
 
@@ -800,7 +800,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 	}
 
 	if (!strcmp(path, TTY_DEVICE)) {
-		/* The process's terminal: the Terminal its standard streams are
+		/* The terminal of the process: the Terminal its standard streams are
 		 * on. A process whose streams are not on one has none (ENXIO, as
 		 * Linux answers a process without a controlling terminal). */
 		if (flags & O_DIRECTORY) return -ENOTDIR;
@@ -817,7 +817,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 
 	int is_dir = !strcmp(path, "/");
 	int exists = is_dir;
-	/* A write needs the file's owner-write bit, which the store checks
+	/* A write needs the file owner-write bit, which the store checks
 	 * only when the handle writes (its OPEN carries no access mode): POSIX
 	 * refuses the open itself, so the library looks first. */
 	if (!is_dir) {
@@ -876,7 +876,7 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 
 /* ------------------------------------------------------------- terminal */
 
-/* The Terminal's line discipline, which tcgetattr reads and tcsetattr sets.
+/* The line discipline of the Terminal, which tcgetattr reads and tcsetattr sets.
  * The Terminal edits, echoes and sends each line itself (capsule_terminal,
  * event/fg_cooked.rs). A program changes it with the two private modes the
  * Linux personality sends for its guests (capsule_linux, console/tty_rules.rs):
@@ -889,12 +889,12 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
  * edits lines and arrives as its byte once keys are raw, whatever ISIG says;
  * a read waits for one byte whatever VMIN and VTIME say; the Terminal does
  * its own output processing. */
-struct tty_mode {           /* the kernel's struct termios, which TCGETS copies */
+struct tty_mode {           /* the struct termios of the kernel, which TCGETS copies */
 	uint32_t iflag, oflag, cflag, lflag;
 	uint8_t line, cc[19];
 };
 
-/* Linux's defaults for a new terminal, as the Linux personality starts from. */
+/* The defaults of Linux for a new terminal, as the Linux personality starts from. */
 static struct tty_mode tty = {
 	.iflag = ICRNL | IXON,
 	.oflag = OPOST | ONLCR,
@@ -906,13 +906,13 @@ static struct tty_mode tty = {
 };
 static volatile int tty_lock[1];
 
-/* The kernel's answer for one of the three standard streams. */
+/* The answer of the kernel for one of the three standard streams. */
 static int stream_is_tty(int stream)
 {
 	return __nonos_trap(MK_TTY_QUERY, stream, 0, 0, 0, 0, 0) >= 0;
 }
 
-/* Which of the process's standard streams is on the Terminal (stdin
+/* Which of the standard streams of the process is on the Terminal (stdin
  * first): -1 for none. */
 static int tty_stream(void)
 {
@@ -947,7 +947,7 @@ static long tty_get(void *arg)
  * never waits: it answers 0 when nothing is queued for the caller
  * (src/syscall/microkernel/proc_stdin/read.rs), so this ends, and does not
  * hold tty_lock waiting for a key. */
-/* stdin's peeked input (console_read, below): a discard takes it too. */
+/* the peeked input of stdin (console_read, below): a discard takes it too. */
 static volatile int peek_lock[1];
 static size_t peek_len, peek_at;
 
@@ -976,7 +976,7 @@ static long tty_set(unsigned long req, const void *arg)
 		memcpy(seq + n, now.lflag & ECHO ? "\33[?7728l" : "\33[?7728h", 8);
 		n += 8;
 	}
-	/* The Terminal reads a switch from the program's output, so one with
+	/* The Terminal reads a switch from the output of the program, so one with
 	 * its stdout elsewhere (`> f`) cannot change the editing or the echo:
 	 * that is an error, not a setting that silently does nothing. */
 	if (n && (!stream_is_tty(1) || console_write(seq, n) != (long)n)) {
@@ -1097,7 +1097,7 @@ static long console_write(const void *buf, size_t len)
 }
 
 /* A read of a regular file returns what was asked for unless the file ends
- * first, as Linux's does: READ carries at most VFS_MAX_DATA bytes, so a
+ * first, as Linux does: READ carries at most VFS_MAX_DATA bytes, so a
  * larger read is several, and stops at the first that comes back short. */
 static long file_read(struct nonos_ofd *o, void *buf, size_t len)
 {
@@ -1115,7 +1115,7 @@ static long file_read(struct nonos_ofd *o, void *buf, size_t len)
 
 static long file_seek(struct nonos_ofd *o, long off, int whence);
 
-/* The store's largest file (capsule_vfs store/fdtable/types.rs
+/* The largest file of the store (capsule_vfs store/fdtable/types.rs
  * MAX_FILE_BYTES): a seek past it is EINVAL, a write past it refused. */
 #ifndef VFS_MAX_FILE
 #define VFS_MAX_FILE (1UL << 27)
@@ -1131,7 +1131,7 @@ static long file_write(struct nonos_ofd *o, const void *buf, size_t len)
 	if (fsize != RLIM_INFINITY) {
 		/* Where this write lands, then how much of it fits under the limit.
 		 * NONOS sends no SIGXFSZ; the write that cannot fit at all fails
-		 * with EFBIG, as Linux's does once the signal is ignored. */
+		 * with EFBIG, as Linux does once the signal is ignored. */
 		long pos = (ofd_flags(o) & O_APPEND) ? file_seek(o, 0, SEEK_END) : file_seek(o, 0, SEEK_CUR);
 		if (pos < 0) return pos;
 		if ((unsigned long)pos >= fsize) return -EFBIG;
@@ -1148,7 +1148,7 @@ static long file_write(struct nonos_ofd *o, const void *buf, size_t len)
 		if (r == -ENOSPC) {
 			/* The store refuses a write that would carry a file past its
 			 * largest (VFS_MAX_FILE) as a full store, whole. Linux writes
-			 * what fits under a filesystem's largest file and refuses the
+			 * what fits under the largest file of a filesystem and refuses the
 			 * rest with EFBIG: so the same, and ENOSPC only for a store
 			 * that is full. */
 			long pos = (ofd_flags(o) & O_APPEND) ? file_seek(o, 0, SEEK_END) : file_seek(o, 0, SEEK_CUR);
@@ -1188,7 +1188,7 @@ static long file_seek(struct nonos_ofd *o, long off, int whence)
 	return (long)pos;
 }
 
-/* Where o's next read or write falls, and its size: for a lock's
+/* Where o next read or write falls, and its size: for a lock
  * SEEK_CUR and SEEK_END (locks.c). */
 hidden long __nonos_ofd_tell(struct nonos_ofd *o)
 {
@@ -1250,7 +1250,7 @@ static long ofd_write(struct nonos_ofd *o, const void *buf, size_t len)
 
 static long file_seek(struct nonos_ofd *o, long off, int whence);
 
-/* Puts a file's offset back by n, for bytes read that a copy did not
+/* Puts a file offset back by n, for bytes read that a copy did not
  * write. */
 static void do_lseek_back(int fd, long n)
 {
@@ -1290,7 +1290,7 @@ static long do_rwv(int fd, const struct iovec *iov, int cnt, int write)
 	return total;
 }
 
-/* pread/pwrite move the description's offset and put it back, all under
+/* pread/pwrite move the offset of the description and put it back, all under
  * pos_lock, which read, write and lseek on the description also take, so no
  * other thread sees the moved offset: vfs_pool has no positioned read or
  * write. */
@@ -1613,7 +1613,7 @@ static long do_ioctl(int fd, unsigned long req, long arg)
 		break;
 	case TCSBRK:
 		/* tcdrain (a non-zero argument); a break (zero) has no meaning on
-		 * the Terminal and sends nothing, as Linux's pty does. */
+		 * the Terminal and sends nothing, as the pty does of Linux. */
 		r = is_tty(o, fd) ? 0 : -ENOTTY;
 		break;
 	case TCFLSH:
@@ -1693,7 +1693,7 @@ static long take_name(const char *path)
  * hidden name in its directory until its last close (take_name), while
  * Linux removes a directory once its files are unlinked, open or not. So
  * when the store says ENOTEMPTY and every entry left is a hidden name, this
- * process's own move up to the parent directory, where they wait out their
+ * the move up of process to the parent directory, where they wait out their
  * last close (and move on up if that one is removed too); those of a
  * process that has gone are removed; and the directory is asked again. A
  * hidden name of another live process keeps it, as does anything else. */

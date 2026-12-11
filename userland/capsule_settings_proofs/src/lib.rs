@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Host proofs for the WiFi settings panel. The real panel source is included
 //! via #[path] and exercised against synthetic inputs: adapter discovery, the
-//! untrusted scan-result parser, and the scans and joins the panel's ticks
+//! untrusted scan-result parser, and the scans and joins the panel ticks
 //! run.
 
 extern crate alloc;
@@ -12,7 +12,7 @@ pub mod adapter_name;
 pub mod driver_ids;
 #[path = "../../capsule_settings/src/wifi/interface.rs"]
 pub mod interface;
-/// The iwlwifi driver's own id table, so the panel's has-a-driver rule is
+/// The id table of the iwlwifi driver, so the panel has-a-driver rule is
 /// held to it.
 #[cfg(test)]
 #[allow(dead_code)]
@@ -37,20 +37,20 @@ pub mod wifi;
 /// panel opens; the calls it makes are syscalls and stay out.
 pub mod ipc;
 
-// The panel's sections and row tables, as the capsule has them.
+// The panel sections and row tables, as the capsule has them.
 #[path = "settings_schema.rs"]
 pub mod settings;
 
-// The Bluetooth page's logic, apart from its calls to driver.bt_usb0.
+// The logic of the Bluetooth page, apart from its calls to driver.bt_usb0.
 pub mod bluetooth;
 
-// The notes under the rows a person sets, Sound's among them.
+// The notes under the rows a person sets, Sound among them.
 #[path = "../../capsule_settings/src/settings/ui/field_note_user.rs"]
 pub mod field_note_user;
 
 pub mod card_text;
 
-/// The text buffers the panel's fields type into, a character at a time.
+/// The text buffers the fields of the panel type into, a character at a time.
 pub mod text;
 
 /// The answer a Wi-Fi worker thread hands back to the window thread, as libc
@@ -71,7 +71,7 @@ use wifi::{join_wire, network};
 #[path = "../../nonos_wifi_client/src/wipe.rs"]
 mod wipe;
 
-/* The Qwen model row's tiers, as Settings steps through them. */
+/* The tiers of the Qwen model row, as Settings steps through them. */
 #[path = "../../capsule_settings/src/settings/qwen_tier/mod.rs"]
 pub mod qwen_tier;
 

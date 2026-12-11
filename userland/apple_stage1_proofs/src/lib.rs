@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host proofs for nonos-apple-stage1's pure modules. The kernel's own
+//! Host proofs for the pure modules of nonos-apple-stage1. The kernel
 //! device tree parser is mounted beside them, so what the stage writes is
 //! read back by the code that will read it on the machine.
 
@@ -29,10 +29,10 @@ pub mod mmu;
 pub mod relocate;
 #[path = "../../../nonos-apple-stage1/src/start.rs"]
 pub mod start;
-// The kernel's boot log font, at the path the stage gives it (src/sys.rs).
+// The boot of the kernel log font, at the path the stage gives it (src/sys.rs).
 pub mod sys;
 
-// The loader's image format and signed message, as the stage mounts them.
+// The loader image format and signed message, as the stage mounts them.
 #[path = "../../../nonos-bootloader/src/image_format/mod.rs"]
 pub mod image_format;
 #[path = "../../../nonos-bootloader/src/arch/aarch64/cpu/image_header.rs"]
@@ -45,7 +45,7 @@ pub mod signature_message;
 #[path = "../../../src/memory/iommu/reserved/range.rs"]
 pub mod reserved_range;
 
-// The kernel's parser, at the path the kernel gives it: its visibility
+// The parser of the kernel, at the path the kernel gives it: its visibility
 // names `crate::arch::fdt` (src/arch.rs).
 pub mod arch;
 pub mod memory {

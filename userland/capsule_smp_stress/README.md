@@ -6,7 +6,7 @@ lose, and says on the log whether one was lost:
 | workers | what they do | a fault is |
 |---|---|---|
 | 4 futex pairs (8 threads) | take turns moving a shared word, each waking the other | a turn that comes back 1 s or more after the hand-off (`stalls`) |
-| 2 IPC pairs (4 threads) | one sends a sequence number to the other's `proc.<tid>` inbox, which sends it back | a reply 1 s or more late, or none within 2 s (`stalls`) |
+| 2 IPC pairs (4 threads) | one sends a sequence number to the other `proc.<tid>` inbox, which sends it back | a reply 1 s or more late, or none within 2 s (`stalls`) |
 | 4 sleepers | timed sleeps of 1 to 7 ms, which only the tick sweep ends | a sleep that ends 50 ms or more past its deadline (`late`) |
 
 A call the kernel refuses counts under `errors`. The run passes when every
@@ -33,7 +33,7 @@ and that key is minted as a separate step, so the build does not include this
 `Capsule.mk` until it exists. To wire it in once it does: add
 `include userland/capsule_smp_stress/Capsule.mk` beside the
 `capsule_std_proof` line in `mk/20-build.mk`, and the four
-`/capsules/smp_stress.*` entries beside `std_proof`'s in
+`/capsules/smp_stress.*` entries beside `std_proof` in
 `NONOS_STORE_DEMO_ENTRIES` in `mk/40-run.mk`.
 
 The host proofs for what counts as a fault, the verdict, the run length and

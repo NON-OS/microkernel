@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One PROVE, in the plan's order: the sealed run for this policy's app, the
+//! One PROVE, in the order of the plan: the sealed run for the app of this policy, the
 //! step-5 check, the device proof under the market scope, the isolation
 //! proof, the container. Each stage is reported before it starts. This
 //! gathers what the proofs need; the worker proves (worker.rs) and the
@@ -52,7 +52,7 @@ pub fn prove(req: &ProveRequest, stage: &mut dyn FnMut(Stage)) -> Result<(Work, 
     Ok((Work { device, isolation: Some(isolation) }, finish))
 }
 
-/// The newest final record sealed for the policy's app, taken from the
+/// The newest final record sealed for the app of the policy, taken from the
 /// kernel: ENOENT when there is none.
 fn sealed(req: &ProveRequest) -> Result<Sealed, i32> {
     let id = app_id(req.policy, &program(req.policy));

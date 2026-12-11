@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reset: AUTOC read so the Mode stage can put the 82599's link mode
+//! The reset: AUTOC read so the Mode stage can put the 82599 link mode
 //! back, the part quieted (quiet.rs), then CTRL.RST twice, each seen to
 //! clear and given time to settle. The second reset is there for error
 //! states one does not clear (as observed, unverified). Then

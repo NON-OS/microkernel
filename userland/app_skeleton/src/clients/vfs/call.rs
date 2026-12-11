@@ -29,7 +29,7 @@ pub fn call(
 }
 
 /// One request and its reply, waiting at most `timeout_ms` (0: this
-/// process's deadline, `set_deadline_ms`).
+/// process deadline, `set_deadline_ms`).
 pub fn call_within(
     port: u32,
     op: u16,

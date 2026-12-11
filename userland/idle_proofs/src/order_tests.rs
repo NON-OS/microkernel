@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The idle path's order, read from the kernel's source: CPU_SUSPEND entered
+//! The order of the idle path, read from the source of the kernel: CPU_SUSPEND entered
 //! masked, a refusal remembered, the wake taken behind an ISB, every caller
 //! masked going in, and the format known before any state is used.
 

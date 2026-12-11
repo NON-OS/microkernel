@@ -16,7 +16,7 @@
 
 /*
  * /proc/<pid>/maps: one line for each region the personality keeps for the
- * process, in address order, in Linux's layout.
+ * process, in address order, in the layout of Linux.
  *
  * The region list is the truth about the address space (guest/region.rs):
  * nothing is added to it here and nothing merged. A PROT_NONE reservation

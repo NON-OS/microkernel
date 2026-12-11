@@ -39,8 +39,8 @@ pub fn read_installed(disk: &mut dyn BlockSink) -> Keep {
     }
 }
 
-/// Whether the disk's plan names a data volume, as an installed disk's
-/// does and a live stick's never does: the one sector the installer reads
+/// Whether the plan of the disk names a data volume, as an installed disk
+/// does and a live stick never does: the one sector the installer reads
 /// of the disk its own boot runs from.
 pub fn names_a_volume(disk: &mut dyn BlockSink) -> bool {
     sectors(disk, PLAN_LBA, 1).is_some_and(|s| plan_names_volume(&s))

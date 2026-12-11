@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's own encoder (`src/security/attest_doc/document_encode.rs`)
-//! writes the document this client reads: a valid host's document, taken
+//! The encoder of the kernel (`src/security/attest_doc/document_encode.rs`)
+//! writes the document this client reads: the document of a valid host, taken
 //! apart and written again by the kernel, is the same bytes and passes the
 //! whole check. A layout the kernel writes and the client does not read
 //! fails here, not on a machine.
@@ -31,7 +31,7 @@ mod log_cap;
 use crate::build::Spec;
 use crate::kernel_document::{AttestationDoc, DOC_VERSION, MAX_LOG, QUOTED_PCRS};
 
-/// The document as the kernel's encoder writes these values.
+/// The document as the encoder of the kernel writes these values.
 fn by_the_kernel(bytes: &[u8]) -> Vec<u8> {
     let d = Doc::parse(bytes).expect("a valid document");
     AttestationDoc {

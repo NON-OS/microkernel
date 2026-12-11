@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiDeviceName: an ACPI-bus device's `_HID`, `_UID` and path by
-//! broker device id, as a look (mode 0) or for a driver as the device's
+//! MkAcpiDeviceName: an ACPI-bus device `_HID`, `_UID` and path by
+//! broker device id, as a look (mode 0) or for a driver as the device
 //! holder (mode 1), the same claim test MkAcpiFunctionOf makes for PCI.
 
 use super::acpi::{ok, tag4, Errno};
@@ -29,7 +29,7 @@ const NAME_MAX: usize = 8 + 8 + 1 + 127;
 pub struct Name {
     pub hid: [u8; 8],
     pub uid: u64,
-    /// Empty for a controller the kernel's static scan found.
+    /// Empty for a controller the static scan of the kernel found.
     pub path: Vec<u8>,
 }
 

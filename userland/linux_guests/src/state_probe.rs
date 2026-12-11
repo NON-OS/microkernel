@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether a thread's vector registers survive the switches the kernel makes
+//! Whether the vector registers of a thread survive the switches the kernel makes
 //! while it waits. Not an isolation attempt, a correctness one: two processes
 //! each fill sixteen registers with their own byte and yield to each other.
-//! A register that comes back holding the sibling's byte is a switch that did
+//! A register that comes back holding the byte of the sibling is a switch that did
 //! not save it, and it is reported the way an escape is.
 
 use crate::child_wait::wait;

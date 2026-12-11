@@ -24,7 +24,7 @@ Endpoints: service `service:5212:tool.cpython`, reply `reply:5213:endpoint.tool.
 
 ## Files in the store
 
-The interpreter's prefix is `/usr`. The image store carries `/usr/lib/python314.zip`, the standard
+The prefix of the interpreter is `/usr`. The image store carries `/usr/lib/python314.zip`, the standard
 library, and the three files getpath looks for under `/usr/lib/python3.14`: `os.py`,
 `lib-dynload/README` and `build-details.json` (`mk/40-run.mk`). The test-suite zip and
 `nonos_regrtest.py` are not in the image.

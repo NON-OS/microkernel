@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One call to app.prove.job, in nonos_proof_abi::wire's NPRV frames: PROVE,
-//! STATUS or GET. A GET's reply holds container bytes, so the buffer is
-//! wiped once read. The pure files' copies of the wire's numbers are held
+//! One call to app.prove.job, in the NPRV frames of the nonos_proof_abi::wire: PROVE,
+//! STATUS or GET. The reply of a GET holds container bytes, so the buffer is
+//! wiped once read. The pure files' copies of the numbers of the wire are held
 //! to the wire here, so a change there fails this build.
 
 use alloc::vec;
@@ -40,12 +40,12 @@ const _: () =
     assert!(seq::DEVICE == Stage::Device as u8 && seq::ISOLATION == Stage::Isolation as u8);
 const _: () = assert!(seq::QUEUED == Stage::Queued as u8);
 
-/// A reply that is not the job's, or not this call's.
+/// A reply that is not that of the job, or those of not this call.
 const EBADMSG: i32 = -74;
-/// The kernel's ERRNO_TIMEDOUT: the call's wait ran out, the job still owes it.
+/// The ERRNO_TIMEDOUT of the kernel: the wait of the call ran out, the job still owes it.
 pub const ETIMEDOUT: i32 = -110;
 
-/// The reply's body after its status, or the status, or the call's errno.
+/// The reply body after its status, or the status, or the errno of the call.
 pub fn call(port: u32, op: u16, body: &[u8], wait_ms: u64) -> Result<Vec<u8>, i32> {
     let id = next_id();
     let tx = request(PROVE_MAGIC, op, id, body);
@@ -64,7 +64,7 @@ pub fn call(port: u32, op: u16, body: &[u8], wait_ms: u64) -> Result<Vec<u8>, i3
     got
 }
 
-/// STATUS's body: the stage, then the total once Done.
+/// The body of STATUS: the stage, then the total once Done.
 pub fn status(body: &[u8]) -> Result<(u8, u32), i32> {
     match body {
         [stage, t0, t1, t2, t3] => Ok((*stage, u32::from_le_bytes([*t0, *t1, *t2, *t3]))),

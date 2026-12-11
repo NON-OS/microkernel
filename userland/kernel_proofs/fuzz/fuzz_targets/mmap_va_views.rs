@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Any run of reserves and releases on a process's mmap allocator, the
-//! kernel's own src/process/mmap_va.rs mounted unchanged, held to a model of
-//! the ranges handed out. A surface view's release (`release_guarded`) gives
+//! Any run of reserves and releases on the mmap allocator of a process, the
+//! kernel src/process/mmap_va.rs mounted unchanged, held to a model of
+//! the ranges handed out. The release of a surface view (`release_guarded`) gives
 //! back a range only when it is a live guarded range of exactly that base
 //! and length; a plain release only an exact live range of either kind. No
 //! range handed out, guards included, ever overlaps another, and once every
-//! range is back the next reserve starts at the allocator's first address.
+//! range is back the next reserve starts at the first address of the allocator.
 
 #![no_main]
 

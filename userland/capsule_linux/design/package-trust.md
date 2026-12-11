@@ -10,22 +10,22 @@ has been established, and it is where both families stand.
 A trust anchor comes from outside the channel it protects, and from more than
 one place agreeing:
 
-1. The distribution's keyring package from its repository, with the
+1. The keyring package of the distribution from its repository, with the
    fingerprints read out of the package itself.
-2. The distribution's published bootstrap (for BlackArch, `strap.sh`) and the
+2. The published bootstrap of the distribution (for BlackArch, `strap.sh`) and the
    key it pins, fetched over TLS with the certificate checked.
-3. The distribution's own announcement of the key, or of a rotation.
+3. The distribution announcement of the key, or of a rotation.
 
 If all three agree, the key is pinned and the commit records where each came
 from and on what date. If they disagree, the disagreement is the finding and
-nothing is pinned. A fingerprint recalled from memory, a model's included, is
+nothing is pinned. A fingerprint recalled from memory, a model included, is
 not a source.
 
 ## What a pinned keyring is trusted for
 
 Two claims, which the code must not blur:
 
-- "Key X says these are the distribution's signing keys." That is what a
+- "Key X says these are the distribution signing keys." That is what a
   keyring package signed by X establishes.
 - "This package is authentic." That is established only by a signature over
   the package, or over the index that names its checksum, from a key the
@@ -49,15 +49,15 @@ happens to contain.
   list marks four as trusted: `8F9A9793CB8591147C2EC70566E0CDBD1E01F333`,
   `A0917C4147A37007CB54C1CFD295AA940EFDDF62`,
   `4345771566D76038C7FEB43863EC0ADBEA87E4E3`,
-  `F9A6E68A711354D84A9B91637533BAFE69A25079`. The tarball's signer, `CBA3…`,
+  `F9A6E68A711354D84A9B91637533BAFE69A25079`. The signer of the tarball, `CBA3…`,
   is not among them.
-- Source 3: not obtained. The keyring's history is on GitHub, which this
-  environment's network policy refuses (403), and the news and blog pages on
+- Source 3: not obtained. The history of the keyring is on GitHub, which this
+  environment network policy refuses (403), and the news and blog pages on
   blackarch.org name no key or rotation.
 - Sources 1 and 2 are both served from blackarch.org, the channel the anchor
   would protect.
 
-Finding: the keyring's signer is outside the keyring's own trusted list, and
+Finding: the signer of the keyring is outside the trusted list of the keyring, and
 no independent source was reachable. The backend stays keyless.
 
 ## Kali, 2026-09-27: pinned
@@ -71,20 +71,20 @@ All three sources name it:
    `9250b08f...c8cf0`, matching its Packages record): `kali-archive-keyring.gpg`
    holds this key, and also the old repository key `ED444FF07D8D0BF6`.
 2. `https://archive.kali.org/archive-key.asc` over TLS: this key alone.
-3. Kali's announcement, `https://www.kali.org/blog/new-kali-archive-signing-key/`:
+3. The announcement of Kali, `https://www.kali.org/blog/new-kali-archive-signing-key/`:
    names this key as the new signing key, and says Kali lost access to the old
    one.
 
-Only the 2025 key is pinned: the old key's holder says they no longer control
+Only the 2025 key is pinned: the holder of the old key says they no longer control
 it, so a signature under it proves nothing. The kali-rolling `Release` fetched
 the same day verifies under the pin, and the proof crate checks that against
 the committed copy.
 
-What it is trusted for: that a `Release` for the suite is Kali's. A package is
+What it is trusted for: that a `Release` for the suite is that of Kali. A package is
 authentic only through that `Release`, by the checksum it gives the Packages
 file, and the checksum that file gives the `.deb`.
 
-Known limit: kali-rolling's `Release` has no `Valid-Until`, so an older, validly
+Known limit: kali-rolling `Release` has no `Valid-Until`, so an older, validly
 signed `Release` replayed by a mirror is not caught.
 
 ## In-tree tools, 2026-10-03
@@ -99,13 +99,13 @@ from the NONOS package mirror at the path its pin names and refuses any other
 bytes (`install/tools_install.rs`), so the mirror is not trusted with anything:
 it can serve the pinned bytes or nothing.
 
-What the content does not carry is the tool's proof files. The market index is
+What the content does not carry is the proof files of the tool. The market index is
 made before the seal signs, and the trailers prove against a policy root that
 covers the capsule the index is embedded in, so the index cannot pin them; and
 `place_entry` refuses a package writing its own proof. An in-tree tool is placed
 and vouched for exactly like any other installed package, and runs under the
 same rule: on a machine with an enrolled local root, vouched; on a live boot,
-installed but unvouched, and refused by the exec gate. Carrying the publisher's
+installed but unvouched, and refused by the exec gate. Carrying the publisher
 proofs with the content, so that a live boot runs it with nothing vouched, is a
 change to what an install may write and is the maintainers' decision
-(docs/handbook/linux/tools-0.9.2.md, "Trust").
+(docs/using/linux-programs.md, "Trust").

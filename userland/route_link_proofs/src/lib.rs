@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! nonos_route_link's pure parts, compiled from the files that ship. The
+//! nonos_route_link pure parts, compiled from the files that ship. The
 //! modules sit at the crate root under their own names, as they do in the
 //! crate, so their `crate::` paths resolve to the same files here.
 
@@ -22,12 +22,12 @@ extern crate alloc;
 
 include!("modules.rs");
 
-/* net.ntp's decision, made from the rule above before every exchange. */
+/* the decision of the net.ntp, made from the rule above before every exchange. */
 #[path = "../../capsule_net_ntp/src/decide.rs"]
 pub mod ntp_decide;
 
-/// The app SDK's rule for which network a connection leaves through, over
-/// this crate's own `pick`.
+/// The rule of the app SDK for which network a connection leaves through, over
+/// the `pick` of this crate.
 pub mod sdk_net;
 
 #[cfg(test)]

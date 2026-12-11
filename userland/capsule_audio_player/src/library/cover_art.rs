@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading the playing track's cover from its tags and decoding it, in this
-//! process, with the toolkit's JPEG and PNG decoders, at about the size the
+//! Reading the cover of the playing track from its tags and decoding it, in this
+//! process, with the toolkit JPEG and PNG decoders, at about the size the
 //! window shows it.
 
 extern crate alloc;
@@ -53,7 +53,7 @@ pub fn read(pid: u32, path: &str) -> Option<Picture> {
     decode(cover.mime, bytes)
 }
 
-/// A cover's bytes as a picture, if they are a JPEG or PNG this decodes.
+/// A cover bytes as a picture, if they are a JPEG or PNG this decodes.
 pub fn decode(kind: CoverKind, bytes: &[u8]) -> Option<Picture> {
     match kind {
         CoverKind::Jpeg => jpeg(bytes),
@@ -97,7 +97,7 @@ fn png(bytes: &[u8]) -> Option<Picture> {
 }
 
 /// `p` taken down to about twice the target, so a large PNG cover does not
-/// hold megabytes for the window's life.
+/// hold megabytes for the life of the window.
 fn shrunk(p: Picture) -> Picture {
     let most = TARGET * 2;
     if p.w <= most && p.h <= most {

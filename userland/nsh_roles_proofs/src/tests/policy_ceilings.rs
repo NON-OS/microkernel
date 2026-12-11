@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A role's ceilings name only capabilities the kernel has, never one of
+//! The ceilings name of a role only capabilities the kernel has, never one of
 //! the seventeen no role may hold, and the login ceiling is never empty.
 
 use crate::build::table::{RoleB, TableB};

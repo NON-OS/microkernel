@@ -23,7 +23,7 @@ use crate::protocol::{
 };
 use crate::state::Context;
 
-/// Read the compositor's display size again when it is due, and place from
+/// Read the display size of the compositor again when it is due, and place from
 /// then on against what it answers. A read the compositor does not answer
 /// keeps the size held.
 pub fn refresh(ctx: &mut Context) {
@@ -39,14 +39,14 @@ pub fn refresh(ctx: &mut Context) {
         return;
     }
     (ctx.display_width, ctx.display_height) = (d.width, d.height);
-    // Said once a change, so a boot's serial shows when the size moved
+    // Said once a change, so the serial shows of a boot when the size moved
     // under windows already placed.
     let line = alloc::format!("[WM] display {}x{} -> {}x{}\n", was.0, was.1, d.width, d.height);
     let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
 }
 
 /// Whether a request places a window against the display, so the size it is
-/// placed on must be the compositor's now.
+/// placed on must be the compositor now.
 pub fn places(op: u16) -> bool {
     matches!(
         op,

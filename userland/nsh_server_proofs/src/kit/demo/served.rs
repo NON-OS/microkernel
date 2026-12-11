@@ -47,7 +47,7 @@ impl Served {
         }
     }
 
-    /// Let time pass: the NONOS shell's editor waits on it, `/bin/sh` does not.
+    /// Let time pass: the editor of the NONOS shell waits on it, `/bin/sh` does not.
     pub fn tick(&mut self, s: &mut Host, clock: &Clock) {
         if let Served::Nonos(b) = self {
             b.tick(s, clock);
@@ -55,7 +55,7 @@ impl Served {
     }
 }
 
-/// Hand the NONOS shell's steps to the server in order.
+/// Hand the steps of the NONOS shell to the server in order.
 pub fn send(s: &mut Host, steps: Vec<Step>, clock: &Clock) {
     for step in steps {
         match step {

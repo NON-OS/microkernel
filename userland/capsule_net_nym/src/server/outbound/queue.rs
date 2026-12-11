@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What waits for the sending clock. A job is one message's frames, or one
+//! What waits for the sending clock. A job is one message frames, or one
 //! resent fragment, with what to do once its last frame is on the wire; it
 //! is not done before then, so a reply block count or an acknowledgement
 //! record never runs ahead of the bytes. Pure, so the host proofs drive it.
@@ -28,7 +28,7 @@ use alloc::vec::Vec;
 /// about a hundred seconds of sending.
 pub const QUEUE_MAX_FRAMES: usize = 512;
 
-/// A frame as it will be written: a Sphinx packet, sealed for the gateway's
+/// A frame as it will be written: a Sphinx packet, sealed for the gateway
 /// session key at release, or bytes already framed for the older format.
 pub enum Frame {
     Sphinx(Vec<u8>),
@@ -64,7 +64,7 @@ impl<D> Queue<D> {
         Ok(())
     }
 
-    /// The oldest frame, and its job's completion when that was the last.
+    /// The oldest frame, and the completion of its job when that was the last.
     pub fn pop(&mut self) -> Option<(Frame, Option<(Option<(u32, u32)>, D)>)> {
         let front = self.jobs.front_mut()?;
         let frame = front.frames.pop_front()?;

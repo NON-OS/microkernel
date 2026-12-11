@@ -23,7 +23,7 @@ The capsule is a normal signed user process:
 
 - `MkDeviceList` discovers the virtio RNG device record.
 - `MkDeviceClaim` gives this process the device claim.
-- `MkPioGrant` takes a transitional device's legacy I/O BAR, or `MkMmioMap`
+- `MkPioGrant` takes the legacy of a transitional device I/O BAR, or `MkMmioMap`
   maps its register window (legacy MMIO, or the modern structures).
 - Completions are polled: `setup::pci` turns the legacy INTx line off and no
   interrupt is bound, so the manifest holds no `Irq`.
@@ -38,10 +38,10 @@ grant revocation. It does not provide user-facing entropy policy from inside
 the kernel.
 
 No capsule may send to `driver.virtio_rng`: the kernel holds the endpoint to an
-empty list (`src/services/registry/held.rs`), so only the kernel's own sends
-reach it. The kernel mirror's client (`src/hardware/virtio_rng_capsule`) has
+empty list (`src/services/registry/held.rs`), so only the sends of the kernel
+reach it. The client of the kernel mirror (`src/hardware/virtio_rng_capsule`) has
 `fill_random` and `healthcheck`, but at this commit nothing in the kernel calls
-them: the kernel's entropy code reads its own in-kernel virtio-rng driver
+them: the entropy code of the kernel reads its own in-kernel virtio-rng driver
 (`src/drivers/virtio_rng`), which drives the same PCI function outside the
 broker.
 
@@ -89,9 +89,9 @@ configuration), a transitional 0x1005 beside its legacy I/O BAR included
 ACCESS_PLATFORM, which is accepted whenever it is offered. A modern-only
 0x1044 missing either is refused by name. The legacy registers are left for
 a transitional function that does not present them; there the
-device's QUEUE_NUM is taken as offered, or refused when the two-page ring
+the QUEUE_NUM of the device is taken as offered, or refused when the two-page ring
 region cannot hold it (above 227 entries). Whether the claim is confined to
-an IOMMU domain is the kernel's to enforce at claim time; the capsule does
+an IOMMU domain is the kernel to enforce at claim time; the capsule does
 not guess.
 
 ## Failure model
@@ -106,7 +106,7 @@ bounded by `MAX_FILL_BYTES`.
 One request is in flight at most. A request the device has not answered
 within `FILL_MS` (500 ms, by the uptime clock) is answered `E_IO`, and the
 queue stalls with it still posted: its buffer is never read and nothing is
-posted over it, so a late completion cannot pass for a later request's. The
+posted over it, so a late completion cannot pass for those of a later request. The
 server then resets the device, releases the claim and brings the device up
 again on fresh grants (`server::recover`), or exits 6 if it does not come
 back. A used element naming a descriptor that was never posted, or a used
@@ -170,7 +170,7 @@ entropy.
 No entropy mixing, no software fallback RNG, no persistent health telemetry,
 no key generation, and no crypto API live in this capsule. Nor do continuous
 health tests: the SP 800-90B repetition-count and adaptive-proportion tests
-are run on its bytes by the kernel's entropy accumulator (K9, the plan), which
+are run on its bytes by the entropy accumulator of the kernel (K9, the plan), which
 mixes them in and never credits the capsule alone. The capsule refuses only
 an all-zero startup fill.
 
@@ -182,8 +182,8 @@ an all-zero startup fill.
   direct hardware access.
 - Documentation check: this README is required by CI and describes authority,
   privacy, current surface, and non-goals.
-- Handbook: [drivers](../../docs/handbook/drivers.md) and
-  [adding a driver](../../docs/handbook/extending/driver.md), which walks
+- Handbook: [drivers](../../docs/drivers/README.md) and
+  [adding a driver](../../docs/drivers/writing-a-driver.md), which walks
   through this capsule.
 
 ## Real bring-up checklist
@@ -191,7 +191,7 @@ an all-zero startup fill.
 Proved on the host, without a device: the transport choice, the capability
 parse, feature negotiation, queue programming and the doorbell arithmetic
 (`userland/virtio_transport_proofs`), and the legacy handshake and queue
-size, the request ring, the fill's deadline, a late completion that is never
+size, the request ring, the deadline of the fill, a late completion that is never
 served, and the reset-before-release orders (`userland/virtio_rng_proofs`). Only a boot shows the rest. Under QEMU q35,
 confirm both ways:
 

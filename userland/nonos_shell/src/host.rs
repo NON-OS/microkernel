@@ -31,24 +31,24 @@ pub struct Mem {
     pub used: u64,
 }
 
-/// One row of the machine's process table, as the kernel shows it to the
+/// One row of the process table of the machine, as the kernel shows it to the
 /// host: no counter, no capability, only who it is and what it is doing.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Proc {
     pub pid: u32,
     pub ppid: u32,
-    /// The kernel's state number (`ps` names it).
+    /// The state number of the kernel (`ps` names it).
     pub state: u8,
     pub name: Vec<u8>,
 }
 
-/// What the kernel recorded of this boot's measurement.
+/// What the kernel recorded of the measurement of this boot.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Attest {
-    /// The loader checked the kernel's signature.
+    /// The loader checked the signature of the kernel.
     pub kernel_sig_ok: bool,
     pub secure_boot: bool,
-    /// The kernel's attestation check passed.
+    /// The attestation of the kernel check passed.
     pub attested: bool,
     /// `PROOF_STARK`, `PROOF_PATH_ONLY`, or anything else for none recorded.
     pub proof: u8,
@@ -56,7 +56,7 @@ pub struct Attest {
     pub program_hash: [u8; 32],
 }
 
-/// What the kernel's service registry answered for one name.
+/// What the service registry of the kernel answered for one name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Service {
     /// Registered: the port its requests go to and the pid that serves it.
@@ -67,7 +67,7 @@ pub enum Service {
     Unanswered,
 }
 
-/// The loader checked the kernel's STARK proof.
+/// The loader checked the STARK proof of the kernel.
 pub const PROOF_STARK: u8 = 1;
 /// A development kernel, checked on its Merkle path alone.
 pub const PROOF_PATH_ONLY: u8 = 2;
@@ -107,31 +107,31 @@ pub enum Echo {
 }
 
 pub trait Host {
-    /// Fill `buf` from the kernel's generator; false if it would not.
+    /// Fill `buf` from the generator of the kernel; false if it would not.
     fn random(&mut self, buf: &mut [u8]) -> bool;
     /// Milliseconds since the Unix epoch, if the machine has a wall clock.
     fn wall_ms(&mut self) -> Option<u64>;
     /// Milliseconds since boot.
     fn uptime_ms(&mut self) -> Option<u64>;
-    /// The machine's memory, if the host may read it.
+    /// The memory of the machine, if the host may read it.
     fn mem(&mut self) -> Option<Mem>;
-    /// The machine's processes, if the host may read the table.
+    /// The processes of the machine, if the host may read the table.
     fn procs(&mut self) -> Option<Vec<Proc>>;
-    /// A file's bytes, read whole and held to `max`; None if it cannot be
+    /// The bytes of a file, read whole and held to `max`; None if it cannot be
     /// read or is longer.
     fn read_file(&mut self, path: &[u8], max: usize) -> Option<Vec<u8>>;
-    /// This boot's measured state, if the kernel recorded one. A host that
+    /// The measured state of this boot, if the kernel recorded one. A host that
     /// cannot read it keeps the default and `attest` says so.
     fn attest(&mut self) -> Option<Attest> {
         None
     }
-    /// Look `name` up in the kernel's service registry. `name` is already
+    /// Look `name` up in the service registry of the kernel. `name` is already
     /// held to `builtin::service::NAME_MAX` bytes of printable ASCII. A host
     /// that cannot ask keeps the default and `service` says so.
     fn service(&mut self, _name: &[u8]) -> Service {
         Service::Unanswered
     }
-    /// The IPv4 address `host` names, asked of the machine's resolver. Only
+    /// The IPv4 address `host` names, asked of the resolver of the machine. Only
     /// on the Direct route: a lookup leaves in the clear.
     fn resolve(&mut self, _host: &[u8]) -> Resolve {
         Resolve::Unavailable

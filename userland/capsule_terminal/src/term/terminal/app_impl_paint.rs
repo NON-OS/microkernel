@@ -23,7 +23,7 @@ use super::types::Terminal;
 #[path = "app_impl_paint_split.rs"]
 mod app_impl_paint_split;
 
-// A whole frame is presented whole, which leaves the window's *other* buffer
+// A whole frame is presented whole, which leaves the window *other* buffer
 // out of date (the compositor may still read either). So after one, repaint in
 // full for a few frames even when only the input row changed, until that buffer
 // has been drawn whole again and holds a complete frame, not a stale body under
@@ -63,7 +63,7 @@ impl Terminal {
         }
     }
 
-    /// Tab `ix` over the whole of `fb`, which sits `dx` from the window's
+    /// Tab `ix` over the whole of `fb`, which sits `dx` from the window
     /// left; the tab in front also leaves where its cells fell, for the pointer.
     pub(super) fn paint_pane(&mut self, fb: &mut PaintBuffer, ix: usize, dx: u32) {
         let (theme, ansi) = choice::resolve(self.theme);

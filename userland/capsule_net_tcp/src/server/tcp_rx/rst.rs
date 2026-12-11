@@ -32,7 +32,7 @@ pub fn in_window(e: &Entry, seq: u32) -> bool {
  * In every other state RFC 5961 3.2 applies: a reset exactly at RCV.NXT
  * ends the connection, one elsewhere in the window draws a challenge ACK
  * that a real peer answers with an exact reset, and one outside it is
- * dropped. A blind sender then needs one sequence number, not a window's
+ * dropped. A blind sender then needs one sequence number, not a window
  * worth of them.
  */
 pub fn judge(e: &Entry, hdr: &TcpHeader) -> RxAction {

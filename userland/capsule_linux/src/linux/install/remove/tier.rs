@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A shipped Qwen tier's uninstall: its program is the image's and stays.
+//! A shipped the uninstall of Qwen tier: its program is the image and stays.
 
 use alloc::format;
 
@@ -23,8 +23,8 @@ use nonos_libc::mk_debug;
 use super::super::model_remove::{remove_not_started, removed};
 use super::super::Why;
 
-/// A shipped tier: its program is the image's and stays; its model files go
-/// off the data volume by the model fetcher's `remove` (`model_remove`).
+/// A shipped tier: its program is the image and stays; its model files go
+/// off the data volume by the model fetcher `remove` (`model_remove`).
 pub(super) fn tier(pkg: &str, tier: &str) -> Result<(), Why> {
     let status = super::super::fetch::fetcher::remove(tier).map_err(|rc| {
         say(&format!("[LINUX] {pkg}: the model fetcher did not start, errno {}\n", -rc));

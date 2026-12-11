@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Discovery's output: never past the buffer, each adapter's ids kept, and
+//! Discovery output: never past the buffer, the ids of each adapter kept, and
 //! the friendly names for the parts we target (Realtek RTL8821CE, Intel
 //! AX200/AX210 including the Alder Lake CNVi 0x51f0, MediaTek MT7921/MT7922)
 //! pinned.

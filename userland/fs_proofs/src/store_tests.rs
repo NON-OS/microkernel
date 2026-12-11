@@ -28,7 +28,7 @@ fn put(store: &mut Store, path: &str, data: &[u8]) {
     store.close(fd, PID).expect("close");
 }
 
-// Read a file's whole content back.
+// Read the whole content of a file back.
 fn get(store: &mut Store, path: &str) -> Vec<u8> {
     let fd = store.open(path, PID, false, false, false, false, true).expect("open read");
     let data = store.read(fd, PID, 1 << 20).expect("read");
@@ -208,7 +208,7 @@ fn rename_moves_a_file_and_replaces_an_existing_file_as_rename_2_does() {
     assert_eq!(get(&mut s, "/c"), b"data");
 }
 
-/// POSIX's rename: a file moved onto an existing file takes its place, which is how a program
+/// The rename of POSIX: a file moved onto an existing file takes its place, which is how a program
 /// swaps in a new version it wrote beside the old one.
 #[test]
 fn a_replacing_rename_swaps_a_file_in_place() {
@@ -316,7 +316,7 @@ fn seek_set_moves_the_read_cursor() {
 
 #[test]
 fn a_read_past_the_end_returns_nothing_and_keeps_the_position() {
-    // seek lets a handle's position pass the end (a later write fills the
+    // seek lets the position of a handle pass the end (a later write fills the
     // gap); a read from there is at end of file, not a slice out of range:
     // that panicked, ending vfs_pool for every client.
     use crate::vfs_store::SeekWhence;

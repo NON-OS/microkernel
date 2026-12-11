@@ -24,14 +24,14 @@ use crate::state;
 /*
  * The receive buffer is the window the peer may fill before it has to wait
  * for an ACK. At 8 KiB the window sat near zero for a whole page load and
- * the sender idled between the reader's drains; 64 KiB lets a page arrive
+ * the sender idled between the drains of the reader; 64 KiB lets a page arrive
  * while the reader is busy, and smoltcp scales the window past 65,535 bytes.
  * Requests are small, so sending keeps a smaller buffer.
  */
 const RX_BYTES: usize = 64 * 1024;
 const TX_BYTES: usize = 16 * 1024;
 
-/// A connection's socket, buffered and armed as every one net.core opens,
+/// The socket of a connection, buffered and armed as every one net.core opens,
 /// whether it connects out or listens.
 pub fn new_socket() -> tcp::Socket<'static> {
     let rx = tcp::SocketBuffer::new(alloc::vec![0u8; RX_BYTES]);

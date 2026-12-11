@@ -15,20 +15,20 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Reply statuses beyond the errnos (negative Linux values: EPERM -1, ENOENT
-//! -2, EBUSY -16, EINVAL -22), and a job's stages.
+//! -2, EBUSY -16, EINVAL -22), and the stages of a job.
 
-/// The registry transcript's root is not one trust lists, or is past its life.
+/// The root of the registry transcript is not one trust lists, or is past its life.
 pub const STALE_REGISTRY: i32 = -1101;
 /// the plan step 5 refused the policy: another app, or ids that do not match.
 pub const POLICY: i32 = -1102;
-/// This device's TPM keys are not in the registry transcript.
+/// The TPM keys of this device are not in the registry transcript.
 pub const NOT_ENROLLED: i32 = -1103;
 /// A proof did not come out, or did not verify, or its certificate held not.
 pub const PROVER: i32 = -1104;
-/// The sealed run had a call outside the policy's set succeed: there is
+/// The sealed run had a call outside the set succeed of the policy: there is
 /// nothing true to prove.
 pub const OUTSIDE: i32 = -1105;
-/// DELIVER's live record was not sealed under the vendor root.
+/// The live record of DELIVER was not sealed under the vendor root.
 pub const NOT_VENDOR: i32 = -1106;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -39,7 +39,7 @@ pub enum Stage {
     Device = 2,
     Isolation = 3,
     Done = 4,
-    /// Ended without a container; STATUS's status says why.
+    /// Ended without a container; the status of STATUS says why.
     Failed = 5,
 }
 
@@ -51,7 +51,7 @@ impl Stage {
     }
 }
 
-/// STATUS's reply body: the stage, then the container's length once Done.
+/// The reply body of STATUS: the stage, then the length of the container once Done.
 pub fn status_body(stage: Stage, total: u32) -> [u8; 5] {
     let mut b = [0u8; 5];
     b[0] = stage as u8;

@@ -2,7 +2,7 @@
 //! The Settings window keeps logical metrics and draws them at the display
 //! scale: at 1.25x, 1.5x and 2x every size is its 1x size through `scale().px`
 //! or `scale().font`, and a window grown by the same scale holds the sidebar,
-//! the page head and each row's control. The head band holds its title and
+//! the page head and the control of each row. The head band holds its title and
 //! subtitle at every text size. Its own binary, so setting the scale races no
 //! other test.
 
@@ -27,7 +27,7 @@ fn sizes() -> (Vec<u32>, Vec<f32>) {
     (lengths.to_vec(), vec![m.title_px, m.subtitle_px, m.body_px, m.note_px])
 }
 
-/// How tall the page head's title and subtitle stand, as the painter steps them.
+/// How tall the page head title and subtitle stand, as the painter steps them.
 fn head_text() -> u32 {
     let m = metrics();
     let lines = line_height(m.title_px) + line_height(m.subtitle_px);

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What fails a package before any of it is written: a member name that is
-//! malformed or the personality's own (member/name.rs), one that takes the
-//! place of the image's own files (member/image.rs), or a path another
+//! malformed or the personality (member/name.rs), one that takes the
+//! place of the files of the image (member/image.rs), or a path another
 //! installed package holds (member/conflict.rs). Said with the member and
 //! the reason; the install fails as Refused and nothing of it lands.
 
@@ -45,7 +45,7 @@ pub(super) fn check(entries: &[Entry], pkg: &str) -> Result<(), Why> {
                 return refuse(pkg, named, why.about());
             }
         }
-        // The names entry.rs passes over silently are not this package's.
+        // The names entry.rs passes over silently are not those of this package.
         let placed = !e.name.starts_with(b".") && !is_proof_name(&e.name);
         if placed && !matches!(e.kind, Kind::Dir) {
             let at = visible(b"/", &e.name);

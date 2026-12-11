@@ -18,7 +18,7 @@
 //! one request at a time, in the order they came, so once it answers a
 //! question sent after the load, the load is over, and the answer is the
 //! status it kept for it (its server/outcomes.rs): a refusal reaches the
-//! terminal with its reason though the load's own reply came too late. A
+//! terminal with its reason though the reply of the load came too late. A
 //! busy installer answers only later, into a reply the terminal no longer
 //! waits for, and the kernel drops it there.
 
@@ -34,11 +34,11 @@ const SEQ: u32 = 1;
 const PROBE_TIMEOUT_MS: u64 = 20;
 const HDR_LEN: usize = 8;
 
-/// How the terminal's last load of `name` ended; None while the installer
+/// How the terminal last load of `name` ended; None while the installer
 /// is still too busy to say.
 pub(super) fn probe(name: &[u8]) -> Option<i32> {
     let port = lookup_service(b"installer")?.port;
-    // The body is a load's own: caps word, name, no argv.
+    // The body is a load: caps word, name, no argv.
     let mut tx = Vec::with_capacity(HDR_LEN + 9 + name.len());
     tx.extend_from_slice(&SEQ.to_le_bytes());
     tx.extend_from_slice(&OP_LOAD_OUTCOME.to_le_bytes());

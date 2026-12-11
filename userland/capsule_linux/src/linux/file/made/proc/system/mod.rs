@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * /proc's system-wide files, as NONOS declares the system to a family.
+ * /proc system-wide files, as NONOS declares the system to a family.
  *
- * The machine is one CPU and the family's memory limit, up since the
- * family started. What the family used of it is the kernel's measure of
- * the family's own threads; nothing of any other process, capsule or
+ * The machine is one CPU and the memory limit of the family, up since the
+ * family started. What the family used of it is the kernel measure of
+ * the threads of the family; nothing of any other process, capsule or
  * family, and nothing of the hardware, is in any of these files.
  */
 

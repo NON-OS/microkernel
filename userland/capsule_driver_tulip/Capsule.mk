@@ -1,5 +1,5 @@
-# tulip: DEC 21140/21143: Hyper-V's legacy network adapter (a 21140A) and
-# QEMU's `tulip` (a 21143). MMIO BAR1 and DMA, polled (no Irq, no Pio).
+# tulip: DEC 21140/21143: Hyper-V legacy network adapter (a 21140A) and
+# QEMU `tulip` (a 21143). MMIO BAR1 and DMA, polled (no Irq, no Pio).
 # Frames only, on the NNET wire every wired card serves; the kernel holds
 # the endpoint to net.core and net.l2.
 

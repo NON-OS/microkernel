@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What each network choice gives a guest's stream.
+//! What each network choice gives the stream of a guest.
 
 use nonos_policy_proto::route::{DIRECT, NYM, TOR};
 
@@ -57,7 +57,7 @@ fn direct_keeps_a_guest_on_nym_and_waits_when_net_socks5_is_not_there() {
 #[test]
 fn an_unreadable_default_is_waited_for_and_never_becomes_nym() {
     for (nym, anon) in UP_DOWN {
-        /* What route link's own pick does with it: Nym whenever net.socks5 runs. */
+        /* The pick of What route link does with it: Nym whenever net.socks5 runs. */
         assert_eq!(matches!(pick(None, nym, anon), Route::Nym(_)), nym != 0);
         assert!(matches!(path(None, nym, anon), Path::Wait(Net::Unread, _)), "{nym} {anon}");
     }

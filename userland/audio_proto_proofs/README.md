@@ -1,6 +1,6 @@
 # audio_proto_proofs
 
-Host proofs for the audio service's wire format, `nonos_audio_proto`. The
+Host proofs for the wire format of the audio service, `nonos_audio_proto`. The
 server parses requests by fixed offset, so the format the clients build
 is checked here against what the server reads.
 
@@ -14,4 +14,4 @@ is checked here against what the server reads.
 `src/server/` holds the server side the tests decode with.
 
 Run: `cargo test` in this directory. The audio path is described in
-[Audio and media](../../docs/handbook/audio-and-media.md).
+[Audio and media](../../docs/using/audio.md).

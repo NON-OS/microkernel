@@ -20,7 +20,7 @@ CAPSULE_REQUIRED_CAPS    := 0xB8018
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap(). Every rtl8169: line
 # goes out through mk_debug, which is gated on it, so without this bound the
-# owner's `log rtl8169` would show nothing of where a bring-up stopped.
+# owner `log rtl8169` would show nothing of where a bring-up stopped.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 
 include nonos-mk/capsule.mk

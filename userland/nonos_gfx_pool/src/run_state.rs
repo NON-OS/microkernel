@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Whether a process lives, from the kernel's process table
-//! (MkProcStat). Every capsule may read it, and a row's state is never
+//! Whether a process lives, from the kernel process table
+//! (MkProcStat). Every capsule may read it, and the state of a row is never
 //! withheld. Read only while the compositor is unheard, so its cost is spent
 //! rarely.
 

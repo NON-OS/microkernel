@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Calls refused on purpose, each with its reason. NONOS has its own
-//! isolation model, and these would import Linux's: they are decisions, so
+//! isolation model, and these would import those of Linux: they are decisions, so
 //! they are said as decisions and never read as forgotten.
 
 use crate::linux::abi::errno;

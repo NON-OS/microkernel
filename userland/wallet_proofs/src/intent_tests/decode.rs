@@ -25,7 +25,7 @@ pub(crate) fn built(p: &Publisher) -> Vec<u8> {
     encode(p, at).unwrap()
 }
 
-/// `p`'s calldata with byte `b` of word `w` (after the selector) set to 1.
+/// `p` calldata with byte `b` of word `w` (after the selector) set to 1.
 fn dirty(p: &Publisher, w: usize, b: usize) -> Option<Publisher> {
     let mut cd = built(p);
     cd[4 + 32 * w + b] = 1;

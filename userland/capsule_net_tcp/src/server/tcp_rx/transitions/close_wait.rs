@@ -21,10 +21,10 @@ use crate::tcp::{seq, TcpHeader, FLAG_ACK, FLAG_FIN};
 
 /*
  * CLOSE-WAIT (RFC 9293 3.10.7.4): the peer has sent its FIN, this side has
- * not. The peer's ACKs still acknowledge this side's data and move its
+ * not. The peer ACKs still acknowledge the data of this side and move its
  * window, so they are taken; ignoring them left acknowledged data queued for
  * retransmission until the retry limit tore the connection down. A segment
- * outside the window, the peer's FIN again among them when this side's ACK
+ * outside the window, the FIN of the peer again among them when this side ACK
  * of it was lost, is answered with an ACK. Data after the FIN is not taken.
  */
 pub fn step(e: &mut Entry, hdr: &TcpHeader, payload: &[u8]) -> RxAction {

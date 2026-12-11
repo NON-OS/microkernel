@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Linux personality's path walk, mounted as it ships: the walk core
+//! The path walk of the Linux personality, mounted as it ships: the walk core
 //! and its state, with `..` at the root counted by the `clamp` beside it.
 
 #[path = "../../../../../capsule_linux/src/linux/file/walk/state.rs"]

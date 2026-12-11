@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * What the kernel measured of the family's own threads: CPU ticks split
+ * What the kernel measured of the threads of the family: CPU ticks split
  * into user and kernel, page faults, context switches and resident pages.
  *
  * The kernel shows a supervisor these for the guests it hosts and for no
- * one else's, so every figure is one of the family's own. Only the rows
- * for the pids asked about are kept; the rest of the machine's table is
+ * those of one else, so every figure is one of the family. Only the rows
+ * for the pids asked about are kept; the rest of the table of the machine is
  * read past and dropped, and nothing of it reaches a guest.
  */
 

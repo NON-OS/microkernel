@@ -11,13 +11,13 @@ link, and what it says on the log. The contract is in
    interface, an Ethernet Networking and an NCM functional descriptor. A
    device with only ECM (subclass 0x06) is left to driver_cdc_ecm.
 2. The bulk pipes go to the host, then SET_CONFIGURATION, then
-   SET_INTERFACE to the data interface's alternate 0.
+   SET_INTERFACE to the data interface alternate 0.
 3. GET_NTB_PARAMETERS (28 bytes, required); SET_CRC_MODE off when the device
    could add a CRC; SET_NTB_FORMAT 16-bit only when it also offers 32-bit.
-4. SET_NET_ADDRESS with the run's drawn station address, still in alternate
+4. SET_NET_ADDRESS with the drawn station address of the run, still in alternate
    0 as NCM 1.0 asks, when bmNetworkCapabilities bit 1 offers it.
 5. A 10 ms pause, then SET_INTERFACE to the alternate with the bulk pipes.
-6. SET_NTB_INPUT_SIZE only when the device's dwNtbInMaxSize is past 4096
+6. SET_NTB_INPUT_SIZE only when the dwNtbInMaxSize of the device is past 4096
    bytes (one bulk transfer) or under 2048: the size asked is 4096 at most
    and 2048 at least, in the 8-byte form when bit 5 asks for it, and a
    refusal fails the bind by name. GET/SET_MAX_DATAGRAM_SIZE when bit 3 is
@@ -34,16 +34,15 @@ without the address set, its line says the address is not confirmed.
 ## Framing
 
 Out: one frame per NTB16, an NTH16, an NDP16 with one entry and its zero
-entry, and the datagram placed on the device's wNdpOutAlignment,
+entry, and the datagram placed on the wNdpOutAlignment of the device,
 wNdpOutDivisor and wNdpOutPayloadRemainder. A block is at most the
-device's dwNtbOutMaxSize, or one byte under a 4096-byte transfer when that
+device dwNtbOutMaxSize, or one byte under a 4096-byte transfer when that
 is larger. One that ends on a packet boundary below dwNtbOutMaxSize gets
 one zero byte more, counted in wBlockLength, so a short packet ends it
 (NCM 1.0, as recalled, unverified). A device whose largest block cannot
 carry one full frame is not bound.
 
-In: one bulk IN of the negotiated NTB input size. Its header must be its
-format's own length, and the block, no longer than the input size, must
+In: one bulk IN of the negotiated NTB input size. Its header must be the length of its format, and the block, no longer than the input size, must
 all have arrived; nothing past its block length is read. Every NDP in the
 chain lies inside the block and is read once, and every datagram in it is
 checked against the block, queued, and handed up one per call. A device
@@ -51,7 +50,7 @@ that offered 32-bit NTBs may send one (an NTH32 "ncmh", NDP32s "ncm0" with
 32-bit indices, as recalled, unverified); it is read the same way, by the
 same walk. At most 40 datagrams are taken from one block. A malformed
 block, NDP or entry is dropped, as is a datagram longer than a frame. An
-NDP with CRCs is passed over and the chain goes on past it, as Linux's
+NDP with CRCs is passed over and the chain goes on past it, as Linux
 cdc_ncm does; bytes with no NDP signature at all end the walk, their
 "next index" not followed.
 
@@ -62,7 +61,7 @@ inside 16-bit offsets.
 ## Link
 
 The link reads up once bound, and from then on follows NETWORK_CONNECTION
-on the communications interface's interrupt IN endpoint, which the host
+on the interrupt IN endpoint of the communications interface, which the host
 configures beside the bulk pipes; it is looked at once every 64 receives.
 A device without one, or whose host refuses it, reads up while bound.
 
@@ -72,7 +71,7 @@ A device without one, or whose host refuses it, reads up while bound.
 `started, looking for a device`; each port tried and why it was not taken,
 or `port N: bound` for the one taken;
 the bind step that failed with its errno, the only line that names the
-device's vendor:product; when bound, `port N up, drawn station address
+device vendor:product; when bound, `port N up, drawn station address
 programmed`, or `drawn station address, device filter opened`, or `drawn
 station address not confirmed: device filter would not open`; and `device
 stopped answering, given back`. Without entropy, `no entropy for a station

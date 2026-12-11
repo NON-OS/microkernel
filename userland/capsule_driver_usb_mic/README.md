@@ -5,12 +5,12 @@ Status: wired, not yet signed. The kernel mirror
 `nonos-capsule-driver-usb-mic` wherever the inventory sees a USB host,
 after the hub walker. It has no owner certificate yet, so no image carries
 it until the project signs it. No capsule holds MicrophoneCapture until the
-project decides who may capture, and the compositor's indicator for it is still to come, so today nothing is captured.
+project decides who may capture, and the indicator of the compositor for it is still to come, so today nothing is captured.
 
 ## Role
 
 `driver.usb_mic0` captures from a USB Audio 1.0 or 2.0 microphone (a
-headset's, a webcam's, a standalone one) on any USB host's port, root or
+those of headset, those of a webcam, a standalone one) on any USB host port, root or
 virtual. The kernel never sees a microphone, so this driver is the gate:
 sound goes only to a peer that holds MicrophoneCapture, while the
 compositor shows that the microphone is on.
@@ -41,8 +41,8 @@ mounted by path. Its own are the gate (`src/gate.rs`), the capture ring
 
 ## Interface contract
 
-NMIC version 1: the host wire's 20-byte header with magic `NMIC`; a
-reply's payload starts with a 4-byte status. Samples are 48 kHz signed
+NMIC version 1: the host wire 20-byte header with magic `NMIC`; a
+the payload of reply starts with a 4-byte status. Samples are 48 kHz signed
 16-bit little-endian, channels interleaved.
 
 - `HEALTHCHECK` (1): 0.
@@ -50,10 +50,10 @@ reply's payload starts with a 4-byte status. Samples are 48 kHz signed
   -1 without MicrophoneCapture, -19 with no microphone.
 - `START` (3): `channels u8, 0, 0, 0, rate u32`. -1 without the bit, or
   when the compositor does not answer its indicator with 0; -16 while
-  another peer's stream runs; -22 on a host without isochronous IN.
+  the stream runs of another peer; -22 on a host without isochronous IN.
 - `READ` (4) `most u16`: `overrun u32` (bytes lost since the last read),
   then up to `most` (at most 4000) bytes of whole frames.
-- `STOP` (5): 0. READ and STOP are the streaming peer's alone.
+- `STOP` (5): 0. READ and STOP are the streaming peer alone.
 
 ## Wire format
 
@@ -71,7 +71,7 @@ It asks about MicrophoneCapture; it never holds it.
 
 - The first capture alternate setting: an isochronous IN data endpoint and
   no OUT one, PCM, 16 bits in 2-byte subslots, one or two channels. 1.0
-  lists 48 kHz; 2.0 has its terminal's clock set and read back at 48000.
+  lists 48 kHz; 2.0 has the clock set of its terminal and read back at 48000.
 - One stream, one streaming peer at a time.
 - Each batch is the packets of about 8 ms; a device that would not leave
   room for a frame more per packet (an asynchronous one catching up) is
@@ -79,14 +79,14 @@ It asks about MicrophoneCapture; it never holds it.
 
 ## State ownership
 
-The capsule owns the device's slot from bind until it leaves, the
-endpoint's bandwidth while a stream runs, the capture ring and the
+The capsule owns the slot of the device from bind until it leaves, the
+endpoint bandwidth while a stream runs, the capture ring and the
 session (which peer streams).
 
 ## Operating rules
 
 The kernel is asked about the bit at every OPEN and START; the answer is
-never cached. No stream runs without the compositor's indicator. The
+never cached. No stream runs without the indicator of the compositor. The
 capture interface sits at alternate 0, taking no bandwidth, whenever no
 stream runs.
 
@@ -106,7 +106,7 @@ each batch call waits on the one before, which paces the loop.
 
 A microphone that leaves ends the stream (the compositor told) and gives
 its slot back; the next search finds it again. Three failed batches in a
-row end the stream; the peer's next READ is refused (-1) and it may START
+row end the stream; the next READ of the peer is refused (-1) and it may START
 again. A rate the device will not take refuses START and leaves the
 alternate at 0.
 
@@ -118,7 +118,7 @@ a peer the project grants MicrophoneCapture.
 ## Release evidence
 
 `usb_mic_proofs` covers the capture alternate in 1.0 and 2.0 descriptors
-(and that a playback alternate's sync or feedback endpoint is none), the
+(and that a playback alternate sync or feedback endpoint is none), the
 gate, the ring and the framing. The shared class code is also covered by
 `usb_audio_proofs`, the indicator notice and batch reader by `uvc_proofs`.
 `kernel_proofs` covers the spawn and the held table. No boot yet.
@@ -126,12 +126,12 @@ gate, the ring and the framing. The shared class code is also covered by
 ## Release checklist
 
 - Open: which capsule may hold MicrophoneCapture.
-- G-26's indicator merged.
-- Signed as a separate step and added to an image's features.
+the indicator of - G-26 merged.
+- Signed as a separate step and added to the features of an image.
 
 ## Real hardware bring-up checklist
 
-- A full-speed USB headset's mono microphone: a READ loop hears speech
+- A full-speed USB headset mono microphone: a READ loop hears speech
   with no overrun.
 - A high-speed USB Audio 2.0 microphone with a programmable clock.
 - The indicator on while capturing and off after STOP or unplug.

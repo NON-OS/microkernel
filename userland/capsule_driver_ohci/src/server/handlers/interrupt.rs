@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Interrupt IN endpoints: one armed on its own queue when a class driver
-//! gives it a "transfer ring", then polled. The reply carries the report's
+//! gives it a "transfer ring", then polled. The reply carries the report
 //! length as a u16 and the report; E_AGAIN while the device has none.
 
 use crate::env::{Clock, Mem, Regs};

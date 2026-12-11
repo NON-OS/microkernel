@@ -19,7 +19,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
-/* Linux's names and units, in its order of RLIMIT numbers 0 to 15. */
+/* Linux names and units, in its order of RLIMIT numbers 0 to 15. */
 const NAMES: [(&str, &str); 16] = [
     ("Max cpu time", "seconds"),
     ("Max file size", "bytes"),

@@ -15,17 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! NAPR v0, the receipt of one boxed run (letter agent-02). Big-endian; after
 //! The doc as a receipt carries it, cleared by layout alone, for the writer
-//! in a capsule that does not carry nsh_attest: the kernel's NONOSATT v5
-//! document with its capsule count zero, its registry's complete flag clear
+//! in a capsule that does not carry nsh_attest: the kernel NONOSATT v5
+//! document with its capsule count zero, the complete flag of its registry clear
 //! and its event log empty, the three parts its quote does not sign. The
-//! verifier's own reader (doc_form.rs) checks the result, and a proof holds
+//! the reader of verifier (doc_form.rs) checks the result, and a proof holds
 //! the two to the same bytes.
 
 use alloc::vec::Vec;
 
 /// The magic, version, challenge and registry root come before the count.
 pub const COUNT_AT: usize = 8 + 4 + 32 + 32;
-/// The PCRs a v5 doc carries, as nsh_attest's QUOTED_PCRS_V4 lists them.
+/// The PCRs a v5 doc carries, as the QUOTED_PCRS_V4 of nsh_attest lists them.
 pub const PCRS: usize = 8;
 /// The count, registry and DMA fields, the PCR count, each PCR, then the log.
 pub const LOG_AT: usize = COUNT_AT + 4 + 1 + 1 + 1 + 4 + 4 + 1 + PCRS * 33;
@@ -33,7 +33,7 @@ const MAGIC: &[u8; 8] = b"NONOSATT";
 const VERSION: u32 = 5;
 
 /// `kernel_doc` with the count zero and the log empty; None when its head
-/// is not a v5 doc's or its log runs past its end.
+/// is not a v5 doc or its log runs past its end.
 pub fn clear(kernel_doc: &[u8]) -> Option<Vec<u8>> {
     if kernel_doc.get(..8)? != MAGIC || kernel_doc.get(8..12)? != VERSION.to_be_bytes() {
         return None;
@@ -49,7 +49,7 @@ pub fn clear(kernel_doc: &[u8]) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// The kernel doc's event log, where the receipt's capsules are walked from.
+/// The kernel the event log of doc, where the capsules of the receipt are walked from.
 pub fn log_of(kernel_doc: &[u8]) -> Option<&[u8]> {
     let len = kernel_doc.get(LOG_AT..LOG_AT + 4)?;
     let n = u32::from_be_bytes([len[0], len[1], len[2], len[3]]) as usize;

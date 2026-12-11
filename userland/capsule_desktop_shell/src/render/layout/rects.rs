@@ -48,7 +48,7 @@ pub fn bottom_dock_rect(display_width: u32, display_height: u32) -> Rect {
 /// shadow_spread, and a pixel for rounding), down to the bottom edge. A
 /// repaint of the dock commits this whole rect, so a dock hidden over a
 /// full-screen window leaves none of its panel or its shadow behind. Its top
-/// is also where the pointer leaves the dock's area.
+/// is also where the pointer leaves the area of the dock.
 pub fn dock_area_rect(display_width: u32, display_height: u32) -> Rect {
     let d = bottom_dock_rect(display_width, display_height);
     let spread = ui_font::px(3) + 1;

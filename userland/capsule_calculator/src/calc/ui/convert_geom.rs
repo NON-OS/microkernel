@@ -32,7 +32,7 @@ const RESULT_H: i32 = 72;
 const CHIPS_TO_COLS: i32 = 14;
 pub const CHIPS: usize = CATEGORIES.len();
 
-/// The height of a unit column's heading, in drawing pixels.
+/// The height of the heading of a unit column, in drawing pixels.
 pub fn head_h() -> i32 {
     px(HEAD_H)
 }

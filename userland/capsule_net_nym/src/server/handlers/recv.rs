@@ -21,7 +21,7 @@ use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 use crate::state::TABLE;
 
-/// How long a caller's read is allowed to hold the server open on an empty
+/// How long the read of a caller is allowed to hold the server open on an empty
 /// link. A mixnet round trip runs to seconds, so a read that waited for one
 /// would stop the capsule answering anyone else for that long. The idle pump
 /// is what actually catches a late reply; this only saves a caller whose

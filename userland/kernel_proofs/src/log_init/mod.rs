@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel logger is started: each architecture's boot calls
+//! The kernel logger is started: the boot of each architecture calls
 //! `crate::log::init()` once, right after the heap is up, and nothing else
-//! does. Without it (aa4d73213 to this fix) every kernel warn, every
+//! does. Without it every kernel warn, every
 //! [CAP-DENY] and [IPC-DENY], reached no sink. The log is built in place
 //! behind an IrqMutex, and there is no VGA text backend under GOP.
 

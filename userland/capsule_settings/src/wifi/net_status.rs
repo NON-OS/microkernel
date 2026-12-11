@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Query net_core's DHCP lease. It registers `net.dhcp.client` only after binding
+//! The DHCP lease of Query net_core. It registers `net.dhcp.client` only after binding
 //! an interface, so a failed lookup means the stack bound nothing.
 
 use super::lease::NetStatus;

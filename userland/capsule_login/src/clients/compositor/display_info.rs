@@ -16,7 +16,7 @@
 
 //! The canvas the compositor gives its clients. On a HiDPI panel it is half
 //! the screen each way, so the overlay must be sized from it, not from the
-//! kernel's framebuffer, or its centred lock card lands off the canvas.
+//! kernel framebuffer, or its centred lock card lands off the canvas.
 
 use alloc::vec;
 use alloc::vec::Vec;

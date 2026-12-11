@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The service, under the name the compositor looks up after virtio-gpu's.
+//! The service, under the name the compositor looks up after those of virtio-gpu.
 
 use nonos_libc::mk_service_register;
 
 pub const SERVICE_NAME: &[u8] = b"driver.bga0";
 /// Service 4240 and reply 4241, as Capsule.mk declares them. The kernel
 /// registers the name on this port when it spawns the capsule
-/// (src/hardware/bga_capsule), and accepts the capsule's own registration
+/// (src/hardware/bga_capsule), and accepts the registration of the capsule
 /// of it on that port alone.
 pub const SERVICE_PORT: u32 = 4240;
 
 /// Whether the kernel took the service. Only the compositor is meant to
-/// reach it (C6): the kernel's holder table names who may send to it.
+/// reach it (C6): the kernel holder table names who may send to it.
 pub fn announce() -> bool {
     mk_service_register(SERVICE_NAME.as_ptr(), SERVICE_NAME.len(), SERVICE_PORT) >= 0
 }

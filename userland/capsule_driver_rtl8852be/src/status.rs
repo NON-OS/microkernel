@@ -2,7 +2,7 @@
 
 //! Bring-up status on the boot console, one whole line per call. A line is
 //! assembled in full (`Line`) and written once, so it can never interleave
-//! with another writer's half line. No line carries an address, a network
+//! with the half line of another writer. No line carries an address, a network
 //! name or a serial: only stage names, counts and register status words.
 
 /// The longest line; longer text is cut, never split across two writes.

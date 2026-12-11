@@ -32,7 +32,7 @@ fn the_owner_gives_its_reply_endpoint_back() {
 }
 
 /// The boot that showed it: pid 7 exits, a relaunch takes the name and
-/// adopts it as pid 8, then pid 7's tables are freed and its names released
+/// adopts it as pid 8, then pid the tables of 7 are freed and its names released
 /// a second time. The relaunch keeps its endpoint (and so its inbox).
 #[test]
 fn a_late_release_leaves_a_relaunchs_endpoint() {

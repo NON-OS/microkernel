@@ -17,7 +17,7 @@
 //! `attest` and `pcr`: the measured-boot state this machine recorded.
 //!
 //! `mk_attest_status` returns what the loader checked and the two hashes it
-//! measured: the kernel's BLAKE3 and this program's. It is read only and needs
+//! measured: the kernel BLAKE3 and those of this program. It is read only and needs
 //! the AttestRead capability, which this terminal holds; it changes nothing and
 //! reveals only what a verifier is entitled to recompute. `attest` prints the
 //! verdicts and the hashes; `pcr` prints the two hashes alone, the measured
@@ -76,7 +76,7 @@ fn verdict(out: &mut Output<'_>, label: &[u8], ok: bool) {
     out.writeln(&line);
 }
 
-/// What checked the kernel's proof: a full STARK, a development Merkle path, or
+/// What checked the proof of the kernel: a full STARK, a development Merkle path, or
 /// nothing recorded.
 fn proof_line(zk: u8) -> &'static [u8] {
     match zk {

@@ -17,13 +17,13 @@
 //! The calls a network capsule makes into nonos_userland_libc, answered on the
 //! host.
 //!
-//! A capsule's IPC calls go to whatever responder the proof installed, which
+//! The IPC of a capsule calls go to whatever responder the proof installed, which
 //! plays the service on the other end. Its replies to its own callers are
 //! kept, in order, for the proof to read. Time stands still unless the proof
 //! moves it or the capsule yields, and a yield moves it one millisecond, so a
 //! loop that waits on the clock always ends.
 //!
-//! The state here is process wide, as the capsule's own statics are, so a
+//! The state here is process wide, as the statics of the capsule are, so a
 //! proof holds `serial()` for its whole run.
 
 pub mod ipc;

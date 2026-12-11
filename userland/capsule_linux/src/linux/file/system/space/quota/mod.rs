@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The family's quota on its private directories, apart from the store
+ * The quota of the family on its private directories, apart from the store
  * and the calls that ask: what may be kept, and which changes it refuses.
  * Pure, so the host proofs hold it.
  */

@@ -10,7 +10,7 @@ carries it until the project signs it.
 ## Role
 
 `capsule_driver_uhci` drives a UHCI host controller, the USB 1.1 host of
-Intel and VIA chipsets and of QEMU's PIIX3 (8086:7020) and VMware's
+Intel and VIA chipsets and of QEMU PIIX3 (8086:7020) and VMware
 (15ad:0774) virtual machines, and serves on `driver.uhci0` the host wire
 `driver.xhci0` serves. The class drivers find it through
 `src/services/registry/usb_hosts.rs` and use it unchanged.
@@ -26,7 +26,7 @@ class driver --NXHC--> driver.uhci0 --PIO grant, DMA region--> UHCI --> devices
 - `MkDeviceClaim` claims it. `MkPciConfigRead` checks that firmware left
   I/O decode on; `MkPciConfigWrite` sets Bus Master and Interrupt Disable
   and writes LEGSUP (0xC0), the bits `src/hardware/broker/pci/quirk_bits`
-  allows a UHCI function, to turn firmware's keyboard and SMI traps off.
+  allows a UHCI function, to turn firmware keyboard and SMI traps off.
 - `MkPioGrant` grants BAR4; every register access is `MkPioRead` or
   `MkPioWrite`.
 - `MkDmaMap` maps one 28 KiB coherent region below 4 GiB: the frame list,
@@ -43,7 +43,7 @@ Port status is in xHCI PORTSC form: connected, enabled, speed 1 full or 2
 low, connect change. Isochronous ops answer -22. A bulk IN while
 the polled IN is armed answers -16; each armed polled IN holds a place of
 its own, so devices poll side by side, below one hub too, and with every
-place held a further device's first poll answers -16. Errors:
+place held the first poll of a further device answers -16. Errors:
 -5 bus or timeout, -11 nothing yet, -16 busy, -22 malformed, -32 STALL.
 
 ## Authority
@@ -55,36 +55,36 @@ No Mmio and no Irq: the controller is polled.
 ## Current implemented surface
 
 Every controller of its kind on the machine is served, as one host
-(server/many, shared by driver.uhci0 and driver.ohci0): an Intel ICH's
-up to six UHCI functions, or a chipset's several OHCI. Their root ports
+(server/many, shared by driver.uhci0 and driver.ohci0): an Intel ICH
+up to six UHCI functions, or the several OHCI of a chipset. Their root ports
 are numbered on, controller after controller, in PORT_STATUS; slots are
-the host's, each bound to the controller whose port it is addressed on,
+those of the host, each bound to the controller whose port it is addressed on,
 and every later request for it goes there. Up to eight controllers.
 
-Each controller's two root ports, full- and low-speed devices, one
+The two root ports of each controller, full- and low-speed devices, one
 request at a time: control, interrupt and bulk transfers on one queue per
 kind, the polled bulk IN on its own queue, every wait bounded by time.
 
 ## Wire format
 
 A 20-byte header (magic `NXHC`, version, op, flags, reserved, request id,
-payload length), then a 4-byte status and the op's payload, as driver.xhci0.
+payload length), then a 4-byte status and the payload of the op, as driver.xhci0.
 
 ## State ownership
 
 The capsule owns the claim, the grants, the schedule and the slot table.
-Each slot is the device's USB address. Devices own their own state.
+Each slot is the USB address of the device. Devices own their own state.
 
 ## Operating rules
 
 Every TD chain is taken back from its queue before the request answers,
 so the controller runs nothing the driver is not watching; the polled IN
-is the one chain left armed, and a reset or a slot's end takes it back.
+is the one chain left armed, and a reset or the end of a slot takes it back.
 
 ## Privacy and persistence
 
 Transfers pass through without being kept or logged. One console line at
-start names the controller's vendor and device.
+start names the controller vendor and device.
 
 ## Runtime lifecycle
 
@@ -94,13 +94,13 @@ schedule and ends in `EXIT_GAVE_UP`. Once up it serves until stopped.
 
 ## Failure model
 
-A transfer's failure is its reply. I/O decode left off, a refused grant or
+The failure of a transfer is its reply. I/O decode left off, a refused grant or
 map, or a host reset that never clears fails the bring-up attempt, which
 releases the claim and with it every grant.
 
 ## Release target
 
-USB keyboards, mice, tablets and storage on QEMU's and VMware's UHCI, and
+USB keyboards, mice, tablets and storage on QEMU and the UHCI of VMware, and
 on Intel and VIA chipsets whose only USB 1.1 host it is.
 
 ## Release evidence
@@ -109,13 +109,13 @@ on Intel and VIA chipsets whose only USB 1.1 host it is.
 
 ## Release checklist
 
-- Signed as a separate step and added to the image's features.
+- Signed as a separate step and added to the features of the image.
 - A QEMU `-usb -device usb-tablet` boot moving the pointer.
 
 Hubs are served: OP_CONFIGURE_HUB (0x21) marks a slot a hub, and
 OP_ADDRESS_ROUTED (0x20) addresses a full- or low-speed device below one
 (no TT: a full-speed hub has none) without resetting the root port. A
-low-speed device's TDs say so, which below a full-speed hub has the
+the TDs of low-speed device say so, which below a full-speed hub has the
 controller send the preamble. Giving such a device back leaves the root
 port, and the hub, up.
 

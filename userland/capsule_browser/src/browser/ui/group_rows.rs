@@ -51,7 +51,7 @@ pub fn head(x: i32, w: i32, top: i32) -> Rect {
     Rect::new(x, top, w.max(0), head_h())
 }
 
-/// The section's rows under its heading: All tabs, groups `0..shown`, then
+/// The section rows under its heading: All tabs, groups `0..shown`, then
 /// New group.
 pub fn rows(x: i32, w: i32, top: i32, shown: usize) -> Vec<Row> {
     let kinds = core::iter::once(RowKind::AllTabs)

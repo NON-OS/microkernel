@@ -21,7 +21,7 @@ use crate::store::StoreError;
 
 // A name already in the TOC and the extent budget (MAX_TOTAL_BYTES) are both
 // refusals a caller can act on, so they must not collapse into the generic
-// EINVAL a malformed request gets. Nor may the store's three failure
+// EINVAL a malformed request gets. Nor may the three failure of the store
 // families: no NONOS disk (a live boot, by design), a disk that faulted, and
 // a store that does not decode used to share that EINVAL, so a caller could
 // not tell "nothing to keep it on" from "what you keep it on is damaged".
@@ -67,10 +67,10 @@ fn resolve_caller(payload_pid: u32, sender_pid: u32) -> Option<u32> {
 // keeps the payload pid. Returns `(owner, rest)`, EINVAL on a too-short
 // payload, or EACCES on an impersonation attempt.
 //
-// The owner is the attested pid's process, not the thread. A thread is a
+// The owner is the process of the attested pid, not the thread. A thread is a
 // pid of its own, and handles were keyed by it, so a file opened on one
 // thread of a program was a bad handle on every other: a writer thread, a
-// thread pool, cargo's jobs. Handles, file ownership and quotas belong to
+// thread pool, the jobs of the cargo. Handles, file ownership and quotas belong to
 // the process; a handle is closed when the process ends (reap.rs), not
 // when the thread that opened it does.
 pub(super) fn split_caller(payload: &[u8], sender_pid: u32) -> Result<(u32, &[u8]), i32> {
@@ -84,7 +84,7 @@ pub(super) fn split_caller(payload: &[u8], sender_pid: u32) -> Result<(u32, &[u8
     }
 }
 
-/// MkThreadGroup: a thread's process, or a process's own pid.
+/// MkThreadGroup: a thread process, or the pid of a process.
 const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 // The process `pid` runs in. Owner 0, the kernel speaking for itself, stays

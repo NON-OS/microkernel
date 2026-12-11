@@ -16,11 +16,11 @@
 
 //! Host-runnable proofs for the igb (82575 to I211) driver capsule.
 //!
-//! The driver's own files are compiled here through #[path], unmodified, over
+//! The files of the driver are compiled here through #[path], unmodified, over
 //! the libc shim: descriptor parsing and encoding, the rings, the request
 //! decode, MDIC, STATUS decoding, and the reset, media, semaphore, PHY and
 //! queue sequences against a register window in host memory, with a modelled
-//! part on a second thread where a handshake needs one. QEMU's igb device is
+//! part on a second thread where a handshake needs one. The igb device of QEMU is
 //! an 82576, so the project can also boot the capsule against it.
 
 // The server loop allocates its buffers through `alloc`, as in the capsule.
@@ -50,7 +50,7 @@ mod tests;
 
 /// OP_RX_PACKET refuses a frame the reply buffer cannot hold before it
 /// builds a reply, so no reply names bytes past the buffer (ledger H-12;
-/// the behaviour is tested against e1000's handler in e1000_proofs).
+/// the behaviour is tested against the handler of e1000 in e1000_proofs).
 #[cfg(test)]
 #[test]
 fn rx_packet_refuses_a_frame_the_reply_buffer_cannot_hold() {

@@ -17,7 +17,7 @@
 use super::types::{SeekWhence, Store, StoreError, MAX_FILE_BYTES};
 
 impl Store {
-    // Move an open fd's cursor. Positions past end-of-file are allowed up
+    // Move the cursor of an open fd. Positions past end-of-file are allowed up
     // to the per-file cap, matching POSIX: a later write zero-fills the
     // gap (the write path already resizes), and a read there returns
     // nothing. Negative results are invalid.

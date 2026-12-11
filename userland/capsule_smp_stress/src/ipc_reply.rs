@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The asking side's wait for its answer, in an IPC round trip.
+//! The wait of the asking side for its answer, in an IPC round trip.
 
 use crate::clock::now_ms;
 use crate::ipc_pair::OWN_INBOX;
@@ -40,7 +40,7 @@ pub fn await_reply(seq: u64, buf: &mut [u8; 8]) {
             return;
         }
         if got == TIMED_OUT && !stats::stopping() {
-            // Nothing came back within the wait: the reply's wake was lost.
+            // Nothing came back within the wait: the wake of the reply was lost.
             stats::fault(Kind::Stall);
             return;
         }

@@ -52,7 +52,7 @@ Service endpoint: `service:4330:wm`. Reply endpoint: `reply:4331:endpoint.wm.rep
 | `OP_BOTTOM_BAND_SET`  | 0x11 | `logical u32`; the desktop shell only (by the pid the kernel stamps), else `E_PERM`: the band at the foot of the screen, at scale 1, that new windows keep clear of; 0 clears it, past 240 is `E_INVAL` |
 | `OP_BOTTOM_BAND`      | 0x12 | empty; replies with the band at scale 1 (`u32`), 0 when none is kept or the shell that set it is gone |
 
-Every window op acts on the sender's own windows. A frame whose header
+Every window op acts on the windows of the sender. A frame whose header
 `parse` refuses is still answered, with `E_BAD_MAGIC`, `E_BAD_VERSION` or
 `E_BAD_LEN` and the op and request id it named (`src/protocol/decode.rs`).
 
@@ -60,7 +60,7 @@ Every window op acts on the sender's own windows. A frame whose header
 One pid holds at most `PER_OWNER` windows, half the table, so no client can refuse every
 other program a window; past it `OP_WINDOW_OPEN` answers `E_NOMEM` as for a full table
 (`src/window/table/insert.rs`, held by `userland/wm_proofs`). The windows and lifecycle
-subscriptions of a pid that ended are dropped by the serve loop's sweep
+subscriptions of a pid that ended are dropped by the serve loop sweep
 (`src/server/runner/sweep_dead.rs`).
 
 ## Stacking and focus
@@ -76,14 +76,14 @@ the press is delivered. Tooltips take no focus. The rules are held by
 `userland/wm_proofs` (`press_tests.rs`) and, end to end with the
 compositor and the router, by `userland/desktop_proofs`.
 
-The handbook page is [Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+The page is [Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).
 
 ## Notifications
 
 Lifecycle subscribers receive an `NWMV` envelope (8-byte header +
 20-byte payload: `event_kind u32, owner_pid u32, window_id u32, x u32, y u32`)
 on `OP_WINDOW_OPEN` and `OP_WINDOW_CLOSE`. Event kinds: 0 = opened, 1 = closed,
-2 = full screen, with `x` 1 when the window now covers the dock's band and
+2 = full screen, with `x` 1 when the window now covers the band of the dock and
 0 when it no longer does, 3 = focused.
 
 Kind 3 is sent whenever the focused window after a request, or after the
@@ -93,10 +93,10 @@ click, the dock, a chord, a new window, a close. `owner_pid` and
 (`focus/notice.rs`, `server/focus_notify.rs`). The desktop shell names the
 focused app in its menu bar from it.
 
-`OP_WINDOW_MAXIMIZE`'s `flags` word was padding. Bit 0
-(`MAXIMIZE_FLAG_FULL_SCREEN`) makes the window full screen: the client's
+`OP_WINDOW_MAXIMIZE` `flags` word was padding. Bit 0
+(`MAXIMIZE_FLAG_FULL_SCREEN`) makes the window full screen: the client
 green button, a rect from the foot of the menubar to the bottom edge. The
-window covers the dock's band while it is full screen and not minimised
+window covers the band of the dock while it is full screen and not minimised
 (`window/full_screen.rs`), and kind 2 is sent each time that changes: on a
 maximise or restore with or without the flag, a resize, a minimise, a
 restore from the dock, and a window opened again. A close or the end of the
@@ -109,7 +109,7 @@ drops kind 2, so the envelope keeps version 1.
 `src/tile/` is the layout engine for the keyboard-driven desktop. The capsule does not
 declare the module yet, so it changes no image; `wm_proofs` holds it.
 
-- A workspace's tiled windows form a split tree (`node.rs`). A split lays
+- The tiled windows of a workspace form a split tree (`node.rs`). A split lays
   its children out across or down, and a floating set sits beside the tree
   (`workspace.rs`, `workspace_float.rs`).
 - A window opens beside the focused one: in its split when that splits the
@@ -119,7 +119,7 @@ declare the module yet, so it changes no image; `wm_proofs` holds it.
   length equally, with the inner gap between children; the pixels that do
   not divide go one each to the first children (`place.rs`).
 - Focus by direction goes to the nearest window wholly beyond the focused
-  one's edge, the most in line first (`neighbour.rs`).
+  the edge of the one, the most in line first (`neighbour.rs`).
 - There are nine workspaces (`desk.rs`, `desk_send.rs`):
   - switching says which windows to hide and which to show;
   - a window sent to another workspace keeps floating if it floated.

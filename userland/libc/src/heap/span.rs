@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The heap's region, mapped in pieces. `MkMmap` backs and zeroes every page
+//! The region of the heap, mapped in pieces. `MkMmap` backs and zeroes every page
 //! before it returns, and a tick taken in the kernel never switches threads,
 //! so one call holds its CPU to its last page: a 2.2 GiB heap stopped a
 //! one-CPU guest for 15 s. Pieces of
@@ -26,7 +26,7 @@
 
 use crate::mem::{mk_mmap, mk_munmap};
 
-/// 64 MiB, 16 384 pages: well under the kernel's `MAX_MMAP_SIZE` (1 GiB), and
+/// 64 MiB, 16 384 pages: well under the kernel `MAX_MMAP_SIZE` (1 GiB), and
 /// a call short enough that the processes it holds back wait for it less
 /// than a second even under emulation.
 pub(super) const PIECE: usize = 64 << 20;

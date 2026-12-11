@@ -25,7 +25,7 @@ use crate::term::state::State;
 
 const SERVICE: &[u8] = b"net.nym";
 
-/// Report the mixnet client's state without leaving the machine.
+/// Report the state of the mixnet client without leaving the machine.
 ///
 /// Until now the only way to see whether the Nym path was alive was the host
 /// serial log, which is no use to somebody running the OS.

@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The two DMA grants: the receive buffer and the four transmit slots. The
-//! part's RBSTART and TSAD registers are 32 bits wide, so both are asked for
+//! part RBSTART and TSAD registers are 32 bits wide, so both are asked for
 //! below 4 GiB, and each is held to ending there too: a grant that started
-//! below and ran past would have the part's addresses wrap into low memory
-//! that is not this driver's. A failing step gives the device back through
+//! below and ran past would have the addresses of the part wrap into low memory
+//! that is not that of this driver. A failing step gives the device back through
 //! `rollback`, whose release frees whatever was granted.
 
 use nonos_libc::{mk_dma_map, DmaMapOut, PioGrantOut, MK_DMA_MAP_DMA32};

@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# The Go port's bring-up proof: a native Go program (GOOS=nonos) built by
-# the port's toolchain from src/, spawned at boot in a development image.
+# The Go port bring-up proof: a native Go program (GOOS=nonos) built by
+# the toolchain of the port from src/, spawned at boot in a development image.
 CAPSULE_DEV_ONLY           := 1
 CAPSULE_SLUG               := go-proof
 CAPSULE_HANDLE             := go_proof
@@ -29,7 +29,7 @@ CAPSULE_REPLY_ENDPOINT     := reply:4553:endpoint.go_proof.reply
 # The os/exec check starts a second copy of the program as its child.
 CAPSULE_INSTANCE_ENDPOINTS := service:4554:go_proof.1 reply:4555:endpoint.go_proof.1.reply
 # CoreExec | Network | IPC | Memory | FileSystem, and ProcessSpawn (1 << 44)
-# for the child. All required: a child is started with its manifest's
+# for the child. All required: a child is started with its manifest
 # required set.
 CAPSULE_REQUIRED_CAPS      := 0x10000000005D
 CAPSULE_OPTIONAL_CAPS      := 0x100

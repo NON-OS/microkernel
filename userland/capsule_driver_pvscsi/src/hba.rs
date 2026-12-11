@@ -65,7 +65,7 @@ impl<R: Regs> PvHba<R> {
 
     fn state(&self, off: usize) -> u32 {
         // SAFETY: a word of the rings state page in the grant, mapped for
-        // the driver's life.
+        // the life of the driver.
         unsafe { read_volatile(self.at::<u32>(STATE_OFF + off)) }
     }
 
@@ -75,7 +75,7 @@ impl<R: Regs> PvHba<R> {
     }
 
     fn put<T>(&self, off: usize, v: T) {
-        // SAFETY: `off` lies in the grant's ring pages (callers add a field
+        // SAFETY: `off` lies in the ring pages of the grant (callers add a field
         // offset inside one descriptor slot).
         unsafe { write_volatile(self.at::<T>(off), v) }
     }
@@ -98,7 +98,7 @@ impl<R: Regs> PvHba<R> {
 impl<R: Regs> Hba for PvHba<R> {
     fn buffer(&mut self) -> &mut [u8] {
         // SAFETY: the data buffer is DATA_BYTES of the grant after its ring
-        // pages, mapped for the driver's life; `&mut self` keeps it unique.
+        // pages, mapped for the life of the driver; `&mut self` keeps it unique.
         unsafe { core::slice::from_raw_parts_mut(self.at::<u8>(DATA_OFF), DATA_BYTES) }
     }
 
@@ -145,7 +145,7 @@ impl<R: Regs> Hba for PvHba<R> {
             self.recover();
             return Err(Fault::Timeout);
         }
-        // The completion is the driver's once the index that covers it is
+        // The completion is the driver once the index that covers it is
         // seen.
         fence(Ordering::Acquire);
         let c = CMP_RING_OFF + (cons & ((1 << CMP_LOG2) - 1)) as usize * CMP_BYTES;

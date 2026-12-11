@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Linux app's home and private files are reached only by a caller
+//! A Linux app home and private files are reached only by a caller
 //! holding ForeignExec, and shown to nobody in a listing, a search or the
 //! recent-files journal (capsule_vfs/src/server/fs_gate/guard.rs). The
 //! shipping rules, included by path, with the kernel played by a closure.

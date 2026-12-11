@@ -33,7 +33,7 @@ fn shaped(caps: bool, text: &str) -> Zeroizing<String> {
     Zeroizing::new(if caps { text.to_uppercase() } else { String::from(text) })
 }
 
-/// Draw in the role's own colour; returns the pen x after the run.
+/// Draw in the colour of the role; returns the pen x after the run.
 pub fn draw(fb: &mut PaintBuffer, x: i32, top: i32, role: Role, text: &str) -> i32 {
     let colour = spec(role).4;
     draw_in(fb, x, top, role, text, colour)

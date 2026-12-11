@@ -23,7 +23,7 @@ use alloc::{vec, vec::Vec};
 
 use crate::wire::{read_u32, HDR_LEN};
 
-/// Bytes per write request, under the server's payload cap (write_file.rs).
+/// Bytes per write request, under the payload cap of the server (write_file.rs).
 const CHUNK: usize = 60 * 1024;
 
 pub struct VfsWriter {

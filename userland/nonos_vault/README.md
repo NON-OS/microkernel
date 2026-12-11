@@ -1,14 +1,14 @@
 # nonos_vault
 
 Sealing a record to this machine, so it can be written anywhere. A sealed
-record is ChaCha20-Poly1305 (`nonos_seal`) over the caller's bytes, under a
+record is ChaCha20-Poly1305 (`nonos_seal`) over the bytes of the caller, under a
 key derived from the machine root the TPM produces from its owner seed and the
 boot PCRs. The blob can sit on a disk somebody takes; it opens only on this
 machine in this boot state. The keyring is its one user today, for the
-wallet's account key, sealed under the record name `keyring.wallet.account`.
+the account key of the wallet, sealed under the record name `keyring.wallet.account`.
 The vault path is described in
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md) and the
-machine key in [docs/handbook/trust/tpm.md](../../docs/handbook/trust/tpm.md).
+[docs/using/wallet.md](../../docs/using/wallet.md) and the
+machine key in [docs/security/measured-boot-and-tpm.md](../../docs/security/measured-boot-and-tpm.md).
 
 It is a `no_std` library with no capsule, service or capability word.
 
@@ -20,10 +20,10 @@ It is a `no_std` library with no capsule, service or capability word.
   `nonos.vault.record.v1:` plus the record name (1 to 64 bytes) as the info,
   so each record has its own key.
 - `seal` refuses an all-zero nonce, writes a 12-byte header (`NONOSVLT`,
-  version 2, the record name's length, a reserved byte), the nonce, the
+  version 2, the length of the record name, a reserved byte), the nonce, the
   ciphertext and the tag. The header is also the associated data.
-- `open` checks length, magic, version and the record name's length before any
-  key is derived, and authenticates the record's own header bytes.
+- `open` checks length, magic, version and the length of the record name before any
+  key is derived, and authenticates the header bytes of the record.
 
 ## What it does not do
 

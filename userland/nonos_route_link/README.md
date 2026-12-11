@@ -1,7 +1,7 @@
 # nonos_route_link
 
-`nonos_route_link` decides which network a capsule's own connections leave
-through, and carries a byte stream over it. The network is the system's
+`nonos_route_link` decides which network the connections of a capsule leave
+through, and carries a byte stream over it. The network is the system
 default, which setup asks for and Settings changes, read from the policy
 store. One rule and one client, so the model fetcher, the terminal, the wallet,
 the Linux personality, the time client and SDK programs cannot disagree about
@@ -29,7 +29,7 @@ to the person and to readers.
 `direct_refusal()` answers for a contact that cannot cross an anonymity network
 at all, a time server, an ICMP echo, a name looked up in the clear: the reason
 it must not be made, or `None` when Direct is the default
-(`src/direct_only.rs`). `net.ntp.client` and the terminal's `ping`,
+(`src/direct_only.rs`). `net.ntp.client` and the terminal `ping`,
 `nslookup` and `nox pull` ask it.
 
 ## The stream
@@ -51,7 +51,7 @@ Every wait and buffer is bounded (`src/bounds.rs`): an open within
 `OPEN_MS`, 45 s; polls of 2 s; sends of 15 s; three tries per frame; at most
 `PENDING_MAX`, 1 MiB, of unread bytes. A refused CONNECT, a full proxy, a
 silent one or a garbled answer each becomes a sentence a person can act on
-(`src/refusal.rs`). Both proxies key an unnamed conversation on the caller's pid,
+(`src/refusal.rs`). Both proxies key an unnamed conversation on the pid of the caller,
 so a capsule using these frames holds one stream through each at a time; dropping a
 stream resets it. (The proxies also take frames that name a stream, which the
 browser uses to hold several.)
@@ -60,18 +60,18 @@ browser uses to hold several.)
 
 `capsule_model_fetch`, `capsule_terminal` (its `Wire`, `git clone` and `git push`
 over HTTPS, and the direct-only commands), `capsule_wallet_nonos` (RPC),
-`capsule_linux` (a guest's stream outside its family, which Direct still keeps
-on the mixnet), `capsule_net_ntp` and the SDK's `nonos_std` networking.
+`capsule_linux` (the stream of a guest outside its family, which Direct still keeps
+on the mixnet), `capsule_net_ntp` and the SDK `nonos_std` networking.
 
 ## What it does not do
 
 - It does not enforce the choice below its callers. A capsule holding Network
   can still open a direct socket on `net.sockets`.
 - No datagrams and no listeners over Nym or Tor.
-- The browser keeps its own reader's choice and its own non-blocking proxy
+- The browser keeps its own reader choice and its own non-blocking proxy
   conversations, and takes from this crate `for_host` (a `.onion` address
   goes through `net.anon` whatever the default, or is refused with
-  `ONION_NEEDED`), `is_onion`, and `Proxy`'s words for a refused `.onion`
+  `ONION_NEEDED`), `is_onion`, and `Proxy` words for a refused `.onion`
   CONNECT (`Proxy::OnionService`).
 
 ## Capabilities
@@ -83,9 +83,9 @@ the calls and Network to reach `net.sockets`, `net.socks5` and `net.anon`.
 
 `userland/route_link_proofs` includes the pure parts by `#[path]`: the pick for
 every default and every network up or down, the direct-only rule and
-`net.ntp`'s decision built on it, the frames, the reading of the proxies'
+`net.ntp` decision built on it, the frames, the reading of the proxies'
 answers, SOCKS5, and the tunnel itself against a proxy that loses, delays,
 splits and garbles its answers on purpose. `model_fetch_proofs` and
 `capsule_socks5_proofs` include `src/pick.rs` too.
 
-See [the SOCKS5 bridge and network routes](../../docs/handbook/network/socks5-and-routes.md).
+See [the SOCKS5 bridge and network routes](../../docs/using/privacy-network.md).

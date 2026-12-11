@@ -42,7 +42,7 @@ fn git_reads_a_repository_we_built() {
 
     let log = git(&root, &["log", "--pretty=%H %an <%ae> %s"]);
     assert!(log.contains(&head.to_hex()), "log missing our commit: {log}");
-    assert!(log.contains("ek <ek@nonos.systems> first"), "log wrong: {log}");
+    assert!(log.contains("user <user@example.org> first"), "log wrong: {log}");
 
     let ls = git(&root, &["ls-tree", "HEAD"]);
     assert_eq!(ls.trim(), format!("100644 blob {}\tf.txt", blob.to_hex()));

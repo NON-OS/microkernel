@@ -32,44 +32,44 @@ pub mod demand_book;
 /// Which process owns which address space, read without the paging lock.
 #[path = "asid_directory/mod.rs"]
 pub mod asid_directory;
-/// A Linux guest's lazily granted spans (process/foreign/lazy).
+/// The lazily granted spans of a Linux guest (process/foreign/lazy).
 #[path = "foreign_lazy/mod.rs"]
 pub mod foreign_lazy;
-/// MkForeignWait returns once a message comes to its caller's own inbox.
+/// MkForeignWait returns once a message comes to the inbox of its caller.
 #[path = "foreign_wake/mod.rs"]
 pub mod foreign_wake;
-/// Small blocks kept by size in front of the kernel heap's hole lists.
+/// Small blocks kept by size in front of the hole lists of the kernel heap.
 #[path = "heap_bins/mod.rs"]
 pub mod heap_bins;
 /// MkLocalSign and MkLocalVerify hash an image a bounded chunk at a time.
 #[path = "image_digest/mod.rs"]
 pub mod image_digest;
-/// A Linux app's kept home and installs, read only by ForeignExec.
+/// A Linux app kept home and installs, read only by ForeignExec.
 #[path = "kept_name/mod.rs"]
 pub mod kept_name;
-/// The kernel's console lines kept for `log`, never on a hardened image.
+/// The console lines of the kernel kept for `log`, never on a hardened image.
 #[path = "log_tail/mod.rs"]
 pub mod log_tail;
-/// A family's syscall set, said for the project's measuring on a debug build.
+/// The syscall set of a family, said for the measuring of the project on a debug build.
 #[path = "measure_line/mod.rs"]
 pub mod measure_line;
-/// A guest's peer calls hold its own lock, not one over every guest.
+/// The peer calls of a guest hold its own lock, not one over every guest.
 #[path = "peer_stripe/mod.rs"]
 pub mod peer_stripe;
 /// A Linux guest named on a release console only as "foreign".
 #[path = "serial_who/mod.rs"]
 pub mod serial_who;
-/// The run a SERVES capsule launched ends with that capsule's process.
+/// The run a SERVES capsule launched ends with the process of that capsule.
 #[path = "served_run/mod.rs"]
 pub mod served_run;
-/// The paging manager's lock, handed over in the order it was asked for.
+/// The lock of the paging manager, handed over in the order it was asked for.
 #[path = "ticket_lock/mod.rs"]
 pub mod ticket_lock;
-/// The person's files' objects, reached by number only, and no MkData name.
+/// The person files' objects, reached by number only, and no MkData name.
 #[path = "user_obj/mod.rs"]
 pub mod user_obj;
 
-/// The nsh/1 host's gate: the server profile alone, and the split.
+/// The gate of the nsh/1 host: the server profile alone, and the split.
 #[path = "nsh_gate/mod.rs"]
 pub mod nsh_gate;
 

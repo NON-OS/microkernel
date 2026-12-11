@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 pub mod packet;
-// The real neighbour cache and inbound handler; the cache's style lints are
+// The real neighbour cache and inbound handler; the style lints of the cache are
 // its own choices.
 #[allow(clippy::new_without_default)]
 #[path = "../../../capsule_net_l2/src/arp/cache/mod.rs"]

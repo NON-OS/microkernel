@@ -16,7 +16,7 @@
 //! The pointer on the street: a click sends the figure walking to where it
 //! points, and on to use the place there if one is in reach, as E would on
 //! arrival. A key held takes the figure back at once. A click while a page
-//! or the signboard's panel is open is left to them.
+//! or the panel of the signboard is open is left to them.
 
 use nonos_app_skeleton::{InputEvent, InputKind};
 

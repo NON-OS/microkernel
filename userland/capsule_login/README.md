@@ -4,8 +4,8 @@
 
 `capsule_login` is the pre-desktop authentication gate capsule. It validates
 session start and end requests before userland shell flow continues, and it
-paints the lock screen as a compositor overlay. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+paints the lock screen as a compositor overlay. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ## Microkernel contract
 
@@ -71,7 +71,7 @@ and peers do not mutate session state directly.
 - Only one active session exists at a time.
 - `END_SESSION` requires caller pid ownership.
 - A session whose owner ended without ending it is locked again before the next request is
-  served, and the shell told, as the project's own end would have (`src/server/reap.rs`,
+  served, and the shell told, as the end of the project would have (`src/server/reap.rs`,
   `src/state/context/owner_ended.rs`, held by `userland/login_proofs`).
 - Key validation is delegated to keyring; no credential bytes are stored in the
   capsule.
@@ -97,10 +97,10 @@ artifacts, and CI/static-gate coverage.
 
 ## What does not work today
 
-- `START_SESSION` passes the requesting pid to the keyring as the key's
+- `START_SESSION` passes the requesting pid to the keyring as the key
   owner, but the keyring accepts an owner pid only when it is the pid of the
-  message's sender, which is login itself. A start relayed for any other
-  capsule's key is refused with `EACCES`.
+  the sender of the message, which is login itself. A start relayed for any other
+  the key of capsule is refused with `EACCES`.
 - No capsule in the tree sends `START_SESSION`; only `userland/login_proofs`
   drives the session state.
 

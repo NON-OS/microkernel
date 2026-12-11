@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* symlinkat: a link made in the family's own table. */
+/* symlinkat: a link made in the table of the family. */
 
 use super::super::super::at::resolve_at;
 use super::super::super::path::name_of;

@@ -2,11 +2,11 @@
 
 `capsule_install` is the desktop installer. It writes a whole NONOS disk onto a disk the user
 names: the running bootloader and kernel image on an EFI system partition, a package store
-carrying this boot's setup answers and signed programs, the disk plan, and the data volume's
+carrying this boot setup answers and signed programs, the disk plan, and the data volume
 cleared key header, then reads every written sector back (`Cargo.toml`,
 `src/install/mod.rs`). It is `no_std` and built on `nonos_app_skeleton`, `nonos_disk`,
-`nonos_disk_map` and `nonos_blk_client`. The handbook page is
-[docs/handbook/apps/installer.md](../../docs/handbook/apps/installer.md).
+`nonos_disk_map` and `nonos_blk_client`. The page is
+[docs/install/install-to-disk.md](../../docs/install/install-to-disk.md).
 
 The capsule is turned on by `nonos-capsule-install` in `microkernel-desktop-offline`, so every
 desktop image carries it, the hardened `microkernel-setup-wizard` image included. The kernel
@@ -34,7 +34,7 @@ NØNOS, Welcome offers to prepare it for that update (`src/install/handover/`).
   while it has nothing to install to or a row for a missing driver (`src/install/rescan.rs`).
   Rows name the bus, the model when the part gives one and the size; a controller whose driver
   did not come up gets a row saying so. With no disk and an Intel RST or VMD controller on the
-  bus, the screen says to set the firmware's storage mode to AHCI.
+  bus, the screen says to set the storage mode of the firmware to AHCI.
 
 ## Capabilities
 
@@ -56,7 +56,7 @@ StoreWrite for the disk itself (the disk drivers serve raw sectors to the kernel
 StoreWrite holders alone), and AttestRead for
 the capsule census (`mk_attest_entries` in `src/install/source/census.rs`). Debug is used by
 `mk_debug` in `src/install/full/start.rs`; only a `capsule-serial-debug` build grants it.
-It holds no Admin: Restart (`src/install/event/after.rs`) asks capsule_power's `power`
+It holds no Admin: Restart (`src/install/event/after.rs`) asks capsule_power `power`
 service to reboot (`power_restart` in libc), which admits the two installers by the
 service their process owns, and wipes as a power-off does.
 
@@ -65,7 +65,7 @@ service their process owns, and wipes as a power-off does.
 - Service endpoint `service:4932:app.install`, reply endpoint
   `reply:4933:endpoint.app.install.reply`, handle `app.install`.
 - Keyboard only (`src/install/manifest.rs` sets the key down bit alone).
-- The erase starts only when the typed word equals the selected disk's `confirm_word()` and
+- The erase starts only when the typed word equals the selected disk `confirm_word()` and
   a plan exists (`src/install/event/confirm.rs`); the word is the last four serial characters
   or the bus name (`userland/nonos_blk_client/src/disks/describe.rs`).
 
@@ -89,7 +89,7 @@ not used (`src/install/source/tpm.rs`). All install state lives in capsule memor
 ## Not done yet
 
 - The image buffers are leaked on purpose (`Vec::leak` in `src/install/source/load.rs`) so
-  the writer's borrows outlive every frame; they are never freed for the life of the capsule.
+  the borrows of the writer outlive every frame; they are never freed for the life of the capsule.
 - A disk with no serial falls back to `nvme`, `sata` or `virtio` as its confirm word, with
   the driver instance after it past the first (`sata1`); two disks served by one instance
   would share it, which no driver does today.

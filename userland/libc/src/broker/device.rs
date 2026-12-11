@@ -44,7 +44,7 @@ pub extern "C" fn mk_device_claim(device_id: u64) -> i64 {
 
 const EAGAIN: i64 = -11;
 /// Past the longest the kernel answers EAGAIN: the wait for transactions
-/// pending, the FLR's quiet window and retries, then the power-cycle
+/// pending, the FLR quiet window and retries, then the power-cycle
 /// fallback come to about 2.2 s, and each of their four waits may last up
 /// to half a second more for the step that ends it (the proofs' bound).
 const RESET_MS: u64 = 5000;

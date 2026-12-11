@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Linux's rules for when two locks meet. */
+/* The rules of Linux for when two locks meet. */
 
 use super::apply::apply;
 use super::table::{record, Lock, LOCKS};
@@ -36,7 +36,7 @@ pub fn blocker(want: &Lock) -> Option<Lock> {
 
 /* Why a lock was not taken. */
 pub enum Refused {
-    /* Another owner's lock is in the way: a caller may wait for it. */
+    /* The lock of Another owner is in the way: a caller may wait for it. */
     Blocked,
     /* The table is full: ENOLCK, which no wait changes. */
     Full,

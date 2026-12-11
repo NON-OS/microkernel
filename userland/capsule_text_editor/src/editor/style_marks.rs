@@ -37,17 +37,17 @@ use crate::doc::align::Align;
 use crate::doc::restyle::set_style;
 use crate::doc::style::{Family, RunStyle, INK_ACCENT, INK_TEXT};
 
-/// One character's formatting as the ribbon set it; `None` is "as the block".
+/// The formatting of one character as the ribbon set it; `None` is "as the block".
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
 pub struct Mark {
     pub bold: Option<bool>,
     pub italic: Option<bool>,
     pub underline: Option<bool>,
     pub strike: Option<bool>,
-    /// The ribbon's colour toggle: the theme accent, or back to body ink.
+    /// The colour toggle of the ribbon: the theme accent, or back to body ink.
     pub accent: Option<bool>,
     pub family: Option<Family>,
-    /// Point size in px, as the ribbon's size list offers it.
+    /// Point size in px, as the size list of the ribbon offers it.
     pub size: Option<u8>,
 }
 
@@ -159,8 +159,8 @@ impl State {
     }
 
     /// Lay the marks and alignments over a model fresh from `doc_from_text`.
-    /// Line `i` of the buffer is block `i`; a heading's `#` prefix is not in
-    /// the block's text, so its marks start past it.
+    /// Line `i` of the buffer is block `i`; a heading `#` prefix is not in
+    /// the text of the block, so its marks start past it.
     pub(super) fn apply_styles(&mut self) {
         let text = &self.buf[..self.len];
         let mut base = 0usize;

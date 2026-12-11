@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every line first-boot setup draws fits the box it is drawn in, on every
-//! canvas, measured in the brand's real faces at the layout's sizes.
+//! canvas, measured in the real faces of the brand at the sizes of the layout.
 
 use nonos_policy_proto::apps::{OPTIONAL, REQUIRED};
 use nonos_policy_proto::keyboard_layout_labels::KEYBOARD_LAYOUT_LABELS;

@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 use nonos_libc::mk_args;
 
 const JOB_ARG: &[u8] = b"--nonos-prove-job";
-/// More argv than this is not init's three words: no job is bound.
+/// More argv than this is not the three words of init: no job is bound.
 const ARGS_MAX: usize = 64 * 1024;
 
 /// argv, NUL separated, as the kernel hands it over.
@@ -48,8 +48,8 @@ pub fn bound() -> Option<(u16, u32)> {
 }
 
 /// Whether init spawned this job for a receipt, read into the stack before any
-/// allocation, so a receipt job never holds the prover's floor. Init's argv
-/// is three short words; a longer one is no receipt job's.
+/// allocation, so a receipt job never holds the floor of the prover. Init argv
+/// is three short words; a longer one is that of no receipt job.
 pub fn is_receipt() -> bool {
     let mut buf = [0u8; 128];
     let n = mk_args(buf.as_mut_ptr(), buf.len());

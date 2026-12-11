@@ -36,7 +36,7 @@ const NEVER: u64 = u64::MAX;
 static SEEN: AtomicU64 = AtomicU64::new(NEVER);
 
 /// vfs_pool is unreachable while it stages packages, and every attempt through
-/// that window costs a full timeout inside the shell's loop.
+/// that window costs a full timeout inside the loop of the shell.
 static GAP: Backoff = Backoff::new(250, 4000);
 
 /// True when the store may have changed and it is worth paying for a listing.

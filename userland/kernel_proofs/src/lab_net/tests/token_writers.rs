@@ -16,7 +16,7 @@
 
 use super::ROOT;
 
-/// Every place in the kernel that publishes a process's token, and so sets
+/// Every place in the kernel that publishes a process token, and so sets
 /// what it holds. Each is bounded: the spawn install through the profile gate,
 /// the reissue (grant, revoke, a thread joining its group) through the
 /// envelope or by only removing, the rebind by republishing the bits already

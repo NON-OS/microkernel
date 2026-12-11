@@ -11,7 +11,7 @@ What the capsule does today and what release still needs. The summary is in
   given up after 30 s with nothing to drive.
 - IPC health and descriptor export (unreachable at this commit).
 - Power-on, reset and the zero-length reset report, each wait a sleep.
-- The report descriptor walked by usb_hid's walker (shared as source), with
+- The report descriptor walked by the walker of usb_hid (shared as source), with
   Push and Pop, per-report offsets, usage ranges and four-byte usages; a
   device that is no touchpad or mouse released asleep.
 - Input reads paced by the interrupt line where the controller senses it,
@@ -43,7 +43,7 @@ descriptor delivered to the input runtime without kernel-resident input policy.
 ## Explicit non-goals today
 
 This slice does not drive an I2C keyboard (it is released), post more than a
-touchscreen's first finger, keyboard layout mapping, touch filtering beyond the gesture decoder, or focus
+the first finger of touchscreen, keyboard layout mapping, touch filtering beyond the gesture decoder, or focus
 routing. Suspend and resume (SET_POWER) are not here: they need a
 system-sleep path, in the kernel or a power capsule, to call this driver.
 
@@ -54,4 +54,4 @@ system-sleep path, in the kernel or a power capsule, to call this driver.
   microkernel-driver-i2c-hid`
 - Static gate: `bash nonos-ci/run-static-checks.sh`
 - Proofs: `(cd userland/i2c_hid_proofs && cargo test)`, a debug build.
-- Handbook: [drivers](../../docs/handbook/drivers.md).
+- Handbook: [drivers](../../docs/drivers/README.md).

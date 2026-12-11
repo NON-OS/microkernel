@@ -42,7 +42,7 @@ impl Regs {
     }
     pub fn read32(&self, off: usize) -> u32 {
         let Some(p) = self.at(off) else { return u32::MAX };
-        // SAFETY: `new`'s caller vouched for `len` bytes at `base`, the BAR0
+        // SAFETY: `new` caller vouched for `len` bytes at `base`, the BAR0
         // window the broker mapped uncached for this process, and `at` put
         // this aligned word inside them.
         unsafe { nonos_libc::mmio_read32(p) }

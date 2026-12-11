@@ -17,9 +17,9 @@ use nonos_libc::{mk_irq_bind, IrqBindOut, MK_IRQ_BIND_MSI, MK_IRQ_BIND_MSIX};
 
 use crate::discover::Found;
 
-/// Bind the controller's interrupt: on PCI, MSI-X, or MSI on a controller
+/// Bind the controller interrupt: on PCI, MSI-X, or MSI on a controller
 /// without it, as Intel PCH controllers are, which otherwise polled every
-/// wait; a device-tree controller's GIC SPI as the broker published it. The
+/// wait; the GIC SPI of a device-tree controller as the broker published it. The
 /// SPI is level triggered, and `ack_irq` clears IMAN.IP before acking, so the
 /// line has dropped by the time it is unmasked. Best-effort: the driver still
 /// decides every command and transfer from the event ring and only uses the

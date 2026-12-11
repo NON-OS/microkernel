@@ -16,13 +16,13 @@
 
 //! The things the included BGA driver takes from `nonos_libc`: the device
 //! list discovery reads, the claim, the PCI command register, the two BAR
-//! mappings, the surface's memory, its registration, each share of it and its
-//! release, the service and its inbox, and the driver's pid. A test says what
+//! mappings, the memory of the surface, its registration, each share of it and its
+//! release, the service and its inbox, and the pid of the driver. A test says what
 //! each BAR maps to and how long the broker says the mapping is, so a mapping
 //! shorter than the memory behind it shows any write past its end, and a
 //! register mapping given back holds poison until the release (`seal`). A
-//! test's adapter model answers each register write as it is made (`hook`).
-//! The receive policy is the libc's own (`bringup`).
+//! the adapter model of the test answers each register write as it is made (`hook`).
+//! The receive policy is the libc (`bringup`).
 
 pub mod bringup;
 mod claim;

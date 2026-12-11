@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the open paths of the AHCI capsule and of the SD host capsule's eMMC
+//! What the open paths of the AHCI capsule and of the SD host capsule eMMC
 //! take from `nonos_libc`, on the host.
 //!
 //! Each broker call the driver makes is logged (`seen`) with the device as
-//! the test's model reads it at that instant (`watch`), so a test holds the
+//! the model of the test reads it at that instant (`watch`), so a test holds the
 //! driver to the order of `checks` and `released`: Bus Master on only once a
 //! reset has been seen to finish and the engines read stopped, and the
 //! release last, no DMA grant unmapped by hand before it. A grant is host
 //! memory, no interrupt is ever raised, and any call can be refused.
 //!
-//! The register accessors and DMA barriers are the real libc's, mounted
+//! The register accessors and DMA barriers are those of the real libc, mounted
 //! so the driver files under test reach a register through the code they
 //! ship with.
 

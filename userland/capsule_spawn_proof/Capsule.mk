@@ -1,7 +1,7 @@
 # spawn_proof: std::process on NONOS through MkProcSpawn. Started at boot
-# holding ProcessSpawn, it runs itself as a child with std's Command and checks
+# holding ProcessSpawn, it runs itself as a child with std Command and checks
 # argv, cwd, environment, piped stdin to end of input, piped stdout and the exit
-# code, then the refusals: a child past its parent's caps, a tampered image,
+# code, then the refusals: a child past the caps of its parent, a tampered image,
 # every endpoint pair live, and a child without ProcessSpawn at both spawn
 # calls. One PASS/FAIL serial line each.
 
@@ -20,19 +20,19 @@ CAPSULE_REPLY_ENDPOINT     := reply:4507:endpoint.spawn_proof.reply
 # parent; a fourth copy is busy.
 CAPSULE_INSTANCE_ENDPOINTS := service:4514:spawn_proof.1 reply:4515:endpoint.spawn_proof.1.reply \
                               service:4542:spawn_proof.2 reply:4543:endpoint.spawn_proof.2.reply
-# CoreExec | IPC | Memory | FileSystem = 0x59: the parent reads the child's
+# CoreExec | IPC | Memory | FileSystem = 0x59: the parent reads the child
 # four files from the store.
 CAPSULE_REQUIRED_CAPS      := 0x59
 # Debug (0x100) for the serial lines, ProcessSpawn (1 << 44) for the parent,
 # Network (0x4) for the socket checks, and Crypto (0x20), which the boot spawn
 # never grants: the parent asks it for a child to show a request past its own
 # caps is refused. EnrolDevRoot (1 << 27) and LocalSign (1 << 33): the parent
-# gives this boot's consent to run what the machine built, then starts a copy
+# gives the consent of this boot to run what the machine built, then starts a copy
 # of itself with no certificate, as cargo starts a build script. Dev only.
 CAPSULE_OPTIONAL_CAPS      := 0x100208000124
 CAPSULE_KERNEL_MIRROR      := src/userspace/capsule_spawn_proof
 # A development test: only a development seal enrolls it, and its files reach
-# only a development image's store (NONOS_STORE_DEV_ENTRIES).
+# the store of only a development image (NONOS_STORE_DEV_ENTRIES).
 CAPSULE_DEV_ONLY           := 1
 
 include nonos-mk/capsule.mk

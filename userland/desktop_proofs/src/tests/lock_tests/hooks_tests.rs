@@ -18,7 +18,7 @@
 //! the lock before anything else; the lock screen is painted alone; the
 //! chrome goes to the trusted band and holds the grab for it; Super+L locks
 //! and nothing locks without a passphrase; the lid locks when Settings says
-//! so; the record on disk is the keyring's blob and never the passphrase.
+//! so; the record on disk is the keyring blob and never the passphrase.
 
 use nonos_toolkit::theme::{from_theme, Theme, SCHEMES};
 
@@ -106,7 +106,7 @@ fn auto_lock_locks_only_with_a_passphrase_and_says_nothing_without() {
 }
 
 /// Unlocked, the curtain still shown leaves the trusted band before the
-/// desktop's chrome is painted, so the compositor moves an opaque twin
+/// the chrome of the desktop is painted, so the compositor moves an opaque twin
 /// (compositor state/twin.rs) and composes the screen once, for the chrome.
 #[test]
 fn the_curtain_leaves_the_trusted_band_before_the_chrome_is_painted() {

@@ -29,7 +29,7 @@ const ROW_H: u32 = 32;
 const FOOT_H: u32 = 20;
 pub(crate) const VISIBLE: usize = 8;
 
-/// The first row shown, keeping the keyboard's row in the window.
+/// The first row shown, keeping the row of the keyboard in the window.
 pub(crate) fn first_row(at: usize) -> usize {
     at.saturating_sub(VISIBLE - 1)
 }
@@ -40,7 +40,7 @@ pub(crate) fn panel_rect(w: u32, h: u32, rows: usize) -> Rect {
     Rect { x: w.saturating_sub(pw) / 2, y: h.saturating_sub(ph) / 2, w: pw, h: ph }
 }
 
-/// The `i`th row shown (0 is the window's first).
+/// The `i`th row shown (0 is the window first).
 pub(crate) fn row_rect(w: u32, h: u32, rows: usize, i: usize) -> Rect {
     let p = panel_rect(w, h, rows);
     let side = ui_font::px(20);

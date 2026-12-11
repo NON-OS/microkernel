@@ -31,7 +31,7 @@ pub mod bind;
 #[path = "../../../capsule_net_anon/src/link/versions.rs"]
 pub mod versions;
 
-// The two server names the link's ClientHello can carry.
+// The two server names the ClientHello of the link can carry.
 #[path = "../../../capsule_net_anon/src/link/sni.rs"]
 pub mod sni;
 

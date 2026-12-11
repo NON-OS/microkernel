@@ -50,8 +50,8 @@ pub fn places(out: Rect4, u: u32) -> Places {
 }
 
 /// The rows a tick of the locked clock changes on output `out`: from the
-/// time's top through the date and the field to `note_h` pixels below the
-/// note's top (its count down), clipped to the output.
+/// time top through the date and the field to `note_h` pixels below the
+/// note top (its count down), clipped to the output.
 pub fn tick_band(out: Rect4, u: u32, note_h: u32) -> Rect4 {
     let p = places(out, u);
     let end = out.1.saturating_add(out.3);
@@ -59,7 +59,7 @@ pub fn tick_band(out: Rect4, u: u32, note_h: u32) -> Rect4 {
     (out.0, p.time_y, out.2, bottom.saturating_sub(p.time_y))
 }
 
-/// One box over every output's tick band: what a clock tick shows while
+/// One box over the tick band of every output: what a clock tick shows while
 /// locked. With no output known the curtain is drawn over `whole`, and so is
 /// the band.
 pub fn tick_bounds(outputs: &[Rect4], whole: Rect4, u: u32, note_h: u32) -> Rect4 {
@@ -94,7 +94,7 @@ const BTN_W: u32 = 130;
 const BTN_H: u32 = 36;
 
 /// The passphrase prompt on the first output: its panel, field and two
-/// buttons (the step's own, then Not now or Cancel).
+/// buttons (the step, then Not now or Cancel).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct PromptPlaces {
     pub panel: Rect4,

@@ -1,7 +1,7 @@
 # dhcp_proofs
 
-Host-runnable proofs for `net.dhcp.client`'s request header decode. The crate includes
-the capsule's own `src/protocol/`, `src/server/parse_req.rs` (`parse` and
+Host-runnable proofs for `net.dhcp.client` request header decode. The crate includes
+the `src/protocol/` of the capsule, `src/server/parse_req.rs` (`parse` and
 `refused`) and `src/server/respond.rs` by `#[path]` and runs it over a stand-in
 `nonos_libc` (`net_proofs/shim`) that keeps each reply, so what is tested is
 the code that ships.
@@ -18,5 +18,5 @@ Run: `cd userland/dhcp_proofs && cargo test --release`. `nix flake check` runs i
 `proofs-dhcp_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.
 
-See [the network stack](../../docs/handbook/network/stack.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the network stack](../../docs/using/wifi-and-networking.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

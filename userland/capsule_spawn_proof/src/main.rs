@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! std::process on NONOS, end to end. Started at boot holding ProcessSpawn,
-//! the parent runs itself as a child through std's Command and checks every
+//! the parent runs itself as a child through the Command of std and checks every
 //! channel between them, then the refusals the kernel owes it. Each check is
 //! one PASS or FAIL line on the serial console.
 

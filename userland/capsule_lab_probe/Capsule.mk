@@ -1,5 +1,5 @@
-# lab_probe: a lab build's check of net.raw. Opens one raw socket, sends a
-# TCP SYN to a few ports of the lab's host, reads back what the lab card
+# lab_probe: a lab build check of net.raw. Opens one raw socket, sends a
+# TCP SYN to a few ports of the host of the lab, reads back what the lab card
 # heard, and says on the serial line which ports answered open or closed and
 # that nothing it captured came from outside the lab. Development images only.
 CAPSULE_SLUG             := lab-probe

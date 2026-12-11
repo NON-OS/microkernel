@@ -18,7 +18,7 @@
 //! given out here, an address request to the controller whose port it
 //! names or a claim on a virtual port (address.rs), a park from
 //! driver.usb_hub0 (park.rs), and anything else to the controller its
-//! slot, or the parked slot a claimant's stands for, is bound to.
+//! slot, or the parked slot the stands of a claimant for, is bound to.
 
 use super::address::address;
 use super::front::Front;
@@ -33,7 +33,7 @@ use crate::wire::{Request, E_PERM};
 use nonos_usb_virt::OP_PARK;
 
 /// `req` from client `pid`: past the status ops and Enable Slot, the slot
-/// it names first must be the client's (owners.rs).
+/// it names first must be the client (owners.rs).
 pub fn serve<H: Hc>(
     f: &mut Front<H>,
     pid: u32,

@@ -23,7 +23,7 @@ use crate::syscall::{
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct AttestStatus {
-    /// 0: no pass recorded. ZK_STARK: the loader checked the kernel's STARK
+    /// 0: no pass recorded. ZK_STARK: the loader checked the kernel STARK
     /// proof. ZK_PATH_ONLY: a development kernel, checked on its Merkle path
     /// alone, as is every capsule it starts.
     pub zk_verified: u8,
@@ -41,7 +41,7 @@ pub extern "C" fn mk_attest_status(out: *mut AttestStatus) -> i64 {
     call_raw(N_MK_ATTEST_STATUS, [out as u64, 0, 0, 0, 0, 0])
 }
 
-/// The roots, depths and epochs this machine's gates check against. Needs no
+/// The roots, depths and epochs the gates of this machine check against. Needs no
 /// capability: every value names the release, none the machine. `None` if the
 /// call failed or the record did not parse.
 pub fn mk_attest_policy() -> Option<AttestPolicy> {
@@ -55,14 +55,14 @@ pub fn mk_attest_policy() -> Option<AttestPolicy> {
 
 /// Errno the kernel returns when it will not attest: no TPM, or a capsule
 /// registry it could not complete. It is deliberately the same value for both,
-/// so a caller cannot probe the machine's state through the failure code.
+/// so a caller cannot probe the state of the machine through the failure code.
 pub const ATTEST_DOC_REFUSED: i64 = -1;
 
 /// Ask the machine for a signed statement of what it is running.
 ///
 /// The challenge is folded into the qualifying data the TPM signs, which is what
 /// stops a document being replayed: a verifier supplies its own and checks it
-/// comes back. Returns the encoded document's length, or a negative errno. On
+/// comes back. Returns the encoded document length, or a negative errno. On
 /// overflow the length is not returned, so a caller sizes generously and reads
 /// the length rather than probing upward to learn how much is running.
 pub fn mk_attest_doc(challenge: &[u8; 32], out: &mut [u8]) -> i64 {

@@ -46,7 +46,7 @@ pub struct BtHba {
     /// below 4 GiB.
     pub va: u64,
     pub dev: u64,
-    /// The adapter's own SCSI ID, never a target.
+    /// The SCSI ID of the adapter, never a target.
     pub host_id: u8,
     /// The adapter did not come back from a reset; nothing more is sent.
     pub dead: bool,
@@ -69,7 +69,7 @@ impl BtHba {
     }
 
     /// A request never completed: a hard reset drops it, and the adapter is
-    /// given its mailboxes again (its own SCSI ID is its configuration's and
+    /// given its mailboxes again (its own SCSI ID is its configuration and
     /// survives the reset). One that does not take them is given up on.
     fn recover(&mut self) {
         if adapter::start(&self.port, self.va, self.dev).is_err() {
@@ -81,7 +81,7 @@ impl BtHba {
 impl Hba for BtHba {
     fn buffer(&mut self) -> &mut [u8] {
         // SAFETY: the data buffer is DATA_BYTES of the grant after its first
-        // page, mapped for the driver's life; `&mut self` keeps it unique.
+        // page, mapped for the life of the driver; `&mut self` keeps it unique.
         unsafe {
             core::slice::from_raw_parts_mut((self.va as usize + DATA_OFF) as *mut u8, DATA_BYTES)
         }
@@ -127,7 +127,7 @@ impl Hba for BtHba {
             self.recover();
             return Err(Fault::Timeout);
         }
-        // The CCB and the incoming mailbox are the driver's once the
+        // The CCB and the incoming mailbox are the driver once the
         // completion code is seen.
         fence(Ordering::Acquire);
         let ccb = u32::from_le(self.get::<u32>(MBI_OFF));

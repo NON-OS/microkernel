@@ -13,7 +13,7 @@ bring-up progress; a hardened build grants no `Debug` and the driver
 still spawns. The driver reaches hardware only through `MkDeviceList`,
 `MkDeviceClaim`, `MkMmioMap`, and `MkDmaMap`; it polls and binds no interrupt,
 so the manifest holds no `Irq`. It holds no `Crypto` either: `CryptoRandom`,
-which draws the station address and a join's nonces and SAE secrets, is open
+which draws the station address and a join nonces and SAE secrets, is open
 to every capsule. The kernel validates
 the signed manifest, routes IPC, brokers grants, and revokes every grant on
 capsule exit.

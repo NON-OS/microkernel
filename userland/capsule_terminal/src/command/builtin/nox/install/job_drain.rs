@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The drain side of an install job: the loaded capsule's stdout into the window, a read a slice.
+//! The drain side of an install job: the stdout of the loaded capsule into the window, a read a slice.
 
 use nonos_libc::{mk_pid_alive, mk_proc_output, mk_time_millis, mk_yield};
 

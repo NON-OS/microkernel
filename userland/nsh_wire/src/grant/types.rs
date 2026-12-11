@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A role grant, `nsh-grant/1` (docs/nsh/nsh-v1-roles.md). A base grant
-//! names a user's role for a while; an escalation grant names more, for at
+//! names the role of a user for a while; an escalation grant names more, for at
 //! most an hour, under a base grant, and may carry approvals from others.
 
 use crate::keys::{HybridSig, DIGEST_LEN, KEY_ID_LEN};
@@ -35,10 +35,10 @@ pub enum GrantKind {
 pub struct Grant<'a> {
     pub kind: GrantKind,
     pub grant_id: &'a [u8; GRANT_ID_LEN],
-    /// All zeros for a base grant; the base grant's id for an escalation.
+    /// All zeros for a base grant; the id of the base grant for an escalation.
     pub parent_id: &'a [u8; GRANT_ID_LEN],
     pub fleet_id: &'a [u8; 16],
-    /// SHA-512 of the user's hybrid public key.
+    /// SHA-512 of the hybrid public key of the user.
     pub subject: &'a [u8; DIGEST_LEN],
     pub user: &'a [u8],
     pub role: &'a [u8],
@@ -49,7 +49,7 @@ pub struct Grant<'a> {
     pub sig: HybridSig<'a>,
     /// The bytes the issuer signed.
     pub signed: &'a [u8],
-    /// The signed bytes and the issuer's signature: what the grant's hash
+    /// The signed bytes and the signature of the issuer: what the grant hash
     /// covers. Approvals are left out, since the issuer did not sign them.
     pub issued: &'a [u8],
     /// The approvals, read with `approvals()`.

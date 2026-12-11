@@ -22,7 +22,7 @@ use super::binding::{WindowBinding, BUFFERS};
 use super::buffers::{open_buffers, release_buffers};
 use super::submit_scene::{submit_scene, APP_LAYER_Z};
 
-/// New buffers at `placement`'s size. `paint` draws the first whole before
+/// New buffers at `placement` size. `paint` draws the first whole before
 /// the layer is submitted with it, so the window is never shown half
 /// drawn; the old buffers go once the compositor has the new.
 pub fn reopen_surface(

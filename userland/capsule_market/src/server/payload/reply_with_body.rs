@@ -21,7 +21,7 @@ use crate::protocol::{
 };
 
 /// Send the header, a zero status and the `body_len` bytes body_slot gave.
-/// Nothing is sent when those do not fit `tx` or their length the wire's u32:
+/// Nothing is sent when those do not fit `tx` or their length the u32 of the wire:
 /// the kernel is never handed a length past the buffer.
 pub(crate) fn reply_with_body(tx: &mut [u8], req: &Request, body_len: usize) {
     if let Some(frame) = framed(tx, req, body_len) {

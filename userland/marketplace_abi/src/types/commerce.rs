@@ -22,7 +22,7 @@ extern crate alloc;
 
 use alloc::vec::Vec;
 
-/// How a purchase settles. Private funding is the wallet's choice, not this.
+/// How a purchase settles. Private funding is the choice of the wallet, not this.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 #[repr(u8)]
 pub enum SettleMode {

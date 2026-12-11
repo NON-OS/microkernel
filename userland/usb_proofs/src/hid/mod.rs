@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver's report decoders and the per-interface state they feed,
+//! The report of the driver decoders and the per-interface state they feed,
 //! under the path its own files name them by, `crate::hid`. The posts land
-//! in the libc shim's list; only the layout policy, which asks the policy
+//! in the list of the libc shim; only the layout policy, which asks the policy
 //! store over IPC, is replaced, by `active` here.
 
 pub mod active;

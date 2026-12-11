@@ -22,8 +22,8 @@ use alloc::vec::Vec;
 
 /// One shared secret per hop.
 ///
-/// Each hop's secret is the node's key put through this packet's ephemeral
-/// scalar and then through every preceding hop's blinding factor. That chain
+/// The secret of each hop is the key of the node put through this packet ephemeral
+/// scalar and then through every preceding the blinding factor of the hop. That chain
 /// is what lets hop n derive its own key from the single group element in the
 /// header while learning nothing about the hops after it.
 pub fn derive_hop_keys(

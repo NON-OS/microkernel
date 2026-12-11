@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a family socket can do now, in poll's bits, as Linux's tcp_poll,
+//! What a family socket can do now, in the bits of the poll, as the tcp_poll of Linux,
 //! udp_poll and unix_poll report it, read off the table alone (cell.rs asks
 //! it of the one table).
 
@@ -51,7 +51,7 @@ fn of(s: &Sock, room: bool) -> u16 {
     if s.connecting {
         return err;
     }
-    /* Never connected, refused, or reset: Linux's TCP_CLOSE. */
+    /* Never connected, refused, or reset: The TCP_CLOSE of Linux. */
     if !s.connected || s.broken {
         let rd = if s.connected { POLLIN | POLLRDHUP } else { 0 };
         return err | rd | POLLOUT | POLLHUP;

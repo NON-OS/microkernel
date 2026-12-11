@@ -33,7 +33,7 @@ pub struct Header {
     pub data: usize,
 }
 
-/// `b` holds at least the header; `len` is the whole pack's length.
+/// `b` holds at least the header; `len` is the length of the whole pack.
 pub fn header(b: &[u8], len: usize) -> Result<Header, Refused> {
     if b.len() < HEADER_LEN || u16_at(b, 10) != 0 {
         return Err(Refused::Magic);

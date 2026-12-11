@@ -22,7 +22,7 @@ use crate::state::{raise_rule, scene_raise, Context};
 
 const WM_SERVICE: &[u8] = b"wm";
 
-/// The window manager's pid now, looked up on every request so a restarted
+/// The pid of the window manager now, looked up on every request so a restarted
 /// window manager is recognised at once.
 pub(super) fn wm_pid() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
@@ -44,7 +44,7 @@ pub fn handle(
         return respond::status(sender_pid, req, E_INVAL, tx);
     };
     // The window manager sends this whenever a window is focused or raised in
-    // its stack, so the target's layer goes on top of its band here too and
+    // its stack, so the layer of the target goes on top of its band here too and
     // the two orders stay one order. Only where the raised layer was covered
     // by a layer it rose over can show anything new, and that is what
     // raise_by_pid hands back to repaint (state/scene_raise.rs).

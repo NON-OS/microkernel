@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! `qwen`'s pure parts, compiled from the terminal's own sources: the line
+//! `qwen` pure parts, compiled from the sources of the terminal: the line
 //! as typed, the tier allowlist, the window and fetch requests, and what Tab
 //! offers.
 
@@ -38,8 +38,8 @@ pub mod need;
 pub mod space;
 
 /*
- * The kernel's allowlist, the one a request is checked against before
- * anything is spawned, so the tests hold the terminal's words to it.
+ * The allowlist of the kernel, the one a request is checked against before
+ * anything is spawned, so the tests hold the words of the terminal to it.
  */
 #[cfg(test)]
 #[path = "../../../src/userspace/capsule_linux/terminal/tier.rs"]

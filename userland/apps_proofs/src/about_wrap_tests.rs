@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! About's prose broken by the toolkit's `wrap_hard` where its private
+//! About prose broken by the toolkit `wrap_hard` where its private
 //! `prose_wrap::split` broke it. Below the widest glyph the old byte-wise
-//! fallback kept a space as a line of its own, which `wrap_hard` drops; About's
+//! fallback kept a space as a line of its own, which `wrap_hard` drops; About
 //! window floor keeps its prose far wider than that.
 
 use nonos_toolkit::widgets::text::{width, wrap_hard};

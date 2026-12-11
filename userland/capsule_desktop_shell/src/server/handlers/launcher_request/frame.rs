@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The focus frame a window's process is sent, and a service's pid.
+//! The focus frame the process of a window is sent, and the pid of a service.
 
 use nonos_libc::mk_service_lookup;
 

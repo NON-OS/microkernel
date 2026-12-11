@@ -1,4 +1,4 @@
-"""CPython's test suite on NONOS, one test module at a time, in this process.
+"""The test suite of CPython on NONOS, one test module at a time, in this process.
 
     cpython /usr/lib/nonos_regrtest.py [resume] [-u RESOURCES]
 
@@ -7,7 +7,7 @@ entries and Lib/test is some 1700 files, and the tests read data beside
 their modules, which a zip on sys.path does not give them. So the first run
 in a boot unpacks it to /tmp/p and runs the tests from there.
 
-regrtest's own runner spawns a worker process per test or, with
+the runner of regrtest spawns a worker process per test or, with
 --single-process, runs every test in one process and loses the whole run to
 the first test that ends the interpreter. NONOS has no fork and no exec, so
 this drives regrtest one module per call instead, recording in
@@ -19,7 +19,7 @@ with state r (that module is running) or n (the batch ended cleanly and
 <index> is next). While a module runs, a thread stamps BEAT with the time
 every BEAT_SECONDS. `resume` after a run that ended reports an r and goes on
 after it: as HUNG when the stamp is fresh, so the interpreter was alive
-until the driving script's Ctrl+C ended it, and as CRASH when the stamp is
+until the driving script Ctrl+C ended it, and as CRASH when the stamp is
 older, so the interpreter ended by itself, about when the stamp says. Both
 count as crash. A batch stops starting modules after BATCH_SECONDS and
 exits, so the Terminal running it comes back. Each module prints
@@ -33,7 +33,7 @@ and the last line is
 
     SUMMARY modules <n> pass <p> fail <f> skip <s> crash <c> other <o>
 
-A module that hangs stops the run: regrtest's --timeout ends it from a
+A module that hangs stops the run: regrtest --timeout ends it from a
 watchdog thread, and a thread on NONOS cannot yet end the process it is in
 (the kernel has no group exit yet). Such a module
 goes in NONOS_SKIP below, with its reason, once a boot has shown it hangs."""
@@ -43,14 +43,14 @@ import sys
 import time
 
 TESTS_ZIP = "/usr/lib/python%d%d-tests.zip" % sys.version_info[:2]
-UNPACKED = "/tmp/p"   # also named by build.sh's nonos-regrtest.pth
+UNPACKED = "/tmp/p"   # also named by build.sh nonos-regrtest.pth
 AT = "/tmp/regrtest.at"
 DONE = "/tmp/regrtest.done"
 BATCH_SECONDS = 240
 BEAT = "/tmp/regrtest.beat"
 BEAT_SECONDS = 10
-# A module still running this long has every thread's stack written to the
-# Terminal under "Timeout (0:03:00)!" (faulthandler's watchdog, which only
+# A module still running this long has the stack of every thread written to the
+# Terminal under "Timeout (0:03:00)!" (the watchdog of the faulthandler, which only
 # writes: it cannot end the process on NONOS), so a module the round ends
 # as HUNG shows where it waits.
 HANG_DUMP_SECONDS = 180
@@ -59,7 +59,7 @@ HANG_DUMP_SECONDS = 180
 # only a module that cannot finish at all on NONOS goes here.
 NONOS_SKIP = {}
 
-# regrtest's exit codes (Lib/test/libregrtest/utils.py).
+# the exit codes of regrtest (Lib/test/libregrtest/utils.py).
 CODES = {0: "PASS", 2: "FAIL", 3: "ENV_CHANGED", 4: "NO_TESTS", 130: "INTERRUPTED"}
 COUNTED = ("pass", "fail", "skip", "crash", "other")
 
@@ -126,12 +126,12 @@ def run_one(name, use):
     import threading
     from test.libregrtest.main import main
     # -q keeps a passing module to its result line; -W prints a failing
-    # module's whole output, the tracebacks the failure counts rest on.
+    # the whole output of the module, the tracebacks the failure counts rest on.
     argv = ["nonos_regrtest", "--single-process", "--no-randomize", "-q", "-W"]
     if use:
         argv += ["-u", use]
     sys.argv = argv + [name]
-    # regrtest's setup saves the process's hooks as the originals and puts
+    # the setup of regrtest saves the process hooks as the originals and puts
     # its own in their place, once per process as it expects to run. Called
     # again, it would save its own hook as the original and call itself
     # until the recursion limit: put the real ones back after each module.
@@ -144,7 +144,7 @@ def run_one(name, use):
         return e.code if isinstance(e.code, int) else 1
     except Exception:
         # regrtest itself failed around the module (its setup, say): that
-        # module's result, not the end of the run.
+        # the result of the module, not the end of the run.
         import traceback
         last = traceback.format_exc().strip().splitlines()[-1]
         print(f"  regrtest raised: {last}", flush=True)

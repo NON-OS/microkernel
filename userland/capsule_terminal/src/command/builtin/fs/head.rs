@@ -30,7 +30,7 @@ mod head_args;
 
 pub(super) use head_args::ends_args;
 
-/// "==> name <==" over each file's lines when there is more than one.
+/// "==> name <==" over the lines of each file when there is more than one.
 pub(super) fn header(out: &mut Output<'_>, file: &[u8], first: bool) {
     if !first {
         out.writeln(b"");

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! dup3's, epoll_create1's and memfd_create's flags; epoll's rules, apart
+//! dup3, epoll_create1 and memfd_create flags; the rules of the epoll, apart
 //! from any descriptor; the span a punched hole zeroes; the mounts a hard
-//! link may not cross; the lock table's splitting and ceiling; the record
+//! link may not cross; the lock table splitting and ceiling; the record
 //! /proc keeps of each image; and the strings and paths read out of a
 //! guest, with the errno each refusal is.
 
@@ -46,7 +46,7 @@ pub mod shm_rule;
 pub mod shared_maps;
 pub mod store;
 
-/* `..` meeting a walk's root, which the capsule logs (file/clamp.rs) and
+/* `..` meeting the root of a walk, which the capsule logs (file/clamp.rs) and
  * the walk tests and fuzz target count instead. */
 pub mod clamp {
     use core::sync::atomic::{AtomicU32, Ordering};
@@ -59,7 +59,7 @@ pub mod clamp {
 /* The path walk as it ships, with the link lookup handed in (walk_core.rs). */
 pub mod walk;
 
-/* The family a pack's name is in (pack/paths.rs), where the capsule keeps it. */
+/* The family the name of a pack is in (pack/paths.rs), where the capsule keeps it. */
 pub use crate::family;
 pub use crate::resolve::{key, visible};
 pub use store::{read as store_read, write as store_write};

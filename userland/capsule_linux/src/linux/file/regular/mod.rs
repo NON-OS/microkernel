@@ -18,7 +18,7 @@
  * Opening a regular file, and creating one that is not there yet.
  *
  * A write-only or truncating open needs no stream from the store: nothing
- * will be read from what is there. A write goes to the family's copy of
+ * will be read from what is there. A write goes to the copy of the family of
  * the file (held/cache/), which is taken when the first write needs it.
  */
 

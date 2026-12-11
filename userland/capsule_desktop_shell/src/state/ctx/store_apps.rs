@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule store's apps as the shell knows them: the installer's list,
+//! The apps of the capsule store as the shell knows them: the list of the installer,
 //! the packages in /pkgs, the windows it launched, and the launch loading.
 
 pub struct StoreApps {
@@ -34,7 +34,7 @@ pub struct StoreApps {
     /// entry is dropped once its pid stops accepting control frames.
     pub installed_pids: alloc::collections::BTreeMap<alloc::vec::Vec<u8>, u32>,
     /// The Launchpad launch the installer is still loading, followed on the
-    /// shell's turns (`server/handlers/installed_launch_poll.rs`).
+    /// the turns of shell (`server/handlers/installed_launch_poll.rs`).
     pub launch: Option<crate::state::launch::Launch>,
     /// The launch list a Terminal was last answered (`launch_list.rs`).
     pub launch_list: super::launch_list::LaunchList,

@@ -19,7 +19,7 @@ use crate::sphinx::constants::{STREAM_CIPHER_KEY_SIZE, STREAM_CIPHER_OUTPUT_LENG
 use alloc::vec;
 use alloc::vec::Vec;
 
-/// One hop's pseudorandom bytes. The IV is all zeros: every hop uses a key
+/// The pseudorandom bytes of one hop. The IV is all zeros: every hop uses a key
 /// derived from its own shared secret, so the keystream never repeats across
 /// hops and a counter here would buy nothing.
 pub(super) fn pseudorandom_bytes(key: &[u8; STREAM_CIPHER_KEY_SIZE]) -> Vec<u8> {

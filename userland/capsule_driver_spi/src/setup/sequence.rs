@@ -30,7 +30,7 @@ pub struct Host {
     pub _claim: Claim,
     pub regs: Mmio,
     pub device: u16,
-    /// The claim's device id with bit 63 set: the key the firmware's record
+    /// The device of the claim id with bit 63 set: the key the firmware record
     /// and driver.gpio0 name this host by.
     pub key: u64,
 }

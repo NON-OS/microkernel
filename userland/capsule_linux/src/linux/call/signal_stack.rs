@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `sigaltstack`: the calling thread's alternate signal stack, where a
+//! `sigaltstack`: the alternate signal stack of the calling thread, where a
 //! handler asking for SA_ONSTACK runs. The call itself is in
 //! `guest::sigalt`, written over guest memory so the host proofs run it.
 

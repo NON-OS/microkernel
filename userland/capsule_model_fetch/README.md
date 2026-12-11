@@ -7,7 +7,7 @@ TIER...` and `qwen tiers` in the Terminal. It checks the signed model
 catalogue built into it, downloads the files of the Qwen tiers a person names
 over HTTPS, and feeds each file to the kernel, which seals it into the data
 volume and links it only when its SHA-256 is the pinned digest. `qwen tiers`
-prints each tier's size, the memory it needs, and how much the volume holds.
+prints the size of each tier, the memory it needs, and how much the volume holds.
 
 ```text
 Terminal: qwen get TIER -> MkToolRun("tool.model-fetch") -> verified spawn
@@ -42,11 +42,11 @@ refused otherwise (no mirror served it), 2 usage or unknown tier, 3 no signed
 catalogue, 4 the chosen network is not running, 5 no data volume, no NONOS disk
 at all (ENODEV), 6 volume locked (EACCES), 7 bytes not the pin or the name taken
 (EBADMSG, EEXIST), 8 no room (ENOSPC; on a live session, whose volume is in
-memory, that memory filling), 9 another download holds the volume's stream
+memory, that memory filling), 9 another download holds the volume stream
 (EBUSY), 10 a file name too long for the volume to keep, 11 the tier needs more
 memory than the machine has in all, 12 the volume could not be reached (EIO,
 EAGAIN), which a retry may get past, 13 too little free memory to hold a live
-session's volume at all (ENOMEM). With several tiers, the first refusal's.
+the volume of the session at all (ENOMEM). With several tiers, the first refusal.
 
 ## Microkernel contract
 
@@ -69,7 +69,7 @@ pinned digests. It also uses `MkArgs`, `MkServiceLookup`, `MkIpcCall`,
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS = 0x40000003D`, also declared in `src/caps.rs` (checked
-by `scripts/check_declared_caps.py` before signing) and the kernel's `spawn.rs`.
+by `scripts/check_declared_caps.py` before signing) and the kernel `spawn.rs`.
 
 | Bit | Capability | Used for |
 |---|---|---|
@@ -88,7 +88,7 @@ the serial log through it. A line the inbox cannot take within 5 s is dropped.
 
 ## Network route
 
-`Route::chosen()`, from `nonos_route_link`, reads the system's default network
+`Route::chosen()`, from `nonos_route_link`, reads the system default network
 (`Field::NetworkRoute`, set at setup and in Settings) and looks up `net.socks5`
 and `net.anon`, once per run (`src/get/run.rs`). `pick` in
 `nonos_route_link/src/pick.rs` decides; model_fetch_proofs and route_link_proofs
@@ -111,9 +111,9 @@ its first AT bytes are skipped. Up to 5 redirects, to `https://` only.
 `userland/capsule_linux/src/linux/file/models/pinned*.rs` and signs it with the
 marketplace operator Ed25519 seed. Without the seed it is empty, and the
 capsule says so and exits 3. Layout: `NXQWEN01`, serial, mirror base, tiers
-(word, memory, files: name, length, SHA-256, URLs), 64-byte signature. A file's
+(word, memory, files: name, length, SHA-256, URLs), 64-byte signature. A file
 URLs are `NONOS_MODEL_MIRROR/TIER/FILE` when the build set it, then Hugging
-Face (the Qwen team's repository, or ggml-org's for Qwen3.5 and Qwen3.6), both by the name its publisher gives the file. `catalogue/check.rs` verifies the signature under
+Face (the Qwen team repository, or ggml-org for Qwen3.5 and Qwen3.6), both by the name its publisher gives the file. `catalogue/check.rs` verifies the signature under
 `.keys/marketplace_operator_ed25519.pub`, parses strictly, and `catalogue/admit.rs`
 requires each file to be a name the data volume can keep and to equal a
 compiled-in pin (`src/pins`, the same tables by `#[path]`) in tier, length and
@@ -131,8 +131,8 @@ published names (`tools/nonos_qwen_tier/upstream.py`).
 
 ## Failure model
 
-Before a tier's first byte, its memory need from the signed catalogue is
-held to the machine's total memory (`MkProcStat`): a tier that needs more
+Before the first byte of a tier, its memory need from the signed catalogue is
+held to the total memory of the machine (`MkProcStat`): a tier that needs more
 is refused in one sentence naming both, and nothing of it is downloaded
 (`src/get/memory_need.rs`). Memory the kernel will not report refuses
 nothing; qwenchat checks again against free memory before it loads.
@@ -152,18 +152,17 @@ last byte fed; after a reboot, from the last mark (at most 64 MiB lost).
 ## Verification
 
 `userland/model_fetch_proofs` reads a catalogue written by
-`tools/nonos-qwen-tier.py` under a test key with the capsule's own
-`parse.rs`, `read.rs`, `types.rs` and pins. It checks the signature (and its
+`tools/nonos-qwen-tier.py` under a test key with the `parse.rs` of the capsule, `read.rs`, `types.rs` and pins. It checks the signature (and its
 failure after one flipped byte), serial, base and 17 tiers, entries equal to
 the pins in order, the NONOS URL before Hugging Face, and that a body one byte
 short does not parse, that `admit.rs` takes that catalogue and refuses one
 naming a file the volume cannot keep, and the memory check on the
-catalogue's own numbers. It holds `nonos_route_link`'s `pick.rs` for every answer the policy store
+the numbers of the catalogue. It holds `nonos_route_link` `pick.rs` for every answer the policy store
 could give, and the store install of a Qwen tier in its pure parts: the
-listing as the kernel names it, the personality's tier tables and
-`model_dep.rs`, `exit.rs`, and the store's sentences. It does not cover
+listing as the kernel names it, the tier tables of the personality and
+`model_dep.rs`, `exit.rs`, and the sentences of the store. It does not cover
 `check.rs`, the network code or the kernel feed path. Run it, and the
-writer's own tests, from the repository root:
+the tests of writer, from the repository root:
 
 ```text
 (cd userland/model_fetch_proofs && RUSTFLAGS= cargo test --release)

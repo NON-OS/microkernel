@@ -13,7 +13,7 @@ into `nonos_libc` through a shim (`libc_shim/`) that records them.
  only a lost claim ends the interrupt ladder (`discover_tests`);
 - a chip whose MAC clock never comes up gives back every grant and the claim
  (`grants_tests`);
-- the firmware image's split into LMAC, UMAC and paged sections and their
+- the firmware image split into LMAC, UMAC and paged sections and their
  device addresses (`dram_map_tests`);
 - the legacy FH firmware load writes the documented register sequence
  (`iwlwifi_tests`);
@@ -23,7 +23,7 @@ into `nonos_libc` through a shim (`libc_shim/`) that records them.
  against `gen3_model` with the bundled image (`gen3_parse_tests`,
  `gen3_layout_tests`, `gen3_image_tests`, `prph_scratch_tests`,
  `gen3_boot_tests`, `gen3_radio_tests`, `gen3_tests`);
-- every join command's bytes and the transmit command and response
+- every join command bytes and the transmit command and response
  (`station_cmd_tests`, `tx_path_tests`);
 - WPA2 and WPA3-SAE joins with data both ways against a scripted access point,
  their refusals, rekeys and teardown (`join_tests`, `serve_tests`,
@@ -36,8 +36,7 @@ into `nonos_libc` through a shim (`libc_shim/`) that records them.
 - the answer to a request whose header the driver refuses
  (`request_refusal_tests`).
 
-The layouts the join commands encode were also compiled against Linux v6.12's
-own headers with gcc:, 133
+The layouts the join commands encode were also compiled against Linux the headers of v6.12 with gcc:, 133
 sizes and offsets, all matching.
 
 ## What it does not prove

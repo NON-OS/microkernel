@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! MkAcpiFunctionOf: the PCI function behind a broker device id, asked as
-//! the capsule's own look (mode 0) or for a driver as the device's holder
+//! the capsule look (mode 0) or for a driver as the device holder
 //! (mode 1), which the kernel answers only if that pid holds the claim.
 
 use super::acpi::{ok, tag4, Errno};
@@ -25,7 +25,7 @@ const FUNCTION_OF: i64 = tag4(b"MAFO");
 
 #[derive(Clone, Copy)]
 pub enum Asker {
-    /// The capsule's own look, for reading a device's state.
+    /// The look of the capsule, for reading the state of a device.
     Capsule,
     /// A driver asking to move its device.
     Holder(u32),

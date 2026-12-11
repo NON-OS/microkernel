@@ -20,7 +20,7 @@ or that its length is valid.
   (`src/browser/image/data_uri.rs`).
 - `capsule_terminal` encodes the credential in an `Authorization: Basic`
   header with `encode` (`src/command/builtin/nox/pull/auth.rs`).
-- `image_paint_proofs` depends on it because it compiles the browser's image
+- `image_paint_proofs` depends on it because it compiles the browser image
   sources.
 
 ## Tests

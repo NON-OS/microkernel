@@ -17,7 +17,7 @@
 /*
  * `symlinkat` and `linkat`; the plain forms are these at AT_FDCWD.
  *
- * A symbolic link joins the family's link table, where the image's own links
+ * A symbolic link joins the link table of the family, where the links of the image
  * are, and only where the guest may write. A hard link is the same bytes
  * under a second name, copied: the store has no inodes to share, and a copy
  * keeps what programs rely on, that removing the old name leaves the new.

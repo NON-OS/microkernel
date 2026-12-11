@@ -1,6 +1,6 @@
 # nonos_aes
 
-`nonos_aes` is the system's AES: AES-128 and AES-256, counter modes,
+`nonos_aes` is the AES of the system: AES-128 and AES-256, counter modes,
 AES-128-CMAC, and the AES-128 inverse cipher. `no_std`, no dependencies. Its
 callers are the onion transport, the Wi-Fi core and the Bluetooth Security
 Manager, which share it rather than each carrying a copy.
@@ -28,18 +28,18 @@ x^254 with masked shift-and-add multiplies, then put through the FIPS 197
 affine map (`src/sub_byte.rs`). The inverse S-box reuses it:
 S^-1(y) = A^-1(S(A^-1(y))) for the affine map A (`src/inv_sub_byte.rs`), and
 InvMixColumns is a pass of `xtime` before MixColumns (`src/inv_steps.rs`).
-CMAC's subkey doubling masks its constant in. The goal is no table index or
+The subkey doubling masks of CMAC its constant in. The goal is no table index or
 branch on key or state bytes.
 
 ## What it does not do
 
 No AES-192, no AES-256 inverse cipher, no authenticated encryption mode. It
-does not track nonces: reusing a key and counter is the caller's mistake to
+does not track nonces: reusing a key and counter is the mistake of the caller to
 avoid.
 
 ## Users
 
-- `capsule_net_anon` uses `Ctr128Be` for each hop's forward and backward
+- `capsule_net_anon` uses `Ctr128Be` for each hop forward and backward
   keystream (`src/circuit/hop.rs`).
 - `anon_ntor_proofs` re-exports it through its crypto shim.
 - `nonos_wifi_core` uses `Aes128` for CCMP and key unwrap, `Aes256` for
@@ -55,5 +55,5 @@ No tests in the crate. `aes_proofs` checks it against FIPS 197, its CTR
 modes against SP 800-38A and its CMAC against RFC 4493, and compiles `sub_byte.rs` and `xtime.rs` by
 `#[path]` to compare the S-box with a table. `nix flake check` runs that as
 `proofs-aes_proofs`. There are no Kani proofs. The relay cell encryption that uses it is described
-in [How the Nym and Tor transports are built](../../docs/security/anonymity-transports.md). The kernel's own AES is a
-separate implementation, in [Kernel crypto](../../docs/handbook/kernel/crypto.md).
+in [How the Nym and Tor transports are built](../../docs/security/anonymity-transports.md). The AES of the kernel is a
+separate implementation, in [Kernel crypto](../../docs/internals/crypto.md).

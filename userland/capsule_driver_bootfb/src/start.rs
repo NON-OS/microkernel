@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How bootfb's start ends when it does not serve: the reason it gives
+//! How the start of the bootfb ends when it does not serve: the reason it gives
 //! the shared bring-up, and the one line and exit when a GPU driver already
 //! has the scanout.
 

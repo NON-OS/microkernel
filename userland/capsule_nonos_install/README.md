@@ -8,7 +8,7 @@ receipt) and stops on the first step that refuses. The program is x86_64 assembl
 
 No kernel profile turns on `nonos-capsule-nonos-install`: the capsule is built, signed and
 enrolled, but no image carries it. The disk installers that ship are `capsule_install` and
-`install-cli`, described in [docs/handbook/apps/installer.md](../../docs/handbook/apps/installer.md).
+`install-cli`, described in [docs/install/install-to-disk.md](../../docs/install/install-to-disk.md).
 
 ## Role
 
@@ -48,7 +48,7 @@ calls: IO gates no syscall, and no step writes the store yet.
   `reply:4957:endpoint.app.nonos_install.reply`, slug `nonos-install`.
 - Output only: console writes via `SYS_STDOUT`, falling back to `SYS_DEBUG` when the console
   write is refused (`src/asm/console.S`). It reads no input.
-- Syscall tags are defined in `src/asm/tags.S` and mirror the kernel's numbers.
+- Syscall tags are defined in `src/asm/tags.S` and mirror the numbers of the kernel.
 - File reads use the ramfs wire protocol in `fs_locate.S`, `fs_open.S` and `fs_read.S`.
 
 ## State and privacy

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every Realtek card reader in the broker's list is named in the log; the
+//! Every Realtek card reader in the list of the broker is named in the log; the
 //! first one this driver has a bring-up for is the one it takes.
 
 use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};

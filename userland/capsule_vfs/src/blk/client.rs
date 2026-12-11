@@ -16,8 +16,8 @@
 
 //! Reads of the package store, through the kernel.
 //!
-//! The kernel's block layer picks the disk NONOS is kept on, NVMe, SATA or
-//! virtio-blk, and the store's writes already went there. Its reads went to
+//! The block layer of the kernel picks the disk NONOS is kept on, NVMe, SATA or
+//! virtio-blk, and the store writes already went there. Its reads went to
 //! the virtio-blk driver by name, so on any other disk the store could not be
 //! loaded. Reading through the kernel as well keeps both halves on one disk.
 
@@ -32,7 +32,7 @@ const ENOSYS: i64 = -38;
 const ETIMEDOUT: i64 = -110;
 
 /// How far the store may reach, in sectors: to the disk plan, below which the
-/// kernel keeps the store's window. A smaller disk refuses the read past its
+/// kernel keeps the window of the store. A smaller disk refuses the read past its
 /// end by itself.
 pub fn capacity() -> Result<u64, BlkError> {
     Ok(STORE_END_LBA)
@@ -47,7 +47,7 @@ pub fn read_blocks(lba: u64, out: &mut [u8]) -> Result<(), BlkError> {
         n if n == out.len() as i64 => Ok(()),
         /*
          * No NONOS disk behind any driver, a kernel without the call, or a
-         * vfs without the store's authority: there is no store to read.
+         * vfs without the authority of the store: there is no store to read.
          */
         EPERM | ENODEV | ENOSYS => Err(BlkError::NoService),
         ETIMEDOUT => Err(BlkError::Transport(n)),
@@ -56,7 +56,7 @@ pub fn read_blocks(lba: u64, out: &mut [u8]) -> Result<(), BlkError> {
     }
 }
 
-/// `out.len()` bytes from `lba` on, in as many requests as the kernel's cap
+/// `out.len()` bytes from `lba` on, in as many requests as the kernel cap
 /// on one takes. The table of a store with more than 255 entries is longer
 /// than one request, and read whole it was refused before a byte was read.
 pub fn read_span(lba: u64, out: &mut [u8]) -> Result<(), BlkError> {

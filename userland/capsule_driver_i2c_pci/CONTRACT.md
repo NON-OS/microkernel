@@ -21,7 +21,7 @@ client reaches only the devices setup put in reach: `OP_TRANSFER` and `OP_PROBE`
 to any other address are refused with `E_INVAL` before the bus
 (`src/transaction/types/reach.rs`). With nothing declared, nothing is in reach.
 
-A device that returned its HID descriptor to setup's own probe is alone in
+A device that returned its HID descriptor to the probe of the setup is alone in
 reach. A bind made before any did, while the pad may still be asleep, keeps in
 reach each touchpad declared on the bound controller or on none, and the one
 device the read-only sweep found for a declaration with no address; an address
@@ -50,7 +50,7 @@ DMA engine stays in reset (`src/init/lpss_init.rs`).
 The capsule stores no touch events, gestures, sensor readings, device names, HID
 reports, or ACPI tables. A request, its reply and the bytes a transfer read are
 wiped once the reply is sent (`src/protocol/wipe.rs`). Runtime state is limited
-to grant ids, PCI identity, controller clock metadata, the bound touchpad's
+to grant ids, PCI identity, controller clock metadata, the bound touchpad
 address and declaration facts, the reach and the count of `OP_ACPI_HID` asks,
 and side-effect-free register snapshots.
 

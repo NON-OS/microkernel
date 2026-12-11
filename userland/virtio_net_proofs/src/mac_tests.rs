@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// A modern virtio-net's MAC comes out of its device configuration region,
+// The MAC of a modern virtio-net comes out of its device configuration region,
 // which the device sizes. These run the shipping read against regions in
 // host memory: the common configuration (for the config generation) and a
 // device region of a chosen length.

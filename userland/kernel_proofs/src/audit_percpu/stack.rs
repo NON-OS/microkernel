@@ -16,18 +16,18 @@
 
 //! A ring is never built on the stack of the CPU that records into it.
 //!
-//! The kernel records each syscall from the caller's 32 KiB kernel stack, and
+//! The kernel records each syscall from the 32 KiB kernel stack of the caller, and
 //! those stacks sit next to each other with no guard page between them. A ring
-//! of the kernel's records is 22 KiB: built on that stack and then moved to
-//! the heap, a CPU's first record ran off the bottom of the stack it was on
-//! and over the top of the next process's, where that process's saved return
-//! addresses are. So a CPU's first record, and a
+//! of the records of the kernel is 22 KiB: built on that stack and then moved to
+//! the heap, the first record of a CPU ran off the bottom of the stack it was on
+//! and over the top of those of the next process, where that process saved return
+//! addresses are. So the first record of a CPU, and a
 //! clear, must take stack that does not grow with the ring.
 //!
 //! Each case runs in a child of this test binary, on a thread whose stack is a
-//! kernel stack's size, holding records far larger than a kernel record, so a
+//! the size of kernel stack, holding records far larger than a kernel record, so a
 //! ring built on that stack overflows it whatever the optimiser copies. The
-//! host's guard page then ends the child, and the parent says so, instead of
+//! the guard page of host then ends the child, and the parent says so, instead of
 //! the whole test binary aborting.
 
 use std::process::Command;
@@ -35,7 +35,7 @@ use std::thread;
 
 use super::percpu::{PerCpuLog, RING};
 
-/// The kernel's per-process kernel stack (process::userspace::constants).
+/// The kernel per-process kernel stack (process::userspace::constants).
 const KERNEL_STACK: usize = 32 * 1024;
 
 /// The variable that tells a child which case to run.
@@ -47,7 +47,7 @@ struct Big([u64; 128]);
 
 const _: () = assert!(RING * core::mem::size_of::<Big>() > 4 * KERNEL_STACK);
 
-/// The kernel's record (syscall::dispatch::audit::entry), field for field: the
+/// The record of the kernel (syscall::dispatch::audit::entry), field for field: the
 /// ring the kernel holds is this size, which is two thirds of a kernel stack.
 #[derive(Clone)]
 struct KernelRecord {
@@ -83,7 +83,7 @@ fn in_child(name: &str, case: &str) {
     );
 }
 
-/// In the child: `body` on a thread with a kernel stack's room. True when this
+/// In the child: `body` on a thread with the room of a kernel stack. True when this
 /// process is the child, which has then run the case.
 fn on_kernel_stack(case: &str, body: fn()) -> bool {
     if std::env::var(CASE).as_deref() != Ok(case) {

@@ -14,26 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A supervisor family's seal: noting in it while it lives, and taking it
+//! The seal of a supervisor family: noting in it while it lives, and taking it
 //! once the kernel has sealed it, when its last guest left.
 
 use crate::syscall::{call_raw, N_MK_SEAL_DROP, N_MK_SEAL_NOTE, N_MK_SEAL_PEEK, N_MK_SEAL_READ};
 
 /// The app a family runs, noted once before its first guest starts.
 pub const SEAL_APP_ID: u64 = 0;
-/// The supervisor's own diagnostic head; the last note is kept.
+/// The diagnostic head of the supervisor; the last note is kept.
 pub const SEAL_DIAG: u64 = 1;
 
 /// Take the newest final record sealed for `app_id` into `out`, as record
 /// (240 bytes) | witness | measurement list, 32 bytes each. Bytes written,
 /// or a negative errno: ENOENT with no such record, ENOMEM when `out` is
-/// short. nonos.prove's alone; the record is dropped once read.
+/// short. nonos.prove alone; the record is dropped once read.
 pub fn mk_seal_read(app_id: &[u8; 32], out: &mut [u8]) -> i64 {
     let args = [app_id.as_ptr() as u64, out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0];
     call_raw(N_MK_SEAL_READ, args)
 }
 
-/// Note `word` in the caller's live family under `slot`.
+/// Note `word` in the live family of the caller under `slot`.
 /// The live form: the family `pid` supervises, as it stands, for
 /// DELIVER; nothing is dropped. ESRCH when it supervises none.
 pub fn mk_seal_read_live(pid: u32, out: &mut [u8]) -> i64 {

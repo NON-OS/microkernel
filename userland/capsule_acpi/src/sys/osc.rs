@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiOscGrant: what a PCI root bridge's _OSC offered and what NONOS
-//! took, for the kernel's AER and hot plug to read.
+//! MkAcpiOscGrant: the _OSC of what a PCI root bridge offered and what NONOS
+//! took, for the kernel AER and hot plug to read.
 
 use super::acpi::{ok, tag4, Errno};
 use nonos_libc::mk_syscall_raw;

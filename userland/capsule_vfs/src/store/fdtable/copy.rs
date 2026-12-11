@@ -25,7 +25,7 @@ impl Store {
     /*
      * Copy `src` to `dst` inside the store, no size-capped IPC round-trip. A
      * file is duplicated with its data; a directory with `recursive` clones the
-     * whole subtree, rewriting each descendant's `src/` prefix to `dst/`. The
+     * whole subtree, rewriting each descendant `src/` prefix to `dst/`. The
      * destination must not already exist. Returns the number of entries added.
      */
     pub fn copy(&mut self, src: &str, dst: &str, recursive: bool, owner: u32) -> StoreResult<u32> {

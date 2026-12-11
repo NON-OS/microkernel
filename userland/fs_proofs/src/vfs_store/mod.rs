@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// The vfs store's logic from the capsule source (#[path]), a host clock and own fixtures.
+// The logic of the vfs store from the capsule source (#[path]), a host clock and own fixtures.
 mod time;
 
 #[path = "../../../capsule_vfs/src/store/fdtable/budget.rs"]

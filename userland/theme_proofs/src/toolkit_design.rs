@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The toolkit's `design` tokens the NØNOS schemes and the token proofs name.
+//! The toolkit `design` tokens the NØNOS schemes and the token proofs name.
 
 #[path = "../../toolkit/src/animation/easing.rs"]
 pub mod easing;

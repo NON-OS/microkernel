@@ -11,12 +11,12 @@ package in the DSDT or an SSDT (PM1a/PM1b control, or the sleep control
 register on hardware-reduced platforms). A firmware whose `\_S5` is not
 a constant package (it would need an AML interpreter to evaluate) or has
 no PM1 control block cannot be powered off; the kernel then parks the
-CPU. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+CPU. The page is
+[System apps and services](../../docs/using/apps.md).
 
 The kernel spawns it before the drivers (`src/userspace/capsule_power`,
 `spawn_plan/platform_acpi.rs`) and registers its second name, `power.off`,
-beside `power`: the desktop shell's request for the wiped power-off. It is
+beside `power`: the request of the desktop shell for the wiped power-off. It is
 the one owner of that name, and the shell its one sender.
 
 ```text
@@ -37,17 +37,17 @@ arch::x86_64::acpi::power_sleep::shutdown() (S5 from the \_S5 package)
 ## Microkernel contract
 
 - `MkIpcRecvFrom` on port `4448` reads `power` and `power.off` (port `4446`)
-  requests, one inbox, and the sender's pid; `MkServiceLookup` and
-  `MkThreadGroup` say whether that pid's process is `desktop_shell`.
+  requests, one inbox, and the pid of the sender; `MkServiceLookup` and
+  `MkThreadGroup` say whether the process of that pid is `desktop_shell`.
 - `MkIpcReply` returns each status.
 - `AdminReboot` syscall invokes the kernel reboot path.
 - `MkIpcCall` to `capsule_acpi` on port `4530`, PREPARE_SLEEP (5, state 5),
-  before every shutdown, bounded at 3 s: the firmware's `_TTS(5)` and
+  before every shutdown, bounded at 3 s: the firmware `_TTS(5)` and
   `_PTS(5)` run and `\_S5` is evaluated by the AML interpreter, and the
   kernel takes its SLP_TYP values. On a laptop whose `\_S5` is a method,
-  which the kernel's constant reader cannot read, this is what lets it
+  which the constant reader of the kernel cannot read, this is what lets it
   power off. When `capsule_acpi` is not running the call times out and the
-  constant reader's values stand.
+  the values of constant reader stand.
 - `AdminShutdown` syscall invokes the kernel shutdown path. It does not
   return: the machine powers off, or parks when S5 is unavailable.
 - `MkTimeMillis` reads the wall clock to track last-request timestamps.
@@ -59,9 +59,9 @@ arch::x86_64::acpi::power_sleep::shutdown() (S5 from the \_S5 package)
 | `OP_HEALTHCHECK` | 0x0001 | liveness ping |
 | `OP_REBOOT` | 0x0002 | invoke `AdminReboot`; the system reboots |
 | `OP_SHUTDOWN` | 0x0003 | prepare firmware through `capsule_acpi`, then invoke `AdminShutdown`; the system powers off |
-| `power.off` POFF | op 1 | the shell's confirmed power-off, G-53's frame (`capsule_acpi/src/power/off/wire.rs`): as `OP_SHUTDOWN`; only a refusal is answered |
+| `power.off` POFF | op 1 | the shell confirmed power-off, G-53 frame (`capsule_acpi/src/power/off/wire.rs`): as `OP_SHUTDOWN`; only a refusal is answered |
 
-Shutdown and `power.off` run for the desktop shell's process alone, reboot
+Shutdown and `power.off` run for the desktop shell process alone, reboot
 for the shell and the two installers, `app.install` and `tool.install`,
 whose last step it is and which hold no PowerControl of their own (S-14,
 `off/rule.rs`); anyone else gets EPERM, a malformed `power.off` EINVAL.

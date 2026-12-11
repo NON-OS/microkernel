@@ -2,9 +2,9 @@
 
 //! The bring-up status on the boot console, the interface the shared files
 //! call (`line`, `number`, `hex16`, `debug`, `debug_number`). Unlike the
-//! RTL8821CE's, nothing is written until a line is whole: the pieces are
+//! those of RTL8821CE, nothing is written until a line is whole: the pieces are
 //! held in `HELD` and the finished line goes out in one `mk_debug`, under
-//! this driver's tag (`line::Line`). No line carries an address, a network
+//! the tag of this driver (`line::Line`). No line carries an address, a network
 //! name or a serial: the efuse address is never read out of the map.
 
 pub mod digits;
@@ -14,7 +14,7 @@ use core::sync::atomic::{AtomicU8, AtomicUsize, Ordering};
 
 use line::{Line, LINE_MAX};
 
-/// Whether the per-request debug trace is emitted (as the RTL8821CE's: off).
+/// Whether the per-request debug trace is emitted (as that of the RTL8821CE: off).
 const DEBUG: bool = false;
 
 static HELD: [AtomicU8; LINE_MAX] = [const { AtomicU8::new(0) }; LINE_MAX];

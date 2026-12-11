@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Resolve the installer's endpoint by service name. None means the service is
+//! Resolve the endpoint of the installer by service name. None means the service is
 //! not registered, which is the normal state on a system without a store.
 
 use core::ptr;

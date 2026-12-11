@@ -35,19 +35,19 @@ of bounds.
 
 Beyond the parsers, the crate runs some of the capsules' own state and rules:
 
-- `core_table_tests.rs`: `net.core`'s connection and port tables, their
+- `core_table_tests.rs`: `net.core` connection and port tables, their
   ownership, the per-client share, the take-out of ended clients' entries and
   the forget on a rebuilt stack.
-- `udp_bind_tests.rs`: `net.udp`'s bind table, its per-client share, and the
+- `udp_bind_tests.rs`: `net.udp` bind table, its per-client share, and the
   freeing of ended clients' ports.
-- `arp_learn_tests.rs`: what an inbound ARP packet may teach `net.l2`'s cache
+- `arp_learn_tests.rs`: what an inbound ARP packet may teach `net.l2` cache
   and when it is answered, through the real handler.
 - `dhcp_frame_tests.rs`: the IPv4 and UDP checks the DHCP client makes on a
   reply it reads off the link.
 - `dns_answer_tests.rs`: the answer for the name asked, along its CNAME chain.
 - `lease_admin_tests.rs`: only Settings may request, renew or release the
   lease.
-- `sntp_tests.rs`: the NTP client's request and the reply checks: mode,
+- `sntp_tests.rs`: the NTP client request and the reply checks: mode,
   stratum, leap indicator, the echoed nonce and a time before 1970.
 
 ## Run

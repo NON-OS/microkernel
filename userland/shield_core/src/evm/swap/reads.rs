@@ -1,5 +1,5 @@
 //! The reads a swap quote rests on, in one batch: the account, the fees, each
-//! pair's reserves and token order, the input token's balance and allowance,
+//! pair reserves and token order, the input token balance and allowance,
 //! and when NOX is on the route, every piece of its state a transfer depends
 //! on.
 

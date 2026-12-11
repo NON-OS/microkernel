@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A frame that outgrew its surface's pixels, said once a run: it comes
+//! A frame that outgrew the pixels of its surface, said once a run: it comes
 //! again each frame until the new surface takes over, and a line a frame
 //! filled the Terminal.
 
@@ -30,7 +30,7 @@ pub(super) fn outgrown() {
     }
 }
 
-/// The heap had no room for a window's pixels: the frame is not shown, and
+/// The heap had no room for the pixels of a window: the frame is not shown, and
 /// the window is tried again at its next frame.
 pub(in crate::linux::wayland::present) fn no_heap(bytes: usize) {
     if !NO_HEAP.swap(true, Ordering::Relaxed) {

@@ -23,7 +23,7 @@ $(LINUX_GUESTS_OUT)/%: $(LINUX_GUESTS_SRCS)
 		RUSTFLAGS="-C target-feature=+crt-static -C relocation-model=static" \
 		cargo build --release --target $(LINUX_GUESTS_TRIPLE) --bin $*
 # The scratch pairs live under target/, seed and public half together: never
-# in .keys/, which holds the operator's own keys, nor beside the committed
+# in .keys/, which holds the keys of the operator, nor beside the committed
 # public keys, where an untracked .pub could be committed (B-03). Cleaning
 # target/ drops both halves, so the next build mints a fresh pair.
 LINUX_GUESTS_KEYS := $(TARGET_DIR)/linux-guest-keys
@@ -37,7 +37,7 @@ $(LINUX_GUESTS_KEYS)/guest_%_publisher_mldsa65.pub: | $(CAPSULE_SIGN_BIN)
 
 # name, service port, reply port[, prebuilt ELF[, guest path]]. The enrolled
 # copy is named guest_<name>, so its certificate and trailer cannot collide
-# with a capsule's. The guest path defaults to /bin/<name>.
+# with those of a capsule. The guest path defaults to /bin/<name>.
 # Every guest is built, signed and proven, but the store the vfs loads holds
 # at most 16 MiB, which the whole set outgrows. LINUX_GUEST_SET, when set,
 # names the guests the store carries, for example
@@ -84,10 +84,10 @@ $(eval $(call LINUX_GUEST,reader,5030,5031))
 $(eval $(call LINUX_GUEST,window,4964,4965))
 $(eval $(call LINUX_GUEST,scroll,5038,5039))
 $(eval $(call LINUX_GUEST,signal,4966,4967))
-# Alpine's static busybox, the one app.linux embeds, as a program from the store.
+# The static busybox of Alpine, the one app.linux embeds, as a program from the store.
 $(eval $(call LINUX_GUEST,busybox,5032,5033,userland/capsule_linux/guests/busybox.elf))
 
-# Tier 2: a dynamically linked program, its library, and musl's loader, which
+# Tier 2: a dynamically linked program, its library, and the loader of musl, which
 # is also its libc. Each is proved like any program; the loader refuses a
 # library whose bytes were not.
 LINUX_GUESTS_C := $(TARGET_DIR)/linux-guests/c
@@ -102,7 +102,7 @@ $(eval $(call LINUX_GUEST,ldmusl,4962,4963,$(MUSL_LIBC),/lib/ld-musl-x86_64.so.1
 
 # Tier 1: static Go binaries, the cheapest guests: no cgo, no loader, no libc.
 # Built here with the toolchain the container carries. A tool that comes up at
-# all proves the runtime's threads, memory and signals under the personality.
+# all proves the runtime threads, memory and signals under the personality.
 GO := /usr/local/go/bin/go
 GO_OUT := $(TARGET_DIR)/linux-guests/go
 $(GO_OUT)/%: $(LINUX_GUESTS_DIR)/go/%/main.go
@@ -112,7 +112,7 @@ $(GO_OUT)/%: $(LINUX_GUESTS_DIR)/go/%/main.go
 		$(GO) build -ldflags '-s -w' -o $(abspath $@) .
 $(eval $(call LINUX_GUEST,gohello,4968,4969,$(GO_OUT)/hello))
 $(eval $(call LINUX_GUEST,goconc,4970,4971,$(GO_OUT)/conc))
-# Go's network poller: a timer's epoll wait and its eventfd wake, and a pipe
+# The network poller of Go: the epoll of a timer wait and its eventfd wake, and a pipe
 # read through the poller to end of file.
 $(eval $(call LINUX_GUEST,gopoll,4976,4977,$(GO_OUT)/poll))
 # A goroutine spinning with no call, which only a signal to its running
@@ -129,26 +129,26 @@ $(eval $(call LINUX_GUEST,gohttp,5002,5003,$(GO_OUT)/http))
 include $(LINUX_GUESTS_DIR)/LifeGuests.mk
 # Qwen, pinned by the personality, checked token for token; see QwenGuest.mk.
 include $(LINUX_GUESTS_DIR)/QwenGuest.mk
-# Sockets as Linux has them, on the family's own loopback: socketpair, a
-# listener with accept4's flags, a non-blocking connect, a refused port,
+# Sockets as Linux has them, on the loopback of the family: socketpair, a
+# listener with the flags of the accept4, a non-blocking connect, a refused port,
 # half-close, epoll on a listener, end of file, EAGAIN, MSG_PEEK, EPIPE, an
 # accept and a receive that wait, the options a server sets, and fork.
 $(LINUX_GUESTS_C)/csock: $(LINUX_GUESTS_DIR)/c/csock.c $(wildcard $(LINUX_GUESTS_DIR)/c/csock_*.h)
 	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,csock,5000,5001,$(LINUX_GUESTS_C)/csock))
 
-# Datagrams on the family's loopback: an echo, a connected socket, MSG_TRUNC,
+# Datagrams on the loopback of the family: an echo, a connected socket, MSG_TRUNC,
 # a refused port, sendmmsg and recvmmsg, and no peer at all.
 $(LINUX_GUESTS_C)/cudp: $(LINUX_GUESTS_DIR)/c/cudp.c $(wildcard $(LINUX_GUESTS_DIR)/c/cudp_*.h)
 	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cudp,5004,5005,$(LINUX_GUESTS_C)/cudp))
 
-# What a guest's sockets may reach, and what a descriptor number alone gets.
+# What the sockets of a guest may reach, and what a descriptor number alone gets.
 $(LINUX_GUESTS_C)/cpolicy: $(LINUX_GUESTS_DIR)/c/cpolicy.c $(wildcard $(LINUX_GUESTS_DIR)/c/cpolicy_*.h)
 	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cpolicy,5006,5007,$(LINUX_GUESTS_C)/cpolicy))
 
-# A guest blocked in accept with nothing happening, for the loop's wakeups.
+# A guest blocked in accept with nothing happening, for the wakeups of the loop.
 $(LINUX_GUESTS_C)/cidle: $(LINUX_GUESTS_DIR)/c/cidle.c $(wildcard $(LINUX_GUESTS_DIR)/c/cidle_*.h)
 	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cidle,5008,5009,$(LINUX_GUESTS_C)/cidle))
@@ -166,7 +166,7 @@ $(eval $(call LINUX_GUEST,cunix,5010,5011,$(LINUX_GUESTS_C)/cunix))
 #   touchfork  bytes written into a reservation survive a fork; MAP_FIXED
 #              over a written page replaces it with zeroes
 #   memcalls   mmap placement, brk, alignment, mremap, and mlock, msync and
-#              mincore, each against Linux's answer
+#              mincore, each against Linux answer
 MEMPROOF_PARTS := guardpage protnone protfork touchfork memcalls escape
 # Files the proofs share, built as they are: no main of their own.
 MEMPROOF_SHARED := memproof_run memcalls_map memcalls_remap memcalls_lock escape_map escape_exec
@@ -183,11 +183,11 @@ $(LINUX_GUESTS_C)/memproof: $(MEMPROOF_SRCS)
 	@musl-gcc -O2 -static -o $@ $(LINUX_GUESTS_DIR)/c/memproof.c \
 		$(foreach p,$(MEMPROOF_PARTS) $(MEMPROOF_SHARED),$(@D)/memproof.o/$(p).o)
 $(eval $(call LINUX_GUEST,memproof,4980,4981,$(LINUX_GUESTS_C)/memproof))
-# Go's own standard-library tests as guests, opt in (GoSuite.mk).
+# the standard-library tests of Go as guests, opt in (GoSuite.mk).
 include $(LINUX_GUESTS_DIR)/GoSuite.mk
 include $(LINUX_GUESTS_DIR)/CGuests.mk
 
-# The Linux-guest test store is about guests, not the desktop's media and demo
+# The Linux-guest test store is about guests, not the desktop media and demo
 # capsules. Drop both so the signed guest set fits the vfs load budget; the
 # normal image, which does not set NONOS_LINUX_GUESTS, still ships them.
 override NONOS_STORE_MEDIA_ENTRIES :=

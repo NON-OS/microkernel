@@ -26,18 +26,18 @@ CC_NONOS="${NONOS_CC:-$ROOT/target/nonos_musl/nonos-cc}"
 JOBS="${JOBS:-2}"
 
 # CPython 3.14.10. Python releases are signed with Sigstore, not GPG: the
-# tarball's bundle (Python-$PY.tar.xz.sigstore) verifies against the 3.14
+# the bundle of tarball (Python-$PY.tar.xz.sigstore) verifies against the 3.14
 # release manager, identity hugo@python.org, issuer
 # https://github.com/login/oauth. The sha256 below is the tarball that
 # verified.
 PY=3.14.10
 PY_SHA=de414a57119abef52784d8993e341d53aed635fc2b05c2607d9f98a2c5b72032
-# zlib 1.3.1, the release tarball's published sha256.
+# zlib 1.3.1, the published sha256 of the release tarball.
 ZLIB=1.3.1
 ZLIB_SHA=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
 # The libraries ssl, hashlib, sqlite3, ctypes, lzma, bz2 and zstd link. The
 # OpenSSL and zstd sums are the ones their releases publish beside the
-# tarball; bzip2's is the one sourceware.org lists. sqlite, libffi and xz
+# tarball; bzip2 is the one sourceware.org lists. sqlite, libffi and xz
 # publish no sum file: theirs are the tarballs as their release pages served
 # them over HTTPS, pinned from then on.
 OPENSSL=3.5.4
@@ -93,13 +93,13 @@ if [ ! -d "$SRC" ]; then
 	tar -xJf "$PY_TAR" -C "$OUT/src"
 	# What NONOS needs changed in CPython itself, each patch saying why.
 	# Each takes effect only under __NONOS__ (CPPFLAGS below), so the build
-	# machine's python, built from the same tree, is unchanged.
+	# the python of the machine, built from the same tree, is unchanged.
 	for p in "$HERE"/patches/*.patch; do
 		patch -d "$SRC" -p1 --forward --quiet < "$p"
 	done
 fi
 
-# The build machine's python, the same major.minor.
+# The python of the build machine, the same major.minor.
 HOSTPY="${HOST_PYTHON:-$OUT/host/inst/bin/python${PY%.*}}"
 if [ ! -x "$HOSTPY" ]; then
 	mkdir -p "$OUT/host"
@@ -109,7 +109,7 @@ if [ ! -x "$HOSTPY" ]; then
 	step install.log make install
 fi
 
-# zlib for NONOS, into the prefix CPython's configure is pointed at.
+# zlib for NONOS, into the prefix the configure of CPython is pointed at.
 DEPS="$OUT/deps"
 if [ ! -f "$DEPS/lib/libz.a" ]; then
 	rm -rf "$OUT/src/zlib-$ZLIB"
@@ -120,7 +120,7 @@ if [ ! -f "$DEPS/lib/libz.a" ]; then
 	step make.log make -j"$JOBS" libz.a
 	step install.log make install
 fi
-# Every tool named: configure would otherwise look for the host triple's
+# Every tool named: configure would otherwise look for the host triple
 # prefixed ones (x86_64-unknown-linux-musl-ld and the like), which no
 # toolchain here provides.
 NONOS_HOST=(--host=x86_64-unknown-linux-musl CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib
@@ -137,9 +137,9 @@ autolib() { # TARBALL DIR ARCHIVE CONFIGURE-ARGS...
 	step make.log make -j"$JOBS"
 	step install.log make install
 }
-# The C library has no readline: sqlite's shell, which would use it, is not
-# built (only the library is installed). sqlite's write-ahead log keeps its
-# index in the "-shm" file mapped shared into every connection's memory,
+# The C library has no readline: the shell of sqlite, which would use it, is not
+# built (only the library is installed). sqlite write-ahead log keeps its
+# index in the "-shm" file mapped shared into the memory of every connection,
 # and the C library maps no files (mmap of a file is ENODEV), so a database
 # put in WAL mode failed every statement with "disk I/O error" (dbm.sqlite3
 # asks for WAL on every open). Built without WAL, "PRAGMA journal_mode=wal"
@@ -148,7 +148,7 @@ autolib() { # TARBALL DIR ARCHIVE CONFIGURE-ARGS...
 # the advisory locks the C library keeps.
 autolib "$SQLITE_TAR" "sqlite-autoconf-$SQLITE" libsqlite3.a --disable-readline \
 	CFLAGS="-O2 -DSQLITE_OMIT_WAL"
-# libffi's static trampolines map their code page through Linux's
+# the static trampolines of libffi map their code page through Linux
 # /proc/self and kernel headers, which NONOS has neither of. Its other
 # closure allocator needs memory both writable and executable, which the
 # kernel refuses, so ctypes makes no C callbacks on NONOS
@@ -176,7 +176,7 @@ if [ ! -f "$DEPS/lib/libzstd.a" ]; then
 	cp zstd.h zdict.h zstd_errors.h "$DEPS/include/"
 fi
 # OpenSSL: the libraries only (no apps, docs or tests). Its secure heap
-# locks pages with mlock through Linux's headers, and its async jobs swap
+# locks pages with mlock through the headers of Linux, and its async jobs swap
 # stacks with makecontext; NONOS has neither, so both are left out
 # (no-secure-memory, no-async). No engines or loadable modules: NONOS loads
 # no shared objects.
@@ -184,7 +184,7 @@ if [ ! -f "$DEPS/lib/libssl.a" ]; then
 	rm -rf "$OUT/src/openssl-$OPENSSL"
 	tar -xzf "$OPENSSL_TAR" -C "$OUT/src"
 	cd "$OUT/src/openssl-$OPENSSL"
-	# Through perl itself: Configure's #! names /usr/bin/env, which a Nix
+	# Through perl itself: Configure #! names /usr/bin/env, which a Nix
 	# build sandbox has none of.
 	step configure.log env CC="$CC_NONOS" AR=llvm-ar RANLIB=llvm-ranlib perl ./Configure linux-x86_64 \
 		no-shared no-dso no-async no-engine no-afalgeng no-tests no-docs no-apps \
@@ -238,12 +238,12 @@ os.replace(out + ".part", out)
 print(f"{out}: {len(names)} files")
 EOF
 cp "$HERE/nonos_regrtest.py" "$OUT/lib/nonos_regrtest.py"
-# The suite's directory on the path of every interpreter as it starts,
+# The directory of the suite on the path of every interpreter as it starts,
 # subinterpreters included: those take their path from the start-up
 # configuration, not from the sys.path nonos_regrtest.py extends, and the
 # Terminal passes no PYTHONPATH. site reads this from site-packages and adds
 # the directory once it exists, so it changes nothing until the suite is
-# unpacked. It must name nonos_regrtest.py's UNPACKED.
+# unpacked. It must name the UNPACKED of nonos_regrtest.py.
 printf '%s\n' /tmp/p > "$OUT/lib/nonos-regrtest.pth"
 # The two files getpath looks for under its /usr prefix: os.py says the
 # standard library is there (the zip, earlier on sys.path, is what imports),
@@ -252,10 +252,10 @@ mkdir -p "$OUT/lib/python${PY%.*}/lib-dynload"
 cp "$SRC/Lib/os.py" "$OUT/lib/python${PY%.*}/os.py"
 cp "$HERE/lib-dynload.txt" "$OUT/lib/python${PY%.*}/lib-dynload/README"
 # What the build was (PEP 739), which sysconfig and tools read where an
-# install puts it, beside the standard library. CPython's generator takes
-# the version from the python running it, the build machine's (nixpkgs'
+# install puts it, beside the standard library. The generator of CPython takes
+# the version from the python running it, the build machine (nixpkgs'
 # 3.14 is an older micro release than this tree), and the platform from the
-# cross build's host triple; both are put right here, from this tree's
+# cross the host triple of build; both are put right here, from this tree
 # patchlevel.h and from what sysconfig.get_platform() answers on NONOS
 # (patches/sysconfig-platform.patch). NONOS installs no C headers, no
 # libpython and no interpreter file (the interpreter is the tool.cpython

@@ -36,11 +36,11 @@ namespace, endpoints and capability word, then `include nonos-mk/capsule.mk`.
 `mk/60-nix.mk` prints those declarations as `../tools/nix/capsules.json`, and
 the flake builds each capsule from it in its own derivation:
 `cargo build --release` for the target with `-Zbuild-std`, offline, against the
-capsule's own lock (`../tools/nix/capsules.nix`). `nix flake check` fails when
+the lock of capsule (`../tools/nix/capsules.nix`). `nix flake check` fails when
 the JSON is stale; `python3 tools/nix/catalogues.py` regenerates it. The seal
 then signs every capsule and enrolls the whole set under one STARK root.
 
-[Adding a capsule](../docs/handbook/extending/capsule.md) walks the steps. The
+[Adding a capsule](../docs/userland/writing-an-app.md) walks the steps. The
 capability bits are in `../abi/caps.toml`.
 
 ## The runtimes
@@ -52,7 +52,7 @@ capability bits are in `../abi/caps.toml`.
 - `toolchain/nonos-std` (outside this tree): real `std` for programs built from
   unmodified Rust, with `toolchain/nonos-rt` as the start object.
 
-[The libc and std page](../docs/handbook/userland/libc-and-std.md) covers all
+[The libc and std page](../docs/userland/libc.md) covers all
 three.
 
 ## Proof crates
@@ -60,7 +60,7 @@ three.
 Each `*_proofs` crate mounts real kernel or capsule source by `#[path]` and
 tests it on the host with `cargo test`. `nix flake check` runs every one of
 them, with overflow checks on and clippy, and fails a live TPM suite that
-skips a test. [The proofs page](../docs/handbook/verification/proofs.md) lists
+skips a test. [The proofs page](../docs/overview/proving-the-kernel.md) lists
 them.
 
 ## Rules for this tree

@@ -22,7 +22,7 @@ const PAD: i32 = 8;
 const GAP_ABOVE: i32 = 10;
 const KEYPAD_GAP: i32 = 12;
 
-/// The panel's inset around its rows, in drawing pixels.
+/// The inset of the panel around its rows, in drawing pixels.
 pub fn pad() -> i32 {
     px(PAD)
 }

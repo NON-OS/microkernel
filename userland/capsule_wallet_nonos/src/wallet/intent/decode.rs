@@ -17,7 +17,7 @@
 /*
  * A publisher call read back from its calldata, so the review shows what
  * is signed. The kind is passed in: 17, 18 and 19 share withdrawCredit,
- * only 19 is the publisher's. What encode would not write is refused.
+ * only 19 is that of the publisher. What encode would not write is refused.
  */
 
 use nonos_nox_config::Contract;

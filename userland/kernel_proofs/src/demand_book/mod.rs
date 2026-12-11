@@ -16,7 +16,7 @@
 
 /*
  * The demand-fault budget, charged to a thread group rather than to each of
- * its threads (NKA-2026-052). The kernel's own file.
+ * its threads (NKA-2026-052). The file of the kernel.
  */
 
 #[path = "../../../../src/memory/paging/manager/faults/demand_book.rs"]

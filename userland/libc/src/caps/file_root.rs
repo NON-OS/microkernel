@@ -21,7 +21,7 @@ use crate::syscall::{call_raw, N_MK_FILE_ROOT};
 /// Ok(None): the whole store is open to it. Ok(Some(n)): it is held below
 /// the absolute path in `buf[..n]`. Err(errno): ESRCH when no live process
 /// has `pid`, which the file service treats as a refusal, never as the whole
-/// store; EPERM unless the caller is `pid`'s own process or the file service;
+/// store; EPERM unless the caller is `pid` process or the file service;
 /// ERANGE when the root does not fit in `buf`.
 pub fn mk_file_root(pid: u32, buf: &mut [u8]) -> Result<Option<usize>, i64> {
     let rc =

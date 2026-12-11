@@ -28,7 +28,7 @@ use crate::regs::Regs;
 /// Reset the controller: wait out an enable firmware left half done, clear
 /// CC.EN, and wait for RDY (and CFS) to clear.
 pub fn reset_to_disabled(regs: Regs, info: ControllerInfo) -> NvmeResult<()> {
-    // SAFETY: CSTS lies in the register block's first 0x40 bytes, inside the
+    // SAFETY: CSTS lies in the first 0x40 bytes of the register block, inside the
     // window bring-up mapped (ControllerInfo::read).
     let csts = || unsafe { regs.r32(REG_CSTS) };
     // SAFETY: CC, likewise.
@@ -44,7 +44,7 @@ pub fn reset_to_disabled(regs: Regs, info: ControllerInfo) -> NvmeResult<()> {
 
 pub fn enable(regs: Regs, info: ControllerInfo) -> NvmeResult<()> {
     let cc = cc_value(info.cap)?;
-    // SAFETY: CC and CSTS lie in the register block's first 0x40 bytes,
+    // SAFETY: CC and CSTS lie in the first 0x40 bytes of the register block,
     // inside the window bring-up mapped (ControllerInfo::read).
     unsafe { regs.w32(REG_CC, cc) };
     // SAFETY: as above.
@@ -56,7 +56,7 @@ pub fn enable(regs: Regs, info: ControllerInfo) -> NvmeResult<()> {
 /// EN stays set: a shut-down controller takes no further command (NVMe 2.0,
 /// 3.6.2), and power goes before any would be sent.
 pub fn shut_down(regs: Regs, rtd3e_us: u32) -> NvmeResult<()> {
-    // SAFETY: CC and CSTS lie in the register block's first 0x40 bytes,
+    // SAFETY: CC and CSTS lie in the first 0x40 bytes of the register block,
     // inside the window bring-up mapped (ControllerInfo::read).
     let cc = unsafe { regs.r32(REG_CC) };
     if cc == u32::MAX {

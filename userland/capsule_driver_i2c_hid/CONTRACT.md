@@ -13,7 +13,7 @@ CAPSULE_OPTIONAL_CAPS = 0x100
 ```
 
 The optional bit is `Debug`, which only a `capsule-serial-debug` build grants.
-`InputSource` admits `MkInputEventPost`. The kernel's consumer gate for
+`InputSource` admits `MkInputEventPost`. The consumer gate of the kernel for
 `MkInputEventDrain` and `MkInputEventWait` also accepts `InputSource`, so this
 capsule could drain the keystroke ring as `input_router` does; nothing in its
 code calls those.
@@ -24,7 +24,7 @@ with `MkIpcRecvFrom` plus `MkIpcSendToPid`. No capsule may send to
 `driver.i2c_hid0`: the kernel holds the endpoint to an empty list
 (`src/services/registry/held.rs`). The serving loop answers only a non-zero
 sender (`src/server/runner/run.rs`), so at this commit the ops below are
-reachable by nobody; the driver's work is the input it posts.
+reachable by nobody; the work of the driver is the input it posts.
 
 ## Interface contract
 
@@ -43,8 +43,8 @@ a 4-byte signed status word. All multi-byte integers are little-endian.
 The capsule may talk to the I2C controller capsule over IPC and post events to
 the kernel input ring. It has no PCI, MMIO, IRQ, DMA, PIO, filesystem, network,
 display, or focus-routing authority. Through `driver.i2c_pci0` it reaches only
-the addresses that controller has in reach, and once it has read the pad's HID
-descriptor there, the pad's alone; every other transfer is refused before the
+the addresses that controller has in reach, and once it has read the pad HID
+descriptor there, the pad alone; every other transfer is refused before the
 bus.
 
 ## Privacy and persistence
@@ -53,8 +53,8 @@ The capsule stores no touch events, gestures, keystrokes, sensor samples, or
 history. It keeps the I2C address, probe counter, HID and report descriptor
 state, the last button mask and the current gesture in volatile memory; each
 report is decoded and posted, then its read buffer is cleared. The repeat
-check keeps the last decoded pointer sample, not the report's bytes, and
-a report of no collection it reads, a keyboard's keys above all, is
+check keeps the last decoded pointer sample, not the bytes of the report, and
+a report of no collection it reads, a keyboard keys above all, is
 dropped unread.
 
 ## State ownership

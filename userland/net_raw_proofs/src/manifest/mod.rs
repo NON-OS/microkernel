@@ -16,9 +16,9 @@
 
 //! Every syscall a raw capsule makes, against the bits its manifest asks for.
 //! The kernel ends a capsule whose call is outside its signed manifest
-//! (SIGSYS, `[CAP-KILL]`), and only a boot shows it: net.raw's first lab boot
-//! died at its first MkArgs, for want of CoreExec. Each call's gate is the
-//! kernel's cap table (src/syscall/contract/cap_table); a call this table
+//! (SIGSYS, `[CAP-KILL]`), and only a boot shows it: the first lab boot of net.raw
+//! died at its first MkArgs, for want of CoreExec. The gate of each call is the
+//! the cap table of kernel (src/syscall/contract/cap_table); a call this table
 //! does not know fails, so a new one is looked up before it ships.
 
 mod checks;
@@ -30,7 +30,7 @@ const CORE_EXEC: u64 = 1 << 0;
 const IPC: u64 = 1 << 3;
 const DEBUG: u64 = 1 << 8;
 
-/// libc call -> the bits its syscall's gate needs (0: a valid token alone).
+/// libc call -> the bits the gate needs of its syscall (0: a valid token alone).
 const GATES: &[(&str, u64)] = &[
     ("mk_args", CORE_EXEC),       // MkArgs: can_getpid
     ("mk_debug", DEBUG),          // MkDebug: can_debug

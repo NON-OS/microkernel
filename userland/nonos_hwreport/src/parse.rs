@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A report read back. Every check a tester's file must pass before its lines
+//! A report read back. Every check the file of a tester must pass before its lines
 //! become matrix rows, so a mangled, cut or hand-edited report is refused by
 //! the line that is wrong, and one whose log would leak is refused outright.
 

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's process table, as `MkProcStat` hands it to this terminal:
-//! every process's pid, parent, name and state, which any caller may read.
+//! The process table of the kernel, as `MkProcStat` hands it to this terminal:
+//! every process pid, parent, name and state, which any caller may read.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -43,7 +43,7 @@ pub fn table() -> Vec<ProcStatEntry> {
     let mut out = Vec::with_capacity(got);
     for i in 0..got {
         let at = size_of::<ProcStatHeader>() + i * size_of::<ProcStatEntry>();
-        // In bounds by the buffer's size above; read unaligned, as the
+        // In bounds by the size of the buffer above; read unaligned, as the
         // buffer is bytes.
         let e = unsafe { core::ptr::read_unaligned(buf[at..].as_ptr() as *const ProcStatEntry) };
         out.push(e);
@@ -51,7 +51,7 @@ pub fn table() -> Vec<ProcStatEntry> {
     out
 }
 
-/// The scheduler's state code as a word, as the process monitor says it: a
+/// The state code of the scheduler as a word, as the process monitor says it: a
 /// capsule parked on IPC is alive and answers at once, so it is "idle".
 pub fn state_word(state: u8) -> &'static [u8] {
     match state {

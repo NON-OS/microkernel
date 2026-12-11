@@ -24,7 +24,7 @@ pub fn quota_ok(owner_count: usize, cap: usize) -> bool {
 }
 
 impl Table {
-    /// the project's connections, less those in TIME-WAIT, which the stack
+    /// the connections of the project, less those in TIME-WAIT, which the stack
     /// keeps after the project closed them (`linger.rs`).
     pub fn count_owned(&self, owner: u32) -> usize {
         self.entries

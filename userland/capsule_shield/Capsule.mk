@@ -1,18 +1,18 @@
 # shield capsule. nonos.shield, the NOX Shield wallet the phone apps run
 # (userland/shield_core), as the service the wallet window calls: it opens
-# the shield from the wallet's words, reads the pool, sends deposits, proves
+# the shield from the words of the wallet, reads the pool, sends deposits, proves
 # private payments and withdrawals on the machine and settles them. Built
 # against the std layer: the prover proves on every core through its threads.
 #
 #   0x001  CoreExec    run at all
 #   0x004  Network     every read and send, over Nym or Tor only
-#   0x008  IPC         the wallet window's calls, net.socks5 and net.anon
-#   0x010  Memory      the prover's heap: about 0.94 GB for a proof from
+#   0x008  IPC         the wallet window calls, net.socks5 and net.anon
+#   0x010  Memory      the heap of the prover: about 0.94 GB for a proof from
 #                      the shipped periodic cache, 1.2 GB held after the
 #                      second (the std heap keeps what it maps), 1.6 GB
 #                      for a proof with no cache
-#   0x020  Crypto      CryptoRandom for blindings and the proof's entropy;
-#                      MachineKey for the store's sealed file key
+#   0x020  Crypto      CryptoRandom for blindings and the entropy of the proof;
+#                      MachineKey for the store sealed file key
 #   0x040  FileSystem  the sealed note store under /data/shield
 
 CAPSULE_BUILD_STD          := std,panic_abort

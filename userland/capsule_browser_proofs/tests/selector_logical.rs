@@ -3,7 +3,7 @@
 //! lists: complex arguments with their own combinators, any number of them,
 //! matched with the element as their subject. Text expansion used to cut
 //! them at 8 alternatives and splice complex arguments into the outer
-//! compound. Expected counts are Chromium's on this markup.
+//! compound. Expected counts are Chromium on this markup.
 
 use capsule_browser_proofs::browser::{css, dom};
 

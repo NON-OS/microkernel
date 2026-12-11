@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Putting a package's files into the store, under the Linux root.
+//! Putting a package files into the store, under the Linux root.
 //! What landing a pack says in the log: how many names the store holds
-//! before and after, so a pack's one name is measured, and why one failed.
+//! before and after, so the one name of a pack is measured, and why one failed.
 
 use alloc::format;
 

@@ -33,7 +33,7 @@ pub fn step(e: &mut Entry, hdr: &TcpHeader, payload: &[u8], now_ms: u64) -> (RxA
         e.tcb.send.una = hdr.ack;
     }
     /*
-     * FIN-WAIT-1 and FIN-WAIT-2 have closed our side only. The peer's data
+     * FIN-WAIT-1 and FIN-WAIT-2 have closed our side only. The peer data
      * still arrives, and its FIN is the sequence number after the last byte
      * of it (RFC 9293 3.10.7.4), taken once everything before it has been.
      * Taking it at SEG.SEQ + 1 acknowledged data that had been dropped.

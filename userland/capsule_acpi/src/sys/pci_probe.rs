@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkPciProbeFunction: after a function's _PS0, ask the kernel to read that
+//! MkPciProbeFunction: after a function _PS0, ask the kernel to read that
 //! one function and add it to the device table if it now answers.
 
 use super::acpi::{ok, tag4, Errno};

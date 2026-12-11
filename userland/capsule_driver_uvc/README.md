@@ -9,8 +9,8 @@ today nothing streams.
 
 ## Role
 
-`driver.uvc0` drives a USB Video Class camera on any USB host's port,
-root or virtual (behind a hub). It claims the camera's video streaming
+`driver.uvc0` drives a USB Video Class camera on the port of any USB host,
+root or virtual (behind a hub). It claims the camera video streaming
 interface, negotiates a format with PROBE and COMMIT, reads isochronous
 IN payloads through `driver.xhci0`, and assembles them into whole frames.
 The kernel never sees a camera, so this driver is the gate: a frame goes
@@ -24,7 +24,7 @@ peer --READ_FRAME--> uvc0 (4000-byte pieces); uvc0 --NCMP 0x000A--> compositor
 ```
 
 The class parsing, the probe, the alternate setting choice and the frame
-assembly are `nonos_uvc`'s. This capsule holds the gate (`src/gate.rs`),
+assembly are `nonos_uvc`. This capsule holds the gate (`src/gate.rs`),
 the camera wire (`src/wire.rs`, `src/ops.rs`, `src/listing.rs`), the
 isochronous batches (`src/isoch.rs`, `src/batch.rs`, `src/stream.rs`) and
 the compositor notice (`src/notify.rs`).
@@ -40,18 +40,18 @@ the compositor notice (`src/notify.rs`).
 
 ## Interface contract
 
-NUVC version 1: the host wire's 20-byte header with magic `NUVC`; a
-reply's payload starts with a 4-byte status.
+NUVC version 1: the host wire 20-byte header with magic `NUVC`; a
+the payload of reply starts with a 4-byte status.
 
 - `HEALTHCHECK` (1): 0.
-- `OPEN` (2): the camera's ids, formats and frame sizes. -1 without
+- `OPEN` (2): the camera ids, formats and frame sizes. -1 without
   CameraCapture, -19 with no camera.
 - `START` (3) `format u8, frame u8, 0, 0, interval u32`: the most bytes a
   frame takes. -1 without the bit, -16 while another peer streams, -22
   on a host without isochronous IN.
 - `READ_FRAME` (4) `offset u32`: `sequence, total, offset`, then up to
   4000 bytes of the last whole frame. -11 before the first frame.
-- `STOP` (5): 0. READ_FRAME and STOP are the streaming peer's alone.
+- `STOP` (5): 0. READ_FRAME and STOP are the streaming peer alone.
 
 ## Wire format
 
@@ -79,8 +79,8 @@ asks about CameraCapture; it never holds it.
 
 ## State ownership
 
-The capsule owns the camera's slot from its claim until the camera
-leaves, the streaming endpoint's bandwidth while a stream runs, and the
+The capsule owns the slot of the camera from its claim until the camera
+leaves, the streaming endpoint bandwidth while a stream runs, and the
 one session: which peer streams and how many frames it has had.
 
 ## Operating rules
@@ -107,7 +107,7 @@ stream runs it reads a batch between messages.
 
 A camera that leaves ends the stream and gives its slot back; the next
 search finds it again. Three failed batches in a row end the stream; the
-peer's next READ_FRAME is refused (-1) and it may START again. START is
+the next READ_FRAME of peer is refused (-1) and it may START again. START is
 refused (-1) and the stream given back unless the compositor answers the
 indicator notice with status 0: no indicator, no stream.
 
@@ -125,14 +125,14 @@ the batch reader, the gate and the listing. No boot yet.
 ## Release checklist
 
 - Open: which capsule may hold CameraCapture.
-- Signed as a separate step and added to an image's features.
+- Signed as a separate step and added to the features of an image.
 
 ## Real hardware bring-up checklist
 
-- A laptop's internal webcam behind its internal hub: listed, a 640x480
+- The internal webcam of a laptop behind its internal hub: listed, a 640x480
   YUY2 stream and an MJPEG stream read whole.
 - An external USB 2 webcam on an xHCI root port and behind a hub.
-- The compositor's indicator on while it streams and off after STOP.
+- The indicator of the compositor on while it streams and off after STOP.
 
 ## Explicit non-goals today
 

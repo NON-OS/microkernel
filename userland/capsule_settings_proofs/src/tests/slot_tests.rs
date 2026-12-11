@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The rows the Settings cursor stops on in Appearance: the theme and high
-//! contrast, the desktop's wallpaper, the count of those kept, then every
+//! contrast, the wallpaper of the desktop, the count of those kept, then every
 //! wallpaper of the collection in catalog order, then the pointer, then the
 //! displays' arrangement, display, scale and brightness. A wallpaper row is a
 //! stop of its own and names no field, so nothing meant for a field acts on it.

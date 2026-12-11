@@ -48,7 +48,7 @@ pub fn run() -> ! {
         let from = classify(|s| super::caller::runs(sender_pid, s));
         let from_shell = from == Caller::Shell;
         // `power` and `power.off` share this inbox: a POFF frame is the
-        // shell's power-off, anything else is the `power` protocol.
+        // shell power-off, anything else is the `power` protocol.
         let n = if crate::off::wire::is_poff(req) {
             crate::off::requested(req, from_shell, &mut out_buf)
         } else {

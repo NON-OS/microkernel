@@ -2,9 +2,9 @@
 
 Host proofs for `nsh_crypto`. There are 24 tests.
 
-- **X-Wing against the specification's three published vectors.** The
+- **X-Wing against the three published vectors of the specification.** The
   vectors are in `vectors/xwing.txt`, converted from the JSON that ships
-  with the `x-wing` crate, and kept with that file's digest. The tests
+  with the `x-wing` crate, and kept with the digest of that file. The tests
   check:
   - the key pair from the seed;
   - the ciphertext and secret from the encapsulation randomness;
@@ -13,11 +13,11 @@ Host proofs for `nsh_crypto`. There are 24 tests.
   - that a malformed key is refused.
 - **The transcript chain, the key schedule, the seven labels and the
   attestation challenge.** These are checked against
-  `vectors/schedule.txt`. Its values were computed with Python's `hashlib`
+  `vectors/schedule.txt`. Its values were computed with Python `hashlib`
   and `hmac` from the definitions in the spec, not from the crate.
 - **Known-answer sealed frames.** Four frames are checked against
-  `vectors/frames.txt`, which was sealed with the `cryptography` package's
-  ChaCha20-Poly1305 from the spec's layout. They sit at sequence 0, 1, 300
+  `vectors/frames.txt`, which was sealed with the `cryptography` package
+  ChaCha20-Poly1305 from the layout of the spec. They sit at sequence 0, 1, 300
   and the last one a direction has. This is what pins the nonce layout and
   the associated data to the spec.
 - **Sealed frames.** The tests check:
@@ -34,10 +34,10 @@ Host proofs for `nsh_crypto`. There are 24 tests.
   - A frame refused for the limit is not counted, and it ends the opener.
   - The opener counts the bytes it opens.
   - A length mismatch ends the opener.
-  - A buffer too small is the caller's error and ends nothing.
+  - A buffer too small is the error of the caller and ends nothing.
   - A seal that fails is not counted.
   - A frame with no type byte is refused by both sides.
-- **The handshake end to end, through `nsh_wire`'s encoders and parsers.**
+- **The handshake end to end, through `nsh_wire` encoders and parsers.**
   Both sides reach the same keys, each direction has its own, and the
   session keys are new keys. A server hello changed in flight leaves the
   keys apart, so the first sealed frame does not open.
@@ -47,12 +47,12 @@ caught. They cover:
 
 - the entry length, the type byte, the start label and the chaining;
 - one key used for both directions;
-- extract's salt and secret swapped;
+- extract salt and secret swapped;
 - session keys not bound to the transcript;
 - the challenge leaving out the host keys;
 - a reused label;
 - the sequence and byte counts, and both limits;
-- the nonce's layout;
+- the layout of the nonce;
 - the length field not bound (sealing or opening) or not checked;
 - the opener not counting bytes, surviving a refusal, a limit or a length
   mismatch, or ending on a short buffer;

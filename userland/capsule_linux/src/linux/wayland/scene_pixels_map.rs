@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The pages a window's pixels are kept in (scene_pixels.rs): asked of the
-//! kernel whole and given back whole, never the family's heap.
+//! The pages the pixels of a window are kept in (scene_pixels.rs): asked of the
+//! kernel whole and given back whole, never the heap of the family.
 
 use nonos_libc::{mk_mmap, mk_munmap};
 

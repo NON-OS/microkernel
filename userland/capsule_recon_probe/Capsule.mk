@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 # recon_probe: a scope-checked HTTP probe for authorised testing, built from
-# source against the std platform layer. It verifies the scope file's SSH
+# source against the std platform layer. It verifies the scope file SSH
 # signature against /etc/nonos-recon/allowed_signers, refuses every target
 # outside the scope, never follows a redirect, and appends each run to a
 # hash-chained audit log. Source and tests: this directory.
@@ -31,11 +31,11 @@ CAPSULE_NAMESPACE          := systems.nonos.tool.recon_probe
 CAPSULE_SERVICE_ENDPOINT   := service:5210:tool.recon-probe
 CAPSULE_REPLY_ENDPOINT     := reply:5211:endpoint.tool.recon-probe.reply
 # CoreExec | Network | IPC | Memory | FileSystem = 0x01 | 0x04 | 0x08 | 0x10
-# | 0x40 = 0x5D. Network for the probe's sockets through net.sockets,
+# | 0x40 = 0x5D. Network for the probe sockets through net.sockets,
 # FileSystem for the scope, its signature, the trust root and the audit log
-# through vfs. Debug (0x100) optional: only a test image's lab run asks for
+# through vfs. Debug (0x100) optional: the lab run of only a test image asks for
 # it, to copy the report to the serial log; from the terminal the report goes
-# to the terminal. The terminal runs it as `recon-probe` through the kernel's
+# to the terminal. The terminal runs it as `recon-probe` through the kernel
 # tool registry (src/userspace/tool_capsules/registry.rs).
 CAPSULE_REQUIRED_CAPS      := 0x5D
 CAPSULE_OPTIONAL_CAPS      := 0x100

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Sending the confirmed power off. It takes the confirmation itself, which
-//! only the router's answer makes (state/power_off.rs), so nothing in the
+//! only the answer of the router makes (state/power_off.rs), so nothing in the
 //! shell can reach the call without one.
 
 use core::ptr;

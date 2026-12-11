@@ -17,7 +17,7 @@
 use crate::state::Entry;
 use crate::tcp::{seq, TcpHeader, FLAG_ACK};
 
-/// Take the segment's ACK. True when it acknowledged new data.
+/// Take the ACK of the segment. True when it acknowledged new data.
 pub fn handle_ack(e: &mut Entry, hdr: &TcpHeader) -> bool {
     if !hdr.has_flag(FLAG_ACK) || !seq::leq(hdr.ack, e.tcb.send.nxt) {
         return false;

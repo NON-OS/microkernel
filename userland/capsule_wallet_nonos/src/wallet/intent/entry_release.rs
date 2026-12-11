@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A release's withdraw and anchors, from the entry: the listingId and
+ * A release withdraw and anchors, from the entry: the listingId and
  * releaseId as marketplace_abi derives them, and one kind 1 anchor per
  * proof_anchors word (Q5).
  */
@@ -31,7 +31,7 @@ use super::entry::Calls;
 use super::why::{ours, Why};
 
 /// Once the entry is ours: its bond id, release `i`, the listingId and
-/// that release's releaseId.
+/// the releaseId of that release.
 pub(super) struct Listed<'e> {
     pub bond_id: [u8; 32],
     pub rel: &'e CapsuleRelease,

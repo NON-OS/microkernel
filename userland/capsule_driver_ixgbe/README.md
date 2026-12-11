@@ -71,7 +71,7 @@ part up stage by stage (`bring/stage.rs`):
 4. the address and filters;
 5. HLREG0, RDRXCTL, FCTRL;
 6. DMATXCTL.TE and the TX queue;
-7. the RX queue, then RXCTRL.RXEN, inside the 82599's security-block hold.
+7. the RX queue, then RXCTRL.RXEN, inside the 82599 security-block hold.
 
 Then serve IPC until the process ends.
 
@@ -115,7 +115,7 @@ completing through `net.core`.
 
 ## Release checklist
 
-- Signed as a separate step and added to the image's features, with net.core,
+- Signed as a separate step and added to the features of the image, with net.core,
   net.l2, the setup wizard and capsule_attack re-signed for the NIC table.
 - One machine of each MAC photographed with those lines.
 

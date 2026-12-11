@@ -16,7 +16,7 @@
 
 use crate::syscall::{call_raw, N_MK_HV_BACKDOOR};
 
-/// One VMware backdoor call: the absolute pointer's commands and the
+/// One VMware backdoor call: the absolute pointer commands and the
 /// version, on a host that answers them. `out` gets EAX, EBX, ECX and EDX.
 #[no_mangle]
 pub extern "C" fn mk_hv_backdoor(cmd: u32, arg: u32, out: *mut [u32; 4]) -> i64 {

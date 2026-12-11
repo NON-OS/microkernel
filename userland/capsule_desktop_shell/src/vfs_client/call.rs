@@ -16,7 +16,7 @@
 
 //! Send one request and hand back the reply length only when the server
 //! answered with a success status. Every short or failed reply becomes None
-//! (or, through `call_status`, the server's errno, or `NO_REPLY` when nothing
+//! (or, through `call_status`, the server errno, or `NO_REPLY` when nothing
 //! answered) so callers never read a half-formed buffer.
 
 use alloc::vec::Vec;
@@ -31,7 +31,7 @@ pub(super) fn call(op: u16, body: &[u8], rx: &mut [u8]) -> Option<usize> {
     call_status(op, body, rx).ok()
 }
 
-/// As `call`, with the reason a request did not succeed: the server's errno,
+/// As `call`, with the reason a request did not succeed: the server errno,
 /// or `NO_REPLY` when no whole reply came back.
 pub(super) fn call_status(op: u16, body: &[u8], rx: &mut [u8]) -> Result<usize, i32> {
     let tx: Vec<u8> = build(op, body);

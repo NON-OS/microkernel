@@ -2,7 +2,7 @@
 
 `nonos_recon` is the engine for a TCP connect scan: parse a target and a port
 list, probe each port through a caller-supplied `Probe`, and format the
-result. Everything here is pure. The network connect is the caller's. `no_std`
+result. Everything here is pure. The network connect is that of the caller. `no_std`
 with `alloc` outside its own tests, no dependencies.
 
 ## Public surface
@@ -39,4 +39,4 @@ Eleven unit tests in `src/tests.rs` cover target and port parsing, the full
 range, and a scan and report driven by a table of canned outcomes. Run them
 with `cargo test`. The crate is not a `*_proofs` crate, so `nix flake check`
 does not run them. No Kani proofs. The pay-per-use tool licences that name
-`Recon` are covered in [Wallet](../../docs/handbook/apps/wallet.md).
+`Recon` are covered in [Wallet](../../docs/using/wallet.md).

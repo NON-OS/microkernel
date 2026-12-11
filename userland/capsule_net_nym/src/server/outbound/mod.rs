@@ -78,7 +78,7 @@ fn profile() -> Profile {
     profile_of(PROFILE.load(Ordering::Relaxed)).unwrap_or(LOW_RATE)
 }
 
-/// Choose the clock rates (0 low, 1 Nym's). The clocks start again on it.
+/// Choose the clock rates (0 those of low, 1 Nym). The clocks start again on it.
 pub fn set_profile(code: u8) -> bool {
     if profile_of(code).is_none() {
         return false;
@@ -92,7 +92,7 @@ pub fn profile_code() -> u8 {
     code_of(profile())
 }
 
-/// Queue `frames` for `owner`'s session; E_BUSY when they do not fit.
+/// Queue `frames` for `owner` session; E_BUSY when they do not fit.
 pub fn enqueue(owner: Option<(u32, u32)>, frames: Vec<Frame>, done: Done) -> u16 {
     let job = Job { owner, frames: frames.into_iter().collect::<VecDeque<_>>(), done };
     match QUEUE.lock().push(job) {

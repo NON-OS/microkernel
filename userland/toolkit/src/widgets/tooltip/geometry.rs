@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A tooltip's size, and where its box, shadow and text sit in `at`.
+//! A tooltip size, and where its box, shadow and text sit in `at`.
 
 use super::Tooltip;
 use crate::decorations::Rect;
@@ -37,7 +37,7 @@ pub(super) struct Parts {
 }
 
 impl Tooltip<'_> {
-    /// The text's width plus `SPACE.sm` each side, capped at `TOOLTIP_MAX_W`
+    /// The text width plus `SPACE.sm` each side, capped at `TOOLTIP_MAX_W`
     /// or the `max_width` asked for, by `PILL_H` plus the drop of the shadow
     /// under the box.
     pub fn size(&self) -> (u32, u32) {
@@ -52,7 +52,7 @@ impl Tooltip<'_> {
         scale().hair().saturating_mul(2)
     }
 
-    /// The tooltip's size, clamped to `at` and centred in it. The box takes
+    /// The size of the tooltip, clamped to `at` and centred in it. The box takes
     /// all of that but the bottom rows the shadow drops into, and the shadow
     /// is the box moved down by its drop, so both stay in `at`. The text sits
     /// `SPACE.sm` in from each side, centred vertically in the box.

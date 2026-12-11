@@ -35,7 +35,7 @@ fn tail(text: &str, room: i32) -> &str {
     clip_tail_by(text, room, |t| width(Role::RowValue, t))
 }
 
-/* Returns the field's box, for the click table, and the height used. */
+/* Returns the box of the field, for the click table, and the height used. */
 pub fn field(
     fb: &mut PaintBuffer,
     c: Rect,

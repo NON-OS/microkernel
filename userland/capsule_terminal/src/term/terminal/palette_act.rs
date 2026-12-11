@@ -23,7 +23,7 @@ use crate::palette::Index;
 use crate::term::theme::choice;
 
 impl Terminal {
-    /// Moves the washed row the way the menu's arrow keys do, wrapping
+    /// Moves the washed row the way the arrow keys of the menu do, wrapping
     /// among the rows the menu shows.
     pub(super) fn palette_step(&mut self, delta: i32) -> EventOutcome {
         let ix = Index::build(&self.tabs, self.active, self.prefs.project_slice());

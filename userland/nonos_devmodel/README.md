@@ -1,6 +1,6 @@
 # nonos_devmodel
 
-Driving a real driver's register code with no device attached. `FakeBar` is
+Driving the register code of a real driver with no device attached. `FakeBar` is
 the window, `run` puts a model on a second thread against it.
 
 ## What a concurrent model can and cannot reach
@@ -29,8 +29,8 @@ stays documented rather than asserted.
 
 It is a host-only library. The proof crates for i2c_pci, e1000, xhci,
 virtio_rng, rtl8169, hda, bga and virtio_gpu depend on it by path and point
-their driver's register window at a `FakeBar`. `nonos_i2cmodel` covers what a
-memory window cannot, the I2C controller's FIFOs.
+the register window of their driver at a `FakeBar`. `nonos_i2cmodel` covers what a
+memory window cannot, the FIFOs of the I2C controller.
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

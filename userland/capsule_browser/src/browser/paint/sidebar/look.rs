@@ -24,7 +24,7 @@ use crate::browser::ui::rect::area;
 use crate::browser::ui::sidebar_geom::{Row, RowKind};
 
 /// The icon and label a row is drawn with. A group row has neither: it
-/// shows the group's colour and name.
+/// shows the group colour and name.
 fn names(kind: RowKind) -> (Option<IconId>, &'static str) {
     let (icon, label) = match kind {
         RowKind::Start => (IconId::Home, "Start Page"),

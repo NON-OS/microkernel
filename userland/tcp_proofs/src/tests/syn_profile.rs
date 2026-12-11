@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The SYN profile: what the stack's opening segments carry on the wire, in
+//! The SYN profile: what the opening segments of the stack carry on the wire, in
 //! the shipped profile and the normalised one, and that the builder lays an
-//! options area out so the stack's own reader reads it back.
+//! options area out so the reader of the stack reads it back.
 
 use crate::peer::{connect, fresh, sent, SYN};
 use crate::tcp::syn_profile::{syn_options, syn_window, NORMALISED};
@@ -117,7 +117,7 @@ fn print_the_syn_bytes_for_the_branch_notes() {
 fn what_each_syn_makes_a_peer_send_for_30_mb() {
     // A peer sizes its segments by the MSS option in the SYN it was sent,
     // and by 536 when there is none (RFC 9293 3.7.1). Read here from the
-    // stack's own SYN bytes by the stack's own option reader.
+    // the SYN bytes of the stack by the option reader of the stack.
     const BYTES: usize = 30 * 1024 * 1024;
     for normalised in [false, true] {
         let b = syn_bytes(normalised);

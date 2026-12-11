@@ -39,7 +39,7 @@ pub(super) use cx::Cx;
 use scan::item_end;
 
 /* Nesting of style rules and conditional blocks followed; deeper blocks
- * are skipped whole, which bounds the parser's recursion. */
+ * are skipped whole, which bounds the recursion of the parser. */
 const MAX_DEPTH: u32 = 16;
 
 /* Append the rules of `src`: a whole sheet at top level, or the block of a

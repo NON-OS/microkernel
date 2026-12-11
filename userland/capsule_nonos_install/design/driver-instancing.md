@@ -31,7 +31,7 @@ installer eats the wrong target.
 
 The assignment travels through spawn args, which the kernel already
 delivers (`SYS_ARGS`). The spawner passes the PCI address of the
-assigned device and the instance's endpoint name; the driver's setup
+assigned device and the endpoint name of the instance; the driver setup
 path claims exactly that address or exits with a refusal on its
 serial tag. No argument means boot behavior, discovery, so the boot
 spawn plan does not change.
@@ -74,12 +74,12 @@ checked per request, never cached.
 
 1. Manifest instance-endpoint table for the block driver, plus the
    Capsule.mk surface to declare it. Costs the enrollment noted above.
-2. Args-driven device claim in the driver's setup path, refusal
+2. Args-driven device claim in the setup path of the driver, refusal
    proven in the host harness (claim wrong address, expect exit).
 3. The enroll-service operation behind consent, ACL-gated to the
    installer, spawning through the existing instance machinery.
 4. Installer step 5 wires capacity, read-back and the write plan
-   against `driver.virtio_blk1`, with the live medium's instance
+   against `driver.virtio_blk1`, with the live medium instance
    never receiving a write request at all.
 
 Steps 1 and 2 are self-contained and provable off the installer

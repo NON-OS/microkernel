@@ -33,15 +33,15 @@ pub(in crate::runner) struct DragState {
     pub(in crate::runner) base_y: u32,
     /// The edges a resize holds, the rect it started from, and where it is.
     pub(in crate::runner) resizing: Option<(Edges, Placed, Placed)>,
-    /// The pointer's shape the frame under it wants, and the one last asked
+    /// The pointer shape the frame under it wants, and the one last asked
     /// of the compositor (window_ops/tell_cursor.rs).
     pub(in crate::runner) cursor: (u8, u8),
-    /// The display's size as the compositor gave it at this drag's first
+    /// The size of the display as the compositor gave it at this drag first
     /// step: every later step of the same drag is clamped to it, not asked
     /// again (window_ops/move_window.rs).
     pub(in crate::runner) display: Option<(u32, u32)>,
     /// The last press on the title bar, the first of a double click
-    /// (double.rs), and the runner's clock as the event at hand came; None
+    /// (double.rs), and the clock of the runner as the event at hand came; None
     /// when the runner did not say, and then no press is the second.
     pub(in crate::runner) title_press: Option<super::TitlePress>,
     pub(in crate::runner) clock_ms: Option<i64>,
@@ -65,8 +65,8 @@ impl DragState {
         }
     }
 
-    /// The display's size for a step of this drag: the one read at its first
-    /// step, or `read`'s answer when none was. A failed read is not kept, so
+    /// The size of the display for a step of this drag: the one read at its first
+    /// step, or the answer of `read` when none was. A failed read is not kept, so
     /// the next step asks again.
     pub(in crate::runner) fn display_or(
         &mut self,
@@ -79,7 +79,7 @@ impl DragState {
     }
 
     /// The window was put at `at` under a drag whose pointer is at `local`
-    /// in the press's frame: later steps move it from there by what the
+    /// in the frame of the press: later steps move it from there by what the
     /// pointer moves (unmaximize.rs).
     pub(in crate::runner) fn rebase(&mut self, local: (i32, i32), at: (u32, u32)) {
         (self.press_x, self.press_y) = local;
@@ -88,9 +88,9 @@ impl DragState {
 }
 
 pub(in crate::runner) enum PointerAction {
-    /// Not the frame's: the event goes on to the app.
+    /// those of Not the frame: the event goes on to the app.
     None,
-    /// The frame's, with nothing to apply: a press on an edge, the motion of
+    //those of / The frame, with nothing to apply: a press on an edge, the motion of
     /// a resize, its release where it began. The app never sees it, so the
     /// row under an edge is not clicked by the press that resizes.
     Held,
@@ -102,7 +102,7 @@ pub(in crate::runner) enum PointerAction {
     HoverChanged,
     /// A double click on the title bar: maximized, or restored.
     ToggleMaximize,
-    /// A drag of a maximized window's title bar went far enough to take it
+    /// A drag of the title bar of a maximized window went far enough to take it
     /// out of full screen, held there (unmaximize.rs).
     Unmaximize(super::Grip),
 }

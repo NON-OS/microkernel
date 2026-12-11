@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Physical memory as consecutive 4 KiB frames, and one address space's
+//! Physical memory as consecutive 4 KiB frames, and one address space
 //! 4 KiB leaves over them, per test thread.
 //!
 //! Frame `i + 1` follows frame `i` in memory as the next-fit allocator hands
@@ -71,7 +71,7 @@ pub fn frame_addr(index: usize) -> PhysAddr {
     with(|m| PhysAddr::new(m.frames[index].0.as_ptr() as u64))
 }
 
-/// The address `va` resolves to in `asid`, as the paging manager's
+/// The address `va` resolves to in `asid`, as the paging manager
 /// `translate_in_asid` answers it: the frame plus the offset in the page.
 pub fn translate_in_asid(asid: u32, va: VirtAddr) -> Option<PhysAddr> {
     let v = va.as_u64();
@@ -84,7 +84,7 @@ pub fn translate_in_asid(asid: u32, va: VirtAddr) -> Option<PhysAddr> {
 }
 
 /// The frame and permissions of the 4 KiB leaf at `va`, as the paging
-/// manager's `page_in_asid` answers them.
+/// manager `page_in_asid` answers them.
 pub fn page_in_asid(asid: u32, va: VirtAddr) -> Option<(PhysAddr, PagePermissions)> {
     let v = va.as_u64();
     let (index, perms) = with(|m| m.leaves.get(&(asid, v & !(PAGE as u64 - 1))).copied())?;
@@ -96,7 +96,7 @@ fn with<R>(f: impl FnOnce(&mut Machine) -> R) -> R {
 }
 
 /// Map `va` in `asid` to the frame at `pa` with `perms`, replacing what was
-/// there, as the paging manager's `map_page_in_asid` does.
+/// there, as the paging manager `map_page_in_asid` does.
 pub fn map_page_in_asid(
     asid: u32,
     va: VirtAddr,
@@ -143,7 +143,7 @@ pub fn in_use() -> usize {
     with(|m| m.allocated.iter().filter(|a| **a).count())
 }
 
-/// `page_in_asid` with the walk and `f` together, as the paging manager's
+/// `page_in_asid` with the walk and `f` together, as the paging manager
 /// `with_page_in_asid` runs them under its lock. The model has one thread,
 /// so nothing can come between them here either.
 pub fn with_page_in_asid<R>(

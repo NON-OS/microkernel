@@ -3,10 +3,10 @@
 `nonos.shield`, the NOX Shield wallet the phone apps run, as the service the
 NONOS wallet window calls. It holds one `Wallet` of the phones' core
 ([`userland/shield_core`](../shield_core/README.md)) and answers the window
-over IPC: open the shield from the account's recovery words, read the pool,
+over IPC: open the shield from the recovery words of the account, read the pool,
 review and send deposits, prove private payments and withdrawals on this
 machine, follow them to the chain and settle one from the public account
-when no lander does. The window's side is
+when no lander does. The side of the window is
 [`capsule_wallet_nonos`](../capsule_wallet_nonos/README.md); the wire between
 them is [`shield_wire`](../shield_wire).
 
@@ -23,9 +23,9 @@ them is [`shield_wire`](../shield_wire).
   |---|---|---|
   | 0x01 | CoreExec | run at all, threads, `MkExit` |
   | 0x04 | Network | every read and send, through `net.socks5` (Nym) or `net.anon` (Tor) |
-  | 0x08 | IPC | the wallet window's calls, and the two network services |
-  | 0x10 | Memory | the prover's heap, about a gigabyte while it proves |
-  | 0x20 | Crypto | `CryptoRandom` for blindings and proof entropy, `MachineKey` for the store's file key |
+  | 0x08 | IPC | the wallet window calls, and the two network services |
+  | 0x10 | Memory | the heap of the prover, about a gigabyte while it proves |
+  | 0x20 | Crypto | `CryptoRandom` for blindings and proof entropy, `MachineKey` for the file of the store key |
   | 0x40 | FileSystem | the sealed note store under `/data/shield` |
 
 - It is a std capsule (`CAPSULE_BUILD_STD = std,panic_abort`), so the prover
@@ -37,7 +37,7 @@ them is [`shield_wire`](../shield_wire).
 
 ## Who may call it
 
-Only the wallet window. Every request's sender is matched against the pids
+Only the wallet window. The sender of every request is matched against the pids
 registered as `app.nonos_wallet`, `app.nonos_wallet.1` and
 `app.nonos_wallet.2`; anything else is answered `STATUS_DENIED` and nothing
 runs (`src/service.rs`).
@@ -50,7 +50,7 @@ a reply is the sequence number, a status and a body of `key=value` lines
 confirm, quote, send, withdraw, follow, self-settle, take back) starts as one
 background job and answers `STATUS_STARTED`; the window polls `OP_RESULT`
 each tick and may `OP_CANCEL` a proof. A second job while one runs is
-answered `STATUS_BUSY` with the running job's name (`src/jobs.rs`).
+answered `STATUS_BUSY` with the name of the running job (`src/jobs.rs`).
 
 | Status | Meaning |
 |---|---|
@@ -66,11 +66,11 @@ answered `STATUS_BUSY` with the running job's name (`src/jobs.rs`).
 - The recovery words arrive once, from the keyring through the window, and
   are held in a wrapper that zeroes them when the job ends, whether it ran or
   was refused. The request buffer is zeroed after every reply.
-- The store's file key is sealed under a key derived from the machine root
+- The file key of the store is sealed under a key derived from the machine root
   (`nonos_vault`, `src/guard.rs`), which the TPM gives only to this machine in
   the boot state that sealed it. A store opens only when its derived account
-  is the window's.
-- Randomness is the kernel's CSPRNG through getrandom's custom backend; a
+  is that of the window.
+- Randomness is the CSPRNG of the kernel through the custom backend of the getrandom; a
   short draw is an error, never zeros (`src/random.rs`).
 
 ## Network
@@ -92,10 +92,10 @@ more time and half a gigabyte more memory.
 
 ## Verification
 
-- `shield_core`'s own tests and pinned production vectors
+- `shield_core` tests and pinned production vectors
   (`cargo test --release` in `userland/shield_core`, and its README for the
   vectors).
-- `shield_wire`'s tests, and `wallet_proofs` for the window's side.
+- `shield_wire` tests, and `wallet_proofs` for the side of the window.
 - `nix build .#capsule-shield` builds it hermetically.
-- On a boot: `[SHIELD] capsule spawned` from init, and the window's Shield
+- On a boot: `[SHIELD] capsule spawned` from init, and the window Shield
   screen opening (docs/TESTING-LOCALLY.md).

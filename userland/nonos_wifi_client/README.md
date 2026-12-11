@@ -27,7 +27,7 @@ wizard reach a Wi-Fi driver (`src/services/registry/held.rs`).
 - `scan` returns the networks heard, as `ScanNetwork` entries.
 - `connect(ssid, pass)` joins under the flags the saved list holds for the
   network; `connect_with` takes the flags from a caller that already holds the
-  list (`net.core`'s autojoin). A join waits up to 20 s. The request body
+  list (`net.core` autojoin). A join waits up to 20 s. The request body
   holding the passphrase is wiped before the call returns.
 - `link` reports association, BSSID, SSID and, from a driver that runs WPA3,
   the AKM that ran.
@@ -66,5 +66,5 @@ this alone.
 `src/join_wire.rs`, `src/network.rs` and `src/wire.rs` by `#[path]` and run
 them on untrusted bytes.
 
-See [the network stack](../../docs/handbook/network/stack.md) and
-[drivers](../../docs/handbook/drivers.md).
+See [the network stack](../../docs/using/wifi-and-networking.md) and
+[drivers](../../docs/drivers/README.md).

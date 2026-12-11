@@ -16,12 +16,12 @@
 
 /*
  * What the config pins on a chain for deposit_check: the escrow, and the
- * forwarder's initcode hash its CREATE2 deposit addresses use.
+ * forwarder initcode hash its CREATE2 deposit addresses use.
  */
 
 use nonos_nox_config::{address, forwarder_initcode_hash, Contract};
 
-/// The escrow and the forwarder's initcode hash the config pins on a chain.
+/// The escrow and the forwarder initcode hash the config pins on a chain.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Pinned {
     pub escrow: [u8; 20],

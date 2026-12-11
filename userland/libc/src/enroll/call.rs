@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The five enrollment operations. Each returns the answer's length, or a
+//! The five enrollment operations. Each returns the answer length, or a
 //! negative errno: EPERM without DeviceSecret, EINVAL for a refused input,
 //! ENOENT when the TPM holds no certificate for that EK, EACCES when it
 //! refused the command, ENODEV with no TPM, ENOMEM when `out` is too short.
@@ -27,22 +27,22 @@ pub fn mk_enroll(op: u64, kind: u64, input: &[u8], out: &mut [u8]) -> i64 {
     call_raw(N_MK_ENROLL, [op, kind, ip, il, out.as_mut_ptr() as u64, out.len() as u64])
 }
 
-/// The EK's name, then its TPM2B_PUBLIC; `split_public` reads it.
+/// The name of the EK, then its TPM2B_PUBLIC; `split_public` reads it.
 pub fn ek_public(kind: u64, out: &mut [u8; PUBLIC_MAX]) -> i64 {
     mk_enroll(OP_EK_PUBLIC, kind, &[], out)
 }
 
-/// The EK's certificate, DER, as the manufacturer wrote it.
+/// The certificate of the EK, DER, as the manufacturer wrote it.
 pub fn ek_certificate(kind: u64, out: &mut [u8; CERT_MAX]) -> i64 {
     mk_enroll(OP_EK_CERTIFICATE, kind, &[], out)
 }
 
-/// The AK's name, then its TPM2B_PUBLIC.
+/// The name of the AK, then its TPM2B_PUBLIC.
 pub fn ak_public(out: &mut [u8; PUBLIC_MAX]) -> i64 {
     mk_enroll(OP_AK_PUBLIC, 0, &[], out)
 }
 
-/// The secret in the registrar's challenge, made for `kind`'s EK and this AK.
+/// The secret in the challenge of the registrar, made for `kind` EK and this AK.
 /// The caller wipes `out` once it has answered the registrar.
 pub fn activate(kind: u64, blob: &[u8], secret: &[u8], out: &mut [u8; SECRET_MAX]) -> i64 {
     let mut frame = [0u8; CHALLENGE_MAX];
@@ -52,7 +52,7 @@ pub fn activate(kind: u64, blob: &[u8], secret: &[u8], out: &mut [u8; SECRET_MAX
     }
 }
 
-/// The AK's ECDSA P-256 signature over SHA-256 of `AK_SIGN_LABEL || msg`, r then s.
+/// The ECDSA P-256 signature of the AK over SHA-256 of `AK_SIGN_LABEL || msg`, r then s.
 pub fn ak_sign(msg: &[u8; 32], out: &mut [u8; 64]) -> i64 {
     mk_enroll(OP_AK_SIGN, 0, msg, out)
 }

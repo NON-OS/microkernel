@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! Find the RTL8852BE on the PCI bus through the broker's device list. The
-//! ids are Linux v6.12 `rtw89/rtw8852be.c`'s `rtw89_8852be_id_table`
+//! Find the RTL8852BE on the PCI bus through the device list of the broker. The
+//! ids are Linux v6.12 `rtw89/rtw8852be.c` `rtw89_8852be_id_table`
 //! (10ec:b852, 10ec:b85b; `ids`). The registers are in a memory BAR that is not
 //! BAR0 (`pci.c`, `rtw89_pci_setup_mapping`, maps bar_id 2), so the first
 //! memory BAR is taken by scanning, and one too small for the highest
@@ -29,7 +29,7 @@ pub fn find() -> Option<Found> {
     buf[..(n as usize).min(MAX_DEVICES)].iter().find_map(pick)
 }
 
-/// The record's memory BAR, when it is an RTL8852BE with a window big enough.
+/// The memory BAR of the record, when it is an RTL8852BE with a window big enough.
 pub fn pick(r: &DeviceRecord) -> Option<Found> {
     if r.bus_kind != BUS_KIND_PCI
         || r.vendor != PCI_VENDOR_REALTEK

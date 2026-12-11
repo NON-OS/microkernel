@@ -9,7 +9,7 @@ runs on any machine today.
 
 `driver.rtsx0` drives a Realtek PCIe SD card reader (RTS5227 10ec:5227,
 RTS522A 10ec:522a) and serves the SD card in its slot as a block device:
-read, write, flush, capacity and identity. It is compared with Linux's
+read, write, flush, capacity and identity. It is compared with Linux
 `drivers/misc/cardreader/rtsx_pcr.c`, `rts5227.c` and
 `drivers/mmc/host/rtsx_pci_sdmmc.c`; the SD protocol follows the SD
 Physical Layer Simplified Specification.
@@ -36,10 +36,10 @@ down the register map and drains the DMA grants.
 
 ## Interface contract
 
-Service `driver.rtsx0` on port 4290; the kernel's client takes replies at
+Service `driver.rtsx0` on port 4290; the client of the kernel takes replies at
 `endpoint.4294967380` (port 4291), a capsule caller by MkIpcReply.
 `nonos_blk_client` names it `Driver::Rtsx`. Requests reach the medium only
-from the kernel's block layer (pid 0) and a StoreWrite holder, the
+from the kernel block layer (pid 0) and a StoreWrite holder, the
 installer (`serve/admits.rs`, C6), as the SATA, NVMe and virtio-blk
 drivers rule; a health check stays open.
 
@@ -50,8 +50,8 @@ word, request id, payload length; 20 bytes, little endian. A reply echoes
 it, then an i32 status, then the payload. Ops: 1 HEALTHCHECK, 2 CAPACITY
 (u64 blocks), 3 READ and 4 WRITE (lba u64, count u32 of 1..=128 blocks,
 then the blocks for a write), 5 FLUSH (answers once the card has
-programmed everything), 6 IDENTIFY (76 bytes in the SATA driver's layout:
-blocks, 512, model and serial lengths, medium 2 for SD, the CID's product
+programmed everything), 6 IDENTIFY (76 bytes in the layout of the SATA driver:
+blocks, 512, model and serial lengths, medium 2 for SD, the CID product
 name, its serial as 8 hex digits). Statuses: 0; -5 I/O; -6 past the end;
 -13 sender refused; -19 service ended, another card; -22 bad op or count;
 -30 write-protect switch; -90 bad length; -110 timed out; -123 no card.
@@ -65,15 +65,15 @@ Dma. No Irq. `CAPSULE_OPTIONAL_CAPS` = 0x100 (Debug), for the "rtsx:" lines.
 
 ## Privacy and persistence
 
-It keeps nothing. Each request's data passes through the DMA buffer and
+It keeps nothing. The data of each request passes through the DMA buffer and
 the IPC buffers and is wiped once answered (C8). The card is named in the
 log by its size alone; its CID never reaches a log line or a Debug print,
-and its serial goes only to a StoreWrite holder's IDENTIFY, for the
-installer's erase confirmation (C5).
+and its serial goes only to the IDENTIFY of a StoreWrite holder, for the
+the erase confirmation of installer (C5).
 
 ## Runtime lifecycle
 
-Start: find the reader, claim, map and init within libc `bring_up`'s
+Start: find the reader, claim, map and init within libc `bring_up`
 bounded retries. Bus Master goes on only once the command and DMA engines
 a dead owner may have left armed are stopped and the chip has answered
 the reset and flush after the stops (`setup/master.rs`); never before,
@@ -85,7 +85,7 @@ service (-19) for good, since two cards of one size cannot be told apart by
 size. A card-detect change latched in BIPR has the card identified again.
 Teardown powers a card down, stops both engines, masks BIER and writes the
 PCI command with Bus Master clear before the claim is released (C2). The
-release is the real guard; the driver's own clear takes effect once the
+release is the real guard; the clear of the driver takes effect once the
 kernel stores exact bits.
 
 ## Failure model
@@ -98,11 +98,11 @@ ends it at once and no CMD12 goes to an empty slot; an all-ones BIPR stops
 both engines. A failed write still gets the programming wait (after
 CMD12 if multi-block). The longest request, the card identified again
 (about 10.5 s) and then a write with every step at its limit (23.3 s),
-ends inside the kernel's 35 s wait for a reply (`worst_case_tests.rs`).
+ends inside the 35 s wait of the kernel for a reply (`worst_case_tests.rs`).
 
 ## Current implemented surface
 
-Chip bring-up in rtsx_pci_init_hw order with the RTS5227 family's ops;
+Chip bring-up in rtsx_pci_init_hw order with the ops of the RTS5227 family;
 card power-up as the MMC core drives this host; CMD0, 8, ACMD41, CMD2, 3,
 9, 7, 16, ACMD6; 25 MHz, 4-bit bus; ADMA reads (CMD17, 18) and writes
 (CMD24, 25), CMD12, and CMD13 until programmed.

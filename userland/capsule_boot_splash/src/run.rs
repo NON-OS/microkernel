@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The splash's whole life: raised on the compositor, redrawn at each new
+//! The whole life of the splash: raised on the compositor, redrawn at each new
 //! size the person asks for, and given back when they are done.
 
 use nonos_libc::{mk_attest_status, mk_uptime_ms, AttestStatus};

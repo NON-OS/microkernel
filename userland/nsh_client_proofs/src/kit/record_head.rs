@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A record's header, for a handshake whose document and enrolment pass.
+//! A record header, for a handshake whose document and enrolment pass.
 
 use super::attest::doc;
 use super::record::{SESSION, START};

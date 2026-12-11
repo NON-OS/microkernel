@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The scanout's two questions over the broker: whether the
-//! boot framebuffer is still this driver's, and letting the claim go once
+//! The two questions of the scanout over the broker: whether the
+//! boot framebuffer is still that of this driver, and letting the claim go once
 //! it is not (`loss`).
 
 use nonos_libc::{mk_boot_framebuffer, mk_device_release, BootFramebufferInfo};
 
 use crate::geometry::INFO_LEN;
 
-/// Whether the boot framebuffer is still this driver's: its 24 bytes.
+/// Whether the boot framebuffer is still that of this driver: its 24 bytes.
 pub fn holds(device_id: u64) -> bool {
     let mut info = BootFramebufferInfo::default();
     mk_boot_framebuffer(device_id, &mut info) == INFO_LEN as i64

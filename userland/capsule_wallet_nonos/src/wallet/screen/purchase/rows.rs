@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The terms a purchase shows: the market's, never the store's; at
-//! consent, terms::lines's.
+//! The terms a purchase shows: those of the market, never those of the store; at
+//! consent, those of terms::lines.
 
 use alloc::format;
 use alloc::string::String;

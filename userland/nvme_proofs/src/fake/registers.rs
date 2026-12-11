@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A register block in host memory. The driver's writes land in it and the
-//! fake controller's in turn, so each reads what the other wrote.
+//! A register block in host memory. The driver writes land in it and the
+//! fake controller in turn, so each reads what the other wrote.
 
 use std::cell::RefCell;
 use std::rc::Rc;

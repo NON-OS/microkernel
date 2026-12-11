@@ -11,7 +11,7 @@
 - Passive scan with WPA2/WPA3 flags and signal; join with WPA3-SAE (H2E and
  hunting-and-pecking, PMF) or WPA2-PSK (PSK and PSK-SHA256) through the shared
  `nonos_wifi_core`; group rekey; deauthentication handling; protected leave.
-- IPC status, scan, connect, link, and disconnect; net_core's link protocol.
+- IPC status, scan, connect, link, and disconnect; the link protocol of net_core.
 
 ## Wire format
 

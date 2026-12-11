@@ -22,7 +22,7 @@ use super::home_size::home_bytes;
 use super::quota::names_free;
 use super::used::{copies, kept, under};
 
-/* statfs's block size, the page size tmpfs counts in. */
+/* the block size of statfs, the page size tmpfs counts in. */
 pub const BSIZE: u64 = 4096;
 
 /*
@@ -44,7 +44,7 @@ pub fn of(point: &str, opts: &str) -> Result<Room, i64> {
             let (bytes, entries) = under(resolve::key(b"/").as_bytes())?;
             Ok(Room { blocks: bytes.div_ceil(BSIZE), free: 0, files: entries, files_free: 0 })
         }
-        /* The home's mounts, /home and /root, have the home's quota. */
+        /* The mounts of the home, /home and /root, have the quota of the home. */
         (p, true) if private::in_home(p.as_bytes()) => {
             let now = copies(under(&private::home_root().unwrap_or_default())?);
             Ok(Room {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Sockets: the family's own, kept in `sock`, and a stream outside the
+//! Sockets: the family, kept in `sock`, and a stream outside the
 //! family over the network chosen (guest_route.rs), which routed/ opens and
 //! carries: through net.socks5 on the Nym mixnet, net.anon on Tor.
 
@@ -51,7 +51,7 @@ mod pair;
 mod peer_addr;
 mod policy;
 mod poll;
-/* A development build's local mirror, dialled directly (dev-mirror). */
+/* A the local mirror of development build, dialled directly (dev-mirror). */
 #[cfg(feature = "dev-mirror")]
 pub mod raw;
 #[cfg(any(feature = "dev-mirror", feature = "install-fast-route"))]

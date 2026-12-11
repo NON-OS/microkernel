@@ -5,8 +5,8 @@ missing, a list comes back empty or an input is too large. Each app keeps that
 decision in a small file away from its drawing and IPC code; this crate
 compiles those files through `#[path]`, unchanged, so the tests hold the
 source the capsule builds. Its one dependency is `libm`. The apps are
-described in [docs/handbook/apps/system-apps.md](../../docs/handbook/apps/system-apps.md)
-and [docs/handbook/audio-and-media.md](../../docs/handbook/audio-and-media.md).
+described in [docs/using/apps.md](../../docs/using/apps.md)
+and [docs/using/audio.md](../../docs/using/audio.md).
 
 ## What is under test
 

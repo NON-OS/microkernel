@@ -15,6 +15,6 @@ carries, `nonos-bootloader/firmware/realtek/rtw8822c_fw.bin`, with
   `fw_tests::the_image_is_the_pinned_one` fails on any other bytes).
 - Copyright: Realtek Semiconductor Corp.
 - License: redistributable per the linux-firmware `WHENCE` entry for
-  `rtw88` (Realtek's redistribution terms,
+  `rtw88` (the redistribution terms of Realtek,
   `nonos-bootloader/firmware/realtek/LICENSE`). Retain this notice with the
   binary.

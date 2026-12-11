@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* One xattr call answered from the family's table. */
+/* One xattr call answered from the table of the family. */
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;

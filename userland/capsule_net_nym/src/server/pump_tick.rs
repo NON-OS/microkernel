@@ -20,12 +20,12 @@ use crate::server::handlers::drain_stream;
 ///
 /// A reply arrives when the mixnet is done with it, not when a client asks,
 /// and the delay is seconds of deliberate mixing. Draining only inside a
-/// client's read meant the answer had to arrive during the one moment someone
+/// client read meant the answer had to arrive during the one moment someone
 /// was looking, and every reply that missed that window sat in the socket
 /// until a later read happened to find it.
 ///
 /// Nothing is waited for here. Whatever the link already holds is taken and
-/// queued against the session it belongs to, so the client's next read finds
+/// queued against the session it belongs to, so the next read of the client finds
 /// it waiting rather than having to catch it in flight.
 pub fn pump_tick() {
     drain_stream(0);

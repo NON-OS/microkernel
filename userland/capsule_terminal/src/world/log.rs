@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The world's lines on the debug log: evidence of what it follows and
+//! The world lines on the debug log: evidence of what it follows and
 //! what the player did, quiet while nothing changes.
 
 use alloc::format;
 use core::sync::atomic::{AtomicU8, Ordering};
 
 /// One line when the number of lit windows changes, with the rate that
-/// changed it: evidence the scene follows the kernel's own counters.
+/// changed it: evidence the scene follows the counters of the kernel.
 pub fn note(lit: usize, shown: &mut usize, rate: f64) {
     if lit == *shown {
         return;
@@ -47,7 +47,7 @@ pub fn pressed(spot: Option<nonos_scene::Spot>) {
 }
 
 /// The place the figure last stood at, as `near` logged it: 0 none, else
-/// one more than the place's index.
+/// one more than the index of the place.
 static NEAR: AtomicU8 = AtomicU8::new(0);
 
 /// One line on the debug log each time the figure arrives at a different

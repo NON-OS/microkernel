@@ -4,8 +4,8 @@
 files under `/home/nonos/music` in the vfs (nothing ships with the system: the library is what the
 person downloads from Search or copies in), decodes the selected track, draws its waveform, and streams the PCM
 to the `audio.server` capsule (`userland/capsule_audio`). It is for any desktop user who wants to
-play local audio files. The handbook page is
-[Audio and media](../../docs/handbook/audio-and-media.md).
+play local audio files. The page is
+[Audio and media](../../docs/using/audio.md).
 
 ## Role
 
@@ -53,7 +53,7 @@ cannot play (`src/library/handed.rs`).
 converts to 48 kHz. A track is read and decoded a tick at a time (`src/loading.rs`), so the window
 keeps painting while it loads. The window is built from `src/ui/`: a shell (`ui/shell/`), screens
 for Home, Library, Search, Now Playing, Downloads and Settings (`ui/screen/`), drawn with the
-toolkit's shared widgets. One target table (`ui/targets.rs`) names what is under a point for the
+the shared widgets of the toolkit. One target table (`ui/targets.rs`) names what is under a point for the
 painters, the click and the hover alike.
 Keys (`src/ui/event.rs`, `src/ui/shortcut.rs`): space or Enter play and pause, Left and Right seek
 10 seconds of the track at its own sample rate, Up and Down step the volume 5%, M mutes, N and P
@@ -62,8 +62,8 @@ go to the next and previous track, S shuffles, R repeats and / opens Search. On 
 erases, Esc clears and Enter plays the first match, or downloads an https address; the arrows
 still seek and step the volume.
 
-The volume slider and mute are the system's master volume (`src/audio_client/master.rs`,
-`audio.server` `OP_SET_VOLUME`), the one the keyboard's volume keys step; the window asks for it
+The volume slider and mute are the master volume of the system (`src/audio_client/master.rs`,
+`audio.server` `OP_SET_VOLUME`), the one the volume of the keyboard keys step; the window asks for it
 every two seconds so a key press shows on the slider.
 
 Downloads (`src/fetch/`, `src/app/fetched.rs`): an https link to an MP3 joins the Downloads page,
@@ -75,14 +75,14 @@ resumed up to six times, and the file is read as MP3 or WAV before it is moved i
 `/home/nonos/music`; anything else is deleted with a sentence that says what it was. The first
 to finish while nothing plays starts playing.
 
-Times and seeks count the track's own frames at its own rate (`Transport::frames_to_ms`). An MP3
-has no length in its header: the load's pass through it records each frame's offset
+Times and seeks count the frames of the track at its own rate (`Transport::frames_to_ms`). An MP3
+has no length in its header: the load pass through it records each frame offset
 (`src/decode/mp3_index.rs`), which gives its length once the pass ends and lets a seek start a
-frame or two before the target to refill the bit reservoir, then skip into it. A track's Time
+frame or two before the target to refill the bit reservoir, then skip into it. A track Time
 column shows `--` until it has loaded once. Tags are read a few files a tick
 (`src/library/tag_pass.rs`, `src/library/tags/`: ID3v2.2 to 2.4 and ID3v1) for the title, artist
 and album; a file with none keeps its file name as the line under its title, and no artist is made
-up. The Library's Artists and Albums tabs order tracks by those tags (`src/library/order.rs`). The playing row's four-bar meter is lit by the loudest
+up. The Library Artists and Albums tabs order tracks by those tags (`src/library/order.rs`). The playing row four-bar meter is lit by the loudest
 sample just sent to the output, at about -24, -18, -12 and -6 dB (`src/ui/widget/eq.rs`). Lists
 scroll with the wheel.
 
@@ -105,11 +105,11 @@ alone. Nothing about what was played is kept after the window closes.
 ## Limits
 
 - `tests/host/` is a subdirectory with no `[[test]]` entries, so cargo does not discover it; no
-  script in the repo runs it. `userland/apps_proofs` covers the transport, the WAV decoder's
-  rewind, the waveform peaks, the track size limit, the stepped load, the library's listing and
+  script in the repo runs it. `userland/apps_proofs` covers the transport, the WAV decoder
+  rewind, the waveform peaks, the track size limit, the stepped load, the library listing and
   Artists and Albums orders, the tag reader (`audio_tags_tests`), the Downloads list and its lines
   (`audio_downloads_tests`), the volume and keys (`audio_keys_tests`), the handed-over file, the lines the transport bar shows when it cannot
   play, the stream given back when a window closes or play ends, the format label and which track
-  a click on the rail's queue means, and (`audio_time_tests`) times at a track's own rate, the
-  MP3 frame index's length and seek plan, the row meter, the Search keys and the file-name byline.
+  a click on the queue of the rail means, and (`audio_time_tests`) times at the rate of a track, the
+  MP3 frame index length and seek plan, the row meter, the Search keys and the file-name byline.
   The MP3 decoder itself (C, built by `build.rs`) and the rest of the UI are not covered.

@@ -16,7 +16,7 @@
 
 //! Streams opening on the Nym mixnet each cost the serve loop a slice when
 //! they step. However many are opening, a pass of the loop steps one at
-//! most, sharing the pass's one wait with the quiet streams, and each gets
+//! most, sharing the one wait of the pass with the quiet streams, and each gets
 //! its turn within as many passes as there are streams.
 
 use super::routed_quiet_tests::pass;
@@ -26,14 +26,14 @@ mod opening_turn;
 use opening_turn::{may_step, turn};
 use std::sync::Mutex;
 
-/// pass.rs keeps one flag for the capsule's one serve loop; the tests here
-/// take turns with it, as the loop's passes do.
+/// pass.rs keeps one flag for the one serve loop of the capsule; the tests here
+/// take turns with it, as the passes of the loop do.
 static LOOP: Mutex<()> = Mutex::new(());
 
 const STEP: &str = include_str!("../../../capsule_linux/src/linux/net/routed/step.rs");
 const DRIVE: &str = include_str!("../../../capsule_linux/src/linux/net/routed/drive.rs");
 
-/// One pass of the serve loop over `stepped` (each opening stream's last
+/// One pass of the serve loop over `stepped` (each opening stream last
 /// step), every stream looked at once, as parked connects are each tick.
 /// The streams that stepped.
 fn pass(stepped: &mut [i64], now: i64) -> Vec<u32> {

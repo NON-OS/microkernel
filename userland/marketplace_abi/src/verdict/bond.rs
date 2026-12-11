@@ -17,7 +17,7 @@
 //! The install_ready bond gate: a listing that sells needs an
 //! active bond of at least the market minimum, read through settle no more
 //! than an hour ago, whose payee and publisher key are the
-//! entry's own. In escrow mode the price is at most the bond's amount, the
+//! entry. In escrow mode the price is at most the amount of the bond, the
 //! most a lost dispute can slash.
 
 use super::bond_reading::BondReading;
@@ -33,7 +33,7 @@ pub enum BondVerdict {
     Active,
     /// No reading, or one older than BOND_MAX_AGE (or from the future).
     Unread,
-    /// Another payee's or another publisher key's bond.
+    /// Another payee or another publisher key bond.
     NotThisListing,
     /// Not active, or unbonding.
     Inactive,

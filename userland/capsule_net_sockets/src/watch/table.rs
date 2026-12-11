@@ -33,13 +33,13 @@
 //! - `pending`: bits fired and not yet handed to the client.
 //! - `inflight`: bits sent in the doorbell outstanding, kept until its ARM
 //!   says it arrived. A doorbell that lands while its thread waits on a
-//!   call's reply is dropped by the kernel with every other uncorrelated
+//!   the reply of the call is dropped by the kernel with every other uncorrelated
 //!   message, so delivery is never taken on trust: an ARM naming any other
 //!   seq (the client lost the doorbell and does not know it) hands those
 //!   bits back, and nothing fired is ever lost.
 //! - `hup_told`: HUP and ERR are reported unasked, each once.
 //! - A waiter has at most one doorbell outstanding; the next goes only after
-//!   its ARM, so a waiter's inbox holds at most one doorbell from here.
+//!   its ARM, so the inbox of a waiter holds at most one doorbell from here.
 
 /// Readable: a recv would return data, or a listener has a connection.
 pub const READ: u8 = 0x01;
@@ -62,7 +62,7 @@ pub(super) struct Watch<K> {
     pub(super) armed: u8,
     pub(super) pending: u8,
     pub(super) inflight: u8,
-    /// The level `observe_level` read last (WATCH's at first).
+    /// The level `observe_level` read last (WATCH at first).
     pub(super) last: u8,
     pub(super) hup_told: bool,
 }
@@ -89,7 +89,7 @@ pub enum Armed {
     Acked,
     /// It named no doorbell outstanding (a lost one, a stale one, or none
     /// at all): whatever was in flight is pending again, to be handed over
-    /// in this ARM's reply.
+    /// in the reply of this ARM.
     Resent,
     /// The thread waits on nothing here.
     Unknown,
@@ -152,7 +152,7 @@ impl<K: Copy + Eq, const CAP: usize> Watches<K, CAP> {
     }
 
     /// WATCH `key` for `interest`, telling `waiter` with `token`; `level` is
-    /// the socket's readiness now, which the reply hands back. A second WATCH
+    /// the socket readiness now, which the reply hands back. A second WATCH
     /// on the same socket replaces the first.
     pub fn watch(
         &mut self,
@@ -194,7 +194,7 @@ impl<K: Copy + Eq, const CAP: usize> Watches<K, CAP> {
         true
     }
 
-    /// The service learned `key`'s readiness is `level`. Returns the waiter
+    /// The service learned `key` readiness is `level`. Returns the waiter
     /// to send a doorbell to now, if this made one due.
     pub fn observe(&mut self, key: K, level: u8) -> Option<u32> {
         let i = self.find(key)?;
@@ -214,8 +214,8 @@ impl<K: Copy + Eq, const CAP: usize> Watches<K, CAP> {
         due.then_some(tid)
     }
 
-    /// Move up to `max` of `tid`'s ready sockets into `out`, slot order:
-    /// how many, and whether more are left behind. For an ARM's reply,
+    /// Move up to `max` of `tid` ready sockets into `out`, slot order:
+    /// how many, and whether more are left behind. For the reply of an ARM,
     /// which reaches the caller or fails its call: handed over for good.
     pub fn take(&mut self, tid: u32, max: usize, out: &mut [Ready]) -> (usize, bool) {
         self.move_out(tid, max, out, false)
@@ -242,7 +242,7 @@ impl<K: Copy + Eq, const CAP: usize> Watches<K, CAP> {
         (n, false)
     }
 
-    /// A doorbell's worth for `tid`: the sequence number it goes under, the
+    /// The worth of a doorbell for `tid`: the sequence number it goes under, the
     /// entries in `out`, and whether more are left. None when nothing is
     /// ready or one is already outstanding; an empty harvest takes no number.
     pub fn harvest(
@@ -265,7 +265,7 @@ impl<K: Copy + Eq, const CAP: usize> Watches<K, CAP> {
     }
 
     /// ARM(seq) from `tid` itself (the service passes the sender, which the
-    /// kernel stamps, so no thread arms another's): the doorbell `seq`
+    /// kernel stamps, so no thread arms another): the doorbell `seq`
     /// arrived, or, naming anything else, the client has lost track and
     /// whatever was in flight is handed over again. Either way the next
     /// doorbell may go, and the caller answers with `take`. A seq is never

@@ -16,7 +16,7 @@
 
 //! Enough ELF to find the program headers of a 64-bit little-endian
 //! x86_64 image. Parsing lives here and not in the kernel: a malformed
-//! header is this capsule's problem and nobody else's.
+//! header is the problem of this capsule and that of nobody else.
 
 use super::read::{u16v, u64v};
 

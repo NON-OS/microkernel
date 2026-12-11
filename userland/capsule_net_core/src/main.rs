@@ -35,7 +35,7 @@ mod watch;
 use nonos_libc::{heap_init, mk_exit};
 
 /// # Safety
-/// The kernel enters here once, on the capsule's own fresh stack.
+/// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {
@@ -43,7 +43,7 @@ pub unsafe extern "C" fn _start() -> ! {
     }
     // Register and serve before any interface is bound. The stack has no link at
     // boot (the WiFi link is down until the user associates and a laptop has no
-    // cable), so binding is done opportunistically from the serve loop's periodic
+    // cable), so binding is done opportunistically from the serve loop periodic
     // re-evaluation. Registering first keeps net_core reachable while it waits, so
     // a client can see it is up but unbound instead of finding no service at all.
     register::all();

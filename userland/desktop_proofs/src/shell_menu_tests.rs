@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The shell's menus as the shared `Menu`, lit by a `Pointer`: a row lights over
+//! The shell menus as the shared `Menu`, lit by a `Pointer`: a row lights over
 //! the box its click names, a press holds only the row it began on, and an off
 //! row dims without moving the rest, at each scale the scale test sets.
 

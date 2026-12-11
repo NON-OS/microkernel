@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! MkAcpiEvent: a control-method button pressed, the lid, or the hottest
-//! thermal zone, to the kernel. The numbers are the kernel's
+//! thermal zone, to the kernel. The numbers are the kernel
 //! (`broker::acpi::platform_event`).
 
 use super::acpi::{ok, tag4, Errno};
@@ -52,7 +52,7 @@ pub fn button_taken() -> Result<bool, Errno> {
 }
 
 /// The Global Lock held, or about to be given back. A refusal costs only
-/// the release on this capsule's exit, so it is not reported.
+/// the release on the exit of this capsule, so it is not reported.
 pub fn lock_told(held: bool) {
     let _ = acpi_event(GLOBAL_LOCK, u64::from(held));
 }

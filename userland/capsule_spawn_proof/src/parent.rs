@@ -137,7 +137,7 @@ fn cross_thread_file() -> Result<String, String> {
 }
 
 /// A spawned thread reads a large store file, as libtest does for each test
-/// it starts: the image of std_tests when present, else this program's own.
+/// it starts: the image of std_tests when present, else this program.
 fn thread_reads_program() -> Result<String, String> {
     let path = if std::fs::metadata("/capsules/std_tests.elf").is_ok() {
         "/capsules/std_tests.elf"
@@ -194,7 +194,7 @@ fn large_copy() -> Result<String, String> {
 }
 
 /// A tree with a sibling that shares its prefix: read_dir gives the
-/// directory's own entries, by name, with full paths and real metadata, and
+/// the entries of directory, by name, with full paths and real metadata, and
 /// remove_dir_all takes the tree and leaves the sibling.
 fn dir_tree() -> Result<String, String> {
     let root = "/tmp/spawn_proof/tree";
@@ -246,7 +246,7 @@ fn stack_guard() -> Result<String, String> {
         .stdin(Stdio::null())
         .output()
         .map_err(|e| format!("spawn: {e}"))?;
-    // Only the child's own verdict counts. A child ended by a fault proves
+    // The verdict counts of Only the child. A child ended by a fault proves
     // nothing: an overflow that ran through the heap ends that way too.
     match out.status.code() {
         Some(INTACT) => Ok("the thread ran through its stack and faulted at the guard; the heap canary is intact".into()),
@@ -285,8 +285,8 @@ fn stdout_backpressure() -> Result<String, String> {
     }
 }
 
-/// Three thousand detached threads, one after another, each with std's
-/// 1 MiB stack. A detached thread's stack used to be leaked, about 3 GiB
+/// Three thousand detached threads, one after another, each with std
+/// 1 MiB stack. The stack of a detached thread used to be leaked, about 3 GiB
 /// here, until spawning failed for lack of memory; now each later spawn
 /// frees the stacks of threads that have ended.
 fn detached_threads() -> Result<String, String> {
@@ -305,7 +305,7 @@ fn detached_threads() -> Result<String, String> {
 }
 
 /// What the C library does to make part of a PROT_NONE stretch writable
-/// (musl's thread stacks; there is no MkMprotect): map sixteen pages, unmap
+/// (the thread stacks of musl; there is no MkMprotect): map sixteen pages, unmap
 /// the middle eight, map those eight again at their own address, write them,
 /// and unmap each piece.
 fn remap_part() -> Result<String, String> {
@@ -336,7 +336,7 @@ fn remap_part() -> Result<String, String> {
     Ok("16 pages mapped, the middle 8 unmapped and mapped again in place, every piece unmapped".into())
 }
 
-/// MMAP's flags at their edges: a bit the kernel does not know is refused, not
+/// The flags of MMAP at their edges: a bit the kernel does not know is refused, not
 /// ignored; MAP_GUARDED is refused with an address the caller names; a guarded
 /// range maps and unmaps whole, and part of it is refused.
 fn mmap_flags() -> Result<String, String> {
@@ -417,7 +417,7 @@ fn write_exec_refused() -> Result<String, String> {
     Ok("write with execute refused, at any address; read-write and read-execute each given".into())
 }
 
-/// rename(2)'s rules through std::fs::rename, and the modified time the store
+/// rename(2) rules through std::fs::rename, and the modified time the store
 /// stamps. A temporary renamed over a file replaces it in one step, which is
 /// how cargo, rustc and git write a file atomically.
 fn rename_and_mtime() -> Result<String, String> {
@@ -597,7 +597,7 @@ fn udp_options() -> Result<String, String> {
     Ok(format!("timeout waited {waited:?}; nonblocking WouldBlock; ttl 64 kept, others Unsupported"))
 }
 
-/// A peer on the host (QEMU's 10.0.2.2, port 4590) sends 256 KiB, byte i
+/// A peer on the host (the 10.0.2.2, port 4590 of QEMU) sends 256 KiB, byte i
 /// being (i * 31 + 7) mod 256. Every byte must arrive, read through buffers of
 /// odd sizes, half of them in nonblocking mode, where a read that lapses used
 /// to lose what the service had already taken. With no peer it says SKIP.
@@ -646,7 +646,7 @@ fn tcp_stream_intact() {
     report("tcp stream intact", result);
 }
 
-/// Datagrams to the host's UDP echo (QEMU's 10.0.2.2:4591) and back. The
+/// Datagrams to the UDP echo of the host (QEMU 10.0.2.2:4591) and back. The
 /// payload must come back as sent, without the six bytes of source address
 /// the UDP service puts ahead of it, and recv_from must name the echo as its
 /// sender. A datagram longer than the buffer is cut, and none of it is left
@@ -693,9 +693,9 @@ fn udp_datagrams() -> Result<String, String> {
     Ok(format!("payload whole and from {echo}; 100 bytes cut to 10 with nothing left over; connected send and recv; unconnected send refused"))
 }
 
-/// The host's UDP echo through socket2, as tokio and other crates reach
+/// The UDP of the host echo through socket2, as tokio and other crates reach
 /// sockets. The socket says it is DGRAM; recv_from returns the payload as
-/// sent, without the service's six-byte sender, and names the echo; and a
+/// sent, without the service six-byte sender, and names the echo; and a
 /// read timeout set on the socket holds, where it used to be set on a
 /// borrowed std socket and lost, so the read waited forever.
 fn socket2_datagrams() -> Result<String, String> {
@@ -738,11 +738,11 @@ fn socket2_datagrams() -> Result<String, String> {
 }
 
 /// A stream opened on this thread, half read on a worker that then ends, the
-/// rest read here after the socket service's reaper has had its turn. Each
+/// rest read here after the reaper of the socket service has had its turn. Each
 /// thread is a pid of its own on NONOS, so this shows net.sockets takes a
 /// socket from any thread of the process that made it, and keeps it until
 /// the process, not the thread, ends. The host peer serves one connection at
-/// a time, so this one waits out the last check's.
+/// a time, so this one waits out those of the last check.
 fn tcp_across_threads() {
     use std::io::Read;
     const TOTAL: usize = 256 * 1024;
@@ -781,7 +781,7 @@ fn tcp_across_threads() {
 }
 
 /// The upstream std test suite, when the store carries it (a development
-/// image does): libtest's output reaches serial through this process's own
+/// image does): the output of libtest reaches serial through this process
 /// stdout, which an inherited child stream is copied to.
 fn std_tests() {
     if std::fs::metadata("/capsules/std_tests.elf").is_err() {
@@ -854,12 +854,12 @@ fn busy() -> Result<String, String> {
     }
 }
 
-/// A grandchild reads its parent's stdin. This side starts a middle copy
+/// A grandchild reads the stdin of its parent. This side starts a middle copy
 /// (raw MkProcSpawn, to grant it ProcessSpawn, which the manifest offers but
-/// std's Command never asks for), feeds its stdin two lines and closes it.
-/// The middle starts the echo copy with std's defaults, inheriting stdin and
-/// stdout. The two lines must come back from the middle's stdout, and the
-/// middle must exit 0, the echo's own status.
+/// the Command of std never asks for), feeds its stdin two lines and closes it.
+/// The middle starts the echo copy with the defaults of the std, inheriting stdin and
+/// stdout. The two lines must come back from the stdout of the middle, and the
+/// middle must exit 0, the status of the echo.
 fn inherited_stdin() -> Result<String, String> {
     const SENT: &[u8] = b"first line\nsecond line\n";
     let files = Files::read(BASE).map_err(|e| format!("read: {e}"))?;
@@ -901,7 +901,7 @@ fn inherited_stdin() -> Result<String, String> {
     }
 }
 
-/// Crypto is in the manifest's optional set but not in the parent's.
+/// Crypto is in the optional set of the manifest but not in those of the parent.
 fn beyond_parent() -> Result<String, String> {
     let files = Files::read(BASE).map_err(|e| format!("read: {e}"))?;
     let rc = files.spawn(CRYPTO, b"spawn_proof\0child");

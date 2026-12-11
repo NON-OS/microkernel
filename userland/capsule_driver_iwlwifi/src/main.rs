@@ -39,7 +39,7 @@ const DRIVER: &[u8] = b"driver.iwlwifi";
 
 /// # Safety
 /// The capsule entry point. The kernel loader calls this once on a fresh stack
-/// with the capsule's heap region reserved; it must never be called from Rust.
+/// with the heap region of the capsule reserved; it must never be called from Rust.
 ///
 /// Without an Intel Wi-Fi function the driver says so and leaves
 /// (`EXIT_ABSENT`) before claiming anything. One that is there but not run

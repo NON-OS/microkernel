@@ -37,8 +37,8 @@ use nonos_git::{
 fn gx(dir: &Path, args: &[&str]) -> Output {
     Command::new("git")
         .current_dir(dir)
-        .env("GIT_COMMITTER_NAME", "ek")
-        .env("GIT_COMMITTER_EMAIL", "ek@nonos.systems")
+        .env("GIT_COMMITTER_NAME", "user")
+        .env("GIT_COMMITTER_EMAIL", "user@example.org")
         .env("GIT_COMMITTER_DATE", "1700000000 +0000")
         .env("GIT_EDITOR", "true")
         // Nothing from this machine's config (a signing key, hooks, another

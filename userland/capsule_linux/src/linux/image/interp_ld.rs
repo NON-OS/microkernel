@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading, proving and placing a program's interpreter.
+//! Reading, proving and placing the interpreter of a program.
 
 use alloc::vec::Vec;
 
@@ -27,11 +27,11 @@ use super::loaded::LoadError;
 /// The largest image that will be read out of the store.
 const MAX_IMAGE: u32 = crate::linux::program_max::PROGRAM_MAX;
 
-/// Where the interpreter's entry point ended up.
+/// Where the entry point of the interpreter ended up.
 pub(super) fn place(guest: &mut Guest, path: &[u8]) -> Result<u64, LoadError> {
-    // Confined by `visible`, and followed through the guest's links: Debian
+    // Confined by `visible`, and followed through the links of the guest: Debian
     // names its loader by /lib64, a link into /usr. The loader is proved by
-    // the path it resolves to, never the link's.
+    // the path it resolves to, those of never the link.
     let at = guest.links.follow(visible(b"/", path), true);
     let raw: Vec<u8> = store_read(&key(&at), MAX_IMAGE).map_err(|_| LoadError::Interp)?;
     if let Err(why) = crate::linux::attest::verify(&at, &raw) {

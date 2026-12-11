@@ -3,42 +3,42 @@
  * Copyright (C) 2026 NONOS Contributors
  * SPDX-License-Identifier: AGPL-3.0-or-later
  *
- * posix_spawn: a signed program started as this process's own child with
- * MkProcSpawn, the call Rust std's Command makes on NONOS.
+ * posix_spawn: a signed program started as the child of this process with
+ * MkProcSpawn, the Command of the call Rust std makes on NONOS.
  *
  * A program is named by its store path, with or without ".elf", or for
  * posix_spawnp by a bare name looked up under /capsules. Its four signed
  * files (.elf, .nonos_id_cert.bin, .manifest.bin, .zk_trailer.bin) are read
  * and handed to the kernel, which verifies them as any capsule load and
- * bounds the child inside this process's capabilities. Spawning needs
+ * bounds the child inside the capabilities of this process. Spawning needs
  * ProcessSpawn; a process without it gets EPERM and never makes the call,
  * since the kernel ends a capsule that calls outside its manifest.
  *
  * The child gets its argument vector, working directory and environment in
  * the nonos-start/1 header crt1.c reads. It inherits no descriptors: a
- * NONOS program's streams are its stdin and one output stream, stdout and
- * stderr together, each with a route MkProcSpawn sets (the kernel's
+ * The streams of NONOS program are its stdin and one output stream, stdout and
+ * stderr together, each with a route MkProcSpawn sets (the kernel
  * process::stdio_route). So the file actions are read as what they make of
- * the child's descriptors 0, 1 and 2:
+ * the child descriptors 0, 1 and 2:
  *
- *   stdin   a pipe's read end: the parent's writes to that pipe go to the
- *           child (MkProcInput), and closing it ends the child's input. This
- *           process's own stdin, or /dev/tty: the child reads what this
+ *   stdin   the read end of a pipe: the writes of the parent to that pipe go to the
+ *           child (MkProcInput), and closing it ends the input of the child. This
+ *           the stdin of process, or /dev/tty: the child reads what this
  *           process would, the Terminal shared as a Unix child shares it
  *           (route Parent). /dev/null or closed: end of input at once.
- *   stdout  a pipe's write end: reading that pipe reads the child's output
+ *   stdout  the write end of a pipe: reading that pipe reads the child output
  *           (MkProcOutput), and a child that gets ahead of its reader waits
- *           instead of losing output (route Pipe). This process's stdout, or
+ *           instead of losing output (route Pipe). This process stdout, or
  *           /dev/tty: the child writes where this process does, as it writes
  *           (route Parent). /dev/null or closed: nowhere (route Null).
  *   stderr  the same stream as stdout. A separate pipe for it reads end of
  *           file once its other ends are closed: nothing is written to it.
  *
  * A kernel older than the routes refuses any of them (EINVAL); the spawn is
- * then made without, and this process copies or drops the child's output
+ * then made without, and this process copies or drops the child output
  * itself while it waits for the child, as before the routes.
  *
- * A file, a socket or another child's pipe as one of those streams needs a
+ * A file, a socket or the pipe of another child as one of those streams needs a
  * relay this library does not have: posix_spawn fails with ENOTSUP rather
  * than drop the stream. Actions on descriptors above 2 are checked and
  * performed (an open can create a file) but give the child nothing.
@@ -61,23 +61,23 @@
 
 /* Capability::ProcessSpawn (userland/platform/nonos_manifest caps/bit.rs). */
 #define CAP_PROCESS_SPAWN (1ULL << 44)
-/* The kernel's bound on the start blob (ARGV_BYTES_MAX). */
+/* The kernel bound on the start blob (ARGV_BYTES_MAX). */
 #define START_MAX 4096
 #define OUT_CHUNK 4096
 #define MSOW_CHUNK 240
 
-/* MkProcSpawn's reserved word: stdout's route in bits 0-1, stdin's in 4-5
+/* The reserved word of MkProcSpawn: stdout route in bits 0-1, stdin in 4-5
  * (process::stdio_route). */
 enum { OUT_OWN = 0, OUT_PIPE = 1, OUT_PARENT = 2, OUT_NULL = 3 };
 enum { IN_OWN = 0, IN_PARENT = 1 << 4 };
 
 extern char **__environ;
 
-/* --------------------------------------------------- children's output */
+/* --------------------------------------------------- children output */
 
 enum { DRAIN_NONE, DRAIN_COPY, DRAIN_DROP };
 
-#define MAX_CHILDREN 64      /* the kernel's limit of live children */
+#define MAX_CHILDREN 64      /* the kernel limit of live children */
 static volatile int kids_lock[1];
 static struct { uint32_t pid; int drain; } kids[MAX_CHILDREN];
 
@@ -99,7 +99,7 @@ static int kid_drain(uint32_t pid)
 	return d;
 }
 
-/* Copy or drop what the child has written so far; 1 if this child's output
+/* Copy or drop what the child has written so far; 1 if this child output
  * is drained here at all (so a waiter should come back to it). */
 hidden int __nonos_spawn_pump(int pid)
 {
@@ -158,10 +158,10 @@ static int read_all(const char *path, unsigned char **out, uint32_t *len)
 	return 0;
 }
 
-/* ------------------------------------------------- the child's streams */
+/* ------------------------------------------------- the child streams */
 
 struct model {
-	struct nonos_ofd *fd[3];         /* what the child's 0, 1, 2 would be; 0: closed */
+	struct nonos_ofd *fd[3];         /* what the 0, 1 of the child, 2 would be; 0: closed */
 	char cwd[NONOS_PATH_MAX + 1];
 	unsigned char closed_hi[NONOS_FD_MAX];   /* descriptors above 2 an action closed */
 };
@@ -233,7 +233,7 @@ static int apply(struct model *m, const struct nonos_spawn_action *a)
 		return 0;
 	case NONOS_SPAWN_OPEN: {
 		/* Opened here, so its effects (a file created, truncated) happen
-		 * as the child's open would make them, relative to its cwd. */
+		 * as the child open would make them, relative to its cwd. */
 		char joined[2 * (NONOS_PATH_MAX + 1)];
 		if (a->path[0] == '/') snprintf(joined, sizeof joined, "%s", a->path);
 		else snprintf(joined, sizeof joined, "%s/%s", m->cwd, a->path);
@@ -282,7 +282,7 @@ static int start_blob(char *blob, size_t *len, const char *cwd, char *const argv
 	if ((rc = put_word(blob, &at, "\001", 0))) return rc;
 	for (char *const *v = argv; v && *v; v++)
 		if ((rc = put_word(blob, &at, *v, 0))) return rc;
-	/* No NUL after the last word, as the kernel's own blobs are built. */
+	/* No NUL after the last word, as the blobs of the kernel are built. */
 	*len = at - 1;
 	return 0;
 }
@@ -327,7 +327,7 @@ hidden int __nonos_spawn(pid_t *res, const char *path, int search,
 	if (__nonos_trap(MK_CAP_CHECK, __nonos_pid, CAP_PROCESS_SPAWN, 0, 0, 0, 0) != 1) return EPERM;
 	if ((rc = program_base(path, search, base))) return rc;
 
-	/* The child's descriptors start as this process's 0, 1 and 2, less any
+	/* The descriptors of the child start as the 0, 1 of this process and 2, less any
 	 * closed on exec; the actions then make what they make of them. */
 	for (int i = 0; i < 3; i++)
 		if (sys(SYS_fcntl, i, F_GETFD, 0, 0) == 0) m.fd[i] = __nonos_fd_get(i);

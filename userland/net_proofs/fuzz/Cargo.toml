@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
 # Fuzz targets for the network capsules' parsers of packets off the wire,
-# mounted by net_proofs, and for net.core's passive open: its listener table
+# mounted by net_proofs, and for the passive open of the net.core: its listener table
 # and the gate on who may listen, checked against a plain model. Run one with: cargo +nightly-2026-01-16 fuzz run <target>
 
 [package]

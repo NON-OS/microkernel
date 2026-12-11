@@ -2,8 +2,8 @@
 
 The Linux programs a production NONOS image carries in its store, for the Linux personality
 (`userland/capsule_linux`) to run beside its built-in BusyBox. `Userland.mk` builds, signs and
-enrolls them; `mk/20-build.mk` includes it in every image. The handbook page is
-[`docs/handbook/linux/userland-tools.md`](../../docs/handbook/linux/userland-tools.md).
+enrolls them; `mk/20-build.mk` includes it in every image. The page is
+[`docs/using/linux-programs.md`](../../docs/using/linux-programs.md).
 
 | Program | Source | In the Linux tree |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ enrolls them; `mk/20-build.mk` includes it in every image. The handbook page is
 line in `tools/nix/sources.txt`: a name, a URL and a sha256. Its `fetch` looks the name up,
 downloads into `NONOS_SRC_CACHE` (default `target/src-cache`) when the file is absent, and
 refuses the file unless its sha256 is the pinned one. Where a project publishes no sha256, the
-script's comment beside the `fetch` says what the pinned hash was checked against (a PGP
+the comment of script beside the `fetch` says what the pinned hash was checked against (a PGP
 signature, SHA3-256 or SHA-512). It cross compiles with zig 0.16.0 to a static, non-PIE x86-64
 musl executable, the shape the personality runs. The zig comes from the flake:
 `tools/nonos-zig` prints `NONOS_ZIG` and refuses outside `nix develop`, and `tools/nonos-cmake`
@@ -35,12 +35,12 @@ App Store lists the Qwen tiers by the BLAKE3 of the one in the store
 
 `nix build` makes the same programs through `tools/nix/userland.nix`: each source in
 `sources.txt` becomes a fixed output derivation keyed by its sha256, the script runs with that
-cache, the flake's zig and cmake, and no network.
+cache, the flake zig and cmake, and no network.
 
 ## Trust
 
-Each program is signed under the one Linux userland publisher pair the key ceremony makes
-(`linux_userland_publisher`, in `tools/nonos_keys/catalog.py`), its NØNOS-ID certificate signed
+Each program is signed under the one Linux userland publisher pair the release signer holds
+(`linux_userland_publisher`), its NØNOS-ID certificate signed
 by the trust anchor, and its STARK trailer enrolled under the same policy root as every capsule.
 The personality checks all three before any page of a program runs. A program holds no
 capabilities (`CAPSULE_REQUIRED_CAPS := 0x0`); its endpoints, 5150 to 5163, are declared and
@@ -48,14 +48,14 @@ never registered.
 
 ## Data beside the programs
 
-The standard library zip, the `lib-dynload` note, the CA bundle at `/etc/ssl/cert.pem`, John's
+The standard library zip, the `lib-dynload` note, the CA bundle at `/etc/ssl/cert.pem`, John
 `john.conf` and `password.lst`, the tour under `/usr/share/nonos/tour/` and the link table at
 `/etc/nonos-links` are data: nothing in them is run, so nothing proves them. The link table maps
 `/usr/bin/python` and `/usr/bin/python3.12` to `/usr/bin/python3`.
 
 ## Not done yet
 
-- John's incremental-mode charset files are not shipped (`Userland.mk` leaves them to a later
+- John incremental-mode charset files are not shipped (`Userland.mk` leaves them to a later
   install).
 - With `NONOS_LINUX_GUESTS=1` the store lists are emptied, so the programs are enrolled but not
   stored in the guest test image.

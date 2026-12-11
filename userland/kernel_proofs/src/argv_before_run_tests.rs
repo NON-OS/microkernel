@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A process's arguments are set inside its spawn, before it is queued to
+//! The arguments of a process are set inside its spawn, before it is queued to
 //! run, never after the spawn returns: set after, they raced its first
-//! instruction, and on KVM an install read none and ran in a program's heap.
-//! So `set_argv` is called by the spawn's admit step, a local build's install
-//! and the terminal run's admission alone, and each comes before the run
-//! queue (a local build's: process::local_build::spawn_tests).
+//! instruction, and on KVM an install read none and ran in the heap of a program.
+//! So `set_argv` is called by the admit step of the spawn, a local build install
+//! and the terminal run admission alone, and each comes before the run
+//! queue (a local build: process::local_build::spawn_tests).
 
 use std::fs;
 use std::path::{Path, PathBuf};

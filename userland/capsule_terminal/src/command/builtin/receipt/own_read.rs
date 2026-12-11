@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading this terminal's registry entry from the kernel, once.
+//! Reading the registry entry of this terminal from the kernel, once.
 //!
 //! The entry is fixed for the life of the process (the kernel records it when
 //! it admits the capsule), and the fresh-tab splash draws it every frame, so

@@ -6,12 +6,12 @@
  * Arguments come from MKAR as NUL-separated strings. A program started by
  * MkProcSpawn finds a start header first:
  *     "\x01nonos-start/1", "cwd=<path>", "env=K=V"..., "\x01", argv...
- * (the same header Rust std's args/nonos.rs reads). Without the header every
+ * (the same header Rust std args/nonos.rs reads). Without the header every
  * string is an argument. The auxiliary vector carries the page size, 16
  * kernel-random bytes for AT_RANDOM, which seed the stack protector, and
- * the program's own headers (AT_PHDR, AT_PHENT, AT_PHNUM): musl finds the
+ * the headers of the program (AT_PHDR, AT_PHENT, AT_PHNUM): musl finds the
  * thread-local storage template in them (PT_TLS), and without it every
- * thread's TLS would start zeroed, its initial values and alignment lost.
+ * thread TLS would start zeroed, its initial values and alignment lost.
  */
 #include <features.h>
 #include <elf.h>
@@ -42,8 +42,8 @@ hidden char __nonos_start_cwd[256];
 static char args_inline[ARGS_INLINE];
 static long block[2 * MAX_SLOTS + 24];
 
-/* The program's ELF header, which the linker names: a NONOS program is a
- * static PIE whose first loaded segment starts at the file's first byte,
+/* The ELF header of the program, which the linker names: a NONOS program is a
+ * static PIE whose first loaded segment starts at the first byte of the file,
  * so the header and the program headers after it are in memory there. */
 extern const Elf64_Ehdr __ehdr_start __attribute__((__weak__, __visibility__("hidden")));
 static unsigned char at_random[16];
@@ -61,7 +61,7 @@ static char *fetch_args(long *len)
 		buf = (char *)p;
 		cap = size;
 	}
-	/* One byte is kept back for a NUL: the kernel's blob separates its
+	/* One byte is kept back for a NUL: the blob of the kernel separates its
 	 * strings with NULs but does not end the last one, so this NUL ends it
 	 * inside the buffer. MKAR copies nothing when the blob is larger than
 	 * the buffer and returns the size it needed, so a length beyond what
@@ -77,7 +77,7 @@ static char *fetch_args(long *len)
 /* The thread pointer until musl sets its own (__init_tp). The kernel starts
  * the process with none, and code that runs before that may be built with
  * the stack protector, which reads its canary at %fs:0x28: a TLS template
- * larger than musl's builtin area is mapped (SYS_mmap, through the library's
+ * larger than the builtin area of musl is mapped (SYS_mmap, through the library
  * own system calls) before the thread pointer is set. This gives such code
  * a canary to read; musl replaces it before main. */
 static long early_tp[8] __attribute__((__aligned__(64)));
@@ -110,7 +110,7 @@ hidden void _start_c(long *unused)
 		n++;
 	}
 
-	/* The main thread's pid is the process's: a thread's MGPD is its own. */
+	/* The pid of the main thread is that of the process: the MGPD of a thread is its own. */
 	__nonos_pid = __nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0);
 	__nonos_trap(CRYPTO_RANDOM, (long)at_random, sizeof at_random, 0, 0, 0, 0);
 

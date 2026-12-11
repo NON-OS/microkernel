@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The packs this family reads, of the running program's closure when it
+//! The packs this family reads, of the closure of the running program when it
 //! keeps one (running.rs), each loaded once: its index held to the format,
-//! its trailer verified as this machine's, its store handle kept open for the
-//! run, the run's hold: the store replaces no pack another process holds open.
+//! its trailer verified as those of this machine, its store handle kept open for the
+//! run, the hold of the run: the store replaces no pack another process holds open.
 
 use alloc::vec::Vec;
 use core::cell::RefCell;
@@ -37,13 +37,13 @@ pub struct Loaded {
 }
 
 struct Table(RefCell<Option<(Family, Vec<Loaded>)>>);
-// SAFETY: the serve loop is the only thread that reads a guest's files.
+// SAFETY: the serve loop is the only thread that reads the files of a guest.
 unsafe impl Sync for Table {}
 
 static TABLE: Table = Table(RefCell::new(None));
 pub static LOADS: AtomicU64 = AtomicU64::new(0);
 
-/// `f` over the chosen family's packs, loaded on first use, and anew for another.
+/// `f` over the packs of the chosen family, loaded on first use, and anew for another.
 pub fn with<R>(f: impl FnOnce(&mut [Loaded]) -> R) -> R {
     let (mut table, family) = (TABLE.0.borrow_mut(), chosen());
     if table.as_ref().is_some_and(|(of, _)| *of != family) {

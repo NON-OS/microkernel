@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Ending a program's input (Ctrl+D on an empty line), after whatever is
+//! Ending the input of a program (Ctrl+D on an empty line), after whatever is
 //! queued before it. A program run through the Linux personality hears a
-//! lone 0x04 as the end; any other gets the kernel's end-of-input mark, a
+//! lone 0x04 as the end; any other gets the kernel end-of-input mark, a
 //! zero-length MkProcInput, and its reads answer end of file from then on
 //! until something more is written.
 

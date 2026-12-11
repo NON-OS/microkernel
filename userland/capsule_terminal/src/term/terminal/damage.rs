@@ -19,7 +19,7 @@
 //! every key used to redraw the whole window. Anything else on screen that
 //! moved (a block, the scrollback, a panel, a mode, the tab, the size) makes
 //! the fingerprint differ, and the frame is drawn whole. A tick that changed
-//! the splash's uptime row and nothing else reports that row the same way.
+//! the splash uptime row and nothing else reports that row the same way.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -53,7 +53,7 @@ impl Terminal {
     }
 
     /// The input row while the last key changed only the line; it is the
-    /// next frame's damage, and that frame paints the row alone.
+    /// next frame damage, and that frame paints the row alone.
     pub(super) fn take_damage_inner(&mut self) -> Option<Rect> {
         let line = core::mem::take(&mut self.line_only) && self.split.is_none();
         let uptime = core::mem::take(&mut self.uptime_only) && self.split.is_none();

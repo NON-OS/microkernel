@@ -16,7 +16,7 @@
 
 //! Which listings the wallet buys, and what the store says once it asked
 //! (B8, the plan, v1.4.40): an escrow listing whose price its publisher and
-//! payee both stand behind goes to the wallet by name, through the meter's
+//! payee both stand behind goes to the wallet by name, through the meter
 //! mailbox; the wallet reads the terms from the market itself.
 
 use nonos_payment_proto::{Names, Ready};
@@ -38,7 +38,7 @@ pub fn ordered(l: &Listing) -> bool {
     l.known.price.is_some_and(|p| p.mode == ESCROW)
 }
 
-/// The meter's answer to 19/0 POST, as the store says it.
+/// The answer of the meter to 19/0 POST, as the store says it.
 pub fn handed(r: Result<(), i32>) -> Asked {
     match r {
         Ok(()) => Asked::InWallet,
@@ -47,7 +47,7 @@ pub fn handed(r: Result<(), i32>) -> Asked {
     }
 }
 
-/// READY's answer, kept only when its names are the ones this store posted
+/// The answer of READY, kept only when its names are the ones this store posted
 /// (v1.4.45): a READY left from another purchase never starts an install.
 pub fn ours(r: Option<Ready>, posted: Option<&Names>) -> Option<Ready> {
     r.filter(|r| Some(&r.names) == posted)

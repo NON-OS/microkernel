@@ -22,7 +22,7 @@ The capsule uses the broker for all hardware access:
 - `MkDeviceClaim` owns the NIC claim.
 - `MkPciConfigWrite` writes the PCI Command word: Memory Space on, Bus Master
   off at the claim and on only after the reset, once both rings name the
-  driver's own memory.
+  the memory of the driver.
 - `MkMmioMap` maps the register BAR.
 - `MkDmaMap` allocates RX/TX descriptors and packet buffers.
 - `MkDeviceRelease` gives the device back. It clears Bus Master and reads it
@@ -75,7 +75,7 @@ chip, allocates RX/TX DMA rings, stops and resets the part, draws a station
 address, names both rings, turns Bus Master on, enables both engines, and
 serves raw-frame IPC. It binds no interrupt.
 
-A transmit watchdog runs on every send: the next slot still the part's with
+A transmit watchdog runs on every send: the next slot still the part with
 the link up for 6 s is a hung transmitter, and the part is reset and both
 rings restarted under the same station address, Bus Master staying on.
 
@@ -157,7 +157,7 @@ behavior.
 
 What only a boot on real silicon can confirm. The host proofs cover the parsers, the bring-up sequence against a model, and the bounded retry; these do not.
 
-- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule's own `no controller present, not started` line needs the Debug capability, which only a `capsule-serial-debug` build grants, so otherwise the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
+- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule `no controller present, not started` line needs the Debug capability, which only a `capsule-serial-debug` build grants, so otherwise the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
 - With the device present but failing (disabled in firmware, or a forced setup error): at most seven claim and release rounds in the broker log over about six seconds, then one `device present, bring-up failed` line naming the last cause (with the Debug capability), and exit `EXIT_GAVE_UP` (6), which the kernel names as `[EXIT] <service> status 6: device present, bring-up failed and was given up`. The capsule holds no core while it waits.
 - The reset bit self-clears; TE and RE take before RxConfig and TxConfig on the real 8168/8169 variant.
 - The station address in use is the drawn one and changes on every boot.
@@ -176,4 +176,4 @@ or hardware-offload policy is implemented here.
 - Architecture check: RTL8169 must stay MMIO-only and must not request PIO
   grants.
 - Documentation check: this README is required by the driver docs gate.
-- Handbook: [drivers](../../docs/handbook/drivers.md).
+- Handbook: [drivers](../../docs/drivers/README.md).

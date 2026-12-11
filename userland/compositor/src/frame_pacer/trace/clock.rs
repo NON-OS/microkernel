@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The trace's clock. The cycle counter where it ticks at one rate whatever
-//! the core's frequency (CPUID's invariant TSC bit); the uptime milliseconds
+//! The clock of the trace. The cycle counter where it ticks at one rate whatever
+//! the frequency of the core (CPUID invariant TSC bit); the uptime milliseconds
 //! anywhere else, coarse but never wrong.
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

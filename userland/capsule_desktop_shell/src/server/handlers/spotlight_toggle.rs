@@ -17,9 +17,9 @@
 #![cfg(feature = "desktop-dock")]
 
 //! Flip Spotlight and repaint. Shared by the IPC open request and the menu
-//! bar's magnifier so both leave the screen in the same state.
+//! the magnifier of bar so both leave the screen in the same state.
 
-//! The menubar's magnifier and the Spotlight request (OP_SPOTLIGHT_OPEN)
+//! The menubar magnifier and the Spotlight request (OP_SPOTLIGHT_OPEN)
 //! open the Launchpad, whose search filters every app, tool and installed
 //! program as it is typed, or close it when it is already up.
 //!

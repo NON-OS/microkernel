@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The permission bits of the family's files, which the store does not keep.
+ * The permission bits of the files of the family, which the store does not keep.
  *
  * A file or directory the family makes gets the mode it was made with, less
  * the umask, as on Linux, and chmod changes it; each lives as long as the
@@ -39,7 +39,7 @@ unsafe impl Sync for Modes {}
 static MODES: Modes = Modes(RefCell::new(Vec::new()));
 
 pub const SHARED: u32 = 0o755;
-/* A private file or directory that predates the family's record of it. */
+/* A private file or directory that predates the family record of it. */
 pub const FILE: u32 = 0o644;
 pub const DIR: u32 = 0o755;
 

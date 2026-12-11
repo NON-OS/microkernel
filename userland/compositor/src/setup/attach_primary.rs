@@ -16,7 +16,7 @@
 
 //! Attaching a primary a driver shared, held to the shape the compositor
 //! draws: ARGB8888, a row at least four bytes a pixel, every row inside the
-//! mapping. A driver's word is not trusted for any of it.
+//! mapping. The word of a driver is not trusted for any of it.
 
 use nonos_libc::{mk_surface_attach, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 

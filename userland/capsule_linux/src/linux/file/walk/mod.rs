@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Following a path through the links in it: the image's own, and the ones
+ * Following a path through the links in it: the image, and the ones
  * /dev and /proc make (/proc/self, /dev/fd, /proc/<pid>/cwd, /root, /exe).
  *
  * The path is walked a name at a time, as Linux walks it: a link is
  * followed where it stands, and a `..` after it goes to the parent of
  * where the link led, not of the link. `..` at the root stays at the root,
- * so every result is a path of the family's own tree, and /proc/<pid>/root
- * is that root. A descriptor's link that names no path, a pipe or a
+ * so every result is a path of the tree of the family, and /proc/<pid>/root
+ * is that root. A descriptor link that names no path, a pipe or a
  * socket, is not walked through, as Linux cannot walk through it either.
  */
 

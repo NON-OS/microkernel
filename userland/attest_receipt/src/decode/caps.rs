@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Capability masks by name, using the kernel's own table.
+//! Capability masks by name, using the table of the kernel.
 
 use crate::kernel::capability::Capability;
 

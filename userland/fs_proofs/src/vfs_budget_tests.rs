@@ -16,7 +16,7 @@
 
 //! What the vfs store may hold (`capsule_vfs/src/store/fdtable/budget.rs`).
 //! Every request that adds bytes or names is refused as Full past the budget,
-//! and the store, with every other client's files, goes on.
+//! and the store, with the files of every other client, goes on.
 
 use crate::vfs_store::{Store, StoreError, DATA_BYTES_MAX, NAMES_PER_OWNER};
 

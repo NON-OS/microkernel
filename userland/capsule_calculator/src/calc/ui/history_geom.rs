@@ -24,7 +24,7 @@ const ROW_H: i32 = 44;
 const ROW_GAP: i32 = 6;
 const PAD: i32 = 14;
 
-/// The pane's inset around its rows, in drawing pixels.
+/// The inset of the pane around its rows, in drawing pixels.
 pub fn pad() -> i32 {
     px(PAD)
 }

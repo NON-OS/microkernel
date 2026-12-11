@@ -30,7 +30,7 @@ mod deb;
 mod exports;
 mod family;
 mod fetch;
-/* The model fetcher's exit statuses, from its own source: one table. */
+/* The exit statuses of the model fetcher, from its own source: one table. */
 #[path = "../../../../capsule_model_fetch/src/exit.rs"]
 mod fetch_exit;
 mod get;

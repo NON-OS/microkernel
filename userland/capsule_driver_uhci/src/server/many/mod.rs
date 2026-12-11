@@ -16,7 +16,7 @@
 //! Every controller of this kind on the machine served as one host: an
 //! Intel ICH has up to six UHCI functions, AMD and other chipsets several
 //! OHCI. Their root ports are numbered on, controller after controller,
-//! and slots are the host's: a slot is bound to the controller whose port
+//! and slots are those of the host: a slot is bound to the controller whose port
 //! it is addressed on, and every later request for it goes there, from
 //! the client that enabled it alone (owners.rs). Shared by driver.uhci0,
 //! driver.ohci0 and driver.ehci0.

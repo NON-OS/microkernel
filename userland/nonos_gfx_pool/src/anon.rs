@@ -22,14 +22,14 @@ const PAGE: usize = 4096;
 const PROT_READ_WRITE: i32 = 0x3;
 const MAP_PRIVATE_ANON: i32 = 0x22;
 
-/// Zeroed so a fresh primary never shows a previous owner's pixels.
+/// Zeroed so a fresh primary never shows the pixels of a previous owner.
 pub fn map(len: usize) -> Result<Region, Errno> {
     let len = len.next_multiple_of(PAGE);
     let base = mk_mmap(core::ptr::null_mut(), len, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
     if (base as isize) <= 0 {
         return Err(ENOMEM);
     }
-    // SAFETY: the mapping is this capsule's, `len` bytes, just made.
+    // SAFETY: the mapping is this capsule, `len` bytes, just made.
     unsafe { core::ptr::write_bytes(base, 0, len) };
     Ok(Region { base: base as usize, len })
 }

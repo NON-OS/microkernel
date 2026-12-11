@@ -82,7 +82,7 @@ fn cfgbar_holds_one_mib_per_bus_from_the_first() {
 fn the_window_prefers_memory_a_32_bit_bridge_window_reaches() {
     let w = pick_window((MEMBAR1, 32 * MIB), (0x60_3d10_0000, MIB)).unwrap();
     assert_eq!(w, Window { base: MEMBAR1, limit: MEMBAR1 + 32 * MIB - 1, prefetch64: false });
-    // MEMBAR1 high, MEMBAR2 low: MEMBAR2 past the VMD's MSI-X pages.
+    // MEMBAR1 high, MEMBAR2 low: MEMBAR2 past the VMD MSI-X pages.
     let w = pick_window((0x60_0000_0000, 32 * MIB), (0x7000_0000, 4 * MIB)).unwrap();
     assert_eq!(w.base, 0x7000_2000);
     assert!(!w.prefetch64);

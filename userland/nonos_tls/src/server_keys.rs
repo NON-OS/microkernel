@@ -20,7 +20,7 @@ use super::server_share::ServerShare;
 use super::transcript::Transcript;
 
 /*
- * The one kernel round trip left in a handshake's key schedule is the X25519
+ * The one kernel round trip left in the key schedule of a handshake is the X25519
  * agreement. A server that took the P-256 share is answered here, next to
  * the private scalar, as the key schedule already is. Everything after the
  * agreement is hashing and runs here.
@@ -43,7 +43,7 @@ pub fn server_keys(client: &ClientFlight, record: &[u8]) -> Option<ServerContext
     Some(ServerContext { used, keys: keys?, transcript })
 }
 
-/// The ECDHE secret, written into the caller's `shared` and never returned
+/// The ECDHE secret, written into the caller `shared` and never returned
 /// by value, so no copy of it is left behind in a frame.
 fn agree(client: &ClientFlight, peer: &ServerShare, shared: &mut [u8; 32]) -> bool {
     match peer {

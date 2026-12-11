@@ -25,7 +25,7 @@ use crate::op::Op;
 use crate::shape::Arg;
 
 impl<S: Scopes> Parser<'_, S> {
-    /// `name` collects the object's first NameString, the one a Scope operand
+    /// `name` collects the first NameString of the object, the one a Scope operand
     /// opens; `imms` the first two fixed-width operands (unset slots hold
     /// u64::MAX, which no fixed-width operand can), which Method and External
     /// declare arities from.

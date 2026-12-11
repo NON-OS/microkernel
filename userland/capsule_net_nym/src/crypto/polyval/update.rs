@@ -22,7 +22,7 @@ impl Polyval {
         Self { h: load(key), acc: [0u64; 2] }
     }
 
-    /// Absorb one 16-byte block. Short blocks are the caller's problem: the
+    /// Absorb one 16-byte block. Short blocks are the problem of the caller: the
     /// AEAD above pads to the block boundary with a defined length encoding.
     pub fn update(&mut self, block: &[u8; 16]) {
         let b = load(block);

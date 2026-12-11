@@ -11,7 +11,7 @@
   document or the new one and no object nothing needs.
 - `reboot_tests`, `two_client_tests`, `size_tests`, `path_tests`,
   `wire_tests`: persistence with RAM lost, two programs at once, large files
-  in bounded memory, quota and full volume, path escapes, every op's errno.
+  in bounded memory, quota and full volume, path escapes, the errno of every op.
 - `fuzz_tests` and the cargo-fuzz target `user_files_wire` (`fuzz/`): any
   bytes as requests, as a manifest body and as a slot.
 

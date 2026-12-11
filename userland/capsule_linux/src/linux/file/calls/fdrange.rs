@@ -24,8 +24,8 @@ use crate::linux::call;
 use crate::linux::guest::Guest;
 
 /*
- * Linux's CLOSE_RANGE_UNSHARE: a guest's table is never shared with
- * another process's, so there is nothing to unshare.
+ * Linux CLOSE_RANGE_UNSHARE: the table of a guest is never shared with
+ those of * another process, so there is nothing to unshare.
  */
 const UNSHARE: u64 = 1 << 1;
 const CLOEXEC: u64 = 1 << 2;

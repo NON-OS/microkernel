@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A suite's Release file: the SHA-256 of every index it vouches for.
+//! The Release file of a suite: the SHA-256 of every index it vouches for.
 //!
 //! Valid-Until is not checked: this machine has no clock it trusts for it,
 //! so a replayed older Release is not caught here. It is said, not hidden.

@@ -23,14 +23,14 @@ use super::files::{usage, vsize};
 use super::statm::segment;
 
 /*
- * Linux's 52 fields, in proc(5)'s order, a row to a group: ids, faults
+ * The 52 fields of Linux, in proc(5) order, a row to a group: ids, faults
  * and times, scheduling and memory, code and stack, signals, data and the
  * argument and environment bounds. Zero where Linux has zero too: no
  * terminal, no major faults (nothing is paged in from a disk), no timer,
  * no swap, no delay accounting, one CPU, SCHED_OTHER, no mask of blocked
- * signals, and no exit code while it runs. Two zeros are this view's
- * limits, not Linux's: no kernel flags are kept, and the pending signals
- * are lane C's queue, which the view does not carry yet.
+ * signals, and no exit code while it runs. Two zeros are this view
+ * limits, not those of Linux: no kernel flags are kept, and the pending signals
+ * are lane the queue of C, which the view does not carry yet.
  */
 pub(super) fn stat(p: &Proc, tid: u32) -> Vec<u8> {
     let (u, e, r) = (usage(p, tid), &p.exe, &p.reaped);

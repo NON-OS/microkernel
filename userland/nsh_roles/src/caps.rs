@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's capability names, each at the index of its bit in a
+//! The capability names of the kernel, each at the index of its bit in a
 //! `caps_bits` mask (`src/capabilities/types/defs.rs`), and the seventeen that no
 //! role may ever hold. Names, not bits, cross the wire, so this list is how
 //! a host knows a name: a name not on it is unknown.
@@ -33,13 +33,13 @@ pub const KERNEL_CAPS: [&str; 48] = [
 ];
 
 /// Never in any ceiling: a login must never be able to mint authority,
-/// reach the machine's own secrets, or see or hear what is in front of the
+/// reach the secrets of the machine, or see or hear what is in front of the
 /// machine: its camera, microphone or screen (nsh-v1-refusals.md), reach
-/// the person's files on the volume past the broker, or hold one of Admin's
-/// three slices: run the firmware's AML, push policy, or power the machine off,
+/// the person files on the volume past the broker, or hold one of Admin
+/// three slices: run the AML of the firmware, push policy, or power the machine off,
 /// or seal what a developer workbench built; nor put hand-built packets on the
-/// wire or read other hosts' frames, which only a lab build's net.raw does.
-/// Nor `SpawnWindow`: the kernel bounds a loaded capsule by its parent's
+/// wire or read other hosts' frames, which the net.raw of only a lab build does.
+/// Nor `SpawnWindow`: the kernel bounds a loaded capsule by its parent
 /// capabilities unless the parent is a launcher, one holding `SpawnWindow`
 /// (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound.rs`), so
 /// a session holding it could load past its own ceiling.

@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The client's checks, one function per step of docs/nsh/nsh-v1-attest.md, each
+//! The checks of the client, one function per step of docs/nsh/nsh-v1-attest.md, each
 //! refusing with its own name. `check` runs them in order.
 
-/// The kernel's own binding, compiled from its source: the client
+/// The binding of the kernel, compiled from its source: the client
 /// recomputes exactly what the kernel handed the TPM as `qualifyingData`.
 #[path = "../../../../src/security/attest_doc/binding.rs"]
 pub mod binding;
-/// The registry's fold domain and entry width, from the kernel's file.
+/// The registry fold domain and entry width, from the file of the kernel.
 #[path = "../../../../src/security/attest_registry/format.rs"]
 mod format;
 

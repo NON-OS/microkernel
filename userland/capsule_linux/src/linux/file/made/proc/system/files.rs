@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* /proc's system-wide files, and the family's use behind them. */
+/* /proc system-wide files, and the use of the family behind them. */
 
 use alloc::vec::Vec;
 
@@ -40,7 +40,7 @@ pub fn content(v: &View, name: &[u8]) -> Option<Vec<u8>> {
     })
 }
 
-/* What the family's threads used, and each process's resident memory. */
+/* What the threads of the family used, and the resident memory of each process. */
 pub(super) fn family(v: &View) -> Usage {
     let all: Vec<&super::super::super::view::Proc> = v.procs.iter().collect();
     let mut u = cpu::usage(&cpu::threads_of(&all));

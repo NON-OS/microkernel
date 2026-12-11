@@ -25,10 +25,10 @@ use super::super::target::Target;
 use super::super::view::LIB_TABS;
 
 const TAB_H: i32 = 36;
-/// A track row's height, in the Library and in Search, logical.
+/// The height of a track row, in the Library and in Search, logical.
 pub const ROW_H: i32 = 54;
 
-/// A track row's height at the display scale, which the painters, the
+/// The height of a track row at the display scale, which the painters, the
 /// target table and the scroll all step by.
 pub fn row_h() -> i32 {
     px(ROW_H)

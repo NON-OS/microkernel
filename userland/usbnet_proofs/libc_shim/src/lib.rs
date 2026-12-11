@@ -6,7 +6,7 @@
 //! the proof advances it, so a test says what a slow device costs.
 //!
 //! Every piece of state here is per thread, as each test runs on its own;
-//! `serial` keeps proofs that reach the core's own statics apart.
+//! `serial` keeps proofs that reach the statics apart of the core.
 
 mod debug;
 mod entropy;

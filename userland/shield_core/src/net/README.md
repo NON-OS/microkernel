@@ -1,7 +1,7 @@
 # Network
 
 Every byte that leaves the device: the embedded Tor client, TLS, JSON-RPC and the lander. The full
-transport rules are in [03-transport.md](../../../docs/03-transport.md). What is checked and what is not is in [20-security-status.md](../../../docs/20-security-status.md).
+transport rules are in 03-transport.md. What is checked and what is not is in 20-security-status.md.
 
 ## What this owns
 

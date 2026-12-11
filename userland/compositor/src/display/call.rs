@@ -40,7 +40,7 @@ pub const START_MS: u64 = 3000;
 
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 
-/// The status and the body's length in `body`. No reply in time is
+/// The status and the length of the body in `body`. No reply in time is
 /// ETIMEDOUT, a reply that does not answer this request EINVAL.
 pub fn call(
     (port, output): (u32, u16),

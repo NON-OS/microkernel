@@ -19,7 +19,7 @@ use alloc::vec::Vec;
 use super::types::Node;
 
 /// Where a directory came from, which decides how it earns trust. A table
-/// compiled into the image is covered by the image's signatures; a signed one
+/// compiled into the image is covered by the signatures of the image; a signed one
 /// needs a trusted issuer; fetched bytes are admitted unsigned (`admissible`).
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Provenance {

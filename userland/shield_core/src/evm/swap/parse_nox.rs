@@ -1,4 +1,4 @@
-//! NOX's state for a swap, from the ten answers `reads::calls` asks for it.
+//! The state of NOX for a swap, from the ten answers `reads::calls` asks for it.
 
 use super::quote::NoxState;
 use crate::error::NetError;

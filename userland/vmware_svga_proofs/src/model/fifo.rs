@@ -22,7 +22,7 @@ use super::svga::Svga;
 impl Svga {
     fn word(&self, i: u32) -> u32 {
         assert!((i as usize) * 4 < self.fifo.1, "FIFO word {i} past the memory");
-        // SAFETY: inside the FIFO's host memory, which outlives the model.
+        // SAFETY: inside the host memory of the FIFO, which outlives the model.
         unsafe { ((self.fifo.0 as usize + i as usize * 4) as *const u32).read_volatile() }
     }
 

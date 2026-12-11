@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The TPM2 table's one parser, and the rule that says a window holds a TPM,
+//! The one parser of the TPM2 table, and the rule that says a window holds a TPM,
 //! and what memory a CRB part answers on, included by path as the kernel
 //! builds them.
 

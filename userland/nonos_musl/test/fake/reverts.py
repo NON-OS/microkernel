@@ -114,7 +114,7 @@ REVERTS = {
     "termios-flush": ("termios_input", "tests", [
         (FD, "\tif (req == TCSETSF) tty_discard_input();\n", ""),
     ]),
-    # Before: a description kept the opener's pid and sent it on every
+    # Before: a description kept the pid of the opener and sent it on every
     # request, which the service refuses from any other thread as one thread
     # posing as another, whoever owns the handle.
     "caller-pid": ("cross_thread", "tests", [

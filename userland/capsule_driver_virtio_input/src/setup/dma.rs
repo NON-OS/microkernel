@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one DMA grant: the event queue's ring and its buffers, coherent, as
+//! The one DMA grant: the event queue ring and its buffers, coherent, as
 //! the device reads the rings and writes the buffers while it runs. A grant
 //! shorter than asked is given back and refused: the ring would run past it.
 

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! This boot's two slots as the witness takes them, from the `MkBootSlots`
-//! record through libc's own reader. A v3 path is a 9-byte header, then one
+//! The two slots of this boot as the witness takes them, from the `MkBootSlots`
+//! record through the reader of libc. A v3 path is a 9-byte header, then one
 //! 32-byte sibling per level, then the directions: bit k of byte k/8 set when
 //! the running node is the right child at level k.
 
@@ -29,7 +29,7 @@ use crate::abi::{parse_boot_slots, BootSlot, PATH_LEN};
 const HEADER: usize = 9;
 const DIRS: usize = HEADER + 32 * BOOT_DEPTH;
 
-/* The record's path is exactly the circuit's depth, for both trees. */
+/* The path of the record is exactly the depth of the circuit, for both trees. */
 const _: () = assert!(PATH_LEN == DIRS + BOOT_DEPTH.div_ceil(8));
 const _: () = assert!(KERNEL_DEPTH == BOOT_DEPTH);
 

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! About's mono cells, the licence columns, the verdict evidence and the
-//! value rows, cut and measured by the toolkit's `truncate_mono` and
-//! `mono_width` as About's private `truncate_mono` and `width_of_mono` did.
+//! The mono cells of About, the licence columns, the verdict evidence and the
+//! value rows, cut and measured by the toolkit `truncate_mono` and
+//! `mono_width` as About private `truncate_mono` and `width_of_mono` did.
 
 use nonos_toolkit::paint::measure_ttf_mono;
 use nonos_toolkit::widgets::text::{mono_width, truncate_by, truncate_mono};

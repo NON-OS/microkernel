@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The doc as a receipt carries it: the kernel's NONOSATT v5 document with
+//! The doc as a receipt carries it: the NONOSATT v5 document of the kernel with
 //! its three parts the quote does not sign cleared: the capsule count, the
-//! registry's complete flag and the firmware's event log. nsh checks those
+//! registry complete flag and the event log of the firmware. nsh checks those
 //! against registry entries and an enrolment certificate a receipt does not
 //! carry; left in, they would be bytes anyone could change without the
 //! receipt failing, so a receipt claims nothing of them.
@@ -27,7 +27,7 @@ use nsh_attest::Doc;
 
 /// Magic, version, challenge and registry root come before the count.
 const COUNT_AT: usize = 8 + 4 + 32 + 32;
-/// The registry's complete flag, after the count.
+/// The complete flag of the registry, after the count.
 const COMPLETE_AT: usize = COUNT_AT + 4;
 /// The count, the registry and DMA fields, the PCR count, then each PCR.
 const LOG_AT: usize = COUNT_AT + 4 + 1 + 1 + 1 + 4 + 4 + 1 + PCR_COUNT * 33;

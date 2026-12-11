@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * flock and fcntl's record locks.
+ * flock and the record locks of fcntl.
  */
 
 pub(super) mod lock;

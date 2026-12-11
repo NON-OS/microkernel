@@ -16,7 +16,7 @@
 
 //! Where a connect by name goes, decided before anything is asked.
 //!
-//! A mixnet socket's frames carry an IPv4 address and a port and nothing
+//! The frames of a mixnet socket carry an IPv4 address and a port and nothing
 //! else (`mixnet_frame/types.rs`): its exit is told an address, never a
 //! name. A name could therefore reach the exit only after being resolved
 //! here, through net.dns, in the clear, which named the host to the
@@ -26,7 +26,7 @@
 //! net.dns is never asked for it; an address written as one goes as it
 //! always did.
 //!
-//! A stream or datagram socket resolves a name only when the person's chosen
+//! A stream or datagram socket resolves a name only when the person chosen
 //! network is Direct. Under Nym or Tor a lookup here would name the host
 //! in the clear to the resolver and the path, whatever the caller then did
 //! with the address, so it is refused the same way; every caller that keeps
@@ -61,8 +61,8 @@ pub fn is_direct(chosen: Option<u8>) -> bool {
     chosen == Some(nonos_policy_proto::route::DIRECT)
 }
 
-/// net.dns's answer for a failed lookup, as this service's status. net.dns
-/// unanswered (the envelope's 15) or saying no upstream server answered it
+/// the answer of net.dns for a failed lookup, as the status of this service. net.dns
+/// unanswered (the envelope 15) or saying no upstream server answered it
 /// (its E_TIMEOUT, 6) is no DNS server reachable; anything else is a name
 /// with no address.
 pub fn lookup_status(dns: u16) -> u16 {

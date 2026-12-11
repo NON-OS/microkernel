@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The host's keys, as nsh.front reaches them: never the keys themselves.
+//! The keys of the host, as nsh.front reaches them: never the keys themselves.
 //! nsh.attest made them on this machine at its first boot, keeps them
 //! sealed to the TPM and signs with them; this side asks it for the public
 //! keys once per connection and for a signature over each digest the
@@ -36,7 +36,7 @@ use nsh_server::{HostSig, HostSigner, Rand};
 use crate::limits::RELAY_MS;
 use crate::relay_said::{line, op_name, Fault};
 
-// The wire's lengths are nsh/1's.
+// The lengths of the wire are those of nsh/1.
 const _: () = assert!(ED_PUBLIC_LEN == nsh_wire::keys::ED_PUBLIC_LEN);
 const _: () = assert!(ML_PUBLIC_LEN == nsh_wire::keys::ML_PUBLIC_LEN);
 const _: () = assert!(SIG_LEN == nsh_wire::keys::HYBRID_SIG_LEN);
@@ -60,7 +60,7 @@ pub fn relay(port: u64, op: u16, body: &[u8], resp: &mut [u8]) -> Result<Vec<u8>
 }
 
 impl HostBridge {
-    /// The host's public keys from nsh.attest on `port`, or why there are
+    /// The host public keys from nsh.attest on `port`, or why there are
     /// none.
     pub fn fetch(port: u32) -> Result<HostBridge, Fault> {
         let port = u64::from(port);

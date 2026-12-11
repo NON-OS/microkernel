@@ -104,7 +104,7 @@ configure topology, timing, credentials and the trust anchor.
 `CAPSULE_REQUIRED_CAPS = 0x0003c` (`Capsule.mk`): Network, IPC, Memory and Crypto.
 `CAPSULE_OPTIONAL_CAPS = 0x100` is Debug, which only a `capsule-serial-debug` build grants.
 No FileSystem, Hardware, driver, MMIO, IRQ, DMA, PIO, Admin or graphics bit. The kernel
-mirror's `spawn.rs` requests `IPC | Memory | Crypto | Network` and `serial_debug_cap()`.
+mirror `spawn.rs` requests `IPC | Memory | Crypto | Network` and `serial_debug_cap()`.
 
 ### Trust
 
@@ -217,7 +217,7 @@ as pieces flagged as beginning and continuing it, so a reader never takes a piec
 
 ### Packet format
 
-Sphinx, matching Nym's wire format so a live gateway reads our traffic.
+Sphinx, matching the wire format of Nym so a live gateway reads our traffic.
 
 | | bytes |
 |---|---|
@@ -260,8 +260,7 @@ ones, and keeps all mixnet state in this process.
 
 ## Release evidence
 
-Crypto is pinned by known answer tests that run against this capsule's own
-modules, pulled in by `#[path]` so they cannot drift from the shipping code.
+Crypto is pinned by known answer tests that run against the modules of this capsule, pulled in by `#[path]` so they cannot drift from the shipping code.
 
  cd tests/live_gateway && cargo test
 
@@ -275,7 +274,7 @@ gateway. It is not part of the unit run, since it needs the network.
 Committed logs:
 
 - `nym_topology_proofs`: 19 tests pass on main
-. It runs the capsule's
+. It runs the capsule
  `topology/draw.rs`, `json/` and `directory_sync/` sources by `#[path]`.
 - `capsule_socks5_proofs`: 65 tests pass on main
 .
@@ -303,7 +302,7 @@ credit, no autonomous cover traffic schedule, and no `net.admin` principal (admi
 - Known answer tests: `cd userland/capsule_net_nym/tests/live_gateway && cargo test`
 - Host proofs: `cd userland/nym_topology_proofs && cargo test --release`
 - Host proofs: `cd userland/nym_reply_proofs && cargo test --release` (the reply path, and
- the session table's per-client share and the closing of ended clients' sessions)
+ the session table per-client share and the closing of ended clients' sessions)
 
 ## Further reading
 

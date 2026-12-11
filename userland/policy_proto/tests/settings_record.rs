@@ -69,7 +69,7 @@ fn a_field_not_kept_or_of_the_wrong_kind_is_not_written() {
 #[test]
 fn an_entry_this_build_does_not_keep_is_skipped() {
     let mut raw = encode([(Field::Volume, Value::U8(9))]);
-    // A later build's field, then this one's.
+    // A the field of later buildthose of , then this one.
     raw.splice(4..4, [0xEE, 0x7F, 2, 1, 5]);
     assert_eq!(ids(decode_values(&raw)), Some(vec![(Field::Volume as u32, Value::U8(9))]));
 }
@@ -84,7 +84,7 @@ fn a_record_that_does_not_frame_is_refused_whole() {
         assert!(decode_values(&raw[..cut]).is_none(), "cut at {cut}");
     }
     assert!(decode_values(b"NSV2").is_none() && decode_values(b"").is_none());
-    // A kept field whose length is not its kind's.
+    // A kept field whose length is not that of its kind.
     let bad = [b'N', b'S', b'V', b'1', 0x1E, 0x01, 2, 2, 1, 2];
     assert!(decode_values(&bad).is_none());
 }

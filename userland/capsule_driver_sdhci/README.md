@@ -5,7 +5,7 @@
 `capsule_driver_sdhci` is the SD Host Controller capsule. Its job is to own
 the SDHCI PCI function in userland, bring up the soldered eMMC behind it,
 and serve that part as a disk on the block wire, `driver.sdhci0`. On a
-machine with no eMMC host, it serves a card reader's removable slot
+machine with no eMMC host, it serves a card reader removable slot
 instead: an SD memory card, or an MMC card, while one is in it.
 
 On Atom, Celeron and Pentium Silver laptops the only disk is often eMMC
@@ -42,7 +42,7 @@ The capsule talks to hardware only through the broker:
   decoding with the INTx pin off at the claim, bus mastering only once the
   host reset is seen to finish, and bus mastering off again before the
   release.
-- `MkMmioMap` maps the slot's register BAR; `MkMmioUnmap` on release.
+- `MkMmioMap` maps the register BAR of the slot; `MkMmioUnmap` on release.
 - `MkDmaMap` maps the ADMA2 descriptor page and the data buffer every
   transfer goes through, below 4 GiB (`MK_DMA_MAP_DMA32`) on a host without
   64-bit addressing, which 32-bit ADMA2 reaches. Neither is unmapped by
@@ -54,7 +54,7 @@ The kernel validates the capability token, owns address spaces and the IOMMU
 domain, and tears every grant down on exit. It holds no SDHCI or MMC logic.
 
 The driver guards the medium itself (`src/server/medium.rs`, the AHCI
-capsule's rule): every op but the health check answers only the kernel's own
+capsule rule): every op but the health check answers only the kernel
 block client (sender pid 0) or a sender the kernel says holds `StoreWrite`,
 asked with `MkCapCheck` on every request.
 
@@ -63,10 +63,10 @@ asked with `MkCapCheck` on every request.
 | Operation | Meaning | Reply payload |
 |---|---|---|
 | `OP_HEALTHCHECK` (1) | server liveness | status word |
-| `OP_GEOMETRY` (2) | the disk's size and shape | 20-byte geometry |
+| `OP_GEOMETRY` (2) | the disk size and shape | 20-byte geometry |
 | `OP_READ` (3) | read `count` blocks at `lba` | `count * 512` bytes |
 | `OP_WRITE` (4) | write `count` blocks at `lba` | status word |
-| `OP_FLUSH` (5) | flush the card's cache | status word |
+| `OP_FLUSH` (5) | flush the cache of the card | status word |
 
 ## Authority
 
@@ -113,11 +113,11 @@ command write, mapping, reset, DMA or card bring-up fails is quiesced
 stores Command words as written, K6), and is released; a host still busy
 after its reset is refused (`HostBusy`). When no host gives a card, the
 whole walk is retried on the shared bounded schedule
-(`nonos_libc::bring_up`), and running out logs the first host's reason and
+(`nonos_libc::bring_up`), and running out logs the reason of the first host and
 exits `EXIT_GAVE_UP` (6). Every host and card
 wait is on the monotonic clock with its own deadline (`src/emmc/sdhci/`,
 `src/emmc/mmc/`). A failed request answers -110 for a timeout, a status
-carrying the host's Error Interrupt Status or the card's R1 error bit
+carrying the host Error Interrupt Status or the card R1 error bit
 (`src/emmc/error/wire_codes.rs`), or -5; the kernel client reads every
 status it does not name as an I/O error. A removable slot with no card, or
 with one GEOMETRY has not described, answers -123; a card whose write
@@ -129,29 +129,29 @@ protect switch is on refuses WRITE with -30.
   on a machine with neither.
 - SDHCI reset, power, clock, ADMA2 descriptors and the polled command engine.
 - eMMC bring-up: OCR, CID, CSD, EXT_CSD, bus width and High Speed.
-- SD memory card bring-up: CMD8, ACMD41 with HCS, the card's own RCA, CSD
+- SD memory card bring-up: CMD8, ACMD41 with HCS, the RCA of the card, CSD
   versions 1.0 and 2.0, four lines at Default Speed.
-- A card's answers held to what it may say: each bring-up command must
+- The answers of a card held to what it may say: each bring-up command must
   find the card in the state the sequence put it in; an SD CSD version
-  that disagrees with the card's CCS, an RCA of 0, and a sector-mode eMMC
+  that disagrees with the card CCS, an RCA of 0, and a sector-mode eMMC
   CSD that does not defer to SEC_COUNT are refused, not followed.
 - 512-byte block read, write and cache flush, up to 64 blocks a request.
 - The block wire: health, geometry, read, write, flush, identify.
 
 ## Wire format
 
-Requests use the block wire's 20-byte header under magic `0x4E425731`
+Requests use the block wire 20-byte header under magic `0x4E425731`
 (`NBW1`), version `1`. Replies repeat the header, then a 4-byte status, then
 the payload. GEOMETRY answers lba_count u64, lba_bytes u32 (512),
 max_transfer_bytes u32 (32768) and flags u32 (bit 0 removable, bit 1 read
 only, bit 2 media present). READ and WRITE carry lba u64 and count u32;
-WRITE follows them with the data. IDENTIFY answers the part's model and
+WRITE follows them with the data. IDENTIFY answers the model of the part and
 serial and its medium: 1 eMMC, 2 SD.
 
 ## State ownership
 
 The capsule owns the host claim, the slot window, the descriptor page, the
-data buffer and the card's state. The kernel block layer owns sector
+data buffer and the state of the card. The kernel block layer owns sector
 mapping, disk selection and every filesystem above it.
 
 ## Operating rules

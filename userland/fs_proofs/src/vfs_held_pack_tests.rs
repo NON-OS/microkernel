@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Linux package's pack, held open by the run reading it, is never
+//! The pack of a Linux package, held open by the run reading it, is never
 //! replaced or removed by another process: unlinking it or renaming over it
-//! is refused, a new handle on it cannot write, and once the run's handles
+//! is refused, a new handle on it cannot write, and once the run handles
 //! close, or the run ends and is reaped, the install may replace it.
 
 use crate::vfs_store::Store;
 
 const RUN: u32 = 40;
 const INSTALL: u32 = 41;
-/* A family's pack, in its family's directory (capsule_linux's pack/paths.rs). */
+/* The pack of a family, in the directory of its family (capsule_linux pack/paths.rs). */
 const PACK: &str = "/linux-packs/alpine/vim.pack";
 
 fn put(s: &mut Store, path: &str, pid: u32, bytes: &[u8]) {
@@ -67,6 +67,6 @@ fn the_hold_is_the_packs_alone() {
     assert!(!s.held_by_another("/home/nonos/a.txt", INSTALL), "any other file is as it was");
 }
 
-/// A run that holds a large app's packs, beside the hold rule above.
+/// A run that holds the packs of a large app, beside the hold rule above.
 #[path = "vfs_run_hold_tests.rs"]
 mod run_hold;

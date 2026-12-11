@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The walk's state between items: the globals, the usages of the next main
+//! The state of the walk between items: the globals, the usages of the next main
 //! item, the open collections, how far each input report has got, and the
 //! layout so far.
 

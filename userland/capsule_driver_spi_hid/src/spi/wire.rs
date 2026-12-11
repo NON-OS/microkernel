@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! driver.spi0's NSPI wire from the holder's side: the host wire's 20-byte
+//! the NSPI wire of driver.spi0 from the side of the holder: the host wire 20-byte
 //! header (magic, version, op, request id, payload length), then the body;
-//! a reply's payload starts with its status.
+//! the payload of a reply starts with its status.
 
 use alloc::vec;
 use alloc::vec::Vec;
@@ -30,17 +30,17 @@ const VERSION: u16 = 1;
 pub const OP_OPEN: u16 = 2;
 pub const OP_TRANSFER: u16 = 4;
 pub const OP_DOORBELL: u16 = 5;
-/// spi0's most bytes one transfer moves, both ways at once.
+/// spi0 most bytes one transfer moves, both ways at once.
 pub const TRANSFER_MAX: usize = 4000;
 const _: () = assert!(TRANSFER_MAX == nonos_spi_hid::TRANSFER_MAX);
-/// The wire's I/O error: a call that brought no reply, or not one.
+/// The wire I/O error: a call that brought no reply, or not one.
 pub const E_IO: i32 = -5;
 /// A whole transfer is bounded at 100 ms in spi0; the call waits longer.
 const CALL_MS: u64 = 500;
 
 static SEQ: AtomicU32 = AtomicU32::new(1);
 
-/// One call to spi0 at `port`: the reply's data, or its status.
+/// One call to spi0 at `port`: the reply data, or its status.
 pub fn call(port: u32, op: u16, body: &[u8]) -> Result<Vec<u8>, i32> {
     let mut req = vec![0u8; HDR_LEN + body.len()];
     req[0..4].copy_from_slice(&MAGIC.to_le_bytes());
@@ -56,7 +56,7 @@ pub fn call(port: u32, op: u16, body: &[u8]) -> Result<Vec<u8>, i32> {
     reply(&resp[..n.min(rl)])
 }
 
-/// A reply's data when its status is 0; a reply shorter than its own
+/// A reply data when its status is 0; a reply shorter than its own
 /// payload length says is no reply.
 pub fn reply(r: &[u8]) -> Result<Vec<u8>, i32> {
     let word = |i: usize| r.get(i..i + 4).map(|b| u32::from_le_bytes([b[0], b[1], b[2], b[3]]));

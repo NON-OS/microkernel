@@ -1,9 +1,9 @@
 # bt_proto
 
-`nonos_bt_proto` is NBTC v1, the wire format of `driver.bt_usb0`'s control
+`nonos_bt_proto` is NBTC v1, the wire format of `driver.bt_usb0` control
 service (`userland/capsule_driver_bt_usb`), written once for both ends:
 the capsule answers it, Settings' Bluetooth page asks it. `no_std`, no
-dependencies. The table of ops is in the capsule's README and letter E-25.
+dependencies. The table of ops is in the capsule README and letter E-25.
 
 ## Header
 
@@ -21,7 +21,7 @@ header, little-endian:
 | 16..20 | payload length |
 
 A reply repeats the header, then a signed status word (`STATUS_LEN`) and
-the op's payload from `DATA_AT`. `read_reply(buf, op, request_id)` gives
+the payload of the op from `DATA_AT`. `read_reply(buf, op, request_id)` gives
 the status and payload of the reply to that request, and nothing for any
 other frame.
 
@@ -31,8 +31,8 @@ other frame.
 |---|---|---|
 | HEALTH | `Health::read` | `Health::write` |
 | LINK | `Link::read`, `Link::has` | `Link::write` |
-| BATTERY | `Levels::read` | the capsule's `nbtc/look.rs` |
-| BONDS | `Bonds::read` | the capsule's `nbtc/bonds.rs` |
+| BATTERY | `Levels::read` | the capsule `nbtc/look.rs` |
+| BONDS | `Bonds::read` | the capsule `nbtc/bonds.rs` |
 | PASSKEY | `Asked::read` | `Asked::write` |
 | FORGET, ANSWER, SCAN | the capsule | `forget_body`, `answer_body`, `scan_body` |
 

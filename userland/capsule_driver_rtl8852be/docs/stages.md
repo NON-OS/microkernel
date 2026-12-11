@@ -23,11 +23,11 @@ Every one of these stops is proven on the modelled chip
 | BB and RF tables; RF direct words to the firmware in pages | `rtw89_phy_init_bb_reg` (phy.c:1612), `rtw89_phy_init_rf_reg` (phy.c:1640) | `bring/phy_init.rs`, `phy/` | 12 ChipInit |
 | Coexistence, Wi-Fi only | `rtw89_btc_ntfy_init` (coex.c:7063), chip part | `coex/` | 12 ChipInit |
 | DM init: DIG, CFO, EDCCA, NCTL, RCK, DACK, RX DCK, TX power reference and trims, both RX paths | `rtw89_phy_dm_init` (phy.c:5979), `rtw8852b_rfk_init` (rtw8852b.c:554) | `bring/dm_init.rs`, `rfk/` | 12 ChipInit |
-| Station address drawn at random | (mac80211 takes the efuse's; this never does) | `station.rs` | 7 NoStationAddress |
+| Station address drawn at random | (mac80211 takes those of the efuse; this never does) | `station.rs` | 7 NoStationAddress |
 | Station interface: port, MAC ID tables, unpause, role, join info, CAM, CMAC table | `rtw89_mac_vif_init` (mac.c:4522) | `sta/vif.rs` | 12 ChipInit |
 | Ready | | | 0 Ready |
 
-After Ready, the station drives the chip through `nonos_wifi_core`'s
+After Ready, the station drives the chip through `nonos_wifi_core`
 `Radio` (`radio/`):
 
 | Operation | Linux v6.12 | Driver |
@@ -41,5 +41,5 @@ After Ready, the station drives the chip through `nonos_wifi_core`'s
 | Release reports free the slots | `rtw89_pci_release_rpp` (pci.c:565) | `sta/pump.rs` |
 | Frames in: whole WIFI packets only, FCS stripped | `rtw89_core_rx` (core.c) | `rx/` |
 
-Code 12 (ChipInit) is this driver's: a MAC, PHY or calibration step the
+Code 12 (ChipInit) is that of this driver: a MAC, PHY or calibration step the
 chip did not finish. `nonos_wifi_client` reads it with the others.

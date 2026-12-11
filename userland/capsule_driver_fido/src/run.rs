@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The driver's loop: requests answered, the key read while a request
+//! The loop of the driver: requests answered, the key read while a request
 //! runs, a key looked for while there is none, a holder the kernel says is
 //! gone let go (its request cancelled), and a key gone given back.
 
@@ -35,7 +35,7 @@ use crate::wire::{CHUNK, HDR_LEN, REPLY_MAX};
 const TAG: &[u8] = b"fido";
 const SEARCH_MS: u64 = 1_000;
 /// How long the inbox is waited on while a request runs: how late the
-/// key's answer is read, at worst.
+/// the answer of the key is read, at worst.
 const RUNNING_MS: u64 = 5;
 const SERVICE_INBOX: u64 = 0;
 

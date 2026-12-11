@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Q4, the registry's publish of one release of the entry: ids from
- * marketplace_abi, appIdHash keccak of the app id so the registry's
- * recomputed listingId is the entry's, and the uri typed for
+ * Q4, the registry publish of one release of the entry: ids from
+ * marketplace_abi, appIdHash keccak of the app id so the registry
+ * recomputed listingId is that of the entry, and the uri typed for
  * this release: https, at most MAX_URL, no user, password or port
  * (https_target takes only a DNS name before the path).
  */

@@ -35,7 +35,7 @@ use crate::regs::Regs;
 
 use super::hold::{hold_ms, until};
 
-/// Linux e1000_reset_hw's drain; the microsecond after RST is set when the
+/// The drain of Linux e1000_reset_hw; the microsecond after RST is set when the
 /// part is unreachable; the bound on RST self-clearing, which takes
 /// microseconds on a working part.
 const DMA_DRAIN_MS: u64 = 10;

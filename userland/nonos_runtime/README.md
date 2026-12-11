@@ -15,4 +15,4 @@ together `nonos_abi`, `nonos_alloc`, `nonos_ipc`, `nonos_service`, `nonos_cap`,
 
 No capsule in the build uses it at this time: its users are
 `userland/nonos_examples` and the SDK in `userland/sdk`, and no `Capsule.mk`
-builds either. See [the libc and std page](../../docs/handbook/userland/libc-and-std.md).
+builds either. See [the libc and std page](../../docs/userland/libc.md).

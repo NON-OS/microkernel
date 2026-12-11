@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! D11's flags of one address on its chain's NOX.
+//! D11 flags of one address on the NOX of its chain.
 
 use nonos_nox_config::{address, Contract};
 use nonos_settle_proto::{view, view_calldata, EINVAL, ENOENT, EPROTO};
@@ -23,7 +23,7 @@ use super::call::eth_calls;
 use super::words::{addr_word, word_bool};
 use crate::net::Rpc;
 
-/// feeExempt(addr) and not isBlacklisted(addr), on the chain's NOX, in one
+/// feeExempt(addr) and not isBlacklisted(addr), on the NOX of the chain, in one
 /// batch. Either call reverting is a no.
 pub fn flags(rpc: &mut Rpc, chain_id: u64, addr: &[u8; 20]) -> Result<bool, i32> {
     let nox = address(chain_id, Contract::NoxToken).map_err(|_| ENOENT)?;

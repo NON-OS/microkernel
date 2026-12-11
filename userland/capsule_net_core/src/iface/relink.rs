@@ -17,7 +17,7 @@
 //! Starts DHCP over when the bound link comes back.
 //!
 //! RFC 2131 3.7: a client that may have moved to another network asks for
-//! its address again rather than keep using it. smoltcp's reset drops the
+//! its address again rather than keep using it. the reset of smoltcp drops the
 //! lease and runs a fresh exchange; a router that knows the MAC hands back
 //! the same address, so connections that outlived the drop carry on.
 

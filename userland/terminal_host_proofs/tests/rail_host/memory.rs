@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Memory summary figures: in use is the kernel's total less its free.
+//! Memory summary figures: in use is the total of the kernel less its free.
 
 use crate::rail::mem::summarize;
 use crate::rail::metrics::{Proc, Sample};

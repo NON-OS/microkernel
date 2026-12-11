@@ -24,7 +24,7 @@ pub fn ftruncate(guest: &mut Guest, fd: u64, len: u64) -> u64 {
     if (len as i64) < 0 {
         return errno::fail(errno::EINVAL);
     }
-    /* SHRINK and GROW refuse a memfd's new size. */
+    /* SHRINK and GROW refuse the new size of a memfd. */
     let size = guest.fds.get(fd as usize).map_or(0, |e| e.size);
     if crate::linux::file::resize_sealed(guest, fd, size, len) {
         return errno::fail(errno::EPERM);

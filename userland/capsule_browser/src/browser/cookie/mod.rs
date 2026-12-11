@@ -21,9 +21,9 @@
 //! page. The jar is the RFC 6265 model with its size bounded.
 //!
 //! Each network has its own jar: a cookie set while browsing over Nym is
-//! never sent over Direct or Tor, or the cookie would link the reader's
+//! never sent over Direct or Tor, or the cookie would link the reader
 //! anonymous visits to their direct ones. Nothing here is written anywhere:
-//! the jars live in this capsule's memory and are gone when it exits.
+//! the jars live in the memory of this capsule and are gone when it exits.
 
 pub mod absorb;
 pub mod civil;

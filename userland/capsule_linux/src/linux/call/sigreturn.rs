@@ -19,7 +19,7 @@
 //! alternate stack are read back from there and the kernel resumes the thread
 //! into them. Nothing is replied: the thread is no longer in the syscall, it
 //! is back where the signal interrupted. A frame that cannot be read ends the
-//! process with SIGSEGV, as Linux's does.
+//! process with SIGSEGV, as the does of Linux.
 
 use nonos_libc::{mk_foreign_context, mk_foreign_signal, ForeignRegs, SIGNAL_RETURN};
 
@@ -38,7 +38,7 @@ pub fn rt_sigreturn(guest: &mut Guest, tid: u32) -> Answer {
     if mk_foreign_context(tid, &mut regs) != 0 {
         return Answer::Park;
     }
-    /* The trampoline's `ret` left rsp at the ucontext; the mask ends it. */
+    /* The trampoline `ret` left rsp at the ucontext; the mask ends it. */
     let read = guest.read(regs[RSP], SIGMASK_OFF + 8);
     let back = read
         .as_deref()

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The shell's own children, as the process table reports them. The installer
+//! The children of the shell, as the process table reports them. The installer
 //! makes the shell the parent of an app it loads for it, so a child that was
 //! not there before a launch, and is no older than the launch, is that app,
 //! whatever service name its manifest gave it. Only the pid, parent and age
@@ -47,7 +47,7 @@ pub(super) fn table() -> Vec<ProcStatEntry> {
     let mut out = Vec::with_capacity(got);
     for i in 0..got {
         let at = size_of::<ProcStatHeader>() + i * size_of::<ProcStatEntry>();
-        // In bounds by the buffer's size above; read unaligned, as the
+        // In bounds by the size of the buffer above; read unaligned, as the
         // buffer is bytes.
         let e = unsafe { core::ptr::read_unaligned(buf[at..].as_ptr() as *const ProcStatEntry) };
         out.push(e);
@@ -55,7 +55,7 @@ pub(super) fn table() -> Vec<ProcStatEntry> {
     out
 }
 
-/// The pids of the shell's children now.
+/// The pids of the children of the shell now.
 pub(super) fn children() -> Vec<u32> {
     let me = mk_getpid();
     table().iter().filter(|e| e.ppid == me && e.pid != 0).map(|e| e.pid).collect()

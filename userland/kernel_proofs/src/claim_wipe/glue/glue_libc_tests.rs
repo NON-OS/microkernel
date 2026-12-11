@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! libc's side of a claim answered Resetting: the kernel's only EAGAIN
-//! for a claim, which libc asks again on until a deadline the model's own,
+//! libc side of a claim answered Resetting: the only EAGAIN of the kernel
+//! for a claim, which libc asks again on until a deadline the model,
 //! its count of tries only a backstop. The count must outlast the deadline
 //! however a wait is cut short: a sleep ends early only for a delivery to the
 //! claimant, whose inboxes hold at most so many until it reads them

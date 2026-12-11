@@ -18,7 +18,7 @@
 //!
 //! Pure; the proofs hold it.
 
-/* The kernel's answers that mean "not now" rather than "not there". */
+/* The kernel answers that mean "not now" rather than "not there". */
 const ERRNO_AGAIN: i64 = -11;
 const ERRNO_BUSY: i64 = -16;
 const ERRNO_TIMEDOUT: i64 = -110;

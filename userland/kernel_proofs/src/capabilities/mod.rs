@@ -20,7 +20,7 @@
 #[path = "../../../../src/capabilities/types/mod.rs"]
 pub mod types;
 
-// Style lints below are the real token code's own choices.
+// Style lints below are the choices of the real token code.
 #[allow(clippy::manual_contains, clippy::unnecessary_map_or)]
 #[path = "../../../../src/capabilities/token/types/mod.rs"]
 pub(crate) mod token_types;

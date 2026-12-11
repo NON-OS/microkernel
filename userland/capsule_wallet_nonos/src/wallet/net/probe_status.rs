@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /// The status line after a probe: how far the handshake got, and when the
-/// connection was never made on the chosen route, the route's own reason
+/// connection was never made on the chosen route, the reason of the route
 /// (the network that is not running, or the one that refused).
 pub fn probe_status(
     tls: &super::probe_tls_rpc::TlsProbe,
@@ -24,7 +24,7 @@ pub fn probe_status(
     refused: Option<&'static str>,
 ) -> &'static [u8] {
     if tls.chain_id {
-        /* The chain id the node gave is the picked network's. */
+        /* The chain id the node gave is that of the picked network. */
         if crate::wallet::chain::is_sepolia() {
             b"connected to Sepolia"
         } else {

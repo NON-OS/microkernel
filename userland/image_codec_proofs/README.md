@@ -3,7 +3,7 @@
 Host-runnable proofs for the image codec service, on the real source
 included through `#[path]`.
 
-- `decode_fuzz_tests`: everything an image's bytes decide
+- `decode_fuzz_tests`: everything the bytes of an image decide
   (`server/handlers/decode_sized.rs`: the size from the header, the output
   buffer and the toolkit decoder) driven with damaged and arbitrary images.
 
@@ -17,10 +17,10 @@ The outputs image_codec holds for its clients (`server/outputs.rs`):
   books: every output made is either still held or handed back exactly once.
 
 What is not proven here: that the unmap gives the surface slot back (the
-kernel's rule for that is held by `kernel_proofs`), that the serve loop
+the rule of kernel for that is held by `kernel_proofs`), that the serve loop
 sweeps before each decode, and that `mk_pid_alive` answers truly. Those
 need a boot.
 
 Run: `cargo test` in this directory.
 
-The image codec is described in [Audio and media](../../docs/handbook/audio-and-media.md).
+The image codec is described in [Audio and media](../../docs/using/audio.md).

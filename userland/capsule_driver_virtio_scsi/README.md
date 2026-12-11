@@ -2,12 +2,12 @@
 
 ## Role
 
-`capsule_driver_virtio_scsi` drives virtio's SCSI host adapter (PCI
+`capsule_driver_virtio_scsi` drives the SCSI host adapter of the virtio (PCI
 1af4:1048, and 1af4:1004 where it carries the modern capabilities, as
-QEMU's `virtio-scsi-pci` does) and serves the disks and CD/DVD drives on
-its targets on the block wire (`NBW1`) the kernel's block layer and the
-installer read. The SCSI commands are `nonos_scsi`'s and the block wire
-is `nonos_scsi_serve`'s, shared with every SCSI host driver; this capsule
+QEMU `virtio-scsi-pci` does) and serves the disks and CD/DVD drives on
+its targets on the block wire (`NBW1`) the kernel block layer and the
+installer read. The SCSI commands are `nonos_scsi` and the block wire
+is `nonos_scsi_serve`, shared with every SCSI host driver; this capsule
 only moves a command and its data down the request queue.
 
 ```text
@@ -45,9 +45,9 @@ The block wire as `nonos_scsi_serve` serves it:
 | `IDENTIFY` | 6 | none | 64 bytes: vendor and product, serial, medium 6 (SCSI) |
 
 Units are numbered in the order the scan finds them: by target, then by
-LUN. GEOMETRY's flags: 1 removable, 2 read-only, 4 a medium in; a CD drive
+LUN. The flags of GEOMETRY: 1 removable, 2 read-only, 4 a medium in; a CD drive
 is asked again each time, so a disc changed is served as it is now. Every
-op on a unit with no disk answers -6. Statuses beside the wire's own: -5
+op on a unit with no disk answers -6. Statuses beside the wire: -5
 (the target or the device failed the command, or moved less than asked),
 -6 (a block past the medium), -30 (write protected or a CD drive), -110
 (the device did not return the request in 30 s; it was reset and brought
@@ -58,7 +58,7 @@ back), -123 (no disc in the drive).
 `CoreExec`, `IPC`, `Memory`, `Driver`, `DeviceEnum`, `Mmio`, `Dma`
 (`CAPSULE_REQUIRED_CAPS = 0xB8019`); `Debug` optional
 (`CAPSULE_OPTIONAL_CAPS = 0x100`). No `Pio`, `Irq` or `Network`. CoreExec
-is for the driver's own pid: its serve loop also drains its reply endpoint,
+is for the pid of the driver: its serve loop also drains its reply endpoint,
 and a reply no caller took is dropped rather than answered.
 
 ```text
@@ -66,15 +66,15 @@ allowed:   the virtio-scsi claim, its three register regions, one DMA grant
 forbidden: any other device, the control and event queues, network, files
 ```
 
-Raw sectors hold every partition on a disk, another system's files among
-them, and the store the next boot trusts. Only the kernel's own client
+Raw sectors hold every partition on a disk, another system files among
+them, and the store the next boot trusts. Only the client of the kernel
 (sender pid 0) and a sender the kernel says holds StoreWrite reach the
 medium; the kernel is asked on every request. A health check stays open.
 
 ## Privacy and persistence
 
 The driver keeps no block beyond the request it serves. The console names
-each unit's address, vendor, product and size, never its serial number.
+each unit address, vendor, product and size, never its serial number.
 
 ## Runtime lifecycle
 
@@ -118,7 +118,7 @@ response as virtio 1.2, 5.6.6 lays them out (`src/constants/scsi.rs`).
 
 ## State ownership
 
-The capsule owns the adapter, the ring and the buffer. The kernel's block
+The capsule owns the adapter, the ring and the buffer. The kernel block
 layer owns what is read and written, and when.
 
 ## Operating rules
@@ -131,7 +131,7 @@ layer owns what is read and written, and when.
 
 ## Release target
 
-Disks and CD drives on QEMU's `virtio-scsi-pci` (`-device virtio-scsi-pci
+Disks and CD drives on QEMU `virtio-scsi-pci` (`-device virtio-scsi-pci
 -device scsi-hd,drive=...`), read and written through the block layer.
 
 ## Release evidence
@@ -139,20 +139,20 @@ Disks and CD drives on QEMU's `virtio-scsi-pci` (`-device virtio-scsi-pci
 `virtio_scsi_proofs` runs the shipping source, the handshake and request
 queue included, and `nonos_scsi_serve` against a virtio-scsi model: the
 transport proofs' common configuration, the device configuration and a
-request queue answered from `nonos_scsi`'s simulated logical units. The
+request queue answered from `nonos_scsi` simulated logical units. The
 handshake order and every refusal, the scan order across targets and LUNs,
 the LUN field, the chain shapes, reads and writes byte for byte, geometry
 of disks and of a CD drive with and without a disc, identify, flush, every
 response code, sense and residuals, a request never returned and the
 device brought back, the device given up on, every malformed request and
-the medium rule. `nonos_scsi`'s own tests hold the commands, the sense
-verdicts and the probe. A boot is the project's.
+the tests of the medium rule. `nonos_scsi` hold the commands, the sense
+verdicts and the probe. A boot is that of the project.
 
 ## Release checklist
 
 - Signed manifest and kernel mirror present (`driver_virtio_scsi` keys).
 - `virtio_scsi_proofs` and `nonos_scsi` tests pass.
-- The kernel's block layer row for `driver.virtio_scsi0` (the maintainers').
+- The block layer row of the kernel for `driver.virtio_scsi0` (the maintainers').
 - QEMU with `virtio-scsi-pci` and a `scsi-hd` installs to and boots from it.
 
 ## Explicit non-goals today

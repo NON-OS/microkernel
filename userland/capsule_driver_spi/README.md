@@ -10,11 +10,11 @@ to `driver.spi_hid0`, the HID-over-SPI driver above it, alone.
 
 `driver.spi0` drives an Intel LPSS SPI host: the SSP-type SPI core beside
 the LPSS I2C functions in the same blocks. It serves raw, full-duplex
-transfers to one client. It is never the firmware's flash controller.
+transfers to one client. It is never the flash controller of the firmware.
 
 ```text
 client --NSPI--> driver.spi0 --SSCR0/SSCR1/SSDR, chip select--> LPSS SPI core --> device
-broker: claim of 00:1f.5, or of a window in the flash's --> refused (EPERM)
+broker: claim of 00:1f.5, or of a window in the flash --> refused (EPERM)
 ```
 
 ## Microkernel contract
@@ -26,14 +26,14 @@ broker: claim of 00:1f.5, or of a window in the flash's --> refused (EPERM)
 
 ## Interface contract
 
-NSPI version 1: the host wire's 20-byte header with magic `NSPI`; a
-reply's payload starts with a 4-byte status. TRANSFER and CLOSE are the
-holder's alone (-1 otherwise).
+NSPI version 1: the host wire 20-byte header with magic `NSPI`; a
+the payload of reply starts with a 4-byte status. TRANSFER and CLOSE are the
+holder alone (-1 otherwise).
 
 - `HEALTHCHECK` (1): 0.
 - `OPEN` (2): `device u16, 0, 0, input_clock u32, key u64`, the key being
-  the claimed function's broker device id with bit 63 set: the key the
-  firmware's serial-bus record and driver.gpio0 name this host by. -16
+  the broker device of the claimed function id with bit 63 set: the key the
+  firmware serial-bus record and driver.gpio0 name this host by. -16
   while a live client holds it.
 - `CLOSE` (3): 0.
 - `TRANSFER` (4): `mode u8, 0, 0, 0, hz u32`, then 1 to 4000 bytes out:
@@ -41,11 +41,11 @@ holder's alone (-1 otherwise).
   the fastest not above `hz`; a `hz` slower than the divider reaches is
   refused (-22), never run faster. -110 when the core stops answering,
   -5 on an overrun or a chip select that would not move.
-- `DOORBELL` (5): `uid u16, pin u16`, the holder's device's GpioInt line:
+- `DOORBELL` (5): `uid u16, pin u16`, the holder device GpioInt line:
   `present u32, rang u32`. driver.gpio0 reports a line only to the
-  claimant of its bus controller, so this driver drains gpio0's EVENTS
+  claimant of its bus controller, so this driver drains gpio0 EVENTS
   (op 1) under its own key for the holder (the gpio0 client is
-  driver.i2c_pci0's, mounted). `present` is 0 while gpio0 is absent or
+  those of driver.i2c_pci0, mounted). `present` is 0 while gpio0 is absent or
   refuses; the holder then reads on its timer.
 
 ## Wire format
@@ -60,9 +60,9 @@ driver.i2c_pci0 keeps it.
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS = 0x38018`: IPC, Memory, DeviceEnum, Driver, Mmio.
-`CAPSULE_OPTIONAL_CAPS = 0x100`: Debug, in a serial-debug build only. No Irq (polled), Dma or Pio. The broker refuses every capsule the PCH's
+`CAPSULE_OPTIONAL_CAPS = 0x100`: Debug, in a serial-debug build only. No Irq (polled), Dma or Pio. The broker refuses every capsule the PCH
 flash controller (bus 0, device 31, function 5, whatever its id), any
-device with a window in the flash's decode window (the top 16 MiB below
+device with a window in the decode window of the flash (the top 16 MiB below
 4 GiB), and any map of that window (broker/firmware_flash.rs).
 
 ## Privacy and persistence
@@ -76,9 +76,9 @@ Spawned once, after the I2C host, and only where the broker lists a
 function on the SPI id list (`src/hardware/inventory/spi_host.rs`; the
 kernel logs `no controller present, not spawned` for driver.spi and
 driver.spi_hid otherwise). It lists the Intel functions of the LPSS
-classes whose id is one of the SPI entries of Linux v6.12's
+classes whose id is one of the SPI entries of Linux v6.12
 intel-lpss-pci.c (`src/ids.rs`, Sunrise Point on, where the private block
-sits at 0x200), skipping those driver.i2c_pci0's table names as I2C; no
+sits at 0x200), skipping those driver.i2c_pci0 table names as I2C; no
 other function of those classes, an LPSS I2C or UART or a thermal sensor,
 is ever claimed, reset or has its chip select written. It claims each
 listed one in turn, maps BAR 0 and reads its LPSS capabilities, keeping
@@ -95,7 +95,7 @@ happened. A holder the kernel says is gone is let go.
 
 ## State ownership
 
-The capsule owns its function's claim and BAR mapping and the holder.
+The capsule owns its function claim and BAR mapping and the holder.
 
 ## Operating rules
 
@@ -118,7 +118,7 @@ The SPI bus under SPI-HID keyboards and touchpads (driver.spi_hid0).
 below what it reaches), the modes, the lock-step exchange against a
 modelled core (order, stale frames, a silent or dead core), and the SPI
 proof (a non-SPI, absent or dead capabilities register refused with no
-write; chip select read back), the id list (exactly the kernel's, 86 ids,
+write; chip select read back), the id list (exactly the kernel, 86 ids,
 no LPSS I2C, UART or thermal function) and the DMA held in reset. `kernel_proofs` covers the flash guard and
 the held table. Verification rows: every register offset and bit above,
 the capabilities type values, and the 133 MHz input clock assumed are
@@ -126,16 +126,16 @@ recalled from the PCH datasheets' LPSS chapter, unverified.
 
 ## Release checklist
 
-- driver.gpio0 admitting this driver to its EVENTS (F's table), for the
+- driver.gpio0 admitting this driver to its EVENTS (F table), for the
   doorbell.
-- Signed as a separate step and added to an image's features.
+- Signed as a separate step and added to the features of an image.
 - The register rows verified against a published Intel datasheet.
 
 ## Explicit non-goals today
 
 No DMA, no interrupts, no chip selects but 0, no frames but 8 bits, no
 more than one host, no AMD SPI (its FCH controller is the flash), and
-never the firmware's flash.
+never the flash of the firmware.
 
 ## Verification
 

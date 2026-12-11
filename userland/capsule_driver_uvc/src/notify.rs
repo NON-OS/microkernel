@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The compositor told whenever the camera starts or stops streaming, so
 //! the indicator shows it (indicator.rs). Whether it answered that the
-//! indicator is shown is OP_START's to act on.
+//! indicator is shown is OP_START to act on.
 
 use nonos_libc::{mk_ipc_call, mk_service_lookup};
 
 use crate::indicator::{notice, shown};
 
 const COMPOSITOR: &str = "compositor";
-/// The indicator's kind for a camera.
+/// The indicator kind for a camera.
 const CAMERA: u32 = 1;
 
 /// Whether the compositor shows the indicator now; false when there is no

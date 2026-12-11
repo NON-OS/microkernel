@@ -4,16 +4,16 @@ Status: wired, not yet signed. The kernel mirror
 (`src/hardware/spi_hid_capsule`) embeds and spawns it under
 `nonos-capsule-driver-spi-hid`, after `driver.spi0`. It has no owner
 certificate yet, so no image carries it until the project signs it. It
-cannot read the firmware's record until the held table admits it to
+cannot read the record of the firmware until the held table admits it to
 capsule_acpi; until then it says so and leaves.
 
 ## Role
 
 `driver.spi_hid0` is HID over SPI: a touchpad or keyboard on the bus of
-the SPI host `driver.spi0` drives, as the firmware's serial-bus record
-names it. It fetches the device's reports through spi0 and posts them to
+the SPI host `driver.spi0` drives, as the firmware serial-bus record
+names it. It fetches the device reports through spi0 and posts them to
 the kernel input ring with `MkInputEventPost`, decoded by the same code as
-HID over I2C (`capsule_driver_i2c_hid`'s report descriptor parser, poll,
+HID over I2C (`capsule_driver_i2c_hid` report descriptor parser, poll,
 gesture and publish files, mounted). Only how a report is fetched is its
 own.
 
@@ -23,7 +23,7 @@ driver.spi_hid0 -- MkInputEventPost --> kernel input ring --> input_router
    | NSPI     | SERIAL (op 9)
    v          v
 driver.spi0  capsule_acpi
-   | gpio0 EVENTS, under spi0's key
+   | gpio0 EVENTS, under spi0 key
    v
 driver.gpio0
 ```
@@ -42,7 +42,7 @@ and it serves nothing.
 None served. It is a client of two wires:
 
 - `driver.spi0`, NSPI: OPEN (its key back), TRANSFER, DOORBELL (op 5, the
-  device's GpioInt as `_UID` and pin).
+  the GpioInt of the device as `_UID` and pin).
 - capsule_acpi, SERIAL (op 9, F 65): `[9, index u32]`, one serial-bus
   record per index, with the SPI connection and the HID-over-SPI _DSM
   facts.
@@ -50,7 +50,7 @@ None served. It is a client of two wires:
 ## Wire format
 
 To the device, HID over SPI v1.0 as recalled (`nonos_spi_hid`): every
-transaction starts with the firmware's opcode and a 24-bit big-endian
+transaction starts with the firmware opcode and a 24-bit big-endian
 address. An input report is its 4-byte header read at the input header
 address, then its body at the input body address. A request is written
 at the output address.
@@ -67,12 +67,12 @@ is written anywhere; its console says only bring-up lines.
 
 ## Runtime lifecycle
 
-Spawned after spi0. It opens spi0 and learns the key spi0's host goes by,
-then asks capsule_acpi's records, index by index, for one that is HID over
-SPI on that key's bus. With none, it says why and exits `EXIT_ABSENT` (2),
+Spawned after spi0. It opens spi0 and learns the host of the key spi0 goes by,
+then asks the records of capsule_acpi, index by index, for one that is HID over
+SPI on the bus of that key. With none, it says why and exits `EXIT_ABSENT` (2),
 and spi0 sees its holder go. With one, it asks the device for its device
 descriptor, then its report descriptor, and parses them. Then it reads
-reports when the device's line rang, by timer until the line has rung
+reports when the line rang of the device, by timer until the line has rung
 once, and always by timer where the firmware named no GpioInt.
 
 ## Failure model
@@ -93,20 +93,20 @@ the device announces sends it back through bring-up, its tries afresh.
 
 ## State ownership
 
-The device's descriptors and parsed layouts, and the shared HID driver's
-state. The link (spi0's port and the firmware's facts) is set once.
+The device descriptors and parsed layouts, and the shared HID driver
+state. The link (spi0 port and the facts of the firmware) is set once.
 
 ## Operating rules
 
-- Do not post anything that was not decoded from the device's report.
-- Do not reach any device but the one the firmware names on spi0's bus.
+- Do not post anything that was not decoded from the report of the device.
+- Do not reach any device but the one the firmware names on the bus of spi0.
 - Do not change the shared HID code here; change it in i2c_hid.
 
 ## Current implemented surface
 
 Setup, bring-up, report reads, the doorbell, and the shared decode and
-posting. A precision pad's input mode and surface and button switches are
-set after bring-up by i2c_hid's own feature report logic, run over SPI's
+posting. A precision pad input mode and surface and button switches are
+set after bring-up by the feature report logic of i2c_hid, run over SPI
 get-feature and set-feature requests.
 
 ## Release target
@@ -130,8 +130,8 @@ the address.
 ## Release checklist
 
 - The held table admits it to capsule_acpi.
-- driver.gpio0 admits driver.spi0 to its EVENTS (F's table).
-- Signed as a separate step and added to an image's features.
+- driver.gpio0 admits driver.spi0 to its EVENTS (F table).
+- Signed as a separate step and added to the features of an image.
 - On a machine with an SPI touchpad: the descriptors read, reports move
   the pointer, and the line rings.
 
@@ -140,7 +140,7 @@ the address.
 No output reports but descriptor and feature requests, no fragmented
 reports, and no multi-SPI. Touches become pointer motion,
 scroll and taps in the shared HID code, as on I2C; moving that into the
-input router is G's.
+input router is that of G.
 
 ## Verification
 

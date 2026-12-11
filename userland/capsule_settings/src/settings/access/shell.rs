@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The shell's ops for what the compositor holds (accessibility, and the
+//! The shell ops for what the compositor holds (accessibility, and the
 //! displays' arrangement and scales), called with Settings' own pid on them;
 //! the shell checks that pid and passes the body to the compositor.
 
@@ -34,13 +34,13 @@ pub const OP_DISPLAY_ARRANGEMENT: u16 = 0x000D;
 pub const OP_DISPLAY_BRIGHTNESS: u16 = 0x000E;
 pub const OP_LOCK_PROMPT: u16 = 0x0011;
 pub const OP_LOCK_STANDING: u16 = 0x0012;
-/// The longest answer: the arrangement's eight u32s.
+/// The longest answer: the eight u32s of the arrangement.
 const ANSWER_MAX: usize = 32;
 const TIMEOUT_MS: u64 = 1000;
 /// No shell, no answer, or one too short to read.
 pub const E_IO: i32 = -5;
 
-/// Call `op` with `body`; the answer's payload is copied into `out`.
+/// Call `op` with `body`; the payload of the answer is copied into `out`.
 pub fn call(op: u16, body: &[u8], out: &mut [u8]) -> Result<(), i32> {
     let mut port: u32 = 0;
     let rc = mk_service_lookup(SHELL.as_ptr(), SHELL.len(), &mut port as *mut u32, ptr::null_mut());

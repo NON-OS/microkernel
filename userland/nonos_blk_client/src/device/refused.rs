@@ -16,7 +16,7 @@
 
 //! One line on the kernel log naming the request that failed, so a failed
 //! install can be read from the serial log and not only from its screen.
-//! Every failure path goes through here: a refusal by the caller's own
+//! Every failure path goes through here: a refusal by the caller
 //! checks, a transport error from the kernel, and a status from the driver.
 
 use super::handle::BlockDevice;
@@ -30,7 +30,7 @@ pub fn refused(op: &str, lba: u64, sectors: usize, e: &BlkError) {
     let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
 }
 
-/// A driver request that failed, in the disk's own blocks as it was sent.
+/// A driver request that failed, in the blocks of the disk as it was sent.
 pub fn refused_blocks(op: &str, dev: &BlockDevice, lba: u64, bytes: usize, e: &BlkError) {
     let size = dev.geometry.lba_size();
     let per_block = u64::from(size) / 512;

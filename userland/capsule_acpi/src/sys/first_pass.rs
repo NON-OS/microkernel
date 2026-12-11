@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! MkAcpiFirstPass: the first publish pass is done. Only this
-//! capsule's thread group may say so; saying it again changes nothing.
+//! the thread group of capsule may say so; saying it again changes nothing.
 
 use super::acpi::{ok, tag4, Errno};
 use nonos_libc::mk_syscall_raw;

@@ -19,8 +19,8 @@
 use super::handle::of;
 
 /*
- * Whether a descriptor other than `fd` holds `fd`'s description: in this
- * process, or, when the family's view is lent, in any process of it.
+ * Whether a descriptor other than `fd` holds `fd` description: in this
+ * process, or, when the view of the family is lent, in any process of it.
  */
 pub fn held_elsewhere(guest: &crate::linux::guest::Guest, fd: u64, d: u32) -> bool {
     let me = guest.pid;

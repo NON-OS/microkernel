@@ -17,7 +17,7 @@ CAPSULE_SERVICE_ENDPOINT   := service:4502:std_proof
 CAPSULE_REPLY_ENDPOINT     := reply:4503:endpoint.std_proof.reply
 # CoreExec | IPC | Memory | FileSystem = 0x01 | 0x08 | 0x10 | 0x40 = 0x59,
 # FileSystem for the file I/O proof, which std::fs sends to vfs. Debug (0x100)
-# optional. The proof's println reaches the proc.<pid> inbox the terminal
+# optional. The println of the proof reaches the proc.<pid> inbox the terminal
 # drains with or without Debug; Debug adds the copy on the serial line a
 # smoke lane reads. The baked boot spawn folds it in through
 # serial_debug_cap(), and a store install that asks for it is granted it.

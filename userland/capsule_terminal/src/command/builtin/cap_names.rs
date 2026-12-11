@@ -17,9 +17,9 @@
 //! Bit i holds the name of the capability whose kernel bit is `1 << i`.
 //!
 //! A hand-synced mirror of `src/capabilities/types/{defs,bit,as_str}.rs`: the
-//! order is `bit.rs`'s and the strings are `as_str.rs`'s verbatim, so a new
+//! order is `bit.rs` and the strings are `as_str.rs` verbatim, so a new
 //! capability is appended here in the position it takes there. CI holds this
-//! table against the kernel's in `scripts/check_userland_caps.py`.
+//! table against the kernel in `scripts/check_userland_caps.py`.
 
 pub(crate) const CAP_NAMES: [&[u8]; 48] = [
     b"CoreExec",

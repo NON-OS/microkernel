@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Proofs for the wallet's pure on-chain read helpers. The modules below are the
+//! Proofs for the wallet pure on-chain read helpers. The modules below are the
 //! real files from `capsule_wallet_nonos`, included verbatim so the harnesses
 //! check shipping code rather than a copy. Every property proved here has a
 //! matching Lean theorem in `verification/lean/Nonos/Wallet*.lean`.
 
-// The capsule's no_std sources reach the heap through `alloc`; declaring it
-// lets them compile unchanged against the host's std.
+// The no_std sources of the capsule reach the heap through `alloc`; declaring it
+// lets them compile unchanged against the host std.
 extern crate alloc;
 
 const WALLET: &str = "../capsule_wallet_nonos/src/wallet";
 
-// The rule the wallet's requests leave by, as nonos_route_link ships it,
+// The rule the requests of the wallet leave by, as nonos_route_link ships it,
 // re-exported at the root where its own `crate::pick` paths look for it.
 mod route_link;
 pub use route_link::{describe, patience, pick, refusal};
@@ -36,10 +36,10 @@ pub mod hex_digit;
 /// is a sibling module under `nox` exactly as in the wallet.
 pub mod nox;
 
-/// The keyring's `server` modules the words check names, under the
+/// The keyring `server` modules the words check names, under the
 /// `crate::server` path it is written against.
 pub mod server;
-/// The keyring's key store, which holds the wallet's opened account key. At
+/// The key store of the keyring, which holds the opened account key of the wallet. At
 /// the crate root, where its own `crate::store` paths look for it.
 pub mod store;
 pub mod wallet;

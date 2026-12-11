@@ -33,8 +33,8 @@ use super::target::Target;
 pub const NUMBER_GAP: u32 = 12;
 
 /// The control of the editable row `index`, in the room its row at `at`, in
-/// content coordinates, leaves free. A switch or slider draws the pointer's
-/// hover and press when the pointer is on the row's control column.
+/// content coordinates, leaves free. A switch or slider draws the pointer
+/// hover and press when the pointer is on the control column of the row.
 pub fn paint(
     fb: &mut PaintBuffer,
     state: &State,

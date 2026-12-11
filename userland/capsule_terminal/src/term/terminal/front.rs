@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The window's front: the world (crate::world), which takes keys first, or the shell.
+//! The front of the window: the world (crate::world), which takes keys first, or the shell.
 
 use nonos_app_skeleton::{EventOutcome, InputEvent, PaintBuffer};
 

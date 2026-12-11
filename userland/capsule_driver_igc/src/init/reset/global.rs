@@ -18,7 +18,7 @@
 //! for EECD.AUTO_RD, then every cause is masked again and ICR read to clear
 //! what is latched. Linux does not wait for CTRL.RST to clear; this driver
 //! does, on the clock: AUTO_RD read before the reset lands is the last
-//! reset's, and the queues are only known off once it has.
+//! those of reset, and the queues are only known off once it has.
 //!
 //! A missing auto-read is not fatal, as in Linux: a blank-NVM part (0x125F,
 //! 0x15FD) never finishes one, and the station address is drawn, not read.

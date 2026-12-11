@@ -29,17 +29,17 @@ toggle.
   their controller, a failed address binding nothing (`many_tests`);
 - TD words, the control plan and bulk packets (`td_tests`); the wire
   (`wire_tests`);
-- hubs, through nonos_usb_hub's own walk over this driver's wire
+- hubs, through the walk of nonos_usb_hub over this driver wire
   (`hub_lane.rs` and `hub_seen.rs`, shared with ohci_proofs and
   ehci_proofs): a low-speed keyboard below a full-speed hub reporting, and
   reaching nothing once its TDs lose the low-speed mark; a full-speed
-  stick's bulk data, the hub's root port left up when it is given back;
-  the routed op's refusals (`hub_tests`). The model's hub (`hub.rs`) and
+  the bulk data of stick, the root port of the hub left up when it is given back;
+  the refusals of the routed op (`hub_tests`). The model hub (`hub.rs`) and
   bus lookup (`bus.rs`) are shared by all three host proof crates;
-- virtual ports through the host front: driver.usb_hub0's walk and
-  root-port pass park a hub's children, which are listed, claimed as root
+- virtual ports through the host front: driver.usb_hub0 walk and
+  root-port pass park the children of a hub, which are listed, claimed as root
   ports (first claim wins, bulk data reaching the child), detached and
-  given back as nonos_usb_virt's table says (`virt_tests`,
+  given back as the table of nonos_usb_virt says (`virt_tests`,
   `virt_root_tests`).
 
 Run with `cargo test` from this directory.

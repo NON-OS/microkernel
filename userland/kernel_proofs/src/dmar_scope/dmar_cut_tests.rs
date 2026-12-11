@@ -39,7 +39,7 @@ fn a_cut_after_the_rmrrs_hides_none_of_them_and_one_before_may() {
     // A kind no layout names says nothing about where the RMRRs are.
     let odd = [vec![0u8; FIRST_STRUCTURE], structure(9, 8), bad.to_vec()].concat();
     assert_eq!(walk_structures(&odd, |_, _| {}), cut(false));
-    // Zeros out to the table's length are padding, not a structure cut short.
+    // Zeros out to the length of the table are padding, not a structure cut short.
     let padded = [t.as_slice(), &[0u8; 12]].concat();
     assert_eq!(walk_structures(&padded, |_, _| {}), Walked { cut_short: false, past_rmrr: true });
 }

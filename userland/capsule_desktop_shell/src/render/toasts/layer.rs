@@ -24,14 +24,14 @@ use crate::state::Context;
 
 /// Bring the toasts' panel on screen in line with the queue: repaint the
 /// chrome when the toasts changed since it was last painted, claim the
-/// panel's presses, and show its rectangle.
+/// panel presses, and show its rectangle.
 ///
 /// The panel used to be painted straight onto the chrome surface here,
 /// after a transparent fill of its whole rectangle. That fill cut a hole in
 /// whatever the chrome held there (the Launchpad, a menu, a dialog), and
 /// every chrome paint in between, on each hover or icon drag step, cleared
 /// the panel without drawing it again, so the toasts vanished until the
-/// next clock tick. The panel is part of the chrome's frame now
+/// next clock tick. The panel is part of the frame of the chrome now
 /// (`paint_in_chrome`), drawn over everything else in it.
 pub fn sync_toast_layer(ctx: &mut Context) {
     ctx.toast_view.toasts_synced = ctx.toasts.generation();
@@ -58,7 +58,7 @@ pub fn sync_toast_layer(ctx: &mut Context) {
     let _ = push_damage_commit(ctx.ports.compositor_port, rid, r.x, r.y, r.w, r.h);
 }
 
-/// The toasts, last in the chrome's frame so they sit over everything in it.
+/// The toasts, last in the frame of the chrome so they sit over everything in it.
 pub fn paint_in_chrome(ctx: &mut Context) {
     ctx.toast_view.toasts_drawn = ctx.toasts.generation();
     if !ctx.toasts.is_empty() {

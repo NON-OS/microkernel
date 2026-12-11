@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The selftest capsule's entry: heap, waiting for vfs, the run, the exit.
+//! The entry of the selftest capsule: heap, waiting for vfs, the run, the exit.
 
 use nonos_libc::{heap_init, mk_debug, mk_exit, mk_yield, HeapError};
 

@@ -54,7 +54,7 @@ impl<'a> Report<'a> {
         self.put(|s| !acpi::line(record, s) || s.full());
     }
 
-    /// A boot census line of the kernel's (`census`), carried as its own
+    /// A boot census line of the kernel (`census`), carried as its own
     /// kind; false when `text` is not one, for the caller to give `log`.
     pub fn census(&mut self, text: &[u8]) -> bool {
         if crate::census::parse(text).is_none() {

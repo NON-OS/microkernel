@@ -26,7 +26,7 @@ use crate::protocol::{
 use super::handlers;
 use super::respond::respond_status_only;
 
-const SERVICE_INBOX: u64 = 0; // capsule's own per-process inbox
+const SERVICE_INBOX: u64 = 0; // the per-process inbox of capsule
 
 pub fn run() -> ! {
     let rx_len = HDR_LEN + IPC_PAYLOAD_MAX;

@@ -66,7 +66,7 @@ fn writable(guest: &Guest, dirfd: u64, path_ptr: u64) -> bool {
         return found.is_some();
     }
     if synth::owns(&full) {
-        /* A device ignores its mount's read-only flag; nothing else there is writable. */
+        /* A device ignores its mount read-only flag; nothing else there is writable. */
         return dev::at(&full).is_some();
     }
     cache::held(&full) || resolve::key(&full).may_write().is_ok()

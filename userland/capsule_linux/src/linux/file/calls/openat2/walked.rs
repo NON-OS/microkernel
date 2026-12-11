@@ -34,7 +34,7 @@ pub(super) fn walked(guest: &Guest, base: &[u8], named: &[u8], rules: u64) -> Re
     let under = |p: &[u8]| {
         base == b"/" || p.starts_with(base) && matches!(p.get(base.len()), None | Some(b'/'))
     };
-    /* The walk passes base's own parents on its way down to it. */
+    /* The walk passes the parents of base on its way down to it. */
     let mut reached = false;
     let step = |s: Step| {
         match s {

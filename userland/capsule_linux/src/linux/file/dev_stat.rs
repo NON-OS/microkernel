@@ -16,15 +16,15 @@
 
 /*
  * What stat, fstat and statx say about a character device: S_IFCHR with
- * read and write for everyone, as Linux's devtmpfs makes them, and the
- * device's major and minor numbers.
+ * read and write for everyone, as the devtmpfs of Linux makes them, and the
+ * device major and minor numbers.
  */
 
 use super::dev::numbers;
 
 pub const MODE: u32 = 0o020666;
 
-/* Linux's st_rdev for the device: the minor's low byte, the major, the rest. */
+/* The st_rdev of Linux for the device: the low byte of the minor, the major, the rest. */
 pub fn rdev(dev: u32) -> Option<u64> {
     let (major, minor) = numbers(dev)?;
     Some((minor & 0xff) | ((major & 0xfff) << 8) | ((minor & !0xff) << 12))

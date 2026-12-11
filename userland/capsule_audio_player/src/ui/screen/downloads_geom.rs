@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the Downloads page puts Clear finished, its rows and each row's
+//! Where the Downloads page puts Clear finished, its rows and each row
 //! buttons, which the painter and the target table both read.
 
 use nonos_toolkit::widgets::text;
@@ -41,7 +41,7 @@ pub fn row_rect(r: Rect, slot: usize) -> Rect {
     Rect::new(r.x, list_top(r) + slot as i32 * (h + metrics().s3), r.w, h)
 }
 
-/// Where the empty page's card starts.
+/// Where the card of the empty page starts.
 pub fn empty_rect(r: Rect) -> Rect {
     Rect::new(r.x, list_top(r), r.w.min(px(760)), px(220))
 }

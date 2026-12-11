@@ -22,7 +22,7 @@ pub(super) const MAX_OPEN_FDS: usize = 1024;
 /// The most handles one owner holds open at once, so no one client takes them
 /// all; a Linux run holds one a package, about 150 for a Qt or GTK 4 app.
 pub const PER_OWNER_FDS: usize = MAX_OPEN_FDS / 2;
-/// The largest file: a program up to capsule_linux's PROGRAM_MAX (128 MiB).
+/// The largest file: a program up to the PROGRAM_MAX of capsule_linux (128 MiB).
 pub(super) const MAX_FILE_BYTES: usize = 1 << 27;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,7 +64,7 @@ pub(super) struct File {
     pub(super) mode: u16,
     /*
      * The pid that created the file, as the kernel stamped it on the request.
-     * Persisting a file to the block store is the project's right alone; files
+     * Persisting a file to the block store is the project right alone; files
      * staged from the package store carry zero and nobody persists them.
      */
     pub(super) owner: u32,

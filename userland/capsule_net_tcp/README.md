@@ -54,7 +54,7 @@ shared by the stack capsules, magic `0x4E544350` ("NTCP"), version 1.
 | `OP_RECV` | 6 | take received bytes, never more than the reply carries |
 | `OP_CLOSE` | 7 | close |
 | `OP_SHUTDOWN` | 8 | handled as a close |
-| `OP_STATE` | 9 | the connection's state |
+| `OP_STATE` | 9 | the state of the connection |
 
 a connection answers only its owner. a frame that fails header parsing is still
 answered, under the op and request id it names, or under zeros when it is too
@@ -121,7 +121,7 @@ offset  size  field
 
 on the wire to `net.ip` the segments are RFC 9293 TCP: the ISS is `iss_for`,
 SipHash-2-4 over the four tuple under a key from `crypto_random`, added to the
-clock. `peer_mss` reads the peer's MSS option and `send_mss` never sends a
+clock. `peer_mss` reads the MSS option of the peer and `send_mss` never sends a
 larger segment, 536 bytes when the SYN named none. window scaling, SACK and
 timestamps are not negotiated.
 
@@ -140,7 +140,7 @@ wrap.
 
 - scope every connection to the project pid; a connection answers only its owner.
 - hold a listener to `HALF_OPEN_MAX` half-open connections so a forged SYN
-  cannot hold a place past its listener's few (`src/state/table/half_open.rs`).
+  cannot hold a place past its listener few (`src/state/table/half_open.rs`).
 - end a FIN-WAIT-2 entry `FIN_WAIT_2_MS` (60 s) after our FIN was acknowledged
   if the peer never sends its own (`src/state/table/linger.rs`).
 - reset and free the connections of an owner that ended without closing them,

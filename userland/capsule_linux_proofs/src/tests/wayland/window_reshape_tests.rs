@@ -16,7 +16,7 @@
 
 //! A buffer of a new size gets a surface of that size (wayland/reshape.rs,
 //! wayland/scene_pixels.rs), and its present is the whole new buffer. The
-//! surface kept the first buffer's shape: a smaller buffer was read at the
+//! surface kept the shape of the first buffer: a smaller buffer was read at the
 //! old stride with stale pixels round it, a larger one was never shown.
 
 use crate::reshape::{reshape, Reshape};
@@ -38,7 +38,7 @@ fn every_other_shape_gets_a_surface_of_its_own() {
 
 #[test]
 fn after_a_resize_the_present_is_the_whole_new_buffer() {
-    // A present's box is in the buffer's own pixels; the compositor puts it
+    // The box of a present is in the pixels of the buffer; the compositor puts it
     // where the layer is. Cut to the new buffer, the whole stays whole.
     assert_eq!(clip((0, 0, FULL.0, FULL.1), (FULL.0, FULL.1)), Some((0, 0, 1920, 1022)));
     assert_eq!(clip((0, 0, FULL.0, FULL.1), (QWEN.0, QWEN.1)), Some((0, 0, 880, 560)));
@@ -73,7 +73,7 @@ fn new_pixels_are_whole_pages_of_their_own_and_given_back_whole() {
 #[test]
 fn pixels_of_a_surface_not_released_are_kept_mapped() {
     // scene_buffers.rs release: a surface the kernel would not release has
-    // its pixels forgotten, never unmapped under the compositor's view.
+    // its pixels forgotten, never unmapped under the view of the compositor.
     let before = mapped();
     let mut kept = Pixels::with_room(4096).expect("room");
     core::mem::forget(core::mem::take(&mut kept));

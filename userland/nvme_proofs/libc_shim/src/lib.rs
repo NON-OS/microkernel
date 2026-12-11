@@ -43,7 +43,7 @@ pub use pci::{
     MK_PCI_CMD_INTX_DISABLE, MK_PCI_CMD_MEMORY_SPACE,
 };
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

@@ -29,7 +29,7 @@ pub enum Op {
     Remove,
 }
 
-/* The call's own arguments after the path or descriptor. */
+/* The arguments of the call after the path or descriptor. */
 pub struct Args {
     pub name: u64,
     pub value: u64,

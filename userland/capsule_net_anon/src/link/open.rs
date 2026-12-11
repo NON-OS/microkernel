@@ -46,8 +46,8 @@ pub fn open(tcp_port: u32, relay: &Relay, now: u64) -> Result<Link, LinkError> {
     /*
      * Relays accept any name, and a fixed string would make every client of
      * this system recognisable by one field of its ClientHello. Built with
-     * `random-sni` the name is tor's own shape, drawn fresh per link
-     * (sni_random.rs); without it, the relay's address, an IP literal RFC
+     * `random-sni` the name is the shape of the tor, drawn fresh per link
+     * (sni_random.rs); without it, the address of the relay, an IP literal RFC
      * 6066 does not allow there. On by default, signed off as a separate step on
      * 2026-11-02.
      */

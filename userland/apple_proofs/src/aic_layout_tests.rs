@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Counts are taken only when a layout can be built from them; each die's
+//! Counts are taken only when a layout can be built from them; each die
 //! tables follow one another without overlap and end where the next die
 //! starts; every interrupt has exactly one mask bit and at most one line;
 //! events and fast IPI requests decode and encode the documented fields.
@@ -14,7 +14,7 @@ fn v2_counts(nr_irq: u32, last_die: u32, max_irq: u32, max_die: u32) -> Option<C
 fn aic1_counts_come_from_info_alone() {
     let c = counts_v1(0x0000_0380).unwrap();
     assert_eq!(c, Counts { nr_irq: 0x380, max_irq: 0x400, nr_die: 1, max_die: 1 });
-    // Bits above the count are another field's, not the count's.
+    // Bits above the count are those of another field, not those of the count.
     assert_eq!(counts_v1(0xabcd_0380).unwrap().nr_irq, 0x380);
     assert_eq!(counts_v1(0), None);
     assert_eq!(counts_v1(0x401), None);
@@ -85,7 +85,7 @@ fn every_interrupt_has_one_mask_bit_of_its_own() {
             let (off, bit) = word_of(&l, die, irq);
             assert_eq!(bit.count_ones(), 1);
             assert!(off % 4 == 0);
-            // Inside this die's copy of the table.
+            // Inside this die copy of the table.
             assert!(off >= die * l.die_stride && off < die * l.die_stride + 4 * (c.max_irq / 32));
             assert!(seen.insert((off, bit)), "die {die} irq {irq} shares a bit");
         }
@@ -142,7 +142,7 @@ fn a_fast_ipi_is_local_only_within_the_cluster() {
     assert_eq!(fast_ipi(own, 0x0000_0105, false), FastIpi::Global(5 | (1 << 16)));
     assert_eq!(fast_ipi(own, 0x0000_0003, true), FastIpi::Global(3));
     assert_eq!(fast_ipi(own, 0x0000_0203, true), FastIpi::Global(3 | (2 << 16)));
-    // MPIDR's other bits (MT, U, Aff2 and up) never reach the request.
+    // The other bits of MPIDR (MT, U, Aff2 and up) never reach the request.
     assert_eq!(fast_ipi(own, 0x8100_0001_4003_0203, true), FastIpi::Global(3 | (2 << 16)));
     for target in [0u64, 0xff, 0xffff, 0x0001_00ff_ffff] {
         let v = match fast_ipi(0, target, false) {

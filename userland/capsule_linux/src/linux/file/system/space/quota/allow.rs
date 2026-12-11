@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Which changes the quota takes, to the store and to the family's copies. */
+/* Which changes the quota takes, to the store and to the copies of the family. */
 
 use super::super::super::declared::{HOMES, HOME_NAMES, PRIVATE, PRIVATE_NAMES};
 use super::kept::Kept;
@@ -32,7 +32,7 @@ pub fn allows(now: Kept, then: Kept) -> Result<(), i64> {
 }
 
 /*
- * The same for the family's home, of `home` bytes (space/home_size.rs),
+ * The same for the home of the family, of `home` bytes (space/home_size.rs),
  * `all` the bytes every home keeps before and after: past its own ceiling,
  * or past what all homes may keep.
  */
@@ -50,9 +50,9 @@ fn held_to(now: Kept, then: Kept, bytes: u64, names: u64) -> Result<(), i64> {
 }
 
 /*
- * Whether one of the family's copies may go from `was` bytes to `len`,
+ * Whether one of the copies of the family may go from `was` bytes to `len`,
  * when the copies hold `total` bytes together. The copies are this
- * capsule's own memory, and a family that writes many files and closes
+ * the memory of capsule, and a family that writes many files and closes
  * none puts nothing in the store for the quota to see, so the copies
  * together are held to `most`, what the store would take of them: its
  * private directories and its home (space/copies.rs).

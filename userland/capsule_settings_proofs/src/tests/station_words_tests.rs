@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The Network page's words for each address source, and its rows: none
-//! when there is nothing to say, one with a note line for Hyper-V's address.
+//! The Network page words for each address source, and its rows: none
+//! when there is nothing to say, one with a note line for Hyper-V address.
 
 use super::station_tests::station::{rows, said};
 use super::station_tests::station_words::HYPER_V;

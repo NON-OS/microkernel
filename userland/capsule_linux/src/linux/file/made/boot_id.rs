@@ -17,8 +17,8 @@
 /*
  * The boot id a family sees, and the fresh uuid Linux gives at each read.
  *
- * Neither is the machine's: the boot id is drawn once, when the family
- * first asks, so it stays the same for the family's whole life as Linux's
+ * Neither is that of the machine: the boot id is drawn once, when the family
+ * first asks, so it stays the same for the whole life of the family as Linux
  * does for a boot, and no two families share one.
  */
 

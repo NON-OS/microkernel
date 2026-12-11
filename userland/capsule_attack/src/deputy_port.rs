@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The desktop shell's port, for the deputy case (deputy.rs).
+//! The port of the desktop shell, for the deputy case (deputy.rs).
 
 use nonos_libc::{mk_service_lookup, mk_time_millis, mk_yield};
 
-/// The shell's port, waited for: init starts it before this capsule, but it
+/// The port of the shell, waited for: init starts it before this capsule, but it
 /// names itself on its own first turn.
 pub fn shell_port() -> Option<u32> {
     let (name, until) = (b"desktop_shell", mk_time_millis() + 20_000);

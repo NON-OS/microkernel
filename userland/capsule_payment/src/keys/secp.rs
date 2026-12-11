@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The meter's secp256k1 key across boots. Channels are bound to its address,
+//! The secp256k1 key of the meter across boots. Channels are bound to its address,
 //! so the key must come back: a meter that quietly made a new one would leave
-//! every open channel's deposit to a key nobody holds. A sealed key that does
+//! the deposit of every open channel to a key nobody holds. A sealed key that does
 //! not open is refused, never replaced.
 
 use nonos_libc::crypto_random;
@@ -31,7 +31,7 @@ use crate::wipe::wipe;
 const RECORD: &[u8] = b"meter.secp256k1";
 const BLOB_LEN: usize = 32 + OVERHEAD;
 
-/// The key's id in the keyring, from the sealed copy or, on a machine that
+/// The key id in the keyring, from the sealed copy or, on a machine that
 /// never had one, a new key sealed and kept before it is used.
 pub fn restore(root: &[u8; 32]) -> Result<u32, i32> {
     match disk::load(KEY_PATH, BLOB_LEN) {

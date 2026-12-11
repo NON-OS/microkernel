@@ -22,7 +22,7 @@ class driver --ENABLE_SLOT, ADDRESS_DEVICE(virtual port)--> host
 ```
 
 The hub class, the walk, the root-port pass and the parking are
-`nonos_usb_hub`'s. This capsule holds the host wire client (`src/wire.rs`,
+`nonos_usb_hub`. This capsule holds the host wire client (`src/wire.rs`,
 `src/control.rs`, `src/host.rs`, `src/link.rs`), the root port list
 (`src/ports.rs`) and the loop (`src/run.rs`, `src/serve.rs`).
 
@@ -40,9 +40,9 @@ The hub class, the walk, the root-port pass and the parking are
 
 - `HEALTHCHECK` (1): 0. Any other op: -22.
 
-The walker's work is all on the host wire: OP_PORT_STATUS, ENABLE_SLOT,
+The work of the walker is all on the host wire: OP_PORT_STATUS, ENABLE_SLOT,
 DISABLE_SLOT, ADDRESS_DEVICE (root ports), CONTROL_TRANSFER,
-ALLOC_TRANSFER_RING (a hub's status endpoint), OP_ADDRESS_ROUTED (0x20),
+ALLOC_TRANSFER_RING (a hub status endpoint), OP_ADDRESS_ROUTED (0x20),
 OP_CONFIGURE_HUB (0x21) and OP_PARK (0x22).
 
 ## Authority
@@ -65,17 +65,17 @@ DeviceEnum, Mmio, Irq, Dma or Pio: it reaches devices only through a host.
 ## Wire format
 
 The host wire: a 20-byte header (`NXHC`, version 1, op, flags, request id,
-payload length), then the body. A reply's payload starts with a 4-byte
+payload length), then the body. The payload of a reply starts with a 4-byte
 status.
 
 ## State ownership
 
 The capsule owns the hubs it brought up and the slots of the children it
-parked, until each is claimed (the claimant's from then on) or gone.
+parked, until each is claimed (the claimant from then on) or gone.
 
 ## Operating rules
 
-No device access but through a host. A hub's status endpoint is claimed,
+No device access but through a host. The status endpoint of a hub is claimed,
 so no class driver takes the hub, but it is not read: each pass reads the
 ports.
 
@@ -104,12 +104,11 @@ internal and rate-matching hubs, on every USB host.
 
 `usb_hub_proofs` covers the hub class, the walk, parking and the
 virtual-port table. Host lanes in `uhci_proofs`, `ohci_proofs` and
-`ehci_proofs` cover the walk and the root-port pass over each driver's own
-dispatch, with a modelled hub. No boot yet.
+`ehci_proofs` cover the walk and the root-port pass over the dispatch of each driver, with a modelled hub. No boot yet.
 
 ## Release checklist
 
-- Signed as a separate step and added to an image's features.
+- Signed as a separate step and added to the features of an image.
 - A QEMU `-device usb-hub` boot with a keyboard and a stick behind it.
 
 ## Real hardware bring-up checklist
@@ -118,12 +117,12 @@ dispatch, with a modelled hub. No boot yet.
   it: both reached, the stick by `driver.usb_msc0`.
 - The same hub on an EHCI port (split transactions through its TT) and on
   a UHCI or OHCI port.
-- A laptop's internal hub (webcam, Bluetooth, card reader) and an Intel
-  PCH's rate-matching hub behind its EHCI.
+- A laptop internal hub (webcam, Bluetooth, card reader) and an Intel
+  PCH rate-matching hub behind its EHCI.
 
 ## Explicit non-goals today
 
-The hub's status endpoint is not read: each pass reads the ports. No hub
+The status endpoint of the hub is not read: each pass reads the ports. No hub
 power budgeting, no port indicators, no selective suspend, no TT per port
 (a multi-TT hub runs single-TT).
 

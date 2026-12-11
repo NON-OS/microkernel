@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A signal's frame written to the thread's stack and the thread sent into
+//! The frame of a signal written to the thread stack and the thread sent into
 //! its handler; one whose frame cannot be written ends its process.
 
 use nonos_libc::{mk_foreign_signal, ForeignRegs, SIGNAL_DELIVER};

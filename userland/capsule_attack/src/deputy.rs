@@ -30,9 +30,9 @@ const APP: &[u8] = b"app.install";
 const PATH: &[u8] = b"/home/nonos/readme.txt";
 const WHAT: &[u8] = b"app.install through the shell's OP_OPEN_WITH";
 /// How long the shell may take: it serves the desktop while the boot is
-/// still busy, and at 5 s (the kernel's default) it answered after the call.
+/// still busy, and at 5 s (the default of the kernel) it answered after the call.
 const SHELL_MS: u64 = 30_000;
-/// The shell's header: magic, version, op, flags, reserved, id, length.
+/// The header of the shell: magic, version, op, flags, reserved, id, length.
 const HDR: usize = 20;
 
 pub fn deputy_escape() {

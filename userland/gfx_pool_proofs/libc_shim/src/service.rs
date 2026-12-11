@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver's pid and the compositor's service, as the kernel's registry
+//! The driver pid and the service of the compositor, as the kernel registry
 //! answers a lookup of it: none until a test says one is registered.
 
 use std::cell::Cell;
 
-/// The driver under test's process.
+/// The driver under the process of the test.
 pub const OWN_PID: u32 = 7;
 
 thread_local! {

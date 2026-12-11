@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Placing a package's files: one at a time, said, and undone on failure.
+//! Placing the files of a package: one at a time, said, and undone on failure.
 
 pub(super) mod admit;
 pub(super) mod all;

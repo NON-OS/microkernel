@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a finished navigation's outcome amounts to on screen.
+//! The outcome of What a finished navigation amounts to on screen.
 
 use alloc::string::String;
 

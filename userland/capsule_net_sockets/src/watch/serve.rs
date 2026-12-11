@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The readiness push as this service runs it: client WATCH, UNWATCH and
-//! ARM; net.core's doorbells about the transports under its sockets; and
+//! ARM; net.core doorbells about the transports under its sockets; and
 //! the doorbells it rings in its clients' threads (fan.rs has the rules).
 //!
 //! A client names the thread to ring, which must be a thread of its own
 //! process (MkThreadGroup), so no client can have this service write into
-//! another process's inbox. A doorbell is taken only from the process
+//! the inbox of another process. A doorbell is taken only from the process
 //! serving net.tcp, by the sender the kernel stamps.
 
 use alloc::vec;
@@ -41,13 +41,13 @@ use crate::protocol::{
 use crate::sockets::{Kind, Socket, SocketKey, SOCKETS, TABLE_CAP};
 use crate::state;
 
-/// This service's port (Capsule.mk), which its doorbells name.
+/// The port of this service (Capsule.mk), which its doorbells name.
 const PORT: u32 = 4460;
 const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
-/// MkIpcSendToPid's answers that mean the thread will never take one.
+/// MkIpcSendToPid answers that mean the thread will never take one.
 const ERRNO_PERM: i64 = -1;
 const ERRNO_NOENT: i64 = -2;
-/// Rounds of net.core ARM a doorbell's `more` may take: its table holds
+/// Rounds of net.core ARM a doorbell `more` may take: its table holds
 /// fewer watches than one doorbell carries, so one round is all it uses.
 const CORE_ROUNDS: usize = 4;
 
@@ -59,12 +59,12 @@ fn group_of(pid: u32) -> Option<u32> {
     u32::try_from(mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0])).ok()
 }
 
-/// Whether `waiter` is a live thread of `sender`'s process.
+/// Whether `waiter` is a live thread of `sender` process.
 fn same_process(sender: u32, waiter: u32) -> bool {
     matches!((group_of(sender), group_of(waiter)), (Some(a), Some(b)) if a == b && a != 0)
 }
 
-/// WATCH from `sender`: the socket's level now, or the errno.
+/// WATCH from `sender`: the socket level now, or the errno.
 pub fn watch(sender: u32, body: &[u8]) -> Result<u8, u16> {
     let (handle, interest, token, waiter) = body::watch(body).ok_or(E_BAD_LEN)?;
     if interest & 0x03 == 0 || interest & !0x03 != 0 {
@@ -75,7 +75,7 @@ pub fn watch(sender: u32, body: &[u8]) -> Result<u8, u16> {
     if !same_process(sender, waiter) {
         return Err(E_BAD_WAITER);
     }
-    // net.core's answer is the level both hops arm from, so nothing can
+    // the answer of the net.core is the level both hops arm from, so nothing can
     // rise between the two.
     let level = below(&sock, interest)?;
     FAN.lock().watch(key, interest, token, waiter, level).map_err(|r| {
@@ -119,7 +119,7 @@ fn unwatch_below(sock: &Socket) {
 }
 
 /// UNWATCH from `sender`, or (`below` false) a socket closing, whose
-/// transport's close ends net.core's watch on it.
+/// transport close ends the watch of net.core on it.
 pub fn unwatch(sock: &Socket, below: bool) {
     FAN.lock().unwatch(sock.key);
     if below {
@@ -132,13 +132,13 @@ pub fn rearm_after(key: SocketKey, dir: u8) {
     FAN.lock().rearm(key, dir);
 }
 
-/// ARM from `tid`: the reply's length in `out`.
+/// ARM from `tid`: the length of the reply in `out`.
 pub fn arm(tid: u32, body: &[u8], out: &mut [u8]) -> Result<usize, u16> {
     let seq = body::arm(body).ok_or(E_BAD_LEN)?;
     Ok(FAN.lock().arm(tid, seq, PORT, out))
 }
 
-/// A message from `sender` that is net.core's doorbell: taken, fanned
+/// A message from `sender` that is the doorbell of net.core: taken, fanned
 /// out, and true. Anything else is false and goes to the request path.
 pub fn from_core(sender: u32, msg: &[u8]) -> bool {
     if sender == 0 || sender != state::core_pid() {
@@ -165,7 +165,7 @@ fn told(token: u64, bits: u8, due: &mut Vec<u32>) {
     }
 }
 
-/// ARM net.core's doorbell `seq`, and take what its reply carries.
+/// ARM net.core doorbell `seq`, and take what its reply carries.
 fn arm_core(mut seq: u64, due: &mut Vec<u32>) {
     let mut buf = vec![0u8; HEADER + MAX_ENTRIES * ENTRY];
     for _ in 0..CORE_ROUNDS {
@@ -198,13 +198,13 @@ fn ring(due: &[u32]) {
     });
 }
 
-/// Whether a retry is owed: a waiter's full inbox, or net.core's ARM.
+/// Whether a retry is owed: a waiter full inbox, or the ARM of the net.core.
 pub fn owed() -> bool {
     let fan = FAN.lock().owes();
     fan || CORE_ARM.lock().is_some()
 }
 
-/// One turn's retries.
+/// The retries of one turn.
 pub fn settle() {
     let mut due = Vec::new();
     // Taken before the call: arm_core sets it again if this one fails.

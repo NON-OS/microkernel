@@ -38,4 +38,4 @@ nothing in `src/` uses it.
 
 None. The crate has no unit tests, no integration tests and no Kani proofs,
 and no proof crate depends on it, so nothing in `nix flake check` exercises it.
-The wallet is described in [Wallet](../../docs/handbook/apps/wallet.md).
+The wallet is described in [Wallet](../../docs/using/wallet.md).

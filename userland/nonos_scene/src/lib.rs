@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The terminal's world: a neon city street at dusk, in pixel art two
-//! square pixels to a character cell, along which the player's shinobi
+//! The world of the terminal: a neon city street at dusk, in pixel art two
+//! square pixels to a character cell, along which the player shinobi
 //! runs to the places the machine is used from.
 //!
 //! The art is baked (`art/city/bake.py`) into palette-indexed images built
@@ -24,7 +24,7 @@
 //! (`motes`), the street lights (`lamps`), the places' things (`props`),
 //! the steam (`steam`), the figure (`walk`) and the words (`hint`), and
 //! `encode` writes only the cells that changed. Every light and moving
-//! thing is driven by the machine's counters (`drive`). The renderer reads
+//! thing is driven by the counters of the machine (`drive`). The renderer reads
 //! no clock and no counters: its caller drives it. `no_std` with `alloc`,
 //! no `unsafe`, no floating-point library.
 

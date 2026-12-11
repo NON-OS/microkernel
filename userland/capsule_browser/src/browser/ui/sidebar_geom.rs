@@ -56,7 +56,7 @@ pub(super) const UPPER: [RowKind; 2] = [RowKind::Start, RowKind::Tabs];
 pub(super) const LOWER: [RowKind; 4] =
     [RowKind::Bookmarks, RowKind::Reader, RowKind::Downloads, RowKind::History];
 
-/// A row's height: a `NavItem`'s, at the display scale.
+/// The height of a row: those of a `NavItem`, at the display scale.
 pub fn row_h() -> i32 {
     scale().px(NAV_H) as i32
 }
@@ -73,7 +73,7 @@ fn row(rail: bool, side: Rect, y: i32, kind: RowKind) -> Row {
 /// Start and Tabs, the Tab Groups section in the full sidebar, a divider,
 /// the four library rows, and Settings anchored to the bottom. A sidebar too
 /// short to hold them all pushes Settings below the last library row rather
-/// than over it. The section's rows follow Settings in the list; a section
+/// than over it. The rows of the section follow Settings in the list; a section
 /// short of room lists only the first groups that fit.
 pub fn rows(rail: bool, side: Rect, groups: usize) -> Vec<Row> {
     let (gap, pad, divider) = (px(GAP), px(PAD), px(DIVIDER));

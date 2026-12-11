@@ -26,7 +26,7 @@ const BIT_H: i32 = 26;
 const LABEL_H: i32 = 24;
 const ROW_GAP: i32 = 4;
 
-/// A bit's key height, in drawing pixels.
+/// The key height of a bit, in drawing pixels.
 pub fn bit_h() -> i32 {
     px(BIT_H)
 }

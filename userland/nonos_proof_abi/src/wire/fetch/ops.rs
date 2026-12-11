@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! nonos.prove.fetch's ops and their bodies, all little-endian, in
+//! nonos.prove.fetch ops and their bodies, all little-endian, in
 //! the same header under "NPFT". One transfer at a time: another is EBUSY.
 //! PUT answers app.store only; GET and STATUS app.store and market.index.
 //!
@@ -30,14 +30,14 @@ use alloc::vec::Vec;
 use crate::container::MAX_BYTES;
 use crate::wire::GET_MAX;
 
-/// "NPFT", nonos.prove.fetch's magic.
+/// "NPFT", the magic of nonos.prove.fetch.
 pub const FETCH_MAGIC: u32 = 0x5446_504E;
 pub const PUT: u16 = 1;
 pub const GET: u16 = 2;
 pub const STATUS: u16 = 3;
 
 pub const PUT_HEAD: usize = 40;
-/// A PUT frame is no larger than a GET's reply.
+/// A PUT frame is no larger than the reply of a GET.
 pub const CHUNK_MAX: usize = GET_MAX - PUT_HEAD;
 pub const GET_BODY: usize = 68;
 

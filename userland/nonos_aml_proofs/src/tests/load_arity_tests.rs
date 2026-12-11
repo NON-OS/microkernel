@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! How the parser counts a call's arguments once a namespace is loaded: from
+//! How the parser counts the arguments of a call once a namespace is loaded: from
 //! methods in earlier tables, by the search rules for a lone NameSeg, and from
-//! the method's own scope when a body is read.
+//! the scope of the method when a body is read.
 
 use crate::arena::Imm;
 use crate::consts::{at, load};

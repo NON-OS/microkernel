@@ -26,7 +26,7 @@ use crate::constants::{
 };
 
 const DESC_BYTES: usize = 16;
-/// struct virtio_blk_req's header: type, reserved, sector.
+/// struct the header of virtio_blk_req: type, reserved, sector.
 const HEADER_LEN: u32 = 16;
 /// The head every request is posted at.
 pub(super) const HEAD: u16 = 0;

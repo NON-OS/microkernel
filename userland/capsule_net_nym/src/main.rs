@@ -44,7 +44,7 @@ mod wait;
 use nonos_libc::{heap_init, mk_exit};
 
 /// # Safety
-/// The kernel enters here once, on the capsule's own fresh stack.
+/// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {

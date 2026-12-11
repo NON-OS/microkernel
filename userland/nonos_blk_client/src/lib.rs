@@ -20,7 +20,7 @@
 //! service name. [`Driver`] carries those three facts per driver, the wire
 //! module encodes and decodes the shared header, and [`BlockDevice`] is what
 //! a caller holds: capacity, read, write, flush, in whole 512-byte sectors
-//! whatever the disk's own block size, split per request at what its
+//! whatever the block size of the disk, split per request at what its
 //! driver moves at once.
 
 #![no_std]

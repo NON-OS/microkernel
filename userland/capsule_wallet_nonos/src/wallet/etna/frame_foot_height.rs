@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How tall the frame's foot is: the pinned actions, the notice row and the
+//! How tall the foot of the frame is: the pinned actions, the notice row and the
 //! status line.
 
 use super::super::frame_spec::FrameSpec;
@@ -29,7 +29,7 @@ fn buttons_height(n: u32) -> u32 {
     }
 }
 
-/// The notice row's height: the wallet's last word, wrapped to the column,
+/// The height of the notice row: the last word of the wallet, wrapped to the column,
 /// with room above it. None without a status line or a word to say.
 pub(super) fn notice_height(spec: &FrameSpec) -> u32 {
     let text = super::super::notice::now();

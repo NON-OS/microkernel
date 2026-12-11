@@ -23,7 +23,7 @@ use crate::protocol::{encode_response, Request, EACCES, EINVAL, MAX_PATH_BYTES, 
 use crate::store::Store;
 
 // Payload: u32 caller_pid, u8 path_len, path bytes, u8 recursive. A non-zero
-// recursive byte removes the directory's whole subtree; otherwise a non-empty
+// recursive byte removes the whole subtree of the directory; otherwise a non-empty
 // directory returns ENOTEMPTY.
 pub fn rmdir(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let (_pid, rest) = match split_caller(req.payload, sender_pid) {

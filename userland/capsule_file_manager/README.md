@@ -2,13 +2,13 @@
 
 ## Role
 
-`capsule_file_manager` is the desktop's Files window, `app.file_manager`, an
+`capsule_file_manager` is the Files window of the desktop, `app.file_manager`, an
 860 by 560 app on `nonos_app_skeleton`. It browses the `vfs_pool` file store
 under its own pid through `nonos_app_skeleton::clients::vfs`: grid and list
 views, a Home screen with recents and categories, search by name or content,
 tags, favourites, a preview pane, copy, move, rename, delete, duplicate and
-permissions. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+permissions. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 file manager (App trait)
@@ -25,7 +25,7 @@ vfs_pool (service:4104)
 
 The window, input and frame loop come from `nonos_app_skeleton::run`. File
 operations are IPC calls to `vfs_pool`; the project pid in each is the
-capsule's own, from `mk_getpid`. Opening an image (PNG, JPEG, BMP, GIF) asks
+capsule, from `mk_getpid`. Opening an image (PNG, JPEG, BMP, GIF) asks
 the desktop shell to `OP_OPEN_WITH` the image viewer (`src/fm/open_with.rs`).
 
 ## Authority
@@ -46,8 +46,7 @@ kernel mirror is `src/userspace/capsule_file_manager`.
 
 ## Privacy and persistence
 
-Files live in `vfs_pool`, in RAM. Tags, favourites and the manager's own
-preferences are written to the store and then committed to the disk with
+Files live in `vfs_pool`, in RAM. Tags, favourites and the preferences of the manager are written to the store and then committed to the disk with
 `persist`, which `vfs_pool` allows only when the user chose persistence at
 setup; `persist_meta` runs on session boundaries rather than per keystroke,
 since each changed record costs a store extent that a removal does not give
@@ -58,7 +57,7 @@ journal with `journal_touch`, which is what Recents reads.
 
 - A folder whose listing failed shows "Files are not available" with the
   reason from `empty_listing`, never an empty folder; entries already on
-  screen stay only if they are that folder's own (`src/fm/listing_state.rs`).
+  screen stay only if they are that folder (`src/fm/listing_state.rs`).
 - New file, new folder, rename, permissions, paste, move and duplicate push
   their inverse onto an undo stack, an action on several entries as one
   entry, and `undo` replays it and says whether the store took all, part or
@@ -67,7 +66,7 @@ journal with `journal_touch`, which is what Recents reads.
 - Back goes up one folder; Forward goes back down into the folders Back
   left, and is dim once the person has gone anywhere else
   (`src/fm/nav_trail.rs`).
-- Tag (`t`, the info pane or the selection's band) tags every selected
+- Tag (`t`, the info pane or the band of the selection) tags every selected
   entry, or untags them when all carry it, and says when a name is refused
   (`src/fm/tags_toggle.rs`).
 - A Home figure from a folder walk the store cut short reads "over", since
@@ -76,7 +75,7 @@ journal with `journal_touch`, which is what Recents reads.
 ## Verification
 
 - Build: `make nonos-mk-file-manager`; sign: `make nonos-mk-file-manager-sign`.
-- `userland/fs_proofs` includes the manager's logic, formatting and tags
+- `userland/fs_proofs` includes the manager logic, formatting and tags
   (`fm_tests`, `listing_tests`, `tags_tests`, `favorites_tests`,
   `recents_tests`, `open_with_tests`, `prefs_tests`, and `fm_trail_tests`
-  for Forward and the selection's tag) and runs them on the host.
+  for Forward and the tag of the selection) and runs them on the host.

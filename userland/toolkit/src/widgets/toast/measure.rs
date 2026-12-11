@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A toast's size, and how its width divides between text and action.
+//! A toast size, and how its width divides between text and action.
 
 use super::Toast;
 use crate::design::scale::scale;
@@ -25,7 +25,7 @@ use crate::widgets::text;
 
 impl Toast<'_> {
     /// `SPACE.sm` each side, the bar, `SPACE.md`, the text on one line and
-    /// the action's room, capped at `TOAST_W` or `max_width`. By the text's
+    /// the room of the action, capped at `TOAST_W` or `max_width`. By the text
     /// lines at that width, at most `TOAST_LINES` or `text_lines`, or
     /// `CONTROL_H` with an action if that is taller,
     /// plus `SPACE.sm` above and below and the drop of the shadow.
@@ -56,9 +56,9 @@ impl Toast<'_> {
         scale().hair().saturating_mul(2)
     }
 
-    /// `w`, the width after the bar and its gap, split into the text's room
-    /// and the action's width. With no action the text stops `SPACE.xs`
-    /// short. With one, the action follows a `SPACE.md` gap at its button's
+    /// `w`, the width after the bar and its gap, split into the text room
+    /// and the width of the action. With no action the text stops `SPACE.xs`
+    /// short. With one, the action follows a `SPACE.md` gap at its button
     /// width, but leaves the text its own width or half the room, if less.
     pub(super) fn across(&self, w: u32) -> (u32, u32) {
         let sp = |d: u16| scale().px(u32::from(d));

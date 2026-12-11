@@ -82,7 +82,7 @@ fn the_wipe_covers_sizes_that_are_not_multiples_of_a_word() {
     }
 }
 
-/// A heap grown at its end (libc heap/grow.rs, vfs's budget: track 8b):
+/// A heap grown at its end (libc heap/grow.rs, the budget of vfs: track 8b):
 /// the first region full, a request that did not fit before fits once the
 /// next piece is handed over, and lands inside it.
 #[test]
@@ -97,7 +97,7 @@ fn an_extended_heap_serves_from_its_new_end() {
     // SAFETY: a valid layout; null means it did not fit.
     assert!(unsafe { allocator.alloc(big) }.is_null(), "more than the region holds");
     // SAFETY: the second half begins where the region ends and is this
-    // test's, unaliased, for the rest of the run.
+    // those of test, unaliased, for the rest of the run.
     unsafe { allocator.extend(HALF) };
     // SAFETY: as above.
     let block = unsafe { allocator.alloc(big) };
@@ -119,7 +119,7 @@ fn the_heap_is_mapped_in_pieces_no_call_longer_than_64_mib() {
     assert!(grow.contains("if bytes == 0 || bytes > super::span::PIECE {"));
 }
 
-/// Each copy's wipe over `len` bytes at `off` into a buffer of `SECRET`
+/// The wipe of each copy over `len` bytes at `off` into a buffer of `SECRET`
 /// with guards either side: how many bytes inside kept the secret, and how
 /// many outside it lost.
 fn wipe_at(wipe: unsafe fn(*mut u8, usize), off: usize, len: usize) -> (usize, usize) {
@@ -148,7 +148,7 @@ fn the_wipe_clears_every_byte_and_no_byte_beside_it_at_every_alignment() {
 
 #[test]
 fn a_freed_frame_sized_block_keeps_no_byte() {
-    // A 1280x720 window's pixels and its page of slack, as the Wayland
+    // A 1280x720 window pixels and its page of slack, as the Wayland
     // bridge frees one on every resize step.
     const FRAME: usize = 1280 * 720 * 4 + 4096;
     let region = FRAME + (1 << 16);
@@ -174,7 +174,7 @@ fn a_freed_frame_sized_block_keeps_no_byte() {
     assert_eq!(kept, 0);
 }
 
-/// The time to wipe a 1280x720 frame's pixels, a byte at a time as before
+/// The time to wipe the pixels of a 1280x720 frame, a byte at a time as before
 /// and as the allocators do now:
 /// cargo test --release wipe_numbers -- --ignored --nocapture
 #[test]

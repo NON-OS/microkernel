@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Which processes a priority call names: one, a group, or a user's. */
+/* Which processes a priority call names: one, a group, or those of a user. */
 
 use alloc::vec::Vec;
 
@@ -28,7 +28,7 @@ const PRIO_PGRP: u64 = 1;
 
 const PRIO_USER: u64 = 2;
 
-/* The processes `which` and `who` name, by kernel pid, among the family's. */
+/* The processes `which` and `who` name, by kernel pid, among those of the family. */
 pub(super) fn named(guest: &Guest, which: u64, who: u64) -> Result<Vec<u32>, i64> {
     let who = who as u32;
     let found: Vec<u32> = file::view_with(|v| match which {
@@ -38,7 +38,7 @@ pub(super) fn named(guest: &Guest, which: u64, who: u64) -> Result<Vec<u32>, i64
             let group = if who == 0 { v.find(v.me).map_or(0, |p| p.pgid) } else { who };
             v.procs.iter().filter(|p| p.pgid == group).map(|p| p.kernel).collect()
         }
-        /* Every process of the family is root's. */
+        /* Every process of the family is that of root. */
         PRIO_USER if who == 0 => v.procs.iter().map(|p| p.kernel).collect(),
         _ => Vec::new(),
     });

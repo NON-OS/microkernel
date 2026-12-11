@@ -25,7 +25,7 @@ use nonos_libc::{
     mk_device_claim, mk_device_list, mk_irq_ack, mk_irq_bind, DeviceRecord, IrqBindOut,
 };
 
-/// The kernel's SCI record (src/hardware/broker/acpi/sci.rs).
+/// The SCI record of the kernel (src/hardware/broker/acpi/sci.rs).
 const CLASS_OTHER: u32 = 0xFFFF;
 const PNP_VENDOR: u16 = 0x0001;
 const PNP0C08: u16 = 0x0C08;
@@ -49,14 +49,14 @@ pub(super) fn claim_and_bind() -> Option<Sci> {
 }
 
 /// The ports the event layer reaches: PM1 event and control, the GPE
-/// blocks, and the SMI command port's one byte.
+/// blocks, and the one byte of the SMI command port.
 pub(super) fn grant_ports(f: &Fadt) -> bool {
     let blocks = [f.pm1a_evt, f.pm1b_evt, f.pm1a_cnt, f.pm1b_cnt, f.gpe0, f.gpe1];
     let ok = blocks.iter().flatten().all(|b| ports(b.port as u64, b.len as u64).is_ok());
     ok && (f.smi_cmd == 0 || ports(f.smi_cmd as u64, 1).is_ok())
 }
 
-/// The EC's GPE, served by the capsule's EC driver rather than a method.
+/// The GPE of the EC, served by the capsule EC driver rather than a method.
 pub(super) fn arm_ec(ev: &mut Events, gpe: u16, wake: bool) {
     if ev.arm_native(&mut PortIo, gpe, wake).is_err() {
         Line::new(b"EC GPE ").hex(gpe as u64).str(b" not armed").end();

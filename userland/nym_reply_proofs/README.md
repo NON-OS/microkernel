@@ -1,9 +1,9 @@
 # nym_reply_proofs
 
 Host-runnable proofs for the way a mixnet reply comes home in `net.nym`. The
-crate includes the capsule's own source by `#[path]`: the WebSocket frame
+crate includes the source of the capsule by `#[path]`: the WebSocket frame
 reader, message fragments, reply reassembly, the receive queue, the batched
-read's records, the session table and the request header decode. A stand-in
+read records, the session table and the request header decode. A stand-in
 `nonos_libc` carries the replies.
 
 - `reassembly_tests`: fragments rebuilt in any order, copies and losses
@@ -14,12 +14,12 @@ read's records, the session table and the request header decode. A stand-in
   buffer, read in their places.
 - `surb_tests`: the reply block budget.
 - `session_share_tests`: one client holds at most half the session table, and
-  an ended client's sessions are closed.
+  the sessions of an ended client are closed.
 - `refusal_tests`: a frame that fails header parsing is answered.
 
 Run: `cd userland/nym_reply_proofs && cargo test --release`. `nix flake check` runs it as
 `proofs-nym_reply_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.
 
-See [the Nym mixnet capsule](../../docs/handbook/network/nym.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the Nym mixnet capsule](../../docs/security/anonymity-transports-nym.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

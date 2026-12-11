@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiSlot: a native hot-plug slot's four registers on a port the
-//! kernel chose, and the kernel's answers about what is at and below it,
-//! so this capsule never reads a bridge's bus numbers or capability list.
+//! MkAcpiSlot: the four registers of a native hot-plug slot on a port the
+//! kernel chose, and the kernel answers about what is at and below it,
+//! so this capsule never reads a bridge bus numbers or capability list.
 
 use super::acpi::{ok, tag4, Errno};
 use crate::hotplug::native::slot_wire::SECONDARY_BUS;
@@ -25,7 +25,7 @@ use alloc::vec::Vec;
 use nonos_libc::mk_syscall_raw;
 
 const SLOT: i64 = tag4(b"MRSL");
-/// Past this many, a port's list is cut; a slot holds one device's functions.
+/// Past this many, the list of a port is cut; a slot holds the functions of one device.
 const MOST_BELOW: u64 = 256;
 
 fn call(port: u64, which: u64, write: u64, value: u64) -> Result<u64, Errno> {
@@ -48,7 +48,7 @@ pub fn port_at(n: u64) -> Option<(Bdf, bool)> {
     Some((unpack(got & !0xFFF)?, got & DLL_REPORTING != 0))
 }
 
-/// Every function the kernel's table holds below `f`, gathered before any
+/// Every function the table of the kernel holds below `f`, gathered before any
 /// departs so that a departure never shifts the list under the caller.
 pub fn below_port(f: Bdf) -> Vec<Bdf> {
     let at = |n| call(pack(f), BELOW_AT, 0, n).ok().and_then(unpack);

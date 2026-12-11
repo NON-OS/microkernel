@@ -21,7 +21,7 @@
 //! served any process that found its port, so the bit decided nothing. vfs
 //! now answers the kernel-internal client, which arrives as sender pid 0,
 //! and otherwise only a sender the kernel says holds FileSystem. The kernel
-//! is asked on every request: a cached verdict would outlive the holder's
+//! is asked on every request: a cached verdict would outlive the holder
 //! exit and follow its pid to whatever process is handed that pid next.
 
 pub(super) mod guard;
@@ -56,8 +56,8 @@ pub fn refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
     Some(encode_response(req.op, req.flags, req.request_id, EACCES, &[]))
 }
 
-/// Whether the paths `req` names are its caller's to reach (guard.rs). The
-/// caller is the sender, or for the kernel's own client the pid it sends
+/// Whether the paths `req` names are its caller to reach (guard.rs). The
+/// caller is the sender, or for the kernel client the pid it sends
 /// for, as `split_caller` reads it; the kernel itself (0) reaches all.
 fn reaches(req: &Request<'_>, sender_pid: u32) -> bool {
     // A payload too short for a caller pid names no path, and its handler
@@ -75,7 +75,7 @@ fn reaches(req: &Request<'_>, sender_pid: u32) -> bool {
 /// The reply that refuses `req` because it names a path in a tree another
 /// capsule owns (owned.rs), or None when it names none or its caller owns
 /// it. ENOENT, the answer a missing path gets, so a refusal does not tell a
-/// stranger that the wallet, the lock record or the shield's store exists.
+/// stranger that the wallet, the lock record or the store of the shield exists.
 pub fn owned_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
     let (named, rest) = match req.payload.split_first_chunk::<4>() {
         Some((pid, rest)) => (u32::from_le_bytes(*pid), rest),
@@ -93,7 +93,7 @@ pub fn owned_refusal(req: &Request<'_>, sender_pid: u32) -> Option<Vec<u8>> {
 }
 
 /// The pid and port the registry holds `name` under, asked now and kept
-/// nowhere, so an owner that ended is not followed to its pid's next holder.
+/// nowhere, so an owner that ended is not followed to the next holder of its pid.
 fn service_owner(name: &[u8]) -> Option<(u32, u32)> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);

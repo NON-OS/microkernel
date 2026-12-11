@@ -13,7 +13,7 @@ The summary is in [README.md](README.md); what only real machines can show, in
 - AUX enable, controller config update, mouse defaults, and report enable.
 - Keyboard bytes framed (E0, Pause, command replies), decoded and posted, with
   nothing kept; Print Screen, Pause and Break keys.
-- Caps, Num and Scroll Lock LEDs kept in line with the driver's lock state.
+- Caps, Num and Scroll Lock LEDs kept in line with the lock state of the driver.
 - Standard 3-byte and IntelliMouse 4-byte packet parser with timed resync and
   reset detection, and a mouse queue.
 - A mouse that resets brought up again with the keyboard still typing.
@@ -54,7 +54,7 @@ rendering, compositor cursor policy, or persistent input logs.
 From the repository root, `make -B nonos-mk-driver-ps2-input` and `bash
 nonos-ci/run-static-checks.sh`; the host proofs with `cd
 userland/ps2_input_proofs && cargo test --release`. Handbook:
-[drivers](../../docs/handbook/drivers.md).
+[drivers](../../docs/drivers/README.md).
 
 ## Static checks
 

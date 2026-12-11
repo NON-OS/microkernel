@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Saying so when a guest's `..` meets the root.
+//! Saying so when a guest `..` meets the root.
 //!
 //! Clamping is what keeps the guest inside /linux, and it is silent by
 //! nature: the path resolves, just not where the guest aimed. A program that

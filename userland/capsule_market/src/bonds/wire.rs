@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The bond cache's ASYNC READs through settle; one not sent fails at once.
+//! The bond cache ASYNC READs through settle; one not sent fails at once.
 
 use nonos_libc::{mk_ipc_send, mk_service_lookup};
 use nonos_settle_proto::{request_async, Read, OP_READ, SERVICE};
@@ -29,7 +29,7 @@ const TICK_MS: u64 = 1_000;
 pub struct Bonds {
     pub cache: BondCache,
     pub(super) next_req: u32,
-    /// The read in flight: its request id, and settle's pid when sent.
+    /// The read in flight: its request id, and the pid of settle when sent.
     pub(super) pending: Option<(u32, u32)>,
 }
 
@@ -44,7 +44,7 @@ impl Bonds {
         TICK_MS.saturating_mul(u64::from(self.cache.waiting()))
     }
 
-    /// Start the queue's next refresh, if none runs.
+    /// Start the next refresh of the queue, if none runs.
     pub fn pump(&mut self, now_ms: u64) {
         let ask = self.cache.next(now_ms);
         self.send(ask, now_ms);

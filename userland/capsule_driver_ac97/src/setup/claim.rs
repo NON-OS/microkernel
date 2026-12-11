@@ -26,9 +26,9 @@ use nonos_libc::{
 use super::grants::Grants;
 use crate::constants::pci::{NABM_BAR, NABM_MIN_PORTS, NAM_BAR, NAM_MIN_PORTS};
 
-/// Bus Master for the engine's reads of the list and the ring; the broker
+/// Bus Master for the engine reads of the list and the ring; the broker
 /// clears it on every release, so each attempt sets it. The pin is
-/// silenced: the driver polls. I/O decode is the firmware's, and a window
+/// silenced: the driver polls. I/O decode is that of the firmware, and a window
 /// it left off reads all ones, which the codec reset refuses.
 pub const COMMAND_BITS: u16 = MK_PCI_CMD_BUS_MASTER | MK_PCI_CMD_INTX_DISABLE;
 /// The bits the write sets: those, and Memory Space cleared. The function

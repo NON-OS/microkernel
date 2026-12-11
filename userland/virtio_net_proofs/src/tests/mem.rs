@@ -16,7 +16,7 @@
 
 //! Fake DMA memory, reached only through the raw pointer taken once at
 //! construction, as device memory is: a fresh borrow between accesses would
-//! invalidate the queue's view under the aliasing model, and Miri checks it.
+//! invalidate the view of the queue under the aliasing model, and Miri checks it.
 
 use nonos_virtio::Mmio;
 
@@ -38,7 +38,7 @@ impl Mem {
         self.0.len() * 8
     }
 
-    /// The driver's view. Every test drops the queue holding it before
+    /// The view of the driver. Every test drops the queue holding it before
     /// the memory.
     pub fn view(&self) -> Mmio {
         // SAFETY: the allocation is `len` bytes and outlives every queue.

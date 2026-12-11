@@ -13,17 +13,17 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A controller's window base, read back once the caller holds it.
+//! The window base of a controller, read back once the caller holds it.
 
 use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO};
 
 use super::defs::MAX_DEVICES;
 
 /// The base of bar 0 in the record of `device_id`, found by that id and
-/// never by its place in the list, read after the caller's claim: the
-/// device list shows a window's base only to the device's holder, and 0 to
+/// never by its place in the list, read after the claim of the caller: the
+/// device list shows the base of a window only to the holder of the device, and 0 to
 /// anyone else. None when the list fails, holds no record of that id, or
-/// that record's bar 0 is no longer an MMIO window with a size.
+/// that record bar 0 is no longer an MMIO window with a size.
 pub fn claimed_base(device_id: u64) -> Option<u64> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
     let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);

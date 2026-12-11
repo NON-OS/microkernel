@@ -40,7 +40,7 @@ pub fn route_keyboard(ctx: &mut Context, event: &InputEvent) -> u32 {
         || super::chord::is_trace_chord(kind, code, flags)
         || super::chord::is_lock_chord(kind, code, flags);
     let system = super::shell_keys::is_shell_key(event.code);
-    // A system key's release with no press on record (the press went before
+    // A the release of system key with no press on record (the press went before
     // the shell was up) still goes to the shell, never to a window that did
     // not see the key go down.
     let pid = if is_up {

@@ -50,7 +50,7 @@ pub use pci_write::{mk_pci_config_update, mk_pci_config_write};
 pub use port::{attach, mk_pio_read, mk_pio_write, Attached, Port};
 pub use steps::{seen, watch, Part, Seen, Step};
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

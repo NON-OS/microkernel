@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The model disk's sectors. One never written holds its own LBA in every
+//! The sectors of the model disk. One never written holds its own LBA in every
 //! eight bytes, so data read back says which sector it came from.
 
 use std::collections::HashMap;
@@ -30,7 +30,7 @@ impl Medium {
         while at < bytes {
             let n = (bytes - at).min(SECTOR_SIZE as u64);
             let s = self.sector(lba + at / SECTOR_SIZE as u64);
-            // SAFETY: `to` is a buffer of the rig's, `bytes` long at least:
+            // SAFETY: `to` is a buffer of the rig, `bytes` long at least:
             // the PRD that named it holds no more.
             unsafe { core::ptr::copy_nonoverlapping(s.as_ptr(), (to + at) as *mut u8, n as usize) };
             at += n;

@@ -45,7 +45,7 @@ pub fn decode(bytes: &[u8], name: &[u8]) -> Result<Decoded, &'static str> {
     let va = mk_surface_attach(handle, &mut desc as *mut _);
     if va <= 0 {
         // The codec handed this handle over; it is ours to give back whether
-        // or not it could be mapped, or the decoder's surface stays held.
+        // or not it could be mapped, or the surface of the decoder stays held.
         let _ = mk_surface_release(handle);
         return Err("attach failed");
     }
@@ -63,7 +63,7 @@ pub fn decode(bytes: &[u8], name: &[u8]) -> Result<Decoded, &'static str> {
         let _ = mk_surface_release(handle);
         return Err("bad surface geometry");
     }
-    // The decoder's surface is its memory; the copy below is the heap's.
+    // The surface of the decoder is its memory; the copy below is that of the heap.
     if let Some(why) = refuse_pixels(desc.width, desc.height) {
         let _ = mk_surface_release(handle);
         return Err(why);

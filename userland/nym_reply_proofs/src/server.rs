@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.nym's `server` module as far as a frame goes before dispatch: the
+//! net.nym `server` module as far as a frame goes before dispatch: the
 //! header decode, and the reply the loop answers a refused frame with. The
 //! handlers and the receive loop stay out.
 

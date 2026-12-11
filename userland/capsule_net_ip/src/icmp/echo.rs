@@ -25,7 +25,7 @@ pub struct Echo<'a> {
 }
 
 // Read identifier + sequence out of an ICMP echo header. The
-// header's `rest` field carries them in network byte order.
+// header `rest` field carries them in network byte order.
 pub fn echo_of<'a>(header: &IcmpHeader, payload: &'a [u8]) -> Echo<'a> {
     let identifier = u16::from_be_bytes([header.rest[0], header.rest[1]]);
     let sequence = u16::from_be_bytes([header.rest[2], header.rest[3]]);

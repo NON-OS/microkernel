@@ -22,19 +22,19 @@ terminal -- MkProcInput / MkProcOutput / MkTtySet --> its child jobs
 ## The world
 
 The window opens on the world, a street drawn by `nonos_scene` from the
-kernel's counters, and the shell is the console at its west end
+kernel counters, and the shell is the console at its west end
 (`src/world`; the places and keys are in
 [docs/using/terminal.md](../../docs/using/terminal.md#the-street)).
 `term/terminal/front.rs` routes a key or a click to the world first while
-it is in front, then to the shell; `` Ctrl+` `` and the title bar's switch step
-between them through a door that grows from the console's screen. The
+it is in front, then to the shell; `` Ctrl+` `` and the title bar switch step
+between them through a door that grows from the screen of the console. The
 world reads `MkProcStat` four times a second, the same table the rail
-reads, and feeds the scene the jobs of every tab, the desktop shell's
-list of apps and, every five seconds, net.nym's state; the signboard
+reads, and feeds the scene the jobs of every tab, the desktop shell
+list of apps and, every five seconds, the state of net.nym; the signboard
 asks net.nym, net.anon and the VFS only while it is open, each with a
 short wait. A frame is painted whole and names only the cells that
 changed for the compositor (`world/damage.rs`); the door ends in the
-terminal's tick, never in a paint, so the shell is always drawn after
+the tick of terminal, never in a paint, so the shell is always drawn after
 it. The world logs `[WORLD]` lines for what the player did and what the
 street follows (places reached, steps through the door, jobs, apps,
 the mixnet, frame timing), which is how a recorded run is checked.
@@ -48,12 +48,12 @@ the mixnet, frame timing), which is how a recorded run is checked.
   FileSystem, GraphicsDisplayQuery, GraphicsSurfaceCreate, SpawnWindow,
   AppInstall and AttestRead. AppInstall lets `market` ask for an install or a
   removal and read where it stands. SpawnWindow makes the Terminal a launcher:
-  what it loads or runs gets its own manifest's capabilities, not the Terminal's.
+  what it loads or runs gets the capabilities of its own manifest, not those of the Terminal.
   Network is what the network services and `MkToolRun` check for the network
   commands and the model fetcher; FileSystem is what vfs serves; Crypto backs
   the TLS handshake; AttestRead lets `receipt` read the attestation registry
-  with `MkAttestEntries`, and `capsules` read every capsule's capabilities.
-  `whoami`, `version` and the fresh-tab splash read the terminal's own entry
+  with `MkAttestEntries`, and `capsules` read the capabilities of every capsule.
+  `whoami`, `version` and the fresh-tab splash read the entry of the terminal
   there to say who signed it, and say "unknown" with the reason when the
   kernel does not hand the registry over.
 - The kernel mirror is `src/userspace/capsule_terminal`. The capsule is turned
@@ -63,15 +63,14 @@ the mixnet, frame timing), which is how a recorded run is checked.
 ## Commands
 
 `exec` and the `nox` table hold the builtins: files (`ls`, `cat`, `cp`, `mv`,
-`rm`, `find`, `tree`, `grep` and the rest, over vfs under the terminal's own
-pid), shell (`echo`, `set`, `alias`, `history`, `theme`, `help`), jobs and
+`rm`, `find`, `tree`, `grep` and the rest, over vfs under the pid of the terminal), shell (`echo`, `set`, `alias`, `history`, `theme`, `help`), jobs and
 processes (`jobs`, `fg`, `bg`, `kill`, `ps`, `exec`, `run`), system (`about`,
 `uptime`, `capsules`, `receipt`, `bench`), network (`ping`, `ifconfig`,
 `nslookup`, `nym`, `http`/`curl`/`get`/`fetch`, `pull`, `push`, `git`) and
 apps (`market`, `apps`, `install`, `pkg`, `qwen`). Statements chain with `;`,
 `&&`, `||` and `&`; `<`, `>`, `>>` and pipes work, and ten builtins
 (`grep`, `sort`, `uniq`, `cut`, `nl`, `wc`, `head`, `tail`, `tac`, `rev`) act
-as filters over a pipeline's lines, taking the same flags as on their own;
+as filters over the lines of a pipeline, taking the same flags as on their own;
 `sort`, `uniq`, `cut`, `nl`, `tac` and `rev` also read the files named after
 them. Only these read a pipe: another command after a `|` stops the pipeline
 and says so. `help <command>` has a page for every command `help` lists, and
@@ -80,7 +79,7 @@ and says so. `help <command>` has a page for every command `help` lists, and
 ## Launchpad tool tiles
 
 A tool tile in the Launchpad hands the Terminal a command line through the
-shell's `OP_TAKE_OPEN_ARG`, the call the editor uses to take a path
+shell `OP_TAKE_OPEN_ARG`, the call the editor uses to take a path
 (`term/handed/`). The reply is `run:<line>` (run it as typed) or
 `type:<line>` (leave it on the prompt, cursor at the end, for its
 arguments). No path starts with either word, and anything else is ignored,
@@ -96,13 +95,13 @@ Terminal window and only one a Launchpad tile left.
 
 ## Network route
 
-`http` and its aliases, and `git`, connect through `nonos_route_link`'s
+`http` and its aliases, and `git`, connect through `nonos_route_link`
 `Route::chosen`: Nym through `net.socks5`, Tor through `net.anon`, a direct
-socket only when Direct is the system's default network, and no connection
+socket only when Direct is the default network of the system, and no connection
 with the reason when the chosen network is not running. `ping` and `nslookup`
 cannot cross an anonymity network and refuse unless Direct is chosen. `pull`
 goes directly on Direct and through `net.anon` on any other default, as an
-install's download does (`nox/pull/route.rs`); with `net.anon` not running it
+the download of install does (`nox/pull/route.rs`); with `net.anon` not running it
 refuses and never falls back to Direct.
 `push` resolves through `net.dns` and connects over `net.tcp` directly, and so
 runs only when Direct is chosen.
@@ -111,8 +110,8 @@ runs only when Direct is chosen.
 
 Theme and font zoom are kept in `/etc/terminal/prefs.dat` through vfs.
 History, aliases, variables and scrollback live in capsule memory and go with
-the tab. A line that starts with `qwen` is the local model's question: it is
-sent to the model's stdin and kept out of history. With no tier named, `qwen`
+the tab. A line that starts with `qwen` is the question of the local model: it is
+sent to the stdin of the model and kept out of history. With no tier named, `qwen`
 runs the tier the policy store holds (`Field::QwenTier`, chosen at setup or in
 Settings), asked afresh on every `qwen` command so a change in Settings takes
 effect at the next one.

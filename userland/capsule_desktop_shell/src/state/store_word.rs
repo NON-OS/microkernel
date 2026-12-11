@@ -16,7 +16,7 @@
 
 //! What the desktop says, once per boot, about the store vfs loaded.
 //!
-//! vfs latches the first fault of the store's load as a code. 9 is also what
+//! vfs latches the first fault of the load of the store as a code. 9 is also what
 //! it latches when the store loaded with one damaged entry left out: the
 //! store is there and works, so that is a warning saying what happened, not
 //! "corrupted". Only a store that was read and could not be decoded (a short
@@ -27,7 +27,7 @@
 //! store did not load showed a desktop with no Linux programs, no Qwen and
 //! no saved settings, and nothing said why. A disk that was there and did
 //! not answer (2) or refused the read (7) is now said as a warning. No disk
-//! at all (1), the ISO's normal state, is said as a notice of what this boot
+//! at all (1), the normal state of the ISO, is said as a notice of what this boot
 //! lacks, which is true on either. Every line fits a toast whole
 //! (TOAST_TEXT_MAX): the line for 9 was cut mid-sentence.
 

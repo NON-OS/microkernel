@@ -16,8 +16,8 @@
 
 //! nsh.front. It holds Network (and not AttestRead) and serves nsh/1: a
 //! net.sockets stream listener, the sans-IO `nsh_server` driven per
-//! connection, the attestation challenge, the host's signatures and the
-//! machine's records relayed through nsh.attest, and a minimal shell behind
+//! connection, the attestation challenge, the host signatures and the
+//! machine records relayed through nsh.attest, and a minimal shell behind
 //! the sealed session. It holds no host secret. Setup resolves its two peers
 //! (net.sockets, nsh.attest) and the listener before the first client.
 
@@ -55,7 +55,7 @@ mod unready;
 use nonos_libc::{heap_init, mk_exit};
 
 /// # Safety
-/// The kernel enters here once, on the capsule's own fresh stack.
+/// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {

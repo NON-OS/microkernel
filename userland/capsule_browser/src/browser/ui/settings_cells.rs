@@ -32,7 +32,7 @@ pub fn px(n: u32) -> i32 {
     scale().px(n) as i32
 }
 
-/// The height of every control on the page: a toolkit button's.
+/// The height of every control on the page: those of a toolkit button.
 pub fn ctl_h() -> i32 {
     px(CONTROL_H)
 }

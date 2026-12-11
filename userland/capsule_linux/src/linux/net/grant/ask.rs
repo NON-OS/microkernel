@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Asking a front for the family's grant, once a run: by box when the armed
-//! box names a destination, else by the program's own policy. The answer is
-//! kept, granted or not; a refusal is the kernel's facts, which a second ask
+//! Asking a front for the grant of the family, once a run: by box when the armed
+//! box names a destination, else by the policy of the program. The answer is
+//! kept, granted or not; a refusal is the facts of the kernel, which a second ask
 //! in the same family would not change.
 
 use core::sync::atomic::{AtomicU8, Ordering::Relaxed};
@@ -43,7 +43,7 @@ const UNASKED: u8 = 0;
 const YES: u8 = 1;
 const NO: u8 = 2;
 
-/// Each front's answer, by `Front` as its index.
+/// The answer of each front, by `Front` as its index.
 static ANSWER: [AtomicU8; 2] = [const { AtomicU8::new(UNASKED) }; 2];
 
 /// Whether the family holds a grant at `front`, whose endpoint is `port`,

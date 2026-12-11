@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Finding the USB hosts: the names in usb_hosts.rs, fastest first, kept
-//! in a `Hosts` (nonos_usbnet's hosts.rs) with its ports' tries.
+//! in a `Hosts` (nonos_usbnet hosts.rs) with its ports' tries.
 
 use nonos_libc::mk_service_lookup;
 

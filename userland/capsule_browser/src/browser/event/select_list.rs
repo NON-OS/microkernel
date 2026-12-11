@@ -34,7 +34,7 @@ use crate::browser::dom::Dom;
 /// One row: an option, or the heading of an optgroup, which is not chosen.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Row {
-    /// The option's node, or the optgroup's for a heading.
+    /// The option node, or the optgroup for a heading.
     pub id: usize,
     pub label: String,
     /// Disabled, or itself in a disabled optgroup.
@@ -66,7 +66,7 @@ pub struct SelectList {
     pub first: usize,
     /// A `multiple` select: a choice toggles and the list stays open.
     pub multiple: bool,
-    /// The list's width in drawing pixels: its widest row or its select,
+    /// The width of the list in drawing pixels: its widest row or its select,
     /// if wider, measured once by the window when the list opens (0 until
     /// then), so it keeps its width while it scrolls.
     pub widest: u32,

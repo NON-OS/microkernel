@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A publisher transaction started from a row's calls: the first one
+ * A publisher transaction started from the calls of a row: the first one
  * quoted, the rest kept to follow it. None starts while a wallet send is
  * pending (Q8), nor while the contract is not on this network. The
  * calldata is built here, once, and is what is reviewed and signed (D5).
@@ -47,7 +47,7 @@ fn sending(
     Ok(Sending::new(call, send, step, queue))
 }
 
-/// A step's request still out would be taken as the new send's answer.
+/// The request of a step still out would be taken as the answer of the new send.
 pub fn start(state: &mut State, calls: Vec<Publisher>) {
     let mut calls = calls.into_iter();
     let stale = state.publisher.asked.is_some_and(|a| !matches!(a, Asked::View(_)));

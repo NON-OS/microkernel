@@ -43,7 +43,7 @@ pub fn run() -> ! {
             /*
              * Refused by the decode: answered under a zero sequence number.
              * The caller is blocked in its call until a reply comes, and the
-             * kernel keeps its place in this service's reply queue until then.
+             * kernel keeps its place in the reply queue of this service until then.
              */
             None => encode_response(0, EINVAL, &[]),
         };

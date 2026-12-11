@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A commit shown from its pinned buffer, and the window's way back to its
-//! own buffers. Shown so, the window's own buffer holds its frame and the
-//! frame's ground where the client's pixels go, and the compositor draws
-//! the client's buffer over that (OP_LAYER_CONTENT): what the copy path
+//! A commit shown from its pinned buffer, and the way of the window back to its
+//! own buffers. Shown so, the buffer of the window holds its frame and the
+//! frame ground where the pixels of the client go, and the compositor draws
+//! the client buffer over that (OP_LAYER_CONTENT): what the copy path
 //! made by flattening those pixels over the same ground (frame/fill.rs).
 
 use nonos_app_skeleton::clients::compositor::{layer_content, layer_content_parts, Content};
@@ -47,15 +47,15 @@ const _: () = assert!(MAX_BOXES <= nonos_app_skeleton::swap::MAX_PARTS);
 #[derive(Clone, Copy)]
 struct Plan {
     a: Around,
-    /// The shape shown: the window geometry's box of the buffer, or all of it.
+    /// The shape shown: the window geometry box of the buffer, or all of it.
     shape: Shape,
-    /// The buffer's own shape, which its pin holds whole.
+    /// The shape of the buffer, which its pin holds whole.
     own: Shape,
-    /// The box's corner in the buffer's pixels: (0, 0) for a buffer shown
+    /// The corner of the box in the pixels of the buffer: (0, 0) for a buffer shown
     /// whole, else where the window starts inside the shadow its client
     /// draws round it.
     cut: (u32, u32),
-    /// The bytes of the window's own buffer (frame/fill.rs window_bytes).
+    /// The bytes of the buffer of the window (frame/fill.rs window_bytes).
     bytes: usize,
     opaque: bool,
     span: (u64, u64),
@@ -65,7 +65,7 @@ struct Plan {
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Taken {
     pub drew: Drew,
-    /// Drawn whole into the window's own buffers by the copy path, so the
+    /// Drawn whole into the buffers of the window by the copy path, so the
     /// buffer was read out of the guest whole.
     pub copied: bool,
 }
@@ -124,7 +124,7 @@ fn plan(guest: &mut Guest, surface: u32, buffer: u32, (at, run): (u64, u32)) -> 
     let same_shape = reshape(scene.win.shape, src.shape) == Reshape::Same
         && scene.win.origin == src.origin
         && scene.win.bufs.shape() == a.laid(src.shape);
-    // At its own size: a window geometry's box of it is drawn from the pin
+    // At its own size: a window geometry box of it is drawn from the pin
     // as that box (Content view), a scaled one only by the copy.
     let plain = src.raw.is_none();
     let span = super::span::span(scene, spans, buffer);
@@ -174,7 +174,7 @@ fn show(
         return Some(copied(copied_whole(guest, surface, buffer)));
     }
     let (w, h, _) = p.shape;
-    // Said in the buffer's pixels; told in the box's, as the copy reads it.
+    // Said in the pixels of the buffer; told in those of the box, as the copy reads it.
     let said = said.moved(p.cut).on(w, h);
     let changed = changed(said, was.map(|c| c.buffer), buffer, (w, h));
     let Some(changed) = changed else { return Some(held()) };
@@ -209,11 +209,11 @@ fn show(
 
 /// The box of a window `w` x `h` the compositor draws again when the layer
 /// that drew `was` draws `buffer`, `said` of it changed; None when nothing
-/// did. A layer that drew no buffer until now draws it all. A client's
-/// other buffer, of the window's shape (rule.rs same_shape), is a
-/// swapchain's next: what it said changed is told against what the window
+/// did. A layer that drew no buffer until now draws it all. A client
+/// other buffer, of the shape of the window (rule.rs same_shape), is a
+/// swapchain next: what it said changed is told against what the window
 /// showed, as wl_surface.damage is, so that box alone, as a present of the
-/// compositor's own does. A new buffer said nothing of is drawn whole.
+/// compositor does. A new buffer said nothing of is drawn whole.
 pub fn changed(
     said: Damage,
     was: Option<u32>,
@@ -236,15 +236,15 @@ fn copied(drew: Drew) -> Taken {
     Taken { drew, copied: true }
 }
 
-/// The window's own buffer drawn with its frame and the frame's ground
-/// where the client's pixels go: what a pin is shown over.
+/// The buffer of the window drawn with its frame and the frame ground
+/// where the pixels of the client go: what a pin is shown over.
 fn ground(guest: &mut Guest, p: Plan) -> bool {
     let scene = &mut guest.scene;
     let (w, h, stride) = p.shape;
     if p.a.framed() {
         let frame = &mut scene.win.frame;
         frame.client_shape = None;
-        // Every row a whole stride: what paint.rs reads of the client's.
+        // Every row a whole stride: what paint.rs reads of those of the client.
         let rows = (stride as usize).checked_mul(h as usize);
         let Some(client) = rows.and_then(|n| frame.client_room(n)) else { return false };
         fill_ground(client, (w, h, stride));
@@ -270,16 +270,16 @@ fn fill_ground(px: &mut [u8], (w, h, stride): Shape) {
     }
 }
 
-/// `buffer` drawn whole into the window's own buffers by the copy path.
+/// `buffer` drawn whole into the buffers of the window by the copy path.
 fn copied_whole(guest: &mut Guest, surface: u32, buffer: u32) -> Drew {
     guest.scene.win.frame.chrome = None;
     super::super::show::present(guest, surface, buffer)
 }
 
-/// Back to the window's own buffers: `buffer` drawn whole into them by the
+/// Back to the buffers of the window: `buffer` drawn whole into them by the
 /// copy path, then the layer told to draw no content. The buffer the layer
 /// drew is given back once the compositor lets it go; one the compositor
-/// still draws (the clear refused) stays the window's until a later commit
+/// still draws (the clear refused) stays the window until a later commit
 /// clears it.
 fn leave(guest: &mut Guest, surface: u32, buffer: u32) -> Drew {
     let drew = copied_whole(guest, surface, buffer);

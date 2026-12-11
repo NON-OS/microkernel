@@ -1,7 +1,7 @@
 # nym_topology_proofs
 
-Host-runnable proofs for `net.nym`'s route selection and directory parsing. The
-crate includes the capsule's own `topology/draw.rs`, `topology/refresh.rs`,
+Host-runnable proofs for `net.nym` route selection and directory parsing. The
+crate includes the `topology/draw.rs` of the capsule, `topology/refresh.rs`,
 `json/` readers and parts of `directory_sync/` by `#[path]`.
 
 - `draw_tests`: against candidate counts taken from the live active sets, the
@@ -15,5 +15,5 @@ Run: `cd userland/nym_topology_proofs && cargo test --release`. `nix flake check
 `proofs-nym_topology_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.
 
-See [the Nym mixnet capsule](../../docs/handbook/network/nym.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the Nym mixnet capsule](../../docs/security/anonymity-transports-nym.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

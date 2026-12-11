@@ -50,7 +50,7 @@ pub fn commit(ctx: &mut Context) {
         note(&mut u, PERSISTENCE, policy::set_bool(p, Field::Persistent as u32, keep));
     }
     ctx.unsaved = u;
-    // The lock screen's passphrase to the keyring, which keeps only its
+    // The passphrase of the lock screen to the keyring, which keeps only its
     // slow hash; both copies are wiped once it took it. Kept for a second
     // Enter when it did not.
     if let Some(chosen) = ctx.lock.chosen() {

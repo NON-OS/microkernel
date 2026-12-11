@@ -27,7 +27,7 @@
 
 use super::constants::RTO_MAX_MS;
 
-/// The longest a probe waits, the retransmission timer's ceiling.
+/// The longest a probe waits, the ceiling of the retransmission timer.
 pub const PERSIST_MAX_MS: u64 = RTO_MAX_MS as u64;
 
 /// Where the persist timer stands for one connection.
@@ -71,7 +71,7 @@ pub fn probe_seq(snd_una: u32) -> u32 {
 /// Whether the room a reader made is worth a window update: the window grew
 /// since it was last advertised by a full segment or by half the buffer,
 /// whichever is smaller, and at least doubled, as Linux asks, so a reader
-/// keeping up with a steady stream sends no ACK beside the stream's own.
+/// keeping up with a steady stream sends no ACK beside the stream.
 pub fn worth_announcing(advertised: u16, now: u16, mss: usize, buffer: u16) -> bool {
     let step = (mss as u32).min(u32::from(buffer) / 2).max(1);
     let (advertised, now) = (u32::from(advertised), u32::from(now));

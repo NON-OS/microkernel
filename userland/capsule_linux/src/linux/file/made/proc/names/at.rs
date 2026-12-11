@@ -25,7 +25,7 @@ pub enum At<'a> {
     Root,
     System(&'a [u8]),
     Sysctl(&'a [&'a [u8]]),
-    /* A process's directory, or one of its threads' under task/. */
+    /* A process directory, or one of its threads' under task/. */
     PidDir(Option<u32>),
     Task(&'a Proc),
     Pid { proc: &'a Proc, tid: u32, file: &'a [u8] },

@@ -36,7 +36,7 @@ pub struct Chain {
 }
 
 const REQUESTQ: usize = 2;
-/// Each doorbell is the queue's notify offset times the multiplier the
+/// Each doorbell is the notify of the queue offset times the multiplier the
 /// proofs give the driver.
 pub const MULTIPLIER: u32 = 4;
 

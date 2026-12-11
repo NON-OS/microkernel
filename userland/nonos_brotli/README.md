@@ -11,7 +11,7 @@ dictionary ships as `src/dictionary.dat` (122,784 bytes) and is included with
 pub fn decompress(input: &[u8], max_out: usize) -> Result<Vec<u8>, Error>
 ```
 
-The whole stream in, the whole output out. Each meta-block's length is checked
+The whole stream in, the whole output out. The length of each meta-block is checked
 against `max_out` before its bytes are reserved, so an output that would pass
 the cap is refused with `Error::TooLarge`. Allocation goes through
 `try_reserve`, and a failure is `Error::NoMemory`. A cut stream is
@@ -28,7 +28,7 @@ no way to get a partial output back. The browser does not use it for
 
 `capsule_browser` decodes WOFF2 font data with it
 (`src/browser/fonts/woff2/decode.rs`). `capsule_browser_proofs` and
-`image_paint_proofs` depend on it because they compile the browser's sources.
+`image_paint_proofs` depend on it because they compile the sources of the browser.
 
 ## Tests
 
@@ -48,4 +48,4 @@ The crate is not a `*_proofs` crate, so `nix flake check` does not run these
 tests directly. It runs the WOFF2 tests in `capsule_browser_proofs`
 (`src/color_fonts_images/woff2_tests.rs`, `woff2_bad_tests.rs`), which go
 through this decoder. No Kani proofs. See
-[Browser](../../docs/handbook/apps/browser.md).
+[Browser](../../docs/using/browser.md).

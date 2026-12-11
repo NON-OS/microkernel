@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The facts this transport checked itself, for the board's report.
+//! The facts this transport checked itself, for the report of the board.
 
 use nonos_route_proof::{nym_report, NymDirectory, NymFacts, RouteReport};
 
@@ -22,10 +22,10 @@ use crate::state::TABLE;
 use crate::topology::{self, TopologyStatus, ROUTE_HOPS};
 
 /// How long after a cover tick fell due the transport still counts as
-/// sending cover traffic. The tick's own jitter is at most ten seconds.
+/// sending cover traffic. The jitter of the tick is at most ten seconds.
 const COVER_WINDOW_MS: u64 = 10_000;
 
-/// The report at `now_ms` (the wall clock the topology's window is kept on).
+/// The report at `now_ms` (the wall clock the window of the topology is kept on).
 ///
 /// No gateway, mix node or key is named: the board is readable by any local
 /// caller. The gateway counts as authenticated only when the topology gave it

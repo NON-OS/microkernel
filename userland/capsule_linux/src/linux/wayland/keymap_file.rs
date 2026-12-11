@@ -27,8 +27,8 @@ use nonos_libc::mk_debug;
 use crate::linux::file::{key, store_read};
 use crate::linux::whole::{ask, whole};
 
-/// Where the keymap is, as a guest sees it: under the family's root, which
-/// is the store's /linux, as /etc/nonos-links is. Compiled by
+/// Where the keymap is, as a guest sees it: under the root of the family, which
+/// is the store /linux, as /etc/nonos-links is. Compiled by
 /// tools/nonos-linux-keymap and packed by linux_userland/Userland.mk.
 const PATH: &[u8] = b"/usr/share/nonos/keymap.xkb";
 
@@ -36,13 +36,13 @@ const PATH: &[u8] = b"/usr/share/nonos/keymap.xkb";
 const MAX: u32 = 1 << 20;
 
 /// The keymap as first read and extended, kept for every keyboard after:
-/// the store's copy is shipped with the system and never changes while it
-/// runs, and reading and extending it again cost each app's start a store
+/// the copy of the store is shipped with the system and never changes while it
+/// runs, and reading and extending it again cost each app start a store
 /// read of tens of kilobytes and a pass over every keycode. Set once from
 /// null to a leaked box, and never freed or written through after.
 static KEPT: AtomicPtr<Vec<u8>> = AtomicPtr::new(null_mut());
 
-/// The keymap a keyboard is sent: the kept one, or the store's, read and
+/// The keymap a keyboard is sent: the kept one, or those of the store, read and
 /// kept. A read that finds none is not kept, so the next keyboard asks the
 /// store again.
 pub fn load() -> Option<Vec<u8>> {

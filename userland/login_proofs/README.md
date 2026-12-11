@@ -1,10 +1,10 @@
 # login_proofs
 
-Host-runnable proofs for the login capsule's session, on the real source
+Host-runnable proofs for the session of the login capsule, on the real source
 (`capsule_login/src/state`, included through `#[path]`).
 
 - One session at a time: a second start is refused as busy, and only the
-  session's owner can end it.
+  the owner of the session can end it.
 - `end_if_owner_ended` locks the session of an owner that ended without
   ending it, gives back the key it was opened with, and a new session can
   start. A living owner keeps its session, and a locked machine stays locked.
@@ -16,4 +16,4 @@ that `mk_pid_alive` answers truly. Those need a boot.
 Run: `cargo test` in this directory.
 
 The login capsule is described in
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+[System apps and services](../../docs/using/apps.md).

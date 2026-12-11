@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! settle_proto's caller table (v1.4.7), asked of the registry now: which
+//! the caller table of settle_proto (v1.4.7), asked of the registry now: which
 //! pid owns each name the op admits.
 
 use nonos_libc::mk_service_lookup;
@@ -30,13 +30,13 @@ pub fn admitted(op: u16, sender: u32) -> bool {
     admits(op, sender, owner_of)
 }
 
-/// ASYNC (flags bit 0) from payment's or market.index's pid, or a wallet's
+/// ASYNC (flags bit 0) from payment or market.index pid, or a wallet
 /// for BROADCAST, READ and INTENT (v1.4.23, v1.4.53).
 pub fn flags_admitted(flags: u16, op: u16, sender: u32) -> bool {
     admits_flags(flags, op, sender, owner_of)
 }
 
-/// A FETCH form's own callers: ESCROW from payment alone (v1.4.24).
+/// The callers of a FETCH form: ESCROW from payment alone (v1.4.24).
 pub fn fetch_admitted(body: &[u8], sender: u32) -> bool {
     sender != 0 && fetch_callers(body).iter().any(|n| owner_of(n) == Some(sender))
 }

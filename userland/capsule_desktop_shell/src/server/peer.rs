@@ -37,7 +37,7 @@ impl Peer {
         Self { service, pid: AtomicU32::new(0) }
     }
 
-    /// True when `sender` is this peer's process.
+    /// True when `sender` is the process of this peer.
     pub fn sent(&self, sender: u32) -> bool {
         let known = self.pid.load(Ordering::Relaxed);
         let (ok, pid) = from_peer(sender, known, || registered_pid(self.service));

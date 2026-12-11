@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An event's time, where the kernel ring hands it over. The input ABI
+//! The time of an event, where the kernel ring hands it over. The input ABI
 //! carries a time in nanoseconds (abi/wire.toml [input.event_v1]), which
 //! the kernel writes as each event is posted (input_ring/posted_at.rs).
 //! An event that still comes with none takes the time it was drained, so

@@ -3,7 +3,7 @@
 Status: wired, not yet signed. The kernel mirror (`src/hardware/ufs_capsule`)
 embeds and spawns it under `nonos-capsule-driver-ufs` (the
 `microkernel-driver-ufs` build) when the inventory sees a UFS host, and the
-kernel's block wire client and the installer (`nonos_blk_client`,
+kernel block wire client and the installer (`nonos_blk_client`,
 `Driver::Ufs`) reach it. It has no owner certificate yet, so no image carries
 it until the project signs it.
 
@@ -12,7 +12,7 @@ it until the project signs it.
 `capsule_driver_ufs` is the UFS host controller (UFSHCI) driver capsule,
 written from JESD223 and JESD220. It owns the PCI function, BAR0, the UTP transfer and
 task management lists, one command descriptor and a 64 KiB data region, and
-serves each UFS logical unit as a unit on the block wire. QEMU's `ufs`
+serves each UFS logical unit as a unit on the block wire. QEMU `ufs`
 device (with `ufs-lu` units) drives this path.
 
 ```text
@@ -47,7 +47,7 @@ have answers -6.
 
 `CAPSULE_REQUIRED_CAPS = 0xB8018`: IPC, Memory, Driver, DeviceEnum, Mmio,
 Dma, as `driver.sdhci0` holds. No Irq, Crypto, Network, filesystem or admin
-authority. Raw sectors reach only the kernel's client and senders the
+authority. Raw sectors reach only the client of the kernel and senders the
 kernel says hold StoreWrite (`nonos_blk_wire::medium_rule`).
 
 ## Current implemented surface
@@ -70,13 +70,13 @@ kernel owns the grants; the filesystems above own what the sectors mean.
 ## Operating rules
 
 One request at a time, in slot 0. Every wait is on the uptime clock,
-bounded as `ufs/facts/bounds.rs` sets out with each bound's source. Every
+bounded as `ufs/facts/bounds.rs` sets out with the source of each bound. Every
 step that can fail logs one `driver.ufs:` line saying what the host or
 device answered.
 A response is taken only when its transaction type, unit, tag and (for a
 query) opcode and IDN match what was asked; the data region is zeroed
 before every read, so a device that answers GOOD without data hands back
-zeroes, not the last request's bytes; a request longer than the data
+zeroes, not the bytes of the last request; a request longer than the data
 region is refused before its PRDT is written, so the host is never handed
 memory past it; a unit whose block count times block size overflows 64
 bits is refused.
@@ -106,16 +106,16 @@ through UTRLCLR and answered -110.
 ## Release target
 
 A signed, spawned block driver for the UFS storage of Intel UFS laptops and
-tablets (Elkhart Lake to Panther Lake) and for QEMU's `ufs` device.
+tablets (Elkhart Lake to Panther Lake) and for QEMU `ufs` device.
 
 ## Release evidence
 
-A boot with QEMU's `ufs` and `ufs-lu` showing the `LU 0:` line, the
+A boot with QEMU `ufs` and `ufs-lu` showing the `LU 0:` line, the
 installer listing the unit, and a write read back; then one UFS machine.
 
 ## Release checklist
 
-- Signed as a separate step and added to the desktop image's features.
+- Signed as a separate step and added to the features of the desktop image.
 - A QEMU UFS lane, and one machine photographed with the `driver.ufs:` lines.
 
 ## Explicit non-goals today
@@ -124,7 +124,7 @@ No high-speed gear: the link stays in PWM-G1, one lane, as link startup
 leaves it, which is slow on hardware. No interrupts, MCQ, task management,
 inline crypto, write booster, RPMB, power management or descriptor writes.
 No ACPI-only UFS host. The installer lists unit 0 alone, as it asks every
-block wire driver; the kernel's client reaches all eight.
+block wire driver; the client of the kernel reaches all eight.
 
 ## Verification
 

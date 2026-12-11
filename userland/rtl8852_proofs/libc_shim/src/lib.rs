@@ -2,7 +2,7 @@
 
 //! The things the included RTL8852BE driver files take from `nonos_libc`.
 
-// The real libc's register accessors, mounted so the driver's register
+// The register accessors of the real libc, mounted so the driver register
 // window compiles against the code it ships with (the proofs never map one:
 // they run the driver over the modelled chip instead).
 #[path = "../../../libc/src/broker/dma_order.rs"]

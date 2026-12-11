@@ -1,6 +1,6 @@
 # capsule_browser_html_proofs
 
-Host test crate for the browser's HTML parser. It builds for the host and compiles the
+Host test crate for the HTML parser of the browser. It builds for the host and compiles the
 tokenizer and tree builder from `userland/capsule_browser` through `#[path]`, so `cargo test`
 runs the parser source the capsule ships against known answers and hostile input, with no
 boot, no renderer and no network. It has no dependencies (`Cargo.toml`).

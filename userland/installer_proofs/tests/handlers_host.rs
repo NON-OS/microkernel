@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The installer's load and pkg handlers, driven through their frames.
+//! The installer load and pkg handlers, driven through their frames.
 //
 // The handlers, discover.rs and the request wire are the real installer
 // sources; pkg_verify parses with the real nonos-pack-core and digests with
 // blake3. They name `nonos_libc` and `nonos_app_skeleton`, which this crate
-// answers as itself with libc's real capsule_load, capsule_verify and lookup.
+// answers as itself with libc real capsule_load, capsule_verify and lookup.
 // Host stand-ins (mounts.rs, support/) are only the syscalls under those, the
-// installer's own pid and the vfs client. A swap of the mount paths runs these
+// the pid of installer and the vfs client. A swap of the mount paths runs these
 // on other files.
 
 extern crate alloc;

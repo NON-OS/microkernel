@@ -15,7 +15,7 @@ $(LINUX_GUESTS_C)/cthreads: $(LINUX_GUESTS_DIR)/c/cthreads.c
 	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $<
 $(eval $(call LINUX_GUEST,cthreads,4974,4975,$(LINUX_GUESTS_C)/cthreads))
 
-# Waiting as Linux waits: futex timeouts and requeue, eventfd, epoll_wait's
+# Waiting as Linux waits: futex timeouts and requeue, eventfd, epoll_wait
 # timeout and wake, a non-blocking pipe, a full pipe, and edge-triggered epoll.
 $(LINUX_GUESTS_C)/cwait: $(wildcard $(LINUX_GUESTS_DIR)/c/cwait/*.c) $(LINUX_GUESTS_DIR)/c/cwait/cwait.h
 	@mkdir -p $(@D) && musl-gcc -O2 -static -o $@ $(filter %.c,$^)

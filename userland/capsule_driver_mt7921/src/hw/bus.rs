@@ -3,7 +3,7 @@
  * Copyright (C) 2026 NONOS Contributors (AGPL-3.0-or-later)
  */
 
-//! The chip's register window, BAR0, as 32-bit accesses at byte offsets.
+//! The register window of the chip, BAR0, as 32-bit accesses at byte offsets.
 //! The driver reaches the chip only through `Bus`, so the host proofs put
 //! a modelled chip behind the same calls the capsule makes.
 
@@ -22,7 +22,7 @@ pub struct Mmio {
 
 impl Mmio {
     /// # Safety
-    /// `base` is the start of `len` bytes of this claim's BAR0 mapping, kept
+    /// `base` is the start of `len` bytes of the BAR0 mapping of this claim, kept
     /// for as long as this lives.
     pub const unsafe fn new(base: u64, len: u64) -> Self {
         Self { base: base as usize, len: len as usize }
@@ -38,7 +38,7 @@ impl Bus for Mmio {
     /// An offset outside the window reads as all ones, as a gone card does.
     fn read32(&self, off: u32) -> u32 {
         match self.inside(off) {
-            // SAFETY: `new`'s caller vouched for the window, and `inside`
+            // SAFETY: `new` caller vouched for the window, and `inside`
             // put the aligned word within it.
             Some(addr) => unsafe { mmio_read32(addr) },
             None => u32::MAX,

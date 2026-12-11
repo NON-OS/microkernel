@@ -1,10 +1,10 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for net.tcp. The capsule's own source (everything but
+# Host-runnable proofs for net.tcp. The source of the capsule (everything but
 # its entry point and its inbox loop) is included via #[path] and driven
 # through its real request handlers, against a peer played on the host behind
-# the stand-in nonos_libc: segments go out through the capsule's IP client and
+# the stand-in nonos_libc: segments go out through the IP client of the capsule and
 # come back the same way, so the state machine under test is the one that
 # ships.
 [package]

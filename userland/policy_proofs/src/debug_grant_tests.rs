@@ -32,7 +32,7 @@ fn mask(name: &str) -> u64 {
     u64::from_str_radix(hex.unwrap_or_else(|| panic!("{line}")), 16).unwrap()
 }
 
-/// The bits secret_log withholds Debug over, read from the kernel's file.
+/// The bits secret_log withholds Debug over, read from the file of the kernel.
 fn secrets() -> u64 {
     let line = SECRET_LOG.lines().find(|l| l.contains("const SECRETS")).expect("SECRETS");
     let expr = line.split('=').nth(1).expect("its value").trim_end_matches(';');

@@ -12,4 +12,4 @@ and `MIED`. It does not depend on `nonos_libc`.
 
 Used by `nonos_alloc`, `nonos_ipc`, `nonos_service`, `nonos_log`, `nonos_panic`,
 `nonos_surface`, `nonos_runtime` and several SDK crates. No capsule in the
-build depends on it at this time. See [the libc and std page](../../docs/handbook/userland/libc-and-std.md).
+build depends on it at this time. See [the libc and std page](../../docs/userland/libc.md).

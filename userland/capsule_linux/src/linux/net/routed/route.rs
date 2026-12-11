@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The route a stream takes, read when its connect is made and again each
-//! second while the policy store or the network's service is not there
+//! second while the policy store or the service of the network is not there
 //! yet (guest_route.rs). A default the store does not give is waited for,
 //! as a network that has not come up is, and then refused: it never
-//! becomes the Nym mixnet. The family's grant is asked of the front the
+//! becomes the Nym mixnet. The grant of the family is asked of the front the
 //! route names before its first stream there (net/grant).
 
 use nonos_app_skeleton::discover::lookup_service;

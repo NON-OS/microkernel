@@ -3,7 +3,7 @@
 `image_viewer` is the desktop "Images" window: a thumbnail gallery of every PNG, JPEG, BMP and GIF
 the vfs holds, and a single image view with zoom, pan, rotate, flip, fit modes, an info overlay and
 a slideshow. It is for any desktop user, and the desktop shell can hand it a path to open. The handbook page
-is [Audio and media](../../docs/handbook/audio-and-media.md).
+is [Audio and media](../../docs/using/audio.md).
 
 ## Role
 
@@ -78,13 +78,13 @@ nothing to the vfs, so rotations and flips are never saved. It holds no Network 
   pixels and prints `[IMG-VIEWER] PASS` or `FAIL`, then builds the matching kernel profile.
 
 `userland/apps_proofs` includes `src/viewer/budget.rs` and `src/viewer/says.rs` and checks the
-size limits and the gallery's empty and failure lines; it also includes `caption.rs`, `nav.rs`,
+size limits and the gallery empty and failure lines; it also includes `caption.rs`, `nav.rs`,
 `viewport.rs` and `gallery/layout.rs` (`image_view_tests`): every image reachable, the kept
 thumbnails bounded, the selection followed, the real scale, the interval and the help text.
 `image_arg_tests` includes `arg_cadence.rs` and checks that an empty window asks on every tick
 while it starts, then about once a second, and that a file handed to an open viewer is taken
 within a second. `image_controls_tests` and `image_hover_tests` include `target.rs`, `hover.rs`
-and the gallery's input: each button is named where it is drawn, the click steps where it did,
+and the input of the gallery: each button is named where it is drawn, the click steps where it did,
 and a move repaints only on crossing to another control or tile.
 
 ## Open

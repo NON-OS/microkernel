@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Asking the kernel for this boot's slots.
+//! Asking the kernel for the slots of this boot.
 
 use super::record::{parse_boot_slots, BootSlots, BOOT_SLOTS_LEN};
 use crate::syscall::{call_raw, N_MK_BOOT_SLOTS};
 
-/// Fill `out` with the `MkBootSlots` record. Needs DeviceSecret. The record's
+/// Fill `out` with the `MkBootSlots` record. Needs DeviceSecret. The record
 /// length, or a negative errno: EPERM without the capability, ENOENT when the
 /// kernel did not admit the loader or an image carries no trailer.
 pub fn mk_boot_slots(out: &mut [u8; BOOT_SLOTS_LEN]) -> i64 {

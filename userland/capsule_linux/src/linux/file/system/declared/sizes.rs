@@ -24,11 +24,11 @@ pub const CPUS: u64 = 1;
 
 /*
  * The memory a family may address, which is RLIMIT_AS: MemTotal and
- * sysinfo's totalram are this, not the machine's memory.
+ * the totalram of sysinfo are this, not the memory of the machine.
  */
 pub const MEMORY: u64 = 0x0000_7FFF_F000;
 
-/* Linux's own default for a machine of 32 CPUs or fewer. */
+/* The default of Linux for a machine of 32 CPUs or fewer. */
 pub const PID_MAX: u64 = 32768;
 
 /* Clock ticks a second, as AT_CLKTCK tells the C runtime. */
@@ -42,12 +42,12 @@ pub const PIPE_MAX: u64 = 64 << 10;
 
 /*
  * Anonymous memory is reserved without frames and filled on first touch,
- * so any reservation below the limit succeeds: Linux's "always" (1).
+ * so any reservation below the limit succeeds: Linux "always" (1).
  */
 pub const OVERCOMMIT: u64 = 1;
 
 /*
- * x86_64's second-level page, which is what Go reads to size its heap
+ * x86_64 second-level page, which is what Go reads to size its heap
  * arenas. An architectural constant, the same on every x86_64 machine.
  */
 pub const HPAGE_PMD: u64 = 2 << 20;
@@ -56,7 +56,7 @@ pub const HPAGE_PMD: u64 = 2 << 20;
  * The most the family may keep in its private directories, all of them
  * together, in bytes and in names (a file or a directory each): the
  * tmpfs mounts there are mounted with size=16m and nr_inodes=1536, and a
- * change past either is ENOSPC (space/quota.rs). GTK's preparation builds
+ * change past either is ENOSPC (space/quota.rs). The preparation of GTK builds
  * its mime database there before the program starts, 1068 names at once
  * before it keeps fifteen (gtk_prep/mime.rs): at 128 the build was refused
  * and left no room, and KeePassXC could not make /run/user/0.

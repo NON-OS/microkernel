@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One call to the display driver with F 12's bytes, for the brightness
+//! One call to the display driver with the bytes of F 12, for the brightness
 //! and monitor-control ops: only to a driver that serves them, bounded so a
-//! slow monitor's DDC/CI cannot hold the compositor's frames for long; and
+//! slow monitor DDC/CI cannot hold the frames of the compositor for long; and
 //! the output a brightness key is for.
 
 use nonos_libc::mk_ipc_call_timeout;
@@ -25,15 +25,15 @@ use crate::display::brightness_rule::{output_at, serves};
 use crate::frame_pacer::lens::focus_centre;
 use crate::state::Context;
 
-/// A monitor's DDC/CI reply and its pacing fit well inside this.
+/// A monitor DDC/CI reply and its pacing fit well inside this.
 const DRIVER_MS: u64 = 200;
 
-/// The driver's port, when the driver driven now serves brightness.
+/// The port of the driver, when the driver driven now serves brightness.
 pub fn brightness_port(ctx: &Context) -> Option<u32> {
     ctx.wire.filter(|w| serves(w.name)).map(|_| ctx.gfx_port)
 }
 
-/// The answer's length in `out`, its status at least; None when the
+/// The length of the answer in `out`, its status at least; None when the
 /// driver did not answer.
 pub fn call(port: u32, req: &[u8], out: &mut [u8]) -> Option<usize> {
     let n = mk_ipc_call_timeout(
@@ -53,7 +53,7 @@ pub fn status(port: u32, req: &[u8]) -> Option<i32> {
     call(port, req, &mut out).map(|_| i32::from_le_bytes([out[0], out[1], out[2], out[3]]))
 }
 
-/// The outputs shown now: the first, then each further head's.
+/// The outputs shown now: the first, then each further head.
 pub fn outputs(ctx: &Context) -> ([u16; 4], usize) {
     let mut outputs = [0u16; 4];
     for (o, h) in outputs.iter_mut().skip(1).zip(&ctx.heads) {

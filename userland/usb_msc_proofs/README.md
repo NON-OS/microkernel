@@ -1,6 +1,6 @@
 # usb_msc_proofs
 
-Host-runnable proofs for the USB mass-storage driver's untrusted-input
+Host-runnable proofs for the USB mass-storage driver untrusted-input
 parsers. The real driver source is included through `#[path]` and run on the
 host.
 
@@ -51,7 +51,7 @@ framing over every buffer within its bound.
 ## Liveness and access
 
 The probe, the check after a failed request, and the request path run on a test
-clock against a scripted driver.xhci0 (`src/xhci`), with the driver's `scan` and
+clock against a scripted driver.xhci0 (`src/xhci`), with the driver `scan` and
 `server` unchanged, stepped after each request as `server/runner.rs` does. An
 empty card reader is passed on its second TEST UNIT READY, a second after
 configuration, and asked again after 5 s, then 10 s; no step or request outlives
@@ -59,7 +59,7 @@ its window. After a let-go only the same unit, size and serial number is served,
 on its own port while it stays. A card taken out, a stick with no serial number
 let go, and a medium change once a sector is held end serving. Before that, or
 on any other UNIT ATTENTION, an unread sense or a lost phase, the medium is
-served afresh and the state reply's generation rises; three failed requests in a
+served afresh and the generation of the state reply rises; three failed requests in a
 row let a device go. Only the kernel is served, a health check aside. A hostile
 reply from driver.xhci0 never panics and is never read past its end.
 
@@ -71,5 +71,5 @@ cargo test --release
 cargo kani                # all-input totality and bounds (requires Kani)
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

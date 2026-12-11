@@ -23,7 +23,7 @@ use alloc::vec::Vec;
 use crate::format::{HEADER_LEN, IMAGE_MAGIC, MAX_IMAGE, MAX_MEMBERS, MAX_RAW, MEMBER_LEN, VERSION};
 use crate::refused::Refused;
 
-/// How a member's tar is stored.
+/// How the tar of a member is stored.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Codec {
     Tar,

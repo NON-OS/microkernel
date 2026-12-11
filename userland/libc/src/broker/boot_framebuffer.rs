@@ -16,12 +16,12 @@
 
 //! The boot framebuffer as a device. Its record is on the firmware bus
 //! (`BUS_KIND_FIRMWARE`, device `FIRMWARE_BOOT_FRAMEBUFFER`, class display),
-//! with bar 0 the window from the first pixel's page to the end of the last
-//! row, prefetchable, its `aux` the first pixel's offset into that page. Only
+//! with bar 0 the window from the page of the first pixel to the end of the last
+//! row, prefetchable, its `aux` the first pixel offset into that page. Only
 //! the process serving `driver.bootfb0` may claim it. `mk_boot_framebuffer`
 //! answers the rest, for the holder only. Cap requirement: `Mmio`.
 //!
-//! Once a GPU driver's claim takes the scanout, the holder's mapping
+//! Once the claim of a GPU driver takes the scanout, the holder mapping
 //! shows a kernel sink page, `mk_boot_framebuffer` answers -ENODEV for good,
 //! a release -ENODEV and a new claim -EPERM for the rest of the boot. No DMA
 //! is ever granted against this record.
@@ -30,7 +30,7 @@ use core::mem::size_of;
 
 use crate::syscall::{call_raw, N_MK_BOOT_FRAMEBUFFER};
 
-/// The firmware bus's device number for the boot framebuffer.
+/// The device number of the firmware bus for the boot framebuffer.
 pub const FIRMWARE_BOOT_FRAMEBUFFER: u16 = 0x0001;
 
 #[repr(C)]
@@ -40,9 +40,9 @@ pub struct BootFramebufferInfo {
     pub height: u32,
     /// Bytes from one row to the next.
     pub stride: u32,
-    /// The loader's code: 0 RGB, 1 BGR, 2 RGBX, 3 BGRX.
+    /// The code of the loader: 0 RGB, 1 BGR, 2 RGBX, 3 BGRX.
     pub format: u32,
-    /// The first pixel's offset into bar 0.
+    /// The offset of the first pixel into bar 0.
     pub offset: u32,
     /// Width in millimetres in the low 16 bits, height in the high 16; 0 when
     /// the panel did not say.

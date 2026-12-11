@@ -14,16 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for net.anon's request header decode. Any process holding the
+//! Host proofs for the request header decode of the net.anon. Any process holding the
 //! endpoint can send it any bytes; the `#[path]` includes pull in the real
 //! decode and the reply it answers a refused frame with, under the `crate::`
 //! paths their files name each other by.
 
-// The cell geometry and flow windows the wire's limits are written in.
+// The cell geometry and flow windows the limits of the wire are written in.
 pub mod cell;
 pub mod circuit;
 
-// The wire's errnos, magic, ops and limits, which the decode names.
+// The wire errnos, magic, ops and limits, which the decode names.
 #[path = "../../capsule_net_anon/src/protocol/mod.rs"]
 pub mod protocol;
 
@@ -45,7 +45,7 @@ pub mod warm_rule;
 // Whether a DATA cell is within the delivery windows (manager/inbound/data.rs).
 #[path = "../../capsule_net_anon/src/manager/window_rule.rs"]
 pub mod window_rule;
-/* The order an install's several streams take circuits in. */
+/* The order the several streams of an install take circuits in. */
 #[path = "../../capsule_net_anon/src/manager/spread_rule.rs"]
 pub mod spread_rule;
 

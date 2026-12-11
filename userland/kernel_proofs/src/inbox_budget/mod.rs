@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The kernel's IPC inbox byte budget, included by path.
+ * The IPC inbox byte budget of the kernel, included by path.
  *
  * An inbox counted messages only, so 1024 messages of up to 1 MiB each could
  * be queued in one inbox of a 256 MiB kernel heap, and one capsule could halt

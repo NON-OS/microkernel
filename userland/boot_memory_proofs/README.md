@@ -3,8 +3,8 @@
 Host tests for `src/arch/aarch64/boot/memory/dma_place.rs`, mounted by
 `#[path]`: where boot puts the below-4 GiB DMA pool.
 
-- QEMU virt's layout (RAM at 1 GiB, the image a few hundred KiB in, the tree
-  at the base of RAM) carves the pool from the allocator's span past the
+- QEMU the layout of the virt (RAM at 1 GiB, the image a few hundred KiB in, the tree
+  at the base of RAM) carves the pool from the span of the allocator past the
   image, never over it.
 - A board whose RAM starts at zero, and one with a low region the allocator
   does not take.

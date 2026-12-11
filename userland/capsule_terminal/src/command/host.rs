@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The terminal's answers to what a shared builtin asks of the machine, from
-//! the kernel under the terminal's own capabilities: randomness (Crypto), the
-//! clocks, memory from the process table's header, and files
-//! through the VFS as the terminal's owner, relative to its working
+//! The answers of the terminal to what a shared builtin asks of the machine, from
+//! the kernel under the capabilities of the terminal: randomness (Crypto), the
+//! clocks, memory from the header of the process table, and files
+//! through the VFS as the owner of the terminal, relative to its working
 //! directory.
 
 use alloc::vec::Vec;

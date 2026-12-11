@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The things the included igc driver files take from `nonos_libc`, on the
-//! host: a millisecond clock and sleep (and a test's part acting on each
+//! host: a millisecond clock and sleep (and the part of a test acting on each
 //! look at the clock), the entropy source the station address is drawn
 //! from, the console the "igc:" lines go to, the PCI Command register, the
 //! broker releases a failed attempt must make, and the IPC calls the server
@@ -47,7 +47,7 @@ pub use pci::{MK_PCI_CFG_COMMAND, MK_PCI_CMD_BUS_MASTER, MK_PCI_CMD_MEMORY_SPACE
 pub use pci_write::{mk_pci_config_update, mk_pci_config_write};
 pub use steps::{seen, watch, Part, Seen, Step};
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

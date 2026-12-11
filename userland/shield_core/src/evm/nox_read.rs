@@ -1,6 +1,6 @@
-//! The token's state, from the answers to `nox::reads`.
+//! The state of the token, from the answers to `nox::reads`.
 //!
-//! The proxy's implementation slot is read first: the rules in `nox_rules`
+//! The implementation slot of the proxy is read first: the rules in `nox_rules`
 //! are those of the implementations this build lists, and a token upgraded to
 //! anything else stops NOX sends until the app is checked against it.
 
@@ -9,7 +9,7 @@ use super::nox_rules::Rules;
 use super::reply::Answer;
 use crate::error::NetError;
 
-/// The token's state from the answers to `reads`, or none when its
+/// The token state from the answers to `reads`, or none when its
 /// implementation is not one this build was checked against. The last
 /// answer, the simulation, is left to the caller.
 pub(super) fn rules(chain: &Chain, a: &[Answer]) -> Result<Option<Rules>, NetError> {

@@ -19,8 +19,8 @@
 //! An exit reads the interface envelope before it reads anything about
 //! SOCKS5, and only then hands the rest to its own protocol. Sending the
 //! SOCKS5 bytes bare is not a smaller version of the same message: the exit
-//! reads the version byte as the envelope's, the request flag as the
-//! envelope's tag, and a CONNECT arrives looking like a control request it
+//! reads the version byte as the envelope, the request flag as the
+//! envelope tag, and a CONNECT arrives looking like a control request it
 //! cannot parse. It is dropped without an answer, which is indistinguishable
 //! from a request that never arrived.
 
@@ -31,10 +31,10 @@ pub const INTERFACE_VERSION: u8 = 3;
 /// The envelope carries a request for the provider itself.
 pub const TAG_PROVIDER_DATA: u8 = 1;
 
-/// Bytes the envelope adds in front of the provider's own message.
+/// Bytes the envelope adds in front of the message of the provider.
 pub const ENVELOPE_BYTES: usize = 2;
 
-/// Write the envelope, returning where the provider's message starts.
+/// Write the envelope, returning where the message of the provider starts.
 pub fn open_envelope(out: &mut [u8]) -> Option<usize> {
     if out.len() < ENVELOPE_BYTES {
         return None;

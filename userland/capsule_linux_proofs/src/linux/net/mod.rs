@@ -17,7 +17,7 @@
 //! The counts and sets poll and select take, the resolver, and the path a
 //! stream outside the family takes: the route decision, what is said to
 //! net.anon and read back, the SOCKS endpoint, the retry rule and the line
-//! a person reads (routed/), and the socket table's bookkeeping for it.
+//! a person reads (routed/), and the bookkeeping of the socket table for it.
 
 #[path = "../../../../capsule_linux/src/linux/net/bind_any.rs"]
 pub mod bind_any;
@@ -27,7 +27,7 @@ pub mod ready_sets;
 pub mod dns;
 
 /* The route every capsule holding Network leaves by, and its bounds and
- * refusals: nonos_route_link's own. */
+ * refusals: nonos_route_link. */
 pub use crate::bounds::{NOT_YET_GAP_MS, OPEN_MS};
 pub use crate::pick::{pick, Route, TOR_DOWN};
 pub use crate::refusal::Proxy;
@@ -44,7 +44,7 @@ pub mod anon_wire;
 
 pub mod sock;
 
-/* SERVE_ONE's wire server, answering from the table's own door end. */
+/* The wire server of SERVE_ONE, answering from the door end of the table. */
 pub mod serve_one;
 
 /* The two calls the table makes to close a stream, recorded, not sent. */

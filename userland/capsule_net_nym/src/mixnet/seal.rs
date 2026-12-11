@@ -50,7 +50,7 @@ pub fn seal_one(
     Some((frame_mix_packet(&first_hop, &packet.to_bytes()?), delay_ms(&delays)))
 }
 
-/// The total of a route's delays, in milliseconds. A header carries them in
+/// The total of the delays of a route, in milliseconds. A header carries them in
 /// nanoseconds.
 pub fn delay_ms(delays: &[[u8; 8]]) -> u64 {
     delays.iter().fold(0u64, |sum, d| sum.saturating_add(u64::from_be_bytes(*d))) / 1_000_000

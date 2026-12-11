@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Putting a package's files into the store, under the Linux root.
-//! A package's files as one pack (nonos_linux_pack; the design note is
+//! Putting a package files into the store, under the Linux root.
+//! A package files as one pack (nonos_linux_pack; the design note is
 //! the package-pack design): every file it may write and the
 //! trailer this machine mints beside each ELF, one store object however
 //! many files. A market program held until its policy is bound stays a file
@@ -33,14 +33,14 @@ use super::entry::{allowed, one, Placed};
 use super::source::{elf, src, vouched};
 use crate::linux::file::visible;
 
-/// What of a package went in: every file's path, and how many of its held
+/// What of a package went in: the path of every file, and how many of its held
 /// programs the store would not take.
 pub(super) struct Put {
     pub landed: Vec<Vec<u8>>,
     pub failed: usize,
 }
 
-/// The package's files in as `name`'s pack; then its held programs, each
+/// The package files in as `name` pack; then its held programs, each
 /// as a file. A member named twice is the later one, as a tar is read.
 pub(super) fn place(entries: &[Entry], name: &str, held: bool) -> Result<Put, Why> {
     let mut files: BTreeMap<Vec<u8>, &Entry> = BTreeMap::new();

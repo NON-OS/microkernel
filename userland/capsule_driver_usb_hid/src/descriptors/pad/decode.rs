@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A gamepad's reports read against its layout. Buttons go down and up,
+//! The reports of a gamepad read against its layout. Buttons go down and up,
 //! axes and the hat move (values.rs). Only what changed is told, and every
 //! axis once on the first report that carries it.
 

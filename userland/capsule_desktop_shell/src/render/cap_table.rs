@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capability names in the kernel's bit order, bit i at index i, verbatim
+//! The capability names in the bit order of the kernel, bit i at index i, verbatim
 //! from `src/capabilities/types/defs.rs`. `scripts/check_userland_caps.py`
-//! holds this table to the kernel's.
+//! holds this table to those of the kernel.
 
 pub(super) const NAMES: [&[u8]; 48] = [
     b"CoreExec",

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A bond as settle's READ returns it: bondOf's five words (payee,
-//! publisherKey, amount net of slashes, unlockAt, slashed) and isActive's
+//! A bond as settle READ returns it: the five words of bondOf (payee,
+//! publisherKey, amount net of slashes, unlockAt, slashed) and isActive
 //! one, read strictly (an address or a uint64 with high bytes, a bool other
 //! than 0 or 1, is no reading), with the time it was read.
 

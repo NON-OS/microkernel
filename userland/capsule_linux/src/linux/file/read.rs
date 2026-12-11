@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * `read` on a file: the bytes at the descriptor's offset, which moves on.
+ * `read` on a file: the bytes at the offset of the descriptor, which moves on.
  */
 
 use crate::linux::abi::errno;
@@ -45,14 +45,14 @@ pub fn read(guest: &mut Guest, fd: u64, buf: u64, len: u64) -> u64 {
 }
 
 /*
- * A model file goes from the volume straight into the guest's buffer.
+ * A model file goes from the volume straight into the buffer of the guest.
  */
 fn model(guest: &mut Guest, fd: u64, at: u64, buf: u64, len: u64) -> Option<u64> {
     let entry = guest.fds.get(fd as usize).filter(|f| f.is_open() && super::desc::reads(f))?;
     let got = match super::models::read_into(guest, &entry.path, at, buf, len)? {
         Ok(got) => got,
         Err(e) => {
-            /* The offset and the errno only: nothing of the model's bytes. */
+            /* The offset and the errno only: nothing of the bytes of the model. */
             let line = alloc::format!("[LINUX] a model read at {at} refused: errno {e}\n");
             crate::linux::start::say(line.as_bytes());
             return Some(errno::fail(e));

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An MPI 1.x IOC as QEMU's mptsas and VirtualBox's LsiLogic answer the
-//! driver: the doorbell with the IOC's state, the handshake (the host's
+//! An MPI 1.x IOC as QEMU mptsas and VirtualBox LsiLogic answer the
+//! driver: the doorbell with the state of the IOC, the handshake (the host
 //! start word taken with a doorbell interrupt, each message dword acked, the
 //! reply sixteen bits per interrupt and one more interrupt to end it), the
 //! message unit reset, IOC FACTS and IOC INIT; then the request FIFO, the
@@ -44,14 +44,14 @@ const IOP_DB: u32 = 0x8000_0000;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Phase {
     Idle,
-    /// The start word was taken. Its interrupt comes on the host's second
+    /// The start word was taken. Its interrupt comes on the host second
     /// look, and the host clears it then, not before.
     Started {
         looks: u8,
     },
     Collecting,
     Replying,
-    /// The last word was taken; the end interrupt comes on the host's next
+    /// The last word was taken; the end interrupt comes on the host next
     /// look, and the handshake is over once the host clears it.
     Ending {
         raised: bool,
@@ -84,7 +84,7 @@ pub struct State {
     reply: VecDeque<u16>,
     pub free: VecDeque<u32>,
     pub post: VecDeque<u32>,
-    /// Every handshake message's function and every MUR, in order (0x40).
+    /// Every handshake message function and every MUR, in order (0x40).
     pub log: Vec<u8>,
     pub init: Option<Vec<u8>>,
     pub ios: Vec<Io>,
@@ -102,7 +102,7 @@ pub struct State {
     pub init_not_operational: bool,
     /// Sense written to the buffer with AUTOSENSE_VALID left clear.
     pub sense_unflagged: bool,
-    /// Another host's handshake holds the doorbell.
+    /// The handshake of Another host holds the doorbell.
     pub doorbell_busy: bool,
 }
 

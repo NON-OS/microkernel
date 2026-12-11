@@ -17,7 +17,7 @@
 //! Which caller a stream answers to.
 //!
 //! Stream ids are sequential, so an id names a stream but proves nothing about
-//! who may use it. Every API request carries the sender's pid, and a stream
+//! who may use it. Every API request carries the pid of the sender, and a stream
 //! answers only the pid that opened it. Streams the SOCKS front opens belong to
 //! `FRONT`, which no API sender can be, since the serve loop drops sender 0;
 //! the front keeps its own per-caller map.
@@ -49,7 +49,7 @@ pub fn may_open(streams: &[Stream], owner: u32, max: usize) -> bool {
 
 /// The ids of the streams whose owner `alive` says has ended. Only the project
 /// can close a stream, so a caller that ended without closing left each one
-/// holding a place for good, ended by the far end or not. The SOCKS front's
+/// holding a place for good, ended by the far end or not. The SOCKS front
 /// streams are its own to end.
 pub fn orphaned(streams: &[Stream], alive: impl Fn(u32) -> bool) -> Vec<u16> {
     streams
@@ -60,7 +60,7 @@ pub fn orphaned(streams: &[Stream], alive: impl Fn(u32) -> bool) -> Vec<u16> {
 }
 
 /// True when circuit `circuit` carries a stream someone other than `owner`
-/// opened, so tearing it down would end another caller's stream.
+/// opened, so tearing it down would end the stream of another caller.
 pub fn carries_others(streams: &[Stream], owner: u32, circuit: u32) -> bool {
     streams.iter().any(|s| s.circuit == circuit && s.owner != owner)
 }

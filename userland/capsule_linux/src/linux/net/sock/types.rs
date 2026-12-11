@@ -36,7 +36,7 @@ pub struct Sock {
     pub pending: VecDeque<u32>,
     /// Connects the full queue turned away, oldest first (`syn`).
     pub syn: VecDeque<u32>,
-    /// This end's connect waits in a listener's `syn` queue.
+    /// The connect waits of this end in a listener `syn` queue.
     pub connecting: bool,
     /// The other end of a stream, until it is let go.
     pub peer: Option<u32>,
@@ -58,11 +58,11 @@ pub struct Sock {
     /// carries, or a net.anon stream (Tor).
     pub svc: Option<Backend>,
     /// Its stream opened after its connect returned: the next connect
-    /// answers 0, once, as Linux's does (routed/connect.rs).
+    /// answers 0, once, as Linux does (routed/connect.rs).
     pub opened_late: bool,
     /// The processes that hold a descriptor naming this socket.
     pub holders: Vec<u32>,
-    /// A Unix socket's own name, and its connected peer's.
+    /// The name of a Unix socket, and those of its connected peer.
     pub uname: Option<UName>,
     pub upeer: Option<UName>,
 }

@@ -25,10 +25,10 @@ pub const ONE: u32 = 1024;
 /*
  * One factor per label in `FONT_SIZE_LABELS`: Tiny, Small, Normal, Large, Huge.
  *
- * Anchored at index 1, not index 2. The policy store's default is 1, so that is
+ * Anchored at index 1, not index 2. The default of the policy store is 1, so that is
  * what every window on this desktop is already drawn at, and a table anchored at
  * "Normal" would change the size of every label on every screen the first time
- * this setting was wired up. The names are the store's; the appearance people
+ * this setting was wired up. The names are those of the store; the appearance people
  * already have is the baseline.
  *
  * Steps of roughly an eighth. Smaller than that is not visible enough to be

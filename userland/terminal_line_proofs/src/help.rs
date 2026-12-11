@@ -5,13 +5,13 @@
 pub mod help_layout;
 #[path = "../../capsule_terminal/src/command/builtin/help_pages.rs"]
 pub mod help_pages;
-// The hint bar's key sets, held to the keys page so the two never disagree.
+// The key sets of the hint bar, held to the keys page so the two never disagree.
 #[path = "../../capsule_terminal/src/paint/hint_sets.rs"]
 pub mod hint_sets;
 #[path = "../../capsule_terminal/src/command/builtin/tool_list.rs"]
 pub mod tool_list;
 
-/// This terminal's entry in the attestation registry, as `whoami`, `version`
+/// The entry of this terminal in the attestation registry, as `whoami`, `version`
 /// and the splash say who signed it.
 #[path = "../../capsule_terminal/src/command/builtin/receipt/own.rs"]
 pub mod receipt_own;

@@ -18,7 +18,7 @@ use crate::crypto::hkdf_blake3::{expand, extract};
 use crate::crypto::types::CryptoError;
 use crate::crypto::{fill_random, x25519_public, x25519_shared};
 
-/// Bytes of the key a packet's message is sealed under. Counter mode over a
+/// Bytes of the key the message of a packet is sealed under. Counter mode over a
 /// 128 bit block cipher, so half the width used elsewhere.
 pub const PACKET_KEY_BYTES: usize = 16;
 

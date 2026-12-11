@@ -23,7 +23,7 @@ use nonos_libc::mk_ipc_call_timeout;
 use super::super::answer::Answer;
 use super::{HDR_LEN, MAGIC, VERSION, VFS_PORT};
 
-/// Longer than the shell's 300ms: this runs when the user saves or restores a
+/// Longer than the 300ms of the shell: this runs when the user saves or restores a
 /// wallet, not on a paint path, and the store may be busy staging packages.
 const TIMEOUT_MS: u64 = 1000;
 

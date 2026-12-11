@@ -3,7 +3,7 @@
  * Copyright (C) 2026 NONOS Contributors (AGPL-3.0-or-later)
  */
 
-//! The first PCI function of the table in `ids`, from the broker's device
+//! The first PCI function of the table in `ids`, from the broker device
 //! list, with its BAR0, which must be memory (`pcim_iomap_regions(pdev,
 //! BIT(0))` in `mt7921_pci_probe`).
 

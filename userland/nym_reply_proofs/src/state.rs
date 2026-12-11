@@ -16,7 +16,7 @@
 
 //! The session state of net.nym that stands alone: the queue of delivered
 //! messages a reader collects from, and the table of sessions clients hold,
-//! under the names the capsule's `state` module gives them.
+//! under the names the capsule `state` module gives them.
 
 #[path = "../../capsule_net_nym/src/state/rx_queue.rs"]
 pub mod rx_queue;
@@ -30,7 +30,7 @@ pub mod replay;
 pub mod session;
 
 /// The session table, file by file, so a proof can hold a table of its own
-/// rather than the capsule's one shared `TABLE`. The capsule's own style is
+/// rather than the one shared `TABLE` of the capsule. The style of the capsule is
 /// kept on the include: ops.rs names `crate::state` without using it, and the
 /// table carries lookups its handlers call and these proofs do not.
 #[allow(unused_imports, dead_code, clippy::new_without_default)]

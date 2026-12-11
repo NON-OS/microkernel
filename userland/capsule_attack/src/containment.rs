@@ -17,11 +17,11 @@
 //! Fault containment, run last because it ends the capsule.
 //!
 //! First a loop that never yields: while it holds a CPU, the rest of the
-//! system must go on making syscalls, which the machine's syscall total in
+//! system must go on making syscalls, which the syscall total of the machine in
 //! `MkProcStat` shows. Then a write to the null page, which nothing maps: the
 //! kernel must end this capsule and nothing else. A capsule cannot report its
 //! own death, so it names the fault before it takes it, and the checker
-//! (`nonos-ci/attack_suite_check.py`) finds the kernel's `[TRAP PF]` line for
+//! (`nonos-ci/attack_suite_check.py`) finds the kernel `[TRAP PF]` line for
 //! this pid and that the log went on after it.
 
 use nonos_libc::{mk_exit, mk_getpid, mk_proc_stat, mk_uptime_ms, ProcStatEntry, ProcStatHeader};
@@ -30,7 +30,7 @@ use crate::line::{counted, marker, note, verdict};
 
 /// How long the loop holds its CPU.
 const SPIN_MS: i64 = 3000;
-/// Iterations between two looks at the clock, the loop's only syscall.
+/// Iterations between two looks at the clock, the only syscall of the loop.
 const CHECK_EVERY: u32 = 1 << 20;
 /// The address the fault writes: the null page, never mapped.
 const NOWHERE: u64 = 0;
@@ -42,7 +42,7 @@ struct Snapshot {
     first: ProcStatEntry,
 }
 
-/// Every syscall the machine has taken, this capsule's included.
+/// Every syscall the machine has taken, this capsule included.
 fn syscalls() -> Option<u64> {
     let mut s = Snapshot::default();
     match mk_proc_stat(&mut s as *mut Snapshot as *mut u8, 1) {
@@ -61,7 +61,7 @@ pub fn spin() {
         return;
     };
     let start = mk_uptime_ms();
-    // The clock reads and the second MkProcStat are this capsule's own.
+    // The clock reads and the second MkProcStat are this capsule.
     let mut mine: u64 = 2;
     let mut n: u32 = 0;
     loop {

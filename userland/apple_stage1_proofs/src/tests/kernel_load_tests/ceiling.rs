@@ -43,7 +43,7 @@ fn refuses_a_segment_end_that_overflows() {
 #[test]
 fn refuses_an_entry_outside_file_bytes() {
     let mut b = good();
-    // In the data segment's BSS, past its file bytes.
+    // In the BSS of the data segment, past its file bytes.
     b[24..32].copy_from_slice(&(DATA + 0x200).to_le_bytes());
     assert_eq!(read(&b), Err(Unplaceable::Entry));
     let mut b = good();

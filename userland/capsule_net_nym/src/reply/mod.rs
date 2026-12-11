@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Opening what comes back: a reply arrives on one of the blocks we handed
-//! out, sealed under that block's key.
+//! out, sealed under the key of that block.
 
 mod assembly;
 mod message;

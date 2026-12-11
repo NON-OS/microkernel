@@ -33,7 +33,7 @@ pub fn run() -> ! {
     let mut reporter = super::report::Reporter::default();
     loop {
         let mut sender = 0u32;
-        // Woken for the sender's next tick as well as for a request.
+        // Woken for the next tick of the sender as well as for a request.
         let wait = super::outbound::wait_ms(IDLE_MS);
         let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender);
         // Before the directory tick, which waits for the sessions to empty.
@@ -73,7 +73,7 @@ pub fn run() -> ! {
         // busy loop must not be the reason it is never sent again.
         super::resend_tick::resend_tick();
         // A busy loop must not hold the clock back either: a tick that waits
-        // on a client's request would mark the moment the client was active.
+        // on the request of a client would mark the moment the client was active.
         super::outbound::tick();
         super::report::report_due(&mut reporter);
     }

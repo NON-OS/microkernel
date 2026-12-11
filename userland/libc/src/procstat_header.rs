@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The machine as `MkProcStat` reports it, ahead of the entries. Mirrors
-//! the kernel's procstat_header.rs field for field; appended, never
+//! the kernel procstat_header.rs field for field; appended, never
 //! inserted. Load averages are Q11 fixed point: 2048 reads as 1.00.
 
 #[repr(C)]
@@ -53,7 +53,7 @@ pub struct ProcStatHeader {
     pub apps_off: u32,
 }
 
-/* The boot menu's "Install NONOS" entry started this boot. */
+/* The boot menu "Install NONOS" entry started this boot. */
 pub const BOOT_INSTALL_REQUESTED: u32 = 1;
 /* The boot profile chosen in the menu; Standard sets none. */
 pub const BOOT_PROFILE_HARDENED: u32 = 1 << 1;
@@ -63,6 +63,6 @@ pub const BOOT_PROFILE_RECOVERY: u32 = 1 << 4;
 /* The no-IOMMU posture holds: devices are claimed unconfined and reach all
  * of memory. An older kernel never takes it, so its zero reads true. */
 pub const BOOT_DMA_UNCONFINED: u32 = 1 << 5;
-/// A claim shared its isolation group with another vendor driver's device:
+/// A claim shared its isolation group with the device of another vendor driver:
 /// each keeps its own IOMMU domain; their traffic to each other is unchecked.
 pub const BOOT_GROUPS_SHARED: u32 = 1 << 6;

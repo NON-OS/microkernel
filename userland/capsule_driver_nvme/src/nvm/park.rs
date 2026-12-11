@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What an I/O wait does between rounds of polling its completion ring. It
-//! used to spin a core for a command's whole latency, up to the 30 s a
+//! used to spin a core for the whole latency of a command, up to the 30 s a
 //! stalled DRAM-less drive may take. Now each round of polls (the shared
-//! loop's DEADLINE_CHECK_SPINS) ends in a park on the controller's MSI-X
-//! interrupt, as the xHCI driver's waits do, or, with no vector bound, one
+//! the DEADLINE_CHECK_SPINS of the loop) ends in a park on the controller MSI-X
+//! interrupt, as the waits of the xHCI driver do, or, with no vector bound, one
 //! yield. A command that completes within the round never parks.
 
 use nonos_libc::{mk_irq_wait, mk_yield};

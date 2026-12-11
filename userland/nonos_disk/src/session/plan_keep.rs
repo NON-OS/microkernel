@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The plan for an update: the installed disk's own layout and identifiers
-//! in place of a fresh layout and fresh ones, the boot partition's volume
+//! The plan for an update: the layout of the installed disk and identifiers
+//! in place of a fresh layout and fresh ones, the boot partition volume
 //! laid over the extent it already has, and the new store. Built with no
-//! device access, as an install's plan is, from what `read_installed` read.
+//! device access, as the plan of an install is, from what `read_installed` read.
 
 use super::ids::{Ids, ENTROPY_BYTES};
 use super::plan::Plan;
@@ -28,7 +28,7 @@ use crate::store::StoreImage;
 use crate::writer::WriteError;
 
 impl<'a> Plan<'a> {
-    /// `entropy` seeds the boot partition's FAT volume id alone: the disk
+    /// `entropy` seeds the FAT volume of the boot partition id alone: the disk
     /// and its partitions keep the GUIDs their table gives them, since the
     /// table is not written.
     pub fn keep(

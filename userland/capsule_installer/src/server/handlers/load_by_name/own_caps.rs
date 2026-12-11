@@ -18,7 +18,7 @@
 //! read from the head of `<name>.manifest.bin`. A sender never picks what an
 //! app it starts holds: the load asks for exactly this set, and the kernel
 //! refuses a request beyond it (`from_vfs/load/asked.rs`). Unverified bytes,
-//! which is safe here: the kernel checks the manifest's signature before the
+//! which is safe here: the kernel checks the signature of the manifest before the
 //! spawn, and a request beyond the signed manifest is refused.
 
 /* The head as `security/capsule_manifest/decode/header.rs` reads it. */
@@ -26,8 +26,8 @@ const SCHEMA: u16 = 3;
 const CERT_ID: usize = 32;
 const PAYLOAD_HASH: usize = 32;
 
-/// What a load asks for: the sender's set when it names one, else the
-/// manifest's own. None when the manifest's head cannot be read.
+/// What a load asks for: the set of the sender when it names one, else the
+/// manifest. None when the head of the manifest cannot be read.
 pub(super) fn asked(sent: u64, manifest: &[u8]) -> Option<u64> {
     if sent != 0 {
         return Some(sent);
@@ -35,7 +35,7 @@ pub(super) fn asked(sent: u64, manifest: &[u8]) -> Option<u64> {
     own_caps(manifest)
 }
 
-/// `required | optional` from the manifest's head, or None for one this
+/// `required | optional` from the head of the manifest, or None for one this
 /// schema does not read.
 pub(super) fn own_caps(m: &[u8]) -> Option<u64> {
     let mut at = 0usize;

@@ -1,17 +1,17 @@
 # capsule_acpi_proofs
 
 Host test crate for the pure parts of `userland/capsule_acpi`, mounted by
-`#[path]` from the capsule's own sources so what is tested is what runs.
+`#[path]` from the sources of the capsule so what is tested is what runs.
 
 ## What is under test
 
 - `src/server/policy.rs`: which services each op of the ACPI service
-  (port 4530) answers. The kernel's HELD line admits whole services to the
+  (port 4530) answers. The HELD line of the kernel admits whole services to the
   endpoint; this table narrows each op to the services named for it, and
   answers no one for an op nobody is named for.
 - `src/aei/rate.rs`: how many GPIO-signalled events (GPIO_EVENT, 13) one
   controller may run a second.
-- `src/props/wire*.rs`: the PROPERTIES op's (12) wire, a device's _DSD
+- `src/props/wire*.rs`: the PROPERTIES op (12) wire, a device _DSD
   tree as the driver holding it receives it.
 
 ## What the tests check
@@ -30,7 +30,7 @@ Host test crate for the pure parts of `userland/capsule_acpi`, mounted by
 - A named service that no one runs, or whose owner reads as pid 0,
   admits no one.
 - Senders are threads (as MkIpcRecvFrom reports them): a worker thread
-  of a named service is admitted for that service's ops and only those,
+  of a named service is admitted for that service ops and only those,
   whichever of its threads registered the service (`thread_tests.rs`).
 
 Run with `cargo test --release` from this directory.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a spawned child's stdout goes, and what a write to a full stream
+//! Where the stdout of a spawned child goes, and what a write to a full stream
 //! does (src/process/stdio_route.rs).
 
 #[path = "../../../../src/process/stdio_route.rs"]

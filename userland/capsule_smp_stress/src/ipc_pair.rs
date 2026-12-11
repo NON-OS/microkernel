@@ -23,7 +23,7 @@ use crate::{ipc_reply, stall, workers};
 use nonos_libc::{mk_idle_ms, mk_ipc_recv, mk_ipc_send_to_pid};
 
 pub const PAIRS: usize = 2;
-/// The caller's own `proc.<pid>` inbox, for `mk_ipc_recv`.
+/// The `proc.<pid>` inbox of the caller, for `mk_ipc_recv`.
 pub const OWN_INBOX: u64 = 0;
 
 /// `arg` is pair * 2 + side.

@@ -17,10 +17,10 @@
 //! The shell behind the sealed session: the shared NONOS shell behind a
 //! terminal (`nonos_shell::term`), the same line editor and command language
 //! the terminal runs, as the admitted login, which `whoami` prints. The
-//! client's terminal is in raw mode, so every key arrives here; the editor
+//! the terminal of the client is in raw mode, so every key arrives here; the editor
 //! echoes and draws them, and `WINDOW` frames size it. Each command is
 //! recorded with `command` before its output, as nsh/1 requires; the record
-//! goes to the client at the session's end, and nsh.front keeps no copy,
+//! goes to the client at the end of the session, and nsh.front keeps no copy,
 //! since it holds no filesystem capability. An escalation is refused, since
 //! no second session launcher exists in the guest yet.
 
@@ -36,7 +36,7 @@ use nsh_wire::Signal;
 
 const BANNER: &[u8] = b"nsh: NONOS attested shell (development); help lists the commands\r\n";
 
-/// One shell for one session, fed the session's terminal events.
+/// One shell for one session, fed the terminal events of the session.
 pub struct Shell {
     term: TermShell,
 }
@@ -79,7 +79,7 @@ impl Shell {
         send(s, steps);
     }
 
-    /// Let time pass: a lone Escape key, and the terminal's answer to the
+    /// Let time pass: a lone Escape key, and the answer of the terminal to the
     /// encoding probe when it never comes.
     pub fn tick(&mut self, s: &mut Host) {
         let mut steps = Vec::new();
@@ -88,7 +88,7 @@ impl Shell {
     }
 }
 
-/// Hand the shell's steps to the server in order.
+/// Hand the steps of the shell to the server in order.
 fn send(s: &mut Host, steps: Vec<Step>) {
     let mut rand = rng::fill;
     for step in steps {

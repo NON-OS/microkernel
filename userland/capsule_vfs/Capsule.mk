@@ -1,6 +1,6 @@
 # vfs: userland service capsule. CAP_VFS (FileSystem) is the caller-facing
 # gate, which the capsule checks itself with MkCapCheck, not the
-# capsule's bit. The capsule needs IPC for `mk_ipc_*`, Memory for the
+# the bit of capsule. The capsule needs IPC for `mk_ipc_*`, Memory for the
 # heap, and StoreWrite for its reads and writes of the capsule store.
 
 CAPSULE_SLUG             := vfs
@@ -25,7 +25,7 @@ CAPSULE_REQUIRED_CAPS    := 0x04000018
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/fs/vfs_capsule
 
-# No audio ships in the image: Music's library is the person's own, in
+# No audio ships in the image: The library of Music is the person, in
 # /home/nonos/music. Only the audio smoketest seeds /audio with its test tone,
 # through its command-line vfs_CARGO_FEATURES=seed-audio-store.
 
@@ -36,9 +36,9 @@ CAPSULE_KERNEL_MIRROR    := src/fs/vfs_capsule
 # in particular formed the root -> vfs -> trailer -> root cycle that make was
 # dropping with a warning on every build.
 
-# A development image seeds the recon probe's lab under /home/nonos/recon and
+# A development image seeds the lab of the recon probe under /home/nonos/recon and
 # its trust root at /etc/nonos-recon/allowed_signers (testassets/recon-lab):
-# the scope names only the QEMU host's lab server, and a release never builds
+# the scope names the lab server of only the QEMU host, and a release never builds
 # this feature.
 CAPSULE_DEV_CARGO_FEATURES := seed-recon-lab
 

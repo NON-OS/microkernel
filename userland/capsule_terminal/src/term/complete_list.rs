@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where Tab's candidates are shown and how they are laid out.
+//! Where the candidates of Tab are shown and how they are laid out.
 //!
-//! They used to be printed as one line into the last command's output, again
+//! They used to be printed as one line into the output of the last command, again
 //! on every Tab. Now they are a list beside the prompt that the next key takes
 //! away: columns as wide as the longest name, filled down then across, cut to
 //! a few rows with a count of the rest. Nothing goes into the scrollback.
@@ -45,12 +45,12 @@ pub fn grid(widths: &[usize], room: usize) -> Grid {
     Grid { width, cols, rows, shown }
 }
 
-/// Name `i`'s cell, filled down then across: (column, row).
+/// Name `i` cell, filled down then across: (column, row).
 pub fn cell(g: &Grid, i: usize) -> (usize, usize) {
     (i / g.rows.max(1), i % g.rows.max(1))
 }
 
-/// What a candidate shows: a path's last part, a trailing `/` kept, so
+/// What a candidate shows: the last part of a path, a trailing `/` kept, so
 /// `/home/nonos/workspace/` reads `workspace/`.
 pub fn label(path: &[u8]) -> &[u8] {
     let body = path.strip_suffix(b"/").unwrap_or(path);
@@ -60,7 +60,7 @@ pub fn label(path: &[u8]) -> &[u8] {
     }
 }
 
-/// The list's top: under the prompt row when it fits above `floor`, or else
+/// The list top: under the prompt row when it fits above `floor`, or else
 /// over the body just above the prompt, never above `ceiling`.
 pub fn top(prompt_y: u32, row_h: u32, lines: u32, ceiling: u32, floor: u32) -> u32 {
     let h = lines * row_h;

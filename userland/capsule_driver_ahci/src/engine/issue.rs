@@ -23,17 +23,17 @@ use crate::constants::regs::{PORT_CI, PORT_IS, PORT_SACT, PORT_TFD};
 use crate::error::{AhciError, AhciResult};
 use crate::regs::Regs;
 
-/// Issue the command built in slot 0 and wait for it, all inside the port's
+/// Issue the command built in slot 0 and wait for it, all inside the port
 /// command budget, so the reply reaches the kernel before it stops waiting
 /// (`budget::REQUEST_MS`). A port not ready for it is given no command
 /// (`prepare`). A command that fails leaves PxTFD in `last_tfd`, and the
 /// port is recovered by how it failed (`Cause::of`): an error the drive
 /// ended it with, or a drive that may still be running it, whose failure
-/// is the HBA's (`HbaFailed`). A port the recovery finds wedged is marked
+/// is the HBA (`HbaFailed`). A port the recovery finds wedged is marked
 /// so.
 pub(super) fn run(port: &mut Port, regs: Regs) -> AhciResult<()> {
     let base = port.base;
-    // SAFETY: the port's register block lies inside the mapped ABAR.
+    // SAFETY: the register block of the port lies inside the mapped ABAR.
     let read = |off: u32| unsafe { regs.r32(base + off) };
     let deadline = Deadline::after_ms(port.command_ms);
     if let Err(e) = super::prepare::prepare(port, regs) {
@@ -49,12 +49,12 @@ pub(super) fn run(port: &mut Port, regs: Regs) -> AhciResult<()> {
     let Err(e) = wait_done(read, || deadline.expired()) else {
         return Ok(());
     };
-    // The disk's own status and error, and how the command left the port,
+    // The status of the disk and error, and how the command left the port,
     // read before recovery clears them.
     port.last_tfd = read(PORT_TFD);
     let cause = Cause::of(e, read(PORT_IS), read(PORT_CI), read(PORT_SACT));
     let recovered = super::recover::recover(port, regs, cause);
-    // Only a command the drive failed is the disk's error: one the HBA
+    // Only a command the drive failed is the error of the disk: one the HBA
     // failed, or the link changed under, is not, whatever PxTFD holds.
     let abandoned = e == AhciError::CommandFailed && cause == Cause::Abandoned;
     failed(port, if abandoned { AhciError::HbaFailed } else { e }, recovered)

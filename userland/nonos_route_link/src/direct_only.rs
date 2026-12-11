@@ -27,7 +27,7 @@ use nonos_policy_proto::route;
 
 /*
  * Why a direct-only contact must not be made under `default`, the policy
- * store's answer (None when it could not be asked), or None when Direct is
+ * store answer (None when it could not be asked), or None when Direct is
  * the choice and it may.
  */
 pub fn direct_refused(default: Option<u8>) -> Option<&'static str> {

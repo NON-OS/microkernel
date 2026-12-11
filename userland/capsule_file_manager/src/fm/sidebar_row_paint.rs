@@ -31,9 +31,9 @@ use super::target_at::look;
 const LABEL_PX: f32 = 18.0;
 const PILL_INSET: u32 = 4;
 
-/// One navigation row: a `NavItem` body, which draws the active row's accent
+/// One navigation row: a `NavItem` body, which draws the active row accent
 /// and the hover and press of the rest. The icon set the rail wears is the
-/// manager's own, so the glyph and the label after it are drawn here, in the
+/// manager, so the glyph and the label after it are drawn here, in the
 /// ink the body chose for them.
 pub fn nav_row(state: &State, fb: &mut PaintBuffer, index: usize, row: &SideRow) {
     let hit = match row.hit.as_ref() {

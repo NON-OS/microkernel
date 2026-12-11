@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! libc reads every field the kernel writes, and refuses a record whose fixed
-//! bytes are not the kernel's.
+//! bytes are not those of the kernel.
 
 use nonos_attest_path::Kind;
 

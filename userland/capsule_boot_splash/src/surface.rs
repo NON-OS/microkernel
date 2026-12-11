@@ -53,7 +53,7 @@ pub(crate) fn setup(w: u32, h: u32, stride: u32) -> Option<(u64, u64)> {
     Some((base_va, handle as u64))
 }
 
-/// The compositor's pid, 0 when it is gone: the splash is shared with it
+/// The pid of the compositor, 0 when it is gone: the splash is shared with it
 /// alone, read-only.
 fn compositor_pid() -> u32 {
     let name = b"compositor";

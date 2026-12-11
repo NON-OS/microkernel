@@ -14,22 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The TPM's owner and lockout authorisations (`MkTpmOwner`, interim, until
-//! the TPM service exists). STATE reports them; SEAL, which only the kernel's
+//! The TPM owner and lockout authorisations (`MkTpmOwner`, interim, until
+//! the TPM service exists). STATE reports them; SEAL, which only the kernel
 //! own disk installers on a live boot may call, sets both to values nobody
 //! keeps, once, after the person said yes.
 
 use crate::syscall::{call_raw, N_MK_TPM_OWNER};
 
 /// The consent flag SEAL requires: pass it only from the answer to the
-/// installer's question. Any other value is refused with EINVAL.
+/// installer question. Any other value is refused with EINVAL.
 pub const TPM_OWNER_CONSENT: u64 = 0x4E4F_4E4F_5345_414C;
 
 /// STATE bits: the owner authorisation is set.
 pub const TPM_OWNER_AUTH_SET: u64 = 1 << 0;
 /// STATE bits: the lockout authorisation is set.
 pub const TPM_LOCKOUT_AUTH_SET: u64 = 1 << 1;
-/// STATE bits: the rollback floor pair exists and is the loader's.
+/// STATE bits: the rollback floor pair exists and is that of the loader.
 pub const TPM_FLOOR_PAIR_OURS: u64 = 1 << 2;
 
 /// The STATE word, or a negative errno.

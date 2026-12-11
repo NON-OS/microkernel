@@ -17,7 +17,7 @@
 use crate::state::Entry;
 use crate::tcp::{window, FLAG_ACK, FLAG_PSH, MSS};
 
-/// The peer's MSS once its SYN has been read; ours before that.
+/// The MSS of the peer once its SYN has been read; ours before that.
 fn segment_max(e: &Entry) -> usize {
     match e.tcb.send.mss {
         0 => MSS,

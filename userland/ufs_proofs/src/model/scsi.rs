@@ -17,7 +17,7 @@
 //! SCSI commands: REPORT LUNS on the well-known LU, the rest on a logical
 //! unit, each answered GOOD or CHECK CONDITION with its sense. A data
 //! buffer whose size is not what the command moves, or a UTRD direction
-//! that is not the UPIU's R or W flag, is refused, so a driver that hands
+//! that is not the UPIU R or W flag, is refused, so a driver that hands
 //! the host the wrong PRDT or direction is caught.
 
 use super::mem::{be32, write};

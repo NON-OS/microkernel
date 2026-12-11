@@ -17,12 +17,12 @@
 //! How many bytes one send takes from the guest.
 
 /// What one send takes from the guest at most: the default receive buffer
-/// of a stream's peer, so a single call can fill it.
+/// of the peer of a stream, so a single call can fill it.
 const STREAM_CAP: usize = 128 << 10;
 /// One byte past the largest datagram, so a larger one is seen and refused.
 const GRAM_CAP: usize = 65508;
 
-/// The most one send on a family socket gathers: a stream peer's default
+/// The most one send on a family socket gathers: a stream peer default
 /// queue, or one byte past the largest datagram. A stream outside the
 /// family takes what its own queue holds (xfer/outbound.rs).
 pub fn cap(stream: bool) -> usize {

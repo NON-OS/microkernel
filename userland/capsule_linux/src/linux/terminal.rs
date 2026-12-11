@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A program the terminal's `linux` command names.
+//! A program the terminal `linux` command names.
 //!
 //! The terminal starts this capsule with `linux <program> [args...]` and
 //! shows what it prints. The program is a path in the Linux tree, or a bare
 //! name looked for along the PATH a guest starts with. A name that is a link,
-//! as busybox's applets are, runs what it links to with the link's name as
+//! as the applets of busybox are, runs what it links to with the name of the link as
 //! argv[0], which is how a multi-call program tells which one it is. Like
 //! every program here, it must carry a proof that verifies.
 
@@ -33,7 +33,7 @@ use super::launch::Launch;
 /// 0 not yet looked, 1 not started by the terminal, 2 started by it.
 static STARTED: AtomicU8 = AtomicU8::new(0);
 
-/// True when the terminal's `linux` command started this capsule.
+/// True when the terminal `linux` command started this capsule.
 pub(super) fn started() -> bool {
     match STARTED.load(Ordering::Relaxed) {
         0 => {
@@ -62,7 +62,7 @@ pub(super) fn requested(max_image: u32) -> Option<Option<Launch>> {
     Some(super::terminal_launch::launch(program, args, max_image))
 }
 
-/// This capsule's arguments, NUL-separated, in a buffer the kernel sized.
+/// The arguments of this capsule, NUL-separated, in a buffer the kernel sized.
 fn args() -> Option<Vec<u8>> {
     let n = usize::try_from(mk_args(core::ptr::null_mut(), 0)).ok()?;
     let mut buf = alloc::vec![0u8; n];

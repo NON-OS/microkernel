@@ -24,7 +24,7 @@ use crate::requests::area::Area;
 use crate::requests::place::Placed;
 use crate::requests::pointer::Cursor;
 
-/// The test's own cut: the part of `[x, x + w)` by `[y, y + h)` on the
+/// The cut of the test: the part of `[x, x + w)` by `[y, y + h)` on the
 /// canvas, held in u64 so no sum can wrap.
 fn cut(a: [u32; 4], canvas: (u32, u32)) -> Option<[u32; 4]> {
     let [x, y, w, h] = a.map(u64::from);

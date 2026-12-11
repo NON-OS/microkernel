@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.core's listener step on a real smoltcp stack: clients connect to a
+//! the listener step of net.core on a real smoltcp stack: clients connect to a
 //! port net.core listens on, the stack is polled as the serve loop polls it
 //! and the step runs after each poll, as iface/poll.rs runs it.
 
@@ -201,7 +201,7 @@ fn a_backlog_of_half_open_syns_gives_way_to_a_client_that_finishes() {
     assert_eq!(host.state(a), State::Established);
     let child = host.accept().expect("the half-open one gave way");
     assert_eq!(host.remote_port(child), Some(40000));
-    // The silent peer's SYN is sent again and taken again; it still keeps
+    // The SYN of the silent peer is sent again and taken again; it still keeps
     // no client that finishes out.
     host.run(Duration::from_secs(2));
     let b = host.client(40002);

@@ -18,7 +18,7 @@
  * The bytes a PUNCH_HOLE with KEEP_SIZE zeroes. Pure, so the host proofs
  * hold it.
  *
- * Only the file's own bytes are zeroed, and the file is the family's copy
+ * Only the bytes of the file are zeroed, and the file is the family copy
  * as it is held when the hole is punched, never a length the descriptor
  * remembers: that can be the length of a name since unlinked or renamed,
  * and zeroes sized from it were one allocation of whatever size the guest

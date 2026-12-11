@@ -1,5 +1,5 @@
 //! The answers to `reads::calls`, read into what a quote needs, with every
-//! pinned fact checked on the way: each pair's token order, and NOX's
+//! pinned fact checked on the way: the token order of each pair, and NOX
 //! implementation, pause and blacklist.
 
 use super::quote::NoxState;
@@ -12,9 +12,9 @@ use crate::evm::reply::Answer;
 /// The market as one server saw it.
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub(super) struct Market {
-    /// Each hop's reserves, in then out.
+    /// The reserves of each hop, in then out.
     pub reserves: Vec<(u128, u128)>,
-    /// The input token's balance and the router's allowance over it.
+    /// The input token balance and the allowance of the router over it.
     pub held_in: Option<(u128, u128)>,
     pub nox: Option<NoxState>,
 }
@@ -30,7 +30,7 @@ fn at(a: &[Answer], i: usize) -> Result<&Answer, NetError> {
     a.get(i).ok_or(NetError::ReplyShape)
 }
 
-/// The low 128 bits of the `k`th word of a call's return data.
+/// The low 128 bits of the `k`th word of the return data of a call.
 pub(super) fn word(data: &[u8], k: usize) -> Result<u128, NetError> {
     let w = data.chunks_exact(32).nth(k).and_then(|w| w.get(16..)).ok_or(NetError::ReplyShape)?;
     Ok(u128::from_be_bytes(w.try_into().map_err(|_| NetError::ReplyShape)?))

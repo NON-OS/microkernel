@@ -16,7 +16,7 @@
 
 //! The message a SOCKS5 connection carries through the mixnet to a network
 //! requester, the exit that makes the real TCP connection and returns data
-//! through single-use reply blocks. This is Nym's `Socks5Request` and
+//! through single-use reply blocks. This is Nym `Socks5Request` and
 //! `Socks5Response` wire format, protocol version 3, reimplemented so a live
 //! exit reads our traffic:
 //!

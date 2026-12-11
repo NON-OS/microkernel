@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* rmdir, and a directory removed by unlinkat's AT_REMOVEDIR. */
+/* rmdir, and a directory removed by the AT_REMOVEDIR of unlinkat. */
 
 use super::super::super::at::resolve_at;
 use super::super::super::meta::look;

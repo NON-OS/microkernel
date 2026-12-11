@@ -40,7 +40,7 @@ pub enum LaunchOutcome {
 
 // Clicking a dock app asks the kernel to spawn another attested instance.
 // The kernel queues the request and init performs the spawn in its own
-// context, because doing it inline in this shell's syscall corrupted the
+// context, because doing it inline in this shell syscall corrupted the
 // caller. A click with a free instance slot returns ok and a new window
 // appears a tick later; when every declared slot is live the kernel returns
 // an error and we focus the running instance instead, so a click is never a
@@ -52,7 +52,7 @@ pub fn request(app: &LauncherApp) -> LaunchOutcome {
 /// Launch, or focus if already running, whatever capsule owns `service`. Used
 /// by both the dock (a desktop app) and the Launchpad (an installed tool).
 pub fn request_service(service: &[u8]) -> LaunchOutcome {
-    // The app's boot process takes its first window (state/taskbar/first_open.rs).
+    // The boot process of the app takes its first window (state/taskbar/first_open.rs).
     if first_open(lookup_pid(service), focus_pid) == FirstOpen::Woken {
         return LaunchOutcome::Queued;
     }

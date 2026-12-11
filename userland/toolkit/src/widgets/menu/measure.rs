@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A menu's size, and the measures its rows share.
+//! A menu size, and the measures its rows share.
 
 use super::{Item, Menu};
 use crate::design::scale::scale;
@@ -23,8 +23,8 @@ use crate::design::text_role::TextRole;
 use crate::widgets::text;
 
 impl Menu<'_> {
-    /// Across: `SPACE.xs` and `SPACE.md` each side, the tick's room when any
-    /// item has one, the tag column's room when any item has a tag, the
+    /// Across: `SPACE.xs` and `SPACE.md` each side, the room of the tick when any
+    /// item has one, the room of the tag column when any item has a tag, the
     /// widest label with its indent and, when any item has a shortcut,
     /// `SPACE.xl` and the widest shortcut, capped at `MENU_MAX_W`, or the
     /// width set with `.width`. Down: `SPACE.xs` above and below the rows,
@@ -53,7 +53,7 @@ impl Menu<'_> {
         scale().hair().saturating_mul(2)
     }
 
-    /// How tall `item`'s row is: `SPACE.sm` for a separator, else `MENU_ROW_H`.
+    /// How tall the row of `item` is: `SPACE.sm` for a separator, else `MENU_ROW_H`.
     pub(super) fn row_h(item: &Item) -> u32 {
         scale().px(if item.separator { u32::from(SPACE.sm) } else { MENU_ROW_H })
     }
@@ -82,7 +82,7 @@ impl Menu<'_> {
         rows.map(|it| text::width(it.tag, Self::px())).max().unwrap_or(0)
     }
 
-    /// The widest label, with its item's indent, and the widest shortcut,
+    /// The widest label, with the indent of its item, and the widest shortcut,
     /// over the items that are not separators.
     pub(super) fn widest(&self) -> (u32, u32) {
         let rows = self.items.iter().filter(|it| !it.separator);
@@ -91,7 +91,7 @@ impl Menu<'_> {
         rows.fold((0, 0), |(l, k), it| (l.max(label(it)), k.max(w(it.shortcut))))
     }
 
-    /// How far `item`'s tag and label sit in: `SPACE.sm` after `.indent()`,
+    /// How far `item` tag and label sit in: `SPACE.sm` after `.indent()`,
     /// else none.
     pub(super) fn indent(item: &Item) -> u32 {
         if item.indent {

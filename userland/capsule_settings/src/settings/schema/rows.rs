@@ -42,7 +42,7 @@ pub enum Live {
 /// A row that asks another part of the system to do something.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Action {
-    /// The shell's prompt that chooses or changes the lock screen's
+    /// The shell prompt that chooses or changes the lock screen
     /// passphrase, in its trusted band: Settings never sees the passphrase.
     LockPassphrase,
 }

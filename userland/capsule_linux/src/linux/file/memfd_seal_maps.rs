@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* What a memfd's seals refuse, and when the family lets them go. */
+/* What the seals of a memfd refuse, and when the family lets them go. */
 
 use crate::linux::abi::errno;
 use crate::linux::guest::{Guest, Kind};
@@ -43,7 +43,7 @@ pub fn write_sealed(guest: &Guest, fd: u64) -> bool {
 
 /*
  * write and writev on a memfd. A sealed one is EPERM; this personality
- * keeps a memfd's bytes only in its mapping, so any other is EBADF.
+ * keeps a memfd bytes only in its mapping, so any other is EBADF.
  */
 pub fn memfd_write(guest: &Guest, fd: u64) -> u64 {
     match write_sealed(guest, fd) {

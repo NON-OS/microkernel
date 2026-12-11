@@ -16,11 +16,11 @@
 
 /* The names each /proc directory holds. */
 
-/* Linux's system-wide files that NONOS declares. */
+/* Linux system-wide files that NONOS declares. */
 pub const SYSTEM: [&[u8]; 7] =
     [b"cpuinfo", b"filesystems", b"loadavg", b"meminfo", b"stat", b"uptime", b"version"];
 
-/* Each process's files; `mem` is listed, as on Linux, and refused at open. */
+/* The files of each process; `mem` is listed, as on Linux, and refused at open. */
 pub const FILES: [&[u8]; 12] = [
     b"cgroup",
     b"cmdline",

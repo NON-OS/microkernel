@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One entry of a list row, painted by its list's own painter, with the
+//! One entry of a list row, painted by the painter of its list, with the
 //! hairline under it.
 
 use nonos_app_skeleton::PaintBuffer;

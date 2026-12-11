@@ -25,7 +25,7 @@ same way.
 - the answer to a frame neither request family takes (`serve_refuse_tests`);
 - every DMA region within 32-bit reach and the rings set before the engines
   run (`dma_tests`), and a card that left the bus (`linkport_tests::gone`);
-- power save: the host's Link Control, the chip's L1 enables, the watch, the
+- power save: the Link Control of the host, the L1 enables of the chip, the watch, the
   firmware commands and reserved pages, on the link and the serving radio
   (`ps_tests`, `serve::busy_tests`, `serve::sleep_tests`);
 - the signal read from the PHY status, and the hunt and the scan list ranked
@@ -49,5 +49,5 @@ No hardware log for this driver is committed.
 cd userland/rtl8821ce_proofs && cargo test --release
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

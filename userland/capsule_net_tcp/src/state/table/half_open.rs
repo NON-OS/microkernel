@@ -15,15 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Connections a SYN opened and the peer has not finished. Each one's entry
- * counts against the listener owner's connections, and every application's
+ * Connections a SYN opened and the peer has not finished. Each its entry
+ * counts against the connections of the listener owner, and every application
  * sockets reach net.tcp through net.sockets as one owner, so half-open
  * entries that never ended let a handful of forged SYNs refuse every
  * connection on the machine, outgoing ones included. A listener therefore
  * holds at most HALF_OPEN_MAX of them, a SYN past that takes the place of
  * the oldest, and each ends HALF_OPEN_MS after its SYN unless the peer
  * finished it. A peer that answers within the window still gets in under a
- * flood, and forged SYNs only ever hold this listener's few places.
+ * flood, and forged SYNs only ever hold the few places of this listener.
  */
 
 use super::types::Table;

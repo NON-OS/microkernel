@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* An attribute's value or the list, given back as Linux gives it. */
+/* An attribute value or the list, given back as Linux gives it. */
 
 use alloc::vec::Vec;
 

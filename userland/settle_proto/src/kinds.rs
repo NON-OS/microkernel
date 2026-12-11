@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! INTENT's kinds, numbered from 1. Each names the contract that
+//! The kinds of INTENT, numbered from 1. Each names the contract that
 //! is its `to` and the calls whose selector belongs to it. Each selector is
 //! pinned by a test against its signature. 17, 18 and 19 are one call,
 //! withdrawCredit(address), on Settlement, the Escrow and the Bond (v1.4.6).
-//! 20 is the Shield pool's claim(assetId, to) (v1.4.17).
+//! 20 is the Shield pool claim(assetId, to) (v1.4.17).
 
 use nonos_nox_config::Contract;
 
@@ -36,8 +36,8 @@ const fn k(id: u8, contract: Contract, calls: &'static [(&'static str, u32)]) ->
     Kind { id, contract, calls }
 }
 
-/// A signature's "T" is OrderTerms' tuple, and its "V" is
-/// Voucher's tuple, so each table line stays one line.
+/// A signature "T" is OrderTerms' tuple, and its "V" is
+/// The tuple of Voucher, so each table line stays one line.
 pub const ORDER_TERMS_TUPLE: &str = "(bytes32,bytes32,bytes32,address,address,uint256,uint64,\
 uint64,bytes32,uint64,bytes32,bytes32,bytes32,bytes32)";
 pub const VOUCHER_TUPLE: &str =

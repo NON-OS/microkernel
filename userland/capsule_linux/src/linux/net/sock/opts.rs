@@ -33,7 +33,7 @@ pub struct Opts {
     pub keepidle: u32,
     pub keepintvl: u32,
     pub keepcnt: u32,
-    /// SO_LINGER's l_onoff and l_linger.
+    /// SO_LINGER l_onoff and l_linger.
     pub linger: (u32, u32),
     /// SO_RCVTIMEO and SO_SNDTIMEO as the guest wrote them, seconds and
     /// microseconds, so they read back exactly.

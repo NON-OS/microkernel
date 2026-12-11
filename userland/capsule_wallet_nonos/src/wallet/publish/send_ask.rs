@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The settle request a publisher transaction's step needs (send_drive.rs):
- * INTENT for the quote with the wallet's own calldata, GAS for the balance
+ * The settle request the step needs of a publisher transaction (send_drive.rs):
+ * INTENT for the quote with the calldata of the wallet, GAS for the balance
  * and, once Sign is pressed, a broadcast is unsure or the ledger says the
  * send was dropped, for the pending nonce; BROADCAST of what the keyring
- * signed; READ of the call's own view until it lands, while it may.
- * With none under way, the next of the screen's views (views_poll.rs).
+ * signed; READ of the view of the call until it lands, while it may.
+ * With none under way, the next of the views of the screen (views_poll.rs).
  */
 
 use alloc::vec::Vec;

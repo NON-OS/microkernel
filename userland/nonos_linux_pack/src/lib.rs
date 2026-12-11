@@ -16,7 +16,7 @@
 
 //! A Linux package as one read-only store object, its pack
 //! (the package-pack design): one store name per package, however
-//! many files it holds. `Pack::parse` holds untrusted bytes to the format's
+//! many files it holds. `Pack::parse` holds untrusted bytes to the format
 //! bounds and refuses the whole pack on any fault; `build` writes the one
 //! form the parser accepts.
 

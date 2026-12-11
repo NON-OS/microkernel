@@ -1,22 +1,22 @@
 # capsule_lab_probe
 
-`lab.probe` is a lab build's check of `net.raw`. At boot it opens one raw
+`lab.probe` is a lab build check of `net.raw`. At boot it opens one raw
 socket through `net.raw`, sends a TCP SYN to ports 9000, 9001, 9002, 9003 and
-22 on the lab's host, reads back what the lab card hears for 3 s, prints the
+22 on the host of the lab, reads back what the lab card hears for 3 s, prints the
 result on the serial line and exits. It serves nothing on its port.
 
-The lab's host is the first lab network's address plus 2, where QEMU's user
-network puts its host. The lab (the lab card's own address and its networks)
-comes as the probe's two spawn arguments, the same ones `net.raw` gets
+The host of the lab is the first lab network address plus 2, where QEMU user
+network puts its host. The lab (the address of the lab card and its networks)
+comes as the two spawn arguments of the probe, the same ones `net.raw` gets
 (`src/userspace/capsule_lab_probe/lab_args.rs`); the probe reads them with
-`net.raw`'s own parser (`#[path]` to `capsule_net_raw/src/lab/mod.rs`).
+`net.raw` parser (`#[path]` to `capsule_net_raw/src/lab/mod.rs`).
 
 ## What it reports
 
 Each line starts with `[LAB-PROBE]`:
 
 - `<host> open [..] closed [..]`: ports that answered SYN-ACK and ports that
-  answered RST to the probe's source port, 40000.
+  answered RST to the source port of the probe, 40000.
 - `captured N frames, M with an end outside the lab`: every frame read back,
   and how many IPv4 frames had a source or destination outside every lab
   network.
@@ -55,6 +55,6 @@ after `net.raw` (`src/userspace/init/spawn_plan/network/spawn_raw.rs`). Service
 
 `userland/net_raw_proofs` mounts `src/scan/mod.rs` (the SYN it builds and how a
 captured frame is read: open, closed, outside the lab, or other) and tests it
-on the host, including that each SYN passes `net.raw`'s admission. The rest of
+on the host, including that each SYN passes `net.raw` admission. The rest of
 the probe runs only in a booted lab image. It checks only what the lab card
 heard while it listened; it does not show that nothing else left the machine.

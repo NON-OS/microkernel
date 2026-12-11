@@ -59,7 +59,7 @@ fn sane_ttl(raw: u32) -> u32 {
     }
 }
 
-/// The address an A or AAAA record carries, if its data has that type's size.
+/// The address an A or AAAA record carries, if its data has the size of that type.
 pub(super) fn answer_from(rtype: u16, ttl: u32, rdata: &[u8]) -> Option<Answer> {
     let answer = Answer { rtype, ttl, ipv4: ipv4_from(rtype, rdata), ipv6: ipv6_from(rtype, rdata) };
     let whole = match answer.rtype {

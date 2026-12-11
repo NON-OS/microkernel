@@ -16,10 +16,10 @@
 
 use crate::syscall::{call_raw, N_MK_PROC_SPAWN};
 
-/// `MkProcSpawn`'s request: a signed program's four files, the capabilities
+/// `MkProcSpawn` request: the four files of a signed program, the capabilities
 /// asked for the child, and its start blob, NUL-separated words the child
-/// reads back with `MkArgs`. The child is always the caller's own, and its
-/// capabilities must fit inside the caller's. `reserved` must be zero.
+/// reads back with `MkArgs`. The child is always the caller, and its
+/// capabilities must fit inside those of the caller. `reserved` must be zero.
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub struct ProcSpawnRequest {
@@ -37,9 +37,9 @@ pub struct ProcSpawnRequest {
     pub reserved: u32,
 }
 
-/// The child's pid, or a negative errno: EPERM past the caller's
+/// The child pid, or a negative errno: EPERM past the caller
 /// capabilities, EBUSY with every declared endpoint pair live, EAGAIN at the
-/// caller's child limit, EACCES when a signature or the trailer refuses it.
+/// caller child limit, EACCES when a signature or the trailer refuses it.
 pub extern "C" fn mk_proc_spawn(req: *const ProcSpawnRequest) -> i64 {
     call_raw(N_MK_PROC_SPAWN, [req as u64, 0, 0, 0, 0, 0])
 }

@@ -17,7 +17,7 @@
 //! An address request: on a root port, sent to the controller that owns
 //! it with the port renumbered both ways, the slot bound there if it is
 //! addressed; on a virtual port, a claim on the parked child, answered
-//! here as an address would be, with the claimant's own slot.
+//! here as an address would be, with the slot of the claimant.
 
 use super::front::{Bind, Front};
 use super::hc::Hc;

@@ -2,9 +2,9 @@
 
 //! TX power for a channel: `__rtw8852bx_set_txpwr` (Linux v6.12 rtw89
 //! `rtw8852b_common.c`) under the world-wide regulation, whose register
-//! images `tables/gen_txpwr.py` computes from rtw89's tables (by rate,
+//! images `tables/gen_txpwr.py` computes from the tables of rtw89 (by rate,
 //! rate offsets, limits, RU limits); the TX shape for RTW89_WW is flat on
-//! both CCK and OFDM. The BB's power reference is `txpwr_ref`'s.
+//! both CCK and OFDM. The power reference of the BB is `txpwr_ref`.
 
 use super::bb::Bb;
 use crate::chan::Chan;
@@ -16,7 +16,7 @@ pub const CH_WORDS: usize = 32;
 const R_AX_PWR_RATE_OFST_CTRL: u32 = 0xd204;
 const R_AX_PWR_BY_RATE: u32 = 0xd2c0;
 const R_AX_PWR_LMT: u32 = 0xd2ec;
-/// `param_flat` of `rtw8852bx_bb_set_tx_shape_dfir`, then channel 14's.
+/// `param_flat` of `rtw8852bx_bb_set_tx_shape_dfir`, then channel those of 14.
 const DFIR: [[u32; 8]; 2] = [
     [
         0x023d23ff, 0x0029b354, 0x000fc1c8, 0x00fdb053, 0x00f86f9a, 0x06faef92, 0x00fe5fcc,

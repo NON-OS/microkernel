@@ -1,6 +1,6 @@
 # Proving
 
-A spend, proved on the device, and what the prover trusts and returns. What is checked and what is not is in [20-security-status.md](../../../docs/20-security-status.md).
+A spend, proved on the device, and what the prover trusts and returns. What is checked and what is not is in 20-security-status.md.
 
 ## What this owns
 
@@ -38,7 +38,7 @@ FRI, 32-byte digests, the 37-limb statement): `nox_prover` for the proof and its
 `stark_proofs` for the circuit and the rank check, `nonos-stark` for the field and FRI. This module
 re-derives none of the soundness argument. The four pinned 37-limb vectors prove byte for byte with
 this build (`core/tests/prod_vectors.rs`), and the production verifier on Sepolia accepts their
-single-call layout, as [20-security-status.md](../../../docs/20-security-status.md) records.
+single-call layout, as 20-security-status.md records.
 
 Where the time goes is measured by `core/tests/profile_prod.rs`, phase by phase: on 4 virtual
 cores, 67.7 s from the periodic cache, of which FRI is 56%, the region commit 17% and the products

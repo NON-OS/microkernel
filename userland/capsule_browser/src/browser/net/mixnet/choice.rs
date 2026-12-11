@@ -16,7 +16,7 @@
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
-/// Which network the reader's requests leave through.
+/// Which network the requests of the reader leave through.
 ///
 /// Nym is the default: a browser that has an anonymous route available and
 /// takes the direct one without being asked publishes the address the route

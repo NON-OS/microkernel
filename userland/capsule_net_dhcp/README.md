@@ -61,7 +61,7 @@ requests carry the 20-byte header shared by the stack capsules, magic
 | `OP_LEASE_RELEASE` | 4 | `app.settings` | give the lease back |
 | `OP_LEASE_RENEW` | 5 | `app.settings` | REQUEST the bound address again |
 
-request, renew and release change the machine's address, so only the Settings
+request, renew and release change the address of the machine, so only the Settings
 app may send them; any other sender gets `E_PERM` (8). `LEASE_ADMINS` and
 `may_change_lease` in `src/server/lease_admin.rs` hold the rule.
 
@@ -81,7 +81,7 @@ from the verified manifest at spawn and the capsule cannot widen it.
 
 the lease (address, prefix, gateway, DNS server, lease time, server identifier)
 lives in memory (`src/state/lease.rs`). nothing is written to storage and no
-secret is held. a DISCOVER broadcast carries the card's MAC on the wire, as the
+secret is held. a DISCOVER broadcast carries the MAC of the card on the wire, as the
 protocol requires.
 
 ## Runtime lifecycle
@@ -120,7 +120,7 @@ on its own endpoint, the 20-byte v1 envelope: `u32` magic (`0x4E444843`), `u16`
 version (1), `u16` op, `u16` flags (errno on a response), `u16` reserved, `u32`
 request_id, `u32` payload_len, then the lease payload. on the link it builds and
 reads standard DHCPv4 over UDP over IPv4 over ethernet (`src/dhcp`, `src/frame`)
-and moves those frames through `net.l2`'s "NL2\0" envelope with `MkIpcCall`.
+and moves those frames through `net.l2` "NL2\0" envelope with `MkIpcCall`.
 
 ## State ownership
 
@@ -154,7 +154,7 @@ real `net.l2` and `net.ip`.
 
 - [ ] `CAPSULE_REQUIRED_CAPS` unchanged at `0x0003c`, optional Debug `0x100`,
       kernel mirror requests the same four caps and `serial_debug_cap()`.
-- [ ] a boot over QEMU's user net shows
+- [ ] a boot over QEMU user net shows
       `[DHCP] lease 10.0.2.15/24 gw 10.0.2.2 from 10.0.2.2`.
 - [ ] the five ops answer, and authz refuses request, renew and release to any
       sender but Settings.

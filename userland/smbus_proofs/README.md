@@ -18,7 +18,7 @@ addresses.
 - a missing device, a busy host, leftover flags, which error bit is
   answered first, a host idle before its result shows, and a timeout with
   its kill (`error_tests`);
-- each protocol's plan: command, data registers, address byte
+- the plan of each protocol: command, data registers, address byte
   (`plan_tests`), and the status read as running, finished or a fault
   (`status_tests`);
 - what a request may carry (`parse_tests`);

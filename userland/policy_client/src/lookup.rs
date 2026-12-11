@@ -21,7 +21,7 @@ use core::ptr;
 use nonos_libc::mk_service_lookup;
 use nonos_policy_proto::POLICY_SERVICE_NAME;
 
-/// The store's port, or `None` while it has not announced itself yet.
+/// The store port, or `None` while it has not announced itself yet.
 ///
 pub fn lookup() -> Option<u32> {
     let mut port: u32 = 0;

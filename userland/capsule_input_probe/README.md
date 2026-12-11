@@ -6,7 +6,7 @@
 events, takes a keyboard grab from the input router (it is one of the five
 services `GRABBERS` admits), renders observed events to a compositor surface,
 and serves the input end-to-end boot tests. The input path is described in
-[Compositor](../../docs/handbook/desktop/compositor.md).
+[Compositor](../../docs/using/desktop.md).
 
 ```text
 input drivers -> input_router -> input_probe -> compositor -> driver.virtio_gpu

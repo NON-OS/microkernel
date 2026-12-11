@@ -21,8 +21,8 @@ use super::control_geom::in_control;
 use super::metrics::metrics;
 use super::walk::{walk, Item};
 
-/// What a click in the pane landed on. `Field` carries the row's index among the
-/// section's editable rows, so the caller can move the cursor there.
+/// What a click in the pane landed on. `Field` carries the index of the row among the
+/// section editable rows, so the caller can move the cursor there.
 pub enum Hit {
     Field {
         index: usize,

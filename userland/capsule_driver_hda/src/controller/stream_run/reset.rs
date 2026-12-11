@@ -23,7 +23,7 @@
 //! waits for both).
 //!
 //! `off` is always a stream descriptor: every caller takes it from the
-//! layout or from GCAP's count (`stop_engines`), so SD_CTL lies inside the
+//! layout or from the count of GCAP (`stop_engines`), so SD_CTL lies inside the
 //! window (`crate::regs`).
 
 use crate::constants::{SDCTL_INT_MASK, SDCTL_RUN, SDCTL_SRST, SD_CTL};

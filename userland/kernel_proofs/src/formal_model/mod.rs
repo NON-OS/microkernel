@@ -16,7 +16,7 @@
 
 
 //! Each invariant `formal/` proves, checked on the Rust it abstracts. The
-//! model's tables are read from `formal/Formal/Data`, the files
+//! the tables of the model are read from `formal/Formal/Data`, the files
 //! `formal/scripts/gen_tables.py` generates, and compared with the real
 //! cap table on every registered syscall; the bit rules admission, the grant
 //! handler, the map path and the surface registry run are included by path

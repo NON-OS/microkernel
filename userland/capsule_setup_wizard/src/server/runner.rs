@@ -51,8 +51,8 @@ pub fn run(mut ctx: Context) -> ! {
         let outcome = screens::on_key(&mut ctx, ev.code);
         let forward = matches!(outcome, step::Outcome::Advance);
         ctx.step = step::apply(ctx.step, outcome);
-        // Installing, the lock screen's passphrase is chosen on the installed
-        // system's first start: this boot ends in the installer, not a desktop.
+        // Installing, the passphrase of the lock screen is chosen on the installed
+        // the first start of the system: this boot ends in the installer, not a desktop.
         if ctx.step == super::order::LOCK && screens::mode::keeps(&ctx) {
             let past = if forward { step::Outcome::Advance } else { step::Outcome::Back };
             ctx.step = step::apply(ctx.step, past);

@@ -53,7 +53,7 @@ pub fn keyring_call(port: u32, op: u16, payload: &[u8], rx_len: usize) -> Result
     Ok(rx)
 }
 
-/// Zero a buffer so the write is not optimised away: zeroize's volatile
+/// Zero a buffer so the write is not optimised away: zeroize volatile
 /// writes and fence, with no unsafe in the wallet.
 pub fn wipe(buf: &mut [u8]) {
     zeroize::Zeroize::zeroize(buf);

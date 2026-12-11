@@ -16,7 +16,7 @@
 
 use alloc::string::String;
 
-/* Each top-level layer's gradient function, without the size, position
+/* The gradient function of each top-level layer, without the size, position
  * and repeat words a mask shorthand may carry beside it. */
 pub(super) fn gradient_layers(v: &str) -> Option<String> {
     let mut out = String::new();

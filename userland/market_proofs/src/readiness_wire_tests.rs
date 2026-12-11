@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! OP_INSTALL_READY's body: the verdict, one byte a gate for eleven gates,
-//! then the bond's code (v1.4.35), 0 being Unread.
+//! The body of OP_INSTALL_READY: the verdict, one byte a gate for eleven gates,
+//! then the code of the bond (v1.4.35), 0 being Unread.
 
 use nonos_market_proto::{parse_readiness, BondCode, GATES, READINESS_LEN};
 

@@ -19,7 +19,7 @@ use alloc::vec::Vec;
 use super::cx::Cx;
 use super::form_disabled::disabled;
 
-/* A select's list of options in tree order: its option children and the
+/* A select list of options in tree order: its option children and the
  * options of its optgroup children (HTML 4.10.7). */
 pub(super) fn options(cx: &Cx, select: usize) -> Vec<usize> {
     let mut out = Vec::new();
@@ -40,14 +40,14 @@ pub(super) fn options(cx: &Cx, select: usize) -> Vec<usize> {
     out
 }
 
-/* The select an option belongs to: its parent, or its optgroup's. */
+/* The select an option belongs to: its parent, or those of its optgroup. */
 fn owning_select(cx: &Cx, id: usize) -> Option<usize> {
     let p = cx.element(cx.element(id)?.parent)?;
     let at = if p.tag == "optgroup" { p.parent } else { cx.element(id)?.parent };
     cx.element(at).filter(|s| s.tag == "select").map(|_| at)
 }
 
-/* Whether an option is selected (HTML's selectedness setting algorithm).
+/* Whether an option is selected (the selectedness of HTML setting algorithm).
  * In a single-choice select the last option carrying `selected` wins; with
  * none carrying it and a display size of one, the first option that is not
  * disabled is selected. A multiple select selects what carries the

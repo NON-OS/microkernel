@@ -16,7 +16,7 @@
 
 /*
  * Review rows for the NOX and Bond kinds: approve, bond, the delivery
- * agent, unbonding, and the Bond's withdrawals; ids and addresses whole.
+ * agent, unbonding, and the withdrawals of the Bond; ids and addresses whole.
  */
 
 use alloc::format;

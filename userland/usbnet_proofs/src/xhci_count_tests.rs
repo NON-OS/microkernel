@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Counts and lengths in driver.xhci0's replies that reach past the bytes
+//! Counts and lengths in driver.xhci0 replies that reach past the bytes
 //! that came, or past what was asked for: each is refused, none is read.
 
 use nonos_libc::{play, serial};

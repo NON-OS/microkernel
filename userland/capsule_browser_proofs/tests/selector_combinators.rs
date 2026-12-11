@@ -2,7 +2,7 @@
 //! Combinators: the sibling ones (+ and ~) that used to be read as
 //! descendants, whitespace that used to split brackets and parentheses, and
 //! a descendant chain that has to backtrack to find its match. Expected
-//! counts are Chromium's querySelectorAll on the same markup.
+//! counts are the querySelectorAll of Chromium on the same markup.
 
 use capsule_browser_proofs::browser::{css, dom};
 

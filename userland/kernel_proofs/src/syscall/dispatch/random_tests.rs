@@ -17,7 +17,7 @@
 //! a project decision 2026-11-02: random bytes need no capability, every other
 //! Crypto call stays gated. A capsule whose capability word is empty is
 //! given the allowlist install derives for it (the token signed, its MAC
-//! checked, the kernel's tables asked), and the kernel's CryptoRandom
+//! checked, the tables of the kernel asked), and the kernel CryptoRandom
 //! handler serves it real bytes.
 
 use std::collections::BTreeSet;

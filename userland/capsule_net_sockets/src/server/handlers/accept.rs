@@ -53,7 +53,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
             return status(pid, req, errno, tx);
         }
     };
-    // The accepted connection is the process's, as the listener is.
+    // The accepted connection is that of the process, as the listener is.
     let Some(key) = SOCKETS.open(process_of(pid), Kind::Stream) else {
         let _ = tcp::close(state::tcp(), child);
         return status(pid, req, E_TABLE_FULL, tx);

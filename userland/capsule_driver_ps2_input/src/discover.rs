@@ -18,9 +18,9 @@ use super::constants::{
 };
 use nonos_libc::{mk_device_list, DeviceRecord, BUS_KIND_ACPI};
 // The fabricated PS/2 records are appended after every PCI and ACPI record in
-// the broker table, and mk_device_list truncates silently to the caller's
+// the broker table, and mk_device_list truncates silently to the caller
 // buffer. A device-rich board can exceed 32 records, which would make the
-// keyboard invisible here; 128 matches the i2c driver's headroom.
+// keyboard invisible here; 128 matches the headroom of the i2c driver.
 const MAX_DEVICES: usize = 128;
 #[derive(Debug, Clone, Copy)]
 pub struct Found {

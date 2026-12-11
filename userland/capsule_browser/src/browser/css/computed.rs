@@ -111,7 +111,7 @@ pub enum Position {
 }
 
 /// Whether a box is taken out of the normal flow to one side, with the rest of
-/// the block's content wrapping around it.
+/// the content of the block wrapping around it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Float {
     None,
@@ -128,7 +128,7 @@ pub enum Clear {
     Both,
 }
 
-/* One grid track: a length, a percentage of the grid's size in hundredths
+/* One grid track: a length, a percentage of the size of the grid in hundredths
  * of a percent, a fraction of the leftover space in hundredths of an fr,
  * or sized by its items' content (auto, min-content, max-content). Four
  * bytes, so the column and row templates stay small in every style. */
@@ -167,7 +167,7 @@ pub struct Computed {
     pub bold: bool,
     pub mono: bool,
     pub font_size_px: u32,
-    /* The same size unrounded, and the parent's, which em and % in a
+    /* The same size unrounded, and the parent, which em and % in a
      * font-size resolve against; inherited. */
     pub font_px: f32,
     pub em_parent: f32,
@@ -197,7 +197,7 @@ pub struct Computed {
     pub underline: bool,
     /* 0 means unset: derive 1.3 * font size where a line height is needed. */
     pub line_height_px: u32,
-    /* A unitless line-height: this multiple of the element's own font size,
+    /* A unitless line-height: this multiple of the font size of the element,
      * inherited as the number, not the px it gave the parent. 0 when unset. */
     pub line_ratio: f32,
     pub margin_top: i32,
@@ -205,7 +205,7 @@ pub struct Computed {
     pub margin_bottom: i32,
     pub margin_left: i32,
     /* The percentage part of each margin (top, right, bottom, left), per
-     * mille of the containing block's width, added to the px part at layout. */
+     * mille of the width of the containing block, added to the px part at layout. */
     pub margin_pml: [i32; 4],
     pub pad_top: u32,
     pub pad_right: u32,
@@ -247,9 +247,9 @@ pub struct Computed {
      * a grid, and between flex lines and flex items. */
     pub row_gap: u32,
     pub column_gap: u32,
-    /* justify-items, and this item's justify-self and align-self; None is
+    /* justify-items, and this item justify-self and align-self; None is
      * normal or auto, which a grid item takes as stretch and a flex item as
-     * its container's align-items. */
+     * its container align-items. */
     pub justify_items: Option<Align>,
     pub justify_self: Option<Align>,
     pub align_self: Option<Align>,
@@ -309,7 +309,7 @@ pub struct Computed {
     pub list_none: bool,
     /* direction: rtl, from the property or a dir attribute; inherited. */
     pub rtl: bool,
-    /* The table model's properties and attributes. */
+    /* The table model properties and attributes. */
     pub table: TableStyle,
 }
 

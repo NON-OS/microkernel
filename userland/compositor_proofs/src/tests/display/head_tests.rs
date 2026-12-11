@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A mirrored output's poll: a moved serial or a stale FLUSH asks SURFACE
+//! The poll of a mirrored output: a moved serial or a stale FLUSH asks SURFACE
 //! again, LOST repaints, silence waits; and how many heads an output count
 //! asks for.
 

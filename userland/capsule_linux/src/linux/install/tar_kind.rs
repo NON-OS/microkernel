@@ -29,7 +29,7 @@ pub enum Kind {
 }
 
 /// A member, its body a slice of the decompressed package rather than a
-/// copy of it: a copy held every package twice over, and Telegram's, with a
+/// copy of it: a copy held every package twice over, and those of Telegram, with a
 /// binary past 100 MB, passed the install heap and ended the install.
 pub struct Entry<'a> {
     pub name: Vec<u8>,

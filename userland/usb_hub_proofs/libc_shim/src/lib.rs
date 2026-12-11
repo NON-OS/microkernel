@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The one libc call the hub capsule's wire makes, served on the host: the
+//! The one libc call the wire of the hub capsule makes, served on the host: the
 //! reply is the bytes the test set, as many as fit, and the call returns
-//! how many it delivered, as the kernel's does.
+//! how many it delivered, as the does of the kernel.
 
 use std::cell::RefCell;
 

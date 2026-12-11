@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One ASYNC frame to settle's port (v1.4.53): settle's registry pid, the
+//! One ASYNC frame to settle port (v1.4.53): the registry pid of the settle, the
 //! only sender whose answer is believed, once it is sent.
 
 use nonos_libc::{mk_ipc_send, mk_service_lookup};
 use nonos_payment_proto::{EAGAIN, EINVAL};
 use nonos_settle_proto::{request_async, SERVICE};
 
-/// Who asked: a dispute or refund's steps, the landed rows' reads, or a
-/// publisher transaction's steps and the publish screen's reads.
+/// Who asked: a dispute or refund steps, the landed rows' reads, or a
+/// publisher transaction steps and the reads of the publish screen.
 pub const ESCROW: u8 = 1;
 pub const LANDED: u8 = 2;
 pub const PUBLISHER: u8 = 3;

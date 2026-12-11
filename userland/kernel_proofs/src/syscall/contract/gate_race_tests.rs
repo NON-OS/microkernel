@@ -17,7 +17,7 @@
 //! The syscall gate against grant, revoke, thread join and teardown on other
 //! threads. Real OS threads stand in for CPUs; the token MAC, the authority
 //! cells, the epoch, mint, reissue, the snapshot and the resolver are the
-//! kernel's. The model supplies only the process table and the lock order
+//! those of kernel. The model supplies only the process table and the lock order
 //! `process::caps` uses around them.
 
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};

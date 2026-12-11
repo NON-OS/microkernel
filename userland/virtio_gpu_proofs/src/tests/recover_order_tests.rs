@@ -54,7 +54,7 @@ fn nothing_the_server_runs_gives_the_device_back_or_leaves() {
             assert!(allowed || !text.contains(call), "{} calls {call}", path.display());
         }
     }
-    // Every turn settles first, so a stall a request's commands hit is
+    // Every turn settles first, so a stall the commands of a request hit is
     // recovered before the next frame is read.
     let settled = LOOP.find("settle(&mut driver)").expect("settle");
     assert!(settled < LOOP.find("mk_ipc_recv_from(").expect("the receive"));

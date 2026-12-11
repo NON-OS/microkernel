@@ -29,7 +29,7 @@ use super::numeric::numeric;
 ///
 /// Anything unrecognised is written back out as it arrived. A page carrying
 /// a reference this does not know is better read with the source visible
-/// than with the text around it silently dropped. The tokenizer's own rules,
+/// than with the text around it silently dropped. The rules of the tokenizer,
 /// which differ for unknown names and control numbers, are in `charref`.
 pub fn push_decoded(out: &mut String, entity: &str) {
     if let Some(c) = numeric(entity) {

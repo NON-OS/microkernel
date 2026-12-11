@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What one receive from the personality's inbox is to the input pump: the
+//! What one receive from the inbox of the personality is to the input pump: the
 //! inbox empty, a frame that is not input, or a whole input frame. Not
-//! input (a window manager's 28-byte focus notice, say) is passed over, and
+//! input (a window manager 28-byte focus notice, say) is passed over, and
 //! the pump keeps draining what is queued behind it. Pure, so a host proof
 //! holds it (capsule_linux_proofs, inbox_take_tests).
 
@@ -30,7 +30,7 @@ pub enum Took {
     Frame,
 }
 
-/// `n`, what the receive returned; `cap`, an input frame's length.
+/// `n`, what the receive returned; `cap`, the length of an input frame.
 pub fn took(n: i64, cap: usize) -> Took {
     match n {
         ..=0 => Took::Done,

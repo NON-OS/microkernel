@@ -59,7 +59,7 @@ pub fn run(tcp_port: u32) -> ! {
             continue;
         }
         let frame = &rx[..n as usize];
-        /* A sender without Network is served only on its family's grant. */
+        /* A sender without Network is served only on the grant of its family. */
         if gate(&mut grants, sender, frame, &mut tx) {
             continue;
         }

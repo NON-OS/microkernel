@@ -23,7 +23,7 @@ use crate::server::repaint::repaint;
 use crate::state::{Context, LAUNCHER_APPS};
 use nonos_toolkit::widgets::Pointer;
 
-/// The router's one rule for the chord, shared rather than copied.
+/// The one rule of the router for the chord, shared rather than copied.
 #[path = "../../../../capsule_input_router/src/route/chord.rs"]
 mod chord;
 
@@ -40,8 +40,8 @@ pub fn bring_process_manager(ctx: &mut Context) {
     bring(ctx, PROCESS_MANAGER);
 }
 
-/// Ctrl+Alt+T: what a click on the Terminal's dock tile does, its window
-/// raised or a new one opened, with the dock's notice and tracking. The
+/// Ctrl+Alt+T: what a click on the dock tile of the Terminal does, its window
+/// raised or a new one opened, with the dock notice and tracking. The
 /// chrome is drawn again only when a menu or the Launchpad was up; the raise
 /// and the dock show what else changed (refresh_after).
 pub fn bring_terminal(ctx: &mut Context) {
@@ -53,7 +53,7 @@ pub fn bring_terminal(ctx: &mut Context) {
     }
 }
 
-/// The app's window raised, or the app opened; the chrome drawn again only
+/// The window of the app raised, or the app opened; the chrome drawn again only
 /// when a menu or the Launchpad was up, as for the Terminal.
 fn bring(ctx: &mut Context, service: &[u8]) {
     if close_chrome(ctx) {
@@ -68,7 +68,7 @@ fn bring(ctx: &mut Context, service: &[u8]) {
     }
 }
 
-/// Close the Launchpad and the menus, and repaint: nothing of the shell's may
+/// Close the Launchpad and the menus, and repaint: nothing of the shell may
 /// cover what a chord brings up, and they draw in the chrome band, over every
 /// window.
 pub fn clear_chrome(ctx: &mut Context) {

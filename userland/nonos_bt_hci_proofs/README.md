@@ -23,14 +23,14 @@ the USB transport and the joiner together.
 | `acl_tests.rs` | 3 | a PDU cut into first and continuing packets; a PDU needing more buffers than free not started, buffers given back by Number of Completed Packets and capped at the total; no ACL before bring-up, no empty PDU |
 | `scan_tests.rs` | 3 | scan parameters and enable laid out byte by byte; out-of-range timing refused before anything is sent; an advertising report arrives whole through `next_event` |
 | `connect_tests.rs` | 3 | LE Create Connection laid out byte by byte and the link read back; scan or link timing out of range refused unsent; a report met while connecting stays queued, a failed connection is its status |
-| `connect_cancel_tests.rs` | 3 | a peer not heard within the budget is cancelled and its Unknown Connection Identifier taken; a cancel after the link came up is disallowed and the link kept, its event before or after the cancel's answer; any other refused cancel is its status |
-| `encrypt_tests.rs` | 3 | LE Enable Encryption with Rand and EDIV zero and the LTK least significant octet first, a reserved handle refused; another link's Encryption Change kept; a refusal, and a change that leaves the link clear, are statuses |
+| `connect_cancel_tests.rs` | 3 | a peer not heard within the budget is cancelled and its Unknown Connection Identifier taken; a cancel after the link came up is disallowed and the link kept, its event before or after the answer of the cancel; any other refused cancel is its status |
+| `encrypt_tests.rs` | 3 | LE Enable Encryption with Rand and EDIV zero and the LTK least significant octet first, a reserved handle refused; the Encryption Change of another link kept; a refusal, and a change that leaves the link clear, are statuses |
 | `encrypt_end_tests.rs` | 2 | a link that drops ends the wait with its reason and its Disconnection Complete stays queued; no change within the budget is a timeout |
 | `address_tests.rs` | 3 | LE Set Random Address laid out byte by byte, then scan and connection made as random; the reserved kind and forbidden random parts refused unsent; an address the controller refuses leaves scans public |
 | `update_tests.rs` | 3 | LE Connection Update laid out byte by byte and taken on Command Status; a refusal is its status; timing out of range or a reserved handle refused unsent |
 
 Each expected byte string is laid out by hand from the cited section of the
-Core Specification. None is taken from another project's tests.
+Core Specification. None is taken from the tests of another project.
 
 Seven of the tests were checked against broken code; each break makes a
 test fail:
@@ -40,11 +40,11 @@ test fail:
 - not searching the kept events while waiting;
 - not keeping the Disconnection Complete that ends an encryption wait;
 - taking a disallowed cancel as an error;
-- taking another link's Encryption Change.
+- taking the Encryption Change of another link.
 
 Three more were tried for the random address (E-21), each caught: the scan
 made as public regardless; the address taken before the controller agreed;
-an RPA's random part checked as a static one's.
+the random part of an RPA checked as those of a static one.
 
 The UART proofs (`src/uart/`) put the simulated controller behind an H4
 port and behind a second Three-wire side. Bring-up over each matches bring-up

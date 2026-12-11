@@ -17,7 +17,7 @@
 //! The pointer of a Mouse, Pointer or digitizer (pen, touchscreen)
 //! collection: up to five buttons, X and Y, a wheel, and for a digitizer its
 //! Tip Switch and In Range bits. X and Y both relative make a mouse, both
-//! absolute a tablet; a touchpad's own absolute collection is not read, as
+//! absolute a tablet; the absolute collection of a touchpad is not read, as
 //! its position is not a place on the screen.
 
 use super::layout::{Field, NONE};

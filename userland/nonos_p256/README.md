@@ -1,6 +1,6 @@
 # nonos_p256
 
-`nonos_p256` is the system's NIST P-256 for protocols run in userland:
+`nonos_p256` is the NIST P-256 of the system for protocols run in userland:
 WPA3-SAE in `nonos_wifi_core` (IEEE 802.11 group 19) and LE Secure
 Connections in `nonos_bt_smp`. Both take the curve from here, so neither
 carries curve code of its own. `no_std`.
@@ -28,22 +28,22 @@ carries curve code of its own. `no_std`.
 
 ## The arithmetic
 
-The arithmetic is RustCrypto's `p256` 0.14 on `primeorder` 0.14, the crate,
+The arithmetic is RustCrypto `p256` 0.14 on `primeorder` 0.14, the crate,
 version and features the TLS client and `capsule_crypto` already build for
 the capsule target. Scalar multiplication is constant time in the scalar
-(`primeorder`'s `ProjectivePoint::mul`):
+(`primeorder` `ProjectivePoint::mul`):
 - signed radix-16 digits in [-8, 8] over all 65 digit positions of the
   scalar, four doublings and one addition each, leading zero digits
   included;
 - a table of the 8 multiples 1P to 8P, read in full at every digit. Each
   entry is folded in with `conditional_assign` under a mask computed from
-  the digit's magnitude and the result negated under a mask from its sign,
+  the digit magnitude and the result negated under a mask from its sign,
   so the memory touched never depends on the scalar;
 - the complete addition and doubling formulas of Renes, Costello and Batina
   (2015), which have no case for the identity or for equal inputs, so there
   is nothing to branch on.
 
-Field inversion is crypto-bigint's constant-time safegcd; square roots are a
+Field inversion is crypto-bigint constant-time safegcd; square roots are a
 fixed exponentiation.
 
 ## Tests

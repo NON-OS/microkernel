@@ -5,7 +5,7 @@ its key. It compiles the real files of `capsule_wallet_nonos`,
 `capsule_keyring` and `nonos_route_link` through `#[path]`, unchanged, and
 checks them with unit tests and Kani harnesses. Its only dependency is
 `nonos_policy_proto` (`Cargo.toml`). The wallet is described in
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
+[docs/using/wallet.md](../../docs/using/wallet.md).
 
 ## What is under test
 
@@ -17,7 +17,7 @@ checks them with unit tests and Kani harnesses. Its only dependency is
   that reads the kernel clock) and the vault gate rule
   (`server/vault_gate/rule.rs`).
 - From `nonos_route_link`: `pick.rs` and `describe.rs`, the route rule the
-  wallet's requests follow.
+  the requests of the wallet follow.
 
 ## What the tests check
 
@@ -28,8 +28,8 @@ checks them with unit tests and Kani harnesses. Its only dependency is
 - the status line names the route the requests took, and the routed reader
   reads an answer that arrives late and in pieces whole, refuses an oversized
   one, and keeps what came before a broken stream (`route_tests.rs`);
-- each owner keeps its share of the keyring's 128 places, and the keys of an
-  owner that ended are dropped while a living owner's are not
+- each owner keeps its share of the 128 places of the keyring, and the keys of an
+  owner that ended are dropped while a living owner are not
   (`keyring_owner_tests.rs`);
 - only an owner of `app.nonos_wallet`, `app.nonos_wallet.1` or
   `app.nonos_wallet.2` may seal or open the vault record, and never sender 0
@@ -50,4 +50,4 @@ job of `.github/workflows/verify.yml`.
 ## Not covered
 
 The window, the TLS client, the IPC calls to the keyring and vfs, and the
-keyring's signing handlers are not mounted here.
+the signing handlers of keyring are not mounted here.

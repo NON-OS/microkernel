@@ -16,7 +16,7 @@
 
 //! virtio_net v1 envelope as the NIC capsule sees it. We talk to
 //! the existing driver capsule unchanged: 20-byte v1 header, no
-//! reply_port field. The reply comes back on the L2 capsule's
+//! reply_port field. The reply comes back on the L2 capsule
 //! own pid inbox because we use `mk_ipc_call`, which loops the
 //! send through `kernel_route_ipc` (sender pid = us) and
 //! receives on endpoint 0.

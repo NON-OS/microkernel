@@ -20,7 +20,7 @@ use crate::topology;
 use alloc::vec::Vec;
 
 /// Mean delay a mix holds a packet for, in nanoseconds: the reference
-/// client's default, so these packets look like everyone else's.
+/// client default, so these packets look like those of everyone else.
 pub const MEAN_DELAY_NS: u64 = 15_000_000;
 
 /// Per-hop delays, one for each hop of a route drawn from `seed`.

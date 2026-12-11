@@ -20,7 +20,7 @@ use crate::state::FenceCounter;
 use nonos_libc::{mk_dma_map, DmaMapOut};
 
 /// Guest pages the host reads back into. Without these the render is only
-/// provable by the host's own acknowledgement.
+/// provable by the acknowledgement of the host.
 pub fn map(
     q: &ControlQueue,
     fences: &FenceCounter,

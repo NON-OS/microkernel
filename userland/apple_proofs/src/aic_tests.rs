@@ -3,9 +3,9 @@
 //! hand here, not taken from aic_layout: an AIC is refused unless its
 //! registers fit the windows it was given; reset masks every interrupt on
 //! every die, clears every software trigger and switches AIC2 and AIC3 on
-//! without touching CONFIG's other bits; a line masks and unmasks exactly its
+//! without touching the other bits of CONFIG; a line masks and unmasks exactly its
 //! own bit; an event read leaves its interrupt masked until it is finished;
-//! an interrupt without a line stays masked; AIC1's own IPIs are acknowledged.
+//! an interrupt without a line stays masked; the IPIs of AIC1 are acknowledged.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, VecDeque};
@@ -176,7 +176,7 @@ fn an_aic_is_refused_unless_its_registers_fit_its_windows() {
     assert_eq!(probe_v3(info1, info3, end, 3), Err(Refused::EventWindow));
     // A second die the tables were not laid out for.
     assert_eq!(probe_v3(40 | (2 << 24), info3, 0x100000, 4), Err(Refused::Counts));
-    // What a GIC distributor's registers would read as.
+    // What the registers of a GIC distributor would read as.
     assert_eq!(probe_v3(0, 0, 0x100000, 4), Err(Refused::Counts));
 }
 
@@ -227,7 +227,7 @@ fn reset_on_aic1_delivers_each_interrupt_to_the_first_cpu_and_leaves_config() {
 fn a_line_masks_and_unmasks_exactly_its_own_bit() {
     let (m, aic) = v3();
     aic.reset();
-    // Line 32 + 40 + 33: die 1, interrupt 33, the second word's bit 1.
+    // Line 32 + 40 + 33: die 1, interrupt 33, the second word bit 1.
     assert!(aic.unmask(105));
     assert_eq!(m.borrow().writes.last(), Some(&(V3_MASK_CLR + V3_DIE_STRIDE + 4, 1 << 1)));
     assert!(!m.borrow().is_masked(1, 33));

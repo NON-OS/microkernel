@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! DMA phase: three grants, made once the ring's size is known. The ring
+//! DMA phase: three grants, made once the size of the ring is known. The ring
 //! grant holds the descriptor table and both rings, sized for the ring
 //! (`queue::ring_bytes`); the header grant the request header and the
 //! status byte; the data grant the most one request moves. A failure

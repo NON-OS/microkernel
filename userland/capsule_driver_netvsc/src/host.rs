@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The channel's line to the host through the kernel: its record's posts
-//! and answers, its signal, the clock. Each call is on the channel's own
-//! record, so the kernel takes only this channel's messages and hands back
-//! only this channel's answers.
+//! The line of the channel to the host through the kernel: its record posts
+//! and answers, its signal, the clock. Each call is on the channel
+//! record, so the kernel takes the messages of only this channel and hands back
+//! the answers of only this channel.
 
 use nonos_libc::{
     mk_hv_post, mk_hv_recv, mk_hv_signal, mk_idle_ms, mk_uptime_ms, mk_yield, MK_HV_MESSAGE_BYTES,
@@ -25,7 +25,7 @@ use nonos_libc::{
 use nonos_vmbus::msg::MESSAGE_MAX;
 use nonos_vmbus::{Host, PostError};
 
-/// HVMSG_VMBUS's message type, the SynIC header's first word.
+/// The message type of HVMSG_VMBUS, the first word of the SynIC header.
 const MESSAGE_TYPE_CHANNEL: u32 = 1;
 const HEADER: usize = 16;
 const E_AGAIN: i64 = -11;
@@ -47,7 +47,7 @@ impl Kernel {
 
 impl Host for Kernel {
     fn post(&mut self, m: &[u8]) -> Result<(), PostError> {
-        // Connection 0: the kernel posts on the bus's own.
+        // Connection 0: the kernel posts on the bus.
         match mk_hv_post(self.device_id, 0, MESSAGE_TYPE_CHANNEL, m.as_ptr(), m.len()) {
             0 => Ok(()),
             E_AGAIN => Err(PostError::Busy),

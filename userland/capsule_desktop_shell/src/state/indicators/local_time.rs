@@ -16,7 +16,7 @@
 
 use nonos_libc::{mk_time_rtc, RtcTime};
 
-// The wall clock shifted by the user's whole-hour offset, with the date
+// The wall clock shifted by the user whole-hour offset, with the date
 // carried across midnight and month ends. None when the RTC does not answer.
 pub fn now(offset_hours: i8) -> Option<RtcTime> {
     let mut t = RtcTime::default();

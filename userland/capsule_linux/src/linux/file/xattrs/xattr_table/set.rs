@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* An attribute set, as setxattr's flags allow. */
+/* An attribute set, as the flags of the setxattr allow. */
 
 use alloc::vec::Vec;
 

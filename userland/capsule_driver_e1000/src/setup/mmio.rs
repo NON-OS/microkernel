@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! MMIO phase. Maps BAR0 (the 8254x register window) into the
-//! capsule's address space at the page-rounded length the broker
+//! the address space of capsule at the page-rounded length the broker
 //! reports. Failure, or a window shorter than the registers the bring-up
 //! writes, releases the device claim so the broker is left clean.
 

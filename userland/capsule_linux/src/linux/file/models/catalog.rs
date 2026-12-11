@@ -16,7 +16,7 @@
 
 /*
  * What a user chooses from: /models lists every pinned model, and
- * /models/tiers says each one's tier, length and digest, one a line, from
+ * /models/tiers says each its tier, length and digest, one a line, from
  * the signed table. Neither is on the volume, and opening them marks
  * nothing: only a model marks the family.
  */

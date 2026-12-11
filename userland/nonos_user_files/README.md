@@ -1,6 +1,6 @@
 # nonos_user_files
 
-The user-files broker's logic, no_std: the person's Documents, Downloads,
+The logic of the user-files broker, no_std: the person Documents, Downloads,
 Music, Pictures and Videos
 as a tree of chunked files over numbered objects, committed by alternating
 manifest slots, and the wire clients ask it over. capsule_user_files runs it;

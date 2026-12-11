@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The panel geometry the pointer's hover is named by, mounted as the
-//! capsule has it: the walk over a section's rows, the click's hit tests and
+//! The panel geometry the hover of the pointer is named by, mounted as the
+//! capsule has it: the walk over the rows of a section, the hit tests of the click and
 //! the hover built on them.
 
 #[path = "../../capsule_settings/src/settings/ui/control_geom.rs"]

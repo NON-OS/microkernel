@@ -16,15 +16,15 @@
 
 //! The three kernel calls the policy service makes while it answers a frame,
 //! as the kernel would answer them: a reply is kept for the test to collect,
-//! a push into the kernel's own settings is accepted, and the service lookup
-//! knows one trusted setter, `app.settings`, at SETTER_PID. A client's call
+//! a push into the settings of the kernel is accepted, and the service lookup
+//! knows one trusted setter, `app.settings`, at SETTER_PID. A client call
 //! out (`mk_ipc_call_timeout`) is answered by what the test sets with
 //! `answer_calls`, so a proof can put a real service on the other end.
 //!
 //! The real `nonos_libc` hands pointers to the kernel as integers; this shim
-//! is the kernel's side too, so it is where they become memory, under the
+//! is the side of the kernel too, so it is where they become memory, under the
 //! contract every caller of the real ABI keeps: a pointer names `len` live
-//! bytes, or one live value, of the caller's own for the duration of the call.
+//! bytes, or one live value, of the caller for the duration of the call.
 
 use std::cell::RefCell;
 
@@ -59,7 +59,7 @@ fn bytes<'a>(ptr: *const u8, len: usize) -> &'a [u8] {
 }
 
 fn store(ptr: *mut u32, value: u32) {
-    // SAFETY: the ABI contract above; the output is the caller's local.
+    // SAFETY: the ABI contract above; the output is the local of the caller.
     unsafe { *ptr = value }
 }
 
@@ -78,7 +78,7 @@ pub fn mk_service_lookup(name: *const u8, name_len: usize, port: *mut u32, pid: 
     0
 }
 
-/// The service's own pid, which the wallpaper catalog opens its vfs stream as.
+/// The pid of the service, which the wallpaper catalog opens its vfs stream as.
 pub fn mk_getpid() -> u32 {
     SERVICE_PID
 }
@@ -127,7 +127,7 @@ pub fn mk_ipc_call_timeout(
 
 fn fill(ptr: *mut u8, data: &[u8]) {
     // SAFETY: the ABI contract above; `ptr` names at least `data.len()` bytes
-    // of the caller's, and nothing borrowed from them is alive here.
+    // of those of the caller, and nothing borrowed from them is alive here.
     unsafe { std::ptr::copy_nonoverlapping(data.as_ptr(), ptr, data.len()) }
 }
 

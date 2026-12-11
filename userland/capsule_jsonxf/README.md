@@ -70,5 +70,5 @@ No proof crate covers this capsule.
   the terminal `TOOLS` table (`userland/capsule_terminal/src/command/builtin/tool.rs`) and the
   self-test list in `src/userspace/init/entry.rs` name `jsonxf` by hand.
 
-Handbook: [libc and std](../../docs/handbook/userland/libc-and-std.md),
-[capsule catalogue](../../docs/handbook/apps/capsule-catalog.md).
+Handbook: [libc and std](../../docs/userland/libc.md),
+[capsule catalogue](../../docs/using/apps.md).

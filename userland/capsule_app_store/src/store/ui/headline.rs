@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The selected listing's headline: what happened once the person asked,
-//! else the market's verdict, and the colour it is said in.
+//! The headline of the selected listing: what happened once the person asked,
+//! else the market verdict, and the colour it is said in.
 
 use alloc::vec::Vec;
 
@@ -58,7 +58,7 @@ pub(super) fn headline(state: &State, listing: &Listing, r: &Readiness) -> (Vec<
         }
         p => p.sentence().unwrap_or((said, hue)),
     };
-    /* While a tier's model comes, the fetcher's line is the headline. */
+    /* While the model of a tier comes, the line of the fetcher is the headline. */
     let fetching = state.fetch_of(listing).map(|s| progress_line(&s));
     /* Queued behind another install: which, and how far it has got. */
     let behind = (listing.progress == Progress::Queued)

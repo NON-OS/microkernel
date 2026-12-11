@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A drag of a maximized window's title bar: once the pointer has moved
+//! A drag of the title bar of a maximized window: once the pointer has moved
 //! past `UNMAXIMIZE_PX` from its press, the window goes back to the size it
 //! had before it was maximized, put where the pointer holds the title bar
 //! at the same share of its width, and the drag goes on moving it from
@@ -26,23 +26,23 @@
 /// and may still be half a double click.
 pub(in crate::runner) const UNMAXIMIZE_PX: u32 = 4;
 
-/// Where the pointer held a maximized window's title bar when the drag
+/// Where the pointer held the title bar of a maximized window when the drag
 /// left it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(in crate::runner) struct Grip {
     /// The pointer on the screen.
     pub pointer: (u32, u32),
     /// The pointer in the frame the press was armed in: the router keeps
-    /// giving the drag's events in it after the window moves.
+    /// giving the events of the drag in it after the window moves.
     pub local: (i32, i32),
-    /// Where in the maximized window the press was, and that window's width.
+    /// Where in the maximized window the press was, and the width of that window.
     pub press: (i32, i32),
     pub width: u32,
 }
 
 impl Grip {
     /// The origin of a window `saved_w` wide that keeps the pointer at the
-    /// same share of the title bar's width, at the same height in it,
+    /// same share of the width of the title bar, at the same height in it,
     /// never above `top` and never past the right edge of a screen
     /// `self.width` wide when the window fits on it.
     pub(in crate::runner) fn restored_at(&self, saved_w: u32, top: u32) -> (u32, u32) {

@@ -14,17 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The local test chain's RPC (P5): one fixed name, under the reserved .test
-//! domain, dialled directly at the development machine's host as QEMU's user
+//! The RPC of the local test chain (P5): one fixed name, under the reserved .test
+//! domain, dialled directly at the host of the development machine as QEMU user
 //! network shows it. Only a `devnet` build compiles this in, and only
 //! development images are built so; every other name is left as it was.
 
-/// The one name the local chain's RPC answers to; its certificate names it.
+/// The one name the RPC of the local chain answers to; its certificate names it.
 pub const DEVNET_RPC_HOST: &str = "rpc.devnet.nonos.test";
-/// Where that name is dialled: QEMU user networking's host, a private address.
+/// Where that name is dialled: The host of QEMU user networking, a private address.
 pub const DEVNET_RPC_AT: &str = "10.0.2.2";
 
-/// Whether `host` is exactly the local chain's RPC name.
+/// Whether `host` is exactly the RPC name of the local chain.
 pub fn is_devnet_rpc(host: &str) -> bool {
     host == DEVNET_RPC_HOST
 }

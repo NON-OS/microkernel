@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A table's size, and the measures its parts share.
+//! A table size, and the measures its parts share.
 
 use super::col::Width;
 use super::Table;
@@ -23,7 +23,7 @@ use crate::design::size::{TABLE_COL_MIN, TABLE_ROW_H};
 use crate::design::text_role::TextRole;
 
 impl Table<'_> {
-    /// Across: each fixed column's width and `TABLE_COL_MIN` for each shared
+    /// Across: each fixed column width and `TABLE_COL_MIN` for each shared
     /// one. Down: the header, the hairline under it and `TABLE_ROW_H` per
     /// given row.
     pub fn size(&self) -> (u32, u32) {

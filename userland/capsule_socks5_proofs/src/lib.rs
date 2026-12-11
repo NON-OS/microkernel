@@ -2,7 +2,7 @@
 //! Host proofs for the SOCKS5 proxy. Includes the real capsule source via
 //! `#[path]` and drives it against hand-built bytes.
 
-// The shared route client's sources reach the heap through `alloc` at their
+// The sources of the shared route client reach the heap through `alloc` at their
 // root, as they do in their own crate.
 extern crate alloc;
 
@@ -37,7 +37,7 @@ pub mod who;
 
 #[path = "../../nonos_route_link/src/answer.rs"]
 pub mod route_answer;
-/// The terminal's side of the conversation with this proxy, which is the
+/// The terminal side of the conversation with this proxy, which is the
 /// shared client in nonos_route_link: the frames it sends, the answers it
 /// reads, and the rule for which network it leaves by at all.
 #[path = "../../nonos_route_link/src/frame.rs"]

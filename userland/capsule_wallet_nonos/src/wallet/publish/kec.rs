@@ -16,7 +16,7 @@
 
 /*
  * keccak-256 through the crypto service, as the wallet hashes everything
- * else on the device, behind marketplace_abi's trait.
+ * else on the device, behind the trait of marketplace_abi.
  */
 
 use core::cell::Cell;
@@ -37,7 +37,7 @@ impl Keccak for Kec {
     }
 }
 
-/// The crypto service's keccak, noting whether it ever failed to answer,
+/// The keccak of the crypto service, noting whether it ever failed to answer,
 /// so a checksum it could not check is said to be unchecked, not wrong.
 #[derive(Default)]
 pub struct Noted {

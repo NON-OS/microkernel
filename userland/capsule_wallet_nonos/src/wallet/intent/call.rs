@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The publisher's transactions, from the payee wallet: the
+ * The transactions of the publisher, from the payee wallet: the
  * intent kinds a publisher sends, each with only the values the person
  * chose. The wallet builds the calldata here and never takes it from
- * settle or anyone else; settle's INTENT only checks and quotes it.
+ * settle or anyone else; settle INTENT only checks and quotes it.
  */
 
 use alloc::vec::Vec;
@@ -27,10 +27,10 @@ use nonos_nox_config::Contract;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum Publisher {
-    /// Kind 1: NOX approve, for exactly the flow's amount, to one of the
+    /// Kind 1: NOX approve, for exactly the amount of the flow, to one of the
     /// three marketplace contracts.
     Approve { spender: Contract, amount: u128 },
-    /// Kind 2: bond NOX under the listing's Ed25519 publisher key.
+    /// Kind 2: bond NOX under the Ed25519 publisher key of the listing.
     Bond { publisher_key: [u8; 32], amount: u128 },
     /// Kind 3.
     SetDeliveryAgent { bond_id: [u8; 32], agent: [u8; 20] },
@@ -38,7 +38,7 @@ pub enum Publisher {
     RequestUnbond { bond_id: [u8; 32] },
     /// Kind 5, once UNBOND_DELAY has passed.
     WithdrawBond { bond_id: [u8; 32] },
-    /// Kind 6: the registry's publish, its uri one settle would fetch.
+    /// Kind 6: the publish of the registry, its uri one settle would fetch.
     Publish {
         publisher_key: [u8; 32],
         app_id_hash: [u8; 32],
@@ -47,11 +47,11 @@ pub enum Publisher {
         bond_id: [u8; 32],
         uri: Vec<u8>,
     },
-    /// Kind 7: the registry's withdraw of one release.
+    /// Kind 7: the registry withdraw of one release.
     WithdrawRelease { listing_id: [u8; 32], release_id: [u8; 32] },
-    /// Kind 8: anchor a proof container's root for one listing.
+    /// Kind 8: anchor the root of a proof container for one listing.
     Anchor { anchor: [u8; 32], kind: u8, listing_id: [u8; 32] },
-    /// Kind 19: the Bond's withdrawCredit, to this account.
+    /// Kind 19: the withdrawCredit of the Bond, to this account.
     WithdrawBondCredit { to: [u8; 20] },
 }
 

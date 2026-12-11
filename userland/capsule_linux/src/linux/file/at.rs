@@ -25,7 +25,7 @@ use super::flags::AT_FDCWD;
 use super::path::name_of;
 
 /*
- * The name a *at call acts on, or Linux's errno: EFAULT, ENAMETOOLONG or
+ * The name a *at call acts on, or the errno of Linux: EFAULT, ENAMETOOLONG or
  * ENOENT for the name itself (`path::name_of`), EBADF or ENOTDIR for the
  * directory descriptor. Each used to be EFAULT.
  */

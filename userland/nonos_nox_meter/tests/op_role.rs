@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The op-to-role table the meter's dispatch asks before it reads a body
+//! The op-to-role table the dispatch of the meter asks before it reads a body
 //! (caller::op_role): every op, each PURCHASE sub-op, and the refusals.
 
 use nonos_nox_meter::caller::{op_role, purchase_role, Role};
@@ -33,7 +33,7 @@ fn each_op_has_the_role_plan_21_gives_it() {
     use Role::*;
     let wallet: &[u16] = &[5, 6, 8, 11, 12, 13, 14, 16, 17, 20];
     let roles = [(Anyone, &[1, 4][..]), (Payer, &[2, 9, 15]), (Settle, &[3]), (Wallet, wallet)];
-    // 19 with the body [0] is the store's POST; 21 is its FUNDED.
+    // 19 with the body [0] is the POST of the store; 21 is its FUNDED.
     let roles =
         [&roles[..], &[(Deliverer, &[10][..]), (Install, &[18]), (Store, &[19, 21])]].concat();
     for op in 0..=u16::MAX {

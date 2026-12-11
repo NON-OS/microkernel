@@ -4,7 +4,7 @@ An unmodified-std Rust program that shows the NONOS std platform layer works
 inside the syscall boundary. It is built with `CAPSULE_BUILD_STD :=
 std,panic_abort`, uses `serde_json` and `base64` on a JSON document, does file
 I/O through `std::fs` and checks threads. The std layer is described in
-[docs/handbook/userland/libc-and-std.md](../../docs/handbook/userland/libc-and-std.md).
+[docs/userland/libc.md](../../docs/userland/libc.md).
 
 - `CAPSULE_REQUIRED_CAPS = 0x59`: CoreExec, IPC, Memory and FileSystem.
   FileSystem is for the file I/O proof, whose `std::fs` calls go to vfs, and

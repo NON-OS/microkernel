@@ -41,7 +41,7 @@ const EINVAL: i64 = -22;
  * MkJob from CPL 3, every case one this capsule must be refused: it has no
  * children. The argument checks come before any lookup (a pid wider than 32
  * bits, an op other than 1 or 2), and then every pid that is not the
- * caller's child gets the same EPERM: init, itself, and a pid nothing holds.
+ * the child of caller gets the same EPERM: init, itself, and a pid nothing holds.
  */
 fn job_refused() -> bool {
     let me = mk_getpid();
@@ -62,7 +62,7 @@ fn job_refused() -> bool {
 }
 
 /// # Safety
-/// The kernel enters here once, on the capsule's own fresh stack.
+/// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     for _ in 0..1024 {

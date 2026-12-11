@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The card's register window, mapped from its memory BAR. An access outside
+//! The register window of the card, mapped from its memory BAR. An access outside
 //! the window, or misaligned, reads all ones and writes nothing, so a bad
 //! offset is a dead read the bring-up names, never a stray store.
 
@@ -27,7 +27,7 @@ impl Regs {
     }
 }
 
-// SAFETY (every access below): `new`'s caller vouched for `len` bytes of
+// SAFETY (every access below): `new` caller vouched for `len` bytes of
 // mapped registers at `base`, and `at` put the access, aligned, inside them.
 impl Mmio for Regs {
     fn read8(&self, off: u32) -> u8 {

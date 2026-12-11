@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Sending a line to the kernel console, and the two shapes most lines
-//! take: a step that stopped, and a step's result passed on.
+//! take: a step that stopped, and the result of a step passed on.
 
 use nonos_libc::mk_debug;
 
@@ -32,7 +32,7 @@ pub fn failed(what: &[u8], err: RtsxError) {
     emit(Line::start().text(what).text(b": ").text(err.name()));
 }
 
-/// A step's result, with its failure named in the log on the way out.
+/// The result of a step, with its failure named in the log on the way out.
 pub fn step<T>(what: &[u8], r: Result<T>) -> Result<T> {
     if let Err(e) = &r {
         failed(what, *e);

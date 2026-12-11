@@ -48,9 +48,9 @@ fn grant(keep: bool) {
 
 /*
  * The disk cannot drop a record, only overwrite one of the same length, and
- * only by the file's owner. A token loaded from an earlier boot belongs to
+ * only by the owner of the file. A token loaded from an earlier boot belongs to
  * nobody, so it is unlinked first and written afresh, which makes it this
- * capsule's to persist over the old record.
+ * capsule to persist over the old record.
  */
 fn store(bytes: &[u8; 32]) {
     let pid = mk_getpid();

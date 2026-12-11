@@ -20,10 +20,10 @@ use crate::hex::hex20;
 
 // The test token the wallet already offers on Sepolia; its block is not
 // recorded (0), so no log read of it is made. The Shield pool is
-// shield_core's ACTIVE pool (pools.rs PRODUCTION). Its deploy block is 0
-// until the project pins it from the pool's creation receipt with its tx hash
+// the ACTIVE pool of shield_core (pools.rs PRODUCTION). Its deploy block is 0
+// until the project pins it from the creation receipt of the pool with its tx hash
 // (v1.4.17): 11,817,433 was never verified, and a block too late would make
-// a topic0 read miss early events. The AmountPolicy is the pool's own
+// a topic0 read miss early events. The AmountPolicy is the pool
 // (L1-Shield docs/deployments.md), checked against pool.amountPolicy().
 pub const SEPOLIA: Deployment = Deployment {
     nox_token: at(hex20("3e5249a65ca513d5e11260222e0d26f46b465d36"), 0),

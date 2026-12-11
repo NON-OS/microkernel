@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reply: the request's header echoed, the status, then the payload
-//! the handler already put in place. The kernel's own client (pid 0) takes
+//! The reply: the header of the request echoed, the status, then the payload
+//! the handler already put in place. The client of the kernel (pid 0) takes
 //! it from the fixed reply endpoint by request id; a capsule caller gets it
 //! matched to its call, as the USB storage driver answers.
 

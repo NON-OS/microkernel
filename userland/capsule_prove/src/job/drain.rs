@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Between a job's stages: the frames queued up, answered.
+//! Between the stages of a job: the frames queued up, answered.
 
 use nonos_libc::ipc::{mk_ipc_recv_req, mk_ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
 use nonos_proof_abi::wire::{Header, PROVE_MAGIC};

@@ -31,7 +31,7 @@ pub fn run() -> ! {
     let mut tx = vec![0u8; HDR_LEN + STATUS_LEN + BLK_MAX_BYTES];
     let mut server = Server::new();
     /*
-     * A reply to the kernel's inbox that finds no waiter comes back here;
+     * A reply to the kernel inbox that finds no waiter comes back here;
      * anything this capsule sent itself is dropped, never answered.
      */
     let self_pid = mk_getpid();

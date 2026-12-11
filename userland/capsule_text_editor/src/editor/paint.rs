@@ -59,7 +59,7 @@ pub(super) fn paint_document(state: &mut State, fb: &mut PaintBuffer) {
     paint_caret(state, fb, adv, caret_line, caret_col);
 }
 
-// The caret's line and column, for the status bar; assumes wrap_cols is set,
+// The caret line and column, for the status bar; assumes wrap_cols is set,
 // which paint_document does before the shell asks for this.
 pub(super) fn caret_position(state: &State) -> (u32, u32) {
     position_at(&state.buf[..state.len], state.wrap_cols, state.caret)
@@ -159,7 +159,7 @@ fn paint_body(state: &State, fb: &mut PaintBuffer, adv: u32) {
 ///
 /// Drawn as marks rather than glyphs so they cannot be confused with text a
 /// document actually contains: a centred dot for a space, a short arrow for a
-/// tab. Both in `c`, the theme's disabled colour, which is the dimmest it
+/// tab. Both in `c`, the disabled colour of the theme, which is the dimmest it
 /// defines, because these are an aid and not content.
 ///
 /// Line ends are not marked. The wrap loop consumes a newline before a column

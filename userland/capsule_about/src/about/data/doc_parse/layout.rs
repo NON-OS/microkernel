@@ -20,7 +20,7 @@
 pub(super) const MAGIC: &[u8; 8] = b"NONOSATT";
 pub(super) const VERSION: u32 = 5;
 
-// The firmware's event log, at most 1 MiB, and a TPMS_ATTEST with an ECDSA
+// The firmware event log, at most 1 MiB, and a TPMS_ATTEST with an ECDSA
 // signature land well inside this. The syscall refuses rather than truncating
 // if it does not fit, so a short read here is reported as a refusal rather than
 // parsed as a short document. Allocated on the heap, once per request.

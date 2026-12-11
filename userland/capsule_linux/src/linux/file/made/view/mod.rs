@@ -17,8 +17,8 @@
 /*
  * The family as /proc shows it to the guest being answered.
  *
- * Only the family's own processes are here, each under the number the
- * guest's pid namespace gives it; nothing outside the family is, so no
+ * Only the processes of the family are here, each under the number the
+ * guest pid namespace gives it; nothing outside the family is, so no
  * path under /proc can name it. The serve loop fills this before a call
  * that may read /proc and empties it after, so it is never stale.
  */

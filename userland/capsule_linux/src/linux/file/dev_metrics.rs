@@ -22,7 +22,7 @@
  * or a benchmark has no other way to say how it did. A write here is one
  * line of `name=value` pairs, each name from the list below and each value
  * a decimal integer. The line is printed rebuilt from the parsed numbers,
- * so no byte of the guest's own reaches the log; a write with anything
+ * so no byte of the guest reaches the log; a write with anything
  * else in it is EINVAL and prints nothing.
  */
 

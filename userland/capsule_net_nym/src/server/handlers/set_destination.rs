@@ -20,7 +20,7 @@ use crate::server::parse_req::Request;
 use crate::server::respond::respond;
 use crate::state::TABLE;
 
-/// Bind a session to a Nym destination: session id, the exit's 32-byte
+/// Bind a session to a Nym destination: session id, the exit 32-byte
 /// identity, its 32-byte encryption key, then the 32-byte identity of the
 /// gateway it is reachable through.
 ///

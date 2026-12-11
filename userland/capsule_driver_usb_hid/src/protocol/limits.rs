@@ -16,7 +16,7 @@
 
 pub const STATUS_LEN: usize = 4;
 pub const CONFIG_DESCRIPTOR_MAX: usize = 512;
-/// One control transfer's data, the most of a report descriptor read.
+/// The data of one control transfer, the most of a report descriptor read.
 pub const REPORT_DESCRIPTOR_MAX: usize = 512;
 pub const IPC_PAYLOAD_MAX: usize = 768;
 pub const HID_BINDING_WIRE_LEN: usize = 8;

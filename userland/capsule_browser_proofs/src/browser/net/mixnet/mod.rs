@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The reader's choice of network, what its refusals mean, and the pure
+//! The reader choice of network, what its refusals mean, and the pure
 //! half of a conversation with a proxy: its frames, its state, how often it
 //! is asked and how a failed call is read.
 

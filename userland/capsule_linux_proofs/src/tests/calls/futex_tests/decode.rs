@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each operation decoded, or refused with Linux's errno.
+//! Each operation decoded, or refused with the errno of Linux.
 
 use crate::linux::abi::errno::{EINVAL, ENOSYS, ENOTSUP};
 use crate::linux::call::futex_op::{decode, Cmd};
@@ -46,10 +46,10 @@ fn each_operation_decodes_or_is_refused_with_linux_errno() {
         // A zero bitset matches nothing and is refused.
         (W, WAIT_BITSET, 0, 0, Err(EINVAL)),
         (W, WAKE_BITSET, 0, 1 << 32, Err(EINVAL)),
-        // The realtime clock is WAIT_BITSET's alone.
+        // The realtime clock is WAIT_BITSET alone.
         (W, WAIT | REALTIME, 0, 0, Err(ENOSYS)),
         (W, WAKE | REALTIME, 0, 0, Err(ENOSYS)),
-        // Priority inheritance is ENOTSUP, so musl's setprotocol says "not
+        // Priority inheritance is ENOTSUP, so the setprotocol of musl says "not
         // supported" and PulseAudio goes on without it.
         (W, 6, 0, 0, Err(ENOTSUP)),
         (W, 6 | PRIVATE, 0, 0, Err(ENOTSUP)),

@@ -21,7 +21,7 @@ use crate::syscall::{call_raw, N_MK_CAP_CHECK};
 /// Ungated: any process may ask about any other, which discloses nothing the
 /// process table does not already publish to everyone. It exists so a capsule
 /// can ask before acting rather than discovering a refusal mid-operation, and
-/// so a claim about what a process holds can be checked against the kernel's
+/// so a claim about what a process holds can be checked against the kernel
 /// own answer rather than a copy of it.
 ///
 /// Returns 1 when held, 0 when not or when `pid` is unknown.

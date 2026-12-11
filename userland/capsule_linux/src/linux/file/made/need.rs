@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Which calls need the family's view lent before they are answered: the
+ * Which calls need the view of the family lent before they are answered: the
  * ones that may name a path under /proc, read a /proc descriptor, or
  * release a lock another process may share. Every other call skips it.
  */

@@ -31,7 +31,7 @@ pub(super) fn id_sites() -> Vec<(&'static str, &'static str, Vec<&'static str>)>
             "dispatch/process.rs",
             include_str!("../../../../src/syscall/microkernel/dispatch/process.rs"),
             /*
-             * Kept on purpose: mmap's protection and flags are bit sets whose
+             * Kept on purpose: mmap protection and flags are bit sets whose
              * unknown bits are ignored high or low, an exit status is a C int,
              * and a futex compares one 32-bit word.
              */

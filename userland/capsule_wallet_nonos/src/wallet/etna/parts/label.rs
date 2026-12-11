@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The screen's name in the bar, "Receive", and the lead sentence a screen
+//! The screen name in the bar, "Receive", and the lead sentence a screen
 //! is allowed.
 
 use nonos_app_skeleton::PaintBuffer;
@@ -22,8 +22,8 @@ use nonos_app_skeleton::PaintBuffer;
 use super::super::roles::Role;
 use super::super::text::draw;
 
-/// The screen's name as its title. The phones' step number (`number`) is
-/// kept in the spec for the design's index and not drawn.
+/// The name of the screen as its title. The phones' step number (`number`) is
+/// kept in the spec for the index of the design and not drawn.
 pub fn screen_label(fb: &mut PaintBuffer, x: i32, top: i32, _number: &str, title: &str) -> i32 {
     draw(fb, x, top, Role::ScreenLabel, title)
 }

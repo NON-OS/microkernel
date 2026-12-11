@@ -8,8 +8,8 @@ shell and wallpaper client: it answers how many wallpapers exist, their
 slugs and sizes, and streams each image back in bounded chunks. The
 catalog of pins (slug, length, SHA-256) is built in; the images are read
 from the store through vfs, and each is served only when its bytes hash to
-its pin. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+its pin. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 desktop shell / wallpaper client

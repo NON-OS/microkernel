@@ -26,7 +26,7 @@ fn starts_at_ram_when_top_is_below_it() {
 
 #[test]
 fn steps_past_everything_in_use() {
-    // A range on the block's first byte, one on the footprint's last, one
+    // A range on the first byte of the block, one on the footprint last, one
     // from inside the footprint into the next block: each pushes the block
     // past it.
     let l = layout();

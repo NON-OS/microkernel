@@ -18,7 +18,7 @@ use core::ops::RangeInclusive;
 
 use crate::input::{InputEvent, MOD_ALT, MOD_CTRL, MOD_META};
 
-/// The keymap's own keys: modifiers, function keys, arrows and the editing
+/// The keys of the keymap: modifiers, function keys, arrows and the editing
 /// block (capsule_driver_ps2_input keymap/set1/keycodes.rs). They share
 /// numbers with real characters (Hangul Jamo and Ethiopic), so a code in
 /// this range is a key, never text.

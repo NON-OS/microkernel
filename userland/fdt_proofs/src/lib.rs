@@ -1,11 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host proofs for the kernel's device tree parser. `arch::fdt` is the
-//! kernel's own source mounted by `#[path]`, so the `crate::arch::fdt` paths
+//! Host proofs for the device tree parser of the kernel. `arch::fdt` is the
+//! the source of kernel mounted by `#[path]`, so the `crate::arch::fdt` paths
 //! inside it resolve here exactly as they do in the kernel.
 
 pub mod arch;
 
-// `fdt/find/reserved_dma` names its range type by the kernel's path.
+// `fdt/find/reserved_dma` names its range type by the path of the kernel.
 #[path = "../../../src/memory/iommu/reserved/range.rs"]
 mod reserved_range;
 pub mod memory {

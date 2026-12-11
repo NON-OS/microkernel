@@ -2,8 +2,8 @@
 
 `clock` is the desktop clock window: a digital and analog clock with the date, a stopwatch, a
 countdown timer and a tab for setting the time of day. It is for any desktop user, and it holds
-the TimeSet capability so that tab can correct the system wall clock. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+the TimeSet capability so that tab can correct the system wall clock. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ## Role
 
@@ -56,13 +56,13 @@ FileSystem, Network or Debug bit. Its only system side effect is the wall clock 
 `userland/apps_proofs` includes `civil.rs`, `says.rs`, `stopwatch.rs` and `timer.rs` and checks
 the clock with no system time, the lines Apply shows for each answer the kernel gives, and that
 the stopwatch and timer measure spans on the monotonic clock. `userland/clock_resolve_proofs`
-tests the kernel's wall clock source picker, not this window.
+tests the wall clock source picker of the kernel, not this window.
 
 ## Not done yet
 
 - Times are shown as UTC: `src/clock/state.rs` converts the raw millisecond count with no time
   zone.
-- Apply sets only hour and minute on today's date, with seconds forced to zero. With no wall
+- Apply sets only hour and minute on the date of the today, with seconds forced to zero. With no wall
   time there is no date, so Apply refuses and says so; each answer from `mk_time_adjust` is shown
   as a line on the Set tab.
 - A finished timer turns the tab red (`src/clock/paint_timer.rs`) but makes no sound.

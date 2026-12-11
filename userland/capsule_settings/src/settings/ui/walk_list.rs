@@ -16,7 +16,7 @@
 
 //! The rows that are lists, a row an entry: how many each has now, and the
 //! item each entry walks as. The walker, the heights and the hit test all
-//! read this, so a list's length is counted in one place.
+//! read this, so the length of a list is counted in one place.
 
 use nonos_policy_proto::wallpaper_labels::WALLPAPER_LABELS;
 
@@ -29,7 +29,7 @@ use super::walk::Item;
 use super::walk_metrics::{bt_rows, network_rows, saved_rows};
 
 /// How many entries a list has, the item the walker gives each one, and
-/// each entry's height.
+/// the height of each entry.
 pub type List = (usize, fn(usize) -> Item, u32);
 
 pub fn list_of(state: &State, r: &Row) -> Option<List> {

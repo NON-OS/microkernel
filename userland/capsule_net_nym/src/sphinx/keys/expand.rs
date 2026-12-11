@@ -22,7 +22,7 @@ use super::types::ExpandedSharedSecret;
 use crate::crypto::kdf::hkdf_sha256;
 use crate::crypto::types::CryptoError;
 
-/// Cut one hop's Diffie-Hellman result into the five keys the hop needs.
+/// Cut one hop Diffie-Hellman result into the five keys the hop needs.
 pub fn expand_shared_secret(secret: &[u8; 32]) -> Result<ExpandedSharedSecret, CryptoError> {
     let mut out = [0u8; EXPANDED_SHARED_SECRET_LENGTH];
     hkdf_sha256(

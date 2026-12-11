@@ -1,6 +1,6 @@
 # nonos_aml
 
-NONOS's own ACPI Machine Language interpreter, written from the ACPI 6.5
+The ACPI Machine Language interpreter of NONOS, written from the ACPI 6.5
 specification (UEFI Forum) and nothing else. It runs inside `capsule_acpi`,
 never in the kernel: on other systems AML runs in ring 0, where one firmware
 bug or one hostile SSDT reaches all of memory. Here a table that loops, faults
@@ -21,7 +21,7 @@ or asks for a region it was not granted stops the capsule, not the machine.
 | `load` | tables loaded in order into the namespace; field unit layout | 5.2.11, 19.6.48 |
 | `object` | values, references, the implicit and explicit conversions | 19.3.5, 19.6 |
 | `exec` | the interpreter: methods, control flow, operators, mutexes, events, the budget | 19 |
-| `region` | field access arithmetic: widths, units, UpdateRule, the Global Lock's steps | 5.2.10.1, 19.6.48 |
+| `region` | field access arithmetic: widths, units, UpdateRule, the Global Lock steps | 5.2.10.1, 19.6.48 |
 | `exec/field` | regions, field units, IndexField, BankField, buffer fields, _REG, Load | 5.5.2.4, 6.5.4, 19.6 |
 | `events` | the SCI: FADT event blocks, fixed events, GPE blocks and methods, ACPI mode | 4.8, 5.2.9, 5.6.4 |
 | `ec` | the embedded controller: handshake, ECDT, _CRS ports, _Qxx | 5.2.16, 12 |
@@ -35,7 +35,7 @@ that is larger than the limit. `parse::load` reads its term list into an
 `Arena`: one node per object, with its operands in grammar order. A method
 body is kept as bytes (a `DEFERRED` node) and read by `parse::body` once
 every table is loaded, because the bytes alone never say how many arguments
-a call passes: only the called method's definition, or an `External`, does.
+a call passes: only the called method definition, or an `External`, does.
 The parser asks the namespace through the `Scopes` trait.
 
 A name in a SuperName is never called, though the grammar allows a call
@@ -71,11 +71,11 @@ of Sleep, Stall and timed waits by default): a method that loops, recurses,
 allocates or waits without end stops with a `Fault` naming the table and
 offset, and the mutexes it held are released.
 
-- Integers are 64 bits, or 32 when the DSDT's revision is below 2.
+- Integers are 64 bits, or 32 when the revision of the DSDT is below 2.
 - Arguments are copied in; a reference passed by RefOf is written through.
-  A Store to a Name converts to the Name's type and a buffer keeps its
+  A Store to a Name converts to the type of the Name and a buffer keeps its
   length; CopyObject replaces. What a method defines is removed when it
-  returns, and its slot's generation changes, so a reference kept past
+  returns, and the generation changes of its slot, so a reference kept past
   that is stale, not dangling.
 - Mutexes belong to one evaluation, nest, and are taken only in rising sync
   level order; serialized methods take their own. A wait that nothing in
@@ -90,27 +90,27 @@ Every register access goes through the `Host`: `region_read` and
 `region_write` for SystemMemory, SystemIO, PCI_Config, EmbeddedControl and
 SystemCMOS; `transaction` for SMBus, IPMI, GenericSerialBus and PCC fields,
 whose data buffer goes in and whose response comes back in the source
-buffer; `gpio` for pins named by a field's Connection; `table` for
-DataTableRegion (read from the platform's copy, never written) and
+buffer; `gpio` for pins named by the Connection of a field; `table` for
+DataTableRegion (read from the copy of the platform, never written) and
 LoadTable; `lock_word` and `lock_released` for the FACS Global Lock.
 
 - A field takes one access per access-width unit it touches. AnyAcc takes
   the narrowest naturally aligned width up to eight bytes that holds the
   field in one access; embedded controller and CMOS fields are read by
-  bytes. A partial unit is written by the field's UpdateRule; the written
+  bytes. A partial unit is written by the UpdateRule of the field; the written
   word is cut to the access width. A field wider than an integer reads as a
-  buffer. An access past the region's end is a fault.
+  buffer. An access past the end of the region is a fault.
 - IndexField writes the byte offset to its index field, then moves the data
   field. BankField writes its bank value before each access. A Lock field,
   and Acquire(\_GL), hold the Global Lock (pending marked, firmware waited
-  for by polling under the time budget; the SCI's GBL_STS is cleared by the
+  for by polling under the time budget; the GBL_STS of the SCI is cleared by the
   event layer, and `Pm1Cnt::release_lock` writes GBL_RLS).
 - A PCI_Config region carries the _ADRs from its device up to the host
-  bridge (PNP0A03/PNP0A08) and the bridge's _SEG and _BBN.
-- A space's accesses fault until `Machine::connect(aml, space)` marks its
+  bridge (PNP0A03/PNP0A08) and the bridge _SEG and _BBN.
+- A space accesses fault until `Machine::connect(aml, space)` marks its
   handler ready; `connect` runs _REG(space, 1) in every scope that holds a
   region of the space, and reports the _REGs that faulted.
-- A region or buffer field a method defines resolves then, in the method's
+- A region or buffer field a method defines resolves then, in the method
   frame, so its arguments are in scope; it is gone when the method returns.
 - Load (from a region, a field or a buffer), LoadTable (by signature and
   OEM ids, under RootPathString, with ParameterData stored) and Unload; what
@@ -144,28 +144,28 @@ reasons is recalled, and every row is marked unverified.
 SMI_CMD and ACPI_ENABLE, and the PM1 and GPE blocks, preferring an X_ field
 that gives an address. Only System I/O blocks are reached; a block in memory
 is refused. `enter_acpi_mode` writes ACPI_ENABLE to SMI_CMD and waits,
-bounded, for SCI_EN. `handlers` finds \_GPE's _Lxx and _Exx methods and
+bounded, for SCI_EN. `handlers` finds \_GPE _Lxx and _Exx methods and
 `wake_gpes` the events devices' _PRW name.
 
 `Events::new` arms every event that has a method, sits in a block and is no
-device's wake event; wake events are never enabled. `start` turns every GPE
-off and clears it before arming, and enables in PM1 only the Global Lock's
+the wake event of the device; wake events are never enabled. `start` turns every GPE
+off and clears it before arming, and enables in PM1 only the Global Lock
 release, plus the power and sleep buttons if the `Policy` says so (off by
 default: the kernel reads the power button itself). `on_sci` clears the
 fixed events it serves, then for each pending armed GPE: disable, clear an
-edge event's status, run its method through the caller's evaluator, clear a
-level event's status, re-enable. A level event whose method fails stays
+the status of edge event, run its method through the evaluator of the caller, clear a
+the status of level event, re-enable. A level event whose method fails stays
 disabled, since its source is still asserting. Register access goes through
 `EventIo`, in the capsule MkAcpiPort.
 
 ## Embedded controller
 
-`ec::read` and `ec::write` move one byte of the EC's address space through
+`ec::read` and `ec::write` move one byte of the address space of the EC through
 its data and command ports, waiting for IBF to clear before each byte in
 and for OBF before each byte out (12.3), a second at most. `pending` and
 `query` read SCI_EVT and issue QR_EC. The ports come from the ECDT
-(`parse_ecdt`, so EC fields work before the EC's _REG) or the EC device's
-_CRS (`ec_ports`); `query_methods` finds its _Qxx. The EC's GPE is armed
+(`parse_ecdt`, so EC fields work before the _REG of the EC) or the EC device
+_CRS (`ec_ports`); `query_methods` finds its _Qxx. The GPE of the EC is armed
 with `Events::arm_native` and served by the caller (`Dispatch::Native`) as
 an edge event.
 

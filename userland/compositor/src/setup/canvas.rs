@@ -17,7 +17,7 @@
 //! The canvas clients draw on, and the screen it reaches.
 //!
 //! Applications draw one pixel per pixel at fixed sizes. On a panel of 2560
-//! by 1440 or more, a laptop's at about 220 per inch, that made every window
+//! by 1440 or more, a laptop at about 220 per inch, that made every window
 //! and its text half the size it was drawn to be. Such a screen gets a canvas
 //! half as wide and tall: clients are told its size, everything is composed
 //! onto it as before, and each damaged rectangle is doubled onto the screen

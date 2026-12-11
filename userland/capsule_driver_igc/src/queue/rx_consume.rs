@@ -37,7 +37,7 @@ impl RxRing {
         if unsafe { read_volatile(addr_of!((*desc).staterr)) } == 0 {
             return None;
         }
-        // Length and the full status are the part's only once status is seen.
+        // Length and the full status are the only once status of the part is seen.
         nonos_libc::dma_rmb();
         let staterr = unsafe { read_volatile(addr_of!((*desc).staterr)) };
         let length = unsafe { read_volatile(addr_of!((*desc).length)) };

@@ -18,13 +18,13 @@
 //! so it stays in the dock, but the compositor draws every layer it holds:
 //! a window stays on screen until its owner takes its layer off, as a native
 //! app does (app_skeleton runner/apply_drain.rs). So a minimise takes the
-//! window's layer off the compositor and lets go of its buffers, leaving the
+//! window layer off the compositor and lets go of its buffers, leaving the
 //! window registered afresh when it is shown again (reshape.rs).
 //!
 //! It is shown again when the desktop shell says the window was chosen (its
 //! dock tile clicked), which reaches this capsule as the focus-self control
-//! frame every app's process is sent (input/control.rs); the guest's last
-//! buffer is drawn on a new surface at the window's old place.
+//! frame the process of every app is sent (input/control.rs); the guest last
+//! buffer is drawn on a new surface at the old place of the window.
 
 use core::mem;
 
@@ -38,7 +38,7 @@ use crate::linux::guest::Guest;
 use super::super::scene::Scene;
 use super::window::APP_LAYER_Z;
 
-/// The shown window hidden: its layer taken off the compositor's scene and
+/// The shown window hidden: its layer taken off the scene of the compositor and
 /// its buffers let go of, its window kept in the window manager (which the
 /// caller has told to minimise it). A later restore shows it where it was.
 pub fn hide(scene: &mut Scene) {
@@ -65,7 +65,7 @@ pub fn hide(scene: &mut Scene) {
 }
 
 /// The window shown again after a minimise, at its old place: the window
-/// manager told to restore, raise and focus it, and the guest's last buffer
+/// manager told to restore, raise and focus it, and the last buffer of the guest
 /// drawn on a new surface (present/window.rs). A window not minimised is
 /// only raised and focused, as the click asks.
 pub fn restore(guest: &mut Guest) {
@@ -89,7 +89,7 @@ pub fn restore(guest: &mut Guest) {
     let s = guest.scene.surfaces.iter().find(|s| s.id == surface);
     let buffer = s.filter(|s| !s.attached).and_then(|s| s.pending);
     if let Some(buffer) = buffer {
-        // A buffer of the window's shape opens a new surface for it
+        // A buffer of the shape of the window opens a new surface for it
         // (reshape.rs is Open, win.shape having been cleared on hide).
         let _ = super::show::present(guest, surface, buffer);
     }

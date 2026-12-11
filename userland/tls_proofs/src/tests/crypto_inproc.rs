@@ -136,7 +136,7 @@ fn p384_takes_a_good_signature_and_refuses_every_change_to_it() {
 #[test]
 fn rsa_refuses_what_the_pool_frame_could_not_carry_and_keys_that_do_not_parse() {
     let digest = [0u8; 32];
-    // Lengths past two bytes are refused before any parse, as the pool's
+    // Lengths past two bytes are refused before any parse, as the pool
     // frame would refuse them.
     let long = vec![0u8; 65_536];
     assert!(!rsa(1, 1, &long, &[0u8; 256], &digest));
@@ -145,7 +145,7 @@ fn rsa_refuses_what_the_pool_frame_could_not_carry_and_keys_that_do_not_parse() 
     assert!(!rsa(0, 0, &[0x30, 0x03, 0x02, 0x01, 0x00], &[0u8; 256], &digest), "not an SPKI");
 }
 
-// capsule_crypto's protocol constants, from its own source.
+// the protocol constants of capsule_crypto, from its own source.
 #[path = "../../../capsule_crypto/src/protocol/primitives.rs"]
 mod pool_primitives;
 #[path = "../../../capsule_crypto/src/protocol/types.rs"]
@@ -164,7 +164,7 @@ fn crypto_inproc_limits_are_the_pools() {
     assert_eq!(RSA_FIELD_MAX, u16::MAX as usize);
     assert_eq!(RSA_FIXED, 6);
     // The in-process functions take exactly these sizes (fixed arrays, held
-    // to the limits by const asserts in crypto_inproc.rs), as the pool's
+    // to the limits by const asserts in crypto_inproc.rs), as the pool
     // handlers refuse any other payload length.
     let p256: fn(&[u8; 65], &[u8; 64], &[u8; 32]) -> bool = crate::crypto_inproc::p256;
     let p384: fn(&[u8; 97], &[u8; 96], &[u8; 48]) -> bool = crate::crypto_inproc::p384;
@@ -186,15 +186,15 @@ fn rsa_is_refused_one_byte_past_each_pool_limit() {
     assert!(!rsa(1, 1, &[], &[], &over));
 }
 
-/// The pool's rsa_scheme.rs offers SHA-1 (hashid 3) under schemes 0 and 2,
+/// The rsa_scheme.rs of the pool offers SHA-1 (hashid 3) under schemes 0 and 2,
 /// for Alpine package indexes and directory authority certificates, and the
 /// in-process backend shares that file, so `sha1` is linked here too. The
 /// TLS 1.3 handshake never reaches it: every RSA check nonos_tls makes
 /// itself, read from its source, names scheme 0 or 1 and a SHA-2 hash id
 /// (CertificateVerify 0x0804, 0x0805 and 0x0401; certificate links signed
 /// with PKCS#1 SHA-256 or SHA-384, or PSS SHA-256). The callers of the
-/// exported `verify_rsa` outside it, capsule_linux's package signatures and
-/// capsule_net_anon's TLS 1.2, choose their own schemes and are the pool's
+/// exported `verify_rsa` outside it, the package signatures of capsule_linux and
+/// capsule_net_anon TLS 1.2, choose their own schemes and are the pool
 /// existing SHA-1 users; neither builds with `inproc-crypto`.
 #[test]
 fn no_tls_rsa_check_selects_sha1_or_the_unprefixed_scheme() {

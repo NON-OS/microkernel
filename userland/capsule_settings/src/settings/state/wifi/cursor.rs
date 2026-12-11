@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where the Wi-Fi panel's selection may stand. It runs over the scanned
+//! Where the selection of the Wi-Fi panel may stand. It runs over the scanned
 //! networks and then the saved ones, so it is kept inside that list.
 //!
 //! It used to be kept inside the adapter list instead: with one adapter,

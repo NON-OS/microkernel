@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * /dev: the names a Linux program finds there, with Linux's numbers, and
+ * /dev: the names a Linux program finds there, with the numbers of Linux, and
  * the links into /proc/self/fd. The devices themselves, null, zero, full,
  * random and urandom, are descriptors file/dev.rs answers.
  *
- * A guest's console is a stream, as a pipe is, so /dev/tty answers ENXIO,
+ * The console of a guest is a stream, as a pipe is, so /dev/tty answers ENXIO,
  * which is what Linux answers a process with no controlling terminal,
  * unless its session has a pseudo-terminal: /dev/ptmx and /dev/pts/N are
- * linux::pty's, which opens them before they reach here. /dev/shm is the family's own private directory in
+ those of * linux::pty, which opens them before they reach here. /dev/shm is the private directory of the family in
  * the store, and is not made here.
  */
 

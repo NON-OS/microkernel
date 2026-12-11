@@ -1,8 +1,8 @@
-# virtio-scsi: virtio's SCSI host (1af4:1048, and 1af4:1004 with the
-# modern capabilities): QEMU's virtio-scsi-pci. The modern transport's
+# virtio-scsi: virtio SCSI host (1af4:1048, and 1af4:1004 with the
+# modern capabilities): QEMU virtio-scsi-pci. The modern transport
 # regions through MMIO, one coherent DMA grant for the ring, the request
 # and the buffer, polled (no Irq). Serves the disks and CD drives on its
-# targets on the block wire (NBW1) through nonos_scsi, to the kernel's
+# targets on the block wire (NBW1) through nonos_scsi, to the kernel
 # client and a StoreWrite holder alone.
 
 CAPSULE_SLUG             := driver-virtio-scsi

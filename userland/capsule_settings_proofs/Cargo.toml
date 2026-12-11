@@ -17,9 +17,9 @@ nonos_seal = { path = "../nonos_seal" }
 nonos_policy_proto = { path = "../policy_proto" }
 # NBTC v1, which the Bluetooth page reads and writes.
 nonos_bt_proto = { path = "../bt_proto" }
-# The apps' shared text input, which the panel's fields edit by.
+# The apps' shared text input, which the fields of the panel edit by.
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
-# The display scale the panel's metrics are read at, and the font the cards
+# The display scale the metrics of the panel are read at, and the font the cards
 # are measured and drawn in.
 nonos_toolkit = { path = "../toolkit", default-features = false }
 

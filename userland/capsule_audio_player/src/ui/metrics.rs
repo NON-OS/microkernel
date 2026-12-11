@@ -100,12 +100,12 @@ pub fn metrics() -> Metrics {
 }
 
 /// `logical` pixels at the display scale in force, in drawing pixels, signed
-/// for the player's boxes.
+/// for the boxes of the player.
 pub fn px(logical: i32) -> i32 {
     scale().px(logical.max(0) as u32) as i32
 }
 
-/// The scale's hairline, in drawing pixels.
+/// The hairline of the scale, in drawing pixels.
 pub fn hair() -> i32 {
     scale().hair() as i32
 }

@@ -1,6 +1,6 @@
 # ehci: an EHCI host controller, the USB 2.0 high-speed host of chipsets
 # before xHCI and of QEMU, VirtualBox and VMware, served on driver.ehci0 with
-# driver.xhci0's wire; full- and low-speed devices go to its companions.
+# the wire of the driver.xhci0; full- and low-speed devices go to its companions.
 
 CAPSULE_SLUG             := driver-ehci
 CAPSULE_HANDLE           := driver.ehci0
@@ -13,7 +13,7 @@ CAPSULE_SERVICE_ENDPOINT := service:4512:driver.ehci0
 CAPSULE_REPLY_ENDPOINT   := reply:4513:endpoint.4294967397
 # IPC | Memory | DeviceEnum | Driver | Mmio | Dma
 #   = 0x08 | 0x10 | 0x8000 | 0x10000 | 0x20000 | 0x80000 = 0xB8018
-# Mmio for the controller's registers, Dma for its schedule region. No Pio
+# Mmio for the registers of the controller, Dma for its schedule region. No Pio
 # or Irq: the controller is polled.
 CAPSULE_REQUIRED_CAPS    := 0xB8018
 # Debug, granted only by a build that compiles `capsule-serial-debug`.

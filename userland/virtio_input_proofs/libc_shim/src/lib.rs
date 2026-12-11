@@ -16,7 +16,7 @@
 
 //! The things the included driver files take from `nonos_libc`: the input
 //! event and its kinds, a post that records each event on this thread, and
-//! libc's own absolute-range file.
+//! the absolute-range file of libc.
 
 use std::cell::RefCell;
 

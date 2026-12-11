@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The order a described device's claim and release keep, read from the
-//! kernel's source: dispatched by kind, every stream in or none, refused
+//! The order a described device claim and release keep, read from the
+//! the source of kernel: dispatched by kind, every stream in or none, refused
 //! rather than unconfined when its unit is not in service, and every one
 //! of its streams out at release.
 

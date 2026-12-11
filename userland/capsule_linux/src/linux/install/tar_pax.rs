@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Pax extended headers: `length key=value\n` records that override the
-//! next entry's fields. Only the two that change where a file lands are
+//! the fields of next entry. Only the two that change where a file lands are
 //! taken; timestamps and checksums are recorded by nothing here.
 
 use alloc::vec::Vec;

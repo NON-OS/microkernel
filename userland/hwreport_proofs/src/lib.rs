@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The hardware report's rules, proven on the host.
+//! The rules of the hardware report, proven on the host.
 
 #[cfg(test)]
 mod acpi_tests;

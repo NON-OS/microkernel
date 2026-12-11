@@ -48,7 +48,7 @@ pub fn run() -> ! {
             continue;
         }
         super::grant::reap_due(&mut reaped);
-        /* A sender without Network is served only on its family's grant. */
+        /* A sender without Network is served only on the grant of its family. */
         if let Some(out) = super::grant::gate(sender, &rx[..n as usize]) {
             let _ = mk_ipc_reply(sender, out.as_ptr(), out.len());
             continue;
@@ -62,7 +62,7 @@ pub fn run() -> ! {
         // silent continue here makes it wait out its whole timeout and tear
         // the session down for what was one malformed frame. Close it
         // explicitly instead, so the caller fails fast and reconnects.
-        // A frame that names a stream is that stream's; one that names none
+        // A frame that names a stream is that of that stream; one that names none
         // is stream 0, the one conversation every caller had before (`who`).
         let unnamed = who(sender, UNNAMED);
         let out = match ask(&rx[..n as usize]) {
@@ -80,12 +80,12 @@ pub fn run() -> ! {
     }
 }
 
-/// A numbered exchange of `w`'s, by the rule in `kept`.
+/// A numbered exchange of `w`, by the rule in `kept`.
 ///
 /// One that is not the first of a conversation, for a conversation this
 /// proxy does not hold and has no answer kept for, was lost: this proxy was
 /// restarted under it, or ended and forgot it. Starting a conversation on
-/// it would read the caller's stream bytes as a SOCKS greeting and close,
+/// it would read the caller stream bytes as a SOCKS greeting and close,
 /// which the caller could only report as the far end hanging up.
 fn numbered(w: Who, seq: u32, body: &[u8]) -> Vec<u8> {
     if lost(seq, super::feed::holds(w), super::kept::holds(w, seq)) {
@@ -105,7 +105,7 @@ fn status() -> Vec<u8> {
     }
 }
 
-/// Forget `w`'s conversation and the answer kept for it.
+/// Forget `w` conversation and the answer kept for it.
 fn forget(w: Who) -> Vec<u8> {
     super::kept::forget(w);
     super::feed::reset_client(w).encode()

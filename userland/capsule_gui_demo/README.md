@@ -55,4 +55,4 @@ No proof crate or host test covers this capsule.
 Nothing recorded.
 
 The app model it is built on is described in
-[Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+[Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).

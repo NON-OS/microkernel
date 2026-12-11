@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where everything in a pack must be: each name right after the last in
-//! the names block, each file's bytes at the one place the builder puts
-//! them, a version 2 file's page digests right after the last file's,
+//! the names block, the bytes of each file at the one place the builder puts
+//! them, the page of a version 2 file digests right after those of the last file,
 //! every byte between zero, and nothing past the last file.
 
 use crate::format::{up, DIGEST_LEN, VERSION_V1};
@@ -24,7 +24,7 @@ use crate::index::Index;
 use crate::kind::Kind;
 use crate::refused::Refused;
 
-/// `data`, the whole pack when there is one to check the data's gaps in.
+/// `data`, the whole pack when there is one to check the gaps of the data in.
 pub fn placed(index: &Index<'_>, data: Option<&[u8]>) -> Result<(), Refused> {
     let (head, header) = (index.head, index.header);
     let (mut name_at, mut end, mut page) = (header.names.0, header.data, 0);
@@ -41,7 +41,7 @@ pub fn placed(index: &Index<'_>, data: Option<&[u8]>) -> Result<(), Refused> {
         }
         name_at += e.name.len();
         let paged = header.version != VERSION_V1 && e.kind == Kind::File;
-        // Each version 2 file's digests follow the last file's.
+        // Each version the digests of 2 file follow those of the last file.
         if paged && e.pages.start != page {
             return Err(Refused::Layout);
         }
@@ -61,7 +61,7 @@ pub fn placed(index: &Index<'_>, data: Option<&[u8]>) -> Result<(), Refused> {
     }
     let names_whole = name_at == header.names.1 && zero(&head[header.pages.1..header.data]);
     let table_whole = page * DIGEST_LEN == header.pages.1 - header.pages.0;
-    // Not a byte past the last file's: one pack has one length.
+    // Not a byte past those of the last file: one pack has one length.
     if !names_whole || !table_whole || end != index.len {
         return Err(Refused::Layout);
     }

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One MDIC cycle to the internal PHY, bounded on the clock. The caller holds
-//! this port's PHY lock (owner.rs) around it.
+//! the PHY lock of this port (owner.rs) around it.
 
 use crate::bring::wait::until;
 use crate::facts::bounds::MDIC_MS;

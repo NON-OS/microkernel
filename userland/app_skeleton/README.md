@@ -5,7 +5,7 @@ An app is a struct that implements the `App` trait and a `_start` that
 calls `run`; the skeleton does the rest: it waits for the desktop services,
 opens the window, subscribes to input, decorates and moves the window, and
 runs the frame loop. It is a library, not a capsule. The full model is in
-[Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+[Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).
 
 ## The App trait
 
@@ -37,7 +37,7 @@ accessory widget (`titlebar_accessory_w`, `paint_accessory`,
 
 ## Window handling
 
-Windows are decorated client side with the toolkit's `decorations`. A
+Windows are decorated client side with the toolkit `decorations`. A
 press anywhere sends the window manager `window_raise` and `window_focus`
 (`runner/click_focus.rs`). While a button is held, `PressGrab`
 (`runner/press_part.rs`) keeps every pointer event on the part of the
@@ -59,7 +59,7 @@ borders below the titlebar resize it (`runner/drag.rs`).
 | `toolkit` | `toolkit` | theme and component requests |
 
 The vfs calls take an owner pid, which `vfs_pool` accepts only when it is
-the sender's own (apps pass `mk_getpid()`). `vfs_pool` serves only a
+the sender (apps pass `mk_getpid()`). `vfs_pool` serves only a
 process holding FileSystem, so an app that uses it needs that bit in its
 `Capsule.mk`.
 

@@ -16,15 +16,15 @@
 
 //! "NNET", the NIC protocol net.core and net.l2 speak with every wired and
 //! Wi-Fi driver (capsule_driver_rtl8139/src/protocol): a 20-byte header,
-//! then in a reply a status word and the op's payload.
+//! then in a reply a status word and the payload of the op.
 
 pub const MAGIC: u32 = 0x4E4E_4554;
 pub const VERSION: u16 = 1;
 pub const HDR_LEN: usize = 20;
 pub const STATUS_LEN: usize = 4;
-/// Where a reply's payload starts.
+/// Where the payload of a reply starts.
 pub const DATA_AT: usize = HDR_LEN + STATUS_LEN;
-/// A received frame's payload: its length, then its bytes.
+/// The payload of a received frame: its length, then its bytes.
 pub const RX_PREFIX_LEN: usize = 4;
 pub const STATS_LEN: usize = 48;
 

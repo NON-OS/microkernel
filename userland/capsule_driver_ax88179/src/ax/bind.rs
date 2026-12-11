@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Binding an AX88179 or AX88178A: a listed vendor and product (ids.rs)
-//! with the chip's vendor interface in one of its configurations
+//! with the vendor interface of the chip in one of its configurations
 //! (function.rs), every interface of that configuration held with the
 //! host, the pipes given to the controller, the device configured, then
-//! brought up (bring_up.rs) with the run's drawn station address written
+//! brought up (bring_up.rs) with the drawn station address of the run written
 //! into it. The factory address is never read. Each step that stops the
 //! bind is named; a listed device with no vendor interface is another
-//! driver's (a class configuration), never failed here.
+//! driver (a class configuration), never failed here.
 
 use alloc::vec::Vec;
 

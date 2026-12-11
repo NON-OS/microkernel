@@ -17,9 +17,9 @@
 /*
  * Whether this family holds a model.
  *
- * A personality hosts one family, so this is the family's mark. It is set
+ * A personality hosts one family, so this is the mark of the family. It is set
  * when a model is first opened and never cleared: from then on the
- * family's console output reaches only its launcher, never the serial
+ * family console output reaches only its launcher, never the serial
  * log, and the family has no network, since nothing a model is shown or
  * says may leave the machine or land in a log.
  */

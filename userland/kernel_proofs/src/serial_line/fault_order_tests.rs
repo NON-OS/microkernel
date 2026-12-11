@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A kernel-mode fault may come while its CPU holds the heap's, the logger's
-//! or the port's lock. So between the fatal line and the panic path the
+//! A kernel-mode fault may come while its CPU holds those of the heap, the logger
+//! or the lock of the port. So between the fatal line and the panic path the
 //! kernel branch of each handler allocates nothing and logs nothing.
 
 const EXC: &str = "../../../../src/interrupts/handlers/exceptions/";

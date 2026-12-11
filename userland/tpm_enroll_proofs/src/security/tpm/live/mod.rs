@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The enrollment commands against a real TPM 2.0 implementation, with
-//! tpm2-tools as the registrar's reference.
+//! tpm2-tools as the reference of the registrar.
 
 mod activate_tests;
 mod cert_ecc_tests;
@@ -28,10 +28,10 @@ mod ek_tests;
 mod floor_authorisation_tests;
 mod floor_release;
 mod floor_shadow_tests;
-/// The kernel's half of the floor shadow, for floor_shadow_tests.
+/// The kernel half of the floor shadow, for floor_shadow_tests.
 #[path = "../../../../../../src/fs/blockfs_volume/shadow_field.rs"]
 mod kernel_shadow;
-/// The kernel's definition of the floor pair, for owner_state_tests.
+/// The kernel definition of the floor pair, for owner_state_tests.
 #[path = "../../../../../../src/security/tpm/owner/pair_names.rs"]
 mod kernel_pair_names;
 mod floor_tests;

@@ -18,7 +18,7 @@
 use core::sync::atomic::{AtomicU32, Ordering};
 
 /*
- * The pool's service port is fixed for the life of the system, and it was
+ * The service port of the pool is fixed for the life of the system, and it was
  * looked up with a syscall before every signature check. Kept after the first
  * lookup that succeeds; a failed lookup is not kept, so a pool that was not
  * up yet is found later. Any CPU may race the first store, and every racer
@@ -36,10 +36,10 @@ pub const CRYPTO_WAIT_MS: u64 = 3_000;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct PoolSilent;
 
-/// A signature check's verdict, or none, because the pool never answered.
+/// A signature check verdict, or none, because the pool never answered.
 pub type Checked = Result<bool, PoolSilent>;
 
-/// What the kernel's call returns when the wait runs out.
+/// What the call returns of the kernel when the wait runs out.
 #[cfg(not(feature = "inproc-crypto"))]
 pub(crate) const ETIMEDOUT: i64 = -110;
 

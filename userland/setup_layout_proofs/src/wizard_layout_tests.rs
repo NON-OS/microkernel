@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! First-boot setup's layout on every canvas: every region on the canvas,
+//! The layout of First-boot setup on every canvas: every region on the canvas,
 //! in order and apart, every space a whole number of units, and every
-//! screen's content above the keys.
+//! the content of screen above the keys.
 
 use crate::displays::{canvases, Canvas};
 use crate::wizard_layout::{column, layout, most_body, window, Layout, QWEN_AFTER_LINES, STEPS};
@@ -37,7 +37,7 @@ fn every_region_lies_on_the_canvas_in_order() {
         assert!(col_x + col_w + 8 * u <= c.width, "{at}: the column keeps its right margin");
         assert!(l.list_w <= col_w, "{at}: lists stay in the column");
 
-        // The panel: the emblem's glow, the captions and every step inside it.
+        // The panel: the emblem glow, the captions and every step inside it.
         let glow = (l.emblem_w / 24).max(3);
         assert!(l.emblem_x >= glow && l.emblem_y >= glow, "{at}: the emblem's glow is on screen");
         assert!(l.emblem_x + l.emblem_w + glow <= l.panel_w, "{at}: the emblem is in the panel");
@@ -110,7 +110,7 @@ const SCREENS: [(&str, u32, u32, u32); 12] = [
     // The name as typed; the three rules; why the last key was refused.
     ("name", 1, 4, 2),
     ("time zone", 1, 0, 0),
-    // Three modes; the install mode's six lines.
+    // Three modes; the six lines of the install mode.
     ("mode", 3, 6, 1),
     // No network and six heard; the driver, the passphrase and its rule, what
     // the row does, WPA3, remembering, the wired card.
@@ -133,7 +133,7 @@ fn every_screen_fits_above_the_keys() {
     for (c, l) in each() {
         let room = l.body_end - l.body_y;
         for (name, rows, lines, gaps) in SCREENS {
-            // A list's closing rule is drawn in the gap after it.
+            // The closing rule of a list is drawn in the gap after it.
             let need = rows * l.row_h + lines * l.line_h + gaps * l.gap;
             assert!(need <= room, "{}x{}: {name} needs {need}, has {room}", c.width, c.height);
         }

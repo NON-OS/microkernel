@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The family's extended attributes, by path. */
+/* The extended attributes of the family, by path. */
 
 use alloc::vec::Vec;
 use core::cell::RefCell;

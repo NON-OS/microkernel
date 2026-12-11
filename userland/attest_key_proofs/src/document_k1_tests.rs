@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! K1's fields: after the DMA posture, the count of quoted PCRs, each
-//! index and its value in the kernel's order, then the log, length first.
+//! The fields of K1: after the DMA posture, the count of quoted PCRs, each
+//! index and its value in the order of the kernel, then the log, length first.
 //! And what came before the posture is where version one put it.
 
 use super::document_tests::{doc, PCRS_AT};

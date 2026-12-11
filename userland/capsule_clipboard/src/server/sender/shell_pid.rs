@@ -17,7 +17,7 @@
 
 use nonos_libc::mk_service_lookup;
 
-/// The pid that registered the desktop shell's name, as the registry says.
+/// The pid that registered the name of the desktop shell, as the registry says.
 pub fn shell_pid() -> Option<u32> {
     let name = b"desktop_shell";
     let (mut port, mut pid) = (0u32, 0u32);

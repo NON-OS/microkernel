@@ -21,9 +21,9 @@ anchor on the way out and on the way back. It is `no_std`.
                  the pinned relay: PUT or GET /v1/proof/<anchor hex>
 ```
 
-- **Who may ask.** The caller is named by the kernel's service registry:
+- **Who may ask.** The caller is named by the service registry of the kernel:
   the pid that owns `app.store` or `market.index` (`src/callers.rs`). A
-  PUT is `app.store`'s alone; GET and STATUS are either's. Anyone else is
+  PUT is `app.store` alone; GET and STATUS are either. Anyone else is
   `EPERM` before its body is read (`src/desk/answer.rs`).
 - **One transfer at a time.** A transfer runs from its first PUT chunk or
   its first GET to Held or Failed; one under way makes every other `EBUSY`
@@ -53,7 +53,7 @@ anchor on the way out and on the way back. It is `no_std`.
 The endpoint is `service:5202:nonos.prove.fetch`. Requests arrive with
 `MkIpcRecvFrom`, which names the sending pid, and each is answered with
 `MkIpcReply`. The frame is `nonos_proof_abi::wire::fetch` (`FETCH_MAGIC`):
-PUT chunks, GET by anchor and STATUS, each answered with the transfer's
+PUT chunks, GET by anchor and STATUS, each answered with the transfer
 stage or a negative errno (`src/desk/errno.rs`).
 
 ## Capabilities
@@ -67,7 +67,7 @@ CAPSULE_REQUIRED_CAPS := 0x3D
 CoreExec, Network (the route to the relay), IPC (its endpoint, and
 `net.socks5` or `net.anon`), Memory (a container in flight, at most 1 MiB)
 and Crypto (`CryptoRandom` for TLS). The same mask is declared in the
-binary's `.nonos.caps` section (`src/caps.rs`). Debug is optional and
+binary `.nonos.caps` section (`src/caps.rs`). Debug is optional and
 granted only by a `capsule-serial-debug` build. No `DeviceSecret` and no
 `FileSystem`.
 

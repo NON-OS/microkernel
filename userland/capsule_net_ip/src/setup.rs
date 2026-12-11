@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Capsule bring-up. Resolves `net.l2` through `MkServiceLookup`,
-//! reads the underlying NIC's MAC, and seeds the interface config
+//! reads the MAC of the underlying NIC, and seeds the interface config
 //! with the MAC + a zero IPv4 (DHCP fills the IPv4 later through
 //! the OP_SET_CONFIG entry on `net.ip`).
 

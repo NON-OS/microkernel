@@ -25,7 +25,7 @@ use crate::consts::{AK_LEN, PCR_COUNT, PCR_LEN};
 /// A version 5 document, borrowed from the bytes it was read from.
 ///
 /// `challenge`, `registry_root` and the DMA posture are authenticated only
-/// through the quote's `extraData`. `capsule_count` is not bound, and is
+/// through the quote `extraData`. `capsule_count` is not bound, and is
 /// checked against the entries, which are. `registry_complete` is not bound
 /// either and is no evidence: anyone on the way can set it. What says the
 /// registry is complete is that the kernel PCR 9 names quotes only when it
@@ -44,7 +44,7 @@ pub struct Doc<'a> {
     pub identity_devices: u32,
     /// The PCR values, in `QUOTED_PCRS_V4` order.
     pub pcrs: [&'a [u8; PCR_LEN]; PCR_COUNT],
-    /// The firmware's TCG event log, as the loader carried it.
+    /// The TCG event log of the firmware, as the loader carried it.
     pub log: &'a [u8],
     /// `TPMS_ATTEST`, byte for byte as the TPM signed it.
     pub attest: &'a [u8],

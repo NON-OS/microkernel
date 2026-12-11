@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! INTENT: check that the calldata's selector belongs to its kind, and quote
-//! it: `to` is the kind's config contract, its NOX flags read again now; an
-//! approve's spender must be the config Settlement, Escrow or Bond, read the
-//! same way; a ShieldClaim must pay its sender. Then the sender's next nonce, the node's estimate (padded by a
+//! INTENT: check that the selector of the calldata belongs to its kind, and quote
+//! it: `to` is the config contract of the kind, its NOX flags read again now; an
+//! the spender of approve must be the config Settlement, Escrow or Bond, read the
+//! same way; a ShieldClaim must pay its sender. Then the next nonce of the sender, the estimate of the node (padded by a
 //! fifth) and fee suggestions, in one batch. The calldata is the key
-//! holder's; settle returns none and changes none.
+//! those of holder; settle returns none and changes none.
 
 use alloc::vec::Vec;
 

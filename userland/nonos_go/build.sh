@@ -10,7 +10,7 @@
 #
 #   userland/nonos_go/build.sh [out-dir]     (default target/nonos_go)
 #
-# GOROOT_BOOTSTRAP names the build machine's Go, go1.24.6 or later; without
+# GOROOT_BOOTSTRAP names the build machine Go, go1.24.6 or later; without
 # it the go on PATH is used. GO_SRC_TARBALL names the go1.27.4 source
 # tarball instead of fetching it (the Nix build gives both).
 # Output: $OUT/go, the toolchain, and $OUT/go/VERSION naming the release.
@@ -20,7 +20,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 OUT="${1:-$ROOT/target/nonos_go}"
 
-# go1.27.4, the source tarball's sha256 as go.dev/dl publishes it.
+# go1.27.4, the sha256 of the source tarball as go.dev/dl publishes it.
 GO=go1.27.4
 GO_SHA=73cfb8571aec0c01177687db87163d46aa20e9779672772891aa17654d9a6099
 

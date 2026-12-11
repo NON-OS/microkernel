@@ -23,7 +23,7 @@ use crate::surb::take_key;
 /// Recover the fragment inside a reply.
 ///
 /// What arrives is a tag saying which of our reply blocks the reply came back
-/// on, then the fragment sealed under that block's key.
+/// on, then the fragment sealed under the key of that block.
 ///
 /// The acknowledgement a packet carries is not part of this. It sits in front
 /// of everything else on the wire, but the gateway lifts it out and forwards

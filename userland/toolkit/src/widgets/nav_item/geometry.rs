@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a navigation item's body, icon and label sit, which draw and hit
+//! Where a navigation item body, icon and label sit, which draw and hit
 //! share.
 
 use super::NavItem;
@@ -37,7 +37,7 @@ pub(super) struct Parts {
 }
 
 impl NavItem<'_> {
-    /// The label's width plus `SPACE.md` each side, and any `ICON` square
+    /// The label width plus `SPACE.md` each side, and any `ICON` square
     /// with `SPACE.md` after it, and any count with `SPACE.md` before it, by
     /// `NAV_H`. A compact item is a `NAV_H` square. An item fills the width
     /// it is given, so this is only the least it wants.
@@ -61,7 +61,7 @@ impl NavItem<'_> {
     /// The body is `at` as given. Any icon is an `ICON` square `SPACE.md` in
     /// from the left, centred vertically. The label box runs from `SPACE.md`
     /// after the icon, or `SPACE.md` in without one, to `SPACE.md` short of
-    /// the right edge, less any count's box, with the line centred
+    /// the right edge, less the box of any count, with the line centred
     /// vertically in the body. A compact item is laid out by `rail`.
     pub(super) fn parts(&self, at: Rect) -> Parts {
         if self.compact {

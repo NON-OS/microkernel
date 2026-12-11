@@ -29,7 +29,7 @@ use crate::regs::Regs;
 /// hundred-millisecond ceiling the rest of the driver waits a codec out.
 const IMMEDIATE_MS: u64 = 100;
 
-/// Read a codec's Get Parameter result from `address`'s root node over the
+/// Read the Get Parameter of a codec result from `address` root node over the
 /// Immediate Command interface. `None` when the controller stays busy or never
 /// marks the result valid inside the bounded wait.
 pub fn get_parameter(regs: Regs, address: u8, param: u16) -> Option<u32> {
@@ -44,7 +44,7 @@ pub fn exchange(regs: Regs, verb: u32) -> Option<u32> {
     if !until(IMMEDIATE_MS, || unsafe { regs.r16(ICIS) } & ICIS_ICB == 0) {
         return None;
     }
-    // A result a timed-out verb left valid would read as this one's answer.
+    // A result a timed-out verb left valid would read as the answer of this one.
     // IRV is write-one-to-clear, and seen clear before the post.
     // SAFETY: as above.
     if unsafe { regs.r16(ICIS) } & ICIS_IRV != 0 {

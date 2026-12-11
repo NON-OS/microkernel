@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A gamepad's layout read from its report descriptor (HID 1.11, 6.2.2,
+//! A gamepad layout read from its report descriptor (HID 1.11, 6.2.2,
 //! as recalled, unverified): the global state (page, logical range, report
 //! size, count and ID, with Push and Pop) and the usages given before each
 //! main item, kept for the Input items inside a top-level Joystick or Game

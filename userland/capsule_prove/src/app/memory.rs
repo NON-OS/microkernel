@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The prover's memory floor, held or refused before anything is asked of the
+//! The memory floor of the prover, held or refused before anything is asked of the
 //! TPM. The prover peaks near 2.6 GB, so its heap is sized here, before the
 //! first allocation, as the installer sizes its own: the whole floor when the
 //! machine has it free with room to spare, else the default heap, in which the
-//! window can still say why it stops. The free memory is `MkProcStat`'s
+//! window can still say why it stops. The free memory is `MkProcStat`
 //! header, which every capsule may read.
 
 use core::mem::size_of;
 
 use nonos_libc::{heap_init_sized, mk_proc_stat, ProcStatEntry, ProcStatHeader};
 
-/// The heap held while the window is open: the prover's peak, and the
+/// The heap held while the window is open: the prover peak, and the
 /// registry it rebuilds first, freed before the proof starts.
 pub const HEAP_MIB: u64 = 2816;
 /// What the rest of the machine keeps beside it.
@@ -33,7 +33,7 @@ pub const SPARE_MIB: u64 = 256;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Memory {
-    /// The prover's heap is held.
+    /// The heap of the prover is held.
     Held,
     /// The machine has this much free, below the floor.
     Short(u64),
@@ -63,7 +63,7 @@ fn free_kb() -> Option<u64> {
     if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
         return None;
     }
-    /* SAFETY: the kernel wrote a whole header at the buffer's start; it is
+    /* SAFETY: the kernel wrote a whole header at the start of the buffer; it is
      * read unaligned, as the buffer is bytes. */
     let h = unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
     Some(h.mem_free_kb)

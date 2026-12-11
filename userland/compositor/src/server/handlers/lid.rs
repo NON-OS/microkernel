@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NCMP 0x0013 LID: the shell's word that the lid closed or opened. Body:
+//! NCMP 0x0013 LID: the word of the shell that the lid closed or opened. Body:
 //! closed u32, 1 closed or 0 open. Only desktop_shell may send it (E_PERM
 //! otherwise, looked up per request); any other body is E_INVAL. Closed,
 //! every output is composed black once and then nothing is presented; open,

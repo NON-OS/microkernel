@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The send path asks the rule, with the kernel's own facts, before it hands
+//! The send path asks the rule, with the facts of the kernel, before it hands
 //! an answer to a pending caller, and a refusal is said without a pid.
 
 const SEND: &str = include_str!("../../../../../../src/syscall/microkernel/ipc/send_reply.rs");

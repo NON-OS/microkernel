@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One Input item's fields as the collection kinds read them: its report,
+//! The fields of one Input item as the collection kinds read them: its report,
 //! the application collection it is in, its first bit, and the globals and
 //! usages in force.
 
@@ -34,7 +34,7 @@ pub struct Input<'a> {
 }
 
 impl Input<'_> {
-    /// Where field `i` starts. The report's bits are bounded by
+    /// Where field `i` starts. The bits of the report are bounded by
     /// MAX_REPORT_BITS, so it fits.
     pub fn field_at(&self, i: u32) -> u16 {
         (self.at + i * self.g.size) as u16

@@ -16,10 +16,10 @@
 
 //! Every request that names a slot, held to who may make it. A slot no
 //! interface of is claimed serves only the driver that enabled it, so its
-//! first claim is that driver's too. A shared one serves its claimants,
+//! first claim is that driver too. A shared one serves its claimants,
 //! each pipe only to the one that configured it (owners.rs); anyone may
 //! read its descriptors and claim a free interface, which a driver joining
-//! it must do, and its other slot requests are its claimants' or holder's.
+//! it must do, and its other slot requests are its claimants' or those of holder.
 
 use super::asker::Asker;
 use super::owners::E_PERM;
@@ -42,7 +42,7 @@ pub fn gate(
     match use_of(op, body) {
         _ if !shared && !s.holders.admits(slot, pid, &alive) => Err(E_PERM),
         // Unshared too, so a pipe configured before the device is shared
-        // stays its configurer's once it is.
+        // stays its configurer once it is.
         Some((slot, u)) => s.owners.admit(slot, u, Asker { pid, shared, holds }),
         None if !shared => Ok(()),
         None if matches!(op, OP_GET_DEVICE_DESCRIPTOR | OP_GET_CONFIG_DESCRIPTOR) => Ok(()),
@@ -51,8 +51,8 @@ pub fn gate(
     }
 }
 
-/// Parking a hub's child (OP_PARK) takes it out from under whoever drives
-/// it, so only a driver admitted on both the child's slot and its hub's
+/// Parking the child of a hub (OP_PARK) takes it out from under whoever drives
+/// it, so only a driver admitted on both the child slot and its hub
 /// parks it: a claimant, or the holder while none is; anyone else gets -1.
 pub fn gate_park(
     s: &mut Sharing,

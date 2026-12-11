@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! K3: the IO-APIC scopes a DRHD names, and each one's requester id.
+//! K3: the IO-APIC scopes a DRHD names, and each its requester id.
 
 use super::dmar_ioapic::{ioapic_scopes, IoapicScope, SCOPE_IOAPIC};
 use super::dmar_ioapic_source::source_id;
 
-/// A DRHD's 16-byte header (the walk reads none of it), then `scopes`.
+/// A DRHD 16-byte header (the walk reads none of it), then `scopes`.
 fn drhd(scopes: &[&[u8]]) -> Vec<u8> {
     let mut b = vec![0u8; 16];
     scopes.iter().for_each(|s| b.extend_from_slice(s));

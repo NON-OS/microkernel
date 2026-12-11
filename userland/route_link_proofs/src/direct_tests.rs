@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Contacts that can only leave directly: the time server net.ntp asks at
-//! boot, the Terminal's ping and its lookups in the clear. Each is made only
+//! boot, the Terminal ping and its lookups in the clear. Each is made only
 //! when Direct is the default, which is exactly when `pick` goes direct.
 
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};

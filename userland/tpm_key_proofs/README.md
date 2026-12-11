@@ -1,17 +1,17 @@
 # tpm_key_proofs
 
-Host test crate for the kernel's TPM machine-key derivation and the TPM FIFO
-transport under it. It compiles the kernel's own `src/security/tpm/` wire code
+Host test crate for the kernel TPM machine-key derivation and the TPM FIFO
+transport under it. It compiles the `src/security/tpm/` wire code of the kernel
 through `#[path]`, so the bytes under test are the bytes that ship. The
 machine key and the TPM are described in
-[docs/handbook/trust/tpm.md](../../docs/handbook/trust/tpm.md); the wallet's
-vault seals under that key ([docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md)).
+[docs/security/measured-boot-and-tpm.md](../../docs/security/measured-boot-and-tpm.md); the wallet
+vault seals under that key ([docs/using/wallet.md](../../docs/using/wallet.md)).
 
 ## What the tests check
 
 42 `#[test]` functions:
 
-- `machine_key/`: each of the derivation's six commands framed byte for byte
+- `machine_key/`: each of the six commands of the derivation framed byte for byte
   against the TPM 2.0 specification (`command_tests.rs`, `wire_tests.rs`), the
   responses parsed and refused as they should be (`parse_tests.rs`), and, where
   `swtpm` is installed, the whole sequence run against a software TPM over its

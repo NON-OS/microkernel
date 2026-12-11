@@ -77,22 +77,22 @@ pub struct PlayerApp {
     /// The track being read and decoded, a tick at a time (`loading.rs`).
     loading: Option<Loading>,
     /// A track handed over from outside the /audio library (`open_arg.rs`),
-    /// playing in place of the queue's: kept apart so the library and the
-    /// queue's indices stay those of /audio.
+    /// playing in place of those of the queue: kept apart so the library and the
+    /// the indices of the queue stay those of /audio.
     outside: Option<Track>,
     /// When to next ask the desktop shell for a handed-over file.
     arg_due_ms: i64,
     /// When to give the stream back, once play has ended with nothing after.
     release_ms: Option<i64>,
-    /// The download's line as last painted, so a tick repaints only when it
+    /// The line of the download as last painted, so a tick repaints only when it
     /// moves on (`fetched.rs`).
     fetch_line: String,
     /// Every link asked for, and where each stands (`fetch/list.rs`).
     downloads: crate::fetch::list::Downloads,
     /// The row the download worker is on.
     fetching: Option<u32>,
-    /// The system's master volume as the audio service last said it; None
-    /// while the service has not answered, when the player's own gain
+    /// The master volume of the system as the audio service last said it; None
+    /// while the service has not answered, when the gain of the player
     /// stands in (`volume.rs`).
     master: Option<MasterVolume>,
     /// When to ask for it again, so a change made with the volume keys
@@ -127,7 +127,7 @@ impl PlayerApp {
         let (loading, trouble) = match queue.current().and_then(|i| library.get(i)) {
             Some(t) => began(begin_track(&mut transport, &mut meta, t, false)),
             // Nothing ships with the system: an empty library waits for
-            // the person's own music, and the page says how to add it.
+            // the music of the person, and the page says how to add it.
             None => (None, None),
         };
         let library_error = library.error;
@@ -222,7 +222,7 @@ impl PlayerApp {
     fn rows(&self) -> Vec<usize> {
         match self.ui.view {
             View::Library => ui::screen::rows_for(&self.library, &self.queue, self.ui.lib_tab),
-            // An address is not words to match: the page is the download's.
+            // An address is not words to match: the page is that of the download.
             View::Search if crate::fetch::is_address(&self.ui.query) => Vec::new(),
             View::Search => ui::state::filtered(&self.library, &self.ui.query),
             _ => Vec::new(),
@@ -300,7 +300,7 @@ impl PlayerApp {
 
     /// On the Search page, typed keys edit the query and Enter plays the
     /// first result; every other key, and every key elsewhere, is the
-    /// transport's.
+    //those of / transport.
     fn on_key(&mut self, code: u32) -> EventOutcome {
         if self.ui.view == View::Search {
             match search_key(&mut self.ui.query, code) {
@@ -371,7 +371,7 @@ impl PlayerApp {
 
     /// Play has stopped for good: give the stream back once what the server
     /// holds has played out, so a window left open at the end of its queue
-    /// does not keep one of the service's slots. Play opens a fresh one.
+    /// does not keep one of the slots of the service. Play opens a fresh one.
     fn ended(&mut self) {
         self.release_ms = Some(nonos_libc::mk_time_millis().saturating_add(DRAIN_MS));
     }
@@ -432,7 +432,7 @@ impl PlayerApp {
         }
     }
 
-    /// Previous and Next from a handed-over track go back to the library's
+    /// Previous and Next from a handed-over track go back to the library
     /// current track, which is where the queue still stands; with an empty
     /// library they leave the handed-over track as it is. True when the
     /// handed-over track was playing.
@@ -455,7 +455,7 @@ impl PlayerApp {
         }
     }
 
-    /// Read the loaded track's own cover from its tags, once, for the rail,
+    /// Read the cover of the loaded track from its tags, once, for the rail,
     /// the bar and Now Playing; a track without one keeps generated art.
     fn show_cover(&mut self) {
         let track = match &self.outside {
@@ -479,8 +479,8 @@ impl PlayerApp {
                 let play = loading.play;
                 self.loading = None;
                 self.waveform = wave;
-                // Its length is known now (an MP3's from the load's pass),
-                // so the library's Time column can say it.
+                // Its length is known now (an MP3 from the load pass),
+                // so the Time column of the library can say it.
                 if self.outside.is_none() {
                     let ms = self.transport.frames_to_ms(self.transport.dur_frames());
                     let current = self.queue.current().and_then(|i| self.library.tracks.get_mut(i));
@@ -607,7 +607,7 @@ impl App for PlayerApp {
         if ui::control::playing(&self.transport) || self.loading.is_some() || self.library.untagged() {
             10
         } else if self.fetching.is_some() {
-            // The bar's progress, and the outcome picked up within a beat.
+            // The bar progress, and the outcome picked up within a beat.
             FETCH_TICK_MS
         } else {
             500

@@ -57,7 +57,7 @@ pub fn run(regs: &Regs) -> Result<(), &'static str> {
     }
 }
 
-/// Every cause masked: the other causes and every queue's.
+/// Every cause masked: the other causes and those of every queue.
 ///
 /// # Safety
 /// `regs` must carry a valid BAR0 mapping.

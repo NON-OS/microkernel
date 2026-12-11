@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The Network page reads the card's address source as the driver writes it
-//! (nonos_usbnet's own encoder), and each source has its words, or none.
+//! The Network page reads the address source of the card as the driver writes it
+//! (the encoder of nonos_usbnet), and each source has its words, or none.
 
 #[path = "../../../nonos_usbnet/src/nnet/counters.rs"]
 mod counters;

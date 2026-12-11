@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! How the machine's dangerous authority is spread, and what has moved.
+//! How the dangerous authority of the machine is spread, and what has moved.
 //!
 //! This card used to read "20" over "of 44 processes". That number is already on
 //! screen as a column of shields, and it answers a question nobody asks: whether
@@ -28,7 +28,7 @@
 //!
 //! Counts come from `Monitor::posture`, which the security screen also reads, so
 //! the two cannot disagree; the class order and colours come from
-//! `risk_strip::CLASSES`, so a row's slots and this card cannot either.
+//! `risk_strip::CLASSES`, so a row slots and this card cannot either.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;

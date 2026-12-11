@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a toast's panel, shadow, bar, lines and action sit in `at`, which
+//! Where a toast panel, shadow, bar, lines and action sit in `at`, which
 //! draw and hit share.
 
 use alloc::string::String;
@@ -43,8 +43,8 @@ pub(super) struct Parts {
 impl Toast<'_> {
     /// The panel fills `at` but the bottom rows the shadow drops into, and the
     /// shadow is the panel moved down by its drop. Inside `SPACE.sm` of the
-    /// panel's edge, the bar runs its full height at the left, then after
-    /// `SPACE.md` the text's room, then the action, `CONTROL_H` tall, at the
+    /// the edge of panel, the bar runs its full height at the left, then after
+    /// `SPACE.md` the room of the text, then the action, `CONTROL_H` tall, at the
     /// right, both centred vertically. As many lines are drawn as fit, up to
     /// `TOAST_LINES` or `text_lines`; with no room for a line the action is
     /// left out too, since its label would spill out of the panel.

@@ -17,7 +17,7 @@
 
 //! One round trip to net.sockets.
 //!
-//! Sockets there are keyed by the caller's pid, so every handle belongs
+//! Sockets there are keyed by the pid of the caller, so every handle belongs
 //! to this capsule and a guest can only reach one through a descriptor
 //! this capsule gave it.
 

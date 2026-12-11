@@ -42,7 +42,7 @@ fn tpm() -> Option<Swtpm> {
     t
 }
 
-/// The kernel's `derive`, with the transport swapped. Returns the policy
+/// The kernel `derive`, with the transport swapped. Returns the policy
 /// digest too, so a test can pin a template and watch it fail later.
 fn derive(t: &mut Swtpm, label: &[u8]) -> Result<([u8; DIGEST_LEN], [u8; DIGEST_LEN]), KeyError> {
     let session = parse_start(&t.run(&build_start(&[0x42; NONCE_LEN])))?;

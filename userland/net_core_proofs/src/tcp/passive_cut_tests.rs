@@ -17,7 +17,7 @@
 //! A connection a listener took lives only while the Direct route is chosen:
 //! once another route is, the reap resets it, so a session accepted on
 //! Direct does not go on in the clear. Its handle stays with its owner until
-//! that client's CLOSE, so it never comes to name another connection.
+//! the CLOSE of that client, so it never comes to name another connection.
 
 use nonos_policy_proto::route;
 use smoltcp::iface::SocketHandle;

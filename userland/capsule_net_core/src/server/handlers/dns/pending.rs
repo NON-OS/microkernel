@@ -16,7 +16,7 @@
 
 //! The DNS lookups started and not yet answered. A lookup used to be pumped to
 //! its end inside dispatch, up to three seconds in which net.core answered no
-//! one else; now the request starts the query, its caller's reply waits here,
+//! one else; now the request starts the query, the reply of its caller waits here,
 //! and the serve loop finishes it after a poll, once the answer is in or its
 //! deadline has passed. Kept free of smoltcp and the kernel so the host proofs
 //! include it unchanged.

@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The engine's own module tree, compiled from the capsule's source. These
+//! The module tree of the engine, compiled from the source of the capsule. These
 //! used to be hand-written mirrors listing every file, which drifted: the dom
 //! mirror had been missing `measure` and `serialize` for a while. Pointing at
 //! the real mod.rs keeps one list of what the engine is made of.
@@ -28,7 +28,7 @@ pub mod ui;
 pub mod url;
 #[path = "../../../capsule_browser/src/browser/paint/tokens/mod.rs"]
 pub mod tokens;
-/* The toolbar's controls and its route badge, drawn from shared widgets
+/* The toolbar controls and its route badge, drawn from shared widgets
  * with no window state, so the proofs press what they paint. */
 #[path = "../../../capsule_browser/src/browser/paint/toolbar"]
 pub mod toolbar {
@@ -49,7 +49,7 @@ pub mod sidebar {
     pub mod nav;
     pub mod paint;
 }
-/* The settings page's buttons, likewise, from what they show. */
+/* The buttons of the settings page, likewise, from what they show. */
 #[path = "../../../capsule_browser/src/browser/paint/settings"]
 pub mod settings {
     pub mod caption;
@@ -57,7 +57,7 @@ pub mod settings {
     pub mod field;
     pub mod look;
 }
-/* The reader settings card, likewise, from the reader's settings. */
+/* The reader settings card, likewise, from the settings of the reader. */
 #[path = "../../../capsule_browser/src/browser/paint/reader"]
 pub mod reader_card {
     pub mod controls;

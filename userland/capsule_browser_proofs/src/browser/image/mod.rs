@@ -8,7 +8,7 @@ pub mod base64;
 #[cfg(test)]
 mod base64_tests;
 
-/* The engine's decode path and store, compiled from the capsule. */
+/* The engine decode path and store, compiled from the capsule. */
 #[path = "../../../../capsule_browser/src/browser/image/decode.rs"]
 pub mod decode;
 #[path = "../../../../capsule_browser/src/browser/image/decode_full.rs"]

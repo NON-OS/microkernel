@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 
 use super::state::{joined, names, Walk};
 
-/* Linux's MAXSYMLINKS: more links than this in one walk is a loop. */
+/* The MAXSYMLINKS of Linux: more links than this in one walk is a loop. */
 pub(super) const MAX_HOPS: usize = 40;
 
 /* One step of a walk, for a caller that limits where a walk may go. */

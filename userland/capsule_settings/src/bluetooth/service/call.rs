@@ -26,10 +26,10 @@ use crate::bluetooth::panel::{Panel, Reach};
 const SERVICE: &[u8] = b"driver.bt_usb0";
 /// The capsule answers between two turns of its link, each a millisecond
 /// pause or one HCI exchange, so an answer is quick or not coming; the page
-/// waits no longer than the policy store's calls do.
+/// waits no longer than the calls of the policy store do.
 const CALL_TIMEOUT_MS: u64 = 500;
 
-/// The status, and where the reply's payload ends in `rx`; it starts at
+/// The status, and where the payload of the reply ends in `rx`; it starts at
 /// `DATA_AT`. The service unreached is the error, with the port forgotten,
 /// so the next call asks the registry again: a restarted capsule has a new
 /// port.

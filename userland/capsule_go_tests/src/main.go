@@ -14,21 +14,21 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// go_tests runs the Go standard library's tests on NONOS: one test binary
-// per package, each a signed program in the development image's store
-// (/capsules/go_tests/<name>.elf), started as this program's child the
-// way `go test` starts it, in a copy of its package's directory.
+// go_tests runs the tests of the Go standard library on NONOS: one test binary
+// per package, each a signed program in the development image store
+// (/capsules/go_tests/<name>.elf), started as this program child the
+// way `go test` starts it, in a copy of the directory of its package.
 //
-// /go_tests/index lists this image's packages, one per line: the import
-// path and the file name the package's files share. /go_tests/<name>.zip
-// holds the package's directory: its files and its testdata.
+// /go_tests/index lists the packages of this image, one per line: the import
+// path and the file name the files share of the package. /go_tests/<name>.zip
+// holds the directory of the package: its files and its testdata.
 //
 // Every result is one line on the serial console, short enough to be one
 // write, so no other output splits it:
 //
 //	GOTEST-START <pkg>
 //	GOTEST <pkg> PASS|FAIL|SKIP <test> [<first line of the reason>]
-//	GOTEST-OUT <pkg> <a line of a failing test's output>
+//	GOTEST-OUT <pkg> <a line of a failing test output>
 //	GOTEST-END <pkg> ok|FAIL|timeout|crash exit=<code> secs=<n>
 //	GOTEST-DONE packages=<n>
 package main
@@ -53,7 +53,7 @@ const (
 	binDir    = "/capsules/go_tests"
 	workRoot  = "/tmp/gotest"
 
-	// testTimeout is the test binary's own limit (-test.timeout), after
+	// testTimeout is the limit of the test binary (-test.timeout), after
 	// which it panics with the running tests' stacks; killAfter is how
 	// long the runner waits beyond it before it ends the child itself.
 	testTimeout = 20 * time.Minute
@@ -61,7 +61,7 @@ const (
 
 	// lineMax keeps a record within one 256-byte console write.
 	lineMax = 240
-	// outKeep is how many lines of a failing test's output are shown.
+	// outKeep is how many lines of the output of a failing test are shown.
 	outKeep = 40
 )
 
@@ -70,7 +70,7 @@ type pkg struct {
 	name string // the name its files share in the store
 }
 
-// storeWait bounds how long the runner waits for the store's files: the
+// storeWait bounds how long the runner waits for the files of the store: the
 // file service answers before it has laid out every entry of the store.
 const storeWait = 5 * time.Minute
 
@@ -171,7 +171,7 @@ func run(p pkg) {
 	case summary.final == "FAIL" || summary.failed > 0:
 		status = "FAIL"
 	default:
-		// Ended without the binary's own verdict: a panic, a
+		// Ended without the verdict of the binary: a panic, a
 		// runtime fatal error or an exit from a test.
 		status = "crash"
 		for _, l := range summary.tail {
@@ -231,15 +231,15 @@ func extract(f *zip.File, dst string) error {
 
 type summary struct {
 	failed   int
-	final    string // the binary's last verdict line: PASS or FAIL
+	final    string // the last verdict line of the binary: PASS or FAIL
 	timedOut bool
 	tail     []string // the last lines, shown when the binary crashes
 }
 
-// parse reads a test binary's -test.v output and emits a record for
-// every test's result. A test's own output is kept until its result, and
-// shown when it failed, with what it prints after its result (an example's got
-// and want) up to the next marker. A skip's reason is the indented line
+// parse reads the -test.v output of a test binary and emits a record for
+// the result of every test. The output of a test is kept until its result, and
+// shown when it failed, with what it prints after its result (an example got
+// and want) up to the next marker. The reason of a skip is the indented line
 // after it.
 func parse(path string, r io.Reader) summary {
 	var s summary
@@ -260,7 +260,7 @@ func parse(path string, r io.Reader) summary {
 		marker := strings.HasPrefix(trimmed, "=== ") || strings.HasPrefix(trimmed, "--- ")
 		final := trimmed == "PASS" || trimmed == "FAIL"
 		// A failing example prints its got and want after its result, and a
-		// failing test's late log lines can follow it too: shown up to the
+		// the late log lines of failing test can follow it too: shown up to the
 		// next marker, at most outKeep lines.
 		if after != "" {
 			if marker || final {
@@ -307,8 +307,8 @@ func parse(path string, r io.Reader) summary {
 				}
 				after, afterLines = name, 0
 			case "SKIP":
-				// t.Skip's message comes before the result, as
-				// the test's last output line.
+				// the message of t.Skip comes before the result, as
+				// the last output line of the test.
 				if why := lastLine(pending[name]); why != "" {
 					emit("GOTEST %s SKIP %s %s", path, name, why)
 				} else {
@@ -338,7 +338,7 @@ func parse(path string, r io.Reader) summary {
 	return s
 }
 
-// lastLine answers the last non-blank line of a test's output, trimmed.
+// lastLine answers the last non-blank line of the output of a test, trimmed.
 func lastLine(lines []string) string {
 	for i := len(lines) - 1; i >= 0; i-- {
 		if t := strings.TrimSpace(lines[i]); t != "" {

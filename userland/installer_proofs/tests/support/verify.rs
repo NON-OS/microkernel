@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host stand-in for the kernel's side of mk_capsule_verify: a set status, and a record of each call.
+//! Host stand-in for the kernel side of mk_capsule_verify: a set status, and a record of each call.
 //
-// Replaces the MCVF syscall behind libc's real capsule_verify.rs, where the
+// Replaces the MCVF syscall behind the real capsule_verify.rs of libc, where the
 // kernel checks the signatures, certificate and manifest. Nothing is checked
 // here: call() copies the four sections it is pointed at and answers a set
 // status, writing summary() through out at 0, as the kernel does on success.
@@ -27,7 +27,7 @@ use crate::{CapsuleVerifyRequest, CapsuleVerifySummary};
 
 pub const NAME: &[u8] = b"Demo Package";
 pub const NS: &[u8] = b"org.nonos.demo_pkg";
-pub const INSTALL_NAME: &[u8] = b"demo_pkg"; // NS's last label
+pub const INSTALL_NAME: &[u8] = b"demo_pkg"; // the last label of NS
 pub const CAPS: u64 = 0x0000_0042_0000_0101;
 pub const TIER: u8 = 2;
 

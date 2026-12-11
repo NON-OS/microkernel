@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! libc's heap counters as the wrapper drives them: the size is what init
+//! the heap counters of libc as the wrapper drives them: the size is what init
 //! gave (and grew by), a take raises the peak to at least what is held, and a give takes
-//! it back. Values far past any test's own allocations, so the other tests
+//! it back. Values far past the allocations of any test, so the other tests
 //! freeing through the wrapper at the same time cannot hide a change.
 
 use super::stats::{gave, grew, reset_peak, sized, stats, took};

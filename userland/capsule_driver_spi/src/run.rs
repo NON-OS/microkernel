@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The driver's loop: each request waited for in the kernel and answered,
+//! The loop of the driver: each request waited for in the kernel and answered,
 //! and a holder the kernel says is gone let go between requests.
 
 use alloc::vec;

@@ -60,7 +60,7 @@ impl AudioClient {
         self.stream_id = read_stream_id(&resp[..rc as usize]);
         Ok(self.stream_id)
     }
-    /// What audio.server says this machine's audio is: an output code and
+    /// What audio.server says the audio of this machine is: an output code and
     /// its flags (`nonos_audio_proto::output`).
     pub fn output_status(&self) -> (u32, u32) {
         let mut req = [0u8; nonos_audio_proto::HDR_LEN];

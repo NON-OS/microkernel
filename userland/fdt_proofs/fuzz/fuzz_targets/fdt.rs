@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Any bytes as a flattened device tree, through the kernel's own parser and
+//! Any bytes as a flattened device tree, through the parser of the kernel and
 //! every walker and finder the boot path calls. None panics or loops (a hang
 //! is a libFuzzer timeout). An accepted blob is no larger than the input and
 //! its memory reservation, structure and strings blocks lie inside it; every
-//! node's body and every property's name and value lie inside the blocks
+//! node body and every property name and value lie inside the blocks
 //! they were read from; no node is deeper than the depth limit; a finder
-//! that fills a caller's array never reports more entries than it holds.
+//! that fills the array of a caller never reports more entries than it holds.
 
 #![no_main]
 

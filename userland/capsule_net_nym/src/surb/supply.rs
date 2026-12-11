@@ -25,7 +25,7 @@ use crate::sphinx::constants::DESTINATION_ADDRESS_LENGTH;
 
 /// Build `count` reply blocks, to travel with a request or as a top up.
 ///
-/// How many a request carries is the budget's to decide (`budget.rs`): the
+/// How many a request carries is the budget to decide (`budget.rs`): the
 /// far end holds a reserve of them it will not spend, and every block past
 /// what it will spend is a kilobyte sent for nothing.
 ///

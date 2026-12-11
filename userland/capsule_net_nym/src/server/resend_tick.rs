@@ -35,7 +35,7 @@ use crate::trace;
 
 static LEDGER: Mutex<Ledger> = Mutex::new(Ledger::new());
 
-/// Who a session's messages are for: identity, encryption key, gateway.
+/// Who the messages of a session are for: identity, encryption key, gateway.
 pub fn recipient_of(session: &Session) -> [u8; LEDGER_RECIPIENT] {
     let mut out = [0u8; LEDGER_RECIPIENT];
     out[..32].copy_from_slice(&session.dest);
@@ -113,7 +113,7 @@ struct Ready {
 
 type Built = Option<(Gateway, [u8; LEDGER_RECIPIENT], Vec<Ready>)>;
 
-/// Seal everything due for this session's recipient. Built while the table
+/// Seal everything due for the recipient of this session. Built while the table
 /// is held and sent once it is released, as a top up is.
 fn build(session: &Session, now: i64) -> Built {
     let recipient = recipient_of(session);

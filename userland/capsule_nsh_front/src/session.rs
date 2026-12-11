@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Serving one connection with the sans-IO `nsh_server`. The socket's bytes
+//! Serving one connection with the sans-IO `nsh_server`. The socket bytes
 //! are fed in; what the server hands back is sent; its events drive the
 //! shell. The host keys stay in nsh.attest, which signs for the server; the
-//! enrolment, role table and revocation list are the machine's own records,
-//! read for this connection; the attestation is the live machine's. A host
+//! enrolment, role table and revocation list are the records of the machine,
+//! read for this connection; the attestation is that of the live machine. A host
 //! that cannot serve tells the client why in plaintext (unready.rs) and
 //! says the whole reason on the serial console. The loop ends when the protocol is over (an exit, a timeout, a
-//! broken frame) or the socket is gone, and the record's last bytes go out
+//! broken frame) or the socket is gone, and the last bytes of the record go out
 //! before the socket closes. While it runs, every other connection the
 //! listener takes is told BUSY (newcomers.rs); a connection the host cannot
 //! start a session for is told BUSY too, never closed without a word.
@@ -42,7 +42,7 @@ use nonos_libc::{mk_debug, mk_idle_ms};
 use nsh_roles::PolicyError;
 use nsh_server::{busy, turned_away, Config, RoleStore, Server};
 
-/// The server, specialised to this capsule's host.
+/// The server, specialised to the host of this capsule.
 pub type Host = Server<AttestBridge, HostBridge, RoleStore>;
 
 /// How long to park when a turn did no work, so an idle session costs no core.

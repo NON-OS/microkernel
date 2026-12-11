@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Why a publisher call was not built from the entry (intent::Why), in
-//! words: the entry's own refusals as the binding says them.
+//! words: the refusals of the entry as the binding says them.
 
 use crate::wallet::intent::Why;
 use crate::wallet::publish::why as entry_why;

@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The station's first address, drawn at random (the efuse's address is
+//! The first address of the station, drawn at random (the address of the efuse is
 //! never read), and the environment the shared station runs in: the
-//! uptime clock and the kernel's random source.
+//! uptime clock and the random source of the kernel.
 
 use nonos_mac::{apply, MAC_LEN};
 use nonos_wifi_core::softmac::Env;

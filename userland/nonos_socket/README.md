@@ -15,7 +15,7 @@ device and no packet. `nonos_route_link`, `capsule_model_fetch` and
   receive timeout, not that the peer closed.
 - Dropping a `TcpStream` sends `OP_CLOSE`, so a handle cannot outlive the code
   that opened it.
-- `lookup(name)` returns a service's port, or zero when it is not registered.
+- `lookup(name)` returns a service port, or zero when it is not registered.
 - The free functions `open`, `connect_host`, `send`, `recv` and `close` are the
   same calls on a raw handle.
 
@@ -42,4 +42,4 @@ A library adds no capability of its own. The capsule using it needs IPC to
 make the calls and Network, which the kernel requires of every sender to
 `net.sockets`.
 
-See [the network stack](../../docs/handbook/network/stack.md).
+See [the network stack](../../docs/using/wifi-and-networking.md).

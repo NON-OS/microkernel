@@ -28,9 +28,9 @@ impl Menu<'_> {
     /// Paints the `shadow` under the panel, the opaque `raised` panel over it
     /// with a `border` hairline, then each row: a separator as a
     /// `border_soft` hairline, any other item with its tick and label in
-    /// `text`, a danger item's label in `danger`, a heading's in `muted`,
+    /// `text`, the label of a danger item in `danger`, a heading in `muted`,
     /// and its tag and shortcut in `muted`. The pressed row takes the held
-    /// fill and the hovered row a `hover_wash`, never a heading's. A disabled
+    /// fill and the hovered row a `hover_wash`, those of never a heading. A disabled
     /// item, or every item in a disabled menu, is drawn in `disabled` with
     /// neither.
     pub fn draw(&self, fb: &mut impl Surface, at: Rect) {
@@ -75,9 +75,9 @@ impl Menu<'_> {
 
     /// The index of the item under the point, if any. A separator, a
     /// heading, a disabled item, the padding round the rows and every point
-    /// of a disabled menu give `None`. `at` and the point use `draw`'s
+    /// of a disabled menu give `None`. `at` and the point use `draw`
     /// coordinates: content coordinates when drawn through `Scrolled`, so
-    /// pass the pointer's y plus the scroll.
+    /// pass the pointer y plus the scroll.
     pub fn hit(&self, at: Rect, x: i32, y: i32) -> Option<usize> {
         let lines = self.parts(at).lines;
         let i = lines.iter().position(|line| contains(line.row, x, y))?;

@@ -28,7 +28,7 @@ fn and_not8(regs: &Regs, offset: usize, bits: u8) {
 
 /*
  * Linux rtl_hw_start_8125 and rtl_hw_start_8125_common, VER_61 to VER_66,
- * after the per-revision ePHY table (not repeated: firmware's PCIe tuning).
+ * after the per-revision ePHY table (not repeated: the PCIe of the firmware tuning).
  * Registers past 0x100 (0x382, 0x1880, RSS_CTRL 0x4500, Q_NUM_CTRL 0x4800,
  * the coalescing block at 0xA00) are inside the window chip::detect asks an
  * 8125 for. The extended tally counter (MAC OCP 0xEA84) is not turned on:

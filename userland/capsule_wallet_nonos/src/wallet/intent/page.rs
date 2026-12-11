@@ -18,7 +18,7 @@
  * The review page of a publisher transaction, read back from the calldata
  * that is signed (send.rs) rather than from what was asked: the contract
  * and its address in full, the function as its signature, no ETH sent,
- * every argument decoded, then the quote's fee and gas terms.
+ * every argument decoded, then the quote fee and gas terms.
  */
 
 use alloc::string::{String, ToString};
@@ -43,8 +43,8 @@ pub fn head_rows(kind: u8, to: &[u8; 20], k: &impl Keccak) -> Option<Rows> {
     ]))
 }
 
-/// The whole page for `calldata` sent to the quote's `to`; None when the
-/// calldata is not one this kind's encode writes, or the quote's kind
+/// The whole page for `calldata` sent to the quote `to`; None when the
+/// calldata is not one this kind encode writes, or the quote kind
 /// differs.
 pub fn rows(
     kind: u8,

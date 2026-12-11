@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The SCI's small parts: whether it fired, a pressed power button acted
-//! on, and what one SCI's report says on the log (each GPE left off, why).
+//! The small parts of the SCI: whether it fired, a pressed power button acted
+//! on, and what the report of one SCI says on the log (each GPE left off, why).
 
 use crate::boot::Acpi;
 use crate::events_io::PortIo;

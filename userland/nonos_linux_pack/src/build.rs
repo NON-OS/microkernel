@@ -25,8 +25,8 @@ use crate::format::{MAX_ENTRIES, MAX_PACK, TARGET_MAX, VERSION, VERSION_V1};
 use crate::kind::Kind;
 use crate::refused::Refused;
 
-/// One file, directory or link of a package: its path under the package's
-/// root, and its bytes, or a link's target, borrowed: a package is not
+/// One file, directory or link of a package: its path under the package
+/// root, and its bytes, or the target of a link, borrowed: a package is not
 /// copied once more to be packed.
 pub struct Source<'a> {
     pub name: Vec<u8>,

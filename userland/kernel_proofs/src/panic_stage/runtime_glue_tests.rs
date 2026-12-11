@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's other mid-session stops leave through the panic path, read
+//! The other mid-session stops of the kernel leave through the panic path, read
 //! from the source, so none halts with RAM unwiped. Stops from before a
 //! session exists are not among them.
 

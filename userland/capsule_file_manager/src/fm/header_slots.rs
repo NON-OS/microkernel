@@ -16,14 +16,14 @@
 
 use super::layout::{font, px};
 
-// Control-strip metrics: the em size every control's label is measured and drawn
+// Control-strip metrics: the em size the label of every control is measured and drawn
 // at, the gap between controls, and the band all of them share. Every control in
 // the header sits in this one band.
 const TOOL_PX: f32 = 17.0;
 const TOOL_GAP: u32 = 10;
 const TOOL_H: u32 = 32;
 
-// The search field's width, and the window width below which it collapses to a
+// The search field width, and the window width below which it collapses to a
 // bare magnifier so the breadcrumb keeps a usable share of a narrow header.
 pub const SEARCH_W: u32 = 160;
 pub const FIELD_MIN_W: u32 = 1000;
@@ -37,7 +37,7 @@ pub const GLYPH_S: u32 = 16;
 const GLYPH_GAP: u32 = 6;
 const ICON_PAD: u32 = 10;
 
-// The side a close mark is drawn at. The toolkit's cross spans a little over
+// The side a close mark is drawn at. The cross of the toolkit spans a little over
 // half its box, so this side gives the eight-pixel cross the chrome carries.
 pub const CROSS_S: u32 = 14;
 
@@ -54,8 +54,8 @@ pub const NEW_LABEL: &str = "New";
 pub const SEARCH_HINT: &str = "Search";
 
 /// The control strip at the display scale in force, in drawing pixels: the
-/// label size, the gap between controls, the band, a bare icon button's box,
-/// a hand-drawn glyph's side, the gap after it and a pill's inner padding.
+/// label size, the gap between controls, the band, the box of a bare icon button,
+/// the side of a hand-drawn glyph, the gap after it and the inner padding of a pill.
 /// `GLYPH_S` itself stays logical for the widgets that scale an icon size.
 pub struct Strip {
     pub px: f32,

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host stand-in for libc's syscall bridge, under capsule_load, capsule_verify and lookup.
+//! Host stand-in for the syscall bridge of libc, under capsule_load, capsule_verify and lookup.
 //
-// Replaces libc's syscall/bridge/call_raw.rs (the SYSCALL trampoline), with
+// Replaces libc syscall/bridge/call_raw.rs (the SYSCALL trampoline), with
 // the numbers copied from numbers/core.rs and numbers/ipc.rs over the real
 // tag4 (mounted by syscall.rs). call_raw hands each number to its stand-in:
-// MCLD to syscall.rs's load recorder, MCVF to verify.rs, MSVL to
+// MCLD to the load recorder of syscall.rs, MCVF to verify.rs, MSVL to
 // services.rs. Any other number has none and fails the test.
 
 #[path = "syscall.rs"]

@@ -48,7 +48,7 @@ or block I/O. It validates the token, grants resources, routes IPC, and
 revokes every grant on exit.
 
 The driver guards the medium itself (`src/server/medium.rs`): every op but the
-health check answers only the kernel's own block client (sender pid 0) or a
+health check answers only the block client of the kernel (sender pid 0) or a
 sender the kernel says holds `StoreWrite`, asked with `MkCapCheck` on every
 request.
 
@@ -108,10 +108,10 @@ memory is still mapped, writes the PCI Command register without Bus Master,
 unbinds the IRQ, unmaps MMIO and releases the claim. The release is the guard:
 it clears Bus Master, reads it back, and only then drains every DMA grant. The
 driver never unmaps memory it gave the controller, so no frame is freed while
-a controller whose disable failed can still write it. The driver's own Command
+a controller whose disable failed can still write it. The Command of the driver
 write is defence in depth: the broker ORs Command bits in today
 (`src/hardware/broker/pci/command.rs`), and the write takes effect once the
-kernel's K6 makes it store exactly the bits named.
+the K6 of kernel makes it store exactly the bits named.
 
 ## Failure model
 
@@ -121,7 +121,7 @@ start; a refused MSI-X bind leaves the I/O waits yielding between rounds of
 polling instead of parking on the interrupt. Runtime block requests validate
 size and capacity before submitting commands.
 
-The controller's registers and completion entries are treated as hostile:
+The controller registers and completion entries are treated as hostile:
 
 - Register block. A controller whose CAP or VS reads zero is refused, and so
   is one whose CAP.DSTRD would put a doorbell the driver rings (the I/O
@@ -143,23 +143,23 @@ The controller's registers and completion entries are treated as hostile:
   Each of these fails the attempt, which releases everything it claimed and
   goes back to the bounded retry schedule.
 - Completion waits (admin and I/O share one loop). An entry is taken only
-  when its phase tag is this pass's, its SQ id is the queue the command was
+  when its phase tag is that of this pass, its SQ id is the queue the command was
   issued on (0 for admin, 1 for I/O) and its command id is the one issued. A
   phase-correct entry for anything else is consumed and the wait goes on, so
   a completion that arrives after its own wait timed out cannot stall the
   queue. Any bit in the status field above the phase tag fails the command.
-  The SQ head the controller reports is never read into the driver's state;
-  the driver's head and tail stay below the ring sizes, and each ring fits its
+  The SQ head the controller reports is never read into the state of the driver;
+  the driver head and tail stay below the ring sizes, and each ring fits its
   DMA region by a compile-time check. An admin wait ends 5 s after it began
   (30 s for SET FEATURES Host Memory Buffer) and an I/O wait 30 s, or sooner
   when its request is due sooner (checked every 1024 polls), whatever the
   controller writes. Between rounds of polls an I/O wait parks on the MSI-X interrupt the
   I/O completion queue raises, at most 2 ms a park, so it does not spin a core.
 - Recovery (`src/recover/`). An I/O command with no completion in its 30 s
-  stays the controller's, its buffer untouched, until its completion is seen;
+  stays those of the controller, its buffer untouched, until its completion is seen;
   a late completion of any status retires it. Every read, write and flush is
   answered within 33 s of the driver taking it from its inbox (to a 2 ms
-  park), inside the kernel's 35 s, which runs from when the kernel queued
+  park), inside the 35 s of the kernel, which runs from when the kernel queued
   it. A timed-out request is answered `E_TIMEDOUT` first, and recovery runs
   before the next request is taken. A request already waiting when it is
   taken (the kernel queues its next as the reply reaches it) is answered
@@ -167,29 +167,29 @@ The controller's registers and completion entries are treated as hostile:
   `E_TIMEDOUT` with nothing sent if no time is left; a kernel request (pid
   0) refused this way hands the next waiting one a bound 35 s on, as the
   kernel queues its next only once it stopped waiting. The bound is the
-  kernel's request's. Another sender's request (the installers capsule_install
+  kernel request. The request of Another sender (the installers capsule_install
   and tool_install hold StoreWrite and reach driver.nvme0 through
   `nonos_blk_client`; vfs or capsule_linux could) is held to it but leaves it.
   The bound lasts until the inbox is seen empty (a 1 ms receive) or any of the
   first four other senders it served sends again: a sender has one call out at
   a time and the inbox is FIFO, so by then every request queued while the
   recovery ran was taken. A fifth sender is not named, so its next request
-  ends nothing: the bound lasts longer than it need, and that sender's
+  ends nothing: the bound lasts longer than it need, and that sender
   requests are refused, nothing sent, once it passes. After a recovery that
-  followed the kernel's own request the kernel's request is answered within
+  followed the kernel request the request of the kernel is answered within
   its 35 s or refused with nothing sent; after one that followed another
-  sender's stall, too, the bound then counting from when that sender's request
-  was taken. All this guesses at what the kernel knows; the plan's K14 (a
-  message's kernel-stamped `timestamp_ms`, and a true try-receive) replaces
+  the stall of the sender, too, the bound then counting from when that sender request
+  was taken. All this guesses at what the kernel knows; the K14 of the plan (a
+  message kernel-stamped `timestamp_ms`, and a true try-receive) replaces
   the guess: D5b then removes these heuristics and bounds each request from
   its kernel-stamped enqueue time. Until it lands these remain: a kernel
-  request queued before the stalled sender's request was taken; a sender with
+  request queued before the request of the stalled sender was taken; a sender with
   two requests queued at once; a sender resending each refusal at once, which
-  keeps the bound and the kernel's request refused; a non-I/O request, which
-  never touches the bound; another sender's own request taken after a long
+  keeps the bound and the request of the kernel refused; a non-I/O request, which
+  never touches the bound; the request of another sender taken after a long
   recovery, which can be served after it stopped waiting (its call waits 65 s
   from a send the driver cannot see); and, with no recovery at all, a kernel
-  request queued behind another sender's slow command, which can be answered
+  request queued behind the slow command of another sender, which can be answered
   after the kernel stopped waiting. The refusals are conservative: the bound
   assumes the kernel queued once every 35 s, so a request with time left can
   be refused, nothing sent. A bound set while the clock cannot be read counts
@@ -206,7 +206,7 @@ The controller's registers and completion entries are treated as hostile:
   failed reset ends all I/O (`E_NODEV`), as the device may still own the
   data buffer. A failed command without Do Not Retry and not a media error
   is sent again, at most twice, while it goes out within 3 s of the
-  request's start, so its own 30 s still ends by 33 s.
+  the start of the request, so its own 30 s still ends by 33 s.
 - Namespace. The served NSID is the first one Identify CNS 02h lists as
   active (NSID 1 when the controller refuses the list, as NVMe 1.0 does, or
   its VS is below 1.1). It gets an I/O queue only when the controller reports at
@@ -224,7 +224,7 @@ The controller's registers and completion entries are treated as hostile:
   FLBAS, NLBAF, MDTS). A namespace that can be served but whose I/O queue
   cannot be created fails the attempt, so the retry schedule runs.
 - Transfer size. One command moves at most the 32 KiB data buffer, and less
-  when the controller's MDTS is smaller; MDTS 0 and any MDTS too large to
+  when the MDTS of the controller is smaller; MDTS 0 and any MDTS too large to
   shift mean the buffer. Larger requests are refused before submission.
 
 `userland/nvme_proofs` runs this code on the host against scripted
@@ -277,7 +277,7 @@ SMART / health returns 177 bytes of selected fields, including the controller
 warning bits, composite temperature, spare percentage, lifetime counters, media
 errors, and error-log count. `OP_CAPACITY` returns an 8-byte LBA count.
 `OP_READ_BLOCKS` and `OP_WRITE_BLOCKS` use a 12-byte `lba, count` request
-header (u64 then u32, little endian), both in the namespace's own LBAs, never
+header (u64 then u32, little endian), both in the LBAs of the namespace, never
 512-byte sectors: a write carries `count * lba_size` data bytes and a read
 answers with as many. `OP_CAPACITY` counts the same LBAs. One request moves at
 most what the 32 KiB data buffer holds at that size and what MDTS allows
@@ -325,10 +325,10 @@ revocation, and one real NVMe controller boot.
 
 What only a boot on real silicon can confirm. The host proofs cover the parsers, the bring-up sequence against a model, and the bounded retry; these do not.
 
-- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule's own `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
+- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
 - With the device present but failing (disabled in firmware, or a forced setup error): at most seven claim and release rounds in the broker log over about six seconds, then one `device present, bring-up failed` line naming the last cause (with the Debug capability), and exit `EXIT_GAVE_UP` (6), which the kernel names as `[EXIT] <service> status 6: device present, bring-up failed and was given up`. The capsule holds no core while it waits.
-- CSTS.RDY follows CC.EN within the controller's CAP.TO on the real drive, including a drive whose CAP.TO is over 10 (5 s) brought up after an unclean shutdown.
-- The doorbell window check takes the real drive: BAR0 as the broker maps it (below any MSI-X table) holds the I/O completion doorbell at the drive's CAP.DSTRD.
+- CSTS.RDY follows CC.EN within the CAP.TO of the controller on the real drive, including a drive whose CAP.TO is over 10 (5 s) brought up after an unclean shutdown.
+- The doorbell window check takes the real drive: BAR0 as the broker maps it (below any MSI-X table) holds the I/O completion doorbell at the CAP.DSTRD of the drive.
 - A namespace formatted with metadata, or with more than 16 LBA formats and one past the 16th selected, comes up with no I/O queue and identify and health still answer.
 - Identify controller, identify namespace and the SMART log read back sensible values; both 512 and 4096 byte LBA formats get an I/O queue.
 - Read, write and flush round-trip data on a scratch namespace; an error completion is reported to the caller without wedging the queue.
@@ -343,7 +343,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
   pages N` and is served; a drive that refuses it logs `refused` and is served
   without one; a drive that never answers costs one attempt, after which
   `later attempts ask for neither` and the drive is served as before.
-- With the firmware's SATA mode on Intel RST "RAID On", the AHCI driver logs
+- With the SATA mode of the firmware on Intel RST "RAID On", the AHCI driver logs
   `Intel RST hides N NVMe drive(s)` and this driver finds no controller.
 - A 4096-byte-LBA namespace mounts through the kernel client: capacity in
   512-byte sectors is eight times the LBA count, and the store reads and

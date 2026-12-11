@@ -32,7 +32,7 @@ pub fn draw() -> Option<[u8; MAC_LEN]> {
     Some(mac)
 }
 
-/// Draw this boot's address key, from which each network gets its own
+/// Draw the address of this boot key, from which each network gets its own
 /// address. `None`: no randomness, so no join.
 pub fn draw_key() -> Option<[u8; KEY_LEN]> {
     let mut key = [0u8; KEY_LEN];

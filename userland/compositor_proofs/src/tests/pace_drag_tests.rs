@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Which pass the follow-up wait counts its floor from (server/runner/
-//! pace.rs paced_from). A title-bar drag's step is two requests: the
+//! pace.rs paced_from). The step of a title-bar drag is two requests: the
 //! pointer moved, which on the cursor plane draws nothing, then the
-//! window's scene submit. The pass that served the pointer used to start the
-//! floor, so the submit's drain waited out the rest of it, and the timer
+//! the scene of the window submit. The pass that served the pointer used to start the
+//! floor, so the drain of the submit waited out the rest of it, and the timer
 //! sweep after it, before composing: 5 to 10 ms of each drag frame on a
 //! development guest. Counted from the last pass that drew, the submit is
 //! composed at once, frames that draw are still at most one a floor, and

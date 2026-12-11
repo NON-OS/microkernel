@@ -39,7 +39,7 @@ pub(in crate::linux::install) fn sign_beside(path: &[u8], image: &[u8], suffix: 
     keep_beside(path, mint(image), suffix)
 }
 
-/// Mint a trailer for `bytes` under `domain` (a policy's or its arguments',
+/// Mint a trailer for `bytes` under `domain` (a policy or its arguments',
 /// nonos_linux_policy::vouch) and write it beside `path` under `suffix`.
 pub(in crate::linux::install) fn sign_beside_in(
     domain: &[u8],

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 /*
- * What this stack's SYN and SYN-ACK look like on the wire. Without the
+ * What this stack SYN and SYN-ACK look like on the wire. Without the
  * profile they carry no options and a window of 8192: no mainstream system
  * sends that shape, and a peer that sees no MSS option falls back to 536
  * bytes a segment (RFC 9293 3.7.1). The normalised profile carries the one
@@ -23,7 +23,7 @@
  * timestamps and window scaling are not offered: the stack implements none of
  * them, and offering one would commit it to behaviour it does not have.
  *
- * The profile is the capsule's default feature `normalised-syn`, signed off
+ * The profile is the default feature of the capsule `normalised-syn`, signed off
  * as a separate step; a build with
  * --no-default-features sends the old shape.
  */

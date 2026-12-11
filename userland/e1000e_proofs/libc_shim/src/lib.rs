@@ -16,7 +16,7 @@
 
 //! The things the included driver files take from `nonos_libc`, each backed
 //! by something a test can set or read: the host clock, a switchable entropy
-//! source, a per-thread console, the broker's device list and BAR map, a
+//! source, a per-thread console, the broker device list and BAR map, a
 //! scripted config space, the PCI Command register, a record of every grant
 //! given back, and the IPC calls the server loop makes.
 
@@ -46,7 +46,7 @@ pub use pci::{config_reads, mk_pci_config_read, set_ring_status};
 pub use release::{given_back, mk_device_release, mk_dma_unmap, mk_mmio_unmap};
 pub use steps::{seen, watch, Part, Seen, Step};
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

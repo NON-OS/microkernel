@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One PAY v2 call to the meter, on payment_proto's wire. The reply is
+//! One PAY v2 call to the meter, on the wire of payment_proto. The reply is
 //! believed only for this call, and only as one whole signed voucher.
 
 use alloc::vec;
@@ -29,7 +29,7 @@ use nonos_payment_proto::{
 /// The meter asks the market and the keyring before it answers.
 const TIMEOUT_MS: u64 = 10_000;
 
-/// The meter's signed voucher for `body`, a PayRequest, or its status.
+/// The meter signed voucher for `body`, a PayRequest, or its status.
 pub fn request_payment(body: &[u8]) -> Result<Vec<u8>, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
     if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 {

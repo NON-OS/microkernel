@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The family's copy of each file it is writing, one per path.
+ * The family copy of each file it is writing, one per path.
  *
  * On Linux every descriptor on a file, in every process, reads and writes
  * the same page cache, so a write through one is seen at once through the
  * others and by stat. The store is written whole, so the bytes a family is
  * changing are kept here, once per path, and every descriptor on the path
- * reads and writes this copy: a dup, a fork's copy and a second open all
+ * reads and writes this copy: a dup, the copy of a fork and a second open all
  * meet the same bytes. The copy goes to the store at close, at fsync and
  * sync, and when a process exits.
  */

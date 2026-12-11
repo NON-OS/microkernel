@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An app's prebuilt image: the files of the app and every package under it,
+//! The prebuilt image of an app: the files of the app and every package under it,
 //! built once offline, fetched whole, installed with no package index and no
 //! resolution on the device. Two objects:
 //!
 //! - the image (`NONOSAI1`): a header, a member table, the member names and
-//!   each member's bytes, one tar per package, stored or xz-compressed;
-//! - its chunk list (`NONOSAC1`): the image's length, a chunk size and the
-//!   BLAKE3 of each chunk. Its own BLAKE3 is the image's measurement, the
+//!   the bytes of each member, one tar per package, stored or xz-compressed;
+//! - its chunk list (`NONOSAC1`): the length of the image, a chunk size and the
+//!   BLAKE3 of each chunk. Its own BLAKE3 is the measurement of the image, the
 //!   pin the market signs, so every chunk is checked against a signed digest
 //!   before it is used.
 //!
-//! Parsing holds untrusted bytes to the format's bounds and refuses the
-//! whole object on any fault. Decompression is the caller's; a member's raw
+//! Parsing holds untrusted bytes to the bounds of the format and refuses the
+//! whole object on any fault. Decompression is the caller; a member raw
 //! bytes are held to the digest the table gives them (`Member::holds`).
 
 #![no_std]

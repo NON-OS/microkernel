@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Linux run serving its guest's one listener to one capsule (SERVE_ONE).
+//! A Linux run serving the one listener of its guest to one capsule (SERVE_ONE).
 
 use crate::syscall::{call_raw, N_MK_SERVE_ONE};
 
-/// Serve this run's guest listener to the capsule `name`, the run having
+/// Serve the guest listener of this run to the capsule `name`, the run having
 /// bound the listing `listing_key` at start. The kernel registers
 /// `linux.serve.<name>` for this process, held to that capsule, and returns
 /// its port; or a negative errno: EPERM outside the run role or for a pair

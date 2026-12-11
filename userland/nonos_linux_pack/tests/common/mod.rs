@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A small package's sources, shared by the pack's tests.
+//! The sources of a small package, shared by the tests of the pack.
 
 use nonos_linux_pack::{Kind, Source};
 
@@ -22,7 +22,7 @@ pub fn src<'a>(name: &str, kind: Kind, exec: bool, bytes: &'a [u8]) -> Source<'a
     Source { name: name.as_bytes().to_vec(), kind, exec, bytes }
 }
 
-/// vim's shape in little: a program, a link to it, a runtime directory.
+/// the shape of vim in little: a program, a link to it, a runtime directory.
 pub fn vimish() -> Vec<Source<'static>> {
     vec![
         src("usr/bin/vim", Kind::File, true, &[0x7f, b'E', b'L', b'F', 1, 2, 3]),

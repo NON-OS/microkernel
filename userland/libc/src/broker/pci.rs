@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `MkPciConfigWrite`. Cap requirement: `Driver`, and the caller must
-//! hold the device's claim at the current epoch. The kernel only
-//! accepts a write into the PCI Command register's Memory Space, Bus
-//! Master Enable and Interrupt Disable bits, or into the device's MSI-X
-//! Message Control register's Function Mask and Enable bits. Every other offset and every
+//! hold the claim of the device at the current epoch. The kernel only
+//! accepts a write into the Memory Space of the PCI Command register, Bus
+//! Master Enable and Interrupt Disable bits, or into the device MSI-X
+//! Message Control register Function Mask and Enable bits. Every other offset and every
 //! other bit pattern is rejected; the constants below are the only
 //! values a capsule can usefully pass. A Command value of those bits alone
 //! is ORed on, so clearing one takes `mk_pci_config_update`.

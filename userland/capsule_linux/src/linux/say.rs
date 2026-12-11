@@ -27,7 +27,7 @@ pub(super) fn say(line: &[u8]) {
 }
 
 /// A line about how a run is going, not about anything wrong with it. The
-/// terminal's `linux` command shows only the program's own output and what
+/// terminal `linux` command shows only the output of the program and what
 /// went wrong, so these stay out of it.
 pub(super) fn note(line: &[u8]) {
     if !super::terminal::started() {

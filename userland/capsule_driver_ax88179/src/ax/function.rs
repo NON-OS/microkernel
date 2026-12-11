@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The chip's interface in one configuration: vendor class FFh, subclass
+//! The interface of the chip in one configuration: vendor class FFh, subclass
 //! FFh, protocol 0, at alternate 0, as Linux matches it, with a bulk IN and
 //! a bulk OUT; and the interrupt IN its link reports come on, when the
 //! interface has one whose packet size and interval USB allows.

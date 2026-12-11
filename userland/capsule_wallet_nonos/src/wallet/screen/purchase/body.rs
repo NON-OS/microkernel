@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A purchase's content, top to bottom: the lead, at an escrow consent
-//! the escrow's terms, the rows, then the consent's detail line, or a
-//! voucher channel's form.
+//! The content of a purchase, top to bottom: the lead, at an escrow consent
+//! the terms of the escrow, the rows, then the consent detail line, or a
+//! the form of voucher channel.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;

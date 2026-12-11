@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! BIND through net.sockets' own handler, with net.core's UDP service
+//! BIND through net.sockets' own handler, with net.core UDP service
 //! played by the shim: a datagram socket bound to port 0 gets a free port
 //! from the dynamic range, net.core judging each try; any other port is
 //! asked for as given; a stream socket may not ask for port 0.
@@ -32,7 +32,7 @@ use crate::sockets::{Kind, SocketKey, SOCKETS};
 
 const NUDP: u32 = 0x4E55_4450;
 
-/// net.core's UDP BIND: refuses every port in `taken`, and keeps each port
+/// the UDP BIND of the net.core: refuses every port in `taken`, and keeps each port
 /// it was asked for.
 fn net_core(taken: HashSet<u16>) -> Arc<Mutex<Vec<u16>>> {
     let asked = Arc::new(Mutex::new(Vec::new()));

@@ -20,7 +20,7 @@ use crate::protocol::{
     response_header, write_status, Request, HDR_LEN, KERNEL_REPLY_ENDPOINT, STATUS_LEN,
 };
 
-/// A capsule caller gets a reply matched to its call; the kernel's block
+/// A capsule caller gets a reply matched to its call; the kernel block
 /// client, which arrives as pid 0, drains its fixed reply inbox by request id.
 fn deliver(sender_pid: u32, tx: &[u8], len: usize) -> i64 {
     if sender_pid == 0 {

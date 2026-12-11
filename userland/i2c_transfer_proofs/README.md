@@ -1,10 +1,10 @@
 # i2c_transfer_proofs
 
-Host-runnable proofs for the Intel LPSS I2C capsule's transfer engine, probe
+Host-runnable proofs for the transfer engine of the Intel LPSS I2C capsule, probe
 and IPC handler. The shipping driver source is included through `#[path]`;
 the register accessor alone is replaced with one that forwards to the
 DesignWare core in `nonos_i2cmodel`, with a HID touchpad on the bus behind it.
-Discovery, and setup's bind, sweep, order and claimed bring-up, are in too;
+Discovery, and setup bind, sweep, order and claimed bring-up, are in too;
 the shim answers the device list (`src/tests/records.rs`, `src/bench`).
 The defects these proofs caught are in [FOUND.md](FOUND.md).
 
@@ -34,15 +34,15 @@ deadline, and a transfer on a moving bus polls back to back and never yields
 (`busy_tests`). Until a device has returned its HID descriptor, every pad
 declared on the controller, or on none, stays in reach, and once one has it
 alone does (`settle_tests`); the first time a client then reads a valid HID
-descriptor through OP_TRANSFER at a pad's declared register, the reach narrows
+descriptor through OP_TRANSFER at the declared register of a pad, the reach narrows
 to that pad, while a malformed descriptor or a read at another register does not
-(`narrow_tests`); an address declared twice carries the bound declaration's
+(`narrow_tests`); an address declared twice carries the bound declaration
 register, so a descriptor read there narrows and one at the other does not
 (`twice_tests`). A declaration with no address finds the pad by reading 0x15,
 0x2C and 0x10, one byte at a time, writing nothing, up to the first that
 answers, and a pad anywhere else is not found (`sweep_tests`); a GPIO expander
 at 0x20 and a thermal sensor at 0x4C are never addressed, with the pad at 0x10
-or 0x2C or with none answering, and a client's transfer to either is refused
+or 0x2C or with none answering, and the transfer of a client to either is refused
 (`sweep_neighbour_tests`); nothing is probed without such a declaration on the
 controller, and a faulting bus ends the sweep at its first address
 (`sweep_scope_tests`). Two faults in a row reset the controller: a wedged core
@@ -52,7 +52,7 @@ the device answering, not a fault (`recover_tests`).
 
 The shipping OP_ACPI_HID handler names the next pad in reach on each ask, the
 bound one first. Of three pads declared with the second fitted at 0x2A, its
-descriptor at 0x0030, outside the HID driver's blind scan, the second ask names
+descriptor at 0x0030, outside the blind scan of the HID driver, the second ask names
 it, a descriptor read there finds it, and then only it is named (`named_tests`).
 The reply is eight bytes with the bound pin and bits on the bound pad alone, an
 empty OK with nothing in reach, and every pad with its own register in the last
@@ -61,7 +61,7 @@ narrowed reach are handled (`named_hostile_tests`). The doorbell says absent
 once the bound pad is out of reach, and a probe-bound pad keeps its line
 (`doorbell_tests`). An input report, the longest read, one byte past it, a NACK,
 a refusal and a probe leave nothing in the reply buffer (`retained_tests`), and
-the engine's copy of the bytes read is wiped where dropped (`bounce_tests`).
+the engine copy of the bytes read is wiped where dropped (`bounce_tests`).
 Pads pair by host id, else on PCI by "I2Cn", never by address (`host_*_tests`),
 and remap by the base read back once claimed (`remap_tests`, `reread_tests`).
 
@@ -71,5 +71,5 @@ and remap by the base read back once claimed (`remap_tests`, `reread_tests`).
 cd userland/i2c_transfer_proofs && cargo test --release
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! When the display's inbox is read: when the wait said a message came or
+//! When the inbox of the display is read: when the wait said a message came or
 //! timed out, else once EVERY_MS has passed since the last read.
 
 use crate::display_pump_due::{due, EVERY_MS};

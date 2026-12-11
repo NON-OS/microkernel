@@ -28,11 +28,11 @@ Two limits of this grant shape the driver:
   several grants of at most that size (control region, receive buffers, and the firmware sections planned
   first-fit by `gen3::plan`). The first join maps one more, the 160 KiB
   transmit region (`gen3::txq`: the management and data queues' rings, byte
-  count tables and frame buffers), kept for the capsule's life once the
+  count tables and frame buffers), kept for the life of the capsule once the
   firmware holds its addresses.
 - No `Crypto`: `CryptoRandom`, which every capsule may call, draws the
   station address fresh every boot (`server/radio/address.rs`, through `nonos_mac`), as are a
-  join's handshake nonce and SAE secrets. If the kernel gives no randomness
+  join handshake nonce and SAE secrets. If the kernel gives no randomness
   the interface takes the fixed address 02:00:00:00:00:01 and only the
   passive scan runs.
 - The mask does not hold `Debug` (no console). Without it the `[iwlwifi]`

@@ -38,8 +38,8 @@ const CLAIM: &str = include_str!("../../capsule_acpi/src/boot/sci_claim.rs");
 const BOOT: &str = include_str!("../../capsule_acpi/src/boot/sci.rs");
 
 /// The kernel binds an INTx line masked, and only an ack opens it. Bound and
-/// never acked, no SCI arrived, the kernel's poll had stood down for the
-/// capsule, and the power button did nothing (P-08b's boot A).
+/// never acked, no SCI arrived, the poll of the kernel had stood down for the
+/// capsule, and the power button did nothing (P-08b boot A).
 #[test]
 fn the_sci_line_is_opened_once_bound() {
     let flat: String = CLAIM.split_whitespace().collect();
@@ -48,7 +48,7 @@ fn the_sci_line_is_opened_once_bound() {
     assert!(bind < ack && flat[ack..].starts_with("let_=mk_irq_ack(out.grant_id);Some(Sci"));
 }
 
-/// The line is open before the kernel's poll stands down: the ack is inside
+/// The line is open before the poll of the kernel stands down: the ack is inside
 /// the bind, and the button is taken only once the bind returned a grant.
 #[test]
 fn the_button_is_taken_after_the_line_is_open() {

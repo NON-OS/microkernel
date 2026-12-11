@@ -22,7 +22,7 @@ use crate::refused_said::line;
 const SHELL: &str = include_str!("../../../capsule_nsh_front/src/shell.rs");
 const WHY: &str = include_str!("../../../nsh_server/src/why.rs");
 
-// The shapes of nsh_server's Why, for the line's text: a kind, and a kind
+// The shapes of nsh_server Why, for the text of the line: a kind, and a kind
 // holding a kind or a number.
 #[allow(dead_code)]
 #[derive(Debug)]

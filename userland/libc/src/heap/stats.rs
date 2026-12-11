@@ -36,7 +36,7 @@ pub fn stats() -> Stats {
     Stats { used: USED.load(o), peak: PEAK.load(o), size: SIZE.load(o) }
 }
 
-/// Start a new peak from what is held now, so one operation's peak can be
+/// Start a new peak from what is held now, so the peak of one operation can be
 /// read on its own.
 pub fn reset_peak() {
     PEAK.store(USED.load(Ordering::Relaxed), Ordering::Relaxed);

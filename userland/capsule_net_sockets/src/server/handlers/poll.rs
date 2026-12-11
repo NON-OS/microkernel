@@ -22,7 +22,7 @@ use crate::server::respond::respond;
 use crate::sockets::{Kind, Socket, SocketKey, SOCKETS};
 use crate::state;
 
-// Report one socket's readiness without draining it: the transport's
+// Report one socket readiness without draining it: the transport
 // non-consuming poll gives bit0 (a recv would return data), bit1 (a send
 // would accept data) and, for a stream, bit2 (the peer has finished and
 // nothing is left to read). A listening stream is readable while a

@@ -17,7 +17,7 @@
 //! A key while a dialog or a menu is up belongs to it, in the order a press
 //! is offered to them (`server/input/`): the dialog drawn on top answers
 //! first, and the display input menu, a list, takes its own keys. Tab moves
-//! between a dialog's buttons, Enter presses the one with the ring, Esc
+//! between the buttons of a dialog, Enter presses the one with the ring, Esc
 //! leaves things as they are; Esc closes an open menu.
 
 use super::menu_key::menu_key;
@@ -38,7 +38,7 @@ pub(crate) enum Prompt {
 }
 
 impl Prompt {
-    /// An app's prompt, drawn under the toasts; the system's own, the secure
+    /// An app prompt, drawn under the toasts; the system, the secure
     /// attention prompt and power off, are drawn over them.
     pub(crate) fn is_app(self) -> bool {
         !matches!(self, Prompt::Attention | Prompt::PowerOff)

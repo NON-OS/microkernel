@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Streaming DMA on aarch64, for parts whose devices do not snoop the CPU's
+//! Streaming DMA on aarch64, for parts whose devices do not snoop the CPU
 //! caches; on a coherent part they cost little, so a driver always calls them.
 //!
 //! From the Arm ARM (DDI 0487): DC CVAC writes a dirty line back to the point
 //! of coherency, DC CIVAC does that and drops the line. Both run at EL0 once
 //! the kernel sets SCTLR_EL1.UCI, and act only on an address EL0 may read, so
-//! a capsule can touch no line but its own grant's. DC IVAC, which would drop
+//! a capsule can touch no line but those of its own grant. DC IVAC, which would drop
 //! a dirty line unwritten, is EL1 only; `for_cpu` cleans as well, and a
 //! driver that kept the rule (no CPU write while the device owns the range)
 //! has nothing dirty there to write. DSB SY completes the maintenance before
@@ -36,7 +36,7 @@ use super::dma_lines::{ctr_dminline_bytes, dma_sync_lines_of};
 #[no_mangle]
 pub unsafe extern "C" fn mk_dma_sync_for_device(ptr: *const u8, len: u64) {
     each_line(ptr as u64, len, |line| {
-        // SAFETY: `line` holds a byte of the caller's mapped grant; DC CVAC
+        // SAFETY: `line` holds a byte of the mapped grant of the caller; DC CVAC
         // writes it back and changes no memory contents.
         unsafe { core::arch::asm!("dc cvac, {}", in(reg) line, options(nostack, preserves_flags)) }
     });

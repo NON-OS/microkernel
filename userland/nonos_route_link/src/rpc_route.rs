@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A chain RPC's route in a `devnet` build (P5): the wallet's, except for the
-//! local test chain's one name, which is dialled directly. A release build
+//! The route of a chain RPC in a `devnet` build (P5): those of the wallet, except for the
+//! the one name of local test chain, which is dialled directly. A release build
 //! has no such exception, so it does not compile this at all.
 
 use crate::pick::Route;
 
 impl Route {
-    /// `self`, the wallet's route, for `host`; Direct for the local chain's RPC.
+    /// `self`, the route of the wallet, for `host`; Direct for the RPC of the local chain.
     pub fn for_rpc(self, host: &str) -> Route {
         if crate::devnet::is_devnet_rpc(host) {
             Route::Direct

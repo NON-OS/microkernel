@@ -50,7 +50,7 @@ pub fn install(app: &App, pin: &[u8; 32]) -> Result<(), Why> {
 }
 
 /*
- * Each model file's answer: its length once the kernel's import record of
+ * The answer of each model file: its length once the kernel import record of
  * it is the pin, else the errno. A pinned file the volume lacks is imported
  * from the disk plan first when the disk carries it.
  */

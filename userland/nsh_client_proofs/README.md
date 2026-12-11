@@ -40,7 +40,7 @@ document. Each proof runs the good handshake and changes one thing.
   the 64 MiB record cap, and that nothing is sent before `AUTH_OK` or
   after `CLOSE`. Bodies the server would refuse are not sent.
 - **Records.** A record joined from `RECORD` frames checks against the
-  handshake's document. The checks cover:
+  the document of the handshake. The checks cover:
   - a good record, alone and with checkpoints;
   - `BOX` entries and their body rules;
   - one byte flipped at sampled positions and every field edge, with and

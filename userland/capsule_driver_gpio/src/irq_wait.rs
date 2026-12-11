@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The loop's sleep when every controller's line is bound: on the
+//! The sleep of the loop when the line of every controller is bound: on the
 //! interrupts themselves, briefly enough that requests are still answered.
 
 use crate::bank::Bank;

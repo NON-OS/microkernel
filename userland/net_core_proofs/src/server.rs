@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.core's `server` module as far as a frame goes before dispatch: the
+//! net.core `server` module as far as a frame goes before dispatch: the
 //! header decode, the refusal the loop answers a frame it cannot decode
 //! with, and the reply that carries it. The handlers and the receive loop
 //! stay out.
@@ -28,7 +28,7 @@ pub mod passive_body;
 pub mod refuse;
 #[path = "../../capsule_net_core/src/server/respond.rs"]
 pub mod respond;
-// The serve loop's turn: a poll or the once-a-second probes, never both.
+// The turn of the serve loop: a poll or the once-a-second probes, never both.
 #[path = "../../capsule_net_core/src/server/runner/turn.rs"]
 pub mod turn;
 #[cfg(test)]

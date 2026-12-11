@@ -1,7 +1,7 @@
 # ip_proofs
 
-Host-runnable proofs for `net.ip`'s ingress and ICMP echo path. The crate
-includes the capsule's own source, everything but its entry point and inbox
+Host-runnable proofs for `net.ip` ingress and ICMP echo path. The crate
+includes the source of the capsule, everything but its entry point and inbox
 loop, by `#[path]`, and drives it through the real `OP_POLL_PACKET` handler.
 `net.l2` is played on the host behind a stand-in `nonos_libc`: frames come up
 as they would from the NIC, and what the capsule sends back down is kept.

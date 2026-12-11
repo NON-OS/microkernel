@@ -25,7 +25,7 @@ use nonos_shell::term::{Step, TermShell};
 fn admitted() -> (TermShell, Vec<Step>) {
     let mut t = TermShell::new();
     let who = Who {
-        user: b"ek".to_vec(),
+        user: b"user".to_vec(),
         role: b"operator".to_vec(),
         subject: [0; 64],
         caps: Vec::new(),
@@ -65,7 +65,7 @@ fn the_banner_and_the_probe_come_first_and_the_prompt_after_the_answer() {
     let steps = keys(&mut t, b"\x1b[1;2R");
     let mut s = Screen::new(80, 24);
     s.feed(&drawn(&steps));
-    assert_eq!(s.shown(), ["╭─ ek@nonos", "╰─Ø"]);
+    assert_eq!(s.shown(), ["╭─ user@nonos", "╰─Ø"]);
     assert!(s.stray.is_empty());
 }
 
@@ -123,7 +123,7 @@ fn the_prompt_says_a_failure() {
     let steps = keys(&mut t, b"false\r");
     let mut s = Screen::new(80, 24);
     s.feed(&drawn(&steps));
-    assert!(s.shown().iter().any(|l| l == "╭─ ek@nonos  exit 1"), "{:?}", s.shown());
+    assert!(s.shown().iter().any(|l| l == "╭─ user@nonos  exit 1"), "{:?}", s.shown());
 }
 
 #[test]

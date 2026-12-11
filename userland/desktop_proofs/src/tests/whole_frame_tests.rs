@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The compositor may read the shell's surface at any moment of a paint. A
+//! The compositor may read the surface of the shell at any moment of a paint. A
 //! chrome paint clears to transparent and draws the dock back; while it does,
 //! the surface must still hold the whole previous frame, and once it returns
 //! the whole new one.
@@ -73,7 +73,7 @@ fn only_changed_rows_are_written_and_the_frame_is_reused() {
 }
 
 // A part frame the same as the one on screen is not copied or shown: the
-// clock shows minutes, and its tick presented both of the shell's surfaces
+// clock shows minutes, and its tick presented both of the shell surfaces
 // every second, so an idle desktop composed the menu bar about three times
 // a second for no change. A whole frame is always shown, and a frame that
 // differs from the one on screen always is.

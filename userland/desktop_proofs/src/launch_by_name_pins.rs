@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A Terminal opening an app by its name: only a Terminal with a window on
-//! the desktop is answered, and the launch goes through the shell's own
-//! paths, an installed app's consent prompt included.
+//! the desktop is answered, and the launch goes through the shell
+//! paths, the consent prompt of an installed app included.
 
 const MOD: &str =
     include_str!("../../capsule_desktop_shell/src/server/handlers/launch_by_name/mod.rs");
@@ -34,7 +34,7 @@ const INSTALLED: &str =
 #[test]
 fn only_a_terminal_with_a_window_here_is_answered() {
     // The rule itself runs in launch_sender_tests; here, that the shell feeds
-    // it its own windows and the registry's live Terminal instances.
+    // it its own windows and the live Terminal instances of the registry.
     assert!(SENDER.contains("let windows = ctx.taskbar.windows.iter().map(|w| w.pid);"));
     assert!(SENDER
         .contains("may_ask(sender, windows, |pid| each_live_pid(TERMINAL, |live| live == pid))"));

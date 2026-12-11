@@ -1,7 +1,7 @@
 # proof_abi_proofs
 
 Host tests for `userland/nonos_proof_abi`, the bytes a NONOS proof travels in:
-the kernel's sealed record, the NPRF container, the device proof's scope, the
+the sealed record of the kernel, the NPRF container, the scope of the device proof, the
 anchor, the histogram and syscall-set chains, and the verify order.
 
 One test proves a real anonymous device statement bound to a real record, so

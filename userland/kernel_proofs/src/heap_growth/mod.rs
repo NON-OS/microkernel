@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The kernel heap's second region and the floor a process's mapping leaves:
-//! the sizing and the refusal by their pure rules here, the kernel's use of
+//! The second region of the kernel heap and the floor the mapping leaves of a process:
+//! the sizing and the refusal by their pure rules here, the use of the kernel of
 //! them by its source (source.rs).
 
 #[path = "../../../../src/memory/heap/manager/sizing.rs"]

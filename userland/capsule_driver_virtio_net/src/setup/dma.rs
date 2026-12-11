@@ -23,7 +23,7 @@ use super::grant::usable;
 
 #[derive(Clone, Copy)]
 pub struct Grant {
-    /// The driver's view: every access checked against the length asked for.
+    /// The view of the driver: every access checked against the length asked for.
     pub view: Mmio,
     /// What the device is told.
     pub device_addr: u64,

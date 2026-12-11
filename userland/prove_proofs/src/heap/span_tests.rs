@@ -23,7 +23,7 @@ use crate::mem::{calls, reset};
 const GIB: usize = 1 << 30;
 const BASE: usize = 0x8000_0000;
 const ENOMEM: isize = -12;
-/// Read and write, private and anonymous, no file: every piece's arguments.
+/// Read and write, private and anonymous, no file: the arguments of every piece.
 const PIECE_ARGS: (i32, i32, i32, i64) = (0x3, 0x22, -1, 0);
 
 #[test]

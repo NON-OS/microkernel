@@ -17,7 +17,7 @@
 /*
  * The machine as the kernel describes it to the Terminal and the process
  * manager: the header of a process listing that asks for one entry. Setup
- * reads this machine's memory and how this boot was started from it.
+ * reads the memory of this machine and how this boot was started from it.
  */
 
 use core::mem::size_of;
@@ -39,7 +39,7 @@ pub fn header() -> Option<ProcStatHeader> {
     Some(unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) })
 }
 
-/* The boot menu's "Install NONOS" entry started this boot. */
+/* The boot menu "Install NONOS" entry started this boot. */
 pub fn install_boot() -> bool {
     header().is_some_and(|h| h.boot_flags & BOOT_INSTALL_REQUESTED != 0)
 }

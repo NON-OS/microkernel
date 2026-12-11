@@ -19,7 +19,7 @@ use crate::sphinx::constants::STREAM_CIPHER_KEY_SIZE;
 use alloc::vec;
 use alloc::vec::Vec;
 
-/// XOR the padded final block with the last hop's keystream.
+/// XOR the padded final block with the keystream of the last hop.
 pub fn encrypt_final(padded: &[u8], key: &[u8; STREAM_CIPHER_KEY_SIZE]) -> Vec<u8> {
     let mut ks = vec![0u8; padded.len()];
     Ctr64Be::new(key, &[0u8; 16]).keystream(&mut ks);

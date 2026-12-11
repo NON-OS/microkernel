@@ -20,7 +20,7 @@ use nonos_libc::{mk_idle_ms, mk_service_lookup};
 
 use super::choose::{choose, SINKS};
 
-/// The kernel registers a fixed sink's name when it spawns the driver,
+/// The kernel registers the name of a fixed sink when it spawns the driver,
 /// before this capsule, and drops it when that driver exits (no controller,
 /// or one that never came up). The lookup is retried for about two seconds,
 /// asleep between tries; it used to be 2000 tries a yield apart, which on an

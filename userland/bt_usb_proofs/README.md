@@ -1,6 +1,6 @@
 # bt_usb_proofs
 
-Host tests for `capsule_driver_bt_usb`. The capsule's own `link`, `usb`
+Host tests for `capsule_driver_bt_usb`. The `link` of the capsule, `usb`
 choice and limit, and `hid` modifier files are compiled here through
 `#[path]`, unchanged. Everything in `src/` is `#[cfg(test)]`.
 
@@ -17,8 +17,8 @@ choice and limit, and `hid` modifier files are compiled here through
 
 Once the host has had nothing to do for a while, scripted acts run:
 notifications, signaling frames, raw events, and the link dropping. The
-environment's clock moves a millisecond each time it is read, and the
-peer's user types whatever passkey the capsule shows.
+the clock of the environment moves a millisecond each time it is read, and the
+peer user types whatever passkey the capsule shows.
 
 24 tests:
 
@@ -28,7 +28,7 @@ peer's user types whatever passkey the capsule shows.
 | `pick_tests.rs` | 4 | the HID service in either UUID list; a HID appearance, and others not; report types a central may not answer passed over; broken advertising data ends the walk without a match |
 | `modifier_tests.rs` | 2 | the eight modifier usages to their boot report bits; the layout chord |
 | `find_tests.rs` | 2 | no HID device: the look ends after 10 s, passive, with the scan stopped; the scan stops before connecting |
-| `link_tests.rs` | 1 | a keyboard heard, connected, paired by passkey entry, encrypted with the responder's key, HID ready, a key down and up posted, the link lost |
+| `link_tests.rs` | 1 | a keyboard heard, connected, paired by passkey entry, encrypted with the responder key, HID ready, a key down and up posted, the link lost |
 | `mouse_tests.rs` | 2 | a mouse pairs by Just Works with nothing shown and its motion and button posted and released; a key held when the link drops is released |
 | `refuse_tests.rs` | 4 | Numeric Comparison declined and no key used; a refused key ends the link and Disconnect closes it; a silent peripheral runs out the ATT timer; a hardware error ends the link |
 | `signal_tests.rs` | 3 | timing in range accepted and applied with LE Connection Update; out of range rejected and not applied; an LE credit channel request rejected |
@@ -41,14 +41,14 @@ configuration header length, the connectable report types, a zero-length
 advertising structure, the scan left on, an accepted update not applied,
 Numeric Comparison accepted, a refused key ignored, held input not
 released, the modifier bits, the Disconnect reason, a PDU dropped when no
-buffer is free, the peer's early reads not answered, and keys posted from
+buffer is free, the early reads of the peer not answered, and keys posted from
 a Just Works bond.
 
 ## Intel firmware download
 
-`src/intel/` mounts the capsule's `src/vendor/intel/` unchanged and runs it
-against `model*.rs`, an Intel controller written from btintel.c's and
-btusb.c's description: Read Version in TLV and old form, Read Boot Params,
+`src/intel/` mounts the capsule `src/vendor/intel/` unchanged and runs it
+against `model*.rs`, an Intel controller written from btintel.c and
+the description of btusb.c: Read Version in TLV and old form, Read Boot Params,
 Secure Send on bulk OUT with a Command Complete for each fragment, the
 Secure Send Result once the last data octet has come, Intel Reset into the
 firmware answered by the bootup event alone, DDC and the event mask. Events
@@ -57,11 +57,11 @@ the carried linux-firmware files themselves.
 
 | File | Tests | What it checks |
 |---|---|---|
-| `intel/version_tests.rs` | 5 | the TLV fields kept, the running build and the bootloader's minimum, a TLV past the end, a stray octet, a short value, a firmware id that is not a name, the old form |
-| `intel/name_tests.rs` | 4 | CNVi/CNVr packing; ibt-0041-0041, ibt-1040-0041, ibt-0291-0291; Blazar's -iml and firmware id; ibt-19-32-1 in decimal, SfP and later not |
-| `intel/carried_tests.rs` | 2 | every carried file frames whole for each engine and names its boot address and build, and has a DDC unless a loader; WHENCE's links and ibt-20-0-3 |
+| `intel/version_tests.rs` | 5 | the TLV fields kept, the running build and the minimum of the bootloader, a TLV past the end, a stray octet, a short value, a firmware id that is not a name, the old form |
+| `intel/name_tests.rs` | 4 | CNVi/CNVr packing; ibt-0041-0041, ibt-1040-0041, ibt-0291-0291; Blazar -iml and firmware id; ibt-19-32-1 in decimal, SfP and later not |
+| `intel/carried_tests.rs` | 2 | every carried file frames whole for each engine and names its boot address and build, and has a DDC unless a loader; WHENCE links and ibt-20-0-3 |
 | `intel/runs_tests.rs` | 1 | aligned runs only |
-| `intel/iml_tests.rs` | 3 | a BE201: loader, DSBR, the firmware the loader names, DDC named from the loader's version; a loader naming nothing carried; a running BE201 matched against its loader's build |
+| `intel/iml_tests.rs` | 3 | a BE201: loader, DSBR, the firmware the loader names, DDC named from the version of the loader; a loader naming nothing carried; a running BE201 matched against the build of its loader |
 | `intel/ccp_tests.rs` | 2 | an AX200 takes ibt-20-1-3 (also as 0-3) and ibt-20-1-4; a running one left running |
 | `intel/send_tests.rs` | 4 | 252-octet fragments, kind first; the ECDSA header, then every command; the RSA header in five fragments; headers missing for an engine |
 | `intel/flow_tests.rs` | 5 | an AX210 loaded, booted, DDC, mask, Reset; events on bulk IN and a result before the last Complete; the carried build already running not loaded; another build sent back; a product not marked combined left alone |

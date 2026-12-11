@@ -18,13 +18,13 @@
 
 use crate::syscall::{call_raw, N_MK_APP_LAUNCH};
 
-/// Start the program the listing's package installed.
+/// Start the program the package of the listing installed.
 pub fn mk_app_launch(listing: &[u8]) -> i64 {
     mk_app_launch_with(listing, &[])
 }
 
 /// The same, giving its run one word, empty for none: a capsule SERVES
-/// pairs with the listing may, within the prefix it is given (the kernel's
+/// pairs with the listing may, within the prefix it is given (the kernel
 /// app_launch_word.rs); the program has it as its last argument.
 pub fn mk_app_launch_with(listing: &[u8], word: &[u8]) -> i64 {
     let (l, w) = (listing.as_ptr() as u64, word.as_ptr() as u64);

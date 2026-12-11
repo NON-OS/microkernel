@@ -13,7 +13,7 @@ word; status `0` means the operation completed.
 | `OP_CONTROLLER_STATUS` | brokered i8042 snapshot | fixed 16-byte controller payload |
 
 Op 2 (`OP_POLL_EVENTS`) drained a ring that held the last 255 scan code bytes
-typed, whose only reader, the kernel's `poll_events`, was never called. The
+typed, whose only reader, the kernel `poll_events`, was never called. The
 ring is gone, op 2 is answered
 `E_INVAL`, and its number is not reused.
 
@@ -24,7 +24,7 @@ packets. Each mouse record is 8 bytes: an `i16` X movement (offset 0) and an
 `i16` Y movement, screen-positive upward normalized (2), both little-endian;
 an `i8` wheel delta, zero for the base 3-byte protocol (4); a `u8` button
 bitset, left, right, middle (5); a `u8` of overflow and parser flags (6); a
-`u8` reserved, always zero (7). The record keeps the device's wheel sign,
+`u8` reserved, always zero (7). The record keeps the wheel sign of the device,
 where a notch toward the user is +1. The event posted to the input ring
 negates it: there a notch away is +1, as USB and I2C HID mice report it and
 as every app reads it. An event is cleared from the queue as it is handed on.

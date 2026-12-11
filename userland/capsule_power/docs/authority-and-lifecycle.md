@@ -30,7 +30,7 @@ leak to the serial surface.
 | NO TRACES | The capsule keeps a single `last_reboot_request_unix` and `last_shutdown_request_unix` for the current process lifetime only. Nothing persists across reboot. |
 | EPHEMERAL | Zero files. |
 | NOT LINUX | NCMP-style wire, Mk-tag syscall ABI. No `init(8)` semantics, no SysV runlevels. |
-| PRIVACY MICROKERNEL | Three-bit cap mask. Reboot and shutdown are gated by `caps.can_power_control()` at the kernel dispatch; this capsule reboots or powers off for the desktop shell's process alone, and HELD lets only the shell address `power.off`. |
+| PRIVACY MICROKERNEL | Three-bit cap mask. Reboot and shutdown are gated by `caps.can_power_control()` at the kernel dispatch; this capsule reboots or powers off for the desktop shell process alone, and HELD lets only the shell address `power.off`. |
 
 ## Runtime lifecycle
 
@@ -61,7 +61,7 @@ leak to the serial surface.
 | Wire protocol | `protocol/*.rs` (decode, encode, header, ops, errno, mod) |
 | Server loop, one inbox for both names | `server/runner.rs` |
 | `power.off`, and who may power off | `off/mod.rs`, `off/rule.rs` |
-| The sender's process | `capsule_acpi/src/server/caller.rs`, mounted |
+| The process of the sender | `capsule_acpi/src/server/caller.rs`, mounted |
 | Reply builder | `server/respond.rs` |
 | Per-op handlers | `server/handlers/{health,reboot,shutdown,router}.rs` |
 | State (last request timestamps) | `state/mod.rs` |

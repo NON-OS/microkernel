@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One frame's damage, shown rectangle by rectangle.
+//! The damage of one frame, shown rectangle by rectangle.
 //!
 //! A rectangle leaves the accumulator when it is drained, before it is shown.
 //! When the display refused it (a gfx driver call that timed out under load,

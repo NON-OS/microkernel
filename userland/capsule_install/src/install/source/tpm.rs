@@ -16,7 +16,7 @@
 
 /*
  * Whether this machine has a TPM, read by asking it for a key under a label
- * nothing else uses, as the kernel will ask it for the data volume's key on
+ * nothing else uses, as the kernel will ask it for the key of the data volume on
  * every boot of the installed disk. The key is wiped unread.
  */
 

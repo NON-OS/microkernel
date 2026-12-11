@@ -30,7 +30,7 @@ const LEN: u32 = 20;
 const BLOCK_HOPS: usize = 4;
 
 /// A reply block as it travels in a top up (`surb/bytes.rs`): its key, the
-/// header, the entry hop's address, a payload key seed a hop.
+/// header, the address of the entry hop, a payload key seed a hop.
 const BLOCK_BYTES: usize = 16 + HEADER_SIZE + 32 + BLOCK_HOPS * PAYLOAD_KEY_SEED_SIZE;
 
 pub fn handle(pid: u32, req: &Request, tx: &mut [u8]) {
@@ -39,11 +39,11 @@ pub fn handle(pid: u32, req: &Request, tx: &mut [u8]) {
     tx[off..off + 2].copy_from_slice(&policy.cover_burst.to_le_bytes());
     tx[off + 2..off + 4].copy_from_slice(&policy.delay_jitter_ms.to_le_bytes());
     // The first of the four reserved bytes names the cover profile (0 the
-    // low rate, 1 Nym's); the last field is when the sender's next tick falls.
+    // low rate, those of 1 Nym); the last field is when the next tick of the sender falls.
     tx[off + 4..off + 8].fill(0);
     tx[off + 4] = crate::server::profile_code();
     tx[off + 8..off + 16].copy_from_slice(&crate::server::next_tick_ms().to_le_bytes());
-    // The profile's ceilings, KiB a second out and in: what Settings shows.
+    // The ceilings of the profile, KiB a second out and in: what Settings shows.
     let profile = profile_of(crate::server::profile_code()).unwrap_or(LOW_RATE);
     let (out, inbound) =
         ceilings(profile, PLAINTEXT_PER_PACKET as u64, (PLAINTEXT_PER_PACKET / BLOCK_BYTES) as u64);

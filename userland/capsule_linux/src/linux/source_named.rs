@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A program named by path in the capsule's own arguments.
+//! A program named by path in the arguments of the capsule.
 
 use alloc::vec::Vec;
 
@@ -41,7 +41,7 @@ pub fn named(max_image: u32) -> Option<(Vec<u8>, Vec<u8>)> {
         return None;
     }
     /*
-     * The argument is not a guest's, but the program it names is a
+     * The argument is not that of a guest, but the program it names is a
      * Linux one and lives where Linux programs live.
      */
     let at = visible(b"/", path);

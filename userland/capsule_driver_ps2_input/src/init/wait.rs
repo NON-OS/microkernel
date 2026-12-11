@@ -63,7 +63,7 @@ fn wait(grant_id: u64, timeout_ms: u64, done: impl Fn(u8) -> bool) -> Result<(),
     }
 }
 
-/// Until the controller's input buffer is empty and it takes a byte.
+/// Until the input buffer of the controller is empty and it takes a byte.
 pub fn wait_input_clear(grant_id: u64, timeout_ms: u64) -> Result<(), WaitError> {
     wait(grant_id, timeout_ms, |s| s & STATUS_INPUT_FULL == 0)
 }

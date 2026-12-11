@@ -22,7 +22,7 @@ use nonos_libc::mk_getpid;
 use super::playable::is_playable;
 use super::track::Track;
 
-/// The library is the person's own music: what they download and what they
+/// The library is the music of the person: what they download and what they
 /// copy in. Nothing ships with the system.
 const MUSIC_DIR: &str = crate::fetch::name::MUSIC_DIR;
 

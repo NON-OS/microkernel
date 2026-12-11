@@ -26,9 +26,9 @@
 pub enum Stage {
     /// Waiting for vfs to load the store from disk.
     Settle,
-    /// Reading setup's marker.
+    /// Reading the marker of the setup.
     Marker,
-    /// Reading setup's answers.
+    /// Reading the answers of the setup.
     Answers,
     /// Reading what Settings kept after setup.
     Values,

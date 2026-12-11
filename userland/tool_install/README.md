@@ -5,8 +5,8 @@ drivers serve and writes a whole NONOS disk to the one named, then reads every s
 prints a receipt. The disk layout, the block client and the confirmation word come from the same
 crates the desktop installer uses (`nonos_disk`, `nonos_blk_client`), so the two agree about a
 disk. It is a std program (`CAPSULE_BUILD_STD := std,panic_abort`) and reads its arguments and
-its confirmation like any command-line tool. The handbook page is
-[`docs/handbook/apps/installer.md`](../../docs/handbook/apps/installer.md).
+its confirmation like any command-line tool. The page is
+[`docs/install/install-to-disk.md`](../../docs/install/install-to-disk.md).
 
 ## Commands
 
@@ -17,7 +17,7 @@ install-cli write <word>         erase the disk whose word that is and install
             --reboot             restart when the read-back passes
 ```
 
-The word is the one `list` prints beside each disk: the last four characters of the disk's
+The word is the one `list` prints beside each disk: the last four characters of the disk
 serial when the part reports one, the bus name otherwise. Exit codes (`src/cli/mod.rs`): 0 done
 or not confirmed, 1 usage, 2 no such disk or no working driver (also `list` with no disk
 served), 3 the image, the entropy, the plan or the write failed, 4 the read-back failed.
@@ -34,7 +34,7 @@ served), 3 the image, the entropy, the plan or the write failed, 4 the read-back
    (`src/cli/source.rs`). Without the trailer or the boot-root record it stops, since a disk
    without them would not boot. The loader configuration is the fixed
    `timeout=0\ndefault=nonos\n`.
-3. Gathers what this boot carries into the new disk's store through `std::fs`, which on NONOS
+3. Gathers what this boot carries into the store of the new disk through `std::fs`, which on NONOS
    is the vfs (`src/cli/carry.rs`).
 4. Takes entropy for the disk identifiers from `crypto_random` and plans the whole disk with
    `nonos_disk::Plan::new`. A disk too small is refused here, before anything is typed.
@@ -43,8 +43,8 @@ served), 3 the image, the entropy, the plan or the write failed, 4 the read-back
 6. Writes the plan in 4 MiB steps and reads it all back, printing a line every ten percent
    (`src/cli/run.rs`). A read-back mismatch names the region it fell in.
 7. Prints the receipt: bytes written and verified, the disk and partition GUIDs, where each
-   partition lies, the store's file count and the FAT32 geometry (`src/cli/receipt.rs`).
-   `--reboot` then asks capsule_power's `power` service for the wiped restart
+   partition lies, the store file count and the FAT32 geometry (`src/cli/receipt.rs`).
+   `--reboot` then asks capsule_power `power` service for the wiped restart
    (`power_restart`, `src/cli/receipt.rs`); only a refusal comes back.
 
 ## Capabilities and endpoints
@@ -58,7 +58,7 @@ served), 3 the image, the entropy, the plan or the write failed, 4 the read-back
 
 `CAPSULE_OPTIONAL_CAPS := 0x100`: Debug, installed only on a `capsule-serial-debug` build. It
 holds no graphics bit: it draws nothing. The kernel grants it `CLI_CAPS`
-(`src/userspace/capsule_install/spawn.rs`), the desktop installer's set less its two display
+(`src/userspace/capsule_install/spawn.rs`), the desktop installer set less its two display
 bits.
 
 Service `service:4934:tool.install`, reply `reply:4935:endpoint.tool.install.reply`.
@@ -73,7 +73,7 @@ certificate, manifest and trailer. The kernel embeds them under the feature
 
 ## Not done yet
 
-- Nothing in the tree runs `tool.install` at this commit. The terminal's `install` builtin goes
+- Nothing in the tree runs `tool.install` at this commit. The terminal `install` builtin goes
   to the market installer (`userland/capsule_terminal/src/jobs/classify.rs`), and no other
   capsule names the service.
-- No host test covers this crate. The layout and plan it writes are `nonos_disk`'s.
+- No host test covers this crate. The layout and plan it writes are `nonos_disk`.

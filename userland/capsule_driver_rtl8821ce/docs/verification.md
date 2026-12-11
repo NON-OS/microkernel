@@ -9,5 +9,5 @@
 - Kernel profile: `cargo check --no-default-features --features
  microkernel-driver-rtl8821ce`
 - Static gate: `bash nonos-ci/run-static-checks.sh`
-- Handbook: [drivers](../../../docs/handbook/drivers.md),
- [network stack](../../../docs/handbook/network/stack.md).
+- Handbook: [drivers](../../../docs/drivers/README.md),
+ [network stack](../../../docs/using/wifi-and-networking.md).

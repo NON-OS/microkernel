@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's post-quantum files, mounted where the kernel has them, over
+//! The post-quantum files of the kernel, mounted where the kernel has them, over
 //! its own SHA-3 and constant-time code. Only the RNG stands in
 //! (`stand_in`), so a test can make its draws fail.
 

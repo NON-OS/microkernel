@@ -29,7 +29,7 @@ const MAGIC: u32 = 0x414E_4F31;
 const VERSION: u16 = 1;
 const HDR: usize = 20;
 const PAYLOAD_MAX: usize = 32 * 1024;
-/* A circuit's round trip crosses three relays. */
+/* The round trip of a circuit crosses three relays. */
 const CALL_MS: u64 = 20_000;
 
 pub const OPEN: u16 = 5;
@@ -42,7 +42,7 @@ pub const WOULD_BLOCK: u16 = 20;
 /* Still building: no directory, no path, no link, no circuit, a stale one. */
 pub const NOT_YET: [u16; 5] = [6, 7, 8, 10, 18];
 
-/* The answer's status and body. */
+/* The answer status and body. */
 pub fn call(port: u32, op: u16, body: &[u8]) -> Result<(u16, Vec<u8>), ()> {
     let mut req = Vec::with_capacity(HDR + body.len());
     req.extend_from_slice(&MAGIC.to_le_bytes());

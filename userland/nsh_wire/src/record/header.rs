@@ -43,6 +43,6 @@ pub struct RecordHeader<'a> {
     pub role: &'a [u8],
     pub grant_hash: &'a [u8; DIGEST_LEN],
     pub caps: CapNames<'a>,
-    /// The header's bytes, which start the chain.
+    /// The bytes of the header, which start the chain.
     pub bytes: &'a [u8],
 }

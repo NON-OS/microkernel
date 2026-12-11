@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Holding a program's output as it arrives, split by stream when tagged.
+//! Holding the output of a program as it arrives, split by stream when tagged.
 
 use nonos_libc::{TAG_STDERR, TAG_STDOUT};
 
@@ -24,8 +24,8 @@ use crate::command::output::Output;
 use super::Capture;
 
 impl Capture {
-    /// One message of the program's output: the screen's when it is a tagged
-    /// stderr, else this file's.
+    /// One message of the output of the program: the screen when it is a tagged
+    /// stderr, else those of this file.
     pub fn route(&mut self, msg: &[u8], out: &mut Output<'_>) {
         match (self.split, msg.split_first()) {
             (true, Some((&TAG_STDERR, rest))) => out.feed_raw(rest),

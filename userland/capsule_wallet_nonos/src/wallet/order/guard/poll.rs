@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The consent's focus guard, escrow or voucher, looked at every tick while
+ * The focus guard of the consent, escrow or voucher, looked at every tick while
  * it shows (terms/arming.rs): the window manager asked who holds focus;
  * its press shown armed once held ARM_MS; focus lost over the drawn consent sends the
  * purchase back to reading its terms, nothing shown until they are read
@@ -31,7 +31,7 @@ use crate::wallet::order::terms::arming::{armed, look, Guard, Look};
 use crate::wallet::state::{State, VIEW_PURCHASE};
 
 /// Whether the purchase is a consent a press could act on: escrow Buy, or
-/// a voucher's Open channel or Use it.
+/// a voucher Open channel or Use it.
 pub fn guarded(p: &Pending) -> bool {
     matches!((&p.step, &p.read), (Step::Consent, Ok(Named::Escrow(_) | Named::Voucher(_))))
 }

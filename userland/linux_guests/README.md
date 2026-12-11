@@ -15,7 +15,7 @@ Only for test images. `mk/20-build.mk` includes `Guests.mk` when `NONOS_LINUX_GU
 pair for each guest on first use (`guest_<name>_publisher`, seed and public half together
 under `target/linux-guest-keys/`, never `.keys/`; `scripts/check_guest_keys.py` holds it). No CI workflow and no flake derivation builds this directory.
 The guest image drops the demo and media store entries, and `Userland.mk` empties the bundled
-userland's store lists, so the guests fit the store the vfs loads.
+the store lists of userland, so the guests fit the store the vfs loads.
 
 `LINUX_GUEST` in `Guests.mk` declares one guest: a name, a service and reply port, the ELF and
 the path under `/linux` (default `/bin/<name>`). Every guest holds no capabilities
@@ -30,10 +30,10 @@ names a file with the program to boot and its arguments (`GuestFiles.mk`).
 | --- | --- |
 | `src/`, `Cargo.toml` | Rust guests built static and non-PIE for `x86_64-unknown-linux-musl`: `suite` runs every single-process probe in one boot; `holder` and `reader` are the memory pair; `window` is a Wayland client; `scroll` keeps a window scrolling from two buffers, a frame at each frame callback, replaces both buffers every 240 frames as a resize does, and says how long its frames take and how much memory the machine has free; `signal` proves a handler runs and returns |
 | `c/`, `CGuests.mk`, `LifeGuests.mk`, `GuestProofs.mk` | C guests against musl: threads, futex and epoll waits, sockets (`csock`, `cudp`, `cunix`, `cpolicy`), the memory proofs in one `memproof` binary, process lifecycle and signals, and the file and `/proc` proofs (`cfiles`, `cproc`) |
-| `Guests.mk` (`dyn`, `libprobe`, `ldmusl`) | a dynamically linked program, its library and musl's loader, each proved like a program |
-| `go/`, `GoSuite.mk` | static Go guests (`gohello`, `goconc`, `gopoll`, `gopreempt`, `gohttp`, `goos`, `goexec`); Go's own standard-library tests as guests when `NONOS_LINUX_GO_SUITE=1` |
-| `cpp/`, `QwenGuest.mk`, `QwenLlama.mk`, `QwenChat.mk` | `qwencheck`, which runs the pinned Qwen model and exits 0 only when its token ids equal the host's, and `qwenchat`; opt in with `NONOS_QWEN=1`. The shipped `qwenchat` is built from the same `cpp/` sources by `tools/nonos-linux-userland-build` |
-| `Outside.mk` | programs, libraries and data built outside the tree, put into the image's Linux tree (`LINUX_GUEST_PROGRAMS`, `LINUX_GUEST_LIBS`, `LINUX_GUEST_FILES`) |
+| `Guests.mk` (`dyn`, `libprobe`, `ldmusl`) | a dynamically linked program, its library and the loader of musl, each proved like a program |
+| `go/`, `GoSuite.mk` | static Go guests (`gohello`, `goconc`, `gopoll`, `gopreempt`, `gohttp`, `goos`, `goexec`); the standard-library tests of Go as guests when `NONOS_LINUX_GO_SUITE=1` |
+| `cpp/`, `QwenGuest.mk`, `QwenLlama.mk`, `QwenChat.mk` | `qwencheck`, which runs the pinned Qwen model and exits 0 only when its token ids equal those of the host, and `qwenchat`; opt in with `NONOS_QWEN=1`. The shipped `qwenchat` is built from the same `cpp/` sources by `tools/nonos-linux-userland-build` |
+| `Outside.mk` | programs, libraries and data built outside the tree, put into the Linux tree of the image (`LINUX_GUEST_PROGRAMS`, `LINUX_GUEST_LIBS`, `LINUX_GUEST_FILES`) |
 | `sh/` | `oracle.sh`, which runs a proof guest on the build host as the personality runs it, for the reference answers; the BusyBox suite scripts |
 | `etc/` | `passwd`, `group` and the Qwen prompt the image places |
 
@@ -42,7 +42,7 @@ The embedded BusyBox is also enrolled as a guest from the store, from
 
 ## Not done yet
 
-- The comment above the `busybox` guest in `Guests.mk` calls it Alpine's static busybox. The
+- The comment above the `busybox` guest in `Guests.mk` calls it the static busybox of Alpine. The
   binary is the one `tools/nonos-busybox-build` makes from upstream source with the committed
   config.
 - The C guests need `musl-gcc` and the musl shared libc at `/usr/lib/x86_64-linux-musl`, and

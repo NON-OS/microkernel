@@ -43,11 +43,11 @@ pub fn callers(op: u16) -> Option<&'static [&'static [u8]]> {
         OP_HEALTHCHECK => None,
         OP_BROADCAST => Some(&BROADCASTERS),
         OP_CHANNEL_STATE | OP_GAS | OP_OPENED | OP_READ | OP_INTENT => Some(&READERS),
-        // Settle checks each FETCH form's own list (fetch_callers).
+        // Settle checks the list of each FETCH form (fetch_callers).
         OP_FETCH => Some(&ALL_FETCHERS),
         OP_LISTING => Some(&FETCHERS),
         OP_SETTLE => Some(&SETTLERS),
-        // DELIVERED (v1.4.46): the meter alone reads an order's K.
+        // DELIVERED (v1.4.46): the meter alone reads an order K.
         OP_DELIVERED => Some(&ESCROW_FETCHERS),
         _ => Some(&[]),
     }

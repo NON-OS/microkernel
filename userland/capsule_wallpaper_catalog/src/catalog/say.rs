@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Why a wallpaper could not be served, on the serial line. The wallpaper
-//! service asks again every few seconds, so each wallpaper's reason is said
+//! service asks again every few seconds, so the reason of each wallpaper is said
 //! once; a silent failure here left the desktop on its built in picture with
 //! nothing anywhere saying which step broke.
 

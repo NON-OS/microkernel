@@ -50,7 +50,7 @@ pub(super) fn undo(name: &str, landed: &[Vec<u8>], why: &str) {
     let _ = mk_debug(line.as_ptr(), line.len());
 }
 
-/// The install's failure once `failed` files, or the link table, would not
+/// The failure of the install once `failed` files, or the link table, would not
 /// go: what landed is taken out, and the package is Partial.
 pub(super) fn partial(name: &str, landed: &[Vec<u8>], failed: usize) -> Why {
     let what = match failed {

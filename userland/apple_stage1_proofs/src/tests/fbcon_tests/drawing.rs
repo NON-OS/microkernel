@@ -38,7 +38,7 @@ fn text_wraps_and_stops_at_the_last_row() {
     let mut expect = fb();
     Console::new(&mut expect, W, H, STRIDE * 4, 30).unwrap().write(b"ABCDEFGH\nIJKLMNOP");
     assert_eq!(buf, expect);
-    // The four pixels past each row's width are never touched.
+    // The four pixels past the width of each row are never touched.
     for y in 0..H {
         assert!(buf[y * STRIDE + W..(y + 1) * STRIDE].iter().all(|p| *p == 0));
     }

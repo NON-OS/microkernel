@@ -16,7 +16,7 @@
 
 //! A one-way notice to the input router (NIRS v1): the frame, sent without
 //! waiting. The router also calls the compositor, so a call each way could
-//! stall both; it takes these from the compositor's pid only.
+//! stall both; it takes these from the pid of the compositor only.
 
 use alloc::vec::Vec;
 

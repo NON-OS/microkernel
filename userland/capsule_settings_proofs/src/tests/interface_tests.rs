@@ -12,7 +12,7 @@ use crate::wifi_class::{discover, is_wifi, DeviceView, BUS_KIND_PCI, PCI_CLASS_N
 
 #[test]
 fn recognises_wifi_by_class_not_brand() {
-    // An unknown vendor's wireless card still counts as WiFi.
+    // The wireless card of an unknown vendor still counts as WiFi.
     assert!(is_wifi(&wifi(0x1234, 0x5678)));
     assert!(is_wifi(&wifi(0x8086, 0x51F0)));
     assert!(is_wifi(&wifi(0x10EC, 0xC821)));

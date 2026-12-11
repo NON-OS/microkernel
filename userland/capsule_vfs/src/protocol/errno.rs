@@ -27,6 +27,6 @@ pub const EINVAL: i32 = -22;
 pub const ENOSPC: i32 = -28;
 pub const ENOTEMPTY: i32 = -39;
 pub const EMSGSIZE: i32 = -90;
-/// The store on the disk does not decode: Linux's "structure needs
+/// The store on the disk does not decode: Linux "structure needs
 /// cleaning", which its filesystems answer for on-disk corruption.
 pub const EUCLEAN: i32 = -117;

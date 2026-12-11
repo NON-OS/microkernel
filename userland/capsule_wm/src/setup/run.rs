@@ -51,7 +51,7 @@ fn run_once() -> Result<Context, &'static str> {
         input_router_pid: 0,
         restack: Restack::new(),
         owed_keys: OwedKeys::new(),
-        // Read just now: the size above is the compositor's at start.
+        // Read just now: the size above is the compositor at start.
         display: {
             let mut w = DisplayWatch::new();
             w.read(nonos_libc::mk_uptime_ms());

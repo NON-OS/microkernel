@@ -38,7 +38,7 @@ pub fn toggle(regs: &Regs) {
         let _ = regs.r32(REG_STATUS);
         ctrl
     };
-    // Linux holds the pin 10 to 20 us; a millisecond is this clock's shortest.
+    // Linux holds the pin 10 to 20 us; a millisecond is this clock shortest.
     sleep_ms(SHORT_MS);
     // SAFETY: as above.
     unsafe {

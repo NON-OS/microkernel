@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The check that keeps a power-off the shell's: the kernel lets the shell
-//! and both installers into capsule_power's inbox (HELD), so the capsule
+//! The check that keeps a power-off those of the shell: the kernel lets the shell
+//! and both installers into the inbox of capsule_power (HELD), so the capsule
 //! tells them apart by the sender the kernel stamped. An installer may
-//! restart; its POFF frame and the `power` port's shutdown are refused.
+//! restart; its POFF frame and the shutdown of the `power` port are refused.
 
 use crate::rule::{op_allowed, verdict, Caller, Verdict, EPERM, INSTALLERS};
 use crate::who::{classify, SHELL};

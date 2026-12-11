@@ -1,10 +1,10 @@
 # fdt_proofs
 
-Host tests for the kernel's flattened device tree parser (`src/arch/fdt`),
+Host tests for the flattened device tree parser of the kernel (`src/arch/fdt`),
 mounted by `#[path]` so the code under test is the code the kernel compiles.
 
 - `fixtures/` holds QEMU `virt` trees (GICv3, GICv2, SMMUv3) dumped from QEMU
-  11.1.1 and a Raspberry Pi 4 tree cut from the firmware's
+  11.1.1 and a Raspberry Pi 4 tree cut from the firmware
   `bcm2711-rpi-4-b.dtb`. Each `.dtb` is compiled from the `.dts` beside it
   with dtc 1.8.1: `dtc -q -I dts -O dtb -o X.dtb X.dts`. The provenance of
   each is at the top of its `.dts`.

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The image's 64-byte header: how many members, how long their names are
-//! together, and the image's whole length.
+//! The image 64-byte header: how many members, how long their names are
+//! together, and the whole length of the image.
 
 use crate::format::{u16_at, u32_at, u64_at, zero};
 use crate::format::{HEADER_LEN, IMAGE_MAGIC, MAX_IMAGE, MAX_MEMBERS, MEMBER_LEN, NAME_MAX};
@@ -60,7 +60,7 @@ pub fn header(b: &[u8]) -> Result<Header, Refused> {
     Ok(head)
 }
 
-/// How many bytes from the image's start `Head::parse` needs, read off its
+/// How many bytes from the start of the image `Head::parse` needs, read off its
 /// first HEADER_LEN bytes: the header, the member table and the names.
 pub fn head_len(first: &[u8]) -> Result<usize, Refused> {
     header(first).map(|h| h.data_at())

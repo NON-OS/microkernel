@@ -2,13 +2,13 @@
 
 ## Role
 
-`capsule_settings` is the desktop's Settings window (`app.settings`), the
+`capsule_settings` is the Settings window of the desktop (`app.settings`), the
 editor for the `policy` store. It is an app on `nonos_app_skeleton`, 760 by
 520, with eleven sections: General, Network, Wifi, Bluetooth, Security,
 Appearance, Accessibility, Privacy, Sound, Updates and Developer
 (`src/settings/section.rs`).
-The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+The page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 settings app
@@ -25,11 +25,11 @@ policy (service:4108)  -- kernel-mirrored fields --> MkAdminPolicyPush
 - The window, input and frame loop come from `nonos_app_skeleton::run`.
 - `MkIpcCall` to `policy` reads every field on open and sets one on each
   edit; on success `notify_applied` sends `desktop_shell` a notice. The
-  Qwen model row is a choice among the pinned tiers (setup's `qwen/labels.rs`,
-  held to the pins by setup's build): Left, Right and Enter step through them
+  Qwen model row is a choice among the pinned tiers (setup `qwen/labels.rs`,
+  held to the pins by setup build): Left, Right and Enter step through them
   (`src/settings/qwen_tier/`, held by `capsule_settings_proofs`).
-- Accessibility (`src/settings/access/`): each display's colour filter, high
-  contrast and magnifier, read and set through the shell's ops 0x000A and
+- Accessibility (`src/settings/access/`): the colour filter of each display, high
+  contrast and magnifier, read and set through the ops of the shell 0x000A and
   0x0009, which take them from Settings alone and pass them to the
   compositor (NCMP 0x0010 and 0x000F). They last the session; the
   compositor holds them, not the policy store.
@@ -97,7 +97,7 @@ the matching set and, on success, the shell notice.
   found (`src/settings/state/wifi/refusal.rs`).
 - Bluetooth not running, or not answering within 500 ms: the Bluetooth
   page says which, shows nothing it said before, and its keys ask
-  nothing. A refusal is said in the service's words
+  nothing. A refusal is said in the service words
   (`src/bluetooth/panel/notice.rs`).
 - Kept wallpapers that were not read show `--`, and a change to them is
   refused rather than written over the stored set.
@@ -113,7 +113,7 @@ the matching set and, on success, the shell notice.
   time the page opens it asks the kernel for the TPM machine key under a
   label of its own, says what came back, and wipes the 32 bytes
   (`src/settings/state/machine_key_probe.rs`).
-- Updates reports `rustc -V` and cargo's target as `build.rs` read them.
+- Updates reports `rustc -V` and the target of cargo as `build.rs` read them.
 - Wi-Fi keys (`src/settings/event/wifi_key.rs`): Enter or Space scans, C
   joins, D leaves, R remembers joins, F forgets, W turns the switch on or
   off. Off also leaves the joined network.
@@ -134,7 +134,7 @@ the matching set and, on success, the shell notice.
 - `userland/capsule_settings_proofs` runs the section tables, the machine
   key row (`security_tests`), the Qwen tier choice (`qwen_tier_tests`),
   the Wi-Fi keys and refusals (`wifi_key_tests`), and the Bluetooth page
-  (`bt_tests`): NBTC's client half, each reply taken, each key's request,
+  (`bt_tests`): The client half of NBTC, each reply taken, the request of each key,
   and the rows' words.
 - `userland/bt_usb_proofs` reads what the capsule answers with the same
   client half (`nbtc_proofs/client_*`).

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A pidfd reads POLLIN only once its child has ended, and a waitid on it
-//! reaps that child and no other, from its parent's lists.
+//! reaps that child and no other, from the lists of its parent.
 
 use crate::linux::abi::errno::EBADF;
 use crate::linux::call::pidfd_life::{bits, kept, life, wait_for, Life, POLLHUP, POLLIN};
@@ -25,7 +25,7 @@ use crate::linux::call::wait_take::{take, Found};
 const PARENT: u32 = 40;
 const CHILD: u32 = 41;
 
-/// The pidfd for `pid` once the family's note has run: what it keeps, and
+/// The pidfd for `pid` once the note of the family has run: what it keeps, and
 /// what poll reads on it.
 fn noted(pid: u32, live: &[u32], zombies: &[u32]) -> (u32, u16) {
     let (pid, ended) = kept(pid, life(pid, live, zombies));
@@ -40,13 +40,13 @@ fn a_pidfd_reads_pollin_only_after_its_child_exits() {
     assert_eq!((pid, ended & (POLLIN | POLLHUP)), (CHILD, POLLIN), "a zombie");
     let (pid, reaped) = noted(pid, &[PARENT], &[]);
     assert_eq!((pid, reaped & (POLLIN | POLLHUP)), (0, POLLIN | POLLHUP), "reaped");
-    // A later process given the child's number is not the pidfd's.
+    // A later process given the number of the child is not that of the pidfd.
     assert_eq!(noted(pid, &[PARENT, CHILD], &[]).1 & POLLHUP, POLLHUP);
 }
 
 #[test]
 fn waitid_on_a_pidfd_reaps_its_child_and_no_other() {
-    // Three children: 50 runs, 51 has ended, and the pidfd's ended with 3.
+    // Three children: 50 runs, 51 has ended, and the pidfd ended with 3.
     let (mut ended, mut children) = (vec![(51, 0), (CHILD, 3 << 8)], vec![50, 51, CHILD]);
     let (pid, options, eagain) = wait_for(Some((CHILD, false)), WEXITED | WALL).unwrap();
     assert_eq!((pid, options, eagain), (CHILD, WEXITED | WALL, false));

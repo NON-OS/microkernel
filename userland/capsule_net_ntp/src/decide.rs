@@ -16,11 +16,11 @@
 
 //! Whether to ask the time server, decided before every exchange.
 //!
-//! SNTP is a UDP packet from this machine's address to a fixed server, which
+//! SNTP is a UDP packet from the address of this machine to a fixed server, which
 //! no anonymity network carries, so asking it names this machine to the
 //! server and to everyone between, at every boot. It was asked whatever
 //! network the person had chosen. Now it is asked only when the default
-//! network is Direct, by nonos_route_link's rule: an anonymous network, or a
+//! network is Direct, by the rule of nonos_route_link: an anonymous network, or a
 //! policy store that cannot be read (the default, the Nym mixnet), keeps the
 //! clock the RTC gave and says so once.
 
@@ -35,7 +35,7 @@ pub enum Step {
     Skip { why: &'static str, log: bool },
 }
 
-/// The next step, from the route's reason to refuse a direct contact (None
+/// The next step, from the reason of the route to refuse a direct contact (None
 /// when Direct is chosen) and the reason last logged.
 pub fn step(refused: Option<&'static str>, said: Option<&'static str>) -> Step {
     match refused {

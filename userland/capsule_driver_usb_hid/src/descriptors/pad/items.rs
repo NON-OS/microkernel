@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A report descriptor's short items, one at a time (HID 1.11, 6.2.2.2,
+//! The short items of a report descriptor, one at a time (HID 1.11, 6.2.2.2,
 //! as recalled, unverified): a prefix byte whose low two bits give 0, 1, 2
 //! or 4 data bytes, little-endian. Long items are stepped over; a cut item
 //! ends the walk.

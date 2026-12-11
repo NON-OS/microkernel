@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bytes out of one family socket: a stream's next bytes, or its next
+//! Bytes out of one family socket: the next bytes of a stream, or its next
 //! datagram with the name of whoever sent it.
 
 use alloc::vec::Vec;
@@ -25,7 +25,7 @@ use super::name::Peer;
 use super::table::Socks;
 use super::types::Proto;
 
-/// The bytes, a datagram's length before it was cut, and its sender.
+/// The bytes, a datagram length before it was cut, and its sender.
 pub type Taken = (Vec<u8>, usize, Option<Peer>);
 
 impl Socks {
@@ -39,7 +39,7 @@ impl Socks {
             }
             Some(Proto::Dgram) => {
                 let got = self.take_gram(id, want, peek)?;
-                /* A socketpair's peer has no name, and Linux gives none. */
+                /* The peer of a socketpair has no name, and Linux gives none. */
                 let from = match got.from {
                     Peer::Unix(None) => None,
                     named => Some(named),

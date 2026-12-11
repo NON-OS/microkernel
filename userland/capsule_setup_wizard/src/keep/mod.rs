@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Setup's answers across boots: kept in the store of the disk this boot
+//! Setup answers across boots: kept in the store of the disk this boot
 //! came from only by a mode that keeps state there (`choice`), held in
 //! memory for the installer otherwise, and read back so a later boot from a
 //! disk that kept them skips setup.

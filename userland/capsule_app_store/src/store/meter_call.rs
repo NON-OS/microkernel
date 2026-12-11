@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One call to the meter (payment_proto), from the store: PURCHASE's two
-//! forms, ORDER_STATUS with its JOB, and FUNDED's one bit. The meter
+//! One call to the meter (payment_proto), from the store: PURCHASE two
+//! forms, ORDER_STATUS with its JOB, and the one bit of FUNDED. The meter
 //! answers from memory, FUNDED after one market lookup.
 
 use alloc::vec;

@@ -1,5 +1,5 @@
 # igb: Intel 82575, 82576, 82580, I350, I210 and I211 GbE NICs on a copper
-# port (QEMU's igb is an 82576). PCI MMIO + DMA, polled, one advanced RX
+# port (the igb of QEMU is an 82576). PCI MMIO + DMA, polled, one advanced RX
 # queue and one advanced TX queue (four DMA grants total). Frame-level
 # transport over IPC; no socket or routing policy. `Network` is absent:
 # that authority belongs to the stack capsules above this driver (net.core,
@@ -25,7 +25,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4243:endpoint.4294967329
 CAPSULE_REQUIRED_CAPS    := 0xB8018
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap(). Every igb: line goes
-# out through mk_debug, which is gated on it, so without this bound the project's
+# out through mk_debug, which is gated on it, so without this bound the project
 # `log igb` would show nothing of where a bring-up stopped.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/hardware/igb_capsule

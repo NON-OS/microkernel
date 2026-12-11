@@ -5,7 +5,7 @@
  * across the boundary are allowed here and nowhere else. */
 #![allow(clippy::redundant_closure, clippy::manual_is_multiple_of, clippy::too_many_arguments)]
 //! Host proofs for the browser engine: its real source is included by #[path]
-//! under a tree mirroring the capsule's paths, so the files compile unchanged.
+//! under a tree mirroring the paths of the capsule, so the files compile unchanged.
 extern crate alloc;
 
 pub mod browser;

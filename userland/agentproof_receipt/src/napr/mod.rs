@@ -18,13 +18,13 @@
 //!
 //! | field | bytes | what |
 //! |---|---|---|
-//! | record | 240 | NFSR v1, the kernel's sealed record of the run |
-//! | box | 1..=255 | the box's `--box` word; its hash is recomputed |
-//! | app policy | 256 | the program's NLXPOL01 policy; its app_id is recomputed |
+//! | record | 240 | NFSR v1, the kernel sealed record of the run |
+//! | box | 1..=255 | the box `--box` word; its hash is recomputed |
+//! | app policy | 256 | the NLXPOL01 policy of the program; its app_id is recomputed |
 //! | launcher | 32 | the measurement of the capsule that asked; one of the entries |
-//! | doc | ..=DOC_MAX | NONOSATT v5 for this receipt's challenge, its unsigned parts cleared |
-//! | entries | 45 each, 1..=4096 | MkAttestEntries: what ran; they fold to the doc's signed root |
-//! | capsules | 65 each, 0..=4096 | PCR 14's events from the doc's log; they replay to its PCR 14 |
+//! | doc | ..=DOC_MAX | NONOSATT v5 for the challenge of this receipt, its unsigned parts cleared |
+//! | entries | 45 each, 1..=4096 | MkAttestEntries: what ran; they fold to the signed root of the doc |
+//! | capsules | 65 each, 0..=4096 | PCR 14 events from the log of the doc; they replay to its PCR 14 |
 //!
 //! One receipt has one encoding: a reader refuses another version, a short or
 //! long field, and any byte past the capsules.
@@ -48,9 +48,9 @@ pub struct Receipt<'a> {
     pub policy: &'a [u8; POLICY],
     pub launcher: &'a [u8; LAUNCHER],
     pub doc: &'a [u8],
-    /// Every capsule the machine ran, as the doc's registry root folds them.
+    /// Every capsule the machine ran, as the registry root of the doc folds them.
     pub entries: &'a [u8],
-    /// Every capsule PCR 14 records, as the doc's quote signed it.
+    /// Every capsule PCR 14 records, as the quote of the doc signed it.
     pub capsules: &'a [u8],
     /// The bytes the challenge covers.
     pub bound: &'a [u8],

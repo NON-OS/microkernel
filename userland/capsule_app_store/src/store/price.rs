@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The price line on a listing's card (B9, the plan): what one unit costs in
+//! The price line on the card of a listing (B9, the plan): what one unit costs in
 //! NOX and how it settles, shown only when the market says the publisher and
 //! the payee both stand behind it. The amount is exact, never rounded.
 
@@ -28,12 +28,12 @@ const WEI: u128 = 1_000_000_000_000_000_000;
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Price {
     pub mode: u8,
-    /// The unit's label, as nonos_nox_config names it, or b"unit".
+    /// The label of the unit, as nonos_nox_config names it, or b"unit".
     pub unit: &'static [u8],
     pub unit_price: u128,
-    /// The commerce block's payee: what the wallet's consent pays to.
+    /// The payee of the commerce block: what the consent of the wallet pays to.
     pub payee: [u8; 20],
-    /// Commerce matches and the payee's binding is valid.
+    /// Commerce matches and the payee binding is valid.
     pub trusted: bool,
 }
 
@@ -53,7 +53,7 @@ pub fn price_line(p: &Price) -> Vec<u8> {
 }
 
 /// `wei` in NOX: the whole part, then every significant decimal.
-/// v1.4.7: a voucher install drains to the chain first, at the meter's gas.
+/// v1.4.7: a voucher install drains to the chain first, at the gas of the meter.
 pub fn gas_line(p: &Price) -> Option<&'static [u8]> {
     (p.mode == VOUCHER && p.trusted)
         .then_some(b"Each install also spends one settle's gas from the meter's ETH")

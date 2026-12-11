@@ -2,14 +2,14 @@
 
 Host tests for the stark-attest engine: the `nonos-stark` crate in
 `stark-attest/crates/stark-core`, taken as a path dependency and re-exported as
-`crate::crypto::stark`. Beside it the crate includes the kernel's BLAKE3,
+`crate::crypto::stark`. Beside it the crate includes the BLAKE3 of the kernel,
 SHA-3 and constant-time files from `src/crypto` through `#[path]`.
 
 There is no `src/crypto/stark` in the kernel. The kernel and bootloader gates
 check v4 trailers with `nox_verify` from the STARKs repository, which these
 tests do not reach; this engine is the v3-era prover and verifier. See
-[the STARK layer page](../../docs/handbook/trust/stark.md) and
-[the proofs page](../../docs/handbook/verification/proofs.md). `nix flake
+[the STARK layer page](../../docs/security/stark-attestation.md) and
+[the proofs page](../../docs/overview/proving-the-kernel.md). `nix flake
 check` runs its tests as `proofs-stark_proofs`; the two Kani proofs in
 `src/kani_proofs.rs` run in no CI job.
 
@@ -52,7 +52,7 @@ constraint needs no per-row index and stays low degree.
 
 ## The verifier against forgeries
 
-The verifier's two promises, that it never accepts a forgery and never panics
+The two promises of the verifier, that it never accepts a forgery and never panics
 on any input, are fuzzed directly. Every single-field mutation of a valid
 proof, across the trace commitments, the opened field elements, the Merkle
 path nodes, and the FRI openings, is rejected without a panic. Structurally

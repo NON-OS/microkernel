@@ -63,7 +63,7 @@ pub fn close_circuit(state: &mut Manager, sender: u32, body: &[u8]) -> u16 {
     }
     state.streams.retain(|s| s.circuit != id);
     /*
-     * DESTROY while the circuit is still the link's, as tor-spec 5.4 asks. Dropping
+     * DESTROY while the circuit is still that of the link, as tor-spec 5.4 asks. Dropping
      * it silently leaves three relays holding it until their own timeouts, and a
      * client that never sends one is a client that looks like no other.
      */

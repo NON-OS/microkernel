@@ -20,7 +20,7 @@ use crate::crypto::aes::Ctr64Be;
 /// Read back the fragment an acknowledgement of ours names.
 ///
 /// The reverse of `ack_plaintext`: the prefix is the iv the id was encrypted
-/// under. Anything that is not exactly an acknowledgement's width is not one.
+/// under. Anything that is not exactly the width of an acknowledgement is not one.
 /// Under a key that is not ours the id comes out as noise, which the ledger
 /// simply does not hold, so nothing here has to tell the two apart.
 pub fn open_ack(ack_key: &[u8; 16], payload: &[u8]) -> Option<[u8; FRAG_ID_BYTES]> {

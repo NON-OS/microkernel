@@ -2,7 +2,7 @@
 # Copyright (C) 2026 NONOS Contributors
 #
 # Host-runnable proofs for the pure parts of the NONOS first stage for Apple
-# silicon: reading the Apple device tree iBoot hands it. The stage's own
+# silicon: reading the Apple device tree iBoot hands it. The stage
 # source is included via #[path].
 [package]
 name = "apple_stage1_proofs"
@@ -13,13 +13,13 @@ edition = "2021"
 path = "src/lib.rs"
 
 [dependencies]
-# What the stage's kernel check runs on, and the loader's image format
+# What the kernel check of the stage runs on, and the loader image format
 # mounted beside it.
 blake3 = { version = "1.5", default-features = false, features = ["pure"] }
 ed25519-dalek = { version = "2.1.1", default-features = false }
 nonos-attest-path = { path = "../../nonos-attest-path" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 
-# The loader's image checks name dev-attest, which this crate never has.
+# The image checks of the loader name dev-attest, which this crate never has.
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("dev-attest"))'] }

@@ -65,7 +65,7 @@ pub fn relay(server: &mut Server, pid: Who, data: &[u8], room: usize) -> Vec<u8>
 /// to it. When the watch says the silence budget is spent, the exit and the
 /// session bound to it are dropped, and every live connection is ended from
 /// this side: the client reconnects immediately and the new connect opens a
-/// session against the next exit in the directory's list.
+/// session against the next exit in the list of the directory.
 fn rotate_if_stalled(server: &mut Server) {
     if !crate::nym::rotate_if_silent() {
         return;

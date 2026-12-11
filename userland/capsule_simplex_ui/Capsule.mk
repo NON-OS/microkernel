@@ -2,7 +2,7 @@
 # simplex-chat core only through a SERVE_ONE channel
 # (simplex.ui). Until then it replays a recorded session.
 #
-# Included from mk/20-build.mk and started from the desktop's SimpleX tile.
+# Included from mk/20-build.mk and started from the SimpleX tile of the desktop.
 # A build with nonos-capsule-simplex-ui needs the publisher keys and the
 # signed certificate, manifest and trailer under nonos-data/trust, which only
 # the project makes (README.md, Wiring).

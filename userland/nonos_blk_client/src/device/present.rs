@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The storage controllers on the bus, from the kernel's device table.
+//! The storage controllers on the bus, from the device table of the kernel.
 //! Every class is asked for, not only block: some VMD functions report a
 //! system peripheral class, and they are the ones that hide the disks.
 //! A capsule without `DeviceEnum` is refused the table and sees none.

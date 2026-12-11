@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One wait on the device's interrupt.
+//! One wait on the device interrupt.
 
 use nonos_libc::{mk_irq_wait, MK_IRQ_WAIT_TIMED_OUT};
 
@@ -27,7 +27,7 @@ use crate::transport::Transport;
 /// pending (a late one from an earlier request, or another device on a
 /// shared line) left the line masked: it is rearmed here. The sequence was
 /// read before the rearm, so an interrupt the unmask lets through ends the
-/// next wait, and the caller's used-ring check comes after the rearm, so a
+/// next wait, and the caller used-ring check comes after the rearm, so a
 /// completion the status read swallowed is still seen.
 pub(super) fn slice(transport: Transport, irq: u64, seq: &mut u64, ms: u64) -> Result<(), Fault> {
     let mut out = *seq;

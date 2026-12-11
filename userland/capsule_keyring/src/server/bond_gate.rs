@@ -22,7 +22,7 @@ use nonos_libc::mk_service_lookup;
 
 use crate::store::Store;
 
-/// The holder name `sender_pid` serves now, by the registry's word.
+/// The holder name `sender_pid` serves now, by the word of the registry.
 pub fn holder(sender_pid: u32) -> Option<u8> {
     rule::holder_of(sender_pid, |name| {
         let (mut port, mut pid) = (0u32, 0u32);
@@ -31,7 +31,7 @@ pub fn holder(sender_pid: u32) -> Option<u8> {
     })
 }
 
-/// Before any request of `sender_pid`'s is answered, hand it the records
+/// Before any request of `sender_pid` is answered, hand it the records
 /// kept for the name it serves: a restarted driver finds its bonds.
 pub fn adopt(store: &mut Store, sender_pid: u32) {
     if !store.awaits_holder(sender_pid) {

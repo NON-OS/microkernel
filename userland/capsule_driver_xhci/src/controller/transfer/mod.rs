@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Transfers on a device's endpoints: control, interrupt-IN and bulk.
+//! Transfers on the endpoints of a device: control, interrupt-IN and bulk.
 pub(super) mod bulk;
 mod get_device_descriptor;
 pub(crate) mod issue_control_transfer;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The ring the request queue uses, in the grant's first page. Each request
+//! The ring the request queue uses, in the first page of the grant. Each request
 //! is one chain from descriptor 0: everything the device reads first, then
 //! everything it writes, as the specification orders them.
 
@@ -42,7 +42,7 @@ pub struct Ring {
 }
 
 // SAFETY anchor for every unsafe here: `va` is the coherent DMA grant laid
-// out by constants::layout, mapped for the driver's life, and every index is
+// out by constants::layout, mapped for the life of the driver, and every index is
 // taken modulo `size`, which is at most QUEUE_MAX.
 impl Ring {
     /// A fresh ring on a queue the device just enabled: no interrupts asked
@@ -88,13 +88,13 @@ impl Ring {
         unsafe { read_volatile(self.at::<u16>(USED_OFF + 2)) != self.last_used }
     }
 
-    /// The returned chain's head and the bytes the device wrote, once it has
+    /// The returned chain head and the bytes the device wrote, once it has
     /// returned one.
     pub fn take(&mut self) -> Option<(u32, u32)> {
         if !self.returned() {
             return None;
         }
-        // The element, the response and the data are the driver's only once
+        // The element, the response and the data are the only once of the driver
         // the index that covers them is seen.
         fence(Ordering::Acquire);
         let e = USED_OFF + 4 + (self.last_used % self.size) as usize * 8;

@@ -1,7 +1,7 @@
 ## Microkernel contract
 
 The manifest grants `IPC`, `Memory`, `Driver`, `DeviceEnum`, `Mmio`, `Dma`,
-and, optionally, `Debug`, as the RTL8821CE's does:
+and, optionally, `Debug`, as the RTL8821CE does:
 
 ```text
 CAPSULE_REQUIRED_CAPS = 0xB8018
@@ -11,7 +11,7 @@ CAPSULE_OPTIONAL_CAPS = 0x100
 The driver reaches the card only through `MkDeviceList`, `MkDeviceClaim`,
 `MkMmioMap` and `MkDmaMap`; it polls and binds no interrupt, so the manifest
 holds no `Irq`. It holds no `Crypto` either: `CryptoRandom`, which draws the
-station address and a join's nonces and SAE secrets, is open to every capsule. `Debug` is optional: a hardened build
+station address and a join nonces and SAE secrets, is open to every capsule. `Debug` is optional: a hardened build
 grants none and the driver still runs. Requests arrive with `MkIpcRecvFrom` and
 are answered with `MkIpcReply`. Only `net.core` and the Wi-Fi panels
 (`app.settings`, `app.setup_wizard`) may send to `driver.rtl8822ce0`: the
@@ -20,16 +20,15 @@ kernel holds the endpoint to them (`src/services/registry/held.rs`).
 ## Interface contract
 
 The same two request families as the RTL8821CE driver, on the one service
-inbox: net_core's link protocol (`nonos_wifi_core::netif`) and the Wi-Fi
+inbox: net_core link protocol (`nonos_wifi_core::netif`) and the Wi-Fi
 control family (`nonos_wifi_client`, tag `0x57494649`): status (4), scan (3),
-connect (1), disconnect (2) and link (5). The serve loop is the RTL8821CE's own
-source, mounted by path, so the layouts are byte for byte the same.
+connect (1), disconnect (2) and link (5). The serve loop is the source of the RTL8821CE, mounted by path, so the layouts are byte for byte the same.
 
 ## Authority
 
 The capsule may claim only 10ec:c822 and 10ec:c82f
 (`src/hardware/broker/scope_table.rs`, `driver.rtl8822ce0`), map that
-function's register BAR, and map DMA it was granted. It holds no port I/O, no
+function register BAR, and map DMA it was granted. It holds no port I/O, no
 interrupt and no other device.
 
 ## Privacy and persistence
@@ -41,17 +40,16 @@ them.
 
 ## Runtime lifecycle
 
-Startup finds the card, claims it, maps its BAR, powers it on with the 8822C's
-own sequence, downloads `rtw8822c_fw.bin` over the shared H2C/DDMA path, reads
+Startup finds the card, claims it, maps its BAR, powers it on with the sequence of the 8822C, downloads `rtw8822c_fw.bin` over the shared H2C/DDMA path, reads
 the efuse (RFE type, crystal, TX power, factory trims), runs the 8822C MAC
 init, loads the BB, AGC, calibration-init and both RF path tables, runs the DAC
 calibration, takes the antenna for Wi-Fi, draws the station address and serves.
-Scan and join are the RTL8821CE's (2.4 GHz). Teardown is process exit, with the
+Scan and join are the RTL8821CE (2.4 GHz). Teardown is process exit, with the
 broker revoking the device, MMIO and DMA grants.
 
 ## Failure model
 
-Each stage that stops says so on the console and on the panel's stage byte;
+Each stage that stops says so on the console and on the stage byte of the panel;
 the capsule keeps serving that stage instead of vanishing. A card absent from
 the device list exits `EXIT_ABSENT` before claiming anything. An RFE type with
 no table here stops at `EfuseFailed`. Every wait is bounded
@@ -109,4 +107,4 @@ Host only: `rtl8822ce_proofs` (106 tests, 95 of 95 host mutants caught,
 ## Explicit non-goals today
 
 5 GHz, beamforming, power save, hardware rate adaptation beyond the
-firmware's, Bluetooth coexistence beyond giving Wi-Fi the antenna.
+those of firmware, Bluetooth coexistence beyond giving Wi-Fi the antenna.

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The vault's root under the kernel's binding rule (ledger H-21). Every
+//! The root of the vault under the binding rule of the kernel (ledger H-21). Every
 //! record a capsule seals is keyed from the machine key under
 //! nonos_vault::ROOT_LABEL, so that label must be bound: the kernel then
-//! derives over it and the caller's namespace, two capsules get different
+//! derives over it and the namespace of the caller, two capsules get different
 //! roots, and a caller with no proven namespace gets none. The legacy label
 //! is the unbound one records were sealed under before, which every Crypto
 //! holder got: it may only open, never seal, and the kernel now derives it
@@ -30,8 +30,8 @@ use super::bound_label::{
 };
 
 const EPERM: i32 = 1;
-/// Stand-ins for BLAKE3 of three namespaces, none of them the keyring's or
-/// the shield's.
+/// Stand-ins for BLAKE3 of three namespaces, none of them the keyring or
+//those of / the shield.
 const KEYRING: [u8; 32] = [0x4b; 32];
 const SHIELD: [u8; 32] = [0x53; 32];
 const OTHER: [u8; 32] = [0x41; 32];
@@ -51,8 +51,8 @@ fn each_capsule_gets_its_own_vault_root_and_no_other_capsule_can_name_it() {
     assert_ne!(keyring, shield);
     assert_ne!(keyring, other);
     assert_ne!(shield, other);
-    // The label the TPM is given ends in the caller's namespace, which the
-    // kernel records at spawn: no caller can supply another's.
+    // The label the TPM is given ends in the namespace of the caller, which the
+    // kernel records at spawn: no caller can supply another.
     assert!(keyring.ends_with(&KEYRING));
 }
 

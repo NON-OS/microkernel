@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A frame from settle in the service inbox: the answer to the running
-//! job's step, believed only from settle's registry pid, with settle_proto's
-//! magic and that step's op and request id (v1.4.15). Anything else from
+//! the step of job, believed only from the registry pid of the settle, with settle_proto
+//! magic and that step op and request id (v1.4.15). Anything else from
 //! settle on its wire, a late answer included, is dropped unanswered.
 
 use nonos_libc::mk_service_lookup;
@@ -42,7 +42,7 @@ fn settle_pid() -> u32 {
     }
 }
 
-/// Whether `rx` was settle's, and so taken here rather than dispatched.
+/// Whether `rx` was settle, and so taken here rather than dispatched.
 pub(crate) fn on_frame(work: &mut Work, meter: &Meter, sender: u32, rx: &[u8]) -> bool {
     if parse_header(rx).is_none() || sender == 0 || sender != settle_pid() {
         return false;

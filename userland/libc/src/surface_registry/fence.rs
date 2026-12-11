@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A surface's release fence (nonos_surface::fence): a count the kernel
+//! The release fence of a surface (nonos_surface::fence): a count the kernel
 //! keeps per surface. The compositor moves it on once it is done reading a
 //! buffer; the project waits for it to move.
 
 use crate::syscall::{call_raw, N_MK_SURFACE_FENCE_RELEASE, N_MK_SURFACE_FENCE_WAIT};
 
 /// The caller, which holds `handle` shared to it, is done reading it.
-/// Returns the surface's new count, or a negative errno.
+/// Returns the surface new count, or a negative errno.
 #[no_mangle]
 pub extern "C" fn mk_surface_fence_release(handle: u64) -> i64 {
     call_raw(N_MK_SURFACE_FENCE_RELEASE, [handle, 0, 0, 0, 0, 0])

@@ -39,7 +39,7 @@ impl RxRing {
         if status & RX_STATUS_DD == 0 {
             return None;
         }
-        // Length, errors and the frame are only the part's once DD is seen.
+        // Length, errors and the frame are only the part once DD is seen.
         nonos_libc::dma_rmb();
         let errors = unsafe { read_volatile(addr_of!((*desc).errors)) };
         let len = unsafe { read_volatile(addr_of!((*desc).length)) };

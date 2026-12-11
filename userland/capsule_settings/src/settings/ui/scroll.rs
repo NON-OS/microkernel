@@ -25,8 +25,8 @@ pub fn max_scroll(state: &State, view_h: u32) -> u32 {
     content_h(state).saturating_sub(view_h)
 }
 
-/// Scroll far enough that the keyboard cursor's row is fully inside the pane,
-/// and no further. Keyboard and pointer share the pane's scroll offset, so a
+/// Scroll far enough that the row of the keyboard cursor is fully inside the pane,
+/// and no further. Keyboard and pointer share the scroll of the pane offset, so a
 /// separate row-index scroll would fight the wheel.
 pub fn ensure_visible(state: &State, scroll: u32, view_h: u32) -> u32 {
     let Some((y, h)) = cursor_rect(state) else { return scroll.min(max_scroll(state, view_h)) };

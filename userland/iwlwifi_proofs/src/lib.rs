@@ -2,11 +2,11 @@
 //! Host-runnable proofs for the iwlwifi driver: the gen3 radio against a
 //! modeled device (boot, sweeps, joins, the link and its failures), the setup
 //! of an attempt, and the wire the panels and net.core speak. They prove the
-//! driver's register sequences and messages; that a real Intel chip responds
+//! driver register sequences and messages; that a real Intel chip responds
 //! to them still needs silicon.
 
 // The driver is no_std and uses `alloc`; link it so the included sources
-// (the supplicant's Vec replies) resolve when proven on the host.
+// (the Vec replies of the supplicant) resolve when proven on the host.
 extern crate alloc;
 
 #[path = "mounts_radio.rs"]
@@ -34,7 +34,7 @@ use tests_gen3::*;
 use tests_join::*;
 
 // The lint switches stay in this file, where the allow baseline lists them.
-/// The authenticator's messages, as the shared core's proofs build them.
+/// The messages of the authenticator, as the proofs of the shared core build them.
 /// Shared whole: the join proofs use some of its helpers, not all.
 #[cfg(test)]
 #[allow(dead_code)]
@@ -47,7 +47,7 @@ mod client_join_wire;
 #[cfg(test)]
 #[path = "../../nonos_wifi_core_proofs/src/sweep/fuzz.rs"]
 mod fuzz;
-/// The client's side of the same messages, to read the driver's replies
+/// The client side of the same messages, to read the driver replies
 /// with. Shared whole: the proofs use its parsers, not all of it.
 #[cfg(test)]
 #[allow(dead_code)]

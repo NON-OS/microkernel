@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Port I/O through the broker's grant. An offset that does not fit the
-//! syscall's 16 bits reaches no port: a read answers zero and a write is
+//! Port I/O through the grant of the broker. An offset that does not fit the
+//! the 16 bits of syscall reaches no port: a read answers zero and a write is
 //! dropped, as when the broker refuses one past the grant.
 
 use nonos_libc::{mk_pio_read, mk_pio_write};

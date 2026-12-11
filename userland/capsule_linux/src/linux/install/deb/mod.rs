@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Debian's package format, as Kali publishes it: a signed Release, the
+//! The package format of Debian, as Kali publishes it: a signed Release, the
 //! Packages files it vouches for, and .debs each held to its checksum there.
 
 mod ar;

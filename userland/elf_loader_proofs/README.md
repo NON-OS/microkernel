@@ -1,7 +1,7 @@
 # elf_loader_proofs
 
-Host tests for the kernel ELF loader's passes over a mapped image and for the
-stores it makes into a capsule's address space. The kernel files are mounted
+Host tests for the kernel ELF loader passes over a mapped image and for the
+stores it makes into the address space of a capsule. The kernel files are mounted
 by `#[path]`:
 
 - `src/memory/asid_store/*`: stores into an address space that is not
@@ -18,7 +18,7 @@ by `#[path]`:
 Paging, the directmap and SMP are replaced by `src/phys.rs`. Its frames are
 consecutive host memory and are named by their host address. The directmap
 therefore starts at zero, and frame `i + 1` physically follows frame `i`, as
-it does with the kernel's next-fit allocator
+it does with the kernel next-fit allocator
 (src/memory/phys/allocator/alloc.rs:42-50). A store that leaves its frame
 shows up in the next one.
 
@@ -33,7 +33,7 @@ shows up in the next one.
   before any page is touched.
 - `map_image_tests.rs`: PT_LOADs that share a page. The mapper replaces a
   present leaf without freeing its frame, so the second segment orphaned the
-  first one's frame; `map_image` refuses such an image before mapping
+  the frame of first one; `map_image` refuses such an image before mapping
   anything, and segments on pages of their own are all mapped.
 - `store_tests.rs`: `asid_store` on its own, for every offset and length up
   to two pages.

@@ -24,7 +24,7 @@ use alloc::vec::Vec;
 use super::exe::{comm_of, record, Exe};
 
 /*
- * argv's strings run up from the first, then the environment's, then
+ * the strings of argv run up from the firstthose of , then the environment, then
  * `top`, as the stack builder placed them at `at`; the program starts
  * with its stack pointer at `stack`.
  */

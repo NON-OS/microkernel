@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 use nonos_libc::mk_service_lookup;
 
-/// The compositor's pid, the one process the shell's overlays are shared
+/// The pid of the compositor, the one process the overlays of the shell are shared
 /// with.
 pub fn compositor_pid() -> Result<u32, &'static str> {
     let name = super::constants::COMPOSITOR_SERVICE;

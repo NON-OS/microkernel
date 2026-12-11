@@ -20,7 +20,7 @@ use crate::crypto::hkdf_blake3::{expand, extract};
 use crate::crypto::types::CryptoError;
 use crate::crypto::wipe::wipe;
 
-/// Gateway shared key: HKDF over BLAKE3, salted with the initiator's salt and
+/// Gateway shared key: HKDF over BLAKE3, salted with the salt of the initiator and
 /// keyed by the ephemeral Diffie-Hellman result. BLAKE3, not SHA-256: the
 /// reference instantiates HKDF with blake3::Hasher.
 pub fn derive_shared_key(

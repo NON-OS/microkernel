@@ -21,7 +21,7 @@
  * only says where the bytes wait. Every file is one published on Hugging
  * Face, each digest the one its LFS pointer names: by the Qwen team in its
  * GGUF repositories, or, for a model the Qwen team publishes in
- * safetensors only, by ggml-org, the llama.cpp project; each family's
+ * safetensors only, by ggml-org, the llama.cpp project; each family
  * table names its repositories. The tables sit beside this file, one a family,
  * and nothing is pinned anywhere else.
  */

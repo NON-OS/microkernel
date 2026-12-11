@@ -16,8 +16,8 @@
 
 //! What the included pool files take from `nonos_libc`, on the host: the
 //! anonymous mappings (host memory, handed out poisoned, so only the
-//! driver's own zeroing makes a primary zero), the driver's pid, the
-//! compositor's service, and the surface registry, modelled on the kernel's
+//! the zeroing of the driver makes a primary zero), the pid of the driver, the
+//! compositor service, and the surface registry, modelled on the kernel
 //! rules as its handlers state them. A test reads back what is mapped and
 //! what is registered, and may cue a call to refuse.
 

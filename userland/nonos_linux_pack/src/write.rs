@@ -25,8 +25,8 @@ use crate::kind::{bytes as kind_bytes, Kind};
 use crate::refused::Refused;
 
 /// Where build.rs placed everything: the version, the names block (offset,
-/// length), the page digests' length (after the names), the data's offset
-/// and the pack's length.
+/// length), the page digests' length (after the names), the data offset
+/// and the length of the pack.
 pub struct Layout {
     pub version: u16,
     pub names: (usize, usize),
@@ -35,7 +35,7 @@ pub struct Layout {
     pub end: usize,
 }
 
-/// `at`, each source's data offset. Memory, when the pack's length is more
+/// `at`, the data of each source offset. Memory, when the length of the pack is more
 /// than is free: a package too large to pack is refused, never a panic.
 pub fn write(sources: &[Source], at: &[usize], l: Layout) -> Result<Vec<u8>, Refused> {
     let (names_off, names_len) = l.names;

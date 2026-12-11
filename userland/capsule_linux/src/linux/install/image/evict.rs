@@ -64,7 +64,7 @@ pub fn prune(keep: &[u8; 32]) {
     }
 }
 
-/// The 64-hex pin a cache path names, after the cache's own directory.
+/// The 64-hex pin a cache path names, after the directory of the cache.
 fn pin_of(path: &str) -> Option<String> {
     let rest = path.strip_prefix(core::str::from_utf8(DIR).ok()?)?.trim_start_matches('/');
     let h = rest.split('/').next()?;

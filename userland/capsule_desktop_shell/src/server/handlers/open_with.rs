@@ -45,7 +45,7 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
     };
     // Only a path may be left this way. Any process can send OP_OPEN_WITH, and
     // what it leaves is what the app is told to open, so it must never take
-    // the form of the Terminal's command line (state::open_arg).
+    // the form of the command line of the Terminal (state::open_arg).
     let path = match core::str::from_utf8(path) {
         Ok(p) if is_path(p) => p,
         _ => {
@@ -62,7 +62,7 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
     let _ = respond::status(sender_pid, req, status, tx);
 }
 
-/* One serial line for a start refused, as the kernel's bounds say theirs. */
+/* One serial line for a start refused, as the bounds of the kernel say theirs. */
 fn refused(sender_pid: u32, svc: &[u8]) {
     let svc = core::str::from_utf8(svc).unwrap_or("?");
     let line = alloc::format!("[CAP-DENY] pid={sender_pid} open-with: app={svc} opens no file\n");

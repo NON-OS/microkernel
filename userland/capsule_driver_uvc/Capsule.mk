@@ -1,7 +1,7 @@
-# uvc: the USB Video Class camera driver. Finds a camera on any USB host's
+# uvc: the USB Video Class camera driver. Finds a camera on any USB host
 # ports, root or virtual, and streams it only to a peer the kernel says
 # holds CameraCapture, asked at every open and start, while the
-# compositor's indicator shows it. It touches no hardware: every request
+# the indicator of the compositor shows it. It touches no hardware: every request
 # goes through the host wire.
 
 CAPSULE_SLUG             := driver-uvc
@@ -13,7 +13,7 @@ CAPSULE_FEATURE          := nonos-capsule-driver-uvc
 CAPSULE_NAMESPACE        := systems.nonos.driver.uvc0
 CAPSULE_SERVICE_ENDPOINT := service:4518:driver.uvc0
 CAPSULE_REPLY_ENDPOINT   := reply:4519:endpoint.4294967480
-# IPC and Memory: the camera is reached through a host's wire, so no
+# IPC and Memory: the camera is reached through the wire of a host, so no
 # Driver/DeviceEnum/Mmio/Irq/Dma/Pio. It never holds CameraCapture.
 CAPSULE_REQUIRED_CAPS    := 0x18
 # Debug, granted only by a build that compiles `capsule-serial-debug`, for

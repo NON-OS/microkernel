@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Putting a package's files into the store, under the Linux root.
+//! Putting a package files into the store, under the Linux root.
 
 //! What an unpack did, as numbers in the log: files, links, and anything the
 //! archive held that had nowhere to go. A dropped entry is never silent.

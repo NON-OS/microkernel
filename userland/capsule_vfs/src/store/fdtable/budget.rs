@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * What the store may hold: every file lives in this capsule's heap.
+ * What the store may hold: every file lives in the heap of this capsule.
  *
  * A write grew its file with an infallible resize, and a copy cloned a file
  * whole, so any client that could write could ask for more than the heap
@@ -24,10 +24,10 @@
  * so one client could leave nobody able to create a file.
  *
  * Now every byte a request adds is reserved fallibly and counted against the
- * machine's budget (budget_size.rs), leaving the heap's rest to the server; past it,
+ * the budget of the machine (budget_size.rs), leaving the rest of the heap to the server; past it,
  * or when the heap refuses, the request is Full (ENOSPC) and the store goes
- * on. One owner creates at most NAMES_PER_OWNER names. Owner 0's files (the
- * kernel's, the seed, the packages staged from disk at boot) are held to
+ * on. One owner creates at most NAMES_PER_OWNER names. The files of Owner 0 (the
+ those of * kernel, the seed, the packages staged from disk at boot) are held to
  * neither and not counted: clients share the whole budget beside them.
  */
 
@@ -87,7 +87,7 @@ pub(super) fn grow(data: &mut Vec<u8>, new_len: usize, others: usize) -> StoreRe
 /// Move `data` into an allocation of `capacity` bytes, made fallibly, and
 /// clear the bytes left behind before their block goes back to the heap. A
 /// reserve on the Vec itself would let the allocator copy and free the old
-/// block with the file's bytes still in it.
+/// block with the file bytes still in it.
 fn moved(data: &mut Vec<u8>, capacity: usize) -> bool {
     let mut next = Vec::new();
     if next.try_reserve_exact(capacity).is_err() {
@@ -99,18 +99,18 @@ fn moved(data: &mut Vec<u8>, capacity: usize) -> bool {
     true
 }
 
-/// Room past a file's length worth giving back: less is left as it is, so
+/// Room past the length of a file worth giving back: less is left as it is, so
 /// a small file is not copied on every close.
 const TRIM_SLACK: usize = 64 << 10;
 
-/// The room past `data`'s length given back, once its writer closes it.
+/// The room past `data` length given back, once its writer closes it.
 /// A file written a piece at a time grows by doubling, so up to as much
 /// again as it holds stays allocated, and the budget counts what is
 /// allocated: packs written 60 KiB at a time, 1.4 GiB of them, held the
 /// whole 2 GiB of an 8 GiB machine, and the next install was refused as
 /// Full. The bytes move to an allocation of their length, made fallibly;
 /// when the heap has no such room the file keeps the one it has. The old
-/// bytes are cleared before they go, as a removed file's are.
+/// bytes are cleared before they go, as a removed file are.
 pub(super) fn trim(data: &mut Vec<u8>) {
     if data.capacity() - data.len() < TRIM_SLACK {
         return;

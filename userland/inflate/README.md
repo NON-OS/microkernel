@@ -13,7 +13,7 @@ checksum matched, and cap output at `MAX_OUT` (4 MiB):
 - `zlib(data)`: checks the header and the big-endian Adler-32.
 - `gunzip(data)`: every member, concatenated, each checked against its CRC-32
   and ISIZE. Up to 64 members.
-- `gunzip_within(data, limit)`: `gunzip` with the caller's limit in place of
+- `gunzip_within(data, limit)`: `gunzip` with the limit of the caller in place of
   `MAX_OUT`.
 
 Partial calls take a cap and return `Inflated { out, end, used }`, where `end`
@@ -24,7 +24,7 @@ consumed. `Inflated::complete()` turns it back into an `Option`.
   `gunzip_partial(data, cap)`.
 
 For signed gzip files, `members(data)` and `members_within(data, limit)`
-return each member's byte range and output as a `Member { start, end, body }`.
+return each member byte range and output as a `Member { start, end, body }`.
 Unlike `gunzip`, they refuse the whole input if any byte belongs to no member.
 
 ## What it does not do
@@ -55,5 +55,5 @@ The crate has no tests of its own and no Kani proofs. It is exercised by
 `browser_http_proofs` (`src/inflate_tests.rs`, `src/partial_tests.rs`),
 `capsule_browser_proofs` (`src/gzip_tests.rs`) and `capsule_linux_proofs`
 (`src/tests/inflate_bound_tests.rs`), which `nix flake check` runs. See
-[Browser](../../docs/handbook/apps/browser.md) and
-[the proofs page](../../docs/handbook/verification/proofs.md).
+[Browser](../../docs/using/browser.md) and
+[the proofs page](../../docs/overview/proving-the-kernel.md).

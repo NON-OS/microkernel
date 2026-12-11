@@ -17,13 +17,13 @@
 //! What the included driver files take from `nonos_libc`, on the host.
 //!
 //! The interrupt line and the clock are one model: a wait on the line takes
-//! the time the test's script says, and the clock moves by that much, so a
+//! the time the script of the test says, and the clock moves by that much, so a
 //! wait bounded by the clock and one bounded by a count of wakes come apart
 //! here as they would on a machine. The broker grants what a bring-up asks
 //! and logs each request with a hook the test runs at that moment; port
 //! I/O reaches a device model the test attaches, which reaches the DMA
 //! grants by their device addresses. The record types and the bring-up
-//! schedule are the libc's own, mounted from its source; MkExit unwinds.
+//! schedule are the libc, mounted from its source; MkExit unwinds.
 
 #[path = "../../../libc/src/bringup/mod.rs"]
 pub mod bringup;
@@ -65,7 +65,7 @@ pub use types::irq::{IrqBindOut, IrqPollOut};
 pub use types::mmio::MmioMapOut;
 pub use types::pio::PioGrantOut;
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

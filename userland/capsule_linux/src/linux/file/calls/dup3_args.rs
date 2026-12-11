@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * dup3's arguments, checked in the order Linux's ksys_dup3 checks them
+ * the arguments of dup3, checked in the order the ksys_dup3 of Linux checks them
  * (fs/file.c). Pure, so the host proofs hold it.
  */
 

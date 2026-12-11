@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Setup's lock screen step: the passphrase is typed twice and must meet
+//! The lock screen step of Setup: the passphrase is typed twice and must meet
 //! the rules; it is held only until the review sends it, and wiped then;
 //! installing skips the step; nothing on the step is the passphrase itself.
 

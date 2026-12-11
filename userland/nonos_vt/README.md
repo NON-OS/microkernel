@@ -1,6 +1,6 @@
 # nonos_vt
 
-`nonos_vt` is the terminal emulator the NONOS terminal draws each tab's
+`nonos_vt` is the terminal emulator the NONOS terminal draws each tab
 scrollback with: an xterm-compatible screen of cells, a parser for what a
 program writes, and an encoder for the keys and pointer events a person sends.
 It is a `no_std` library with no capsule, service or capability word of its

@@ -33,7 +33,7 @@ pub(super) fn uptime(v: &View) -> Vec<u8> {
     alloc::format!("{} {}\n", two(up), two(idle)).into_bytes()
 }
 
-/* The family's measured load (system/load/), then its running and all threads. */
+/* The measured load of the family (system/load/), then its running and all threads. */
 pub(super) fn loadavg(v: &View) -> Vec<u8> {
     let threads: usize = v.procs.iter().map(|p| p.tids.len()).sum();
     let running = v.procs.iter().filter(|p| !p.sleeping).count();

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The interrupt: one MSI-X vector of the device's own when the function
+//! The interrupt: one MSI-X vector of the device when the function
 //! has MSI-X, else its INTx line. INTx was asked for first, a shared,
 //! level-triggered line (the source of the rearm and ISR-read workarounds
 //! in `io::rearm`) chosen over a dedicated vector; and a function with no

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Linux package's pack, held by the runs reading it. capsule_linux keeps
+//! The pack of a Linux package, held by the runs reading it. capsule_linux keeps
 //! a handle on each pack a run reads open for the run (store/pack/table.rs
 //! there): while one is, no other process may replace or remove that pack,
 //! so an update or an uninstall is told it is in use, never pulled out from
-//! under a running program. The run's handles close when it ends, a crashed
-//! run's when it is reaped (reap.rs), and the hold goes with them.
+//! under a running program. The run handles close when it ends, a crashed
+//! run when it is reaped (reap.rs), and the hold goes with them.
 
 use super::types::Store;
 

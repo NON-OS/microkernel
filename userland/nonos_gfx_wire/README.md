@@ -17,8 +17,8 @@ frame with `EINVAL` rather than panicking.
 - Bodies: `Caps` (32 bytes, the flag bits in `body::caps_flags`), `Modes`
   (up to 20 `Mode`s), `State` (32 bytes), `Surface` (32 bytes, ARGB8888),
   `Flush` (1 to 15 `Rect`s), `Cursor` (20 bytes, at most 64 x 64).
-- `kind`: 1 virtio-gpu, 2 DISPI, 3 SVGA II, 5 synthvid, and G's 6 boot
+- `kind`: 1 virtio-gpu, 2 DISPI, 3 SVGA II, 5 synthvid, and the 6 boot of G
   framebuffer, 7 Intel, 8 AMD.
 - `serial(pid, counter)`, `pid_of(serial)`.
-- `fit(want, current, &Caps, &[Mode])`: section 12's resize rule, over
+- `fit(want, current, &Caps, &[Mode])`: the resize rule of section 12, over
   `nonos_modes::fit`.

@@ -57,7 +57,7 @@ pub fn repliable_additional_surbs(
 ///
 /// The blocks go as a big endian u16 count, the hops each block has, the key
 /// rotation they were built against, then the blocks back to back. Every block
-/// is built alike, so the first one's width says the hops of all of them.
+/// is built alike, so the width of the first one says the hops of all of them.
 fn with_blocks(
     sender_tag: &[u8; SENDER_TAG_SIZE],
     tag: u8,

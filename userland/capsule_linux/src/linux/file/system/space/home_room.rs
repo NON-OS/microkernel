@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The family's home held to its quota (declared::HOME, HOME_NAMES) and
+ * The home of the family held to its quota (declared::HOME, HOME_NAMES) and
  * every home to theirs together (declared::HOMES), and the person told,
  * once a run, when it is full.
  */

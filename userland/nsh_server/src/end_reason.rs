@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Why a session ended, as the record's footer states it, and why an
+//! Why a session ended, as the footer of the record states it, and why an
 //! escalation ended, as its `ESC_ENDED` entry states it
 //! (docs/nsh/nsh-v1-record.md).
 
@@ -26,10 +26,10 @@ pub enum EndReason {
     Exit = 2,
     /// No input arrived within the idle timeout `AUTH_OK` stated.
     Idle = 3,
-    /// The grant ran out, or the role's longest session was reached.
+    /// The grant ran out, or the longest session of the role was reached.
     Expired = 4,
     /// The session was aborted: a broken frame, a spent direction, or the
-    /// client's `ABORT`.
+    /// client `ABORT`.
     Aborted = 5,
     /// The host ended it: the grant was revoked, the record reached its
     /// cap, or the host could not keep the session.
@@ -38,7 +38,7 @@ pub enum EndReason {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EscEnd {
-    /// The escalation grant's window closed.
+    /// The window of the escalation grant closed.
     Expired = 1,
     /// The session it belonged to ended first.
     SessionEnded = 2,

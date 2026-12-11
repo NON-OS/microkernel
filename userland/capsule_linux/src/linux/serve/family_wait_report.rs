@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a finished wait writes back: waitid's siginfo or wait4's status word,
+//! What a finished wait writes back: waitid siginfo or wait4 status word,
 //! and struct rusage. The kernel reports no CPU time for a guest, so rusage is
 //! written as all zeros; Go always passes one, so it is still written, and the
 //! log says once per family run that its zeros are not a measurement.

@@ -37,7 +37,7 @@ pub fn verify_material(
     }
     /*
      * The gateway signs its own key first, the mirror of what we sign, so
-     * neither side's material replays back at the other.
+     * neither side material replays back at the other.
      */
     let mut signed = [0u8; EPHEMERAL_BYTES * 2];
     signed[..EPHEMERAL_BYTES].copy_from_slice(gateway_ephemeral);

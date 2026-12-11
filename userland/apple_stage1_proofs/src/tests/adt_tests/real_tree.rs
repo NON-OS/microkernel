@@ -4,7 +4,7 @@ use super::*;
 
 /// A real tree, when `NONOS_APPLE_ADT` names a file holding one: the blob
 /// iBoot hands over, or one rebuilt from `ioreg -p IODeviceTree -l` on the
-/// machine. Skipped otherwise; no machine's tree is kept in the repository.
+/// machine. Skipped otherwise; the tree of no machine is kept in the repository.
 #[test]
 fn a_real_tree_when_one_is_given() {
     let Some(path) = std::env::var_os("NONOS_APPLE_ADT") else {

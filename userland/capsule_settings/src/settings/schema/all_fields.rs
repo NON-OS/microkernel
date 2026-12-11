@@ -24,16 +24,16 @@ use nonos_policy_proto::Field;
 pub const ALL_FIELDS: &[Field] = &[
     Field::Username,             /* terminal prompt and whoami */
     Field::Hostname,             // terminal prompt and identity
-    Field::QwenTier,             /* qwen's default model */
+    Field::QwenTier,             /* qwen default model */
     Field::Timezone,             // shell menubar clock
     Field::ClockFormat24,        // shell menubar clock
     Field::NotificationsEnabled, // shell notify handler
-    Field::WifiRadio,            // this app's scan and join
+    Field::WifiRadio,            // this app scan and join
     Field::Wallpaper,            // wallpaper capsule
     Field::WallpapersKept,       // wallpaper catalog: the only ones read
     Field::MouseSensitivity,     // input router
-    Field::Theme,                // every app's and the shell's theme_follow
-    Field::HighContrast,         // every app's and the shell's theme_follow
+    Field::Theme,                // every app and the shell theme_follow
+    Field::HighContrast,         // every app and the shell theme_follow
     Field::Persistent,           // vfs persistence gate
     Field::SoundEnabled,         // shell tones
     Field::Volume,               // shell tones

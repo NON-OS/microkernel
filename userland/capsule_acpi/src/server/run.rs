@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule's loop: a request when one comes, the SCI between them. The
+//! The loop of the capsule: a request when one comes, the SCI between them. The
 //! receive waits a few milliseconds at most, so an SCI is served within
 //! that of its arrival even when no one asks anything.
 

@@ -16,7 +16,7 @@
 
 //! Bring-up lines on the serial console, each starting `[ahci]`. The driver
 //! has only ever run on QEMU; on a first boot on real hardware these few
-//! lines per controller and port (CAP, PI, and each port's status registers
+//! lines per controller and port (CAP, PI, and each port status registers
 //! after its bring-up) are what a failure is read from. A line is built in a
 //! fixed buffer; text past its end is dropped, never written beyond it.
 

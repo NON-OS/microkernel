@@ -16,9 +16,9 @@
 
 /*
  * The copies a family is writing, held to what the store would take of
- * them: its private directories' bytes and its home's. They were held to
+ * them: its private directories' bytes and those of its home. They were held to
  * the private directories' alone, 16 MiB, and refused without a word: a
- * synced Monero wallet's save, a 21 MB cache in its 64 MiB home, failed
+ * synced the save of Monero wallet, a 21 MB cache in its 64 MiB home, failed
  * with only "failed to save file". Now a refusal is said once a run.
  */
 

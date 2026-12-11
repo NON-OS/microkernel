@@ -1,10 +1,10 @@
-//! Reading an account RPC's reply strictly, one expected shape per call. A batch
+//! Reading an account the reply of RPC strictly, one expected shape per call. A batch
 //! is split by id, and a reverted call keeps its revert data.
 
 use crate::error::NetError;
 use crate::net::rpc::{after, hex_bytes, objects, quoted};
 
-/// One call's answer: its result as raw JSON text, or what the node refused.
+/// The answer of one call: its result as raw JSON text, or what the node refused.
 pub(super) enum Answer {
     Result(String),
     /// The call reverted, with the revert data when the node returned it.

@@ -26,7 +26,7 @@ const PAYLOAD: usize = 512;
 /// Create the ICMP socket bound to `ident`.
 ///
 /// Binding by identifier is what makes the kernel deliver only the replies
-/// that answer this socket's own echo requests, instead of every ICMP message
+/// that answer the echo requests of this socket, instead of every ICMP message
 /// that reaches the interface.
 pub fn install_icmp_socket(sockets: &mut SocketSet<'static>, ident: u16) -> SocketHandle {
     let rx = icmp::PacketBuffer::new(

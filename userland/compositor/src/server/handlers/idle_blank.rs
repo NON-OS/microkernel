@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NCMP 0x001F IDLE_BLANK: the input router's word that no input came for
-//! the policy's screen timeout (1), or that input came again (0). Only
+//! NCMP 0x001F IDLE_BLANK: the word of the input router that no input came for
+//! the policy screen timeout (1), or that input came again (0). Only
 //! input_router may send it (E_PERM otherwise, looked up per request); any
 //! other body is E_INVAL. Blank darkens every output as a closed lid does
 //! (state/lid_rule.rs); waking draws the whole canvas again, unless the lid

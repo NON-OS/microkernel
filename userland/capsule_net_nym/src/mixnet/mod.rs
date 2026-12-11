@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bridging the directory's view of the network to Sphinx.
+//! Bridging the directory view of the network to Sphinx.
 
 mod address;
 pub mod ceiling;

@@ -16,7 +16,7 @@
 
 // Every layout size the restyle uses, in logical pixels: `metrics()` reads
 // each once at the display scale. Nothing here is sized below ttf::MIN_UI_PX
-// (14), which clamps both draw and measure. The window's own opening size
+// (14), which clamps both draw and measure. The opening size of the window
 // and place stay logical, as the manifest declares them.
 
 use nonos_toolkit::design::scale::scale;

@@ -121,12 +121,12 @@ pub mod family;
 /* What a refused SERVE_ONE listen is answered and said as. */
 #[path = "../../capsule_linux/src/linux/net/serve_one/refusal.rs"]
 pub mod serve_refusal;
-/* Where a terminal name another family's tree holds is said to be. */
+/* Where a terminal name the tree of another family holds is said to be. */
 #[path = "../../capsule_linux/src/linux/terminal_launch/elsewhere.rs"]
 pub mod terminal_elsewhere;
 #[path = "../../capsule_linux/src/linux/file/owner/chown_rule.rs"]
 pub mod chown_rule;
-/* A program's pin, hashed a window at a time (`hash_windows_tests`). */
+/* The pin of a program, hashed a window at a time (`hash_windows_tests`). */
 #[path = "../../capsule_linux/src/linux/file/hash_windows.rs"]
 pub mod hash_windows;
 #[path = "../../capsule_linux/src/linux/file/dev_metrics_parse.rs"]
@@ -156,7 +156,7 @@ pub mod host_body;
 
 /*
  * net.sockets' own reader for a connect-by-host body, mounted at the crate
- * paths it names, so the capsule's encoder is held to the real parser.
+ * paths it names, so the encoder of the capsule is held to the real parser.
  */
 #[path = "../../capsule_net_sockets/src/protocol/errno.rs"]
 pub mod protocol;
@@ -165,11 +165,11 @@ pub mod server;
 #[path = "../../capsule_linux/src/linux/net/route.rs"]
 pub mod route;
 
-/* nonos_route_link's own files, at the crate root (route_link_files.rs). */
+/* the files of nonos_route_link, at the crate root (route_link_files.rs). */
 include!("route_link_files.rs");
 
 /*
- * net.anon's own operations, statuses and END reasons, which the capsule's
+ * the operations of net.anon, statuses and END reasons, which the capsule
  * client of its handle front is held to.
  */
 #[path = "../../capsule_net_anon/src/stream/end.rs"]
@@ -200,21 +200,21 @@ pub use calls::{exec_shebang, sigframe, sigframe_build, sigframe_read, sigtimer}
 #[cfg(any(test, fuzzing))]
 pub mod image;
 
-/// The installer's parsers, which read bytes fetched off a network.
+/// The parsers of the installer, which read bytes fetched off a network.
 pub mod install;
 
-/// The sealed diagnostic chain's link.
+/// The link of the sealed diagnostic chain.
 #[path = "../../capsule_linux/src/linux/serve/trace_link.rs"]
 pub mod trace_link;
 
 #[cfg(test)]
 mod tests;
 
-/// A family's home, seeded once: the rule over any place to write it.
+/// The home of a family, seeded once: the rule over any place to write it.
 #[path = "../../capsule_linux/src/linux/file/private/seed_rule.rs"]
 pub mod seed_rule;
 
-// GTK's caches: the image's precomputed member, or this run's /tmp.
+// The caches of GTK: the image precomputed member, or the /tmp of this run.
 #[path = "../../capsule_linux/src/linux/gtk_prep/shipped.rs"]
 pub mod gtk_shipped;
 #[cfg(test)]

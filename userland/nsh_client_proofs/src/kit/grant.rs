@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Role grants, `nsh-grant/1`: the user's base grant, and an escalation
+//! Role grants, `nsh-grant/1`: the user base grant, and an escalation
 //! under it, each signed by the role authority.
 
 use super::keys::{self, Hybrid};
@@ -24,7 +24,7 @@ use nsh_crypto::{labelled, Label};
 pub const GRANT_ID: [u8; 16] = [0x11; 16];
 pub const CAPS: [&[u8]; 2] = [b"CoreExec", b"IPC"];
 
-/// A grant of `kind` (1 base, 2 escalation) for `subject`'s keys.
+/// A grant of `kind` (1 base, 2 escalation) for `subject` keys.
 pub fn grant(kind: u8, subject: &Hybrid) -> Vec<u8> {
     let mut out = b"NSHG".to_vec();
     out.extend_from_slice(&[1, 0, kind, 0]);

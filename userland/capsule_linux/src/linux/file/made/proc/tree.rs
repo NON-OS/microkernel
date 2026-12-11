@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A /proc path's node, and a /proc file's bytes, made now from the view the
+ * A /proc path node, and the bytes of a /proc file, made now from the view the
  * family lent for the call.
  */
 

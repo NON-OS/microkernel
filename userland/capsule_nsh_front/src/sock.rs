@@ -139,7 +139,7 @@ impl Net {
 
     /// Read up to `RECV_MAX` from a child; `seq` numbers the read so a
     /// retried one is replayed rather than draining fresh bytes. An empty
-    /// read asks the connection's POLL whether the client is quiet or gone
+    /// read asks the POLL of the connection whether the client is quiet or gone
     /// (read.rs).
     pub fn recv(&mut self, handle: u32, seq: u32) -> Recv {
         let mut body = [0u8; 12];
@@ -155,7 +155,7 @@ impl Net {
         }
     }
 
-    /// The connection's POLL answer: its errno and, when the answer held
+    /// The POLL answer of the connection: its errno and, when the answer held
     /// one, its readiness bits.
     fn poll(&mut self, handle: u32) -> Option<(u16, Option<u8>)> {
         let (errno, off, plen) = self.op(OP_POLL, &handle.to_le_bytes())?;

@@ -15,7 +15,7 @@ pub fn xxh64(data: &[u8], seed: u64) -> u64
 
 `decompress` decodes every frame in `data` in turn and returns the
 concatenated output, or `None` on any failure. Skippable frames are passed
-over. A frame's declared content size and checksum must match. A declared
+over. A frame declared content size and checksum must match. A declared
 content size over `MAX_OUT` is refused up front. Each block is limited to
 128 KiB, and the running total is compared with `MAX_OUT` after each block.
 Match offsets may not reach back past the start of the current frame. Empty
@@ -24,7 +24,7 @@ input is `None`.
 ## What it does not do
 
 It does not compress. Dictionaries are not supported: a frame that names a
-dictionary ID other than zero is refused. The frame's window descriptor is not
+dictionary ID other than zero is refused. The window descriptor of the frame is not
 read, so the decoder does not enforce the window size the frame declares. There
 is no streaming API and no partial output on error.
 
@@ -32,7 +32,7 @@ is no streaming API and no partial output on error.
 
 `capsule_linux` decompresses zstd payloads with it
 (`src/linux/install/unpacked.rs`), and `capsule_linux_proofs` depends on it
-because it compiles that source. The `xz` crate's tests borrow this crate's
+because it compiles that source. The tests of the `xz` crate borrow this crate
 input generators and mutator from `tests/support/`.
 
 ## Tests
@@ -51,4 +51,4 @@ Host tests in `tests/`:
 
 The crate is not a `*_proofs` crate, so `nix flake check` does not run these
 tests. No Kani proofs. See
-[Linux personality](../../docs/handbook/linux/personality.md).
+[Linux personality](../../docs/userland/linux-personality.md).

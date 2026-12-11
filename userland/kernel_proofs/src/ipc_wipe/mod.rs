@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! IPC payloads zeroed before they are freed (C8), over the kernel's own
+//! IPC payloads zeroed before they are freed (C8), over the kernel
 //! message.rs and wipe.rs. hash.rs stands in for the IPC secret.
 
 pub mod hash;

@@ -22,9 +22,9 @@ use crate::linux::guest::Guest;
 use super::plain::seekable;
 
 /*
- * Where a v2 call reads or writes: at `at`, or at the descriptor's own
+ * Where a v2 call reads or writes: at `at`, or at the descriptor
  * offset (u64::MAX) for -1. With RWF_APPEND a write goes at the end, and
- * at -1 the descriptor's offset moves there first and on past what is
+ * at -1 the descriptor offset moves there first and on past what is
  * written, as Linux moves it.
  */
 pub(super) fn place(guest: &mut Guest, fd: u64, at: u64, append: bool) -> Result<u64, u64> {
@@ -44,7 +44,7 @@ pub(super) fn place(guest: &mut Guest, fd: u64, at: u64, append: bool) -> Result
     }
 }
 
-/* Where the file ends now, the family's copy's end if it holds one. */
+/* Where the file ends now, the family copy end if it holds one. */
 fn end_of(guest: &Guest, fd: u64) -> u64 {
     let f = &guest.fds[fd as usize];
     super::super::cache::size(&f.path).unwrap_or(f.size)

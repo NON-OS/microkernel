@@ -16,7 +16,7 @@
 
 //! Which way each connection leaves, decided for its host.
 //!
-//! The browser used to hold one route for everything, the reader's network,
+//! The browser used to hold one route for everything, the network of the reader,
 //! so a .onion address went to the Nym mixnet (whose exits cannot reach
 //! it) or, with Direct chosen, to net.dns in the clear. A connection now
 //! takes its way from its own host, by the rule every other program uses
@@ -27,11 +27,11 @@
 //!
 //! A page is one network. Everything a page reached at a .onion address
 //! asks for leaves through net.anon, its clearnet images and scripts too: a
-//! page that is an onion service must not have the reader's address handed
+//! page that is an onion service must not have the address of the reader handed
 //! to a clearnet host by a direct fetch for one of its images. Any other
-//! page's connections leave through the reader's network, a .onion host
+//! the connections of the page leave through the network of the reader, a .onion host
 //! among them still going through net.anon. Direct is taken only when the
-//! page's network is Direct, and nothing ever falls back to it.
+//! the network of the page is Direct, and nothing ever falls back to it.
 //!
 //! The routes are set at each navigation (`Routes::for_page`) and every
 //! connection of that page takes its way from them when it opens, so a page
@@ -48,7 +48,7 @@ use super::choice::Network;
 pub enum Way {
     /// Through net.sockets, naming this machine to the far end.
     Direct,
-    /// Through a proxy's SOCKS front: the network, the proxy's port, and
+    /// Through the SOCKS front of a proxy: the network, the port of the proxy, and
     /// which of its ways (for what its refusals mean).
     Proxy { net: Network, port: u32, proxy: Proxy },
     /// Not at all, and why.
@@ -70,7 +70,7 @@ impl Way {
 
     /// What a refused SOCKS CONNECT means on this way, from its reply code.
     /// A .onion service is told apart from an exit: code 4 there means no
-    /// descriptor answered (route_link's words, as the terminal says them).
+    /// descriptor answered (the words of route_link, as the terminal says them).
     pub fn refused(self, rep: u8) -> &'static str {
         match self {
             Way::Proxy { proxy: p @ Proxy::OnionService, .. } => p.refused(rep),
@@ -80,7 +80,7 @@ impl Way {
     }
 }
 
-/// The ways a page's connections may take: the page's network, and the
+/// The ways the connections of a page may take: the network of the page, and the
 /// ports of net.socks5 and net.anon, 0 for one that is not running.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Routes {
@@ -122,7 +122,7 @@ impl Routes {
     }
 }
 
-/// Which of net.anon's ways serves `host`.
+/// Which of the ways of the net.anon serves `host`.
 fn tor(host: &str) -> Proxy {
     if is_onion(host) {
         Proxy::OnionService

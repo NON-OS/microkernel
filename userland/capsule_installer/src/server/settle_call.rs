@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One SETTLE (op 10) to capsule_nox_settle, on settle_proto's wire: a drain
-//! round now, so an install's voucher is on the chain before the install
+//! One SETTLE (op 10) to capsule_nox_settle, on the wire of settle_proto: a drain
+//! round now, so the voucher of an install is on the chain before the install
 //! goes on. Only the meter holds vouchers, and after
 //! expiry plus GRACE anyone may close: a buyer who blocked every drain could
 //! otherwise install and take the deposit back.

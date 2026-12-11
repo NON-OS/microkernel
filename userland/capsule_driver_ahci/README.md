@@ -3,7 +3,7 @@
 ## Role
 
 `capsule_driver_ahci` is the SATA AHCI controller capsule. Its job is to own
-the AHCI PCI function in userland, expose the controller's identity and port
+the AHCI PCI function in userland, expose the controller identity and port
 state over IPC, and keep SATA command policy out of the kernel.
 
 Soldered eMMC behind an SD Host Controller is not served here: this
@@ -30,7 +30,7 @@ AHCI PCI function -- MkMmioMap(BAR5 / ABAR) --> user VA
 The capsule talks to hardware only through the broker:
 
 - `MkDeviceList` locates SATA AHCI controller records.
-- `MkDeviceClaim` binds the controller to this capsule's process.
+- `MkDeviceClaim` binds the controller to the process of this capsule.
 - `MkMmioMap` maps BAR5, the AHCI ABAR register window.
 - `MkIrqBind` binds the INTx line when it can; a refused bind leaves a zero
   grant and changes nothing, since every command completion is polled
@@ -45,7 +45,7 @@ revocation, and tears grants down on exit. It does not contain SATA command
 logic, ATA identify logic, block scheduling, or filesystem policy.
 
 The driver guards the medium itself (`src/server/medium.rs`): every op but the
-health check answers only the kernel's own block client (sender pid 0) or a
+health check answers only the block client of the kernel (sender pid 0) or a
 sender the kernel says holds `StoreWrite`, asked with `MkCapCheck` on every
 request.
 
@@ -60,7 +60,7 @@ request.
 | `OP_READ_BLOCKS` | read sectors from selected block port | status plus sector bytes |
 | `OP_WRITE_BLOCKS` | write sectors to selected block port | status word |
 | `OP_FLUSH` | flush selected block port | status word |
-| `OP_IDENTIFY` (8) | the served disk's identity | status plus 76-byte record |
+| `OP_IDENTIFY` (8) | the served disk identity | status plus 76-byte record |
 
 ## Authority
 
@@ -106,8 +106,8 @@ touch a port that is not the one served.
 Taken for an HBA: any SATA function (class 01h subclass 06h, whatever its
 prog-if) and an Intel RST RAID-mode function (01h/04h, which is AHCI
 underneath), never an Intel VMD (`src/discover/rule.rs`, whose id list the
-proof crate holds to the kernel's `src/hardware/inventory/vmd.rs`). The ABAR
-may be as small as one port's registers (0x180 bytes): Intel PCH ABARs are
+proof crate holds to the kernel `src/hardware/inventory/vmd.rs`). The ABAR
+may be as small as the registers of one port (0x180 bytes): Intel PCH ABARs are
 commonly 2 KiB and AMD FCH ones 1 KiB, often off a page boundary; the broker
 maps such a BAR by its page and hands back the VA of its first byte.
 
@@ -128,7 +128,7 @@ only an ATA signature is identified. Every wait is on the monotonic clock
 asked for below 4 GiB (`MK_DMA_MAP_DMA32`). Each port tried logs one `[ahci]`
 serial line with PxSSTS, PxTFD, PxSERR, PxSIG and PxCMD.
 
-PI is the controller's own word, and its bits may be sparse: the walk covers
+PI is the word of the controller, and its bits may be sparse: the walk covers
 up to CAP.NP + 1 ports or the highest PI bit, whichever is higher, and a zero
 PI falls back to the first CAP.NP + 1 ports. A port is walked only when its
 whole register block lies inside the ABAR window the broker actually mapped
@@ -136,7 +136,7 @@ whole register block lies inside the ABAR window the broker actually mapped
 13, 4 KiB ports 0 to 29, and the broker clamps a window that would expose an
 MSI-X table. A port PI names past the window is never read.
 
-The IDENTIFY DEVICE block is the drive's own bytes, so the driver copies it out
+The IDENTIFY DEVICE block is the bytes of the drive, so the driver copies it out
 of the DMA buffer once and holds the copy to fixed rules (`src/identity/`)
 before it serves anything. A block that breaks a rule refuses the disk: its
 port is parked as if IDENTIFY had failed, and nothing is clamped or guessed.
@@ -157,19 +157,19 @@ Every read and write is held to the served capacity before a command is built.
 The request parser refuses a zero count, more than 64 sectors, an LBA plus
 count that overflows u64, and a span past the end; `transfer` checks the span
 again (`engine/span.rs`, also bounded by 2^48), whoever asked for it, so the
-probe reads at bring-up pass the same gate. The one PRD entry's byte count comes
+probe reads at bring-up pass the same gate. The byte count of the one PRD entry comes
 from `engine/prd_count.rs`: nonzero, even, at most the 32 KiB data buffer the
 driver owns and within the 4 MiB a PRD entry can carry. A count it refuses
 builds nothing.
 
-A command's end is judged from the port registers alone (`engine/verdict.rs`,
+The end of a command is judged from the port registers alone (`engine/verdict.rs`,
 `engine/completion.rs`). Before issue the engine must run (PxCMD.ST and CR),
 the device must have cleared BSY and DRQ, and the port must show no slot
 issued or queued (`engine/prepare.rs`). A port that reads no device or its PHY
 offline (PxSSTS.DET 0 or 4, or any value but 1 and 3: the disk pulled) is
 refused at once. A device without a link (DET 1) has its link reset, at most
-once in ATA's 31 s window after the last COMRESET; inside that window the
-request is refused at once. A drive still busy within ATA's 31 s of the last
+once in the 31 s window of ATA after the last COMRESET; inside that window the
+request is refused at once. A drive still busy within ATA 31 s of the last
 COMRESET a recovery sent is still in that reset: the request fails after 1 s
 and the drive is left to finish. Any other port that is not so within 1 s is
 recovered once and given 1 s more, and is otherwise given no command. While
@@ -178,13 +178,13 @@ bit, an overflow (PxIS.OFS), a link change (PxIS.PRCS or PCS: the PHY dropped,
 or the drive reset itself and dropped the command), a PxCI bit for any slot
 but 0, or any PxSACT bit fails the command. ERR in PxTFD fails it only once
 slot 0 is clear: PxTFD changes only when a FIS arrives, so while the slot is
-outstanding it may still hold the previous command's status. Slot 0 clear
+outstanding it may still hold the status of the previous command. Slot 0 clear
 while PxTFD still shows BSY or DRQ is waited on, and a status that never
-settles times out. A read or a write is done only when the HBA's byte count
+settles times out. A read or a write is done only when the HBA byte count
 (PRDBC) equals the request. A failed or unfinished command never hands its
 buffer to a client: the reply is PxTFD in the ATA status range only when the
 drive itself failed the command (PxIS.TFES, ERR set in PxTFD), since only then
-is the status the disk's; `E_TIMEDOUT` when it never finished; `E_NODEV` once
+is the status that of the disk; `E_TIMEDOUT` when it never finished; `E_NODEV` once
 the port is wedged; and `E_IO` otherwise: an HBA error of its own, a link
 change, slots the driver never issued, a short transfer, no disk.
 
@@ -192,14 +192,14 @@ The port is then recovered by how the command failed (`engine/recover.rs`,
 `engine/kick.rs`): errors cleared, engine stopped, and, for a command the
 drive never finished, one the HBA failed with an error of its own (HBFS, HBDS,
 IFS, OFS), one ended by a link change, or one that left BSY or DRQ set, a
-COMRESET, which ends whatever the drive was still doing before slot 0's buffer
+COMRESET, which ends whatever the drive was still doing before slot 0 buffer
 takes the next command (`engine/cause.rs`). Command List Override, which
-clears only the HBA's copy of BSY and DRQ, is never used: a command sent past
+clears only the HBA copy of BSY and DRQ, is never used: a command sent past
 it reaches a drive still at work or still resetting. An engine that will not
 stop is met with a COMRESET and a second stop; one that still will not leaves
 the port wedged, and every later request fails at once with `E_NODEV` without
 touching its buffers. The engine restarts with FIS receive on. A request,
-waits and recoveries all, ends inside the kernel's 35 s wait for a reply
+waits and recoveries all, ends inside the 35 s wait of the kernel for a reply
 (`constants/budget.rs`), and every wait sleeps between looks once it has spun
 for a millisecond.
 
@@ -219,7 +219,7 @@ for a millisecond.
 
 ## Wire format
 
-Requests use the capsule's 20-byte protocol header with magic `NAHC`, version
+Requests use the capsule 20-byte protocol header with magic `NAHC`, version
 `1`, operation id, request id, and payload length. Replies use the same header
 shape and begin with a 4-byte status word. `OP_CONTROLLER_INFO` returns a
 24-byte fixed register summary. `OP_CAPACITY` returns an 8-byte sector count.
@@ -275,9 +275,9 @@ controller boot dossier.
 
 What only a boot on real silicon can confirm. The host proofs cover the parsers, the bring-up sequence against a model, and the bounded retry; these do not.
 
-- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule's own `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
+- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule `no controller present, not started` line needs the Debug capability, which this manifest does not grant, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
 - With the device present but failing (disabled in firmware, or a forced setup error): at most seven claim and release rounds in the broker log over about six seconds, then one `device present, bring-up failed` line naming the last cause (with the Debug capability), and exit `EXIT_GAVE_UP` (6), which the kernel names as `[EXIT] <service> status 6: device present, bring-up failed and was given up`. The capsule holds no core while it waits.
-- GHC.HR clears on the real HBA; every implemented port's link settles.
+- GHC.HR clears on the real HBA; the link of every implemented port settles.
 - On a machine with several controllers the disk that carries NONOS is the one served; a blank target falls back to the first port that came up.
 - IDENTIFY capacity matches the disk; read, write and flush round-trip data.
 - A real disk passes the IDENTIFY rules: words 83, 86 and 87 report the 48-bit
@@ -293,7 +293,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
   and write, so neither is refused as short. Some HBAs may not count at all;
   on such a part every transfer would fail, so check this on each one.
 - A command the drive holds past 30 s (a disk deep in its own error recovery)
-  answers `E_TIMEDOUT` inside the kernel's 35 s, the drive is reset with a
+  answers `E_TIMEDOUT` inside the 35 s of the kernel, the drive is reset with a
   COMRESET, and the next read returns its own sectors.
 - A controller whose ABAR is shorter than a full 32-port register file is
   walked without a fault, and ports past the mapped window are not touched.
@@ -317,5 +317,5 @@ or disk cache lives in this capsule.
 - Documentation check: this README is required by the static gate and must
   describe authority, privacy, current surface, release evidence, and non-goals.
 - Proofs: `(cd userland/ahci_link_proofs && cargo test --release)`.
-- Handbook: [drivers](../../docs/handbook/drivers.md),
-  [storage](../../docs/handbook/storage.md).
+- Handbook: [drivers](../../docs/drivers/README.md),
+  [storage](../../docs/drivers/storage/README.md).

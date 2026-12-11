@@ -34,7 +34,7 @@ const KINDS: u32 = 0x7B;
 const OWN_INBOX: u64 = 0;
 const NOWAIT: u64 = 1;
 /// Frames taken in one pass. A deeper backlog is drained on the next, which
-/// may be a tick away; a held title bar's motions cost one move per pass
+/// may be a tick away; the motions of a held title bar cost one move per pass
 /// (`Held`), so a burst of them is taken whole.
 const BATCH: usize = 128;
 
@@ -70,7 +70,7 @@ pub fn pump(guest: &mut Guest) {
     // The inbox is always drained, so a window manager notice behind input
     // is never left to a full inbox: the keyboard given is said only once.
     let devices = guest.scene.pointer.is_some() || guest.scene.keyboard.is_some();
-    // A window's NØNOS frame is the bridge's own: its title bar and controls
+    // The NØNOS frame of a window is the bridge: its title bar and controls
     // answer the pointer whether or not the client bound a seat.
     let wanted = devices || windowed(guest);
     if wanted && !guest.scene.subscribed {
@@ -84,8 +84,8 @@ pub fn pump(guest: &mut Guest) {
         let n = next(&mut rx, &mut sender);
         match took(n, DELIVERY_LEN_V1) {
             Took::Done => break,
-            // Not input: the desktop shell's focus-self (control.rs), else
-            // the window manager's keyboard notice, if it is one.
+            // Not input: the desktop shell focus-self (control.rs), else
+            // the keyboard notice of the window manager, if it is one.
             Took::Skip => {
                 flush(guest, &mut held);
                 let frame = &rx[..n as usize];
@@ -105,7 +105,7 @@ pub fn pump(guest: &mut Guest) {
             if !wanted {
                 continue;
             }
-            // A dragged window's motion moves the window, not the client,
+            // A the motion of dragged window moves the window, not the client,
             // so it goes whether or not the client is backed up.
             if drag_motion(guest, &event) {
                 held = Some((event, window));
@@ -122,7 +122,7 @@ pub fn pump(guest: &mut Guest) {
     }
 }
 
-/// The next frame: one SERVE_ONE's pump kept aside first (net/serve_one/aside.rs), then
+/// The next frame: the pump of one SERVE_ONE kept aside first (net/serve_one/aside.rs), then
 /// the inbox, which only that pump reads while it serves.
 fn next(rx: &mut [u8], sender: &mut u32) -> i64 {
     if let Some((n, from)) = crate::linux::net::serve_one::take_aside(rx) {

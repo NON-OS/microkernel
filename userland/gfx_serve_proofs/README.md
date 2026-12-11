@@ -9,7 +9,7 @@ release and a share of an unregistered surface.
 Proved: the first SURFACE makes and shares the primary at the shown mode;
 a restarted compositor gets it and frees the primary waiting for RETIRE;
 a full pool is ENOMEM with nothing left behind; MODE_SET makes before it
-breaks, one waiting primary at a time, RETIRE's three answers; sizes
+breaks, one waiting primary at a time, the three answers of RETIRE; sizes
 outside the range or list refused with nothing made; a failing mode set
 keeps the old mode and frees its attempt; FLUSH copies exactly its
 rectangles and refuses stale serials and outside rectangles untouched;

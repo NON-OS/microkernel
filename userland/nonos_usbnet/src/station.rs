@@ -17,7 +17,7 @@
 //! The address the station transmits from: drawn once a run, before the
 //! first bind, and handed to every device bound in it, as the PCI drivers
 //! draw theirs once a boot (capsule_driver_e1000/src/init/station_address.rs);
-//! never the one in the adapter's EEPROM, efuse or descriptors. A factory
+//! never the one in the adapter EEPROM, efuse or descriptors. A factory
 //! address names one piece of silicon to every network it joins. net.core
 //! asks for the address only when its bound port changes and keeps the
 //! first, so a device bound again after a loss must take the same one.
@@ -42,10 +42,10 @@ impl Station {
 }
 
 /// How the device came to take frames sent to the drawn address. None of
-/// these falls back to the device's own address.
+/// these falls back to the address of the device.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Taken {
-    /// Written into the device's address register, or set by its class
+    /// Written into the address register of the device, or set by its class
     /// request, so a device that filters takes frames sent to it.
     Programmed,
     /// The device has no way to take it, or refused it; its packet filter
@@ -56,7 +56,7 @@ pub enum Taken {
     Unconfirmed,
 }
 
-/// A station address from the kernel's CryptoRandom. `None` without
+/// A station address from the CryptoRandom of the kernel. `None` without
 /// entropy, and no device is then bound: the address it carries is not a
 /// fallback.
 pub fn draw() -> Option<Station> {

@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Only a session's owner can close it, so a client that ended without
+ * The owner of Only a session can close it, so a client that ended without
  * closing left each of its sessions here for good: a place in the table, a
  * session key, and up to RX_BYTES_MAX of replies nobody would read. A
  * directory refresh also waits for the table to be empty, so one such
  * session held the directory at its age until a reboot. These are closed
- * as their owner's own close would have closed them.
+ * as the close of their owner would have closed them.
  */
 
 use super::types::Table;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The device's side of the DMA grants: `len` bytes at a device address,
+//! The device side of the DMA grants: `len` bytes at a device address,
 //! inside one live grant, while bus mastering is on. With it off the
 //! access never leaves the device and is counted as blocked. Inside no
 //! live grant it is a violation, counted and noted: the frame-after-free
@@ -44,7 +44,7 @@ fn reach(iova: u64, len: usize) -> Option<*mut u8> {
 /// What the device reads from memory, `None` when it cannot reach it.
 pub fn dma_read(iova: u64, len: usize) -> Option<Vec<u8>> {
     let p = reach(iova, len)?;
-    // SAFETY: `reach` found `len` bytes from `p` inside a live grant's
+    // SAFETY: `reach` found `len` bytes from `p` inside a live grant
     // leaked allocation, which is never freed.
     Some(unsafe { std::slice::from_raw_parts(p, len) }.to_vec())
 }

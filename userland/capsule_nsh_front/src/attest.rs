@@ -17,7 +17,7 @@
 //! The bridge the server attests through. `nsh_server` asks for a document
 //! over a per-handshake challenge; this capsule holds Network, so the kernel
 //! refuses to quote to it. The ask is relayed to nsh.attest, which holds
-//! AttestRead and no Network, and returns the machine's real NONOSATT v5
+//! AttestRead and no Network, and returns the machine real NONOSATT v5
 //! document, bound to that very challenge. Nothing here invents or reshapes
 //! attestation: it is a transport to the one capsule allowed to produce it.
 
@@ -29,7 +29,7 @@ use nsh_server::{AttestFault, Attestation};
 
 use crate::relay_said::{line, op_name, Fault};
 
-/// The kernel's 1 MiB IPC message limit, the most a single relay may carry.
+/// The 1 MiB IPC message limit of the kernel, the most a single relay may carry.
 const RESP_CAP: usize = 1 << 20;
 /// The refusal the kernel returns for a document it will not produce.
 const REFUSED: i64 = -1;

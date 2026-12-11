@@ -11,16 +11,16 @@ for Memory Space and, only once a MAC a warm reboot left on is powered off,
 Bus Master; `MkDmaMap` for coherent grants below 4 GiB (the rings and their
 slots). No `MkIrqBind`: every ring is polled. Requests arrive with
 `MkIpcRecvFrom` on the service endpoint and are answered with `MkIpcReply`;
-`MkServiceLookup` names net.core's owner for the link gate.
+`MkServiceLookup` names net.core owner for the link gate.
 
 ## Interface contract
 
 `driver.rtl8852be0` on port 4268, reply port 4269. It answers the Wi-Fi
 control family (status, scan, connect, disconnect, link, radio) that
-`nonos_wifi_client` sends, and net.core's link protocol, both through the
-shared `SoftStation` (`src/serve.rs`). The status reply's first byte is the
+`nonos_wifi_client` sends, and the link protocol of net.core, both through the
+shared `SoftStation` (`src/serve.rs`). The first byte of the status reply is the
 bring-up stage (`src/stage.rs`), the numbers `nonos_wifi_client::DriverStage`
-reads, and its five diagnostic words are the radio's (`src/radio/link.rs`,
+reads, and its five diagnostic words are the radio (`src/radio/link.rs`,
 `words`).
 
 ## Authority
@@ -33,20 +33,20 @@ call. No Irq, no FileSystem, no Network.
 ## Privacy and persistence
 
 The station address is drawn at each start, locally administered and
-unicast; the efuse's address is never read out of the map. No line the
+unicast; the address of the efuse is never read out of the map. No line the
 capsule prints carries an address, an SSID or a BSSID, and every line is
 written whole (held by `rtl8852_proofs`' `privacy_tests`). Nothing is
 written anywhere: the passphrase arrives with each connect request and
-stays in the shared station's memory.
+stays in the memory of the shared station.
 
 ## Current implemented surface
 
 Bring-up to a station interface; channel switching on 2.4 GHz (1-14) and
 5 GHz (36-177) at 20 MHz; scanning, WPA2 and WPA3 joins and data with
 CCMP-128 in the chip on keys the shared station installs (software CCMP
-if the chip never takes the join's pairwise key; all proven on the host);
-management frames at a fixed basic rate, data with the firmware's rate
-adaptation over the AP's legacy rates.
+if the chip never takes the pairwise key of the join; all proven on the host);
+management frames at a fixed basic rate, data with the firmware rate
+adaptation over the legacy rates of the AP.
 
 ## Wire format
 
@@ -59,7 +59,7 @@ release reports come back on RPQ.
 
 ## State ownership
 
-The capsule owns its claim, its grants and the chip's state; the shared
+The capsule owns its claim, its grants and the state of the chip; the shared
 station owns the scan list, the session and the keys; net.core owns the
 interface above the link.
 
@@ -67,5 +67,5 @@ interface above the link.
 
 A frame slot is reused only after its release report. A ring index past
 the ring, or a register reading all ones, is never believed. Every wait
-ends after rtw89's own timeout. 6 GHz is never tuned. Power save is never
+ends after the timeout of rtw89. 6 GHz is never tuned. Power save is never
 asked of the firmware.

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel calls the demo's apps make, answered from one fixed machine
+//! The kernel calls the apps of the demo make, answered from one fixed machine
 //! (`machine`) whose display mode and driver a test sets, so every screen is
-//! drawn with values as long as a real boot's. The libc files that make no
+//! drawn with values as long as those of a real boot. The libc files that make no
 //! call (the procstat header, the worker handoff, the deadline) are mounted
 //! as they are.
 

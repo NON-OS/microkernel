@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Waiting for Tor before an install downloads: up to three
-//! minutes for a circuit, each step said once (the fetcher's own rule,
+//! minutes for a circuit, each step said once (the rule of the fetcher,
 //! `tor_wait`).
 
 use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, mk_uptime_ms};
@@ -49,9 +49,9 @@ pub(super) fn down() -> Option<&'static str> {
 
 const NOT_UP: &str = "Tor did not build a circuit within 3 minutes";
 
-/// `why` is net.anon's own Why, a wire value (availability_rule.rs) never
+/// `why` is the Why of net.anon, a wire value (availability_rule.rs) never
 /// reused, so the numbers are matched directly rather than shared as a type.
-/// The wording matches capsule_model_fetch's own refusal_tor.rs tor_unavailable.
+/// The wording matches the refusal_tor.rs of capsule_model_fetch tor_unavailable.
 fn unavailable(why: u8) -> &'static str {
     match why {
         1 => "Tor is unavailable: this machine has no network",
@@ -65,7 +65,7 @@ fn unavailable(why: u8) -> &'static str {
     }
 }
 
-/* net.anon's port, 0 while it has not registered. */
+/* the port of net.anon, 0 while it has not registered. */
 fn anon_port() -> u32 {
     let (mut port, mut pid) = (0u32, 0u32);
     let name = b"net.anon";

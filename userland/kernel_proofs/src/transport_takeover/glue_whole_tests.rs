@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The takeover's glue pinned whole, comments and whitespace aside:
-//! the rule asked with the holder's own end and CPU in that order, a reused
-//! pid's lock unlocked before its rows go, and a killed caller's round trip
+//! The glue of the takeover pinned whole, comments and whitespace aside:
+//! the rule asked with the end of the holder and CPU in that order, a reused
+//! the lock of pid unlocked before its rows go, and a killed caller round trip
 //! answering a transport failure, not a dead capsule, before it pauses.
 
 const HOLDER: &str = include_str!("../../../../src/services/lifecycle/transport_holder.rs");

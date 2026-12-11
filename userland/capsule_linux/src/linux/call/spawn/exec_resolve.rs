@@ -30,15 +30,15 @@ use super::exec_shebang::parse;
 /// The same ceiling the first image is read under.
 pub const MAX_IMAGE: u32 = crate::linux::program_max::PROGRAM_MAX;
 
-/// Linux's own limit on how deep `#!` may point at another script.
+/// The limit of Linux on how deep `#!` may point at another script.
 const MAX_DEPTH: usize = 4;
 
 pub struct Program {
     pub path: Vec<u8>,
     pub bytes: Vec<u8>,
     pub argv: Vec<Vec<u8>>,
-    /// The file execve named, bound to its policy: a script's, not its
-    /// interpreter's, since the script is what was published.
+    /// The file execve named, bound to its policy: those of a script, not its
+    //those of / interpreter, since the script is what was published.
     pub app: AppIdentity,
 }
 

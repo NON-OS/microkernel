@@ -17,7 +17,7 @@ use crate::tunnel::{
 };
 
 // The envelope an exit reads before it reads any SOCKS5, followed by the
-// request's own bytes.
+// the bytes of the request.
 fn body(out: &[u8]) -> &[u8] {
     assert_eq!(out[0], INTERFACE_VERSION, "interface version leads");
     assert_eq!(out[1], TAG_PROVIDER_DATA, "tagged as data for the provider");

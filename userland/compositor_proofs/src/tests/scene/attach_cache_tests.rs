@@ -71,15 +71,15 @@ fn a_full_cache_of_live_layers_refuses_honestly() {
 /// A window resized takes new buffers and lets its old ones go once the
 /// compositor shows the new. The old buffer that was not on screen was still
 /// mapped here, its frames kept for this process until the cache filled: a
-/// whole buffer held for every resize. One composite's sweep lets such a
+/// whole buffer held for every resize. The sweep of one composite lets such a
 /// mapping go once the kernel no longer has its surface, asks the kernel of
 /// one slot a call, and keeps a mapping still alive or still drawn.
 #[test]
 fn a_mapping_no_layer_uses_is_let_go_once_its_surface_is_gone() {
     let mut cache = AttachCache::new();
     let mut kernel = FakeKernel::default();
-    // A window's two buffers, 1 shown and 2 shown before it, and a new
-    // window's 3.
+    // The two buffers of a window, 1 shown and 2 shown before it, and a new
+    // window 3.
     kernel.live.extend([1, 2, 3]);
     for h in [1, 2, 3] {
         let _ = cache.lookup(h, &[1, 2, 3], &mut kernel);
@@ -98,7 +98,7 @@ fn a_mapping_no_layer_uses_is_let_go_once_its_surface_is_gone() {
     assert_eq!(released, vec![1, 2]);
     assert_eq!(kernel.mapped.iter().copied().collect::<Vec<_>>(), vec![3], "the drawn one kept");
 
-    // A buffer no layer draws from now but still alive (a swapchain's other
+    // A buffer no layer draws from now but still alive (a swapchain other
     // one) is kept, and asked of again only after the others.
     kernel.live.insert(4);
     let _ = cache.lookup(4, &[3, 4], &mut kernel);
@@ -108,7 +108,7 @@ fn a_mapping_no_layer_uses_is_let_go_once_its_surface_is_gone() {
 }
 
 /// Each composite sweeps: the frame that follows a resize lets go of the old
-/// buffer it still mapped, and keeps the layer's own.
+/// buffer it still mapped, and keeps the layer.
 #[test]
 fn a_composite_lets_go_of_a_buffer_its_owner_let_go() {
     use crate::damage::DamageAccumulator;

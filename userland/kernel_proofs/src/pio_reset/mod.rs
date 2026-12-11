@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The i8042 reset commands the PIO broker refuses, from the kernel's own rule.
+ * The i8042 reset commands the PIO broker refuses, from the rule of the kernel.
  */
 
 #[path = "../../../../src/hardware/broker/pio/access/reset_rule.rs"]

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The meter's escrow orders (v1.4.20): the plan and the sealed table's form.
+//! The escrow orders of the meter (v1.4.20): the plan and the form of the sealed table.
 
 #[path = "../host/mod.rs"]
 mod host;

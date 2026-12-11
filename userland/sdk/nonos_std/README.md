@@ -7,7 +7,7 @@ and `core` modules and adds `collections` (on `hashbrown`), `env`, `fs`, `io`,
 
 - `fs` talks to `vfs_pool`, found with `mk_service_lookup`.
 - `io` standard output goes through `mk_debug`, so it needs the Debug capability.
-- `net` follows the system's chosen network, read through `nonos_route_link`
+- `net` follows the chosen network of the system, read through `nonos_route_link`
   for each connection (`src/net/way.rs`). On Direct a stream is a direct
   `net.sockets` socket and a name is looked up with `net.dns`. On Nym it is a
   mixnet socket on `net.sockets`, which takes an address only and refuses a

@@ -20,7 +20,7 @@ use crate::server::tell_compositor::lift;
 use crate::state::Context;
 use crate::window::Visibility;
 
-/// A client focusing its own window. Focus is this table's: it is set here
+/// A client focusing its own window. Focus is that of this table: it is set here
 /// whatever the compositor says. It was set only once the compositor had
 /// answered the focus_set within its 16 ms, and a compositor composing a
 /// whole frame often had not, so a window brought back from the dock was

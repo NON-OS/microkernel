@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Whether a guest may write where a key points, and its path as the guest
-//! names it, for a box's report.
+//! names it, for the report of a box.
 
 use super::root::Key;
 

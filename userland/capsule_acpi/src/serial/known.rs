@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's devices as capsule_acpi looks at them (mode 0, its own
-//! look): each one's PCI function and namespace path, for `bus_key`.
+//! The kernel devices as capsule_acpi looks at them (mode 0, its own
+//! look): each its PCI function and namespace path, for `bus_key`.
 
 use super::bus_key::Known;
 use crate::sys::device_name::device_name;

@@ -1,6 +1,6 @@
 # xhci_proofs
 
-Host-runnable proofs for the xHCI driver's TRB layer, its controller
+Host-runnable proofs for the TRB layer of the xHCI driver, its controller
 bring-up, and its event ring. The real driver source is included through
 `#[path]` and run on the host.
 
@@ -24,7 +24,7 @@ index in `wValue`, the length in `wLength`, an 8-byte transfer length,
 immediate data, and the IN transfer type; the data stage carries the buffer
 address split across the low words, the 17-bit length, and the IN direction;
 the status stage interrupts on completion. The cycle bit, the ring ownership
-handshake, follows the caller's argument in every stage. A Kani harness
+handshake, follows the argument of the caller in every stage. A Kani harness
 proves the data stage faithful for every address, length, and cycle. A
 request OUT carries exactly its wLength bytes after the setup and they go
 out as the client gave them; a body that carries any other count, or an IN
@@ -35,18 +35,18 @@ request that carries bytes, is refused before anything is queued
 
 Header decoding is total, rejects short or mistagged buffers, reads every
 field from its wire offset in little-endian order, and an encoded response
-header decodes back to the request's fields. A Kani harness proves totality
+header decodes back to the fields of the request. A Kani harness proves totality
 and field faithfulness.
 
 ## Event ring
 
 The event ring is the one structure the controller writes and the driver
-reads, so every field of an event TRB is the controller's: the cycle bit,
+reads, so every field of an event TRB is that of the controller: the cycle bit,
 the type, the completion code, the slot and endpoint ids, the residual length
-and the 64-bit pointer. `src/event_ring/` runs the driver's own `EventRing`
+and the 64-bit pointer. `src/event_ring/` runs the `EventRing` of the driver
 and every function that reads it (the interrupt drain, the command and
 transfer completion waits, the interrupt-IN poll, the bulk transfer and
-Enable Slot) over host memory. The shim's `mk_dma_map` hands the driver's
+Enable Slot) over host memory. The shim `mk_dma_map` hands the driver
 `DmaPool` page-aligned host memory at a bus address of its own, above 4 GiB,
 so a driver that gave the controller a virtual address, or dropped the high
 half of a bus address, would fail here.
@@ -55,7 +55,7 @@ The other side is a producer written from xHCI 1.2 section 4.9.4. It finds
 the segment through the ERSTBA and ERSTSZ the driver programmed, posts events
 with its own producer cycle state, flips that state at the end of the
 segment, refuses to write over an event the driver has not handed back
-through ERDP, and fills the rest of the segment's page with TRBs that look
+through ERDP, and fills the rest of the page of the segment with TRBs that look
 valid under either cycle state, so a read past the segment shows.
 
 - Dequeue (`dequeue_tests`, `dequeue_start_tests`): a TRB whose cycle bit
@@ -68,7 +68,7 @@ valid under either cycle state, so a read past the segment shows.
   segment, with DESI zero and EHB written as one, which is how EHB is
   cleared.
 - Matching (the `match_*` files): a command completion naming another
-  command, or a transfer event at the command's address, does not complete
+  command, or a transfer event at the address of the command, does not complete
   the command. An Enable Slot answer of slot 0 is refused, and one past
   MaxSlots is refused by the slot table before anything is indexed. A
   transfer event completes a control, bulk or interrupt-IN transfer only
@@ -84,7 +84,7 @@ valid under either cycle state, so a read past the segment shows.
   each through every wait it reaches.
 - Armed places (`armed_tests`, `parked_tests`, `armed_place/`, the
   `bulk_poll_*` and `isoch_*` files): an interrupt report, the polled bulk
-  IN and an isoch batch's last TD each keep a place for their event, so a
+  IN and an isoch batch last TD each keep a place for their event, so a
   wait that reads it first parks it for them, and with every place taken
   nothing is queued. The polled IN answers at once while nothing came and
   consumes a command completion nobody waits for. An isoch batch is a TD per
@@ -103,7 +103,7 @@ the pointer, slot or endpoint, comparing reserved pointer bits, handing up
 an unclamped residual) and seeing these tests fail.
 
 What these do not show is timing against a live controller, the interrupt
-line, or a part's errata; those need a boot.
+line, or the errata of a part; those need a boot.
 
 ## Run
 

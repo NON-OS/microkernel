@@ -114,7 +114,7 @@ fn final_hop(
 ///
 /// Sent down the identical route, it separates two things that look alike
 /// from here: a packet the network refuses, and a route the network was never
-/// going to answer. Whatever happens to this one is the network's behaviour
+/// going to answer. Whatever happens to this one is the network behaviour
 /// with our code taken out of it.
 pub fn reference_packet(
     route: &[([u8; 32], [u8; 32])],
@@ -219,7 +219,7 @@ pub fn check_surb() -> bool {
 /// Write out the message this capsule would send, fragment by fragment.
 ///
 /// Every layer below this has been checked against the reference in
-/// isolation, and each one passes. What has never been read by Nym's own
+/// isolation, and each one passes. What has never been read by Nym
 /// code is the message itself: the thing the exit actually parses before it
 /// decides whether to answer. Dumping it lets that parser say what is wrong.
 pub fn dump_message(dir: &str) -> bool {
@@ -259,7 +259,7 @@ pub fn dump_message(dir: &str) -> bool {
     true
 }
 
-/// Write out one packet payload, with the recipient's secret alongside it.
+/// Write out one packet payload, with the secret of the recipient alongside it.
 ///
 /// This is the last link nothing has checked: the recipient derives the key
 /// for our fragment by repeating a Diffie-Hellman with the public half we

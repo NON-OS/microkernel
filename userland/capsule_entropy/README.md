@@ -3,11 +3,11 @@
 ## Role
 
 `capsule_entropy` is the userland entropy service: the process that reads the
-CPU's random source on request and returns the bytes over IPC. Its main client
+CPU random source on request and returns the bytes over IPC. Its main client
 is the kernel. The generator behind the `CryptoRandom` syscall
 (`src/security/entropy_capsule/fast.rs`) takes its seed from this capsule and
 reseeds from it after each MiB of output. The capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ```text
 CryptoRandom caller
@@ -53,7 +53,7 @@ of the caller for get stats and healthcheck, and `Admin` for reseed.
 ## Authority
 
 `CAPSULE_REQUIRED_CAPS = 0x18` is the whole authority the capsule asks for: IPC
-for `mk_ipc_recv`/`mk_ipc_send` and Memory for the heap. The aarch64 build's
+for `mk_ipc_recv`/`mk_ipc_send` and Memory for the heap. The aarch64 build
 `crypto_random` call needs no capability. The capsule is the entropy authority, so it does
 not hold `Capability::Entropy`; callers carry that bit and reach the pool over
 IPC. It holds no driver, MMIO, IRQ, DMA, PIO, filesystem, network, admin or
@@ -81,7 +81,7 @@ Bad request sizes and source failure return protocol errors
 to 32 times per word, and reports `EIO` rather than substituting a weaker
 source. The service never fabricates entropy to satisfy a caller. On aarch64 a
 first seed requested through `crypto_random` leads back into the lock the
-kernel's caller holds, so that path is driven by the kernel, not a direct
+the caller of kernel holds, so that path is driven by the kernel, not a direct
 userland reseed.
 
 ## Current implemented surface
@@ -95,7 +95,7 @@ path, no persistent state.
 Every message starts with the `NOEN` magic (`0x4E4F454E`) and protocol version
 1, in a 20-byte header: `u32` magic, `u16` version, `u16` op, `u16` flags,
 `u16` reserved, `u32` request id, `u32` payload length, then the payload. Get
-random's payload is a little-endian `u32` length. The reply uses the same header
+the payload of random is a little-endian `u32` length. The reply uses the same header
 and carries an `i32` status in the first 4 bytes of its payload, then the result
 bytes.
 
@@ -120,9 +120,9 @@ files, no sessions.
 ## Release evidence
 
 The static gate `nonos-ci/run-static-checks.sh` enforces that
-`handle_crypto_random` routes through this capsule's client rather than a kernel
+`handle_crypto_random` routes through the client of this capsule rather than a kernel
 `fill_random` shim, and runs `scripts/check_mirror_caps.py` over the spawn
-mirror's capability word.
+the capability word of the mirror.
 
 ## Release checklist
 

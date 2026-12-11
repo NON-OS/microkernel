@@ -16,7 +16,7 @@
 
 //! The declared call set, enforced before a call is served: a call whose
 //! bucket the policy leaves clear is EPERM, so it lands on the failed side
-//! of the kernel's count and the isolation proof shows the box held.
+//! of the kernel count and the isolation proof shows the box held.
 
 use core::sync::atomic::{AtomicU8, Ordering};
 

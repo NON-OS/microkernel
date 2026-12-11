@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the kernel knows of a Linux personality's guest family, asked by an
+//! What the kernel knows of the guest family of a Linux personality, asked by an
 //! anonymity front deciding its network grant (MkFamilyFact). Only the
 //! processes registered as net.anon and net.socks5 are answered.
 
@@ -26,7 +26,7 @@ const ARGV: u64 = 3;
 
 /// Accepted under a local trailer this machine minted (MkLocalVerify).
 pub const FAMILY_KIND_LOCAL: u8 = 1;
-/// Accepted under a publisher's chain (MkCapsuleVerify).
+/// Accepted under the chain of a publisher (MkCapsuleVerify).
 pub const FAMILY_KIND_PUBLISHER: u8 = 2;
 
 /// Whether the live family `pid` supervises recorded `measurement` under one
@@ -42,7 +42,7 @@ pub fn mk_family_generation(pid: u32) -> i64 {
     call_raw(N_MK_FAMILY_FACT, [pid as u64, GENERATION, 0, 0, 0, 0])
 }
 
-/// `pid`'s argv as the kernel set it, NUL-separated, into `out`: its whole
+/// `pid` argv as the kernel set it, NUL-separated, into `out`: its whole
 /// length, or a negative errno.
 pub fn mk_family_argv(pid: u32, out: &mut [u8]) -> i64 {
     call_raw(N_MK_FAMILY_FACT, [pid as u64, ARGV, out.as_mut_ptr() as u64, out.len() as u64, 0, 0])

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* openat2's entry. */
+/* the entry of the openat2. */
 
 use crate::linux::abi::errno;
 use crate::linux::guest::Guest;

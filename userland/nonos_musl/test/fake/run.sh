@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The C library's file, socket and start code against lying fake services,
+# The file of the C library, socket and start code against lying fake services,
 # on this host, under AddressSanitizer and UndefinedBehaviorSanitizer.
 # Every test must pass on the code as it is, and each must fail once the fix
 # it covers is taken back out (reverts.py): a test that passes either way
@@ -20,7 +20,7 @@ CF=(-DVFS_MAX_FILE=1048576UL -g -O1 -fsanitize=address,undefined -fno-sanitize-r
     -include "$here/shim.h" -I"$here/include" -I"$here" -Werror)
 # -ftrivial-auto-var-init=pattern fills every local that is read before it is
 # set with a non-zero pattern, so such a read shows as a wrong answer every
-# time instead of whatever the stack held (sock_get's error, for one).
+# time instead of whatever the stack held (the error of sock_get, for one).
 
 build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/timer.c" "$here/fake.c" \

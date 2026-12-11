@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The compositor's `state` as it ships: the attach cache, damage, the
+//! The compositor `state` as it ships: the attach cache, damage, the
 //! scene and the steps that change it, the indicators and the trusted band.
-//! Each file's `super::` resolves to its neighbours here, as in-tree.
+//! Each file `super::` resolves to its neighbours here, as in-tree.
 
 #[path = "../../../compositor/src/state/answer_rule.rs"]
 pub mod answer_rule;

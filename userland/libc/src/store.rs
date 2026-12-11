@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The package store's sectors, on the disk the kernel keeps NONOS on.
+//! The sectors of the package store, on the disk the kernel keeps NONOS on.
 
 use crate::syscall::{
     call_raw, N_MK_DATA_HANDOVER, N_MK_KEEPING, N_MK_STORE_READ, N_MK_STORE_WRITE,
@@ -44,8 +44,8 @@ pub fn mk_keeping() -> bool {
     call_raw(N_MK_KEEPING, [0; 6]) == 1
 }
 
-/// Prepare this disk's data volume for an update: its key sealed once more,
-/// for one boot, so the next release's bootloader opens it. Needs StoreWrite
+/// Prepare the data volume of this disk for an update: its key sealed once more,
+/// for one boot, so the bootloader of the next release opens it. Needs StoreWrite
 /// and FileSystem. 0 once written; ENOTSUP this boot keeps nothing, EAGAIN
 /// not open yet, EALREADY a passphrase keys it, ENOENT made for one kernel,
 /// EACCES this boot not approved, EIO the disk did not take it.

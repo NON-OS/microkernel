@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiLpit: LPIT's low-power idle states, one field at a time, and
-//! each one's residency counter now (`src/syscall/microkernel/acpi/lpit.rs`).
+//! MkAcpiLpit: LPIT low-power idle states, one field at a time, and
+//! the residency counter of each one now (`src/syscall/microkernel/acpi/lpit.rs`).
 
 use super::acpi::{ok, tag4, Errno};
 use nonos_libc::mk_syscall_raw;

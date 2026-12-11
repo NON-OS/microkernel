@@ -13,4 +13,4 @@ every input. `server.rs` gives the included files the
 module tree they expect.
 
 Run: `cargo test` in this directory. The clipboard is described in
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+[System apps and services](../../docs/using/apps.md).

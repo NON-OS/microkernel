@@ -1,5 +1,5 @@
 //! Reply reassembly and the message layer above it, pulled in by path. The
-//! opener needs the capsule's key store around it, so only what stands alone
+//! opener needs the key store of the capsule around it, so only what stands alone
 //! is taken here.
 
 #[path = "../../../src/reply/assembly.rs"]

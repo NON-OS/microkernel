@@ -82,7 +82,7 @@ fn attempt(pid: u32, mut url: DlUrl, part: &str) -> Result<String, &'static str>
         let _ = vfs::mkdir(pid, dir.as_bytes());
     }
     let mut file = VfsWriter::reopen(pid, part.as_bytes()).map_err(|_| NO_ROOM)?;
-    // What came before, for the audio check, which reads the file's start.
+    // What came before, for the audio check, which reads the start of the file.
     let mut lead: Vec<u8> = Vec::new();
     if file.written() > 0 {
         let mut s = VfsStream::open(pid, part.as_bytes()).map_err(|_| NO_ROOM)?;
@@ -219,7 +219,7 @@ fn fetch(
     }
 }
 
-/// Write `body`, held to the limits, and check the file's first bytes as
+/// Write `body`, held to the limits, and check the first bytes of the file as
 /// soon as there are enough to tell: a web page is refused at its first
 /// kilobytes, not after the whole of it has come.
 fn keep(file: &mut VfsWriter, lead: &mut Vec<u8>, body: &[u8]) -> Option<Step> {

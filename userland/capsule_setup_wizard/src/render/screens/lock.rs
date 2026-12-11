@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The lock screen's passphrase: typed, then typed again, shown as stars.
+ * The passphrase of the lock screen: typed, then typed again, shown as stars.
  * Not asked when installing: the installed system asks on its first start.
  */
 

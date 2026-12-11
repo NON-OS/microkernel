@@ -25,14 +25,14 @@ const VERSION: u32 = 1;
 const DEPTH: u8 = 8;
 const PATH_MAGIC: &[u8; 8] = b"NZKPATH1";
 
-/// One slot; `kind` is the circuit's: 3 the bootloader, 0 the kernel.
+/// One slot; `kind` is the circuit: 3 the bootloader, 0 the kernel.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct BootSlot {
     pub kind: u8,
     pub epoch: u64,
     pub measurement: [u8; 32],
-    /// The context digest, the circuit's `Slot::digest`, and the root its
-    /// path folds to, the statement's boot or kernel root.
+    /// The context digest, the circuit `Slot::digest`, and the root its
+    /// path folds to, the statement boot or kernel root.
     pub digest: [u8; 32],
     pub root: [u8; 32],
     pub path: [u8; PATH_LEN],

@@ -20,7 +20,7 @@ use nonos_libc::mk_ipc_call_timeout;
 
 const CALL_TIMEOUT_MS: u64 = 1000;
 
-/// The reply's length, or none when the driver did not answer.
+/// The reply length, or none when the driver did not answer.
 pub(super) fn call(port: u32, tx: &[u8], rx: &mut [u8]) -> Option<usize> {
     let got = mk_ipc_call_timeout(
         port as u64,

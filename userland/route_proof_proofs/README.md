@@ -2,7 +2,7 @@
 
 Host proofs for `nonos_route_proof`: the route report wire, who may post one,
 and the verdicts drawn from it. The real source is included by `#[path]`, with
-the attest service's own protocol decoder (`capsule_attest/src/protocol`).
+the protocol decoder of the attest service (`capsule_attest/src/protocol`).
 
 - `report_tests`: the 40 byte report encodes and decodes exactly, and a short,
   long or wrong-version one is refused.
@@ -10,8 +10,8 @@ the attest service's own protocol decoder (`capsule_attest/src/protocol`).
   build from their own facts.
 - `board_tests`: only `net.nym` about Nym and `net.anon` about Tor, each
   holding Network, may post; a refused post changes nothing; ages are on the
-  board's clock.
-- `frame_tests`: the post and the question decode with the attest service's
+  the clock of the board.
+- `frame_tests`: the post and the question decode with the attest service
   decoder, so the two cannot drift apart.
 - `verdict_tests`: anonymous only from a fresh report of a route that is up,
   over a quorum-signed and valid directory with every hop authenticated;

@@ -13,9 +13,9 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Where the switcher's strip and its cells sit: one row, centred a little
+//! Where the switcher strip and its cells sit: one row, centred a little
 //! above the middle of the screen, as many cells as the width holds, the
-//! row's window following the run past the last that fits.
+//! the window of the row following the run past the last that fits.
 
 use crate::render::layout::Rect;
 use crate::render::ui_font::px;
@@ -24,7 +24,7 @@ use crate::render::ui_font::px;
 pub const CELL_W: u32 = 120;
 pub const CELL_H: u32 = 116;
 pub const TILE: u32 = 64;
-/// The panel's edge around the cells.
+/// The edge of the panel around the cells.
 pub const PAD: u32 = 16;
 
 /// How many cells show of `n` on a screen `w` wide.
@@ -33,7 +33,7 @@ pub fn fits(w: u32, n: usize) -> usize {
     n.min(room.max(1) as usize)
 }
 
-/// The first window shown, keeping the run's window `at` in the row: the
+/// The first window shown, keeping the window of the run `at` in the row: the
 /// row starts at the first window until the run passes its last cell.
 pub fn first(at: usize, shown: usize) -> usize {
     at.saturating_sub(shown.saturating_sub(1))
@@ -46,7 +46,7 @@ pub fn panel(w: u32, h: u32, shown: usize) -> Rect {
     Rect { x: w.saturating_sub(pw) / 2, y, w: pw, h: ph }
 }
 
-/// The `i`th cell shown (0 is the row's first).
+/// The `i`th cell shown (0 is the row first).
 pub fn cell(p: Rect, i: usize) -> Rect {
     let x = p.x + px(PAD + i as u32 * CELL_W);
     Rect { x, y: p.y + px(PAD), w: px(CELL_W), h: px(CELL_H) }

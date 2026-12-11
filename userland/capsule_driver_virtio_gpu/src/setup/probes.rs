@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The best-effort probes after the scanouts: the panel's EDID, then the
+//! The best-effort probes after the scanouts: the EDID of the panel, then the
 //! 3D path. A host without EDID or a GL backend still gets the full 2D
 //! scanout path, and the boot log records which one this is. A command
 //! either probe sends may stall, which resets the device: the
@@ -38,7 +38,7 @@ const RESTARTED: &[u8] = b"[GPU] probe stalled; device reset, control queue rest
 
 pub struct Probed {
     pub queue: ControlQueue,
-    /// The monitor's EDID for output 0, or an empty panel.
+    /// The monitor EDID for output 0, or an empty panel.
     pub panel: Panel,
     /// Whether a probe stalled and the device was reset and restarted.
     pub restarted: bool,
@@ -62,7 +62,7 @@ pub fn run(
     Ok(Probed { queue, panel, restarted })
 }
 
-/// The queue as it is, or restarted if a probe's command stalled on it.
+/// The queue as it is, or restarted if the command of a probe stalled on it.
 fn in_service(
     q: ControlQueue,
     features: u64,

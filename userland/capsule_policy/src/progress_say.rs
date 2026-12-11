@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! A job's progress, said on serial: its first late ask, and its finish.
+//! The progress of a job, said on serial: its first late ask, and its finish.
 
 use nonos_libc::mk_debug;
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* RESOLVE_IN_ROOT's walk and the magic links it never follows. */
+/* RESOLVE_IN_ROOT walk and the magic links it never follows. */
 
 use crate::linux::abi::errno;
 

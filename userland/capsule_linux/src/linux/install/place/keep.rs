@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A package that landed whole, kept: its record, and its program's when it
+//! A package that landed whole, kept: its record, and its program when it
 //! is the one asked for. Either refused takes all of it back out (`all.rs`).
 
 use nonos_libc::mk_debug;
@@ -32,7 +32,7 @@ pub(super) fn keep(
 ) -> Result<usize, Why> {
     /*
      * Installed means it can be started and taken out again: a package
-     * whose record, or whose program's record, the store would not keep is
+     * whose record, or the record of whose program, the store would not keep is
      * taken back out and fails as `Partial`, like a file that would not go
      * in, rather than reading as installed and then as never installed.
      */

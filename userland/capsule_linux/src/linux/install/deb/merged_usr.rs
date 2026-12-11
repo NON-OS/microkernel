@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The merged-/usr layout every Debian system has. /lib64, /lib, /bin and
-//! /sbin are links into /usr, and a program's interpreter is named through
+//! /sbin are links into /usr, and the interpreter of a program is named through
 //! one (jq asks for /lib64/ld-linux-x86-64.so.2, which libc6 ships under
 //! /usr). base-files lays these links down on a real system, and it is in no
-//! program's dependency closure, so an install lays them down itself: whole
+//! the dependency closure of the program, so an install lays them down itself: whole
 //! where the image and the built-in BusyBox have nothing beneath, else by
 //! name for each program a package places (member/merged.rs).
 

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What Music reads from an MP3's tags: title, artist, album, album artist,
+//! What Music reads from the tags of an MP3: title, artist, album, album artist,
 //! track and year, and where the cover picture sits in the bytes it was given.
 //!
-//! The library used to show a file's own name as its artist, because nothing
+//! The library used to show the name of a file as its artist, because nothing
 //! here could read a tag. This tree is that reader. It is pure: it takes the
 //! bytes the caller already holds (the first part of the file, and its last
 //! 128 bytes) and never touches the filesystem, so the host proofs run the very
@@ -40,7 +40,7 @@ mod picture;
 mod text;
 
 /// The fields Music shows for a track. Each one is `None` when no tag named
-/// it, so the caller can fall back to the file's name rather than show an
+/// it, so the caller can fall back to the name of the file rather than show an
 /// empty line.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Tags {
@@ -53,7 +53,7 @@ pub struct Tags {
     pub cover: Option<Cover>,
 }
 
-/// Where the cover picture's bytes lie inside the `head` slice handed to
+/// Where the bytes of the cover picture lie inside the `head` slice handed to
 /// [`read_tags`]: `head[at..at + len]`. An offset rather than a copy, since a
 /// cover is often a few hundred KiB and most tracks in a scan never have
 /// their cover drawn.
@@ -64,7 +64,7 @@ pub struct Cover {
     pub len: usize,
 }
 
-/// The picture's format, so the caller picks a decoder without sniffing.
+/// The format of the picture, so the caller picks a decoder without sniffing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CoverKind {
     Jpeg,

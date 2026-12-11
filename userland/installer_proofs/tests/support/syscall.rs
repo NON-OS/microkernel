@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host stand-in for libc's syscall bridge, under the real capsule_load.rs.
+//! Host stand-in for the syscall bridge of libc, under the real capsule_load.rs.
 //
-// Replaces libc's syscall/bridge/call_raw.rs (the SYSCALL trampoline), with
+// Replaces libc syscall/bridge/call_raw.rs (the SYSCALL trampoline), with
 // N_MK_CAPSULE_LOAD copied from numbers/core.rs over the real tag4. call_raw
 // records the request it is pointed at and a copy of each blob it names
-// (load_by_name frees its blobs on return), and answers with a test's rc.
+// (load_by_name frees its blobs on return), and answers with the rc of a test.
 
 #[path = "../../../libc/src/syscall/numbers/tag.rs"]
 pub mod tag;

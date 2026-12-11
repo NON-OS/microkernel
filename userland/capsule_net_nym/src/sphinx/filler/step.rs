@@ -17,7 +17,7 @@
 use super::FILLER_STEP_SIZE_INCREASE;
 use alloc::vec::Vec;
 
-/// Grow the accumulator by one slot and fold in the tail of this hop's
+/// Grow the accumulator by one slot and fold in the tail of this hop
 /// keystream. Taking the tail, not the head, is what makes the filler a mix
 /// unwraps into exactly the padding the sender accounted for.
 pub(super) fn filler_step(mut acc: Vec<u8>, i: usize, prng: &[u8]) -> Option<Vec<u8>> {

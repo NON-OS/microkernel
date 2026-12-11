@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The compositor's layer rule: straight (not premultiplied) alpha, the
+//! The layer rule of the compositor: straight (not premultiplied) alpha, the
 //! result always opaque. An opaque source pixel is copied, a clear one
 //! leaves the destination as it was, any other is mixed
 //! `(x + 1 + (x >> 8)) >> 8` with `x = s * a + d * (255 - a)` per colour.

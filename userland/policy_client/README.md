@@ -1,7 +1,7 @@
 # nonos_policy_client
 
 `nonos_policy_client` reads the system policy store, `capsule_policy`. A
-capsule that applies a setting needs the store's port, one request and reply,
+capsule that applies a setting needs the port of the store, one request and reply,
 and confidence that the reply answers the question it asked; this crate is
 those three, written once. It is `no_std` and uses two syscalls,
 `MkServiceLookup` and `MkIpcCallTimeout`, through the libc with its default
@@ -10,7 +10,7 @@ links with one panic handler.
 
 ## What it offers
 
-- `lookup()`: the store's port, or `None` while `policy` has not registered.
+- `lookup()`: the store port, or `None` while `policy` has not registered.
 - `get_bool`, `get_u8`, `get_i8`, `get_str`: one `OP_GET` for a `Field`, or
   `None` when the store did not answer, refused, or answered with the wrong
   kind.
@@ -41,4 +41,4 @@ wizard, About, the browser and `nonos_wifi_client` read their own fields.
 
 A library adds no capability of its own. The capsule using it needs IPC.
 
-See [the SOCKS5 bridge and network routes](../../docs/handbook/network/socks5-and-routes.md).
+See [the SOCKS5 bridge and network routes](../../docs/using/privacy-network.md).

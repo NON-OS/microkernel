@@ -30,7 +30,7 @@ pub fn generation() -> u32 {
 
 pub fn store(state: NetState) {
     super::orphans::forget_all();
-    // Every client's connections and ports name sockets in the old set too.
+    // Every client connections and ports name sockets in the old set too.
     // Their next call is told the socket is gone, which it is.
     crate::handles::forget_all();
     crate::listeners::forget_all();

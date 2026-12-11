@@ -35,13 +35,13 @@ use crate::linux::net::route::is_local;
 /// rather than truncated into a half-parsed index.
 pub(super) const MAX_BODY: usize = 160 << 20;
 
-/// A GET to Alpine's mirror.
+/// A GET to the mirror of Alpine.
 pub fn get(path: &str) -> Option<Vec<u8>> {
     let (at, port, host) = mirror();
     get_as(at, port, host, path)
 }
 
-/// A GET to `at`, a mirror's name or a dotted IPv4 address, with `host` as
+/// A GET to `at`, a mirror name or a dotted IPv4 address, with `host` as
 /// the Host line.
 pub fn get_as(at: &str, port: u16, host: &str, path: &str) -> Option<Vec<u8>> {
     let req = request(path, host);

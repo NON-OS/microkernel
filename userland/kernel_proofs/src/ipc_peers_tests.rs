@@ -16,7 +16,7 @@
 
 //! The IPC peer list, run as the kernel runs it: a capsule held to a list
 //! reaches its peers and nothing else, and a capsule off the list is left
-//! as it was. Deleting the prover's row makes `prover_reaches_only_core` fail.
+//! as it was. Deleting the row of the prover makes `prover_reaches_only_core` fail.
 
 #[path = "../../../src/services/registry/peers.rs"]
 mod peers;

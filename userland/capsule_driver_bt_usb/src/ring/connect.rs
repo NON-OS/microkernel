@@ -18,7 +18,7 @@
 //! lets only the pid holding driver.bt_usb0 keep its records (lead unit
 //! L33), and this capsule has no other thread. That pid is read from the
 //! name itself, which needs no CoreExec as getpid would; were the name
-//! another's, the kernel's stamp would differ and the keyring refuse.
+//! those of another, the stamp of the kernel would differ and the keyring refuse.
 
 use super::ipc::Ipc;
 use super::keyring::Keyring;
@@ -34,7 +34,7 @@ pub fn connect() -> Option<Keyring<Ipc>> {
     Some(Keyring::new(Ipc { port, seq: 0 }, pid))
 }
 
-/// A service's port and the pid that holds its name.
+/// A service port and the pid that holds its name.
 fn lookup(name: &[u8]) -> Option<(u32, u32)> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);

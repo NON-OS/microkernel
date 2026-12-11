@@ -16,7 +16,7 @@
 
 //! What a report descriptor says about the reports this driver reads: the
 //! first keyboard, media key and pointer collection it declares. Field
-//! positions are in bits from the start of a report's body, after its
+//! positions are in bits from the start of the body of a report, after its
 //! report ID byte when the interface uses report IDs.
 
 use super::keys::Keys;

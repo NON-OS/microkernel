@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Any script a page could carry, run with the browser's C DOM bindings
+//! Any script a page could carry, run with the browser C DOM bindings
 //! (vendor/dom_*.inc, 2,426 lines) installed over a real tree: elements,
 //! text, attributes and styles a script can create, move, clone, query and
 //! remove. The bindings trust nothing the host or the script hands them;
-//! the host here answers as the browser's does, with -1 for no node and
+//! the host here answers as the browser does, with -1 for no node and
 //! node ids that may be stale. Same heap, stack and budget as js_eval.
 
 #![no_main]

@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The touchpad's line as driver.gpio0 reports it: gpio0 owns the GPIO
-//! controller and armed the pin with the firmware's trigger and polarity;
+//! The line of the touchpad as driver.gpio0 reports it: gpio0 owns the GPIO
+//! controller and armed the pin with the firmware trigger and polarity;
 //! this driver drains the events of its own device and says whether the
 //! line rang since the last look. gpio0 is looked for again at most once a
 //! second while absent, and any refusal leaves the HID driver on its timer.

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The frames around the login that the real client never sends, and the
-//! host's answer to an admitted login: `AUTH_OK` names what the session
+//! the answer of host to an admitted login: `AUTH_OK` names what the session
 //! capsule was given, never more than the grant, and a host that cannot
 //! start the session says `BUSY`.
 

@@ -25,7 +25,7 @@
 
 use super::types::Store;
 
-/// the project the kernel's own requests carry.
+/// the project the requests of the kernel carry.
 const KERNEL: u32 = 0;
 
 impl Store {
@@ -35,7 +35,7 @@ impl Store {
     }
 
     /// Close every handle whose owner `alive` says has ended, and say how
-    /// many were closed. A handle that could write gives its file's room
+    /// many were closed. A handle that could write gives its file room
     /// past its length back, as its own close would (budget.rs trim), so a
     /// writer that crashed mid-file does not hold that room for good.
     pub fn close_ended(&mut self, alive: impl Fn(u32) -> bool) -> usize {
@@ -55,7 +55,7 @@ impl Store {
 }
 
 /*
- * The Linux personality keeps each run's files under /linux-private/<id>,
+ * The Linux personality keeps each run files under /linux-private/<id>,
  * which only that run sees, and removes them when the run ends. It aborts on
  * a panic, so a run that crashed left them for good, up to its quota each
  * time. The entries under /linux-private/ of an owner that no longer runs

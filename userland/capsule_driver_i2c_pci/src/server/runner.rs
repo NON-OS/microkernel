@@ -27,7 +27,7 @@ pub fn run(driver: Driver) -> ! {
         if sender_pid != 0 {
             answer(&driver, sender_pid, msg, &mut tx);
         }
-        // The request goes once it is handled, a transfer's write bytes
+        // The request goes once it is handled, a transfer write bytes
         // with it; respond::send wipes each reply.
         wipe(msg);
     }

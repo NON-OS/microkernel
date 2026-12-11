@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The browser toolbar's navigation marks: whole masks inked inside a clear
+//! The navigation marks of the browser toolbar: whole masks inked inside a clear
 //! border, copying no other icon, arrows leaning as named, the star filled.
 
 use nonos_toolkit::icons::{mask, IconId};

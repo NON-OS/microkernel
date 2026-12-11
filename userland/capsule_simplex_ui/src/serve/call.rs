@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One SERVE_ONE frame to the core's endpoint and its answer, in the SERVE_ONE wire
+//! One SERVE_ONE frame to the endpoint of the core and its answer, in the SERVE_ONE wire
 //! (nonos_serve_wire, the SERVE_ONE design).
 
 use alloc::vec;
@@ -27,10 +27,10 @@ use super::pipe::ServePipe;
 /// How long any frame waits for its answer. A read asks for no wait of its
 /// own, so this bounds every call the window makes.
 pub(super) const CALL_WAIT_MS: u64 = 2000;
-/// How often a write is offered again while the core's queue is full.
+/// How often a write is offered again while the queue of the core is full.
 pub(super) const FULL_TRIES: u32 = 200;
 
-/// The answer's status, and its body.
+/// The answer status, and its body.
 pub(super) struct Answer {
     pub status: u8,
     pub conn: u16,

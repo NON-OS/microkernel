@@ -17,7 +17,7 @@
 //! The ULP exit the driver does itself when no ME firmware is running, from
 //! Linux e1000_disable_ulp_lpt_lp: power-cycle the PHY, take it out of forced
 //! SMBus mode (forcing the MAC into SMBus first if the PHY only answers
-//! there), re-enable K1, clear and restart the PHY's ULP configuration, and
+//! there), re-enable K1, clear and restart the ULP configuration of the PHY, and
 //! let SMBus go on PERST#. The caller holds the software flag.
 
 use crate::constants::ctrl::CTRL_EXT_FORCE_SMBUS;

@@ -1,11 +1,11 @@
 # browser_http_proofs
 
-Host test crate for the browser's HTTP response path. It compiles modules of
+Host test crate for the HTTP response path of the browser. It compiles modules of
 `userland/capsule_browser` through `#[path]`, at the paths the capsule gives
 them, and runs them against known answers and recorded responses, with no
 boot and no network. Its one dependency is `nonos_inflate` (`Cargo.toml`). The
 browser itself is described in
-[docs/handbook/apps/browser.md](../../docs/handbook/apps/browser.md).
+[docs/using/browser.md](../../docs/using/browser.md).
 
 ## What is under test
 

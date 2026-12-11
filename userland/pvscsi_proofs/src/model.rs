@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A PVSCSI adapter as QEMU's pvscsi answers the driver (hw/scsi/
+//! A PVSCSI adapter as the pvscsi of QEMU answers the driver (hw/scsi/
 //! vmw_pvscsi.c): commands with their data words, SETUP_RINGS writing the
 //! ring sizes into the rings state, and each doorbell walking the request
-//! ring from the adapter's consumer to the driver's producer, answering
-//! each request on the completion ring from `nonos_scsi`'s simulated units.
+//! ring from the consumer of the adapter to the producer of the driver, answering
+//! each request on the completion ring from `nonos_scsi` simulated units.
 
 #[path = "../../nonos_scsi/src/sim.rs"]
 pub mod sim;
@@ -56,7 +56,7 @@ pub struct State {
     pub intr_mask: u32,
     /// Every command written, in order.
     pub commands: Vec<u32>,
-    /// SETUP_RINGS's words, as last received.
+    /// SETUP_RINGS words, as last received.
     pub setup: Vec<u32>,
     pub state_at: Option<u64>,
     pub req_at: u64,
@@ -191,7 +191,7 @@ impl State {
         }
     }
 
-    /// The host status, the bytes moved and the target's answer.
+    /// The host status, the bytes moved and the answer of the target.
     fn serve(&mut self, s: &Seen) -> (u16, u64, Answer) {
         let none = Answer { status: 0, sense: vec![], data: vec![] };
         if let Some(h) = self.host.take() {

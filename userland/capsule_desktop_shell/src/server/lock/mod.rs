@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lock screen in the shell's trusted band. Locking covers every output
+//! The lock screen in the trusted band of the shell. Locking covers every output
 //! with the chrome, opaque, above every window and popup, and tells the
 //! router, which then sends the shell every event and draws the pointer only
 //! over the field. The passphrase goes to the keyring, which checks it and
@@ -53,7 +53,7 @@ pub fn lock_now(ctx: &mut Context) {
     cover(ctx);
 }
 
-/// The router's auto-lock time passed: lock when a passphrase is set, and
+/// The router auto-lock time passed: lock when a passphrase is set, and
 /// say nothing when none is (the person is away).
 pub fn lock_idle(ctx: &mut Context) {
     if ctx.lock.offered() && !ctx.lock.screen.covers() {

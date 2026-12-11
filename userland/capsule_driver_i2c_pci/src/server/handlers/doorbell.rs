@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The touchpad's "fresh report" doorbell: reply whether the pad's interrupt
+//! The touchpad "fresh report" doorbell: reply whether the pad interrupt
 //! line rang since the last look. An i2c-HID device holds its line asserted
 //! while an input report waits (HID over I2C v1.0 section 7.4, as recalled,
 //! unverified), and driver.gpio0, which owns the GPIO controller, reports it
@@ -22,7 +22,7 @@
 //! register when it rang. `present` is zero when the firmware declared no
 //! line or gpio0 does not answer for this device, and the HID driver then
 //! reads on its timer. It is zero too once the bound pad is out of reach:
-//! the line is the bound declaration's, and when the client has found
+//! the line is that of the bound declaration, and when the client has found
 //! another pad (transaction/types/narrow.rs) it belongs to a pad the client
 //! does not read, so it must never gate those reads.
 

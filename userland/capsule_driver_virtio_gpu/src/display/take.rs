@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Bring-up's takeover: every scanout the host enabled, up to the
-//! wire's outputs, gets a surface at the size the host asked for, zeroed
+//! Bring-up takeover: every scanout the host enabled, up to the
+//! the outputs of wire, gets a surface at the size the host asked for, zeroed
 //! and sent to the host whole, then set on its scanout and flushed. A
 //! scanout whose surface cannot be made is left as the host has it.
 
@@ -39,7 +39,7 @@ pub fn take(
 ) -> Result<Gpu, &'static str> {
     let heads = [const { None }; MAX_OUTPUTS];
     let (limbo, health, outputs) = (Vec::new(), Health::Live, 0);
-    // The cursor plane is bring-up's to add, once it knows its queue held.
+    // The cursor plane is bring-up to add, once it knows its queue held.
     let (generation, next_id, cursor) = (1, 1, None);
     let mut g = Gpu {
         q,
@@ -61,7 +61,7 @@ pub fn take(
         }
         let Ok(shown) = g.make(s.width, s.height) else { continue };
         let whole = [Rect { x: 0, y: 0, width: s.width, height: s.height }];
-        // The kernel zeroed the pages: the host's copy is made zero too.
+        // The kernel zeroed the pages: the copy of the host is made zero too.
         let lit = g.send(&shown, &whole).is_ok()
             && set_scanout(&g.q, g.fences.issue(), id, shown.id, area(&whole[0])).is_ok();
         if !lit {

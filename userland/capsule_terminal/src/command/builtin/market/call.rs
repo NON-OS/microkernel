@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One call to `market.index`. The framing and the checks on the reply are
-//! `nonos_market_proto`'s: a reply that is not the market's, or answers
+//! those of `nonos_market_proto`: a reply that is not that of the market, or answers
 //! another call, is never read.
 
 use alloc::vec;
@@ -34,10 +34,10 @@ const RX_CAP: usize = 96 << 10;
 /// index, short enough that a silent market does not hang the prompt.
 const TIMEOUT_MS: u64 = 1500;
 
-/// Ids only have to differ between this process's calls.
+/// Ids only have to differ between the calls of this process.
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 
-/// The reply's body after its status word.
+/// The body of the reply after its status word.
 pub(super) fn call(op: u16, body: &[u8]) -> Result<Vec<u8>, Failure> {
     let port = port().ok_or(Failure::NotAnnounced)?;
     let id = NEXT_ID.fetch_add(1, Ordering::Relaxed);

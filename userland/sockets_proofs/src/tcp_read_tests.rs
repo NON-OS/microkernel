@@ -17,7 +17,7 @@
 
 //! A stream read tells "nothing yet" from "the peer has finished". net.tcp
 //! answers an empty queue with E_RX_EMPTY in both cases, so the read asks for
-//! the connection's state and, once the peer's FIN is in, reads once more
+//! the connection state and, once the FIN of the peer is in, reads once more
 //! before it reports the end.
 
 use std::collections::VecDeque;

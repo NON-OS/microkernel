@@ -30,7 +30,7 @@ use crate::state::says::NO_REPLY;
 
 const EINVAL: i32 = -22;
 
-/// Ok, or why not: the server's errno, or `EINVAL` for a path it will not send.
+/// Ok, or why not: the server errno, or `EINVAL` for a path it will not send.
 pub fn create_file(path: &[u8]) -> Result<(), i32> {
     if !path::is_valid(path) {
         return Err(EINVAL);

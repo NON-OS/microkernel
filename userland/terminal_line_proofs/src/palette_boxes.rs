@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! What the palette proofs draw: entries shaped like the Terminal's index,
+//! What the palette proofs draw: entries shaped like the index of the Terminal,
 //! the bodies and queries they are drawn with, and where each row is hit.
 
 use nonos_app_skeleton::{InputEvent, InputKind, PaintBuffer};

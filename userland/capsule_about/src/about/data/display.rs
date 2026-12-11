@@ -16,7 +16,7 @@
 
 use nonos_libc::{mk_service_lookup, nonos_display_dimensions};
 
-// The kernel's list of display drivers, which the compositor tries in order.
+// The kernel list of display drivers, which the compositor tries in order.
 #[path = "../../../../../src/services/registry/displays.rs"]
 mod displays;
 

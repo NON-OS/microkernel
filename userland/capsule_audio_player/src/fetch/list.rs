@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Downloads page's list: every link the person asked for, in the order
+//! The list of the Downloads page: every link the person asked for, in the order
 //! asked, where each stands, and what can be done with it. Pure, so the
 //! proofs hold it; the worker that does the downloading is `job.rs`, and one
 //! download runs at a time (two over an onion route only halve each other).
@@ -171,7 +171,7 @@ impl Downloads {
         Some(row)
     }
 
-    /// The worker's progress for `id` at `now_ms`.
+    /// The progress of the worker for `id` at `now_ms`.
     pub fn progress(&mut self, id: u32, done: u64, total: Option<u64>, now_ms: i64) {
         let Some(r) = self.get_mut(id) else { return };
         r.done = done;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A shell layer seen as a `PaintBuffer`. The toolkit's `Surface` is
+//! A shell layer seen as a `PaintBuffer`. The toolkit `Surface` is
 //! implemented for `PaintBuffer`, so the shared widgets draw on the desk and
 //! chrome layers through this view, cut to the layer and blended as they are
 //! in an app.
@@ -22,7 +22,7 @@
 use nonos_toolkit::paint::PaintBuffer;
 
 /// The layer at `va`, `stride_bytes` to a row and `width` by `height` pixels.
-/// Every primitive is cut to `width` and `height`, so the words past a row's
+/// Every primitive is cut to `width` and `height`, so the words past a row
 /// width and past the last row are never written.
 ///
 /// # Safety

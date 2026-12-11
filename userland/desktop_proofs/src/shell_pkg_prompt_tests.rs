@@ -31,7 +31,7 @@ use crate::shell_layer::layer;
 use crate::shell_menu_view::bounds;
 use crate::shell_prompt_buttons::APPROVE;
 
-/// The prompt's warning, as `pkg_consent` words it.
+/// The warning of the prompt, as `pkg_consent` words it.
 const NOTE: &str = "! caps hidden - do not approve";
 
 /// A surface that keeps the text drawn on it and paints nothing.
@@ -57,7 +57,7 @@ fn body() -> String {
     format!("gui_demo from com.example.gui_demo, Publisher-signed. Caps: {tail}")
 }
 
-/// The body's lines the prompt draws in `at`, and whether it warns.
+/// The body lines the prompt draws in `at`, and whether it warns.
 fn drawn(body: &str, at: Rect) -> (Vec<String>, bool) {
     let mut texts = Texts(Vec::new());
     let d = Dialog::new("Install package?").body(body).buttons(&APPROVE);
@@ -80,14 +80,14 @@ pub(crate) fn pkg_prompt_shows_the_whole_list(tag: &str, w: u32, h: u32) {
 }
 
 /// A point of the prompt drawn as `d` in `at` that a press on button `b`
-/// lands on, searched from the panel's foot, where the buttons sit.
+/// lands on, searched from the foot of the panel, where the buttons sit.
 fn on(d: &Dialog, at: Rect, b: usize) -> (i32, i32) {
     let (p, step) = (d.panel(at), |r: core::ops::Range<u32>| r.step_by(2).map(|v| v as i32));
     let row = |y: i32| step(p.x..p.x + p.w).find(|&x| d.hit(at, x, y) == Some(b)).map(|x| (x, y));
     step(p.y..p.y + p.h).rev().find_map(row).expect("the button is drawn")
 }
 
-/// `draw` painted into a `w` by `h` buffer of the panel's `surface`.
+/// `draw` painted into a `w` by `h` buffer of the panel `surface`.
 fn pixels(w: u32, h: u32, draw: impl FnOnce(&mut nonos_toolkit::paint::PaintBuffer)) -> Vec<u32> {
     let mut words = vec![roles().surface.argb(); (w * h) as usize];
     draw(&mut unsafe { layer(words.as_mut_ptr() as u64, w * 4, w, h) });

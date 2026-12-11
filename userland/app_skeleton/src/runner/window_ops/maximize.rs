@@ -55,7 +55,7 @@ pub(in crate::runner) fn toggle<A: App>(
     }
 }
 
-/// Follow the app's ask for full screen (`App::wants_full_screen`). A
+/// Follow the ask of the app for full screen (`App::wants_full_screen`). A
 /// minimised window waits: the ask is taken when it is shown again.
 pub(in crate::runner) fn follow_ask<A: App>(
     booted: &mut BootedApp<A>,

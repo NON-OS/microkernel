@@ -18,16 +18,16 @@
  * The size `stat` reports for a model. One pinned and not brought onto the
  * volume yet (the volume says ENOENT) is the size its pin says, the size it
  * will have once opened, so a program that sizes a model before it opens it
- * (qwenchat plans its memory from every part's size) is not told nothing is
- * there. Any other answer of the volume stands: a pinned file's other
+ * (qwenchat plans its memory from the size of every part) is not told nothing is
+ * there. Any other answer of the volume stands: a pinned file other
  * refusals (ENODEV with no NONOS disk at all, EIO, ENOMEM when a live
- * session's volume in memory cannot be held) and every unpinned name's. Pure, so
+ * session volume in memory cannot be held) and that of every unpinned name. Pure, so
  * capsule_linux_proofs holds the rule.
  */
 
 const ENOENT: i64 = 2;
 
-/* `pinned` the pin's length if the name is pinned; `got` what the volume said. */
+/* `pinned` the length of the pin if the name is pinned; `got` what the volume said. */
 pub fn stat_size(pinned: Option<u64>, got: i64) -> Result<u64, i64> {
     match pinned {
         Some(bytes) if got == -ENOENT => Ok(bytes),

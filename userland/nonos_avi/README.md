@@ -9,9 +9,9 @@ itself with `zune-jpeg`.
 ## API
 
 - `AviFile::parse(bytes)` checks `RIFF` and `AVI `, walks the top-level
-  chunks, parses the `hdrl` list (`parse_hdrl`), notes where `movi`'s data
+  chunks, parses the `hdrl` list (`parse_hdrl`), notes where `movi` data
   starts, and decodes `idx1` into frame offsets. The result carries the
-  main header (`AviHeader`), the first video stream's `VideoInfo` (rate,
+  main header (`AviHeader`), the first video stream `VideoInfo` (rate,
   scale, codec fourcc, width, height) and the `index`, a list of
   `FrameRef { offset, len }`. `fps_milli` gives the frame rate times
   1000.
@@ -40,7 +40,7 @@ Errors are `AviError`: `Truncated`, `NotRiff`, `NotAvi`, `MissingHeader`,
 
 ## Tests
 
-`tests/parse_real.rs` parses the player's `assets/clip.avi`, and
+`tests/parse_real.rs` parses the player `assets/clip.avi`, and
 `tests/hostile.rs` feeds the parser malformed files. Run `cargo test` in
 this directory. Video playback is described in
-[Audio and media](../../docs/handbook/audio-and-media.md).
+[Audio and media](../../docs/using/audio.md).

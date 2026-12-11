@@ -16,7 +16,7 @@
 
 //! The network work a refresh does, held between ticks: the diagnostic,
 //! the account snapshot, or a reading of the payments still on their way. Each tick steps
-//! it once, and only a finished job's result reaches the state. A snapshot
+//! it once, and the result of only a finished job reaches the state. A snapshot
 //! remembers the account and network it was asked for, so one that lands
 //! after a switch is dropped rather than shown against the wrong account.
 

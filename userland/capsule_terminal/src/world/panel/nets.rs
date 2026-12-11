@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Whether the anonymity networks are up, for the panel: Nym's gateway and
+//! Whether the anonymity networks are up, for the panel: The gateway of Nym and
 //! how far Tor has bootstrapped, asked of net.nym and net.anon as `nym`
 //! asks, each with a short wait so a busy capsule reads as busy instead of
 //! holding the street still.
@@ -21,7 +21,7 @@
 use alloc::{format, string::String};
 use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
 
-/// A capsule's name, its protocol's magic and status op; the header's
+/// The name of a capsule, its protocol magic and status op; the header
 /// length; how long a status may take, in ms, before it is called busy.
 type Ask = (&'static [u8], u32, u16);
 pub(crate) const NYM: Ask = (b"net.nym", 0x4E59_4D31, 1);
@@ -29,7 +29,7 @@ const TOR: Ask = (b"net.anon", 0x414E_4F31, 2);
 const HDR: usize = 20;
 const WAIT_MS: u64 = 40;
 
-/// The reply's body to `op` of `(service, magic, op)`, or why there is none.
+/// The reply body to `op` of `(service, magic, op)`, or why there is none.
 pub(crate) fn ask((service, magic, op): Ask) -> Result<[u8; 16], &'static str> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = mk_service_lookup(service.as_ptr(), service.len(), &mut port, &mut pid);
@@ -51,7 +51,7 @@ pub(crate) fn ask((service, magic, op): Ask) -> Result<[u8; 16], &'static str> {
     rx[HDR..].try_into().map_err(|_| "answered short")
 }
 
-/// The mixnet's line: the gateway it holds, or that it has none yet.
+/// The line of the mixnet: the gateway it holds, or that it has none yet.
 pub fn nym() -> String {
     let state = match ask(NYM) {
         Ok(b) if b[..4] == [0, 0, 0, 0] => String::from("up, no gateway yet"),
@@ -61,7 +61,7 @@ pub fn nym() -> String {
     format!("mixnet    {state}")
 }
 
-/// The Tor network's line: its bootstrap stage and open circuits.
+/// The line of the Tor network: its bootstrap stage and open circuits.
 pub fn tor() -> String {
     let state = match ask(TOR) {
         Ok(b) => {

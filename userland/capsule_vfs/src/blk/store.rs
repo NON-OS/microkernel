@@ -37,7 +37,7 @@ pub struct StoreEntry {
 }
 
 /*
- * The disk map's, which mk/40-run.mk also passes to nonos-store-pack as
+ * those of The disk map, which mk/40-run.mk also passes to nonos-store-pack as
  * `--lba` and the installer writes the store at.
  */
 pub(super) use nonos_disk_map::STORE_BASE_LBA;

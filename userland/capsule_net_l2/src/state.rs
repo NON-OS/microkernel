@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Capsule-local state. The L2 capsule's authority is purely IPC;
-//! the underlying NIC's claim/grants live in the driver capsule
+//! Capsule-local state. The authority of the L2 capsule is purely IPC;
+//! the underlying NIC claim/grants live in the driver capsule
 //! and we never touch them directly. We just remember which NIC
 //! port we resolved, our MAC, the local IPv4 we answer ARP for,
 //! and the neighbour cache.

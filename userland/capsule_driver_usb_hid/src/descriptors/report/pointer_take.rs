@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A pointer collection's Input item, field by field.
+//! The Input item of a pointer collection, field by field.
 
 use super::input::Input;
 use super::layout::NONE;

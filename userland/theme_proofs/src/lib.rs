@@ -23,7 +23,7 @@ pub mod text_scale;
 
 pub mod theme;
 
-/// The toolkit service's wire: the header decode every frame passes and the
+/// The toolkit service wire: the header decode every frame passes and the
 /// refusal a frame it cannot decode is answered with.
 #[path = "../../toolkit/src/protocol/mod.rs"]
 pub mod protocol;

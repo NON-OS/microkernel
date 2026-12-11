@@ -27,7 +27,7 @@ use super::table::{now, size, with, MAX_FILE};
 use super::too_large::too_large;
 
 /*
- * Whether `path`'s copy may become `len` bytes: ENOSPC once the copies
+ * Whether `path` copy may become `len` bytes: ENOSPC once the copies
  * together would pass the private directories' quota (`copies_allow`).
  */
 fn room(path: &[u8], len: usize) -> Result<(), i64> {
@@ -64,7 +64,7 @@ pub fn set_len(path: &[u8], len: u64) -> Result<(), i64> {
 
 /*
  * A copy grown to `len` bytes, zeros after its end: ENOMEM, not an abort,
- * when this capsule's heap cannot hold it (a wallet's cache on a machine
+ * when the heap of this capsule cannot hold it (the cache of a wallet on a machine
  * with no memory to spare for the large heap, heap.rs).
  */
 fn grow(data: &mut alloc::vec::Vec<u8>, len: usize) -> Result<(), i64> {

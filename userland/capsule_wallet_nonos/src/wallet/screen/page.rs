@@ -40,7 +40,7 @@ pub fn edges(l: &FrameLayout, enabled: &[bool]) {
     }
 }
 
-/// The screen's one lead sentence; returns where the content goes on.
+/// The one lead sentence of the screen; returns where the content goes on.
 pub fn lead(fb: &mut PaintBuffer, c: Rect, text: &str) -> u32 {
     c.y + wrapped(fb, c.x as i32, c.y as i32, c.w as i32, Role::Lead, text, TEXT_3) as u32 + GAP
 }

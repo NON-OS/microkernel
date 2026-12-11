@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Where the broker places a DMA grant in a confined capsule's device address
+ * Where the broker places a DMA grant in a confined capsule device address
  * space, and how freed space is reused. The real placement, the step over
  * reserved regions and the hole-list sources are included by path.
  */

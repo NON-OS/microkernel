@@ -12,7 +12,7 @@ the chip. What only a card can confirm:
   commands as rtw89 sends them, including the RF register pages.
 - That RX and TX work on the air at the open-loop TX power the world-wide
   tables give: no TSSI and no DPK run.
-- That the card's BAR is at least 512 KiB (1 MiB is expected).
+- That the BAR of the card is at least 512 KiB (1 MiB is expected).
 - The release report and receive ring behaviour under load.
 
 The steps for a first boot are in

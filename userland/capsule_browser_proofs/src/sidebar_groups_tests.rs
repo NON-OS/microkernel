@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 #![cfg(test)]
-//! The sidebar's Tab Groups section: listed in the full sidebar as far as it
+//! The Tab Groups section of the sidebar: listed in the full sidebar as far as it
 //! fits, never in the rail, with the dividers between rows and a short
 //! sidebar pushing Settings down rather than over.
 

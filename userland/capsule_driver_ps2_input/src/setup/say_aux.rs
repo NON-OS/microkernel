@@ -33,7 +33,7 @@ pub(super) fn say_aux(outcome: Result<bool, &'static str>) {
     }
 }
 
-/// How many bytes the bring-up took for the other port's and dropped
+/// How many bytes the bring-up took for the other port and dropped
 /// (init/read_port.rs): above zero, a held key or a reporting touchpad was
 /// kept out of a reply it would have been read as.
 pub(super) fn say_dropped(n: u32) {

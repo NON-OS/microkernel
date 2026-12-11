@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host-runnable proofs for the e1000 driver's device-facing descriptor
+//! Host-runnable proofs for the e1000 driver device-facing descriptor
 //! rings.
 //!
 //! The RX and TX rings are plain data over DMA memory, so the proofs build

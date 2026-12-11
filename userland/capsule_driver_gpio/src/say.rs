@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule's console lines, one per event worth a reader's eye: a pin
+//! The console lines of the capsule, one per event worth the eye of a reader: a pin
 //! not armed, a pin masked for storming, a controller not held.
 
 use alloc::format;

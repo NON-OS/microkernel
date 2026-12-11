@@ -3,8 +3,8 @@
 ## Role
 
 `capsule_net_anon` is the Tor onion routing client (`net.anon`). What it takes from Tor, and
-from where, is recorded in `PROTOCOL.md`. The capsule fetches and verifies Tor's
-microdescriptor consensus from Tor's nine directory authorities, keeps one TLS link
+from where, is recorded in `PROTOCOL.md`. The capsule fetches and verifies Tor
+microdescriptor consensus from the nine directory authorities of Tor, keeps one TLS link
 to one guard, builds three-hop circuits with ntor over CREATE2 and EXTEND2, and carries
 RELAY_BEGIN streams to an exit. It sits beside `net.nym` as the second privacy transport and
 reaches the network only through `net.tcp`.
@@ -83,7 +83,7 @@ bytes, or with the same bytes, gets the kept answer; one repeated with new bytes
 carried, with the answer the caller missed in front (`src/server/socks/kept.rs`).
 
 A greeting that lists the private method `0x80` beside no-authentication marks
-its stream as an install's download (`src/server/socks/wire.rs`); nonos_route_link's
+its stream as the download of an install (`src/server/socks/wire.rs`); nonos_route_link
 `RouteStream::connect_install` sends it. The method is never chosen in reply. Once the
 network is up and another circuit is open, one general circuit is drawn ahead as the
 warm circuit for installs: only a marked stream takes it, a marked stream takes it
@@ -116,7 +116,7 @@ or graphics bit is asked for: the capsule never touches a device, a file or a su
  eight guards this boot gave up on are remembered, and a redraw avoids each of them and its
  /16. It is not kept across reboots.
 - Streams of different apps never share a circuit (`src/circuit/isolation.rs`). Each stream
- carries an isolation key: the caller's process (the thread group of the pid the kernel gives
+ carries an isolation key: the process of the caller (the thread group of the pid the kernel gives
  with the request, which the caller cannot choose), and an optional tag the caller adds to divide its own streams (over
  SOCKS, the RFC 1929 username and password; over IPC, `OP_OPEN_STREAM_TAGGED`). A circuit
  takes the key of the first stream sent down it and keeps it until it is torn down; a stream
@@ -152,7 +152,7 @@ or graphics bit is asked for: the capsule never touches a device, a file or a su
  consensus). The reasons are wire values: 1 no network, 2 no authority answered, 3 nothing
  served verified, 4 the network requires a newer client, 5 no guard reachable, 6 directory
  expired. While unavailable, `OP_OPEN_STREAM` answers
- `E_UNAVAILABLE` and a SOCKS CONNECT is answered with reply `0x0A` (outside RFC 1928's
+ `E_UNAVAILABLE` and a SOCKS CONNECT is answered with reply `0x0A` (outside RFC 1928
  assigned codes), both at once, and the SOCKS status answer is format 2: format 1 then
  availability and reason. The bootstrap never stops trying, and the next success makes Tor
  available again. Nothing falls back to another route: callers say Tor is unavailable and
@@ -162,7 +162,7 @@ or graphics bit is asked for: the capsule never touches a device, a file or a su
 5. At most 3 circuits (one working, one building, one being torn down) and 32 streams, at most
  half of them per owner (`may_open`, `src/stream/owned.rs`). A circuit stops taking new
  streams after 600 s and is retired after 2 failed streams (`src/protocol/limits.rs`).
- A stream goes down a circuit whose exit's policy summary takes its port. With none, it
+ A stream goes down a circuit the policy summary of whose exit takes its port. With none, it
  waits up to 45 s while one is drawn for that port, and with three held an idle one that is
  not the warm circuit is torn down to make room (`src/manager/out/wait.rs`,
  `src/manager/out/waiting.rs`, `src/manager/out/room.rs`). An END before CONNECTED with
@@ -172,8 +172,8 @@ or graphics bit is asked for: the capsule never touches a device, a file or a su
  every 5 s or on a change of stage posts a route report to the attest service
  (`src/server/report/`). The report names no relay; the board takes it only from `net.anon`
  holding Network.
-7. A stream's SENDME is withheld once its unread buffer passes one stream increment, and a
- circuit's once its streams pass one circuit increment, bounding heap use by a slow reader.
+7. The SENDME of a stream is withheld once its unread buffer passes one stream increment, and a
+ circuit once its streams pass one circuit increment, bounding heap use by a slow reader.
 
 ## Failure model
 
@@ -209,11 +209,11 @@ As recorded in `PROTOCOL.md`, "What this capsule implements":
 - Three-hop circuits over guard, middle and exit, drawn by consensus bandwidth weights, with a
  whole /16 and a whole family (`family-ids`) excluded per path, not only a relay identity
  (`src/path/`). The exit is drawn by
- the stream's port from each relay's microdescriptor policy summary, kept to 64 ranges
+ the port of the stream from the microdescriptor policy summary of each relay, kept to 64 ranges
  (`src/directory/microdesc/summary.rs`, `src/path/ports.rs`); ports 80 and 443 keep the rule
  that both web ports are let out.
 - RELAY_BEGIN streams with authenticated v1 SENDMEs (`src/stream/`, `src/circuit/window.rs`).
-- Directory client for the microdescriptor consensus from Tor's nine v3 directory authorities
+- Directory client for the microdescriptor consensus from the nine v3 directory authorities of Tor
  over their DirPorts, with zlib inflate, authority certificate anchoring to hardcoded v3
  identities, an RSA signature quorum of five of nine, and microdescriptors kept only when their
  digest matches the consensus
@@ -238,9 +238,9 @@ API requests and replies share a 20-byte little-endian header (`src/server/parse
 Bodies, all integers little-endian:
 
 - `OP_OPEN_STREAM`: port `u16`, then host bytes. Reply: stream id `u16`. Isolated by the
- sender's pid alone.
+ the pid of the sender alone.
 - `OP_OPEN_STREAM_TAGGED` (13): port `u16`, tag length `u8`, tag, then host bytes. Reply as
- `OP_OPEN_STREAM`. Isolated by the sender's pid and the tag.
+ `OP_OPEN_STREAM`. Isolated by the sender pid and the tag.
 - `OP_SEND`: stream id `u16`, then bytes. Reply: bytes accepted `u32`.
 - `OP_RECV`: stream id `u16`. Reply: bytes, or on close reason `u8`, retry-another-exit `u8`,
  clean `u8`.
@@ -287,7 +287,7 @@ and no routing logic in the kernel.
 ## Release evidence
 
 - `anon_ntor_proofs`: 126 tests pass on main (
- ). It includes the capsule's own `ntor`, `path/draw.rs`,
+ ). It includes the `ntor` of the capsule, `path/draw.rs`,
  `link/step.rs`, SHA-1, SHA-256 and `manager` sources by `#[path]`
  (`userland/anon_ntor_proofs/src/lib.rs`).
 - `anon_link_proofs`: red on main in (rc 101), recorded as
@@ -308,8 +308,8 @@ and no routing logic in the kernel.
 
 Not implemented, as listed in `PROTOCOL.md`: conflux, congestion control, ntor v3 and TAP. Also
 not here: IPv6 relay addresses, a persisted guard or consensus, bridges or pluggable
-transports, and Tor's fallback directory mirrors: the client bootstraps from the authorities'
-DirPorts, where Tor's own client asks fallback relays over their ORPort first.
+transports, and the fallback directory mirrors of Tor: the client bootstraps from the authorities'
+DirPorts, where the client of Tor asks fallback relays over their ORPort first.
 
 ## Verification
 

@@ -16,7 +16,7 @@
 
 //! One conversation with a proxy, as state, with no call in it.
 //!
-//! A send used to wait on the proxy's answer, and while net.socks5 opened a
+//! A send used to wait on the answer of the proxy, and while net.socks5 opened a
 //! cold mixnet session (up to four net.nym calls of 15 s each) it waited for
 //! up to 75 s on the thread that draws the window: the browser looked hung.
 //! Now nothing waits longer than the poll wait. Bytes handed to `take` go out
@@ -37,7 +37,7 @@ use alloc::vec::Vec;
 
 use super::frames::{answer, lost, next_seq, numbered, reset, CARRY_MAX, FIRST_SEQ};
 
-/// Bytes a conversation holds that have not gone in a frame yet. A page's
+/// Bytes a conversation holds that have not gone in a frame yet. A page
 /// request is a few KiB and a TLS flight less; past this the caller is
 /// writing without reading, and refusing is better than holding more.
 pub const UNSENT_MAX: usize = 256 * 1024;

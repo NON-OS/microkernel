@@ -5,8 +5,8 @@ audio player is one, through `userland/capsule_audio_player/src/audio_client/`) 
 blocks or stream feeds; it mixes them additively into signed 16-bit stereo and forwards the result
 to a PCM sink driver over IPC: `driver.hda0` (HD Audio) or `driver.ac97_0` (Intel ICH AC'97, as
 virtual machines present it), which speak the same wire, and `driver.usb_audio0` while it reports a
-USB device ready. It owns no hardware. The handbook page is
-[Audio and media](../../docs/handbook/audio-and-media.md).
+USB device ready. It owns no hardware. The page is
+[Audio and media](../../docs/using/audio.md).
 
 ## Role
 
@@ -22,7 +22,7 @@ the USB driver. It then serves its inbox with a 5 ms receive timeout and runs th
 whenever the inbox is idle. Every two seconds it asks `driver.usb_audio0` for its output status
 and moves to it when it reports a device ready, or back to the fixed sink when it does not
 (`src/sink/switch.rs`, `with_usb`): the driver left is told to stop, and the pump starts the new
-one with its next period. Each move logs `[AUDIO] output driver.usb_audio0`, or the fixed sink's
+one with its next period. Each move logs `[AUDIO] output driver.usb_audio0`, or the fixed sink
 `[AUDIO] output driver.hda0` or `[AUDIO] output driver.ac97_0` (`src/sink/choose.rs`,
 `SINK_LINES`).
 
@@ -51,7 +51,7 @@ the header and `src/server/dispatch.rs` routes by op:
 | `OP_PLAY_PCM` | add up to 1024 stereo frames to the mixer, forward |
 | `OP_STOP` | clear the mixer |
 | `OP_STREAM_OPEN` | open one of four stream slots, reply with its id |
-| `OP_FEED_PCM` | push frames into the slot's ring, then run the pump |
+| `OP_FEED_PCM` | push frames into the ring of the slot, then run the pump |
 | `OP_PAUSE`, `OP_RESUME`, `OP_CLOSE` | per-stream control |
 | `OP_OUTPUT_STATUS` | ask the sink played through whether the machine plays, and why not |
 

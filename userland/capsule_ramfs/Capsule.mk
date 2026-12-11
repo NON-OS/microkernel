@@ -1,6 +1,6 @@
 # ramfs: RAM-resident filesystem capsule. Pure userland service
 # capsule with no broker hardware authority; uses Crypto for each
-# file's random key and nonce and the ChaCha20-Poly1305 seal and open
+# file random key and nonce and the ChaCha20-Poly1305 seal and open
 # (CryptoRandom, CryptoEncrypt, CryptoDecrypt). The kernel-side mirror provides the
 # in-init spawn entry (`spawn_ramfs_capsule`).
 

@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The service thread's side of the first paint. While the worker is on it
+//! The service thread side of the first paint. While the worker is on it
 //! (`ctx.first_paint_out`) the service thread writes nothing to the backing
 //! and asks the compositor for no place in its scene, so nothing half drawn
 //! is shown and nothing is drawn under the worker. It answers every call
@@ -39,7 +39,7 @@ pub fn start(ctx: &mut Context) {
     finish(ctx, paint(b, EMBEDDED));
 }
 
-/// Each turn of the service loop: take the worker's answer once it is in.
+/// Each turn of the service loop: take the answer of the worker once it is in.
 pub fn step(ctx: &mut Context) {
     if !ctx.first_paint_out {
         return;
@@ -60,7 +60,7 @@ pub fn wait(ctx: &mut Context) {
     }
 }
 
-/// The backing is the service thread's again: ask the compositor to show
+/// The backing is the service thread again: ask the compositor to show
 /// it, and the loop asks again if it does not answer (server/scene).
 fn finish(ctx: &mut Context, shown: bool) {
     ctx.first_paint_out = false;

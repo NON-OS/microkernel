@@ -28,7 +28,7 @@ use crate::browser::ui::settings_rows::Field;
 const NOT_PROXY: &str = "Not a proxy address: type host:port, such as 127.0.0.1:9050.";
 
 /// Chooses the network the next request leaves through, as the address
-/// bar's route does: a page already loading finishes where it started.
+/// the route of bar does: a page already loading finishes where it started.
 pub(super) fn choose(tabs: &mut Tabs, i: u8) {
     let Some(&net) = NETWORKS.get(i as usize) else { return };
     mixnet::choose(net);
@@ -36,7 +36,7 @@ pub(super) fn choose(tabs: &mut Tabs, i: u8) {
 }
 
 /// Puts the proxy typed in its field into use for every tab of the window,
-/// as the address bar's `proxy socks5://` command does for one; a field
+/// as the address bar `proxy socks5://` command does for one; a field
 /// that is not `host:port` says so under it.
 pub(super) fn set_proxy(tabs: &mut Tabs, shell: &mut Shell) {
     let typed = shell.settings.proxy.text.trim();

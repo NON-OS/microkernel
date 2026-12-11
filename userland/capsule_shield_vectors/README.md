@@ -21,8 +21,8 @@ CAPSULE_OPTIONAL_CAPS = 0x100
 ```
 
 - `0x001` CoreExec: run at all.
-- `0x008` IPC: the prover's worker threads, through `MkThreadSpawn`.
-- `0x010` Memory: the prover's heap, up to about 1.5 GB.
+- `0x008` IPC: the worker threads of the prover, through `MkThreadSpawn`.
+- `0x010` Memory: the heap of the prover, up to about 1.5 GB.
 - `0x100` Debug, optional: the result lines on the serial console.
 
 Its manifest names `service:4988:shield_vectors`; it serves no requests. The
@@ -40,14 +40,14 @@ enrolls it, and only the development seal enrolls it.
 For each vector under `vectors/` (transfer-eth, transfer-nox, withdraw-eth,
 withdraw-nox):
 
-- the proof's `proof.json` is the pinned one, byte for byte;
+- the proof `proof.json` is the pinned one, byte for byte;
 - its format 7 form is the pinned `proof-format7.bin`, byte for byte;
 - the format 7 form verifies.
 
 The first vector proves from nothing; the rest from the periodic cache the
 build ships, or from the tree the first proof built when none is shipped. A
 shipped cache is also checked: it loads, and the same file with one bit of
-its root changed is refused. Each proof's time, heap peak and the machine's
+its root changed is refused. The time of each proof, heap peak and the machine
 free memory go on the serial line.
 
 ## Keys and secrets

@@ -16,7 +16,7 @@
 
 //! The declarations, and where a symbol may be defined: the linker script
 //! of each image the declaring file links into, or a label in that
-//! architecture's own assembly.
+//! the assembly of the architecture.
 
 use super::walk::files;
 use std::path::{Path, PathBuf};

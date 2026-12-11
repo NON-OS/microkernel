@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The system's master volume, the one the keyboard's volume keys step: the
-//! player's slider and mute set it, and show it, so the window and the keys
+//! The master volume of the system, the one the volume of the keyboard keys step: the
+//! player slider and mute set it, and show it, so the window and the keys
 //! never disagree about how loud the machine is. Music no longer keeps a
 //! volume of its own on top, which turned a sound down twice.
 

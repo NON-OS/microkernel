@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The clients' budget grown to its size for this machine, a piece at a
-//! time from the receive loop's idle slot. vfs binds only the floor before
-//! it serves (main.rs): backing a quarter of the machine's memory first held
+//! time from the idle slot of the receive loop. vfs binds only the floor before
+//! it serves (main.rs): backing a quarter of the memory of the machine first held
 //! its first answer for 15 s on a one-CPU guest with 8 GiB, past every
-//! caller's wait. A piece the kernel cannot
-//! give, or cannot place at the heap's end, ends the growth where it is,
+//! the wait of caller. A piece the kernel cannot
+//! give, or cannot place at the end of the heap, ends the growth where it is,
 //! said once.
 
 use nonos_libc::{heap_grow, mk_debug};

@@ -14,15 +14,15 @@ catalogue generator fetches each package, hashes it, and lists it.
 2. The marketplace index is signed by the operator key and served by the
    market capsule.
 3. In the terminal, `install <name>` looks the package up, fetches it again
-   over the relay, holds the bytes to the distribution's own signature
-   (Alpine's, Debian's or Kali's key), and unpacks it into a private tree.
+   over the relay, holds the bytes to the signature of the distribution
+   (Alpine, Debian or Kali key), and unpacks it into a private tree.
 4. The program then runs as a foreign guest at Authority 0: no hardware, no
    DMA, no reach into another process. It is confined whether or not it is
    trusted.
 
 ## What each tool needs before it runs
 
-- A listing is held back until the package's measurement is enrolled (its
+- A listing is held back until the measurement of the package is enrolled (its
   `zk_trailer_hash` is empty until then), so the operator vouches for the
   exact bytes the machine will run.
 - A tool that reaches a live network target (marked `(net)` in the list:

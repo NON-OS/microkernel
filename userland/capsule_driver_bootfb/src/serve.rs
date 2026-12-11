@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The receive loop: every frame answered by the wire server, the reply
-//! sent to the pid the kernel says sent it, the project's silence watched on
+//! sent to the pid the kernel says sent it, the silence of the project watched on
 //! every wake, the scanout asked after on every wake and the compositor
 //! told once if a GPU driver took it (LEAVING: drive another); and the
 //! fence FLUSH ends with.
@@ -28,7 +28,7 @@ use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_ipc_send_to_pid, mk_uptime_m
 use crate::display::BootFb;
 
 const SERVICE_INBOX: u64 = 0;
-/// Wake at least this often, so an owner's silence is seen (`Server::watch`).
+/// Wake at least this often, so the silence of an owner is seen (`Server::watch`).
 const WATCH_MS: u64 = 500;
 
 pub fn run(server: &mut Server<BootFb, Pool>) -> ! {

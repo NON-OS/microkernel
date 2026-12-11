@@ -42,7 +42,7 @@ fn exists(s: &Store, path: &str) -> bool {
 #[test]
 fn an_ended_runs_private_files_go_and_the_rest_stay() {
     let mut s = Store::new();
-    // The first run's mkdir -p made the shared parent too, as it does live.
+    // The mkdir of the first run -p made the shared parent too, as it does live.
     s.mkdir("/linux-private/7", DEAD).expect("dead run");
     put(&mut s, "/linux-private/7/tmp.db", DEAD, b"secret");
     s.mkdir("/linux-private/8", LIVE).expect("live run");

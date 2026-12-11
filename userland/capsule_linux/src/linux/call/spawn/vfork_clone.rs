@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `clone` when it makes a process rather than a thread: a copy, as fork's
+//! `clone` when it makes a process rather than a thread: a copy, as fork
 //! is, that starts on the stack the caller named, raises the signal it named
 //! when it ends, and with CLONE_VFORK parks its parent as vfork does. The tid
 //! words it names are written as Linux writes them, and with CLONE_PIDFD the
@@ -41,12 +41,12 @@ pub fn clone_process(guest: &mut Guest, caller: u32, a: [u64; 6]) -> Answer {
             return Answer::value(errno::fail(errno::ENOSYS));
         }
     };
-    /* The pidfd's number is written at parent_tid before any child is made. */
+    /* The number of the pidfd is written at parent_tid before any child is made. */
     let slot = match plan.pidfd.then(|| reserve(guest, a[2])).transpose() {
         Ok(slot) => slot,
         Err(e) => return Answer::value(errno::fail(e)),
     };
-    /* The child's own copy of its tid is written before it can read it. */
+    /* The child copy of its tid is written before it can read it. */
     let prep = move |child: &mut Guest| {
         let seen = crate::linux::serve::guest_pid(child.pid).to_le_bytes();
         if flags & CLONE_CHILD_SETTID != 0 {

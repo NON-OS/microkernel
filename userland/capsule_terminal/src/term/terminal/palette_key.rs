@@ -25,7 +25,7 @@ const KEY_K: u32 = 0x4B;
 const KEY_K_LO: u32 = 0x6B;
 
 impl Terminal {
-    /// The palette's key gate, and the first thing the window's event path
+    /// The palette key gate, and the first thing the window event path
     /// runs. While it is open every key-down is answered here, so nothing can
     /// reach the tab bindings, the rail or the shell input line behind it.
     pub(super) fn palette_key(&mut self, event: InputEvent) -> Option<EventOutcome> {
@@ -65,7 +65,7 @@ impl Terminal {
 }
 
 /// Ctrl+K, or the command key on a host that lets one through. Shift is
-/// excluded so Ctrl+Shift+K still reaches the line editor's kill-to-end.
+/// excluded so Ctrl+Shift+K still reaches the line editor kill-to-end.
 fn opens(flags: u16, code: u32) -> bool {
     flags & (MOD_CTRL | MOD_META) != 0 && flags & MOD_SHIFT == 0 && matches!(code, KEY_K | KEY_K_LO)
 }

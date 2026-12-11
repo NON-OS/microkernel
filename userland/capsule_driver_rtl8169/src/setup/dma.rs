@@ -37,7 +37,7 @@ fn alloc(device_id: u64, epoch: u64, bytes: u64, flags: u32) -> Option<DmaMapOut
 
 /// Whether a grant covers `bytes` and, for a chip that addresses only
 /// 32 bits, ends below 4 GiB: the descriptors take whatever it says, and a
-/// short or high grant would send the chip's DMA past it.
+/// short or high grant would send the DMA of the chip past it.
 pub fn granted(out: &DmaMapOut, bytes: u64, dma32: bool) -> bool {
     let end = out.device_addr.checked_add(out.length);
     out.length >= bytes && end.is_some_and(|end| !dma32 || end <= FOUR_GIB)

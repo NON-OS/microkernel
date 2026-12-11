@@ -54,4 +54,4 @@ no patch block in this directory names them at this commit.
 Replace the directory with the new crates.io release, keep the patch block, regenerate the
 `Cargo.lock` against the patched crates, and commit the lock: `--locked` and `--frozen` build
 exactly what it names. The handbook covers the std layer these build against:
-[`docs/handbook/userland/libc-and-std.md`](../../docs/handbook/userland/libc-and-std.md).
+[`docs/userland/libc.md`](../../docs/userland/libc.md).

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's errno table, held to the Linux errno each value is named
+//! The errno table of the kernel, held to the Linux errno each value is named
 //! for, negated, so a renumbered or a duplicated value is caught here.
 
 use super::kernel::*;

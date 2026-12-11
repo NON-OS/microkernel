@@ -16,9 +16,9 @@
 
 //! The largest program this personality installs, binds and runs: 128 MiB.
 //! Every reader of a whole program holds to this one number, so raising it
-//! is one edit (s3's 2026-10-26 large-programs letter, step 1). The kernel
+//! is one edit (s3 2026-10-26 large-programs letter, step 1). The kernel
 //! hashes a program up to its own MAX_ELF (local_image.rs), the vfs keeps
-//! a file up to MAX_FILE_BYTES, and a run's heap must hold it whole
+//! a file up to MAX_FILE_BYTES, and the heap of a run must hold it whole
 //! (heap.rs): all three are held to at least this.
 
 pub const PROGRAM_MAX: u32 = 128 << 20;

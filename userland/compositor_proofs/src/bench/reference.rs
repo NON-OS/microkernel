@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The blitter's routines as they stood before the change, the reference the
+//! The routines of the blitter as they stood before the change, the reference the
 //! shipping ones are held to and timed against. Test crate only.
 
 use crate::damage::Rect;

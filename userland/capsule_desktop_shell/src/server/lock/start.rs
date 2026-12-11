@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! At start: what the keyring holds, the blob on disk handed back to it
-//! when it holds nothing, and the router's own lock, which a shell that
+//! when it holds nothing, and the lock of the router, which a shell that
 //! restarted while locked finds set and covers again.
 
 use nonos_lock::wire::{answer, parse_standing, Answer};
@@ -56,7 +56,7 @@ pub(super) fn refresh(ctx: &mut Context) -> bool {
     true
 }
 
-/// Hand `blob` to a keyring that holds nothing. Taken: the shell's copy is
+/// Hand `blob` to a keyring that holds nothing. Taken: the copy of the shell is
 /// the one on disk. Refused by this machine (a sealed record after the boot
 /// state changed, or a clear one where there is a TPM): none is set, and
 /// the person is asked for a new one.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What an install keeps of a program: which one a package starts as, and the machine's word for it.
+//! What an install keeps of a program: which one a package starts as, and the word of the machine for it.
 
 pub(super) mod closure;
 pub(super) mod program;

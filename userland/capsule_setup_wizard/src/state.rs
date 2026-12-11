@@ -23,7 +23,7 @@ pub struct Context {
     pub host: crate::host::HostState,
     /* The highlighted row of the Appearance step. */
     pub wall_sel: u8,
-    /* The desktop's wallpaper, by catalog index; always one of those kept. */
+    /* The wallpaper of the desktop, by catalog index; always one of those kept. */
     pub wall_desktop: u8,
     /* The wallpapers kept, as nonos_policy_proto::wallpapers_kept. */
     pub walls_kept: u64,
@@ -36,7 +36,7 @@ pub struct Context {
     pub net: crate::network::NetState,
     /* Row on the route screen: the default network, the mixnet first. */
     pub route_sel: u8,
-    /* This machine's memory and the Qwen tier chosen by fit to it. */
+    /* This machine memory and the Qwen tier chosen by fit to it. */
     pub qwen: crate::qwen::QwenState,
     /* The app switches this image carries, those turned off, and the row. */
     pub apps_present: u8,
@@ -46,7 +46,7 @@ pub struct Context {
      * render::screens::unsaved bits, and whether the review has said so. */
     pub unsaved: u16,
     pub unsaved_told: bool,
-    /* The lock screen's passphrase, until the review sends it. */
+    /* The passphrase of the lock screen, until the review sends it. */
     pub lock: crate::lock::LockStep,
 }
 

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A store app already running, found by the registry's own record rather
-//! than the shell's memory, which a restart or another client may have
+//! A store app already running, found by the record of the registry rather
+//! than the memory of the shell, which a restart or another client may have
 //! made stale.
 
 use super::launch_children::new_child;
@@ -38,7 +38,7 @@ pub(super) fn focus_running(ctx: &mut Context, name: &[u8]) {
     }
 }
 
-/// Another client -- the terminal's `nox install`, say -- may already have
+/// Another client -- the terminal `nox install`, say -- may already have
 /// loaded the app, and this shell would know nothing about it. Spawning a
 /// second copy then dies in the kernel on the service endpoint the live
 /// instance still holds, with no marker and no reply, so ask the registry

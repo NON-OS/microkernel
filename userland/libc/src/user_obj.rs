@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The person's files' objects on the data volume, by number: the
-//! user-files broker's alone, each call needing UserFiles. Errnos negative.
+//! The person files' objects on the data volume, by number: the
+//! user-files broker alone, each call needing UserFiles. Errnos negative.
 
 use crate::syscall::{
     call_raw, N_MK_USER_OBJ_DROP, N_MK_USER_OBJ_PUT, N_MK_USER_OBJ_READ, N_MK_USER_OBJ_SIZE,
@@ -32,7 +32,7 @@ pub fn mk_user_obj_read(id: u64, offset: u64, buf: &mut [u8]) -> i64 {
     call_raw(N_MK_USER_OBJ_READ, [id, offset, buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0])
 }
 
-/// Object `id`'s length; ENOENT when there is none.
+/// Object `id` length; ENOENT when there is none.
 pub fn mk_user_obj_size(id: u64) -> i64 {
     call_raw(N_MK_USER_OBJ_SIZE, [id, 0, 0, 0, 0, 0])
 }

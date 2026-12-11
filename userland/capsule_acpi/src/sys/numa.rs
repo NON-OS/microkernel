@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiProximity: a PCI root bridge's buses and its proximity domain,
+//! MkAcpiProximity: a PCI root bridge buses and its proximity domain,
 //! for the broker to answer which domain a function lies in.
 
 use super::acpi::{ok, tag4, Errno};

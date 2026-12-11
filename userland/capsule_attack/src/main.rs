@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The attack suite's capsule. Test only: the kernel embeds it under
+//! The capsule of the attack suite. Test only: the kernel embeds it under
 //! `nonos-capsule-attack`, which the selftest profile alone turns on and which
 //! no release can carry (src/userspace/capsule_attack).
 //!
@@ -54,8 +54,8 @@ pub unsafe extern "C" fn _start() -> ! {
     if let Some(n) = gate::chosen() {
         gate::run(n)
     }
-    // First, so the checker pairs each refusal with the kernel's own
-    // [CAP-DENY] line for this pid and no other's.
+    // First, so the checker pairs each refusal with the kernel
+    // [CAP-DENY] line for this pid and those of no other.
     line::marker(b"[ATTACK-START] capsule pid ", u64::from(nonos_libc::mk_getpid()), b"\n");
     network::cap_escape();
     raw_net::raw_escape();

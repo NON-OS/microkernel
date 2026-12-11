@@ -19,7 +19,7 @@
 use super::acpi::{ok, Errno, POWER};
 use nonos_libc::mk_syscall_raw;
 
-/// The battery and AC word MkAcpiPower takes (power_report.rs's layout).
+/// The battery and AC word MkAcpiPower takes (power_report.rs layout).
 pub fn power_report(word: u64) -> Result<(), Errno> {
     ok(mk_syscall_raw(POWER, [word, 0, 0, 0, 0, 0])).map(|_| ())
 }

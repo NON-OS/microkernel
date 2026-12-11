@@ -3,7 +3,7 @@
 #
 # libc-test runs each test as its own process under a forking runner. NONOS
 # has no fork, and every program it runs is a signed capsule, so the tests are
-# linked into one binary instead: each test's main is renamed, every other
+# linked into one binary instead: the main of each test is renamed, every other
 # symbol it defines is made local (tests share helper names), and runner.c
 # calls them in turn, printing RUN/PASS/FAIL/SKIP lines and a summary.
 #
@@ -35,7 +35,7 @@ done
 
 # A test that ends by calling exit() reports that status to the runner,
 # which goes on with the next test; fork() reports ENOSYS, as it does on
-# NONOS (runner.c), and so does the exec family. Without this one test's
+# NONOS (runner.c), and so does the exec family. Without this one test
 # exit() ended the whole run.
 TEST_DEFS=(-Dexit=t_exit -D_exit=t__exit -D_Exit=t__exit -Dabort=t_abort -Dfork=t_fork -Dsetrlimit=t_setrlimit
 	-Dexecl=t_execl -Dexecle=t_execle -Dexeclp=t_execl -Dexecv=t_execv -Dexecve=t_execve -Dexecvp=t_execv -Dfexecve=t_fexecve)

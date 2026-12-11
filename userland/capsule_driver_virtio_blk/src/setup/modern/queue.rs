@@ -17,11 +17,11 @@
 //! The request queue on the modern transport. The layout is the legacy one
 //! (`queue::ring`), so its size is chosen first: the largest power of two
 //! the device offers up to MODERN_QUEUE_SIZE, and at least the four a
-//! request's three descriptors need. With MSI-X bound, the device resets
+//! the three descriptors of the request need. With MSI-X bound, the device resets
 //! every vector to NO_VECTOR and raises nothing until told otherwise, so
 //! the queue is pointed at table entry 0 (the one the kernel bound) and
 //! configuration changes at no vector: a resize is not handled. A refusal reads back as NO_VECTOR; requests
-//! then complete by the wait's slices.
+//! then complete by the slices of the wait.
 
 use nonos_libc::mk_debug;
 use nonos_virtio::common::{set_config_vector, setup_queue, NotifyArea, QueueSpec, NO_VECTOR};

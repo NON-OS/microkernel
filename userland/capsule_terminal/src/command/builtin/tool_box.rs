@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A `linux --box` run's key, drawn here and named to the run ahead of its
+//! A `linux --box` run key, drawn here and named to the run ahead of its
 //! words (jobs/box_hold.rs, tool_argv.rs).
 
 use crate::jobs::box_hold::KEY_LEN;
 
-/// The key a boxed run's report is sent under; None for any other run.
+/// The key the report of a boxed run is sent under; None for any other run.
 pub fn boxed(args: &[&[u8]]) -> Result<Option<[u8; KEY_LEN]>, &'static [u8]> {
     if args.first() != Some(&&b"linux"[..]) || args.get(1) != Some(&&b"--box"[..]) {
         return Ok(None);

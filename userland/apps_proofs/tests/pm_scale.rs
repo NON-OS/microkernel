@@ -17,7 +17,7 @@
 //! Every size the process monitor lays out with is its 1x size at the display
 //! scale, read once: at 1x, 1.25x, 1.5x and 2x each length is `scale().px` of
 //! its 1x length and each type size `scale().font` of its 1x size, and the
-//! shared table's rows and the findings' rows step by their own scaled
+//! shared table rows and the findings' rows step by their own scaled
 //! heights. Its own binary, so setting the scale races no other test.
 
 use apps_proofs::metrics::{card_metrics, metrics, ROW_H};

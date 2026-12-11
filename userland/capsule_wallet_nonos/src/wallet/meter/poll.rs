@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The meter's running job, asked on every tick while one runs (v1.4.14):
+ * The running job of the meter, asked on every tick while one runs (v1.4.14):
  * JOB answers at once, so the window never waits on the network.
  */
 
@@ -23,7 +23,7 @@ use crate::wallet::meter::job::{closed_due, outcome, Outcome};
 use crate::wallet::shield::due::Why;
 use crate::wallet::state::State;
 
-/// The meter's work on this tick: a running job, a purchase's step, or
+/// The work of the meter on this tick: a running job, the step of a purchase, or
 /// the mailbox. Whether the screen changed.
 pub fn tick(state: &mut State) -> bool {
     (state.meter.job.is_some() && poll(state))

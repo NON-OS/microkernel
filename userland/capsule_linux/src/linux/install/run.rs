@@ -33,7 +33,7 @@ pub(super) const RELEASE: &str = "v3.20";
 pub(super) const ARCH: &str = "x86_64";
 pub(super) const BRANCHES: [&str; 2] = ["main", "community"];
 
-/// Alpine's install, extras and all; `family::install` sends the other families elsewhere.
+/// Alpine install, extras and all; `family::install` sends the other families elsewhere.
 pub fn install(name: &str, pin: &[u8; 32], extras: &[&str]) -> Result<(), super::Why> {
     timing::timed(|| install_all(name, pin, extras))
 }

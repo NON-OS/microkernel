@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The crate's capability names are the kernel's, each at its own bit, read
+//! The capability names of the crate are those of the kernel, each at its own bit, read
 //! from the kernel source itself; and the seventeen forbidden ones are among them.
 
 use nsh_roles::caps::{bit, forbidden_mask, FORBIDDEN, KERNEL_CAPS};
 use nsh_roles::CapSet;
 
-/// Every `Name = 1 << n,` line of the kernel's capability table.
+/// Every `Name = 1 << n,` line of the capability table of the kernel.
 fn kernel_table() -> Vec<(String, u32)> {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../src/capabilities/types/defs.rs");
     let src = std::fs::read_to_string(path).expect("the kernel's capability table");

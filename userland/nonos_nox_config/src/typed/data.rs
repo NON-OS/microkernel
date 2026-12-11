@@ -27,5 +27,5 @@ pub struct TypedData {
     pub fields: usize,
 }
 
-/// Every struct the OS signs, in the order of the keyring's table.
+/// Every struct the OS signs, in the order of the table of the keyring.
 pub const TYPED: [&TypedData; 3] = [&VOUCHER, &PUBLISHER_BINDING, &RELEASE_ATTEST];

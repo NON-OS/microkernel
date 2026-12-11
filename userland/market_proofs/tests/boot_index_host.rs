@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The market's boot catalogue read, driven through boot_index::load.
+//! The boot catalogue read of the market, driven through boot_index::load.
 //
-// boot_index.rs, ingest/error.rs and libc's debug.rs are the shipped sources.
+// boot_index.rs, ingest/error.rs and libc debug.rs are the shipped sources.
 // boot_index names `nonos_libc` and `nonos_app_skeleton`, which this crate
 // answers as itself. Host stand-ins (boot_index_host/) are the baseline, the
 // ingest step, the store, the verifier bound, the syscall under mk_debug, the
-// capsule's pid and the vfs client. A swap of the boot_index mount path runs
+// capsule pid and the vfs client. A swap of the boot_index mount path runs
 // these on another file.
 
 extern crate alloc;

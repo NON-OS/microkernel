@@ -2,12 +2,12 @@
 
 Host proofs for the AHCI driver (`capsule_driver_ahci`). The crate includes the
 shipping driver source with `#[path]`, laid out in a directory tree that
-mirrors the driver's module paths, so `cargo test` runs the code that boots.
+mirrors the module paths of the driver, so `cargo test` runs the code that boots.
 
 ## What it proves
 
-162 `#[test]` functions over the driver's decisions, its open path, its
-command path and a port's hand-back:
+162 `#[test]` functions over the decisions of the driver, its open path, its
+command path and a port hand-back:
 
 - the SATA link-up predicates and the ATA disk signature (`sig_tests`, `tests`);
 - which disk is served when several carry the store or plan magic, or none does
@@ -22,16 +22,16 @@ command path and a port's hand-back:
   wait before issue (`engine::completion_tests`);
 - the command path end to end, issue to recovery, on a model HBA port and
   drive behind the host MMIO accessor (`model`, on model time, reaching memory
-  only in live DMA grants, by bus address, and holding PxCMD to 10.1.2's
-  order): slot 0's header, FIS and PRD byte by byte, a device error and the
+  only in live DMA grants, by bus address, and holding PxCMD to 10.1.2
+  order): slot 0 header, FIS and PRD byte by byte, a device error and the
   next command, a drive still running a command the driver gave up on (no late
   data or late write lands in the next request), a short PRDBC on a read or a
   write, a CR that will not clear, an HBA error while the drive goes on, a
   drive slow out of its reset (never issued to, never reset again inside
   31 s), a pulled disk, a device whose link is down (reset once a window), a
   drive that resets itself mid-command, slots that outlive recovery, the reply
-  each failure gets (the ATA status only for the disk's own error), the time a
-  request may take against the kernel's 35 s wait, and recovery by cause
+  each failure gets (the ATA status only for the error of the disk), the time a
+  request may take against the 35 s wait of the kernel, and recovery by cause
   (`model::tests`, `engine::cause_tests`, `engine::recover_cause_tests`,
   `engine::comreset_tests`);
 - which ports the mapped ABAR window reaches, which ports a sparse PI names,
@@ -39,7 +39,7 @@ command path and a port's hand-back:
   what the HBA reset must give back of CAP and PI (`window_tests`,
   `ports_tests`);
 - which PCI functions are taken for an HBA (SATA of any prog-if, Intel RAID
-  mode, never an Intel VMD, whose list must match the kernel's) and the
+  mode, never an Intel VMD, whose list must match those of the kernel) and the
   smallest ABAR taken (`discover_tests`);
 - the link bring-up after COMRESET: up, negotiating, or an empty port within
   its debounce; the COMRESET kick of a port stuck busy, never CLO, and the
@@ -49,7 +49,7 @@ command path and a port's hand-back:
   (`names_tests`, `identify_reply_tests`, `medium_tests`);
 - the open path, on a model HBA a dead driver left armed (port 0, PxCLB and
   PxFB on its frames), over the shim (`libc_shim`) logging each broker call
-  with the model's state: Memory Space at the claim, Bus Master only after the
+  with the state of the model: Memory Space at the claim, Bus Master only after the
   HBA reset, every port read stopped (a spared one stopped first), never for a
   refused controller (`setup::open_tests`, `spared_tests`,
   `refused_write_tests`, `controller::stopped_tests`);
@@ -71,5 +71,5 @@ walk itself: those need a boot.
 cd userland/ahci_link_proofs && cargo test --release
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

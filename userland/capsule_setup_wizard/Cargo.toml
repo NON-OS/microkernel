@@ -13,7 +13,7 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
 nonos_toolkit = { package = "nonos_toolkit", path = "../toolkit" }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_policy_proto = { path = "../policy_proto" }
-# The lock screen's passphrase rules, typed field and the keyring's wire.
+# The passphrase rules of the lock screen, typed field and the wire of the keyring.
 nonos_lock = { path = "../nonos_lock" }
 nonos_policy_client = { path = "../policy_client" }
 nonos_keymap = { path = "../nonos_keymap" }

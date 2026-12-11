@@ -7,7 +7,7 @@ the kernel forwards most crypto syscalls to, so hashing, signature
 verification, AEAD, X25519, HMAC and HKDF for capsules run here and not in
 kernel code. It computes every primitive in its own address space and makes no
 crypto syscall of its own. The capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ```text
 capsule
@@ -126,9 +126,9 @@ only and wipes them. `capsule_keyring` owns long-lived key material.
 ## Release evidence
 
 The static gate `nonos-ci/run-static-checks.sh` runs
-`scripts/check_mirror_caps.py` over the spawn mirror's capability word and
+`scripts/check_mirror_caps.py` over the capability word of the spawn mirror and
 enforces that `handle_crypto_encrypt`/`decrypt` and the hash shims route
-through this capsule's client rather than kernel-resident AEAD or hash code.
+through the client of this capsule rather than kernel-resident AEAD or hash code.
 
 ## Release checklist
 

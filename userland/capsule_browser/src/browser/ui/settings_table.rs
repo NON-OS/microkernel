@@ -54,7 +54,7 @@ const ABOUT: &[Row] = &[
     Row::Text("Engine", Line::Engine),
 ];
 
-/// The page, top to bottom: each section's heading and its rows.
+/// The page, top to bottom: each section heading and its rows.
 pub const SECTIONS: [(&str, &[Row]); 7] = [
     ("Appearance", APPEARANCE),
     ("Network", NETWORK),

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! net.sockets' readiness push end to end through its own source: client
-//! WATCH, UNWATCH and ARM, net.core's doorbells taken and ARMed, and the
+//! WATCH, UNWATCH and ARM, the doorbells of the net.core taken and ARMed, and the
 //! doorbells it rings in client threads, with net.core played by the
-//! shim's responder and every send to a thread kept by the shim.
+//! shim responder and every send to a thread kept by the shim.
 
 use std::collections::VecDeque;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -116,7 +116,7 @@ fn world() -> World {
             _ => frame(magic, op, 3, &[]),
         }
     });
-    // The service's table lives as long as the process, as the capsule's
+    // The table of the service lives as long as the process, as the capsule
     // does: whatever an earlier proof left outstanding or owed is ARMed and
     // settled before this one, so each starts with nothing out.
     serve::settle();
@@ -246,7 +246,7 @@ fn a_doorbell_the_waiter_lost_comes_back_in_its_arm() {
     assert_eq!(rung().len(), 1);
     // The waiter was in a call when it landed: ARM(0) gets it again.
     assert_eq!(arm_as(WAITER, 0), vec![Ready { token: 99, bits: READ }]);
-    // Another thread's ARM holds nothing of WAITER's.
+    // The ARM of Another thread holds nothing of those of WAITER.
     assert_eq!(arm_as(APP, 0), vec![]);
 }
 

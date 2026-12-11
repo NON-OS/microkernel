@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The frame painted, with the guest's pixels over its ground.
+//! The frame painted, with the guest pixels over its ground.
 
 use crate::wayland_frame::geometry::around_at;
 use crate::wayland_frame::paint::{paint, Look};
@@ -37,7 +37,7 @@ fn a_clear_guest_shows_the_frames_ground_and_its_pixels_land_inside() {
     client[..4].copy_from_slice(&0xFF12_3456u32.to_le_bytes());
     let a = around_at(cw as u32, ch as u32, 4, false, false);
     let mut out = vec![0u32; (a.w * a.h) as usize];
-    // SAFETY: a u32 buffer viewed as bytes, the way the capsule's frame is.
+    // SAFETY: a u32 buffer viewed as bytes, the way the frame of the capsule is.
     let bytes =
         unsafe { core::slice::from_raw_parts_mut(out.as_mut_ptr() as *mut u8, out.len() * 4) };
     let look = Look { title: b"swayimg", hover: DecorationHit::None, focused: true };

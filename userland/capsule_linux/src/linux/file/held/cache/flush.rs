@@ -26,7 +26,7 @@ use super::table::CACHE;
  * it go afterwards.
  */
 pub fn flush(path: &[u8], keep: bool) -> Result<(), i64> {
-    /* The pages a shared map changed are the file's: they go in first. */
+    /* The pages a shared map changed are those of the file: they go in first. */
     super::super::shared_maps::before_flush(path);
     let mut all = CACHE.0.borrow_mut();
     let Some(i) = all.iter().position(|e| e.path == path) else {
@@ -52,7 +52,7 @@ pub fn flush(path: &[u8], keep: bool) -> Result<(), i64> {
     Ok(())
 }
 
-/* Every changed file to the store: sync, and a process's exit. */
+/* Every changed file to the store: sync, and the exit of a process. */
 pub fn flush_all() -> Result<(), i64> {
     super::super::shared_maps::before_flush_all();
     let paths: Vec<Vec<u8>> =

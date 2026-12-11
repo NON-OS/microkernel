@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The pane's items the cursor never stops on: the page head, the cards and
-//! their heads, and the list rows' entries (`list_rows`): Wi-Fi's networks
-//! and saved ones, and Bluetooth's devices.
+//! The pane items the cursor never stops on: the page head, the cards and
+//! their heads, and the list rows' entries (`list_rows`): Wi-Fi networks
+//! and saved ones, and the devices of Bluetooth.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;
@@ -27,7 +27,7 @@ use crate::settings::state::State;
 use super::walk::Item;
 use super::{card, list_rows, page_head};
 
-/// `item` at `at`, in content coordinates, a card's full width.
+/// `item` at `at`, in content coordinates, the full width of a card.
 pub fn paint(fb: &mut PaintBuffer, state: &State, item: Item, scroll: u32, at: Rect) {
     let sy = at.y as i32 - scroll as i32;
     let blocks = blocks_for(state.section);

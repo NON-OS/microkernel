@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! What a typed character meets in a form field: the page's maxlength,
-//! refused as the page asked, and the browser's own bound, which is far past
+//! What a typed character meets in a form field: the maxlength of the page,
+//! refused as the page asked, and the bound of the browser, which is far past
 //! the 512 bytes every field used to stop at without a word.
 
 use super::field_room::{room, Room, INPUT_MAX, TEXTAREA_MAX};

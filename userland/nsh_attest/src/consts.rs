@@ -16,22 +16,22 @@
 
 //! The fixed shapes of a version 5 document and of what it carries.
 
-/// The document's first eight bytes.
+/// The first eight bytes of the document.
 pub const DOC_MAGIC: &[u8; 8] = b"NONOSATT";
-/// The only version this checker reads: K1's. Versions 3 and 4 quote PCRs
+/// The only version this checker reads: those of K1. Versions 3 and 4 quote PCRs
 /// 0, 1, 2 and 7 alone, which names the firmware and not the NONOS chain;
 /// 4 added the count of devices still reaching all of memory.
 pub const DOC_VERSION: u32 = 5;
 /// The largest document `HOST_PROOF` may carry.
 pub const MAX_DOC: usize = 1024 * 1024 + 64 * 1024;
 /// The PCRs a version 5 quote selects, in the order the document carries
-/// their values and the quote's digest covers them.
+/// their values and the digest of the quote covers them.
 pub const QUOTED_PCRS_V4: [u8; 8] = [0, 1, 2, 4, 7, 8, 9, 14];
 /// How many PCR values a version 5 document carries.
 pub const PCR_COUNT: usize = QUOTED_PCRS_V4.len();
-/// The PCRs the TCG event log must reproduce: the firmware's, and 14, whose
+/// The PCRs the TCG event log must reproduce: those of the firmware, and 14, whose
 /// capsule events the kernel appends. PCRs 8 and 9 are extended by the
-/// loader outside the log and are held to the release's values instead.
+/// loader outside the log and are held to the release values instead.
 pub const REPLAYED_PCRS: [u8; 6] = [0, 1, 2, 4, 7, 14];
 /// The firmware PCRs the enrolment certificate fixes, in its order.
 pub const ENROLLED_PCRS: [u8; 4] = [0, 1, 2, 7];
@@ -42,7 +42,7 @@ pub const MAX_ATTEST: usize = 1024;
 /// The largest ECDSA P-256 `TPMT_SIGNATURE`: two algorithms, then r and s
 /// of at most 32 bytes each, each after its size.
 pub const MAX_SIG: usize = 2 + 2 + 2 + 32 + 2 + 32;
-/// The attestation key's uncompressed point, x then y.
+/// The uncompressed point of the attestation key, x then y.
 pub const AK_LEN: usize = 64;
 /// One SHA-256 PCR value.
 pub const PCR_LEN: usize = 32;

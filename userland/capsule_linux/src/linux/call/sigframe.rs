@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The `rt_sigframe` x86-64 puts on a thread's stack to enter a signal handler:
+//! The `rt_sigframe` x86-64 puts on the stack of a thread to enter a signal handler:
 //! its layout, and what a handler is entered with (sigframe_build writes it,
 //! sigframe_read reads it back). Pure, so the layout is checked against a
 //! round trip without a guest. It matches Linux `struct rt_sigframe`:

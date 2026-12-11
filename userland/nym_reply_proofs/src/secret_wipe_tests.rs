@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! net.nym's secrets leave nothing behind when they are done: a dropped copy
+//! the secrets of net.nym leave nothing behind when they are done: a dropped copy
 //! of the client identity. The bytes are read back where they lay; the
-//! gateway key's slot is key_slot_tests'.
+//! the slot of gateway key is key_slot_tests'.
 
 use core::mem::ManuallyDrop;
 use core::ptr;

@@ -37,7 +37,7 @@ impl CapSet {
         })
     }
 
-    /// A role's ceiling: known names, and none of the forbidden ones.
+    /// The ceiling of a role: known names, and none of the forbidden ones.
     pub fn ceiling(names: &CapNames<'_>) -> Result<CapSet, CapError> {
         let set = CapSet::named(names)?;
         match set.0 & forbidden_mask() {

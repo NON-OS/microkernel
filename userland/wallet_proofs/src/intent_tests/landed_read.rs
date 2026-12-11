@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /* Whether a sent publisher call landed: the READ asked (a view of
- * settle_proto's table, its words in their forms) and each kind's answer,
+ * the table of the settle_proto, its words in their forms) and the answer of each kind,
  * read strictly. */
 
 use nonos_marketplace_abi::bond_id;

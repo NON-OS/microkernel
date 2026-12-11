@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Linux window shown from the client's own buffer, pinned in place
-//! (MkPeerPin), drawn by the compositor over the window's frame as the
-//! layer's content (OP_LAYER_CONTENT): no pixel of it is read out of the
+//! A Linux window shown from the buffer of the client, pinned in place
+//! (MkPeerPin), drawn by the compositor over the frame of the window as the
+//! the content of the layer (OP_LAYER_CONTENT): no pixel of it is read out of the
 //! guest or laid by the bridge. The copy path (damage_part, show) stays
 //! for every commit the pin does not fit, and for every pin refused.
 

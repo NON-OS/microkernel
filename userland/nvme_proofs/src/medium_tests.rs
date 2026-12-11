@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Who the driver serves: the medium, and everything that names the disk,
-//! answers only the kernel's client (pid 0) or a sender the kernel says holds
+//! answers only the kernel client (pid 0) or a sender the kernel says holds
 //! StoreWrite. Any other capsule could otherwise read or overwrite every
-//! sector, another system's partitions among them.
+//! sector, another system partitions among them.
 
 use crate::medium_rule::allows;
 use crate::protocol::{

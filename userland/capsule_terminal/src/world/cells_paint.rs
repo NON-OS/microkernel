@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The world's cells onto the window, a box of them at a time: the
-//! picture's pixels, two to a cell, and the odd glyph over them.
+//! The world cells onto the window, a box of them at a time: the
+//! the pixels of the picture, two to a cell, and the odd glyph over them.
 
 use nonos_app_skeleton::PaintBuffer;
 
@@ -27,7 +27,7 @@ impl World {
     /// The cells in the box `x0, y0, x1, y1` (exclusive) of a grid `cols`
     /// wide: each its two square pixels of the picture, and any glyph over
     /// them in its own colour. Each half of a row of cells is one scanline,
-    /// filled once and copied down the half's height, rather than a
+    /// filled once and copied down the height of the half, rather than a
     /// rectangle a cell: tens of thousands of fills a frame become a few
     /// hundred copies.
     pub(super) fn draw_cells(

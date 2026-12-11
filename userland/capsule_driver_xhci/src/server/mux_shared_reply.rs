@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! OP_SLOT_OF_PORT's answer: the shared slot and its claimed interfaces.
+//! The answer of OP_SLOT_OF_PORT: the shared slot and its claimed interfaces.
 
 use crate::protocol::{encode_response_header, write_status, Request, RESP_HDR_LEN, STATUS_LEN};
 use crate::server::reply::send;

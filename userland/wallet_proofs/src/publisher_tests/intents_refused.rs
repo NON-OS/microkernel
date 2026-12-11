@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every call from the entry is first held to binding_plan's checks: an
+//! Every call from the entry is first held to the checks of binding_plan: an
 //! entry not sold, paying another account, or naming another bond builds
-//! nothing, and a release index past the entry's releases neither.
+//! nothing, and a release index past the entry releases neither.
 
 use nonos_marketplace_abi::{MarketplaceEntry, SettleMode};
 

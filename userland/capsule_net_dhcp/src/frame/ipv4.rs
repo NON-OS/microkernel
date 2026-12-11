@@ -61,7 +61,7 @@ pub struct Received {
 
 /*
  * The DHCP client reads off the link with no net.ip below it, so it makes
- * net.ip's checks itself: the header checksum, a total length that covers
+ * net.ip checks itself: the header checksum, a total length that covers
  * the header and fits the frame (what follows it is Ethernet padding), and
  * no fragment, which this client cannot reassemble.
  */

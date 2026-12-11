@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Which devices are taken: the listed ones with the chip's vendor
+//! Which devices are taken: the listed ones with the chip vendor
 //! interface; an unlisted one, or a listed one offering only a class
-//! configuration, is another driver's and is never touched.
+//! configuration, is another driver and is never touched.
 
 use nonos_usbnet::mock::Call;
 use nonos_usbnet::Setup;

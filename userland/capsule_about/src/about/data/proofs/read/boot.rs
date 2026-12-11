@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The boot chain's marks and the route the policy store chose.
+//! The boot chain marks and the route the policy store chose.
 
 use super::super::session::{Boot, Mark};
 use crate::about::data::verify::{recorded, Verdict};

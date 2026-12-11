@@ -14,18 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The shape every section shares: a card headed by the section's name,
+//! The shape every section shares: a card headed by the name of the section,
 //! holding a row per setting. One table per section is all a new panel
 //! costs.
 
 use super::sects_a::{APPEARANCE, EDITING};
 
-/// A row's control. Every kind has something behind it: the dropdowns the
+/// The control of a row. Every kind has something behind it: the dropdowns the
 /// panel used to draw had nothing behind them to open, and a control that
 /// cannot be operated is not a disabled control, it is a picture of one.
 #[derive(Clone, Copy)]
 pub(super) enum Ctl {
-    /// A switch over a bit of the section's state.
+    /// A switch over a bit of the state of the section.
     Toggle(u32),
     /// The name of the theme in force; a press steps to the next one.
     Theme,

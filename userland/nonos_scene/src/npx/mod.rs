@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The city's baked art (`art/city/baked/*.npx`, written by
+//! The baked art of the city (`art/city/baked/*.npx`, written by
 //! `art/city/bake.py`): palette-indexed, run-length images, frames side by
 //! side. Index 0 is clear; a palette entry is index - 1. An image may carry
-//! each colour's unlit twin, for the towers' windows. A map with no
+//! the unlit twin of each colour, for the towers' windows. A map with no
 //! palette (the towers' windows) holds numbers, not colours.
 
 use alloc::vec::Vec;
@@ -45,7 +45,7 @@ pub enum Bad {
 }
 
 impl Image {
-    /// One frame's width.
+    /// The width of one frame.
     pub fn fw(&self) -> usize {
         self.w / self.frames.max(1)
     }

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The home screen's tiles: the coins, where their figures came from, and
+//! The tiles of the home screen: the coins, where their figures came from, and
 //! the quiet rows below.
 
 use alloc::string::String;
@@ -51,7 +51,7 @@ pub(super) fn coins(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32
 }
 
 /// Where the figures above came from: the block, the host and the network
-/// of this network's last whole read, and how long ago. Its height.
+/// of the last whole of this network read, and how long ago. Its height.
 pub(super) fn read(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
     let last = state.net.last_read[usize::from(crate::wallet::chain::is_sepolia())];
     let line = crate::wallet::net::last_read::read_line(last, nonos_libc::mk_uptime_ms());

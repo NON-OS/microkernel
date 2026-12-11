@@ -32,7 +32,7 @@ const PILLS_Y: u32 = 114;
 pub(super) const PILL_GAP: u32 = 8;
 const CARD_PAD: u32 = 6;
 
-/// Where an internal page's header, filter pills and list sit, in
+/// Where an internal page header, filter pills and list sit, in
 /// content-local pixels at the display scale. The header band stays put;
 /// the list under it moves up by `scroll`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -3,19 +3,18 @@
 An I2C controller, a bus and a device, modelled from their specifications so
 a driver can be run against them on the host.
 
-`nonos_devmodel` puts a register window in memory and lets a driver's own
-accessor read and write it. That proves a bring-up sequence. It cannot prove
-a transfer, because the DesignWare core's data register is a FIFO on both
+`nonos_devmodel` puts a register window in memory and lets the accessor of a driver read and write it. That proves a bring-up sequence. It cannot prove
+a transfer, because the data register of the DesignWare core is a FIFO on both
 sides: a write pushes a command, a read pops a byte, and reading the
 abort-clear register is what clears the abort. Memory cannot see a read.
 
-This crate is reached differently. A proof crate replaces the driver's
+This crate is reached differently. A proof crate replaces the driver
 register accessor, one small file, with one that forwards every access to
-[`Designware`], a core with each register's read and write semantics written
+[`Designware`], a core with the read of each register and write semantics written
 from the databook. Below it sits a [`Bus`] with [`Target`]s, and
 [`HidOverI2c`] is a precision touchpad speaking HID over I2C on that bus.
 [`Expander`] is a GPIO expander of the PCA9555 kind beside it and [`Sensor`]
-a thermal sensor of the LM75 kind, devices the touchpad's driver must never
+a thermal sensor of the LM75 kind, devices the driver of the touchpad must never
 touch, which count every byte read from them and keep every byte written.
 
 ## What the model enforces
@@ -48,13 +47,13 @@ the failure shows up somewhere else.
 Register writes in order, so a bring-up can be checked as a sequence. The
 bus trace: every START and repeated START with its acknowledgement, every
 byte with its acknowledgement, every read with whether the master NACKed it,
-every STOP. The device's view: which register was read, which command was
+every STOP. The view of the device: which register was read, which command was
 received with what report, what feature report the host set.
 
 ## What it does not prove
 
 Timing. The model has no clock; SCL counts are checked arithmetically by the
-proof crates against the specification's minimums, not observed on a wire.
+proof crates against the minimums of the specification, not observed on a wire.
 Silicon errata. A part that departs from the databook departs from this too.
 
 ## Who uses it
@@ -62,5 +61,5 @@ Silicon errata. A part that departs from the databook departs from this too.
 `i2c_hid_proofs` and `i2c_transfer_proofs` depend on it by path. It is a
 host-only library and ships in no image.
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The receive handler over what the part writes: a slot still the part's
+//! The receive handler over what the part writes: a slot still the part
 //! answers "again"; a descriptor that is split, carries the error summary,
 //! or holds a length no frame has answers E_IO with nothing copied; and a
 //! good frame comes back whole behind its length, without its CRC.

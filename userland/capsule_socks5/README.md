@@ -42,7 +42,7 @@ Debug backs the `mk_debug` trace lines in `src/server/trace.rs`. Crypto was held
   (`src/server/reply.rs`). A numbered answer is kept and repeated if the caller asks for the
   same number again (`src/server/kept.rs`).
 - A conversation is keyed on the kernel-attested pid and the stream it named
-  (`src/server/who.rs`), so no caller reaches another's; one caller holds at most
+  (`src/server/who.rs`), so no caller reaches another; one caller holds at most
   `STREAMS_PER_CALLER = 8` and keeps that many answers.
 - Handshake state is per conversation, up to `MAX_CLIENTS = 32` (`src/server/clients.rs`);
   tunnels are tracked in a fixed table of `MAX_CONNS = 64` (`src/manager/table.rs`).
@@ -64,7 +64,7 @@ Debug backs the `mk_debug` trace lines in `src/server/trace.rs`. Crypto was held
 ## State and privacy
 
 All state is in capsule memory (`src/server/state.rs`); nothing is persisted. The exit is
-chosen in `src/nym/exit.rs`: a configured exit wins, otherwise one from `net.nym`'s directory
+chosen in `src/nym/exit.rs`: a configured exit wins, otherwise one from `net.nym` directory
 (`OP_GET_EXIT`, `src/nym/discover.rs`), otherwise the four compiled-in addresses in
 `src/nym/bootstrap.rs`. An exit with an all-zero key or identity is rejected. An exit that has
 delivered nothing within `SILENCE_MS = 12_000` of its first send is rotated
@@ -79,7 +79,7 @@ The serial log is readable by whoever holds the machine.
 - Build: `make nonos-mk-socks5`; sign and verify targets are `nonos-mk-socks5-sign` and
   `nonos-mk-socks5-verify` (from `nonos-mk/capsule.mk`).
 - Host tests: `userland/capsule_socks5_proofs` mounts the wire, conn, manager, tunnel and
-  watch modules and the server's clients, gather, inbox, kept, reply and request modules, plus
+  watch modules and the server clients, gather, inbox, kept, reply and request modules, plus
   `nym/batch.rs` and parts of `nonos_route_link`, by `#[path]`. `nix flake check`
   runs it (`tools/nix/checks.nix`), as CI does in `.github/workflows/verify.yml`.
 
@@ -93,4 +93,4 @@ The serial log is readable by whoever holds the machine.
 - It serves one request at a time, so an answer that waits on the exit holds every other
   caller for that long.
 
-See [the SOCKS5 bridge and network routes](../../docs/handbook/network/socks5-and-routes.md).
+See [the SOCKS5 bridge and network routes](../../docs/using/privacy-network.md).

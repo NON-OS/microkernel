@@ -57,7 +57,7 @@ fn no_name_is_ever_a_prefix_of_what_was_asked_for() {
     /*
      * The failure this guards against: a name cut to the buffer would still
      * compare equal to a shorter registered endpoint under a prefix match, so
-     * a capsule could be handed another capsule's replies. Refusing is the
+     * a capsule could be handed the replies of another capsule. Refusing is the
      * only safe answer, and this checks refusal rather than trusting it.
      */
     for len in [MAX_INBOX_NAME + 1, MAX_INBOX_NAME + 7, 512] {

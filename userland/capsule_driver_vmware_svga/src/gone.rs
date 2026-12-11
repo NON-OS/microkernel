@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's word that the adapter has left (DGON, from sender 0). The
-//! device is already out of the broker's table, its grants revoked and its
+//! The word of the kernel that the adapter has left (DGON, from sender 0). The
+//! device is already out of the table of the broker, its grants revoked and its
 //! windows fenced, so nothing is touched again: the driver exits at once
 //! without running a destructor, and the kernel takes back what it held.
 //! The compositor is told first, one OUTPUT_NOTICE into its inbox, so it
@@ -24,7 +24,7 @@
 use nonos_gfx_wire::notice::{notice, LEAVING};
 use nonos_libc::{mk_exit, mk_ipc_send_to_pid, EXIT_ABSENT};
 
-/// A DGON named this driver's device (`turn`); `owner` is the compositor
+/// A DGON named the device of this driver (`turn`); `owner` is the compositor
 /// that asked for its primary, if one has.
 pub fn leave(owner: Option<u32>) -> ! {
     if let Some(pid) = owner {

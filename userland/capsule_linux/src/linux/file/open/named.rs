@@ -41,11 +41,11 @@ pub fn open_named(guest: &mut Guest, named: Vec<u8>, flags: u64, mode: u64) -> u
     if dev::device_of(&full).is_some() {
         return dev::open_path(guest, &full, flags);
     }
-    /* /models is the data volume's, read-only; it is never the store's. */
+    /* /models is the data volume, read-only; it is never that of the store. */
     if let Some(got) = models::open(guest, &full, flags) {
         return got;
     }
-    /* The person's Documents and Downloads are the broker's (file/user). */
+    /* The person Documents and Downloads are the broker (file/user). */
     if let Some(got) = user::open(guest, &full, flags, mode) {
         return got;
     }

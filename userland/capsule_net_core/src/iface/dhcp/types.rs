@@ -21,7 +21,7 @@ use crate::state::DNS_SERVERS;
 pub struct ConfiguredLease {
     pub address: Ipv4Cidr,
     pub router: Option<Ipv4Address>,
-    /// The lease's DNS servers in its order; unused entries are zero.
+    /// The DNS servers of the lease in its order; unused entries are zero.
     pub dns: [[u8; 4]; DNS_SERVERS],
 }
 

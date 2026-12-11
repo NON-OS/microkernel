@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The probe's serial lines, its report among them, its clock, and a pause
+//! The serial lines of the probe, its report among them, its clock, and a pause
 //! on its own port.
 
 use alloc::format;
@@ -23,7 +23,7 @@ use nonos_libc::{mk_debug, mk_ipc_recv_from, mk_time_millis};
 
 use crate::listen::Heard;
 
-/// The probe's own service port, which it receives on only to wait.
+/// The service port of the probe, which it receives on only to wait.
 pub(crate) const OWN_PORT: u64 = 4454;
 
 pub(crate) fn say(text: &str) {

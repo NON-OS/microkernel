@@ -31,8 +31,8 @@ pub fn store(key: SocketKey, rest: &[u8]) -> bool {
     if rest.is_empty() {
         return true;
     }
-    // A remainder is part of one frame's body, so it is never longer than the
-    // slot that holds it (`[u8; MAX_BODY]`). `decode` already bounds a frame's
+    // A remainder is part of the body of one frame, so it is never longer than the
+    // slot that holds it (`[u8; MAX_BODY]`). `decode` already bounds a frame
     // body to MAX_BODY, so every remainder today is within it; refuse anything
     // longer here rather than let the `copy_from_slice` below run past the
     // slot, keeping the bound local to the copy it protects should the reader

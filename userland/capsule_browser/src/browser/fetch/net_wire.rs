@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The fetch machine's calls, carried out by net.sockets.
+//! The calls of the fetch machine, carried out by net.sockets.
 
 use nonos_libc::mk_debug;
 

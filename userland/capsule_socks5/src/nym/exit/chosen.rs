@@ -31,7 +31,7 @@ use super::record::RECORD;
 /// asks for, so that choice is made for you.
 pub(super) static EXIT: Mutex<Option<Exit>> = Mutex::new(None);
 
-/// Position in the directory's exit list. `find_exit` wraps it, so it only
+/// Position in the exit list of the directory. `find_exit` wraps it, so it only
 /// ever grows; each rotation moves one node further along.
 pub(super) static INDEX: AtomicU32 = AtomicU32::new(0);
 

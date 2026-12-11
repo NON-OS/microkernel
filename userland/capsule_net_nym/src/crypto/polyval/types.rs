@@ -16,7 +16,7 @@
 
 /// POLYVAL state, RFC 8452 section 3.
 ///
-/// This is GHASH's field seen the other way round: POLYVAL works in a
+/// This is the field of GHASH seen the other way round: POLYVAL works in a
 /// little-endian bit order over the reversed polynomial, so the reduction
 /// constant is 0xC200..0 applied on a right shift rather than 0xE100..0 on a
 /// left shift. Mixing the two conventions produces a tag that looks plausible

@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The machine's data volume, by names of a slash and 1 to 63 [A-Za-z0-9._-]; errnos negative.
+//! The machine data volume, by names of a slash and 1 to 63 [A-Za-z0-9._-]; errnos negative.
 
 use crate::syscall::{
     call_raw, N_MK_DATA_FEED, N_MK_DATA_FEED_BEGIN, N_MK_DATA_IMPORT, N_MK_DATA_PASSPHRASE,
     N_MK_DATA_READ, N_MK_DATA_REMOVE, N_MK_DATA_STAT,
 };
 
-/// Import the disk plan's file as `name`, kept only if it is `bytes` long
+/// Import the file of the disk plan as `name`, kept only if it is `bytes` long
 /// and its SHA-256 is `sha256`. Needs StoreWrite and FileSystem. Its size.
 pub fn mk_data_import(name: &[u8], sha256: &[u8; 32], bytes: u64) -> i64 {
     let (p, n) = (name.as_ptr() as u64, name.len() as u64);
@@ -63,12 +63,12 @@ pub fn mk_data_feed_begin(name: &[u8], sha256: &[u8; 32], bytes: u64, probe: boo
     call_raw(N_MK_DATA_FEED_BEGIN, [p, n, sha256.as_ptr() as u64, bytes, probe as u64, 0])
 }
 
-/// Seal `chunk`, at most 1 MiB, after what the caller's stream holds; how far it has come.
+/// Seal `chunk`, at most 1 MiB, after what the stream of the caller holds; how far it has come.
 pub fn mk_data_feed(chunk: &[u8]) -> i64 {
     call_raw(N_MK_DATA_FEED, [chunk.as_ptr() as u64, chunk.len() as u64, 0, 0, 0, 0])
 }
 
-/// End the caller's stream: `keep` puts it down, mark saved, and says where;
+/// End the stream of the caller: `keep` puts it down, mark saved, and says where;
 /// else the file is linked only if whole with its SHA-256 (its size; EBADMSG).
 pub fn mk_data_feed_end(keep: bool) -> i64 {
     call_raw(N_MK_DATA_FEED, [0, 0, if keep { 2 } else { 1 }, 0, 0, 0])

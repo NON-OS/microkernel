@@ -17,7 +17,7 @@
 //! With Nym or Tor chosen and its service gone, nothing leaves direct:
 //! not the navigation, a stylesheet, an image, a script, a relaunch, nor a
 //! request on a direct connection kept from a page before. A route that was
-//! off used to mean direct, and the old page's later fetches went out in
+//! off used to mean direct, and the later fetches of the old page went out in
 //! the clear.
 
 use super::fetch_fixtures::url_of;
@@ -28,7 +28,7 @@ use crate::browser::fetch::pool::{retain, Pool, Refused};
 use crate::browser::net::mixnet::{Network, Routes, Way};
 
 /// Every page the reader may be on with a private network chosen whose
-/// service is not running, net.anon's too for .onion pages.
+/// service is not running, net.anon too for .onion pages.
 fn route_off() -> Vec<Routes> {
     let mut all = Vec::new();
     for host in ["example.org", "search.onion"] {

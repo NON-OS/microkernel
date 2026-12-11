@@ -28,7 +28,7 @@ pub fn run(mut driver: Driver) -> ! {
     // The gen3 radio comes up once, before the first request; on an adapter
     // this path does not run it records why, for the status reply.
     let mut radio = Radio::start(&mut driver);
-    // Large enough for net_core's largest frame; a control request (a join
+    // Large enough for the largest frame of the net_core; a control request (a join
     // body is at most 99 bytes) is far shorter.
     let mut rx = vec![0u8; wire::HDR_LEN + wire::MAX_FRAME];
     let mut reply = vec![0u8; REPLY_MAX];
@@ -37,7 +37,7 @@ pub fn run(mut driver: Driver) -> ! {
         let mut sender_pid = 0u32;
         let wait = if radio.scanning() || radio.joined() { SCAN_TICK_MS } else { 0 };
         let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender_pid);
-        // A receive that failed at once sleeps in recv_ready, so the radio's
+        // A receive that failed at once sleeps in recv_ready, so the radio
         // tick keeps its pace even if the inbox is gone.
         let ready = nonos_libc::recv_ready(n);
         radio.tick();

@@ -114,9 +114,9 @@ struct dpc_ctx {
 
 /*
  * NONOS: a name is resolved by net.dns (abi/services.toml [dns]), never by
- * queries this library sends itself, so the system's choice of network
+ * queries this library sends itself, so the system choice of network
  * decides how a lookup leaves the machine. /etc/resolv.conf is not read:
- * there are no search domains and no nameservers of the program's own.
+ * there are no search domains and no nameservers of the program.
  * net.dns answers one address per type; an unspecified family asks for both.
  */
 #include "../nonos/nonos.h"
@@ -124,7 +124,7 @@ struct dpc_ctx {
 #define DNS_MAGIC 0x4E444E53u
 #define DNS_HDR 20
 enum { OP_RESOLVE_A = 2, OP_RESOLVE_AAAA = 3 };
-/* Two services answer to net.dns, with codes that differ: net.core's (the
+/* Two services answer to net.dns, with codes that differ: net.core (the
  * standard image: A only, every failed lookup SERVFAIL 10, no NXDOMAIN) and
  * capsule_net_dns (the legacy split stack: A and AAAA, NXDOMAIN 7, SERVFAIL
  * 8, PERM 10). abi/services.toml has both. 10 is EAI_FAIL for either: a
@@ -222,7 +222,7 @@ static int name_from_dns_search(struct address buf[static MAXADDRS], char canon[
 	}
 	if (cnt) return cnt;
 	/* A type the service does not answer found nothing, and only the other
-	 * type's answer says why. */
+	 * type answer says why. */
 	if (err6 == NO_SUCH_TYPE) err6 = family == AF_INET6 ? EAI_NONAME : err4;
 	if (err4 == NO_SUCH_TYPE) err4 = family == AF_INET ? EAI_NONAME : err6;
 	/* Nothing found: say the least final reason either type gave. */
@@ -328,7 +328,7 @@ int __lookup_name(struct address buf[static MAXADDRS], char canon[static 256], c
 		else flags -= AI_V4MAPPED;
 	}
 
-	/* Try each backend until there's at least one result. */
+	/* Try each backend until there is at least one result. */
 	cnt = name_from_null(buf, name, family, flags);
 	if (!cnt) cnt = name_from_numeric(buf, name, family);
 	if (!cnt && !(flags & AI_NUMERICHOST)) {

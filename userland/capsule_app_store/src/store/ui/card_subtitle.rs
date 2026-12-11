@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A card's second line: a download's progress, a tier's model, or the
-//! listing's origin.
+//! The second line of a card: a download progress, a tier model, or the
+//! the origin of listing.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
@@ -28,7 +28,7 @@ use crate::store::route_offer::progress_line;
 
 use super::super::bytes::as_str;
 
-/// How far below a card's top the line starts, in logical pixels.
+/// How far below a card top the line starts, in logical pixels.
 const SUB_TOP: u32 = 34;
 
 /// The line at `text_x` in the card whose top is `y`, cut to `room`.

@@ -151,7 +151,7 @@ fn a_page_that_cannot_be_mapped_frees_its_frame_then_undoes_the_rest() {
     }
 }
 
-/// map_fresh.rs and map_kernel.rs without whitespace: the kernel's half,
+/// map_fresh.rs and map_kernel.rs without whitespace: the half of the kernel,
 /// read as text.
 fn kernel_side() -> String {
     ["map_fresh.rs", "map_kernel.rs"]

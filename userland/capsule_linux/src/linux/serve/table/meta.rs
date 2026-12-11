@@ -24,7 +24,7 @@ use crate::linux::file;
 use crate::linux::file::flags;
 use crate::linux::guest::Guest;
 
-/* fstatat's AT_SYMLINK_NOFOLLOW, which lstat is. */
+/* the AT_SYMLINK_NOFOLLOW of the fstatat, which lstat is. */
 const NOFOLLOW: u64 = 0x100;
 
 pub fn meta_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {

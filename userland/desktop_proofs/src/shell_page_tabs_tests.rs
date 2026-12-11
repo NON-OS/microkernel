@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The Launchpad's page tabs light only the tab under the pointer and a
+//! The page of the Launchpad tabs light only the tab under the pointer and a
 //! click names the page whose tab it lands in.
 
 use nonos_toolkit::theme::roles;

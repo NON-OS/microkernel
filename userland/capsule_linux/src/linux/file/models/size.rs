@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A model's size on the volume, importing a pinned one that is not there. */
+/* The size of a model on the volume, importing a pinned one that is not there. */
 
 use crate::linux::abi::errno;
 use nonos_libc::{mk_data_import, mk_data_stat};
@@ -23,9 +23,9 @@ use super::pinned::pin_of;
 use super::verified::{held_to, verified};
 
 /*
- * The file's size. A pinned model not on the volume yet is imported first,
+ * The size of the file. A pinned model not on the volume yet is imported first,
  * and kept only if it hashes to its pin; the outcome is said by name. One
- * that is there already is opened only if the kernel's import record of it
+ * that is there already is opened only if the kernel import record of it
  * is its pin, digest and length.
  */
 pub fn size_of(name: &[u8]) -> Result<u64, i64> {
@@ -36,7 +36,7 @@ pub fn size_of(name: &[u8]) -> Result<u64, i64> {
         None if got >= 0 => return Ok(got as u64),
         /* The volume itself refused: not ready, locked, or none. The person
          * at the terminal is told which, as after an import, not left with
-         * the program's bare failure to open its model. */
+         * the bare failure of the program to open its model. */
         Some(pin) => {
             super::first_use::after(got, pin.tier);
             return Err(-got);

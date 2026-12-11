@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The kernel's use of the heap growth rules, by its source.
+//! The kernel use of the heap growth rules, by its source.
 
 const MAP: &str = include_str!("../../../../src/memory/paging/manager/mapping/map.rs");
 const VM: &str = include_str!("../../../../src/kernel_core/init/entry/init_vm_and_protection.rs");

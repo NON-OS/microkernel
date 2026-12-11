@@ -18,7 +18,7 @@
 // checksum is verified BEFORE any derivation, and only a phrase that passes
 // derives m/44'/60'/0'/0/0 and stores the account key. A mistyped phrase is
 // rejected outright; it can never produce a plausible-but-wrong account. The
-// request buffer holding the words is the runner's, wiped after dispatch;
+// request buffer holding the words is that of the runner, wiped after dispatch;
 // every copy made here is wiped before return.
 
 use alloc::vec::Vec;

@@ -1,6 +1,6 @@
 # e1000_proofs
 
-Host-runnable proofs for the e1000 driver's device-facing descriptor rings.
+Host-runnable proofs for the e1000 driver device-facing descriptor rings.
 The real driver source is included through `#[path]` and run on the host.
 
 ## RX: hostile descriptors cannot leave the ring or oversize a copy
@@ -13,7 +13,7 @@ does not advance the ring; a completed one yields exactly the head slot,
 clears the descriptor, and advances the head in range; and a nonzero length
 reaches the copy path only for an error-free end-of-packet frame bounded by
 the Ethernet maximum. A constant-relation test pins that maximum inside the
-per-slot buffer, so the handler's copy from `buffer_va(idx)` cannot leave the
+per-slot buffer, so the copy of the handler from `buffer_va(idx)` cannot leave the
 slot.
 
 ## TX: posting stays inside the ring
@@ -26,7 +26,7 @@ DD bit. Proven over every length and every reachable tail.
 
 Header decoding is total, rejects short or mistagged buffers, reads every
 field from its wire offset in little-endian order, and an encoded response
-header decodes back to the request's fields.
+header decodes back to the fields of the request.
 
 Kani harnesses prove all three claims over all inputs within their bounds,
 with every ring dereference checked by the model checker.
@@ -51,7 +51,7 @@ EEPROM address, and neither the receiver nor the transmitter was enabled. A
 mutation that falls back to any address without entropy kills that test.
 With entropy the drawn address is locally administered unicast, RAL0/RAH0
 hold it with the valid bit set, the 128 multicast table entries are cleared,
-both rings are named to the part at the driver's layout, the receive ring is
+both rings are named to the part at the layout of the driver, the receive ring is
 primed with its buffer addresses, and both directions end up enabled. The
 reset handshake is proven against a part that completes it and against one
 that never does.
@@ -61,5 +61,5 @@ property of the source and is not asserted here: a window reads back final
 state, and a part sampling from another thread misses a gap of a few
 instructions.
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

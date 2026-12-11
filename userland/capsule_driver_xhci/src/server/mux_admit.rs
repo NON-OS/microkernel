@@ -17,7 +17,7 @@
 //! A request that binds a device (slots/binds.rs) weighed against its
 //! standing (slots/authorize.rs). SET_CONFIGURATION is weighed against the
 //! configuration it sets, a pipe or hub against the current one; one not
-//! yet judged is read here, through the same path as a class driver's
+//! yet judged is read here, through the same path as a class driver
 //! read, and judged. Under Allow nothing is read and nothing changes.
 
 use nonos_libc::mk_debug;

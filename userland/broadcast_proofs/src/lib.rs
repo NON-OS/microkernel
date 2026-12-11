@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Host proofs for the broadcast deadline. `book` and `halves` are the
-//! kernel's own files.
+//! the files of kernel.
 
-// The kernel's book has a const `new` for its static and no `Default`; the
+// The book of the kernel has a const `new` for its static and no `Default`; the
 // proofs give it one (book_default.rs).
 #[path = "../../../src/arch/aarch64/timer/broadcast/book.rs"]
 pub mod book;

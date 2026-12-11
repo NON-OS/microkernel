@@ -16,7 +16,7 @@
 
 //! The pages a channel shares with the host. The host writes them while the
 //! driver reads, so every access is a copy through this trait, never a
-//! reference: the driver's own view lives in its own memory, and each index
+//! reference: the view of the driver lives in its own memory, and each index
 //! the host owns is read once, then checked before use.
 
 use core::sync::atomic::{fence, AtomicU32, Ordering};
@@ -35,13 +35,13 @@ pub trait Shared {
     fn load32(&self, at: usize) -> u32;
     /// A ring index or flag the other side reads, written with release order.
     fn store32(&mut self, at: usize, v: u32);
-    /// A full barrier between this side's writes and its next reads.
+    /// A full barrier between this side writes and its next reads.
     fn barrier(&self) {
         fence(Ordering::SeqCst);
     }
 }
 
-/// Shared pages at a pointer: the driver's DMA grant, mapped into it.
+/// Shared pages at a pointer: the DMA grant of the driver, mapped into it.
 pub struct Pages {
     base: *mut u8,
     len: usize,

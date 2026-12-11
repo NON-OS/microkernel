@@ -15,8 +15,8 @@ default (`Capsule.mk` says how to turn it on). Off, the shell draws neither,
 registers no window with the wm, sets no band at the foot of the screen,
 answers `OP_SPOTLIGHT_OPEN` as an op it does not serve, and runs no dock sync
 or dock timers; the menu bar keeps its menus, status and clock, without the
-Launchpad's magnifier and menu rows. On, the shell registers the dock's popup
-window and tells the wm the dock's band (`OP_BOTTOM_BAND_SET`), which new
+Launchpad magnifier and menu rows. On, the shell registers the dock popup
+window and tells the wm the band of the dock (`OP_BOTTOM_BAND_SET`), which new
 windows are placed and sized clear of.
 It consumes the compositor, wm and input router services and coordinates
 with the wallpaper and market capsules. No graphics hardware is touched
@@ -41,7 +41,7 @@ wm / wallpaper / market (peer IPC)
 - `MkIpcCall` against the compositor, wm, input router, wallpaper,
   market and vfs.
 - `MkMmap` allocates the overlay backing buffer, sized from the
-  compositor's `OP_DISPLAY_INFO`.
+  compositor `OP_DISPLAY_INFO`.
 - `MkSurfaceRegister` / `MkSurfaceShare` publish the overlay.
 - `MkSpawnInstance` opens another window of an app from the dock. An app
   with no window open is first offered to the process started for it at
@@ -57,21 +57,21 @@ wm / wallpaper / market (peer IPC)
 |---|---|---|
 | `OP_HEALTHCHECK` | 0x0001 | liveness ping |
 | `OP_TRAY_REGISTER` | 0x0002 | app registers a tray entry |
-| `OP_TRAY_UPDATE` | 0x0003 | change a tray entry's label |
+| `OP_TRAY_UPDATE` | 0x0003 | change the label of a tray entry |
 | `OP_TRAY_REMOVE` | 0x0004 | drop a tray entry |
 | `OP_NOTIFY` | 0x0005 | post a transient notification |
 | `OP_SPOTLIGHT_OPEN` | 0x0006 | open the Launchpad and its search, or close it; served only with `desktop-dock` |
 | `OP_OPEN_WITH` | 0x0007 | open a file in another app; only the editor, the image viewer and the players, and only a path starting with `/`; any other app is refused with a `[CAP-DENY]` line (`state/open_arg/opener.rs`) |
-| `OP_TAKE_OPEN_ARG` | 0x0008 | the opened app takes the file it was opened with; a Terminal window takes a tool tile's `run:` or `type:` command line instead (`state/open_arg/`) |
-| `OP_ACCESSIBILITY` | 0x0009 | from a window of Settings only (E_PERM otherwise): one display's colour filter, contrast and magnifier, passed to the compositor as NCMP 0x000F, its status answered (`server/handlers/accessibility.rs`) |
-| `OP_ACCESSIBILITY_GET` | 0x000A | from a window of Settings only: one display's settings as the compositor holds them (NCMP 0x0010), 16 bytes |
-| `OP_FOCUS_CHILD` | 0x000F | the asker's own freshly loaded app gets the focus frame it waits on, so its window opens (the Terminal's `install`, which asks only for a program holding GraphicsSurfaceCreate); anyone else's child is E_PERM (`state/apps/focus_rule.rs`) |
-| `OP_RUN_LINUX` | 0x0010 | from app.linux.run only (E_PERM otherwise, by the pid the kernel stamps): the store's Open of a package whose program is for a terminal (TTY, no WAYLAND) runs `linux <package>` in the Terminal; the body is the package name, refused unless it is one, and the shell writes the line (`server/handlers/run_linux.rs`, `state/open_arg/linux.rs`) |
-| `OP_LOCK_PROMPT` | 0x0011 | from a window of Settings only (E_PERM otherwise), empty body: open the shell's passphrase prompt in the trusted band (change the passphrase, the current one first, or choose one where none is set); answered before the prompt opens, and Settings never sees the passphrase (`server/handlers/lock_prompt.rs`) |
+| `OP_TAKE_OPEN_ARG` | 0x0008 | the opened app takes the file it was opened with; a Terminal window takes a tool tile `run:` or `type:` command line instead (`state/open_arg/`) |
+| `OP_ACCESSIBILITY` | 0x0009 | from a window of Settings only (E_PERM otherwise): one display colour filter, contrast and magnifier, passed to the compositor as NCMP 0x000F, its status answered (`server/handlers/accessibility.rs`) |
+| `OP_ACCESSIBILITY_GET` | 0x000A | from a window of Settings only: the settings of one display as the compositor holds them (NCMP 0x0010), 16 bytes |
+| `OP_FOCUS_CHILD` | 0x000F | the freshly loaded app of the asker gets the focus frame it waits on, so its window opens (the Terminal `install`, which asks only for a program holding GraphicsSurfaceCreate); the child of anyone else is E_PERM (`state/apps/focus_rule.rs`) |
+| `OP_RUN_LINUX` | 0x0010 | from app.linux.run only (E_PERM otherwise, by the pid the kernel stamps): the store Open of a package whose program is for a terminal (TTY, no WAYLAND) runs `linux <package>` in the Terminal; the body is the package name, refused unless it is one, and the shell writes the line (`server/handlers/run_linux.rs`, `state/open_arg/linux.rs`) |
+| `OP_LOCK_PROMPT` | 0x0011 | from a window of Settings only (E_PERM otherwise), empty body: open the passphrase prompt of the shell in the trusted band (change the passphrase, the current one first, or choose one where none is set); answered before the prompt opens, and Settings never sees the passphrase (`server/handlers/lock_prompt.rs`) |
 | `OP_LOCK_STANDING` | 0x0012 | from a window of Settings only, empty body: u32 1 when a lock screen passphrase is set, 0 when not |
-| `OP_LINUX_WINDOW` | 0x0013 | from app.linux.run only (E_PERM otherwise, by the pid the kernel stamps): the package a window run started for, sent before its guest starts; the body is the package name, at most 64 bytes. A Qwen tier (`qwen-<tier>`) awaits the run's window as the Qwen tile's, however Qwen was opened, so its icon raises a minimised one; any other package ends the wait, so its window is no tile's (`server/handlers/linux_window.rs`, `state/taskbar/linux_run.rs`) |
+| `OP_LINUX_WINDOW` | 0x0013 | from app.linux.run only (E_PERM otherwise, by the pid the kernel stamps): the package a window run started for, sent before its guest starts; the body is the package name, at most 64 bytes. A Qwen tier (`qwen-<tier>`) awaits the window of the run as those of the Qwen tile, however Qwen was opened, so its icon raises a minimised one; any other package ends the wait, so its window is no tile (`server/handlers/linux_window.rs`, `state/taskbar/linux_run.rs`) |
 | `OP_LAUNCH_LIST` | 0x0014 | from a Terminal process with a window on this desktop only (E_PERM otherwise, by the pid the kernel stamps and the windows the wm reported): the apps, tools and installed apps that can be opened by name, each with whether it is open, and a generation that moves only when they change; a request holding the generation now is answered "unchanged" (`server/handlers/launch_by_name/`, wire in `userland/launch_proto`) |
-| `OP_LAUNCH` | 0x0015 | from the same Terminal only: open one label exactly as listed, through the menus' paths (an open app raised, else opened; a tool's command handed to a Terminal; an installed app's consent asked on screen), answered with opened, raised, awaiting consent or refused and the shell's own words, the same line a refusal shows on screen |
+| `OP_LAUNCH` | 0x0015 | from the same Terminal only: open one label exactly as listed, through the menus' paths (an open app raised, else opened; the command of a tool handed to a Terminal; the consent of an installed app asked on screen), answered with opened, raised, awaiting consent or refused and the words of the shell, the same line a refusal shows on screen |
 
 ## Lock screen
 
@@ -79,16 +79,16 @@ Super+L, the lid closing (when Settings says so) and the idle count lock the
 screen, and only with a passphrase set (`server/lock/`, `state/lock/`,
 `render/lock/`). Locked, the chrome is in the trusted band, opaque over the
 whole canvas and alone: no window, menu, toast or prompt shows, and each
-output has the time, the date and the field (its place from the compositor's
+output has the time, the date and the field (its place from the compositor
 OUTPUT_RECTS). The router is told (SESSION_LOCK) with the fields' rectangles:
 it sends the shell every event and draws the pointer only over a field, and
 it is told again each second while locked. A key edits the field and Enter
 sends it to the keyring (OP_LOCK_CHECK); the volume, brightness and lid keys
 still work, nothing else does. Wrong entries are counted by the keyring and,
 after three, held back with a count down on screen. The passphrase is
-chosen and changed in a prompt of the shell's own in the same band, which
+chosen and changed in a prompt of the shell in the same band, which
 Settings opens (OP_LOCK_PROMPT); where none is set the shell asks once a boot.
-The keyring's sealed record is kept at `/nonos/lock/record` on a boot that
+The sealed record of the keyring is kept at `/nonos/lock/record` on a boot that
 keeps what is written; the shell is its only writer and hands it back to a
 keyring that restarted. A shell that restarts while the router holds the
 lock covers the screen again at once.
@@ -103,8 +103,8 @@ lock covers the screen again at once.
 | 0x0004 | Network | ask `net.dhcp.client` its lease for the tray indicator |
 | 0x0008 | IPC | recv on 4410 + send to peers, the clipboard among them for Ctrl+V in the rename box and the Launchpad search |
 | 0x0010 | Memory | overlay backing + tray + notify tables |
-| 0x0040 | FileSystem | list the root and ask the store's state through vfs (`src/vfs_client`); vfs serves only a holder of FileSystem |
-| 0x0100 | Debug (optional) | the frame-time counter's lines and the stuck-setup line; only a `capsule-serial-debug` build grants it |
+| 0x0040 | FileSystem | list the root and ask the state of the store through vfs (`src/vfs_client`); vfs serves only a holder of FileSystem |
+| 0x0100 | Debug (optional) | the frame-time counter lines and the stuck-setup line; only a `capsule-serial-debug` build grants it |
 | 0x1000 | GraphicsSurfaceCreate | register the overlay surface |
 | 0x1000000 | SpawnWindow | open another window of an app |
 | 0x10000000 | Keyring | the lock screen: check, set and load the passphrase verifier through `keyring` (`src/keyring_client`), whose endpoint admits only a holder of it |
@@ -134,7 +134,7 @@ crypto cap.
    - Healthchecks each peer; sets wallpaper policy.
    - With `desktop-dock`, `open_chrome_windows` registers the dock with the
      wm as a popup window, so the hit test sends clicks on it to the shell,
-     and sets the dock's band at the foot of the screen.
+     and sets the band of the dock at the foot of the screen.
    `wait_for_setup` retries the whole setup every 250 ms until it holds.
 3. Server loop drains IPC, refreshes the clock, retries its input and wm
    subscriptions, removes ended clients' tray items, and repaints the
@@ -177,12 +177,12 @@ crypto cap.
 ## State ownership
 
 `Context` owns: peer ports, display dims, the desk and chrome backings,
-the grabs it holds, the tray table, the dock's window tracking, toasts,
+the grabs it holds, the tray table, the window tracking of the dock, toasts,
 next request id.
 
 ## What the chrome says
 
-- The menu bar draws the tray's labels (`OP_TRAY_REGISTER`) between the menu
+- The menu bar draws the labels of the tray (`OP_TRAY_REGISTER`) between the menu
   titles and the status cluster; labels that do not fit are counted in a
   "+N" (`render/topbar/tray.rs`, `state/tray/fit.rs`). A label is status
   text, not a control.
@@ -191,7 +191,7 @@ next request id.
   AML interpreter to read ACPI `_BST`), so no battery is shown rather than
   "AC". There is no unread-notification dot: a notification is its toast.
 - A launch that opens nothing says so, from the dock, a menu, the Launchpad,
-  a dialog or Ctrl+Alt+Esc: "<App> turned off at setup", Qwen's own reason,
+  a dialog or Ctrl+Alt+Esc: "<App> turned off at setup", the reason of Qwen,
   or "<App> did not open" (`apps_off/open.rs`). A tool tile hands the
   Terminal its command line (`state/open_arg/`). `pastel` runs at once,
   since it prints its help with no arguments. Every other tool is typed
@@ -231,22 +231,22 @@ must compile clean.
 
 ## Explicit non-goals today
 
-- Search covers the Launchpad's apps, tools and installed programs, not
+- Search covers the Launchpad apps, tools and installed programs, not
   files or the content of other capsules.
 - No tray icons beyond text label (deferred until toolkit images).
 - No notification persistence across restart.
 - Two global chords, reserved by the input router: Ctrl+Alt+Esc brings
   Process Manager forward, and Ctrl+Alt+Delete, the secure attention chord,
-  opens the system's prompt (Hide screen, or go back) and shows a hidden
+  opens the prompt of the system (Hide screen, or go back) and shows a hidden
   screen again (`state/attention.rs`, `server/handlers/attention.rs`).
   Hiding is not a lock: there are no accounts yet, so anyone at the
   keyboard can show the screen with the chord.
 - The trusted path (`server/trusted_band.rs`): while a permission prompt,
-  the system's prompt or the hidden screen is up, the chrome is placed in
-  the compositor's trusted band (z 0x4000_0000) and taken from its own; no
+  the system prompt or the hidden screen is up, the chrome is placed in
+  the compositor trusted band (z 0x4000_0000) and taken from its own; no
   window can cover it, no screenshot holds it, and the router gives the
   shell every key and click. Input frames are believed from the input
-  router the registry names, by its pid; only the image's own router can
+  router the registry names, by its pid; only the router of the image can
   hold that name (the publisher gate, L52), so a restarted router is
   believed at once (`state/input_source_rule.rs`, `server/input_source.rs`).
 

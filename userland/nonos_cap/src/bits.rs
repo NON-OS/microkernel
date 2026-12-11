@@ -38,7 +38,7 @@ pub const CAP_PIO: u64 = 1048576;
 pub const CAP_INPUT_SOURCE: u64 = 2097152;
 
 // These six exist in the kernel and had no name here, so no capsule could
-// declare them. The values are the kernel's; see `Capability::bit` in
+// declare them. The values are those of the kernel; see `Capability::bit` in
 // `src/capabilities/types/bit.rs`, which is the only authority for what a bit
 // means. Anything added there must be added here in the same commit.
 pub const CAP_TIME_SET: u64 = 4194304;
@@ -57,7 +57,7 @@ pub const CAP_KEYRING: u64 = 268435456;
 pub const CAP_ENTROPY: u64 = 536870912;
 /// Reach the marketplace and install a capsule.
 pub const CAP_APP_INSTALL: u64 = 1073741824;
-/// Read the attestation registry's entries.
+/// Read the entries of the attestation registry.
 pub const CAP_ATTEST_READ: u64 = 2147483648;
 /// Host a foreign binary the kernel has not verified.
 pub const CAP_FOREIGN_EXEC: u64 = 4294967296;
@@ -65,7 +65,7 @@ pub const CAP_FOREIGN_EXEC: u64 = 4294967296;
 pub const CAP_LOCAL_SIGN: u64 = 8589934592;
 /// Stream a pinned file into the data volume. Held by the model fetcher alone.
 pub const CAP_STREAM_IMPORT: u64 = 17179869184;
-/// Receive this machine's TPM-derived device secret. Held by nonos.prove alone.
+/// Receive this machine TPM-derived device secret. Held by nonos.prove alone.
 pub const CAP_DEVICE_SECRET: u64 = 34359738368;
 /// Drain and wait on the raw input ring. Held by input_router alone.
 pub const CAP_INPUT_CONSUMER: u64 = 68719476736;
@@ -75,15 +75,15 @@ pub const CAP_CAMERA_CAPTURE: u64 = 137438953472;
 pub const CAP_MICROPHONE_CAPTURE: u64 = 274877906944;
 /// Copy the whole screen. Held by no capsule until a signed policy.
 pub const CAP_SCREEN_CAPTURE: u64 = 549755813888;
-/// Keep the person's files on the data volume. Held by the user-files broker alone.
+/// Keep the files of the person on the data volume. Held by the user-files broker alone.
 pub const CAP_USER_FILES: u64 = 1099511627776;
-/// Run the firmware's AML and make the ACPI owner's calls. Held by capsule_acpi alone.
+/// Run the AML of the firmware and make the calls of the ACPI owner. Held by capsule_acpi alone.
 pub const CAP_ACPI_OWNER: u64 = 2199023255552;
 /// Push a policy decision to the kernel. Held by capsule_policy alone.
 pub const CAP_POLICY_PUSH: u64 = 4398046511104;
 /// Power the machine off or reset it. Held by capsule_power and capsule_acpi.
 pub const CAP_POWER_CONTROL: u64 = 8796093022208;
-/// Start a signed program from the store as the caller's child, inside the caller's caps.
+/// Start a signed program from the store as the child of the caller, inside the caps of the caller.
 pub const CAP_PROCESS_SPAWN: u64 = 17592186044416;
 /// Seal and admit what a developer workbench built. Held by the workbench personality alone.
 pub const CAP_WORKBENCH: u64 = 35184372088832;

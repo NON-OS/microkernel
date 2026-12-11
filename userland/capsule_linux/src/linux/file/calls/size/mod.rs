@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A file's length: ftruncate and truncate; and fadvise, which is only
+ * The length of a file: ftruncate and truncate; and fadvise, which is only
  * advice.
  */
 

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One console line, built in place and sent whole through `mk_debug`, so a
-//! line never interleaves with another capsule's. Text past the room is cut
+//! line never interleaves with those of another capsule. Text past the room is cut
 //! and the line still ends in a newline.
 
 use nonos_libc::mk_debug;

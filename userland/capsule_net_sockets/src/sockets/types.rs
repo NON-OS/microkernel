@@ -21,7 +21,7 @@ pub enum Kind {
     Mixnet,
 }
 
-/// A socket's name: the process that owns it (owner.rs) and its handle.
+/// The name of a socket: the process that owns it (owner.rs) and its handle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SocketKey {
     pub pid: u32,

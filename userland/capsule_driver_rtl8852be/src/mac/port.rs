@@ -6,7 +6,7 @@
 //! off, the net type, beacon protection and BSSID fit and TSF sync only
 //! once joined, beacon TX off, the beacon interval, HIQ off, the beacon
 //! timing defaults, no BSS colour or MBSSID, the port on. The station
-//! passes no DTIM period, so the DTIM count stays 0, rtw89's value before
+//! passes no DTIM period, so the DTIM count stays 0, the value of rtw89 before
 //! association.
 
 use crate::h2c::media::Net;
@@ -41,7 +41,7 @@ fn bits(r: &impl Mmio, bits: u32, on: bool) {
     }
 }
 
-/// `beacon_int` is the AP's, or 0 before one is known (then 100 TU).
+/// `beacon_int` is that of the AP, or 0 before one is known (then 100 TU).
 pub fn port_update(r: &impl Mmio, net: Net, beacon_int: u16) {
     let joined = net == Net::Infra;
     func_sw(r, beacon_int);
@@ -57,7 +57,7 @@ pub fn port_update(r: &impl Mmio, net: Net, beacon_int: u16) {
     r.write8(0xc590, 0); // HIQ window
     r.set8(0xca08, 0x2 | 0x1); // UPD_HGQMD | UPD_TIMIE
     r.mask16(0xc426, 0xff00, 0); // DTIM_NUM
-    let drop = r.read32(0xc63c) & !(0x1_0000 | 0x1); // port 0's drop bits
+    let drop = r.read32(0xc63c) & !(0x1_0000 | 0x1); // port 0 drop bits
     r.write32(0xc63c, drop);
     r.mask32(TBTT_PROHIB, 0xff, 0x2); // BCN_SETUP_DEF
     r.mask32(TBTT_PROHIB, 0xfff_0000, 0xc8); // BCN_HOLD_DEF

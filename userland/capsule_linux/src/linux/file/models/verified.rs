@@ -17,9 +17,9 @@
 /*
  * A pinned model on the volume, held to its pin before it is opened. Its
  * size says nothing: anything that writes the volume could have put a file
- * under the name. The kernel's import record does: asked to import a file
+ * under the name. The import record of the kernel does: asked to import a file
  * it already verified, the kernel answers from the record it sealed beside
- * it, without hashing again, with the file's length when that record is
+ * it, without hashing again, with the length of the file when that record is
  * the pinned SHA-256, and EEXIST when it is another digest or there is none.
  */
 
@@ -31,12 +31,12 @@ use super::pinned::Pinned;
 
 const EBADMSG: i64 = 74;
 
-/* The model's length when the kernel's record of it is `pin`, whole. */
+/* The length of the model when the kernel record of it is `pin`, whole. */
 pub(super) fn verified(pin: &Pinned) -> Result<u64, i64> {
     held_to(pin, mk_data_import(pin.name, &pin.sha256, pin.bytes))
 }
 
-/* `done`, an import's answer for `pin`, as the model's length or its refusal. */
+/* `done`, the answer of an import for `pin`, as the model length or its refusal. */
 pub(super) fn held_to(pin: &Pinned, done: i64) -> Result<u64, i64> {
     if done >= 0 && done as u64 == pin.bytes {
         return Ok(pin.bytes);

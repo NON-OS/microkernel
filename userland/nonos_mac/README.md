@@ -27,8 +27,8 @@ address or read the factory address from hardware.
 `capsule_driver_e1000`, `capsule_driver_iwlwifi`, `capsule_driver_rtl8139`,
 `capsule_driver_rtl8169`, `capsule_driver_rtl8821ce` and
 `capsule_driver_virtio_net` call `apply`. `e1000_proofs` and `rtl8169_proofs`
-check the driver's result with `is_local_unicast`, and `rtl8139_proofs` depends
-on it because it compiles the driver's sources.
+check the driver result with `is_local_unicast`, and `rtl8139_proofs` depends
+on it because it compiles the sources of the driver.
 
 ## Tests
 
@@ -43,4 +43,4 @@ Neither runs in `nix flake check`, since this is not a `*_proofs` crate, and
 the Kani job in `.github/workflows/verify.yml` does not list it. Run them with
 `cargo test` and `cargo kani` from this directory. The driver-side checks run
 in `proofs-e1000_proofs` and `proofs-rtl8169_proofs`. See
-[Drivers](../../docs/handbook/drivers.md).
+[Drivers](../../docs/drivers/README.md).

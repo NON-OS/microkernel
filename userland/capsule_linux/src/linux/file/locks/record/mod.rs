@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * fcntl's record locks: F_GETLK, F_SETLK, F_SETLKW and their OFD forms.
+ * the record locks of fcntl: F_GETLK, F_SETLK, F_SETLKW and their OFD forms.
  *
  * struct flock on x86_64: l_type and l_whence as shorts, then l_start,
  * l_len as 64-bit offsets, then l_pid; 32 bytes.

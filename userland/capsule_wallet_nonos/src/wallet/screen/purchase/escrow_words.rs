@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a made order's dispute or refund says first, and the action offered
+//! What a made order dispute or refund says first, and the action offered
 //! beside Close (B8, v1.4.51 to v1.4.53).
 
 use super::escrow_said::*;
@@ -24,7 +24,7 @@ use crate::wallet::order::refund::deadline;
 use crate::wallet::order::send_resume::gas_offer;
 use crate::wallet::order::send_step::{SendStep, DISPUTE};
 
-/// The made order's offer, now.
+/// The offer of the made order, now.
 pub fn offered(p: &Pending) -> Option<Offer> {
     let Step::Fund(m) = &p.step else { return None };
     let step = p.escrow.as_ref().map(|e| &e.step);
@@ -35,7 +35,7 @@ pub fn offered(p: &Pending) -> Option<Offer> {
 }
 
 /// The lead sentence and action while a dispute or refund is offered or
-/// under way; None leaves the funding step's own.
+/// under way; None leaves the funding step.
 pub fn lead(p: &Pending) -> Option<(&'static str, Option<&'static str>)> {
     let label = offered(p).map(|o| match o {
         Offer::Dispute => "Dispute",

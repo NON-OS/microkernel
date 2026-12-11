@@ -35,7 +35,7 @@ pub fn wallet_generate(store: &mut Store, req: Request<'_>, sender_pid: u32) -> 
     let mut secret = [0u8; 32];
     let mut ok = false;
     for attempt in 0..64 {
-        // Draw from the kernel pool and the CPU's own RDRAND/RDSEED at once,
+        // Draw from the kernel pool and the CPU RDRAND/RDSEED at once,
         // XORed together, so generation survives either source stalling. A draw
         // is only rejected for the vanishingly rare invalid secp256k1 scalar.
         if crate::entropy::gather_secret(&mut secret) && eth_secret_valid(&secret) {

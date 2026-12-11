@@ -56,12 +56,12 @@ pub fn create_pool(guest: &mut Guest, args: &mut Args<'_>) {
 /// A pool over memfd `fd`. Where its pixels are is not settled here: a
 /// client may have let its mapping go before this request is read (Qt
 /// replaces a buffer as a window is resized, unmapping the old one at once),
-/// and one that names the pool's id afterwards was killed for a pool it had
+/// and one that names the id of the pool afterwards was killed for a pool it had
 /// made. So the pool is made over the memfd at the size the client gave, and
 /// every read of a buffer in it finds the memfd mapped now, whole under the
 /// buffer, or shows nothing (present/source.rs).
 fn made(guest: &mut Guest, id: u32, size: u32, fd: u32) -> bool {
-    // A memfd only: its bytes are the guest's mapping of it. Any other file
+    // A memfd only: its bytes are the guest mapping of it. Any other file
     // shared this way has no pages here to read.
     let Some(memfd) = memfd_id(guest, fd as u64) else {
         refused(b"[WAYLAND] shm pool over a descriptor that is no memfd\n");
@@ -93,12 +93,12 @@ pub fn drop_pools(guest: &mut Guest, keep: impl Fn(&Guest, &Pool) -> bool) {
 /// The first of the ids a destroyed pool keeps while its buffers live. The
 /// client is told its id is free and may give it to a new pool at once, as
 /// libwayland does when a pool is made again for a new size; the old pool
-/// moves to an id of the server's range, which a client never names, so its
+/// moves to an id of the range of the server, which a client never names, so its
 /// buffers go on reading their own memory.
 const KEPT_FROM: u32 = 0xFF80_0000;
 
 /// Pool `id` destroyed: if a buffer is still made from it, it and its
-/// buffers take an id of the server's own.
+/// buffers take an id of the server.
 pub fn kept(scene: &mut super::scene::Scene, id: u32) {
     if !scene.buffers.iter().any(|b| b.pool == id) {
         return;

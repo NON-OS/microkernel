@@ -24,7 +24,7 @@ use super::super::size::resize;
 use super::calls::PUNCH_HOLE;
 use super::zero::zero;
 
-/// Descriptor `fd`'s file at `path`, `size` long as it last knew, given
+/// The file of Descriptor `fd` at `path`, `size` long as it last knew, given
 /// `len` bytes from `at` as `mode` says.
 pub(super) fn allocate(
     guest: &mut Guest,

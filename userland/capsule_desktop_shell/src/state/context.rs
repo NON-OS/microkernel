@@ -27,17 +27,17 @@ pub struct Context {
     pub scale: u32,
     pub stride: u32,
     /// The surface every painter draws on. It is the chrome surface, over
-    /// the windows, except while the desktop's icons are painted onto the
+    /// the windows, except while the icons of the desktop are painted onto the
     /// desk surface under them (render/chrome.rs paint_desk).
     pub backing_va: u64,
-    /// The shell's two surfaces, both the size of the display, each kept as
-    /// two to flip between (`ctx/flip.rs`): the desk in the compositor's band
-    /// under every application window, with the desktop's icons, and the
+    /// The two surfaces of the shell, both the size of the display, each kept as
+    /// two to flip between (`ctx/flip.rs`): the desk in the compositor band
+    /// under every application window, with the icons of the desktop, and the
     /// chrome in the band over every window, with the menubar, the dock,
     /// menus, the Launchpad, toasts and dialogs.
     pub desk: crate::state::ctx::flip::Flip,
     pub chrome: crate::state::ctx::flip::Flip,
-    /// The off-screen frame each surface's paint is drawn in before it is
+    /// The off-screen frame the paint of each surface is drawn in before it is
     /// copied over the surface (render/whole_frame.rs), kept between paints.
     pub back: alloc::vec::Vec<u32>,
     pub tray: TrayTable,
@@ -49,7 +49,7 @@ pub struct Context {
     pub toast_view: crate::state::ctx::toast_view::ToastView,
     /// What the shell last read of the system (`ctx/readings.rs`).
     pub readings: crate::state::ctx::readings::Readings,
-    /// The capsule store's apps (`ctx/store_apps.rs`).
+    /// The apps of the capsule store (`ctx/store_apps.rs`).
     pub store_apps: crate::state::ctx::store_apps::StoreApps,
     pub next_request_id: u32,
     /// Entries at the VFS root, shown as icons on the desktop. Loaded lazily
@@ -57,24 +57,24 @@ pub struct Context {
     pub desktop_items: alloc::vec::Vec<crate::vfs_client::Entry>,
     /// Which menu-bar title is open, and the pointer over its drop-down.
     pub menubar: MenubarState,
-    /// The desktop's menu, rename and drag (`ctx/desk_ui.rs`).
+    /// The desktop menu, rename and drag (`ctx/desk_ui.rs`).
     pub desk_ui: crate::state::ctx::desk_ui::DeskUi,
     /// What waits on another process or a person (`ctx/pending.rs`).
     pub pending: crate::state::ctx::pending::Pending,
-    /// The chrome's band and the secure attention chord (`state/trusted.rs`).
+    /// The chrome band and the secure attention chord (`state/trusted.rs`).
     pub trusted: crate::state::trusted::Trusted,
-    /// Which of the open dialog's two buttons the keyboard is on.
+    /// Which of the open dialog two buttons the keyboard is on.
     pub dialog_focus: crate::state::dialog_keys::DialogFocus,
     /// The pointer over the prompt that is up, which lights the button under it.
     pub prompt_pointer: nonos_toolkit::widgets::Pointer,
-    /// The pointer over the dock's tiles and the Launchpad's page tabs,
+    /// The pointer over the tiles of the dock and the page tabs of the Launchpad,
     /// which lights the one under it.
     pub tile_pointer: nonos_toolkit::widgets::Pointer,
-    /// The window switcher's order and run (`ctx/switch`).
+    /// The window switcher order and run (`ctx/switch`).
     pub switch: crate::state::ctx::switch::SwitchOrder,
-    /// The pointer's shape over the chrome (`ctx/pointer_shape.rs`).
+    /// The shape of the pointer over the chrome (`ctx/pointer_shape.rs`).
     pub pointer_shape: crate::state::ctx::pointer_shape::PointerShape,
-    /// The lock screen, its passphrase prompts and the verifier's standing
+    /// The lock screen, its passphrase prompts and the verifier standing
     /// (`state/lock/`).
     pub lock: crate::state::lock::Lock,
     /// The colours the shell paints with, worked out from the theme at the

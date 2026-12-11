@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* /dev's names and what each is. */
+/* /dev names and what each is. */
 
 use alloc::vec::Vec;
 
@@ -28,12 +28,12 @@ pub enum Dev {
     Random,
     Urandom,
     Tty,
-    /* A new pseudo-terminal's master, and the slaves open now (linux::pty). */
+    /* A new pseudo-terminal master, and the slaves open now (linux::pty). */
     Ptmx,
     Pts(u32),
 }
 
-/* Name, device, major and minor, from Linux's Documentation/admin-guide/devices.txt. */
+/* Name, device, major and minor, from Linux Documentation/admin-guide/devices.txt. */
 pub(super) const DEVICES: [(&[u8], Dev, u32, u32); 7] = [
     (b"null", Dev::Null, 1, 3),
     (b"zero", Dev::Zero, 1, 5),
@@ -44,7 +44,7 @@ pub(super) const DEVICES: [(&[u8], Dev, u32, u32); 7] = [
     (b"ptmx", Dev::Ptmx, 5, 2),
 ];
 
-/* udev's links, which a shell's /dev/stdin redirection opens. */
+/* the links of udev, which a shell /dev/stdin redirection opens. */
 const LINKS: [(&[u8], &[u8]); 4] = [
     (b"fd", b"/proc/self/fd"),
     (b"stdin", b"/proc/self/fd/0"),

@@ -20,7 +20,7 @@ use super::translate::Translated;
 use nonos_keymap::HeldKeys;
 use nonos_libc::{mk_input_event_post, InputEvent, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP};
 
-/// Post the key event `t` stands for. False when the kernel's input ring
+/// Post the key event `t` stands for. False when the kernel input ring
 /// refused one of its events; a key that posts nothing refused nothing.
 pub fn publish(t: Translated, mods: u16, caps: bool, held: &mut HeldKeys) -> bool {
     // Printable keys carry their final character: the US base from the

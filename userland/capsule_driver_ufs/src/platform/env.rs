@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The engine's `Hw` for a capsule: the register window the broker mapped,
-//! the kernel's uptime, and the serial console.
+//! The engine `Hw` for a capsule: the register window the broker mapped,
+//! the kernel uptime, and the serial console.
 
 use core::ptr::{read_volatile, write_volatile};
 

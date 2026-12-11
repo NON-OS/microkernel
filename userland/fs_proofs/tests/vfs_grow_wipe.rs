@@ -13,13 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A written file's room past its length given back when its writer closes
-//! A file's bytes are cleared from every heap block the vfs store gives
+//! The room of a written file past its length given back when its writer closes
+//! The bytes of a file are cleared from every heap block the vfs store gives
 //! back (`capsule_vfs/src/store/fdtable/budget.rs` grow and trim): as a
 //! file grows its bytes move to a larger block and the old one is freed,
 //! and as its writer closes it they move to one of their length. A pass
 //! through allocator looks at each block freed while the store works and
-//! counts those that still hold a run of the file's bytes. Each test writes
+//! counts those that still hold a run of the bytes of the file. Each test writes
 //! a byte of its own and runs alone, so no block another test freed with
 //! its bytes in it, then handed out again, is counted for this one.
 
@@ -29,7 +29,7 @@ use std::sync::{Mutex, MutexGuard};
 
 use fs_proofs::store::Store;
 
-/// How long a run of the test's byte marks a block.
+/// How long a run of the test byte marks a block.
 const RUN: usize = 64;
 
 struct Looking;
@@ -40,7 +40,7 @@ static MARKED: AtomicUsize = AtomicUsize::new(0);
 static FREED: AtomicUsize = AtomicUsize::new(0);
 static ONE_AT_A_TIME: Mutex<()> = Mutex::new(());
 
-/// Whether the `len` bytes at `p` hold RUN bytes of the test's byte in a row.
+/// Whether the `len` bytes at `p` hold RUN bytes of the byte of the test in a row.
 fn holds_run(p: *const u8, len: usize) -> bool {
     // SAFETY: `p` is a live block of `len` bytes, read before it is freed.
     let bytes = unsafe { core::slice::from_raw_parts(p, len) };

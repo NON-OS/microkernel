@@ -45,7 +45,7 @@ pub fn generate(scalar: &mut [u8; 32]) -> Option<[u8; 65]> {
 
 /*
  * RFC 8446 7.4.2: the shared secret is the x coordinate of the product, 32
- * bytes for P-256. The peer's point must decode onto the curve and not be
+ * bytes for P-256. The point of the peer must decode onto the curve and not be
  * the identity; from_sec1_bytes refuses both.
  */
 /// Written into `out`, never returned by value. `SecretKey` and the product

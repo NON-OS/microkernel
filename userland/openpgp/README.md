@@ -7,7 +7,7 @@ depends on `nonos_hash` for SHA-256 and SHA-512 and on the `sha1` crate for v4
 key fingerprints.
 
 The crate parses packets and computes the digest. The public key arithmetic is
-the caller's, through the `Verifier` trait, so a machine keeps one RSA and one
+those of the caller, through the `Verifier` trait, so a machine keeps one RSA and one
 Ed25519 implementation.
 
 ## Public surface
@@ -31,7 +31,7 @@ Ed25519 implementation.
   `UnknownKey`, `QuickCheck`, `BadSignature`.
 
 The issuer is found by the issuer fingerprint subpacket, or else by the issuer
-key ID matched against a key's low eight fingerprint bytes. A critical
+key ID matched against the low eight fingerprint bytes of a key. A critical
 subpacket in the hashed area of a type the crate does not know refuses the
 signature.
 
@@ -71,4 +71,4 @@ which makes throwaway keys with GnuPG and keeps only the public keys,
 signatures and fingerprints. The crate is not a `*_proofs` crate, so
 `nix flake check` does not run these tests. It runs the `capsule_linux_proofs`
 tests that use the crate. No Kani proofs. See
-[Linux personality](../../docs/handbook/linux/personality.md).
+[Linux personality](../../docs/userland/linux-personality.md).

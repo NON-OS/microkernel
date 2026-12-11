@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What version 5 adds after the DMA posture: the quoted PCRs, each index
-//! and its SHA-256 value, exactly the kernel's eight in its order, then the
-//! firmware's event log, length first.
+//! and its SHA-256 value, exactly the kernel eight in its order, then the
+//! the event log of the firmware, length first.
 
 const QUOTED: [u8; 8] = [0, 1, 2, 4, 7, 8, 9, 14];
 const MAX_LOG: u32 = 1024 * 1024;

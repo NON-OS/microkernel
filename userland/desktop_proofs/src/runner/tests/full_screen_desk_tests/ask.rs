@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An app's ask for full screen, which never undoes the person's choice.
+//! The ask of an app for full screen, which never undoes the choice of the person.
 
 use super::super::super::full_screen_ask::{FullScreenAsk, Turn};
 
@@ -39,7 +39,7 @@ fn the_ask_never_undoes_what_the_person_chose() {
     assert_eq!(ask.step(false, true), Turn::Stay);
 
     // Taken by the ask, then green pressed twice by the person (out and back
-    // in): the person's full screen stays when the ask ends.
+    // in): the full screen of the person stays when the ask ends.
     let mut ask = FullScreenAsk::new();
     assert_eq!(ask.step(true, false), Turn::Enter);
     ask.person_chose();

@@ -28,9 +28,9 @@ use crate::linux::file;
 impl Family {
     /*
      * A process about to exit: what it used, with all that the children it
-     * waited for used, goes to its parent's RUSAGE_CHILDREN once waited
+     * waited for used, goes to the RUSAGE_CHILDREN of its parent once waited
      * for, as Linux adds them; its POSIX locks go, and every file
-     * the family is writing reaches the store, as the exit's closes would.
+     * the family is writing reaches the store, as the closes of the exit would.
      */
     pub(super) fn note_exit(&self, i: usize, frame: &ForeignFrame) {
         let g = &self.guests[i];

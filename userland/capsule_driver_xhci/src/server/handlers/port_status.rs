@@ -44,11 +44,11 @@ pub fn handle(ctx: &Context, req: &Request, tx: &mut [u8]) {
     crate::server::reply::send(tx.as_ptr(), RESP_HDR_LEN + payload_bytes);
 }
 
-/// PORTSC of `port`, its change bits acknowledged. A failed controller's
+/// PORTSC of `port`, its change bits acknowledged. A failed controller
 /// ports show nothing attached: read, a controller gone from the bus shows
 /// every port connected and enabled at speed 15, and class drivers would
 /// enumerate ghosts. Failed is looked at here too, not only when a request
-/// was sent to the controller: the multiplexer reads every controller's
+/// was sent to the controller: the multiplexer reads every controller
 /// ports, a second one that no request reached among them.
 pub fn port_seen(ctx: &Context, port: u8) -> u32 {
     if ctx.driver.dead || ctx.driver.failed() {

@@ -26,7 +26,7 @@ use rustls::{ClientConnection, StreamOwned};
 
 use super::setup::{config, dial, is_name_refusal};
 
-/// The one name the root's leaf is for.
+/// The one name the leaf of the root is for.
 const HOST: &str = "tls-proof.std.nonos.test";
 /// A name the leaf does not carry: the handshake must refuse it.
 const OTHER: &str = "other.std.nonos.test";

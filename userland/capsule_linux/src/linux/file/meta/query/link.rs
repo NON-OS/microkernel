@@ -25,7 +25,7 @@ use super::super::super::synth::{self, Node};
 use super::super::super::{at, walk};
 use super::super::node;
 
-/* Whether the name is itself a link, of the image's or a made one. */
+/* Whether the name is itself a link, of the image or a made one. */
 pub fn is_link(guest: &Guest, named: &[u8]) -> bool {
     let full = walk::follow(guest, named.to_vec(), false);
     guest.links.target(&full).is_some() || matches!(synth::node(&full), Some(Ok(Node::Link(_))))

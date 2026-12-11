@@ -31,7 +31,7 @@ fn reads_a_well_formed_document() {
     assert_eq!(d.signature_len, 72);
 }
 
-/// The anti-replay check. A document carrying someone else's challenge parses,
+/// The anti-replay check. A document carrying someone else challenge parses,
 /// because it is structurally valid, but must not claim the challenge matched:
 /// that flag is the only part of the document this capsule verifies itself.
 #[test]
@@ -113,8 +113,8 @@ fn an_overlong_signature_length_is_refused() {
 
 /// An empty signature is structurally consistent and still worthless. The parser
 /// reports it faithfully rather than rejecting it, because deciding that a
-/// zero-length signature is unacceptable is the caller's judgement, not the
-/// wire format's.
+/// zero-length signature is unacceptable is the judgement of the caller, not the
+//those of / wire format.
 #[test]
 fn an_empty_signature_parses_and_is_reported_as_empty() {
     let d = parse(&doc(&CHALLENGE, &[1], &[], 1, 1), &CHALLENGE).unwrap();
@@ -142,7 +142,7 @@ fn the_dma_posture_is_read_as_written() {
     assert_eq!((d.iommu_vendor, d.iommu_enforcing, d.unconfined_grants), (IOMMU_NONE, false, 0));
 }
 
-/// The DMA row names the unit from the kernel's own vendor values, so a
+/// The DMA row names the unit from the vendor values of the kernel, so a
 /// machine with no IOMMU is told apart from one whose IOMMU is bypassed.
 #[test]
 fn each_kernel_vendor_names_its_unit() {

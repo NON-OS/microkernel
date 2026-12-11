@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Fresh entropy for a proof, drawn on the serving thread before the worker
-//! starts, so the worker makes no call but the proof's own work.
+//! starts, so the worker makes no call but the work of the proof.
 
-/// 64 bytes from the kernel's pool, or None when it refuses.
+/// 64 bytes from the pool of the kernel, or None when it refuses.
 pub fn drawn() -> Option<[u8; 64]> {
     let mut e = [0u8; 64];
     (nonos_libc::crypto_random(e.as_mut_ptr(), e.len()) >= 0).then_some(e)

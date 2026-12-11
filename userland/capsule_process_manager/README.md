@@ -2,12 +2,12 @@
 
 ## Role
 
-`capsule_process_manager` is the desktop's Processes window,
+`capsule_process_manager` is the Processes window of the desktop,
 `app.process_manager`, a 1240 by 780 app on `nonos_app_skeleton`. It reads
-the kernel's process table with `mk_proc_stat` and shows CPU, memory,
+the kernel process table with `mk_proc_stat` and shows CPU, memory,
 capabilities and state per process, with filtering, search, sorting and a
-security view, and it can end a process with `mk_kill`. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+security view, and it can end a process with `mk_kill`. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 process manager (App trait)
@@ -20,7 +20,7 @@ kernel process table          kernel, checks ProcessControl
 ## Microkernel contract
 
 - The window, input and frame loop come from `nonos_app_skeleton::run`.
-- `MkProcStat` reads every process's row (`src/pm/state/refresh.rs`). Because
+- `MkProcStat` reads the row of every process (`src/pm/state/refresh.rs`). Because
   the capsule holds ProcessControl, the kernel shows it every field of every
   row; a caller without ProcessControl or AttestRead sees only identity and
   state for processes other than itself (`src/syscall/microkernel/procstat_redact.rs`

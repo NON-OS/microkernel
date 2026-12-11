@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* mkdir and rmdir, in the family's private directories. */
+/* mkdir and rmdir, in the private directories of the family. */
 
 mod make;
 mod remove;

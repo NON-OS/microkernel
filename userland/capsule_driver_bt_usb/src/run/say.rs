@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule's lines on the debug channel, each prefixed `bt-usb:`.
+//! The lines of the capsule on the debug channel, each prefixed `bt-usb:`.
 
 use alloc::vec::Vec;
 
@@ -40,7 +40,7 @@ pub fn digits(mut n: u64, width: usize) -> Vec<u8> {
     out
 }
 
-/// The words for the error that ended a controller's run.
+/// The words for the error that ended the run of a controller.
 pub fn reason(e: &HciError) -> &'static [u8] {
     match e {
         HciError::Transport(_) => b"USB transfer failed",

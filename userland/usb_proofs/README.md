@@ -2,7 +2,7 @@
 
 Host-runnable proofs for the USB HID driver over the bytes a device chooses:
 the configuration descriptor, the report descriptor, every interrupt-IN
-report, and a hub's port status. The shipping driver source is included
+report, and the port status of a hub. The shipping driver source is included
 through `#[path]` and run on the host. `nonos_libc` is a shim
 (`libc_shim/`) whose input ring is a list the tests read back and whose
 clock moves only when a test moves it; `driver.xhci0` is played in
@@ -30,10 +30,10 @@ numbered 1 to 15, and only when one packet holds a whole report of its kind
 (8 bytes for a boot keyboard, 3 for a boot mouse, 1 for an interface in
 report protocol, whose report descriptor says the rest) and is no larger
 than the 1024 bytes USB allows an interrupt endpoint. The HID descriptor
-after an interface gives its report descriptor's length. A boot interface
+after an interface gives the length of its report descriptor. A boot interface
 of no known protocol binds nothing, and the binding count stops at the cap
 however many interfaces follow. Every HID interface is offered: a
-keyboard's media key interface is no longer dropped unread.
+the media key interface of keyboard is no longer dropped unread.
 
 ## Report descriptor walk
 
@@ -46,11 +46,11 @@ length, is refused unread (`read_tests`). The layout keeps the first
 keyboard (modifiers and key slots), consumer and system control keys (Mute,
 Volume Up and Down, Power), and pointer (five buttons, X, Y, wheel; tip and
 in range for a pen or touchscreen) it finds, each under its report ID. An
-interface binds only through the driver's own `device_for`: when the layout
+interface binds only through the `device_for` of the driver: when the layout
 names one of those and every input report fits one 8-byte read. A gamepad
-or a UPS binds nothing; QEMU's tablet, a report ID mouse, a touchscreen and
-a keyboard's media keys do. Reads through a layout never go past the report
-and a short report is nothing. Real descriptors (QEMU's tablet, the HID
+or a UPS binds nothing; QEMU tablet, a report ID mouse, a touchscreen and
+the media keys of a keyboard do. Reads through a layout never go past the report
+and a short report is nothing. Real descriptors (the tablet of QEMU, the HID
 appendix keyboard, a DragonRise gamepad, a UPS, a touchscreen) and 200,000
 seeded hostile ones run through it.
 
@@ -59,12 +59,12 @@ seeded hostile ones run through it.
 A read asks the controller driver for one packet but never more than its
 8-byte report buffer; that limit is included from `capsule_driver_xhci`, which
 refuses a longer read. `poll/`: an endpoint is asked only when due, as often
-as the controller serves it (checked against `capsule_driver_xhci`'s own
+as the controller serves it (checked against `capsule_driver_xhci`
 Interval rule for every speed and bInterval), every 8 ms once quiet for a
 second, and at most 16 reports at a time; the loop sleeps on its inbox until
 the next is due, 1 to 16 ms; the ports are rescanned 64 ms after the last
 report and hub ports mid bring-up read every 10 ms. Each report goes to the
-state of its own interface: a second keyboard's idle reports release
+state of its own interface: the idle reports of a second keyboard release
 nothing on the first, and a second mouse ends no drag.
 
 ## Boot keyboard reports
@@ -86,7 +86,7 @@ button bits, or the buttons a layout declares, are buttons, and every pair
 of button bytes makes events for exactly the bits that changed, numbered
 from 1, in the direction they went. Every absolute position is clamped to
 its logical range and scaled onto 0 to 0x7FFF, the range the input router
-scales onto the screen, and the router's divisor is pinned to that number.
+scales onto the screen, and the divisor of the router is pinned to that number.
 
 ## Unplug, retention and the service wire
 
@@ -102,7 +102,7 @@ out; every frame a client can send is decoded or refused with a whole reply
 `hub/`, `enumerate/hub_flap_tests`: a device on a hub port is debounced
 100 ms, reset (read no sooner than 10 ms after the request, failed at
 800 ms), given 10 ms to recover, then addressed, every wait a deadline
-looked at by the loop, never a sleep; a new hub's ports wait for their
+looked at by the loop, never a sleep; the ports of a new hub wait for their
 power to be good the same way; a port is tried three times a minute however
 often it reconnects. A hub flapping all fifteen ports for a minute never
 holds the loop.
@@ -129,7 +129,7 @@ The report descriptor parser (`descriptors/report/`), the layout decode
 stepped hub bring-up (`hub/bringup.rs`, `stage.rs`, `budget.rs`) and the
 poll pace (`orchestrator/poll/pace.rs`, `period.rs`, `rescan.rs`) are new;
 the key and mouse event queues and the feed and poll ops are gone, and
-`hid/tablet_report.rs`, QEMU's tablet layout taken for every non-boot
+`hid/tablet_report.rs`, the tablet layout of QEMU taken for every non-boot
 interface, is replaced by the report descriptor.
 
 The report decodes moved out of the feeds into pure files
@@ -152,5 +152,5 @@ cd userland/usb_proofs
 cargo test --release
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

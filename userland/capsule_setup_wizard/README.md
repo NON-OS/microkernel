@@ -26,16 +26,16 @@ setup_wizard -> compositor
   hand the whole screen to the installer with no desktop behind it; the byte
   above carries the apps the person turned off. 2 means setup could not draw,
   and the desktop starts without it.
-- `MkProcStat` reads this machine's memory, which the Qwen step fits tiers to,
+- `MkProcStat` reads the memory of this machine, which the Qwen step fits tiers to,
   and the install flag the boot menu set. For an install the Qwen step starts
-  on the largest Qwen3 that fits; under QEMU's software CPU (CPUID's
+  on the largest Qwen3 that fits; under the software CPU of QEMU (CPUID
   hypervisor vendor `TCGTCGTCGTCG`, read as the Linux personality reads it)
   on the smallest. On an amnesic stick (a NONOS disk loaded; setup runs only
   where no answers were kept, and an installed disk is written with them) the
   kernel holds the data volume in memory for the session, so the step says a
   model is downloaded into memory and gone at power off, offers only tiers
   whose download and run fit in memory less the larger of 1 GiB and a quarter
-  (the kernel's keep, with the fetcher's `need.rs`), and starts on none. With
+  (the kernel keep, with the fetcher `need.rs`), and starts on none. With
   no NONOS disk nothing is offered (`src/qwen/default.rs`, held by
   `setup_layout_proofs`).
 - Service `service:4794:app.setup_wizard`, reply
@@ -50,9 +50,9 @@ the TPM key that seals a Wi-Fi network setup is asked to remember. FileSystem
 keeps what setup decides (the answers, the consent, the remembered network)
 through vfs, which serves only a holder of it. EnrolDevRoot backs
 `mk_local_consent_grant` and `mk_local_consent_revoke`, the consent that lets
-this machine run what it installs. Keyring admits setup to the keyring's
+this machine run what it installs. Keyring admits setup to the keyring
 endpoint for one operation, `OP_LOCK_SET` with no current passphrase: the
-lock screen step's passphrase, sent at the review and wiped there, of which
+the passphrase of lock screen step, sent at the review and wiped there, of which
 the keyring keeps only an Argon2id hash. Installing skips the step: that boot
 ends in the installer, and the installed system asks on its first start. It has no network, store-write,
 hardware, DMA, PIO, or IRQ authority.
@@ -69,7 +69,7 @@ In amnesic mode nothing is kept. In install mode the answers record goes to
 `/nonos/setup/answers` and the marker `NSD1` to `/nonos/setup/done` through vfs,
 answers first, and is persisted to the store. The record (version 5) holds the
 keyboard, time zone, wallpaper, name, Qwen tier, the apps turned off, the
-computer's name and the network route. On a later boot setup finds both,
+computer name and the network route. On a later boot setup finds both,
 restores the consent, waits for the policy service and exits without drawing:
 with 3 on an install boot, 0 otherwise. The installer carries the record to
 the disk it writes, so setup does not run there either.
@@ -80,5 +80,5 @@ only in install mode, sealed under a TPM-derived key in `/nonos/wifi/saved`.
 ## Tests
 
 `userland/setup_layout_proofs` checks the layout on every supported canvas:
-regions on the canvas and in order, every screen's content above the keys,
+regions on the canvas and in order, the content of every screen above the keys,
 and every text literal fitting its box.

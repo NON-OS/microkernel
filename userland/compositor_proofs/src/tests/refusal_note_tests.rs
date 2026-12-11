@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! while no display has come up, the compositor says why once at
-//! once, once more 10 s on, and nothing else; the reason is the kernel's.
+//! once, once more 10 s on, and nothing else; the reason is that of the kernel.
 
 use super::refusal_note::{note, reason, Note, LOG_AFTER_MS};
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The launch list's generation moves when, and only when, its entries do,
+//! The generation of the launch list moves when, and only when, its entries do,
 //! and both requests reach their handlers.
 
 use crate::shell_launch_list::LaunchList;

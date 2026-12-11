@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! MMIO phase. Maps BAR0 (the register window on every e1000e family) into
-//! the capsule's address space at the page-rounded length the broker
+//! the address space of the capsule at the page-rounded length the broker
 //! reports. Failure, or a window shorter than the registers the bring-up
 //! writes (the broker can map less than was asked), releases the device
 //! claim so the broker is left clean.

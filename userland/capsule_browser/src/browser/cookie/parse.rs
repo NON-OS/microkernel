@@ -26,7 +26,7 @@ pub const MAX_NAME_VALUE: usize = 4096;
 /// Attribute values longer than this are ignored, RFC 6265bis 5.6.
 const MAX_ATTRIBUTE: usize = 1024;
 
-/// Where the cookie came from: the request's host and path, and whether it
+/// Where the cookie came from: the request host and path, and whether it
 /// arrived over https.
 pub struct Origin<'a> {
     pub host: &'a str,
@@ -36,13 +36,13 @@ pub struct Origin<'a> {
 
 /*
  * The steps of RFC 6265 section 5.2 and the storage checks of 5.3, with the
- * later draft's tightening where it closes a hole: a cookie a page script
+ * later the tightening of the draft where it closes a hole: a cookie a page script
  * sets can never be HttpOnly, a Secure cookie arrives only over https, and
  * the __Secure- and __Host- name prefixes mean what they promise.
  *
  * There is no public suffix list here, so a Domain attribute naming a
  * single label ("com") is refused rather than letting one site set a cookie
- * for every site under that label. A Domain the request's host does not
+ * for every site under that label. A Domain the host of the request does not
  * sit under is refused outright.
  */
 /// The cookie `line` sets for a response from `at` at `now` (Unix seconds),

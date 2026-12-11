@@ -16,9 +16,9 @@
 
 //! Host proofs for the reply path of net.nym. Includes the real capsule
 //! source via `#[path]` and drives it with hand-built fragments, the way a
-//! network requester's answer arrives after the mixnet has reordered,
+//! the answer of network requester arrives after the mixnet has reordered,
 //! duplicated or lost pieces of it. The session table those replies land in
-//! is held here too: one client's share of it, and the closing of sessions
+//! is held here too: one client share of it, and the closing of sessions
 //! whose client ended.
 
 extern crate alloc;

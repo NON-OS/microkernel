@@ -6,4 +6,4 @@
   `nonos_appkit`, also `caps: [WINDOW]`.
 
 Neither has a `Capsule.mk`, so neither is signed or carried by an image. See
-[the libc and std page](../../../docs/handbook/userland/libc-and-std.md).
+[the libc and std page](../../../docs/userland/libc.md).

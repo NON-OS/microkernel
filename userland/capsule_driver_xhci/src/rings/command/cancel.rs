@@ -21,7 +21,7 @@ impl CommandRing {
     /// Turn the command at `issued` into a No Op, keeping its cycle bit, so
     /// a ring the controller starts later runs nothing it was meant to do
     /// (xHCI 1.2 section 4.6.2, as recalled, unverified). For a command given up whose completion never
-    /// came: the controller may not have taken it up, and the ring's
+    /// came: the controller may not have taken it up, and the ring
     /// dequeue may still name it. One it did take up is past the dequeue,
     /// and rewriting it changes nothing.
     pub fn cancel(&mut self, issued: u64) {
@@ -34,7 +34,7 @@ impl CommandRing {
         }
         let va = self.region.user_va() + offset;
         // SAFETY: `offset` is a whole TRB short of the Link, inside the
-        // ring's own grant.
+        // the grant of the ring.
         let cycle = unsafe { read_volatile_at(va) }.get_cycle();
         // SAFETY: as above.
         unsafe { write_volatile_at(va, noop_command(cycle)) };

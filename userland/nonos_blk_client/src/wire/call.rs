@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One request and its reply over the kernel's call primitive.
+//! One request and its reply over the call of the kernel primitive.
 //!
 //! `mk_ipc_call_timeout` is the only correct shape here: a bare send plus a
 //! receive on inbox zero has the reply routed to the wrong inbox and it
@@ -28,8 +28,8 @@ use nonos_libc::mk_ipc_call_timeout;
 use super::encode_request;
 use crate::error::BlkError;
 
-/// Longer than a driver's own wait for a request (virtio-blk's is 30 s for a
-/// flush; a request behind a reset also waits the device's fresh bring-up),
+/// Longer than the wait of a driver for a request (virtio-blk is 30 s for a
+/// flush; a request behind a reset also waits the device fresh bring-up),
 /// so the driver, not this call, is the one that says why a slow request
 /// failed.
 const TIMEOUT_MS: u64 = 65_000;

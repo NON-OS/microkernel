@@ -2,10 +2,10 @@
 
 `nonos_toolkit` is the drawing library every NONOS desktop app links, and
 the same crate builds a small `toolkit` service capsule. All drawing
-happens in the app's own address space: the library paints into the
-app's buffer, and `app_skeleton` re-exports its `paint` module as
+happens in the address space of the app: the library paints into the
+app buffer, and `app_skeleton` re-exports its `paint` module as
 `paint`. How an app is put together is in
-[Applications, window manager and desktop shell](../../docs/handbook/desktop/app-model.md).
+[Applications, window manager and desktop shell](../../docs/userland/writing-an-app.md).
 
 ## The library
 

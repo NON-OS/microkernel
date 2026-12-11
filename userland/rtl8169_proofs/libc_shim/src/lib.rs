@@ -17,7 +17,7 @@
 //! The things the included driver files take from `nonos_libc`.
 //!
 //! `crypto_random` is the one that matters. The station address is drawn from
-//! it, and the driver's promise is that when there is no entropy there is no
+//! it, and the promise of the driver is that when there is no entropy there is no
 //! address programmed at all, rather than the factory one left in place. The
 //! test switches it off to hold the driver to that.
 
@@ -47,7 +47,7 @@ pub use release::{given_back, mk_device_release, mk_dma_unmap, mk_irq_unbind, mk
 pub use steps::{seen, watch, Part, Seen, Step};
 pub use time::{mk_uptime_ms, Deadline};
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

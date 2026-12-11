@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Which distribution an install is for. A family is named, never inferred
-//! from the package: `pacman:` and `deb:` say so, and a bare name is Alpine's.
+//! from the package: `pacman:` and `deb:` say so, and a bare name is that of Alpine.
 //! The name was split when the process started (`file::family::choose`).
 
 use nonos_libc::mk_debug;
@@ -23,8 +23,8 @@ use nonos_libc::mk_debug;
 use super::apps::{wanted, Wanted};
 use crate::linux::file::family::{chosen, Family};
 
-/// `extras` are a market release's extra packages (market/tail.rs), which
-/// only an Alpine package's closure takes: a tier, a tool or another family
+/// `extras` are the extra packages of a market release (market/tail.rs), which
+/// the closure of only an Alpine package takes: a tier, a tool or another family
 /// refuses them.
 pub fn install(pkg: &str, pin: &[u8; 32], extras: &[&str]) -> Result<(), super::Why> {
     let alpine = matches!(wanted(pkg), Wanted::Package) && chosen() == Family::Alpine;
@@ -48,12 +48,12 @@ pub fn install(pkg: &str, pin: &[u8; 32], extras: &[&str]) -> Result<(), super::
     }
     /*
      * An in-tree tool the image does not carry: its content from the NONOS
-     * package mirror, pinned by the market, into its family's tree: Alpine's,
-     * where the stored tools are, or Debian's for `linux.kali.nonos-<tool>`,
+     * package mirror, pinned by the market, into the tree of its family: those of Alpine,
+     * where the stored tools are, or Debian for `linux.kali.nonos-<tool>`,
      * a glibc program with the Debian packages its content pins.
      */
     /*
-     * An app's prebuilt image, from the same mirror: its closure built
+     * The prebuilt image of an app, from the same mirror: its closure built
      * offline, so no index is read and nothing is resolved here.
      */
     if super::image::named::image(pkg).is_some() {

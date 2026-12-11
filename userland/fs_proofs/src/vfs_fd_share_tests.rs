@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The vfs handle table: one owner holds at most half of it, and the handles
-//! of an owner that ended are closed while a living owner's and the kernel's
+//! of an owner that ended are closed while a living owner and the kernel
 //! own stay open.
 
 use crate::vfs_store::{Store, StoreError, PER_OWNER_FDS};
@@ -84,7 +84,7 @@ fn nobody_ended_closes_nothing() {
 
 /*
  * mk_pid_alive never names pid 0 as alive, and 0 is the kernel speaking for
- * itself: taking its handles would close files under the kernel's feet.
+ * itself: taking its handles would close files under the feet of the kernel.
  */
 #[test]
 fn the_kernel_s_own_handles_are_never_closed() {

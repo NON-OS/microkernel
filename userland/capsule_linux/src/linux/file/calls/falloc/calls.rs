@@ -29,7 +29,7 @@ pub(super) const PUNCH_HOLE: u64 = 0x02;
 const KNOWN: u64 = 0x7f;
 
 /*
- * As Linux's tmpfs does it, since the family's writable directories are
+ * As the tmpfs of Linux does it, since the writable directories of the family are
  * its tmpfs mounts: mode 0 makes the file at least `at + len` long, the new
  * bytes zero; KEEP_SIZE alone has nothing to allocate; PUNCH_HOLE with
  * KEEP_SIZE zeroes the range. tmpfs refuses every other mode.
@@ -41,7 +41,7 @@ pub fn fallocate(guest: &mut Guest, fd: u64, mode: u64, at: u64, len: u64) -> u6
     if mode & !KNOWN != 0 {
         return errno::fail(errno::EOPNOTSUPP);
     }
-    /* Linux's vfs_fallocate: a hole may only be punched inside the size. */
+    /* The vfs_fallocate of Linux: a hole may only be punched inside the size. */
     if mode & PUNCH_HOLE != 0 && mode & KEEP_SIZE == 0 {
         return errno::fail(errno::EOPNOTSUPP);
     }
@@ -51,7 +51,7 @@ pub fn fallocate(guest: &mut Guest, fd: u64, mode: u64, at: u64, len: u64) -> u6
     match entry.kind {
         Kind::Pipe => return errno::fail(errno::ESPIPE),
         Kind::File if !entry.writable => return errno::fail(errno::EBADF),
-        /* The broker reserves no space ahead: glibc's posix_fallocate then writes it. */
+        /* The broker reserves no space ahead: the posix_fallocate of glibc then writes it. */
         Kind::File if super::super::super::user::owns_fd(entry).is_some() => {
             return errno::fail(errno::EOPNOTSUPP)
         }

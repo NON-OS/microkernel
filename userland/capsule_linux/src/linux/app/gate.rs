@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether a guest's box grants a service, and the refusal when it does
+//! Whether the box of a guest grants a service, and the refusal when it does
 //! not, said by name where the person running it reads it.
 
 use nonos_linux_policy::dests::Target;
@@ -48,7 +48,7 @@ pub fn serve_at(guest: &Guest, stream: bool, ip: [u8; 4], port: u16) -> bool {
     super::serve_rule::serve_at(guest.app.mask, guest.app.policy.serve_one(), stream, ip, port)
 }
 
-/// `errno` for `what`, after saying that the program's policy does not
+/// `errno` for `what`, after saying that the policy of the program does not
 /// grant `needs`.
 pub fn refuse(what: &str, needs: &str, code: i64) -> u64 {
     crate::linux::boxed::note(crate::linux::boxed::of_needs(needs), what.as_bytes());

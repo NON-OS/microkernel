@@ -28,11 +28,11 @@ smaller than `MIN_DISK_SECTORS` is refused.
 | `gpt`, `guid` | protective MBR, GPT header and entries, the NONOS partition GUIDs; `written_by_nonos` recognises an earlier NONOS disk |
 | `fat32` | the ESP: geometry, boot sector and FSInfo, the FAT, directory entries with long names |
 | `image` | `NonosImage`: what goes on the ESP |
-| `store` | `StoreBuilder`: the package store in `nonos_disk_map`'s container format |
-| `carry` | `gather`: what an install carries from the running system into the new store: first-boot setup's answers and the signed programs under `/capsules/` and `/linux/` |
-| `plan_sector` | the disk plan naming the data volume; the key header is cleared so the first boot keys the volume with the TPM, and the volume's header ring is zeroed so that boot formats it |
+| `store` | `StoreBuilder`: the package store in `nonos_disk_map` container format |
+| `carry` | `gather`: what an install carries from the running system into the new store: first-boot setup answers and the signed programs under `/capsules/` and `/linux/` |
+| `plan_sector` | the disk plan naming the data volume; the key header is cleared so the first boot keys the volume with the TPM, and the header ring of the volume is zeroed so that boot formats it |
 | `session`, `writer` | `install` and `verify`: write every run, read it back, and report a `Receipt`; `update` writes the ESP and the store alone over an installed disk |
-| `keep` | `read_installed`: whether an update keeps an installed disk's data, from its table, plan and key header; `DiskAnswers`: setup's answers out of that disk's own store |
+| `keep` | `read_installed`: whether an update keeps the data of an installed disk, from its table, plan and key header; `DiskAnswers`: setup answers out of the store of that disk |
 | `boot_media` | `is_boot_media`: whether a disk is the medium this machine booted from, by its ESP GUID, an MBR signature, or the loader file |
 | `describe` | the rows the installer shows for what will be written, or kept and written |
 
@@ -49,8 +49,8 @@ kernel takes what is written, vfs loads the store, verify catches corruption,
 and boot-media detection answers any disk without a panic. The `an_update_*`
 files hold an update to the key header, the layout, the plan and the table it
 leaves, and show it writes nothing outside the ESP and the store, can be
-stopped and run again, and carries the disk's own answers. Run `cargo test`
+stopped and run again, and carries the answers of the disk. Run `cargo test`
 in this directory.
 
-See [storage](../../docs/handbook/storage.md) and
-[installer](../../docs/handbook/apps/installer.md).
+See [storage](../../docs/drivers/storage/README.md) and
+[installer](../../docs/install/install-to-disk.md).

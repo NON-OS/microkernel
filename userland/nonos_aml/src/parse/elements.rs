@@ -27,7 +27,7 @@ use crate::op::Op;
 impl<S: Scopes> Parser<'_, S> {
     /// NumElements is not checked against the count here: the grammar lets a
     /// package declare more elements than it initializes, and what to do with
-    /// fewer is the interpreter's rule, not the byte grammar's.
+    /// fewer is the rule of the interpreter, not those of the byte grammar.
     pub(super) fn elements(&mut self, c: &mut Cursor<'_>) -> Result<u32, Error> {
         let (at, mark) = (c.pos, self.arena.mark());
         while !c.done() {

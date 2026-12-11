@@ -8,8 +8,8 @@ capsules read at startup and update at runtime: a typed key-value service
 with a bootstrap set of defaults. It owns the policy table and is the single
 source of truth for the values it serves. The fields the kernel acts on
 (`KernelPreempt`, `Timezone`, `Hostname`, `DomainName`) are pushed into the
-kernel with `MkAdminPolicyPush` when they are set. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+kernel with `MkAdminPolicyPush` when they are set. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 desktop services / shell
@@ -27,7 +27,7 @@ CAPSULE_OPTIONAL_CAPS = 0x100
 ```
 
 CoreExec, IPC, Memory, FileSystem and PolicyPush, and Debug optional: a
-kernel built with `capsule-serial-debug` grants it, and the capsule's
+kernel built with `capsule-serial-debug` grants it, and the capsule
 `[POLICY]` lines reach the serial log; without it each line is dropped. The
 capsule serves callers
 with `MkIpcRecvFrom` plus `MkIpcReply`, looks the setters up with

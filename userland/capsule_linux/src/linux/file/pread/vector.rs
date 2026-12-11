@@ -33,7 +33,7 @@ const RWF_APPEND: u64 = 0x10;
 const RWF_KNOWN: u64 = 0x1f;
 
 /*
- * The v2 forms: an offset of -1 means the descriptor's own, which then
+ * The v2 forms: an offset of -1 means the descriptor, which then
  * moves. HIPRI asks to poll for completion and NOWAIT not to block, and a
  * read or write here never blocks, so both hold as they are. DSYNC and
  * SYNC put a write in the store before answering, as fsync would. APPEND

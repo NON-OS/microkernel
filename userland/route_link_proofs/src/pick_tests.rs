@@ -140,7 +140,7 @@ fn every_other_host_keeps_the_chosen_route() {
     use crate::pick::for_host;
     let hosts = [
         "sepolia.gateway.tenderly.co",
-        // Anyone's suffix names no onion service now: an ordinary host.
+        // Any suffix names no onion service now: an ordinary host.
         "example.anyone",
         "onion",
         ".onion",
@@ -181,7 +181,7 @@ fn an_onion_refusal_names_the_onion_service() {
 }
 
 /*
- * An install's download goes over Tor whatever the default network is,
+ * The download of an install goes over Tor whatever the default network is,
  * and is no route, never another network, while net.anon has not
  * registered.
  */

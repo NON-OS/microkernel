@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The wallet's network: Nym or Tor through route link, never Direct.
+ * The network of the wallet: Nym or Tor through route link, never Direct.
  * A Direct default reaches the chain over Nym, or Tor when Nym is down;
  * with both down nothing opens and the wallet says why.
  */
@@ -25,7 +25,7 @@ use crate::wallet::net::private_route::{refused, WAITING};
 use crate::wallet::net::wallet_route::WalletRoute;
 use nonos_policy_proto::route::DIRECT;
 
-/* The route a wallet's exchange is given, as Route::for_wallet makes it. */
+/* The route the exchange of a wallet is given, as Route::for_wallet makes it. */
 fn for_wallet(nym: u32, anon: u32) -> WalletRoute {
     WalletRoute::from_link(private_only(pick(Some(DIRECT), nym, anon), nym, anon))
 }

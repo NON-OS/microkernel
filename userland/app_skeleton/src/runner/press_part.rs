@@ -17,7 +17,7 @@
 //! Which part of a window a pointer event belongs to while a button is held.
 //!
 //! A press picks the part under it: the widget an app hosts in its titlebar
-//! (the terminal's tabs, the settings search field), or the rest of the window
+//! (the tabs of the terminal, the settings search field), or the rest of the window
 //! (the frame that drags and resizes it, and the content). Every pointer event
 //! up to and including the release then goes to that same part, wherever the
 //! pointer is by then, as the input router already does between windows.
@@ -56,7 +56,7 @@ impl PressGrab {
         Self { held: None }
     }
 
-    /// Route `event`. `accessory` is the titlebar widget's rectangle in window
+    /// Route `event`. `accessory` is the rectangle of the titlebar widget in window
     /// coordinates, None when the app hosts none. A press that began on the
     /// widget and is dragged off it keeps reaching it, with coordinates that
     /// run negative or past its size; widgets act on a press inside their own

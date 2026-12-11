@@ -21,8 +21,8 @@
 //! libraries are found through their soname links. The image lists its links
 //! in /etc/nonos-links, one `path target` a line, and resolution follows them
 //! a component at a time. Every result passes through `visible` again, so a
-//! link cannot point out of the guest's tree, and a program reached through
-//! one is proved by its own path, never the link's.
+//! link cannot point out of the tree of the guest, and a program reached through
+//! one is proved by its own path, those of never the link.
 
 #[path = "links/edit.rs"]
 mod edit;

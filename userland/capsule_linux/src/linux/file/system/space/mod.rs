@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * How much room a mount has, for statfs, from the family's own files and
- * nothing else: the store's use as a whole would let a guest watch a
+ * How much room a mount has, for statfs, from the files of the family and
+ * nothing else: the use of the store as a whole would let a guest watch a
  * sibling write, so it is never read.
  *
  * The tree at / is read-only to a guest: its size is the bytes the store
- * holds under the family's root, and none of it is free. The private
+ * holds under the root of the family, and none of it is free. The private
  * directories share one quota, declared::PRIVATE bytes and
  * declared::PRIVATE_NAMES names, less what the family keeps there, in the
  * store or still in its cache (quota.rs). /dev, /proc and /sys hold no

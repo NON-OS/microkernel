@@ -12,7 +12,7 @@ source cites its volume, part and section.
 | `hci::event`, `hci::disconnect`, `hci::encryption`, `hci::le_meta`, `hci::reports` | Event packets, Command Complete and Status, Disconnection Complete, Encryption Change, Number of Completed Packets, and the LE Meta subevents Connection Complete, Advertising Report and Long Term Key Request (Vol 4, Part E, 5.4.4 and 7.7). |
 | `hci::acl`, `hci::boundary` | ACL data packets and the Packet_Boundary flag (Vol 4, Part E, 5.4.2). |
 | `att` | ATT PDUs (Vol 3, Part F, 3.4): the requests a GATT client sends, the responses, notifications and indications it receives, the opcodes and error codes, and 16-bit and base-range 128-bit UUIDs. |
-| `l2cap` | The basic frame, LE channel IDs, and joining ACL fragments into PDUs with a bound per link (Vol 3, Part A, 2.1, 3.1 and 7.2). LE signaling commands (Vol 3, Part A, 4), the connection parameter ranges a central accepts (4.20, 4.21; Vol 6, Part B, 4.5.1 and 4.5.2), and `answer_central`, the central's answer to each signaling frame. |
+| `l2cap` | The basic frame, LE channel IDs, and joining ACL fragments into PDUs with a bound per link (Vol 3, Part A, 2.1, 3.1 and 7.2). LE signaling commands (Vol 3, Part A, 4), the connection parameter ranges a central accepts (4.20, 4.21; Vol 6, Part B, 4.5.1 and 4.5.2), and `answer_central`, the answer of the central to each signaling frame. |
 
 The crate is `no_std`. It has no transport and no state beyond one
 reassembler per link. HCI over USB (`nonos_bt_hci`), SMP (`nonos_bt_smp`) and

@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host proofs for the aarch64 switch at an IRQ's return to EL0. Each reads
-//! the kernel's own source and checks the order and settings it keeps.
+//! Host proofs for the aarch64 switch at the return of an IRQ to EL0. Each reads
+//! the source of the kernel and checks the order and settings it keeps.
 
 #[cfg(test)]
 mod el0_return_tests;

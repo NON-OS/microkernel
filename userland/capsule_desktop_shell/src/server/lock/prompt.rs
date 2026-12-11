@@ -18,7 +18,7 @@
 //! like the lock screen: no window can draw over it or type into it. The
 //! passphrase goes from the field to the keyring and nowhere else. Input
 //! posted while it was up and read after it closed, typed while the keyring
-//! took the new passphrase, is the prompt's and is dropped
+//! took the new passphrase, is the prompt and is dropped
 //! (state/lock/released.rs).
 
 use nonos_libc::{

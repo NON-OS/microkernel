@@ -39,12 +39,12 @@ use crate::udp_ports::{self, MAX_UDP_SOCKETS};
 /// object that exists is never refused for room.
 pub const CAP: usize = MAX_SOCKETS + MAX_LISTENERS + MAX_UDP_SOCKETS;
 
-/// The port doorbells name: net.tcp's, which serves both kinds' ARM.
+/// The port doorbells name: those of net.tcp, which serves both kinds' ARM.
 const PORT: u32 = crate::register::PORT_TCP;
 
 static HOP: Mutex<Hop<CAP>> = Mutex::new(Hop::new());
 
-/// `key`'s level now, or None when its owner holds no such object.
+/// `key` level now, or None when its owner holds no such object.
 fn level(sockets: &SocketSet<'static>, key: Watched) -> Option<u8> {
     match key {
         Watched::Conn { owner, index } => handles::get(index, owner).map(|h| {
@@ -68,12 +68,12 @@ pub fn watch(key: Watched, interest: u8, token: u64, waiter: u32) -> Result<u8, 
     HOP.lock().watch(key, interest, token, waiter, now).map_err(Some)
 }
 
-/// UNWATCH, a close, or a new object taking `key`'s handle.
+/// UNWATCH, a close, or a new object taking `key` handle.
 pub fn unwatch(key: Watched) {
     HOP.lock().unwatch(key);
 }
 
-/// ARM from `tid`: the reply's length in `buf`.
+/// ARM from `tid`: the length of the reply in `buf`.
 pub fn arm(tid: u32, seq: u64, buf: &mut [u8]) -> usize {
     HOP.lock().arm(tid, seq, PORT, buf)
 }

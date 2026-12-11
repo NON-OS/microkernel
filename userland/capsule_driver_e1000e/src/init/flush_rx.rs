@@ -19,7 +19,7 @@
 //! receiver for a moment so the part takes the change and lets go.
 //!
 //! Linux runs it on its own ring, as this does: `own_rings` has already
-//! named the queue's ring again, primed with this driver's own buffers, and
+//! named the ring of the queue again, primed with the buffers of this driver, and
 //! written its own RCTL, so the receiver never runs with a buffer size
 //! another owner chose that would overrun the 2 KiB buffers.
 

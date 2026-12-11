@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One NNET call to the lab card's driver, checked as its own answer.
+//! One NNET call to the driver of the lab card, checked as its own answer.
 
 use alloc::vec;
 use alloc::vec::Vec;

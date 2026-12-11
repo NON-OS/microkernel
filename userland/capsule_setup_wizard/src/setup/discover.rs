@@ -4,7 +4,7 @@ const COMPOSITOR_SERVICE: &[u8] = b"compositor";
 const INPUT_ROUTER_SERVICE: &[u8] = b"input_router";
 const POLICY_SERVICE: &[u8] = b"policy";
 
-/// The service's port and the pid that announced it.
+/// The service port and the pid that announced it.
 fn lookup(name: &[u8]) -> Result<(u32, u32), &'static str> {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
@@ -49,7 +49,7 @@ pub fn lookup_compositor_port() -> Result<u32, &'static str> {
     lookup_port(COMPOSITOR_SERVICE).map_err(|_| "lookup compositor")
 }
 
-/// The compositor's pid, the one process the overlay is shared with.
+/// The pid of the compositor, the one process the overlay is shared with.
 pub fn lookup_compositor_pid() -> Result<u32, &'static str> {
     lookup(COMPOSITOR_SERVICE).map(|(_, pid)| pid).map_err(|_| "lookup compositor")
 }

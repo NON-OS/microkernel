@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A Bond's or a release's row pressed: its calls built from the entry and
-//! what was typed and read (intent's entry builders), then the first of
-//! them quoted. Nothing is signed here: the review's Sign does that.
+//! A Bond or the row of a release pressed: its calls built from the entry and
+//! what was typed and read (intent entry builders), then the first of
+//! them quoted. Nothing is signed here: the Sign of the review does that.
 
 use crate::wallet::arm::rows::{ROW_INTENT, ROW_RELEASE};
 use crate::wallet::intent::{agent_of, anchors_of, bond_of, credit_of, publish_of};

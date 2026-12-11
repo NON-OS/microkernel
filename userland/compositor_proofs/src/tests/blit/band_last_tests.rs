@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The band is the last thing a frame draws, read from the compositor's
+//! The band is the last thing a frame draws, read from the compositor
 //! own source, so nothing a client draws or places can cover it; and its
 //! glyphs face the right way, read from the art, not through `set`.
 
@@ -66,9 +66,9 @@ fn contrast(a: u32, b: u32) -> f64 {
 /// The band keeps its own fixed colours, as no client can restyle what it
 /// is drawn in: an opaque ground, each mark lit in a colour of its own that
 /// reads on it at 3:1 or more, off dim but still there, and the DMA line the
-/// splash's red. The shell's bar now takes the theme's roles
+/// splash red. The bar of the shell now takes the theme roles
 /// (capsule_desktop_shell render/palette/from_roles.rs), so the band no
-/// longer reads its colours from the shell's tokens.
+/// longer reads its colours from the tokens of the shell.
 #[test]
 fn the_band_is_opaque_and_its_marks_read_on_it() {
     use crate::frame_pacer::indicator_band::*;

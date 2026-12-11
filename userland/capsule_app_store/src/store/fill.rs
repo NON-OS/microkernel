@@ -21,7 +21,7 @@
 //! market, each letter froze the window for up to three timeouts. Now a
 //! key or a click only moves the cursor and the next tick asks, once per
 //! listing per catalogue. The selected listing goes first; after it, each
-//! listing's description is asked in turn so the search can match it.
+//! the description of listing is asked in turn so the search can match it.
 
 use super::fill_order::{next, recheck};
 use super::fill_step::{kept, now_ms, Step};

@@ -23,7 +23,7 @@ Bound so far:
   `src/kernel_core/surface_registry/ring_math.rs`, which `input_ring.rs` calls. A
   wrapped index stays within the capacity, and a full ring is detected when the
   head would reach the tail. Lean: `Nonos/Ring.lean`.
-- `bounds`: the loader's relocation bound, `covers` in
+- `bounds`: the relocation of the loader bound, `covers` in
   `src/elf/loader/core/writable.rs`, and the page split the store makes,
   `piece` in `src/memory/asid_store/pieces.rs`. A covered write sits wholly
   inside its segment with neither end overflowing; every piece stays inside its
@@ -35,7 +35,7 @@ Bound so far:
 
 Also mounted, with tests beside them rather than a Lean model each:
 
-- `spawn`: the spawn gate's capability arithmetic in
+- `spawn`: the capability of the spawn gate arithmetic in
   `src/security/capsule_manifest/verify/caps_bits.rs` (`check_ceiling` and
   `check_grant` delegate to it).
 - `heap`: the zero-on-free allocator in `userland/libc/src/heap/zero_on_free.rs`.
@@ -54,4 +54,4 @@ Run:
 
 `nix flake check` runs the tests as `proofs-mechanism_proofs`; the
 `proof-crates-kani` job in `verify.yml` runs the Kani harnesses. See
-[the proofs page](../../docs/handbook/verification/proofs.md).
+[the proofs page](../../docs/overview/proving-the-kernel.md).

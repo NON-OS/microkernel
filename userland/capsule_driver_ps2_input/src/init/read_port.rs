@@ -18,11 +18,11 @@
 //! share one output buffer, and status bit 5 (AUXDATA) says which of them a
 //! byte came from; Linux i8042_interrupt routes every byte by that bit. A
 //! key held at boot, or a touchpad the firmware left reporting, puts bytes
-//! in the buffer while the other port's reply is awaited, and a keystroke
-//! taken for the mouse's ACK once turned the aux port off for the session.
+//! in the buffer while the reply of the other port is awaited, and a keystroke
+//! taken for the ACK of the mouse once turned the aux port off for the session.
 //! A byte from the other port goes where the caller says: during bring-up,
 //! before anything serves the keyboard, it is dropped and counted; when the
-//! serve loop brings a mouse up again, a key goes to the keyboard's decode.
+//! serve loop brings a mouse up again, a key goes to the decode of the keyboard.
 
 use nonos_libc::{mk_pio_read, Deadline};
 
@@ -62,7 +62,7 @@ pub fn read_routed(
             }
             other(data as u8);
         }
-        // Checked after the other port's byte too: a port that streams
+        // Checked after the byte of the other port too: a port that streams
         // without pause must not hold the bring-up past its bound.
         if deadline.expired() {
             return Ok(None);

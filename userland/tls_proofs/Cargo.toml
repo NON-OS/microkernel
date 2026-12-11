@@ -8,7 +8,7 @@
 # this, and five capsules depend on it.
 #
 # nonos_libc is a host stand-in that answers every crypto call with the crypto
-# capsule's own handlers, so signatures are verified by the pool's code.
+# the handlers of the capsule, so signatures are verified by the code of the pool.
 [package]
 name = "tls_proofs"
 version = "0.1.0"
@@ -40,14 +40,14 @@ p256 = { version = "0.14", default-features = false, features = ["arithmetic", "
 live-relays = []
 # Rewrites fixtures/openssl_tls12_alert.tls from a local openssl s_server.
 record-fixtures = []
-# nonos_tls as a development build compiles it, with the local test chain's
+# nonos_tls as a development build compiles it, with the local test chain
 # throwaway root and the one anchor that may take it (src/tests/dev_root_*.rs).
 devnet = []
 # nonos_tls with its signature checks and X25519 in the caller instead of crypto_pool,
 # as a workbench member builds it: every proof here runs through that path.
 inproc-crypto = ["dep:rsa", "dep:sha1", "dep:p384", "dep:x25519-dalek", "p256/ecdsa", "sha2/oid"]
 
-# The proofs again with devnet on, so a development build's roots are proved
+# The proofs again with devnet on, so the roots of a development build are proved
 # too (src/tests/dev_root_*.rs). cargo test only; it ships nothing.
 [package.metadata.nonos]
 feature-lanes = ["devnet", "inproc-crypto"]

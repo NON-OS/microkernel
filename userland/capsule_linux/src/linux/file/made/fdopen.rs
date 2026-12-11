@@ -19,9 +19,9 @@
  * socket, or an object with no file behind it.
  *
  * On Linux such an open reaches the same pipe again, and fails with ENXIO
- * for a socket or an anonymous object. For the asking process's own pipe
+ * for a socket or an anonymous object. For the pipe of the asking process
  * that is a second descriptor on the same pipe, which is what dup makes.
- * Another process's descriptors are not reached this way here: that would
+ * The descriptors of Another process are not reached this way here: that would
  * hand one process a way into what another holds.
  */
 

@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The parts of the panel's state its geometry reads, standing in for the
-//! capsule's `State`, which holds syscall handles the host does not have.
+//! The parts of the state of the panel its geometry reads, standing in for the
+//! capsule `State`, which holds syscall handles the host does not have.
 
 use super::section::{Section, SECTION_COUNT};
 use super::ui::target::Target;
 
-/// The page on show, its scroll, the window's width, the lists' lengths and
+/// The page on show, its scroll, the width of the window, the lists' lengths and
 /// whether the address row shows, which is all the walk and the hit tests
 /// read; and the hover, so a proof can show that setting it moves nothing.
 pub struct State {
@@ -47,7 +47,7 @@ pub struct Wifi {
     pub saved_count: usize,
 }
 
-/// Where the wired card's address came from, as `WifiDiag` keeps it.
+/// Where the address of the wired card came from, as `WifiDiag` keeps it.
 #[derive(Default)]
 pub struct WifiDiag {
     pub station: Option<u32>,
@@ -60,7 +60,7 @@ pub struct Bt {
 }
 
 impl State {
-    /// Section `section`'s page, `win_w` wide, nothing scrolled, found or
+    /// The page of Section `section`, `win_w` wide, nothing scrolled, found or
     /// saved, and nothing under the pointer.
     pub fn page(section: Section, win_w: u32) -> State {
         let (scroll_px, hover) = ([0; SECTION_COUNT], Target::None);

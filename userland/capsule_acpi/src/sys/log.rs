@@ -4,7 +4,7 @@
 
 //! One line at a time to the boot serial, through MkDebug when the build
 //! grants it; a build without serial debug drops the line, which is the
-//! capsule's only output it can lose.
+//! the only output of capsule it can lose.
 
 use super::line_frame::framed;
 use alloc::vec::Vec;

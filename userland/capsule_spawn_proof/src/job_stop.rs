@@ -19,8 +19,8 @@
 //! the lines that arrive. After the stop, and once what was already on its
 //! way has arrived, no line may come for STILL; after the continue, lines
 //! must come again. Run on more than one CPU, the child is on another CPU
-//! when it is stopped, which is the case the kernel's stop has to reach
-//! across CPUs for (process/job, 2f6b40b77e).
+//! when it is stopped, which is the case the stop of the kernel has to reach
+//! across CPUs for (process/job).
 
 use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};

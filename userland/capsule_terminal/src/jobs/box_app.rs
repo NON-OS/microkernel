@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The report's lines kept off the screen, and the policy its `[BOX-APP]` line
-//! names: the program as its receipt names it (capsule_linux's app_line.rs).
-//! The last whole report's is kept, for a headless run to ask nonos.prove for
-//! that run's receipt. Like every report line it comes from keyed frames only.
+//! The lines of the report kept off the screen, and the policy its `[BOX-APP]` line
+//! names: the program as its receipt names it (capsule_linux app_line.rs).
+//! The last whole report is kept, for a headless run to ask nonos.prove for
+//! the receipt of that run. Like every report line it comes from keyed frames only.
 
 use core::cell::UnsafeCell;
 
@@ -28,7 +28,7 @@ pub const APP_LINE: &[u8] = b"[BOX-APP] ";
 const POLICY_AT: &[u8] = b"v=1 policy=";
 pub const POLICY_LEN: usize = 256;
 
-/// The policy the report's one `[BOX-APP]` line names; None without exactly
+/// The policy the one `[BOX-APP]` line of the report names; None without exactly
 /// one such line, or with one that is not 256 bytes of lower-case hex.
 pub fn policy(hold: &BoxHold) -> Option<[u8; POLICY_LEN]> {
     let mut lines = hold.held.split(|b| *b == b'\n').filter(|l| l.starts_with(APP_LINE));
@@ -66,7 +66,7 @@ pub fn keep(hold: &BoxHold) {
 }
 
 /// The policy of the last whole report drawn, if it named one; read only by
-/// the headless AgentProof run's receipt and terminal_line_proofs.
+/// the headless AgentProof run receipt and terminal_line_proofs.
 #[cfg(any(feature = "agentproof-headless", feature = "line-proofs"))]
 pub fn last() -> Option<[u8; POLICY_LEN]> {
     unsafe { *LAST.0.get() }

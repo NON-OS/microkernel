@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Taking a finished refresh job's result into the state.
+//! Taking the result of a finished refresh job into the state.
 
 use crate::wallet::net::step::Finished;
 use crate::wallet::state::State;
@@ -23,7 +23,7 @@ use super::probe_apply::apply;
 use super::probe_follow::followed_now;
 use super::probe_tick::account_job;
 
-/// Take a finished job's result, returning whether anything shown changed.
+/// Take the result of a finished job, returning whether anything shown changed.
 pub(in crate::wallet::event) fn finish(state: &mut State, finished: Finished) -> bool {
     match finished {
         Finished::Probe(net) => {

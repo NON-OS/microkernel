@@ -29,7 +29,7 @@ use nonos_libc::{heap_init_sized, mk_exit};
 use store::budget_size::{for_ram, DATA_BYTES_MAX, HEAP_BESIDE};
 
 /// # Safety
-/// The kernel enters here once, on the capsule's own fresh stack.
+/// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     /*

@@ -6,7 +6,7 @@
 process, spawned at boot through the verified path, which checks a handful of
 syscall refusals from CPL 3 and exits. It depends on no storage, graphics,
 network or driver capsule. The capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ```text
 kernel init
@@ -50,7 +50,7 @@ syscalls from CPL 3 (`src/main.rs`), and exits. In order:
    - a pid wider than 32 bits, and ops 0 and 3, return `-EINVAL` (`-22`);
    - stop and continue on pid 1, a stop on its own pid, and a stop on a pid
      nothing holds, all return `-EPERM` (`-1`), the one answer for every pid
-     that is not the caller's child (docs/kernel/job-control-stop.md).
+     that is not the child of the caller (docs/kernel/job-control-stop.md).
 
 It then writes `[SYSCALL-PROOF] PASS ...` with `MkDebug` and exits 0.
 
@@ -78,7 +78,7 @@ leaves no open endpoint.
 At the first failing check it writes `[SYSCALL-PROOF] FAIL <step>` with `MkDebug`
 and exits with the step number (1 to 6). Because Debug is optional, on a kernel
 without it `MkDebug` is refused before it reads its arguments: step 3 then gets
-`-EPERM`, not `-EFAULT`, the run ends at exit 3, and that step's FAIL line is
+`-EPERM`, not `-EFAULT`, the run ends at exit 3, and the FAIL line of that step is
 refused too.
 
 ## Current implemented surface

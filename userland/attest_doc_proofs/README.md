@@ -1,24 +1,24 @@
 # attest_doc_proofs
 
-Host test crate that holds the kernel's attestation encoders to the readers
-on the other side of the syscall, and the About window's proof board to its
+Host test crate that holds the attestation of the kernel encoders to the readers
+on the other side of the syscall, and the proof board of the About window to its
 rules. Every file is compiled through `#[path]`, unchanged. It depends on
 `nonos_route_proof`. The attestation model is described in
-[docs/handbook/trust/stark.md](../../docs/handbook/trust/stark.md) and the
-About window in [docs/handbook/apps/system-apps.md](../../docs/handbook/apps/system-apps.md).
+[docs/security/stark-attestation.md](../../docs/security/stark-attestation.md) and the
+About window in [docs/using/apps.md](../../docs/using/apps.md).
 
 ## What is under test
 
-- The attestation document: the kernel's encoder
-  (`src/security/attest_doc/document.rs`) against About's parser
+- The attestation document: the kernel encoder
+  (`src/security/attest_doc/document.rs`) against About parser
   (`capsule_about/src/about/data/doc_parse/`), `parse_tests.rs` (16 tests).
-- The attest policy record: the kernel's (`src/security/attest_policy/record.rs`)
-  against libc's reader (`userland/libc/src/attest_policy.rs`),
+- The attest policy record: the kernel (`src/security/attest_policy/record.rs`)
+  against the reader of libc (`userland/libc/src/attest_policy.rs`),
   `policy_record_tests.rs` (8).
-- The `MkBootAttest` record: the kernel's encoder
-  (`src/security/boot/loader_check/record.rs`) against libc's reader,
+- The `MkBootAttest` record: the kernel encoder
+  (`src/security/boot/loader_check/record.rs`) against the reader of libc,
   `boot_record_tests.rs` (5).
-- About's proof board (`capsule_about/src/about/data/proofs/census.rs`,
+- The proof board of About (`capsule_about/src/about/data/proofs/census.rs`,
   `session.rs`, `words.rs`), `proof_board_tests.rs` (16): every process that
   holds a capability is either admitted by the spawn gate or named, a Linux
   guest with an empty mask counts as sandboxed, each half of the headline is

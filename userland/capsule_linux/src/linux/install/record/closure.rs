@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The closure an install of a package needed, kept in the family's records
+//! The closure an install of a package needed, kept in the family records
 //! under `.closure/<package>` for `run`, which loads only its packs. Every
 //! package of the closure is fetched and placed again by each install, those
 //! an earlier install brought too, so the names the install placed are the
@@ -31,7 +31,7 @@ use crate::linux::file::family::records;
 use crate::linux::file::pack::{decode_closure, encode_closure, CLOSURE_MAX};
 use crate::linux::whole::{ask, whole};
 
-/// Keep `names` as `name`'s closure. One that cannot be kept leaves no
+/// Keep `names` as `name` closure. One that cannot be kept leaves no
 /// record, so its run loads every pack; one that cannot be taken out either
 /// would load too few, and fails the install as Partial.
 pub(in crate::linux::install) fn keep(name: &str, names: &[String]) -> Result<(), Why> {
@@ -47,13 +47,13 @@ pub(in crate::linux::install) fn keep(name: &str, names: &[String]) -> Result<()
     forget(name).then_some(()).ok_or(Why::PARTIAL)
 }
 
-/// The closure `name`'s install kept, or None when it kept none whole.
+/// The closure the install of `name` kept, or None when it kept none whole.
 pub fn closure(name: &str) -> Option<Vec<String>> {
     let raw = vfs::read_file(mk_getpid(), &at(name), ask(CLOSURE_MAX)).ok();
     raw.and_then(|b| whole(b, CLOSURE_MAX)).and_then(|b| decode_closure(&b))
 }
 
-/// Forget `name`'s closure. True when there is no record left.
+/// Forget `name` closure. True when there is no record left.
 pub(super) fn forget(name: &str) -> bool {
     let (at, pid) = (at(name), mk_getpid());
     vfs::unlink(pid, &at).is_ok() || vfs::stat(pid, &at).is_err()

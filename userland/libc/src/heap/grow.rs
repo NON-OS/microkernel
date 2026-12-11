@@ -26,7 +26,7 @@ use super::allocator::ALLOCATOR;
 use super::init::HeapError;
 use crate::mem::mk_munmap;
 
-/// The heap's end, once bound; 0 before.
+/// The end of the heap, once bound; 0 before.
 static END: AtomicUsize = AtomicUsize::new(0);
 
 pub(super) fn bound(base: *mut u8, bytes: usize) {
@@ -34,7 +34,7 @@ pub(super) fn bound(base: *mut u8, bytes: usize) {
 }
 
 /// Grow the heap by `bytes`, at most `span::PIECE`. `NotContiguous` when the
-/// kernel placed the piece anywhere but the heap's end (it is given back);
+/// kernel placed the piece anywhere but the end of the heap (it is given back);
 /// `MmapFailed` when there is no memory for it; `NotInitialized` before
 /// the heap is bound.
 pub fn grow(bytes: usize) -> Result<(), HeapError> {
@@ -51,7 +51,7 @@ pub fn grow(bytes: usize) -> Result<(), HeapError> {
         return Err(HeapError::NotContiguous);
     }
     // SAFETY: the piece was mapped writable for this process just now and
-    // begins at the heap's end, so the heap's region grows by exactly it.
+    // begins at the end of the heap, so the region of the heap grows by exactly it.
     unsafe { ALLOCATOR.extend(bytes) };
     END.store(end + bytes, Ordering::Release);
     super::stats::grew(bytes);

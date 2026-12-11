@@ -16,20 +16,20 @@
 
 /* The names a guest is told: the kernel, the host and the machine. */
 
-/* The kernel a guest is told it runs on: uname's release. */
+/* The kernel a guest is told it runs on: the release of uname. */
 pub const RELEASE: &[u8] = b"6.1.0";
 
-/* uname's nodename and the hostname files: the family's name for itself. */
+/* uname nodename and the hostname files: the name of the family for itself. */
 pub const HOSTNAME: &[u8] = b"nonos";
 
-/* uname's version field. */
+/* the version field of uname. */
 pub const VERSION: &[u8] = b"NONOS Linux personality";
 
-/* uname's sysname and /proc/sys/kernel/ostype. */
+/* uname sysname and /proc/sys/kernel/ostype. */
 pub const OSTYPE: &[u8] = b"Linux";
 
-/* uname's machine. */
+/* the machine of uname. */
 pub const MACHINE: &[u8] = b"x86_64";
 
-/* uname's domainname. */
+/* the domainname of uname. */
 pub const DOMAIN: &[u8] = b"nonos";

@@ -28,7 +28,7 @@ use crate::constants::queue::{
 
 use super::tx::TxRing;
 
-/// A frame's control word: its length, both segment marks, end-of-ring on
+/// The control word of a frame: its length, both segment marks, end-of-ring on
 /// the last descriptor.
 pub const fn tx_control(idx: u16, len: u16, flags: u32) -> u32 {
     let ring_end = if idx as usize == TX_DESC_COUNT - 1 { TDES1_TER } else { 0 };

@@ -22,7 +22,7 @@ use super::route::{
 #[test]
 fn zero_is_what_every_start_had_before() {
     // A request with nothing set, as every caller sent until now, keeps the
-    // capsule's own inbox and its drop-when-full.
+    // the inbox of capsule and its drop-when-full.
     assert_eq!(Routes::from_request(0), Some(Routes::DEFAULT));
     assert_eq!(Routes::DEFAULT, Routes { stdout: Route::Own, stderr: ErrRoute::Stdout, stdin: StdinRoute::Own });
     // And stderr with it, one stream as before stderr had a route.

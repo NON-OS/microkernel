@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The wallet's route set: Nym, Tor or none, and never a Direct kind.
+//! The route set of the wallet: Nym, Tor or none, and never a Direct kind.
 
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 

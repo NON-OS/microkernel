@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The process table as the kernel reports it: one header for the machine,
-//! one entry per live process. Both mirror the kernel's wire layout field
+//! one entry per live process. Both mirror the kernel wire layout field
 //! for field (src/syscall/microkernel/procstat_header.rs and
 //! procstat_entry.rs); fields are appended, never inserted.
 
 use crate::syscall::{call_raw, N_MK_PROC_STAT};
 
-/// Inline process name length; must match the kernel's PROC_NAME_LEN.
+/// Inline process name length; must match the PROC_NAME_LEN of the kernel.
 pub const PROC_NAME_LEN: usize = 24;
 
 /// The header layout this crate was built for.

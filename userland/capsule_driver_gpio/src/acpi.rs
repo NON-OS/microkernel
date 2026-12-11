@@ -16,9 +16,9 @@
 
 //! What the GPIO capsule asks of capsule_acpi (port 4530), raw as its
 //! protocol is: an op byte and arguments; a status word and a body back.
-//! SERIAL (9) gives each serial-bus device's GpioInt pin; HOLDER (21)
-//! answers whether a pid holds a PCI function, through the kernel's claim
-//! test, so a pin's events go only to its device's holder. `aei` asks
+//! SERIAL (9) gives the GpioInt pin of each serial-bus device; HOLDER (21)
+//! answers whether a pid holds a PCI function, through the kernel claim
+//! test, so the events of a pin go only to the holder of its device. `aei` asks
 //! GPIO_EVENT (13).
 
 use alloc::vec;

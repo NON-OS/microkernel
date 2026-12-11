@@ -1,20 +1,20 @@
 # capsule_std_tests
 
-The integration tests of Rust's standard library (`library/std/tests` in the
+The integration tests of the standard library of Rust (`library/std/tests` in the
 rust-src component of the pinned toolchain, nightly-2026-01-16), run as one
 NONOS capsule. They are Rust project code under MIT OR Apache-2.0, as this
-crate's `license` says; nothing in them is changed but the layout.
+crate `license` says; nothing in them is changed but the layout.
 
 `tools/merge.py` produced `src/` from that directory: each test file becomes a
 module of one crate, the crate-level `#![feature]` attributes move to the
-root, and the root's runner waits for the file store before calling libtest.
+root, and the runner waits of the root for the file store before calling libtest.
 `pipe_subprocess` has its own `main` and is left out. To refresh after a
 toolchain bump, copy `library/std/tests` to a scratch directory, run
 `python3 tools/merge.py <dir>`, move its `all.rs` to `src/main.rs` and the
 rest beside it.
 
 The capsule is development-only. spawn_proof starts it with
-`--test-threads=1` after its own checks; libtest's summary line is the result.
+`--test-threads=1` after its own checks; the summary line of the libtest is the result.
 
 ## The result, and why each failure fails
 
@@ -24,7 +24,7 @@ listed here with its cause.
 
 | Test | Result | Why |
 | --- | --- | --- |
-| `path::test_push` | fails | The test expects `/` only under `cfg(unix)`, wasi or SGX, and Windows' `\` on any other target. NONOS is none of those, but its paths are `/`-separated, so it gets `foo/bar` where the test wants `foo\bar`. std behaves as NONOS's paths do; the test's target list does not know them. |
+| `path::test_push` | fails | The test expects `/` only under `cfg(unix)`, wasi or SGX, and Windows' `\` on any other target. NONOS is none of those, but its paths are `/`-separated, so it gets `foo/bar` where the test wants `foo\bar`. std behaves as the paths of NONOS do; the target list of the test does not know them. |
 | `path::test_set_file_name` | fails | The same expectation: `./foo` against `.\foo`. |
 | `process_spawning::issue_15149` | fails | It reads `PATH` and unwraps it; a capsule started at boot has no `PATH` in its environment. Past that, it copies its own ELF and runs the copy: NONOS starts only programs with a signed manifest, certificate and trailer, so an ELF copied on its own is refused, as designed. |
 | `type_name_unsized::type_name_unsized` | fails | It compares `type_name` with `"type_name_unsized::NT"`. Merged into one crate by `tools/merge.py`, the module is `std_tests::type_name_unsized`, so the name has that prefix. An artifact of the layout, not of std. |

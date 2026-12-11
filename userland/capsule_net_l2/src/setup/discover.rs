@@ -16,7 +16,7 @@
 
 use nonos_libc::mk_service_lookup;
 
-// The kernel's table of the cards it starts; net.l2 is held to the wired
+// The kernel table of the cards it starts; net.l2 is held to the wired
 // ones only.
 #[path = "../../../../src/services/registry/nics.rs"]
 mod nics;
@@ -35,7 +35,7 @@ pub enum DiscoverError {
 }
 
 pub fn first_available() -> Result<Nic, DiscoverError> {
-    // The wired cards in the table's order: the first one the kernel
+    // The wired cards in the order of the table: the first one the kernel
     // registry knows wins, and the data plane upstream of L2 sees no
     // difference between them.
     for (name, _) in NICS.iter().filter(|(_, link)| *link == Link::Wired) {

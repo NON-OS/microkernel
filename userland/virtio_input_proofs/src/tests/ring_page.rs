@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A ring page in host memory, and the device's side of the used ring.
+//! A ring page in host memory, and the device side of the used ring.
 
 use crate::constants::queue::{EVENTS_OFF, RING_BYTES, USED_OFF};
 
@@ -28,7 +28,7 @@ impl Page {
         self.0.as_mut_ptr() as u64
     }
     pub fn u16(&mut self, off: usize) -> u16 {
-        // SAFETY: inside the page; the ring's own accessors are volatile.
+        // SAFETY: inside the page; the accessors of the ring are volatile.
         unsafe { ((self.va() as usize + off) as *const u16).read() }
     }
     pub fn set(&mut self, off: usize, bytes: &[u8]) {

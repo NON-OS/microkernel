@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The host wire, as every USB host serves it: a 20-byte header (magic,
-//! version, op, request id, payload length), then the body; a reply's
+//! version, op, request id, payload length), then the body; a reply
 //! payload starts with its status.
 
 use core::sync::atomic::{AtomicU32, Ordering};
@@ -24,7 +24,7 @@ use nonos_libc::mk_ipc_call;
 pub const HDR_LEN: usize = 20;
 const MAGIC: u32 = 0x4E58_4843;
 const VERSION: u16 = 1;
-/// The wire's I/O error, for a call that brought no reply.
+/// The wire I/O error, for a call that brought no reply.
 pub const E_IO: i32 = -5;
 
 pub const OP_PORT_STATUS: u16 = 0x0003;
@@ -36,14 +36,14 @@ pub const OP_CONTROL_TRANSFER: u16 = 0x000B;
 pub const OP_ADDRESS_ROUTED: u16 = 0x0020;
 pub const OP_CONFIGURE_HUB: u16 = 0x0021;
 
-/// A control request's head and up to 512 data bytes.
+/// A control request head and up to 512 data bytes.
 const BODY_MAX: usize = 10 + 512;
-/// A port list's head, 255 entries and their extensions.
+/// The head of a port list, 255 entries and their extensions.
 const REPLY_MAX: usize = 4 + 16 * 255;
 
 static SEQ: AtomicU32 = AtomicU32::new(1);
 
-/// One call to the host at `port`: the reply's status and its data, put
+/// One call to the host at `port`: the reply status and its data, put
 /// at the front of `data` (none past its length).
 pub fn call(port: u32, op: u16, body: &[u8], data: &mut [u8]) -> (i32, usize) {
     // A request that does not fit is refused here, before it is sent.

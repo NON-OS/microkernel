@@ -11,7 +11,7 @@ Nothing here runs under the Linux personality.
   files in `remove.list`, copies `overlay/` over the tree, and builds
   `libc.a`, the crt objects and the headers into a sysroot, plus `nonos-cc`,
   which compiles and links a static PIE whose only relocations are relative.
-- musl's code asks for Linux-numbered system calls through
+the code of - musl asks for Linux-numbered system calls through
   `arch/x86_64/syscall_arch.h`. On NONOS those are function calls to
   `__nonos_syscall` (`src/nonos/sys.c`), which answers each from NONOS calls
   and services, or refuses it with a fixed errno. The numbers are an
@@ -31,20 +31,20 @@ Nothing here runs under the Linux personality.
 | stdin, stdout, stderr | MSRD, MSOW |
 | IPv4 TCP and UDP | net.sockets (`[sockets]`) |
 | pipes, `AF_UNIX` socketpairs | buffers in this process (`pipe.c`, `unix.c`) |
-| poll, ppoll, select, pselect | each descriptor's own readiness (`poll.c`) |
-| timerfd | counted from the clock in this process (`timer.c`); poll sleeps no later than a timer's next expiry |
-| advisory locks: fcntl record and OFD locks, flock | the process's own table (`locks.c`): exact within the process, blind to other processes (below) |
-| `/dev/null`, `/dev/zero`, `/dev/full`, `/dev/random`, `/dev/urandom` | the library, as Linux's memory devices 1:3, 1:5, 1:7, 1:8, 1:9: null reads end at once, zero and full read zeros, full refuses writes (ENOSPC), random and urandom read CRND (NONOS's source never blocks) |
-| sendfile, copy_file_range | a read and write loop in the library, with Linux's offset rules |
+| poll, ppoll, select, pselect | the readiness of each descriptor (`poll.c`) |
+| timerfd | counted from the clock in this process (`timer.c`); poll sleeps no later than the next expiry of a timer |
+| advisory locks: fcntl record and OFD locks, flock | the table of the process (`locks.c`): exact within the process, blind to other processes (below) |
+| `/dev/null`, `/dev/zero`, `/dev/full`, `/dev/random`, `/dev/urandom` | the library, as Linux memory devices 1:3, 1:5, 1:7, 1:8, 1:9: null reads end at once, zero and full read zeros, full refuses writes (ENOSPC), random and urandom read CRND (the source of NONOS never blocks) |
+| sendfile, copy_file_range | a read and write loop in the library, with Linux offset rules |
 | getaddrinfo | numeric, `/etc/hosts`, then net.dns (`[dns]`); no own DNS queries |
-| threads, mutexes, condition variables | MTSP, MFTW/MFTK, MSTB; a futex wait returns only when woken, the word changes or its time is up, by a count of wakes kept here (the kernel's untimed wait returns every 20 ms) |
+| threads, mutexes, condition variables | MTSP, MFTW/MFTK, MSTB; a futex wait returns only when woken, the word changes or its time is up, by a count of wakes kept here (the kernel untimed wait returns every 20 ms) |
 | robust and priority-inheritance mutexes | the robust list kept here for musl, which walks it itself at thread exit; PI locking made on the futex word here, ownership and owner-died as Linux has them, with no priority to lend (NONOS has none a process sees) |
-| pthread_cancel | the cancel flag: acted on at the next cancellation point, and a futex wait or sleep the thread is in ends within 20 ms to let it; the library's own waits (a pipe read, poll) are not ended early. Asynchronous cancellation (PTHREAD_CANCEL_ASYNCHRONOUS) acts at the thread's next library call: a thread computing without calling the library cannot be stopped from outside, which would need the kernel to redirect a running thread |
+| pthread_cancel | the cancel flag: acted on at the next cancellation point, and a futex wait or sleep the thread is in ends within 20 ms to let it; the waits of the library (a pipe read, poll) are not ended early. Asynchronous cancellation (PTHREAD_CANCEL_ASYNCHRONOUS) acts at the next library call of the thread: a thread computing without calling the library cannot be stopped from outside, which would need the kernel to redirect a running thread |
 | memory | MMAP, MUMP; mprotect only for ranges mapped PROT_NONE |
 | clocks, sleep | MMON, MTMS, futex-timed waits |
 | terminal settings (tcgetattr, tcsetattr, tcflush, tcdrain) | kept in the library; a change of ICANON or ECHO is sent to the Terminal as its private mode ?7727 (keys raw) or ?7728 (no echo), as the Linux personality sends them |
 | random | CRND |
-| posix_spawn, posix_spawnp | MSPN (MkProcSpawn), with the child's stdin and output by the stdio routes it sets, MPIN and MOUT for pipes (`spawn.c`) |
+| posix_spawn, posix_spawnp | MSPN (MkProcSpawn), with the child stdin and output by the stdio routes it sets, MPIN and MOUT for pipes (`spawn.c`) |
 | wait for a child, kill a child | MWAT, MKIL |
 
 ## Refused, with the errno and why
@@ -53,11 +53,11 @@ Nothing here runs under the Linux personality.
 |---|---|---|
 | fork, vfork, exec in place | ENOSYS | NONOS creates processes from signed capsules, never by copying |
 | posix_spawn without ProcessSpawn | EPERM | the kernel ends a capsule that calls outside its manifest, so the library asks first (MCCK) |
-| posix_spawn with a file, socket, another child's pipe or a device other than `/dev/null` as a stream | ENOTSUP | a child has stdin and one output stream; such a stream needs a relay |
+| posix_spawn with a file, socket, another child pipe or a device other than `/dev/null` as a stream | ENOTSUP | a child has stdin and one output stream; such a stream needs a relay |
 | posix_spawn into a process group or session, or a scheduling class | ENOTSUP | none exist |
-| signal delivery, kill of self, tgkill of any signal but 0 and pthread_cancel's | ENOSYS | no signals reach a native process; sigaction is recorded only |
+| signal delivery, kill of self, tgkill of any signal but 0 and pthread_cancel | ENOSYS | no signals reach a native process; sigaction is recorded only |
 | link, symlink | EPERM | the store has no links |
-| chown; chmod to a mode other than 0644 or 0444 (a file) or 0755 (a directory) | EPERM | the store keeps no owners, and of a file's mode STAT gives back only the owner-write bit, which chmod sets (CHMOD) and stat, access and open honour |
+| chown; chmod to a mode other than 0644 or 0444 (a file) or 0755 (a directory) | EPERM | the store keeps no owners, and of the mode STAT of a file gives back only the owner-write bit, which chmod sets (CHMOD) and stat, access and open honour |
 | utimes and kin | ENOSYS | the store sets times on write |
 | setuid and kin | EPERM | there are no users to become; getuid is 1000 |
 | AF_INET6, SOCK_RAW | EAFNOSUPPORT, ESOCKTNOSUPPORT | the socket layer is IPv4 TCP/UDP |
@@ -67,39 +67,39 @@ Nothing here runs under the Linux personality.
 | res_query and the raw resolver | fails as with no nameserver | net.dns resolves names, not DNS messages |
 | RLIMIT_CPU | EINVAL | no CPU time is kept |
 | SysV IPC: msgget, semget, shmget and their ctl and op calls | ENOSYS | they exist to share between processes, and NONOS shares no memory between processes; POSIX semaphores and mutexes work within one |
-| statvfs, fstatvfs | ENOSYS | the store's USAGE answers how many files and bytes it holds, not how many bytes it can hold (a budget each machine sizes, capsule_vfs budget_size.rs), so free and total space cannot be given; adding the capacity to USAGE would let it |
-| sem_open (named semaphores) | ENOSYS | a name exists to share a semaphore with other processes, and NONOS shares no memory between them; sem_init's work within one; sem_unlink finds no name (ENOENT) |
-| lseek past 128 MiB, a write that would grow a file past it | EINVAL, EFBIG | the store's largest file (capsule_vfs MAX_FILE_BYTES), as Linux answers past a filesystem's largest file |
+| statvfs, fstatvfs | ENOSYS | the USAGE of the store answers how many files and bytes it holds, not how many bytes it can hold (a budget each machine sizes, capsule_vfs budget_size.rs), so free and total space cannot be given; adding the capacity to USAGE would let it |
+| sem_open (named semaphores) | ENOSYS | a name exists to share a semaphore with other processes, and NONOS shares no memory between them; the work of sem_init within one; sem_unlink finds no name (ENOENT) |
+| lseek past 128 MiB, a write that would grow a file past it | EINVAL, EFBIG | the largest file of the store (capsule_vfs MAX_FILE_BYTES), as Linux answers past the largest file of a filesystem |
 | popen, system | EPERM, or ENOENT with ProcessSpawn | they run a command by `/bin/sh`, and NONOS has no shell to start one (posix_spawn of a program by its path works) |
 | timerfd on CLOCK_REALTIME_ALARM or CLOCK_BOOTTIME_ALARM | EPERM | as Linux without CAP_WAKE_ALARM: NONOS does not suspend, so there is nothing to wake |
 | TFD_TIMER_CANCEL_ON_SET | EOPNOTSUPP | NONOS tells a process of no step of the wall clock, so the timer could not be cancelled by one |
 
-## Known limits that are not the library's to fix
+## Known limits that are not the library to fix
 
 - A file descriptor opened on one thread fails on another while vfs_pool
   keys handles by thread, as it does at 551bbd3470. Each request carries the
-  calling thread's own pid, so it works unchanged once
-  vfs/handles-per-process (b9468839e, not yet merged) maps a
+  calling the pid of the thread, so it works unchanged once
+  vfs/handles-per-process (not yet merged) maps a
   thread to its process. Sockets do the same once
   net-sockets/sockets-per-process lands.
 - `exit()` ends the threads the calling thread started, not threads other
   threads started: the kernel has no group exit yet.
 - O_EXCL is a STAT before the create, not atomic against another process:
-  vfs_pool's OPEN has no exclusive bit.
+  the OPEN of vfs_pool has no exclusive bit.
 - pread and pwrite are a seek, the transfer and a seek back, under a lock
   the library holds for that description: vfs_pool has no positioned READ
   or WRITE. Another process sharing the file is not held by that lock.
-- vfs_pool's LIST carries at most 64 KiB and leaves out what does not fit,
+the LIST of - vfs_pool carries at most 64 KiB and leaves out what does not fit,
   with no continuation. A listing that comes back near that is asked again
   narrower, by its prefix and each next character, until every reply is
   whole (fd.c, load_listing): more calls for a large directory, but all of
   it. Names whose next character is outside ASCII are found only if a
   wider reply had them, and names over 255 bytes are never listed.
 - A TCP read sees end of file only through POLL: RECV answers "nothing yet"
-  after the peer's FIN as before it. net.core (the standard image) serves
+  after the FIN of the peer as before it. net.core (the standard image) serves
   POLL and reports the FIN; the legacy split stack does not serve it, and
   there a read at the end of a stream waits until SO_RCVTIMEO or O_NONBLOCK
-  ends it. On net.core a reset sets POLL's finished bit as a FIN does, so a
+  ends it. On net.core a reset sets POLL finished bit as a FIN does, so a
   reset connection reads as end of file, not ECONNRESET.
 - Only nsh.front may listen: net.sockets refuses LISTEN from any other
   program (capsule_net_sockets server/handlers/listen_who.rs), so no
@@ -117,26 +117,26 @@ Nothing here runs under the Linux personality.
   arrives as its byte once keys are raw, whatever ISIG says; a read waits
   for one byte whatever VMIN and VTIME say; the Terminal does its own output
   processing. A change of ICANON or ECHO with stdout not on the Terminal
-  (`> f`) is EIO: the Terminal reads the switch from the program's output.
+  (`> f`) is EIO: the Terminal reads the switch from the output of the program.
 - Each program keeps its own copy of the terminal settings, starting
   cooked and echoing. That is true when it starts: the Terminal sets both
   modes back when any foreground program ends, a crash included
   (capsule_terminal jobs/reap.rs). Nothing reads the modes back from the
   Terminal, so a child started on the same Terminal (posix_spawn with an
   inherited stdin, above) reports cooked and echoing under a parent that
-  turned them off, and restoring its own settings undoes the parent's.
+  turned them off, and restoring its own settings undoes those of the parent.
   That needs the Terminal to answer for its modes.
 - posix_spawn needs MkProcSpawn (std/process-spawn, merged to main after
-  551bbd3470) and the ProcessSpawn right in the spawning program's
+  551bbd3470) and the ProcessSpawn right in the spawning program
   manifest. A child is a signed program in the store, its four files beside
   each other (`.elf`, `.nonos_id_cert.bin`, `.manifest.bin`,
   `.zk_trailer.bin`). The environment, working directory and arguments
   travel in a start blob of at most 4096 bytes: beyond that, posix_spawn
-  fails with E2BIG. The child's streams take the kernel's stdio routes
+  fails with E2BIG. The streams of the child take the kernel stdio routes
   (proc-spawn/stdout-routes and stdin-routes, merged with it): a child that
-  inherits this process's stdout writes where this process does, as it
+  inherits this process stdout writes where this process does, as it
   writes; one that inherits stdin shares it, as a Unix child shares its
-  parent's; a pipe for stdout makes a child that gets ahead of its reader
+  those of parent; a pipe for stdout makes a child that gets ahead of its reader
   wait instead of losing output; /dev/null or a closed stdout goes nowhere.
   It has one output stream for stdout and stderr both: a separate pipe for
   stderr reads end of file, and stderr text arrives with stdout
@@ -153,8 +153,8 @@ Nothing here runs under the Linux personality.
   a file open leaves it behind, and the next listing of that directory
   removes it once the process is gone. rmdir of a directory that holds
   nothing but such hidden names removes it, as Linux does once its files
-  are unlinked: this process's own move up to the parent directory to wait
-  out their last close, and a gone process's are removed. A hidden name of
+  are unlinked: the move of this process up to the parent directory to wait
+  out their last close, and a gone process are removed. A hidden name of
   another live process keeps the directory (ENOTEMPTY).
 - rename replaces what the new name held in one RENAME, which the store
   makes as rename(2) does (vfs: rename as rename(2) does, merged to main
@@ -164,52 +164,51 @@ Nothing here runs under the Linux personality.
   is cleared first. A store older than that refuses a taken name (EEXIST),
   and the name is then taken away first in the same way. What is open
   under the old name, or under a renamed directory, follows it.
-- /dev/tty is the Terminal the process's standard streams are on, read
+- /dev/tty is the Terminal the standard streams of the process are on, read
   as stdin and written as stdout; a process with none gets ENXIO. Other
   names under /dev, but /dev/null, are not devices.
 - A read of a regular file returns all that was asked for unless the file
   ends first, in as many 64 KiB READs as it takes.
-- UDP: the service puts each datagram's sender (IPv4 and port) ahead of
+- UDP: the service puts the sender of each datagram (IPv4 and port) ahead of
   it; a read returns the payload alone, cut to the buffer as UDP cuts it
   (MSG_TRUNC gives the whole length), and recvfrom names the sender. A
   connected socket drops datagrams from anyone but its peer. The service
   sends only to where CONNECT points the socket, so sendto points it at
   its address for one datagram and back at the peer after, under the
-  socket's lock; a socket with no peer keeps none (send is EDESTADDRREQ).
+  the lock of the socket; a socket with no peer keeps none (send is EDESTADDRREQ).
   sendmsg and recvmsg move one datagram whatever the iovecs.
 - Advisory locks are kept by the process that takes them: the store keeps
   none and no service holds them across processes. Within a process they
-  behave as on Linux (record locks never conflict with the process's own
+  behave as on Linux (record locks never conflict with the process
   and go with any close of the file; OFD and flock locks conflict between
   descriptions and wait), so SQLite, which coordinates its connections in
   one process over the record locks, works. A lock held by another process
   is not seen: two programs writing one file must agree on it some other
   way.
 - A pipe or socketpair lives in the process that made it. Nothing passes
-  one to another program; a spawned child's stdin and stdout are the
-  kernel's MkProcInput and MkProcOutput instead. A pipe holds 64 KiB, and
+  one to another program; a spawned child stdin and stdout are the
+  kernel MkProcInput and MkProcOutput instead. A pipe holds 64 KiB, and
   F_SETPIPE_SZ sets it smaller (to a power of two pages, as Linux rounds,
   EBUSY below what it holds) or back up to 64 KiB; past that is EPERM, as
   Linux answers past pipe-max-size without CAP_SYS_RESOURCE.
-- A directory descriptor's listing is read at open. lseek to 0 (rewinddir)
+- The listing of a directory descriptor is read at open. lseek to 0 (rewinddir)
   reads it afresh, so later changes show, as on Linux; lseek to a position
   getdents gave in d_off (seekdir) goes back there; any other is EINVAL.
 - poll and select wait on pipes, socketpairs and files exactly, waking the
   moment another thread changes them. Where net.sockets serves WATCH and
   ARM (branch net-sockets-readiness-serve, not merged at
   551bbd3470), a poll that has to wait on sockets has the service ring its
-  thread and sleeps in the thread's own inbox (MkIpcRecvFrom); a pipe
+  thread and sleeps in the inbox of the thread (MkIpcRecvFrom); a pipe
   change is sent there too (MkIpcSendToPid), and until such a send has been
   seen to work, as a capsule held to a peer list is refused it, the wait
-  also looks again every 5 ms (`POLL_SLICE_MS`). The doorbell's own
-  contents are never trusted: it prompts ARM(0), whose reply comes from the
+  also looks again every 5 ms (`POLL_SLICE_MS`). The contents of the doorbell are never trusted: it prompts ARM(0), whose reply comes from the
   service and also hands back what a doorbell lost to a call carried. The
   service rings one thread per socket, so a second thread polling the same
-  socket at once looks again on the slice. The console, a child's output,
+  socket at once looks again on the slice. The console, the output of a child,
   and every socket under a service with no WATCH (asked once per process)
   announce nothing, and a poll watching them looks again every 5 ms. To
   see that input has come, a
-  check takes it: stdin's bytes, a datagram, a connection waiting on a
+  check takes it: the bytes of stdin, a datagram, a connection waiting on a
   listener. The library keeps it for the next read or accept, so nothing is
   lost.
 - Socket options net.sockets has no counterpart for (TCP_NODELAY,
@@ -217,7 +216,7 @@ Nothing here runs under the Linux personality.
   `recorded_opts` in sock.c) are checked, kept and given back by
   getsockopt, and change nothing on the wire.
 - A watchdog thread cannot end the process it is in (no group exit, above),
-  so a test runner cannot stop a test hung on its main thread; libc-test's
+  so a test runner cannot stop a test hung on its main thread; libc-test
   runner puts tests that start threads on a worker it can end instead
   (`test/runner.c`).
 

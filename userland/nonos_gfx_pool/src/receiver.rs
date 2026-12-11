@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Who a primary is shared with: the compositor the kernel names now, and
-//! any later one the wire's owner rule lets attach.
+//! any later one the owner rule of the wire lets attach.
 
 use nonos_gfx_wire::errno::EINVAL;
 use nonos_gfx_wire::Errno;
 use nonos_libc::surface_registry::SURFACE_SHARE_WRITE;
 use nonos_libc::{mk_service_lookup, mk_surface_share};
 
-/// The compositor's pid, by the endpoint the kernel registers for it.
+/// The pid of the compositor, by the endpoint the kernel registers for it.
 pub fn compositor_pid() -> Option<u32> {
     let name = b"compositor";
     let (mut port, mut pid) = (0u32, 0u32);

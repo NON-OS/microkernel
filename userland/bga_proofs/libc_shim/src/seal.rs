@@ -53,7 +53,7 @@ pub(crate) fn seal() {
 }
 
 /// The release: a register mapping given back is checked for writes since
-/// its unmap, then holds the adapter's registers again.
+/// its unmap, then holds the adapter registers again.
 pub(crate) fn unseal() {
     let (Some(kept), Some((va, len, _))) = (forget(), registers()) else { return };
     TOUCHED.with(|t| t.set(t.get() || bytes(va, 0..len).iter().any(|&b| b != POISON)));

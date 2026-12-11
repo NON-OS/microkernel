@@ -7,7 +7,7 @@ bulk IN and control OUT data stage. It has no owner certificate yet, so no image
 
 ## Role
 
-`capsule_driver_cdc_ecm` is the USB CDC Ethernet Control Model class capsule. It finds one ECM function on driver.xhci0's ports, binds it as CDC ECM 1.2 describes the function (as recalled, unverified), and serves Ethernet frames to net.core over NNET, the protocol every NONOS network driver speaks. The search, the xHCI client and the NNET service are `nonos_usbnet`'s; this capsule holds only the ECM binding and framing (`src/ecm`). How it binds, frames and follows the link, and what it logs: [BINDING.md](BINDING.md).
+`capsule_driver_cdc_ecm` is the USB CDC Ethernet Control Model class capsule. It finds one ECM function on the ports of the driver.xhci0, binds it as CDC ECM 1.2 describes the function (as recalled, unverified), and serves Ethernet frames to net.core over NNET, the protocol every NONOS network driver speaks. The search, the xHCI client and the NNET service are `nonos_usbnet`; this capsule holds only the ECM binding and framing (`src/ecm`). How it binds, frames and follows the link, and what it logs: [BINDING.md](BINDING.md).
 
 ```text
 USB Ethernet adapter or phone (ECM)
@@ -17,7 +17,7 @@ USB Ethernet adapter or phone (ECM)
 
 ## Microkernel contract
 
-The manifest's `CAPSULE_REQUIRED_CAPS = 0x18` grants IPC (0x08) and Memory (0x10), and no
+The manifest `CAPSULE_REQUIRED_CAPS = 0x18` grants IPC (0x08) and Memory (0x10), and no
 Crypto, CoreExec, InputSource, Driver, DeviceEnum, Mmio, Irq, Dma or Pio: it is a class capsule above
 xHCI. Debug (0x100) is its `CAPSULE_OPTIONAL_CAPS`, granted only to a build that compiles
 `capsule-serial-debug`. The capsule receives requests with `MkIpcRecvFrom` and answers with
@@ -30,7 +30,7 @@ which the loop drops what it sent itself, is read back by its service name rathe
 
 ## Interface contract
 
-NNET, the protocol net.core speaks with every NIC driver, on `driver.cdc_ecm0` (port 4250, reply port 4251): health (1), link (2), the station address (3), a frame out (4), a frame in (5), and the counters at `OP_STATS`, 7, clear of net.core's receive batch at 6, which is answered `E_INVAL` as any operation it does not know. What each takes and answers: [PROTOCOL.md](PROTOCOL.md).
+NNET, the protocol net.core speaks with every NIC driver, on `driver.cdc_ecm0` (port 4250, reply port 4251): health (1), link (2), the station address (3), a frame out (4), a frame in (5), and the counters at `OP_STATS`, 7, clear of the receive batch of the net.core at 6, which is answered `E_INVAL` as any operation it does not know. What each takes and answers: [PROTOCOL.md](PROTOCOL.md).
 
 ## Authority
 
@@ -42,27 +42,27 @@ it; it holds driver.xhci0 to its USB class drivers, this one among them.
 
 ## Privacy and persistence
 
-The station address is drawn from `CryptoRandom` once a run, before the first bind, and handed to every device bound in that run: locally administered unicast, never the device's iMACAddress string, which is never read. Without entropy no device is bound. No log line carries a station address, and the device's vendor:product appears only on a failed bind. Frames pass through and are not kept past the request that carries them; the capsule stores no product strings, serial numbers or frame contents. It holds the bound device's bulk pipes and notification endpoint, the run's drawn station address, and one receive and one send buffer in process memory, dropped when the process ends.
+The station address is drawn from `CryptoRandom` once a run, before the first bind, and handed to every device bound in that run: locally administered unicast, never the iMACAddress string of the device, which is never read. Without entropy no device is bound. No log line carries a station address, and the device vendor:product appears only on a failed bind. Frames pass through and are not kept past the request that carries them; the capsule stores no product strings, serial numbers or frame contents. It holds the bound device bulk pipes and notification endpoint, the drawn station address of the run, and one receive and one send buffer in process memory, dropped when the process ends.
 
 ## Runtime lifecycle
 
-Started wherever an xHCI controller is, it draws the run's station address, then looks for the USB hosts, fastest first. Until a device is bound the link reads down and frames answer `E_AGAIN`; every second the free root ports of every registered host are looked at and each new device is offered to this driver, inside a bind budget of 15 s. A device whose transfers fail eight times in a row with no frame moved is given back and looked for again, and a rebind hands it the same address, the one net.core already uses. A port that fails three binds is left until it reconnects; every port decided against is tried again after a minute, then twice as long after each round that binds nothing, up to half an hour.
+Started wherever an xHCI controller is, it draws the station address of the run, then looks for the USB hosts, fastest first. Until a device is bound the link reads down and frames answer `E_AGAIN`; every second the free root ports of every registered host are looked at and each new device is offered to this driver, inside a bind budget of 15 s. A device whose transfers fail eight times in a row with no frame moved is given back and looked for again, and a rebind hands it the same address, the one net.core already uses. A port that fails three binds is left until it reconnects; every port decided against is tried again after a minute, then twice as long after each round that binds nothing, up to half an hour.
 
 ## Failure model
 
-Every bind step that fails is a named failure with its errno on the log, and the device's slot is given back; once a bind's budget is spent no further call to driver.xhci0 starts. Malformed or hostile transfers from the device are dropped whole, never trusted past the bytes that came, and a reply from driver.xhci0 is read only as far as it came; a stalled pipe is reset on the controller and its halt cleared on the device.
+Every bind step that fails is a named failure with its errno on the log, and the slot of the device is given back; once the budget of a bind is spent no further call to driver.xhci0 starts. Malformed or hostile transfers from the device are dropped whole, never trusted past the bytes that came, and a reply from driver.xhci0 is read only as far as it came; a stalled pipe is reset on the controller and its halt cleared on the device.
 
 ## Current implemented surface
 
-CDC-ECM binding as CDC ECM 1.2 describes it ([BINDING.md](BINDING.md)), the link from NETWORK_CONNECTION, and the framing: one Ethernet frame per bulk transfer, a padding byte when a frame's length is a multiple of 64 or of the packet size.
+CDC-ECM binding as CDC ECM 1.2 describes it ([BINDING.md](BINDING.md)), the link from NETWORK_CONNECTION, and the framing: one Ethernet frame per bulk transfer, a padding byte when the length of a frame is a multiple of 64 or of the packet size.
 
 ## Wire format
 
-NNET requests carry the 20-byte header `magic_le32, version_le16, op_le16, flags_le16, 0_le16, request_id_le32, len_le32` (`NNET` magic, version 1, op, flags, request id, payload length); replies repeat it and add a 4-byte signed status, then the operation's data ([PROTOCOL.md](PROTOCOL.md)).
+NNET requests carry the 20-byte header `magic_le32, version_le16, op_le16, flags_le16, 0_le16, request_id_le32, len_le32` (`NNET` magic, version 1, op, flags, request id, payload length); replies repeat it and add a 4-byte signed status, then the data of the operation ([PROTOCOL.md](PROTOCOL.md)).
 
 ## State ownership
 
-`driver.cdc_ecm0` owns the bound device's bulk pipes and notification endpoint, the run's drawn station address, and one receive and one send buffer. driver.xhci0 owns slots, endpoint contexts, rings and DMA; net.core owns addresses, routes and sockets.
+`driver.cdc_ecm0` owns the bound device bulk pipes and notification endpoint, the drawn station address of the run, and one receive and one send buffer. driver.xhci0 owns slots, endpoint contexts, rings and DMA; net.core owns addresses, routes and sockets.
 
 ## Operating rules
 
@@ -92,4 +92,4 @@ Speed notifications acted on (they are read and dropped), multicast filter lists
 
 ## Verification
 
-`cd userland/cdc_ecm_proofs && cargo test` (24 pass at the time of writing); the capsule's `cargo build --release` and `cargo clippy` for x86_64-nonos-user. Not verified under QEMU or on hardware.
+`cd userland/cdc_ecm_proofs && cargo test` (24 pass at the time of writing); the capsule `cargo build --release` and `cargo clippy` for x86_64-nonos-user. Not verified under QEMU or on hardware.

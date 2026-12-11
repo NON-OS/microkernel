@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The adapter's port window. The kernel performs every in and out; a
+//! The port window of the adapter. The kernel performs every in and out; a
 //! refused read comes back as zero, which every wait reads as "not yet",
 //! and a refused write is dropped.
 

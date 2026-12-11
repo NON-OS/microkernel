@@ -24,7 +24,7 @@ use crate::grammar::{pkg_end, Cursor, NamePath};
 use crate::op::Op;
 use crate::shape::{lookup, Group};
 
-/// ObjectType's value for a method in External, section 20.2.5.2.
+/// The value of ObjectType for a method in External, section 20.2.5.2.
 const EXTERNAL_METHOD: u64 = 8;
 
 impl<S: Scopes> Parser<'_, S> {

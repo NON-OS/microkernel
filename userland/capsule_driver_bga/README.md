@@ -28,19 +28,19 @@ damaged rectangles into video memory.
   broker / kernel                          capsule driver.bga0
   MkDeviceList, MkDeviceClaim  -------->   discover, setup::run
   PCI command: Memory Space on, Bus Master off
-  MkMmioMap BAR2 (EDID, DISPI), BAR0 -->   ID checked, firmware's DISPI read,
+  MkMmioMap BAR2 (EDID, DISPI), BAR0 -->   ID checked, the DISPI read of the firmware,
                                            VRAM zeroed, mode kept or set
   MkMmap, MkSurfaceRegister, Share ---->   primaries (nonos_gfx_pool)
   MkServiceRegister, MkIpcRecvFrom/Reply   the display wire, below
 ```
 
 Discovery takes only an adapter whose register BAR (BAR2) is MMIO and at
-least 0x608 bytes, so it reaches QEMU's extension block; one reached only
+least 0x608 bytes, so it reaches the extension block of QEMU; one reached only
 through the 0x1CE/0x1CF ports is not served.
 
 Service 4240, reply 4241 (`endpoint.4294967326`), as Capsule.mk declares
-them and the kernel spawns it (4236 is driver.gpio0's). Only the compositor
-may send to it: the kernel's holder table names it (C6). No Dma (the adapter
+them and the kernel spawns it (4236 is that of driver.gpio0). Only the compositor
+may send to it: the kernel holder table names it (C6). No Dma (the adapter
 masters nothing), no Irq (it polls nothing either: every wire request is
 answered at once), no Pio (the DISPI block is read at BAR2+0x500).
 
@@ -48,7 +48,7 @@ answered at once), no Pio (the DISPI block is read at BAR2+0x500).
 
 The display wire as a single-output DISPI device (`kind` 2): CAPS
 (MODE_SET | MODE_RANGE, 640x480 to 4096x4096, widths a multiple of 8, no
-hardware cursor), MODES (the EDID's modes that fit, and the one shown),
+hardware cursor), MODES (the EDID modes that fit, and the one shown),
 SURFACE, MODE_SET, FLUSH, STATE, RETIRE; CURSOR answers ENOSYS.
 STATE checks DISPI still shows the mode (enabled, linear, 32 bits, its size,
 from the start of video memory); if not, the mode is set again before the
@@ -59,20 +59,20 @@ repaints (`display/health.rs`).
 
 `CAPSULE_REQUIRED_CAPS` = 0x39018 (IPC, Memory, GraphicsSurfaceCreate,
 DeviceEnum, Driver, Mmio), each bit named in Capsule.mk.
-`CAPSULE_OPTIONAL_CAPS` = 0x100 (Debug). Spawned, it holds the adapter's
+`CAPSULE_OPTIONAL_CAPS` = 0x100 (Debug). Spawned, it holds the adapter
 claim, BAR0 (video memory, write-combining) and BAR2 (EDID and DISPI,
 uncached).
 
 ## Privacy and persistence
 
-It keeps nothing but the compositor's frame in its primaries and video
+It keeps nothing but the frame of the compositor in its primaries and video
 memory. Nothing is logged per request, and nothing is stored.
 
 ## Runtime lifecycle
 
 Spawned once, on `DisplayBga`; it serves until stopped. It sleeps in
 `mk_ipc_recv_from` between requests and holds no core. A refused service
-registration gives the adapter back, firmware's DISPI state written back,
+registration gives the adapter back, the DISPI state of the firmware written back,
 and exits 1.
 
 ## Failure model
@@ -83,15 +83,15 @@ mapping that ends inside the DISPI block, a DISPI ID outside 0xB0C0 to
 memory) or past the BAR0 mapping, a mode that does not read back as set (its
 line layout included). The DISPI state firmware left is read before any
 write and, where it changed, written back at every drop before the mappings
-and the claim are given up; each primary's share is released before its
+and the claim are given up; the share of each primary is released before its
 memory is unmapped (`nonos_gfx_pool`). A capsule killed outright runs no
 drop: a kept OVMF mode stays on the adapter, as no DISPI register was
 written; a mode set stays set. A MODE_SET the adapter does not take is read
 back, refused with EINVAL and the previous mode put back.
 
-None of this gives the kernel's GOP blit back. Where BAR0 holds the boot
-framebuffer, as under OVMF on stdvga, the claim, each attempt's first step,
-stops the kernel's console for the rest of the boot, and
+None of this gives the GOP of the kernel blit back. Where BAR0 holds the boot
+framebuffer, as under OVMF on stdvga, the claim, the first step of each attempt,
+stops the console of the kernel for the rest of the boot, and
 MkSurfacePresent answers EBUSY from then on. A driver that fails a later
 step, gives up or is killed leaves what video memory last held on screen
 and the compositor nothing else to draw it with.
@@ -106,12 +106,12 @@ having released its claim); running out exits `EXIT_GAVE_UP` (6).
 
 Discovery, claim and maps; the EDID read at BAR2+0 (`edid/`); the DISPI ID
 check, video memory, mode set, read-back and firmware write-back (`dispi/`);
-the start-up mode (firmware's when it is 32 bits, linear, unpanned, its
+the start-up mode (firmware when it is 32 bits, linear, unpanned, its
 lines no narrower than it, and fits both video memory and the mapping,
-else the EDID's preferred, else 1024x768: `setup/mode.rs`); the wire's
+else the EDID preferred, else 1024x768: `setup/mode.rs`); the wire
 device half (`display/`) and kernel half (`nonos_gfx_pool`), served by
 `serve.rs`. Video memory is zeroed whole before any mode is touched.
-A mode set first sets the VGA attribute controller's palette
+A mode set first sets the VGA attribute controller palette
 address source, so the adapter shows a picture (`dispi/unblank.rs`), then
 writes the mode with the adapter disabled and the bank back at 0, and the
 line layout after ENABLE; where BAR2 holds the byte-order register it is
@@ -126,13 +126,13 @@ compositor -> driver.bga0 (port 4240): NVGP v1 frame -> reply frame
 
 ## State ownership
 
-Each primary is anonymous memory of this capsule's, registered as an
+Each primary is anonymous memory of that of this capsule, registered as an
 ARGB8888 surface and shared with the compositor alone, writable: the share
 names its receiver (K20, `nonos_gfx_pool`). FLUSH copies its rectangles
 into video memory and fences the copy before the answer. Video memory itself is never shared: as a
-surface, the kernel's registry would free its pages to the allocator when
+surface, the registry of the kernel would free its pages to the allocator when
 this capsule dies, and map them cacheable in the compositor beside this
-capsule's write-combining mapping. The capsule owns the claim and both MMIO
+capsule write-combining mapping. The capsule owns the claim and both MMIO
 grants.
 
 ## Operating rules
@@ -143,7 +143,7 @@ against the mode before a pixel moves.
 ## Release target
 
 Brokered BGA display driver on the display wire, spawned after virtio-gpu
-wherever the adapter is present, in place of the kernel's GOP blit.
+wherever the adapter is present, in place of the GOP blit of the kernel.
 
 ## Release evidence
 
@@ -153,12 +153,12 @@ desktop through `driver.bga0`.
 ## Release checklist
 
 - the release keys and certificate (owner only), and the driver added to
-  the desktop image's features.
+  the features of the desktop image.
 - The held-table entry, kernel mirror, spawn and `DisplayBga`
   dispatch (`src/hardware/inventory`): in place. A capsule loaded at runtime
   may claim only names it already holds (`src/services/registry/reserved.rs`),
   so none can take `compositor`, and with it the primaries: proved on the
-  kernel's own files in `bga_proofs` (`syscall/microkernel/ipc/claim_tests`).
+  the files of kernel in `bga_proofs` (`syscall/microkernel/ipc/claim_tests`).
 - A QEMU stdvga boot showing the desktop through `driver.bga0`.
 
 ## Real hardware bring-up checklist
@@ -168,7 +168,7 @@ confirm; the host proofs cover the parsers, the bring-up sequence against a
 model, and the bounded retry. Under QEMU `-vga std`:
 
 - On a machine without the device: the broker log shows no claim for it and
-  the capsule exits at once with `EXIT_ABSENT` (2); the capsule's own
+  the capsule exits at once with `EXIT_ABSENT` (2); the capsule
   `no controller present, not started` line needs the Debug capability, so
   without it the kernel prints `[EXIT] <service> status 2: no device
   present, not started` for it (`src/process/exit/end_note.rs`).
@@ -179,10 +179,10 @@ model, and the bounded retry. Under QEMU `-vga std`:
   `EXIT_GAVE_UP` (6), which the kernel names as `[EXIT] <service> status 6:
   device present, bring-up failed and was given up`. The capsule holds no
   core while it waits.
-- The firmware's mode (OVMF's) is kept, with no flicker at the switch, and
+- The mode of the firmware (those of OVMF) is kept, with no flicker at the switch, and
   the compositor moves from GOP to `driver.bga0` and the desktop keeps
   drawing.
-- With DISPI left off, the EDID's preferred mode (QEMU's default 1280x800;
+- With DISPI left off, the preferred mode of the EDID (QEMU default 1280x800;
   unverified) is set.
 - A MODE_SET to each EDID mode changes the picture in one step, with no
   black frame.
@@ -198,4 +198,4 @@ adapter outside QEMU and Bochs.
 
 Static gate: `nonos-ci/run-static-checks.sh`.
 Proofs: `(cd userland/bga_proofs && cargo test --release)`.
-Handbook: [drivers](../../docs/handbook/drivers.md).
+Handbook: [drivers](../../docs/drivers/README.md).

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bytes placed by install, and the kernel's own staged files, against the
+//! Bytes placed by install, and the staged files of the kernel, against the
 //! clients' budget (`capsule_vfs/src/store/fdtable/budget.rs`).
 
 use super::{file, fill, A, KERNEL, MIB};
@@ -41,7 +41,7 @@ fn the_kernels_staged_files_leave_clients_the_whole_budget() {
     assert!(s.held_except(None) <= DATA_BYTES_MAX);
 }
 
-/// Write `bytes` to a new file of A's in 8 MiB pieces, stopping at a refusal.
+/// Write `bytes` to a new file of A in 8 MiB pieces, stopping at a refusal.
 pub(super) fn put(s: &mut Store, path: &str, bytes: usize) -> usize {
     let fd = file(s, path, A);
     let piece = vec![0x5Au8; 8 * MIB];

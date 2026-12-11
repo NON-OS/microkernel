@@ -16,8 +16,8 @@
 
 //! The send handler: a body is taken only between a bare header and a whole
 //! frame and padded to the 60-byte wire minimum; a next slot still the
-//! part's answers "again" while the link is down; and once it has stayed
-//! the part's past the bound with the link up, the next send resets the part
+//! part answers "again" while the link is down; and once it has stayed
+//! the part past the bound with the link up, the next send resets the part
 //! and goes out.
 
 use std::sync::{atomic::AtomicU32, atomic::Ordering::SeqCst, Arc};

@@ -20,7 +20,7 @@ required-features = ["radice-di-prova"]
 [features]
 # Only for tests/fine_a_fine.rs: lets the trust root come from an environment variable.
 radice-di-prova = []
-# Stage markers on stderr, for a development image's serial log.
+# Stage markers on stderr, for the serial log of a development image.
 traccia = []
 
 [dependencies]
@@ -39,5 +39,5 @@ debug = false
 strip = true
 
 [lints.rust]
-# NONOS is a custom target (vendor "nonos"), unknown to rustc's list.
+# NONOS is a custom target (vendor "nonos"), unknown to the list of the rustc.
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_vendor, values("nonos"))'] }

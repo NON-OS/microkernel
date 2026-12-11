@@ -4,7 +4,7 @@
 
 `capsule_net_l2` is the ethernet and ARP layer of the split network stack. it
 sits above one wired NIC driver capsule and below `net.ip` and
-`net.dhcp.client`. it frames and unframes ethernet, reports the card's MAC and
+`net.dhcp.client`. it frames and unframes ethernet, reports the MAC of the card and
 link state, resolves IPv4 next hops with ARP, and keeps the neighbour cache. it
 holds no hardware authority of its own: the NIC driver capsule owns the card.
 
@@ -37,7 +37,7 @@ one capsule. it is built into the `microkernel-net-l2` through
   `MkServiceLookup` (`mk_service_lookup`) and `MkIpcCall` (`mk_ipc_call`). it
   paces its bring-up loop with `MkYield` (`mk_yield`) and leaves with `MkExit`
   (`mk_exit`) only when the heap fails to initialise.
-- the kernel `HELD` list lets only `net.core` and `net.l2` reach a wired card's
+- the kernel `HELD` list lets only `net.core` and `net.l2` reach a wired card
   driver (`src/services/registry/held.rs`).
 
 ## Interface contract
@@ -49,14 +49,14 @@ requests carry the 20-byte header shared by the stack capsules, magic
 | Op | Value | Who may call | Meaning |
 |---|---|---|---|
 | `OP_HEALTHCHECK` | 1 | anyone | liveness |
-| `OP_GET_MAC` | 2 | anyone | the card's MAC |
+| `OP_GET_MAC` | 2 | anyone | the MAC of the card |
 | `OP_GET_LINK` | 3 | anyone | link state from the driver |
 | `OP_SEND_FRAME` | 4 | `net.ip`, `net.dhcp.client` | send one ethernet frame |
 | `OP_POLL_FRAME` | 5 | `net.ip`, `net.dhcp.client` | take one received frame |
 | `OP_ARP_RESOLVE` | 6 | anyone | IPv4 to MAC, from the cache or by asking |
 | `OP_SET_IP` | 7 | `net.dhcp.client` | the address ARP answers for |
 
-`src/server/authz.rs` compares the sender's pid with the pid the registry bound
+`src/server/authz.rs` compares the pid of the sender with the pid the registry bound
 to the named service. the errnos are in `src/protocol/errno.rs`: `E_NO_LINK`,
 `E_NO_NEIGHBOUR`, `E_TX_BUSY`, `E_RX_EMPTY`, `E_PERM` and the header errors.
 

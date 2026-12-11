@@ -17,9 +17,9 @@
 /// A confirmed transfer of the token to the payee.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Payment {
-    /// The paying account, from the transfer's first indexed argument.
+    /// The paying account, from the first indexed argument of the transfer.
     pub from: [u8; 20],
-    /// What arrived, in the token's base units. NOX takes a fee on transfer,
+    /// What arrived, in the base units of the token. NOX takes a fee on transfer,
     /// so this is the logged amount, never what the sender put in.
     pub amount: u128,
 }
@@ -27,7 +27,7 @@ pub struct Payment {
 /// Why a receipt does not prove the payment.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ReceiptError {
-    /// No `status` field, so the transaction's success is unknown.
+    /// No `status` field, so the success of the transaction is unknown.
     NoStatus,
     /// Transaction reverted (`status` `0x0`).
     Reverted,

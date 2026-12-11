@@ -1,15 +1,15 @@
 # market_proofs
 
 Host test crate (package `nonos_market_proofs`) for the market capsule. It
-compiles the capsule's readiness gate (`install_ready/checks.rs`,
+compiles the readiness gate of the capsule (`install_ready/checks.rs`,
 `install_ready/arch.rs`), its release lookup (`find_release.rs`) and its
 request header decode (`protocol/`) through `#[path]`, unchanged, and links
 `marketplace_abi` with its canonical encoder. The market is described in
-[docs/handbook/apps/market-and-store.md](../../docs/handbook/apps/market-and-store.md).
+[docs/using/marketplace.md](../../docs/using/marketplace.md).
 
 ## What the tests check
 
-The library's tests, in four modules:
+The tests of the library, in four modules:
 
 - `readiness_tests.rs`: a `linux.` distribution package is ready without
   shipping a proof, but only on a machine that hosts one; naming the hosted
@@ -23,10 +23,10 @@ The library's tests, in four modules:
 - `request_tests.rs`: arbitrary request headers and bodies from a fixed-seed
   generator either decode or are refused.
 
-The `boot_index_host` target mounts capsule_market's `boot_index.rs` with an
+The `boot_index_host` target mounts capsule_market `boot_index.rs` with an
 empty baseline and stand-ins at its IPC edges: a catalogue of exactly the 8 MiB
 cap is read whole and handed to ingest; one byte more is refused with its own
-line and never taken; ingest's refusal reasons are each said, and a stale
+line and never taken; the refusal reasons of ingest are each said, and a stale
 serial installs nothing.
 
 ## Running

@@ -21,7 +21,7 @@ use crate::protocol::MOUSE_REPORT_MIN;
 
 use super::mouse_event::MouseEvent;
 
-/// The five buttons a report's first byte carries; its top three bits are
+/// The five buttons the first byte carries of a report; its top three bits are
 /// padding.
 pub const MOUSE_BUTTONS: u8 = 0x1f;
 

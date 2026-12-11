@@ -28,14 +28,14 @@ pub struct Exe {
      */
     pub comm: Vec<u8>,
     /*
-     * Where argv's strings begin and the environment's end: the two runs
+     * Where the strings of the argv begin and the end of the environment: the two runs
      * are contiguous on the stack, as on Linux, split at `env`.
      */
     pub args: u64,
     pub env: u64,
     pub end: u64,
     /*
-     * The stack pointer it started with, where argc is: Linux's
+     * The stack pointer it started with, where argc is: Linux
      * start_stack.
      */
     pub stack: u64,

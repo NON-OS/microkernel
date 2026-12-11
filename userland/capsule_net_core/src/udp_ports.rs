@@ -53,7 +53,7 @@ pub fn take_ended(alive: impl Fn(u32) -> bool) -> Vec<SocketHandle> {
 }
 
 /// Forget every bound port. A rebuilt stack has a new socket set: a handle
-/// from the old one names some other client's socket in it, or a socket of
+/// from the old one names some other client socket in it, or a socket of
 /// the wrong kind, or none, and smoltcp panics on the last two.
 pub fn forget_all() {
     TABLE.lock().forget_all()

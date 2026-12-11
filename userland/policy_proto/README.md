@@ -27,7 +27,7 @@ the terminal, `nonos_route_link` and others name fields with it.
 `str_max_of`, `label_of` and the label tables say how each is typed, bounded
 and shown.
 
-`Field::NetworkRoute` (`0x0124`) is the network the system's own traffic
+`Field::NetworkRoute` (`0x0124`) is the network the traffic of the system
 leaves through by default (`src/route.rs`): `NYM` 0, `TOR` 1, `DIRECT` 2.
 `known` says whether a value is one this build knows; `nonos_route_link`
 reads an unknown value as the mixnet. `Field::Persistent` and `Field::WifiRadio` are the
@@ -36,16 +36,16 @@ two `net.core` reads before it joins a saved Wi-Fi network.
 ## Other tables
 
 - `apps`: the bit for each optional app and whether it is switched off
-  (`Field::AppsOff`), shared with the kernel's mirror.
+  (`Field::AppsOff`), shared with the mirror of the kernel.
 - `setup_record`: the answers first-boot setup keeps on a machine that keeps
   state, with fixed lengths per version, written answers first and marker last
   so a half-finished save restores nothing.
 
 ## Tests
 
-`tests/` checks the app switches against the kernel's mirror and the setup
-record's versions, refusals and route field. `userland/policy_proofs` and
+`tests/` checks the app switches against the mirror of the kernel and the setup
+record versions, refusals and route field. `userland/policy_proofs` and
 `userland/route_link_proofs` use the crate on the host.
 
-See [the SOCKS5 bridge and network routes](../../docs/handbook/network/socks5-and-routes.md)
+See [the SOCKS5 bridge and network routes](../../docs/using/privacy-network.md)
 for how the route field is read.

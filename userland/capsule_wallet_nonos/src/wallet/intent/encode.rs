@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A publisher call's `to` and calldata. `to` is always the config address
- * of the kind's contract on that chain (None when it is not deployed), and
- * the selector is settle_proto's, pinned there against its signature, so
+ * A publisher call `to` and calldata. `to` is always the config address
+ * of the contract of the kind on that chain (None when it is not deployed), and
+ * the selector is that of settle_proto, pinned there against its signature, so
  * what the wallet signs is what INTENT checks.
  */
 
@@ -43,7 +43,7 @@ pub fn calldata(p: &Publisher, chain_id: u64) -> Option<Vec<u8>> {
     encode(p, |c| address(chain_id, c).ok())
 }
 
-/// The calldata with `at` naming each contract's address.
+/// The calldata with `at` naming the address of each contract.
 pub fn encode(p: &Publisher, at: impl Fn(Contract) -> Option<[u8; 20]>) -> Option<Vec<u8>> {
     use Publisher::*;
     let sel = selector(p.kind())?;

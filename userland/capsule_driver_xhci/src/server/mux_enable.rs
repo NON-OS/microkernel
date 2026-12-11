@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Enable Slot with its holder kept: the slot id the reply carries is the
-//! sender's until it gives it back (slots/holders.rs).
+//! sender until it gives it back (slots/holders.rs).
 
 use super::mux::{status, Mux};
 use crate::protocol::{Request, RESP_HDR_LEN, STATUS_LEN};

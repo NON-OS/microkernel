@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The serve loop's turn for SERVE_ONE: each frame waiting in this
-//! process's inbox, believed only from the capsule's owner (owner.rs) and
+//! The turn of the serve loop for SERVE_ONE: each frame waiting in this
+//! the inbox of the process, believed only from the owner of the capsule (owner.rs) and
 //! answered by the request it came as, and no other; then the held READ.
 //! A connection whose opener no longer owns the endpoint is closed. While it
 //! serves, this pump is the one reader of the inbox: a frame that owes no
 //! answer is kept for the input pump, which reads the inbox itself only
-//! when nothing is served, so neither takes and drops the other's.
+//! when nothing is served, so neither takes and drops those of the other.
 
 use nonos_libc::ipc::{mk_ipc_recv_req, mk_ipc_reply_to, IpcReqMeta, MK_IPC_NO_WAIT};
 use nonos_libc::mk_uptime_ms;
@@ -50,7 +50,7 @@ pub fn pump() {
     while asked < BATCH && kept < ASIDE_MAX {
         let mut meta = IpcReqMeta::default();
         let Some(n) = next(&mut s.buf, &mut meta) else { break };
-        /* No answer is owed, so not SERVE_ONE's: kept for the input pump. */
+        /* No answer is owed, that of so not SERVE_ONE: kept for the input pump. */
         if meta.request == 0 {
             if let Some(frame) = s.buf.get(..n) {
                 let _ = set_aside(meta.sender, frame);

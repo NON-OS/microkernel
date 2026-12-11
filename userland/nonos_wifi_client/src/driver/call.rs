@@ -6,9 +6,9 @@
 //! One request in the Wi-Fi control family and the wait for its reply.
 //!
 //! Both drivers answer this family on their service inbox, told apart from
-//! net_core's link protocol (and from the iwlwifi debug protocol) by its tag:
+//! net_core link protocol (and from the iwlwifi debug protocol) by its tag:
 //! `[magic u32][op u16][request id u32]` then the body. The reply echoes the
-//! header and carries the op's fields after it.
+//! header and carries the op fields after it.
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
@@ -19,7 +19,7 @@ use super::reply::{answer, header};
 use crate::join_wire::JOIN_BODY_MAX;
 use crate::wipe::wipe;
 
-/// The next request's id, so a reply is matched to the request it answers.
+/// The id of the next request, so a reply is matched to the request it answers.
 static NEXT_ID: AtomicU32 = AtomicU32::new(1);
 pub(super) const OP_CONNECT: u16 = 1;
 pub(super) const OP_DISCONNECT: u16 = 2;
@@ -27,12 +27,12 @@ pub(super) const OP_SCAN: u16 = 3;
 /// How far bring-up got; the RTL8821CE also appends its data-path counters.
 pub const OP_STATUS: u16 = 4;
 pub(super) const OP_LINK: u16 = 5;
-/// The largest body sent: a join's `[ssid_len][ssid][pass_len][pass][flags]`.
+/// The largest body sent: a join `[ssid_len][ssid][pass_len][pass][flags]`.
 const BODY_MAX: usize = JOIN_BODY_MAX;
 
 /// Send `op` with `body` to `port` and wait up to `timeout_ms`. Returns the
-/// reply length when the reply is this request's (`reply::answer`). The
-/// request buffer is wiped before returning: a join's body holds the
+/// reply length when the reply is this request (`reply::answer`). The
+/// request buffer is wiped before returning: the body of a join holds the
 /// passphrase.
 pub(super) fn call(
     port: u32,

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What fetch says to the relay and how it reads the answer: a path under
-//! the anchor's hex, a head and a body of exactly its length, nothing more.
+//! the hex of the anchor, a head and a body of exactly its length, nothing more.
 
 use crate::fetch_desk::{get_request, put_request, verdict, Read, Refused, Reply};
 

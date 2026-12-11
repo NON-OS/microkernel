@@ -25,13 +25,13 @@ use super::shape::Open;
 
 #[derive(Clone)]
 pub struct Proc {
-    /* The pid in the family's namespace, and the kernel's behind it. */
+    /* The pid in the namespace of the family, and the kernel behind it. */
     pub ns: u32,
     pub kernel: u32,
     pub ppid: u32,
     pub pgid: u32,
     pub sid: u32,
-    /* Every thread's number, the leader first. */
+    /* The number of every thread, the leader first. */
     pub tids: Vec<(u32, u32)>,
     /* Waiting in a call rather than on the CPU. */
     pub sleeping: bool,

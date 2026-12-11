@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Escrow's time constants. The OS compares the contract's MAX_DELIVERY(), DISPUTE_WINDOW()
+//! The time constants of Escrow. The OS compares the contract MAX_DELIVERY(), DISPUTE_WINDOW()
 //! and UNBOND_DELAY() with these at start.
 
 const HOUR: u64 = 3_600;
@@ -24,7 +24,7 @@ const DAY: u64 = 24 * HOUR;
 pub const MAX_DELIVERY: u64 = 7 * DAY;
 /// How long after delivery a buyer may dispute.
 pub const DISPUTE_WINDOW: u64 = 3 * DAY;
-/// The seller's agent delivers only with at least this much time left.
+/// The agent of the seller delivers only with at least this much time left.
 pub const DELIVER_MARGIN: u64 = HOUR;
 /// The least deliveryDeadline the buyer writes, after ORDER_NEW: a fresh
 /// Shield note ripens in about 6 hours, and the seller still needs its time
@@ -34,7 +34,7 @@ pub const ORDER_MIN_LEAD: u64 = 24 * HOUR;
 /// ends inside it.
 pub const UNBOND_DELAY_MIN: u64 = MAX_DELIVERY + DISPUTE_WINDOW + DAY;
 
-/// keccak256 of the DepositForwarder clone's creation code on `chain_id`, as
+/// keccak256 of the creation code of the DepositForwarder clone on `chain_id`, as
 /// depositAddress(orderId) needs it. Pinned with a test vector when
 /// the project deploys the escrow; None until then, and ORDER_NEW refuses.
 pub const fn forwarder_initcode_hash(_chain_id: u64) -> Option<[u8; 32]> {

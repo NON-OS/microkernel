@@ -48,7 +48,7 @@ impl Parent {
     }
 }
 
-/* A block: an at-rule's, or a qualified rule's declarations, in order
+/* A block: those of an at-rule, or the declarations of a qualified rule, in order
  * around any nested rules. */
 pub(super) fn block(head: &str, body: &str, cx: &mut Cx, depth: u32, outer: Option<&Parent>) {
     if head.starts_with('@') {
@@ -59,7 +59,7 @@ pub(super) fn block(head: &str, body: &str, cx: &mut Cx, depth: u32, outer: Opti
 }
 
 /* Declarations read since the last nested rule become one rule of the
- * parent's selectors, so a declaration after a nested rule keeps its place
+ * the selectors of the parent, so a declaration after a nested rule keeps its place
  * in the cascade order after that rule. */
 pub(super) fn flush(own: &mut Vec<Decl>, p: Option<&Parent>, cx: &mut Cx) {
     let Some(p) = p.filter(|_| !own.is_empty()) else { return };

@@ -1,6 +1,6 @@
 # capsule_load_proofs
 
-Host test crate for the kernel's capsule-load certificate clock gate. It compiles one kernel
+Host test crate for the kernel capsule-load certificate clock gate. It compiles one kernel
 source file through `#[path]` and checks when a certificate validity window is enforced. It
 has no dependencies (`Cargo.toml`).
 

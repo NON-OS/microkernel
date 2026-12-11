@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Saying the ring `recent` keeps: after a guest thread's death on a signal,
+ * Saying the ring `recent` keeps: after the death of a guest thread on a signal,
  * and after a process that exited nonzero or was killed (recent_rule.rs).
  */
 

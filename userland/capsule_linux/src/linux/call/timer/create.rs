@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! timer_create: a POSIX timer, disarmed. Ids count from 0 per process, as
-//! Linux's do. Its signal goes to the process, or to the one thread
+//! Linux do. Its signal goes to the process, or to the one thread
 //! SIGEV_THREAD_ID names; a NULL sigevent means SIGALRM with the id as its
 //! value. Timers on a CPU-time clock are refused by name: the kernel does not
-//! report a guest's CPU time to its supervisor.
+//! report the CPU time of a guest to its supervisor.
 
 use super::sigev::read_sigevent;
 use crate::linux::abi::errno;

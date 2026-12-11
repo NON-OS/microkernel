@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 // A store that fails to decode at boot used to become a silently empty
-// /capsules. The first failure's code is kept here so OP_STORE_STATUS can
+// /capsules. The code of the first failure is kept here so OP_STORE_STATUS can
 // report it; later failures never overwrite the original evidence, and a
 // later attempt that stages the whole store clears it, so a code always
 // means the store is not all there.

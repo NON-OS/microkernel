@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The three roles nsh ships, the reviewed table plan step P6 asks for. A
-//! fleet's role table writes them as they are here. No ceiling names any of
+//! the role table of the fleet writes them as they are here. No ceiling names any of
 //! the forbidden seventeen, nor `TimeSet` (the grant checks trust the host clock),
 //! `InputConsumer` (every keystroke), `SpawnBroker`, `ForeignExec` or any
 //! driver capability; until kernel change K2, nor `Crypto` or
@@ -35,7 +35,7 @@ const HOUR: u64 = 3_600_000;
 /// In ascending name order, as a table lists its roles.
 #[rustfmt::skip]
 pub const SHIPPED: [RoleSpec; 3] = [
-    // Reads the machine's state and its logs; never escalates.
+    // Reads the machine state and its logs; never escalates.
     RoleSpec {
         name: "auditor",
         record_digest: false,

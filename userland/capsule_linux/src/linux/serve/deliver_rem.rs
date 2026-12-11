@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A relative sleep cut short by a handler writes the time it had left, as
-//! Linux's nanosleep and relative clock_nanosleep do; an absolute one writes
+//! Linux nanosleep and relative clock_nanosleep do; an absolute one writes
 //! nothing, as on Linux.
 
 use nonos_libc::ForeignRegs;

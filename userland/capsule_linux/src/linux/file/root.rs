@@ -18,14 +18,14 @@
 
 use alloc::vec::Vec;
 
-// Where the Linux world is kept: the chosen family's tree. Every path a
+// Where the Linux world is kept: the tree of the chosen family. Every path a
 // guest sees is relative to it, and it never appears in anything handed
 // back to a guest.
 use super::family::root as family_root;
 
 /// A path in the store, already confined. Built only from a normalised
 /// guest-visible path, by `resolve::key`.
-/// `shared` is false for a path in the family's private directories.
+/// `shared` is false for a path in the private directories of the family.
 /// The store path, whether it is in the shared tree, and where in it the path
 /// the guest sees begins.
 pub struct Key(pub(super) Vec<u8>, pub(super) bool, pub(super) usize);
@@ -46,7 +46,7 @@ impl Key {
         let mut out = Vec::with_capacity(root.len() + visible.len());
         out.extend_from_slice(root);
         /*
-         * The guest's root is the store's `/linux`, not `/linux/`: a trailing
+         * The root of the guest is the store `/linux`, not `/linux/`: a trailing
          * separator makes every listing prefix wrong by one byte and every
          * child look like a sibling of itself.
          */

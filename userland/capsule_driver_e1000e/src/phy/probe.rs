@@ -38,7 +38,7 @@ pub fn accessible(regs: &Regs, family: Family) -> bool {
     let me_active = unsafe { regs.r32(REG_FWSM) } & FWSM_FW_VALID != 0;
     if !me_active {
         // Switching the interface always ends this access in an MDI error,
-        // so the write's result says nothing; Linux ignores it too.
+        // so the result of the write says nothing; Linux ignores it too.
         if let Ok(v) = read_once(regs, family, CV_SMB_CTRL) {
             let _ = write_once(regs, family, CV_SMB_CTRL, v & !CV_SMB_CTRL_FORCE_SMBUS);
         }

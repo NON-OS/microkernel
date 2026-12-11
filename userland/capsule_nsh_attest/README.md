@@ -3,16 +3,16 @@
 ## Role
 
 `capsule_nsh_attest` is `nsh.attest`, the half of the nsh/1 server that holds
-the machine's secrets. It answers `nsh.front` alone, and gives it:
+the secrets of the machine. It answers `nsh.front` alone, and gives it:
 
-- the kernel's attestation document for each handshake's challenge, and the
-  registry's entries;
-- the host's hybrid public keys, and its signatures, made with keys this
+- the kernel attestation document for the challenge of each handshake, and the
+  the entries of the registry;
+- the host hybrid public keys, and its signatures, made with keys this
   machine made at its first boot and sealed to its TPM;
-- the machine's own records for each connection.
+- the records of the machine for each connection.
 
 No host secret leaves this capsule. The protocol is in
-[nsh/1](../../docs/nsh/README.md), and the server profile's first boot, seal
+[nsh/1](../../docs/nsh/README.md), and the first boot of the server profile, seal
 and enrolment are in the [runbook](../../docs/nsh/nsh-server-runbook.md).
 
 ## Microkernel contract
@@ -41,11 +41,11 @@ refuses any other sender.
 | `server.rs`, `caller.rs` | the service loop, and the one-caller rule: `nsh.front` and no one else |
 | `request.rs`, `reply.rs` | the frames to and from `nsh.front` |
 | `attest.rs` | the two answers that need `AttestRead`: the `NONOSATT` v5 document over a challenge, and the attestation registry |
-| `challenge.rs`, `anchor.rs` | the enrolment request's challenge and nonce text, and the role table's anchor as the operator puts it on the machine |
-| `keys/` | the host's hybrid keys, held here and by no other capsule |
-| `store.rs` | the machine's store through the VFS: the sealed host keys, the enrolment request, the records |
-| `records.rs` | the machine's own records, read for each connection and handed to `nsh.front` |
-| `rng.rs`, `said.rs` | the kernel's random source, and the serial lines about the keys and records |
+| `challenge.rs`, `anchor.rs` | the enrolment request challenge and nonce text, and the anchor of the role table as the operator puts it on the machine |
+| `keys/` | the hybrid keys of the host, held here and by no other capsule |
+| `store.rs` | the store of the machine through the VFS: the sealed host keys, the enrolment request, the records |
+| `records.rs` | the records of the machine, read for each connection and handed to `nsh.front` |
+| `rng.rs`, `said.rs` | the kernel random source, and the serial lines about the keys and records |
 
 ## Proofs
 

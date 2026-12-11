@@ -28,7 +28,7 @@ impl Producer {
     pub fn post(&mut self, mut event: Trb) {
         assert!(self.room() > 0, "the event ring is full: the driver has not handed events back");
         event.set_cycle(self.cycle);
-        // SAFETY: `slot_host` is a TRB slot of the driver's live segment.
+        // SAFETY: `slot_host` is a TRB slot of the live segment of the driver.
         unsafe { write_volatile_at(self.slot_host(self.enqueue), event) };
         self.enqueue += 1;
         if self.enqueue == self.trbs {
@@ -46,7 +46,7 @@ impl Producer {
         unsafe { write_volatile_at(self.slot_host(self.enqueue), event) };
     }
 
-    /// Fill the rest of the segment's page with TRBs that look like events
+    /// Fill the rest of the page of the segment with TRBs that look like events
     /// under either cycle state, so a read past the segment shows up.
     pub fn poison_past_segment(&self) {
         let page_end = (self.trbs as u64 * TRB).next_multiple_of(4096) / TRB;

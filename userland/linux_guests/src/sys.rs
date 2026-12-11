@@ -53,7 +53,7 @@ pub fn call(nr: u64, a: [u64; 6]) -> i64 {
     let ret: i64;
     // SAFETY: the syscall instruction clobbers rcx and r11 and reads its
     // arguments from the registers named here. Pointers passed in `a` are
-    // the caller's; a bad one is what a probe is for, and the other side
+    // those of the caller; a bad one is what a probe is for, and the other side
     // either refuses it or faults this process, never the machine.
     unsafe {
         asm!(
@@ -68,7 +68,7 @@ pub fn call(nr: u64, a: [u64; 6]) -> i64 {
     ret
 }
 
-/// Write bytes to stdout. The guests have no allocator beyond std's and
+/// Write bytes to stdout. The guests have no allocator beyond std and
 /// report through the one channel every personality gives a program.
 pub fn out(bytes: &[u8]) {
     let _ = call(WRITE, [1, bytes.as_ptr() as u64, bytes.len() as u64, 0, 0, 0]);

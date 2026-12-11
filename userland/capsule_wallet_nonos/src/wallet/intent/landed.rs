@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Whether a publisher call landed, from landed_read.rs's view answer (the
+ * Whether a publisher call landed, from the view answer of landed_read.rs (the
  * raw words, read strictly). allowance: one uint256. bondOf: payee,
  * publisherKey, amount net of slashes, unlockAt, slashed. deliveryAgentOf: one address. releaseOf:
  * releaseHash, bondId, publishedAt, withdrawn. anchoredAt: one uint64.

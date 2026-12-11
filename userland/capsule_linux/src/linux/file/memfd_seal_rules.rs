@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A memfd's seals as mm/memfd.c adds and checks them. Pure, so the host proofs hold it. */
+/* A memfd seals as mm/memfd.c adds and checks them. Pure, so the host proofs hold it. */
 
 use crate::linux::abi::errno;
 

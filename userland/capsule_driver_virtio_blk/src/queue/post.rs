@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Handing the device one request: the header, the chain, the available
-//! entry, then the index that makes them the device's.
+//! entry, then the index that makes those of them the device.
 
 use super::chain::HEAD;
 use super::data::wipe;
@@ -32,11 +32,11 @@ const STATUS_UNSET: u8 = 0xFF;
 
 impl Queue {
     /// Post one request of `nsectors` from `lba`. Refused while an earlier
-    /// request is the device's, since its completion would pass for this
-    /// one's, and stalled so the server resets the device. A read's buffer
+    /// request is that of the device, since its completion would pass for this
+    //those of / one, and stalled so the server resets the device. A read buffer
     /// is emptied first: a device that writes less than it was given leaves
     /// zeros, never the bytes of the last request, which may have been
-    /// another client's.
+    //those of / another client.
     pub fn post(&mut self, dir: Direction, lba: u64, nsectors: u32) -> Result<(), Fault> {
         if !self.idle() {
             return Err(self.stall(Fault::Stalled));
@@ -60,7 +60,7 @@ impl Queue {
         self.posted = self.posted.wrapping_add(1);
         // The device may read the entry, its chain and the header the moment
         // the index covers them: on a weakly ordered machine (the capsule
-        // ships for aarch64) they must be visible to it first, which libc's
+        // ships for aarch64) they must be visible to it first, which libc
         // barrier promises and a fence does not.
         nonos_libc::dma_wmb();
         self.ring.w16(avail + AVAIL_IDX, self.posted);

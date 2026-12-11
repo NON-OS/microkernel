@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The landed reads (B7, v1.4.55, v1.4.56): for one address at a time, NOX
 //! then ETH, each request spaced by a random few seconds, never while a
-//! dispute or refund holds the call. The scan's address goes first while
-//! one runs, then the due list's; nothing else is ever read.
+//! dispute or refund holds the call. The address of the scan goes first while
+//! one runs, those of then the due list; nothing else is ever read.
 
 use nonos_libc::{crypto_random, mk_uptime_ms};
 use nonos_nox_config::{address, Contract};

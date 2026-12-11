@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * /models: model files on the machine's data volume, read-only.
+ * /models: model files on the data volume of the machine, read-only.
  *
  * Each name here is a file on the sealed volume, reached through the
  * kernel by name. A model the personality pins is imported the first time

@@ -17,7 +17,7 @@
 use crate::browser::shell::kept::MAX_SIZE;
 use crate::browser::ui::settings_geom::Control;
 
-/// What the page's buttons show: the appearance, network and reader
+/// What the buttons show of the page: the appearance, network and reader
 /// choices in force, whether a custom search is in use, the text size,
 /// whether there is a proxy, history, a finished download or bookmarks to
 /// act on, and whether Remove all bookmarks waits for its second click.

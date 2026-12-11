@@ -32,7 +32,7 @@ pub const MAX_ATTR_BYTES: usize = 16 << 20;
 
 /// `Dom::truncated` bits: the node cap stopped the parse.
 pub const TRUNC_NODES: u8 = 1;
-/// Attributes were dropped: the document budget, or a tag's own limits.
+/// Attributes were dropped: the document budget, or the limits of a tag.
 pub const TRUNC_ATTRS: u8 = 2;
 /// Nesting past `MAX_DEPTH` was flattened.
 pub const TRUNC_DEPTH: u8 = 4;

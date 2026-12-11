@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Setup's text in the brand's faces (nonos_brand), with the signature the
+//! The text of Setup in the faces of the brand (nonos_brand), with the signature the
 //! bitmap font had. Bytes are Latin-1, so 0xD8 still reads as the Ø. Every
-//! size comes from the canvas's layout, so a canvas the compositor could not
+//! size comes from the layout of the canvas, so a canvas the compositor could not
 //! halve gets its type scaled with everything else.
 
 use alloc::string::String;
@@ -35,7 +35,7 @@ fn surface<'a>(cv: &'a mut Canvas) -> PaintBuffer<'a> {
     PaintBuffer { pixels: cv.buf, stride_words: cv.spx as u32, width: cv.w, height: cv.h }
 }
 
-/// Body text with its line box's top at `y`.
+/// Body text with the top of its line box at `y`.
 pub fn draw_text(cv: &mut Canvas, x: u32, y: u32, s: &[u8], c: u32) {
     let px = layout(cv.w, cv.h).body_px;
     let mut fb = surface(cv);
@@ -56,7 +56,7 @@ pub fn draw_label(cv: &mut Canvas, x: u32, y: u32, s: &[u8], c: u32) -> u32 {
     label(&mut fb, x, y, &caps, c, px)
 }
 
-/// The brand's section marker: a dot in `lamp`, then a caption-size label.
+/// The section marker of the brand: a dot in `lamp`, then a caption-size label.
 pub fn draw_marker(cv: &mut Canvas, x: u32, y: u32, s: &str, lamp: u32, c: u32) {
     let px = layout(cv.w, cv.h).caption_px;
     let mut fb = surface(cv);

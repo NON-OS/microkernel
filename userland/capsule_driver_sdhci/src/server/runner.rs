@@ -28,7 +28,7 @@ use crate::protocol::{
 };
 
 pub fn run(opened: &mut Opened) -> ! {
-    // One request's largest data, a READ reply or a WRITE body.
+    // The largest data of one request, a READ reply or a WRITE body.
     let most = opened.slot.max_sectors() as usize * SECTOR_SIZE;
     let rx_len = HDR_LEN + RW_HEADER_LEN + most;
     let mut rx = vec![0u8; rx_len];

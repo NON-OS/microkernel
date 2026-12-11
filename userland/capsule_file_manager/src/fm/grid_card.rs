@@ -37,7 +37,7 @@ const META_PX: f32 = 13.0;
 /// One grid card on the shared `Card`: a large typed glyph, the measured name,
 /// and a meta line. This capsule has no image or PDF decoder, so a card shows
 /// its filetype glyph rather than faking a preview. A checked card draws
-/// selected and the cursor's card focused.
+/// selected and the card of the cursor focused.
 pub fn card(fb: &mut impl Surface, entry: &Entry, at: Rect, lit: Look) {
     let (r, Rect { x, y, w, .. }) = (roles(), at);
     Card::new().state(lit).draw(fb, at);
@@ -56,7 +56,7 @@ pub fn card(fb: &mut impl Surface, entry: &Entry, at: Rect, lit: Look) {
     text::centre(fb, at, (gy + glyph + px(26)) as i32, &meta, r.muted, font(META_PX));
 }
 
-/// A file's size where the walk reported one, and its kind otherwise, so the
+/// A file size where the walk reported one, and its kind otherwise, so the
 /// line under a name is never blank.
 fn meta_line(entry: &Entry) -> String {
     match entry.size {

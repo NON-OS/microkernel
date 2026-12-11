@@ -2,7 +2,7 @@
 //! The trampoline, entered on a fresh stack with the two words the std
 //! spawner writes (the function at +0, its argument at +8), calls the one
 //! with the other, on that stack, aligned as each calling convention wants
-//! at a function's first instruction.
+//! at the first instruction of a function.
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
@@ -48,7 +48,7 @@ pub(crate) fn spawn_like_the_kernel(arg: u64) -> (u64, usize, std::ops::Range<us
         ((top - 8) as *mut u64).write(arg as *mut u64 as u64);
     }
     let entry = thread_entry as *const () as usize;
-    // The thread ends with a bare exit, which std's join would read as a
+    // The thread ends with a bare exit, which the join of std would read as a
     // thread lost, so it is left detached and its answer waited for.
     drop(std::thread::spawn(move || unsafe { enter(entry, entry_sp) }));
     crate::enter::wait_for(|| SEEN.load(Ordering::SeqCst) != 0);

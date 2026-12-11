@@ -32,7 +32,7 @@ fn no_planted_value_survives_into_a_report_and_every_report_parses() {
         let lines: Vec<String> =
             (0..1 + rng.below(12)).map(|_| line(&mut rng, &mut planted)).collect();
         let mut buf = vec![0u8; 4096];
-        let mut r = Report::new(&mut buf, b"1536ccef3", b"standard-dev", false);
+        let mut r = Report::new(&mut buf, b"3a0b048ba", b"standard-dev", false);
         for l in &lines {
             r.log(l.as_bytes());
         }

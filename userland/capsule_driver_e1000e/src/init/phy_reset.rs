@@ -31,7 +31,7 @@ use super::{cfg_done, reset_block};
 
 pub fn run(regs: &Regs, family: Family) -> Result<(), &'static str> {
     if reset_block::blocked(regs) {
-        // Linux returns success here: the PHY is the firmware's to reset.
+        // Linux returns success here: the PHY is the firmware to reset.
         say("PHY reset blocked by ME, skipped");
         return Ok(());
     }

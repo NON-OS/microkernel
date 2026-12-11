@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Subscribers hear that focus moved whenever it did, by whatever path:
-//! A window's owner, and only its owner, hears that its window took or lost
+//! A window owner, and only its owner, hears that its window took or lost
 //! the keyboard (focus/notice.rs keys_notices, server/keys_notify.rs): one
 //! notice for the window that lost it and one for the one that took it,
-//! loser first, none when focus stays, and never one naming another pid's
+//! loser first, none when focus stays, and never one naming another pid
 //! window to a pid.
 
 use crate::focus::model::FocusedRef;

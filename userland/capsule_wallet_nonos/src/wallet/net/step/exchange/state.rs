@@ -16,7 +16,7 @@
 
 //! One JSON-RPC request to the RPC host, over its own TLS 1.3 connection,
 //! a step at a time: what the blocking `fetch_rpc` did in one call, cut
-//! where it used to wait. Open the link, send the hello, gather the server's
+//! where it used to wait. Open the link, send the hello, gather the server
 //! flight, judge it, send the request, gather the answer. No step waits on
 //! the network longer than a slice, so the window that steps it keeps
 //! painting and taking input however slow the route is. The host is the one
@@ -24,9 +24,9 @@
 //! send it elsewhere.
 //!
 //! The TLS is nonos_tls, the client every other capsule uses: one server
-//! Certificate, read in RFC 8446's order, walked to a root of the trust
-//! store for this host, the leaf's key signing this handshake, and the
-//! server's Finished, all checked before the request is sealed.
+//! Certificate, read in the order of RFC 8446, walked to a root of the trust
+//! store for this host, the leaf key signing this handshake, and the
+//! the Finished of the server, all checked before the request is sealed.
 
 use alloc::vec::Vec;
 
@@ -48,12 +48,12 @@ pub struct Exchange {
     pub(super) stage: Stage,
     pub(super) link: Option<Link>,
     pub(super) flight: Option<ClientFlight>,
-    /// The server's flight, keyed once from its ServerHello.
+    /// The flight of the server, keyed once from its ServerHello.
     pub(super) handshake: Option<HandshakeState>,
     /// The application keys, once the flight verified.
     pub(super) app: Option<TrafficKeys>,
     pub(super) server: Vec<u8>,
-    /// Where the server's flight ends in `server`; what follows is answer.
+    /// Where the flight of the server ends in `server`; what follows is answer.
     pub(super) flight_end: usize,
     pub(super) out: Vec<u8>,
     pub(super) sent: usize,

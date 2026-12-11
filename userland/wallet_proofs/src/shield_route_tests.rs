@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Shield's route set (shield_core's net::tor): Nym, Tor or none, never a Direct kind.
+//! The route of Shield set (shield_core net::tor): Nym, Tor or none, never a Direct kind.
 
 use nonos_policy_proto::route::{TOR, DIRECT, NYM};
 

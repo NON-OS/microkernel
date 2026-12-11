@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kernel's boot census rule (src/hardware/boot_census/rule.rs, mounted
+//! The boot census rule of the kernel (src/hardware/boot_census/rule.rs, mounted
 //! by path) for a laptop, a desktop and a VM, each line as the kernel writes
-//! it, read back by the report's `census` parser and carried in a report
+//! it, read back by the report `census` parser and carried in a report
 //! that `parse::check` accepts.
 
 #[path = "../../../src/hardware/boot_census/rule.rs"]
@@ -163,7 +163,7 @@ fn a_device_no_driver_claimed_is_missing_by_its_driver_and_a_held_one_is_not() {
 #[test]
 fn each_line_reads_back_and_rides_in_a_report() {
     let mut buf = vec![0u8; 16 * 1024];
-    let mut r = Report::new(&mut buf, b"b80ae30b3", b"standard-dev", false);
+    let mut r = Report::new(&mut buf, b"87f5807bd", b"standard-dev", false);
     let mut carried = 0;
     for f in [laptop(), desktop(), vm(), Facts { battery: Battery::Unread, ..laptop() }] {
         for row in rows(&f) {
@@ -210,8 +210,8 @@ fn the_rows_come_in_the_classes_order() {
     assert_eq!(rows(&laptop()).map(|r| r.class), rule::CLASSES);
 }
 
-/// The HP with an EC that starts late: the ACPI capsule's first pass, and
-/// the I2C host behind the touchpad it publishes, come at 7 s, past init's
+/// The HP with an EC that starts late: the first pass of the ACPI capsule, and
+/// the I2C host behind the touchpad it publishes, come at 7 s, past init
 /// 5 s wait; init spawns the I2C drivers at its next tick and the touchpad
 /// is claimed at 8 s. The census does not look before the pass, so it is
 /// never said with the touchpad absent: it is said once, at 8 s, green, the
@@ -284,7 +284,7 @@ fn about_rows(f: &Facts) -> Vec<(String, String)> {
         .collect()
 }
 
-/// About's Devices card, from the kernel's own lines: one row a class and
+/// The Devices card of About, from the lines of the kernel: one row a class and
 /// the verdict, a missing one with its reason, a held one as present.
 #[test]
 fn about_shows_each_class_and_why_from_the_kernels_lines() {

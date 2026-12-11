@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What every userland caller makes of mk_mmap's answer. The kernel answers
+//! What every userland caller makes of the answer of mk_mmap. The kernel answers
 //! a refused map with a negative errno (sys_mmap: ERRNO_PERM, ERRNO_NOMEM,
-//! ERRNO_INVAL), never null, and libc's mk_mmap hands that back as the
+//! ERRNO_INVAL), never null, and the mk_mmap of libc hands that back as the
 //! pointer; a caller that checked for null alone took the errno for an
 //! address and faulted on its first write. Each caller here is held to a
 //! check that refuses a negative answer.

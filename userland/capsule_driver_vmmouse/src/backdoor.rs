@@ -18,7 +18,7 @@
 
 use nonos_libc::mk_hv_backdoor;
 
-/// EAX, EBX, ECX and EDX, or the kernel's refusal.
+/// EAX, EBX, ECX and EDX, or the refusal of the kernel.
 pub fn call(cmd: u32, arg: u32) -> Result<[u32; 4], i64> {
     let mut regs = [0u32; 4];
     match mk_hv_backdoor(cmd, arg, &mut regs) {

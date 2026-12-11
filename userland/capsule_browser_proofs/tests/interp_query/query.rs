@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The interpreter's querySelectorAll, on the document and on an element,
+//! The querySelectorAll of the interpreter, on the document and on an element,
 //! hands back every match: it used to stop at the first 256 of the document
 //! and, for an element, keep only those of them inside it.
 

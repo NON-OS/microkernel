@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Network work a press starts: reading the nonce, fee and gas for a
-//! payment's review, and broadcasting a signed transaction. A press only
+//! payment review, and broadcasting a signed transaction. A press only
 //! begins it; the window steps it a slice a tick (`net::step`) and applies
 //! the result once it finishes, its screen saying it is working meanwhile.
 //!

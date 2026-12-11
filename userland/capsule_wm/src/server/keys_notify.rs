@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Tell lifecycle subscribers which window has focus whenever it changed
-//! Tell a window's owner, and no one else, that its window took or lost the
+//! Tell the owner of a window, and no one else, that its window took or lost the
 //! keyboard (NOTIFY_KIND_KEYS), so it can draw itself focused or not. The
-//! broadcast to lifecycle subscribers is focus_notify's; this one names only
-//! the project's own window, so no app learns which other app is in front.
+//! broadcast to lifecycle subscribers is focus_notify; this one names only
+//! the window of the project, so no app learns which other app is in front.
 
 use nonos_libc::{mk_ipc_send_to_pid, mk_pid_alive, mk_yield};
 
@@ -28,8 +28,8 @@ use crate::protocol::notify_send::{sent, Sent, BUSY_TRIES};
 use crate::protocol::{encode_notify, NOTIFY_KIND_KEYS, NOTIFY_LEN};
 use crate::state::Context;
 
-/// Tell the project's of the window that lost the keyboard and the one that took
-/// it. A notice the project's full inbox does not take within a few yields is
+/// Tell the project of the window that lost the keyboard and the one that took
+/// it. A notice the full inbox of the project does not take within a few yields is
 /// owed, and offered again each turn (resend_owed), so a window never misses
 /// the word that it has the keyboard.
 pub fn tell_owners(ctx: &mut Context, was: Option<FocusedRef>, now: Option<FocusedRef>) {

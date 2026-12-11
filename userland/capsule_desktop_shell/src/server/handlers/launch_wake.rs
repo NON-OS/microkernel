@@ -21,9 +21,9 @@
 use super::launcher_request::focus_frame;
 use nonos_libc::{mk_ipc_send_to_pid, mk_yield};
 
-// The kernel registers the app's `proc.<pid>` inbox inside the load syscall
+// The kernel registers the app `proc.<pid>` inbox inside the load syscall
 // itself, before the pid travels back here, so the first send normally lands.
-// The extra attempts only cover a momentarily full queue, and cap this click's
+// The extra attempts only cover a momentarily full queue, and cap this click
 // stall at two yields, because the shell services its frame loop on this thread.
 const FOCUS_ATTEMPTS: u32 = 3;
 

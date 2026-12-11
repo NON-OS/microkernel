@@ -16,10 +16,10 @@
 
 //! What a NONOS proof is made of, byte for byte, and how it is checked.
 //!
-//! A family's run is sealed by the kernel into a 240-byte record. The prover
-//! proves the isolation statement over the record's private histogram and
+//! The run of a family is sealed by the kernel into a 240-byte record. The prover
+//! proves the isolation statement over the private histogram of the record and
 //! binds the record into the anonymous device proof as its context. The
-//! container carries both, with the measurements and the app's policy, and
+//! container carries both, with the measurements and the policy of the app, and
 //! `verify` checks them in the one order every verifier uses. Only a 32-byte
 //! anchor goes on chain.
 

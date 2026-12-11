@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A listing's price, and for a paid one the payee it pays, as the market's
+//! A listing price, and for a paid one the payee it pays, as the market
 //! commerce block says them.
 
 use alloc::vec::Vec;
@@ -29,7 +29,7 @@ use crate::store::market::Kec;
 use crate::store::payee::payee_line;
 use crate::store::price::{gas_line, price_line, Price};
 
-/// A line's step, in logical pixels.
+/// The step of a line, in logical pixels.
 const LINE: u32 = 20;
 
 /// Paints and returns the y to carry on from. The payee, an address in

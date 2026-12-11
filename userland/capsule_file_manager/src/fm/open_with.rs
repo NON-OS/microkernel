@@ -19,8 +19,8 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::discover::lookup_service;
 use nonos_app_skeleton::wire::call_status;
 
-// Hand-synced with desktop_shell's protocol::{MAGIC, OP_OPEN_WITH} and
-// image_viewer's poll_open: keep all three identical.
+// Hand-synced with desktop_shell protocol::{MAGIC, OP_OPEN_WITH} and
+// the poll_open of image_viewer: keep all three identical.
 const NDSH: u32 = 0x4E44_5348;
 const OP_OPEN_WITH: u16 = 0x0007;
 

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The launch requests a Terminal makes of the shell (OP_LAUNCH_LIST,
-//! OP_LAUNCH): the list's generation, who may ask, and the handlers' pins.
+//! OP_LAUNCH): the list generation, who may ask, and the handlers' pins.
 
 // The launch list a Terminal was last answered, and its generation.
 #[path = "../../../capsule_desktop_shell/src/state/ctx/launch_list.rs"]
@@ -24,7 +24,7 @@ pub mod launch_list;
 #[path = "../../../capsule_desktop_shell/src/server/handlers/launch_by_name/may_ask.rs"]
 pub mod may_ask;
 
-// Which answers a consent prompt a Terminal's request raised takes.
+// Which answers a consent prompt the request of a Terminal raised takes.
 #[path = "../../../capsule_desktop_shell/src/state/ctx/consent_guard.rs"]
 pub mod consent_guard;
 

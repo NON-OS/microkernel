@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for the desktop shell's half of the trusted path, on the
-//! shell's own rule files (`../capsule_desktop_shell/src/state/`).
+//! Host proofs for the desktop shell half of the trusted path, on the
+//! the rule files of shell (`../capsule_desktop_shell/src/state/`).
 
 pub mod state;
 
@@ -26,20 +26,20 @@ pub mod arrange_wire;
 #[cfg(test)]
 #[path = "../../compositor/src/display/input_list.rs"]
 pub mod input_list;
-/// The compositor's ops and the arrangement's answer, which the table names.
+/// The compositor ops and the answer of the arrangement, which the table names.
 #[cfg(test)]
 #[path = "../../compositor/src/protocol/ops.rs"]
 pub mod ncmp;
 /// The power-off request and how its answer is read.
 #[path = "../../capsule_desktop_shell/src/power_off_client/frame.rs"]
 pub mod power_off_frame;
-/// The shell's ops, and its table of those Settings may send on.
+/// The shell ops, and its table of those Settings may send on.
 #[path = "../../capsule_desktop_shell/src/protocol/ops.rs"]
 pub mod protocol;
 #[path = "../../capsule_desktop_shell/src/server/handlers/relay_table.rs"]
 pub mod relay_table;
 pub mod sealed;
-/// The toast panel's window, counted as the window manager answered.
+/// The window of the toast panel, counted as the window manager answered.
 #[cfg(test)]
 #[path = "../../capsule_desktop_shell/src/render/toasts/claim.rs"]
 pub mod toast_claim;

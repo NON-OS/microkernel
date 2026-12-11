@@ -20,7 +20,7 @@
 //! behind a remapping unit without snoop control, reads what the CPU still
 //! holds in a dirty line, or the CPU reads a line it fetched before the
 //! device wrote. CLFLUSH runs at any privilege level and reaches the line
-//! from the grant's user mapping, so no system call is made.
+//! from the user mapping of the grant, so no system call is made.
 
 use super::dma_lines::{dma_sync_lines, DMA_SYNC_LINE};
 
@@ -51,7 +51,7 @@ unsafe fn flush(addr: u64, len: u64) {
     let (first, lines) = dma_sync_lines(addr, len);
     for i in 0..lines {
         let line = first + i * DMA_SYNC_LINE;
-        // SAFETY: `line` holds a byte of the caller's mapped grant; CLFLUSH
+        // SAFETY: `line` holds a byte of the mapped grant of the caller; CLFLUSH
         // writes the line back and drops it, and changes no memory contents.
         unsafe {
             core::arch::asm!("clflush [{}]", in(reg) line, options(nostack, preserves_flags));

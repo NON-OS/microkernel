@@ -19,7 +19,7 @@ use nonos_libc::nonos_display_physical_mm;
 use crate::state::Context;
 
 /// The physical size of the panel shown on: CAPS' on the wire (the driver
-/// read its monitor's EDID), the kernel's on GOP (the boot panel's EDID).
+/// read its monitor EDID), the kernel on GOP (the boot panel EDID).
 pub fn panel_mm(ctx: &Context) -> Option<(u32, u32)> {
     let mut mm: u32 = 0;
     if let Some(link) = ctx.wire {

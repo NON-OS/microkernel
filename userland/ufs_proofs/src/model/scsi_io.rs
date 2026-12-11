@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! READ and WRITE, (10) and (16), on a unit's blocks; WRITE refused with
+//! READ and WRITE, (10) and (16), on the blocks of a unit; WRITE refused with
 //! DATA PROTECT on a write-protected unit.
 
 use super::lu::Lu;

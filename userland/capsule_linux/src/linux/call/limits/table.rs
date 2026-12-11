@@ -29,11 +29,11 @@ const RLIMIT_NPROC: u64 = 6;
 const RLIMIT_NOFILE: u64 = 7;
 const RLIMIT_AS: u64 = 9;
 
-/* What a guest's stack is given, from the loader that maps it. */
+/* What the stack of a guest is given, from the loader that maps it. */
 const STACK_BYTES: u64 = 1 << 20;
 
 /*
- * The top of the guest's own half, which is the most address space one
+ * The top of the half of the guest, which is the most address space one
  * can hold however it asks.
  */
 const ADDRESS_SPACE: u64 = 0x0000_7FFF_F000;

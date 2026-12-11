@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The bus's state after each transfer, and the reset a run of faults ends
+//! The bus state after each transfer, and the reset a run of faults ends
 //! in. A fault is a transfer that found the master still busy
 //! or ran out of time: a device holding the clock or the data line, or the
-//! master's own state machine wedged. A NACK is the device answering.
+//! the state machine of master wedged. A NACK is the device answering.
 //!
 //! The reset is the bring-up again (init/bring_up.rs): on an LPSS function
 //! it begins with the function reset, so the core comes back exactly as at
@@ -34,7 +34,7 @@ use crate::driver::Driver;
 use crate::init::bring_up;
 use crate::transaction::{BusState, TransferError, RECOVER_AFTER};
 
-/// Count `result` into the bus's state, resetting the controller when the
+/// Count `result` into the state of the bus, resetting the controller when the
 /// faults in a row reach RECOVER_AFTER.
 pub fn after(driver: &Driver, result: &Result<(), TransferError>) {
     let was = driver.bus.get();

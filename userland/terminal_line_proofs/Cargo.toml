@@ -3,7 +3,7 @@
 #
 # Host-runnable proofs for the terminal and the text editor: line editing,
 # history expansion, command suggestion, pipeline filters, grep highlighting,
-# tree rendering, the help tables, and the editor's go-to-line arithmetic.
+# tree rendering, the help tables, and the editor go-to-line arithmetic.
 # Builds for the host so `cargo test` drives the real capsule sources, included
 # via `#[path]`, through the input a person actually gives them.
 [package]
@@ -24,22 +24,22 @@ opt-level = 3
 
 [features]
 # What the capsule keeps for these proofs alone: the route tables' name
-# lists and the last box report's policy (capsule_terminal Cargo.toml).
+# lists and the policy of the last box report (capsule_terminal Cargo.toml).
 default = ["line-proofs"]
 line-proofs = []
-# The terminal's headless agent build; never on here, declared so its cfg is
+# The terminal headless agent build; never on here, declared so its cfg is
 # a known one.
 agentproof-headless = []
 
 [dependencies]
 nonos_vt = { path = "../nonos_vt" }
-# The OS theme's roles and contrast floor, which the System theme is worked
+# The OS theme roles and contrast floor, which the System theme is worked
 # out from and the search match is held to.
 nonos_toolkit = { path = "../toolkit", default-features = false }
 # The route values the policy store holds, for the direct-only commands.
 nonos_policy_proto = { path = "../policy_proto" }
-# The apps' shared text input (which key types what, the clipboard's first
-# line), which the line editor's paste reads.
+# The apps' shared text input (which key types what, the clipboard first
+# line), which the paste of the line editor reads.
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_git = { path = "../nonos_git" }
 nonos_gitcred = { path = "../nonos_gitcred" }

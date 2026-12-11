@@ -3,12 +3,12 @@
 Host proofs for the EHCI host capsule (`capsule_driver_ehci`). The crate
 mounts the shipping fact sheet, schedule, transfers, slot table, wire and
 handlers with `#[path]` and runs them against a model controller: its
-capability and operational registers, root ports that know each device's
+capability and operational registers, root ports that know each device
 speed (a low-speed line in K-state, a full-speed port left disabled after
 reset, the port owner handing either to the companion), a frame runner
 that walks the periodic list and the async ring the driver built,
-fetching qTDs through each QH's overlay and running them in packets of
-the QH's size with the qTD's or the QH's toggle, and an async advance
+fetching qTDs through the overlay of each QH and running them in packets of
+the QH size with the qTD or the toggle of the QH, and an async advance
 doorbell answered at the next frame. The devices are `uhci_proofs`'
 (mounted), which count every wrong data toggle.
 
@@ -34,16 +34,16 @@ doorbell answered at the next frame. The devices are `uhci_proofs`'
   waiting for a free place (`place_tests`); two controllers as one
   host (`many_tests`);
 - a timed-out IN taken back through the doorbell with the ring whole
-  again, a full 4 KiB IN, a slot's QHs taken back and reused at DATA0
+  again, a full 4 KiB IN, the QHs of a slot taken back and reused at DATA0
   (`recover_tests`); the wire (`wire_tests`);
-- hubs, through nonos_usb_hub's own walk over this driver's wire
-  (`hub_lane.rs`, standing in for QEMU's usb-hub): a low-speed keyboard's
-  reports and a full-speed stick's bulk data by split transactions
-  through the hub's TT, a high-speed device without one, its slot given
-  back with the hub's root port left up (`hub_tests`); the routed op's
-  and hub op's refusals, and a QH naming the wrong TT port reaching
+- hubs, through the walk of nonos_usb_hub over this driver wire
+  (`hub_lane.rs`, standing in for QEMU usb-hub): a low-speed keyboard
+  reports and the bulk data of a full-speed stick by split transactions
+  through the TT of the hub, a high-speed device without one, its slot given
+  back with the root port of the hub left up (`hub_tests`); the routed op
+  and hub the refusals of the op, and a QH naming the wrong TT port reaching
   nothing (`hub_refusal_tests`). The model (uhci_proofs' `hub.rs` and
-  `bus.rs`, this crate's `reach.rs`) halts any transaction whose speed,
+  `bus.rs`, this crate `reach.rs`) halts any transaction whose speed,
   control flag, TT or completion mask does not match where the device
   sits.
 

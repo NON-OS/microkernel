@@ -16,7 +16,7 @@
 
 /* fallocate on a memfd, as tmpfs answers it, which is what a memfd is.
  *
- * mpv's wlshm output sizes each window buffer with posix_fallocate on a
+ * the wlshm output of mpv sizes each window buffer with posix_fallocate on a
  * memfd and has no ftruncate fallback, and libwayland-cursor falls back
  * only on EINVAL or EOPNOTSUPP: ENODEV here left mpv with no buffer and
  * every cursor theme unloaded. Mode 0 makes it at least `at + len` long;
@@ -49,7 +49,7 @@ pub(super) fn memfd(guest: &mut Guest, fd: u64, mode: u64, at: u64, len: u64) ->
     if mode & PUNCH_HOLE == 0 || entry.offset == 0 {
         return errno::ok(0);
     }
-    // The mapping's address is kept in the offset (memfd_map.rs).
+    // The address of the mapping is kept in the offset (memfd_map.rs).
     let (base, end) = (entry.offset, end.min(entry.size));
     let zeros = [0u8; CHUNK];
     let mut from = at;

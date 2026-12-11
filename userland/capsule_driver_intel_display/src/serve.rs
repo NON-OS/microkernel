@@ -16,10 +16,10 @@
 
 //! The receive loop: every frame from the inbox answered by the wire
 //! server, the reply sent to the pid the kernel says sent it. A frame too
-//! short for the wire's header is F 12's brightness bytes, or a monitor
-//! control beside them (at most eight; the wire's every request is at
+//! short for the header of the wire is F 12 brightness bytes, or a monitor
+//! control beside them (at most eight; the every request of the wire is at
 //! least twenty), answered natively. The receive waits at most a hot-plug
-//! poll's interval, so the lines are read, and the project's silence
+//! the interval of poll, so the lines are read, and the project silence
 //! watched (`Server::watch`), with no frame coming in.
 
 use nonos_gfx_pool::Pool;
@@ -33,7 +33,7 @@ use crate::turn::{turn, Turn};
 use nonos_intel_display::display::{brightness_answer, Rights, BRIGHTNESS_REPLY, OP_VCP, POLL_US};
 
 const SERVICE_INBOX: u64 = 0;
-/// One hot-plug poll's interval, so no poll is late by more than one.
+/// The interval of one hot-plug poll, so no poll is late by more than one.
 const WAIT_MS: u64 = POLL_US / 1000;
 
 pub fn run(server: &mut Server<Engine, Pool>, device_id: u64) -> ! {

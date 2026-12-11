@@ -27,7 +27,7 @@ pub struct Open {
     /* What readlink says it names. */
     pub target: Vec<u8>,
     pub offset: u64,
-    /* O_ACCMODE, O_NONBLOCK and O_CLOEXEC, as fdinfo's flags. */
+    /* O_ACCMODE, O_NONBLOCK and O_CLOEXEC, as the flags of the fdinfo. */
     pub flags: u64,
     /* The open file description, for a file or a directory. */
     pub desc: Option<u32>,
@@ -35,9 +35,9 @@ pub struct Open {
 
 #[derive(Default)]
 pub struct View {
-    /* The asking process's own number. */
+    /* The number of the asking process. */
     pub me: u32,
-    /* The asking thread's number. */
+    /* The number of the asking thread. */
     pub thread: u32,
     pub procs: Vec<Proc>,
 }

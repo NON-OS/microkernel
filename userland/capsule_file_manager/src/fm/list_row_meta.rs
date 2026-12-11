@@ -29,7 +29,7 @@ const META_PX: f32 = 14.0;
 const TEXT_DY: u32 = 15;
 
 /// The three right-aligned meta cells. Every cell right-aligns on its own
-/// column's end, the same edge `list_head` set its label against. No row menu
+/// column end, the same edge `list_head` set its label against. No row menu
 /// is drawn: the capsule has none to open.
 pub fn row_meta(fb: &mut impl Surface, entry: &Entry, y: u32, c: &Cols) {
     let (ty, muted, meta_px) = ((y + px(TEXT_DY)) as i32, roles().muted, font(META_PX));

@@ -15,11 +15,11 @@ is `#[cfg(test)]`, so the library is empty outside a test build.
 | `bip_gmac_tests.rs` | 3 | BIP-GMAC-256 (IEEE 802.11-2020 12.5.4): the MMIE laid out as 9.4.2.54, the MIC exactly the GCM tag over no plaintext, verification returning the IPN, Retry, Power Management, More Data and the sequence number left unbound |
 | `bip_gmac_reading_tests.rs` | 2 | the two BIP-GMAC-256 readings no printed vector here confirms, each pinned: the frame control bits masked in the AAD, and the IPN most significant octet first in the nonce |
 | `bip_gmac_refusal_tests.rs` | 3 | BIP-GMAC-256 refusals: a changed body, address or IPN, a replay, another key id or key, a frame without an MMIE, unicast, non-management, out-of-range IPN and key id |
-| `sae/` | 9 | WPA3-SAE against IEEE 802.11-2020 Annex J.10 (bytes copied from hostapd's transcription in `common_module_tests.c`), for hunting and pecking and for hash-to-element, then the exchange end to end |
+| `sae/` | 9 | WPA3-SAE against IEEE 802.11-2020 Annex J.10 (bytes copied from the transcription of hostapd in `common_module_tests.c`), for hunting and pecking and for hash-to-element, then the exchange end to end |
 | `handshake/` | 9 | the supplicant against IEEE 802.11-2020 12.7.6 and 12.7.7: repeated message 1, RSNE downgrade in message 3, forged and replayed frames, repeated message 3 without a key reinstall, group key handshake, SAE AKM, larger key data |
 | `supplicant_tests.rs`, `supplicant_sim.rs` | 2 | the GTK keeps the key index the access point sent |
 | `mlme/` | 7 | WPA2 and WPA3-SAE joins against a simulated access point, a WPA3 network shown as PSK-only refused, foreign frames ignored, the reasons a join ends, and the rates offered in the association request |
-| `rsn_tests.rs`, `rsn_select_tests.rs`, `rsn_key_data_tests.rs` | 8 | RSNE parsing and defaults, AKM choice, TKIP group cipher refused, the station's RSNE, and the key data walk |
+| `rsn_tests.rs`, `rsn_select_tests.rs`, `rsn_key_data_tests.rs` | 8 | RSNE parsing and defaults, AKM choice, TKIP group cipher refused, the RSNE of the station, and the key data walk |
 | `receive/` | 8 | CCMP receive against IEEE 802.11-2012 M.6.4 and a QoS vector, then which frames `LinkStation::receive` delivers or drops |
 | `protect_tests.rs`, `protect_mgmt_tests.rs` | 5 | transmit-side CCMP and protected deauthentication, against IEEE 802.11-2012 M.9.2 |
 | `station_tests.rs`, `station_counter_tests.rs` | 5 | the station data path with hardware and software CCMP, counters, and no transmit while unassociated |
@@ -39,7 +39,7 @@ as the file headers say.
 
 ## What it does not cover
 
-It does not run either driver, touch hardware or test a chip's own CCMP
+It does not run either driver, touch hardware or test the CCMP of a chip
 offload. AES-CCM itself against RFC 3610 is in `iwlwifi_proofs`. The
 `cfg(kani)` lint is declared in `Cargo.toml`, but the crate has no Kani proofs.
 
@@ -48,5 +48,5 @@ offload. AES-CCM itself against RFC 3610 is in `iwlwifi_proofs`. The
 `cargo test --release` from this directory. The crate ends in `_proofs` and
 has a `Cargo.lock`, so `nix flake check` runs it as
 `proofs-nonos_wifi_core_proofs`. Nothing depends on it. See
-[Drivers](../../docs/handbook/drivers.md) and
-[the proofs page](../../docs/handbook/verification/proofs.md).
+[Drivers](../../docs/drivers/README.md) and
+[the proofs page](../../docs/overview/proving-the-kernel.md).

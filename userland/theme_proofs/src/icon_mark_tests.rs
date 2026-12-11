@@ -16,7 +16,7 @@
 //! The shield and check icons: whole 192-pixel masks that mark something
 //! inside a clear border and copy no other icon. The shield is closed and
 //! hollow, inked on its rim and clear at its middle; the check is a tick
-//! whose short arm falls to the left of the long one's foot.
+//! whose short arm falls to the left of the foot of the long one.
 
 use nonos_toolkit::icons::{mask, IconId};
 

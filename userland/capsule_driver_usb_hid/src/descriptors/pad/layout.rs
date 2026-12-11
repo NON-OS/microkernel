@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What a gamepad's reports hold: the input fields this driver reads,
-//! each where it sits in its report. Buttons are the Button page's first
+//! The reports of What a gamepad hold: the input fields this driver reads,
+//! each where it sits in its report. Buttons are the Button page first
 //! 32; axes are Generic Desktop X to Wheel (30h to 38h) and the hat switch
 //! (39h).
 
@@ -34,7 +34,7 @@ pub struct Field {
     pub usage: u16,
     /// The report it is in (0: the device numbers none).
     pub report_id: u8,
-    /// From the start of the report's data, after its ID byte.
+    /// From the start of the data of the report, after its ID byte.
     pub bit_offset: u32,
     pub bit_size: u32,
     pub min: i32,

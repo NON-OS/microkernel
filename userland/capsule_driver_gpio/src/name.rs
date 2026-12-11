@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! MkAcpiDeviceName as a look (mode 0): an ACPI-bus device's `_HID` by
+//! MkAcpiDeviceName as a look (mode 0): an ACPI-bus device `_HID` by
 //! broker device id. The record has no room for it, and it picks the
-//! controller's register model.
+//! the register model of controller.
 
 use nonos_libc::mk_syscall_raw;
 

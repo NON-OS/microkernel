@@ -8,7 +8,7 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
 - If the claim or register map is refused, it is retried on the bounded schedule and the panel then shows `NotClaimed` rather than the service vanishing.
 - Address: `[rtl8821ce] phy configured` follows the efuse read; `[rtl8821ce] no entropy
  for station address` instead means the kernel gave no randomness and the radio stays
- down. A capture shows the station's source address with the locally administered bit
+ down. A capture shows the source address of the station with the locally administered bit
  set, different on every boot.
 - Scan: the Settings Wi-Fi panel status reads Ready and its scan counters climb (passes,
  raw frames, beacons; raw without beacons means frames arrive but do not parse). A
@@ -28,18 +28,18 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
  WPA3; if the AP later drops SAE the join is refused with "Saved as WPA3, but the
  network now offers only WPA2; not joined". A WPA3 join there that does not finish is
  not tried again with WPA2.
- - Open, TKIP-only or Enterprise: refused with "The network's security is not supported
+ - Open, TKIP-only or Enterprise: refused with "the security of the network is not supported
  (open, TKIP or Enterprise)".
 - Data: after a join, net_core binds the link and obtains a DHCP lease; the status
  counters show TX and RX-eth rising and receive refusals near zero. Leave the link up
- past the AP's group rekey interval: the rekey count rises and traffic continues.
+ past the group rekey interval of the AP: the rekey count rises and traffic continues.
 - Leave: disconnect, or deauthenticate from the AP; the link reads down and the
  background scan resumes.
 - DMA: on a machine with more than 4 GiB of memory, bring-up still reaches Ready
  and data flows; no `DMA map above 4 GiB refused` line.
 - A join does not hold a core busy: the system stays responsive through a connect.
 - Card gone: removing or disabling the card while serving gives one `reads back all
- ones` line and the panel shows `The card's registers read back dead`.
+ ones` line and the panel shows `The card registers read back dead`.
 - Power save, with `ps::switch::LPS` turned on in a test build only: the link held
  through sleep, no received frame lost across it, a group rekey and an SA Query
  answered while asleep. Until that run, the switch stays off.

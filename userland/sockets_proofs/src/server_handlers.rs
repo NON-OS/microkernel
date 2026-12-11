@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! net.sockets' mixnet frame and the remainders a short read leaves, from
-//! the capsule's own source. The read that calls the transport stays out.
+//! the source of the capsule. The read that calls the transport stays out.
 
 #[path = "../../capsule_net_sockets/src/server/handlers/bind.rs"]
 pub mod bind;

@@ -27,7 +27,7 @@ pub fn respond(pid: u32, op: u16, errno: u16, rid: u32, payload_len: u32, tx: &m
     mk_ipc_reply(pid, tx.as_ptr(), n)
 }
 
-/// Answer a request held past its turn by the kernel's id for it, `ipc`
+/// Answer a request held past its turn by the id of the kernel for it, `ipc`
 /// (request.rs): that call and no other. A call that gave up meanwhile is
 /// ETIMEDOUT and gets nothing.
 pub fn respond_to(ipc: u64, op: u16, errno: u16, rid: u32, tx: &mut [u8]) -> i64 {

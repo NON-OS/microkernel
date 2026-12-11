@@ -31,7 +31,7 @@ driver.igc_0 -- broker MMIO + DMA rings --> I225 / I226 (internal PHY)
   the igc table (every `IGC_DEV_ID_*` in Linux igc_hw.h).
 - `MkDeviceClaim` claims it; `MkPciConfigWrite` turns on Memory Space with
   Bus Master off, and turns Bus Master on only after the reset, once both
-  rings name the driver's own memory and before either queue is enabled.
+  rings name the memory of the driver and before either queue is enabled.
 - `MkMmioMap` maps BAR0, which must reach `BAR0_MIN_BYTES` (64 KiB, the
   register file up to TXDCTL(0)) in the device record and as mapped;
   `MkDmaMap` takes the RX ring, RX buffers, TX ring and TX buffers.
@@ -67,7 +67,7 @@ without entropy. Nothing is stored.
 ## Runtime lifecycle
 
 Discover, claim with Bus Master off, map, take DMA grants, then bring the
-part up in Linux's order (PCIe master stop, global reset, both queues
+part up in the order of Linux (PCIe master stop, global reset, both queues
 written off, address and filters, PHY power-up under the SW/FW semaphore,
 link, MAC enables, both rings named, Bus Master on, TX queue, RX queue) and
 serve IPC until the process ends. Queue 0 may come out of the reset

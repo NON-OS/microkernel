@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Where the panic path is, from the kernel's own source: who takes it, what
+ * Where the panic path is, from the source of the kernel: who takes it, what
  * a fault on its way out does, and that every fatal kernel fault and every
  * panic leave through it.
  */

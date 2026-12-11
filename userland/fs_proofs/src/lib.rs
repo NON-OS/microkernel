@@ -91,7 +91,7 @@ pub fn map_store_err(err: store::StoreError) -> i32 {
     vfs_util::map_store_err(err)
 }
 
-// Public surface so the included production functions are part of this crate's
+// Public surface so the included production functions are part of this crate
 // API and exercised as such, not flagged unused outside the test build.
 pub fn normalize(path: &str) -> Option<String> {
     vfs_path::normalize(path)
@@ -108,7 +108,7 @@ pub fn encloses_read_only(path: &str) -> bool {
 pub use fmt_time_src::fmt_time;
 pub use human_size_src::human_size;
 
-// The desktop's direct-child classifier: the logic that keeps only top-level
+// The desktop direct-child classifier: the logic that keeps only top-level
 // entries on the desktop and drops nested paths. Included from the shell capsule
 // so the proof pins the real function, not a copy.
 #[path = "../../capsule_desktop_shell/src/vfs_client/classify.rs"]
@@ -215,7 +215,7 @@ pub mod blockfs_dir;
 #[cfg(test)]
 mod blockfs_ring;
 
-// The kernel's byte helpers both blockfs layers read and write through. Each
+// The byte helpers of the kernel both blockfs layers read and write through. Each
 // file is mounted once, here at the root, because the kernel declares its
 // function `pub(super)`: from the root that reaches the directory layout and
 // the index trees alike.
@@ -227,13 +227,13 @@ mod write_u32;
 mod write_u64;
 
 pub mod crypto;
-// The kernel's file index trees, `crate::fs::cryptoblock` its real sector constants.
+// The file index trees of the kernel, `crate::fs::cryptoblock` its real sector constants.
 #[cfg(test)]
 mod blockfs_tree;
-// The kernel's block reclaim, walked over volumes laid out by its own code.
+// The block reclaim of the kernel, walked over volumes laid out by its own code.
 #[cfg(test)]
 mod blockfs_reclaim;
-// The kernel's disk plan parser.
+// The disk plan parser of the kernel.
 #[cfg(test)]
 mod data_plan;
 #[cfg(test)]

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Up to one piece (PIECE), the span is the map libc always made. `old_map` is
-//! `init_sized`'s mapping as it stood at, before the span, quoted
+//! `init_sized` mapping as it stood at, before the span, quoted
 //! line for line. Both run against the same kernel, for every size a capsule
 //! asks for up to a piece and every kind of answer, and must make
 //! the same calls and give the same base or the same refusal.
@@ -45,7 +45,7 @@ fn old_map(bytes: usize) -> Option<*mut u8> {
     Some(base)
 }
 
-/* The default, then every capsule's own size (vfs, browser, codec, viewer,
+/* The default, then the size of every capsule (vfs, browser, codec, viewer,
  * linux, terminal, installer, players) that fits one piece, then the edges
  * up to a piece. Larger ones are the pieces span_tests.rs holds. */
 const CAPSULES: [usize; 7] =

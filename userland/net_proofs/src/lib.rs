@@ -21,7 +21,7 @@
 extern crate alloc;
 
 // The real DNS module, addressed as `crate::dns` by its own source. The style
-// lints are the real code's own choices, allowed on the include rather than
+// lints are the choices of the real code, allowed on the include rather than
 // restyled here.
 #[allow(clippy::new_without_default, clippy::unnecessary_map_or)]
 #[path = "../../capsule_net_dns/src/dns/mod.rs"]
@@ -36,27 +36,27 @@ pub mod ipv4;
 pub mod state;
 pub mod tcp;
 
-// The DHCP client's own Ethernet, IPv4 and UDP framing, from capsule source:
+// The Ethernet of the DHCP client, IPv4 and UDP framing, from capsule source:
 // it reads replies off net.l2 directly, before any address exists.
 #[path = "../../capsule_net_dhcp/src/frame/mod.rs"]
 pub mod frame;
 
-// net.udp's datagram builder and parser, from capsule source.
+// net.udp datagram builder and parser, from capsule source.
 #[path = "../../capsule_net_udp/src/udp/mod.rs"]
 pub mod udp;
 
-// net.udp's bind table, and the inbound type it holds, from capsule source.
+// net.udp bind table, and the inbound type it holds, from capsule source.
 pub mod ip_client;
 pub mod udp_binds;
 
-// net.core's tables of its clients' connections and ports, from capsule source.
+// net.core tables of its clients' connections and ports, from capsule source.
 pub mod core_tables;
 
-// Who may change net.dhcp's lease, from capsule source.
+// Who may change the lease of net.dhcp, from capsule source.
 #[path = "../../capsule_net_dhcp/src/server/lease_admin.rs"]
 pub mod lease_admin;
 
-// The NTP client's request and reply checks, from capsule source.
+// The NTP client request and reply checks, from capsule source.
 #[path = "../../capsule_net_ntp/src/sntp.rs"]
 pub mod sntp;
 

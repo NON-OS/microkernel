@@ -53,7 +53,7 @@ impl Classes {
         if !kept.is_null() {
             return kept;
         }
-        // SAFETY: as the caller's request, in the size's own layout.
+        // SAFETY: as the request of the caller, in the layout of the size.
         unsafe { heap.alloc(made) }
     }
 
@@ -63,7 +63,7 @@ impl Classes {
     /// As `GlobalAlloc::dealloc`.
     pub unsafe fn free(&self, heap: &LockedHeap, block: *mut u8, layout: Layout) {
         let Some((i, made)) = class(layout) else { return unsafe { heap.dealloc(block, layout) } };
-        // SAFETY: a block of this size came from `alloc` in the size's layout.
+        // SAFETY: a block of this size came from `alloc` in the layout of the size.
         if !self.with(|lists| unsafe { lists[i].put(block, made.size()) }) {
             unsafe { heap.dealloc(block, made) }
         }

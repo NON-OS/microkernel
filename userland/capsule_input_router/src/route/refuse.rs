@@ -27,7 +27,7 @@ use super::press_kinds::{is_release, slot};
 use super::{chord, notice};
 
 /// Whether `event` goes nowhere, as `route` would have sent it while `hold`
-/// is up (or not) with `shell` the shell's pid.
+/// is up (or not) with `shell` the pid of the shell.
 pub(super) fn refused(
     ctx: &mut Context,
     event: &InputEvent,

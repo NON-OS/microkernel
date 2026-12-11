@@ -20,7 +20,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 
 /// Largest handshake frame worth accepting: the longest legitimate one is the
-/// gateway's 124-byte material as a JSON number array.
+/// gateway 124-byte material as a JSON number array.
 const MAX_FRAME: usize = 8192;
 
 /// How long a handshake step waits on its answer. A gateway one round trip

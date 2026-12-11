@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Output 0's monitor, once, at bring-up: its EDID read when the host
-//! offered it, and kept as the wire's panel (its modes that fit, its
+//! The monitor of Output 0, once, at bring-up: its EDID read when the host
+//! offered it, and kept as the panel of the wire (its modes that fit, its
 //! preferred mode and physical size). A host without EDID, or a blob that
-//! does not parse, leaves an empty panel: the host's own size still leads
+//! does not parse, leaves an empty panel: the size of the host still leads
 //! MODES, and the boot log says which it was.
 
 use nonos_gfx_serve::Panel;

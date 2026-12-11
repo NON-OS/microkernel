@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The order a package's pack goes in and out of the store in, and the name
-//! each family's pack has, and the closure a run loads packs by, as they ship.
+//! The order the pack of a package goes in and out of the store in, and the name
+//! the pack of each family has, and the closure a run loads packs by, as they ship.
 
 #[path = "../../../../capsule_linux/src/linux/file/store/pack/closure.rs"]
 pub mod closure;

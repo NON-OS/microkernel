@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Which devices a DMAR remapping unit covers, and the broker's rule: a device
+/* Which devices a DMAR remapping unit covers, and the rule of the broker: a device
  * gets an IOVA only when a unit in service translates it. Also RMRR regions and
  * ANDD namespace devices. The parsers and the rule are included by path. */
 
@@ -54,7 +54,7 @@ pub mod dmar_parse;
 pub mod dmar_cover;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_translated.rs"]
 pub mod dmar_translated;
-// The siblings import the scope types by the kernel's file name.
+// The siblings import the scope types by the file name of the kernel.
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic.rs"]
 pub mod dmar_ioapic;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs"]

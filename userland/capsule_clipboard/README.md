@@ -7,8 +7,8 @@ capsule holding a bounded FIFO of recently-copied entries, addressable by
 content type. Any other capsule that needs cut/copy/paste talks to it
 over IPC; the kernel never carries clipboard bytes itself. Idle entries
 self-clear after a configurable timeout so a left-open window does not
-leak its last selection forever. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+leak its last selection forever. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 copying capsule (terminal, text_editor, ...)
@@ -40,7 +40,7 @@ pasting capsule (terminal, text_editor, ...)
 | `OP_PASTE` | 0x0003 | recall the entry of a given content type |
 | `OP_CLEAR` | 0x0006 | wipe every entry immediately |
 | `OP_GENERATION` | 0x0008 | how many times the clipboard changed, and whether the caller made its entry; no content |
-| `OP_CLEAR_IF` | 0x0009 | clear the caller's own entry while it is still the generation it names |
+| `OP_CLEAR_IF` | 0x0009 | clear the entry of the caller while it is still the generation it names |
 
 Who is served. The registry gives this endpoint no capability of its own,
 so any capsule holding IPC reaches it. OP_COPY, OP_PASTE and OP_CLEAR are
@@ -51,11 +51,11 @@ counts. Anyone else, or anyone at all when the window manager does not
 answer, gets E_ACCES and the entry is left as it was. OP_CLEAR_IF is held
 to the process that made the current entry (E_ACCES, or E_STALE once the
 generation moved on). The health check and the generation tell nothing of
-the content and are answered to anyone. The attack suite's deputy-escape
+the content and are answered to anyone. The attack suite deputy-escape
 row pastes and copies from the background and must be refused.
 
 0x0004 (list every entry), 0x0005 (recall an entry by index) and 0x0007
-(set the idle clear's timeout, 0 turning it off) are retired: no client
+(set the timeout of the idle clear, 0 turning it off) are retired: no client
 asked for them, and since any capsule holding IPC reaches this port, they
 let any capsule read back every past copy and keep it past the idle
 clear. They answer E_BAD_OP and are never reused (`RETIRED_OPS`).
@@ -182,8 +182,7 @@ for this capsule.
 ## Release evidence
 
 The kernel `cargo check --features microkernel-core,nonos-production,nonos-capsule-clipboard`
-must compile clean. The capsule's own
-`cd userland/capsule_clipboard && cargo build --release --target ../x86_64-nonos-user.json`
+must compile clean. The `cd userland/capsule_clipboard && cargo build --release --target ../x86_64-nonos-user.json` of the capsule
 must produce a signed ELF whose SHA matches the embedded manifest
 `nonos-data/trust/capsules/clipboard.manifest.bin`.
 
@@ -199,7 +198,7 @@ must produce a signed ELF whose SHA matches the embedded manifest
 - [x] Cert + manifest baked into `nonos-data/trust/capsules/`
 - [x] Spawn wired through `src/userspace/init/spawn_plan/`
 - [x] Idle-timeout privacy auto-clear (10 min, fixed)
-- [x] Every entry's bytes wiped when it goes (evicted, replaced, cleared
+- [x] the bytes of every entry wiped when it goes (evicted, replaced, cleared
   or expired)
 - [x] Bounded depth + bounded total bytes (no unbounded growth)
 - [x] Typed errno surface (no silent failures)
@@ -215,7 +214,7 @@ must produce a signed ELF whose SHA matches the embedded manifest
   explicit user authorization flow and an encrypted-at-rest backing
   store; deferred.
 - No multi-user separation. The capsule serves whatever caller can
-  reach its port, and the entries are the person's, served to whichever
+  reach its port, and the entries are those of the person, served to whichever
   app they are working in (see who is served, above).
 - No content sanitization. Bytes go in and come back unchanged; the
   caller is responsible for character-set handling.

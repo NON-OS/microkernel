@@ -21,7 +21,7 @@
  * Recorded when an image is built, for both a first start and an exec,
  * and kept by kernel pid for as long as the family holds that process. A
  * forked child has no record of its own until it execs: it runs its
- * parent's image, so /proc answers for it from the parent's while the
+ * parent image, so /proc answers for it from the parent while the
  * parent is in the family.
  */
 

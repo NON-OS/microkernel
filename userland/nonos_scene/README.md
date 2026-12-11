@@ -1,8 +1,8 @@
 # nonos_scene
 
-`nonos_scene` draws the terminal's world: a neon city street at dusk, in
+`nonos_scene` draws the world of the terminal: a neon city street at dusk, in
 pixel art, two square pixels to a character cell, along which the
-player's shinobi runs to the places the machine is used from. It is a
+the shinobi of player runs to the places the machine is used from. It is a
 `no_std` library with `alloc`, no `unsafe` (`#![forbid(unsafe_code)]`)
 and no floating-point library, and has no capsule, service or capability
 word of its own. `capsule_terminal` uses it.
@@ -15,15 +15,15 @@ only the packs' music asks for credit, and none is used). `art/city/src`
 holds the source images as published; `art/city/bake.py` (Pillow) turns
 them into `art/city/baked/*.npx`, which the crate builds in. The bake:
 
-- assembles the towers from the pack's tile map and finds each window, a
+- assembles the towers from the tile map of the pack and finds each window, a
   joined patch of glass, numbering them west to east, and gives every
   glass colour an unlit twin, so a window can be dark;
-- dresses the pack's runner as a shinobi: a round hood over the spiked
-  hair, the eye band in the brand's cyan, a mask, slate tunic, navy
+- dresses the runner of the pack as a shinobi: a round hood over the spiked
+  hair, the eye band in the cyan of the brand, a mask, slate tunic, navy
   trousers and wrapped arms, and a red scarf that hangs when standing and
   streams back when running;
 - keeps the props (the control boxes, monitor, banners, hotel sign, street
-  lights, and the screen and chasing lights of the jobs board) as drawn, and makes the keeper the pack's android at rest,
+  lights, and the screen and chasing lights of the jobs board) as drawn, and makes the keeper the android of the pack at rest,
   breathing: its pack idle draws and aims a rifle, and a shopkeeper does
   not.
 
@@ -40,13 +40,13 @@ data. Art that does not decode is not drawn and is named by
 - `motes`, `lamps`, `props`, `work`, `steam`: what moves, over the
   backdrop.
 - `walk`, `dust`, `hint`: the figure and the dust its feet kick up as it
-  sets off, turns or stops, then the world's few words, in a three by
+  sets off, turns or stops, then the few words of the world, in a three by
   five pixel font (`font`).
 - `encode`: cells to ECMA-48 bytes at 24-bit, 256-colour or no colour,
   a cell as an upper half block (its upper pixel the foreground, its lower
   the background), writing only the cells that changed.
 
-The camera keeps the figure in the middle and the city's ends on screen.
+The camera keeps the figure in the middle and the ends of the city on screen.
 Six places can be used: the console, the signboard, the hotel door, the
 almanac, the market stall and the jobs board. `spot` names the one in reach, and a single
 `[E]` shows over it with what the place is for in a word (`[E] SHELL`,
@@ -60,37 +60,37 @@ thing in the street that lights or moves on its own has a cause:
 
 - the towers' windows are the context-switch rate: six groups, spread
   along the city, step on with a 4 s moving average of the rate on a log
-  scale (100 a second lights the first), and a group's windows light one
+  scale (100 a second lights the first), and the windows of a group light one
   after another as it comes on;
 - motes are surges of IPC, one per doubling of the rate over its own 10 s
   average, per second, each arcing from one lit window to another, and the
-  console's monitor steps a face with each surge;
-- the street lights are the network: one way's traffic lights its lights
+  the monitor of the console steps a face with each surge;
+- the street lights are the network: the traffic lights of one way its lights
   and pools their glow on the catwalk, held 10 s after the last of it;
-- the console's vent steams with the processors' load (busy scheduler
+- the vent of the console steams with the processors' load (busy scheduler
   ticks over ticks passed, smoothed over 2 s), a puff for each sixth, and
-  the signboard's lights run as fast as the processors are busy; an idle
-  machine's vent is still and its sign holds;
-- the hotel's sign burns with the apps open on the machine, the rooms it
+  the lights of the signboard run as fast as the processors are busy; an idle
+  the vent of the machine is still and its sign holds;
+- the sign of the hotel burns with the apps open on the machine, the rooms it
   lets, lit with one (the Terminal itself is one) and full with two, and
   dim with none (`Inputs::apps`,
-  which the terminal reads from the desktop shell's list);
+  which the terminal reads from the desktop shell list);
 - the jobs board blinks its brackets and runs its lights while any of
-  the console's tabs has jobs running, and runs their commands across its
+  the tabs of the console has jobs running, and runs their commands across its
   screen in turn (`ticker`), and stands blank and still with none
-  (`Inputs::jobs` and `Renderer::board_text`, from the terminal's job
+  (`Inputs::jobs` and `Renderer::board_text`, from the terminal job
   tables);
-- the console's antenna carries a beacon for the anonymity network, green
+- the antenna of the console carries a beacon for the anonymity network, green
   while the Nym mixnet holds a gateway, amber and blinking while its
   client has none, red while it is not running (`Inputs::net`, which the
   terminal asks of net.nym every five seconds);
-- the almanac's and the market's banners scroll while the player is near.
+- the almanac and the banners of the market scroll while the player is near.
 
-On NONOS the totals are `MkProcStat`'s `context_switches`,
+On NONOS the totals are `MkProcStat` `context_switches`,
 `ipc_messages` and `total_ticks`, the capsules' summed `run_ticks`, and
 the `net.*` capsules' summed `ipc_rx` and `ipc_tx`. A light settles on
 its level, so a machine at its usual pace gives a still street but for the
-figure's breath, which costs few bytes.
+the breath of the figure, which costs few bytes.
 
 ## Host harness and tests
 

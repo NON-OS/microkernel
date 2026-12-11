@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An input frame from the router: checked, then the secure attention
-//! chord first, keys, the wheel, a drag's release, motion and presses.
+//! chord first, keys, the wheel, a drag release, motion and presses.
 
 use crate::protocol::{read_u16, read_u32};
 use crate::server::handlers;
@@ -30,13 +30,13 @@ pub fn handle(ctx: &mut Context, by: Routed, buf: &[u8]) -> bool {
     if read_u16(buf, 4) != Some(1) {
         return true;
     }
-    // The router's auto-lock notice: locked if a passphrase is set, and
+    // The router auto-lock notice: locked if a passphrase is set, and
     // nothing said when none is.
     if crate::state::router_notice::is_idle_lock(buf) {
         crate::server::lock::lock_idle(ctx);
         return true;
     }
-    // The router's notice is no event: said, and nothing routed.
+    // The notice of the router is no event: said, and nothing routed.
     if crate::state::router_notice::is_notice(buf) {
         handlers::bond_notice::say(ctx);
         return true;

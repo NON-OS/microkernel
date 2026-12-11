@@ -23,7 +23,7 @@ use crate::regs::Regs;
 /// Start the command list engine. ST may be set only once CR reads clear
 /// (AHCI 1.3.1, 10.3.1); a CR that never clears leaves the engine off.
 pub(super) fn start(regs: Regs, base: u32) -> AhciResult<()> {
-    // SAFETY: the port's register block lies inside the mapped ABAR.
+    // SAFETY: the register block of the port lies inside the mapped ABAR.
     if !wait_until(ENGINE_STOP_MS, || unsafe { regs.r32(base + PORT_CMD) } & CMD_CR == 0) {
         return Err(AhciError::Timeout);
     }

@@ -24,13 +24,13 @@ pub fn stop_unserved(signum: u8) {
     let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
 }
 
-/// SIGURG: Go's runtime sends it to its own threads to preempt a goroutine,
+/// SIGURG: The runtime of Go sends it to its own threads to preempt a goroutine,
 /// dozens of times a run, so a handler entered for it says nothing anyone
 /// needs.
 const SIGURG: u8 = 23;
 
 /// A handler entered: how a run is going, not anything wrong with it, so a
-/// terminal's `linux` command keeps it out of what the person reads.
+/// terminal `linux` command keeps it out of what the person reads.
 pub fn say(tid: u32, signum: u8, handler: u64) {
     if signum == SIGURG {
         return;

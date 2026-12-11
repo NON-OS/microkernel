@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The kernel's counts for the threads asked about, from its table. */
+/* The counts of the kernel for the threads asked about, from its table. */
 
 use alloc::vec;
 use core::mem::size_of;
 use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
 
 /*
- * Sums over the threads asked about. Ticks are the kernel's 100 Hz ticks,
- * which is also the guest's clock tick (AT_CLKTCK, declared::HZ).
+ * Sums over the threads asked about. Ticks are the 100 Hz ticks of the kernel,
+ * which is also the clock tick of the guest (AT_CLKTCK, declared::HZ).
  */
 #[derive(Clone, Copy, Default)]
 pub struct Usage {

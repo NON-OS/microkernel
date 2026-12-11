@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host-runnable proofs for the EHCI host: the shipped modules at the driver's
+//! Host-runnable proofs for the EHCI host: the shipped modules at the driver
 //! own paths; of its kernel-facing ones, the schedule region alone (region_tests).
 
 #[path = "../../capsule_driver_ehci/src/devices/mod.rs"]
@@ -21,7 +21,7 @@ pub mod xfer;
 
 /// A model controller and the devices on its ports.
 pub mod model;
-/// The broker's MMIO window rule, as the kernel builds it.
+/// The MMIO window rule of the broker, as the kernel builds it.
 #[cfg(test)]
 #[path = "../../../src/hardware/broker/mmio/window.rs"]
 mod window;

@@ -22,7 +22,7 @@ use crate::topology::{self, Node as TopoNode, Role};
 
 /// A route ending at the gateway a named recipient holds its session with.
 ///
-/// A recipient's address names three things, and the last of them is not
+/// The address of a recipient names three things, and the last of them is not
 /// decoration: only the gateway it registered with can hand a packet to it.
 /// Ending the route at any other gateway delivers to a node that has never
 /// heard of the recipient, and the failure is silent in a way that looks like

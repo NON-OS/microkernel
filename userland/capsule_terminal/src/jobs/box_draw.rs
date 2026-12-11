@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A boxed run's report drawn once the run has ended, on a screen put back
+//! The report of a boxed run drawn once the run has ended, on a screen put back
 //! to its defaults first (box_screen::SCREEN_RESET), so no mode the guest left
 //! can hide or bend it; and its `[BOX]` line, after its `[BOX-NET]` line when
 //! it names destinations, sent to the serial log.
@@ -57,8 +57,8 @@ pub(super) fn missing(m: Missing, exit: i32, out: &mut Output<'_>) {
     }
 }
 
-/// The one way a line reaches the serial log from here: the report's own
-/// `[BOX-NET]` and `[BOX]` lines, from its keyed frames, or this module's
+/// The one way a line reaches the serial log from here: the report
+/// `[BOX-NET]` and `[BOX]` lines, from its keyed frames, or this module
 /// `[BOX-MISSING]`.
 fn to_log(line: &[u8]) -> bool {
     super::box_log::log(line, |p| nonos_libc::mk_debug(p.as_ptr(), p.len()))

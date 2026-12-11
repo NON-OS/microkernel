@@ -18,8 +18,8 @@
 //! value holding only Memory Space, Bus Master or Interrupt Disable onto the
 //! register, so it can turn those bits on but never off. This call names the
 //! bits it changes, and each takes the value given: the way a driver stops
-//! its device's DMA before a reset or D3, or clears Interrupt Disable to use
-//! the legacy pin. The broker's rules are the same; a value bit outside
+//! its device DMA before a reset or D3, or clears Interrupt Disable to use
+//! the legacy pin. The rules of the broker are the same; a value bit outside
 //! `mask` is refused.
 
 use crate::syscall::{call_raw, N_MK_PCI_CONFIG_WRITE};

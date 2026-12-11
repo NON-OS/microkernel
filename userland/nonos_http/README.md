@@ -13,7 +13,7 @@ in a test. It opens no socket and has no dependencies. It is `no_std`.
   set those fields.
 - `fetch` sends a request over any `Stream` (a socket, a TLS session or a test
   buffer) and reads the response until the stream closes, refusing before the
-  body is read a response that states more than the caller's `limit`.
+  body is read a response that states more than the caller `limit`.
 - `parse_response` parses a whole response from bytes into a `Response` with
   its status, fields and body.
 
@@ -50,7 +50,7 @@ body over the limit, or a stream failure.
 
 ## Tests
 
-`userland/http_proofs` includes the crate's sources on the host and runs the
+`userland/http_proofs` includes the sources of the crate on the host and runs the
 framing, status line, field, chunk and head-size rules.
 
-See [the network stack](../../docs/handbook/network/stack.md).
+See [the network stack](../../docs/using/wifi-and-networking.md).

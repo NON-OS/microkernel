@@ -15,7 +15,7 @@ pub use super::text_guard::GUARDED;
 pub const KERNEL_SPACE_START: u64 = geometry::KERNEL_SPACE_START;
 
 /// A translation: output address of the whole entry, its level, and the raw
-/// descriptor, read with the kernel's walker and then by hand.
+/// descriptor, read with the walker of the kernel and then by hand.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Leaf {
     pub output: u64,
@@ -55,7 +55,7 @@ pub fn walk(virt: u64) -> Option<Leaf> {
     Some(Leaf { output, level, descriptor })
 }
 
-/// The kernel's resume check (`mmu::one_to_one`) over the built root.
+/// The resume check of the kernel (`mmu::one_to_one`) over the built root.
 pub fn executable_one_to_one(start: u64, end: u64) -> Result<(), &'static [u8]> {
     // SAFETY: the tables are only read here, between calls that write them.
     let root = unsafe { &*state::l0() };

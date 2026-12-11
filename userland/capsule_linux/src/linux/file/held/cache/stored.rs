@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A stored file's bytes taken whole into the family's copy, or refused. A
+ * The bytes of a stored file taken whole into the copy of the family, or refused. A
  * family holds at most MAX_FILE bytes of a file it writes, and a flush puts
  * its copy over the whole file, so a longer file held cut short would lose
  * its tail at the first write. The read asks one byte past the most

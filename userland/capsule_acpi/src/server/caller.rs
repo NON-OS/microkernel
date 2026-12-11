@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Who is asking: the pid that owns a service now, from the registry, and
-//! the process a pid's thread belongs to, from the kernel.
+//! the process the thread of a pid belongs to, from the kernel.
 
 use nonos_libc::{mk_service_lookup, mk_syscall_raw};
 
@@ -27,7 +27,7 @@ pub fn owner(name: &[u8]) -> Option<u32> {
     (rc >= 0 && pid != 0).then_some(pid)
 }
 
-/// Whether `sender`'s process owns `service` now (the same comparison
+/// Whether `sender` process owns `service` now (the same comparison
 /// `policy::admits` makes), for a field one service alone may read.
 pub fn runs(sender: u32, service: &[u8]) -> bool {
     let me = group_of(sender).filter(|g| *g != 0).unwrap_or(sender);

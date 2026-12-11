@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every call into `process::caps`'s mutators, which take its MUTATE lock
+//! Every call into `process::caps` mutators, which take its MUTATE lock
 //! and, under it, the process table, the paging manager and token locks.
 //! Each site below was read for what it holds when it calls; none holds the
 //! process table, the paging manager or a token lock. A new call site fails

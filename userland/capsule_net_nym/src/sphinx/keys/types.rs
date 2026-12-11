@@ -16,7 +16,7 @@
 
 use super::super::constants::EXPANDED_SHARED_SECRET_LENGTH;
 
-/// One hop's key material, before it is cut into pieces.
+/// The key material of one hop, before it is cut into pieces.
 pub struct ExpandedSharedSecret(pub(super) [u8; EXPANDED_SHARED_SECRET_LENGTH]);
 
 impl Drop for ExpandedSharedSecret {

@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The riscv64 boot path, read from the kernel's source: what it keeps out of
+//! The riscv64 boot path, read from the source of the kernel: what it keeps out of
 //! the allocator, and how it maps the image.
 
 use crate::source::{code, order};

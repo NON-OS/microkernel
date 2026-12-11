@@ -26,7 +26,7 @@ use crate::install::state::{Outcome, Screen, State};
 
 pub fn finish(state: &mut State, error: Option<String>) {
     let Some(job) = state.job.take() else { return };
-    /* The session's own count, not the screen's copy of it: the screen's
+    /* The count of the session, not the screen copy of it: the screen
      * is a tick behind, and was zero for a write that failed on its first. */
     let written = match &job.phase {
         Phase::Writing(s) => s.done_bytes(),
@@ -42,7 +42,7 @@ pub fn finish(state: &mut State, error: Option<String>) {
     };
     state.screen = match error {
         Some(_) => Screen::Failed,
-        /* An update keeps the machine's TPM as the first install left it. */
+        /* An update keeps the TPM of the machine as the first install left it. */
         None if !state.updating() && crate::install::tpm_owner::offered() => Screen::Owner,
         None => Screen::Done,
     };
@@ -59,7 +59,7 @@ pub fn finish(state: &mut State, error: Option<String>) {
     });
 }
 
-/// "write of 64 sectors at LBA 160256, in the ESP's data area".
+/// "write of 64 sectors at LBA 160256, in the ESP data area".
 fn attempt_text(a: Attempt, layout: &Layout) -> String {
     match a {
         Attempt::Write { lba, sectors } => {

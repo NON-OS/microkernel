@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The paging manager's lock: taken in the order it was asked for, so a CPU
+ * The paging manager lock: taken in the order it was asked for, so a CPU
  * that lets go and takes again in a loop cannot keep another out
- * (regression-30a4b58c4-paging-lock). The kernel's own two files.
+ * (regression-paging-lock). The two files of the kernel.
  */
 
 #[cfg(test)]
@@ -29,9 +29,9 @@ pub mod ticket;
 #[path = "../../../../src/smp/ticket_guard.rs"]
 pub mod ticket_guard;
 
-/// The kernel's take (smp/responsive_lock.rs) less the shootdown service:
+/// The kernel take (smp/responsive_lock.rs) less the shootdown service:
 /// draw a number, then wait for it. A host thread is not pinned to a CPU,
-/// so the wait yields: a number's owner descheduled would stall the rest.
+/// so the wait yields: the owner of a number descheduled would stall the rest.
 #[cfg(test)]
 fn take<T>(lock: &ticket::TicketMutex<T>) -> ticket::TicketGuard<'_, T> {
     wait(lock, lock.draw())

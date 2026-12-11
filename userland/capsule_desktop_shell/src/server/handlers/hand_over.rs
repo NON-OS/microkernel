@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Hand a path to an app, or a command line to the Terminal: leave it under
-//! the app's name for its next OP_TAKE_OPEN_ARG, and bring up the window that
+//! the app name for its next OP_TAKE_OPEN_ARG, and bring up the window that
 //! will take it.
 //!
-//! A running app's window asks for a path on its ticks (the editor and Files
+//! The window of a running app asks for a path on its ticks (the editor and Files
 //! every tick, Music, Video and the image viewer about once a second, the
 //! Terminal twice a second), so it takes it within a second. Launching another
 //! instance on top of it used to open an empty window while the window
@@ -47,7 +47,7 @@ pub fn hand_over(ctx: &mut Context, index: usize, path: String) -> LaunchOutcome
     outcome
 }
 
-/// Leave `line` (state::open_arg's `run:` or `type:` form) for the Terminal.
+/// Leave `line` (state::open_arg `run:` or `type:` form) for the Terminal.
 /// A newer tile click replaces an older command not yet taken.
 pub fn hand_command(ctx: &mut Context, line: String) -> LaunchOutcome {
     let Some(index) = LAUNCHER_APPS.iter().position(|a| a.service == TERMINAL) else {

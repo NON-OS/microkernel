@@ -1,4 +1,4 @@
-# A guest family's network, granted without Network
+# A guest family network, granted without Network
 
 The kernel reports facts, and a userland service decides. This replaces
 the respawn into a network role
@@ -7,7 +7,7 @@ personality held Network.
 
 ## What was wrong with the respawn
 
-A run whose program's policy grants NET_ANON started in a role without
+A run the policy grants of whose program NET_ANON started in a role without
 Network, proved and bound its program, asked the kernel by `MkLinuxRunNet`,
 exited with `LINUX_ASK_NET`, and was started again in a role holding Network,
 where it read, proved and bound its program again.
@@ -19,8 +19,8 @@ where it read, proved and bound its program again.
 - **Isolation.** The second role held Network for the whole run. An 82K-line
   capsule that answers hostile guests' system calls could then reach
   `net.tcp`, `net.ip`, `net.udp`, `net.dns` and every other direct service:
-  the rule that a guest's streams leave only over Nym or Tor was the
-  personality's to keep, and nothing below it kept it.
+  the rule that the streams of a guest leave only over Nym or Tor was the
+  personality to keep, and nothing below it kept it.
 
 ## The design
 
@@ -37,7 +37,7 @@ where it read, proved and bound its program again.
 1. **`MkFamilyFact(pid, what, ptr, len)`**, tag `MFAF`, one new call.
    - `what = 1`: is the 32-byte digest at `ptr` among the measurements the
      kernel recorded for the live guest family `pid` supervises, under one of
-     the kinds in `len`? 1 or 0. The list is the seal's own
+     the kinds in `len`? 1 or 0. The list is the seal
      (`src/process/foreign/seal/family_rows.rs`), filled only by
      `MkLocalVerify` and `MkCapsuleVerify` acceptances, and beside each entry
      the kernel keeps which of the two accepted it (`seal/kind.rs`: LOCAL 1,
@@ -47,16 +47,16 @@ where it read, proved and bound its program again.
    - `what = 2`: the generation of the live guest family `pid` supervises,
      or 0 for none. Each family the kernel reserves is numbered from 1 and
      no number is given twice (`seal/generation.rs`, set in `seal/open.rs`
-     `reserve`). It is not the seal's salt or trace start, which never leave
+     `reserve`). It is not the seal salt or trace start, which never leave
      the kernel, and not the seal number, which a live family does not have.
-   - `what = 3`: `pid`'s argv as the kernel set it at spawn, NUL-separated,
+   - `what = 3`: `pid` argv as the kernel set it at spawn, NUL-separated,
      copied to `ptr` up to `len`; its length. Only the spawn path writes a
-     process's argv (`capsule_spawn` admit, the terminal slots' admit, both
+     the argv of the process (`capsule_spawn` admit, the terminal slots' admit, both
      before its first instruction); no system call does, so neither the
      personality nor a guest can change it.
    - Callers: only the processes registered for `net.anon` and
      `net.socks5`, and they also need Network (EPERM otherwise). `pid`
-     must hold ForeignExec (ESRCH otherwise), so no other capsule's argv is
+     must hold ForeignExec (ESRCH otherwise), so the argv of no other capsule is
      ever read through it.
    - The kernel parses nothing: no policy, no box, no Linux format. It
      answers about bytes it already holds.
@@ -66,21 +66,21 @@ where it read, proved and bound its program again.
    send to `net.anon` and `net.socks5` without Network, and to no other
    network service. `net.tcp`, `net.ip`, `net.udp`, `net.dns`,
    `net.dhcp.client`, `net.core`, `net.l2`, `net.sockets` and `net.nym`
-   stay closed to it. So Nym/Tor-only is the kernel's rule, not the
-   personality's. The rule is one function, `caps_admit`, applied by every
+   stay closed to it. So Nym/Tor-only is the rule of the kernel, not the
+   those of personality. The rule is one function, `caps_admit`, applied by every
    capability check a send passes, each through its rule in
-   `registry/send_rule.rs`: the endpoint's own (`send_caps.rs`), the gate of
+   `registry/send_rule.rs`: the endpoint (`send_caps.rs`), the gate of
    every endpoint the receiving process serves (`peers_inbox.rs`), which a
-   send by name and a send by pid both take, and the route's last check
+   send by name and a send by pid both take, and the last check of the route
    before the message is queued (`ipc/kernel_ipc.rs`), which says a refusal
    on serial as `[ROUTE-DENY]` with the pid, the target, what it needs and
-   what it holds. Each front's process serves its front name and its reply
+   what it holds. The process of each front serves its front name and its reply
    inbox, which needs IPC alone; any other endpoint it served would still
    need its own capabilities.
 
 The sender pid every IPC frame carries is stamped by the kernel. A guest
-holds no capability and sends nothing, so a frame's sender is the
-supervisor itself: the supervisor's pid is the family's key, and no further
+holds no capability and sends nothing, so the sender of a frame is the
+supervisor itself: the pid of the supervisor is the key of the family, and no further
 pid-to-family lookup is needed.
 
 ### Userland: the decision
@@ -92,28 +92,28 @@ capability object to hand over IPC (capabilities are ambient bits), so a
 grant service would still have to be asked by each front on each stream,
 and it would be one more capsule to sign and enroll, holding the same check.
 
-A **grant** is a row in a front's own table: the supervisor's pid, the
+A **grant** is a row in the table of a front: the pid of the supervisor, the
 generation of the family it was made for, and what it was granted on.
 Nothing is handed to the personality; the front admits or refuses each
-request by its row, and asks the kernel the family's generation on every
+request by its row, and asks the kernel the generation of the family on every
 request: a family sealed and the next begun under the same pid, or a pid
-reused, is never served on an earlier family's row. A grant is asked for
-once a front, at the family's first stream through it, and decided with the
+reused, is never served on the row of an earlier family. A grant is asked for
+once a front, at the first stream of the family through it, and decided with the
 generation read before and after its facts (`decide.rs`).
 
-- **By policy** (`GRANT_POLICY`, body: the policy's bytes). Granted when
+- **By policy** (`GRANT_POLICY`, body: the policy bytes). Granted when
   - the bytes decode as a Linux app policy (`nonos_linux_policy`, exact
     length, its own format checks);
   - its mask has NET_ANON;
-  - the kernel says the family's measurements hold, under a local trailer
-    (kind LOCAL), the policy's vouched hash, BLAKE3 of `NONOS.linux.policy.v1` then the policy bytes (its
+  - the kernel says the measurements of the family hold, under a local trailer
+    (kind LOCAL), the vouched hash of the policy, BLAKE3 of `NONOS.linux.policy.v1` then the policy bytes (its
     `policy_hash`, `nonos_linux_policy::vouch`): the personality had the
-    kernel verify the policy's local trailer over exactly those bytes inside
+    kernel verify the local trailer of the policy over exactly those bytes inside
     the family (`app/bind.rs`, after the guest exists), and the kernel records
     only what it accepted. This is the trailer check, done by the kernel once
     and read back here, so the fronts need no `MkLocalVerify` (which stays
-    ForeignExec's);
-  - and the kernel says they hold the policy's `program_blake3` under
+    those of ForeignExec);
+  - and the kernel says they hold the policy `program_blake3` under
     either kind: the program it names was proved in this family.
   - Each is the BLAKE3 of the bytes verified: `MkLocalVerify` hashes the image
     (`src/syscall/microkernel/local_image/digest.rs`, `in_chunks`) and records
@@ -125,24 +125,24 @@ generation read before and after its facts (`decide.rs`).
     `the_context_begins_with_the_digest_unchanged`.
   - A policy grant reaches any destination over the anonymity network, as
     the policy does.
-- **By box** (`GRANT_BOX`, no body). Granted when the supervisor's argv,
+- **By box** (`GRANT_BOX`, no body). Granted when the argv of the supervisor,
   read from the kernel, is a Terminal run whose `--box` names `net:`
   destinations (the rule that was `src/userspace/tool_capsules/net_box.rs`,
   moved out of ring 0 into the crate). The person typed that box; the
   Terminal could not have spawned a run with that argv otherwise. The grant
-  carries the box's destinations, parsed by the personality's own parser
+  carries the destinations of the box, parsed by the parser of the personality
   (`boxed/dests.rs`, mounted) into the canonical list
   `nonos_linux_policy::dests` matches, and the front opens a stream only to
   one of them: net.anon checks each `OP_OPEN_STREAM`, net.socks5 each CONNECT
   before its tunnel is opened. So a compromised personality on a box grant
-  reaches the box's destinations and nothing else. The argv is read only to
+  reaches the box destinations and nothing else. The argv is read only to
   find the box and is never logged or kept by a front.
 - **What a front says.** Each decision leaves one serial line,
   `[SOCKS5] grant <code>` or `[ANON] grant <code>`: 0 for granted, else the
-  refusal's number (`refusal.rs`). Nothing the decision read is logged.
+  the number of the refusal (`refusal.rs`). Nothing the decision read is logged.
 - **Admission.** A sender holding Network is served as before. Any other
-  sender is served only with a row whose generation is its live family's,
-  and on net.anon only the four ops a guest's streams take (open, send,
+  sender is served only with a row whose generation is that of its live family,
+  and on net.anon only the four ops the streams of a guest take (open, send,
   receive, close). A row dies with its family; the fronts' reaping drops
   rows whose family has ended.
 
@@ -153,15 +153,15 @@ generation read before and after its facts (`decide.rs`).
   one remaining Network holder in capsule_linux; a later step can give it
   the same grant shape.
 - `MkLinuxRunNet`, the ticket, `app.linux.run.net`, `app.linux.term.net`,
-  `tool.linux.net`, `LINUX_ASK_NET`, the Terminal's ask-again and
+  `tool.linux.net`, `LINUX_ASK_NET`, the Terminal ask-again and
   `run_net::early` all go. The start proves the program and binds its
   policy after the family exists (`start_guest/prove.rs`), so both
   measurements are in the family before its first stream.
-- At a family's first stream through a front, the personality asks that
-  front for a grant: by policy when the bound program's own policy has
-  NET_ANON, by box when the run's box names destinations. A refused grant
+- At the first stream of a family through a front, the personality asks that
+  front for a grant: by policy when the policy of the bound program has
+  NET_ANON, by box when the box names destinations of the run. A refused grant
   makes the connect `ENETUNREACH`, said as today.
-- Destination lists stay the personality's to enforce, as they are today:
+- Destination lists stay the personality to enforce, as they are today:
   the fronts grant the anonymity network, never a destination.
 
 ## The alternative: the kernel decides
@@ -173,7 +173,7 @@ keep the grant itself. Design (b) is the one above.
 |---|---|---|
 | Ring 0 added | policy decoding, a grant table, a new grant call, the box rule kept in ring 0 | one fact call (three answers), one registry exception; the box rule leaves ring 0 |
 | Trusted for | the kernel for Linux formats | the kernel for the measured set and argv it already keeps; the fronts for the grant check, beside the streams they already carry |
-| A policy format bug | a ring-0 parser fault | refuses or admits one family's anonymity streams; never a direct socket |
+| A policy format bug | a ring-0 parser fault | refuses or admits the anonymity streams of one family; never a direct socket |
 | Nym/Tor only | registry rule plus kernel grant | the same registry rule; the fronts carry only anonymity streams |
 | Failure if a front is compromised | no change | it could admit any personality to its own network; it holds Network already, so it could relay for one anyway |
 
@@ -187,8 +187,8 @@ fronts trusted only for what they already carry.
   services.
 - **net.anon, net.socks5:** grant only on the checks above; carry only
   anonymity streams (unchanged).
-- **The personality:** prove before run; the box's and policy's destination
-  lists; no guest reaching another's memory. It is no longer trusted to keep
+- **The personality:** prove before run; the box and policy destination
+  lists; no guest reaching the memory of another. It is no longer trusted to keep
   a guest off the direct network: it cannot reach it.
 
 ## Open questions
@@ -200,10 +200,10 @@ fronts trusted only for what they already carry.
   looks only for that hash. The machine mints nothing plain that begins with
   `NONOS.linux.` (`install/record/vouch.rs` `mint`; only `sign_beside_in`
   signs under a domain), and the personality proves no program, local or
-  publisher's, that begins with it (`attest_local.rs`,
+  those of publisher, that begins with it (`attest_local.rs`,
   `attest_publisher.rs`). So no downloaded file, index or program the
   machine vouched for, and no image a publisher attested and an honest
-  personality proved, is measured under the policy's hash. Held by
+  personality proved, is measured under the hash of the policy. Held by
   `linux_net_grant` `a_program_shaped_attested_blob_that_parses_as_a_policy_is_refused`,
   `capsule_linux_proofs` `policy_domain_tests` and four mutants in
   `verification/host_mutants/grant-net.json`.
@@ -221,5 +221,5 @@ fronts trusted only for what they already carry.
     its plain bytes, so it no longer verifies: its program runs refused
     until the package is installed again, which signs it under the domain.
 - A pid reused after its process ended, before the front reaps its row:
-  closed. The row's generation is checked on every request, and a new
-  process's family has a new generation.
+  closed. The generation of the row is checked on every request, and a new
+  the family of the process has a new generation.

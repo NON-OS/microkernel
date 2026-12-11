@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One call to the market service. The framing, and the checks on what
-//! comes back, are `nonos_market_proto`'s, shared with the Terminal's
+//! comes back, are `nonos_market_proto`, shared with the Terminal
 //! `market` command.
 
 use alloc::vec;
@@ -34,8 +34,8 @@ const RX_CAP: usize = 96 << 10;
 /// service that has stopped answering does not freeze a repaint.
 const TIMEOUT_MS: u64 = 1500;
 
-/// The reply's body after its status word, or why there is none. A reply
-/// that is not the market's, or answers another call, is never read.
+/// The body of the reply after its status word, or why there is none. A reply
+/// that is not that of the market, or answers another call, is never read.
 pub fn exchange(port: u32, op: u16, request_id: u32, body: &[u8]) -> Result<Vec<u8>, Failure> {
     if port == 0 {
         return Err(Failure::NoReply);

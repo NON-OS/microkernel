@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The index and value ports, through the broker's port I/O grant. The
+//! The index and value ports, through the port of the broker I/O grant. The
 //! kernel performs every in and out; a refused access reads as zero and a
 //! refused write is dropped, which the register checks above catch.
 

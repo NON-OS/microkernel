@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* mkdir and mkdirat, in the family's private directories. */
+/* mkdir and mkdirat, in the private directories of the family. */
 
 use super::super::super::at::resolve_at;
 use super::super::super::meta::look;

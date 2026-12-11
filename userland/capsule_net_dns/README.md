@@ -88,7 +88,7 @@ it names, or under zeros when it is too short. the two `net.admin` ops answer
 `E_PERM` to everyone. `exchange` sends from a random high port, resends every
 `RESEND_MS` (400 ms) and gives up with `E_TIMEOUT` after `DEADLINE_MS` (3 s),
 timed with `MkTimeMillis`. it reads a packet further only when it comes from the
-upstream address and port 53 and is a response with this query's id and
+upstream address and port 53 and is a response with the id of this query and
 question; anything else is ignored and the wait goes on, so a stray or forged
 packet cannot end the lookup. a server failure maps to `E_SERVFAIL`, a missing
 name to `E_NXDOMAIN`, a malformed name to `E_NAME_INVALID`. if the heap cannot
@@ -110,7 +110,7 @@ on its own endpoint, the 20-byte v1 envelope: `u32` magic (`0x4E444E53`), `u16`
 version (1), `u16` op, `u16` flags (errno on a response), `u16` reserved, `u32`
 request_id, `u32` payload_len, then the name in the request and the address in
 the reply. on the link it builds and parses standard DNS messages (`src/dns`)
-and carries them over `net.udp`'s socket envelope with `MkIpcCall`.
+and carries them over `net.udp` socket envelope with `MkIpcCall`.
 
 ## State ownership
 
@@ -165,4 +165,4 @@ IPC surface the capsule touches (`mk_ipc_recv_from`, `mk_ipc_reply`,
 `mk_ipc_call`, `mk_service_lookup`), alongside `mk_time_millis`, `mk_yield` and
 `mk_exit`, and the query id comes from `CryptoRandom`. `dns_proofs` and `net_proofs`
 check the behavior end to end. see
-[the network stack](../../docs/handbook/network/stack.md).
+[the network stack](../../docs/using/wifi-and-networking.md).

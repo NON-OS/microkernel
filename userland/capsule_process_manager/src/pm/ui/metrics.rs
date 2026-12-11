@@ -16,7 +16,7 @@
 
 // Every layout size the restyle uses, in logical pixels: `metrics()` and
 // `card_metrics()` read each once at the display scale. Nothing here is sized
-// below ttf::MIN_UI_PX (14), which clamps both draw and measure. The window's
+// below ttf::MIN_UI_PX (14), which clamps both draw and measure. The window
 // opening size stays logical, as the manifest declares it, and so do the row
 // height and column widths, which the shared table scales itself.
 
@@ -57,7 +57,7 @@ const INSP_BTN_BOTTOM: u32 = 40;
 const CHIP_H: u32 = 30;
 const CHIP_PAD_X: u32 = 11;
 const CHIP_GAP: u32 = 8;
-/// The shared table's row and header height, which its geometry scales.
+/// The shared table row and header height, which its geometry scales.
 pub const ROW_H: u32 = nonos_toolkit::design::size::TABLE_ROW_H;
 pub const COL_PID_W: u32 = 56;
 pub const COL_STATE_W: u32 = 84;
@@ -71,7 +71,7 @@ const CARD_VALUE_PX: f32 = 27.0;
 const BODY_PX: f32 = 17.0;
 const NUM_PX: f32 = 17.0;
 
-/// The window's frame sizes at the display scale in force, in drawing pixels.
+/// The frame sizes of the window at the display scale in force, in drawing pixels.
 pub struct Metrics {
     pub sidebar_w: u32,
     pub nav_top: u32,

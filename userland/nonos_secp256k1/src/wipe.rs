@@ -32,7 +32,7 @@ pub(crate) fn wipe(buf: &mut [u8]) {
         /*
          * SAFETY: ek@nonos.systems - a byte inside a slice this call owns
          * mutably, written through a raw pointer only to defeat the
-         * optimiser's dead-store elimination.
+         * optimiser dead-store elimination.
          */
         unsafe { core::ptr::write_volatile(byte, 0) };
     }

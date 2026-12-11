@@ -37,7 +37,7 @@ pub struct Reply {
 }
 
 /// Play the service behind every endpoint the capsule calls. The responder
-/// returns the whole reply frame; it is cut to the caller's buffer as the
+/// returns the whole reply frame; it is cut to the buffer of the caller as the
 /// kernel would.
 pub fn set_responder(f: impl FnMut(u64, &[u8]) -> Vec<u8> + Send + 'static) {
     *RESPONDER.lock().unwrap_or_else(|e| e.into_inner()) = Some(Box::new(f));
@@ -72,7 +72,7 @@ pub fn mk_ipc_call(
         }
     };
     let n = reply.len().min(cap);
-    // SAFETY: `resp` is the capsule's buffer of `cap` bytes and `n <= cap`.
+    // SAFETY: `resp` is the capsule buffer of `cap` bytes and `n <= cap`.
     unsafe { core::ptr::copy_nonoverlapping(reply.as_ptr(), resp, n) };
     n as i64
 }

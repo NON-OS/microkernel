@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Deployments the config does not have yet, for the typed-data proofs:
-//! the config's own names no marketplace contract, so without these no
+//! the config names no marketplace contract, so without these no
 //! address could be shown reaching a domain.
 
 use nonos_nox_config::{Chain, Deployed, Deployment};
@@ -24,7 +24,7 @@ const fn at(n: u8) -> Option<Deployed> {
 }
 
 /// Every contract at an address of its own, so one read from the wrong
-/// field shows as the wrong address. Settlement's is 0x07 x 20.
+/// field shows as the wrong address. Settlement is 0x07 x 20.
 pub static EVERY: Deployment = Deployment {
     nox_token: at(1),
     settlement: at(7),

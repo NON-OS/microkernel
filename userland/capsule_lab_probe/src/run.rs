@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The probe's run: the lab from its arguments, one raw socket, a SYN to
-//! each of a few ports on the lab's host (send.rs), then what came back
+//! The run of the probe: the lab from its arguments, one raw socket, a SYN to
+//! each of a few ports on the host of the lab (send.rs), then what came back
 //! (listen.rs).
 
 use alloc::format;
@@ -38,7 +38,7 @@ fn spawned_lab() -> Option<lab::Config> {
     lab::from_args(raw.get(..n)?)
 }
 
-/// The lab's host: its first network's address plus 2.
+/// The host of the lab: the address of its first network plus 2.
 fn host_of(net: Cidr) -> [u8; 4] {
     u32::from_be_bytes(net.addr).wrapping_add(2).to_be_bytes()
 }

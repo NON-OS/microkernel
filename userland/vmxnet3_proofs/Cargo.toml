@@ -5,7 +5,7 @@
 # `cargo test` runs the real driver source (included via #[path]) against a
 # model of the device: the revision registers, the commands, ACTIVATE_DEV
 # reading the shared area as vmxnet3_defs.h lays it out, and both queues with
-# their generation bits, every DMA confined to the driver's grants.
+# their generation bits, every DMA confined to the grants of the driver.
 [package]
 name = "vmxnet3_proofs"
 version = "0.3.0"

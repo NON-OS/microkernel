@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One read of the kernel's process table, which is what every proof this
+//! One read of the process table of the kernel, which is what every proof this
 //! capsule serves is now derived from.
 //!
 //! It used to answer `OP_PROOF_CAPSULE_LIST` from a table of seventeen names and

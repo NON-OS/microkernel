@@ -1,7 +1,7 @@
-//! `install nonos-image-<package>`: the list held to the market's pin, the
+//! `install nonos-image-<package>`: the list held to the pin of the market, the
 //! missing chunks fetched and kept, then each member read out of its
 //! chunks, held to its digest and placed. The listed package is placed
-//! under the install's own name, as a tool's content is (tools_install.rs),
+//! under the name of the install, as the content of a tool is (tools_install.rs),
 //! so the market binds its policy to it; the rest under their own names,
 //! as the packages an index install would have placed. Any refusal stops
 //! the install; what was fetched stays in the cache for the next one.
@@ -79,7 +79,7 @@ fn install_all(pkg: &str, pin: &[u8; 32]) -> Result<(), Why> {
             .ok_or_else(|| refused("a member could not be read"))?;
         let tar = timing::verifying(|| open::tar(member, stored))
             .ok_or_else(|| refused("a member is not its digest"))?;
-        // The member placed under the listing's name: the one carrying the
+        // The member placed under the name of the listing: the one carrying the
         // program a market policy names, or with no policy the listed one.
         let chosen = match want {
             Some(w) => !bound && carries_program(&tar, &w),
@@ -114,7 +114,7 @@ fn chosen() -> Option<(&'static str, u16, Route)> {
     Some((name, port, r))
 }
 
-/// The fast route's mirror, an address, named when the build was made.
+/// The mirror of the fast route, an address, named when the build was made.
 fn fast_mirror() -> Option<&'static str> {
     match cfg!(feature = "install-fast-route") {
         true => option_env!("NONOS_FAST_MIRROR"),

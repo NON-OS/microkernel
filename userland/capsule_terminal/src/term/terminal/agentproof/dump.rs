@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the headless run's screen showed, copied to the serial log a row at
+//! What the screen of the headless run showed, copied to the serial log a row at
 //! a time as `[AGENTPROOF-OUT] <row>`, history first, so a host reads the
-//! program's own output beside the box's line.
+//! the output of the program beside the line of the box.
 
 use nonos_libc::{mk_debug, mk_exit};
 

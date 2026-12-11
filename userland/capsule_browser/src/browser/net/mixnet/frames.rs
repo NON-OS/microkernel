@@ -33,11 +33,11 @@ pub const STREAM_CLOSED: u8 = 1;
 /// exchange asked was not the first of one: it was restarted under it, or
 /// ended and forgot it (capsule_socks5 server/run.rs, capsule_net_anon
 /// server/socks/front.rs). The marker alone. Told apart from a close, which
-/// is the far end's, so the reader is not told the site hung up.
+/// is that of the far end, so the reader is not told the site hung up.
 pub const STREAM_LOST: u8 = 2;
 
 /// The longest answer either proxy builds: a marker and 32 KiB of stream
-/// bytes (net.socks5's ANSWER_MAX, net.anon's OUT_MAX and its marker). The
+/// bytes (the ANSWER_MAX of net.socks5, net.anon OUT_MAX and its marker). The
 /// kernel cuts a reply to the buffer without a word, so one longer than
 /// this is refused rather than read with bytes missing from its middle.
 pub const ANSWER_MAX: usize = 1 + 32 * 1024;

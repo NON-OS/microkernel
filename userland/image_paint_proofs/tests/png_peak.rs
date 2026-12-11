@@ -16,8 +16,8 @@
 
 //! Heap bound of the PNG decoder, in its own test binary so the counting
 //! allocator sees this one decode and nothing else. The 2000x2000 RGBA file
-//! (4,000,000 pixels, the browser's raster ceiling) used to stage 12 bytes a
-//! pixel in a 48 MiB heap; beyond the caller's 4 B/px output it may now hold
+//! (4,000,000 pixels, the raster ceiling of the browser) used to stage 12 bytes a
+//! pixel in a 48 MiB heap; beyond the caller 4 B/px output it may now hold
 //! two scanlines, the 32 KiB inflate window and small tables.
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
@@ -48,7 +48,7 @@ fn a_4_megapixel_png_decodes_in_its_output_plus_under_128_kib() {
     let path = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/misc/png_rgba_2000x2000_diagram.png");
     let file = std::fs::read(path).expect("fixture");
     let mut out = vec![0u32; 2000 * 2000];
-    // A one-time per-thread allocator/std init (on linux, glibc's tcache/arena,
+    // A one-time per-thread allocator/std init (on linux, glibc tcache/arena,
     // ~144 B that never frees) is triggered by the first small allocation inside
     // decode -- `out` above is mmap'd, so it does not warm it. Run one throwaway
     // decode so `base` captures that init; the measured decode then nets to zero.

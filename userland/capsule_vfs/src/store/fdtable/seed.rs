@@ -27,7 +27,7 @@ impl Store {
     pub fn seed(&mut self) {
         let _ = self.mkdir("/docs", 0);
         /*
-         * Scratch space; std's env::temp_dir() on NONOS points here.
+         * Scratch space; std env::temp_dir() on NONOS points here.
          */
         let _ = self.mkdir("/tmp", 0);
         let _ = self.mkdir("/capsules", 0);
@@ -73,8 +73,8 @@ impl Store {
     #[cfg(not(feature = "seed-recon-lab"))]
     fn seed_recon_lab(&mut self) {}
 
-    /// The recon probe's development lab: the trust root, a scope that names
-    /// only the QEMU host's lab server (10.0.2.2), and the scope's signature
+    /// The development lab of the recon probe: the trust root, a scope that names
+    /// only the QEMU host lab server (10.0.2.2), and the scope signature
     /// by the lab key in the trust root.
     #[cfg(feature = "seed-recon-lab")]
     fn seed_recon_lab(&mut self) {

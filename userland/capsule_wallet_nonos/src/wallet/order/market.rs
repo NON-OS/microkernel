@@ -16,7 +16,7 @@
 
 /*
  * One call to market.index for a named purchase (B8, v1.4.36): the terms
- * are the market's; the store's names choose the listing, nothing else.
+ * are those of the market; the names of the store choose the listing, nothing else.
  */
 
 use alloc::vec;

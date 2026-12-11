@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! fetch's endpoint: one frame, one answer. Between frames, a transfer
+//! the endpoint of the fetch: one frame, one answer. Between frames, a transfer
 //! that is due is carried; a PUT left quiet for a minute is dropped.
 
 use alloc::vec;
@@ -26,7 +26,7 @@ use nonos_proof_abi::wire::{reply, Header, FRAME_MAX};
 use crate::callers::caller;
 use crate::desk::{answer, Desk};
 
-/// nonos.prove.fetch's service port.
+/// the service port of nonos.prove.fetch.
 const PORT: u64 = 5202;
 const QUIET_MS: i64 = 60_000;
 

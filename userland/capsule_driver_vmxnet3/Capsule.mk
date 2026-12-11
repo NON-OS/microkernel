@@ -1,5 +1,5 @@
-# vmxnet3: VMware's paravirtual NIC (15ad:07b0), in Workstation, Fusion and
-# ESXi, and QEMU's `vmxnet3`. PCI MMIO (BAR0 doorbells, BAR1 registers) +
+# vmxnet3: VMware paravirtual NIC (15ad:07b0), in Workstation, Fusion and
+# ESXi, and QEMU `vmxnet3`. PCI MMIO (BAR0 doorbells, BAR1 registers) +
 # DMA, polled, revision 1: one coherent control grant for the shared area,
 # the queue table and every ring, and a receive and a transmit pool. Raw
 # Ethernet frames only; network policy belongs to the stack capsules

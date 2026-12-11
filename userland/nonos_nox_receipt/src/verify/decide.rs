@@ -24,7 +24,7 @@ use crate::logs::{for_each_log, status_ok};
 /// `Transfer` of `token` to `payee` of at least `min_amount`, and report who
 /// paid and how much arrived.
 ///
-/// Neither address is this crate's to know. The payee comes from the signed
+/// Neither address is this crate to know. The payee comes from the signed
 /// listing and the token from `nonos_nox_config`, so a redeploy or a new
 /// publisher never means a new build of the verifier.
 pub fn verify_payment(

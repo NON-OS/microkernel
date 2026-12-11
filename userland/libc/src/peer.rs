@@ -31,7 +31,7 @@ pub const PEER_PROT_NONE: u64 = 1 << 2;
 /// Each page backed when first touched; a kernel without it backs at once.
 pub const PEER_PROT_LAZY: u64 = 1 << 3;
 
-/// Back a span of a guest's address space with fresh zeroed frames.
+/// Back a span of the address space of a guest with fresh zeroed frames.
 pub fn mk_peer_map(pid: u32, addr: u64, len: u64, prot: u64) -> i64 {
     call_raw(N_MK_PEER_MAP, [pid as u64, addr, len, prot, 0, 0])
 }
@@ -88,12 +88,12 @@ pub fn mk_peer_read_rows(
 }
 
 /// Pin the pages of a guest this process supervises that `desc` names, its
-/// `base_va` a guest address on a page boundary, as a surface the guest's
+/// `base_va` a guest address on a page boundary, as a surface the guest
 /// group owns, shared read-only with `reader`, the compositor, and, when
-/// not zero, `scanout`, a display driver. Returns the surface's handle, or
+/// not zero, `scanout`, a display driver. Returns the handle of the surface, or
 /// a negative errno: EINVAL for a shape or a page not mapped for the guest,
 /// EPERM for a reader that is neither, an executable page or a frame
-/// another surface or a device holds, ENOMEM when this process's guests
+/// another surface or a device holds, ENOMEM when this process guests
 /// hold 16 surfaces already (src/kernel_core/surface_registry/pin/pin_rule.rs).
 pub fn mk_peer_pin(pid: u32, desc: &SurfaceDescriptor, reader: u32, scanout: u32) -> i64 {
     let desc = desc as *const SurfaceDescriptor as u64;
@@ -107,7 +107,7 @@ pub fn mk_peer_unpin(pid: u32, handle: u64) -> i64 {
 }
 
 /// The sid MkSurfaceFenceWait names a pinned surface by: its slot, the
-/// handle's high word (src/kernel_core/surface_registry/handle.rs).
+/// the high word of handle (src/kernel_core/surface_registry/handle.rs).
 pub fn pin_sid(handle: u64) -> u64 {
     handle >> 32
 }

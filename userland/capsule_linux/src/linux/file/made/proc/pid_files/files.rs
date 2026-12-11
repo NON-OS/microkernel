@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The files in /proc/<pid>/ that are text, and a process's usage. */
+/* The files in /proc/<pid>/ that are text, and the usage of a process. */
 
 use alloc::vec::Vec;
 use nonos_libc::peer::mk_peer_read;
@@ -44,7 +44,7 @@ pub fn content(p: &Proc, tid: u32, file: &[u8]) -> Option<Vec<u8>> {
 }
 
 /*
- * The bytes of the process's own memory from `from` to `to`, where the
+ * The bytes of the memory of the process from `from` to `to`, where the
  * image put argv and the environment. Empty if the record has none.
  */
 fn memory(p: &Proc, from: u64, to: u64) -> Vec<u8> {
@@ -56,14 +56,14 @@ fn memory(p: &Proc, from: u64, to: u64) -> Vec<u8> {
     out
 }
 
-/* The whole process's measured use, or one thread's. */
+/* The whole process measured use, or those of one thread. */
 pub fn usage(p: &Proc, tid: u32) -> Usage {
     let all: Vec<u32> = match p.tids.iter().find(|(ns, _)| *ns == tid && tid != p.ns) {
         Some((_, k)) => alloc::vec![*k],
         None => cpu::threads_of(&[p]),
     };
     let mut u = cpu::usage(&all);
-    /* Threads share one address space: its resident size is the leader's. */
+    /* Threads share one address space: its resident size is that of the leader. */
     u.resident_kb = cpu::usage(&[p.kernel]).resident_kb;
     u
 }

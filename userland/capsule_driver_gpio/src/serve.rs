@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule's one loop: a request served when one arrives, then every
+//! The one loop of the capsule: a request served when one arrives, then every
 //! controller whose interrupt fired (or that has no bound interrupt) has
 //! its pending pins taken apart (`deliver`) and its line acknowledged.
 //! With every line bound the loop sleeps on the interrupts and only
@@ -32,7 +32,7 @@ use alloc::vec::Vec;
 use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms, recv_ready};
 
 const POLL_MS: u64 = 5;
-/// A request's look while interrupts are bound: the wait does the sleeping.
+/// The look of a request while interrupts are bound: the wait does the sleeping.
 const GLANCE_MS: u64 = 1;
 const OWN_INBOX: u64 = 0;
 

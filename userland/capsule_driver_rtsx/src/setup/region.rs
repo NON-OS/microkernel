@@ -16,7 +16,7 @@
 
 //! A DMA buffer below 4 GiB, mapped uncached so neither side needs a flush,
 //! as Linux takes it from dma_alloc_coherent with a 32-bit mask. It is
-//! never unmapped here: the claim's release drains it once bus mastering
+//! never unmapped here: the release of the claim drains it once bus mastering
 //! is off (claim.rs), and an unmap before that would free a frame the
 //! reader can still write.
 

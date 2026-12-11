@@ -43,7 +43,7 @@ pub mod meter_job;
 pub mod meter_rows;
 #[path = "../../capsule_wallet_nonos/src/wallet/meter/topup.rs"]
 pub mod meter_topup;
-/// The order's pure parts (order/mod.rs).
+/// The pure parts of the order (order/mod.rs).
 #[path = "order/mod.rs"]
 pub mod order;
 #[path = "../../capsule_wallet_nonos/src/wallet/publisher/mod.rs"]

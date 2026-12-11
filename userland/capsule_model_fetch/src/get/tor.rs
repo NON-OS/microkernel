@@ -17,7 +17,7 @@
 /*
  * Tor made ready for a download, or the refusal when it does
  * not come up in time (`tor_wait` decides). While it waits, the line at
- * the Terminal and the store's card say how far it has got.
+ * the Terminal and the card of the store say how far it has got.
  */
 
 use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, mk_uptime_ms};
@@ -34,7 +34,7 @@ use crate::status_wire::{Status, TOR, TOR_WAIT};
 const ASK_MS: u64 = 2_000;
 
 /*
- * Tor's route once net.anon has a circuit, for a tier of `total` bytes
+ * The route of Tor once net.anon has a circuit, for a tier of `total` bytes
  * of which `done` are on the volume.
  */
 pub fn ready(total: u64, done: u64) -> Result<Route, Refusal> {
@@ -82,7 +82,7 @@ fn ask(port: u32) -> (Option<Heard>, bool) {
     }
 }
 
-/* What the store's card is told while it waits. */
+/* What the card of the store is told while it waits. */
 fn publish(h: Option<Heard>, total: u64, done: u64) {
     let (try_n, tries) = h.map_or((0, 5), |h| (h.step, h.steps));
     serve::set(Status { stage: TOR_WAIT, route: TOR, total, done, rate: 0, try_n, tries });

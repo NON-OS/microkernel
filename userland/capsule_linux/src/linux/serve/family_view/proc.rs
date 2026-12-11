@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* One process as /proc shows it, under the family's numbers. */
+/* One process as /proc shows it, under the numbers of the family. */
 
 use alloc::vec::Vec;
 
@@ -25,7 +25,7 @@ use super::super::pid_ns::PidNs;
 use super::facts::{dispositions, image_of, parked};
 use super::lend::HOST_NS;
 
-/* One process as /proc shows it, under its numbers in the family's namespace. */
+/* One process as /proc shows it, under its numbers in the namespace of the family. */
 pub(super) fn proc_of(guests: &[Guest], ns: &mut PidNs, j: usize, asking: bool) -> Proc {
     let g = &guests[j];
     let parent = guests.iter().find(|p| p.children.contains(&g.pid)).map(|p| p.pid);

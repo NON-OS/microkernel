@@ -31,8 +31,8 @@ const BUF_LEN: usize = HDR_LEN + RECV_MAX;
  */
 const PENDING_POLL_MS: u64 = 2;
 /*
- * How long to wait while a doorbell is owed a retry (a client thread's
- * inbox was full, or net.core's ARM failed): long enough that a client
+ * How long to wait while a doorbell is owed a retry (a client thread
+ * inbox was full, or the ARM of the net.core failed): long enough that a client
  * that stopped reading does not keep this service spinning.
  */
 const RETRY_MS: u64 = 10;
@@ -56,7 +56,7 @@ pub fn run() -> ! {
         if n <= 0 || sender == 0 {
             continue;
         }
-        // net.core telling what rose under this service's sockets: no
+        // net.core telling what rose under the sockets of this service: no
         // reply is owed, and it is fanned out to the watching threads.
         if crate::watch::from_core(sender, &rx[..n as usize]) {
             continue;

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every 2048 tile's digits read on their tile at WCAG AA, 4.5:1 or more, in
-//! every theme the setting offers and in high contrast, measured by WCAG's
-//! own formula here rather than the toolkit's. The game-over line reads at
-//! 4.5:1 on its band of the ground too. The tiles take the theme's roles
+//! The digits of every 2048 tile read on their tile at WCAG AA, 4.5:1 or more, in
+//! every theme the setting offers and in high contrast, measured by WCAG
+//! own formula here rather than those of the toolkit. The game-over line reads at
+//! 4.5:1 on its band of the ground too. The tiles take the theme roles
 //! (`tile_color`, `tile_ink`), mounted whole so the proof calls them as drawn.
 
 #[path = "../../../capsule_game_2048/src/game/decimal.rs"]

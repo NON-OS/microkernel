@@ -22,7 +22,7 @@ driver.hda0 -- BAR0 MMIO, CORB/RIRB + BDL + PCM DMA --> HDA controller
 The capsule uses only Mk and broker calls:
 
 - `MkDeviceList` finds every PCI function of class 0x04, subclass 0x03, and
-  Intel's subclass 0x01 (Skylake and later with the DSP enabled), with an MMIO
+  Intel subclass 0x01 (Skylake and later with the DSP enabled), with an MMIO
   BAR0, chipset controllers before graphics ones; it also notes an AMD audio
   coprocessor (class 0x0480) and an Intel SST engine (Haswell and Broadwell
   ULT ADSP 8086:9c36 and 9cb6, Atom LPE 0f28, 22a8 and 119a), which is never
@@ -30,7 +30,7 @@ The capsule uses only Mk and broker calls:
 - `MkDeviceClaim` gives this process exclusive controller ownership,
   `MkPciConfigWrite` turns on memory decoding at the claim and bus mastering
   once the controller is reset, and `MkPciConfigRead` reads the command word
-  and Intel's TCSEL, DEVC and CGCTL for the boot log.
+  and Intel TCSEL, DEVC and CGCTL for the boot log.
 - `MkMmioMap` maps the BAR0 register window.
 - `MkIrqBind` binds the legacy line when firmware routed one, else one MSI-X
   vector, else the driver runs polled (`src/setup/irq.rs`,
@@ -59,7 +59,7 @@ It does not mix audio, route streams, parse codec widgets, or hold user audio.
 | `OP_PLAY_TONE` | refill the PCM ring with the test tone and restart the stream | status word |
 | `OP_WRITE_PCM` | queue up to 4096 bytes of PCM | status word, `E_AGAIN` (-11) when the queue is full |
 | `OP_STREAM_START` | silence the ring and start the stream fed from the queue | status word |
-| `OP_STREAM_STOP` | clear the stream's RUN bit and drop the queue | status word |
+| `OP_STREAM_STOP` | clear the RUN bit of the stream and drop the queue | status word |
 | `OP_OUTPUT_STATUS` | whether this machine plays, and if not, why | 12-byte output status |
 
 On a machine it cannot play on the driver holds no hardware and answers only
@@ -84,7 +84,7 @@ forbidden: filesystem, mixer policy, microphone policy, admin
 
 The driver plays what the audio server sends and records nothing. No input
 stream is opened, so no microphone samples are read. PCM lives in the 64 KiB
-queue in the capsule's heap and in the PCM ring, a DMA grant the broker zeroes
+queue in the heap of the capsule and in the PCM ring, a DMA grant the broker zeroes
 before it frees it. No samples or stream state are persisted, and no runtime
 state survives process exit.
 
@@ -96,16 +96,16 @@ controller in turn until one plays:
 1. Claim the controller with memory decoding on and bus mastering off, both
    read-modify-write (`src/setup/config.rs`), map BAR0, bind the interrupt,
    map the CORB and RIRB. An owner that died without its teardown (a panic,
-   a kill) left its engines armed at frames freed since, and the kernel's
+   a kill) left its engines armed at frames freed since, and the kernel
    release cleared only Bus Master, so it stays off until step 2 stops them.
-   The write is the broker's masked form, which names the bits it changes,
+   The write is the masked form of the broker, which names the bits it changes,
    so it clears a Bus Master left set; the plain form only ORs bits on. The
-   kernel's claim turns Bus Master off as well.
+   the claim of kernel turns Bus Master off as well.
 2. Stop every engine a previous owner left running and see each stopped (one
    that will not fails the attempt by name; its teardown resets the
    controller for the next, `src/controller/stop.rs`), then a full reset: CRST
    low and seen low, held 1 ms, high and seen high, 2 ms for the codecs, then
-   STATESTS (`src/controller/reset.rs`). Apollo Lake's DMA latency and the
+   STATESTS (`src/controller/reset.rs`). Apollo Lake DMA latency and the
    multi-link clock of Skylake-family parts are set as Linux sets them
    (`src/controller/intel.rs`).
 3. Turn bus mastering on (read-modify-write), then start the rings at the
@@ -115,7 +115,7 @@ controller in turn until one plays:
    audio function group (widgets, pin configurations, connection lists in
    short and long form with ranges, amp capabilities) and plan its outputs:
    every speaker, headphone and line out pin with a path to a DAC that plays
-   48 kHz 16-bit (`src/controller/codec/`), each pin's search held to a
+   48 kHz 16-bit (`src/controller/codec/`), the search of each pin held to a
    budget of 2048 connections followed and never through an input amp past
    the sixteenth, which the amp verb cannot name (`search.rs`, `hop.rs`). A
    codec whose graph spends the budget with nothing routed is skipped by name
@@ -130,10 +130,10 @@ controller in turn until one plays:
    usable output. The claims are given back and the driver serves only
    `OP_OUTPUT_STATUS` (`src/server/runner/status.rs`).
 6. Otherwise map the BDL and the PCM ring, fill the ring with a test tone,
-   power the codec to D0 and wait for it, apply Realtek's EAPD coefficient and
-   `alc256_init` where Linux does, select each path's inputs, unmute each amp
+   power the codec to D0 and wait for it, apply the EAPD coefficient of Realtek and
+   `alc256_init` where Linux does, select the inputs of each path, unmute each amp
    at its 0 dB step, enable the pins (speakers off while headphones are in),
-   raise EAPD, drive an HP machine's codec GPIOs high, and join each DAC to
+   raise EAPD, drive the codec GPIOs of an HP machine high, and join each DAC to
    the stream (`src/controller/codec/program.rs`).
 7. Point the DMA position buffer at the BDL page on Intel, reset the first
    output stream descriptor with the full handshake and start it on four
@@ -153,7 +153,7 @@ with silence (`src/server/runner/refill.rs`).
 
 Teardown is the handles' Drop (`src/handles/`), and every way out of an
 attempt after BAR0 is mapped goes through it, the silent verdict included,
-in this order: every stream engine's RUN cleared and seen clear, then the
+in this order: the RUN of every stream engine cleared and seen clear, then the
 CORB and RIRB engines' (`src/controller/stop.rs`), then DPLBASE cleared, the
 controller put in reset with CRST seen low (`src/controller/quiesce.rs`), a
 PCI Command write with Bus Master Enable clear, the interrupt unbound and
@@ -163,7 +163,7 @@ will not stop is logged by name and the teardown goes on.
 
 The release is the real guard: the broker clears bus mastering itself and
 reads it back before it drains the DMA grants (rings, BDL, PCM ring), so no
-frame is freed under an engine still writing it. The driver's own Bus Master
+frame is freed under an engine still writing it. The Bus Master of the driver
 write is defence in depth, by the masked form of the command write so that
 it clears the bit: the plain form ORs a write that names only writable bits
 into the register.
@@ -173,7 +173,7 @@ into the register.
 Broker setup failure aborts the attempt and rolls back what it took. A
 controller that does not leave reset, reads all ones, reports VMAJ or GCAP
 zero, has no output stream, has DMA above 4 GiB without 64-bit addressing,
-or whose codec does not reach D0 fails setup; a graphics card's controller
+or whose codec does not reach D0 fails setup; a graphics card controller
 that fails is passed over. Every wait is bounded in milliseconds of uptime
 (`src/controller/wait.rs`), each verb by 100 ms, and every wait spins
 only while the millisecond clock reads under two (at least one whole
@@ -182,7 +182,7 @@ that stopped answering holds no core.
 
 A machine with audio hardware this driver cannot play on is not a failure:
 the driver names it (`OP_OUTPUT_STATUS`) and the audio server, the player
-and Settings show the reason, for example "This laptop's audio needs Intel's
+and Settings show the reason, for example "the audio of this laptop needs Intel
 DSP firmware (SOF), which NONOS does not support".
 
 With no HD Audio controller in the device list the capsule logs one line and
@@ -265,10 +265,10 @@ server. Capture and hardware volume are a planned unit of their own (below).
 Not in this driver, and no capture code is written until two things exist
 that do not yet: a consent gate (`audio.server` and Settings mint a token
 for one capture stream, and the driver refuses an input stream without it)
-and an indicator the user can see while a microphone is open (the codec's
-mic-mute LED and the compositor's). The unit adds an input stream op behind
+and an indicator the user can see while a microphone is open (the codec
+mic-mute LED and those of the compositor). The unit adds an input stream op behind
 that token, opens the ADC path only for its life and closes it on stop, and
-adds volume and mute ops mapped onto each amp's steps. Until then the
+adds volume and mute ops mapped onto the steps of each amp. Until then the
 microphone cannot be opened at all, which is what keeps it private.
 
 ## Release evidence
@@ -290,7 +290,7 @@ proof.
 
 What only a boot on real silicon can confirm. The host proofs cover the parsers, the bring-up sequence against a model, and the bounded retry; these do not.
 
-- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule's own `no controller present, not started` line needs the Debug capability, which only a `capsule-serial-debug` build grants, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
+- On a machine without the device: the broker log shows no claim for it and the capsule exits at once with `EXIT_ABSENT` (2); the capsule `no controller present, not started` line needs the Debug capability, which only a `capsule-serial-debug` build grants, so the kernel prints `[EXIT] <service> status 2: no device present, not started` for it (`src/process/exit/end_note.rs`).
 - With the device present but failing (disabled in firmware, or a forced setup error): at most seven claim and release rounds in the broker log over about six seconds, then one `device present, bring-up failed` line naming the last cause (with the Debug capability), and exit `EXIT_GAVE_UP` (6), which the kernel names as `[EXIT] <service> status 6: device present, bring-up failed and was given up`. The capsule holds no core while it waits.
 - The controller leaves reset; the `[HDA] codecs mask=` line names every codec, and the `[HDA] path` lines name the speaker (0x14 on the HP 15s ALC236) and headphone (0x21) pins.
 - The speakers play; plugging headphones in moves the sound to them (`[HDA] headphones in, speakers off`).
@@ -301,12 +301,12 @@ What only a boot on real silicon can confirm. The host proofs cover the parsers,
 
 ## Explicit non-goals today
 
-No capture stream, mixer, volume policy beyond each amp's 0 dB step, HDMI
+No capture stream, mixer, volume policy beyond the 0 dB step of each amp, HDMI
 or DisplayPort output, Intel SOF or AMD ACP DSP audio, per-board Realtek
 fixups beyond the HP GPIO case, more than one output stream, or persistent
 audio state is implemented here. The PCI configuration writes Linux makes on
 Intel (TCSEL, DEVC no-snoop, CGCTL clock gating around the reset) and AMD
-(snoop at 0x42) need the broker's PCI write allowlist widened; until then
+(snoop at 0x42) need the PCI write allowlist of the broker widened; until then
 the driver reads and logs them and flushes its DMA buffers from the cache.
 
 ## Verification
@@ -316,5 +316,5 @@ the driver reads and logs them and flushes its DMA buffers from the cache.
 - Static gate: `bash nonos-ci/run-static-checks.sh`
 - Documentation check: the static gate requires this README and its authority,
   privacy, current surface, non-goal, and verification sections.
-- Handbook: [drivers](../../docs/handbook/drivers.md),
-  [audio and media](../../docs/handbook/audio-and-media.md).
+- Handbook: [drivers](../../docs/drivers/README.md),
+  [audio and media](../../docs/using/audio.md).

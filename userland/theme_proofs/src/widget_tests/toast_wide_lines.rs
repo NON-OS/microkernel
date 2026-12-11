@@ -27,7 +27,7 @@ use super::serial::{serial, SCALES};
 use super::toast::OVER;
 use super::toast_lines::Runs;
 
-/// A notice as long as the Browser's warning for a short name, which must be
+/// A notice as long as the warning of the Browser for a short name, which must be
 /// read whole across a page.
 pub(crate) const NOTICE: &str = "Reached by a short .anyone name from the list the Anyone \
     DNS services sign. A short name is weaker than the full address: the list decides where \

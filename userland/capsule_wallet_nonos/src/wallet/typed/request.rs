@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The keyring's OP_SIGN_TYPED_DATA (op 30, the plan), as the wallet asks it
+ * The OP_SIGN_TYPED_DATA of the keyring (op 30, the plan), as the wallet asks it
  * for entries 2 (PublisherBinding) and 3 (ReleaseAttest): pid u32 | key u32
  * | entry u16 | reserved u16 = 0 | chain_id u64 | n u8 | n words, LE. The
- * keyring's own table holds each entry's type string and domain, so the
- * wallet names neither. Op 30 is C's; it reaches this branch at the merge.
+ * the table of keyring holds each entry type string and domain, so the
+ * wallet names neither. Op 30 is that of C; it reaches this branch at the merge.
  */
 
 use alloc::vec::Vec;

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The family's sockets: one table this personality keeps for every process
+//! The sockets of the family: one table this personality keeps for every process
 //! it hosts, so a connection between two of them, or two threads of one,
 //! never leaves the capsule. A descriptor names an entry by index; the entry
 //! records which processes hold it, and is let go when none does.

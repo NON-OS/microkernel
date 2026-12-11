@@ -64,7 +64,7 @@ fn blocks_are_whole_pages() {
     assert_eq!([blocks(0), blocks(1), blocks(4096), blocks(4097)], [0, 8, 8, 16]);
 }
 
-/* Every file once reported inode 0, and musl's loader took two libraries for one file. */
+/* Every file once reported inode 0, and the loader of musl took two libraries for one file. */
 #[test]
 fn an_inode_is_never_zero_and_differs_by_path() {
     assert_ne!(inode(b"/lib/a.so"), inode(b"/lib/b.so"));

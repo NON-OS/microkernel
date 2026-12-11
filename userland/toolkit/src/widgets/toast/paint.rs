@@ -29,9 +29,9 @@ use crate::widgets::{draw, text, Surface};
 
 impl Toast<'_> {
     /// Paints the `shadow` under the panel, the opaque `raised` panel over
-    /// it with a `border` hairline, the bar in the tone's colour, the lines
+    /// it with a `border` hairline, the bar in the colour of the tone, the lines
     /// in `text`, then the action as its `Plain` `Button` draws it in the
-    /// toast's state. Disabled draws the bar and lines in `disabled`.
+    /// the state of toast. Disabled draws the bar and lines in `disabled`.
     pub fn draw(&self, fb: &mut impl Surface, at: Rect) {
         let (p, r, s) = (self.parts(at), roles(), scale());
         draw::round(fb, p.shadow, p.radius, r.shadow);
@@ -51,8 +51,8 @@ impl Toast<'_> {
     }
 
     /// Whether the point lies on the action button; false with no action.
-    /// `at` and the point use `draw`'s coordinates: content coordinates when
-    /// drawn through `Scrolled`, so pass the pointer's y plus the scroll.
+    /// `at` and the point use `draw` coordinates: content coordinates when
+    /// drawn through `Scrolled`, so pass the pointer y plus the scroll.
     pub fn hit(&self, at: Rect, x: i32, y: i32) -> bool {
         self.parts(at).action.is_some_and(|a| contains(a, x, y))
     }

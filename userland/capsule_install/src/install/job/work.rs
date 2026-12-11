@@ -55,7 +55,7 @@ impl Job {
     }
 
     /// Bytes per tick. Two MiB is sixty-four driver requests, which keeps a
-    /// frame under the compositor's period on the slowest path measured
+    /// frame under the period of the compositor on the slowest path measured
     /// (TCG under a hypervisor) while moving the shipped image in a few
     /// hundred steps.
     pub const BUDGET: usize = 2 << 20;

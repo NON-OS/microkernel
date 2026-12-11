@@ -1,4 +1,4 @@
-//! The message layer, against the shapes nym's own serializer produces.
+//! The message layer, against the shapes the serializer of nym produces.
 
 use crate::message::{
     pad_to_packets, parse, repliable_data, unpad, Fragment, SENDER_TAG_SIZE, TAG_DATA,

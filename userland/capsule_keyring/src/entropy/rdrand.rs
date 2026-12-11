@@ -17,7 +17,7 @@
 // RDRAND is an unprivileged instruction, so a ring-3 capsule may execute it
 // directly. It is the on-die NIST SP800-90 DRBG and stays available even when
 // the kernel entropy pool is momentarily unreachable (as under a hypervisor
-// that starves the entropy capsule), so it is the keyring's own hardware source
+// that starves the entropy capsule), so it is the hardware source of the keyring
 // of last resort for key material. Never a fallback to a clock or counter: a
 // draw either yields real hardware entropy or reports failure.
 

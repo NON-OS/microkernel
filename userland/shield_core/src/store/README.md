@@ -1,7 +1,7 @@
 # Note storage
 
 The append-only log of sealed rows that holds the notes of the wallet, and what an attacker with the
-file can learn or change. What is checked and what is not is in [20-security-status.md](../../../docs/20-security-status.md).
+file can learn or change. What is checked and what is not is in 20-security-status.md.
 
 ## What this owns
 

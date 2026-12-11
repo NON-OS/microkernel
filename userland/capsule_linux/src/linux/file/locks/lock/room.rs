@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * How many locks the family's table holds. Pure, so the host proofs hold
+ * How many locks the table of the family holds. Pure, so the host proofs hold
  * it.
  *
- * Every lock is a record in this capsule's memory, and a record lock is
+ * Every lock is a record in the memory of this capsule, and a record lock is
  * split, never merged: a guest locking every other byte of a file made one
  * record a call, each walked by every later call, with nothing to stop it
  * short of the heap. Linux answers ENOLCK when its lock table is full,
@@ -32,7 +32,7 @@ pub const MOST_LOCKS: usize = 4096;
 /*
  * Whether a change that leaves `after` locks where there were `before` is
  * taken: ENOLCK when it grows the table past MOST_LOCKS. One that does
- * not grow it, an unlock or a lock replacing its owner's own, always is.
+ * not grow it, an unlock or a lock replacing its owner, always is.
  */
 pub fn fits(before: usize, after: usize) -> Result<(), i64> {
     match after > MOST_LOCKS && after > before {

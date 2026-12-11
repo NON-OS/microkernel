@@ -58,16 +58,16 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
     // The right-click menu floats above everything else, dock included.
     super::desktop_menu::paint(ctx);
     super::menubar_menu::paint(ctx);
-    // The switcher's strip, over the menus it closed and under every prompt.
+    // The strip of the switcher, over the menus it closed and under every prompt.
     super::switch::paint_switcher(ctx);
-    // An app's prompt that is up draws next, over every other layer but the
-    // toasts and the system's own prompts.
+    // An app prompt that is up draws next, over every other layer but the
+    // toasts and the prompts of the system.
     super::prompts::paint(ctx, Prompt::is_app);
     super::toasts::paint_in_chrome(ctx);
-    // Over the toasts: the confirmation is the system's, their words are not.
+    // Over the toasts: the confirmation is that of the system, their words are not.
     super::prompts::paint(ctx, |p| p == Prompt::PowerOff);
     super::input_menu::paint_input_menu(ctx);
-    // Last of all: the system's prompt and the hidden screen cover everything above.
+    // Last of all: the system prompt and the hidden screen cover everything above.
     super::attention::paint(ctx);
     // The passphrase prompt over all of it.
     super::lock::paint_prompt(ctx);

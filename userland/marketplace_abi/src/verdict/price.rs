@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether an entry's PriceModel, which the store shows, agrees with its
+//! Whether the PriceModel of an entry, which the store shows, agrees with its
 //! Commerce block, which the meter charges. Commerce is
 //! authoritative; a listing whose shown price says otherwise is refused, so
 //! nobody is shown one price and charged another.

@@ -48,7 +48,7 @@ impl RxRing {
 
     /// Every ring cleared, then all but one ring 0 descriptor handed over,
     /// as Linux does: the one held back is where the next refill goes.
-    /// Returns ring 0's producer index.
+    /// Returns ring the producer index of 0.
     pub fn reset(&mut self) -> u32 {
         for i in 0..RX_RING as u16 {
             unsafe {

@@ -23,7 +23,7 @@ reported. The runner keeps its place in the store, so a boot lane resumes it rou
 `CAPSULE_REQUIRED_CAPS := 0x5D`, `CAPSULE_OPTIONAL_CAPS := 0x100`, `CAPSULE_CAPS_CEILING := 0x15D`:
 
 - `0x01` CoreExec, `0x10` Memory: run, and the heap.
-- `0x08` IPC, `0x40` FileSystem: the vfs service, for the file tests and the runner's place.
+- `0x08` IPC, `0x40` FileSystem: the vfs service, for the file tests and the place of the runner.
 - `0x04` Network: the socket tests, over net.sockets (MkIpc calls through the C library).
 - `0x100` Debug, optional: lets the result lines reach the serial console, where a boot lane
   reads them. Nothing fails without it.
@@ -37,18 +37,18 @@ its output on the Terminal and, with Debug, on serial.
 
 ## State and privacy
 
-The runner's place in the run is the only state it keeps, a small file in the store. The tests
+The place of the runner in the run is the only state it keeps, a small file in the store. The tests
 create and remove their own temporary files. It holds no device, graphics or key authority.
 
 ## Build and test
 
 - `make target/upstream-libc-test/bin/libc-test`, or the Nix build of the dev image.
 - On the host, `userland/nonos_musl/test/run-host.sh` runs a runner built against stock musl to
-  the end, resuming as the boot lane does: the baseline that tells a test's own failures from
-  the NONOS library's.
+  the end, resuming as the boot lane does: the baseline that tells the failures of a test from
+  those of the NONOS library.
 - On NONOS, `tools/nonos-drive --steps userland/nonos_musl/test/libc-test.steps`.
 
 ## Not done yet
 
-- A test that hangs on the process's main thread cannot be stopped by the runner: the kernel has
-  no group exit yet. The boot lane's Ctrl-C ends it and the next round resumes past it.
+- A test that hangs on the main thread of the process cannot be stopped by the runner: the kernel has
+  no group exit yet. The boot lane Ctrl-C ends it and the next round resumes past it.

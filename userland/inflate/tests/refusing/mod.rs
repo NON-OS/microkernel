@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An allocator that refuses any block above LIMIT, so a test can make the
-//! refusal on purpose. It is the whole binary's, as a global allocator is.
+//! refusal on purpose. It is that of the whole binary, as a global allocator is.
 
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicUsize, Ordering};

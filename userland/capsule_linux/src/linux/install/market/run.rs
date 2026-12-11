@@ -30,7 +30,7 @@ use super::bind::bind;
 use super::check::gate;
 
 /// `market` is None for a release with no guest_policy: only a shipped tier,
-/// whose box is the personality's own table's, installs without one.
+/// whose box is the personality table, installs without one.
 pub fn install_from(pkg: &str, pin: &[u8; 32], market: Option<&Market>) -> Result<(), Why> {
     let Some(policy) = gate(pkg, market).map_err(refused)? else {
         return install(pkg, pin, &[]);

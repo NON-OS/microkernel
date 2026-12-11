@@ -130,7 +130,7 @@ pub struct Term {
 
 pub fn prompt() -> Prompt {
     Prompt {
-        user: b"ek".to_vec(),
+        user: b"user".to_vec(),
         host: b"nonos".to_vec(),
         cwd: b"~/src".to_vec(),
         ..Prompt::default()

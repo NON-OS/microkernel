@@ -77,7 +77,7 @@ and the capsule cannot widen it.
 
 ## Privacy and persistence
 
-the table holds each socket's owner, kind, addresses and transport handle in
+the table holds each socket owner, kind, addresses and transport handle in
 memory. payloads pass through and are not kept beyond what a mixnet read holds
 for its caller. nothing is written to storage.
 
@@ -104,7 +104,7 @@ fails or eight seconds pass. it is long lived and holds the one endpoint open.
   does not answer is not Direct (`direct_chosen`,
   `src/server/handlers/connect/handle_host.rs`).
 - a client that ended without closing its sockets has them freed, releasing
-  their transports through the close handler's `release`.
+  their transports through the close handler `release`.
 - a malformed frame is answered rather than dropped.
 - `OP_LISTEN` is refused with `E_NO_TRANSPORT` unless the sender is the pid
   the service registry names as nsh.front (`listen_who.rs`) and the chosen
@@ -138,14 +138,14 @@ offset  size  field
 20      ...   payload
 ```
 
-each op's body follows the header: `OP_SOCKET` names family and kind,
+the body of each op follows the header: `OP_SOCKET` names family and kind,
 `OP_CONNECT` and `OP_CONNECT_HOST` carry the target, `OP_SEND` and `OP_RECV` the
-bytes. a mixnet socket's writes are framed into bodies of at most `MAX_BODY`
+bytes. the writes of a mixnet socket are framed into bodies of at most `MAX_BODY`
 bytes before they reach `net.nym`.
 
 ## State ownership
 
-the handle table (`src/sockets/table/`) holds each socket's owner pid, kind,
+the handle table (`src/sockets/table/`) holds the owner pid of each socket, kind,
 addresses and transport handle, keyed by pid and handle. it holds `TABLE_CAP`,
 256, sockets with at most `PER_PID_MAX`, 128, per client. the kernel owns no
 socket state; the transports own the connection and port state behind the
@@ -170,7 +170,7 @@ handles.
 
 ## Release evidence
 
-`userland/sockets_proofs` runs the table's per-client share, the take-out of
+`userland/sockets_proofs` runs the table per-client share, the take-out of
 ended clients' sockets, a random open, close and end run, and the reply a
 refused frame gets.
 

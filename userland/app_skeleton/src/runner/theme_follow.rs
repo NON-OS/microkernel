@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Following the theme chosen in the policy store: read at most once a second,
-//! and taken into this process's theme store when it changes.
+//! and taken into the theme store of this process when it changes.
 
 use core::sync::atomic::{AtomicI64, AtomicU32, Ordering};
 
@@ -33,7 +33,7 @@ const APPLIED_BIT: u32 = 1 << 31;
 /// When the store was last read; `i64::MIN` until the first check.
 static LAST_CHECK_MS: AtomicI64 = AtomicI64::new(i64::MIN);
 
-/// The policy store's port; 0 while it has not been looked up.
+/// The port of the policy store; 0 while it has not been looked up.
 static PORT: AtomicU32 = AtomicU32::new(0);
 
 /// The applied choice: index in bits 0-7, high contrast in bit 8, `APPLIED_BIT`.

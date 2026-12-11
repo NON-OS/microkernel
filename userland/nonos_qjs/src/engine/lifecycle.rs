@@ -55,8 +55,8 @@ impl Engine {
     ///
     /// # Safety
     ///
-    /// `host` is dereferenced by the host's callbacks on every DOM call the
-    /// page's code makes, so it must point at the host's tree and stay valid
+    /// `host` is dereferenced by the callbacks of the host on every DOM call the
+    /// page code makes, so it must point at the tree of the host and stay valid
     /// for as long as this engine runs code.
     pub unsafe fn install_dom(&self, host: *mut c_void) {
         unsafe { njs_install_dom(self.ctx, host) }
@@ -66,7 +66,7 @@ impl Engine {
 impl Drop for Engine {
     fn drop(&mut self) {
         unsafe {
-            // The bindings' listener table outlives the engine: this page's
+            // The bindings' listener table outlives the engine: this page
             // listeners leave it before the context they belong to goes.
             njs_dom_forget(self.ctx);
             njs_free_context(self.ctx);

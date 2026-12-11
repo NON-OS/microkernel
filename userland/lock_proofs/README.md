@@ -1,7 +1,7 @@
 # lock_proofs
 
-Host-runnable proofs for the lock screen's passphrase, on the real
-`userland/nonos_lock` source (which carries the kernel's Argon2 by path).
+Host-runnable proofs for the passphrase of the lock screen, on the real
+`userland/nonos_lock` source (which carries the Argon2 of the kernel by path).
 
 - The verifier: Argon2id at the shipped parameters matches the right
   passphrase only; a one-byte change, a prefix, an empty passphrase and the
@@ -17,7 +17,7 @@ Host-runnable proofs for the lock screen's passphrase, on the real
 - The keyring wire and the on-disk blob: every request reads back as built,
   a body of the wrong length is refused, and each status maps to its answer.
 
-The keyring's handlers over this crate are proved in `userland/wallet_proofs`
+The keyring handlers over this crate are proved in `userland/wallet_proofs`
 (`keyring_lock_tests.rs`).
 
 Run: `cargo +nightly-2026-01-16 test --release` in this directory.

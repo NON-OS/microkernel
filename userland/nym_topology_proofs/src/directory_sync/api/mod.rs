@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The capsule's API readers.
+//! The API readers of the capsule.
 
 #[path = "../../../../capsule_net_nym/src/directory_sync/api/base58.rs"]
 pub mod base58;

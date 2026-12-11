@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A release's bootloader and kernel trees, built the enroll tool's way, and
+//! A release bootloader and kernel trees, built the way of the enroll tool, and
 //! a device registry with decoys around this device.
 
 use nonos_attest_path::{digest_to_bytes, leaf, pad_leaf, Kind, Poseidon as GateHasher, Tree};
@@ -35,7 +35,7 @@ pub fn path_of(tree: &Tree, index: usize) -> Path {
     }
 }
 
-/// The root, the tree with `ctx` in slot 0, and that slot's context digest.
+/// The root, the tree with `ctx` in slot 0, and the context of that slot digest.
 pub fn tree(kind: Kind, ctx: &[u8]) -> ([Fp; RATE], Tree, [u8; 32]) {
     let h = GateHasher::new();
     let mut leaves: Vec<_> =
@@ -46,7 +46,7 @@ pub fn tree(kind: Kind, ctx: &[u8]) -> ([Fp; RATE], Tree, [u8; 32]) {
     (words_of(&digest_to_bytes(&t.root().expect("root"))), t, d)
 }
 
-/// The registry root and this device's path, `ours` at `at`.
+/// The registry root and the path of this device, `ours` at `at`.
 pub fn registry(ours: [Fp; RATE], at: usize) -> ([Fp; RATE], Path) {
     let h = Poseidon::new(5, [Fp::ZERO; RATE]);
     let mut level: Vec<_> =

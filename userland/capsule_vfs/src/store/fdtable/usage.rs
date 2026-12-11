@@ -22,7 +22,7 @@ impl Store {
     //
     // Known residual (NKA-2026-049): this walks every node, the guarded
     // trees included, as capacity must. So usage minus the visible dirstat of
-    // "/" gives the number and total size of the Linux personality's private
+    // "/" gives the number and total size of the Linux personality private
     // files to any FileSystem holder, though never their names or content.
     // Leaving them out here would make free space wrong for every capsule.
     // The structural fix is a separate store for the guarded trees, with a

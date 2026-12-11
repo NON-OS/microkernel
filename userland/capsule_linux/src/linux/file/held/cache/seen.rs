@@ -16,8 +16,8 @@
 
 /*
  * A copy written, cut or grown, as every shared map of the file in the
- * family sees it (shared_maps). Every write of a file's bytes ends here:
- * write, the p- and v- forms, sendfile, copy_file_range and fallocate's
+ * family sees it (shared_maps). Every write of the bytes of a file ends here:
+ * write, the p- and v- forms, sendfile, copy_file_range and fallocate
  * zeroes; and every change of its length: ftruncate, truncate and an
  * open with O_TRUNC.
  */

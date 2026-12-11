@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A desynchronized subsurface over a framed window, as pcmanfm's type-ahead
+//! A desynchronized subsurface over a framed window, as pcmanfm type-ahead
 //! box is: an 800x600 toplevel, a 176x42 child (stride 704) at (624, 563)
 //! set desync, committed with damage (4, 4, 168, 34). The window must still
 //! show every one of its own pixels where they were, row for row.
@@ -124,7 +124,7 @@ fn a_desync_subsurface_leaves_its_framed_parent_row_for_row() {
     c.bind("wl_shm", 1, 4);
     c.bind("wl_subcompositor", 1, 5);
     c.bind("xdg_wm_base", 2, 6);
-    // One pool: the parent's pixels, then the child's.
+    // One pool: the pixels of the parent, those of then the child.
     let (parent_len, child_len) = ((W * H * 4) as usize, (CW * 4 * CH) as usize);
     let size = parent_len + child_len;
     // SAFETY: a plain memfd of `size` bytes, mapped shared and written here.
@@ -175,10 +175,10 @@ fn a_desync_subsurface_leaves_its_framed_parent_row_for_row() {
     c.send(13, 2, &words(&[4, 4, 168, 34]), &[]);
     c.send(13, 6, &[], &[]);
     let (ow, oh, out) = pixels(&c.s.guest).expect("a window shown");
-    // Where the parent's first pixel landed is where the content starts.
+    // Where the first pixel of the parent landed is where the content starts.
     let at = out.iter().position(|&p| p == parent_px(0, 0)).expect("the window's pixels are shown");
-    // Before the fix the rows were copied at the client's stride into the
-    // wider frame: (0, 0) landed at the frame's corner and every row slid.
+    // Before the fix the rows were copied at the stride of the client into the
+    // wider frame: (0, 0) landed at the frame corner and every row slid.
     let (cx, cy) = ((at as u32) % ow, (at as u32) / ow);
     assert!(cx + W <= ow && cy + H <= oh, "the content fits in {ow}x{oh} at ({cx}, {cy})");
     let child = |x: u32, y: u32| (624..624 + CW).contains(&x) && (563..563 + CH).contains(&y);

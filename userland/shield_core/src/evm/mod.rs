@@ -1,4 +1,4 @@
-//! This wallet's own Ethereum account, the ordinary `0x` address beside the notes.
+//! The Ethereum account of this wallet, the ordinary `0x` address beside the notes.
 //!
 //! It derives from the same words on m/44'/60'/0'/0/0, so any Ethereum wallet
 //! restores it. The key stays in the core and is wiped when the session drops.

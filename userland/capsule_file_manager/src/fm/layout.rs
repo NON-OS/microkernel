@@ -43,15 +43,15 @@ const GRID_CELL_H: u32 = 112;
 const SECTION_GAP: u32 = 26;
 
 // Browse reserves a fixed right-hand strip for the info panel. The width is
-// stated once here and every Browse consumer -- the list, the grid's column
+// stated once here and every Browse consumer -- the list, the grid column
 // count, and the panel itself -- derives its own geometry from these three
 // functions, so the listing and the panel can never overlap.
 const INFO_W: u32 = 268;
 
-// The window shell's corner radius in logical pixels.
+// The corner radius of the window shell in logical pixels.
 const R_SHELL: u32 = 14;
 
-/// The window's frame at the display scale in force, in drawing pixels.
+/// The frame of the window at the display scale in force, in drawing pixels.
 pub struct Metrics {
     pub header_h: u32,
     pub footer_h: u32,
@@ -100,7 +100,7 @@ pub fn font(logical: f32) -> f32 {
     scale().font(logical)
 }
 
-/// The scale's hairline, in drawing pixels.
+/// The hairline of the scale, in drawing pixels.
 pub fn hair() -> u32 {
     scale().hair()
 }

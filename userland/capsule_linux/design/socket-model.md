@@ -35,7 +35,7 @@ never a list of what it may not.
   holds. Two guests never share a bound port.
 - `listen` on an unbound socket is `EINVAL`, as on Linux. It is not an implicit
   bind.
-- `accept4` returns a socket inheriting the listener's confinement. The accepted
+- `accept4` returns a socket inheriting the confinement of the listener. The accepted
   fd carries no authority the listener did not have.
 
 ## Out of scope, refused by name

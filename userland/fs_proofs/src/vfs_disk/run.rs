@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Driving the loader to its end as the seeder's idle slots do, and the
+//! Driving the loader to its end as the idle slots of the seeder do, and the
 //! turn proofs take at the status word, which is one per process.
 
 use std::sync::{Mutex, MutexGuard};
@@ -60,7 +60,7 @@ pub fn digests(files: &[(String, Vec<u8>)]) -> Vec<(String, usize, [u8; 16])> {
 /// `op` runs once on the disk as it stands, to count the sectors it puts
 /// down; then, from the same disk each time, once per count with the power
 /// failing after that many sectors, and once more uncut. `check` gets the
-/// cut and the next boot's load: its files as `digests` give them and the
+/// cut and the load of the next boot: its files as `digests` give them and the
 /// count of entries it left out as damaged.
 pub fn every_cut(op: &dyn Fn(), check: &dyn Fn(usize, Result<Loaded, BlkError>)) {
     let before = nonos_libc::disk::image();
@@ -87,10 +87,10 @@ pub fn status_turn() -> MutexGuard<'static, ()> {
 
 /// The codes the desktop shell calls a damaged or unreadable store, read from
 /// its own source (`capsule_desktop_shell/src/state/store_word.rs`), so a
-/// proof about which side of that line a code falls on is about the shell's
+/// proof about which side of that line a code falls on is about the shell
 /// line. The shell also says a line for no disk (1), a disk that did not
 /// answer (2) and one that refused reads (7); those are about the device, not
-/// the store's contents, so only the arms that name damage or a store that
+/// the store contents, so only the arms that name damage or a store that
 /// could not be read count here.
 pub fn shell_corrupt_codes() -> Vec<u32> {
     let src = include_str!("../../../capsule_desktop_shell/src/state/store_word.rs");

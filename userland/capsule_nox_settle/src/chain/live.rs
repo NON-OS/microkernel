@@ -36,7 +36,7 @@ pub struct Live {
 }
 
 impl Live {
-    /// The mark of `c` on `chain_id`: its chain's row, its slot in CONTRACTS.
+    /// The mark of `c` on `chain_id`: the row of its chain, its slot in CONTRACTS.
     pub(super) fn mark(&mut self, chain_id: u64, c: Contract) -> Result<&mut Mark, i32> {
         let [mainnet, sepolia] = &mut self.marks;
         let row = match chain_id {

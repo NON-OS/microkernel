@@ -5,10 +5,10 @@
 `capsule_ramfs` is the volatile in-memory file capsule. It provides a small
 file namespace to other capsules without putting filesystem policy back into
 the kernel and without touching persistent storage. In the kernel,
-`is_capsule_path` routes `/ram` and below to it, so a process's `/ram` files
-are opened through the kernel's own client (owner 0). Each file is sealed
-in memory under its own key. The handbook page is
-[Storage](../../docs/handbook/storage.md).
+`is_capsule_path` routes `/ram` and below to it, so a process `/ram` files
+are opened through the client of the kernel (owner 0). Each file is sealed
+in memory under its own key. The page is
+[Storage](../../docs/drivers/storage/README.md).
 
 ```text
 client capsule
@@ -25,8 +25,8 @@ ramfs -- in-memory store --> volatile file bytes
 The capsule is a normal IPC service:
 
 - `MkIpcRecv` receives requests on `service:4096:ramfs`.
-- `MkIpcSend` replies on the caller's reply path.
-- `CryptoRandom` draws each file's key and nonce; `CryptoEncrypt` and
+- `MkIpcSend` replies on the reply path of the caller.
+- `CryptoRandom` draws each file key and nonce; `CryptoEncrypt` and
   `CryptoDecrypt` seal and open its bytes with ChaCha20-Poly1305.
 - `MkPidAlive` finds handles of callers that ended.
 - `MkExit` is used for fatal startup failure.
@@ -101,10 +101,10 @@ table.
 - Bound memory growth and reject requests that exceed capacity.
 - Return explicit errors for invalid handles and malformed requests.
 - Hold one caller to `PER_OWNER` handles, half the table, so no caller can leave the kernel
-  unable to open any process's /ram file; past it an open answers `EMFILE`.
+  unable to open the /ram file of any process; past it an open answers `EMFILE`.
 - Close the handles of a caller that ended without closing them: looked for every two seconds
   while requests arrive, and before any request when the table is full (`src/handles.rs`,
-  `src/server/reap.rs`). The kernel's own handles (owner 0) are never taken.
+  `src/server/reap.rs`). The handles of the kernel (owner 0) are never taken.
 - Never add block-device persistence here.
 
 ## Release target

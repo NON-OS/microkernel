@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The person's chosen network, as connect by name and listen ask it.
+//! The chosen network of the person, as connect by name and listen ask it.
 
 use nonos_policy_proto::Field;
 

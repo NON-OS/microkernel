@@ -2,13 +2,13 @@
 
 ## Role
 
-`capsule_driver_vmbus` is the VMBus core: the guest's side of Hyper-V's
+`capsule_driver_vmbus` is the VMBus core: the guest side of Hyper-V
 device bus, which carries every synthetic device (network, SCSI, video,
-keyboard, mouse) and the integration services. It also runs on QEMU's
+keyboard, mouse) and the integration services. It also runs on QEMU
 `vmbus-bridge`. The core:
-- contacts the host through the kernel's SynIC calls;
+- contacts the host through the kernel SynIC calls;
 - agrees a VMBus version;
-- takes the host's channel offers;
+- takes the channel offers of the host;
 - keeps the bus: offers added later are kept, withdrawn ones released.
 
 It opens no channel. A storage or network channel is given a record of its
@@ -28,19 +28,19 @@ driver.vmbus0 --MkHvChannel(relid)--> kernel: a channel record for its driver
   device 0x5642. The kernel registers it once the Hyper-V SynIC is up
   (`src/hardware/broker/vmbus.rs`).
 - `MkDeviceClaim` on it; `MkDmaMap` of one coherent 12 KiB grant for the
-  contact's pages. The record has no PCI address, so the grant's device
+  the pages of the contact. The record has no PCI address, so the grant device
   address is the guest-physical one the host is told.
-- `MkHvPost`, `MkHvRecv` on the root. The kernel posts only the bus's
+- `MkHvPost`, `MkHvRecv` on the root. The kernel posts only the bus
   messages (the contact, the request for offers, a released relid, the
-  unload), aimed at VP 0 and SINT 2, naming only pages in the caller's
+  unload), aimed at VP 0 and SINT 2, naming only pages in the caller
   grants on the root (`src/arch/x86_64/hypervisor/hv/vmbus_out.rs`). A
-  channel's open, close and GPADLs are its driver's alone, and its answers
+  channel open, close and GPADLs are its driver alone, and its answers
   never reach the core.
 - `MkHvChannel` for each network, SCSI or IDE offer: a record, vendor
   0x1414, device "NE", "SC" or "ID", held for `driver.netvsc0` or
-  `driver.storvsc0`. The kernel learns each channel from the host's offer
+  `driver.storvsc0`. The kernel learns each channel from the host offer
   itself, and refuses any other interface.
-- No `MkIrqBind` yet: the SynIC's vector, 0xC1, has no gate until
+- No `MkIrqBind` yet: the vector of the SynIC, 0xC1, has no gate until
   integration. The core polls; the kernel takes a message off the SynIC on
   VP 0, where its end-of-message counts.
 - `service:4302:driver.vmbus0` is held to the kernel alone; nothing calls
@@ -71,14 +71,14 @@ are never printed, because they identify the virtual machine.
 ```text
 allowed:   the VMBus root; the contact, offer requests, relid releases, unload;
            giving a storage or network channel its record
-forbidden: opening a channel, GPADLs, any host service, any channel's answers;
-           messages the kernel's check refuses
+forbidden: opening a channel, GPADLs, any host service, the answers of any channel;
+           messages the check of the kernel refuses
 ```
 
 ## Privacy and persistence
 
 The host learns that the guest speaks VMBus, the version it agreed, and
-where the guest's three pages are. Nothing else is sent by the core. Only
+where the three pages of the guest are. Nothing else is sent by the core. Only
 storage and network drivers open channels, each its own. Heartbeat,
 shutdown, time sync, key-value exchange, VSS and dynamic memory stay closed:
 the kernel never gives them a record. Ballooning stays off.
@@ -111,7 +111,7 @@ first, so it forgets the contact. A host that does not answer the contact
 in 5 s, or the offers in 10 s, fails that attempt. Attempts follow the
 shared bounded schedule (`nonos_libc::start_driver`).
 
-Until the SynIC's gate lands, a message reaches the core only when it
+Until the gate lands of the SynIC, a message reaches the core only when it
 polls from VP 0. That is always the case on a one-CPU guest.
 
 ## Current implemented surface
@@ -124,7 +124,7 @@ polls from VP 0. That is always the case on a one-CPU guest.
 ## Wire format
 
 SynIC messages of type 1, 16 bytes of header and up to 240 of payload. The
-channel messages are Linux's `vmbus_channel_*` layouts: an 8-byte header,
+channel messages are Linux `vmbus_channel_*` layouts: an 8-byte header,
 then the fields.
 - `initiate_contact`: 40 bytes.
 - `version_response`: 16 bytes.
@@ -137,7 +137,7 @@ then the fields.
 ## State ownership
 
 The host owns the channels; the core owns its view of them, and the
-contact's pages for its life.
+the pages of the contact for its life.
 
 ## Operating rules
 
@@ -149,19 +149,19 @@ contact's pages for its life.
 ## Release target
 
 On Hyper-V (generation 1 or 2) and on QEMU with `-device vmbus-bridge` and
-`-cpu ...,hv-vpindex,hv-synic`, the boot lists the host's channels.
+`-cpu ...,hv-vpindex,hv-synic`, the boot lists the channels of the host.
 
 ## Release evidence
 
 `vmbus_proofs` runs the shipping source against a model of a VMBus host
-(QEMU's `hw/hyperv/vmbus.c`), with the kernel's check included by path in
-the shim and the caller's grants as the pages it holds. It covers:
+(QEMU `hw/hyperv/vmbus.c`), with the check of the kernel included by path in
+the shim and the caller grants as the pages it holds. It covers:
 - the root found by its record, and claim, grant, contact and offers in
   order;
 - what the contact names in both forms, and versions walked down;
 - 2.4 as the oldest asked, the named connection, and one the kernel
   refuses;
-- QEMU's versions;
+the versions of - QEMU;
 - refusals that give everything back, a silent host, offers never ended
   (unloaded), a busy host and one busy too long;
 - withdrawals during and after the offers, and offers added and replaced;
@@ -170,20 +170,20 @@ the shim and the caller's grants as the pages it holds. It covers:
 - messages short, cut, or of another type;
 - storage and network channels given records, others not, a channel
   offered later given and a withdrawn one given afresh, a refusal said;
-- a given channel's answers never reaching the core;
-- every message number the core uses pinned to QEMU's vmbus-proto.h.
+- a given channel answers never reaching the core;
+- every message number the core uses pinned to QEMU vmbus-proto.h.
 
-A boot is the project's.
+A boot is that of the project.
 
 ## Release checklist
 
 - Signed manifest and kernel mirror present (`driver_vmbus` keys).
 - `vmbus_proofs` passes.
-- Hyper-V or QEMU's vmbus lane: the boot lists the channels.
+- Hyper-V or QEMU vmbus lane: the boot lists the channels.
 
 ## Explicit non-goals today
 
-Opening channels, which is each channel's driver's (storvsc, netvsc); the
+Opening channels, which is each channel driver (storvsc, netvsc); the
 integration services; keyboard, mouse and video channels, until their
 drivers exist.
 

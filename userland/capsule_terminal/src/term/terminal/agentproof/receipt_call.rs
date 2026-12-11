@@ -44,7 +44,7 @@ pub fn job() -> Result<u32, String> {
     }
 }
 
-/// The status and body of the job's answer to one frame; None for none.
+/// The status and body of the answer of the job to one frame; None for none.
 pub fn status<'a>(
     port: u32,
     op: u16,
@@ -58,7 +58,7 @@ pub fn status<'a>(
     reply(rx.get(..usize::try_from(n).ok()?)?, op, id)
 }
 
-/// The body of the job's answer to one frame, or why there is none.
+/// The body of the answer of the job to one frame, or why there is none.
 pub fn call<'a>(
     port: u32,
     op: u16,

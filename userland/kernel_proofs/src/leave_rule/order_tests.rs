@@ -22,7 +22,7 @@
 const TERMINATE: &str = include_str!("../../../../src/security/zerostate/terminate.rs");
 const LEAVE: &str = include_str!("../../../../src/security/zerostate/leave.rs");
 
-/// The text of `fn name(` up to the next item's start.
+/// The text of `fn name(` up to the start of the next item.
 fn body_of(name: &str) -> &'static str {
     let at = TERMINATE.find(&format!("fn {name}(")).unwrap_or_else(|| panic!("{name}() is gone"));
     let rest = &TERMINATE[at..];

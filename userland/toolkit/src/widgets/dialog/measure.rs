@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A dialog's size, and the measures its parts share.
+//! A dialog size, and the measures its parts share.
 
 use super::Dialog;
 use crate::design::scale::scale;
@@ -25,8 +25,8 @@ use crate::widgets::text;
 impl Dialog<'_> {
     /// Across: `SPACE.xl` each side of the widest of the title, the body on
     /// one line, the note and the row of buttons, capped at `DIALOG_W`.
-    /// Down: `SPACE.xl` above and below everything, the title's line, the
-    /// body's lines at that width, at most `DIALOG_LINES` or `body_lines`,
+    /// Down: `SPACE.xl` above and below everything, the line of the title, the
+    /// the lines of the body at that width, at most `DIALOG_LINES` or `body_lines`,
     /// the note and, with any button, `SPACE.xl` and a `CONTROL_H` row,
     /// then the shadow.
     pub fn size(&self) -> (u32, u32) {
@@ -52,7 +52,7 @@ impl Dialog<'_> {
         scale().font(TextRole::Title.px())
     }
 
-    /// The panel's padding, `SPACE.xl`, which also parts text and buttons.
+    /// The padding of the panel, `SPACE.xl`, which also parts text and buttons.
     pub(super) fn pad() -> u32 {
         scale().px(u32::from(SPACE.xl))
     }

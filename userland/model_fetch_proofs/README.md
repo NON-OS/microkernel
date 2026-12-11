@@ -1,29 +1,29 @@
 # model_fetch_proofs
 
 Host test crate for two pieces that bring a Qwen model onto a NONOS machine: the model fetcher
-(`userland/capsule_model_fetch`, `tool.model-fetch`) and the Linux personality's install of a
+(`userland/capsule_model_fetch`, `tool.model-fetch`) and the Linux personality install of a
 shipped Qwen tier (`userland/capsule_linux/src/linux/install/`). It compiles the shipped source
 files through `#[path]`, so a test holds the code as it ships and not a copy of it. The Cargo
 package is `nonos_model_fetch_proofs`.
 
 ## What is mounted
 
-- `catalogue/`: the fetcher's catalogue reader (`capsule_model_fetch/src/catalogue/parse.rs`,
+- `catalogue/`: the catalogue reader of the fetcher (`capsule_model_fetch/src/catalogue/parse.rs`,
   `read.rs`, `types.rs`) and its pins (`capsule_model_fetch/src/pins/`).
 - `net/`: `nonos_route_link/src/pick.rs`, the rule the fetcher and every capsule holding
   Network use to choose the network a download leaves through.
 - `install/`: from the personality, the tier tables (`install/apps.rs`, `apps_qwen25.rs`,
-  `apps_qwen3.rs`, `apps_coder.rs`), the model dependency's rules (`install/model_dep.rs`),
-  the installer's exit reasons (`install/why.rs`) and the family split (`file/family.rs`);
-  the fetcher's exit statuses (`capsule_model_fetch/src/exit.rs`); and the kernel's naming of a
+  `apps_qwen3.rs`, `apps_coder.rs`), the rules of the model dependency (`install/model_dep.rs`),
+  the installer exit reasons (`install/why.rs`) and the family split (`file/family.rs`);
+  the fetcher exit statuses (`capsule_model_fetch/src/exit.rs`); and the kernel naming of a
   listing (`src/userspace/capsule_linux/family.rs`).
-- `store/`: how the App Store reads and words an install's status
+- `store/`: how the App Store reads and words an install status
   (`capsule_app_store/src/store/progress.rs`, `progress_text.rs`, `theme.rs`).
 
 ## What the tests check
 
 - `tests.rs`: a catalogue written by `tools/nonos-qwen-tier.py`, under a key made for the test,
-  reads back through the fetcher's parser with its Ed25519 signature verifying and every entry
+  reads back through the fetcher parser with its Ed25519 signature verifying and every entry
   equal to a pin (`the_host_tool_writes_what_the_fetcher_takes`); every pin decodes to a
   digest (`every_pin_decodes_to_a_digest`). The test runs the Python tool, so it needs
   `python3` on the host.
@@ -50,9 +50,9 @@ The crate holds 13 `#[test]` functions. `nix flake check` runs it as the check
 
 ## Not covered
 
-The fetcher's downloads, its IPC to the network services and the kernel's model import, and
-the personality's reads of the store and the data volume, run only on a machine. What is held
+The fetcher downloads, its IPC to the network services and the model import of the kernel, and
+the personality reads of the store and the data volume, run only on a machine. What is held
 here is every rule those steps apply to their answers.
 
-Handbook: [Linux personality](../../docs/handbook/linux/personality.md),
-[local AI](../../docs/handbook/apps/local-ai.md).
+Handbook: [Linux personality](../../docs/userland/linux-personality.md),
+[local AI](../../docs/using/local-ai.md).

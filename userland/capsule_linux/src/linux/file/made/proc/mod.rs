@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * /proc: the family's own processes, and the system as NONOS declares it.
+ * /proc: the processes of the family, and the system as NONOS declares it.
  *
- * A pid directory exists only for a process of the asking guest's family,
+ * A pid directory exists only for a process of the family of the asking guest,
  * under the number its pid namespace gave; any other number is ENOENT, as
  * it would be for a pid that does not exist. The personality itself, the
- * namespace's pid 1, is not shown: it is not one of the family's programs.
+ * namespace pid 1, is not shown: it is not one of the programs of the family.
  */
 
 mod fds;

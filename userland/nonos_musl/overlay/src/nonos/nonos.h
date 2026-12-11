@@ -60,12 +60,12 @@ static inline long __nonos_trap(long n, long a1, long a2, long a3,
 	return ret;
 }
 
-/* The Linux-numbered request musl's own code makes, answered in NONOS
+/* The Linux-numbered request the code of musl makes, answered in NONOS
  * terms: a negative errno or a result, exactly as the Linux kernel would
  * return it. Numbers nothing answers return -ENOSYS (see sys.c). */
 long __nonos_syscall(long n, long a, long b, long c, long d, long e, long f);
 
-/* The process's own pid, read once at start: a thread's MGPD is its own. */
+/* The pid of the process, read once at start: the MGPD of a thread is its own. */
 extern uint32_t __nonos_pid;
 /* The address musl asked the kernel to clear and wake at thread exit. */
 extern volatile int *__nonos_clear_tid;

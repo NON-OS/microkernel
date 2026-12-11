@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The full-screen loop: a key goes to the window's key router, a tick moves
+ * The full-screen loop: a key goes to the key router of the window, a tick moves
  * the write on by one budget, and the frame is drawn when either changed
  * something. While a disk is written a key waits at most a millisecond and
  * the screen is drawn every BUSY_FRAME_MS, so painting never holds it up.

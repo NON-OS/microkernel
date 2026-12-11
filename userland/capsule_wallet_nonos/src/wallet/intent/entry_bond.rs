@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Unbonding and the Bond's two withdrawals from the entry: the bond only
+ * Unbonding and the two withdrawals of the Bond from the entry: the bond only
  * once bondOf (READ 30) says it is unlocked, the credit (READ 35) to this
- * account and only when there is some. INTENT's refusal is the backstop.
+ * account and only when there is some. The refusal of INTENT is the backstop.
  */
 
 use alloc::vec::Vec;
@@ -33,7 +33,7 @@ pub fn unbond_of(k: &impl Keccak, e: &MarketplaceEntry, me: &[u8; 20]) -> Calls 
     Ok(Vec::from([Publisher::RequestUnbond { bond_id: ours(k, e, me)?.bond_id }]))
 }
 
-/// Q6, for greying: bondOf's five words, its unlockAt set and reached.
+/// Q6, for greying: the five words of bondOf, its unlockAt set and reached.
 pub fn may_withdraw(bond: &[[u8; 32]], now: u64) -> bool {
     let [_, _, _, unlock, _] = bond else { return false };
     word_u64(unlock).is_some_and(|u| u != 0 && now >= u)

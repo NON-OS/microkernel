@@ -18,7 +18,7 @@
 //! the disk this boot came from, or held in memory for the installer. No
 //! crate paths here, so the host proofs mount this file as it is.
 
-/// The Mode step's rows after the first, which is amnesic.
+/// The Mode step rows after the first, which is amnesic.
 pub const USB_LIVE: u8 = 1;
 pub const INSTALL: u8 = 2;
 

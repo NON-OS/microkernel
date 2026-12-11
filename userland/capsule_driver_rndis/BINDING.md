@@ -8,22 +8,22 @@ link, and what it says on the log. The contract is in
 
 1. The first configuration with a control interface of class 0x02/0x02/0xFF
    (an ACM descriptor with capabilities is a modem and is left), 0xE0/0x01/0x03
-   or 0xEF/0x04/0x01, and its data interface: the Union's, else the call
-   management descriptor's bDataInterface, else interface 1 for a control
-   interface 0. QEMU's usb-net offers RNDIS first (bConfigurationValue 2).
+   or 0xEF/0x04/0x01, and its data interface: those of the Union, else the call
+   the bDataInterface of management descriptor, else interface 1 for a control
+   interface 0. QEMU usb-net offers RNDIS first (bConfigurationValue 2).
 2. The bulk pipes go to the host, then SET_CONFIGURATION. No
    SET_INTERFACE unless the pipes sit on a nonzero alternate setting.
-3. INITIALIZE (RNDIS 1.0, host MaxTransferSize 4096), then the completion's
+3. INITIALIZE (RNDIS 1.0, host MaxTransferSize 4096), then the completion
    status, medium (802.3) and MaxTransferSize (a full frame, its header and
    a padding byte must fit).
-4. SET OID_802_3_CURRENT_ADDRESS to the run's drawn station address. A
-   device that refuses it, as QEMU's usb-net does, is bound all the same.
+4. SET OID_802_3_CURRENT_ADDRESS to the drawn station address of the run. A
+   device that refuses it, as QEMU usb-net does, is bound all the same.
 5. SET OID_GEN_CURRENT_PACKET_FILTER: directed, broadcast, all multicast and
    promiscuous, whether or not the device took the address; a device that took it may still filter on its own, and
    net.core drops unicast meant for another station. A refusal fails the
    bind.
 
-The device's OID_802_3_PERMANENT_ADDRESS is never asked for: no QUERY is
+The OID_802_3_PERMANENT_ADDRESS of the device is never asked for: no QUERY is
 sent.
 
 Each command is SEND_ENCAPSULATED_COMMAND, then GET_ENCAPSULATED_RESPONSE
@@ -44,12 +44,12 @@ per receive. A malformed message is dropped.
 
 The link reads up once bound unless the device indicated a disconnect
 while the bind waited, and from then on follows what the device sends
-unasked. Its control interface's interrupt IN endpoint is configured and
+unasked. The interrupt IN endpoint of its control interface is configured and
 looked at once every 64 receives. When it says a response waits, one
 GET_ENCAPSULATED_RESPONSE is read: INDICATE_STATUS with MEDIA_CONNECT or
 MEDIA_DISCONNECT sets the link, and a KEEPALIVE is answered with
 KEEPALIVE_CMPLT under its RequestID (Remote NDIS 1.0, as recalled,
-unverified). Each message's length is checked against what came and
+unverified). The length of each message is checked against what came and
 against its own header (20 bytes for INDICATE_STATUS, 12 for KEEPALIVE). A
 device without the endpoint reads up while bound.
 
@@ -59,7 +59,7 @@ device without the endpoint reads up while bound.
 `started, looking for a device`; each port tried and why it was not taken,
 or `port N: bound` for the one taken;
 a failed bind step by name with its errno, the only line that names the
-device's vendor:product; when bound, `port N up, drawn station address
+device vendor:product; when bound, `port N up, drawn station address
 programmed`, or `drawn station address, device filter opened` for a device
 that refused the address; and `device stopped answering, given back`.
 Without entropy, `no entropy for a station address, no device bound until

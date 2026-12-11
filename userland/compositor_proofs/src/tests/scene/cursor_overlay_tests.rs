@@ -13,11 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The pointer's shape: drawn from its hot spot inside the damaged box, the
-//! A layer that never asked for a shape has no say in it. The shell's chrome
+//! The shape of the pointer: drawn from its hot spot inside the damaged box, the
+//! A layer that never asked for a shape has no say in it. The shell chrome
 //! covers the whole display over every window and asks for none; it used to
-//! give the arrow everywhere, so no window's resize arrows were ever seen
-//! (booted, the design notesevidence/switch-17abb88b7e).
+//! give the arrow everywhere, so the resize arrows of no window were ever seen
+//! (booted, the design notesevidence/switche).
 
 use super::frame_util::layer;
 use crate::frame_pacer::cursor_shapes::{ARROW_CODE, EW_CODE};
@@ -43,7 +43,7 @@ fn cursor_overlay_window_that_asked_for_the_arrow_keeps_it() {
 }
 
 /// The chrome asks for the arrow over its own pixels and withdraws over its
-/// transparent ones: a menu over a window's edge shows the arrow, and with
+/// transparent ones: a menu over the edge of a window shows the arrow, and with
 /// the menu gone the edge shows its own arrows again.
 #[test]
 fn cursor_overlay_asks_the_arrow_and_withdraws_it() {

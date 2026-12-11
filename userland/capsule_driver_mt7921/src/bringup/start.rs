@@ -4,8 +4,8 @@
  */
 
 //! The firmware downloaded and the MAC brought up, tried up to three
-//! times with Linux's forced reset between (`mt7921_init_hardware` tries
-//! ten; three keeps a failing card from holding the panel's answer for
+//! times with the forced reset of Linux between (`mt7921_init_hardware` tries
+//! ten; three keeps a failing card from holding the answer of the panel for
 //! minutes); then the interface added under a random address and the
 //! receive filter set to hear every network.
 
@@ -45,9 +45,9 @@ pub fn firmware(card: &mut Card, files: &Files) -> Result<Caps, Stage> {
     Err(Stage::FirmwareFailed)
 }
 
-/// A locally administered unicast address from the kernel's randomness,
+/// A locally administered unicast address from the randomness of the kernel,
 /// which the station replaces per network before anything is sent; the
-/// card's factory address is never read.
+/// the factory address of the card is never read.
 fn draw() -> Option<[u8; 6]> {
     let mut mac = [0u8; 6];
     let n = nonos_libc::crypto_random(mac.as_mut_ptr(), mac.len());

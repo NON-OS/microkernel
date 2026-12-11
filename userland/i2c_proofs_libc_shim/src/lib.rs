@@ -20,7 +20,7 @@
 //! The controller side replies through `mk_ipc_reply`, which lands in a
 //! mailbox the test drains. The HID side calls through `mk_ipc_call_timeout`,
 //! which hands the request to whatever service the test registered and
-//! returns that service's reply, so the two drivers' real wire code meets in
+//! returns that the reply of the service, so the two drivers' real wire code meets in
 //! one process with no kernel between them.
 
 mod call;
@@ -54,7 +54,7 @@ pub use reply::{mk_ipc_reply, take_reply};
 pub use sched::{busy_scheduler, mk_yield, yields, Busy};
 pub use time::{mk_uptime_ms, Deadline};
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../libc/src/broker/dma_order.rs"]
 mod dma_order;

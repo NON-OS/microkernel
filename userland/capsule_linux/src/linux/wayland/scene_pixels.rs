@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The pixels a guest's window shows, in a mapping of their own. The kernel
+ * The pixels the window shows of a guest, in a mapping of their own. The kernel
  * registers a surface only at a page-aligned address, which a mapping
  * always is. A registered buffer may not move, so a buffer of another shape
  * is given new Pixels, registered on their own, and the old ones go once
  * their surface is released (show.rs).
  *
- * The pixels were a Vec in the family's heap. Released while the compositor
+ * The pixels were a Vec in the heap of the family. Released while the compositor
  * still viewed it, a surface keeps its slot and its frames until the
  * compositor lets go, but the Vec went back to the heap at once, and the
  * next window buffer was given those same pages: the kernel refuses to
@@ -38,7 +38,7 @@ use super::scene_pixels_map::{map, unmap};
 
 const PAGE: usize = 4096;
 
-/// One registered surface's pixels: `len` bytes mapped at `at`, or none.
+/// The pixels of one registered surface: `len` bytes mapped at `at`, or none.
 pub struct Pixels {
     at: usize,
     len: usize,
@@ -66,7 +66,7 @@ impl Pixels {
         if self.len == 0 {
             return Some(&mut []);
         }
-        // SAFETY: [at, at + len) is this value's own mapping, readable and
+        // SAFETY: [at, at + len) is the mapping of this value, readable and
         // writable until it is dropped, and `bytes` is within it; `&mut self`
         // is the only borrow of it in this process.
         Some(unsafe { slice::from_raw_parts_mut(self.at as *mut u8, bytes) })

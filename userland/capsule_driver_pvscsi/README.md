@@ -2,12 +2,12 @@
 
 ## Role
 
-`capsule_driver_pvscsi` drives VMware's paravirtual SCSI adapter (PCI
-15ad:07c0): VMware's PVSCSI, the controller VMware recommends for its
-guests, and QEMU's `pvscsi`. It serves the disks and CD/DVD drives on its
-targets on the block wire (`NBW1`). The SCSI commands are `nonos_scsi`'s and
-the block wire is `nonos_scsi_serve`'s, shared with every SCSI host driver;
-this capsule only moves a command and its data through the adapter's rings.
+`capsule_driver_pvscsi` drives the paravirtual SCSI adapter of VMware (PCI
+15ad:07c0): The PVSCSI of VMware, the controller VMware recommends for its
+guests, and QEMU `pvscsi`. It serves the disks and CD/DVD drives on its
+targets on the block wire (`NBW1`). The SCSI commands are `nonos_scsi` and
+the block wire is `nonos_scsi_serve`, shared with every SCSI host driver;
+this capsule only moves a command and its data through the rings of the adapter.
 
 ```text
 kernel block layer / installer --NBW1 (unit)--> driver.pvscsi0
@@ -32,11 +32,11 @@ kernel block layer / installer --NBW1 (unit)--> driver.pvscsi0
 ## Interface contract
 
 The block wire as `nonos_scsi_serve` serves it, the same as every SCSI
-host driver's: HEALTHCHECK 1, GEOMETRY 2 (blocks, block bytes, max transfer
+those of host driver: HEALTHCHECK 1, GEOMETRY 2 (blocks, block bytes, max transfer
 65536, flags 1 removable / 2 read-only / 4 a medium in), READ 3, WRITE 4,
 FLUSH 5, IDENTIFY 6 (vendor and product, serial, medium 6). Units are
 numbered in scan order, by target (0 to 63) then LUN. Statuses beside the
-wire's own: -5 (the target or the adapter failed the command, or moved less
+wire: -5 (the target or the adapter failed the command, or moved less
 than asked), -6 (no target, or a block past the medium), -30 (write
 protected or a CD drive), -110 (the adapter did not complete the request in
 30 s; it was reset and given fresh rings), -123 (no disc).
@@ -46,7 +46,7 @@ protected or a CD drive), -110 (the adapter did not complete the request in
 `CoreExec`, `IPC`, `Memory`, `Driver`, `DeviceEnum`, `Mmio`, `Dma`
 (`CAPSULE_REQUIRED_CAPS = 0xB8019`); `Debug` optional
 (`CAPSULE_OPTIONAL_CAPS = 0x100`). No `Pio`, `Irq` or `Network`. CoreExec
-is for the driver's own pid: its serve loop also drains its reply endpoint,
+is for the pid of the driver: its serve loop also drains its reply endpoint,
 and a reply no caller took is dropped rather than answered.
 
 ```text
@@ -54,13 +54,13 @@ allowed:   the PVSCSI claim, its register window, one DMA grant
 forbidden: any other device, the I/O BAR, the message ring, network, files
 ```
 
-Only the kernel's own client (sender pid 0) and a sender the kernel says
+Only the kernel client (sender pid 0) and a sender the kernel says
 holds StoreWrite reach the medium; the kernel is asked on every request.
 
 ## Privacy and persistence
 
 The driver keeps no block beyond the request it serves. The console names
-each unit's address, vendor, product and size, never its serial number.
+each unit address, vendor, product and size, never its serial number.
 
 ## Runtime lifecycle
 
@@ -99,12 +99,12 @@ on and every later request answers -5.
 ## Wire format
 
 The block wire as `nonos_scsi_serve/src/wire` defines it; the PVSCSI
-request and completion descriptors and the rings state as Linux's
+request and completion descriptors and the rings state as Linux
 `vmw_pvscsi.h` lays them out (`src/constants/regs.rs`).
 
 ## State ownership
 
-The capsule owns the adapter, its rings and the buffer. The kernel's block
+The capsule owns the adapter, its rings and the buffer. The kernel block
 layer owns what is read and written, and when.
 
 ## Operating rules
@@ -116,27 +116,27 @@ layer owns what is read and written, and when.
 
 ## Release target
 
-Disks and CD drives on VMware's PVSCSI controller and QEMU's `pvscsi`,
+Disks and CD drives on VMware PVSCSI controller and QEMU `pvscsi`,
 read and written through the block layer.
 
 ## Release evidence
 
 `pvscsi_proofs` runs the shipping source and `nonos_scsi_serve` against a
-PVSCSI model (QEMU's command register with its data words, SETUP_RINGS
+PVSCSI model (the command of QEMU register with its data words, SETUP_RINGS
 writing the ring sizes, each doorbell walking the request ring and
-answering on the completion ring from `nonos_scsi`'s simulated units):
+answering on the completion ring from `nonos_scsi` simulated units):
 the reset and the rings handed over word for word, every refusal, the scan
 across 64 targets, discovery of both BAR layouts, what each descriptor
 carries and which doorbell rings, contexts and ring wrap, a full transfer,
 every host status, sense and a short transfer, a grant that starts as
 garbage, a lost request and the adapter brought back once, the adapter
-given up on. A boot is the project's.
+given up on. A boot is that of the project.
 
 ## Release checklist
 
 - Signed manifest and kernel mirror present (`driver_pvscsi` keys).
 - `pvscsi_proofs` and `nonos_scsi` tests pass.
-- The kernel's block layer row for `driver.pvscsi0` (the maintainers').
+- The block layer row of the kernel for `driver.pvscsi0` (the maintainers').
 - VMware with a PVSCSI controller, and QEMU `-device pvscsi`, install to
   and boot from the disk.
 

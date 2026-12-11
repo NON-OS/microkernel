@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! This machine's device secret, the witness of the anonymous device proof.
+//! The device secret of this machine, the witness of the anonymous device proof.
 
 use crate::syscall::{call_raw, N_MK_DEVICE_SECRET};
 
-/// Fill `out` with this machine's TPM-derived device secret, four field words
+/// Fill `out` with this machine TPM-derived device secret, four field words
 /// little-endian. Needs DeviceSecret, which nonos.prove alone holds. 0; ENOENT
-/// while the secret stays sealed, EACCES on a chain the TPM's policy refuses,
+/// while the secret stays sealed, EACCES on a chain the policy of the TPM refuses,
 /// ENODEV when the TPM cannot derive it.
 pub fn mk_device_secret(out: &mut [u8; 32]) -> i64 {
     call_raw(N_MK_DEVICE_SECRET, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])

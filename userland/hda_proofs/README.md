@@ -9,18 +9,18 @@ rings and `libc_shim` standing in for the broker, recording every call.
 
 ## What it proves
 
-185 `#[test]` functions over what the HD Audio specification and Linux's
+185 `#[test]` functions over what the HD Audio specification and Linux
 driver fix in writing. `src/sim.rs` puts codecs on the link: a device thread
 reads each command off the CORB and answers it from a description of a real
-codec (`proofs/fixtures.rs`: the HP 15s-fq0xxx's Realtek ALC236, an Intel
-display codec, QEMU's duplex codec, a mixer-based ALC269), writing answers
-into the RIRB with the codec's address as a controller does.
+codec (`proofs/fixtures.rs`: the Realtek ALC236 of the HP 15s-fq0xxx, an Intel
+display codec, the duplex codec of QEMU, a mixer-based ALC269), writing answers
+into the RIRB with the address of the codec as a controller does.
 
 - the full reset, the codecs found after it, and the engines stopped and
   seen stopped before it (`reset_tests`, `lifecycle/stop_tests`); ring size,
   start and order (`corb_tests`, `corb_start_tests`, `order_corb_tests`,
   `order_tests`);
-- bring-up and teardown through `setup::run` on QEMU's ICH6 controller
+- bring-up and teardown through `setup::run` on QEMU ICH6 controller
   (`proofs/lifecycle/`): bus mastering off from the claim until the engines
   a dead owner left armed read stopped, never on when the command word or
   BAR0 is refused, and an interrupt refused in every form leaving the
@@ -38,7 +38,7 @@ into the RIRB with the codec's address as a controller does.
   window the broker mapped, short of the BAR (`window_tests`); the survey
   of the device list (`discover_tests`) and the console lines (`mark_tests`);
 - the serving half (`server/runner/`): every query handler answering whole
-  from the loop's reply buffer, PCM writes at and past every bound, stream
+  from the reply buffer of the loop, PCM writes at and past every bound, stream
   start and stop opening and closing the outputs, the tone, the refill under
   any LPIB or position buffer reading with nothing written past the ring,
   underruns counted once, the completion check, and the jack poll following
@@ -77,8 +77,8 @@ into the RIRB with the codec's address as a controller does.
 
 Timing, and the loops that wait on IPC for ever (`server/runner/run.rs`,
 `status.rs`) and the start that leads to them (`start.rs`): their handlers
-and refill are proved, their dispatch is not. The jack poll's give-up after
-half a minute is proved on the schedule's own clock; through the poll, only
+and refill are proved, their dispatch is not. The jack poll give-up after
+half a minute is proved on the clock of the schedule; through the poll, only
 under jack events, which skip the back-off. Sound out of a real codec needs
 a boot.
 
@@ -88,6 +88,6 @@ a boot.
 cd userland/hda_proofs && cargo test --offline
 ```
 
-See [drivers](../../docs/handbook/drivers.md),
-[audio and media](../../docs/handbook/audio-and-media.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md),
+[audio and media](../../docs/using/audio.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

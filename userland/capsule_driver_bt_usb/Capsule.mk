@@ -17,13 +17,13 @@ CAPSULE_SERVICE_ENDPOINT := service:4342:driver.bt_usb0
 CAPSULE_REPLY_ENDPOINT   := reply:4343:endpoint.4294967368
 # IPC | Memory | Crypto | DeviceEnum | InputSource | Keyring
 #   = 0x08 | 0x10 | 0x20 | 0x8000 | 0x200000 | 0x10000000 = 0x10208038
-# Crypto is for CryptoHash. Pairing's key pair and nonces are drawn with
+# Crypto is for CryptoHash. Pairing key pair and nonces are drawn with
 # CryptoRandom, which every capsule may call; the capsule stops if a draw
 # fails.
-# InputSource posts the keys and motion, as driver.usb_hid0's 0x200000.
+# InputSource posts the keys and motion, as the 0x200000 of driver.usb_hid0.
 # Keyring lets it keep bonds and its own IRK there (lead unit L33).
 # DeviceEnum, enumerate-only, is what MkInstallSource serves the boot
-# medium's firmware packages (kinds 0x20 on) to: the MediaTek Bluetooth
+# medium firmware packages (kinds 0x20 on) to: the MediaTek Bluetooth
 # patch is one (its licence keeps it out of the capsule). No Driver, Mmio,
 # Irq, Dma or Pio: this is a class capsule above xHCI and claims nothing.
 CAPSULE_REQUIRED_CAPS    := 0x10208038

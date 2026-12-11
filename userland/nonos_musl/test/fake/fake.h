@@ -1,6 +1,6 @@
 /*
  * A fake kernel and fake vfs_pool and net.sockets services, in-process, for
- * testing the C library's file and socket layers on a host. The services
+ * testing the C library file and socket layers on a host. The services
  * speak the frames of abi/services.toml. A test can make either one lie: a
  * status that is no errno, a count past what was sent, a body larger than
  * was asked for, a listing of its choosing.
@@ -55,10 +55,10 @@ extern long fake_list_calls;
  * and how much they grow between the size query and the copy. */
 void fake_args(const unsigned char *blob, size_t len, size_t grow);
 
-/* Whom vfs_pool's handles belong to. Under both rules a request's payload
- * pid must be the sending thread's own. FAKE_BY_THREAD (the default) is the
+/* Whom the handles of the vfs_pool belong to. Under both rules a request payload
+ * pid must be the sending thread. FAKE_BY_THREAD (the default) is the
  * rule at 551bbd3470: a handle belongs to the thread that opened it.
- * FAKE_BY_PROCESS is vfs/handles-per-process (b9468839e, not yet
+ * FAKE_BY_PROCESS is vfs/handles-per-process (not yet
  * merged): the service maps the sending thread to its process, and
  * a handle belongs to the process, path requests and CLOSE included. */
 enum { FAKE_BY_THREAD = 0, FAKE_BY_PROCESS = 1 };
@@ -96,15 +96,15 @@ struct fake_child {
 };
 extern struct fake_child fake_child;
 extern int fake_spawn_cap;
-/* 1: the kernel takes MkProcSpawn's stdio routes (process::stdio_route,
+/* 1: the kernel takes the stdio routes of MkProcSpawn (process::stdio_route,
  * stdout in bits 0-1, stdin in 4-5); 0: one older than them, which refuses
  * any reserved bit (EINVAL). */
 extern int fake_spawn_routes;
-/* 1: the store's RENAME replaces a taken name in one step, as rename(2)
+/* 1: the RENAME of the store replaces a taken name in one step, as rename(2)
  * does; 0: it refuses one (EEXIST), as at 551bbd3470. fake_renames counts
  * RENAMEs served. */
 extern int fake_store_replaces;
-/* The store's largest file, as MAX_FILE_BYTES; 0 for none. run.sh builds the
+/* The largest file of the store, as MAX_FILE_BYTES; 0 for none. run.sh builds the
  * library with VFS_MAX_FILE at 1 MiB, the size the tests set here. */
 extern unsigned long fake_max_file;
 extern long fake_renames, fake_unlinks;
@@ -112,19 +112,19 @@ extern long fake_renames, fake_unlinks;
 /* net.sockets' readiness push, WATCH 15, UNWATCH 16 and ARM 17 (branch
  * net-sockets-readiness-serve, watch/table.rs).
  * fake_watch 0 is the service at 551bbd3470, which answers them as ops it
- * lacks (BAD_OP); 1 serves them. fake_sock_level sets a socket's level
+ * lacks (BAD_OP); 1 serves them. fake_sock_level sets a socket level
  * (1 readable, 2 writable, 4 hung up, 8 failed) from any thread, as the
  * transports under it would, and rings the thread watching it; POLL then
  * answers the level too. SOCKET hands out handles 1, 2, 3 ... from a reset.
  * The kernel side: every thread has an inbox, MkIpcSendToPid writes to it
  * (EPERM when fake_wake_refused) and MkIpcRecvFrom on endpoint 0 reads it,
- * and a service call loses whatever sits in the caller's inbox, as a
- * thread waiting on a call's reply drops every uncorrelated message.
- * fake_watch_cap bounds the service's watch table (0: 64). */
+ * and a service call loses whatever sits in the inbox of the caller, as a
+ * thread waiting on the reply of a call drops every uncorrelated message.
+ * fake_watch_cap bounds the watch table of the service (0: 64). */
 extern int fake_watch, fake_wake_refused, fake_watch_cap;
 void fake_sock_level(uint32_t handle, unsigned bits);
 extern long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits;
-/* When the at_watch-th WATCH (1 for the first) is served, socket handle's
+/* When the at_watch-th WATCH (1 for the first) is served, socket handle
  * level becomes bits within that call: its doorbell lands while the caller
  * waits on the reply, and is lost. */
 struct fake_rise { long at_watch; uint32_t handle; unsigned bits; };

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The editor's menus, under the `editor` path their visibility names, each
+//! The menus of the editor, under the `editor` path their visibility names, each
 //! the real editor source.
 
 #[path = "../../../capsule_text_editor/src/editor/activity_bar.rs"]

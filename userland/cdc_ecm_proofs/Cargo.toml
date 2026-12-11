@@ -3,7 +3,7 @@
 #
 # Host-runnable proofs for the CDC-ECM driver: the shipped ecm module runs
 # here through #[path], binding the scripted device usbnet_proofs gives
-# (QEMU usb-net's descriptors) and moving frames through it.
+# (QEMU usb-net descriptors) and moving frames through it.
 [package]
 name = "cdc_ecm_proofs"
 version = "0.3.0"

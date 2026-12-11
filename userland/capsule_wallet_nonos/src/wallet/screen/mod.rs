@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The wallet's screens on the Etna frame, one file each, with the shared
+//! The screens of the wallet on the Etna frame, one file each, with the shared
 //! status line, balances and the table of what can be pressed.
 
 pub mod accounts;

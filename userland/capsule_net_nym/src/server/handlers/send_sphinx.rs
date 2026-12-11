@@ -48,7 +48,7 @@ pub fn send_sphinx(_tcp_port: u32, session: &mut Session, payload: &[u8]) -> u16
     trace::say_two(b"sending packets for bytes", packets.len() as u64, payload.len() as u64);
 
     // Out when the sending clock says (server/outbound). The reply blocks
-    // count as the far end's, and the fragments wait on acknowledgements,
+    // count as those of the far end, and the fragments wait on acknowledgements,
     // once the last of them has left.
     let mut packets = packets;
     let frames =

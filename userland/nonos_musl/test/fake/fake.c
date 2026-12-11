@@ -26,7 +26,7 @@ long fake_calls;
 
 static pthread_mutex_t m = PTHREAD_MUTEX_INITIALIZER;
 
-/* The first thread to make a call is the program's main thread. */
+/* The first thread to make a call is the main thread of the program. */
 static pthread_t main_thread;
 static pthread_once_t main_once = PTHREAD_ONCE_INIT;
 static void note_main(void) { main_thread = pthread_self(); }
@@ -138,8 +138,8 @@ static uint32_t get32(const unsigned char *p) { uint32_t v; memcpy(&v, p, 4); re
 
 /* Answers one vfs request: returns the status, writes the body. */
 /* Who sent the call. Each thread has its own id, as on NONOS, the main
- * thread's being the process's (__nonos_pid). fake_identity says how the
- * service names a caller: by thread, as vfs_pool's resolve_caller does at
+ * thread being the process (__nonos_pid). fake_identity says how the
+ * service names a caller: by thread, as the resolve_caller of the vfs_pool does at
  * 551bbd3470, or by process, as a kernel sender-tgid stamp or MTGR in the
  * service would: fake.h. */
 int fake_identity;
@@ -156,7 +156,7 @@ static uint32_t tid(void)
 static uint32_t caller(void) { return fake_identity == FAKE_BY_PROCESS ? __nonos_pid : tid(); }
 
 /* The payload pid stands for the caller only when it is the sending
- * thread's own, as split_caller insists (EACCES otherwise), under either
+ * thread, as split_caller insists (EACCES otherwise), under either
  * rule: the per-process service maps that thread to its process, it does
  * not take a process id from the payload. */
 static int32_t check_caller(const unsigned char *pl)
@@ -213,7 +213,7 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		struct file *f = &files[h->file];
 		size_t n = plen - 8;
 		uint64_t pos = h->pos;
-		sched_yield();                 /* the store's turn: others run */
+		sched_yield();                 /* the turn of the store: others run */
 		/* store/fdtable/write.rs: past the largest file, refused whole as Full. */
 		if (fake_max_file && pos + n > fake_max_file) return -28;
 		if (pos + n > f->len) {
@@ -292,7 +292,7 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 	}
 	case 10: { /* RENAME old, new: the store at 551bbd3470 refuses a new name
 	            * in use; with fake_store_replaces it replaces one as rename(2)
-	            * does (store/fdtable/rename.rs), closing the replaced file's
+	            * does (store/fdtable/rename.rs), closing the replaced file
 	            * handles and wiping it. */
 		char to[256];
 		getpath(a, path);
@@ -366,7 +366,7 @@ long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits
 static uint32_t next_handle;
 static unsigned sk_level[128];
 
-/* The kernel's per-thread inboxes, under inbox_m (taken after m). */
+/* The kernel per-thread inboxes, under inbox_m (taken after m). */
 #define INBOX_MSGS 8
 struct inbox { uint32_t tid; int n; size_t len[INBOX_MSGS]; uint32_t from[INBOX_MSGS]; unsigned char msg[INBOX_MSGS][4200]; };
 static struct inbox inboxes[32];
@@ -422,7 +422,7 @@ static int our_thread(uint32_t t)
 	return t == __nonos_pid || (t >= 101 && t < __atomic_load_n(&next_tid, __ATOMIC_SEQ_CST));
 }
 
-/* Entries for t's pending bits into out (a doorbell keeps them in flight
+/* Entries for t pending bits into out (a doorbell keeps them in flight
  * until its ARM; a reply hands them over): the length written. */
 static size_t bell(uint32_t t, uint64_t seq, int keep, unsigned char *out)
 {
@@ -715,7 +715,7 @@ int fake_store_replaces;
 unsigned long fake_max_file;
 long fake_renames, fake_unlinks;
 
-/* MkProcSpawn's request (src/syscall/microkernel/proc_spawn/request.rs). */
+/* The request of MkProcSpawn (src/syscall/microkernel/proc_spawn/request.rs). */
 struct fake_spawn_req {
 	uint64_t elf, cert, manifest, trailer, caps, args;
 	uint32_t elf_len, cert_len, manifest_len, trailer_len, args_len, reserved;
@@ -730,7 +730,7 @@ static long child_call(long n, long a, long b, long c)
 	case MK_PROC_SPAWN: {
 		const struct fake_spawn_req *r = (const void *)a;
 		if (!fake_spawn_cap) { k->called_without_cap = 1; return -1; }   /* the kernel would end the capsule */
-		/* stdio_route::Routes::from_request: only the two fields, and stdin's
+		/* stdio_route::Routes::from_request: only the two fields, and stdin
 		 * values 0 and 1. */
 		if (r->reserved && (!fake_spawn_routes || (r->reserved & ~0x33u) || ((r->reserved >> 4) & 3) > 1))
 			return -EINVAL;
@@ -793,7 +793,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 		return inbox_put(a, tid(), (const void *)b, c);
 	}
 	if (n == MK_IPC_RECV_FROM) {
-		/* Endpoint 0, the caller's own inbox; timeout 0 waits without end,
+		/* Endpoint 0, the inbox of the caller; timeout 0 waits without end,
 		 * u64 max not at all (wait_rule.rs). */
 		if (a != 0) return -EACCES;
 		struct timespec until;

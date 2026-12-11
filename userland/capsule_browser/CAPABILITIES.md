@@ -20,7 +20,7 @@ What this capsule actually does, and where its edges are.
 - Selectors: tag/#id/.class compounds, descendant and child combinators,
   [attr] and [attr=value], selector lists, specificity. @media min-width/
   max-width evaluated against the fixed viewport; print blocks never apply.
-- Images: PNG/JPEG/BMP fetched over the page's socket, decoded, aspect-fit
+- Images: PNG/JPEG/BMP fetched over the socket of the page, decoded, aspect-fit
   blitted. GIF is recognized but not decoded. Sizing comes from CSS or a
   capped default; natural dimensions do not reflow the page.
 - Form widgets: input/textarea/select/button render as boxes; click to
@@ -44,7 +44,7 @@ What this capsule actually does, and where its edges are.
   textContent, innerHTML (parsed by the page parser), style.*, classList,
   className/id/value, parentNode, children.
 - fetch(url).then(cb) / fetch(url, cb): one request at a time over the
-  capsule's socket capability; the callback gets status, ok, body text and
+  the socket capability of the capsule; the callback gets status, ok, body text and
   parsed json. JSON.parse / JSON.stringify.
 - Language: functions and closures, var/let/const, if/while/for/for-of,
   arrays with push/pop/shift/join/indexOf/includes/slice/concat/map/filter/

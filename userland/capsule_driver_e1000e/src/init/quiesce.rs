@@ -16,7 +16,7 @@
 
 //! Before the reset nothing new may start and nothing in flight may be cut
 //! off: Linux e1000e_reset flushes the I219 rings (pch_spt and later), then
-//! stops the part's DMA as `stop_dma` does. Firmware (PXE, UEFI UNDI) can
+//! stops the DMA of the part as `stop_dma` does. Firmware (PXE, UEFI UNDI) can
 //! leave the receiver running into memory this driver never gave it.
 
 use crate::constants::ctrl::CTRL_GIO_MASTER_DISABLE;

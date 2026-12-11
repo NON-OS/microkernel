@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A path read out of a guest answers what Linux's getname answers: the
+//! A path read out of a guest answers what the getname of Linux answers: the
 //! name, EFAULT for a pointer it cannot follow, ENAMETOOLONG for a name
 //! past the ceiling, and ENOENT for an empty name a call acts on, where
 //! every refusal used to be EFAULT and an empty name was the working

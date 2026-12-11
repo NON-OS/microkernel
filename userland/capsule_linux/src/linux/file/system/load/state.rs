@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* The load's state: when it was last taken, and what had run by then. */
+/* The state of the load: when it was last taken, and what had run by then. */
 
 use core::cell::RefCell;
 

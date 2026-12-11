@@ -23,7 +23,7 @@ The capsule uses brokered hardware authority:
 
 - `MkDeviceList` locates the virtio block device.
 - `MkDeviceClaim` owns the device claim.
-- `MkPioGrant` takes a transitional disk's legacy I/O BAR, or `MkMmioMap`
+- `MkPioGrant` takes the legacy of a transitional disk I/O BAR, or `MkMmioMap`
   maps its register window (legacy MMIO, or the modern structures).
 - `MkIrqBind` binds the INTx line, or one MSI-X vector when that fails;
   `MkIrqWait` and `MkIrqAck` wait on it in slices, with a used-ring check
@@ -36,7 +36,7 @@ The kernel never embeds block-device policy. It validates capabilities,
 mediates grants, routes IPC, and tears grants down on exit.
 
 The driver guards the medium itself (`src/server/acl.rs`): every op but the
-health check answers only the kernel's own client (sender pid 0) or a sender
+health check answers only the kernel client (sender pid 0) or a sender
 the kernel says holds `StoreWrite`, asked with `MkCapCheck` on every request.
 Reads are held to the same rule as writes.
 
@@ -177,7 +177,7 @@ Only a boot shows the rest. Under QEMU q35, confirm both ways:
   `modern-regs`, `irq-bind`, `dma-*`, `bring-up`, `ready`; the capacity matches
   the image; with MSI-X bound there is no `device refused MSI-X entry 0` line
   and requests complete without the 100 ms wait slice (the interrupt reaches the
-  driver through the IOMMU's interrupt path, which is the kernel's); with INTx
+  driver through the interrupt path of the IOMMU, which is that of the kernel); with INTx
   the ISR read keeps the line from re-firing; the VT-d log shows no DMA fault.
 - A disk that cannot come up: one `[BLK] setup stuck:` line per attempt, at
   most seven over about six seconds, one `driver.virtio_blk0: device present,

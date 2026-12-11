@@ -52,7 +52,7 @@ impl Walk {
         }
     }
 
-    /// Lay the item's bits into its report, then hand its fields to the
+    /// Lay the item bits into its report, then hand its fields to the
     /// collection kind they are in. Constant fields are padding.
     fn input(&mut self, flags: u32) -> Result<(), Refused> {
         let g = self.g.now;

@@ -21,7 +21,7 @@
 //! y 110 in 30 pixel rows, a 420 pixel list, a title at y 34. A 1920 by 1080
 //! canvas left the bottom half of every screen empty, and the compositor
 //! hands a 2560 by 1440 panel a 1280 by 720 canvas, where the tallest screens
-//! came close to the footer. Now every space is a whole number of the brand's
+//! came close to the footer. Now every space is a whole number of the brand
 //! unit, the type comes from its one ramp, both scaled by the canvas
 //! (nonos_brand::scale), and the room left over goes to the screen: list rows
 //! are five units where the tallest screen has room for them and four where
@@ -43,9 +43,9 @@ pub const MOST_ROWS: u32 = 8;
 pub const MOST_LINES: u32 = 7;
 pub const MOST_GAPS: u32 = 2;
 
-/// Columns inside a row, in units from its left edge: an app's purpose beside
+/// Columns inside a row, in units from its left edge: the purpose of an app beside
 /// "off  " and its name; an answer beside its name on the review; a Qwen
-/// tier's marker, name, size and fit.
+/// tier marker, name, size and fit.
 pub const APPS_PURPOSE_AT: u32 = 28;
 pub const REVIEW_VALUE_AT: u32 = 15;
 pub const QWEN_CELLS: [u32; 3] = [3, 25, 35];
@@ -53,8 +53,8 @@ pub const QWEN_CELLS: [u32; 3] = [3, 25, 35];
 /// one saying how many tiers need more memory, the two on memory, and the
 /// four on where the model comes from.
 pub const QWEN_AFTER_LINES: u32 = 8;
-/// A wallpaper's row on the Appearance step: whether it is kept, its name,
-/// and whether it is the desktop's.
+/// The row of a wallpaper on the Appearance step: whether it is kept, its name,
+/// and whether it is that of the desktop.
 pub const WALL_CELLS: [u32; 3] = [3, 11, 36];
 /// Lines under the wallpaper list at most: which rows show, how many are
 /// kept, and the two on what keeping means.
@@ -67,7 +67,7 @@ const TITLE_BAND: u32 = 6;
 pub const LINE: u32 = 3;
 pub const GAP: u32 = 2;
 const FOOT_BAND: u32 = 8;
-/// From the top of the step marker to the top of the screen's own content:
+/// From the top of the step marker to the top of the content of the screen:
 /// marker, a unit, the title, a unit, the subtitle line, three units.
 const HEADER: u32 = LABEL_BAND + 1 + TITLE_BAND + 1 + LINE + 3;
 /// From the bottom of the content to the bottom of the canvas.
@@ -103,7 +103,7 @@ pub struct Layout {
     pub marker_y: u32,
     pub title_y: u32,
     pub sub_y: u32,
-    /// The screen's own content runs from here to `body_end`.
+    /// The content of the screen runs from here to `body_end`.
     pub body_y: u32,
     pub body_end: u32,
     pub row_h: u32,
@@ -120,7 +120,7 @@ pub struct Layout {
     pub title_px: f32,
 }
 
-/// Units the tallest screen's content takes with list rows `row` units high.
+/// Units the content of the tallest screen takes with list rows `row` units high.
 pub fn most_body(row: u32) -> u32 {
     MOST_ROWS * row + MOST_LINES * LINE + MOST_GAPS * GAP
 }
@@ -136,7 +136,7 @@ pub fn column(width: u32, unit: u32) -> (u32, u32) {
     (col_x, col_w)
 }
 
-/// The run of a list's `rows` to show where `room` fit, keeping row `sel`
+/// The run of a list `rows` to show where `room` fit, keeping row `sel`
 /// in it, as (first row, rows shown). A list that fits is shown whole.
 pub fn window(rows: u32, room: u32, sel: u32) -> (u32, u32) {
     let shown = rows.min(room.max(1));
@@ -146,7 +146,7 @@ pub fn window(rows: u32, room: u32, sel: u32) -> (u32, u32) {
 }
 
 impl Layout {
-    /// How many rows one body line high fit in the screen's content when
+    /// How many rows one body line high fit in the content of the screen when
     /// `lines` body lines and `gaps` gaps follow them.
     pub fn line_rows(&self, lines: u32, gaps: u32) -> u32 {
         let room = self.body_end.saturating_sub(self.body_y);
@@ -179,7 +179,7 @@ pub fn layout(width: u32, height: u32) -> Layout {
     let (col_x, col_w) = column(width, unit);
     let list_w = col_w.min(u(LIST_MAX));
 
-    // The panel's block, centred top to bottom: the emblem, the caption and
+    // The block of the panel, centred top to bottom: the emblem, the caption and
     // the release under it, then the steps, four units a row where that fits
     // the canvas with six units to spare at each end, else three.
     let emblem_w = (panel_w * 2 / 7).clamp(u(9), u(23));

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The load average's module shape: system/load/ reads its constants from a
+ * The module shape of the load average: system/load/ reads its constants from a
  * sibling `declared`, as it does in the capsule, and so does system/space/'s
  * quota on the private directories.
  */

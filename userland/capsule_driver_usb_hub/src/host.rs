@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! nonos_usb_hub's Host over one USB host's wire, with the kernel's clock
+//! nonos_usb_hub Host over the wire of one USB host, with the kernel clock
 //! and debug log.
 
 use nonos_libc::{mk_debug, mk_idle_ms, mk_uptime_ms};

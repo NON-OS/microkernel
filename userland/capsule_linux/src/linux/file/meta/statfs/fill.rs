@@ -24,7 +24,7 @@ use super::super::super::space::{self, BSIZE};
 
 const STATFS: usize = 120;
 
-/* f_flags: ST_VALID, which Linux always sets, and the mount's options. */
+/* f_flags: ST_VALID, which Linux always sets, and the options of the mount. */
 const ST_VALID: u64 = 0x20;
 
 const OPTS: [(&str, u64); 5] =

@@ -34,13 +34,13 @@ pub struct Spec {
     pub log: Log,
     /// The PCR values the document carries and the quote signs.
     pub pcr: Vec<(u8, [u8; 32])>,
-    /// Values the quote's digest covers in place of the document's.
+    /// Values the digest covers of the quote in place of those of the document.
     pub quoted: Vec<(u8, [u8; 32])>,
     pub challenge: Option<[u8; 32]>,
     /// `iommu_vendor`, `iommu_enforcing`, `unconfined_grants`,
     /// `identity_devices`.
     pub dma: (u8, bool, u32, u32),
-    /// A posture to bind into `extraData` in place of the document's.
+    /// A posture to bind into `extraData` in place of those of the document.
     pub bound_dma: Option<(u8, bool, u32, u32)>,
     pub quote: fn(&mut Quote),
     pub after_sign: fn(&mut Vec<u8>),

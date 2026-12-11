@@ -22,7 +22,7 @@ use super::send;
 use super::types::FrameKind;
 use crate::tcp_client;
 
-/// Nothing arrived inside the caller's budget. Not a failure of the link.
+/// Nothing arrived inside the budget of the caller. Not a failure of the link.
 pub const E_TIMEOUT: u16 = 200;
 /// The peer sent a close frame, so the session is over.
 pub const E_CLOSED: u16 = 201;
@@ -30,7 +30,7 @@ pub const E_CLOSED: u16 = 201;
 /// One frame off the link: its bytes, and whether the gateway sent it as
 /// text. The two are not interchangeable. A binary frame is an encrypted
 /// blob under the session key; a text frame is a control message in the
-/// clear, and running one through the other's parser only ever fails.
+/// clear, and running one through the parser of the other only ever fails.
 pub struct Frame {
     pub len: usize,
     pub text: bool,
@@ -52,7 +52,7 @@ pub fn recv_binary(tcp_port: u32, stream: u32, out: &mut [u8], wait_ms: i64) -> 
                 }
                 FrameKind::Ping => send::send_pong(tcp_port, stream, &ctrl[..frame.len])?,
                 FrameKind::Pong => {}
-                // Too long for the caller's buffer. It is stepped over whole,
+                // Too long for the buffer of the caller. It is stepped over whole,
                 // so the frames behind it are still read in their places,
                 // rather than the error taking every byte held with it.
                 FrameKind::Oversized => {

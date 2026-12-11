@@ -17,7 +17,7 @@
 use super::scan::{arches, declared, defined};
 use std::path::{Path, PathBuf};
 
-/// Each declaration's missing (arch, name), over the tree at `root`.
+/// Each declaration missing (arch, name), over the tree at `root`.
 fn undefined(root: &Path) -> Vec<String> {
     let src = root.join("src");
     let mut out = Vec::new();

@@ -29,7 +29,7 @@ pub(super) fn draw_entropy() -> Option<Entropy> {
     Entropy::draw(|b| crypto_random(b.as_mut_ptr(), b.len()) == b.len() as i64)
 }
 
-/// A fresh seed for the next pairwise rekey's SNonce, taken once a rekey has
+/// A fresh seed for the SNonce of the next pairwise rekey, taken once a rekey has
 /// finished. Without one the station keeps its seed; its count of rekeys
 /// still keeps every SNonce new.
 pub(in crate::serve) fn reseed(link: &mut RtlLink<Regs, Grant, Grant>) {

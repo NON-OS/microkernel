@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A window's two buffers and the swapchain over them. The compositor reads
+//! The two buffers of a window and the swapchain over them. The compositor reads
 //! the one shown; the bridge draws only in the other, taken once the
 //! compositor released it (nonos_surface Swap, MkSurfaceFenceWait), so a
-//! guest's frame is never composed half laid. Each buffer is registered,
+//! the frame of the guest is never composed half laid. Each buffer is registered,
 //! shared read only with the compositor and, when it scans out client
 //! buffers, with the display driver it names.
 
@@ -84,7 +84,7 @@ impl Buffers {
 
     /// `px`, buffer 0 drawn, registered at `shape` and shared with each of
     /// `peers` (the compositor, then the scanout driver if any), as the
-    /// layer's chain in band `z` with buffer 0 shown. All or none: a buffer
+    /// the chain of the layer in band `z` with buffer 0 shown. All or none: a buffer
     /// that fails gives back the one before it (and a pair refused is let
     /// go of whole as it drops).
     pub fn register(
@@ -187,7 +187,7 @@ impl Buffers {
         })
     }
 
-    /// Buffer `i`'s pixels, out of the pair while they are drawn.
+    /// Buffer `i` pixels, out of the pair while they are drawn.
     pub fn take(&mut self, i: usize) -> Pixels {
         self.px.get_mut(i).map(mem::take).unwrap_or_default()
     }
@@ -204,7 +204,7 @@ impl Buffers {
         Some(self.swap.as_ref()?.present(i, Damage { x, y, width, height }))
     }
 
-    /// The compositor's answer: taken, buffer `i` is shown.
+    /// The answer of the compositor: taken, buffer `i` is shown.
     pub fn settle(&mut self, p: Pending, taken: bool) -> bool {
         self.swap.as_mut().is_some_and(|s| s.settle(p, taken).is_ok()) && taken
     }

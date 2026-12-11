@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host-runnable proofs for the e1000e driver. The driver's own files are
+//! Host-runnable proofs for the e1000e driver. The files of the driver are
 //! included through `#[path]` and run unchanged against host memory and a
 //! modelled register window (`nonos_devmodel`); `nonos_libc` is the shim in
 //! `libc_shim`.
@@ -24,7 +24,7 @@ extern crate alloc;
 
 #[path = "../../capsule_driver_e1000e/src/constants/mod.rs"]
 pub mod constants;
-// Mounted from the driver's src directory, so discover.rs finds its own
+// Mounted from the src directory of the driver, so discover.rs finds its own
 // `support` module beside it, as in the capsule.
 #[path = "../../capsule_driver_e1000e/src"]
 mod discover_dir {
@@ -56,7 +56,7 @@ mod tests;
 
 /// OP_RX_PACKET refuses a frame the reply buffer cannot hold before it
 /// builds a reply, so no reply names bytes past the buffer (ledger H-12;
-/// the behaviour is tested against e1000's handler in e1000_proofs).
+/// the behaviour is tested against the handler of e1000 in e1000_proofs).
 #[cfg(test)]
 #[test]
 fn rx_packet_refuses_a_frame_the_reply_buffer_cannot_hold() {

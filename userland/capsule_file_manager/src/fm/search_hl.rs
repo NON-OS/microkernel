@@ -44,7 +44,7 @@ pub fn find_ci(hay: &str, needle: &str) -> Option<(usize, usize)> {
     None
 }
 
-/// Paints the match band behind a result row's text, before `screen_row` draws
+/// Paints the match band behind the text of a result row, before `screen_row` draws
 /// the glyphs over it. The store matches on the whole path, so both the title
 /// and the parent line are offered the query and whichever contains it lights
 /// up; a content-only hit matches neither and is left unbanded.

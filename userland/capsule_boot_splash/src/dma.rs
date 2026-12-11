@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Whether this boot runs with device DMA unconfined: the no-IOMMU posture,
-//! which the kernel marks in MkProcStat's header (`BOOT_DMA_UNCONFINED`).
+//! which the kernel marks in the header of MkProcStat (`BOOT_DMA_UNCONFINED`).
 //! MkProcStat needs no capability. A kernel that will not answer is taken
-//! as confined, the same reading an older kernel's zero gives.
+//! as confined, the same reading the zero gives of an older kernel.
 
 use core::mem::size_of;
 

@@ -1,7 +1,7 @@
 # nonos_qjs: a no_std JavaScript engine for the browser capsule
 
 This crate embeds QuickJS-ng as a freestanding, no_std JavaScript engine and
-binds it to the browser's DOM. It exists because the browser's own tree-walk
+binds it to the DOM of the browser. It exists because the tree-walk of the browser
 interpreter, while good for light dynamic pages, cannot run production framework
 bundles: React, Vue and Svelte lean on Symbol, getters and setters, Proxy,
 prototypes, typed arrays, precise microtask timing and ES modules, and they are
@@ -81,12 +81,12 @@ callbacks reach the tree without globals.
 Bound today:
 
 - document.createElement, getElementById, querySelector, querySelectorAll (the
-  last two backed by the browser's own css::select), and document.body.
+  last two backed by the css of the browser::select), and document.body.
 - element.appendChild, removeChild, setAttribute, getAttribute, innerHTML
-  (parsed and grafted with the browser's HTML parser).
+  (parsed and grafted with the browser HTML parser).
 - element.textContent (get and set), className (get and set), id, tagName.
 - element.style.<prop> = <val> through a Proxy set-trap, accumulating into the
-  node's inline style, with camelCase keys converted to kebab-case.
+  the inline style of node, with camelCase keys converted to kebab-case.
 - element.addEventListener and event dispatch: listeners are held with a
   duplicated function reference so they survive between the script run and a
   later UI event; dispatch fires them with an event object and drains the job
@@ -94,9 +94,9 @@ Bound today:
 
 ## The page executor
 
-`qjs_run::run_scripts(dom)` collects a page's `<script>` elements, runs them
+`qjs_run::run_scripts(dom)` collects a page `<script>` elements, runs them
 through QuickJS with the DOM installed, and returns the engine. Because the
-engine holds the page's listeners and closure state, it is returned rather than
+engine holds the page listeners and closure state, it is returned rather than
 dropped, so later UI events can be dispatched into it. The caller lays the
 mutated tree out afterwards, which is the reflow.
 
@@ -104,11 +104,11 @@ The browser wires this in at page commit. `fetch::render_response` now hands
 back the parsed DOM alone; the page state homes it in `state.page_dom` and then
 `fetch::commit_html` runs its scripts through QuickJS against that stable
 address, keeps the engine in `state.engine`, and lays the mutated tree out. The
-engine holds a pointer into `page_dom`, which keeps its address for the page's
+engine holds a pointer into `page_dom`, which keeps its address for the page
 life, so a navigation drops the engine before it replaces the DOM. A click, a
 form field edit or a submit dispatches straight into the retained engine and the
 page relays out, so a script that mutates the tree in response to input is
-reflected on screen. QuickJS is the browser's only script executor. The earlier
+reflected on screen. QuickJS is the only script executor of the browser. The earlier
 tree-walk interpreter under capsule_browser/src/browser/js is still compiled,
 but `World::empty` is an inert companion that no script runs in.
 
@@ -134,7 +134,7 @@ favour of the live render path.
 ## The freestanding fixes
 
 Two defects only show up in the freestanding, on-device build and were fixed
-against the engine's own contract:
+against the contract of the engine:
 
 - `JS_Eval` requires its input to be NUL terminated (`input[len] == '\0'`). The
   Rust caller passes a `&str`, which is not, so the eval shim now copies the
@@ -147,7 +147,7 @@ against the engine's own contract:
 
 ## Honest status and remaining work
 
-The engine is the browser's script executor: page scripts run through QuickJS,
+The engine is the script executor of the browser: page scripts run through QuickJS,
 the engine is retained for event dispatch, and the tree relays out after input.
 The engine, the DOM write and query surface, events and inline style are done,
 building and running on the kernel. What remains to render an arbitrary React or

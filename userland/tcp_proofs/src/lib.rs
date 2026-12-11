@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for net.tcp, run against the capsule's own source.
+//! Host proofs for net.tcp, run against the source of the capsule.
 //!
 //! Every module of the capsule is included at the crate root where it names
-//! itself, except main.rs (the entry point) and the server's inbox loop. The
+//! itself, except main.rs (the entry point) and the inbox loop of the server. The
 //! proofs call the request handlers the loop would have called, and a peer
 //! played behind the stand-in nonos_libc answers the segments the capsule
 //! sends and feeds it the ones a network would.
@@ -31,7 +31,7 @@ pub mod ip_client;
 #[path = "../../capsule_net_tcp/src/protocol/mod.rs"]
 pub mod protocol;
 pub mod server;
-// The capsule's own lint choices, allowed on the include rather than restyled.
+// The lint choices of the capsule, allowed on the include rather than restyled.
 #[allow(clippy::new_without_default, clippy::while_let_loop)]
 #[path = "../../capsule_net_tcp/src/state/mod.rs"]
 pub mod state;

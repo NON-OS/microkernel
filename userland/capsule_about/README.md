@@ -2,15 +2,14 @@
 
 ## Role
 
-`capsule_about` is the "About" window: the machine's account of itself. It is a
+`capsule_about` is the "About" window: the machine account of itself. It is a
 GUI app on `nonos_app_skeleton`, a 1000 by 680 surface (`WIN_W`/`WIN_H` in
 `src/about/ui/metrics.rs`), with seven sections: Overview, Proofs, System,
-Trust, Verify, Display and Licenses (`src/about/section.rs`). It reads the
-kernel's own records and draws conclusions from them; it reaches no transport.
+Trust, Verify, Display and Licenses (`src/about/section.rs`). It reads the records of the kernel and draws conclusions from them; it reaches no transport.
 The capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md),
+[docs/using/apps.md](../../docs/using/apps.md),
 and the system apps page is
-[docs/handbook/apps/system-apps.md](../../docs/handbook/apps/system-apps.md).
+[docs/using/apps.md](../../docs/using/apps.md).
 
 ```text
 nonos_app_skeleton::run  (window, input, frame loop)
@@ -63,7 +62,7 @@ services:
 CoreExec runs user code; IPC reaches policy, attest and the window services;
 Memory is the heap; GraphicsDisplayQuery reads the framebuffer size for Display;
 GraphicsSurfaceCreate makes its window surface; AttestRead reads the attestation
-entries and every live capsule's mask from `MkProcStat`. No Network, FileSystem,
+entries and the mask of every live capsule from `MkProcStat`. No Network, FileSystem,
 Crypto, Driver, Admin or RegisterService capability is requested: the window
 draws conclusions from what it reads and never reaches a transport. The kernel
 installs the mask from the verified manifest at spawn; the capsule cannot widen
@@ -115,14 +114,14 @@ the painted surface; on a `capsule-serial-debug` kernel it also emits fixed
 
 The window owns its UI state in its own memory: the active section, scroll
 offsets and the snapshots it read this frame. The process table is read whole
-(`src/about/data/verify/procs.rs`), sized from the kernel's live count, so the
+(`src/about/data/verify/procs.rs`), sized from the live count of the kernel, so the
 Runtime count, the live checks and the proof board cover every process. It owns
 no persistent state and no shared memory beyond its surface.
 
 ## Operating rules
 
 - Count the word the process table holds for this pid, not the mask the build
-  declares; the declared `MASK` is only Verify's yardstick (`src/about/data/own.rs`).
+  declares; the declared `MASK` is the yardstick of only Verify (`src/about/data/own.rs`).
 - Never draw Unknown or a refusal as a pass.
 - Ask no transport anything; read the route and proofs from `policy` and the
   `attest` board, where only the transports post.
@@ -135,7 +134,7 @@ no persistent state and no shared memory beyond its surface.
 ## Release evidence
 
 `userland/attest_doc_proofs` holds the attestation-document format the kernel
-signs and the Proofs board's verdict rule on the host. `userland/apps_proofs`
+signs and the verdict rule of the Proofs board on the host. `userland/apps_proofs`
 (`about_tests`) holds the badge rule, the capability count and the present-path
 choice.
 

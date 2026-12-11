@@ -31,7 +31,7 @@ pub struct Found {
     pub device_id: u64,
     pub vendor: u16,
     pub device: u16,
-    /// BAR0's size, for the grant.
+    /// The size of BAR0, for the grant.
     pub size: u64,
 }
 

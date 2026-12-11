@@ -16,7 +16,7 @@
 
 //! Two address spaces after a fork, and nothing passing between them.
 //!
-//! A child starts with a copy of its parent's memory; that is fork. What must
+//! A child starts with a copy of the memory of its parent; that is fork. What must
 //! not happen after is a write on one side appearing on the other, or either
 //! reaching into the other. The child reports through its exit status.
 

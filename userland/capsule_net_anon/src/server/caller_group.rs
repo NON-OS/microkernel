@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The process a caller belongs to, which its streams are isolated by
-//! (circuit/isolation.rs). The kernel reports the sending thread; an app's
+//! (circuit/isolation.rs). The kernel reports the sending thread; an app
 //! threads are one app, and keyed apart they would each take circuits of
 //! their own out of the eight.
 
@@ -24,7 +24,7 @@ use nonos_libc::mk_syscall_raw;
 const THREAD_GROUP: i64 = u32::from_le_bytes(*b"MTGR") as i64;
 
 /// The thread group of `pid`, its process. `pid` itself when the kernel
-/// names none: a pid is in one process only, so that divides an app's
+/// names none: a pid is in one process only, so that divides an app
 /// streams further, and never joins two apps' streams.
 pub fn group(pid: u32) -> u32 {
     let g = mk_syscall_raw(THREAD_GROUP, [u64::from(pid), 0, 0, 0, 0, 0]);

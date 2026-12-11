@@ -40,7 +40,7 @@ pub(super) fn stat(v: &View) -> Vec<u8> {
     let btime = wall.saturating_sub(family_ms()) / 1000;
     let running = v.procs.iter().filter(|p| !p.sleeping).count();
     /*
-     * Each CPU's line is the family's whole count: the kernel does not say
+     * The line of each CPU is the whole count of the family: the kernel does not say
      * which CPU ran which tick, and one CPU is all most families are told.
      */
     let mut s = alloc::format!("cpu  {cpu}\n");

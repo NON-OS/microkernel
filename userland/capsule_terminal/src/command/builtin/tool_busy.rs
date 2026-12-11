@@ -17,8 +17,8 @@
 //! A tool the kernel says is already running, when it may only be ending.
 //! Pure, so terminal_line_proofs holds it.
 //!
-//! The terminal finishes a job when `mk_wait` gives the program's status,
-//! and the kernel frees the program's endpoints a little later, when its
+//! The terminal finishes a job when `mk_wait` gives the status of the program,
+//! and the kernel frees the program endpoints a little later, when its
 //! teardown runs. `linux` runs under one endpoint (`app.linux.term`), so a
 //! second `linux` asked for in between was refused as "one is already
 //! running" though the first had ended: the second Linux command after the
@@ -37,7 +37,7 @@ pub fn may_be_ending(name: &[u8], rc: i64) -> bool {
     name == b"linux" && rc == ERRNO_EXIST
 }
 
-/// What follows the tool's name when the kernel still refuses it as running.
+/// What follows the name of the tool when the kernel still refuses it as running.
 pub fn running_said(name: &[u8]) -> &'static [u8] {
     match name {
         b"linux" => b": a Linux program is already running in a terminal; one runs at a time, so end it (Ctrl-C) first",

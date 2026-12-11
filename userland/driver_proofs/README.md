@@ -13,8 +13,8 @@ device capacity. A Kani harness proves the bounds over every request body and
 every capacity.
 
 This is an isolation property. A request that passed the parser could otherwise
-address storage outside the device, so the bound is what keeps one client's I/O
-from reaching another's.
+address storage outside the device, so the bound is what keeps one client I/O
+from reaching another.
 
 ## Run
 
@@ -24,5 +24,5 @@ cargo test --release
 cargo kani                # all-input bounds (requires Kani)
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

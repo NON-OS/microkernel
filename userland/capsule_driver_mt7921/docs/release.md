@@ -41,8 +41,8 @@ power tables, 6 GHz, the MT7925, access point and monitor modes.
 
 ## Verification
 
-`userland/mt7921_proofs`: the driver's own source over a modelled chip, its
+`userland/mt7921_proofs`: the source of the driver over a modelled chip, its
 MCU and a WPA2 access point (bring-up, download, channel grants, a join and
 data). `verification/host_mutants/mt7921.json`: one mutant per rule, each
-caught. `scripts/check_mediatek_firmware.py`: the package's pins agree
+caught. `scripts/check_mediatek_firmware.py`: the pins of the package agree
 everywhere and no MediaTek byte is in the tree.

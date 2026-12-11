@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A BusLogic MultiMaster adapter as VirtualBox's DevBusLogic answers the
+//! A BusLogic MultiMaster adapter as the DevBusLogic of VirtualBox answers the
 //! driver: the status, command/data and interrupt registers, the hard reset
 //! and its diagnostics, the commands the driver sends with their parameters
 //! and replies, and the extended mailboxes, each CCB the adapter takes run
-//! on `nonos_scsi`'s simulated units and its completion posted in the
+//! on `nonos_scsi` simulated units and its completion posted in the
 //! incoming mailbox.
 
 #[path = "../../nonos_scsi/src/sim.rs"]

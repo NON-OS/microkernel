@@ -17,7 +17,7 @@
 //! The frame tracer the compositor carries. Off, every hook is one test of
 //! a flag; on, each frame that drew anything is one line on the debug
 //! channel (serial in a build with capsule serial output, and the
-//! compositor's own inbox).
+//! the inbox of compositor).
 
 use super::calib::Calib;
 use super::clock::{self, Source};

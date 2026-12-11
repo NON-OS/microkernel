@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The minus action icon: a whole 192-pixel mask that marks something, keeps a
-//! clear border, copies no other icon, and is the plus icon's horizontal arm.
+//! clear border, copies no other icon, and is the horizontal arm of the plus icon.
 
 use nonos_toolkit::icons::{mask, IconId};
 

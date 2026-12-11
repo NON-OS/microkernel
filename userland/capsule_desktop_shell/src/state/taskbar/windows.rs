@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The app windows the window manager has said are open, by owner and window
-//! id: an app's window id is fixed in its manifest, so every instance of an
+//! id: the window of an app id is fixed in its manifest, so every instance of an
 //! app opens a window with the same id, and only the pid tells them apart. An app
-//! can have several (one per numbered instance), so the dock's running mark
+//! can have several (one per numbered instance), so the dock running mark
 //! is "any window of this app is open", not the last event seen: closing a
 //! second terminal used to put the mark out while the first was still up.
 //! The app a closing window belonged to is remembered from its open, since
@@ -26,7 +26,7 @@
 use super::set_open::set_taskbar_open;
 use super::types::{TaskbarState, TrackedWindow};
 
-/// Cap on remembered windows; the kernel's instance tables allow far fewer.
+/// Cap on remembered windows; the instance tables of the kernel allow far fewer.
 const TRACKED_MAX: usize = 64;
 
 /// Record that `window_id`, owned by `pid`, of app `index` opened.
@@ -43,7 +43,7 @@ pub fn track_window_opened(state: &mut TaskbarState, window_id: u32, pid: u32, i
     super::expect::window_came(state, index);
 }
 
-/// Record that `pid`'s window `window_id` closed. Returns the app it belonged to, when the
+/// Record that `pid` window `window_id` closed. Returns the app it belonged to, when the
 /// shell saw it open. The app stays marked running while another of its
 /// windows is open.
 pub fn track_window_closed(state: &mut TaskbarState, pid: u32, window_id: u32) -> Option<usize> {
@@ -56,9 +56,9 @@ pub fn track_window_closed(state: &mut TaskbarState, pid: u32, window_id: u32) -
     Some(index)
 }
 
-/// The app of `pid`'s window `window_id`, when the shell saw it open. A
+/// The app of `pid` window `window_id`, when the shell saw it open. A
 /// focus notice for a window the shell tracks is named from here, not by
-/// asking the service registry for each launcher app's instance names in
+/// asking the service registry for the instance names of each launcher app in
 /// turn (up to 85 lookups on every click that moves the focus).
 pub fn app_of_window(state: &TaskbarState, pid: u32, window_id: u32) -> Option<usize> {
     let w = state.windows.iter().find(|w| w.window_id == window_id && w.pid == pid)?;

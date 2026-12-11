@@ -31,10 +31,10 @@ pub(in super::super) fn at(path: &[u8], mode: u32, size: u64, mtime_ms: u64) -> 
     Meta { mode, size, ino: inode(path), nlink: 1, rdev: 0, dev, mtime_ms, atime_ms }
 }
 
-/// One of the built-in BusyBox's programs in a bin directory the tree has no
-/// file for: execve runs it (exec_resolve), so it is there to a shell's PATH
-/// search and to make's, which look before they run. Read-only, executable,
-/// the built-in's size.
+/// One of the programs of the built-in BusyBox in a bin directory the tree has no
+/// file for: execve runs it (exec_resolve), so it is there to a shell PATH
+//those of / search and to make, which look before they run. Read-only, executable,
+/// the built-in size.
 pub(super) fn built_in(full: &[u8]) -> Option<Meta> {
     crate::linux::built_in::serves(full)?;
     Some(at(full, S_IFREG | 0o555, crate::linux::built_in::size(), 0))

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where a dialog's buttons sit in their row, and how wide the row is.
+//! Where the buttons of a dialog sit in their row, and how wide the row is.
 
 use alloc::vec;
 use alloc::vec::Vec;

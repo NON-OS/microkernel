@@ -3,12 +3,12 @@
 ## Role
 
 `capsule_driver_mpt` drives the LSI Fusion-MPT SCSI controllers through
-their MPI 1.x message interface: the 53C1030 (PCI 1000:0030; VMware's LSI
-Logic Parallel, VirtualBox's LsiLogic) and the SAS1068 (1000:0054; VMware's
-LSI Logic SAS, VirtualBox's LsiLogic SAS, QEMU's `mptsas1068`). VMware
+their MPI 1.x message interface: the 53C1030 (PCI 1000:0030; VMware LSI
+Logic Parallel, the LsiLogic of VirtualBox) and the SAS1068 (1000:0054; VMware
+LSI Logic SAS, the LsiLogic SAS of VirtualBox, QEMU `mptsas1068`). VMware
 configures one of these for most guests. It serves the disks and CD/DVD
 drives on its targets on the block wire (`NBW1`). The SCSI commands are
-`nonos_scsi`'s and the block wire is `nonos_scsi_serve`'s, shared with every
+`nonos_scsi` and the block wire is `nonos_scsi_serve`, shared with every
 SCSI host driver; this capsule only moves a SCSI IO request through the IOC.
 
 ```text
@@ -35,11 +35,11 @@ kernel block layer / installer --NBW1 (unit)--> driver.mpt0
 ## Interface contract
 
 The block wire as `nonos_scsi_serve` serves it, the same as every SCSI
-host driver's: HEALTHCHECK 1, GEOMETRY 2 (blocks, block bytes, max transfer
+those of host driver: HEALTHCHECK 1, GEOMETRY 2 (blocks, block bytes, max transfer
 65536, flags 1 removable / 2 read-only / 4 a medium in), READ 3, WRITE 4,
 FLUSH 5, IDENTIFY 6 (vendor and product, serial, medium 6). Units are
-numbered in scan order, by target (as many as the IOC's facts give) then
-LUN (to 7). Statuses beside the wire's own: -5 (the target or the IOC
+numbered in scan order, by target (as many as the facts of the IOC give) then
+LUN (to 7). Statuses beside the wire: -5 (the target or the IOC
 failed the command, or moved less than asked), -6 (no target, or a block
 past the medium), -30 (write protected or a CD drive), -110 (the IOC did
 not complete the request in 30 s; it was reset and brought up again), -123
@@ -50,7 +50,7 @@ not complete the request in 30 s; it was reset and brought up again), -123
 `CoreExec`, `IPC`, `Memory`, `Driver`, `DeviceEnum`, `Mmio`, `Dma`
 (`CAPSULE_REQUIRED_CAPS = 0xB8019`); `Debug` optional
 (`CAPSULE_OPTIONAL_CAPS = 0x100`). No `Pio`, `Irq` or `Network`. CoreExec
-is for the driver's own pid: its serve loop also drains its reply endpoint,
+is for the pid of the driver: its serve loop also drains its reply endpoint,
 and a reply no caller took is dropped rather than answered.
 
 ```text
@@ -59,13 +59,13 @@ forbidden: any other device, the I/O and diagnostic BARs, events, config
            pages, firmware, network, files
 ```
 
-Only the kernel's own client (sender pid 0) and a sender the kernel says
+Only the kernel client (sender pid 0) and a sender the kernel says
 holds StoreWrite reach the medium; the kernel is asked on every request.
 
 ## Privacy and persistence
 
 The driver keeps no block beyond the request it serves. The console names
-each unit's address, vendor, product and size, never its serial number.
+each unit address, vendor, product and size, never its serial number.
 
 ## Runtime lifecycle
 
@@ -73,7 +73,7 @@ Claim, command bits, the register window, the DMA grant. Every interrupt
 masked; the IOC ready (a message unit reset when it is not, up to 10 s);
 IOC FACTS through the doorbell handshake (the start word, each message
 dword acked, the reply sixteen bits per doorbell interrupt and one more to
-end it): its request frame size checked against the SCSI request's, its
+end it): its request frame size checked against those of the SCSI request, its
 device count, one bus; IOC INIT through the handshake (the host driver,
 those devices on one bus, 128-byte reply frames, every high address half
 zero, MPI 1.5) and the IOC operational; the eight reply frames handed to
@@ -111,12 +111,12 @@ back is given up on and every later request answers -5.
 
 The block wire as `nonos_scsi_serve/src/wire` defines it; the MPI 1.x
 system interface, the handshake and the IOC FACTS, IOC INIT, PORT ENABLE
-and SCSI IO messages and replies as LSI's MPI specification and Linux's
+and SCSI IO messages and replies as LSI MPI specification and Linux
 `mpi*.h` lay them out (`src/constants/regs.rs`, `src/constants/msg.rs`).
 
 ## State ownership
 
-The capsule owns the IOC, its frames and the buffer. The kernel's block
+The capsule owns the IOC, its frames and the buffer. The kernel block
 layer owns what is read and written, and when.
 
 ## Operating rules
@@ -130,27 +130,27 @@ layer owns what is read and written, and when.
 
 ## Release target
 
-Disks and CD drives on VMware's and VirtualBox's LSI Logic controllers and
-QEMU's `mptsas1068`, read and written through the block layer.
+Disks and CD drives on VMware and the LSI Logic controllers of VirtualBox and
+QEMU `mptsas1068`, read and written through the block layer.
 
 ## Release evidence
 
 `mpt_proofs` runs the shipping source and `nonos_scsi_serve` against an
 MPI 1.x IOC model (the doorbell and its handshake, the message unit reset,
 IOC FACTS and IOC INIT, the request FIFO, the reply post and free FIFOs,
-each SCSI IO request run on `nonos_scsi`'s simulated units): the bring-up
+each SCSI IO request run on `nonos_scsi` simulated units): the bring-up
 in order with every field of IOC INIT, an operational IOC reset first,
-every refusal, an older IOC's shorter facts, port enable answered in a
-frame, the scan across the IOC's devices, discovery of both parts, what
+every refusal, the shorter facts of an older IOC, port enable answered in a
+frame, the scan across the devices of the IOC, discovery of both parts, what
 each frame carries, context and address replies, every reply frame given
 back, every IOC status, sense, an underrun and a recovered error, a lost
-request and the IOC brought back once, the IOC given up on. A boot is the project's.
+request and the IOC brought back once, the IOC given up on. A boot is that of the project.
 
 ## Release checklist
 
 - Signed manifest and kernel mirror present (`driver_mpt` keys).
 - `mpt_proofs` and `nonos_scsi` tests pass.
-- The kernel's block layer row for `driver.mpt0` (the maintainers').
+- The block layer row of the kernel for `driver.mpt0` (the maintainers').
 - VMware with LSI Logic Parallel and LSI Logic SAS, VirtualBox with
   LsiLogic and LsiLogic SAS, and QEMU `-device mptsas1068` install to and
   boot from the disk.

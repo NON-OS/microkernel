@@ -9,7 +9,7 @@ use nonos_policy_proto::setup_record::HOST_MAX;
 
 use super::rules::Refused;
 
-/* The kernel's own name for a machine nobody named. */
+/* The name of the kernel for a machine nobody named. */
 const SYSTEM_HOST: &[u8] = b"nonos";
 
 pub struct HostState {
@@ -24,7 +24,7 @@ impl HostState {
         Self { line: [0; HOST_MAX], len: 0, refused: None }
     }
 
-    /* What was typed; empty leaves the system's name standing. */
+    /* What was typed; empty leaves the name standing of the system. */
     pub fn typed(&self) -> &[u8] {
         &self.line[..self.len]
     }

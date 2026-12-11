@@ -30,7 +30,7 @@ pub(super) fn drew_a_path(state: &mut Manager, now: u64) {
     if state.last == Some(Why::NoPath) {
         state.last = None;
     }
-    /* The next fetch, as Tor's client schedules it (fetch_rule.rs). */
+    /* The next fetch, as the client of Tor schedules it (fetch_rule.rs). */
     let mut bytes = [0u8; 8];
     let _ = crypto_random(bytes.as_mut_ptr(), bytes.len());
     let (va, fu, vu) = (state.valid_after, state.fresh_until, state.valid_until);

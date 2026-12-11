@@ -4,7 +4,7 @@
 
 simplex.ui, the native SimpleX chat window, a no_std capsule on
 `nonos_app_skeleton` and the toolkit. It holds no network and no key. It
-speaks the official simplex-chat core's chat API, JSON text frames over the
+speaks the official simplex-chat core chat API, JSON text frames over the
 WebSocket the CLI serves when started with `-p PORT`, and the core runs in
 its own box with its own database (simplex.core).
 
@@ -23,7 +23,7 @@ its own box with its own database (simplex.core).
   API (the upgrade, masked text frames out, frames in, pings answered) over
   a `Pipe`; and `Transcript`, a recorded
   session in the v6 shapes the host proofs replay. All pure.
-- `src/serve/`: the window's pipe, one SERVE_ONE connection on
+- `src/serve/`: the pipe of the window, one SERVE_ONE connection on
   `linux.serve.app.simplex` in the `nonos_serve_wire` frames, and `open`, which starts the
   core (MkAppLaunch of `linux.kali.nonos-simplex-core`) and asks for the
   endpoint each quarter second. After 20 seconds with no answer it asks
@@ -42,7 +42,7 @@ its own box with its own database (simplex.core).
 - `src/ui/`: the window. Chat list on the left (name, last message, time,
   unread count), the chat on the right (bubbles, ours on the right, time and
   delivery status), the compose line at the bottom. Colours from the live
-  theme; boxes grow with the toolkit's text scale.
+  theme; boxes grow with the text scale of the toolkit.
 
 ## Keys
 
@@ -55,7 +55,7 @@ also takes `/invite`, `/address`, `/connect <link>` and `/accept`.
 ## State and privacy
 
 Everything is in memory and goes with the window. The chats, keys and
-database are the core's, in the core's home.
+database are those of the core, in the home of the core.
 
 ## Build and test
 
@@ -69,8 +69,8 @@ database are the core's, in the core's home.
 `Capsule.mk` declares `simplex-ui` (`app.simplex`, ports 5014 and 5015);
 `mk/20-build.mk` includes it, the desktop profile turns on
 `nonos-capsule-simplex-ui`, and the kernel mirror in
-`src/userspace/capsule_simplex_ui` starts one window when the desktop's
-SimpleX tile is pressed, never at boot. the project's steps remain: publisher
+`src/userspace/capsule_simplex_ui` starts one window when the desktop
+SimpleX tile is pressed, never at boot. the steps of the project remain: publisher
 keys (`nonos-data/trust/keys/simplex_ui_publisher_{ed25519,mldsa65}.pub` and
 their seeds), the signed certificate, manifest and trailer under
 `nonos-data/trust/capsules/` and the key manifest entry.

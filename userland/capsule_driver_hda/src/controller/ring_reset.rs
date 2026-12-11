@@ -45,7 +45,7 @@ pub(crate) fn restart(regs: Regs) -> bool {
     // between 0 and it once more.
     // SAFETY: CORBWP is a global register, inside the window (`crate::regs`).
     unsafe { regs.w16(CORBWP, 0) };
-    // The handshake's outcome is not a reason to give up: some controllers
+    // The outcome of the handshake is not a reason to give up: some controllers
     // clear the bit without showing it (corb/mod.rs).
     let _ = reset_read_pointer(regs);
     // SAFETY: the ring registers are global ones, inside the window (`crate::regs`).

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A pill's natural size, which its size and its layout share.
+//! The natural size of a pill, which its size and its layout share.
 
 use super::Pill;
 use crate::design::scale::scale;
@@ -23,7 +23,7 @@ use crate::design::text_role::TextRole;
 use crate::widgets::text;
 
 impl Pill<'_> {
-    /// The label's width plus `PILL_PAD` each side, plus the icon or dot and
+    /// The label width plus `PILL_PAD` each side, plus the icon or dot and
     /// a `SPACE.xs` gap when there is one, plus any count and the `SPACE.sm`
     /// gap before it, by `PILL_H`.
     pub fn size(&self) -> (u32, u32) {

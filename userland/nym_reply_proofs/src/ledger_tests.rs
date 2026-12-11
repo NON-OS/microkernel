@@ -98,7 +98,7 @@ fn fragments_for_an_exit_no_longer_in_use_are_dropped_at_once() {
     ledger.sent(id(3, 1), EXIT_A, vec![0; 8], 0, 10_000, 1);
     ledger.sent(id(4, 1), EXIT_B, vec![0; 8], 0, 10_000, 1);
     let mut out = Vec::new();
-    // Long before either is due: a rotation must not leave the old exit's
+    // Long before either is due: a rotation must not leave the old exit
     // fragments to be resent to the new one.
     let swept = ledger.due(1, Some(&EXIT_B), &mut out);
     assert!(out.is_empty());

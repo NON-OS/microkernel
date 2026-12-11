@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The console's account of a stream: its first marks and its totals.
+//! The console account of a stream: its first marks and its totals.
 
 use alloc::format;
 
@@ -33,7 +33,7 @@ pub(super) const UNDERRUN_MARK: &str =
     "[HDA] underrun: the queue ran dry; counted, totals at stream stop\n";
 
 impl Refill {
-    /// One line with this run's totals, if it played anything, then a fresh
+    /// One line with the totals of this run, if it played anything, then a fresh
     /// count for the next run.
     pub(super) fn report(&mut self) {
         let p = self.periods;

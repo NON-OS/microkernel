@@ -9,11 +9,11 @@
   verification/host_mutants/rtl8852be.json`. Each of the 46 takes one rule
   or bound out of the driver (a timeout, a retry count, a size edge, a
   ready check, a field of a command, a step of the order, a power-off on
-  failure, the drawn address's bits, a stage mapping) and names the test
+  failure, the drawn address bits, a stage mapping) and names the test
   that then fails; all 46 are killed.
-- Kernel side: `userland/kernel_proofs` holds the inventory's ids and the
-  broker's scope row to `src/ids.rs`, the RTL8852CE to "no driver", the
-  card's name in the NICS table and its spawn.
-- The firmware's sha256 pin: `scripts/baselines/upstream.sha256`.
+- Kernel side: `userland/kernel_proofs` holds the inventory ids and the
+  the scope row of the broker to `src/ids.rs`, the RTL8852CE to "no driver", the
+  card name in the NICS table and its spawn.
+- The sha256 pin of the firmware: `scripts/baselines/upstream.sha256`.
 
 What the proofs cannot show is in [hardware.md](hardware.md).

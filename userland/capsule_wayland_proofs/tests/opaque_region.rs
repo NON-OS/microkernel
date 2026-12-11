@@ -16,7 +16,7 @@
 
 //! A pinned window whose client calls its whole surface opaque is drawn by
 //! the compositor with its alpha unread, as an XRGB buffer is; any other
-//! region, or none, leaves its ARGB pixels blended over the frame's ground
+//! region, or none, leaves its ARGB pixels blended over the frame ground
 //! (region.rs, region_cover.rs, present/pinned/show.rs).
 
 use nonos_app_skeleton::desk;
@@ -34,14 +34,14 @@ const REGION_ADD: u16 = 1;
 const REGION_SUBTRACT: u16 = 2;
 /// wl_surface.set_opaque_region.
 const SET_OPAQUE: u16 = 4;
-/// A second registry, wp_viewporter and the window surface's viewport.
+/// A second registry, wp_viewporter and the viewport of the window surface.
 const REGISTRY2: u32 = 69;
 const VIEWPORTER: u32 = 70;
 const VIEWPORT: u32 = 71;
 /// A buffer shown on a surface four fifths its size, as foot draws at 1.25.
 const DEST: (i32, i32) = (W * 4 / 5, H * 4 / 5);
 
-/// A region's requests, add or subtract, each with its rectangle.
+/// The requests of a region, add or subtract, each with its rectangle.
 type Said = (u16, (i32, i32, i32, i32));
 
 /// A framed toplevel with pins allowed, shown twice whole from buffer 101,
@@ -87,7 +87,7 @@ fn last_opaque() -> Option<bool> {
     desk::with(|d| d.content_opaque.last().copied())
 }
 
-/// The window's next commit, from 103 after 101, once `steps` are its
+/// The next commit of the window, from 103 after 101, once `steps` are its
 /// opaque region: whether its content was named opaque.
 fn opaque_after(steps: &[Said]) -> Option<bool> {
     let mut c = window();
@@ -168,12 +168,12 @@ fn an_opaque_region_naming_no_region_is_the_client_s_error() {
     assert!(error.is_some(), "a wl_buffer named as a region ends the client: {evs:?}");
 }
 
-/// The window's next commit from 103 with its surface given a viewport to
+/// The next commit of the window from 103 with its surface given a viewport to
 /// DEST and `steps` as its opaque region: whether its content was named
 /// opaque, if it was shown from its pin.
 fn opaque_with_viewport(steps: &[Said]) -> Option<bool> {
     // 1920x1080 is shown at 1.25 (the brand rule), so a buffer 1.25 times
-    // its surface is the display's own pixels, shown at its own size.
+    // its surface is the pixels of the display, shown at its own size.
     let mut c = window_on((1920, 1080));
     c.bind(REGISTRY2, &[("wp_viewporter", 1, VIEWPORTER)]);
     c.req(VIEWPORTER, 1, &[A::U(VIEWPORT), A::U(SURFACE)]);
@@ -190,8 +190,8 @@ fn opaque_with_viewport(steps: &[Said]) -> Option<bool> {
 
 #[test]
 fn with_a_viewport_the_region_is_held_to_its_destination() {
-    // foot at a 1.25 scale: its region is in the surface's pixels, the
-    // viewport's destination, not the buffer's.
+    // foot at a 1.25 scale: its region is in the pixels of the surface, the
+    // the destination of the viewport, not the buffer.
     assert_eq!(opaque_with_viewport(&[(REGION_ADD, (0, 0, DEST.0, DEST.1))]), Some(true));
     assert_eq!(opaque_with_viewport(&[(REGION_ADD, (0, 0, i32::MAX, i32::MAX))]), Some(true));
     assert_eq!(opaque_with_viewport(&[(REGION_ADD, (0, 0, DEST.0 - 1, DEST.1))]), Some(false));

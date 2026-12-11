@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The pack's layout, versions 1 and 2. All integers are little-endian and
-//! every offset is from the pack's start. Version 2 keeps one digest for
+//! The pack layout, versions 1 and 2. All integers are little-endian and
+//! every offset is from the start of the pack. Version 2 keeps one digest for
 //! each 4 KiB page of each file in the head, after the names, so a reader
 //! checks only the pages it reads, and starts a file of a page or more on a
 //! page; `build` writes version 2, and both are read.
@@ -24,27 +24,27 @@ pub const MAGIC: [u8; 8] = *b"NONOSPK2";
 pub const VERSION: u16 = 2;
 pub const MAGIC_V1: [u8; 8] = *b"NONOSPK1";
 pub const VERSION_V1: u16 = 1;
-/// A version 2 file's page: where its bytes start, and what one page
-/// digest covers (the last page of a file, its bytes to the file's end).
+/// The page of a version 2 file: where its bytes start, and what one page
+/// digest covers (the last page of a file, its bytes to the file end).
 pub const PAGE: usize = 4096;
 pub const HEADER_LEN: usize = 64;
 pub const ENTRY_LEN: usize = 48;
 /// The most entries an index holds; a pack naming more is refused.
 pub const MAX_ENTRIES: usize = 65536;
-/// The largest pack, header to last byte: one store object (capsule_vfs's
+/// The largest pack, header to last byte: one store object (capsule_vfs
 /// MAX_FILE_BYTES). A version that changes it changes `VERSION`.
 pub const MAX_PACK: usize = 64 << 20;
-/// A name's longest, and a link target's.
+/// A name longest, and those of a link target.
 pub const NAME_MAX: usize = 255;
 pub const TARGET_MAX: usize = 4095;
-/// Where the data area starts, and where each file's bytes start in it.
+/// Where the data area starts, and where the bytes of each file start in it.
 pub const DATA_ALIGN: usize = 4096;
 pub const FILE_ALIGN: usize = 64;
 /// The digest kept for each file: the first bytes of its BLAKE3.
 pub const DIGEST_LEN: usize = 16;
 
-/// Where a file's bytes start: on a page in version 2 when it fills one at
-/// least, so its pages are the store's; every other file on FILE_ALIGN, so
+/// Where the bytes of a file start: on a page in version 2 when it fills one at
+/// least, so its pages are those of the store; every other file on FILE_ALIGN, so
 /// a trailer or a small text file does not take a page of its own.
 pub fn align(paged: bool, len: usize) -> usize {
     match paged && len >= PAGE {

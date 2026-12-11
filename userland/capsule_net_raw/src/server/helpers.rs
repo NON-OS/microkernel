@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the ops share: the lab, the clock, the band, a caller's bits.
+//! What the ops share: the lab, the clock, the band, the bits of a caller.
 
 use alloc::vec;
 use nonos_libc::{mk_args, mk_cap_check, mk_debug, mk_ipc_call, mk_service_lookup, mk_time_millis};
@@ -36,7 +36,7 @@ pub(super) fn now() -> u64 {
     u64::try_from(mk_time_millis()).unwrap_or(0)
 }
 
-/// Show or take down the band's raw network mark; whether the compositor
+/// Show or take down the raw network mark of the band; whether the compositor
 /// answered that it is shown.
 pub(super) fn band(on: bool) -> bool {
     let name = b"compositor";

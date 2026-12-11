@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The meter's ORDER_NEW reply with the id and deposit nonos_nox_chunks
+//! The ORDER_NEW reply of the meter with the id and deposit nonos_nox_chunks
 //! derives, on an escrow and forwarder hash made up here: the config pins
 //! neither yet (Deployment.escrow and forwarder_initcode_hash are None).
 
@@ -52,7 +52,7 @@ pub fn made_at(n: &OrderNew) -> OrderMade {
     m
 }
 
-/// made_at with the meter's salt byte `b`, and refundCommit `commit` if Some.
+/// made_at with the salt byte of the meter `b`, and refundCommit `commit` if Some.
 pub fn salted(n: &OrderNew, b: u8, commit: Option<[u8; 32]>) -> OrderMade {
     let mut m = made(n);
     (m.terms[12], m.terms[13][0]) = (commit.unwrap_or(m.terms[12]), b);
@@ -60,7 +60,7 @@ pub fn salted(n: &OrderNew, b: u8, commit: Option<[u8; 32]>) -> OrderMade {
     m
 }
 
-/// ORDER_NEW's job result for `n` on AT.
+/// The job result of ORDER_NEW for `n` on AT.
 pub fn ordered(n: &OrderNew, r: Result<&[u8], i32>) -> After {
     after_order(&K, n, Some(AT), r)
 }

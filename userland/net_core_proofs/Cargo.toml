@@ -1,7 +1,7 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Host-runnable proofs for net.core's request header decode. Builds for the
+# Host-runnable proofs for the request header decode of the net.core. Builds for the
 # host so `cargo test` runs the real decode, refusal and reply source
 # (included via #[path]) against any bytes a client can send, over the net
 # proofs' stand-in nonos_libc, which keeps each reply.

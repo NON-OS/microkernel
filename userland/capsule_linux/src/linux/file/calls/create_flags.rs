@@ -24,7 +24,7 @@ use crate::linux::abi::errno;
 /* EPOLL_CLOEXEC is O_CLOEXEC (include/uapi/linux/eventpoll.h). */
 const EPOLL_CLOEXEC: u64 = 0o2000000;
 
-/* memfd_create's flags and huge page size field (include/uapi/linux/memfd.h). */
+/* memfd_create flags and huge page size field (include/uapi/linux/memfd.h). */
 const MFD_CLOEXEC: u64 = 0x1;
 const MFD_HUGETLB: u64 = 0x4;
 const MFD_NOEXEC_SEAL: u64 = 0x8;

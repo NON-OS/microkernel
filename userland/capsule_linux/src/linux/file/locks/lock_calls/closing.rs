@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* What a close and an exit take away: POSIX locks and flock's. */
+/* What a close and an exit take away: POSIX locks and those of flock. */
 
 use crate::linux::guest::Guest;
 
@@ -24,7 +24,7 @@ use super::flock::file_of;
 
 /*
  * What a close of `fd` releases: every POSIX lock the process holds on the
- * file, and a description's flock and OFD locks once no other descriptor
+ * file, and a description flock and OFD locks once no other descriptor
  * anywhere in the family holds that description.
  */
 pub fn closing(guest: &Guest, fd: u64) {

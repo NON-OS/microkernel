@@ -19,13 +19,13 @@ use super::super::types::CryptoError;
 use super::super::wipe::wipe;
 use alloc::vec::Vec;
 
-/// BLAKE3's block size. HMAC pads the key to this width, so it has to be the
-/// hash's real block size and not its output size.
+/// The block size of BLAKE3. HMAC pads the key to this width, so it has to be the
+/// hash real block size and not its output size.
 const BLOCK: usize = 64;
 
 /// HMAC-BLAKE3, RFC 2104 over BLAKE3.
 ///
-/// Nym's gateway derives its shared key with HKDF instantiated over BLAKE3
+/// The gateway of Nym derives its shared key with HKDF instantiated over BLAKE3
 /// rather than SHA-256. Using the wrong hash yields a key that is perfectly
 /// usable and shared with nobody.
 ///

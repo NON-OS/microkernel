@@ -42,14 +42,14 @@ fn a_table_this_writer_did_not_write_is_refused() {
     let head = disk.read_sectors(0, 34);
     /* Each header field one up: signature, sizes, LBAs, count, entry size. */
     let header = [0usize, 12, 24, 32, 40, 48, 72, 80, 84].map(|at| (true, at));
-    /* A fifth entry's type, the store's type, the data's name, the ESP's flags. */
+    /* The type of a fifth entry, the type of the store, the name of the data, the flags of the ESP. */
     let array = [4 * 128, 0, 2 * 128 + 56, 3 * 128 + 48].map(|at| (false, at));
     for (in_header, at) in header.into_iter().chain(array) {
         edit(&mut disk, |h, a| if in_header { shift(h, at, 1) } else { a[at] ^= 1 });
         assert_eq!(read_installed(&mut disk), No(NotKept::Table), "{in_header} {at}");
         disk.write_at(0, &head).unwrap();
     }
-    /* The header's own checksum off; then the array's, an unused name. */
+    /* The checksum of the header off; then the array, an unused name. */
     let unused = 100 * 128 + 56;
     for (lba, at) in [(1u64, 16usize), (2 + unused as u64 / 512, unused % 512)] {
         let mut s = disk.read_sectors(lba, 1);

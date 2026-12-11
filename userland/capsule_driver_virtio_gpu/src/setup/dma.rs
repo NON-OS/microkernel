@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The control queue's DMA grant: the rings and the staging page. A failure
+//! The DMA grant of the control queue: the rings and the staging page. A failure
 //! leaves the claim to the caller, which releases it; nothing is unmapped.
 
 use nonos_libc::{mk_dma_map, DmaMapOut};
@@ -23,7 +23,7 @@ use nonos_virtio::Mmio;
 use crate::constants::VQ_REGION_SIZE;
 
 pub struct QueueGrant {
-    /// The driver's view: every access checked against the region.
+    /// The view of the driver: every access checked against the region.
     pub view: Mmio,
     /// What the device is told.
     pub device_addr: u64,

@@ -1,6 +1,6 @@
 # theme_proofs
 
-Host-runnable proofs for the toolkit's theme and the pieces it paints
+Host-runnable proofs for the theme of the toolkit and the pieces it paints
 with. The real theme source, text scale, protocol and several components,
 fonts and design files are included through `#[path]` from
 `../toolkit/src/`; `nonos_policy_proto` is a dependency for the theme

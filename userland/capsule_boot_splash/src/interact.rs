@@ -16,7 +16,7 @@
 
 //! The splash while up: a key toggles the attestation detail, the status
 //! line spins, and it ends when `dwell` says the desktop has it, or with
-//! the compositor's new size when its canvas changes (`follow`).
+//! the new size of the compositor when its canvas changes (`follow`).
 
 use nonos_libc::{mk_ipc_recv_from, mk_uptime_ms, mk_yield};
 
@@ -25,7 +25,7 @@ use crate::look::Look;
 use crate::{display, dwell, keys, proto};
 
 /// Runs the splash on its surface at `base`; None when it is over, or the
-/// compositor's new canvas size to draw it again at.
+/// the new canvas size of the compositor to draw it again at.
 pub(crate) fn interact(comp: u32, base: u64, look: &Look, f: &mut Follow) -> Option<Size> {
     let (w, h, stride) = f.size;
     let spx = stride as usize / 4;

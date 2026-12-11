@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Signal delivery, from the guest's side: install a handler with its own
+//! Signal delivery, from the side of the guest: install a handler with its own
 //! restorer, raise a signal at this thread, and see the handler run and
 //! return. This is the one probe that wants success, not a refusal: it is
-//! how a program's timeouts, its Ctrl+C, and a Go runtime's preemption work.
+//! how a program timeouts, its Ctrl+C, and the preemption work of a Go runtime.
 
 use core::sync::atomic::{AtomicU32, Ordering};
 

@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The channel's record, as the VMBus core has the kernel make it: vendor
+//! The record of the channel, as the VMBus core has the kernel make it: vendor
 //! 0x1414 (Microsoft) and the network interface, its relid in `irq_source`.
 
 pub const VMBUS_VENDOR: u16 = 0x1414;
-/// The synthetic network interface (f8615163-df3e-46c5-913f-f2d2f965ed0e).
+/// The synthetic network interface (f8615163-df3e-46c5-913fe).
 pub const NETWORK_DEVICE: u16 = 0x4E45;
-/// The open's user data: none, as Linux's netvsc_open_channel hands none.
+/// The user data of the open: none, as the netvsc_open_channel of Linux hands none.
 pub const OPEN_USER: [u8; 0] = [];
 /// The three GPADLs: "NE", which buffer, and the relid, so no two channels'
 /// share an id.

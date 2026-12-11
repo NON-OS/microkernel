@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The store's `[STORE-PROVE]` serial lines (I-B9a, section 5), pid-free,
+//! The store `[STORE-PROVE]` serial lines (I-B9a, section 5), pid-free,
 //! heard only with the optional Debug cap. None starts `[PROVE] syscall
-//! buckets`, so the boot verdict counts the prover's one set alone.
+//! buckets`, so the boot verdict counts the prover one set alone.
 
 use nonos_libc::mk_debug;
 
@@ -30,7 +30,7 @@ pub fn say(parts: &[&[u8]]) {
     let _ = mk_debug(line.as_ptr(), line.len());
 }
 
-/// The stage's word, for a stage the job works in.
+/// The word of the stage, for a stage the job works in.
 pub fn stage(stage: u8) -> Option<&'static [u8]> {
     match stage {
         READING => Some(b"reading"),

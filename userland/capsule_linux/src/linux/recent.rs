@@ -17,7 +17,7 @@
 /*
  * The last calls a family made, said when a guest dies on a signal, so a
  * crash names what the program was doing rather than only that it ended.
- * Only numbers are kept, never bytes of the guest's memory. A family that
+ * Only numbers are kept, never bytes of the memory of the guest. A family that
  * holds a model or is on a terminal shows results only for the calls that
  * lay out memory, which are addresses and lengths, not anything the model
  * was told or the person typed.

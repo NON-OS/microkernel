@@ -1,6 +1,6 @@
 # nsh_attest
 
-The nsh/1 client's check of a host, run before any credential is sent:
+The nsh/1 client check of a host, run before any credential is sent:
 steps 1 to 7 of [docs/nsh/nsh-v1-attest.md](../../docs/nsh/nsh-v1-attest.md) over a `NONOSATT` version 5
 document ([docs/nsh/nonosatt-v5.md](../../docs/nsh/nonosatt-v5.md)). The first failed step ends the
 session with `ABORT(POLICY)`, shown to the user as `POLICY (<name>)`.
@@ -14,34 +14,34 @@ the version this checker reads; version 4 and older are refused.
 **PCR 4.** PCR 4 differs between machines, so step 5 pins it through the
 log rather than to a release value:
 
-- the log's replay must equal the quoted PCR 4;
+- the replay of the log must equal the quoted PCR 4;
 - PCR 4 may hold only `EV_NO_ACTION`, `EV_SEPARATOR`, `EV_EFI_ACTION` and
   `EV_EFI_BOOT_SERVICES_APPLICATION` events. The TPM extends digests and
   never types, so any other type could hide a measurement;
 - a separator or action must carry the SHA-256 of its own body;
-- every application digest in PCR 4 must be the release's loader or a boot
-  application the machine's enrolment lists (its boot manager, pinned and
+- every application digest in PCR 4 must be the release loader or a boot
+  application the enrolment lists of the machine (its boot manager, pinned and
   signed at enrolment), and the loader must be present. "Last application" is not
   enough: an earlier application could load the loader and never start it.
 
-A release therefore carries the loader's Authenticode digest, PCR 8, PCR 9
+A release therefore carries the Authenticode digest of the loader, PCR 8, PCR 9
 and the `nsh.front` measurement, not a PCR 4 or PCR 14 value. It carries no
 rollback index: the document has none to compare, and the loader enforces
 it against the TPM before PCR 9 can name the kernel.
 
-**Replay.** PCRs 0, 1, 2, 4, 7 and 14 must equal the log's replay. PCRs 8
+**Replay.** PCRs 0, 1, 2, 4, 7 and 14 must equal the replay of the log. PCRs 8
 and 9 are extended by NONOS code outside the log and are held to the
-release instead. PCR 14 holds the kernel's own events, after the
-firmware's: one per distinct admitted capsule, a 65-byte body of
+release instead. PCR 14 holds the events of the kernel, after the
+those of firmware: one per distinct admitted capsule, a 65-byte body of
 certificate digest, verifier digest and kind (1 vendor proof, 2 path-only,
-3 developer root, 4 local build), with the body's SHA-256 as the event's
+3 developer root, 4 local build), with the SHA-256 of the body as the event
 digest. A capsule names the path-only tag as its verifier exactly when it
 is path-only. A release host must have admitted at least one capsule,
 every one kind 1 (`pcr14`, `path-only`, `developer`, `local-build`). The header must be PCR 0, `EV_NO_ACTION`, a zero digest,
 `Spec ID Event03`, version 2.0, a 32-byte SHA-256 bank and no trailing
 bytes. Every event carries exactly the declared banks, each once. A
 startup-locality event is honoured once, in PCR 0, before any extend, for
-locality 0, 3 or 4. Caps, the loader's: 1048576 bytes, 4096 events, 65536 bytes per body.
+locality 0, 3 or 4. Caps, the loader: 1048576 bytes, 4096 events, 65536 bytes per body.
 
 **Layout.** Big-endian, every length capped, nothing trailing:
 - flags are 0 or 1, and `iommu_vendor` is at most 3;
@@ -56,12 +56,12 @@ s of 1 to 32 bytes each, left-padded. The selection is one SHA-256 bank,
 (a SHA-256 name) only, until a swtpm fixture fixes its exact value.
 
 **Other checks.**
-- PCR 9 picks the release; PCR 8 and 14 must then be that release's.
+- PCR 9 picks the release; PCR 8 and 14 must then be that of that release.
 - A certificate is refused from `now_ms >= not_after_ms`.
 - Every registry entry is under the vendor authority (byte 0), Network or
-  not (`not-vendor`), as PCR 14's capsules must all be kind 1.
-- Every registry entry holding Network is the release's: its `nsh.front`,
-  exactly once, or a measurement in its network set, the release's
+  not (`not-vendor`), as PCR 14 capsules must all be kind 1.
+- Every registry entry holding Network is that of the release: its `nsh.front`,
+  exactly once, or a measurement in its network set, the release
   network stack (`network-capsule`, `front`).
 - `capsule_count` must equal the number of entries sent. It is not bound
   into the quote.

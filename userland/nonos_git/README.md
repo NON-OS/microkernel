@@ -4,8 +4,8 @@
 the object model named by SHA-1, the index, refs, packfiles in both
 directions, the smart HTTP wire protocol, and clone, fetch and push. It is a
 library with no capsule, service or capability word of its own; its one user
-is `capsule_terminal` (`Cargo.toml` there), and it runs with the terminal's
-authority. The terminal's `git` command is described in
+is `capsule_terminal` (`Cargo.toml` there), and it runs with the terminal
+authority. The terminal `git` command is described in
 [docs/using/terminal.md](../../docs/using/terminal.md).
 
 ## What is in it
@@ -45,5 +45,5 @@ No CI job names this crate.
 
 ## What it does not do
 
-- Only HTTPS remotes through the terminal's transport; no SSH and no `git://`.
+- Only HTTPS remotes through the transport of the terminal; no SSH and no `git://`.
 - No merge and no rebase.

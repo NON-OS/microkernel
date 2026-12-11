@@ -29,7 +29,7 @@ pub fn close(guest: &mut Guest, fd: u64) -> u64 {
     super::lock_calls::closing(guest, fd);
     let flushed = flush(guest, fd);
     // The last descriptor on the display connection closes it, and the
-    // client's window goes with it.
+    // the window of the client goes with it.
     let connected: alloc::vec::Vec<bool> =
         guest.fds.iter().map(|f| f.kind == Kind::Unix && f.writable).collect();
     let disconnects = crate::linux::wayland::ends_connection(&connected, fd as usize);
@@ -49,7 +49,7 @@ pub fn close(guest: &mut Guest, fd: u64) -> u64 {
 }
 
 /*
- * A written file's bytes to the store. The family's copy is let go when
+ * The bytes of a written file to the store. The copy of the family is let go when
  * this process holds no other descriptor on it; another process that
  * still does reads the store, which now has every byte.
  */

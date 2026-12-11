@@ -26,7 +26,7 @@ use nsh_front_wire::{parse, write_header, HDR_LEN, ST_OK};
 use crate::relay_said::Fault;
 
 /// Send `op` with `body` to `port`, and read the answer into `resp`,
-/// waiting at most `wait_ms` (0: the kernel's default, five seconds).
+/// waiting at most `wait_ms` (0: the default of the kernel, five seconds).
 pub fn call(
     port: u64,
     op: u16,

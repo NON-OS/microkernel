@@ -23,20 +23,20 @@ use crate::syscall::{call_raw, N_MK_INSTALL_SOURCE};
 
 pub const INSTALL_SOURCE_LOADER_IMAGE: u64 = 1;
 pub const INSTALL_SOURCE_KERNEL_IMAGE: u64 = 2;
-/* Not an image: the loader's forty-byte record of the partition it was
+/* Not an image: the loader forty-byte record of the partition it was
  * read from, which `nonos_disk::BootPartition` reads. */
 pub const INSTALL_SOURCE_BOOT_MEDIA: u64 = 3;
 /* The records the kernel checks the loader against, `bootloader.trailer`
  * and `boot_root.approval` beside the kernel on the ESP. */
 pub const INSTALL_SOURCE_BOOT_TRAILER: u64 = 5;
 pub const INSTALL_SOURCE_BOOT_ROOT_RECORD: u64 = 6;
-/* The release's approvals of the rollback floor's writes, `floor.approval`;
+/* The release approvals of the writes of the rollback floor, `floor.approval`;
  * none when the running image carried none. */
 pub const INSTALL_SOURCE_FLOOR_APPROVAL: u64 = 10;
-/* The release's approval of the kernel, `kernel.approval`; the kernel holds
+/* The release approval of the kernel, `kernel.approval`; the kernel holds
  * none when the running image had none. */
 pub const INSTALL_SOURCE_KERNEL_APPROVAL: u64 = 0x100;
-/* Not an image: four bytes naming the disk this boot's block layer chose,
+/* Not an image: four bytes naming the disk the block layer of this boot chose,
  * backend and instance, so an installer leaves it off its list. */
 pub const INSTALL_SOURCE_IN_USE_DISK: u64 = 0x101;
 

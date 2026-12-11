@@ -16,11 +16,11 @@
 
 //! The registry names behind each role.
 
-/// The wallet's endpoints: its first window and the later ones.
+/// The endpoints of the wallet: its first window and the later ones.
 pub const WALLET: [&[u8]; 3] = [b"app.nonos_wallet", b"app.nonos_wallet.1", b"app.nonos_wallet.2"];
 
 /// Who may start and follow an escrow order: the
-/// wallet and the store. ORDER_REFUND is the wallet's alone.
+/// wallet and the store. ORDER_REFUND is the wallet alone.
 pub const BUYERS: [&[u8]; 4] =
     [b"app.store", b"app.nonos_wallet", b"app.nonos_wallet.1", b"app.nonos_wallet.2"];
 
@@ -38,9 +38,9 @@ pub const PAYERS: [&[u8]; 5] =
 pub const DELIVERERS: [&[u8]; 4] =
     [b"installer", b"app.nonos_wallet", b"app.nonos_wallet.1", b"app.nonos_wallet.2"];
 
-/// The install role alone takes an order's plaintext (op 18, the plan).
+/// The install role alone takes the plaintext of an order (op 18, the plan).
 pub const INSTALL: [&[u8]; 1] = [b"app.linux.install"];
 
-/// The store alone posts a purchase's names (op 19/0, the plan) and asks
-/// whether a listing's channel takes one more install (op 21, FUNDED).
+/// The store alone posts the names of a purchase (op 19/0, the plan) and asks
+/// whether the channel of a listing takes one more install (op 21, FUNDED).
 pub const STORE: [&[u8]; 1] = [b"app.store"];

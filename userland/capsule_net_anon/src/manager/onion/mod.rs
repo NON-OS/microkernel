@@ -20,9 +20,9 @@
 //! a stream to a host name is, and sits in Opening while its lookup runs
 //! over the idle ticks: fetch the descriptor from a responsible HSDir over
 //! BEGIN_DIR, set up a rendezvous point, introduce through one of the
-//! service's introduction points, and on RENDEZVOUS2 add the service as a
+//! service introduction points, and on RENDEZVOUS2 add the service as a
 //! fourth hop and send BEGIN. Nothing here waits inside a tick. A lookup
-//! that fails ends its stream with a reason, as an exit's END would.
+//! that fails ends its stream with a reason, as the END of an exit would.
 
 mod auth;
 mod circuits;

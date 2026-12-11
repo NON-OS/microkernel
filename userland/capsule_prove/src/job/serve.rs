@@ -30,7 +30,7 @@ use super::finish::Finish;
 use super::poll::poll;
 use super::state::Job;
 
-/// What the loop holds: the job, what the worker's result becomes, and
+/// What the loop holds: the job, what the result of the worker becomes, and
 /// when a request last came.
 pub struct Served {
     pub job: Option<Job>,
@@ -38,7 +38,7 @@ pub struct Served {
     pub last: u64,
 }
 
-/// `held`: the prover's heap was had. Without it every PROVE is ENOMEM, and
+/// `held`: the heap of the prover was had. Without it every PROVE is ENOMEM, and
 /// the job exits at once rather than fail halfway through a proof. `bound`:
 /// the op and the pid init spawned it for; no other first frame starts it.
 pub fn serve(held: bool, bound: Option<(u16, u32)>) -> ! {

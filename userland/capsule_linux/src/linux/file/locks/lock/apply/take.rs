@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A lock taken or dropped in the family's table, within its ceiling. */
+/* A lock taken or dropped in the table of the family, within its ceiling. */
 
 use super::super::room::fits;
 use super::super::table::{Lock, LOCKS};
@@ -22,7 +22,7 @@ use super::ranges::{applied, count_after};
 use core::mem;
 
 /*
- * Clear `want`'s owner from `want`'s range of the file, then, if `add`,
+ * Clear the owner of `want` from `want` range of the file, then, if `add`,
  * hold that range as `want` says; ENOLCK, changing nothing, when that would
  * grow the table past its ceiling (`room`).
  */
@@ -34,7 +34,7 @@ pub fn apply(want: &Lock, add: bool) -> Result<(), i64> {
     Ok(())
 }
 
-/* Whether `l` is `want`'s owner's lock on `want`'s file, meeting its range. */
+/* Whether `l` is `want` owner lock on `want` file, meeting its range. */
 pub(super) fn met(l: &Lock, want: &Lock) -> bool {
     l.file == want.file && l.owner == want.owner && l.start < want.end && want.start < l.end
 }

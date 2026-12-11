@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The menubar's date and time line, from a moment already read: "Sat 03 Oct
+//! The menubar date and time line, from a moment already read: "Sat 03 Oct
 //! 19:42" on a 24 hour clock, "Sat 03 Oct  7:42 PM" on a 12 hour one.
 //!
 //! The 12 hour clock used to drop the 24 hour hour into twelve and show no

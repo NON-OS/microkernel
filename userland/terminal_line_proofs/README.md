@@ -14,15 +14,15 @@ From the terminal, as `src/lib.rs` and its topic groups (`src/input_line.rs`,
 pipeline text filters, the `tree` renderer, `grep` highlighting, the line
 editing a foreground program gets (`event/cooked.rs`, `cooked_kill.rs`),
 pointer selection, the history search (`term/search_step.rs`, and what the prompt shows of it,
-`paint/search_head.rs`), the line's tokenizer, statement split and redirect plan
+`paint/search_head.rs`), the line tokenizer, statement split and redirect plan
 with what a tool may be given (`command/parse/`, `dispatch/statements.rs`,
 `redirect.rs`, `tool_admit.rs`), the `help` pages and their layout, the tool list, the ANSI
-palette, box-drawing strokes, and `direct_gate.rs` with `nonos_route_link`'s
+palette, box-drawing strokes, and `direct_gate.rs` with `nonos_route_link`
 `direct_only.rs`. `src/qwen.rs` mounts the `qwen` line handling, the tier
-words and the kernel's own tier list (`src/userspace/capsule_linux/terminal/tier.rs`).
+words and the tier list of the kernel (`src/userspace/capsule_linux/terminal/tier.rs`).
 
-Three files from other capsules share the crate: the text editor's
-`goto_line.rs` and `quick_open.rs`, and `net_core`'s serve-loop cadence.
+Three files from other capsules share the crate: the text editor
+`goto_line.rs` and `quick_open.rs`, and `net_core` serve-loop cadence.
 
 ## What the tests check
 

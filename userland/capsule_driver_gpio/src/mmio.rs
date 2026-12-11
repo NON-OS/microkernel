@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A mapped controller window as the engine's `Window`: dword accesses at
-//! an offset, refused past the mapping's length (a read past it answers
+//! A mapped controller window as the engine `Window`: dword accesses at
+//! an offset, refused past the length of the mapping (a read past it answers
 //! all ones, a write past it is dropped), so a wrong offset can never
 //! reach memory the map did not cover.
 

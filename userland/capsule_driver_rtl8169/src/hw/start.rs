@@ -23,7 +23,7 @@ use crate::regs::Regs;
 
 /*
  * Linux rtl_hw_start up to the enable: the config registers unlocked,
- * CPlusCmd, the start for the chip's family, the ring addresses
+ * CPlusCmd, the start for the family of the chip, the ring addresses
  * (`program_rings`), the lock put back, and a read of ChipCmd to post it
  * all before TE and RE go on.
  */

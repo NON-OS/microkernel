@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The multiplexer's own slot ids: reserved by Enable Slot, bound to a
-//! controller's slot at Address Device, and given back by Disable Slot,
+//! The slot ids of the multiplexer: reserved by Enable Slot, bound to a
+//! controller slot at Address Device, and given back by Disable Slot,
 //! each by the client that reserved it alone.
 
 use super::mux::Mux;
@@ -50,7 +50,7 @@ impl Mux {
         let v = body[0] as usize;
         match self.vslots[v] {
             // Only the client that reserved an id gives it back: a stale one,
-            // freed by a revival and reserved again, is another client's.
+            // freed by a revival and reserved again, is that of another client.
             VSlot::Pending { owner } if owner == sender() => {
                 self.vslots[v] = VSlot::Free;
                 reply_with_status(tx, req, 0);

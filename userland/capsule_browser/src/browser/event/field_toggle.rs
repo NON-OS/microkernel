@@ -36,7 +36,7 @@ const MAX_HOPS: u32 = 512;
 pub type Prior = Vec<(usize, bool)>;
 
 /// Check or uncheck the checkbox or radio button `id`, as a click does
-/// before the page's listeners see it. None when it is neither, or is
+/// before the listeners of the page see it. None when it is neither, or is
 /// disabled, and nothing changed.
 pub fn toggle(dom: &mut Dom, id: usize) -> Option<Prior> {
     let n = dom.nodes.get(id)?;
@@ -71,7 +71,7 @@ pub fn restore(dom: &mut Dom, prior: &[(usize, bool)]) {
     }
 }
 
-/* The other radio buttons of `id`'s group: the same non-empty name and the
+/* The other radio buttons of `id` group: the same non-empty name and the
  * same form owner (HTML 4.10.5.1.18). One without a name is alone. */
 fn group(dom: &Dom, id: usize) -> Vec<usize> {
     let Some(name) = dom.nodes[id].attr("name").filter(|s| !s.is_empty()) else {

@@ -16,7 +16,7 @@
 
 /*
  * getrusage: what a process, a thread or the children it waited for
- * used, in the kernel's ticks for the family's own threads.
+ * used, in the ticks of the kernel for the threads of the family.
  */
 
 use crate::linux::abi::errno;

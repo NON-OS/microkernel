@@ -39,7 +39,7 @@ impl Line {
         self
     }
 
-    /// Printable ASCII only, so a device's text cannot break the console.
+    /// Printable ASCII only, so the text of a device cannot break the console.
     pub fn text(&mut self, bytes: &[u8]) -> &mut Self {
         for &b in bytes {
             self.push(&[if (0x20..=0x7e).contains(&b) { b } else { b'?' }]);

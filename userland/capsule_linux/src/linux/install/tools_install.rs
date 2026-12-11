@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `install nonos-<tool>`: an in-tree tool the image does not carry, or a
-//! source recipe's program (deb:nonos-<tool> in the Debian family), from
+//! the program of source recipe (deb:nonos-<tool> in the Debian family), from
 //! the NONOS package mirror this image was built for (NONOS_PACKAGE_MIRROR,
-//! name:port, from nonos.toml's linux_packages). The content is fetched
-//! through the network the person chose, held to the market's pin, and
+//! name:port, from nonos.toml linux_packages). The content is fetched
+//! through the network the person chose, held to the pin of the market, and
 //! placed like any package: written into the tree, vouched for, recorded so
 //! it can be run and taken out again. Proof files are not part of it, so the
-//! trust it is run under is the same as any installed package's.
+//! trust it is run under is the same as that of any installed package.
 
 use nonos_libc::mk_debug;
 
@@ -51,7 +51,7 @@ pub fn install(tool: &str, pin: &[u8; 32]) -> Result<(), Why> {
         return Err(Why::PACKAGE);
     }
     say(b"[LINUX] provenance Verified: the market's pin matches\n");
-    // Held to the signed index's pin above, so these are authenticated bytes.
+    // Held to the pin of the signed index above, so these are authenticated bytes.
     let files = Verified::checked(content);
     // A program built for glibc brings the Debian packages its content pins.
     super::deb::install_needs(&files, tool)?;

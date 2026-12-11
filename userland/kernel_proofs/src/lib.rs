@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Host-runnable proofs for kernel isolation and authorization, run on the
-//! kernel's own source pulled in by `#[path]`; test groups in proofs_*.rs.
+//! the source of kernel pulled in by `#[path]`; test groups in proofs_*.rs.
 
 extern crate alloc;
 
@@ -43,7 +43,7 @@ pub mod device_windows;
 #[cfg(test)]
 pub mod dmar_scope;
 pub mod driver_end;
-/// The driver-grant surface (A10): each call's cap, hold and grant.
+/// The driver-grant surface (A10): the cap of each call, hold and grant.
 pub mod driver_grants;
 pub mod elf;
 pub mod fb_frame;
@@ -59,14 +59,14 @@ pub mod iommu_command;
 mod isolation;
 #[cfg(kani)]
 mod kani_proofs;
-// MkJob's decision, as the kernel makes it (docs/kernel/job-control-stop.md).
+// The decision of MkJob, as the kernel makes it (docs/kernel/job-control-stop.md).
 #[cfg(any(test, kani))]
 mod job_control;
-/// A lab build's card: who reaches it, which function its driver claims.
+/// The card of a lab build: who reaches it, which function its driver claims.
 #[cfg(any(test, kani))]
 pub mod lab_cards;
 pub mod memory;
-/// What MkMmap's flags argument may carry.
+/// What the flags argument of MkMmap may carry.
 pub mod mmap_flags;
 pub mod pci_quirk_bits;
 #[cfg(test)]
@@ -83,11 +83,11 @@ pub mod services;
 pub mod setup_outcome;
 /// How far one program may go starting others.
 pub mod spawn_bounds;
-/// Where a spawned child's stdout goes.
+/// Where the stdout of a spawned child goes.
 pub mod stdio_route;
 pub mod store_copy_span;
 pub mod store_errno;
-/// The file service's rename rule.
+/// The rename rule of the file service.
 pub mod vfs_rename;
 #[cfg(test)]
 pub use proofs::*;

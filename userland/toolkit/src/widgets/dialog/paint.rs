@@ -25,8 +25,8 @@ use crate::widgets::{draw, text, Surface};
 impl Dialog<'_> {
     /// Blends the `scrim` over all of `at`, then paints the `shadow` under
     /// the panel, the opaque `surface` panel over it with a `border`
-    /// hairline, the title in `text`, the body's lines in `text_2`, the
-    /// note in its tone's ink, and each button as its `Button` draws it.
+    /// hairline, the title in `text`, the lines of the body in `text_2`, the
+    /// note in the ink of its tone, and each button as its `Button` draws it.
     /// Disabled draws the text in `disabled` and every button disabled; a
     /// `disable`d button draws disabled alone.
     pub fn draw(&self, fb: &mut impl Surface, at: Rect) {
@@ -58,8 +58,8 @@ impl Dialog<'_> {
     /// own `hit` takes it on the rect the dialog gives it. The panel, the
     /// text, the scrim, a `disable`d button and every point of a disabled
     /// dialog give `None`.
-    /// `at` and the point use `draw`'s coordinates: content coordinates
-    /// when drawn through `Scrolled`, so pass the pointer's y plus the
+    /// `at` and the point use `draw` coordinates: content coordinates
+    /// when drawn through `Scrolled`, so pass the pointer y plus the
     /// scroll.
     pub fn hit(&self, at: Rect, x: i32, y: i32) -> Option<usize> {
         if self.state.disabled {

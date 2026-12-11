@@ -29,7 +29,7 @@ use crate::path::Relay;
 use super::super::state::Manager;
 
 /// The responsible HSDirs for `lookup`, in a random order, so the load of
-/// one service's lookups is spread across them as a Tor client spreads it.
+/// the lookups of one service is spread across them as a Tor client spreads it.
 pub(super) fn responsible(state: &Manager, lookup: &Lookup, clock: &Clock) -> Vec<Relay> {
     let ring: Vec<&Relay> = state.relays.iter().filter(|r| r.flags.hsdir && r.usable()).collect();
     let ids: Vec<[u8; 32]> = ring.iter().map(|r| r.ed25519_identity).collect();

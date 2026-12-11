@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The fields the Bond's and a release's calls are typed into, and their
-//! rows (acts_rows.rs), drawn under the entry's binding and attests.
+//! The fields the Bond and the calls of a release are typed into, and their
+//! rows (acts_rows.rs), drawn under the entry binding and attests.
 
 use alloc::vec::Vec;
 

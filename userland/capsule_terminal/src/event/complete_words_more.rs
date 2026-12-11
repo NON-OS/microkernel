@@ -20,7 +20,7 @@
 pub(super) const SYSTEM: &[&[u8]] =
     &[b"date", b"env", b"ps", b"ifconfig", b"ip", b"nslookup", b"nym", b"id", b"sys", b"apps"];
 
-/// Filtering text, running programs, and the shell's own settings.
+/// Filtering text, running programs, and the settings of the shell.
 pub(super) const TEXT: &[&[u8]] = &[
     b"grep", b"wc", b"head", b"tail", b"cut", b"run", b"open", b"set", b"unset", b"alias",
     b"unalias", b"sort", b"uniq", b"nl", b"install", b"type", b"which", b"tree",

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The statement is the one its parts give, field by field, and the witness
-//! is this device's; after `wipe` nothing of the witness is left.
+//! is that of this device; after `wipe` nothing of the witness is left.
 
 use nonos_device_attest::{ek_id, scope, tag, words_of};
 

@@ -2,7 +2,7 @@
 
 //! The things the included driver files take from `nonos_libc`.
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;
@@ -14,7 +14,7 @@ pub use mmio_access::{
     mmio_write8,
 };
 
-/// The driver's debug line (`status::debug`): written nowhere in the proofs.
+/// The debug line of the driver (`status::debug`): written nowhere in the proofs.
 pub fn mk_debug(_buf: *const u8, _len: usize) -> i64 {
     0
 }

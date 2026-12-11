@@ -17,7 +17,7 @@
 use super::material::Material;
 use super::sizes::{EPHEMERAL_BYTES, GATEWAY_MATERIAL_BYTES};
 
-/// Split the gateway's reply into its ephemeral key and sealed material.
+/// Split the reply of the gateway into its ephemeral key and sealed material.
 pub fn parse_gateway_material(bytes: &[u8]) -> Option<([u8; EPHEMERAL_BYTES], Material)> {
     if bytes.len() != GATEWAY_MATERIAL_BYTES {
         return None;

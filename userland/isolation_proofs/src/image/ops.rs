@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The byte writers, and the transition tape: each op its tag, then a
-//! constant's two limbs, an input's index or an operation's two sources.
+//! the two limbs of constant, an input index or the two sources of an operation.
 
 use nonos_stark::field::Fp;
 use stark_proofs::wrap::Op;

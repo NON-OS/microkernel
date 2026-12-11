@@ -13,13 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! mio's NONOS readiness wire against net.sockets' own.
+//! the NONOS readiness wire of mio against net.sockets' own.
 
-// The selector's half: parse, tokens, waits, the WATCH body.
+// The half of the selector: parse, tokens, waits, the WATCH body.
 #[path = "../../vendor/mio/src/sys/nonos/ready.rs"]
 pub mod ready;
 
-// The service's half: the doorbell it writes.
+// The half of the service: the doorbell it writes.
 pub mod watch;
 
 #[cfg(test)]

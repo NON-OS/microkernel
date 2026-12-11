@@ -26,7 +26,7 @@ blake3 = { version = "1.5", default-features = false }
 fuzz = []
 nonos-dev-unconfined-dma = []
 nonos-iommu-intremap = []
-# Named so the broker's scope table, mounted here, reads as the kernel's does:
+# Named so the scope table of the broker, mounted here, reads as the kernel does:
 # off, as every build but a lab one has it (driver_scope::lab_pins).
 nonos-lab-raw-net = []
 nonos-production = []

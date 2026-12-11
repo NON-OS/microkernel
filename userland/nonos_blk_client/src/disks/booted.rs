@@ -16,8 +16,8 @@
 
 /*
  * What the kernel knows of the medium this machine booted from, asked
- * once per scan: the loader's record of its partition, or, when there is
- * none, the loader's length and first bytes. A disk the record names is
+ * once per scan: the loader record of its partition, or, when there is
+ * none, the loader length and first bytes. A disk the record names is
  * the boot media, and the scan leaves it off the list. A disk found only
  * by the loader may be the boot media or an earlier install of this same
  * build: the scan lists it, never as a target, and says why. A kernel
@@ -36,13 +36,13 @@ use nonos_libc::install_source::{
 use crate::device::BlockDevice;
 use crate::sink::DeviceSink;
 
-/* Past a PE image's headers and into its code. */
+/* Past the headers of a PE image and into its code. */
 const HEAD: usize = 4096;
 
 /// What identified a disk as the boot media.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum By {
-    /// The loader's record of the partition it was read from: certain.
+    /// The loader record of the partition it was read from: certain.
     Partition,
     /// A copy of the running loader on the disk, with no record to say
     /// which disk the firmware read it from.

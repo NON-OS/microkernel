@@ -15,17 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A Launchpad launch the installer is still working on. The load reads the
-//! app's artifacts out of the store and runs the whole verify and attestation
+//! app artifacts out of the store and runs the whole verify and attestation
 //! before the installer answers, which takes seconds; the shell used to wait
 //! for that answer inside its frame loop, up to 30 s with nothing drawn. The
 //! call now gets a short budget, and a load still running when it ends is
-//! followed from here, on the shell's own turns, until the app shows up or the
+//! followed from here, on the turns of the shell, until the app shows up or the
 //! installer is known to have finished without it.
 //!
-//! The installer's late answer cannot be read: it lands in the shell's reply
+//! The late answer of the installer cannot be read: it lands in the shell reply
 //! inbox, where the next call the shell makes drops it as not its own. Two
-//! things stand in for it. The app's service is in the registry from the
-//! moment the kernel spawns it, so it is looked for on the shell's turns. And
+//! things stand in for it. The service of the app is in the registry from the
+//! moment the kernel spawns it, so it is looked for on the turns of the shell. And
 //! the installer serves one request at a time, in order, so once a health
 //! probe sent after the load is answered, the load is over: if no app came of
 //! it by then, it failed.

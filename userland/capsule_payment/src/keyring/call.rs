@@ -24,7 +24,7 @@ use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
 use nonos_payment_proto::EAGAIN;
 
 const KEYRING: &[u8] = b"keyring";
-/// The meter's own key needs no person to confirm: a keyring silent this
+/// The key of the meter needs no person to confirm: a keyring silent this
 /// long is down, and the call fails EAGAIN rather than hold the meter.
 const TIMEOUT_MS: u64 = 5_000;
 
@@ -53,7 +53,7 @@ fn exchange(op: u16, payload: &[u8], cap: usize) -> Result<(Vec<u8>, usize), i32
 }
 
 /// The whole reply, header and exactly `body_len` bytes of body after it, or
-/// the keyring's status. The body starts at 8; a caller holding a secret
+/// the status of the keyring. The body starts at 8; a caller holding a secret
 /// wipes the whole buffer.
 pub(crate) fn call(op: u16, payload: &[u8], body_len: usize) -> Result<Vec<u8>, i32> {
     let (rx, n) = exchange(op, payload, body_len)?;

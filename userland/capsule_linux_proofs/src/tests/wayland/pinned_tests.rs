@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! When the Wayland bridge shows a commit from its pinned buffer, and when
-//! a buffer a layer drew is its client's again (present/pinned/rule.rs).
+//! a buffer a layer drew is its client again (present/pinned/rule.rs).
 
 use crate::wayland_pinned::{
     given_back, gives_back, idle, paced, pinned, run, Facts, GIVE_BACK_MS, IDLE_MS, RUN_FRAMES,

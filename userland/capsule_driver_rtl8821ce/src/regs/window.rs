@@ -28,7 +28,7 @@ impl Regs {
     }
 }
 
-// SAFETY (every access below): `new`'s caller vouched for `len` bytes of
+// SAFETY (every access below): `new` caller vouched for `len` bytes of
 // mapped registers at `base`, and `at` put the access, aligned, inside them.
 impl Mmio for Regs {
     fn read8(&self, off: usize) -> u8 {

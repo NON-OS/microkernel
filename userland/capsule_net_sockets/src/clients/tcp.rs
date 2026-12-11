@@ -67,7 +67,7 @@ pub enum Read {
 
 /// A stream read that tells "nothing yet" from "the peer has finished".
 /// net.tcp answers an empty queue the same way in both cases, so an empty
-/// read asks for the connection's state. Once the peer's FIN is in, no more
+/// read asks for the state of the connection. Once the FIN of the peer is in, no more
 /// data can arrive, but some may have been queued with it between the two
 /// calls, so the queue is read once more before the end is reported.
 pub fn read(port: u32, handle: u32, out: &mut [u8]) -> Result<Read, u16> {
@@ -86,10 +86,10 @@ pub fn read(port: u32, handle: u32, out: &mut [u8]) -> Result<Read, u16> {
     }
 }
 
-/// net.tcp's errno for a read that found its queue empty.
+/// the errno of net.tcp for a read that found its queue empty.
 const TCP_RX_EMPTY: u16 = 11;
 
-/// The net.tcp states reached only after the peer's FIN: CloseWait (4),
+/// The net.tcp states reached only after the FIN of the peer: CloseWait (4),
 /// Closing (7), TimeWait (8) and LastAck (9).
 fn peer_finished(state: u8) -> bool {
     matches!(state, 4 | 7 | 8 | 9)

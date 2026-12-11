@@ -19,7 +19,7 @@
  *
  * In the run and terminal roles the personality holds no Network
  * capability, so the kernel already refuses its every call to net.sockets
- * and net.anon; the install role holds it (roles.rs in the kernel's
+ * and net.anon; the install role holds it (roles.rs in the kernel
  * capsule_linux). These refuse in every role, sooner, and say why:
  * a new internet socket is EACCES once a model is held, and a model is
  * not opened while an internet socket is. Unix sockets stay: they reach

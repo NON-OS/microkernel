@@ -46,7 +46,7 @@ pub fn recv(port: u32, local: u16, out: &mut [u8]) -> Result<usize, u16> {
     call(port, MAGIC, RECV, &local.to_le_bytes(), out)
 }
 
-/// net.core's readiness bits for the bound `local` port, without taking a
+/// the readiness bits of the net.core for the bound `local` port, without taking a
 /// datagram: bit0 one is waiting, bit1 a send would be queued.
 pub fn poll(port: u32, local: u16) -> Result<u8, u16> {
     let mut out = [0u8; 1];

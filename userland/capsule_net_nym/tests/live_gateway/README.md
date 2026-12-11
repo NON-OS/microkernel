@@ -1,9 +1,9 @@
 # Live gateway interop
 
-Runs the capsule's own `run_handshake` against a real Nym entry gateway. The
+Runs the capsule `run_handshake` against a real Nym entry gateway. The
 handshake sources are used unmodified; only the two syscalls it reaches for
 are stood in for on the host, and the `Wire` trait is implemented over a real
-socket instead of the capsule's websocket stack.
+socket instead of the websocket stack of the capsule.
 
 This is what separates a vector-verified implementation from an interoperable
 one. Every offline test can pass while a field order or a key derivation is

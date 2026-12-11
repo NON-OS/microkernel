@@ -16,7 +16,7 @@
 
 use super::rect::Rect;
 
-/// The settings page's text fields.
+/// The text fields of the settings page.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Field {
     Proxy,
@@ -43,7 +43,7 @@ pub enum Control {
     ReaderWidth(u8),
 }
 
-/// A line of text the page draws in a row's control area.
+/// A line of text the page draws in the control area of a row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Line {
     Route,

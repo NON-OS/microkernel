@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The meter's two files, under /data because that is the tree the block
+//! The two files of the meter, under /data because that is the tree the block
 //! store keeps. Both are fixed length: the store replaces a kept record only
 //! with one of the same length.
 
-/// The meter's state, tagged (`nonos_nox_meter::persist`).
+/// The state of the meter, tagged (`nonos_nox_meter::persist`).
 pub const STATE_PATH: &[u8] = b"/data/meter.state";
-/// The meter's secp256k1 secret, sealed to this machine under its bound root.
+/// The secp256k1 secret of the meter, sealed to this machine under its bound root.
 pub const KEY_PATH: &[u8] = b"/data/meter.key";
-/// The meter's escrow orders, sealed: each holds a refund salt.
+/// The escrow orders of the meter, sealed: each holds a refund salt.
 pub const ORDERS_PATH: &[u8] = b"/data/meter.orders";
 pub(super) const DIR: &[u8] = b"/data";

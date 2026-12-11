@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Zeros written over a range of the family's copy. */
+/* Zeros written over a range of the copy of the family. */
 
 use crate::linux::abi::errno;
 
@@ -22,7 +22,7 @@ use super::super::super::{cache, resolve, store};
 use super::punch::punched;
 
 /*
- * Zero what of `[at, at + len)` lies inside the family's copy. The copy is
+ * Zero what of `[at, at + len)` lies inside the copy of the family. The copy is
  * held first and the range cut to it (`punch`), so the zeroes are never
  * more than the held file, whatever length the caller believed it had.
  */

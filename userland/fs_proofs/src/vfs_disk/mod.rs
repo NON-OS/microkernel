@@ -17,9 +17,9 @@
 // The whole vfs block layer (crate::vfs_blk, from capsule source) over the
 // disk in memory the libc shim keeps. The loader, the appender, the remover
 // and the status word run as they do in vfs_pool; only the two kernel calls
-// under them are the shim's. So a proof can put any bytes at the store's
+// under them are those of the shim. So a proof can put any bytes at the store
 // sectors, take the disk away, or cut the power after any sector, and read
-// what the next boot's load would find.
+// what the load of the next boot would find.
 
 pub use crate::vfs_blk as blk;
 

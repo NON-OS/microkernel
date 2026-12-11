@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The router's SESSION_LOCK (0x0008): lock, with the rectangles where the
+//! The router SESSION_LOCK (0x0008): lock, with the rectangles where the
 //! pointer is drawn while locked; let go; or ask. The answer is the state
 //! after it.
 
@@ -32,7 +32,7 @@ pub enum LockWord {
     Ask = 2,
 }
 
-/// The router's lock state after `word`, or Err when it did not answer.
+/// The lock state of the router after `word`, or Err when it did not answer.
 pub fn session_lock(
     port: u32,
     request_id: u32,

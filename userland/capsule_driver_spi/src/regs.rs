@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The SPI function's registers through the broker's mapping of BAR 0.
+//! The SPI function registers through the broker mapping of BAR 0.
 
 use crate::core::Regs32;
 

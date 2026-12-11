@@ -20,14 +20,14 @@ use core::sync::atomic::{AtomicUsize, Ordering};
 
 use super::{current, is_sepolia};
 
-/* Which of each network's hosts is asked now, by its place in `rpcs`. */
+/* Which of the hosts of each network is asked now, by its place in `rpcs`. */
 static HOST: [AtomicUsize; 2] = [AtomicUsize::new(0), AtomicUsize::new(0)];
 
 fn slot() -> &'static AtomicUsize {
     &HOST[usize::from(is_sepolia())]
 }
 
-/// The RPC host the picked network's requests go to now.
+/// The RPC host the requests of the picked network go to now.
 pub fn rpc_host() -> &'static str {
     let hosts = current().rpcs;
     hosts.get(slot().load(Ordering::Relaxed) % hosts.len().max(1)).copied().unwrap_or("")

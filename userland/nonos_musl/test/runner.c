@@ -11,7 +11,7 @@
  * thread to end its parent, so this is the only way a hang can be stopped
  * from inside. Such a test prints TIMEOUT <name> and counts as a timeout.
  * Threads the test itself started are left blocked where they are. A test
- * that dies holding a lock the runner needs (stdout's, malloc's) would stop
+ * that dies holding a lock the runner needs (stdout'sthose of , malloc) would stop
  * the run; none of the tests known to hang do.
  *
  * A test that ends the whole process instead is found by the next run:
@@ -47,7 +47,7 @@ extern volatile int t_status;
 
 static jmp_buf back;
 
-/* What a test's exit(), _exit() and abort() call instead (build-libc-test.sh). */
+/* What a test exit(), _exit() and abort() call instead (build-libc-test.sh). */
 _Noreturn void t_exit(int s) { fflush(0); longjmp(back, 0x100 | (s & 0xff)); }
 _Noreturn void t__exit(int s) { longjmp(back, 0x100 | (s & 0xff)); }
 _Noreturn void t_abort(void) { longjmp(back, 0x100 | 134); }
@@ -91,7 +91,7 @@ static void mark(int i, char state)
 	pthread_mutex_unlock(&at_lock);
 }
 
-/* What a test's setrlimit() calls (build-libc-test.sh): only the soft limit
+/* What a test setrlimit() calls (build-libc-test.sh): only the soft limit
  * moves, so the runner can put it back after the test. */
 static struct rlimit saved[RLIM_NLIMITS];
 int t_setrlimit(int r, const struct rlimit *rl)
@@ -134,7 +134,7 @@ static int resume(int n, int *first)
 
 /* Tests that start threads run on a worker thread, made before any test
  * can fill memory: tests that fill it to its limit (common/memfill.c) never
- * give it back, and a thread's stack and TLS mapped after them would not
+ * give it back, and a thread stack and TLS mapped after them would not
  * fit. The worker takes one test at a time from `job`. A worker ended for a
  * hang is replaced by a new one, which may then fail to start; that is
  * reported, never hidden. */
@@ -143,7 +143,7 @@ struct job {
 	pthread_cond_t c;
 	int i;                      /* the test to run, -1 for none */
 	volatile int done, r;
-	volatile long tid;          /* the worker's thread id, to end it */
+	volatile long tid;          /* the thread of the worker id, to end it */
 };
 static struct job job = { PTHREAD_MUTEX_INITIALIZER, PTHREAD_COND_INITIALIZER, -1 };
 static int worker_up;
@@ -191,9 +191,9 @@ static int start_worker(void)
  * it would alone. One that starts threads, the only kind that has hung on
  * NONOS (thread cancellation, a join on a thread that never ends), runs on
  * a thread of its own so that a hang can be ended: on NONOS today that also
- * puts its own allocations on a thread, where the kernel's per-thread VA
+ * puts its own allocations on a thread, where the kernel per-thread VA
  * allocator (a kernel bug, reported) can hand out addresses already in
- * use, so a failure of such a test may be that bug, not the library's. */
+ * use, so a failure of such a test may be that bug, not that of the library. */
 static int run(int i)
 {
 	if (!t_table[i].threads) {

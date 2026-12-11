@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * What a descriptor's handle holds: the description's number and how
+ * What the handle of a descriptor holds: the description number and how
  * it was opened.
  */
 
@@ -31,13 +31,13 @@ const FLAGS: u32 = APPEND | READS;
 
 static NEXT: AtomicU32 = AtomicU32::new(1);
 
-/* A new description's handle. */
+/* The handle of a new description. */
 pub fn fresh(append: bool, reads: bool) -> u32 {
     let id = NEXT.fetch_add(1, Ordering::Relaxed) & !FLAGS;
     id | if append { APPEND } else { 0 } | if reads { READS } else { 0 }
 }
 
-/* The description's number, for a file or directory descriptor. */
+/* The number of the description, for a file or directory descriptor. */
 pub fn of(fd: &Fd) -> Option<u32> {
     matches!(fd.kind, Kind::File | Kind::Dir).then_some(fd.handle & !FLAGS)
 }

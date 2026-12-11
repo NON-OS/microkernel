@@ -30,7 +30,7 @@ use crate::browser::state::State;
  * tick whether or not anything had moved: now the window is drawn again only
  * when the status line changed or something landed on the page.
  */
-/// Advance the fetches; true when something visible changed. The tick's
+/// Advance the fetches; true when something visible changed. The tick
 /// budget for proxy calls is begun once for every tab it steps
 /// (`net::mixnet::new_tick`), by the caller.
 pub fn tick(state: &mut State) -> bool {
@@ -56,7 +56,7 @@ pub fn tick(state: &mut State) -> bool {
 /// The status line once the page is shown ahead of its stylesheets.
 pub const STYLES_LATE: &str = "Page shown; its styles are still arriving and apply as they come";
 
-/* The first paint has waited as long as it does for the page's stylesheets
+/* The first paint has waited as long as it does for the page stylesheets
  * (`style_hold`): lay the page out with those that came, and run the
  * scripts that were waiting on them. */
 fn styles_lapsed(state: &mut State) -> bool {

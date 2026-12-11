@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One ask on the fetcher's own endpoint, waiting up to a given time.
+//! One ask on the endpoint of the fetcher, waiting up to a given time.
 
 use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
 

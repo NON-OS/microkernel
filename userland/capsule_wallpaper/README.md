@@ -4,11 +4,11 @@
 
 `capsule_wallpaper` paints the desktop background. it registers one
 full-screen surface, submits it to the compositor at `z` 0, below the desktop
-shell's overlay and every application window, and keeps it painted with the
+shell overlay and every application window, and keeps it painted with the
 wallpaper the policy store names. the chosen images come from the wallpaper
 catalog over IPC; a built-in picture is linked in so the background is up
-before any fetch returns. the handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+before any fetch returns. the page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 policy (Field::Wallpaper) --> wallpaper --> wallpaper catalog (JPEG bytes)
@@ -25,7 +25,7 @@ policy (Field::Wallpaper) --> wallpaper --> wallpaper catalog (JPEG bytes)
 - `MkMmap` and `MkMunmap` (`mk_mmap`, `mk_munmap`) allocate the backing, and
   `MkSurfaceRegister` and `MkSurfaceShare` (`mk_surface_register`,
   `mk_surface_share`) turn it into a surface the compositor can map, sized from
-  the compositor's `OP_DISPLAY_INFO`.
+  the compositor `OP_DISPLAY_INFO`.
 - `MkIpcCall` (`mk_ipc_call_timeout`) submits the scene and commits damage to
   the compositor, asks `policy` for `Wallpaper` and fetches catalog images in
   chunks.
@@ -67,7 +67,7 @@ the capsule cannot widen it.
 ## Privacy and persistence
 
 the capsule reads no user files and stores nothing. the chosen wallpaper is the
-policy store's `Wallpaper` field, which is kept across reboots only as one of
+policy store `Wallpaper` field, which is kept across reboots only as one of
 the answers first-boot setup keeps on a persistent install. the capsule itself
 holds only the current surface and the decoded image in its heap.
 
@@ -83,7 +83,7 @@ holds only the current surface and the decoded image in its heap.
    (`nonos-data/wallpapers/nonos-canyon-neon.jpg`, the catalog default, in
    `src/first_paint/embedded.rs`) over it. the service
    answers from then on: painting a whole screen took over a second under
-   emulation, and the desktop shell's first call went unanswered while setup
+   emulation, and the first call of the desktop shell went unanswered while setup
    did it. until the worker is done the service thread writes nothing to the
    backing and submits nothing; a request that paints waits for the worker.
    then the loop submits the scene. no worker, and setup paints it itself.
@@ -92,7 +92,7 @@ holds only the current surface and the decoded image in its heap.
 3. the server loop serves requests, keeps the surface registered and committed,
    and runs the fade. every `POLL_EVERY` (300) subscriber ticks it asks the
    policy store for `Wallpaper`; when the index changed it fetches that image
-   from the catalog, decodes it with the toolkit's JPEG decoder into a buffer
+   from the catalog, decodes it with the JPEG decoder of the toolkit into a buffer
    of at most 1920 by 1080 pixels, stretches it over the surface and commits
    damage.
 
@@ -100,7 +100,7 @@ holds only the current surface and the decoded image in its heap.
 
 - compositor not ready: setup is retried; the registered surface keeps naming
   the same backing so a busy compositor no longer sends setup back to the start
-  and leaks a screen's worth of memory each round.
+  and leaks a screen worth of memory each round.
 - a scene submit or damage commit that times out is treated as a busy
   compositor, not a lost request (`CALL_REPLY_TIMEOUT_MS` 16, `BOOT` 250): the
   kernel queued it when the call was sent.
@@ -140,7 +140,7 @@ the capsule owns its backing (one mmap'd ARGB8888 buffer), the surface handle
 the compositor maps, and the current `Context` (colour, alpha, placement
 policy, the fade timeline and the subscriber plan). none of it is shared with
 another process or persisted; the compositor maps the shared surface but the
-backing's lifetime is the capsule's.
+the lifetime of the backing is that of the capsule.
 
 ## Operating rules
 
@@ -161,8 +161,8 @@ backing's lifetime is the capsule's.
 
 ## Release evidence
 
-`userland/wallpaper_catalog_proofs` covers the catalog's request path on the
-host, the subscriber's job and plan, the backoff, and the built-in picture's
+`userland/wallpaper_catalog_proofs` covers the request path of the catalog on the
+host, the subscriber job and plan, the backoff, and the built-in picture
 paint (`first_paint_tests.rs`: ink, then the picture over the whole surface,
 ink alone when it does not decode, nothing past a row). the worker thread and
 the service loop are exercised at boot under the desktop image. build and sign with
@@ -182,7 +182,7 @@ the service loop are exercised at boot under the desktop image. build and sign w
 
 the capsule paints one full-screen background and nothing else: no second
 surface, no input, no window management, and no writing of the chosen wallpaper
-(that is the policy store's). it reads no files and keeps no history of past
+(that is that of the policy store). it reads no files and keeps no history of past
 wallpapers. it decodes JPEG, PNG, BMP and raw LZ4 only, into a fixed maximum
 buffer, and does no scaling beyond the stretch to the surface.
 

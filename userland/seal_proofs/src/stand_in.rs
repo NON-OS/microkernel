@@ -16,7 +16,7 @@
 
 //! What MkSealRead, MkSealPeek and MkSealDrop reach beyond the seal: the
 //! device-secret gate, held per test thread, and the user copies, over this
-//! process's own memory, with address 0 the one that faults.
+//! the memory of the process, with address 0 the one that faults.
 
 use std::cell::Cell;
 

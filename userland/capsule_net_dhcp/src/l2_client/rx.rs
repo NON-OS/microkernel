@@ -36,7 +36,7 @@ pub enum RxError {
     Other(u16),
 }
 
-// Drain one inbound frame. DHCP's caller filters for the DHCP
+// Drain one inbound frame. The caller filters of DHCP for the DHCP
 // echo signature (BOOTP cookie + matching XID) and ignores
 // everything else.
 pub fn poll_frame(l2_port: u32) -> Result<Vec<u8>, RxError> {

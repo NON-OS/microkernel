@@ -7,7 +7,7 @@ fn keys_it_was_not_built_to_trust_are_refused() {
     let (signer, trusted) = (keys(6), keys(7));
     let (img, _) = image(&signer, &kernel(), None, ROLLBACK);
     assert_eq!(signed(&img, &anchors(&trusted)).unwrap_err(), Refused::Signer);
-    // A bundle that claims the trusted ids, but whose signatures are another's.
+    // A bundle that claims the trusted ids, but whose signatures are another.
     let mut forged = img.clone();
     let sig = img.len() - 64 - 3445;
     forged[sig + 8..sig + 40].copy_from_slice(&trusted.ed_id);

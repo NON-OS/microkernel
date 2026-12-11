@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A setup screen's frame: the brand panel, then in the column beside it the
+//! The frame of a setup screen: the brand panel, then in the column beside it the
 //! step marker, the title, the line under it, and the keys under a full rule,
-//! each where the canvas's layout puts it.
+//! each where the layout of the canvas puts it.
 
 use alloc::format;
 
@@ -42,12 +42,12 @@ pub fn buffer(ctx: &Context) -> &'static mut [u32] {
     unsafe { core::slice::from_raw_parts_mut(at as *mut u32, spx * ctx.height as usize) }
 }
 
-/// The layout of this setup's canvas.
+/// The layout of the canvas of this setup.
 pub fn layout_of(ctx: &Context) -> Layout {
     layout(ctx.width, ctx.height)
 }
 
-/// This setup's canvas, over the buffer above.
+/// The canvas of this setup, over the buffer above.
 pub fn canvas(ctx: &Context) -> Canvas<'static> {
     let spx = ctx.stride as usize / 4;
     Canvas { buf: buffer(ctx), spx, w: ctx.width, h: ctx.height }

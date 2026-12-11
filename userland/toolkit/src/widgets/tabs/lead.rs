@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A tab's lead: the icon before its label, or the busy dot in its place.
+//! The lead of a tab: the icon before its label, or the busy dot in its place.
 
 use super::Tabs;
 use crate::decorations::Rect;
@@ -30,7 +30,7 @@ impl Tabs<'_> {
         self.busy.get(i).copied().unwrap_or(false)
     }
 
-    /// The width tab `i`'s lead and the gap after it add: none without one.
+    /// The width tab `i` lead and the gap after it add: none without one.
     pub(super) fn lead_w(&self, i: usize) -> u32 {
         if self.icons.get(i).is_none() && !self.is_busy(i) {
             return 0;
@@ -39,7 +39,7 @@ impl Tabs<'_> {
         s.px(ICON).saturating_add(s.px(u32::from(SPACE.sm)))
     }
 
-    /// The lead's square, centred down the left end of `lane`, and the lane
+    /// The square of the lead, centred down the left end of `lane`, and the lane
     /// left for the label. Without a lead the lane is returned as given.
     pub(super) fn lead(&self, i: usize, lane: Rect) -> (Option<Rect>, Rect) {
         if self.lead_w(i) == 0 {
@@ -52,7 +52,7 @@ impl Tabs<'_> {
         (Some(centre(slot, side, side)), label)
     }
 
-    /// Paints tab `i`'s lead in `sq`: the busy dot in `accent_text`, or
+    /// Paints the lead of tab `i` in `sq`: the busy dot in `accent_text`, or
     /// `disabled` on a disabled strip, else the icon in `ink`.
     pub(super) fn draw_lead(&self, fb: &mut impl Surface, i: usize, sq: Rect, ink: Opaque) {
         let side = sq.w.min(sq.h);

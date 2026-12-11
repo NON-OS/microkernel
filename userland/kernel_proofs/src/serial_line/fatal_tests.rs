@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A fatal line is written even when the port's lock is held and never freed
+//! A fatal line is written even when the lock of the port is held and never freed
 //! (a CPU that faulted holding it), within its bound; and when the lock is
 //! free it is held for the whole line, so no other writer lands inside it.
 

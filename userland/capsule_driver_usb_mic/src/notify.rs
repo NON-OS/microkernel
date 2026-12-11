@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The compositor told whenever the microphone starts or stops, so its
-//! indicator shows it (driver.uvc0's indicator.rs, kind 2). Whether it
-//! answered that the indicator is shown is OP_START's to act on.
+//! indicator shows it (driver.uvc0 indicator.rs, kind 2). Whether it
+//! answered that the indicator is shown is OP_START to act on.
 
 use nonos_libc::{mk_ipc_call, mk_service_lookup};
 
 use crate::indicator::{notice, shown};
 
 const COMPOSITOR: &str = "compositor";
-/// The indicator's kind for a microphone.
+/// The indicator kind for a microphone.
 const MICROPHONE: u32 = 2;
 
 /// Whether the compositor shows the indicator now; false when there is no

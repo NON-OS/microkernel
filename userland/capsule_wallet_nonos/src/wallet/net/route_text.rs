@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Which network the wallet's requests went over, as the screens say it.
+//! Which network the requests of the wallet went over, as the screens say it.
 //!
 //! The status line used to say "Nym" whenever net.nym answered a health
 //! check, while every request went straight to the RPC host. It now says

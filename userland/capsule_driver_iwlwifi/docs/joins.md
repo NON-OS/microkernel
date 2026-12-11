@@ -11,7 +11,7 @@ request, as on the RTL8821CE, in this order:
    refuses here, before any firmware context or frame, an open, TKIP,
    Enterprise or HT-only network, a passphrase that cannot be one, and a
    network saved as WPA3 that now offers only WPA2.
-4. Put the firmware contexts up in Linux v6.12's MLD order: PHY context on
+4. Put the firmware contexts up in the MLD order of Linux v6.12: PHY context on
    the channel and its RLC chains, link pointed at the PHY then activated with
    the ACK rates, the access point as station 0 (`mfp` 1 until authorized),
    its management (TID 15) and data (TID 0) queues, session protection
@@ -19,8 +19,7 @@ request, as on the RTL8821CE, in this order:
 5. Exchange frames through the MLME: Open System or SAE (hash-to-element or
    hunting and pecking) authentication, association, then the four-way
    handshake, an unanswered frame resent at each 300 ms of silence up to six
-   times within twenty-five waits (7.5 s, so the hunt and the exchange fit the
-   client's 20 s connect timeout), and within each step's own time: 1 s for
+   times within twenty-five waits (7.5 s, so the hunt and the exchange fit the 20 s connect timeout of the client), and within the time of each step: 1 s for
    Open System authentication or association, 6 s for SAE, 5 s for the
    handshake (`Mlme::deadline`). On association the MAC context, station entry
    and link take the AID and ERP state; a session that ends early is asked
@@ -29,10 +28,10 @@ request, as on the RTL8821CE, in this order:
    key (its own index), authorize the station entry, cancel the session, and
    open the port.
 
-Power save follows Linux v6.12's balanced scheme (`mvm/power.c`). At boot
+Power save follows the balanced scheme of Linux v6.12 (`mvm/power.c`). At boot
 the device power command lets the card sleep (`POWER_SAVE_ENA`); the shadow
-registers keep the driver's register writes safe while it does. On
-association the station's power command (MAC_PM_POWER_TABLE) goes out with
+registers keep the register of the driver writes safe while it does. On
+association the power command of the station (MAC_PM_POWER_TABLE) goes out with
 its keep-alive (three DTIM periods, at least 25 s); once the keys are in, it
 goes again with power management on and 100 ms receive and transmit
 timeouts, and a teardown sends it with power management off. Beacon
@@ -45,11 +44,11 @@ and data at the highest basic rate, each with its rate in the command
 (`IWL_TX_FLAGS_CMD_RATE`); no rate scaling table is configured. The station
 protects every frame it sends (`Ccmp::SoftwareTxHwRx`) and the firmware sends
 it as it is (`IWL_TX_FLAGS_ENCRYPT_DIS`); received frames the firmware
-decrypted from its key table, and any it did not, both pass the station's
+decrypted from its key table, and any it did not, both pass the station
 checks (from the BSS, protected, not a replay) before net_core sees them.
 
 While the port is open the background scan rests and each pass of the loop
-services the link: the access point's group rekeys are answered and the new
+services the link: the group rekeys of the access point are answered and the new
 key installed (the old index removed), and a deauthentication or
 disassociation from the access point (unprotected only without management
 frame protection) closes the port and takes the contexts down. A disconnect

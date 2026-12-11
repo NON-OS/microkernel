@@ -30,10 +30,10 @@ mod vault;
 use nonos_libc::{heap_init, heap_init_sized, mk_exit};
 
 /// # Safety
-/// The kernel enters here once, on the capsule's own fresh stack.
+/// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
-    // Room for the lock verifier's Argon2id work area; without it the
+    // Room for the Argon2id work area of the lock verifier; without it the
     // keyring still serves, and a lock check answers E_NOMEM.
     if heap_init_sized(lock::HEAP_WITH_LOCK).is_err() && heap_init().is_err() {
         mk_exit(1);

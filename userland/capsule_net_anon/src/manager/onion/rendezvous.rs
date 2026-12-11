@@ -115,7 +115,7 @@ fn introduce(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<(), u8
         return next_intro(state, job, now);
     };
     /* The puzzle is solved while the introduction circuit builds, and the
-     * step's clock waits for it: the circuit is not late while we are the
+     * step clock waits for it: the circuit is not late while we are the
      * ones still working. */
     let ready = pow::ready(job, now, STEP_SECONDS);
     if !ready {
@@ -160,7 +160,7 @@ fn give_up_intro(state: &mut Manager, job: &mut OnionJob, now: u64) -> Result<()
     if let Some(id) = job.circuit.take() {
         drop_circuit(state, id);
     }
-    /* A point that did not get us through raises the next puzzle's effort,
+    /* A point that did not get us through raises the effort of the next puzzle,
      * whether it failed before or after the introduction went out. A
      * solution not yet sent is kept: its nonce has not been spent. */
     if job.introduced.is_some() {

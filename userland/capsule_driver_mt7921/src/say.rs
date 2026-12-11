@@ -3,9 +3,9 @@
  * Copyright (C) 2026 NONOS Contributors (AGPL-3.0-or-later)
  */
 
-//! The driver's console lines. Each is built whole in one buffer and
-//! written with one call, so no other process's output lands inside it.
-//! A line names steps and numbers only: never an address, a network's
+//! The console lines of the driver. Each is built whole in one buffer and
+//! written with one call, so no other process output lands inside it.
+//! A line names steps and numbers only: never an address, a network
 //! name or a serial.
 
 const CAP: usize = 120;
@@ -23,7 +23,7 @@ impl Line {
         l.text(text)
     }
 
-    /// Bytes past the line's room are dropped; the newline always fits.
+    /// Bytes past the room of the line are dropped; the newline always fits.
     fn put(&mut self, b: &[u8]) {
         let n = b.len().min(CAP - 1 - self.len);
         self.buf[self.len..self.len + n].copy_from_slice(&b[..n]);

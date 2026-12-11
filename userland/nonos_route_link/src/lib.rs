@@ -16,7 +16,7 @@
 
 //! Leaving through the network the person chose.
 //!
-//! `Route::chosen` reads the system's default network and which anonymity
+//! `Route::chosen` reads the default network of the system and which anonymity
 //! networks run, and `pick` turns that into a route: the Nym mixnet, the
 //! Tor network, a direct connection only when that is the default,
 //! or no route at all with the reason. `RouteStream` carries bytes over it,
@@ -24,7 +24,7 @@
 //! anonymity network (a time server, ICMP, a lookup in the clear) may be
 //! made at all.
 //!
-//! Everything that decides, frames or reads a proxy's bytes is pure and is
+//! Everything that decides, frames or reads the bytes of a proxy is pure and is
 //! compiled into route_link_proofs from these files; `ipc`, `chosen` and
 //! `stream` are the thin parts that make the calls.
 

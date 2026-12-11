@@ -17,9 +17,9 @@
 /*
  * What the wallet makes of a purchase the store names (B8, v1.4.36-38):
  * an escrow order or a voucher channel. The store gives names only; the
- * terms are the market's: OP_GET_COMMERCE's block, trusted by publisher
- * and payee, and the release's escrow fields. INSTALL_READY must pass
- * every gate but the package, the bond's included.
+ * terms are those of the market: The block of OP_GET_COMMERCE, trusted by publisher
+ * and payee, and the escrow fields of the release. INSTALL_READY must pass
+ * every gate but the package, the bond included.
  */
 
 use nonos_market_proto::{Commerce, Readiness, ReleaseEscrow};
@@ -35,7 +35,7 @@ pub enum Named {
     Voucher(Voucher),
 }
 
-/// INSTALL_READY's package gate: the one an escrowed package may fail
+/// The package gate of INSTALL_READY: the one an escrowed package may fail
 /// until it is bought.
 const PACKAGE_GATE: usize = 1;
 

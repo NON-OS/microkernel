@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the shared shell may ask of this machine, from nsh.front's own
+//! What the shared shell may ask of this machine, from nsh.front
 //! grant: randomness and the clocks, and the memory figures every capsule
 //! may read, and the measured-boot state any token may read (MkAttestStatus,
 //! not the TPM quote, which only nsh.attest asks for), and the service

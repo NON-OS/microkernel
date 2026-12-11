@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The keyring's lock operations (`nonos_lock::wire`). Each request that
+//! The lock operations of the keyring (`nonos_lock::wire`). Each request that
 //! carries a passphrase is built in a buffer that is wiped when it is let
 //! go; the answers carry only the count and the sealed blob.
 
@@ -41,7 +41,7 @@ fn port() -> Option<u32> {
     (rc >= 0 && port != 0).then_some(port)
 }
 
-/// The status and body of the keyring's answer, or None when it gave none.
+/// The status and body of the answer of the keyring, or None when it gave none.
 fn call(request: Option<Secret>, seq: u32, timeout_ms: u64) -> Option<(i32, Vec<u8>)> {
     let request = request?;
     let port = port()?;

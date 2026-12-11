@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Trees of the store owned by one capsule (capsule_vfs/src/store/owned.rs,
-//! server/fs_gate/owned.rs, reach.rs `owned_reaches`): the wallet's files,
-//! the lock record, the shell's git credentials and the shield's live store
+//! server/fs_gate/owned.rs, reach.rs `owned_reaches`): the files of the wallet,
+//! the lock record, the shell git credentials and the shield live store
 //! are reached only by their owner, by the service name and port its
 //! manifest declares; a stranger is told they do not exist, and no walk that
 //! starts outside a tree counts, sorts, caps or shows it. The shipping rules
@@ -57,7 +57,7 @@ std::thread_local! {
     static REGISTRY: RefCell<Vec<(&'static [u8], u32, u32)>> = const { RefCell::new(Vec::new()) };
 }
 
-/// The registry's answer for `name`, as fs_gate.rs `service_owner` gives it.
+/// The answer of the registry for `name`, as fs_gate.rs `service_owner` gives it.
 fn service_owner(name: &[u8]) -> Option<(u32, u32)> {
     REGISTRY
         .with(|r| r.borrow().iter().find(|(n, _, _)| *n == name).map(|&(_, pid, port)| (pid, port)))
@@ -87,7 +87,7 @@ fn boot() {
 
 /// Whether vfs serves `op` with `payload` (caller pid first) from `sender`
 /// through both path gates, composed as fs_gate.rs composes them: the Linux
-/// guard, here with no ForeignExec but the kernel's, then the owned trees.
+/// guard, here with no ForeignExec but those of the kernel, then the owned trees.
 /// `the_gate_is_composed_as_these_proofs_play_it` holds fs_gate.rs to this.
 fn served(op: u16, payload: &[u8], sender: u32) -> bool {
     let (named, rest) = match payload.split_first_chunk::<4>() {
@@ -188,7 +188,7 @@ fn the_owner_is_served_every_op_on_its_own_paths() {
             assert!(gate(op, &pair(path), owner), "op {op} on {path} by its owner");
         }
     }
-    // Any of the wallet's windows owns its files.
+    // Any of the windows of the wallet owns its files.
     assert!(gate(OP_OPEN, &pair("/data/wallet.vault"), WALLET_1));
 }
 
@@ -200,7 +200,7 @@ fn one_owner_does_not_reach_another_owners_tree() {
     assert!(!gate(OP_MKDIR, &pair("/run/shield"), SHELL));
     assert!(!gate(OP_OPEN, &pair("/data/shell/git-cred/0"), SHIELD));
     // The setup record is shared by the three that read or write it; the
-    // settings record is policy's alone.
+    // settings record is policy alone.
     assert!(!gate(OP_OPEN, &pair("/nonos/settings/values"), SETUP));
     assert!(!gate(OP_OPEN, &pair("/nonos/settings/values"), INSTALL));
     for owner in [SETUP, POLICY, INSTALL] {
@@ -208,7 +208,7 @@ fn one_owner_does_not_reach_another_owners_tree() {
         assert!(gate(OP_STAT, &pair("/nonos/setup/done"), owner));
     }
     assert!(!gate(OP_OPEN, &pair("/nonos/setup/answers"), SHELL));
-    // The operator's two ways on and off the machine reach the nsh records;
+    // The two ways of the operator on and off the machine reach the nsh records;
     // no other owner does.
     for owner in [TERMINAL, FILES_2] {
         assert!(gate(OP_OPEN, &pair("/nonos/nsh/roles.anchor"), owner));
@@ -244,7 +244,7 @@ fn the_kernel_client_reaches_everything_by_its_exact_pid_and_a_guest_does_not() 
     for (path, _) in OWNED_PATHS {
         assert!(gate(OP_OPEN, &pair(path), 0), "{path}");
     }
-    // The kernel's own client acting for a user is held to that user.
+    // The client of the kernel acting for a user is held to that user.
     let mut for_user = STRANGER.to_le_bytes().to_vec();
     for_user.extend(pair("/nonos/lock/record"));
     assert!(!served(OP_OPEN, &for_user, 0));
@@ -349,7 +349,7 @@ fn no_file_is_made_or_cut_where_a_trees_parent_directory_must_be() {
     for parent in ["/nonos", "/data/shell", "/nonos/", "/data/shell/"] {
         assert!(!gate(OP_OPEN, &pair(parent), STRANGER), "open {parent}");
         assert!(!gate(OP_TRUNCATE, &pair(parent), STRANGER), "truncate {parent}");
-        // Not even its own tree's owner makes a file there.
+        // Not even the owner of its own tree makes a file there.
         assert!(!gate(OP_OPEN, &pair(parent), SHELL), "open {parent} by the shell");
     }
     // The parents are made as directories by many capsules, and stay so.
@@ -492,7 +492,7 @@ fn listings_and_the_journal_leave_the_trees_out() {
     assert!(root.iter().any(|n| n == "/docs/a.txt"));
     // A listing inside the tree, which only its owner reaches, shows it.
     assert!(names(&s.list("/nonos/lock", 4096, CALLER)).contains(&"/nonos/lock/record".into()));
-    // The handler's own pass over a listing (list.rs) drops them as well.
+    // The pass of the handler over a listing (list.rs) drops them as well.
     let body: Vec<u8> = ["/data/wallet.vault", "/data/notes.txt", "/data/shell/git-cred/0"]
         .iter()
         .flat_map(|n| pair(n))

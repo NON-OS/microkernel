@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The entropy the server signs with. `nsh_server` reads no randomness of
-//! its own; every signature's nonce and every session id comes through here,
-//! from the kernel's CSPRNG. A fill that does not complete says so, and the
+//! its own; every signature nonce and every session id comes through here,
+//! from the CSPRNG of the kernel. A fill that does not complete says so, and the
 //! server fails the call closed rather than signing with weak randomness.
 
 use nonos_libc::crypto_random;

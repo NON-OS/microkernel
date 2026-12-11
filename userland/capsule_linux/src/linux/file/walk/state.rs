@@ -21,7 +21,7 @@ use alloc::vec::Vec;
 
 /*
  * Where a walk has got to: the names still to walk, the names walked, the
- * root's names at the bottom of those, and how many links it has followed.
+ * root names at the bottom of those, and how many links it has followed.
  */
 pub(super) struct Walk {
     pub(super) todo: VecDeque<Vec<u8>>,
@@ -41,7 +41,7 @@ impl Walk {
     }
 
     /*
-     * Into the link just walked: its target's names come next, from the
+     * Into the link just walked: the names of its target come next, from the
      * root for an absolute one.
      */
     pub(super) fn enter_link(&mut self, to: &[u8]) {

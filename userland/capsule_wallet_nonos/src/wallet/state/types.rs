@@ -20,7 +20,7 @@ pub use super::views::*;
 pub struct State {
     /// The keyring and the vault (`vault_state`).
     pub vault: super::vault_state::VaultState,
-    /// This phrase's accounts and address (`account_set`).
+    /// This phrase accounts and address (`account_set`).
     pub acct: super::account_set::AccountSet,
     /// What the chain last said of this account (`chain_reads`).
     pub reads: super::chain_reads::ChainReads,
@@ -36,7 +36,7 @@ pub struct State {
     pub keys: super::key_screens::KeyScreens,
     /// The typed and shown secrets, each in a Zeroizing buffer.
     pub custody: super::custody::Custody,
-    /// The send form, the transaction it signed, and that transaction's way
+    /// The send form, the transaction it signed, and that transaction way
     /// out: `send_form`, `signed_tx` and `broadcast`.
     pub send: super::send_form::SendForm,
     pub tx: super::signed_tx::SignedTx,

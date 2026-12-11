@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The real engine with the DOM bindings installed over a host with no
-//! tree: the page's load events, document.cookie, and the time budget on
+//! tree: the page load events, document.cookie, and the time budget on
 //! timers and event listeners.
 //!
 //! Run with `cargo test --release --features hosted`.
@@ -100,12 +100,12 @@ pub extern "C" fn njs_dom_set_style(_h: *mut c_void, node: i32, prop: *const u8,
     assert_eq!(node, 0, "the style written is the body's");
     STYLE_SETS.lock().expect("lock").push((text(prop), text(val)));
 }
-/* How far the host's page is scrolled. */
+/* How far the page of the host is scrolled. */
 #[no_mangle]
 pub extern "C" fn njs_dom_scroll_y(_h: *mut c_void) -> i32 {
     SCROLL.load(Ordering::SeqCst) as i32
 }
-/* A script's scrollTo: the host holds the page to 0..=1000 and answers
+/* The scrollTo of a script: the host holds the page to 0..=1000 and answers
  * where it is. */
 #[no_mangle]
 pub extern "C" fn njs_dom_scroll_to(_h: *mut c_void, y: i32) -> i32 {
@@ -119,7 +119,7 @@ pub extern "C" fn njs_dom_scroll_into_view(_h: *mut c_void, node: i32, block: i3
     INTO_VIEW.lock().expect("lock").push((node, block));
     SCROLL.load(Ordering::SeqCst) as i32
 }
-/* The control's value comes from the host, not from an attribute. */
+/* The value of the control comes from the host, not from an attribute. */
 #[no_mangle]
 pub extern "C" fn njs_dom_get_value(_h: *mut c_void, node: i32) -> *mut u8 {
     owned(if node == 0 { "top" } else { "" })
@@ -129,7 +129,7 @@ pub extern "C" fn njs_dom_set_value(_h: *mut c_void, node: i32, v: *const u8) {
     assert_eq!(node, 0, "the value written is the body's");
     VALUES.lock().expect("lock").push(text(v));
 }
-/* The host's cascade: the body is a block with a red background, and the
+/* The cascade of the host: the body is a block with a red background, and the
  * name asked is echoed for anything else, as the host saw it. */
 #[no_mangle]
 pub extern "C" fn njs_dom_computed(_h: *mut c_void, node: i32, prop: *const u8) -> *mut u8 {
@@ -140,7 +140,7 @@ pub extern "C" fn njs_dom_computed(_h: *mut c_void, node: i32, prop: *const u8) 
         other => owned(&format!("?{other}")),
     }
 }
-/* The reader's history: four entries, the second of them shown. */
+/* The history of the reader: four entries, the second of them shown. */
 #[no_mangle]
 pub extern "C" fn njs_dom_history(_h: *mut c_void, which: i32) -> i32 {
     if which == 0 {
@@ -149,7 +149,7 @@ pub extern "C" fn njs_dom_history(_h: *mut c_void, which: i32) -> i32 {
         1
     }
 }
-/* The window's measures: the test's width, 384 tall, at 1.25x. */
+/* The measures of the window: the width of the test, 384 tall, at 1.25x. */
 #[no_mangle]
 pub extern "C" fn njs_dom_window(_h: *mut c_void, which: i32) -> i32 {
     match which {
@@ -159,7 +159,7 @@ pub extern "C" fn njs_dom_window(_h: *mut c_void, which: i32) -> i32 {
         _ => 0,
     }
 }
-/* The host's media judge, for the one query the test asks. */
+/* The media judge of the host, for the one query the test asks. */
 #[no_mangle]
 pub extern "C" fn njs_dom_media_matches(_h: *mut c_void, query: *const u8) -> i32 {
     assert_eq!(text(query), "(min-width: 768px)");
@@ -275,7 +275,7 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
     e.eval("document.cookie='seen=1; path=/'");
     assert_eq!(COOKIES.lock().expect("lock").as_slice(), ["seen=1; path=/"]);
 
-    // el.style reads what the host's inline style gives, and writes go to
+    // el.style reads what the inline style of the host gives, and writes go to
     // it, as do the CSSStyleDeclaration methods.
     assert_eq!(e.eval("document.body.style.display"), "none");
     assert_eq!(e.eval("document.body.style.color"), "");
@@ -315,7 +315,7 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
     e.eval("history.forward(); history.go(-2)");
     assert_eq!(e.take_history_step(), Some(-2), "the last step asked wins");
 
-    // history.length is the reader's history as the host keeps it (four
+    // history.length is the history of the reader as the host keeps it (four
     // entries, the second shown); a push drops what was ahead of it.
     assert_eq!(e.eval("history.length"), "4");
     e.eval("history.pushState({}, '')");
@@ -323,7 +323,7 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
     e.eval("history.pushState({}, ''); history.replaceState({}, '')");
     assert_eq!(e.eval("history.length"), "4");
 
-    // el.value is the host's reading of the control, both ways.
+    // el.value is the host reading of the control, both ways.
     assert_eq!(e.eval("document.body.value"), "top");
     e.eval("document.body.value = 'new'");
     assert_eq!(VALUES.lock().expect("lock").as_slice(), ["new"]);
@@ -348,7 +348,7 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
         "an answer that did not change is not reported again"
     );
 
-    // The window's size and scale come from the host on every read.
+    // The window size and scale come from the host on every read.
     assert_eq!(e.eval("typeof devicePixelRatio"), "number");
     assert_eq!(e.eval("devicePixelRatio"), "1.25");
     assert_eq!(e.eval("innerWidth + 'x' + innerHeight + ' ' + screen.width"), "600x384 600");
@@ -390,7 +390,7 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
     assert_eq!(e.eval("new Event('x').timeStamp > 0"), "true");
 
     // window.scrollY is where the reader scrolled to, a rect is measured
-    // from the window's top, and a scroll is heard on document and window.
+    // from the top of the window, and a scroll is heard on document and window.
     SCROLL.store(120, Ordering::SeqCst);
     assert_eq!(e.eval("scrollY + ',' + pageYOffset + ',' + scrollX"), "120,120,0");
     assert_eq!(e.eval("document.body.getBoundingClientRect().top"), "-120");
@@ -463,7 +463,7 @@ fn a_page_loads_keeps_its_cookies_and_survives_runaway_code() {
         "pointerdown:mouse:true:90,mousedown:30,40:90:01,click:30:true"
     );
 
-    // getComputedStyle asks the host for the element's style, in either
+    // getComputedStyle asks the host for the style of the element, in either
     // spelling, and answers empty for what is not an element.
     assert_eq!(e.eval("getComputedStyle(document.body).display"), "block");
     assert_eq!(
@@ -542,8 +542,8 @@ fn a_listener_that_removes_itself_runs_to_its_end() {
     assert_eq!(e.dispatch_event(0, "self-remove"), 0, "and is gone");
 }
 
-/// Listeners let go by one page do not use up the next page's room: three
-/// pages of 400 are 1,200, past the table's 1,024, and every one registers.
+/// Listeners let go by one page do not use up the room of the next page: three
+/// pages of 400 are 1,200, past the table 1,024, and every one registers.
 #[test]
 fn a_dropped_engine_gives_its_listener_slots_back() {
     let _turn = one_page_at_a_time();
@@ -555,8 +555,8 @@ fn a_dropped_engine_gives_its_listener_slots_back() {
 }
 
 /// A navigation or history step a page parked and the browser never took
-/// (it leaves them while the reader's own navigation is pending) goes with
-/// that page: the next page's first read finds nothing.
+/// (it leaves them while the navigation of the reader is pending) goes with
+/// that page: the first read of the next page finds nothing.
 #[test]
 fn a_parked_navigation_does_not_outlive_its_page() {
     let _turn = one_page_at_a_time();
@@ -569,7 +569,7 @@ fn a_parked_navigation_does_not_outlive_its_page() {
     assert_eq!(new.take_history_step(), None, "the old page's history step was taken on the new page");
 }
 
-/// An event type that is not a string throws, as a browser's does, and
+/// An event type that is not a string throws, as the does of a browser, and
 /// registers nothing: a Symbol has no name for the bindings to copy.
 #[test]
 fn a_listener_type_with_no_string_throws_and_registers_nothing() {

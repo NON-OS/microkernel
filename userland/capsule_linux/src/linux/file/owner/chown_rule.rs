@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Whether chown finds the file it names: one of the person's folders is
- * the user-files broker's to answer, and the store is never asked for it,
- * as stat, access and statfs answer; any other path is the store's. Pure,
+ * Whether chown finds the file it names: one of the folders of the person is
+ * the user-files broker to answer, and the store is never asked for it,
+ * as stat, access and statfs answer; any other path is that of the store. Pure,
  * so the host proofs hold it.
  */
 pub fn found<T>(broker: Option<Option<T>>, store: impl FnOnce() -> Option<T>) -> bool {

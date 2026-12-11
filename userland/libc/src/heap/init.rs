@@ -31,7 +31,7 @@ pub enum HeapError {
     MmapFailed,
     /// `grow` before the heap was bound.
     NotInitialized,
-    /// `grow`'s piece did not begin where the heap ends.
+    /// `grow` piece did not begin where the heap ends.
     NotContiguous,
 }
 
@@ -45,7 +45,7 @@ pub fn init() -> Result<(), HeapError> {
 /// Bind the global allocator to a region of `bytes` returned by `mk_mmap`,
 /// in gigabyte pieces when it is larger (`span`). A memory-hungry capsule
 /// (the browser, the prover) calls this from its entry point
-/// with a larger size before the skeleton's default `init`, which then sees
+/// with a larger size before the skeleton default `init`, which then sees
 /// `AlreadyInitialized` and proceeds. Keeping the larger heap opt-in means
 /// the common capsule footprint stays at the 16 MiB default.
 pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
@@ -57,7 +57,7 @@ pub fn init_sized(bytes: usize) -> Result<(), HeapError> {
         return Err(HeapError::MmapFailed);
     };
     /* SAFETY: ek@nonos.systems: `span::map` returned userspace VA mapped
-     * writable and contiguous, so `[base, base + bytes)` is this process's. */
+     * writable and contiguous, so `[base, base + bytes)` is that of this process. */
     unsafe {
         ALLOCATOR.init(base, bytes);
     }

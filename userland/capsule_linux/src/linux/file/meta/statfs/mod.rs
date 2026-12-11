@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * How much room there is, in the shape `statfs` expects: the mount's type
- * and flags from the family's mount table, and its sizes from the family's
+ * How much room there is, in the shape `statfs` expects: the mount type
+ * and flags from the mount table of the family, and its sizes from the family
  * own files (system/space/).
  */
 

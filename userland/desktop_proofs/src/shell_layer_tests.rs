@@ -23,15 +23,15 @@ use nonos_toolkit::widgets::{draw, Align, Label, Rect, Separator};
 
 use crate::shell_layer::layer;
 
-/// The layer's size, and its row in words with spare words past the width.
+/// The layer size, and its row in words with spare words past the width.
 const W: u32 = 160;
 const H: u32 = 120;
 pub(crate) const STRIDE: u32 = 176;
 /// The name the labels draw.
 pub(crate) const NAME: &str = "Files";
 
-/// A layer in the theme's ground with a row of guard words past its end,
-/// painted on through the shell's own view of a layer.
+/// A layer in the ground of the theme with a row of guard words past its end,
+/// painted on through the shell view of a layer.
 pub(crate) fn painted(paint: impl FnOnce(&mut PaintBuffer)) -> Vec<u32> {
     let mut words = vec![roles().bg.argb(); (STRIDE * (H + 1)) as usize];
     paint(&mut unsafe { layer(words.as_mut_ptr() as u64, STRIDE * 4, W, H) });

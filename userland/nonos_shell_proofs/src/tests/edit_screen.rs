@@ -38,7 +38,7 @@ fn clean(t: &Term) {
 #[test]
 fn the_prompt_is_two_lines() {
     let t = term(80);
-    assert_eq!(t.shown(), ["╭─ ek@nonos  ~/src", "╰─Ø"]);
+    assert_eq!(t.shown(), ["╭─ user@nonos  ~/src", "╰─Ø"]);
     assert_eq!(t.screen.cursor(), (1, 4));
     clean(&t);
 }
@@ -54,11 +54,11 @@ fn the_prompt_says_failure_attestation_jobs_and_root() {
         ..prompt()
     });
     t.read();
-    assert_eq!(t.shown(), ["╭─ ek@nonos  ~/src  ✓ attested  jobs 1  exit 2", "╰─#"]);
+    assert_eq!(t.shown(), ["╭─ user@nonos  ~/src  ✓ attested  jobs 1  exit 2", "╰─#"]);
     let mut t = Term::new(80, 24);
     t.ed.set_prompt(Prompt { status: 130, attest: Attest::Unverified, ..prompt() });
     t.read();
-    assert_eq!(t.shown()[0], "╭─ ek@nonos  ~/src  ✗ not attested  exit 130");
+    assert_eq!(t.shown()[0], "╭─ user@nonos  ~/src  ✗ not attested  exit 130");
 }
 
 #[test]
@@ -68,7 +68,7 @@ fn the_prompt_in_ascii() {
     t.ed = Editor::new(caps);
     t.ed.set_prompt(Prompt { attest: Attest::Verified, status: 1, ..prompt() });
     t.read();
-    assert_eq!(t.shown(), [".- ek@nonos  ~/src  ok attested  exit 1", "'-$"]);
+    assert_eq!(t.shown(), [".- user@nonos  ~/src  ok attested  exit 1", "'-$"]);
     t.typed("echo é");
     assert_eq!(t.shown()[1], "'-$ echo ?");
     assert!(t.wrote.is_ascii(), "nothing but ASCII reaches a terminal without UTF-8");
@@ -85,7 +85,7 @@ fn a_long_directory_gives_up_its_start() {
     });
     t.read();
     let first = &t.shown()[0];
-    assert!(first.starts_with("╭─ ek@nonos  …"), "{first}");
+    assert!(first.starts_with("╭─ user@nonos  …"), "{first}");
     assert!(first.ends_with("src/edit  exit 1"), "{first}");
     assert!(first.chars().count() <= 40, "{first}");
 }
@@ -102,7 +102,7 @@ fn the_cursor_stands_where_the_line_says() {
 fn a_long_line_wraps_and_the_cursor_follows() {
     let mut t = term(20);
     t.typed("echo 0123456789abcdefghijklmnop");
-    assert_eq!(t.shown(), ["╭─ ek@nonos  ~/src", "╰─Ø echo 0123456789a", "bcdefghijklmnop"]);
+    assert_eq!(t.shown(), ["╭─ user@nonos  ~/src", "╰─Ø echo 0123456789a", "bcdefghijklmnop"]);
     assert_eq!(t.screen.cursor(), (2, 15));
     t.typed("\x01");
     assert_eq!(t.screen.cursor(), (1, 4));
@@ -218,7 +218,7 @@ fn at_every_width_the_area_is_where_the_editor_counts_it() {
 fn a_command_line_over_several_lines_is_drawn_with_its_leads() {
     let mut t = term(80);
     t.typed("if true\rthen echo y");
-    assert_eq!(t.shown(), ["╭─ ek@nonos  ~/src", "╰─Ø if true", "  · then echo y"]);
+    assert_eq!(t.shown(), ["╭─ user@nonos  ~/src", "╰─Ø if true", "  · then echo y"]);
     assert_eq!(t.screen.cursor(), (2, 15));
 }
 
@@ -256,7 +256,7 @@ fn a_prompt_field_cannot_write_to_the_terminal() {
         ..prompt()
     });
     t.read();
-    assert_eq!(t.shown()[0], "╭─ ek@h^[[2Jx  /tmp/^G�");
+    assert_eq!(t.shown()[0], "╭─ user@h^[[2Jx  /tmp/^G�");
     clean(&t);
 }
 
@@ -306,7 +306,7 @@ fn output_above_the_line_keeps_the_line() {
     let mut t = term(80);
     t.typed("echo half");
     t.above(b"job 1 done\r\n");
-    assert_eq!(t.shown(), ["job 1 done", "╭─ ek@nonos  ~/src", "╰─Ø echo half"]);
+    assert_eq!(t.shown(), ["job 1 done", "╭─ user@nonos  ~/src", "╰─Ø echo half"]);
     t.above(b"no newline");
     assert_eq!(t.shown()[1], "no newline");
     assert_eq!(t.ed.line(), b"echo half");
@@ -355,10 +355,10 @@ fn output_that_did_not_end_its_line_is_marked() {
     let mut t = Term::new(20, 24);
     t.screen.feed(b"partial");
     t.read();
-    assert_eq!(t.shown(), ["partial%", "╭─ ek@nonos  ~/src", "╰─Ø"]);
+    assert_eq!(t.shown(), ["partial%", "╭─ user@nonos  ~/src", "╰─Ø"]);
     let mut t = Term::new(20, 24);
     t.read();
-    assert_eq!(t.shown(), ["╭─ ek@nonos  ~/src", "╰─Ø"], "no mark after a whole line");
+    assert_eq!(t.shown(), ["╭─ user@nonos  ~/src", "╰─Ø"], "no mark after a whole line");
 }
 
 #[test]
@@ -366,7 +366,7 @@ fn ctrl_l_clears_the_screen_and_keeps_the_line() {
     let mut t = term(80);
     t.screen.feed(b"");
     t.typed("echo x\x0c");
-    assert_eq!(t.shown(), ["╭─ ek@nonos  ~/src", "╰─Ø echo x"]);
+    assert_eq!(t.shown(), ["╭─ user@nonos  ~/src", "╰─Ø echo x"]);
 }
 
 #[test]

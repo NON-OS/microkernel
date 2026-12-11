@@ -103,7 +103,7 @@ fn a_cname_loop_ends_with_no_answer() {
 }
 
 /*
- * Asked for A, a response whose first record is the name's AAAA still has
+ * Asked for A, a response whose first record is the AAAA of the name still has
  * an A answer after it. The AAAA was returned, and the A lookup then failed.
  */
 #[test]
@@ -187,7 +187,7 @@ fn xorshift(state: &mut u32) -> u32 {
     *state
 }
 
-/// A name laid into a query by the capsule's own encoder reads back as the
+/// A name laid into a query by the encoder of the capsule reads back as the
 /// same labels, lowercased.
 #[test]
 fn a_name_written_into_a_query_reads_back_the_same() {

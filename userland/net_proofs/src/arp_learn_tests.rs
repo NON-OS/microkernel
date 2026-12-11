@@ -42,7 +42,7 @@ fn a_request_for_us_is_answered_and_its_sender_learned() {
 
 /*
  * An address probe (RFC 5227) has sender 0.0.0.0. It is answered, which is
- * how a host defends its address, but 0.0.0.0 is nobody's address and was
+ * how a host defends its address, but 0.0.0.0 is the address of nobody and was
  * learned as a neighbour all the same.
  */
 #[test]
@@ -66,7 +66,7 @@ fn a_sender_with_a_group_or_zero_mac_is_neither_learned_nor_answered() {
     }
 }
 
-/// Our own address, a broadcast or multicast address is not a neighbour's.
+/// Our own address, a broadcast or multicast address is not that of a neighbour.
 #[test]
 fn a_sender_address_no_neighbour_can_have_is_not_learned() {
     for ip in [US.ipv4, [255, 255, 255, 255], [224, 0, 0, 1], [127, 0, 0, 1]] {

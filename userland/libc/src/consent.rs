@@ -20,7 +20,7 @@ use crate::syscall::{
     call_raw, N_MK_DEV_ROOT_CONFIRM, N_MK_DEV_ROOT_LOCAL, N_MK_LOCAL_CONSENT, N_MK_LOCAL_RESTORE,
 };
 
-/// Ask to enrol this machine's own build root, so what it installs can be
+/// Ask to enrol the build root of this machine, so what it installs can be
 /// proved.
 pub fn mk_dev_root_local() -> i64 {
     call_raw(N_MK_DEV_ROOT_LOCAL, [0, 0, 0, 0, 0, 0])

@@ -53,7 +53,7 @@ pub(super) fn send_payload(pid: u32, id: u32, payload: &[u8], flags: u8, buf: &m
         .lock()
         .with_mut(pid, id, |s| {
             // A Sphinx session carries its own authentication: each hop is
-            // sealed to that hop's key, and the gateway meters the bandwidth
+            // sealed to the key of that hop, and the gateway meters the bandwidth
             // it granted. The credential belongs to the older packet format
             // below, so requiring one up here refused sends that never use it.
             if s.dest != [0u8; 32] {

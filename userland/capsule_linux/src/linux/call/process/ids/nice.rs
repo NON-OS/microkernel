@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Each process's nice value, as setpriority keeps it and getpriority
- * reports it. NONOS schedules the family's threads without reading it.
+ * The nice value of each process, as setpriority keeps it and getpriority
+ * reports it. NONOS schedules the family threads without reading it.
  */
 
 use alloc::vec::Vec;

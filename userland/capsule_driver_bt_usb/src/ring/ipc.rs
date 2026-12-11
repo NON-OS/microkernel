@@ -46,7 +46,7 @@ impl Call for Ipc {
         let (t, r) = (tx.as_ptr(), rx.as_mut_ptr());
         let n = mk_ipc_call_timeout(self.port.into(), t, tx.len(), r, rx.len(), TIMEOUT_MS);
         wipe(&mut tx);
-        // An answer to an earlier request that timed out is not this one's.
+        // An answer to an earlier request that timed out is not that of this one.
         let ours = rx[..4] == self.seq.to_le_bytes();
         let status = rx.get(4..8).map(|s| i32::from_le_bytes([s[0], s[1], s[2], s[3]]));
         let answer = match (usize::try_from(n), status.filter(|_| ours)) {

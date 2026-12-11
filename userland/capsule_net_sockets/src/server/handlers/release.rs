@@ -23,12 +23,12 @@ use crate::server::handlers::mixnet_residual;
 use crate::sockets::{Kind, Socket};
 use crate::state;
 
-/// Release `sock`'s transport. An error leaves the socket's entry for the
+/// Release `sock` transport. An error leaves the entry of the socket for the
 /// caller to keep, as a close that could not reach its transport does.
 pub fn release(sock: &Socket) -> Result<(), u16> {
     let key = sock.key;
-    // Nothing more is told of it; the transport's close below ends
-    // net.core's watch on it.
+    // Nothing more is told of it; the transport close below ends
+    // the watch of the net.core on it.
     crate::watch::unwatch(sock, false);
     // A connect still waiting on it is answered now, not at its deadline.
     super::connect::cancel_pending(key);

@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Proofs that the terminal speaks this proxy's framing: what it sends is
+//! Proofs that the terminal speaks the framing of this proxy: what it sends is
 //! read as numbered stream bytes, what comes back is read past its marker
 //! with a close noticed, a missed answer is asked for again under the same
 //! number and given back without the bytes being carried twice; and that
 //! the terminal leaves only by the network the person chose, never directly
 //! unless Direct is that choice, an unreadable policy store included.
 //!
-//! The terminal's client is nonos_route_link's now, so these are its frames
-//! and its rule, held against this proxy's own parsing.
+//! The client of the terminal is nonos_route_link now, so these are its frames
+//! and its rule, held against the parsing of this proxy.
 
 use nonos_policy_proto::route;
 
@@ -41,7 +41,7 @@ fn frame(seq: u32, bytes: &[u8]) -> Vec<u8> {
 }
 
 /// The terminal used to send SOCKS bytes bare. The proxy reads the first
-/// byte of every request as a marker, and the greeting's version byte, 5,
+/// byte of every request as a marker, and the version byte of the greeting, 5,
 /// is no marker it knows: it forgot the conversation and answered with an
 /// empty open marker, so the terminal never got past its greeting.
 #[test]
@@ -101,7 +101,7 @@ fn a_poll_whose_answer_was_lost_collects_it_next_time() {
     assert_eq!(decode(&next).map(|a| a.bytes.to_vec()), Ok(b"after".to_vec()));
 }
 
-/// The rule the terminal leaves by. It used to be the proxy's presence:
+/// The rule the terminal leaves by. It used to be the presence of the proxy:
 /// with net.socks5 up everything went through Nym whatever was chosen, and
 /// without it a store that could not be asked let the request go directly
 /// (`refusal(None) == None`, "the old behaviour"), naming this machine on

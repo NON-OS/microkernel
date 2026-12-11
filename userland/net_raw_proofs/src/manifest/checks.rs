@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each raw capsule's calls, held against its manifest.
+//! The calls of each raw capsule, held against its manifest.
 
 use super::scan::calls;
 use super::{granted, CAPSULES, CORE_EXEC, GATES};

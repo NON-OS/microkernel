@@ -16,7 +16,7 @@
 
 //! Threads of this process, for no_std capsules.
 //!
-//! A thread spawned with MkThreadSpawn shares the process's address space,
+//! A thread spawned with MkThreadSpawn shares the address space of the process,
 //! carries its capabilities and has its own reply inbox, `proc.<tid>`, so it
 //! can make the slow IPC call a window thread would otherwise sit in, and
 //! hand the answer back through memory both can see. See `seat.rs` for what a

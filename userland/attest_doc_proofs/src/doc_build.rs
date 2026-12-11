@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Documents built with the kernel's own encoder, and where their fields sit.
+//! Documents built with the encoder of the kernel, and where their fields sit.
 
 use crate::kernel_document::{AttestationDoc, QUOTED_PCRS};
 
@@ -21,7 +21,7 @@ pub(crate) const ATTEST_LEN_AT: usize = LOG_AT + 4 + LOG.len();
 /// Devices left reaching all of memory in every document built here.
 pub(crate) const IDENTITY: u32 = 5;
 
-/// A document exactly as the kernel encodes one, from the kernel's own encoder.
+/// A document exactly as the kernel encodes one, from the encoder of the kernel.
 pub(crate) fn encoded(
     challenge: &[u8; 32],
     attest: &[u8],

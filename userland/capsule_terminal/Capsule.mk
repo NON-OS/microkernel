@@ -18,9 +18,9 @@ CAPSULE_INSTANCE_ENDPOINTS := \
 # SpawnWindow|AppInstall|AttestRead. AppInstall is the right to ask the system
 # to install or uninstall a marketplace listing and to read where that stands,
 # which `market install`, `market uninstall`, `market list` and `market info`
-# do: the person at the prompt asks, as at the Marketplace window's button.
+# do: the person at the prompt asks, as at the button of the Marketplace window.
 # SpawnWindow makes the Terminal a launcher: what `nox install` loads and the
-# tools it runs get their own manifest's capabilities, not the Terminal's.
+# tools it runs get the capabilities of their own manifest, not those of the Terminal.
 CAPSULE_REQUIRED_CAPS    := 0xc100187d
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap(), for its [APP] log lines.

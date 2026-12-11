@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The doc's half of a receipt: one NONOSATT v5 document, read and checked
-//! by nsh_attest, that answers this receipt's challenge under the pinned AK;
-//! from a trusted release, by nsh_attest's rule (PCR 9 names it and PCR 8 is
+//! The doc half of a receipt: one NONOSATT v5 document, read and checked
+//! by nsh_attest, that answers the challenge of this receipt under the pinned AK;
+//! from a trusted release, by the rule of nsh_attest (PCR 9 names it and PCR 8 is
 //! its own); with the IOMMU enforcing; whose entries fold to the registry
 //! root it bound; and whose capsules replay to its PCR 14 (capsules.rs).
-//! What admitted those capsules is the release verdict's (release.rs).
+//! What admitted those capsules is the release verdict (release.rs).
 
 use alloc::vec::Vec;
 
@@ -50,7 +50,7 @@ pub fn doc<'a, 't>(r: &Receipt<'a>, trust: &'t Trust) -> Result<Checked<'a, 't>,
         return Err(Refusal::Ak);
     }
     let release = release(&doc, trust).ok_or(Refusal::Release)?;
-    // nsh_attest's own rule: an IOMMU present and enforcing, no grant
+    // the rule of nsh_attest: an IOMMU present and enforcing, no grant
     // around it, and no device left in a domain that reaches all of memory.
     steps::dma(&doc).map_err(|_| Refusal::Dma)?;
     // The entries are what ran only if they fold to the root the quote bound.
@@ -61,7 +61,7 @@ pub fn doc<'a, 't>(r: &Receipt<'a>, trust: &'t Trust) -> Result<Checked<'a, 't>,
     Ok(Checked { doc, release, capsules })
 }
 
-/// nsh_attest's release rule (steps/release.rs), over the verifier's trust.
+/// the release rule of nsh_attest (steps/release.rs), over the trust of the verifier.
 fn release<'t>(doc: &Doc<'_>, trust: &'t Trust) -> Option<&'t Release> {
     let pcr = |i: u8| doc.pcr(i).filter(|v| v.iter().any(|b| *b != 0));
     let pcr9 = pcr(9)?;

@@ -16,7 +16,7 @@
 
 
 //! Records: the five-byte header and its body, in the clear before
-//! ChangeCipherSpec and under the suite's AEAD after it (RFC 5246 6.2,
+//! ChangeCipherSpec and under the AEAD of the suite after it (RFC 5246 6.2,
 //! RFC 5288 3 for AES-GCM, RFC 7905 2 for ChaCha20-Poly1305).
 
 extern crate alloc;
@@ -29,15 +29,15 @@ use nonos_libc::{crypto_decrypt_aad, crypto_encrypt_aad};
 use super::constants::{CIPHERTEXT_MAX, PLAINTEXT_MAX, SUITE_CHACHA20, TAG, VERSION};
 use super::error::Tls12Error;
 
-/// The kernel AEAD call's algorithm numbers.
+/// The kernel AEAD call algorithm numbers.
 const ALGO_CHACHA20_POLY1305: u64 = 0;
 const ALGO_AES256_GCM: u64 = 1;
-/// AES-GCM's per-record explicit nonce, carried in front of the ciphertext.
+/// AES-GCM per-record explicit nonce, carried in front of the ciphertext.
 const EXPLICIT: usize = 8;
 
 /// One whole record taken off the front of `buf`: its content type and
 /// body. `Ok(None)` while the record is still arriving. Any version but
-/// TLS 1.2's is refused, except that a server may answer a hello on a
+/// TLS 1.2 is refused, except that a server may answer a hello on a
 /// TLS 1.0 record (RFC 5246 appendix E.1), so `hello` allows 0x0301 too.
 pub fn take(buf: &mut Vec<u8>, hello: bool) -> Result<Option<(u8, Vec<u8>)>, Tls12Error> {
     if buf.len() < 5 {
@@ -72,7 +72,7 @@ pub fn plain(kind: u8, body: &[u8]) -> Vec<u8> {
     out
 }
 
-/// One direction's record protection.
+/// The record protection of one direction.
 pub struct Direction {
     pub suite: u16,
     pub key: [u8; 32],

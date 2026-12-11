@@ -28,12 +28,12 @@ use nonos_launch_proto::{LAUNCH_REPLY_MAX, LIST_REPLY_MAX, OP_LAUNCH, OP_LAUNCH_
 
 use super::Room;
 
-// Hand-synced with desktop_shell's protocol::{MAGIC, E_PERM}, as
+// Hand-synced with desktop_shell protocol::{MAGIC, E_PERM}, as
 // term/handed/ask.rs is.
 const NDSH: u32 = 0x4E44_5348;
 const E_PERM: i32 = -1;
 
-/// The reply's body after the status word, or why there is none.
+/// The reply body after the status word, or why there is none.
 fn call(op: u16, body: &[u8], room: usize) -> Result<Vec<u8>, &'static str> {
     let shell = lookup_service(b"desktop_shell").ok_or("the desktop shell is not running")?;
     let mut rx = vec![0u8; HDR_LEN + 4 + room];
@@ -66,7 +66,7 @@ pub fn list() -> Result<Vec<Room>, &'static str> {
     Ok(reply.entries().map(room).collect())
 }
 
-/// Open `label`; the shell's words, and whether it opened or came forward.
+/// Open `label`; the words of the shell, and whether it opened or came forward.
 pub fn launch(label: &[u8]) -> Result<(bool, Vec<u8>), &'static str> {
     let body = call(OP_LAUNCH, label, LAUNCH_REPLY_MAX)?;
     let (status, words) =

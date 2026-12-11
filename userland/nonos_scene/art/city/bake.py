@@ -15,7 +15,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-"""Bake the city's art (src/, Warped City by Luis Zuno, public domain) into
+"""Bake the art of the city (src/, Warped City by Luis Zuno, public domain) into
 the palette-indexed, run-length images nonos_scene reads (baked/*.npx).
 
 Run from this directory with Pillow installed; commit baked/ with src/.
@@ -23,7 +23,7 @@ Run from this directory with Pillow installed; commit baked/ with src/.
 An .npx file: b"NPX1", width and height (u16 LE), frames (u8, laid side
 by side), palette size n (u8), n RGB triples (index 0 is clear, the
 palette starts at 1), a byte saying whether n dark indices follow (each
-colour's unlit twin, for the towers' windows), then (run, index) byte
+the unlit twin of colour, for the towers' windows), then (run, index) byte
 pairs covering the image row by row.
 """
 
@@ -110,7 +110,7 @@ def breathe(img, waist):
 
 
 def unlit(c):
-    """A pane's colour with its light off: a deep teal at its brightness.
+    """The colour of a pane with its light off: a deep teal at its brightness.
     Anything that is not glass stays as it is."""
     if c not in GLASS:
         return c
@@ -137,7 +137,7 @@ def towers():
 def rooms(img):
     """Each window, a connected patch of glass (panes and slats joined),
     numbered from 1 left to right; window n is in group (n - 1) % GROUPS,
-    so each group's windows are spread across the city."""
+    so the windows of each group are spread across the city."""
     w, h = img.size
     px = img.load()
     glass = [[px[x, y][3] > 128 and px[x, y][:3] in GLASS for x in range(w)] for y in range(h)]
@@ -173,7 +173,7 @@ SCARF = [(186, 48, 52), (112, 28, 34), (232, 104, 92)]
 
 def shinobi(img, step, running):
     """The runner as a shinobi: a round hood over the spiked hair, the white
-    eye band to the brand's cyan, every bit of skin under the eyes, tank,
+    eye band to the cyan of the brand, every bit of skin under the eyes, tank,
     trousers and arms, to a navy garb, and a red scarf knotted at the neck
     that hangs when standing and streams back when running."""
     img = img.copy()
@@ -182,7 +182,7 @@ def shinobi(img, step, running):
     top = img.getbbox()[1]
     head = top + 13
     hair = {(74, 140, 216), (44, 71, 190)}
-    # Three cloths, each keeping the source's light and shade: a slate
+    # Three cloths, each keeping the source light and shade: a slate
     # tunic for the white tank, navy trousers for the orange ones, and dark
     # wraps for the bare arms.
     garb = {(252, 252, 252): (128, 140, 176), (160, 150, 209): (84, 94, 128),
@@ -203,7 +203,7 @@ def shinobi(img, step, running):
     ey = min(p[1] for p in eyes)
     eyes = {p for p in eyes if p[1] <= ey + 1}
     x0, x1 = min(p[0] for p in eyes), max(p[0] for p in eyes)
-    # The skull: the face's skin and the band from the band up, without
+    # The skull: the face skin and the band from the band up, without
     # the spikes of hair above it.
     face = [(x, y) for y in range(ey - 4, ey + 2) for x in range(hx0, x1 + 1)
             if px[x, y][3] > 128 and px[x, y][:3] in garb]
@@ -220,7 +220,7 @@ def shinobi(img, step, running):
                 px[x, y] = CYAN[1] + (255,)
             elif c in garb and (y > ey or not sx0 <= x <= x1 + 1):
                 px[x, y] = garb[c] + (255,)
-    # The hood: a cap over the skull from the band's left to its right
+    # The hood: a cap over the skull from the band left to its right
     # edge, seven rows tall, with a lit crown and a dark rim, and every
     # pixel under it above the band is cloth.
     cx, rx = (sx0 + x1 + 1) / 2, (x1 + 2 - sx0) / 2 + 0.5
@@ -276,7 +276,7 @@ def main():
     write("market", strip([load(f"banner-sushi-{i}.png") for i in range(1, 4)]), frames=3)
     write("board", strip([load(f"board-{i}.png") for i in range(1, 5)]), frames=4)
     write("busy", strip([load(f"busy-{i}.png") for i in range(1, 5)]), frames=4)
-    # The keeper is the android at rest: the pack's other two idle frames
+    # The keeper is the android at rest: the pack other two idle frames
     # draw and aim its rifle, which a shopkeeper has no business doing, so
     # its idle is the first frame and that frame breathing out.
     keeper = load("cop1.png")

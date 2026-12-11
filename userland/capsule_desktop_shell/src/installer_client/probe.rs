@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Whether the installer has finished a launch's load, and how it ended. It
+//! Whether the installer has finished the load of a launch, and how it ended. It
 //! serves one request at a time, in the order they came, so once it answers
 //! a probe the load sent before it is over, and the answer is the status it
 //! kept for that load (its server/outcomes.rs): a refusal reaches the shell
-//! with its reason though the load's own reply came too late. A busy
+//! with its reason though the reply of the load came too late. A busy
 //! installer answers only later, into a reply the shell no longer waits
 //! for, and the kernel drops it there.
 
@@ -28,7 +28,7 @@ use super::constants::{HDR_LEN, OP_LOAD_OUTCOME, PROBE_TIMEOUT_MS};
 use super::load_wire::request;
 use super::port::port;
 
-/// How this shell's last load of `name` ended; None while the installer is
+/// How this shell last load of `name` ended; None while the installer is
 /// still too busy to say.
 pub fn probe(name: &[u8]) -> Option<i32> {
     let port = port()?;

@@ -36,7 +36,7 @@ pub struct Cursor {
 
 /// Lays out `row` at the cursor, pushing its label and controls, and moves
 /// the cursor below it. The label takes a column at the left, its rect the
-/// card's edge to the column's end, a row tall; the controls share the band
+/// the edge of the card to the end of the column, a row tall; the controls share the band
 /// right of it, a control tall. A labelled row after the first, `rule`, has
 /// a hairline across the card above it.
 pub fn place(at: &mut Cursor, row: &Row, rule: bool, out: &mut Vec<Item>) {

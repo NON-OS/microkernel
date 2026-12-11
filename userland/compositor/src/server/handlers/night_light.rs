@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NCMP 0x000E NIGHT_LIGHT: the shell's colour temperature for the screen,
+//! NCMP 0x000E NIGHT_LIGHT: the colour temperature of the shell for the screen,
 //! kelvin u32 (0 or 6500 and above: true colour; 1000 the warmest). The
 //! shell keeps the schedule (sunset, a fade) and sends each step; the
 //! compositor looks every composed pixel up through the ramps and repaints

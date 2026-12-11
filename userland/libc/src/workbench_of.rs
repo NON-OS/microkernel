@@ -16,11 +16,11 @@
 
 //! MkWorkbenchOf: what the keyring asks the kernel about the process that
 //! sent it a request (src/syscall/microkernel/workbench_of.rs). Only the
-//! keyring's own endpoint may call this; anyone else gets EPERM.
+//! the endpoint of keyring may call this; anyone else gets EPERM.
 
 use crate::syscall::{call_raw, N_MK_WORKBENCH_OF};
 
-/// The kernel's answer: the workbench's id (0 when the caller has none),
+/// The answer of the kernel: the id of the workbench (0 when the caller has none),
 /// its identity (ids restart every boot, identities do not repeat), and
 /// whether the named host is granted.
 pub struct WorkbenchOf {
@@ -32,7 +32,7 @@ pub struct WorkbenchOf {
 const REPLY_LEN: usize = 25;
 
 /// Ask about `pid`, for `host` (empty asks with no host named). The result
-/// is the kernel's answer, or a negative errno (EPERM, EINVAL, EFAULT).
+/// is the kernel answer, or a negative errno (EPERM, EINVAL, EFAULT).
 pub fn mk_workbench_of(pid: u32, host: &[u8]) -> Result<WorkbenchOf, i64> {
     let mut reply = [0u8; REPLY_LEN];
     let r = call_raw(

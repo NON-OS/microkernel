@@ -31,7 +31,7 @@ mod vectors;
 use nonos_libc::{bring_up, heap_init, mk_debug, mk_exit, EXIT_ABSENT, EXIT_GAVE_UP};
 /// # Safety
 ///
-/// The capsule's entry point: the kernel calls it once, on a fresh stack,
+/// The entry point of the capsule: the kernel calls it once, on a fresh stack,
 /// and nothing else may.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {

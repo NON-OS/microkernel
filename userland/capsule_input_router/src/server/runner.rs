@@ -86,7 +86,7 @@ fn tell_idle(ctx: &mut Context) {
     }
 }
 
-/// The policy store's next setting, when one is due and this pass `routed`
+/// The next setting of the policy store, when one is due and this pass `routed`
 /// no input (state/policy_turn.rs). A setting the store does not give is
 /// kept as it was; a store that did not answer (its port forgotten) ends
 /// the round.
@@ -111,7 +111,7 @@ fn read_policy(ctx: &mut Context, routed: bool) {
     ctx.policy.read(now, answered);
 }
 
-/// The policy's auto-lock time and its choice for the idle inhibit; kept
+/// The policy auto-lock time and its choice for the idle inhibit; kept
 /// as they were when the store does not answer.
 fn read_auto_lock(ctx: &mut Context) {
     let port = &mut ctx.policy_port;

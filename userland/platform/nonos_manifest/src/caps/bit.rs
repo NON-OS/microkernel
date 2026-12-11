@@ -42,7 +42,7 @@ pub fn cap_bit(name: &str) -> Option<u64> {
         /*
          * The table stopped here, so a manifest naming any of the following was
          * rejected as an unknown capability and had to state a raw hex mask
-         * instead. Values are the kernel's; see `Capability::bit`.
+         * instead. Values are those of the kernel; see `Capability::bit`.
          */
         "SpawnBroker" => 8388608,
         "SpawnWindow" => 16777216,

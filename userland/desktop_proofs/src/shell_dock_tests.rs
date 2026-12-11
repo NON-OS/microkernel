@@ -13,8 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The dock's tiles light and press only in the box a click on them names,
-//! and draw over the dock's panel by blending, never punching through it.
+//! The tiles of the dock light and press only in the box a click on them names,
+//! and draw over the panel of the dock by blending, never punching through it.
 
 use nonos_toolkit::icons::IconId;
 use nonos_toolkit::theme::roles;

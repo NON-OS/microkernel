@@ -48,7 +48,7 @@ pub(super) fn seekable(guest: &Guest, fd: u64) -> Result<u64, u64> {
     }
 }
 
-/* Run `go` with the descriptor's offset set to `at`, then put it back. */
+/* Run `go` with the offset of the descriptor set to `at`, then put it back. */
 pub(super) fn at_offset(
     guest: &mut Guest,
     fd: u64,

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * `lseek`. The position is this capsule's, not the server's: a read takes
- * a window at an offset, so the descriptor's offset is the whole of it.
+ * `lseek`. The position is that of this capsule, not those of the server: a read takes
+ * a window at an offset, so the offset of the descriptor is the whole of it.
  */
 
 use crate::linux::abi::errno;

@@ -15,20 +15,20 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-# Run the Go standard library's tests on NONOS: for each batch K of N, a
+# Run the tests of the Go standard library on NONOS: for each batch K of N, a
 # development image (tools/nonos-dev-image, throwaway keys) whose go_tests
-# capsule runs the batch's test binaries, booted under QEMU until the
-# runner's GOTEST-DONE, its serial log kept. Then the report over every
+# capsule runs the test binaries of the batch, booted under QEMU until the
+# runner GOTEST-DONE, its serial log kept. Then the report over every
 # batch (gotests.py report).
 #
 #   userland/nonos_go/test-std.sh [K...]     (default: every batch)
 #
-# The tests make as many batches as their size needs, each what one image's
+# The tests make as many batches as their size needs, each what one image
 # store can carry (gotests.py count).
-# Each image leaves out the Linux tools and the films (the store's entries
-# and the file service's memory go to the tests) and carries the
+# Each image leaves out the Linux tools and the films (the store entries
+# and the memory of the file service go to the tests) and carries the
 # nonos-capsule-go-tests feature; nonos.toml is put back as it was after.
-# BOOT_TIMEOUT (seconds, default 21600) bounds a batch's boot, and
+# BOOT_TIMEOUT (seconds, default 21600) bounds the boot of a batch, and
 # QEMU_MEM (default 6G) its memory. Output: target/go-tests/batch-K.serial,
 # report.txt and report.json.
 set -euo pipefail

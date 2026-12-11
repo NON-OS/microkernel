@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! The server's messages, each checked against exactly what was offered.
+//! The messages of the server, each checked against exactly what was offered.
 
 extern crate alloc;
 
@@ -102,7 +102,7 @@ pub fn server_hello(body: &[u8]) -> Result<ServerHello, Tls12Error> {
             seen.push(kind);
             match kind {
                 EXT_EXTENDED_MASTER_SECRET if data.is_empty() => ems = true,
-                // RFC 5746 3.4: on an initial handshake the server's
+                // RFC 5746 3.4: on an initial handshake the server
                 // renegotiated_connection is empty.
                 EXT_RENEGOTIATION_INFO if data == [0] => {}
                 EXT_EC_POINT_FORMATS if point_formats_ok(data) => {}
@@ -120,7 +120,7 @@ pub fn server_hello(body: &[u8]) -> Result<ServerHello, Tls12Error> {
     Ok(ServerHello { random, suite, ems })
 }
 
-/// The server's point formats must include the uncompressed one we send.
+/// The point formats of the server must include the uncompressed one we send.
 fn point_formats_ok(data: &[u8]) -> bool {
     match data.split_first() {
         Some((&n, list)) => usize::from(n) == list.len() && list.contains(&POINT_UNCOMPRESSED),
@@ -153,7 +153,7 @@ pub fn certificate(body: &[u8]) -> Result<Vec<u8>, Tls12Error> {
 }
 
 pub struct KeyExchange {
-    /// The server's P-256 point, uncompressed.
+    /// The P-256 point of the server, uncompressed.
     pub point: [u8; 65],
     /// curve_type through the point: what the signature covers after the
     /// two randoms.

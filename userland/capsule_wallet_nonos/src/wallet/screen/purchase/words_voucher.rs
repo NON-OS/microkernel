@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a voucher listing's steps say first (B8, v1.4.38, v1.4.48).
+//! The steps of What a voucher listing say first (B8, v1.4.38, v1.4.48).
 
 use crate::wallet::order::held::Held;
 use crate::wallet::order::intake::{Pending, Step};

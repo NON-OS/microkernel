@@ -74,7 +74,7 @@ pub fn mk_ipc_send_to_pid(dest_pid: u32, buf: *const u8, len: usize) -> i64 {
     })
 }
 
-/// A driver's post to the kernel input ring, kept in order.
+/// The post of a driver to the kernel input ring, kept in order.
 pub fn mk_input_event_post(ev: *const InputEvent) -> i64 {
     // SAFETY: drivers post a pointer to an event of their own, live for the
     // call.

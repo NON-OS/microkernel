@@ -2,10 +2,10 @@
 # authority is brokered DeviceClaim/MMIO/DMA only, polled; the station
 # address is drawn with CryptoRandom, which every capsule may call, so no
 # Crypto. 802.11 and WPA2/WPA3 run in the linked shared wifi core;
-# the net stack stays in the upper network capsules. The card's firmware is
+# the net stack stays in the upper network capsules. The firmware of the card is
 # not in this capsule: the loader reads the pinned package from the boot
 # medium and the driver reads it through MkInstallSource (DeviceEnum) and
-# checks each file's sha256. Signing, certificate, and manifest rules come
+# checks the sha256 of each file. Signing, certificate, and manifest rules come
 # from the shared capsule macro.
 
 CAPSULE_SLUG             := driver-mt7921
@@ -21,8 +21,8 @@ CAPSULE_REPLY_ENDPOINT   := reply:4267:endpoint.4294967373
 # No Irq: the driver polls its rings and makes no MkIrq* call.
 # No Crypto: the station address is drawn with CryptoRandom, which every
 # capsule may call, and without entropy the radio stays down rather than use
-# the card's own.
-# DeviceEnum (0x8000) also admits MkInstallSource, the firmware package's read.
+# the card.
+# DeviceEnum (0x8000) also admits MkInstallSource, the read of the firmware package.
 CAPSULE_REQUIRED_CAPS    := 0xB8018
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap().

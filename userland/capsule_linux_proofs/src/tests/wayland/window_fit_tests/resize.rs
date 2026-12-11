@@ -106,7 +106,7 @@ fn a_window_off_the_screen_resized_from_its_low_edges_ends_at_the_screen() {
     assert_eq!(r, (0, TOP, 1920 - FRAME.0, 1080 - TOP - FRAME.1));
 }
 
-/// The client's own least and most size bound a resize: a left edge
+/// The least of the client and most size bound a resize: a left edge
 /// dragged past the least stops there with the right edge kept, and a
 /// corner dragged out stops at the most.
 #[test]

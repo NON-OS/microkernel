@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading and writing the character devices, as Linux's drivers answer:
+//! Reading and writing the character devices, as the drivers of Linux answer:
 //! /dev/null reads end of file and takes every write, /dev/zero reads zeros
 //! and takes every write, /dev/full reads zeros and refuses every write with
-//! ENOSPC, and the two random devices read the kernel's random bytes and take
+//! ENOSPC, and the two random devices read the random bytes of the kernel and take
 //! writes without keeping them, as an unprivileged write to them does.
 
 use alloc::vec;
@@ -27,7 +27,7 @@ use crate::linux::guest::{Guest, MAX_SPAN};
 
 use super::dev::{FULL, METRICS, NULL, ZERO};
 
-/// Linux's random devices hand at most this much to one read.
+/// The random devices of Linux hand at most this much to one read.
 const RANDOM_MAX: u64 = 32 << 20;
 
 fn device(guest: &Guest, fd: u64) -> u32 {

@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Answering the store's one question on this program's endpoint: where
+ * Answering the one question of the store on the endpoint of this program: where
  * the download stands (`status_wire`). It is asked between batches, while a
  * broken connection waits to be tried again, and in every wait on the
  * network: a stream opening through Tor, a handshake or a
- * mirror's headers, a read with nothing come yet. The store waits 150 ms for
+ * mirror headers, a read with nothing come yet. The store waits 150 ms for
  * an answer, so the endpoint is looked at every 50: at four times a second,
  * and only between batches, most questions were asked while nobody was
  * listening, and the card froze through the slowest part of an install.

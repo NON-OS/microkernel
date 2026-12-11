@@ -21,7 +21,7 @@ use crate::wire::{read_u32, HDR_LEN};
 const ERR_TRANSPORT: i32 = -5;
 
 /// Read the latched capsule-store health code. Zero means the last store
-/// operation succeeded; any other value is the server's own status enum.
+/// operation succeeded; any other value is the status enum of the server.
 pub fn store_status() -> Result<u32, i32> {
     let port = super::resolve::vfs_port();
     let mut rx = vec![0u8; HDR_LEN + 12];

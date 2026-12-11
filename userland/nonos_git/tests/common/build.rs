@@ -25,8 +25,8 @@ use super::storage::DirStorage;
 
 pub fn signature() -> Signature {
     Signature {
-        name: String::from("ek"),
-        email: String::from("ek@nonos.systems"),
+        name: String::from("user"),
+        email: String::from("user@example.org"),
         when: 1_700_000_000,
         offset_minutes: 0,
     }

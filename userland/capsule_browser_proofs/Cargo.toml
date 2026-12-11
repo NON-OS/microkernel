@@ -23,11 +23,11 @@ harness = []
 nonos_toolkit = { path = "../toolkit", default-features = false }
 nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 nonos_inflate = { path = "../inflate" }
-# The route link's own rule for a .onion host, through the browser's way.
+# The rule of the route link for a .onion host, through the way of the browser.
 nonos_route_link = { path = "../nonos_route_link" }
 nonos_brotli = { path = "../nonos_brotli" }
 spin = { version = "0.9", default-features = false, features = ["mutex", "spin_mutex"] }
-# The TLS client, from its real source, with the crypto pool's own handlers
+# The TLS client, from its real source, with the handlers of the crypto pool
 # answering its calls: the fetch machine is proven against real handshakes.
 tls_proofs = { path = "../tls_proofs" }
 
@@ -35,6 +35,6 @@ tls_proofs = { path = "../tls_proofs" }
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 
 [dev-dependencies]
-# The keyboard layout tables the drivers resolve through, so the address bar's
+# The keyboard layout tables the drivers resolve through, so the address bar
 # text input is checked against the exact characters a keyboard delivers.
 nonos_keymap = { path = "../nonos_keymap" }

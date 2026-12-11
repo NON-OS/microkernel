@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! `ping`, `nslookup` and `push`, which can only leave directly: each runs
 //! only when Direct is the default network, and otherwise prints one line
-//! saying why nothing was sent. The rule is nonos_route_link's, so an
+//! saying why nothing was sent. The rule is nonos_route_link, so an
 //! unreadable or unknown default refuses, as the mixnet it stands for.
 //! `pull` goes through Tor off Direct (nox/pull/route.rs) and
 //! says so in one line when that network is not running.

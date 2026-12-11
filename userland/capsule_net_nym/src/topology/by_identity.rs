@@ -17,7 +17,7 @@
 use super::store;
 use super::types::Node;
 
-/// The directory's record for a node we know only by identity.
+/// The record of the directory for a node we know only by identity.
 ///
 /// A gateway we hold a session with is known by the key it authenticated
 /// with, but routing a packet to it needs the address and packet key the

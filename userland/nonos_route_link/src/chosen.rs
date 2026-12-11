@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The route this boot offers now: the policy store's default network, and
+ * The route this boot offers now: the default network of the policy store, and
  * which of the anonymity networks have registered their services, as `pick`
  * reads them. Asked for each connection, so a choice changed in Settings
  * holds from the next one on.
@@ -42,12 +42,12 @@ impl Route {
         pick(default_route(), lookup(b"net.socks5"), lookup(b"net.anon"))
     }
 
-    /* The route a wallet's RPC takes (`private_only`): Nym or Tor, never Direct. */
+    /* The route the RPC of a wallet takes (`private_only`): Nym or Tor, never Direct. */
     pub fn for_wallet() -> Route {
         private_only(Route::chosen(), lookup(b"net.socks5"), lookup(b"net.anon"))
     }
 
-    /* The route an install's download takes (`install_route`): Tor. */
+    /* The route the download of an install takes (`install_route`): Tor. */
     pub fn for_installs() -> Route {
         install_route(lookup(b"net.anon"))
     }

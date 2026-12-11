@@ -1,7 +1,7 @@
 # virtio_blk: virtio block device. PCI MMIO or PIO + MSI-X (INTx when
 # the function has no MSI-X) + DMA. The capsule maps three DMA regions
 # (queue ring, request header, data buffer) and never unmaps them
-# itself: the device is reset and the claim's release takes them.
+# itself: the device is reset and the release of the claim takes them.
 # Block IO transits IPC; no FS policy lives in the driver.
 
 CAPSULE_SLUG             := driver-virtio-blk

@@ -34,7 +34,7 @@ pub(super) fn outcome(rules: &Rules, amount: u128) -> Outcome {
         (false, false, true) => sell,
         (false, false, false) => transfer,
     };
-    // The split is the verified kernel's, proved in Lean.
+    // The split is that of the verified kernel, proved in Lean.
     match nox_verified::fee::split_fee(amount, bps) {
         Some((arrives, fee)) => Outcome::Arrives { amount: arrives, fee, bps },
         None => Outcome::Refused("The token's fee would take the whole amount."),

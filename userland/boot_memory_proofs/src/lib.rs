@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host proofs for the aarch64 boot path's memory: the DMA pool placement,
-//! the allocator's span and the free RAM a NONOS loader's EFI map names.
+//! Host proofs for the memory of the aarch64 boot path: the DMA pool placement,
+//! the allocator span and the free RAM the EFI map names of a NONOS loader.
 
 // Test builds only: the kernel keeps `place` private to its boot path, so a
 // library build would have nothing that calls it.

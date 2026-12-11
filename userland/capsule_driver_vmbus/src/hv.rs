@@ -24,7 +24,7 @@ use crate::wait;
 const E_AGAIN: i64 = -11;
 const HEADER: usize = 16;
 
-/// A host message's payload, held to the 240 bytes a slot carries.
+/// The payload of a host message, held to the 240 bytes a slot carries.
 pub struct Msg {
     pub len: usize,
     pub data: [u8; MK_HV_MESSAGE_BYTES - HEADER],
@@ -62,7 +62,7 @@ impl Hv {
     }
 
     /// The oldest VMBus message waiting. A message of another type is taken
-    /// and dropped: VMBus's SINT carries none.
+    /// and dropped: The SINT of VMBus carries none.
     pub fn recv(&self) -> Option<Msg> {
         let mut raw = [0u8; MK_HV_MESSAGE_BYTES];
         let n = mk_hv_recv(self.device_id, &mut raw);

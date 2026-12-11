@@ -16,7 +16,7 @@
 
 //! What Settings changed, kept on a machine that keeps state.
 //!
-//! Setup's answers (setup_record) are what the person chose at first boot.
+//! The answers of Setup (setup_record) are what the person chose at first boot.
 //! Everything changed afterwards in Settings lives in the policy store, which
 //! is memory: on an installed machine a wallpaper chosen, a volume turned
 //! down or a name corrected would come back as setup left it at every boot.
@@ -25,8 +25,8 @@
 //! a change made in Settings stays made.
 //!
 //! The record is `NSV1`, then one entry per kept field: its id (u16 LE), its
-//! kind, the value's length, the value. The first entry is the wallpaper
-//! catalog's era (`era`), which no field has the id of. A record that does not frame whole is
+//! kind, the value length, the value. The first entry is the wallpaper
+//! the era of the catalog (`era`), which no field has the id of. A record that does not frame whole is
 //! refused whole; an entry for a field this build does not keep is skipped,
 //! so a record from a later build still restores what this one knows.
 
@@ -76,7 +76,7 @@ pub const KEPT: &[Field] = &[
 /// The most a record can be, every kept field at its widest.
 pub const VALUES_MAX: usize = 4 + era::ENTRY_LEN + KEPT.len() * (4 + STR_MAX);
 
-/// The record for `values`. A value whose kind is not its field's, or a
+/// The record for `values`. A value whose kind is not that of its field, or a
 /// field not kept, is left out rather than written wrong.
 pub fn encode<'a>(values: impl IntoIterator<Item = (Field, Value<'a>)>) -> Vec<u8> {
     let mut out = Vec::from(MAGIC);

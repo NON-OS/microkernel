@@ -15,14 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One ASYNC request to settle: sent, never waited on. Settle answers into
-//! this capsule's service inbox with mk_ipc_send_to_pid, and the runner
+//! this capsule service inbox with mk_ipc_send_to_pid, and the runner
 //! hands that frame to `on_frame`.
 
 use nonos_libc::{mk_ipc_send, mk_service_lookup};
 use nonos_payment_proto::{EAGAIN, EINVAL};
 use nonos_settle_proto::{request_async, SERVICE};
 
-/// Settle's pid, the only sender whose answer is believed, once sent.
+/// The pid of Settle, the only sender whose answer is believed, once sent.
 pub(super) fn send(op: u16, req: u32, body: &[u8]) -> Result<u32, i32> {
     let (mut port, mut pid) = (0u32, 0u32);
     if mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid) != 0 || pid == 0 {

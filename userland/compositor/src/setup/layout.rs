@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The canvas laid out for the shell's choice (unit 10): mirrored, the
+//! The canvas laid out for the choice of the shell (unit 10): mirrored, the
 //! canvas output 0 alone would have (`fit_canvas`) shown fitted on every
 //! output; or extended, one canvas across every output side by side
 //! (`layout_rule::plan`), in a mapping of its own. Run on adopt, when the
@@ -45,7 +45,7 @@ pub fn relayout(ctx: &mut Context) {
     fit(ctx);
 }
 
-/// Output 0's canvas, then the extended one when the shell wants it.
+/// The canvas of Output 0, then the extended one when the shell wants it.
 pub fn fit(ctx: &mut Context) {
     ctx.plan = None;
     super::canvas::fit_canvas(ctx);

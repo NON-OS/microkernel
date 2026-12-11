@@ -16,7 +16,7 @@
 
 use super::gateway::{Gateway, Transport};
 
-/// A gateway's IPv4 address and the port it takes client sessions on.
+/// A gateway IPv4 address and the port it takes client sessions on.
 type Endpoint = ([u8; 4], u16);
 
 /// Entry gateways to try before a directory is available.

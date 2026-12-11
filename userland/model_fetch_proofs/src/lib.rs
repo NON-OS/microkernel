@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 /*
- * The model fetcher's catalogue reader and the pins it checks entries
- * against, compiled from the capsule's own sources; and the install of a
+ * The model fetcher catalogue reader and the pins it checks entries
+ * against, compiled from the sources of the capsule; and the install of a
  * Qwen tier from the store, in every pure part it passes through.
  */
 
@@ -11,7 +11,7 @@ extern crate alloc;
 pub mod pins;
 
 pub mod catalogue;
-/* The check of a tier's memory before its download, and the sizes it says. */
+/* The check of the memory of a tier before its download, and the sizes it says. */
 #[path = "../../capsule_model_fetch/src/get/memory_need.rs"]
 pub mod memory_need;
 #[path = "../../capsule_model_fetch/src/need.rs"]
@@ -41,7 +41,7 @@ pub mod status_wire;
 pub mod status_write;
 #[path = "../../capsule_model_fetch/src/status_read.rs"]
 pub mod status_read;
-/* Init's reading of a direct download asked for with a tier's install. */
+/* Init reading of a direct download asked for with the install of a tier. */
 #[cfg(test)]
 #[path = "../../../src/userspace/init/linux_jobs/direct.rs"]
 mod init_direct;

@@ -46,7 +46,7 @@ impl Table {
         *self.entries.write() = [None; TABLE_CAP];
     }
 
-    // Longest-prefix match. Returns the best matching route's
+    // Longest-prefix match. Returns the best matching route
     // gateway (None means destination is on-link). On miss the
     // caller may fall back to a default route inserted with
     // prefix=0.

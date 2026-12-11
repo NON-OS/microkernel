@@ -16,7 +16,7 @@
 
 /*
  * The calls that make a descriptor and may ask in the same call for it to
- * close on exec: Python's selectors open their epoll that way, and
+ * close on exec: The selectors of Python open their epoll that way, and
  * os.memfd_create its memfd, so a child it starts keeps neither.
  */
 

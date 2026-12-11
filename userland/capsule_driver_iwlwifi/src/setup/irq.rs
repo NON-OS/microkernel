@@ -6,7 +6,7 @@
 // the Free Software Foundation, either version 3 of the License, or
 // (at your option) any later version.
 
-//! Bind the adapter's interrupt: legacy INTx when firmware routed a line, else
+//! Bind the adapter interrupt: legacy INTx when firmware routed a line, else
 //! one MSI-X vector (the 9000, AX200 and AX210 parts carry an MSI-X
 //! capability), else none at all. The 7265 and 8265 are MSI-only, which the
 //! broker does not offer, so on a machine whose firmware left their INTx line

@@ -20,7 +20,7 @@ use super::record::{parse_boot_attest, BootAttest, BOOT_ATTEST_LEN};
 use crate::syscall::{call_raw, N_MK_BOOT_ATTEST};
 
 /// Fill `out` with the `MkBootAttest` record. Needs no capability: nothing in
-/// it identifies the machine. The record's length, or a negative errno.
+/// it identifies the machine. The record length, or a negative errno.
 pub fn mk_boot_attest(out: &mut [u8; BOOT_ATTEST_LEN]) -> i64 {
     call_raw(N_MK_BOOT_ATTEST, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
 }

@@ -16,7 +16,7 @@
 
 use crate::syscall::{call_raw, N_MK_IPC_SEND_TO_PID};
 
-// Deliver to `dest_pid`'s default per-process inbox. Used by
+// Deliver to `dest_pid` default per-process inbox. Used by
 // servers replying to a `mk_ipc_recv_from` caller.
 #[no_mangle]
 pub extern "C" fn mk_ipc_send_to_pid(dest_pid: u32, buf: *const u8, len: usize) -> i64 {

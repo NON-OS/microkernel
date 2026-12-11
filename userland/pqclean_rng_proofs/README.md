@@ -1,9 +1,9 @@
 # pqclean_rng_proofs
 
-Host proofs that the kernel's post-quantum C fails closed when its
+Host proofs that the post-quantum C of the kernel fails closed when its
 randomness fails. There are 8 tests.
 
-**What is mounted.** The kernel's own files are mounted with `#[path]`, at
+**What is mounted.** the files of the kernel are mounted with `#[path]`, at
 the module paths the kernel gives them:
 
 - `src/crypto/pqclean_support/random.rs`: the randomness hook;
@@ -12,7 +12,7 @@ the module paths the kernel gives them:
 - `src/crypto/util/rng/global/fallback.rs`.
 
 They link against the pinned PQClean ML-DSA-65 and ML-KEM-768 C, with the
-kernel's `randombytes.c` in front. Only a few things stand in for the
+kernel `randombytes.c` in front. Only a few things stand in for the
 kernel (`src/stand_in*.rs`):
 
 - the seeded RNG, which a test can make fail from a given draw on, or at
@@ -23,13 +23,12 @@ kernel (`src/stand_in*.rs`):
 
 **What is tested.**
 
-- With a working RNG, ML-DSA-65 makes a key pair and signs. ML-KEM-768's
+- With a working RNG, ML-DSA-65 makes a key pair and signs. ML-KEM-768
   two sides share a secret.
 - A failed draw refuses an ML-DSA key pair or signature, and an ML-KEM key
   pair or encapsulation. Nothing made from the failed draw is handed back,
   and the next draw that works is used as normal.
-- A signature made with a working RNG verifies, through the kernel's own
-  `api.rs`, over the message signed, and not over another.
+- A signature made with a working RNG verifies, through the `api.rs` of the kernel, over the message signed, and not over another.
 - The C hook itself returns -1 and hands over zeros when a draw fails.
 - The weak fallback writes `[RNG] fallback used: weak bytes (entropy
   unavailable)` to the serial line:
@@ -42,12 +41,12 @@ the same moment. That is by design: it may refuse a call that would have
 been sound, and never accepts one that was not. The tests that make draws
 fail therefore take turns.
 
-**Mutants.** 11 mutants were applied to the kernel's sources, one at a
+**Mutants.** 11 mutants were applied to the sources of the kernel, one at a
 time, and all were caught:
 
 - fallback bytes accepted;
 - a failed draw not counted;
-- a failed draw's buffer left as it was;
+- the buffer of a failed draw left as it was;
 - the C hook reporting success;
 - each of the four wrappers ignoring a failed draw;
 - the fallback said every time, or never;
@@ -57,7 +56,7 @@ time, and all were caught:
 
 - The wipes of a refused signature or shared secret are checked by
   reading the code. The `Err` the tests see is what hands nothing back.
-- The kernel's real `fill_random_bytes_secure` is stood in for here. That
+- The kernel real `fill_random_bytes_secure` is stood in for here. That
   it never falls back is checked by reading `generate.rs`.
 
 Run with `cargo test` from this directory.

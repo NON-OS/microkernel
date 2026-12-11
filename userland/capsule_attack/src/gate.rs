@@ -21,7 +21,7 @@
 //! after it were never tried. So the kernel spawns this capsule once for
 //! each, with argv "gate <n>", before the main run; each prints the attempt
 //! it is about to make, makes it, and is ended. The checker pairs the line
-//! with the kernel's [CAP-KILL] for that pid and that call.
+//! with the kernel [CAP-KILL] for that pid and that call.
 
 use nonos_libc::{mk_args, mk_exit, mk_getpid, mk_syscall_raw as raw};
 
@@ -77,7 +77,7 @@ pub fn run(n: usize) -> ! {
     gate(u64::from(mk_getpid()), b"cap-escape", what);
     let rc = raw(number, args);
     // Reached only when the kernel let the call return: its answer is then
-    // the attempt's verdict, an escape if it succeeded.
+    // the verdict of the attempt, an escape if it succeeded.
     verdict(b"cap-escape", what, rc);
     mk_exit(0)
 }

@@ -45,12 +45,12 @@ fn page() -> Option<&'static [AtomicU64]> {
 
 #[cfg(target_arch = "x86_64")]
 fn counter() -> u64 {
-    // SAFETY: RDTSC reads the time-stamp counter; the page's user-counter
+    // SAFETY: RDTSC reads the time-stamp counter; the page user-counter
     // flag says the kernel leaves it readable at CPL 3.
     unsafe { core::arch::x86_64::_rdtsc() }
 }
 
-/// The clock page's milliseconds since boot, or None to use the syscall.
+/// The milliseconds of the clock page since boot, or None to use the syscall.
 #[cfg(target_arch = "x86_64")]
 pub fn monotonic_ms() -> Option<u64> {
     let ms = read(page()?, counter);

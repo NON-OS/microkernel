@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `get_robust_list`. set_robust_list is taken and nothing is kept
-//! (serve/table/all.rs): no thread's death walks a list here, and a mutex a
+//! (serve/table/all.rs): the death of no thread walks a list here, and a mutex a
 //! dead owner held is set up again by the program that next takes its file
-//! alone, as LMDB does its lock file. So a thread's own list reads as none,
-//! 24 bytes long, the size of struct robust_list_head. musl's
+//! alone, as LMDB does its lock file. So the list of a thread reads as none,
+//! 24 bytes long, the size of struct robust_list_head. musl
 //! pthread_mutexattr_setrobust asks exactly this before it makes a mutex
 //! robust; unserved, LMDB could not set up its lock file, and the Monero
-//! wallet said "Failed to initialize ring database". Another thread's list
+//! wallet said "Failed to initialize ring database". Another thread list
 //! is refused: whose list it is says nothing a guest should learn.
 
 use crate::linux::abi::errno;

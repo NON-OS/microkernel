@@ -15,13 +15,12 @@ Host-runnable proofs for net.sockets' socket table, on the real source
   frame gets: whatever bytes a client sends, it is answered, under the op and
   request id it names or under zeros when it is too short.
 
-What is not proven here: that the capsule's reaper releases each taken
-socket's transport (`server/handlers/reap.rs` calls the close handler's own
-`release`), and that `mk_pid_alive` answers truly. Those need a boot.
+What is not proven here: that the capsule reaper releases each taken
+the transport of the socket (`server/handlers/reap.rs` calls the `release` of the close handler), and that `mk_pid_alive` answers truly. Those need a boot.
 
 Run: `cargo test` in this directory. `nix flake check` runs it as
 `proofs-sockets_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.
 
-See [the network stack](../../docs/handbook/network/stack.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the network stack](../../docs/using/wifi-and-networking.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

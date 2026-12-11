@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The loader's rollback counter, its own files: the commands, the read's
+//! The rollback counter of the loader, its own files: the commands, the read
 //! mapping and the read and raise sequences, here run against swtpm (REVIEW
 //! R20). boot_proofs drives the same files against a scripted TPM.
 

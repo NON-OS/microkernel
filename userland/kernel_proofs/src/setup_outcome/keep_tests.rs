@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Install holds setup's answers in memory for the installer and keeps none
+//! Install holds the answers of the setup in memory for the installer and keeps none
 //! on the disk this boot came from, so a stick runs setup again after an
 //! install. Only USB live, which keeps state on that disk, saves there, and
 //! the Mode step does not let it be chosen. The sources are held to it.
@@ -25,7 +25,7 @@ use super::keep_choice::{answers_for, Answers, INSTALL, USB_LIVE};
 
 const SRC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../capsule_setup_wizard/src");
 
-/* A file of setup's, by its path under SRC, comments cut and whitespace dropped. */
+/* A file of those of setup, by its path under SRC, comments cut and whitespace dropped. */
 fn code(path: impl AsRef<Path>) -> String {
     let text = std::fs::read_to_string(Path::new(SRC).join(path)).expect("readable source");
     let lines: String = text.lines().map(|l| l.split("//").next().unwrap_or("")).collect();
@@ -57,7 +57,7 @@ fn the_commit_saves_or_stages_by_the_rule_alone() {
     let rule = "matchcrate::keep::answers_for(ctx.mode_sel){Answers::Save=>crate::keep::save(ctx),Answers::Stage=>crate::keep::stage(ctx),}";
     assert!(code("render/screens/commit.rs").contains(rule));
     assert_eq!(saves_in(Path::new(SRC)), 1, "no other way to save");
-    // Staged, the vfs holds the whole record where the installer's carry reads it.
+    // Staged, the vfs holds the whole record where the carry of the installer reads it.
     let staged = "vfs::write_file(pid,ANSWERS_PATH,&record.encode())";
     assert!(code("keep/save.rs").contains(staged));
 }

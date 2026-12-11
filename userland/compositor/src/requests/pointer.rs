@@ -41,7 +41,7 @@ pub fn cursor_update(body: &[u8]) -> Option<Cursor> {
     (pad == 0).then_some(Cursor { x, y, visible: visible != 0 })
 }
 
-/// The code that withdraws a surface's say in the shape: the pointer over it
+/// The code that withdraws the say of a surface in the shape: the pointer over it
 /// takes the shape of what lies under it again (state/cursor_pick.rs).
 pub const CURSOR_WITHDRAW: u32 = 0xFF;
 

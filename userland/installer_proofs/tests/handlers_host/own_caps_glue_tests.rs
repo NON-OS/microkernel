@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The installer reads a manifest's head with its own copy of the kernel's
-//! layout constants; they must stay the kernel's, or the set it asks for
+//! The installer reads the head of a manifest with its own copy of the kernel
+//! layout constants; they must stay those of the kernel, or the set it asks for
 //! drifts from the one the kernel checks.
 
 use crate::{CAPS_OF_APP_INSTALL as INSTALL, CAPS_OF_SPAWN_WINDOW as WINDOW};

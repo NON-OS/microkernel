@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The splash's two lines on the kernel's log (with the Debug capability):
+//! The two lines of the splash on the log of the kernel (with the Debug capability):
 //! up, and stepped aside with why. A failed step before it is up exits with
-//! that step's code instead, which the kernel logs without Debug.
+//! the code of that step instead, which the kernel logs without Debug.
 
 use alloc::format;
 

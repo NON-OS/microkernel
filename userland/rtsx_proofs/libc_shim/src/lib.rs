@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What the included rtsx driver files take from `nonos_libc`, on the host
-//! and per test thread: a virtual clock, the console, the broker's claim,
+//! and per test thread: a virtual clock, the console, the claim of the broker,
 //! maps and release, DMA memory a modelled reader reaches by its device
 //! address while bus mastering is on, and the IPC the block service answers
 //! on. Every broker call and every event a model notes lands in one ordered
@@ -55,7 +55,7 @@ pub use replies::{mk_ipc_reply, mk_ipc_send, take_sent, To};
 pub use tally::{blocked, violations};
 pub use types::*;
 
-// The real libc's register accessors and DMA barriers, mounted so the driver
+// The real libc register accessors and DMA barriers, mounted so the driver
 // files under test reach a device through the code they ship with.
 #[path = "../../../libc/src/broker/dma_order.rs"]
 mod dma_order;

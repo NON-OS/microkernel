@@ -55,7 +55,7 @@ impl State {
         }
     }
 
-    /// Total number of matches, for the find bar's count.
+    /// Total number of matches, for the count of the find bar.
     pub fn find_count(&self) -> usize {
         let needle = self.find_buf.as_bytes();
         if needle.is_empty() {

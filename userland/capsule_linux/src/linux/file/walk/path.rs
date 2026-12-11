@@ -38,8 +38,8 @@ pub fn walk(
 
 /*
  * The walk with `root` standing in for `/`: an absolute name or link
- * target starts from it, and `..` never climbs above it. openat2's
- * RESOLVE_IN_ROOT is this with the directory descriptor's path as root.
+ * target starts from it, and `..` never climbs above it. openat2
+ * RESOLVE_IN_ROOT is this with the path of the directory descriptor as root.
  */
 pub fn walk_under(
     guest: &Guest,

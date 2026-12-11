@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! UDP POLL: one bound port's readiness, answered as a single byte. The
+//! UDP POLL: one bound the readiness of the port, answered as a single byte. The
 //! port is found the way RECV finds it, by the caller and the port together,
 //! so a caller learns nothing about a port it did not bind.
 

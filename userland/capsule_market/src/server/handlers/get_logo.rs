@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! OP_GET_LOGO: a listing's logo, served only when its bytes are the ones
+//! OP_GET_LOGO: the logo of a listing, served only when its bytes are the ones
 //! the accepted index signs; the store asks once per listing.
 
 use nonos_libc::mk_debug;

@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Says on the log which of the lease's DNS servers answered, the first time
+//! Says on the log which of the DNS servers of the lease answered, the first time
 //! and whenever another one does, so a photo shows DNS working through the
-//! router without a line for every lookup. The number is the server's place
+//! router without a line for every lookup. The number is the server place
 //! among the "lease dns" lines.
 
 use core::sync::atomic::{AtomicUsize, Ordering};

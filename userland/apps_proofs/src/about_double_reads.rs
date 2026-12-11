@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A fixed answer for each kernel read About's screens make.
+//! A fixed answer for each kernel read the screens of About make.
 
-/// The build's stamp, as `build.rs` would have written it.
+/// The stamp of the build, as `build.rs` would have written it.
 pub mod build {
     pub const VERSION: &[u8] = b"0.3.0\n";
-    pub const GIT_SHA: &[u8] = b"5097fc6f9d";
+    pub const GIT_SHA: &[u8] = b"c6bd71642a";
     pub const TOOLCHAIN: &[u8] = b"nightly-2026-01-16";
     pub const ARCH: &[u8] = b"x86_64";
 }
@@ -47,7 +47,7 @@ pub mod uptime {
     }
 }
 
-/// The process table's totals.
+/// The totals of the process table.
 pub mod runtime {
     pub struct Runtime {
         pub capsules: u32,
@@ -61,7 +61,7 @@ pub mod runtime {
     }
 }
 
-/// The window's own word and admission.
+/// The word of the window and admission.
 pub mod own {
     use crate::about::data::admission::Admission;
 

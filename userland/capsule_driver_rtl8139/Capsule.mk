@@ -19,7 +19,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4213:endpoint.4294967309
 CAPSULE_REQUIRED_CAPS    := 0x198018
 # Debug, granted only by a build that compiles `capsule-serial-debug` (the
 # development images): the kernel mirror folds it in through
-# serial_debug_cap(), so the driver's own lines, its bring-up failure
+# serial_debug_cap(), so the lines of the driver, its bring-up failure
 # among them, reach the console there and nowhere else.
 CAPSULE_OPTIONAL_CAPS    := 0x100
 

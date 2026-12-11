@@ -8,7 +8,7 @@
 //! session is the one where nothing is kept, so it is the one a person must be
 //! told about, once, with the way to keep things.
 
-/// The prompt's place in this session.
+/// The place of the prompt in this session.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LivePrompt {
     /// The policy store has not answered yet.

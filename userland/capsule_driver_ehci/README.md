@@ -29,8 +29,8 @@ class driver --NXHC--> driver.ehci0 --MMIO grant, DMA region--> EHCI --> high sp
 - `MkDeviceClaim`; `MkPciConfigWrite` sets Memory Space, Bus Master and
   Interrupt Disable.
 - `MkMmioMap` maps BAR0. Firmware is let go through the USB legacy support
-  capability at HCCPARAMS.EECP: `MkPciConfigWrite` sets USBLEGSUP's
-  OS-owned semaphore and clears USBLEGCTLSTS's SMI enables and status, the
+  capability at HCCPARAMS.EECP: `MkPciConfigWrite` sets USBLEGSUP
+  OS-owned semaphore and clears USBLEGCTLSTS SMI enables and status, the
   bits `src/hardware/broker/pci/quirk_bits` allows an EHCI function there.
 - `MkDmaMap` maps one 76 KiB coherent region below 4 GiB: the frame list,
   the QHs, the qTDs and every buffer.
@@ -46,8 +46,8 @@ Port status shows only high-speed devices, at speed 3; a port handed to
 the companion reads as empty here. Isochronous ops answer -22. A bulk IN
 while the polled IN is armed answers -16; each armed polled IN holds a
 place of its own, so devices poll side by side, below one hub too, and
-with every place held a further device's first poll answers -16. Errors:
--5 bus, timeout or not this host's device, -11 nothing yet, -16 busy, -22
+with every place held the first poll of a further device answers -16. Errors:
+-5 bus, timeout or not the device of this host, -11 nothing yet, -16 busy, -22
 malformed, -32 STALL.
 
 ## Authority
@@ -61,16 +61,16 @@ No Pio and no Irq: the controller is polled.
 Every EHCI controller on the machine is served, as one host
 (server/many, shared with driver.uhci0 and driver.ohci0): an Intel ICH
 or PCH has two. Their root ports are numbered on in PORT_STATUS; slots
-are the host's, each bound to the controller whose port it is addressed
+are those of the host, each bound to the controller whose port it is addressed
 on. Each controller hands its own full- and low-speed ports to its own
 companions, and the companions' drivers serve every one of those too.
 
 Up to 15 root ports a controller, high-speed devices on them. Each
 port is decided once connected: K-state (low speed) goes to the companion
 unreset; after a reset, a port left disabled (full speed) goes too. The
-async ring holds a head, address 0's control QH, a control QH per slot
+async ring holds a head, address the control QH of 0, a control QH per slot
 and two bulk QHs per slot, and two second pairs (OP_CONFIGURE_BULK2,
-0x23: UAS's data pipes, taken by slots as they come, named as pair 1 in
+0x23: The data pipes of UAS, taken by slots as they come, named as pair 1 in
 the bulk ops' second byte, never polled), all built before the
 controller runs; eight
 interrupt QHs sit on the periodic list, each without a micro-frame until
@@ -81,12 +81,12 @@ controller never holds a stale copy. Every wait is bounded by time.
 ## Wire format
 
 A 20-byte header (magic `NXHC`, version, op, flags, reserved, request id,
-payload length), then a 4-byte status and the op's payload, as driver.xhci0.
+payload length), then a 4-byte status and the payload of the op, as driver.xhci0.
 
 ## State ownership
 
 The capsule owns the claim, the grants, the schedule and the slot table.
-Each slot is the device's USB address. Toggles live in the bulk and
+Each slot is the USB address of the device. Toggles live in the bulk and
 interrupt QHs; control takes them from each qTD.
 
 ## Operating rules
@@ -95,12 +95,12 @@ Every port goes to this controller (CONFIGFLAG) before any is decided.
 A slot given back takes its bulk QHs back at DATA0 and parks its
 interrupt QHs: a frame is let pass before a QH is emptied, and a
 controller whose frames stop is stopped as a dead one is, its QH emptied
-only once it reads halted; the give-back then answers E_IO. A port that turns out not high speed is the companion's.
+only once it reads halted; the give-back then answers E_IO. A port that turns out not high speed is that of the companion.
 
 ## Privacy and persistence
 
 Transfers pass through without being kept or logged. One console line at
-start names the controller's vendor and device.
+start names the controller vendor and device.
 
 ## Runtime lifecycle
 
@@ -110,15 +110,15 @@ schedule and ends in `EXIT_GAVE_UP`. Once up it serves until stopped.
 
 ## Failure model
 
-A transfer's failure is its reply. Firmware that keeps the controller
+The failure of a transfer is its reply. Firmware that keeps the controller
 past its bound, a refused grant or map, a controller that will not halt
 or reset, or schedules that will not start fail the bring-up attempt,
 which releases the claim and with it every grant.
 
 ## Release target
 
-USB 2.0 sticks, disks and network adapters on QEMU's, VirtualBox's and
-VMware's EHCI and on chipsets with EHCI and companion hosts.
+USB 2.0 sticks, disks and network adapters on those of QEMU, VirtualBox and
+VMware EHCI and on chipsets with EHCI and companion hosts.
 
 ## Release evidence
 
@@ -126,7 +126,7 @@ VMware's EHCI and on chipsets with EHCI and companion hosts.
 
 ## Release checklist
 
-- Signed as a separate step and added to the image's features.
+- Signed as a separate step and added to the features of the image.
 - A QEMU `-device usb-ehci -device usb-storage` boot reading the stick.
 - VirtualBox with USB 2.0 (EHCI + OHCI): a stick on EHCI, the tablet on
   OHCI.
@@ -139,7 +139,7 @@ a slot a hub, and OP_ADDRESS_ROUTED (0x20) addresses a device below one
 without resetting the root port. A full- or low-speed device below a
 high-speed hub (the rate-matching hub of an Intel PCH from the 5 series
 on, or any USB 2 hub) is reached by split transactions through that
-hub's TT: its QHs carry its speed, the TT's hub address and port, and an
+the TT of hub: its QHs carry its speed, the TT hub address and port, and an
 interrupt QH completes in micro-frames 2 to 4 (sched/link.rs).
 
 ## Verification

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! futex decodes and refuses as Linux's do_futex does, reads its counts as
+//! futex decodes and refuses as the do_futex of Linux does, reads its counts as
 //! the ints they are, and a wake takes only waiters whose bitset meets its
 //! own, so it can never be used up on a waiter it was not meant for.
-//! FUTEX_WAKE_OP's operation is read as Linux reads it.
+//! The operation of FUTEX_WAKE_OP is read as Linux reads it.
 
 mod counts;
 mod decode;

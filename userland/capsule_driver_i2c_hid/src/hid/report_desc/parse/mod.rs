@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A report descriptor walked into the touchpad's and the mouse's field
+//! A report descriptor walked into the touchpad and the mouse field
 //! maps. The item reader, the globals with Push and Pop, and the offset
-//! each report ID has reached are usb_hid's parser, shared as its source:
+//! each report ID has reached are the parser of usb_hid, shared as its source:
 //! one walker for both HID drivers. The bounds, the locals and what is
-//! collected from the walk are this driver's.
+//! collected from the walk are those of this driver.
 
 #[path = "../../../../../capsule_driver_usb_hid/src/descriptors/report/cursors.rs"]
 mod cursors;

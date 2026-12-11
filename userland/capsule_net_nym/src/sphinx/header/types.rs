@@ -16,7 +16,7 @@
 
 use crate::sphinx::constants::{ENCRYPTED_ROUTING_INFO_SIZE, HEADER_INTEGRITY_MAC_SIZE};
 
-/// The 348-byte header: the sender's ephemeral key, the MAC over the routing
+/// The 348-byte header: the ephemeral key of the sender, the MAC over the routing
 /// info, and the routing info itself.
 pub struct SphinxHeader {
     pub ephemeral_pubkey: [u8; 32],

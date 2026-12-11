@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A script's matchMedia, judged as the page's own @media rules are.
+//! The matchMedia of a script, judged as the page @media rules are.
 
 use core::ffi::c_void;
 
@@ -23,21 +23,21 @@ use nonos_toolkit::design::scale::scale;
 use crate::browser::css::color::media_query_matches;
 use crate::qjs_dom::{cstr, dom};
 
-/// Whether the media query list `query` holds for the document's viewport:
+/// Whether the media query list `query` holds for the viewport of the document:
 /// 1 when it does, 0 when not.
 ///
 /// matchMedia used to answer false to everything, so a page asking
 /// `(min-width: 768px)` on a wide window was told it was narrow and drew
 /// its phone layout, and one asking `(max-width: 767px)` disagreed with its
 /// own stylesheet. The answer now comes from the same parser the
-/// stylesheet's @media blocks are judged by, at the same viewport.
+/// stylesheet @media blocks are judged by, at the same viewport.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_media_matches(host: *mut c_void, query: *const u8) -> i32 {
     let (w, h) = dom(host).viewport;
     media_query_matches(&cstr(query), w, h) as i32
 }
 
-/// The window's measures a script reads as `innerWidth`, `innerHeight`,
+/// The window measures a script reads as `innerWidth`, `innerHeight`,
 /// `devicePixelRatio` and `screen`, by `which` (Dom::window_metric).
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_window(host: *mut c_void, which: i32) -> i32 {

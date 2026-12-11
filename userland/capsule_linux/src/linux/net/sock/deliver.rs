@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bytes from one socket into the family: a stream's to its peer, a
+//! Bytes from one socket into the family: a stream to its peer, a
 //! datagram to where `dest` says, binding the sender first as Linux does.
 
 use super::gram_dest::Dest;

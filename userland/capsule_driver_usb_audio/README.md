@@ -9,9 +9,9 @@ otherwise. It has no owner certificate yet, so no image carries it until the pro
 
 ## Role
 
-`capsule_driver_usb_audio` plays the audio server's stream on a USB Audio
+`capsule_driver_usb_audio` plays the stream of the audio server on a USB Audio
 Class 1.0 or 2.0 device: USB speakers, headsets and DACs. It finds the device on
-driver.xhci0's ports, sets up its playback alternate setting, and serves
+the ports of the driver.xhci0, sets up its playback alternate setting, and serves
 audio.server the NHDA PCM wire `driver.hda0` serves, so the server plays
 through it with the sink client it has.
 
@@ -19,7 +19,7 @@ through it with the sink client it has.
 audio.server --NHDA--> driver.usb_audio0 --isoch OUT--> driver.xhci0 --> device
 ```
 
-The port search and the xHCI client are `nonos_usbnet`'s; this capsule holds
+The port search and the xHCI client are `nonos_usbnet`; this capsule holds
 the class binding (`src/uac`, `src/bind.rs`), the isoch ops
 (`src/xhci`), and the PCM service (`src/serve`, `src/wire`).
 
@@ -28,20 +28,20 @@ the class binding (`src/uac`, `src/bind.rs`), the isoch ops
 1. The first configuration with an AudioStreaming interface (class 1,
    subclass 2, protocol 0 for 1.0 or 0x20 for 2.0) whose alternate setting
    is PCM, 2 channels of 16 bits in 2-byte subframes, with an isochronous
-   OUT endpoint. 1.0 says PCM by AS_GENERAL's tag 1 and lists 48 kHz (or a
+   OUT endpoint. 1.0 says PCM by AS_GENERAL tag 1 and lists 48 kHz (or a
    continuous range holding it) in Format Type I; 2.0 says PCM by bit 0 of
-   AS_GENERAL's bmFormats, carries the channel count there, and leaves the
+   The bmFormats of AS_GENERAL, carries the channel count there, and leaves the
    rate to a clock. Other alternates (24-bit, mono, 44.1 kHz only) are
    passed over; an IN endpoint beside the OUT one is its clock feedback and
    is not read.
-2. The port's speed from driver.xhci0's port status; a packet is the frames
+2. The speed of the port from the port status of driver.xhci0; a packet is the frames
    48 kHz plays in one service interval (192 bytes a 1 ms frame at full
    speed, 24 bytes a 125 us microframe at high speed with bInterval 1), and
    a device whose endpoint cannot carry that is refused.
 3. SET_CONFIGURATION, SET_INTERFACE to the alternate, then the rate:
-   - 1.0: SET_CUR of the endpoint's sampling frequency to 48000 where its
+   - 1.0: SET_CUR of the sampling frequency of the endpoint to 48000 where its
      class endpoint descriptor says it takes one.
-   - 2.0: the clock the alternate's terminal names (bCSourceID), directly
+   - 2.0: the clock the terminal names of the alternate (bCSourceID), directly
      a Clock Source or a Clock Selector set to its first input, which must
      be one. SET CUR of its frequency to 48000 when the host may set it,
      then GET CUR, which must read 48000; a clock multiplier is refused.
@@ -52,8 +52,8 @@ the class binding (`src/uac`, `src/bind.rs`), the isoch ops
 ## Log
 
 In a serial-debug build, `log usbnet` shows `[usbnet usb-audio]` lines (the
-shared core's prefix):
-each port tried and why it was not taken, `bound` with the device's ids,
+shared core prefix):
+each port tried and why it was not taken, `bound` with the ids of the device,
 and `device stopped answering` when it is given back.
 
 ## Microkernel contract
@@ -73,11 +73,11 @@ output status are mounted, not copied):
 
 - `HEALTHCHECK` (1): 0.
 - `WRITE_PCM` (7): 1 to 4096 bytes of 48 kHz stereo s16le, queued whole;
-  -11 while the 16 KiB queue cannot take it (the server's pump retries),
+  -11 while the 16 KiB queue cannot take it (the server pump retries),
   -19 with no device.
 - `STREAM_START` (8): -19 with no device. `STREAM_STOP` (9): stops and drops
   what was queued.
-- `OUTPUT_STATUS` (10): verdict 0 with the device's vendor and product ids
+- `OUTPUT_STATUS` (10): verdict 0 with the device vendor and product ids
   in the codec fields, the outputs (bit 0 speaker, 1 headphone, 2 line) and
   plugged for a worn device; verdict 1 with no device.
 
@@ -89,7 +89,7 @@ Other ops, and a payload on any op but WRITE_PCM, answer -22.
 it sent itself, is read back through `MkServiceLookup`, so no CoreExec.
 `CAPSULE_OPTIONAL_CAPS = 0x100`: Debug, in a serial-debug build only, for
 the log lines. No Driver, DeviceEnum, Mmio, Irq, Dma or Pio: the controller,
-its DMA and the stream's buffers are driver.xhci0's.
+its DMA and the buffers of the stream are those of driver.xhci0.
 
 ## Current implemented surface
 
@@ -103,12 +103,12 @@ its DMA and the stream's buffers are driver.xhci0's.
 ## Wire format
 
 As `driver.hda0`: a 20-byte NHDA header (`NHDA`, version, op, flags, request
-id, payload length), then a 4-byte status and the op's payload.
+id, payload length), then a 4-byte status and the payload of the op.
 
 ## State ownership
 
 The capsule owns its queue and its slot on driver.xhci0. The isoch ring and
-its buffer are driver.xhci0's.
+its buffer are those of driver.xhci0.
 
 ## Operating rules
 
@@ -145,7 +145,7 @@ No boot yet.
 
 ## Release checklist
 
-- Signed as a separate step and added to the desktop image's features.
+- Signed as a separate step and added to the features of the desktop image.
 - A QEMU `-device usb-audio` boot playing through `driver.usb_audio0`.
 
 ## Real hardware bring-up checklist
@@ -158,7 +158,7 @@ No boot yet.
 
 ## Explicit non-goals today
 
-No capture here (`driver.usb_mic0` captures, mounting this driver's `uac/`,
+No capture here (`driver.usb_mic0` captures, mounting this driver `uac/`,
 `rate.rs` and `xhci/` speed files), no volume or mute controls (the server
 mixes), no USB Audio 3.0, no feedback endpoint, no rates but 48 kHz, no more than two channels.
 
@@ -166,4 +166,4 @@ mixes), no USB Audio 3.0, no feedback endpoint, no rates but 48 kHz, no more tha
 
 Static gate: `nonos-ci/run-static-checks.sh`.
 Proofs: `(cd userland/usb_audio_proofs && cargo test --release)`.
-Handbook: [drivers](../../docs/handbook/drivers.md).
+Handbook: [drivers](../../docs/drivers/README.md).

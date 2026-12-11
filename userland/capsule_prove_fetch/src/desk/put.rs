@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A PUT chunk into the desk. The first chunk opens a transfer, or reopens
-//! its own caller's; the rest come in order, from that caller, for that
+//! those of its own caller; the rest come in order, from that caller, for that
 //! listing and total. The last makes the anchor, or NOT_CONTAINER.
 
 use alloc::vec::Vec;

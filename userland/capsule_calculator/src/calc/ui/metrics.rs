@@ -29,7 +29,7 @@ const READOUT_H: i32 = 112;
 const KEY_GAP: i32 = 10;
 const R_KEY: i32 = 9;
 
-/// The readout's largest size, the head of its fit ladder, in logical pixels.
+/// The largest size of the readout, the head of its fit ladder, in logical pixels.
 pub const PX_RESULT: f32 = 56.0;
 const PX_TITLE: f32 = 17.0;
 const PX_BODY: f32 = 17.0;

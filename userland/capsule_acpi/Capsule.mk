@@ -1,10 +1,10 @@
-# acpi: the platform's AML, run in a capsule. Reaches firmware's registers
-# only through the kernel's ACPI grant rule (MkAcpiTable, MkAcpiRegion,
+# acpi: the AML of the platform, run in a capsule. Reaches firmware registers
+# only through the ACPI of the kernel grant rule (MkAcpiTable, MkAcpiRegion,
 # MkAcpiPort, MkAcpiPci); claims the SCI record and nothing else; no DMA.
 # IPC|Memory|DeviceEnum|Driver|Irq|AcpiOwner|PowerControl
 # = 0x08|0x10|0x8000|0x10000|0x40000|0x20000000000|0x80000000000 = 0xA0000058018
-# AcpiOwner gates the ACPI owner's calls; PowerControl gates AdminShutdown,
-# which the power button's path makes. No Admin.
+# AcpiOwner gates the calls of the ACPI owner; PowerControl gates AdminShutdown,
+# which the path of the power button makes. No Admin.
 
 CAPSULE_SLUG             := acpi
 CAPSULE_HANDLE           := acpi

@@ -55,7 +55,7 @@ pub fn open(
     owner: u32,
     iso: Isolation,
 ) -> Result<u16, SendError> {
-    /* A full address carries the service's key; anything else ending in
+    /* A full address carries the key of the service; anything else ending in
      * .onion is no address, and is refused rather than sent anywhere. */
     let identity = parse(host).ok_or(SendError::BadOnion)?;
     let id = free_id(state).ok_or(SendError::TableFull)?;

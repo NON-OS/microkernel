@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Idle: the time since the router last took input from any source, and
-//! the screen blank it leads to. The policy's screen timeout (minutes, 0
+//! the screen blank it leads to. The screen timeout of the policy (minutes, 0
 //! never) blanks the screen once that long passed with no input and no
 //! client holding it awake (an inhibit, as zwp_idle_inhibit_manager_v1
 //! asks for a video); the next input wakes it. Pure: what the compositor is
@@ -57,7 +57,7 @@ impl Idle {
         self.last_input_ms = self.last_input_ms.max(now_ms);
     }
 
-    /// The policy's screen timeout, in minutes.
+    /// The screen timeout of the policy, in minutes.
     pub fn set_timeout_minutes(&mut self, minutes: u8) {
         self.blank_ms = i64::from(minutes) * MINUTE_MS;
     }

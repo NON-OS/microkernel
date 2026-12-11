@@ -18,9 +18,9 @@ mod keys;
 mod keys_press;
 mod modifier;
 
-// A Bluetooth keyboard's keys must reach the input ring exactly as a USB
-// keyboard's do: the same layout, the same codes, the same repeat. So the
-// USB HID driver's own files are compiled here, not copied: one change
+// The keys of a Bluetooth keyboard must reach the input ring exactly as a USB
+// keyboard do: the same layout, the same codes, the same repeat. So the
+// USB the files of HID driver are compiled here, not copied: one change
 // there changes both.
 #[path = "../../../capsule_driver_usb_hid/src/hid/active.rs"]
 mod active;

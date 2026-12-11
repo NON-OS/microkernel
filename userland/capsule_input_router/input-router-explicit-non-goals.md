@@ -12,7 +12,7 @@ Part of [capsule_input_router](README.md).
 ## Verification
 
 - `userland/desktop_proofs/` includes `state/press.rs` and runs one press
-  through the router's press grab, the window manager and the compositor scene
+  through the press grab of the router, the window manager and the compositor scene
   together.
 - `make nonos-mk-host-trust-verify` verifies the baked
   `input_router.manifest.bin` against the trust anchor.

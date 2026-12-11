@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for the text editor's document engine. Each `#[path]` include
+//! Host proofs for the document engine of the text editor. Each `#[path]` include
 //! pulls in the real editor source so the tests pin production editing logic,
 //! not a copy. The files are included flat at the crate root: for a root-level
 //! module, `super::` resolves to the crate root, so their `super::state::State`
 //! style imports line up with the sibling includes below.
 //!
 //! Every include is compiled for the tests alone: nothing links this crate,
-//! and outside the test build the editor's items would have no caller.
+//! and outside the test build the items of the editor would have no caller.
 
 extern crate alloc;
 

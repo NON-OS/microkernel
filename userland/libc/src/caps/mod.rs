@@ -17,7 +17,7 @@
 //! The capability syscalls, which every capsule is governed by and none could
 //! call.
 //!
-//! Every syscall this kernel dispatches is checked against the caller's mask,
+//! Every syscall this kernel dispatches is checked against the mask of the caller,
 //! and the mask itself was invisible to the process holding it: the three
 //! calls that ask about, extend and withdraw authority were implemented in the
 //! kernel and reachable from no capsule. A program learned it lacked a

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The serial console as the engine's log.
+//! The serial console as the log of the engine.
 
 use nonos_libc::mk_debug;
 

@@ -16,7 +16,7 @@
 
 /*
  * The xattr calls: get, set, list and remove, by path (following the last
- * link or not) and by descriptor, on the family's table (xattrs/xattr_table/).
+ * link or not) and by descriptor, on the table of the family (xattrs/xattr_table/).
  */
 
 mod answer;

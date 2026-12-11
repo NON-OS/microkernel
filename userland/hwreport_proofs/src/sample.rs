@@ -30,7 +30,7 @@ const NIC: Function = Function {
 };
 
 pub fn sample(buf: &mut [u8]) -> (usize, bool) {
-    let mut r = Report::new(buf, b"1536ccef3", b"standard-dev", true);
+    let mut r = Report::new(buf, b"3a0b048ba", b"standard-dev", true);
     r.pci(&NIC);
     let mut dsdt = [0x11u8; 44];
     dsdt[..4].copy_from_slice(b"DSDT");

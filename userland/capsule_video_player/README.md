@@ -3,8 +3,8 @@
 `video_player` is the "Video" window: a library of the video files in the vfs and a player for
 Motion-JPEG AVI. It streams frames from the vfs through a bounded read window, decodes each JPEG
 with the crates.io `zune-jpeg` 0.4, and letterboxes it to the window. It is for any desktop user
-watching the Motion-JPEG AVI films they put under `/Movies`; the image ships none. The handbook page is
-[Audio and media](../../docs/handbook/audio-and-media.md).
+watching the Motion-JPEG AVI films they put under `/Movies`; the image ships none. The page is
+[Audio and media](../../docs/using/audio.md).
 
 ## Role
 
@@ -39,11 +39,11 @@ Details (`src/ui/screen.rs`).
 
 - Library: `src/catalog/scan.rs` lists `/`, `/Movies`, `/Series`, `/Downloads` and `/Clips` (up to
   256 entries) and lists only what the player decodes, Motion-JPEG `.avi`
-  (`src/catalog/entry.rs`). `src/catalog/probe.rs` reads each file's AVI header for its size,
+  (`src/catalog/entry.rs`). `src/catalog/probe.rs` reads the AVI header of each file for its size,
   frame size and length, and decodes its first frame, which the cards and the details page draw
   (`src/ui/widget/poster.rs`). When no folder could be listed, the library screens say the file
   store did not answer or would not list them, instead of an empty library, and the next key or
-  click scans again (`src/catalog/says.rs`). The sidebar counts the videos; at the scan's cap it
+  click scans again (`src/catalog/says.rs`). The sidebar counts the videos; at the scan cap it
   says "First 256 videos".
 - Folders: the same list filtered to one of those roots, with an Open button.
 - Player: `open` reads the first 2 MiB of the file; a longer film keeps its `idx1` index after
@@ -56,17 +56,17 @@ Details (`src/ui/screen.rs`).
   player, reaching the end or opening another video notes the position, the cards draw how much
   was watched, and the video opens there again unless it was left within two seconds of its end.
 - Media Details shows the video the player has open, a handed-over file included, not the
-  library's selected row.
+  the selected row of the library.
 - Keys (`src/event/key.rs`): on the list pages Up and Down move, Enter opens, a printable key
   types into the search and Backspace erases, Esc closes; the wheel moves the page. In the
   player, space plays and pauses, Left and Right seek 10 seconds, `l` shows the library, `0`
-  restarts and Esc closes. Clicks: the back arrow and the info button in the player's header,
+  restarts and Esc closes. Clicks: the back arrow and the info button in the header of the player,
   play, the 10-second skips, the scrub bar, and the picture itself to play or pause.
 
 ## State and privacy
 
 All in memory: the scanned items with their thumbnails and where each was left, the search and
-folder filter, the view mode, the current file's index and read window, and the playback clock.
+folder filter, the view mode, the index of the current file and read window, and the playback clock.
 Nothing is written to the vfs, so all of it resets with each new window. It has no Network bit.
 
 ## Build and test
@@ -80,11 +80,11 @@ Nothing is written to the vfs, so all of it resets with each new window. It has 
 - `userland/apps_proofs` (`video_browse_tests`) covers the library filter, the search keys, the
   folders and where a video was left. `video_controls_tests`, `video_list_tests`,
   `video_player_tests` and `video_hover_tests` check every control is named where it is drawn,
-  the list's rows match the shared table's own hit, and a move repaints only on crossing.
+  the rows of the list match the hit of the shared table, and a move repaints only on crossing.
 
 ## Limits
 
-- No sound: the AVI's audio stream is not read, and nothing here talks to `audio.server`.
+- No sound: the audio stream of the AVI is not read, and nothing here talks to `audio.server`.
 - Only Motion-JPEG AVI. Other files in the folders are not listed; a non-AVI handed over from
   Files is named with that reason.
 - Where a video was left lasts as long as the window; nothing is written to the vfs.

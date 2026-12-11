@@ -40,6 +40,6 @@ implementations are plain Rust with no CPU acceleration.
 streaming `Sha256` matches the one-shot at every length up to 299 bytes and
 every split point. The crate is not a `*_proofs` crate, so `nix flake check`
 does not run these. `nonos_hd/tests/vectors.rs` has SHA-256, SHA-512 and
-RFC 4231 HMAC-SHA-512 known answers through `nonos_hd`'s re-exports. No Kani
-proofs. See [Kernel crypto](../../docs/handbook/kernel/crypto.md) for the
-kernel's separate implementations.
+RFC 4231 HMAC-SHA-512 known answers through `nonos_hd` re-exports. No Kani
+proofs. See [Kernel crypto](../../docs/internals/crypto.md) for the
+the separate implementations of kernel.

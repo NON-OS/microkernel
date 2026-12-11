@@ -17,8 +17,8 @@ the service endpoint and are answered with `MkIpcReply`.
 
 `driver.mt7921e0` on port 4266, reply port 4267. It answers the Wi-Fi
 control family (status, scan, connect, disconnect, link, radio) that
-`nonos_wifi_client` sends, and net.core's link protocol, both through the
-shared `SoftStation`. The status reply's first byte is the bring-up stage
+`nonos_wifi_client` sends, and the link protocol of net.core, both through the
+shared `SoftStation`. The first byte of the status reply is the bring-up stage
 (`src/stage.rs`), the numbers `nonos_wifi_client::DriverStage` reads.
 
 ## Authority
@@ -31,11 +31,10 @@ list and `MkInstallSource`. No Irq, no FileSystem, no Network.
 
 ## Privacy and persistence
 
-The station address is drawn at each start, locally administered; the card's
-own address is never taken (its capability reply is read for the PHY alone). No
+The station address is drawn at each start, locally administered; the address of the card is never taken (its capability reply is read for the PHY alone). No
 line the capsule prints carries an address, an SSID or a BSSID (held by
 `mt7921_proofs`' `serve_tests`). Nothing is written anywhere: the passphrase
-arrives with each connect request and stays in the shared station's memory.
+arrives with each connect request and stays in the memory of the shared station.
 
 ## Current implemented surface
 
@@ -43,7 +42,7 @@ Bring-up to a scanning station; passive scan of 2.4 and 5 GHz by channel
 requests; WPA2 and WPA3 joins through the shared station (both proven on the
 host, WPA3 by SAE hash-to-element, also in transition mode); data both ways
 with CCMP-128 run by the chip on keys the station installs (software
-CCMP if the firmware refuses the join's pairwise key); fixed-rate transmit at the access point's own basic
+CCMP if the firmware refuses the join pairwise key); fixed-rate transmit at the basic of the access point
 rates; ownership kept across the firmware taking the card back.
 
 ## Wire format
@@ -55,14 +54,14 @@ a 48-byte header), the download on ring 16; events come back on rings 0 and
 
 ## State ownership
 
-The capsule owns its claim, its grants and the radio's state; the shared
+The capsule owns its claim, its grants and the state of the radio; the shared
 station owns the scan list, the session and the keys, of which the chip
-holds a copy from install until the entry's reset; net.core owns the
+holds a copy from install until the reset of the entry; net.core owns the
 interface above the link.
 
 ## Operating rules
 
 A file of the package that is not the pinned one is never sent to the card.
-A ring index past the ring is never believed. A grant for another request's
+A ring index past the ring is never believed. A grant for another request
 token is not a grant. The address is never changed under an association.
 6 GHz is never tuned.

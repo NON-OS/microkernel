@@ -2,7 +2,7 @@
 //!
 //! The probe sends a single request with `Connection: close` and reads at most 256 KiB. It reports
 //! what httpx reports for a probe: the status, the response time, the Server, Content-Type and
-//! Location headers, the body's length and SHA-256, the page title, and the technologies the
+//! Location headers, the body length and SHA-256, the page title, and the technologies the
 //! headers and the page name (`tecnologie`). A chunked body is decoded; a body longer than the
 //! read limit is marked truncated and its hash covers what was read.
 //!
@@ -12,7 +12,7 @@
 //! Time. Each target has TEMPO_MASSIMO for its connect and another for its answer. Reading
 //! stops as soon as the answer is complete by its own framing (Content-Length, chunked, or a
 //! status that has no body), so a server that keeps the connection open costs nothing; each
-//! read waits only for what is left of the target's time. A target whose answer is not in by
+//! read waits only for what is left of the time of the target. A target whose answer is not in by
 //! then fails on its own and the run goes on, so the audit log still gets its closing record.
 
 use std::io::{ErrorKind, Read, Write};
@@ -229,7 +229,7 @@ fn dechunk(mut dati: &[u8]) -> (Vec<u8>, bool) {
     }
 }
 
-/// The content of the page's `<meta name="generator">`, if it has one.
+/// The content of the page `<meta name="generator">`, if it has one.
 fn generatore(basso: &str, html: &str) -> Option<String> {
     let mut da = 0;
     while let Some(i) = basso[da..].find("<meta") {

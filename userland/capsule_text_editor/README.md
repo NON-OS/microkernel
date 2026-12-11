@@ -2,7 +2,7 @@
 
 ## Role
 
-`capsule_text_editor` is the desktop's Editor window, `app.text_editor`, a
+`capsule_text_editor` is the Editor window of the desktop, `app.text_editor`, a
 1680 by 1000 app on `nonos_app_skeleton`. It edits text and code with syntax
 highlighting, find and replace, go to line, comment toggling, bracket
 auto-closing and undo, and it has a document model with pages, lists and
@@ -22,7 +22,7 @@ vfs_pool (service:4104)          clipboard (cut, copy, paste)
 ## Microkernel contract
 
 The window, input and frame loop come from `nonos_app_skeleton::run`. Files
-are IPC calls to `vfs_pool`, with the editor's own pid from `mk_getpid` as
+are IPC calls to `vfs_pool`, with the pid of the editor from `mk_getpid` as
 owner (`src/editor/resolve_owner_pid.rs`); `vfs_pool` refuses a claimed owner
 that is not the sender. Cut, copy and paste go to the `clipboard` service.
 
@@ -54,7 +54,7 @@ mirror is `src/userspace/capsule_text_editor`.
 
 ## Formatting
 
-Headings are text (a leading `#`). The ribbon's bold, italic, underline,
+Headings are text (a leading `#`). The ribbon bold, italic, underline,
 strike, colour, font and size, and paragraph alignment, are kept beside the
 text in `src/editor/style_marks.rs`: a mark per byte and an alignment per
 line, moved with the text by the one edit path (`splice`) and laid back over
@@ -62,7 +62,7 @@ the document model each time it is rebuilt, so they survive typing and reach
 Export (DOCX and PDF carry all of them, Markdown what it can say). Typed text
 takes the formatting of the character before it. Save writes the text alone,
 and its status line says so when the document has formatting. Undo restores
-text, and restored text takes its neighbour's formatting.
+text, and restored text takes the formatting of its neighbour.
 
 ## Screens
 
@@ -74,7 +74,7 @@ editor answers, and `editor_proofs` checks the list against the handlers.
 
 ## Privacy and persistence
 
-The document lives in the editor's memory and in `vfs_pool`, which is RAM.
+The document lives in the memory of the editor and in `vfs_pool`, which is RAM.
 Save does not call `persist`, so a saved file stays in RAM unless something
 else commits it to the store; it is gone at power off.
 
@@ -83,7 +83,7 @@ else commits it to the store; it is gone at power off.
 - Build: `make nonos-mk-text-editor`; sign: `make nonos-mk-text-editor-sign`.
 - `userland/editor_proofs` runs the real document engine on the host: the
   edit path and undo, the editing features, open limits, the save point, the
-  explorer's failure note, formatting kept across edits and into the
+  the failure note of the explorer, formatting kept across edits and into the
   Markdown export (`style_marks_tests`) and the shortcut sheet against the
   key handlers (`shortcut_sheet_tests`).
 - `layout_tests` runs pagination, line breaking and the caret hit-test.

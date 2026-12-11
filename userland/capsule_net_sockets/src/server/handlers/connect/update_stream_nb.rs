@@ -28,7 +28,7 @@ use super::install_transport;
 // completes in the background (net.core drives its interface from device RX);
 // the caller learns the socket is connected by seeing it become writable via
 // OP_POLL. Blocking here would pin the single-threaded service and stall a
-// reactor-driven client's whole runtime for the round-trip time.
+// the whole runtime of reactor-driven client for the round-trip time.
 pub fn update_stream_nb(
     pid: u32,
     req: &Request,

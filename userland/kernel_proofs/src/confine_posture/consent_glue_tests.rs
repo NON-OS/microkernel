@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The consent to the no-IOMMU posture is the person's, given at the boot
+//! The consent to the no-IOMMU posture is that of the person, given at the boot
 //! menu, and nothing a running system does can give it (NKA-2026-030): the
 //! loader keeps it in a firmware variable readable and writable only while
 //! boot services run, sets DMA_CONSENT from that alone, and an emulation

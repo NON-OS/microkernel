@@ -1,7 +1,7 @@
 # net_anon_proofs
 
-Host-runnable proofs for `net.anon`'s request header decode. The crate includes
-the capsule's own `server/parse_req.rs`, `server/respond.rs`, `protocol/` and
+Host-runnable proofs for `net.anon` request header decode. The crate includes
+the `server/parse_req.rs` of the capsule, `server/respond.rs`, `protocol/` and
 the cell geometry and circuit window it names, by `#[path]`, over the stand-in
 `nonos_libc` of `net_proofs/shim`, which keeps each reply.
 

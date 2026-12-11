@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The machine's memory, as the kernel's process table states it.
+//! The memory of the machine, as the process table of the kernel states it.
 
 use core::mem::size_of;
 

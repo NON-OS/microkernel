@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Setup's left panel, as on the installer and the loader: the NØNOS emblem,
+ * The left panel of Setup, as on the installer and the loader: the NØNOS emblem,
  * what this is, and the steps as numbered mono rows, the current one lit.
  * The layout centres the whole block top to bottom and picks its row height.
  */

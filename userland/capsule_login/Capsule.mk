@@ -13,8 +13,8 @@ CAPSULE_REPLY_ENDPOINT   := reply:4417:endpoint.login.reply
 # kernel admits a sender to it only with the bit (registry/policy.rs).
 # The lock screen registers and shares its own surface during setup
 # (src/setup/run.rs); without that bit setup is refused and retried forever.
-# Its size comes from the compositor's DISPLAY_INFO over IPC
-# (src/setup/display.rs), not the kernel's display query, so it holds no
+# Its size comes from the DISPLAY_INFO of the compositor over IPC
+# (src/setup/display.rs), not the display query of the kernel, so it holds no
 # GraphicsDisplayQuery. No CoreExec: login never asks its own pid or
 # arguments.
 CAPSULE_REQUIRED_CAPS    := 0x10001018

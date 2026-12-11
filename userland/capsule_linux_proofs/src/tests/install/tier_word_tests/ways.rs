@@ -24,7 +24,7 @@ use crate::models::apps::app;
  * smallest tier of each Qwen family (Qwen3 0.6B is the stick tier, which
  * answers offline), a mid tier and the everyday Qwen3 4B: `qwen <word>` on
  * the terminal (the word setup keeps in the policy store), `qwen window
- * <word>`, and the Store's `linux.qwen-<word>`, whose Open the kernel
+ * <word>`, and the Store `linux.qwen-<word>`, whose Open the kernel
  * reads with `package_arg`, reach the same shipped tier, the same pinned
  * model and a chat build this CPU runs.
  */
@@ -37,13 +37,13 @@ fn each_way_to_ask_reaches_the_tier_and_its_pinned_model() {
         let index = parse(word.as_bytes()).expect(word);
         let name = package(index).unwrap();
         assert_eq!(name, alloc::format!("qwen-{word}"));
-        // The Store's listing names the same tier.
+        // The Store listing names the same tier.
         let listing = alloc::format!("linux.{name}");
         let opened = crate::listing_family::package_arg(listing.strip_prefix("linux.").unwrap());
         assert_eq!(opened.as_deref(), Some(name.as_str()), "{word}");
         let tier = app(listing.strip_prefix("linux.").unwrap()).expect(word);
         // A chat build this CPU runs comes first: v3 on hardware with AVX2,
-        // v2 without, the plain build under QEMU's software CPU.
+        // v2 without, the plain build under the software CPU of QEMU.
         use crate::models::chat_pick::{pick, CHAT_PLAIN, CHAT_V2};
         assert_eq!(pick(tier.program, false, true)[0].0, CHAT, "{word}");
         assert_eq!(pick(tier.program, false, false)[0].0, CHAT_V2, "{word}");

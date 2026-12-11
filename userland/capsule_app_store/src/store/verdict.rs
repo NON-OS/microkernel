@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a listing's gate vector actually means for the user.
+//! What the gate vector of a listing actually means for the user.
 
 use nonos_market_proto::BondCode;
 
 use crate::store::market::Readiness;
 
-/// The package gate's position in the vector the capsule returns.
+/// The position of the package gate in the vector the capsule returns.
 const PACKAGE_GATE: usize = 1;
-/// The bond gate's (v1.4.23): the market reads a bond only once asked, so
+/// The bond gate (v1.4.23): the market reads a bond only once asked, so
 /// its first answer for a sold listing is a miss.
 pub const BOND_GATE: usize = 10;
 

@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 
-//! The driver's DMA memory as the modelled WFDMA reaches it: by device
-//! address, through the shim's grant registry. A read or write outside
+//! The DMA memory of the driver as the modelled WFDMA reaches it: by device
+//! address, through the grant registry of the shim. A read or write outside
 //! every grant is a DMA the driver never mapped, and is not done.
 
 use nonos_libc::dma_at;

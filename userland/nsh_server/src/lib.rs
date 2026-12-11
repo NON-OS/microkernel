@@ -15,11 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The host side of nsh/1. A `Server` is sans-IO: the caller feeds it the
-//! client's bytes and sends the bytes it hands back. It reads no clock and
-//! no entropy: the time and every random byte are the caller's. The host
+//! client bytes and sends the bytes it hands back. It reads no clock and
+//! no entropy: the time and every random byte are those of the caller. The host
 //! proves itself with its hybrid keys over the transcript, its enrolment
-//! certificate and the kernel's attestation document for this handshake's
-//! challenge; a user is admitted only on a base grant the host's role
+//! certificate and the attestation document of the kernel for this handshake
+//! challenge; a user is admitted only on a base grant the host role
 //! table allows, checked in the order docs/nsh/nsh-v1-roles.md gives. Every
 //! session is written to a hash-chained record the host keys sign. The
 //! specification is docs/nsh/nsh-v1*.md.

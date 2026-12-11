@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Output only this process's launcher reads, never the serial log.
+//! Output the launcher of only this process reads, never the serial log.
 
 use crate::syscall::{call_raw, N_MK_PRIVATE_WRITE};
 
-/// Write up to 256 bytes of `buf` to this process's own output inbox and
+/// Write up to 256 bytes of `buf` to the output inbox of this process and
 /// nowhere else. Returns the bytes taken, -16 (EBUSY) when the inbox is
 /// full and nothing was taken, or -19 (ENODEV) when there is no inbox.
 pub fn mk_private_write(buf: &[u8]) -> i64 {

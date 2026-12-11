@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! capsule_nox_settle's wire: market_proto's
+//! the wire of capsule_nox_settle: market_proto
 //! 20-byte header under "NSTL", every body LE with every length explicit.
 //! READ and INTENT name fixed tables, so no caller chooses what settle calls.
 

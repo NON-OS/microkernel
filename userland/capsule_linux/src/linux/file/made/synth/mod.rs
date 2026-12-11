@@ -18,7 +18,7 @@
  * The files NONOS makes rather than keeps: /dev, /proc and /sys.
  *
  * None of them is in the store. Each is answered from the declared surface
- * (`declared`), from the family's view (`view`), or from the asking guest
+ * (`declared`), from the view of the family (`view`), or from the asking guest
  * itself, and is made again at every read, so a descriptor carried through
  * dup or fork reads what is true when it reads, as on Linux.
  */

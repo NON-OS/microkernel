@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Whether this boot runs with device DMA unconfined: the no-IOMMU posture,
-//! which the kernel marks in MkProcStat's header (`BOOT_DMA_UNCONFINED`).
-//! It is read once, when a context is built; a boot's posture never
+//! which the kernel marks in the header of MkProcStat (`BOOT_DMA_UNCONFINED`).
+//! It is read once, when a context is built; the posture of a boot never
 //! changes. A kernel that will not answer is taken as confined, as an
-//! older kernel's zero reads.
+//! the zero reads of older kernel.
 
 use core::mem::size_of;
 

@@ -26,14 +26,14 @@ use crate::protocol::{encode_delivery, DELIVERY_LEN};
 use crate::router_stamp::stamp;
 
 const BUTTON_DOWN: u16 = 5;
-/// The Terminal's and the Text Editor's double-click span.
+/// The Terminal and the Text Editor double-click span.
 const MULTI_CLICK_NS: u64 = 400_000_000;
 
 fn press(x: i32, y: i32) -> InputEvent {
     InputEvent { kind: BUTTON_DOWN, code: 1, x, y, ..InputEvent::default() }
 }
 
-/// The event as the receiver reads it out of the router's frame.
+/// The event as the receiver reads it out of the frame of the router.
 fn delivered(ev: &InputEvent) -> InputEvent {
     let mut frame = [0u8; DELIVERY_LEN];
     encode_delivery(&mut frame, ev, Some(7));

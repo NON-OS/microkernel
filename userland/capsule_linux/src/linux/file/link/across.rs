@@ -18,11 +18,11 @@
  * Whether a hard link may join two names. Pure, so the host proofs hold it.
  *
  * Linux refuses a link from one mount to another with EXDEV, and the
- * mounts are the ones the family is told of (mounts::MOUNTS): the store's
+ * mounts are the ones the family is told of (mounts::MOUNTS): the store
  * tree at /, read-only, and a tmpfs at each private directory. A link here
  * is a copy, since the store has no inodes to share; one from the tree
  * into /tmp copied a file as large as anything installed into the
- * family's private directories, with nothing written and no quota asked.
+ * family private directories, with nothing written and no quota asked.
  */
 
 use crate::linux::abi::errno;

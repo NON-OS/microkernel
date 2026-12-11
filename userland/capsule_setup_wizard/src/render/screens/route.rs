@@ -1,4 +1,4 @@
-//! Which network the machine's own traffic leaves through by default: the
+//! Which network the traffic leaves of the machine through by default: the
 //! browser starts on it and Qwen downloads take it. Each row says plainly
 //! what it hides and what it costs; the mixnet is first and the default.
 

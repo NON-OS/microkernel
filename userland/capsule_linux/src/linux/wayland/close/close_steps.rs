@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The calls that take a guest's window down, one step each as
-//! window_life.rs orders them: off the compositor's scene, the surface
+//! The calls that take the window of a guest down, one step each as
+//! window_life.rs orders them: off the scene of the compositor, the surface
 //! buffers released, their pixels freed or kept, and closed in the window
 //! manager.
 
@@ -44,14 +44,14 @@ impl Calls {
 impl Steps for Calls {
     fn scene_remove(&mut self) -> bool {
         let rid = self.rid();
-        // This window's layer alone: the guest's other windows stay.
+        // The layer of this window alone: the other windows of the guest stay.
         let (handle, z) = (self.handle, super::super::present::window::APP_LAYER_Z);
         lookup_port(b"compositor")
             .is_some_and(|port| scene_remove_layer(port, rid, handle, z).is_ok())
     }
 
     /// Both buffers' surfaces; one the kernel would not let go of keeps
-    /// its pixels for good, the other's are freed (scene_buffers.rs).
+    /// its pixels for good, the other are freed (scene_buffers.rs).
     fn release_surface(&mut self) -> bool {
         self.bufs.as_mut().is_none_or(Buffers::release)
     }

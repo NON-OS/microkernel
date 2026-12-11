@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The engine's `Mmio` over the capsule's uncached mapping of BAR0. Every
+//! The engine `Mmio` over the capsule uncached mapping of BAR0. Every
 //! access is volatile and inside the mapping; one outside it reads 0 and
 //! writes nothing, so a wrong offset cannot reach memory past the BAR.
 

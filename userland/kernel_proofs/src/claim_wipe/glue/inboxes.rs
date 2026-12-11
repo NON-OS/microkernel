@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The most a claimant's inboxes hold before it reads them, read from the
+//! The inboxes of the most a claimant hold before it reads them, read from the
 //! kernel: a capsule owns `proc.<pid>` at the default capacity and
 //! `stdin.<pid>` at its own from its first moment, each registration pinned
 //! whole (whole), and the default the constant itself. Its `stdout.<pid>`,
@@ -49,7 +49,7 @@ const DEFAULT: [&str; 2] = [
     "register_inbox_with_capacity(module, owner_pid, DEFAULT_CAP.load(Ordering::Relaxed)) }",
 ];
 
-/// Messages the claimant's own inboxes hold at most.
+/// Messages the inboxes of the claimant hold at most.
 pub(super) fn held() -> u64 {
     let (i, o) = (flat(INBOX), flat(OWN));
     whole(&o, "register", &OWNS);

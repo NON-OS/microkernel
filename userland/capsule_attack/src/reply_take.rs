@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! reply-twice's calls to itself and its receives (reply_twice.rs).
+//! the calls of reply-twice to itself and its receives (reply_twice.rs).
 
 use nonos_libc::ipc::{mk_ipc_recv_req, IpcReqMeta};
 use nonos_libc::mk_ipc_call_timeout;
 
-/// test.attack's service port (src/userspace/capsule_attack/spawn.rs).
+/// the service port of the test.attack (src/userspace/capsule_attack/spawn.rs).
 pub const OWN_PORT: u64 = 4954;
 const ETIMEDOUT: i64 = -110;
 const TAKE_MS: u64 = 2_000;

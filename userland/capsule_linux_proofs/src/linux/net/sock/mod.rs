@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The part of the family's socket table a stream outside the family goes
+//! The part of the family socket table a stream outside the family goes
 //! through: an entry, its backend, and the paths that let it go (release,
 //! free, shutdown, adopting a stream net.anon opened). Mounted as it ships,
 //! so the closes counted here are the closes the capsule sends.
@@ -27,7 +27,7 @@ mod anon_rx;
 mod backend;
 #[path = "../../../../../capsule_linux/src/linux/net/sock/free.rs"]
 mod free;
-/* What a queued datagram is charged, which bounds a receiver's queue. */
+/* What a queued datagram is charged, which bounds the queue of a receiver. */
 #[path = "../../../../../capsule_linux/src/linux/net/sock/gram_room.rs"]
 pub mod gram_room;
 #[path = "../../../../../capsule_linux/src/linux/net/sock/kinds.rs"]
@@ -53,7 +53,7 @@ mod table;
 mod types;
 #[path = "../../../../../capsule_linux/src/linux/net/sock/unlisten.rs"]
 mod unlisten;
-/* The family's own server path, which SERVE_ONE's door end goes through. */
+/* The server path of the family, which the door end of SERVE_ONE goes through. */
 include!("door_files.rs");
 
 pub use anon_rx::Got;

@@ -82,9 +82,9 @@ const CARGO: &str = include_str!("../../../../../capsule_linux/Cargo.toml");
 const CAPSULE_MK: &str = include_str!("../../../../../capsule_linux/Capsule.mk");
 const CAPSULES: &str = include_str!("../../../../../../tools/nix/capsules.json");
 
-/* The fast route sends an image's chunks off the mixnet. It waits for the
- * owner's sign-off, so no committed build names it: not the capsule's
- * default features, not its declaration, not the flake's catalogue. */
+/* The fast route sends the chunks of an image off the mixnet. It is not
+ * approved for release, so no committed build names it: not the default
+ * features of the capsule, not its declaration, not the flake catalogue. */
 #[test]
 fn the_fast_route_is_in_no_committed_build() {
     let default = CARGO.lines().find(|l| l.trim_start().starts_with("default")).unwrap_or("");

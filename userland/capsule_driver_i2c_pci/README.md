@@ -12,7 +12,7 @@ driver.i2c_hid0 --> driver.i2c_pci0 -- brokered MMIO --> LPSS I2C controller
 ## Microkernel contract
 `CAPSULE_REQUIRED_CAPS = 0x38018`: IPC, Memory, Driver, DeviceEnum, Mmio, no
 Irq. Hardware only through `MkDeviceList`, `MkDeviceClaim`, `MkPciConfigWrite`
-and `MkMmioMap`; its one client and that client's reach:
+and `MkMmioMap`; its one client and the reach of that client:
 [CONTRACT.md](CONTRACT.md).
 
 ## Interface contract
@@ -29,7 +29,7 @@ No touch, report, gesture, sensor reading or ACPI table is stored
 ([CONTRACT.md](CONTRACT.md#privacy-and-persistence)).
 
 ## Runtime lifecycle
-Bring up the controllers found, keep the touchpad's, release the rest, serve
+Bring up the controllers found, keep those of the touchpad, release the rest, serve
 ([SETUP.md](SETUP.md#runtime-lifecycle)).
 
 ## Failure model

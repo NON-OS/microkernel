@@ -42,8 +42,8 @@ pub const LAUNCHER_APPS: [LauncherApp; 16] = [
     opened_with(LauncherIcon::ImageViewer, b"Image Viewer", b"app.image_viewer"),
 ];
 
-/// How many apps have a tile on the dock. The dock's apps lead the table, so
-/// a dock tile's position is its app's index.
+/// How many apps have a tile on the dock. The apps of the dock lead the table, so
+/// the position of a dock tile is the index of its app.
 #[cfg(feature = "desktop-dock")]
 pub const DOCK_APPS: usize = {
     let mut n = 0;

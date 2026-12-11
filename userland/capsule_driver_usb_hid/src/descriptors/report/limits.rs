@@ -30,13 +30,13 @@ pub const MAX_ITEMS: usize = 512;
 pub const MAX_DEPTH: u8 = 8;
 /// Global states saved by Push and not yet restored.
 pub const MAX_PUSH: usize = 4;
-/// Usages kept for one main item; fields past them take the last one's.
+/// Usages kept for one main item; fields past them take those of the last one.
 pub const MAX_USAGES: usize = 32;
 /// Input reports, by report ID, one interface may declare.
 pub const MAX_REPORTS: usize = 8;
 /// The widest field a Report Size may give: HID 1.11 bounds it only by the
-/// item's data (as recalled, unverified), and no report this driver reads
+/// item data (as recalled, unverified), and no report this driver reads
 /// has a field near it.
 pub const MAX_FIELD_BITS: u32 = 256;
-/// One main item's report size times count, and one input report's bits.
+/// One the report size of main item times count, and the bits of one input report.
 pub const MAX_REPORT_BITS: u32 = 2048;

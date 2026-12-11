@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A client's damage bounded by its own surfaces.
+//! The damage of a client bounded by its own surfaces.
 //!
 //! DAMAGE_COMMIT used to take any rectangle on the canvas, so one client
 //! could make the compositor compose again pixels that only other clients'
 //! surfaces show, as often as it liked: work it could make for every frame,
-//! and timing it could watch for. A client's damage now counts only where
+//! and timing it could watch for. The damage of a client now counts only where
 //! its own layers are. Nothing it could change is lost by that: its pixels
 //! are on its layers, and moving or removing a layer damages the place it
 //! left in the step that moves it (scene_submit.rs, scene_remove.rs).
@@ -27,7 +27,7 @@
 use super::damage::Rect;
 use super::scene::Layer;
 
-/// The parts of `r` on `owner`'s layers, each with the layer it is on (four
+/// The parts of `r` on `owner` layers, each with the layer it is on (four
 /// at most).
 pub fn by_owner<'a>(
     r: Rect,

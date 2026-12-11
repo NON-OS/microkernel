@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Focus after the focused window goes: closed, minimised or its process
-//! dead. The window manager's close, minimise and dead sweep take the window
+//! dead. The window manager close, minimise and dead sweep take the window
 //! out of the table or off the screen and then call `hand_off`, as here.
 //! Before, each of them cleared focus, and the input router sent the next
 //! keys to the process it had last delivered one to: the minimised window, or
@@ -48,7 +48,7 @@ impl Desk {
             focus: FocusModel::new(),
             pushed: Vec::new(),
         };
-        // The shell's dock and a toast: popups, the toast opened late, so
+        // The shell dock and a toast: popups, the toast opened late, so
         // high in the stack.
         desk.add((SHELL, 0x5442_4152), Kind::Popup);
         desk
@@ -154,7 +154,7 @@ fn a_window_going_that_had_no_focus_changes_nothing() {
 
 #[test]
 fn instances_of_one_app_are_told_apart_by_pid() {
-    // Every terminal opens a window with the terminal's one window id.
+    // Every terminal opens a window with the one window id of the terminal.
     let second = (43, TERMINAL.1);
     let mut desk = Desk::new();
     desk.open(TERMINAL);

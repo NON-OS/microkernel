@@ -19,7 +19,7 @@
 //! The property that earns its place: the card is brought on the air under
 //! a drawn station address and never under the one in its EEPROM. That
 //! address is the one identifier an amnesic machine would otherwise announce
-//! to every network it joins, and the driver's promise is that it fails
+//! to every network it joins, and the promise of the driver is that it fails
 //! closed without entropy rather than falling back. Checked with the entropy
 //! source switched off, and by a part watching the receive enable.
 

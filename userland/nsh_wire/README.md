@@ -21,8 +21,8 @@ The crate is `no_std`, has no dependencies, never allocates and contains no
 What the crate settles, and what it leaves to its callers:
 
 - **Settled here:** everything the bytes alone can settle. That covers
-  sizes, order, reserved fields, name shapes, the grant's own rules and the
-  record's sequence.
+  sizes, order, reserved fields, name shapes, the rules of the grant and the
+  the sequence of the record.
 - **Left to the caller:** signatures, the clock, the attestation document
   and policy. Each parsed view hands back the exact bytes that its
   signature covers.

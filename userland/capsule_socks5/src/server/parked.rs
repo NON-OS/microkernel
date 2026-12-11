@@ -50,7 +50,7 @@ pub fn parked(frame: &[u8]) -> Vec<u8> {
     }
 }
 
-/// A conversation's bytes: nothing yet, a greeting, or a CONNECT.
+/// The bytes of a conversation: nothing yet, a greeting, or a CONNECT.
 fn socks(body: &[u8]) -> Vec<u8> {
     if body.is_empty() {
         return Vec::from([STREAM_OPEN]);

@@ -18,7 +18,7 @@
  * Handing a tier to the model fetcher, `tool.model-fetch`, as `qwen get
  * TIER` does from the Terminal. The kernel starts it through the verified
  * path, parented to this installer, which holds the network and the files
- * as the Terminal does. The fetcher downloads over the system's chosen
+ * as the Terminal does. The fetcher downloads over the system chosen
  * network and feeds the kernel, which keeps a file only if its SHA-256 is
  * the pin. Nothing here touches the network or the bytes.
  *
@@ -33,7 +33,7 @@ use super::run::run;
 const VERB: &[u8] = b"get";
 
 /*
- * The fetcher's exit status for `get <tier>`, or MkToolRun's errno. With
+ * The fetcher exit status for `get <tier>`, or the errno of MkToolRun. With
  * `direct`, `get --direct <tier>`: the person chose a direct download in
  * the store for this install.
  */
@@ -45,8 +45,8 @@ pub fn fetch(tier: &str, direct: bool) -> Result<i64, i64> {
 }
 
 /*
- * The fetcher's exit status for `remove <tier>`, which takes the tier's
- * model files off the data volume, or MkToolRun's errno. The fetcher holds
+ * The exit status of the fetcher for `remove <tier>`, which takes the tier
+ * model files off the data volume, or the errno of MkToolRun. The fetcher holds
  * StreamImport, the right the kernel asks for that; this installer does not.
  */
 pub fn remove(tier: &str) -> Result<i64, i64> {

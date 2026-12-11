@@ -7,8 +7,8 @@
 # nonos-release (src/userspace/capsule_shield_vectors).
 #
 #   0x001  CoreExec    run at all
-#   0x008  IPC         the prover's threads (MkThreadSpawn)
-#   0x010  Memory      the prover's heap, up to about 1.5 GB
+#   0x008  IPC         the threads of the prover (MkThreadSpawn)
+#   0x010  Memory      the heap of the prover, up to about 1.5 GB
 #   0x100  Debug       optional: the result lines on the serial console
 
 CAPSULE_BUILD_STD          := std,panic_abort

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The calls behind a session's `nslookup` and `ping`: one A lookup to
+//! The calls behind a session `nslookup` and `ping`: one A lookup to
 //! `net.dns`, and one ICMP echo through `net.ip` waited for ECHO_WAIT_MS.
 //! nsh.front holds Network, which both services require; the Direct check
 //! is made before either is asked (shell_host.rs), and net.core holds it

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The bring-up: the VMBus root claimed, one grant for the contact's
+//! The bring-up: the VMBus root claimed, one grant for the contact
 //! pages, the contact, and the offers. A failure gives back what was
 //! taken, the claim last, and a host already contacted is told to forget
 //! it first.

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A datagram out of the family's queue for one socket.
+//! A datagram out of the queue of the family for one socket.
 
 use alloc::vec::Vec;
 use core::mem;
@@ -48,7 +48,7 @@ impl Socks {
 
 pub struct Got {
     pub bytes: Vec<u8>,
-    /// The datagram's length before it was cut to fit.
+    /// The length of the datagram before it was cut to fit.
     pub whole: usize,
     pub from: Peer,
 }

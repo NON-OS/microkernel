@@ -17,7 +17,7 @@
 //! the secure path. The notice is a delivery whose envelope flags
 //! carry NOTICE_UNPROVEN and whose event is no event (NOTICE_KIND), so a
 //! receiver that reads only the event drops it as a kind it does not know.
-//! It goes to the shell alone, which believes only the router's frames.
+//! It goes to the shell alone, which believes the frames of only the router.
 
 use nonos_libc::{mk_ipc_send_to_pid, InputEvent};
 

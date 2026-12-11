@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The console lines. They name the backdoor's version and nothing the
+//! The console lines. They name the backdoor version and nothing the
 //! host or the user did.
 
 use nonos_libc::mk_debug;

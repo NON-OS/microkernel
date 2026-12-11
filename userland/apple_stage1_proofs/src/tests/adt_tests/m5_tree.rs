@@ -41,7 +41,7 @@ fn reg_is_carried_through_arm_io_ranges() {
 #[test]
 fn a_window_must_hold_the_whole_range() {
     let mut tree = m5();
-    // Same tree, AIC's size made to run past the first window's end.
+    // Same tree, the size of AIC made to run past the end of the first window.
     let at = tree.windows(8).position(|w| w == 0x1c_c000u64.to_le_bytes()).unwrap();
     tree[at..at + 8].copy_from_slice(&0x2_8000_0000u64.to_le_bytes());
     let adt2 = Adt::new(&tree).unwrap();
@@ -52,7 +52,7 @@ fn a_window_must_hold_the_whole_range() {
 #[test]
 fn a_placeholder_length_is_read_without_its_flag() {
     let mut tree = m5();
-    // Set the top bit of dram-base's length, as iBoot marks a placeholder.
+    // Set the top bit of the length of dram-base, as iBoot marks a placeholder.
     let name = tree.windows(9).position(|w| w == b"dram-base").unwrap();
     let len_at = name + 32;
     tree[len_at + 3] |= 0x80;

@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The shield's record: an HD wallet's recovery words, as a count and 24
+//! The record of the shield: the recovery words of an HD wallet, as a count and 24
 //! indices, sealed.
 //!
-//! Its own record name, so its key is derived apart from the account key's
+//! Its own record name, so its key is derived apart from the account key
 //! and neither record opens as the other.
 
 use nonos_vault::{seal as vault_seal, OVERHEAD};

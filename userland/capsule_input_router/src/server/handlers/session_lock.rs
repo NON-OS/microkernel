@@ -46,7 +46,7 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
     ctx.session_locked = after(ctx.session_locked, w);
     if w != Word::Ask {
         ctx.session_shown = shown;
-        // The pointer's visibility changes now, not on its next move.
+        // The visibility of the pointer changes now, not on its next move.
         ctx.cursor_dirty = true;
     }
     response_header(tx, req, (STATUS_LEN + 4) as u32);

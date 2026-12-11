@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The street: one walk along a catwalk past the towers, x in the city's
+//! The street: one walk along a catwalk past the towers, x in the city
 //! pixels from its west end, where things stand on it, and what the
 //! camera shows of it.
 
-/// The city's length in pixels: the towers' width.
+/// The length of the city in pixels: the towers' width.
 pub const CITY: f32 = 1040.0;
 /// Where the player first stands: a few steps east of the console.
 pub const START: f32 = 112.0;
-/// Where the market's keeper stands, west of its stall.
+/// Where the keeper of the market stands, west of its stall.
 pub const KEEPER: f32 = 664.0;
 /// The street lights: where each stands, its look, and the way of the
 /// network traffic that lights it (0 in, 1 out).
@@ -34,8 +34,8 @@ pub fn ground(h: usize) -> i64 {
     (h as i64 - 24).max(64)
 }
 
-/// The city's x at the picture's left edge, the figure kept in the middle
-/// and the city's ends kept on screen; a picture wider than the city
+/// The x of the city at the left edge of the picture, the figure kept in the middle
+/// and the ends of the city kept on screen; a picture wider than the city
 /// centres it.
 pub fn camera(x: f32, w: usize) -> i64 {
     let (w, city) = (w as i64, CITY as i64);

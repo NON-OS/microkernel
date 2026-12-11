@@ -3,7 +3,7 @@
  * Copyright (C) 2026 NONOS Contributors (AGPL-3.0-or-later)
  */
 
-//! The station's surroundings: the uptime clock and the kernel's
+//! The surroundings of the station: the uptime clock and the kernel
 //! randomness (`CryptoRandom`), from which every SNonce, SAE secret and
 //! per-network address is drawn.
 

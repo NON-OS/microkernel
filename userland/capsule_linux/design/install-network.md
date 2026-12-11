@@ -10,9 +10,9 @@ capsule holding Network leaves by.
 Decided 2026-10-03, replacing the rule that every fetch went over the mixnet
 whatever the setting, to a mirror given by a fixed address:
 
-- **The mirror is named.** Alpine's mirror is `dl-cdn.alpinelinux.org`, and
+- **The mirror is named.** the mirror of Alpine is `dl-cdn.alpinelinux.org`, and
   the name is resolved where the connection leaves: at the Nym exit, at the
-  Tor exit, or by this machine's resolver only when Direct is the choice.
+  Tor exit, or by the resolver of this machine only when Direct is the choice.
   So an install names nothing in the clear that the person did not choose to.
 - **No fallback.** A chosen network that is not running is refused before
   anything is fetched (`http::reachable`, exit `NoNetwork`), and a stream it
@@ -22,7 +22,7 @@ whatever the setting, to a mirror given by a fixed address:
 One exception was decided 2026-09-27: a mirror on a private or link-local
 address (10/8, 172.16/12, 192.168/16, 169.254/16) is dialled directly,
 whatever the chosen network. Since the dev-mirror change it exists only in a
-development build, one compiled with capsule_linux's `dev-mirror` feature;
+development build, one compiled with capsule_linux `dev-mirror` feature;
 a release build has no direct path, and refuses to compile when it is given
 a mirror on a private address (docs/build/dev-mirror.md). In a development
 build each such fetch is logged (`[LINUX] mirror <ip> is on the local
@@ -32,7 +32,7 @@ What the direct exception discloses, in a development build: to anyone on
 that local network, that this machine fetched from that mirror, and which
 files. Nothing reaches the public internet directly on that path.
 
-What none of this changes: every file is still held to its distribution's
+What none of this changes: every file is still held to its distribution
 signature and checksums, and the package the person chose to its market
 pin, whichever path fetched it.
 

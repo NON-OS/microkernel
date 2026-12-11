@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * Text for an intent's review, every value whole: contract names, an id
+ * Text for the review of an intent, every value whole: contract names, an id
  * as all its hex (hex_id), an address in its EIP-55 spelling.
  */
 
@@ -27,7 +27,7 @@ use nonos_nox_config::Contract;
 
 pub use super::super::hex_id::hex;
 
-/// `a` in full, 0x and its EIP-55 spelling (marketplace_abi's).
+/// `a` in full, 0x and its EIP-55 spelling (those of marketplace_abi).
 pub fn addr_text(k: &impl Keccak, a: &[u8; 20]) -> String {
     address_text(k, a).iter().map(|c| char::from(*c)).collect()
 }

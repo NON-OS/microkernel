@@ -18,7 +18,7 @@
 
 use nonos_libc::mk_service_lookup;
 
-// The registry's pid for a live service, if one answers to `name`.
+// The pid of the registry for a live service, if one answers to `name`.
 pub(super) fn lookup(name: &[u8]) -> Option<u64> {
     let (mut port, mut pid) = (0u32, 0u32);
     let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);

@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The schedule region: one coherent DMA map below 4 GiB, as EHCI's 32-bit
+//! The schedule region: one coherent DMA map below 4 GiB, as EHCI 32-bit
 //! addresses need; every access volatile and bounded to the region (span.rs):
 //! one outside it reads all ones and writes nothing.
 

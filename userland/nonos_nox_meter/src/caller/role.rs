@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Who may call which meter op, decided by which registry names the
-//! sender's pid owns: the kernel stamps the pid, and the registry is asked
-//! forward, name by name, as the keyring's vault gate does. Pure: the capsule
+//! the pid of the sender owns: the kernel stamps the pid, and the registry is asked
+//! forward, name by name, as the vault gate of the keyring does. Pure: the capsule
 //! supplies `owner_of`.
 
 use super::names::{BUYERS, DELIVERERS, INSTALL, PAYERS, SETTLE, STORE, WALLET};

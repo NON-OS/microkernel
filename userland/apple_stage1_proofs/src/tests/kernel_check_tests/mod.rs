@@ -1,11 +1,11 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The stage's kernel signature check over images laid out as sign-kernel
+//! The kernel signature of the stage check over images laid out as sign-kernel
 //! lays them out, with throwaway keys: a well signed image admitted with
 //! its hash, rollback index and proof; and refused, each for its own
 //! reason, when any byte the signatures cover changes, when either
-//! signature or signer id changes, when the footer's own fields or
-//! algorithms are not the loader's, and when the trusted keys are others.
-//! The carried kernel's header is held to what iBoot loaded.
+//! signature or signer id changes, when the fields of the footer or
+//! algorithms are not those of the loader, and when the trusted keys are others.
+//! The header of the carried kernel is held to what iBoot loaded.
 
 use crate::carry::{self, Carried, CarryError};
 use crate::image_format::ImageValidationError;

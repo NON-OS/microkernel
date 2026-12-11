@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for the desktop's pointer path, end to end. A press on a window
+//! Host proofs for the pointer path of the desktop, end to end. A press on a window
 //! travels: the input router hit-tests it through the window manager, focuses
 //! the window there, arms its press grab and delivers the press in window
 //! coordinates; the window manager raises the window and tells the compositor,
-//! which restacks its layer; the window's app_skeleton routes the press to its
+//! which restacks its layer; the window app_skeleton routes the press to its
 //! frame, which starts a drag; every motion after that comes back through the
 //! press grab, the app moves its layer and its window. Each step is the real
 //! source, included under the `crate::` paths its files name each other by.
@@ -77,13 +77,13 @@ pub mod shell_peer_rule;
 #[cfg(test)]
 mod peer_rule_tests;
 
-// The window switcher's order and run, and where its strip sits.
+// The window switcher order and run, and where its strip sits.
 #[path = "../../capsule_desktop_shell/src/state/ctx/switch/mod.rs"]
 pub mod shell_switch;
 #[path = "../../capsule_desktop_shell/src/render/switch/geometry.rs"]
 pub mod switch_geometry;
 
-// The shell's colours, worked out from the theme's roles, under the module
+// The colours of the shell, worked out from the roles of the theme, under the module
 // names its palette files give each other.
 #[path = "."]
 pub mod shell_palette {
@@ -104,33 +104,33 @@ mod palette_contrast;
 #[cfg(test)]
 mod shell_palette_tests;
 
-// The shell's layers seen as the toolkit's `Surface`, which the shared
+// The layers of the shell seen as the toolkit `Surface`, which the shared
 // widgets draw on.
 #[path = "../../capsule_desktop_shell/src/render/layer.rs"]
 pub mod shell_layer;
-// A shared `Menu` lit by the shell's `Pointer`, as both shell menus draw it.
+// A shared `Menu` lit by the shell `Pointer`, as both shell menus draw it.
 #[path = "../../capsule_desktop_shell/src/render/menu_view.rs"]
 pub mod shell_menu_view;
-// The right-click menu's rows, whose Delete is the danger row.
+// The rows of the right-click menu, whose Delete is the danger row.
 #[path = "../../capsule_desktop_shell/src/render/desktop_menu/rows.rs"]
 pub mod shell_menu_rows;
-// The shell's prompt buttons, and a shared `Dialog` lit by the shell's
+// The shell prompt buttons, and a shared `Dialog` lit by the shell
 // `Pointer`, as the prompts draw it.
 #[path = "../../capsule_desktop_shell/src/render/prompt_buttons.rs"]
 pub mod shell_prompt_buttons;
 #[path = "../../capsule_desktop_shell/src/render/prompt_view.rs"]
 pub mod shell_prompt_view;
-// The shell's toasts as a stack of shared `Toast`s.
+// The shell toasts as a stack of shared `Toast`s.
 #[path = "../../capsule_desktop_shell/src/render/toast_view.rs"]
 pub mod shell_toast_view;
-// The dock's tiles as shared `IconButton`s, and the Launchpad's page tabs as
-// shared `Tabs`, both lit by the shell's `Pointer`.
+// The tiles of the dock as shared `IconButton`s, and the Launchpad page tabs as
+// shared `Tabs`, both lit by the shell `Pointer`.
 #[path = "../../capsule_desktop_shell/src/render/dock_view.rs"]
 pub mod shell_dock_view;
 #[path = "../../capsule_desktop_shell/src/render/page_tabs.rs"]
 pub mod shell_page_tabs;
 
-// The install prompt's capability names, and the whole body it asks the
+// The install prompt capability names, and the whole body it asks the
 // shared `Dialog` for. A bit with no name is spelt by `push_i32`, which the
 // shell keeps beside its install handler and is spelt the same way here.
 #[path = "."]

@@ -33,7 +33,7 @@ const PARK_RX: usize = 4096;
 /// A timed receive parks this capsule off the run queue rather than yielding,
 /// which would keep it permanently runnable and burn a core for the life of
 /// the boot. A request that arrives inside the window is answered rather than
-/// dequeued into oblivion: the old one-byte receive destroyed the caller's
+/// dequeued into oblivion: the old one-byte receive destroyed the caller
 /// message and said nothing, so every early page load waited out its whole
 /// timeout on an answer that was never coming. It is answered as a SOCKS
 /// server with no network yet answers (`server::parked`): a CONNECT is told

@@ -3,10 +3,10 @@
 //! via `#[path]` so the code under test is the code that ships.
 
 // The capsule sources are no_std and reach the heap through `alloc`. Declaring
-// it here lets them compile unchanged against the host's std.
+// it here lets them compile unchanged against the host std.
 extern crate alloc;
 
-/// The capsule's own module layout, mirrored so its sources compile unchanged.
+/// The module layout of the capsule, mirrored so its sources compile unchanged.
 /// Everything under here is either the real file or the one constant the
 /// capsule reads from its own dimensions.
 pub mod term;
@@ -22,8 +22,8 @@ mod scrollback_fed_tests;
 pub mod fmt_u64;
 
 // The command LANGUAGE core now ships in the nonos_shell library; these mounts
-// drive the library's real files, so the proofs still exercise the code that
-// ships. The moved files name their helpers by the library's own crate paths
+// drive the real files of the library, so the proofs still exercise the code that
+// ships. The moved files name their helpers by the crate paths of the library
 // (`crate::flags`, `crate::util`), so those are provided here at the proof
 // crate root for the mounts to resolve against.
 #[path = "../../nonos_shell/src/flags/mod.rs"]
@@ -45,7 +45,7 @@ pub mod command {
     pub use crate::flags_inner as flags;
 }
 
-/// `qwen`'s pure parts and their proofs.
+/// `qwen` pure parts and their proofs.
 pub mod qwen;
 
 // The mounts by topic, each group with its tests. The capsule sources name one
@@ -78,7 +78,7 @@ pub use network::{direct_gate, direct_only, exchange_wait, git_ask, offline_gate
 pub use paint::{ansi, box_arms, fetch_arch, fetch_banner, shade};
 pub use shell::{parse, redirect, statements, suggest, tool_admit};
 
-// The terminal's themes, System's worked out from the OS theme, and the
+// The themes of the terminal, System worked out from the OS theme, and the
 // ground a search match takes in each, by the names the proofs use.
 pub use theme::{found as theme_found, profiles as theme_profiles};
 pub use theme::{system as theme_system, types as theme_types};
@@ -126,14 +126,14 @@ pub mod footer;
 pub mod header;
 
 // The left rail: where its lists sit in the scrolled column, which control a
-// point lands on, the pointer over it, the lists painter and the column's
-// height. The telemetry painters read the kernel's samples and stay out.
+// point lands on, the pointer over it, the lists painter and the column
+// height. The telemetry painters read the samples of the kernel and stay out.
 #[path = "../../capsule_terminal/src/layout/rows.rs"]
 pub mod layout_rows;
 pub mod layout;
 
-// The body's text grid: its metrics at a zoom, its insets, and where it falls
-// in a window; and the splash's banner and colour swatches.
+// The text grid of the body: its metrics at a zoom, its insets, and where it falls
+// in a window; and the splash banner and colour swatches.
 #[path = "../../capsule_terminal/src/paint/constants.rs"]
 pub mod constants;
 #[path = "../../capsule_terminal/src/paint/metrics.rs"]

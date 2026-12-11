@@ -29,14 +29,14 @@ mod mmap_va_tests;
 // The rows one strided peer read moves, checked before any guest page.
 #[path = "../../../../src/process/foreign/peer_rows_shape.rs"]
 pub mod peer_rows_shape;
-// The protection a supervisor may give its guest's pages: never writable and
+// The protection a supervisor may give the pages of its guest: never writable and
 // executable at once, whatever the personality asked.
 #[path = "../../../../src/process/foreign/peer_prot.rs"]
 pub mod peer_prot;
 #[cfg(test)]
 mod peer_prot_tests;
-// The Wayland bridge's cut of a strided read into calls, held to the
-// kernel's limits.
+// The Wayland bridge cut of a strided read into calls, held to the
+// the limits of the kernel.
 #[path = "../../../capsule_linux/src/linux/guest/mem_rows.rs"]
 mod bridge_rows;
 #[cfg(test)]

@@ -3,7 +3,7 @@
 Runtime gate for the NONOS tokio stack (mio backend and socket2 shim). It runs
 a current-thread tokio runtime that races a timer against an idle socket
 accept; the timer must keep firing while the accept is parked, which proves
-the mio backend's waker self-wake and the time driver. It emits
+the mio backend waker self-wake and the time driver. It emits
 `[TOKIO-SMOKE]` lines.
 
 - The binary is built outside the capsule rules and taken as
@@ -19,4 +19,4 @@ the mio backend's waker self-wake and the time driver. It emits
   the store disk (`NONOS_STORE_DEMO_ENTRIES` in `mk/40-run.mk`) does not carry it.
 
 The std layer is described in
-[docs/handbook/userland/libc-and-std.md](../../docs/handbook/userland/libc-and-std.md).
+[docs/userland/libc.md](../../docs/userland/libc.md).

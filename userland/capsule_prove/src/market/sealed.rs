@@ -33,7 +33,7 @@ pub struct Sealed {
 }
 
 /// The parts of `b`, or `None` for a record that does not decode or a list
-/// that is not exactly the record's n_meas entries.
+/// that is not exactly the n_meas entries of the record.
 pub fn split(b: &[u8]) -> Option<Sealed> {
     let raw: [u8; RECORD_BYTES] = b.get(..RECORD_BYTES)?.try_into().ok()?;
     let record = decode_record(&raw)?;

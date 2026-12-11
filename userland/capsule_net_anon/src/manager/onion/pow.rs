@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 
-//! Solving the service's puzzle before an introduction, a slice per idle
+//! Solving the puzzle of the service before an introduction, a slice per idle
 //! turn, so the capsule keeps answering requests while it works.
 //!
 //! Each introduction needs a fresh solution: the service keeps a replay
@@ -30,7 +30,7 @@
 //! its first puzzle; past that it introduces without a solution, which the
 //! service still accepts, at the back of its queue. Dropping the lookup,
 //! because its stream closed or its deadline passed, drops the puzzle and the
-//! solver's memory with it, which is the cancellation.
+//! the memory of solver with it, which is the cancellation.
 
 extern crate alloc;
 
@@ -110,7 +110,7 @@ fn start(job: &mut OnionJob, params: &crate::onion::pow::PowParams, effort: u32,
     if job.solve_until.is_none() {
         let until = now.saturating_add(SOLVE_SECONDS);
         job.solve_until = Some(until);
-        /* Room after solving for one introduction and the service's answer. */
+        /* Room after solving for one introduction and the answer of the service. */
         job.deadline = job.deadline.max(until.saturating_add(2 * step_seconds));
     }
     trace::say_num(b"onion service asks for a puzzle, effort", u64::from(effort));

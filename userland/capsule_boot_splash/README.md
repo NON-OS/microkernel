@@ -6,8 +6,8 @@
 waits for the compositor, paints a fullscreen boot splash, optionally displays
 attestation detail after keyboard input, waits for the desktop shell to
 register plus a one-second settle, and exits so the desktop fleet can take
-over; `MAX_DWELL_MS` caps the wait at 30 s. The handbook page is
-[System apps and services](../../docs/handbook/apps/system-apps.md).
+over; `MAX_DWELL_MS` caps the wait at 30 s. The page is
+[System apps and services](../../docs/using/apps.md).
 
 ```text
 boot_splash -> compositor -> driver.virtio_gpu
@@ -26,14 +26,14 @@ boot_splash -> compositor -> driver.virtio_gpu
 - `MkAttestStatus` reads the boot attestation status.
 - `MkTimeMonotonic` (`mk_uptime_ms`), `MkYield`, and `MkExit` bound runtime and exit.
 
-## Nothing of the firmware's
+## Nothing of the firmware
 
 The splash paints its whole canvas: a wash over every pixel first, then
-NONOS's own title, the attestation panel, the warning's row and the status
+The title of NONOS, the attestation panel, the warning row and the status
 line, laid out for the canvas (`src/canvas.rs`, `src/layout_fit.rs`). No
-firmware or vendor logo is kept or drawn, at the project's word. The
+firmware or vendor logo is kept or drawn, at the word of the project. The
 compositor holds its first frame until this surface is up, so the boot
-shows no flash of the firmware's screen.
+shows no flash of the screen of the firmware.
 
 ## The attestation panel
 
@@ -43,10 +43,10 @@ else (`src/attest_lines.rs`):
 | line | from | says |
 |---|---|---|
 | bootloader | `secure_boot` | `secure boot verified`, or `secure boot off` |
-| kernel | `kernel_sig_ok`, the loader's ed25519 check | `ed25519 verified`, or `signature not verified` |
+| kernel | `kernel_sig_ok`, the ed25519 of the loader check | `ed25519 verified`, or `signature not verified` |
 | capsules | `zk_verified` | `zk attested` (STARK), `path only (development)` (Merkle path alone), or `not attested` |
 
-The verdict under them is `ATTESTED` only when the kernel's signature and
+The verdict under them is `ATTESTED` only when the signature of the kernel and
 the STARK both held, and `UNVERIFIED` otherwise; secure boot has its own
 line, since a test machine may run without it. With no record every line
 reads `not reported` and the verdict `NO RECORD`. A development image shows
@@ -54,7 +54,7 @@ reads `not reported` and the verdict `NO RECORD`. A development image shows
 
 ## Without an IOMMU
 
-When the kernel marks `BOOT_DMA_UNCONFINED` in MkProcStat's header (the
+When the kernel marks `BOOT_DMA_UNCONFINED` in the header of MkProcStat (the
 no-IOMMU posture), the splash draws `device DMA not confined by hardware`
 in red, in a row the layout keeps between the panel and the status line
 whether or not it is drawn (`src/dma.rs`, `src/warning.rs`, `src/layout.rs`).

@@ -17,7 +17,7 @@
 /*
  * What the publisher screen holds (B8, the plan): the path as typed, the
  * entry document read from it, whether the person confirmed its publisher
- * key, the last signature's line; the fields the Bond's and a release's
+ * key, the line of the last signature; the fields the Bond and a release
  * calls are typed into, the publisher transaction under way, the chain
  * views that grey its rows, and the settle request outstanding.
  */

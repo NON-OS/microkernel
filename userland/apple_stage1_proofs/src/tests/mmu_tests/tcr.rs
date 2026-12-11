@@ -4,7 +4,7 @@ use super::*;
 
 #[test]
 fn tcr_takes_the_layout_e2h_selects() {
-    // An M5's PARange is 42 bits (2); a 48-bit-capable core's 5; more is capped.
+    // An the PARange of M5 is 42 bits (2); a 48-bit-capable core 5; more is capped.
     let el2 = tcr(false, 2);
     assert_eq!(el2 & 0x3f, 16, "T0SZ");
     assert_eq!((el2 >> 16) & 0b111, 2, "PS");

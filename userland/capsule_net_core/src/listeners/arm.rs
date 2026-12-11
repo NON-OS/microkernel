@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! After each poll of the stack: a listening socket that took a SYN moves to
-//! its listener's queue and a fresh socket listens on the port in its place,
+//! its listener queue and a fresh socket listens on the port in its place,
 //! so the next client is not reset while the first is still being accepted.
 //! smoltcp keeps a listening socket off every segment that carries an ACK,
 //! so the queued connections and the fresh listener share the port.
@@ -32,7 +32,7 @@ pub fn ready(state: State) -> bool {
     matches!(state, State::Established | State::CloseWait)
 }
 
-/// One listener's step. `fresh` makes the socket that listens next; the
+/// The step of one listener. `fresh` makes the socket that listens next; the
 /// handles returned are queued connections that closed before any ACCEPT,
 /// or a half-open one given way, already out of the listener, for the
 /// caller to remove from the set.

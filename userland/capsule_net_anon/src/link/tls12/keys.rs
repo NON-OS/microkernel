@@ -73,7 +73,7 @@ impl Share {
     }
 
     /// The premaster secret: the x coordinate of our scalar times the
-    /// server's point. A point off the curve, or the identity, is refused.
+    /// server point. A point off the curve, or the identity, is refused.
     pub fn agree(&self, peer: &[u8; 65]) -> Result<Secret<32>, Tls12Error> {
         let secret = SecretKey::from_bytes(&FieldBytes::from(self.scalar)).map_err(|_| Tls12Error::Crypto)?;
         let public = PublicKey::from_sec1_bytes(peer).map_err(|_| Tls12Error::Crypto)?;
@@ -115,7 +115,7 @@ pub fn directions(suite: u16, master: &[u8; 48], client_random: &[u8; 32], serve
     Ok((client, server))
 }
 
-/// A Finished message's verify_data, for `label` ("client finished" or
+/// The verify_data of a Finished message, for `label` ("client finished" or
 /// "server finished") over the transcript so far.
 pub fn verify_data(hash: Hash, master: &[u8; 48], label: &[u8], transcript: &[u8]) -> Result<[u8; 12], Tls12Error> {
     let digest: Vec<u8> = hash.digest(transcript)?;

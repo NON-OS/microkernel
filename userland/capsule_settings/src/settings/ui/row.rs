@@ -30,11 +30,11 @@ use super::field_note::note_of;
 use super::hover_look::look;
 use super::live_value::{note, resolve};
 
-/// Draws a card's row at `at`, in content coordinates, through the toolkit
-/// row; a field's control then goes in the room the row leaves for it, and
-/// the label and note end short of the value. `index` is the row's among the
-/// section's cursor stops: the keyboard cursor's row draws focused, and the
-/// pointer's draws hovered or pressed.
+/// Draws the row of a card at `at`, in content coordinates, through the toolkit
+/// row; the control of a field then goes in the room the row leaves for it, and
+/// the label and note end short of the value. `index` is the row among the
+/// section cursor stops: the row of the keyboard cursor draws focused, and the
+/// pointer draws hovered or pressed.
 pub fn paint(fb: &mut PaintBuffer, state: &State, row: &Row, scroll: u32, at: Rect, index: usize) {
     match row {
         Row::Field(f) => {
@@ -71,7 +71,7 @@ fn stop(state: &State, index: usize) -> Look {
     look(state, |t| t.on_row(index), cursor)
 }
 
-/// The toolkit ink a live value's tone reads in.
+/// The toolkit ink the tone of a live value reads in.
 pub(super) fn ink(tone: Tone) -> Ink {
     match tone {
         Tone::Ok => Ink::Ok,
@@ -80,7 +80,7 @@ pub(super) fn ink(tone: Tone) -> Ink {
     }
 }
 
-/// The line under a row, at the row's content `y`.
+/// The line under a row, at the content of the row `y`.
 pub(super) fn hairline(
     fb: &mut PaintBuffer,
     scroll: u32,

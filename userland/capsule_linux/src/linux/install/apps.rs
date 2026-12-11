@@ -17,7 +17,7 @@
  * Programs this personality ships, installed by name with nothing to
  * download: one per Qwen tier. The tables are part of the signed
  * personality, so the program, its arguments and the model files it needs
- * are covered by the personality's measurement; the market only says which
+ * are covered by the measurement of the personality; the market only says which
  * one a person chose. A tier runs the chat window on its model; a model in
  * parts is opened by its first, and the program finds the rest by their
  * split names. The tables sit beside this file, one a family.
@@ -42,13 +42,13 @@ pub const CHAT: &[u8] = b"/bin/qwenchat";
 
 /*
  * The tier the release stick carries, imported from the stick with no
- * network when this boot's disk carries it; the fetcher's need.rs names
+ * network when the disk of this boot carries it; the fetcher need.rs names
  * the same one, and model_fetch_proofs holds the two equal.
  */
 pub const STICK_TIER: &str = "qwen3-0.6b";
 
 /*
- * The namespace every shipped tier's name is in; the market lists each as
+ * The namespace the name of every shipped tier is in; the market lists each as
  * `linux.qwen-<tier>`, and its catalogue lists no package inside it.
  */
 pub const QWEN: &str = "qwen-";
@@ -62,7 +62,7 @@ pub enum Wanted {
     Tier(&'static App),
     /* A name in the tiers' namespace that is no shipped tier: refused by name. */
     UnknownTier,
-    /* Anything else: a package of the family's index. */
+    /* Anything else: a package of the index of the family. */
     Package,
 }
 

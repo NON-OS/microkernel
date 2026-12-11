@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! driver.bt_usb0's desk: the board, and the inbox NBTC requests land in.
-//! The capsule's only way to sleep is a receive on that inbox with a
+//! the desk of driver.bt_usb0: the board, and the inbox NBTC requests land in.
+//! The only way of the capsule to sleep is a receive on that inbox with a
 //! timeout, so every wait answers what arrives meanwhile, at once: the
 //! kernel pairs a reply with the request its server took last, and the
 //! caller waits in its call until then.
@@ -33,7 +33,7 @@ const INBOX: u64 = 0;
 /// message is cut here and refused as malformed.
 const RX_MAX: usize = 64;
 
-/// Shared by the link's environment and the USB pipes, whose waits answer
+/// Shared by the link environment and the USB pipes, whose waits answer
 /// requests in the middle of an HCI exchange.
 #[derive(Clone)]
 pub struct Desk(Rc<RefCell<Board<Kept>>>);
@@ -43,8 +43,8 @@ impl Desk {
         Self(Rc::new(RefCell::new(board)))
     }
 
-    /// The board, for the link's environment. No wait runs while it is
-    /// held: the environment's calls make no HCI exchange.
+    /// The board, for the environment of the link. No wait runs while it is
+    /// held: the calls of the environment make no HCI exchange.
     pub fn board(&self) -> RefMut<'_, Board<Kept>> {
         self.0.borrow_mut()
     }
@@ -60,7 +60,7 @@ impl Desk {
             if n <= 0 {
                 return;
             }
-            // The kernel's own messages carry pid 0 and wait on no reply.
+            // The messages of the kernel carry pid 0 and wait on no reply.
             if from != 0 {
                 serve(&self.0, &rx[..(n as usize).min(RX_MAX)], from);
             }

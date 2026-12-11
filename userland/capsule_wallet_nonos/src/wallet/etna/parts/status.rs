@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The machine's own line at the foot of every screen, for example
+//! The line of the machine at the foot of every screen, for example
 //! "Sepolia  ·  synced  ·  Tor", in mono 10.
 
 use alloc::string::String;

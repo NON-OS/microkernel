@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A family's home, seeded the first time it opens (seed_rule.rs): the
-//! person's folders for GLib and Qt when the program is served them, then
+//! The home of a family, seeded the first time it opens (seed_rule.rs): the
+//! the folders of the person for GLib and Qt when the program is served them, then
 //! whatever its image ships under /usr/share/nonos/home-seed.
 //!
 //! A seed never stops a program from starting: a home it could not fill is
@@ -36,7 +36,7 @@ use crate::linux::file::{resolve, store};
 const SHIPPED: &[u8] = b"/usr/share/nonos/home-seed";
 const INDEX: &[u8] = b"/usr/share/nonos/home-seed/INDEX";
 
-/// The guest's /root, at its store path.
+/// The guest /root, at its store path.
 struct StoreHome(Vec<u8>);
 
 impl StoreHome {
@@ -64,7 +64,7 @@ impl Home for StoreHome {
     }
 }
 
-/// Seeds the open home (home.rs), with the person's folders when the
+/// Seeds the open home (home.rs), with the folders of the person when the
 /// program is served them (`user_files`).
 pub fn seed(user_files: bool) {
     let Some(root) = super::home::root() else {

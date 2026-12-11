@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* A file's bytes taken into the family's copy, and read from it. */
+/* The bytes of a file taken into the copy of the family, and read from it. */
 
 use alloc::vec::Vec;
 

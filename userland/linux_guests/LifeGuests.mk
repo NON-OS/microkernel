@@ -1,6 +1,6 @@
 # Guests for process lifecycle and signals. Included by Guests.mk.
 #
-# Process lifecycle and signals, each against Linux: a leader's plain exit
+# Process lifecycle and signals, each against Linux: a leader plain exit
 # that leaves its worker running, os/exec from Go through clone(CLONE_VFORK),
 # SIGCHLD with waitid and wait4, SIGPIPE on a widowed pipe, and SIGALRM ending
 # a sleep, with the timer and signal-wait calls.

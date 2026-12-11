@@ -55,7 +55,7 @@ pub fn usage_keycode(usage: u8) -> Option<u32> {
         0x62 => u32::from(b'0'),
         0x63 => u32::from(b'.'),
         0x66 => KEYCODE_POWER,
-        // The keyboard page's own volume keys. A keyboard that sends its
+        // The volume keys of the keyboard page. A keyboard that sends its
         // media keys on a consumer control interface instead has them read
         // as these usages (descriptors/report/media.rs).
         0x7f => KEYCODE_MUTE,

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `--verify`'s round trip: the sidecar fetched on the same connection, the
+//! `--verify` round trip: the sidecar fetched on the same connection, the
 //! body hashed by the kernel, and the two judged by `verify::judge`.
 
 use super::conn::{Conn, Via};
@@ -27,7 +27,7 @@ pub fn hash_sha256(data: &[u8]) -> Option<[u8; 32]> {
     (n == 32).then_some(out)
 }
 
-/// Fetch `path`'s sidecar and hold `body` to it.
+/// Fetch `path` sidecar and hold `body` to it.
 pub fn check(
     conn: &mut Option<Conn>,
     ip: Via,

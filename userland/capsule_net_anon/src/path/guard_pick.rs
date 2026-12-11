@@ -53,7 +53,7 @@ pub fn give_up(given_up: &mut Vec<Taken>, relay: &Relay) {
 
 /// Draw a guard that avoids every guard in `given_up`. When that leaves
 /// none, every guard this network offers has failed from here, which says
-/// more about this machine's reach than about them: the list is cleared
+/// more about the reach of this machine than about them: the list is cleared
 /// and the draw runs over them all again.
 pub fn draw_guard<'a>(
     relays: &'a [Relay],
@@ -72,12 +72,12 @@ pub fn draw_guard<'a>(
 }
 
 /// A link to the guard that breaks sooner than this after it opened counts
-/// against the guard, as a dial it refused would. Seconds, the manager's clock.
+/// against the guard, as a dial it refused would. Seconds, the clock of the manager.
 pub const LINK_YOUNG_SECONDS: u64 = 30;
 
 /// Whether a link opened at `opened_at` and broken at `now` died young.
 /// A guard that takes the connection and then drops it every time reset
-/// its failures at each open and was never replaced. Only the link's own
+/// its failures at each open and was never replaced. Only the link
 /// break counts: a circuit that fails at a middle or exit hop drops the
 /// link too, and charging the guard for that would churn guards, which
 /// shows the network more of them.

@@ -28,7 +28,7 @@ use nonos_vault::OVERHEAD;
 use super::bound;
 use crate::wipe::wipe;
 
-/// `out` filled from the kernel's generator; never all zero.
+/// `out` filled from the generator of the kernel; never all zero.
 pub fn random(out: &mut [u8]) -> Result<(), i32> {
     let short = crypto_random(out.as_mut_ptr(), out.len()) < out.len() as i64;
     if short || out.iter().all(|b| *b == 0) {
@@ -48,7 +48,7 @@ pub fn seal_record(record: &[u8], plain: &[u8]) -> Result<Vec<u8>, i32> {
     Ok(out)
 }
 
-/// The record's bytes, or EIO for one that does not open under this root.
+/// The record bytes, or EIO for one that does not open under this root.
 pub fn open_record(record: &[u8], blob: &[u8]) -> Result<Vec<u8>, i32> {
     let mut root = bound::root()?;
     let mut out = vec![0u8; blob.len().saturating_sub(OVERHEAD)];

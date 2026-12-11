@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Where an icon button's body, icon and label sit, which draw and hit share.
+//! Where an icon button body, icon and label sit, which draw and hit share.
 
 use super::IconButton;
 use crate::decorations::Rect;
@@ -34,8 +34,8 @@ pub(super) struct Parts {
 }
 
 impl IconButton<'_> {
-    /// A `CONTROL_H` square with no label. With one, `SPACE.md`, the icon's
-    /// square, `SPACE.sm`, the label's width and `SPACE.lg`, by `CONTROL_H`.
+    /// A `CONTROL_H` square with no label. With one, `SPACE.md`, the icon
+    /// square, `SPACE.sm`, the label width and `SPACE.lg`, by `CONTROL_H`.
     pub fn size(&self) -> (u32, u32) {
         let s = scale();
         let (h, px) = (s.px(CONTROL_H), s.font(TextRole::Body.px()));

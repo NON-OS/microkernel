@@ -2,7 +2,7 @@
 
 `nonos_xz` decodes `.xz` files: the container (streams, blocks, index, footer,
 stream padding) around LZMA2. `no_std` with `alloc`. It depends on
-`nonos_hash` for the SHA-256 check. The LZMA decoder follows Igor Pavlov's
+`nonos_hash` for the SHA-256 check. The LZMA decoder follows Igor Pavlov
 `LzmaSpec.cpp`, as `src/lzma_decode.rs` says. No upstream code is vendored.
 
 ## Public surface
@@ -14,8 +14,8 @@ pub fn decompress(data: &[u8]) -> Option<Vec<u8>>
 
 `decompress` returns the concatenated output of every stream in `data`, or
 `None` on any failure. It checks the stream header and footer CRCs, that the
-footer agrees with the header and the index, each block header's CRC and
-declared sizes, the block's check (none, CRC-32, CRC-64 or SHA-256), and that
+footer agrees with the header and the index, the CRC of each block header and
+declared sizes, the check of the block (none, CRC-32, CRC-64 or SHA-256), and that
 padding is zero. Reserved check types are refused. Output past `MAX_OUT` is
 refused; the total is compared after each LZMA2 chunk, so the buffer can pass
 the limit by up to one chunk before the call fails.
@@ -49,4 +49,4 @@ Host tests in `tests/`, sharing the input generators and mutator in
 
 The crate is not a `*_proofs` crate, so `nix flake check` does not run these
 tests. No Kani proofs. See
-[Linux personality](../../docs/handbook/linux/personality.md).
+[Linux personality](../../docs/userland/linux-personality.md).

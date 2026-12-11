@@ -1,5 +1,5 @@
 # rndis: USB RNDIS class driver (Microsoft Remote NDIS 1.0 over USB).
-# Older Android phones' USB tethering and QEMU usb-net's first
+# Older Android phones' USB tethering and QEMU usb-net first
 # configuration. It finds its device through driver.xhci0, owns RNDIS
 # binding and framing only, and serves Ethernet frames to net.core over NNET.
 
@@ -19,7 +19,7 @@ CAPSULE_REPLY_ENDPOINT   := reply:4255:endpoint.4294967362
 # xHCI. No InputSource (0x200000, bit 21), which posts to and drains the
 # keystroke ring: a NIC has no use for it. No Crypto: the station address
 # is drawn with CryptoRandom, which every capsule may call, once a run,
-# before the first bind, never the adapter's own, and handed to every bind;
+# before the first bind, never the adapter, and handed to every bind;
 # without entropy no device is bound.
 CAPSULE_REQUIRED_CAPS    := 0x18
 # Debug (0x100, bit 8), granted only by a build that compiles

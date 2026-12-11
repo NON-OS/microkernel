@@ -27,7 +27,7 @@ fn listed(screen: Screen) -> bool {
 }
 
 // The single chip formula. Measured, never a glyph count: the body face is
-// proportional, so a label's width is only ever what the rasterizer says.
+// proportional, so the width of a label is only ever what the rasterizer says.
 pub fn chip_w(filter: Filter) -> u32 {
     let m = metrics();
     text::width_of(filter.label(), m.body_px) + m.chip_pad_x * 2

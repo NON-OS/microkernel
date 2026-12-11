@@ -58,7 +58,7 @@ impl Desk {
         Err(PENDING)
     }
 
-    /// The reply's status and body for STATUS: ENOENT for an anchor not here.
+    /// The reply status and body for STATUS: ENOENT for an anchor not here.
     pub fn status(&self, anchor: &[u8; 32]) -> (i32, [u8; 5]) {
         match self.t.as_ref().filter(|t| t.stage != Stage::Receiving && t.anchor == *anchor) {
             Some(t) => (t.status, status_body(t.stage, t.total)),

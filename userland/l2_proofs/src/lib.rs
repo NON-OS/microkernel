@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Host proofs for net.l2's request header decode. Any process holding the
+//! Host proofs for the request header decode of the net.l2. Any process holding the
 //! endpoint can send it any bytes; the `#[path]` includes pull in the real
 //! decode and the reply it answers a refused frame with, under the `crate::`
 //! paths their files name each other by.

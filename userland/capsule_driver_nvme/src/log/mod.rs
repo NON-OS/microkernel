@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Bring-up lines on the serial console. A laptop's internal SSD is debugged
+//! Bring-up lines on the serial console. The internal SSD of a laptop is debugged
 //! from these alone: which controller was taken, which admin command failed
 //! with which status, and why a namespace got no I/O queue. The kernel prints
 //! them only when the build grants the Debug capability

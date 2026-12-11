@@ -21,7 +21,7 @@ use alloc::vec::Vec;
 use super::table::CACHE;
 
 /*
- * The bytes the family's copies hold in memory, which /proc/meminfo and
+ * The bytes the copies of the family hold in memory, which /proc/meminfo and
  * sysinfo report as the page cache and shared memory a tmpfs file takes.
  */
 pub fn bytes() -> u64 {
@@ -29,7 +29,7 @@ pub fn bytes() -> u64 {
 }
 
 /*
- * What the family's copies add to the store's bytes once written, less
+ * What the copies of the family add to the store bytes once written, less
  * what they take away.
  */
 pub fn growth() -> i64 {

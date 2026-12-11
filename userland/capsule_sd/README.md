@@ -31,5 +31,5 @@ under the kernel feature `nonos-capsule-sd`, and init spawns it once at boot wit
 (`src/userspace/init/entry.rs`). Typed at the terminal, `sd` runs from the vfs store through
 `STORE_TOOLS` in `userland/capsule_terminal/src/jobs/classify.rs`, not from the tool table.
 
-Handbook: [libc and std](../../docs/handbook/userland/libc-and-std.md),
-[capsule catalogue](../../docs/handbook/apps/capsule-catalog.md).
+Handbook: [libc and std](../../docs/userland/libc.md),
+[capsule catalogue](../../docs/using/apps.md).

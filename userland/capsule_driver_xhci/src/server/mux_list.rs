@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Giving back the slot of a parked child or of its claimant, and the
-//! port list with the virtual ports after the root ports (nonos_usb_virt's
+//! port list with the virtual ports after the root ports (nonos_usb_virt
 //! report.rs has the bytes).
 
 use super::mux::{status, Mux};
@@ -26,7 +26,7 @@ use nonos_usb_virt::{ext, port_entry, Disable};
 impl Mux {
     /// Slot id `s` disabled as any slot is, its reply kept back.
     fn quietly(&mut self, req: &Request, s: u8, tx: &mut [u8]) -> Option<i32> {
-        // A parked child's slot is driver.usb_hub0's, given back for it.
+        // A the slot of parked child is that of driver.usb_hub0, given back for it.
         vouch();
         let off = Request { op: OP_DISABLE_SLOT, payload_len: 1, ..*req };
         let len = captured(|| self.inner(&off, &[s], tx));

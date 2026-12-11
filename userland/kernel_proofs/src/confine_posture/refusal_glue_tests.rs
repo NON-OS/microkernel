@@ -16,7 +16,7 @@
 
 //! The kernel acts on the refusal: the posture decision holds it, the boot
 //! stops with its line once the panel can show it and before any process
-//! exists, the AgentProof build is the gauntlet's, and the gauntlet runs where
+//! exists, the AgentProof build is that of the gauntlet, and the gauntlet runs where
 //! an IOMMU is in service, so the refusal never stops its own runs.
 
 const DECIDE: &str = include_str!("../../../../src/memory/iommu/no_iommu.rs");
@@ -38,7 +38,7 @@ fn the_posture_decision_holds_the_refusal() {
     let d = decide();
     assert!(d.contains("stops(false, AGENTPROOF, hardened, air_gapped).or(unconsented)"));
     assert!(d.contains("wants_consent(BUILT, false, refusing, consent).then_some(Needs::Consent)"));
-    // The consent is the loader's flag and nothing else (NKA-2026-030).
+    // The consent is the loader flag and nothing else (NKA-2026-030).
     assert!(d.contains("get_handoff().is_some_and(|h| h.has_flag(flags::DMA_CONSENT))"));
     assert!(d.contains("enters(BUILT, false, refusing, consent)"));
     assert!(d.contains("super::no_iommu_stop::hold(needs);"));

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The lab card's driver, driver.virtio_net1, over its NNET wire: send a
+//! The driver of the lab card, driver.virtio_net1, over its NNET wire: send a
 //! frame, take one it heard, read its hardware address. The kernel lets
 //! net.raw alone reach that driver (held_cards.rs), and no other card.
 
@@ -43,7 +43,7 @@ pub struct Card {
 }
 
 impl Card {
-    /// The lab card's driver, when it is running and says its address.
+    /// The driver of the lab card, when it is running and says its address.
     pub fn find() -> Option<Card> {
         let (mut port, mut pid) = (0u32, 0u32);
         if mk_service_lookup(NAME.as_ptr(), NAME.len(), &mut port, &mut pid) < 0 || port == 0 {

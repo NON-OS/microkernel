@@ -17,9 +17,9 @@
 //! FUTEX_WAKE_OP: change a second word, wake waiters on the first, and wake
 //! waiters on the second too when its old value passes the test.
 //!
-//! Qt's QSemaphore releases with it on a 64-bit machine and checks no answer,
+//! The QSemaphore of Qt releases with it on a 64-bit machine and checks no answer,
 //! so while it was refused a release woke nobody: a blocking queued call,
-//! which is how Qt's D-Bus connects to the session bus on its own thread,
+//! which is how Qt D-Bus connects to the session bus on its own thread,
 //! left the calling thread asleep for good.
 
 use super::super::futex_op::{decode_op, wake_count};

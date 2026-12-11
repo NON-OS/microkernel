@@ -328,11 +328,11 @@ const PROXIES: &[&str] = &[
     "ps2_kbd_capsule",
 ];
 
-/// No call on the list is answered by a capsule on the caller's behalf, so a
-/// member's call never reaches a shared service process as the kernel. A
+/// No call on the list is answered by a capsule on the behalf of the caller, so a
+/// member call never reaches a shared service process as the kernel. A
 /// proxy added to one of these handlers fails here, not in review. The check
-/// reads each handler's own file, not everything it calls: CryptoRandom's
-/// generator, in entropy_capsule::fast, polls the entropy capsule's held
+/// reads the file of each handler, not everything it calls: CryptoRandom
+/// generator, in entropy_capsule::fast, polls the entropy capsule held
 /// bytes without a request, and is outside what this test reads.
 #[test]
 fn no_call_on_the_list_is_answered_by_a_capsule() {

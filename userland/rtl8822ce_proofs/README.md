@@ -1,7 +1,6 @@
 # rtl8822ce_proofs
 
-Host proofs for `capsule_driver_rtl8822ce`. The crate mounts the driver's
-own source by `#[path]` (`src/mounts.rs`, `src/serve/`), and the shared
+Host proofs for `capsule_driver_rtl8822ce`. The crate mounts the source of the driver by `#[path]` (`src/mounts.rs`, `src/serve/`), and the shared
 RTL8821CE files the driver mounts, so what is tested is what the capsule
 compiles. The RTL8821CE proofs' libc shim, clock and power-sequence mock
 are reused, not copied.

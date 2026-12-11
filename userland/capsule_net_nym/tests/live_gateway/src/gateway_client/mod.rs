@@ -1,4 +1,4 @@
-//! Just enough of the capsule's `gateway_client` for the handshake to compile
+//! Just enough of the capsule `gateway_client` for the handshake to compile
 //! against unchanged sources. The handshake tree below is the real one, pulled
 //! in by path rather than copied, so this test cannot drift from what ships.
 

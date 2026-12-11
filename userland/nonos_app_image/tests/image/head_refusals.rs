@@ -74,7 +74,7 @@ fn codecs_roles_and_names() {
     assert_eq!(with(|b| b[names] = b' '), Err(Refused::Name));
     assert_eq!(with(|b| b[names] = b'/'), Err(Refused::Name));
     assert_eq!(with(|b| b[names] = b'-'), Err(Refused::Name));
-    // A stored member's length must be its tar's.
+    // The length of a stored member must be that of its tar.
     assert_eq!(with(|b| b[HEADER_LEN + MEMBER_LEN * 2 + 18] = 0), Ok(3));
     assert_eq!(with(|b| b[HEADER_LEN + MEMBER_LEN + 18] = 0), Err(Refused::Layout));
 }

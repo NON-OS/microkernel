@@ -17,7 +17,7 @@
 use super::rule::{after_assign, while_sizing, IO_SPACE, MEMORY_SPACE};
 
 const DECODERS: u16 = IO_SPACE | MEMORY_SPACE;
-/// The Command register's Bus Master Enable, bit 2.
+/// The Bus Master Enable of the Command register, bit 2.
 const BUS_MASTER: u16 = 1 << 2;
 
 #[test]

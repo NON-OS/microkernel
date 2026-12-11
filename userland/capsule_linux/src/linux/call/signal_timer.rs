@@ -16,7 +16,7 @@
 
 //! alarm, setitimer and getitimer. ITIMER_REAL counts on the monotonic clock
 //! and raises SIGALRM at the process when it runs out; exec keeps it, fork
-//! does not. ITIMER_VIRTUAL and ITIMER_PROF count the process's CPU time,
+//! does not. ITIMER_VIRTUAL and ITIMER_PROF count the CPU time of the process,
 //! which the kernel does not report to a supervisor: arming one is refused by
 //! name, and reading one reports it disarmed, which it always is.
 

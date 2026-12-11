@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The driver's loop: requests answered, the line read while someone holds
+//! The loop of the driver: requests answered, the line read while someone holds
 //! it, a line looked for while there is none, a holder the kernel says is
 //! gone let go, and a line gone from its port given back.
 

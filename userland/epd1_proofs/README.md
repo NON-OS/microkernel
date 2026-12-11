@@ -16,12 +16,12 @@ read with `include_str!`.
 - Footprint: a seeded user root, walked level by level, maps exactly two
   kernel pages, the code at EL1 only and read-only, the data read-only and
   never executable, every table on the way closed to EL0.
-- Layout: the slot lies above user space, inside TTBR0's 48 bits, at the
+- Layout: the slot lies above user space, inside the 48 bits of TTBR0, at the
   address the vectors test (and that address is an encodable `eor`
   immediate), and no kernel region in TTBR1 starts in or reaches into it.
 - Assembly: EPD1 cleared before the first load on every entry from EL0, set
   before the TLB is emptied on the way out with no load in between, the
-  targets in the vector table's order, every return to EL0 through the test.
+  targets in the order of the vector table, every return to EL0 through the test.
 
 Run with `RUST_TEST_THREADS=1 cargo test --release --config
 profile.release.overflow-checks=true` from this directory.

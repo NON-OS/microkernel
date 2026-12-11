@@ -3,8 +3,8 @@
 ## Role
 
 `capsule_driver_tulip` drives the DEC 21140 and 21143 ("tulip", PCI 1011:0009
-and 1011:0019): Hyper-V's legacy network adapter, which generation 1 virtual
-machines use before their synthetic one is up, and QEMU's `tulip`. It sends
+and 1011:0019): Hyper-V legacy network adapter, which generation 1 virtual
+machines use before their synthetic one is up, and QEMU `tulip`. It sends
 and receives raw Ethernet frames for the stack capsules and contains no ARP,
 IP, TCP, UDP, DHCP, DNS, sockets, routing or firewall policy.
 
@@ -57,7 +57,7 @@ with `CryptoRandom`, which every capsule may call.
 
 ```text
 allowed:   tulip claim, BAR1 CSRs, DMA below 4 GiB, kernel randomness, raw-frame IPC
-forbidden: IP stack, sockets, packet store, routing policy, the serial ROM's address
+forbidden: IP stack, sockets, packet store, routing policy, the serial ROM address
 ```
 
 ## Privacy and persistence
@@ -115,13 +115,13 @@ station address. `net.core` and `net.l2` own Ethernet and ARP.
 
 - Longword access only, CSR `n` at `n * 8`.
 - OWN is stored last on every descriptor, after a release fence.
-- CSR6 is written whole: out of reset QEMU's part has promiscuous mode set.
+- CSR6 is written whole: out of reset the part of QEMU has promiscuous mode set.
 - Never read the serial ROM.
 
 ## Release target
 
-A signed raw-frame NIC service that takes a DHCP lease through Hyper-V's
-legacy network adapter and QEMU's `tulip`, protocol-blind.
+A signed raw-frame NIC service that takes a DHCP lease through Hyper-V
+legacy network adapter and QEMU `tulip`, protocol-blind.
 
 ## Release evidence
 
@@ -129,13 +129,13 @@ legacy network adapter and QEMU's `tulip`, protocol-blind.
 the reset, the processes, the setup frame and the filter it loads, descriptor
 ownership and end-of-ring, a receive process suspended and woken, FCS
 handling, batch bodies, every refusal path and its cleanup, and DMA confined
-to the grants. A boot under Hyper-V and QEMU `-device tulip` is the project's.
+to the grants. A boot under Hyper-V and QEMU `-device tulip` is that of the project.
 
 ## Release checklist
 
 - Signed manifest and kernel mirror present (`driver_tulip` keys enrolled).
 - `tulip_proofs` passes.
-- Hyper-V's legacy network adapter and QEMU `tulip` take a DHCP lease.
+- Hyper-V legacy network adapter and QEMU `tulip` take a DHCP lease.
 
 ## Explicit non-goals today
 

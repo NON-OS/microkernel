@@ -24,7 +24,7 @@ use crate::sockets::SocketKey;
 /// what a client with a normal read size ever uses.
 pub const SLOTS: usize = 16;
 /// The most slots one process holds bytes in at once, so no one process can
-/// take every slot from the rest (as the socket table's PER_PID_MAX).
+/// take every slot from the rest (as the socket table PER_PID_MAX).
 pub const PER_PID_MAX: usize = SLOTS / 2;
 
 pub struct Slot {

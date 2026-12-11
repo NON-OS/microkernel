@@ -29,7 +29,7 @@ pub const FINAL_NODE_META_INFO_LENGTH: usize =
 pub const ENCRYPTED_ROUTING_INFO_SIZE: usize =
     (NODE_META_INFO_SIZE + HEADER_INTEGRITY_MAC_SIZE) * MAX_PATH_LENGTH;
 
-/// A hop's worth of routing info is stripped at each mix, so the keystream
+/// A hop worth of routing info is stripped at each mix, so the keystream
 /// covers one more slot than the path length to refill the tail.
 pub const STREAM_CIPHER_OUTPUT_LENGTH: usize =
     (NODE_META_INFO_SIZE + HEADER_INTEGRITY_MAC_SIZE) * (MAX_PATH_LENGTH + 1);

@@ -19,7 +19,7 @@
 //! own quiet and total bounds still hold inside it. Pure.
 
 /// The handshake's whole span, as nonos_tls::HANDSHAKE_MS sets it (A9e);
-/// that name replaces this one once it is on this branch.
+/// that name replaces this one once nonos_tls exports it.
 pub const HANDSHAKE_MS: u64 = 30_000;
 
 /// The end for a handshake whose hello goes at `now_ms`.

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What SERVE_ONE keeps once the kernel serves the box's listener: the
-//! field, the wire's server, who owns the capsule's endpoint, and where a
+//! What SERVE_ONE keeps once the kernel serves the listener of the box: the
+//! field, the wire server, who owns the endpoint of the capsule, and where a
 //! frame is taken in. Only the serve loop reaches it, as with the table.
 
 use alloc::vec;
@@ -34,7 +34,7 @@ use crate::linux::net::sock::Addr;
 pub(super) struct Served {
     pub(super) field: ServeOne,
     pub(super) server: Server,
-    /// The pid last seen owning the capsule's endpoint (owner.rs).
+    /// The pid last seen owning the endpoint of the capsule (owner.rs).
     pub(super) owner: u32,
     /// When the opener was last looked for, in mk_uptime_ms milliseconds.
     pub(super) looked: u64,
@@ -52,13 +52,13 @@ unsafe impl Sync for One {}
 
 pub(super) static SERVED: One = One(RefCell::new(None));
 
-/// Whether a listener is served, so SERVE_ONE's pump reads the inbox. Held
+/// Whether a listener is served, so the pump of SERVE_ONE reads the inbox. Held
 /// borrowed only while that pump runs, which is serving too.
 pub fn serving() -> bool {
     SERVED.0.try_borrow().map_or(true, |s| s.is_some())
 }
 
-/// The guest's first listen at `at`: the kernel registers
+/// The first listen of the guest at `at`: the kernel registers
 /// linux.serve.<capsule> for this process, held to the capsule and paired
 /// with the listing the family started for. A later listen finds it served.
 pub(super) fn listen(field: ServeOne, at: Addr) -> Result<(), u64> {
@@ -75,7 +75,7 @@ pub(super) fn listen(field: ServeOne, at: Addr) -> Result<(), u64> {
     }
 }
 
-/// The guest's answer for MkServeOne's `rc`, said where the person reads it
+/// The answer of the guest for MkServeOne `rc`, said where the person reads it
 /// when the kernel refused the listener itself (refusal.rs).
 fn refused(rc: i64, capsule: &str) -> u64 {
     match super::refusal::of(rc) {

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The broker's user windows, which the generic memory calls must not touch.
+ * The user windows of the broker, which the generic memory calls must not touch.
  * The real constants and check are included by path.
  */
 

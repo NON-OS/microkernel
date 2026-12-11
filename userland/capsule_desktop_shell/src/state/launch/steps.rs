@@ -24,7 +24,7 @@ use crate::state::Uptime;
 const NO_OUTCOME: i32 = -2;
 
 impl Launch {
-    /// The next step, given the app's pid if it has appeared.
+    /// The next step, given the pid of the app if it has appeared.
     pub fn step(&self, now: Uptime, found: Option<u32>) -> Step {
         if let Some(pid) = found {
             return Step::Started(pid);

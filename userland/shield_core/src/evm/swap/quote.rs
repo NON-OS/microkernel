@@ -1,7 +1,7 @@
-//! What a route pays out, hop by hop, with NOX's own rules where NOX moves.
+//! What a route pays out, hop by hop, with the rules of NOX where NOX moves.
 //! Selling NOX, the sell fee comes off what reaches the pair, and past the
 //! threshold the token first sells a chunk of its fees into the same pair, per
-//! `NOXTokenV3_1._update`, which moves the price before the seller's tokens land.
+//! `NOXTokenV3_1._update`, which moves the price before the tokens land of the seller.
 //! Buying NOX, the buy fee comes off what the pair sends. An exempt account pays neither.
 
 use super::math::{amount_out, mul_div};
@@ -20,14 +20,14 @@ pub struct NoxState {
     pub fee_sale: Option<(u128, u128, u128)>,
 }
 
-/// A route's outcome: what arrives, and the token fee taken on the way.
+/// The outcome of a route: what arrives, and the token fee taken on the way.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Quote {
     pub out: u128,
     pub token_fee: u128,
 }
 
-/// Walk `hops` with `input`, each hop's reserves given in and out.
+/// Walk `hops` with `input`, the reserves of each hop given in and out.
 pub fn quote(
     hops: &[Hop],
     reserves: &[(u128, u128)],

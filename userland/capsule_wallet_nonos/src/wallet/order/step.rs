@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * A purchase's steps after consent: ORDER_OFFER in the meter (started
+ * A purchase steps after consent: ORDER_OFFER in the meter (started
  * by Buy, screen/purchase), then ORDER_NEW on the offer it checked, each a
  * job asked on every tick, then the deposit address to fund. The window
  * never waits on the network. ORDER_NEW carries a refundSalt drawn here;
@@ -62,7 +62,7 @@ pub fn poll(state: &mut State) -> bool {
     true
 }
 
-/// A refundSalt from the kernel's CSPRNG, which the wallet draws its other
+/// A refundSalt from the CSPRNG of the kernel, which the wallet draws its other
 /// randomness from; None on a short or all-zero draw.
 fn salt() -> Option<[u8; 32]> {
     let mut s = [0u8; 32];

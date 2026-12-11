@@ -16,8 +16,8 @@
 
 //! Trees of the store that belong to one capsule, as a rule on stored paths.
 //!
-//! The wallet's sealed account and recovery words, the lock screen's
-//! verifier, the git credentials the shell keeps and the shield's live store
+//! The wallet sealed account and recovery words, the lock screen
+//! verifier, the git credentials the shell keeps and the shield live store
 //! were served to any FileSystem holder. Sealing keeps them secret from a
 //! capsule that reads them, but not whole against one that writes: a capsule
 //! could plant a record of its choosing where the owner would load it (H-22).
@@ -28,8 +28,8 @@
 
 use super::guarded::guarded;
 
-/// A service name and the port the owner's manifest declares for it. Both
-/// must match the registry's entry, so a name can never be met by a process
+/// A service name and the port the manifest of the owner declares for it. Both
+/// must match the entry of the registry, so a name can never be met by a process
 /// holding it on some other port.
 pub struct Owner {
     pub name: &'static [u8],
@@ -51,7 +51,7 @@ const WALLET: &[Owner] = &[
 const SHELL: &[Owner] = &[Owner { name: b"desktop_shell", port: 4410 }];
 const SHIELD: &[Owner] = &[Owner { name: b"nonos.shield", port: 5012 }];
 const POLICY: &[Owner] = &[Owner { name: b"policy", port: 4108 }];
-/// Setup's answers and its done marker: the wizard writes them, the policy
+/// Setup answers and its done marker: the wizard writes them, the policy
 /// service reads them back at every boot, and the install app looks for
 /// them to carry them to the installed disk.
 const SETUP: &[Owner] = &[
@@ -60,7 +60,7 @@ const SETUP: &[Owner] = &[
     Owner { name: b"app.install", port: 4932 },
 ];
 /// The nsh records: nsh.attest seals the host keys there, writes the
-/// enrolment request and reads the operator's records back for every
+/// enrolment request and reads the operator records back for every
 /// connection. The operator moves them on and off the machine with the Files
 /// app or the Terminal (docs/nsh/nsh-server-runbook.md, sections 4 and 5),
 /// so those two reach the tree as well, each in every window.
@@ -85,7 +85,7 @@ const WIFI: &[Owner] = &[
     Owner { name: b"app.setup_wizard", port: 4794 },
 ];
 
-/// Every owned tree. The wallet's files are listed one by one
+/// Every owned tree. The files of the wallet are listed one by one
 /// (capsule_wallet_nonos/src/wallet/vault/path.rs and publish/files.rs),
 /// because `/data/wallet.` is not a component and a prefix on it would
 /// sweep in names the wallet never made.
@@ -100,8 +100,8 @@ pub const OWNED: [Tree; 13] = [
     Tree { path: "/nonos/lock", owners: SHELL },
     // Where the shell keeps the git credentials' sealed records.
     Tree { path: "/data/shell/git-cred", owners: SHELL },
-    // The shield's live store, /run/shield/<address> (capsule_shield/src/ops/folder.rs).
-    // In RAM and empty each boot, so making the directory is the owner's too,
+    // The live store of the shield, /run/shield/<address> (capsule_shield/src/ops/folder.rs).
+    // In RAM and empty each boot, so making the directory is the owner too,
     // or another capsule could make it first and fill it.
     Tree { path: "/run/shield", owners: SHIELD },
     // What Settings changed, kept across boots (policy_proto settings_record.rs):
@@ -110,7 +110,7 @@ pub const OWNED: [Tree; 13] = [
     // choice: the clearnet in place of the chosen route, a screen that never
     // locks.
     Tree { path: "/nonos/settings", owners: POLICY },
-    // Setup's answers and done marker (policy_proto setup_record/layout.rs),
+    // Setup answers and done marker (policy_proto setup_record/layout.rs),
     // restored at boot under the settings above.
     Tree { path: "/nonos/setup", owners: SETUP },
     // The nsh records (capsule_nsh_attest/src/store.rs). roles.anchor is the
@@ -119,7 +119,7 @@ pub const OWNED: [Tree; 13] = [
     // role.
     Tree { path: "/nonos/nsh", owners: NSH },
     // The saved Wi-Fi networks and their passphrases (nonos_wifi_client
-    // saved/file.rs). They are sealed under the machine key's
+    // saved/file.rs). They are sealed under the machine key
     // "wifi/saved-networks" label, which the kernel gives any Crypto holder,
     // so the file itself is what keeps them from every other capsule.
     Tree { path: "/nonos/wifi", owners: WIFI },

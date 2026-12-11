@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! NCMP 0x000B OUTPUT_LAYOUT (unit 10): the shell's choice for several
+//! NCMP 0x000B OUTPUT_LAYOUT (unit 10): the choice of the shell for several
 //! outputs. Body: mode u32, 0 mirror (every output shows the one canvas,
 //! fitted) or 1 extend (one canvas across every output side by side). Only
 //! desktop_shell may choose (E_PERM otherwise, looked up per request). The
 //! choice is kept; with one output it waits for another, and the canvas is
-//! laid out again at once otherwise. The answer's u32 says what is shown
+//! laid out again at once otherwise. The u32 of the answer says what is shown
 //! now: 0 mirrored or one output, 1 extended.
 
 use nonos_libc::mk_service_lookup;

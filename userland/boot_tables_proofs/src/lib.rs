@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Host proofs for the aarch64 boot page tables, built by the kernel's own
-//! code and walked back with the kernel's own walker.
+//! Host proofs for the aarch64 boot page tables, built by the kernel
+//! code and walked back with the walker of the kernel.
 
 pub mod arch;
 pub mod memory;

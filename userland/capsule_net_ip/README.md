@@ -54,7 +54,7 @@ requests carry the 20-byte header shared by the stack capsules, magic
 | `OP_ROUTE_ADD` | 6 | `net.admin` | add a route |
 | `OP_ROUTE_CLEAR` | 7 | `net.admin` | empty the table |
 
-`src/server/authz.rs` compares the sender's pid with the pid the registry bound
+`src/server/authz.rs` compares the pid of the sender with the pid the registry bound
 to the named service. no capsule registers `net.admin`, so `OP_ROUTE_ADD` and
 `OP_ROUTE_CLEAR` answer `E_PERM` to everyone.
 

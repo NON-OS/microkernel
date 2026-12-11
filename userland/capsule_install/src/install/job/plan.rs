@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The plan for the lit row: what is carried over, then an install's plan
-//! against the disk's size or an update's over the layout the disk has
+//! The plan for the lit row: what is carried over, then an install plan
+//! against the disk size or an update over the layout the disk has
 //! (`plan_keep.rs`). Nothing touches the disk but reads. A disk that cannot
 //! take NONOS is said so here, with the size it would need or the block
 //! size it has.
@@ -39,7 +39,7 @@ pub(super) fn plan_for(state: &State) -> Result<Prepared, String> {
         return Err(why);
     }
     /*
-     * Until the vfs has loaded this boot's store, the programs it holds are
+     * Until the vfs has loaded the store of this boot, the programs it holds are
      * not all there to carry.
      */
     if vfs::store_settled() != Ok(true) {

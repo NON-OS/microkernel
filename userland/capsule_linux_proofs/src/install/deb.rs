@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Debian's pure parts, included from the capsule.
+//! The pure parts of Debian, included from the capsule.
 
 #[path = "../../../capsule_linux/src/linux/install/deb/ar.rs"]
 pub mod ar;

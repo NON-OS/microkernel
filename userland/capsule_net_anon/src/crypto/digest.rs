@@ -21,7 +21,7 @@ use nonos_libc::crypto_hash;
 
 use super::CryptoError;
 
-/// The pool's algorithm selector for SHA-256.
+/// The algorithm selector of the pool for SHA-256.
 const ALGO_SHA256: u64 = 1;
 
 pub fn sha256(data: &[u8]) -> Result<[u8; 32], CryptoError> {
@@ -34,8 +34,8 @@ pub fn sha256(data: &[u8]) -> Result<[u8; 32], CryptoError> {
     }
 }
 
-/// Verify an Ed25519 signature. Used on the relay's link certificates and on
-/// the identity certificate that binds them to the relay's long term key.
+/// Verify an Ed25519 signature. Used on the link certificates of the relay and on
+/// the identity certificate that binds them to the long term key of the relay.
 /// The kernel no longer answers an Ed25519 syscall; the check runs here, as
 /// it does in net.nym.
 pub fn ed25519_verify(public: &[u8; 32], message: &[u8], signature: &[u8; 64]) -> bool {

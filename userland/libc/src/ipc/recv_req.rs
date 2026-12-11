@@ -25,7 +25,7 @@ pub struct IpcReqMeta {
     pub version: u16,
     /// 0.
     pub reserved: u16,
-    /// The caller's pid, 0 for a kernel sender.
+    /// The pid of the caller, 0 for a kernel sender.
     pub sender: u32,
     /// When the kernel queued the request, in `mk_uptime_ms` milliseconds.
     pub enqueued_ms: u64,
@@ -42,7 +42,7 @@ const _: () = assert!(core::mem::size_of::<IpcReqMeta>() == 24);
 // Dequeue one request, as `mk_ipc_recv_from_at`, and write its meta to
 // `meta`. A server that takes several requests before it answers them
 // answers each with `mk_ipc_reply_to(meta.request, ...)`, which reaches
-// that request's caller and no other.
+// that request caller and no other.
 #[no_mangle]
 pub extern "C" fn mk_ipc_recv_req(
     endpoint: u64,

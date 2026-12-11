@@ -19,7 +19,7 @@ failed phase:
 9. Enable the AUX port, set the controller config byte, reset mouse defaults,
    and enable mouse reporting.
 10. Start the IPC service loop, whose first pass sets the lock LEDs to the
-    driver's state (Num Lock on, Caps and Scroll Lock off) whatever firmware
+    the state of the driver (Num Lock on, Caps and Scroll Lock off) whatever firmware
     left lit.
 
 PIO or IRQ setup failure rolls back broker grants that were already acquired.

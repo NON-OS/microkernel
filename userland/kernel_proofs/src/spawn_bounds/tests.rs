@@ -59,7 +59,7 @@ fn threads_and_other_parents_children_do_not_count() {
 fn a_child_whose_parent_ends_first_leaves_no_count_behind() {
     // Parent 7 with a full allowance ends; its children are taken by init
     // (pid 1). Nothing is held for 7: a new process reusing pid 7 starts at
-    // nothing, and the orphans count against init's allowance as they stand.
+    // nothing, and the orphans count against the allowance of the init as they stand.
     let mut all: Vec<Seen> = (100..164).map(|p| child(p, 7)).collect();
     assert!(refused(live_children(all.clone(), 7), 1));
     for c in &mut all {
@@ -75,7 +75,7 @@ fn a_child_whose_parent_ends_first_leaves_no_count_behind() {
 }
 
 fn chain(len: u32) -> BTreeMap<u32, u32> {
-    // pid n's parent is n - 1, down to pid 1, whose parent is 0 (the root).
+    // the parent of pid n is n - 1, down to pid 1, whose parent is 0 (the root).
     (1..=len).map(|p| (p, p - 1)).collect()
 }
 

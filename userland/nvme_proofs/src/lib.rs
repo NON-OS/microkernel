@@ -15,7 +15,7 @@ pub mod recover;
 pub mod server;
 pub mod setup;
 
-// The driver's clock, DMA, registers, console and handles over the libc
+// The driver clock, DMA, registers, console and handles over the libc
 // shim, and the controller the tests play on host memory.
 #[cfg(test)]
 mod fake;
@@ -66,8 +66,8 @@ pub mod choice;
 #[path = "../../capsule_driver_nvme/src/discover/rank.rs"]
 pub mod rank;
 
-// The kernel client's map from 512-byte sectors onto the namespace's LBAs.
-// Its items are pub(crate) for the kernel's sake; the tests use them all.
+// The map of the kernel client from 512-byte sectors onto the LBAs of the namespace.
+// Its items are pub(crate) for the sake of the kernel; the tests use them all.
 #[path = "../../../src/hardware/nvme_capsule/client/lba_map.rs"]
 #[allow(dead_code)]
 pub mod lba_map;

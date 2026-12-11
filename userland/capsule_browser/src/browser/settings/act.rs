@@ -20,7 +20,7 @@ use crate::browser::shell::{store, Shell};
 use crate::browser::tabs::Tabs;
 use crate::browser::ui::settings_geom::Control;
 
-/// Does what `ctl` stands for. Appearance and the reader's defaults are
+/// Does what `ctl` stands for. Appearance and the defaults of the reader are
 /// saved with the bookmarks at once; a new appearance repaints every tab
 /// as the event returns (`Browser::retheme`).
 pub(super) fn act(tabs: &mut Tabs, shell: &mut Shell, ctl: Control) {

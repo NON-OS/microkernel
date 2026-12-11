@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a script's `getComputedStyle` answers: the cascade's own result
+//! What a script `getComputedStyle` answers: the result of the cascade
 //! for each node, kept from the last layout as `rects` are.
 //!
 //! It answered an empty string for every property, so code that asks
 //! whether a menu is shown (`display`), how tall a panel is, or what colour
 //! a theme set took the wrong branch on every page. The common properties
 //! now come from the cascade the page is drawn with and the boxes it was
-//! laid out in. A property not kept here answers what the element's own
+//! laid out in. A property not kept here answers what the element
 //! style attribute gives, else empty (qjs_bridge::computed).
 
 use alloc::format;
@@ -57,7 +57,7 @@ pub enum Pos {
     Sticky,
 }
 
-/// One node's cascade result, the part a script can ask for.
+/// The cascade result of one node, the part a script can ask for.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Facts {
     pub display: Display,
@@ -74,7 +74,7 @@ pub struct Facts {
     /// 0 to 255.
     pub opacity: u8,
     /// Top, right, bottom, left: margins in pixels, plus the per-mille of
-    /// the containing block's width a percentage adds.
+    /// the containing block width a percentage adds.
     pub margin: [i32; 4],
     pub margin_pml: [i32; 4],
     /// margin-left and margin-right were auto.
@@ -159,7 +159,7 @@ impl Dom {
         })
     }
 
-    /* Hidden by its own visibility or an ancestor's, as visibility is
+    /* Hidden by its own visibility or those of an ancestor, as visibility is
      * inherited (and as the page is drawn: a hidden box hides its whole
      * subtree here). */
     fn hidden_here(&self, node: usize) -> bool {
@@ -198,7 +198,7 @@ impl Dom {
     }
 
     /* Margin side `i` (top, right, bottom, left) as used: its pixels plus
-     * its percentage of the parent's content width, and for an auto left
+     * its percentage of the content width of the parent, and for an auto left
      * or right margin the room the layout left on that side. */
     fn used_margin(&self, node: usize, i: usize) -> i64 {
         let f = &self.facts[node];
@@ -254,7 +254,7 @@ fn rgb(argb: u32) -> String {
     }
 }
 
-/* A share kept in 255ths (opacity, a colour's alpha), to the two decimals
+/* A share kept in 255ths (opacity, a colour alpha), to the two decimals
  * that tell 255ths apart as an author wrote them: 0.5, not 0.498. */
 fn share(v: u8) -> String {
     let s = format!("{:.2}", v as f32 / 255.0);

@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Proofs that a reply block's key is kept until its reply arrives however
+//! Proofs that the key of a reply block is kept until its reply arrives however
 //! many blocks were handed out after it, and opens one reply only; and that
 //! the budget of blocks the far end holds is replenished ahead of need, so a
 //! 100 KB answer and a long download both keep flowing instead of stopping
-//! at the far end's reserve for a round trip each time.
+//! at the reserve of the far end for a round trip each time.
 
 use crate::surb::budget::{
     Budget, ANSWER_MAX, ANSWER_MIN, HIGH_WATER, LOW_WATER, PER_REQUEST, RESERVE, SPACING_MS, TOP_UP,
@@ -212,7 +212,7 @@ enum Up {
     Ask(u32),
 }
 
-/// A requester answering `packets` packets after the client's `requests`
+/// A requester answering `packets` packets after the client `requests`
 /// requests reach it, spending one block a packet, keeping `RESERVE` back
 /// and asking for what its queue needs (ten to a hundred) once down to it.
 fn run(policy: &mut impl Policy, requests: u32, packets: u32) -> Outcome {
@@ -274,7 +274,7 @@ fn run(policy: &mut impl Policy, requests: u32, packets: u32) -> Outcome {
 }
 
 /// The time the answer takes with blocks never in short supply: the
-/// requests' crossing, the packets at the far end's pace, the last one's
+/// requests' crossing, the packets at the pace of the far end, the last its
 /// crossing back.
 fn unhindered(packets: u32) -> i64 {
     2 * LEG_MS + packets as i64 * PACE_MS

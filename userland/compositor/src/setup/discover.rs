@@ -21,7 +21,7 @@ use nonos_libc::mk_service_lookup;
 
 use crate::say::say;
 
-// The display drivers, best first, from the kernel's own table: the names
+// The display drivers, best first, from the table of the kernel: the names
 // the compositor tries are the names the kernel holds to it.
 #[path = "../../../../src/services/registry/display_hints.rs"]
 pub mod display_hints;
@@ -56,7 +56,7 @@ pub fn lookup_at(index: usize) -> Option<GfxEndpoint> {
     displays::DISPLAYS.get(index).and_then(|name| lookup(name))
 }
 
-// Resolves a driver's port through the kernel service registry. mk_ipc_call
+// Resolves the port of a driver through the kernel service registry. mk_ipc_call
 // routes by port; the kernel verifies the owning pid is alive before
 // delivery, so the compositor does not need to hold it. The pid tells a
 // restarted driver from the one the compositor attached.

@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! nsh.attest. It holds AttestRead, Crypto and FileSystem, and not
-//! Network, and answers nsh.front alone: the kernel's attestation document
-//! for each handshake's challenge and the registry's entries; the host's
+//! Network, and answers nsh.front alone: the kernel attestation document
+//! for each handshake challenge and the entries of the registry; the host
 //! hybrid public keys and its signatures, made with keys this machine made
-//! at its first boot and sealed to its TPM; and the machine's own records
+//! at its first boot and sealed to its TPM; and the records of the machine
 //! for each connection. No host secret leaves this capsule.
 
 #![no_std]
@@ -49,7 +49,7 @@ pub(crate) fn say(e: said::Event, key_id: Option<&[u8; 32]>) {
 }
 
 /// # Safety
-/// The kernel enters here once, on the capsule's own fresh stack.
+/// The kernel enters here once, on the fresh stack of the capsule.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
     if heap_init().is_err() {

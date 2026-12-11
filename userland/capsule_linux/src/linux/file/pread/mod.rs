@@ -17,7 +17,7 @@
 /*
  * The positional forms: pread64, pwrite64, preadv, pwritev, preadv2 and
  * pwritev2. Each reads or writes at the offset it is given and leaves the
- * descriptor's own offset where it was; a pipe, a socket or a console has
+ * the offset of the descriptor where it was; a pipe, a socket or a console has
  * no offset, which Linux calls ESPIPE.
  */
 

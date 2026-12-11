@@ -18,7 +18,7 @@ use super::budget::grow;
 use super::types::{Store, StoreError, StoreResult, MAX_FILE_BYTES};
 
 impl Store {
-    // Set a file's length: shrink drops the tail, grow zero-fills. Directories
+    // Set the length of a file: shrink drops the tail, grow zero-fills. Directories
     // and oversized requests are rejected. Refreshes the modified time.
     pub fn truncate(&mut self, path: &str, size: u64) -> StoreResult<()> {
         let idx = self.find(path).ok_or(StoreError::NotFound)?;

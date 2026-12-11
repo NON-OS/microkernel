@@ -21,7 +21,7 @@ use crate::server::handlers::escape_chord as escape;
 use crate::server::handlers::switch_key;
 use crate::state::Context;
 
-/// Answer a chord's press; whether the key was one.
+/// Answer the press of a chord; whether the key was one.
 pub(super) fn chord(ctx: &mut Context, kind: u16, code: u32, flags: u16) -> bool {
     if escape::is_reserved_chord(kind, code, flags) {
         escape::bring_process_manager(ctx);

@@ -16,7 +16,7 @@
 
 //! What became of the chosen wallpaper, on the serial line: which step kept
 //! it off the desktop, and that it is on. The subscriber tries again every
-//! few seconds, so each wallpaper's failing step is said once until it is
+//! few seconds, so the failing step of each wallpaper is said once until it is
 //! shown; a fetch that stops says how far it came, so the log tells a store
 //! read that never came back (byte 0) from a call lost along the way. That
 //! it is shown is said every time, since nothing else on the line says the

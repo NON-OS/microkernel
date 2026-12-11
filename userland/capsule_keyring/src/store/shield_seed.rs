@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! An HD wallet's recovery words, kept for its shield.
+//! The recovery words of an HD wallet, kept for its shield.
 //!
 //! The shield runs the NOX Shield wallet core the phone apps run, which opens
 //! its account from the words themselves, so the same words open the same
@@ -25,7 +25,7 @@ use super::types::{KeyType, Store, StoreError};
 
 /// The most words a phrase has.
 pub const MAX_WORDS: usize = 24;
-/// The eth key's id (4, little endian), the word count (1), the indices (2 each).
+/// The eth key id (4, little endian), the word count (1), the indices (2 each).
 const DATA_LEN: usize = 4 + 1 + 2 * MAX_WORDS;
 
 /// A phrase as indices into the BIP-39 list.
@@ -85,7 +85,7 @@ impl Store {
     /// The words of the wallet `eth_id`, for its owner only. NotFound for a
     /// wallet that has none: one imported from a private key.
     pub fn shield_words(&mut self, eth_id: u32, caller_pid: u32) -> Result<Words, StoreError> {
-        // The account key must exist, be the caller's and be usable now.
+        // The account key must exist, be the caller and be usable now.
         let mut key = self.eth_secret(eth_id, caller_pid)?;
         super::wipe::secure_wipe(&mut key);
         let id = self.find_shield(eth_id, caller_pid).ok_or(StoreError::NotFound)?;

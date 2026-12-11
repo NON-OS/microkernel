@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The capsule's Press, the things on a screen that can be pressed.
+//! The Press of the capsule, the things on a screen that can be pressed.
 
 #[path = "../../../../capsule_wallet_nonos/src/wallet/screen/hits_press.rs"]
 mod press;

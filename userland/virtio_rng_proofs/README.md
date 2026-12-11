@@ -19,7 +19,7 @@ a reset and refuses every other register.
   legacy QUEUE_NUM taken as offered when the ring region holds it and
   refused, never cut, when it does not, and (at build) the largest such ring
   ending where the legacy layout puts the used ring (`queue_tests`);
-- the request ring: descriptor 0 at each request's own position, each
+- the request ring: descriptor 0 at the position of each request, each
   completion read from its own element, wrapping (`ring_tests`); lengths held
   to the buffer and the caller, and the buffer emptied once handed on
   (`take_tests`); an element naming another descriptor, an index that moves
@@ -34,14 +34,14 @@ a reset and refuses every other register.
   past it only once the status reads back zero, and refusing a device that
   never does (`legacy_reset_tests`); bus mastering, for a device a dead
   predecessor left live on its own ring, only once it is reset and on this
-  driver's ring, and never on a refusal (`master_legacy_tests`,
+  driver ring, and never on a refusal (`master_legacy_tests`,
   `master_modern_tests`); and, in the shipping text,
   reset before the claim is released, no DMA unmapped by the driver, a
   stalled queue reset and brought up again (`teardown_tests`), bus mastering
   only after the reset and only in the queue step, and the modern transport
   whenever it is presented (`order_tests`).
 
-The modern transport's own steps are proved in
+The steps of the modern transport are proved in
 `userland/virtio_transport_proofs`.
 
 ## What it does not prove
@@ -54,5 +54,5 @@ Entropy quality, the broker calls, and the serving loop as it runs.
 cd userland/virtio_rng_proofs && cargo test --release
 ```
 
-See [drivers](../../docs/handbook/drivers.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [drivers](../../docs/drivers/README.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

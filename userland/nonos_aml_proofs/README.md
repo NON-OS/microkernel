@@ -23,22 +23,22 @@ so no table enters the tree as an opaque blob.
 | `redefine_tests`, `alias_note_tests` | the first definition stands, containers keep both bodies, predefined objects cannot be replaced, missing targets are noted |
 | `field_unit_tests` | field units laid out from Field, IndexField and BankField lists; a layout past 2^32 bits stops |
 | `load_exec_tests` | a load-time If loads the branch it chooses; other statements run as the table loads |
-| `load_arity_tests` | calls counted from earlier tables, by the search rules, and from a method's own scope |
+| `load_arity_tests` | calls counted from earlier tables, by the search rules, and from the scope of a method |
 | `arith_tests`, `unary_tests`, `logic_tests` | every integer and logical operator against its definition, at 64 and 32 bits |
 | `convert_tests`, `text_tests` | implicit and explicit conversions; Concatenate, ConcatenateResTemplate, Mid, SizeOf |
 | `store_tests`, `ref_tests`, `debug_tests` | Store and CopyObject rules; RefOf, DerefOf, CondRefOf, Index, ObjectType |
 | `control_tests`, `call_tests` | control flow, arguments and locals, calls, method-made objects removed, serialized recursion |
 | `budget_tests`, `budget_limit_tests` | a loop runs exactly to its step budget; recursion, allocation and waiting stopped |
-| `sync_tests`, `event_tests`, `host_tests` | mutex nesting and sync order; events; Notify's queue; Fatal, Timer, Sleep, Stall |
+| `sync_tests`, `event_tests`, `host_tests` | mutex nesting and sync order; events; Notify queue; Fatal, Timer, Sleep, Stall |
 | `osi_tests`, `osi_ladder_tests` | every published Windows string answered, nothing else, capping at a release, the firmware ladder |
 | `predefined_tests` | \_OS, \_OSI, \_REV; load-time code run by the interpreter |
 | `generated_tests` | 3000 random expressions against a model of the operators, at both widths |
 | `region_math_tests` | access widths, the units a field touches, UpdateRule merges, bit strings, Global Lock steps |
 | `field_io_tests`, `field_rule_tests` | fields through a modelled region; byte and AnyAcc widths; buffers; bounds; handlers; UpdateRule; IndexField; BankField |
-| `pci_reg_tests` | a PCI_Config region's segment, bus and _ADR path; _REG on connect, a faulting _REG reported |
+| `pci_reg_tests` | a PCI_Config region segment, bus and _ADR path; _REG on connect, a faulting _REG reported |
 | `buffer_field_tests` | _OSC-style buffer fields on an argument, CreateField, bounds, load-time buffer fields |
 | `lock_tests` | the Global Lock around a Lock field and \_GL, waiting for firmware, GBL_RLS, release on fault |
-| `transaction_tests` | an SMBus write's response, GPIO pins through a Connection, DataTableRegion |
+| `transaction_tests` | the response of an SMBus write, GPIO pins through a Connection, DataTableRegion |
 | `load_op_tests`, `load_table_tests` | Load from a buffer and a region, LoadTable with its parameter, Unload, a method region from its argument |
 | `field_mutation_tests` | thousands of mutated field programs with every space connected: a value or a fault, the Global Lock given back |
 | `exec_mutation_tests` | thousands of mutated method tables loaded and every method run: a value or a fault, never a panic |

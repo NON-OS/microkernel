@@ -67,7 +67,7 @@ pub fn is_allowed_as_shell(caps: &CapabilityToken, number: SyscallNumber) -> boo
 }
 
 /// The allowlist a process holds for `caps`, as install derives it: the token
-/// signed with this crate's key, its MAC checked, then the tables asked
+/// signed with the key of this crate, its MAC checked, then the tables asked
 /// (`allowlist::for_token`, crate-private there). For the fuzz target.
 #[cfg(any(test, feature = "fuzz"))]
 pub fn allowlist_for(caps: &CapabilityToken) -> allowlist::Allowlist {

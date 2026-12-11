@@ -31,13 +31,13 @@ use crate::term::scrollback::Scrollback;
 
 struct Kept(UnsafeCell<Watch<bool>>);
 
-// Safety: reached only from the event loop's thread, by asked and tick,
+// Safety: reached only from the thread of the event loop, by asked and tick,
 // neither of which holds a reference past its return.
 unsafe impl Sync for Kept {}
 
 static WATCH: Kept = Kept(UnsafeCell::new(Watch::new()));
 
-/// The system's answer `rc` to asking for `id`, followed when it queued it.
+/// The answer of the system `rc` to asking for `id`, followed when it queued it.
 /// `removing` is true for an uninstall.
 pub(super) fn asked(id: &[u8], removing: bool, rc: i64) -> i64 {
     if rc == 0 {

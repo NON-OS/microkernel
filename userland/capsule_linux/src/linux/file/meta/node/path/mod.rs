@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The metadata for a path, from the store, the family's copies and
+ * The metadata for a path, from the store, the copies of the family and
  * the trees the personality makes.
  */
 

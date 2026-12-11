@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Step 1, the version: only 5 is read. Versions 3 and 4, the kernel's
+//! Step 1, the version: only 5 is read. Versions 3 and 4, the kernel
 //! today, are refused even when everything else about them is genuine,
 //! because they quote too little.
 

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The driver's descriptor walks, loaded from its own files: the
-//! configuration descriptor, the report descriptor and a gamepad's layout.
+//! The descriptor walks of the driver, loaded from its own files: the
+//! configuration descriptor, the report descriptor and the layout of a gamepad.
 
 #[path = "../../../capsule_driver_usb_hid/src/descriptors/application.rs"]
 pub mod application;

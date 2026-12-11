@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The launch list's generation moves when, and only when, its entries do,
+//! The generation of the launch list moves when, and only when, its entries do,
 //! and both requests reach their handlers.
 
 use super::launch_list::LaunchList;
@@ -56,7 +56,7 @@ const ENTRIES: &str =
 
 #[test]
 fn an_installed_name_the_wire_refuses_is_left_out_not_the_list() {
-    // launch_proto's refused_push proves a refused push writes nothing.
+    // launch_proto refused_push proves a refused push writes nothing.
     let installed = ENTRIES.split("installed_apps.iter()").nth(1).expect("installed");
     assert!(installed.contains("Ok(()) | Err(WireError::Label) => {}"));
     assert!(installed.contains("Err(_) => break,"));

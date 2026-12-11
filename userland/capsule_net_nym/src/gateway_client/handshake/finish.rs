@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The handshake's second half: the gateway's material verified under the
-//! derived key, ours sealed and sent, and the gateway's answer read.
+//! The second half of the handshake: the material of the gateway verified under the
+//! derived key, ours sealed and sent, and the answer read of the gateway.
 
 use super::frame::{decode, encode, HandshakeFrameError, PAYLOAD_TAG};
 use super::seal_material::seal_material;

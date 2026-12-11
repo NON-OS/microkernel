@@ -17,10 +17,10 @@
 //! Records sealed before the root became bound (ledger H-21).
 //!
 //! Every record on a machine today was sealed under the unbound root, with
-//! the old label's bytes as HKDF's salt. The keyring and the shield open one
+//! the old label bytes as the salt of HKDF. The keyring and the shield open one
 //! with the legacy root and seal it again under the bound one, which works
 //! only while the derivation is the one that sealed it: the salt must stay
-//! those bytes, whatever the root's label becomes.
+//! those bytes, whatever the label of the root becomes.
 
 use crate::subkey::SALT;
 use crate::{open, LEGACY_ROOT_LABEL, ROOT_LABEL};

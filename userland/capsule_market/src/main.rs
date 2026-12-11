@@ -50,7 +50,7 @@ use crate::verify::CryptoVerifier as DefaultVerifier;
 #[cfg(feature = "offline-verify")]
 use crate::verify::RejectAll as DefaultVerifier;
 
-/// The capsule's entry point.
+/// The entry point of the capsule.
 ///
 /// # Safety
 ///

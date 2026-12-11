@@ -6,8 +6,8 @@
 //! Serving `driver.mt7921e0`: every request handed to the shared station
 //! (`nonos_wifi_core::softmac::SoftStation`), which answers the Wi-Fi
 //! control family (status, scan, connect, disconnect, link, radio) and
-//! net.core's link protocol, and steps the scan and the session between
-//! requests. The link is served to net.core's owner alone
+//! net.core link protocol, and steps the scan and the session between
+//! requests. The link is served to the owner of the net.core alone
 //! (`nonos_wifi_core::netif::gate`); anyone else gets EPERM. A radio that
 //! did not come up still serves, its link down and its stage answered.
 
@@ -22,10 +22,10 @@ use crate::radio::Mt7921;
 use crate::stage::Stage;
 use env::{net_core_pid, Kernel};
 
-/// The service's own inbox.
+/// The inbox of the service.
 const INBOX: u64 = 0;
 /// How long a pass waits for a request before stepping the station: well
-/// under the scan's dwell, so a sweep moves on whether or not anyone asks.
+/// under the dwell of the scan, so a sweep moves on whether or not anyone asks.
 const IDLE_MS: u64 = 20;
 
 /// The reply to `req` from `sender` into `out`; its length.

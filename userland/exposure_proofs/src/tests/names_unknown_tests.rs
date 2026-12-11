@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Every set bit of a mask is printed once: by the kernel's name when this
+//! Every set bit of a mask is printed once: by the name of the kernel when this
 //! build knows it, else as `unknown bit N`. None is dropped.
 
 use super::model::kernel_bits;

@@ -19,7 +19,7 @@
 //! private block. No other function of those classes is claimed. That one
 //! is SPI is proved again after the claim, by the LPSS capabilities
 //! register; the functions driver.i2c_pci0 lists as I2C are never tried.
-//! The firmware's flash controller is refused by the broker before that,
+//! The flash controller of the firmware is refused by the broker before that,
 //! by where it sits, so it is never claimed here (broker/firmware_flash.rs).
 
 use alloc::vec::Vec;

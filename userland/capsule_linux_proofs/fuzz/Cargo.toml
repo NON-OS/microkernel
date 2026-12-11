@@ -14,8 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# Fuzz targets for the Linux personality's readers of guest and package input,
-# and of the frames SERVE_ONE's capsule sends, mounted by capsule_linux_proofs.
+# Fuzz targets for the Linux personality readers of guest and package input,
+# and of the frames the capsule sends of SERVE_ONE, mounted by capsule_linux_proofs.
 # Run with:
 # cargo +nightly-2026-01-16 fuzz run linux_inputs
 # cargo +nightly-2026-01-16 fuzz run serve_wire

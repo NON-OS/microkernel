@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* /proc/<pid>/statm, and where the program's code and data lie. */
+/* /proc/<pid>/statm, and where the program code and data lie. */
 
 use alloc::vec::Vec;
 
@@ -22,8 +22,8 @@ use super::super::super::view::Proc;
 use super::files::usage;
 
 /*
- * Where the program's own code, or its data, starts and ends: its
- * image's executable or writable regions, not the interpreter's. The
+ * Where the code of the program, or its data, starts and ends: its
+ * image executable or writable regions, not those of the interpreter. The
  * loader puts a program at its own address below the heap, or a
  * position-independent one at EXEC_BASE, and the interpreter higher.
  */

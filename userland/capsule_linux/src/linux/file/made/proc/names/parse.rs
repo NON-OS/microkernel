@@ -37,7 +37,7 @@ pub fn parse<'a>(v: &'a View, rest: &'a [&'a [u8]]) -> Option<At<'a>> {
             if let Some(proc) = v.find(n) {
                 return in_pid(proc, proc.ns, more, true);
             }
-            /* Linux answers a thread's number too, unlisted, as that thread. */
+            /* Linux answers the number of a thread too, unlisted, as that thread. */
             let proc = v.procs.iter().find(|p| p.tids.iter().any(|(ns, _)| *ns == n))?;
             in_pid(proc, n, more, false)
         }

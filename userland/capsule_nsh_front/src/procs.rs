@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The process table for `ps`, from MkProcStat. nsh.front holds neither
-//! AttestRead nor ProcessControl, so the kernel hands it every process's
+//! AttestRead nor ProcessControl, so the kernel hands it every process
 //! pid, parent, state and name with the counters cleared; that is all `ps`
 //! prints.
 
@@ -27,7 +27,7 @@ use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader, PROC_NAME_LEN};
 use nonos_shell::host::Proc;
 
 /// The most rows one `ps` reads; a table longer than this is cut, as the
-/// terminal's is.
+/// terminal is.
 const MAX_ROWS: usize = 512;
 
 pub fn table() -> Option<Vec<Proc>> {

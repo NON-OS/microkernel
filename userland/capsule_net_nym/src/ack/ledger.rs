@@ -211,9 +211,9 @@ impl Ledger {
 
 /// The wait the reference client gives a fragment before resending it.
 ///
-/// The packet's own mixing delay out, the acknowledgement's delay home, half
+/// The mixing delay of the packet out, the delay home of the acknowledgement, half
 /// as much again for the variance, and a fixed allowance for the gateways
-/// either end. The floor is this capsule's own: it reads the link on an idle
+/// either end. The floor is this capsule: it reads the link on an idle
 /// tick, so an acknowledgement can sit unread for most of a second.
 pub fn first_wait_ms(forward_delay_ms: u64, ack_delay_ms: u64) -> i64 {
     const ADDITION_MS: i64 = 1_500;

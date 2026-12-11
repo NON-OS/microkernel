@@ -24,7 +24,7 @@ const ARCH_SET_FS: u64 = 0x1002;
 const ARCH_GET_FS: u64 = 0x1003;
 
 /// The thread pointer belongs to the calling thread, not the process, so the
-/// tid is the one that traps and not the guest's own pid.
+/// tid is the one that traps and not the pid of the guest.
 pub fn arch_prctl(guest: &mut Guest, tid: u32, code: u64, addr: u64) -> u64 {
     match code {
         ARCH_SET_FS => {
@@ -42,8 +42,8 @@ pub fn arch_prctl(guest: &mut Guest, tid: u32, code: u64, addr: u64) -> u64 {
     }
 }
 
-/// Randomness from the kernel's own source, so a guest's keys are as good
-/// as a capsule's.
+/// Randomness from the source of the kernel, so the keys of a guest are as good
+/// as those of a capsule.
 pub fn getrandom(guest: &mut Guest, buf: u64, len: u64, flags: u64) -> u64 {
     if let Err(e) = super::random_flags::random_flags(flags) {
         return errno::fail(e);

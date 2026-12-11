@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/* Each description's offset, shared by the descriptors on it. */
+/* The offset of each description, shared by the descriptors on it. */
 
 use alloc::vec::Vec;
 use core::cell::RefCell;
@@ -33,7 +33,7 @@ unsafe impl Sync for Offsets {}
 
 static OFFSETS: Offsets = Offsets(RefCell::new(Vec::new()));
 
-/* Where the next read or write of a file goes: its description's offset. */
+/* Where the next read or write of a file goes: the offset of its description. */
 pub fn pos(fd: &Fd) -> u64 {
     let Some(d) = of(fd).filter(|_| fd.kind == Kind::File) else {
         return fd.offset;
@@ -41,7 +41,7 @@ pub fn pos(fd: &Fd) -> u64 {
     OFFSETS.0.borrow().iter().find(|(x, _)| *x == d).map_or(fd.offset, |(_, at)| *at)
 }
 
-/* Move the description's offset, and the descriptor's copy of it. */
+/* Move the offset of the description, and the descriptor copy of it. */
 pub fn set_pos(fd: &mut Fd, at: u64) {
     fd.offset = at;
     let Some(d) = of(fd).filter(|_| fd.kind == Kind::File) else {

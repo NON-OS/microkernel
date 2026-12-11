@@ -1,5 +1,5 @@
 /*
- * Tests of the C library's file and socket layers against fake services
+ * Tests of the C library file and socket layers against fake services
  * that lie (fake.h). Each names the finding it covers (a review of fd.c and
  * sock.c, and the vfs_pool LIST trap)
  * and fails on the code before its fix: run.sh proves that by building each
@@ -34,7 +34,7 @@
 #include "fake.h"
 #include "../../overlay/src/nonos/spawn_nonos.h"
 
-/* Into the layer under test, as sys.c's dispatch does. */
+/* Into the layer under test, as the dispatch of sys.c does. */
 long fs(long n, long a, long b, long c, long d)
 {
 	int handled = 0;
@@ -128,7 +128,7 @@ static int l3_pwrite_race(void)
 
 /* L4 and the LIST trap: the listing is every stored path under the prefix,
  * and a lying one adds names that are no single component. Only the
- * directory's own children reach readdir, once each, plus "." and "..". */
+ * the children of directory reach readdir, once each, plus "." and "..". */
 static int l4_listing(void)
 {
 	static const char *names[] = {
@@ -166,11 +166,11 @@ static int l4_listing(void)
 
 /* A file opened on one thread is used, and another opened, from a second
  * thread, under vfs/handles-per-process: each request carries the sending
- * thread's own pid, and the service maps it to the process that owns the
- * handle. A library that sent the opener's pid would be refused from the
- * second thread as one thread posing as another. Under today's per-thread
- * service the second thread's write still fails (the handle is the first
- * thread's); that is the service's rule, not the library's. */
+ * the pid of thread, and the service maps it to the process that owns the
+ * handle. A library that sent the pid of the opener would be refused from the
+ * second thread as one thread posing as another. Under the current per-thread
+ * service the write of the second thread still fails (the handle is the first
+ those of * thread); that is the rule of the service, not those of the library. */
 static long xt_fd;
 
 static void *xt_thread(void *arg)
@@ -300,7 +300,7 @@ static int stream_fin(void)
 static int stream_empty_then_data(void) { return stream_after(0); }
 static int stream_slow_then_data(void) { return stream_after(6); }
 
-/* Two threads change one socket's state at once, one binding it and one
+/* Two threads change the state of one socket at once, one binding it and one
  * connecting it, many times over: every bit each sets must stay set, and
  * under ThreadSanitizer (run.sh) no access may race. */
 static long race_fd;
@@ -385,7 +385,7 @@ static int implicit_directory(void)
 }
 
 /* fcntl F_SETFL and FIONBIO from two threads on one description: neither
- * may lose the other's bit, and under ThreadSanitizer neither may race. */
+ * may lose the bit of the other, and under ThreadSanitizer neither may race. */
 static long fl_fd;
 
 static void *fl_append(void *arg)
@@ -481,12 +481,12 @@ static int seek_position_edge(void)
 	return 0;
 }
 
-/* tcgetattr and tcsetattr on the Terminal: the settings start as Linux's
+/* tcgetattr and tcsetattr on the Terminal: the settings start as Linux
  * cooked defaults and come back as set, and a change of ICANON or ECHO is
  * written to the Terminal as the private mode that makes it (?7727 keys
  * raw, ?7728 no echo), once, and not again for a setting that did not
  * change. Before, TCGETS on the Terminal was ENOSYS, which isatty saying
- * yes made fatal to CPython's test runner. */
+ * yes made fatal to the test runner of CPython. */
 static int termios_terminal(void)
 {
 	struct termios t, back;
@@ -695,7 +695,7 @@ static int pipe_nonblock(void)
 }
 
 /* Two writers of PIPE_BUF-sized blocks and a reader on three threads: every
- * block arrives whole, never interleaved with the other writer's. */
+ * block arrives whole, never interleaved with those of the other writer. */
 static int pt_fds[2];
 
 static void *pt_writer(void *arg)
@@ -731,7 +731,7 @@ static int pipe_threads(void)
 }
 
 /* /dev/null: reads end at once, writes are taken whole, and it stats as
- * Linux's character device 1:3, which the store itself has no entry for. */
+ * Linux character device 1:3, which the store itself has no entry for. */
 static int dev_null(void)
 {
 	char c;
@@ -749,7 +749,7 @@ static int dev_null(void)
 
 /* The other memory devices, as Linux has them: /dev/zero reads zeros and
  * takes writes, /dev/full reads zeros and refuses writes (ENOSPC),
- * /dev/urandom reads the kernel's random bytes; each stats as its own 1:minor.
+ * /dev/urandom reads the random bytes of the kernel; each stats as its own 1:minor.
  * A child can take only /dev/null as a stream: reading zeros needs a relay. */
 static int store_program(const char *base);
 
@@ -917,7 +917,7 @@ static int poll_console(void)
 	return 0;
 }
 
-/* Network descriptors: a connected stream reports POLL's bits; a listener
+/* Network descriptors: a connected stream reports the bits of POLL; a listener
  * is ready when a connection is waiting, and accept then hands out that
  * very one; a datagram socket is ready when a datagram has come, and recv
  * then returns it. */
@@ -980,7 +980,7 @@ static void *rise_later(void *arg)
 }
 
 /* Where net.sockets has WATCH and ARM, a poll that waits on a socket sleeps
- * in its thread's inbox until the doorbell, instead of asking every few
+ * in the inbox of its thread until the doorbell, instead of asking every few
  * milliseconds; it wakes as the socket becomes readable, and its watch is
  * gone once it returns. */
 static int poll_doorbell(void)
@@ -1014,9 +1014,9 @@ static int poll_doorbell(void)
 	return 0;
 }
 
-/* A doorbell that lands while the thread waits on a call's reply is lost
- * (the kernel drops it): one rung during the poll's own WATCH of a second
- * socket must still end the wait, from ARM(0)'s reply. */
+/* A doorbell that lands while the thread waits on the reply of a call is lost
+ * (the kernel drops it): one rung during the poll WATCH of a second
+ * socket must still end the wait, from ARM(0) reply. */
 static int poll_doorbell_lost(void)
 {
 	fake_watch = 1;
@@ -1098,7 +1098,7 @@ static void *poll_one(void *arg)
 
 /* The service rings one thread per socket. Two threads polling one socket
  * at once both wake when it becomes readable: the second does not take the
- * first's watch away. */
+ * the watch of first away. */
 static int poll_doorbell_shared(void)
 {
 	fake_watch = 1;
@@ -1153,7 +1153,7 @@ static int sockopt_recorded(void)
 	return 0;
 }
 
-/* A program's four signed files in the store, for a spawn to read. */
+/* The four signed files of a program in the store, for a spawn to read. */
 static int store_program(const char *base)
 {
 	static const char *const ext[4] = { ".elf", ".nonos_id_cert.bin", ".manifest.bin", ".zk_trailer.bin" };
@@ -1172,7 +1172,7 @@ static int store_program(const char *base)
 
 /* A child with pipes for stdin and stdout, as subprocess makes it: the four
  * files go to the kernel, the start blob carries cwd, environment and
- * arguments, what the parent writes reaches the child's stdin and closing
+ * arguments, what the parent writes reaches the child stdin and closing
  * it ends that input, and reading the other pipe reads what the child
  * wrote, then end of file once the child is gone. */
 static int spawn_pipes(void)
@@ -1218,7 +1218,7 @@ static int spawn_pipes(void)
 }
 
 /* What spawn refuses: without ProcessSpawn it fails EPERM and never makes
- * the call; a file as a child's stream, a process group, a missing
+ * the call; a file as the stream of a child, a process group, a missing
  * program. A bare name with search is looked up under /capsules. */
 static int spawn_refused(void)
 {
@@ -1241,9 +1241,9 @@ static int spawn_refused(void)
 }
 
 /* On a kernel without the stdio routes (the spawn is refused with them and
- * made again without): a child that inherits this process's stdout has its
+ * made again without): a child that inherits the stdout of this process has its
  * output copied there while the parent waits, and one that inherits stdin
- * reads end of input at once, since only the parent's own stdin is fed. */
+ * reads end of input at once, since the stdin of only the parent is fed. */
 static int spawn_inherit(void)
 {
 	pid_t pid;
@@ -1261,7 +1261,7 @@ static int spawn_inherit(void)
 	return 0;
 }
 
-/* With the kernel's stdio routes: a child that inherits this process's
+/* With the stdio routes of the kernel: a child that inherits this process
  * streams shares them (route Parent both ways), so nothing ends its input
  * and nothing here copies its output; a pipe for stdout is route Pipe;
  * /dev/null as stdin is ended at once, and a closed stdout goes nowhere. */
@@ -1303,7 +1303,7 @@ static int spawn_routes(void)
 }
 
 /* sendfile and copy_file_range copy between descriptors: with no offset
- * the source's own advances; with one, *offset does and the source's stays;
+ * the advances of the source; with one, *offset does and the stays of the source;
  * a file to a file at both offsets; a source that is not a file is EINVAL. */
 static int sendfile_copy(void)
 {
@@ -1401,7 +1401,7 @@ static int has_child(const char *dir, const char *want)
 
 /* A file unlinked while open stays readable, writable and fstat-able
  * through what has it open, as POSIX keeps it, though the store forgets a
- * file the moment its name goes (Python's tempfile.TemporaryFile unlinks
+ * file the moment its name goes (Python tempfile.TemporaryFile unlinks
  * its file at once). Its name is gone from the directory at once, a new
  * file can take it, and the last close removes what was kept. */
 static int unlink_open(void)
@@ -1491,7 +1491,7 @@ static int unlinked_swept(void)
 
 /* rmdir of a directory whose files were all unlinked, one of them still
  * open: Linux removes it, and the open file lives on until its last close.
- * A directory with a file in it is not empty; a dead process's leftover
+ * A directory with a file in it is not empty; a dead process leftover
  * does not keep one. */
 static int rmdir_unlinked_open(void)
 {
@@ -1547,7 +1547,7 @@ static int dir_names(long fd, long *first_off)
 
 /* rewinddir and seekdir: lseek on a directory goes back to the start,
  * reading the directory afresh as Linux does, or to a position getdents
- * gave; any other position is EINVAL. Python's scandir(fd) rewinds the
+ * gave; any other position is EINVAL. Python scandir(fd) rewinds the
  * descriptor when it is done, for the next scan. */
 static int dir_rewind(void)
 {
@@ -1701,8 +1701,8 @@ static int rename_one_step(void)
 	return 0;
 }
 
-/* A write that would carry a file past the store's largest writes what
- * fits, then EFBIG, as Linux does past a filesystem's largest file; the
+/* A write that would carry a file past the store largest writes what
+ * fits, then EFBIG, as Linux does past the largest file of a filesystem; the
  * store refuses such a write whole, as if full (ENOSPC). */
 static int write_past_largest(void)
 {
@@ -1751,7 +1751,7 @@ static int path_race(void)
 	return 0;
 }
 
-/* The store keeps a file's owner-write bit and refuses to open it for
+/* The store keeps a file owner-write bit and refuses to open it for
  * writing without it; stat, access and chmod agree with it: 0444 is a file
  * that cannot be written, 0644 one that can. A mode the store cannot keep
  * and give back is refused, not read back different. */
@@ -1786,10 +1786,10 @@ static long setlk(long fd, int cmd, short type, long start, long len)
 	return fs(SYS_fcntl, fd, cmd, (long)&fl, 0);
 }
 
-/* fcntl's record locks belong to the process: two of its descriptors never
+/* the record locks of fcntl belong to the process: two of its descriptors never
  * conflict, and closing any descriptor of the file drops them all. Its
  * open-description locks belong to the description: they conflict with
- * the process's and with each other's. A read lock needs a descriptor open
+ * the process and with those of each other. A read lock needs a descriptor open
  * for reading, a write lock one open for writing. (SQLite takes these.) */
 static int lock_record(void)
 {
@@ -1811,7 +1811,7 @@ static int lock_record(void)
 	      (long)fl.l_start, (long)fl.l_len, fl.l_pid);
 	CHECK(setlk(b, F_OFD_SETLK, F_RDLCK, 6, 2) == 0, "an OFD lock beside the process's failed");
 	CHECK(setlk(a, F_OFD_SETLK, F_WRLCK, 7, 1) == -EAGAIN, "two descriptions' OFD locks did not conflict");
-	fs(SYS_close, ro, 0, 0, 0);       /* any descriptor of the file: the process's locks go */
+	fs(SYS_close, ro, 0, 0, 0);       /* any descriptor of the file: the locks of the process go */
 	CHECK(setlk(a, F_OFD_SETLK, F_WRLCK, 0, 6) == 0, "the process's locks outlived a close of the file");
 	return 0;
 }
@@ -1848,8 +1848,8 @@ static int lock_wait(void)
 	return 0;
 }
 
-/* flock's locks belong to the description: a second open of the file is
- * kept out, a dup is not, and the lock lasts until the description's last
+/* the locks of the flock belong to the description: a second open of the file is
+ * kept out, a dup is not, and the lock lasts until the description last
  * descriptor closes. A lock follows its file through a rename. */
 static int lock_flock(void)
 {
@@ -1872,7 +1872,7 @@ static int lock_flock(void)
 	return 0;
 }
 
-/* /dev/tty is the Terminal the process's streams are on: not a file in the
+/* /dev/tty is the Terminal the streams of the process are on: not a file in the
  * store, not seekable, a terminal; with no Terminal there is none (ENXIO). */
 static int dev_tty(void)
 {
@@ -1924,7 +1924,7 @@ static void udp_from(const unsigned char ip[4], uint16_t port, const char *text,
 /* UDP as the service carries it: each datagram arrives behind six bytes
  * naming its sender. A read gets the payload alone, cut to the buffer as
  * UDP cuts it (MSG_TRUNC says how long it was), never the rest next time;
- * recvfrom names the sender. A connected socket takes its peer's datagrams
+ * recvfrom names the sender. A connected socket takes its peer datagrams
  * only. sendto goes to its own address and leaves the peer as it was;
  * sendmsg and recvmsg move one datagram, whatever the iovecs. */
 static int udp_datagrams(void)
@@ -1991,7 +1991,7 @@ static int udp_datagrams(void)
 	return 0;
 }
 
-/* A non-blocking connect to 127.0.0.0/8 gets the service's answer at once
+/* A non-blocking connect to 127.0.0.0/8 gets the answer of the service at once
  * (net.ip refuses loopback), where the background connect would stay in
  * progress for ever; one elsewhere is in progress, as on Linux. */
 static int connect_loopback_nb(void)
