@@ -18,7 +18,7 @@ use smoltcp::socket::udp;
 use smoltcp::storage::PacketMetadata;
 
 use crate::protocol::udp::{
-    E_BAD_ADDR, E_BAD_LEN, E_BIND_FAILED, E_NO_SOCKET, E_OK, MAGIC_NUDP, OP_BIND,
+    E_BAD_ADDR, E_BAD_LEN, E_BIND_FAILED, E_NO_SOCKET, E_OK, E_PORT_IN_USE, MAGIC_NUDP, OP_BIND,
 };
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
@@ -28,6 +28,7 @@ use crate::udp_ports;
 enum BindOutcome {
     Ok,
     BindFailed,
+    InUse,
     TableFull,
 }
 
@@ -42,9 +43,9 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         return;
     }
 
-    // A full table may be full of ports whose clients have ended.
+    // A full table, or the port, may be held by clients that have ended.
     let outcome = match bind_socket(sender_pid, local_port) {
-        BindOutcome::TableFull => {
+        BindOutcome::TableFull | BindOutcome::InUse => {
             crate::server::reap::reap_now();
             bind_socket(sender_pid, local_port)
         }
@@ -54,6 +55,7 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let errno = match outcome {
         BindOutcome::Ok => E_OK,
         BindOutcome::BindFailed => E_BIND_FAILED,
+        BindOutcome::InUse => E_PORT_IN_USE,
         BindOutcome::TableFull => E_NO_SOCKET,
     };
     let _ = reply(sender_pid, MAGIC_NUDP, OP_BIND, errno, req.request_id, &[], tx);
@@ -70,12 +72,13 @@ fn bind_socket(sender_pid: u32, local_port: u16) -> BindOutcome {
             return BindOutcome::BindFailed;
         }
         let handle = sockets.add(sock);
-        if udp_ports::insert(sender_pid, local_port, handle) {
-            BindOutcome::Ok
-        } else {
-            sockets.remove(handle);
-            BindOutcome::TableFull
-        }
+        let outcome = match udp_ports::insert(sender_pid, local_port, handle) {
+            udp_ports::Placed::Bound => return BindOutcome::Ok,
+            udp_ports::Placed::InUse => BindOutcome::InUse,
+            udp_ports::Placed::Full => BindOutcome::TableFull,
+        };
+        sockets.remove(handle);
+        outcome
     });
     match outcome {
         Some(value) => value,

@@ -41,8 +41,12 @@ impl<H: Copy, const N: usize> Ports<H, N> {
         Self { slots: [None; N] }
     }
 
+    /// Bind `local_port` for `owner_pid`: refused past the share of the owner, and
+    /// for a port any client holds, its own included. smoltcp hands a
+    /// datagram to the first socket bound to its port, so a second binder
+    /// could read or starve the first (NKA-2026-127).
     pub fn insert(&mut self, owner_pid: u32, local_port: u16, handle: H) -> bool {
-        if self.held_by(owner_pid) >= Self::PER_OWNER {
+        if self.held_by(owner_pid) >= Self::PER_OWNER || self.holds(local_port) {
             return false;
         }
         for slot in self.slots.iter_mut() {
@@ -76,6 +80,11 @@ impl<H: Copy, const N: usize> Ports<H, N> {
                 return;
             }
         }
+    }
+
+    /// Whether any client holds `local_port` bound.
+    pub fn holds(&self, local_port: u16) -> bool {
+        self.slots.iter().flatten().any(|e| e.local_port == local_port)
     }
 
     /// How many ports `owner_pid` holds bound.

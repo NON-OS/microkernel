@@ -37,6 +37,9 @@ pub const E_BAD_OP: u16 = 3;
 pub const E_BAD_LEN: u16 = 4;
 pub const E_NO_SOCKET: u16 = 5;
 pub const E_BIND_FAILED: u16 = 6;
+/// A port another client holds bound: the same code net.tcp answers a
+/// LISTEN on a held port with (NKA-2026-127).
+pub const E_PORT_IN_USE: u16 = E_BIND_FAILED;
 pub const E_NOT_CONNECTED: u16 = 12;
 pub const E_RX_EMPTY: u16 = 8;
 pub const E_BAD_ADDR: u16 = 14;

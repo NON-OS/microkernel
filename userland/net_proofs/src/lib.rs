@@ -65,6 +65,8 @@ mod arp_learn_tests;
 #[cfg(test)]
 mod arp_tests;
 #[cfg(test)]
+mod core_port_share_tests;
+#[cfg(test)]
 mod core_table_tests;
 #[cfg(test)]
 mod dhcp_frame_tests;
