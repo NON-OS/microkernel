@@ -18,8 +18,11 @@ crate-type = ["rlib"]
 
 [dependencies]
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+nonos_hash = { path = "../nonos_hash" }
+nonos_receipt = { path = "../nonos_receipt" }
 
 [dev-dependencies]
+nonos_receipt_check = { path = "../nonos_receipt_check" }
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 
 [package.metadata.nonos]

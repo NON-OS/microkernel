@@ -20,7 +20,7 @@
 #[path = "support/app.rs"]
 mod common;
 
-use common::{built, MANIFEST, PROGRAM, ROOT, TAG, TRAILER};
+use common::{built, MANIFEST, PROGRAM, RECEIPT, ROOT, TAG, TRAILER};
 use nonos_dev_listing::{capabilities, proposal, APP_PREFIX, ARCH};
 use nonos_marketplace_abi::{commerce_hash_input, decode_entry_document, PriceKind, SettleMode};
 
@@ -47,7 +47,8 @@ fn the_proposal_reads_back_as_the_market_reads_it() {
     assert_eq!(anchors[0], [7; 32], "anchor 0 is the recipe digest");
     assert_eq!(anchors[1], *blake3::hash(TAG).as_bytes(), "anchor 1 is the start tag");
     assert_eq!(anchors[2], ROOT, "anchor 2 is the developer root");
-    assert_eq!(anchors.len(), 3);
+    assert_eq!(anchors[3], *blake3::hash(RECEIPT).as_bytes(), "anchor 3 is the receipt");
+    assert_eq!(anchors.len(), 4);
     assert!(r.publisher_signature.is_empty(), "the key holder signs it");
     assert_eq!(e.releases.len(), 1);
 }

@@ -15,14 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What `nonos dev build` keeps when its run ends: the program it wrote, in
 //! out/NAME, with the trailer and developer root that prove it on another
-//! machine (nonos_dev_root), the two tags of this machine (MkLocalSign) and
-//! the recipe digest beside it (nonos_dev::layout). Whether anything is kept
+//! machine (nonos_dev_root), the receipt of the build (nonos_dev::receipt),
+//! the two tags of this machine (MkLocalSign) and the recipe digest beside
+//! it (nonos_dev::layout). Whether anything is kept
 //! is for nonos_dev::judge: a failed run, no program, or a tag refused (a release
 //! terminal holds no LocalSign) keeps nothing, out/ left as it was.
 
 use alloc::{boxed::Box, string::String, vec::Vec};
 
-use nonos_dev::{judge, layout};
+use nonos_dev::{judge, layout, receipt, Made};
 
 use super::out::tag;
 use crate::command::output::Output;
@@ -37,6 +38,8 @@ pub(super) struct Built {
     /// The most it may hold: what it needs and what it may ask for.
     pub ceiling: u64,
     pub recipe: [u8; 32],
+    /// The tree hash of the sources the build was given.
+    pub tree: [u8; 32],
 }
 
 impl After for Built {
@@ -50,6 +53,11 @@ impl After for Built {
         let Some(proof) = nonos_dev_root::app_proof_of(&held, self.required) else {
             return fail(out, alloc::format!("{name}: no trailer folds for this program"));
         };
+        let made =
+            Made { program: &held, tree: self.tree, recipe: self.recipe, trailer: &proof.trailer };
+        let Some(receipt) = receipt(&made) else {
+            return fail(out, alloc::format!("{name}: no receipt is written for this build"));
+        };
         let hex: String = self.recipe.iter().map(|b| alloc::format!("{b:02x}")).collect();
         let files = [
             (layout::program(name), held.as_slice()),
@@ -58,6 +66,7 @@ impl After for Built {
             (alloc::format!("{}/{name}.recipe", layout::OUT), hex.as_bytes()),
             (layout::trailer(name), proof.trailer.as_slice()),
             (layout::root(name), proof.root.as_slice()),
+            (layout::receipt(name), receipt.as_slice()),
         ];
         if let Err(why) = super::out::write(owner, &self.dir, name, &files) {
             return fail(out, why);

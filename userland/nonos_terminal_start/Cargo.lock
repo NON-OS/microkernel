@@ -69,6 +69,19 @@ name = "nonos_dev"
 version = "0.1.0"
 dependencies = [
  "blake3",
+ "nonos_hash",
+ "nonos_receipt",
+]
+
+[[package]]
+name = "nonos_hash"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_receipt"
+version = "0.1.0"
+dependencies = [
+ "blake3",
 ]
 
 [[package]]

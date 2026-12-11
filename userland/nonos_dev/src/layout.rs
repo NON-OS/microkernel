@@ -52,3 +52,9 @@ pub fn trailer(name: &str) -> String {
 pub fn root(name: &str) -> String {
     alloc::format!("{OUT}/{name}.root")
 }
+
+/// The receipt of the build (abi/receipt_chain.md), whose BLAKE3 a listing
+/// names at proof anchor 3.
+pub fn receipt(name: &str) -> String {
+    alloc::format!("{OUT}/{name}.receipt")
+}

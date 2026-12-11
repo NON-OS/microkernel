@@ -58,11 +58,9 @@ pub fn app_with(program: &[u8], receipt: impl FnOnce(&[u8]) -> Vec<u8>) -> App {
         root: proof.root,
         publisher_name: "this machine",
         description: "a first app",
+        receipt: &receipt,
     };
-    let mut release = release(&parts(&built));
-    if let Some(x) = release.ext.as_mut() {
-        x.proof_anchors.push(hash(&receipt));
-    }
+    let release = release(&parts(&built));
     let (trailer, root) = (proof.trailer, proof.root);
     App { required: m.required, program: program.to_vec(), trailer, root, receipt, release }
 }

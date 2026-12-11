@@ -157,7 +157,15 @@ the proof another machine checks: `nonos dev build` writes
 `out/hello.trailer` and `out/hello.root` (`userland/nonos_dev_root`), a v5
 trailer that folds to a developer root for this program with exactly the
 capabilities it needs and for nothing else, and the listing names that root
-and the digest of the trailer. The Marketplace window does not install the
+and the digest of the trailer. The build also writes `out/hello.receipt`,
+the receipt of the build (`abi/receipt_chain.md`, `userland/nonos_dev`
+`receipt.rs`), and the listing names its digest as the fourth proof anchor.
+It holds what a build knows: no sealed tests, the tree hash of the sources,
+the digest of the program, the recipe, no proof sources, a kind 4 admission
+with the digest of the trailer, and no quote, since a build quotes no
+machine. A receipt check (`userland/nonos_receipt_check`) passes its first
+six steps and refuses the quote step by name, so nothing is shown as quoted.
+`nonos dev publish` refuses a build without a receipt. The Marketplace window does not install the
 listing until the key is trusted there. Starting an installed local app
 from the window goes through the Terminal (`userland/nonos_terminal_start`),
 so the kernel checks the start tag as it does for `nonos dev run`.

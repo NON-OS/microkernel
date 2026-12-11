@@ -97,7 +97,7 @@ fn text_past_its_bound_or_not_printable_is_refused() {
 }
 
 #[test]
-fn proof_anchors_must_be_the_three_a_build_names() {
+fn proof_anchors_must_be_the_four_a_build_names() {
     assert_eq!(refused(|e| anchors(e).push([3; 32])), Err(Refusal::NotAsBuilt));
     assert_eq!(
         refused(|e| {
@@ -107,6 +107,7 @@ fn proof_anchors_must_be_the_three_a_build_names() {
     );
     assert_eq!(refused(|e| e.releases[0].zk_trailer_hash = [0; 32]), Err(Refusal::NotAsBuilt));
     assert_eq!(refused(|e| anchors(e)[2] = [0; 32]), Err(Refusal::NotAsBuilt), "no root");
+    assert_eq!(refused(|e| anchors(e)[3] = [0; 32]), Err(Refusal::NotAsBuilt), "no receipt");
 }
 
 #[test]
