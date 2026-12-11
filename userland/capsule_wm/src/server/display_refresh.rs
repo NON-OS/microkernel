@@ -42,7 +42,7 @@ pub fn refresh(ctx: &mut Context) {
     // Said once a change, so the serial shows of a boot when the size moved
     // under windows already placed.
     let line = alloc::format!("[WM] display {}x{} -> {}x{}\n", was.0, was.1, d.width, d.height);
-    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(line.as_ref());
 }
 
 /// Whether a request places a window against the display, so the size it is

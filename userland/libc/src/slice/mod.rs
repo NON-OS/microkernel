@@ -20,6 +20,7 @@
 pub mod broker;
 pub mod broker_hv;
 pub mod bytes;
+pub mod debug_held;
 pub mod display;
 pub mod into;
 pub mod out;

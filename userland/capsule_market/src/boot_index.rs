@@ -17,7 +17,7 @@
 //! The catalogue this capsule starts with.
 
 use nonos_app_skeleton::clients::vfs::read_file;
-use nonos_libc::{slice::bytes::debug_line, mk_getpid};
+use nonos_libc::{mk_getpid, slice::debug_held::debug_line_if_held};
 
 use crate::baseline::BASELINE;
 use crate::ingest::{load_verified, IngestError};
@@ -67,5 +67,5 @@ fn take<V: Verifier>(store: &mut Store, verifier: &V, blob: &[u8], which: &[u8])
 }
 
 fn say(line: &[u8]) {
-    let _ = debug_line(&line);
+    let _ = debug_line_if_held(&line);
 }

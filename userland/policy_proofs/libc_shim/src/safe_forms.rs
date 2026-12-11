@@ -38,6 +38,12 @@ pub mod slice {
             crate::mk_admin_policy_push(f, k, v.as_ptr(), v.len() as u32)
         }
     }
+    /// the debug_held of libc, as a process that holds Debug answers it.
+    pub mod debug_held {
+        pub fn debug_line_if_held(l: &[u8]) -> i64 {
+            super::bytes::debug_line(l)
+        }
+    }
     pub mod service {
         pub fn service_lookup_into(n: &[u8], port: Option<&mut u32>, pid: Option<&mut u32>) -> i64 {
             let pp = port.map_or(core::ptr::null_mut(), |p| p as *mut u32);

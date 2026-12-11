@@ -67,4 +67,10 @@ pub mod slice {
             crate::mk_debug(line.as_ptr(), line.len())
         }
     }
+    /// the debug_held of libc, as a process that holds Debug answers it.
+    pub mod debug_held {
+        pub fn debug_line_if_held(line: &[u8]) -> i64 {
+            super::bytes::debug_line(line)
+        }
+    }
 }

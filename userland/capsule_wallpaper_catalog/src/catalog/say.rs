@@ -36,5 +36,5 @@ pub fn refused(index: u32, slug: &[u8], why: &str) {
     line.extend_from_slice(b": ");
     line.extend_from_slice(why.as_bytes());
     line.push(b'\n');
-    let _ = nonos_libc::slice::bytes::debug_line(&line);
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(&line);
 }

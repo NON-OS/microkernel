@@ -23,5 +23,5 @@ pub(super) fn said_full(cache: &str, chain_id: u64) {
     let line = format!(
         "[nox_settle] chain {chain_id}: the {cache} cache is full; each miss now reads          the whole history again\n"
     );
-    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
+    let _ = nonos_libc::slice::debug_held::debug_line_if_held(line.as_ref());
 }

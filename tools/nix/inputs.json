@@ -8651,6 +8651,7 @@
    "userland/libc/src/slice/broker.rs",
    "userland/libc/src/slice/broker_hv.rs",
    "userland/libc/src/slice/bytes.rs",
+   "userland/libc/src/slice/debug_held.rs",
    "userland/libc/src/slice/display.rs",
    "userland/libc/src/slice/into.rs",
    "userland/libc/src/slice/out.rs",

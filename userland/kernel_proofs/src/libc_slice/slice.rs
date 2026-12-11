@@ -21,6 +21,8 @@ pub mod broker;
 pub mod broker_hv;
 #[path = "../../../libc/src/slice/bytes.rs"]
 pub mod bytes;
+#[path = "../../../libc/src/slice/debug_held.rs"]
+pub mod debug_held;
 #[path = "../../../libc/src/slice/display.rs"]
 pub mod display;
 #[path = "../../../libc/src/slice/into.rs"]
