@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The three files as libc holds them.
+//! The files as libc holds them.
 
 #[path = "../../../libc/src/slice/bytes.rs"]
 pub mod bytes;
@@ -21,3 +21,7 @@ pub mod bytes;
 pub mod display;
 #[path = "../../../libc/src/slice/out.rs"]
 pub mod out;
+#[path = "../../../libc/src/slice/service.rs"]
+pub mod service;
+#[path = "../../../libc/src/slice/surface.rs"]
+pub mod surface;

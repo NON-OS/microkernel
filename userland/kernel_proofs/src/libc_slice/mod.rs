@@ -13,11 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! the slice forms of libc (slice/bytes.rs, slice/display.rs, slice/out.rs),
+//! the slice forms of libc (libc/src/slice),
 //! mounted over a stand-in for `call_raw` that records each call and can
 //! write what the kernel would.
 
 pub mod slice;
+pub mod surface_registry;
 pub mod syscall;
 mod tests;
 mod tests_out;
+mod tests_surface;

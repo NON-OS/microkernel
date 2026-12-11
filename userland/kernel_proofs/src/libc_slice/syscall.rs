@@ -28,6 +28,14 @@ pub const N_MK_STORE_READ: i64 = 7;
 pub const N_MK_STORE_WRITE: i64 = 8;
 pub const N_ADMIN_POLICY_PUSH: i64 = 9;
 pub const N_GFX_DISPLAY_DIMENSIONS: i64 = 10;
+pub const N_MK_SURFACE_ATTACH: i64 = 11;
+pub const N_MK_SURFACE_REGISTER: i64 = 12;
+pub const N_MK_INPUT_EVENT_WAIT: i64 = 13;
+pub const N_MK_INPUT_EVENT_POST: i64 = 14;
+pub const N_MK_INPUT_EVENT_DRAIN: i64 = 15;
+pub const N_MK_SERVICE_REGISTER: i64 = 16;
+pub const N_MK_SERVICE_LOOKUP: i64 = 17;
+pub const N_MK_MMAP: i64 = 18;
 
 thread_local! {
     pub static SEEN: RefCell<Vec<(i64, [u64; 6])>> = const { RefCell::new(Vec::new()) };
