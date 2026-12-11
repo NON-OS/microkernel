@@ -1,0 +1,30 @@
+// NONOS Operating System (AGPL-3.0-or-later)
+//! Extraction root for `userland/agent_graph/src/rules.rs`, the rules the
+//! forge runs for every write a coder makes and every merge. The forwarding
+//! functions exist because a Charon entry point names a crate-root item; they
+//! add no logic, and the refinement proves each one is its function.
+
+extern crate alloc;
+
+#[path = "../../../../../userland/agent_graph/src/rules.rs"]
+pub mod rules;
+
+pub fn under(path: &[u8], folder: &[u8]) -> bool {
+    rules::under(path, folder)
+}
+
+pub fn under_any(path: &[u8], sealed: &[Vec<u8>]) -> bool {
+    rules::under_any(path, sealed)
+}
+
+pub fn write_allowed(box_allows: bool, path: &[u8], sealed: &[Vec<u8>]) -> bool {
+    rules::write_allowed(box_allows, path, sealed)
+}
+
+pub fn bound_green(proves: &[bool], before: &[bool], now: &[bool]) -> bool {
+    rules::bound_green(proves, before, now)
+}
+
+pub fn may_merge(proves: &[bool], before: &[bool], now: &[bool], approved: bool) -> bool {
+    rules::may_merge(proves, before, now, approved)
+}

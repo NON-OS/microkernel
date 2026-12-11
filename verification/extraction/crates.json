@@ -4090,6 +4090,37 @@
         "nonos_import_read::lend_rule::admit",
         "nonos_import_read::lend_rule::admit_surface"
       ]
+    },
+    {
+      "name": "agent_rules",
+      "crate": "nonos_x_agent_rules",
+      "dir": "verification/extraction/sweep/agent_rules",
+      "lean": "AgentRules",
+      "generated": "AgentRules.lean",
+      "starts": [
+        "nonos_x_agent_rules::under",
+        "nonos_x_agent_rules::under_any",
+        "nonos_x_agent_rules::write_allowed",
+        "nonos_x_agent_rules::bound_green",
+        "nonos_x_agent_rules::may_merge",
+        "nonos_x_agent_rules::may_move",
+        "nonos_x_agent_rules::is_final",
+        "nonos_x_agent_rules::same",
+        "nonos_x_agent_rules::repeats",
+        "nonos_x_agent_rules::loop_ended",
+        "nonos_x_agent_rules::rewind_allowed",
+        "nonos_x_agent_rules::folder_clear"
+      ]
+    },
+    {
+      "name": "allowance_rule",
+      "crate": "nonos_x_allowance_rule",
+      "dir": "verification/extraction/sweep/allowance_rule",
+      "lean": "AllowanceRule",
+      "generated": "AllowanceRule.lean",
+      "starts": [
+        "nonos_x_allowance_rule::admits"
+      ]
     }
   ]
 }

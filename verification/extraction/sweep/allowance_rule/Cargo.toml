@@ -1,0 +1,15 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Extraction root for the agent spend rule, userland/nonos_allowance
+# rule.rs, which the keyring runs before it signs the payment of an agent. The
+# source is included with #[path], never copied.
+[package]
+name = "nonos_x_allowance_rule"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]

@@ -1,0 +1,267 @@
+/-
+NONOS Operating System
+Copyright (C) 2026 NONOS Contributors
+
+This program is free software: you can redistribute it and/or modify it under
+the terms of the GNU Affero General Public License as published by the Free
+Software Foundation, either version 3 of the License, or (at your option) any
+later version. See <https://www.gnu.org/licenses/>.
+
+The two rules of the agent loop, on the extracted code of
+userland/agent_graph/src/rules.rs, which the forge calls for every write a
+coder makes and before every merge.
+
+- A write the box allows is still refused when its path is a sealed test or
+  lies inside one (`write_allowed_never_touches_a_sealed_path`).
+- A change merges only when it was approved and every sealed test it binds
+  passed: each one its task proves, and each one that passed before it
+  (`merge_allowed_only_green_and_approved`). Nothing else takes part, a
+  the test of the tester included.
+
+What these do not say: that the forge passes the right lists. It builds
+`sealed` from the seal lines of the graph and `before`/`now` from the box test
+outcomes; those steps are Rust the host tests in agent_forge_proofs cover.
+-/
+
+import NonosExtraction.AgentRules
+
+open Aeneas Aeneas.Std Result
+open nonos_x_agent_rules
+
+set_option linter.hashCommand false
+
+namespace NonosExtraction.AgentRules
+
+/-! ### The forwarding functions add nothing -/
+
+theorem the_may_merge_wrapper_is_its_function (p b n : Slice Bool) (a : Bool) :
+    may_merge p b n a = rules.may_merge p b n a := rfl
+
+theorem the_write_allowed_wrapper_is_its_function (x : Bool) (p : Slice Std.U8)
+    (s : Slice (alloc.vec.Vec Std.U8)) :
+    write_allowed x p s = rules.write_allowed x p s := rfl
+
+/-! ### The merge rule -/
+
+/-- Every sealed test from the `from_`-th on that the change binds passed:
+    `p` says which tests the task proves, `f` which passed before the change
+    (the forge `before`), `n` which passed on it. -/
+def boundFrom (p f n : Slice Bool) (from_ : Nat) : Prop :=
+  ∀ j, from_ ≤ j → j < p.length →
+    (p.val[j]? = some true ∨ f.val[j]? = some true) → n.val[j]? = some true
+
+/-- The test at `j` is bound and did not pass. -/
+def failsAt (p f n : Slice Bool) (j : Nat) : Prop :=
+  (p.val[j]? = some true ∨ f.val[j]? = some true) ∧ n.val[j]? ≠ some true
+
+theorem bound_green_loop_spec (p f n : Slice Bool) (i : Std.Usize)
+    (hf : f.length = p.length) (hn : n.length = p.length) :
+    rules.bound_green_loop p f n i ⦃ r => r = true ↔ boundFrom p f n i.val ⦄ := by
+  unfold rules.bound_green_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => p.length + 1 - k.val)
+    (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
+      ∀ j, i.val ≤ j → j < k.val → ¬ failsAt p f n j)
+  · intro k ⟨hik, hok⟩
+    unfold rules.bound_green_loop.body
+    step*
+    all_goals first
+      | (refine ⟨by scalar_tac, fun j h1 h2 => ?_, by scalar_tac⟩
+         by_cases hj : j = k.val
+         · subst hj
+           simp only [failsAt]
+           rw [List.getElem?_eq_getElem (by scalar_tac), List.getElem?_eq_getElem (by scalar_tac),
+             List.getElem?_eq_getElem (by scalar_tac)]
+           simp_all
+         · exact hok j h1 (by scalar_tac))
+      | (simp only [Bool.false_eq_true, false_iff]
+         intro h
+         have := h k.val hik (by scalar_tac) (by
+           rw [List.getElem?_eq_getElem (by scalar_tac), List.getElem?_eq_getElem (by scalar_tac)]
+           simp_all)
+         rw [List.getElem?_eq_getElem (by scalar_tac)] at this
+         simp_all)
+      | (simp only [true_iff]
+         intro j h1 h2 hbind
+         by_contra hne
+         exact hok j h1 (by scalar_tac) ⟨hbind, hne⟩)
+  · exact ⟨le_refl _, fun j h1 h2 => absurd h2 (by omega)⟩
+
+/-- The bound tests are green exactly when the three lists have one length
+    and every bound test passed. -/
+theorem bound_green_spec (p f n : Slice Bool) :
+    rules.bound_green p f n ⦃ r => r = true ↔
+      (f.length = p.length ∧ n.length = p.length ∧ boundFrom p f n 0) ⦄ := by
+  unfold rules.bound_green
+  dsimp only
+  split
+  · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, not_and]
+    intro h; scalar_tac
+  · split
+    · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, not_and]
+      intro _ h; scalar_tac
+    · have hf : f.length = p.length := by scalar_tac
+      have hn : n.length = p.length := by scalar_tac
+      have := bound_green_loop_spec p f n 0#usize hf hn
+      simpa [hf, hn] using this
+
+/-- What a merge needs, in full: the rule says yes exactly when the change
+    was approved, the lists describe the same sealed tests, and every sealed
+    test the task proves and every one that passed before the change passed
+    on it. -/
+theorem may_merge_spec (p f n : Slice Bool) (a : Bool) :
+    rules.may_merge p f n a ⦃ r => r = true ↔
+      (a = true ∧ f.length = p.length ∧ n.length = p.length ∧ boundFrom p f n 0) ⦄ := by
+  unfold rules.may_merge
+  by_cases ha : a = true
+  · simpa [ha] using bound_green_spec p f n
+  · simp [ha]
+
+/-- Theorem (b): a merge the rule allows was approved, every sealed test it
+    must prove passed, and no sealed test that passed before failed. -/
+theorem merge_allowed_only_green_and_approved (p f n : Slice Bool) (a : Bool)
+    (h : may_merge p f n a = ok true) :
+    a = true ∧ ∀ j, j < p.length →
+      (p.val[j]? = some true → n.val[j]? = some true) ∧
+      (f.val[j]? = some true → n.val[j]? = some true) := by
+  have hs := may_merge_spec p f n a
+  rw [the_may_merge_wrapper_is_its_function, h] at *
+  simp only [WP.spec_ok, true_iff] at hs
+  obtain ⟨ha, -, -, hb⟩ := hs
+  exact ⟨ha, fun j hj => ⟨fun hp => hb j (Nat.zero_le _) hj (Or.inl hp),
+    fun hf => hb j (Nat.zero_le _) hj (Or.inr hf)⟩⟩
+
+/-! ### The sealed-write rule -/
+
+/-- `path` is `folder` or lies inside it: `folder` bytes begin `path`,
+    which either ends there or goes on with a `/`. -/
+def touches (path folder : List Std.U8) : Prop :=
+  folder.length ≤ path.length ∧ (∀ j, j < folder.length → path[j]? = folder[j]?) ∧
+    (path.length = folder.length ∨ path[folder.length]? = some 47#u8)
+
+theorem under_loop_spec (path folder : Slice Std.U8) (i : Std.Usize)
+    (hle : folder.length ≤ path.length) (hi : i.val ≤ folder.length)
+    (hpre : ∀ j, j < i.val → path.val[j]? = folder.val[j]?) :
+    rules.under_loop path folder i ⦃ r => r = true ↔ touches path.val folder.val ⦄ := by
+  unfold rules.under_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => folder.length + 1 - k.val)
+    (inv := fun (k : Std.Usize) => k.val ≤ folder.length ∧
+      ∀ j, j < k.val → path.val[j]? = folder.val[j]?)
+  · intro k ⟨hk, hagree⟩
+    unfold rules.under_loop.body
+    step*
+    · simp only [Bool.false_eq_true, false_iff, touches, not_and]
+      intro _ hag
+      have h := hag k.val (by scalar_tac)
+      rw [List.getElem?_eq_getElem (by scalar_tac), List.getElem?_eq_getElem (by scalar_tac)] at h
+      simp_all
+    · refine ⟨by scalar_tac, fun j hj => ?_, by scalar_tac⟩
+      by_cases hjk : j = k.val
+      · subst hjk
+        rw [List.getElem?_eq_getElem (by scalar_tac), List.getElem?_eq_getElem (by scalar_tac)]
+        simp_all
+        exact UScalar.eq_of_val_eq ‹_›
+      · exact hagree j (by scalar_tac)
+    · simp only [true_iff, touches]
+      exact ⟨hle, fun j hj => hagree j (by scalar_tac), Or.inl (by scalar_tac)⟩
+    · have hlen : folder.len.val = folder.val.length := by simp
+      simp only [touches, decide_eq_true_eq]
+      constructor
+      · intro h
+        refine ⟨hle, fun j hj => hagree j (by scalar_tac), Or.inr ?_⟩
+        rw [List.getElem?_eq_getElem (by scalar_tac)]
+        simp only [hlen] at i5_post
+        rw [← i5_post, h]
+      · rintro ⟨-, -, h | h⟩
+        · exfalso; scalar_tac
+        · rw [List.getElem?_eq_getElem (by scalar_tac)] at h
+          simp only [hlen] at i5_post
+          rw [i5_post]
+          exact Option.some.inj h
+  · exact ⟨hi, hpre⟩
+
+/-- `under` answers exactly whether the path is the folder or inside it. -/
+theorem under_spec (path folder : Slice Std.U8) :
+    rules.under path folder ⦃ r => r = true ↔ touches path.val folder.val ⦄ := by
+  unfold rules.under
+  dsimp only
+  split
+  · simp only [WP.spec_ok, Bool.false_eq_true, false_iff, touches, not_and]
+    intro h; scalar_tac
+  · exact under_loop_spec path folder 0#usize (by scalar_tac) (by simp)
+      (fun j hj => absurd hj (by simp))
+
+@[local step]
+private theorem under_step (path folder : Slice Std.U8) :
+    rules.under path folder ⦃ r => r = true ↔ touches path.val folder.val ⦄ :=
+  under_spec path folder
+
+/-- One of the sealed paths, from the `from_`-th on, is the path or holds it. -/
+def touchesFrom (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) (from_ : Nat) :
+    Prop :=
+  ∃ j, from_ ≤ j ∧ ∃ v, sealed.val[j]? = some v ∧ touches path.val v.val
+
+theorem under_any_loop_spec (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8))
+    (i : Std.Usize) :
+    rules.under_any_loop path sealed i ⦃ r => r = true ↔ touchesFrom path sealed i.val ⦄ := by
+  unfold rules.under_any_loop
+  apply loop.spec_decr_nat
+    (measure := fun (k : Std.Usize) => sealed.length + 1 - k.val)
+    (inv := fun (k : Std.Usize) => i.val ≤ k.val ∧
+      ∀ j, i.val ≤ j → j < k.val → ∀ v, sealed.val[j]? = some v → ¬ touches path.val v.val)
+  · intro k ⟨hik, hnone⟩
+    unfold rules.under_any_loop.body
+    step*
+    · have hd : (v.deref.val : List Std.U8) = v.val := rfl
+      simp only [true_iff, touchesFrom]
+      refine ⟨k.val, hik, v, ?_, ?_⟩
+      · rw [v_post, List.getElem?_eq_getElem (by scalar_tac)]
+      · rw [← hd]; exact b_post.mp ‹_›
+    · refine ⟨by scalar_tac, fun j h1 h2 w hw => ?_, by scalar_tac⟩
+      by_cases hj : j = k.val
+      · subst hj
+        rw [List.getElem?_eq_getElem (by scalar_tac)] at hw
+        have hwv : w = v := by rw [v_post]; exact (Option.some.inj hw).symm
+        subst hwv
+        intro ht
+        have hd : (w.deref.val : List Std.U8) = w.val := rfl
+        exact ‹¬b = true› (b_post.mpr (by rw [hd]; exact ht))
+      · exact hnone j h1 (by scalar_tac) w hw
+    · simp only [Bool.false_eq_true, false_iff, touchesFrom, not_exists, not_and]
+      intro j h1 w hw ht
+      have hj : j < k.val := by
+        obtain ⟨hlt, -⟩ := List.getElem?_eq_some_iff.mp hw
+        scalar_tac
+      exact hnone j h1 hj w hw ht
+  · exact ⟨le_refl _, fun j h1 h2 => absurd h2 (by omega)⟩
+
+/-- Theorem (a): a write the rule allows touches no sealed path. Whatever the
+    box allowed, a path that is a sealed test or lies inside one is refused. -/
+theorem write_allowed_never_touches_a_sealed_path (box : Bool) (path : Slice Std.U8)
+    (sealed : Slice (alloc.vec.Vec Std.U8)) (h : write_allowed box path sealed = ok true) :
+    box = true ∧ ∀ v ∈ sealed.val, ¬ touches path.val v.val := by
+  rw [the_write_allowed_wrapper_is_its_function] at h
+  unfold rules.write_allowed at h
+  by_cases hb : box = true
+  · subst hb
+    simp only [ite_true] at h
+    have hs := under_any_loop_spec path sealed 0#usize
+    unfold rules.under_any at h
+    obtain ⟨r, hr, hiff⟩ := WP.spec_imp_exists hs
+    rw [hr] at h
+    simp only [bind_tc_ok, ok.injEq] at h
+    refine ⟨rfl, fun v hv ht => ?_⟩
+    obtain ⟨j, hj⟩ := List.mem_iff_getElem?.mp hv
+    have : r = true := hiff.mpr ⟨j, Nat.zero_le _, v, hj, ht⟩
+    simp_all
+  · simp [hb] at h
+
+/-! ### Axiom profile -/
+
+#print axioms NonosExtraction.AgentRules.write_allowed_never_touches_a_sealed_path
+#print axioms NonosExtraction.AgentRules.merge_allowed_only_green_and_approved
+#print axioms NonosExtraction.AgentRules.may_merge_spec
+#print axioms NonosExtraction.AgentRules.under_spec
+
+end NonosExtraction.AgentRules
