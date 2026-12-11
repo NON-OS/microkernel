@@ -428,7 +428,7 @@ theorem inv_exit {P : Plat} {s : St} {p : Pid} (I : Inv P s)
   have L := lookup_exit s p
   have M := maskOf_exit s p
   have Cr : (exitPost s p).created = s.created := rfl
-  have Ck : (exitPost s p).clock = s.clock + 1 := rfl
+  have Ck : (exitPost s p).clock = s.clock := rfl
   have Po : ∀ o, (exitPost s p).procObj o = if s.procObj o = some p then none else s.procObj o :=
     fun _ => rfl
   have notp : ∀ x k, s.lookup x = some k → x.pid ≠ p := by

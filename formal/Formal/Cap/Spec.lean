@@ -132,7 +132,7 @@ def exitPost (s : St) (p : Pid) : St :=
     ipc := { s.ipc with
       th := fun q => if q = p ∨ s.ipc.th q = TState.replyWait p then TState.running else s.ipc.th q
       replyTo := setF s.ipc.replyTo p none }
-    made := setF s.made p 0 }.tick
+    made := setF s.made p 0 }
 
 /-- Thread `t` joins process `c`: it acts on `c` table, with IPC state of
     its own, running. -/

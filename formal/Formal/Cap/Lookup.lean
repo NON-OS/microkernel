@@ -150,7 +150,6 @@ theorem lookup_spawn {s : St} {c child : Pid} {m : Caps} {o : ObjRef} {r : Right
 theorem lookup_exit (s : St) (p : Pid) (x : Slot) :
     (exitPost s p).lookup x = if x.pid = p then none else s.lookup x := by
   unfold exitPost
-  rw [lookup_tick]
   unfold lookup
   simp only [setF_apply]
   split <;> rfl
@@ -158,7 +157,6 @@ theorem lookup_exit (s : St) (p : Pid) (x : Slot) :
 theorem maskOf_exit (s : St) (p q : Pid) :
     (exitPost s p).maskOf q = if q = p then none else s.maskOf q := by
   unfold exitPost
-  rw [maskOf_tick]
   unfold maskOf
   simp only [setF_apply]
   split <;> rfl
