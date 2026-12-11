@@ -16,16 +16,15 @@
 
 //! One Set-Cookie line, or one `document.cookie = ...`, read into a cookie.
 
-use alloc::string::{String, ToString};
+use alloc::string::ToString;
 
+use super::attrs::Attrs;
 use super::matching::{default_path, domain_match};
 use super::suffix::is_public_suffix;
 use super::types::Cookie;
 
 /// The longest name and value together a cookie may have, RFC 6265bis 5.6.
 pub const MAX_NAME_VALUE: usize = 4096;
-/// Attribute values longer than this are ignored, RFC 6265bis 5.6.
-const MAX_ATTRIBUTE: usize = 1024;
 
 /// Where the cookie came from: the request host and path, and whether it
 /// arrived over https.
@@ -98,63 +97,7 @@ pub fn parse(line: &str, at: &Origin, now: i64, from_script: bool) -> Option<Coo
     })
 }
 
-#[derive(Default)]
-struct Attrs {
-    expires: Option<i64>,
-    max_age: Option<i64>,
-    domain: Option<String>,
-    path: Option<String>,
-    secure: bool,
-    http_only: bool,
-}
-
-impl Attrs {
-    fn feed(&mut self, attr: &str, now: i64) {
-        let (key, value) = match attr.find('=') {
-            Some(eq) => (&attr[..eq], &attr[eq + 1..]),
-            None => (attr, ""),
-        };
-        let key = key.trim_matches(is_space);
-        let value = value.trim_matches(is_space);
-        if value.len() > MAX_ATTRIBUTE {
-            return;
-        }
-        if key.eq_ignore_ascii_case("expires") {
-            if let Some(at) = super::date::cookie_date(value) {
-                self.expires = Some(at);
-            }
-        } else if key.eq_ignore_ascii_case("max-age") {
-            if let Some(secs) = max_age(value) {
-                /* Zero or less means now: the cookie is deleted. */
-                self.max_age = Some(if secs <= 0 { i64::MIN } else { now.saturating_add(secs) });
-            }
-        } else if key.eq_ignore_ascii_case("domain") {
-            let d = value.strip_prefix('.').unwrap_or(value);
-            if !d.is_empty() {
-                self.domain = Some(d.to_ascii_lowercase());
-            }
-        } else if key.eq_ignore_ascii_case("path") {
-            self.path = value.starts_with('/').then(|| value.to_string());
-        } else if key.eq_ignore_ascii_case("secure") {
-            self.secure = true;
-        } else if key.eq_ignore_ascii_case("httponly") {
-            self.http_only = true;
-        }
-    }
-}
-
-/// A Max-Age value: an optional minus and digits, nothing else.
-fn max_age(value: &str) -> Option<i64> {
-    let digits = value.strip_prefix('-').unwrap_or(value);
-    if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    /* More digits than an i64 holds is a very long time, not an error. */
-    let n = digits.parse::<i64>().unwrap_or(i64::MAX);
-    Some(if value.starts_with('-') { -n } else { n })
-}
-
-fn is_space(c: char) -> bool {
+pub(super) fn is_space(c: char) -> bool {
     c == ' ' || c == '\t'
 }
 

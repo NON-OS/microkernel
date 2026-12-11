@@ -26,6 +26,7 @@
 //! the jars live in the memory of this capsule and are gone when it exits.
 
 pub mod absorb;
+mod attrs;
 pub mod civil;
 pub mod clock;
 pub mod date;
