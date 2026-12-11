@@ -33,6 +33,13 @@ impl Gguf {
         u32::try_from(self.int(key)?).map_err(|_| GgufError::Malformed)
     }
 
+    pub fn bool(&self, key: &[u8]) -> Result<bool, GgufError> {
+        match self.get(key) {
+            Some(Value::Bool(b)) => Ok(*b),
+            _ => Err(GgufError::Missing),
+        }
+    }
+
     pub fn f32(&self, key: &[u8]) -> Result<f32, GgufError> {
         match self.get(key) {
             Some(Value::Float(v)) => Ok(*v as f32),
