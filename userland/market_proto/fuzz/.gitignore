@@ -1,4 +1,5 @@
 target/
-corpus/
+corpus/*
+!corpus/catalogue/
 artifacts/
 coverage/
