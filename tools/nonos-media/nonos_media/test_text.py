@@ -65,6 +65,13 @@ class CaptionTest(unittest.TestCase):
         self.assertIn("00:00:02.833 --> 00:00:04.333\nProven.", text)
         self.assertEqual(missing, [("de", "b")])
 
+    def test_each_script_gets_a_face_and_rtl_sits_right(self):
+        ar = captions.ass([(0, 60, "a")], self.table, "ar", 60, (1920, 1080))
+        self.assertIn("Style: Default,Noto Sans Arabic,", ar)
+        self.assertIn(",0,3,", ar.split("Style: Default,")[1].split("\n")[0][-30:])
+        ja = captions.ass([(0, 60, "a")], self.table, "ja", 60, (1920, 1080))
+        self.assertIn("Noto Sans CJK JP", ja)
+
     def test_ass_uses_the_brand_face(self):
         text = captions.ass([(0, 60, "a")], self.table, "en", 60, (1920, 1080))
         self.assertIn("Style: Default,Geist Medium,", text)

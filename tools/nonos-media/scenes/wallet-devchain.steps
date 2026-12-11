@@ -1,0 +1,20 @@
+# NOX on the local dev chain: the Wallet on its Local dev chain network,
+# shown on the network chip and the RPC line, never an address. Needs a
+# dev-profile image, anvil and nox/vyper/tools/devnet.py on the host, and
+# the lane: --qemu-arg=--dev-chain.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:4
+type:wallet
+key:ret
+wait:12
+shot:wallet-devchain
+wait:10
+shot:wallet-settled

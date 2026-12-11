@@ -37,5 +37,6 @@
   "media.doc.airgap.nym": "No network driver or service starts.",
   "media.doc.airgap.audit": "audit shows no capsule that can reach the network.",
   "media.doc.proof.receipt": "receipt: each capsule, its signer and its capabilities.",
-  "media.doc.proof.audit": "audit: which capsule can reach the network, storage or devices."
+  "media.doc.proof.audit": "audit: which capsule can reach the network, storage or devices.",
+  "media.hero.proof": "receipt: every capsule, its signer and its capabilities, from the kernel."
 }

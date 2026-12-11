@@ -259,6 +259,9 @@ def chain(p, i, size, fps, grade):
            f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2:color=black")
     if p.kind in ("card", "still"):
         hold = max(0, p.frames - p.held)
+        crop = p.shot.get("crop") if p.kind == "still" else None
+        if crop:
+            fit = f"crop={crop[2]}:{crop[3]}:{crop[0]}:{crop[1]}," + fit
         return (f"[{i}:v]{fit},tpad=stop_mode=clone:stop={hold},trim=end_frame={p.frames},"
                 f"setpts=PTS-STARTPTS,{even}[v{i}]")
     crop = p.shot.get("crop")

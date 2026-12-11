@@ -128,6 +128,32 @@ def to_master(grab, master):
     return len(b)
 
 
+def serial_step(s, serial):
+    """`line:TEXT[:SECS]` waits for a serial line that is TEXT exactly, not
+    a line that merely starts with it (an install says "installing" first,
+    and "installed but unvouched" when it is refused); `absent:TEXT` fails
+    when any serial line holds TEXT. None for any other step."""
+    kind, _, arg = s.partition(":")
+    if kind == "absent":
+        with open(serial, errors="replace") as f:
+            hit = arg in f.read()
+        print(f"  absent {arg!r}: {'PRESENT' if hit else 'absent'}", flush=True)
+        return not hit
+    if kind != "line":
+        return None
+    timed = arg.rsplit(":", 1)[-1].isdigit()
+    text, _, secs = arg.rpartition(":") if timed else (arg, "", "600")
+    end = time.time() + float(secs)
+    while time.time() < end:
+        with open(serial, errors="replace") as f:
+            if any(l.strip() == text for l in f.read().splitlines()):
+                print(f"  line {text!r}: seen", flush=True)
+                return True
+        time.sleep(0.5)
+    print(f"  line {text!r}: NOT SEEN", flush=True)
+    return False
+
+
 def aarch64_serial(kernel, serial, qmp):
     """The aarch64 kernel under QEMU (virt, TCG), its serial console shown
     in the QEMU window as text and logged to `serial`: the real serial
@@ -200,6 +226,8 @@ def take(image, steps, out, raster="1080p60", extra=(), scene="", command="", ma
             done = companion.step(s, comp, q, out)
             if done is None:
                 done = typist.step(s, q, out, seed=steps_seed)
+            if done is None:
+                done = serial_step(s, serial)
             if done is None:
                 done = run(q, s, out, str(serial))
             if not done:

@@ -10,9 +10,9 @@ Medium, flush left on the first column. One line weight for every line, no
 glow, no bloom, no particles; cyan only on the focus, the block behind the
 chapter label. The mark is the kit file (kit.py).
 
-GRID holds the shared grid tokens in pixels at 1920x1080, scaled with the
-short side. The same values go to the loader and the website; once they
-are in nonos-brand-spec (grid.rs) this table reads them from there.
+GRID holds the shared grid tokens, read from nonos-brand-spec (grid.rs,
+mod frame) in pixels at 1080 lines and scaled with the short side: the
+loader, the website and the films read one copy.
 
 Every readout is data from the take a plate stands over (commit, image
 sha256, raster, frame, step), passed in by the edit from the manifest, never
@@ -21,24 +21,36 @@ image sha256, one bar per bit pair, with the digest printed under them: a
 decal that says which image the film shows, not a scannable code."""
 
 import contextlib
+import re
 
 from PIL import Image, ImageDraw
 
 from . import kit, title
+from .brand import SPEC
 from .title import Painter, entrance, step_px
 
-GRID = {
-    "columns": 12,
-    "margin_px": 48,
-    "line_px": 1,
-    "hairline_alpha": 0.06,
-    "mark_px": 12,
-    "mark_alpha": 0.25,
-    "telemetry_px": 15,
-    "telemetry_alpha": 0.35,
-    "telemetry_rise_px": 18,
-    "baseline_px": 10,
-}
+def frame_tokens():
+    """The grid tokens from nonos-brand-spec (grid.rs, mod frame), the one
+    source the loader, the website and the films read: lengths in pixels at
+    1080 lines, opacities in percent."""
+    text = (SPEC / "grid.rs").read_text(encoding="utf-8")
+    body = text.split("pub mod frame")[1]
+    c = {k: int(v) for k, v in re.findall(r"pub const ([A-Z_]+): u32 = (\d+);", body)}
+    return {
+        "columns": c["COLUMNS"],
+        "margin_px": c["MARGIN"],
+        "line_px": c["HAIRLINE"],
+        "hairline_alpha": c["HAIRLINE_PERCENT"] / 100,
+        "mark_px": c["MARK_ARM"],
+        "mark_alpha": c["MARK_PERCENT"] / 100,
+        "telemetry_px": c["TELEMETRY_PX"],
+        "telemetry_alpha": c["TELEMETRY_PERCENT"] / 100,
+        "telemetry_rise_px": c["TELEMETRY_RISE"],
+        "baseline_px": c["BASELINE"],
+    }
+
+
+GRID = frame_tokens()
 
 
 def bars(hexdigest, n=None):

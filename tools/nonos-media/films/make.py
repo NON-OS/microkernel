@@ -30,7 +30,17 @@ DESK = "@shot:desktop"
 # the ledger, VERIFIED and the time), held as a still of its screen golden
 # until the loader draws it; (path from the repository root, sha256), or
 # None while the golden is not in the tree.
-LEDGER = None
+LEDGER = {
+    "1080p60": ("userland/boot_screen_proofs/tests/goldens/ledger_6_verified_1920x1080.png",
+                "b5bb11d355aa73db5014fb5b10bad4ab7efb8123595719932e88da7388a10d91"),
+    "2160p60": ("userland/boot_screen_proofs/tests/goldens/ledger_6_verified_3840x2160.png",
+                "bdb47f83018a16dd1c20c9a5323d02df87850c17e5f3ef402cc580f0281857e1"),
+}
+# Why a shielded payment cannot be filmed yet (PRIVATE): the shield service
+# is not on the depth-26 pool, the Local dev chain has no pool or recipient
+# from the kit, and five presses of a payment need the pointer.
+SHIELD_HOLD = ("the shield service on the depth-26 pool, a dev kit pool and recipient on Local dev chain, "
+               "and keyboard keys for the five pointer-only presses of a payment")
 # A chapter card line, where the screen needs one.
 LINES = {"shield": "Local dev chain. No public network.", "nox": "Local dev chain. No public network.",
          "apple": "The real serial boot of the aarch64 kernel, emulated under QEMU."}
@@ -51,7 +61,7 @@ HERO = [
     ("python", "@type:linux python3 -m pip", "@type:linux python3 -m pip+240", "", 12),
     ("docs", "@type:docs", "@type:docs+300", "media.hero.docs", 12),
     ("nsh", "@type:nsh", "@type:nsh+300", "media.hero.nsh", 12),
-    ("transfer", "@shot:proof-300", "@shot:proof+60", "media.hero.transfer", 20),
+    ("proofs", "@type:receipt", "@type:receipt+360", "media.hero.proof", 20),
     ("card", {"kind": "mark", "headline": "NØNOS", "label": "Boot it and check"}, 240, "media.hero.end", 0),
 ]
 # The cuts take shots of the hero by index, with their own lengths.
@@ -77,10 +87,10 @@ CHAPTERS = {
                  ("privacy-amnesic-2", "@type:linux", "@type:linux+420"), ("proofs", "@type:receipt", "@type:receipt+600")]),
     "shield": ("05", "Shielded pool", "Private, and proven sound",
                [("transfer", "@shot:wallet-120", "@shot:wallet+480"), ("transfer", "@shot:proof-600", "@shot:proof+180")]),
-    "nox": ("06", "NOX", "Stake, settle, shield",
+    "nox": ("06", "NOX", "Signed apps, and a chain of its own",
             [("nox-install", "@type:market list", "@type:market list+480"),
              ("nox-install", "@shot:installed-300", "@shot:installed+60"), ("nox-install", "@type:linux", "@type:linux+600"),
-             ("transfer", "@shot:wallet-120", "@shot:wallet+600")]),
+             ("wallet-devchain", "@shot:wallet-devchain-120", "@shot:wallet-devchain+600")]),
     "nsh": ("07", "nsh and confidential compute", "Check the host, then trust the shell",
             [("nsh", "@type:nsh", "@type:nsh+1500")]),
     "linux": ("08", "Linux personality", "Linux programs, in a box",
@@ -151,7 +161,7 @@ DOCS = [
       ("@shot:telegram-180", "@shot:telegram+60", "window"),
       ("@type:linux --box offline", "@shot:refused-net+60", "refused")], None),
     ("transfer", "Make a private transfer", "transfer",
-     [("@shot:wallet-60", "@shot:wallet+480", "wallet"), ("@shot:proof-480", "@shot:proof+120", "proof")], None),
+     [("@shot:wallet-60", "@shot:wallet+480", "wallet"), ("@shot:proof-480", "@shot:proof+120", "proof")], SHIELD_HOLD),
     ("airgap", "Switch to Air-Gapped", "privacy-airgap",
      [("@shot:menu-60", "@shot:menu+150", "menu"), ("@type:nym", "@shot:no-route+60", "nym"),
       ("@type:audit", "@shot:audit-airgap+120", "audit")], LEDGER_HOLD),
@@ -195,6 +205,8 @@ def toml(film, ms, shots, audio=None):
         elif s[0] == "still":
             path, sha = s[1] or ("pending", "pending")
             lines += [f"still = {q(path)}", f"sha256 = {q(sha)}", f"frames = {s[2]}"]
+            if len(s) > 5 and s[5]:
+                lines.append(f"crop = {q(s[5])}")
         else:
             lines += [f"master = {q(s[0])}", f"in = {q(s[1])}", f"out = {q(s[2])}"]
             if len(s) > 5 and s[5]:
@@ -220,6 +232,13 @@ def later(point, frames):
     m = re.match(r"^(@.+?)([+-]\d+)?$", point)
     off = int(m.group(2) or 0) + frames
     return f"{m.group(1)}{off:+d}"
+
+
+def still_for(shot, raster):
+    """A hero shot with its still resolved to the golden of `raster`."""
+    if shot[0] == "still" and isinstance(shot[1], dict):
+        return ("still", shot[1][raster], *shot[2:])
+    return shot
 
 
 def length_of(shot):
@@ -249,14 +268,14 @@ def films(takes):
         name = "hero" if raster == "1080p60" else "hero-4k"
         film = {"id": name, "title": TITLE, "licence": LICENCE, "raster": size, "fps": 60, "grade": "film",
                 "style": "plate", "deliver": [f"h264:{size}", f"av1:{size}"], "poster_frame": 900}
-        out[name] = toml(film, masters(scenes, raster, takes), HERO, [bed])
+        out[name] = toml(film, masters(scenes, raster, takes), [still_for(x, raster) for x in HERO], [bed])
     for length, cut in (("30", CUT_30), ("15", CUT_15)):
         for aspect, size, raster, crop in (("16x9", "1920x1080", "1080p60", None), ("9x16", "1080x1920", "2160p60", VERTICAL),
                                            ("1x1", "1080x1080", "2160p60", SQUARE)):
             shots = []
             for i, n in cut:
-                s = trimmed(HERO[i], n)
-                shots.append(s if s[0] in ("card", "still") else (*s, crop))
+                s = trimmed(still_for(HERO[i], raster), n)
+                shots.append(s if s[0] == "card" else (*s, crop))
             # The end card takes up the rest, so the cut runs exactly its length.
             run = sum(length_of(x) for x in shots) - sum(x[4] for x in shots[:-1])
             end = shots[-1]
@@ -277,6 +296,8 @@ def films(takes):
         film = {"id": f"chapter-{num}-{key}", "title": f"{TITLE}: {label}", "licence": LICENCE, "raster": "1920x1080",
                 "fps": 60, "grade": "film", "style": "plate", "deliver": ["h264:1920x1080", "av1:1920x1080",
                                                                           "h264:1280x720"], "poster_frame": 240}
+        if key == "shield":
+            film["hold"] = SHIELD_HOLD
         out[film["id"]] = toml(film, masters({p[0] for p in parts}, "1080p60", takes), shots,
                                [bed])
     end = ("card", {"kind": "mark", "headline": "NØNOS", "label": "0.9.4"}, 120, "", 0)

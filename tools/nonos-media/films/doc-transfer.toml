@@ -10,6 +10,7 @@ style = "plate"
 deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
 poster_frame = 120
 audio = false
+hold = "the shield service on the depth-26 pool, a dev kit pool and recipient on Local dev chain, and keyboard keys for the five pointer-only presses of a payment"
 burn = ["h264:1920x1080"]
 
 [masters]

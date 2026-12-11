@@ -137,7 +137,15 @@ timing goes to the manifest with its frames and its rule.
 
 `burn = ["h264:1920x1080"]` in `[film]` makes that web file again in every
 locale in `i18n/`, captions burned in (the doc clips); every film also gets
-a sidecar WebVTT a locale. A stat card carries no typed figure: it names a take
+a sidecar WebVTT a locale. Geist draws Latin, Greek and Cyrillic; Arabic,
+Persian, Devanagari and CJK captions take their Noto faces, which the build
+host provides (`fonts-noto-core`, `fonts-noto-cjk`), and Arabic and Persian
+sit on the right margin, ordered and shaped by libass (fribidi, harfbuzz).
+
+Two serial steps match exactly: `line:TEXT[:SECS]` waits for a serial line
+that is TEXT whole (an install says `[LINUX] installing` first and
+`[LINUX] installed but unvouched` when it is refused), and `absent:TEXT`
+fails when any line holds TEXT. A stat card carries no typed figure: it names a take
 and a pattern, and the build reads the number from that take serial log,
 with its source line (commit, image, command). There are no speed changes;
 a wait is cut out, never sped up.
@@ -191,8 +199,8 @@ are a decal, not a scannable code.
 | telemetry | JetBrains Mono caps 15, tracking 0.18 em, `text` at 35%, baseline 18 above the frame |
 | baseline unit | 10 |
 
-The same tokens serve the loader and the website; once they are in
-`nonos-brand-spec` (`grid.rs`), `plate.GRID` reads them from there. The
+`plate.GRID` reads these from `nonos-brand-spec` (`grid.rs`, `mod frame`),
+the one copy the loader and the website read too. The
 `film` grade is a soft luma S-curve at a fifth, black held at black; every
 palette token stays within 12/255 of itself.
 
@@ -242,12 +250,16 @@ Chromium on the build host.
   20 locales): captions read the same layout here until the website copy
   is filled.
 - The film licence: the EDLs say `CC-BY-4.0` as a placeholder.
-- Lanes: `vault`, the second guest for `nsh`; the Wallet `Local dev chain`
-  network routed to the host anvil for `transfer` and `nox-install`; the
-  aarch64 display image for the Apple chapter; the data disk for
-  `install-disk`.
-- Scene values: `{shield_steps}`, `{app}` and `{app_command}` (a catalogue
-  listing on the dev chain), `{package}` (a package the drive carries),
+- Lanes: `vault`, the second guest for `nsh`; the aarch64 display image for
+  the Apple chapter; the data disk for `install-disk`. `wallet-devchain`
+  needs a dev-profile image, anvil with `nox/vyper/tools/devnet.py` on the
+  host and `--qemu-arg=--dev-chain`; `nox-install` needs
+  `tools/nonos-mirror-relay` running on the host before boot.
+- The shielded payment (`transfer`; the shield chapter and its doc clip are
+  held): the shield service on the depth-26 pool, a dev kit pool and
+  recipient on Local dev chain, and keyboard keys for the five presses a
+  payment now needs the pointer for.
+- Scene values: `{shield_steps}`, `{package}` (a package the drive carries),
   `{passphrase}`.
 - Every scene is rehearsed once, stills only, before it is filmed
   (`tools/nonos-drive --steps scenes/<scene>.steps`); the commands `docs`,

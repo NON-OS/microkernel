@@ -1,5 +1,8 @@
-# An app installed from the NOX market catalogue on the local dev chain,
-# then run. The catalogue and licence settle on the dev chain only.
+# An app installed from the NOX market catalogue, then run: age, a free
+# listing. The install fetches over the dev mirror (tools/nonos-mirror-relay
+# on the host before boot) and checks the listing signature; it pays nothing
+# and settles nothing on any chain. The run waits for the whole line
+# "[LINUX] installed" and fails if the install was refused as unvouched.
 until:stepped aside at:1500
 until:live session: offering the installer:180
 wait:4
@@ -14,12 +17,13 @@ type:market list
 key:ret
 wait:10
 shot:catalogue
-type:market install {app}
+type:market install linux.age
 key:ret
-until:[LINUX] install:900
+line:[LINUX] installed:900
+absent:[LINUX] installed but unvouched
 wait:5
 shot:installed
-type:linux {app_command}
+type:linux age --version
 key:ret
 wait:15
 shot:ran

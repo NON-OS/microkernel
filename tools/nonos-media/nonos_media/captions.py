@@ -22,6 +22,16 @@ from .brand import load
 from .plate import GRID
 
 FALLBACK = "en"
+# Geist draws Latin, Greek and Cyrillic; every other script a caption may
+# need has its Noto face (SIL OFL), found by libass through fontconfig on
+# the host (README: fonts-noto-core and fonts-noto-cjk). Arabic and Persian
+# read right to left: libass orders them (fribidi) and shapes them
+# (harfbuzz), commands stay left-to-right runs inside, and the caption
+# sits on the right margin instead of the left.
+SCRIPT_FACE = {"ar": "Noto Sans Arabic", "fa": "Noto Sans Arabic", "he": "Noto Sans Hebrew",
+               "hi": "Noto Sans Devanagari", "zh-Hans": "Noto Sans CJK SC", "zh-Hant": "Noto Sans CJK TC",
+               "ja": "Noto Sans CJK JP", "ko": "Noto Sans CJK KR"}
+RTL = {"ar", "fa", "he"}
 NAMESPACE = "media"
 
 
@@ -81,8 +91,10 @@ def ass(cue_list, table, locale, fps, size, missing=None):
     col = lambda rgb, a=0: f"&H{a:02X}{rgb[2]:02X}{rgb[1]:02X}{rgb[0]:02X}"
     k = min(w, h) / 1080
     margin = round(GRID["margin_px"] * 2 * k)
-    style = (f"Style: Default,{b.text_family} Medium,{px},{col((r, g, bl))},{col((r, g, bl))},"
-             f"{col(ground)},{col(ground, 0x38)},0,0,0,0,100,100,0,0,3,{round(px * 0.4)},0,1,"
+    face = SCRIPT_FACE.get(locale, f"{b.text_family} Medium")
+    align = 3 if locale in RTL else 1
+    style = (f"Style: Default,{face},{px},{col((r, g, bl))},{col((r, g, bl))},"
+             f"{col(ground)},{col(ground, 0x38)},0,0,0,0,100,100,0,0,3,{round(px * 0.4)},0,{align},"
              f"{margin},{margin},{round(120 * k)},1")
     out = ["[Script Info]", "ScriptType: v4.00+", f"PlayResX: {w}", f"PlayResY: {h}",
            "WrapStyle: 0", "ScaledBorderAndShadow: yes", "", "[V4+ Styles]",

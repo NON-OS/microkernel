@@ -9,6 +9,7 @@ grade = "film"
 style = "plate"
 deliver = ["h264:1920x1080", "av1:1920x1080", "h264:1280x720"]
 poster_frame = 240
+hold = "the shield service on the depth-26 pool, a dev kit pool and recipient on Local dev chain, and keyboard keys for the five pointer-only presses of a payment"
 
 [masters]
 transfer = { take = "../takes/transfer-1080p60", sha256 = "pending" }

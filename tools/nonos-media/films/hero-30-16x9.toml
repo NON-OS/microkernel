@@ -12,9 +12,9 @@ poster_frame = 60
 
 [masters]
 city = { take = "../takes/city-1080p60", sha256 = "pending" }
+proofs = { take = "../takes/proofs-1080p60", sha256 = "pending" }
 python = { take = "../takes/python-1080p60", sha256 = "pending" }
 tide = { take = "../takes/tide-1080p60", sha256 = "pending" }
-transfer = { take = "../takes/transfer-1080p60", sha256 = "pending" }
 
 [[shot]]
 card = { kind = "mark", headline = "NØNOS", label = "0.9.4" }
@@ -22,8 +22,8 @@ frames = 90
 fade = 20
 
 [[shot]]
-still = "pending"
-sha256 = "pending"
+still = "userland/boot_screen_proofs/tests/goldens/ledger_6_verified_1920x1080.png"
+sha256 = "b5bb11d355aa73db5014fb5b10bad4ab7efb8123595719932e88da7388a10d91"
 frames = 300
 caption = "media.hero.boot"
 fade = 12
@@ -50,10 +50,10 @@ caption = "media.hero.python"
 fade = 8
 
 [[shot]]
-master = "transfer"
-in = "@shot:proof-300"
-out = "@shot:proof+0"
-caption = "media.hero.transfer"
+master = "proofs"
+in = "@type:receipt"
+out = "@type:receipt+300"
+caption = "media.hero.proof"
 fade = 8
 
 [[shot]]
