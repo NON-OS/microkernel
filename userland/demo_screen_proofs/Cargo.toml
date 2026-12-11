@@ -55,6 +55,11 @@ nonos_tls = { path = "../nonos_tls" }
 nonos_vt = { path = "../nonos_vt" }
 nonos_scene = { path = "../nonos_scene" }
 nonos_route_link = { path = "../nonos_route_link" }
+# The route a request leaves by, which the boot card names of About.
+nonos_route_choice = { path = "../route_choice" }
+# The terminal dev command and its User-Agent, as capsule_terminal links them.
+nonos_dev = { path = "../nonos_dev" }
+nonos_user_agent = { path = "../nonos_user_agent" }
 # those of The desktop shell, as capsule_desktop_shell links them.
 nonos_audio_proto = { path = "../audio_proto" }
 nonos_launch_proto = { path = "../launch_proto" }

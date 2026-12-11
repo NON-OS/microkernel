@@ -24,6 +24,7 @@ mod app;
 mod attest;
 pub mod boot_attest;
 mod calls;
+mod dev;
 mod jobs;
 mod machine;
 mod proc;
@@ -46,22 +47,22 @@ mod procstat {
 }
 
 pub use app::*;
-pub use procstat_mem::mem_kb;
 pub use attest::{
     mk_attest_doc, mk_attest_entries, mk_attest_status, AttestStatus, ATTEST_ENTRY_LEN,
     ZK_PATH_ONLY, ZK_STARK,
 };
 pub use calls::{
     mk_cap_check, mk_getpid, mk_ipc_call_timeout, mk_keeping, mk_service_lookup, mk_time_millis,
-    mk_uptime_ms, pass_ms,
-    nonos_display_dimensions,
+    mk_uptime_ms, nonos_display_dimensions, pass_ms,
 };
+pub use dev::mk_dev_grant_confirm;
 pub use handoff::{Handoff, Look};
 pub use jobs::*;
 pub use machine::{mk_boot_census, show, CENSUS, OWN_PID};
 pub use proc::{
     mk_proc_stat, ProcStatEntry, ProcStatHeader, PROC_FLAG_DEBUG_WITHHELD, PROC_NAME_LEN,
 };
+pub use procstat_mem::mem_kb;
 pub use quiet::*;
 pub use seat::WorkerSeat;
 pub use surface::*;
