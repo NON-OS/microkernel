@@ -29,6 +29,9 @@ pub struct Capsule {
     pub pid: u32,
     pub name: String,
     pub caps: u64,
+    /// What the attestation registry measured it as when it was first seen;
+    /// all zeros when the registry had no entry for it.
+    pub measurement: [u8; 32],
     pub started_ms: u64,
     pub exited_ms: Option<u64>,
     pub killed: bool,

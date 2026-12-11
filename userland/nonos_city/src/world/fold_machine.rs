@@ -52,6 +52,7 @@ impl City {
             pid: e.pid,
             name: e.capsule.to_string(),
             caps: e.caps,
+            measurement: e.measurement,
             started_ms: t,
             exited_ms: None,
             killed: false,

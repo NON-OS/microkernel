@@ -26,11 +26,13 @@ mod landmarks;
 pub mod layout;
 mod meet;
 mod parts;
+mod proof_rows;
 mod receipt_rows;
 
 pub use city::{City, PEERS_KEPT, SHIPS_KEPT, SPARKS_KEPT};
 pub use fold_machine::ENGINE_STALE_MS;
 pub use landmarks::*;
 pub use parts::*;
+pub use proof_rows::{digest_prefix, proof_rows, ProofRow};
 pub mod work;
 pub use receipt_rows::{admission_name, rows, sealed, Check, Checked, Row, LINK_NAMES};
