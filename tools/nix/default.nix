@@ -148,5 +148,12 @@ in
 
   inherit checks apps;
   devShells.default = shell;
+  # The same shell with the proof toolchains (proof-tools.nix), apart so the
+  # build lanes do not fetch Lean and Charon nightly: `nix develop .#proofs
+  # -c python3 tools/extraction/regen.py`, and `lake build` in a Lean tree.
+  devShells.proofs = shell.overrideAttrs (o: {
+    name = "nonos-proofs";
+    nativeBuildInputs = o.nativeBuildInputs ++ import ./proof-tools.nix { inherit pkgs lib; };
+  });
   formatter = pkgs.nixfmt;
 }
