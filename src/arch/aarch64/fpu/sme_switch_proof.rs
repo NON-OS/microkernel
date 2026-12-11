@@ -89,7 +89,7 @@ const TP_A: u64 = 0x7a7a_0001;
 const TP_B: u64 = 0x7b7b_0002;
 
 /// Write TPIDR2_EL0 (Some), or read it (None); 0 where it is not in use.
-fn tpidr2(v: Option<u64>) -> u64 {
+pub(super) fn tpidr2(v: Option<u64>) -> u64 {
     if !super::sme_tpidr2::in_use() {
         return 0;
     }

@@ -71,8 +71,10 @@ proof-sme          built with nonos-proof-sme: the boot CPU asks for a 512-bit
                    restore brought it back; then that two slots switched
                    out and in by the halves of the context switch, one in
                    streaming mode with ZA on and one in streaming mode
-                   alone, each get back their own state; then the core
-                   cell markers
+                   alone, each get back their own state; then that a slot
+                   redirected mid-SME by a thread redirect delivery and op 2
+                   halves gets back every byte after a handler used SME;
+                   then the core cell markers
 esp-capsules       esp-userspace with the capsules of the init built in (ARM_CAPSULES):
                    the kernel verifies the signature of each one and spawns it, and
                    says so for ramfs, keyring, entropy, crypto and vfs in turn;
@@ -257,6 +259,7 @@ FIQ_TOOK = [f"[FIQ-PROOF] cpu={cpu} took 100 ticks as FIQ" for cpu in (1, 2, 3)]
 # SME at the 512-bit vector the proof asks for (src/arch/aarch64/fpu/sme_proof.rs).
 SME_HELD = re.compile(r"^\[SME-PROOF\] svl=64 sme2=[01] saved=yes entering-zeroed=yes restored=yes$")
 SME_SWITCH = "[SME-PROOF] switch: a=yes b=yes"
+SME_REDIRECT = "[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded"
 EC_DATA_ABORT_SAME = 0x25
 DFSC_TRANSLATION_L0 = 0x04
 WNR = 1 << 6
@@ -388,6 +391,9 @@ def judge_sme(lines, elf):
     sme = [line for line in lines if line.startswith("[SME-PROOF]")]
     held = len(sme) == 2 and SME_HELD.match(sme[0]) and sme[1] == SME_SWITCH
     failed = [] if held else [f"SME proof lines: {sme}"]
+    redirect = [line for line in lines if line.startswith("[SME-REDIRECT]")]
+    if redirect != [SME_REDIRECT]:
+        failed.append(f"want exactly `{SME_REDIRECT}`, got {redirect}")
     return failed + judge_core(lines, elf)
 
 
@@ -856,14 +862,19 @@ def self_test():
         ("proof-timer-fiq", FIQ_MOVED + good_core[:2] + ["[TRAP] FIQ EL1 elr=0x0000000040100000"] + FIQ_TOOK,
          False),
         ("proof-timer-fiq", FIQ_MOVED + FIQ_TOOK, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH] + good_core, True),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=1 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH] + good_core, True),
+        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH, SME_REDIRECT] + good_core, True),
+        ("proof-sme", ["[SME-PROOF] svl=64 sme2=1 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH, SME_REDIRECT] + good_core, True),
         ("proof-sme", good_core, False),
+        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH] + good_core, False),
+        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH,
+                       "[SME-REDIRECT] delivered=yes restored=no handler-sme=kept"] + good_core, False),
+        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH,
+                       "[SME-REDIRECT] delivered=no restored=yes handler-sme=discarded"] + good_core, False),
         ("proof-sme", ["[SME-PROOF] svl=32 sme2=0 saved=yes entering-zeroed=yes restored=yes"] + good_core, False),
         ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=no"] + good_core, False),
         ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=no restored=yes"] + good_core, False),
         ("proof-sme", ["[SME-PROOF] no SME on this core"] + good_core, False),
-        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH], False),
+        ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH, SME_REDIRECT], False),
         ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes"] + good_core, False),
         ("proof-sme", ["[SME-PROOF] svl=64 sme2=0 saved=yes entering-zeroed=yes restored=yes", SME_SWITCH.replace("b=yes", "b=no")] + good_core, False),
     ]

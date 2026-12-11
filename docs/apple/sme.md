@@ -63,6 +63,11 @@ its slot (`fpu/sme_tpidr2.rs`).
   since the handler would start with state the AAPCS64 call does not
   allow (`fpu/guest.rs`, `refuse_if_sme_live`). The handlers of the libc start
   with both off.
+- A native thread redirected mid-SME ([ADR 0002](../../adr/0002-thread-redirect.md))
+  is delivered at once: its SME state, area and TPIDR2_EL0 move into the
+  redirect held context (`fpu/held.rs`), and the handler starts with SME
+  shut and TPIDR2_EL0 0. Op 2 discards whatever SME state the handler made
+  and gives the thread back its own; the tick neither allocates nor frees.
 - A foreign exec starts the new image with a fresh FP/SIMD and SME unit:
   SME shut, SVCR clear and TPIDR2_EL0 zero (`sme_tpidr2::fresh_image`).
 - A native program learns of SME from the `hwcap=` and `hwcap2=` words the
@@ -91,7 +96,8 @@ open with streaming mode or ZA on (`idle_states/allow.rs`,
 
 | Check | What it holds |
 |---|---|
-| `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch, each with its own TPIDR2_EL0 |
+| `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch, each with its own TPIDR2_EL0; a slot redirected in streaming mode with ZA on, through the delivery and op 2 halves, back byte for byte with its TPIDR2_EL0, FPSR and FPCR after a handler used SME (`[SME-REDIRECT] delivered=yes restored=yes handler-sme=discarded`) |
+| `kernel_proofs` (`thread_redirect/arm`) | the hand-over on the host: no allocation at delivery, the same area back, TPIDR2_EL0, SVCR and FPSR round trips, and a clean FP/SIMD state for the handler |
 | `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each; the kernel `[SME] svl= ezt0= smever=` line at the first open; the classes of Tide declared from the hwcap words, and its SME tiles against dot where the SMOPA of the unit is the architecture |
 | `tide-sme-check` on the M5 | the tiled products of the SME class bit for bit against the dot-product class on the unit of the M5 ([decode on the M5](m5-decode.md), step 5) |
 | `apple_proofs` and its `hwcap` fuzz target | the HWCAP words from any ID registers: no SME bit unless the core has SME and it is offered |
@@ -99,9 +105,6 @@ open with streaming mode or ZA on (`idle_states/allow.rs`,
 
 ## Not yet
 
-- The proof-sme cell for an asynchronous redirect (ADR 0002): a thread
-  marked mid-SME, its handler using SME, every byte checked after op 2.
-  The kernel holds SME across the redirect; host tests hold the hand-over.
 - A run on the M5 itself: SME2 ZT0 moves and EZT0 have run in no
   emulator, since QEMU 8.2 has SME1 alone, and its 4-way SMOPA is not the
   those of architecture, so the SME tiles' equality with dot is the M5 to show

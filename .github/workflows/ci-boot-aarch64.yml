@@ -46,7 +46,8 @@ name: ci-boot-aarch64
 #                      markers
 #   proof-sme          a pattern moved through SME Z, P, ZA (and ZT0 with
 #                      SME2) by the save and restore paths comes back whole,
-#                      and entering streaming mode afresh zeroes it
+#                      and entering streaming mode afresh zeroes it; a slot
+#                      redirected mid-SME comes back whole after op 2
 #   esp-capsules       esp-userspace with the capsules of the init built for aarch64,
 #                      signed, enrolled and carried by the kernel, which
 #                      verifies and spawns each of them; the ZA of proof_io, Z0,

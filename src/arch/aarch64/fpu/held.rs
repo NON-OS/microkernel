@@ -26,6 +26,7 @@ use alloc::boxed::Box;
 use super::context::FpSimdContext;
 use super::current::with_slot;
 use super::save::save;
+use super::slot::FpSimdSlot;
 use super::sme_slot::SmeHeld;
 
 /// The state a delivery keeps, in the redirect slot of the thread.
@@ -57,25 +58,27 @@ pub fn blank() -> Option<Box<HeldFpu>> {
 /// mode, which the FP/SIMD save needs, then the area moves into `h`. The
 /// thread is left with SME shut and TPIDR2_EL0 0, the ZA of AAPCS64 off.
 pub fn keep_into(h: &mut HeldFpu) {
-    let kept = crate::arch::run_without_interrupts(|| {
-        with_slot(|s| {
-            super::sme_tpidr2::keep(s);
-            super::sme_switch::out(s);
-            if s.enabled {
-                // SAFETY: the slot is enabled, so the unit is on and its
-                // registers are those of this thread; `out` has left streaming
-                // mode, where this save would be illegal.
-                unsafe { save(&mut s.ctx) };
-                s.valid = true;
-            }
-            h.simd = if s.valid { s.ctx.clone() } else { FpSimdContext::zeroed() };
-            s.sme.give(&mut h.sme);
-            super::sme_tpidr2::put(s);
-        })
-    });
+    let kept = crate::arch::run_without_interrupts(|| with_slot(|s| keep_slot(s, h)));
     if kept.is_none() {
         h.simd = FpSimdContext::zeroed();
     }
+}
+
+/// `keep_into` on a given slot, whose registers are the CPU now: the
+/// the slots of boot proof go through the same steps a thread does.
+pub(super) fn keep_slot(s: &mut FpSimdSlot, h: &mut HeldFpu) {
+    super::sme_tpidr2::keep(s);
+    super::sme_switch::out(s);
+    if s.enabled {
+        // SAFETY: the slot is enabled, so the unit is on and its registers
+        // are those of this thread; `out` has left streaming mode, where this save
+        // would be illegal.
+        unsafe { save(&mut s.ctx) };
+        s.valid = true;
+    }
+    h.simd = if s.valid { s.ctx.clone() } else { FpSimdContext::zeroed() };
+    s.sme.give(&mut h.sme);
+    super::sme_tpidr2::put(s);
 }
 
 /// At op 2: the SME state of the handler is discarded, never refused, and the
@@ -83,12 +86,15 @@ pub fn keep_into(h: &mut HeldFpu) {
 /// the FP/SIMD registers, then the SME state over them.
 pub fn give_back(h: &mut HeldFpu) {
     crate::arch::run_without_interrupts(|| {
-        with_slot(|s| {
-            super::sme_tpidr2::discard(s);
-            s.sme.take_back(&mut h.sme);
-            s.ctx.clone_from(&h.simd);
-            s.valid = true;
-            super::switch::in_slot(s);
-        });
+        with_slot(|s| give_back_slot(s, h));
     })
+}
+
+/// `give_back` on a given slot, as `keep_slot` is `keep_into`.
+pub(super) fn give_back_slot(s: &mut FpSimdSlot, h: &mut HeldFpu) {
+    super::sme_tpidr2::discard(s);
+    s.sme.take_back(&mut h.sme);
+    s.ctx.clone_from(&h.simd);
+    s.valid = true;
+    super::switch::in_slot(s);
 }
