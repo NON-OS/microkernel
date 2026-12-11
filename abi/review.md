@@ -172,13 +172,32 @@ shown.
 - `OP_GET_REVIEWS` answers `u16 mine` and then the records as section 5
   lays them out: the first `mine` were written here.
 
-## 7. Where this comes from
+## 7. Carried between machines
+
+- The City carries reviews over the Agora (`city_agora`, frame kind 6,
+  `Review`: the sender address and the record, at most 916 bytes, so a
+  review longer than that stays on its machine; the window of the
+  Marketplace writes at most 280 characters, well inside it).
+- It asks the market for the reviews written here with
+  `OP_SHARE_REVIEWS` (15), from the City only: `u16 from`, answered
+  `u16 total` and the records from `from` on that fit one answer. It sends
+  each to each peer once and all again each hour.
+- A review from a peer is put with `OP_PUT_REVIEW`. The City takes at most
+  32 an hour from one address and 256 from all, so a flood from one peer
+  or from many made-up addresses is cut before the market; the market
+  then bounds what it keeps (section 5).
+- Only reviews written on a machine leave it: a City does not pass on
+  what it was sent, so a review reaches the peers of its writer.
+
+## 8. Where this comes from
 
 - The fixed numbers: `userland/nonos_review/src/consts.rs`.
 - The writer: `userland/nonos_review/src/record.rs` and `src/sign.rs`.
 - The reader: `userland/nonos_review/src/read.rs`, the field rules
   `src/words.rs`, the words of each refusal `src/refused.rs`.
 - The id and the tag: `userland/nonos_review/src/tag.rs`.
-- The pools, their files, the key and the writer:
+- The pools, their files, the key, the writer and the pages shared:
   `userland/capsule_market/src/reviews/`.
+- The carrying: `userland/city_agora/src/carry.rs`,
+  `userland/capsule_city/src/city/agora/reviews.rs`.
 - The Ed25519 verifier: `userland/nonos_ed25519/src/signature.rs`.

@@ -34,6 +34,8 @@ pub const MAX_FRAME: usize = 1024;
 pub const PART_MAX: usize = MAX_FRAME - HEAD_LEN - 16 - 16;
 pub const TEXT_MAX: usize = MAX_FRAME - HEAD_LEN - ADDRESS_LEN;
 pub const NAME_MAX: usize = 48;
+/// The longest review one frame carries.
+pub const RECORD_MAX: usize = MAX_FRAME - HEAD_LEN - ADDRESS_LEN;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Body {
@@ -64,6 +66,12 @@ pub enum Body {
     Message {
         from: Address,
         text: String,
+    },
+    /// An NRV1 review written on the sending machine, carried as it was
+    /// signed; the market of the receiver checks it whole.
+    Review {
+        from: Address,
+        record: Vec<u8>,
     },
 }
 
@@ -107,6 +115,7 @@ impl Body {
             Body::VisitPart { .. } => 3,
             Body::VisitRefused { .. } => 4,
             Body::Message { .. } => 5,
+            Body::Review { .. } => 6,
         }
     }
 }

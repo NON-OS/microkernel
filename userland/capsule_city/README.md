@@ -62,7 +62,12 @@ A `no_std` application on `nonos_app_skeleton`. `src/main.rs` calls
     each frame does:
     - an ask to visit is answered with the log of the city, or refused;
     - the parts of a visit are laid and checked by their seals;
-    - a message is recorded.
+    - a message is recorded;
+    - a review is put to the market of this machine (`OP_PUT_REVIEW`),
+      which checks it whole (`src/city/agora/reviews.rs`).
+  - Once a minute it asks the market for the reviews written here
+    (`OP_SHARE_REVIEWS`) and sends each to each peer once, a few frames a
+    look, and all again each hour.
   - Messages and visits, made and served, are `message` and `peer_visit`
     records in the log.
   - Keys:

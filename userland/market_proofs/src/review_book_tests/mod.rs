@@ -22,5 +22,8 @@ mod fixture;
 mod limits;
 mod listed;
 mod mine;
+mod share;
+#[path = "../../../capsule_market/src/reviews/share.rs"]
+mod share_page;
 mod status;
 mod writer;

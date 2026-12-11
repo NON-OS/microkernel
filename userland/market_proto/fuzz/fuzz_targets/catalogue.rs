@@ -70,6 +70,9 @@ fn reviews(body: &[u8]) {
     if let Some((listing, stars, text)) = parse_write_review(body) {
         assert_eq!(write_review_body(listing, stars, text).as_deref(), Some(body));
     }
+    if let Some((total, records)) = parse_share_answer(body) {
+        assert_eq!(share_answer(total, &records).as_deref(), Some(body));
+    }
 }
 
 fn framed(data: &[u8]) {
