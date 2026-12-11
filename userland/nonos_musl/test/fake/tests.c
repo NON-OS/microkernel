@@ -2065,6 +2065,7 @@ static int connect_loopback_nb(void)
 	return 0;
 }
 
+int statfs_store(void), statfs_lies(void);
 int sig_pending(void), sig_handler_mask(void), sig_alt_stack(void), sig_defaults(void);
 
 static const struct { const char *name; int (*fn)(void); } tests[] = {
@@ -2135,6 +2136,8 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "read_whole", read_whole },
 	{ "udp_datagrams", udp_datagrams },
 	{ "connect_loopback_nb", connect_loopback_nb },
+	{ "statfs_store", statfs_store },
+	{ "statfs_lies", statfs_lies },
 	{ "sig_pending", sig_pending },
 	{ "sig_handler_mask", sig_handler_mask },
 	{ "sig_alt_stack", sig_alt_stack },

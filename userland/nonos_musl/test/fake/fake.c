@@ -344,6 +344,15 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		files[f].len = size;
 		return 0;
 	}
+	case 14: { /* USAGE: files, bytes held, the name ceiling, then the byte
+		    * budget and what of it is free (capsule_vfs handlers/usage.rs) */
+		uint64_t held = 0, budget = 16 << 20;
+		int n = 0;
+		for (int i = 0; i < nfiles; i++) if (files[i].path[0]) { n++; held += files[i].len; }
+		put32(body, n); put64(body + 4, held); put32(body + 12, 64);
+		put64(body + 16, budget); put64(body + 24, held < budget ? budget - held : 0);
+		*blen = 32; return 0;
+	}
 	case 27: { /* SETTIMES path, accessed, modified: the times are not kept
 		    * here, only whether the path is there, as the store answers */
 		getpath(a, path);

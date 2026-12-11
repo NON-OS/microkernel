@@ -20,6 +20,7 @@
 #include <sys/ioctl.h>
 #include <sys/resource.h>
 #include <sys/stat.h>
+#include <sys/statfs.h>
 #include <sys/uio.h>
 #include <sys/syscall.h>
 #include <termios.h>
@@ -40,7 +41,7 @@
 
 enum { OP_OPEN = 1, OP_CLOSE, OP_READ, OP_WRITE, OP_STAT, OP_LIST,
        OP_MKDIR = 8, OP_UNLINK, OP_RENAME, OP_RMDIR, OP_TRUNCATE = 13, OP_CHMOD = 15,
-       OP_SEEK = 16, OP_SETTIMES = 27 };
+       OP_USAGE = 14, OP_SEEK = 16, OP_SETTIMES = 27 };
 /* In an OP_SETTIMES payload: leave this time as the store has it. */
 #define VFS_TIME_OMIT UINT64_MAX
 enum { VO_CREATE = 1, VO_TRUNC = 2, VO_APPEND = 4 };
@@ -486,6 +487,42 @@ static long do_utimens(const char *path, const struct timespec *ts)
 	rc = vfs_call(current_pid(), OP_SETTIMES, body, bl + 16, 0, 0);
 	if (rc == -ENOENT) return missing(path);
 	return rc < 0 ? rc : 0;
+}
+
+/* ------------------------------------------------------------ statfs */
+
+/* statfs and fstatfs: one store holds every file, so every path and every
+ * descriptor reports it, as vfs USAGE gives it. Its blocks are the clients'
+ * byte budget and those free what is left of it, 4 KiB each; its file nodes
+ * the store name ceiling and those not taken. To a caller outside the
+ * Linux personality trees the free part reads low, never high
+ * (capsule_vfs store/fdtable/usage.rs). A store whose answer has no budget
+ * in it, or a free part past the budget, is EIO. */
+#define NONOS_STORE_MAGIC 0x4e4f4e53   /* "NONS" */
+#define NONOS_ST_FLAGS (0x20 | 4 | 2)   /* ST_VALID, ST_NODEV, ST_NOSUID */
+static long do_statfs(struct statfs *f)
+{
+	unsigned char r[64];
+	uint32_t files, max;
+	uint64_t budget, free_bytes;
+	long n = vfs_call(current_pid(), OP_USAGE, 0, 0, r, sizeof r);
+	if (n < 0) return n;
+	if (n < 32) return -EIO;
+	memcpy(&files, r, 4);
+	memcpy(&max, r + 12, 4);
+	memcpy(&budget, r + 16, 8);
+	memcpy(&free_bytes, r + 24, 8);
+	if (free_bytes > budget) return -EIO;
+	memset(f, 0, sizeof *f);
+	f->f_type = NONOS_STORE_MAGIC;
+	f->f_bsize = f->f_frsize = 4096;
+	f->f_blocks = budget / 4096;
+	f->f_bfree = f->f_bavail = free_bytes / 4096;
+	f->f_files = max;
+	f->f_ffree = files < max ? max - files : 0;
+	f->f_namelen = 255;
+	f->f_flags = NONOS_ST_FLAGS;
+	return 0;
 }
 
 /* ------------------------------------------------------------ stat */
@@ -2146,8 +2183,16 @@ hidden long __nonos_file_syscall(long n, long a, long b, long c, long d, long e,
 #endif
 	case SYS_pipe2:
 		return __nonos_pipe_new((int *)a, b);
-	case SYS_statfs: case SYS_fstatfs:
-		return -ENOSYS;
+	case SYS_statfs: {
+		struct kstat k;
+		if ((rc = __nonos_resolve(AT_FDCWD, (const char *)a, path))) return rc;
+		if ((rc = stat_path(path, &k))) return rc;
+		return do_statfs((struct statfs *)b);
+	}
+	case SYS_fstatfs:
+		if (!(o = __nonos_fd_get(a))) return -EBADF;
+		__nonos_ofd_put(o);
+		return do_statfs((struct statfs *)b);
 #ifdef SYS_mknod
 	case SYS_mknod:
 #endif

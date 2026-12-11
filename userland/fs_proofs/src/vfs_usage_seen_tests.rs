@@ -44,3 +44,18 @@ fn a_stranger_is_never_told_less_than_the_store_holds() {
         assert!(bytes - exact_bytes < HIDDEN_BYTES_STEP, "{n} {size}");
     }
 }
+
+#[test]
+fn free_space_reads_low_to_a_stranger_and_moves_with_what_is_held() {
+    let (small, large) = (store(1, 1000), store(1, 5 << 20));
+    let (budget, exact) = small.space(true);
+    assert!(budget > 0 && exact <= budget);
+    assert!(large.space(true).1 < exact, "holding more leaves less free");
+    for s in [&small, &large] {
+        let ((b, exact), (b_seen, seen)) = (s.space(true), s.space(false));
+        assert_eq!(b, b_seen, "the budget is no secret");
+        assert!(seen <= exact && exact - seen < HIDDEN_BYTES_STEP);
+        assert_eq!(seen % HIDDEN_BYTES_STEP, 0);
+    }
+    assert_eq!(small.space(false), large.space(false), "inside one step, the same answer");
+}

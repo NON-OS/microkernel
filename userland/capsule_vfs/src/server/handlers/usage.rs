@@ -24,7 +24,8 @@ use crate::protocol::{encode_response, Request, OP_USAGE};
 use crate::store::Store;
 
 // Payload: u32 caller_pid. Reply body: u32 file_count, u64 bytes_used,
-// u32 max_files.
+// u32 max_files, then u64 budget and u64 free (the clients' byte budget and
+// what of it is free), which a caller reading only the first 16 bytes skips.
 pub fn usage(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let caller = match split_caller(req.payload, sender_pid) {
         Ok((caller, _)) => caller,
@@ -34,9 +35,12 @@ pub fn usage(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     // totals; anyone else their share rounded up (store/fdtable/usage.rs).
     let own = caller == 0 || mk_cap_check(caller, CAP_FOREIGN_EXEC);
     let (files, bytes, max) = if own { store.usage() } else { store.usage_seen() };
-    let mut body = Vec::with_capacity(16);
+    let (budget, free) = store.space(own);
+    let mut body = Vec::with_capacity(32);
     body.extend_from_slice(&files.to_le_bytes());
     body.extend_from_slice(&bytes.to_le_bytes());
     body.extend_from_slice(&max.to_le_bytes());
+    body.extend_from_slice(&budget.to_le_bytes());
+    body.extend_from_slice(&free.to_le_bytes());
     encode_response(OP_USAGE, req.flags, req.request_id, 0, &body)
 }

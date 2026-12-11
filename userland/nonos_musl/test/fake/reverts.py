@@ -377,6 +377,12 @@ REVERTS = {
     "sig-default-ignore": ("sig_defaults", "tests", [
         (SIG, "\tcase SIGCHLD: case SIGCONT: case SIGURG: case SIGWINCH:\n", "\tcase SIGCONT: case SIGURG:\n"),
     ]),
+    "statfs-free-past-budget": ("statfs_lies", "tests", [
+        (FD, "\tif (free_bytes > budget) return -EIO;\n", ""),
+    ]),
+    "statfs-missing-path": ("statfs_store", "tests", [
+        (FD, "\t\tif ((rc = stat_path(path, &k))) return rc;\n", ""),
+    ]),
     "dev-null": ("dev_null", "tests", [
         (FD, "\tif (dev) {\n\t\t/* The store has no devices", "\tif (0) {\n\t\t/* The store has no devices"),
     ]),
