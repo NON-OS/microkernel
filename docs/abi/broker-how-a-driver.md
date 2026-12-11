@@ -58,17 +58,17 @@ the [capability](../overview/glossary-boot-root-record.md#capability) gate in th
 | `MIRW` | `MkIrqWait` | `grant_id`, `last_seq`, `timeout_ms`, `out_ptr` | 0, or 1 when the timeout passed with the sequence unmoved; the sequence is written | Irq | `mk_irq_wait` |
 | `MDMM` | `MkDmaMap` | `device_id`, `claim_epoch`, `length`, `flags`, `out_ptr` | 0, with a `DmaMapOut` written | Dma | `mk_dma_map` |
 | `MDMU` | `MkDmaUnmap` | `grant_id` | 0 | Dma | `mk_dma_unmap` |
-| `MPCR` | `MkPciConfigRead` | `device_id`, `claim_epoch`, `offset`, `width` | the value of the register | Driver | `mk_pci_config_read` |
+| `MPCR` | `MkPciConfigRead` | `device_id`, `claim_epoch`, `offset`, `width` | The value of the register | Driver | `mk_pci_config_read` |
 | `MPCW` | `MkPciConfigWrite` | `device_id`, `claim_epoch`, `offset`, `value` | 0 | Driver | `mk_pci_config_write` |
 | `MPGT` | `MkPioGrant` | `device_id`, `claim_epoch`, `bar_index`, `flags`, `out_ptr` | 0, with a `PioGrantOut` written | Pio | `mk_pio_grant` |
 | `MPRD` | `MkPioRead` | `grant_id`, `port_offset`, `w`, `out_value` | 0, with the value written as a `u32` | Pio | `mk_pio_read` |
 | `MPWR` | `MkPioWrite` | `grant_id`, `port_offset`, `w`, `value` | 0 | Pio | `mk_pio_write` |
 | `MPRL` | `MkPioRelease` | `grant_id` | 0 | Pio | `mk_pio_release` |
 | `MHVB` | `MkHvBackdoor` | `cmd`, `arg`, `out_regs` | 0, with EAX, EBX, ECX and EDX written as `[u32; 4]` | Pio | `mk_hv_backdoor` |
-| `MHVP` | `MkHvPost` | `device_id`, `connection`, `msg_type`, `payload`, `len` | 0: on the root, one of the messages of the bus; on the record of a channel, `connection` 0, one of that channel | Driver | `mk_hv_post` |
-| `MHVR` | `MkHvRecv` | `device_id`, `out` | the length of the message, with header and payload written: on the root, those of the core; on the record of a channel, the answers of the host for it | Driver | `mk_hv_recv` |
+| `MHVP` | `MkHvPost` | `device_id`, `connection`, `msg_type`, `payload`, `len` | 0: on the root, one of the messages of the bus; on the record of a channel, `connection` 0, one of the messages of that channel | Driver | `mk_hv_post` |
+| `MHVR` | `MkHvRecv` | `device_id`, `out` | The length of the message, with header and payload written: on the root, those of the core; on the record of a channel, the answers of the host for it | Driver | `mk_hv_recv` |
 | `MHVE` | `MkHvEvents` | `device_id`, `out`, `words` | The words written: on the root, the flags but for channels given to drivers; on the record of a channel, one word, 1 if its flag was set | Driver | `mk_hv_events` |
 | `MHVS` | `MkHvSignal` | `device_id`, `connection` | 0; on the record of a channel, `connection` 0 and the connection of the host itself for it | Driver | `mk_hv_signal` |
-| `MHVC` | `MkHvChannel` | `root_device_id`, `relid` | The new channel record id; -ENOENT not offered, -EBUSY already given, -EPERM a host service | Driver | `mk_hv_channel` |
+| `MHVC` | `MkHvChannel` | `root_device_id`, `relid` | The id of the new channel record; -ENOENT not offered, -EBUSY already given, -EPERM a host service | Driver | `mk_hv_channel` |
 
 The rules behind the table:

@@ -23,8 +23,8 @@ Ports 4310 to 4505 of the [well-known service ports](ipc-ports.md#well-known-ser
 | 4446 | `power.off` | 4449 | `capsule_power`, its second name: the shell wiped power-off |
 | 4448 | `power` | 4449 | `capsule_power` |
 | 4450 | `net.dns` | 4451 | `capsule_net_dns` |
-| 4452 | `net.raw` | 4453 | `capsule_net_raw`, a lab build alone |
-| 4454 | `lab.probe` | 4455 | `capsule_lab_probe`, a lab build check of net.raw |
+| 4452 | `net.raw` | 4453 | `capsule_net_raw`, only in a lab build |
+| 4454 | `lab.probe` | 4455 | `capsule_lab_probe`, the check of net.raw in a lab build |
 | 4460 | `net.sockets` | 4461 | `capsule_net_sockets` |
 | 4470 | `net.nym` | 4471 | `capsule_net_nym` |
 | 4480 | `net.core` | 4481 | `capsule_net_core` |

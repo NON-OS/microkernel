@@ -42,7 +42,7 @@ pass back. See [Broker](broker.md) for the arguments and the records.
 
 These are the calls of capsule_acpi (`src/syscall/microkernel/acpi/dispatch.rs`). Every
 one but `MADN`, `MUPF` and `MAMT` also answers EPERM to anyone outside the `acpi`
-the thread group of service owner (`src/syscall/microkernel/acpi/owner_gate.rs`). Where
+thread group of the service owner (`src/syscall/microkernel/acpi/owner_gate.rs`). Where
 there is no ACPI, as on aarch64 and riscv64, each answers ENOSYS.
 
 | Tag | Number | Name | Capability | Gate | Meaning |

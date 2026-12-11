@@ -33,8 +33,8 @@ Part of [Broker](broker.md).
   `BAR_FLAG_PREFETCH` and for pages wholly inside it (`EINVAL` otherwise), and
   uncached until every CPU PAT has its WC entry
   (`src/hardware/broker/mmio/cache.rs`). Where the kernel maps the range
-  itself (the boot frame buffer, write-combining) the capsule gets the kernel
-  memory type whatever it asked, since one page under two memory types is
+  itself (the boot frame buffer, write-combining) the capsule gets the
+  memory type of the kernel whatever it asked, since one page under two memory types is
   undefined; two kernel mappings of the range that disagree refuse the map
   (`EINVAL`). Any other bit is `ENOTSUP`
   (`src/hardware/broker/mmio/memory_type.rs`).
@@ -50,7 +50,7 @@ Part of [Broker](broker.md).
   `validate_intx_request` wants the `irq_line` of the record as `irq_source`
   ([`src/hardware/broker/irq/validate/intx.rs:38-41`](../../src/hardware/broker/irq/validate/intx.rs#L38-L41 "irq_source")). On aarch64 and riscv64
   only INTx exists: `bind` refuses any flag, and `irq_source` must equal the
-  record `irq_source`, on aarch64 a GIC SPI from 32 to 1019
+  `irq_source` of the record, on aarch64 a GIC SPI from 32 to 1019
   ([`src/hardware/broker/irq/aarch64/bind.rs:48-83`](../../src/hardware/broker/irq/aarch64/bind.rs#L48-L83 "irq_source"),
   [`src/hardware/broker/irq/riscv64/bind.rs:37-71`](../../src/hardware/broker/irq/riscv64/bind.rs#L37-L71 "bind")). On x86_64 the broker
   vectors are `BROKER_VEC_MIN` to `BROKER_VEC_MAX`, 64 of them
