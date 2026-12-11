@@ -79,9 +79,12 @@ A red attempt is rewound and the next one is told why (`forge/again.rs`,
   the next, and told to a model it makes a run asked again ask another
   question;
 - that the error is one it was already told of, when it is; when the
-  report places the raise in a file the attempt wrote, that line and the
-  one before it are quoted as where the cause is (`forge/raiser.rs`;
-  `raiser_tests.rs`), not as a cause to look for somewhere else;
+  report places the raise in a file the attempt wrote, that line is quoted
+  as where the cause is, with the branch it is raised in and the `if` and
+  `elif` lines before an `else`, or else the line before it
+  (`userland/agent_forge/src/forge/raiser.rs`;
+  `userland/agent_forge_proofs/src/tests/raiser_tests.rs`), not as a cause
+  to look for somewhere else;
 - a Python attribute that hides a method of its class (`forge/shadow.rs`);
 - each form of bash in a shell script, with its line and the POSIX form
   to write in its place (`forge/posix.rs`, the forms in
