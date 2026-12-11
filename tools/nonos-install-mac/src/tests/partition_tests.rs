@@ -193,7 +193,7 @@ fn a_stop_after_the_shrink_says_how_to_restore_macos() {
     mac.part_fails = true;
     let r = partition(&mut mac, 0, REC, NOW);
     assert_eq!(r, Err(Stop::Command("diskutil addPartition")));
-    let said = "macOS's container is shrunk; run `nonos-install-mac uninstall` to restore it";
+    let said = "macOS's container is shrunk; run `sudo nonos-install-mac uninstall` to restore it";
     assert!(mac.logged.iter().any(|l| l == said), "{:?}", mac.logged);
     let reads = mac.ran.iter().filter(|c| c.as_str() == "diskutil apfs list -plist").count();
     assert_eq!(reads, 2, "macOS's group is read before the shrink and after the stop");
@@ -222,6 +222,9 @@ fn an_unrecorded_step_names_exactly_what_to_undo() {
     assert_eq!(partition(&mut mac, 100 * GIB, REC, NOW), unrecorded);
     let data = ["eraseVolume free free disk0s4", "eraseVolume free free disk0s3"];
     assert_eq!(steps(&mac), [&data[..], &["apfs resizeContainer disk0s2 0"]].concat());
+    // One hint, not two that disagree: the record cannot hold it, so no
+    // uninstall is offered.
+    assert!(!mac.logged.iter().any(|l| l.contains("uninstall")), "{:?}", mac.logged);
     // Nothing written before the shrink: nothing shrunk, nothing to undo.
     let mut mac = Recorded::m5();
     mac.fail_writes = true;
@@ -261,4 +264,23 @@ fn a_recorded_partition_that_is_not_nonos_type_is_never_erased() {
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NotOurs("disk0s3".into()))));
     assert_eq!(mac.parts, before);
     assert!(!mac.ran.iter().any(|c| c.contains("eraseVolume") || c.contains("resizeContainer")));
+}
+
+/// addPartition made the boot area but the list could not be read just
+/// after: the stop reads the disk again, finds the NONOS-type partition on
+/// the store disk and records it, so uninstall erases it and macOS grows
+/// back past where it was.
+#[test]
+fn a_partition_made_but_not_seen_is_found_by_type_and_recorded() {
+    let mut mac = Recorded::m5();
+    let (vols, before) = (mac.vols.clone(), mac.parts.clone());
+    mac.list_fails_after_add = true;
+    assert!(partition(&mut mac, 0, REC, NOW).is_err());
+    let boot = mac.parts.iter().find(|p| p.content == BOOT_TYPE).unwrap().uuid.clone();
+    assert_eq!(parse(&mac.files[REC]).unwrap().boot, Some(boot));
+    let said = "macOS's container is shrunk; run `sudo nonos-install-mac uninstall` to restore it";
+    assert!(mac.logged.iter().any(|l| l == said), "{:?}", mac.logged);
+    mac.list_fails_after_add = false;
+    assert_eq!(uninstall(&mut mac, REC), Ok(()));
+    assert_eq!((mac.parts.clone(), mac.vols.clone()), (before, vols));
 }

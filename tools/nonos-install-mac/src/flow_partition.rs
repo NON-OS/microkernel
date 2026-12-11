@@ -12,7 +12,7 @@
 
 use crate::disks::plan;
 use crate::flow::{default_view, list, running, Stop};
-use crate::flow_areas::{areas, disks};
+use crate::flow_areas::{areas, disks, settle};
 use crate::guard::{Refusal, MIN_FREE};
 use crate::mac::Mac;
 use crate::record::Record;
@@ -94,9 +94,7 @@ pub fn partition<M: Mac>(
             Ok(())
         }
         (added, same) => {
-            if record.store.is_some() {
-                mac.log("macOS's container is shrunk; run `nonos-install-mac uninstall` to restore it");
-            }
+            settle(mac, &store, record_at, &mut record);
             match same {
                 Ok(true) => added.map(|_| ()),
                 Ok(false) => {

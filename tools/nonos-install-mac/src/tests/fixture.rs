@@ -206,6 +206,12 @@ pub struct Recorded {
     pub grow_short: u64,
     /// The size of the store before any resize, for growing it back.
     full: u64,
+    /// The partition that follows the store on the recorded disk: growing
+    /// the store back stops at any other one in between.
+    neighbour: Option<String>,
+    /// The partition list cannot be read once, just after an addPartition.
+    pub list_fails_after_add: bool,
+    list_fails: bool,
     pub logged: Vec<String>,
 }
 
@@ -232,6 +238,9 @@ impl Recorded {
             foreign_on_erase: None,
             grow_short: 0,
             full: 0,
+            neighbour: None,
+            list_fails_after_add: false,
+            list_fails: false,
             logged: Vec::new(),
         }
     }
@@ -268,14 +277,20 @@ impl Recorded {
         mac.parts = crate::disks::partitions(M5_DISKS).unwrap();
         mac.store = list.iter().find(|c| c.reference == "disk3").unwrap().store.clone();
         mac.full = mac.parts.iter().find(|p| Some(&p.device) == mac.store.as_ref()).unwrap().size;
+        let at = mac.parts.iter().position(|p| Some(&p.device) == mac.store.as_ref()).unwrap();
+        mac.neighbour = mac.parts.get(at + 1).map(|p| p.uuid.clone());
         mac
     }
 
     fn resize(&mut self, dev: &str, size: &str) -> Option<Vec<u8>> {
         let size: u64 = size.parse().ok()?;
         let full = self.full;
-        let store = self.parts.iter_mut().find(|p| p.device == dev)?;
-        if self.resize_fails || size > full {
+        let at = self.parts.iter().position(|p| p.device == dev)?;
+        let next = self.parts.get(at + 1).filter(|p| whole(&p.device) == whole(dev));
+        let blocked = next.map(|p| &p.uuid) != self.neighbour.as_ref();
+        let store = &mut self.parts[at];
+        let grows = size == 0 || size > store.size;
+        if self.resize_fails || size > full || (grows && blocked) {
             return None;
         }
         store.size = if size == 0 { full - self.grow_short } else { size };
@@ -297,6 +312,7 @@ impl Recorded {
         };
         self.parts.insert(at + 1, part);
         self.renumber(&disk);
+        self.list_fails = self.list_fails_after_add;
         Some(Vec::new())
     }
 
@@ -362,6 +378,7 @@ impl Mac for Recorded {
             ("diskutil", ["apfs", "list", "-plist"]) => {
                 Some(apfs_list(&self.vols, self.free, self.store.as_deref()))
             }
+            ("diskutil", ["list", "-plist"]) if std::mem::take(&mut self.list_fails) => None,
             ("diskutil", ["list", "-plist"]) => Some(disk_list(&self.parts)),
             ("diskutil", ["apfs", "resizeContainer", dev, size]) => self.resize(dev, size),
             ("diskutil", ["addPartition", after, kind, "%noformat%", size]) => {
