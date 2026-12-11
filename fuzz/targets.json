@@ -659,6 +659,10 @@
     {
       "crate": "userland/tide_engine",
       "target": "tile_rows"
+    },
+    {
+      "crate": "nonos-proof-bundle",
+      "target": "parse"
     }
   ],
   "not_in_ci": [
