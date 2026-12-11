@@ -19,6 +19,7 @@
 mod bounds;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;
+mod recorder;
 mod replay;
 mod samples;
 mod samples_landmarks;
