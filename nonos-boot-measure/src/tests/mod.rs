@@ -25,6 +25,7 @@ mod pe_hostile_tests;
 mod pe_tests;
 mod record_build;
 mod record_tests;
+mod bank_code_tests;
 mod replay_bound_tests;
 mod replay_hostile_tests;
 mod replay_tests;
