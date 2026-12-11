@@ -287,3 +287,32 @@ container disk):
 
 Memory holds the agents riding a wave, not the agents alive: a thousand
 agents cost the memory of the 32 at work.
+
+## Gate M9: a chat beside the agents
+
+Interactive sessions ride their own lane: a wave leaves them alone, and
+the host runs the lane (`Engine::step_interactive`) from a hook the
+resident runner calls after each layer and the tide after each unit, so a
+chat never waits for a whole wave. A wave can also cap its rows
+(`set_rows_per_wave`), writing a long prompt over several waves so no
+layer runs long. The proofs show the lane makes the tokens a wave session
+would, and that any row cap, with or without a draft, changes no receipt.
+
+The host decides how much of the time the lane takes: after each layer
+or unit, `tide-chat` runs chat tokens until the lane has used a SHARE of
+the time since it last ran. Chat on Qwen3-0.6B, resident, asking 32
+greedy tokens; 32 agents on Qwen3-0.6B asking 16 each, at most 64 rows a
+wave:
+
+| Share | Chat alone | Chat beside 32 agents | Agents alone | Agents beside the chat |
+|---|---|---|---|---|
+| one token a layer | 46 to 50 ms a token | 75 ms | 34.9 tok/s | 31.6 tok/s |
+| 0.5 | | 48 ms | 34.8 tok/s | 31.3 tok/s |
+| 1 | | 45 ms | 34.4 tok/s | 31.6 tok/s |
+
+With half the lane time the chat runs beside 32 agents as fast as it
+runs alone, and the agents keep 90% of their rate. With the agents on
+Qwen3-32B streamed through the tide and one chat token a unit, a unit
+takes half a second and the chat 560 ms a token (0.33 against 0.36
+agent tokens/s); the share is what brings it back, and NONOS, which owns
+the scheduler, can give the lane a core of its own.
