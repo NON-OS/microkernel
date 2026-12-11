@@ -94,8 +94,11 @@ Every statement is closed without placeholders or new axioms.
    tree over the inserted leaves.
 
 Proved so far, in `formal/Formal/Nox/Shield.lean` and `ShieldLedger.lean`,
-over the state machine of the design (no contract exists yet), with the hashes
-as parameters and their injectivity as hypotheses:
+over a state machine bound to `nox/vyper/src/NoxShieldPool.vy`, with the
+hashes as parameters and their injectivity as hypotheses. A record runs by
+`settle` (deposit taken, fee and tip sent to the payee) or by the ERC-4337
+`execute` (no deposit, fee to the reserve, tip paid or credited), and each
+payout is either paid or credited, as `shield_reserve.vy` `pay` does:
 
 - `exec_nodup`: no nullifier is accepted twice.
 - `paid_from_notes`: an executed record spends only unspent leaves of the

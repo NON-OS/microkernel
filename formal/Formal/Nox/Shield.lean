@@ -7,9 +7,12 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The shielded pool of docs/security/private-transfers.md as a state machine
-over notes. No pool contract exists yet: this is the model of the design, to be
-held to the contract when it lands.
+The shielded pool, nox/vyper/src/NoxShieldPool.vy and its shield_*.vy
+modules, as a state machine over notes. `exec` is one record of `settle` or
+of the ERC-4337 path `execute` (`Path`), `Op.claim` is `claim`,
+`Op.prefund` is validation `draw`, `Op.refund` the reserve `seed` and
+EntryPoint refunds. Amounts are in the unit of the pool (10^9 base units), as
+the records carry them; the contract multiplies by the unit on both sides.
 
 A note `(v, a, pk, rho)` sits in the tree at a position. The hashes are
 parameters (`Hashes`): the commitment `cm`, the owner tag `tag nk` of a
@@ -105,33 +108,55 @@ structure St where
   reserve : Int
   credits : List (Addr × Asset × Nat)
 
-/-- The checks of the contract on a record before it executes: two different
-    nullifiers, neither spent, and value moving one way. -/
-def Admit (s : St) (r : Record) : Prop :=
-  r.nf0 ≠ r.nf1 ∧ r.nf0 ∉ s.spent ∧ r.nf1 ∉ s.spent ∧ (r.amountIn = 0 ∨ r.amountOut = 0)
+/-- The two ways a record reaches the pool (nox/vyper/src/NoxShieldPool.vy):
+    `settle`, sent by any account, which takes deposits and sends the fee
+    and the tip to the payee; and the ERC-4337 path (`shield_account.vy`,
+    `validateUserOp` then `execute`), which takes no deposit, adds the fee
+    to the gas reserve and pays the tip to the payee or credits it. -/
+inductive Path where
+  | settle
+  | account
+  deriving DecidableEq
 
-instance (s : St) (r : Record) : Decidable (Admit s r) := by unfold Admit; infer_instance
+/-- The checks of the contract on a record before it executes
+    (the per-record check in `shield_batch.vy`, and `shield_spend.vy` `claim`): two different
+    nullifiers, neither spent, value moving one way, and no deposit on the
+    ERC-4337 path. -/
+def Admit (path : Path) (s : St) (r : Record) : Prop :=
+  r.nf0 ≠ r.nf1 ∧ r.nf0 ∉ s.spent ∧ r.nf1 ∉ s.spent ∧ (r.amountIn = 0 ∨ r.amountOut = 0) ∧
+    (path = .account → r.amountIn = 0)
+
+instance (path : Path) (s : St) (r : Record) : Decidable (Admit path s r) := by
+  unfold Admit; infer_instance
 
 def upd (f : Asset → Int) (x : Asset) (d : Int) : Asset → Int :=
   fun y => if y = x then f y + d else f y
 
-/-- One record executed: the nullifiers spent, the outputs and a zero leaf
-    inserted, the deposit taken in, the fee moved to the reserve, the tip
-    paid, and the withdrawal paid or, when its recipient refuses, credited. -/
-def exec (accepts : Bool) (s : St) (r : Record) : Option St :=
-  if Admit s r then
+/-- One record executed (`shield_batch.vy` `apply`): the nullifiers spent,
+    the outputs and a zero leaf inserted, the deposit taken in, the fee and
+    the tip handled as the path says, and the withdrawal paid or, when its
+    recipient refuses it, credited (`shield_reserve.vy` `pay`). `paysOut`
+    and `paysTip` are whether those recipients accept; `payee` takes tips. -/
+def exec (path : Path) (paysOut paysTip : Bool) (payee : Addr) (s : St) (r : Record) : Option St :=
+  if Admit path s r then
     let held1 := upd s.held r.asset r.amountIn
-    let held2 := upd held1 ETH (-(r.tip : Int))
+    let held2 := match path with
+      | .settle => upd held1 ETH (-((r.fee : Int) + r.tip))
+      | .account => if paysTip then upd held1 ETH (-(r.tip : Int)) else held1
+    let cred2 := match path with
+      | .settle => s.credits
+      | .account => if paysTip then s.credits else (payee, ETH, r.tip) :: s.credits
     some { leaves := s.leaves ++ r.outs ++ [zeroNote]
            spent := r.nf0 :: r.nf1 :: s.spent
-           held := if accepts then upd held2 r.asset (-(r.amountOut : Int)) else held2
-           reserve := s.reserve + r.fee
-           credits := if accepts then s.credits else (r.cp, r.asset, r.amountOut) :: s.credits }
+           held := if paysOut then upd held2 r.asset (-(r.amountOut : Int)) else held2
+           reserve := match path with | .settle => s.reserve | .account => s.reserve + r.fee
+           credits := if paysOut then cred2 else (r.cp, r.asset, r.amountOut) :: cred2 }
   else none
 
 /-- **Each nullifier is accepted once.** An executed record nullifiers
     were not spent before, and differ. -/
-theorem exec_fresh {accepts : Bool} {s s' : St} {r : Record} (h : exec accepts s r = some s') :
+theorem exec_fresh {path : Path} {po pt : Bool} {payee : Addr} {s s' : St} {r : Record}
+    (h : exec path po pt payee s r = some s') :
     r.nf0 ∉ s.spent ∧ r.nf1 ∉ s.spent ∧ r.nf0 ≠ r.nf1 ∧ s'.spent = r.nf0 :: r.nf1 :: s.spent := by
   unfold exec at h
   split at h
@@ -139,7 +164,8 @@ theorem exec_fresh {accepts : Bool} {s s' : St} {r : Record} (h : exec accepts s
   · cases h
 
 /-- The spent list never repeats a nullifier, over every run of executions. -/
-theorem exec_nodup {accepts : Bool} {s s' : St} {r : Record} (h : exec accepts s r = some s')
+theorem exec_nodup {path : Path} {po pt : Bool} {payee : Addr} {s s' : St} {r : Record}
+    (h : exec path po pt payee s r = some s')
     (hs : s.spent.Nodup) : s'.spent.Nodup := by
   obtain ⟨h0, h1, hne, he⟩ := exec_fresh h
   rw [he]
@@ -177,8 +203,9 @@ theorem real_unspent (H : Hashes) (I : Injective H) (spent : List Nat) (i : Inpu
     two different ones when both are real; and per asset, what it pays out
     (the withdrawal, and for ETH the fee and the tip) is at most the value
     of those notes plus its deposit. -/
-theorem paid_from_notes (H : Hashes) (I : Injective H) (accepts : Bool) (s s' : St)
-    (i0 i1 : Input) (r : Record) (hR : Rel H s.leaves i0 i1 r) (h : exec accepts s r = some s') :
+theorem paid_from_notes (H : Hashes) (I : Injective H) (path : Path) (po pt : Bool) (payee : Addr)
+    (s s' : St) (i0 i1 : Input) (r : Record) (hR : Rel H s.leaves i0 i1 r)
+    (h : exec path po pt payee s r = some s') :
     (i0.dummy = false → s.leaves[i0.pos]? = some i0.note ∧ ¬ SpentAt H s.spent i0.pos i0.note) ∧
     (i1.dummy = false → s.leaves[i1.pos]? = some i1.note ∧ ¬ SpentAt H s.spent i1.pos i1.note) ∧
     (i0.dummy = false → i1.dummy = false → i0.pos ≠ i1.pos) ∧
