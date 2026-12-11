@@ -1952,7 +1952,8 @@ nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 		--exec-stage $(APPLE_STAGE1_OUT)/stage1-exec.bin --exec-elf $(APPLE_STAGE1_OUT)/stage1-exec.elf \
 		--exec-kernel $(APPLE_STAGE1_SCRATCH)/exec-attested.bin
 
-# The real aarch64 kernel, built with its console kept in RAM
+# The real aarch64 kernel, built as the Mac bring-up stages it (its boot
+# log on screen, NONOS_FBCONSOLE=1) and with its console kept in RAM
 # (nonos-log-tail), signed and attested under throwaway keys made here,
 # carried by a stage built to trust them and booted under QEMU as iBoot
 # would (scripts/check_apple_kernel.py). First the kernel must pass
@@ -1968,7 +1969,7 @@ nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 	@rm -rf $(APPLE_KERNEL_CHECK) && mkdir -p $(APPLE_KERNEL_CHECK)
 	@head -c 32 /dev/urandom > $(APPLE_KERNEL_CHECK)/ed25519.seed
 	@$(CAPSULE_SIGN_BIN) keygen --alg mldsa65 --out $(APPLE_KERNEL_CHECK)/mldsa65 >/dev/null
-	@$(MAKE) --no-print-directory nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-log-tail \
+	@NONOS_FBCONSOLE=1 $(MAKE) --no-print-directory nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-log-tail \
 		SIGNING_KEY=$(abspath $(APPLE_KERNEL_CHECK)/ed25519.seed)
 	@cp $(ARM_KERNEL_ELF) $(APPLE_KERNEL_CHECK)/kernel.elf
 	@# Nothing an Apple core refuses with the MMU off may run before it is on.
