@@ -45,6 +45,7 @@ pub fn attest_status_into(o: &mut crate::AttestStatus) -> i64 {
     crate::mk_attest_status(o)
 }
 pub mod slice {
+    pub use crate::dev::spawn;
     /// the debug_held of libc, as a process that holds Debug answers it.
     pub mod debug_held {
         pub fn debug_line_if_held(l: &[u8]) -> i64 {

@@ -24,7 +24,7 @@ use std::path::Path;
 use super::app_windows::FIXED;
 
 /// Laid out from the buffer they are painted into (fb.width, fb.height).
-const ADAPTIVE: &str = "about app_store audio_player browser calculator file_manager \
+const ADAPTIVE: &str = "about app_store audio_player browser calculator city file_manager \
     image_viewer input_proof install mdview process_manager qrgen settings simplex_ui \
     terminal text_editor video_player wallet_nonos";
 

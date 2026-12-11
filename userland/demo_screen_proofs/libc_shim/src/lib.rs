@@ -55,7 +55,9 @@ pub use calls::{
     mk_cap_check, mk_getpid, mk_ipc_call_timeout, mk_keeping, mk_service_lookup, mk_time_millis,
     mk_uptime_ms, nonos_display_dimensions, pass_ms,
 };
-pub use dev::mk_dev_grant_confirm;
+pub use dev::{
+    mk_dev_grant_confirm, mk_dev_grant_request, mk_local_sign, mk_local_sign_len, DEV_TAG_LEN,
+};
 pub use handoff::{Handoff, Look};
 pub use jobs::*;
 pub use machine::{mk_boot_census, show, CENSUS, OWN_PID};
