@@ -24,10 +24,13 @@ mod boot_policy;
 mod dev_trust;
 mod disks;
 mod files;
+mod files_at;
 mod flow;
 // Shrinking macOS container, and erasing partitions and growing it back,
 // exist only in the partition build; a build without the feature carries
 // no code that resizes or erases anything.
+#[cfg(feature = "partition")]
+mod flow_areas;
 #[cfg(feature = "partition")]
 mod flow_partition;
 #[cfg(feature = "partition")]

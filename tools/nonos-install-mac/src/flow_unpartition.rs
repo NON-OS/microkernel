@@ -10,7 +10,7 @@
 //! afterwards is held against the size recorded before the shrink.
 
 use crate::disks::{whole, Partition, BOOT_TYPE, DATA_TYPE};
-use crate::flow_partition::disks;
+use crate::flow_areas::disks;
 use crate::flow::Stop;
 use crate::guard::Refusal;
 use crate::mac::Mac;
