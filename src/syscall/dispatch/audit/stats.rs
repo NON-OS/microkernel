@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! `SyscallStats`: global counters of total, successful, failed and denied
-//! syscalls and audit entries, read by `get_syscall_stats`.
+//! syscalls and audit entries.
 
-use core::sync::atomic::{AtomicU64, Ordering};
+use core::sync::atomic::AtomicU64;
 
 pub static SYSCALL_STATS: SyscallStats = SyscallStats::new();
 
@@ -39,13 +39,4 @@ impl SyscallStats {
             audit_entries: AtomicU64::new(0),
         }
     }
-}
-
-pub fn get_syscall_stats() -> (u64, u64, u64, u64) {
-    (
-        SYSCALL_STATS.total_calls.load(Ordering::Relaxed),
-        SYSCALL_STATS.successful_calls.load(Ordering::Relaxed),
-        SYSCALL_STATS.failed_calls.load(Ordering::Relaxed),
-        SYSCALL_STATS.permission_denied.load(Ordering::Relaxed),
-    )
 }

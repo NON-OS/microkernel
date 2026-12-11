@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Syscall auditing: per-CPU audit records, name lookup, the audit sink
-//! and its switches, and per-syscall statistics.
+//! and per-syscall statistics.
 
 mod entry;
 mod name;
@@ -24,5 +24,5 @@ mod sink;
 mod stats;
 
 pub use entry::{clear_audit_log, get_audit_log, SyscallAuditEntry};
-pub use sink::{audit_syscall, set_audit_enabled, set_audit_verbose, AUDIT_ENABLED, AUDIT_VERBOSE};
-pub use stats::{get_syscall_stats, SyscallStats, SYSCALL_STATS};
+pub use sink::audit_syscall;
+pub use stats::{SyscallStats, SYSCALL_STATS};
