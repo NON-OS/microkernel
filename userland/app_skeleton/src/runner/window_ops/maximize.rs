@@ -56,7 +56,8 @@ pub(in crate::runner) fn toggle<A: App>(
 }
 
 /// Follow the ask of the app for full screen (`App::wants_full_screen`). A
-/// minimised window waits: the ask is taken when it is shown again.
+/// minimised window waits: the ask is taken when it is shown again. An
+/// enter the system refused is tried again (full_screen_ask.rs).
 pub(in crate::runner) fn follow_ask<A: App>(
     booted: &mut BootedApp<A>,
     peers: &Peers,
@@ -65,9 +66,12 @@ pub(in crate::runner) fn follow_ask<A: App>(
     if booted.minimized {
         return;
     }
-    let want = booted.app.wants_full_screen();
-    let turn = booted.asks.full.step(want, booted.maximized);
+    let (want, now) = (booted.app.wants_full_screen(), nonos_libc::mk_uptime_ms());
+    let turn = booted.asks.full.step_at(want, booted.maximized, now);
     if turn != Turn::Stay {
         toggle(booted, peers, request_id);
+    }
+    if turn == Turn::Enter && !booted.maximized {
+        booted.asks.full.refused(now);
     }
 }

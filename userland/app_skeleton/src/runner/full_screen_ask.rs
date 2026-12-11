@@ -23,7 +23,10 @@
 //! The ask follows changes only, and gives back only what it took: a window
 //! the person made full screen with green stays so when the app stops
 //! asking, and green pressed while the app asks is the choice of the person,
-//! which the next change of the app does not undo.
+//! which the next change of the app does not undo. An enter the system refused
+//! (no surface the size of the screen, as a 4K window on a tight machine)
+//! is asked again after RETRY_MS, not given up: once only, the window stayed
+//! at its first size for the whole run.
 
 /// What the runner does with the window this frame.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -39,11 +42,16 @@ pub struct FullScreenAsk {
     seen: bool,
     /// The window is full screen because the app asked, not by green.
     by_ask: bool,
+    /// After a refused enter, the uptime ms before which none is tried.
+    wait_until: i64,
 }
+
+/// The wait after a refused enter before the ask is tried again.
+pub const RETRY_MS: i64 = 1000;
 
 impl FullScreenAsk {
     pub const fn new() -> Self {
-        Self { seen: false, by_ask: false }
+        Self { seen: false, by_ask: false, wait_until: 0 }
     }
 
     /// The app ask this frame (`want`), with the window full screen or not
@@ -63,6 +71,20 @@ impl FullScreenAsk {
         }
         self.by_ask = false;
         Turn::Stay
+    }
+
+    /// `step` at uptime `now_ms`: nothing while a refused enter waits.
+    pub fn step_at(&mut self, want: bool, full: bool, now_ms: i64) -> Turn {
+        if now_ms < self.wait_until {
+            return Turn::Stay;
+        }
+        self.step(want, full)
+    }
+
+    /// The enter `step` gave was not taken: the ask stands, tried again
+    /// from `now_ms` plus RETRY_MS.
+    pub fn refused(&mut self, now_ms: i64) {
+        (self.seen, self.by_ask, self.wait_until) = (false, false, now_ms + RETRY_MS);
     }
 
     /// The person pressed green (or resized the window): what the window is

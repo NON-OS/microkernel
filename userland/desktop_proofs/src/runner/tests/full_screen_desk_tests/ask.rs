@@ -16,7 +16,7 @@
 
 //! The ask of an app for full screen, which never undoes the choice of the person.
 
-use super::super::super::full_screen_ask::{FullScreenAsk, Turn};
+use super::super::super::full_screen_ask::{FullScreenAsk, Turn, RETRY_MS};
 
 /// An app that asks from the start opens full screen; one that stops asking
 /// gets its rect back.
@@ -52,4 +52,28 @@ fn the_ask_never_undoes_what_the_person_chose() {
     ask.person_chose();
     assert_eq!(ask.step(false, false), Turn::Stay);
     assert_eq!(ask.step(true, false), Turn::Enter);
+}
+
+/// An enter the system refused (no surface the size of a 4K screen) is
+/// asked again once RETRY_MS has passed, not before and not never.
+#[test]
+fn a_refused_enter_is_asked_again_after_the_wait() {
+    let mut ask = FullScreenAsk::new();
+    assert_eq!(ask.step_at(true, false, 5_000), Turn::Enter);
+    ask.refused(5_000);
+    assert_eq!(ask.step_at(true, false, 5_016), Turn::Stay, "not every frame");
+    assert_eq!(ask.step_at(true, false, 5_000 + RETRY_MS - 1), Turn::Stay);
+    assert_eq!(ask.step_at(true, false, 5_000 + RETRY_MS), Turn::Enter, "asked again");
+    assert_eq!(ask.step_at(true, true, 6_100), Turn::Stay, "taken, then held");
+    assert_eq!(ask.step_at(false, true, 7_000), Turn::Leave, "and given back as any ask");
+}
+
+/// An app that stops asking while it waits is not taken full screen.
+#[test]
+fn an_ask_dropped_while_waiting_is_not_taken() {
+    let mut ask = FullScreenAsk::new();
+    assert_eq!(ask.step_at(true, false, 0), Turn::Enter);
+    ask.refused(0);
+    assert_eq!(ask.step_at(false, false, RETRY_MS), Turn::Stay);
+    assert_eq!(ask.step_at(false, false, RETRY_MS * 3), Turn::Stay);
 }
