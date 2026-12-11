@@ -1821,9 +1821,17 @@ APPLE_STAGE1_SCRATCH := $(APPLE_STAGE1_OUT)/scratch-trust
 # A release that must stop an older kernel raises it and ships a new stage.
 APPLE_ROLLBACK_FLOOR ?=
 
+# The stage and its boot object are built only from keys a person names on
+# the command line or in the environment, and that exist: never from the
+# defaults under KEYS_DIR, whose rules would make a key (mk/10-qemu.mk).
+apple_named = case "$(origin $(1))" in "command line"|environment*) ;; \
+	*) echo "$(1) is unset: name it; this target never makes a key"; exit 1;; esac; \
+	test -f "$($(1))" || { echo "$(1): $($(1)) does not exist"; exit 1; }
+
 .PHONY: nonos-mk-apple-stage1 nonos-mk-apple-stage1-check
-nonos-mk-apple-stage1: $(if $(NONOS_TRUST_ANCHOR_PUBKEY),$(NONOS_TRUST_ANCHOR_PUBKEY),$(SIGNING_KEY)) \
-		$(KERNEL_MLDSA65_PUB)
+nonos-mk-apple-stage1:
+	@$(call apple_named,$(if $(NONOS_TRUST_ANCHOR_PUBKEY),NONOS_TRUST_ANCHOR_PUBKEY,SIGNING_KEY))
+	@$(call apple_named,KERNEL_MLDSA65_PUB)
 	@echo "Building the Apple silicon first stage..."
 	$(eval SIGNING_KEY_ABS := $(if $(filter /%,$(SIGNING_KEY)),$(SIGNING_KEY),$(shell pwd)/$(SIGNING_KEY)))
 	@cd $(APPLE_STAGE1_DIR) && \
@@ -1841,7 +1849,8 @@ nonos-mk-apple-stage1: $(if $(NONOS_TRUST_ANCHOR_PUBKEY),$(NONOS_TRUST_ANCHOR_PU
 # tools/nonos-apple-boot-object checks the kernel with the code of the stage
 # against the same public keys and floor before it appends it, and reads the
 # result back. Public material only: APPLE_KERNEL is kernel_attested.bin,
-# NONOS_TRUST_ANCHOR_PUBKEY must name the release Ed25519 key.
+# ARM_KERNEL_ATTEST_ROOT_BIN its enrolled root, NONOS_TRUST_ANCHOR_PUBKEY and
+# KERNEL_MLDSA65_PUB the release public keys; each must be named.
 APPLE_KERNEL ?=
 APPLE_BOOT_OBJECT_DIR := tools/nonos-apple-boot-object
 APPLE_BOOT_OBJECT_TOOL := $(APPLE_BOOT_OBJECT_DIR)/target/$(HOST_TARGET)/release/nonos-apple-boot-object
@@ -1857,9 +1866,10 @@ $(APPLE_BOOT_OBJECT_TOOL): $(shell find $(APPLE_BOOT_OBJECT_DIR)/src -name '*.rs
 
 .PHONY: nonos-mk-apple-boot-object
 nonos-mk-apple-boot-object: $(APPLE_BOOT_OBJECT_TOOL)
-	@test -n "$(APPLE_KERNEL)" || { echo "APPLE_KERNEL is unset: name the signed, attested kernel"; exit 1; }
-	@test -n "$(NONOS_TRUST_ANCHOR_PUBKEY)" || { echo "NONOS_TRUST_ANCHOR_PUBKEY is unset: name the release Ed25519 public key"; exit 1; }
-	@test -n "$(ARM_KERNEL_ATTEST_ROOT_BIN)" || { echo "ARM_KERNEL_ATTEST_ROOT_BIN is unset: name the kernel's enrolled root"; exit 1; }
+	@$(call apple_named,APPLE_KERNEL)
+	@$(call apple_named,NONOS_TRUST_ANCHOR_PUBKEY)
+	@$(call apple_named,KERNEL_MLDSA65_PUB)
+	@$(call apple_named,ARM_KERNEL_ATTEST_ROOT_BIN)
 	@$(MAKE) --no-print-directory nonos-mk-apple-stage1
 	@mkdir -p $(APPLE_BOOT_OBJECT_OUT)
 	@$(APPLE_BOOT_OBJECT_TOOL) --stage-raw $(APPLE_STAGE1_OUT)/boot.bin \
