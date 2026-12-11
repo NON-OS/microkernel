@@ -73,6 +73,12 @@ the same span.
 
 The current figures, class by class, are in [measured.md](measured.md).
 
+Energy (B-4 in `docs/release/0.9.4/ai.md`) comes from the CPU package
+RAPL counters that `tools/nonos_tide_ladder` reads on a bare-metal host;
+decode joules per token is the mean package power of a run over its decode
+rate. The KVM guest of this page exposes no readable counter, so it gives no
+energy figure.
+
 Bits do not change with speed work: the outputs of every class are held to
 scalar by `tide_engine_proofs`, so a faster kernel prints the same tokens.
 
