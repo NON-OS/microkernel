@@ -3,10 +3,17 @@
 until:[SETUP-WIZARD] capsule spawned:1800
 wait:360
 key:ret
-wait:20
-type:zqconsentname
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+key:ret
+wait:15
+type:zqconsentlock
 key:ret
 wait:20
+type:zqconsentlock
 key:ret
 wait:20
 key:ret

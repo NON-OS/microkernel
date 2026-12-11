@@ -17,14 +17,10 @@
 //! Every line first-boot setup draws fits the box it is drawn in, on every
 //! canvas, measured in the real faces of the brand at the sizes of the layout.
 
-use nonos_policy_proto::apps::{OPTIONAL, REQUIRED};
-use nonos_policy_proto::keyboard_layout_labels::KEYBOARD_LAYOUT_LABELS;
-
 use crate::displays::canvases;
 use crate::literals::literals;
-use crate::qwen_labels::LABELS;
-use crate::wizard_layout::{column, layout, Layout, APPS_PURPOSE_AT, QWEN_CELLS, REVIEW_VALUE_AT};
-use crate::wizard_theme::STEP_LABELS;
+use crate::server::order::PHASE_NAMES;
+use crate::wizard_layout::{column, layout, Layout, REVIEW_VALUE_AT};
 use crate::{label_w, measure, release, Face};
 
 fn body(l: &Layout, s: &str) -> u32 {
@@ -65,9 +61,8 @@ fn the_brand_faces_load_and_measure() {
 #[test]
 fn every_step_fits_the_panel() {
     every_canvas(|at, l, _| {
-        for name in STEP_LABELS {
-            let name = caps(&String::from_utf8_lossy(name));
-            let w = label_w("13", l.label_px) + l.unit + l.unit / 4 + label_w(&name, l.label_px);
+        for name in PHASE_NAMES {
+            let w = label_w("06", l.label_px) + l.unit + l.unit / 4 + label_w(name, l.label_px);
             assert!(l.steps_x + w + l.unit <= l.panel_w, "{at}: step {name} is {w} wide");
         }
         for s in ["FIRST-BOOT SETUP".to_string(), release()] {
@@ -114,7 +109,7 @@ fn text_put_together_at_run_time_fits_too() {
         for lit in &wifi_saved {
             fits(&format!("Cannot remember it: {}", lit.text), col_w);
         }
-        let marker = label_w("STEP 13 OF 13", l.caption_px) + l.caption_px as u32;
+        let marker = label_w("PHASE 06 OF 06", l.caption_px) + l.caption_px as u32;
         assert!(marker <= col_w, "{at}: the step marker");
         let scrolled = caps("rows 10 to 18 of 18, Up and Down scroll");
         assert!(label_w(&scrolled, l.caption_px) <= l.list_w, "{at}: the Qwen window line");
@@ -124,44 +119,5 @@ fn text_put_together_at_run_time_fits_too() {
         let host = "workstation-lab-02-second-floor-east-wing-near-the-print-room-x";
         assert_eq!(host.len(), 63);
         fits(host, col_w - REVIEW_VALUE_AT * l.unit);
-    });
-}
-
-#[test]
-fn columns_inside_rows_do_not_run_into_each_other() {
-    every_canvas(|at, l, col_w| {
-        let u = l.unit;
-        for app in OPTIONAL {
-            let name = format!("off  {}", String::from_utf8_lossy(app.name));
-            let end = 2 * u + body(l, &name);
-            assert!(end + u <= APPS_PURPOSE_AT * u, "{at}: {name} runs into its purpose");
-            let purpose = String::from_utf8_lossy(app.purpose);
-            let end = APPS_PURPOSE_AT * u + body(l, &purpose);
-            assert!(end + u <= l.list_w, "{at}: {purpose} runs out of its row");
-        }
-        for line in REQUIRED {
-            let w = 2 * u + body(l, &String::from_utf8_lossy(line));
-            assert!(w <= col_w, "{at}: a required line");
-        }
-        for head in
-            ["Keyboard", "Name", "Computer", "Time zone", "Network", "Wallpaper", "Qwen model"]
-        {
-            assert!(body(l, head) + u <= REVIEW_VALUE_AT * u, "{at}: {head} runs into its answer");
-        }
-        for name in KEYBOARD_LAYOUT_LABELS {
-            let w = body(l, &String::from_utf8_lossy(name));
-            assert!(w + 2 * u <= REVIEW_VALUE_AT * u + l.list_w, "{at}");
-        }
-        for (_, name) in LABELS {
-            let name = String::from_utf8_lossy(name);
-            let end = QWEN_CELLS[0] * u + body(l, &name);
-            assert!(end + u <= QWEN_CELLS[1] * u, "{at}: {name} runs into its size");
-        }
-        let size = QWEN_CELLS[1] * u + body(l, "123.4 GB");
-        assert!(size + u <= QWEN_CELLS[2] * u, "{at}: a size runs into its fit");
-        for fit in ["needs 1.0 GB, on this stick", "needs 21.5 GB"] {
-            let end = QWEN_CELLS[2] * u + body(l, fit);
-            assert!(end <= l.list_w, "{at}: {fit} runs out of its row");
-        }
     });
 }

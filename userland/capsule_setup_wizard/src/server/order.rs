@@ -14,26 +14,52 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The steps in the order setup shows them; theme::STEP_LABELS names each
- * one, in the same order. DONE is one past the last.
- */
+//! Screen order, phase boundaries, and review edit targets.
 
 pub const KEYBOARD: u8 = 0;
-pub const NAME: u8 = 1;
-pub const TIME_ZONE: u8 = 2;
-pub const MODE: u8 = 3;
-pub const NETWORK: u8 = 4;
-pub const ROUTE: u8 = 5;
-pub const PRIVACY: u8 = 6;
-pub const APPEARANCE: u8 = 7;
-pub const QWEN: u8 = 8;
-pub const APPS: u8 = 9;
-pub const LOCAL_SOFTWARE: u8 = 10;
-pub const HOST: u8 = 11;
-pub const LOCK: u8 = 12;
+pub const TIME_ZONE: u8 = 1;
+pub const NAME: u8 = 2;
+pub const HOST: u8 = 3;
+pub const LOCK: u8 = 4;
+pub const MODE: u8 = 5;
+pub const NETWORK: u8 = 6;
+pub const ROUTE: u8 = 7;
+pub const PRIVACY: u8 = 8;
+pub const APPEARANCE: u8 = 9;
+pub const QWEN: u8 = 10;
+pub const APPS: u8 = 11;
+pub const LOCAL_SOFTWARE: u8 = 12;
 pub const REVIEW: u8 = 13;
 pub const DONE: u8 = 14;
 
-const _: () = assert!(crate::render::theme::STEP_LABELS.len() == DONE as usize);
-const _: () = assert!(crate::render::layout::STEPS == DONE as u32);
+/// Rail labels in screen order.
+pub const PHASE_NAMES: [&str; 6] =
+    ["KEYBOARD AND TIME", "YOU", "NETWORK", "PRIVACY", "DESKTOP", "REVIEW"];
+
+/// The index of the phase that contains this screen.
+pub const fn phase(step: u8) -> usize {
+    match step {
+        KEYBOARD..=TIME_ZONE => 0,
+        NAME..=LOCK => 1,
+        MODE..=ROUTE => 2,
+        PRIVACY => 3,
+        APPEARANCE..=LOCAL_SOFTWARE => 4,
+        _ => 5,
+    }
+}
+
+/// Positions of the settings directly editable from the numbered review lines.
+const REVIEW_TARGETS: [u8; 9] =
+    [KEYBOARD, NAME, HOST, TIME_ZONE, NETWORK, APPEARANCE, QWEN, MODE, LOCAL_SOFTWARE];
+
+/// Get the screen named by a review digit, if the key is one of its shortcuts.
+pub fn review_target(code: u32) -> Option<u8> {
+    let index = code.checked_sub(u32::from(b'1'))?;
+    REVIEW_TARGETS.get(index as usize).copied()
+}
+
+/// Proportion of the screen sequence reached, in pixels of the given width.
+pub fn progress(step: u8, width: u32) -> u32 {
+    let reached = u64::from(step.saturating_add(1).min(DONE));
+    (u64::from(width) * reached / u64::from(DONE)) as u32
+}

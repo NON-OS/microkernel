@@ -53,14 +53,16 @@ pub fn commit(ctx: &mut Context) {
     // The passphrase of the lock screen to the keyring, which keeps only its
     // slow hash; both copies are wiped once it took it. Kept for a second
     // Enter when it did not.
-    if let Some(chosen) = ctx.lock.chosen() {
+    if keep {
+        ctx.lock.forget();
+    } else if let Some(chosen) = ctx.lock.chosen() {
         ctx.lock.failed = !crate::clients::keyring::set(chosen);
         if !ctx.lock.failed {
             ctx.lock.forget();
         }
     }
     crate::consent::apply(ctx.local_sel == 1, ctx.local_was, keep);
-    match crate::keep::answers_for(ctx.mode_sel) {
+    match crate::keep::answers_for(ctx.mode_confirmed) {
         Answers::Save => crate::keep::save(ctx),
         Answers::Stage => crate::keep::stage(ctx),
     }

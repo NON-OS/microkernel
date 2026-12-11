@@ -14,23 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-/*
- * The left panel of Setup, as on the installer and the loader: the NØNOS emblem,
- * what this is, and the steps as numbered mono rows, the current one lit.
- * The layout centres the whole block top to bottom and picks its row height.
- */
+//! Draw the phase rail, marker and progress bar.
 
 use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_brand::palette::{CYAN, RULE, TEXT, TEXT_3};
-use nonos_brand::{emblem, label, label_w, line_h, release, Face};
+use nonos_brand::{emblem, label, label_w, line_h, marker, release, Face};
 
-use crate::render::layout::Layout;
-use crate::render::theme::STEP_LABELS;
-use crate::state::Context;
+use super::layout::Layout;
+use crate::server::order::{phase, progress, PHASE_NAMES};
 
-pub fn panel(buf: &mut [u32], spx: usize, l: &Layout, ctx: &Context) {
+/// Draw the phase rail for the active screen.
+pub fn panel(buf: &mut [u32], spx: usize, l: &Layout, step: u8) {
     let (w, h, pw, px) = (l.width, l.height, l.panel_w, l.label_px);
     let mut fb = PaintBuffer { pixels: buf, stride_words: spx as u32, width: w, height: h };
     fb.fill_rect(pw, 0, l.scale.px(1).max(1), h, RULE);
@@ -39,10 +35,8 @@ pub fn panel(buf: &mut [u32], spx: usize, l: &Layout, ctx: &Context) {
     centred(&mut fb, pw, l.release_y, &release(), TEXT_3, px);
     let (x, mut y) = (l.steps_x, l.steps_y);
     let dy = l.step_h.saturating_sub(line_h(Face::Mono, px)) / 2;
-    let cur = ctx.step as usize;
-    for (i, name) in STEP_LABELS.iter().enumerate() {
-        let caps: alloc::string::String =
-            name.iter().map(|&b| (b as char).to_ascii_uppercase()).collect();
+    let cur = phase(step);
+    for (i, name) in PHASE_NAMES.iter().enumerate() {
         let colour = if i < cur {
             CYAN
         } else if i == cur {
@@ -63,9 +57,20 @@ pub fn panel(buf: &mut [u32], spx: usize, l: &Layout, ctx: &Context) {
             if i == cur { CYAN } else { TEXT_3 },
             px,
         );
-        label(&mut fb, n + l.unit + l.unit / 4, y + dy, &caps, colour, px);
+        label(&mut fb, n + l.unit + l.unit / 4, y + dy, name, colour, px);
         y += l.step_h;
     }
+}
+
+/// Draw the phase marker and progress track for the active screen.
+pub fn phase_marker(buf: &mut [u32], stride: usize, l: &Layout, step: u8) {
+    let mut fb =
+        PaintBuffer { pixels: buf, stride_words: stride as u32, width: l.width, height: l.height };
+    let caption = format!("PHASE {:02} OF {:02}", phase(step) + 1, PHASE_NAMES.len());
+    marker(&mut fb, l.col_x, l.marker_y, &caption, CYAN, TEXT_3, l.caption_px);
+    let hair = l.scale.px(2).max(1);
+    fb.fill_rect(l.col_x, l.progress_y, l.list_w, hair, RULE);
+    fb.fill_rect(l.col_x, l.progress_y, progress(step, l.list_w), hair, CYAN);
 }
 
 fn centred(fb: &mut PaintBuffer, pw: u32, y: u32, s: &str, c: u32, px: f32) {

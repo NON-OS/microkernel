@@ -101,14 +101,8 @@ fn forget_wipes_both_copies() {
 
 const RUNNER: &str = include_str!("../../capsule_setup_wizard/src/server/runner.rs");
 const COMMIT: &str = include_str!("../../capsule_setup_wizard/src/render/screens/commit.rs");
-const ORDER: &str = include_str!("../../capsule_setup_wizard/src/server/order.rs");
-
 #[test]
-fn the_step_comes_before_the_review_and_installing_skips_it() {
-    assert!(ORDER.contains("pub const LOCK: u8 = 12;"));
-    assert!(ORDER.contains("pub const REVIEW: u8 = 13;"));
-    assert_eq!(crate::wizard_theme::STEP_LABELS[12], b"Lock screen");
-    assert!(RUNNER.contains("if ctx.step == super::order::LOCK && screens::mode::keeps(&ctx) {"));
+fn the_lock_is_wiped_before_setup_exits() {
     let done = RUNNER.find("if ctx.step >= DONE {").unwrap();
     assert!(RUNNER[done..].starts_with("if ctx.step >= DONE {\n            ctx.lock.forget();"));
 }
@@ -116,6 +110,6 @@ fn the_step_comes_before_the_review_and_installing_skips_it() {
 #[test]
 fn the_review_sends_it_to_the_keyring_and_wipes_it() {
     let sent = COMMIT.find("crate::clients::keyring::set(chosen)").unwrap();
-    let wiped = COMMIT.find("ctx.lock.forget();").unwrap();
+    let wiped = sent + COMMIT[sent..].find("ctx.lock.forget();").unwrap();
     assert!(sent < wiped);
 }

@@ -47,3 +47,11 @@ pub fn answers_for(mode: u8) -> Answers {
         Answers::Stage
     }
 }
+
+/// Confirm a mode offered for this boot. The other selector values are refused.
+pub fn confirm_mode(selection: u8) -> Option<u8> {
+    match selection {
+        0 | INSTALL => Some(selection),
+        _ => None,
+    }
+}

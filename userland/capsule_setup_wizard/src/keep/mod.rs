@@ -25,7 +25,7 @@ mod save;
 mod skip;
 mod store;
 
-pub use choice::{answers_for, Answers, INSTALL, USB_LIVE};
+pub use choice::{answers_for, confirm_mode, Answers, INSTALL, USB_LIVE};
 pub use save::{save, stage};
 pub use skip::{already_done, wait_for_policy};
 pub use store::{store_pending, store_ready};

@@ -18,15 +18,13 @@
 //! step marker, the title, the line under it, and the keys under a full rule,
 //! each where the layout of the canvas puts it.
 
-use alloc::format;
-
-use crate::render::ink::{draw_label, draw_marker, draw_text, draw_title};
+use crate::render::ink::{draw_label, draw_text, draw_title};
 
 use crate::render::canvas::Canvas;
 use crate::render::chrome;
 use crate::render::layout::{layout, Layout};
 use crate::render::paint::fill_rect;
-use crate::render::theme::{self, ACCENT, BACKDROP, FG, HINT};
+use crate::render::theme::{self, BACKDROP, FG, HINT};
 use crate::state::Context;
 
 /// Where a screen is drawn: the off-screen frame show.rs puts on the
@@ -60,13 +58,16 @@ pub fn frame(ctx: &Context, title: &[u8], sub: &[u8], footer: &[u8]) {
     for p in cv.buf.iter_mut() {
         *p = BACKDROP;
     }
-    chrome::panel(cv.buf, cv.spx, &l, ctx);
+    chrome::panel(cv.buf, cv.spx, &l, ctx.step);
+    chrome::phase_marker(cv.buf, cv.spx, &l, ctx.step);
     let x = l.col_x;
-    let step = format!("STEP {:02} OF {:02}", ctx.step + 1, theme::STEP_LABELS.len());
-    draw_marker(cv, x, l.marker_y, &step, ACCENT, HINT);
     draw_title(cv, x, l.title_y, title, FG, l.title_px);
     draw_text(cv, x, l.sub_y, sub, theme::SUB);
     let hair = l.scale.px(1).max(1);
     fill_rect(cv, l.panel_w + 1, l.foot_y, w, hair, theme::RULE);
-    draw_label(cv, x, l.keys_y, footer, HINT);
+    if let Some(keys) = footer.strip_suffix(b"ESC BACK").filter(|_| ctx.navigation.editing()) {
+        draw_label(cv, x, l.keys_y, &[keys, b"ESC REVIEW"].concat(), HINT);
+    } else {
+        draw_label(cv, x, l.keys_y, footer, HINT);
+    }
 }

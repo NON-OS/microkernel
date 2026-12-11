@@ -1,10 +1,14 @@
 //! ENTER on the review screen applies the answers.
 
-use crate::server::step::{default_key, Outcome, K_ENTER, K_ENTER_LF};
+use crate::server::step::{review_key, Outcome};
 use crate::state::Context;
 
 pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
-    if code == K_ENTER || code == K_ENTER_LF {
+    let outcome = review_key(code);
+    if matches!(outcome, Outcome::Edit(_)) {
+        ctx.unsaved_told = false;
+    }
+    if matches!(outcome, Outcome::Advance) {
         /*
          * Answers the settings service refused, and a saved network dropped
          * to make room, are named before setup goes on, once: the second
@@ -17,5 +21,5 @@ pub fn on_key(ctx: &mut Context, code: u32) -> Outcome {
         }
         return Outcome::Advance;
     }
-    default_key(code)
+    outcome
 }

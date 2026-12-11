@@ -48,13 +48,14 @@ WORD = "recordsprobe"
 CONFIRM = "rget"
 
 
-def setup(mode, first_wait):
-    """Enter on each step default but `mode` on the Mode step; the name,
-    the computer name and the lock passphrase (twice) typed."""
-    rest = ["key:ret", "wait:15"] * 7  # network, route, privacy, look, Qwen, apps, software
-    return ["until:[SETUP-WIZARD] capsule spawned:1800", f"wait:{first_wait}", "key:ret",
-            "wait:20", f"type:{WORD}", "key:ret", "wait:20", "key:ret", "wait:20", *mode,
-            "wait:20", *rest, *[f"type:{WORD}", "key:ret", "wait:20"] * 3, "key:ret"]
+def setup(mode, first_wait, install=False):
+    """Drive the default screens, with an explicit mode and a desktop lock."""
+    enter = ["key:ret", "wait:20"]
+    typed = [f"type:{WORD}", *enter]
+    lock = enter if install else typed * 2
+    rest = ["key:ret", "wait:15"] * 7
+    return ["until:[SETUP-WIZARD] capsule spawned:1800", f"wait:{first_wait}",
+            *enter, *enter, *typed, *typed, *lock, *mode, "wait:20", *rest, "key:ret"]
 
 
 # After the review, the boot lock screen, the live-session offer, a Terminal.
@@ -65,7 +66,7 @@ DESKTOP = [*setup(["key:ret"], 60), "until:name=desktop_shell:1800", "wait:150",
 # (Enter on the first row, the blank target), Confirm. One Enter more than
 # the screens need lands on Confirm, where Enter does nothing until the word
 # matches, so a screen that comes up late never has the word typed into it.
-INSTALL = [*setup(["key:end", "wait:3", "key:ret"], 360), "wait:60", "key:ret", "wait:20",
+INSTALL = [*setup(["key:end", "wait:3", "key:ret"], 360, install=True), "wait:60", "key:ret", "wait:20",
            "key:ret", "wait:30", "key:ret", "wait:20", "key:ret", "wait:5",
            f"type:{CONFIRM}", "key:ret", "until:[INSTALL] :3600"]
 

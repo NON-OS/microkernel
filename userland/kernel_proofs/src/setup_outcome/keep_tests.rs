@@ -21,7 +21,7 @@
 
 use std::path::Path;
 
-use super::keep_choice::{answers_for, Answers, INSTALL, USB_LIVE};
+use super::keep_choice::{answers_for, confirm_mode, Answers, INSTALL, USB_LIVE};
 
 const SRC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../capsule_setup_wizard/src");
 
@@ -48,13 +48,16 @@ fn the_rows_are_the_mode_steps_and_usb_live_cannot_be_chosen() {
     assert!(m.contains("pubusecrate::keep::{INSTALL,USB_LIVE};"), "one definition");
     let rows = "[b\"Amnesic(default)\",b\"USBlive(unavailable)\",b\"Installtothiscomputer\"]";
     assert!(m.contains(rows));
-    let enter = "ifctx.mode_sel==USB_LIVE&&(code==K_ENTER||code==K_ENTER_LF){returnOutcome::Stay;}";
-    assert!(m.contains(enter), "ENTER does not take USB live");
+    for selection in 0..=u8::MAX {
+        assert_eq!(confirm_mode(selection), [0, INSTALL].contains(&selection).then_some(selection));
+    }
+    let enter = "ifcode==K_ENTER||code==K_ENTER_LF{letSome(chosen)=crate::keep::confirm_mode(ctx.mode_sel)else{returnOutcome::Stay;};ctx.mode_confirmed=chosen;";
+    assert!(m.contains(enter), "Enter confirms only a selectable mode");
 }
 
 #[test]
 fn the_commit_saves_or_stages_by_the_rule_alone() {
-    let rule = "matchcrate::keep::answers_for(ctx.mode_sel){Answers::Save=>crate::keep::save(ctx),Answers::Stage=>crate::keep::stage(ctx),}";
+    let rule = "matchcrate::keep::answers_for(ctx.mode_confirmed){Answers::Save=>crate::keep::save(ctx),Answers::Stage=>crate::keep::stage(ctx),}";
     assert!(code("render/screens/commit.rs").contains(rule));
     assert_eq!(saves_in(Path::new(SRC)), 1, "no other way to save");
     // Staged, the vfs holds the whole record where the carry of the installer reads it.

@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use nonos_libc::{mk_exit, ipc_recv_from, INPUT_KIND_KEY_DOWN};
+use nonos_libc::{ipc_recv_from, mk_exit, INPUT_KIND_KEY_DOWN};
 
 use crate::clients::{compositor, input_router};
 use crate::protocol::{parse_delivery, DELIVERY_LEN};
@@ -49,14 +49,12 @@ pub fn run(mut ctx: Context) -> ! {
             continue;
         }
         let outcome = screens::on_key(&mut ctx, ev.code);
-        let forward = matches!(outcome, step::Outcome::Advance);
-        ctx.step = step::apply(ctx.step, outcome);
-        // Installing, the passphrase of the lock screen is chosen on the installed
-        // the first start of the system: this boot ends in the installer, not a desktop.
-        if ctx.step == super::order::LOCK && screens::mode::keeps(&ctx) {
-            let past = if forward { step::Outcome::Advance } else { step::Outcome::Back };
-            ctx.step = step::apply(ctx.step, past);
+        let installing = screens::mode::keeps(&ctx);
+        if ctx.step == super::order::MODE && installing && matches!(outcome, step::Outcome::Advance)
+        {
+            ctx.lock.forget();
         }
+        ctx.step = ctx.navigation.apply(ctx.step, outcome, installing);
         if ctx.step >= DONE {
             ctx.lock.forget();
             let _ = compositor::push_scene_remove(ctx.compositor_port, 3);
