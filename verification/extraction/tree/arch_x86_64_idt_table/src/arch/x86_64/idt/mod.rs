@@ -20,5 +20,5 @@ pub mod table;
 
 pub use constants::*;
 pub use entry::PageFaultError;
-pub use entry::{ExceptionHandler, ExceptionHandlerWithError, FnPtr, IdtEntry, InterruptFrame};
+pub use entry::{ExceptionHandler, ExceptionHandlerWithError, IdtEntry, InterruptFrame, IsrEntry};
 pub use table::{Idt, IdtPtr};
