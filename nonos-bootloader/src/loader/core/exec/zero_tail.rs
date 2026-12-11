@@ -26,5 +26,7 @@ pub unsafe fn zero_tail(dst_phys: u64, filled_len: u64, total_len: u64) {
     }
     let zero_at = dst_phys + filled_len;
     let zero_len = (total_len - filled_len) as usize;
-    core::ptr::write_bytes(zero_at as *mut u8, 0, zero_len);
+    // SAFETY: this fn contract: `[dst_phys, dst_phys + total_len)` lies in
+    // one loader allocation, so its tail past `filled_len` does too.
+    unsafe { core::ptr::write_bytes(zero_at as *mut u8, 0, zero_len) };
 }

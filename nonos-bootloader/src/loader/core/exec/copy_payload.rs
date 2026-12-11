@@ -19,11 +19,15 @@
 // is identity-mapped while UEFI Boot Services are still active, so
 // the raw cast is sound.
 //
-// SAFETY:
-//   - `dst_phys` must be a 4 KiB-aligned phys page allocated by the
-//     loader and not freed.
-//   - `[dst_phys, dst_phys + len)` must lie within that allocation.
+// # Safety
+//   - `[dst_phys, dst_phys + len)` lies within one allocation the loader
+//     made and has not freed (any alignment: the copy is bytewise).
 //   - `src_off + len <= payload.len()`.
 pub unsafe fn copy_payload(payload: &[u8], src_off: usize, dst_phys: u64, len: usize) {
-    core::ptr::copy_nonoverlapping(payload.as_ptr().add(src_off), dst_phys as *mut u8, len);
+    // SAFETY: the contract of this fn: the source range is inside `payload` and
+    // the destination inside a loader allocation, which a borrowed slice
+    // cannot overlap.
+    unsafe {
+        core::ptr::copy_nonoverlapping(payload.as_ptr().add(src_off), dst_phys as *mut u8, len)
+    };
 }

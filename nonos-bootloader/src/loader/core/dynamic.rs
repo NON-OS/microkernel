@@ -119,6 +119,11 @@ fn load_segments_relocated(payload: &[u8], v: &ValidationResult, base: u64, base
         let dst = (base_phys + rel) as usize;
 
         if seg.p_filesz > 0 {
+            // SAFETY: validate_elf holds every PT_LOAD to `p_offset + p_filesz <= payload.len()`
+            // and `p_filesz <= p_memsz`, and `[target, target + p_memsz)` inside
+            // `[min_addr, max_addr)`, the span the image allocation covers from
+            // `base_phys` (`max_addr - min_addr` rounded up to pages, and
+            // `base` is `min_addr`); so the copy stays inside both.
             unsafe {
                 core::ptr::copy_nonoverlapping(
                     payload.as_ptr().add(seg.p_offset),
@@ -129,6 +134,8 @@ fn load_segments_relocated(payload: &[u8], v: &ValidationResult, base: u64, base
         }
 
         if seg.p_memsz > seg.p_filesz {
+            // SAFETY: as for the copy: the tail up to `p_memsz` lies inside
+            // the allocation.
             unsafe {
                 core::ptr::write_bytes(
                     (dst + seg.p_filesz) as *mut u8,

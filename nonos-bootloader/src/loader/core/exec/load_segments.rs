@@ -60,6 +60,10 @@ pub fn load_segments(
         );
 
         if seg.p_filesz > 0 {
+            // SAFETY: validate_elf holds every PT_LOAD to `p_offset + p_filesz <= payload.len()`
+            // and `p_filesz <= p_memsz`, and `[target, target + p_memsz)` inside
+            // `[min_addr, max_addr)`, the span the image allocation covers from
+            // `phys_base`; so the copy stays inside both.
             unsafe {
                 copy_payload(payload, seg.p_offset, dst_phys, seg.p_filesz);
             }
@@ -72,6 +76,8 @@ pub fn load_segments(
             );
         }
 
+        // SAFETY: as for the copy: `[dst_phys, dst_phys + p_memsz)` lies in the
+        // image allocation, so the zeroed tail does too.
         unsafe {
             zero_tail(dst_phys, seg.p_filesz as u64, seg.p_memsz as u64);
         }
