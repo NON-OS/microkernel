@@ -1,44 +1,61 @@
 #!/usr/bin/env bash
-# Resolve a 32-byte Ed25519 dev-signing seed for a CI lane.
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
 #
-# Upstream `main` on `NON-OS/nonos-micro-kernel` carries the production
-# `SIGNING_KEY_BASE64` secret; that key is what we use for every
-# image whose hash is recorded in the production-ledger.
+# Places the two 32-byte keys a CI lane signs and enrolls with under .keys/.
 #
-# Forks (a personal copy of the repository, for example) do not have access to that
-# secret. Without a fallback every fork CI run goes red on the
-# first build step. To keep the contract honest the fallback is
-# narrow: a deterministic 32-byte string, marked plainly as a fork
-# dev seed. The resulting kernel image is signature-shaped but does
-# not chain to the upstream signing key: anything the
-# production-ledger trusts must be re-signed by the upstream lane.
-
+# In production trust mode both come from the lane secrets
+# (SIGNING_KEY_BASE64, ENROLL_KEY_BASE64) and the script refuses to run
+# without them. In scratch mode, the default, a lane without those secrets
+# uses public scratch values that carry no trust:
+#
+# - the signing key is the public build placeholder, 32 zero bytes, the same
+#   value tools/nix/image.nix and tools/nix/checks.nix pass to the kernel
+#   build;
+# - the enroll key is SHA-256 of the label "NONOS scratch enroll key"
+#   (nonos-stark-enroll refuses an all-zero key), kept when .keys already
+#   holds one.
+#
+# Neither is a secret: an image signed or enrolled with them verifies only
+# against itself, and nothing the trust ledger accepts chains to them. The
+# same values on every machine keep scratch builds reproducible.
+#
+#   nonos-ci/setup-signing-key.sh      (NONOS_CI_TRUST_MODE: scratch | production)
 set -euo pipefail
 
 mode="${NONOS_CI_TRUST_MODE:-scratch}"
-
 mkdir -p .keys
 
-if [ -n "${SIGNING_KEY_BASE64:-}" ]; then
-    printf '%s' "${SIGNING_KEY_BASE64}" | base64 -d > .keys/dev-signing.seed
-else
-    if [ "${mode}" = "production" ]; then
-        echo "::error::SIGNING_KEY_BASE64 is required for production CI trust mode"
+scratch_value() {
+    case "$1" in
+    signing) head -c 32 /dev/zero ;;
+    enroll) printf '%b' "$(printf '%s' "NONOS scratch enroll key" | sha256sum | cut -c1-64 | sed 's/../\\x&/g')" ;;
+    esac
+}
+
+place() {
+    local var="$1" out="$2" what="$3" kind="$4"
+    if [ -n "${!var:-}" ]; then
+        printf '%s' "${!var}" | base64 -d > "$out"
+    elif [ "$mode" = "production" ]; then
+        echo "::error::$var is required in production trust mode"
+        exit 1
+    elif [ "$kind" = enroll ] && [ -s "$out" ]; then
+        echo "::notice::$var is not set; $what keeps the scratch key in $out"
+    else
+        echo "::notice::$var is not set; $what uses the public scratch value"
+        scratch_value "$kind" > "$out"
+    fi
+    chmod 600 "$out"
+    if [ "$(wc -c < "$out")" -ne 32 ]; then
+        echo "::error::$what must be 32 bytes"
         exit 1
     fi
-    echo "::warning::SIGNING_KEY_BASE64 not set; using deterministic fork dev seed"
-    printf 'NONOS-CI-FORK-DEV-SEED-32-BYTE!!' > .keys/dev-signing.seed
-fi
+}
 
-chmod 600 .keys/dev-signing.seed
-
-if [ "$(wc -c < .keys/dev-signing.seed)" -ne 32 ]; then
-    echo "::error::signing key must be 32 bytes"
-    exit 1
-fi
-
-cp .keys/dev-signing.seed .keys/signing_key_v1.bin
-chmod 600 .keys/signing_key_v1.bin
+place SIGNING_KEY_BASE64 .keys/signing_key_v1.bin "the signing key" signing
+place ENROLL_KEY_BASE64 .keys/enroll_key.bin "the enroll key" enroll
 
 if [ -n "${GITHUB_ENV:-}" ]; then
     printf 'SIGNING_KEY=%s/.keys/signing_key_v1.bin\n' "$(pwd)" >> "$GITHUB_ENV"

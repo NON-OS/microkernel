@@ -32,6 +32,8 @@ pub(crate) fn check(ok: bool, what: &str) {
 }
 
 pub fn run() {
+    // The self-test holds the derivation, not a particular key.
+    crate::derive::set_for_selftest(os_random());
     let h = |b: &[u8]| *blake3::hash(b).as_bytes();
     let (a, b, k) = (h(b"capsule:terminal"), h(b"capsule:net_core"), h(b"kernel image"));
     let bl = h(b"bootloader image");
@@ -39,7 +41,9 @@ pub fn run() {
         [Slot::Capsule(a, 0x7), Slot::Capsule(b, 0x11), Slot::Kernel(k), Slot::Bootloader(bl)];
     let seed = os_random();
     let p = enroll(&slots, &seed).unwrap_or_else(|e| die(&e));
-    let cap = |img, caps, t: &[u8]| check_v4(&p.root, Kind::Capsule, &capsule_context(img, caps), t).is_ok();
+    let cap = |img, caps, t: &[u8]| {
+        check_v4(&p.root, Kind::Capsule, &capsule_context(img, caps), t).is_ok()
+    };
     let boot = |kind, img, t: &[u8]| check_v4(&p.root, kind, &kernel_context(img), t).is_ok();
 
     check(cap(&a, 0x7, &p.trailers[0]) && cap(&b, 0x11, &p.trailers[1]), "enrolled capsules");
@@ -73,6 +77,7 @@ pub fn run() {
     let unseeded: String =
         text.lines().filter(|l| !l.starts_with("pad_seed")).map(|l| l.to_owned() + "\n").collect();
     check(recompute(&unseeded).is_err(), "a transcript without its pad seed");
+    crate::selftest_derive::run(check);
 
     println!("selftest OK: {} slots under root {}", slots.len(), hex(&p.root));
 }

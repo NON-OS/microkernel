@@ -4,7 +4,7 @@ Check a NONOS build yourself: what is pinned, where the reproducible boundary ru
 
 ## The boundary
 
-The artifacts in `result/` are built to be reproducible: the same commit and the same `nonos.toml` should give the same bytes on any machine. [Enrollment](../overview/glossary-dma-pool.md#enrollment) and signing are not, because the [seal](../overview/glossary-rollback-index.md#seal) draws fresh randomness for every [STARK proof](../overview/glossary-stark-proof.md#stark-proof) and signs with keys the build never sees (`BOUNDARY`, `tools/nix/manifest.py:25-29`). The boundary is the tree the flake `artifacts` function writes: the kernel ELF, every [capsule](../overview/glossary-boot-root-record.md#capsule) ELF, the Linux userland, the loader EFI binary and the bill of materials (`artifacts`, `tools/nix/artifacts.nix:1-15`).
+The artifacts in `result/` are built to be reproducible: the same commit and the same `nonos.toml` should give the same bytes on any machine. [Enrollment](../overview/glossary-dma-pool.md#enrollment) and signing sit outside that tree, because the [seal](../overview/glossary-rollback-index.md#seal) signs and enrolls with keys the build never sees; with the same keys they are deterministic too, each [STARK proof](../overview/glossary-stark-proof.md#stark-proof) blinding derived under the enroll key (`BOUNDARY`, `tools/nix/manifest.py:25-29`). The boundary is the tree the flake `artifacts` function writes: the kernel ELF, every [capsule](../overview/glossary-boot-root-record.md#capsule) ELF, the Linux userland, the loader EFI binary and the bill of materials (`artifacts`, `tools/nix/artifacts.nix:1-15`).
 
 The sealed image still traces back to the source. The last check of the seal rebuilds the kernel and the loader from the tree with `nix build` and stops unless they are the bytes it sealed (`reproduced`, `tools/nonos_seal/verify.py:70-86`).
 
@@ -108,8 +108,9 @@ rather than from signing, and are gone:
 - the copy was committed at the time of the clock, and the kernel names that
   commit; it is now dated at `tools/nix/source-date-epoch`.
 
-What still differs by design is the enrollment: its draws are per machine,
-and it is the one part of a sealed image that is not reproducible. Every
+The enrollment pad seed and proof blinding are derived under the enroll
+key ([Deterministic ML-DSA-65 signing](../security/signing-determinism.md#the-enrollments-draws-derived)),
+so one commit, one key set and one input list enroll alike. Every
 ML-DSA-65 signature, release and manifest alike, takes FIPS 204
 deterministic mode ([Deterministic ML-DSA-65 signing](../security/signing-determinism.md)).
 `tools/nonos-image-twice` builds the development image of a profile twice and,

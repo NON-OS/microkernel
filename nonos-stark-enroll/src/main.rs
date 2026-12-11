@@ -23,10 +23,12 @@
 
 mod commands;
 mod context;
+mod derive;
 mod io;
 mod measure;
 mod policy;
 mod selftest;
+mod selftest_derive;
 mod selftest_stark;
 mod slot;
 mod stark;

@@ -25,4 +25,4 @@ mod witness;
 
 pub use batch::{prove_all, Job};
 pub use check::check_v4;
-pub use prove::prove_v4;
+pub use prove::{format, prove_v4, prove_v4_with};

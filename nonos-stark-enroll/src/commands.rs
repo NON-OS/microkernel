@@ -16,14 +16,16 @@
 
 //! The enrollment verbs the build drives, one root and trailers per call.
 
-use crate::io::{die, hash_of, hex, os_random, read, write};
+use crate::io::{die, hash_of, hex, read, write};
 use crate::measure::authenticode_of;
 use crate::policy::{enroll, Slot};
 use crate::transcript::{recompute, render};
 
 /// Enroll slots, write the root, each trailer and the transcript beside the root.
 fn emit(slots: &[Slot], root_out: &str, outs: &[&str]) {
-    let pad_seed = os_random();
+    let contexts: Vec<(u8, Vec<u8>)> =
+        slots.iter().map(|s| s.context()).map(|(k, c)| (k as u8, c)).collect();
+    let pad_seed = crate::derive::pad_seed(&contexts);
     let policy = enroll(slots, &pad_seed).unwrap_or_else(|e| die(&format!("enroll: {e}")));
     write(root_out, &policy.root);
     write(&format!("{root_out}.transcript"), render(slots, &pad_seed, &policy.root).as_bytes());

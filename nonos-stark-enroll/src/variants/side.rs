@@ -20,12 +20,12 @@
 use nonos_attest_path::{digest_to_bytes, leaf, pad_leaf, verify, Kind, Poseidon, Tree};
 
 use crate::context::{DEPTH, LEAVES};
-use crate::io::{die, os_random};
+use crate::io::die;
 use crate::stark::prove_v4;
 
 pub fn enroll_one(kind: Kind, ctx: &[u8]) -> Vec<u8> {
     let h = Poseidon::new();
-    let seed = os_random();
+    let seed = crate::derive::pad_seed(&[(kind as u8, ctx.to_vec())]);
     let mut leaves: Vec<_> = (0..LEAVES as u32).map(|i| pad_leaf(&h, &seed, i)).collect();
     leaves[0] = leaf(&h, kind, ctx).unwrap_or_else(|| die("side leaf"));
     let tree = Tree::commit(&h, &leaves, DEPTH).unwrap_or_else(|| die("side tree"));
