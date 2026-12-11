@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Running a program in a host box: new user, mount, network and pid
+//! Running a program in a host box: new user, mount, IPC, network and pid
 //! namespaces (`unshare`, as any user), and a new root built on an empty
 //! staging folder holding the program folders of only the system, read-only, a
 //! fresh /tmp, and the worktree at /tmp/wt, read-only but for each of the
@@ -77,6 +77,7 @@ pub fn run(b: &Boxed, argv: &[&str], limit: Duration) -> io::Result<Ran> {
             "unshare",
             "--map-root-user",
             "--mount",
+            "--ipc",
             "--net",
             "--pid",
             "--fork",

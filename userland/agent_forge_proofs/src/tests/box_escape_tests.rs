@@ -91,3 +91,17 @@ fn the_box_has_its_own_few_devices() {
     want.sort_unstable();
     assert_eq!(seen, want);
 }
+
+#[test]
+fn the_box_has_its_own_ipc_namespace() {
+    let s = Scratch::new("box-ipc");
+    let host = fs::read_link("/proc/self/ns/ipc").unwrap_or_else(|e| panic!("{e}"));
+    let ran = in_box(&s, &["readlink", "/proc/self/ns/ipc"]);
+    assert!(ran.passed(), "{}", ran.output);
+    assert!(ran.output.starts_with("ipc:["), "{}", ran.output);
+    assert_ne!(
+        ran.output.trim(),
+        host.display().to_string(),
+        "the host's System V IPC is not shared"
+    );
+}
