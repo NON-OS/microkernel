@@ -1704,13 +1704,6 @@ src/security/policy/session/api.rs:47 getenv
 src/security/policy/session/api.rs:52 setenv
 src/smp/ipi/operations.rs:75 call_on_all
 src/smp/ipi/operations.rs:88 call_on_others
-src/smp/percpu/operations.rs:119 set_current_process
-src/smp/percpu/operations.rs:128 set_current_thread
-src/smp/percpu/operations.rs:150 enter_irq
-src/smp/percpu/operations.rs:158 leave_irq
-src/smp/percpu/operations.rs:169 in_irq
-src/smp/percpu/operations.rs:173 percpu_random
-src/smp/percpu/operations.rs:93 current_mut
 src/smp/topology/detection/state.rs:39 get_topology
 src/smp/topology/detection/state.rs:54 enumerate_cpus
 src/smp/topology/detection/state.rs:61 cpu_to_numa_node

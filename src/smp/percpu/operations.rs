@@ -56,9 +56,8 @@ pub fn init_bsp() {
         data.self_ptr = data as *const PerCpuData as u64;
         data.cpu_id = 0;
         data.apic_id = crate::arch::interrupt_controller::local_id();
-        data.random_state.store(read_ticks(), Ordering::Relaxed);
 
-        // SAFETY: `data` is this CPU.s own block, held in a static that lives
+        // SAFETY: `data` is the block of this CPU, held in a static that lives
         // for the whole run.
         crate::arch::set_percpu_base(data.self_ptr);
     }
@@ -75,9 +74,8 @@ pub fn init_ap(cpu_id: usize) {
         data.self_ptr = data as *const PerCpuData as u64;
         data.cpu_id = cpu_id as u32;
         data.apic_id = crate::arch::interrupt_controller::local_id();
-        data.random_state.store(read_ticks().wrapping_mul(cpu_id as u64 + 1), Ordering::Relaxed);
 
-        // SAFETY: `data` is this CPU.s own block, held in a static that lives
+        // SAFETY: `data` is the block of this CPU, held in a static that lives
         // for the whole run.
         crate::arch::set_percpu_base(data.self_ptr);
     }
@@ -87,12 +85,6 @@ pub fn init_ap(cpu_id: usize) {
 pub fn current() -> &'static PerCpuData {
     // SAFETY: cpu_id returns valid index, data is initialized
     unsafe { &PERCPU_DATA[cpu_id()] }
-}
-
-#[inline]
-pub unsafe fn current_mut() -> &'static mut PerCpuData {
-    // SAFETY: Caller ensures exclusive access
-    unsafe { &mut PERCPU_DATA[cpu_id()] }
 }
 
 pub fn get(id: usize) -> Option<&'static PerCpuData> {
@@ -116,17 +108,9 @@ pub fn kernel_stack() -> u64 {
     current().kernel_stack_top
 }
 
-pub fn set_current_process(ptr: u64) {
-    current().current_process.store(ptr, Ordering::Release);
-}
-
 #[inline]
 pub fn current_process() -> u64 {
     current().current_process.load(Ordering::Acquire)
-}
-
-pub fn set_current_thread(ptr: u64) {
-    current().current_thread.store(ptr, Ordering::Release);
 }
 
 #[inline]
@@ -144,44 +128,4 @@ pub fn set_active_asid(asid: u32) {
 #[inline]
 pub fn active_asid() -> u32 {
     current().active_asid.load(Ordering::Acquire)
-}
-
-#[inline]
-pub fn enter_irq() {
-    // SAFETY: Modifying the data of current CPU only
-    unsafe {
-        PERCPU_DATA[cpu_id()].irq_nesting += 1;
-    }
-}
-
-#[inline]
-pub fn leave_irq() {
-    // SAFETY: Modifying the data of current CPU only
-    unsafe {
-        let data = &mut PERCPU_DATA[cpu_id()];
-        if data.irq_nesting > 0 {
-            data.irq_nesting -= 1;
-        }
-    }
-}
-
-#[inline]
-pub fn in_irq() -> bool {
-    current().irq_nesting > 0
-}
-
-pub fn percpu_random() -> u64 {
-    let data = current();
-    let old = data.random_state.load(Ordering::Relaxed);
-    let mut x = old;
-    x ^= x >> 12;
-    x ^= x << 25;
-    x ^= x >> 27;
-    data.random_state.store(x, Ordering::Relaxed);
-    x.wrapping_mul(0x2545F4914F6CDD1D)
-}
-
-#[inline]
-fn read_ticks() -> u64 {
-    crate::arch::read_time_counter()
 }
