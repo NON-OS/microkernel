@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! vfs never calls the policy service. The policy service's keeper writes
+//! vfs never calls the policy service. The keeper of the policy service writes
 //! the settings record through vfs and waits for the reply; a call back
 //! would wait on a server that is waiting on vfs.
 
@@ -47,7 +47,7 @@ fn no_vfs_source_names_the_policy_service() {
     sources(&Path::new(VFS).join("src"), &mut all);
     assert!(all.len() > 20, "vfs sources not found");
     // An owner table may name policy as the caller a tree belongs to
-    // (store/owned.rs): that is vfs answering policy, never asking it.
+    // (store/owned/): that is vfs answering policy, never asking it.
     let owner = |line: &str| line.contains("Owner { name: b\"policy\"");
     for (path, text) in all {
         for line in text.lines().filter(|l| !owner(l)) {

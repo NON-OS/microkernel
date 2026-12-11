@@ -7685,7 +7685,7 @@
    "userland/capsule_vfs/src/server/handlers/util.rs",
    "userland/capsule_vfs/src/store/fdtable",
    "userland/capsule_vfs/src/store/guarded.rs",
-   "userland/capsule_vfs/src/store/owned.rs",
+   "userland/capsule_vfs/src/store/owned",
    "userland/capsule_vfs/src/testassets",
    "userland/capsule_vfs/testassets",
    "userland/capsule_vfs/testimages",

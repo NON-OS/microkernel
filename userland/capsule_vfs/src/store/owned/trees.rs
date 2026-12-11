@@ -26,73 +26,14 @@
 //! exist; the store leaves the owned trees out of every walk that starts
 //! outside them (fdtable/shown.rs), as it leaves out the guarded trees.
 
-use super::guarded::guarded;
-
-/// A service name and the port the manifest of the owner declares for it. Both
-/// must match the entry of the registry, so a name can never be met by a process
-/// holding it on some other port.
-pub struct Owner {
-    pub name: &'static [u8],
-    pub port: u32,
-}
-
-/// One owned tree. `path` is matched as whole components: the path itself,
-/// or anything below it, never a name that only begins with the same bytes.
-pub struct Tree {
-    pub path: &'static str,
-    pub owners: &'static [Owner],
-}
-
-const WALLET: &[Owner] = &[
-    Owner { name: b"app.nonos_wallet", port: 4734 },
-    Owner { name: b"app.nonos_wallet.1", port: 4854 },
-    Owner { name: b"app.nonos_wallet.2", port: 4856 },
-];
-const SHELL: &[Owner] = &[Owner { name: b"desktop_shell", port: 4410 }];
-const SHIELD: &[Owner] = &[Owner { name: b"nonos.shield", port: 5012 }];
-const POLICY: &[Owner] = &[Owner { name: b"policy", port: 4108 }];
-/// Setup answers and its done marker: the wizard writes them, the policy
-/// service reads them back at every boot, and the install app looks for
-/// them to carry them to the installed disk.
-const SETUP: &[Owner] = &[
-    Owner { name: b"app.setup_wizard", port: 4794 },
-    Owner { name: b"policy", port: 4108 },
-    Owner { name: b"app.install", port: 4932 },
-];
-/// The local-build consent token: only the wizard writes it at withdrawal
-/// and reads it back at boot (capsule_setup_wizard/src/consent).
-const CONSENT: &[Owner] = &[Owner { name: b"app.setup_wizard", port: 4794 }];
-/// The nsh records: nsh.attest seals the host keys there, writes the
-/// enrolment request and reads the operator records back for every
-/// connection. The operator moves them on and off the machine with the Files
-/// app or the Terminal (docs/nsh/nsh-server-runbook.md, sections 4 and 5),
-/// so those two reach the tree as well, each in every window.
-const NSH: &[Owner] = &[
-    Owner { name: b"nsh.attest", port: 4486 },
-    Owner { name: b"app.file_manager", port: 4724 },
-    Owner { name: b"app.file_manager.1", port: 4858 },
-    Owner { name: b"app.file_manager.2", port: 4860 },
-    Owner { name: b"app.terminal", port: 4722 },
-    Owner { name: b"app.terminal.1", port: 4740 },
-    Owner { name: b"app.terminal.2", port: 4742 },
-    Owner { name: b"app.terminal.3", port: 4744 },
-];
-
-/// The saved Wi-Fi networks: net.core reads them to join, Settings and the
-/// setup wizard save and forget them, each in every window.
-const WIFI: &[Owner] = &[
-    Owner { name: b"net.core", port: 4480 },
-    Owner { name: b"app.settings", port: 4728 },
-    Owner { name: b"app.settings.1", port: 4834 },
-    Owner { name: b"app.settings.2", port: 4836 },
-    Owner { name: b"app.setup_wizard", port: 4794 },
-];
+use super::owners::{CONSENT, MARKET, NSH, POLICY, SETUP, SHELL, SHIELD, WALLET, WIFI};
+use super::Tree;
 
 /// Every owned tree. The files of the wallet are listed one by one
 /// (capsule_wallet_nonos/src/wallet/vault/path.rs and publish/files.rs),
 /// because `/data/wallet.` is not a component and a prefix on it would
 /// sweep in names the wallet never made.
-pub const OWNED: [Tree; 14] = [
+pub const OWNED: [Tree; 15] = [
     Tree { path: "/data/wallet.vault", owners: WALLET },
     Tree { path: "/data/wallet.words", owners: WALLET },
     Tree { path: "/data/wallet.accounts", owners: WALLET },
@@ -130,27 +71,8 @@ pub const OWNED: [Tree; 14] = [
     // "wifi/saved-networks" label, which the kernel gives any Crypto holder,
     // so the file itself is what keeps them from every other capsule.
     Tree { path: "/nonos/wifi", owners: WIFI },
+    // The listings published on this machine and the developer keys the
+    // person trusts (capsule_market). A key written there by any other
+    // capsule would be trusted at the next boot, and its listings with it.
+    Tree { path: "/nonos/marketplace/local", owners: MARKET },
 ];
-
-/// The tree the normalized `path` is in, if any.
-pub fn tree_of(path: &str) -> Option<&'static Tree> {
-    OWNED.iter().find(|t| match path.strip_prefix(t.path) {
-        Some(rest) => rest.is_empty() || rest.starts_with('/'),
-        None => false,
-    })
-}
-
-/// Whether the normalized `path` holds an owned tree below it, as `/`,
-/// `/data` and `/run` do: what a copy, removal or rename of it would carry.
-pub fn holds_owned(path: &str) -> bool {
-    OWNED.iter().any(|t| match t.path.strip_prefix(path) {
-        Some(rest) => path.ends_with('/') || rest.starts_with('/'),
-        None => false,
-    })
-}
-
-/// Whether the normalized `path` is in a tree a walk leaves out unless it
-/// starts inside that tree: a guarded tree (guarded.rs) or an owned one.
-pub fn hidden(path: &str) -> bool {
-    guarded(path) || tree_of(path).is_some()
-}
