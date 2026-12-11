@@ -23,7 +23,7 @@ pub mod rule;
 /// the read surface of engine.tide, which one lend carries whole.
 #[cfg(test)]
 #[path = "../../../capsule_tide/src/direct/blocks.rs"]
-mod tide_blocks;
+pub mod tide_blocks;
 
 #[cfg(test)]
 mod tests;
