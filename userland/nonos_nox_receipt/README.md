@@ -9,6 +9,13 @@ in this crate: the payee comes from the signed listing and the token from
 one logged as arriving. The scan reads only the fields that decision needs and never
 allocates, so a truncated or hostile receipt fails closed.
 
+`verify_purchase` proves a paid install on NoxWorkSettlement
+(`abi/NOX_WORK_V1.md`). There, the NOX of the buyer goes to the settlement, not
+to the creator, so the proof is the `Purchased` event of the settlement for
+that listing at no less than its price. Each word of the event is read
+strictly. The result names the order, the buyer, the price, and whether
+the funds are still held in escrow.
+
 It is a `no_std` library with no capsule, service or capability word. Its one
 user in this tree is `nonos_nox_broker`, and no capsule links either crate
 yet. The wallet and NOX are described in
@@ -16,8 +23,11 @@ yet. The wallet and NOX are described in
 
 ## Tests
 
-11 host tests in `src/tests/` and three Kani harnesses in
-`src/kani_proofs.rs`.
+15 host tests in `src/tests/` and three Kani harnesses in
+`src/kani_proofs.rs`. Four tests check purchases against
+`src/tests/fixtures/devnet_buy.json`. That is the receipt a local anvil
+fork of mainnet returned for the buy in
+`contracts/nox-work/tools/paid_install.sh`, saved verbatim.
 
 ```sh
 cd userland/nonos_nox_receipt

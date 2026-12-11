@@ -28,7 +28,8 @@ mod hex;
 mod logs;
 mod verify;
 
-pub use verify::{verify_payment, Payment, ReceiptError, TRANSFER_TOPIC};
+pub use verify::{verify_payment, verify_purchase, Payment, Purchase, ReceiptError};
+pub use verify::{PURCHASED_TOPIC, TRANSFER_TOPIC};
 
 #[cfg(test)]
 mod tests;

@@ -24,6 +24,19 @@ pub struct Payment {
     pub amount: u128,
 }
 
+/// A paid install on NoxWorkSettlement, from its `Purchased` event.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct Purchase {
+    pub order_id: [u8; 32],
+    pub buyer: [u8; 20],
+    /// The price of the listing, held whole: the settlement refuses a pull that
+    /// arrives short.
+    pub price: u128,
+    /// Held until delivery is confirmed, collected or judged; not yet paid
+    /// out to the creator.
+    pub escrowed: bool,
+}
+
 /// Why a receipt does not prove the payment.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum ReceiptError {
@@ -33,4 +46,6 @@ pub enum ReceiptError {
     Reverted,
     /// No transfer of the token to the payee for at least the price was found.
     NoMatchingTransfer,
+    /// No `Purchased` of the listing by the settlement for at least the price.
+    NoMatchingPurchase,
 }

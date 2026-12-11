@@ -17,5 +17,6 @@
 mod accept;
 mod decoy;
 mod fixtures;
+mod purchase;
 mod receipt;
 mod refuse;

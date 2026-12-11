@@ -16,8 +16,9 @@
 
 //! The payment decision: does this receipt pay the payee?
 
+use super::purchase::purchased;
 use super::transfer::transfer_to;
-use super::types::{Payment, ReceiptError};
+use super::types::{Payment, Purchase, ReceiptError};
 use crate::logs::{for_each_log, status_ok};
 
 /// Accept the receipt only if it shows a successful transaction with a
@@ -33,12 +34,7 @@ pub fn verify_payment(
     min_amount: u128,
     token: &[u8; 20],
 ) -> Result<Payment, ReceiptError> {
-    match status_ok(receipt_json) {
-        Some(true) => {}
-        Some(false) => return Err(ReceiptError::Reverted),
-        None => return Err(ReceiptError::NoStatus),
-    }
-
+    succeeded(receipt_json)?;
     let mut found: Option<Payment> = None;
     for_each_log(receipt_json, |log| match transfer_to(log, payee, min_amount, token) {
         Some(p) => {
@@ -49,4 +45,30 @@ pub fn verify_payment(
     });
 
     found.ok_or(ReceiptError::NoMatchingTransfer)
+}
+
+/// Accept the receipt only if it shows a successful transaction in which
+/// `settlement` emitted `Purchased` for `listing_id` at no less than
+/// `min_price`: the proof of a paid install on the work contracts.
+pub fn verify_purchase(
+    receipt_json: &[u8],
+    settlement: &[u8; 20],
+    listing_id: &[u8; 32],
+    min_price: u128,
+) -> Result<Purchase, ReceiptError> {
+    succeeded(receipt_json)?;
+    let mut found: Option<Purchase> = None;
+    for_each_log(receipt_json, |log| {
+        found = purchased(log, settlement, listing_id, min_price);
+        found.is_some()
+    });
+    found.ok_or(ReceiptError::NoMatchingPurchase)
+}
+
+fn succeeded(receipt_json: &[u8]) -> Result<(), ReceiptError> {
+    match status_ok(receipt_json) {
+        Some(true) => Ok(()),
+        Some(false) => Err(ReceiptError::Reverted),
+        None => Err(ReceiptError::NoStatus),
+    }
 }

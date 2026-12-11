@@ -15,10 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod decide;
+mod purchase;
 mod topic;
 mod transfer;
 mod types;
 
-pub use decide::verify_payment;
+pub use decide::{verify_payment, verify_purchase};
+pub use purchase::PURCHASED_TOPIC;
 pub use topic::TRANSFER_TOPIC;
-pub use types::{Payment, ReceiptError};
+pub use types::{Payment, Purchase, ReceiptError};
