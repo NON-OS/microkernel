@@ -38,7 +38,8 @@ pub mod shared;
 #[path = "../../capsule_driver_vmxnet3/src/server/handlers/tx_stage.rs"]
 pub mod tx_stage;
 
-#[cfg(test)]
-mod bench;
+// The tests' memory and driver over it, also built for the fuzz targets.
+#[cfg(any(test, feature = "fuzzing"))]
+pub mod bench;
 #[cfg(test)]
 mod tests;

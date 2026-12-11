@@ -1,0 +1,26 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Fuzz target for the vmxnet3 receive path: the receive batch over whatever
+# completions the device writes.
+[package]
+name = "vmxnet3_proofs-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+vmxnet3_proofs = { path = "..", features = ["fuzzing"] }
+
+[[bin]]
+name = "vmxnet3_rx"
+path = "fuzz_targets/vmxnet3_rx.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
