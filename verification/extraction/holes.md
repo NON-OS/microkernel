@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 11 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 10 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -46,7 +46,6 @@ modules include them.
 | `capabilities.bits.bits_to_caps` | `src/capabilities/bits.rs:69` | static slice | subsystem rewrite |
 | `capabilities.types.defs.Capability.all` | `src/capabilities/types/table.rs:35` | static slice | subsystem rewrite |
 | `capabilities.token.signing_key.set_signing_key` | `src/capabilities/token/signing_key.rs:21` | static | trusted, stated |
-| `crypto.hash.sha3.keccak.keccak_f` | `src/crypto/hash/sha3/keccak.rs:24` | iterator | subsystem rewrite |
 | `crypto.util.argon2.fill.fill_all` | `src/crypto/util/argon2/fill.rs:30` | iterator | subsystem rewrite |
 | `drivers.pci.constants.helpers.class_name` | `src/drivers/pci/constants/helpers.rs:26` | string | Aeneas support |
 | `drivers.pci.types.class_code.ClassCode.name` | `src/drivers/pci/types/class_code.rs:32` | string | Aeneas support |

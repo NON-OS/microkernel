@@ -54,11 +54,234 @@ def crypto.hash.sha3.constants.PI_LANE : Array Std.Usize 24#usize :=
     9#usize, 6#usize, 1#usize
     ]
 
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::chi]: loop body 0:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 57:4-62:5 -/
+@[rust_loop_body]
+def crypto.hash.sha3.round.chi_loop.body
+  (t : Array Std.U64 25#usize) (state : Array Std.U64 25#usize) (i : Std.Usize)
+  :
+  Result (ControlFlow ((Array Std.U64 25#usize) × Std.Usize) (Array Std.U64
+    25#usize))
+  := do
+  if i < 25#usize
+  then
+    let i1 ← i / 5#usize
+    let y ← i1 * 5#usize
+    let x ← i % 5#usize
+    let i2 ← Array.index_usize t i
+    let i3 ← x + 1#usize
+    let i4 ← i3 % 5#usize
+    let i5 ← y + i4
+    let i6 ← Array.index_usize t i5
+    let i7 ← lift (~~~ i6)
+    let i8 ← x + 2#usize
+    let i9 ← i8 % 5#usize
+    let i10 ← y + i9
+    let i11 ← Array.index_usize t i10
+    let i12 ← lift (i7 &&& i11)
+    let i13 ← lift (i2 ^^^ i12)
+    let a ← Array.update state i i13
+    let i14 ← i + 1#usize
+    ok (cont (a, i14))
+  else ok (done state)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::chi]: loop 0:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 57:4-62:5 -/
+@[rust_loop]
+def crypto.hash.sha3.round.chi_loop
+  (state : Array Std.U64 25#usize) (t : Array Std.U64 25#usize) (i : Std.Usize)
+  :
+  Result (Array Std.U64 25#usize)
+  := do
+  loop
+    (fun (state1, i1) => crypto.hash.sha3.round.chi_loop.body t state1 i1)
+    (state, i)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::chi]:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 54:0-63:1 -/
+@[reducible]
+def crypto.hash.sha3.round.chi
+  (state : Array Std.U64 25#usize) : Result (Array Std.U64 25#usize) := do
+  crypto.hash.sha3.round.chi_loop state state 0#usize
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::rho_pi_step]:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 47:0-52:1 -/
+def crypto.hash.sha3.round.rho_pi_step
+  (state : Array Std.U64 25#usize) (i : Std.Usize) (current : Std.U64) :
+  Result (Std.U64 × (Array Std.U64 25#usize))
+  := do
+  let j ← Array.index_usize crypto.hash.sha3.constants.PI_LANE i
+  let temp ← Array.index_usize state j
+  let i1 ← Array.index_usize crypto.hash.sha3.constants.RHO_OFFSETS i
+  let i2 ← lift (core.num.U64.rotate_left current i1)
+  let state1 ← Array.update state j i2
+  ok (temp, state1)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::rho_pi]: loop body 0:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 40:4-43:5 -/
+@[rust_loop_body]
+def crypto.hash.sha3.round.rho_pi_loop.body
+  (state : Array Std.U64 25#usize) (current : Std.U64) (i : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 25#usize) × Std.U64 × Std.Usize) (Array
+    Std.U64 25#usize))
+  := do
+  if i < 24#usize
+  then
+    let (current1, state1) ←
+      crypto.hash.sha3.round.rho_pi_step state i current
+    let i1 ← i + 1#usize
+    ok (cont (state1, current1, i1))
+  else ok (done state)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::rho_pi]: loop 0:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 40:4-43:5 -/
+@[rust_loop]
+def crypto.hash.sha3.round.rho_pi_loop
+  (state : Array Std.U64 25#usize) (current : Std.U64) (i : Std.Usize) :
+  Result (Array Std.U64 25#usize)
+  := do
+  loop
+    (fun (state1, current1, i1) => crypto.hash.sha3.round.rho_pi_loop.body
+      state1 current1 i1)
+    (state, current, i)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::rho_pi]:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 37:0-44:1 -/
+def crypto.hash.sha3.round.rho_pi
+  (state : Array Std.U64 25#usize) : Result (Array Std.U64 25#usize) := do
+  let current ← Array.index_usize state 1#usize
+  crypto.hash.sha3.round.rho_pi_loop state current 0#usize
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::theta]: loop body 0:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 25:4-28:5 -/
+@[rust_loop_body]
+def crypto.hash.sha3.round.theta_loop0.body
+  (state : Array Std.U64 25#usize) (c : Array Std.U64 5#usize) (x : Std.Usize)
+  :
+  Result (ControlFlow ((Array Std.U64 5#usize) × Std.Usize) (Array Std.U64
+    5#usize))
+  := do
+  if x < 5#usize
+  then
+    let i ← Array.index_usize state x
+    let i1 ← x + 5#usize
+    let i2 ← Array.index_usize state i1
+    let i3 ← lift (i ^^^ i2)
+    let i4 ← x + 10#usize
+    let i5 ← Array.index_usize state i4
+    let i6 ← lift (i3 ^^^ i5)
+    let i7 ← x + 15#usize
+    let i8 ← Array.index_usize state i7
+    let i9 ← lift (i6 ^^^ i8)
+    let i10 ← x + 20#usize
+    let i11 ← Array.index_usize state i10
+    let i12 ← lift (i9 ^^^ i11)
+    let a ← Array.update c x i12
+    let x1 ← x + 1#usize
+    ok (cont (a, x1))
+  else ok (done c)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::theta]: loop 0:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 25:4-28:5 -/
+@[rust_loop]
+def crypto.hash.sha3.round.theta_loop0
+  (state : Array Std.U64 25#usize) (c : Array Std.U64 5#usize) (x : Std.Usize)
+  :
+  Result (Array Std.U64 5#usize)
+  := do
+  loop
+    (fun (c1, x1) => crypto.hash.sha3.round.theta_loop0.body state c1 x1)
+    (c, x)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::theta]: loop body 1:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 30:4-34:5 -/
+@[rust_loop_body]
+def crypto.hash.sha3.round.theta_loop1.body
+  (c : Array Std.U64 5#usize) (state : Array Std.U64 25#usize) (i : Std.Usize)
+  :
+  Result (ControlFlow ((Array Std.U64 25#usize) × Std.Usize) (Array Std.U64
+    25#usize))
+  := do
+  if i < 25#usize
+  then
+    let x ← i % 5#usize
+    let i1 ← x + 4#usize
+    let i2 ← i1 % 5#usize
+    let i3 ← Array.index_usize c i2
+    let i4 ← x + 1#usize
+    let i5 ← i4 % 5#usize
+    let i6 ← Array.index_usize c i5
+    let i7 ← lift (core.num.U64.rotate_left i6 1#u32)
+    let i8 ← lift (i3 ^^^ i7)
+    let i9 ← Array.index_usize state i
+    let i10 ← lift (i9 ^^^ i8)
+    let a ← Array.update state i i10
+    let i11 ← i + 1#usize
+    ok (cont (a, i11))
+  else ok (done state)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::theta]: loop 1:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 30:4-34:5 -/
+@[rust_loop]
+def crypto.hash.sha3.round.theta_loop1
+  (state : Array Std.U64 25#usize) (c : Array Std.U64 5#usize) (i : Std.Usize)
+  :
+  Result (Array Std.U64 25#usize)
+  := do
+  loop
+    (fun (state1, i1) => crypto.hash.sha3.round.theta_loop1.body c state1 i1)
+    (state, i)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::round::theta]:
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/round.rs', lines 22:0-35:1 -/
+def crypto.hash.sha3.round.theta
+  (state : Array Std.U64 25#usize) : Result (Array Std.U64 25#usize) := do
+  let c := Array.repeat 5#usize 0#u64
+  let c1 ← crypto.hash.sha3.round.theta_loop0 state c 0#usize
+  crypto.hash.sha3.round.theta_loop1 state c1 0#usize
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::keccak_f]: loop body 0:
+    Source: 'src/crypto/hash/sha3/mod.rs', lines 0:0-0:0 -/
+@[rust_loop_body]
+def crypto.hash.sha3.keccak.keccak_f_loop.body
+  (state : Array Std.U64 25#usize) (round : Std.Usize) :
+  Result (ControlFlow ((Array Std.U64 25#usize) × Std.Usize) (Array Std.U64
+    25#usize))
+  := do
+  let s ← lift (Array.to_slice crypto.hash.sha3.constants.ROUND_CONSTANTS)
+  let i := Slice.len s
+  if round < i
+  then
+    let state1 ← crypto.hash.sha3.round.theta state
+    let state2 ← crypto.hash.sha3.round.rho_pi state1
+    let state3 ← crypto.hash.sha3.round.chi state2
+    let i1 ←
+      Array.index_usize crypto.hash.sha3.constants.ROUND_CONSTANTS round
+    let i2 ← Array.index_usize state3 0#usize
+    let i3 ← lift (i2 ^^^ i1)
+    let a ← Array.update state3 0#usize i3
+    let round1 ← round + 1#usize
+    ok (cont (a, round1))
+  else ok (done state)
+
+/-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::keccak_f]: loop 0:
+    Source: 'src/crypto/hash/sha3/mod.rs', lines 0:0-0:0 -/
+@[rust_loop]
+def crypto.hash.sha3.keccak.keccak_f_loop
+  (state : Array Std.U64 25#usize) (round : Std.Usize) :
+  Result (Array Std.U64 25#usize)
+  := do
+  loop
+    (fun (state1, round1) => crypto.hash.sha3.keccak.keccak_f_loop.body state1
+      round1)
+    (state, round)
+
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::keccak_f]:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 24:0-65:1 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 25:0-34:1 -/
+@[reducible]
 def crypto.hash.sha3.keccak.keccak_f
   (state : Array Std.U64 25#usize) : Result (Array Std.U64 25#usize) := do
-  sorry
+  crypto.hash.sha3.keccak.keccak_f_loop state 0#usize
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::util::constant_time::copy::volatile_fill]: loop body 0:
     Source: 'src/crypto/util/../../../../../../../src/crypto/util/constant_time/copy.rs', lines 77:4-80:5
@@ -103,7 +326,7 @@ def crypto.util.constant_time.copy.volatile_fill
   crypto.util.constant_time.copy.volatile_fill_loop data val 0#usize
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{impl core::ops::drop::Drop for nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::drop]:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 147:4-151:5
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 116:4-120:5
     Visibility: public -/
 def crypto.hash.sha3.keccak.Keccak.Insts.CoreOpsDropDrop.drop
   (self : crypto.hash.sha3.keccak.Keccak) :
@@ -121,7 +344,7 @@ def crypto.hash.sha3.keccak.Keccak.Insts.CoreOpsDropDrop.drop
   ok { self with state := a, buffer := v }
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::new]:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 76:4-87:5
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 45:4-56:5
     Visibility: public -/
 def crypto.hash.sha3.keccak.Keccak.new
   (capacity : Std.Usize) (output_len : Std.Usize) (suffix : Std.U8) :
@@ -143,7 +366,7 @@ def crypto.hash.sha3.keccak.Keccak.new
     }
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::update]:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 89:4-91:5
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 58:4-60:5
     Visibility: public -/
 def crypto.hash.sha3.keccak.Keccak.update
   (self : crypto.hash.sha3.keccak.Keccak) (data : Slice Std.U8) :
@@ -153,7 +376,7 @@ def crypto.hash.sha3.keccak.Keccak.update
   ok { self with buffer := v }
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::absorb]: loop body 0:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 96:8-98:9 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 65:8-67:9 -/
 @[rust_loop_body]
 def crypto.hash.sha3.keccak.Keccak.absorb_loop0.body
   (i : Std.Usize) (v : alloc.vec.Vec Std.U8) :
@@ -167,7 +390,7 @@ def crypto.hash.sha3.keccak.Keccak.absorb_loop0.body
        ok (cont v1)
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::absorb]: loop 0:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 96:8-98:9 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 65:8-67:9 -/
 @[rust_loop]
 def crypto.hash.sha3.keccak.Keccak.absorb_loop0
   (v : alloc.vec.Vec Std.U8) (i : Std.Usize) :
@@ -178,7 +401,7 @@ def crypto.hash.sha3.keccak.Keccak.absorb_loop0
     v
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::absorb]: loop body 2:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 105:12-110:13 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 74:12-79:13 -/
 @[rust_loop_body]
 def crypto.hash.sha3.keccak.Keccak.absorb_loop1_loop0.body
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter Std.U8))
@@ -205,7 +428,7 @@ def crypto.hash.sha3.keccak.Keccak.absorb_loop1_loop0.body
     ok (cont (iter1, a1))
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::absorb]: loop 2:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 105:12-110:13 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 74:12-79:13 -/
 @[rust_loop]
 def crypto.hash.sha3.keccak.Keccak.absorb_loop1_loop0
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter Std.U8))
@@ -218,7 +441,7 @@ def crypto.hash.sha3.keccak.Keccak.absorb_loop1_loop0
     (iter, a)
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::absorb]: loop body 1:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 104:8-113:9 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 73:8-82:9 -/
 @[rust_loop_body]
 def crypto.hash.sha3.keccak.Keccak.absorb_loop1.body
   (iter : core.slice.iter.ChunksExact Std.U8) (a : Array Std.U64 25#usize) :
@@ -236,7 +459,7 @@ def crypto.hash.sha3.keccak.Keccak.absorb_loop1.body
     ok (cont (iter1, a2))
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::absorb]: loop 1:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 104:8-113:9 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 73:8-82:9 -/
 @[rust_loop]
 def crypto.hash.sha3.keccak.Keccak.absorb_loop1
   (iter : core.slice.iter.ChunksExact Std.U8) (a : Array Std.U64 25#usize) :
@@ -248,7 +471,7 @@ def crypto.hash.sha3.keccak.Keccak.absorb_loop1
     (iter, a)
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::absorb]:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 93:4-114:5 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 62:4-83:5 -/
 def crypto.hash.sha3.keccak.Keccak.absorb
   (self : crypto.hash.sha3.keccak.Keccak) :
   Result crypto.hash.sha3.keccak.Keccak
@@ -271,7 +494,7 @@ def crypto.hash.sha3.keccak.Keccak.absorb
   ok { self with state := a, buffer := v2 }
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::squeeze]: loop body 1:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 123:12-128:13 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 92:12-97:13 -/
 @[rust_loop_body]
 def crypto.hash.sha3.keccak.Keccak.squeeze_loop0_loop0.body
   (a : Array Std.U64 25#usize) (iter : core.ops.range.Range Std.Usize)
@@ -294,7 +517,7 @@ def crypto.hash.sha3.keccak.Keccak.squeeze_loop0_loop0.body
     ok (cont (iter1, output1))
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::squeeze]: loop 1:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 123:12-128:13 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 92:12-97:13 -/
 @[rust_loop]
 def crypto.hash.sha3.keccak.Keccak.squeeze_loop0_loop0
   (iter : core.ops.range.Range Std.Usize) (a : Array Std.U64 25#usize)
@@ -307,7 +530,7 @@ def crypto.hash.sha3.keccak.Keccak.squeeze_loop0_loop0
     (iter, output)
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::squeeze]: loop body 0:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 120:8-135:9 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 89:8-104:9 -/
 @[rust_loop_body]
 def crypto.hash.sha3.keccak.Keccak.squeeze_loop0.body
   (i : Std.Usize) (a : Array Std.U64 25#usize) (output : alloc.vec.Vec Std.U8)
@@ -330,7 +553,7 @@ def crypto.hash.sha3.keccak.Keccak.squeeze_loop0.body
   else ok (done (a, output))
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::squeeze]: loop 0:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 120:8-135:9 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 89:8-104:9 -/
 @[rust_loop]
 def crypto.hash.sha3.keccak.Keccak.squeeze_loop0
   (a : Array Std.U64 25#usize) (i : Std.Usize) (output : alloc.vec.Vec Std.U8)
@@ -344,7 +567,7 @@ def crypto.hash.sha3.keccak.Keccak.squeeze_loop0
     (a, output, remaining)
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::squeeze]:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 116:4-138:5 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 85:4-107:5 -/
 def crypto.hash.sha3.keccak.Keccak.squeeze
   (self : crypto.hash.sha3.keccak.Keccak) :
   Result ((alloc.vec.Vec Std.U8) × crypto.hash.sha3.keccak.Keccak)
@@ -356,7 +579,7 @@ def crypto.hash.sha3.keccak.Keccak.squeeze
   ok (output1, { self with state := a })
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}::finalize]:
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 140:4-143:5
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 109:4-112:5
     Visibility: public -/
 def crypto.hash.sha3.keccak.Keccak.finalize
   (self : crypto.hash.sha3.keccak.Keccak) : Result (alloc.vec.Vec Std.U8) := do
@@ -365,7 +588,7 @@ def crypto.hash.sha3.keccak.Keccak.finalize
   ok v
 
 /-- Trait implementation: [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::{impl core::ops::drop::Drop for nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak}]
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 146:0-152:1 -/
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 115:0-121:1 -/
 @[reducible]
 def crypto.hash.sha3.keccak.Keccak.Insts.CoreOpsDropDrop : core.ops.drop.Drop
   crypto.hash.sha3.keccak.Keccak := {

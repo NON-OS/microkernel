@@ -2,7 +2,6 @@
 -- [nonos_m_crypto_hash_sha3_keccak]: type definitions
 import Aeneas
 import NonosExtraction.Std.External
-import NonosExtraction.ModCryptoHashSha3Keccak.TypesExternal
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -17,7 +16,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_crypto_hash_sha3_keccak
 
 /-- [nonos_m_crypto_hash_sha3_keccak::crypto::hash::sha3::keccak::Keccak]
-    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 67:0-73:1
+    Source: 'src/crypto/hash/sha3/../../../../../../../../src/crypto/hash/sha3/keccak.rs', lines 36:0-42:1
     Visibility: public -/
 structure crypto.hash.sha3.keccak.Keccak where
   state : Array Std.U64 25#usize

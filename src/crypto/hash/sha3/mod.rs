@@ -17,6 +17,7 @@
 mod constants;
 mod keccak;
 mod keccak256;
+mod round;
 mod sha3_256;
 mod sha3_512;
 mod shake;

@@ -19,48 +19,17 @@ use alloc::vec::Vec;
 
 use crate::crypto::constant_time::volatile_fill;
 
-use super::constants::{PI_LANE, RHO_OFFSETS, ROUND_CONSTANTS};
+use super::constants::ROUND_CONSTANTS;
+use super::round::{chi, rho_pi, theta};
 
 pub(crate) fn keccak_f(state: &mut [u64; 25]) {
-    for round_constant in ROUND_CONSTANTS {
-        let mut c = [0u64; 5];
-        for x in 0..5 {
-            c[x] = state[x] ^ state[x + 5] ^ state[x + 10] ^ state[x + 15] ^ state[x + 20];
-        }
-
-        let mut d = [0u64; 5];
-        for x in 0..5 {
-            d[x] = c[(x + 4) % 5] ^ c[(x + 1) % 5].rotate_left(1);
-        }
-
-        for x in 0..5 {
-            for y in 0..5 {
-                state[y * 5 + x] ^= d[x];
-            }
-        }
-
-        let mut current = state[1];
-        for i in 0..24 {
-            let j = PI_LANE[i];
-            let temp = state[j];
-            state[j] = current.rotate_left(RHO_OFFSETS[i]);
-            current = temp;
-        }
-
-        for y in 0..5 {
-            let t = [
-                state[y * 5],
-                state[y * 5 + 1],
-                state[y * 5 + 2],
-                state[y * 5 + 3],
-                state[y * 5 + 4],
-            ];
-            for x in 0..5 {
-                state[y * 5 + x] = t[x] ^ ((!t[(x + 1) % 5]) & t[(x + 2) % 5]);
-            }
-        }
-
-        state[0] ^= round_constant;
+    let mut round = 0;
+    while round < ROUND_CONSTANTS.len() {
+        theta(state);
+        rho_pi(state);
+        chi(state);
+        state[0] ^= ROUND_CONSTANTS[round];
+        round += 1;
     }
 }
 
