@@ -173,6 +173,7 @@ balance and the total supply by the amount
 
 ## Steps, in order
 
+Each step with its command and a checklist: [Deploying the NOX set on mainnet](mainnet-deploy.md).
 1. Fix the configuration above and run the dossier on it. Keep its output
    with the commit it ran at.
 2. Dry-run on a fork of mainnet at a recent block: `deploy_plan.plan()`
