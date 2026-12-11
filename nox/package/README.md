@@ -24,6 +24,9 @@ the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
 | Deploy script the owner runs, with its refusals | `contracts/script/Deploy.s.sol`, `contracts/spec/DEPLOY.md`, `contracts/tools/rehearse_deploy.sh` | EXISTS, rehearsed on a local mainnet fork; never run on a network |
 
 `contracts/tools/check.sh` runs the whole check: dependency pins, format,
-build with warnings denied, the ABI and layout drift check, a check that
-every test the spec pages cite exists, the unit, fuzz
-and invariant suites, halmos, and, with `NOX_FORK_RPC` set, the fork suite.
+build with warnings denied, the ABI and layout drift check, then four
+static checks (every test the spec pages cite exists; NOX leaves only
+through `withdrawCredit` or `claimPool`; DEPLOY quotes GAS current
+deployment gas; ECONOMICS' capture table is that of the simulation), the unit,
+fuzz and invariant suites, halmos, and, with `NOX_FORK_RPC` set, the fork
+suite.
