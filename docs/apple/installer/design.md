@@ -94,7 +94,15 @@ order and nothing else, and the container of macOS lives on that one store and
 spans all of it. The partitions of Another system, space already carved out, or
 a container on several stores are refused before anything changes.
 A partition it adds is looked for only on the disk of the store, and more
-than one new partition of the type there stops the run. The store GPT UUID and size are recorded before the shrink, and
+than one new partition of the type there stops the run.
+
+Before it writes anything it also asks the Mac (`preflight.rs`): `pmset -g
+batt` must say `Now drawing from 'AC Power'`, so a flat battery cannot stop
+a resize halfway; `tmutil status` must say `Running = 0;`, so no backup is
+being written while the container shrinks; and each volume `Locked` and
+`CryptoMigrationOn` must be present, a missing key counting as locked. Last,
+the store is read again by its GPT UUID and must still have the device name
+and size the resize will be given. The store GPT UUID and size are recorded before the shrink, and
 each area as soon as it exists. After any stop it reads the disk again and
 records every NONOS-type partition on the disk of the store (`flow_areas.rs`,
 `settle`).
