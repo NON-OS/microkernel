@@ -20,11 +20,9 @@ use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 
 use super::fd::{install, SOCK_CLOEXEC, SOCK_NONBLOCK};
-use super::sock::{self, Domain, Proto};
+use super::sock::{self, Domain};
 use super::sockaddr::{AF_INET, AF_UNIX};
 
-const SOCK_STREAM: u64 = 1;
-const SOCK_DGRAM: u64 = 2;
 const TYPE_MASK: u64 = 0xF;
 
 pub fn socketpair(guest: &mut Guest, family: u64, kind: u64, protocol: u64, out: u64) -> u64 {
@@ -38,10 +36,8 @@ pub fn socketpair(guest: &mut Guest, family: u64, kind: u64, protocol: u64, out:
         f if f == u64::from(AF_INET) => return errno::fail(errno::EOPNOTSUPP),
         _ => return errno::fail(errno::EAFNOSUPPORT),
     }
-    let proto = match kind & TYPE_MASK {
-        SOCK_STREAM => Proto::Stream,
-        SOCK_DGRAM => Proto::Dgram,
-        _ => return errno::fail(errno::ESOCKTNOSUPPORT),
+    let Some(proto) = sock::pair_proto(kind & TYPE_MASK) else {
+        return errno::fail(errno::ESOCKTNOSUPPORT);
     };
     if protocol != 0 {
         return errno::fail(errno::EPROTONOSUPPORT);

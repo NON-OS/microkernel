@@ -23,6 +23,7 @@ use crate::linux::abi::errno::{EAGAIN, EBADF};
 
 use super::name::Peer;
 use super::table::Socks;
+use super::types::Proto;
 
 impl Socks {
     /// The next datagram, cut to `want`, with its whole length and sender.
@@ -39,7 +40,7 @@ impl Socks {
         if s.error != 0 {
             return Err(mem::take(&mut s.error));
         }
-        if s.rd_shut {
+        if s.rd_shut || (s.proto == Proto::SeqPacket && s.eof) {
             return Ok(Got { bytes: Vec::new(), whole: 0, from: Peer::Unix(None) });
         }
         Err(EAGAIN)

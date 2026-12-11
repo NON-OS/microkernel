@@ -42,8 +42,12 @@ pub fn send(guest: &Guest, id: u32, iov: &Iov, skip: usize, flags: u64, to: Opti
     let cap = match svc {
         Some(Via::Anon) => super::super::anon_stream::SEND_MAX,
         Some(Via::Routed(_)) => super::super::routed::SEND_MAX,
+        None if proto == Proto::SeqPacket => super::super::cap::SEQPACKET_CAP,
         None => super::super::cap::cap(proto == Proto::Stream),
     };
+    if proto == Proto::SeqPacket && iov::total(iov).saturating_sub(skip) > cap {
+        return errno::fail(errno::EMSGSIZE);
+    }
     let bytes = match iov::gather(guest, iov, skip, cap) {
         Ok(b) => b,
         Err(e) => return e,

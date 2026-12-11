@@ -37,7 +37,7 @@ pub fn listen(guest: &mut Guest, fd: u64, backlog: u64) -> u64 {
             return errno::fail(errno::EBADF);
         };
         match (s.proto, s.domain, s.local) {
-            (Proto::Dgram, ..) => return errno::fail(errno::EOPNOTSUPP),
+            (Proto::Dgram | Proto::SeqPacket, ..) => return errno::fail(errno::EOPNOTSUPP),
             _ if s.connected || s.svc.is_some() => return errno::fail(errno::EINVAL),
             /* A Unix socket must be bound first: Linux does not name it here. */
             (_, Domain::Unix, _) if s.uname.is_none() => return errno::fail(errno::EINVAL),

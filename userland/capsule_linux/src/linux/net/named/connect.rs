@@ -50,6 +50,9 @@ pub fn connect(guest: &mut Guest, fd: u64, id: u32, proto: Proto, at: u64, len: 
     let Some(name) = resolve(guest, &ua) else {
         return errno::fail(errno::EINVAL);
     };
+    if proto == Proto::SeqPacket {
+        return errno::fail(errno::EISCONN);
+    }
     let target = match find(&name, proto) {
         Ok(t) => t,
         Err(e) => return errno::fail(e),
@@ -65,6 +68,7 @@ pub fn connect(guest: &mut Guest, fd: u64, id: u32, proto: Proto, at: u64, len: 
                 Link::Full => Err(errno::EAGAIN),
                 Link::Refused => Err(errno::ECONNREFUSED),
             },
+            Proto::SeqPacket => Err(errno::EISCONN),
             Proto::Dgram => {
                 (s.peer, s.upeer, s.connected) = (Some(target), Some(name), true);
                 Ok(())
