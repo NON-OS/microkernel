@@ -15,3 +15,8 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_policy_proto = { path = "../../policy_proto" }
+
+[features]
+# The files mounted here as a development build compiles them, with
+# Direct (nonos_route_choice direct-route); without it, as a release does.
+direct-route = []

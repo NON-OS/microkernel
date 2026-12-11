@@ -35,6 +35,9 @@ nonos_policy_proto = { path = "../../policy_proto" }
 smoltcp = { version = "0.13", default-features = false, features = ["proto-ipv4"] }
 
 [features]
+# The files mounted here as a development build compiles them, with
+# Direct (nonos_route_choice direct-route); without it, as a release does.
+direct-route = []
 # The listener gate development-build branch (capsule_net_core listeners/gate.rs).
 dev-mirror = []
 
