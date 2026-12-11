@@ -29,6 +29,7 @@ use super::args::Args;
 use super::digest::digest;
 use super::found::pinned;
 use super::models::models_list;
+use super::watch::tell;
 
 const ROLES: [&str; 4] = ["planner", "coder", "tester", "reviewer"];
 
@@ -63,7 +64,11 @@ pub fn pins(a: &Args, models: &[String; 4], up: Option<&str>) -> Result<String, 
         };
         let sha = match hashed.entry(file) {
             Entry::Occupied(e) => e.get().clone(),
-            Entry::Vacant(e) => e.insert(digest(Path::new(file))?).clone(),
+            Entry::Vacant(e) => {
+                // Reading a model whole takes a while; say what the wait is.
+                tell(a, &format!("checking the file of {model} against its SHA-256"));
+                e.insert(digest(Path::new(file))?).clone()
+            }
         };
         out.push_str(&format!("{role} {model} {engine} {sha} {adapter}\n"));
     }

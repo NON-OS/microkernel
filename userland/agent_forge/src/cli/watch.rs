@@ -40,3 +40,11 @@ fn said(line: &str) {
     let s = BEGAN.get_or_init(Instant::now).elapsed().as_secs();
     eprintln!("[{:02}:{:02}] {line}", s / 60, s % 60);
 }
+
+/// Says `line` to the person watching, unless the flags ask for quiet:
+/// for what a command does before its run has a recorder to tell it.
+pub fn tell(a: &Args, line: &str) {
+    if a.get("quiet") != Some("on") {
+        said(line);
+    }
+}
