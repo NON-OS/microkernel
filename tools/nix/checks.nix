@@ -340,7 +340,7 @@ let
       "scripts/check_attest_params.py" "tools/nonos-assumptions --self-test" "tools/nonos-assumptions"
       "scripts/check_unenforced.py" "scripts/check_unenforced.py --self-test"
       "tools/ratchets/linux_calls.py --self-test"
-      "tools/nonos-linux-coverage --baseline scripts/baselines/linux-syscalls.txt"
+      "tools/nonos-linux-coverage --baseline scripts/baselines/linux-syscalls.txt --needed userland/capsule_linux/abi/toolchain-calls.txt"
       "tools/nonos-wayland-coverage --baseline scripts/baselines/wayland-globals.txt"
       "tools/ratchets/disclosure.py" "tools/nonos-mutant --check"
       "tools/ratchets/proof_holes.py"

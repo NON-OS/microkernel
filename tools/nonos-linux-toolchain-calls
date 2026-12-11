@@ -1,0 +1,101 @@
+#!/usr/bin/env python3
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+"""The Linux syscalls the stock toolchains make, traced, for A2.0.
+
+    tools/nonos-linux-toolchain-calls OUT
+
+builds a small program with each toolchain the host has (cargo and rustc
+with their linker, clang, gcc, clang++ with lld, go build) under
+`strace -f -c`, and writes OUT: one call per line, then the toolchains that
+made it. These are the host's glibc builds of the toolchains, the nearest
+stand-in a host gives for the musl builds the packages drive carries; the
+booted run's serial log (`nonos-linux-coverage --serial`) is what holds the
+drive's own. tools/nonos-linux-coverage --needed OUT fails while any of them
+is unserved.
+"""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+HELLO_RS = 'fn main() { println!("hi"); }\n'
+HELLO_C = '#include <stdio.h>\nint main(void) { puts("hi"); return 0; }\n'
+HELLO_CC = '#include <iostream>\nint main() { std::cout << "hi\\n"; }\n'
+HELLO_GO = 'package main\n\nimport "fmt"\n\nfunc main() { fmt.Println("hi") }\n'
+
+HEADER = (
+    "The Linux syscalls the stock toolchains make (A2.0), each with the toolchains",
+    "that made it, written by tools/nonos-linux-toolchain-calls: a small program",
+    "built with cargo, clang, gcc, clang++ (lld) and go under strace -f -c. Those",
+    "are the host's glibc builds, the nearest stand-in a host gives for the musl",
+    "builds the packages drive carries; a booted run's serial log holds the",
+    "drive's own. tools/nonos-linux-coverage --needed fails while one is unserved.",
+)
+
+# (name, the program it needs, files to write, the command)
+RECIPES = (
+    ("cargo", "cargo", {"Cargo.toml": '[package]\nname = "hi"\nversion = "0.1.0"\nedition = "2021"\n',
+                        "src/main.rs": HELLO_RS, "build.rs": "fn main() {}\n"},
+     ["cargo", "build", "--release", "--offline"]),
+    ("clang", "clang", {"hi.c": HELLO_C}, ["clang", "-O2", "-o", "hi", "hi.c"]),
+    ("gcc", "gcc", {"hi.c": HELLO_C}, ["gcc", "-O2", "-o", "hi", "hi.c"]),
+    ("clang++", "clang++", {"hi.cc": HELLO_CC}, ["clang++", "-O2", "-fuse-ld=lld", "-o", "hi", "hi.cc"]),
+    ("go", "go", {"go.mod": "module hi\n\ngo 1.21\n", "main.go": HELLO_GO},
+     ["go", "build", "-trimpath", "-o", "hi", "."]),
+)
+
+
+def traced(cmd, cwd, env):
+    """The syscall names `cmd` and its children made."""
+    summary = cwd / ".strace"
+    subprocess.run(["strace", "-f", "-qq", "-c", "-o", str(summary), *cmd], cwd=cwd, env=env, check=True,
+                   stdout=subprocess.DEVNULL)
+    names = set()
+    for line in summary.read_text().splitlines()[2:]:
+        word = line.split()[-1] if line.split() else ""
+        if word and word != "total" and not word.startswith("-"):
+            names.add(word)
+    return names
+
+
+def main(argv):
+    if len(argv) != 1 or not shutil.which("strace"):
+        sys.exit("usage: nonos-linux-toolchain-calls OUT   (strace on PATH)")
+    calls = {}
+    with tempfile.TemporaryDirectory() as t:
+        env = {**os.environ, "CARGO_HOME": f"{t}/cargo", "GOCACHE": f"{t}/gocache", "GOPATH": f"{t}/gopath",
+               "GOPROXY": "off", "CGO_ENABLED": "0"}
+        for name, program, files, cmd in RECIPES:
+            if not shutil.which(program):
+                print(f"nonos-linux-toolchain-calls: no {program} here; {name} left out")
+                continue
+            work = Path(t) / name
+            for rel, text in files.items():
+                (work / rel).parent.mkdir(parents=True, exist_ok=True)
+                (work / rel).write_text(text)
+            for call in traced(cmd, work, env):
+                calls.setdefault(call, set()).add(name)
+            print(f"nonos-linux-toolchain-calls: {name} traced")
+    lines = ["# " + l for l in HEADER]
+    lines += [f"{c} {','.join(sorted(calls[c]))}" for c in sorted(calls)]
+    Path(argv[0]).write_text("\n".join(lines) + "\n")
+    print(f"nonos-linux-toolchain-calls: {argv[0]}, {len(calls)} calls")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

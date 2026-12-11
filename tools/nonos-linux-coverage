@@ -20,7 +20,9 @@ Served is every syscall number a serve table answers, resolved through the
 personality's own constants; defined is the x86_64 table in
 userland/capsule_linux/abi/x86_64-syscalls.txt. With --serial, the counts a
 guest's exit line reports give coverage weighted by what programs called, and
-every unserved call they hit is named.
+every unserved call they hit is named. With --needed, every call a list
+names (abi/toolchain-calls.txt: what the stock toolchains call) must be
+served, or the run fails naming the ones that are not.
 """
 
 import argparse
@@ -42,6 +44,7 @@ def main():
     ap.add_argument("--baseline", type=Path, help="fail when fewer syscalls are served than this")
     ap.add_argument("--serial", type=Path, action="append", default=[], help="a boot's serial log")
     ap.add_argument("--list", action="store_true", help="name every unserved syscall")
+    ap.add_argument("--needed", type=Path, help="a list of calls (name first on a line) that must be served")
     a = ap.parse_args()
     table, have = defined(a.root), served(a.root)
     have &= set(table)
@@ -59,12 +62,29 @@ def main():
         print(f"[syscalls] weighted: {calls} of {calls + missed} calls served ({100 * calls / (calls + missed):.2f}%)")
     for name, n in asked.most_common():
         print(f"[syscalls]   asked for, unserved: {name} x{n}")
+    if a.needed and not needed_served(a.needed, table, have):
+        return 1
     if a.baseline:
         want = int(a.baseline.read_text().strip())
         if len(have) < want:
             print(f"::error::syscall coverage fell: {len(have)} < {want}", file=sys.stderr)
             return 1
     return 0
+
+
+def needed_served(path, table, have):
+    """Whether every call `path` names is served; each one not, and each name
+    x86_64 does not define, said."""
+    by_name = {name: n for n, name in table.items()}
+    names = [l.split()[0] for l in path.read_text().splitlines() if l.strip() and not l.startswith("#")]
+    unknown = [n for n in names if n not in by_name]
+    missing = [n for n in names if n in by_name and by_name[n] not in have]
+    print(f"[syscalls] {path.name}: {len(names) - len(unknown) - len(missing)} of {len(names)} served")
+    for n in unknown:
+        print(f"::error::{path}: {n} is no x86_64 syscall", file=sys.stderr)
+    for n in missing:
+        print(f"::error::{path}: {n} is called by a stock toolchain and not served", file=sys.stderr)
+    return not unknown and not missing
 
 
 if __name__ == "__main__":
