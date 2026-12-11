@@ -1,0 +1,26 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The register file of a hosted guest (process::foreign) as this
+//! architecture keeps it: what a trapped syscall leaves on the kernel stack,
+//! the words a supervisor reads and writes for a parked guest, and where the
+//! guest resumes. Only x86_64 hosts guests; elsewhere process::foreign is
+//! foreign_absent.rs and nothing reaches this module.
+
+#[cfg(target_arch = "x86_64")]
+pub use super::x86_64::guest::{
+    capture, from_words, resume_pc, to_words, EntryFrame, FRAME_WORDS, WORDS,
+};

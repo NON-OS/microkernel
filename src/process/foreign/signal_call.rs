@@ -20,7 +20,7 @@
 
 use super::peer_guard::pid_arg;
 use super::registry;
-use super::signal_regs::{from_words, to_words, WORDS};
+use crate::arch::guest::{from_words, to_words, WORDS};
 use super::trap_reply::answer_raw;
 use super::trap_table::Answer;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM};

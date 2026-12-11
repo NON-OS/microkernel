@@ -141,9 +141,6 @@ src/memory/unified/init/clear_low_half.rs 1
 src/process/context/full/restore/sanitize_rflags.rs 1
     RFLAGS sanitize on restore. Elsewhere: aarch64 context in arch
 
-src/process/foreign/frame_snapshot.rs 1
-    syscall frame word count. Elsewhere: foreign_absent.rs ENOSYS
-
 src/process/userspace/asm.rs 1
     user-entry assert (CR3/RIP/RSP). Elsewhere: aarch64/riscv64 user entry in arch
 

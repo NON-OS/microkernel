@@ -17,7 +17,7 @@
 //! A refused syscall, parked until its supervisor answers.
 
 use super::frame::ForeignFrame;
-use super::frame_snapshot::{capture, FRAME_WORDS};
+use crate::arch::guest::{capture, resume_pc, EntryFrame};
 use super::registry;
 use super::seal::park;
 use super::trap_wait::wait_for_answer;
@@ -25,7 +25,7 @@ use crate::process::core::ProcessState;
 
 /// The answer of the kernel to a syscall number it does not know, made by the
 /// supervisor rather than by the kernel.
-pub fn redirect(nr: u64, args: [u64; 6], frame: &[u64; FRAME_WORDS]) -> Option<u64> {
+pub fn redirect(nr: u64, args: [u64; 6], frame: &EntryFrame) -> Option<u64> {
     /*
      * The numbers this kernel hands a supervisor for its own reasons, a death
      * and a tick stop, are those of no syscall: a guest naming one gets ENOSYS, as
@@ -44,9 +44,9 @@ pub fn redirect(nr: u64, args: [u64; 6], frame: &[u64; FRAME_WORDS]) -> Option<u
      * The frame is reachable only while this call is on the stack, and a fork
      * asks for it long afterwards, so it is copied aside now.
      */
-    let saved = capture(frame, super::frame_cpu::user_rsp());
+    let saved = capture(frame);
     super::trap_frame::keep(pid, saved);
-    if !park(supervisor, ForeignFrame::new(pid, nr, args, saved.rip)) {
+    if !park(supervisor, ForeignFrame::new(pid, nr, args, resume_pc(&saved))) {
         end_if_dead(pid);
         return Some(super::trap_reply::ABANDONED);
     }

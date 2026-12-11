@@ -43,7 +43,17 @@ const R14: usize = FRAME_WORDS - 2;
 const R15: usize = FRAME_WORDS - 1;
 const _: () = assert!(RDX < RBX);
 
-pub(super) fn capture(frame: &[u64; FRAME_WORDS], user_rsp: u64) -> SavedUser {
+/// The words syscall.S saved, in its push order.
+pub type EntryFrame = [u64; FRAME_WORDS];
+
+/// Where a guest parked in a syscall resumes: the instruction after it.
+pub fn resume_pc(saved: &SavedUser) -> u64 {
+    saved.rip
+}
+
+/// The whole user register file of the guest whose syscall left `frame`.
+pub fn capture(frame: &EntryFrame) -> SavedUser {
+    let user_rsp = super::frame_cpu::user_rsp();
     SavedUser {
         rax: frame[RAX],
         rbx: frame[RBX],

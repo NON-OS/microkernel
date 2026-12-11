@@ -30,6 +30,7 @@ pub mod cpu_random;
 pub mod diag;
 pub(crate) mod early_screen;
 pub mod gdt;
+pub mod guest;
 pub mod hypervisor;
 pub(crate) mod idle;
 pub mod idt;
