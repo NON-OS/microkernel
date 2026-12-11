@@ -33,6 +33,9 @@ pub struct CityTheme {
     pub mono: Option<u32>,
     /// Refusals and warnings (red and amber) keep their colour.
     pub keep_alarm: bool,
+    /// How much the brightness of a graded pixel is raised, of 256 (256 keeps
+    /// it), before the ink: the night floor lifted so structure reads.
+    pub lift: u32,
     /// How much of the last frame a cell keeps, of 256: phosphor persistence,
     /// so what moves leaves a fading trail. 0 is none.
     pub persist: u32,
@@ -47,6 +50,7 @@ pub const NEON_NOIR: CityTheme = CityTheme {
     name: "Neon noir",
     mono: None,
     keep_alarm: true,
+    lift: 256,
     persist: 96,
     scanline: 0,
 };
@@ -59,6 +63,7 @@ pub const PHOSPHOR: CityTheme = CityTheme {
     name: "Phosphor",
     mono: Some(0x0039_FF7A),
     keep_alarm: true,
+    lift: 640,
     persist: 176,
     scanline: 48,
 };
@@ -70,6 +75,7 @@ pub const GLACIER: CityTheme = CityTheme {
     name: "Glacier",
     mono: Some(0x00C8_ECFF),
     keep_alarm: true,
+    lift: 384,
     persist: 56,
     scanline: 0,
 };

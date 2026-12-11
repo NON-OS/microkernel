@@ -24,12 +24,12 @@ use nonos_toolkit::design::city_theme::CityTheme;
 
 /// A pixel graded to `ink` at its own brightness, unless it is an alarm hue
 /// (red or amber: refusals and warnings) and the theme keeps those.
-pub fn tone(px: u32, ink: u32, keep_alarm: bool) -> u32 {
+pub fn tone(px: u32, ink: u32, keep_alarm: bool, lift: u32) -> u32 {
     let (r, g, b) = ((px >> 16) & 0xFF, (px >> 8) & 0xFF, px & 0xFF);
     if keep_alarm && r > b + 64 && r > g + 40 {
         return px & 0x00FF_FFFF;
     }
-    let y = (r * 54 + g * 183 + b * 19) >> 8;
+    let y = (((r * 54 + g * 183 + b * 19) >> 8) * lift / 256).min(255);
     let ch = |s: u32| ((((ink >> s) & 0xFF) * y / 255) & 0xFF) << s;
     ch(16) | ch(8) | ch(0)
 }
@@ -66,7 +66,7 @@ impl Grade {
             for x in 0..w {
                 let Some(p) = px.get_mut(y * stride + x) else { return };
                 let mut c = match theme.mono {
-                    Some(ink) => tone(*p, ink, theme.keep_alarm),
+                    Some(ink) => tone(*p, ink, theme.keep_alarm, theme.lift),
                     None => *p & 0x00FF_FFFF,
                 };
                 if trail {

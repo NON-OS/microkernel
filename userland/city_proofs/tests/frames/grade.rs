@@ -31,12 +31,16 @@ const CYAN: u32 = 0x002C_F2FF;
 #[test]
 fn a_mono_theme_keeps_brightness_order_and_the_alarm_hues() {
     let ink = PHOSPHOR.mono.expect("phosphor is one hue");
-    assert_eq!(tone(RED, ink, true), RED, "a refusal keeps its red");
-    assert_eq!(tone(AMBER, ink, true), AMBER, "a warning keeps its amber");
-    let (dim, bright) = (tone(0x0020_2020, ink, true), tone(CYAN, ink, true));
+    assert_eq!(tone(RED, ink, true, PHOSPHOR.lift), RED, "a refusal keeps its red");
+    assert_eq!(tone(AMBER, ink, true, PHOSPHOR.lift), AMBER, "a warning keeps its amber");
+    let (dim, bright) = (tone(0x0020_2020, ink, true, 256), tone(CYAN, ink, true, 256));
     assert!((bright >> 8) & 0xFF > (dim >> 8) & 0xFF, "brighter stays brighter");
-    assert_eq!(tone(0, ink, true), 0, "black stays black");
-    assert_ne!(tone(RED, ink, false), RED);
+    assert_eq!(tone(0, ink, true, PHOSPHOR.lift), 0, "black stays black");
+    assert_ne!(tone(RED, ink, false, 256), RED);
+    // The lift raises the ink of a dark record, and never past full brightness.
+    let (plain, lifted) = (tone(0x0010_1418, ink, true, 256), tone(0x0010_1418, ink, true, PHOSPHOR.lift));
+    assert!((lifted >> 8) & 0xFF > (plain >> 8) & 0xFF);
+    assert_eq!(tone(0x00FF_FFFF, ink, false, PHOSPHOR.lift), ink & 0x00FF_FFFF);
 }
 
 #[test]
