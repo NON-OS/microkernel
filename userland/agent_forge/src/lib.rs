@@ -21,6 +21,7 @@
 //! as an NTGE event.
 
 pub mod agents;
+pub mod bench;
 pub mod check;
 pub mod cli;
 pub mod engine;

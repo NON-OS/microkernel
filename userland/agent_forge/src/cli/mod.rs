@@ -17,12 +17,16 @@
 //! The `forge` command: what each word does, as functions the binary calls.
 
 mod args;
+mod bench;
+mod bench_check;
 mod describe;
 mod project;
 mod replay;
 mod run;
 
 pub use args::Args;
+pub use bench::bench;
+pub use bench_check::bench_check;
 pub use project::{read_project, seal_root_of};
 pub use replay::replay;
 pub use run::{engine, run};

@@ -17,12 +17,14 @@
 //! `forge seal <project>`: the seal root of the tests of a project, for its owner
 //! to approve. `forge run <project> <run> --approve <root> --approver <key>
 //! --models <file> --server <llama-server>`: the agents build it. `forge
-//! replay <run> [--events on]`: the log of the run, checked and folded.
+//! replay <run> [--events on]`: the log of the run, checked and folded. `forge
+//! bench <benchmark> <runs> --approver <key> ...`: the autonomy benchmark;
+//! `forge bench-check <benchmark> <scratch>`: that each of its projects is fair.
 
 use std::path::Path;
 use std::process::ExitCode;
 
-use agent_forge::cli::{read_project, replay, run, seal_root_of, Args};
+use agent_forge::cli::{bench, bench_check, read_project, replay, run, seal_root_of, Args};
 use agent_graph::hash::hex;
 
 fn main() -> ExitCode {
@@ -39,11 +41,13 @@ fn main() -> ExitCode {
         ["run", project, dir] => run(&args, Path::new(project), Path::new(dir)).map(|o| {
             println!("tasks {} merged {} shipped {}", o.tasks, o.merged, o.shipped);
         }),
+        ["bench", suite, runs] => bench(&args, Path::new(suite), Path::new(runs)).map(|s| print!("{s}")),
+        ["bench-check", suite, scratch] => bench_check(Path::new(suite), Path::new(scratch)).map(|s| print!("{s}")),
         ["replay", dir] => {
             replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))
         }
         _ => {
-            Err("usage: forge seal <project> | run <project> <run> ... | replay <run>"
+            Err("usage: forge seal <project> | run <project> <run> ... | replay <run> | bench <benchmark> <runs> ..."
                 .into())
         }
     };
