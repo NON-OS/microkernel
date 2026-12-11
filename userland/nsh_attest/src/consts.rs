@@ -50,3 +50,4 @@ pub const PCR_LEN: usize = 32;
 /// `iommu_vendor` values the kernel writes; any other is refused.
 pub const IOMMU_NONE: u8 = 0;
 pub const IOMMU_ARM_SMMU_V3: u8 = 3;
+pub const IOMMU_APPLE_DART: u8 = 4;

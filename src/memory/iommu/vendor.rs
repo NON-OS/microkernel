@@ -30,6 +30,8 @@ pub enum IommuVendor {
     AmdVi,
     /// The SMMUv3 of the device tree is in service.
     ArmSmmuV3,
+    /// The Apple DARTs of the device tree are in service, and no SMMUv3.
+    AppleDart,
 }
 
 impl IommuVendor {
@@ -40,6 +42,7 @@ impl IommuVendor {
             Self::IntelVtd => b"intel-vt-d",
             Self::AmdVi => b"amd-vi",
             Self::ArmSmmuV3 => b"arm-smmu-v3",
+            Self::AppleDart => b"apple-dart",
         }
     }
 }

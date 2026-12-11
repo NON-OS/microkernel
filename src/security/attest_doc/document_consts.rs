@@ -30,6 +30,8 @@ pub const IOMMU_NONE: u8 = 0;
 pub const IOMMU_INTEL_VTD: u8 = 1;
 pub const IOMMU_AMD_VI: u8 = 2;
 pub const IOMMU_ARM_SMMU_V3: u8 = 3;
+/// The DARTs of Apple, one in front of each DMA master (docs/apple/dart.md).
+pub const IOMMU_APPLE_DART: u8 = 4;
 
 /// The PCRs quoted, in the order the document carries their values and the
 /// the digest of quote covers them: the firmware (0, 1, 2, 7), the boot

@@ -43,7 +43,10 @@ pub(super) fn route(op: &'static [u8]) -> Result<Backend, IommuError> {
             Ok(Backend::AmdVi)
         }
         Some(IommuVendor::AmdVi) => Err(refuse::amd_vi(op)),
-        // x86 never selects an SMMU; were it named, nothing here drives it.
-        Some(IommuVendor::Absent | IommuVendor::ArmSmmuV3) => Err(refuse::absent(op)),
+        // x86 never selects an SMMU or a DART; were one named, nothing here
+        // drives it.
+        Some(IommuVendor::Absent | IommuVendor::ArmSmmuV3 | IommuVendor::AppleDart) => {
+            Err(refuse::absent(op))
+        }
     }
 }

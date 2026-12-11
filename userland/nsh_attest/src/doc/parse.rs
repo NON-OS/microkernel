@@ -18,7 +18,7 @@
 
 use super::Doc;
 use crate::consts::{
-    AK_LEN, DOC_MAGIC, DOC_VERSION, IOMMU_ARM_SMMU_V3, MAX_ATTEST, MAX_DOC, MAX_LOG, MAX_SIG,
+    AK_LEN, DOC_MAGIC, DOC_VERSION, IOMMU_APPLE_DART, MAX_ATTEST, MAX_DOC, MAX_LOG, MAX_SIG,
     PCR_COUNT, QUOTED_PCRS_V4,
 };
 use crate::read::Be;
@@ -46,7 +46,7 @@ fn body(mut r: Be<'_>) -> Result<Doc<'_>, FormatFault> {
     let capsule_count = r.u32()?;
     let registry_complete = r.flag()?;
     let iommu_vendor = r.u8()?;
-    if iommu_vendor > IOMMU_ARM_SMMU_V3 {
+    if iommu_vendor > IOMMU_APPLE_DART {
         return Err(FormatFault::Value);
     }
     let iommu_enforcing = r.flag()?;

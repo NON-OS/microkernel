@@ -22,7 +22,7 @@ Implemented in: `src/security/attest_doc/document.rs`, `src/security/attest_doc/
 | 44 | `registry_root` | 32 | |
 | 76 | `capsule_count` | `u32` | |
 | 80 | `registry_complete` | `u8` | 0 or 1 |
-| 81 | `iommu_vendor` | `u8` | 0 to 3 |
+| 81 | `iommu_vendor` | `u8` | 0 to 4 |
 | 82 | `iommu_enforcing` | `u8` | 0 or 1 |
 | 83 | `unconfined_grants` | `u32` | |
 | 87 | `identity_devices` | `u32` | |
@@ -51,7 +51,7 @@ Implemented in: `src/security/attest_doc/document_encode.rs`, `userland/nsh_atte
 | `registry_root` | the root of the registry over every capsule that passed the spawn gate and has not exited. | yes, through `extraData` |
 | `capsule_count` | How many entries the registry holds. | no |
 | `registry_complete` | 1 while every running capsule is in the registry. The kernel refuses to produce a document otherwise, so it always writes 1. | no |
-| `iommu_vendor` | 0 none, 1 Intel VT-d, 2 AMD-Vi, 3 ARM SMMUv3. Any other value is refused. | yes |
+| `iommu_vendor` | 0 none, 1 Intel VT-d, 2 AMD-Vi, 3 ARM SMMUv3, 4 Apple DART (one per DMA master, every stream translated, never in bypass; `docs/apple/dart.md`). Any other value is refused, never read as 0 or as another unit. | yes |
 | `iommu_enforcing` | The IOMMU translates with the tables of this kernel. | yes |
 | `unconfined_grants` | Device mappings no IOMMU domain confines. | yes |
 | `identity_devices` | Devices found and not claimed that the IOMMU still lets reach all of memory. | yes |

@@ -22,7 +22,7 @@ pub struct Doc {
     /// Clear once any running capsule could not be recorded, which is the
     /// machine saying it no longer knows everything it is running.
     pub registry_complete: bool,
-    /// 0 no IOMMU, 1 Intel VT-d, 2 AMD-Vi, 3 Arm SMMUv3.
+    /// 0 no IOMMU, 1 Intel VT-d, 2 AMD-Vi, 3 Arm SMMUv3, 4 Apple DART.
     pub iommu_vendor: u8,
     /// Whether the IOMMU translates with the tables of the kernel.
     pub iommu_enforcing: bool,
@@ -44,12 +44,13 @@ pub struct Doc {
 
 impl Doc {
     /// The IOMMU the kernel named, or None when the machine has none. The
-    /// parser refuses a vendor past SMMUv3, so nothing else reaches here.
+    /// parser refuses a vendor past Apple DART, so nothing else reaches here.
     pub fn iommu_unit(&self) -> Option<&'static [u8]> {
         match self.iommu_vendor {
             1 => Some(b"VT-d"),
             2 => Some(b"AMD-Vi"),
             3 => Some(b"SMMUv3"),
+            4 => Some(b"Apple DART"),
             _ => None,
         }
     }

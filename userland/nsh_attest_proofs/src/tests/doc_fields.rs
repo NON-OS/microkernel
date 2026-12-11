@@ -20,7 +20,7 @@
 
 use nsh_attest::{FormatFault, Refusal};
 
-use super::refused;
+use super::{passes, refused};
 use crate::build::Spec;
 
 const VALUE: Refusal = Refusal::Format(FormatFault::Value);
@@ -31,9 +31,19 @@ fn flags_other_than_0_or_1_are_refused() {
     assert_eq!(refused(Spec { doc: |p| p.flags[2] = 2, ..Spec::default() }), VALUE);
 }
 
+/// Apple DART (4) is a unit of its own: a host whose document names it,
+/// enforcing, passes as confined, neither read as no IOMMU nor as SMMUv3.
+#[test]
+fn an_apple_dart_is_a_confining_unit() {
+    passes(Spec { dma: (4, true, 0, 0), ..Spec::default() });
+    let off = refused(Spec { dma: (4, false, 0, 0), ..Spec::default() });
+    assert_eq!(off, Refusal::Dma, "named but not enforcing is no confinement");
+}
+
 #[test]
 fn an_unknown_iommu_vendor_is_refused() {
-    assert_eq!(refused(Spec { doc: |p| p.flags[1] = 4, ..Spec::default() }), VALUE);
+    assert_eq!(refused(Spec { doc: |p| p.flags[1] = 5, ..Spec::default() }), VALUE);
+    assert_eq!(refused(Spec { doc: |p| p.flags[1] = 0xff, ..Spec::default() }), VALUE);
 }
 
 #[test]

@@ -35,8 +35,9 @@ pub(super) const UNCONFINED_AT: usize = ENFORCING_AT + 1;
 pub(super) const IDENTITY_AT: usize = UNCONFINED_AT + 4;
 pub(super) const PCRS_AT: usize = IDENTITY_AT + 4;
 
-/// Highest `iommu_vendor` value the kernel writes: none, VT-d, AMD-Vi, SMMUv3.
-pub(super) const VENDOR_MAX: u8 = 3;
+/// Highest `iommu_vendor` value the kernel writes: none, VT-d, AMD-Vi,
+/// SMMUv3, Apple DART.
+pub(super) const VENDOR_MAX: u8 = 4;
 
 /// The attestation key closes the document: an uncompressed P-256 point, x then y.
 pub(super) const KEY_LEN: u32 = 64;
