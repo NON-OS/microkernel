@@ -360,6 +360,9 @@ REVERTS = {
     "list-narrowing": ("big_listing", "tests", [
         (FD, "\tif (!full || pl >= NONOS_PATH_MAX) return 0;", "\treturn 0;"),
     ]),
+    "enotdir": ("enotdir_prefix", "tests", [
+        (FD, "\t\tif (file) return -ENOTDIR;\n", ""),
+    ]),
     "dev-null": ("dev_null", "tests", [
         (FD, "\tif (dev) {\n\t\t/* The store has no devices", "\tif (0) {\n\t\t/* The store has no devices"),
     ]),

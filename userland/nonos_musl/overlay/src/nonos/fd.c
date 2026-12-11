@@ -470,6 +470,8 @@ static long time_word(const struct timespec *t, uint64_t *out)
 	return 0;
 }
 
+static long missing(const char *path);
+
 /* utimensat on a resolved path: times NULL is both now, as Linux has it. */
 static long do_utimens(const char *path, const struct timespec *ts)
 {
@@ -482,6 +484,7 @@ static long do_utimens(const char *path, const struct timespec *ts)
 	size_t bl = put_path(body, path);
 	memcpy(body + bl, w, 16);
 	rc = vfs_call(current_pid(), OP_SETTIMES, body, bl + 16, 0, 0);
+	if (rc == -ENOENT) return missing(path);
 	return rc < 0 ? rc : 0;
 }
 
@@ -548,6 +551,26 @@ static unsigned device_at(const char *path)
 	return 0;
 }
 
+/* What a path the store has no entry for answers: ENOTDIR when a proper
+ * prefix of it is a device or a file, as Linux stops at the first part that
+ * is not a directory (/dev/null/x, notes.txt/x); else ENOENT. Asked only
+ * after a miss, so a found path costs nothing. */
+static long missing(const char *path)
+{
+	char p[NONOS_PATH_MAX + 1];
+	size_t n = strlen(path);
+	if (n > NONOS_PATH_MAX) return -ENOENT;
+	memcpy(p, path, n + 1);
+	for (char *s = strchr(p + 1, '/'); s; s = strchr(s + 1, '/')) {
+		struct vstat st;
+		*s = 0;
+		int file = device_at(p) || (vfs_stat(p, &st) == 0 && !(st.flags & VFS_DIR));
+		*s = '/';
+		if (file) return -ENOTDIR;
+	}
+	return -ENOENT;
+}
+
 static void fill_device_kstat(struct kstat *k, unsigned minor)
 {
 	memset(k, 0, sizeof *k);
@@ -595,7 +618,7 @@ static long stat_path(const char *path, struct kstat *k)
 		return fill_kstat(k, path, &v, 1);
 	}
 	long rc = vfs_stat(path, &v);
-	if (rc) return rc;
+	if (rc) return rc == -ENOENT ? missing(path) : rc;
 	return fill_kstat(k, path, &v, v.flags & 1);
 }
 
@@ -862,6 +885,9 @@ static long do_open(int dirfd, const char *upath, int flags, mode_t mode)
 		if (rc == 0) { exists = 1; is_dir = v.flags & VFS_DIR; }
 		else if (rc != -ENOENT) return rc;
 		if (exists && !is_dir && acc != O_RDONLY && !(v.flags & VFS_WRITABLE)) return -EACCES;
+		/* Neither found nor made under a file: the store, which keeps
+		 * paths whole, would make notes.txt/x. */
+		if (!exists && missing(path) == -ENOTDIR) return -ENOTDIR;
 	}
 	if ((flags & O_CREAT) && (flags & O_EXCL) && exists) return -EEXIST;
 	if ((flags & O_DIRECTORY) && !is_dir) return exists ? -ENOTDIR : -ENOENT;

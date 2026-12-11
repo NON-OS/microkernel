@@ -1435,6 +1435,31 @@ static int has_child(const char *dir, const char *want)
  * file the moment its name goes (Python tempfile.TemporaryFile unlinks
  * its file at once). Its name is gone from the directory at once, a new
  * file can take it, and the last close removes what was kept. */
+/* A path through a file or a device is ENOTDIR, as Linux stops at the first
+ * part that is not a directory; through nothing, ENOENT. Nothing is made
+ * under a file, which the store, keeping paths whole, would do. */
+static int enotdir_prefix(void)
+{
+	struct stat st;
+	const struct timespec omit[2] = { { 0, UTIME_OMIT }, { 0, UTIME_OMIT } };
+	fake_dir("/tmp");
+	long fd = put_file("/tmp/f", "x");
+	CHECK(fd >= 0, "create /tmp/f: %ld", fd);
+	long r = fs(SYS_newfstatat, AT_FDCWD, (long)"/tmp/f/x", (long)&st, 0);
+	CHECK(r == -ENOTDIR, "stat /tmp/f/x returned %ld", r);
+	r = open_file("/tmp/f/x", O_RDONLY);
+	CHECK(r == -ENOTDIR, "open /tmp/f/x returned %ld", r);
+	r = open_file("/tmp/f/x", O_WRONLY | O_CREAT);
+	CHECK(r == -ENOTDIR, "creating /tmp/f/x returned %ld", r);
+	CHECK(fs(SYS_newfstatat, AT_FDCWD, (long)"/tmp/f", (long)&st, 0) == 0 && S_ISREG(st.st_mode),
+	      "/tmp/f is no longer the file");
+	r = fs(SYS_utimensat, AT_FDCWD, (long)"/dev/null/invalid", (long)omit, 0);
+	CHECK(r == -ENOTDIR, "utimensat /dev/null/invalid returned %ld", r);
+	r = fs(SYS_newfstatat, AT_FDCWD, (long)"/tmp/none/x", (long)&st, 0);
+	CHECK(r == -ENOENT, "stat /tmp/none/x returned %ld", r);
+	return 0;
+}
+
 static int unlink_open(void)
 {
 	struct stat st;
@@ -2089,6 +2114,7 @@ static const struct { const char *name; int (*fn)(void); } tests[] = {
 	{ "spawn_routes", spawn_routes },
 	{ "sendfile_copy", sendfile_copy },
 	{ "big_listing", big_listing },
+	{ "enotdir_prefix", enotdir_prefix },
 	{ "unlink_open", unlink_open },
 	{ "rename_replace", rename_replace },
 	{ "unlinked_swept", unlinked_swept },

@@ -344,6 +344,11 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		files[f].len = size;
 		return 0;
 	}
+	case 27: { /* SETTIMES path, accessed, modified: the times are not kept
+		    * here, only whether the path is there, as the store answers */
+		getpath(a, path);
+		return find(path) < 0 ? -2 : 0;
+	}
 	case 16: { /* SEEK handle, whence, offset */
 		struct handle *h = &handles[get32(a) - 1];
 		int64_t off; memcpy(&off, a + 5, 8);
