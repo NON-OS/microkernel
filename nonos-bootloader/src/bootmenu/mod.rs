@@ -16,6 +16,7 @@
 
 mod about;
 mod brand;
+mod colors;
 mod entries;
 mod footer;
 mod input;

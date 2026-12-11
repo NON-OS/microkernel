@@ -21,8 +21,8 @@
 use uefi::table::boot::BootServices;
 
 use super::brand::draw_emblem;
+use super::colors;
 use super::layout::layout;
-use crate::display::fx::clear_region;
 use crate::display::ink::draw_particles;
 use crate::display::ink::palette::CYAN;
 
@@ -35,7 +35,7 @@ pub(super) fn intro(bs: &BootServices) {
     let (x, y, w, h) = l.s.frame;
     let pad = w / 2 + l.u;
     let area = (x.saturating_sub(pad), y.saturating_sub(pad), w + 2 * pad, h + 2 * pad);
-    let clear = || clear_region(area.0, area.1, area.2, area.3);
+    let clear = || colors::clear_region(area.0, area.1, area.2, area.3);
     for i in 0..=GATHER {
         clear();
         draw_particles(x + w / 2, y + h / 2, w / 2, i * 1000 / GATHER, CYAN);

@@ -17,10 +17,11 @@
 //! The foot of the menu, under a full rule: the countdown as a line that
 //! shortens, and the keys, all in mono capitals.
 
+use super::colors;
 use super::entries::ENTRIES;
 use super::layout::Layout;
 use crate::display::gop::{get_dimensions, hline};
-use crate::display::ink::palette::{BORDER, CYAN, TEXT_2, TEXT_3};
+use crate::display::ink::palette::CYAN;
 use crate::display::ink::{label, label_width, metrics, round_rect, Style};
 use crate::display::text::Text;
 
@@ -31,7 +32,7 @@ pub(super) fn draw_footer(l: &Layout, remaining_s: u32, total_s: u32, default: u
     let (w, _) = get_dimensions();
     let (u, mono) = (l.u, metrics(Style::Mono));
     let side = 8 * u;
-    hline(0, l.footer_y, w, BORDER);
+    hline(0, l.footer_y, w, colors::rule());
     let y = l.footer_y + mono.line + 2 * u;
     let t = if remaining_s == 0 {
         Text::new().push(b"TIMER HELD")
@@ -39,12 +40,17 @@ pub(super) fn draw_footer(l: &Layout, remaining_s: u32, total_s: u32, default: u
         let name = upper(ENTRIES[default].label);
         Text::new().push(name.as_bytes()).push(b" IN ").dec(remaining_s as u64).push(b" S")
     };
-    let tw = label(side, y, t.as_bytes(), if remaining_s == 0 { TEXT_3 } else { TEXT_2 });
+    let tw = label(
+        side,
+        y,
+        t.as_bytes(),
+        if remaining_s == 0 { colors::muted() } else { colors::secondary() },
+    );
     if remaining_s > 0 {
         let bw = (tw * remaining_s / total_s.max(1)).max(2);
         round_rect(side, y + mono.line + u, bw, 2, 1, CYAN);
     }
-    label(w.saturating_sub(side + label_width(KEYS)), y, KEYS, TEXT_3);
+    label(w.saturating_sub(side + label_width(KEYS)), y, KEYS, colors::muted());
 }
 
 fn upper(s: &[u8]) -> Text {

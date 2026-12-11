@@ -24,6 +24,9 @@ mod about;
 #[path = "../../../nonos-bootloader/src/bootmenu/brand.rs"]
 mod brand;
 
+#[path = "../../../nonos-bootloader/src/bootmenu/colors.rs"]
+mod colors;
+
 #[path = "../../../nonos-bootloader/src/bootmenu/entries.rs"]
 mod entries;
 
