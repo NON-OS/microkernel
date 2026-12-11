@@ -61,9 +61,12 @@ impl Engine {
         let prefix = self.sessions[at].spec.prefix;
         let base = match prefix == [0; 32] {
             true => None,
-            false => Some(Arc::clone(
-                &self.prefixes.iter().find(|p| p.id == prefix).ok_or(errno::ENOENT)?.cache,
-            )),
+            false => {
+                let bits = self.kvs[self.sessions[at].slot].format.bits;
+                let p =
+                    self.prefixes.iter().find(|p| p.id == prefix && p.cache.format.bits == bits);
+                Some(Arc::clone(&p.ok_or(errno::ENOENT)?.cache))
+            }
         };
         let image = vault.take(id).map_err(|_| errno::EIO)?;
         let cache = KvCache::from_image(&image, base).ok_or(errno::EIO)?;

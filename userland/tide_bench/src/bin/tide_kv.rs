@@ -48,15 +48,13 @@ fn main() {
         .map_or(32, |a| a.parse().unwrap_or_else(|_| fail(format!("{a}: not a number"))));
     let pool = Threads::new(4).unwrap_or_else(|e| fail(e));
     let store = Whole { file: &m.file };
-    let mut run = Resident {
-        cx: Ctx {
-            pool: &pool,
-            kernels: kernels::best(),
-            store: &store,
-            cfg: &m.cfg,
-            refs: &m.refs,
-        },
-    };
+    let mut run = Resident::new(Ctx {
+        pool: &pool,
+        kernels: kernels::best(),
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
     let id = ModelId { sha256: [0; 32], cpu_class: kernels::best().class, engine_version: 1 };
 
     let mut e = Engine::new(m.cfg, id);

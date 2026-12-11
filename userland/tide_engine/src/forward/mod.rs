@@ -33,4 +33,4 @@ pub use logits::logits;
 pub use matmul::matmul;
 pub use norm::rms_norm;
 pub use rope::rope_neox;
-pub use wave::{embed, forward, Row};
+pub use wave::{embed, forward, forward_between, Row};

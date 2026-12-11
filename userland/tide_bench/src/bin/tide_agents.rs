@@ -50,15 +50,13 @@ fn main() {
     let mut vault = Directory::new(PathBuf::from(&args[4])).unwrap_or_else(|e| fail(e.to_string()));
     let pool = Threads::new(4).unwrap_or_else(|e| fail(e));
     let store = Whole { file: &m.file };
-    let mut run = Resident {
-        cx: Ctx {
-            pool: &pool,
-            kernels: kernels::best(),
-            store: &store,
-            cfg: &m.cfg,
-            refs: &m.refs,
-        },
-    };
+    let mut run = Resident::new(Ctx {
+        pool: &pool,
+        kernels: kernels::best(),
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
     let mut e = Engine::new(
         m.cfg,
         ModelId { sha256: [0; 32], cpu_class: kernels::best().class, engine_version: 1 },

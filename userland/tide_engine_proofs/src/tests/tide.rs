@@ -30,7 +30,14 @@ fn streamed_equals_resident() {
     let m = open("qwen3");
     let mut io = Memory::new(&m.file);
     let plan = Plan::new(&m.refs, &mut io).unwrap();
-    let t = Tide { pool: &Serial, kernels: &SCALAR, cfg: &m.cfg, refs: &m.refs, plan: &plan };
+    let t = Tide {
+        pool: &Serial,
+        kernels: &SCALAR,
+        cfg: &m.cfg,
+        refs: &m.refs,
+        plan: &plan,
+        between: None,
+    };
     let store = Resident { file: &m.file };
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
 
@@ -85,7 +92,14 @@ fn the_plan_covers_the_model_once() {
     let before = io.bytes_read();
     let rows = [Row { slot: 0, pos: 0 }];
     wave(
-        &Tide { pool: &Serial, kernels: &SCALAR, cfg: &m.cfg, refs: &m.refs, plan: &plan },
+        &Tide {
+            pool: &Serial,
+            kernels: &SCALAR,
+            cfg: &m.cfg,
+            refs: &m.refs,
+            plan: &plan,
+            between: None,
+        },
         &mut io,
         &rows,
         &[1],

@@ -49,7 +49,14 @@ fn main() {
     let (n, steps, threads) = (arg(&args, 2, 1), arg(&args, 3, 1), arg(&args, 4, 4));
     let (cfg, refs, plan, mut io) = Streamed::open(path).unwrap_or_else(|e| fail(e));
     let pool = Threads::new(threads).unwrap_or_else(|e| fail(e));
-    let t = Tide { pool: &pool, kernels: kernels::best(), cfg: &cfg, refs: &refs, plan: &plan };
+    let t = Tide {
+        pool: &pool,
+        kernels: kernels::best(),
+        cfg: &cfg,
+        refs: &refs,
+        plan: &plan,
+        between: None,
+    };
     println!(
         "model {} layers, {} units, largest {:.1} MiB, class {:?}",
         cfg.n_layer,

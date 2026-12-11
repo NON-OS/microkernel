@@ -16,7 +16,7 @@
 //! What runs a wave rows through the model: the whole model in memory, or
 //! the tide reading it unit by unit.
 
-use crate::forward::{forward, logits, Ctx, Row};
+use crate::forward::{forward_between, logits, Ctx, Row};
 use crate::kv::KvCache;
 use crate::tide::{wave, IoError, Prefetch, Tide};
 use alloc::vec::Vec;
@@ -38,6 +38,14 @@ pub trait Runner {
 
 pub struct Resident<'a> {
     pub cx: Ctx<'a>,
+    /// Called after each layer, as `Tide::between` is after each unit.
+    pub between: Option<&'a dyn Fn()>,
+}
+
+impl<'a> Resident<'a> {
+    pub fn new(cx: Ctx<'a>) -> Resident<'a> {
+        Resident { cx, between: None }
+    }
 }
 
 impl Runner for Resident<'_> {
@@ -48,7 +56,7 @@ impl Runner for Resident<'_> {
         kvs: &mut [KvCache],
         logits_for: &[usize],
     ) -> Result<Vec<f32>, IoError> {
-        let h = forward(self.cx, rows, tokens, kvs);
+        let h = forward_between(self.cx, rows, tokens, kvs, self.between);
         let e = self.cx.cfg.n_embd;
         let picked: Vec<f32> =
             logits_for.iter().flat_map(|r| h[r * e..(r + 1) * e].iter().copied()).collect();

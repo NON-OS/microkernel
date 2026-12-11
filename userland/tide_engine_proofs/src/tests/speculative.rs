@@ -34,17 +34,25 @@ use tide_engine::pool::Serial;
 fn run(draft_seed: Option<u64>, draft_k: u32) -> (Receipt, u64, u64) {
     let m = open("qwen3");
     let store = Whole { file: &m.file };
-    let mut target = Resident {
-        cx: Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs },
-    };
+    let mut target = Resident::new(Ctx {
+        pool: &Serial,
+        kernels: &SCALAR,
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
     let dfile = crate::tiny::model("qwen3", draft_seed.unwrap_or(11));
     let g = Gguf::parse(&dfile).unwrap();
     let dcfg = Config::read(&g).unwrap();
     let drefs = ModelRefs::read(&g, &dcfg).unwrap();
     let dstore = Whole { file: &dfile };
-    let mut draft = Resident {
-        cx: Ctx { pool: &Serial, kernels: &SCALAR, store: &dstore, cfg: &dcfg, refs: &drefs },
-    };
+    let mut draft = Resident::new(Ctx {
+        pool: &Serial,
+        kernels: &SCALAR,
+        store: &dstore,
+        cfg: &dcfg,
+        refs: &drefs,
+    });
     let mut e = Engine::new(m.cfg, ID);
     if draft_seed.is_some() {
         e.attach_draft(dcfg, [9; 32], true).unwrap();

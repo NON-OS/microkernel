@@ -51,18 +51,25 @@ fn nothing_but_the_request_changes_its_receipt() {
     let m = open("qwen3");
     let store = Whole { file: &m.file };
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
-    let alone = receipt(&m, &mut Resident { cx }, 0, 0);
-    assert_eq!(receipt(&m, &mut Resident { cx }, 0, 3), alone, "beside three others");
-    assert_eq!(receipt(&m, &mut Resident { cx }, 2, 1), alone, "in a reused cache slot");
+    let alone = receipt(&m, &mut Resident::new(cx), 0, 0);
+    assert_eq!(receipt(&m, &mut Resident::new(cx), 0, 3), alone, "beside three others");
+    assert_eq!(receipt(&m, &mut Resident::new(cx), 2, 1), alone, "in a reused cache slot");
     let mut io = Memory::new(&m.file);
     let plan = Plan::new(&m.refs, &mut io).unwrap();
-    let tide = Tide { pool: &Serial, kernels: &SCALAR, cfg: &m.cfg, refs: &m.refs, plan: &plan };
+    let tide = Tide {
+        pool: &Serial,
+        kernels: &SCALAR,
+        cfg: &m.cfg,
+        refs: &m.refs,
+        plan: &plan,
+        between: None,
+    };
     assert_eq!(receipt(&m, &mut Streamed { tide, io: &mut io }, 1, 2), alone, "through the tide");
     let mut e = Engine::new(m.cfg, ID);
     let s = e.open_session(spec(4)).unwrap();
     let r = e.submit(s, ask(&[5, 6, 7], 8)).unwrap();
     assert_ne!(
-        drain(&mut e, &mut Resident { cx }, &[r])[0],
+        drain(&mut e, &mut Resident::new(cx), &[r])[0],
         alone,
         "another seed, another receipt"
     );

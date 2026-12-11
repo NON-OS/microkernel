@@ -25,9 +25,9 @@ use alloc::vec::Vec;
 use tide_abi::EndState;
 
 impl Engine {
-    /// Runs one wave of at most `width` sessions (more when wave and
-    /// interactive sessions alone exceed it), the draft proposing first when
-    /// there is one, and returns the tokens it made.
+    /// Runs one wave: every wave session with work and background ones up
+    /// to `width` riders, the draft proposing first when there is one.
+    /// Returns the tokens it made.
     pub fn step(
         &mut self,
         runner: &mut dyn Runner,
@@ -35,10 +35,33 @@ impl Engine {
         width: usize,
     ) -> Result<usize, IoError> {
         let chosen = self.chosen(width);
+        self.ride(runner, draft, &chosen, self.rows_per_wave)
+    }
+
+    /// Runs one step of the interactive sessions alone, between the units
+    /// of a wave or on their own, and returns the tokens it made.
+    pub fn step_interactive(
+        &mut self,
+        runner: &mut dyn Runner,
+        draft: Option<&mut dyn Runner>,
+    ) -> Result<usize, IoError> {
+        let chosen = self.chosen_interactive();
+        self.ride(runner, draft, &chosen, usize::MAX)
+    }
+
+    fn ride(
+        &mut self,
+        runner: &mut dyn Runner,
+        draft: Option<&mut dyn Runner>,
+        chosen: &[usize],
+        budget: usize,
+    ) -> Result<usize, IoError> {
+        let fitted = self.fit(chosen, budget);
+        let whole: Vec<usize> = fitted.iter().filter(|f| f.2).map(|f| f.0).collect();
         if let Some(d) = draft {
-            self.propose(d, &chosen)?;
+            self.propose(d, &whole)?;
         }
-        let plan = self.plan_rows(&chosen);
+        let plan = self.plan_rows(&fitted);
         if plan.rows.is_empty() {
             return Ok(0);
         }
@@ -51,9 +74,14 @@ impl Engine {
         let (n_vocab, n_ctx, wave) = (self.cfg.n_vocab, self.cfg.n_ctx, self.waves);
         let mut rows = logits.chunks_exact(n_vocab);
         let mut made = 0;
-        for (i, n) in plan.riders.iter().copied() {
+        for (i, n, written) in plan.riders.iter().copied() {
             let base = self.base_for(&self.sessions[i].spec);
             let s = &mut self.sessions[i];
+            if written < s.uncached().len() {
+                // Part of a long prompt: written, nothing sampled yet.
+                s.cached += written;
+                continue;
+            }
             let start = s.context.len();
             let proposed = core::mem::take(&mut s.draft.proposed);
             let Some(r) = s.request.as_mut() else { continue };

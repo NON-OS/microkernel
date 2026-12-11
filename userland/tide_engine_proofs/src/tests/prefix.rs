@@ -33,9 +33,13 @@ const PREFIX: [u32; 9] = [11, 12, 13, 14, 15, 16, 17, 18, 19];
 fn a_prefix_is_the_prompt_it_stands_for() {
     let m = open("qwen3");
     let store = Whole { file: &m.file };
-    let mut run = Resident {
-        cx: Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs },
-    };
+    let mut run = Resident::new(Ctx {
+        pool: &Serial,
+        kernels: &SCALAR,
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
     for bits in [KvBits::F16, KvBits::Q8, KvBits::Q4] {
         let mut e = Engine::new(m.cfg, ID);
         let (id, kept) = e.put_prefix(&mut run, &PREFIX, bits).unwrap();
@@ -46,7 +50,11 @@ fn a_prefix_is_the_prompt_it_stands_for() {
             "the same tokens are one prefix"
         );
         let other = if bits == KvBits::F16 { KvBits::Q8 } else { KvBits::F16 };
-        assert_eq!(e.put_prefix(&mut run, &PREFIX, other), Err(errno::EEXIST));
+        let at_other = tide_engine::engine::SessionSpec { prefix: id, kv_bits: other, ..spec(8) };
+        assert_eq!(e.open_session(at_other), Err(errno::EINVAL), "not kept at that width yet");
+        assert_eq!(e.put_prefix(&mut run, &PREFIX, other).unwrap().0, id, "one id at every width");
+        let s = e.open_session(at_other).unwrap();
+        e.close_session(s).unwrap();
         let shared: Vec<u64> = (0..2)
             .map(|_| {
                 e.open_session(tide_engine::engine::SessionSpec {
@@ -79,10 +87,12 @@ fn a_prefix_is_the_prompt_it_stands_for() {
         // the 9 once of prefix, each shared session its own 7, the whole one 16.
         let f = KvFormat::new(bits, m.cfg.kv_dim(), m.cfg.head_dim).unwrap();
         let per_position = m.cfg.n_layer * (f.keys().row_bytes() + f.row_bytes());
+        let g = KvFormat::new(other, m.cfg.kv_dim(), m.cfg.head_dim).unwrap();
+        let other_prefix = 9 * m.cfg.n_layer * (g.keys().row_bytes() + g.row_bytes());
         assert_eq!(
             e.status(0).kv_bytes as usize,
-            (9 + 7 + 7 + 16) * per_position,
-            "{bits:?}: shared positions kept once"
+            (9 + 7 + 7 + 16) * per_position + other_prefix,
+            "{bits:?}: shared positions kept once a width"
         );
         assert_eq!(
             e.open_session(tide_engine::engine::SessionSpec { prefix: [5; 32], ..spec(1) }),

@@ -32,8 +32,9 @@ pub struct Prefix {
 
 impl Engine {
     /// Runs `tokens` through the model into a cache of `bits` and keeps it
-    /// under the id the ABI defines; the same tokens again are the same
-    /// prefix, run once. Returns the id and the bytes its cache holds.
+    /// under the id the ABI defines; the same tokens at the same width are
+    /// the same prefix, run once. Returns the id and the bytes its cache
+    /// holds.
     pub fn put_prefix(
         &mut self,
         runner: &mut dyn Runner,
@@ -41,12 +42,8 @@ impl Engine {
         bits: KvBits,
     ) -> Result<([u8; 32], u64), i32> {
         let id = prefix_id(&self.base.model_sha256, tokens.iter().copied());
-        if let Some(p) = self.prefixes.iter().find(|p| p.id == id) {
-            return if p.cache.format.bits == bits {
-                Ok((id, p.cache.bytes() as u64))
-            } else {
-                Err(errno::EEXIST)
-            };
+        if let Some(p) = self.prefixes.iter().find(|p| p.id == id && p.cache.format.bits == bits) {
+            return Ok((id, p.cache.bytes() as u64));
         }
         if tokens.is_empty()
             || tokens.len() >= self.cfg.n_ctx
@@ -61,5 +58,10 @@ impl Engine {
         let bytes = cache.bytes() as u64;
         self.prefixes.push(Prefix { id, tokens: tokens.to_vec(), cache: Arc::new(cache) });
         Ok((id, bytes))
+    }
+
+    /// The tokens of a prefix kept at any width.
+    pub fn prefix_tokens(&self, id: &[u8; 32]) -> Option<Vec<u32>> {
+        self.prefixes.iter().find(|p| p.id == *id).map(|p| p.tokens.clone())
     }
 }

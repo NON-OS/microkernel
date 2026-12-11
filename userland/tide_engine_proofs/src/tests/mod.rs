@@ -23,6 +23,7 @@ mod forward;
 mod forward_batch;
 mod gguf;
 mod hibernate;
+mod interactive;
 mod kv;
 mod kv_formats;
 mod models;

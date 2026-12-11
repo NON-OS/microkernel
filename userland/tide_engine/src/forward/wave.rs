@@ -45,9 +45,23 @@ pub fn embed(store: &dyn Store, m: &ModelRefs, tokens: &[u32]) -> Vec<f32> {
 /// One pass of every layer over a batch: each row token embedded, then
 /// layer after layer. Returns the rows' final hidden states.
 pub fn forward(cx: Ctx, rows: &[Row], tokens: &[u32], kvs: &mut [KvCache]) -> Vec<f32> {
+    forward_between(cx, rows, tokens, kvs, None)
+}
+
+/// `forward`, calling `between` after each layer.
+pub fn forward_between(
+    cx: Ctx,
+    rows: &[Row],
+    tokens: &[u32],
+    kvs: &mut [KvCache],
+    between: Option<&dyn Fn()>,
+) -> Vec<f32> {
     let mut h = embed(cx.store, cx.refs, tokens);
     for layer in 0..cx.cfg.n_layer {
         apply_layer(cx, layer, rows, &mut h, kvs);
+        if let Some(f) = between {
+            f();
+        }
     }
     h
 }

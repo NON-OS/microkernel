@@ -26,7 +26,6 @@ is `EINVAL`. A frame is at most 1 MiB, the IPC message limit.
 | `ERANGE` | The request would run past the context of the model |
 | `E2BIG` | More tokens than one frame can carry |
 | `EIO` | The drive failed a read the tide needed |
-| `EEXIST` | A prefix already kept at another KV width |
 
 ## Models
 
@@ -53,6 +52,9 @@ engine under memory pressure or by the agent with `hibernate` and
 `put_prefix` processes a token prefix once and keeps its cache; sessions
 opened on that prefix start from it without recomputing or copying it. Its
 id is the SHA-256 of `"tide.prefix.v1"`, the model digest and the tokens.
+`put_prefix` runs the prefix at the 4-bit width, the one agents run at;
+the engine computes it at another width once, when the first session at
+that width opens on it.
 
 `submit` appends tokens to a session and asks for up to `max_new` more; one
 request runs per session at a time. `poll` hands back the tokens generated

@@ -47,9 +47,13 @@ impl Vault for Shelf {
 fn receipt(bits: KvBits, prefixed: bool, sleep_after: Option<usize>) -> Receipt {
     let m = open("qwen3");
     let store = Whole { file: &m.file };
-    let mut run = Resident {
-        cx: Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs },
-    };
+    let mut run = Resident::new(Ctx {
+        pool: &Serial,
+        kernels: &SCALAR,
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
     let mut e = Engine::new(m.cfg, ID);
     let prefix =
         if prefixed { e.put_prefix(&mut run, &[1, 2, 3, 4], bits).unwrap().0 } else { [0; 32] };
@@ -93,9 +97,13 @@ fn sleeping_changes_nothing() {
 fn damage_is_refused_and_idle_sessions_sleep_first() {
     let m = open("qwen3");
     let store = Whole { file: &m.file };
-    let mut run = Resident {
-        cx: Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs },
-    };
+    let mut run = Resident::new(Ctx {
+        pool: &Serial,
+        kernels: &SCALAR,
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
     let mut e = Engine::new(m.cfg, ID);
     let ids: Vec<u64> = (0..3).map(|k| e.open_session(spec(k)).unwrap()).collect();
     for (k, s) in ids.iter().enumerate() {

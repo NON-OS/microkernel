@@ -33,6 +33,9 @@ pub struct Tide<'a> {
     pub cfg: &'a Config,
     pub refs: &'a ModelRefs,
     pub plan: &'a Plan,
+    /// Called after each unit: where an interactive lane runs its own
+    /// tokens, so a chat waits for a unit and never for a whole wave.
+    pub between: Option<&'a dyn Fn()>,
 }
 
 /// Runs one wave over `rows`, the i-th carrying `tokens[i]`, and returns the
@@ -84,6 +87,9 @@ pub fn wave(
             }
         }
         io.give(buf);
+        if let Some(f) = t.between {
+            f();
+        }
     }
     Ok(logits)
 }

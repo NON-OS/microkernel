@@ -103,7 +103,8 @@ fn main() {
         let (cfg, refs, plan, mut io) = Open::open(path).unwrap_or_else(|e| fail(e));
         let mut e =
             Engine::new(cfg, ModelId { sha256: sha, cpu_class: k.class, engine_version: 1 });
-        let tide = Tide { pool: &pool, kernels: k, cfg: &cfg, refs: &refs, plan: &plan };
+        let tide =
+            Tide { pool: &pool, kernels: k, cfg: &cfg, refs: &refs, plan: &plan, between: None };
         run(&mut e, &mut Streamed { tide, io: &mut io }, n, want)
     } else {
         let m = Loaded::open(path).unwrap_or_else(|e| fail(e));
@@ -112,9 +113,13 @@ fn main() {
             Engine::new(m.cfg, ModelId { sha256: sha, cpu_class: k.class, engine_version: 1 });
         run(
             &mut e,
-            &mut Resident {
-                cx: Ctx { pool: &pool, kernels: k, store: &store, cfg: &m.cfg, refs: &m.refs },
-            },
+            &mut Resident::new(Ctx {
+                pool: &pool,
+                kernels: k,
+                store: &store,
+                cfg: &m.cfg,
+                refs: &m.refs,
+            }),
             n,
             want,
         )

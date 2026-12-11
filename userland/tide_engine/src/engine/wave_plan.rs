@@ -25,51 +25,80 @@ pub struct WavePlan {
     pub tokens: Vec<u32>,
     /// The rows whose logits the wave returns, in order.
     pub logits_for: Vec<usize>,
-    /// For each session riding, its index in the engine and how many of the
-    /// logits rows are its: one for a token of its own, one more for each
-    /// token its draft proposed, none when it asks for no token.
-    pub riders: Vec<(usize, usize)>,
+    /// For each session riding: its index in the engine; how many of the
+    /// logits rows are its (one for a token of its own, one more for each
+    /// token its draft proposed, none when it asks for no token or writes
+    /// only part of its prompt); and how many uncached tokens it writes.
+    pub riders: Vec<(usize, usize, usize)>,
 }
 
 impl Engine {
-    /// Every busy wave or interactive session, then busy background
-    /// sessions while fewer than `width` ride, in session order.
+    /// The sessions of one priority with work, in session order.
+    fn busy(&self, priority: Priority) -> impl Iterator<Item = usize> + '_ {
+        self.sessions
+            .iter()
+            .enumerate()
+            .filter(move |(_, s)| s.busy() && s.spec.priority == priority)
+            .map(|(i, _)| i)
+    }
+
+    /// The riders of a wave: every busy wave session, then busy background ones
+    /// while fewer than `width` ride, in session order. Interactive
+    /// sessions ride their own lane (`step_interactive`).
     pub fn chosen(&self, width: usize) -> Vec<usize> {
-        let busy = |background: bool| {
-            self.sessions
-                .iter()
-                .enumerate()
-                .filter(move |(_, s)| {
-                    s.busy() && (s.spec.priority == Priority::Background) == background
-                })
-                .map(|(i, _)| i)
-        };
-        let mut chosen: Vec<usize> = busy(false).collect();
-        chosen.extend(busy(true).take(width.saturating_sub(chosen.len())));
+        let mut chosen: Vec<usize> = self.busy(Priority::Wave).collect();
+        chosen.extend(self.busy(Priority::Background).take(width.saturating_sub(chosen.len())));
         chosen.sort_unstable();
         chosen
     }
 
-    /// The rows of the `chosen` sessions: the tokens of each one not yet cached,
-    /// then any tokens its draft proposed.
-    pub fn plan_rows(&self, chosen: &[usize]) -> WavePlan {
+    /// The riders of the interactive lane: every busy interactive session.
+    pub fn chosen_interactive(&self) -> Vec<usize> {
+        self.busy(Priority::Interactive).collect()
+    }
+
+    /// What each chosen session writes this wave, within the wave row
+    /// budget: its uncached tokens whole (and room for its draft
+    /// proposals) or, for a long prompt, the part that fits; sessions past
+    /// the budget wait for the next wave. Returns (index, rows, whole).
+    pub fn fit(&self, chosen: &[usize], budget: usize) -> Vec<(usize, usize, bool)> {
+        let mut used = 0;
+        let mut out = Vec::new();
+        for &i in chosen {
+            let s = &self.sessions[i];
+            let (room, need) = (budget.saturating_sub(used), s.uncached().len());
+            if room == 0 {
+                break;
+            }
+            let rows = need.min(room);
+            let draft = if rows == need { (s.spec.draft_k as usize).min(room - rows) } else { 0 };
+            used += rows + draft;
+            out.push((i, rows, rows == need));
+        }
+        out
+    }
+
+    /// The rows of the fitted sessions: the uncached tokens each writes,
+    /// then, for those writing all of theirs, any tokens its draft proposed.
+    pub fn plan_rows(&self, fitted: &[(usize, usize, bool)]) -> WavePlan {
         let mut p = WavePlan {
             rows: Vec::new(),
             tokens: Vec::new(),
             logits_for: Vec::new(),
             riders: Vec::new(),
         };
-        for &i in chosen {
+        for &(i, written, whole) in fitted {
             let s = &self.sessions[i];
-            let wants = s.request.as_ref().is_some_and(|r| (r.produced.len() as u32) < r.max_new);
+            let wants =
+                whole && s.request.as_ref().is_some_and(|r| (r.produced.len() as u32) < r.max_new);
             let proposed: &[u32] = if wants { &s.draft.proposed } else { &[] };
-            for (k, t) in s.uncached().iter().chain(proposed).enumerate() {
+            for (k, t) in s.uncached()[..written].iter().chain(proposed).enumerate() {
                 p.rows.push(Row { slot: s.slot, pos: s.cached + k });
                 p.tokens.push(*t);
             }
             let logits = if wants { 1 + proposed.len() } else { 0 };
             p.logits_for.extend(p.rows.len() - logits..p.rows.len());
-            p.riders.push((i, logits));
+            p.riders.push((i, logits, written));
         }
         p
     }

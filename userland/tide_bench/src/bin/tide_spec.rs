@@ -53,10 +53,15 @@ fn main() {
     let (cfg, refs, plan, mut io) = Open::open(Path::new(&args[1])).unwrap_or_else(|e| fail(e));
     let d = Loaded::open(Path::new(&args[2])).unwrap_or_else(|e| fail(e));
     let dstore = Whole { file: &d.file };
-    let mut draft = Resident {
-        cx: Ctx { pool: &pool, kernels: kern, store: &dstore, cfg: &d.cfg, refs: &d.refs },
-    };
-    let tide = Tide { pool: &pool, kernels: kern, cfg: &cfg, refs: &refs, plan: &plan };
+    let mut draft = Resident::new(Ctx {
+        pool: &pool,
+        kernels: kern,
+        store: &dstore,
+        cfg: &d.cfg,
+        refs: &d.refs,
+    });
+    let tide =
+        Tide { pool: &pool, kernels: kern, cfg: &cfg, refs: &refs, plan: &plan, between: None };
     let mut target = Streamed { tide, io: &mut io };
     let mut e =
         Engine::new(cfg, ModelId { sha256: [0; 32], cpu_class: kern.class, engine_version: 1 });

@@ -27,10 +27,10 @@ impl Engine {
         let (cache, context) = if spec.prefix == [0; 32] {
             (KvCache::for_model(&self.cfg, spec.kv_bits).ok_or(errno::EINVAL)?, Vec::new())
         } else {
-            let p = self.prefixes.iter().find(|p| p.id == spec.prefix).ok_or(errno::ENOENT)?;
-            if p.cache.format.bits != spec.kv_bits {
-                return Err(errno::EINVAL);
-            }
+            let mut kept = self.prefixes.iter().filter(|p| p.id == spec.prefix).peekable();
+            kept.peek().ok_or(errno::ENOENT)?;
+            // Kept at another width only: put_prefix at this one first.
+            let p = kept.find(|p| p.cache.format.bits == spec.kv_bits).ok_or(errno::EINVAL)?;
             (KvCache::on(Arc::clone(&p.cache)), p.tokens.clone())
         };
         let draft_cache = self.draft.as_ref().map(|(cfg, _)| KvCache::f16(cfg));

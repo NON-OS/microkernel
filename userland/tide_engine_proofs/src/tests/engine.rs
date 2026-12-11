@@ -53,9 +53,13 @@ pub fn drain(e: &mut Engine, runner: &mut dyn Runner, requests: &[u64]) -> Vec<R
 fn a_session_runs_to_its_length_and_polls_its_tokens() {
     let m = open("qwen3");
     let store = Whole { file: &m.file };
-    let mut run = Resident {
-        cx: Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs },
-    };
+    let mut run = Resident::new(Ctx {
+        pool: &Serial,
+        kernels: &SCALAR,
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
     let mut e = Engine::new(m.cfg, ID);
     let s = e.open_session(spec(5)).unwrap();
     let r = e.submit(s, ask(&[1, 2, 3], 6)).unwrap();
