@@ -45,6 +45,9 @@ pub const OP_DELIVERED: u16 = 12;
 /// The Purchased event a transaction emitted on NoxWorkSettlement: the proof
 /// of a paid install (Purchased). EAGAIN while unmined, ENOENT if none.
 pub const OP_PURCHASED: u16 = 13;
+/// A settled block number and hash, the refBlock a registration names
+/// (Head).
+pub const OP_HEAD: u16 = 14;
 
 /// The largest raw transaction BROADCAST takes.
 pub const MAX_RAW_TX: usize = 128 * 1024;

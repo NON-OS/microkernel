@@ -27,7 +27,10 @@ shared by settle and its callers, the meter first. `no_std`, alloc only.
   - 13 PURCHASED (`Purchased`): the Purchased event of a transaction on
     NoxWorkSettlement, the proof of a paid install, EAGAIN while unmined
     and ENOENT without one. `Purchased::from_log` reads it strictly: an
-    escrow flag other than 0 or 1, or an address with high bits, is none.
+    escrow flag other than 0 or 1, or an address with high bits, is none;
+  - 14 HEAD (`Head`): chain_id u64 to the number and hash of the block
+    HEAD_DEPTH (3) below the host newest, the refBlock a machine
+    registration names.
 - Statuses: the Linux errnos settle answers, EIO for two hosts that disagree
   and ENETDOWN for a route that is down (settle never goes Direct).
 - Every view and the selector of every kind is pinned by a test against its
