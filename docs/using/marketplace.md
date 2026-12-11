@@ -37,7 +37,7 @@ Open `Marketplace` from the dock (the app list of the setup calls it `App store`
 | `d` | Install a Qwen tier with its model downloaded directly. |
 | `r` | Reload the catalogue. |
 
-The card of the selected listing shows its publisher, version, description and each install gate with its own verdict.
+The card of the selected listing shows its publisher, version, description and each install gate as a sentence, green when the gate passes and red when it fails.
 
 ## Use the Terminal
 
@@ -67,16 +67,23 @@ flowchart LR
 
 The catalogue is signed. The market service, `market.index`, loads the catalogue built into the image, then a newer one at `/nonos/marketplace/index.bin` if there is one. It accepts a catalogue only from an operator key in its trusted list, which holds one key in this release. The market holds no Network [capability](../overview/glossary-boot-root-record.md#capability), so it never fetches a catalogue itself.
 
-Each release must then pass six gates:
+Each release must then pass eleven gates. The first six hold for every release, the four after them for what a listing sells, and the last for the bond of the seller. The window gives each gate one row, in the words of the last two columns:
 
-| Gate | Passes when |
-|---|---|
-| `index signature` | The signature of the operator over the catalogue verifies. |
-| `package present` | The release names a package URL, a package hash and a manifest hash. |
-| `publisher signature` | The release publisher signature verifies. |
-| `operator validation` | The operator marked the release validated. |
-| `architecture` | The release runs on `x86_64-nonos` or `x86_64-linux`, and needs kernel ABI 1 at most. |
-| `attestation` | The release carries a proof trailer hash, or it is a `linux.` listing for `x86_64-linux`, whose proof this machine makes after it has checked the bytes. |
+| Gate | Passes when | Passing, the window says | Failing, the window says |
+|---|---|---|---|
+| `index signature` | The signature of the operator over the catalogue verifies. | The marketplace operator signed the catalogue | The catalogue signature did not verify |
+| `package present` | The release names a package URL, a package hash and a manifest hash. | It names a package and its hashes | It names no package to fetch |
+| `publisher signature` | The release publisher signature verifies. | The publisher signed this release | The publisher signature did not verify |
+| `operator validation` | The operator marked the release validated. | The operator validated this release | The operator has not validated this release |
+| `architecture` | The release runs on `x86_64-nonos` or `x86_64-linux`, and needs kernel ABI 1 at most. | It runs on this kind of machine | It is built for another kind of machine |
+| `attestation` | The release carries a proof trailer hash, or it is a `linux.` listing for `x86_64-linux`, whose proof this machine makes after it has checked the bytes. | It carries a proof the system accepts | It carries no proof the system accepts |
+| `commerce` | The listing is free, or the publisher signed the release and publisher and payee both confirm its price and payee. | It is free, or publisher and payee signed it | Publisher and payee have not both signed it |
+| `release attest` | The listing is free, or the payee attested to these release bytes. | It is free, or the payee attested to it | The payee has not attested to this release |
+| `guest policy` | The listing is not a `linux.` one, or its release carries a guest policy naming it, or it is a Qwen tier the image boxes itself. | It needs no guest policy, or has a valid one | Its guest policy is missing or not valid |
+| `price` | The price shown agrees with what the listing sells. | Its shown price matches what it sells | Its shown price contradicts what it sells |
+| `bond` | The listing sells nothing that needs a bond, or the seller holds an active one for it. | It sells nothing that needs a seller bond; The seller holds an active bond | The bond of the seller has not been read yet, until the market reads it; then why it fails |
+
+A bond that fails says why: it is for another payee or publisher key, not active, too small, too small for its escrow price, not bought yet, or its listing on chain differs from the one shown. When the pane is too short for every row, the failing gates come first and a last line counts the rest.
 
 Passing the gates in the window decides nothing on its own. The Marketplace window only queues a request with the kernel install queue. The kernel asks `market.index` for its verdict again, refuses the install when setup turned `Linux and Qwen` off, and hands the release package hash to the installer, `app.linux.install`. Then:
 

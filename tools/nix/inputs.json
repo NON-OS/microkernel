@@ -8827,6 +8827,7 @@
    "userland/capsule_app_store/src/store/asked_label.rs",
    "userland/capsule_app_store/src/store/channel_held.rs",
    "userland/capsule_app_store/src/store/fill_order.rs",
+   "userland/capsule_app_store/src/store/gate_words.rs",
    "userland/capsule_app_store/src/store/listing.rs",
    "userland/capsule_app_store/src/store/market/failure.rs",
    "userland/capsule_app_store/src/store/market/failure_text.rs",

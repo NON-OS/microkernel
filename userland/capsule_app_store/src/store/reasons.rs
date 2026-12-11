@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Why a listing will not install, named (B9, the plan): the first gate of
-//! INSTALL_READY's eleven that failed, as a sentence a person can act on.
-//! The bond's failure is named by its code (v1.4.35); an Unread bond is
+//! INSTALL_READY eleven that failed, as a sentence a person can act on.
+//! The failure of the bond is named by its code (v1.4.35); an Unread bond is
 //! "checking" while the store still asks again (#60), and only then "could
 //! not be read".
 
@@ -44,7 +44,7 @@ const WHY: [&[u8]; 11] = [
     BOND_UNREAD,
 ];
 
-/// The first failed gate's sentence; None when it is ready. `checking`: the
+/// The sentence of the first failed gate; None when it is ready. `checking`: the
 /// store is still asking again while the market reads the bond.
 pub fn reason(r: &Readiness, checking: bool) -> Option<&'static [u8]> {
     if r.install_ready {
@@ -56,14 +56,4 @@ pub fn reason(r: &Readiness, checking: bool) -> Option<&'static [u8]> {
         BOND_GATE => r.bond.sentence().unwrap_or(BOND_FAILED),
         i => WHY.get(i).copied()?,
     })
-}
-
-/// The mark on a gate's row: pass, fail, or for an unread bond "not
-/// checked".
-pub fn mark(gate: usize, pass: bool, bond: BondCode) -> &'static [u8] {
-    match (pass, gate) {
-        (true, _) => b"pass",
-        (false, BOND_GATE) if bond == BondCode::Unread => b"not checked",
-        (false, _) => b"fail",
-    }
 }
