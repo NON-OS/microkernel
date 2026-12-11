@@ -87,6 +87,11 @@ A challenger pays the jury fee and the stake:
 
 ## Gas
 
+The gas of every call a user, operator, juror or challenger sends, each
+measured as its own transaction on the deployed set, is in `gas.md` and
+held there by `tests/test_gas_table.py`. The figures below are the
+those of verifier.
+
 The figures below were measured on the test EVM, with calldata excluded
 unless stated:
 

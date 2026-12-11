@@ -56,7 +56,7 @@ later one. The figures are those of this scenario, not bounds.
 | NoxMachineBond | `claimRewards` | 102,966 | 0 | 124,542 |
 | NoxMachineBond | `requestExit` | 181,525 | 9,600 | 193,501 |
 | NoxMachineBond | `withdrawBond` | 49,638 | 4,800 | 66,414 |
-| NoxClaim | `claim` | 79,804 | 0 | 103,264 |
+| NoxClaim | `claim` | 79,814 | 0 | 103,274 |
 | NoxToken | `transfer` | 29,403 | 0 | 51,035 |
 | NoxToken | `approve` | 24,218 | 0 | 45,850 |
 | NoxToken | `transferFrom` | 17,696 | 4,800 | 34,896 |
