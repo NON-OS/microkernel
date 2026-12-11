@@ -17,7 +17,7 @@
 //! The surface of the probe: mapped, registered and shared for the compositor.
 
 use nonos_libc::{
-    mk_mmap, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
+    slice::service::mmap_fresh, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor, SURFACE_FORMAT_ARGB8888,
 };
 
 const PROT_READ_WRITE: i32 = 0x3;
@@ -28,7 +28,7 @@ const MAP_PRIVATE_ANON: i32 = 0x22;
 pub fn make(width: u32, height: u32, stride: u32) -> Result<(u64, i64), &'static str> {
     let byte_len = (stride as u64).checked_mul(height as u64).ok_or("surface size overflow")?;
     let base =
-        mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+        mmap_fresh(byte_len as usize, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     if (base as isize) <= 0 {
         return Err("backing mmap failed");
     }
