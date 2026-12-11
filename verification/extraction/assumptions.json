@@ -5357,6 +5357,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.leave_ready",
+  "file": "NonosExtraction/LeaveReadyRefinement.lean",
+  "area": "Leave",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.leave_refines",
   "file": "NonosExtraction/CapCoreLeaveRefinement.lean",
   "area": "Cap",
