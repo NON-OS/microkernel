@@ -17,7 +17,7 @@
 /*
  * RISC-V translation must not fail open.
  *
- * The kernel MmuMode and PteFlags are included by path. satp_mode encoded
+ * The kernel's MmuMode and PteFlags are included by path. satp_mode encoded
  * Unknown as 0, Bare, so a switch that re-encoded an unreadable live mode
  * turned translation off; is_leaf ignored V and accepted the reserved W
  * without R encoding. The checks below fail against that code.
@@ -25,8 +25,6 @@
 
 #[path = "../../../../src/arch/riscv64/mmu/attributes/flags.rs"]
 pub mod flags;
-/* TOP_LEVEL is read by mmu/map.rs, not mounted here. */
-#[allow(dead_code)]
 #[path = "../../../../src/arch/riscv64/mmu/mode.rs"]
 pub mod mode;
 mod tests;

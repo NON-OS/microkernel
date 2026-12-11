@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::flags::PteFlags;
-use super::mode::{MmuMode, KERNEL_MMU_MODE};
+use super::mode::{MmuMode, KERNEL_MMU_MODE, TOP_LEVEL};
 
 const NAMED: [MmuMode; 4] = [MmuMode::Bare, MmuMode::Sv39, MmuMode::Sv48, MmuMode::Sv57];
 
@@ -39,4 +39,16 @@ fn leaf_is_valid_with_r_or_x_and_never_write_only() {
         let expected = v && (r || x) && !write_only;
         assert_eq!(PteFlags::from_bits(bits).is_leaf(), expected, "flags {bits:#x}");
     }
+}
+
+#[test]
+fn each_mode_walks_nine_bits_per_level_and_map_starts_at_the_top() {
+    for m in [MmuMode::Sv39, MmuMode::Sv48, MmuMode::Sv57] {
+        assert_eq!(m.va_bits(), 12 + 9 * m.levels(), "{m:?}");
+    }
+    assert_eq!((MmuMode::Bare.levels(), MmuMode::Unknown.levels()), (0, 0));
+    assert_eq!(MmuMode::Unknown.va_bits(), 0);
+    // map.rs and unmap.rs start their walk at TOP_LEVEL: the root of Sv48.
+    assert_eq!(TOP_LEVEL, KERNEL_MMU_MODE.levels() - 1);
+    assert_eq!(TOP_LEVEL, 3);
 }
