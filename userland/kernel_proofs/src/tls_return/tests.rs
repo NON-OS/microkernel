@@ -110,10 +110,13 @@ fn every_other_way_out_installs_its_contexts_base() {
     // Signal entry, sigreturn and exec leave through the one resume, which
     // installs the base of the context before the return to user mode.
     let resume = &GUEST_START[GUEST_START.find("pub unsafe fn resume").expect("resume")..];
-    let install = resume.find("set_user_tls(ctx.fs_base)").expect("installs the base");
+    let install = resume.find("set_user_tls(tls)").expect("installs the base");
     assert!(install < resume.find("restore_user_context_iretq").expect("returns"));
-    assert_eq!(SIGNAL_ENTER.matches("unsafe { resume(ctx) }").count(), 2);
-    assert!(EXEC_ENTER.contains("unsafe { resume(c) }"));
+    // Each caller hands it the base its control block holds.
+    assert_eq!(SIGNAL_ENTER.matches("unsafe { resume(ctx, tls_of(pid)) }").count(), 2);
+    assert!(SIGNAL_ENTER.contains("pcb.get_tls_base()"));
+    assert!(EXEC_ENTER.contains("unsafe { resume(c, tls) }"));
+    assert!(EXEC_ENTER.contains("pcb.get_tls_base()"));
     // A tick stop entering a handler takes the base the control block holds.
     assert!(TICK.contains("p.get_tls_base()"));
     assert!(TICK.contains("set_user_tls(to.fs_base)"));

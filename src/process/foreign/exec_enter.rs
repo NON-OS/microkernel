@@ -20,11 +20,17 @@ use crate::arch::guest::{resume, sane};
 use crate::process::signal::SIGSEGV;
 
 pub(super) fn enter(pid: u32) -> ! {
-    let ctx = crate::process::with_process(pid, |pcb| pcb.saved_user_context.lock().take());
-    match ctx.flatten() {
+    let taken = crate::process::with_process(pid, |pcb| {
+        (pcb.saved_user_context.lock().take(), pcb.get_tls_base())
+    });
+    let Some((ctx, tls)) = taken else {
+        crate::process::terminate_current_with_signal(SIGSEGV)
+    };
+    match ctx {
         // SAFETY: `c` passed `sane`, and this thread is the one running, so
-        // its own address space is the one installed.
-        Some(c) if sane(&c) => unsafe { resume(c) },
+        // its own address space is the one installed. The exec cleared the
+        // thread pointer (`exec_swap::drop_tls`), so `tls` is zero here.
+        Some(c) if sane(&c) => unsafe { resume(c, tls) },
         // Nothing to run.
         _ => crate::process::terminate_current_with_signal(SIGSEGV),
     }

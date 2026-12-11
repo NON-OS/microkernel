@@ -27,12 +27,18 @@ pub(super) fn deliver(pid: u32, ctx: SavedUser) -> ! {
     enter_fpu(pid);
     // SAFETY: `from_words` checked `ctx`, and the running thread
     // address space is installed.
-    unsafe { resume(ctx) }
+    unsafe { resume(ctx, tls_of(pid)) }
 }
 
 /// As `deliver`, leaving the handler.
 pub(super) fn sigreturn(pid: u32, ctx: SavedUser) -> ! {
     leave_fpu(pid);
     // SAFETY: as in `deliver`.
-    unsafe { resume(ctx) }
+    unsafe { resume(ctx, tls_of(pid)) }
+}
+
+/// The thread pointer `pid` control block holds, which `from_words` also
+/// put in the context.
+fn tls_of(pid: u32) -> u64 {
+    crate::process::with_process(pid, |pcb| pcb.get_tls_base()).unwrap_or(0)
 }

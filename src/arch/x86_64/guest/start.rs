@@ -62,7 +62,8 @@ pub fn sane(c: &SavedUser) -> bool {
         && c.rsp != 0
 }
 
-/// Return to user mode on `ctx`, with its thread pointer installed.
+/// Return to user mode on `ctx`, with `tls`, the thread pointer the
+/// thread control block holds, installed.
 ///
 /// The scheduler installs the base of the control block on every switch, and
 /// this path deliberately does not go through the scheduler, so the
@@ -72,8 +73,9 @@ pub fn sane(c: &SavedUser) -> bool {
 ///
 /// `ctx` passed `sane` or came through `from_words`, and the address space
 /// on cr3 is the calling thread.
-pub unsafe fn resume(ctx: SavedUser) -> ! {
-    crate::arch::context::set_user_tls(ctx.fs_base);
+pub unsafe fn resume(mut ctx: SavedUser, tls: u64) -> ! {
+    ctx.fs_base = tls;
+    crate::arch::context::set_user_tls(tls);
     /*
      * SAFETY: `ctx` is a local, so it outlives the five pushes the restore
      * makes below rsp. The contract of the caller gives the user selectors,
