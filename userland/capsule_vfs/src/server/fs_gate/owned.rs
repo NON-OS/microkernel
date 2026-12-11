@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Who reaches an owned tree (store/owned.rs): only the capsule that owns it,
+//! Who reaches an owned tree (store/owned/): only the capsule that owns it,
 //! named by the service name and port its signed manifest declares. Every
 //! other caller is told the path does not exist.
 //!
@@ -22,8 +22,8 @@
 
 pub use crate::store::owned::{holds_owned, tree_of, Tree};
 
-/// Whether `caller` may reach `tree`, given `owner_of`, the registry's pid
-/// and port for a name. Pid 0 is never an owner: the kernel's own client is
+/// Whether `caller` may reach `tree`, given `owner_of`, the registry pid
+/// and port for a name. Pid 0 is never an owner: the client of the kernel is
 /// let through before this is asked, by its exact pid.
 pub fn owns(tree: &Tree, caller: u32, owner_of: impl Fn(&[u8]) -> Option<(u32, u32)>) -> bool {
     caller != 0

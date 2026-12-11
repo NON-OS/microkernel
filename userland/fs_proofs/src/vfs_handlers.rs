@@ -49,6 +49,9 @@ mod guard_more_tests;
 #[path = "vfs_guard_tests.rs"]
 mod guard_tests;
 #[cfg(test)]
+#[path = "vfs_market_tree_tests.rs"]
+mod market_tree_tests;
+#[cfg(test)]
 #[path = "vfs_oracle_tests.rs"]
 mod oracle_tests;
 #[path = "../../capsule_vfs/src/server/fs_gate/owned.rs"]
