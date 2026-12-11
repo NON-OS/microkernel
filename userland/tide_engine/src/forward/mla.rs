@@ -58,7 +58,7 @@ pub fn project(cx: Ctx, layer: usize, rows: &[Row], x: &[f32], kvs: &mut [KvCach
     for (ar, lr) in a.chunks_exact(rank + rot).zip(latent.chunks_exact_mut(rank)) {
         rms_norm(&ar[..rank], &w, c.rms_eps, lr);
     }
-    let kv = matmul(cx, kv_b, &latent);
+    let (kn, vs) = super::mla_expand::expand(cx, kv_b, &latent);
     let turn = Turn::of(c, None);
     let (mut k, mut v) = (vec![0f32; c.n_head * hd], vec![0f32; c.n_head * hv]);
     for (i, row) in rows.iter().enumerate() {
@@ -67,11 +67,11 @@ pub fn project(cx: Ctx, layer: usize, rows: &[Row], x: &[f32], kvs: &mut [KvCach
         }
         let mut pe = a[i * (rank + rot) + rank..(i + 1) * (rank + rot)].to_vec();
         turn.apply(&mut pe, rot, rot, row.pos);
-        let expanded = &kv[i * c.n_head * (nope + hv)..(i + 1) * c.n_head * (nope + hv)];
-        for (h, e) in expanded.chunks_exact(nope + hv).enumerate() {
-            k[h * hd..h * hd + nope].copy_from_slice(&e[..nope]);
+        for h in 0..c.n_head {
+            let at = i * c.n_head + h;
+            k[h * hd..h * hd + nope].copy_from_slice(&kn[at * nope..(at + 1) * nope]);
             k[h * hd + nope..(h + 1) * hd].copy_from_slice(&pe);
-            v[h * hv..(h + 1) * hv].copy_from_slice(&e[nope..]);
+            v[h * hv..(h + 1) * hv].copy_from_slice(&vs[at * hv..(at + 1) * hv]);
         }
         kvs[row.slot].write(layer, row.pos, &k, &v);
     }

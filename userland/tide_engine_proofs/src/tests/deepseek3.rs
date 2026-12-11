@@ -30,7 +30,10 @@ use tide_engine::pool::Serial;
 use tide_engine::tide::{wave, Hooks, Plan, Tide};
 
 pub(crate) fn open() -> Open {
-    let file = model(11);
+    open_file(model(11))
+}
+
+pub(crate) fn open_file(file: Vec<u8>) -> Open {
     let g = Gguf::parse(&file).unwrap();
     let cfg = Config::read(&g).unwrap();
     let refs = ModelRefs::read(&g, &cfg).unwrap();
@@ -87,7 +90,12 @@ fn routing_matches_reference() {
 
 #[test]
 fn batch_steps_and_tide_agree() {
-    let m = open();
+    agree(&open());
+}
+
+/// A batch of the model equals its steps, and a streamed wave gives the
+/// resident bits.
+pub(crate) fn agree(m: &Open) {
     let store = Resident { file: &m.file };
     let cx = Ctx { pool: &Serial, kernels: &SCALAR, store: &store, cfg: &m.cfg, refs: &m.refs };
     let tokens: Vec<u32> = (0..24u32).map(|i| (i * 5 + 1) % 64).collect();

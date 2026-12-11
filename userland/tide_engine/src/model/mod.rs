@@ -23,6 +23,7 @@ mod experts;
 mod experts_read;
 mod layer;
 mod layer_read;
+mod mla_read;
 mod model_refs;
 mod ranges;
 mod refs;
@@ -32,7 +33,7 @@ mod store;
 
 pub use arch::{Arch, Experts, RopeStyle};
 pub use config::{Config, MAX_HEAD_DIM};
-pub use layer::{Attn, Ffn, LayerRefs};
+pub use layer::{Attn, Expand, Ffn, LayerRefs};
 pub use model_refs::ModelRefs;
 pub use ranges::ranges;
 pub use refs::TensorRef;

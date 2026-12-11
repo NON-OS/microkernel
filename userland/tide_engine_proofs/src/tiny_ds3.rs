@@ -16,12 +16,13 @@
 //! The tiny DeepSeek-V3: the tiny DeepSeek-V2 with a low-rank query 32
 //! wide, in f32, experts scored by a sigmoid, a selection bias on each,
 //! two groups of two of which a token keeps one, and the chosen weights
-//! divided by their sum, then doubled.
+//! divided by their sum, then doubled. Its latent expansion is in f32, so
+//! `split` writes the same weights as `attn_k_b` and `attn_v_b`.
 
-use crate::build::{gguf, Meta};
+use crate::build::{gguf, Meta, Tensor};
 use crate::rng::Rng;
 use crate::tiny::{f32s, pieces, t, EMBD, EXPERTS, HEADS, LAYERS};
-use crate::tiny_ds::HEAD_K;
+use crate::tiny_ds::{HEAD_K, HEAD_V, RANK, ROT};
 
 /// The low-rank query width.
 pub const Q_RANK: u64 = 32;
@@ -29,7 +30,16 @@ pub const Q_RANK: u64 = 32;
 /// The selection bias of each expert in the mixture layer.
 pub const BIAS: [f32; 4] = [0.0, 0.3, -0.2, 0.1];
 
-pub fn model(seed: u64) -> Vec<u8> {
+/// Tensors from `blk.` on in layer order, by name within a layer.
+fn order(ts: &mut [Tensor]) {
+    let first = ts.iter().position(|x| x.name.starts_with("blk.")).unwrap_or(ts.len());
+    ts[first..].sort_by(|a, b| {
+        let layer = |n: &str| n.split('.').nth(1).and_then(|l| l.parse::<usize>().ok());
+        layer(&a.name).cmp(&layer(&b.name)).then(a.name.cmp(&b.name))
+    });
+}
+
+fn pieces3(seed: u64) -> (Vec<(&'static str, Meta)>, Vec<Tensor>) {
     let (mut meta, mut ts) = pieces("deepseek2", seed);
     meta.extend([
         ("deepseek2.expert_gating_func", Meta::U32(2)),
@@ -52,10 +62,37 @@ pub fn model(seed: u64) -> Vec<u8> {
     }
     let at = ts.iter().position(|x| x.name.starts_with("blk.1.")).unwrap_or(ts.len());
     ts.insert(at, t("blk.1.exp_probs_b.bias".into(), &[EXPERTS], 0, f32s(&BIAS)));
-    let first = ts.iter().position(|x| x.name.starts_with("blk.")).unwrap_or(ts.len());
-    ts[first..].sort_by(|a, b| {
-        let layer = |n: &str| n.split('.').nth(1).and_then(|l| l.parse::<usize>().ok());
-        layer(&a.name).cmp(&layer(&b.name)).then(a.name.cmp(&b.name))
-    });
+    for x in ts.iter_mut().filter(|x| x.name.ends_with(".attn_kv_b.weight")) {
+        let n = (RANK * HEADS * (HEAD_K - ROT + HEAD_V)) as usize;
+        (x.ty, x.data) = (0, f32s(&r.floats(n, 0.08)));
+    }
+    order(&mut ts);
+    (meta, ts)
+}
+
+pub fn model(seed: u64) -> Vec<u8> {
+    let (meta, ts) = pieces3(seed);
+    gguf(&meta, &ts)
+}
+
+/// The same model with each `attn_kv_b` written as `attn_k_b`, the K rows
+/// of each head transposed, and `attn_v_b`, the V rows of each head.
+pub fn split(seed: u64) -> Vec<u8> {
+    let (meta, mut ts) = pieces3(seed);
+    let (rank, nope, hv) = (RANK as usize, (HEAD_K - ROT) as usize, HEAD_V as usize);
+    let whole: Vec<Tensor> = ts.extract_if(.., |x| x.name.ends_with(".attn_kv_b.weight")).collect();
+    for x in whole {
+        let w: Vec<f32> =
+            x.data.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
+        let (mut k, mut v) = (Vec::new(), Vec::new());
+        for head in w.chunks_exact(rank * (nope + hv)) {
+            k.extend((0..rank).flat_map(|r| (0..nope).map(move |d| head[d * rank + r])));
+            v.extend_from_slice(&head[nope * rank..]);
+        }
+        let name = |n: &str| x.name.replace("attn_kv_b", n);
+        ts.push(t(name("attn_k_b"), &[nope as u64, RANK, HEADS], 0, f32s(&k)));
+        ts.push(t(name("attn_v_b"), &[RANK, hv as u64, HEADS], 0, f32s(&v)));
+    }
+    order(&mut ts);
     gguf(&meta, &ts)
 }
