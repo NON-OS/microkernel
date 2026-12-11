@@ -55,12 +55,18 @@ pub(super) fn stack_used() -> usize {
 
 /// Fill the core table, then start every core but this one and wait up to
 /// 100 ms for each to check in, as m1n1 waits. A core that does not is
-/// left; the roster of the kernel counts what came up.
+/// left; the roster of the kernel counts what came up. A core finds itself by
+/// Aff1:Aff0 alone: the performance cores of the M5 read 0x0101xx in
+/// MPIDR_EL1 where the tree gives 0x1xx, so Aff2 is not the tree die.
 pub(super) fn start_cores(m: &Machine, base: u64) -> (u64, u64) {
     let cpus = m.cpus[..m.cpu_count].iter().flatten();
+    let low = |c: &crate::machine::Cpu| c.mpidr & 0xffff;
+    let twice = |c: &crate::machine::Cpu| cpus.clone().filter(|o| low(o) == low(c)).count() > 1;
     for (i, cpu) in cpus.clone().enumerate().take(CORES) {
+        // Two cores alike in Aff1:Aff0 could take the slot of the other: neither is listed.
+        let entry = if twice(cpu) { u64::MAX } else { low(cpu) };
         // SAFETY: no secondary runs yet; the table is read only by them.
-        unsafe { write_volatile(addr_of_mut!(STAGE1_MPIDRS[i]), cpu.mpidr) };
+        unsafe { write_volatile(addr_of_mut!(STAGE1_MPIDRS[i]), entry) };
     }
     dsb();
     let (mut started, mut up) = (0u64, 0u64);

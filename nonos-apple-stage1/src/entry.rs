@@ -81,14 +81,14 @@ _start:
     bl      stage1_main
     b       stage1_park
 
-    /* A secondary core: find its index by MPIDR in the table the booting
+    /* A secondary core: find its index by MPIDR Aff1:Aff0 in the table the booting
      * core filled, say it is up, then wait on its spin slot until the kernel
      * writes an entry there. A core the table does not hold parks. */
     .global stage1_secondary
 stage1_secondary:
     msr     daifset, #0xf
     mrs     x0, mpidr_el1
-    and     x0, x0, #0xffffff
+    and     x0, x0, #0xffff
     adrp    x1, STAGE1_MPIDRS
     add     x1, x1, :lo12:STAGE1_MPIDRS
     mov     x2, #0
