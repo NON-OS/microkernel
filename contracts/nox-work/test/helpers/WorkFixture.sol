@@ -24,7 +24,7 @@ abstract contract WorkFixture is BondFixture {
     mapping(bytes32 => Rig) internal rigOf;
     Rig[] internal city;
 
-    function deploy() internal override {
+    function deploy() internal virtual override {
         uint64 nonce = vm.getNonce(address(this));
         settlementAddr = vm.computeCreateAddress(address(this), nonce + 1);
         juryAddr = vm.computeCreateAddress(address(this), nonce + 2);

@@ -25,7 +25,7 @@ abstract contract ForkFixture is WorkFixture {
     address internal constant SAFE = 0x3a52ea60F61036Afbbec25F46a64485Ac4477Ccc;
     address internal constant PAIR = 0x07CE5889D2EB681Af3bD61db24Ab2602c502Bd1B;
 
-    function clock() internal override {
+    function clock() internal virtual override {
         vm.createSelectFork(vm.rpcUrl("mainnet"), BLOCK);
     }
 
