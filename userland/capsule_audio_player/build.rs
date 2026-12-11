@@ -4,6 +4,9 @@
 // satisfied by compiler_builtins-mem.
 use std::process::Command;
 
+#[path = "../../build_cross_tools.rs"]
+mod build_cross_tools;
+
 fn target_arch() -> String {
     std::env::var("CARGO_CFG_TARGET_ARCH").expect("CARGO_CFG_TARGET_ARCH")
 }
@@ -24,6 +27,7 @@ fn main() {
     let mut b = cc::Build::new();
     b.compiler("clang");
     b.no_default_flags(true);
+    build_cross_tools::configure_cross_archive(&mut b);
     b.warnings(false);
     // The capsule triple is a JSON target clang has never heard of, so name the
     // bare triple for the same architecture instead. Getting this wrong is not
