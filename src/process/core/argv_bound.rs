@@ -29,7 +29,15 @@ pub const ARGV_BYTES_MAX: usize = 4096;
 
 /// The bytes `MkArgs` would return for `words`.
 pub fn joined_len(words: &[String]) -> usize {
-    words.iter().map(String::len).sum::<usize>() + words.len().saturating_sub(1)
+    // An indexed loop: the iterator adapters are outside the fragment the
+    // extraction translates.
+    let mut total = 0;
+    let mut i = 0;
+    while i < words.len() {
+        total += words[i].len();
+        i += 1;
+    }
+    total + words.len().saturating_sub(1)
 }
 
 /// Whether `words` fit the bound.

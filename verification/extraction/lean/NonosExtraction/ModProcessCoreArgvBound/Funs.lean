@@ -19,32 +19,55 @@ noncomputable section
 
 namespace nonos_m_process_core_argv_bound
 
-/-- Trait implementation: [core::iter::traits::accum::{impl core::iter::traits::accum::Sum<usize> for usize}]
-    Source: '/rustc/library/core/src/iter/traits/accum.rs', lines 50:8-50:23
-    Name pattern: [core::iter::traits::accum::Sum<usize, usize>] -/
-@[reducible, rust_trait_impl "core::iter::traits::accum::Sum<usize, usize>"]
-def Usize.Insts.CoreIterTraitsAccumSumUsize : core.iter.traits.accum.Sum
-  Std.Usize Std.Usize := {
-  sum := fun {I : Type} (iteratorIteratorPUsizeInst :
-    core.iter.traits.iterator.Iterator I Std.Usize) =>
-    Usize.Insts.CoreIterTraitsAccumSumUsize.sum iteratorIteratorPUsizeInst
-}
-
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::ARGV_BYTES_MAX]
     Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 28:0-28:39
     Visibility: public -/
 @[global_simps, irreducible]
 def process.core.argv_bound.ARGV_BYTES_MAX : Std.Usize := 4096#usize
 
+/-- [nonos_m_process_core_argv_bound::process::core::argv_bound::joined_len]: loop body 0:
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 36:4-39:5
+    Visibility: public -/
+@[rust_loop_body]
+def process.core.argv_bound.joined_len_loop.body
+  (words : Slice String) (total : Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
+  := do
+  let i1 := Slice.len words
+  if i < i1
+  then
+    let s ← Slice.index_usize words i
+    let i2 ← alloc.string.String.len s
+    let total1 ← total + i2
+    let i3 ← i + 1#usize
+    ok (cont (total1, i3))
+  else ok (done total)
+
+/-- [nonos_m_process_core_argv_bound::process::core::argv_bound::joined_len]: loop 0:
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 36:4-39:5
+    Visibility: public -/
+@[rust_loop]
+def process.core.argv_bound.joined_len_loop
+  (words : Slice String) (total : Std.Usize) (i : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (total1, i1) => process.core.argv_bound.joined_len_loop.body words
+      total1 i1)
+    (total, i)
+
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::joined_len]:
-    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 31:0-33:1
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 31:0-41:1
     Visibility: public -/
 def process.core.argv_bound.joined_len
   (words : Slice String) : Result Std.Usize := do
-  sorry
+  let total ← process.core.argv_bound.joined_len_loop words 0#usize 0#usize
+  let i := Slice.len words
+  let i1 ← lift (core.num.Usize.saturating_sub i 1#usize)
+  total + i1
 
 /-- [nonos_m_process_core_argv_bound::process::core::argv_bound::fits]:
-    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 36:0-38:1
+    Source: 'src/process/core/../../../../../../../src/process/core/argv_bound.rs', lines 44:0-46:1
     Visibility: public -/
 def process.core.argv_bound.fits (words : Slice String) : Result Bool := do
   let i ← process.core.argv_bound.joined_len words

@@ -84,7 +84,6 @@ ModLogBackendRamBuffer/Funs log.backend.ram_buffer.RamBufferBackend.wipe
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_end
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_sections
 ModMemoryLayoutManagerState/Funs memory.layout.manager.state.kernel_start
-ModProcessCoreArgvBound/Funs process.core.argv_bound.joined_len
 ModProcessCoreInboxName/Funs process.core.inbox_name.InboxName.as_str
 ModSecurityMarketCapsuleClientLinuxPolicyWire/Funs security.market_capsule.client.linux_policy_wire.parse
 ModSecurityTpmTransportTpm2Table/Funs security.tpm.transport.tpm2_table.decode.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeU64.call_mut
