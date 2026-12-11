@@ -39,6 +39,7 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `tools/gen_bytecode.py` | writes the bytecode of the symbolic suite from the pinned compiler; `--check` in CI |
 | `symbolic/` | halmos checks of the compiled bytecode (forge project, no dependencies) |
 | `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
+| `tools/check_reentrancy.py` | fails on an external that reaches an external call without `@nonreentrant` |
 | `tests/harness/` | test-only contracts: the modules initialised, a token, a bond |
 | `tests/spec.py` | the Lean specification as a Python oracle |
 | `tests/vouchers.py` | signs vouchers as the meter does (EIP-712) |
@@ -51,6 +52,7 @@ cd nox/vyper
 pip install --require-hashes -r compiler.lock
 pip install -r tests/requirements.txt
 python3 -I tools/check_no_privilege.py src/*.vy
+python3 -I tools/check_reentrancy.py src/*.vy
 python3 -m pytest -q -p no:cacheprovider tests
 ```
 
@@ -72,7 +74,8 @@ halmos --function check_no_caller --storage-layout generic
 ```
 
 Run with halmos 0.3.3, forge 1.8.6 and solc 0.8.31 on the bytecode in
-`symbolic/src/VyperBytecode.sol`. For every input:
+`symbolic/src/VyperBytecode.sol`. Path counts vary by one or two between
+runs. For every input:
 
 | Check | Result | Lean theorem |
 |---|---|---|
@@ -80,8 +83,8 @@ Run with halmos 0.3.3, forge 1.8.6 and solc 0.8.31 on the bytecode in
 | `check_split_team` | passed, 6 paths, 142 s | `team_bounds` |
 | `check_split_creators` | passed, 7 paths, 208 s | `creators_bounds` |
 | `check_split_work` | unfinished: stopped after 35 minutes of bitwuzla without an answer. The bound follows from the three above by arithmetic | `work_bounds` |
-| `check_cap_bounds` | passed, 4 paths | `capAt_le_ceiling` |
-| `check_cap_monotone` | passed, 20 paths | `capAt_mono` |
+| `check_cap_bounds` | passed, 3 paths | `capAt_le_ceiling` |
+| `check_cap_monotone` | passed, 19 paths | `capAt_mono` |
 | `check_cap_doubles` | passed, 16 paths | `capAt_eq` |
 | `check_no_caller_changes_parameters` | passed, 27 paths: every state-changing function and an unknown selector, from any caller with any arguments | `caller_irrelevant` |
 
@@ -96,7 +99,7 @@ difference; it does not run halmos yet.
 The fuzzers echidna (2.2.7, 2.3.1) and medusa (1.3.1) do not run Vyper
 0.4.3 contracts here: echidna crashes on any immutable and medusa fails to
 compile Vyper. The invariant fuzzing is the stateful titanoboa suite until
-they do.
+they do; each new echidna and medusa release is retried against `src/`.
 
 ## What the tests show
 
@@ -108,4 +111,5 @@ they do.
 | `test_orders.py` | pairing with the bond, signed listings and refused statements, a paid install settled with the exact split, escrow by confirmation and by window, stake freed after delisting | `settle_pays` |
 | `test_channels.py` | cumulative vouchers settled with the fixed split, a replay skipped, forged, overdrawn and high-s signatures refused, top-ups, expiry, the rest refunded on close | `settle_pays` |
 | `test_differential.py` | 200 random sequences of 30 calls run on the Vyper contract and on the Solidity reference: the same calls revert, and held funds, every non-team credit, the creator pool and weights, listings, orders, channels and locked stake agree; vouchers signed for each contract are accepted by both, so their EIP-712 hashing matches. The fee split is not compared: the reference splits 10/20/70 by design, the product 30/20/50 | `split_sum` pins the split |
+| `test_reentrancy_check.py` | the reentrancy check passes `src/` and finds unguarded external calls directly, through an internal function and through a module | |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |
