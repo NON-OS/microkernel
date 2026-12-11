@@ -20,7 +20,7 @@
 //! `DIRECTMAP_BASE + phys`, so a half-built user address space
 //! cannot fault the audit itself.
 
-use crate::memory::layout::DIRECTMAP_BASE;
+use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
 
 const PRESENT: u64 = 1 << 0;
 const WRITABLE: u64 = 1 << 1;
@@ -44,10 +44,25 @@ pub(super) struct Leaf {
     pub offset: u64,
 }
 
+/// Entry `idx` of the page-table page at physical `table` (low bits
+/// masked), or none when the index or the page lies outside what the
+/// directmap can reach.
+fn entry(table: u64, idx: usize) -> Option<u64> {
+    let phys = table & PHYS_MASK;
+    if idx >= 512 || phys.checked_add(4096)? > DIRECTMAP_SIZE {
+        return None;
+    }
+    let p = (DIRECTMAP_BASE + phys) as *const u64;
+    // SAFETY: `phys` is a page-table page reached from the CR3 the kernel
+    // is about to load, so it is RAM, and it lies inside the directmap
+    // window (checked above), mapped for the life of the kernel; `idx` < 512
+    // keeps the aligned u64 load inside that one 4 KiB page. A volatile
+    // read forms no reference to memory the MMU may also be reading.
+    Some(unsafe { core::ptr::read_volatile(p.add(idx)) })
+}
+
 pub(super) fn pml4_present(cr3: u64, idx: usize) -> bool {
-    let pml4 = (DIRECTMAP_BASE + (cr3 & PHYS_MASK)) as *const u64;
-    let entry = unsafe { core::ptr::read_volatile(pml4.add(idx)) };
-    entry & PRESENT != 0
+    entry(cr3, idx).is_some_and(|e| e & PRESENT != 0)
 }
 
 pub(super) fn leaf_satisfies(cr3: u64, va: u64, req: LeafReq) -> bool {
@@ -63,29 +78,25 @@ pub(super) fn leaf_for(cr3: u64, va: u64) -> Option<Leaf> {
     let i2 = ((va >> 21) & 0x1FF) as usize;
     let i1 = ((va >> 12) & 0x1FF) as usize;
 
-    let pml4 = (DIRECTMAP_BASE + (cr3 & PHYS_MASK)) as *const u64;
-    let e4 = unsafe { core::ptr::read_volatile(pml4.add(i4)) };
+    let e4 = entry(cr3, i4)?;
     if e4 & PRESENT == 0 {
         return None;
     }
-    let e3_tbl = (DIRECTMAP_BASE + (e4 & PHYS_MASK)) as *const u64;
-    let e3 = unsafe { core::ptr::read_volatile(e3_tbl.add(i3)) };
+    let e3 = entry(e4, i3)?;
     if e3 & PRESENT == 0 {
         return None;
     }
     if e3 & HUGE != 0 {
         return Some(Leaf { entry: e3, phys_base: e3 & PAGE_1G_MASK, offset: va & 0x3FFF_FFFF });
     }
-    let e2_tbl = (DIRECTMAP_BASE + (e3 & PHYS_MASK)) as *const u64;
-    let e2 = unsafe { core::ptr::read_volatile(e2_tbl.add(i2)) };
+    let e2 = entry(e3, i2)?;
     if e2 & PRESENT == 0 {
         return None;
     }
     if e2 & HUGE != 0 {
         return Some(Leaf { entry: e2, phys_base: e2 & PAGE_2M_MASK, offset: va & 0x1F_FFFF });
     }
-    let e1_tbl = (DIRECTMAP_BASE + (e2 & PHYS_MASK)) as *const u64;
-    let e1 = unsafe { core::ptr::read_volatile(e1_tbl.add(i1)) };
+    let e1 = entry(e2, i1)?;
     if e1 & PRESENT == 0 {
         return None;
     }

@@ -114,7 +114,6 @@ bare 4 src/arch/aarch64/mmu/ttbr.rs
 bare 1 src/arch/aarch64/mmu/unmap.rs
 bare 1 src/arch/aarch64/psci/calls/system.rs
 bare 2 src/arch/aarch64/security/mte/control.rs
-bare 5 src/arch/aarch64/security/mte/init.rs
 bare 1 src/arch/aarch64/security/mte/range.rs
 bare 3 src/arch/aarch64/security/mte/tag.rs
 bare 1 src/arch/aarch64/security/spectre/load.rs
@@ -205,7 +204,6 @@ bare 1 src/arch/x86_64/cpu/frequency_pit.rs
 bare 2 src/arch/x86_64/cpu/msr_core.rs
 bare 1 src/arch/x86_64/cpu/state_init.rs
 bare 3 src/arch/x86_64/cpu/tsc.rs
-bare 5 src/arch/x86_64/diag/user_proof/page_walk.rs
 bare 2 src/arch/x86_64/gdt/ops_init.rs
 bare 4 src/arch/x86_64/gdt/ops_stack.rs
 bare 1 src/arch/x86_64/gdt/percpu_load.rs

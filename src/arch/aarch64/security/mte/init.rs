@@ -31,6 +31,9 @@ pub fn init_mte() {
 
 fn configure_tcr_mte() {
     let tcr = read_tcr() | (1 << 37) | (1 << 38);
+    // SAFETY: EL1 writes its own TCR_EL1; TBI0/TBI1 (bits 37, 38) only make
+    // translation ignore the top address byte, so every address already in
+    // use translates as before. The ISB orders it before later accesses.
     unsafe {
         asm!("msr tcr_el1, {}", "isb", in(reg) tcr);
     }
@@ -38,6 +41,9 @@ fn configure_tcr_mte() {
 
 fn configure_sctlr_mte() {
     let sctlr = read_sctlr() | (1 << 43);
+    // SAFETY: EL1 writes its own SCTLR_EL1; ATA (bit 43) only allows EL1 to
+    // use tag instructions, present with FEAT_MTE2 (checked by init_mte).
+    // Whether a tag mismatch faults is that of TCF, not changed here.
     unsafe {
         asm!("msr sctlr_el1, {}", "isb", in(reg) sctlr);
     }
@@ -45,6 +51,8 @@ fn configure_sctlr_mte() {
 
 fn configure_gcr() {
     let gcr: u64 = 0xFFFF << 1;
+    // SAFETY: GCR_EL1 exists with FEAT_MTE2 (checked by init_mte) and only
+    // picks which tags IRG may generate; it touches no memory.
     unsafe {
         asm!("msr gcr_el1, {}", "isb", in(reg) gcr);
     }
@@ -52,6 +60,7 @@ fn configure_gcr() {
 
 fn read_tcr() -> u64 {
     let tcr: u64;
+    // SAFETY: EL1 reads its own TCR_EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, tcr_el1", out(reg) tcr);
     }
@@ -60,6 +69,7 @@ fn read_tcr() -> u64 {
 
 fn read_sctlr() -> u64 {
     let sctlr: u64;
+    // SAFETY: EL1 reads its own SCTLR_EL1; the read changes no state.
     unsafe {
         asm!("mrs {}, sctlr_el1", out(reg) sctlr);
     }
