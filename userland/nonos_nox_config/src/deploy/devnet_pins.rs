@@ -23,13 +23,13 @@
 //! after deploy_plan deploys it from the devnet inputs of tools/devnet.py at
 //! the blocks and times tools/devnet.py mines it at.
 
-/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 24512 bytes.
+/// NoxMachineBond at 0xcf7ed3acca5a467e9e704c703e8d87f634fb0fc9: 23511 bytes.
 pub(super) const BOND: [u8; 32] =
-    crate::hex::hex32("69ca2833551ad4197c087b44942d174891bb801f2708f68372df60e269ac56a9");
+    crate::hex::hex32("a0ae912488331e3daaf70b910d63e301ab77697b4a304a279f733eb57dc2a7de");
 
-/// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 24527 bytes.
+/// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 23500 bytes.
 pub(super) const SETTLEMENT: [u8; 32] =
-    crate::hex::hex32("63763c4069d1f95a9963b23bae11f04c206c804f08e45ad893960d0d06162fbc");
+    crate::hex::hex32("42649a954c1fcada1ca12b71989e20c96f4fd26d99238ec7ec32a019b0daef26");
 
 /// NoxJury at 0x5fc8d32690cc91d4c39d9d3abcbd16989f875707: 17570 bytes.
 pub(super) const JURY: [u8; 32] =

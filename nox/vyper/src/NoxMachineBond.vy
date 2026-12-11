@@ -106,7 +106,7 @@ def lock(machineId: bytes32, amount: uint256):
          longer counts, or if `amount` exceeds the bond that is neither
          locked nor owed to a jury seat.
     """
-    assert bond_state._locker(msg.sender), "not locker"
+    self._r_not_locker(bond_state._locker(msg.sender))
     assert self._eligible(machineId), "not active"
     assert amount <= bond_state._free_now(machineId), "bond too small"
     bond_state._touch(machineId)
@@ -129,7 +129,7 @@ def unlock(machineId: bytes32, amount: uint256):
     @dev Reverts if the caller is not the settlement or a client,
          if the machine is unknown, or if `amount` exceeds its locked bond.
     """
-    assert bond_state._locker(msg.sender), "not locker"
+    self._r_not_locker(bond_state._locker(msg.sender))
     status: uint8 = bond_state.machines[machineId].status
     assert status != bond_state.UNREGISTERED, "unknown machine"
     if status == bond_state.SLASHED:
@@ -158,7 +158,7 @@ def seat(machineId: bytes32, amount: uint256):
     @dev Reverts if the caller is not the jury, or if the machine may not
          take the seat in this epoch (`drawable`).
     """
-    assert bond_state._is_jury(msg.sender), "not jury"
+    self._r_not_jury(bond_state._is_jury(msg.sender))
     assert bond_state._drawable(machineId, amount), "not drawable"
     bond_state._reserve(machineId, amount)
     held: uint256 = min(amount, bond_state._free_now(machineId))
@@ -182,7 +182,7 @@ def unseat(machineId: bytes32, amount: uint256):
     @param amount The seat lock.
     @dev Reverts if the caller is not the jury.
     """
-    assert bond_state._is_jury(msg.sender), "not jury"
+    self._r_not_jury(bond_state._is_jury(msg.sender))
     status: uint8 = bond_state.machines[machineId].status
     if status == bond_state.SLASHED or status == bond_state.UNREGISTERED:
         return
@@ -399,3 +399,21 @@ def eip712Domain() -> (bytes1, String[10], String[1], uint256, address, bytes32,
             contract, salt and extensions.
     """
     return (0x0f, bond_slash.NAME, bond_slash.VERSION, chain.id, self, empty(bytes32), [])
+
+
+@internal
+@pure
+def _r_not_jury(ok: bool):
+    """
+    @dev Reverts with "not jury" unless ok.
+    """
+    assert ok, "not jury"
+
+
+@internal
+@pure
+def _r_not_locker(ok: bool):
+    """
+    @dev Reverts with "not locker" unless ok.
+    """
+    assert ok, "not locker"

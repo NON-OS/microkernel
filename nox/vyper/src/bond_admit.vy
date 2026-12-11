@@ -134,7 +134,7 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
          not one of the last 256, or if NoxQuoteCheck refuses the quote.
     """
     assert r.operator != empty(address) and r.owner != empty(address), "zero address"
-    assert msg.sender == r.operator, "not operator"
+    self._r_not_operator(msg.sender == r.operator)
     mid: bytes32 = keccak256(abi_encode(MACHINE_TAG, r.ekHash))
     assert bond_state.machines[mid].status == bond_state.UNREGISTERED, "already registered"
     assert self._enrolled(r, enrolProof), "not enrolled"
@@ -182,7 +182,7 @@ def reattest(machineId: bytes32, image: bytes32, anchorId: bytes32, refBlock: ui
          refuses the quote.
     """
     m: bond_state.Machine = bond_state._machine(machineId)
-    assert msg.sender == m.operator, "not operator"
+    self._r_not_operator(msg.sender == m.operator)
     assert m.status == bond_state.ACTIVE, "not active"
     release: bytes32 = self._quote(machineId, m.akX, m.akY, m.operator, image, anchorId, refBlock,
                                    posture, quote, sigR, sigS)
@@ -194,3 +194,12 @@ def reattest(machineId: bytes32, image: bytes32, anchorId: bytes32, refBlock: ui
     bond_state._sync(machineId)
     log Reattested(machineId=machineId, attestation=n, release=release)
     self._posture(machineId, n, posture)
+
+
+@internal
+@pure
+def _r_not_operator(ok: bool):
+    """
+    @dev Reverts with "not operator" unless ok.
+    """
+    assert ok, "not operator"

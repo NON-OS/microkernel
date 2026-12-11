@@ -112,7 +112,7 @@ def topUp(cid: bytes32, amount: uint256):
          zero, held funds would exceed the cap, or the token pull fails.
     """
     c: Channel = self._channel(cid)
-    assert not c.closed and block.timestamp < convert(c.expiry, uint256), "wrong state"
+    self._r_wrong_state(not c.closed and block.timestamp < convert(c.expiry, uint256))
     self.channels[cid].deposited = c.deposited + amount
     settle_ledger._hold(amount)
     nox_flow.pull(msg.sender, amount)
@@ -134,13 +134,13 @@ def settle(vs: DynArray[channel_vouchers.Voucher, MAX_BATCH], sigs: DynArray[Byt
          not those of the channel, cumulative above the deposit, unit not the
          those of listing, or a signature not from the payer.
     """
-    assert len(vs) == len(sigs), "bad voucher"
+    self._r_bad_voucher(len(vs) == len(sigs))
     for i: uint256 in range(MAX_BATCH):
         if i == len(vs):
             break
         v: channel_vouchers.Voucher = vs[i]
         c: Channel = self.channels[v.channelId]
-        assert self._valid(c, v, sigs[i]), "bad voucher"
+        self._r_bad_voucher(self._valid(c, v, sigs[i]))
         if v.cumulative <= c.settled:
             continue
         paid: uint256 = v.cumulative - c.settled
@@ -160,7 +160,7 @@ def close(cid: bytes32):
          expiry has not passed.
     """
     c: Channel = self._channel(cid)
-    assert not c.closed, "wrong state"
+    self._r_wrong_state(not c.closed)
     assert block.timestamp >= convert(c.expiry, uint256) + GRACE, "too early"
     self.channels[cid].closed = True
     rest: uint256 = c.deposited - c.settled
@@ -192,3 +192,21 @@ def _channel(cid: bytes32) -> Channel:
     c: Channel = self.channels[cid]
     assert c.payer != empty(address), "unknown channel"
     return c
+
+
+@internal
+@pure
+def _r_bad_voucher(ok: bool):
+    """
+    @dev Reverts with "bad voucher" unless ok.
+    """
+    assert ok, "bad voucher"
+
+
+@internal
+@pure
+def _r_wrong_state(ok: bool):
+    """
+    @dev Reverts with "wrong state" unless ok.
+    """
+    assert ok, "wrong state"

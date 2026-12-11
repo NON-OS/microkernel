@@ -93,8 +93,8 @@ exports: (
 @deploy
 def __init__(token: IERC20, bond_: INoxMachineBond, jury_: INoxJuryOpen, team: address,
              cap_start: uint256, cap_ceiling: uint256, jury_fee: uint256):
-    assert staticcall bond_.settlement() == self, "not paired"
-    assert staticcall bond_.jury() == jury_.address, "not paired"
+    self._r_not_paired(staticcall bond_.settlement() == self)
+    self._r_not_paired(staticcall bond_.jury() == jury_.address)
     nox_flow.__init__(token)
     settle_ledger.__init__(team, cap_start, cap_ceiling)
     settle_listings.__init__(bond_)
@@ -124,3 +124,12 @@ def eip712Domain() -> (bytes1, String[16], String[1], uint256, address, bytes32,
             contract, salt and extensions.
     """
     return (0x0f, eip712_sig.NAME, eip712_sig.VERSION, chain.id, self, empty(bytes32), [])
+
+
+@internal
+@pure
+def _r_not_paired(ok: bool):
+    """
+    @dev Reverts with "not paired" unless ok.
+    """
+    assert ok, "not paired"
