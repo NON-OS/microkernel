@@ -25,9 +25,15 @@ pub struct SpacingScale {
     pub xl: u16,
 }
 
+impl SpacingScale {
+    /// The first five steps of the scale by name.
+    pub const STEPS: SpacingScale =
+        SpacingScale { xs: SPACE[0], sm: SPACE[1], md: SPACE[2], lg: SPACE[3], xl: SPACE[4] };
+}
+
 impl Default for SpacingScale {
     fn default() -> Self {
-        Self { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 }
+        Self::STEPS
     }
 }
 

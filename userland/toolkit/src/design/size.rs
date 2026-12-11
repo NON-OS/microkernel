@@ -18,8 +18,9 @@
 
 use super::spacing::SpacingScale;
 
-/// The spacing every widget uses.
-pub const SPACE: SpacingScale = SpacingScale { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };
+/// The spacing every widget uses: the first five steps of the one scale,
+/// `spacing::SPACE`, so no spacing number is written twice.
+pub const SPACE: SpacingScale = SpacingScale::STEPS;
 /// Corner radius of buttons and fields.
 pub const CONTROL_RADIUS: u32 = 8;
 /// Corner radius of cards. The window frame uses 12 as well.
