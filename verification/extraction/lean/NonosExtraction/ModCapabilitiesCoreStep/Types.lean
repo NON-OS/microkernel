@@ -152,6 +152,12 @@ structure capabilities.core.ipc.types.Ipc where
   inbox : alloc.vec.Vec (Option capabilities.core.ipc.types.Delivered)
   reply_to : alloc.vec.Vec (Option Std.U32)
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::Notes]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/notify.rs', lines 35:0-37:1
+    Visibility: public -/
+structure capabilities.core.ipc.notify.Notes where
+  word : alloc.vec.Vec Std.U64
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Sent]
     Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 168:0-171:1
     Visibility: public -/

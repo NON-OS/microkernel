@@ -1480,6 +1480,76 @@ def capabilities.core.ipc.meet.push
   let v2 := index_mut_back2 { q with tail := (some p) }
   ok { ipc with next := v, queues := v2 }
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::RIGHT_SIGNAL]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/notify.rs', lines 31:0-31:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.notify.RIGHT_SIGNAL : Result Std.U16 :=
+  1#u16 <<< 0#i32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::RIGHT_WAIT]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/notify.rs', lines 32:0-32:35
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.notify.RIGHT_WAIT : Result Std.U16 := 1#u16 <<< 1#i32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::notification]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/notify.rs', lines 47:0-66:1 -/
+def capabilities.core.ipc.notify.notification
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc)
+  (notes : capabilities.core.ipc.notify.Notes) (caller : Std.U32) (h : Std.U32)
+  (right : Std.U16) :
+  Result (core.result.Result capabilities.core.types.Cap
+    capabilities.core.ipc.types.IpcError)
+  := do
+  let s ← capabilities.core.ipc.types.Ipc.space_of ipc caller
+  let b ← capabilities.core.slot.live tables s
+  if b
+  then
+    let b1 ← capabilities.core.ipc.types.Ipc.running ipc caller
+    if b1
+    then
+      let b2 ← capabilities.core.slot.handle_ok tables s h
+      if b2
+      then
+        let o ← capabilities.core.slot.get tables { pid := s, handle := h }
+        let r ←
+          core.option.Option.ok_or o capabilities.core.ipc.types.IpcError.Empty
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue val =>
+          if val.kind != capabilities.core.types.KIND_NOTIFICATION
+          then
+            ok (core.result.Result.Err
+              capabilities.core.ipc.types.IpcError.NotNotification)
+          else
+            let i ← capabilities.core.ipc.types.ix val.object
+            let i1 := alloc.vec.Vec.len notes.word
+            if i >= i1
+            then
+              ok (core.result.Result.Err
+                capabilities.core.ipc.types.IpcError.NotNotification)
+            else
+              let i2 ← lift (val.rights &&& right)
+              if i2 = 0#u16
+              then
+                ok (core.result.Result.Err
+                  capabilities.core.ipc.types.IpcError.NoRight)
+              else ok (core.result.Result.Ok val)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+            capabilities.core.types.Cap (core.convert.FromSame
+            capabilities.core.ipc.types.IpcError) residual
+      else
+        ok (core.result.Result.Err
+          capabilities.core.ipc.types.IpcError.BadHandle)
+    else
+      ok (core.result.Result.Err
+        capabilities.core.ipc.types.IpcError.NotRunning)
+  else
+    ok (core.result.Result.Err capabilities.core.ipc.types.IpcError.NoCaller)
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::rule::tick]:
     Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/rule.rs', lines 24:0-26:1 -/
 def capabilities.core.ipc.rule.tick
@@ -1489,6 +1559,91 @@ def capabilities.core.ipc.rule.tick
   let o ← lift (U64.checked_add clock 1#u64)
   core.option.Option.ok_or o
     capabilities.core.ipc.types.IpcError.ClockExhausted
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::signal]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/notify.rs', lines 71:0-77:1
+    Visibility: public -/
+def capabilities.core.ipc.notify.signal
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc)
+  (notes : capabilities.core.ipc.notify.Notes) (clock : Std.U64)
+  (caller : Std.U32) (h : Std.U32) (bits : Std.U64) :
+  Result ((core.result.Result Unit capabilities.core.ipc.types.IpcError) ×
+    capabilities.core.ipc.notify.Notes × Std.U64)
+  := do
+  let i ← capabilities.core.ipc.notify.RIGHT_SIGNAL
+  let r ←
+    capabilities.core.ipc.notify.notification tables ipc notes caller h i
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let r1 ← capabilities.core.ipc.rule.tick clock
+    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let i1 ← lift (bits ||| val.badge)
+      let i2 ← capabilities.core.ipc.types.ix val.object
+      let (i3, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U64)
+          notes.word i2
+      let i4 ← lift (i3 ||| i1)
+      let v := index_mut_back i4
+      ok (core.result.Result.Ok (), { word := v }, val1)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r2 ←
+        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+          Unit (core.convert.FromSame capabilities.core.ipc.types.IpcError)
+          residual
+      ok (r2, notes, clock)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Unit (core.convert.FromSame capabilities.core.ipc.types.IpcError)
+        residual
+    ok (r1, notes, clock)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::notify::wait]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/notify.rs', lines 81:0-88:1
+    Visibility: public -/
+def capabilities.core.ipc.notify.wait
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc)
+  (notes : capabilities.core.ipc.notify.Notes) (clock : Std.U64)
+  (caller : Std.U32) (h : Std.U32) :
+  Result ((core.result.Result Std.U64 capabilities.core.ipc.types.IpcError) ×
+    capabilities.core.ipc.notify.Notes × Std.U64)
+  := do
+  let i ← capabilities.core.ipc.notify.RIGHT_WAIT
+  let r ←
+    capabilities.core.ipc.notify.notification tables ipc notes caller h i
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let r1 ← capabilities.core.ipc.rule.tick clock
+    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let i1 ← capabilities.core.ipc.types.ix val.object
+      let got ←
+        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Std.U64)
+          notes.word i1
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U64)
+          notes.word i1
+      let v := index_mut_back 0#u64
+      ok (core.result.Result.Ok got, { word := v }, val1)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r2 ←
+        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+          Std.U64 (core.convert.FromSame capabilities.core.ipc.types.IpcError)
+          residual
+      ok (r2, notes, clock)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Std.U64 (core.convert.FromSame capabilities.core.ipc.types.IpcError)
+        residual
+    ok (r1, notes, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::reply::reply]:
     Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/reply.rs', lines 26:0-40:1
