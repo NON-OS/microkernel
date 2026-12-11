@@ -54,6 +54,7 @@ import Formal.Nox.Token
 import Formal.Nox.EscrowRun
 import Formal.Nox.BountyRun
 import Formal.Nox.OrdersRun
+import Formal.Nox.Forwarder
 import Formal.Stark.Transcript
 import Formal.Stark.Soundness
 import Formal.Stark.IndexBias

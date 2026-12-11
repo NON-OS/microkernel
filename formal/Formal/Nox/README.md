@@ -84,3 +84,9 @@ that hold, settle, refund, pay a pool share and withdraw.
   jury fee; a verdict that refunds credits the buyer the whole price, with
   the jury fee too when the jury failed; a paid or refunded order never
   changes again, so a paid order has no refund.
+- `fwd_own`, `fundFrom_exact`, `fwd_inv`, `fwd_solv` (`Forwarder.lean`):
+  the proposed `NoxDepositForwarder`, one deposit address per order. No
+  call moves the deposit balance of an order but its own; `fundFrom` takes
+  exactly the amount it funds, as `fund` does from the buyer; and every
+  call keeps the escrow invariant and solvency, so the escrow results
+  hold with the forwarder.
