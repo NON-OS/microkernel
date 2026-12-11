@@ -36,6 +36,6 @@ pub fn panel(q: &ControlQueue, offered: bool) -> Panel {
         (Ok(_), 0) => b"[GPU-EDID] EDID read, no mode that fits",
         (Ok(_), _) => b"[GPU-EDID] EDID read: its modes offered",
     };
-    debug_line(&line);
+    debug_line(line);
     p
 }
