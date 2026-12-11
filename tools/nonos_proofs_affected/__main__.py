@@ -68,6 +68,11 @@ def run(root, crates):
     env.setdefault("CARGO_INCREMENTAL", "0")
     env.setdefault("CARGO_PROFILE_DEV_DEBUG", "0")
     env.setdefault("CARGO_PROFILE_TEST_DEBUG", "0")
+    # opt-level 1 keeps overflow checks and debug assertions, which the proofs
+    # rely on, and runs the exhaustive loops tens of times faster: apps_proofs
+    # took over 15 minutes for one test at 0 and 46 s for every test at 1.
+    env.setdefault("CARGO_PROFILE_DEV_OPT_LEVEL", "1")
+    env.setdefault("CARGO_PROFILE_TEST_OPT_LEVEL", "1")
     failed, start, tpm = [], time.monotonic(), needs_tpm(root)
     for crate in crates:
         t = time.monotonic()
