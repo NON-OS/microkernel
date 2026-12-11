@@ -41,6 +41,10 @@ pub mod screen;
 pub mod send;
 #[cfg(test)]
 pub mod settle;
+/* The pool address check the copy rule names by its capsule path. */
+pub mod shield {
+    pub use crate::shield::pool_reply;
+}
 pub mod state;
 pub mod swap;
 pub mod vault;

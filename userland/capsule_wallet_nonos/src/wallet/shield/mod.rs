@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 /*
- * The wallet's side of Shield. The shield wallet itself, the phones' own
+ * The wallet side of Shield. The shield wallet itself, the phones' own
  * shield-core with its prover, runs as the nonos.shield service; this is
  * the client that opens it for this account, asks it for reviews and
  * proofs, and follows what it reports.
@@ -59,6 +59,8 @@ mod landed_ask;
 pub mod landed_held;
 pub mod landed_poll;
 pub mod open;
+pub mod pool_address;
+pub mod pool_reply;
 pub mod probe;
 mod probe_lookup;
 pub mod reply;

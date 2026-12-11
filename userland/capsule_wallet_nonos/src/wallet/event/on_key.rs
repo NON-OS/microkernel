@@ -77,6 +77,9 @@ pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
     if code == KEY_ESC {
         return super::escape::escape(state);
     }
+    if let Some(out) = super::receive_key::key(state, code) {
+        return out;
+    }
     if code == u32::from(b'r') || code == u32::from(b'R') {
         return super::probe::probe_tick::probe_kick(state);
     }
