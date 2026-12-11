@@ -19,7 +19,7 @@ nonce, it:
   hash and PCR digest), so anyone can recompute it;
 - predicts every address from the nonces of the deployer and builds each
   the arguments of the constructor, the pairings included;
-- sends the twelve transactions in a local EVM from the same deployer and
+- sends the thirteen transactions in a local EVM from the same deployer and
   nonces, the pairing check of every constructor included, and runs the
   self-check on the result.
 

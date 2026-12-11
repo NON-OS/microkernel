@@ -5,7 +5,7 @@
 only when NOX_FORK_RPC names an RPC endpoint (read-only: every transaction
 here is executed in the local EVM over the fork, none is sent).
 
-The twelve contracts are deployed exactly as tools/deploy_plan.py plans them,
+The thirteen contracts are deployed exactly as tools/deploy_plan.py plans them,
 on the live $NOX token, and the plan self-check passes on the fork. The
 buyer and the operator of the machine are paid real $NOX from a holder (the
 listed the balance of the pair; nothing is minted). $NOX has run its final
@@ -142,8 +142,8 @@ def deployed(final):
         with boa.env.prank(p["deployer"]):
             addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
         assert str(addr) == tx["address"]
-    # 40 checks: review T1 removed the bond and bounty treasury checks.
-    assert len(deploy_plan.self_check(p)) == 40
+    # 45 checks, the count tests/test_deploy_plan.py holds.
+    assert len(deploy_plan.self_check(p)) == 45
     at = {tx["contract"]: tx["address"] for tx in p["transactions"]}
     assert nox.balanceOf(buyer) == 1000 * 10**18
 

@@ -5,7 +5,7 @@
 """The deployment of the NOX set rehearsed on a fork of Ethereum mainnet
 held inside this process (titanoboa): state is read from the node, nothing
 is sent to it. deploy_plan.plan() runs the final checks of $NOX against the
-live token, the twelve creations are made in nonce order from the
+live token, the thirteen creations are made in nonce order from the
 deployer, every contract must land at its planned address, and
 deploy_plan.self_check() must pass on the result.
 

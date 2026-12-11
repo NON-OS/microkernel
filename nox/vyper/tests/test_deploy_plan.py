@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""tools/deploy_plan.py, on the local EVM only: the twelve transactions of the plan, sent from the deployer at the planned nonces, deploy the set
+"""tools/deploy_plan.py, on the local EVM only: the thirteen transactions of the plan, sent from the deployer at the planned nonces, deploy the set
 on an existing token (here the test ERC-20, on mainnet $NOX) at the planned addresses with the pairing check of every constructor passing,
 and the self-check confirms the code, the pairings and the parameters: the
 proof bounty named by the bond and the jury it pairs with, and the chunk

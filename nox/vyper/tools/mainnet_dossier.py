@@ -4,7 +4,7 @@
 # Copyright (C) 2026 NONOS Contributors
 """The deployment dossier of the NOX set for a configuration, worked out in
 a local titanoboa EVM only: nothing is sent to any network. For each of the
-twelve transactions deploy_plan.plan() builds, in nonce order, it gives the
+thirteen transactions deploy_plan.plan() builds, in nonce order, it gives the
 predicted address, the keccak-256 of the initcode the deployer signs, the
 keccak-256 of the compiled runtime, and the pin the OS carries for the
 address (nonos_nox_config): the keccak-256 of the full deployed runtime,
