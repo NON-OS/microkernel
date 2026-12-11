@@ -6293,6 +6293,7 @@
    "userland/capsule_gui_demo/src",
    "userland/capsule_gui_proof/src",
    "userland/capsule_hello/src",
+   "userland/capsule_hwreport/src",
    "userland/capsule_image_codec/src",
    "userland/capsule_image_viewer/src",
    "userland/capsule_input_probe/src",
@@ -7575,6 +7576,7 @@
    "src/hardware/boot_census/rule.rs",
    "src/hardware/boot_census/when.rs",
    "userland/capsule_about/src/about/data/census.rs",
+   "userland/capsule_hwreport/src/pure",
    "userland/hwreport_proofs",
    "userland/hwreport_seal",
    "userland/nonos_hwreport"

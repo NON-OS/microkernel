@@ -1,0 +1,94 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+#![no_std]
+#![no_main]
+
+//! hwreport: the hardware report of the machine, and with `--seal` its receipt,
+//! the report and the quote of the TPM over it (docs/hardware/hwreport.md). It
+//! writes to its launcher and sends nothing anywhere: a receipt leaves the
+//! machine only once the person says yes on the trusted console path,
+//! which is not built yet.
+
+extern crate alloc;
+
+mod failed;
+mod gather;
+mod out;
+mod pure;
+mod read;
+mod seal;
+
+use alloc::vec;
+
+use nonos_libc::procstat_header as ph;
+use nonos_libc::{heap_init_sized, mk_args, mk_exit, mk_tty_query, ARGV_BYTES_MAX};
+
+use failed::Failed;
+use pure::args::{ask, Ask};
+use pure::boot;
+
+const _: () = assert!(
+    boot::HARDENED == ph::BOOT_PROFILE_HARDENED
+        && boot::SAFE == ph::BOOT_PROFILE_SAFE
+        && boot::AIR_GAPPED == ph::BOOT_PROFILE_AIR_GAPPED
+        && boot::RECOVERY == ph::BOOT_PROFILE_RECOVERY
+        && boot::DMA_UNCONFINED == ph::BOOT_DMA_UNCONFINED
+);
+const _: () = assert!(
+    pure::pci::BUS_KIND_PCI == nonos_libc::BUS_KIND_PCI
+        && pure::pci::FLAG_CLAIMED == nonos_libc::DEVICE_FLAG_CLAIMED
+        && pure::pci::FLAG_EXTERNAL == nonos_libc::DEVICE_FLAG_EXTERNAL
+);
+
+/// The bandwidth buffer and everything else the run holds.
+const HEAP: usize = read::bench::BYTES + (16 << 20);
+
+fn run() -> Result<(), Failed> {
+    let mut argv = vec![0u8; ARGV_BYTES_MAX];
+    let rc = mk_args(argv.as_mut_ptr(), argv.len());
+    let n = usize::try_from(rc).map_err(|_| Failed::Argv(rc))?;
+    let wanted = ask(argv.get(..n).unwrap_or(&[])).map_err(Failed::Args)?;
+    if wanted == Ask::Seal && mk_tty_query(1).is_some() {
+        return Err(Failed::SealToTerminal);
+    }
+    let mut buf = vec![0u8; read::bench::BYTES];
+    let report = gather::report(&mut buf)?;
+    drop(buf);
+    let bytes = match wanted {
+        Ask::Report => report,
+        Ask::Seal => seal::receipt(&report)?,
+    };
+    out::all(&bytes).map_err(Failed::Output)
+}
+
+/// # Safety
+/// The entry point: the loader calls it once, on a fresh stack; never
+/// called from Rust.
+#[no_mangle]
+pub unsafe extern "C" fn _start() -> ! {
+    if heap_init_sized(HEAP).is_err() {
+        // Nothing can be said without a heap; the code names it.
+        mk_exit(Failed::Heap.code());
+    }
+    match run() {
+        Ok(()) => mk_exit(0),
+        Err(f) => {
+            let _ = out::all(f.message().as_bytes());
+            mk_exit(f.code())
+        }
+    }
+}

@@ -19,6 +19,10 @@
 #[cfg(test)]
 mod acpi_tests;
 #[cfg(test)]
+mod capsule_tests;
+#[cfg(test)]
+mod capsule_text_tests;
+#[cfg(test)]
 mod census_tests;
 #[cfg(test)]
 mod cpu_bench_tests;
@@ -42,3 +46,8 @@ mod seal_tests;
 mod sweep_gen;
 #[cfg(test)]
 mod sweep_tests;
+
+/// the pure decisions of capsule_hwreport, mounted from its source as built.
+#[cfg(test)]
+#[path = "../../capsule_hwreport/src/pure/mod.rs"]
+mod pure;

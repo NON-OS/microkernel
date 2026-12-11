@@ -1,0 +1,35 @@
+# NONOS userland: capsule_hwreport
+#
+# hwreport: the hardware report of the machine, and with --seal the receipt its
+# TPM quoted (docs/hardware/hwreport.md). A tool the Terminal runs; it
+# writes to its launcher and sends nothing.
+
+[package]
+name = "nonos_capsule_hwreport"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "NONOS hardware report tool capsule"
+build = "build.rs"
+
+[[bin]]
+name = "hwreport"
+path = "src/main.rs"
+
+[dependencies]
+nonos_libc = { package = "nonos_userland_libc", path = "../libc" }
+nonos_hwreport = { path = "../nonos_hwreport" }
+hwreport_seal = { path = "../hwreport_seal" }
+
+[profile.release]
+panic = "abort"
+opt-level = 2
+lto = false
+debug = false
+strip = true
+
+[profile.dev]
+panic = "abort"
+opt-level = 0
+debug = true
