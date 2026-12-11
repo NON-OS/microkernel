@@ -34,3 +34,12 @@ pub extern "C" fn mk_time_rtc(out: *mut RtcTime) -> i64 {
     // the mappings of the process: a wrong one fails or reaches only this process.
     unsafe { call_raw(N_MK_TIME_RTC, [out as u64, 0, 0, 0, 0, 0]) }
 }
+
+// SAFETY: RtcTime is repr(C) of a u16 and u8 fields; every bit pattern of
+// its 8 bytes is a value, which is all `Plain` asks.
+unsafe impl crate::slice::out::Plain for RtcTime {}
+
+/// The wall clock as the RTC has it, by value.
+pub fn time_rtc() -> Result<RtcTime, i64> {
+    crate::slice::out::out_value(N_MK_TIME_RTC, [0; 6], 0)
+}

@@ -111,3 +111,12 @@ pub fn mk_log_tail(out: &mut [u8]) -> i64 {
     // references, live and as long as the length beside it for the call.
     unsafe { call_raw(N_MK_LOG_TAIL, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }
+
+// SAFETY: AttestStatus is repr(C) of u8 fields and byte arrays only, so any
+// bytes the kernel writes over it are a value, which is all `Plain` asks.
+unsafe impl crate::slice::out::Plain for AttestStatus {}
+
+/// The attestation status of the boot, by value.
+pub fn attest_status() -> Result<AttestStatus, i64> {
+    crate::slice::out::out_value(N_MK_ATTEST_STATUS, [0; 6], 0)
+}

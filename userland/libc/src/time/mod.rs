@@ -22,6 +22,6 @@ mod uptime;
 mod wall;
 
 pub use deadline::Deadline;
-pub use rtc::{mk_time_rtc, RtcTime};
+pub use rtc::{mk_time_rtc, time_rtc, RtcTime};
 pub use uptime::mk_uptime_ms;
 pub use wall::{mk_time_adjust, mk_time_millis};

@@ -49,6 +49,8 @@ mod registry_set_tests;
 mod attest_release_set;
 #[path = "libc_crypto_slice/mod.rs"]
 mod libc_crypto_slice;
+#[path = "libc_slice/mod.rs"]
+mod libc_slice;
 #[path = "service_policy_tests.rs"]
 mod service_policy_tests;
 #[path = "supervisor_tests.rs"]

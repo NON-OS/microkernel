@@ -19,6 +19,8 @@
 //! for field (src/syscall/microkernel/procstat_header.rs and
 //! procstat_entry.rs); fields are appended, never inserted.
 
+use core::mem::size_of;
+
 use crate::syscall::{call_raw, N_MK_PROC_STAT};
 
 /// Inline process name length; must match the PROC_NAME_LEN of the kernel.
@@ -72,3 +74,8 @@ pub extern "C" fn mk_proc_stat(buf: *mut u8, max_entries: u32) -> i64 {
     // the mappings of the process: a wrong one fails or reaches only this process.
     unsafe { call_raw(N_MK_PROC_STAT, [buf as u64, max_entries as u64, 0, 0, 0, 0]) }
 }
+
+const _: () = assert!(size_of::<ProcStatEntry>() == crate::slice::bytes::PROC_STAT_ENTRY_LEN);
+const _: () = assert!(
+    size_of::<crate::ProcStatHeader>() == crate::slice::bytes::PROC_STAT_HEADER_LEN
+);

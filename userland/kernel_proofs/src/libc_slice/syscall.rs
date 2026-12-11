@@ -1,0 +1,71 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The stand-in: records every call, answers with `ANSWER`, and, when told
+//! to, writes bytes at the address one argument carries, as the kernel would.
+
+use std::cell::RefCell;
+
+pub const N_MK_PROC_STAT: i64 = 1;
+pub const N_MK_PROC_OUTPUT: i64 = 2;
+pub const N_MK_PROC_INPUT: i64 = 3;
+pub const N_MK_STDIN_READ: i64 = 4;
+pub const N_MK_ARGS: i64 = 5;
+pub const N_MK_DEBUG: i64 = 6;
+pub const N_MK_STORE_READ: i64 = 7;
+pub const N_MK_STORE_WRITE: i64 = 8;
+pub const N_ADMIN_POLICY_PUSH: i64 = 9;
+pub const N_GFX_DISPLAY_DIMENSIONS: i64 = 10;
+
+thread_local! {
+    pub static SEEN: RefCell<Vec<(i64, [u64; 6])>> = const { RefCell::new(Vec::new()) };
+    pub static ANSWER: RefCell<i64> = const { RefCell::new(0) };
+    pub static WRITES: RefCell<Vec<(usize, Vec<u8>)>> = const { RefCell::new(Vec::new()) };
+}
+
+/// # Safety
+///
+/// Every address `WRITES` names an argument for must be live and writable
+/// for the bytes written there; the tests only name outputs the code under
+/// test hands the kernel.
+pub unsafe fn call_raw(num: i64, args: [u64; 6]) -> i64 {
+    SEEN.with(|s| s.borrow_mut().push((num, args)));
+    for (at, bytes) in WRITES.with(|w| w.borrow().clone()) {
+        if args[at] != 0 {
+            // SAFETY: by this function contract the address in `args[at]`
+            // is an output at least `bytes.len()` long, as the kernel is.
+            unsafe {
+                core::ptr::copy_nonoverlapping(bytes.as_ptr(), args[at] as *mut u8, bytes.len())
+            };
+        }
+    }
+    ANSWER.with(|a| *a.borrow())
+}
+
+pub fn calls() -> usize {
+    SEEN.with(|s| s.borrow().len())
+}
+
+pub fn last() -> (i64, [u64; 6]) {
+    SEEN.with(|s| *s.borrow().last().expect("a call"))
+}
+
+pub fn answer(rc: i64) {
+    ANSWER.with(|a| *a.borrow_mut() = rc);
+}
+
+pub fn writes(w: Vec<(usize, Vec<u8>)>) {
+    WRITES.with(|x| *x.borrow_mut() = w);
+}
