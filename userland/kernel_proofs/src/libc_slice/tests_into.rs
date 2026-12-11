@@ -45,6 +45,10 @@ fn the_callers_value_is_written_where_the_raw_pointer_went() {
     writes(vec![(3, 77u64.to_le_bytes().to_vec())]);
     irq_wait_into(5, 76, 10, &mut seq);
     assert_eq!(seq, 77);
+    let mut seen = 40u64;
+    writes(vec![(2, 41u64.to_le_bytes().to_vec())]);
+    input_event_wait_into(seen, 5, &mut seen);
+    assert_eq!((seen, last().1[..2].to_vec()), (41, vec![40, 5]));
     let mut d = SurfaceDescriptor::default();
     writes(vec![(1, 640u32.to_le_bytes().to_vec())]);
     surface_attach_into(4, &mut d);

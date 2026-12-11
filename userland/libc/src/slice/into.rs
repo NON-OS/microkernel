@@ -22,9 +22,9 @@ use super::super::broker::{
 };
 use super::super::surface_registry::SurfaceDescriptor;
 use super::super::syscall::{
-    N_MK_BOOT_FRAMEBUFFER, N_MK_DMA_IMPORT_SURFACE, N_MK_DMA_MAP, N_MK_HV_BACKDOOR, N_MK_IRQ_BIND,
-    N_MK_IRQ_POLL, N_MK_IRQ_WAIT, N_MK_MMIO_MAP, N_MK_PIO_GRANT, N_MK_PIO_READ,
-    N_MK_SURFACE_ATTACH,
+    N_MK_BOOT_FRAMEBUFFER, N_MK_DMA_IMPORT_SURFACE, N_MK_DMA_MAP, N_MK_HV_BACKDOOR,
+    N_MK_INPUT_EVENT_WAIT, N_MK_IRQ_BIND, N_MK_IRQ_POLL, N_MK_IRQ_WAIT, N_MK_MMIO_MAP,
+    N_MK_PIO_GRANT, N_MK_PIO_READ, N_MK_SURFACE_ATTACH,
 };
 use super::out::out_into;
 
@@ -80,4 +80,8 @@ pub fn hv_backdoor_into(cmd: u32, arg: u32, out: &mut [u32; 4]) -> i64 {
 
 pub fn surface_attach_into(handle: u64, out: &mut SurfaceDescriptor) -> i64 {
     out_into(N_MK_SURFACE_ATTACH, [handle, 0, 0, 0, 0, 0], 1, out)
+}
+
+pub fn input_event_wait_into(last_seq: u64, timeout_ms: u64, out_seq: &mut u64) -> i64 {
+    out_into(N_MK_INPUT_EVENT_WAIT, [last_seq, timeout_ms, 0, 0, 0, 0], 2, out_seq)
 }
