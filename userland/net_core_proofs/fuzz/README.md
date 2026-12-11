@@ -1,0 +1,24 @@
+# net_core_proofs fuzz targets
+
+cargo-fuzz targets for net.core (`userland/capsule_net_core`): its
+endpoint frame decoding and its watch hop. Each target runs the shipped
+source, mounted by path, on arbitrary input and checks the properties its
+file states at the top, beyond the absence of a panic.
+
+| Target | Input and property |
+|---|---|
+| `net_tcp_passive` | A frame as the endpoint of the net.core receives it, through the header decode and, for LISTEN and ACCEPT, the body decode their handlers run: neither reads past the bytes sent, and each answers what a plain reading of the wire format says it should |
+| `net_udp_poll` | Any frame a caller can send to the UDP POLL of the net.core: the header decode and the body decode never panic, and the port they yield is the one an independent reading of the same bytes gives |
+| `net_watch_body` | Any body a caller can send to WATCH, UNWATCH or ARM on net.tcp or net.udp: the reads never panic, and each agrees with an independent reading of the same bytes, pad bytes included |
+| `net_watch_hop` | Any sequence of WATCHes, level changes, sweeps, refused sends, ARMs, UNWATCHes and ended owners against the hop of the net.core: it never panics, every doorbell and ARM reply it writes reads back as one, carries only defined bits for keys its waiter watches, a waiter never has two doorbells out, and no seq is handed out twice |
+
+Every target here is registered in `fuzz/targets.json` under `ci`.
+
+Run one locally with a nightly toolchain and cargo-fuzz:
+
+    cd userland/net_core_proofs/fuzz
+    cargo fuzz run net_tcp_passive -- -max_total_time=60
+
+A crash leaves its input under `artifacts/<target>/`; the corpus each run
+grows is under `corpus/<target>/`. See [fuzz/README.md](../../../fuzz/README.md)
+for how CI runs them.

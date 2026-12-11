@@ -14,19 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! net.core listener table and gate as they ship, under any opens, closes,
+//! queued connections, takes, restores, drops and ended owners, checked after
+//! each step against a plain model of every slot and the network choice.
+
 #![no_main]
 
 extern crate alloc;
-
 use libfuzzer_sys::fuzz_target;
 use nonos_policy_proto::route;
 
+#[path = "../../../capsule_net_core/src/listeners/gate.rs"]
+mod gate;
 // The network choice of the person, mapped once, as the gate names it.
 #[path = "../../../route_choice/src/choice.rs"]
 #[allow(dead_code)]
 mod route_choice;
-#[path = "../../../capsule_net_core/src/listeners/gate.rs"]
-mod gate;
 #[path = "../../../capsule_net_core/src/listeners/table.rs"]
 mod table;
 use table::{Listeners, Refusal, LISTENER_BASE};
@@ -136,11 +139,8 @@ fuzz_target!(|data: &[u8]| {
             }
             1 => {
                 let got = t.close(handle, owner);
-                let want = mine.and_then(|at| m[at].take()).map(|e| {
-                    let mut all = vec![e.2];
-                    all.extend(e.3);
-                    all
-                });
+                let want = mine.and_then(|at| m[at].take());
+                let want = want.map(|e| core::iter::once(e.2).chain(e.3).collect::<Vec<_>>());
                 assert_eq!(got, want);
             }
             2 => {

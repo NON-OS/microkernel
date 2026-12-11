@@ -1,0 +1,23 @@
+# net_proofs fuzz targets
+
+cargo-fuzz targets for the network capsules' parsers of untrusted input, and
+the listener table of the net.core. Each target runs the shipped source, mounted by
+path, on arbitrary input and checks the properties its file states at the
+top, beyond the absence of a panic.
+
+| Target | Input and property |
+|---|---|
+| `dns` | Any bytes as a DNS response: the reader never panics and never loops on compression pointers (a hang is a libFuzzer timeout), a skipped name ends inside the message, and an answer never carries the address of the other family |
+| `net_listen` | net.core listener table (listeners/table.rs and gate.rs, as they ship) under any sequence of opens, closes, queued connections, takes, restores, drops and ended owners, checked after each step against a plain model of what every slot should hold |
+| `net_packets` | Packets off the wire: the TCP, DHCP, ARP and ICMP parsers never panic, and the payload a parser hands on is a tail of the packet it was given |
+
+Every target here is registered in `fuzz/targets.json` under `ci`.
+
+Run one locally with a nightly toolchain and cargo-fuzz:
+
+    cd userland/net_proofs/fuzz
+    cargo fuzz run dns -- -max_total_time=60
+
+A crash leaves its input under `artifacts/<target>/`; the corpus each run
+grows is under `corpus/<target>/`. See [fuzz/README.md](../../../fuzz/README.md)
+for how CI runs them.

@@ -52,7 +52,12 @@ pub fn passive_may_stay(chosen: Choice) -> bool {
 /// client opened itself only while it still may connect (connect_allowed).
 /// A direct connection opened on Direct does not go on in the clear once the
 /// person chooses another route: it is reset, never carried another way.
-pub fn conn_may_stay(owner_pid: u32, passive: bool, transports: &[Option<u32>], chosen: Choice) -> bool {
+pub fn conn_may_stay(
+    owner_pid: u32,
+    passive: bool,
+    transports: &[Option<u32>],
+    chosen: Choice,
+) -> bool {
     if passive {
         return passive_may_stay(chosen);
     }
