@@ -32,3 +32,30 @@ libc++ 21 does: the dev shell clang 21 is.
 
 Every program `nonos-c++` links is a static PIE whose only relocations are
 relative, as the loader of the kernel applies them.
+
+## libc++'s own tests
+
+`test/build-libcxx-test.sh LIBCXX OUT` builds libc++'s tests (`libcxx/test/std` of the same
+release, under `$OUT/src/libcxx` once `build.sh` has run) as one program, `OUT/libcxx-test`, as
+`userland/nonos_musl/test/build-libc-test.sh` builds libc-test, and around the same runner:
+`RUN`/`PASS`/`FAIL`/`CRASH`/`SKIP`/`TIMEOUT` lines, a `SUMMARY`, and `libcxx-test resume` after
+a test that ends the process.
+
+- `tools/nonos_libcxx_tests` chooses the tests: each `*.pass.cpp` whose `UNSUPPORTED`, `XFAIL`
+  and `REQUIRES` lines admit it under one feature set (C++23, libc++ 21 with every part on,
+  clang 21, no locale beyond C and POSIX, no long tests), the same for NONOS and for the Linux
+  baseline, so both run one list. Of 7146 tests, 6630 are chosen; the rest are `SKIP` lines,
+  each with why (`OUT/skips.txt`).
+- Each test is compiled as C++23, its `main` renamed, and every other symbol it defines given
+  the name of the test as a prefix, COMDAT groups with it, so the inline function of no test stands in for
+  another. The `operator new` and `delete` a test replaces (`count_new.h`) and the counter they
+  share stay named and are made weak: one copy serves the program. A failed `assert` fails its
+  test and the run goes on (`test/assert_glue.c`).
+- A test that does not compile is a `SKIP` line, "does not build"
+  (`OUT/build-failures.txt`, its compiler output beside its object).
+- `CXX` and `CC` default to `nonos-c++` and `nonos-cc`; the Linux baseline sets both to the
+  those of host, with a libc++ of the same release. `ONLY`, a regular expression over the names,
+  builds one part (`std/containers`, `std/strings`, ...); `JOBS` compiles in parallel.
+- `cd tools && python3 -m nonos_libc_compare --suite libcxx-test LINUX_LOG NONOS_LOG` holds a
+  booted run against the baseline test by test.
+

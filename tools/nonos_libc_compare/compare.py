@@ -34,10 +34,10 @@ def compare(linux, nonos):
     }
 
 
-def lines(r):
+def lines(r, suite="libc-test"):
     """The report a person reads, its first line the pass counts of the row."""
     lp, np_ = r["linux"].get("pass", 0), r["nonos"].get("pass", 0)
-    out = [f"libc-test: NONOS {np_} pass of {r['tests']}, Linux {lp}; both pass {r['both_pass']}; "
+    out = [f"{suite}: NONOS {np_} pass of {r['tests']}, Linux {lp}; both pass {r['both_pass']}; "
            f"pass on Linux and not on NONOS {len(r['lost'])}; the reverse {len(r['gained'])}; "
            f"not reached on NONOS {len(r['not_reached'])}"]
     out.append("  NONOS " + ", ".join(f"{k} {v}" for k, v in sorted(r["nonos"].items())))

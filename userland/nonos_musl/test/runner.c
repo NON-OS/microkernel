@@ -59,8 +59,11 @@ int t_execv(const char *p, char *const a[]) { (void)p; (void)a; errno = ENOSYS; 
 int t_execve(const char *p, char *const a[], char *const e[]) { (void)p; (void)a; (void)e; errno = ENOSYS; return -1; }
 int t_fexecve(int f, char *const a[], char *const e[]) { (void)f; (void)a; (void)e; errno = ENOSYS; return -1; }
 
+/* Another suite linked around this runner (libcxx-test) keeps its own place. */
+#ifndef AT_FILE
 #define AT_FILE "/tmp/libc-test.at"
 #define DONE_FILE "/tmp/libc-test.done"
+#endif
 #define TEST_SECONDS 120
 #define BATCH_SECONDS 240
 

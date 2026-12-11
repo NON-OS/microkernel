@@ -1,0 +1,79 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""lit expressions as the directives of the libc++ write them, and the choice of
+tests: UNSUPPORTED and XFAIL as any-of lists, REQUIRES as all-of across its
+lines, regular expressions in {{...}}, conditional compile flags, and the
+tests left out with why, from a small tree laid out as libcxx/test is."""
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from nonos_libcxx_tests import select
+from nonos_libcxx_tests.lit_expr import Error, evaluate
+
+F = select.FEATURES
+
+
+class Expr(unittest.TestCase):
+    def test_operators_and_regular_expressions(self):
+        self.assertTrue(evaluate("c++23", F))
+        self.assertFalse(evaluate("c++03 || c++11", F))
+        self.assertTrue(evaluate("!c++20 && std-at-least-c++23", F))
+        self.assertTrue(evaluate("clang-{{2[01]}}", F))
+        self.assertFalse(evaluate("target={{.+}}-apple-{{.+}}", F))
+        self.assertTrue(evaluate("(false || true) && !(c++26)", F))
+
+    def test_a_broken_expression_is_an_error(self):
+        for bad in ("c++23 &&", "(c++23", "&& c++23", "c++23 )", "c++23 *"):
+            with self.assertRaises(Error, msg=bad):
+                evaluate(bad, F)
+
+
+class Choose(unittest.TestCase):
+    def test_each_test_runs_or_is_left_out_with_why(self):
+        tests = {
+            "plain": "int main(int, char**) { return 0; }\n",
+            "old": "// UNSUPPORTED: c++03, c++23\nint main(int, char**) {}\n",
+            "xfail": "// XFAIL: clang-21\nint main(int, char**) {}\n",
+            "locale": "// REQUIRES: has-unix-headers\n// REQUIRES: locale.fr_FR.UTF-8\nint main(int, char**) {}\n",
+            "flags": "// ADDITIONAL_COMPILE_FLAGS: -DX=1\n// ADDITIONAL_COMPILE_FLAGS(gcc): -DG\n"
+                     "// ADDITIONAL_COMPILE_FLAGS(has-fconstexpr-steps): -fconstexpr-steps=9\n"
+                     "#include <thread>\nint main(int, char**) { std::thread t; }\n",
+            "files": "// FILE_DEPENDENCIES: input.txt\nint main(int, char**) {}\n",
+            "subst": "// ADDITIONAL_COMPILE_FLAGS: %{some-dir}\nint main(int, char**) {}\n",
+        }
+        with tempfile.TemporaryDirectory() as d:
+            std = Path(d) / "test/std/x"
+            std.mkdir(parents=True)
+            for name, text in tests.items():
+                (std / f"{name}.pass.cpp").write_text(text)
+            (std / "only.compile.pass.cpp").write_text("// compiled, never run\n")
+            run, skip = select.choose(d)
+        self.assertEqual([(n, t, f) for n, _, t, f in run],
+                         [("std/x/flags", 1, ["-DX=1", "-fconstexpr-steps=9"]), ("std/x/plain", 0, [])])
+        self.assertEqual(run[1][1], "t_std_x_plain")
+        why = dict(skip)
+        self.assertEqual(why["std/x/old"], "unsupported: c++23")
+        self.assertEqual(why["std/x/xfail"], "expected to fail: clang-21")
+        self.assertEqual(why["std/x/locale"], "requires locale.fr_FR.UTF-8")
+        self.assertEqual(why["std/x/files"], "reads files beside it")
+        self.assertTrue(why["std/x/subst"].startswith("a flag substitution not served"))
+        self.assertNotIn("std/x/only", why)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -29,6 +29,8 @@ def main(argv=None):
     ap.add_argument("linux_log")
     ap.add_argument("nonos_log")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--suite", default="libc-test",
+                    help="the suite's name in the report: libc-test, or libcxx-test, whose runner is the same")
     a = ap.parse_args(argv)
     read = lambda p: open(p, encoding="utf-8", errors="replace").read()
     linux, _ = parse.verdicts(read(a.linux_log))
@@ -37,7 +39,7 @@ def main(argv=None):
         print(f"nonos_libc_compare: {a.nonos_log} holds no libc-test verdict", file=sys.stderr)
         return 1
     r = compare.compare(linux, nonos)
-    print(json.dumps(r, indent=1) if a.json else "\n".join(compare.lines(r)))
+    print(json.dumps(r, indent=1) if a.json else "\n".join(compare.lines(r, a.suite)))
     return 0
 
 
