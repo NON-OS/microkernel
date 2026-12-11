@@ -82,16 +82,21 @@ static long now(void)
 	return ts.tv_sec;
 }
 
+/* Every line has the same width, so one pwrite replaces the last in place:
+ * no truncate, which a test that fills memory can leave failing and so
+ * leave the mark of the previous test behind. A mark that is not written is
+ * said on the console, so a crash found later is not charged to the
+ * wrong test unseen. */
 static void mark(int i, char state)
 {
 	char b[96];
-	int n = snprintf(b, sizeof b, "%d %c %d %d %d %d\n", i, state,
+	int n = snprintf(b, sizeof b, "%6d %c %6d %6d %6d %6d\n", i, state,
 		counts[C_PASS], counts[C_FAIL], counts[C_CRASH], counts[C_TIMEOUT]);
 	if (at_fd < 0) return;
 	pthread_mutex_lock(&at_lock);
-	ftruncate(at_fd, 0);
-	pwrite(at_fd, b, n, 0);
+	ssize_t w = pwrite(at_fd, b, n, 0);
 	pthread_mutex_unlock(&at_lock);
+	if (w != n) printf("MARK %d %c not written: %s\n", i, state, w < 0 ? strerror(errno) : "short write");
 }
 
 /* What a test setrlimit() calls (build-libc-test.sh): only the soft limit
