@@ -27,6 +27,7 @@ extern crate alloc;
 pub mod client;
 pub mod erc20;
 pub mod log;
+pub mod rule;
 pub mod table;
 pub mod wire;
 

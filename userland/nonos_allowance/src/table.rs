@@ -18,6 +18,9 @@
 
 use alloc::vec::Vec;
 
+use crate::rule::admits;
+pub use crate::rule::Refusal;
+
 /// The most agents with an allowance at once.
 pub const AGENTS: usize = 32;
 /// The most recipients one allowance names.
@@ -35,32 +38,6 @@ pub struct Allowance {
     /// What it has paid so far; the new allowance of an owner never clears it.
     pub spent: u128,
     pub recipients: Vec<[u8; 20]>,
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Refusal {
-    /// The agent has no allowance.
-    NoAllowance = 1,
-    /// The allowance does not name the recipient.
-    Recipient = 2,
-    /// The payment would take the agent past its limit.
-    OverLimit = 3,
-    /// What it asked to sign is not a NOX transfer.
-    NotTransfer = 4,
-    /// The table holds as many agents as it can.
-    Full = 5,
-    /// An allowance names no recipient, or more than RECIPIENTS.
-    Recipients = 6,
-}
-
-impl Refusal {
-    /// A refusal from its number on the wire.
-    pub fn from_code(code: u8) -> Option<Refusal> {
-        use Refusal::*;
-        [NoAllowance, Recipient, OverLimit, NotTransfer, Full, Recipients]
-            .into_iter()
-            .find(|r| *r as u8 == code)
-    }
 }
 
 #[derive(Default)]
@@ -98,13 +75,7 @@ impl Table {
         amount: u128,
     ) -> Result<&Allowance, Refusal> {
         let a = self.get(agent).ok_or(Refusal::NoAllowance)?;
-        if !a.recipients.contains(recipient) {
-            return Err(Refusal::Recipient);
-        }
-        match a.spent.checked_add(amount).is_some_and(|s| s <= a.limit) {
-            true => Ok(a),
-            false => Err(Refusal::OverLimit),
-        }
+        admits(a.recipients.contains(recipient), a.spent, amount, a.limit).map(|()| a)
     }
 
     /// Counts a signed payment against the limit of the agent. `check` has said
