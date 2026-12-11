@@ -106,6 +106,25 @@ index below the floor (refused before its proof is run), a truncated carry
 and bytes past the kernel. The two fuzz targets of the tool are the ELF symbol
 reader and the read-back (`fuzz/targets.json`).
 
+**Reproducible outside the signatures.** Two builds of one commit, with the
+same `SOURCE_DATE_EPOCH`, keys and enrolment, give the same `boot.bin`
+except for the carried kernel ML-DSA-65 signature. ML-DSA-65 signs
+hedged, with fresh randomness each time, as FIPS 204 recommends, so those
+3,309 bytes differ from build to build, and the two signatures in `boot.bin.sig`
+with them. Every other byte must match:
+
+    python3 scripts/check_boot_object_repro.py A/boot.bin B/boot.bin
+    python3 scripts/check_boot_object_repro.py A/boot.bin.sig B/boot.bin.sig
+
+It masks only the ML-DSA-65 signature of a release signature blob
+followed by the enrolment trailer or the image footer (and, in a `.sig`,
+its Ed25519 signature too), and fails on any other differing byte, a
+length that differs, or a blob in one build and not the other. Its
+self-test runs in `nonos-ci/run-static-checks.sh`. The enrolment is an
+input, not an output: its pad seed is drawn fresh on every enrolment, so a
+reproduction reuses the root and trailer the first build was enrolled
+with.
+
 ## 4. Signing boot.bin, on the release signer Mac
 
     sign-kernel --boot-object --key <release ed25519 seed> \
