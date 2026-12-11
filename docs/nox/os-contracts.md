@@ -85,7 +85,7 @@ with none or exempt are not compared. The test also holds
 order id indexed, to `NoxChunkEscrow`; `settle_proto/src/registry_log.rs`
 `Published` and `Withdrawn` (topic0 as pinned in `registry_topics.rs`, the
 indexed parameters as the reader takes them) to `NoxListingRegistry`; and
-the answers the landed check of the wallet reads
+the answers the wallet landed check reads
 (`capsule_wallet_nonos/src/wallet/intent/landed.rs`), `releaseOf` four
 words and `anchoredAt` one `uint64`, to the two contracts. The
 differences that remain:

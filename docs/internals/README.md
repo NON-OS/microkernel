@@ -66,7 +66,7 @@ Read it as "rests on": boot rests on the core to start it, the core rests on the
 
 ## The main dependencies
 
-The layers say which modules sit where; this says who calls whom. Every edge below is a real call path confirmed in the source while this section was written: the direction is "calls into". It is the trunk, not every edge: the full set for one module is on the page of that module.
+The layers say which modules sit where; this says who calls whom. Every edge below is a real call path confirmed in the source while this section was written: the direction is "calls into". It is the trunk, not every edge: the full set for one module is on that module page.
 
 ```mermaid
 flowchart LR
@@ -119,11 +119,11 @@ Three things to read out of it. [crypto](crypto.md) is a sink ([security](securi
 
 ## The modules
 
-Sizes are Rust files and lines under the directory of each module, on the current tree.
+Sizes are Rust files and lines under each module directory, on the current tree.
 
 | Module | Path | Files | Lines | What it is | Page |
 |---|---|--:|--:|---|---|
-| boot | `src/boot/` | 68 | 3,368 | Takes the handoff of the loader and brings the core systems up | [boot.md](boot.md) |
+| boot | `src/boot/` | 68 | 3,368 | Takes the loader handoff and brings the core systems up | [boot.md](boot.md) |
 | entry | `src/entry/` | 4 | 178 | The out-of-memory and early-panic handlers the crate installs | [boot.md](boot.md#entry) |
 | kernel_core | `src/kernel_core/` | 201 | 10,421 | Init order, process spawn, the microkernel main loop | [kernel-core.md](kernel-core.md) |
 | process | `src/process/` | 319 | 19,800 | Processes, the scheduler, exit and teardown, foreign frames | [process.md](process.md) |

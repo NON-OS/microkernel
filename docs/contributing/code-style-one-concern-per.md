@@ -22,7 +22,7 @@ The static checks enforce this in the bootloader only:
 - Files under `nonos-bootloader/src/entry` stay at or under 75 lines and carry
   no comment after line 15, where the header ends (`boot_entry_oversize`,
   `boot_entry_comments`, [`nonos-ci/run-static-checks.sh:2547-2562`](../../nonos-ci/run-static-checks.sh#L2547-L2562 "boot_entry_comments")).
-- The kernel verification module of the bootloader is held to the same two limits
+- The bootloader kernel verification module is held to the same two limits
   (`kernel_verify_oversize`, [`nonos-ci/run-static-checks.sh:2556-2571`](../../nonos-ci/run-static-checks.sh#L2556-L2571 "kernel_verify_oversize")).
 
 Everywhere else `tools/nonos-unit-check`, which `nonos-ci/local-checks.sh` runs

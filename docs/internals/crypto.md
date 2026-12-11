@@ -1,6 +1,6 @@
 # crypto
 
-`src/crypto/` is the cryptographic primitive library of the kernel: hashes, symmetric AEADs, classical asymmetric signatures, post-quantum KEM and signatures, key-derivation functions, and the RNG. It is a leaf of the dependency graph: [security](security.md), [capabilities](capabilities.md) and [fs](fs.md) call into it; it calls almost nothing back.
+`src/crypto/` is the kernel cryptographic primitive library: hashes, symmetric AEADs, classical asymmetric signatures, post-quantum KEM and signatures, key-derivation functions, and the RNG. It is a leaf of the dependency graph: [security](security.md), [capabilities](capabilities.md) and [fs](fs.md) call into it; it calls almost nothing back.
 
 Two facts about scope matter for anyone reading the security claims. First, the classical primitives are in-tree pure Rust; the **post-quantum** ones (ML-DSA and the rest) are **third-party PQClean C**, linked by `build.rs` through an FFI boundary. Second, **there is no STARK, FRI or zk code in this module**: a search finds zero matches. STARK attestation is implemented in the separate top-level crates (`stark-attest/`, `nonos-stark-enroll/`, `nonos-shield-prove/`), not in the kernel `src/crypto`. When a page here or elsewhere speaks of STARK, it means those crates.
 

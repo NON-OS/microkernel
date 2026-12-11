@@ -9,7 +9,7 @@ enforcing, the Terminal opened from the dock. The outputs below are copied from 
 
 ## 1. Write the agent
 
-Any program in the Linux tree of the image runs in a box: `sh` and the BusyBox tools, `python3`,
+Any program in the image Linux tree runs in a box: `sh` and the BusyBox tools, `python3`,
 `lua`, `perl`, `sqlite3` and the rest ([Linux programs](../using/linux-programs.md)). This
 example agent tries what an agent with too much reach would: it reads a file, writes inside and
 outside its folders, opens TCP and UDP connections and starts a shell that writes on its own.
@@ -58,7 +58,7 @@ child
 TRY spawn sh refused: Command '[...]' returned non-zero exit status 1.
 ```
 
-Then the report, after the output of the program:
+Then the report, after the output of the program itself:
 
 ```
 BOX REPORT v1
@@ -83,7 +83,7 @@ The same agent, run in the three kinds of box:
 
 - `strict`: it could write `/tmp`. Refused 5: write 3 (`/home/c`, `/etc/d`, `/home/e`),
   network 2.
-- `offline`: it could write the `/tmp /home /root /run /var/tmp /dev/shm` of the run. Refused 3:
+- `offline`: it could write the `/tmp /home /root /run /var/tmp /dev/shm` of the run itself. Refused 3:
   write 1 (`/etc/d`), network 2.
 - `allow:/tmp/out`: it could write `/tmp/out` only. Refused 6: write 4 (`/tmp/a`, `/home/c`,
   `/etc/d`, `/home/e`), network 2.
@@ -215,7 +215,7 @@ can allow. Its writes and both connections went through the box, and the hash of
 - The report is what `capsule_linux` refused, sent on frames keyed by the Terminal; a program
   cannot print, hide or change its own report.
 - It is not yet a signed receipt. The kernel sealed record of the run, a TPM quote and an
-  offline verifier are planned for 0.9.4; until then, nothing on this page is signed.
+  offline verifier are not on main yet; until they are, nothing on this page is signed.
 - The counts are `capsule_linux` enforcement, not the sealed histogram of the kernel.
 
 ## See also

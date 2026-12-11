@@ -38,7 +38,7 @@ length and its bytes:
 | record | 240 | the NFSR v1 record of the run |
 | box | 1 to 255 | the box `--box` word |
 | app policy | 256 | the NLXPOL01 policy of the program |
-| launcher | 32 | the measurement of the capsule that asked, from the registry of the kernel |
+| launcher | 32 | the measurement of the capsule that asked, from the kernel registry |
 | doc | up to 1088 KiB | the NONOSATT v5 attestation document, its unsigned parts cleared |
 | entries | 45 each, 1 to 4096 | what `MkAttestEntries` gave with the document: every capsule running, with its pid, measurement, capabilities and authority |
 | capsules | 65 each, 0 to 4096 | the body of each PCR 14 event from the log of the document |

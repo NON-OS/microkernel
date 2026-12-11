@@ -28,7 +28,7 @@ Roles, by what a colour is for (`design/roles.rs`, values in
 
 | Role | Ink (dark) | Paper (light) | High contrast | Use |
 |---|---|---|---|---|
-| `ground` | `#0A0B0D` | `#F2F3F7` | `#000000` | the ground of the window |
+| `ground` | `#0A0B0D` | `#F2F3F7` | `#000000` | the window ground |
 | `surface` | `#101215` | `#FFFFFF` | `#000000` | cards, panels |
 | `raised` | `#16181B` | `#E8E9EE` | `#141414` | menus, popovers |
 | `text` | `#F2F3F7` | `#0A0B0D` | `#FFFFFF` | body text, 7:1 |
@@ -121,14 +121,14 @@ what was drawn. The catalogue (`docs/userland/design-system/widget-list.md`):
 Each process draws at one display scale, in quarters of a pixel
 (`design/scale.rs`; 4 is 1x, 8 is 2x), set by the app skeleton from the
 display (`app_skeleton/src/runner/chrome.rs`, rule in
-`capsule_install/brand/src/scale_rule.rs`): by the shorter side of the display,
+`capsule_install/brand/src/scale_rule.rs`): by the display shorter side,
 2x from 2160 rows, 1.5x from 1440, 1.25x from 1000, else 1x. Every logical
 size goes through `scale().px`, every type size through `scale().font`,
 hairlines through `scale().hair` (never under 1 px).
 
-Open, as U2 asks: the rule reads the pixels of the display, not its size, so a
+Open, as U2 asks: the rule reads the display pixels, not its size, so a
 1080p, 1440p and 4K panel read at the same physical size only at the panel
-sizes it assumes (about 24, 27 and 27 inches). The EDID of the display gives its
+sizes it assumes (about 24, 27 and 27 inches). The display EDID gives its
 physical size; scaling from pixels per inch closes the gap.
 
 ## 9. Accessibility (U5)

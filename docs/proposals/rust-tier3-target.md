@@ -6,7 +6,7 @@ first.
 
 ## What is asked
 
-Two targets under the target tier policy of Rust, at tier 3:
+Two targets under the Rust target tier policy, at tier 3:
 `x86_64-unknown-nonos` and `aarch64-unknown-nonos`. Tier 3 means the
 targets live in the Rust tree, build with `-Zbuild-std`, and carry no
 promise that they build or pass tests. Nothing upstream ships for them.

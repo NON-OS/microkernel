@@ -29,8 +29,8 @@ Run the program in it with `linux --box allow:/home/work,/tmp/out python3 build.
 
 - The first line that is not blank or a comment is `nonos-box 1`, the version of the format.
   A reader refuses any other version.
-- `base strict`: the `/tmp` only of the run. The same box as `linux --box strict`.
-- `base offline`: the `/tmp` of the run, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm`.
+- `base strict`: the `/tmp` of the run itself only. The same box as `linux --box strict`.
+- `base offline`: the folders of the run itself: `/tmp`, `/home`, `/root`, `/run`, `/var/tmp` and `/dev/shm`.
   The same box as `linux --box offline`.
 - `base folders`: only the folders the `write` lines name; at least one is needed.
 - `write <folder>`: a folder from `/`, inside one of the folders above of the run, in printable

@@ -6,7 +6,7 @@ Status: design proposal, planned for 0.9.5. Nothing here is built. Release row O
 ## The question
 
 `nonos dev run` should start a program the user has just built with cargo, its standard input and
-output joined to the Terminal the way a tool are. Two ways exist today:
+output joined to the Terminal the way the output of a tool is. Two ways exist today:
 
 - `MkProcSpawn` local form (`src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs`)
   starts a program carrying the tag of this machine over exactly its image and the caps it asks for,
@@ -24,7 +24,7 @@ ceiling would carry the whole local-build tier in one capsule.
 1. `start_tag` must verify, under this machine local-build root, for exactly `elf` and `caps`.
    The kernel runs the check `MkLocalVerify` runs; a tag over other caps, or another image, is
    refused.
-2. `caps` must lie inside `LOCAL_CEILING` and inside the caps of the caller. The rule is
+2. `caps` must lie inside `LOCAL_CEILING` and inside the caps of the caller itself. The rule is
    `local_admit` as the local form applies it now; no new rule is written.
 3. The child starts in the local form, parented to the caller, never at system tier, its file root
    no wider than those of the caller.
@@ -32,7 +32,7 @@ ceiling would carry the whole local-build tier in one capsule.
 
 The tag itself comes from a narrow call, `MkDevTag(elf, caps)`, that tags only bits the caller
 itself holds inside `LOCAL_CEILING`. It needs no LocalSign: it cannot mint a tag wider than the
-caller already is, so the rights never widen of the Terminal.
+caller already is, so the rights of the Terminal itself never widen.
 
 ## Why not the alternatives
 
@@ -57,5 +57,5 @@ parenting) and adds one entry point and one narrow tagger.
 
 ## Open
 
-- Whether `MkDevTag` should need the user yes at the console the first time in a session, as
+- Whether `MkDevTag` should need the yes of the user at the console the first time in a session, as
   `nonos dev grant` does.

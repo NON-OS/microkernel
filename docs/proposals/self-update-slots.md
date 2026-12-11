@@ -21,7 +21,7 @@ needed.
 - **One slot.** The loader reads `\EFI\nonos\kernel.bin`, or `\kernel.bin`,
   from the EFI partition (`nonos-bootloader/src/loader/file/load.rs`).
   Nothing names a second kernel.
-- **An in-place update.** the update of the installer rewrites the boot partition
+- **An in-place update.** The installer update rewrites the boot partition
   and the store in a set order, and keeps the data volume
   ([Update](../install/update.md)). It is run from a stick, by a person, and
   it has no way back.
@@ -56,7 +56,7 @@ At each boot the loader reads the record:
   other slot into the record as confirmed, and boots that one. This is the
   rollback.
 
-The kernel of every slot is verified as kernels are verified today, and is held
+Every slot kernel is verified as kernels are verified today, and is held
 to the floor. The record decides which verified kernel boots. It never
 decides whether an unverified one may boot.
 
@@ -77,7 +77,7 @@ consent. In order, it:
 
 Once selftest passes on the new slot, the kernel marks the slot confirmed in
 the record. A boot that dies before then leaves the record unconfirmed, and
-the next pass rolls back of the loader.
+the loader next pass rolls back.
 
 ### Proofs
 
@@ -100,7 +100,7 @@ over extracted code. These are pure functions over the record:
    does each slot hold only the kernel, with one store shared, which would
    mean the store has to be readable by both releases?
 3. **Where the record lives.** Is it a file on the EFI partition, written
-   through FAT? Or is it a UEFI variable, as the boot entries of the loader are
+   through FAT? Or is it a UEFI variable, as the loader boot entries are
    (`nonos-bootloader/src/boot_entry/vars.rs`)? It cannot be a field the
    kernel writes and the loader only reads, as the floor shadow is in the
    the key header of data volume (`loader/file/floor_shadow.rs`): the loader

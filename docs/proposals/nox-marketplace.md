@@ -51,7 +51,7 @@ and a chunk that fails its hash is disputable (`userland/nonos_nox_chunks`). A p
 correctly yet fails verification needs one addition: a dispute path whose evidence is the failing
 verification, judged off chain under a bonded arbiter, or on chain once a verifier contract is affordable.
 
-**The limit.** This is only for statements whose witness the buyer can hand over. The bytes of a capsule are
+**The limit.** This is only for statements whose witness the buyer can hand over. A capsule bytes are
 public, so trailers qualify. A shielded spend does not: handing its witness to a stranger gives
 away the privacy of the payment, so Shield spends stay on the machine of the buyer.
 
@@ -99,7 +99,7 @@ An isolation STARK can be added to show that no call outside the declared set su
 revealing counts (`userland/isolation_stark`).
 
 **What is missing, and is required before this can be sold.**
-- **The receipt does not bind the job input or output.** The NFSR record holds the supervisor, the
+- **The receipt does not bind the input of the job or output.** The NFSR record holds the supervisor, the
   app_id, a trace digest and a histogram commitment (`src/process/foreign/seal/record.rs`). `MkSealNote`
   admits only the APP_ID and DIAG slots (`src/process/foreign/seal/sys_note.rs:34`). A seller could run
   the right program on the wrong input and still produce a valid receipt. A receipt v1 needs a job slot
@@ -165,7 +165,7 @@ cannot ship in parallel.
 ## Risks and open questions
 
 - **Demand.** No evidence yet that people will pay for any of these. The cheapest test is proof work for
-  the publishers of the project, before any public listing.
+  the publishers of the project itself, before any public listing.
 - **Law.** Selling compute and software for a token raises questions about the marketplace operator
   obligations in each jurisdiction. This needs legal review before anything is listed.
 - **Token control.** The mainnet NOX contract lets its multisig owner change the transfer fee and blacklist
@@ -184,7 +184,7 @@ cannot ship in parallel.
 The redeployed suite carries the extension points for every listing kind
 now, even where a kind is switched on later. Redeploying a second time costs more than these extension points do.
 
-- **Listings name a kind and a unit.** the commerce block of the catalogue already carries payee, bond id,
+- **Listings name a kind and a unit.** The catalogue commerce block already carries payee, bond id,
   unit, unit price, price kind, settle mode and proof kind (`userland/marketplace_abi/README.md`, schema
   3). Units are 32-byte tags (`userland/nonos_nox_config/src/units.rs`), so a new kind adds a tag
   without changing the format. ListingRegistry should store the kind and unit tags as given, and refuse

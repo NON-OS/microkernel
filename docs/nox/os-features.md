@@ -9,7 +9,7 @@ are in [`os-contracts.md`](os-contracts.md).
 
 | | |
 |---|---|
-| Purpose | One TPM, one machine, with NOX locked behind everything it signs. A machine must be bonded to sell, attest, claim bounties or sit on a jury, and the listings of a publisher are admitted to other machines' maps only while its bond is active. |
+| Purpose | One TPM, one machine, with NOX locked behind everything it signs. A machine must be bonded to sell, attest, claim bounties or sit on a jury, and a publisher listings are admitted to other machines' maps only while its bond is active. |
 | Called by | Kinds 27 and 28 (`capsule_wallet_nonos/src/wallet/publish/work_flow.rs`, `src/wallet/intent/`), encoded in `userland/nonos_nox_work`; `machineOf`, view 81, read back before listing; map admission by `isActive`, view 31; the bond records of the market feed (`settle_proto/src/market/bond.rs`). |
 | Contract | `NoxMachineBond.vy` with `NoxQuoteCheck.vy`. |
 | NOX flows | The caller of `register` pays at least the minimum bond into the bond contract. No fee is taken. A proven equivocation or contradiction, or a slash by the settlement or the registry on a verdict, takes the whole bond: half is credited to the prover, half is shared over active bond, or burned when none is active. A juror that does not keep its seat forfeits up to one seat lock to those that did. `withdrawBond` credits the bond `EXIT_DELAY` after `requestExit`. Every payout is a credit its holder withdraws. |
@@ -17,7 +17,7 @@ are in [`os-contracts.md`](os-contracts.md).
 
 Fixed at deployment: token, settlement, jury, registry and quote
 check addresses, the further clients, the enrolment roots, the genesis
-releases, the minimum bond, the cap start and ceiling.
+releases, the minimum bond, the start of the cap and ceiling.
 
 ## 2. Paid installs and work listings
 
@@ -26,12 +26,12 @@ releases, the minimum bond, the cap start and ceiling.
 | Purpose | A bonded machine lists an application, skill pack or model pack; a buyer pays once and the OS installs it while the chain shows a paid order. |
 | Called by | Kind 21 (`work_flow.rs`); the meter BUY and OWNED, kind 22 (`userland/capsule_payment`, `userland/nonos_nox_meter`); settle PURCHASED, op 13; the work gate of the market, views 80 and 82 (`capsule_market/src/work`); `verify_purchase` (`userland/nonos_nox_receipt`). The flow is `nox/package/contracts/spec/INSTALL-GATE.md`. |
 | Contract | `NoxWorkSettlement.vy`: `settle_listings.vy`, `settle_orders.vy`, `settle_pools.vy`. |
-| NOX flows | On `list`, a stake of at least one seat lock is locked in the bond of the machine until delisting and every open order closes. On `buy`, the price moves from the buyer to the settlement and settles at once: the payout address is credited the price less the fee, and the fee is split into the team credit, the creator pool (weighted to the payout address) and the work pool. Pools are claimed per epoch. A free listing moves nothing. |
-| Trust | the machine of the seller was active at listing and at purchase. The package is the same bytes for every buyer, so payment is the install gate, not encryption. A paid order has no refund call. |
+| NOX flows | On `list`, a stake of at least one seat lock is locked in the machine bond until delisting and every open order closes. On `buy`, the price moves from the buyer to the settlement and settles at once: the payout address is credited the price less the fee, and the fee is split into the team credit, the creator pool (weighted to the payout address) and the work pool. Pools are claimed per epoch. A free listing moves nothing. |
+| Trust | The machine of the seller was active at listing and at purchase. The package is the same bytes for every buyer, so payment is the install gate, not encryption. A paid order has no refund call. |
 
 Fixed at deployment: token, bond, jury, team address, held-funds cap start
 and ceiling, jury fee. One purchase covers every release of a catalogue
-entry, since the listing `contentHash` is the entry id. `delist` stops
+entry, since the `contentHash` of the listing is the id of the entry. `delist` stops
 new purchases; existing orders stand.
 
 ## 3. Pay-per-use channels
@@ -110,7 +110,7 @@ against a devnet order the escrow funds through `fundFrom` in
 | Trust | The contract cannot check the Ed25519 or ML-DSA-65 signature of the publisher. `bondId` is a `NoxMachineBond` machine id: `publish` requires the caller to be its operator and the machine active, and the first publish of a `(listingId, releaseId)` row binds the row to it. Only the operator of that machine, while it is active, publishes the row again (updating its hash and URI) or withdraws it; a withdrawal is final. Readers accept a row only when its `releaseHash` matches a document that publisher signed and its `bondId` is the machine that `NoxWorkSettlement.listingOf` records for the work listing the publisher-signed commerce block names. A commerce block in another settle mode names no machine, so no reader can tell such a row from one published first by another machine. |
 
 No admin, no upgrade. Fixed at deployment: the machine bond. Constant:
-`MAX_URI`, the OS `MAX_URL`. The registry is deployed after the chunk
+`MAX_URI`, the `MAX_URL` of the OS. The registry is deployed after the chunk
 escrow by `nox/vyper/tools/deploy_plan.py` and is no client of the bond.
 On the work market the wallet offers the publish and withdraw of each
 release where the ListingRegistry slot is deployed, and its anchors where
@@ -132,7 +132,7 @@ nor withdraw its rows; readers drop rows of an inactive bond with
 
 | | |
 |---|---|
-| Purpose | Record that a 32-byte hash existed by a given block, under a kind and a scope: the proof anchors of a release. |
+| Purpose | Record that a 32-byte hash existed by a given block, under a kind and a scope: a release proof anchors. |
 | Called by | Kind 8, one kind-1 anchor per `proof_anchors` word of a schema 3 release, scoped to the listing id (`capsule_wallet_nonos/src/wallet/intent/entry_release.rs`); view 50 `anchoredAt(bytes32,uint8,bytes32)` read back by `landed.rs`. |
 | Contract | `NoxProofAnchor.vy`: `anchor(bytes32,uint8,bytes32)` 0x5c4993f7, `anchoredAt(bytes32,uint8,bytes32)` 0xc4aea52d returning the block number as `uint64`; event `Anchored(bytes32,uint8,bytes32,address)` with the anchor, kind and scope indexed and the sender as data. |
 | NOX flows | None. |
@@ -148,7 +148,7 @@ are refused, and a further kind is a new deployment. Deployed last by
 | | |
 |---|---|
 | Purpose | A reward for a proof of a sealed Lean statement, or for passing tests sealed to the drawn jurors, paid only to work a jury of bonded machines finds passes. |
-| Called by | Kind 31 (`nonos_nox_work/src/v12_calls.rs`, `sealed.rs`); the feed `Posted`, `Won` and `Unmet` (`settle_proto/src/market/proof.rs`). |
+| Called by | Kind 31 (`nonos_nox_work/src/v12_calls.rs`, `sealed.rs`); the `Posted` of the feed, `Won` and `Unmet` (`settle_proto/src/market/proof.rs`). |
 | Contract | `NoxProofBounty.vy`: `proof_state.vy`, `proof_claims.vy`, `proof_judging.vy`, `proof_seal.vy`, with `nox_flow.vy`. A client of `NoxMachineBond` and `NoxJury`, named by both at their construction. |
 | NOX flows | `post` and `postSealed` pull the reward and the jury fee whole. Each claim locks one seat lock of the bond of the claiming machine until the bounty closes. With nothing revealed, `judge` credits the poster both. Otherwise the verdict of the jury credits the jury fee to the owners of the majority jurors, remainder burned, and the reward to the owner of the earliest passing revealed claim, or back to the poster when none passes; a failed jury returns both. A sealed-tests bounty whose first panel the poster never sealed, or whose verdict says the seal did not open, shares the reward among the owners of the revealed claimants. No fee is taken and a failed proof is not slashed. Every payout is a credit withdrawn by `withdrawCredit`. |
 | Trust | The majority of the drawn jurors runs the check honestly; a juror that leaks sealed tests is not caught on chain. |

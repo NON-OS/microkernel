@@ -1,6 +1,6 @@
 # syscall and usercopy
 
-`src/syscall/` is the boundary of the kernel with userland: it defines the syscall numbers, takes the raw register block an architecture shim hands it, resolves the capability of the caller for that call (or refuses with `EPERM`), and routes to the handler. `src/usercopy/` is the one checked way those handlers touch user memory: it validates a user pointer, walks the page tables, and copies bytes across the privilege boundary with bounds and access checks.
+`src/syscall/` is the kernel boundary with userland: it defines the syscall numbers, takes the raw register block an architecture shim hands it, resolves the capability of the caller for that call (or refuses with `EPERM`), and routes to the handler. `src/usercopy/` is the one checked way those handlers touch user memory: it validates a user pointer, walks the page tables, and copies bytes across the privilege boundary with bounds and access checks.
 
 Every syscall passes through one capability check. A call whose capability does not resolve is denied before any handler runs.
 

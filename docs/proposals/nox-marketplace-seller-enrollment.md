@@ -28,7 +28,7 @@ knowing who the seller is.
 - it holds a secret `s` whose commitment is a leaf of a device registry R;
 - `t = tag(s, e)` is its tag for scope `e`.
 
-The proof says which device, bootloader or kernel is none of the business of the verifier, and binds itself to
+The proof says which device, bootloader or kernel is none of the verifier business, and binds itself to
 a context `c` (`nonos-device-attest/README.md`). The kernel derives `s` only under a PCR 9 value the
 release signed for and under PCRs 0, 4 and 7 as the machine found them. A modified kernel therefore never
 sees `s`. R is keyed by BLAKE3 of the public area of the EK, and `transcript` and `recompute` let anyone check
@@ -65,7 +65,7 @@ so that trusting it becomes optional for anyone willing to audit.
   public area, the EK certificate chain and `commit(s)`. Anyone can recompute the root and check every
   chain against the manufacturer roots. A registrar that enrolls a software TPM leaves a leaf with no
   valid chain, and anyone who reads the transcript can see it.
-- **Roots anchored on chain.** the root of a registrar is anchored in ProofAnchor (`userland/nonos_nox_config`)
+- **Roots anchored on chain.** The root of a registrar is anchored in ProofAnchor (`userland/nonos_nox_config`)
   per epoch. A buyer accepts a proof against any anchored root of a registrar they accept. The market
   default accepted set is a policy choice, recorded below as a decision.
 - **Bonded registrars.** A registrar posts a ListingBond. A transcript leaf whose chain does not verify is
@@ -99,7 +99,7 @@ so that trusting it becomes optional for anyone willing to audit.
   chain, a second circuit. The decisions below make that circuit a precondition for sessions and sealed
   runs.
 - **The manufacturers become roots of trust.** fTPM extraction attacks exist (published attacks on AMD
-  fTPM), and a physical attacker (A3) can attack a discrete the bus of TPM. An attacker who extracts `s` from
+  fTPM), and a physical attacker (A3) can attack a discrete TPM bus. An attacker who extracts `s` from
   one device can forge proofs for that one device. The per-scope tag limits the damage to one seller
   identity per epoch per kind, and the bond prices it.
 - **Revoking a cheating seller across scopes is impossible** without breaking anonymity, because tags in

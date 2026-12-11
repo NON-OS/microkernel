@@ -1,8 +1,8 @@
 # elf
 
-`src/elf/` is the ELF loader of the kernel: it parses and validates an ELF image, maps its PT_LOAD segments into a target address space, applies its RELATIVE relocations and seals its RELRO pages, and returns the entry point. It does no trust checking. [security](security.md) wraps it from outside: it measures and attests the same ELF bytes, and the manifest check decides whether a load happens at all.
+`src/elf/` is the kernel ELF loader: it parses and validates an ELF image, maps its PT_LOAD segments into a target address space, applies its RELATIVE relocations and seals its RELRO pages, and returns the entry point. It does no trust checking. [security](security.md) wraps it from outside: it measures and attests the same ELF bytes, and the manifest check decides whether a load happens at all.
 
-The job of the loader ends where execution begins. It returns an entry point in a target address space, and the spawn path takes it from there; it keeps nothing of the image afterwards.
+The loader job ends where execution begins. It returns an entry point in a target address space, and the spawn path takes it from there; it keeps nothing of the image afterwards.
 
 ## From bytes to an entry point
 
