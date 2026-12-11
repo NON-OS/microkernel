@@ -5,7 +5,9 @@
 """
 @notice Test token only: an ERC-20 with open minting, and an optional
         transfer fee to exercise the settlement refusal of fee tokens, and a
-        negative rebase to exercise the solvency check of the bond.
+        negative rebase to exercise the bond solvency check. As the final
+        $NOX (OpenZeppelin ERC20), a transfer to address zero is refused
+        and `burn` lowers the total supply.
         Never deployed.
 """
 
@@ -40,8 +42,15 @@ def approve(spender: address, amount: uint256) -> bool:
     return True
 
 
+@external
+def burn(amount: uint256):
+    self.balanceOf[msg.sender] -= amount
+    self.totalSupply -= amount
+
+
 @internal
 def _move(src: address, dst: address, amount: uint256):
+    assert dst != empty(address), "invalid receiver"
     self.balanceOf[src] -= amount
     burn: uint256 = 0
     if self.fee_divisor != 0:

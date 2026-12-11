@@ -151,7 +151,7 @@ costs only gas. A challenger pays the fee and the stake:
 |---|---|---|---|
 | reproduces | shared equally by the attesters' owners, remainder to the treasury | shared equally by the jurors' owners who voted with the verdict, remainder to the treasury | keep their bond |
 | does not reproduce | back to the challenger | as above | each with bond left is slashed, half to the challenger |
-| jury fails | back to the challenger | back to the challenger | keep their bond; the claim reopens |
+| jury fails | back to the challenger | burned (`burn` on the token: the supply drops) | keep their bond; the claim reopens and can be challenged again |
 
 ## Caps on held funds
 

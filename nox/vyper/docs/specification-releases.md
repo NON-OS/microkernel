@@ -26,10 +26,12 @@ Claim states: unclaimed, open, challenged, refuted, upheld.
 | `withdrawCredit(to)` | credit holder | Sends all of the credit of the caller. |
 
 `reproduced(anchorId, digest)` is true when the claim is upheld, or open
-with at least 3 attesters and the window of every attester passed. A verdict
-that the digest reproduces upholds the claim; one that it does not refutes
-it, and every attester with bond left is slashed for the challenger. A
-failed jury reopens the claim. The table in `economics.md` gives where the
+with at least 3 attesters and every attestation window passed, or
+challenged after it met those two (a challenge alone never stops the
+machines on a release). A verdict that the digest reproduces upholds the
+claim; one that it does not refutes it, and every attester with bond left
+is slashed for the challenger. A failed jury reopens the claim, returns
+the stake and burns the jury fee. The table in `economics.md` gives where the
 fee and stake go.
 
 Views: `reproduced`, `claimOf`, `challenges` (challenges opened per

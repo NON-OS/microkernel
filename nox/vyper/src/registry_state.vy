@@ -46,6 +46,9 @@ struct Claim:
     stake: uint256
     juryId: bytes32
     attesters: DynArray[bytes32, MAX_ATTESTERS]
+    # The claim counted (quorum met and window over) when it was challenged:
+    # it keeps counting until a refutation lands (review R1).
+    counted: bool
 
 struct Attestation:
     digest: bytes32
@@ -55,6 +58,11 @@ struct Attestation:
 
 event Credited:
     account: indexed(address)
+    amount: uint256
+
+# Emitted when a failed jury on a challenge burns its fee (review R1).
+event FeeBurned:
+    claimId: indexed(bytes32)
     amount: uint256
 
 bond: public(immutable(INoxRegistryBond))  # paired: the bond whose machines attest

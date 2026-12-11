@@ -129,8 +129,10 @@ def releaseLock(anchorId: bytes32, machineId: bytes32):
 def reproduced(anchorId: bytes32, digest: bytes32) -> bool:
     """
     @notice Returns whether a digest counts as a reproducible build of an
-            anchor: a jury upheld it, or its claim is open with at least QUORUM
-            attesters and every attestation window has passed.
+            anchor: a jury upheld it; or its claim is open with at least
+            QUORUM attesters and every attestation window has passed; or it
+            counted so when it was challenged and no refutation has landed
+            (review R1), so a challenge alone never stops its machines.
     @param anchorId The anchor id.
     @param digest The digest.
     @return True if the digest counts.
@@ -138,6 +140,8 @@ def reproduced(anchorId: bytes32, digest: bytes32) -> bool:
     cid: bytes32 = registry_state._claim_id(anchorId, digest)
     c: uint8 = registry_state.claims[cid].state
     if c == registry_state.UPHELD:
+        return True
+    if c == registry_state.CHALLENGED and registry_state.claims[cid].counted:
         return True
     return (c == registry_state.OPEN
             and len(registry_state.claims[cid].attesters) >= registry_state.QUORUM
