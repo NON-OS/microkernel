@@ -9,6 +9,7 @@ forge fmt --check
 # Sources alone, so the warnings of no dependency can crowd out ours.
 forge build --force --skip test --skip script --deny warnings
 forge build --deny warnings
+python3 tools/export.py --check
 forge test --no-match-path 'test/fork/*'
 if command -v halmos >/dev/null; then
     halmos --match-contract SymbolicTest --loop 24 --solver-timeout-assertion 0

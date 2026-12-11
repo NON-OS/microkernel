@@ -1,0 +1,27 @@
+# The NOX build package
+
+Everything the owner needs to build, test and deploy the NOX contracts on
+their own network, with nothing left to guess. Nothing in this package has
+been deployed to any network, and no transaction has been sent. Every
+contract is built and tested here on a local fork of Ethereum mainnet with
+the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
+
+| Part | Where | State |
+|---|---|---|
+| NoxMachineBond | `contracts/src/NoxMachineBond.sol`, `contracts/spec/SPEC.md` | EXISTS, tested |
+| NoxWorkSettlement: escrow, bounties, hidden test vaults | `contracts/src/NoxWorkSettlement.sol` | EXISTS, tested |
+| NoxJury | `contracts/src/NoxJury.sol`, `contracts/spec/JURY-EVIDENCE.md` | EXISTS, tested |
+| Fee router: cap 10%, timelocked, 70% verifiers, 20% creators, 10% treasury | inside NoxWorkSettlement (`settlement/SettlePools.sol`, `lib/FeeSplit.sol`) | EXISTS, tested |
+| NoxProofBounty | | TO BUILD |
+| NoxReleaseRegistry | | TO BUILD |
+| ABI JSON | `abi/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
+| Storage layouts | `layout/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
+| Invariants, each with its test | `contracts/spec/INVARIANTS.md` | EXISTS |
+| Threat model | `contracts/spec/THREAT-MODEL.md` | EXISTS; to be rewritten attacker-first |
+| Economics | `contracts/spec/ECONOMICS.md` | EXISTS; to be extended |
+| Governance, pause and upgrade policy | `contracts/spec/GOVERNANCE.md` | EXISTS |
+| Deploy scripts the owner runs | `contracts/script/` | devnet only; TO BUILD for a chosen network |
+
+`contracts/tools/check.sh` runs the whole check: dependency pins, format,
+build with warnings denied, the ABI and layout drift check, the unit, fuzz
+and invariant suites, halmos, and, with `NOX_FORK_RPC` set, the fork suite.

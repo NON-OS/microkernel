@@ -1,0 +1,134 @@
+[
+  {
+    "label": "paused",
+    "offset": 0,
+    "slot": 0,
+    "type": "bool"
+  },
+  {
+    "label": "feeBps",
+    "offset": 1,
+    "slot": 0,
+    "type": "uint16"
+  },
+  {
+    "label": "juryFee",
+    "offset": 0,
+    "slot": 1,
+    "type": "uint256"
+  },
+  {
+    "label": "cap",
+    "offset": 0,
+    "slot": 2,
+    "type": "uint256"
+  },
+  {
+    "label": "held",
+    "offset": 0,
+    "slot": 3,
+    "type": "uint256"
+  },
+  {
+    "label": "pooled",
+    "offset": 0,
+    "slot": 4,
+    "type": "uint256"
+  },
+  {
+    "label": "totalCredit",
+    "offset": 0,
+    "slot": 5,
+    "type": "uint256"
+  },
+  {
+    "label": "credit",
+    "offset": 0,
+    "slot": 6,
+    "type": "mapping(address => uint256)"
+  },
+  {
+    "label": "listings",
+    "offset": 0,
+    "slot": 7,
+    "type": "mapping(bytes32 => struct IWorkTypes.Entry)"
+  },
+  {
+    "label": "orders",
+    "offset": 0,
+    "slot": 8,
+    "type": "mapping(bytes32 => struct IWorkTypes.Order)"
+  },
+  {
+    "label": "channels",
+    "offset": 0,
+    "slot": 9,
+    "type": "mapping(bytes32 => struct IWorkTypes.Channel)"
+  },
+  {
+    "label": "bounties",
+    "offset": 0,
+    "slot": 10,
+    "type": "mapping(bytes32 => struct IWorkTypes.Bounty)"
+  },
+  {
+    "label": "disputes",
+    "offset": 0,
+    "slot": 11,
+    "type": "mapping(bytes32 => struct IWorkTypes.Dispute)"
+  },
+  {
+    "label": "orderNonce",
+    "offset": 0,
+    "slot": 12,
+    "type": "mapping(address => uint256)"
+  },
+  {
+    "label": "openNonce",
+    "offset": 0,
+    "slot": 13,
+    "type": "mapping(address => uint64)"
+  },
+  {
+    "label": "postNonce",
+    "offset": 0,
+    "slot": 14,
+    "type": "mapping(address => uint256)"
+  },
+  {
+    "label": "poolPot",
+    "offset": 0,
+    "slot": 15,
+    "type": "mapping(uint64 => mapping(uint8 => uint256))"
+  },
+  {
+    "label": "poolWeight",
+    "offset": 0,
+    "slot": 16,
+    "type": "mapping(uint64 => mapping(uint8 => uint256))"
+  },
+  {
+    "label": "weightOf",
+    "offset": 0,
+    "slot": 17,
+    "type": "mapping(uint64 => mapping(uint8 => mapping(address => uint256)))"
+  },
+  {
+    "label": "_nameFallback",
+    "offset": 0,
+    "slot": 18,
+    "type": "string"
+  },
+  {
+    "label": "_versionFallback",
+    "offset": 0,
+    "slot": 19,
+    "type": "string"
+  },
+  {
+    "label": "poolClaimed",
+    "offset": 0,
+    "slot": 20,
+    "type": "mapping(uint64 => mapping(uint8 => mapping(address => bool)))"
+  }
+]
