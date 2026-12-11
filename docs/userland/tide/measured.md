@@ -125,6 +125,20 @@ design they change is in [design.md](design.md).
   (`quantize_classes`). Its profile share on the AMX class fell from 5.1%
   to 2.2%. pp2048, nine pairs: AMX 172.3 to 175.3 tok/s (seven faster),
   AVX2 97.6 to 97.3 (flat).
+- **Fused multiply-adds in attention, on every class.** The attention
+  numeric contract changes: each step of `dot8` eight running sums and
+  each key term of the weighing is one fused multiply-add, on every
+  class at the same points in the same order (`kernels::fused`: FMADD on
+  AArch64, FMLA in NEON, VFMADD on x86, and the software of libm `fmaf`
+  elsewhere, held to an exact reference in `fused_fma`). Set aside
+  earlier because it bought nothing (below); with the bounds checks gone
+  from the paired kernels (above) their loops are bound by floating-point
+  issue, which the fusing halves. pp2048, three pairs each: AMX 183.6 to
+  186.2 tok/s, VNNI 146.6 to 147.2, AVX2 106.6 to 107.5. A throwaway
+  AVX-512-only build measured 173.2 to 180.9 the same way. The scalar
+  reference pays for its software `fmaf`: at 128 tokens, three pairs,
+  prefill 8.97 to 8.40 tok/s (-6%) and decode 6.02 to 5.74 (-5%). Logits
+  change in their last bits; the greedy tokens of the check prompt do not.
 
 ## Set aside
 
@@ -140,8 +154,9 @@ it; none won, so none is in the engine.
   faster). The register-held four rows by two groups stays.
 - **Fused multiply-add in attention.** The two-query scores and value
   weighing on `vfmadd` left their profile shares unchanged (10.0% and
-  9.4%) and pp2048 at 137.2 against 136.5 tok/s: attention is not bound
-  by floating-point issue, so changing the bits of every class buys nothing.
+  9.4%) and pp2048 at 137.2 against 136.5 tok/s: attention was then
+  bound by its bounds checks, not by floating-point issue. Adopted later,
+  once those were gone (above).
 - **512-bit attention.** Two keys to a register in the scores and
   sixteen outputs a lane group in the weighing: shares 10% to 10% and
   9.2% to 8.0%, pp2048 within noise.

@@ -70,7 +70,8 @@ impl Kernels {
     }
 
     /// The f32 dot product of the attention: eight running sums, element i into
-    /// sum i mod 8, multiply then add, then the sums added pairwise.
+    /// sum i mod 8, each step one fused multiply-add (`fused::fma`), then
+    /// the sums added pairwise.
     pub fn dot8(&self, a: &[f32], b: &[f32]) -> f32 {
         (self.dot8)(a, b)
     }

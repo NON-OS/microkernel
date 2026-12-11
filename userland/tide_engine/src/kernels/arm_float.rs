@@ -26,15 +26,16 @@ fn load4(x: &[f32]) -> float32x4_t {
 }
 
 /// Eight running sums held as two vectors, element i into sum i mod 8,
-/// multiply then add as the scalar loop does, then the sums added pairwise.
+/// each step one fused multiply-add (FMLA) as the scalar loop
+/// `fused::fma`, then the sums added pairwise.
 #[target_feature(enable = "neon")]
 fn dot8_simd(a: &[f32], b: &[f32]) -> f32 {
     let (mut lo, mut hi) = (vdupq_n_f32(0.0), vdupq_n_f32(0.0));
     let (ca, cb) = (a.chunks_exact(8), b.chunks_exact(8));
     let (ra, rb) = (ca.remainder(), cb.remainder());
     for (x, y) in ca.zip(cb) {
-        lo = vaddq_f32(lo, vmulq_f32(load4(x), load4(y)));
-        hi = vaddq_f32(hi, vmulq_f32(load4(&x[4..]), load4(&y[4..])));
+        lo = vfmaq_f32(lo, load4(x), load4(y));
+        hi = vfmaq_f32(hi, load4(&x[4..]), load4(&y[4..]));
     }
     let mut l = [0f32; 8];
     // SAFETY: `l` is eight writable f32, and the stores have no alignment rule.
@@ -43,7 +44,7 @@ fn dot8_simd(a: &[f32], b: &[f32]) -> f32 {
         vst1q_f32(l.as_mut_ptr().add(4), hi);
     }
     for (i, (x, y)) in ra.iter().zip(rb).enumerate() {
-        l[i] += x * y;
+        l[i] = super::fused::fma(*x, *y, l[i]);
     }
     super::fold::pairwise(l)
 }

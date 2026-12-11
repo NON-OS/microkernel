@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The one attention head of one row over its decoded keys and values: scores
 //! by the class `dot8`, scaled; softmax by tide `exp::exp`; each value
-//! weighed into the output in key order. A class with AVX2 runs the same
+//! weighed into the output in key order, each term one fused multiply-add
+//! (`fused::fma`). A class with AVX2 runs the same
 //! arithmetic eight keys and 64 outputs at a time (`x86_attend`), each
 //! score and each output made by the same operations in the same order,
 //! so every class gives the same bits.
@@ -47,7 +48,7 @@ pub fn head(k: &Kernels, q: &[f32], ks: &[f32], vs: &[f32], scale: f32, o: &mut 
     weights(k, &mut s);
     for (p, v) in s.iter().zip(vs.chunks_exact(o.len())) {
         for (acc, x) in o.iter_mut().zip(v) {
-            *acc += p * x;
+            *acc = super::fused::fma(*p, *x, *acc);
         }
     }
 }

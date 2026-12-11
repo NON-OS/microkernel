@@ -36,11 +36,12 @@ fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
     fold_q6_k!(row, d, qs, bsums, |w, a, _s| q6_k::block_isum(w, a))
 }
 
-/// Eight running sums, element i into sum i mod 8, multiply then add.
+/// Eight running sums, element i into sum i mod 8, each step one fused
+/// multiply-add (`fused::fma`).
 pub fn dot8(a: &[f32], b: &[f32]) -> f32 {
     let mut acc = [0f32; 8];
     for (i, (x, y)) in a.iter().zip(b).enumerate() {
-        acc[i % 8] += x * y;
+        acc[i % 8] = super::fused::fma(*x, *y, acc[i % 8]);
     }
     pairwise(acc)
 }

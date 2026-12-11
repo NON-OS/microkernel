@@ -38,8 +38,8 @@ in the same order, whatever else shares its batch and however many workers
 run. A quantized dot product sums its integer products exactly and adds one
 float term per block in block order, so a SIMD kernel that gets the integers
 right gets the same bits as the scalar one. The attention f32 dot product
-has one fixed order too (`forward::dot8`: eight running sums, multiply then
-add, never fused, added pairwise), which an eight-lane register reproduces.
+has one fixed order too (`kernels::dot8`: eight running sums, each step one
+fused multiply-add, added pairwise), which an eight-lane register reproduces.
 This is what deterministic waves rest on, and `tide_engine_proofs` shows it:
 a row computed beside rows of other sessions, or by 1, 2, 3 or 8 threads,
 has the same bits as the row alone, and a prompt run as one batch equals the

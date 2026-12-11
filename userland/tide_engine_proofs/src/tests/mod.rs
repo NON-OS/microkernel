@@ -41,6 +41,8 @@ mod fitted;
 mod fitted_file;
 pub(crate) mod forward;
 mod forward_batch;
+mod fused_fma;
+mod fused_fma_ref;
 mod gate;
 mod gate_records;
 mod gguf;

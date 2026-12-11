@@ -89,8 +89,8 @@ pub(super) fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
 }
 
 pub fn dot8(a: &[f32], b: &[f32]) -> f32 {
-    // SAFETY: x86::dot8 needs AVX2; only tables `kernels` hands out after
-    // CPUID shows it name this function.
+    // SAFETY: x86::dot8 needs AVX2 and FMA; only tables `kernels` hands out
+    // after CPUID shows both name this function.
     unsafe { super::x86::dot8(a, b) }
 }
 

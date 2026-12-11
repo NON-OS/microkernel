@@ -14,12 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! `attend::head` scores and weighing on AVX2. A score is `dot8`:
-//! eight running sums, element i into sum i mod 8, multiply then add, then
-//! the eight added pairwise. Eight keys are taken at once, one register of
+//! eight running sums, element i into sum i mod 8, each step one fused
+//! multiply-add, then the eight added pairwise. Eight keys are taken at once, one register of
 //! sums each; a transpose puts key the sum j of the k in lane k of register j, and
 //! the pairwise adds of the eight registers give each lane its key score
 //! by the same tree. The weighing keeps 64 outputs in registers while the
-//! keys go by, each output adding its keys' terms in key order.
+//! keys go by, each output adding its keys' terms in key order, each term
+//! one fused multiply-add as `fused::fma` rounds it.
 
 use super::x86::{dot8, load_ps};
 use super::x86_attend_sum::finish;
@@ -27,7 +28,7 @@ use core::arch::x86_64::*;
 
 /// Keys `first..first + 8` of `ks` against `q`, each `dot8(q, key) *
 /// scale`; the keys' length is `q.len()`, a multiple of 8.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 pub(super) fn block8(q: &[f32], ks: &[f32], first: usize, scale: f32) -> [f32; 8] {
     let hd = q.len();
     let mut acc = [_mm256_setzero_ps(); 8];
@@ -35,14 +36,14 @@ pub(super) fn block8(q: &[f32], ks: &[f32], first: usize, scale: f32) -> [f32; 8
         let x = load_ps(&q[c..]);
         for (k, a) in acc.iter_mut().enumerate() {
             let y = load_ps(&ks[(first + k) * hd + c..]);
-            *a = _mm256_add_ps(*a, _mm256_mul_ps(x, y));
+            *a = _mm256_fmadd_ps(x, y, *a);
         }
     }
     finish(acc, scale)
 }
 
 /// `out[k]`: `dot8(q, key k) * scale` for each `q.len()`-value key in `ks`.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 pub(super) fn scores(q: &[f32], ks: &[f32], scale: f32, out: &mut [f32]) {
     let hd = q.len();
     let whole = if hd.is_multiple_of(8) { out.len() - out.len() % 8 } else { 0 };
@@ -56,7 +57,7 @@ pub(super) fn scores(q: &[f32], ks: &[f32], scale: f32, out: &mut [f32]) {
 
 /// `o[d] += p[k] * vs[k][d]` for every key k in order, each `o.len()`
 /// values long.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 pub(super) fn weigh(p: &[f32], vs: &[f32], o: &mut [f32]) {
     let hv = o.len();
     let whole = hv - hv % 8;
@@ -73,7 +74,7 @@ pub(super) fn weigh(p: &[f32], vs: &[f32], o: &mut [f32]) {
             let pv = _mm256_set1_ps(*pk);
             let v = &vs[k * hv + d0..];
             for (j, a) in acc.iter_mut().enumerate().take(w) {
-                *a = _mm256_add_ps(*a, _mm256_mul_ps(pv, load_ps(&v[8 * j..])));
+                *a = _mm256_fmadd_ps(pv, load_ps(&v[8 * j..]), *a);
             }
         }
         for (j, a) in acc.iter().enumerate().take(w) {
@@ -82,7 +83,7 @@ pub(super) fn weigh(p: &[f32], vs: &[f32], o: &mut [f32]) {
     }
     for (k, pk) in p.iter().enumerate() {
         for d in whole..hv {
-            o[d] += pk * vs[k * hv + d];
+            o[d] = super::fused::fma(*pk, vs[k * hv + d], o[d]);
         }
     }
 }

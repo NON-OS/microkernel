@@ -92,6 +92,7 @@ mod class;
 mod declared;
 pub mod exp;
 mod fold;
+pub mod fused;
 mod gate;
 pub(crate) mod plain;
 pub(crate) mod plain_low;

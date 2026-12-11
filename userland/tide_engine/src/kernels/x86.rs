@@ -61,19 +61,19 @@ pub fn lanes(v: __m256) -> [f32; 8] {
 }
 
 /// The attention dot product on one 256-bit register: lane i holds sum
-/// i mod 8, multiply then add as two instructions, never fused, so the lanes
-/// equal the scalar sums bit for bit. AVX-512 machines run it too.
-#[target_feature(enable = "avx2")]
+/// i mod 8, each step one fused multiply-add, as `fused::fma` rounds, so
+/// the lanes equal the scalar sums bit for bit. AVX-512 machines run it too.
+#[target_feature(enable = "avx2,fma")]
 pub fn dot8(a: &[f32], b: &[f32]) -> f32 {
     let mut acc = _mm256_setzero_ps();
     let (ca, cb) = (a.chunks_exact(8), b.chunks_exact(8));
     let (ra, rb) = (ca.remainder(), cb.remainder());
     for (x, y) in ca.zip(cb) {
-        acc = _mm256_add_ps(acc, _mm256_mul_ps(load_ps(x), load_ps(y)));
+        acc = _mm256_fmadd_ps(load_ps(x), load_ps(y), acc);
     }
     let mut l = lanes(acc);
     for (i, (x, y)) in ra.iter().zip(rb).enumerate() {
-        l[i] += x * y;
+        l[i] = super::fused::fma(*x, *y, l[i]);
     }
     super::fold::pairwise(l)
 }

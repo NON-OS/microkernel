@@ -25,7 +25,7 @@ use super::x86_attend_sum::finish;
 use core::arch::x86_64::*;
 
 /// `block8` for queries `q0` and `q1` against keys `first..first + 8`.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 pub(super) fn block8x2(
     q0: &[f32],
     q1: &[f32],
@@ -48,8 +48,8 @@ pub(super) fn block8x2(
             for k in 0..4 {
                 // SAFETY: as above, inside key `first + half + k`, in `ks`.
                 let y = unsafe { _mm256_loadu_ps(ks.as_ptr().add((first + half + k) * hd + c)) };
-                s0[k] = _mm256_add_ps(s0[k], _mm256_mul_ps(x0, y));
-                s1[k] = _mm256_add_ps(s1[k], _mm256_mul_ps(x1, y));
+                s0[k] = _mm256_fmadd_ps(x0, y, s0[k]);
+                s1[k] = _mm256_fmadd_ps(x1, y, s1[k]);
             }
         }
         a0[half..half + 4].copy_from_slice(&s0);
@@ -60,7 +60,7 @@ pub(super) fn block8x2(
 
 /// Outputs `d0..d0 + 8 w` (w at most 4) of two queries with the values of
 /// `keys` weighed in, in key order.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 fn weigh2(
     (p0, p1): (&[f32], &[f32]),
     vs: &[f32],
@@ -81,8 +81,8 @@ fn weigh2(
             // SAFETY: d0 + 8 j + 8 <= hv, so the eight f32 are inside key
             // k value, which `vs` holds (checked above); no alignment rule.
             let x = unsafe { _mm256_loadu_ps(vs.as_ptr().add(k * hv + d0 + 8 * j)) };
-            a0[j] = _mm256_add_ps(a0[j], _mm256_mul_ps(w0, x));
-            a1[j] = _mm256_add_ps(a1[j], _mm256_mul_ps(w1, x));
+            a0[j] = _mm256_fmadd_ps(w0, x, a0[j]);
+            a1[j] = _mm256_fmadd_ps(w1, x, a1[j]);
         }
     }
     for j in 0..w {
@@ -93,7 +93,7 @@ fn weigh2(
 
 /// `x86_attend_many::weigh` for the leading queries that come in pairs
 /// reaching the same keys, the block of values from `first`; how many.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 pub(super) fn weigh_pairs(
     p: &[f32],
     vs: &[f32],
@@ -114,8 +114,8 @@ pub(super) fn weigh_pairs(
         }
         for k in keys {
             for d in whole..hv {
-                a[d] += ps.0[k] * vs[k * hv + d];
-                b[d] += ps.1[k] * vs[k * hv + d];
+                a[d] = super::fused::fma(ps.0[k], vs[k * hv + d], a[d]);
+                b[d] = super::fused::fma(ps.1[k], vs[k * hv + d], b[d]);
             }
         }
         paired += 2;

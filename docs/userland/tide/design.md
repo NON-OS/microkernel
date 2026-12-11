@@ -92,8 +92,10 @@ products exactly and adds one float term per block, in block order, with
 the steps in `kernels::fold`, which every class expands from one
 definition. A SIMD kernel that forms the integer sums exactly therefore
 gives the bits of the scalar kernel. The f32 dot product of the attention has one
-fixed order too (`forward::dot8`: eight running sums, multiply then add,
-never fused, added pairwise). The exponential of the softmax is tide
+fixed order too (`kernels::dot8`: eight running sums, each step one fused
+multiply-add, added pairwise), and so has the weighing of the values (one
+fused multiply-add a key, in key order); `kernels::fused` holds the
+rounding every class gives those steps. The exponential of the softmax is tide
 (`kernels::exp`): one range reduction and one polynomial, written the same
 way in the scalar code and in every class, within 2 units in the last
 place of the expf of libm over the scores' range.

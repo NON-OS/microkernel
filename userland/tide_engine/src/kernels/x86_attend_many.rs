@@ -31,7 +31,7 @@ pub(super) const VALUES: usize = 16;
 /// the queries are `hd` values each in `qs`. Two queries that both reach a
 /// whole block take it together: in `x86_attend_two` with `wide` (a class
 /// with AVX-512), else in `x86_attend_pair`.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 pub(super) fn scores(
     qs: &[f32],
     ks: &[f32],
@@ -76,7 +76,7 @@ pub(super) fn scores(
 
 /// `o[i * hv + d] += p[i * n + k] * vs[k * hv + d]` for each query i and
 /// each key k below `upto[i]`, in key order.
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx2,fma")]
 pub(super) fn weigh(p: &[f32], vs: &[f32], upto: &[usize], n: usize, o: &mut [f32], wide: bool) {
     let hv = o.len() / upto.len();
     let whole = hv - hv % 8;
@@ -103,7 +103,7 @@ pub(super) fn weigh(p: &[f32], vs: &[f32], upto: &[usize], n: usize, o: &mut [f3
                 for k in keys.clone() {
                     let (pv, v) = (_mm256_set1_ps(pi[k]), &vs[k * hv + d0..]);
                     for (j, a) in acc.iter_mut().enumerate().take(w) {
-                        *a = _mm256_add_ps(*a, _mm256_mul_ps(pv, load_ps(&v[8 * j..])));
+                        *a = _mm256_fmadd_ps(pv, load_ps(&v[8 * j..]), *a);
                     }
                 }
                 for (j, a) in acc.iter().enumerate().take(w) {
@@ -112,7 +112,7 @@ pub(super) fn weigh(p: &[f32], vs: &[f32], upto: &[usize], n: usize, o: &mut [f3
             }
             for k in keys {
                 for d in whole..hv {
-                    oi[d] += pi[k] * vs[k * hv + d];
+                    oi[d] = super::fused::fma(pi[k], vs[k * hv + d], oi[d]);
                 }
             }
         }
