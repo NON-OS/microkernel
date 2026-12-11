@@ -43,7 +43,9 @@ pub extern "C" fn mk_pci_config_read(
     offset: u32,
     width: u32,
 ) -> i64 {
-    call_raw(N_MK_PCI_CONFIG_READ, [device_id, claim_epoch, offset as u64, width as u64, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_PCI_CONFIG_READ, [device_id, claim_epoch, offset as u64, width as u64, 0, 0]) }
 }
 
 #[no_mangle]
@@ -53,5 +55,7 @@ pub extern "C" fn mk_pci_config_write(
     offset: u32,
     value: u16,
 ) -> i64 {
-    call_raw(N_MK_PCI_CONFIG_WRITE, [device_id, claim_epoch, offset as u64, value as u64, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_PCI_CONFIG_WRITE, [device_id, claim_epoch, offset as u64, value as u64, 0, 0]) }
 }

@@ -16,13 +16,17 @@ pub const TTY_STDERR: u64 = 1 << 2;
 /// Say which of child `pid` streams reach the terminal of the caller, and its
 /// size in cells. The parent of Only the child may; zero streams clears it.
 pub fn mk_tty_set(pid: u32, streams: u64, cols: u16, rows: u16) -> i64 {
-    call_raw(N_MK_TTY_SET, [pid as u64, streams, cols as u64, rows as u64, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_TTY_SET, [pid as u64, streams, cols as u64, rows as u64, 0, 0]) }
 }
 
 /// The size, as `(cols, rows)`, of the terminal the stream of the caller `fd`
 /// (0, 1 or 2) reaches, or `None` when it reaches none.
 pub fn mk_tty_query(fd: u32) -> Option<(u16, u16)> {
-    let rc = call_raw(N_MK_TTY_QUERY, [fd as u64, 0, 0, 0, 0, 0]);
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    let rc = unsafe { call_raw(N_MK_TTY_QUERY, [fd as u64, 0, 0, 0, 0, 0]) };
     (rc >= 0).then_some(((rc & 0xFFFF) as u16, ((rc >> 16) & 0xFFFF) as u16))
 }
 

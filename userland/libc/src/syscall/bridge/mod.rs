@@ -17,4 +17,4 @@ mod call_diverging;
 mod call_raw;
 
 pub(crate) use call_diverging::call_diverging;
-pub use call_raw::call_raw;
+pub use call_raw::{call_raw, mk_syscall_raw};

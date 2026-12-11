@@ -24,12 +24,16 @@ use crate::syscall::{call_raw, N_MK_SURFACE_FENCE_RELEASE, N_MK_SURFACE_FENCE_WA
 /// Returns the surface new count, or a negative errno.
 #[no_mangle]
 pub extern "C" fn mk_surface_fence_release(handle: u64) -> i64 {
-    call_raw(N_MK_SURFACE_FENCE_RELEASE, [handle, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SURFACE_FENCE_RELEASE, [handle, 0, 0, 0, 0, 0]) }
 }
 
 /// the project of `sid` waits until its count is not `seen`, at most
 /// `timeout_ms` (0 only reads it). Returns the count, or a negative errno.
 #[no_mangle]
 pub extern "C" fn mk_surface_fence_wait(sid: u64, seen: u32, timeout_ms: u64) -> i64 {
-    call_raw(N_MK_SURFACE_FENCE_WAIT, [sid, seen as u64, timeout_ms, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SURFACE_FENCE_WAIT, [sid, seen as u64, timeout_ms, 0, 0, 0]) }
 }

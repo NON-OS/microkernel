@@ -20,5 +20,7 @@ use crate::syscall::{call_raw, N_MK_THREAD_SPAWN};
 /// a stack outside the user half, ENOMEM when the kernel could not build it.
 /// Nothing is passed in registers; whatever the thread needs rides its stack.
 pub extern "C" fn mk_thread_spawn(entry: u64, stack: u64) -> i64 {
-    call_raw(N_MK_THREAD_SPAWN, [entry, stack, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_THREAD_SPAWN, [entry, stack, 0, 0, 0, 0]) }
 }

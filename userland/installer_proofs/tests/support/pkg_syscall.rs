@@ -30,9 +30,16 @@ pub use load::{reset, take, N_MK_CAPSULE_LOAD};
 pub const N_MK_CAPSULE_VERIFY: i64 = load::tag::tag4(b"MCVF");
 pub const N_MK_SERVICE_LOOKUP: i64 = load::tag::tag4(b"MSVL");
 
-pub fn call_raw(num: i64, args: [u64; 6]) -> i64 {
+/// The host stand-in for libc `call_raw`, unsafe as that is.
+///
+/// # Safety
+///
+/// As libc `call_raw`: every argument read as an address names memory the
+/// caller holds for the call.
+pub unsafe fn call_raw(num: i64, args: [u64; 6]) -> i64 {
     match num {
-        N_MK_CAPSULE_LOAD => load::call_raw(num, args),
+        // SAFETY: the caller of this call holds what `load::call_raw` asks.
+        N_MK_CAPSULE_LOAD => unsafe { load::call_raw(num, args) },
         N_MK_CAPSULE_VERIFY => crate::verify::call(args[0], args[1]),
         N_MK_SERVICE_LOOKUP => crate::services::call(args),
         _ => panic!("syscall {num:#x} has no host stand-in"),

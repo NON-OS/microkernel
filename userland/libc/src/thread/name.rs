@@ -26,7 +26,9 @@ pub const THREAD_LABEL_LEN: usize = 16;
 /// character in 16 bytes. 0, or EINVAL for a name that is not text or holds
 /// a control character, EFAULT for one not in the memory of this process.
 pub fn mk_thread_name_set(name: &[u8]) -> i64 {
-    call_raw(N_MK_THREAD_NAME, [0, 0, name.as_ptr() as u64, name.len() as u64, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_THREAD_NAME, [0, 0, name.as_ptr() as u64, name.len() as u64, 0, 0]) }
 }
 
 /// `pid` label into `out`: its length, or ESRCH for a thread there is not
@@ -34,5 +36,7 @@ pub fn mk_thread_name_set(name: &[u8]) -> i64 {
 /// it or holds AttestRead or ProcessControl), EINVAL for an `out` too short.
 pub fn mk_thread_name_get(pid: u32, out: &mut [u8; THREAD_LABEL_LEN]) -> i64 {
     let args = [1, u64::from(pid), out.as_mut_ptr() as u64, out.len() as u64, 0, 0];
-    call_raw(N_MK_THREAD_NAME, args)
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_THREAD_NAME, args) }
 }

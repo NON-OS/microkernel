@@ -48,5 +48,8 @@ pub struct CapsuleLoadRequest {
 // a stable negative errno: -13 rejected by verification, -14 fault, -22 invalid
 // request. Gated on the IPC capability.
 pub extern "C" fn mk_capsule_load(req: *const CapsuleLoadRequest) -> i64 {
-    call_raw(N_MK_CAPSULE_LOAD, [req as u64, 0, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_CAPSULE_LOAD, [req as u64, 0, 0, 0, 0, 0]) }
 }

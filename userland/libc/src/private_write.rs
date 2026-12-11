@@ -22,5 +22,7 @@ use crate::syscall::{call_raw, N_MK_PRIVATE_WRITE};
 /// nowhere else. Returns the bytes taken, -16 (EBUSY) when the inbox is
 /// full and nothing was taken, or -19 (ENODEV) when there is no inbox.
 pub fn mk_private_write(buf: &[u8]) -> i64 {
-    call_raw(N_MK_PRIVATE_WRITE, [buf.as_ptr() as u64, buf.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_PRIVATE_WRITE, [buf.as_ptr() as u64, buf.len() as u64, 0, 0, 0, 0]) }
 }

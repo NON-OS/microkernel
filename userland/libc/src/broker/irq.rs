@@ -44,23 +44,33 @@ pub extern "C" fn mk_irq_bind(
     vector_count: u32,
     out: *mut IrqBindOut,
 ) -> i64 {
-    call_raw(
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(
         N_MK_IRQ_BIND,
         [device_id, claim_epoch, irq_source as u64, flags as u64, vector_count as u64, out as u64],
-    )
+    ) }
 }
 
 #[no_mangle]
 pub extern "C" fn mk_irq_unbind(grant_id: u64) -> i64 {
-    call_raw(N_MK_IRQ_UNBIND, [grant_id, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_IRQ_UNBIND, [grant_id, 0, 0, 0, 0, 0]) }
 }
 
 #[no_mangle]
 pub extern "C" fn mk_irq_ack(grant_id: u64) -> i64 {
-    call_raw(N_MK_IRQ_ACK, [grant_id, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_IRQ_ACK, [grant_id, 0, 0, 0, 0, 0]) }
 }
 
 #[no_mangle]
 pub extern "C" fn mk_irq_poll(grant_id: u64, out: *mut IrqPollOut) -> i64 {
-    call_raw(N_MK_IRQ_POLL, [grant_id, out as u64, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_IRQ_POLL, [grant_id, out as u64, 0, 0, 0, 0]) }
 }

@@ -20,5 +20,8 @@ use super::types::InputEvent;
 
 #[no_mangle]
 pub extern "C" fn mk_input_event_post(ev: *const InputEvent) -> i64 {
-    call_raw(N_MK_INPUT_EVENT_POST, [ev as u64, 0, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_INPUT_EVENT_POST, [ev as u64, 0, 0, 0, 0, 0]) }
 }

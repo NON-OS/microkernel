@@ -19,7 +19,7 @@ mod numbers;
 mod raw;
 
 pub(crate) use bridge::call_diverging;
-pub use bridge::call_raw;
+pub use bridge::{call_raw, mk_syscall_raw};
 pub(crate) use numbers::{
     N_ADMIN_POLICY_PUSH, N_ADMIN_REBOOT, N_ADMIN_SHUTDOWN, N_CRYPTO_DECRYPT, N_CRYPTO_DECRYPT_AAD,
     N_CRYPTO_ENCRYPT, N_CRYPTO_ENCRYPT_AAD, N_CRYPTO_HASH, N_CRYPTO_HKDF_SHA256,

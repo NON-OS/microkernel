@@ -52,7 +52,10 @@ pub extern "C" fn mk_hv_post(
     buf: *const u8,
     len: usize,
 ) -> i64 {
-    call_raw(N_MK_HV_POST, [device_id, connection as u64, ty as u64, buf as u64, len as u64, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_HV_POST, [device_id, connection as u64, ty as u64, buf as u64, len as u64, 0]) }
 }
 
 /// The oldest message from the host for the caller into `out`, header and
@@ -60,7 +63,10 @@ pub extern "C" fn mk_hv_post(
 /// answers for that channel alone.
 #[no_mangle]
 pub extern "C" fn mk_hv_recv(device_id: u64, out: *mut [u8; MK_HV_MESSAGE_BYTES]) -> i64 {
-    call_raw(N_MK_HV_RECV, [device_id, out as u64, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_HV_RECV, [device_id, out as u64, 0, 0, 0, 0]) }
 }
 
 /// On the root: VMBus event flags but for channels given to drivers, up
@@ -68,14 +74,19 @@ pub extern "C" fn mk_hv_recv(device_id: u64, out: *mut [u8; MK_HV_MESSAGE_BYTES]
 /// word, 1 if its flag was set. How many words were written.
 #[no_mangle]
 pub extern "C" fn mk_hv_events(device_id: u64, out: *mut u64, words: usize) -> i64 {
-    call_raw(N_MK_HV_EVENTS, [device_id, out as u64, words as u64, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_HV_EVENTS, [device_id, out as u64, words as u64, 0, 0, 0]) }
 }
 
 /// Signal the host. On the root, on `connection`; on the record of a channel, on
 /// the connection the host named for it, with `connection` 0.
 #[no_mangle]
 pub extern "C" fn mk_hv_signal(device_id: u64, connection: u32) -> i64 {
-    call_raw(N_MK_HV_SIGNAL, [device_id, connection as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_HV_SIGNAL, [device_id, connection as u64, 0, 0, 0, 0]) }
 }
 
 /// Give the channel the host offered as `relid` a record of its own, for
@@ -84,5 +95,7 @@ pub extern "C" fn mk_hv_signal(device_id: u64, connection: u32) -> i64 {
 /// given. The holder of the VMBus root alone.
 #[no_mangle]
 pub extern "C" fn mk_hv_channel(root_device_id: u64, relid: u32) -> i64 {
-    call_raw(N_MK_HV_CHANNEL, [root_device_id, relid as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_HV_CHANNEL, [root_device_id, relid as u64, 0, 0, 0, 0]) }
 }

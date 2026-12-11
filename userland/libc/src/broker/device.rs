@@ -22,7 +22,10 @@ use crate::syscall::{call_raw, N_MK_DEVICE_CLAIM, N_MK_DEVICE_LIST, N_MK_DEVICE_
 
 #[no_mangle]
 pub extern "C" fn mk_device_list(class: u32, buf: *mut DeviceRecord, count: u64) -> i64 {
-    call_raw(N_MK_DEVICE_LIST, [class as u64, buf as u64, count, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_DEVICE_LIST, [class as u64, buf as u64, count, 0, 0, 0]) }
 }
 
 /// A device being reset between holders answers EAGAIN until it is back
@@ -33,13 +36,17 @@ pub extern "C" fn mk_device_list(class: u32, buf: *mut DeviceRecord, count: u64)
 pub extern "C" fn mk_device_claim(device_id: u64) -> i64 {
     let until = crate::time::Deadline::after_ms(RESET_MS);
     for _ in 0..TRY_CAP {
-        let got = call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0]);
+        // SAFETY: any pointer passed is from the borrowed slices of this function or
+        // references, live and as long as the length beside it for the call.
+        let got = unsafe { call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0]) };
         if got != EAGAIN || until.expired() {
             return got;
         }
         let _ = crate::mk_idle_ms(10);
     }
-    call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0]) }
 }
 
 const EAGAIN: i64 = -11;
@@ -53,5 +60,7 @@ const TRY_CAP: u32 = 5000;
 
 #[no_mangle]
 pub extern "C" fn mk_device_release(device_id: u64) -> i64 {
-    call_raw(N_MK_DEVICE_RELEASE, [device_id, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DEVICE_RELEASE, [device_id, 0, 0, 0, 0, 0]) }
 }

@@ -33,5 +33,7 @@ pub fn mk_idle_ms(ms: u64) -> i64 {
     // Lives across the call and is four-byte aligned, both of which the kernel
     // checks before it will park anyone.
     let word: u32 = 0;
-    call_raw(N_MK_FUTEX_WAIT, [&word as *const u32 as u64, 0, ms, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FUTEX_WAIT, [&word as *const u32 as u64, 0, ms, 0, 0, 0]) }
 }

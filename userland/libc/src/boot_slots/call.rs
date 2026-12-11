@@ -23,7 +23,9 @@ use crate::syscall::{call_raw, N_MK_BOOT_SLOTS};
 /// length, or a negative errno: EPERM without the capability, ENOENT when the
 /// kernel did not admit the loader or an image carries no trailer.
 pub fn mk_boot_slots(out: &mut [u8; BOOT_SLOTS_LEN]) -> i64 {
-    call_raw(N_MK_BOOT_SLOTS, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_BOOT_SLOTS, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }
 
 /// The slots, read and parsed; `None` when the kernel refused or the record

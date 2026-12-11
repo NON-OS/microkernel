@@ -54,5 +54,8 @@ pub struct BootFramebufferInfo {
 #[no_mangle]
 pub extern "C" fn mk_boot_framebuffer(device_id: u64, out: *mut BootFramebufferInfo) -> i64 {
     let len = size_of::<BootFramebufferInfo>() as u64;
-    call_raw(N_MK_BOOT_FRAMEBUFFER, [device_id, out as u64, len, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_BOOT_FRAMEBUFFER, [device_id, out as u64, len, 0, 0, 0]) }
 }

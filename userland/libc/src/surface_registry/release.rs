@@ -18,5 +18,7 @@ use crate::syscall::{call_raw, N_MK_SURFACE_RELEASE};
 
 #[no_mangle]
 pub extern "C" fn mk_surface_release(handle: u64) -> i64 {
-    call_raw(N_MK_SURFACE_RELEASE, [handle, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SURFACE_RELEASE, [handle, 0, 0, 0, 0, 0]) }
 }

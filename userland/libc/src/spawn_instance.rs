@@ -24,5 +24,7 @@ use crate::syscall::{call_raw, N_MK_SPAWN_INSTANCE};
 /// first-boot setup, -16 the request queue is full, -22 bad name. Gated on
 /// the SpawnWindow capability, so only the desktop shell may call it.
 pub fn mk_spawn_instance(name: &[u8]) -> i64 {
-    call_raw(N_MK_SPAWN_INSTANCE, [name.as_ptr() as u64, name.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SPAWN_INSTANCE, [name.as_ptr() as u64, name.len() as u64, 0, 0, 0, 0]) }
 }

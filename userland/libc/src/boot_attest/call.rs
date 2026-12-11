@@ -22,7 +22,9 @@ use crate::syscall::{call_raw, N_MK_BOOT_ATTEST};
 /// Fill `out` with the `MkBootAttest` record. Needs no capability: nothing in
 /// it identifies the machine. The record length, or a negative errno.
 pub fn mk_boot_attest(out: &mut [u8; BOOT_ATTEST_LEN]) -> i64 {
-    call_raw(N_MK_BOOT_ATTEST, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_BOOT_ATTEST, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }
 
 /// The verdict, read and parsed. `None` when the kernel did not answer or the

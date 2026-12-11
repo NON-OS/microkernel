@@ -26,7 +26,10 @@ pub fn mk_store_read(lba: u64, buf: *mut u8, len: usize) -> i64 {
     if buf.is_null() || len == 0 {
         return -22;
     }
-    call_raw(N_MK_STORE_READ, [lba, buf as u64, len as u64, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_STORE_READ, [lba, buf as u64, len as u64, 0, 0, 0]) }
 }
 
 /// Write `len` bytes (whole sectors) from `buf` at `lba`.
@@ -35,13 +38,18 @@ pub fn mk_store_write(lba: u64, buf: *const u8, len: usize) -> i64 {
     if buf.is_null() || len == 0 {
         return -22;
     }
-    call_raw(N_MK_STORE_WRITE, [lba, buf as u64, len as u64, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_STORE_WRITE, [lba, buf as u64, len as u64, 0, 0, 0]) }
 }
 
 /// Whether this boot keeps what is written: false until the person chose a
 /// mode that keeps, and false on a kernel that does not know the call.
 pub fn mk_keeping() -> bool {
-    call_raw(N_MK_KEEPING, [0; 6]) == 1
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    (unsafe { call_raw(N_MK_KEEPING, [0; 6]) }) == 1
 }
 
 /// Prepare the data volume of this disk for an update: its key sealed once more,
@@ -50,5 +58,7 @@ pub fn mk_keeping() -> bool {
 /// not open yet, EALREADY a passphrase keys it, ENOENT made for one kernel,
 /// EACCES this boot not approved, EIO the disk did not take it.
 pub fn mk_data_handover() -> i64 {
-    call_raw(N_MK_DATA_HANDOVER, [0; 6])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DATA_HANDOVER, [0; 6]) }
 }

@@ -18,5 +18,7 @@ use crate::syscall::{call_raw, N_MK_DISPLAY_VSYNC_WAIT};
 
 #[no_mangle]
 pub extern "C" fn mk_display_vsync_wait(display: u32) -> i64 {
-    call_raw(N_MK_DISPLAY_VSYNC_WAIT, [display as u64, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DISPLAY_VSYNC_WAIT, [display as u64, 0, 0, 0, 0, 0]) }
 }

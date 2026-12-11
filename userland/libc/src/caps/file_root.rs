@@ -25,7 +25,9 @@ use crate::syscall::{call_raw, N_MK_FILE_ROOT};
 /// ERANGE when the root does not fit in `buf`.
 pub fn mk_file_root(pid: u32, buf: &mut [u8]) -> Result<Option<usize>, i64> {
     let rc =
-        call_raw(N_MK_FILE_ROOT, [pid as u64, buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0]);
+        // SAFETY: any pointer passed is from the borrowed slices of this function or
+        // references, live and as long as the length beside it for the call.
+        unsafe { call_raw(N_MK_FILE_ROOT, [pid as u64, buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0]) };
     match rc {
         0 => Ok(None),
         n if n > 0 => Ok(Some(n as usize)),

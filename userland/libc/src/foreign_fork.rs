@@ -28,5 +28,7 @@ pub fn mk_foreign_fork(pid: u32) -> i64 {
 /// A fork whose child starts on `rsp` rather than the stack pointer of its parent,
 /// as a clone that names a stack asks; zero keeps those of the parent.
 pub fn mk_foreign_fork_at(pid: u32, rsp: u64) -> i64 {
-    call_raw(N_MK_FOREIGN_FORK, [pid as u64, rsp, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_FORK, [pid as u64, rsp, 0, 0, 0, 0]) }
 }

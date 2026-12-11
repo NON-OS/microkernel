@@ -28,8 +28,11 @@ pub extern "C" fn mk_service_lookup(
     port_out: *mut u32,
     pid_out: *mut u32,
 ) -> i64 {
-    call_raw(
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(
         N_MK_SERVICE_LOOKUP,
         [name as u64, name_len as u64, port_out as u64, pid_out as u64, 0, 0],
-    )
+    ) }
 }

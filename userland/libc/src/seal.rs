@@ -30,7 +30,9 @@ pub const SEAL_DIAG: u64 = 1;
 /// short. nonos.prove alone; the record is dropped once read.
 pub fn mk_seal_read(app_id: &[u8; 32], out: &mut [u8]) -> i64 {
     let args = [app_id.as_ptr() as u64, out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0];
-    call_raw(N_MK_SEAL_READ, args)
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEAL_READ, args) }
 }
 
 /// Note `word` in the live family of the caller under `slot`.
@@ -38,21 +40,29 @@ pub fn mk_seal_read(app_id: &[u8; 32], out: &mut [u8]) -> i64 {
 /// DELIVER; nothing is dropped. ESRCH when it supervises none.
 pub fn mk_seal_read_live(pid: u32, out: &mut [u8]) -> i64 {
     let args = [0, out.as_mut_ptr() as u64, out.len() as u64, u64::from(pid), 0, 0];
-    call_raw(N_MK_SEAL_READ, args)
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEAL_READ, args) }
 }
 
 pub fn mk_seal_note(slot: u64, word: &[u8; 32]) -> i64 {
-    call_raw(N_MK_SEAL_NOTE, [slot, word.as_ptr() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEAL_NOTE, [slot, word.as_ptr() as u64, 0, 0, 0, 0]) }
 }
 
 /// For a receipt: the newest final record sealed for `app_id`, as
 /// mk_seal_read gives it, left sealed until mk_seal_drop takes it.
 pub fn mk_seal_peek(app_id: &[u8; 32], out: &mut [u8]) -> i64 {
     let args = [app_id.as_ptr() as u64, out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0];
-    call_raw(N_MK_SEAL_PEEK, args)
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEAL_PEEK, args) }
 }
 
 /// Drop the one record sealed for `app_id` as `seal_no`: 0, or ENOENT.
 pub fn mk_seal_drop(app_id: &[u8; 32], seal_no: u64) -> i64 {
-    call_raw(N_MK_SEAL_DROP, [app_id.as_ptr() as u64, seal_no, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEAL_DROP, [app_id.as_ptr() as u64, seal_no, 0, 0, 0, 0]) }
 }

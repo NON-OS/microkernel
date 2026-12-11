@@ -41,7 +41,13 @@ thread_local! {
     static RC: Cell<i64> = const { Cell::new(0) };
 }
 
-pub fn call_raw(num: i64, args: [u64; 6]) -> i64 {
+/// The host stand-in for libc `call_raw`, unsafe as that is.
+///
+/// # Safety
+///
+/// As libc `call_raw`: every argument read as an address names memory the
+/// caller holds for the call.
+pub unsafe fn call_raw(num: i64, args: [u64; 6]) -> i64 {
     // SAFETY: mk_capsule_load passes the address of a live request, whose
     // pointer and length pairs name slices that live for this call.
     let req = unsafe { *(args[0] as *const CapsuleLoadRequest) };

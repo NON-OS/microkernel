@@ -26,5 +26,7 @@ use crate::syscall::{call_raw, N_MK_SERVE_ONE};
 /// is served or this process serves one, ENOMEM when the registry is full.
 pub fn mk_serve_one(name: &[u8], listing_key: &[u8; 32]) -> i64 {
     let key = listing_key.as_ptr() as u64;
-    call_raw(N_MK_SERVE_ONE, [name.as_ptr() as u64, name.len() as u64, key, 32, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SERVE_ONE, [name.as_ptr() as u64, name.len() as u64, key, 32, 0, 0]) }
 }

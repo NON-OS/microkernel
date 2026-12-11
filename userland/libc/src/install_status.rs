@@ -27,19 +27,25 @@ pub const MK_APP_INSTALL_DETAIL_MAX: usize = 120;
 /// 2 installing, 3 installed, 4 refused before it started, 5 removing, 6
 /// removed, 16 plus the reason code of the installer when it failed.
 pub fn mk_app_install_status(listing: &[u8]) -> i64 {
-    call_raw(N_MK_APP_INSTALL_STATUS, [listing.as_ptr() as u64, listing.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_APP_INSTALL_STATUS, [listing.as_ptr() as u64, listing.len() as u64, 0, 0, 0, 0]) }
 }
 
 /// The line `listing` failed install left, into `out`: its length, 0 when
 /// there is none, or a negative errno. `out` takes the longest line whole.
 pub fn mk_app_install_detail(listing: &[u8], out: &mut [u8; MK_APP_INSTALL_DETAIL_MAX]) -> i64 {
     let (l, o) = (listing.as_ptr() as u64, out.as_mut_ptr() as u64);
-    call_raw(N_MK_APP_INSTALL_STATUS, [l, listing.len() as u64, 1, o, out.len() as u64, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_APP_INSTALL_STATUS, [l, listing.len() as u64, 1, o, out.len() as u64, 0]) }
 }
 
 /// For the installer only: leave `line` for the listing it is installing,
 /// cut to the longest the kernel keeps. 0, or a negative errno.
 pub fn mk_app_install_tell(line: &[u8]) -> i64 {
     let n = line.len().min(MK_APP_INSTALL_DETAIL_MAX) as u64;
-    call_raw(N_MK_APP_INSTALL_STATUS, [0, 0, 2, line.as_ptr() as u64, n, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_APP_INSTALL_STATUS, [0, 0, 2, line.as_ptr() as u64, n, 0]) }
 }

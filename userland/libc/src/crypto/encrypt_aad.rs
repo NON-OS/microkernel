@@ -25,8 +25,11 @@ pub extern "C" fn crypto_encrypt_aad(
     frame_len: usize,
     ciphertext: *mut u8,
 ) -> i64 {
-    call_raw(
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(
         N_CRYPTO_ENCRYPT_AAD,
         [algo, key as u64, nonce as u64, frame as u64, frame_len as u64, ciphertext as u64],
-    )
+    ) }
 }

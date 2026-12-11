@@ -25,34 +25,46 @@ use crate::syscall::{call_raw, N_OBJ_COPY, N_OBJ_DELETE, N_OBJ_IDENTIFY, N_OBJ_M
 
 /// A derived copy of `src` into the empty `dst`, with at most `rights`.
 pub fn cap_copy(src: u32, dst: u32, rights: u16) -> i64 {
-    call_raw(N_OBJ_COPY, [src as u64, dst as u64, rights as u64, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_OBJ_COPY, [src as u64, dst as u64, rights as u64, 0, 0, 0]) }
 }
 
 /// As `cap_copy`, setting `badge`; only from an unbadged endpoint or
 /// notification.
 pub fn cap_mint(src: u32, dst: u32, rights: u16, badge: u64) -> i64 {
-    call_raw(N_OBJ_MINT, [src as u64, dst as u64, rights as u64, badge, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_OBJ_MINT, [src as u64, dst as u64, rights as u64, badge, 0, 0]) }
 }
 
 /// `src` to the empty `dst`; what was derived from it follows it.
 pub fn cap_move(src: u32, dst: u32) -> i64 {
-    call_raw(N_OBJ_MOVE, [src as u64, dst as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_OBJ_MOVE, [src as u64, dst as u64, 0, 0, 0, 0]) }
 }
 
 /// Empty `slot`; what was derived from it hangs off its own parent.
 pub fn cap_delete(slot: u32) -> i64 {
-    call_raw(N_OBJ_DELETE, [slot as u64, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_OBJ_DELETE, [slot as u64, 0, 0, 0, 0, 0]) }
 }
 
 /// Empty every slot derived from `slot`, in every process; `slot` stays.
 pub fn cap_revoke(slot: u32) -> i64 {
-    call_raw(N_OBJ_REVOKE, [slot as u64, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_OBJ_REVOKE, [slot as u64, 0, 0, 0, 0, 0]) }
 }
 
 /// The kind, rights and badge of the capability in `slot`.
 pub fn cap_identify(slot: u32) -> Result<(u8, u16, u64), i64> {
     let mut b = [0u8; 11];
-    let r = call_raw(N_OBJ_IDENTIFY, [slot as u64, b.as_mut_ptr() as u64, 0, 0, 0, 0]);
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    let r = unsafe { call_raw(N_OBJ_IDENTIFY, [slot as u64, b.as_mut_ptr() as u64, 0, 0, 0, 0]) };
     if r < 0 {
         return Err(r);
     }

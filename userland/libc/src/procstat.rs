@@ -67,5 +67,8 @@ impl ProcStatEntry {
 }
 
 pub extern "C" fn mk_proc_stat(buf: *mut u8, max_entries: u32) -> i64 {
-    call_raw(N_MK_PROC_STAT, [buf as u64, max_entries as u64, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_PROC_STAT, [buf as u64, max_entries as u64, 0, 0, 0, 0]) }
 }

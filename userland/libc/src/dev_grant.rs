@@ -32,16 +32,22 @@ pub const DEV_TAG_LEN: usize = 72;
 /// confirmed are spent.
 pub fn mk_dev_grant_request(elf: &[u8], tag: &[u8; DEV_TAG_LEN], ceiling: u64, unit: u64) -> i64 {
     let args = [0, elf.as_ptr() as u64, elf.len() as u64, tag.as_ptr() as u64, ceiling, unit];
-    call_raw(N_MK_DEV_GRANT, args)
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DEV_GRANT, args) }
 }
 
 /// Grant what waits, with the code the console showed: the grants of the app, or
 /// EACCES for a code that is not the one shown.
 pub fn mk_dev_grant_confirm(code: u32) -> i64 {
-    call_raw(N_MK_DEV_GRANT, [1, u64::from(code), 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DEV_GRANT, [1, u64::from(code), 0, 0, 0, 0]) }
 }
 
 /// What the app `elf` is has been granted.
 pub fn mk_dev_grant_query(elf: &[u8]) -> i64 {
-    call_raw(N_MK_DEV_GRANT, [2, elf.as_ptr() as u64, elf.len() as u64, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DEV_GRANT, [2, elf.as_ptr() as u64, elf.len() as u64, 0, 0, 0]) }
 }

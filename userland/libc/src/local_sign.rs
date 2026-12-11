@@ -29,7 +29,9 @@ use crate::syscall::{
 
 /// How many bytes a trailer for `elf` takes, or a negative errno.
 pub fn mk_local_sign_len(elf: &[u8], caps: u64) -> i64 {
-    call_raw(N_MK_LOCAL_SIGN, [elf.as_ptr() as u64, elf.len() as u64, caps, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_LOCAL_SIGN, [elf.as_ptr() as u64, elf.len() as u64, caps, 0, 0, 0]) }
 }
 
 /// Mint a trailer proving this machine may run `elf` holding `caps`, into
@@ -37,7 +39,9 @@ pub fn mk_local_sign_len(elf: &[u8], caps: u64) -> i64 {
 pub fn mk_local_sign(elf: &[u8], caps: u64, out: &mut [u8]) -> i64 {
     let args =
         [elf.as_ptr() as u64, elf.len() as u64, caps, out.as_mut_ptr() as u64, out.len() as u64, 0];
-    call_raw(N_MK_LOCAL_SIGN, args)
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_LOCAL_SIGN, args) }
 }
 
 /// True when `elf` is proved under a root this machine trusts for exactly
@@ -51,17 +55,23 @@ pub fn mk_local_verify(elf: &[u8], caps: u64, trailer: &[u8]) -> bool {
         trailer.len() as u64,
         0,
     ];
-    call_raw(N_MK_LOCAL_VERIFY, args) == 0
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    (unsafe { call_raw(N_MK_LOCAL_VERIFY, args) }) == 0
 }
 
 /// Ask for a marketplace listing to be installed. An empty `release` asks
 /// for the default of the listing.
 pub fn mk_app_install(listing: &[u8], release: &[u8]) -> i64 {
     let (l, r) = (listing.as_ptr() as u64, release.as_ptr() as u64);
-    call_raw(N_MK_APP_INSTALL, [l, listing.len() as u64, r, release.len() as u64, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_APP_INSTALL, [l, listing.len() as u64, r, release.len() as u64, 0, 0]) }
 }
 
 /// Ask for the package a listing installed to be taken away.
 pub fn mk_app_uninstall(listing: &[u8]) -> i64 {
-    call_raw(N_MK_APP_UNINSTALL, [listing.as_ptr() as u64, listing.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_APP_UNINSTALL, [listing.as_ptr() as u64, listing.len() as u64, 0, 0, 0, 0]) }
 }

@@ -17,5 +17,7 @@
 use crate::syscall::{call_raw, N_ADMIN_REBOOT};
 
 pub extern "C" fn mk_admin_reboot() -> i64 {
-    call_raw(N_ADMIN_REBOOT, [0; 6])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_ADMIN_REBOOT, [0; 6]) }
 }

@@ -38,10 +38,15 @@ pub extern "C" fn mk_mmio_map(
     out: *mut MmioMapOut,
 ) -> i64 {
     let bar_flags = ((bar_index as u64) << 32) | (flags as u64 & 0xFFFF_FFFF);
-    call_raw(N_MK_MMIO_MAP, [device_id, claim_epoch, bar_flags, offset, length, out as u64])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_MMIO_MAP, [device_id, claim_epoch, bar_flags, offset, length, out as u64]) }
 }
 
 #[no_mangle]
 pub extern "C" fn mk_mmio_unmap(grant_id: u64) -> i64 {
-    call_raw(N_MK_MMIO_UNMAP, [grant_id, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_MMIO_UNMAP, [grant_id, 0, 0, 0, 0, 0]) }
 }

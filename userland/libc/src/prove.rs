@@ -30,5 +30,7 @@ pub const PROVE_JOB_RECEIPT: u64 = 3;
 /// or EPERM for a caller the kind does not take. The frame itself goes to
 /// app.prove.job in the frames of the nonos_proof_abi::wire.
 pub fn mk_prove_job(kind: u64) -> i64 {
-    call_raw(N_MK_PROVE_JOB, [kind, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_PROVE_JOB, [kind, 0, 0, 0, 0, 0]) }
 }

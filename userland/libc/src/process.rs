@@ -26,15 +26,21 @@ pub const CAPS_OF_APP_INSTALL: u64 = 1 << 30;
 /// `sent_ms` (`mk_ipc_recv_from_at`), holds `bit`. 1, 0 or a negative errno:
 /// EPERM to a non-broker, EINVAL for another bit, ESRCH for no such sender.
 pub extern "C" fn mk_caps_of(pid: u32, bit: u64, sent_ms: u64) -> i64 {
-    call_raw(N_MK_CAPS_OF, [pid as u64, bit, sent_ms, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_CAPS_OF, [pid as u64, bit, sent_ms, 0, 0, 0]) }
 }
 
 pub extern "C" fn mk_pid_alive(pid: u32) -> bool {
-    call_raw(N_MK_PID_ALIVE, [pid as u64, 0, 0, 0, 0, 0]) == 1
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    (unsafe { call_raw(N_MK_PID_ALIVE, [pid as u64, 0, 0, 0, 0, 0]) }) == 1
 }
 
 pub extern "C" fn mk_getpid() -> u32 {
-    let rc = call_raw(N_MK_GETPID, [0, 0, 0, 0, 0, 0]);
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    let rc = unsafe { call_raw(N_MK_GETPID, [0, 0, 0, 0, 0, 0]) };
     if rc < 0 {
         0
     } else {
@@ -47,15 +53,22 @@ pub extern "C" fn mk_getpid() -> u32 {
 pub const ARGV_BYTES_MAX: usize = 4096;
 
 pub extern "C" fn mk_args(buf: *mut u8, len: usize) -> i64 {
-    call_raw(N_MK_ARGS, [buf as u64, len as u64, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_ARGS, [buf as u64, len as u64, 0, 0, 0, 0]) }
 }
 
 pub extern "C" fn mk_wait(pid: u64, timeout_ms: u64) -> i64 {
-    call_raw(N_MK_WAIT, [pid, timeout_ms, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_WAIT, [pid, timeout_ms, 0, 0, 0, 0]) }
 }
 
 pub extern "C" fn mk_kill(pid: u64, sig: u64) -> i64 {
-    call_raw(N_MK_KILL, [pid, sig, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_KILL, [pid, sig, 0, 0, 0, 0]) }
 }
 
 /// `MkJob` `op`: stop the thread group of the child.
@@ -69,5 +82,7 @@ pub const JOB_CONTINUE: u64 = 2;
 /// a second call finishing it; -22 (EINVAL) for a pid wider than 32 bits
 /// or another `op` (docs/kernel/job-control-stop.md).
 pub extern "C" fn mk_job(pid: u64, op: u64) -> i64 {
-    call_raw(N_MK_JOB, [pid, op, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_JOB, [pid, op, 0, 0, 0, 0]) }
 }

@@ -31,7 +31,13 @@ thread_local! {
     static LINES: RefCell<Vec<(i64, Vec<u8>)>> = const { RefCell::new(Vec::new()) };
 }
 
-pub fn call_raw(num: i64, args: [u64; 6]) -> i64 {
+/// The host stand-in for libc `call_raw`, unsafe as that is.
+///
+/// # Safety
+///
+/// As libc `call_raw`: every argument read as an address names memory the
+/// caller holds for the call.
+pub unsafe fn call_raw(num: i64, args: [u64; 6]) -> i64 {
     // SAFETY: mk_debug passes a non-null pointer and the non-zero length of a
     // slice that lives for this call.
     let line = unsafe { core::slice::from_raw_parts(args[0] as *const u8, args[1] as usize) };

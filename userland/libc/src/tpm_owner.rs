@@ -34,13 +34,17 @@ pub const TPM_FLOOR_PAIR_OURS: u64 = 1 << 2;
 
 /// The STATE word, or a negative errno.
 pub fn mk_tpm_owner_state() -> i64 {
-    call_raw(N_MK_TPM_OWNER, [0, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_TPM_OWNER, [0, 0, 0, 0, 0, 0]) }
 }
 
 /// SEAL with `consent`. The result is 0 or a negative errno; the second
 /// value holds the steps SEAL did, which matter when it stopped part way.
 pub fn mk_tpm_owner_seal(consent: u64) -> (i64, u64) {
     let mut done = 0u64;
-    let r = call_raw(N_MK_TPM_OWNER, [1, consent, &mut done as *mut u64 as u64, 0, 0, 0]);
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    let r = unsafe { call_raw(N_MK_TPM_OWNER, [1, consent, &mut done as *mut u64 as u64, 0, 0, 0]) };
     (r, done)
 }

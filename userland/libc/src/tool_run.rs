@@ -12,8 +12,10 @@ use crate::syscall::{call_raw, N_MK_TOOL_RUN};
 /// NUL-separated `name\0arg1\0...` blob (empty for none). Returns the new tool
 /// pid, or a negative errno.
 pub fn mk_tool_run(name: &[u8], argv: &[u8]) -> i64 {
-    call_raw(
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(
         N_MK_TOOL_RUN,
         [name.as_ptr() as u64, name.len() as u64, argv.as_ptr() as u64, argv.len() as u64, 0, 0],
-    )
+    ) }
 }

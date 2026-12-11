@@ -26,5 +26,7 @@ use crate::syscall::{call_raw, N_MK_CAP_CHECK};
 ///
 /// Returns 1 when held, 0 when not or when `pid` is unknown.
 pub fn mk_cap_check(pid: u32, mask: u64) -> bool {
-    call_raw(N_MK_CAP_CHECK, [pid as u64, mask, 0, 0, 0, 0]) == 1
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    (unsafe { call_raw(N_MK_CAP_CHECK, [pid as u64, mask, 0, 0, 0, 0]) }) == 1
 }

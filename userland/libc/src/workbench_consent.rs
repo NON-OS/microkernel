@@ -45,7 +45,9 @@ pub enum ConsentAnswer {
 }
 
 fn call(op: u64, a: u64, b: u64, c: u64) -> i64 {
-    call_raw(N_MK_WORKBENCH_CONSENT, [op, a, b, c, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_WORKBENCH_CONSENT, [op, a, b, c, 0, 0]) }
 }
 
 fn ticket(rc: i64) -> Result<ConsentTicket, i64> {

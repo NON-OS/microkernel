@@ -40,5 +40,8 @@ pub extern "C" fn mk_irq_wait(
     timeout_ms: u64,
     out_seq: *mut u64,
 ) -> i64 {
-    call_raw(N_MK_IRQ_WAIT, [grant_id, last_seq, timeout_ms, out_seq as u64, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_IRQ_WAIT, [grant_id, last_seq, timeout_ms, out_seq as u64, 0, 0]) }
 }

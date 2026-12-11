@@ -25,5 +25,7 @@ pub extern "C" fn mk_uptime_ms() -> i64 {
     if let Some(ms) = super::clock_page_read::monotonic_ms() {
         return ms.min(i64::MAX as u64) as i64;
     }
-    call_raw(N_MK_TIME_MONOTONIC, [0; 6])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_TIME_MONOTONIC, [0; 6]) }
 }

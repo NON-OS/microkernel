@@ -25,10 +25,13 @@ pub extern "C" fn nonos_display_dimensions(
     if out_width.is_null() || out_height.is_null() {
         return -22;
     }
-    call_raw(
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(
         N_GFX_DISPLAY_DIMENSIONS,
         [display as u64, out_width as u64, out_height as u64, 0, 0, 0],
-    )
+    ) }
 }
 
 /// The physical size of the panel from its EDID, as the kernel had it from the
@@ -41,7 +44,10 @@ pub extern "C" fn nonos_display_physical_mm(display: u32, out_mm: *mut u32) -> i
     }
     let mut width: u32 = 0;
     let mut height: u32 = 0;
-    call_raw(
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(
         N_GFX_DISPLAY_DIMENSIONS,
         [
             display as u64,
@@ -51,7 +57,7 @@ pub extern "C" fn nonos_display_physical_mm(display: u32, out_mm: *mut u32) -> i
             0,
             0,
         ],
-    )
+    ) }
 }
 
 /// Why there is no boot framebuffer, as the kernel had it from the loader:
@@ -68,5 +74,8 @@ pub extern "C" fn nonos_display_refusal(display: u32, out_why: *mut u32) -> i64 
     }
     let (mut width, mut height) = (0u32, 0u32);
     let (w, h) = (&mut width as *mut u32 as u64, &mut height as *mut u32 as u64);
-    call_raw(N_GFX_DISPLAY_DIMENSIONS, [display as u64, w, h, 0, out_why as u64, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_GFX_DISPLAY_DIMENSIONS, [display as u64, w, h, 0, out_why as u64, 0]) }
 }

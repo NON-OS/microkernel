@@ -28,5 +28,7 @@ pub fn mk_app_launch(listing: &[u8]) -> i64 {
 /// app_launch_word.rs); the program has it as its last argument.
 pub fn mk_app_launch_with(listing: &[u8], word: &[u8]) -> i64 {
     let (l, w) = (listing.as_ptr() as u64, word.as_ptr() as u64);
-    call_raw(N_MK_APP_LAUNCH, [l, listing.len() as u64, w, word.len() as u64, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_APP_LAUNCH, [l, listing.len() as u64, w, word.len() as u64, 0, 0]) }
 }

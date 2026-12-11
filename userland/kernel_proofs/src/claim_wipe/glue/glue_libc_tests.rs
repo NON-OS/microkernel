@@ -35,9 +35,9 @@ const ERRNOS: &str = include_str!("../../../../../src/syscall/microkernel/errnos
 const CLAIM: [&str; 5] = [
     "pub extern \"C\" fn mk_device_claim(device_id: u64) -> i64 {",
     "let until = crate::time::Deadline::after_ms(RESET_MS); for _ in 0..TRY_CAP {",
-    "let got = call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0]);",
+    "let got = unsafe { call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0]) };",
     "if got != EAGAIN || until.expired() { return got; } let _ = crate::mk_idle_ms(10); }",
-    "call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0]) }",
+    "unsafe { call_raw(N_MK_DEVICE_CLAIM, [device_id, 0, 0, 0, 0, 0]) } }",
 ];
 
 const ERRNOS_OF: [&str; 8] = [

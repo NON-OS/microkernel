@@ -27,23 +27,31 @@ pub use crate::foreign_frame::ForeignFrame;
 /// An empty, capability-free process supervised by this one. Returns its
 /// pid, or a negative errno.
 pub fn mk_foreign_spawn(name: &[u8]) -> i64 {
-    call_raw(N_MK_FOREIGN_SPAWN, [name.as_ptr() as u64, name.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_SPAWN, [name.as_ptr() as u64, name.len() as u64, 0, 0, 0, 0]) }
 }
 
 /// Give a built guest its entry point and make it runnable.
 pub fn mk_foreign_start(pid: u32, entry: u64, rsp: u64) -> i64 {
-    call_raw(N_MK_FOREIGN_START, [pid as u64, entry, rsp, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_START, [pid as u64, entry, rsp, 0, 0, 0]) }
 }
 
 /// Make a guest runnable on the state it already carries, which is
 /// what a forked child was born holding.
 pub fn mk_foreign_resume(pid: u32) -> i64 {
-    call_raw(N_MK_FOREIGN_START, [pid as u64, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_START, [pid as u64, 0, 0, 0, 0, 0]) }
 }
 
 /// Replace the program a parked guest is running.
 pub fn mk_foreign_exec(pid: u32, entry: u64, rsp: u64) -> i64 {
-    call_raw(N_MK_FOREIGN_EXEC, [pid as u64, entry, rsp, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_EXEC, [pid as u64, entry, rsp, 0, 0, 0]) }
 }
 
 /// A thread in a guest, sharing its address space. `tls` is the FS base
@@ -52,7 +60,9 @@ pub fn mk_foreign_exec(pid: u32, entry: u64, rsp: u64) -> i64 {
 /// new thread starts on, as a Linux clone child does; zero starts it on fresh
 /// ones.
 pub fn mk_foreign_thread(pid: u32, entry: u64, rsp: u64, tls: u64, from: u32) -> i64 {
-    call_raw(N_MK_FOREIGN_THREAD, [pid as u64, entry, rsp, tls, from as u64, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_THREAD, [pid as u64, entry, rsp, tls, from as u64, 0]) }
 }
 
 /// Block for the refused call of a guest and take its frame (its size), or 0 once a
@@ -60,10 +70,14 @@ pub fn mk_foreign_thread(pid: u32, entry: u64, rsp: u64, tls: u64, from: u32) ->
 pub fn mk_foreign_wait(out: &mut ForeignFrame, timeout_ms: u64) -> i64 {
     let ptr = out as *mut ForeignFrame as u64;
     let len = core::mem::size_of::<ForeignFrame>() as u64;
-    call_raw(N_MK_FOREIGN_WAIT, [ptr, len, timeout_ms, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_WAIT, [ptr, len, timeout_ms, 0, 0, 0]) }
 }
 
 /// Answer one parked guest with the value its `rax` receives.
 pub fn mk_foreign_reply(pid: u32, value: u64) -> i64 {
-    call_raw(N_MK_FOREIGN_REPLY, [pid as u64, value, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_REPLY, [pid as u64, value, 0, 0, 0, 0]) }
 }

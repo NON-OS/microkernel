@@ -17,5 +17,7 @@
 use crate::syscall::{call_raw, N_ADMIN_SHUTDOWN};
 
 pub extern "C" fn mk_admin_shutdown() -> i64 {
-    call_raw(N_ADMIN_SHUTDOWN, [0; 6])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_ADMIN_SHUTDOWN, [0; 6]) }
 }

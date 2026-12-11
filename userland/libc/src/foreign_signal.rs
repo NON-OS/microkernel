@@ -35,14 +35,18 @@ pub const SIGNAL_RETURN: u64 = 1;
 
 /// The registers of a guest parked in a call, as it made the call.
 pub fn mk_foreign_context(pid: u32, out: &mut ForeignRegs) -> i64 {
-    call_raw(N_MK_FOREIGN_CONTEXT, [pid as u64, out.as_mut_ptr() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_CONTEXT, [pid as u64, out.as_mut_ptr() as u64, 0, 0, 0, 0]) }
 }
 
 /// Wake a parked guest into `regs`. The kernel forces user selectors, keeps
 /// the TLS base, masks rflags to the bits of the program, and refuses a rip or
 /// rsp outside user space.
 pub fn mk_foreign_signal(pid: u32, regs: &ForeignRegs, kind: u64) -> i64 {
-    call_raw(N_MK_FOREIGN_SIGNAL, [pid as u64, regs.as_ptr() as u64, kind, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_SIGNAL, [pid as u64, regs.as_ptr() as u64, kind, 0, 0, 0]) }
 }
 
 /// Stop a guest thread that is running its own code at its next timer tick,
@@ -52,5 +56,7 @@ pub fn mk_foreign_signal(pid: u32, regs: &ForeignRegs, kind: u64) -> i64 {
 //those of / handler (rt_sigreturn), call this again once it is answered. 0 says it
 /// will be stopped.
 pub fn mk_foreign_interrupt(pid: u32) -> i64 {
-    call_raw(N_MK_FOREIGN_INTERRUPT, [pid as u64, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_FOREIGN_INTERRUPT, [pid as u64, 0, 0, 0, 0, 0]) }
 }

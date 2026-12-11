@@ -22,5 +22,8 @@ use crate::syscall::{call_raw, N_MK_SERVICE_REGISTER};
 // wire-side endpoint number. Returns 0 on success or a negative errno.
 #[no_mangle]
 pub extern "C" fn mk_service_register(name: *const u8, name_len: usize, port: u32) -> i64 {
-    call_raw(N_MK_SERVICE_REGISTER, [name as u64, name_len as u64, port as u64, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_SERVICE_REGISTER, [name as u64, name_len as u64, port as u64, 0, 0, 0]) }
 }

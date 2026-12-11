@@ -25,8 +25,11 @@ pub extern "C" fn mk_mmap(
     fd: i32,
     offset: i64,
 ) -> *mut u8 {
-    call_raw(
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    (unsafe { call_raw(
         N_MK_MMAP,
         [addr as u64, len as u64, prot as u64, flags as u64, fd as u64, offset as u64],
-    ) as *mut u8
+    ) }) as *mut u8
 }

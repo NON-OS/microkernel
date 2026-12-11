@@ -25,5 +25,8 @@ pub fn mk_debug(buf: *const u8, len: usize) -> i64 {
     if buf.is_null() || len == 0 {
         return -22;
     }
-    call_raw(N_MK_DEBUG, [buf as u64, len as u64, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_DEBUG, [buf as u64, len as u64, 0, 0, 0, 0]) }
 }

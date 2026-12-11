@@ -26,18 +26,24 @@ use crate::syscall::{call_raw, N_MK_SEND_CONSENT_ASK, N_MK_SEND_CONSENT_REDEEM, 
 /// runs (1 s, doubling to an hour); -13 (EACCES) once this boot asks
 /// without an approval are spent.
 pub fn mk_send_consent_ask(digest: &[u8; 32]) -> i64 {
-    call_raw(N_MK_SEND_CONSENT_ASK, [digest.as_ptr() as u64, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEND_CONSENT_ASK, [digest.as_ptr() as u64, 0, 0, 0, 0, 0]) }
 }
 
 /// 0 when `code` matches the open ask for `digest`; -1 (EPERM) otherwise,
 /// and the ask is closed either way.
 pub fn mk_send_consent_redeem(digest: &[u8; 32], code: u32) -> i64 {
-    call_raw(N_MK_SEND_CONSENT_REDEEM, [digest.as_ptr() as u64, u64::from(code), 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEND_CONSENT_REDEEM, [digest.as_ptr() as u64, u64::from(code), 0, 0, 0, 0]) }
 }
 
 /// The call of the send path, from the capsule carrying `digest` bytes off the
 /// machine: 0 once, for the digest the person approved; -1 (EPERM)
 /// otherwise. Needs Network.
 pub fn mk_send_consent_take(digest: &[u8; 32]) -> i64 {
-    call_raw(N_MK_SEND_CONSENT_TAKE, [digest.as_ptr() as u64, 0, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_SEND_CONSENT_TAKE, [digest.as_ptr() as u64, 0, 0, 0, 0, 0]) }
 }

@@ -26,5 +26,7 @@ pub const TPM_VENDOR_LEN: usize = 32;
 /// The 32 bytes into `out`: 32, or a negative errno, -19 (ENODEV) when there
 /// is no TPM or it would not answer.
 pub fn mk_tpm_vendor(out: &mut [u8; TPM_VENDOR_LEN]) -> i64 {
-    call_raw(N_MK_TPM_VENDOR, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_TPM_VENDOR, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }

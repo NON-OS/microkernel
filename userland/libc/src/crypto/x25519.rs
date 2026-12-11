@@ -18,10 +18,16 @@ use crate::syscall::{call_raw, N_CRYPTO_X25519_PUBLIC, N_CRYPTO_X25519_SHARED};
 
 #[no_mangle]
 pub extern "C" fn crypto_x25519_public(private: *const u8, out: *mut u8) -> i64 {
-    call_raw(N_CRYPTO_X25519_PUBLIC, [private as u64, out as u64, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_CRYPTO_X25519_PUBLIC, [private as u64, out as u64, 0, 0, 0, 0]) }
 }
 
 #[no_mangle]
 pub extern "C" fn crypto_x25519_shared(private: *const u8, public: *const u8, out: *mut u8) -> i64 {
-    call_raw(N_CRYPTO_X25519_SHARED, [private as u64, public as u64, out as u64, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_CRYPTO_X25519_SHARED, [private as u64, public as u64, out as u64, 0, 0, 0]) }
 }

@@ -28,7 +28,9 @@ static PAGE: AtomicU64 = AtomicU64::new(UNASKED);
 fn page() -> Option<&'static [AtomicU64]> {
     let mut va = PAGE.load(Ordering::Relaxed);
     if va == UNASKED {
-        let answer = call_raw(N_MK_CLOCK_PAGE, [0; 6]);
+        // SAFETY: any pointer passed is from the borrowed slices of this function or
+        // references, live and as long as the length beside it for the call.
+        let answer = unsafe { call_raw(N_MK_CLOCK_PAGE, [0; 6]) };
         // A page address is page-aligned; anything else, an errno included,
         // means no page.
         va = if answer > 0 && answer & 0xFFF == 0 { answer as u64 } else { ABSENT };

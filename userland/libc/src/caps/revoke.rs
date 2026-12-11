@@ -25,5 +25,7 @@ use crate::syscall::{call_raw, N_MK_CAP_REVOKE};
 ///
 /// Returns 0, or a negative errno.
 pub fn mk_cap_revoke(pid: u32, mask: u64) -> i64 {
-    call_raw(N_MK_CAP_REVOKE, [pid as u64, mask, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_CAP_REVOKE, [pid as u64, mask, 0, 0, 0, 0]) }
 }

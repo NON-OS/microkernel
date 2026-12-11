@@ -30,5 +30,7 @@ pub const ACPI_MEASURED_LEN: usize = 44;
 /// The records, as many as fit; the bytes written, or a negative errno. A
 /// buffer too small for all of them is refused without writing.
 pub fn mk_acpi_measured(out: &mut [u8]) -> i64 {
-    call_raw(N_MK_ACPI_MEASURED, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_ACPI_MEASURED, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }

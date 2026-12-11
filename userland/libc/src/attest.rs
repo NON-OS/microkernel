@@ -38,7 +38,10 @@ pub const ZK_STARK: u8 = 1;
 pub const ZK_PATH_ONLY: u8 = 2;
 
 pub extern "C" fn mk_attest_status(out: *mut AttestStatus) -> i64 {
-    call_raw(N_MK_ATTEST_STATUS, [out as u64, 0, 0, 0, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_MK_ATTEST_STATUS, [out as u64, 0, 0, 0, 0, 0]) }
 }
 
 /// The roots, depths and epochs the gates of this machine check against. Needs no
@@ -46,7 +49,9 @@ pub extern "C" fn mk_attest_status(out: *mut AttestStatus) -> i64 {
 /// call failed or the record did not parse.
 pub fn mk_attest_policy() -> Option<AttestPolicy> {
     let mut buf = [0u8; ATTEST_POLICY_LEN];
-    let rc = call_raw(N_MK_ATTEST_POLICY, [buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0, 0]);
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    let rc = unsafe { call_raw(N_MK_ATTEST_POLICY, [buf.as_mut_ptr() as u64, buf.len() as u64, 0, 0, 0, 0]) };
     if rc != ATTEST_POLICY_LEN as i64 {
         return None;
     }
@@ -71,10 +76,12 @@ pub const ATTEST_DOC_PACED: i64 = -11;
 /// overflow the length is not returned, so a caller sizes generously and reads
 /// the length rather than probing upward to learn how much is running.
 pub fn mk_attest_doc(challenge: &[u8; 32], out: &mut [u8]) -> i64 {
-    call_raw(
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(
         N_MK_ATTEST_DOC,
         [challenge.as_ptr() as u64, out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0],
-    )
+    ) }
 }
 
 /// Bytes per entry: pid, measurement, capability mask, authority.
@@ -90,7 +97,9 @@ pub const ATTEST_ENTRY_LEN: usize = 45;
 /// Returns the bytes written, or a negative errno. A buffer too small is
 /// refused without saying how short, so size for the whole registry.
 pub fn mk_attest_entries(out: &mut [u8]) -> i64 {
-    call_raw(N_MK_ATTEST_ENTRIES, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_ATTEST_ENTRIES, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }
 
 /// The last of what the kernel wrote to its serial console, oldest first, as
@@ -98,5 +107,7 @@ pub fn mk_attest_entries(out: &mut [u8]) -> i64 {
 /// without a serial port. Needs AttestRead. Returns the bytes written, or a
 /// negative errno.
 pub fn mk_log_tail(out: &mut [u8]) -> i64 {
-    call_raw(N_MK_LOG_TAIL, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_LOG_TAIL, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }

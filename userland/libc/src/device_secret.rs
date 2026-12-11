@@ -23,5 +23,7 @@ use crate::syscall::{call_raw, N_MK_DEVICE_SECRET};
 /// while the secret stays sealed, EACCES on a chain the policy of the TPM refuses,
 /// ENODEV when the TPM cannot derive it.
 pub fn mk_device_secret(out: &mut [u8; 32]) -> i64 {
-    call_raw(N_MK_DEVICE_SECRET, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_DEVICE_SECRET, [out.as_mut_ptr() as u64, out.len() as u64, 0, 0, 0, 0]) }
 }

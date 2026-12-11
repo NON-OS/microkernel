@@ -35,7 +35,9 @@ const REPLY_LEN: usize = 25;
 /// is the kernel answer, or a negative errno (EPERM, EINVAL, EFAULT).
 pub fn mk_workbench_of(pid: u32, host: &[u8]) -> Result<WorkbenchOf, i64> {
     let mut reply = [0u8; REPLY_LEN];
-    let r = call_raw(
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    let r = unsafe { call_raw(
         N_MK_WORKBENCH_OF,
         [
             u64::from(pid),
@@ -45,7 +47,7 @@ pub fn mk_workbench_of(pid: u32, host: &[u8]) -> Result<WorkbenchOf, i64> {
             0,
             0,
         ],
-    );
+    ) };
     if r != 0 {
         return Err(r);
     }

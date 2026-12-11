@@ -25,5 +25,8 @@ pub extern "C" fn crypto_keccak256(
     out: *mut u8,
     out_len: usize,
 ) -> i64 {
-    call_raw(N_CRYPTO_KECCAK256, [data as u64, len as u64, out as u64, out_len as u64, 0, 0])
+    // SAFETY: the pointers are those of the caller, passed on as given; this wrapper is
+    // not yet unsafe (holes.md H-57). The kernel checks each against this
+    // the mappings of the process: a wrong one fails or reaches only this process.
+    unsafe { call_raw(N_CRYPTO_KECCAK256, [data as u64, len as u64, out as u64, out_len as u64, 0, 0]) }
 }

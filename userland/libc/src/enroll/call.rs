@@ -24,7 +24,9 @@ use crate::syscall::{call_raw, N_MK_ENROLL};
 
 pub fn mk_enroll(op: u64, kind: u64, input: &[u8], out: &mut [u8]) -> i64 {
     let (ip, il) = (input.as_ptr() as u64, input.len() as u64);
-    call_raw(N_MK_ENROLL, [op, kind, ip, il, out.as_mut_ptr() as u64, out.len() as u64])
+    // SAFETY: any pointer passed is from the borrowed slices of this function or
+    // references, live and as long as the length beside it for the call.
+    unsafe { call_raw(N_MK_ENROLL, [op, kind, ip, il, out.as_mut_ptr() as u64, out.len() as u64]) }
 }
 
 /// The name of the EK, then its TPM2B_PUBLIC; `split_public` reads it.
