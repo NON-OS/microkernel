@@ -28,15 +28,6 @@ axiom core.array.Array.map
   (opsfunctionFnMutFTupleTUInst : core.ops.function.FnMut F T U) :
   Array T N → F → Result (Array U N)
 
-/-- [core::option::{core::option::Option<T>}::unwrap_or_default]:
-    Source: '/rustc/library/core/src/option.rs', lines 1090:4-1092:27
-    Name pattern: [core::option::{core::option::Option<@T>}::unwrap_or_default]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::unwrap_or_default"]
-axiom core.option.Option.unwrap_or_default
-  {T : Type} (defaultDefaultInst : core.default.Default T) :
-  Option T → Result T
-
 /-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Class}::ne]:
     Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 26:29-26:38
     Visibility: public -/

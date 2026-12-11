@@ -431,6 +431,14 @@ def core.option.Option.as_ref {T : Type} (o : Option T) : Result (Option T) :=
 def core.option.Option.Insts.CoreDefaultDefault.default (T : Type) : Result (Option T) :=
   Aeneas.Std.Result.ok none
 
+/-- `Option::unwrap_or_default`: the value, or the default of the type. -/
+@[rust_fun "core::option::{core::option::Option<@T>}::unwrap_or_default"]
+def core.option.Option.unwrap_or_default {T : Type} (inst : core.default.Default T) (o : Option T) :
+    Result T :=
+  match o with
+  | some t => Aeneas.Std.Result.ok t
+  | none => inst.default
+
 @[rust_fun "alloc::vec::{core::default::Default for alloc::vec::Vec<@T>}::default"]
 def alloc.vec.Vec.Insts.CoreDefaultDefault.default (T : Type) : Result (alloc.vec.Vec T) :=
   Aeneas.Std.Result.ok (alloc.vec.Vec.new T)
@@ -593,6 +601,12 @@ combinator never fails when its closure never fails. -/
 @[step] theorem core.option.Option.Insts.CoreDefaultDefault.default_spec (T : Type) :
     core.option.Option.Insts.CoreDefaultDefault.default T ⦃ _ => True ⦄ := by
   simp [core.option.Option.Insts.CoreDefaultDefault.default]
+@[step] theorem core.option.Option.unwrap_or_default_spec {T : Type} (inst : core.default.Default T)
+    (o : Option T) (h : inst.default ⦃ _ => True ⦄) :
+    core.option.Option.unwrap_or_default inst o ⦃ _ => True ⦄ := by
+  rcases o with _ | t
+  · exact h
+  · simp [core.option.Option.unwrap_or_default]
 @[step] theorem alloc.vec.Vec.Insts.CoreDefaultDefault.default_spec (T : Type) :
     alloc.vec.Vec.Insts.CoreDefaultDefault.default T ⦃ _ => True ⦄ := by
   simp [alloc.vec.Vec.Insts.CoreDefaultDefault.default]
