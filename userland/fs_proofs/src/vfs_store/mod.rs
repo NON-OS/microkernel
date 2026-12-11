@@ -36,6 +36,8 @@ mod held;
 mod install;
 #[path = "../../../capsule_vfs/src/store/fdtable/journal.rs"]
 mod journal;
+#[path = "../../../capsule_vfs/src/store/fdtable/lock.rs"]
+mod lock;
 #[path = "../../../capsule_vfs/src/store/fdtable/lookup.rs"]
 mod lookup;
 #[path = "../../../capsule_vfs/src/store/fdtable/mkdir.rs"]
@@ -87,5 +89,6 @@ pub mod guarded;
 pub mod owned;
 
 pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
+pub use lock::{conflicts, Lock};
 pub use times::{relatime_due, Times};
 pub use types::{SeekWhence, Store, StoreError, PER_OWNER_FDS};

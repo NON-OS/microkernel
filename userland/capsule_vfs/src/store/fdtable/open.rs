@@ -17,6 +17,7 @@
 use alloc::string::String;
 use alloc::vec::Vec;
 
+use super::lock::Lock;
 use super::types::{
     File, OpenFd, Store, StoreError, StoreResult, MAX_FILES, MODE_WRITE, PER_OWNER_FDS,
 };
@@ -67,7 +68,8 @@ impl Store {
         // Every handle starts at the beginning, append ones too, as O_APPEND does: an append
         // the writes of handle go to the end whatever its position (write.rs), and its reads start
         // at the top, so a file opened to read and append is read whole first.
-        self.fds[fd_slot] = Some(OpenFd { file_idx, owner_pid, pos: 0, append, writable });
+        let lock = Lock::Unlocked;
+        self.fds[fd_slot] = Some(OpenFd { file_idx, owner_pid, pos: 0, append, writable, lock });
         Ok(fd_slot as u32)
     }
 

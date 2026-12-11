@@ -73,7 +73,14 @@ SEEK = 16          # pid u32, handle u32, whence u8, offset i64 -> position u64
 DIRSTAT = 22
 GENERATION = 26
 SETTIMES = 27      # pid u32, path, atime_ms u64, mtime_ms u64 (each TIME_OMIT keeps it)
+LOCK = 28          # pid u32, handle u32, mode u8 (vfs.lock) -> (none); EAGAIN while
+                   # another handle holds a lock that conflicts, as flock(2)
 # 17..21, 23..25 are store and journal operations no runtime issues.
+
+[vfs.lock]
+UN = 0
+SH = 1
+EX = 2
 
 [vfs.times]
 TIME_OMIT = 0xFFFFFFFFFFFFFFFF
@@ -98,6 +105,7 @@ END = 2
 ENOENT = -2
 EIO = -5
 EBADF = -9
+EAGAIN = -11      # a lock another handle holds; ask again
 EACCES = -13
 EBUSY = -16
 EEXIST = -17

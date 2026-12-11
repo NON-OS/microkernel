@@ -17,6 +17,8 @@
 pub const ENOENT: i32 = -2;
 pub const EIO: i32 = -5;
 pub const EBADF: i32 = -9;
+/// A lock another handle holds: ask again (EWOULDBLOCK).
+pub const EAGAIN: i32 = -11;
 pub const EACCES: i32 = -13;
 pub const EBUSY: i32 = -16;
 pub const EEXIST: i32 = -17;

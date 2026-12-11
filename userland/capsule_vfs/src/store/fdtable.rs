@@ -23,6 +23,7 @@ mod dirstat;
 mod held;
 mod install;
 mod journal;
+mod lock;
 mod lookup;
 mod mkdir;
 mod new;
@@ -49,4 +50,5 @@ mod usage;
 mod write;
 mod zeroize;
 
+pub use lock::Lock;
 pub use types::{SeekWhence, Store, StoreError};

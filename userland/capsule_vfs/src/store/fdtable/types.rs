@@ -36,6 +36,8 @@ pub enum StoreError {
     IsDir,
     NotDir,
     Inval,
+    /// Held by another handle in a way that conflicts: try again later.
+    WouldBlock,
 }
 
 // How a seek offset is anchored; the wire encoding stays in the protocol
@@ -104,6 +106,7 @@ pub(super) struct OpenFd {
     pub(super) pos: usize,
     pub(super) append: bool,
     pub(super) writable: bool,
+    pub(super) lock: super::lock::Lock,
 }
 
 pub struct Store {

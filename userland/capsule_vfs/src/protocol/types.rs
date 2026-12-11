@@ -49,6 +49,11 @@ pub const OP_GENERATION: u16 = 26;
 pub const OP_SETTIMES: u16 = 27;
 /// In an OP_SETTIMES payload: leave this time as it is (utimensat UTIME_OMIT).
 pub const TIME_OMIT: u64 = u64::MAX;
+/// Set the advisory lock of an open handle: LOCK_UN, LOCK_SH or LOCK_EX.
+pub const OP_LOCK: u16 = 28;
+pub const LOCK_UN: u8 = 0;
+pub const LOCK_SH: u8 = 1;
+pub const LOCK_EX: u8 = 2;
 
 // Set on the last OP_STORE_INSTALL chunk of an artifact: the RAM copy is
 // complete and the whole file is handed to the on-device store.
