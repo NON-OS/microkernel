@@ -68,10 +68,11 @@ so the grammar of the interpreter meets every short body.
 ## Result
 
 The run was `nonos-ci/acpi-replay.sh` on the branch `arcology/w8-hardware`,
-on a 4-CPU x86_64 Linux runner, 3 December 2026:
+on a 4-CPU x86_64 Linux runner, 4 December 2026, with the `nonos_aml` fix
+for HW-T2-002:
 
-- 662 machines, 11,923 tables. 11,913 were taken and 10 were refused, each by
-  name. **0 panicked.**
+- 662 machines, 11,923 tables. 11,916 were taken and 7 were refused, each by
+  name. **0 panicked.** (Before that fix, 11,913 and 10.)
 - 516,202 prefixes of fixed tables. **0 panicked.**
 
 The gate is that nothing panics or reads out of bounds, and that every
@@ -80,19 +81,24 @@ refusal is named. It holds on this corpus. These are the refusals:
 | Machine (linuxhw path) | Table | Refusal | What it is |
 |---|---|---|---|
 | All In One/Dell/Inspiron/Inspiron One 2310/5F83FBD970E4 | SSDT 2 | `aml-checksum` | the bytes of the table do not sum to zero. acpidump warned of the same thing on that machine. |
-| Desktop/ASRock/H170/H170 Pro4S/418B3B8D51D7 | SSDT 5 | `aml-misplaced` | Opcode 0x08 (Name) at 0x2C7, where the parser does not allow it. Open: HW-T2-001. |
+| Desktop/ASRock/H170/H170 Pro4S/418B3B8D51D7 | SSDT 5 | `aml-misplaced` | Opcode 0x08 (Name) at 0x2C7, inside a package. The firmware `LPSS` package claims 995 bytes but its 16 entries end after 531, so its length runs over the `Name (TPSS …)` after it. The firmware is outside the grammar: HW-T2-001. |
 | Desktop/ASRock/Z170/Z170 Extreme4/FBF904E4434D | SSDT 5 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
 | Desktop/ASUSTek Computer/Z170/Z170-A/8251618FD9B2 | SSDT 2 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
 | Notebook/ASUSTek Computer/G752/G752VL/FC552E246162 | SSDT 5 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
 | Notebook/ASUSTek Computer/GL752/GL752VW/DC7E16B401CB | SSDT 6 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
 | Notebook/Dell/Inspiron/Inspiron 5759/E5739F64CFE9 | SSDT 5 | `aml-misplaced` | The same, at 0x2C7. HW-T2-001. |
-| Notebook/ASUSTek Computer/ASUS/ASUS TUF Gaming A16 FA607PV_FA607PV/FC0103F0D68C | SSDT 9, SSDT 23 | `aml-misplaced` | Opcode 0x5B81 (Field) at 0x5A0. Open: HW-T2-002. |
-| Notebook/ASUSTek Computer/ROG/ROG Strix G713PV_G713PV/C8C1B7132C05 | SSDT 11 | `aml-misplaced` | The same, at 0x5D6. HW-T2-002. |
 
 A refused SSDT adds nothing to the namespace, and the rest still load
-(`capsule_acpi` `load_rule`). [failures.md](failures.md) tracks whether the
-two `aml-misplaced` patterns are firmware outside the grammar or a gap in
-`nonos_aml`.
+(`capsule_acpi` `load_rule`).
+
+Three more SSDTs were refused before the fix: SSDTs 9 and 23 of the ASUS TUF
+Gaming A16 FA607PV, and SSDT 11 of the ROG Strix G713PV. They define
+`Name (ASMI, 0xB2)` and then use `ASMI` as an `OperationRegion` offset,
+while their DSDT has a one-argument method of the same name at the root. The
+parser counted a call arguments only from methods, so it read `ASMI` as the
+method and took the length of the region as its argument. That was a `nonos_aml`
+defect, HW-T2-002 in [failures.md](failures.md), and it is fixed. The six
+SSDTs left under HW-T2-001 are firmware outside the grammar.
 
 ## The device matcher
 
