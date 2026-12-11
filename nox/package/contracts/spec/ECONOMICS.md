@@ -1,13 +1,34 @@
 # Economics
 
-Where NOX flows in the reference contracts, what the treasury receives,
-and what a jury capture costs. The arithmetic is checked by the tests or
-the commands named beside it. No figure here is a forecast of price,
-demand or volume.
+Where NOX flows in the Solidity reference contracts, what their treasury
+receives, and what a jury capture costs. The arithmetic is checked by the
+tests or the commands named beside it. No figure here is a forecast of
+price, demand or volume.
+
+## The Vyper set differs
+
+The reference keeps a timelock and a treasury so the differential tests
+can compare it with the Vyper set in `nox/vyper/src`, which is the set
+meant for deployment. The Vyper set has no timelock, no treasury and no
+setter:
+
+- The fee is fixed at 10% of each payment (`fee_split.vy`). Of the fee,
+  `fee * 3 / 10` is credited to the team address fixed at deployment,
+  `fee / 5` to the creator pool and the rest to the work pool.
+- What the reference credits its treasury beyond that share is burned
+  with `burn` on $NOX through `nox_flow.burn`, which requires the balance
+  to drop by exactly the amount: the remainders of jury fee, stake and
+  share splits; the pot of a slash or forfeit when no bond is active; the
+  fee of a failed release jury or of a release verdict with no named
+  juror; and the jury fee of a sealed-tests proof bounty whose unsealed
+  panel fails.
+- The differential tests compare what the reference credits its treasury
+  with what the Vyper set burns, as one figure.
 
 ## Token handling
 
-- The contracts mint and burn nothing; every NOX paid out was paid in (I3).
+- The reference contracts mint and burn nothing; every NOX paid out was
+  paid in (I3).
 - Value moves only through the ERC-20 `transferFrom` and `transfer`, in
   `lib/NoxFlow.sol`. A pull reverts `FeeCharged` unless the full amount
   arrives, and no zero amount is pulled or sent. No function is payable.
@@ -51,7 +72,7 @@ Pools are per 7-day epoch and claimable once it ends. An epoch pool with
 no weight is never paid out. Jury fees, stakes, appeal deposits and proof
 bounty rewards pay no protocol fee.
 
-## What the treasury receives
+## What the reference treasury receives
 
 - 10% of each fee, so at most 1% of fee-bearing volume at the 1000 bps cap.
 - Division remainders of jury fee, stake and default splits.
