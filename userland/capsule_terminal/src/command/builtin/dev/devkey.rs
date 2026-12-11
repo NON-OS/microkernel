@@ -13,15 +13,18 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The two keyring calls `nonos dev publish` makes, framed by nonos_devkey:
-//! the developer public key of this machine, the proposal asked for on the
-//! kernel strip, and the poll that brings it back sealed once the person
-//! has said yes there. The private key never leaves the keyring.
+//! The keyring calls `nonos dev publish` makes, framed by nonos_devkey: the
+//! developer public key of an app on this machine, the proposal asked for
+//! on the kernel strip, the poll that brings it back sealed once the person
+//! has said yes there, and the withdraw when the wait ends without an
+//! answer. The private key never leaves the keyring.
 
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_devkey::client::{answer, done_request, key, key_request, publish_request, Answer};
+use nonos_devkey::client::{
+    answer, done_request, key, key_request, publish_request, withdraw_request, withdrawn, Answer,
+};
 use nonos_libc::{ipc_call, mk_getpid, slice::service::service_lookup_into};
 
 const SERVICE: &[u8] = b"keyring";
@@ -46,9 +49,10 @@ fn call(request: &[u8], room: usize) -> Result<Vec<u8>, i32> {
     Ok(rx)
 }
 
-/// The developer public key, or the keyring status.
-pub(super) fn public_key() -> Result<[u8; 32], i32> {
-    key(&call(&key_request(SEQ, mk_getpid()), 64)?, SEQ)
+/// The developer public key of `app`, or the keyring status.
+pub(super) fn public_key(app: &str) -> Result<[u8; 32], i32> {
+    let request = key_request(SEQ, mk_getpid(), app.as_bytes()).ok_or(-22)?;
+    key(&call(&request, 64)?, SEQ)
 }
 
 /// The keyring answer to `proposal`: the ticket of the ask now on the
@@ -61,4 +65,10 @@ pub(super) fn ask(proposal: &[u8]) -> Result<Answer, i32> {
 /// How the ask `ticket` stands: still on the strip, sealed, or refused.
 pub(super) fn poll(ticket: u64) -> Result<Answer, i32> {
     answer(&call(&done_request(SEQ, mk_getpid(), ticket), REPLY_MAX)?, SEQ)
+}
+
+/// The ask `ticket` taken back off the strip, so a wait that ended leaves
+/// nothing there to approve.
+pub(super) fn withdraw(ticket: u64) -> Result<(), i32> {
+    withdrawn(&call(&withdraw_request(SEQ, mk_getpid(), ticket), 64)?, SEQ)
 }

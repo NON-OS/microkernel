@@ -6,9 +6,9 @@
 capsules that own them, holds the wallet Ethereum and NOX keys, signs with
 them, and seals the account of the wallet into a vault record that survives a reboot.
 It ships and is spawned at init; it is not parked. The capsule catalog is
-[docs/handbook/apps/capsule-catalog.md](../../docs/handbook/apps/capsule-catalog.md),
+[docs/using/apps.md](../../docs/using/apps.md),
 and the wallet page is
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
+[docs/using/wallet.md](../../docs/using/wallet.md).
 
 ```text
 client capsule (wallet, login, ...)
@@ -218,43 +218,59 @@ A development seal builds the keyring with the `dev-publish` feature
 (`CAPSULE_DEV_CARGO_FEATURES` in `Capsule.mk`), and only that build has the
 developer key code (`src/devkey`, compiled in by `main.rs` and routed by
 `server/dispatch.rs` under the feature). A release keyring has no signing
-path: it answers ops 60, 61 and 62 as any op it does not know. Their frames, for
+path: it answers ops 60 to 63 as any op it does not know. Their frames, for
 the keyring and the Terminal both, are `userland/nonos_devkey`.
 
-- The key is Ed25519. Its seed is BLAKE3 `derive_key` of the keyring machine
-  root under the context `NONOS keyring developer key v1`, which no other
-  derivation in the tree uses, so it is the same key on every boot of this
-  machine and no other capsule or machine can derive it. Nothing keeps it:
-  it is derived for one op and the root and the private half are wiped
-  after. Its id is BLAKE3-256 of the public key.
+- Each app has its own key, Ed25519. Its seed is BLAKE3 `derive_key` under
+  the context `NONOS keyring developer key v2 per app`, which no other
+  derivation in the tree uses, of the keyring machine root followed by the
+  app name with its length before it (`src/devkey/derive.rs`). So the same
+  app has the same key on every boot of this machine, two apps of one
+  machine have keys that nothing in their listings links, and no other
+  capsule or machine can derive any of them. The Marketplace window trusts
+  each app key on its own. Nothing keeps a key: it is derived for one op
+  and the root, the seed and the private half are wiped after. Its id is
+  BLAKE3-256 of the public key; a debug line names only its first 8 bytes.
 - Only a Terminal (`app.terminal` to `app.terminal.3`, the name the registry
   says the kernel-stamped sender serves) may ask, and the body names the
   sender pid. No other op opens to a Terminal.
-- `OP_DEV_KEY` (60) answers the 32-byte public key. It signs nothing.
+- `OP_DEV_KEY` (60) names an app and answers the 32-byte public key of
+  that app. It signs nothing. An app name follows the kernel strip rule:
+  1 to 32 bytes of printable ASCII, no quote, no backslash
+  (`nonos_devkey::wire::app_named`).
 - `OP_DEV_PUBLISH` (61) takes a proposal from `nonos dev publish`, checks it
   strictly (`nonos_dev_listing::summary`: one entry document of this key,
   under `community.`, one release, unsigned), draws a 16-byte nonce from
   seeded entropy, and has the kernel ask the person on its own strip
-  (MkWorkbenchConsent ASK_PUBLISH, `src/devkey/consent.rs`): the app, the
+  (MkWorkbenchConsent ASK_PUBLISH, `src/devkey/consent.rs`), under the key
+  of the app the proposal names. That name is read once from the proposal:
+  the key is derived from it, the strip shows it and the kept ask holds
+  it, and a proposal whose listing names another app is refused before
+  the kernel is asked. The strip shows the app, the
   release number (the 16 hex digits of the release id) and the digest of
   the proposal, approved only by the code typed back. It keeps the proposal
   with the ticket and the time it asked, at most four at once
-  (`src/devkey/pending.rs`, behind a lock); a full table drops asks older
-  than 75 s, longer than a code stands on the strip, with no kernel call,
-  and else answers EBUSY. It answers EINPROGRESS with the ticket.
+  (`src/devkey/pending.rs`, behind a lock) and one at a time for each
+  asker; a full table, or an asker with one waiting, drops asks older than
+  75 s, longer than a code stands on the strip, with no kernel call, and
+  else answers EBUSY. It answers EINPROGRESS with the ticket.
 - `OP_DEV_PUBLISH_DONE` (62) is polled by the Terminal that asked, and by no
   other pid. It asks the kernel (APPLY_PUBLISH) for that ticket, digest and
   nonce: EINPROGRESS while the code stands; on approval it seals the kept
   proposal, never bytes from the poll, and answers the index; a decline or
   a lapse drops the ask and signs nothing. The kernel writes the decision
   record of every ask; the keyring line is a debug echo.
+- `OP_DEV_PUBLISH_WITHDRAW` (63) is sent by the Terminal that asked when it
+  stops waiting (Ctrl+C or its 70 s bound): the kernel takes the ask off the
+  strip (WITHDRAW_PUBLISH) and the kept proposal is dropped, so nothing is
+  left there to approve. No other pid may take it back.
 - The index serial is the keyring own: `max(now_ms, last + 1)`. The last
   one given restarts each boot, so the Agora must refuse a listing whose
   serial is not above the last it holds for that key.
 
 Open: the caller identity by its measured capsule, not the registry name
-alone; rotation, a new key under `v2` with a revocation note the Agora
-honours, which does not exist yet.
+alone; rotation, a new key of an app under a `v3` context with a revocation
+note the Agora honours, which does not exist yet.
 
 ## Privacy and persistence
 

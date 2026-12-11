@@ -34,3 +34,5 @@ pub mod publish;
 pub mod release;
 #[path = "../../capsule_keyring/src/devkey/serial.rs"]
 pub mod serial;
+#[path = "../../capsule_keyring/src/wipe.rs"]
+pub(crate) mod wipe;

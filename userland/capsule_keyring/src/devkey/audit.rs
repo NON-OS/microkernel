@@ -19,9 +19,13 @@
 use alloc::format;
 use alloc::string::String;
 
-fn hex(b: &[u8; 32]) -> String {
+fn hex(b: &[u8]) -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
+
+/// How much of a key id a line names: enough to tell keys apart, not the
+/// whole id of a key that names one app of one machine.
+pub const ID_SHOWN: usize = 8;
 
 /// `asked` is the app, its release and the digest of its proposal, for a
 /// publish.
@@ -35,5 +39,8 @@ pub fn line(
     let what = asked
         .map_or(String::from("key"), |(a, r, d)| format!("app {a} release {r} digest {}", hex(d)));
     let caller = core::str::from_utf8(caller).unwrap_or("?");
-    format!("[KEYRING] dev key {} {what} caller {caller} pid {pid}: {said}", hex(key_id))
+    format!(
+        "[KEYRING] dev key {} {what} caller {caller} pid {pid}: {said}",
+        hex(&key_id[..ID_SHOWN])
+    )
 }

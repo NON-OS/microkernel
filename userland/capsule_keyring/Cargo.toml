@@ -35,6 +35,8 @@ nonos_nox_config = { path = "../nonos_nox_config" }
 # the local listing it seals for the Agora.
 nonos_ed25519 = { path = "../nonos_ed25519", optional = true }
 nonos_dev_listing = { path = "../nonos_dev_listing", optional = true }
+# The app a proposal names, which picks the key that seals it.
+nonos_marketplace_abi = { path = "../marketplace_abi", optional = true }
 nonos_devkey = { path = "../nonos_devkey" }
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"], optional = true }
 # The lock on the table of publishes waiting on the person (src/devkey/table.rs).
@@ -42,7 +44,13 @@ spin = { version = "0.9", default-features = false, features = ["mutex", "spin_m
 
 [features]
 # The developer key ops answer only in a development seal (Capsule.mk).
-dev-publish = ["dep:nonos_ed25519", "dep:nonos_dev_listing", "dep:blake3", "dep:spin"]
+dev-publish = [
+    "dep:nonos_ed25519",
+    "dep:nonos_dev_listing",
+    "dep:nonos_marketplace_abi",
+    "dep:blake3",
+    "dep:spin",
+]
 
 [profile.release]
 panic = "abort"

@@ -58,12 +58,10 @@ fn only_a_terminal_may_ask() {
 #[test]
 fn the_ops_are_their_own_and_routed_before_the_key_store() {
     assert_eq!((OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE), (60, 61, 62));
-    assert_eq!(OPS, [60, 61, 62]);
-    assert!(
-        ALL.contains("nonos_devkey::wire::OP_DEV_KEY,")
-            && ALL.contains("nonos_devkey::wire::OP_DEV_PUBLISH,")
-            && ALL.contains("nonos_devkey::wire::OP_DEV_PUBLISH_DONE,")
-    );
+    assert_eq!(OPS, [60, 61, 62, 63]);
+    for op in ["KEY", "PUBLISH", "PUBLISH_DONE", "PUBLISH_WITHDRAW"] {
+        assert!(ALL.contains(&format!("nonos_devkey::wire::OP_DEV_{op},")), "{op}");
+    }
     assert!(at(DISPATCH, "crate::devkey::OPS.contains") < at(DISPATCH, "key_gate::allowed"));
     assert!(at(DISPATCH, "gitcred_may_ask") < at(DISPATCH, "crate::devkey::OPS.contains"));
 }
@@ -78,9 +76,12 @@ fn the_caller_and_the_build_are_checked_before_the_root_is_touched() {
 
 #[test]
 fn a_release_build_has_no_signing_path() {
-    let feature =
-        "dev-publish = [\"dep:nonos_ed25519\", \"dep:nonos_dev_listing\", \"dep:blake3\", \"dep:spin\"]";
-    assert!(CARGO.contains(feature), "the key code is only linked with the feature");
+    let feature = &CARGO[at(CARGO, "dev-publish = [")..];
+    let feature = &feature[..feature.find(']').unwrap()];
+    for dep in ["nonos_ed25519", "nonos_dev_listing", "nonos_marketplace_abi", "blake3", "spin"] {
+        assert!(feature.contains(&format!("\"dep:{dep}\"")), "{dep} only with the feature");
+        assert!(CARGO.contains(&format!("{dep} = {{")), "{dep}");
+    }
     assert!(!CARGO.contains("default ="), "no default feature turns it on");
     assert!(MK.contains("CAPSULE_DEV_CARGO_FEATURES := dev-publish"));
     assert!(MAIN.contains("#[cfg(feature = \"dev-publish\")]\nmod devkey;"));
@@ -92,15 +93,17 @@ fn a_release_build_has_no_signing_path() {
     );
     assert!(
         DISPATCH.contains("_ => encode_response(req.seq, EINVAL, &[]),"),
-        "60, 61 and 62 as unknown ops"
+        "60 to 63 as unknown ops"
     );
 }
 
 #[test]
-fn the_audit_line_names_the_key_and_what_was_asked_and_nothing_secret() {
+fn the_audit_line_names_a_short_key_id_and_what_was_asked_and_nothing_secret() {
     let asked = Some(("app", "app-1", &[0xcd; 32]));
     let s = line(&[0xab; 32], asked, b"app.terminal", 20, "sealed");
-    assert!(s.contains(&"ab".repeat(32)) && s.contains(&"cd".repeat(32)));
+    assert!(s.contains(&format!("dev key {} app", "ab".repeat(8))), "16 hex of the key id");
+    assert!(!s.contains(&"ab".repeat(9)), "never the whole key id");
+    assert!(s.contains(&"cd".repeat(32)));
     assert!(
         s.contains("app app release app-1") && s.contains("caller app.terminal pid 20: sealed")
     );

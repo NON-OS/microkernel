@@ -23,8 +23,10 @@ extern crate alloc;
 pub mod client;
 pub mod wire;
 
-pub use client::{answer, done_request, key, key_request, publish_request, Answer};
+pub use client::{
+    answer, done_request, key, key_request, publish_request, withdraw_request, withdrawn, Answer,
+};
 pub use wire::{
-    parse_done, parse_key, parse_publish, EINPROGRESS, OPS, OP_DEV_KEY, OP_DEV_PUBLISH,
-    OP_DEV_PUBLISH_DONE,
+    app_named, parse_done, parse_key, parse_publish, APP_MAX, EINPROGRESS, OPS, OP_DEV_KEY,
+    OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW,
 };
