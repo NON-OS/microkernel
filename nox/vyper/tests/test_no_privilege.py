@@ -28,6 +28,7 @@ REFUSED = {
     "blueprint": "@external\ndef f(t: address):\n    x: address = create_from_blueprint(t)\n",
     "origin": "@external\ndef f() -> address:\n    return tx.origin\n",
     "setter": "x: uint256\n@external\ndef set_fee(v: uint256):\n    self.x = v\n",
+    "camel setter": "x: uint256\n@external\ndef setFee(v: uint256):\n    self.x = v\n",
     "pause var": "paused: public(bool)\n",
     "upgrade": "@external\ndef upgrade_to(v: address):\n    pass\n",
     "admins": "admins: HashMap[address, bool]\n",
@@ -38,6 +39,8 @@ ALLOWED = {
     "own credit": "credit: HashMap[address, uint256]\n@external\ndef f():\n"
                   "    self.credit[msg.sender] = 0\n",
     "local": "@external\ndef f(who: address):\n    assert msg.sender == who\n",
+    "settle names": "@external\ndef settle():\n    pass\n@external\ndef settled() -> bool:\n"
+                    "    return True\n",
 }
 
 

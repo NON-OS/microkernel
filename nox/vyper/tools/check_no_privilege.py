@@ -27,11 +27,13 @@ BANNED_CALLS = {
     "selfdestruct", "raw_call", "create_minimal_proxy_to", "create_forwarder_to",
     "create_copy_of", "create_from_blueprint",
 }
+# The word list matches in any case; a setter is set_x or setX (an upper-case
+# letter after "set"), so settle, setup and settled are not setters.
 GOVERNANCE = re.compile(
-    r"(^|_)(owner|admin|governor|governance|guardian|timelock|operator|pause|"
+    r"(?i:(^|_)(owner|admin|governor|governance|guardian|timelock|operator|pause|"
     r"unpause|paused|upgrade|implementation|migrate|kill|destroy|whitelist|"
-    r"allowlist|blacklist|denylist)(_|$|s$)|^set_|^set[A-Z]|^renounce|^transfer_own",
-    re.IGNORECASE,
+    r"allowlist|blacklist|denylist)(_|$|s$))|(?i:^set_)|^set[A-Z]|^Set[A-Z]|"
+    r"(?i:^renounce|^transfer_own)"
 )
 
 
