@@ -24,6 +24,8 @@ pub(super) fn paint_blip(x0: u32, phase: u32) {
     if x0 + SIZE > fb.width || Y0 + SIZE > fb.height {
         return;
     }
+    // The panel word for the color: green is green on a 10-bit panel too.
+    let native = fb.packing.pack(color);
     let row_px = (fb.stride / 4) as u64;
     let base = (fb.base_va.as_u64() + fb.offset as u64) as *mut u32;
     for y in 0..SIZE as u64 {
@@ -31,7 +33,7 @@ pub(super) fn paint_blip(x0: u32, phase: u32) {
             let off = (Y0 as u64 + y) * row_px + x0 as u64 + x;
             // SAFETY: bounds checked against the live framebuffer geometry; each
             // fixed corner column has a single writer.
-            unsafe { core::ptr::write_volatile(base.add(off as usize), color) };
+            unsafe { core::ptr::write_volatile(base.add(off as usize), native) };
         }
     }
 }

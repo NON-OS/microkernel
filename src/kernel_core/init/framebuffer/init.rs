@@ -72,5 +72,10 @@ pub(crate) fn init_framebuffer_from(fb: &FramebufferInfo) {
         FRAME_PHYS.call_once(|| (fb.ptr, len as u64));
     }
     log_mapped(kfb.width, kfb.height, kfb.stride, packing, wc, kfb.hidpi_scale());
-    paint_mapped_marker(base_va, f.offset, fb.stride, fb.width);
+    // The marker writes a BGRX word; on another packing it would show in
+    // the wrong color (red on the XRGB2101010 panel of a Mac), so it is
+    // painted only where it reads as the green it means.
+    if packing.pack(0x00_D060) == 0xFF00_D060 {
+        paint_mapped_marker(base_va, f.offset, fb.stride, fb.width);
+    }
 }
