@@ -70,7 +70,7 @@ For hello it finds a use of each of the five required bits, marks Debug as diagn
 
 ## 2. The include line and the catalogues
 
-hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:733`](../../mk/20-build.mk#L733 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:223-225`](../../nonos-mk/capsule.mk#L223-L225 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
+hello is built because `mk/20-build.mk` includes its declaration, between `capsule_linux` and `capsule_gui_demo` ([`mk/20-build.mk:734`](../../mk/20-build.mk#L734 "capsule_hello"), `capsule_hello`). Without the line nothing builds, signs or enrolls the capsule. With it the template gives the capsule its make targets, among them `nonos-mk-<slug>`, which builds the ELF, and `nonos-mk-<slug>-sign` ([`nonos-mk/capsule.mk:223-225`](../../nonos-mk/capsule.mk#L223-L225 "NONOS_CAPSULE_RULES"), `NONOS_CAPSULE_RULES`).
 
 Then regenerate two committed files:
 
@@ -147,7 +147,7 @@ To see the key names a build needs:
 python3 tools/nonos-capsule-key-prefixes
 ```
 
-On this tree it prints 97 names on one line, `hello` the 38th. For a release, the key ceremony, `tools/nonos-key-ceremony`, makes one pair per name (`tools/nonos-capsule-key-prefixes:17-19`, `CAPSULE_BIN_NAME`).
+On this tree it prints 97 names on one line, `hello` the 38th. For a release, the release signer makes one pair per name (`tools/nonos-capsule-key-prefixes:17-19`, `CAPSULE_BIN_NAME`).
 
 A [development image](../overview/glossary-claim-epoch.md#development-image) needs no real key. On every run, `tools/nonos-dev-image` runs the CI bootstrap in its keys-only mode, inside its copy of the tree (`tools/nonos-dev-image:117-126`, `keys`). That makes throwaway keys there, among them a pair for every capsule an include line names and a pair for each other entry of `tools/nix/capsules.json` that has none (`nonos-ci/scratch-trust-bootstrap.sh:86-109`, `NONOS_SCRATCH_KEYS_ONLY`). The seal stops at a catalogue entry without keys ([`tools/nonos_seal/capsules.py:97-98`](../../tools/nonos_seal/capsules.py#L97-L98 "require"), `require`), and signs nothing the catalogue does not list.
 

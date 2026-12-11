@@ -15,7 +15,7 @@ shim that models the controller ([`userland/ps2_input_proofs/Cargo.toml:22`](../
 Its 38 tests pass at this commit.
 
 There are 107 crates under `userland/*_proofs`, counted as `proof_crates`
-([`verification/evidence/EVIDENCE.json:7282`](../../verification/evidence/EVIDENCE.json#L7282 "proof_crates")). The flake runs each one the same
+([`verification/evidence/EVIDENCE.json:7255`](../../verification/evidence/EVIDENCE.json#L7255 "proof_crates")). The flake runs each one the same
 way: one test thread through `RUST_TEST_THREADS`, a release build with overflow
 checks on, then clippy (`tools/nix/checks.nix:85-94`). Overflow checks stay on
 because capsules ship without them: on a device an overflow wraps quietly, and a

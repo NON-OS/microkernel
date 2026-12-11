@@ -144,7 +144,7 @@ The capsule that proves on the booted system is `nonos.prove`, namespace `system
 
 ## Where the STARK code comes from
 
-The kernel depends on `nox_verify` from the [STARKs repository](https://github.com/NON-OS/STARKs) (`nox_verify`, `Cargo.toml:917-921`). Every manifest names its `main` branch, and the one pin is the flake `starks` input (`flake.nix:24-32`), locked at `a41bb8bb0dacfea614acc6fb500d0b96abd78d2b` in `flake.lock`. `tools/nonos-starks-sync --check` fails when a lock or a manifest names another commit, and the flake check `starks-pin` runs it against `starks.rev` ([`tools/nix/checks.nix:462`](../../tools/nix/checks.nix#L462 "starks")).
+The kernel depends on `nox_verify` from the [STARKs repository](https://github.com/NON-OS/STARKs) (`nox_verify`, `Cargo.toml:917-921`). Every manifest names its `main` branch, and the one pin is the flake `starks` input (`flake.nix:24-32`), locked at `a41bb8bb0dacfea614acc6fb500d0b96abd78d2b` in `flake.lock`. `tools/nonos-starks-sync --check` fails when a lock or a manifest names another commit, and the flake check `starks-pin` runs it against `starks.rev` ([`tools/nix/checks.nix:463`](../../tools/nix/checks.nix#L463 "starks")).
 
 Two crates in this tree are older or separate. `stark-attest` is the v3-era engine, crate `nonos-stark` in `stark-attest/crates/stark-core`; its README says the gates have moved to v4 trailers and `nox_verify`, and that it checks v3 trailers only ([`stark-attest/README.md:18-26`](../../stark-attest/README.md#L18-L26 "nox_verify")). `nonos-device-attest` takes `stark_proofs` and `nonos-stark` from STARKs, at the same pinned commit ([`nonos-device-attest/Cargo.toml:13-20`](../../nonos-device-attest/Cargo.toml#L13-L20 "stark_proofs")).
 
