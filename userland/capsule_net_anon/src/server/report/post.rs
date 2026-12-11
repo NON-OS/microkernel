@@ -18,7 +18,7 @@
 
 use core::ptr;
 
-use nonos_libc::{ipc_call, mk_service_lookup, mk_time_millis};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
 use nonos_route_proof::{post_frame, reply_body, ATTEST_SERVICE, OP_ROUTE_REPORT, POST_LEN};
 
 use super::build::build;
@@ -71,11 +71,6 @@ pub fn report_due(r: &mut Reporter, state: &Manager, now_s: u64) {
 }
 
 fn lookup(port: &mut u32) -> bool {
-    let rc = mk_service_lookup(
-        ATTEST_SERVICE.as_ptr(),
-        ATTEST_SERVICE.len(),
-        port as *mut u32,
-        ptr::null_mut(),
-    );
+    let rc = service_lookup_into(&ATTEST_SERVICE, Some(port), None);
     rc == 0 && *port != 0
 }

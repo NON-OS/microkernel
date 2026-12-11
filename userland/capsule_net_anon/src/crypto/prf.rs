@@ -19,7 +19,7 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use nonos_libc::{crypto_hkdf_sha256, hmac_sha256_into};
+use nonos_libc::{hkdf_sha256_into, hmac_sha256_into};
 
 use super::CryptoError;
 
@@ -44,7 +44,7 @@ pub fn hkdf_sha256(
     out: &mut [u8],
 ) -> Result<(), CryptoError> {
     let frame = frame(out.len(), salt, ikm, info)?;
-    let n = crypto_hkdf_sha256(frame.as_ptr(), frame.len(), out.as_mut_ptr(), out.len());
+    let n = hkdf_sha256_into(&frame, &mut out[..]);
     if n == out.len() as i64 {
         Ok(())
     } else {

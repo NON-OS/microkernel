@@ -24,7 +24,7 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{crypto_decrypt_aad, crypto_encrypt_aad};
+use nonos_libc::{decrypt_aad_into, encrypt_aad_into};
 
 use super::constants::{CIPHERTEXT_MAX, PLAINTEXT_MAX, SUITE_CHACHA20, TAG, VERSION};
 use super::error::Tls12Error;
@@ -136,7 +136,7 @@ impl Direction {
         frame.extend_from_slice(&aad);
         frame.extend_from_slice(body);
         let mut sealed = vec![0u8; body.len() + TAG];
-        let n = crypto_encrypt_aad(self.algo(), self.key.as_ptr(), nonce.as_ptr(), frame.as_ptr(), frame.len(), sealed.as_mut_ptr());
+        let n = encrypt_aad_into(self.algo(), &self.key, &nonce, &frame, &mut sealed[..]);
         crate::crypto::wipe::wipe(&mut frame);
         if n != sealed.len() as i64 {
             return Err(Tls12Error::Crypto);
@@ -179,7 +179,7 @@ impl Direction {
         frame.extend_from_slice(&aad);
         frame.extend_from_slice(sealed);
         let mut plain = vec![0u8; len];
-        let n = crypto_decrypt_aad(self.algo(), self.key.as_ptr(), nonce.as_ptr(), frame.as_ptr(), frame.len(), plain.as_mut_ptr());
+        let n = decrypt_aad_into(self.algo(), &self.key, &nonce, &frame, &mut plain[..]);
         if n != len as i64 {
             crate::crypto::wipe::wipe(&mut plain);
             return Err(Tls12Error::Crypto);
