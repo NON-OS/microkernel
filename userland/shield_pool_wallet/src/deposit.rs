@@ -20,7 +20,7 @@ use shielded_pool_core::account::abi::pay_call;
 use shielded_pool_core::keys::Address;
 use shielded_pool_core::note::{is_token, Asset};
 use shielded_pool_core::payment::pay;
-use shielded_pool_core::pool::gross_in;
+use shielded_pool_core::pool::base_in;
 use stark8::keccak::keccak256;
 
 use crate::{Pool, Session, Stop};
@@ -37,15 +37,14 @@ pub struct Call {
 /// A payment of an asset into a private note, as the account sends it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Deposit {
-    /// For a token: the approval of exactly the amount and its fee, sent
+    /// For a token: the approval of exactly the amount, sent
     /// first. None for ETH.
     pub approve: Option<Call>,
     /// The `pay` call.
     pub pay: Call,
-    /// What the account pays in base units of the asset: amount and fee.
+    /// What the account pays in base units of the asset: the amount, with
+    /// nothing on top.
     pub cost: u128,
-    /// The 0.3% protocol fee inside `cost`.
-    pub fee: u128,
     /// The commitment the pool queues for it: the `Pay` log that carries
     /// this word is this payment.
     pub cm: [u8; 32],
@@ -61,8 +60,7 @@ pub fn deposit(
     unit: u128,
 ) -> Result<Deposit, Stop> {
     let paid = pay(to, asset, units).map_err(|_| Stop::Amount)?;
-    let cost = gross_in(units, unit).ok_or(Stop::Amount)?;
-    let fee = cost.checked_sub(u128::from(units).checked_mul(unit).ok_or(Stop::Amount)?);
+    let cost = base_in(units, unit).ok_or(Stop::Amount)?;
     let token = is_token(asset);
     let approve = token.then(|| {
         let mut data = keccak256(b"approve(address,uint256)")[..4].to_vec();
@@ -74,7 +72,7 @@ pub fn deposit(
     });
     let value = if token { 0 } else { cost };
     let (cm, pay) = (paid.cm, Call { to: pool.address, value, data: pay_call(&paid) });
-    Ok(Deposit { approve, pay, cost, fee: fee.ok_or(Stop::Amount)?, cm })
+    Ok(Deposit { approve, pay, cost, cm })
 }
 
 impl Session {

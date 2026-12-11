@@ -1,7 +1,7 @@
 # shield_pool_wallet
 
 The wallet of the depth 26 shielded pool (NON-OS/shielded-pool, core at
-8adf644b7076b244bceae7941d6d67dedc8e3e27) as the shield capsule holds it.
+80b986d436cfc2f007ff6f1dec1594281e900543) as the shield capsule holds it.
 
 - `Session::open(words, pool, deployed)`: the keys of the recovery words
   and an empty view of the pool, read from the block the pool was deployed
@@ -15,7 +15,7 @@ The wallet of the depth 26 shielded pool (NON-OS/shielded-pool, core at
 - `Session::held()`: per asset, the spendable and pending units and the
   number of notes.
 - `Session::deposit(...)`: the `approve` and `pay` calls of a public
-  payment into the pool, with the fee and the whole cost.
+  payment into the pool, with its cost: the amount, no fee.
 - `Session::send`, `insert`, `withdraw`, `withdraw_by_operation`: the plan
   of a spend, proved by `prove`, and `settle` the call that carries it. A
   spend of zero units is refused.

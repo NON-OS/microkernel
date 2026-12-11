@@ -33,11 +33,11 @@ fn selector(signature: &str) -> Vec<u8> {
 }
 
 #[test]
-fn an_eth_deposit_is_one_call_that_sends_the_amount_and_its_fee() {
+fn an_eth_deposit_is_one_call_that_sends_exactly_the_amount() {
     let alice = open(ALICE);
     let d = alice.deposit(&ETH, 1_000_000, 1_000_000_000).unwrap();
     assert_eq!(d.approve, None);
-    assert_eq!((d.cost, d.fee), (1_003_000_000_000_000, 3_000_000_000_000));
+    assert_eq!(d.cost, 1_000_000_000_000_000);
     assert_eq!((d.pay.to, d.pay.value), (POOL, d.cost));
     assert_eq!(d.pay.data[..4], selector("pay(address,uint256,uint256[4],bytes)"));
     assert_eq!(alice.deposit(&ETH, 0, 1_000_000_000).err(), Some(Stop::Amount));
@@ -49,14 +49,14 @@ fn a_token_deposit_approves_exactly_what_the_pool_takes() {
     let alice = open(ALICE);
     // 25 USDC at 1,000 base units a unit: 25,000 units.
     let d = alice.deposit(&TOKEN, 25_000, 1_000).unwrap();
-    assert_eq!((d.cost, d.fee, d.pay.value), (25_075_000, 75_000, 0));
+    assert_eq!((d.cost, d.pay.value), (25_000_000, 0));
     let approve = d.approve.unwrap();
     assert_eq!((approve.to, approve.value), (TOKEN, 0));
     let mut want = selector("approve(address,uint256)");
     want.extend([0u8; 12]);
     want.extend(POOL);
     want.extend([0u8; 16]);
-    want.extend(25_075_000u128.to_be_bytes());
+    want.extend(25_000_000u128.to_be_bytes());
     assert_eq!(approve.data, want);
 }
 

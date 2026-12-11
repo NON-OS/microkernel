@@ -54,7 +54,7 @@ answered `STATUS_BUSY` with the name of the running job (`src/jobs.rs`).
 
 `OP_POOL_ADDRESS` (19) answers at once with the address of the shielded pool
 account at tree depth 26 that the words open: account 0 of
-`shielded-pool-core` (NON-OS/shielded-pool `8adf644`), as `address` (nox1
+`shielded-pool-core` (NON-OS/shielded-pool `80b986d`), as `address` (nox1
 text) and `fingerprint`. The words come in the request, are held in the same
 zeroing wrapper as an open, and nothing is stored (`src/ops/pool_address.rs`).
 
@@ -75,8 +75,8 @@ sends.
 
 `OP_POOL_DEPOSIT` (23) is a job that asks the pool for the unit of the
 asset and answers the calls of a public payment into a note of the account:
-for a token the approval of exactly the cost and then `pay`, with the cost
-and the 0.3% fee inside it. `OP_POOL_SPEND` (24) is a job that plans a
+for a token the approval of exactly the cost and then `pay`. The cost is
+the amount: the pool takes no fee. `OP_POOL_SPEND` (24) is a job that plans a
 private payment, an insert of pending notes or a withdrawal on the view,
 proves it, and keeps the one call that settles it: `settle` on the pool
 from the sender named, or, for an operation, `handleOps` on the ERC-4337

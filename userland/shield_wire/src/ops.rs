@@ -95,8 +95,8 @@ pub const OP_POOL_SYNC: u16 = 21;
 pub const OP_POOL_STATE: u16 = 22;
 /// The calls of a public payment into a note of the open account. Fields:
 /// the 0x asset (zero is ETH) and the units. A job; its RESULT holds
-/// `unit` (base units of the asset in one unit of the pool), `cost` and
-/// the 0.3% `fee` inside it, both in base units, `cm` (the commitment the
+/// `unit` (base units of the asset in one unit of the pool), `cost` in
+/// base units (the amount: the pool takes no fee), `cm` (the commitment the
 /// Pay log of this payment carries), and one `call` value for each call
 /// the account sends, in order: `0x to|wei|bytes`. A token has two, the
 /// approval of exactly `cost` and then the payment.

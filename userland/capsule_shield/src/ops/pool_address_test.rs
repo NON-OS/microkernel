@@ -30,7 +30,7 @@ fn the_words_give_one_pool_address_that_parses_back() {
     let v = pool_address(&[WORDS]).expect("an address");
     let text = field(v.text(), "address").expect("address field");
     assert!(text.starts_with("nox1"), "{text}");
-    // Pinned at shielded-pool 8adf644: the text is 2,009 characters (the
+    // Pinned at shielded-pool 80b986d: the text is 2,009 characters (the
     // X-Wing encapsulation key is in it), so its SHA-256 stands for it.
     assert_eq!((text.len(), field(v.text(), "fingerprint")), (2009, Some("lymj7htytp")));
     let digest: String = Sha256::digest(text).iter().map(|b| format!("{b:02x}")).collect();

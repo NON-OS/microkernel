@@ -35,12 +35,12 @@ fn a_deposit_names_its_calls_and_a_spend_is_refused_without_notes_or_an_account(
     assert!(pool_spend(&["insert", ETH, SENDER]).is_err());
     pool_open(&["1", POOL, "100", WORDS]).expect("opens");
 
-    // ETH: one call, 5 units and the 0.3% fee as its value.
+    // ETH: one call, exactly 5 units as its value.
     let unit = 1_000_000_000_000u128;
     let eth = with(|s| made(s, &[0; 20], 5, unit)).expect("a deposit");
     let cost = field(eth.text(), "cost").expect("cost").to_string();
-    assert_eq!(cost, "5015000000000");
-    assert_eq!(field(eth.text(), "fee"), Some("15000000000"));
+    assert_eq!(cost, "5000000000000");
+    assert_eq!(field(eth.text(), "fee"), None);
     let calls: Vec<&str> = fields(eth.text(), "call").collect();
     assert_eq!(calls.len(), 1);
     assert!(calls[0].starts_with(&format!("{POOL}|{cost}|")));
@@ -54,7 +54,7 @@ fn a_deposit_names_its_calls_and_a_spend_is_refused_without_notes_or_an_account(
     assert!(calls[1].starts_with(&format!("{POOL}|0|")));
     let approve = pool_call(&["0", "0"]).expect("a piece");
     let data = field(approve.text(), "data").expect("data");
-    assert!(data.starts_with("0x095ea7b3") && data.ends_with(&format!("{:x}", 5_015u32)));
+    assert!(data.starts_with("0x095ea7b3") && data.ends_with(&format!("{:x}", 5_000u32)));
 
     for bad in [
         &["send", ETH, "1", "nox1notanaddress", SENDER][..],
