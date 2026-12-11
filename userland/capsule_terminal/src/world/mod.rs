@@ -46,30 +46,6 @@ mod timing;
 mod walk;
 pub(crate) mod work;
 
-use alloc::vec::Vec;
+mod state;
 
-use nonos_scene::drive::Drive;
-use nonos_scene::{Cell, Inputs, Renderer};
-
-pub struct World {
-    /// The world is in front; the tabs of the shell are behind it.
-    pub on: bool,
-    scene: Option<Renderer>,
-    drive: Drive,
-    inputs: Inputs,
-    /// When the counters were last read and the last frame shaded, in ms.
-    sampled_ms: i64,
-    shaded_ms: i64,
-    cells: Vec<Cell>,
-    lit: usize,
-    held: taps::Held,
-    timing: timing::Timing,
-    door: Option<door::Door>,
-    panel: panel::Panel,
-    guide: guide::Guide,
-    book: book::Book,
-    shop: shop::Shop,
-    rooms: rooms::Rooms,
-    work: work::Work,
-    pub dmg: damage::Damage,
-}
+pub use state::World;
