@@ -105,6 +105,25 @@ def bytes.Cursor.u16
         Std.U16 (core.convert.FromSame error.LogError) residual
     ok (r1, self1)
 
+/-- [nonos_nevl::bytes::{nonos_nevl::bytes::Cursor<'a>}::u32]:
+    Source: 'src/../../../../userland/nonos_eventlog/src/bytes.rs', lines 54:4-56:5
+    Visibility: public -/
+def bytes.Cursor.u32
+  (self : bytes.Cursor) :
+  Result ((core.result.Result Std.U32 error.LogError) × bytes.Cursor)
+  := do
+  let (r, self1) ← bytes.Cursor.array 4#usize self
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i ← lift (core.num.U32.from_le_bytes val)
+    ok (core.result.Result.Ok i, self1)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        Std.U32 (core.convert.FromSame error.LogError) residual
+    ok (r1, self1)
+
 /-- [nonos_nevl::bytes::{nonos_nevl::bytes::Cursor<'a>}::u64]:
     Source: 'src/../../../../userland/nonos_eventlog/src/bytes.rs', lines 58:4-60:5
     Visibility: public -/
@@ -234,8 +253,79 @@ def header.LogHeader.decode
       core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
         header.LogHeader (core.convert.FromSame error.LogError) residual
 
+/-- [nonos_nevl::record::RecordHead]
+    Source: 'src/../../../../userland/nonos_eventlog/src/record.rs', lines 26:0-37:1
+    Visibility: public -/
+structure record.RecordHead where
+  seq : Std.U64
+  t_ms : Std.U64
+  kind : Std.U16
+  source : Std.U16
+  len : Std.U32
+
+/-- [nonos_nevl::record::{nonos_nevl::record::RecordHead}::decode]:
+    Source: 'src/../../../../userland/nonos_eventlog/src/record.rs', lines 44:4-53:5
+    Visibility: public -/
+def record.RecordHead.decode
+  (input : Slice Std.U8) :
+  Result (core.result.Result record.RecordHead error.LogError)
+  := do
+  let c ← bytes.Cursor.new input
+  let (r, c1) ← bytes.Cursor.u64 c
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let (r1, c2) ← bytes.Cursor.u64 c1
+    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let (r2, c3) ← bytes.Cursor.u16 c2
+      let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+      match cf2 with
+      | core.ops.control_flow.ControlFlow.Continue val2 =>
+        let (r3, c4) ← bytes.Cursor.u16 c3
+        let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
+        match cf3 with
+        | core.ops.control_flow.ControlFlow.Continue val3 =>
+          let (r4, _) ← bytes.Cursor.u32 c4
+          let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
+          match cf4 with
+          | core.ops.control_flow.ControlFlow.Continue val4 =>
+            ok (core.result.Result.Ok
+              {
+                seq := val,
+                t_ms := val1,
+                kind := val2,
+                source := val3,
+                len := val4
+              })
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+              record.RecordHead (core.convert.FromSame error.LogError) residual
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+            record.RecordHead (core.convert.FromSame error.LogError) residual
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+          record.RecordHead (core.convert.FromSame error.LogError) residual
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        record.RecordHead (core.convert.FromSame error.LogError) residual
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+      record.RecordHead (core.convert.FromSame error.LogError) residual
+
+/-- [nonos_nevl::record_head_decode]:
+    Source: 'src/lib.rs', lines 35:0-37:1
+    Visibility: public -/
+def record_head_decode
+  (input : Slice Std.U8) :
+  Result (core.result.Result record.RecordHead error.LogError)
+  := do
+  record.RecordHead.decode input
+
 /-- [nonos_nevl::header_decode]:
-    Source: 'src/lib.rs', lines 33:0-35:1
+    Source: 'src/lib.rs', lines 39:0-41:1
     Visibility: public -/
 def header_decode
   (input : Slice Std.U8) :

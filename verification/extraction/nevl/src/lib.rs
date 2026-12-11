@@ -27,8 +27,14 @@ pub mod error;
 pub mod header;
 #[path = "../../../../userland/nonos_eventlog/src/limits.rs"]
 pub mod limits;
+#[path = "../../../../userland/nonos_eventlog/src/record.rs"]
+pub mod record;
 
 pub use limits::{MAX_BODY, MAX_TEXT};
+
+pub fn record_head_decode(input: &[u8]) -> Result<record::RecordHead, error::LogError> {
+    record::RecordHead::decode(input)
+}
 
 pub fn header_decode(input: &[u8]) -> Result<header::LogHeader, error::LogError> {
     header::LogHeader::decode(input)

@@ -207,6 +207,49 @@ theorem a_well_formed_header_reads_back (id st rest : List Std.U8) (hid : id.len
   rw [hfin]; simp
   cases System.Platform.numBits_eq <;> simp [UScalarTy.numBits, *]
 
+set_option maxRecDepth 100000 in
+/-! ### A record head is read back exactly -/
+
+/-- The 24 bytes before every record (sequence number, time, kind, source,
+    body length) decode to exactly those fields, each little-endian from its
+    own bytes, whatever follows the head. -/
+theorem a_record_head_reads_back (sq t k s l rest : List Std.U8) (hsq : sq.length = 8) (ht : t.length = 8)
+    (hk : k.length = 2) (hs : s.length = 2) (hln : l.length = 4)
+    (hl : (sq ++ (t ++ (k ++ (s ++ (l ++ rest))))).length ≤ Usize.max) :
+    record_head_decode ⟨sq ++ (t ++ (k ++ (s ++ (l ++ rest)))), hl⟩ =
+      ok (core.result.Result.Ok
+        { seq := core.num.U64.from_le_bytes ⟨sq, by simp [hsq]⟩,
+          t_ms := core.num.U64.from_le_bytes ⟨t, by simp [ht]⟩,
+          kind := core.num.U16.from_le_bytes ⟨k, by simp [hk]⟩,
+          source := core.num.U16.from_le_bytes ⟨s, by simp [hs]⟩,
+          len := core.num.U32.from_le_bytes ⟨l, by simp [hln]⟩ }) := by
+  let c0 : bytes.Cursor := { bytes := ⟨sq ++ (t ++ (k ++ (s ++ (l ++ rest)))), hl⟩, «at» := 0#usize }
+  have hlen : 24 ≤ (sq ++ (t ++ (k ++ (s ++ (l ++ rest))))).length := by simp [hsq, ht, hk, hs, hln]; omega
+  obtain ⟨e1, a1, he1, ha1, harr1⟩ := array_enough 8#usize c0 (by simp [c0, Slice.length]; omega)
+  obtain ⟨e2, a2, he2, ha2, harr2⟩ := array_enough 8#usize { c0 with «at» := e1 }
+    (by simp [c0, Slice.length] at he1 ⊢; omega)
+  obtain ⟨e3, a3, he3, ha3, harr3⟩ := array_enough 2#usize { c0 with «at» := e2 }
+    (by simp [c0, Slice.length] at he1 he2 ⊢; omega)
+  obtain ⟨e4, a4, he4, ha4, harr4⟩ := array_enough 2#usize { c0 with «at» := e3 }
+    (by simp [c0, Slice.length] at he1 he2 he3 ⊢; omega)
+  obtain ⟨e5, a5, he5, ha5, harr5⟩ := array_enough 4#usize { c0 with «at» := e4 }
+    (by simp [c0, Slice.length] at he1 he2 he3 he4 ⊢; omega)
+  simp only [c0] at he1 he2 he3 he4 he5 ha1 ha2 ha3 ha4 ha5 harr1 harr2 harr3 harr4 harr5
+  have v1 : a1 = ⟨sq, by simp [hsq]⟩ := by
+    apply Subtype.ext; rw [ha1, he1]; simp [List.slice, List.drop_append, hsq, ht, hk, hs, hln]
+  have v2 : a2 = ⟨t, by simp [ht]⟩ := by
+    apply Subtype.ext; rw [ha2, he2, he1]; simp [List.slice, hsq, ht]
+  have v3 : a3 = ⟨k, by simp [hk]⟩ := by
+    apply Subtype.ext; rw [ha3, he3, he2, he1]; simp [List.slice, List.drop_append, hsq, ht, hk]
+  have v4 : a4 = ⟨s, by simp [hs]⟩ := by
+    apply Subtype.ext; rw [ha4, he4, he3, he2, he1]; simp [List.slice, List.drop_append, hsq, ht, hk, hs]
+  have v5 : a5 = ⟨l, by simp [hln]⟩ := by
+    apply Subtype.ext; rw [ha5, he5, he4, he3, he2, he1]; simp [List.slice, List.drop_append, hsq, ht, hk, hs, hln]
+  unfold record_head_decode record.RecordHead.decode
+  simp only [bytes.Cursor.new, bind_tc_ok]
+  simp [bytes.Cursor.u64, bytes.Cursor.u16, bytes.Cursor.u32, core.result.Result.Insts.CoreOpsTry.branch,
+    lift, harr1, v1, harr2, v2, harr3, v3, harr4, v4, harr5, v5]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.Nevl.the_header_decode_wrapper_is_its_method
@@ -215,5 +258,6 @@ theorem a_well_formed_header_reads_back (id st rest : List Std.U8) (hid : id.len
 #print axioms NonosExtraction.Nevl.a_log_of_another_version_is_bad_version
 #print axioms NonosExtraction.Nevl.a_log_whose_header_is_not_32_bytes_is_bad_header_len
 #print axioms NonosExtraction.Nevl.a_well_formed_header_reads_back
+#print axioms NonosExtraction.Nevl.a_record_head_reads_back
 
 end NonosExtraction.Nevl
