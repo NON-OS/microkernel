@@ -69,6 +69,8 @@ pub struct KyberSecretKey {
 impl Drop for KyberSecretKey {
     fn drop(&mut self) {
         for b in &mut self.bytes {
+            // SAFETY: `b` is a live &mut u8 into this key; a volatile store
+            // keeps the wipe from being dropped as a dead write.
             unsafe { ptr::write_volatile(b, 0) };
         }
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
@@ -87,109 +89,8 @@ pub struct KyberKeyPair {
     pub secret_key: KyberSecretKey,
 }
 
-#[cfg(all(feature = "mlkem768", not(feature = "mlkem512"), not(feature = "mlkem1024")))]
-mod ffi {
-    extern "C" {
-        pub(super) fn PQCLEAN_MLKEM768_CLEAN_crypto_kem_keypair(pk: *mut u8, sk: *mut u8) -> i32;
-        pub(super) fn PQCLEAN_MLKEM768_CLEAN_crypto_kem_enc(
-            ct: *mut u8,
-            ss: *mut u8,
-            pk: *const u8,
-        ) -> i32;
-        pub(super) fn PQCLEAN_MLKEM768_CLEAN_crypto_kem_dec(
-            ss: *mut u8,
-            ct: *const u8,
-            sk: *const u8,
-        ) -> i32;
-    }
-    pub(super) unsafe fn keypair(pk: *mut u8, sk: *mut u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM768_CLEAN_crypto_kem_keypair(pk, sk) }
-    }
-    pub(super) unsafe fn encaps(ct: *mut u8, ss: *mut u8, pk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM768_CLEAN_crypto_kem_enc(ct, ss, pk) }
-    }
-    pub(super) unsafe fn decaps(ss: *mut u8, ct: *const u8, sk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM768_CLEAN_crypto_kem_dec(ss, ct, sk) }
-    }
-}
-
-#[cfg(feature = "mlkem512")]
-mod ffi {
-    extern "C" {
-        pub fn PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair(pk: *mut u8, sk: *mut u8) -> i32;
-        pub fn PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(
-            ct: *mut u8,
-            ss: *mut u8,
-            pk: *const u8,
-        ) -> i32;
-        pub fn PQCLEAN_MLKEM512_CLEAN_crypto_kem_dec(
-            ss: *mut u8,
-            ct: *const u8,
-            sk: *const u8,
-        ) -> i32;
-    }
-    pub unsafe fn keypair(pk: *mut u8, sk: *mut u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM512_CLEAN_crypto_kem_keypair(pk, sk) }
-    }
-    pub unsafe fn encaps(ct: *mut u8, ss: *mut u8, pk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM512_CLEAN_crypto_kem_enc(ct, ss, pk) }
-    }
-    pub unsafe fn decaps(ss: *mut u8, ct: *const u8, sk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM512_CLEAN_crypto_kem_dec(ss, ct, sk) }
-    }
-}
-
-#[cfg(feature = "mlkem1024")]
-mod ffi {
-    extern "C" {
-        pub fn PQCLEAN_MLKEM1024_CLEAN_crypto_kem_keypair(pk: *mut u8, sk: *mut u8) -> i32;
-        pub fn PQCLEAN_MLKEM1024_CLEAN_crypto_kem_enc(
-            ct: *mut u8,
-            ss: *mut u8,
-            pk: *const u8,
-        ) -> i32;
-        pub fn PQCLEAN_MLKEM1024_CLEAN_crypto_kem_dec(
-            ss: *mut u8,
-            ct: *const u8,
-            sk: *const u8,
-        ) -> i32;
-    }
-    pub unsafe fn keypair(pk: *mut u8, sk: *mut u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM1024_CLEAN_crypto_kem_keypair(pk, sk) }
-    }
-    pub unsafe fn encaps(ct: *mut u8, ss: *mut u8, pk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM1024_CLEAN_crypto_kem_enc(ct, ss, pk) }
-    }
-    pub unsafe fn decaps(ss: *mut u8, ct: *const u8, sk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM1024_CLEAN_crypto_kem_dec(ss, ct, sk) }
-    }
-}
-
-#[cfg(all(not(feature = "mlkem512"), not(feature = "mlkem768"), not(feature = "mlkem1024")))]
-mod ffi {
-    extern "C" {
-        pub fn PQCLEAN_MLKEM768_CLEAN_crypto_kem_keypair(pk: *mut u8, sk: *mut u8) -> i32;
-        pub fn PQCLEAN_MLKEM768_CLEAN_crypto_kem_enc(
-            ct: *mut u8,
-            ss: *mut u8,
-            pk: *const u8,
-        ) -> i32;
-        pub fn PQCLEAN_MLKEM768_CLEAN_crypto_kem_dec(
-            ss: *mut u8,
-            ct: *const u8,
-            sk: *const u8,
-        ) -> i32;
-    }
-    pub unsafe fn keypair(pk: *mut u8, sk: *mut u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM768_CLEAN_crypto_kem_keypair(pk, sk) }
-    }
-    pub unsafe fn encaps(ct: *mut u8, ss: *mut u8, pk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM768_CLEAN_crypto_kem_enc(ct, ss, pk) }
-    }
-    pub unsafe fn decaps(ss: *mut u8, ct: *const u8, sk: *const u8) -> i32 {
-        unsafe { PQCLEAN_MLKEM768_CLEAN_crypto_kem_dec(ss, ct, sk) }
-    }
-}
+#[path = "kyber_ffi.rs"]
+mod ffi;
 
 #[derive(Debug)]
 pub enum KyberError {
@@ -217,6 +118,9 @@ pub fn kyber_decaps(
     sk: &KyberSecretKey,
 ) -> Result<[u8; SHAREDSECRET_BYTES], KyberError> {
     let mut ss = [0u8; SHAREDSECRET_BYTES];
+    // SAFETY: `ss`, `ct.bytes` and `sk.bytes` are arrays of exactly
+    // SHAREDSECRET_BYTES, CIPHERTEXT_BYTES and SECRETKEY_BYTES, and `ss` is
+    // a local that overlaps neither input.
     let rc = unsafe { ffi::decaps(ss.as_mut_ptr(), ct.bytes.as_ptr(), sk.bytes.as_ptr()) };
     ok(rc)?;
     Ok(ss)
