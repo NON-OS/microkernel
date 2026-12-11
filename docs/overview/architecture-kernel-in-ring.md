@@ -32,7 +32,7 @@ capability bits (`capability_table` in `src/capabilities/types/defs.rs:19-75`).
 Messages between capsules wait in kernel [inboxes](glossary-hardware-broker.md#inbox): all of
 them together hold at most 96 MiB, one inbox at most 16 MiB, and one sender at
 most half of any one inbox (`TOTAL_BYTES_MAX`, `INBOX_BYTES_MAX` and
-`SHARE_BYTES_MAX` in `src/ipc/nonos_inbox/budget.rs:41-43`).
+`SHARE_BYTES_MAX` in `src/ipc/nonos_inbox/budget/limits.rs:20-22`).
 
 [Kernel](../kernel/README.md) is the entry point. [Memory and
 paging](../kernel/memory-and-paging.md), [Scheduler and

@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The books every inbox shares (NKA-2026-008, src/ipc/nonos_inbox/budget.rs
+The books every inbox shares (NKA-2026-008, src/ipc/nonos_inbox/budget/
 and inbox.rs): the bytes waiting in all inboxes, held to total_cap (the
 smaller of 96 MiB and half the kernel heap), and the bytes each thread group
 has waiting in inboxes its own threads own, held to OWN_BYTES_MAX (8 MiB).

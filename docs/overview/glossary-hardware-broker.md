@@ -34,7 +34,7 @@ A named, bounded message queue in the kernel into which IPC messages are
 delivered, such as `proc.<pid>`, where the requests of a capsule arrive, and
 `stdin.<pid>`, which its parent feeds. An inbox holds 1024 messages by default
 and at most 16 MiB. Explained in [IPC](../kernel/ipc.md#limits). Code:
-`src/ipc/nonos_inbox/inbox.rs`, `src/ipc/nonos_inbox/budget.rs`.
+`src/ipc/nonos_inbox/inbox.rs`, `src/ipc/nonos_inbox/budget/`.
 
 ## IOMMU
 

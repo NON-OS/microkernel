@@ -11,7 +11,7 @@ flowchart TB
     send["syscall ipc send"] --> route["kernel_route_ipc<br/>kernel_ipc.rs:53"]
     route --> perm["kernel_check_ipc_permission<br/>kernel_ipc.rs:45"]
     perm --> enq["try_enqueue_strict<br/>nonos_inbox/registry.rs:148"]
-    enq --> budget["Held::admit_with vs budget<br/>nonos_inbox/budget.rs:59-73"]
+    enq --> budget["Held::admit_with vs budget<br/>nonos_inbox/budget/held.rs:61"]
     budget -->|over budget| reject["StrictEnqueueError"]
     budget -->|ok| inbox[("named inbox")]
     recv["syscall ipc recv"] --> deq["try_dequeue_existing<br/>nonos_inbox/registry.rs:178"]
@@ -39,11 +39,11 @@ src/ipc/
 
 | Item | Where | What it does |
 |---|---|---|
-| `TOTAL_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:59` | All inboxes together: 96 MiB. |
-| `INBOX_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:60` | One inbox: 16 MiB. |
-| `SHARE_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:61` | One sender into one inbox: 8 MiB (half an inbox). |
-| `OWN_BYTES_MAX` | `src/ipc/nonos_inbox/budget.rs:64` | One thread group across the inboxes its own threads own: 8 MiB. |
-| `total_cap` | `src/ipc/nonos_inbox/budget.rs:69` | The total on this machine: half the kernel heap, at most `TOTAL_BYTES_MAX`. |
+| `TOTAL_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:20` | All inboxes together: 96 MiB. |
+| `INBOX_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:21` | One inbox: 16 MiB. |
+| `SHARE_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:22` | One sender into one inbox: 8 MiB (half an inbox). |
+| `OWN_BYTES_MAX` | `src/ipc/nonos_inbox/budget/limits.rs:25` | One thread group across the inboxes its own threads own: 8 MiB. |
+| `total_cap` | `src/ipc/nonos_inbox/budget/limits.rs:30` | The total on this machine: half the kernel heap, at most `TOTAL_BYTES_MAX`. |
 | `try_enqueue_strict` | `src/ipc/nonos_inbox/registry.rs:148` | Budgeted enqueue; fails if over budget. |
 | `try_dequeue_existing` | `src/ipc/nonos_inbox/registry.rs:178` | Pop one message from an inbox. |
 | `register_inbox` | `src/ipc/nonos_inbox/registry.rs:86` | Create a named inbox for an owner pid. |

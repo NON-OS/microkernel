@@ -7,7 +7,7 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The share rule of one inbox (src/ipc/nonos_inbox/budget.rs, NKA-2026-007), as
+The share rule of one inbox (src/ipc/nonos_inbox/budget/, NKA-2026-007), as
 built: a message from sender group `g` costing `c` is held only when the
 total, the bytes of the inbox, `g` bytes and `g` slots all stay within their
 maxima; the kernel (sender 0) counts against the total and the inbox only.

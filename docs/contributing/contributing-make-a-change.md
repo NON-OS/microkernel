@@ -35,7 +35,7 @@ For step 2, `tools/nix/inputs.json` lists the paths each crate reads, so this
 prints the proof crates that read a given file:
 
 ```
-python3 -c "import json,sys; f=sys.argv[1]; d=json.load(open('tools/nix/inputs.json')); print(' '.join(k for k,v in d.items() if k.endswith('_proofs') and any(f==p or f.startswith(p+'/') for p in v['include'])))" src/ipc/nonos_inbox/budget.rs
+python3 -c "import json,sys; f=sys.argv[1]; d=json.load(open('tools/nix/inputs.json')); print(' '.join(k for k,v in d.items() if k.endswith('_proofs') and any(f==p or f.startswith(p+'/') for p in v['include'])))" src/ipc/nonos_inbox/budget/
 ```
 
 For that file it prints `userland/kernel_proofs`; an empty line means no proof

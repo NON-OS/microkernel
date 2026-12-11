@@ -49,7 +49,7 @@ only for the keyring and the shield, which carry such records across
 (`src/security/tpm/machine_key/bound_label.rs`), so a copy kept elsewhere opens
 for no other capsule. A flood of messages from one sender fills at
 most half of any one [inbox](glossary-hardware-broker.md#inbox) (`SHARE_BYTES_MAX` in
-`src/ipc/nonos_inbox/budget.rs:17-43`). The `DeviceSecret` bit, which receives
+`src/ipc/nonos_inbox/budget/mod.rs:17-43`). The `DeviceSecret` bit, which receives
 the TPM-derived device secret, is held by one capsule, `app.prove`
 (`DeviceSecret` in `src/capabilities/types/defs.rs:80-82`, `CAPSULE_HANDLE` in
 `userland/capsule_prove/Capsule.mk:17-25`).

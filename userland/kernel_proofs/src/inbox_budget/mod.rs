@@ -24,7 +24,7 @@
  * over a cap on all a sender has waiting.
  */
 
-#[path = "../../../../src/ipc/nonos_inbox/budget.rs"]
+#[path = "../../../../src/ipc/nonos_inbox/budget/mod.rs"]
 pub mod budget;
 mod tests;
 #[cfg(test)]
