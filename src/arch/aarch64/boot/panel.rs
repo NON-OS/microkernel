@@ -23,7 +23,7 @@
 
 use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, Ordering};
 
-use super::panel_draw::line;
+use super::panel_draw::{line, translated};
 use crate::boot::handoff::{pixel_format, FramebufferInfo};
 use crate::sys::boot_log::get_char_bitmap;
 
@@ -88,7 +88,13 @@ pub(crate) fn start(fb: &FramebufferInfo) {
 /// screen; a byte another CPU is drawing over is dropped, never waited on.
 pub(crate) fn write_byte(ch: u8) {
     let base = BASE.load(Ordering::Acquire);
-    if base == 0 || crate::sys::boot_log::on_screen() || BUSY.swap(true, Ordering::Acquire) {
+    // With the MMU off every access is Device memory, where an Apple core
+    // refuses an atomic swap; only the boot CPU runs then, so none is taken.
+    let shared = translated();
+    if base == 0
+        || crate::sys::boot_log::on_screen()
+        || shared && BUSY.swap(true, Ordering::Acquire)
+    {
         return;
     }
     let (width, height) = (WIDTH.load(Ordering::Relaxed), HEIGHT.load(Ordering::Relaxed));
@@ -113,5 +119,7 @@ pub(crate) fn write_byte(ch: u8) {
     }
     ROW.store(row, Ordering::Relaxed);
     COL.store(col, Ordering::Relaxed);
-    BUSY.store(false, Ordering::Release);
+    if shared {
+        BUSY.store(false, Ordering::Release);
+    }
 }
