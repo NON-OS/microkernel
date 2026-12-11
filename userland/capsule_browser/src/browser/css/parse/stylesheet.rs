@@ -18,7 +18,7 @@ use alloc::vec::Vec;
 
 use crate::browser::css::rule::Rule;
 
-use super::parse_into::{parse_into, Cx};
+use super::parse_into::{parse_into, Cx, MAX_WORK};
 use super::strip_comments::strip_comments;
 
 /* The rules of a sheet in source order, with @media, @supports and
@@ -32,7 +32,7 @@ pub fn parse(css: &str) -> Vec<Rule> {
     let mut rules: Vec<Rule> = Vec::new();
     let origin = src.as_ptr() as usize;
     let (left, bytes) = (Rule::MAX_SELECTORS, Rule::MAX_BYTES);
-    let mut cx = Cx { rules: &mut rules, origin, layer: None, left, bytes };
+    let mut cx = Cx { rules: &mut rules, origin, layer: None, left, bytes, work: MAX_WORK };
     parse_into(&src, &mut cx, 0, None);
     rules
 }

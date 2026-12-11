@@ -32,13 +32,34 @@ pub(in crate::browser::css::parse) struct Cx<'a> {
     /* Selectors and bytes the sheet may still add; 0 selectors is full. */
     pub left: usize,
     pub bytes: usize,
+    /* Selector text the sheet may still resolve and parse (MAX_WORK). */
+    pub work: usize,
 }
+
+/* Selector text one sheet may resolve and parse as rule parents: twice
+ * the 8 MiB of CSS a page may carry, as the prelude of every style rule is paid
+ * from it. Kept rules paid only when they had declarations, so an empty
+ * nested block ("&{}", three bytes) resolved and parsed up to 64 KiB of
+ * selectors for free, millions of times over (NKA-2026-099). Every parent
+ * now pays for its text here first. */
+pub(in crate::browser::css::parse) const MAX_WORK: usize = 16 << 20;
 
 impl Cx<'_> {
     /* Byte offset of `s`, a slice of the sheet text: it names an
      * anonymous layer. */
     pub fn at(&self, s: &str) -> u32 {
         (s.as_ptr() as usize).saturating_sub(self.origin) as u32
+    }
+
+    /* Pay for resolving and parsing `n` bytes of selector text; false,
+     * and the sheet full, once the work budget is spent. */
+    pub fn pay(&mut self, n: usize) -> bool {
+        if n > self.work {
+            (self.work, self.left) = (0, 0);
+            return false;
+        }
+        self.work -= n;
+        true
     }
 
     pub fn full(&self) -> bool {

@@ -35,7 +35,7 @@ use alloc::vec::Vec;
 use super::decls::parse_decl;
 use super::matching_brace::matching_brace;
 use block::{block, flush, Parent};
-pub(super) use cx::Cx;
+pub(super) use cx::{Cx, MAX_WORK};
 use scan::item_end;
 
 /* Nesting of style rules and conditional blocks followed; deeper blocks

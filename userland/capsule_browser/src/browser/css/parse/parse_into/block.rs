@@ -38,8 +38,11 @@ pub(in crate::browser::css::parse) struct Parent {
 impl Parent {
     /* The rule as a parent, or None when its selector list is invalid:
      * then the rule and everything nested in it drop. */
-    pub fn new(prelude: &str, outer: Option<&Parent>) -> Option<Parent> {
+    pub fn new(prelude: &str, outer: Option<&Parent>, cx: &mut Cx) -> Option<Parent> {
         let texts = nesting::resolve(prelude, outer.map(|p| p.texts.as_slice()));
+        if !cx.pay(texts.iter().map(String::len).sum::<usize>().max(prelude.len())) {
+            return None;
+        }
         let (sels, flags, cost) = parse_list(&texts);
         if sels.is_empty() {
             return None;
@@ -53,8 +56,10 @@ impl Parent {
 pub(super) fn block(head: &str, body: &str, cx: &mut Cx, depth: u32, outer: Option<&Parent>) {
     if head.starts_with('@') {
         super::at_rule::at_rule(head, body, cx, depth, outer);
-    } else if let Some(me) = Parent::new(head, outer).filter(|_| depth < MAX_DEPTH) {
-        parse_into(body, cx, depth + 1, Some(&me));
+    } else if depth < MAX_DEPTH {
+        if let Some(me) = Parent::new(head, outer, cx) {
+            parse_into(body, cx, depth + 1, Some(&me));
+        }
     }
 }
 

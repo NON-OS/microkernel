@@ -24,7 +24,7 @@ use super::parse_into;
 pub(super) fn scope(cond: &str, body: &str, cx: &mut Cx, depth: u32, parent: Option<&Parent>) {
     let root = cond.trim().strip_prefix('(').and_then(|r| r.split(')').next());
     let root = root.map(str::trim).filter(|r| !r.is_empty()).unwrap_or(":root");
-    if let Some(me) = Parent::new(root, parent) {
+    if let Some(me) = Parent::new(root, parent, cx) {
         parse_into(body, cx, depth + 1, Some(&me));
     }
 }
