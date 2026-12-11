@@ -21,7 +21,7 @@
 //! the virtio-blk driver by name, so on any other disk the store could not be
 //! loaded. Reading through the kernel as well keeps both halves on one disk.
 
-use nonos_libc::mk_store_read;
+use nonos_libc::slice::bytes::store_read;
 
 use super::error::BlkError;
 use super::wire::{MAX_READ_BYTES, SECTOR_SIZE, STORE_END_LBA};
@@ -42,7 +42,7 @@ pub fn read_blocks(lba: u64, out: &mut [u8]) -> Result<(), BlkError> {
     if out.is_empty() || !out.len().is_multiple_of(SECTOR_SIZE) || out.len() > MAX_READ_BYTES {
         return Err(BlkError::Inval);
     }
-    let n = mk_store_read(lba, out.as_mut_ptr(), out.len());
+    let n = store_read(lba, &mut out[..]);
     match n {
         n if n == out.len() as i64 => Ok(()),
         /*
