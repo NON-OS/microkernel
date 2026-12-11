@@ -28,7 +28,9 @@
 //!
 //! The work contracts (abi/NOX_WORK_V1.md section 3) add seven more: a
 //! machine from its EK, its enrolment leaf, the TPM quote nonce, a measured
-//! image, a bounty, its test vault and a jury.
+//! image, a bounty, its test vault and a jury. Version 1.2
+//! (abi/NOX_WORK_V1_2.md) adds three: a release anchor, a proof bounty and a
+//! the commitment of proof claim.
 
 use crate::hex::hex32;
 
@@ -60,8 +62,15 @@ pub const VAULT_TAG: [u8; 32] =
 pub const JURY_TAG: [u8; 32] =
     hex32("00be27992531df99da948e024070dff3d3b8760f85f0dc7f1907117a15720ed4");
 
+pub const ANCHOR_TAG: [u8; 32] =
+    hex32("9776ed79da77f4caddfefd1f6c13acaa214c5be262cd17b8410a915003446fda");
+pub const PROOF_BOUNTY_TAG: [u8; 32] =
+    hex32("3a7746828903a1857a861fa52ff85d32332c41269991be2debef715f4e2a8681");
+pub const PROOF_COMMIT_TAG: [u8; 32] =
+    hex32("77f14e8ac51766a31f5c8bc5dd12e4c8f71bae9f3b5b45ca2ccf10fb9baac296");
+
 /// Each tag beside the label it hashes, for the tests and for anyone checking.
-pub const TAGS: [(&str, [u8; 32]); 13] = [
+pub const TAGS: [(&str, [u8; 32]); 16] = [
     ("NONOS.nox.channel.v1", CHANNEL_TAG),
     ("NONOS.nox.order.v1", ORDER_TAG),
     ("NONOS.nox.bond.v1", BOND_TAG),
@@ -75,4 +84,7 @@ pub const TAGS: [(&str, [u8; 32]); 13] = [
     ("NONOS.nox.bounty.v1", BOUNTY_TAG),
     ("NONOS.nox.vault.v1", VAULT_TAG),
     ("NONOS.nox.jury.v1", JURY_TAG),
+    ("NONOS.nox.anchor.v1", ANCHOR_TAG),
+    ("NONOS.nox.proof.bounty.v1", PROOF_BOUNTY_TAG),
+    ("NONOS.nox.proof.commit.v1", PROOF_COMMIT_TAG),
 ];
