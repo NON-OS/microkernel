@@ -32,7 +32,7 @@ FEATURES = frozenset(
      "libcpp-hardening-mode=none", "target=x86_64-unknown-linux-musl"]
     + [f"std-at-least-c++{v}" for v in STD])
 DIRECTIVE = re.compile(r"^//\s*(UNSUPPORTED|XFAIL|REQUIRES|ADDITIONAL_COMPILE_FLAGS(?:\(([^)]*)\))?"
-                       r"|FILE_DEPENDENCIES|RUN):(.*)$")
+                       r"|FILE_DEPENDENCIES|MODULE_DEPENDENCIES|RUN):(.*)$")
 THREADS = re.compile(r"std::(?:j?thread|async)\b|pthread_create")
 
 
@@ -47,7 +47,10 @@ def directives(text):
 
 
 def decide(text, libcxx):
-    """("run", flags) or ("skip", why) for the source of one test."""
+    """Return ("run", (module, flags)) or ("skip", reason).
+
+    Raise Error for a module name the runner cannot build.
+    """
     d = directives(text)
     if "RUN" in d:
         return "skip", "its own RUN lines"
@@ -73,11 +76,16 @@ def decide(text, libcxx):
         if "%" in line:
             return "skip", f"a flag substitution not served: {line}"
         flags += line.split()
-    return "run", flags
+    modules = {module for _, line in d.get("MODULE_DEPENDENCIES", []) for module in line.split()}
+    unknown = modules - {"std", "std.compat"}
+    if unknown:
+        raise Error(f"unknown C++ module dependencies: {' '.join(sorted(unknown))}")
+    module = max(modules, default="none")
+    return "run", (module, flags)
 
 
 def choose(libcxx):
-    """[(name, id, threads, flags)] to run and [(name, why)] left out, from
+    """Return [(name, id, threads, module, flags)] and [(name, why)] from
     the tree `libcxx` (libcxx/), each list in path order."""
     libcxx = Path(libcxx)
     run, skip = [], []
@@ -86,10 +94,14 @@ def choose(libcxx):
             continue
         name = str(src.relative_to(libcxx / "test"))[: -len(".pass.cpp")]
         text = src.read_text(errors="replace")
-        verdict, what = decide(text, libcxx)
+        try:
+            verdict, what = decide(text, libcxx)
+        except Error as e:
+            raise Error(f"{name}: {e}") from e
         if verdict == "skip":
             skip.append((name, what))
             continue
         ident = "t_" + re.sub(r"[^A-Za-z0-9]", "_", name)
-        run.append((name, ident, 1 if THREADS.search(text) else 0, what))
+        module, flags = what
+        run.append((name, ident, 1 if THREADS.search(text) else 0, module, flags))
     return run, skip

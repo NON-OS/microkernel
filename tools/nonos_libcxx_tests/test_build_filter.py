@@ -27,7 +27,8 @@ class BuildFilter(unittest.TestCase):
     def run_filter(self, pattern):
         return subprocess.run(
             ["bash", RUNNER, self.source, self.output],
-            env=dict(os.environ, ONLY=pattern, TEST_CXX="false", TEST_CC="false", JOBS="1"),
+            env=dict(os.environ, ONLY=pattern, TEST_CXX="false", TEST_CC="false", JOBS="1",
+                     TEST_MODULES=str(self.output / "module-sources")),
             capture_output=True, text=True,
         )
 
@@ -47,6 +48,14 @@ class BuildFilter(unittest.TestCase):
         run = self.run_filter("t_std_containers_vector")
         self.assertNotEqual(run.returncode, 0)
         self.assertIn("ONLY matched no runnable test names", run.stderr)
+        self.assertEqual((self.output / "build-failures.txt").read_text(), "")
+
+    def test_selected_module_case_requires_sources_before_compilation(self):
+        source = self.source / "test/std/containers/vector.pass.cpp"
+        source.write_text("// MODULE_DEPENDENCIES: std\nimport std;\n")
+        run = self.run_filter("^std/containers/vector$")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("missing module source", run.stderr)
         self.assertEqual((self.output / "build-failures.txt").read_text(), "")
 
     def test_an_invalid_filter_refuses_before_compilation(self):

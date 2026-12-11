@@ -38,12 +38,33 @@ if [ -n "${ONLY:-}" ]; then
 	mv "$OUT/skips.only" "$OUT/skips.txt"
 fi
 
+module="$(awk -F '\t' '$4 == "std.compat" {mode=$4; exit} $4 == "std" {mode=$4} END {print mode}' "$OUT/tests.txt")"
+if [ -n "$module" ]; then
+	modules="${TEST_MODULES:-$LCX/../../sysroot/share/libc++/v1}"
+	if [ ! -r "$modules/std.cppm" ] ||
+		{ [ "$module" = "std.compat" ] && [ ! -r "$modules/std.compat.cppm" ]; }; then
+		echo "build-libcxx-test: missing module source under $modules; set TEST_MODULES to the installed libc++ modules" >&2
+		exit 1
+	fi
+	$CXX -std=c++23 -O1 -Wno-reserved-module-identifier -c "$modules/std.cppm" -fmodule-output="$OBJ/std.pcm" -o "$OBJ/std.o"
+	if [ "$module" = "std.compat" ]; then
+		$CXX -std=c++23 -O1 -Wno-reserved-module-identifier -c "$modules/std.compat.cppm" "-fmodule-file=std=$OBJ/std.pcm" \
+			-fmodule-output="$OBJ/std.compat.pcm" -o "$OBJ/std.compat.o"
+	fi
+fi
+
 export CXX OBJ OUT LCX
 one() {
-	IFS=$'\t' read -r name id threads flags <<< "$1"
-	local o="$OBJ/$id.o"
+	IFS=$'\t' read -r name id threads module flags <<< "$1"
+	local o="$OBJ/$id.o" module_flags=()
+	if [ "$module" != "none" ]; then
+		module_flags+=("-fmodule-file=std=$OBJ/std.pcm")
+	fi
+	if [ "$module" = "std.compat" ]; then
+		module_flags+=("-fmodule-file=std.compat=$OBJ/std.compat.pcm")
+	fi
 	# shellcheck disable=SC2086
-	if ! $CXX -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail $flags \
+	if ! $CXX -std=c++23 -O1 -w -I"$LCX/test/support" -D__assert_fail=t_assert_fail "${module_flags[@]}" $flags \
 		-c "$LCX/test/$name.pass.cpp" -o "$o.tmp" 2> "$o.err"; then
 		echo "$name build-failed" >> "$OUT/build-failures.txt"
 		rm -f "$o.tmp"
