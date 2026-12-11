@@ -21,11 +21,13 @@ use core::ptr::{addr_of, addr_of_mut, write_volatile};
 
 use super::report::{show, stop};
 use super::stop::Stop;
+use crate::adt::Adt;
 use crate::fbcon::Console;
 use crate::kernel_tree::{self, Plan};
 use crate::machine::Machine;
 
 const FDT_LEN: usize = 64 * 1024;
+const SEED_CONTEXT: &str = "NONOS apple stage1 2026-12 kernel tree rng-seed";
 /// The tree of the kernel, on the 8-byte boundary the arm64 boot protocol asks
 /// of the tree passed in x0.
 #[repr(C, align(8))]
@@ -60,4 +62,12 @@ pub(super) fn write(con: &mut Option<Console>, m: &Machine, plan: &Plan) -> usiz
     // SAFETY: the tree was just written and nothing else touches it.
     crate::semihosting::dump(b"stage1-kernel.dtb\0", unsafe { &(&*addr_of!(FDT)).0[..len] });
     len
+}
+
+/// The kernel `/chosen` `rng-seed`, derived from the `random-seed` iBoot
+/// leaves under a context of its own, so it stays independent of the
+/// handoff seed taken from the same bytes; all zero when there is none.
+pub(super) fn seed(adt: &Adt) -> [u8; 32] {
+    let iboot = adt.path("/chosen").and_then(|n| n.prop("random-seed"));
+    iboot.filter(|s| s.len() >= 32).map_or([0; 32], |s| blake3::derive_key(SEED_CONTEXT, s))
 }

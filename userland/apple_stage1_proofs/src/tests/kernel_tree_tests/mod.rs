@@ -14,8 +14,12 @@ use crate::fixture::*;
 use crate::kernel_tree::{self, Plan};
 use crate::machine::{self, Machine};
 
-pub(crate) const PLAN: Plan =
-    Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000, cuts: [0; 12] };
+pub(crate) const PLAN: Plan = Plan {
+    reserved: (0x100_0000_0000, 0x40_0000),
+    spin_table: 0x100_0010_0000,
+    cuts: [0; 12],
+    seed: [0; 32],
+};
 
 fn machine_of(blob: &[u8]) -> Machine {
     machine::read(&Adt::new(blob).unwrap()).unwrap()

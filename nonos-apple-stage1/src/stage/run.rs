@@ -56,8 +56,9 @@ pub fn run(args_at: u64, base: u64) -> ! {
         Carried::Nothing => None,
     };
     let cuts = super::ctxr::cuts().unwrap_or([0; 12]);
-    let plan =
-        Plan { reserved: (base, end - base), spin_table: addr_of!(STAGE1_SPIN) as u64, cuts };
+    let seed = super::tree::seed(&b.adt);
+    let spin_table = addr_of!(STAGE1_SPIN) as u64;
+    let plan = Plan { reserved: (base, end - base), spin_table, cuts, seed };
     tree::write(&mut b.con, &b.m, &plan);
     let entry = admitted.map(|kernel: Admitted| {
         let avoid = [

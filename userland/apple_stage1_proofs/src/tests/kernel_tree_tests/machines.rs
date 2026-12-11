@@ -86,3 +86,21 @@ fn the_apple_range_bounds_reach_the_kernel() {
     let n = fdt.reserved_memory(&mut reserved).unwrap();
     assert_eq!(&reserved[..n], &[PLAN.reserved, (0x1_000f_2ec_000, 0xc000)]);
 }
+
+#[test]
+fn the_kernel_keys_from_its_own_rng_seed() {
+    let m = machine_of(&m5());
+    let tree = |plan: &Plan| {
+        let (mut out, mut strings) = (vec![0u8; 16384], vec![0u8; 1024]);
+        let len = kernel_tree::write(&m, plan, &mut out, &mut strings).unwrap();
+        out.truncate(len);
+        out
+    };
+    // The M5 has no RNDR: without the seed its pointer authentication has
+    // no key, so the tree names it when the stage has one, and never empty.
+    let with = tree(&Plan { seed: [7; 32], ..PLAN });
+    let fdt = Fdt::from_bytes(&with).unwrap();
+    assert_eq!(fdt.chosen_bytes(b"rng-seed").unwrap(), Some(&[7u8; 32][..]));
+    let none = tree(&PLAN);
+    assert_eq!(Fdt::from_bytes(&none).unwrap().chosen_bytes(b"rng-seed").unwrap(), None);
+}
