@@ -46,9 +46,12 @@ framework.
 An ESP built with the desktop capsules (`ARM_CAPSULES` naming compositor,
 wm, desktop-shell, toolkit, the virtio drivers and the apps) boots on it to
 `[INIT] Capsules spawned` with `[KSEC] 4/4 sections mapped as declared`, at
-1, 2 and 4 GiB. Its screen shows nothing of NONOS yet: edk2 drives the
-virtio GPU without a linear framebuffer, and the virtio-gpu capsule does not
-reach a scanout on aarch64.
+1, 2 and 4 GiB. edk2 drives the virtio GPU without a linear framebuffer, so
+the loader draws nothing; the virtio-gpu capsule then holds the device and
+the compositor draws the boot splash on its scanout, `[DISPLAY] on
+driver.virtio_gpu0 1920x1080` and `[SPLASH] up 1920x1080` on the serial
+console. The desktop goes no further on this machine, which attaches no disk
+that carries the NONOS store.
 
 ```
 python3 -m unittest tools/nonos_qemu/test_arm.py
@@ -83,6 +86,7 @@ Not tested in this release.
 - The `trap-thread-stack` image is built with `nonos-trap-proof-thread-stack`. Once the frame allocator is up, the boot CPU takes two thread stacks from the stack window, writes the first, frees it and checks with `AT S1E1R` that neither of its ends still translates, then recurses on the second (`thread_stack_overflow`, `src/arch/aarch64/boot/trap_proof.rs`). The log must show both stacks in thread slots, the first freed and gone, and one stack overflow report on the second (`judge_thread_stack`).
 - The `proof-timer-fiq` image is built with `nonos-proof-timer-fiq` and booted on four CPUs. Each CPU moves the PPI of the timer to Group 0 (`move_to_group0_here`, `src/arch/aarch64/gic/enable.rs`), which a GICv3 with one security state signals to EL1 as an FIQ, and the FIQ vectors serve it like an IRQ (`src/arch/aarch64/exceptions/handlers/fiq.rs`). CPUs 1 to 3, idle once up, must each report a hundred ticks taken that way, and the boot must reach the core markers (`judge_timer_fiq`).
 - The `uboot-userspace` cell boots the `esp-userspace` ESP with U-Boot `qemu_arm64` build as the firmware instead of edk2, the ESP on a virtio disk, which is the UEFI that m1n1 hands over to on Apple silicon. U-Boot banner must come first and the boot must then make every claim `esp-userspace` makes (`UBOOT_MARKERS`). The flake builds that U-Boot, `.#uboot-qemu-arm64` on Linux hosts, and the job of only this cell builds it. This covers the chain after m1n1 under QEMU; nothing in it has run on Apple hardware.
+- The edk2 and U-Boot cells boot `virt` with an SMMUv3 and the RNG and the ESP disk behind it, as `nonos-qemu --arch aarch64` does (`confined_machine` and `esp_disk` in `scripts/aarch64_boot_checks/qemu_args.py`): a kernel built for userspace stops a boot whose device DMA no IOMMU confines (`src/memory/iommu/no_iommu_stop.rs`).
 - The `esp-capsules` cell builds that ESP with the capsules of `ARM_CAPSULES` naming init, so each is built for `aarch64-nonos-user`, signed and enrolled on the runner and carried by the kernel. The kernel must verify and spawn ramfs, keyring, entropy, crypto and vfs in turn and say so for each, report none as not built in, and run no stack out. The kernel is built with `capsule-serial-debug` too (`ARM_KERNEL_EXTRA_FEATURES`), so init then runs proof_io, whose line must say the proof of the syscall boundary passed (`SYSCALL_PROOF`, `CAPSULE_MARKERS`, `CAPSULE_NEVER`). proof_io then holds SME at EL0 across yields, the kernel `[SME] svl=` line at the first open, the classes of Tide declared from the hwcap words, and the cost of a syscall and a yield from EL0, `[BENCH-EL0]` last ([SME](../apple/sme.md)).
 - The `proof-sme` image holds the kernel SME save and restore: Z, P, ZA, ZT0 and FPSR across a round trip, two slots through the halves of the switch, each with its own TPIDR2_EL0, a slot redirected mid-SME through a thread redirect delivery and op 2 halves, back byte for byte after a handler used SME, and a thread marked mid-SME through the redirect slots, whose handler finds TPIDR2_EL0, FPSR, FPCR and Q 0 and uses SME, and which gets back Z, P, ZA, ZT0 with SME2, Q, SVCR, FPSR, FPCR and TPIDR2_EL0 after op 2 (`make nonos-mk-arm-proof-sme`, then `python3 scripts/check_aarch64_boot.py --cell proof-sme --elf target/aarch64-nonos/release/nonos-kernel`).
 
