@@ -64,3 +64,19 @@ fn hiding_clears_the_query_so_the_next_open_starts_empty() {
     assert_eq!(p.needle(), b"");
     assert_eq!(p.sel, 0);
 }
+
+#[test]
+fn an_edit_past_either_query_limit_keeps_the_selection() {
+    let mut palette = Palette::new();
+    palette.show();
+    for _ in 0..QUERY_CAP {
+        palette.push(b'a');
+    }
+    palette.sel = 3;
+    assert!(!palette.push(b'b'));
+    assert_eq!(palette.sel, 3);
+    palette.show();
+    palette.sel = 2;
+    assert!(!palette.backspace());
+    assert_eq!(palette.sel, 2);
+}

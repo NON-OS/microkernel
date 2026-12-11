@@ -43,23 +43,22 @@ impl Terminal {
     }
 
     fn palette_edit(&mut self, event: InputEvent) -> EventOutcome {
-        match event.code {
+        let edited = match event.code {
             KEY_ESC => {
                 self.palette.hide();
-                EventOutcome::Repaint
+                return EventOutcome::Repaint;
             }
-            KEY_ENTER => self.palette_pick(),
-            KEY_UP => self.palette_step(-1),
-            KEY_DOWN => self.palette_step(1),
-            KEY_BACKSPACE => {
-                self.palette.backspace();
-                EventOutcome::Repaint
-            }
-            code if (0x20..=0x7E).contains(&code) => {
-                self.palette.push(code as u8);
-                EventOutcome::Repaint
-            }
-            _ => EventOutcome::Idle,
+            KEY_ENTER => return self.palette_pick(),
+            KEY_UP => return self.palette_step(-1),
+            KEY_DOWN => return self.palette_step(1),
+            KEY_BACKSPACE => self.palette.backspace(),
+            code if (0x20..=0x7E).contains(&code) => self.palette.push(code as u8),
+            _ => false,
+        };
+        if edited {
+            EventOutcome::Repaint
+        } else {
+            EventOutcome::Idle
         }
     }
 }

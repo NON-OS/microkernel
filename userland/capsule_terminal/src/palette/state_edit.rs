@@ -14,19 +14,27 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::state::{Palette, QUERY_CAP};
+use super::state::Palette;
 
 impl Palette {
-    pub fn push(&mut self, b: u8) {
-        if self.qlen < QUERY_CAP {
-            self.query[self.qlen] = b;
-            self.qlen += 1;
-        }
+    /// Append a byte and reset the selection. Return false at the query limit.
+    pub fn push(&mut self, byte: u8) -> bool {
+        let Some(slot) = self.query.get_mut(self.qlen) else {
+            return false;
+        };
+        *slot = byte;
+        self.qlen += 1;
         self.sel = 0;
+        true
     }
 
-    pub fn backspace(&mut self) {
-        self.qlen = self.qlen.saturating_sub(1);
+    /// Remove the final byte and reset the selection. Return false when empty.
+    pub fn backspace(&mut self) -> bool {
+        let Some(len) = self.qlen.checked_sub(1) else {
+            return false;
+        };
+        self.qlen = len;
         self.sel = 0;
+        true
     }
 }
