@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_pid_alive};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_pid_alive};
 use nonos_raw_wire::*;
 
 use super::drain::drain;
@@ -42,12 +42,12 @@ pub fn run() -> ! {
     let mut tx = vec![0u8; MAX_REPLY];
     loop {
         let mut sender = 0u32;
-        let got = mk_ipc_recv_from(SERVICE_PORT, rx.as_mut_ptr(), rx.len(), RECV_MS, &mut sender);
+        let got = ipc_recv_from(SERVICE_PORT, &mut rx[..], RECV_MS, &mut sender, None);
         let now = now();
         if got > 0 && sender != 0 {
             let n = handle(&mut s, sender, &rx[..got as usize], &mut tx, now);
             if n > 0 {
-                let _ = mk_ipc_reply(sender, tx.as_ptr(), n);
+                let _ = ipc_reply(sender, &tx[..n]);
             }
         }
         drain(&mut s, now);

@@ -17,7 +17,7 @@
 //! What the ops share: the lab, the clock, the band, the bits of a caller.
 
 use alloc::vec;
-use nonos_libc::{mk_args, mk_cap_check, mk_debug, mk_ipc_call, mk_service_lookup, mk_time_millis};
+use nonos_libc::{mk_args, mk_cap_check, slice::bytes::debug_line, mk_ipc_call, mk_service_lookup, mk_time_millis};
 use nonos_raw_packet::admit::Refusal;
 use nonos_raw_wire::*;
 
@@ -60,7 +60,7 @@ pub(super) fn holds(sender: u32, mask: u64, op: &str) -> bool {
         return true;
     }
     let line = alloc::format!("[CAP-DENY] pid={sender} net.raw: {op} needs caps={mask:#x}\n");
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_bytes());
     false
 }
 
