@@ -29,8 +29,12 @@ fn drone(g: &mut Gbuf, view: &View, at: (i64, i64, i64), light: u32, on: bool) {
     dot(g, view, at, Texel { albedo: MIST, emit: 0 });
     let (x, y) = view.at(at.0, at.1, at.2);
     let lamp = Texel { albedo: light, emit: if on { ramp(light).hot } else { ramp(light).spill } };
-    g.put((x, y - 1), depth(at.0, at.1) + 2, kind::LEFT, at.2.min(999) as i16, lamp);
-    if on {
+    let near = depth(at.0, at.1) + 2;
+    g.put((x, y - 1), near, kind::LEFT, at.2.min(999) as i16, lamp);
+    // The glow of the lamp only where the drone shows: one behind a nearer wall
+    // lights nothing, whichever was drawn first.
+    let shows = |i: usize| g.depth.get(i) == Some(&near);
+    if on && y >= 1 && x >= 0 && (x as usize) < g.w && shows((y - 1) as usize * g.w + x as usize) {
         g.shine((x, y - 1), scale(light, 120));
     }
 }
