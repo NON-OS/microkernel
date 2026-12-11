@@ -11618,6 +11618,8 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/capsule_linux/src/linux/file/models/pinned_coder.rs",
+   "userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs",
    "userland/nonos_hash",
    "userland/tide_abi",
    "userland/tide_bench",

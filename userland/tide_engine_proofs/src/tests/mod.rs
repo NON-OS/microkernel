@@ -18,6 +18,7 @@ mod forward;
 mod forward_batch;
 mod gguf;
 mod kv;
+mod models;
 mod quant_k;
 mod quant_q8;
 mod sampler;
