@@ -19,7 +19,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::mem::size_of;
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 use super::types::{Capsule, Snapshot, MAX_PROCS};
 use super::whole::read_whole;
@@ -29,11 +29,11 @@ const ENTRY_LEN: usize = size_of::<ProcStatEntry>();
 
 /// Every entry of the table of the kernel, or `None` when it will not answer.
 pub fn table() -> Option<Vec<ProcStatEntry>> {
-    let total = || usize::try_from(mk_proc_stat(core::ptr::null_mut(), 0)).ok();
+    let total = || usize::try_from(proc_stat_into(&mut [])).ok();
     read_whole(total, |room| {
         let asked = u32::try_from(room).ok()?;
         let mut buf = vec![0u8; HEADER_LEN.checked_add(room.checked_mul(ENTRY_LEN)?)?];
-        let written = usize::try_from(mk_proc_stat(buf.as_mut_ptr(), asked)).ok()?.min(room);
+        let written = usize::try_from(proc_stat_into(&mut buf[..])).ok()?.min(room);
         let at = |i: usize| HEADER_LEN + i * ENTRY_LEN;
         // SAFETY: entry i ends at at(i + 1) <= buf.len(),
         // as i < written <= room, and an entry is plain data read unaligned.
