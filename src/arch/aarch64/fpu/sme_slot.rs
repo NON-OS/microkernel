@@ -23,8 +23,7 @@
 use alloc::boxed::Box;
 use alloc::vec;
 
-use super::sme::Saved;
-use super::sme_layout::SmeLayout;
+use super::sme_layout::{Saved, SmeLayout};
 
 /// The area at a 64-byte SVL with ZT0: 32 Z, 16 P, ZA and ZT0.
 pub(super) const AREA: usize = 32 * 64 + 16 * 8 + 64 * 64 + 64;

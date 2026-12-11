@@ -21,6 +21,7 @@
 
 use core::arch::asm;
 
+pub use super::sme_layout::Saved;
 use super::sme_layout::{parts, SmeLayout};
 
 extern "C" {
@@ -52,14 +53,6 @@ pub unsafe fn enter(svcr: u64) {
     // SAFETY: writing SVCR changes only the two modes (this fn contract
     // says nothing live is in them); SME is open.
     unsafe { aarch64_sme_svcr_write(svcr & 0b11) }
-}
-
-/// What `save` read on the way: the SVCR, and the FPSR, which leaving
-/// streaming mode resets and the FP/SIMD save after it would miss.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct Saved {
-    pub svcr: u64,
-    pub fpsr: u64,
 }
 
 /// Store the live parts into `area`, then turn streaming mode and ZA off.

@@ -81,3 +81,11 @@ pub const fn parts(svcr: u64, layout: &SmeLayout) -> Parts {
     let za = svcr & SVCR_ZA != 0;
     Parts { z_and_p: svcr & SVCR_SM != 0, za, zt0: za && layout.sme2 }
 }
+
+/// What `save` read on the way: the SVCR, and the FPSR, which leaving
+/// streaming mode resets and the FP/SIMD save after it would miss.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Saved {
+    pub svcr: u64,
+    pub fpsr: u64,
+}
