@@ -30,10 +30,34 @@ names a directory that already holds them), applies `patches/`, and links
 | `qjs:os` `signal`, `kill` | those of the C library: no signal reaches a native process, so a handler is recorded and never runs |
 | `qjs:os` `Worker` | threads over MkThreadSpawn, as pthreads are |
 
+## Signing: what the owner does
+
+`userland/capsule_js/Capsule.mk` declares `js` as `userland/capsule_cpython`
+declares CPython: handle `js`, namespace `systems.nonos.tool.js`, endpoints
+5216 and 5217, required capabilities 0x59, optional `Debug` and `UserFiles`.
+`make -f Makefile -f userland/capsule_js/Capsule.mk
+NONOS_USER_TARGET=<arch>-nonos-user userland/capsule_js/target/<arch>-nonos-user/release/js`
+builds it for x86_64 and aarch64 today. It is not included from
+`mk/20-build.mk` yet, because an included capsule must ship a committed
+cert, manifest and trailer, and those are signed under publisher keys only
+the owner holds. Per `nonos-data/trust/CEREMONY.md`, the steps of the owner are:
+
+| Slug | Publisher keys | Committed artifacts |
+|---|---|---|
+| `js` | `nonos-data/trust/keys/js_publisher_{ed25519,mldsa65}.pub`, seeds in `.keys/` | `nonos-data/trust/capsules/js.{nonos_id_cert,manifest,zk_trailer}.bin` |
+
+1. Generate the hybrid publisher pair for `js` and admit it in the trust
+   policy: `make nonos-mk-trust-policy`.
+2. Add `include userland/capsule_js/Capsule.mk` to `mk/20-build.mk` beside
+   `capsule_cpython`, and `tool.js` with `endpoint.tool.js.reply` to
+   `src/services/registry/system_names.txt`, the generated block of
+   `src/userspace/tool_capsules/registry.rs` (5216, 5217, caps 0x1000_0000_0159) and
+   `baked_apps.rs`; regenerate `tools/nix/capsules.json` with
+   `python3 tools/nix/catalogues.py`.
+3. `make nonos-mk-js-sign`, then `make nonos-mk-host-trust-test`, and commit
+   the three artifacts with `MANIFEST.sha256` regenerated.
+
 ## Not yet in the image
 
-A capsule in the image is signed under its own publisher keys, which the
-project owner generates (`nonos-data/trust/keys`); a capsule declaration
-for `js`, as `userland/capsule_cpython` declares CPython, follows once
-those keys exist. Until then `js` is built here and carried as any
-locally built program is.
+Until the owner steps above are done, `js` is built here and carried as
+any locally built program is: it starts under a LocalSign vouch.
