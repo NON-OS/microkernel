@@ -98,6 +98,8 @@ pub mod progress;
 pub mod fill_order;
 #[path = "../../../capsule_app_store/src/store/next_step.rs"]
 pub mod next_step;
+#[path = "../../../capsule_app_store/src/store/rebuilt.rs"]
+pub mod rebuilt;
 
 /* What the status line says when the system refuses a request outright. */
 #[path = "../../../capsule_app_store/src/store/refused.rs"]

@@ -18,6 +18,7 @@ pub(crate) mod get_app;
 pub(crate) mod get_commerce;
 pub(crate) mod get_linux_policy;
 pub(crate) mod get_logo;
+pub(crate) mod get_rebuilt;
 pub(crate) mod get_release;
 pub(crate) mod get_reviews;
 pub(crate) mod health;

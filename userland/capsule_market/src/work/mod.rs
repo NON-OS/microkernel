@@ -17,6 +17,7 @@ mod cache;
 mod gate;
 mod meter;
 mod owned;
+mod rebuilt;
 mod refresh;
 
 pub use cache::WorkCache;

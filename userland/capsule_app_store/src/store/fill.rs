@@ -63,6 +63,8 @@ impl State {
             let chain = chain_of(l);
             let readiness = market::install_ready(port, market::next_id(), &l.id, chain);
             l.known.readiness = kept(readiness, &mut silent);
+            let rebuilt = market::get_rebuilt(port, market::next_id(), &l.id, chain);
+            l.known.rebuilt = kept(rebuilt, &mut silent);
             let reviews = market::get_reviews(port, &l.id, l.known.package);
             l.known.reviews = kept(reviews, &mut silent);
             l.known.judged = true;

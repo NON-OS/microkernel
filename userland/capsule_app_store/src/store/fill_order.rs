@@ -19,6 +19,8 @@
 
 use alloc::vec::Vec;
 
+use nonos_market_proto::Rebuilt;
+
 use super::listing::{Known, Listing};
 use super::reviews::shows;
 use super::verdict::Verdict;
@@ -43,8 +45,8 @@ pub fn next(listings: &[Listing], selected: Option<usize>, now_ms: u64) -> Optio
     listings.iter().position(|l| !l.known.described).map(|at| (at, false))
 }
 
-/// Ask the gates again in RECHECK_MS while only the bond is unread, at most
-/// RECHECKS times, while the wallet buys a work sale, at most BUY_RECHECKS
+/// Ask the gates again in RECHECK_MS while only the bond or the rebuild is
+/// unread, at most RECHECKS times, while the wallet buys a work sale, at most BUY_RECHECKS
 /// times, or while the trust prompt waits and the release is not vouched
 /// for, at most TRUST_RECHECKS times; never once none of these holds.
 pub fn recheck(k: &mut Known, now: u64) {
@@ -52,7 +54,8 @@ pub fn recheck(k: &mut Known, now: u64) {
     let buying = k.buying && v == Some(Verdict::ToBuy);
     k.trusting &= !k.vouched;
     let posting = k.posting.as_ref().is_some_and(|p| !shows(k.reviews.as_ref(), p));
-    let checking = v == Some(Verdict::Checking) || buying || k.trusting || posting;
+    let unread = v == Some(Verdict::Checking) || k.rebuilt == Some(Rebuilt::Unread);
+    let checking = unread || buying || k.trusting || posting;
     let most = match (k.buying, k.trusting || posting) {
         (true, _) => BUY_RECHECKS,
         (false, true) => TRUST_RECHECKS,
