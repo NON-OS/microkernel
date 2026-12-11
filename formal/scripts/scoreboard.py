@@ -429,6 +429,8 @@ def main():
     ap.add_argument("--dwarf-image", help="the ELF that build linked from that object; its "
                     "symbols decide which concrete functions survived the link")
     ap.add_argument("--commit", default="")
+    ap.add_argument("--image", default="release profile (`opt-level 3`, fat LTO, one codegen unit)",
+                    help="how the image was built, as the report states it")
     ap.add_argument("--out", default=os.path.join(ROOT, "formal", "SCOREBOARD.md"))
     ap.add_argument("--json", default=os.path.join(ROOT, "formal", "scoreboard.json"))
     a = ap.parse_args()
@@ -596,8 +598,8 @@ def main():
              "dep-info file rustc wrote for it, and the proof trees.")
     L.append("")
     if a.commit:
-        L.append(f"Commit: `{a.commit}`. Image: x86_64, release profile (`opt-level 3`, "
-                 "fat LTO, one codegen unit), default features (`microkernel-core`).")
+        L.append(f"Commit: `{a.commit}`. Image: x86_64, {a.image}, default features "
+                 "(`microkernel-core`).")
         L.append("")
     L.append("## The image")
     L.append("")
