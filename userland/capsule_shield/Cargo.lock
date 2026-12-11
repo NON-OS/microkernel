@@ -564,7 +564,7 @@ dependencies = [
 [[package]]
 name = "nonos-stark"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#f07d003fbcc54cd8fec45c0d73570050726b4f8c"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
 dependencies = [
  "blake3",
  "rayon",
@@ -702,7 +702,7 @@ dependencies = [
 [[package]]
 name = "nox_prover"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#f07d003fbcc54cd8fec45c0d73570050726b4f8c"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
 dependencies = [
  "stark_proofs",
 ]
@@ -970,7 +970,7 @@ source = "git+https://github.com/NON-OS/shielded-pool.git?rev=146af890e6f1b69799
 [[package]]
 name = "stark_proofs"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#f07d003fbcc54cd8fec45c0d73570050726b4f8c"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#d3997a706a49f8dddbea4369460d07e9b16ab4f5"
 dependencies = [
  "nonos-stark",
 ]
