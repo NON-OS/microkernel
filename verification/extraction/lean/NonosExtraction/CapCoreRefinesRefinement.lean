@@ -301,8 +301,215 @@ theorem move_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U
     obtain ⟨rfl, rfl, rfl⟩ := hstep
     exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
 
+
+theorem within_of_and_not (r kr : Std.U16) (h : (r &&& ~~~kr).val = 0) : Formal.Within r.val kr.val := by
+  unfold Formal.Within Formal.excess
+  apply Nat.eq_of_testBit_eq; intro i
+  have hb := congrArg (fun x => x.testBit i) h
+  simp only [Nat.zero_testBit] at hb ⊢
+  rw [Nat.testBit_xor, Nat.testBit_and]
+  have e1 : ∀ x : Std.U16, x.val.testBit i = x.bv.getLsbD i := fun x => by
+    rw [← BitVec.testBit_toNat]; rfl
+  rw [e1 r, e1 kr]
+  rw [e1] at hb
+  simp only [UScalar.bv_and, UScalar.bv_not, BitVec.getLsbD_and, BitVec.getLsbD_not] at hb
+  by_cases hi : i < 16
+  · have : i < UScalarTy.U16.numBits := by simpa using hi
+    simp at hb
+    cases hr : r.bv.getLsbD i <;> cases hk : kr.bv.getLsbD i <;> simp_all
+  · have : r.bv.getLsbD i = false := BitVec.getLsbD_of_ge _ _ (by show 16 ≤ i; omega)
+    simp [this]
+
+theorem and_not_of_within (r kr : Std.U16) (h : Formal.Within r.val kr.val) : (r &&& ~~~kr).val = 0 := by
+  unfold Formal.Within Formal.excess at h
+  apply Nat.eq_of_testBit_eq; intro i
+  have hb := congrArg (fun x => x.testBit i) h
+  simp only [Nat.zero_testBit, Nat.testBit_xor, Nat.testBit_and] at hb ⊢
+  have e1 : ∀ x : Std.U16, x.val.testBit i = x.bv.getLsbD i := fun x => by
+    rw [← BitVec.testBit_toNat]; rfl
+  rw [e1 r, e1 kr] at hb
+  rw [e1]
+  simp only [UScalar.bv_and, UScalar.bv_not, BitVec.getLsbD_and, BitVec.getLsbD_not]
+  cases hr : r.bv.getLsbD i <;> cases hk : kr.bv.getLsbD i <;> simp_all
+
+theorem ne_zero_iff (x : Std.U16) : (x != 0#u16) = true ↔ x.val ≠ 0 := by
+  constructor
+  · intro h e; apply (show x ≠ 0#u16 by simpa using h); scalar_tac
+  · intro h; simp only [bne_iff_ne, ne_eq]; intro e; apply h; rw [e]; rfl
+
+theorem ne_zero64_iff (x : Std.U64) : (x != 0#u64) = true ↔ x.val ≠ 0 := by
+  constructor
+  · intro h e; apply (show x ≠ 0#u64 by simpa using h); scalar_tac
+  · intro h; simp only [bne_iff_ne, ne_eq]; intro e; apply h; rw [e]; rfl
+
+/-- **Copy and Mint refine `Formal.Cap.Step.copy` and `.mint`**, on a
+    platform with 4096 slots per table whose class masks admit every
+    capability. For a Mint, the source must also be an endpoint or a
+    notification: the specification mints only those and the core does not
+    check the kind yet, so it is a hypothesis here. When `derive` answers
+    `Ok`, the matching specification step takes the abstract state before to
+    the abstract state after; on an error, nothing changed. -/
+theorem derive_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
+    (badge : Option Std.U64)
+    (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
+    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hkind : badge.isSome → ∀ k, cell t c.val hs.val = some k →
+      kd k.kind = .endpoint ∨ kd k.kind = .notification)
+    (hc : liveAt t c.val = some true)
+    (hrun : base.ipc.th c.val = .running)
+    (hstep : capabilities.core.derive.derive t clock c hs hd rights badge = ok (r, t', clock')) :
+    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
+  have unchanged : ∀ e, (ok (core.result.Result.Err e, t, clock) : Result _) = ok (r, t', clock') →
+      (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+      (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
+    intro e h; simp at h; obtain ⟨rfl, rfl, rfl⟩ := h
+    exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+  unfold capabilities.core.derive.derive at hstep
+  rw [handle_ok_spec, handle_ok_spec] at hstep
+  simp only [bind_tc_ok] at hstep
+  by_cases h1 : 0 < hs.val ∧ hs.val < 4096
+  · simp only [h1, decide_true, if_true] at hstep
+    by_cases h2 : 0 < hd.val ∧ hd.val < 4096
+    · simp only [h2, decide_true, if_true] at hstep
+      by_cases hne : hs = hd
+      · simp only [hne, if_true] at hstep; exact unchanged _ hstep
+      simp only [hne, if_false] at hstep
+      have hvs : Valid t { pid := c, handle := hs } := ⟨hc, h1.1, h1.2⟩
+      have hvd : Valid t { pid := c, handle := hd } := ⟨hc, h2.1, h2.2⟩
+      simp only [get_spec, if_pos hvs, if_pos hvd, bind_tc_ok] at hstep
+      cases hk : cell t c.val hs.val with
+      | none => simp only [hk] at hstep; exact unchanged _ hstep
+      | some k =>
+      simp only [hk] at hstep
+      simp only [and_self, decide_true, if_true] at hstep
+      by_cases hocc : (cell t c.val hd.val).isSome
+      · simp only [core.option.Option.is_some, hocc, if_true] at hstep; exact unchanged _ hstep
+      have hd0 : cell t c.val hd.val = none := by simpa using hocc
+      simp only [core.option.Option.is_some, hd0, Option.isSome_none, lift, bind_tc_ok, Bool.false_eq_true, if_false] at hstep
+      by_cases hr : (rights &&& ~~~k.rights) != 0#u16
+      · simp only [hr, if_true] at hstep; exact unchanged _ hstep
+      have hw : Formal.Within rights.val k.rights.val := by
+        apply within_of_and_not
+        have := (not_congr (ne_zero_iff (rights &&& ~~~k.rights))).1 (by simpa using hr)
+        simpa using this
+      simp only [hr, Bool.false_eq_true, if_false] at hstep
+      have hne' : hs.val ≠ hd.val := fun e => hne (UScalar.eq_of_val_eq e)
+      have hlook : (abs M kd base t clock).lookup ⟨c.val, hs.val⟩ = some (absCap kd k) := by
+        rw [abs_lookup]; simp [hc, hk]
+      have hlands : Formal.Cap.Lands P (abs M kd base t clock) ⟨c.val, hd.val⟩
+          (P.classOf (absCap kd k).obj (absCap kd k).kind) := by
+        refine ⟨M c.val, ?_, h2.1, by rw [hslots]; exact h2.2, ?_, hadmit c.val k⟩
+        · simp [Formal.Cap.St.maskOf, abs, hc]
+        · rw [abs_lookup]; simp [hc, hd0]
+      -- The post-state of a derived copy with badge `bb`.
+      have post : ∀ (bb : Std.U64) (n : Std.U64), U64.checked_add clock 1#u64 = some n →
+          ∀ t3, (∀ q, liveAt t3 q = liveAt t q) →
+          (∀ q i, cell t3 q i = if Valid t { pid := c, handle := hd } ∧ q = c.val ∧ i = hd.val then
+            some { k with rights := rights, badge := bb, parent := (some { pid := c, handle := hs }), born := clock }
+            else cell t q i) →
+          abs M kd base t3 n = Formal.Cap.derivePost (abs M kd base t clock) ⟨c.val, hs.val⟩
+            ⟨c.val, hd.val⟩ (absCap kd k) rights.val bb.val := by
+        intro bb n ho t3 live3 cell3
+        unfold Formal.Cap.derivePost Formal.Cap.St.tick Formal.Cap.St.put abs
+        simp only [checked_add_some ho]
+        congr 1
+        funext q
+        rw [live3]
+        by_cases hq : liveAt t q = some true
+        · simp only [hq, if_true, Option.map]
+          congr 1; congr 1; funext i
+          rw [cell3]
+          by_cases hqd : q = c.val ∧ i = hd.val
+          · simp [hvd, hqd, absCap, absSlot]
+          · simp only [hvd, true_and, hqd, if_false]
+        · simp [hq]
+      cases badge with
+      | none =>
+        simp only at hstep
+        cases ho : U64.checked_add clock 1#u64 with
+        | none => simp only [ho] at hstep; exact unchanged _ hstep
+        | some n =>
+          obtain ⟨t3, e3, l3, live3, cell3⟩ := put_cells t { pid := c, handle := hd }
+            (some { k with rights := rights, parent := (some { pid := c, handle := hs }), born := clock })
+          simp only [ho, e3, bind_tc_ok] at hstep
+          simp at hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hstep
+          have hp := post k.badge n ho t3 live3 cell3
+          refine ⟨fun _ => hp ▸ Formal.Cap.Step.copy _ c.val hs.val _ hd.val rights.val hlook hw hlands hrun,
+            fun e => absurd rfl e⟩
+      | some b =>
+        simp only at hstep
+        by_cases hb : k.badge != 0#u64
+        · simp only [hb, if_true] at hstep; exact unchanged _ hstep
+        have hb0 : k.badge.val = 0 := by
+          have := (not_congr (ne_zero64_iff k.badge)).1 (by simpa using hb); simpa using this
+        simp only [hb] at hstep
+        cases ho : U64.checked_add clock 1#u64 with
+        | none => simp only [ho] at hstep; exact unchanged _ hstep
+        | some n =>
+          obtain ⟨t3, e3, l3, live3, cell3⟩ := put_cells t { pid := c, handle := hd }
+            (some { k with rights := rights, badge := b, parent := (some { pid := c, handle := hs }), born := clock })
+          simp only [ho, e3, bind_tc_ok] at hstep
+          simp at hstep
+          obtain ⟨rfl, rfl, rfl⟩ := hstep
+          have hp := post b n ho t3 live3 cell3
+          refine ⟨fun _ => hp ▸ Formal.Cap.Step.mint _ c.val hs.val _ hd.val rights.val b.val hlook hw
+            (hkind rfl k hk) hb0 hlands hrun, fun e => absurd rfl e⟩
+    · simp only [h2, decide_false] at hstep; exact unchanged _ hstep
+  · simp only [h1, decide_false] at hstep; exact unchanged _ hstep
+
+
+/-- **Copy refines `Formal.Cap.Step.copy`** through `step`. -/
+theorem copy_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
+    (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
+    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hrun : base.ipc.th c.val = .running)
+    (hstep : capabilities.core.step.step t clock c (.Copy hs hd rights) = ok (r, t', clock')) :
+    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
+  unfold capabilities.core.step.step at hstep
+  rw [live_spec] at hstep
+  simp only [bind_tc_ok] at hstep
+  by_cases hc : liveAt t c.val = some true
+  · simp only [hc, decide_true, if_true] at hstep
+    exact derive_refines P M kd base t clock c hs hd rights none r t' clock' hslots hadmit
+      (fun h => by cases h) hc hrun hstep
+  · simp only [hc, decide_false] at hstep
+    simp at hstep
+    obtain ⟨rfl, rfl, rfl⟩ := hstep
+    exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+
+/-- **Mint refines `Formal.Cap.Step.mint`** through `step`, for a source that
+    is an endpoint or a notification. -/
+theorem mint_refines (P : Formal.Cap.Plat) (M : Nat → Formal.Caps) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hs hd : Std.U32) (rights : Std.U16)
+    (badge : Std.U64)
+    (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
+    (hslots : P.slots = 4096) (hadmit : MasksAdmit P M kd)
+    (hkind : ∀ k, cell t c.val hs.val = some k → kd k.kind = .endpoint ∨ kd k.kind = .notification)
+    (hrun : base.ipc.th c.val = .running)
+    (hstep : capabilities.core.step.step t clock c (.Mint hs hd rights badge) = ok (r, t', clock')) :
+    (r = .Ok () → Formal.Cap.Step P (abs M kd base t clock) (abs M kd base t' clock')) ∧
+    (r ≠ .Ok () → t' = t ∧ clock' = clock) := by
+  unfold capabilities.core.step.step at hstep
+  rw [live_spec] at hstep
+  simp only [bind_tc_ok] at hstep
+  by_cases hc : liveAt t c.val = some true
+  · simp only [hc, decide_true, if_true] at hstep
+    exact derive_refines P M kd base t clock c hs hd rights (some badge) r t' clock' hslots hadmit
+      (fun _ => hkind) hc hrun hstep
+  · simp only [hc, decide_false] at hstep
+    simp at hstep
+    obtain ⟨rfl, rfl, rfl⟩ := hstep
+    exact ⟨fun e => (by cases e), fun _ => ⟨rfl, rfl⟩⟩
+
 #print axioms delete_refines
 #print axioms move_refines
+#print axioms copy_refines
+#print axioms mint_refines
 
 end NonosExtraction.CapCoreRefines
 
