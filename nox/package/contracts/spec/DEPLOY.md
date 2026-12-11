@@ -112,8 +112,14 @@ to 3 on a local anvil fork kept at chain id 1, from an impersonated
 throwaway address, with the live NOX and Safe. On plus
 this script, on x86_64 (Intel Xeon @ 2.10GHz) with forge 1.7.1, it
 deployed the timelock and the five contracts, passed every check, and left
-the sender at nonce 6. `test/fork/ForkDeploy.t.sol` runs the same
-`deploy()` against each refusal above and a full run.
+the sender at nonce 6. The same `deploy()` is tested both ways:
+- on the fork, against the live NOX and Safe: `test_theOwnersDeploymentPairsAllFiveAndHoldsTheConfig`
+  and one test per refusal (`test/fork/ForkDeploy.t.sol`);
+- with no fork, so every `tools/check.sh` run holds them:
+  `test_aFullRunPairsTheFive` and `test_refusals` (`test/deploy/DeployChecks.t.sol`);
+- the after-checks against a real deployment, refusing each wrong value
+  by name: `test_eachDifferentValueIsNamed` and
+  `test_aPausedContractIsRefusedAtBirth` (`test/deploy/DeployVerify.t.sol`).
 
 Deployment costs 16,544,446 gas for the five contracts (spec/GAS.md:
 4,611,439 + 5,097,367 + 2,541,631 + 1,836,507 + 2,457,502).
