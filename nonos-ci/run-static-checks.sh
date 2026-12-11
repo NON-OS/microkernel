@@ -5202,6 +5202,15 @@ else
     fail_with "third_party/minimp3 differs from the hashes PROVENANCE.md pins"
 fi
 
+# No tracked lock, the harnesses' included, pins a crate below the version
+# its advisory fixed (NKA-2026-136).
+if floor_out="$(python3 nonos-ci/lock_floor_check.py 2>&1)"; then
+    note ok "every tracked Cargo.lock is above its advisory floors (lock_floor_check)"
+else
+    printf '%s\n' "${floor_out}" >&2
+    fail_with "a tracked Cargo.lock pins a crate below its advisory floor"
+fi
+
 # The release workflow runs these checks and ships nothing past them
 # (NKA-2026-066).
 if rel_out="$(python3 nonos-ci/release_static_check.py 2>&1)"; then
