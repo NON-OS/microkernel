@@ -32,7 +32,7 @@ The kernel on-screen boot log is off. `init_after_fb` prints `[fbconsole] on-scr
 
 ### Capsule lines
 
-A capsule holding the `Debug` capability writes one line of up to `MAX_LEN`, 256 bytes, with `MkDebug` (`src/syscall/microkernel/debug.rs:37-69`). Its number is the tag `SYS_MK_DEBUG`, `0x4742444D` (`src/syscall/microkernel/numbers/hardware.rs:49`). A spawn grants it only in a kernel built with `capsule-serial-debug`; otherwise `serial_debug_cap` returns 0 (`src/capabilities/serial_debug.rs:34-50`). A Terminal run of a Linux program is private: `sys_mk_debug` sends its lines only to the inbox of that process and never to the console (`src/syscall/microkernel/debug.rs:39-66`).
+A capsule holding the `Debug` capability writes one line of up to `MAX_LEN`, 256 bytes, with `MkDebug` (`src/syscall/microkernel/debug.rs:37-69`). Its number is the tag `SYS_MK_DEBUG`, `0x4742444D` (`src/syscall/microkernel/numbers/hardware.rs:49`). A spawn grants it only in a kernel built with `capsule-serial-debug`; otherwise `serial_debug_cap` returns 0 (`src/capabilities/serial_debug.rs:34-50`). A Terminal run of a Linux program keeps its output to itself: `sys_mk_debug` sends its lines only to the inbox of that process and never to the console (`src/syscall/microkernel/debug.rs:39-66`).
 
 ### The structured log and the debug ring
 
@@ -93,7 +93,7 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 ## What is never written
 
 - The random seed of the bootloader. `log_entropy` says only whether it arrived (`src/entry/security.rs:33-36`).
-- The output of a private Linux run, as above.
+- The output of the Linux run of a Terminal, as above.
 
 Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address (`src/arch/x86_64/diag/dump_trap.rs:23-63`). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe clears the ring of the structured log (`wipe_ram_log`) and then the serial tail (`tail::wipe`), both statics outside the heap. Neither waits for its lock, since its holder may be the CPU shutting down; one that was held keeps its bytes until power goes, and the wipe prints `[ZS] kernel log not wiped` or `[ZS] serial tail not wiped` when that happens (`src/security/hardening/memory_sanitization/shutdown_wipe.rs`, NKA-2026-044). The panic wipe clears both the same way before it powers off (`src/security/zerostate/panic_wipe.rs`).
 

@@ -7,8 +7,7 @@ Part of [Checking the security claims yourself](checking-the-claims.md).
 Two of the seven sections test claims of About while you watch: Proofs and Verify
 (`nav_label`, `userland/capsule_about/src/about/section.rs:43-53`).
 
-Proofs shows whether the running system is attested and whether its network
-route is anonymous. Each half is Holds only when everything under it holds,
+Proofs shows whether the running system is attested and whether its network route goes through Tor or Nym. Each half is Holds only when everything under it holds,
 Broken when any piece is broken, and Unknown otherwise, and Unknown is never
 drawn as a pass (`all`,
 `userland/capsule_about/src/about/data/proofs/session/verdict.rs:49-57`). The boot

@@ -62,7 +62,7 @@ The network and amnesic rows marked 2026-10-25 refer to the image §7 names for 
 
 **Not yet closed:**
 
-- **One Network capability.** A capsule holding it can open a direct socket through net.core or net.sockets whatever route was chosen; the route rule lives in each client (`nonos_route_link`). Splitting it into an anonymous and a direct capability is the fix.
+- **One Network capability.** A capsule holding it can open a direct socket through net.core or net.sockets whatever route was chosen; the route rule lives in each client (`nonos_route_link`). Splitting it into a capability for Tor and Nym and one for a direct connection is the fix.
 - **Desktop shell Network grant.** The shell holds Network only to read the DHCP state.
 - **Bootstrap before consent.** The Nym and Tor clients reach their directories and a gateway at boot, before the person has chosen anything, so the local network sees a machine using both (`capsule_net_nym/src/server/runner.rs`, `capsule_net_anon/src/server/idle.rs`).
 

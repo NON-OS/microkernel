@@ -1,7 +1,8 @@
 # Privacy: every way off the machine
 
 NONOS sends nothing about you anywhere: there is no telemetry, no crash report,
-no update check and no account. This page and its parts list every capsule that
+no update check and no account; a capture of a booted first boot judged
+2284 frames, each to a pinned peer ([privacy guarantees](privacy-guarantees.md), §7). This page and its parts list every capsule that
 can reach the network and every place the code names of the image, with why it is
 there and how to turn it off. A check holds the list to the code, so a new way
 off the machine cannot land without a row here.

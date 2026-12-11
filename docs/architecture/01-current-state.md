@@ -111,7 +111,7 @@ The live initialisation is `unified::init_unified_vm` (`src/kernel_core/init/ent
 | buddy_alloc | 1,230 | Kernel virtual ranges and guarded kernel stacks, backed by `frame_alloc` | page tables | Live |
 | mmu | 1,602 | CR0.WP, CR4 SMEP, SMAP and UMIP, EFER.NX; a `mapping/` subtree that duplicates `paging` | control registers | Protection bits live; mapper dead |
 | mmio, heap, layout, iommu front end, kaslr, encryption, proof, unified, addr | 8,993 | Kernel MMIO mappings, the global allocator, address-space layout constants, IOMMU posture, KASLR, SME/TME, MMIO-map audit records | page tables, MSRs | Live |
-| boot_memory, region, safety, secure_memory, page_allocator, page_info, dma | 8,047 | A second boot allocator, a region manager, integrity checks, a secure allocator, a page allocator API, a page tracker and a DMA allocator | none exercised | Dead apart from `page_allocator::init`, the `PageFlags` type and the `dma::coherency` trait |
+| boot_memory, region, safety, secure_memory, page_allocator, page_info, dma | 8,047 | A second boot allocator, a region manager, integrity checks, the `secure_memory` allocator, a page allocator API, a page tracker and a DMA allocator | none exercised | Dead apart from `page_allocator::init`, the `PageFlags` type and the `dma::coherency` trait |
 
 ## process (19,572 phys)
 

@@ -91,7 +91,7 @@ To make "cannot walk outside a root" structural, the flat `files: Vec<File>` bec
    *Invariant*: a caller without ForeignExec learns nothing about guarded trees from any path or subtree operation. *Test*: the harnesses of the audit for both findings, as host tests in `userland/fs_proofs`. The whole-store `OP_USAGE` stays open after this step and is closed by step 5.
 2. **Delete the sender-0 trust path.** Remove `src/fs/vfs_capsule/client` and the `sender_pid == 0` branches (`userland/capsule_vfs/src/server/fs_gate/rule.rs:27-29`, `userland/capsule_vfs/src/server/handlers/util.rs:53-56`).
    *Invariant*: every request is attributed to a ring-3 sender. *Test*: a request stamped as sender 0 is refused.
-3. **Move private run directories out of the store.** The personality keeps `/tmp`, `/dev/shm`, `/run` and the other private directories in a per-run ramfs instance or its own memory. `/linux-private` disappears from the store.
+3. **Move each run directories out of the store.** The personality keeps `/tmp`, `/dev/shm`, `/run` and the other private directories in a per-run ramfs instance or its own memory. `/linux-private` disappears from the store.
    *Invariant*: guests see the same private directories, with the same limits. *Test*: `capsule_linux_proofs` private-directory tests; the GTK mime-database build that needs 1,068 names.
 4. **Introduce the node tree and namespaces in the store**, with one namespace, `/`, bound to every FileSystem holder. No behaviour changes.
    *Invariant*: every operation returns what it returned before. *Test*: the full `fs_proofs` suite.

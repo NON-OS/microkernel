@@ -110,7 +110,7 @@ The quote is `TPMS_ATTEST` as the TPM signed it, and the AK
 | `type` | `u16` | `0x8018` (`TPM_ST_ATTEST_QUOTE`), else `quote` |
 | `qualifiedSigner` | `u16` size (0 to 66), bytes | |
 | `extraData` | `u16` size (0 to 66), bytes | |
-| `clockInfo` | `u64` clock, `u32` resetCount, `u32` restartCount, `u8` safe (0 or 1) | read past |
+| `clockInfo` | `u64` clock, `u32` resetCount, `u32` restartCount, `u8` `safe` (0 or 1) | read past |
 | `firmwareVersion` | `u64` | read past |
 | selections | `u32` count (1 to 16), then each: `u16` hash, `u8` sizeofSelect (0 to 4), bitmap | |
 | `pcrDigest` | `u16` size (0 to 66), bytes | |

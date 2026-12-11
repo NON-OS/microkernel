@@ -1,9 +1,9 @@
 # App inventory: what each app still draws itself
 
-Measured on `feat/toolkit-design-system`. Paths are under each app `src/`.
+Paths are under each app `src/`.
 
 **Content** is drawing only that app does, such as a board, a document, a chart, terminal text or
-album art. It stays private. Everything else moves to a shared widget, from version 1 or from
+album art. It stays the app. Everything else moves to a shared widget, from version 1 or from
 [version 2](widgets-v2.md).
 
 **Done since:** Clock, About, Snake, Calculator, App Store, Settings, Image viewer and File manager,

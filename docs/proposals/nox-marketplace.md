@@ -26,7 +26,7 @@ The commerce plumbing is largely written. What it lacks is a product only NØNOS
 | Pay-per-use entitlements and their broker | `userland/nonos_nox_license`, `userland/nonos_nox_broker` | Libraries only; no capsule links them |
 | Contracts: Settlement, Escrow, ListingBond, ListingRegistry, ProofAnchor | `userland/nonos_nox_config` | Being redeployed from scratch; every address is `None` today |
 | Price units: install, proof, call, second, byte | `userland/nonos_nox_config` | Defined |
-| NOX Shield private payments | `userland/capsule_shield`, `userland/shield_core` | Sepolia only; mainnet pool not deployed |
+| NOX Shield shielded payments | `userland/capsule_shield`, `userland/shield_core` | Sepolia only; mainnet pool not deployed |
 
 Because the suite is being redeployed, the listing kinds below can shape what Settlement, Escrow and
 ProofAnchor accept, before any of it is fixed on chain.
@@ -51,7 +51,7 @@ correctly yet fails verification needs one addition: a dispute path whose eviden
 verification, judged off chain under a bonded arbiter, or on chain once a verifier contract is affordable.
 
 **The limit.** This is only for statements whose witness the buyer can hand over. The bytes of a capsule are
-public, so trailers qualify. A private Shield spend does not: handing its witness to a stranger gives
+public, so trailers qualify. A shielded spend does not: handing its witness to a stranger gives
 away the privacy of the payment, so Shield spends stay on the machine of the buyer.
 
 ### 2. Attested sessions
@@ -116,7 +116,7 @@ revealing counts (`userland/isolation_stark`).
 
 ## Seller identity
 
-Sellers in an anonymous market should be unlinkable across jobs. A TPM quote under one attestation key
+Sellers should be unlinkable across jobs. A TPM quote under one attestation key
 links every job a machine does. The anonymous device proof (`userland/capsule_prove`) shows "enrolled
 bootloader, enrolled kernel, enrolled device" against a registry whose root the verifier supplies,
 without naming the device. The market would publish its own registry root of enrolled seller devices,
@@ -132,7 +132,7 @@ worked through in [nox-marketplace-seller-enrollment.md](nox-marketplace-seller-
 - **The bond asset.** Sellers of sessions and sealed runs post a ListingBond. A receipt that fails
   verification, or a session record showing service the buyer paid for and did not get, is grounds to
   slash it.
-- **Private payment** through Shield, once Shield is on mainnet.
+- **Shielded payment** through Shield, once Shield is on mainnet.
 
 This proposal adds no emissions, no staking yield and no governance role for the token.
 
@@ -167,7 +167,7 @@ cannot ship in parallel.
   the publishers of the project, before any public listing.
 - **Law.** Selling compute and software for a token raises questions about the marketplace operator
   obligations in each jurisdiction. This needs legal review before anything is listed.
-- **Token control.** The mainnet NOX contract lets a Safe change the transfer fee and blacklist
+- **Token control.** The mainnet NOX contract lets its multisig owner change the transfer fee and blacklist
   addresses (`userland/nonos_nox_config/README.md`). Every buyer and seller is exposed to that, and the
   the documentation of the market must say so.
 - **Dispute judging.** Escrow can judge a chunk that fails its hash. It cannot judge "the proof does not

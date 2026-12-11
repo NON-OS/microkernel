@@ -72,7 +72,7 @@ The app should show which one you have, live or kept, before you create a profil
 Messages travel through SMP relays. The core never connects to one directly.
 
 - **Tor or Nym only.** NET_ANON is the only network the box has. Its streams leave over Tor, or over Nym when that is the network chosen, never directly, and a failure on one never falls back to another. A name it looks up travels to the exit, and only the exit resolves it ([Privacy apps](privacy-apps.md#what-every-networked-app-here-shares)). *design*
-- **the protections still apply of SimpleX.** Private message routing (`--smp-proxy`) means your relay does not learn whose relay you send to. Each queue is end-to-end encrypted.
+- **the protections still apply of SimpleX.** Message routing through a proxy (`--smp-proxy`) means your relay does not learn whose relay you send to. Each queue is end-to-end encrypted.
 
 **Through the SOCKS endpoint.** the first command of the SimpleX window to the core is `/network socks=on host-mode=public timeout=15`. The core then reaches each relay through the SOCKS endpoint every NET_ANON box has at `127.0.0.1:9050`, which carries the stream over Tor by name.
 

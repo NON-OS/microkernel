@@ -137,7 +137,7 @@ Date: 2026-11-23.
 3. **The default accepted set is every bonded registrar whose transcript passes the public audit.**
    There is no curated list: the audit does the curating, and anyone can run it. A registrar whose
    transcript fails is dropped from the next epoch and its bond is slashable.
-4. **Seller membership must be private before sessions and sealed runs launch.**
+4. **Seller membership must be hidden from other parties before sessions and sealed runs launch.**
    - Proof work, the first listing kind, needs no enrollment, so it is not delayed.
    - Sessions and sealed runs wait for a registrar zero-knowledge proof that every leaf in its
      transcript chains to an accepted manufacturer root. Then the transcript publishes commitments

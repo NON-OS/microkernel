@@ -1,80 +1,29 @@
-# boot 2: standard-dev at boot the parent of a later change, 2026-10-27
+# Boot 2: Linux catalogue apps on the Standard development image
 
-## The image and the machine
+- **Run:** `make dev-image PROFILE=standard` of the 0.9.3 tree with the 30 s prove wait of the store, the Terminal echo fix and the relay `b3sum` check, plus five security recipes (gpg, yara, radare2, curl, wget). Throwaway keys. QEMU (TCG), 8 GiB, 4 vCPUs, `intel-iommu`, a fresh disk, an amnesic session, driven by `tools/nonos-drive`; packages from `tools/nonos-mirror-relay` with the 24 pins of the image. 27 October 2026.
+- **How results were read:** a Terminal run keeps its output in its window, so each result below is read from the Terminal. Each run printed `[LINUX] policy bound: from=market listing=<its listing> mask=...` with the mask its recipe asks.
 
-- **Image.** `make dev-image PROFILE=standard` of boot.
-  That is cli:
-  - the 30 s PROVE wait of the store;
-  - ?7728;
-  - the b3sum check of the relay.
-  It also carries the five recipes of security-wip: gpg, yara, radare2,
-  curl and wget.
-- **Keys.** Throwaway keys from tools/nonos-dev-image.
-- **Relay.** tools/nonos-mirror-relay inside `nix develop`, holding the
-  the 24 pins of the image.
-- **Machine.** QEMU TCG, 8 GiB, 4 vCPUs, intel-iommu, a fresh disk, an
-  amnesic session. The steps are in drive.steps.
+## Works
 
-Terminal runs are private, so a program output and its exit status are
-in the screenshots, not on serial. Every result below was read from the
-screenshot named beside it. Each run printed `[LINUX] policy bound:
-from=market listing=<its listing> mask=...`, with the mask its recipe
-asks.
+| App | Run | Result |
+|---|---|---|
+| age | encrypt `/etc/passwd` with a passphrase typed twice, then decrypt it | status 0 twice; the plaintext prints; the passphrase is not shown |
+| flac | encode raw input read from stdin, then decode it | status 0 twice; input redirected from a file now reaches the program |
+| minisign | generate a key, sign `/etc/passwd`, verify | status 0 each; `Signature and comment signature verified` |
+| vim | `vim -es -c 'put ="hello"' -c wq /root/a.txt`; `vim --version` | status 0 twice |
+| yara | a rule matching "root" against `/etc/passwd` | `r /etc/passwd`, status 0 |
+| curl | `curl --version` | status 0, curl 8.14.1; the run asked for the network role |
+| curl | `curl -sS -o /root/e.html https://example.com/` | `curl: (6) Could not resolve host`, status 6: no anonymity directory was reachable, and the request never went direct |
 
-## Works (booted)
+git also committed in a fresh repository (status 0).
 
-| App | Run | Result | Shot |
-|---|---|---|---|
-| age | `age -p -a -o /root/a.age /etc/passwd`, passphrase typed twice; `age -d /root/a.age`, typed once | status 0, status 0; prints `root:x:0:0:root:/root:/bin/sh`; **the passphrase is not shown** (?7728) | age.png |
-| flac | `flac --force-raw-format ... -o /root/o.flac - < in.raw`; `flac -d -f -o /root/back.raw /root/o.flac` | status 0; `o.flac: done`, status 0. Input from `< f` reaches it: the stdin fault of 2026-10-25 is gone | flac-3.png |
-| minisign | `-G -W`; `-S -W ... -m /etc/passwd`; `-V ...` | each status 0; `Signature and comment signature verified` | minisign-3.png |
-| git | `git init /root/r`; `git -C /root/r -c user.name=ek -c user.email=ek@nonos commit --allow-empty -m first` | both status 0; `[master (root-commit) 22a8fac] first` | git-2.png |
-| vim | `vim -es -c 'put ="hello"' -c wq /root/a.txt`; `vim --version` | both status 0 | gpg-3.png (top) |
-| yara | `yara /dev/stdin /etc/passwd < r.yar` (rule matches "root") | `r /etc/passwd`, status 0 | radare2-1.png |
-| curl | `curl --version` | status 0, curl 8.14.1; the run asked for the network role (`[EXIT] code=5129556 app.linux.term`, then `app.linux.term.net`) and took 2 m 49 s on TCG | curl-int.png |
-| curl | `curl -sS -o /root/e.html https://example.com/` | `curl: (6) Could not resolve host`, status 6. No Nym or Anyone directory is reachable from this container, and the request never went direct | radare2-1.png |
+## Fails
 
-## Fails (booted)
+- **gpg:** every run ended with status 2 and `can't disable core dumps`, because prlimit64 refused RLIMIT_CORE = 0. Fixed in boot 3.
+- **lame:** encoding and decoding both end on signal 11 after four ioctl calls and an mmap. Open.
+- **radare2:** started before its install ended, so its program was still held, which is correct; the message now says "still being installed". `r2 -v` failed to load `libr_io.so.5.9.0` with `Permission denied`. Open; radare2 is not listed.
+- **git:** `cannot run maintenance` after a commit, and `git log` drew its pager over the scrollback.
 
-- **gpg.** All three runs exit with status 2 and `gpg: Fatal: can't
-  disable core dumps: Operation not permitted`: prlimit64 refused
-  RLIMIT_CORE = 0 (gpg-3.png). Fixed, not booted.
-- **lame.** Encoding and decoding both end on signal 11, after four ioctl
-  calls and an mmap (minisign-3.png top). The line of the kernel reads
-  `Segmentation fault: user process accessed invalid address [ADDR]`, with
-  the address redacted. Open.
-- **radare2.** Corrected 2026-10-27: the first refusal below was the
-  the fault of the driver, not those of radare2. serial.log shows `linux radare2` started
-  (line 7127) before its install ended (`[LINUX] installed`, line 7817), so
-  its program was still held. That refusal is correct. Its words now say
-  "still being installed". The libr_io line is still open.
-  As first written:
-  - `linux radare2 -q -c iI /bin/busybox`: `/usr/bin/radare2 does not run:
-    its proof was refused (its policy is not vouched for)`
-    (radare2-1.png);
-  - `linux r2 -v`, the same file through its link: `Error loading shared
-    library libr_io.so.5.9.0: Permission denied (needed by
-    /usr/lib/libr_main.so.5.9.0)`, status 127 (r2b.png).
-  Both are open, and radare2 is not listed.
-- **git, minor.**
-  - `error: cannot run maintenance: No such file or directory` after a
-    commit.
-  - `git log` started its pager, which drew `~` rows over the Terminal
-    scrollback.
+## Slowdown
 
-## The machine slowed down (booted)
-
-- From serial line ~7854, about 4 h 20 min into the boot, the logs show
-  `[DIAG] ipc.call unanswered vfs_pool`. the install of helix then failed:
-  `the store never settled`, `socket got no reply`, `no package index`.
-- the install of micro hung after its community .apk. The relay had sent all
-  5,016,347 bytes (relay.log: `200 5016347 ... pinned`).
-- No prove job ran in this boot, so the prover is not the cause: boot 1
-  open question is narrowed. The Nym and Anyone retry loop ran the whole
-  boot, as in boot 1.
-- bat, eza, fzf, ncdu, kakoune, tig, lazygit, nnn, geth, profanity and
-  monero were not reached.
-
-## Not done
-
-No proof was asked in this boot, so no app has a measured set from it.
+About 4 h 20 min into the boot, `[DIAG] ipc.call unanswered vfs_pool` lines start, and later installs fail (`the store never settled`, `no package index`). No prove job ran in this boot, so the prover is not the cause.

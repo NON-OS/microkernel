@@ -210,7 +210,7 @@ what a box holds.
 | Browser | its own HTML parser, CSS layout, a QuickJS engine and TLS with the Mozilla roots; pages load over Nym, Tor or direct |
 | Terminal | tabs, pipelines and jobs, built-in commands, `git` over HTTPS, and the Linux tools |
 | Wallet | BIP39 and HD keys held by the keyring capsule, sealed to the TPM, signing in ring 3 |
-| Local model | a private Qwen model installed from the store, checked against its published hashes and kept on the encrypted data volume |
+| Local model | a Qwen model that runs on this machine, installed from the store, checked against its published hashes and kept on the encrypted data volume |
 | Network | Nym mixnet by default, Tor, or direct; chosen in setup and changed in Settings |
 | Install | amnesic by default; first-boot setup and an installer that writes NØNOS to a disk only when the person types the word of the disk |
 | Proofs screen | About shows every admitted capsule with its measurement and enroller, and how traffic is leaving right now |
@@ -312,7 +312,7 @@ The traffic leaves of a program by the network the person chose:
 
 When the chosen network is down, the browser, the terminal, the wallet and the Linux guests
 send nothing another way. Network cards transmit from a new locally administered address every
-boot. The private model runs without the network, and its files come only through the
+boot. The local model runs without the network, and its files come only through the
 the checked fetch of installer.
 
 Some traffic does not follow the choice. The Nym and Tor capsules fetch their directories

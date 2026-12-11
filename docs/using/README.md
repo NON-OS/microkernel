@@ -42,7 +42,7 @@ The guide for a person who uses NONOS every day: what each part of the desktop d
 2. Open Settings and look at Privacy. `Keep data across reboots` tells you whether this machine keeps anything at all past this boot.
 3. Join a network on the Wi-Fi panel of Settings, then check the `Default network` row on the Network panel.
 4. Open Terminal and type `help`. Then try `help keys` and `help shell`.
-5. Open About and read its Proofs screen. It says in one line whether this boot is attested and whether its traffic is anonymous.
+5. Open About and read its Proofs screen. It says in one line whether this boot is attested and whether its traffic goes through Tor or Nym.
 
 ## If something does not work
 

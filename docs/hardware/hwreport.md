@@ -123,7 +123,7 @@ image carries it.
    manufacturer, the four vendor-string words, the vendor TPM type and the
    two firmware-version words (`src/security/tpm/vendor.rs`). The report
    carries them as one `tpm` line, and a machine with no TPM has none.
-4. **The anonymous path.** Built: a gated upload
+4. **The path through Tor or Nym.** Built: a gated upload
    through `nonos.prove.fetch` over `nonos_route_link`, the kernel taking
    the approval of the person for the digest of the receipt (see the sending path).
    Still open before it runs on a machine: hwreport is not registered as a
