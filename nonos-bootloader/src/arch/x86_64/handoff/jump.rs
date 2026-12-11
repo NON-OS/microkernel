@@ -27,7 +27,13 @@ unsafe extern "C" {
     fn nonos_arch_handoff_jump(entry: u64, stack: u64, handoff: u64) -> !;
 }
 
+/// # Safety
+/// `entry` is the entry point of the loaded kernel in the tables now in CR3,
+/// `stack` the top of a mapped, 16-byte-aligned stack, and `handoff` the
+/// handoff structure the kernel reads; nothing of the loader runs after.
 #[inline(always)]
 pub unsafe fn handoff_jump(entry: u64, stack: u64, handoff: u64) -> ! {
+    // SAFETY: the contract of this fn, the asm (handoff_jump.S): it loads
+    // RSP and RDI, zeroes the rest and jumps, never returning.
     unsafe { nonos_arch_handoff_jump(entry, stack, handoff) }
 }

@@ -19,8 +19,10 @@
  *   - The PML4 contains entries that cover the bootloader
  *     current execution range and stack; otherwise the next
  *     instruction (`ret`) page-faults.
- *   - Interrupts are masked (UEFI Boot Services have already
- *     been exited by the time the bootloader calls this).
+ *   - UEFI Boot Services have been exited. UEFI does not promise
+ *     IF is clear afterwards, and the IDT of the firmware may not be
+ *     mapped by the new tables, so this masks interrupts itself
+ *     before the switch; handoff_jump keeps them masked.
  *
  * No .type/.size/.section directives: this file is consumed by
  * Rust `global_asm!` against the PE/COFF target.
@@ -28,5 +30,6 @@
 
 .global nonos_arch_load_cr3
 nonos_arch_load_cr3:
+    cli
     mov %rcx, %cr3
     ret

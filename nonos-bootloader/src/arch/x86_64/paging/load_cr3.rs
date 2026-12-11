@@ -21,14 +21,19 @@
 //
 // Caller invariants (see the asm file for the architectural
 // detail): `pml4_phys` is a 4-KiB-aligned PML4 frame whose
-// entries cover the current execution range of the bootloader,
-// interrupts are masked, and ExitBootServices has been called.
+// entries cover the current execution range of the bootloader, and
+// ExitBootServices has been called. The asm masks interrupts itself.
 
 unsafe extern "C" {
     fn nonos_arch_load_cr3(pml4_phys: u64);
 }
 
+/// # Safety
+/// The caller invariants above: a 4 KiB-aligned PML4 covering the code now
+/// running and its stack, boot services exited.
 #[inline(always)]
 pub unsafe fn load_cr3(pml4_phys: u64) {
+    // SAFETY: the contract of this fn, which the asm (load_cr3.S) relies on: the
+    // new tables map the instruction after the MOV, so execution goes on.
     unsafe { nonos_arch_load_cr3(pml4_phys) }
 }

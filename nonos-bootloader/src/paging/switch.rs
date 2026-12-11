@@ -21,11 +21,14 @@
 
 use crate::arch::x86_64::paging::{enable_nxe, load_cr3};
 
-// SAFETY: see `arch::x86_64::paging::load_cr3`.
+/// # Safety
+/// As `arch::x86_64::paging::load_cr3`: a PML4 that maps the code now
+/// running and its stack, boot services exited.
 pub unsafe fn switch_to_kernel_pml4(pml4_phys: u64) {
     // The PML4 carries NX bits (directmap, kernel data). With EFER.NXE
     // clear those are reserved bits and the first access through them
     // triple-faults; firmware is not guaranteed to have set it.
     enable_nxe();
-    load_cr3(pml4_phys);
+    // SAFETY: the contract of this fn, which is that of load_cr3.
+    unsafe { load_cr3(pml4_phys) };
 }

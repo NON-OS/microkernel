@@ -1,16 +1,10 @@
 # Rust files and how many unsafe blocks without a SAFETY comment (bare),
 # SAFETY comments under 20 characters (short) and ones naming an address
 # (email) each held. May only go down: tools/ratchets/safety_comments.py.
-bare 1 nonos-bootloader/src/arch/x86_64/handoff/jump.rs
-bare 1 nonos-bootloader/src/arch/x86_64/paging/enable_nxe.rs
-bare 1 nonos-bootloader/src/arch/x86_64/paging/load_cr3.rs
-bare 1 nonos-bootloader/src/arch/x86_64/serial/com1_out.rs
 bare 1 nonos-bootloader/src/boot/util/output.rs
 bare 1 nonos-bootloader/src/crypto/mldsa65/verify.rs
 bare 1 nonos-bootloader/src/display/boot/refusal/hold.rs
 bare 1 nonos-bootloader/src/entropy/getrandom.rs
-bare 2 nonos-bootloader/src/handoff/exit/orchestrate.rs
-bare 1 nonos-bootloader/src/handoff/jump/entry.rs
 bare 1 nonos-bootloader/src/hardware/cpu/features.rs
 bare 1 nonos-bootloader/src/hardware/memory.rs
 bare 1 nonos-bootloader/src/loader/file/read.rs

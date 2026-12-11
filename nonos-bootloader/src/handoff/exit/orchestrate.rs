@@ -54,6 +54,9 @@ pub fn exit_and_jump(
         install,
     );
     let bh_ptr = allocs.boothandoff_addr as *mut BootHandoffV1;
+    // SAFETY: `boothandoff_addr` is the page allocate_handoff_resources took
+    // for it (4 KiB, at least size_of::<BootHandoffV1>()), identity mapped
+    // while boot services run, and nothing else refers to it yet.
     unsafe { init_boothandoff(bh_ptr, &params) };
 
     // Build the kernel paging contract while UEFI Boot Services
@@ -118,6 +121,9 @@ pub fn exit_and_jump(
     // low region keeps the bootloader running code valid
     // through these last instructions.
     fb_probe::dot(3);
+    // SAFETY: `new_pml4` is the table build_kernel_pml4 made, which keeps
+    // the low identity region where this code and its stack run (checked by
+    // verify_kernel_pml4 in build_kernel_pml4), and boot services were exited above.
     unsafe { switch_to_kernel_pml4(new_pml4) };
     com1_marker(b"CR3OK");
     fb_probe::dot(4);

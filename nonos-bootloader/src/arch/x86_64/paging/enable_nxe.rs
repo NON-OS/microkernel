@@ -41,6 +41,9 @@ pub fn enable_nxe() -> bool {
     if edx & CPUID_NX_BIT == 0 {
         return false;
     }
+    // SAFETY: RDMSR and WRMSR of IA32_EFER at ring 0, which every x86_64
+    // CPU has; only NXE is set, on a CPU whose CPUID reports NX (checked
+    // above), and no mapping in use yet carries bit 63.
     unsafe {
         let (mut lo, mut hi): (u32, u32);
         core::arch::asm!(
@@ -60,7 +63,9 @@ pub fn enable_nxe() -> bool {
                 in("ecx") IA32_EFER,
                 in("eax") lo,
                 in("edx") hi,
-                options(nomem, nostack, preserves_flags),
+                // Not nomem: setting NXE changes how the page tables in use
+                // are read, so no memory access may move across it.
+                options(nostack, preserves_flags),
             );
         }
     }

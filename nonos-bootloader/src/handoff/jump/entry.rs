@@ -23,8 +23,14 @@ use crate::arch::x86_64::handoff::handoff_jump;
 
 const STACK_ALIGNMENT_MASK: u64 = !0xF;
 
+/// # Safety
+/// As handoff_jump: `entry_addr` the entry of the kernel in the tables in CR3,
+/// `stack_top` the top of its mapped stack, `boothandoff_ptr` its handoff.
 #[inline(never)]
 pub unsafe fn jump_to_kernel(entry_addr: u64, stack_top: u64, boothandoff_ptr: u64) -> ! {
     let stack_aligned = stack_top & STACK_ALIGNMENT_MASK;
+    // SAFETY: the caller of this fn passes the entry of the kernel, the top of the
+    // stack it mapped for it and the handoff it built (handoff_jump
+    // contract); the stack is 16-byte aligned here.
     unsafe { handoff_jump(entry_addr, stack_aligned, boothandoff_ptr) }
 }

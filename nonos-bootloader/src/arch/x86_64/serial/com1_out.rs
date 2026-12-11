@@ -23,6 +23,8 @@ unsafe extern "C" {
 
 #[inline(always)]
 pub fn com1_out(byte: u8) {
+    // SAFETY: the asm (com1_out.S) writes one byte to the data port of COM1 at
+    // 0x3F8 with OUT: port I/O, which touches no memory, at the loader ring 0.
     unsafe { nonos_arch_com1_out(byte) }
 }
 
