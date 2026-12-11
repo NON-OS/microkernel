@@ -17,7 +17,7 @@
 //! The adapter in the device table: the first MultiMaster function with its
 //! register ports in I/O BAR0.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_PIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_PIO, BUS_KIND_PCI};
 
 use crate::constants::pci::{BUSLOGIC_VENDOR_ID, MULTIMASTER_DEVICE_ID, PORTS, PORT_BAR};
 
@@ -31,7 +31,7 @@ pub struct Found {
 
 pub fn find() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }

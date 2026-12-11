@@ -21,7 +21,7 @@
 
 use nonos_libc::{
     mk_device_claim, mk_device_release, mk_dma_map, mk_dma_unmap,
-    mk_pio_grant, mk_pio_release, DmaMapOut, PioGrantOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32,
+    slice::into::pio_grant_into, mk_pio_release, DmaMapOut, PioGrantOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32,
 };
 
 use super::driver::{abandon, Driver};
@@ -51,7 +51,7 @@ pub fn run(dev: Found) -> Result<Driver, &'static str> {
         return Err(release("pci command setup failed"));
     }
     let mut ports = PioGrantOut { port_base: 0, port_count: 0, _pad: 0, grant_id: 0 };
-    if mk_pio_grant(dev.device_id, epoch, PORT_BAR, 0, &mut ports) < 0 {
+    if pio_grant_into(dev.device_id, epoch, PORT_BAR, 0, &mut ports) < 0 {
         return Err(release("port grant failed"));
     }
     if ports.port_count < PORTS {
