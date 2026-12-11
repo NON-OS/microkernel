@@ -24,9 +24,9 @@ Premises, each named:
   (`outcome.rs` `abandon`); the specification releases every such thread.
   That every step keeps the pairing is a further target, so this row counts
   as refined under ReplyPair.
-- `hsp`: the leaver is not the leader of the process. A leader leaving while
-  other threads remain has no specification step (`threadLeave` needs
-  `space t ≠ t`); that case waits on a specification decision.
+- `hsp` (`leave_refines`): the leaver is not the leader of the process. The
+  leader leaving while other threads remain is `leave_leader_refines`,
+  against `Step.threadLeaveLeader`, which keeps the table live for them.
 - `ht`, `hn`, `hpast`: the leaver is inside the per-thread vectors, no table
   sits at `NO_TABLE`, and the base reads past the vectors as running with no
   owed reply.
@@ -110,16 +110,17 @@ theorem reset_ok2 (ipc : Ipc) (p : Std.U32) (r : Ipc) (hp : p.val < ipc.th.val.l
   simp [alloc.vec.Vec.set, c]
 
 set_option maxHeartbeats 2000000 in
-theorem leave_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
+/-- **What a leave of a non-last member does**: `Held` unchanged, or the
+    abstract state moved to `threadLeavePost`. -/
+theorem leave_post (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
     (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32) (S : IpcShape h.ipc)
     (ht : tid.val < h.ipc.th.val.length)
     (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
     (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
-    (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val ≠ tid.val)
     (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
     (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
-    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
-      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) := by
+    h' = h ∨ absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock =
+      Formal.Cap.threadLeavePost (absI kd base h.tables h.ipc h.clock) tid.val := by
   unfold capabilities.core.member.leave at hstep
   obtain ⟨b, eo, hstep⟩ := bind_ok_inv hstep
   cases b
@@ -293,10 +294,43 @@ theorem leave_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (b
         dsimp only
         unfold spaceAbs; rw [if_pos ⟨hn, rfl⟩]
       · rw [if_neg hq, List.getElem?_set_ne (Ne.symm hq)]
-  have st := Formal.Cap.Step.threadLeave (P := P) _ _ hsp
-  rw [← e] at st
-  simp only [lvHeld]; rw [a1, a2]; exact st
+  simp only [lvHeld]; rw [a1, a2]; exact e
+
+/-- **A member thread leaving refines `Step.threadLeave`**: a leave of a
+    member that is neither the last nor the leader. -/
+theorem leave_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
+    (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32) (S : IpcShape h.ipc)
+    (ht : tid.val < h.ipc.th.val.length)
+    (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
+    (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
+    (hsp : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val ≠ tid.val)
+    (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
+    (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
+    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) := by
+  rcases leave_post kd base h h' group key tid S ht hn hpast hpair hstep with e | e
+  · exact Or.inl e
+  · right; rw [e]; exact Formal.Cap.Step.threadLeave _ _ hsp
+
+/-- **The leader leaving while members remain refines
+    `Step.threadLeaveLeader`**: the table stays live for the members, and
+    the thread state of the leader is reset as for any thread that ends. -/
+theorem leave_leader_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
+    (S : IpcShape h.ipc) (ht : tid.val < h.ipc.th.val.length)
+    (hn : h.tables.length ≤ capabilities.core.ipc.types.NO_TABLE.val)
+    (hpast : ∀ q, h.ipc.th.length ≤ q → base.ipc.th q = .running ∧ base.ipc.replyTo q = none)
+    (hlead : (absI kd base h.tables h.ipc h.clock).ipc.space tid.val = tid.val)
+    (hlive : (absI kd base h.tables h.ipc h.clock).maskOf tid.val ≠ none)
+    (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
+    (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
+    h' = h ∨ Formal.Cap.Step P (absI kd base h.tables h.ipc h.clock)
+      (absI kd (leaveBase base tid.val) h'.tables h'.ipc h'.clock) := by
+  rcases leave_post kd base h h' group key tid S ht hn hpast hpair hstep with e | e
+  · exact Or.inl e
+  · right; rw [e]; exact Formal.Cap.Step.threadLeaveLeader _ _ hlead hlive
 
 #print axioms leave_refines
+#print axioms leave_leader_refines
 
 end NonosExtraction.CapCoreView
