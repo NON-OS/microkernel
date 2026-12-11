@@ -1,0 +1,40 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! What the service needs from the program hosting it.
+
+use crate::engine::{Engine, Runner, Vault};
+use tide_abi::{ModelInfo, OpenModel};
+
+pub trait Host {
+    /// Opens the model `req` names by digest, checked against the signed
+    /// catalogue, under `handle`, and an engine for it.
+    fn open_model(&mut self, handle: u32, req: &OpenModel) -> Result<(ModelInfo, Engine), i32>;
+
+    /// The runner of the model is no longer needed.
+    fn close_model(&mut self, handle: u32);
+
+    /// The runners of a model and, when `draft` is not 0, of its draft.
+    fn runners(
+        &mut self,
+        model: u32,
+        draft: u32,
+    ) -> (Option<&mut dyn Runner>, Option<&mut dyn Runner>);
+
+    /// Whether two open models share a vocabulary, id for id.
+    fn same_vocab(&self, a: u32, b: u32) -> bool;
+
+    fn vault(&mut self) -> &mut dyn Vault;
+}

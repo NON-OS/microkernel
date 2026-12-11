@@ -42,6 +42,11 @@ impl Engine {
         self.receipts.push_back((request, r));
     }
 
+    /// The digest every receipt names the model of this engine by.
+    pub fn model_sha256(&self) -> [u8; 32] {
+        self.base.model_sha256
+    }
+
     pub fn receipt(&self, request: u64) -> Result<Receipt, i32> {
         self.receipts
             .iter()

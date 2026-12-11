@@ -90,6 +90,18 @@ impl Engine {
         Ok((tokens, r.id, r.state, position))
     }
 
+    /// The wave that made the session latest token.
+    pub fn last_wave(&mut self, session: u64) -> Result<u64, i32> {
+        Ok(self.session_mut(session)?.request.as_ref().map_or(0, |r| r.last_wave))
+    }
+
+    /// Whether the request of the session is running with nothing to hand out.
+    pub fn nothing_new(&mut self, session: u64) -> bool {
+        self.session_mut(session).is_ok_and(|s| {
+            s.request.as_ref().is_some_and(|r| r.running() && r.delivered == r.produced.len())
+        })
+    }
+
     /// Stops the running request of the session; its receipt says so.
     pub fn cancel(&mut self, session: u64) -> Result<(), i32> {
         let spec = self.session_mut(session)?.spec;

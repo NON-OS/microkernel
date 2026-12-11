@@ -30,6 +30,7 @@ pub mod model;
 pub mod pool;
 pub mod quant;
 pub mod sample;
+pub mod service;
 pub mod tide;
 
 pub use tide_abi::CpuClass;

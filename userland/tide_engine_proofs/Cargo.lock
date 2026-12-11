@@ -93,6 +93,7 @@ dependencies = [
 name = "tide_engine_proofs"
 version = "0.1.0"
 dependencies = [
+ "nonos_hash",
  "tide_abi",
  "tide_bench",
  "tide_engine",
