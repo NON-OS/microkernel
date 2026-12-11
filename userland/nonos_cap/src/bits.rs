@@ -91,3 +91,7 @@ pub const CAP_WORKBENCH: u64 = 35184372088832;
 pub const CAP_RAW_NET_INJECT: u64 = 70368744177664;
 /// Read every frame the lab card hears. Held by net.raw, in a lab build alone.
 pub const CAP_RAW_NET_CAPTURE: u64 = 140737488355328;
+/// Read the packages data drive (toolchain trees). Held by the vfs alone.
+pub const CAP_DRIVE_PACKAGES: u64 = 281474976710656;
+/// Read the models data drive. Held by engine.tide alone.
+pub const CAP_DRIVE_MODELS: u64 = 562949953421312;

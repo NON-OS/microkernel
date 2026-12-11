@@ -119,6 +119,16 @@ def check_wrappers(tmp):
                            {"nonos_libc": "libc"})
     found = {(u.via, tuple(sorted(u.tags))) for u in uses if u.tags}
     assert found == {("heap_init", ("MMAP",)), ("mk_debug", ("MDBG",))}, found
+    # A bare call to a function of the crate, defined in the file or
+    # imported from crate::, super:: or self::, is not the libc export of
+    # the same name (capsule_crypto in-process hmac_sha256 was read as
+    # libc syscall wrapper).
+    _write(tmp, {"userland/app/src/own.rs": (
+        "use super::alloc::heap_init;\nfn mk_debug() {}\n"
+        "fn run() { heap_init(); mk_debug(); }\n")})
+    own = user.crate_uses(tmp, "app", [tmp / "userland/app/src/own.rs"], w,
+                          {"nonos_libc": "libc"})
+    assert not [u for u in own if u.tags], [(u.via, u.tags) for u in own if u.tags]
     none = user.crate_uses(tmp, "app", [tmp / "userland/app/src/main.rs"], w, {})
     assert not [u for u in none if u.tags], "a crate without the libc reached into it"
     return w

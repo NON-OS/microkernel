@@ -267,6 +267,24 @@ def _imports(src, aliases):
     return found
 
 
+def _own_names(src):
+    """Names a file defines as functions or imports from its own crate
+    (`crate::`, `super::`, `self::`): a bare call to one of them is that
+    function, never a wrapper export of the same name."""
+    own = {name for name, _, _ in src.functions()}
+    for m in USE_STMT.finditer(src.code):
+        path = m.group(1) or m.group(3)
+        if path.split("::")[0] not in ("crate", "super", "self"):
+            continue
+        items = m.group(2).split(",") if m.group(2) is not None else [
+            m.group(4) + (f" as {m.group(5)}" if m.group(5) else "")]
+        for item in items:
+            local = item.split(" as ")[-1].split("::")[-1].strip("{} ")
+            if re.fullmatch(r"\w+", local):
+                own.add(local)
+    return own
+
+
 def crate_uses(root, label, files, wrappers, wrapper_aliases):
     """Every Use in a set of files. `wrapper_aliases` maps the names this
     crate calls a wrapper crate by to the key of that crate; a crate that does not
@@ -281,6 +299,7 @@ def crate_uses(root, label, files, wrappers, wrapper_aliases):
         src = Source.read(path)
         rel = path.relative_to(root)
         imported = _imports(src, wrapper_aliases) if keys else {}
+        own = _own_names(src) if keys else set()
         for segs, name, off in (src.calls() if keys else ()):
             target = None
             if segs and segs[0] in wrapper_aliases:
@@ -290,7 +309,7 @@ def crate_uses(root, label, files, wrappers, wrapper_aliases):
                 target = name
             elif not segs and name in imported:
                 target = imported[name]
-            elif not segs and name in exported:
+            elif not segs and name in exported and name not in own:
                 target = name
             if target is None or target not in wrappers.fns:
                 continue
