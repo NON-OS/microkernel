@@ -72,10 +72,10 @@ Decode, GB/s of weights read, and the share of 49.6 GB/s:
 
 | Class | Q8_0 | Q4_K | Q6_K |
 |---|---|---|---|
-| avx2 | 40.7 (82%) | 32.5 (66%) | 31.9 (64%) |
-| avx512 | 43.3 (87%) | 36.9 (74%) | 39.4 (79%) |
-| vnni | 42.0 (85%) | 36.0 (73%) | 39.6 (80%) |
-| amx | 45.7 (92%) | 36.1 (73%) | 38.9 (78%) |
+| avx2 | 40.7 (82%) | 36.1 (73%) | 38.1 (77%) |
+| avx512 | 43.3 (87%) | 39.9 (80%) | 44.3 (89%) |
+| vnni | 42.0 (85%) | 39.0 (79%) | 44.5 (90%) |
+| amx | 45.7 (92%) | 41.4 (83%) | 43.7 (88%) |
 
 The three largest gaps, and what closes each:
 
@@ -99,6 +99,8 @@ The three largest gaps, and what closes each:
   two multiplies are the limit of the ISA, and a pack kept between calls,
   at the cost of its memory, removes the repack.
 
-The Q8_0 decode row kernels prefetch each group of eight blocks twelve
-groups ahead, as the K-quant ones do; without it they read at 43% to 50%.
+The decode row kernels prefetch ahead of the row they read: the K-quant
+ones 24 blocks ahead, from 12, which took Q4_K from 66% to 74% to the
+figures above; the Q8_0 ones 24 groups of eight blocks, without which
+they read at 43% to 50%.
 

@@ -98,9 +98,10 @@ pub fn widen(h: &[u16], out: &mut [f32]) {
 
 /// How many blocks ahead `ahead` asks for. A decoding step reads every
 /// weight once, and one thread does not keep enough loads in flight to
-/// read at the rate of the memory on its own; twelve blocks, measured, cover
-/// the latency of the memory of this host, rows running on into the next.
-const AHEAD: usize = 12;
+/// read at the memory rate on its own. Twenty-four blocks, measured
+/// against twelve and thirty-six, cover the latency of this host memory,
+/// rows running on into the next.
+const AHEAD: usize = 24;
 
 /// Asks for every cache line of the block `AHEAD` past the one at `w`, a
 /// byte every 64 through it: the last line asked for reaches at least 63
