@@ -4743,6 +4743,17 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreMask.liveB_of_acts",
+  "file": "NonosExtraction/CapCoreSetMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreMask.mask_delete",
   "file": "NonosExtraction/CapCoreMaskRefinement.lean",
   "area": "Cap",
@@ -4779,6 +4790,22 @@
    "Quot.sound"
   ],
   "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreMask.set_mask_refines",
+  "file": "NonosExtraction/CapCoreSetMaskRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
   "bv_decide": []
  },
  {

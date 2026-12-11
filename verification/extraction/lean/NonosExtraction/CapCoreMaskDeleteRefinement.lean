@@ -95,11 +95,15 @@ theorem shut_out_spec (mask : Std.U64) (cls : Std.U8) :
       simp [this, Nat.one_and_eq_mod_two]; omega
 
 /-- `narrow` has reached tables `t` and clock `clock`: a chain of steps from
-    `s0` ends in a state `s` whose tables, with `pid` mask set to `m`, are
-    those of the core, and in which a running thread still acts on `pid`. -/
+    `s0` ends in a state `s` whose tables, with the mask of `pid` set to `m`,
+    are those of the core, in which a running thread still acts on `pid`, which differs
+    from `s0` only in tables, clock and IPC, which is `s0` when `g`, the count
+    of Deletes, is 0, and whose waiters are those of `s0` with every waiter on
+    a slot now empty woken. -/
 def MReached (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s0 : St) (t : Tables)
-    (clock : Std.U64) (pid : Nat) (m : Formal.Caps) : Prop :=
-  ∃ s, Steps P s0 s ∧ CapCoreView.abs kd s t clock = maskSetPost s pid m ∧ Acts s pid
+    (clock : Std.U64) (pid : Nat) (m : Formal.Caps) (g : Nat) : Prop :=
+  ∃ s, Steps P s0 s ∧ CapCoreView.abs kd s t clock = maskSetPost s pid m ∧ Acts s pid ∧
+    SameBut s0 s ∧ (g = 0 → s = s0) ∧ (0 < g → s.ipc = cancelGone s s0.ipc)
 
 theorem admit_rest {t2 : Tables} {pid : Std.U32} {t : capabilities.core.types.Table} {sl : Std.Usize}
     {m : Std.U64} (hT : t2.val[pid.val]? = some t) (hge : t.slots.val.length ≤ sl.val)

@@ -198,7 +198,10 @@ tables and clock it leaves being that step post state. The kernel writes the
 mask before the Deletes and the specification after them; the two orders
 agree because a Delete reads no mask (`deletePost_maskSetPost`). Named
 premises: the mask stays within the ceiling, and the clock has room for one
-tick per slot. Open: `set_mask` around it (the owner check, `cancel_gone`).
+tick per slot. `set_mask_refines` (`CapCoreSetMaskRefinement.lean`) carries
+it to the whole extracted `set_mask`: not owned, nothing changes; owned, the
+chain and `maskSet` end in `absI` of the state after, the one `cancel_gone`
+waking the waiters the spec Deletes wake (`cancel_gone_abs`).
 
 ## Spec (formal/Formal/Cap)
 
