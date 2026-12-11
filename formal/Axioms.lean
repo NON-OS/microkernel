@@ -233,3 +233,7 @@ import Formal
 #print axioms Formal.Nox.Deploy.every_call_is_admitted
 #print axioms Formal.Nox.Deploy.every_call_starts_in_public
 #print axioms Formal.Nox.Deploy.every_admission_is_exercised
+#print axioms Formal.Nox.Token.move_sum
+#print axioms Formal.Nox.Token.transfer_keeps_sum
+#print axioms Formal.Nox.Token.reachable_backed
+#print axioms Formal.Nox.Token.locked_never_falls

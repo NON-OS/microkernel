@@ -6,7 +6,9 @@
 
 Run by the deployer only; this repository never deploys or sends a
 transaction. From a configuration (the token, the treasury and team
-addresses, the enrolment roots, the genesis release images, the amounts),
+addresses, the enrolment roots, the genesis release images, the amounts,
+the old NOX token and NOX v2 name, symbol, decimals and supply, which
+must be that of the old token),
 the deployer address and its next nonce, it:
 
 - compiles every contract with the pinned vyper and checks the pinned code
@@ -15,7 +17,7 @@ the deployer address and its next nonce, it:
   hash and PCR digest), so anyone can recompute it;
 - predicts every address from the nonces of the deployer and builds each
   the arguments of the constructor, the pairings included;
-- sends the seven transactions in a local EVM from the same deployer and
+- sends the nine transactions in a local EVM from the same deployer and
   nonces, the pairing check of every constructor included, and runs the
   self-check on the result.
 
@@ -40,8 +42,8 @@ from eth_utils import keccak, to_checksum_address
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "src")
 IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
-ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck", "NoxMachineBond",
-         "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
+ORDER = ["NoxToken", "NoxMigrator", "NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
+         "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
 
 
 def compiled(name, fmt):
@@ -80,17 +82,23 @@ def plan(cfg):
     at = {name: address_at(me, n + i) for i, name in enumerate(ORDER)}
     genesis = [release_id(g["pcr_select_hash"], g["pcr_digest"]) for g in cfg["genesis_images"]]
     roots = [bytes.fromhex(r) for r in cfg["enrol_roots"]]
+    v2 = cfg["v2"]
+    token = at["NoxToken"]
     args = {
+        "NoxToken": (["string", "string", "uint8", "uint256", "address"],
+                     [v2["name"], v2["symbol"], int(v2["decimals"]), int(v2["supply"]),
+                      at["NoxMigrator"]]),
+        "NoxMigrator": (["address", "address"], [cfg["old_token"], token]),
         "NoxV4Openings": ([], []),
         "NoxV4Verifier": (["address"], [at["NoxV4Openings"]]),
         "NoxQuoteCheck": ([], []),
         "NoxMachineBond": (["address"] * 6 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3,
-                           [cfg["token"], cfg["treasury"], at["NoxWorkSettlement"], at["NoxJury"],
+                           [token, cfg["treasury"], at["NoxWorkSettlement"], at["NoxJury"],
                             at["NoxReleaseRegistry"], at["NoxQuoteCheck"], [], roots, genesis,
                             int(cfg["min_bond"]), int(cfg["bond_cap_start"]),
                             int(cfg["bond_cap_ceiling"])]),
         "NoxWorkSettlement": (["address"] * 4 + ["uint256"] * 3,
-                              [cfg["token"], at["NoxMachineBond"], at["NoxJury"], cfg["team"],
+                              [token, at["NoxMachineBond"], at["NoxJury"], cfg["team"],
                                int(cfg["cap_start"]), int(cfg["cap_ceiling"]), int(cfg["jury_fee"])]),
         "NoxJury": (["address", "address", "address[]"],
                     [at["NoxMachineBond"], at["NoxWorkSettlement"], [at["NoxReleaseRegistry"]]]),
@@ -139,6 +147,7 @@ def self_check(p):
     v, b = _at("NoxV4Verifier", a["NoxV4Verifier"]), _at("NoxMachineBond", a["NoxMachineBond"])
     s, j = _at("NoxWorkSettlement", a["NoxWorkSettlement"]), _at("NoxJury", a["NoxJury"])
     r = _at("NoxReleaseRegistry", a["NoxReleaseRegistry"])
+    t, m = _at("NoxToken", a["NoxToken"]), _at("NoxMigrator", a["NoxMigrator"])
     eq = lambda x, y: str(x).lower() == str(y).lower()
     checks = [
         ("verifier openings", eq(v.openings(), a["NoxV4Openings"])),
@@ -147,7 +156,13 @@ def self_check(p):
         ("bond jury", eq(b.jury(), a["NoxJury"])),
         ("bond registry", eq(b.registry(), a["NoxReleaseRegistry"])),
         ("bond quote check", eq(b.quoteCheck(), a["NoxQuoteCheck"])),
-        ("bond token", eq(b.nox(), c["token"])),
+        ("v2 supply", t.totalSupply() == int(c["v2"]["supply"])),
+        ("v2 decimals", t.decimals() == int(c["v2"]["decimals"])),
+        ("v2 supply held or released by the migrator",
+         t.balanceOf(a["NoxMigrator"]) + m.released() == int(c["v2"]["supply"])),
+        ("migrator old token", eq(m.old(), c["old_token"])),
+        ("migrator new token", eq(m.new(), a["NoxToken"])),
+        ("bond token", eq(b.nox(), a["NoxToken"])),
         ("bond treasury", eq(b.treasury(), c["treasury"])),
         ("bond minimum", b.minBond() == int(c["min_bond"])),
         ("bond genesis", ["0x" + bytes(b.genesisReleases(i)).hex()
@@ -155,7 +170,7 @@ def self_check(p):
         ("registry is the bond's client", b.isClient(a["NoxReleaseRegistry"])),
         ("settlement bond", eq(s.bond(), a["NoxMachineBond"])),
         ("settlement jury", eq(s.jury(), a["NoxJury"])),
-        ("settlement token", eq(s.nox(), c["token"])),
+        ("settlement token", eq(s.nox(), a["NoxToken"])),
         ("settlement team", eq(s.team(), c["team"])),
         ("settlement jury fee", s.juryFee() == int(c["jury_fee"])),
         ("jury bond", eq(j.bond(), a["NoxMachineBond"])),
