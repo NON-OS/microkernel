@@ -26,13 +26,12 @@ install ran in the run heap. This check fails when:
     set_argv stops refusing an argv that does not fit;
   the heap.rs of - capsule_linux reads its args into anything but
     nonos_libc::ARGV_BYTES_MAX.
---self-test proves each rule bites on a decoy.
+--self-test proves each rule bites on a decoy. A decoy is laid over the file
+in memory; nothing is copied, so the check needs no scratch space.
 """
 
 import re
-import shutil
 import sys
-import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -50,22 +49,29 @@ def value(text, name):
     return found[0] if len(found) == 1 else None
 
 
-def faults(root: Path) -> list:
+def faults(over=None) -> list:
+    """What breaks a rule, reading the tree at ROOT with `over` (a map of
+    repository paths to text) laid over it."""
+    over = over or {}
+
+    def text(rel):
+        return over[rel] if rel in over else (ROOT / rel).read_text(errors="replace")
+
     out = []
-    kernel = value((root / KERNEL).read_text(), "ARGV_BYTES_MAX")
-    libc = value((root / LIBC).read_text(), "ARGV_BYTES_MAX")
-    tool = value((root / TOOL).read_text(), "MAX_ARGV")
+    kernel = value(text(KERNEL), "ARGV_BYTES_MAX")
+    libc = value(text(LIBC), "ARGV_BYTES_MAX")
+    tool = value(text(TOOL), "MAX_ARGV")
     if kernel is None or kernel != libc:
         out.append(f"ARGV_BYTES_MAX: the kernel says {kernel}, nonos_libc {libc}")
     if tool is None or kernel is None or tool > kernel:
         out.append(f"MkToolRun's MAX_ARGV {tool} passes ARGV_BYTES_MAX {kernel}")
-    for path in sorted((root / "src").rglob("*.rs")):
-        rel = path.relative_to(root).as_posix()
-        if rel != SETTER and WRITE.search(path.read_text(errors="replace")):
+    for path in sorted((ROOT / "src").rglob("*.rs")):
+        rel = path.relative_to(ROOT).as_posix()
+        if rel != SETTER and WRITE.search(text(rel)):
             out.append(f"{rel} writes a process's argv; use crate::process::set_argv")
-    if "    if !fits(&words) {\n" not in (root / SETTER).read_text():
+    if "    if !fits(&words) {\n" not in text(SETTER):
         out.append(f"{SETTER}: set_argv no longer refuses an argv that does not fit")
-    if "[0u8; nonos_libc::ARGV_BYTES_MAX]" not in (root / HEAP).read_text():
+    if "[0u8; nonos_libc::ARGV_BYTES_MAX]" not in text(HEAP):
         out.append(f"{HEAP} reads its args into a buffer not ARGV_BYTES_MAX long")
     return out
 
@@ -82,20 +88,11 @@ DECOYS = [
 
 
 def self_test() -> int:
-    with tempfile.TemporaryDirectory() as d:
-        tree = Path(d)
-        shutil.copytree(ROOT / "src", tree / "src")
-        for rel in (LIBC, HEAP):
-            (tree / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(ROOT / rel, tree / rel)
-        assert faults(tree) == [], f"self-test: the tree as it is fails: {faults(tree)}"
-        for rel, old, new in DECOYS:
-            path = tree / rel
-            text = path.read_text()
-            assert text.count(old) == 1, f"self-test: decoy {old!r} applies {text.count(old)} times"
-            path.write_text(text.replace(old, new))
-            assert faults(tree), f"self-test: decoy in {rel} passed"
-            path.write_text(text)
+    assert faults() == [], f"self-test: the tree as it is fails: {faults()}"
+    for rel, old, new in DECOYS:
+        text = (ROOT / rel).read_text(errors="replace")
+        assert text.count(old) == 1, f"self-test: decoy {old!r} applies {text.count(old)} times"
+        assert faults({rel: text.replace(old, new)}), f"self-test: decoy in {rel} passed"
     print(f"argv-bound: self-test bites on each of {len(DECOYS)} decoys")
     return 0
 
@@ -103,7 +100,7 @@ def self_test() -> int:
 def main(argv) -> int:
     if "--self-test" in argv:
         return self_test()
-    found = faults(ROOT)
+    found = faults()
     for f in found:
         print(f"argv-bound: {f}", file=sys.stderr)
     print(f"argv-bound: {'FAIL' if found else 'ok'}, every argv is held to one bound")
