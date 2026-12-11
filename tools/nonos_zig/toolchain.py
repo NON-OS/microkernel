@@ -61,3 +61,12 @@ def toolchain(out, cache):
     os.makedirs(cache, exist_ok=True)
     tarball = fetch(cache, pins.TARBALL, pins.URL, pins.SHA256)
     return unpack(tarball, out)
+
+
+def source(out, cache):
+    """The library of the pinned source release, with its tests, fetched and
+    unpacked as needed."""
+    os.makedirs(cache, exist_ok=True)
+    tarball = fetch(cache, pins.SRC_TARBALL, pins.SRC_URL, pins.SRC_SHA256)
+    std = unpack(tarball, out, pins.SRC_NAME, "lib/std/std.zig")
+    return os.path.dirname(os.path.dirname(std))

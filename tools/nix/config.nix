@@ -345,6 +345,10 @@ let
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-zig-test" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-zig-test is for development images only (dev = true)";
 
+    # The Zig std suite is a development tool, signed by a development seal alone.
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-zig-std" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-zig-std is for development images only (dev = true)";
+
     # The Lua test suite is a development tool, signed by a development seal alone.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-lua-test" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-lua-test is for development images only (dev = true)";

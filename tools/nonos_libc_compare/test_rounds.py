@@ -24,12 +24,13 @@ from nonos_libc_compare.suites import SUITES
 LIBC = SUITES["libc-test"]
 PY = SUITES["regrtest"]
 CXX = SUITES["libcxx-test"]
+ZIG = SUITES["zig-std"]
 LUA = SUITES["lua"]
 
 
 class Rounds(unittest.TestCase):
     def test_each_whole_run_is_its_committed_steps(self):
-        for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (LUA, 4), (PY, 60)):
+        for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (ZIG, 8), (LUA, 4), (PY, 60)):
             lines = rounds.lines_of(suite)
             setup, one = rounds.split(lines, suite.resume)
             self.assertEqual(lines.count(suite.resume), rounds_in_file)
@@ -51,6 +52,11 @@ class Rounds(unittest.TestCase):
         out = rounds.steps(CXX, 700, 2)
         commands = [l for l in out if l.startswith("type:libcxx-test")]
         self.assertEqual(commands, ["type:libcxx-test 700", CXX.resume])
+
+    def test_a_later_boot_starts_zig_std_at_its_test(self):
+        out = rounds.steps(ZIG, 2048, 2)
+        commands = [l for l in out if l.startswith("type:zig-std")]
+        self.assertEqual(commands, ["type:zig-std 2048", ZIG.resume])
 
     def test_a_later_boot_starts_lua_test_at_its_case(self):
         out = rounds.steps(LUA, 17, 2)

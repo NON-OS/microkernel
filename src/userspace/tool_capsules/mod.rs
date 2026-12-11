@@ -14,6 +14,7 @@
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-zig-test"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-zig-std"),
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-lua-test")
 ))]
 #[macro_use]

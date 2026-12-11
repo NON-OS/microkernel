@@ -17,9 +17,10 @@
 whole run in one boot, the line that resumes the runner inside a boot,
 the name its screenshots carry, and the lines that start it at a given
 test on a new disk. libc-test and libcxx-test take the index as their
-argument (userland/nonos_musl/test/runner.c, the runner of both), and lua
-as well, whose program is lua-test (userland/nonos_lua/suite/runner.c).
-CPython regrtest keeps its place in
+argument (userland/nonos_musl/test/runner.c, the runner of both), as do
+zig-std (userland/nonos_zig/std/runner.zig) and lua, whose program is
+lua-test (userland/nonos_lua/suite/runner.c). CPython regrtest keeps its
+place in
 /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
@@ -48,6 +49,12 @@ SUITES = {
         "type:libcxx-test resume",
         "run",
         lambda n: [f"type:libcxx-test {n}"],
+    ),
+    "zig-std": Suite(
+        ROOT / "userland/nonos_zig/std/zig-std.steps",
+        "type:zig-std resume",
+        "run",
+        lambda n: [f"type:zig-std {n}"],
     ),
     "lua": Suite(
         ROOT / "userland/nonos_lua/test/lua-test.steps",

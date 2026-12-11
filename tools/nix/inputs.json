@@ -8834,6 +8834,7 @@
    "userland/capsule_wasm/Capsule.mk",
    "userland/capsule_wasm_spec/Capsule.mk",
    "userland/capsule_wm/Capsule.mk",
+   "userland/capsule_zig_std/Capsule.mk",
    "userland/capsule_zig_test/Capsule.mk",
    "userland/compositor/Capsule.mk",
    "userland/compositor/src/setup/gop_backing.rs",
