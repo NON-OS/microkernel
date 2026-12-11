@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/bound_rule.rs.
+[package]
+name = "nonos_m_kernel_core_process_spawn_capsule_spawn_from_vfs_load_bound_rule"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

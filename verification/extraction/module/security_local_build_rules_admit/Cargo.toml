@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/security/local_build/rules_admit.rs.
+[package]
+name = "nonos_m_security_local_build_rules_admit"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+

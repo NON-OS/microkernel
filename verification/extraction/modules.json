@@ -392,6 +392,7 @@
   "src/security/hardening/spectre_mitigations/types.rs",
   "src/security/image_ceiling/rule.rs",
   "src/security/keyring_capsule/error.rs",
+  "src/security/local_build/rules_admit.rs",
   "src/security/market_capsule/client/linux_policy_wire.rs",
   "src/security/market_capsule/client/status_map.rs",
   "src/security/market_capsule/error.rs",
