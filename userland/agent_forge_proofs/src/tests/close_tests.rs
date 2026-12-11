@@ -29,7 +29,7 @@ use crate::project::{config, run, script, APPROVE, BAD, GOOD};
 use crate::script::Script;
 
 /// Fails the sealed test; its report names three checks passed, one failed.
-const NEAR: &str = "FILE: src/add.sh\n```\nfor c in a b c; do echo \"ok - $c\" >&2; done\n\
+pub const NEAR: &str = "FILE: src/add.sh\n```\nfor c in a b c; do echo \"ok - $c\" >&2; done\n\
                     echo 'FAIL - one' >&2\necho $(($1 - $2))\n```\n";
 /// Fails it and names three failed checks; the edit would not mend it.
 const FAR: &str = "FILE: src/add.sh\n```\nfor c in a b c; do echo \"FAIL - $c\" >&2; done\n\

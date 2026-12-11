@@ -34,6 +34,11 @@ checks pass, so do not write the file again. Answer with an EDIT of each file sh
 \"It wrote\": change only the lines the failed check needs, each SEARCH copied exactly from the \
 file as shown. The edit is applied to the file as it is shown.";
 
+/// What a second attempt in a row that changed nothing is told. It asks
+/// for the whole file, so the coder is then not asked for an edit as well.
+pub const AGAIN: &str = "\nTwice now an answer changed nothing. Write each file the failure \
+                         is in again with FILE:, in full, changed where the failure shows.";
+
 /// Whether the report in `failure` names at least three checks that
 /// passed and one or two that failed: `ok ...` and `FAIL - ...` lines (a
 /// shell suite), `not ok ...` lines (TAP), or the counts a pytest run

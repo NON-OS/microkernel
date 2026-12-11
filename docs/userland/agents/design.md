@@ -139,7 +139,11 @@ After an attempt that came close, the edit is what is asked for. Close
 is a report that names at least three checks passed and one or two
 failed (`agents/close.rs`, `close`): a small model that writes such a
 file again whole tends to lose a part that was right while it mends the
-part that was wrong (`close_tests.rs`).
+part that was wrong (`close_tests.rs`). The one exception is a coder
+told to write the files whole after two answers in a row that changed
+nothing: it is asked for the files and not for an edit as well
+(`agents/coder.rs`; `stuck_tests.rs`). A coder of the tier-2 run on the
+8 GB class, asked both ways at once, sent an edit of a sealed test.
 
 ## The tester speaks once
 
