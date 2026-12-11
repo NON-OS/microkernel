@@ -14,21 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The `secure_boot` module: trusted keys, enforcement policy, boot
-//! measurements, the attestation report, and their state and types.
+//! The `secure_boot` module: the boot measurement, trusted key, policy,
+//! attestation report and error types.
 
-pub mod api;
-pub mod keys;
-pub mod policy;
-pub mod state;
 pub mod types;
-pub mod verify;
 
-pub use api::{generate_attestation_report, get_boot_measurements, get_stats, init};
-pub use keys::{add_trusted_key, list_trusted_keys, revoke_key};
-pub use policy::{get_policy, is_enforcing, set_policy};
 pub use types::{
     AttestationReport, BootMeasurements, SecureBootError, SecureBootPolicy, SecureBootResult,
     SecureBootStats, TrustedBootKeys, TrustedKey,
 };
-pub use verify::{is_boot_chain_verified, record_boot_measurements};
