@@ -16,13 +16,13 @@
 
 //! The interrupt grant polled and acknowledged between requests.
 
-use nonos_libc::{mk_irq_ack, mk_irq_poll, IrqPollOut};
+use nonos_libc::{mk_irq_ack, slice::into::irq_poll_into, IrqPollOut};
 
 use crate::setup::Driver;
 
 pub(super) fn poll_irq(driver: &Driver, last: &mut u64) {
     let mut irq = IrqPollOut { seq: 0, overflow: 0 };
-    if mk_irq_poll(driver.device.handles.irq_grant_id(), &mut irq as *mut _) >= 0
+    if irq_poll_into(driver.device.handles.irq_grant_id(), &mut irq) >= 0
         && irq.seq != *last
     {
         *last = irq.seq;

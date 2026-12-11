@@ -18,7 +18,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use super::dispatch::dispatch;
 use super::poll_irq::poll_irq;
@@ -42,7 +42,7 @@ pub fn run(driver: &mut Driver) -> ! {
         poll_irq(driver, &mut last_irq_seq);
         let mut sender_pid = 0u32;
         let n = take(driver.io.as_mut(), |timeout| {
-            mk_ipc_recv_from(0, rx.as_mut_ptr(), rx_len, timeout, &mut sender_pid)
+            ipc_recv_from(0, &mut rx[..rx_len], timeout, &mut sender_pid, None)
         });
         if !nonos_libc::recv_ready(n) {
             continue;

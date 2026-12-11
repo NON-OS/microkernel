@@ -21,7 +21,7 @@
 //! interrupt, as the waits of the xHCI driver do, or, with no vector bound, one
 //! yield. A command that completes within the round never parks.
 
-use nonos_libc::{mk_irq_wait, mk_yield};
+use nonos_libc::{slice::into::irq_wait_into, mk_yield};
 
 use crate::clock::{self, Budget};
 
@@ -47,7 +47,7 @@ impl Park {
     /// wakes only end the park early. A grant the kernel refuses is dropped,
     /// and the queue yields from then on.
     fn step(&mut self) {
-        if self.grant != 0 && mk_irq_wait(self.grant, self.seq, PARK_MS, &mut self.seq) >= 0 {
+        if self.grant != 0 && irq_wait_into(self.grant, self.seq, PARK_MS, &mut self.seq) >= 0 {
             return;
         }
         self.grant = 0;

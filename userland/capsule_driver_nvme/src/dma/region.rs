@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut};
 
 use crate::error::{NvmeError, NvmeResult};
 
@@ -37,7 +37,7 @@ pub struct DmaRegion {
 impl DmaRegion {
     pub fn map(device_id: u64, claim_epoch: u64, length: u64) -> NvmeResult<Self> {
         let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-        let r = mk_dma_map(device_id, claim_epoch, length, 0, &mut out);
+        let r = dma_map_into(device_id, claim_epoch, length, 0, &mut out);
         if r < 0 {
             return Err(NvmeError::BrokerCallFailed);
         }

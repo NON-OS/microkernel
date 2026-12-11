@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_irq_bind, IrqBindOut, MK_IRQ_BIND_MSIX};
+use nonos_libc::{slice::into::irq_bind_into, IrqBindOut, MK_IRQ_BIND_MSIX};
 
 use crate::discover::Found;
 
 pub fn bind(dev: Found, claim_epoch: u64) -> IrqBindOut {
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-    let r = mk_irq_bind(dev.device_id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out);
+    let r = irq_bind_into(dev.device_id, claim_epoch, 0, MK_IRQ_BIND_MSIX, 1, &mut out);
     if r < 0 {
         // MSI-X binding is best effort. Every wait polls its completion ring;
         // the I/O waits park on the interrupt between rounds of polling, and

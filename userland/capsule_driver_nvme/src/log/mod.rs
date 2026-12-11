@@ -23,11 +23,11 @@
 
 pub mod line;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub use line::Line;
 
 pub fn emit(line: &mut Line) {
     let bytes = line.finish();
-    let _ = mk_debug(bytes.as_ptr(), bytes.len());
+    let _ = debug_line(&bytes);
 }

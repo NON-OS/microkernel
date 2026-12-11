@@ -16,7 +16,7 @@
 
 //! The walk of the device list for NVMe controllers, in try order.
 
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 use super::found::{Candidates, Found, MAX_CONTROLLERS};
 use super::pci_match::{has_register_bar, is_nvme};
@@ -33,7 +33,7 @@ const MAX_DEVICES: usize = 128;
 /// is none to serve.
 pub fn find_nvme() -> Option<Candidates> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(CLASS_BLOCK, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(CLASS_BLOCK, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }
