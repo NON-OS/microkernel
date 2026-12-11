@@ -20,6 +20,7 @@ pub enum Meta {
     Str(&'static str),
     U32(u32),
     F32(f32),
+    Bool(bool),
 }
 
 pub struct Tensor {
@@ -56,6 +57,10 @@ pub fn gguf(meta: &[(&str, Meta)], tensors: &[Tensor]) -> Vec<u8> {
             Meta::F32(x) => {
                 out.extend_from_slice(&6u32.to_le_bytes());
                 out.extend_from_slice(&x.to_le_bytes());
+            }
+            Meta::Bool(x) => {
+                out.extend_from_slice(&7u32.to_le_bytes());
+                out.push(u8::from(*x));
             }
         }
     }

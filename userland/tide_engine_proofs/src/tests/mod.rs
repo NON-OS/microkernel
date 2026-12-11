@@ -31,6 +31,7 @@ mod classes_offered;
 mod config;
 mod copy;
 mod deepseek;
+mod deepseek3;
 mod direct;
 mod draft_context;
 mod engine;

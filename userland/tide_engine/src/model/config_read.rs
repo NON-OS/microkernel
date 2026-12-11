@@ -79,25 +79,11 @@ impl Config {
                 Arch::Llama | Arch::DeepSeek2 => RopeStyle::Normal,
                 _ => RopeStyle::Neox,
             },
-            experts: match arch {
-                Arch::Qwen3Moe | Arch::DeepSeek2 => Some(Experts {
-                    count: u(b"expert_count")?,
-                    used: u(b"expert_used_count")?,
-                    n_ff: u(b"expert_feed_forward_length")?,
-                    shared: ou(b"expert_shared_count")?.unwrap_or(0),
-                    norm: optional(g, b"expert_weights_norm", Gguf::bool)?
-                        .unwrap_or(arch == Arch::Qwen3Moe),
-                    scale: of(b"expert_weights_scale")?.unwrap_or(1.0),
-                }),
-                _ => None,
-            },
+            experts: Experts::read(g, arch)?,
             kv_rank: ou(b"attention.kv_lora_rank")?.unwrap_or(0),
             dense_lead: ou(b"leading_dense_block_count")?.unwrap_or(0),
         };
         if arch == Arch::DeepSeek2 && (cfg.kv_rank == 0 || cfg.n_rot >= cfg.head_dim) {
-            return Err(GgufError::Malformed);
-        }
-        if cfg.experts.is_some_and(|x| x.used == 0 || x.used > x.count) {
             return Err(GgufError::Malformed);
         }
         let even_heads = cfg.n_head_kv != 0 && cfg.n_head.is_multiple_of(cfg.n_head_kv);
