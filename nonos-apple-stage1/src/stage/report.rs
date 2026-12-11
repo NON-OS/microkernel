@@ -29,6 +29,21 @@ use crate::fbcon::Console;
 static mut STAGE1_STATUS: u64 = 0;
 /// Where the console draws, so what it drew with caching on can be cleaned.
 static mut FB_BASE: u64 = 0;
+/// The framebuffer as the console found it: base, width, height, stride
+/// in bytes, depth; read by the exception report (fault.rs).
+static mut VIDEO: [u64; 5] = [0; 5];
+
+pub(super) fn status_now() -> u64 {
+    // SAFETY: a read of a value only the booting core writes.
+    unsafe { read_volatile(addr_of!(STAGE1_STATUS)) }
+}
+
+/// The framebuffer the console drew on, once there is one.
+pub(super) fn video() -> Option<(u64, u64, u64, u64, u64)> {
+    // SAFETY: a read of what `console` wrote, on the booting core.
+    let [b, w, h, s, d] = unsafe { read_volatile(addr_of!(VIDEO)) };
+    (b != 0).then_some((b, w, h, s, d))
+}
 
 pub(super) fn status(v: u64) {
     // SAFETY: only the booting core writes it, and nothing else runs yet.
@@ -50,8 +65,11 @@ pub(super) fn console(args: &BootArgs) -> Option<Console<'static>> {
     // memory the stage may write, `stride * height` bytes long.
     let fb = unsafe { core::slice::from_raw_parts_mut(v.base as *mut u32, len) };
     let c = Console::new(fb, width, height, stride, v.depth)?;
-    // SAFETY: only the booting core writes it.
-    unsafe { write_volatile(addr_of_mut!(FB_BASE), v.base) };
+    // SAFETY: only the booting core writes these.
+    unsafe {
+        write_volatile(addr_of_mut!(FB_BASE), v.base);
+        write_volatile(addr_of_mut!(VIDEO), [v.base, v.width, v.height, v.stride, v.depth]);
+    }
     Some(c)
 }
 

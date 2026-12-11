@@ -64,6 +64,9 @@ pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     cpu::invalidate(base, b.kept_end);
     cpu::invalidate(args_at, args_at + boot_args::HEADER_LEN as u64);
     cpu::invalidate(b.args.devtree, b.args.devtree + b.args.devtree_size);
+    if let Some(c) = &mut b.con {
+        c.write(b"caching on\n");
+    }
     // SAFETY: the tables map RAM, which holds the stage, its stack, the
     // kernel it carries, the boot arguments and the tree, one to one, and
     // every one of those ranges was just invalidated.
