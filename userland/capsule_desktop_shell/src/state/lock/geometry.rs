@@ -15,9 +15,41 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Where the lock screen puts its clock, date, field and note on one
-//! output, in drawing pixels. `u` is drawing pixels per logical pixel.
+//! output, in drawing pixels: `u` drawing pixels per logical pixel, and
+//! what the chosen Text size adds to each line (`Grow`). With nothing
+//! added the layout is the one the usual size has always had; a taller
+//! line moves what is above the field up and makes the field taller by
+//! exactly its growth. The field shows a dot of a fixed size for each
+//! character typed, whatever the text size, so what it holds never changes.
+
+#[path = "geometry_prompt.rs"]
+mod prompt;
+pub use prompt::prompt;
 
 pub type Rect4 = (u32, u32, u32, u32);
+
+/// Drawing pixels the chosen Text size adds to a line of the clock, of the
+/// date (and a prompt title, the same size) and of body text.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Grow {
+    pub time: u32,
+    pub date: u32,
+    pub ui: u32,
+}
+
+/// Drawing pixels per logical pixel, and the lines' growth.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Unit {
+    pub u: u32,
+    pub grow: Grow,
+}
+
+/// `u` with no growth: the usual text size.
+impl From<u32> for Unit {
+    fn from(u: u32) -> Unit {
+        Unit { u, grow: Grow::default() }
+    }
+}
 
 const FIELD_W: u32 = 420;
 const FIELD_H: u32 = 44;
@@ -34,16 +66,17 @@ pub struct Places {
     pub note_y: u32,
 }
 
-pub fn places(out: Rect4, u: u32) -> Places {
+pub fn places(out: Rect4, at: impl Into<Unit>) -> Places {
     let (ox, oy, ow, oh) = out;
+    let Unit { u, grow: g } = at.into();
     let u = u.max(1);
     let w = (FIELD_W * u).min(ow.saturating_sub(2 * SIDE * u)).max(u.min(ow));
-    let h = (FIELD_H * u).min(oh);
+    let h = (FIELD_H * u + g.ui).min(oh);
     let x = ox + (ow - w) / 2;
     let y = oy + oh.saturating_sub(h) / 2;
     Places {
-        time_y: y.saturating_sub(TIME_ABOVE * u).max(oy),
-        date_y: y.saturating_sub(DATE_ABOVE * u).max(oy),
+        time_y: y.saturating_sub(TIME_ABOVE * u + g.date + g.time).max(oy),
+        date_y: y.saturating_sub(DATE_ABOVE * u + g.date).max(oy),
         field: (x, y, w, h),
         note_y: (y + h + NOTE_BELOW * u).min(oy + oh),
     }
@@ -52,8 +85,8 @@ pub fn places(out: Rect4, u: u32) -> Places {
 /// The rows a tick of the locked clock changes on output `out`: from the
 /// time top through the date and the field to `note_h` pixels below the
 /// note top (its count down), clipped to the output.
-pub fn tick_band(out: Rect4, u: u32, note_h: u32) -> Rect4 {
-    let p = places(out, u);
+pub fn tick_band(out: Rect4, at: impl Into<Unit>, note_h: u32) -> Rect4 {
+    let p = places(out, at);
     let end = out.1.saturating_add(out.3);
     let bottom = p.note_y.saturating_add(note_h).min(end);
     (out.0, p.time_y, out.2, bottom.saturating_sub(p.time_y))
@@ -62,11 +95,12 @@ pub fn tick_band(out: Rect4, u: u32, note_h: u32) -> Rect4 {
 /// One box over the tick band of every output: what a clock tick shows while
 /// locked. With no output known the curtain is drawn over `whole`, and so is
 /// the band.
-pub fn tick_bounds(outputs: &[Rect4], whole: Rect4, u: u32, note_h: u32) -> Rect4 {
+pub fn tick_bounds(outputs: &[Rect4], whole: Rect4, at: impl Into<Unit>, note_h: u32) -> Rect4 {
+    let at = at.into();
     let outs = if outputs.is_empty() { core::slice::from_ref(&whole) } else { outputs };
     let mut b: Option<(u32, u32, u32, u32)> = None;
     for &o in outs {
-        let (x, y, w, h) = tick_band(o, u, note_h);
+        let (x, y, w, h) = tick_band(o, at, note_h);
         let (r, s) = (x.saturating_add(w), y.saturating_add(h));
         b = Some(match b {
             None => (x, y, r, s),
@@ -78,46 +112,12 @@ pub fn tick_bounds(outputs: &[Rect4], whole: Rect4, u: u32, note_h: u32) -> Rect
 }
 
 /// The field on every output: where the pointer is drawn while locked.
-pub fn fields(outputs: &[Rect4], u: u32) -> alloc::vec::Vec<Rect4> {
-    outputs.iter().map(|&o| places(o, u).field).collect()
+pub fn fields(outputs: &[Rect4], at: impl Into<Unit>) -> alloc::vec::Vec<Rect4> {
+    let at = at.into();
+    outputs.iter().map(|&o| places(o, at).field).collect()
 }
 
 /// Whether (x, y) is inside `r`.
 pub fn inside(r: Rect4, x: u32, y: u32) -> bool {
     x >= r.0 && y >= r.1 && x - r.0 < r.2 && y - r.1 < r.3
-}
-
-const PANEL_W: u32 = 560;
-const PANEL_H: u32 = 340;
-const PAD: u32 = 22;
-const BTN_W: u32 = 130;
-const BTN_H: u32 = 36;
-
-/// The passphrase prompt on the first output: its panel, field and two
-/// buttons (the step, then Not now or Cancel).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub struct PromptPlaces {
-    pub panel: Rect4,
-    pub field: Rect4,
-    pub primary: Rect4,
-    pub secondary: Rect4,
-}
-
-pub fn prompt(out: Rect4, u: u32) -> PromptPlaces {
-    let (ox, oy, ow, oh) = out;
-    let u = u.max(1);
-    let (pw, ph) = ((PANEL_W * u).min(ow), (PANEL_H * u).min(oh));
-    let (px, py) = (ox + (ow - pw) / 2, oy + (oh - ph) / 2);
-    let pad = (PAD * u).min(pw / 4);
-    let (bw, bh) = ((BTN_W * u).min(pw / 2), (BTN_H * u).min(ph / 4));
-    let by = py + ph.saturating_sub(bh + pad);
-    let mid = px + pw / 2;
-    let fh = (FIELD_H * u).min(ph / 4);
-    let fy = by.saturating_sub(fh + pad * 2);
-    PromptPlaces {
-        panel: (px, py, pw, ph),
-        field: (px + pad, fy, pw.saturating_sub(2 * pad), fh),
-        primary: (mid.saturating_sub(bw + pad / 2), by, bw, bh),
-        secondary: (mid + pad / 2, by, bw, bh),
-    }
 }

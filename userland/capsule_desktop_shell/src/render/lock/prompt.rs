@@ -29,7 +29,7 @@ use nonos_lock::rules::Refusal;
 pub fn paint(ctx: &Context) {
     let Some(c) = ctx.lock.choose.as_ref() else { return };
     let out = ctx.lock.outputs.first().copied().unwrap_or((0, 0, ctx.width, ctx.height));
-    let p = prompt(out, px(1));
+    let p = prompt(out, super::unit());
     let (panel, k) = (super::rect(p.panel), ink());
     fill(ctx, panel, k.panel);
     border(ctx, panel, k.border);

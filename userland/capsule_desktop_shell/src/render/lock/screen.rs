@@ -27,14 +27,14 @@ use super::super::dialog_text::line;
 use crate::render::layout::Rect;
 use crate::render::measure_aa::measure_aa;
 use crate::render::text_aa::text_aa;
-use crate::render::ui_font::{px, TITLE_PX, UI_PX};
+use crate::render::ui_font::{TITLE_PX, UI_PX};
 use crate::state::indicators::clock_stamp::{stamp, STAMP_LEN};
 use crate::state::lock::geometry::places;
 use crate::state::lock::{words, Note, Phase};
 use crate::state::Context;
 use nonos_toolkit::theme::roles;
 
-const TIME_PX: f32 = 64.0;
+use super::unit::{unit, TIME_PX};
 
 /// Paint the lock screen when it is up; true when it was.
 pub fn paint(ctx: &Context) -> bool {
@@ -59,7 +59,7 @@ pub fn paint(ctx: &Context) -> bool {
 }
 
 fn one(ctx: &Context, o: (u32, u32, u32, u32), (date, time): (&str, &str), note: &(String, u32)) {
-    let p = places(o, px(1));
+    let p = places(o, unit());
     let centre = |text: &str, size: f32| o.0 + o.2.saturating_sub(measure_aa(text, size)) / 2;
     let (label, k) = (if time.is_empty() { words::LOCKED } else { time }, roles());
     text_aa(ctx, centre(label, TIME_PX), p.time_y, label, k.text.argb(), TIME_PX);

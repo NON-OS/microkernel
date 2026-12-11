@@ -77,5 +77,5 @@ pub(crate) fn cover(ctx: &mut Context) {
 
 /// The fields the pointer is drawn over while locked.
 pub(crate) fn shown(ctx: &Context) -> alloc::vec::Vec<(u32, u32, u32, u32)> {
-    fields(&ctx.lock.outputs, crate::render::ui_font::px(1))
+    fields(&ctx.lock.outputs, crate::render::lock::unit())
 }

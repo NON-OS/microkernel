@@ -94,7 +94,7 @@ fn press(ctx: &mut Context, buf: &[u8]) -> Chosen {
         return Chosen::Nothing;
     };
     let out = ctx.lock.outputs.first().copied().unwrap_or((0, 0, ctx.width, ctx.height));
-    let p = prompt(out, crate::render::ui_font::px(1));
+    let p = prompt(out, crate::render::lock::unit());
     let Some(choose) = ctx.lock.choose.as_mut() else {
         return Chosen::Nothing;
     };
