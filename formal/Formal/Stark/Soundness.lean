@@ -21,6 +21,10 @@ fold radix `r`, `q` queries and grinding `g_fold`, `g_deep`, `g_q`:
 - DEEP:  `ε = ε_line / 2^g_deep`
 - query: `ε = (√ρ · (1 + 1/(2m)))^q / 2^g_q`
 
+Provable here means provable with grinding counted as work: each `2^-g`
+factor holds only against a prover that spends at most about `2^g` hash
+evaluations per attempt to grind; it is not an information-theoretic bound.
+
 `ρ^{3/2}` and `√ρ` are roots of powers of two. Each condition `ε ≤ 2^-t` is
 squared, and its fractions cleared, into an inequality of natural numbers
 (`foldOK`, `deepOK`, `queryOK`); `(m+½)^7 = (2m+1)^7 / 2^7`. The kernel
@@ -102,5 +106,57 @@ theorem format8_query_tight : ¬ queryOK format8 101 := by decide
 /-- **The fallback gives at least 100 provable bits.** -/
 theorem fallback_provable_100 : Provable fallback 100 := by
   refine ⟨?_, ?_, ?_⟩ <;> decide
+
+/-! ### The total error, as a sum
+
+The total soundness error is bounded by the sum of the round errors: one
+DEEP round, one fold round per FRI layer (`layers`), the query round, and
+the composition (`C/|F|`) and out-of-domain (`d·n/|F|`) rounds. Each term
+is a fraction of natural numbers; where `ρ^{-3/2} = 2^{3b/2}` or
+`√ρ^q = 2^{-bq/2}` has an odd exponent, the half power of two is replaced by
+an upper bound, `√2 ≤ 1415/1000` and `1/√2 ≤ 7072/10000` (`sqrt2_le`,
+`inv_sqrt2_le`), so each term only grows. `SumOK` is `Σ aᵢ/bᵢ ≤ 2^-t`
+cross-multiplied. -/
+
+structure Rounds where
+  layers : Nat
+  C : Nat
+  d : Nat
+  n : Nat
+
+/-- `1415/1000` is at least `√2`. -/
+theorem sqrt2_le : 2 * 1000 ^ 2 ≤ 1415 ^ 2 := by decide
+
+/-- `7072/10000` is at least `1/√2`. -/
+theorem inv_sqrt2_le : 10000 ^ 2 ≤ 2 * 7072 ^ 2 := by decide
+
+/-- An upper bound on `2^{e/2}` as a fraction. -/
+def halfPowUp (e : Nat) : Nat × Nat :=
+  if e % 2 = 0 then (2 ^ (e / 2), 1) else (2 ^ (e / 2) * 1415, 1000)
+
+/-- An upper bound on `2^{-e/2}` as a fraction. -/
+def halfPowDownUp (e : Nat) : Nat × Nat :=
+  if e % 2 = 0 then (1, 2 ^ (e / 2)) else (7072, 2 ^ (e / 2) * 10000)
+
+/-- The four terms, each `(numerator, denominator)`: all fold rounds, the
+    DEEP round, the query round, composition with out-of-domain. -/
+def terms (P : Params) (R : Rounds) : List (Nat × Nat) :=
+  let u := halfPowUp (3 * P.b)
+  let line := (2 * P.m + 1) ^ 7 * P.N ^ 2 * u.1
+  let lineD := 2 ^ 7 * 3 * P.p ^ P.k * u.2
+  let v := halfPowDownUp (P.b * P.q)
+  [ (R.layers * (P.r - 1) * line, lineD * 2 ^ P.gFold),
+    (line, lineD * 2 ^ P.gDeep),
+    ((2 * P.m + 1) ^ P.q * v.1, (2 * P.m) ^ P.q * v.2 * 2 ^ P.gQ),
+    (R.C + R.d * R.n, P.p ^ P.k) ]
+
+/-- `Σ aᵢ/bᵢ ≤ 2^-t`, cross-multiplied: each `aᵢ` times the product of the
+    other denominators (the whole product divided by `bᵢ`, exact). -/
+def SumOK (ts : List (Nat × Nat)) (t : Nat) : Prop :=
+  2 ^ t * (ts.map fun x => x.1 * ((ts.map Prod.snd).foldr (· * ·) 1 / x.2)).foldr (· + ·) 0 ≤
+    (ts.map Prod.snd).foldr (· * ·) 1
+
+instance (ts : List (Nat × Nat)) (t : Nat) : Decidable (SumOK ts t) := by
+  unfold SumOK; infer_instance
 
 end Formal.Stark.Soundness
