@@ -24,6 +24,8 @@
 //! sealed frame each way, and a door that admits the other machine alone.
 //! [`carry`] and [`Gather`] move the image of a thought over the pair, and
 //! [`split`] and [`send_states`] run one model across the two.
+//! [`seal_backup`], [`lend`] and [`Shelf`] keep sealed backups of each
+//! machine on the other, and [`open_backup`] takes one back.
 //!
 //! Every packet passes the local link rule before a byte of it is read
 //! ([`Door`]): a link-local address, and the hop limit it was sent with.
@@ -35,13 +37,16 @@
 
 extern crate alloc;
 
+mod backup;
 mod carry;
 mod code;
 mod commit;
 mod error;
 mod keys;
+mod lend;
 mod link;
 mod pair;
+mod shelf;
 mod shows;
 mod split;
 mod states;
@@ -49,11 +54,14 @@ mod types;
 mod waits;
 mod wire;
 
+pub use backup::{open_backup, seal_backup, NAME};
 pub use carry::{carry, Gather, CHUNK, LAST, MOST, PART};
 pub use code::{Code, DIGITS};
 pub use error::MeshError;
+pub use lend::{ask, given, kept, lend, ASK, GIVE, GIVE_END, KEEP, KEEP_END, KEPT};
 pub use link::{Addr, Door, Seen, HOPS};
 pub use pair::{Pair, Step};
+pub use shelf::Shelf;
 pub use shows::{Shows, ShowsFresh};
 pub use split::{split, Machine};
 pub use states::{gather_states, send_states, states, STATES, STATES_END};

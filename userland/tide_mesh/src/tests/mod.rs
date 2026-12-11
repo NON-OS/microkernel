@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod backups;
 mod carrying;
 mod codes;
 mod fixtures;
@@ -21,4 +22,5 @@ mod links;
 mod middle;
 mod orders;
 mod pairing;
+mod shelves;
 mod splits;

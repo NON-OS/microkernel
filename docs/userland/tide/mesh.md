@@ -127,6 +127,32 @@ one with the shortest pass is taken, so the faster machine takes as many
 layers as it holds; a model the two cannot hold between them has no split
 (`userland/tide_mesh/src/tests/splits.rs`).
 
+## Backups to each other
+
+Each machine of a pair can keep backups of the other. The owner seals a
+backup before it leaves (`userland/tide_mesh/src/backup.rs`): its turn,
+then a nonce, then ChaCha20-Poly1305 of the bytes under a key the peer
+never holds, with the name and the turn as associated data. The nonce is
+an HMAC-SHA-512 of the name, the turn and the bytes, under a second key
+drawn from the owner key, so two different backups never share a nonce,
+even when a machine that lost its disk counts its turns from the start.
+
+The backup crosses the pair in sealed parts
+(`userland/tide_mesh/src/lend.rs`). The peer keeps it on a `Shelf`
+(`userland/tide_mesh/src/shelf.rs`) under its name, a later one in place
+of the one before, up to the room it was given, and answers with the
+SHA-256 of what it keeps, or with nothing when it has no room. Asked for a
+name, it gives the backup back, or nothing when it keeps none.
+
+The owner opens what comes back, and refuses it if a byte was changed or
+cut, if it is the backup of another name, or if it is older than the turn
+the owner asks for: a peer cannot hand back an old copy as the newest.
+`userland/tide_mesh/src/tests/backups.rs` and
+`userland/tide_mesh/src/tests/shelves.rs` hold the proofs: two machines
+keep backups of each other from 0 bytes to more than three frames and
+both come back whole, the sealed bytes hold no eight bytes of the text in
+a row, and a shelf keeps no more than its room.
+
 ## What is not here yet
 
 - A transport: no capsule sends these messages over a NIC yet, and nothing
@@ -135,3 +161,5 @@ layers as it holds; a model the two cannot hold between them has no split
 - For a split model: the measuring of a machine by itself, a cache kept
   on each machine for its own layers (the proof runs both spans over one
   cache), and a run on two machines.
+- For backups: where the owner key is kept, what is backed up and when,
+  and a shelf kept on disk; the shelf is held in memory.
