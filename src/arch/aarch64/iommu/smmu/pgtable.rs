@@ -25,7 +25,11 @@ use super::walk::leaf;
 const PAGE: u64 = 0x1000;
 
 pub(super) fn pages(iova: u64, size: u64) -> Result<impl Iterator<Item = u64>, IommuError> {
-    if iova % PAGE != 0 || size == 0 || size % PAGE != 0 || !pte::in_range(iova, size) {
+    if !iova.is_multiple_of(PAGE)
+        || size == 0
+        || !size.is_multiple_of(PAGE)
+        || !pte::in_range(iova, size)
+    {
         return Err(IommuError::InvalidSize);
     }
     Ok((0..size / PAGE).map(move |n| iova + n * PAGE))
@@ -39,7 +43,7 @@ pub(super) fn map(
     prot: IommuProtection,
 ) -> Result<(), IommuError> {
     let leaf_at = |phys| pte::page(phys, prot.read, prot.write, prot.mmio);
-    if phys % PAGE != 0 {
+    if !phys.is_multiple_of(PAGE) {
         return Err(IommuError::InvalidSize);
     }
     if leaf_at(phys).is_none() {

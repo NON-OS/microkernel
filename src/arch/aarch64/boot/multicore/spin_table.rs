@@ -58,7 +58,7 @@ pub(super) fn assign_stack(
 /// is wrong and the write would land on something else.
 pub(super) fn release(info: &BootInfo, release: u64, entry: u64) -> Result<(), &'static [u8]> {
     let in_ram = info.memory_map().iter().any(|r| release >= r.base && release - r.base < r.size);
-    if release % 8 != 0 || !in_ram {
+    if !release.is_multiple_of(8) || !in_ram {
         return Err(b"cpu-release-addr is not aligned RAM");
     }
     let word = ram::<u64>(release).ok_or(&b"cpu-release-addr is past the direct map"[..])?;

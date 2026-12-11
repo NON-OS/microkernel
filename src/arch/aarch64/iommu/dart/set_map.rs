@@ -26,7 +26,7 @@ use super::table::{Space, Stale, Tables};
 use super::unit::{DartError, DartRegs};
 
 fn pages(iova: u64, pa: u64, len: u64) -> Result<u64, SetError> {
-    if len == 0 || (iova | pa | len) % PAGE != 0 {
+    if len == 0 || !(iova | pa | len).is_multiple_of(PAGE) {
         return Err(SetError::Unaligned);
     }
     iova.checked_add(len).ok_or(SetError::Unaligned)?;

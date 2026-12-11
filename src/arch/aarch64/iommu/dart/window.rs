@@ -39,7 +39,7 @@ impl DartWindow {
     /// `va` maps `len` bytes of the DART registers as device memory for
     /// as long as any copy of the returned value is used.
     pub unsafe fn new(va: u64, len: u64) -> Option<Self> {
-        (len >= WINDOW_LEN && va % 4 == 0).then_some(Self { va })
+        (len >= WINDOW_LEN && va.is_multiple_of(4)).then_some(Self { va })
     }
 }
 

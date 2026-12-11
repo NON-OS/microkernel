@@ -43,7 +43,7 @@ impl Space {
     }
 
     fn check(&self, iova: u64) -> Result<(), MapError> {
-        if iova % PAGE != 0 {
+        if !iova.is_multiple_of(PAGE) {
             return Err(MapError::Unaligned);
         }
         if iova >= self.geometry.iova_end() {
@@ -74,7 +74,7 @@ impl Space {
     /// Map the page at device address `iova` to physical `pa`.
     pub fn map<T: Tables>(&self, t: &mut T, iova: u64, pa: u64, a: Access) -> Result<(), MapError> {
         self.check(iova)?;
-        if pa % PAGE != 0 {
+        if !pa.is_multiple_of(PAGE) {
             return Err(MapError::Unaligned);
         }
         let e = pte::page(pa, a).ok_or(MapError::Unmappable)?;

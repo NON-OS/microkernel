@@ -86,7 +86,7 @@ impl<R: DartRegs> Dart<R> {
         self.stream(sid)?;
         let root = space.root;
         if !same_walk(&space.geometry, &self.geometry)
-            || root % PAGE != 0
+            || !root.is_multiple_of(PAGE)
             || root >> (32 + TTBR_SHIFT - 2) != 0
         {
             return Err(DartError::Root);

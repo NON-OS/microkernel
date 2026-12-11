@@ -35,7 +35,7 @@ const UNCACHED: PageAttributes =
     PageAttributes::new(MemoryType::NormalNC, true, false, false, true, true, true);
 
 pub fn make_block_uncached(pa: u64) -> Result<(), &'static str> {
-    if pa % BLOCK_2M != 0 || image_map::overlaps_image(pa) {
+    if !pa.is_multiple_of(BLOCK_2M) || image_map::overlaps_image(pa) {
         return Err("not an aligned block of RAM outside the image");
     }
     let l2 = ((pa / BLOCK_2M) % ENTRIES as u64) as usize;

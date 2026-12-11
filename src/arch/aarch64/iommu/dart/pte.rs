@@ -40,7 +40,7 @@ pub struct Access {
 }
 
 const fn address(pa: u64) -> Option<u64> {
-    if pa % PAGE != 0 || pa >= PA_LIMIT {
+    if !pa.is_multiple_of(PAGE) || pa >= PA_LIMIT {
         return None;
     }
     Some((pa >> PADDR_SHIFT) & PADDR)
