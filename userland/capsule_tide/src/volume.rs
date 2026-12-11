@@ -18,7 +18,7 @@
 
 pub use crate::text::volume_name as name;
 use alloc::vec::Vec;
-use nonos_libc::{mk_data_read, mk_data_stat};
+use nonos_libc::{mk_data_import, mk_data_read};
 use tide_engine::tide::{IoError, PartRead};
 
 /// The most one read returns.
@@ -28,9 +28,19 @@ pub struct Volume {
     pub names: Vec<Vec<u8>>,
 }
 
-/// The length of the file, if the volume holds it.
-pub fn size(name: &[u8]) -> Option<u64> {
-    u64::try_from(mk_data_stat(name)).ok()
+/// The file as the signed set pins it: imported from the disk plan on its
+/// first use, held to `sha256` and `bytes` by the kernel, which answers
+/// later asks from the record it sealed beside the file. A file of the
+/// name that the kernel did not import at this digest is refused: its
+/// size alone says nothing, as anything that writes the volume could have
+/// put it there. The file length, or the errno of the kernel.
+pub fn verified(name: &[u8], sha256: &[u8; 32], bytes: u64) -> Result<u64, i32> {
+    let done = mk_data_import(name, sha256, bytes);
+    match u64::try_from(done) {
+        Ok(n) if n == bytes => Ok(n),
+        Ok(_) => Err(tide_abi::errno::EIO),
+        Err(_) => Err(i32::try_from(done).unwrap_or(tide_abi::errno::EIO)),
+    }
 }
 
 impl PartRead for Volume {

@@ -7,11 +7,12 @@ CAPSULE_FEATURE          := nonos-capsule-tide
 CAPSULE_NAMESPACE        := systems.nonos.tide
 CAPSULE_SERVICE_ENDPOINT := service:4620:engine.tide
 CAPSULE_REPLY_ENDPOINT   := reply:4621:endpoint.tide.reply
-# IPC | Memory | FileSystem | StreamImport
-# = 0x08 | 0x10 | 0x40 | 0x4_0000_0000 = 0x4_0000_0058.
-# FileSystem reads models off the data volume; StreamImport writes and
-# removes sleeping sessions' caches there.
-CAPSULE_REQUIRED_CAPS    := 0x400000058
+# IPC | Memory | FileSystem | StoreWrite | StreamImport
+# = 0x08 | 0x10 | 0x40 | 0x400_0000 | 0x4_0000_0000 = 0x4_0400_0058.
+# FileSystem reads models off the data volume; StoreWrite with it imports
+# a model the disk plan carries, held by the kernel to its signed digest;
+# StreamImport writes and removes sleeping sessions' caches there.
+CAPSULE_REQUIRED_CAPS    := 0x404000058
 # Debug, granted only by a build that compiles `capsule-serial-debug`: the
 # kernel mirror folds it in through serial_debug_cap(), for the [TIDE] lines
 # (the stats records the event log reads, the workers, a failed wave).

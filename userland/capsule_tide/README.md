@@ -9,9 +9,11 @@ for tokens finds the engine moving.
 
 - **Models.** `open_model` names a model by digest. The capsule opens only
   models of the signed set (`tide_engine::catalogue`, MODELS.md), a split
-  model by the digest of its first part: each file must be on the data volume at
-  its listed length (the volume links a file only whole, at the SHA-256 it
-  was imported with). The parts' headers are joined, and the model is held
+  model by the digest of its first part. Each file is held to its pinned
+  SHA-256 and length by the import record of the kernel (`MkDataImport`): a
+  file the disk plan carries is imported at its first use and checked
+  whole, later opens are answered from the record, and a file of the name
+  that was not imported at that digest is refused. The parts' headers are joined, and the model is held
   in memory when it fits what is left of the half of the heap for models, or
   rides the tide from the volume, a unit at a time (`tide::Parts` over
   `MkDataRead`).
@@ -29,8 +31,9 @@ for tokens finds the engine moving.
 - **Stats.** Once a second each model `engine_stats` record leaves as a
   kernel log line, `[TIDE] nevl 0401 0004 <body hex>`, for the event log
   producer to read through `MkLogTail` and frame into the log.
-- **Capabilities.** IPC, Memory, FileSystem (models off the volume) and
-  StreamImport (sleeping caches): `0x4_0000_0058`. Debug (`0x100`) is
+- **Capabilities.** IPC, Memory, FileSystem (models off the volume),
+  StoreWrite (a model imported from the disk plan, held by the kernel to
+  its signed digest) and StreamImport (sleeping caches): `0x4_0400_0058`. Debug (`0x100`) is
   optional, granted only by a kernel built with `capsule-serial-debug`;
   without it the [TIDE] lines, the stats records among them, do not reach
   the kernel log, and the counters of the engine remain the ABI `status`.

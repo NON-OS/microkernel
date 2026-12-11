@@ -54,9 +54,8 @@ pub fn open(handle: u32, req: &OpenModel, room: u64) -> Result<(Opened, ModelInf
     let files = catalogue::files(&req.model_sha256).ok_or(errno::EACCES)?;
     let names: Vec<Vec<u8>> = files.iter().map(|f| volume::name(f.file)).collect();
     for (f, n) in files.iter().zip(&names) {
-        if volume::size(n).ok_or(errno::ENOENT)? != f.bytes {
-            return Err(errno::EIO);
-        }
+        let sha256 = f.digest().ok_or(errno::EINVAL)?;
+        volume::verified(n, &sha256, f.bytes)?;
     }
     let lens: Vec<u64> = files.iter().map(|f| f.bytes).collect();
     let mut parts = Parts::new(Volume { names }, &lens);
