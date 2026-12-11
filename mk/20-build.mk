@@ -1216,7 +1216,7 @@ nonos-mk-check: nonos-mk-check-deps nonos-mk-ensure-signing-key
 ARM_CAPSULES ?=
 ARM_KERNEL_EXTRA_FEATURES ?=
 _arm_space := $(subst ,, )
-ARM_KERNEL_FEATURES ?= microkernel-core$(_boot_comma)nonos-arch-preview$(if $(strip $(ARM_CAPSULES)),$(_boot_comma)nonos-production$(subst $(_arm_space),,$(foreach s,$(ARM_CAPSULES),$(_boot_comma)nonos-capsule-$(s))))$(if $(strip $(ARM_KERNEL_EXTRA_FEATURES)),$(_boot_comma)$(strip $(ARM_KERNEL_EXTRA_FEATURES)))
+ARM_KERNEL_FEATURES ?= microkernel-core$(_boot_comma)nonos-arch-preview$(if $(strip $(ARM_CAPSULES)),$(_boot_comma)nonos-production$(subst $(_arm_space),,$(foreach s,$(ARM_CAPSULES),$(_boot_comma)nonos-capsule-$(subst _,-,$(s)))))$(if $(strip $(ARM_KERNEL_EXTRA_FEATURES)),$(_boot_comma)$(strip $(ARM_KERNEL_EXTRA_FEATURES)))
 ARM_CAPSULE_ARTIFACTS = $(foreach s,$(ARM_CAPSULES),$($(s)_BIN) $($(s)_CERT) $($(s)_MANIFEST))
 
 .PHONY: nonos-mk-arm-capsules
