@@ -18,10 +18,12 @@
 //! carries a passphrase is built in a buffer that is wiped when it is let
 //! go; the answers carry only the count and the sealed blob.
 
+pub mod roots;
+
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_getpid, ipc_call, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, mk_getpid, slice::service::service_lookup_into};
 use nonos_lock::blob::BLOB_MAX;
 use nonos_lock::wire::{
     check_request, load_request, reply, set_request, state_request, Secret, COUNT_LEN,

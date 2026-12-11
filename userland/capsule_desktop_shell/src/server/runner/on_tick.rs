@@ -29,6 +29,7 @@ pub(super) fn on_tick(ctx: &mut Context, tick_ms: i64) {
     // again here, not only after the next repaint, which may be long coming.
     crate::server::trusted_band::sync(ctx);
     crate::server::lock::tick(ctx, tick_ms);
+    crate::server::roots::tick(ctx, tick_ms);
     if !ctx.links.input_ready {
         let port = ctx.ports.input_router_port;
         crate::setup::subscribe_input(ctx, port);

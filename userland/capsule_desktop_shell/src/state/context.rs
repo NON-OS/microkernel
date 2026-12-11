@@ -77,6 +77,9 @@ pub struct Context {
     /// The lock screen, its passphrase prompts and the verifier standing
     /// (`state/lock/`).
     pub lock: crate::state::lock::Lock,
+    /// The kept release roots: the hand-over to the keyring and the
+    /// generation on the disk (`state/roots/`).
+    pub roots: crate::state::roots::Roots,
     /// The colours the shell paints with, worked out from the theme at the
     /// start of every paint (render/chrome/frame.rs paint_chrome_in).
     pub palette: crate::render::palette::ShellPalette,

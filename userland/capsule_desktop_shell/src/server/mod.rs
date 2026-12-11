@@ -43,6 +43,7 @@ mod repaint_focus;
 pub mod respond;
 mod retry_input_subscription;
 mod retry_wm_subscription;
+pub mod roots;
 pub mod runner;
 mod store_changed;
 mod store_health;

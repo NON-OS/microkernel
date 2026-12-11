@@ -28,6 +28,8 @@ mod fixture;
 #[cfg(test)]
 mod run;
 #[cfg(test)]
+mod shell_roots;
+#[cfg(test)]
 mod tests_append;
 #[cfg(test)]
 mod tests_corrupt;
@@ -35,6 +37,8 @@ mod tests_corrupt;
 mod tests_damage;
 #[cfg(test)]
 mod tests_early;
+#[cfg(test)]
+mod tests_erase;
 #[cfg(test)]
 mod tests_errno;
 #[cfg(test)]
@@ -52,11 +56,9 @@ mod tests_streamed;
 #[cfg(test)]
 mod tests_withdraw;
 #[cfg(test)]
-mod tests_withdraw_kept;
-#[cfg(test)]
 mod tests_withdraw_erase;
 #[cfg(test)]
-mod tests_erase;
+mod tests_withdraw_kept;
 #[cfg(test)]
 #[path = "../vfs_persist_rule_tests.rs"]
 mod vfs_persist_rule_tests;

@@ -17,6 +17,9 @@
 //! Host proofs for the lock screen's passphrase (`nonos_lock`).
 
 #[cfg(test)]
+extern crate alloc;
+
+#[cfg(test)]
 mod backoff_tests;
 #[cfg(test)]
 mod blob_tests;
@@ -26,6 +29,8 @@ mod record_tests;
 mod roots_wire_tests;
 #[cfg(test)]
 mod rules_tests;
+#[cfg(test)]
+mod shell_roots;
 #[cfg(test)]
 mod verify_tests;
 #[cfg(test)]

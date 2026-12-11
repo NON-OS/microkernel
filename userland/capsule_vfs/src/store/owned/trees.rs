@@ -41,6 +41,8 @@ pub const OWNED: [Tree; 15] = [
     Tree { path: "/data/wallet.network", owners: WALLET },
     Tree { path: "/data/wallet.attests", owners: WALLET },
     // The lock record, /nonos/lock/record (capsule_desktop_shell/src/server/lock/keep.rs).
+    // Beside it the sealed list of release roots, /nonos/lock/release-roots.sealed
+    // (capsule_desktop_shell/src/state/roots/place.rs).
     Tree { path: "/nonos/lock", owners: SHELL },
     // Where the shell keeps the git credentials' sealed records.
     Tree { path: "/data/shell/git-cred", owners: SHELL },
