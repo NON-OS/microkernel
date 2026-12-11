@@ -20,6 +20,11 @@
 //! /proc keeps of each image; and the strings and paths read out of a
 //! guest, with the errno each refusal is.
 
+/* A dirfd and a name joined, as the *at calls and openat2 join them. */
+#[path = "../../../../capsule_linux/src/linux/file/at.rs"]
+pub mod at;
+/* openat2 checks over the struct of a guest open_how and its walk. */
+pub mod calls;
 #[path = "../../../../capsule_linux/src/linux/file/calls/create_flags.rs"]
 pub mod create_flags;
 #[path = "../../../../capsule_linux/src/linux/file/dev_steps.rs"]
@@ -33,6 +38,8 @@ pub mod dup3_args;
 #[path = "../../../../capsule_linux/src/linux/file/epoll_rules/mod.rs"]
 pub mod epoll_rules;
 pub mod exe;
+#[path = "../../../../capsule_linux/src/linux/file/flags.rs"]
+pub mod flags;
 pub mod link;
 pub mod lock;
 #[path = "../../../../capsule_linux/src/linux/file/memfd_seal_rules.rs"]

@@ -20,7 +20,7 @@ use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 
 use super::super::super::flags::O_CREAT;
-use super::open::{
+use super::rules::{
     BENEATH, CACHED, IN_ROOT, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV, OPEN_HOW, O_TMPFILE, VALID,
 };
 

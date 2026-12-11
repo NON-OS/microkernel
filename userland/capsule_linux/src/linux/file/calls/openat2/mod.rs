@@ -27,6 +27,7 @@ mod check;
 mod how;
 mod open;
 mod rooted;
+mod rules;
 mod walked;
 
 pub use open::openat2;

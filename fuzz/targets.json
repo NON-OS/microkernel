@@ -317,6 +317,10 @@
       "target": "path_walk"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "openat2"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },

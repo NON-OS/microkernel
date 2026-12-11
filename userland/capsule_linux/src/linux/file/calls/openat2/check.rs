@@ -23,7 +23,7 @@ use crate::linux::guest::Guest;
 
 use super::super::super::{at, mounts, path, walk};
 use super::how::open_how;
-use super::open::{BENEATH, IN_ROOT};
+use super::rules::{BENEATH, IN_ROOT};
 use super::rooted::rooted;
 use super::walked::walked;
 

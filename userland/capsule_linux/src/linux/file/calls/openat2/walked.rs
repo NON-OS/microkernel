@@ -21,7 +21,7 @@ use crate::linux::guest::Guest;
 
 use super::super::super::walk::Step;
 use super::super::super::{mounts, walk};
-use super::open::{BENEATH, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV};
+use super::rules::{BENEATH, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV};
 use super::rooted::magic;
 
 /*

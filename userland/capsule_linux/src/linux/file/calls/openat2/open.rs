@@ -22,25 +22,6 @@ use crate::linux::guest::Guest;
 use super::super::super::flags::O_CLOEXEC;
 use super::check::check;
 
-pub(super) const OPEN_HOW: usize = 24;
-
-pub(super) const NO_XDEV: u64 = 0x01;
-
-pub(super) const NO_MAGICLINKS: u64 = 0x02;
-
-pub(super) const NO_SYMLINKS: u64 = 0x04;
-
-pub(super) const BENEATH: u64 = 0x08;
-
-pub(super) const IN_ROOT: u64 = 0x10;
-
-pub(super) const CACHED: u64 = 0x20;
-
-pub(super) const O_TMPFILE: u64 = 0o20200000;
-
-/* Every open flag Linux knows (VALID_OPEN_FLAGS). */
-pub(super) const VALID: u64 = 0o37777703;
-
 pub fn openat2(guest: &mut Guest, dirfd: u64, path_ptr: u64, how: u64, size: u64) -> u64 {
     match check(guest, dirfd, path_ptr, how, size) {
         Ok((named, flags, mode)) => {

@@ -15,14 +15,24 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The path walk of the Linux personality, mounted as it ships: the walk core
-//! and its state, with `..` at the root counted by the `clamp` beside it.
+//! and its state, with `..` at the root counted by the `clamp` beside it,
+//! and the walk a call makes over a guest (path.rs, step.rs), whose links
+//! are the table of the guest (link.rs here).
 
 #[path = "../../../../../capsule_linux/src/linux/file/walk/state.rs"]
 mod state;
 #[path = "../../../../../capsule_linux/src/linux/file/walk/walk_core.rs"]
 pub mod walk_core;
 
-pub use walk_core::{walk_with, Step};
+mod link;
+#[path = "../../../../../capsule_linux/src/linux/file/walk/path.rs"]
+mod path;
+#[path = "../../../../../capsule_linux/src/linux/file/walk/step.rs"]
+mod step;
+
+pub use path::{walk, walk_under};
+pub use step::{follow, Step};
+pub use walk_core::walk_with;
 
 #[cfg(test)]
 mod walk_tests;

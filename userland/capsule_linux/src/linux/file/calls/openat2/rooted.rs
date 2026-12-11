@@ -20,7 +20,7 @@ use crate::linux::abi::errno;
 
 use super::super::super::mounts;
 use super::super::super::walk::Step;
-use super::open::{NO_SYMLINKS, NO_XDEV};
+use super::rules::{NO_SYMLINKS, NO_XDEV};
 
 /*
  * A step of an IN_ROOT walk: the walk keeps itself under the root, so

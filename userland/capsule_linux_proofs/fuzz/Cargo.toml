@@ -93,4 +93,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "openat2"
+path = "fuzz_targets/openat2.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]
