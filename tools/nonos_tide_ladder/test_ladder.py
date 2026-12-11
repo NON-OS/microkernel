@@ -22,6 +22,7 @@ import tempfile
 import unittest
 
 from .plan import argv, expect, missing
+from . import fit
 from .draft import draft_table, drafts
 from .speed import failures, speed_table, speeds
 from .summary import records, rows, table, twice
@@ -99,6 +100,21 @@ class Ladder(unittest.TestCase):
         self.assertIn("| 16g | coder-32b | coder-0.5b | 4 | 8.00 / 4.00 | 2.00 | 59% | 2.58 |", out)
         self.assertIn("| 16g | r1-llama-70b | coder-0.5b | - | failed at session, errno 22 |", out)
         self.assertEqual(draft_table([("8g", "8192M", 0, "")]), "")
+    def test_b7_boots_at_32g_with_the_model_and_its_fit(self):
+        args = fit.argv("/f/tide-fitted-ab", {"qwen3-30b-a3b"}, files(), "/m", "/img", "/s.log", 8, 600)
+        self.assertEqual(args[args.index("--model") + 1], "qwen3-30b-a3b")
+        self.assertEqual(args[args.index("--mem") + 1], "32768M")
+        self.assertEqual(args[-2:], ["--with", "/f/tide-fitted-ab"])
+        self.assertEqual(args[args.index("--expect") + 1], "[TIDE-FIT] done")
+        with self.assertRaises(ValueError):
+            fit.argv("/f/model.gguf", {"qwen3-30b-a3b"}, files(), "/m", "/img", "/s.log", 8, 600)
+        serial = ("[TIDE-FIT] qwen3-30b-a3b fitted to 4096 MiB: full 9.50 tokens/s, 3201 MiB read a "
+                  "wave; fitted 14.25 tokens/s, 1763 MiB read a wave; the same tokens\n")
+        self.assertEqual(fit.fits(serial), [("qwen3-30b-a3b", 4096, "9.50", 3201, "14.25", 1763, True)])
+        self.assertIn("| qwen3-30b-a3b | 4096 MiB | 9.50 / 14.25 | 3201 / 1763 | the same |",
+                      fit.fit_table(serial))
+        self.assertEqual(fit.fit_table("[TIDE-FIT] no fit is pinned\n"),
+                         "B7: [TIDE-FIT] no fit is pinned\n")
 
     def test_two_machines_agree_record_for_record(self):
         a, b = "1" * 64, "2" * 64

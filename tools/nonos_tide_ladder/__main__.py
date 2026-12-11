@@ -21,7 +21,7 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
-from . import compare, llama
+from . import compare, fit, llama
 from .draft import draft_table
 from .speed import speed_table
 from .summary import table, twice
@@ -51,11 +51,14 @@ def main():
     ap.add_argument("--reps", type=int, default=3, help="llama-bench's repetitions")
     ap.add_argument("--no-boot", action="store_true",
                     help="with --llama-bench, compare against the serial logs already in --out")
+    ap.add_argument("--fit", help="B7: a tide-fitted-<digest> file; boots 32g-fit (fit.md), "
+                    "and only it unless --class names classes too")
     a = ap.parse_args()
     if a.no_boot and not a.llama_bench:
         ap.error("--no-boot needs --llama-bench")
     a.image, a.models, a.out = (os.path.abspath(p) for p in (a.image, a.models, a.out))
-    ladder = [c for c in classes() if not a.only or c[0] in a.only]
+    every = [] if a.fit and not a.only else classes()
+    ladder = [c for c in every if not a.only or c[0] in a.only]
     if a.only and len(ladder) != len(set(a.only)):
         sys.exit(f"nonos_tide_ladder: classes are {' '.join(c[0] for c in classes())}")
     pinned, set_files = set(pins()), files()
@@ -67,6 +70,10 @@ def main():
         a.llama_bench = os.path.abspath(a.llama_bench)
     if a.no_boot:
         return against_llama(a, ladder, pinned, set_files)
+    if a.fit:
+        print(fit.run(a, pinned, set_files, boot), end="")
+        if not a.only:
+            return None
     results, same = [], []
     for c in ladder:
         out = os.path.join(a.out, c[0])
