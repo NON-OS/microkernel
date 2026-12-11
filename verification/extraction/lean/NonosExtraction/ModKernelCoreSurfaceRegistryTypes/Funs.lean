@@ -124,7 +124,7 @@ def kernel_core.surface_registry.types.SurfaceFormat.Insts.CoreCmpEq :
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::SurfaceDescriptor}::clone]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 33:9-33:14
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 35:9-35:14
     Visibility: public -/
 def
   kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone.clone
@@ -134,7 +134,7 @@ def
   ok self
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::SurfaceDescriptor}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 33:9-33:14 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 35:9-35:14 -/
 @[reducible]
 def kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone :
   core.clone.Clone kernel_core.surface_registry.types.SurfaceDescriptor := {
@@ -143,7 +143,7 @@ def kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::marker::Copy for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::SurfaceDescriptor}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 33:16-33:20 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 35:16-35:20 -/
 @[reducible]
 def kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreMarkerCopy :
   core.marker.Copy kernel_core.surface_registry.types.SurfaceDescriptor := {
@@ -152,7 +152,7 @@ def kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::default::Default for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::SurfaceDescriptor}::default]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 33:22-33:29
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 35:22-35:29
     Visibility: public -/
 def
   kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault.default
@@ -171,7 +171,7 @@ def
     }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::default::Default for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::SurfaceDescriptor}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 33:22-33:29 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 35:22-35:29 -/
 @[reducible]
 def
   kernel_core.surface_registry.types.SurfaceDescriptor.Insts.CoreDefaultDefault
@@ -182,7 +182,7 @@ def
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::InputEvent}::clone]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 51:9-51:14
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 55:9-55:14
     Visibility: public -/
 def kernel_core.surface_registry.types.InputEvent.Insts.CoreCloneClone.clone
   (self : kernel_core.surface_registry.types.InputEvent) :
@@ -191,7 +191,7 @@ def kernel_core.surface_registry.types.InputEvent.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::InputEvent}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 51:9-51:14 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 55:9-55:14 -/
 @[reducible]
 def kernel_core.surface_registry.types.InputEvent.Insts.CoreCloneClone :
   core.clone.Clone kernel_core.surface_registry.types.InputEvent := {
@@ -200,7 +200,7 @@ def kernel_core.surface_registry.types.InputEvent.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::marker::Copy for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::InputEvent}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 51:16-51:20 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 55:16-55:20 -/
 @[reducible]
 def kernel_core.surface_registry.types.InputEvent.Insts.CoreMarkerCopy :
   core.marker.Copy kernel_core.surface_registry.types.InputEvent := {
@@ -209,7 +209,7 @@ def kernel_core.surface_registry.types.InputEvent.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::default::Default for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::InputEvent}::default]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 51:22-51:29
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 55:22-55:29
     Visibility: public -/
 def
   kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault.default
@@ -227,7 +227,7 @@ def
     }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::default::Default for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::InputEvent}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 51:22-51:29 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 55:22-55:29 -/
 @[reducible]
 def kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault :
   core.default.Default kernel_core.surface_registry.types.InputEvent := {
@@ -236,7 +236,7 @@ def kernel_core.surface_registry.types.InputEvent.Insts.CoreDefaultDefault :
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}::clone]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:9-63:14
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:9-67:14
     Visibility: public -/
 def kernel_core.surface_registry.types.RegistryError.Insts.CoreCloneClone.clone
   (self : kernel_core.surface_registry.types.RegistryError) :
@@ -245,7 +245,7 @@ def kernel_core.surface_registry.types.RegistryError.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::clone::Clone for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:9-63:14 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:9-67:14 -/
 @[reducible]
 def kernel_core.surface_registry.types.RegistryError.Insts.CoreCloneClone :
   core.clone.Clone kernel_core.surface_registry.types.RegistryError := {
@@ -254,7 +254,7 @@ def kernel_core.surface_registry.types.RegistryError.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::marker::Copy for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:16-63:20 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:16-67:20 -/
 @[reducible]
 def kernel_core.surface_registry.types.RegistryError.Insts.CoreMarkerCopy :
   core.marker.Copy kernel_core.surface_registry.types.RegistryError := {
@@ -263,7 +263,7 @@ def kernel_core.surface_registry.types.RegistryError.Insts.CoreMarkerCopy :
 }
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::marker::StructuralPartialEq for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:22-63:31 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:22-67:31 -/
 @[reducible]
 def
   kernel_core.surface_registry.types.RegistryError.Insts.CoreMarkerStructuralPartialEq
@@ -272,7 +272,7 @@ def
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::cmp::PartialEq<nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError> for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}::eq]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:22-63:31
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:22-67:31
     Visibility: public -/
 def
   kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError.eq
@@ -285,7 +285,7 @@ def
   ok (self1 = other1)
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::cmp::PartialEq<nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError> for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:22-63:31 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:22-67:31 -/
 @[reducible]
 def
   kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpPartialEqRegistryError
@@ -296,7 +296,7 @@ def
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::cmp::Eq for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}::assert_fields_are_eq]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:33-63:35
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:33-67:35
     Visibility: public -/
 def
   kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq.assert_fields_are_eq
@@ -304,7 +304,7 @@ def
   ok ()
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::cmp::Eq for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:33-63:35 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:33-67:35 -/
 @[reducible]
 def kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq :
   core.cmp.Eq kernel_core.surface_registry.types.RegistryError := {
@@ -315,7 +315,7 @@ def kernel_core.surface_registry.types.RegistryError.Insts.CoreCmpEq :
 }
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::fmt::Debug for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}::fmt]:
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:37-63:42
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:37-67:42
     Visibility: public -/
 def kernel_core.surface_registry.types.RegistryError.Insts.CoreFmtDebug.fmt
   (self : kernel_core.surface_registry.types.RegistryError)
@@ -339,7 +339,7 @@ def kernel_core.surface_registry.types.RegistryError.Insts.CoreFmtDebug.fmt
     core.fmt.Formatter.write_str f (toStr "NoProc")
 
 /-- Trait implementation: [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::{impl core::fmt::Debug for nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError}]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 63:37-63:42 -/
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 67:37-67:42 -/
 @[reducible]
 def kernel_core.surface_registry.types.RegistryError.Insts.CoreFmtDebug :
   core.fmt.Debug kernel_core.surface_registry.types.RegistryError := {

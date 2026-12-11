@@ -22,7 +22,7 @@ inductive kernel_core.surface_registry.types.SurfaceFormat where
 | Argb8888 : kernel_core.surface_registry.types.SurfaceFormat
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::SurfaceDescriptor]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 34:0-48:1
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 36:0-50:1
     Visibility: public -/
 structure kernel_core.surface_registry.types.SurfaceDescriptor where
   width : Std.U32
@@ -36,7 +36,7 @@ structure kernel_core.surface_registry.types.SurfaceDescriptor where
   writable : Std.U32
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::InputEvent]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 52:0-61:1
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 56:0-65:1
     Visibility: public -/
 structure kernel_core.surface_registry.types.InputEvent where
   kind : Std.U16
@@ -49,7 +49,7 @@ structure kernel_core.surface_registry.types.InputEvent where
   timestamp_ns : Std.U64
 
 /-- [nonos_m_kernel_core_surface_registry_types::kernel_core::surface_registry::types::RegistryError]
-    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 64:0-72:1
+    Source: 'src/kernel_core/surface_registry/../../../../../../../src/kernel_core/surface_registry/types.rs', lines 68:0-76:1
     Visibility: public -/
 @[discriminant isize]
 inductive kernel_core.surface_registry.types.RegistryError where
