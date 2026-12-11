@@ -26,8 +26,9 @@ pub const PROC_STAT_HEADER_LEN: usize = 184;
 pub const PROC_STAT_ENTRY_LEN: usize = 136;
 
 fn call(num: i64, args: [u64; 6]) -> i64 {
-    // SAFETY: every caller here passes only pointers taken from slices it
-    // borrows for the call, each with the length of that slice beside it.
+    // SAFETY: every caller here passes only pointers taken from slices or a
+    // `&mut` it borrows for the call, each with room for what the kernel
+    // writes there; a Plain value takes any bytes.
     unsafe { call_raw(num, args) }
 }
 
@@ -38,6 +39,15 @@ pub fn proc_stat_into(buf: &mut [u8]) -> i64 {
     let room = room.min(u32::MAX as usize) as u64;
     let ptr = if room == 0 { 0 } else { buf.as_mut_ptr() as u64 };
     call(N_MK_PROC_STAT, [ptr, room, 0, 0, 0, 0])
+}
+
+/// The header and the first entry into `out`, a `repr(C)` value that holds
+/// them at its start (refused with EINVAL when it is shorter than both).
+pub fn proc_stat_one<T: super::out::Plain>(out: &mut T) -> i64 {
+    if core::mem::size_of::<T>() < PROC_STAT_HEADER_LEN + PROC_STAT_ENTRY_LEN {
+        return EINVAL;
+    }
+    call(N_MK_PROC_STAT, [out as *mut T as u64, 1, 0, 0, 0, 0])
 }
 
 /// What `pid` has written to its output, into `buf`.

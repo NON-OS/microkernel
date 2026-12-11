@@ -65,3 +65,20 @@ fn empty_buffers_libc_refuses_never_reach_the_kernel() {
     assert_eq!(store_write(0, &[]), -22);
     assert_eq!(calls(), before);
 }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct Both([u8; PROC_STAT_HEADER_LEN + PROC_STAT_ENTRY_LEN]);
+// SAFETY: a byte array: any bytes are a value.
+unsafe impl super::slice::out::Plain for Both {}
+
+#[test]
+fn one_entry_goes_only_into_a_value_that_holds_it() {
+    let mut both = Both([0; PROC_STAT_HEADER_LEN + PROC_STAT_ENTRY_LEN]);
+    proc_stat_one(&mut both);
+    assert_eq!(last(), (N_MK_PROC_STAT, [&both as *const Both as u64, 1, 0, 0, 0, 0]));
+    let before = calls();
+    let mut short = [0u8; PROC_STAT_HEADER_LEN];
+    assert_eq!(proc_stat_one(&mut short), -22);
+    assert_eq!(calls(), before);
+}

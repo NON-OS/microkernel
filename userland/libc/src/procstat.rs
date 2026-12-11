@@ -79,3 +79,8 @@ const _: () = assert!(size_of::<ProcStatEntry>() == crate::slice::bytes::PROC_ST
 const _: () = assert!(
     size_of::<crate::ProcStatHeader>() == crate::slice::bytes::PROC_STAT_HEADER_LEN
 );
+
+// SAFETY: integer fields and a byte array only, padding spelled out: any bytes are a value.
+unsafe impl crate::slice::out::Plain for ProcStatEntry {}
+// SAFETY: integer fields and integer arrays only, padding-free: any bytes are a value.
+unsafe impl crate::slice::out::Plain for crate::ProcStatHeader {}
