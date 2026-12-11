@@ -17,7 +17,7 @@
 //! Granting and withdrawing, when the review screen commits.
 
 use nonos_app_skeleton::clients::vfs;
-use nonos_libc::{mk_debug, mk_getpid, mk_local_consent_grant, mk_local_consent_revoke};
+use nonos_libc::{slice::bytes::debug_line, mk_getpid, mk_local_consent_grant, mk_local_consent_revoke};
 
 use super::restore::TOKEN;
 
@@ -66,5 +66,5 @@ fn store(bytes: &[u8; 32]) -> bool {
 }
 
 fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

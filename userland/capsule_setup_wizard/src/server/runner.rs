@@ -1,6 +1,6 @@
 use alloc::vec;
 
-use nonos_libc::{mk_exit, mk_ipc_recv_from, INPUT_KIND_KEY_DOWN};
+use nonos_libc::{mk_exit, ipc_recv_from, INPUT_KIND_KEY_DOWN};
 
 use crate::clients::{compositor, input_router};
 use crate::protocol::{parse_delivery, DELIVERY_LEN};
@@ -35,7 +35,7 @@ pub fn run(mut ctx: Context) -> ! {
         }
         let wait = super::wait::wait_ms(&ctx, held);
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), rx.len(), wait, &mut sender);
+        let n = ipc_recv_from(0, &mut rx[..], wait, &mut sender, None);
         if super::wait::tick(&mut ctx) {
             redraw(&ctx);
         }

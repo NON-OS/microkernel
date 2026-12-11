@@ -19,7 +19,7 @@ mod setup;
 mod state;
 mod text;
 
-use nonos_libc::{heap_init, mk_debug, mk_exit};
+use nonos_libc::{heap_init, slice::bytes::debug_line, mk_exit};
 use nonos_policy_proto::apps::exit_status;
 
 /// # Safety
@@ -63,5 +63,5 @@ pub unsafe extern "C" fn _start() -> ! {
 }
 
 fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

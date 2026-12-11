@@ -17,7 +17,7 @@
 //! OP_LOCK_SET to the keyring: the first passphrase, with no current one.
 //! The request is built in a buffer wiped when it is let go.
 
-use nonos_libc::{mk_getpid, mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_getpid, mk_ipc_call_timeout, slice::service::service_lookup_into};
 use nonos_lock::wire::{answer, reply, set_request, Answer, REPLY_HDR_LEN};
 
 const SERVICE: &[u8] = b"keyring";
@@ -28,7 +28,7 @@ const SEQ: u32 = 1;
 /// Whether the keyring took `passphrase` as those of the lock screen.
 pub fn set(passphrase: &[u8]) -> bool {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || port == 0 {
         return false;
     }

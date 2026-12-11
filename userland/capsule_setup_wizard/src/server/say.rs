@@ -19,5 +19,5 @@
 /// Said on the console: a setup that never gets the keyboard looks like one
 /// waiting for a person.
 pub fn say(line: &[u8]) {
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }

@@ -7,7 +7,7 @@
 
 use core::ptr;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 // The kernel table of the cards it starts, which net_core reads too.
 #[path = "../../../../src/services/registry/nics.rs"]
@@ -18,7 +18,7 @@ use nics::{Link, NICS};
 pub fn wired_present() -> bool {
     NICS.iter().filter(|(_, link)| *link == Link::Wired).any(|(name, _)| {
         let mut port: u32 = 0;
-        let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, ptr::null_mut());
+        let rc = service_lookup_into(name.as_ref(), Some(&mut port), None);
         rc == 0 && port != 0
     })
 }
