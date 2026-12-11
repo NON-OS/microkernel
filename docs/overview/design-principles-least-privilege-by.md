@@ -12,8 +12,8 @@ those of its optional bits the spawning code allows (`install_caps` in
 [`src/security/capsule_manifest/verify/caps_bits.rs:45-47`](../../src/security/capsule_manifest/verify/caps_bits.rs#L45-L47 "install_caps")). At spawn, a grant
 outside the manifest is refused with `GrantOutsideManifest` (`check_grant` in
 [`src/security/capsule_manifest/verify/caps.rs:35-43`](../../src/security/capsule_manifest/verify/caps.rs#L35-L43 "check_grant")). Every syscall the kernel
-knows then passes `dispatch`, which refuses with EPERM when the caller
-capability does not resolve for that call
+knows then passes `dispatch`, which refuses with EPERM when the
+capability of the caller does not resolve for that call
 (`src/syscall/contract/dispatch.rs:29-44`).
 
 Services hold the same line. The file store answers only the kernel and holders
@@ -38,7 +38,7 @@ reports no mask wider than its manifest. `static-tree` still fails on this
 commit, on another rule. It refuses an import named `read` or `write` in a
 listed set of capsules, since such names look like the Linux calls
 (`forbidden_import_dirs` in [`nonos-ci/run-static-checks.sh:4815-4834`](../../nonos-ci/run-static-checks.sh#L4815-L4834 "forbidden_import_dirs")), and the
-The eMMC handler of AHCI driver imports its own `read` and `write`
+eMMC handler of the AHCI driver imports its own `read` and `write`
 ([`userland/capsule_driver_ahci/src/server/handlers/mod.rs:27`](../../userland/capsule_driver_ahci/src/server/handlers/mod.rs#L27 "write")).
 
 The limits: two bits, `IO` and `Hardware`, enforce nothing

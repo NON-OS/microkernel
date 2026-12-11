@@ -57,8 +57,8 @@ The orderly paths, that power-off and the installer restart, run the
 and every claimed device, then wipes device buffers, process memory, kernel
 stacks, filesystem caches, its key vault, its RAM log and its heap, and only
 then hands the machine to the firmware. Kernel statics outside the heap, the
-data volume key among them, are not wiped, and neither is a live stick
-in-memory volume. See [Design
+data volume key among them, are not wiped, and neither is the
+in-memory volume of a live stick. See [Design
 principles](design-principles-amnesic-by-default.md#amnesic-by-default).
 
 ## Without a TPM

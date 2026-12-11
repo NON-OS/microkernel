@@ -62,7 +62,7 @@ capabilities. When it makes a syscall, the kernel parks the call as a
 [`src/process/foreign/trap.rs:28-56`](../../src/process/foreign/trap.rs#L28-L56 "redirect")). A call the personality does not serve gets
 ENOSYS and a log line with its number (`unserved` in
 [`userland/capsule_linux/src/linux/serve/unserved.rs:23-43`](../../userland/capsule_linux/src/linux/serve/unserved.rs#L23-L43 "unserved")). Only the
-the install role of the personality asks for Network; the run and terminal roles do not,
+install role of the personality asks for Network; the run and terminal roles do not,
 and every network service requires that bit (`INSTALL`, `RUN` and `TERMINAL` in
 [`src/userspace/capsule_linux/roles.rs:65-72`](../../src/userspace/capsule_linux/roles.rs#L65-L72 "TERMINAL")). A Linux program read from the
 store runs only if the proof kept beside it verifies (`resolve` in

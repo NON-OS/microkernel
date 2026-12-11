@@ -43,7 +43,7 @@ starts anyway. Explained in
 The kernel record of the capabilities of a process, bound to its pid, its address
 space, a nonce drawn for this boot and a revocation epoch, and sealed with a
 64-byte MAC made of two keyed BLAKE3 hashes that only the kernel can make. Every
-system call the kernel knows resolves the caller token first, and a bad MAC, a
+system call the kernel knows resolves the token of the caller first, and a bad MAC, a
 broken binding, a revoked token or a missing capability is refused with EPERM.
 Explained in [Capabilities](../kernel/capabilities-the-token.md#the-token).
 Code: `src/capabilities/token/types/defs.rs`,
@@ -52,7 +52,7 @@ Code: `src/capabilities/token/types/defs.rs`,
 ## Capability word
 
 The 64-bit mask of capability bits a process holds. At spawn it is the
-manifest required bits plus the optional bits the spawn site grants, with
+required bits of the manifest plus the optional bits the spawn site grants, with
 Network removed on a boot profile without network; a Linux guest gets 0.
 Explained in [Manifests and
 capabilities](../userland/manifests-and-capabilities-how-the-word.md#how-the-word-is-fixed).

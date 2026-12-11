@@ -28,8 +28,8 @@ SMP](../kernel/scheduler-and-smp.md). Code: `src/smp/init/ap_unit.rs`.
 
 ## Attestation
 
-Evidence that what runs is what was enrolled. The loader checks the kernel
-trailer before the jump, the kernel checks the loader against the boot-root
+Evidence that what runs is what was enrolled. The loader checks the
+trailer of the kernel before the jump, the kernel checks the loader against the boot-root
 record, and the spawn gate checks every capsule trailer; the kernel records
 each running capsule measurement and the authority whose tree proved it, which
 a holder of `AttestRead` can read. The Proofs screen of About marks each part with a

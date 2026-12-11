@@ -31,8 +31,8 @@ sender must hold. Explained in [IPC](../kernel/ipc.md#the-model). Code:
 
 ## Enrollment
 
-Committing a set of measurements, such as the BLAKE3 hash of every capsule
-ELF, to one Merkle policy tree, then writing its root and a trailer for each
+Committing a set of measurements, such as the BLAKE3 hash of the
+ELF of every capsule, to one Merkle policy tree, then writing its root and a trailer for each
 member. The seal runs one enrollment for the capsule set and one each for the
 kernel and the loader, and keeps the capsule enrollment already in the tree when
 no capsule source changed. Each enrollment draws a fresh pad seed, so enrolling
@@ -44,7 +44,7 @@ attestation](../security/stark-attestation.md#who-makes-the-trailers). Code:
 
 The EFI system partition, a FAT volume. It holds the loader as
 `EFI/BOOT/BOOTX64.EFI` and, under `EFI/nonos`, the signed `kernel.bin`, the
-the trailer of loader, the boot-root record, the kernel approval when there is one,
+trailer of the loader, the boot-root record, the kernel approval when there is one,
 and `boot.cfg`. Explained in [Install to
 disk](../install/install-to-disk.md#what-is-written). Code:
 `tools/nonos_seal/media.py`.

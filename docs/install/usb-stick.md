@@ -85,7 +85,7 @@ sudo cmp -n "$(stat -f %z target/release/standard/nonos.img)" target/release/sta
 
 Not tested in this release.
 
-`same` means the write arrived whole. Check before the first boot. The kernel keeps the state of a boot on a USB stick that carries NONOS before any internal disk, so a boot whose setup chose Install keeps its answers in the package of the stick [store](../overview/glossary-linux-personality.md#store), and a used stick no longer matches the image.
+`same` means the write arrived whole. Check before the first boot. The kernel keeps the state of a boot on a USB stick that carries NONOS before any internal disk, so a boot whose setup chose Install keeps its answers in the package [store](../overview/glossary-linux-personality.md#store) of the stick itself, and a used stick no longer matches the image.
 
 ## Boot from the stick
 
@@ -93,7 +93,7 @@ Not tested in this release.
 2. Open the firmware boot menu and choose the stick. The key for that menu depends on the machine.
 3. The NONOS boot menu appears and counts down 10 seconds on its default entry. Pick an entry, or let the countdown start the default ([Boot modes](boot-modes.md)).
 
-If the firmware will not start the stick with [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) on, turn Secure Boot off and try again: the loader carries no Secure Boot signature but the NONOS db those of key, which your firmware trusts only if that certificate was enrolled ([Requirements](requirements.md#secure-boot-and-the-tpm)). Not tested in this release. If no NONOS screen appears at all, see [Troubleshooting](troubleshooting.md#the-firmware-does-not-start-the-stick).
+If the firmware will not start the stick with [Secure Boot](../overview/glossary-rollback-index.md#secure-boot) on, turn Secure Boot off and try again: the loader carries no Secure Boot signature but that of the NONOS db key, which your firmware trusts only if that certificate was enrolled ([Requirements](requirements.md#secure-boot-and-the-tpm)). Not tested in this release. If no NONOS screen appears at all, see [Troubleshooting](troubleshooting.md#the-firmware-does-not-start-the-stick).
 
 ## Where this comes from
 

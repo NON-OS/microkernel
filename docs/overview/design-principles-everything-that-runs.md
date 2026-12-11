@@ -5,7 +5,7 @@ Part of [Design principles](design-principles.md).
 ## Everything that runs is signed and measured
 
 A capsule runs only after `spawn_verified` has passed it through `preflight`.
-Before that, the profile gate refuses a capsule the boot menu entry rules out,
+Before that, the profile gate refuses a capsule the menu entry of the boot rules out,
 such as a network driver on an Air-Gapped boot (`check` in
 [`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-45`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L45 "check")).
 
@@ -49,7 +49,7 @@ The [Linux personality](glossary-linux-personality.md#linux-personality) holds L
 the same rule. A program read from the store runs only if the trailer kept
 beside it verifies, and an exec of one that does not gets EPERM (`resolve` in
 [`userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs:46-66`](../../userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs#L46-L66 "resolve")). The
-built-in BusyBox is part of the measured image of the personality.
+built-in BusyBox is part of the measured image of the personality itself.
 
 The kernel image comes before any of this. The loader menu names Ed25519,
 ML-DSA-65, STARK, rollback and RNG as the checks for every entry that boots

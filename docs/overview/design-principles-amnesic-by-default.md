@@ -10,8 +10,8 @@ install, in first-boot setup or from the install entry of the boot menu. With th
 (`nonos.toml:22-25`). First-boot setup is the only thing that records the choice
 to keep anything (`installFeatures` in [`tools/nix/config.nix:46-49`](../../tools/nix/config.nix#L46-L49 "installFeatures")). When setup
 ends, init hands the screen to the installer only if the person chose to
-install, or if setup ended without an answer on a boot started from the menu
-install entry (`poll` in `src/userspace/init/supervisor/after_setup.rs:17-48`).
+install, or if setup ended without an answer on a boot started from the
+install entry of the menu (`poll` in `src/userspace/init/supervisor/after_setup.rs:17-48`).
 
 A file a program asks to keep goes to the [package store](glossary-linux-personality.md#store),
 which is written to the disk as it is, with no encryption (`append` in

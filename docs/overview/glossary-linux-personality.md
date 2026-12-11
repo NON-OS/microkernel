@@ -26,7 +26,7 @@ primary key whose policy binds PCRs 0, 4, 7 and 9. Nothing is stored: one
 machine in one boot state gets the same key every time, and a firmware, Secure
 Boot, loader or kernel change gives another. The data volume key and the key
 that seals saved Wi-Fi networks are machine keys; a capsule holding Crypto asks
-for one with `CryptoMachineKey`, under any label except the kernel, which
+for one with `CryptoMachineKey`, under any label except those of the kernel itself, which
 start with a zero byte. Explained in [Device secrets and
 keys](../security/device-secrets-and-keys.md#the-machine-key). Code:
 `src/security/tpm/machine_key/mod.rs`, `src/security/tpm/machine_key/pcrs.rs`,

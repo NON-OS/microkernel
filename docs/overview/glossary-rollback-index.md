@@ -25,7 +25,7 @@ key. Explained in [The seal](../build/seal.md). Code:
 ## Secure Boot
 
 The UEFI firmware feature that starts only a loader whose signature the
-the signature database of firmware, db, trusts. The Hardened boot entry needs it on,
+signature database of the firmware, db, trusts. The Hardened boot entry needs it on,
 with a platform key and a db; the hardened and airgapped build profiles, built
 with the `production` loader policy, are described in `tools/nix/config.nix` as
 refusing to start without Secure Boot and a TPM. When the seal has the NONOS db

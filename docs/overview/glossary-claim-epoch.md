@@ -80,7 +80,7 @@ drivers](../drivers/storage/README.md#the-disk-layout). Code:
 
 How many screen pixels an app draws per logical pixel, counted in quarters: 4 is
 1x, 6 is 1.5x, 8 is 2x. The app skeleton sets it once per process from the
-display short side, and every widget converts its logical sizes through
+short side of the display, and every widget converts its logical sizes through
 `scale().px`, so an app comes out the same size to the eye on any panel.
 Explained in [Display scale](../userland/design-system/scaling.md). Code:
 `userland/toolkit/src/design/scale.rs`,

@@ -37,12 +37,12 @@ The seal writes into `target/release/<name>/`, where the name is that of the pro
 | File | What it is |
 |---|---|
 | `nonos.img` | the USB stick image: a GPT, the package store, the ESP and the Qwen3 0.6B model |
-| `nonos.iso` | a UEFI ISO of the ESP `EFI` directory alone, for a disc or `qemu -cdrom` |
+| `nonos.iso` | a UEFI ISO of the `EFI` directory of the ESP alone, for a disc or `qemu -cdrom` |
 | `esp/` | the files of the EFI system partition |
 | `nonos-release.json` | the release record: the configuration, the build manifest, and the sha256 of each sealed file |
 | `build-receipt.json` | the receipt of what the build and the seal produced |
 
-Write `nonos.img` to a stick with `make usb` or `dd` ([Write a USB stick](usb-stick.md)). The ISO holds the boot files and nothing else, with no package store and no model. The notes of the build say firmware reads a plain El Torito ISO less dependably than a GPT disk.
+Write `nonos.img` to a stick with `make usb` or `dd` ([Write a USB stick](usb-stick.md)). The ISO holds the boot files and nothing else, with no package store and no model. The notes of the build itself say firmware reads a plain El Torito ISO less dependably than a GPT disk.
 
 ## Choose a profile
 
@@ -56,7 +56,7 @@ Not tested in this release.
 
 | Profile | For | What the image carries |
 |---|---|---|
-| `standard` | the machine of a person | every driver, the desktop, first-boot setup and the installer; no capsule writes to the serial console, so the Terminal `log` keeps nothing (a development image keeps it) |
+| `standard` | a machine a person owns | every driver, the desktop, first-boot setup and the installer; no capsule writes to the serial console, so the Terminal command `log` keeps nothing (a development image keeps it) |
 | `hardened` | a machine that may be seized | standard, with Secure Boot and a TPM required at boot |
 | `airgapped` | keys and documents that must never touch a network | `hardened`, with no network driver, stack or online program compiled in |
 | `qemu` | trying NONOS in a virtual machine | the desktop, without the drivers only real hardware has |
@@ -67,7 +67,7 @@ Not tested in this release.
 
 ## A development image, without the signing keys
 
-`make dev-image` seals a profile [development twin](../overview/glossary-claim-epoch.md#development-image), the `qemu` profile unless `PROFILE=` names another, in a copy of the tree under `target/dev`, with throwaway keys and path-only attestation: its capsules are admitted on their path, without a [STARK proof](../overview/glossary-stark-proof.md#stark-proof). Its loader has the development override compiled in, and it is never a release. `make dev-boot` boots it under QEMU with a software TPM.
+`make dev-image` seals the [development twin](../overview/glossary-claim-epoch.md#development-image) of a profile, that of the `qemu` profile unless `PROFILE=` names another, in a copy of the tree under `target/dev`, with throwaway keys and path-only attestation: its capsules are admitted on their path, without a [STARK proof](../overview/glossary-stark-proof.md#stark-proof). Its loader has the development override compiled in, and it is never a release. `make dev-boot` boots it under QEMU with a software TPM.
 
 ```
 make dev-image

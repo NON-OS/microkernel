@@ -25,7 +25,7 @@ How a prepared volume opens under the next release is in [Measured boot and the 
 
 When the data volume is kept under the release-approved chain and was not prepared, the update row is muted, the title is `Your data is not ready to keep`, and the screen says `To keep your data, start your installed NØNOS, open Install NØNOS, choose Prepare this computer for an update, then start from this stick again.` Nothing can be started from that row. Down lights `Erase everything and install`, which works as on any other disk.
 
-On a NØNOS disk the update cannot keep, there is one way, the install, and the Confirm screen is as it always was, except that `holds now` says why the data cannot be kept: a key bound to its kernel, no key header, a key this release does not know, a partition table, layout or disk plan other than the installer, or a boot partition the files of the new release do not fit.
+On a NØNOS disk the update cannot keep, there is one way, the install, and the Confirm screen is as it always was, except that `holds now` says why the data cannot be kept: a key bound to its kernel, no key header, a key this release does not know, a partition table, layout or disk plan other than that of the installer itself, or a boot partition the files of the new release do not fit.
 
 ## Install over the old system
 
@@ -39,14 +39,14 @@ An update writes the new boot files to the existing boot partition in FAT32 form
 
 Before the first write, the installer reads the disk again. Its layout and disk and partition GUIDs must match the confirmed plan, and its data volume must still be ready to keep. The installer flushes the cleared boot records before replacing the payload and flushes the payload before publishing the boot volume.
 
-The writes go in this order: the first sectors of the boot partition and the header of the store are cleared; the boot partition tables, directories and files go down; the store goes down, its header last; and last of the first sectors of all the boot partition, which make it a volume again. Until that last write no firmware finds a volume to boot there. A write stopped at any point leaves the data volume, the table, the plan and the key header as they were, so the disk still offers the update: choose it again and update it once more to finish, or erase it and install. Escape stops an update until its last write. The read-back reads every sector the update wrote, and no other.
+The writes go in this order: the first sectors of the boot partition and the header of the store are cleared; the tables of the boot partition, directories and files go down; the store goes down, its header last; and last of all the first sectors of the boot partition, which make it a volume again. Until that last write no firmware finds a volume to boot there. A write stopped at any point leaves the data volume, the table, the plan and the key header as they were, so the disk still offers the update: choose it again and update it once more to finish, or erase it and install. Escape stops an update until its last write. The read-back reads every sector the update wrote, and no other.
 
 ## What carries over
 
 After an update:
 
 - the data volume, with what NØNOS keeps in it (downloaded models and imported files), its key header, the disk plan and the partition table, untouched;
-the answers of - setup from the store of the disk, which is not encrypted, when they are there and check as the reader of the setup checks them; otherwise the answers of the running boot, as an install carries them;
+- the answers of setup from the store of the disk itself, which is not encrypted, when they are there and check as the reader of setup itself checks them; otherwise the answers of the running boot, as an install carries them;
 - from the running boot, as an install carries them: the wallpapers those answers keep, the signed programs the stick carries, and the files the Linux programs read.
 
 Not carried by an update:
@@ -56,7 +56,7 @@ Not carried by an update:
 - remembered Wi-Fi networks. They are sealed under the old kernel, so enter them again;
 - nothing is wiped securely. Old store and boot partition bytes past what the update writes stay on the disk until they are written over, as the rest of the disk of an install does ([Install to disk](install-to-disk.md#what-is-written)).
 
-After an install over the old system, nothing from the old disk carries over. The installer carries what the running boot holds, and when you boot the stick that is the store of the stick: the kernel keeps the disk the loader was read from, and never another NONOS disk in its place. It carries the answers of the setup, the wallpapers they keep, and the signed programs the stick carries. The old store, the programs you installed there from the Marketplace, anything you kept there, and the old data volume are erased with the disk. If an earlier boot of the stick kept its answers, setup does not run, and those answers go to the disk. Answers kept by 0.9.2 or earlier keep everything but the wallpaper: its choice named a picture from the old list of 63, so it reads as `Canyon neon`, the default, with all four wallpapers kept ([Settings](../using/settings.md#appearance)).
+After an install over the old system, nothing from the old disk carries over. The installer carries what the running boot holds, and when you boot the stick that is the store of the stick: the kernel keeps the disk the loader was read from, and never another NONOS disk in its place. It carries the answers of setup, the wallpapers they keep, and the signed programs the stick carries. The old store, the programs you installed there from the Marketplace, anything you kept there, and the old data volume are erased with the disk. If an earlier boot of the stick kept its answers, setup does not run, and those answers go to the disk. Answers kept by 0.9.2 or earlier keep everything but the wallpaper: its choice named a picture from the old list of 63, so it reads as `Canyon neon`, the default, with all four wallpapers kept ([Settings](../using/settings.md#appearance)).
 
 NONOS has no way to copy files off the old disk first: the file service keeps files in memory and in the NONOS store, and mounts no other file system, and the USB storage driver serves sectors, not files.
 
