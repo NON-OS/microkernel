@@ -43,6 +43,8 @@ mod chacha_tests;
 #[cfg(test)]
 mod constant_time_tests;
 #[cfg(test)]
+mod ed25519_canonical_tests;
+#[cfg(test)]
 mod ed25519_migration_tests;
 #[cfg(test)]
 mod ed25519_tests;

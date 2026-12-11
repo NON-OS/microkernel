@@ -17,23 +17,23 @@
 //! ed25519, in userland.
 //!
 //! The mixnet is what uses this curve. `capsule_net_nym` signs its gateway
-//! handshake, derives its own identity key, and verifies the directory's
+//! handshake, derives its own identity key, and verifies the directory
 //! signatures over the topology, and every one of those was a syscall, which
-//! put the curve's point, field and scalar arithmetic in ring 0 to serve one
+//! put the curve point, field and scalar arithmetic in ring 0 to serve one
 //! capsule.
 //!
 //! What stays in the kernel is verification alone, for the boot chain:
-//! `secure_boot::verify` checks a capsule's signature before it loads, and
+//! `secure_boot::verify` checks the signature of a capsule before it loads, and
 //! that check is the root of trust. It cannot move out, because the thing it
 //! protects is the loading of everything that would be outside.
 //!
-//! The arithmetic is the kernel's, moved rather than rewritten. Rewriting to
+//! The arithmetic is that of the kernel, moved rather than rewritten. Rewriting to
 //! relocate would trade an implementation that has been verifying signatures
 //! on this system for an unknown one, and the point of the move is where the
 //! code runs, not what it computes.
 //!
 //! `KeyPair::generate` is not ported. It called a global RNG; the seed is the
-//! caller's to supply, and a signing library with ambient access to randomness
+//! caller to supply, and a signing library with ambient access to randomness
 //! is one that can be made to sign under a key someone else chose.
 
 #![no_std]
@@ -61,5 +61,7 @@ pub fn pubkey_from_secret(secret: &[u8; 32]) -> [u8; 32] {
     KeyPair::from_seed(*secret).public
 }
 
+#[cfg(test)]
+mod canonical_tests;
 #[cfg(test)]
 mod tests;
