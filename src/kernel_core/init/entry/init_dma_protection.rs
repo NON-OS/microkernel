@@ -41,6 +41,10 @@
  */
 /// Select the IOMMU, bring VT-d into service where DMAR described a unit, state the posture.
 pub(super) fn init_dma_protection() {
+    // The window before the tables of the kernel confine DMA (NKA-2026-140)
+    // is read from the boot log: kernel_entry and kernel_pci_ready (where
+    // the boot pass leaves a display mastering) to dma_protection_live.
+    crate::sys::bench::mark(b"dma_protection_start");
     #[cfg(all(target_arch = "x86_64", feature = "nonos-arch-iommu"))]
     {
         use crate::memory::iommu::{decide_no_iommu_posture, report_posture};
@@ -62,4 +66,5 @@ pub(super) fn init_dma_protection() {
         report_posture();
     }
     crate::arch::report_dma_posture();
+    crate::sys::bench::mark(b"dma_protection_live");
 }

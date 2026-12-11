@@ -51,6 +51,15 @@ until the tables of the kernel are live (`src/arch/x86_64/iommu/handover.rs`). O
 firmware that leaves none, the window is open to a device that masters on its
 own (NKA-2026-140).
 
+The length of the window is in the serial log of every boot, as `[BENCH] <ms> <event>`
+lines (`src/sys/bench/mark.rs`, milliseconds since kernel entry):
+`kernel_pci_ready` is where the boot pass leaves a display mastering,
+`dma_protection_start` and `dma_protection_live` bracket the IOMMU bring-up
+(`src/kernel_core/init/entry/init_dma_protection.rs`). The window the kernel
+owns is `dma_protection_live` less 0; the part with a display mastering after
+the boot pass, `dma_protection_live` less `kernel_pci_ready`. A measured value
+for a machine comes with the commit and the log it was read from.
+
 ## AMD-Vi
 
 `init` for AMD-Vi first takes every unit back from firmware, because a unit left
