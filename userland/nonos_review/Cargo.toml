@@ -1,0 +1,28 @@
+# NONOS userland: nonos_review
+#
+# NRV1, a review of a release of the Marketplace: stars and words about one
+# package, bound to the install receipt of the machine that wrote it and
+# signed with its review key. The writer and the strict reader, and the tag
+# that allows one review per receipt. Pure and no_std (abi/review.md).
+
+[package]
+name = "nonos_review"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "NRV1, a signed review of a Marketplace release bound to its install receipt; no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+blake3 = { version = "1.8", default-features = false, features = ["pure"] }
+nonos_ed25519 = { path = "../nonos_ed25519" }
+
+# Every test signs and checks; the arithmetic runs optimised, as it ships.
+[profile.dev]
+opt-level = 2
+
+[package.metadata.nonos]
+test-lane = true
