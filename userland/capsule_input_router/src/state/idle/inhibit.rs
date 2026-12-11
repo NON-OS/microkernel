@@ -18,6 +18,16 @@
 
 use super::Idle;
 
+/// Whether `sender` may take (`on`) or let go of an inhibit while `focused`
+/// is the process whose window has focus. Any client could take one, so a
+/// capsule with no window, or one per thread of it, held the screen awake
+/// and, with the setting on, auto-lock off (NKA-2026-116); one is now taken
+/// only by the process whose window the user is looking at, so each capsule
+/// holds at most its window one. Letting go is always allowed.
+pub fn may_inhibit(on: bool, sender: u32, focused: u32) -> bool {
+    !on || (sender != 0 && sender == focused)
+}
+
 impl Idle {
     /// `pid` holds the screen awake (`on`) or lets it go; false when the
     /// table is full.

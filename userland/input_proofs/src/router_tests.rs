@@ -39,6 +39,8 @@ mod router_display_tests;
 mod router_focus_tests;
 #[path = "router_hold_end_tests.rs"]
 mod router_hold_end_tests;
+#[path = "router_idle_focus_tests.rs"]
+mod router_idle_focus_tests;
 #[path = "router_idle_tests.rs"]
 mod router_idle_tests;
 #[path = "router_policy_turn_tests.rs"]

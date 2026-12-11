@@ -19,7 +19,7 @@ pub mod chord;
 pub mod deliver;
 pub mod dispatch;
 mod fanout;
-mod focus_now;
+pub(crate) mod focus_now;
 pub mod grab_rule;
 mod held;
 mod key_deliver;

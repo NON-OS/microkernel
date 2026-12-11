@@ -16,12 +16,14 @@
 
 //! IDLE_INHIBIT (0x0007): the caller holds the screen awake (body u32 1)
 //! or lets it go (0), as zwp_idle_inhibit_manager_v1 asks while a surface
-//! that wants it is visible. Any client may; at most `MAX_INHIBITORS` at
-//! once (E_BUSY past that), and a process that exits lets go. It holds back
+//! that wants it is visible. Only the process whose window has focus takes
+//! one (E_ACCES otherwise; may_inhibit); at most `MAX_INHIBITORS` at once
+//! (E_BUSY past that), and a process that exits lets go. It holds back
 //! the screen blank only; it never wakes a blank screen.
 
-use crate::protocol::{read_u32, Request, E_BUSY, E_INVAL};
+use crate::protocol::{read_u32, Request, E_ACCES, E_BUSY, E_INVAL};
 use crate::server::respond;
+use crate::state::idle::inhibit::may_inhibit;
 use crate::state::Context;
 
 pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
@@ -32,6 +34,11 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
             return;
         }
     };
+    let focused = if on { crate::route::focus_now::focus_now(ctx) } else { 0 };
+    if !may_inhibit(on, sender_pid, focused) {
+        let _ = respond::status(sender_pid, req, E_ACCES, tx);
+        return;
+    }
     let code = if ctx.idle.inhibit(sender_pid, on) { 0 } else { E_BUSY };
     let _ = respond::status(sender_pid, req, code, tx);
 }

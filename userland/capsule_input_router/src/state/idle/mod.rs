@@ -28,7 +28,7 @@ pub const RETRY_MS: i64 = 1000;
 const MINUTE_MS: i64 = 60_000;
 
 mod auto_lock;
-mod inhibit;
+pub mod inhibit;
 mod tell;
 
 pub use auto_lock::AutoLock;
