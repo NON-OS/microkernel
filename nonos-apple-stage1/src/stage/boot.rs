@@ -20,7 +20,7 @@
 
 use core::ptr::addr_of;
 
-use super::cores::start_cores;
+use super::cores::{boot_mpidr, start_cores};
 use super::report::{console, status, stop};
 use super::stop::Stop;
 use crate::adt::Adt;
@@ -92,6 +92,8 @@ pub(super) fn boot(args_at: u64, base: u64) -> Booted {
         c.dec(started);
         c.write(b", checked in ");
         c.dec(up);
+        c.write(b", booting core MPIDR ");
+        c.hex(boot_mpidr());
         c.write(b"\n");
     }
     // The symbol of the linker for the end of the image, bss included.

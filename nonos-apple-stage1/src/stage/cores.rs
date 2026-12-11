@@ -97,3 +97,14 @@ pub(super) fn start_cores(m: &Machine, base: u64) -> (u64, u64) {
     unsafe { write_volatile(addr_of_mut!(STAGE1_STARTED), started << 32 | up) };
     (started, up)
 }
+
+/// The MPIDR_EL1 of the booting core, which the entry of the kernel takes as the boot
+//those of / CPU: whether its affinity is zero on the M5 is read off the panel.
+pub fn boot_mpidr() -> u64 {
+    let v: u64;
+    // SAFETY: reading MPIDR_EL1 at EL2 has no effect.
+    unsafe {
+        core::arch::asm!("mrs {}, mpidr_el1", out(reg) v, options(nomem, nostack, preserves_flags))
+    };
+    v
+}

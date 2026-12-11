@@ -32,7 +32,7 @@ boot of `NONOS` from the startup options. Passes, on the panel, top left:
     SoC t0x8142, RAM <base> + <MiB> MiB, AIC3 at <address>, 10 cores
     panel <width>x<height>, depth <32 or 30>, stride <n> bytes
     random-seed <n> bytes
-    cores started 9, checked in 9
+    cores started 9, checked in 9, booting core MPIDR 0x<hex>
     arena at <address>, <n> MiB
     kernel device tree written, <n> bytes
 

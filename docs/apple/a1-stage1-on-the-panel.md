@@ -42,7 +42,7 @@ draws, on a black screen, top left:
     SoC t0x8142, RAM <base> + <MiB> MiB, AIC3 at <address>, 10 cores
     panel <width>x<height>, depth <bits>, stride <n> bytes
     random-seed <n> bytes
-    cores started 9, checked in 9
+    cores started 9, checked in 9, booting core MPIDR 0x<hex>
     arena at <address>, <n> MiB
     kernel device tree written, <n> bytes
     no kernel is carried; stopped here (status 0x50)
@@ -56,7 +56,9 @@ The whole panel, sharp enough to read every line, with: SoC t0x8142 (the
 console prints every hex value with its 0x); the
 RAM size, which for 24 GB is about 24,000 MiB less the region iBoot
 keeps; AIC3; 10 cores; cores started and checked in both 9, the booting
-core being the tenth; and the final line with status 0x50. Two lines
+core being the tenth, and the MPIDR of that core, whose low byte (Aff0) the
+the entry of kernel reads as the boot CPU (`src/arch/aarch64/asm/start.S`);
+and the final line with status 0x50. Two lines
 answer what the next rows depend on: the depth of the panel (32 is 8 bits a
 channel, 30 is 10 bits a channel; the stage hands either over and the
 the console of kernel draws both), and whether iBoot
