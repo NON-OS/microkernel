@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 const POLL: u64 = 0;
 
-pub fn poll(endpoint: u64, buf: &mut [u8], sender: *mut u32) -> i64 {
-    mk_ipc_recv_from(endpoint, buf.as_mut_ptr(), buf.len(), POLL, sender)
+pub fn poll(endpoint: u64, buf: &mut [u8], sender: &mut u32) -> i64 {
+    ipc_recv_from(endpoint, buf, POLL, sender, None)
 }
