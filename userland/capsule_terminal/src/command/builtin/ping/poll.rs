@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_call, mk_time_millis};
+use nonos_libc::{ipc_call, mk_time_millis};
 
 use super::icmp::{parse_reply, ECHO_REPLY};
 use super::{HDR_LEN, IP_MAGIC, OP_POLL_PACKET, PING_ID, PROTO_ICMP};
@@ -29,7 +29,7 @@ pub fn poll_once(port: u32, dst: [u8; 4], t0: i64, want_seq: u16) -> Option<u64>
     req[16..20].copy_from_slice(&1u32.to_le_bytes());
     req[20] = PROTO_ICMP;
     let mut rx = [0u8; 96];
-    let n = mk_ipc_call(port as u64, req.as_ptr(), req.len(), rx.as_mut_ptr(), rx.len());
+    let n = ipc_call(port as u64, &req, &mut rx[..], 0);
     if n < (HDR_LEN + 9) as i64 || u16::from_le_bytes([rx[8], rx[9]]) != E_OK {
         return None;
     }

@@ -16,7 +16,7 @@
 
 use core::mem::size_of;
 
-use nonos_libc::{mk_proc_stat, mk_uptime_ms, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, mk_uptime_ms, ProcStatEntry, ProcStatHeader};
 
 use super::derive::cpu_pct;
 use super::mem::summarize;
@@ -31,7 +31,7 @@ const ENTRY_LEN: usize = size_of::<ProcStatEntry>();
 /// exists solely as a delta between two samples.
 pub fn poll(prev: &Sample) -> Sample {
     let mut buf = [0u8; HEADER_LEN + MAX_PROCS * ENTRY_LEN];
-    let written = mk_proc_stat(buf.as_mut_ptr(), MAX_PROCS as u32);
+    let written = proc_stat_into(&mut buf[..]);
     let mut out = Sample::EMPTY;
     out.uptime_ms = mk_uptime_ms().max(0) as u64;
     if written <= 0 {

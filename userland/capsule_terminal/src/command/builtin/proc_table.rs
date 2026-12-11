@@ -21,7 +21,7 @@ use alloc::vec;
 use alloc::vec::Vec;
 use core::mem::size_of;
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 /// Entries read at most, so a crowded table cannot make one call allocate
 /// without bound.
@@ -29,13 +29,13 @@ const MAX_ENTRIES: usize = 512;
 
 /// Every process the table lists, or nothing when the kernel refused.
 pub fn table() -> Vec<ProcStatEntry> {
-    let count = mk_proc_stat(core::ptr::null_mut(), 0);
+    let count = proc_stat_into(&mut []);
     if count <= 0 {
         return Vec::new();
     }
     let max = (count as usize).saturating_add(8).min(MAX_ENTRIES);
     let mut buf = vec![0u8; size_of::<ProcStatHeader>() + max * size_of::<ProcStatEntry>()];
-    let got = mk_proc_stat(buf.as_mut_ptr(), max as u32);
+    let got = proc_stat_into(&mut buf[..]);
     if got <= 0 {
         return Vec::new();
     }

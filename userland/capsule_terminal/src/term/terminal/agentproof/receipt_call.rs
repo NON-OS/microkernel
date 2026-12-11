@@ -20,7 +20,7 @@
 use alloc::string::String;
 
 use nonos_app_skeleton::discover::lookup_service;
-use nonos_libc::{mk_ipc_call_timeout, mk_prove_job, mk_uptime_ms, mk_yield, PROVE_JOB_RECEIPT};
+use nonos_libc::{ipc_call, mk_prove_job, mk_uptime_ms, mk_yield, PROVE_JOB_RECEIPT};
 
 use super::receipt_frame::{reply, request};
 
@@ -54,7 +54,7 @@ pub fn status<'a>(
 ) -> Option<(i32, &'a [u8])> {
     let tx = request(op, id, body);
     let n =
-        mk_ipc_call_timeout(port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len(), CALL_MS);
+        ipc_call(port as u64, &tx, &mut rx[..], CALL_MS);
     reply(rx.get(..usize::try_from(n).ok()?)?, op, id)
 }
 

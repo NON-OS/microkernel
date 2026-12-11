@@ -21,7 +21,7 @@
 use alloc::vec::Vec;
 use core::mem::{offset_of, size_of};
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 use nonos_scene::drive::Totals;
 
 use super::reading::{u64_at, Capsule, Reading};
@@ -33,7 +33,7 @@ const ENTRY: usize = size_of::<ProcStatEntry>();
 /// The table now, or None when the kernel would not answer.
 pub fn read() -> Option<Reading> {
     let mut buf = [0u8; HEAD + MAX_PROCS * ENTRY];
-    let n = mk_proc_stat(buf.as_mut_ptr(), MAX_PROCS as u32);
+    let n = proc_stat_into(&mut buf[..]);
     if n < 0 {
         return None;
     }

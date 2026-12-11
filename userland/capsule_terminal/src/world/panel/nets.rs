@@ -19,7 +19,7 @@
 //! holding the street still.
 
 use alloc::{format, string::String};
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 /// The name of a capsule, its protocol magic and status op; the header
 /// length; how long a status may take, in ms, before it is called busy.
@@ -41,7 +41,7 @@ pub(crate) fn ask((service, magic, op): Ask) -> Result<[u8; 16], &'static str> {
     tx[4..6].copy_from_slice(&1u16.to_le_bytes());
     tx[6..8].copy_from_slice(&op.to_le_bytes());
     let mut rx = [0u8; HDR + 16];
-    let n = mk_ipc_call_timeout(port as u64, tx.as_ptr(), HDR, rx.as_mut_ptr(), rx.len(), WAIT_MS);
+    let n = ipc_call(port as u64, &tx[..HDR], &mut rx[..], WAIT_MS);
     if n < HDR as i64 {
         return Err("busy, did not answer");
     }
