@@ -1,7 +1,10 @@
 # The Tide model set
 
 The models agents run on, by role, each named by its upstream file, length
-and SHA-256 (the digest its Hugging Face LFS pointer names). Weights are
+and SHA-256 (the digest its Hugging Face LFS pointer names). The
+personality mounts the Qwen2.5-Coder parts under shorter names, without
+"-instruct" (`qwen2.5-coder-7b-q4_k_m-00001-of-00002.gguf`); the bytes and
+digests are the same. Weights are
 never in this tree. `open_model` names a model by this digest, and a role in
 the task graph (`role <role> <model>`, `abi/task_graph.md`) by its tier name.
 
@@ -29,13 +32,13 @@ through the waves of Tide.
 
 | Tier | File | Bytes | SHA-256 | Source |
 |---|---|---|---|---|
-| coder-7b | qwen2.5-coder-7b-q4_k_m-00001-of-00002.gguf | 3993201376 | 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be | Qwen/Qwen2.5-Coder-7B-Instruct-GGUF |
-| | qwen2.5-coder-7b-q4_k_m-00002-of-00002.gguf | 689872288 | 0183b3c850cfa96c31082c3af0123115300d3f62798c4448fa8f57bd0eac05e0 | |
-| coder-14b | qwen2.5-coder-14b-q4_k_m-00001-of-00002.gguf | 8000444480 | 310a553a856d7b238c05ed1b0cb877c4dca5b65c2286324854a1397149a00af2 | Qwen/Qwen2.5-Coder-14B-Instruct-GGUF |
-| | qwen2.5-coder-14b-q4_k_m-00002-of-00002.gguf | 987665920 | 7a52538b39090d99ce93b1b05a406b805427171f890dbef8684c57fb28b2d96a | |
-| coder-32b | qwen2.5-coder-32b-q4_k_m-00001-of-00003.gguf | 7990120512 | 0a9145d25318b7584094e77044cc256bc9f1374c8f168a3812119242b456f69b | Qwen/Qwen2.5-Coder-32B-Instruct-GGUF |
-| | qwen2.5-coder-32b-q4_k_m-00002-of-00003.gguf | 7943826304 | de1e27aa436e0856582eed095418fd3db8538b0d5d6e71b6362208b3a7f6d16f | |
-| | qwen2.5-coder-32b-q4_k_m-00003-of-00003.gguf | 3917389312 | 4d893bec57ae6b2c898c0f2f0f9804a5d855dc7091255b76f3671cb8787919fe | |
+| coder-7b | qwen2.5-coder-7b-instruct-q4_k_m-00001-of-00002.gguf | 3993201376 | 89f120544682078148c5a86117de9af3a65c339111262f2d3ff01d80d48b14be | Qwen/Qwen2.5-Coder-7B-Instruct-GGUF |
+| | qwen2.5-coder-7b-instruct-q4_k_m-00002-of-00002.gguf | 689872288 | 0183b3c850cfa96c31082c3af0123115300d3f62798c4448fa8f57bd0eac05e0 | |
+| coder-14b | qwen2.5-coder-14b-instruct-q4_k_m-00001-of-00002.gguf | 8000444480 | 310a553a856d7b238c05ed1b0cb877c4dca5b65c2286324854a1397149a00af2 | Qwen/Qwen2.5-Coder-14B-Instruct-GGUF |
+| | qwen2.5-coder-14b-instruct-q4_k_m-00002-of-00002.gguf | 987665920 | 7a52538b39090d99ce93b1b05a406b805427171f890dbef8684c57fb28b2d96a | |
+| coder-32b | qwen2.5-coder-32b-instruct-q4_k_m-00001-of-00003.gguf | 7990120512 | 0a9145d25318b7584094e77044cc256bc9f1374c8f168a3812119242b456f69b | Qwen/Qwen2.5-Coder-32B-Instruct-GGUF |
+| | qwen2.5-coder-32b-instruct-q4_k_m-00002-of-00003.gguf | 7943826304 | de1e27aa436e0856582eed095418fd3db8538b0d5d6e71b6362208b3a7f6d16f | |
+| | qwen2.5-coder-32b-instruct-q4_k_m-00003-of-00003.gguf | 3917389312 | 4d893bec57ae6b2c898c0f2f0f9804a5d855dc7091255b76f3671cb8787919fe | |
 | coder-v2-lite | DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf | 10364416768 | 603bd3f8a0281d16571da7c08bd661ee17ff0d1be6fcbd1b42242da257ef0bb8 | bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF |
 
 DeepSeek-Coder-V2-Lite is the `deepseek2` architecture (latent attention and
