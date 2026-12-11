@@ -52,7 +52,16 @@ fn every() -> Vec<Feed> {
             text: long,
         },
         Feed::Writing { task: 7, agent: 1, attempt: 2, path: "src/slug.py".into() },
-        Feed::Landed { task: 7, agent: 1, attempt: 2, files: 3, diff: [6; 32], tree: [7; 32] },
+        Feed::Landed {
+            task: 7,
+            agent: 1,
+            attempt: 2,
+            files: 3,
+            added: 40,
+            removed: 7,
+            diff: [6; 32],
+            tree: [7; 32],
+        },
         Feed::Review {
             task: 7,
             agent: 3,

@@ -64,6 +64,9 @@ pub enum Feed {
         agent: u16,
         attempt: u16,
         files: u16,
+        /// Lines the change adds and removes, over all its files.
+        added: u32,
+        removed: u32,
         diff: [u8; 32],
         tree: [u8; 32],
     },

@@ -26,7 +26,7 @@ use super::steps::Work;
 use crate::check::Outcome;
 use crate::engine::Engine;
 use crate::nevl::Feed;
-use crate::tree::Change;
+use crate::tree::{counts, Change};
 
 /// The `attempt` event of task `i` attempt `n`, and its feed record.
 pub fn started<E: Engine>(
@@ -50,7 +50,10 @@ pub fn landed<E: Engine>(
 ) -> Result<(), ForgeError> {
     w.rec.emit(i, n, Event::Merged { tree })?;
     let files = u16::try_from(change.len()).unwrap_or(u16::MAX);
-    w.rec.feed(&Feed::Landed { task: u32::from(i), agent: CODER, attempt: n, files, diff, tree })
+    let (added, removed) = (change.iter().map(counts))
+        .fold((0u32, 0u32), |(a, r), (x, y)| (a.saturating_add(x), r.saturating_add(y)));
+    let (task, attempt) = (u32::from(i), n);
+    w.rec.feed(&Feed::Landed { task, agent: CODER, attempt, files, added, removed, diff, tree })
 }
 
 /// The reviewer verdict, or none when the sealed tests are the only judge,

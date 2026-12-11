@@ -34,7 +34,7 @@ body = "task u32, agent u16, attempt u16, path text"
 [kinds.landed]
 number = 0x0109
 source = 1
-body = "task u32, agent u16, attempt u16, files u16, diff u8[32], tree u8[32]"
+body = "task u32, agent u16, attempt u16, files u16, added u32, removed u32, diff u8[32], tree u8[32]"
 
 [kinds.review]
 number = 0x010A

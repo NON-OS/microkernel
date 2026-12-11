@@ -47,7 +47,9 @@ fn names(feed: &[Feed]) -> Vec<String> {
             Feed::Attempt { attempt, .. } => format!("attempt {attempt}"),
             Feed::Tokens { role, .. } => format!("tokens {role}"),
             Feed::Writing { path, .. } => format!("writing {path}"),
-            Feed::Landed { files, .. } => format!("landed {files}"),
+            Feed::Landed { files, added, removed, .. } => {
+                format!("landed {files} +{added} -{removed}")
+            }
             Feed::Review { verdict, .. } => format!("review {verdict}"),
             Feed::Spend { .. } => "spend".into(),
             Feed::Refused { what, path, .. } => format!("refused {what} {path}"),
@@ -84,7 +86,7 @@ fn a_run_feeds_the_city_what_it_did_in_order() {
         "tokens 3",
         "spend",
         "review 0",
-        "landed 1",
+        "landed 1 +1 -0",
     ];
     assert_eq!(names(&feed), want);
     let roles: Vec<(u16, u8, &str)> = (feed.iter())

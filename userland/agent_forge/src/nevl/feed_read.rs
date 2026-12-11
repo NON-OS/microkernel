@@ -77,6 +77,8 @@ pub fn read_feed(kind: u16, body: &[u8]) -> Option<Result<Feed, String>> {
                 agent: r.u16()?,
                 attempt: r.u16()?,
                 files: r.u16()?,
+                added: r.u32()?,
+                removed: r.u32()?,
                 diff: r.arr()?,
                 tree: r.arr()?,
             })

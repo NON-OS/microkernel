@@ -50,9 +50,15 @@ impl Feed {
             Feed::Writing { task, agent, attempt, path } => {
                 b.u32(*task).u16(*agent).u16(*attempt).text(path)
             }
-            Feed::Landed { task, agent, attempt, files, diff, tree } => {
-                b.u32(*task).u16(*agent).u16(*attempt).u16(*files).bytes(diff).bytes(tree)
-            }
+            Feed::Landed { task, agent, attempt, files, added, removed, diff, tree } => b
+                .u32(*task)
+                .u16(*agent)
+                .u16(*attempt)
+                .u16(*files)
+                .u32(*added)
+                .u32(*removed)
+                .bytes(diff)
+                .bytes(tree),
             Feed::Review { task, agent, attempt, verdict, reason } => {
                 b.u32(*task).u16(*agent).u16(*attempt).u8(*verdict).text(reason)
             }
