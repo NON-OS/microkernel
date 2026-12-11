@@ -92,7 +92,7 @@ pub fn connect_allowed_to(
 #[cfg(feature = "dev-mirror")]
 fn is_dev_mirror(remote: smoltcp::wire::IpAddress, port: u16) -> bool {
     use smoltcp::wire::{IpAddress, Ipv4Address};
-    remote == IpAddress::Ipv4(Ipv4Address([10, 0, 2, 2])) && port == 8080
+    remote == IpAddress::Ipv4(Ipv4Address::new(10, 0, 2, 2)) && port == 8080
 }
 
 #[cfg(not(feature = "dev-mirror"))]
