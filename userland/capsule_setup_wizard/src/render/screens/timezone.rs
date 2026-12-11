@@ -30,7 +30,7 @@ pub fn draw(ctx: &Context) {
         ctx,
         b"Time zone",
         b"Hours from UTC, used by the menu bar clock. j adds an hour, k takes one off.",
-        b"ENTER NEXT  ESC BACK",
+        render::chrome::linear_footer(ctx.navigation.editing()),
     );
     let cv = &mut render::canvas(ctx);
     let mut text = [0u8; 6];
