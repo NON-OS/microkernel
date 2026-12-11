@@ -21,6 +21,7 @@ keeps its number and names the commit and the test that close it.
 | NoxListingRegistry | [NoxListingRegistry.md](NoxListingRegistry.md) | 0 | 0 | 1 | |
 | NoxProofAnchor | [NoxProofAnchor.md](NoxProofAnchor.md) | 0 | 0 | 0 | |
 | NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 3 | T8, T12; new at `82ef8a79f` |
+| NoxShieldPool | [NoxShieldPool.md](NoxShieldPool.md) | 0 | 3 | 5 | S1, S9; not one of the thirteen deployed |
 
 ## Fixed since the first pass
 
@@ -35,6 +36,7 @@ keeps its number and names the commit and the test that close it.
 | NoxJury J9, NoxMachineBond B11 | one machine that lost and retook its draw weight counted as many machines gone, and could close the jury minimum and fail every draw of an epoch | the bond records a machine once an epoch (`downAt`) | `test_cycles_of_one_machine_lower_the_count_by_one` |
 | NoxTpmChallenge T12 | a split panel, two jurors on not genuine against two on genuine, slashed the machine | a slash needs three jurors who voted not genuine; a panel that reaches neither burns the fee | `test_a_split_panel_slashes_nobody_and_burns_the_fee` |
 | NoxMachineBond B13, NoxTpmChallenge T4 | a fake that slashed itself or left before its verdict kept the key of a real TPM | every slash and every withdrawal moves the key; no withdrawal while a challenge is open | `test_a_challenged_fake_cannot_leave_before_its_verdict` |
+| NoxShieldPool S1 | an ETH credit to a wallet that writes on receive could never be claimed | `claim` passes 100,000 gas | `test_a_credit_to_a_wallet_that_writes_on_receive_is_claimed` |
 
 `9941cd2d0` is the earliest commit in this checkout; B1 and the vyper
 part of J1 are in the tree there.
@@ -50,4 +52,5 @@ part of J1 are in the tree there.
 
 ## Not yet reviewed
 
-- NoxShieldPool (`NoxShieldPool.vy` and the `shield_*.vy` modules).
+- None. NoxShieldPool was reviewed after the first pass; no verifier of
+  its statement exists in the tree, so it cannot be deployed from it.

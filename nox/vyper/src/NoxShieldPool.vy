@@ -37,6 +37,10 @@ event Transfer:
     record: bytes32
 
 PROOF_MAX: constant(uint256) = 16384
+# The gas a claim of ETH passes to the recipient (review S1): above the
+# payout, enough for a wallet that writes storage on receive, and under the
+# bound of the privilege check.
+CLAIM_GAS: constant(uint256) = 100000
 
 VERIFIER: public(immutable(address))
 TOKEN: public(immutable(address))
@@ -123,13 +127,18 @@ def settle(record: Bytes[sr.RECORD], proof: Bytes[PROOF_MAX], payee: address):
 def claim(to: address, asset: address):
     """
     @notice Pays `to` its whole credit in `asset` and clears it. Anyone may
-            call it.
+            call it. ETH goes with CLAIM_GAS, not the 2,300 of the payout:
+            a credit exists because `to` refused the bounded payout, so a
+            claim bounded the same way could never pay it.
     @param to The credited recipient.
     @param asset The token address, or the zero address for ETH.
-    @dev Reverts if nothing is owed, or the ETH send or token transfer fails.
+    @dev Reverts if nothing is owed, or the ETH call or token transfer
+         fails. The credit is cleared before the call and the function
+         holds the lock, so `to` cannot claim twice.
     """
     amount: uint256 = payout.take(to, asset)
     if asset == empty(address):
-        send(to, amount)
+        ok: bool = raw_call(to, b"", value=amount, gas=CLAIM_GAS, revert_on_failure=False)
+        assert ok, "claim"
     else:
         assert extcall Token(asset).transfer(to, amount), "transfer"

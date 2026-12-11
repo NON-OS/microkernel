@@ -170,3 +170,48 @@ def __default__():
     assert boa.env.get_balance(rejecter.address) == 4 * U
     with boa.reverts("nothing owed"):
         pool.claim(rejecter.address, K.EMPTY)
+
+
+def test_a_credit_to_a_wallet_that_writes_on_receive_is_claimed(env):
+    """The bounded payout cannot pay a wallet whose receive path writes
+    storage, so the ETH is credited; the claim passes CLAIM_GAS and pays it
+    (review S1)."""
+    _, pool = env
+    wallet = boa.loads("""
+# pragma version 0.4.3
+received: public(uint256)
+@external
+@payable
+def __default__():
+    self.received += msg.value
+""")
+    K.settle(pool, K.record(pool, amount_in=10, to=me()), value=10 * U)
+    rec = K.record(pool, amount_out=4, to=bytes.fromhex(wallet.address[2:]))
+    K.settle(pool, rec)
+    assert pool.owed(wallet.address, K.EMPTY) == 4 * U and wallet.received() == 0
+    pool.claim(wallet.address, K.EMPTY)
+    assert wallet.received() == 4 * U and boa.env.get_balance(wallet.address) == 4 * U
+    assert pool.owed(wallet.address, K.EMPTY) == 0
+
+
+def test_a_claim_bounds_the_gas_of_the_recipient(env):
+    """A recipient that needs more than CLAIM_GAS on receive is not paid:
+    the claim reverts with "claim" and the credit stays for a later claim
+    (review S1)."""
+    _, pool = env
+    hungry = boa.loads("""
+# pragma version 0.4.3
+slots: HashMap[uint256, uint256]
+@external
+@payable
+def __default__():
+    for i: uint256 in range(10):
+        self.slots[i] = msg.value
+""")
+    K.settle(pool, K.record(pool, amount_in=10, to=me()), value=10 * U)
+    K.settle(pool, K.record(pool, amount_out=4, to=bytes.fromhex(hungry.address[2:])))
+    assert pool.owed(hungry.address, K.EMPTY) == 4 * U
+    with boa.reverts("claim"):
+        pool.claim(hungry.address, K.EMPTY)
+    assert pool.owed(hungry.address, K.EMPTY) == 4 * U
+    assert boa.env.get_balance(hungry.address) == 0

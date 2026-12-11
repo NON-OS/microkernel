@@ -65,8 +65,9 @@ In this order; any failure reverts the whole transaction:
    is logged.
 9. A token deposit is taken from the sender by `transferFrom`.
 10. The payout, `amount out` units of the asset, goes to the counterparty
-    with bounded gas (2,300 for ETH, 60,000 for the token); if refused, it
-    is credited to the counterparty, and `claim(to, asset)` pays it later.
+    with bounded gas (2,300 passed for ETH, which the stipend of a call with
+    value raises, 60,000 for the token); if refused, it is credited to the
+    counterparty, and `claim(to, asset)` pays it later with 100,000 gas.
 11. Fee plus tip, in ETH units, are sent to `payee`.
 
 ## Roots
