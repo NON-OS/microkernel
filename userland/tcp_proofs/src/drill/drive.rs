@@ -60,6 +60,10 @@ impl Run {
 
     pub fn expect(&mut self, p: &Pkt, line: usize) -> Result<(), String> {
         let got = self.queue.pop_front().ok_or(format!("line {line}: nothing was sent"))?;
+        let (got, parts) = self.coalesce(got, p.len);
+        if parts > 1 {
+            self.diffs.push(format!("line {line}: sent as {parts} segments where the script's one is a TSO segment"));
+        }
         if self.local.is_none() && got.flags & crate::peer::SYN != 0 {
             self.local = Some((got.seq.wrapping_sub(p.start), got.sport));
         }
@@ -74,6 +78,28 @@ impl Run {
             }
             Err(e) => Err(format!("line {line}: {e}")),
         }
+    }
+
+    /// `got` and the segments queued right behind it that continue it, up
+    /// to `want` bytes: the scripts are recorded on Linux with TSO, which
+    /// hands its NIC one segment of several MSS that this stack sends as
+    /// several. A continuation has the next sequence number, the same ack
+    /// and the same flags but PSH, which only the last carries.
+    fn coalesce(&mut self, mut got: Seg, want: u32) -> (Seg, usize) {
+        let mut parts = 1;
+        while (got.payload.len() as u32) < want {
+            let Some(next) = self.queue.front() else { break };
+            let at = got.seq.wrapping_add(got.payload.len() as u32);
+            let psh = crate::peer::PSH;
+            if next.seq != at || next.ack != got.ack || (next.flags | psh) != (got.flags | psh) {
+                break;
+            }
+            let Some(next) = self.queue.pop_front() else { break };
+            got.payload.extend_from_slice(&next.payload);
+            got.flags = next.flags;
+            parts += 1;
+        }
+        (got, parts)
     }
 }
 

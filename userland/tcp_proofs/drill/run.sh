@@ -23,6 +23,7 @@
 #
 #   userland/tcp_proofs/drill/run.sh OUT
 #
+# The stack runs as it ships: the capsule default normalised-syn profile.
 # OUT/report.txt holds one line per script: PASS, PASS-FIELDS (TCP fields
 # match, the stack chose its own window or options), FAIL, or N/A with the
 # reason the script cannot apply to net.tcp. N/A never counts as a pass.
@@ -49,6 +50,6 @@ if [ -n "${DRILL_FETCH_ONLY:-}" ]; then
 	exit 0
 fi
 (cd "$HERE/.." && DRILL_SUITE="$SUITE/gtests/net/tcp" DRILL_REPORT="$OUT/report.txt" \
-	cargo test --release --lib packetdrill_suite -- --ignored --nocapture) > "$OUT/cargo.out" 2>&1 ||
+	cargo test --release --lib --features normalised-syn packetdrill_suite -- --ignored --nocapture) > "$OUT/cargo.out" 2>&1 ||
 	{ echo "run.sh: the runner failed; see $OUT/cargo.out" >&2; exit 1; }
 tail -n 1 "$OUT/report.txt"
