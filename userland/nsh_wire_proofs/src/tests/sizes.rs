@@ -127,5 +127,5 @@ fn an_escalation_in_user_auth_is_still_refused_by_the_parser() {
 fn the_largest_escalate_fits_the_session_cap() {
     let body = escalate(&largest_grant().bytes());
     assert!(nsh_wire::escalate(&body).is_ok());
-    assert!(split(&framed(Kind::Escalate, &body), Expect::ServerSession).is_ok());
+    assert!(split(&super::pad::padded(Kind::Escalate, &body), Expect::ServerSession).is_ok());
 }

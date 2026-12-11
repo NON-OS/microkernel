@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Starting an admitted session: a fresh id, `AUTH_OK`, the record's header,
+//! Starting an admitted session: a fresh id, `AUTH_OK`, the header of the record,
 //! and the session keys in place of the handshake keys and secret.
 
 use super::admit::auth_ok;
@@ -67,6 +67,7 @@ impl<A: Attestation, S: HostSigner, R: Roles> Server<A, S, R> {
             stopping: None,
             closing: false,
             pending: None,
+            held: Default::default(),
             active: None,
         });
         self.stage = Stage::Session;

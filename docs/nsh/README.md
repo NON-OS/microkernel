@@ -12,6 +12,7 @@ logs in with a role grant signed by a hybrid key.
 | [nsh-v1-wire.md](nsh-v1-wire.md) | Encoding, names, framing, stage caps, hellos, transcript, constants. | `userland/nsh_wire`, `userland/nsh_crypto` |
 | [nsh-v1-wire-keys.md](nsh-v1-wire-keys.md) | Keys, labels, sealed frames and their limits. | `userland/nsh_crypto` |
 | [nsh-v1-wire-handshake.md](nsh-v1-wire-handshake.md) | `HOST_PROOF`, `USER_AUTH`, `AUTH_OK`, `AUTH_REFUSED`, `ABORT`. | `userland/nsh_wire`, `userland/nsh_client` |
+| [nsh-v1-wire-pace.md](nsh-v1-wire-pace.md) | Version 3: session frames padded to fixed buckets, `KEEPALIVE`, the client and server pacing, what an observer still learns. | `userland/nsh_wire`, `userland/nsh_client`, `userland/nsh_server` |
 | [nsh-v1-wire-session.md](nsh-v1-wire-session.md) | Session frames, what each side may receive in each phase, the ending order, reason codes. | `userland/nsh_wire`, `userland/nsh_client` |
 | [nsh-v1-attest.md](nsh-v1-attest.md) | The client check of a host, steps 1 to 8, the challenge. | `userland/nsh_attest`, `userland/nsh_client` |
 | [nsh-v1-attest-boot.md](nsh-v1-attest-boot.md) | Step 5: the boot chain, PCR rules. | `userland/nsh_attest` |

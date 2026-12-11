@@ -48,7 +48,7 @@ There is one order. Each side admits only the frames its stage allows
 | 4 | client | (check) | | The client checks the host ([nsh-v1-attest.md](nsh-v1-attest.md)). A refusal is answered `ABORT(POLICY)`. |
 | 5 | client to server | `USER_AUTH` | handshake keys | User public key, base grant, user signature over the transcript. |
 | 6 | server to client | `AUTH_OK` or `AUTH_REFUSED` | handshake keys | `AUTH_OK` ends the handshake. Both sides derive the session keys under `TH(AUTH_OK)`. |
-| 7 | both | session frames | session keys | `INPUT`, `OUTPUT`, `WINDOW`, `SIGNAL`, `ESCALATE`, `ESCALATE_RESULT`. |
+| 7 | both | session frames | session keys, padded | `INPUT`, `OUTPUT`, `WINDOW`, `SIGNAL`, `KEEPALIVE`, `ESCALATE`, `ESCALATE_RESULT`. |
 | 8 | server to client | `EXIT`, `RECORD` parts, `CLOSE` | session keys | The ending order ([nsh-v1-wire-session.md](nsh-v1-wire-session.md)). |
 
 Either side may send `ABORT` where the receiving stage admits it. After a
@@ -85,9 +85,13 @@ Implemented in: `userland/nsh_wire/src/keys.rs`, `userland/nsh_crypto/src/kem.rs
 | Field | Value |
 |---|---|
 | Magic | `NSH1` |
-| `VERSION` | 2 |
+| `VERSION` | 3 |
 | `SUITE` | 1 |
 
+- Version 3 pads every session frame to a fixed bucket and adds
+  `KEEPALIVE`, with the client and server pacing what they send
+  ([nsh-v1-wire-pace.md](nsh-v1-wire-pace.md)). A version 2 peer is told
+  `VERSION` at the hello.
 - Version 2 sets the handshake cap (`AUTH_CAP`) to 1152 KiB, because
   `HOST_PROOF` carries an attestation document with up to 1 MiB of event
   log. A version 1 peer, whose cap is 256 KiB, is told `VERSION` at the

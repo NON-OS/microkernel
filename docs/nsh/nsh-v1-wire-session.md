@@ -1,7 +1,9 @@
 # nsh/1 session frames
 
 The frames sent after `AUTH_OK`, under the session keys. Framing, sealing
-and the handshake are in [nsh-v1-wire.md](nsh-v1-wire.md).
+and the handshake are in [nsh-v1-wire.md](nsh-v1-wire.md). Every session
+frame is padded to a fixed bucket, and the client and server pace what they
+send ([nsh-v1-wire-pace.md](nsh-v1-wire-pace.md)).
 
 ## Frame bodies
 
@@ -11,6 +13,7 @@ and the handshake are in [nsh-v1-wire.md](nsh-v1-wire.md).
 | `0x31` | `OUTPUT` | server | 1 to 16 384 terminal bytes |
 | `0x32` | `WINDOW` | client | `cols: u16`, `rows: u16`, each 1 to 1000 |
 | `0x33` | `SIGNAL` | client | one byte: 1 `Interrupt`, 2 `End` |
+| `0x34` | `KEEPALIVE` | both | empty ([nsh-v1-wire-pace.md](nsh-v1-wire-pace.md)) |
 | `0x40` | `ESCALATE` | client | `bytes16(1..11 756)`: one `nsh-grant/1` escalation grant |
 | `0x41` | `ESCALATE_RESULT` | server | `reason: u16`, `expires_ms: u64` |
 | `0x50` | `EXIT` | server | `status: i32` |
@@ -58,8 +61,8 @@ Implemented in: `userland/nsh_wire/src/session.rs`, `userland/nsh_wire/src/sessi
 | `HostProof` | client | `HOST_PROOF`, `ABORT` |
 | `UserAuth` | server | `USER_AUTH`, `ABORT` |
 | `AuthResult` | client | `AUTH_OK`, `AUTH_REFUSED`, `ABORT` |
-| `ServerSession` | server | `INPUT`, `WINDOW`, `SIGNAL`, `ESCALATE`, `CLOSE`, `ABORT` |
-| `ClientSession` | client | `OUTPUT`, `ESCALATE_RESULT`, `EXIT`, `RECORD`, `CLOSE`, `ABORT` |
+| `ServerSession` | server | `INPUT`, `WINDOW`, `SIGNAL`, `KEEPALIVE`, `ESCALATE`, `CLOSE`, `ABORT` |
+| `ClientSession` | client | `OUTPUT`, `KEEPALIVE`, `ESCALATE_RESULT`, `EXIT`, `RECORD`, `CLOSE`, `ABORT` |
 
 A known type outside the set of its stage is refused as out of order and
 answered `PROTOCOL`.
@@ -75,6 +78,7 @@ has gone (`Running`, `Exited`, `Record`, `RecordDone`), whether an
 | Frame received | Admitted when | Effect |
 |---|---|---|
 | `OUTPUT` | ending is `Running` | Output is shown. |
+| `KEEPALIVE` | ending is `Running` or `Exited` | Nothing. |
 | `ESCALATE_RESULT` | an `ESCALATE` is unanswered, and ending is `Running` or `Exited` | The escalation is answered. |
 | `EXIT` | ending is `Running` | Ending becomes `Exited`. |
 | `RECORD` | ending is not `RecordDone` | The part is added. Ending becomes `Record`, or `RecordDone` on the part flagged last. |
@@ -89,7 +93,7 @@ Implemented in: `userland/nsh_client/src/client/stage.rs`, `userland/nsh_client/
 
 | Frame | Allowed when |
 |---|---|
-| `INPUT`, `WINDOW`, `SIGNAL` | ending is `Running` and the client has not sent `CLOSE` |
+| `INPUT`, `WINDOW`, `SIGNAL`, `KEEPALIVE` | ending is `Running` and the client has not sent `CLOSE` |
 | `ESCALATE` | ending is `Running`, the client has not sent `CLOSE`, and no `ESCALATE` is unanswered |
 | `CLOSE` | once, at any point of the session |
 | `ABORT` | on a refusal, while a key exists to seal it |

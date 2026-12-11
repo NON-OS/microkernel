@@ -15,12 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The client side of nsh/1. A `Client` is sans-IO: the caller feeds it
-//! the server's bytes and sends the bytes it hands back. It reads no clock
+//! the server bytes and sends the bytes it hands back. It reads no clock
 //! and no entropy: the time, the X-Wing seed, the client random and the
 //! signing randomness all come from the caller. The host is accepted only
 //! through its hybrid signature over the transcript, its enrolment under
 //! the fleet authority, and an attestation check the caller supplies
-//! (`Attester`); the user's key and grant leave only after all of these
+//! (`Attester`); the user key and grant leave only after all of these
 //! pass. `verify_record` checks a session record offline. The
 //! specification is docs/nsh/nsh-v1*.md.
 
@@ -48,6 +48,7 @@ mod hybrid;
 mod nonos;
 #[cfg(feature = "nonos")]
 mod nonos_refusal;
+pub mod pace;
 mod policy;
 mod quoted;
 mod record;

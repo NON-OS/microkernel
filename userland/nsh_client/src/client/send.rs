@@ -23,16 +23,15 @@ use crate::Refusal;
 use alloc::vec;
 use alloc::vec::Vec;
 use nsh_crypto::CryptoError;
-use nsh_wire::{len_field, Expect, Kind, WireError, TAG_LEN};
+use nsh_wire::{inner_len, len_field, write_inner, Expect, Kind, WireError, TAG_LEN};
 
 impl<A, S> Client<A, S> {
     /// Seal one frame for a server waiting at `peer` and queue it.
     pub(super) fn send(&mut self, kind: Kind, body: &[u8], peer: Expect) -> Result<(), Refusal> {
         let len = len_field(body.len(), peer).map_err(Refusal::Unsendable)?;
         let sealer = self.sealer.as_mut().ok_or(Refusal::Ended)?;
-        let mut inner = Vec::with_capacity(1 + body.len());
-        inner.push(kind.byte());
-        inner.extend_from_slice(body);
+        let mut inner = vec![0u8; inner_len(body.len(), peer).map_err(Refusal::Unsendable)?];
+        write_inner(kind, body, peer, &mut inner).map_err(Refusal::Unsendable)?;
         let mut sealed = vec![0u8; inner.len() + TAG_LEN];
         let done = sealer.seal(len, &inner, &mut sealed);
         nonos_hash::wipe(&mut inner);

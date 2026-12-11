@@ -14,17 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One session over TCP: the client's bytes out, the host's in, keys from
-//! standard input as they come, the shell's output to standard output, and
-//! the client's events reported on standard error. Ctrl-], or the end of
-//! standard input, closes the session; the host then sends the shell's
+//! One session over TCP: the client bytes out, the host in, keys from
+//! standard input as they come, the shell output to standard output, and
+//! the events of the client reported on standard error. Ctrl-], or the end of
+//! standard input, closes the session; the host then sends the shell
 //! exit status and the signed record, within `start.close_wait` or the
 //! client gives up on it.
 
 use super::explain::Ended;
 use super::report::Report;
+use super::resize::Resize;
+use super::session_keys::{keys_in, paced};
 pub use super::start::Start;
-use super::{resize::Resize, session_keys::keys_in};
+use crate::pace::Pacer;
 use crate::{Client, Event, NonosAttester, UserKey};
 use alloc::vec::Vec;
 use std::io::{ErrorKind, Read, Write};
@@ -34,7 +36,7 @@ use std::time::{Duration, Instant};
 
 pub type Nsh = Client<NonosAttester, UserKey>;
 
-/// Run to the end; the shell's exit status, or the refusal that ended it.
+/// Run to the end; the shell exit status, or the refusal that ended it.
 pub fn run(
     c: &mut Nsh,
     sock: &mut TcpStream,
@@ -42,7 +44,12 @@ pub fn run(
     start: &Start,
     r: &mut Report,
 ) -> Result<i32, Ended> {
-    sock.set_read_timeout(Some(Duration::from_millis(20))).map_err(|_| Ended::Lost)?;
+    sock.set_read_timeout(Some(Duration::from_millis(5))).map_err(|_| Ended::Lost)?;
+    let begun = Instant::now();
+    let ms = || begun.elapsed().as_millis() as u64;
+    let mut seed = [0u8; 4];
+    let _ = super::urandom(&mut seed);
+    let mut pacer = Pacer::new(0, u32::from_le_bytes(seed));
     let (mut buf, mut status, mut typing) = (alloc::vec![0u8; 65_536], 0, false);
     // Until the login, the host has `start.handshake` to answer; after it,
     // a session may stay quiet as long as the person at it likes.
@@ -73,7 +80,8 @@ pub fn run(
             r.event(c, &e);
         }
         if typing {
-            typing = resize.poll(c).and_then(|()| keys_in(c, keys))?;
+            typing = resize.poll(c).and_then(|()| keys_in(c, keys, &mut pacer, ms()))?;
+            typing = typing && paced(c, &mut pacer, ms())?;
             if !typing {
                 closed_by = Instant::now().checked_add(start.close_wait);
             }

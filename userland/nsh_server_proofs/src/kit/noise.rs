@@ -19,7 +19,7 @@
 //! frames (a u16 length, then type and body) once `HOST_PROOF` is sent; 2,
 //! sealed frames once the session runs. Whatever arrives, the server never
 //! panics; every frame it sends opens and is one the client may receive
-//! then; nobody is admitted without the user's signature; nothing follows
+//! then; nobody is admitted without the signature of the user; nothing follows
 //! the end; and a session that ends has its record signed and checking.
 
 use super::noise_check::{allowed, record_checks};
@@ -52,7 +52,12 @@ fn sealed(stage: u8, mut rest: &[u8]) {
         }
     }
     let frames = r.raw.open(&out);
-    let opened: usize = frames.iter().map(|(_, b)| 4 + 1 + b.len() + TAG_LEN).sum();
+    // A session frame is padded to its bucket; a handshake frame is not.
+    let inner = |n: usize| match r.raw.session {
+        true => nsh_wire::pad::padded_len(n).expect("bucket"),
+        false => 1 + n,
+    };
+    let opened: usize = frames.iter().map(|(_, b)| 4 + inner(b.len()) + TAG_LEN).sum();
     assert_eq!(opened, out.len(), "every frame the server sent opens");
     frames.iter().for_each(|(k, b)| allowed(stage, *k, b));
     let admits = r.events[before..].iter().filter(|e| matches!(e, Event::Admit(_))).count();

@@ -27,12 +27,14 @@ pub struct Server {
     pub(super) sealer: Option<Sealer>,
     pub(super) opener: Option<Opener>,
     pub(super) hs: Option<Secret<64>>,
+    /// Set once `AUTH_OK` is sealed: from then on both directions pad.
+    pub(super) session: bool,
 }
 
 impl Default for Server {
     fn default() -> Self {
         let (th, th_hello) = (Transcript::default(), [0; 64]);
-        Server { th, th_hello, sealer: None, opener: None, hs: None }
+        Server { th, th_hello, sealer: None, opener: None, hs: None, session: false }
     }
 }
 
@@ -69,7 +71,14 @@ impl Server {
         [&len[..], &out].concat()
     }
 
+    /// Seal a frame as the server would: padded once the session runs.
     pub fn seal(&mut self, kind: Kind, body: &[u8]) -> Vec<u8> {
-        self.seal_inner(&[&[kind.byte()][..], body].concat())
+        if !self.session {
+            return self.seal_inner(&[&[kind.byte()][..], body].concat());
+        }
+        let e = Expect::ClientSession;
+        let mut inner = vec![0u8; nsh_wire::inner_len(body.len(), e).unwrap()];
+        nsh_wire::write_inner(kind, body, e, &mut inner).unwrap();
+        self.seal_inner(&inner)
     }
 }

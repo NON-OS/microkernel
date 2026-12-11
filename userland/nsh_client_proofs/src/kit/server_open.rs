@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Opening what the client sent, frame by frame, with the server's own
+//! Opening what the client sent, frame by frame, with the server
 //! count.
 
 use super::server::Server;
@@ -30,7 +30,10 @@ impl Server {
             let sealed = wire.get(4..4 + n)?;
             let mut inner = vec![0u8; n.saturating_sub(TAG_LEN)];
             self.opener.as_mut()?.open(len, sealed, &mut inner).ok()?;
-            frames.push((inner[0], inner[1..].to_vec()));
+            frames.push(match self.session {
+                true => nsh_wire::pad::unpad(&inner).map(|(t, b)| (t, b.to_vec())).ok()?,
+                false => (inner[0], inner[1..].to_vec()),
+            });
             wire = &wire[4 + n..];
         }
         wire.is_empty().then_some(frames)

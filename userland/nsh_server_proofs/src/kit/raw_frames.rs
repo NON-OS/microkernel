@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The raw client's frames: sealing whatever a proof asks for, and opening
+//! The frames of the raw client: sealing whatever a proof asks for, and opening
 //! what the server sends.
 
 use super::raw::Raw;
@@ -30,8 +30,15 @@ impl Raw {
         [&len[..], &out].concat()
     }
 
+    /// Seal a frame as the client would: padded once the session runs.
     pub fn seal(&mut self, kind: Kind, body: &[u8]) -> Vec<u8> {
-        self.seal_inner(&[&[kind.byte()][..], body].concat())
+        if !self.session {
+            return self.seal_inner(&[&[kind.byte()][..], body].concat());
+        }
+        let e = nsh_wire::Expect::ServerSession;
+        let mut inner = vec![0u8; nsh_wire::inner_len(body.len(), e).expect("fits")];
+        nsh_wire::write_inner(kind, body, e, &mut inner).expect("written");
+        self.seal_inner(&inner)
     }
 
     /// Open every frame in `wire`, as (type, body); stops at the first
@@ -47,7 +54,13 @@ impl Raw {
             if o.open(len, sealed, &mut inner).is_err() {
                 break;
             }
-            frames.push((inner[0], inner[1..].to_vec()));
+            frames.push(match self.session {
+                true => match nsh_wire::pad::unpad(&inner) {
+                    Ok((t, b)) => (t, b.to_vec()),
+                    Err(_) => break,
+                },
+                false => (inner[0], inner[1..].to_vec()),
+            });
             wire = &wire[4 + n..];
         }
         frames

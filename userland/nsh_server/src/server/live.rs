@@ -31,6 +31,8 @@ pub(crate) struct Live {
     pub closing: bool,
     /// An escalation the host has been asked to start.
     pub pending: Option<Escalation>,
+    /// Output held for the next answer to the client (`pace`).
+    pub held: super::pace::Held,
     /// The escalation that runs.
     pub active: Option<Escalation>,
 }

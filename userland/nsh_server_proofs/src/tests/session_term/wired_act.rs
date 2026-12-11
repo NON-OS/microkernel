@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The session's events reach the shell, and what the client was sent.
+//! The events of the session reach the shell, and what the client was sent.
 
 use super::super::session_shell::Bare;
 use super::wired::Wired;
@@ -40,9 +40,19 @@ impl Wired {
         }
     }
 
+    /// Keys, as the paced client sends them: on one tick, then the next
+    /// `KEEPALIVE` on the next tick, whose answer carries the held echo.
     pub(super) fn keys(&mut self, bytes: &[u8]) {
         self.run.user(|c| c.input(bytes)).expect("input");
         self.act();
+        self.tick();
+    }
+
+    /// One tick of the client with no keys: a `KEEPALIVE`.
+    pub(super) fn tick(&mut self) {
+        if self.run.user(|c| c.keepalive()).is_ok() {
+            self.act();
+        }
     }
 
     /// Everything the client was sent to draw.

@@ -38,6 +38,7 @@ mod login_keys;
 mod order;
 mod order_open;
 mod own;
+mod pace;
 mod record_box;
 mod record_ckpt;
 mod record_ckpt_forged;

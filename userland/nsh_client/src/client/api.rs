@@ -32,6 +32,15 @@ impl<A, S> Client<A, S> {
         bytes.chunks(MAX_DATA).try_for_each(|c| self.send_session(Kind::Input, c))
     }
 
+    /// An empty `KEEPALIVE`: it keeps a quiet session open through NAT and
+    /// stands in for a keystroke on a tick that has none (`Pacer`). It
+    /// changes nothing on the host, and does not count as input against
+    /// the idle limit.
+    pub fn keepalive(&mut self) -> Result<(), Refusal> {
+        self.running()?;
+        self.send_session(Kind::Keepalive, &[])
+    }
+
     pub fn window(&mut self, cols: u16, rows: u16) -> Result<(), Refusal> {
         self.running()?;
         let mut body = [0u8; 4];
