@@ -21,6 +21,7 @@
 //! that chain: same accept or refuse, and on refusal the same rule.
 
 mod chain;
+mod edge_tests;
 mod kernel_side;
 mod rule;
 mod sign_side;

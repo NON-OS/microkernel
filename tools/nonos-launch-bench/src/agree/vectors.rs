@@ -38,12 +38,24 @@ impl Vector {
     }
 }
 
+/// The release vectors, each signed in the committed chain.
 pub fn all() -> Vec<Vector> {
-    let (mut out, mut cur) = (Vec::new(), None::<Vector>);
+    group(false)
+}
+
+/// The ed25519_edge group: the edge cases of the Ed25519 rule of
+/// NKA-2026-169 under a test key, written after the release vectors.
+pub fn edge() -> Vec<Vector> {
+    group(true)
+}
+
+fn group(edge: bool) -> Vec<Vector> {
+    let (mut out, mut cur, mut in_edge) = (Vec::new(), None::<Vector>, false);
     for line in VECTORS.lines().map(str::trim) {
+        in_edge |= line.starts_with("\"ed25519_edge\"");
         let Some((k, val)) = line.split_once("\": ") else {
             if line.starts_with('}') {
-                out.extend(cur.take().filter(|v| !v.scheme.is_empty()));
+                out.extend(cur.take().filter(|v| !v.scheme.is_empty() && in_edge == edge));
             }
             if line == "{" {
                 cur = Some(Vector::default());
