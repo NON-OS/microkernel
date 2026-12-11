@@ -50,10 +50,10 @@ pub fn rw(lu: &mut Lu, cdb: &[u8], data: Option<(u64, usize)>) -> Result<(), Sen
         let at = addr + i * bl as u64;
         if writing {
             let mut b = vec![0u8; bl];
-            unsafe { read(at, &mut b) };
+            read(at, &mut b);
             lu.data.insert(lba + i, b);
         } else {
-            unsafe { write(at, &lu.block(lba + i)) };
+            write(at, &lu.block(lba + i));
         }
     }
     Ok(())

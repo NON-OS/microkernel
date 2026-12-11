@@ -18,6 +18,8 @@
 //! address is the host address, so the device reads and writes the regions
 //! the driver hands it directly.
 
+use std::sync::Mutex;
+
 use crate::ufs::env::DmaBuf;
 
 /// A region, 8-byte aligned, kept alive while the model can reach it.
@@ -25,9 +27,15 @@ pub struct Region {
     words: Vec<u64>,
 }
 
+/// Every live region host span, so a bus address the driver wrote is
+/// checked before the model follows it.
+static LIVE: Mutex<Vec<(u64, usize)>> = Mutex::new(Vec::new());
+
 impl Region {
     pub fn new(bytes: usize) -> Self {
-        Self { words: vec![0; bytes.div_ceil(8)] }
+        let words = vec![0; bytes.div_ceil(8)];
+        LIVE.lock().unwrap().push((words.as_ptr() as u64, words.len() * 8));
+        Self { words }
     }
 
     pub fn buf(&self) -> DmaBuf {
@@ -36,16 +44,34 @@ impl Region {
     }
 }
 
-/// # Safety
-/// `bus` must be inside a live `Region` for `out.len()` bytes.
-pub unsafe fn read(bus: u64, out: &mut [u8]) {
-    std::ptr::copy_nonoverlapping(bus as *const u8, out.as_mut_ptr(), out.len());
+impl Drop for Region {
+    fn drop(&mut self) {
+        let at = self.words.as_ptr() as u64;
+        LIVE.lock().unwrap().retain(|&(base, _)| base != at);
+    }
 }
 
-/// # Safety
-/// As `read`, for `src.len()` bytes.
-pub unsafe fn write(bus: u64, src: &[u8]) {
-    std::ptr::copy_nonoverlapping(src.as_ptr(), bus as *mut u8, src.len());
+/// Whether `len` bytes at `bus` lie inside one live region; a driver that
+/// points the device anywhere else fails the test here.
+fn reached(bus: u64, len: usize) {
+    let inside = |&(base, n): &(u64, usize)| {
+        bus.checked_sub(base).is_some_and(|off| off.saturating_add(len as u64) <= n as u64)
+    };
+    assert!(LIVE.lock().unwrap().iter().any(inside), "device access outside every region");
+}
+
+pub fn read(bus: u64, out: &mut [u8]) {
+    reached(bus, out.len());
+    // SAFETY: `reached` found the span inside a live region, whose words
+    // nothing else borrows while the model runs.
+    unsafe { std::ptr::copy_nonoverlapping(bus as *const u8, out.as_mut_ptr(), out.len()) };
+}
+
+pub fn write(bus: u64, src: &[u8]) {
+    reached(bus, src.len());
+    // SAFETY: `reached` found the span inside a live region, whose words
+    // nothing else borrows while the model runs.
+    unsafe { std::ptr::copy_nonoverlapping(src.as_ptr(), bus as *mut u8, src.len()) };
 }
 
 pub fn be32(b: &[u8]) -> u32 {

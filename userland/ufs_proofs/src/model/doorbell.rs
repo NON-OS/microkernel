@@ -36,17 +36,17 @@ impl Model {
             return;
         }
         let mut d = [0u8; 32];
-        unsafe { read(base, &mut d) };
+        read(base, &mut d);
         let dw0 = le32(&d, 0);
         let ucd = (le32(&d, 20) as u64) << 32 | le32(&d, 16) as u64;
         let (dw6, dw7) = (le32(&d, 24), le32(&d, 28));
         let dir = (dw0 >> 25) & 3;
         self.host.borrow_mut().utrds.push((dw0 >> 28, dir));
         let mut upiu = [0u8; 32];
-        unsafe { read(ucd, &mut upiu) };
+        read(ucd, &mut upiu);
         let data = (dw7 & 0xFFFF != 0).then(|| {
             let mut e = [0u8; 16];
-            unsafe { read(ucd + (dw7 >> 16) as u64 * 4, &mut e) };
+            read(ucd + (dw7 >> 16) as u64 * 4, &mut e);
             (u64::from_le_bytes(e[0..8].try_into().unwrap()), le32(&e, 12) as usize + 1)
         });
         let rsp = match upiu[0] {
@@ -61,11 +61,9 @@ impl Model {
         if let Some((_, at, v)) = self.lie.get().filter(|l| l.0 == rsp[0]) {
             rsp[at] = v;
         }
-        unsafe {
-            write(ucd + (dw6 >> 16) as u64 * 4, &rsp);
-            let ocs = if upiu[0] == COMMAND { self.cfg.borrow().scsi_ocs } else { 0 };
-            write(base + 8, &[ocs]);
-        }
+        write(ucd + (dw6 >> 16) as u64 * 4, &rsp);
+        let ocs = if upiu[0] == COMMAND { self.cfg.borrow().scsi_ocs } else { 0 };
+        write(base + 8, &[ocs]);
         let mut h = self.host.borrow_mut();
         h.regs[(UTRLDBR / 4) as usize] &= !1;
         h.regs[(IS / 4) as usize] |= IS_UTRCS;

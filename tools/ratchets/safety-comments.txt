@@ -72,9 +72,6 @@ bare 1 userland/std_pal_proofs/src/trampoline_tests.rs
 bare 1 userland/tls_proofs/shim/src/crypto.rs
 bare 2 userland/tls_proofs/shim/src/ipc.rs
 bare 2 userland/tls_proofs/shim/src/serve.rs
-bare 4 userland/ufs_proofs/src/model/doorbell.rs
-bare 1 userland/ufs_proofs/src/model/scsi.rs
-bare 2 userland/ufs_proofs/src/model/scsi_io.rs
 bare 4 userland/upstream-src/atty-0.2.14/src/lib.rs
 bare 2 userland/upstream-src/ctrlc-3.5.2/src/lib.rs
 bare 2 userland/upstream-src/ctrlc-3.5.2/src/platform/unix/mod.rs

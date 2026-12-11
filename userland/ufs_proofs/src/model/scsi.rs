@@ -65,6 +65,6 @@ impl Model {
 pub fn put(data: Option<(u64, usize)>, src: &[u8]) {
     if let Some((addr, len)) = data {
         let n = len.min(src.len());
-        unsafe { write(addr, &src[..n]) };
+        write(addr, &src[..n]);
     }
 }
