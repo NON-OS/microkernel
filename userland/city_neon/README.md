@@ -27,6 +27,9 @@ Milestone pictures are in `docs/shots/`.
      piers, and each recent build is a ship at a berth: cargo glowing cyan
      if the build was signed, a red mast light if it failed. A minute after
      its build the ship sails out.
+   - The sea (`sea`): wherever nothing was drawn, the frame looks down onto
+     open water at street level, worked back per pixel through the
+     projection. The city stands as an island and its edge mirrors in it.
    - Buildings (`building`, `tower`, `facade`, `roof`, `style`, `sign`)
      are worked out from the record of their file:
      - lines give floors, size the footprint, edits the setbacks, and
@@ -91,7 +94,7 @@ Milestone pictures are in `docs/shots/`.
   - standing back, tiles in sight, and chunks (`tests/scale.rs`);
   - the crowd states, walks and figures (`tests/crowd.rs`);
   - the furniture (`tests/furniture.rs`), landmarks (`tests/landmarks.rs`)
-    and the harbour (`tests/harbour.rs`).
+    the harbour (`tests/harbour.rs`) and the sea (`tests/sea.rs`).
 - `userland/city_proofs`:
   - `tests/frames/neon.rs` draws the busiest district of the fixture close up,
     halfway back, and the whole city; agents at their doors; and an agent

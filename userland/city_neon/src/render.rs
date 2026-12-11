@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A whole frame of the neon city: the ground, the harbour, every building
+//! A whole frame of the neon city: the ground, the harbour, the sea, every building
 //! and figure in sight drawn into the buffers, then the wet streets, the
 //! bloom, the light pass and the rain.
 
@@ -104,6 +104,7 @@ impl Neon {
             super::avatar::draw(&mut self.g, &view, &p);
         }
         street_lights(&mut self.g, &view, &tiles, city.power.load_permille, now);
+        super::sea::sea(&mut self.g, &view, now);
         let wet = reflect(&self.g);
         let b = bloom(&self.g.emit, w, h);
         compose(&self.g, &b, &wet, &mut self.out);

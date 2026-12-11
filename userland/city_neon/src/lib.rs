@@ -54,6 +54,7 @@ pub mod rain;
 pub mod render;
 pub mod roof;
 pub mod rooms;
+pub mod sea;
 pub mod shape;
 pub mod sign;
 pub mod style;
