@@ -1,6 +1,6 @@
 # NONOS verification
 
-What NONOS checks about its own code, in three layers here and more in the
+What NONOS checks about its own code, in four layers here and more in the
 tree. The full inventory, with counts and what each piece does not cover, is
 [Proving the kernel](../docs/overview/proving-the-kernel.md), and every command to run the checks again is [Reproduce the proofs](../docs/build/reproduce-the-proofs.md).
 
@@ -56,6 +56,27 @@ reach it. Run:
 cd verification/verus
 verus --crate-type=lib src/lib.rs
 ```
+
+## 4. Lean: the specification and the extraction
+
+`lean/` holds the Lean specification of the rules of the kernel. `extraction/`
+ties it to the code: Charon lowers the shipped Rust, included by `#[path]`,
+to its compiler IR, Aeneas turns that into Lean, and the refinement modules
+in `extraction/lean/NonosExtraction` prove the extracted functions compute
+what the specification says. A kernel change shows up as a diff in the
+generated Lean, which the drift checks fail on. The capability core
+whole-system model, which the extracted core refines, is in
+[`formal/`](../formal/README.md), with its open targets in
+[`formal/proof-targets.md`](../formal/proof-targets.md).
+
+- [The extraction](extraction/README.md): the pipeline, its pins and its scope.
+- The hand-written extraction crates each have a README, and the generated
+  families [`module`](extraction/module/README.md), [`tree`](extraction/tree/README.md)
+  and [`sweep`](extraction/sweep/README.md) list which refinement module proves
+  which crate.
+- `extraction/proof-holes.txt` lists each extracted body Aeneas could not
+  translate; `tools/ratchets/proof_holes.py` holds the list to what is found
+  and lets it only shrink.
 
 ## What is and is not tied to the code
 
