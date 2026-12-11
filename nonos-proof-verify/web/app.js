@@ -3,58 +3,15 @@
 // module runs them, and the v1 JSON report it prints is what is shown. The
 // page decides nothing about a proof itself.
 
-import { load } from "./npv.mjs";
+import { load, request } from "./npv.mjs";
 
 const $ = (id) => document.getElementById(id);
 let npv = null;
-
-const fileOf = (id) => $(id).files[0] || null;
-const bytesOf = async (f) => new Uint8Array(await f.arrayBuffer());
 
 function showFor(mode) {
   for (const el of document.querySelectorAll("[data-for]")) {
     el.classList.toggle("hidden", !el.dataset.for.split(" ").includes(mode));
   }
-}
-
-/* Names the module sees: the name of each file, made unique, never starting
- * with "-" so no name reads as an option. */
-function namer() {
-  const used = new Set();
-  return (f) => {
-    let base = f.name.replace(/^-+/, "_") || "file";
-    let name = base;
-    for (let i = 2; used.has(name); i++) name = i + "-" + base;
-    used.add(name);
-    return name;
-  };
-}
-
-async function request() {
-  const mode = $("mode").value;
-  const files = new Map();
-  const name = namer();
-  const add = async (f) => { const n = name(f); files.set(n, await bytesOf(f)); return n; };
-  const args = [mode];
-  if (mode === "transcript") {
-    const t = fileOf("transcript");
-    if (t) args.push(await add(t));
-  }
-  const root = fileOf("root");
-  if (root) args.push("--root", await add(root));
-  if (mode !== "transcript") {
-    const img = fileOf("image");
-    if (img) args.push("--image", await add(img));
-  }
-  if (mode === "capsule") {
-    const caps = $("caps").value.trim();
-    if (caps) args.push("--caps", caps);
-  }
-  if ($("dev").checked) args.push("--allow-dev");
-  const trailers = [...$("trailers").files];
-  if (trailers.length) args.push("--");
-  for (const t of trailers) args.push(await add(t));
-  return { files, args };
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -69,12 +26,14 @@ function render(code, report, args, stderr) {
   let head, sub;
   if (v === "verified") {
     head = `Verified: ${n} of ${n}`;
-    sub = report.release ? "Under a release root, every trailer a STARK proof."
+    sub = report.mode === "device" ? "The device STARK proof verifies under the roots in the entry."
+      : report.release ? "Under a release root, every trailer a STARK proof."
       : (report.root && !report.root.release) ? "Development root, not a release."
       : "Development trailers (no STARK), not a release.";
   } else if (v === "failed") {
     head = `Failed: ${counts("failed")} of ${n} refused`;
-    sub = report.refusal || "A refused trailer is not enrolled under this root for what was given.";
+    sub = report.refusal || (report.mode === "device"
+      ? "A device entry did not verify." : "A refused trailer is not enrolled under this root for what was given.");
   } else {
     head = "Could not check";
     sub = (report.refusal || stderr || `${counts("could-not-check")} of ${n} could not be checked`) + ". Nothing here is verified.";
@@ -86,16 +45,24 @@ function render(code, report, args, stderr) {
       + (report.transcript ? `<br>transcript: ${report.transcript.slots} slots, root reproduced` : "")
     : "";
   $("rows").innerHTML = report.results.map((x) => {
-    const what = x.verdict === "verified" ? (x.proof === "stark" ? "path and STARK" : "path only (development, no STARK)")
+    const what = x.kind === "device" ? x.reason : x.verdict === "verified" ? (x.proof === "stark" ? "path and STARK" : "path only (development, no STARK)")
       : x.verdict === "failed" ? `${x.stage} [${x.code}]: ${x.reason}` : x.reason;
     const label = x.verdict === "could-not-check" ? "could not check" : x.verdict;
-    const slot = x.slot === null ? "" : `${x.kind || ""} ${x.slot}`;
-    return `<tr><td class="kv">${esc(x.trailer)}</td><td>${esc(slot)}</td><td class="v-${x.verdict}">${esc(label)}</td><td>${esc(what)}`
-      + (x.caps ? `<br><span class="kv">caps ${esc(x.caps)}</span>` : "") + `</td></tr>`;
+    const slot = x.slot === null ? (x.kind === "device" ? "device" : "") : `${x.kind || ""} ${x.slot}`;
+    const device = x.device ? deviceDetails(x.device) : "";
+    return `<tr><td class="kv">${esc(x.entry || x.trailer)}</td><td>${esc(slot)}</td><td class="v-${x.verdict}">${esc(label)}</td><td>${esc(what)}`
+      + (x.caps ? `<br><span class="kv">caps ${esc(x.caps)}</span>` : "") + device + `</td></tr>`;
   }).join("");
   $("json").textContent = JSON.stringify(report, null, 1);
   $("cmd").textContent = ["nonos-proof-verify", ...args].map(shellQuote).join(" ");
   $("out").classList.remove("hidden");
+}
+
+function deviceDetails(d) {
+  const values = [["boot root", d.boot_root, d.boot_root_note], ["kernel root", d.kernel_root, d.kernel_root_note],
+    ["device root", d.device_root], ["depth", d.depth], ["scope", d.scope], ["context", d.context], ["tag", d.tag]];
+  return values.map(([label, value, note]) => `<br><span class="kv">${esc(label)} ${esc(value)}</span>`
+    + (note ? ` (${esc(note)})` : "")).join("");
 }
 
 async function verify() {
@@ -107,7 +74,7 @@ async function verify() {
   $("rows").textContent = "";
   $("status").textContent = "checking…";
   try {
-    const { files, args } = await request();
+    const { files, args } = await request($);
     const t0 = performance.now();
     // --json goes before any "--", past which every argument is a file.
     const out = npv.run(files, [args[0], "--json", ...args.slice(1)]);

@@ -144,12 +144,32 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-device-attest"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-attest-path",
+ "nonos-stark",
+ "stark_proofs",
+]
+
+[[package]]
+name = "nonos-proof-bundle"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+]
+
+[[package]]
 name = "nonos-proof-verify"
 version = "1.0.0"
 dependencies = [
  "blake3",
+ "constant_time_eq",
  "nonos-attest-path",
  "nonos-boot-measure",
+ "nonos-device-attest",
+ "nonos_proof_abi",
  "nox_verify",
 ]
 
@@ -166,6 +186,17 @@ version = "0.1.0"
 source = "git+https://github.com/NON-OS/STARKs.git?branch=main#63d9cbdd8be9fa98567e44ff646d307aac79d7c5"
 dependencies = [
  "blake3",
+]
+
+[[package]]
+name = "nonos_proof_abi"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos-device-attest",
+ "nonos-proof-bundle",
+ "nonos-stark",
+ "nox_verify",
 ]
 
 [[package]]
@@ -199,6 +230,14 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 name = "stark8"
 version = "0.1.0"
 source = "git+https://github.com/NON-OS/STARKs.git?branch=main#63d9cbdd8be9fa98567e44ff646d307aac79d7c5"
+
+[[package]]
+name = "stark_proofs"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#63d9cbdd8be9fa98567e44ff646d307aac79d7c5"
+dependencies = [
+ "nonos-stark",
+]
 
 [[package]]
 name = "typenum"

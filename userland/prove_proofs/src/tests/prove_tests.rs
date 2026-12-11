@@ -18,6 +18,8 @@
 //! `nonos-device-attest`, verified, written in the output format, read back
 //! and verified again from the file alone. Minutes, and about 2.6 GB.
 
+mod device_cli;
+
 use std::time::Instant;
 
 use nonos_device_attest::{prove, verify, words_of, Error};
@@ -48,6 +50,7 @@ fn an_enrolled_device_proves_and_its_output_verifies() {
     wipe(&mut w);
     assert_eq!(verify(&st, &proof), Ok(()));
     let file = encode(&st, &proof).expect("the output");
+    device_cli::verify(&file);
     let back = decode(&file).expect("the output read back");
     assert_eq!(back.statement, st);
     assert_eq!(verify(&back.statement, &back.proof), Ok(()));

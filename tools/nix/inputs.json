@@ -296,6 +296,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
+   "nonos-proof-bundle/fuzz",
    "nonos-proof-verify/fuzz",
    "nonos-proof-verify/wasm"
   ],
@@ -304,7 +305,10 @@
    "nonos-attest-path",
    "nonos-boot-measure",
    "nonos-data/trust",
-   "nonos-proof-verify"
+   "nonos-device-attest",
+   "nonos-proof-bundle",
+   "nonos-proof-verify",
+   "userland/nonos_proof_abi"
   ],
   "md": [],
   "signed": []
@@ -313,6 +317,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
+   "nonos-proof-bundle/fuzz",
    "nonos-proof-verify/fuzz"
   ],
   "include": [
@@ -320,7 +325,10 @@
    "nonos-attest-path",
    "nonos-boot-measure",
    "nonos-data/trust",
-   "nonos-proof-verify"
+   "nonos-device-attest",
+   "nonos-proof-bundle",
+   "nonos-proof-verify",
+   "userland/nonos_proof_abi"
   ],
   "md": [],
   "signed": []
@@ -366,6 +374,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
+   "nonos-proof-bundle/fuzz",
    "nonos-proof-verify/fuzz",
    "nonos-proof-verify/wasm"
   ],
@@ -374,9 +383,12 @@
    "nonos-attest-path",
    "nonos-boot-measure",
    "nonos-data/trust",
+   "nonos-device-attest",
+   "nonos-proof-bundle",
    "nonos-proof-verify",
    "nonos-stark-enroll",
-   "tools/nix/capsules.json"
+   "tools/nix/capsules.json",
+   "userland/nonos_proof_abi"
   ],
   "md": [],
   "signed": []
@@ -10751,6 +10763,8 @@
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
    "nonos-proof-bundle/fuzz",
+   "nonos-proof-verify/fuzz",
+   "nonos-proof-verify/wasm",
    "userland/agentproof_receipt/fuzz"
   ],
   "include": [
@@ -10758,9 +10772,11 @@
    "build_cross_tools.rs",
    "nonos-attest-path",
    "nonos-boot-measure",
+   "nonos-data/trust",
    "nonos-device-attest",
    "nonos-mldsa65",
    "nonos-proof-bundle",
+   "nonos-proof-verify",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",

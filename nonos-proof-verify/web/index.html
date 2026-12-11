@@ -66,6 +66,7 @@ code { font-family: var(--mono); font-size: 13px; }
       <option value="capsule">A capsule: its ELF, the capabilities granted, its trailer</option>
       <option value="kernel">A kernel: its image and trailer</option>
       <option value="bootloader">A bootloader: its EFI image and trailer</option>
+      <option value="device">Device proof entry</option>
     </select>
 
     <div data-for="transcript">
@@ -88,7 +89,17 @@ code { font-family: var(--mono); font-size: 13px; }
       <label for="trailers">Trailers <small>(one or more)</small></label>
       <input id="trailers" type="file" multiple>
     </div>
-    <div class="row">
+    <div data-for="device" class="hidden">
+      <label for="device-entries">Device proof entries</label>
+      <input id="device-entries" type="file" multiple>
+      <label for="boot-root">Expected boot root <small>(optional, 32 bytes)</small></label>
+      <input id="boot-root" type="file">
+      <label for="kernel-root">Expected kernel root <small>(optional, 32 bytes)</small></label>
+      <input id="kernel-root" type="file">
+      <label for="nonce">Expected context <small>(optional, 64 hex digits)</small></label>
+      <input id="nonce" type="text" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="row" data-for="capsule kernel bootloader transcript">
       <label style="margin:0;font-weight:400"><input id="dev" type="checkbox"> Also accept development trailers (path only, no STARK; never a release)</label>
     </div>
     <div class="row">

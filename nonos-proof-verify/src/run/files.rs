@@ -16,6 +16,8 @@
 
 //! Read bounded verifier inputs from the filesystem.
 
+use std::io::Read;
+
 use super::MAX_FILE;
 
 /// A file from the file system, refused when it is not a regular file or is
@@ -26,14 +28,25 @@ pub fn read_file(path: &str) -> Result<Vec<u8>, String> {
 
 /// `read_file` with another bound.
 pub fn read_file_within(path: &str, max: u64) -> Result<Vec<u8>, String> {
-    let meta = std::fs::metadata(path).map_err(|e| read_error(path, e))?;
-    if !meta.is_file() {
-        return Err(format!("{path} is not a file"));
+    let too_large = || format!("{path} is larger than {max} bytes");
+    let check = |meta: std::fs::Metadata| {
+        if !meta.is_file() {
+            return Err(format!("{path} is not a file"));
+        }
+        if meta.len() > max {
+            return Err(too_large());
+        }
+        Ok(())
+    };
+    check(std::fs::metadata(path).map_err(|e| read_error(path, e))?)?;
+    let file = std::fs::File::open(path).map_err(|e| read_error(path, e))?;
+    check(file.metadata().map_err(|e| read_error(path, e))?)?;
+    let mut bytes = Vec::new();
+    file.take(max.saturating_add(1)).read_to_end(&mut bytes).map_err(|e| read_error(path, e))?;
+    if bytes.len() as u64 > max {
+        return Err(too_large());
     }
-    if meta.len() > max {
-        return Err(format!("{path} is larger than {max} bytes"));
-    }
-    std::fs::read(path).map_err(|e| read_error(path, e))
+    Ok(bytes)
 }
 
 /// Return the diagnostic for a named input absent from a reader.

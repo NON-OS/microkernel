@@ -79,7 +79,7 @@ def main():
 
     matrix = {"include": [
         {"crate": t["crate"], "target": t["target"], "seed": bool(t.get("seed")),
-         "slug": slug(t["crate"], t["target"])}
+         "slug": slug(t["crate"], t["target"]), "minutes": t.get("minutes", 30)}
         for t in listed["ci"]]}
     text = json.dumps(matrix, separators=(",", ":"))
     print(text)

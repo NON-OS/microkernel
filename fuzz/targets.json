@@ -2,6 +2,12 @@
   "schema": "nonos.fuzz.targets.v1",
   "ci": [
     {
+      "crate": "nonos-proof-verify",
+      "target": "device",
+      "minutes": 1,
+      "seed": true
+    },
+    {
       "crate": "nonos-attest-path",
       "target": "v4_parse",
       "seed": true

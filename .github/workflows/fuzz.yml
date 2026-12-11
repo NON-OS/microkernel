@@ -5,7 +5,7 @@ name: fuzz
 # (fuzz/README.md). A crash fails the run and its input is kept as an
 # artifact, to become a regression test. The corpus is cached between nights,
 # so each run resumes where the last one stopped. A night gives each target
-# 30 minutes. The 12 h release campaigns run on the build machine with the
+# 30 minutes unless the target names a shorter run. The 12 h release campaigns run on the build machine with the
 # same targets; a longer hosted run is a manual dispatch, at most 320 minutes.
 
 on:
@@ -16,7 +16,7 @@ on:
       minutes:
         description: "Run length per target, in minutes (at most 320)"
         required: false
-        default: "30"
+        default: ""
 
 permissions:
   contents: read
@@ -53,7 +53,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     env:
-      MINUTES_PER_TARGET: ${{ inputs.minutes || '30' }}
+      MINUTES_PER_TARGET: ${{ inputs.minutes || matrix.minutes }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v4.2.2
         with:
