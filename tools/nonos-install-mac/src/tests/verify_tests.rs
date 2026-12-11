@@ -2,6 +2,7 @@
 //! boot.bin admitted only with its published SHA-256 and both release
 //! signatures over the domain-separated message, by the named signers.
 
+use crate::boot_object::DOMAIN;
 use crate::verify::{check, message, mldsa65_id, sha256_hex, Keys, Refused, BUNDLE_MAGIC};
 use ed25519_dalek::{Signer, SigningKey};
 
@@ -111,5 +112,6 @@ fn other_signers_or_another_layout_are_refused() {
 
 #[test]
 fn a_kernel_signature_message_is_not_a_boot_object_message() {
-    assert!(message(&object()).starts_with(b"NONOS:APPLE:BOOT-OBJECT:v1\0"));
+    assert!(message(&object()).starts_with(DOMAIN));
+    assert_eq!(DOMAIN, b"NONOS:APPLE:BOOT-OBJECT:v1\0");
 }

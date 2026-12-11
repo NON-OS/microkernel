@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod args;
+pub mod boot_object_sign;
 pub mod constants;
 pub mod ed25519_result;
 pub mod footer;
@@ -30,6 +31,7 @@ pub mod verify_signed_kernel;
 pub mod write_signed_kernel;
 
 pub use args::Args;
+pub use boot_object_sign::sign_boot_object;
 pub use load_mldsa65_pub::load_mldsa65_pub;
 pub use message::signed_message;
 pub use print_summary::print_summary;

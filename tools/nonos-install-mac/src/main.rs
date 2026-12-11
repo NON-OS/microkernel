@@ -4,6 +4,7 @@
 //!
 //!     nonos-install-mac prepare [--go-on-without-backup]
 //!     sudo nonos-install-mac stage --from <release URL or directory> --sha256 <boot.bin SHA-256>
+//!     nonos-install-mac verify --from <release URL or directory> --sha256 <boot.bin SHA-256>
 //!     nonos-install-mac uninstall
 //!
 //! `prepare` adds the NONOS volume beside macOS; macOS is then installed
@@ -11,7 +12,14 @@
 //! recoveryOS script; `uninstall` deletes the NONOS volumes. Every step goes
 //! to ~/Library/Logs/nonos-install-mac.log as well as the terminal.
 
+// The command line and the real Mac are not compiled into the tests, which
+// drive the flows through a recorded Mac (src/tests).
+#![cfg_attr(test, allow(dead_code))]
+
 mod apfs;
+mod boot_object;
+#[cfg(feature = "dev-trust")]
+mod dev_trust;
 mod flow;
 mod flow_stage;
 mod guard;
@@ -22,16 +30,21 @@ mod recovery;
 mod tests;
 mod verify;
 
+#[cfg(not(test))]
 use mac::{Mac, System};
 
+#[cfg(not(test))]
 const USAGE: &str = "usage: nonos-install-mac prepare [--go-on-without-backup]
        sudo nonos-install-mac stage --from <release URL or directory> --sha256 <hex>
+       nonos-install-mac verify --from <release URL or directory> --sha256 <hex>
        nonos-install-mac uninstall";
 
+#[cfg(not(test))]
 fn value<'a>(args: &'a [String], flag: &str) -> Option<&'a str> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].as_str())
 }
 
+#[cfg(not(test))]
 /// `name` from a release: fetched with curl over HTTPS, or read from a
 /// directory. Nothing fetched is trusted before `verify::check`.
 fn fetch(mac: &mut System, from: &str, name: &str) -> Option<Vec<u8>> {
@@ -57,6 +70,35 @@ fn fetch(mac: &mut System, from: &str, name: &str) -> Option<Vec<u8>> {
     }
 }
 
+#[cfg(not(test))]
+/// The keys boot.bin is checked against: the release keys, or in a
+/// development build given `--dev-trust <dir>`, those of that directory.
+fn choose_trust(mac: &mut System, args: &[String]) -> verify::Trust {
+    #[cfg(feature = "dev-trust")]
+    {
+        eprintln!("{}", dev_trust::BANNER);
+        mac.log("DEVELOPMENT BUILD");
+        if let Some(dir) = value(args, "--dev-trust") {
+            match dev_trust::load(dir) {
+                Ok(t) => return t,
+                Err(why) => {
+                    mac.log(&format!("--dev-trust: {why}"));
+                    std::process::exit(2);
+                }
+            }
+        }
+    }
+    #[cfg(not(feature = "dev-trust"))]
+    if args.iter().any(|a| a == "--dev-trust") {
+        mac.log(
+            "this build trusts the release keys alone; --dev-trust is in development builds only",
+        );
+        std::process::exit(2);
+    }
+    verify::release_trust()
+}
+
+#[cfg(not(test))]
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let home = std::env::var("SUDO_USER")
@@ -78,22 +120,26 @@ fn main() {
     let mut mac = System { log };
     let made_by = format!("nonos-install-mac {}", env!("CARGO_PKG_VERSION"));
     mac.log(&format!("{made_by}: {}", args.join(" ")));
-    mac.log(&format!("release keys: Ed25519 fingerprint {}", verify::trust::KEY_FINGERPRINT));
+    let trust = choose_trust(&mut mac, &args);
+    mac.log(&format!("boot.bin is checked against {}", trust.source));
     let done = match args.first().map(String::as_str) {
         Some("prepare") => {
             flow::prepare(&mut mac, args.iter().any(|a| a == "--go-on-without-backup"), &record_at)
         }
-        Some("stage") => {
+        Some(cmd @ ("stage" | "verify")) => {
             let (Some(from), Some(sha)) = (value(&args, "--from"), value(&args, "--sha256")) else {
                 eprintln!("{USAGE}");
                 std::process::exit(2);
             };
             let object = fetch(&mut mac, from, "boot.bin");
             let bundle = fetch(&mut mac, from, "boot.bin.sig");
-            match (object, bundle) {
-                (Some(o), Some(b)) => {
-                    let keys = verify::release_keys();
-                    flow_stage::stage(&mut mac, &o, sha, &b, &keys, &made_by, &record_at)
+            match (object, bundle, cmd) {
+                (Some(o), Some(b), "verify") => {
+                    let r = verify::check(&o, sha, &b, &trust.keys()).map_err(flow::Stop::Verify);
+                    r.map(|()| mac.log("boot.bin: SHA-256 and both signatures hold"))
+                }
+                (Some(o), Some(b), _) => {
+                    flow_stage::stage(&mut mac, &o, sha, &b, &trust.keys(), &made_by, &record_at)
                         .map(|_| ())
                 }
                 _ => Err(flow::Stop::Command("fetching boot.bin and boot.bin.sig")),

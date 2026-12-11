@@ -43,6 +43,10 @@ pub struct Args {
     pub verify: bool,
     #[arg(long, value_name = "N", default_value_t = 0)]
     pub rollback_index: u32,
+    /// Sign an Apple boot object (boot.bin) instead of a kernel: the output
+    /// is the signature alone, boot.bin.sig, which nonos-install-mac checks.
+    #[arg(long, action = clap::ArgAction::SetTrue)]
+    pub boot_object: bool,
     #[arg(short, long, action = clap::ArgAction::SetTrue)]
     pub verbose: bool,
 }

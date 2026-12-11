@@ -8,6 +8,7 @@
  "nonos-proof-verify": "",
  "nonos-proof-verify/wasm": "",
  "nonos-sign": "--lib --bins --test host_trust --test release",
+ "tools/nonos-install-mac": "",
  "tools/nsh-enrol": "",
  "tools/nsh-roles": "",
  "userland/attest_receipt": "",

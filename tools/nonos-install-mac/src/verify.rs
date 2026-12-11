@@ -10,15 +10,14 @@
 
 use sha2::{Digest, Sha256};
 
+#[cfg(not(test))]
 #[allow(dead_code)]
 pub mod trust {
     include!(concat!(env!("OUT_DIR"), "/keys_generated.rs"));
 }
 
 pub const BUNDLE_MAGIC: [u8; 8] = *b"NKRSIG2\0";
-/// What the release signs: this domain, the object length and its SHA-256,
-/// so no kernel signature can stand for those of a boot object.
-pub const DOMAIN: &[u8] = b"NONOS:APPLE:BOOT-OBJECT:v1\0";
+pub use crate::boot_object::message;
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum Refused {
@@ -36,13 +35,6 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
-pub fn message(object: &[u8]) -> Vec<u8> {
-    let mut m = DOMAIN.to_vec();
-    m.extend_from_slice(&(object.len() as u64).to_le_bytes());
-    m.extend_from_slice(&Sha256::digest(object));
-    m
-}
-
 /// The id the loader gives an ML-DSA-65 key (kernel_check.rs).
 pub fn mldsa65_id(key: &[u8; nonos_mldsa65::PUBLIC_LEN]) -> [u8; 32] {
     let mut h = blake3::Hasher::new_derive_key("NONOS:KEYID:MLDSA65:v1");
@@ -56,11 +48,30 @@ pub struct Keys<'a> {
     pub mldsa65: &'a [u8; nonos_mldsa65::PUBLIC_LEN],
 }
 
-pub fn release_keys() -> Keys<'static> {
-    Keys {
-        ed25519: &trust::NONOS_PUBLIC_KEY,
-        ed25519_id: &trust::NONOS_KEY_ID,
-        mldsa65: &trust::NONOS_MLDSA65_PUBLIC_KEY,
+/// Keys held by value: those of the release, or a development build scratch
+/// keys (dev_trust.rs).
+pub struct Trust {
+    pub ed25519: [u8; 32],
+    pub ed25519_id: [u8; 32],
+    pub mldsa65: Box<[u8; nonos_mldsa65::PUBLIC_LEN]>,
+    /// Where the keys came from, for the log.
+    pub source: String,
+}
+
+impl Trust {
+    pub fn keys(&self) -> Keys<'_> {
+        Keys { ed25519: &self.ed25519, ed25519_id: &self.ed25519_id, mldsa65: &self.mldsa65 }
+    }
+}
+
+/// The release keys this build was made with (build.rs).
+#[cfg(not(test))]
+pub fn release_trust() -> Trust {
+    Trust {
+        ed25519: trust::NONOS_PUBLIC_KEY,
+        ed25519_id: trust::NONOS_KEY_ID,
+        mldsa65: Box::new(trust::NONOS_MLDSA65_PUBLIC_KEY),
+        source: format!("the release keys, Ed25519 fingerprint {}", trust::KEY_FINGERPRINT),
     }
 }
 

@@ -26,6 +26,10 @@ use nonos_sign_kernel::{
 
 fn main() -> Result<()> {
     let args = Args::parse();
+    if args.boot_object {
+        println!("=== NONOS Boot Object Signing ===");
+        return nonos_sign_kernel::sign_boot_object(&args);
+    }
     println!("=== NONOS Kernel Signing Tool ===");
     println!();
     let kernel_data = fs::read(&args.input)
