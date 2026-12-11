@@ -96,16 +96,17 @@ The prototype tests this through the real EntryPoint, in three cases:
 
 - **Normal operation.** The nullifiers are spent, and the fee moves from
   shielded value to the reserve.
-- **Misconfigured pool.** A pool built with a floor too low to cover
-  execution is unreachable for the deployed floor. It runs out of gas inside
-  `execute`. Neither nullifier is spent, the tree count is unchanged, and
-  shielded ETH (balance less reserve) is unchanged. The reserve alone paid,
-  3,160,001 gwei.
+- **Misconfigured pool.** The deployed floor makes this case unreachable.
+  A pool compiled with a floor of one gas runs out of gas inside `execute`.
+  Neither nullifier is spent, the tree count is unchanged, and shielded ETH
+  (balance less reserve and credits) is unchanged; the reserve alone paid.
+  The same operation sent again is refused on its used nonce, so the
+  reserve pays once. The notes are then spent through `settle`.
 - **Refused payout.** A payout to a contract that refuses ETH is credited, and
   the batch executes.
 
-These tests land with the pool as `nox/vyper/tests/test_shield_reserve.py` and
-`test_shield_floor.py`.
+The tests are `nox/vyper/tests/test_shield_reserve.py`, `test_shield_floor.py`
+and `test_shield_pool.py`.
 
 **What the floor costs a user.** the fees of a batch must cover its gas limits,
 floor included, at `maxFeePerGas`. The EntryPoint charges only the gas used,

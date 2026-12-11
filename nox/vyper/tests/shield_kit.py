@@ -71,3 +71,10 @@ def fee_for(n, cgl=None, vgl=1_000_000, pvg=100_000, maxfee=10**9):
     cgl = EXEC_BASE + EXEC_PER * n if cgl is None else cgl
     need = (vgl + cgl + pvg) * maxfee
     return -(-need // (sr.UNIT * n))
+
+
+def new_tx():
+    """Ethereum clears transient storage at the end of every transaction; the
+    local EVM does not between top-level calls, so tests that step from one
+    transaction to the next say so."""
+    boa.env.evm.vm.state.clear_transient_storage()
