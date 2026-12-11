@@ -19,7 +19,7 @@ use smoltcp::socket::tcp;
 
 use crate::handles;
 use crate::listeners;
-use crate::protocol::tcp::{E_BAD_LEN, E_NO_SOCKET, E_OK, MAGIC_NTCP, OP_CLOSE};
+use crate::protocol::tcp::{E_BAD_LEN, E_NO_SOCKET, E_OK, MAGIC_NTCP, OP_CLOSE, OP_SHUTDOWN};
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
 use crate::state;
@@ -51,6 +51,28 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     });
 
     let _ = reply(sender_pid, MAGIC_NTCP, OP_CLOSE, E_OK, req.request_id, &[], tx);
+}
+
+/// SHUTDOWN: send FIN after what was written and keep the connection, which
+/// smoltcp close is: it goes on receiving until the peer finishes. A
+/// listener has nothing to finish sending.
+pub fn shutdown(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
+    let errno = match body.get(..4) {
+        None => E_BAD_LEN,
+        Some(b) => {
+            let app_handle = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
+            match handles::get(app_handle, sender_pid) {
+                Some(h) if !listeners::is_listener(app_handle) => {
+                    state::with_iface(|_iface, sockets, _dev| {
+                        sockets.get_mut::<tcp::Socket>(h).close();
+                    });
+                    E_OK
+                }
+                _ => E_NO_SOCKET,
+            }
+        }
+    };
+    let _ = reply(sender_pid, MAGIC_NTCP, OP_SHUTDOWN, errno, req.request_id, &[], tx);
 }
 
 /// A listener socket and every connection it queued go as a client

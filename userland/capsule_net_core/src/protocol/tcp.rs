@@ -22,6 +22,10 @@ pub const OP_ACCEPT: u16 = 4;
 pub const OP_SEND: u16 = 5;
 pub const OP_RECV: u16 = 6;
 pub const OP_CLOSE: u16 = 7;
+/// Finish sending: the peer is sent FIN once what was written has gone, and
+/// the connection stays the caller to read until the peer finishes too.
+/// The split stack (capsule_net_tcp) numbers its own the same.
+pub const OP_SHUTDOWN: u16 = 8;
 pub const OP_STATE: u16 = 9;
 // Non-consuming readiness poll: returns a bitmask (bit0 readable, bit1
 // writable) for one connection, so an async reactor can wait on many sockets

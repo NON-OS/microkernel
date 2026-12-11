@@ -16,7 +16,7 @@
 
 use crate::protocol::tcp::{
     E_BAD_OP, MAGIC_NTCP, OP_ACCEPT, OP_ARM, OP_CLOSE, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV,
-    OP_SEND, OP_STATE, OP_UNWATCH, OP_WATCH,
+    OP_SEND, OP_SHUTDOWN, OP_STATE, OP_UNWATCH, OP_WATCH,
 };
 use crate::server::parse_req::Request;
 use crate::server::respond::reply;
@@ -31,6 +31,7 @@ pub fn dispatch(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         OP_SEND => send::handle(sender_pid, req, body, tx),
         OP_RECV => recv::handle(sender_pid, req, body, tx),
         OP_CLOSE => close::handle(sender_pid, req, body, tx),
+        OP_SHUTDOWN => close::shutdown(sender_pid, req, body, tx),
         OP_STATE => state::handle(sender_pid, req, body, tx),
         OP_POLL => poll::handle(sender_pid, req, body, tx),
         OP_WATCH => watch::handle_watch(sender_pid, req, body, tx),

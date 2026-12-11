@@ -46,6 +46,11 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
         Some(Err(e)) => return status(pid, req, e, tx),
         _ => {}
     }
+    // A shut read half is the end of the stream, whatever is still coming.
+    if super::shut::halves(key) & super::shut::READ != 0 {
+        respond(pid, OP_RECV, E_OK, req.request_id, 0, tx);
+        return;
+    }
     // What a peek took off the transport is the front of what is read.
     let datagram = sock.kind == Kind::Datagram;
     let got = match held::take(key, &mut tx[out.clone()], datagram) {

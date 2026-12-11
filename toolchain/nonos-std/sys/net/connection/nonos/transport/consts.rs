@@ -37,6 +37,8 @@ pub(crate) const OP_CLOSE: u16 = 9;
 pub(crate) const OP_POLL: u16 = 13;
 // What the next read would hand back, left for it (transport/peek.rs).
 pub(crate) const OP_PEEK: u16 = 18;
+// Shut the read half of a stream, write half or both: how u8 after the handle.
+pub(crate) const OP_SHUTDOWN: u16 = 19;
 
 // The synchronous IPC call of the kernel returns this when its deadline lapses.
 pub(crate) const ERRNO_TIMEDOUT: i64 = -110;

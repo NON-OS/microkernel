@@ -37,6 +37,14 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
+    // A shut read half reads as the end at once: readable, and finished.
+    if super::shut::halves(key) & super::shut::READ != 0 {
+        if tx.len() > 20 {
+            tx[20] = 0x05;
+            respond(pid, OP_POLL, E_OK, req.request_id, 1, tx);
+        }
+        return;
+    }
     let held = super::held::len(key);
     // Held bytes are an answer even when the transport cannot give one.
     let polled = match poll_socket(sock) {

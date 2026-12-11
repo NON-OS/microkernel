@@ -17,7 +17,7 @@
 // What a refusal from net.sockets or net.dns means, as an ErrorKind and a
 // word: one table, shared with the C library (abi/services.toml).
 
-use super::consts::{OP_ACCEPT, OP_BIND, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND};
+use super::consts::{OP_ACCEPT, OP_BIND, OP_CONNECT, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN};
 use crate::io::{self, ErrorKind::*};
 
 /// A net.sockets status. NO_TRANSPORT (6) is folded together in the service
@@ -35,7 +35,7 @@ pub(crate) fn status_error(op: u16, status: u16) -> io::Error {
             OP_ACCEPT => (ConnectionAborted, "the connection was lost before it was accepted"),
             OP_SEND => (BrokenPipe, "the connection is gone"),
             OP_RECV => (ConnectionReset, "the connection is gone"),
-            OP_POLL => (NotConnected, "the connection is gone"),
+            OP_POLL | OP_SHUTDOWN => (NotConnected, "the connection is gone"),
             _ => (Other, "no transport for the socket"),
         },
         7 => (QuotaExceeded, "the socket table is full"),

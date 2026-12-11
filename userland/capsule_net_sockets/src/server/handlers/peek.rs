@@ -42,6 +42,10 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
+    if super::shut::halves(key) & super::shut::READ != 0 {
+        respond(pid, OP_PEEK, E_OK, req.request_id, 0, tx);
+        return;
+    }
     if let Ok(seq) = u32_at(body, 4) {
         match recv_replay::again(key, seq, &mut tx[20..20 + want]) {
             Ok(Some(n)) => {

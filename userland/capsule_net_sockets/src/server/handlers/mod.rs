@@ -42,6 +42,8 @@ mod release;
 mod route_chosen;
 mod send;
 mod setsockopt;
+pub(crate) mod shut;
+mod shutdown;
 mod socket;
 mod watch;
 

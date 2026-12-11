@@ -195,6 +195,14 @@ PEEK = 18          # handle u32, seq u32, want u32           -> bytes
                    # answer, as it comes first. The end of a stream is an empty
                    # answer; a datagram is held whole, sender first. Held
                    # bytes make the socket readable to POLL and WATCH.
+SHUTDOWN = 19      # handle u32, how u8 (0 read, 1 write, 2 both)
+                   # A connected stream only (BAD_KIND for any other kind,
+                   # NOT_CONNECTED before it connects). The write half has
+                   # net.tcp send FIN after what was written (its op 8, on
+                   # either stack) and the stream stays readable; a SEND after
+                   # it is NO_TRANSPORT. A shut read half reads as the end at
+                   # once (RECV and PEEK answer OK with no bytes, POLL bit0 and
+                   # bit2), and what it had yet to read is dropped.
 
 [sockets.kind]
 STREAM = 1

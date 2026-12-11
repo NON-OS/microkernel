@@ -19,13 +19,14 @@
 // a time to live of 64, so a setter asking for that succeeds and anything
 // else answers Unsupported, never a silent success. net.sockets reports
 // neither a connection local address nor the peer of an accepted one, so those
-// queries say so rather than invent 0.0.0.0:0. It has no half close either,
-// so shutdown is Unsupported until the service gains one.
+// queries say so rather than invent 0.0.0.0:0. shutdown is net.sockets'
+// SHUTDOWN: the write half sends FIN after what was written and the stream
+// stays readable; a shut read half reads as the end of the stream.
 
 use super::TcpStream;
 use crate::io;
 use crate::net::{Shutdown, SocketAddr};
-use crate::sys::net::connection::nonos::transport::{no, TTL};
+use crate::sys::net::connection::nonos::transport::{OP_SHUTDOWN, TTL, no, sk};
 use crate::sys::unsupported;
 use crate::time::Duration;
 
@@ -39,8 +40,16 @@ impl TcpStream {
     pub fn socket_addr(&self) -> io::Result<SocketAddr> {
         no("net.sockets does not report a connection's local address")
     }
-    pub fn shutdown(&self, _: Shutdown) -> io::Result<()> {
-        no("net.sockets has no half close; drop the stream to close it")
+    pub fn shutdown(&self, how: Shutdown) -> io::Result<()> {
+        let how = match how {
+            Shutdown::Read => 0u8,
+            Shutdown::Write => 1,
+            Shutdown::Both => 2,
+        };
+        let mut body = [0u8; 5];
+        body[0..4].copy_from_slice(&self.socket.handle()?.to_le_bytes());
+        body[4] = how;
+        sk(OP_SHUTDOWN, &body, 0).map(|_| ())
     }
     pub fn duplicate(&self) -> io::Result<TcpStream> {
         unsupported()

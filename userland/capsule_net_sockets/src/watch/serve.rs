@@ -78,8 +78,11 @@ pub fn watch(sender: u32, body: &[u8]) -> Result<u8, u16> {
     // the answer of the net.core is the level both hops arm from, so nothing can
     // rise between the two.
     let mut level = below(&sock, interest)?;
-    // Bytes a peek holds are readable now, though the transport has none.
-    if crate::server::handlers::held::len(key) > 0 {
+    // Bytes a peek holds are readable now, though the transport has none, and
+    // so is a shut read half, which reads as the end.
+    let shut_read =
+        crate::server::handlers::shut::halves(key) & crate::server::handlers::shut::READ;
+    if crate::server::handlers::held::len(key) > 0 || shut_read != 0 {
         level |= interest & super::table::READ;
     }
     FAN.lock().watch(key, interest, token, waiter, level).map_err(|r| {

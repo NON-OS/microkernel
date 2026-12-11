@@ -35,6 +35,10 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let Some(sock) = SOCKETS.with(key, |s| *s) else {
         return status(pid, req, E_NO_HANDLE, tx);
     };
+    // A shut write half takes nothing more: a connection gone, to a sender.
+    if super::shut::halves(key) & super::shut::WRITE != 0 {
+        return status(pid, req, E_NO_TRANSPORT, tx);
+    }
     let errno = send_socket(sock, &body[4..]);
     if errno != E_OK {
         // Not taken now: room to send is news to a watcher.

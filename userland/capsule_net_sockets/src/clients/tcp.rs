@@ -23,6 +23,7 @@ const CONNECT: u16 = 3;
 const ACCEPT: u16 = 4;
 const RECV: u16 = 6;
 const CLOSE: u16 = 7;
+const SHUTDOWN: u16 = 8;
 
 pub fn listen(port: u32, local: u16) -> Result<u32, u16> {
     call_handle(port, LISTEN, &local.to_le_bytes())
@@ -97,6 +98,12 @@ fn peer_finished(state: u8) -> bool {
 
 pub fn close(port: u32, handle: u32) -> Result<(), u16> {
     call(port, MAGIC, CLOSE, &handle.to_le_bytes(), &mut []).map(|_| ())
+}
+
+/// Send FIN after what was written, keeping the connection to read: op 8,
+/// which net.core and the split stack both serve.
+pub fn shutdown(port: u32, handle: u32) -> Result<(), u16> {
+    call(port, MAGIC, SHUTDOWN, &handle.to_le_bytes(), &mut []).map(|_| ())
 }
 
 pub use super::tcp_status::{poll, state};

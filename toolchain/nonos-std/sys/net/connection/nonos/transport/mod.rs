@@ -33,7 +33,7 @@ mod syscall;
 pub(crate) use addr::{endpoint, unspecified, v4_parts};
 pub(crate) use consts::{
     BODY, DNS_MAGIC, DNS_NAME, E_RX_EMPTY, MAX_PAYLOAD, OP_ACCEPT, OP_BIND, OP_CONNECT, OP_LISTEN,
-    OP_POLL, OP_RECV, OP_SEND,
+    OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN,
 };
 pub(crate) use duration::{dur_to_ms, ms_to_dur};
 pub(crate) use ephemeral::bind_port;

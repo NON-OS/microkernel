@@ -45,3 +45,5 @@ pub const OP_UNWATCH: u16 = 16;
 pub const OP_ARM: u16 = 17;
 // What the next RECV would hand back, left for it (server/handlers/held.rs).
 pub const OP_PEEK: u16 = 18;
+// Shut the read half of a stream, write half or both (server/handlers/shutdown.rs).
+pub const OP_SHUTDOWN: u16 = 19;

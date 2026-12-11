@@ -23,8 +23,8 @@ use nonos_libc::{serial, set_responder, take_replies};
 
 use crate::fresh_table::fresh;
 use crate::protocol::{E_OK, OP_POLL};
-use crate::server::handlers::held;
 use crate::server::handlers::poll::handle;
+use crate::server::handlers::{held, shut};
 use crate::server::parse_req::Request;
 use crate::sockets::{Kind, SocketKey, SOCKETS};
 
@@ -98,4 +98,38 @@ fn held_bytes_are_readable_whatever_the_transport_answers() {
         assert_eq!(poll_as(905, s.handle), (E_OK, Some(want)));
     }
     held::release(s);
+}
+
+#[test]
+fn shutdown_names_its_halves_as_shutdown_numbers_them() {
+    assert_eq!(shut::halves_of(0), Some(shut::READ));
+    assert_eq!(shut::halves_of(1), Some(shut::WRITE));
+    assert_eq!(shut::halves_of(2), Some(shut::READ | shut::WRITE));
+    assert_eq!(shut::halves_of(3), None);
+}
+
+#[test]
+fn a_shut_half_stays_shut_until_the_socket_closes() {
+    let k = key(906, 2);
+    shut::shut(k, shut::WRITE);
+    shut::shut(k, shut::READ);
+    shut::shut(k, shut::WRITE);
+    assert_eq!(shut::halves(k), shut::READ | shut::WRITE);
+    assert_eq!(shut::halves(key(907, 2)), 0, "another process's handle 2 is whole");
+    shut::release(k);
+    assert_eq!(shut::halves(k), 0);
+}
+
+/// A shut read half is readable and finished at once, and net.core is not
+/// asked: the end is this service to say.
+#[test]
+fn a_shut_read_half_polls_as_the_end_without_asking_the_transport() {
+    let _t = fresh();
+    let _s = serial();
+    let s = SOCKETS.open(908, Kind::Stream).expect("a socket");
+    SOCKETS.with(s, |x| x.transport_handle = 9).expect("held");
+    set_responder(|_endpoint, _req| panic!("the transport was asked"));
+    shut::shut(s, shut::READ);
+    assert_eq!(poll_as(908, s.handle), (E_OK, Some(0x05)));
+    shut::release(s);
 }
