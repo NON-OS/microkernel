@@ -22,12 +22,14 @@
 //! `forge bench-check <benchmark> <scratch>`: that each of its projects is fair.
 //! `forge examples <runs> <out>`: the verified examples the runs gave. `forge
 //! apply <project> <run> --repo <repo>`: the changes of a shipped run, written back.
+//! `forge check <project> <scratch>`: its sealed tests, run on its starting code.
 
 use std::path::Path;
 use std::process::ExitCode;
 
 use agent_forge::cli::{
-    apply, bench, bench_check, config, examples, read_project, replay, run, seal_root_of, Args,
+    apply, bench, bench_check, check, config, examples, read_project, replay, run, seal_root_of,
+    Args,
 };
 use agent_graph::hash::hex;
 
@@ -51,6 +53,9 @@ fn main() -> ExitCode {
         ["apply", project, run] => args
             .need("repo")
             .and_then(|repo| apply(Path::new(project), Path::new(run), Path::new(repo)))
+            .map(|s| print!("{s}")),
+        ["check", project, scratch] => config(&args)
+            .and_then(|c| check(Path::new(project), args.get("repo").map(Path::new), Path::new(scratch), &c.tools))
             .map(|s| print!("{s}")),
         ["replay", dir] => {
             replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))
