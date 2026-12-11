@@ -4,8 +4,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 #
 # Checks the Markdown pages changed since a base commit against
-# docs/contributing/writing-documentation.md: no filler phrases, no notes
-# about process or people, and no page over 250 lines unless it is a README
+# docs/contributing/writing-documentation.md: no filler phrases, no first
+# person, and no page over 250 lines unless it is a README
 # or the changelog of a release (CHANGELOG-*.md), a record of the release and not
 # a topic page; the wording rules hold for both.
 #
@@ -22,7 +22,7 @@ if [ "${#pages[@]}" -eq 0 ]; then
 fi
 
 filler=''
-process=''
+voice=''
 
 fail=0
 for page in "${pages[@]}"; do
@@ -33,8 +33,8 @@ for page in "${pages[@]}"; do
         sed "s|^|$page: filler: |" /tmp/check-docs.$$
         fail=1
     fi
-    if grep -nPi "$process" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
-        sed "s|^|$page: process or person: |" /tmp/check-docs.$$
+    if grep -nPi "$voice" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
+        sed "s|^|$page: first person: |" /tmp/check-docs.$$
         fail=1
     fi
     lines=$(wc -l <"$page")
