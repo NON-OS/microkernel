@@ -21,23 +21,26 @@
 //! only on the seed and the position.
 
 use super::runner::Runner;
+use super::verdict::{first_divergence, Verdict};
 use super::{Engine, ModelId, SessionSpec, Submission};
+use crate::kernels::KERNEL_SET;
 use crate::model::Config;
 use crate::tide::IoError;
 use alloc::vec::Vec;
 use tide_abi::{errno, EndState, Mode, Priority, RecordHead};
 
+/// Why a record could not be re-run at all.
 #[derive(Debug, PartialEq, Eq)]
 pub enum ReplayError {
-    /// The token streams are not the ones the receipt names.
+    /// The token streams are not the ones the record names.
     Streams,
     /// The request was not deterministic, so nothing pins its tokens.
     NotDeterministic,
+    /// The record was computed with another kernel set than those of this engine.
+    KernelSet(u32),
     /// The engine refused the re-run, with this errno.
     Refused(i32),
     Io(IoError),
-    /// The re-run output parts from the record at this token.
-    Differs(usize),
 }
 
 impl Engine {
@@ -54,22 +57,25 @@ impl Engine {
             .ok_or(errno::ENOENT)?;
         let n_context = r.start_position as usize + r.n_input as usize;
         let context = s.context.get(..n_context).ok_or(errno::ENOENT)?.to_vec();
-        Ok((RecordHead { n_context: n_context as u32, receipt }, context, r.produced.clone()))
+        Ok((RecordHead::new(receipt, KERNEL_SET, &context), context, r.produced.clone()))
     }
 }
 
-/// Re-runs a record on `runner`, a model whose config is `cfg`, and checks
-/// its output is that of the record.
+/// Re-runs a record on `runner`, a model whose config is `cfg`: a match,
+/// or the index of the first output token that differs.
 pub fn replay(
     runner: &mut dyn Runner,
     cfg: Config,
     head: &RecordHead,
     context: &[u32],
     output: &[u32],
-) -> Result<(), ReplayError> {
+) -> Result<Verdict, ReplayError> {
     let r = &head.receipt;
     if !head.holds(context, output) {
         return Err(ReplayError::Streams);
+    }
+    if head.kernel_set != KERNEL_SET {
+        return Err(ReplayError::KernelSet(head.kernel_set));
     }
     if r.mode != Mode::Deterministic {
         return Err(ReplayError::NotDeterministic);
@@ -107,11 +113,5 @@ pub fn replay(
             break;
         }
     }
-    match made.iter().zip(output).position(|(a, b)| a != b) {
-        Some(at) => Err(ReplayError::Differs(at)),
-        None if made.len() != output.len() => {
-            Err(ReplayError::Differs(made.len().min(output.len())))
-        }
-        None => Ok(()),
-    }
+    Ok(first_divergence(output, &made).map_or(Verdict::Match, Verdict::Diverges))
 }

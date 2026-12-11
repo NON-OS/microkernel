@@ -59,6 +59,15 @@ pub fn number(section: &str, key: &str) -> u64 {
     int(&v)
 }
 
+/// A string key of a section, its quotes taken off.
+pub fn text(section: &str, key: &str) -> String {
+    let (_, v) = lines(section)
+        .into_iter()
+        .find(|(k, _)| k == key)
+        .unwrap_or_else(|| panic!("[{section}] {key} missing"));
+    v.trim_matches('"').to_string()
+}
+
 /// Every integer key of a section, in file order.
 pub fn numbers(section: &str) -> Vec<(String, u64)> {
     lines(section).into_iter().map(|(k, v)| (k, int(&v))).collect()

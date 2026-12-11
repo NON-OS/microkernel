@@ -32,6 +32,7 @@ mod sessions;
 mod state;
 pub mod stats;
 mod submit;
+mod verdict;
 mod wave_plan;
 
 pub use hibernate::Vault;
@@ -43,4 +44,5 @@ pub use runner::{Resident, Runner, Streamed};
 pub use session::{Draft, Session, SessionSpec};
 pub use state::{Engine, ModelId};
 pub use submit::Submission;
+pub use verdict::{first_divergence, Verdict};
 pub use wave_plan::WavePlan;

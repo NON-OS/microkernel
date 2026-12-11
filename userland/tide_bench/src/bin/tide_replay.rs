@@ -15,12 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! tide-replay MODEL RECORD... [--class CLASS] [--streamed]: re-runs each
 //! inference record on MODEL, on the CPU class named (the best by default),
-//! and says whether its output is that of the record. A record names the model
-//! by digest; MODEL must be that file.
+//! and says whether its output is the record or the first token where it
+//! is not, then the determinism rate: the records that re-ran byte for byte
+//! out of those given. A record names the model by digest; MODEL must be
+//! that file.
 
 use std::path::Path;
 use tide_bench::{class_named, records, Loaded, Streamed as Open, Threads};
-use tide_engine::engine::{replay, Resident, Runner, Streamed};
+use tide_engine::engine::{replay, Resident, Runner, Streamed, Verdict};
 use tide_engine::forward::Ctx;
 use tide_engine::model::{Config, Resident as Whole};
 use tide_engine::tide::{Hooks, Tide};
@@ -30,8 +32,9 @@ fn fail(why: String) -> ! {
     std::process::exit(1)
 }
 
-fn check(runner: &mut dyn Runner, cfg: Config, model: [u8; 32], files: &[String]) -> bool {
-    let mut all = true;
+/// The records that re-ran to their own output.
+fn check(runner: &mut dyn Runner, cfg: Config, model: [u8; 32], files: &[String]) -> usize {
+    let mut matched = 0;
     for f in files {
         let bytes = std::fs::read(f).unwrap_or_else(|e| fail(format!("{f}: {e}")));
         let (head, context, output) =
@@ -39,18 +42,20 @@ fn check(runner: &mut dyn Runner, cfg: Config, model: [u8; 32], files: &[String]
         let digest: String = head.digest()[..8].iter().map(|b| format!("{b:02x}")).collect();
         if head.receipt.model_sha256 != model {
             println!("{f}: {digest} FAILED: it names another model");
-            all = false;
             continue;
         }
         match replay(runner, cfg, &head, &context, &output) {
-            Ok(()) => println!("{f}: {digest} re-ran to the same {} tokens", output.len()),
-            Err(e) => {
-                println!("{f}: {digest} FAILED: {e:?}");
-                all = false;
+            Ok(Verdict::Match) => {
+                println!("{f}: {digest} re-ran to the same {} tokens", output.len());
+                matched += 1;
             }
+            Ok(Verdict::Diverges(at)) => {
+                println!("{f}: {digest} FAILED: the re-run differs from token {at}")
+            }
+            Err(e) => println!("{f}: {digest} FAILED: {e:?}"),
         }
     }
-    all
+    matched
 }
 
 fn main() {
@@ -78,7 +83,7 @@ fn main() {
     let pool = Threads::new(4).unwrap_or_else(|e| fail(e));
     let path = Path::new(&args[0]);
     let model = records::file_sha256(path).unwrap_or_else(|e| fail(e));
-    let ok = if streamed {
+    let matched = if streamed {
         let (cfg, refs, plan, mut io) = Open::open(path).unwrap_or_else(|e| fail(e));
         let tide = Tide {
             pool: &pool,
@@ -95,6 +100,10 @@ fn main() {
         let cx = Ctx { pool: &pool, kernels: k, store: &store, cfg: &m.cfg, refs: &m.refs };
         check(&mut Resident::new(cx), m.cfg, model, &files)
     };
-    println!("class {:?}: {}", k.class, if ok { "every record re-ran" } else { "a record failed" });
-    std::process::exit(if ok { 0 } else { 1 });
+    println!(
+        "class {:?}: determinism rate {matched} of {} records re-ran byte for byte",
+        k.class,
+        files.len()
+    );
+    std::process::exit(if matched == files.len() { 0 } else { 1 });
 }

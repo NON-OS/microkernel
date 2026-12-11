@@ -24,7 +24,7 @@ use super::forward::open;
 use super::service_wire::*;
 use crate::host::Tiny;
 use tide_abi::{Handle, KvBits, Mode, Op, Reader, RecordHead};
-use tide_engine::engine::{replay, Engine, ReplayError, Resident};
+use tide_engine::engine::{first_divergence, replay, Engine, ReplayError, Resident, Verdict};
 use tide_engine::forward::Ctx;
 use tide_engine::kernels::SCALAR;
 use tide_engine::model::Resident as Whole;
@@ -63,19 +63,40 @@ fn records_replay() {
             assert_eq!(checked, Err(ReplayError::NotDeterministic));
             continue;
         }
-        assert_eq!(checked, Ok(()), "{bits:?}");
+        assert_eq!(checked, Ok(Verdict::Match), "{bits:?}");
+        assert_eq!(head.kernel_set, tide_engine::kernels::KERNEL_SET);
+        let other_set = RecordHead { kernel_set: head.kernel_set + 1, ..head };
+        assert_eq!(
+            replay(&mut Resident::new(cx()), m.cfg, &other_set, &context, &output),
+            Err(ReplayError::KernelSet(head.kernel_set + 1))
+        );
         let mut forged = output.clone();
         forged[2] = (forged[2] + 1) % 64;
         let mut forged_head = head;
         forged_head.receipt.output_sha256 = tide_abi::token_digest(forged.iter().copied());
         assert_eq!(
             replay(&mut Resident::new(cx()), m.cfg, &forged_head, &context, &forged),
-            Err(ReplayError::Differs(2))
+            Ok(Verdict::Diverges(2))
         );
         assert_eq!(
             replay(&mut Resident::new(cx()), m.cfg, &head, &context, &forged),
             Err(ReplayError::Streams)
         );
+    }
+}
+
+/// Every pair of streams over two tokens up to length 4: the first index
+/// where they differ, or where the shorter ends, or None when equal.
+#[test]
+fn first_divergence_on_every_small_pair() {
+    let streams: Vec<Vec<u32>> = (0..=4usize)
+        .flat_map(|n| (0..1u32 << n).map(move |bits| (0..n).map(|i| bits >> i & 1).collect()))
+        .collect();
+    for a in &streams {
+        for b in &streams {
+            let want = (0..a.len().max(b.len())).find(|&i| a.get(i) != b.get(i));
+            assert_eq!(first_divergence(a, b), want, "{a:?} {b:?}");
+        }
     }
 }
 

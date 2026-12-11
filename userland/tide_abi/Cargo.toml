@@ -30,4 +30,5 @@ license = "AGPL-3.0"
 path = "src/lib.rs"
 
 [dependencies]
+blake3 = { version = "1.8", default-features = false, features = ["pure"] }
 nonos_hash = { path = "../nonos_hash" }

@@ -76,6 +76,13 @@ mod x86_wide;
 mod x86_wide_k;
 
 pub use batch::{ActRow, BatchKind};
+
+/// The arithmetic every class shares: the scalar fold and the order it
+/// adds block terms in, the quantizers, and every other step a token
+/// value depends on. Any change to the bits any class gives any input
+/// takes a new number, so an inference record re-runs only on an engine
+/// whose arithmetic is the one that wrote it.
+pub const KERNEL_SET: u32 = 1;
 pub use class::{available, best, kernels};
 pub use declared::declare;
 pub use scalar::SCALAR;

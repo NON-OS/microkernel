@@ -124,20 +124,30 @@ statement carries these digests; the engine itself signs nothing.
 ## Inference records
 
 `record` (op 13, added to version 1 with nothing before it changed) takes a
-request id and returns the inference record of the request: `inference_record_v1`,
-which holds the receipt, then the whole context of the session before the
+request id and returns the inference record of the request:
+`inference_record_v1`, then the whole context of the session before the
 the output of the request (prefix included, `start_position + n_input` tokens) and
-the output. The streams' SHA-256s are the receipt `input_sha256` and
-`output_sha256`. A record is the receipt chain evidence of AI work (link 3,
-`abi/receipt_chain.md`): its digest is its receipt `digest`, and a machine
-checks it by re-execution, running the context as one request of a fresh
-deterministic session with the receipt seed, sampling and cache width, for
-`n_output` tokens with no stop tokens, and comparing the output token for
-token. That holds because the result of a row is the same alone or in a batch,
-and the draw of the sampler depends only on the seed and the position; every
-class computes the same bits, so a record re-runs on any class. A record of
-a fast-mode request is not checkable this way. The engine holds a request
-record until the next submit of the session, and replies `ENOENT` after that.
+the output. The head holds the receipt of the request whole (the model, fitted
+model and adapter digests, the seed, the sampling, the CPU class and the
+output token stream digest), the kernel of the engine set, and the SHA-256s
+of the prompt of the request (the last `n_input` tokens of the context) and of
+the whole context. Its digest is BLAKE3 of the domain
+`NONOS.engine.inference.v1` followed by the 408 bytes of the head; that digest
+is what the build link lists of the receipt chain (link 3,
+`abi/receipt_chain.md`), and a bundle attaches the record itself.
+
+A record is proof by re-execution, not a zero-knowledge proof of
+inference. A machine of the CPU class of the receipt, running an engine of the
+same kernel set, checks it by running the context as one request of a
+fresh deterministic session with the receipt seed, sampling and cache
+width, for `n_output` tokens with no stop tokens, and comparing the output
+token for token: the answer is a match, or the index of the first token
+that differs. That holds because the result of a row is the same alone or in a
+batch, and the draw of the sampler depends only on the seed and the position;
+every class computes the same bits, so a record re-runs on any class. A
+record of a fast-mode request is not checkable this way. The engine holds
+a request record until the next submit of the session, and replies `ENOENT`
+after that.
 
 ## Status
 

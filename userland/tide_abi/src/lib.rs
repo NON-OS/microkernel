@@ -50,7 +50,7 @@ pub use model::{ModelInfo, OpenModel, ALLOW_FITTED};
 pub use op::Op;
 pub use reader::{Reader, Tokens};
 pub use receipt::{Receipt, RECEIPT_FORMAT};
-pub use record::{RecordHead, RECORD_FORMAT};
+pub use record::{RecordHead, RECORD_DOMAIN, RECORD_FORMAT};
 pub use request::{Poll, Submit};
 pub use session::{OpenSession, Prefix, PutPrefix};
 pub use status::Status;

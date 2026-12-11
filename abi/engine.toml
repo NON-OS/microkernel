@@ -204,18 +204,32 @@ digest         = {offset = 288, type = "[u8;32]"}
 # record: [handle_v1], a request id. The reply is the request inference
 # record: this head, then n_context then n_output u32 tokens. The context is
 # the whole context of the session before the output of the request, prefix included;
-# its digest is the receipt input_sha256, the output its output_sha256,
-# and n_context is start_position + n_input. A machine of the receipt CPU
-# class re-runs the record to check it (abi/receipt_chain.md, link 3); a
-# the digest of the record is the digest of its receipt. Added to version 1; the ops and
-# bodies above are unchanged.
+# n_context is start_position + n_input, the prompt is its last n_input
+# tokens, and the three digests are SHA-256 of the streams as u32 LE:
+# prompt_sha256, context_sha256 (the receipt input_sha256) and the
+# the output_sha256 of receipt, those of the token stream. The receipt carries the
+# model, fitted and adapter digests, the seed, the sampling and the CPU
+# class; kernel_set names the arithmetic every class shares, so a record
+# re-runs only on an engine of the same kernel set. A machine of the
+# the CPU class of the receipt re-runs the record to check it (abi/receipt_chain.md,
+# link 3): proof by re-execution. The digest of the record is BLAKE3 of the
+# domain below followed by the 408 bytes of the head. Added to version 1; the
+# ops and bodies above are unchanged.
 [inference_record_v1]
-size_bytes = 336
-format    = {offset = 0,  type = "u32", value = 1}
-n_context = {offset = 4,  type = "u32"}
-n_output  = {offset = 8,  type = "u32"}
-reserved  = {offset = 12, type = "u32", value = 0}
-receipt   = {offset = 16, type = "receipt_v1"}
+size_bytes = 408
+format         = {offset = 0,  type = "u32", value = 1}
+kernel_set     = {offset = 4,  type = "u32"}
+n_context      = {offset = 8,  type = "u32"}
+n_prompt       = {offset = 12, type = "u32"}
+n_output       = {offset = 16, type = "u32"}
+reserved       = {offset = 20, type = "u32", value = 0}
+prompt_sha256  = {offset = 24, type = "[u8;32]"}
+context_sha256 = {offset = 56, type = "[u8;32]"}
+receipt        = {offset = 88, type = "receipt_v1"}
+
+[inference_record_v1.digest]
+hash = "blake3"
+domain = "NONOS.engine.inference.v1"
 
 # status: no body. The counters of the engine since it started.
 [status_v1]

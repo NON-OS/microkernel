@@ -358,15 +358,37 @@ aarch64 as on x86-64. What remains for a hardware run: two physical
 machines of one class, which the design and these runs predict agree.
 
 A receipt is checked by re-execution through its inference record (the
-engine ABI `record`: the receipt with its context and output), which the
-receipt chain attaches as evidence of AI work. `tide-det ... avx2 resident
-DIR` wrote the four requests' records above; `tide-replay`, a separate
-process, re-ran all four on the scalar class and one through the tide, each
-to the same 24 tokens; a record with one output token changed failed its
-stream check, and a record given the file of another model was refused for
-naming another model. The proofs re-run records of the second request of a session, sampled, at the f16 and 4-bit widths, show a changed output fails at
-the token it changed, refuse a fast-mode record, and read a record through
-the bytes of the service.
+engine ABI `record`): the receipt whole, the kernel of the engine set
+(`kernels::KERNEL_SET`), and the digests of the prompt of the request and of
+the whole context, followed by the context and output tokens. Its digest
+is BLAKE3 under the domain `NONOS.engine.inference.v1`, which the receipt
+the build link lists of the chain; a bundle attaches the record. This is proof by
+re-execution, not a zero-knowledge proof of inference. `replay` answers a
+match or the index of the first output token that differs
+(`first_divergence`, which the proofs hold to every pair of streams of up
+to four tokens over two values), and refuses a record whose streams are
+not the ones it names, one of a fast-mode request, and one of another
+kernel set.
+
+The jury run: `tide-det` on Qwen3-0.6B, 8 deterministic sessions of 24
+tokens on the AVX2 class, wrote 8 records; `tide-replay`, a separate
+process, re-ran them on other classes and reports the determinism rate,
+the records that re-ran byte for byte out of those given:
+
+| Jury | Determinism rate |
+|---|---|
+| x86-64, scalar | 8 of 8 |
+| x86-64, AMX | 8 of 8 |
+| x86-64, VNNI, streamed through the tide | 8 of 8 |
+| aarch64 (QEMU 9.2 user mode), dot | 8 of 8 |
+
+A record with one output token changed fails its stream check, and one
+given the file of another model is refused for naming another model. The
+proofs re-run records of the second request of a session, sampled, at the f16
+and 4-bit widths, show a changed output diverges at the token it changed,
+refuse fast-mode and other-kernel-set records, and read a record through
+the bytes of the service. What remains: the same run with a jury that is a
+second physical machine, on the booted image.
 
 ## Gate M8: agents as processes
 
