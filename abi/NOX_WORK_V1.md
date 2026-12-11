@@ -39,6 +39,11 @@ NoxMachineBond. Kinds 2 to 5 (`bond(bytes32,uint256)`,
 has none of them: on a version 1 deployment each reverts, moving nothing.
 Every other selector the table sends to the five contracts exists on its
 contract (47 of 51, checked against `forge inspect ... methodIdentifiers`).
+The view table (`views.rs`) has the views of the same earlier bond in that slot
+(`bondOf`, `deliveryAgentOf`, `MIN_BOND`, `UNBOND_DELAY`, `escrow`); they
+revert on version 1, and its other 15 settlement and bond views exist.
+`nox/package/contracts/tools/kinds_parity.py`, run by `tools/check.sh`,
+holds both tables to the contracts.
 
 All three are immutable: no proxy, no upgrade path, no owner that can move
 funds. Bond and Settlement learn the address of each other at construction
