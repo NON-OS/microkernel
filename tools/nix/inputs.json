@@ -6635,8 +6635,6 @@
    "userland/capsule_desktop_shell/src/server/handlers/input_menu.rs",
    "userland/capsule_desktop_shell/src/server/handlers/installed_launch_poll.rs",
    "userland/capsule_desktop_shell/src/server/handlers/launch_by_name",
-   "userland/capsule_desktop_shell/src/server/handlers/launcher_request/focus.rs",
-   "userland/capsule_desktop_shell/src/server/handlers/launcher_request/outcome.rs",
    "userland/capsule_desktop_shell/src/server/handlers/lid.rs",
    "userland/capsule_desktop_shell/src/server/handlers/menu_key.rs",
    "userland/capsule_desktop_shell/src/server/handlers/menubar_click.rs",
