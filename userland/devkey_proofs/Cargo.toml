@@ -22,5 +22,3 @@ nonos_devkey = { path = "../nonos_devkey" }
 nonos_marketplace_abi = { path = "../marketplace_abi", features = ["canonical-encode"] }
 blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 
-[package.metadata.nonos]
-test-lane = true

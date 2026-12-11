@@ -40,6 +40,13 @@ impl Terminal {
         self.handed_due_ms = cadence::next_ask(now, self.started_ms);
         let Some(body) = handed::ask() else { return false };
         let Some(command) = handed::parse(&body) else { return false };
+        self.place_handed(command);
+        true
+    }
+
+    /// Put a handed command in a tab; false when every tab is busy, which
+    /// the current tab then says.
+    pub(super) fn place_handed(&mut self, command: Handed<'_>) -> bool {
         let s = self.cur_ref();
         let active = Active {
             fresh: s.fresh,
@@ -51,7 +58,7 @@ impl Terminal {
             Pick::Nowhere => {
                 let (Handed::Run(line) | Handed::Type(line)) = command;
                 self.say_busy(line);
-                return true;
+                return false;
             }
         }
         self.whole_owed |= self.world.step_to(false);

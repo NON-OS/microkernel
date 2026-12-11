@@ -32,6 +32,9 @@ pub fn mk_ipc_call(_: u64, _: *const u8, _: usize, _: *mut u8, _: usize) -> i64 
 pub fn mk_ipc_send_to_pid(_pid: u32, _buf: *const u8, _len: usize) -> i64 {
     -3
 }
+pub fn mk_ipc_send(_endpoint: u64, _buf: *const u8, _len: usize) -> i64 {
+    -3
+}
 pub fn mk_battery_status() -> i64 {
     ENODEV
 }

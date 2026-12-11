@@ -1,0 +1,22 @@
+# NONOS userland: nonos_terminal_start
+#
+# The frame the Marketplace window sends the Terminal to start an app built
+# and installed on this machine, and the frame the Terminal answers with.
+# Pure and no_std; both sides link it.
+
+[package]
+name = "nonos_terminal_start"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "Start a local app in the Terminal: the store request and answer; no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[dev-dependencies]
+nonos_dev = { path = "../nonos_dev" }
+
+[package.metadata.nonos]
+test-lane = true
