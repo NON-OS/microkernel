@@ -22,20 +22,21 @@ use super::f16::f16_to_f32;
 pub const QK: usize = 256;
 pub const BLOCK: usize = 144;
 
-/// The eight scales of the block and eight minimums, unpacked from 12 bytes.
+/// The eight scales of the block and eight minimums, unpacked from 12 bytes:
+/// scales 0-3 and minimums 0-3 are the low six bits of bytes 0-3 and 4-7;
+/// scales and minimums 4-7 take their low four bits from bytes 8-11 (low
+/// and high nibble) and their top two from bits 6-7 of bytes 0-3 and 4-7.
+/// Done four bytes at a time in 32-bit words, whose masks keep each byte
+/// bits to itself.
 #[inline]
 pub fn scales_mins(s: &[u8]) -> ([u8; 8], [u8; 8]) {
-    let (mut sc, mut mn) = ([0u8; 8], [0u8; 8]);
-    for j in 0..8 {
-        if j < 4 {
-            sc[j] = s[j] & 63;
-            mn[j] = s[j + 4] & 63;
-        } else {
-            sc[j] = (s[j + 4] & 0xf) | ((s[j - 4] >> 6) << 4);
-            mn[j] = (s[j + 4] >> 4) | ((s[j] >> 6) << 4);
-        }
-    }
-    (sc, mn)
+    let word = |i: usize| u32::from_le_bytes([s[i], s[i + 1], s[i + 2], s[i + 3]]);
+    let (s0, s1, s2) = (word(0), word(4), word(8));
+    let low = 0x3f3f_3f3f;
+    let sc_hi = (s2 & 0x0f0f_0f0f) | (((s0 >> 6) & 0x0303_0303) << 4);
+    let mn_hi = ((s2 >> 4) & 0x0f0f_0f0f) | (((s1 >> 6) & 0x0303_0303) << 4);
+    let join = |a: u32, b: u32| (u64::from(a) | (u64::from(b) << 32)).to_le_bytes();
+    (join(s0 & low, sc_hi), join(s1 & low, mn_hi))
 }
 
 /// The 256 values of the block, 0 to 15, in order: each 64 is the low nibbles

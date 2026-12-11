@@ -172,6 +172,16 @@ read its positions from its cache and hold only their own.
   same code with different pools, so a host measurement is a measurement
   of the engine the capsule runs.
 
+## Measured and kept
+
+- **Q4_K scales and minimums four bytes at a time.** `q4_k::scales_mins`
+  unpacks the twelve bytes as three 32-bit words, masks keeping each
+  the bits of the byte to itself, in place of sixteen byte steps with branches;
+  integers, so the bits of every class are as before (checked against the
+  byte rule for every byte value in every place). tg128 on the VNNI
+  class, 4 threads, six pairs: 18.71 to 19.22 tok/s (+2.7%, four
+  faster), llama.cpp no-AMX build at 20.7-21.4 in the same loop.
+
 ## Measured and set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an
