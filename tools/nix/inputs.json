@@ -2436,6 +2436,7 @@
    "userland/city_scene",
    "userland/city_sense",
    "userland/libc",
+   "userland/nonos_agentfeed",
    "userland/nonos_city",
    "userland/nonos_eventlog",
    "userland/nonos_hash",
@@ -5691,6 +5692,7 @@
    ".cargo",
    "abi/event_log.toml",
    "userland/city_neon",
+   "userland/nonos_agentfeed",
    "userland/nonos_city",
    "userland/nonos_eventlog",
    "userland/nonos_hash"
@@ -5717,6 +5719,7 @@
    "userland/city_scene",
    "userland/demo_screen_proofs/tests/screens/png.rs",
    "userland/libc",
+   "userland/nonos_agentfeed",
    "userland/nonos_city",
    "userland/nonos_eventlog",
    "userland/nonos_hash",
@@ -5740,6 +5743,7 @@
    ".cargo",
    "abi/event_log.toml",
    "userland/city_scene",
+   "userland/nonos_agentfeed",
    "userland/nonos_city",
    "userland/nonos_eventlog",
    "userland/nonos_hash",
@@ -9197,6 +9201,7 @@
   "include": [
    ".cargo",
    "abi/event_log.toml",
+   "userland/nonos_agentfeed",
    "userland/nonos_city",
    "userland/nonos_eventlog",
    "userland/nonos_hash"

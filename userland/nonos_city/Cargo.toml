@@ -18,6 +18,7 @@ path = "src/lib.rs"
 
 [dependencies]
 nonos_eventlog = { path = "../nonos_eventlog" }
+nonos_agentfeed = { path = "../nonos_agentfeed" }
 
 [package.metadata.nonos]
 test-lane = true

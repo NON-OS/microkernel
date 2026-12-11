@@ -45,6 +45,8 @@ pub struct City {
     pub ships: Vec<Ship>,
     pub hall: Hall,
     pub agora: Agora,
+    /// The goal, the plan and the crew, as the agent loop reports them.
+    pub work: super::work::Work,
     /// The latest receipt handed in for each program, by the BLAKE3 of its ELF.
     /// A seal is drawn only once a checker has passed every link.
     pub receipts: BTreeMap<[u8; 32], Receipt>,
@@ -107,7 +109,10 @@ impl City {
             Event::Command(e) => self.command(t, e),
             Event::PeerVisit(e) => self.peer_visit(t, e),
             Event::Message(e) => self.message(t, e),
-            Event::Seal(_) | Event::Fork(_) | Event::Unknown { .. } => {}
+            Event::Unknown { kind, body } => {
+                self.feed(t, *kind, body);
+            }
+            Event::Seal(_) | Event::Fork(_) => {}
         }
     }
 }
