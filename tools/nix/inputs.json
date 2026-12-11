@@ -12547,7 +12547,9 @@
    "userland/libc/src/time/clock_page.rs",
    "userland/tpm_enroll_proofs"
   ],
-  "md": [],
+  "md": [
+   "userland/tpm_enroll_proofs/README.md"
+  ],
   "signed": []
  },
  "userland/tpm_key_proofs": {
