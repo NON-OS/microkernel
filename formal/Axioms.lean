@@ -76,6 +76,9 @@ import Formal
 #print axioms Formal.Cap.holds_origin
 #print axioms Formal.Cap.authority_confinement
 #print axioms Formal.Cap.authority_confinement_reachable
+#print axioms Formal.Cap.badge_reachable
+#print axioms Formal.Cap.badge_root
+#print axioms Formal.Cap.ipc_badge_auth
 #print axioms Formal.Cap.Job.qinv_reachable
 #print axioms Formal.Cap.Job.base_reachable
 #print axioms Formal.Cap.Job.never_starts_stopped
