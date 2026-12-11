@@ -9,8 +9,11 @@ extern crate alloc;
 
 pub mod aml;
 pub mod corpus;
+pub mod hardware;
 pub mod kernel;
 pub mod outcome;
+pub mod pci;
+pub mod pci_summary;
 pub mod replay;
 pub mod sweep;
 pub mod tables;

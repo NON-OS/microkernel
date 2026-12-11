@@ -9,3 +9,12 @@ source path of each machine in that repository, and each table's size and
 BLAKE3 digest. The bytes are the ones acpidump wrote, read back from its
 text output by tools/acpi_corpus; nothing in them was changed. Only the
 DSDT, SSDT, APIC (MADT), FACP (FADT), MCFG, DMAR and IVRS tables are kept.
+
+pci.tsv lists the same machines' PCI functions (address, class, subclass,
+programming interface, vendor and device ids, nothing else), read from the
+lspci reports in
+
+    https://github.com/linuxhw/LsPCI   commit 716d5be960ffcac591ebb3309361bdce17cf6079
+
+also published by the Linux Hardware Project under CC BY 4.0. Its first
+column names the report each row was read from.

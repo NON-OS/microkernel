@@ -5,6 +5,8 @@
 //! every fixed table (sweep.rs). One line per table to REPORT (machine,
 //! table, index, outcome, detail), and the totals on stdout. Exit 0 when
 //! nothing panicked, 1 when anything did, 2 when the corpus cannot be read.
+//! With CORPUS/pci.tsv present, every PCI function in it goes through the
+//! device matcher too, one line each to REPORT with "-pci" before ".tsv".
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -13,7 +15,7 @@ use std::process::ExitCode;
 
 use acpi_replay_proofs::corpus;
 use acpi_replay_proofs::outcome::Outcome;
-use acpi_replay_proofs::{replay, sweep};
+use acpi_replay_proofs::{pci, pci_summary, replay, sweep};
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -66,8 +68,44 @@ fn main() -> ExitCode {
         println!("  refused {name}: {count}");
     }
     println!("acpi-replay: {} prefixes of fixed tables, {} panicked", swept.cases, swept.panics.len());
-    if panics > 0 || !swept.panics.is_empty() {
+    let pci_panics = match pci_list(dir, args.get(1)) {
+        Ok(n) => n,
+        Err(code) => return code,
+    };
+    if panics > 0 || !swept.panics.is_empty() || pci_panics > 0 {
         return ExitCode::from(1);
     }
     ExitCode::SUCCESS
+}
+
+fn pci_list(dir: &str, report: Option<&String>) -> Result<usize, ExitCode> {
+    let path = PathBuf::from(dir).join("pci.tsv");
+    if !path.exists() {
+        println!("acpi-replay: no pci.tsv, so no device list replayed");
+        return Ok(0);
+    }
+    let list = pci::read(&path).map_err(|e| {
+        eprintln!("acpi-replay: pci.tsv: {e:?}");
+        ExitCode::from(2)
+    })?;
+    let s = pci_summary::summarise(&list);
+    if let Some(r) = report {
+        let out = r.strip_suffix(".tsv").unwrap_or(r).to_string() + "-pci.tsv";
+        let body = String::from("report\taddress\tclass\tids\toutcome\tdetail\n") + &s.lines;
+        fs::write(&out, body).map_err(|e| {
+            eprintln!("acpi-replay: {out}: {e}");
+            ExitCode::from(2)
+        })?;
+    }
+    let named: usize = s.refused.values().sum();
+    println!("acpi-replay: {} PCI functions of {} machines: {} matched a driver, {named} unclaimed with a name, {} panicked",
+             s.functions, s.machines.len(), s.taken, s.panics.len());
+    for (name, count) in &s.refused {
+        println!("  unclaimed {name}: {count}");
+    }
+    for (kind, (have, claimed)) in &s.kinds {
+        println!("  {kind}: {} of {} machines with such a controller have one a driver is matched to",
+                 claimed.len(), have.len());
+    }
+    Ok(s.panics.len())
 }
