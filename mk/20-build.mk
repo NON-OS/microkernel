@@ -1883,14 +1883,17 @@ nonos-mk-apple-boot-object: $(APPLE_BOOT_OBJECT_TOOL)
 # attested by the tools the aarch64 ESP uses. The stage is built to trust
 # the kernel it enters (--entered), and boots carrying it and each of its
 # mutants; a second build trusts an ET_EXEC kernel, which it must admit and
-# then refuse to place. Nothing under .keys or the trust tree is read or
-# written.
+# then refuse to place. The carrying boots run on the boot object
+# tools/nonos-apple-boot-object writes from public material, which must be
+# the layout byte of the script for byte. Nothing under .keys or the trust
+# tree is read or written.
 APPLE_STAGE1_SIGN = $(SIGN_TOOL) --key $(APPLE_STAGE1_SCRATCH)/ed25519.seed \
 	--mldsa65-key $(APPLE_STAGE1_SCRATCH)/mldsa65.seed --mldsa65-pub $(APPLE_STAGE1_SCRATCH)/mldsa65.pub \
 	--rollback-index 7 --verify
 APPLE_STAGE1_SEMIHOSTED = $(APPLE_STAGE1_DIR)/target/semihosting/aarch64-unknown-none-softfloat/release/nonos-apple-stage1
 APPLE_STAGE1_EXEC_BUILT = $(APPLE_STAGE1_DIR)/target/semihosting-exec/aarch64-unknown-none-softfloat/release/nonos-apple-stage1
-nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(CAPSULE_SIGN_BIN)
+nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(CAPSULE_SIGN_BIN) \
+		$(APPLE_BOOT_OBJECT_TOOL)
 	@rm -rf $(APPLE_STAGE1_SCRATCH) && mkdir -p $(APPLE_STAGE1_SCRATCH)
 	@head -c 32 /dev/urandom > $(APPLE_STAGE1_SCRATCH)/ed25519.seed
 	@$(CAPSULE_SIGN_BIN) keygen --alg mldsa65 --out $(APPLE_STAGE1_SCRATCH)/mldsa65 >/dev/null
@@ -1931,8 +1934,20 @@ nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_OUT)/stage1-semihosting.elf $(APPLE_STAGE1_OUT)/stage1-semihosting.bin
 	@cp $(APPLE_STAGE1_EXEC_BUILT) $(APPLE_STAGE1_OUT)/stage1-exec.elf
 	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_OUT)/stage1-exec.elf $(APPLE_STAGE1_OUT)/stage1-exec.bin
+	@# The scratch Ed25519 public key, as sign-kernel reports it.
+	@$(APPLE_STAGE1_SIGN) --input $(APPLE_STAGE1_SCRATCH)/kernel.elf --output /dev/null \
+		| sed -n 's/^Public Key (hex): //p' \
+		| python3 -c 'import sys; sys.stdout.buffer.write(bytes.fromhex(sys.stdin.read().strip()))' \
+		> $(APPLE_STAGE1_SCRATCH)/ed25519.pub
+	@$(APPLE_BOOT_OBJECT_TOOL) --stage-raw $(APPLE_STAGE1_OUT)/stage1-semihosting.bin \
+		--stage-elf $(APPLE_STAGE1_OUT)/stage1-semihosting.elf \
+		--kernel $(APPLE_STAGE1_SCRATCH)/kernel-attested.bin \
+		--ed25519-pub $(APPLE_STAGE1_SCRATCH)/ed25519.pub --mldsa65-pub $(APPLE_STAGE1_SCRATCH)/mldsa65.pub \
+		--attest-root $(APPLE_STAGE1_SCRATCH)/kernel-root.bin --floor 0 \
+		--output $(APPLE_STAGE1_SCRATCH)/boot-object.bin
 	@python3 scripts/check_apple_stage1.py --stage $(APPLE_STAGE1_OUT)/stage1-semihosting.bin \
 		--elf $(APPLE_STAGE1_OUT)/stage1-semihosting.elf \
 		--kernel $(APPLE_STAGE1_SCRATCH)/kernel-attested.bin --unattested $(APPLE_STAGE1_SCRATCH)/kernel-signed.bin \
+		--object $(APPLE_STAGE1_SCRATCH)/boot-object.bin \
 		--exec-stage $(APPLE_STAGE1_OUT)/stage1-exec.bin --exec-elf $(APPLE_STAGE1_OUT)/stage1-exec.elf \
 		--exec-kernel $(APPLE_STAGE1_SCRATCH)/exec-attested.bin
