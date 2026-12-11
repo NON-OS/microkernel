@@ -1,0 +1,30 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Real machines' ACPI tables, replayed into the decoders of the kernel and the
+# AML interpreter capsule_acpi runs, on the host. The decoders are mounted by
+# #[path], so the replay runs the shipping source. The corpus is
+# docs/hardware/corpus.md: a few machines' tables committed under corpus/
+# for `cargo test`, and every machine through the acpi-replay binary.
+[package]
+name = "acpi_replay_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "acpi-replay"
+path = "src/bin/acpi_replay.rs"
+
+[dependencies]
+nonos_aml = { path = "../nonos_aml" }
+
+# The interpreter bounds its own stack use and is built optimized in
+# capsule_acpi; the replay builds it the same way in every profile, so its
+# budget meets the frames of the capsule.
+[profile.dev]
+opt-level = 3

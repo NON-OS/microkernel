@@ -1,0 +1,11 @@
+These ACPI tables are real machines' firmware, dumped with acpidump by the
+machines' owners and published by the Linux Hardware Project in
+
+    https://github.com/linuxhw/ACPI   commit d6d30c6ef6f45506567f25a302c64f009d8f5f4e
+
+under the Creative Commons Attribution 4.0 International licence
+(https://creativecommons.org/licenses/by/4.0/). manifest.tsv names the
+source path of each machine in that repository, and each table's size and
+BLAKE3 digest. The bytes are the ones acpidump wrote, read back from its
+text output by tools/acpi_corpus; nothing in them was changed. Only the
+DSDT, SSDT, APIC (MADT), FACP (FADT), MCFG, DMAR and IVRS tables are kept.
