@@ -16,10 +16,13 @@ The recipe digest the build link carries is `nonos_dev::Recipe`, laid out in
 `abi/receipt_chain.md`. The toolchain images of the market build Linux programs,
 which the Linux personality runs. A personality app holds no kernel
 capability and takes no grant, so it is not what the gate kind-3 network app
-or the editor round trip need. A native build needs a NØNOS-target compiler
-on the machine, A2 Stage 2, so `dev build` lands with that compiler. Until
-then, grant, confirm and the spawn of a tagged build are written and tested,
-and the build step is the one piece missing.
+or the editor round trip need. `nonos dev build` therefore builds a native
+program: the Terminal tars the app sources to an offline Linux run that calls
+cargo for the NØNOS target with the toolchain on the packages drive at `/pkg`
+(`userland/capsule_terminal/src/command/builtin/dev/build.rs`), keeps what it
+wrote under `out/` and tags it (`built.rs` beside it). Grant, confirm and the
+start of a tagged build follow it; [Build an app on this machine](../using/build-an-app.md)
+walks through all four.
 
 ## `capsule_nonos_install`
 
