@@ -44,7 +44,7 @@ line="$tag $rc $(( (e - s) / 1000000 )) $(sum "$src") $built"
 printf '\n%s\n' "$line"
 [ "$rc" = 0 ] || exit 1
 case "$target" in
-  python) python3 -m pytest -q -p no:cacheprovider -x "$src" ;;
+  python) python3 -m pytest -vv -p no:cacheprovider -x "$src" ;;
   *) "$out" ;;
 esac
 rc=$?
