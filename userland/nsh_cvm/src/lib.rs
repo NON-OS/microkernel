@@ -14,15 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The nsh/1 client check of the hardware evidence
-//! (docs/nsh/nsh-v1-cvm.md). The host NONOSATT document says which
-//! confidential computing technology the machine runs under; this crate
-//! checks the report of that technology itself, signed by the CPU vendor key, so
-//! the client relies on the vendor root and not on the hosting provider.
-//! Each check refuses with its own name and the first refusal ends it.
+//! The nsh/1 client check of the hardware evidence of a confidential VM
+//! (docs/nsh/nsh-v1-cvm.md, docs/nsh/nsh-v1-cvm-tdx.md): an AMD SEV-SNP
+//! report (`snp`) or an Intel TDX quote (`tdx`), signed under the CPU
+//! vendor root, so the client relies on the vendor and not on the hosting
+//! provider. Each check refuses with its own name and the first refusal
+//! ends it.
 
 #![no_std]
 
+extern crate alloc;
+
 pub mod der;
 pub mod snp;
+pub mod tdx;
 pub mod x509;

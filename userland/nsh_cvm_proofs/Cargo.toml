@@ -17,7 +17,9 @@
 # Host proofs for nsh_cvm, the nsh/1 client check of the
 # hardware evidence. The SEV-SNP proofs run on reports recorded on real
 # EPYC machines and on the VCEKs the AMD Key Distribution Service issued for
-# them (vectors/snp/SOURCES.md): each test changes one thing and shows the
+# them (vectors/snp/SOURCES.md). The TDX proofs run on quotes recorded on
+# TDX machines, with the PCK chains they carry (vectors/tdx/SOURCES.md).
+# Each test changes one thing and shows the
 # check refuses exactly that, and that the pinned roots are the AMD chain.
 
 [package]

@@ -16,8 +16,9 @@
 #
 # The nsh/1 client check of the hardware evidence
 # (docs/nsh/nsh-v1-cvm.md): an AMD SEV-SNP attestation report, signed by a
-# VCEK or VLEK that chains to AMD root keys, pinned here as DER and checked
-# offline. Each check refuses with its own name. No network, no clock: the
+# VCEK or VLEK that chains to AMD root keys, or an Intel TDX quote, signed
+# through a PCK chain to the Intel SGX root, the roots pinned here as DER and
+# checked offline. Each check refuses with its own name. No network, no clock: the
 # client supplies the certificate the host sent and the policy it holds.
 
 [package]
@@ -30,6 +31,7 @@ license = "AGPL-3.0"
 crate-type = ["rlib"]
 
 [dependencies]
+p256 = { version = "0.14", default-features = false, features = ["ecdsa"] }
 p384 = { version = "0.14", default-features = false, features = ["ecdsa"] }
 rsa = { version = "0.10", default-features = false }
 sha2 = { version = "0.11", default-features = false }

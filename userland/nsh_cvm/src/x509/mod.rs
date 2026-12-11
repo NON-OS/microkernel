@@ -21,10 +21,12 @@
 mod ext;
 mod key;
 mod parse;
+mod sig;
 
 pub use ext::Extensions;
-pub use key::{verify_p384, verify_pss_sha384, Key};
+pub use key::Key;
 pub use parse::parse;
+pub use sig::{verify_p256, verify_p384, verify_pss_sha384};
 
 /// RSASSA-PSS with SHA-384, MGF1 with SHA-384, a 48-byte salt and trailer
 /// field 1 (RFC 4055, 3.1), as the vendor encodes the AlgorithmIdentifier:

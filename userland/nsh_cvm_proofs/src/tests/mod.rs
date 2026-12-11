@@ -19,3 +19,6 @@ mod snp_accept;
 mod snp_fields;
 mod snp_refuse;
 mod snp_roots;
+mod tdx_accept;
+mod tdx_fields;
+mod tdx_refuse;

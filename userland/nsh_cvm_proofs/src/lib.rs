@@ -17,6 +17,7 @@
 //! Proofs for nsh_cvm over recorded hardware evidence (vectors/).
 
 pub mod snp_vectors;
+pub mod tdx_vectors;
 
 #[cfg(test)]
 mod tests;

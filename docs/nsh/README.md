@@ -17,6 +17,7 @@ logs in with a role grant signed by a hybrid key.
 | [nsh-v1-attest-boot.md](nsh-v1-attest-boot.md) | Step 5: the boot chain, PCR rules. | `userland/nsh_attest` |
 | [nsh-v1-enrol.md](nsh-v1-enrol.md) | `nsh-enrol/1`, the client policy, the client split of the steps, enrolment. | `userland/nsh_client`, `tools/nsh-enrol` |
 | [nsh-v1-cvm.md](nsh-v1-cvm.md) | Confidential VMs: the SEV-SNP report, the VCEK and VLEK, the pinned AMD keys, the checks and their refusals. | `userland/nsh_cvm` |
+| [nsh-v1-cvm-tdx.md](nsh-v1-cvm-tdx.md) | Intel TDX: the quote, the quoting enclave, the PCK chain to the pinned Intel root, the checks and their refusals. | `userland/nsh_cvm` |
 | [nonosatt-v6.md](nonosatt-v6.md) | The `NONOSATT` version 6 attestation document and the 45-byte registry entry. | `src/security/attest_doc`, `src/security/attest_registry`, `userland/nsh_attest` |
 | [nsh-v1-roles.md](nsh-v1-roles.md) | Index of the roles pages below. | `userland/nsh_roles` |
 | [nsh-v1-roles-formats.md](nsh-v1-roles-formats.md) | `nsh-grant/1`, approvals, `nsh-policy/1`, `nsh-revoke/1`. | `userland/nsh_wire` (grant), `userland/nsh_roles` |
@@ -39,7 +40,7 @@ logs in with a role grant signed by a hybrid key.
 | `userland/nsh_crypto` | X-Wing exchange, transcript chain, key schedule, labelled digests, attestation challenge, sealed frames. |
 | `userland/nsh_client` | The client state machine, the host check, the enrolment check, the offline record checker, `nsh-ckpt/1`, the `nsh-verify-record` tool. |
 | `userland/nsh_attest` | The `NONOSATT` version 6 checker: steps 1 to 7. |
-| `userland/nsh_cvm` | The check of the hardware report of a confidential VM: SEV-SNP reports, VCEK and VLEK certificates, the pinned AMD keys. `no_std`. |
+| `userland/nsh_cvm` | The check of the hardware report of a confidential VM: SEV-SNP reports with VCEK and VLEK certificates under the pinned AMD keys, and TDX quotes with PCK chains under the pinned Intel root. `no_std`. |
 | `userland/nsh_roles` | `nsh-policy/1`, `nsh-revoke/1`, the shipped roles, the server login and escalation checks. |
 | `userland/nsh_server` | The host state machine: the hellos, `HOST_PROOF` over the document of the kernel, the login through `nsh_roles`, the session, escalations, and the record it writes, checkpoints and signs. |
 | `src/security/attest_doc` | The kernel `NONOSATT` version 6 encoder and the quote binding. |

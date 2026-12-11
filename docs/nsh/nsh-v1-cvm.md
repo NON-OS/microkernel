@@ -10,7 +10,8 @@ holds, under a chain that ends at the vendor root.
 
 `nsh_cvm` is the client check of that report. It runs offline, from
 roots pinned in the client, so a provider that answers for the vendor key
-server gains nothing.
+server gains nothing. The SEV-SNP check is below; the TDX check is in
+[nsh-v1-cvm-tdx.md](nsh-v1-cvm-tdx.md).
 
 Implemented in: `userland/nsh_cvm`. Proofs: `userland/nsh_cvm_proofs`.
 
