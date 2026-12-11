@@ -17,7 +17,7 @@
 //! Where the stdout of a spawned child goes, and what a write to a full stream
 //! does (src/process/stdio_route.rs).
 
-#[path = "../../../../src/process/stdio_route.rs"]
+#[path = "../../../../src/process/stdio_route/mod.rs"]
 #[allow(dead_code)]
 mod route;
 
