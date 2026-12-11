@@ -22,6 +22,7 @@
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
 use super::x86_amx::Tiles;
+use super::x86_amx_four::Four;
 use super::x86_amx_rows::{add_scaled, per_act, plus, store, Acc, Sums};
 use crate::quant::q4_k;
 use alloc::vec;
@@ -71,21 +72,24 @@ pub(super) unsafe fn q4_k(
     );
     // SAFETY: the contract of the caller.
     let tiles = unsafe { Tiles::begin(32) };
-    let mut c = [0i32; T * T];
+    let mut c: [Four; 2] = [[[0; T * T]; 4]; 2];
     for (g, group) in acts.chunks(T).enumerate() {
         let mut acc: Acc = [_mm512_setzero_ps(); T];
         for b in 0..blocks {
             let rows = &facts[T * b..T * (b + 1)];
             let mut isum: Sums = [_mm512_setzero_si512(); T];
-            for s in 0..8 {
-                let at = 256 * b + 32 * s;
-                // SAFETY: sixteen rows of `len` unpacked values; the group
-                // values at..at + 32 are 512 packed bytes.
+            for (h, c) in c.iter_mut().enumerate() {
+                let at = 256 * b + 128 * h;
+                // SAFETY: sixteen rows of `len` unpacked values, four runs
+                // of 32 from `at`; the values of the group at..at + 128 are four
+                // runs of 512 packed bytes.
                 unsafe {
                     let b = packed.as_ptr().add(T * (g * len + at));
-                    tiles.product(q.as_ptr().add(at).cast(), len, b, &mut c)
+                    tiles.four(q.as_ptr().add(at).cast(), 32, len, b, T * 32, c)
                 };
-                add_scaled(&mut isum, &c, |m| rows[m].0 .0[s] as i32);
+            }
+            for (s, c) in c.iter().flatten().enumerate() {
+                add_scaled(&mut isum, c, |m| rows[m].0 .0[s] as i32);
             }
             // Each minimum covers two groups of 16: their sums in pairs,
             // the -= half of `fold::q4_k_step`, lane by lane.

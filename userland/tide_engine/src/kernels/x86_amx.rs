@@ -31,9 +31,9 @@ use super::{x86_avx2 as avx2, Kernels};
 use core::arch::asm;
 use tide_abi::CpuClass;
 
-/// The tile palette for one pass: tmm0 the 16 x 16 i32 sums, tmm1 sixteen
-/// weight rows of `k` bytes, tmm2 the activations' `k` values in `k / 4`
-/// rows of sixteen four-byte lanes.
+/// The tile palette: tmm0..tmm3 four passes' 16 x 16 i32 sums, tmm4 and
+/// tmm5 sixteen weight rows of `k` bytes each, tmm6 and tmm7 the
+/// activations' `k` values in `k / 4` rows of sixteen four-byte lanes.
 #[repr(C, align(64))]
 struct Config([u8; 64]);
 
@@ -41,8 +41,8 @@ impl Config {
     fn new(k: usize) -> Config {
         let mut c = Config([0; 64]);
         c.0[0] = 1;
-        for (t, (cols, rows)) in
-            [(64u16, 16u8), (k as u16, 16), (64, (k / 4) as u8)].iter().enumerate()
+        let (sums, rows, acts) = ((64u16, 16u8), (k as u16, 16), (64, (k / 4) as u8));
+        for (t, (cols, rows)) in [sums, sums, sums, sums, rows, rows, acts, acts].iter().enumerate()
         {
             c.0[16 + 2 * t..18 + 2 * t].copy_from_slice(&cols.to_le_bytes());
             c.0[48 + t] = *rows;
@@ -83,9 +83,9 @@ impl Tiles {
         unsafe {
             asm!(
                 "tilezero tmm0",
-                "tileloadd tmm1, [{a} + {s}*1]",
-                "tileloadd tmm2, [{b} + {w}*1]",
-                "tdpbssd tmm0, tmm1, tmm2",
+                "tileloadd tmm4, [{a} + {s}*1]",
+                "tileloadd tmm6, [{b} + {w}*1]",
+                "tdpbssd tmm0, tmm4, tmm6",
                 "tilestored [{c} + {w}*1], tmm0",
                 a = in(reg) a, s = in(reg) stride, b = in(reg) b,
                 c = in(reg) c.as_mut_ptr(), w = in(reg) 64usize,
