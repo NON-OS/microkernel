@@ -23,6 +23,12 @@ rustflags = [
 [env]
 NONOS_BOOT_TARGET = "x86_64-unknown-uefi"
 NONOS_BOOT_MODE = "uefi"
+# The loader archives COFF objects. Select tools that can index COFF on
+# both Darwin and Linux, scoped to the targets that build the loader.
+AR_aarch64_unknown_uefi = "llvm-ar"
+RANLIB_aarch64_unknown_uefi = "llvm-ranlib"
+AR_x86_64_unknown_uefi = "llvm-ar"
+RANLIB_x86_64_unknown_uefi = "llvm-ranlib"
 BLAKE3_NO_SSE2 = "1"
 BLAKE3_NO_SSE41 = "1"
 BLAKE3_NO_AVX2 = "1"
