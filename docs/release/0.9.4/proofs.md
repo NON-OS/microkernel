@@ -12,7 +12,7 @@ ships.
 | Row | Gate | Area | Status |
 |---|---|---|---|
 | PF-1 | the shielded pool at tree depth 26: one direct transfer at the proven bits of the pin, its whole-transaction gas measured, a wasm prover whose proof bytes equal the native ones, cover notes on by default, and the liveness test (`contracts/test/test_liveness.py`) passing | release | open |
-| PF-2 | every verifier of the pin (Rust, Vyper, Yul, wasm and the Lean model) accepts and refuses the same proofs, shown by one cross-test over the pinned vectors and their forgeries | release | open |
+| PF-2 | every verifier of the pin (Rust, wasm, Vyper and Yul) accepts and refuses the same proofs, shown by one cross-test over the pinned vectors and their forgeries (NON-OS/STARKs `6f53d3d`). Lean is the source of the parameters and the proven bits, not a verifier: the pin carries the set Lean sums its bits for, or CI fails (`Shield.T1.the_constants_are_the_set`, `t1lab/tests/lean_set.rs`, NON-OS/STARKs `49f6ed7`) | release | open |
 | PF-3 | the red team (bit flips, forgery families, the chain run and the fuzzer) runs in CI on every pin change, with 0 forgeries accepted | release | open |
 | PF-4 | each pin publishes its gas, prove time and peak memory, each with the machine it was measured on and the command that measured it | release | open |
 | PF-5 | the release seal enrols exactly the shipped capsules: a transcript slot without a committed trailer and manifest, or a shipped capsule without a slot, stops the seal. Today the capsule transcript has 168 slots and 167 trailers; slot 49 has neither trailer nor manifest | release | open |
