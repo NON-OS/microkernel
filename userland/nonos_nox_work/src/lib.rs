@@ -28,11 +28,13 @@ pub mod abi;
 pub mod calls;
 pub mod listing;
 pub mod nevl;
+pub mod quoted;
 pub mod registration;
 pub mod statement;
 
 pub use calls::{buy, buy_escrowed, claim_bounty, list, register, register_bound};
 pub use listing::Listing;
 pub use nevl::{wallet_body, WalletOp};
+pub use quoted::{signature_rs, DocFields, Quoted};
 pub use registration::{Posture, Registration};
 pub use statement::Statement;
