@@ -18,8 +18,10 @@
 mod amnesic;
 mod fixtures;
 mod forget;
+mod recall;
 mod records;
 mod refusals;
 mod rollback;
+mod store;
 mod table;
 mod table_refusals;
