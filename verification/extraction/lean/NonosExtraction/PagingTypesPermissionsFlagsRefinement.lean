@@ -21,6 +21,7 @@ them take are stated once in NonosExtraction.Shapes.
 -/
 
 import NonosExtraction.PagingTypesPermissionsFlags
+import NonosExtraction.Bits
 
 open Aeneas Aeneas.Std Result
 open nonos_x_paging_types_permissions_flags
@@ -56,6 +57,34 @@ theorem the_pagepermissions_insert_wrapper_is_its_method (a : memory.paging.type
 theorem the_pagepermissions_is_wx_violation_wrapper_is_its_method (a : memory.paging.types.permissions.flags.PagePermissions) :
     pagepermissions_is_wx_violation a = memory.paging.types.permissions.flags.PagePermissions.is_wx_violation a := rfl
 
+/-! ### Inserting and removing permissions
+
+`insert` is the union of the two masks and `remove` clears exactly the other
+bits: after an insert every bit of either is set, and after a remove no bit of
+the removed set is left and every other bit is as it was. Neither fails. -/
+
+theorem insert_is_union (a b : memory.paging.types.permissions.flags.PagePermissions) (i : Nat) :
+    ∃ r, memory.paging.types.permissions.flags.PagePermissions.insert a b = ok r ∧
+      r.bits.val.testBit i = (a.bits.val.testBit i || b.bits.val.testBit i) := by
+  refine ⟨{ bits := a.bits ||| b.bits }, by
+    simp [memory.paging.types.permissions.flags.PagePermissions.insert,
+      memory.paging.types.permissions.flags.PagePermissions.union, lift], ?_⟩
+  show (a.bits ||| b.bits).val.testBit i = _
+  rw [UScalar.val_or, Nat.testBit_or]
+
+theorem remove_clears_exactly (a b : memory.paging.types.permissions.flags.PagePermissions)
+    (i : Nat) :
+    ∃ r, memory.paging.types.permissions.flags.PagePermissions.remove a b = ok r ∧
+      r.bits.val.testBit i = (a.bits.val.testBit i && !b.bits.val.testBit i) := by
+  refine ⟨{ bits := a.bits &&& ~~~b.bits }, by
+    simp [memory.paging.types.permissions.flags.PagePermissions.remove, lift], ?_⟩
+  show (a.bits &&& ~~~b.bits).val.testBit i = _
+  rw [UScalar.val_and, Nat.testBit_and, Bits.testBit_val_not]
+  by_cases hi : i < 32
+  · simp [hi, UScalarTy.numBits]
+  · rw [Bits.testBit_val_high a.bits i (by simp [UScalarTy.numBits]; omega)]
+    simp
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.PagingTypesPermissionsFlags.the_pagepermissions_empty_wrapper_is_its_method
@@ -66,5 +95,7 @@ theorem the_pagepermissions_is_wx_violation_wrapper_is_its_method (a : memory.pa
 #print axioms NonosExtraction.PagingTypesPermissionsFlags.the_pagepermissions_remove_wrapper_is_its_method
 #print axioms NonosExtraction.PagingTypesPermissionsFlags.the_pagepermissions_insert_wrapper_is_its_method
 #print axioms NonosExtraction.PagingTypesPermissionsFlags.the_pagepermissions_is_wx_violation_wrapper_is_its_method
+#print axioms NonosExtraction.PagingTypesPermissionsFlags.insert_is_union
+#print axioms NonosExtraction.PagingTypesPermissionsFlags.remove_clears_exactly
 
 end NonosExtraction.PagingTypesPermissionsFlags

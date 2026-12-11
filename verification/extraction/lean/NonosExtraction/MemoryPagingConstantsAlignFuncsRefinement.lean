@@ -21,6 +21,7 @@ them take are stated once in NonosExtraction.Shapes.
 -/
 
 import NonosExtraction.MemoryPagingConstantsAlignFuncs
+import NonosExtraction.Bits
 
 open Aeneas Aeneas.Std Result
 open nonos_x_memory_paging_constants_align_funcs
@@ -41,10 +42,25 @@ theorem the_page_align_up_wrapper_is_its_method (a : Std.U64) :
 theorem the_pages_needed_wrapper_is_its_method (a : Std.Usize) :
     pages_needed a = memory.paging.constants.align_funcs.pages_needed a := rfl
 
+/-! ### Rounding down to a page
+
+`page_align_down` clears the low twelve bits: the result is the largest
+multiple of 4096 at or below the address, and it never fails. -/
+
+theorem page_align_down_is_floor (addr : Std.U64) :
+    ∃ r, memory.paging.constants.align_funcs.page_align_down addr = ok r ∧
+      r.val = addr.val / 4096 * 4096 := by
+  refine ⟨addr &&& ~~~memory.paging.constants.pt_index.PAGE_OFFSET_MASK, by
+    simp [memory.paging.constants.align_funcs.page_align_down, lift], ?_⟩
+  rw [Bits.land_not_low_mask addr _ 12
+    (by simp [memory.paging.constants.pt_index.PAGE_OFFSET_MASK])]
+  rfl
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryPagingConstantsAlignFuncs.the_page_align_down_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryPagingConstantsAlignFuncs.the_page_align_up_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryPagingConstantsAlignFuncs.the_pages_needed_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryPagingConstantsAlignFuncs.page_align_down_is_floor
 
 end NonosExtraction.MemoryPagingConstantsAlignFuncs
