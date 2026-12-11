@@ -463,6 +463,10 @@
     {
       "crate": "tools/nonos-apple-boot-object",
       "target": "boot_object"
+    },
+    {
+      "crate": "userland/igc_proofs",
+      "target": "igc_rx_reply"
     }
   ],
   "not_in_ci": [
