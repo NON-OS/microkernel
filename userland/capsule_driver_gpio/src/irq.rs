@@ -21,7 +21,7 @@
 use crate::bank::Bank;
 use crate::say::line;
 use alloc::format;
-use nonos_libc::{mk_irq_ack, mk_irq_bind, mk_irq_poll};
+use nonos_libc::{mk_irq_ack, slice::into::irq_bind_into, slice::into::irq_poll_into};
 use nonos_libc::{DeviceRecord, IrqBindOut, IrqPollOut};
 
 const NO_LINE: u8 = 0xFF;
@@ -35,7 +35,7 @@ pub fn bind(r: &DeviceRecord, epoch: u64) -> u64 {
         return 0;
     }
     let mut out = IrqBindOut { grant_id: 0, vector: 0 };
-    let n = mk_irq_bind(r.device_id, epoch, u32::from(r.irq_line), 0, 0, &mut out);
+    let n = irq_bind_into(r.device_id, epoch, u32::from(r.irq_line), 0, 0, &mut out);
     if n < 0 || out.grant_id == 0 {
         line(&format!("controller {}: bind refused ({}), read every 5 ms", c, n));
         return 0;
@@ -51,7 +51,7 @@ pub fn fired(b: &mut Bank) -> bool {
         return true;
     }
     let mut p = IrqPollOut { seq: 0, overflow: 0 };
-    if mk_irq_poll(b.grant, &mut p) < 0 || p.seq == b.seq {
+    if irq_poll_into(b.grant, &mut p) < 0 || p.seq == b.seq {
         return false;
     }
     b.seq = p.seq;

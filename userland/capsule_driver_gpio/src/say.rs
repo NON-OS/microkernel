@@ -19,11 +19,11 @@
 
 use alloc::format;
 use core::fmt::Debug;
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 pub fn line(text: &str) {
     let l = format!("driver.gpio0: {}\n", text);
-    let _ = mk_debug(l.as_ptr(), l.len());
+    let _ = debug_line(l.as_ref());
 }
 
 pub fn say(what: &[u8], uid: u16, pin: u16, why: &impl Debug) {

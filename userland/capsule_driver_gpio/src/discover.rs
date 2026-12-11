@@ -29,7 +29,7 @@ use alloc::format;
 use alloc::vec::Vec;
 use nonos_gpio::Router;
 use nonos_libc::{
-    mk_device_claim, mk_device_list, mk_device_release, mk_mmio_map, DeviceRecord, MmioMapOut,
+    mk_device_claim, slice::broker::device_list, mk_device_release, slice::into::mmio_map_into, DeviceRecord, MmioMapOut,
     BUS_KIND_ACPI,
 };
 
@@ -41,7 +41,7 @@ fn windows(r: &DeviceRecord, epoch: u64) -> Option<Vec<Mmio>> {
     for bar in 0..r.bar_count {
         let size = r.bars.get(usize::from(bar))?.size;
         let mut m = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
-        if mk_mmio_map(r.device_id, epoch, bar.into(), 0, 0, size, &mut m) < 0 {
+        if mmio_map_into(r.device_id, epoch, bar.into(), 0, 0, size, &mut m) < 0 {
             return None;
         }
         out.push(Mmio { va: m.user_va, len: size.min(m.length) });
@@ -51,7 +51,7 @@ fn windows(r: &DeviceRecord, epoch: u64) -> Option<Vec<Mmio>> {
 
 pub fn banks() -> Vec<Bank> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     let count = if n > 0 { (n as usize).min(MAX_DEVICES) } else { 0 };
     let ours = |r: &&DeviceRecord| r.bus_kind == BUS_KIND_ACPI && r.class == CLASS_GPIO_CTRL;
     let mut out = Vec::new();

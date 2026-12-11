@@ -18,7 +18,7 @@
 //! interrupts themselves, briefly enough that requests are still answered.
 
 use crate::bank::Bank;
-use nonos_libc::mk_irq_wait;
+use nonos_libc::slice::into::irq_wait_into;
 
 /// Longest the loop sleeps on interrupts before it looks for requests.
 const IRQ_WAIT_MS: u64 = 10;
@@ -29,7 +29,7 @@ pub fn wait(banks: &[Bank], last: &mut u64) {
         return;
     }
     let mut seq = *last;
-    if mk_irq_wait(0, *last, IRQ_WAIT_MS, &mut seq) >= 0 {
+    if irq_wait_into(0, *last, IRQ_WAIT_MS, &mut seq) >= 0 {
         *last = seq;
     }
 }

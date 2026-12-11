@@ -29,7 +29,7 @@ use crate::queue::Queue;
 use crate::requests::answer;
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms, recv_ready};
+use nonos_libc::{ipc_recv_from, ipc_reply, mk_uptime_ms, recv_ready};
 
 const POLL_MS: u64 = 5;
 /// The look of a request while interrupts are bound: the wait does the sleeping.
@@ -43,12 +43,12 @@ pub fn run(mut banks: Vec<Bank>) -> ! {
     let recv_ms = if all_bound(&banks) { GLANCE_MS } else { POLL_MS };
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(OWN_INBOX, rx.as_mut_ptr(), rx.len(), recv_ms, &mut sender);
+        let n = ipc_recv_from(OWN_INBOX, &mut rx[..], recv_ms, &mut sender, None);
         if recv_ready(n) && n > 0 && sender == 0 {
             kernel_message(&mut banks, &rx[..n as usize]);
         } else if recv_ready(n) && n > 0 {
             let reply = answer(&mut banks, &mut queue, &rx[..n as usize], sender);
-            let _ = mk_ipc_reply(sender, reply.as_ptr(), reply.len());
+            let _ = ipc_reply(sender, reply.as_ref());
         }
         wait(&banks, &mut last);
         let now = mk_uptime_ms().max(0) as u64;
