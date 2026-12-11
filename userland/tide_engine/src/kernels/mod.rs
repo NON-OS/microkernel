@@ -56,6 +56,7 @@ arch_mods!("x86_64";
     x86_amx_tile,
     x86_avx2,
     x86_avx2_batch,
+    x86_avx2_batch_k4,
     x86_avx2_blocks,
     x86_avx512,
     x86_gate,

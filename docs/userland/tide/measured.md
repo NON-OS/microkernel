@@ -56,6 +56,14 @@ design they change is in [design.md](design.md).
   average in the same loop; pp512, three pairs, 138.8 to 154.7 (+11%),
   llama at 134.6.
 
+- **AVX2 batched Q4_K eight activations at a time.** Each block
+  integer sums for eight activations reduced into one register by an
+  `hadd` tree (exact), the minimums' sums by one `vpmaddwd` in place of a
+  scalar loop, and the eight block terms folded side by side, lane i doing
+  activation i `q4_k_step`. pp512 on the AVX2 class, three pairs, 62.9
+  to 69.3 tok/s (+10%, three faster); llama.cpp built for AVX2 alone at
+  108.4 in the same loop, so the prefill of the class is still 0.64x.
+
 ## Set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an

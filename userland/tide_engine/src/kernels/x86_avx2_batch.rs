@@ -18,38 +18,11 @@
 //! fold steps in block order.
 
 use super::batch::{one_by_one, ActRow, BatchKind};
-use super::fold::{q4_k_step, q6_k_step};
-use super::x86::{hsum256, load256, load256_i8};
+use super::fold::q6_k_step;
+use super::x86::{hsum256, load256_i8};
 use super::x86_avx2_blocks::q6_k_values;
-use crate::quant::{q4_k, q6_k};
+use crate::quant::q6_k;
 use core::arch::x86_64::*;
-
-#[target_feature(enable = "avx2")]
-fn q4_k(row: &[u8], acts: &[ActRow], out: &mut [f32]) {
-    out.fill(0.0);
-    let mask = _mm256_set1_epi8(0x0f);
-    for (b, w) in row.chunks_exact(144).enumerate() {
-        let (sc, mn) = q4_k::scales_mins(&w[4..16]);
-        let (dw, mw) = q4_k::multipliers(w);
-        let q: [__m256i; 8] = core::array::from_fn(|s| {
-            let bytes = load256(&w[16 + 32 * (s / 2)..]);
-            let v = if s % 2 == 0 { bytes } else { _mm256_srli_epi16::<4>(bytes) };
-            _mm256_and_si256(v, mask)
-        });
-        let scale: [__m256i; 8] = core::array::from_fn(|s| _mm256_set1_epi16(sc[s] as i16));
-        for (o, a) in out.iter_mut().zip(acts) {
-            let x = &a.qs[256 * b..];
-            let mut acc = _mm256_setzero_si256();
-            for s in 0..8 {
-                let pairs = _mm256_maddubs_epi16(q[s], load256_i8(&x[32 * s..]));
-                acc = _mm256_add_epi32(acc, _mm256_madd_epi16(pairs, scale[s]));
-            }
-            let sums = &a.bsums[16 * b..];
-            let imin = (0..16).map(|g| sums[g] as i32 * mn[g / 2] as i32).sum();
-            q4_k_step(o, hsum256(acc), imin, dw, mw, a.d[b]);
-        }
-    }
-}
 
 #[target_feature(enable = "avx2")]
 fn q6_k(row: &[u8], acts: &[ActRow], out: &mut [f32]) {
@@ -88,7 +61,7 @@ pub fn batch(k: &super::Kernels, kind: BatchKind, row: &[u8], acts: &[ActRow], o
         BatchKind::Q8_0 | BatchKind::Q5_0 => one_by_one(k, kind, row, acts, out),
         // SAFETY: only the AVX2 and 512-bit tables name this function, and
         // `kernels` hands those out after CPUID shows AVX2 and F16C.
-        BatchKind::Q4K => unsafe { q4_k(row, acts, out) },
+        BatchKind::Q4K => unsafe { super::x86_avx2_batch_k4::q4_k(row, acts, out) },
         // SAFETY: q6_k needs AVX2 and F16C, as q4_k does, and is named only
         // in the same tables.
         BatchKind::Q6K => unsafe { q6_k(row, acts, out) },
