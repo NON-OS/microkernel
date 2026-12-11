@@ -30,6 +30,10 @@ mod checked;
 mod drive_model;
 #[path = "../../capsule_tide/src/fitted/rule.rs"]
 mod fitted_rule;
+#[path = "../../capsule_tide/src/hwcap_words.rs"]
+mod hwcap_words;
+#[cfg(test)]
+mod hwcap_words_tests;
 #[path = "../../capsule_tide/src/host/keep.rs"]
 mod keep;
 #[path = "../../capsule_tide/src/shares.rs"]

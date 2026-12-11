@@ -60,6 +60,8 @@ mod gate_timed_spec;
 mod gate_train;
 mod heap_steps;
 mod host;
+mod hwcap_words;
+mod hwcaps;
 mod memory;
 mod night;
 mod reading;
@@ -82,6 +84,8 @@ use nonos_libc::mk_exit;
 /// The kernel calls it once, on the fresh stack of the process.
 #[no_mangle]
 pub unsafe extern "C" fn _start() -> ! {
+    // The classes the start header shows of the kernel, before any table is read.
+    hwcaps::declare();
     match memory::init() {
         Some(sized) => server::run(sized),
         None => mk_exit(1),
