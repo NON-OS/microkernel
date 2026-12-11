@@ -5,11 +5,13 @@ Subject: [PATCH] syscall, os: processes and pipes on nonos
 
 StartProcess starts a signed program with MkProcSpawn as this process's
 child: the program's four files in the store (its ELF image, identity
-certificate, manifest and attestation trailer), found by path, or under
-/capsules for a bare name, with ".elf" or without. The child's
-arguments follow the start header that carries its working directory
-and environment. The parent needs ProcessSpawn, and is asked whether it
-holds it first, since a call outside its manifest ends a capsule.
+certificate, manifest and attestation trailer), found by path, a
+relative one read against the child's working directory as a Unix exec
+reads it, or under /capsules for a bare name, with ".elf" or without.
+The child's arguments follow the start header that carries its working
+directory and environment. The parent needs ProcessSpawn, and is asked
+whether it holds it first, since a call outside its manifest ends a
+capsule.
 
 A child shares no descriptors with its parent. Its output (standard
 output and error are one stream on NONOS) is a queue the parent drains
@@ -28,10 +30,10 @@ EAGAIN.
 ---
  src/os/file_unix.go          |   6 +
  src/os/pipe_nonos.go         |   9 +-
- src/syscall/exec_nonos.go    | 464 +++++++++++++++++++++++++++++++++++
+ src/syscall/exec_nonos.go    | 468 +++++++++++++++++++++++++++++++++++
  src/syscall/fs_nonos.go      |  45 +++-
  src/syscall/syscall_nonos.go |  30 ---
- 5 files changed, 519 insertions(+), 35 deletions(-)
+ 5 files changed, 523 insertions(+), 35 deletions(-)
  create mode 100644 src/syscall/exec_nonos.go
 
 diff --git a/src/os/file_unix.go b/src/os/file_unix.go
@@ -72,10 +74,10 @@ index 1d92ac30..d0f65bb0 100644
  }
 diff --git a/src/syscall/exec_nonos.go b/src/syscall/exec_nonos.go
 new file mode 100644
-index 00000000..50804752
+index 00000000..007aebec
 --- /dev/null
 +++ b/src/syscall/exec_nonos.go
-@@ -0,0 +1,464 @@
+@@ -0,0 +1,468 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
@@ -261,8 +263,10 @@ index 00000000..50804752
 +}
 +
 +// programBase answers the store path a program's four files share: the
-+// name without ".elf", under /capsules when it is a bare name.
-+func programBase(name string) (string, error) {
++// name without ".elf", under /capsules when it is a bare name, and under
++// dir, the child's working directory, when it is a relative path, as a
++// Unix exec reads it after the child's chdir.
++func programBase(name, dir string) (string, error) {
 +	if len(name) > 4 && name[len(name)-4:] == ".elf" {
 +		name = name[:len(name)-4]
 +	}
@@ -275,6 +279,8 @@ index 00000000..50804752
 +	}
 +	if !hasSlash {
 +		name = "/capsules/" + name
++	} else if name[0] != '/' {
++		name = dir + "/" + name
 +	}
 +	return absPath(name)
 +}
@@ -355,14 +361,14 @@ index 00000000..50804752
 +		// capability is asked about first.
 +		return 0, 0, EPERM
 +	}
-+	base, err := programBase(argv0)
-+	if err != nil {
-+		return 0, 0, err
-+	}
 +	dir := attr.Dir
 +	if dir == "" {
 +		dir = getcwd()
 +	} else if dir, err = absPath(dir); err != nil {
++		return 0, 0, err
++	}
++	base, err := programBase(argv0, dir)
++	if err != nil {
 +		return 0, 0, err
 +	}
 +	args, err := startBlock(dir, attr.Env, argv)

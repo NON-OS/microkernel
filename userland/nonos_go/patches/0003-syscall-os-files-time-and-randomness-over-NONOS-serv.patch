@@ -17,6 +17,10 @@ The store has no permissions, owners, times, links or pipes; those
 calls fail with ENOSYS, and readlink with EINVAL. There is no process
 spawn yet: StartProcess fails with ENOSYS, os/exec finds a program by
 PATH and internal/testenv probes exec before a test relies on it.
+os.Executable is argument zero as the program's parent gave it, as on
+AIX and OpenBSD and in Rust's std on NONOS: the kernel names no
+process's image, so a test binary that starts itself again finds itself
+by the path the go_tests runner started it with.
 
 Examples in tests capture their output through a temporary file.
 The net package does not build for nonos yet.
@@ -50,7 +54,9 @@ The net package does not build for nonos yet.
  src/os/exec/lp_nonos.go                       |   71 ++
  src/os/exec_posix.go                          |    2 +-
  src/os/exec_unix.go                           |    2 +-
- src/os/executable_nonos.go                    |   13 +
+ src/os/executable_nonos.go                    |   53 +
+ src/os/executable_nonos_test.go               |   31 +
+ src/os/executable_test.go                     |    4 +-
  src/os/file_nonos.go                          |   22 +
  src/os/file_open_nonos.go                     |   31 +
  src/os/file_posix.go                          |    2 +-
@@ -87,7 +93,7 @@ The net package does not build for nonos yet.
  src/testing/run_example_nonos.go              |   73 ++
  src/time/sys_unix.go                          |    2 +-
  src/time/zoneinfo_nonos.go                    |   13 +
- 66 files changed, 3213 insertions(+), 403 deletions(-)
+ 68 files changed, 3286 insertions(+), 405 deletions(-)
  create mode 100644 src/crypto/internal/sysrand/rand_nonos.go
  create mode 100644 src/internal/poll/fd_nonos.go
  create mode 100644 src/internal/poll/fd_poll_nonos.go
@@ -101,6 +107,7 @@ The net package does not build for nonos yet.
  create mode 100644 src/os/dirent_nonos.go
  create mode 100644 src/os/exec/lp_nonos.go
  create mode 100644 src/os/executable_nonos.go
+ create mode 100644 src/os/executable_nonos_test.go
  create mode 100644 src/os/file_nonos.go
  create mode 100644 src/os/file_open_nonos.go
  create mode 100644 src/os/pipe_nonos.go
@@ -1801,22 +1808,62 @@ index d2ceb0ce..75bab307 100644
  
 diff --git a/src/os/executable_nonos.go b/src/os/executable_nonos.go
 new file mode 100644
-index 00000000..3fd061ac
+index 00000000..306e9fb5
 --- /dev/null
 +++ b/src/os/executable_nonos.go
-@@ -0,0 +1,13 @@
+@@ -0,0 +1,53 @@
 +// Copyright 2026 The Go Authors. All rights reserved.
 +// Use of this source code is governed by a BSD-style
 +// license that can be found in the LICENSE file.
 +
 +package os
 +
-+import "errors"
++// The working directory the program started in, which a relative
++// argument zero is read against after any Chdir.
++var initWd, initWdErr = Getwd()
 +
-+// executable: NONOS starts a native program from a verified image held
-+// by the kernel, not from a file the program can name or reopen.
++// executable answers the program's image in the store. NONOS has no call
++// that names a process's own image (MkProcSpawn takes the image's bytes,
++// not a path), so this is argument zero as the kernel delivered it, read
++// as syscall.StartProcess reads a program's name: a bare name is
++// /capsules/<name>.elf, and a path names its .elf, relative to the
++// starting directory. Whoever started the process chose that argument, as
++// on AIX and OpenBSD, whose executable reads it too, and as Rust's std
++// reads it on NONOS. The result must name a regular file.
 +func executable() (string, error) {
-+	return "", errors.New("os: a NONOS program has no executable path")
++	if len(Args) == 0 || Args[0] == "" {
++		return "", ErrNotExist
++	}
++	p := Args[0]
++	switch {
++	case p[0] == '/':
++	case !hasSlash(p):
++		p = "/capsules/" + p
++	case initWdErr != nil:
++		return "", initWdErr
++	default:
++		p = initWd + "/" + p
++	}
++	if len(p) < 4 || p[len(p)-4:] != ".elf" {
++		p += ".elf"
++	}
++	fi, err := Stat(p)
++	if err != nil {
++		return "", err
++	}
++	if !fi.Mode().IsRegular() {
++		return "", ErrPermission
++	}
++	return p, nil
++}
++
++func hasSlash(s string) bool {
++	for i := 0; i < len(s); i++ {
++		if s[i] == '/' {
++			return true
++		}
++	}
++	return false
 +}
 diff --git a/src/os/file_nonos.go b/src/os/file_nonos.go
 new file mode 100644
@@ -4359,3 +4406,55 @@ index 00000000..f5d64729
 +func initLocal() {
 +	localLoc.name = "Local"
 +}
+diff --git a/src/os/executable_nonos_test.go b/src/os/executable_nonos_test.go
+new file mode 100644
+index 00000000..6d387864
+--- /dev/null
++++ b/src/os/executable_nonos_test.go
+@@ -0,0 +1,31 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package os_test
++
++import (
++	"os"
++	"strings"
++	"testing"
++)
++
++// TestExecutableNonos: the program's path is argument zero as its parent
++// gave it, which the go_tests runner gives as the test binary's absolute
++// path in the store, so internal/testenv can start this binary again.
++func TestExecutableNonos(t *testing.T) {
++	ep, err := os.Executable()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !strings.HasPrefix(ep, "/") || !strings.HasSuffix(ep, ".elf") {
++		t.Fatalf("Executable = %q, want an absolute path to an .elf", ep)
++	}
++	if a := os.Args[0]; strings.HasPrefix(a, "/") && strings.TrimSuffix(a, ".elf")+".elf" != ep {
++		t.Fatalf("Executable = %q, argument zero %q", ep, a)
++	}
++	fi, err := os.Stat(ep)
++	if err != nil || !fi.Mode().IsRegular() {
++		t.Fatalf("Stat(%q) = %v, %v", ep, fi, err)
++	}
++}
+diff --git a/src/os/executable_test.go b/src/os/executable_test.go
+index 1770843c..fe104c82 100644
+--- a/src/os/executable_test.go
++++ b/src/os/executable_test.go
+@@ -48,8 +48,8 @@
+ 	// make child start with a relative program path
+ 	cmd.Dir = dir
+ 	cmd.Path = fn
+-	if runtime.GOOS == "openbsd" || runtime.GOOS == "aix" {
+-		// OpenBSD and AIX rely on argv[0]
++	if runtime.GOOS == "openbsd" || runtime.GOOS == "aix" || runtime.GOOS == "nonos" {
++		// OpenBSD, AIX and NONOS rely on argv[0]
+ 	} else {
+ 		// forge argv[0] for child, so that we can verify we could correctly
+ 		// get real path of the executable without influenced by argv[0].
