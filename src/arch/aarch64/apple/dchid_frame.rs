@@ -64,7 +64,7 @@ pub fn rest_len(hdr: &[u8; HDR_LEN]) -> Result<usize, FrameError> {
         return Err(FrameError::HeaderLength(hdr[0]));
     }
     let length = u16::from_le_bytes([hdr[2], hdr[3]]);
-    if length % 4 != 0 {
+    if !length.is_multiple_of(4) {
         return Err(FrameError::Length(length));
     }
     if hdr[5] >= IFACES {

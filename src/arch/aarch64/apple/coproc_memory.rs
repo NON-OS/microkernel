@@ -62,7 +62,7 @@ impl<S: DmaSpace, F: DmaFrames> CoprocMemory<S, F> {
     /// `[iova, iova + len)` lies in the window and clear of every run.
     fn free_at(&self, iova: u64, len: u64) -> bool {
         let Some(end) = iova.checked_add(len) else { return false };
-        iova % RUN == 0
+        iova.is_multiple_of(RUN)
             && iova >= self.window.0
             && end <= self.window.1
             && self.runs().all(|r| end <= r.iova || r.iova + r.len <= iova)

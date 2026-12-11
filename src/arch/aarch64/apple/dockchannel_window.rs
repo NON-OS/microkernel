@@ -42,15 +42,18 @@ impl ChannelWindow {
     /// DockChannel registers as device memory for as long as any copy of
     /// the returned value is used.
     pub unsafe fn new(config: (u64, u64), data: (u64, u64)) -> Option<Self> {
-        let ok =
-            config.1 >= CONFIG_LEN && data.1 >= DATA_LEN && config.0 % 4 == 0 && data.0 % 4 == 0;
+        let ok = config.1 >= CONFIG_LEN
+            && data.1 >= DATA_LEN
+            && config.0.is_multiple_of(4)
+            && data.0.is_multiple_of(4);
         ok.then_some(Self { config: config.0, data: data.0 })
     }
 
     /// The virtual address of the register, if it lies wholly in its window.
     fn at(&self, r: ChanReg, width: u64) -> Option<u64> {
         let (va, len) = if r.data { (self.data, DATA_LEN) } else { (self.config, CONFIG_LEN) };
-        let inside = r.offset % width == 0 && r.offset.checked_add(width).is_some_and(|e| e <= len);
+        let inside =
+            r.offset.is_multiple_of(width) && r.offset.checked_add(width).is_some_and(|e| e <= len);
         inside.then_some(va + r.offset)
     }
 }

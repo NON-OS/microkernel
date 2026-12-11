@@ -56,7 +56,7 @@ impl<R: WdtRegs> Wdt<R> {
     /// Arm it to reset the SoC unless fed within `seconds`, cut to what
     /// the 32-bit bite time holds (178 s at 24 MHz); the seconds it holds.
     pub fn arm(&self, seconds: u32) -> u32 {
-        let held = seconds.min(u32::MAX / CLOCK_HZ).max(1);
+        let held = seconds.clamp(1, u32::MAX / CLOCK_HZ);
         self.regs.write32(WD1_CUR_TIME, 0);
         self.regs.write32(WD1_BITE_TIME, CLOCK_HZ * held);
         self.regs.write32(WD1_CTRL, CTRL_RESET_EN);

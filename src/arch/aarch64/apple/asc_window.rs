@@ -38,7 +38,7 @@ impl AscWindow {
     /// `va` maps `len` bytes of the mailbox registers as device memory
     /// for as long as any copy of the returned value is used.
     pub unsafe fn new(va: u64, len: u64) -> Option<Self> {
-        (len >= WINDOW_LEN && va % 8 == 0).then_some(Self { va })
+        (len >= WINDOW_LEN && va.is_multiple_of(8)).then_some(Self { va })
     }
 }
 

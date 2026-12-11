@@ -36,7 +36,7 @@ struct Window(u64);
 
 impl WdtRegs for Window {
     fn read32(&self, offset: u64) -> u32 {
-        if offset % 4 != 0 || offset + 4 > WINDOW_LEN {
+        if !offset.is_multiple_of(4) || offset + 4 > WINDOW_LEN {
             return 0;
         }
         // SAFETY: the boot mapped the window of the watchdog as device memory
@@ -45,7 +45,7 @@ impl WdtRegs for Window {
     }
 
     fn write32(&self, offset: u64, value: u32) {
-        if offset % 4 != 0 || offset + 4 > WINDOW_LEN {
+        if !offset.is_multiple_of(4) || offset + 4 > WINDOW_LEN {
             return;
         }
         // SAFETY: the boot mapped the window of the watchdog as device memory
