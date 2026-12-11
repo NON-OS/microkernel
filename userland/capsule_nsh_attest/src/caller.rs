@@ -26,7 +26,7 @@
 //! this pid check rides on that binding. The development image has no second
 //! Network capsule to race it.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 /// The service name the front registers under, bound by the kernel at spawn.
 const FRONT: &[u8] = b"nsh.front";
@@ -38,6 +38,6 @@ pub fn is_front(sender: u32) -> bool {
         return false;
     }
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(FRONT.as_ptr(), FRONT.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&FRONT, Some(&mut port), Some(&mut pid));
     rc == 0 && pid != 0 && pid == sender
 }

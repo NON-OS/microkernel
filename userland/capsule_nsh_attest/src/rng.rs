@@ -18,7 +18,7 @@
 //! randomness nsh.attest uses. A fill that does not complete is a failure,
 //! never a short key.
 
-use nonos_libc::crypto_random;
+use nonos_libc::random_fill;
 
 /// The most one kernel call fills.
 const CALL_MAX: usize = 4096;
@@ -26,7 +26,7 @@ const CALL_MAX: usize = 4096;
 /// Fill `out` with fresh random bytes; `false` if the kernel could not.
 pub fn fill(out: &mut [u8]) -> bool {
     out.chunks_mut(CALL_MAX).all(|chunk| {
-        let rc = crypto_random(chunk.as_mut_ptr(), chunk.len());
+        let rc = random_fill(&mut chunk[..]);
         rc >= 0 && rc as usize == chunk.len()
     })
 }
