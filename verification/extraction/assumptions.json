@@ -5031,6 +5031,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.cellsBack_set_empty",
+  "file": "NonosExtraction/CloseHoldsRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.cgTh_abs",
   "file": "NonosExtraction/CapCoreCancelAbsRefinement.lean",
   "area": "Cap",
@@ -5054,6 +5067,38 @@
    "Quot.sound"
   ],
   "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.close_confined",
+  "file": "NonosExtraction/CloseHoldsRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.close_holds_back",
+  "file": "NonosExtraction/CloseHoldsRefinement.lean",
+  "area": "Close",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
   "bv_decide": []
  },
  {
@@ -5163,6 +5208,18 @@
   "theorem": "NonosExtraction.CapCoreView.fresh_good",
   "file": "NonosExtraction/CapCoreReachRefinement.lean",
   "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.holds_back",
+  "file": "NonosExtraction/CloseHoldsRefinement.lean",
+  "area": "Close",
   "tier": "extracted",
   "axioms": [
    "propext",
