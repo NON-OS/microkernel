@@ -29,7 +29,9 @@ nonos_libc = { package = "nonos_userland_libc", path = "../libc", default-featur
 # The randomness every crate below asks for comes from the CSPRNG of the kernel.
 # The depth 26 shielded pool wallet core, at the commit userland/shield_pool_proofs
 # holds to its vectors.
-shielded_pool_core = { package = "shielded-pool-core", git = "https://github.com/NON-OS/shielded-pool.git", rev = "80e7fe63340ea23820e78f6186253f01860658e3" }
+shielded_pool_core = { package = "shielded-pool-core", git = "https://github.com/NON-OS/shielded-pool.git", rev = "5356f095b7d38d3776d87e1f98e8aae7eef12965" }
+# The session of that pool: its keys, and its view read from the logs.
+shield_pool_wallet = { path = "../shield_pool_wallet" }
 getrandom02 = { package = "getrandom", version = "=0.2.17", features = ["custom"] }
 
 # The pool address test pins its text by SHA-256.

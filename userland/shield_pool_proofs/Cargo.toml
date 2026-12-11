@@ -17,7 +17,7 @@ license = "AGPL-3.0-or-later"
 path = "src/lib.rs"
 
 [dependencies]
-shielded-pool-core = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "80e7fe63340ea23820e78f6186253f01860658e3" }
+shielded-pool-core = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "5356f095b7d38d3776d87e1f98e8aae7eef12965" }
 
 [dev-dependencies]
 serde_json = "=1.0.151"

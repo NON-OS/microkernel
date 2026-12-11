@@ -14,19 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! One pool log: its topics and its data, as an RPC node returns them.
+//! One log of the pool: its topics and its data.
 
 use stark8::keccak::keccak256;
 
-use crate::calldata::{u64_of, word_at};
+use crate::calldata::u64_of;
 use crate::Refused;
 
-/// `Pay(uint256 indexed index, bytes32 cm, bytes32 payment)`.
-pub const PAY_TOPIC: &str = "Pay(uint256,bytes32,bytes32)";
-/// `Transfer(uint256 indexed index, bytes32 record)`.
-pub const TRANSFER_TOPIC: &str = "Transfer(uint256,bytes32)";
+/// `Pay(index, cm, asset, payment)`: a public payment queued.
+pub const PAY_TOPIC: &str = "Pay(uint256,bytes32,address,bytes)";
+/// `Transfer(index, record, idx)`: a record settled.
+pub const TRANSFER_TOPIC: &str = "Transfer(uint256,bytes,uint256[])";
 
-/// A log of the pool contract.
+/// A log as `eth_getLogs` returns it, from the pool address.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Log {
     pub topics: Vec<[u8; 32]>,
@@ -34,21 +34,16 @@ pub struct Log {
 }
 
 impl Log {
-    /// The indexed `index` and the `words` data words of the event named by
-    /// `signature`; refused for any other event or a log of another shape.
-    pub(crate) fn read(
-        &self,
-        signature: &str,
-        words: usize,
-    ) -> Result<(u64, Vec<[u8; 32]>), Refused> {
+    /// The indexed `index` of the event named by `signature`; refused for
+    /// any other event, or data that is not whole words.
+    pub(crate) fn index_of(&self, signature: &str) -> Result<u64, Refused> {
         let [topic, index] = self.topics.as_slice() else { return Err(Refused::NotTheLog) };
         if *topic != keccak256(signature.as_bytes()) {
             return Err(Refused::NotTheLog);
         }
-        if self.data.len() != 32 * words {
+        if self.data.len() % 32 != 0 {
             return Err(Refused::Malformed);
         }
-        let data = (0..words).map(|i| word_at(&self.data, i)).collect::<Option<Vec<_>>>();
-        Ok((u64_of(index).ok_or(Refused::Malformed)?, data.ok_or(Refused::Malformed)?))
+        u64_of(index).ok_or(Refused::Malformed)
     }
 }

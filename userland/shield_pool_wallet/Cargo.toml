@@ -1,0 +1,28 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The wallet of the depth 26 shielded pool as the shield capsule holds it:
+# the keys of the recovery words, the view of the pool read from its logs,
+# and the calls a payment sends. No connection is opened here: the caller
+# hands in the one way to ask a node.
+[package]
+name = "shield_pool_wallet"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+shielded-pool-core = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "5356f095b7d38d3776d87e1f98e8aae7eef12965" }
+shield_pool_chain = { path = "../shield_pool_chain" }
+nonos_eth_rpc = { path = "../nonos_eth_rpc" }
+stark8 = { git = "https://github.com/NON-OS/shielded-pool.git", rev = "5356f095b7d38d3776d87e1f98e8aae7eef12965" }
+
+[dev-dependencies]
+serde_json = "=1.0.151"
+
+[package.metadata.nonos]
+test-lane = true

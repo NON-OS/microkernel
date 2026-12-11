@@ -1,27 +1,27 @@
 # shield_pool_chain
 
 The depth 26 shielded pool (NON-OS/shielded-pool, core at
-80e7fe63340ea23820e78f6186253f01860658e3, the commit `shield_pool_proofs`
+5356f095b7d38d3776d87e1f98e8aae7eef12965, the commit `shield_pool_proofs`
 holds to its vectors) as the chain shows it.
 
-The pool emits two events. `Pay(index, cm, payment)` queues a public payment:
-`payment` is the keccak-256 of the payment ciphertext the `pay` call carries.
-`Transfer(index, record)` settles a record: `record` is the keccak-256 of the
-record the `settle` call carries. The core scans the calls, not the logs, so
-each call is read here with its log and checked against it:
+The pool emits two events, and each carries its bytes whole:
+`Pay(index, cm, asset, payment)` queues a public payment with its 1186-byte
+ciphertext, and `Transfer(index, record, idx)` settles a 1506-byte record
+with the queue indices it inserts. A wallet reads the logs alone, so a call
+made through another contract is read the same as a direct one:
 
-- `paid(log, input)`: a `Pay` log and its `pay` call, with or without a
-  permit, into `Event::Paid` (queue index, commitment, asset, ciphertext).
-- `settled(log, input)`: a `Transfer` log and its `settle` call into
-  `Event::Settled` (the record and the queue indices it inserts), or the
-  EntryPoint v0.7 `handleOps` call of an ERC-4337 withdrawal: the record
-  and idx come from the signature field of the operation whose record is
-  the logged one; every operation of the bundle must be well formed.
+- `paid(log)`: a `Pay` log into `Event::Paid` (queue index, commitment,
+  asset, ciphertext).
+- `settled(log)`: a `Transfer` log into `Event::Settled` (the record and at
+  most four queue indices).
+- `read(log)`: either, by the first topic.
 
-A log of another event or shape, a call of another function, an offset or
-length out of range, or a byte string whose hash is not the logged one is
-refused (`Refused`), before the core sees it. Nothing here opens a
-connection; the chain reads that feed it belong to the shield capsule.
+A log of another event or shape, an offset or length out of range, a
+payment or record of another size, or more than four indices is refused
+(`Refused`) before the core sees it. Nothing here opens a connection; the
+chain reads that feed it belong to `shield_pool_wallet` and the shield
+capsule.
 
-Tests: `cargo test` (`tests/events.rs`, `tests/withdrawal.rs`), on calls encoded by the core itself
-`account::abi`.
+Tests: `cargo test` (`tests/events.rs`) on `tests/fixtures/events.json`,
+the logs the pool test suite pins (`contracts/test/vectors/events.json`),
+with one payment made through a forwarding contract.

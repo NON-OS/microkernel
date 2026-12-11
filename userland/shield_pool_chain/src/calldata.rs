@@ -14,17 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Reading ABI-encoded words: the arguments of a call after its selector,
-//! and the data of a log. Every offset and length is checked before use.
-
-use stark8::keccak::keccak256;
-
-/// The arguments of `input` when its selector is that of one of
-/// `signatures`, else None.
-pub(crate) fn args_of<'a>(input: &'a [u8], signatures: &[&str]) -> Option<&'a [u8]> {
-    let (selector, args) = input.split_at_checked(4)?;
-    signatures.iter().any(|s| keccak256(s.as_bytes())[..4] == *selector).then_some(args)
-}
+//! Reading the ABI-encoded data of a log. Every offset and length is
+//! checked before use.
 
 /// The word starting at byte `at`.
 fn word_from(data: &[u8], at: usize) -> Option<[u8; 32]> {
@@ -70,14 +61,4 @@ pub(crate) fn uints_at(args: &[u8], i: usize) -> Option<Vec<u64>> {
     (0..len)
         .map(|k| word_from(args, first.checked_add(k.checked_mul(32)?)?).and_then(|w| u64_of(&w)))
         .collect()
-}
-
-/// The elements of the dynamic array of dynamic tuples named by head word
-/// `i`: each element from its own start, where its offsets count from.
-pub(crate) fn items_at(args: &[u8], i: usize) -> Option<Vec<&[u8]>> {
-    let at = tail_at(args, i)?;
-    let len = usize::try_from(u64_of(&word_from(args, at)?)?).ok()?;
-    let first = at.checked_add(32)?;
-    let elements = args.get(first..)?;
-    (0..len).map(|k| elements.get(tail_at(elements, k)?..)).collect()
 }

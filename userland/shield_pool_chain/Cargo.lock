@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "air8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=80e7fe63340ea23820e78f6186253f01860658e3#80e7fe63340ea23820e78f6186253f01860658e3"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
 dependencies = [
  "stark8",
 ]
@@ -107,7 +107,7 @@ checksum = "f46882e17999c6cc590af592290432be3bce0428cb0d5f8b6715e4dc7b383eb3"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn",
+ "syn 2.0.119",
 ]
 
 [[package]]
@@ -187,6 +187,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "itoa"
+version = "1.0.19"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4"
+
+[[package]]
 name = "keccak"
 version = "0.2.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -211,6 +217,12 @@ name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
+
+[[package]]
+name = "memchr"
+version = "2.8.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "ml-kem"
@@ -242,12 +254,12 @@ dependencies = [
 [[package]]
 name = "nonos_hd"
 version = "0.3.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=80e7fe63340ea23820e78f6186253f01860658e3#80e7fe63340ea23820e78f6186253f01860658e3"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
 
 [[package]]
 name = "nonos_seal"
 version = "0.3.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=80e7fe63340ea23820e78f6186253f01860658e3#80e7fe63340ea23820e78f6186253f01860658e3"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
 
 [[package]]
 name = "num-traits"
@@ -298,6 +310,48 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
+name = "serde"
+version = "1.0.230"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9"
+dependencies = [
+ "serde_core",
+]
+
+[[package]]
+name = "serde_core"
+version = "1.0.230"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28"
+dependencies = [
+ "serde_derive",
+]
+
+[[package]]
+name = "serde_derive"
+version = "1.0.230"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 3.0.10",
+]
+
+[[package]]
+name = "serde_json"
+version = "1.0.151"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c841b55ecdae098c80dcae9cf767f6f8a0c2cdb3416bbef72181df4d0fe73f14"
+dependencies = [
+ "itoa",
+ "memchr",
+ "serde",
+ "serde_core",
+ "zmij",
+]
+
+[[package]]
 name = "sha2"
 version = "0.10.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -334,6 +388,7 @@ dependencies = [
 name = "shield_pool_chain"
 version = "0.1.0"
 dependencies = [
+ "serde_json",
  "shielded-pool-core",
  "stark8",
 ]
@@ -341,7 +396,7 @@ dependencies = [
 [[package]]
 name = "shielded-pool-core"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=80e7fe63340ea23820e78f6186253f01860658e3#80e7fe63340ea23820e78f6186253f01860658e3"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
 dependencies = [
  "air8",
  "getrandom",
@@ -363,7 +418,7 @@ checksum = "3a0219bd7d979d58245a4f41f695e1ac9f8befdffadd7f61f1bae9e39abc6620"
 [[package]]
 name = "stark8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/shielded-pool.git?rev=80e7fe63340ea23820e78f6186253f01860658e3#80e7fe63340ea23820e78f6186253f01860658e3"
+source = "git+https://github.com/NON-OS/shielded-pool.git?rev=5356f095b7d38d3776d87e1f98e8aae7eef12965#5356f095b7d38d3776d87e1f98e8aae7eef12965"
 
 [[package]]
 name = "subtle"
@@ -376,6 +431,17 @@ name = "syn"
 version = "2.0.119"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "unicode-ident",
+]
+
+[[package]]
+name = "syn"
+version = "3.0.10"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -448,5 +514,11 @@ checksum = "3c50655cbb0fe3fc43170059e702f1ce5e19b84cec58dc87b037a09935c2f328"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn",
+ "syn 2.0.119",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b"

@@ -14,17 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Why a log and its call were not read into an event.
+//! Why a log is not read.
 
-/// The reason a log and its call were refused.
+/// Why a log is not handed to the core.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Refused {
     /// The log is not the pool event asked for.
     NotTheLog,
-    /// The call is not a pool function that emits that log.
-    NotTheCall,
-    /// A word, offset or length of the log or the call is out of range.
+    /// A word, offset or length of the log is out of range, or a byte
+    /// string is not of the one length the pool emits.
     Malformed,
-    /// A byte string of the call hashes to another value than its log holds.
-    HashDiffers,
 }
