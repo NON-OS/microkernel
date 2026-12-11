@@ -136,7 +136,8 @@ run when loaded off a 16 KiB boundary. Then it makes keys for that run
 alone and two test kernels (`scripts/apple_stage1_test_kernel.py`), each
 enrolled under a root of its own, signed and attested with them by the
 tools the aarch64 ESP uses. The stage built to trust the first boots
-carrying it at two addresses and both E2H settings. The kernel is placed
+carrying it at all three addresses, each with both E2H settings, and says
+the handoff it found on one line each time. The kernel is placed
 as the loader places one, and reports what it was handed: the stage must
 admit it, with its hash and rollback index, place it in the 2 MiB block
 the model predicts of the checker, clear of everything in use, and enter

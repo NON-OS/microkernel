@@ -414,6 +414,10 @@ def handed_over(tmp, x1, entry, top, video):
     kept += [(video[0], video[1] * video[3])] if video else []
     if not free or any(b < e and s < b + n for s, e in free for b, n in kept):
         bad.append(f"free RAM {[(hex(s), hex(e)) for s, e in free]} meets what the kernel must keep")
+    names = [n for bit, n in ((FB_AVAILABLE, "fb"), (RNG_FIRMWARE, "rng-firmware")) if flags & bit]
+    print(f"apple-stage1: handoff at {x1:#x}: v{version}, {size} bytes, entry {ep:#x}, flags {'+'.join(names)}, "
+          f"sig_ok {rec[168]}, seed {'set' if seed != bytes(32) else 'zero'}, fb {fb[2]}x{fb[3]} stride {fb[4]} "
+          f"format {fb[5]}, map {count} runs, {sum(e - s for s, e in free) >> 20} MiB free")
     return bad
 
 
@@ -475,7 +479,7 @@ def kernel_boots(a, image, unattested):
     raw = tmpd / "carrying.bin"
     raw.write_bytes(carrying(a.stage, a.elf, image))
     size = raw.stat().st_size
-    for load, e2h in [(LOADS[0], False), (LOADS[0], True), (LOADS[1], False)]:
+    for load, e2h in [(load, e2h) for load in LOADS for e2h in (False, True)]:
         top = max(TOP, page_up(load + size))
         avoid = in_use(load, top)
         block = model_block(top, RAM + RAM_SIZE, avoid)
