@@ -17,6 +17,7 @@
 //! User-mode context: re-exports each architecture `SavedUser` and
 //! `UserEntry`, with the PCB setup, switch and TLS-base entry points.
 
+mod entry_stack;
 mod facade;
 mod setup;
 mod tls;
@@ -30,6 +31,7 @@ pub use crate::arch::aarch64::context::{SavedUser, UserEntry};
 #[cfg(target_arch = "riscv64")]
 pub use crate::arch::riscv64::context::{SavedUser, UserEntry};
 
+pub use entry_stack::entry_stack_pointer;
 pub use facade::switch_to_user_pcb;
 pub use setup::{setup_initial_user_pcb, SetupError};
 pub use tls::set_user_tls;

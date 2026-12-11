@@ -17,7 +17,8 @@
 //! Per-process user stack mapped inside the address space of the capsule.
 //!
 //! Layout (high → low):
-//!   USER_STACK_BASE                   (top, exclusive: initial RSP)
+//!   USER_STACK_BASE                   (top, exclusive; the entry stack
+//!                                     pointer is arch::context::entry_stack_pointer of it)
 //!   [USER_STACK_BASE - 4 KiB ..= USER_STACK_BASE)   highest mapped page
 //!   ...
 //!   [STACK_BOTTOM .. STACK_BOTTOM + 4 KiB)          lowest mapped page
@@ -47,10 +48,9 @@ pub(crate) enum UserStackError {
 
 /// Allocate a per-process user stack in the address space of the capsule.
 ///
-/// Returns the initial RSP (top of stack, 16-byte aligned for the
-/// SysV AMD64 entry ABI: a synthetic call would push an 8-byte return
-/// address, so we hand back `top - 8` so a real entry sees rsp ≡ 8
-/// (mod 16) before its prologue).
+/// Returns the stack pointer the process enters user mode with, for the
+/// 16-byte aligned top: arch::context::entry_stack_pointer, 8 below the
+/// top on x86_64 and the top itself on aarch64 and riscv64.
 pub(crate) fn allocate_user_stack(pid: Pid) -> Result<u64, UserStackError> {
     let top: u64 = USER_STACK_BASE;
     let size: u64 = USER_STACK_SIZE as u64;
@@ -85,7 +85,7 @@ pub(crate) fn allocate_user_stack(pid: Pid) -> Result<u64, UserStackError> {
 
     // Guard page at `bottom - PAGE_SIZE` is left unmapped on purpose.
 
-    Ok(top - 8)
+    Ok(crate::arch::context::entry_stack_pointer(top))
 }
 
 fn rollback(asid: u32, perms: PagePermissions, allocated: &[(VirtAddr, PhysAddr)]) {
