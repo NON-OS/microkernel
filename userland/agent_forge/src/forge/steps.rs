@@ -27,9 +27,10 @@ use super::config::Config;
 use super::error::ForgeError;
 use super::feed::{said, spend};
 use super::heat::heat;
+use super::kept::kept;
 use super::recorder::Recorder;
 use super::talk::keep;
-use crate::engine::{Ask, Engine, Message};
+use crate::engine::{Ask, Engine, EngineError, Message};
 use crate::purse::Keyring;
 use crate::tree::Tree;
 
@@ -51,6 +52,8 @@ pub struct Work<'g, 'e, E: Engine> {
     pub keyring: &'e mut dyn Keyring,
     /// The agent of each task, as the keyring knows it.
     pub agents: Vec<[u8; 32]>,
+    /// Each task and attempt the machine stopped, in a run taken up.
+    pub stopped: Vec<(u16, u16)>,
 }
 
 /// How a step left the attempt.
@@ -83,15 +86,16 @@ impl<E: Engine> Work<'_, '_, E> {
             temperature_milli: heat(n, repeats),
             seed: self.cfg.seed + u64::from(n),
         };
-        let (text, tokens, (receipt, session)) = match self.engine.ask(&ask) {
-            Ok(a) => (a.text, a.tokens_in + a.tokens_out, (a.receipt, a.session)),
+        let id = String::from_utf8_lossy(&self.graph.tasks[usize::from(i)].id).into_owned();
+        let again = (role == Role::Coder).then(|| kept(self, (i, n), &id, messages)).flatten();
+        let (text, tokens, (receipt, session)) = match again.ok_or(()).or_else(|()| {
+            let a = self.engine.ask(&ask)?;
+            Ok::<_, EngineError>((a.text, a.tokens_in + a.tokens_out, (a.receipt, a.session)))
+        }) {
+            Ok(answer) => answer,
             Err(e) => (format!("(the engine failed: {e})"), 0, (None, 0)),
         };
-        let who = format!(
-            "{}-{}-{n}",
-            String::from_utf8_lossy(role.word()),
-            String::from_utf8_lossy(&self.graph.tasks[usize::from(i)].id)
-        );
+        let who = format!("{}-{id}-{n}", String::from_utf8_lossy(role.word()));
         self.talks = keep(&self.dir, self.talks, &who, messages, &text, receipt)?;
         said(self, (i, n, role), session, &text)?;
         self.spent(i, n, tokens, since)?;

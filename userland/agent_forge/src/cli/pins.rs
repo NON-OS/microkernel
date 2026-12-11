@@ -30,6 +30,7 @@ use super::digest::digest;
 use super::found::pinned;
 use super::models::models_list;
 use super::watch::tell;
+use crate::forge::Config;
 
 const ROLES: [&str; 4] = ["planner", "coder", "tester", "reviewer"];
 
@@ -77,6 +78,13 @@ pub fn pins(a: &Args, models: &[String; 4], up: Option<&str>) -> Result<String, 
         pinned(&out)?;
     }
     Ok(out)
+}
+
+/// The config with its model files pinned, and the lock that pins them.
+pub fn locked(a: &Args, mut cfg: Config) -> Result<(Config, String), String> {
+    let lock = pins(a, &cfg.models, cfg.coder_up.as_deref())?;
+    cfg.pins = Some(lock.clone());
+    Ok((cfg, lock))
 }
 
 /// The models of a lock in one line, the model of each role with the start of

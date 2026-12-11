@@ -49,7 +49,7 @@ pub fn resume_project<E: Engine>(
     let text = fs::read(dir.join("graph.txt"))?;
     let graph = parse(&text).map_err(|e| ForgeError::Resume(format!("graph.txt: {}", e.why)))?;
     let (tokens, planned) = plan_of(dir)?;
-    let mut rec = Recorder::resume(&graph, dir, order.project)?.heard_by(cfg.say);
+    let mut rec = Recorder::resume(&graph, dir, order.project)?;
     if rec.project().seal_root != seal_root_of(order.seals) {
         return Err(ForgeError::Resume("the project's sealed tests are not the run's".into()));
     }
@@ -64,11 +64,15 @@ pub fn resume_project<E: Engine>(
         .filter(|(_, r)| r.state.is_running())
         .filter_map(|(i, r)| Some((i as u16, r.attempt, r.base?)))
         .collect();
-    for (i, n, tree) in stopped {
-        rec.emit(i, n, Event::Rewound { tree, why: Why::Stuck })?;
+    for (i, n, tree) in &stopped {
+        rec.emit(*i, *n, Event::Rewound { tree: *tree, why: Why::Stuck })?;
+        cfg.tell(&format!("task {}, attempt {n}: stopped with the machine, put back", i + 1));
     }
+    let rec = rec.heard_by(cfg.say);
     let green = green(dir, rec.project().green, start(order))?;
-    finish(work(engine, keyring, cfg, dir, order, rec, green)?, tokens, planned)
+    let mut w = work(engine, keyring, cfg, dir, order, rec, green)?;
+    w.stopped = stopped.iter().map(|(i, n, _)| (*i, *n)).collect();
+    finish(w, tokens, planned)
 }
 
 /// What `plan.txt` kept of the planning: its tokens, and whether the planner

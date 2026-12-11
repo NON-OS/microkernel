@@ -59,6 +59,9 @@ pub struct Config {
     /// Who is told each step of a build as it happens, for a person
     /// watching it; none, and the build says nothing until it ends.
     pub say: Option<fn(&str)>,
+    /// The model files of this build as `models.lock` keeps them; a run
+    /// left unfinished goes on only with the files it was made with.
+    pub pins: Option<String>,
 }
 
 impl Config {
@@ -81,6 +84,7 @@ impl Config {
             tools: Vec::new(),
             machine: None,
             say: None,
+            pins: None,
         }
     }
 
