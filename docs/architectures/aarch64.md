@@ -204,6 +204,24 @@ Under QEMU 8.2 TCG on an x86_64 host, the line read of proof_io:
 These are emulator figures: they show the path works end to end and
 bound nothing on hardware.
 
+### The proving step cost
+
+The same build proves the six capsules, the kernel and the loader with
+`nonos-stark-enroll`, two proofs at a time. Measured on an x86_64 host
+with 4 vCPUs and 15 GB of RAM, at commit d2795891c7, from a clean
+checkout: wall time from the tool `progress:` lines and from each call,
+peak resident memory from each call `getrusage(RUSAGE_CHILDREN)`.
+
+| Proved | Proofs | Wall time | Peak RSS |
+|---|---|---|---|
+| capsules | 6, two at a time | 384 s, each about 2 m 10 s | 2510 MiB, about 1.25 GiB a proof |
+| kernel | 1 | 77 s | 1343 MiB |
+| loader | 1 | 94 s | 1375 MiB |
+| all | 8 | 555 s | 2510 MiB |
+
+Checking a proof takes at most 0.1 s and 31 MiB. The capsule stage
+grows with the number of capsules, by about 2 m 10 s for each two.
+
 ## What is missing
 
 - A sealed image. `nonos-mk-arm-esp` lays out an ESP and `nonos-mk-arm-esp-run` boots it (above), but the Nix image build makes the x86_64 kernel and loader only (`tools/nix/image.nix`), the profiles carry no architecture (`tools/nix/config.nix`), and `tools/nonos_qemu` starts only x86_64 machines. So `make dev-image` has no aarch64 profile, and no maintainer has signed a boot-root record for an aarch64 loader: only a scratch key admits one.
