@@ -17,10 +17,11 @@
 //! Under the list: what the selected entry does, and whether this machine
 //! meets what its policy will require.
 
+use super::colors;
 use super::entries::ENTRIES;
 use super::layout::Layout;
 use super::ready::{missing, policy_of};
-use crate::display::ink::palette::{BAD, CYAN, TEXT, TEXT_3};
+use crate::display::ink::palette::CYAN;
 use crate::display::ink::{dot, draw_wrapped, label, label_width, metrics, Style};
 use crate::display::text::Text;
 use crate::security::SecurityContext;
@@ -39,16 +40,24 @@ pub(super) fn about_height(u: u32) -> u32 {
 pub(super) fn draw_about(l: &Layout, sel: usize, sec: &SecurityContext) {
     let u = l.u;
     let e = &ENTRIES[sel];
-    let y = draw_wrapped(l.col_x, l.about_y, l.col_w, e.about, Style::Body, TEXT, ABOUT_LINES);
+    let y = draw_wrapped(
+        l.col_x,
+        l.about_y,
+        l.col_w,
+        e.about,
+        Style::Body,
+        colors::text(),
+        ABOUT_LINES,
+    );
     let y = draw_spec(l, y + 2 * u, e.spec);
     let Some(policy) = policy_of(e.action) else { return };
     let m = missing(sec, policy);
     let y = y.max(l.about_y + about_height(u) - metrics(Style::Mono).line);
     let room = l.col_w.saturating_sub(dot_room(u));
     let (t, color) = if m.len != 0 {
-        (refused(&m.names[..m.len], room), BAD)
+        (refused(&m.names[..m.len], room), colors::refused())
     } else if sec.umip_available == Some(false) {
-        (Text::new().push(b"UMIP UNAVAILABLE"), BAD)
+        (Text::new().push(b"UMIP UNAVAILABLE"), colors::refused())
     } else {
         (Text::new().push(b"READY ON THIS MACHINE"), CYAN)
     };
@@ -64,11 +73,11 @@ fn draw_spec(l: &Layout, y: u32, spec: &[u8]) -> u32 {
         return y;
     }
     let (first, rest) = fold(spec, l.col_w);
-    label(l.col_x, y, first, TEXT_3);
+    label(l.col_x, y, first, colors::muted());
     if rest.is_empty() {
         return y + line;
     }
-    label(l.col_x, y + line, rest, TEXT_3);
+    label(l.col_x, y + line, rest, colors::muted());
     y + line * SPEC_LINES
 }
 

@@ -18,8 +18,9 @@
 //! as mono label and value pairs, two to a row, then the kind of disk this
 //! boot started from on a row of its own.
 
+use super::colors;
 use super::layout::Layout;
-use crate::display::ink::palette::{BAD, CYAN, TEXT, TEXT_3, WARN};
+use crate::display::ink::palette::CYAN;
 use crate::display::ink::{label, label_width, metrics, Style};
 use crate::loader::file::BootDevice;
 use crate::security::{SecurityContext, SecurityPolicy};
@@ -27,8 +28,8 @@ use crate::security::{SecurityContext, SecurityPolicy};
 pub(super) fn draw_platform(l: &Layout, s: &SecurityContext, boot: BootDevice) {
     let floor: (&[u8], u32) = match SecurityPolicy::from_build() {
         SecurityPolicy::Hardened => (b"HARDENED", CYAN),
-        SecurityPolicy::Standard => (b"STANDARD", TEXT),
-        SecurityPolicy::Development => (b"DEVELOPMENT", BAD),
+        SecurityPolicy::Standard => (b"STANDARD", colors::text()),
+        SecurityPolicy::Development => (b"DEVELOPMENT", colors::refused()),
     };
     let facts: [(&[u8], &[u8], u32); 4] = [
         (
@@ -57,13 +58,13 @@ pub(super) fn draw_platform(l: &Layout, s: &SecurityContext, boot: BootDevice) {
             None => (l.col_x, i),
         };
         let y = l.platform_y + row * line;
-        label(x, y, name, TEXT_3);
+        label(x, y, name, colors::muted());
         label(x + label_width(b"SECURE BOOT") + 3 * l.u, y, value, *color);
     }
     /* A stick and the disk installed from it show the same menu; this tells them apart. */
     let y = l.platform_y + (rows - 1) * line;
-    label(l.col_x, y, b"STARTING FROM", TEXT_3);
-    label(l.col_x + label_width(b"STARTING FROM") + 3 * l.u, y, boot.label(), TEXT);
+    label(l.col_x, y, b"STARTING FROM", colors::muted());
+    label(l.col_x + label_width(b"STARTING FROM") + 3 * l.u, y, boot.label(), colors::text());
 }
 
 /// Where the second column of facts starts, from the left of the column, and how
@@ -85,10 +86,10 @@ pub(super) fn grid(col_w: u32, u: u32) -> (Option<u32>, u32) {
     }
 }
 
-const fn on(b: bool) -> u32 {
+fn on(b: bool) -> u32 {
     if b {
         CYAN
     } else {
-        WARN
+        colors::warning()
     }
 }

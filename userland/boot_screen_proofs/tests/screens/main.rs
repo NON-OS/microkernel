@@ -27,6 +27,7 @@ mod ledger;
 mod live;
 mod look;
 mod menu;
+mod menu_contrast;
 mod menu_frame;
 mod menu_update;
 mod modes;

@@ -17,8 +17,9 @@
 //! The brand panel: the glowing Ø in its frame, as on nonos.software, and
 //! under it what this screen is and which release.
 
+use super::colors;
 use super::layout::Layout;
-use crate::display::ink::palette::{CYAN, TEXT_2, TEXT_3};
+use crate::display::ink::palette::CYAN;
 use crate::display::ink::{draw_captions as captions, draw_emblem as emblem};
 use crate::display::version::version_label;
 
@@ -28,5 +29,11 @@ pub(super) fn draw_emblem(l: &Layout, progress: u32) {
 }
 
 pub(super) fn draw_captions(l: &Layout) {
-    captions(&l.s, b"VERIFIED BOOT", TEXT_2, version_label().as_bytes(), TEXT_3);
+    captions(
+        &l.s,
+        b"VERIFIED BOOT",
+        colors::secondary(),
+        version_label().as_bytes(),
+        colors::muted(),
+    );
 }

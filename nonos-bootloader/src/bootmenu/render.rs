@@ -16,19 +16,19 @@
 
 use super::about::draw_about;
 use super::brand::{draw_captions, draw_emblem};
+use super::colors;
 use super::footer::draw_footer;
 use super::layout::{layout, Layout};
 use super::list::draw_list;
 use super::platform::draw_platform;
 use super::state::{Dirty, Frame};
-use crate::display::fx::{clear_region, fill_atmosphere};
 use crate::display::gop::get_dimensions;
 
 pub(super) fn render(f: &Frame<'_>, dirty: Dirty) {
     let l = layout();
     match dirty {
         Dirty::All => {
-            fill_atmosphere();
+            colors::clear();
             draw_captions(&l);
             draw_emblem(&l, if f.intro { 0 } else { 1000 });
             if f.intro {
@@ -39,13 +39,13 @@ pub(super) fn render(f: &Frame<'_>, dirty: Dirty) {
         }
         Dirty::Selection => {
             let top = l.list_y.saturating_sub(l.row_h);
-            clear_region(l.col_x, top, l.col_w, l.platform_y.saturating_sub(top));
+            colors::clear_region(l.col_x, top, l.col_w, l.platform_y.saturating_sub(top));
             draw_body(&l, f);
         }
         Dirty::Timer => {}
     }
     let (w, h) = get_dimensions();
-    clear_region(0, l.footer_y, w, h.saturating_sub(l.footer_y));
+    colors::clear_region(0, l.footer_y, w, h.saturating_sub(l.footer_y));
     draw_footer(&l, f.remaining_s, f.total_s, f.default);
 }
 
