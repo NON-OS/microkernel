@@ -27,4 +27,5 @@ pub mod kept_roots;
 pub mod out;
 pub mod service;
 pub mod spawn;
+pub mod spawn_release;
 pub mod surface;

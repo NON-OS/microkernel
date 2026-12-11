@@ -56,7 +56,7 @@ fn len(s: &[u8]) -> Option<u32> {
     u32::try_from(s.len()).ok()
 }
 
-fn request(p: &Signed<'_>, caps: u64, args: &[u8], last: u32) -> Option<Request> {
+pub(super) fn request(p: &Signed<'_>, caps: u64, args: &[u8], last: u32) -> Option<Request> {
     let files = [p.elf, p.cert, p.manifest, p.trailer];
     Some(Request {
         ptrs: files.map(addr),
@@ -68,7 +68,7 @@ fn request(p: &Signed<'_>, caps: u64, args: &[u8], last: u32) -> Option<Request>
     })
 }
 
-fn send(num: i64, req: &Request) -> i64 {
+pub(super) fn send(num: i64, req: &Request) -> i64 {
     // SAFETY: the kernel reads `req`, held for the call, and from it each
     // slice of the program and `args`, whose addresses and lengths `request`
     // took from borrows that outlive the call.
