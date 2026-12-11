@@ -24,6 +24,8 @@ QEMU_FLAGS = ["-M", "virt,gic-version=3", "-cpu", "max", "-m", "512", "-nographi
               "-serial", "mon:stdio", "-device", "virtio-rng-pci"]
 
 # What a cell boots with beyond QEMU_FLAGS.
+CONFINED = ",disable-legacy=on,iommu_platform=on"
+
 CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"],
               # QEMU takes the last -cpu it is given.
               "proof-sme-nofa64": ["-cpu", "max,sme_fa64=off"]}
@@ -37,13 +39,20 @@ def with_gic(flags, version):
             for f in flags]
 
 
+# The cells that boot past the IOMMU posture: the kernel stops a boot whose
+# bus masters no IOMMU confines (src/memory/iommu/no_iommu_stop.rs), so each
+# needs the machine with an SMMUv3 in front of every device.
+CONFINED_CELLS = ("core", "proof-timer-fiq", "proof-sme", "proof-sme-nofa64", "trap-thread-stack")
+
+
 def direct_flags(cell):
-    """Select the DMA-confined machine for core, timer and SME cells."""
+    """Select the DMA-confined machine for the cells that boot past the
+    IOMMU posture."""
     flags = QEMU_FLAGS
-    if cell in ("core", "proof-timer-fiq", "proof-sme", "proof-sme-nofa64"):
+    if cell in CONFINED_CELLS:
         confined = {
             "virt,gic-version=3": "virt,gic-version=3,iommu=smmuv3",
-            "virtio-rng-pci": "virtio-rng-pci,disable-legacy=on,iommu_platform=on",
+            "virtio-rng-pci": "virtio-rng-pci" + CONFINED,
         }
         flags = [confined.get(arg, arg) for arg in flags] + ["-nic", "none"]
     return flags + CELL_FLAGS.get(cell, [])
@@ -61,9 +70,6 @@ def kernel_args(elf, cell):
 # A virtio device behind the SMMU: the kernel confines every bus master to
 # a domain and stops a boot with DMA it cannot confine
 # (src/memory/iommu/no_iommu_stop.rs).
-CONFINED = ",disable-legacy=on,iommu_platform=on"
-
-
 def confined_machine():
     """virt as nonos-qemu --arch aarch64 boots it: the device tree from the
     firmware (acpi=off), an SMMUv3 in front of the RNG, no network card."""

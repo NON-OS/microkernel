@@ -20,7 +20,8 @@ from pathlib import Path
 
 from .cells import CELLS
 from .core import RUNS_HIGH, image_address
-from .qemu_args import QEMU_FLAGS, direct_flags, esp_args, uboot_args, with_gic
+from .high_memory_args import DEVICES, HIGH_MACHINE, TERA_MACHINE
+from .qemu_args import CONFINED_CELLS, QEMU_FLAGS, direct_flags, esp_args, uboot_args, with_gic
 from .test_early_boot import early_boot_cases
 from .test_firmware import firmware_cases
 from .test_processor import processor_cases
@@ -47,10 +48,15 @@ def self_test():
     flags_in = [QEMU_FLAGS, QEMU_FLAGS, ["-M", "virt,gic-version=3,acpi=off"] + QEMU_FLAGS[2:]]
     wrong += [("gic", i) for i, ((v, want), given) in enumerate(zip(gics, flags_in))
               if with_gic(given, v) != want]
-    for cell in ("core", "proof-timer-fiq", "proof-sme", "proof-sme-nofa64"):
+    rng = "virtio-rng-pci,disable-legacy=on,iommu_platform=on"
+    for cell in ("core", "proof-timer-fiq", "proof-sme", "proof-sme-nofa64", "trap-thread-stack"):
         flags = direct_flags(cell)
-        if ("virt,gic-version=3,iommu=smmuv3" not in flags
-                or "virtio-rng-pci,disable-legacy=on,iommu_platform=on" not in flags):
+        if (cell not in CONFINED_CELLS or "virt,gic-version=3,iommu=smmuv3" not in flags
+                or rng not in flags or flags[flags.index(rng) + 1:][:2] != ["-nic", "none"]):
+            wrong.append((cell, "DMA transport"))
+    # high-ram and tera-ram boot to Core ready on machines of their own.
+    for cell, machine in (("high-ram", HIGH_MACHINE), ("tera-ram", TERA_MACHINE)):
+        if "iommu=smmuv3" not in machine.split(",") or DEVICES != ["-device", rng, "-nic", "none"]:
             wrong.append((cell, "DMA transport"))
     if direct_flags("proof-timer-fiq")[-2:] != ["-smp", "4"]:
         wrong.append(("proof-timer-fiq", "CPU count"))
