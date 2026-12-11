@@ -33,6 +33,8 @@ pub const CR4_SMAP: u64 = 1 << 21;
 pub const CR4_REQUIRED_BITS: u64 = CR4_SMEP | CR4_SMAP;
 
 pub const CPUID_BASIC_LEAF: u32 = 0x01;
+pub const CPUID_EDX_DE: u32 = 1 << 2;
+pub const CPUID_EDX_MCE: u32 = 1 << 7;
 pub const CPUID_EDX_PGE: u32 = 1 << 13;
 pub const CPUID_FEATURES_LEAF: u32 = 0x07;
 pub const CPUID_EBX_SMEP: u32 = 1 << 7;

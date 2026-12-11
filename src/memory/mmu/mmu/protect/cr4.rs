@@ -17,6 +17,7 @@
 //! SMEP, SMAP and UMIP, each reported from a read-back rather than from what
 //! was asked for: a hypervisor may drop a CR4 write it does not implement.
 
+pub(super) mod baseline;
 pub(super) mod pge;
 
 use core::arch::asm;
@@ -32,7 +33,9 @@ pub(super) struct Cr4Live {
 }
 
 pub(super) fn enable(have: Supported) -> Cr4Live {
-    let mut cr4 = read();
+    // MCE and DE on every CPU alike: an AP starts from the reset value and the
+    // boot CPU from what firmware left (NKA-2026-153).
+    let mut cr4 = baseline::with_baseline(read(), have.de, have.mce);
     if have.smep {
         cr4 |= CR4_SMEP;
     }

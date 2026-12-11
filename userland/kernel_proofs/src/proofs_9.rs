@@ -107,3 +107,7 @@ pub mod pci_half_write;
 /// Interrupt-context guards drop before a kill or a task switch (NKA-2026-152).
 #[path = "irq_depth_glue/mod.rs"]
 pub mod irq_depth_glue;
+
+/// Every CPU carries CR4.MCE and CR4.DE alike (NKA-2026-153).
+#[path = "cr4_baseline/mod.rs"]
+pub mod cr4_baseline;

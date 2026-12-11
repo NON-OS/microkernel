@@ -26,12 +26,14 @@ structure core.core_arch.x86.cpuid.CpuidResult where
   edx : Std.U32
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::mmu::protect::cpuid::Supported]
-    Source: 'src/memory/mmu/mmu/protect/../../../../../../../../../src/memory/mmu/mmu/protect/cpuid.rs', lines 29:0-35:1 -/
+    Source: 'src/memory/mmu/mmu/protect/../../../../../../../../../src/memory/mmu/mmu/protect/cpuid.rs', lines 29:0-37:1 -/
 structure memory.mmu.mmu.protect.cpuid.Supported where
   smep : Bool
   smap : Bool
   umip : Bool
   nx : Bool
   pge : Bool
+  de : Bool
+  mce : Bool
 
 end nonos_m_memory_mmu_mmu_protect_cpuid

@@ -25,49 +25,63 @@ namespace nonos_m_memory_mmu_mmu_protect_cpuid
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_BASIC_LEAF : Std.U32 := 1#u32
 
+/-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_EDX_DE]
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 36:0-36:37
+    Visibility: public -/
+@[global_simps, irreducible]
+def memory.mmu.constants.control_regs.CPUID_EDX_DE : Result Std.U32 :=
+  1#u32 <<< 2#i32
+
+/-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_EDX_MCE]
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 37:0-37:38
+    Visibility: public -/
+@[global_simps, irreducible]
+def memory.mmu.constants.control_regs.CPUID_EDX_MCE : Result Std.U32 :=
+  1#u32 <<< 7#i32
+
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_EDX_PGE]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 36:0-36:39
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 38:0-38:39
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_EDX_PGE : Result Std.U32 :=
   1#u32 <<< 13#i32
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_FEATURES_LEAF]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 37:0-37:42
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 39:0-39:42
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_FEATURES_LEAF : Std.U32 := 7#u32
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_EBX_SMEP]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 38:0-38:39
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 40:0-40:39
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_EBX_SMEP : Result Std.U32 :=
   1#u32 <<< 7#i32
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_EBX_SMAP]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 39:0-39:40
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 41:0-41:40
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_EBX_SMAP : Result Std.U32 :=
   1#u32 <<< 20#i32
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_ECX_UMIP]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 40:0-40:39
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 42:0-42:39
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_ECX_UMIP : Result Std.U32 :=
   1#u32 <<< 2#i32
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_EXTENDED_LEAF]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 41:0-41:49
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 43:0-43:49
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_EXTENDED_LEAF : Std.U32 :=
   2147483649#u32
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::constants::control_regs::CPUID_EDX_NX]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 42:0-42:38
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 44:0-44:38
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.CPUID_EDX_NX : Result Std.U32 :=
@@ -99,7 +113,7 @@ def memory.mmu.mmu.protect.cpuid.Supported.Insts.CoreMarkerCopy :
 }
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::mmu::protect::cpuid::read]:
-    Source: 'src/memory/mmu/mmu/protect/../../../../../../../../../src/memory/mmu/mmu/protect/cpuid.rs', lines 50:0-53:1 -/
+    Source: 'src/memory/mmu/mmu/protect/../../../../../../../../../src/memory/mmu/mmu/protect/cpuid.rs', lines 54:0-57:1 -/
 def memory.mmu.mmu.protect.cpuid.read
   (leaf : Std.U32) (subleaf : Std.U32) :
   Result (Std.U32 × Std.U32 × Std.U32 × Std.U32)
@@ -108,7 +122,7 @@ def memory.mmu.mmu.protect.cpuid.read
   ok (r.eax, r.ebx, r.ecx, r.edx)
 
 /-- [nonos_m_memory_mmu_mmu_protect_cpuid::memory::mmu::mmu::protect::cpuid::supported]:
-    Source: 'src/memory/mmu/mmu/protect/../../../../../../../../../src/memory/mmu/mmu/protect/cpuid.rs', lines 37:0-48:1 -/
+    Source: 'src/memory/mmu/mmu/protect/../../../../../../../../../src/memory/mmu/mmu/protect/cpuid.rs', lines 39:0-52:1 -/
 def memory.mmu.mmu.protect.cpuid.supported
   : Result memory.mmu.mmu.protect.cpuid.Supported := do
   let (_, ebx, ecx, _) ←
@@ -130,13 +144,19 @@ def memory.mmu.mmu.protect.cpuid.supported
   let i7 ← lift (edx &&& i6)
   let i8 ← memory.mmu.constants.control_regs.CPUID_EDX_PGE
   let i9 ← lift (basic_edx &&& i8)
+  let i10 ← memory.mmu.constants.control_regs.CPUID_EDX_DE
+  let i11 ← lift (basic_edx &&& i10)
+  let i12 ← memory.mmu.constants.control_regs.CPUID_EDX_MCE
+  let i13 ← lift (basic_edx &&& i12)
   ok
     {
       smep := (i1 != 0#u32),
       smap := (i3 != 0#u32),
       umip := (i5 != 0#u32),
       nx := (i7 != 0#u32),
-      pge := (i9 != 0#u32)
+      pge := (i9 != 0#u32),
+      de := (i11 != 0#u32),
+      mce := (i13 != 0#u32)
     }
 
 end nonos_m_memory_mmu_mmu_protect_cpuid
