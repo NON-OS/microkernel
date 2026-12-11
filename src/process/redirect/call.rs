@@ -29,7 +29,11 @@ pub fn sys_thread_redirect(op: u64, a1: u64, _a2: u64) -> i64 {
     let Some(caller) = crate::process::current_pid() else {
         return ERRNO_INVAL;
     };
-    let group = group_of(caller).unwrap_or(0);
+    // A caller with no thread group has no handler to set or redirect to;
+    // reading it as group 0 would act on the handler of group 0.
+    let Some(group) = group_of(caller) else {
+        return ERRNO_INVAL;
+    };
     match decide::op(op) {
         None => ERRNO_INVAL,
         Some(Op::Set) => match decide::handler(a1, USER_VA_MAX) {

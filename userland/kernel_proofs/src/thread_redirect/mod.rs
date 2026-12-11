@@ -20,6 +20,8 @@
 //! TPIDR2_EL0 hand-over (arm/).
 
 pub mod arm;
+#[cfg(test)]
+mod call_tests;
 #[path = "../../../../src/process/redirect/decide.rs"]
 pub mod decide;
 #[cfg(test)]
