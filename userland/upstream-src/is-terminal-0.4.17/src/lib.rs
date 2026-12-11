@@ -92,6 +92,8 @@ impl<Stream: AsFd> IsTerminal for Stream {
         #[cfg(any(unix, target_os = "wasi"))]
         {
             let fd = self.as_fd();
+            // SAFETY: `fd` is borrowed from `self`, so it is open for the call, and
+            // isatty reads no memory of ours.
             unsafe { libc::isatty(fd.as_raw_fd()) != 0 }
         }
 
@@ -134,6 +136,8 @@ fn handle_is_console(handle: BorrowedHandle<'_>) -> bool {
         return false;
     }
 
+    // SAFETY: `handle` is borrowed for the call and checked non-null, and
+    // `out` is a live local the call writes.
     unsafe {
         let mut out = 0;
         if GetConsoleMode(handle as HANDLE, &mut out) != 0 {
@@ -347,6 +351,8 @@ mod tests {
     #[test]
     #[cfg(any(unix, target_os = "wasi"))]
     fn stdin_vs_libc() {
+        // SAFETY: isatty and is_terminal read the stdin descriptor by
+        // number; no memory of ours is passed.
         unsafe {
             assert_eq!(
                 libc::isatty(libc::STDIN_FILENO) != 0,
@@ -358,6 +364,8 @@ mod tests {
     #[test]
     #[cfg(any(unix, target_os = "wasi"))]
     fn stdout_vs_libc() {
+        // SAFETY: isatty and is_terminal read the stdout descriptor by
+        // number; no memory of ours is passed.
         unsafe {
             assert_eq!(
                 libc::isatty(libc::STDOUT_FILENO) != 0,
@@ -369,6 +377,8 @@ mod tests {
     #[test]
     #[cfg(any(unix, target_os = "wasi"))]
     fn stderr_vs_libc() {
+        // SAFETY: isatty and is_terminal read the stderr descriptor by
+        // number; no memory of ours is passed.
         unsafe {
             assert_eq!(
                 libc::isatty(libc::STDERR_FILENO) != 0,
@@ -390,6 +400,7 @@ mod tests {
         assert!(file_path.to_string_lossy().len() > MAX_PATH as usize);
         let file = File::create(file_path).expect("Unable to create file");
 
+        // SAFETY: `file` is open for the call, so its raw handle is live.
         assert!(!unsafe { crate::msys_tty_on(file.as_raw_handle()) });
     }
 }

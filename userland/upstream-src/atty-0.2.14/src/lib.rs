@@ -45,6 +45,8 @@ pub fn is(stream: Stream) -> bool {
         Stream::Stderr => libc::STDERR_FILENO,
         Stream::Stdin => libc::STDIN_FILENO,
     };
+    // SAFETY: isatty takes a descriptor number by value and reads no memory
+    // of ours; any fd, open or not, only yields an answer.
     unsafe { libc::isatty(fd) != 0 }
 }
 
@@ -74,6 +76,8 @@ pub fn is(stream: Stream) -> bool {
         Stream::Stderr => (STD_ERROR, [STD_INPUT, STD_OUTPUT]),
         Stream::Stdout => (STD_OUTPUT, [STD_INPUT, STD_ERROR]),
     };
+    // SAFETY: `console_on_any` passes each standard handle id to GetStdHandle
+    // and GetConsoleMode with a live local out-slot.
     if unsafe { console_on_any(&[fd]) } {
         // False positives aren't possible. If we got a console then
         // we definitely have a tty on stdin.
@@ -84,12 +88,15 @@ pub fn is(stream: Stream) -> bool {
     // this is true negative if we can detect the presence of a console on
     // any of the other streams. If another stream has a console, then we know
     // we're in a Windows console and can therefore trust the negative.
+    // SAFETY: as just above, for the other two standard handle ids.
     if unsafe { console_on_any(&others) } {
         return false;
     }
 
     // Otherwise, we fall back to a very strange msys hack to see if we can
     // sneakily detect the presence of a tty.
+    // SAFETY: `msys_tty_on` queries the handle's file name into a local
+    // buffer of the size it passes to the call.
     unsafe { msys_tty_on(fd) }
 }
 

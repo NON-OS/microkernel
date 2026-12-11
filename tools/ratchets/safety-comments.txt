@@ -2,6 +2,3 @@
 # SAFETY comments under 20 characters (short) and ones naming an address
 # (email) each held. May only go down: tools/ratchets/safety_comments.py.
 bare 1 nonos-sign/src/algs/mldsa65/verify.rs
-bare 4 userland/capsule_std_tests/src/path.rs
-bare 4 userland/upstream-src/atty-0.2.14/src/lib.rs
-bare 6 userland/upstream-src/is-terminal-0.4.17/src/lib.rs

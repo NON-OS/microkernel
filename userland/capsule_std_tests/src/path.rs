@@ -142,6 +142,8 @@ fn test_pathbuf_leak() {
     let buf = PathBuf::from(string);
     let leaked = buf.leak();
     assert_eq!(leaked.as_os_str().as_encoded_bytes(), b"/have/a/cake");
+    // SAFETY: `leaked` is the buffer of `string`, given up by `leak`, so its
+    // pointer, `len` and `cap` rebuild that same String, dropped once.
     unsafe { drop(String::from_raw_parts(leaked.as_mut_os_str() as *mut OsStr as _, len, cap)) }
 }
 
@@ -2437,12 +2439,17 @@ fn clone_to_uninit() {
     let a = Path::new("hello.txt");
 
     let mut storage = vec![MaybeUninit::<u8>::uninit(); size_of_val::<Path>(a)];
+    // SAFETY: `storage` holds `size_of_val(a)` bytes, the room
+    // `clone_to_uninit` writes, and nothing else refers to it.
     unsafe { a.clone_to_uninit(ptr::from_mut::<[_]>(storage.as_mut_slice()).cast()) };
+    // SAFETY: `clone_to_uninit` just wrote every byte of `storage`.
     assert_eq!(a.as_os_str().as_encoded_bytes(), unsafe { storage.assume_init_ref() });
 
     let mut b: Box<Path> = Path::new("world.exe").into();
     assert_eq!(size_of_val::<Path>(a), size_of_val::<Path>(&b));
     assert_ne!(a, &*b);
+    // SAFETY: `b` is a Path of the same size as `a` (asserted above), borrowed
+    // mutably, and Path has no drop to skip.
     unsafe { a.clone_to_uninit(ptr::from_mut::<Path>(&mut b).cast()) };
     assert_eq!(a, &*b);
 }
