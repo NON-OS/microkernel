@@ -29,6 +29,10 @@ mod cpu_bench_tests;
 #[cfg(test)]
 mod digest_tests;
 #[cfg(test)]
+mod driver_log_tests;
+#[cfg(test)]
+mod driver_tests;
+#[cfg(test)]
 mod parse_sweep_tests;
 #[cfg(test)]
 mod parse_tests;
@@ -47,9 +51,13 @@ mod seal_tests;
 #[cfg(test)]
 mod send_tests;
 #[cfg(test)]
+mod sweep_driver_tests;
+#[cfg(test)]
 mod sweep_gen;
 #[cfg(test)]
 mod sweep_tests;
+#[cfg(test)]
+mod sweep_tpm_gen;
 #[cfg(test)]
 mod tpm_tests;
 
