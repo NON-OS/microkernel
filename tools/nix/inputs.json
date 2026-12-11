@@ -12088,6 +12088,7 @@
    ".cargo",
    "toolchain/nonos-std/sys/fs/nonos/file/read.rs",
    "toolchain/nonos-std/sys/fs/nonos/file/write.rs",
+   "toolchain/nonos-std/sys/fs/nonos/ops/stat.rs",
    "toolchain/nonos-std/sys/net/connection/nonos/name_map.rs",
    "toolchain/nonos-std/sys/pal/nonos/thread_regs.rs",
    "userland/libc/src/thread/entry.rs",
