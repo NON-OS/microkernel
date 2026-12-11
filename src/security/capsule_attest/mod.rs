@@ -24,6 +24,7 @@
 
 mod against_root;
 mod error;
+pub(crate) mod format;
 pub(crate) mod layout;
 pub(crate) mod measure;
 mod path;

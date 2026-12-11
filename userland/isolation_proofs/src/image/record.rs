@@ -20,7 +20,7 @@
 
 use nonos_stark::air::{Air, GenericTransition, WiredMultiGen};
 use nonos_stark::field::{Fp, Fp2};
-use stark_proofs::wrap::{Op, Rec};
+use stark_proofs::recursion_layer::{Op, Rec};
 
 pub struct Recorded {
     pub ops: Vec<Op>,

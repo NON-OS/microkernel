@@ -18,7 +18,7 @@
 //! the two limbs of constant, an input index or the two sources of an operation.
 
 use nonos_stark::field::Fp;
-use stark_proofs::wrap::Op;
+use stark_proofs::recursion_layer::Op;
 
 use super::record::Recorded;
 

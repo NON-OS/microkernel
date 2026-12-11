@@ -45,6 +45,7 @@ pub mod capsule_manifest;
 #[path = "../../../src/security/capsule_attest"]
 pub mod capsule_attest {
     pub mod error;
+    mod format;
     mod layout;
     pub(crate) mod measure;
     mod path;

@@ -32,6 +32,7 @@ mod roots;
 #[cfg(feature = "release-roots")]
 mod run;
 mod slot;
+mod stark;
 mod transcript;
 
 pub use check::{check_v4, statement_kind, Proof, Refused, DEPTH};

@@ -15,11 +15,11 @@ are mounted by `#[path]` and run unchanged: `serial.rs`, `vectors.rs`,
 ## The tests (`cargo test`): nothing proved
 
 - `fixtures/periodic-synthetic.top`, 48 bytes, sha256
-  `820b8d2098bb8315d1bc56dd1da19c57408650ac83fe94d5d16f629025647f6b`,
+  `0108570bb860cb2a03d664b2708c786fa8f9392b8fd771378f355c15249c4d80`,
   pinned in `src/tests/top.rs`. Derivation: `NXTT`, then the little-endian u32s
-  cut 0, one level, that level length 1, then the one node,
+  the cut `PERIODIC_CUT` (6), one level, that level length 1, then the one node,
   `nox_prover::PERIODIC_ROOT` at the STARKs commit `Cargo.lock` pins
-  (a41bb8bb, `nox_prover/src/api.rs` `ROOT_32`). The test rebuilds it from
+  (1923604e). The test rebuilds it from
   that constant; a different prover root fails it.
 - Every pinned vector: its `proof.json` proof and public words, through
   the capsule `pinned::forms` over that top, are its

@@ -3,6 +3,14 @@
 version = 4
 
 [[package]]
+name = "air8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+dependencies = [
+ "stark8",
+]
+
+[[package]]
 name = "arbitrary"
 version = "1.4.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -278,7 +286,7 @@ dependencies = [
 [[package]]
 name = "nonos-stark"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
 dependencies = [
  "blake3",
 ]
@@ -286,9 +294,11 @@ dependencies = [
 [[package]]
 name = "nox_verify"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#a41bb8bb0dacfea614acc6fb500d0b96abd78d2b"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
 dependencies = [
+ "air8",
  "nonos-stark",
+ "stark8",
 ]
 
 [[package]]
@@ -373,6 +383,11 @@ dependencies = [
  "digest",
  "rand_core",
 ]
+
+[[package]]
+name = "stark8"
+version = "0.1.0"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
 
 [[package]]
 name = "subtle"

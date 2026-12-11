@@ -22,7 +22,7 @@ use sha2::{Digest, Sha256};
 
 pub(super) static SYNTHETIC: &[u8] = include_bytes!("../../fixtures/periodic-synthetic.top");
 
-const SYNTHETIC_SHA256: &str = "820b8d2098bb8315d1bc56dd1da19c57408650ac83fe94d5d16f629025647f6b";
+const SYNTHETIC_SHA256: &str = "0108570bb860cb2a03d664b2708c786fa8f9392b8fd771378f355c15249c4d80";
 
 /// Where the root starts: after NXTT, the cut, the level count, the length.
 const ROOT_AT: usize = 16;
@@ -32,10 +32,10 @@ pub(super) fn sha256(b: &[u8]) -> String {
 }
 
 /// A tree top of one level of one node, `root`, in the file format of nox_prover:
-/// NXTT, cut 0, one level, that level length 1, then the node.
+/// NXTT, the cut of the prover (`PERIODIC_CUT`), one level, that level length 1, then the node.
 fn top(root: &[u8]) -> Vec<u8> {
     let mut b = b"NXTT".to_vec();
-    for word in [0u32, 1, 1] {
+    for word in [nox_prover::PERIODIC_CUT as u32, 1, 1] {
         b.extend_from_slice(&word.to_le_bytes());
     }
     b.extend_from_slice(root);

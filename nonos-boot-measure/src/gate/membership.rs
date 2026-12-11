@@ -16,6 +16,7 @@
 
 use nonos_attest_path::{boot_context, parse_v4, root_words, verify, Kind};
 use nox_verify::attest::{words, KIND_BOOTLOADER};
+use nox_verify::gate::{verify_attestation, Format, Refusal};
 use nox_verify::statements::ATTEST;
 
 use super::error::BootError;
@@ -57,5 +58,15 @@ pub fn membership(
     }
     let publics = words(root_words(root).ok_or(BootError::Root)?, &ctx, KIND_BOOTLOADER)
         .ok_or(BootError::Root)?;
-    nox_verify::verify(&ATTEST, v.proof, &publics).map_err(|r| BootError::Proof(r.code()))
+    verify_attestation(Format::Seven, v.proof, &publics).map_err(|r| BootError::Proof(code(r)))
+}
+
+/// The refusal of the gate as the code `BootError::Proof` carries: a header
+/// naming another format is format 7 header refusal, as before the gate.
+const fn code(r: Refusal) -> u32 {
+    match r {
+        Refusal::Format => nox_verify::Refusal::Header.code(),
+        Refusal::Seven(r) => r.code(),
+        Refusal::Eight(_) => 8,
+    }
 }

@@ -23,6 +23,7 @@
 //! Nothing in the kernel calls this today; it is the same check as the
 //! those of bootloader, kept beside the spawn gate so the two cannot drift.
 
+use crate::security::capsule_attest::format::{verify_attestation, Format};
 use crate::security::capsule_attest::AttestError;
 use nonos_attest_path::{boot_context, parse_v4, root_words, verify, Kind};
 use nox_verify::attest::{words, KIND_KERNEL};
@@ -48,5 +49,5 @@ pub fn verify_kernel_self_attestation(
     }
     let publics = words(root_words(&root).ok_or(AttestError::RootUnavailable)?, &ctx, KIND_KERNEL)
         .ok_or(AttestError::Rejected)?;
-    nox_verify::verify(&ATTEST, v.proof, &publics).map_err(|r| AttestError::ProofRefused(r.code()))
+    verify_attestation(Format::Seven, v.proof, &publics)
 }

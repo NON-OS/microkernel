@@ -132,7 +132,5 @@ pub fn check_v4(
     let publics = statement_kind(kind)
         .and_then(|k| nox_verify::attest::words(words, ctx, k))
         .ok_or(Refused::Publics)?;
-    nox_verify::verify_why(&ATTEST, v.proof, &publics)
-        .map(|()| Proof::Stark)
-        .map_err(|(r, why)| Refused::Stark(r, why))
+    super::stark::seven(v.proof, &publics)
 }
