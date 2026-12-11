@@ -19,7 +19,7 @@
 use super::super::core::PagingManager;
 use super::super::pending_flush::PendingFlush;
 use super::super::tlb_scope::mutation_asid;
-use super::tables::table_at;
+use super::tables::{direct, last_at};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::*;
 use crate::memory::paging::error::{PagingError, PagingResult};
@@ -30,39 +30,31 @@ impl PagingManager {
         va: VirtAddr,
     ) -> PagingResult<(PhysAddr, PendingFlush)> {
         let va_val = va.as_u64();
-        let (l4_idx, l3_idx, l2_idx, l1_idx) =
-            (pml4_index(va_val), pdpt_index(va_val), pd_index(va_val), pt_index(va_val));
         // The live per-cpu root, not the manager cached one.
         let cr3 = PhysAddr::new(crate::arch::paging::root_for(va_val) & !0xFFF);
         /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is the running root, and every
-         * level is checked present before the next is dereferenced.
+         * SAFETY: cr3 is the root this cpu runs for va, and this walker runs
+         * under the manager lock its caller holds, so the tables it reaches
+         * change under no one else; the leaf cleared is in the last-level
+         * table `last_at` reached, and a block on the way is refused before
+         * anything is read as a table.
          */
-        unsafe {
-            let l4 = &*table_at(cr3);
-            if !pte_is_present(l4[l4_idx]) {
-                return Err(PagingError::Pml4NotPresent);
-            }
-            let l3 = &*table_at(PhysAddr::new(pte_address(l4[l4_idx])));
-            if !pte_is_present(l3[l3_idx]) {
-                return Err(PagingError::PdptNotPresent);
-            }
-            let l2 = &*table_at(PhysAddr::new(pte_address(l3[l3_idx])));
-            if !pte_is_present(l2[l2_idx]) {
-                return Err(PagingError::PdNotPresent);
-            }
-            let l1 = &mut *table_at(PhysAddr::new(pte_address(l2[l2_idx])));
+        let pa = unsafe {
+            let l1 =
+                &mut *last_at(&mut direct(), cr3, va_val, false, PagingError::InvalidPageSize)?;
+            let l1_idx = pt_index(va_val);
             if !pte_is_present(l1[l1_idx]) {
                 return Err(PagingError::PtNotPresent);
             }
             let pa = PhysAddr::new(pte_address(l1[l1_idx]));
             l1[l1_idx] = 0;
-            /*
-             * Scoped to the asid that owned the mapping, so the ipi
-             * reaches the cores running it and no others.
-             */
-            let asid = mutation_asid(va, Some(crate::smp::percpu::active_asid()));
-            Ok((pa, PendingFlush::one(va, asid)))
-        }
+            pa
+        };
+        /*
+         * Scoped to the asid that owned the mapping, so the ipi reaches the
+         * cores running it and no others.
+         */
+        let asid = mutation_asid(va, Some(crate::smp::percpu::active_asid()));
+        Ok((pa, PendingFlush::one(va, asid)))
     }
 }

@@ -17,7 +17,7 @@
 use super::super::core::PagingManager;
 use super::super::pending_flush::PendingFlush;
 use super::super::tlb_scope::mutation_asid;
-use super::tables::{alloc_table, table_at};
+use super::tables::{direct, last_at};
 use crate::arch::paging::descriptor;
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::*;
@@ -40,26 +40,17 @@ impl PagingManager {
         fresh: bool,
     ) -> PagingResult<PendingFlush> {
         let va_val = va.as_u64();
-        let (l4_idx, l3_idx, l2_idx, l1_idx) =
-            (pml4_index(va_val), pdpt_index(va_val), pd_index(va_val), pt_index(va_val));
         // The live per-cpu cr3, not the cached field of the manager.
         let cr3 = PhysAddr::new(crate::arch::paging::root_for(va_val) & CR3_FRAME_MASK);
-        // SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is the running root, and page
-        // tables are reached through the directmap.
+        /*
+         * SAFETY: cr3 is the root this cpu runs for va, and this walker
+         * runs under the manager lock its caller holds (map_leaf takes the manager mutably), so the tables it
+         * reaches change under no one else; the leaf write lands in the
+         * last-level table `last_at` reached, never in the frame of a block.
+         */
         let replaced = unsafe {
-            let l4 = &mut *table_at(cr3);
-            if !pte_is_present(l4[l4_idx]) {
-                alloc_table(&mut l4[l4_idx])?;
-            }
-            let l3 = &mut *table_at(PhysAddr::new(pte_address(l4[l4_idx])));
-            if !pte_is_present(l3[l3_idx]) {
-                alloc_table(&mut l3[l3_idx])?;
-            }
-            let l2 = &mut *table_at(PhysAddr::new(pte_address(l3[l3_idx])));
-            if !pte_is_present(l2[l2_idx]) {
-                alloc_table(&mut l2[l2_idx])?;
-            }
-            let l1 = &mut *table_at(PhysAddr::new(pte_address(l2[l2_idx])));
+            let l1 = &mut *last_at(&mut direct(), cr3, va_val, true, PagingError::AlreadyMapped)?;
+            let l1_idx = pt_index(va_val);
             let old = l1[l1_idx];
             if fresh && pte_is_present(old) {
                 return Err(PagingError::AlreadyMapped);

@@ -18,7 +18,7 @@ use super::super::core::PagingManager;
 use super::super::pending_flush::PendingFlush;
 use super::super::shootdown::ASID_KERNEL;
 use super::super::tlb_scope::is_kernel_half;
-use super::tables::table_at;
+use super::tables::{direct, last_at};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::paging::constants::*;
 use crate::memory::paging::error::{PagingError, PagingResult};
@@ -34,25 +34,17 @@ impl PagingManager {
         let va_val = va.as_u64();
         let cr3 =
             PhysAddr::new(crate::arch::paging::root_in(address_space.cr3_value.as_u64(), va_val));
-        let (l4_idx, l3_idx, l2_idx, l1_idx) =
-            (pml4_index(va_val), pdpt_index(va_val), pd_index(va_val), pt_index(va_val));
-
-        // SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is one of ours, and every
-        // level is checked present before the next is dereferenced.
+        /*
+         * SAFETY: cr3 is the root of `asid`, an address space this manager
+         * keeps, and this walker runs under the manager lock its caller
+         * holds, so the tables it reaches change under no one else; the leaf
+         * cleared is in the last-level table `last_at` reached, and a block
+         * on the way is refused before anything is read as a table.
+         */
         let pa = unsafe {
-            let l4 = &*table_at(cr3);
-            if !pte_is_present(l4[l4_idx]) {
-                return Err(PagingError::Pml4NotPresent);
-            }
-            let l3 = &*table_at(PhysAddr::new(pte_address(l4[l4_idx])));
-            if !pte_is_present(l3[l3_idx]) {
-                return Err(PagingError::PdptNotPresent);
-            }
-            let l2 = &*table_at(PhysAddr::new(pte_address(l3[l3_idx])));
-            if !pte_is_present(l2[l2_idx]) {
-                return Err(PagingError::PdNotPresent);
-            }
-            let l1 = &mut *table_at(PhysAddr::new(pte_address(l2[l2_idx])));
+            let l1 =
+                &mut *last_at(&mut direct(), cr3, va_val, false, PagingError::InvalidPageSize)?;
+            let l1_idx = pt_index(va_val);
             if !pte_is_present(l1[l1_idx]) {
                 return Err(PagingError::PtNotPresent);
             }

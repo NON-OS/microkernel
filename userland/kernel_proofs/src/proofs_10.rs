@@ -43,3 +43,7 @@ pub mod service_owner;
 /// deadline, so a timed wait ends at its own millisecond.
 #[path = "wake_plan/mod.rs"]
 pub mod wake_plan;
+
+/// Install and remove stop at a block before reading its frame as a table.
+#[path = "page_descend/mod.rs"]
+pub mod page_descend;
