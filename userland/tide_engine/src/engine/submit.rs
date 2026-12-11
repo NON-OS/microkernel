@@ -55,7 +55,7 @@ impl Engine {
             top_k: s.top_k,
             top_p_16: s.top_p_16,
         };
-        sess.request = Some(Request {
+        let request = Request {
             id,
             max_new: s.max_new,
             stop: s.stop.to_vec(),
@@ -72,9 +72,13 @@ impl Engine {
             input_sha256: token_digest(sess.context.iter().copied()),
             last_wave: wave,
             memo: None,
-        });
+        };
+        let receipt = (!request.running()).then(|| request.receipt(&base));
+        sess.request = Some(request);
         self.next_request += 1;
-        if base.mode == Mode::Deterministic {
+        if let Some(receipt) = receipt {
+            self.keep_receipt(id, receipt);
+        } else if base.mode == Mode::Deterministic {
             self.answer_from_memo(session, &base)?;
         }
         Ok(id)
@@ -94,11 +98,6 @@ impl Engine {
         let position = r.start_position + r.n_input as u64 + r.delivered as u64;
         r.delivered = end;
         Ok((tokens, r.id, r.state, position))
-    }
-
-    /// The wave that made the session latest token.
-    pub fn last_wave(&mut self, session: u64) -> Result<u64, i32> {
-        Ok(self.session_mut(session)?.request.as_ref().map_or(0, |r| r.last_wave))
     }
 
     /// Whether the request of the session is running with nothing to hand out.

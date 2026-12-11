@@ -95,3 +95,28 @@ fn refusals() {
     e.close_session(s).unwrap();
     assert_eq!(e.poll(s, 1).err(), Some(errno::ENOENT));
 }
+
+#[test]
+fn an_already_cached_prefill_finishes_with_a_receipt() {
+    let m = open("qwen3");
+    let store = Whole { file: &m.file };
+    let mut run = Resident::new(Ctx {
+        pool: &Serial,
+        kernels: &SCALAR,
+        store: &store,
+        cfg: &m.cfg,
+        refs: &m.refs,
+    });
+    let mut e = Engine::new(m.cfg, ID);
+    let s = e.open_session(spec(5)).unwrap();
+    let prefill = e.submit(s, ask(&[1, 2, 3], 0)).unwrap();
+    assert_eq!(drain(&mut e, &mut run, &[prefill])[0].n_output, 0);
+    let before = e.status(0);
+    let r = e.submit(s, ask(&[], 0)).unwrap();
+    assert_eq!(e.poll(s, 1).unwrap(), (Vec::new(), r, EndState::Length, 3));
+    let receipt = e.receipt(r).expect("a finished request carries its receipt");
+    assert_eq!(receipt.end_state, EndState::Length);
+    assert_eq!(receipt.input_sha256, token_digest([1, 2, 3]));
+    assert_eq!((receipt.start_position, receipt.n_input, receipt.n_output), (3, 0, 0));
+    assert_eq!((e.status(0).waves, e.status(0).kv_bytes), (before.waves, before.kv_bytes));
+}

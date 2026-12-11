@@ -77,6 +77,11 @@ impl Engine {
             .ok_or(errno::ENOENT)
     }
 
+    /// The wave that made the latest token for this session.
+    pub fn last_wave(&mut self, session: u64) -> Result<u64, i32> {
+        Ok(self.session_mut(session)?.request.as_ref().map_or(0, |r| r.last_wave))
+    }
+
     pub fn status(&self, bytes_streamed: u64) -> Status {
         Status {
             waves: self.waves,
