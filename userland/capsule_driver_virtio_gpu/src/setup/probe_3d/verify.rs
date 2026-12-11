@@ -24,9 +24,14 @@ pub fn readback(q: &ControlQueue, fences: &FenceCounter, user_va: u64) -> Result
     let region = Box3d::whole_2d(PROBE_WIDTH, PROBE_HEIGHT);
     transfer_from_host_3d(q, RENDER_CTX_ID, fences.issue(), PROBE_RESOURCE_ID, &region, 0)?;
 
-    // SAFETY: eKisNonos <ekisanon@proton.me> - user_va is the start of the DMA region the
-    // kernel granted for this probe, at least PROBE_BYTES long, and the
-    // transfer above completed before this read.
+    // SAFETY: `user_va` is the start of the DMA region of the probe, which
+    // backing::map checked is at least PROBE_BYTES (16 KiB) long and which
+    // stays mapped until render() releases it after this read, so the four
+    // bytes lie in a live mapping, and u8 has no alignment or validity
+    // bound. transfer() returned on the OK_NODATA answer of the device; the
+    // command is not fenced, so the specification promises the answer, not
+    // that the pixels have landed: that affects only the value, which the
+    // comparison below checks, never which memory is read.
     let first = unsafe { core::slice::from_raw_parts(user_va as *const u8, 4) };
     if first != PROBE_PIXEL {
         return Err("virtio-gpu: readback pixel does not match the clear colour");
