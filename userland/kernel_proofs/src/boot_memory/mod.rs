@@ -21,22 +21,17 @@
  * here, run against maps and tables built in the tests.
  */
 
-#[allow(dead_code)]
-#[path = "../../../../src/kernel_core/init/memory/fallback.rs"]
-pub mod fallback;
-#[allow(dead_code)]
-#[path = "../../../../src/kernel_core/init/memory/bring_up.rs"]
-pub mod bring_up;
-#[allow(dead_code)]
 #[path = "../../../../src/kernel_core/init/memory/boot_ranges.rs"]
 pub mod boot_ranges;
-#[allow(dead_code)]
-#[path = "../../../../src/kernel_core/init/memory/table_walk.rs"]
-pub mod table_walk;
-#[allow(dead_code)]
-#[path = "../../../../src/memory/phys/allocator/own_frames_of.rs"]
-pub mod own_frames_of;
-#[cfg(test)]
-mod tests;
+#[path = "../../../../src/kernel_core/init/memory/bring_up.rs"]
+pub mod bring_up;
+#[path = "../../../../src/kernel_core/init/memory/fallback.rs"]
+pub mod fallback;
 #[cfg(test)]
 mod order_tests;
+#[path = "../../../../src/memory/phys/allocator/own_frames_of.rs"]
+pub mod own_frames_of;
+#[path = "../../../../src/kernel_core/init/memory/table_walk.rs"]
+pub mod table_walk;
+#[cfg(test)]
+mod tests;
