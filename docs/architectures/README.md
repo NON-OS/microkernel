@@ -7,7 +7,7 @@ Which CPU architectures NONOS runs on, how complete each port is, and how a port
 | Architecture | Support | In short |
 |---|---|---|
 | [x86_64](x86_64.md) | Supported | The release target: a UEFI loader, every [build profile](../overview/glossary-boot-root-record.md#profile), the CI boot check, and one hardware report. |
-| [aarch64](aarch64.md) | Preview | Builds only with `nonos-arch-preview`; CI builds it and boot-tests it under QEMU `virt`. No loader, no release image, no real hardware tested. |
+| [aarch64](aarch64.md) | Preview | Builds only with `nonos-arch-preview`; CI builds it and boot-tests it under QEMU `virt`, where the NONOS loader boots it under edk2 or U-Boot into userspace and the capsules init starts. No release image, and no real hardware tested. |
 | [riscv64](riscv64.md) | Not supported | Builds and boots under QEMU `virt` with OpenSBI to `[NONOS] Core ready`, then stops at the loader check, as a kernel QEMU starts without a loader does (`make nonos-mk-riscv-boot-check`). |
 
 A kernel for any architecture other than x86_64 stops at `compile_error!` unless the `nonos-arch-preview` feature is on, so a release cannot ship another architecture by accident (`src/lib.rs:28-35`).
@@ -53,12 +53,13 @@ The build picks the rest by architecture:
 
 ## Starting work on a port
 
-Read the page for the port first. [What is missing](aarch64.md#what-is-missing) for aarch64 and [what it would take](riscv64.md#what-it-would-take) for riscv64 are both read from the code. No page here gives a date for either port. [Contributing](../contributing/README.md) and [Review](../contributing/review.md) describe how a change gets in.
+Read the page for the port first. [What is missing](aarch64.md#what-is-missing) for aarch64 and [what it lacks](riscv64.md#not-on-riscv64) for riscv64 are both read from the code. No page here gives a date for either port. [Contributing](../contributing/README.md) and [Review](../contributing/review.md) describe how a change gets in.
 
 ## See also
 
 - [x86_64](x86_64.md)
 - [aarch64](aarch64.md)
+- [aarch64: measured](aarch64-measured.md)
 - [riscv64](riscv64.md)
 - [Platform state: CPU architectures, many cores, GPU](platform-state.md)
 - [Boot handoff](../kernel/boot-handoff.md)

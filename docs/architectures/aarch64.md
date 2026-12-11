@@ -180,47 +180,11 @@ make nonos-mk-arm-esp-run
 - `nonos-mk-arm-esp` builds the kernel, enrolls a copy of its ELF with `nonos-stark-enroll`, signs that copy with `sign-kernel`, embeds the trailer and builds the loader against the root, all with the tools of the x86_64 chain. It lays out `target/esp-aarch64` with `EFI/Boot/BOOTAA64.EFI` and `EFI/nonos/kernel.bin`.
 - `nonos-mk-arm-esp-run` boots that ESP with `acpi=off`, four CPUs and the aarch64 firmware of edk2, which the shell names of the flake in `AAVMF` and `AAVMF_VARS`.
 
-## Measured under QEMU
+## Measured
 
-The `esp-capsules` cell, built and booted from the repository root with
-throwaway keys (`nonos-ci/setup-signing-key.sh`, then
-`nonos-ci/scratch-trust-bootstrap.sh`):
-
-```
-make nonos-mk-arm-esp SIGNING_KEY=.keys/signing_key_v1.bin \
-    ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs" \
-    ARM_KERNEL_EXTRA_FEATURES=capsule-serial-debug
-python3 scripts/check_aarch64_boot.py --cell esp-capsules \
-    --elf target/aarch64-nonos/release/nonos-kernel --esp target/esp-aarch64 \
-    --firmware /usr/share/AAVMF/AAVMF_CODE.fd --vars /usr/share/AAVMF/AAVMF_VARS.fd
-```
-
-Under QEMU 8.2 TCG on an x86_64 host, the line read of proof_io:
-
-```
-[BENCH-EL0] syscall 23872 ns, yield 69414 ns, 2000 calls each, counter 62500000 Hz
-```
-
-These are emulator figures: they show the path works end to end and
-bound nothing on hardware.
-
-### The proving step cost
-
-The same build proves the six capsules, the kernel and the loader with
-`nonos-stark-enroll`, two proofs at a time. Measured on an x86_64 host
-with 4 vCPUs and 15 GB of RAM, at commit d2795891c7, from a clean
-checkout: wall time from the tool `progress:` lines and from each call,
-peak resident memory from each call `getrusage(RUSAGE_CHILDREN)`.
-
-| Proved | Proofs | Wall time | Peak RSS |
-|---|---|---|---|
-| capsules | 6, two at a time | 384 s, each about 2 m 10 s | 2510 MiB, about 1.25 GiB a proof |
-| kernel | 1 | 77 s | 1343 MiB |
-| loader | 1 | 94 s | 1375 MiB |
-| all | 8 | 555 s | 2510 MiB |
-
-Checking a proof takes at most 0.1 s and 31 MiB. The capsule stage
-grows with the number of capsules, by about 2 m 10 s for each two.
+[aarch64: measured](aarch64-measured.md) gives the syscall and yield
+times of the esp-capsules boot under QEMU, and the cost of proving in its
+build per proof and in total, each with its command and host.
 
 ## What is missing
 
@@ -237,6 +201,7 @@ thread (`src/arch/aarch64/context/tls.rs`), and GICv2.
 ## See also
 
 - [Architectures](README.md)
+- [aarch64: measured](aarch64-measured.md)
 - [x86_64](x86_64.md)
 - [riscv64](riscv64.md)
 - [Boot handoff](../kernel/boot-handoff.md)
