@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! INTENT's checks: the calldata's selector belongs to the kind, no ETH is
-//! sent, a claim pays only its sender, and an approve's spender word is an
-//! address.
+//! The checks of INTENT: the selector of the calldata belongs to the
+//! kind, no ETH is sent, a claim pays only its sender, and the spender word
+//! of an approve is an address.
 
 use crate::bytes::fixed;
 use crate::intent::Intent;
