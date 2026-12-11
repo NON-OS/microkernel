@@ -21,7 +21,7 @@ use crate::linux::guest::Guest;
 
 use super::super::super::flags::O_CREAT;
 use super::rules::{
-    BENEATH, CACHED, IN_ROOT, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV, OPEN_HOW, O_TMPFILE, VALID,
+    BENEATH, CACHED, IN_ROOT, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV, OPEN_HOW, TMPFILE, VALID,
 };
 
 /*
@@ -29,8 +29,12 @@ use super::rules::{
  * checked as Linux checks them.
  */
 pub(super) fn open_how(guest: &Guest, at: u64, size: u64) -> Result<(u64, u64, u64), i64> {
-    if (size as usize) < OPEN_HOW || size > 4096 {
+    if (size as usize) < OPEN_HOW {
         return Err(errno::EINVAL);
+    }
+    /* Past a page is an extension no kernel has: E2BIG, before any read. */
+    if size > 4096 {
+        return Err(7); /* E2BIG */
     }
     let raw = guest.read(at, size as usize).ok_or(errno::EFAULT)?;
     /* A larger struct from a newer libc is fine while the new part is zero. */
@@ -44,7 +48,7 @@ pub(super) fn open_how(guest: &Guest, at: u64, size: u64) -> Result<(u64, u64, u
     {
         return Err(errno::EINVAL);
     }
-    if mode != 0 && flags & (O_CREAT | O_TMPFILE) == 0 || mode & !0o7777 != 0 {
+    if mode != 0 && flags & (O_CREAT | TMPFILE) == 0 || mode & !0o7777 != 0 {
         return Err(errno::EINVAL);
     }
     /* BENEATH and IN_ROOT say opposite things of an absolute name. */

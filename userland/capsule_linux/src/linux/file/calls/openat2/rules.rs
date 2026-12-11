@@ -34,7 +34,12 @@ pub(super) const IN_ROOT: u64 = 0x10;
 
 pub(super) const CACHED: u64 = 0x20;
 
-pub(super) const O_TMPFILE: u64 = 0o20200000;
+/*
+ * __O_TMPFILE: the bit that makes O_TMPFILE make a file. O_TMPFILE itself
+ * carries O_DIRECTORY too, which makes nothing, so a mode beside
+ * O_DIRECTORY alone is refused as Linux refuses it.
+ */
+pub(super) const TMPFILE: u64 = 0o20000000;
 
 /* Every open flag Linux knows (VALID_OPEN_FLAGS). */
 pub(super) const VALID: u64 = 0o37777703;

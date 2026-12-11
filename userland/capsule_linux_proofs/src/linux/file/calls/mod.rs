@@ -19,3 +19,5 @@
 pub mod openat2;
 /* The answer of Linux to a struct open_how, to hold the checks to. */
 pub mod how_linux;
+#[cfg(test)]
+mod openat2_tests;
