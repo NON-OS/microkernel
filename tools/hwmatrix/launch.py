@@ -66,7 +66,10 @@ def extra_words(row, sata_disk, ram_file=None):
 def argv(row, image, serial, timeout, python="python3"):
     args = [python, LAUNCHER, "--image", image, "--fresh", "--headless", "--net", "isolated",
             "--smp", str(row.smp), "--mem", f"{row.mem_gb}G", "--serial", serial,
-            "--timeout", str(timeout), "--expect", UNTIL]
+            "--timeout", str(timeout)]
+    # An image without the attack suite runs until its own lines instead.
+    if row.attack:
+        args += ["--expect", UNTIL]
     # The device lines too: some (USB enumeration under TCG) come after the
     # attack suite end, and the boot must run until they do.
     for line in row.expect:
@@ -77,6 +80,8 @@ def argv(row, image, serial, timeout, python="python3"):
         args.append("--install-target")
     if row.usb_data:
         args.append("--usb-data")
+    if row.stick_usb:
+        args += ["--stick", "--usb"]
     for lane in row.lanes:
         args += ["--lane", lane]
     return args

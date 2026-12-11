@@ -107,13 +107,18 @@ def row_record(row, ctx):
     rc, out, line, seconds, serial = boot(row, ctx, ctx.scratch)
     log = open(serial, "rb").read() if os.path.exists(serial) else b""
     text = log.decode(errors="replace")
-    checker = selftest(ctx.root, serial, serial + ".selftest.json") if log else 2
+    # A row whose image has no attack suite is judged on its own lines alone.
+    if row.attack:
+        checker = selftest(ctx.root, serial, serial + ".selftest.json") if log else 2
+        suite = {"outcome": "pass" if checker == 0 else "fail", "exit": checker, "checker": f"{CHECKER} --boot capsule"}
+    else:
+        checker = 0 if log else 2
+        suite = {"outcome": "not-in-image", "exit": None, "checker": "the row's expected lines"}
     status, failures = judge.judge(rc, out, text, checker, row.expect, row.spawn)
     qemu.update(command=line, tcg_dropped=[] if ctx.runner.kvm else list(tcg.dropped(out)))
     logname = f"logs/{row.name}.log.gz"
     rec = record.build(**base, qemu=qemu,
-                       selftest={"outcome": "pass" if checker == 0 else "fail", "exit": checker,
-                                 "checker": f"{CHECKER} --boot capsule"},
+                       selftest=suite,
                        status=status, failures=[{"code": c, "detail": d} for c, d in failures],
                        log={"bytes": len(log), "blake3": record.digest(log), "file": logname},
                        seconds=round(seconds, 1))

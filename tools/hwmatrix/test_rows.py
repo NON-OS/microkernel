@@ -27,13 +27,11 @@ from nonos_qemu import lanes
 
 # Which Row fields each axis may change (expect and covers follow the axis).
 AXIS_FIELDS = {"cpu": {"cpu"}, "firmware": {"firmware"}, "memory": {"mem_gb"}, "smp": {"smp"},
-               "device": {"lanes", "tpm", "nvme", "sata", "image", "usb_data"}, "baseline": set(),
+               "device": {"lanes", "tpm", "nvme", "sata", "image", "usb_data", "stick_usb"}, "baseline": set(),
                "arch": {"arch", "machine", "cpu", "firmware", "mem_gb", "image"}}
 FREE = {"name", "axis", "expect", "covers", "spawn"}
-# usb-storage is not here: the selftest image never serves a disk over USB
-# (rows.py, failures.md HW-T1-002), so no row can claim it.
 DEVICES = {"nvme", "ahci", "virtio-blk", "virtio-net", "e1000", "e1000e", "rtl8139", "qemu-xhci",
-           "intel-hda", "tpm-crb", "tpm-tis"}
+           "usb-storage", "intel-hda", "tpm-crb", "tpm-tis"}
 
 
 class Table(unittest.TestCase):
@@ -78,6 +76,8 @@ class Table(unittest.TestCase):
             self.assertEqual("--tpm" in argv, row.tpm)
             self.assertEqual("--install-target" in argv, row.nvme)
             self.assertEqual("--usb-data" in argv, row.usb_data)
+            self.assertEqual("--stick" in argv and "--usb" in argv, row.stick_usb)
+            self.assertEqual(launch.UNTIL in argv, row.attack)
             words = shlex.split(launch.environment(row, "sata.img", base={})["NONOS_QEMU_EXTRA"])
             self.assertEqual("-cpu" in words, bool(row.cpu))
             self.assertEqual("ide-hd,bus=ide.1,drive=hwm-sata" in words, row.sata)

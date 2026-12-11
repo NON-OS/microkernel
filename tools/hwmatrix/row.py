@@ -29,7 +29,13 @@ IMAGE_FEATURES = {
     "riscv64-core": (),
     "selftest": (),
     "selftest-nic": ("microkernel-driver-e1000", "microkernel-driver-e1000e", "microkernel-driver-rtl8139"),
+    # The development twin of the qemu profile, the desktop image: its store lives
+    # on its disk, so a row can see it served over USB. No attack suite.
+    "desktop": (),
 }
+# The images that carry the attack suite, whose end a boot runs to and whose
+# checker judges the selftest.
+ATTACK_IMAGES = ("selftest", "selftest-nic")
 
 
 @dataclass(frozen=True)
@@ -53,6 +59,10 @@ class Row:
     usb_data: bool = False
     # A second SATA disk on the ICH9 AHCI of the q35, port 1 (the stick is port 0).
     sata: bool = False
+    # The sealed stick alone, on the xHCI controller as USB mass storage
+    # (nonos-qemu --stick --usb): the store a desktop image boots from is
+    # then served by driver.xhci0 and driver.usb_msc0.
+    stick_usb: bool = False
     # Lines the kernel or a driver must write once it serves the device.
     expect: tuple = ()
     # The devices this row is the evidence for, as the matrix lists them.
@@ -63,13 +73,18 @@ class Row:
     # the wired NIC drivers (IMAGE_FEATURES).
     image: str = "selftest"
 
+    @property
+    def attack(self):
+        """Whether the image of the row carries the attack suite."""
+        return self.image in ATTACK_IMAGES
+
     def describe(self):
         """The configuration as the record and the page show it."""
         return {
             "arch": self.arch, "machine": self.machine, "cpu": self.cpu or "launcher default",
             "firmware": self.firmware, "mem_gb": self.mem_gb, "smp": self.smp,
             "lanes": list(self.lanes), "tpm": self.tpm, "nvme": self.nvme, "sata": self.sata,
-            "usb_data": self.usb_data,
+            "usb_data": self.usb_data, "stick_usb": self.stick_usb,
             "covers": list(self.covers), "image": self.image,
         }
 
