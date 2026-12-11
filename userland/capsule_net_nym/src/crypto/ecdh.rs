@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{crypto_x25519_public, crypto_x25519_shared};
+use nonos_libc::{x25519_public_into, x25519_shared_into};
 
 use super::types::CryptoError;
 
 pub fn x25519_public(private: &[u8; 32], out: &mut [u8; 32]) -> Result<(), CryptoError> {
-    let n = crypto_x25519_public(private.as_ptr(), out.as_mut_ptr());
+    let n = x25519_public_into(&private, out);
     if n == out.len() as i64 {
         Ok(())
     } else {
@@ -32,7 +32,7 @@ pub fn x25519_shared(
     public: &[u8; 32],
     out: &mut [u8; 32],
 ) -> Result<(), CryptoError> {
-    let n = crypto_x25519_shared(private.as_ptr(), public.as_ptr(), out.as_mut_ptr());
+    let n = x25519_shared_into(&private, &public, out);
     if n == out.len() as i64 {
         Ok(())
     } else {

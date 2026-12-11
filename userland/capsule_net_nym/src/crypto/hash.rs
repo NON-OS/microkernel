@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::crypto_hash;
+use nonos_libc::hash_into;
 
 use super::types::CryptoError;
 
 const ALGO_BLAKE3: u64 = 0;
 
 pub fn blake3(input: &[u8], out: &mut [u8; 32]) -> Result<(), CryptoError> {
-    let n = crypto_hash(ALGO_BLAKE3, input.as_ptr(), input.len(), out.as_mut_ptr(), out.len());
+    let n = hash_into(ALGO_BLAKE3, &input, &mut out[..]);
     if n == out.len() as i64 {
         Ok(())
     } else {

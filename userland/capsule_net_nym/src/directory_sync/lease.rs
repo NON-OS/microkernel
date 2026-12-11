@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_idle_ms, mk_ipc_call_timeout, slice::service::service_lookup_into, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, ipc_call, slice::service::service_lookup_into, mk_uptime_ms};
 
 const SERVICE: &[u8] = b"net.dhcp.client";
 const MAGIC: u32 = 0x4E44_4843;
@@ -55,14 +55,7 @@ fn online() -> bool {
     tx[4..6].copy_from_slice(&VERSION.to_le_bytes());
     tx[6..8].copy_from_slice(&OP_LEASE_STATUS.to_le_bytes());
     let mut rx = [0u8; HDR_LEN + BODY_LEN];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        REPLY_TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], REPLY_TIMEOUT_MS);
     if n < (HDR_LEN + BODY_MIN) as i64 {
         return false;
     }

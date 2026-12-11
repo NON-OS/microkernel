@@ -17,13 +17,13 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use nonos_libc::{crypto_hkdf_sha256, crypto_hmac_sha256};
+use nonos_libc::{crypto_hkdf_sha256, hmac_sha256_into};
 
 use super::types::CryptoError;
 
 pub fn hmac_sha256(key: &[u8], data: &[u8], out: &mut [u8; 32]) -> Result<(), CryptoError> {
     let n =
-        crypto_hmac_sha256(key.as_ptr(), key.len(), data.as_ptr(), data.len(), out.as_mut_ptr());
+        hmac_sha256_into(&key, &data, out);
     if n == out.len() as i64 {
         Ok(())
     } else {
