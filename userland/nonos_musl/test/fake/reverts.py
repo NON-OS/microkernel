@@ -264,7 +264,13 @@ REVERTS = {
         (FD, "\tif ((rc = vfs_stat(a, &va))) goto out;", "\tmemset(&va, 0, sizeof va);\n\tvfs_stat(a, &va);"),
     ]),
     "stat-write-bit": ("chmod_write_bit", "tests", [
-        (FD, "(S_IFREG | (v->flags & VFS_WRITABLE ? 0644 : 0444))", "(S_IFREG | 0644)"),
+        (FD, "(S_IFREG | v->mode)", "(S_IFREG | 0644)"),
+    ]),
+    "stat-exec-metadata": ("chmod_exec_metadata", "tests", [
+        (FD, "(S_IFREG | v->mode)", "(S_IFREG | (v->mode & ~0111))"),
+    ]),
+    "chmod-exec-metadata": ("chmod_exec_metadata", "tests", [
+        (FD, "mode_t access = m & ~0111;", "mode_t access = m;"),
     ]),
     "access-write-bit": ("chmod_write_bit", "tests", [
         (FD, "\tif ((mode & W_OK) && !S_ISDIR(k.st_mode) && !(k.st_mode & S_IWUSR)) return -EACCES;\n", ""),

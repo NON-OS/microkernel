@@ -73,7 +73,7 @@ the code of - musl asks for Linux-numbered system calls through
 | posix_spawn into a process group or session, or a scheduling class | ENOTSUP | none exist |
 | a signal to another thread or process, but 0 and pthread_cancel | ENOSYS | no signals reach a native process from outside it |
 | link, symlink | EPERM | the store has no links |
-| chown; chmod to a mode other than 0644 or 0444 (a file) or 0755 (a directory) | EPERM | the store keeps no owners, and of the mode STAT of a file gives back only the write bit S_IWUSR, which chmod sets (CHMOD) and stat, access and open honour |
+| chown; chmod to an unsupported mode | EPERM | regular files support 0644 or 0444 with optional execute metadata when the store can report it. Directories retain 0755. Native execution still requires the separate launch path |
 | setuid and kin | EPERM | there are no users to become; getuid is 1000 |
 | AF_INET6, SOCK_RAW | EAFNOSUPPORT, ESOCKTNOSUPPORT | the socket layer is IPv4 TCP/UDP |
 | bind, connect, listen, accept on AF_UNIX | EOPNOTSUPP | no Unix-domain namespace: socketpair only |

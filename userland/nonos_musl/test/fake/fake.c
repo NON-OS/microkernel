@@ -67,7 +67,7 @@ static int take_lie(int sockets, int op, struct fake_lie *out)
 /* ---------------------------------------------------------------- files */
 
 struct file { char path[256]; unsigned char *data; size_t len; int dir; unsigned mode;
-	int timed; uint64_t mtime, atime; };   /* timed: SETTIMES has set them */
+	int timed, with_mode; uint64_t mtime, atime; };   /* timed: SETTIMES has set them */
 struct handle { int used; int file; uint64_t pos; uint32_t owner; };
 static struct file files[64];
 static int nfiles;
@@ -238,6 +238,14 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		put64(body, files[f].len);
 		put32(body + 8, files[f].dir | (!files[f].dir && (!files[f].mode || files[f].mode & 0200) ? 2 : 0));
 		put64(body + 12, files[f].mtime);
+		if (files[f].with_mode) {
+			put64(body + 20, files[f].atime);
+			put64(body + 28, 0);
+			put64(body + 36, 0);
+			put32(body + 44, files[f].mode);
+			*blen = 48;
+			return 0;
+		}
 		/* Modified, then accessed, once SETTIMES has kept them; before,
 		 * the 20 bytes of a store that keeps no access time. */
 		if (files[f].timed) { put64(body + 20, files[f].atime); *blen = 28; return 0; }
@@ -337,6 +345,7 @@ static int32_t vfs(uint16_t op, const unsigned char *pl, size_t plen, unsigned c
 		if (f < 0) return -2;
 		uint16_t mode; memcpy(&mode, a + 1 + a[0], 2);
 		files[f].mode = mode & 0777;
+		files[f].with_mode = 1;
 		return 0;
 	}
 	case 13: { /* TRUNCATE path, size */
