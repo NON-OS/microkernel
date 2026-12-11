@@ -21,6 +21,7 @@
 
 use super::core_rule::life::{open, run, Held};
 use super::core_rule::member::{join, leave};
+use super::core_rule::ipc::NO_TABLE;
 use super::core_rule::waits::Refused;
 use super::core_rule::{Call, Cap, CapError, KIND_ENDPOINT};
 
@@ -90,4 +91,19 @@ fn a_stale_leave_after_reuse_does_not_touch_the_new_process() {
     assert!(!leave(&mut h, LEADER, PROC_A, T1));
     assert!(h.owned(LEADER, PROC_B));
     assert_eq!(run(&mut h, LEADER, PROC_B, Call::Delete { slot: 1 }), Ok(()));
+}
+
+#[test]
+fn a_thread_of_an_earlier_process_at_the_pid_joins_nothing() {
+    let mut h = held();
+    assert!(!leave(&mut h, LEADER, PROC_A, LEADER));
+    assert!(!leave(&mut h, LEADER, PROC_A, T1));
+    assert!(leave(&mut h, LEADER, PROC_A, T2));
+    open(&mut h, LEADER, PROC_B, u64::MAX, 8);
+    join(&mut h, LEADER, PROC_A, T1);
+    assert_eq!(h.members[LEADER as usize], vec![LEADER], "no member under the old key");
+    assert_eq!(h.ipc.space_of(T1), NO_TABLE, "and it acts on no table");
+    assert_eq!(h.ipc.space_of(T2), NO_TABLE, "an ended thread acts on no table");
+    join(&mut h, LEADER, PROC_B, T1);
+    assert_eq!(h.ipc.space_of(T1), LEADER, "a thread of the new process acts on its table");
 }

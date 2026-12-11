@@ -41,6 +41,11 @@ to be proved of `add`.
 
 ### E4. Revoke refines the specification
 
+- Code ahead of spec: the kernel keeps IPC state per
+  thread (`Ipc.space`, thread ids), and `Formal.Cap` keeps it per process.
+  The IPC half of this target and its `hrun` no longer describe the code.
+  No row may claim this target until `Formal.Cap` moves IPC state to
+  threads and the statement here is reviewed again.
 - Module: a new `NonosExtraction/CapCoreRevokeRefinement.lean` over
   `ModCapabilitiesCoreStep`, beside `CapCoreRefinesRefinement.lean`, whose
   `abs` it uses.
@@ -82,6 +87,11 @@ theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
 
 ### E5. Create refines the specification
 
+- Code ahead of spec: the kernel keeps IPC state per
+  thread (`Ipc.space`, thread ids), and `Formal.Cap` keeps it per process.
+  The IPC half of this target and its `hrun` no longer describe the code.
+  No row may claim this target until `Formal.Cap` moves IPC state to
+  threads and the statement here is reviewed again.
 - Module: a new `NonosExtraction/CapCoreCreateRefinement.lean` over a new
   `ModCapabilitiesCoreCreate`, the module_crate extraction of
   `src/capabilities/core/create.rs`, using `abs` from

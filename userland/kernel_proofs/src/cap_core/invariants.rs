@@ -19,7 +19,7 @@
 
 use std::collections::BTreeSet;
 
-use super::core_rule::ipc::{ix, TState};
+use super::core_rule::ipc::{ix, TState, NO_TABLE};
 use super::core_rule::life::Held;
 
 /// Every way the state is broken, empty when it is whole.
@@ -30,7 +30,26 @@ pub fn broken(h: &Held) -> Vec<String> {
     actors(h, &mut out);
     notes(h, &mut out);
     objects(h, &mut out);
+    spaces(h, &mut out);
     out
+}
+
+/// A thread acts on the table of its own process and no other: every
+/// running pid of a process with an open table acts on that table, which
+/// that process opened; every other thread acts on no table (`NO_TABLE`), so
+/// a reused tid never inherits the table of its predecessor.
+fn spaces(h: &Held, out: &mut Vec<String>) {
+    for (t, &s) in h.ipc.space.iter().enumerate() {
+        let home = h.members.iter().enumerate().find(|(g, m)| h.tables[*g].live && m.contains(&(t as u32)));
+        match home {
+            Some((g, _)) if s as usize != g || !h.owned(g as u32, h.owners[g]) => {
+                out.push(format!("thread {t} of process {g} acts on table {s}"))
+            }
+            Some(_) => {}
+            None if s != NO_TABLE => out.push(format!("thread {t} has ended and still acts on table {s}")),
+            None => {}
+        }
+    }
 }
 
 /// Each queue a list from head to tail without a cycle, every pid on it

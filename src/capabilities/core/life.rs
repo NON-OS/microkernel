@@ -100,6 +100,7 @@ pub fn open(h: &mut Held, pid: Pid, key: usize, mask: u64, capacity: usize) {
     h.owners[i] = key;
     h.members[i] = alloc::vec![pid];
     h.ipc.reset(pid);
+    h.ipc.space[i] = pid;
     h.waits.clear(pid);
 }
 
@@ -133,6 +134,7 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
         h.ipc.th[caller as usize] = TState::Running;
     }
     h.ipc.reset(pid);
+    h.ipc.space[i] = super::ipc::NO_TABLE;
     h.waits.clear(pid);
     h.tables[i] = Table::EMPTY;
     h.owners[i] = 0;

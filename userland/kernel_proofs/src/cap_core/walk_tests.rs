@@ -99,7 +99,7 @@ fn step(w: &mut World, r: &mut Rng) {
     m.len = 8;
     m.words[0] = r.next(1000) as u64;
     let h = &mut w.h;
-    match r.next(18) {
+    match r.next(19) {
         0 => {
             let _ = make(h, p, k, [KIND_ENDPOINT, KIND_NOTIFICATION][r.next(2)], slot);
         }
@@ -137,6 +137,9 @@ fn step(w: &mut World, r: &mut Rng) {
             let _ = run(h, p, k, Call::Move { src: slot, dst: 1 + r.next(SLOTS - 1) as u32 });
         }
         15 | 16 => revoke_under_a_waiter(w),
+        // A thread of an earlier process at this pid, joining with its key:
+        // it must not come to act on the table of the new process.
+        17 => join(h, p, k.wrapping_sub(1), 10 * p + 9),
         _ => {
             if leave(h, p, k, t) || !h.owned(p, k) {
                 start(w, p);

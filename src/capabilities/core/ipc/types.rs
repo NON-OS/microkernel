@@ -36,6 +36,10 @@ pub fn ix(object: u64) -> usize {
     (object & ((1 << OBJ_INDEX_BITS) - 1)) as usize
 }
 
+/// The table of a thread that has not started or has ended: no pid, so no
+/// table is ever open at it.
+pub const NO_TABLE: Pid = Pid::MAX;
+
 /// Words a message carries in registers: 64 bytes.
 pub const MSG_WORDS: usize = 8;
 
@@ -80,8 +84,9 @@ pub struct Queue {
 
 /// Every thread IPC state and the queue of every endpoint, by endpoint object
 /// id. A thread acts on the table of its process: `space[t]` is the table thread
-/// `t` uses, its own pid for the first thread of a process. A send or receive
-/// does the same work however many threads exist.
+/// `t` uses, its own pid for the first thread of a process, set only when the
+/// thread starts (`life::open`, `member::join`) and `NO_TABLE` once it
+/// ends, so a reused tid never acts on the table of its predecessor. A send or receive does the same work however many threads exist.
 pub struct Ipc {
     pub th: Vec<TState>,
     pub space: Vec<Pid>,
@@ -109,9 +114,7 @@ impl Ipc {
     pub fn reach(&mut self, p: Pid) {
         let n = p as usize + 1;
         if self.th.len() < n {
-            while self.space.len() < n {
-                self.space.push(self.space.len() as Pid);
-            }
+            self.space.resize(n, NO_TABLE);
             self.th.resize(n, TState::Running);
             self.next.resize(n, None);
             self.inbox.resize(n, None);
@@ -119,21 +122,21 @@ impl Ipc {
         }
     }
 
-    /// `p` as the first thread of a new process finds it: running, nothing
-    /// delivered, no reply owed, on no queue, acting on its own table.
+    /// `p` as a new thread finds it: running, nothing delivered, no reply
+    /// owed, on no queue. Its table is set by whoever starts it.
     pub fn reset(&mut self, p: Pid) {
         self.reach(p);
         let i = p as usize;
-        self.space[i] = p;
         self.th[i] = TState::Running;
         self.next[i] = None;
         self.inbox[i] = None;
         self.reply_to[i] = None;
     }
 
-    /// The table thread `t` acts on.
+    /// The table thread `t` acts on; `NO_TABLE` for a thread that has not
+    /// started or has ended.
     pub fn space_of(&self, t: Pid) -> Pid {
-        self.space.get(t as usize).copied().unwrap_or(t)
+        self.space.get(t as usize).copied().unwrap_or(NO_TABLE)
     }
 
     pub(super) fn running(&self, p: Pid) -> bool {

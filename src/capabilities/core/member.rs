@@ -50,9 +50,10 @@ pub fn leave(h: &mut Held, group: Pid, key: usize, tid: Pid) -> bool {
     h.members[group as usize].retain(|&t| t != tid);
     abandon(h, tid);
     h.waits.unlist(tid);
-    if tid != group {
-        h.ipc.reset(tid);
-    }
+    // The thread has ended. The pid of the leader still keys the table for the
+    // threads left, but the leader acts on it no more.
+    h.ipc.reset(tid);
+    h.ipc.space[tid as usize] = super::ipc::NO_TABLE;
     if !h.members[group as usize].is_empty() {
         return false;
     }
