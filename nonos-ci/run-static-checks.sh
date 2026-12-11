@@ -5275,6 +5275,15 @@ else
     fail_with "check_capture_caps: a capsule asks for a capture bit (camera, microphone, screen)"
 fi
 unset capture_out
+# ThreadRedirect enters a thread at a handler (ADR 0002): a release image
+# grants it to no capsule, only the development seal adds it.
+if redirect_out="$(python3 scripts/check_thread_redirect_cap.py 2>&1)"; then
+    note ok "ThreadRedirect is held by no capsule on a release image (check_thread_redirect_cap)"
+else
+    tail -n 5 <<< "${redirect_out}" >&2
+    fail_with "check_thread_redirect_cap: ThreadRedirect is on a release path"
+fi
+unset redirect_out
 # A capsule the catalogue says the kernel spawns must have its spawn mirror,
 # and its feature named in kernel source: capsule_power had neither, and the
 # shell power-off found no service on any image.
@@ -5401,6 +5410,16 @@ if [ "${musl_runs}" = "1" ]; then
 else
     fail_with "one make of libc-test and CPython builds the C library ${musl_runs} times, not once"
 fi
+
+# The C library tarball: the musl host, then the Alpine distfiles, each held to
+# the pinned sha256; a wrong file stops the fetch (userland/nonos_musl/fetch.sh).
+if fetch_out="$(bash userland/nonos_musl/test/check-fetch.sh 2>&1)"; then
+    note ok "the musl tarball falls back to a mirror and refuses other bytes (check-fetch)"
+else
+    tail -n 5 <<< "${fetch_out}" >&2
+    fail_with "check-fetch: the musl tarball fetch order or its sha256 refusal broke"
+fi
+unset fetch_out
 
 # The STARK policy root is proved once per input set and verified before any
 # copy of it is used (tools/zk_root_cache).
@@ -5963,7 +5982,7 @@ fi
 
 # The other tools' suites, as static-hygiene runs them, and the guard that no
 # tools/ test file runs in no lane (check_tool_suites, its self-test first).
-for suite in nonos_city_gate nonos_data_plan nonos_go_compare nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_libc_compare nonos_libcxx_tests nonos_qwen_tier nonos_rust_musl nonos_test262 nonos_wasm_spec nonos_zero_state; do
+for suite in nonos_city_gate nonos_data_plan nonos_go_compare nonos_linux_pack nonos_linux_sources nonos_office_roundtrip nonos_preflight nonos_qemu nonos_records nonos_libc_compare nonos_libcxx_tests nonos_qwen_tier nonos_rust_musl nonos_test262 nonos_zig nonos_wasm_spec nonos_zero_state; do
     if suite_out="$(python3 -m unittest discover -s "tools/${suite}" -t tools -p 'test_*.py' 2>&1)"; then
         note ok "tools/${suite}: its suite passes"
     else

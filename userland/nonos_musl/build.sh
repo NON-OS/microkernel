@@ -30,10 +30,8 @@ OUT="$(cd "$OUT" && pwd)"
 TARBALL="${MUSL_TARBALL:-$OUT/musl-$VER.tar.gz}"
 SRC="$OUT/src"
 SYSROOT="$OUT/sysroot"
-if [ ! -f "$TARBALL" ]; then
-	curl -fsSL -o "$TARBALL.part" "https://musl.libc.org/releases/musl-$VER.tar.gz"
-	mv "$TARBALL.part" "$TARBALL"
-fi
+# fetch.sh asks the musl host, then the Alpine distfiles, each held to $SHA.
+[ -f "$TARBALL" ] || bash "$HERE/fetch.sh" "$TARBALL" "$VER" "$SHA"
 echo "$SHA  $TARBALL" | sha256sum -c --quiet -
 
 rm -rf "$SRC"
