@@ -28,21 +28,30 @@ use alloc::vec::Vec;
 pub enum Pre {
     Qwen2,
     Llama3,
+    /// DeepSeek-V2 cascade of patterns (`pre_ds`).
+    DeepSeekLlm,
 }
 
 /// The words of `text`, in order; together they are the whole text.
 pub fn split(text: &str, pre: Pre) -> Vec<&str> {
     let cs: Vec<(usize, char)> = text.char_indices().collect();
+    let at = |i: usize| cs.get(i).map_or(text.len(), |c| c.0);
     let digits = match pre {
         Pre::Qwen2 => 1,
         Pre::Llama3 => 3,
+        Pre::DeepSeekLlm => {
+            let chars: Vec<char> = cs.iter().map(|c| c.1).collect();
+            return crate::pre_ds::pieces(&chars)
+                .into_iter()
+                .map(|r| &text[at(r.start)..at(r.end)])
+                .collect();
+        }
     };
     let mut out = Vec::new();
     let mut i = 0;
     while i < cs.len() {
         let n = word(&cs, i, digits);
-        let end = cs.get(i + n).map_or(text.len(), |c| c.0);
-        out.push(&text[cs[i].0..end]);
+        out.push(&text[at(i)..at(i + n)]);
         i += n;
     }
     out

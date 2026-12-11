@@ -11,16 +11,16 @@ template the GGUF file of a model carries, `no_std` with `alloc`.
   back, control tokens giving none.
 - Pre-tokenizers: Qwen2 (`qwen2`, `deepseek-r1-qwen`) and Llama 3
   (`llama-bpe`), the pattern of the GPT-2 family written as code with Unicode
-  15.1 letter and number tables, the version the tables of llama.cpp hold.
+  15.1 letter and number tables, the version the tables of llama.cpp hold;
+  and DeepSeek-V2 (`deepseek-llm`), six patterns in turn each cutting the
+  pieces the last left, with C++'s regex rules as llama.cpp runs them (its
+  `\s` is that of ASCII, every other space turned into one before matching).
+  A vocabulary may lack tokens for the bytes UTF-8 never holds.
   `unicode.py` writes the tables; `unicode.py --check` fails when they are
   stale.
 - `Template::detect` tells ChatML, Llama 3, DeepSeek-V2 and DeepSeek-V3/R1
   from the Jinja template of a file by the markers of llama.cpp, and `render` writes a
   conversation as llama.cpp built-in templates do.
-
-DeepSeek-Coder-V2 `deepseek-llm` pre-tokenizer, a cascade of patterns,
-comes with the architecture of that model; until then its file is refused
-(`TextError::Unknown`).
 
 ## Gate: llama.cpp tokens
 
@@ -41,6 +41,12 @@ pre-tokenizer) and Llama-3.2-1B-Instruct (Llama 3):
 | apostrophes | 30 | 31 | both |
 | 300 random strings of the above, each vocabulary | | | 600 of 600 |
 
-The proofs check the pre-tokenizers against the `regex` module running the
-reference pattern on 22 texts, BPE order of merges, Llama 3 whole-word
+On DeepSeek-Coder-V2-Lite vocabulary (`deepseek-llm`) the same eight
+files and 300 random strings, and 300 more drawn from Greek, Cyrillic,
+full-width punctuation, CJK, Hangul, Arabic digits and every kind of space,
+give the tokens of llama.cpp, all of them; Qwen3 and Llama 3.2 give theirs on
+the new strings too.
+
+The proofs check the GPT-2 pre-tokenizers against the `regex` module
+running the reference pattern on 22 texts, DeepSeek against the split of llama.cpp on 16, BPE order of merges, Llama 3 whole-word
 rule, special tokens, decoding, the templates and their detection.

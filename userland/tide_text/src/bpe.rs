@@ -30,7 +30,8 @@ pub fn word(v: &Vocab, w: &str, out: &mut Vec<u32>) {
             return;
         }
     }
-    let mut s: Vec<u32> = w.bytes().map(|b| v.byte_ids[b as usize]).collect();
+    // A str holds only bytes UTF-8 uses, and each of those has a token.
+    let mut s: Vec<u32> = w.bytes().filter_map(|b| v.byte_ids[b as usize]).collect();
     loop {
         let best = s
             .windows(2)

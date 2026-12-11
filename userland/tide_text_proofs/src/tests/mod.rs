@@ -17,5 +17,7 @@ mod bpe;
 mod chat;
 mod pre;
 mod pre_cases;
+mod pre_ds;
+mod pre_ds_cases;
 mod unicode;
 mod vocab;

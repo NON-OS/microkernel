@@ -49,8 +49,9 @@ pub struct Vocab {
     pub ids: BTreeMap<String, u32>,
     /// (left, right) -> (rank, merged).
     pub merges: BTreeMap<(u32, u32), (u32, u32)>,
-    /// The token of the character of each byte.
-    pub byte_ids: [u32; 256],
+    /// The token of the character of each byte. Bytes no UTF-8 text holds
+    /// (0xC0, 0xC1, 0xF5 up) may have none.
+    pub byte_ids: [Option<u32>; 256],
     pub pre: Pre,
     pub bos: Option<u32>,
     pub add_bos: bool,
@@ -66,6 +67,7 @@ impl Vocab {
         let pre = match g.str(b"tokenizer.ggml.pre").map_err(|_| TextError::Unknown)? {
             b"qwen2" | b"deepseek-r1-qwen" => Pre::Qwen2,
             b"llama3" | b"llama-v3" | b"llama-bpe" => Pre::Llama3,
+            b"deepseek-llm" => Pre::DeepSeekLlm,
             _ => return Err(TextError::Unknown),
         };
         let texts: Vec<String> = g
@@ -82,9 +84,13 @@ impl Vocab {
         }
         let ids: BTreeMap<String, u32> =
             texts.iter().enumerate().map(|(i, t)| (t.clone(), i as u32)).collect();
-        let mut byte_ids = [0u32; 256];
+        let mut byte_ids = [None; 256];
         for (b, id) in byte_ids.iter_mut().enumerate() {
-            *id = *ids.get(&char_of(b as u8).to_string()).ok_or(TextError::Malformed)?;
+            *id = ids.get(&char_of(b as u8).to_string()).copied();
+            let in_utf8 = !matches!(b, 0xC0 | 0xC1 | 0xF5..=0xFF);
+            if in_utf8 && id.is_none() {
+                return Err(TextError::Malformed);
+            }
         }
         let mut merges = BTreeMap::new();
         for (rank, m) in

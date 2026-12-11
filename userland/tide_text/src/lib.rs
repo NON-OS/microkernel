@@ -26,6 +26,7 @@ mod bpe;
 mod bytes;
 pub mod chat;
 pub mod pre;
+mod pre_ds;
 mod special;
 mod tokenizer;
 mod unicode;
