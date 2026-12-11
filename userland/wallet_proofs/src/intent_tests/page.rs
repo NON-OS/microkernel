@@ -16,7 +16,7 @@
 
 /* The review page is read back from the calldata signed: the same rows as
  * the Publisher asked for, every address in full EIP-55, ids whole, and
- * the function as KINDS writes it. */
+ * the function as KINDS writes the one the selector names of the calldata. */
 
 use nonos_marketplace_abi::address_text;
 use nonos_nox_config::Contract;
@@ -39,10 +39,12 @@ fn spelt(a: &[u8; 20]) -> String {
 fn the_page_is_the_calldatas() {
     for p in every() {
         let (q, kind) = (quote(p.kind()), p.kind());
-        let head = head_rows(kind, &q.to, &K).unwrap();
+        let head = head_rows(kind, &built(&p), &q.to, &K).unwrap();
         let want = [head.clone(), review_rows(&p, &K, &at, nox), fee_rows(&q, nox)].concat();
         assert_eq!(page(kind, &built(&p)), Some(want), "{p:?}");
-        let sig = KINDS.iter().find(|k| k.id == kind).unwrap().calls[0].0;
+        let sel = u32::from_be_bytes(built(&p)[..4].try_into().unwrap());
+        let calls = KINDS.iter().find(|k| k.id == kind).unwrap().calls;
+        let sig = calls.iter().find(|(_, s)| *s == sel).unwrap().0;
         assert_eq!((head[1].0, head[1].1.as_str(), head[2].1.as_str()), ("function", sig, "0 ETH"));
         assert!(head[0].1.ends_with(&spelt(&q.to)), "{}", head[0].1);
         assert_eq!(rows(kind, &built(&p), &quote(kind % 8 + 1), &K, &at, nox, nox), None);
@@ -53,6 +55,19 @@ fn the_page_is_the_calldatas() {
     let q = Quote { to: [0x7E; 20], ..quote(4) };
     let signed_to = rows(4, &built(&other), &q, &K, &at, nox, nox).unwrap();
     assert!(signed_to[0].1.ends_with(&spelt(&[0x7E; 20])), "the `to` signed, not a default");
+}
+
+/// A Register is signed as registerBound, the quote of the kernel, and the page
+/// says so: never kind the first call of 27, register.
+#[test]
+fn the_function_shown_is_the_one_signed() {
+    let p = every().into_iter().find(|p| p.kind() == 27).unwrap();
+    let shown = page(27, &built(&p)).unwrap();
+    let function = &shown.iter().find(|r| r.0 == "function").unwrap().1;
+    assert!(function.starts_with("registerBound("), "{function}");
+    let mut other = built(&p);
+    other[..4].copy_from_slice(&[0xde, 0xad, 0xbe, 0xef]);
+    assert_eq!(head_rows(27, &other, &[1; 20], &K), None, "a selector the kind lacks");
 }
 
 #[test]

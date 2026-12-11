@@ -33,12 +33,16 @@ use super::review::review_rows;
 use super::review_bond::{At, Rows};
 use super::text::placed;
 
-/// The contract called at `to`, the function, and the value sent.
-pub fn head_rows(kind: u8, to: &[u8; 20], k: &impl Keccak) -> Option<Rows> {
+/// The contract called at `to`, the function the selector of the calldata
+/// names (a kind can hold several: a Register is signed as registerBound),
+/// and the value sent.
+pub fn head_rows(kind: u8, calldata: &[u8], to: &[u8; 20], k: &impl Keccak) -> Option<Rows> {
     let kd = KINDS.iter().find(|x| x.id == kind)?;
+    let sel = u32::from_be_bytes(calldata.get(..4)?.try_into().ok()?);
+    let (sig, _) = kd.calls.iter().find(|(_, s)| *s == sel)?;
     Some(Vec::from([
         ("contract", placed(k, kd.contract, Some(*to))),
-        ("function", kd.calls[0].0.to_string()),
+        ("function", sig.to_string()),
         ("value", "0 ETH".to_string()),
     ]))
 }
@@ -56,7 +60,7 @@ pub fn rows(
     eth: fn(u128) -> String,
 ) -> Option<Rows> {
     let p = decode(kind, calldata, at).filter(|_| q.kind == kind)?;
-    let mut out = head_rows(kind, &q.to, k)?;
+    let mut out = head_rows(kind, calldata, &q.to, k)?;
     out.extend(review_rows(&p, k, at, nox));
     out.extend(fee_rows(q, eth));
     Some(out)
