@@ -9,7 +9,7 @@
 
 use super::fixture::*;
 use super::flow_tests::REC;
-use crate::disks::{fresh_backup, plan, Partition, ALIGN, BOOT_SIZE, BOOT_TYPE, DATA_TYPE};
+use crate::disks::{fresh_backup, local_seconds, plan, Partition, ALIGN, BOOT_SIZE, BOOT_TYPE, DATA_TYPE};
 use crate::flow::Stop;
 use crate::flow_partition::partition;
 use crate::flow_stage::uninstall;
@@ -35,6 +35,27 @@ fn a_backup_counts_from_today_or_yesterday_only() {
     {
         assert!(!fresh_backup(bad, NOW), "{bad}");
     }
+}
+
+/// A backup still running is no backup; and the stamp is local time, so
+/// "today" is that of the Mac: at 20:00 UTC it is already tomorrow at UTC+9,
+/// where a backup from 23:00 local two evenings back is stale; and at
+/// 02:00 UTC it is still the day before at UTC-10, where a backup two UTC
+/// days back is that of yesterday.
+#[test]
+fn a_backup_is_complete_and_dated_in_the_macs_own_time_zone() {
+    assert!(!fresh_backup("/Volumes/TM/2026-12-05-090000.inprogress", NOW));
+    assert!(!fresh_backup("/Volumes/TM/2026-12-05-090000.backup.inprogress", NOW));
+    let evening = NOW + 8 * 3600;
+    let tokyo = local_seconds(evening, 9 * 3600);
+    assert!(fresh_backup("/x/2026-12-04-230000", evening), "UTC: yesterday");
+    assert!(!fresh_backup("/x/2026-12-04-230000", tokyo), "UTC+9: two days back");
+    assert!(fresh_backup("/x/2026-12-05-230000", tokyo));
+    let night = NOW + 14 * 3600;
+    let honolulu = local_seconds(night, -10 * 3600);
+    assert!(!fresh_backup("/x/2026-12-04-090000", night), "UTC: two days back");
+    assert!(fresh_backup("/x/2026-12-04-090000", honolulu), "UTC-10: yesterday");
+    assert!(!fresh_backup("/x/2026-12-06-010000", honolulu), "a date to come there");
 }
 
 #[test]

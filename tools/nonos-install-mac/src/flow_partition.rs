@@ -68,7 +68,14 @@ fn add<M: Mac>(mac: &mut M, after: &str, kind: &str, size: u64) -> Result<Partit
     }
 }
 
-pub fn partition<M: Mac>(mac: &mut M, data: u64, record_at: &str, now: u64) -> Result<(), Stop> {
+/// `local_now` is the local time of the Mac (disks.rs `local_seconds`), which
+/// The backup names of Time Machine are in.
+pub fn partition<M: Mac>(
+    mac: &mut M,
+    data: u64,
+    record_at: &str,
+    local_now: u64,
+) -> Result<(), Stop> {
     let mut record = mac.read(record_at).and_then(|r| parse(&r)).unwrap_or_default();
     if let Some(store) = record.store.clone() {
         // Recorded before any partition is added: a run that stopped after
@@ -84,7 +91,7 @@ pub fn partition<M: Mac>(mac: &mut M, data: u64, record_at: &str, now: u64) -> R
     }
     let latest = mac.run("tmutil", &["latestbackup"]);
     let path = String::from_utf8_lossy(&latest.out).into_owned();
-    if !latest.ok || !crate::disks::fresh_backup(&path, now) {
+    if !latest.ok || !crate::disks::fresh_backup(&path, local_now) {
         mac.log(&format!(
             "the latest Time Machine backup is not from today or yesterday ('{}')",
             path.trim()

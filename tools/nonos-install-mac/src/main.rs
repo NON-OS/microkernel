@@ -106,6 +106,22 @@ fn choose_trust(mac: &mut System, args: &[String]) -> verify::Trust {
     verify::release_trust()
 }
 
+/// Now, in the local time of the Mac (disks.rs `local_seconds`): Time Machine
+/// names its backups by local wall-clock time.
+#[cfg(all(feature = "partition", not(test)))]
+fn local_now() -> Option<u64> {
+    let utc = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    let t = libc::time_t::try_from(utc).ok()?;
+    // SAFETY: an all-zero tm is a valid value for localtime_r to fill.
+    let mut tm: libc::tm = unsafe { std::mem::zeroed() };
+    // SAFETY: `t` and `tm` are live locals; localtime_r is reentrant and
+    // writes only `tm`, returning null on failure, which is checked.
+    if unsafe { libc::localtime_r(&t, &mut tm) }.is_null() {
+        return None;
+    }
+    Some(disks::local_seconds(utc, tm.tm_gmtoff))
+}
+
 #[cfg(not(test))]
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -164,8 +180,11 @@ fn main() {
                 eprintln!("{USAGE}");
                 std::process::exit(2);
             };
-            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
-            flow_partition::partition(&mut mac, data, &record_at, now.map_or(0, |d| d.as_secs()))
+            let Some(now) = local_now() else {
+                eprintln!("cannot read the clock or the time zone");
+                std::process::exit(2);
+            };
+            flow_partition::partition(&mut mac, data, &record_at, now)
         }
         _ => {
             eprintln!("{USAGE}");

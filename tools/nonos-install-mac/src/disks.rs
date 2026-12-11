@@ -79,12 +79,24 @@ pub fn plan(store: &Partition, free: u64, data: u64, floor: u64) -> Option<u64> 
     (left >= floor && size > 0).then_some(size)
 }
 
+/// The local wall-clock time, in seconds since 1970 as if it were UTC, at
+/// `utc` where the time zone is `gmtoff` seconds east of UTC (localtime_r
+/// tm_gmtoff for that instant, so summer time counts).
+pub fn local_seconds(utc: u64, gmtoff: i64) -> u64 {
+    utc.saturating_add_signed(gmtoff)
+}
+
 /// Whether the latest backup of Time Machine, as `tmutil latestbackup` prints
-/// it (a path ending in YYYY-MM-DD-HHMMSS, perhaps with `.backup`), was
-/// made today or yesterday by `now`, in seconds since 1970.
-pub fn fresh_backup(path: &str, now: u64) -> bool {
+/// it (a path ending in YYYY-MM-DD-HHMMSS, in the local time of the Mac, perhaps
+/// with `.backup`), was completed today or yesterday by `local_now`, the
+/// local time as `local_seconds` gives it. A backup still in progress
+/// (`.inprogress`) is not a backup yet.
+pub fn fresh_backup(path: &str, local_now: u64) -> bool {
     let last = path.trim().rsplit('/').next().unwrap_or("");
-    let stamp = last.trim_end_matches(".backup").trim_end_matches(".inprogress");
+    if last.ends_with(".inprogress") {
+        return false;
+    }
+    let stamp = last.trim_end_matches(".backup");
     let p: Vec<&str> = stamp.split('-').collect();
     let num = |i: usize| p.get(i).and_then(|s| s.parse::<i64>().ok());
     let (Some(y), Some(m), Some(d)) = (num(0), num(1), num(2)) else { return false };
@@ -92,7 +104,7 @@ pub fn fresh_backup(path: &str, now: u64) -> bool {
         return false;
     }
     let day = days_from_civil(y, m, d);
-    let today = (now / 86_400) as i64;
+    let today = (local_now / 86_400) as i64;
     (0..=1).contains(&(today - day))
 }
 
