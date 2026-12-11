@@ -74,7 +74,7 @@ pub(super) fn write_line(tag: &str, msg: &str, color: u32) {
 
 /// The least shift that is whole rows of the log and of the console drawn
 /// above it, so no line is cut in two.
-fn whole_rows(line_h: u32, pitch: u32) -> u32 {
+pub(super) fn whole_rows(line_h: u32, pitch: u32) -> u32 {
     let (mut a, mut b) = (line_h, pitch);
     while b != 0 {
         (a, b) = (b, a % b);
@@ -84,4 +84,9 @@ fn whole_rows(line_h: u32, pitch: u32) -> u32 {
     } else {
         line_h / a * pitch
     }
+}
+
+/// The height of one log line on this panel.
+pub(super) fn line_height(fb: &KernelFramebuffer) -> u32 {
+    LINE_H * scale(fb)
 }
