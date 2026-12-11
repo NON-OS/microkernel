@@ -52,16 +52,19 @@ pub fn sync_toast_layer(ctx: &mut Context) {
         crate::render::paint_chrome_in(ctx, changed);
     }
     ctx.toast_view.toast_layer_live = live;
-    let panel = bounds(&laid(ctx).1);
+    // Toasts not drawn take no presses, which belong to the prompt.
+    let shown = !crate::server::trusted_band::wants_band(ctx);
+    let panel = if shown { bounds(&laid(ctx).1) } else { None };
     claim_presses(ctx, panel);
     let rid = ctx.issue_request_id();
     let _ = push_damage_commit(ctx.ports.compositor_port, rid, r.x, r.y, r.w, r.h);
 }
 
-/// The toasts, last in the frame of the chrome so they sit over everything in it.
-pub fn paint_in_chrome(ctx: &mut Context) {
+/// The toasts in the frame of the chrome, under every prompt; `shown` false
+/// while the chrome is in the trusted band, when they are not drawn.
+pub fn paint_in_chrome(ctx: &mut Context, shown: bool) {
     ctx.toast_view.toasts_drawn = ctx.toasts.generation();
-    if !ctx.toasts.is_empty() {
+    if shown && !ctx.toasts.is_empty() {
         paint_toasts(ctx);
     }
 }

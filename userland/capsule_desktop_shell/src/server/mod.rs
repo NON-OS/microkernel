@@ -49,7 +49,7 @@ mod store_health;
 mod terminal_reach;
 mod tile_hover;
 pub mod toast_clock;
-mod trusted_band;
+pub mod trusted_band;
 pub mod wallpaper_policy;
 mod wm_notify;
 mod wm_notify_switch;

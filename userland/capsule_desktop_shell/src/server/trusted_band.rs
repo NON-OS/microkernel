@@ -38,8 +38,14 @@ fn prompt_up(ctx: &Context) -> bool {
         || ctx.lock.in_band()
 }
 
+/// Whether the chrome belongs in the trusted band now: a prompt or the
+/// hidden screen is up.
+pub fn wants_band(ctx: &Context) -> bool {
+    in_band(prompt_up(ctx), ctx.trusted.attention)
+}
+
 pub fn sync(ctx: &mut Context) {
-    let want = in_band(prompt_up(ctx), ctx.trusted.attention);
+    let want = wants_band(ctx);
     let handle = ctx.chrome.shown_handle();
     if handle == 0 {
         return;

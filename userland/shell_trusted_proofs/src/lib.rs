@@ -61,6 +61,8 @@ mod power_off_frame_tests;
 #[cfg(test)]
 mod power_off_tests;
 #[cfg(test)]
+mod toast_order_tests;
+#[cfg(test)]
 mod relay_tests;
 #[cfg(test)]
 mod router_tests;

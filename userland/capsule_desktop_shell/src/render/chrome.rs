@@ -60,11 +60,14 @@ pub(super) fn paint_over_windows(ctx: &mut Context) {
     super::menubar_menu::paint(ctx);
     // The strip of the switcher, over the menus it closed and under every prompt.
     super::switch::paint_switcher(ctx);
+    // The toasts carry the words of any app, so they go under every prompt and
+    // are not drawn while one is up and the chrome is in the trusted band:
+    // drawn over a permission prompt there, the text of a sender read as the
+    // system (NKA-2026-107).
+    super::toasts::paint_in_chrome(ctx, !crate::server::trusted_band::wants_band(ctx));
     // An app prompt that is up draws next, over every other layer but the
-    // toasts and the prompts of the system.
+    // the prompts of the system.
     super::prompts::paint(ctx, Prompt::is_app);
-    super::toasts::paint_in_chrome(ctx);
-    // Over the toasts: the confirmation is that of the system, their words are not.
     super::prompts::paint(ctx, |p| p == Prompt::PowerOff);
     super::input_menu::paint_input_menu(ctx);
     // Last of all: the system prompt and the hidden screen cover everything above.

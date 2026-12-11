@@ -47,7 +47,8 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
         return;
     }
     let text_end = (8 + body_len as usize).min(body.len());
-    ctx.toasts.push(&body[8..text_end], level, crate::server::toast_clock::now());
+    let text = super::notify_from::attributed(sender_pid, &body[8..text_end]);
+    ctx.toasts.push(&text, level, crate::server::toast_clock::now());
     paint_chrome(ctx);
     let r = menubar_rect(ctx.width);
     let rid = ctx.issue_request_id();

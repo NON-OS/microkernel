@@ -45,7 +45,7 @@ fn the_lock_takes_input_before_anything_else() {
 fn the_lock_screen_is_painted_alone_and_opaque() {
     let lock = CHROME.find("super::lock::paint_screen(ctx)").unwrap();
     let clear = CHROME.find("clear_overlay::clear_overlay(ctx)").unwrap();
-    let toasts = CHROME.find("super::toasts::paint_in_chrome(ctx)").unwrap();
+    let toasts = CHROME.find("super::toasts::paint_in_chrome(ctx,").unwrap();
     assert!(lock < clear && lock < toasts, "nothing of the chrome, toasts included, under it");
     assert!(CHROME[lock..clear].contains("return;"));
     assert!(SCREEN.contains("let curtain = roles().bg.argb();"), "the curtain is the ground");
