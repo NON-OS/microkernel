@@ -4,14 +4,14 @@
 the network, storage or devices right now, and on whose signature. It is a
 Terminal built-in (`userland/capsule_terminal/src/command/builtin/audit/`).
 
-Every word it prints comes from the kernel, not from any capsule account of
+Every word it prints comes from the kernel, not from what any capsule says of
 itself: the process table (`MkProcStat`) for names, and the attestation registry
 (`MkAttestEntries`) for each capsule capability mask and signer, the same
 entries `receipt` lists and a TPM-signed attestation folds.
 
 ## Reading the table
 
-The row of the ACPI capsule on a standard image, as its spawn site requests it
+The ACPI capsule row on a standard image, as its spawn site requests it
 (`src/userspace/capsule_acpi/spawn.rs`); its pid differs per boot:
 
 ```
@@ -37,7 +37,7 @@ audit v2
 - `signed by`: who signed the ceiling the kernel recorded when the spawn gate
   admitted the capsule: `vendor`, `publisher`, or `developer` for a key enrolled
   on this machine.
-- A process the registry does not list reads `not in the registry of the kernel: no
+- A process the registry does not list reads `not in the kernel registry: no
   signed ceiling recorded`, and its reach is not counted.
 - `; debug withheld (holds InputSource)` after the capabilities: the kernel
   spawn gate withheld the `Debug` its manifest offered, because it holds
@@ -82,7 +82,7 @@ it and refuse any other. In v2:
   (`network`), 38 (`storage`), 47 (`devices*`), 56 (`launch`), 65 (`signed
   by`) and 76 (`capabilities`); `pid` is right-aligned in five places; a name longer than 20
   characters is cut;
-- a reach cell is `YES` or `no`; capabilities are the names of the kernel, joined by
+- a reach cell is `YES` or `no`; capabilities are the kernel names, joined by
   `, `, in bit order, and a bit this build has no name for prints as `unknown
   bit N`, never dropped (so do `receipt` and `capsules`);
 - a row the gate withheld `Debug` from ends `; debug withheld (holds <names>)`;
@@ -100,7 +100,7 @@ A change to any of these is v3.
 | `audit: unexpected <word>; usage: ...` | any other word after `audit` |
 | `audit: the kernel did not hand over its registry` | `MkAttestEntries` refused |
 | `audit: the kernel did not hand over its process table` | `MkProcStat` answered nothing |
-| `audit: the registry of the kernel is not whole entries; refused` | the length of the registry is not a multiple of its 45-byte entry, so this build and the kernel disagree |
+| `audit: the kernel registry is not whole entries; refused` | the length of the registry is not a multiple of its 45-byte entry, so this build and the kernel disagree |
 | `audit: no running capsule has that name; ...` | `--agent` named no running process |
 
 ## What it does not show

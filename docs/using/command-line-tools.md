@@ -22,7 +22,7 @@ The tools are baked into the kernel image by the `nonos-tool-capsules` feature. 
 
 ### From the Terminal
 
-Type the tool name and its arguments, as in any shell. The Terminal looks the name up in its table of tools and asks the kernel to start the capsule `tool.<name>`.
+Type the name of the tool and its arguments, as in any shell. The Terminal looks the name up in its table of tools and asks the kernel to start the capsule `tool.<name>`.
 
 - `help` shows a `tools` row that names every installed tool.
 - `help jsonxf` prints `an installed tool; run it with --help for its own options`.
@@ -51,7 +51,7 @@ When the Terminal is already open, the command goes into the current tab if noth
 
 ### When a tool does not start
 
-The Terminal prints the tool name and one reason:
+The Terminal prints the name of the tool and one reason:
 
 | Message | What it means |
 |---|---|
@@ -83,7 +83,7 @@ Every tool runs with the same four [capabilities](../overview/glossary-boot-root
 |---|---|---|
 | `0x01` | `CoreExec` | Running at all. |
 | `0x08` | `IPC` | Reaching the file store. |
-| `0x10` | `Memory` | the heap of the program. |
+| `0x10` | `Memory` | The heap of the program. |
 | `0x40` | `FileSystem` | Opening files. The file store serves only a holder of this bit. |
 
 No tool holds `Network` (`0x04`). The kernel refuses a send to any of the eleven network services, `net.tcp`, `net.dns` and `net.sockets` among them, from a process without it, so a tool cannot talk to the network stack. It holds no device or graphics bit either.

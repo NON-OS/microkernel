@@ -19,7 +19,7 @@ Not tested in this release.
 
 All but `linux sqlite3` come from the tour the image carries at `/usr/share/nonos/tour/README` in the Linux tree, which lists a few more, such as `linux zstd -b1`.
 
-- A bare name is looked for along the PATH of the guest; a name with a slash is a path in the Linux tree. `linux` alone prints `usage: linux [--box strict|offline|learn|allow:<folder|net:host:port>,...] <program> [arguments]`. To run a program in a sealed box and get a report of what it tried, see [Run a program in a box](linux-box.md).
+- A bare name is looked for along the guest PATH; a name with a slash is a path in the Linux tree. `linux` alone prints `usage: linux [--box strict|offline|learn|allow:<folder|net:host:port>,...] <program> [arguments]`. To run a program in a sealed box and get a report of what it tried, see [Run a program in a box](linux-box.md).
 - The output of the program appears in the Terminal and the keyboard is its input. `Ctrl+C` sends it SIGINT, which a program may catch or ignore, as on Linux. Pressed three times within 2 seconds, it ends the program with SIGKILL, which no program can catch; after the second press the Terminal says `linux: press Ctrl+C once more within 2 seconds to end the program`. A program ended this way exits with status 137.
 - One Linux program runs at a time. A second one is refused with `linux: a Linux program is already running in a terminal; one runs at a time, so end it (Ctrl-C) first`.
 - A name nothing holds is answered with `command not found`, and the line says where it looked.
@@ -39,7 +39,7 @@ sequenceDiagram
     L-->>T: exit, private directories removed
 ```
 
-The Terminal asks the kernel to start `capsule_linux` in the terminal role. Before any page of a program from the store runs, the personality checks that it carries a proof that verifies. The store programs below are signed under the Linux userland publisher and enrolled like any capsule. The built-in BusyBox is part of the image of the personality, measured when the personality was admitted.
+The Terminal asks the kernel to start `capsule_linux` in the terminal role. Before any page of a program from the store runs, the personality checks that it carries a proof that verifies. The store programs below are signed under the Linux userland publisher and enrolled like any capsule. The built-in BusyBox is part of the image of the personality itself, measured when the personality was admitted.
 
 
 ## Programs with a window
@@ -109,7 +109,7 @@ See [Files](files.md) for the NONOS side.
 
 A program started with `linux` has no internet. The kernel starts the personality for the Terminal in the role `app.linux.term`, which asks for no optional [capability](../overview/glossary-boot-root-record.md#capability), so the network services refuse it. `wget`, or an HTTP request from `python3`, to an internet host fails.
 
-Inside the family of the program, sockets work: it may bind and listen on 127.0.0.0/8 and use Unix sockets. A bind or listen anywhere else is EACCES, a datagram leaving the family is ENETUNREACH, and a raw socket is EPERM.
+Inside the family of the program itself, sockets work: it may bind and listen on 127.0.0.0/8 and use Unix sockets. A bind or listen anywhere else is EACCES, a datagram leaving the family is ENETUNREACH, and a raw socket is EPERM.
 
 Once a program has opened a Qwen model, its family gets no internet socket in any role.
 
@@ -142,7 +142,7 @@ The source behind the facts above, at the commit in the footer.
   - Ctrl+C three times: `Presses` in `userland/capsule_linux/src/linux/console/intr_press.rs`, sent by `settle_tty_interrupt` in `userland/capsule_linux/src/linux/serve/family_tty.rs`.
   - Store programs signed under the Linux userland publisher: `LINUX_USERLAND_CAPSULE` in [`userland/linux_userland/Userland.mk:107-110`](../../userland/linux_userland/Userland.mk#L107-L110 "LINUX_USERLAND_CAPSULE").
 - What is installed
-  - The Linux programs of the store: `linux` in `tools/nix/store.json:100`.
+  - The store Linux programs: `linux` in `tools/nix/store.json:100`.
   - Sources pinned by `sha256`: [`tools/nix/sources.txt:1-5`](../../tools/nix/sources.txt#L1-L5 "sha256"); `mruby` by commit at [`tools/nix/sources.txt:32`](../../tools/nix/sources.txt#L32 "mruby").
   - Static, non-PIE x86-64 musl: `LDFLAGS` in `tools/nonos-linux-userland-build:67-72`.
   - The other names of `python3` and `tclsh`: `userland/linux_userland/nonos-links:1-3`.

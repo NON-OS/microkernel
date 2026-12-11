@@ -57,7 +57,7 @@ Help, then Keyboard Shortcuts, opens this list as a document. The `editor_proofs
 
 `Ctrl+S` writes the document to its own path. A new document, or `Ctrl+Shift+S`, asks for a path first. Saving over a different file that already exists asks once more: `a file with that name exists: Enter again replaces it`.
 
-Save writes the text alone. Headings are text, a leading `#`, so they are saved. Bold, italic, underline, strike, colour, font, size and alignment from the ribbon stay beside the text in the memory of the window, and the status line says so: `saved the text; formatting goes out with Export (.docx, .pdf, .md)`.
+Save writes the text alone. Headings are text, a leading `#`, so they are saved. Bold, italic, underline, strike, colour, font, size and alignment from the ribbon stay beside the text in the window memory, and the status line says so: `saved the text; formatting goes out with Export (.docx, .pdf, .md)`.
 
 `Ctrl+E` exports. Type a path that ends in `.md`, `.docx` or `.pdf`. Any other ending is refused with `export needs .md, .docx or .pdf`. Export writes out the formatting that Save leaves behind, and Markdown as far as Markdown can say it. A finished export says `exported`. Export does not ask before it replaces a file that is already at that path.
 
@@ -66,7 +66,7 @@ Save does not reach the disk. Editor writes into the file store, which holds eve
 ### Closing and deleting
 
 - On a tab with unsaved changes, the first `Ctrl+W` or close says `unsaved changes: close again to discard them, Ctrl+S to save`. A second close discards them.
-- The close button of the window does the same for the whole window: `unsaved changes: close the window again to discard them`.
+- The window close button does the same for the whole window: `unsaved changes: close the window again to discard them`.
 - `Delete` in the file tree right-click menu acts at once, without asking. On a folder it removes everything inside. There is no trash.
 
 ### Editor limits
@@ -90,7 +90,7 @@ Save does not reach the disk. Editor writes into the file store, which holds eve
 | `save failed: the file could not be made there; check the folder exists` | The store would not open the file at that path: a missing folder, a folder of that name, a read-only place such as `/capsules`, or no free file slot. |
 | `save failed: the file store is full; delete files to make room` | The store ran out of room while writing, at one of the limits listed on [Files](files.md). |
 
-The table lists what a save can reach. Every failure to open the file at a path comes back from the client of the store as one reason, so a folder of that name says `could not be made there`, not the editor `a folder has that name`. An export that fails says the same things, starting `export failed:`.
+The table lists what a save can reach. Every failure to open the file at a path comes back from the store client as one reason, so a folder of that name says `could not be made there`, not the `a folder has that name` the editor gives. An export that fails says the same things, starting `export failed:`.
 
 ## Calculator
 
@@ -169,13 +169,13 @@ flowchart TD
     kill --> deny["denied by the kernel"]
 ```
 
-The window asks the kernel to end the process with SIGTERM. The kernel accepts SIGINT, SIGTERM and SIGKILL and tears the process down at once for each, with no handler run, so there is no gentler way and no separate force quit. Without ProcessControl or Admin, the kernel lets a process end only its own children and the Linux guests it supervises. The status strip then shows the answer of the kernel:
+The window asks the kernel to end the process with SIGTERM. The kernel accepts SIGINT, SIGTERM and SIGKILL and tears the process down at once for each, with no handler run, so there is no gentler way and no separate force quit. Without ProcessControl or Admin, the kernel lets a process end only its own children and the Linux guests it supervises. The status strip then shows the kernel answer:
 
 - `ended`: the process is gone, or had already gone.
 - `denied by the kernel: no authority over that process`.
 - `the kernel refused the request as invalid`, or `the kernel refused to end it`.
 
-Processes refuses, before it asks the kernel, to end the processes the desktop and the services of the kernel stand on: `init`, `login`, `keyring`, `entropy_pool`, `crypto_pool`, `policy`, `input_router`, `vfs_pool`, `net.core`, `compositor`, `wm` and `desktop_shell`. It refuses to end its own window too. For these the inspector shows `Protected: cannot be ended here` where the button would be, and `k` says `protected: a core system process or this window cannot be ended here`. No app is on the list, and neither are other Processes windows.
+Processes refuses, before it asks the kernel, to end the processes the desktop and the kernel services stand on: `init`, `login`, `keyring`, `entropy_pool`, `crypto_pool`, `policy`, `input_router`, `vfs_pool`, `net.core`, `compositor`, `wm` and `desktop_shell`. It refuses to end its own window too. For these the inspector shows `Protected: cannot be ended here` where the button would be, and `k` says `protected: a core system process or this window cannot be ended here`. No app is on the list, and neither are other Processes windows.
 
 ### What the status strip says
 
@@ -196,7 +196,7 @@ Image Viewer and Clock are in no image that a build profile makes: no profile tu
 The desktop still names Image Viewer, so you can meet it:
 
 - The Launchpad has an `Image Viewer` tile, and a click on a picture on the desk (`.png`, `.jpg`, `.jpeg`, `.bmp`, `.gif`) asks for it. The kernel has no window it can open for `app.image_viewer` and answers ENOENT, so the notice reads `Image Viewer is not running; it has one window`. If setup turned the Media apps off, it reads `Image Viewer turned off at setup` instead.
-- Files hands a picture to the desktop for Image Viewer, and when that fails it opens the picture in its own preview pane and says `that app could not be started; showing a preview`. The pane shows a picture bytes as a hexdump, as it does for any file with a zero byte, or more than 30% unprintable bytes, in its first 1024 bytes.
+- Files hands a picture to the desktop for Image Viewer, and when that fails it opens the picture in its own preview pane and says `that app could not be started; showing a preview`. The pane shows the bytes of a picture as a hexdump, as it does for any file with a zero byte, or more than 30% unprintable bytes, in its first 1024 bytes.
 
 Clock has no tile anywhere, so nothing leads to it. The date and time on the menu bar are drawn by the desktop shell itself.
 

@@ -27,9 +27,9 @@ Type in the address bar and press `Enter`. What you typed decides what happens:
 
 Searches go to `https://html.duckduckgo.com/html/?q=%s`, the version of DuckDuckGo that works without scripts. The Settings panel shows it as `Search: html.duckduckgo.com`, and nothing changes it. Another scheme typed in the bar, such as `ftp:` or `file:`, is searched for, not opened.
 
-A `.onion` name opens over plain http because the onion circuit already encrypts the stream end to end and proves the key of the service, and few certificate authorities sign `.onion` names.
+A `.onion` name opens over plain http because the onion circuit already encrypts the stream end to end and proves the service key, and few certificate authorities sign `.onion` names.
 
-While a page loads, Reload turns into a Stop cross, and the page on screen, or the home page, stays until the new page arrives to replace it. The stage a load has reached and its host, `Connecting to`, `Securing`, `Requesting`, `Downloading` or `Rendering`, go to the status line of the window, which the page area shows only while it has no page to draw. Short messages, such as the notice when you change network, also show for six seconds in a bubble at the foot of the page, when a page is on screen.
+While a page loads, Reload turns into a Stop cross, and the page on screen, or the home page, stays until the new page arrives to replace it. The stage a load has reached and its host, `Connecting to`, `Securing`, `Requesting`, `Downloading` or `Rendering`, go to the window status line, which the page area shows only while it has no page to draw. Short messages, such as the notice when you change network, also show for six seconds in a bubble at the foot of the page, when a page is on screen.
 
 ## Keys
 
@@ -57,7 +57,7 @@ While the page has the keyboard, its scripts hear each key first, and a script t
 
 ## The about: pages
 
-- `about:loads` lists how the page loads of this window ended, newest last: the stage each stopped in and why, how long it took, how much arrived, and the network it went over. It keeps the last 60. Open it when a page will not load.
+- `about:loads` lists how this window page loads ended, newest last: the stage each stopped in and why, how long it took, how much arrived, and the network it went over. It keeps the last 60. Open it when a page will not load.
 - The same lines go to the [serial console](../overview/glossary-rollback-index.md#serial-console) as `[BROWSER]` lines, but only in an image built with `capsule-serial-debug`, which gives the Browser its optional Debug [capability](../overview/glossary-boot-root-record.md#capability). The `hardened` and `airgapped` build profiles leave it out.
 - `about:engine` is a demo page for the layout and script engines, and every other `about:` name shows it too.
 - Both are served from memory and never touch the network.
@@ -87,7 +87,7 @@ A Browser process reads the system `Default network` once, when it starts, from 
 1. Open the menu at the right end of the toolbar. The Settings panel lists the three networks with the chosen one marked, then the proxy row and the search engine.
 2. Click a network. The panel closes and a notice says, for example, `Tor from the next request.`
 
-A page already loading keeps the network it started on, with one exception: once you leave Direct, nothing more of it leaves directly (see No fallback below). While the panel is open, keys do nothing, and a click outside it closes it. The choice lasts as long as the process of the window, is written nowhere, and leaves the system default as it was.
+A page already loading keeps the network it started on, with one exception: once you leave Direct, nothing more of it leaves directly (see No fallback below). While the panel is open, keys do nothing, and a click outside it closes it. The choice lasts as long as the window process, is written nowhere, and leaves the system default as it was.
 
 ### How each connection leaves
 
@@ -101,7 +101,7 @@ Every connection takes its way from its own host when it opens:
 
 ### No fallback
 
-When the service of the chosen network is not running, the page fails and nothing is sent: `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` Nothing is tried over another network. Nothing leaves directly unless the network of the page is Direct and Direct is still your choice.
+When the chosen network service is not running, the page fails and nothing is sent: `The Nym mixnet is chosen, but its service net.socks5 is not running, so nothing was sent.` Nothing is tried over another network. Nothing leaves directly unless the network of the page is Direct and Direct is still your choice.
 
 The Browser offers one switch of its own. When Nym exits stop answering, or the mixnet does not connect within its wait, the error page carries a link, `Switch to Tor and load this page again`, which points at `about:tor`. The switch lasts until you choose another network in the panel. A page cannot make it for you: the link works only on that error page.
 
@@ -132,7 +132,7 @@ A mixnet holds every packet at every hop on purpose, so its waits are the longes
 ## Secure connections
 
 - HTTPS is TLS 1.3 only, through the shared `nonos_tls` client, with ChaCha20-Poly1305 or AES-128-GCM and an X25519 or P-256 key exchange. A site that speaks only TLS 1.2 fails with `This site only speaks TLS 1.2, which this browser does not support yet.`
-- The Browser accepts a server certificates only when the first names the host among the DNS names of its subjectAltName (a `*.` name covers one label), every certificate is inside its validity window by the clock of this machine, each is signed by the next, each issuer is a CA, there are at most ten, and the top one is a trusted root or was signed by one.
+- The Browser accepts a server certificates only when the first names the host among the DNS names of its subjectAltName (a `*.` name covers one label), every certificate is inside its validity window by this machine clock, each is signed by the next, each issuer is a CA, there are at most ten, and the top one is a trusted root or was signed by one.
 - The roots are fixed at build: 145 root certificates, the root of Mozilla set as last updated by Mozilla on 11 February 2026, compiled into `nonos_tls`. Nothing adds a root, removes one, or lets you go past a refused certificate.
 - There is no revocation check, no OCSP and no CRL. A revoked certificate still inside its validity window is accepted.
 - A wrong clock makes good certificates look expired or not yet valid. The message then shows the time the check used, as `it reads 2026-10-06 12:00 UTC` or `the clock could not be read`.

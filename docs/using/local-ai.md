@@ -17,7 +17,7 @@ Not tested in this release.
 - `qwen window [tier]` opens the chat in its own desktop window, and the Terminal prompt comes back at once.
 - To ask a question that starts with `window`, `get` or `tiers`, name a tier first.
 
-These rules are the help of the Terminal for `qwen`; `help qwen` prints them.
+These rules are the help of the Terminal itself for `qwen`; `help qwen` prints them.
 
 `Qwen` in the dock or the Launchpad opens the same window on the default tier, and a toast says when the tier is a default rather than your choice.
 
@@ -25,18 +25,18 @@ The default tier, when you name none, is chosen in this order:
 
 1. the tier chosen at setup, or in Settings under `General`, in the `Qwen model` row;
 2. else `qwen3-0.6b`, the tier release sticks carry, when it fits this machine;
-3. else the largest tier that fits the memory of this machine;
+3. else the largest tier that fits this machine memory;
 4. else the smallest tier, which then says it does not fit.
 
 When the tier is a default rather than your choice, the Terminal says so in a line as the chat starts.
 
 ## How it runs, and why it is offline
 
-`qwen` asks the kernel to run the tier through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) as a child of the Terminal. The program is `qwenchat`, built from llama.cpp at a pinned commit for three instruction sets: x86-64-v3, x86-64-v2 and plain x86-64, which the software CPU of QEMU needs. The personality chooses among them.
+`qwen` asks the kernel to run the tier through the [Linux personality](../overview/glossary-linux-personality.md#linux-personality) as a child of the Terminal. The program is `qwenchat`, built from llama.cpp at a pinned commit for three instruction sets: x86-64-v3, x86-64-v2 and plain x86-64, which the QEMU software CPU needs. The personality chooses among them.
 
 A chat makes no network connection:
 
-- A Terminal chat runs in one of two slots, `app.linux.term.1` and `app.linux.term.2`, which ask for no capability beyond the personality, and the set of the personality has no Network [capability](../overview/glossary-boot-root-record.md#capability). Two Terminal chats can run at once; a third is refused with EBUSY.
+- A Terminal chat runs in one of two slots, `app.linux.term.1` and `app.linux.term.2`, which ask for no capability beyond those of the personality, and the set of the personality itself has no Network [capability](../overview/glossary-boot-root-record.md#capability). Two Terminal chats can run at once; a third is refused with EBUSY.
 - A window chat runs in the role `app.linux.run`, which also asks for nothing more. One window runs at a time; a second is refused with EBUSY. The window stays open when the Terminal that asked for it closes.
 - Once a program family opens a model, the personality also refuses it every internet socket, and refuses to open a model while an internet socket is open.
 - From the moment a model is opened, the console output of the family goes only to the Terminal or window that started it, never to the serial log.
@@ -93,7 +93,7 @@ qwen vl-2b What colour is this picture? Answer in one word. < red.png
 - The image is read from your files, handed to the model on its stdin, and kept nowhere: it goes when the chat ends. The model, like every tier, has no network.
 - Only `vl-2b` reads images. A `<` in the question of any other tier is part of the question.
 
-Booted under QEMU without KVM ([evidence](evidence/vision-vl2b/README.md)): a not-an-image refused, a missing file refused, and `red` for a red 64x64 PNG. That boot loaded the model in 81 minutes and took 237 seconds to the first word, on the software CPU of QEMU: no speed is claimed for real hardware. Not tested on real hardware.
+Booted under QEMU without KVM ([evidence](evidence/vision-vl2b/README.md)): a not-an-image refused, a missing file refused, and `red` for a red 64x64 PNG. That boot loaded the model in 81 minutes and took 237 seconds to the first word, on the QEMU software CPU: no speed is claimed for real hardware. Not tested on real hardware.
 
 ## Install a model
 
@@ -115,7 +115,7 @@ What a download needs:
 
 - A system built with the signed model catalogue. It is built from the same pins and signed with the marketplace operator key. Without it, `qwen get` ends with exit status 3 and says the system `was built without a signed model catalogue (no marketplace operator key), so it has nothing to fetch from; put a tier on its disk with tools/nonos-qwen-tier.py instead`.
 - A [data volume](../overview/glossary-claim-epoch.md#data-volume): NONOS installed on a disk, or a live boot, whose volume is held in memory. A machine with no disk that carries NONOS at all has nowhere to keep a model.
-- A network. Downloads go over Tor whatever the default network is, and wait up to three minutes for Tor to build its first circuit. `qwen get --direct` takes one download directly instead, faster, and the mirror then sees the address of this machine. See [Privacy networks](privacy-network.md).
+- A network. Downloads go over Tor whatever the default network is, and wait up to three minutes for Tor to build its first circuit. `qwen get --direct` takes one download directly instead, faster, and the mirror then sees this machine address. See [Privacy networks](privacy-network.md).
 - A boot that runs a network. Air-Gapped, Safe Mode and Recovery boots run none.
 
 The files come from the NONOS model repository when the build named one, else from the Hugging Face repository of each file: those of the Qwen team, or ggml-org for Qwen3.5 and Qwen3.6.

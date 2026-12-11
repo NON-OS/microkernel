@@ -71,14 +71,14 @@ Each release must then pass six gates:
 
 | Gate | Passes when |
 |---|---|
-| `index signature` | the signature of the operator over the catalogue verifies. |
+| `index signature` | The signature of the operator over the catalogue verifies. |
 | `package present` | The release names a package URL, a package hash and a manifest hash. |
-| `publisher signature` | the publisher signature verifies of the release. |
+| `publisher signature` | The release publisher signature verifies. |
 | `operator validation` | The operator marked the release validated. |
 | `architecture` | The release runs on `x86_64-nonos` or `x86_64-linux`, and needs kernel ABI 1 at most. |
 | `attestation` | The release carries a proof trailer hash, or it is a `linux.` listing for `x86_64-linux`, whose proof this machine makes after it has checked the bytes. |
 
-Passing the gates in the window decides nothing on its own. The Marketplace window only queues a request with the kernel install queue. The kernel asks `market.index` for its verdict again, refuses the install when setup turned `Linux and Qwen` off, and hands the package hash of the release to the installer, `app.linux.install`. Then:
+Passing the gates in the window decides nothing on its own. The Marketplace window only queues a request with the kernel install queue. The kernel asks `market.index` for its verdict again, refuses the install when setup turned `Linux and Qwen` off, and hands the release package hash to the installer, `app.linux.install`. Then:
 
 - A Qwen tier: the chat program must be the one in the store, by the BLAKE3 the catalogue pins, and each model file must have its pinned SHA-256. The model fetcher, `tool.model-fetch`, streams the files to the kernel, which links a file on the data volume only when its SHA-256 is the pin.
 - A Linux package: the package chosen is held to the BLAKE3 the catalogue pins, and what it depends on to the signed index of the distribution.
@@ -90,7 +90,7 @@ The proof of a Linux package is made on this machine after its bytes check out. 
 - Browsing the catalogue does not. It is on the machine.
 - Installing a Qwen tier does, unless it is `qwen3-0.6b` on a release stick that carries it. The download goes over Tor, through its client `net.anon`, whatever the default network is, and waits up to three minutes for Tor to build its first circuit. The card says the path before you install.
 - Installing a Linux package does too, also over Tor, and the exit resolves the name of the mirror. A mirror named by a private address on your own network is dialled directly.
-- `d` downloads a tier directly instead, for that install only. The card offers it when a download through an anonymity network would be large, and after one stopped because the network or its exits did not answer. A direct download is faster, and the mirror sees the address of this machine.
+- `d` downloads a tier directly instead, for that install only. The card offers it when a download through an anonymity network would be large, and after one stopped because the network or its exits did not answer. A direct download is faster, and the mirror sees this machine address.
 
 See [Privacy networks](privacy-network.md).
 

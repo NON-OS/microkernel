@@ -1,6 +1,6 @@
 # Join errors
 
-The `Last join` row shows the answer of the driver:
+The `Last join` row shows the driver answer:
 
 | Line | Code | What it means |
 |---|---:|---|
@@ -25,7 +25,7 @@ The panel also says why it did not act:
 - `Wi-Fi is off; W turns it on`
 - `No Wi-Fi driver is running`
 - `C joins a network from the scan list; Enter scans`
-- `Still waiting for the last answer of the driver; try again when it comes`
+- `Still waiting for the driver last answer; try again when it comes`
 
 When a network cannot be remembered, the reason is one of: `This boot keeps nothing across reboots`, `No TPM to seal the passphrase with`, `Sealed before a kernel, firmware or Secure Boot change`, `The TPM did not give the sealing key`, `Sealed elsewhere or altered on disk`, `The saved-networks record is damaged` or `No NONOS store on this boot disk`.
 

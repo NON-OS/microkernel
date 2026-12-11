@@ -16,12 +16,12 @@ flowchart LR
 
 - Music and the desktop shell send sound to the audio service, `audio.server`. It mixes up to four streams at once, at most two from any one program, into 16-bit stereo, and applies the master volume.
 - The audio service is the only program the kernel lets send to the sound driver, `driver.hda0`. Apps never reach the hardware.
-- The driver plays one output stream at 48 kHz, 16-bit, stereo, on an HD Audio controller: PCI class 0x04 subclass 0x03 from any vendor, or the subclass 0x01 of Intel.
+- The driver plays one output stream at 48 kHz, 16-bit, stereo, on an HD Audio controller: PCI class 0x04 subclass 0x03 from any vendor, or the Intel subclass 0x01.
 - Nothing records sound. The driver opens no input stream, so no microphone is read.
 
 ## The volume
 
-There is one master volume, from 0 to 100. Every sound passes through it, the tones of the desktop included.
+There is one master volume, from 0 to 100. Every sound passes through it, the desktop tones included.
 
 - The volume keys step it by 5, and Mute switches it off and on. They work whatever window has focus. A step up or down also unmutes.
 - Each press shows a notice: `Volume 45%`, `Muted`, or `No sound output` with the reason in a few words.
@@ -29,7 +29,7 @@ There is one master volume, from 0 to 100. Every sound passes through it, the to
 - The level is applied as the square of the setting, so each step down sounds about as much quieter as the last: 50 is 12 dB below full, and 0 is silence.
 - The audio service starts at full volume, and the level is not kept across a reboot.
 
-The `Volume` row in [Settings](settings.md) is something else: how loud the tones of the desktop are, before the master volume. `System sound` switches those tones off, and `Alert sounds` adds a tone for warnings and errors.
+The `Volume` row in [Settings](settings.md) is something else: how loud the tones of the desktop itself are, before the master volume. `System sound` switches those tones off, and `Alert sounds` adds a tone for warnings and errors.
 
 The volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 
@@ -55,7 +55,7 @@ When a machine cannot play, the driver says why rather than staying silent. Sett
 | `Needs AMD ACP driver` | the audio of this computer runs through the audio coprocessor of AMD (ACP), which NONOS does not support. |
 | `Driver not answering` | The sound driver is not answering. |
 
-Some machines wire their speakers to an audio DSP rather than to an HD Audio codec. Running that DSP needs firmware NONOS does not load: Intel Sound Open Firmware, or the older Smart Sound Technology engines of Intel (PCI 8086:9c36, 8086:9cb6, 8086:0f28, 8086:22a8 and 8086:119a), which the driver never runs as HD Audio controllers. The reasons are on [Audio drivers](../drivers/audio.md).
+Some machines wire their speakers to an audio DSP rather than to an HD Audio codec. Running that DSP needs firmware NONOS does not load: The Intel Sound Open Firmware, or the Intel older Smart Sound Technology engines (PCI 8086:9c36, 8086:9cb6, 8086:0f28, 8086:22a8 and 8086:119a), which the driver never runs as HD Audio controllers. The reasons are on [Audio drivers](../drivers/audio.md).
 
 Intel HD Audio: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

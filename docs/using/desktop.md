@@ -21,7 +21,7 @@ The bar runs across the top of the screen and stays there, even over a full-scre
 | `Go` | `Terminal`, `Browser`, `Settings` |
 | `Help` | `About this system`, `Processes` |
 
-- A menu row that opens an app brings the window of that app forward if it has one, and opens a window only when it has none.
+- A menu row that opens an app brings that app window forward if it has one, and opens a window only when it has none.
 - The status area at the right end holds, in order, the battery label, a network mark that dims while there is no DHCP lease, the magnifier, and the date and time.
 - Apps may put short text labels in the tray, just left of the status area. Labels that do not fit are counted as `+N`.
 - The magnifier opens the Launchpad with its search field, and closes it when it is open.
@@ -33,7 +33,7 @@ The battery label never shows a charge. It reads `No battery` when the firmware 
 
 The dock sits at the bottom of the screen. It holds fifteen app tiles and, last, the Launchpad button.
 
-- A click on a tile raises the window of the app, restoring it if it was minimised. If the app has no window, a new one opens and a notice says `opening a new window`.
+- A click on a tile raises the app window, restoring it if it was minimised. If the app has no window, a new one opens and a notice says `opening a new window`.
 - If nothing opens, a notice names the app and the reason, for example `did not open: no window in 30 s`, or `turned off at setup` for an app turned off during first-boot setup.
 - While a full-screen window is up, the dock is hidden. Touch the bottom edge of the screen with the pointer to bring it back over the window. It hides again when the pointer leaves it. A click on the brand shows it for 1.8 seconds.
 
@@ -122,7 +122,7 @@ These keys go to the desktop shell whatever window has focus:
 
 One more chord never reaches a window: `Ctrl+Alt+Space` cycles the keyboard layout inside the keyboard driver. See [Keyboard layouts](keyboard-layouts.md).
 
-The power key asks before it powers anything off, whether it comes from a keyboard or from the ACPI power button of the machine, which the kernel turns into the same key; so does Power Off in the menu of the desktop. Confirmed, the power service runs the shutdown that wipes memory first.
+The power key asks before it powers anything off, whether it comes from a keyboard or from the machine ACPI power button, which the kernel turns into the same key; so does Power Off in the desktop menu. Confirmed, the power service runs the shutdown that wipes memory first.
 
 The power button and the volume keys: Works on an x86_64 laptop (Intel Gemini Lake, 8 GB), hardware report of 6 October 2026; the image commit was not recorded.
 

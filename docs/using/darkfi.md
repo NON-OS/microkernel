@@ -39,7 +39,7 @@ Opening it runs `nonos-darkfi-localnet` (tools/nix/sources/darkfi-localnet.c):
 3. **The prompt.** Once the RPC of the darkfid answers, it runs `drk localnet>`. `scan` reads the mined blocks into the wallet, and `wallet --balance` shows the DRK mined so far.
 4. **The end.** `:quit` stops darkfid and minerd.
 
-**Its box.** A terminal (TTY), its home (FILES_HOME), listeners on its own loopback (NET_LISTEN_LO), and JIT, as wasmer compiles each contract and RandomX the proof of work. It has no network at all: the chain, and its coins, are this box alone.
+**Its box.** A terminal (TTY), its home (FILES_HOME), listeners on its own loopback (NET_LISTEN_LO), and JIT, as wasmer compiles each contract and RandomX the proof of work. It has no network at all: the chain, and its coins, belong to this box alone.
 
 **How long a home lasts.** The chain starts at about 5.7 MB and grows about 20 KB a block. A 16 MiB home holds some hundreds of blocks, a few hours. Live, the default, it is gone at power off.
 
@@ -61,7 +61,7 @@ Opening it runs `nonos-darkirc` (tools/nix/sources/darkirc-launch.c):
 | `:l #dev` | leave a channel |
 | Ctrl-D | quit. darkirc stops with sic. |
 
-**Its home stays small.** darkirc as DarkFi ships it builds two RLN proving keys on its first start and keeps them, about 275 MB, far past the 16 MiB home of an app. They would only sign messages for an RLN identity, which is not set by default, and darkirc sends without one, so the NØNOS build makes neither (darkfi.patch). The home holds about 1.2 MB after a first run.
+**Its home stays small.** darkirc as DarkFi ships it builds two RLN proving keys on its first start and keeps them, about 275 MB, far past an app 16 MiB home. They would only sign messages for an RLN identity, which is not set by default, and darkirc sends without one, so the NØNOS build makes neither (darkfi.patch). The home holds about 1.2 MB after a first run.
 
 *host-tested*: the launcher, darkirc and sic run together in a chroot, sic gets the welcome and the channels' topics, a line sent to `#dev` comes back, darkirc stops with sic, and the home is 1.2 MB. *design*: on a device.
 
@@ -93,7 +93,7 @@ or choose them in the Linux tab of the Marketplace. *host-tested* (the listing a
 ## A live session or a kept home
 
 - **Live, the default.** A home lasts until the machine powers off. Then the chat history and the keys are gone, for good.
-- **Kept.** On a machine installed to disk, with keeping chosen at setup, a home is kept across reboots, sealed under the key of this machine (kept homes). *design*: kept homes are not in yet.
+- **Kept.** On a machine installed to disk, with keeping chosen at setup, a home is kept across reboots, sealed under this machine key (kept homes). *design*: kept homes are not in yet.
 - **The size limit.** A kept home holds 16 MiB and 128 names in 0.9.3. A long chat history can pass that.
 
 ## How it reaches the network

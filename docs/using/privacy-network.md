@@ -4,7 +4,7 @@ Choose the connections of which network NONOS leave through, and know what each 
 
 ## The three choices
 
-| Choice | How a connection leaves | Who sees the address of this machine | Cost |
+| Choice | How a connection leaves | Who sees this machine address | Cost |
 |---|---|---|---|
 | `Nym mixnet` (the default) | `net.socks5`, then `net.nym`: packets mixed and delayed through a gateway and three mix layers to an exit | The Nym entry gateway, and your local network, which sees that you use Nym | Slow: every packet is delayed on purpose. |
 | `Tor` | `net.anon`: an onion circuit through three Tor relays, guard, middle and exit | The guard relay, and your local network, which sees that you use Tor | Much faster than the mixnet. |
@@ -67,7 +67,7 @@ In more detail:
 - Under Nym, `ping example.com` prints `ping: the chosen network is the Nym mixnet, which is anonymous; ICMP cannot cross it and would leave directly, so nothing was sent`.
 - The wallet turns a Direct default into Nym, or Tor. The RPC node then sees which address is asked about, never which machine asks. See [Wallet](wallet.md).
 - The streams of the shield take the default as it is and refuse Direct.
-- Installs go over Tor. The reason the code gives is that Nym exits rotate and end a long stream part way. A download waits up to three minutes for Tor to build its first circuit. `qwen get --direct` in the Terminal, or `d` in the Marketplace, downloads one Qwen tier directly instead, and the mirror then sees the address of this machine. See [Local AI](local-ai.md).
+- Installs go over Tor. The reason the code gives is that Nym exits rotate and end a long stream part way. A download waits up to three minutes for Tor to build its first circuit. `qwen get --direct` in the Terminal, or `d` in the Marketplace, downloads one Qwen tier directly instead, and the mirror then sees this machine address. See [Local AI](local-ai.md).
 - A Linux package mirror named by an address in 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 or 169.254.0.0/16 is on your own network and is dialled directly. The shipped catalogue lists no Linux packages, so this applies only to a build that names such a mirror.
 - The Settings note under `Default network` says it is what "Qwen downloads take", and a comment in the source says installs cross the mixnet. Both are older than the rules above: downloads go over Tor.
 - A Linux program started from the Terminal runs in a role the kernel spawns without the Network [capability](../overview/glossary-boot-root-record.md#capability). It can still use loopback and Unix sockets inside its own family. See [Linux programs](linux-programs.md).
@@ -77,8 +77,8 @@ In more detail:
 - Direct: names are looked up in the clear by `net.dns`, which on the desktop is `net.core`, at the DNS servers the DHCP lease named. There is no other resolver, and no DNS over TLS or HTTPS.
 - Nym: the host name travels unresolved inside the SOCKS5 CONNECT; the exit resolves it.
 - Tor: the host name travels inside the BEGIN cell of the stream to the exit, which resolves it. `net.anon` does no lookup of its own.
-- `.onion` addresses never leave the Tor network: the address is the key of the service, and no lookup is made for it.
-- The first contact of the Nym client, the directory at `validator.nymtech.net`, is reached at an address pinned in the image and never looked up.
+- `.onion` addresses never leave the Tor network: the address is the service key, and no lookup is made for it.
+- The Nym client first contact, the directory at `validator.nymtech.net`, is reached at an address pinned in the image and never looked up.
 - A capsule built on Rust `std` looks names up through `net.dns` and opens plain sockets whatever the default, so none of the above holds for it. No program in the image opens its connections through `std`; see [Rust std for capsules](../userland/libc.md#rust-std-for-capsules).
 
 ## What each network protects, and what it does not
@@ -86,7 +86,7 @@ In more detail:
 Nym mixnet:
 
 - The destination sees a Nym exit, not this machine.
-- The client makes a new identity every boot and keeps none, so a gateway cannot link two boots by the identity of the client. It still sees the address of this machine.
+- The client makes a new identity every boot and keeps none, so a gateway cannot link two boots by the client identity. It still sees this machine address.
 - The directory fetch goes to `validator.nymtech.net` over TLS, before any mixnet exists. Your local network and that server see that this machine uses Nym.
 - Cover traffic is sent only when a program asks for it, through a socket option on a `net.sockets` mixnet socket. The client sends none on its own timer, and `net.socks5`, which carries the browser and `nonos_route_link` Nym streams, never asks. So cover traffic does not hide the volume and timing of your traffic.
 - The exit learns the host name you connect to. It sees the content too unless the program uses TLS.
