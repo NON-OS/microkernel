@@ -47,6 +47,15 @@ design they change is in [design.md](design.md).
   every pair faster); llama.cpp in the same loop at 22.31 (no-AMX
   build), 17.77 (AMX build) and 21.95 (AVX2 build).
 
+- **The tile store columns without a closure.** `x86_out`
+  activation-order store built each column with `rows.map(|r| r[j])`; the
+  closure did not inherit the target features of the function and ran out of
+  line, so the store took 10.5% of pp2048. A plain loop moves the same
+  values: 3.0%. pp2048 on the VNNI class, six pairs, 120.1 to 129.3
+  tok/s (+7.6%, six faster), llama.cpp no-AMX build at 127.7 on
+  average in the same loop; pp512, three pairs, 138.8 to 154.7 (+11%),
+  llama at 134.6.
+
 ## Set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an

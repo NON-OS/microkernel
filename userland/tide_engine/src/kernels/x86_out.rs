@@ -63,7 +63,12 @@ impl Out<'_, '_> {
                     unsafe { _mm512_storeu_ps(r.as_mut_ptr(), *v) };
                 }
                 for j in 0..count {
-                    let col = rows.map(|r| r[j]);
+                    // A plain loop: a closure here would not inherit the
+                    // target features and is not inlined.
+                    let mut col = [0f32; T];
+                    for (c, r) in col.iter_mut().zip(&rows) {
+                        *c = r[j];
+                    }
                     // SAFETY: `Acts` is built only by `rows_by_act`, whose
                     // caller promises these weight rows are those of this call.
                     unsafe { out.put(T * g + j, *first + T * tile, &col) };
