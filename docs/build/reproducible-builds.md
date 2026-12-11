@@ -117,6 +117,15 @@ when the two differ, names each region that does (the GPT, a partition by
 name, or the space outside them); `--compare A B` does the same for two
 images already built.
 
+Every key the copy signs with must be the same file in both builds. make
+makes `nonos-bootloader/keys/kernel_mldsa65.seed` whenever it is missing
+(`mk/10-qemu.mk:180`), so a clean that removes it, `git clean -x` for one,
+signs the kernel with a new key, the loader embeds the new public key, and
+the root changes of the loader with it. Keep that seed with `.keys`, or name one
+with `KERNEL_MLDSA65_KEY`. `tools/nonos-image-twice` hashes every file under
+the copy `.keys` and `nonos-bootloader/keys` after each build and names
+any that differs.
+
 ## See also
 
 - [The seal](seal.md)

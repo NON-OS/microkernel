@@ -93,6 +93,13 @@ def compare(a, b):
     return 1
 
 
+def key_hashes():
+    """sha256 of each key file in the copy; a key made again changes its roots."""
+    t = ROOT / "target/dev/tree"
+    keys = [*t.glob(".keys/**/*"), *t.glob("nonos-bootloader/keys/**/*")]
+    return {str(p.relative_to(t)): sha(p) for p in keys if p.is_file()}
+
+
 def build(profile):
     """One development image; its path, copied out of the copy's tree."""
     subprocess.run(["make", "dev-image", f"PROFILE={profile}"], cwd=ROOT, check=True)
@@ -106,10 +113,11 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.compare:
         return compare(*a.compare)
-    keep = ROOT / "target/image-twice"
-    keep.mkdir(parents=True, exist_ok=True)
-    for n in ("first", "second"):
-        shutil.copyfile(build(a.profile), keep / f"{n}.img")
+    (keep := ROOT / "target/image-twice").mkdir(parents=True, exist_ok=True)
+    held = [shutil.copyfile(build(a.profile), keep / f"{n}.img") and key_hashes()
+            for n in ("first", "second")]
+    for k in sorted(k for k in set(held[0]) | set(held[1]) if held[0].get(k) != held[1].get(k)):
+        print(f"image-twice: key {k} differs between the builds")
     return compare(keep / "first.img", keep / "second.img")
 
 
