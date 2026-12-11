@@ -21,7 +21,7 @@ pub const DEFAULT_SECONDS: u64 = 3600;
 
 pub fn seconds() -> u64 {
     let mut buf = [0u8; 128];
-    let n = nonos_libc::mk_args(buf.as_mut_ptr(), buf.len());
+    let n = nonos_libc::slice::bytes::args_into(&mut buf[..]);
     if n <= 0 {
         return DEFAULT_SECONDS;
     }

@@ -20,7 +20,7 @@ use crate::clock::now_ms;
 use crate::ipc_pair::OWN_INBOX;
 use crate::stall;
 use crate::stats::{self, Kind};
-use nonos_libc::mk_ipc_recv;
+use nonos_libc::ipc_recv;
 
 /// What `mk_ipc_recv` answers when its wait ran out.
 const TIMED_OUT: i64 = -110;
@@ -30,7 +30,7 @@ const TIMED_OUT: i64 = -110;
 pub fn await_reply(seq: u64, buf: &mut [u8; 8]) {
     let sent_at = now_ms();
     while !stats::stopping() {
-        let got = mk_ipc_recv(OWN_INBOX, buf.as_mut_ptr(), buf.len(), stall::WAIT_TIMEOUT_MS);
+        let got = ipc_recv(OWN_INBOX, &mut buf[..], stall::WAIT_TIMEOUT_MS);
         let waited = now_ms().saturating_sub(sent_at);
         if got == 8 && u64::from_le_bytes(*buf) == seq {
             stats::round(Kind::Ipc, waited);

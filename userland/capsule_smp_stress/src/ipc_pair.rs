@@ -20,7 +20,7 @@
 
 use crate::stats::{self, Kind};
 use crate::{ipc_reply, stall, workers};
-use nonos_libc::{mk_idle_ms, mk_ipc_recv, mk_ipc_send_to_pid};
+use nonos_libc::{mk_idle_ms, ipc_recv, ipc_send_to_pid};
 
 pub const PAIRS: usize = 2;
 /// The `proc.<pid>` inbox of the caller, for `mk_ipc_recv`.
@@ -33,14 +33,14 @@ pub fn run(arg: usize) {
     let mut seq: u64 = 0;
     while !stats::stopping() {
         if arg % 2 == 1 {
-            let got = mk_ipc_recv(OWN_INBOX, buf.as_mut_ptr(), buf.len(), stall::WAIT_TIMEOUT_MS);
-            if got > 0 && mk_ipc_send_to_pid(partner, buf.as_ptr(), got as usize) < 0 {
+            let got = ipc_recv(OWN_INBOX, &mut buf[..], stall::WAIT_TIMEOUT_MS);
+            if got > 0 && ipc_send_to_pid(partner, &buf[..got as usize]) < 0 {
                 stats::fault(Kind::Error);
             }
             continue;
         }
         seq = seq.wrapping_add(1);
-        if mk_ipc_send_to_pid(partner, seq.to_le_bytes().as_ptr(), buf.len()) < 0 {
+        if ipc_send_to_pid(partner, &seq.to_le_bytes()[..buf.len()]) < 0 {
             stats::fault(Kind::Error);
             mk_idle_ms(10);
             continue;

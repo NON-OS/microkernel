@@ -55,5 +55,5 @@ fn fields<'a>(line: &'a mut Line, c: &Counts) -> &'a mut Line {
 
 fn emit(line: &mut Line) {
     let bytes = line.bytes();
-    let _ = nonos_libc::mk_debug(bytes.as_ptr(), bytes.len());
+    let _ = nonos_libc::slice::bytes::debug_line(&bytes);
 }
