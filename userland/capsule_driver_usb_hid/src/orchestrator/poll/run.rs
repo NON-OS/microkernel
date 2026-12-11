@@ -43,7 +43,7 @@ pub fn run(mut hosts: Hosts<Held>) -> ! {
         hosts.each(|_, held| bound += held.devs.eps.len());
         if bound > announced {
             const MSG: &[u8] = b"[USB-HID-ENUM] HID device bound\n";
-            let _ = nonos_libc::mk_debug(MSG.as_ptr(), MSG.len());
+            let _ = nonos_libc::slice::bytes::debug_line(MSG.as_ref());
         }
         announced = bound;
         let now = now_ms();

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use crate::protocol::{parse, refused, E_INVAL};
 use crate::server::dispatch::dispatch;
@@ -27,7 +27,7 @@ const SERVICE_INBOX: u64 = 0;
 /// answer it.
 pub fn pump_once(state: &mut State, rx: &mut [u8], tx: &mut [u8], wait_ms: u64) -> bool {
     let mut sender_pid = 0u32;
-    let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait_ms, &mut sender_pid);
+    let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait_ms, &mut sender_pid, None);
     if !nonos_libc::recv_ready(n) || sender_pid == 0 {
         return false;
     }

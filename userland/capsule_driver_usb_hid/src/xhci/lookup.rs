@@ -17,7 +17,7 @@
 //! Finding the USB hosts: the names in usb_hosts.rs, fastest first, kept
 //! in a `Hosts` (nonos_usbnet hosts.rs) with the devices each serves.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::hosts::Hosts;
 use super::usb_hosts::USB_HOSTS;
@@ -30,6 +30,6 @@ pub fn hosts<T>(keep: impl FnMut() -> T) -> Hosts<T> {
 /// The port of the host registered as `name`, once it has registered.
 pub fn host(name: &str) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc == 0).then_some(port)
 }

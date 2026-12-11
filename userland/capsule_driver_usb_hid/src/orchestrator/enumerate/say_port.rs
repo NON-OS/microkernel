@@ -34,7 +34,7 @@ pub(super) fn say_port(port: u8, what: &[u8]) {
         line[n] = b'\n';
         n += 1;
     }
-    let _ = nonos_libc::mk_debug(line.as_ptr(), n);
+    let _ = nonos_libc::slice::bytes::debug_line(&line[..n]);
 }
 
 /// `v` in decimal without leading zeros, and how many digits that is.
