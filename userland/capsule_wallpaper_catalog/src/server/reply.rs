@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 pub fn send(pid: u32, buf: &[u8]) {
-    let _ = mk_ipc_reply(pid, buf.as_ptr(), buf.len());
+    let _ = ipc_reply(pid, &buf);
 }
