@@ -23,6 +23,7 @@ pub fn halt() -> ! {
 }
 
 pub fn wait_for_interrupt() {
+    // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.
     unsafe {
         asm!("wfi", options(nomem, nostack));
     }

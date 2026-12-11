@@ -39,6 +39,7 @@ pub(super) fn fence() {
         core::arch::asm!("mfence", options(nostack, preserves_flags));
     }
     #[cfg(target_arch = "aarch64")]
+    // SAFETY: a DSB only waits for earlier memory accesses to complete; it writes nothing.
     unsafe {
         core::arch::asm!("dsb sy", options(nostack, preserves_flags));
     }

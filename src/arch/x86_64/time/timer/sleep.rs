@@ -20,6 +20,7 @@ use super::tsc::{ns_to_tsc, rdtsc};
 pub fn busy_sleep_ns(ns: u64) {
     let start = now_ns();
     while now_ns() - start < ns {
+        // SAFETY: PAUSE is a spin-wait hint with no architectural effect.
         unsafe {
             core::arch::asm!("pause");
         }
@@ -31,6 +32,7 @@ pub fn delay_precise_ns(nanoseconds: u64) {
     let target_ticks = ns_to_tsc(nanoseconds);
     let end_tsc = start_tsc + target_ticks;
     while rdtsc() < end_tsc {
+        // SAFETY: PAUSE is a spin-wait hint with no architectural effect.
         unsafe {
             core::arch::asm!("pause");
         }

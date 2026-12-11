@@ -17,12 +17,14 @@
 use core::arch::asm;
 
 pub fn wait_for_event() {
+    // SAFETY: WFE only waits for an event or interrupt; it touches no memory and no register.
     unsafe {
         asm!("wfe", options(nomem, nostack));
     }
 }
 
 pub fn send_event() {
+    // SAFETY: SEV only signals an event to the other cores; it touches no memory.
     unsafe {
         asm!("sev", options(nomem, nostack));
     }

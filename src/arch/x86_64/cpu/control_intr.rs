@@ -18,6 +18,7 @@ use core::arch::asm;
 
 #[inline]
 pub fn pause() {
+    // SAFETY: PAUSE is a spin-wait hint with no architectural effect.
     unsafe {
         asm!("pause", options(nomem, nostack, preserves_flags));
     }

@@ -52,6 +52,7 @@ fn stranded(call: &[u8], ret: i64) -> ! {
 
 fn wait_forever() -> ! {
     loop {
+        // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.
         unsafe {
             core::arch::asm!("wfi", options(nomem, nostack));
         }

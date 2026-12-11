@@ -45,6 +45,8 @@ pub fn start() -> Result<u32, &'static [u8]> {
     // SAFETY: barriers only.
     unsafe { asm!("isb", options(nostack)) };
     let seen = frame.count();
+    // SAFETY: DSB and ISB only wait for earlier accesses and resynchronize the instruction stream;
+    // they write nothing.
     unsafe { asm!("dsb sy", "isb", options(nostack)) };
     let after = current_count();
     if seen < before || seen > after {

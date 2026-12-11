@@ -43,6 +43,7 @@ pub fn wait() {
             let bit = 1u8.checked_shl(chosen.index.into()).unwrap_or(0);
             refused.fetch_or(bit, Ordering::Relaxed);
         }
+        // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.
         unsafe { asm!("wfi", options(nomem, nostack)) };
     }
     // The ISB is a context synchronization event, at which a pending,

@@ -28,6 +28,7 @@ pub fn cpu_yield() {
 #[cfg(any(target_arch = "aarch64", target_arch = "riscv64"))]
 #[inline(always)]
 pub fn cpu_yield() {
+    // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.
     unsafe {
         asm!("wfi", options(nomem, nostack));
     }

@@ -19,6 +19,8 @@ use core::arch::asm;
 use super::tlbi_operand;
 
 pub fn flush_tlb_all() {
+    // SAFETY: TLB maintenance only drops cached translations, so the next access walks the tables
+    // again; the DSBs and ISB order it.
     unsafe {
         asm!("dsb ishst", "tlbi vmalle1is", "dsb ish", "isb", options(nostack));
     }
@@ -26,6 +28,8 @@ pub fn flush_tlb_all() {
 
 pub fn flush_tlb_page(addr: u64) {
     let page = tlbi_operand::vaae1is(addr);
+    // SAFETY: TLB maintenance only drops cached translations, so the next access walks the tables
+    // again; the DSBs and ISB order it.
     unsafe {
         asm!("dsb ishst", "tlbi vaae1is, {0}", "dsb ish", "isb", in(reg) page, options(nostack));
     }
@@ -33,6 +37,8 @@ pub fn flush_tlb_page(addr: u64) {
 
 pub fn flush_tlb_asid(asid: u16) {
     let asid_val = (asid as u64) << 48;
+    // SAFETY: TLB maintenance only drops cached translations, so the next access walks the tables
+    // again; the DSBs and ISB order it.
     unsafe {
         asm!("dsb ishst", "tlbi aside1is, {0}", "dsb ish", "isb", in(reg) asid_val, options(nostack));
     }

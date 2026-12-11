@@ -23,12 +23,14 @@ pub fn memory_barrier() {
 }
 
 pub fn instruction_barrier() {
+    // SAFETY: ISB only resynchronizes the instruction stream of this core; it writes nothing.
     unsafe {
         asm!("isb", options(nostack));
     }
 }
 
 pub fn data_sync_barrier() {
+    // SAFETY: a DSB only waits for earlier memory accesses to complete; it writes nothing.
     unsafe {
         asm!("dsb sy", options(nostack));
     }

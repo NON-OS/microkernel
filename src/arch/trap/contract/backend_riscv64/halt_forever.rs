@@ -21,6 +21,7 @@ pub(in crate::arch::trap::contract) fn halt_forever() -> ! {
         asm!("csrci sstatus, 2", options(nomem, nostack));
     }
     loop {
+        // SAFETY: WFI only waits for an interrupt; it touches no memory and no register.
         unsafe {
             asm!("wfi", options(nomem, nostack));
         }

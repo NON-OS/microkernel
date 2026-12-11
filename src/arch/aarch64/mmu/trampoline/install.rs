@@ -41,6 +41,8 @@ pub(in crate::arch::aarch64) fn install(targets: u64) -> Result<(), &'static str
     // root names them, and the word of the root before any CPU is told of it.
     unsafe { asm!("dsb ishst", options(nostack, preserves_flags)) };
     l0.set_entry(SLOT, words.root);
+    // SAFETY: DSB and ISB only wait for earlier accesses and resynchronize the instruction stream;
+    // they write nothing.
     unsafe { asm!("dsb ish", "isb", options(nostack, preserves_flags)) };
     ROOT_WORD.store(words.root, Ordering::Release);
     Ok(())
