@@ -270,7 +270,9 @@ kv_bytes          = {offset = 56, type = "u64"}
 # Tiers, added to version 1 with nothing before them changed: the set of
 # models engine.tide serves on a machine of each memory class. At start the
 # engine reads the free memory of the machine and takes the largest class whose
-# free_mib it has; below the smallest it serves nothing, and a class forced
+# free_mib it has, which is what a machine of the class has free once the
+# system is up (a 4096 MiB machine has 1831 MiB free when engine.tide
+# starts); below the smallest it serves nothing, and a class forced
 # on a machine without room for it is refused, never paged. A class needs
 # its held models whole, the window of each streamed model (two of its largest
 # units, checked when it is opened), and kv_mib for each resident agent
@@ -280,39 +282,39 @@ kv_bytes          = {offset = 56, type = "u64"}
 # "tier:role:streamed:window_mib", the tier as the model set names it.
 [tiers_v1]
 classes = "4g 8g 16g 32g 64g"
-reserve_mib = 768
+reserve_mib = 384
 
 [tier_4g]
-free_mib = 2560
+free_mib = 1700
 agents = 4
-agents_resident = 4
+agents_resident = 3
 kv_mib = 64
 members = "coder-1.5b:all:held"
 
 [tier_8g]
-free_mib = 6144
+free_mib = 5632
 agents = 8
-agents_resident = 4
+agents_resident = 3
 kv_mib = 128
 members = "coder-7b:coder:held r1-qwen-7b:planner:streamed:384"
 
 [tier_16g]
-free_mib = 12288
+free_mib = 12800
 agents = 32
 agents_resident = 12
 kv_mib = 704
 members = "coder-32b:coder:streamed:768 r1-llama-70b:planner:streamed:1280"
 
 [tier_32g]
-free_mib = 26624
+free_mib = 27500
 agents = 64
-agents_resident = 6
+agents_resident = 8
 kv_mib = 704
 members = "coder-32b:coder:held r1-llama-70b:planner:streamed:1280 qwen3-30b-a3b:reviewer:streamed:1024"
 
 [tier_64g]
-free_mib = 53248
+free_mib = 56000
 agents = 128
-agents_resident = 20
+agents_resident = 24
 kv_mib = 704
 members = "coder-32b:coder:held qwen3-30b-a3b:reviewer:held r1-llama-70b:planner:streamed:1280"

@@ -88,13 +88,15 @@ fn every_class_fits_the_memory_it_is_chosen_at() {
 fn each_machine_class_gets_its_set() {
     let set =
         |free: u64| -> Vec<&str> { choose(free).unwrap().members.iter().map(|m| m.tier).collect() };
-    // What QEMU -m leaves free at start on each class, and just below the next.
-    assert_eq!(set(3000), ["coder-1.5b"]);
-    assert_eq!(set(6143), ["coder-1.5b"]);
-    assert_eq!(set(7000), ["coder-7b", "r1-qwen-7b"]);
-    assert_eq!(set(14000), ["coder-32b", "r1-llama-70b"]);
-    assert_eq!(set(29000), ["coder-32b", "r1-llama-70b", "qwen3-30b-a3b"]);
-    assert_eq!(set(60000), ["coder-32b", "qwen3-30b-a3b", "r1-llama-70b"]);
+    // What engine.tide finds free at start: 1831 MiB measured on a 4096 MiB
+    // machine, the 1.7 GB of the system taken from the larger ones; and just
+    // below the next class.
+    assert_eq!(set(1831), ["coder-1.5b"]);
+    assert_eq!(set(5631), ["coder-1.5b"]);
+    assert_eq!(set(5927), ["coder-7b", "r1-qwen-7b"]);
+    assert_eq!(set(14119), ["coder-32b", "r1-llama-70b"]);
+    assert_eq!(set(30503), ["coder-32b", "r1-llama-70b", "qwen3-30b-a3b"]);
+    assert_eq!(set(63271), ["coder-32b", "qwen3-30b-a3b", "r1-llama-70b"]);
     assert_eq!(
         set(u64::MAX),
         ["coder-32b", "qwen3-30b-a3b", "r1-llama-70b"],
@@ -103,14 +105,14 @@ fn each_machine_class_gets_its_set() {
     let coder = |free: u64| {
         choose(free).unwrap().members.iter().find(|m| m.role == "coder").map(|m| m.mode)
     };
-    assert_eq!(coder(14000), Some(Mode::Streamed { window_mib: 768 }), "16 GB pages the 32B");
-    assert_eq!(coder(29000), Some(Mode::Held), "32 GB holds it");
+    assert_eq!(coder(14119), Some(Mode::Streamed { window_mib: 768 }), "16 GB streams the 32B");
+    assert_eq!(coder(30503), Some(Mode::Held), "32 GB holds it");
 }
 
 #[test]
 fn a_set_that_cannot_fit_is_refused() {
-    assert_eq!(choose(2559), Err(Refusal::TooSmall { free_mib: 2559, least_mib: 2560 }));
-    assert_eq!(choose(0), Err(Refusal::TooSmall { free_mib: 0, least_mib: 2560 }));
+    assert_eq!(choose(1699), Err(Refusal::TooSmall { free_mib: 1699, least_mib: 1700 }));
+    assert_eq!(choose(0), Err(Refusal::TooSmall { free_mib: 0, least_mib: 1700 }));
     let big: &Class = &CLASSES[4];
     let need = big.need_mib().unwrap();
     assert_eq!(big.fits(16384), Err(Refusal::NoRoom { need_mib: need, free_mib: 16384 }));

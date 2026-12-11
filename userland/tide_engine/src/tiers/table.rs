@@ -17,7 +17,7 @@
 //! tide_engine_proofs holds the two equal.
 
 /// Memory left to the rest of the system on every class, in MiB.
-pub const RESERVE_MIB: u64 = 768;
+pub const RESERVE_MIB: u64 = 384;
 
 /// How the weights of a member are kept.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -60,23 +60,23 @@ const fn streamed(tier: &'static str, role: &'static str, window_mib: u64) -> Me
 pub static CLASSES: [Class; 5] = [
     Class {
         name: "4g",
-        free_mib: 2560,
+        free_mib: 1700,
         agents: 4,
-        agents_resident: 4,
+        agents_resident: 3,
         kv_mib: 64,
         members: &[held("coder-1.5b", "all")],
     },
     Class {
         name: "8g",
-        free_mib: 6144,
+        free_mib: 5632,
         agents: 8,
-        agents_resident: 4,
+        agents_resident: 3,
         kv_mib: 128,
         members: &[held("coder-7b", "coder"), streamed("r1-qwen-7b", "planner", 384)],
     },
     Class {
         name: "16g",
-        free_mib: 12288,
+        free_mib: 12800,
         agents: 32,
         agents_resident: 12,
         kv_mib: 704,
@@ -84,9 +84,9 @@ pub static CLASSES: [Class; 5] = [
     },
     Class {
         name: "32g",
-        free_mib: 26624,
+        free_mib: 27500,
         agents: 64,
-        agents_resident: 6,
+        agents_resident: 8,
         kv_mib: 704,
         members: &[
             held("coder-32b", "coder"),
@@ -96,9 +96,9 @@ pub static CLASSES: [Class; 5] = [
     },
     Class {
         name: "64g",
-        free_mib: 53248,
+        free_mib: 56000,
         agents: 128,
-        agents_resident: 20,
+        agents_resident: 24,
         kv_mib: 704,
         members: &[
             held("coder-32b", "coder"),
