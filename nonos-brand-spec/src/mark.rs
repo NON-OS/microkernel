@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The Ø as vector geometry: an elliptical ring and a slash with flat ends,
+//! An approximation of the slashed zero for the 3D scene, which extrudes it:
+//! an elliptical ring and a slash with flat ends,
 //! corner to corner, in a box 1024 units square. A pixel is shaded by its
 //! signed distance to the shape, computed in fixed point, so the mark is
 //! sharp at any height from a 16 pixel icon to a 5K title screen, and the

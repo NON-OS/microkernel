@@ -21,6 +21,8 @@
 //! Only the framebuffer is local: `screen` points the GOP state at a host
 //! buffer, so every pixel the loader writes lands in a picture a test reads.
 
+extern crate alloc;
+
 pub mod bootmenu;
 pub mod display;
 pub mod handoff;

@@ -19,7 +19,13 @@ is.
   1024ths, as the toolkit animations count, and the durations: 150 ms for a
   control, 200 ms for a step, 250 ms for a panel, 400 ms for the confirmation
   once every check passes.
-- `mark`: the Ø as vector geometry, an elliptical ring and a flat ended
+- `logo` and `path`: the official mark, the slashed zero knocked out of a
+  rounded tile, as the brand kit path itself
+  (`nonos-bootloader/assets/brand/nonos-mark-cyan.svg`), parsed and filled
+  even-odd with four sub-rows a pixel and the exact span coverage, so it is
+  the kit mark at every size; the tile and the zero fill apart;
+- `mark`: an approximation of the zero as an ellipse and a bar, for the 3D
+  boot scene, which extrudes it; screens draw `logo`, an elliptical ring and a flat ended
   slash in a 1024 unit box, shaded by a signed distance computed in fixed
   point, so it is sharp at every size; the same distance gives its glow.
 - `contrast`: the WCAG 2 contrast ratio in fixed point.

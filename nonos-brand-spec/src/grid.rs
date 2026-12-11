@@ -45,3 +45,18 @@ pub const fn loader_unit(body_px: u32) -> u32 {
         u
     }
 }
+
+/// The frame grid the loader screens, the films and the site share: twelve
+/// columns between margins, hairlines at very low contrast on black, and
+/// registration marks in the corners. Lengths are thousandths of the frame
+/// width (margins, gutters) or height (marks).
+pub mod frame {
+    pub const COLUMNS: u32 = 12;
+    pub const MARGIN_MILLI: u32 = 40;
+    pub const GUTTER_MILLI: u32 = 10;
+    /// A column hairline on black: barely there.
+    pub const HAIRLINE: u32 = 0xFF0E_0F11;
+    /// The arm of a corner registration mark, and its colour.
+    pub const MARK_ARM_MILLI: u32 = 16;
+    pub const MARK: u32 = 0xFF3A_3B3E;
+}

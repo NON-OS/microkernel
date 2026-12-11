@@ -25,8 +25,12 @@
 
 pub mod contrast;
 pub mod grid;
+pub mod logo;
 pub mod mark;
-mod mark_geometry;
+pub mod mark_geometry;
 pub mod motion;
 pub mod palette;
+pub mod path;
+mod path_fill;
+mod path_tokens;
 pub mod type_ramp;
