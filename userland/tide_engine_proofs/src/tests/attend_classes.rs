@@ -50,9 +50,14 @@ fn every_class_attends_as_scalar() {
 #[test]
 fn many_queries_attend_as_each_alone() {
     let mut r = Rng(59);
-    for (hd, hv) in [(128, 128), (64, 100), (12, 12)] {
+    // Uneven reaches, and reaches in equal pairs, which the AVX-512
+    // classes take two queries at a time.
+    let reaches: [&[usize]; 3] =
+        [&[37, 1, 8, 9, 16, 30, 37, 2], &[37, 37, 9, 9, 30, 30, 8, 8], &[37, 37, 37]];
+    for ((hd, hv), upto) in
+        [(128, 128), (64, 100), (12, 12)].into_iter().flat_map(|d| reaches.map(|u| (d, u)))
+    {
         let n = 37;
-        let upto = [37usize, 1, 8, 9, 16, 30, 37, 2];
         let qs = r.floats(upto.len() * hd, 1.0);
         let (ks, vs) = (r.floats(n * hd, 1.0), r.floats(n * hv, 2.0));
         let mut want = vec![0f32; upto.len() * hv];
@@ -63,7 +68,7 @@ fn many_queries_attend_as_each_alone() {
         for class in CpuClass::ALL {
             let Some(k) = crate::cpu::table(*class) else { continue };
             let mut got = vec![0f32; upto.len() * hv];
-            heads(k, &qs, &ks, &vs, &upto, 0.125, &mut got);
+            heads(k, &qs, &ks, &vs, upto, 0.125, &mut got);
             let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
             assert_eq!(bits(&got), bits(&want), "{class:?} hd {hd} hv {hv}");
         }

@@ -42,6 +42,7 @@ arch_mods!("x86_64";
     x86,
     x86_attend,
     x86_attend_many,
+    x86_attend_two,
     x86_exp,
     x86_amx,
     x86_amx_k,

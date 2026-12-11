@@ -73,13 +73,13 @@ pub fn heads(
         let mut s = alloc::vec![0f32; m * n];
         // SAFETY: these classes' tables are handed out only once CPUID shows
         // AVX2, which the two functions need.
-        unsafe { super::x86_attend_many::scores(qs, ks, upto, scale, n, &mut s) };
+        unsafe { super::x86_attend_many::scores(qs, ks, upto, scale, n, &mut s, wide(k)) };
         for (i, u) in upto.iter().enumerate() {
             weights(k, &mut s[i * n..i * n + u]);
         }
         // SAFETY: weigh needs AVX2 too, which these classes' tables are
         // handed out only with.
-        unsafe { super::x86_attend_many::weigh(&s, vs, upto, n, o) };
+        unsafe { super::x86_attend_many::weigh(&s, vs, upto, n, o, wide(k)) };
         return;
     }
     for (i, u) in upto.iter().enumerate() {
@@ -102,4 +102,10 @@ fn weights(k: &Kernels, s: &mut [f32]) {
 #[cfg(target_arch = "x86_64")]
 fn avx2(k: &Kernels) -> bool {
     matches!(k.class, CpuClass::X86V3 | CpuClass::X86Avx512 | CpuClass::X86Vnni | CpuClass::X86Amx)
+}
+
+/// Whether `k` is a class with AVX-512 (`x86_attend_two`).
+#[cfg(target_arch = "x86_64")]
+fn wide(k: &Kernels) -> bool {
+    matches!(k.class, CpuClass::X86Avx512 | CpuClass::X86Vnni | CpuClass::X86Amx)
 }

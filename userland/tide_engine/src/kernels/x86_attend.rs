@@ -26,7 +26,7 @@ use core::arch::x86_64::*;
 
 /// Lane k of register j: lane j of `r[k]`.
 #[target_feature(enable = "avx2")]
-fn transpose(r: [__m256; 8]) -> [__m256; 8] {
+pub(super) fn transpose(r: [__m256; 8]) -> [__m256; 8] {
     let t: [__m256; 8] = core::array::from_fn(|i| {
         let (a, b) = (r[2 * (i / 2)], r[2 * (i / 2) + 1]);
         if i % 2 == 0 {
