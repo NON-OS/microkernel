@@ -73,6 +73,10 @@ design they change is in [design.md](design.md).
   pairs, 57.8 to 65.4 tok/s (+13%, three faster), llama.cpp built for
   AVX2 alone at 90.2 in the same loop (0.73x). One activation a weight
   load was slower (47.5).
+  The tile entry first handed its row-by-row kinds (Q6_K, Q8_0) the whole
+  batch, out of L1; thirty-two activations at a time, as the matmul does
+  for untiled classes, took pp512 from 68.4 to 92.8 tok/s (+36%, three
+  faster) against llama 102.7 (0.90x).
 
 ## Set aside
 

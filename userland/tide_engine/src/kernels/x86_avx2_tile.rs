@@ -27,6 +27,9 @@ use super::x86_avx2_tile_pack::{eight, ROWS};
 use super::x86_avx2_tile_sums::{mins, sums4};
 use core::arch::x86_64::*;
 
+/// Activations a row meets at a time on the row-by-row kinds.
+const ACTS: usize = 32;
+
 /// The table whole tiles of sixteen rows: `Kernels::rows` checked the
 /// lengths and that `packed` is that of the batch.
 pub(super) fn rows(
@@ -41,10 +44,16 @@ pub(super) fn rows(
         // SAFETY: reached only through the AVX2 table, which `kernels`
         // hands out once CPUID shows AVX2 and F16C.
         BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, out) },
+        // Thirty-two activations at a time, as `forward::matmul` hands the
+        // untiled classes theirs: a slice stays in L1 while the rows sweep it.
         _ => {
-            let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
-            for (row, o) in rows {
-                super::x86_avx2_batch::batch(&super::x86_avx2::AVX2, kind, row, acts, o);
+            let n = acts.len().max(1);
+            for first in (0..acts.len()).step_by(ACTS) {
+                let last = (first + ACTS).min(acts.len());
+                for (row, o) in w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(n)) {
+                    let (a, o) = (&acts[first..last], &mut o[first..last]);
+                    super::x86_avx2_batch::batch(&super::x86_avx2::AVX2, kind, row, a, o);
+                }
             }
         }
     }
