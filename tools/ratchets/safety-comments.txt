@@ -224,9 +224,7 @@ bare 2 src/arch/x86_64/interrupt/ioapic/ops_query.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/mask.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/program_route.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/retarget.rs
-bare 5 src/arch/x86_64/interrupt/pic/eoi.rs
 bare 4 src/arch/x86_64/interrupt/pic/init.rs
-bare 3 src/arch/x86_64/interrupt/pic/io.rs
 bare 3 src/arch/x86_64/interrupt/pic/mask_bulk.rs
 bare 2 src/arch/x86_64/interrupt/pic/mask_ops.rs
 bare 2 src/arch/x86_64/interrupt/pic/ops_aeoi.rs
@@ -238,9 +236,6 @@ bare 1 src/arch/x86_64/multiboot/platform_detect.rs
 bare 1 src/arch/x86_64/paging/clear_low_half.rs
 bare 1 src/arch/x86_64/paging/read_cr3.rs
 bare 1 src/arch/x86_64/pat/program.rs
-bare 5 src/arch/x86_64/smm/advanced/mitigations.rs
-bare 1 src/arch/x86_64/smm/advanced/runtime.rs
-bare 1 src/arch/x86_64/smm/advanced/sandboxing.rs
 bare 2 src/arch/x86_64/smm/hw/cr.rs
 bare 2 src/arch/x86_64/smm/hw/msr.rs
 bare 3 src/arch/x86_64/smm/hw/pci.rs

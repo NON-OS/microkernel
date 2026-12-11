@@ -26,6 +26,9 @@ pub fn enable_runtime_protection() -> Result<(), SmmError> {
         return Ok(());
     }
 
+    // SAFETY: MSR_SMM_FEATURE_CONTROL exists on Intel CPUs (vendor checked
+    // above) and is read and written at ring 0. The two bits set only
+    // restrict what SMM code may run and write; kernel state is untouched.
     unsafe {
         let mut smm_feature = read_msr(intel_msr::SMM_FEATURE_CONTROL);
         if (smm_feature & intel_msr::SMM_CODE_CHK_EN) == 0 {

@@ -23,6 +23,10 @@ pub fn enable_smm_sandboxing() -> Result<(), SmmError> {
     let smep_supported = (result.ebx & (1 << 7)) != 0;
     let smap_supported = (result.ebx & (1 << 20)) != 0;
 
+    // SAFETY: CR4 at ring 0. Only SMEP and SMAP are added, each only where
+    // CPUID leaf 7 reports it: the bits the MMU setup already sets at boot
+    // (memory/mmu/mmu/protect/cr4.rs), so the accesses of the kernel are
+    // already made under them and none breaks.
     unsafe {
         let mut cr4_val = read_cr4();
         if smep_supported && (cr4_val & cr4::SMEP) == 0 {

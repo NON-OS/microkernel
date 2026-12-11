@@ -15,7 +15,12 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 #[inline(always)]
+/// # Safety
+/// `port` is one this driver owns, and reading it has no effect the
+/// caller is not ready for.
 pub(crate) unsafe fn inb(port: u16) -> u8 {
+    // SAFETY: IN at ring 0 reads one port into AL and touches no memory;
+    // which port, and what reading it does, is the contract of the caller.
     unsafe {
         let value: u8;
         core::arch::asm!(
@@ -29,7 +34,12 @@ pub(crate) unsafe fn inb(port: u16) -> u8 {
 }
 
 #[inline(always)]
+/// # Safety
+/// `port` is one this driver owns, and `value` puts its device in a state
+/// the caller is ready for.
 pub(crate) unsafe fn outb(port: u16, value: u8) {
+    // SAFETY: OUT at ring 0 writes AL to one port and touches no memory;
+    // which port, and what the write does, is the contract of the caller.
     unsafe {
         core::arch::asm!(
             "out dx, al",
@@ -42,6 +52,8 @@ pub(crate) unsafe fn outb(port: u16, value: u8) {
 
 #[inline(always)]
 pub(crate) fn io_wait() {
+    // SAFETY: port 0x80 is the POST diagnostic port, which no device the
+    // kernel drives decodes; a write there only spends an I/O cycle.
     unsafe {
         outb(0x80, 0);
     }
