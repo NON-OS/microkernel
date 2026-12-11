@@ -12,8 +12,8 @@ later version. See <https://www.gnu.org/licenses/>.
 `Held` unchanged or keeps every other thread in the member list of the
 group (`retain_keeps`, `RetainKeepsRefinement.lean`), leaves the space
 slots to its `reset` and the `NO_TABLE` it writes for the thread, and,
-when the list is left empty, closes the group. `Vec::is_empty` is an external of the extraction; the
-premise `hempty` states what it returns.
+when the list is left empty, closes the group, as `Vec::is_empty`
+(`Std/VecOps.lean`) decides (`is_empty_nil`).
 -/
 import NonosExtraction.SpaceCloseRefinement
 import NonosExtraction.CapCoreLeaveRefinement
@@ -23,9 +23,14 @@ open nonos_m_capabilities_core_step
 namespace NonosExtraction.SpaceMember
 open NonosExtraction.CapCoreView
 
+/-- `Vec::is_empty` answers true only on an empty vector. -/
+theorem is_empty_nil (v : alloc.vec.Vec Std.U32) (e : alloc.vec.Vec.is_empty Global v = ok true) :
+    v.val = [] := by
+  simp only [alloc.vec.Vec.is_empty, Result.ok.injEq, beq_iff_eq] at e
+  exact List.eq_nil_of_length_eq_zero e
+
 theorem leave_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (ht : tid.val < h.ipc.th.val.length)
-    (hempty : ∀ v : alloc.vec.Vec Std.U32, alloc.vec.Vec.is_empty Global v = ok true → v.val = [])
     (b : Bool) (hstep : capabilities.core.member.leave h group key tid = ok (b, h')) :
     (b = false ∧ h' = h) ∨ ∃ (hm : group.val < h.members.val.length) (v2 : alloc.vec.Vec Std.U32)
       (h1 : Held) (w : capabilities.core.waits.Waits) (i2 : Ipc),
@@ -107,7 +112,7 @@ theorem leave_shape (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std
           some v2 := List.getElem?_set_self hm
       simp only [alloc.vec.Vec.getElem?_Nat_eq, hg] at ev4
       injection ev4 with ev4; exact ev4.symm
-    rw [← hv4]; exact hempty v4 eb2
+    rw [← hv4]; exact is_empty_nil v4 eb2
   · injection hstep with hstep; injection hstep with hb hh; exact Or.inl ⟨hb.symm, hh.symm⟩
 
 end NonosExtraction.SpaceMember

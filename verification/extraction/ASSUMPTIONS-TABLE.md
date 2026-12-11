@@ -9,13 +9,13 @@ that MIR as its semantics; beyond the three axioms of Lean, it rests on the
 Aeneas externals (opaque models of code Aeneas does not translate) and
 the bv_decide checks its closure names, each stated in ASSUMPTIONS.md.
 
-3677 theorems; 64 carry an external, 9 a bv_decide check.
+3677 theorems; 49 carry an external, 9 a bv_decide check.
 
 | tier | table | theorems | with an external | with bv_decide |
 |---|---|---:|---:|---:|
-| portable, areas A to L | [ASSUMPTIONS-TABLE-portable-a-l.md](ASSUMPTIONS-TABLE-portable-a-l.md) | 1829 | 31 | 3 |
-| portable, areas M to Z | [ASSUMPTIONS-TABLE-portable-m-z.md](ASSUMPTIONS-TABLE-portable-m-z.md) | 1376 | 26 | 6 |
-| x86_64 | [ASSUMPTIONS-TABLE-x86_64.md](ASSUMPTIONS-TABLE-x86_64.md) | 373 | 7 | 0 |
+| portable, areas A to L | [ASSUMPTIONS-TABLE-portable-a-l.md](ASSUMPTIONS-TABLE-portable-a-l.md) | 1829 | 18 | 3 |
+| portable, areas M to Z | [ASSUMPTIONS-TABLE-portable-m-z.md](ASSUMPTIONS-TABLE-portable-m-z.md) | 1376 | 25 | 6 |
+| x86_64 | [ASSUMPTIONS-TABLE-x86_64.md](ASSUMPTIONS-TABLE-x86_64.md) | 373 | 6 | 0 |
 | aarch64 | [ASSUMPTIONS-TABLE-aarch64.md](ASSUMPTIONS-TABLE-aarch64.md) | 40 | 0 | 0 |
 | riscv | [ASSUMPTIONS-TABLE-riscv.md](ASSUMPTIONS-TABLE-riscv.md) | 59 | 0 | 0 |
 

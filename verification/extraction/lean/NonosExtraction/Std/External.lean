@@ -15,6 +15,7 @@ behaviour in core, and each carries the specification `step` uses.
 -/
 import Aeneas
 import NonosExtraction.Std.Volatile
+import NonosExtraction.Std.VecOps
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.Std
@@ -193,15 +194,6 @@ def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_r
     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual T o
       ⦃ _ => True ⦄ := by
   simp [core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
-
-/-- `Vec::pop`: the last element and the vector without it, or none and the
-    vector unchanged when it is empty. -/
-def alloc.vec.Vec.pop {T : Type} (A : Type) (v : alloc.vec.Vec T) :
-    Result ((Option T) × (alloc.vec.Vec T)) :=
-  match v.val.getLast? with
-  | none => ok (none, v)
-  | some x => ok (some x, ⟨v.val.dropLast, by
-      have := v.property; rw [List.length_dropLast]; omega⟩)
 
 /-- `PartialEq` for a 3-tuple: field by field, stopping at the first that
     differs. -/
@@ -1067,16 +1059,6 @@ def core.slice.Slice.last_mut {T : Type} (s : Slice T) :
     | some v => if 0 < s.val.length then Slice.setAtNat s (s.val.length - 1) v else s
     | none => s)
 
-/-- `Vec::remove`: the element at `i` and the vector without it; Rust panics
-    when `i` is not below the length. -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::remove"]
-def alloc.vec.Vec.remove {T : Type} (_A : Type) (v : alloc.vec.Vec T) (i : Std.Usize) :
-    Result (T × (alloc.vec.Vec T)) :=
-  if h : i.val < v.val.length then
-    Aeneas.Std.Result.ok (v.val[i.val]'h,
-      ⟨v.val.eraseIdx i.val, by have := v.property; simp [List.length_eraseIdx, h]; omega⟩)
-  else .fail .panic
-
 def Pair.Insts.CoreCmpPartialEqPair.ne {U T : Type} (i1 : core.cmp.PartialEq U U)
     (i2 : core.cmp.PartialEq T T) (a b : U × T) : Result Bool := do
   let e ← Pair.Insts.CoreCmpPartialEqPair.eq i1 i2 a b
@@ -1095,17 +1077,6 @@ def core.slice.Slice.split_last {T : Type} (s : Slice T) : Result (Option (T × 
   | some t => Aeneas.Std.Result.ok (some (t, ⟨s.val.dropLast, by
       have := s.property; simp only [List.length_dropLast]; omega⟩))
 
-/-- `Vec::swap_remove`: the element at `i`, with the last element moved into its
-    place; Rust panics when `i` is not below the length. -/
-def alloc.vec.Vec.swap_remove {T : Type} (_A : Type) (v : alloc.vec.Vec T) (i : Std.Usize) :
-    Result (T × (alloc.vec.Vec T)) :=
-  if h : i.val < v.val.length then
-    let last := v.val[v.val.length - 1]'(by omega)
-    Aeneas.Std.Result.ok (v.val[i.val]'h,
-      ⟨((v.val.set i.val last).dropLast), by
-        have := v.property; simp only [List.length_dropLast, List.length_set]; omega⟩)
-  else .fail .panic
-
 /-- `u64::count_ones`: the number of set bits. -/
 def core.num.U64.count_ones (x : Std.U64) : Result Std.U32 :=
   Aeneas.Std.Result.ok ⟨BitVec.ofNat 32 ((List.range 64).countP (fun i => x.val.testBit i))⟩
@@ -1114,44 +1085,6 @@ def core.num.U64.count_ones (x : Std.U64) : Result Std.U32 :=
 def core.mem.take {T : Type} (inst : core.default.Default T) (x : T) : Result (T × T) := do
   let d ← inst.default
   Aeneas.Std.Result.ok (x, d)
-
-/-- The elements a `retain` predicate keeps, front to back, with the closure
-    state threaded through each call. -/
-def retainList {T F : Type} (inst : core.ops.function.FnMut F T Bool) :
-    List T → F → Result (List T)
-  | [], _ => Aeneas.Std.Result.ok []
-  | x :: xs, f => do
-    let p ← inst.call_mut f x
-    let rest ← retainList inst xs p.2
-    Aeneas.Std.Result.ok (if p.1 then x :: rest else rest)
-
-theorem retainList_length {T F : Type} (inst : core.ops.function.FnMut F T Bool) :
-    ∀ (l : List T) (f : F) (r : List T), retainList inst l f = .ok r → r.length ≤ l.length
-  | [], _, r, h => by simp only [retainList] at h; cases h; simp
-  | x :: xs, f, r, h => by
-    simp only [retainList] at h
-    cases hc : inst.call_mut f x with
-    | ok p =>
-      rw [hc] at h
-      simp only [bind_tc_ok] at h
-      cases hr : retainList inst xs p.2 with
-      | ok rest =>
-        rw [hr] at h; simp only [bind_tc_ok, Result.ok.injEq] at h
-        have := retainList_length inst xs p.2 rest hr
-        subst h; split <;> simp <;> omega
-      | fail e => rw [hr] at h; cases h
-      | div => rw [hr] at h; cases h
-    | fail e => rw [hc] at h; cases h
-    | div => rw [hc] at h; cases h
-
-/-- `Vec::retain`: the elements the predicate keeps, in order. -/
-def alloc.vec.Vec.retain {T : Type} (_A : Type) {F : Type}
-    (inst : core.ops.function.FnMut F T Bool) (v : alloc.vec.Vec T) (f : F) :
-    Result (alloc.vec.Vec T) :=
-  match h : retainList inst v.val f with
-  | .ok r => Aeneas.Std.Result.ok ⟨r, le_trans (retainList_length inst _ _ _ h) v.property⟩
-  | .fail e => .fail e
-  | .div => .div
 
 def core.mem.drop {T : Type} (_ : T) : Result Unit := Aeneas.Std.Result.ok ()
 
@@ -1219,10 +1152,6 @@ def core.hint.must_use {T : Type} (x : T) : Result T := Aeneas.Std.Result.ok x
     core.slice.Slice.last s ⦃ _ => True ⦄ := by simp [core.slice.Slice.last]
 @[step] theorem core.slice.Slice.last_mut_spec {T : Type} (s : Slice T) :
     core.slice.Slice.last_mut s ⦃ _ => True ⦄ := by simp [core.slice.Slice.last_mut]
-@[step] theorem alloc.vec.Vec.remove_spec {T : Type} (A : Type) (v : alloc.vec.Vec T)
-    (i : Std.Usize) (h : i.val < v.val.length) :
-    alloc.vec.Vec.remove A v i ⦃ _ => True ⦄ := by
-  simp [alloc.vec.Vec.remove, h]
 @[step] theorem core.hint.must_use_spec {T : Type} (x : T) :
     core.hint.must_use x ⦃ _ => True ⦄ := by simp [core.hint.must_use]
 /-- `str::as_bytes`: a string is its UTF-8 bytes. -/

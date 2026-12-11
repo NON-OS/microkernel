@@ -24,10 +24,9 @@ open NonosExtraction.CapCoreView
 
 theorem leave_len (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (ht : tid.val < h.ipc.th.val.length)
-    (hempty : ∀ v : alloc.vec.Vec Std.U32, alloc.vec.Vec.is_empty Global v = ok true → v.val = [])
     (hl : SameLen h) (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
     SameLen h' := by
-  rcases leave_shape h h' group key tid S ht hempty false hstep with
+  rcases leave_shape h h' group key tid S ht false hstep with
     ⟨-, rfl⟩ | ⟨hg, v2, h1, w, i2, -, hmem, htab, -, -, ⟨-, rfl⟩ | ⟨hb, -⟩⟩
   · exact hl
   · unfold SameLen lvHeld at *

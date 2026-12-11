@@ -29,14 +29,6 @@ axiom Shared0F.Insts.CoreOpsFunctionFnOnce.call_once
   core.ops.function.Fn F A Clause0_Clause0_Clause0_Output) :
   F → A → Result Clause0_Clause0_Clause0_Output
 
-/-- [alloc::vec::{alloc::vec::Vec<T>}::is_empty]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3085:4-3085:40
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::is_empty]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::is_empty"]
-axiom alloc.vec.Vec.is_empty
-  {T : Type} (A : Type) : alloc.vec.Vec T → Result Bool
-
 /-- [nonos_m_services_lifecycle_trip_turn::services::lifecycle::trip_turn::{nonos_m_services_lifecycle_trip_turn::services::lifecycle::trip_rows::Rows}::give]:
     Source: 'src/services/lifecycle/../../../../../../../src/services/lifecycle/trip_turn.rs', lines 39:4-53:5 -/
 axiom services.lifecycle.trip_turn.Rows.give

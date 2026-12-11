@@ -205,10 +205,9 @@ compiles, translated by Charon and Aeneas, in `verification/extraction/lean`:
 | `NonosExtraction.CapTable.bit_is_two_pow` | `Capability::bit c` is `2 ^ idx c` for all 41 capabilities, so `word` is the word of the kernel | `capability_table!` |
 | `NonosExtraction.Allowlist.set_spec`, `plain_spec`, `launcher_spec`, `empty_permits_nothing`, `allowed_refuses_unregistered`, `allowed_reads_its_slot` | the bitmap reads bit `s % 64` of word `s / 64`, `set` raises exactly the asked bit, `EMPTY` permits nothing, `allowed` refuses a number with no slot and otherwise reads the map the standing selects of the caller; for any registry count up to 192 and any slot lookup | `src/syscall/contract/allowlist/{set,decide}.rs` |
 
-The library calls these reach (`Option::or_else`, `Option::map_or`,
-`Iterator::any`, `Iterator::all`, `Vec::is_empty`, `usize::div_ceil`) are
-defined in the crates' `FunsExternal.lean` by their documented behaviour, not
-assumed. The kernel clock and the registry index are Lean `opaque`
+The library calls these reach (`Option::or_else`, `Option::is_none_or`,
+`Iterator::all`, `Vec::is_empty`, `usize::div_ceil`) are defined in the
+crates' `FunsExternal.lean` by their documented behaviour, not assumed. The kernel clock and the registry index are Lean `opaque`
 constants, which add no axiom; every theorem holds whatever they are. The
 tests above run the code on the host and check the parts not extracted,
 such as `derive` loop and the token MAC check.
