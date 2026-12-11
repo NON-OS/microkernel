@@ -13,16 +13,6 @@ bare 1 nonos-bootloader/src/display/gop/read.rs
 bare 2 nonos-bootloader/src/display/log_panel/buffer/storage.rs
 bare 1 nonos-bootloader/src/entropy/getrandom.rs
 bare 1 nonos-bootloader/src/entropy/util.rs
-bare 2 nonos-bootloader/src/firmware/cache/memory.rs
-bare 3 nonos-bootloader/src/firmware/cache/storage.rs
-bare 2 nonos-bootloader/src/firmware/error/reporting.rs
-bare 1 nonos-bootloader/src/firmware/error/types.rs
-bare 1 nonos-bootloader/src/firmware/monitor/health.rs
-bare 3 nonos-bootloader/src/firmware/monitor/metrics.rs
-bare 2 nonos-bootloader/src/firmware/monitor/status.rs
-bare 1 nonos-bootloader/src/firmware/registry/database.rs
-bare 3 nonos-bootloader/src/firmware/security/audit.rs
-bare 1 nonos-bootloader/src/firmware/security/sandbox.rs
 bare 2 nonos-bootloader/src/handoff/exit/orchestrate.rs
 bare 1 nonos-bootloader/src/handoff/jump/entry.rs
 bare 4 nonos-bootloader/src/hardware/acpi/find.rs

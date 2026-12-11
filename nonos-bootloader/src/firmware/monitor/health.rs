@@ -134,10 +134,8 @@ fn get_metrics(ft: FirmwareType) -> PerformanceMetrics {
     }
 }
 
+/// A sequence number, not a time: each call one more than the last.
 fn ts() -> u64 {
-    static mut C: u64 = 0;
-    unsafe {
-        C += 1;
-        C
-    }
+    static C: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
+    C.fetch_add(1, core::sync::atomic::Ordering::Relaxed).wrapping_add(1)
 }

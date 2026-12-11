@@ -68,12 +68,25 @@ impl FirmwareMetrics {
 static mut GLOBAL_METRICS: [FirmwareMetrics; 32] = [const { FirmwareMetrics::empty() }; 32];
 static mut METRICS_COUNT: usize = 0;
 
-pub fn collect_metrics(ft: FirmwareType) -> Option<&'static FirmwareMetrics> {
-    unsafe { GLOBAL_METRICS.iter().find(|m| m.firmware_type == ft && m.last_update > 0) }
+/// A copy of the metrics: a reference into the table would alias the next
+/// the write of update_metric.
+pub fn collect_metrics(ft: FirmwareType) -> Option<FirmwareMetrics> {
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so no write to GLOBAL_METRICS runs while this shared view is read, and the
+    // reference ends here: a copy leaves.
+    unsafe {
+        (*core::ptr::addr_of!(GLOBAL_METRICS))
+            .iter()
+            .find(|m| m.firmware_type == ft && m.last_update > 0)
+            .copied()
+    }
 }
 
 pub fn update_metric(ft: FirmwareType, name: &str, mt: MetricType, val: u64) -> bool {
     let idx = name.bytes().fold(0usize, |a, b| a.wrapping_add(b as usize)) % 8;
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so this is the one live reference to GLOBAL_METRICS while it is written, and
+    // collect_metrics hands out copies, never references into it.
     unsafe {
         if let Some(m) = GLOBAL_METRICS.iter_mut().find(|m| m.firmware_type == ft) {
             match mt {
@@ -99,10 +112,8 @@ pub fn update_metric(ft: FirmwareType, name: &str, mt: MetricType, val: u64) -> 
     false
 }
 
+/// A sequence number, not a time: each call one more than the last.
 fn ts() -> u64 {
-    static mut C: u64 = 0;
-    unsafe {
-        C += 1;
-        C
-    }
+    static C: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
+    C.fetch_add(1, core::sync::atomic::Ordering::Relaxed).wrapping_add(1)
 }

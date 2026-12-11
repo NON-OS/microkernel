@@ -100,6 +100,8 @@ pub fn persist_cache(
     let cd = super::optimize::compress_firmware(data, comp);
     let cs = cd.iter().fold(0u32, |a, &b| a.wrapping_add(u32::from(b)));
     static mut NEXT: u64 = 1024;
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so nothing else reads or writes NEXT between its read and its update.
     let off = unsafe {
         let o = NEXT;
         NEXT += cd.len() as u64;
@@ -116,6 +118,9 @@ pub fn persist_cache(
     if (off as usize) + cd.len() > backend_max {
         return StorageResult::StorageFull;
     }
+    // SAFETY: `off + cd.len()` is within STORAGE_BACKEND (checked against
+    // STORAGE_BACKEND_SIZE above); `cd` is a separate heap buffer, so the two
+    // ranges do not overlap; and the one thread of the loader is the only writer.
     unsafe {
         core::ptr::copy_nonoverlapping(
             cd.as_ptr(),
@@ -157,6 +162,9 @@ pub fn load_cache(
         return Err(StorageResult::CorruptedData);
     }
     let mut cd: alloc::vec::Vec<u8> = alloc::vec![0u8; len];
+    // SAFETY: `off + len` is within STORAGE_BACKEND (checked above), `cd`
+    // is a fresh buffer of `len` bytes apart from it, and no write to the
+    // backend runs meanwhile on the one thread of the loader.
     unsafe {
         core::ptr::copy_nonoverlapping(
             addr_of!(STORAGE_BACKEND).cast::<u8>().add(off),

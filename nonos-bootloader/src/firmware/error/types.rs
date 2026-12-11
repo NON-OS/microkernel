@@ -54,7 +54,8 @@ pub struct FirmwareError {
 }
 impl FirmwareError {
     pub fn new(cat: ErrorCategory, sev: ErrorSeverity, code: u32, ft: FirmwareType) -> Self {
-        static mut C: u64 = 0;
+        // A sequence number, not a time: each error one more than the last.
+        static C: core::sync::atomic::AtomicU64 = core::sync::atomic::AtomicU64::new(0);
         Self {
             category: cat,
             severity: sev,
@@ -62,10 +63,7 @@ impl FirmwareError {
             firmware_type: ft,
             message: [0; 128],
             context: ErrorContext::default(),
-            timestamp: unsafe {
-                C += 1;
-                C
-            },
+            timestamp: C.fetch_add(1, core::sync::atomic::Ordering::Relaxed).wrapping_add(1),
         }
     }
     pub fn with_message(mut self, msg: &str) -> Self {

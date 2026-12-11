@@ -37,13 +37,12 @@ static mut ERROR_REPORTS: [Option<ErrorReport>; 64] = [const { None }; 64];
 static mut REPORT_COUNT: usize = 0;
 
 pub fn report_error(error: FirmwareError, level: ReportingLevel) -> u32 {
-    static mut NEXT_ID: u32 = 1;
-    let report_id = unsafe {
-        NEXT_ID += 1;
-        NEXT_ID - 1
-    };
+    static NEXT_ID: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(1);
+    let report_id = NEXT_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
     let formatted_message = format_error_message(&error, level);
     let report = ErrorReport { error, report_level: level, formatted_message, report_id };
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so nothing else reaches ERROR_REPORTS or REPORT_COUNT during this write.
     unsafe {
         if REPORT_COUNT < ERROR_REPORTS.len() {
             ERROR_REPORTS[REPORT_COUNT] = Some(report);

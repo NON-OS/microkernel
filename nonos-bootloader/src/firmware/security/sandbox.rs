@@ -51,11 +51,8 @@ pub fn create_firmware_sandbox(cfg: SandboxConfig) -> Result<u32, SandboxResult>
     {
         return Err(SandboxResult::InvalidConfig);
     }
-    static mut NEXT_ID: u32 = 1;
-    let sid = unsafe {
-        NEXT_ID += 1;
-        NEXT_ID - 1
-    };
+    static NEXT_ID: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(1);
+    let sid = NEXT_ID.fetch_add(1, core::sync::atomic::Ordering::Relaxed);
     if cfg.memory_limit > 1024 * 1024 * 1024 {
         return Err(SandboxResult::MemoryExceeded);
     }

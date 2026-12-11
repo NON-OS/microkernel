@@ -75,6 +75,9 @@ impl MemoryCache {
                 e.access_count = e.access_count.saturating_add(1);
                 e.last_access = ts();
                 self.hits += 1;
+                // SAFETY: a valid entry pointer and length are those of the
+                // `'static` slice cache_firmware was given, so the bytes are
+                // alive and never written through this shared view.
                 return Some(unsafe {
                     core::slice::from_raw_parts(e.data_ptr as *const u8, e.data_size as usize)
                 });
@@ -85,7 +88,9 @@ impl MemoryCache {
     }
 }
 
-pub fn cache_firmware(c: &mut MemoryCache, ft: FirmwareType, data: &[u8]) -> CacheResult {
+/// `data` is `'static`: the cache keeps its address and length and hands the
+/// bytes back later, so they must outlive every read of the entry.
+pub fn cache_firmware(c: &mut MemoryCache, ft: FirmwareType, data: &'static [u8]) -> CacheResult {
     if data.len() > 16 * 1024 * 1024 {
         return CacheResult::Error;
     }
@@ -141,10 +146,8 @@ pub fn invalidate_cache(c: &mut MemoryCache, ft: FirmwareType) -> bool {
     }
     false
 }
+/// A sequence number, not a time: each call one more than the last.
 fn ts() -> u32 {
-    static mut C: u32 = 0;
-    unsafe {
-        C += 1;
-        C
-    }
+    static C: core::sync::atomic::AtomicU32 = core::sync::atomic::AtomicU32::new(0);
+    C.fetch_add(1, core::sync::atomic::Ordering::Relaxed).wrapping_add(1)
 }

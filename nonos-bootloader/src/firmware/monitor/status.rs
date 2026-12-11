@@ -56,9 +56,14 @@ impl StatusFlag {
     }
 }
 pub fn get_firmware_status(ft: FirmwareType) -> Option<FirmwareStatus> {
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so no write to GLOBAL_MONITOR runs during this read; get_status returns a
+    // clone.
     unsafe { GLOBAL_MONITOR.get_status(ft) }
 }
 pub fn update_status(ft: FirmwareType, fl: StatusFlag, h: HealthStatus) -> bool {
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so this is the one live reference to GLOBAL_MONITOR while it is written.
     unsafe { GLOBAL_MONITOR.update_firmware_status(ft, fl, h) }
 }
 impl StatusMonitor {

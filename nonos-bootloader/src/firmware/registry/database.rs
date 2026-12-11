@@ -55,6 +55,9 @@ impl FirmwareDatabase {
     }
     pub fn get_firmware_data(&self, ft: FirmwareType) -> Option<&[u8]> {
         let e = lookup_firmware(self, ft)?;
+        // SAFETY: an entry pointer and length are those of the `'static`
+        // slice register_firmware was given (non-empty, checked there), so the
+        // bytes are alive and only read through this shared view.
         unsafe { Some(core::slice::from_raw_parts(e.data_ptr as *const u8, e.data_size as usize)) }
     }
     pub fn get_metadata(&self, ft: FirmwareType) -> Option<&FirmwareMetadata> {
@@ -66,7 +69,7 @@ pub fn register_firmware(
     db: &mut FirmwareDatabase,
     ft: FirmwareType,
     m: FirmwareMetadata,
-    data: &[u8],
+    data: &'static [u8],
 ) -> DatabaseResult {
     if db.count >= db.entries.len() {
         return DatabaseResult::DatabaseFull;

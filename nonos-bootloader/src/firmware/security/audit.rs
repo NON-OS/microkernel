@@ -57,6 +57,9 @@ pub fn log_firmware_access(firmware_id: u32, access_type: u8) -> AuditResult {
 }
 
 pub fn log_security_event(event: SecurityEvent, severity: u8, context: u32) -> AuditResult {
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so nothing else reads or writes AUDIT_BUFFER, AUDIT_INDEX or TS during this
+    // update, and the index is checked against the buffer first.
     unsafe {
         if AUDIT_INDEX >= AUDIT_BUFFER.len() {
             return AuditResult::BufferFull;
@@ -70,9 +73,14 @@ pub fn log_security_event(event: SecurityEvent, severity: u8, context: u32) -> A
 }
 
 pub fn get_high_severity_count() -> usize {
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so no write runs during this read; AUDIT_INDEX never passes the buffer
+    // length.
     unsafe { AUDIT_BUFFER[..AUDIT_INDEX].iter().filter(|e| e.severity >= 4).count() }
 }
 pub fn get_latest_event() -> Option<(SecurityEvent, u64, u32)> {
+    // SAFETY: the loader runs on one CPU, registers no UEFI event or timer and starts no other
+    // processor, so no write runs during this read, and the entry read is below AUDIT_INDEX.
     unsafe {
         if AUDIT_INDEX == 0 {
             None
