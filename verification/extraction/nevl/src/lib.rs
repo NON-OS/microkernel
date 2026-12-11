@@ -36,6 +36,10 @@ pub fn record_head_decode(input: &[u8]) -> Result<record::RecordHead, error::Log
     record::RecordHead::decode(input)
 }
 
+pub fn record_head_to_bytes(head: &record::RecordHead) -> [u8; 24] {
+    head.to_bytes()
+}
+
 pub fn header_decode(input: &[u8]) -> Result<header::LogHeader, error::LogError> {
     header::LogHeader::decode(input)
 }

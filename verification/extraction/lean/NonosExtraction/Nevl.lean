@@ -263,8 +263,55 @@ structure record.RecordHead where
   source : Std.U16
   len : Std.U32
 
+/-- [nonos_nevl::record::{nonos_nevl::record::RecordHead}::to_bytes]:
+    Source: 'src/../../../../userland/nonos_eventlog/src/record.rs', lines 45:4-53:5
+    Visibility: public -/
+def record.RecordHead.to_bytes
+  (self : record.RecordHead) : Result (Array Std.U8 24#usize) := do
+  let b := Array.repeat 24#usize 0#u8
+  let (s, index_mut_back) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) b
+      { start := 0#usize, «end» := 8#usize }
+  let a ← lift (core.num.U64.to_le_bytes self.seq)
+  let s1 ← lift (Array.to_slice a)
+  let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+  let b1 := index_mut_back s2
+  let (s3, index_mut_back1) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) b1
+      { start := 8#usize, «end» := 16#usize }
+  let a1 ← lift (core.num.U64.to_le_bytes self.t_ms)
+  let s4 ← lift (Array.to_slice a1)
+  let s5 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+  let b2 := index_mut_back1 s5
+  let (s6, index_mut_back2) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) b2
+      { start := 16#usize, «end» := 18#usize }
+  let a2 ← lift (core.num.U16.to_le_bytes self.kind)
+  let s7 ← lift (Array.to_slice a2)
+  let s8 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s6 s7
+  let b3 := index_mut_back2 s8
+  let (s9, index_mut_back3) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) b3
+      { start := 18#usize, «end» := 20#usize }
+  let a3 ← lift (core.num.U16.to_le_bytes self.source)
+  let s10 ← lift (Array.to_slice a3)
+  let s11 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s9 s10
+  let b4 := index_mut_back3 s11
+  let (s12, index_mut_back4) ←
+    core.array.Array.index_mut (core.ops.index.IndexMutSlice
+      (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) b4
+      { start := 20#usize, «end» := 24#usize }
+  let a4 ← lift (core.num.U32.to_le_bytes self.len)
+  let s13 ← lift (Array.to_slice a4)
+  let s14 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s12 s13
+  ok (index_mut_back4 s14)
+
 /-- [nonos_nevl::record::{nonos_nevl::record::RecordHead}::decode]:
-    Source: 'src/../../../../userland/nonos_eventlog/src/record.rs', lines 44:4-53:5
+    Source: 'src/../../../../userland/nonos_eventlog/src/record.rs', lines 55:4-64:5
     Visibility: public -/
 def record.RecordHead.decode
   (input : Slice Std.U8) :
@@ -324,8 +371,15 @@ def record_head_decode
   := do
   record.RecordHead.decode input
 
-/-- [nonos_nevl::header_decode]:
+/-- [nonos_nevl::record_head_to_bytes]:
     Source: 'src/lib.rs', lines 39:0-41:1
+    Visibility: public -/
+def record_head_to_bytes
+  (head : record.RecordHead) : Result (Array Std.U8 24#usize) := do
+  record.RecordHead.to_bytes head
+
+/-- [nonos_nevl::header_decode]:
+    Source: 'src/lib.rs', lines 43:0-45:1
     Visibility: public -/
 def header_decode
   (input : Slice Std.U8) :

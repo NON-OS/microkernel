@@ -60,7 +60,44 @@ theorem array_enough (N : Std.Usize) (c : bytes.Cursor)
   simp [ht, lift, Array.to_slice_mut, Array.repeat, Array.to_slice, core.slice.Slice.copy_from_slice,
     core.result.Result.Insts.CoreOpsTry.branch, Array.from_slice, Slice.len, hlen]
 
+/-! ### Little-endian bytes read back the number they were made from -/
+
+/-- `from_le_bytes` undoes `to_le_bytes`: a number written little-endian
+    reads back as itself. -/
+theorem u64_le_roundtrip (x : Std.U64) :
+    core.num.U64.from_le_bytes (core.num.U64.to_le_bytes x) = x := by
+  rcases x with ⟨b⟩
+  simp only [core.num.U64.from_le_bytes, core.num.U64.to_le_bytes]
+  congr 1
+  have hl : List.map U8.bv (List.map (@UScalar.mk UScalarTy.U8) b.toLEBytes) = b.toLEBytes := by
+    rw [List.map_map]; exact List.map_id _
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_cast, hl, BitVec.fromLEBytes_toLEBytes (by decide), BitVec.toNat_cast]
+
+theorem u32_le_roundtrip (x : Std.U32) :
+    core.num.U32.from_le_bytes (core.num.U32.to_le_bytes x) = x := by
+  rcases x with ⟨b⟩
+  simp only [core.num.U32.from_le_bytes, core.num.U32.to_le_bytes]
+  congr 1
+  have hl : List.map U8.bv (List.map (@UScalar.mk UScalarTy.U8) b.toLEBytes) = b.toLEBytes := by
+    rw [List.map_map]; exact List.map_id _
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_cast, hl, BitVec.fromLEBytes_toLEBytes (by decide), BitVec.toNat_cast]
+
+theorem u16_le_roundtrip (x : Std.U16) :
+    core.num.U16.from_le_bytes (core.num.U16.to_le_bytes x) = x := by
+  rcases x with ⟨b⟩
+  simp only [core.num.U16.from_le_bytes, core.num.U16.to_le_bytes]
+  congr 1
+  have hl : List.map U8.bv (List.map (@UScalar.mk UScalarTy.U8) b.toLEBytes) = b.toLEBytes := by
+    rw [List.map_map]; exact List.map_id _
+  apply BitVec.eq_of_toNat_eq
+  rw [BitVec.toNat_cast, hl, BitVec.fromLEBytes_toLEBytes (by decide), BitVec.toNat_cast]
+
 #print axioms NonosExtraction.Nevl.take_enough
 #print axioms NonosExtraction.Nevl.array_enough
+#print axioms NonosExtraction.Nevl.u64_le_roundtrip
+#print axioms NonosExtraction.Nevl.u32_le_roundtrip
+#print axioms NonosExtraction.Nevl.u16_le_roundtrip
 
 end NonosExtraction.Nevl
