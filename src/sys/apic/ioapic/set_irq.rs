@@ -55,6 +55,8 @@ pub fn ioapic_set_irq(irq: u8, vector: u8, dest: u8, flags: u32) {
     // added later is covered without anyone remembering to.
     crate::hardware::broker::irq::reserved::reserve(gsi);
 
+    // SAFETY: local_pin is one of the entries of the chip (checked above), and
+    // the line was just reserved for the kernel, which means this route.
     unsafe {
         let reg_low = IOAPIC_REDTBL + local_pin * 2;
         let reg_high = reg_low + 1;

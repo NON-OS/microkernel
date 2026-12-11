@@ -24,6 +24,8 @@ use crate::sys::serial;
 pub(super) fn disable_pic() {
     serial::println(b"[APIC] Disabling legacy PIC (8259A)...");
 
+    // SAFETY: ports 0x20/0x21 and 0xA0/0xA1 are the two 8259As on every PC;
+    // this is their documented init sequence, ending with every line masked.
     unsafe {
         // ICW1: start init, ICW4 needed.
         outb(0x20, 0x11);

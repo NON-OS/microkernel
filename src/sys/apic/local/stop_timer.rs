@@ -20,6 +20,8 @@ use super::regs::lapic_write_raw;
 // Mask the timer LVT and zero the initial count so the next outgoing
 // tick will not arrive. Safe to call on an already-stopped timer.
 pub fn stop_timer() {
+    // SAFETY: the timer LVT and initial count are writable in both modes;
+    // masking the LVT and zeroing the count only stops the timer of this cpu.
     unsafe {
         lapic_write_raw(LAPIC_LVT_TIMER, LVT_MASKED);
         lapic_write_raw(LAPIC_TIMER_INIT, 0);

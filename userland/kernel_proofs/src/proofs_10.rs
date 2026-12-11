@@ -67,3 +67,7 @@ mod cow_copy_tests;
 /// The mapper of the MMU refuses a large page before following it.
 #[path = "mmu_block_tests.rs"]
 mod mmu_block_tests;
+
+/// The local APIC accessors take only register-shaped offsets.
+#[path = "lapic_shape/mod.rs"]
+pub mod lapic_shape;

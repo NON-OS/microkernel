@@ -35,6 +35,8 @@ pub fn disable_irq(irq: u8) {
     }
     let local_pin = gsi - gsi_base;
 
+    // SAFETY: local_pin is below the entry count of the chip (checked above), so
+    // reg_low is its redirection entry; setting the mask bit only stops it.
     unsafe {
         let reg_low = IOAPIC_REDTBL + local_pin * 2;
         let current = ioapic_read(reg_low);

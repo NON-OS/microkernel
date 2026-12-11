@@ -44,14 +44,20 @@ const X2APIC_MSR_BASE: u32 = 0x800;
 // some real firmware does not, and leaving it clear is exactly the "boots but
 // the timer never ticks" symptom.
 pub(in crate::sys::apic) fn detect_mode() {
+    // SAFETY: IA32_APIC_BASE exists on every part with a local APIC, which
+    // x86_64 requires; reading it changes nothing.
     let mut base = unsafe { rdmsr(IA32_APIC_BASE) };
     if base & plan::BASE_ENABLE == 0 {
         base = (base & !plan::BASE_EXTD) | plan::BASE_ENABLE;
+        // SAFETY: disabled to xAPIC-enabled is a legal transition (SDM 10.12.5),
+        // the rest of the value as read.
         unsafe { wrmsr(IA32_APIC_BASE, base) };
     }
     let mut x2 = base & plan::BASE_EXTD != 0;
     if !x2 && cpu_has_x2apic() && madt_requires_x2apic() {
         base |= plan::BASE_EXTD;
+        // SAFETY: xAPIC-enabled to x2APIC is legal once CPUID reports x2APIC,
+        // checked just above.
         unsafe { wrmsr(IA32_APIC_BASE, base) };
         x2 = true;
     }
@@ -64,9 +70,12 @@ pub(in crate::sys::apic) fn detect_mode() {
 /// of x2APIC is through disabled; `plan::base_transition` gives the writes.
 pub(in crate::sys::apic) fn enter_mode_on_ap() {
     let want = LAPIC_X2.load(Ordering::Acquire);
+    // SAFETY: IA32_APIC_BASE exists on every part with a local APIC.
     let current = unsafe { rdmsr(IA32_APIC_BASE) };
     let (writes, n) = plan::base_transition(current, want);
     for value in &writes[..n] {
+        // SAFETY: plan::base_transition gives only legal steps between modes,
+        // passing through disabled where the SDM requires it.
         unsafe { wrmsr(IA32_APIC_BASE, *value) };
     }
 }
@@ -88,10 +97,18 @@ pub(in crate::sys::apic) fn is_x2(reg_order: Ordering) -> bool {
     LAPIC_X2.load(reg_order)
 }
 
-pub(in crate::sys::apic) fn read(reg: u32) -> u32 {
+/// # Safety
+/// x2APIC mode is on and `reg` names a register readable in it.
+pub(in crate::sys::apic) unsafe fn read(reg: u32) -> u32 {
+    // SAFETY: the MSR for a readable register in x2APIC mode exists and
+    // reads without side effect (this function contract).
     unsafe { rdmsr(X2APIC_MSR_BASE + (reg >> 4)) as u32 }
 }
 
-pub(in crate::sys::apic) fn write(reg: u32, value: u32) {
+/// # Safety
+/// x2APIC mode is on and `reg` names a register writable in it.
+pub(in crate::sys::apic) unsafe fn write(reg: u32, value: u32) {
+    // SAFETY: the MSR for a writable register in x2APIC mode exists (this
+    // function contract); what the write does is the caller to mean.
     unsafe { wrmsr(X2APIC_MSR_BASE + (reg >> 4), value as u64) }
 }

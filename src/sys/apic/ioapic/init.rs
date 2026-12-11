@@ -33,6 +33,8 @@ pub fn init_ioapic() {
     disable_pic();
     adopt_madt_ioapic_base();
 
+    // SAFETY: the version register, then each redirection entry below the
+    // count it reports, every one written masked.
     unsafe {
         let ver = ioapic_read(IOAPIC_VER);
         let max_redir = ((ver >> 16) & 0xFF) as u8;
@@ -48,6 +50,7 @@ pub fn init_ioapic() {
 
     IOAPIC_INIT.store(true, Ordering::SeqCst);
 
+    // SAFETY: the ID register, only read.
     let id = unsafe { (ioapic_read(IOAPIC_ID) >> 24) & 0x0F };
     let max_redir = IOAPIC_MAX_REDIR.load(Ordering::Relaxed);
     let base = IOAPIC_BASE.load(Ordering::Relaxed);

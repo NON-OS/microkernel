@@ -23,6 +23,8 @@ use super::regs::lapic_write_raw;
 // LAPIC would already have faulted long before the first interrupt.
 #[inline]
 pub fn eoi() {
+    // SAFETY: EOI is writable in both modes, and a write of 0 ends the
+    // interrupt in service, which is what an IRQ handler calling this means.
     unsafe {
         lapic_write_raw(LAPIC_EOI, 0);
     }

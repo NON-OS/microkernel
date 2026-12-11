@@ -14,42 +14,63 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::Ordering;
+use core::sync::atomic::{AtomicU64, Ordering};
 
 use super::constants::IOAPIC_WIN;
 use super::state::IOAPIC_BASE;
 use crate::arch::x86_64::interrupt::ioapic::reg_lock::locked;
 
-/*
- * SAFETY: caller has confirmed the IOAPIC was discovered and the MMIO
- * base is mapped uncached in kernel space. Two volatile MMIO ops per
- * register access, made under the IOAPIC register lock so the index and
- * the window stay paired; a sequence of accesses is not atomic as a whole.
- */
-pub(super) unsafe fn ioapic_read(reg: u32) -> u32 {
-    unsafe {
-        let base = IOAPIC_BASE.load(Ordering::Relaxed);
-        let regsel = base as *mut u32;
-        let window = (base + IOAPIC_WIN as u64) as *mut u32;
-        /*
-         * The same chip the broker programs: share its register lock so the
-         * index and the window are never split by another CPU.
-         */
-        locked(|| {
-            core::ptr::write_volatile(regsel, reg);
-            core::ptr::read_volatile(window)
-        })
+/// Accesses refused because the identity map of the loader was gone: it is the
+/// only mapping of IOAPIC_BASE, a physical address from the MADT, and this
+/// driver programs the chip only from the init_core_systems of the boot, before it
+/// goes. A later caller is a bug in this module and is counted, not run.
+pub(super) static LATE_ACCESSES: AtomicU64 = AtomicU64::new(0);
+
+/// The chip select and window registers, while they are mapped.
+fn window() -> Option<(*mut u32, *mut u32)> {
+    if !crate::arch::x86_64::paging::boot_identity_live() {
+        LATE_ACCESSES.fetch_add(1, Ordering::Relaxed);
+        return None;
     }
+    let base = IOAPIC_BASE.load(Ordering::Relaxed);
+    Some((base as *mut u32, (base + IOAPIC_WIN as u64) as *mut u32))
 }
 
+/// Read I/O APIC register `reg`; 0 once the chip is no longer mapped.
+///
+/// # Safety
+/// `reg` names a register of the chip (ID, version, or a redirection half
+/// below 2 * the chip entries past IOAPIC_REDTBL).
+pub(super) unsafe fn ioapic_read(reg: u32) -> u32 {
+    let Some((regsel, window)) = window() else { return 0 };
+    /*
+     * The same chip the broker programs: share its register lock so the
+     * index and the window are never split by another CPU.
+     */
+    locked(|| {
+        // SAFETY: both registers lie in the page of the chip, which the identity
+        // map still maps (window), dword-aligned; the select-then-read pair
+        // runs under the register lock of the chip.
+        unsafe {
+            core::ptr::write_volatile(regsel, reg);
+            core::ptr::read_volatile(window)
+        }
+    })
+}
+
+/// Write I/O APIC register `reg`; dropped once the chip is no longer mapped.
+///
+/// # Safety
+/// As `ioapic_read`, and a redirection write routes or masks a line where
+/// the caller means it to.
 pub(super) unsafe fn ioapic_write(reg: u32, value: u32) {
-    unsafe {
-        let base = IOAPIC_BASE.load(Ordering::Relaxed);
-        let regsel = base as *mut u32;
-        let window = (base + IOAPIC_WIN as u64) as *mut u32;
-        locked(|| {
+    let Some((regsel, window)) = window() else { return };
+    locked(|| {
+        // SAFETY: as in ioapic_read: the page of the chip, mapped and aligned,
+        // under its register lock.
+        unsafe {
             core::ptr::write_volatile(regsel, reg);
             core::ptr::write_volatile(window, value);
-        })
-    }
+        }
+    })
 }

@@ -38,6 +38,8 @@ pub fn setup_timer(frequency_hz: u32) {
     let ticks_per_ms = crate::sys::apic::local_calibrate::calibrate_lapic_ticks_per_ms();
     let initial_count = compute_lapic_initial_count(ticks_per_ms, frequency_hz);
 
+    // SAFETY: divide, timer LVT and initial count are writable in both
+    // modes; this sets the periodic timer of this cpu on TIMER_VECTOR.
     unsafe {
         lapic_write_raw(LAPIC_TIMER_DIV, 0x03);
         let timer_config = (TIMER_VECTOR as u32) | TIMER_MODE_PERIODIC;

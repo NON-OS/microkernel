@@ -44,7 +44,9 @@ pub fn init_local_apic() {
 
     LAPIC_INIT.store(true, Ordering::SeqCst);
 
+    // SAFETY: the version and ID registers are readable in both modes.
     let version = unsafe { lapic_read_raw(LAPIC_VERSION) };
+    // SAFETY: the ID register is readable in both modes as well.
     let raw_id = unsafe { lapic_read_raw(LAPIC_ID) };
     let x2 = super::x2apic::is_x2(Ordering::Acquire);
     let id = if x2 { raw_id } else { raw_id >> 24 };

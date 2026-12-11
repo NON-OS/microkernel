@@ -48,6 +48,10 @@ use super::state::{LAPIC_PHYS, LAPIC_X2};
 /// The APIC must be globally enabled in the mode `LAPIC_X2` names, and in
 /// xAPIC mode `LAPIC_BASE` must map the register page.
 pub(in crate::sys::apic) unsafe fn program_local_vectors(is_bsp: bool) {
+    // SAFETY: the APIC is enabled in the mode LAPIC_X2 names (this
+    // function contract); SVR, TPR, the LVTs and ESR are writable and the
+    // version register readable in both modes, and these values set this
+    // the local vectors only of cpu.
     unsafe {
         lapic_write_raw(LAPIC_SVR, SVR_APIC_ENABLE | SPURIOUS_VECTOR);
         lapic_write_raw(LAPIC_TPR, 0);

@@ -21,6 +21,7 @@ mod oneshot;
 mod program;
 mod rebind;
 pub(super) mod regs;
+mod shape;
 mod report;
 mod snapshot;
 mod state;

@@ -41,6 +41,7 @@ pub fn local_apic_id() -> Option<u32> {
     if !LAPIC_INIT.load(Ordering::Acquire) {
         return None;
     }
+    // SAFETY: the ID register is readable in both modes.
     let raw = unsafe { super::regs::lapic_read_raw(super::constants::LAPIC_ID) };
     if LAPIC_X2.load(Ordering::Acquire) {
         Some(raw)

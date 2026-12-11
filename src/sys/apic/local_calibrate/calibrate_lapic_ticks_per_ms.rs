@@ -37,6 +37,9 @@ pub fn calibrate_lapic_ticks_per_ms() -> u64 {
     let window_ms: u64 = 10;
     let tsc_window = (tsc_hz / 1000) * window_ms;
 
+    // SAFETY: divide, initial count and the timer LVT are writable, current
+    // count and the LVT readable, in both modes; the count runs only this
+    // the timer of the cpu, stopped and masked again once it is read.
     unsafe {
         lapic_write_raw(LAPIC_TIMER_DIV, 0x03);
         lapic_write_raw(LAPIC_TIMER_INIT, u32::MAX);
