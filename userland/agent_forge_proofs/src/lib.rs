@@ -23,6 +23,7 @@ pub mod project;
 pub mod scratch;
 pub mod script;
 pub mod sha256;
+pub mod tide_reference;
 pub mod tiny_vocab;
 
 // The engine proofs' tiny model and what it is built with. They are the Tide

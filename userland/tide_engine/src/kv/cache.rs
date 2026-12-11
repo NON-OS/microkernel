@@ -29,7 +29,7 @@ use tide_abi::KvBits;
 pub struct KvCache {
     pub format: KvFormat,
     /// The shared prefix, positions 0..base_len, read and never written.
-    base: Option<Arc<KvCache>>,
+    pub(super) base: Option<Arc<KvCache>>,
     pub(super) base_len: usize,
     pub(super) k: Vec<Rows>,
     pub(super) v: Vec<Rows>,
@@ -99,7 +99,7 @@ impl KvCache {
         self.k.iter_mut().chain(self.v.iter_mut()).for_each(|l| l.truncate(len - self.base_len));
     }
 
-    fn row(&self, keys: bool, layer: usize, pos: usize) -> &[u8] {
+    pub(super) fn row(&self, keys: bool, layer: usize, pos: usize) -> &[u8] {
         match &self.base {
             Some(b) if pos < self.base_len => b.row(keys, layer, pos),
             _ => (if keys { &self.k } else { &self.v })[layer].get(pos - self.base_len),

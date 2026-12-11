@@ -82,7 +82,10 @@ the engine computes it at another width once, when the first session at
 that width opens on it.
 
 `submit` appends tokens to a session and asks for up to `max_new` more; one
-request runs per session at a time. `poll` hands back the tokens generated
+request runs per session at a time. A token is sampled from the logits of a
+token the request runs, so a request that asks for tokens with no input on a
+session whose every token is cached is `EINVAL`
+(`userland/tide_engine/src/engine/submit.rs`). `poll` hands back the tokens generated
 so far and the state of the request: running, or finished by length, by a stop
 token, by `cancel`, or by reaching the context limit.
 

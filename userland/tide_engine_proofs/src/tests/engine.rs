@@ -88,6 +88,7 @@ fn refusals() {
     assert_eq!(e.submit(99, ask(&[1], 1)), Err(errno::ENOENT));
     assert_eq!(e.submit(s, ask(&[m.cfg.n_vocab as u32], 1)), Err(errno::EINVAL));
     assert_eq!(e.submit(s, ask(&[1], m.cfg.n_ctx as u32)), Err(errno::ERANGE));
+    assert_eq!(e.submit(s, ask(&[], 1)), Err(errno::EINVAL), "no token to sample after");
     assert_eq!(e.receipt(42), Err(errno::ENOENT));
     let r = e.submit(s, ask(&[1, 2], 50)).unwrap();
     e.cancel(s).unwrap();

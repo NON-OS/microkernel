@@ -33,6 +33,8 @@ dependencies = [
  "nonos_nox_config",
  "nonos_secp256k1",
  "serde_json",
+ "tide_abi",
+ "tide_bench",
  "tide_engine",
 ]
 

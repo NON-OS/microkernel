@@ -41,7 +41,9 @@ impl Engine {
         if sess.busy() {
             return Err(errno::EBUSY);
         }
-        if s.input.iter().chain(s.stop).any(|t| *t >= n_vocab) {
+        // A token is sampled from the logits of a token run: one must be.
+        let idle = s.max_new > 0 && s.input.is_empty() && sess.cached == sess.context.len();
+        if idle || s.input.iter().chain(s.stop).any(|t| *t >= n_vocab) {
             return Err(errno::EINVAL);
         }
         let (total, slot) = (sess.context.len() + s.input.len() + s.max_new as usize, sess.slot);

@@ -23,6 +23,7 @@ mod llama;
 mod route;
 mod server;
 mod tide;
+mod tide_cache;
 mod tide_open;
 
 pub use abi::{Answer, Ask, Engine, EngineError, Message, Speaker};
