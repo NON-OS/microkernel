@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_uptime_ms};
+use nonos_libc::{ipc_recv_from, mk_uptime_ms};
 
 use super::announce::announce;
 use super::pump::PumpState;
@@ -52,7 +52,7 @@ pub fn run() -> ! {
     let mut last_reap = mk_uptime_ms();
     loop {
         let mut sender = 0u32;
-        let n = mk_ipc_recv_from(0, rx.as_mut_ptr(), RX_LEN, RECV_TIMEOUT_MS, &mut sender);
+        let n = ipc_recv_from(0, &mut rx[..RX_LEN], RECV_TIMEOUT_MS, &mut sender, None);
         let now = mk_uptime_ms();
         if rechoose_now(now.wrapping_sub(last_reap) >= REAP_GAP_MS, pump.take_lost()) {
             last_reap = now;

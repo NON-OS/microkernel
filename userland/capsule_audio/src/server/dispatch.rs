@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_send;
+use nonos_libc::ipc_send;
 
 use super::ops;
 use super::proto::{self, Request};
@@ -59,14 +59,14 @@ pub fn handle(
         };
         let n = proto::encode_open_reply(&req, status, id, tx);
         if n != 0 {
-            let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), n);
+            let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..n]);
         }
         return;
     }
     let status = route(&req, msg, mixer, sink, table, pump, sender);
     let n = proto::encode_reply(&req, status, tx);
     if n != 0 {
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), n);
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..n]);
     }
 }
 
@@ -79,7 +79,7 @@ fn output(sink: &Sink) -> (u32, u32) {
 
 fn send(n: usize, tx: &[u8]) {
     if n != 0 {
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), n);
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..n]);
     }
 }
 
@@ -110,7 +110,7 @@ pub fn no_sink(msg: &[u8], tx: &mut [u8]) {
 pub fn refuse(msg: &[u8], tx: &mut [u8]) {
     let n = proto::encode_reply(&proto::refused(msg), proto::E_INVAL, tx);
     if n != 0 {
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, tx.as_ptr(), n);
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &tx[..n]);
     }
 }
 
