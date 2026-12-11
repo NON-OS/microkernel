@@ -1,0 +1,35 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# Proofs for tide_engine on models built here, small enough to check by
+# hand: the GGUF reader on files written byte by byte, each quant format
+# against a plain reading of its layout, the sampler against the ABI page,
+# and the forward pass shown to give every row the same bits whatever else
+# shares its batch and however many threads run it.
+
+[package]
+name = "tide_engine_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+tide_engine = { path = "../tide_engine" }
+tide_bench = { path = "../tide_bench" }
