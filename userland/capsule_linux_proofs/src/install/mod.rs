@@ -44,6 +44,10 @@ pub mod pkg;
 
 #[path = "../../../capsule_linux/src/linux/install/index.rs"]
 pub mod index;
+#[path = "../../../capsule_linux/src/linux/install/index_age.rs"]
+pub mod index_age;
+#[cfg(test)]
+mod index_age_tests;
 #[path = "../../../capsule_linux/src/linux/install/index_find.rs"]
 pub mod index_find;
 #[path = "../../../capsule_linux/src/linux/install/install_if.rs"]

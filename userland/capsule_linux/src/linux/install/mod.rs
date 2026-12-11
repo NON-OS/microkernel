@@ -39,6 +39,7 @@ mod http;
 mod http_reply;
 mod image;
 mod index;
+mod index_age;
 mod index_find;
 mod install_if;
 mod isa;

@@ -16,8 +16,10 @@
 
 //! The Release file of a suite: the SHA-256 of every index it vouches for.
 //!
-//! Valid-Until is not checked: this machine has no clock it trusts for it,
-//! so a replayed older Release is not caught here. It is said, not hidden.
+//! Valid-Until is not checked: this machine has no clock it trusts for it.
+//! A replayed Release older than one taken before is refused by its Date
+//! (release_date.rs, record/floor.rs); the first one an install takes is
+//! held only to its signature.
 
 use alloc::string::String;
 use alloc::vec::Vec;

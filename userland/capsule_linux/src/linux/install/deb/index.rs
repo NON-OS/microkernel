@@ -25,14 +25,17 @@ use nonos_openpgp::{dearmor, Key};
 
 use super::packages::{stanzas, Record};
 use super::release::sums;
+use super::release_date::release_date;
 use super::source::{components, Source};
 use crate::linux::install::pgp::signed;
+use crate::linux::install::record::floor::{may_take, took};
 use crate::linux::install::unpacked::decompressed;
 
 const ARCH: &str = "binary-amd64";
 const LISTS: [&str; 2] = ["Packages.xz", "Packages.gz"];
 
-/// None if the Release does not verify, or a Packages file does not match it.
+/// None if the Release does not verify, is undated or older than one taken
+/// before (NKA-2026-120), or a Packages file does not match it.
 pub fn load(src: &Source, ring: &[Key]) -> Option<Vec<Record>> {
     let release = src.get(&format!("dists/{}/Release", src.suite))?;
     let sig = src.get(&format!("dists/{}/Release.gpg", src.suite))?;
@@ -40,7 +43,13 @@ pub fn load(src: &Source, ring: &[Key]) -> Option<Vec<Record>> {
     if !signed(ring, &sig, &release) {
         return None;
     }
-    let sums = sums(&String::from_utf8_lossy(&release));
+    let text = String::from_utf8_lossy(&release);
+    let key = format!("deb-{}", src.suite);
+    let Some(date) = release_date(&text).filter(|d| may_take(&key, *d)) else {
+        say(b"[LINUX] refused: the Release is undated or older than one taken before\n");
+        return None;
+    };
+    let sums = sums(&text);
     let mut out = Vec::new();
     for comp in components() {
         let Some((path, sum)) = LISTS.iter().find_map(|l| {
@@ -60,7 +69,11 @@ pub fn load(src: &Source, ring: &[Key]) -> Option<Vec<Record>> {
         drop(raw);
         out.extend(stanzas(&String::from_utf8_lossy(&text)));
     }
-    (!out.is_empty()).then_some(out)
+    if out.is_empty() {
+        return None;
+    }
+    took(&key, date);
+    Some(out)
 }
 
 fn say(line: &[u8]) {

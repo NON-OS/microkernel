@@ -17,15 +17,19 @@
 //! Fetching and joining the branch indexes.
 
 use alloc::format;
+use alloc::vec::Vec;
 
 use super::super::auth::{rsa_verify, signed_index};
 use super::super::http::get::get;
 use super::super::index::Index;
+use super::super::index_age::newest_build;
+use super::super::record::floor::{may_take, took};
 use super::super::run::{ARCH, BRANCHES, RELEASE};
 use super::super::tar::entries;
 
 pub(in crate::linux::install) fn load_index() -> Option<Index> {
     let mut index = Index::default();
+    let mut ages = Vec::new();
     for (at, branch) in BRANCHES.iter().enumerate() {
         let path = format!("/alpine/{RELEASE}/{branch}/{ARCH}/APKINDEX.tar.gz");
         let raw = get(&path)?;
@@ -38,12 +42,23 @@ pub(in crate::linux::install) fn load_index() -> Option<Index> {
             say(b"[LINUX] package index signature did not verify\n");
             return None;
         };
-        for entry in entries(&plain) {
-            if entry.name.ends_with(b"APKINDEX") {
-                index.add(entry.body, at);
-            }
-        }
+        let lists = entries(&plain).into_iter().filter(|e| e.name.ends_with(b"APKINDEX"));
+        let lists: Vec<_> = lists.collect();
+        /*
+         * A branch older than the one taken before is a replay: its
+         * dependencies may be ones the archive has since replaced
+         * (NKA-2026-120). It refuses the whole index, as a bad signature does.
+         */
+        let key = format!("apk-{RELEASE}-{branch}");
+        let age = lists.iter().filter_map(|e| newest_build(e.body)).max();
+        let Some(age) = age.filter(|a| may_take(&key, *a)) else {
+            say(b"[LINUX] package index is undated or older than one taken before\n");
+            return None;
+        };
+        lists.iter().for_each(|e| index.add(e.body, at));
+        ages.push((key, age));
     }
+    ages.iter().for_each(|(key, age)| took(key, *age));
     Some(index)
 }
 

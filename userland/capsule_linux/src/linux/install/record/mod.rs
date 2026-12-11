@@ -17,6 +17,7 @@
 //! What an install keeps of a program: which one a package starts as, and the word of the machine for it.
 
 pub(super) mod closure;
+pub(super) mod floor;
 pub(super) mod program;
 pub(super) mod vouch;
 

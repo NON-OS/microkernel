@@ -28,6 +28,7 @@ mod needs;
 mod packages;
 mod pinned;
 mod release;
+mod release_date;
 mod run;
 mod source;
 
