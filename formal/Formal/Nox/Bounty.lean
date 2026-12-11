@@ -7,10 +7,10 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The money of `NoxProofBounty` (docs/nox/os-contracts.md, piece 9;
-`nox/package/contracts/src/proof`, spec `PROOF-BOUNTY.md`), as the proposed
-Vyper port keeps it: no timelock, guardian or `setJuryFee`, so the jury fee
-is fixed at deployment. A poster reward and jury fee are held while the
+The money of `nox/vyper/src/NoxProofBounty.vy` (spec `PROOF-BOUNTY.md`):
+no timelock, guardian or `setJuryFee`, so the jury fee is fixed at
+deployment. `payout` is `onVerdict` and `_default` in `proof_judging.vy`,
+over `_share` and `_close` in `proof_state.vy`. A poster reward and jury fee are held while the
 bounty is open; bonded machines commit and reveal; the jury verdict, or a
 judgement with nothing revealed, closes the bounty and credits the reward
 and the fee out (`ProofJudging.onVerdict`, `_default`, `_payJurors`).

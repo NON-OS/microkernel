@@ -70,8 +70,8 @@ that hold, settle, refund, pay a pool share and withdraw.
 - `bounty_balance`, `bounty_held`, `bounty_cover`, `payout_whole`,
   `closes_once`, `no_proof_refund`, `default_pays_claimants`
   (`Bounty.lean`, `BountyInv.lean`, `BountyRun.lean`): the money of
-  `NoxProofBounty` as a port without timelock, guardian or `setJuryFee`
-  keeps it. The balance is the total credit plus what is held (P14 of
+  `NoxProofBounty.vy` (`proof_judging.vy` `onVerdict`, `_default`; `proof_state.vy`
+  `_share`, `_close`), which has no timelock, guardian or `setJuryFee`. The balance is the total credit plus what is held (P14 of
   `PROOF-BOUNTY.md`); what is held is the reward and fee of every bounty not
   closed (P15); any set of distinct addresses holds at most the total
   credit; every closing credits exactly the reward and the fee; a closed
