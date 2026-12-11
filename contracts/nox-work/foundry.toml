@@ -1,0 +1,39 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.31"
+evm_version = "osaka"
+optimizer = true
+optimizer_runs = 200
+via_ir = true
+bytecode_hash = "none"
+deny = "warnings"
+# forge-std v1.9.7 trips solc 0.8.31 deprecation notices (2424); the overflow
+# summary (4591) carries no file to filter by.
+ignored_error_codes = [4591]
+ignored_warnings_from = ["lib/forge-std"]
+remappings = [
+    "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/",
+    "forge-std/=lib/forge-std/src/",
+]
+
+[profile.default.fuzz]
+runs = 1000
+
+[profile.default.invariant]
+runs = 256
+depth = 64
+fail_on_revert = false
+
+[rpc_endpoints]
+mainnet = "${NOX_FORK_RPC}"
+
+[fmt]
+line_length = 100
+
+# Every deadline here is days long (exit, windows, epochs), so the few
+# seconds a proposer can move the timestamp change no outcome.
+[lint]
+exclude_lints = ["block-timestamp"]
