@@ -21,12 +21,32 @@ userland/capsule_libc_test riscv64-nonos-user
     The C library's test suite, built against the NONOS musl (userland/nonos_musl), whose
     system-call overlay carries x86_64 and aarch64. A riscv64 port is that overlay's trap,
     thread and cancellation files for riscv64, as aarch64 has them.
+userland/capsule_libcxx_test riscv64-nonos-user
+    libc++ and its tests are linked against the NONOS C library, whose system-call overlay
+    carries x86_64 and aarch64 (userland/nonos_libcxx/build.sh names those two). A riscv64 port
+    is the overlay port capsule_libc_test waits on, then a riscv64 case in that script.
 userland/capsule_linux riscv64-nonos-user
     The Linux personality serves guests the kernel hosts, and the kernel hosts guests on x86_64
     and aarch64 only (src/arch/guest.rs). A port is guest hosting in the riscv64 kernel first,
     then the register map, signal frame, call numbers and archive keys of the personality.
+userland/capsule_lua_test riscv64-nonos-user
+    The Lua test suite is linked against the NONOS C library (userland/nonos_musl), whose
+    system-call overlay carries x86_64 and aarch64. It waits on the same riscv64 port of that
+    overlay as libc-test.
 userland/capsule_nonos_install aarch64-nonos-user,riscv64-nonos-user
     The installer is written wholly in x86_64 assembly (src/arch/x86_64/asm), system calls and
     all. A port is a rewrite: in Rust over libc, or in each architecture's assembly. It is kept,
     not retired, while it checks each capsule of the install set with MkCapsuleVerify before
     anything is written and capsule_install does not (arch_reach_proofs installer_cover_tests).
+userland/capsule_test262 riscv64-nonos-user
+    QuickJS run-test262 is linked against the NONOS C library (userland/nonos_musl), whose
+    system-call overlay carries x86_64 and aarch64. It waits on the same riscv64 port of that
+    overlay as libc-test.
+userland/capsule_wasm riscv64-nonos-user
+    The wasm runtime is a C program linked against the NONOS C library (userland/nonos_musl),
+    whose system-call overlay carries x86_64 and aarch64. It waits on the riscv64 port of that
+    overlay.
+userland/capsule_zig_test riscv64-nonos-user
+    The NONOS Zig toolchain (userland/nonos_zig) patches the Zig library for x86_64 and aarch64
+    and links against the NONOS C library, which has no riscv64 overlay. A port is that overlay
+    and the riscv64 system-call file of the Zig library.
