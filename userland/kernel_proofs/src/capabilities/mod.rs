@@ -26,6 +26,9 @@ pub(crate) mod token_types;
 pub use token_types::CapabilityToken;
 pub use types::Capability;
 
+mod bit;
+pub use bit::bit_of;
+
 // The real bit-token operations: has/add/remove and the bits<->caps
 // conversions the kernel authorization path executes.
 #[path = "../../../../src/capabilities/bits.rs"]
@@ -43,12 +46,6 @@ pub mod token;
 #[cfg(all(feature = "fuzz", not(test)))]
 #[path = "../cap_core/fuzz_walk.rs"]
 pub mod core_walk;
-
-// The single-bit mask a capability occupies. `Capability::bit` is `pub(crate)`
-// in the kernel; expose it here so the bit-distinctness proof exercises it.
-pub fn bit_of(cap: Capability) -> u64 {
-    cap.bit()
-}
 
 #[cfg(test)]
 mod expiry_word_tests;
