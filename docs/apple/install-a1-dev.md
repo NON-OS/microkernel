@@ -68,8 +68,8 @@ the boot object, and its signature:
 
 `capsule-sign` is `nonos-sign` binary and `sign-kernel` is
 `nonos-bootloader/tools/sign-kernel`. Copy `boot.bin`, `boot.bin.sig`,
-`ed25519.pub`, `mldsa65.pub` and `nonos-src.tar.gz` to the USB drive, and
-write down the SHA-256. The two `.seed` files stay on the build host.
+`ed25519.pub`, `mldsa65.pub` and `nonos-src.tar.gz` to the Mac, on a USB
+drive or by any other means, and write down the SHA-256. The two `.seed` files stay on the build host.
 
 ## 2. On the Mac, in macOS, once
 
@@ -77,13 +77,15 @@ write down the SHA-256. The two `.seed` files stay on the build host.
    asks to install the tools: Install, then Agree.
 2. Install Rust for this user: `curl --proto '=https' -sSf https://sh.rustup.rs | sh`.
    It asks how to proceed: 1, the default. Then open a new terminal.
-3. With the drive mounted at `/Volumes/A1`, unpack the source and build the
-   development installer:
+3. The five files may sit in any folder: a USB drive mounted at
+   `/Volumes/A1`, or a copy such as `~/Desktop/A1`. Name it once, then
+   unpack the source and build the development installer:
 
-        mkdir ~/nonos && tar xzf /Volumes/A1/nonos-src.tar.gz -C ~/nonos
+        A1=~/Desktop/A1
+        mkdir ~/nonos && tar xzf "$A1/nonos-src.tar.gz" -C ~/nonos
         cd ~/nonos/tools/nonos-install-mac
-        NONOS_TRUST_ANCHOR_PUBKEY=/Volumes/A1/ed25519.pub \
-        NONOS_MLDSA65_PUBKEY=/Volumes/A1/mldsa65.pub \
+        NONOS_TRUST_ANCHOR_PUBKEY="$A1/ed25519.pub" \
+        NONOS_MLDSA65_PUBKEY="$A1/mldsa65.pub" \
             cargo build --release --features dev-trust
 
 The installer is `target/release/nonos-install-mac`. Its log is
@@ -115,8 +117,11 @@ the rest may be skipped. Then shut down and start the default macOS again
 
 ## 5. Verify and place the stage
 
-    sudo target/release/nonos-install-mac stage --from /Volumes/A1 \
-        --sha256 <the SHA-256 from step 1> --dev-trust /Volumes/A1
+    sudo target/release/nonos-install-mac stage --from "$A1" \
+        --sha256 <the SHA-256 from step 1> --dev-trust "$A1"
+
+`--from` and `--dev-trust` take the folder from step 2 as a path; the shell
+expands `$A1` before `sudo` runs. In a new terminal, set `A1` again first.
 
 It checks `boot.bin` against that SHA-256 and both signatures before it
 writes anything (`src/verify.rs`). It finds the NONOS volume group,
