@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+/* A listing id another source already holds. */
+pub(in super::super) const E_EXIST: i32 = -17;
 pub(in super::super) const E_INVAL: i32 = -22;
 pub(in super::super) const E_NODATA: i32 = -61;
 pub(in super::super) const E_KEYREJECTED: i32 = -129;

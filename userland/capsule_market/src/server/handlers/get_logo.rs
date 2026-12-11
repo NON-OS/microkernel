@@ -28,11 +28,11 @@ use crate::server::payload::{body_slot, reply_with_body};
 use crate::store::Store;
 
 pub(crate) fn handle(store: &Store, body: &[u8], req: &Request, tx: &mut [u8]) {
-    let Some(accepted) = store.current() else {
-        return reply_status(tx, req, E_NODATA);
-    };
     let Some(listing_id) = read_lp_str(body) else {
         return reply_status(tx, req, E_INVAL);
+    };
+    let Some(accepted) = store.holding(listing_id) else {
+        return reply_status(tx, req, E_NODATA);
     };
     let Some(entry) = accepted.index.entries.iter().find(|e| e.listing_id == listing_id) else {
         return reply_status(tx, req, E_NODATA);

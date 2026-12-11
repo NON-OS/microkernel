@@ -18,4 +18,4 @@ mod error;
 mod load;
 
 pub use error::IngestError;
-pub use load::load_verified;
+pub use load::{load_local, load_verified, Verified};

@@ -23,7 +23,10 @@ pub const OP_GET_RELEASE: u16 = 4;
 pub const OP_INSTALL_READY: u16 = 5;
 pub const OP_HEALTHCHECK: u16 = 6;
 pub const OP_GET_COMMERCE: u16 = 7;
-/// The box a Linux release is sold with, for init's install (I-C5).
+/// The box a Linux release is sold with, for the install of the init (I-C5).
 pub const OP_GET_LINUX_POLICY: u16 = 8;
-/// A listing's logo, checked against the BLAKE3 its signed entry names.
+/// The logo of a listing, checked against the BLAKE3 its signed entry names.
 pub const OP_GET_LOGO: u16 = 9;
+/// A one-entry index a developer signed on this machine (`nonos dev
+/// publish`), listed apart from the operator catalogue.
+pub const OP_PUBLISH_LOCAL: u16 = 10;

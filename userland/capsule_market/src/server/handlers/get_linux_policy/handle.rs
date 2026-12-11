@@ -24,11 +24,11 @@ use crate::server::payload::{body_slot, reply_with_body};
 use crate::store::Store;
 
 pub(crate) fn handle(store: &Store, body: &[u8], req: &Request, tx: &mut [u8]) {
-    let Some(accepted) = store.current() else {
-        return reply_status(tx, req, E_NODATA);
-    };
     let Some((listing_id, release_id)) = parse_pair(body) else {
         return reply_status(tx, req, E_INVAL);
+    };
+    let Some(accepted) = store.holding(listing_id) else {
+        return reply_status(tx, req, E_NODATA);
     };
     let publisher = |entry, release| accepted.publisher_signature_verified(entry, release);
     let found =

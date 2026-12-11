@@ -25,10 +25,10 @@ mod ops;
 pub(crate) use decode::decode_request;
 pub(crate) use encode::{encode_response_header, write_status};
 pub(crate) use endpoint::KERNEL_REPLY_ENDPOINT;
-pub(crate) use errno::{E_INVAL, E_KEYREJECTED, E_MSGSIZE, E_NODATA, E_STALE};
+pub(crate) use errno::{E_EXIST, E_INVAL, E_KEYREJECTED, E_MSGSIZE, E_NODATA, E_STALE};
 pub(crate) use header::{Request, HDR_LEN, RESP_HDR_LEN};
 pub(crate) use limits::{RX_BUF_LEN, STATUS_LEN, TX_BUF_LEN};
 pub(crate) use ops::{
     OP_GET_APP, OP_GET_COMMERCE, OP_GET_LINUX_POLICY, OP_GET_LOGO, OP_GET_RELEASE, OP_HEALTHCHECK,
-    OP_INSTALL_READY, OP_LIST_APPS, OP_LOAD_INDEX,
+    OP_INSTALL_READY, OP_LIST_APPS, OP_LOAD_INDEX, OP_PUBLISH_LOCAL,
 };

@@ -16,8 +16,10 @@
 
 mod constants;
 mod load_verified;
+mod local;
 mod verified;
 mod verify_publisher_signatures;
 
 pub use load_verified::load_verified;
+pub use local::load_local;
 pub use verified::Verified;

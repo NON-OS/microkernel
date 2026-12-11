@@ -14,8 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+extern crate alloc;
+
+use alloc::vec::Vec;
+
 use super::Accepted;
 
 pub struct Store {
     pub(super) accepted: Option<Accepted>,
+    /* Indexes published on this machine (local.rs). */
+    pub(super) local: Vec<Accepted>,
 }

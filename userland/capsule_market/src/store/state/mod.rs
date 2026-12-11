@@ -15,12 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod accepted;
-mod current;
 mod empty;
+mod holding;
 mod install;
 mod last_serial;
+mod local;
 mod publisher_signature_verified;
 mod store_type;
 
-pub(crate) use accepted::Accepted;
+pub use accepted::Accepted;
+pub use local::NotKept;
 pub use store_type::Store;

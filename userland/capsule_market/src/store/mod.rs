@@ -16,5 +16,5 @@
 
 mod state;
 
-pub(crate) use state::Accepted;
-pub use state::Store;
+pub use state::Accepted;
+pub use state::{NotKept, Store};

@@ -14,10 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+extern crate alloc;
+
+use alloc::vec::Vec;
+
 use super::Store;
 
 impl Store {
     pub const fn empty() -> Self {
-        Self { accepted: None }
+        Self { accepted: None, local: Vec::new() }
     }
 }
