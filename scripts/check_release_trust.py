@@ -22,6 +22,8 @@ Given the slugs the release profiles ship (tools/nix/image.nix, shipped), this
 fails on any without all three files, but for the slugs the baseline names,
 which wait on the next seal. The baseline may only shrink: a slug sealed since
 and still listed fails too, so the list is always exactly what is missing.
+A development-only capsule among them fails whatever the baseline says: the
+release seal never signs one, so no seal could make that kernel build.
 """
 
 import argparse
@@ -29,7 +31,7 @@ import json
 import sys
 from pathlib import Path
 
-from release_trust_lists import drift, read_baseline, read_doc, unnamed
+from release_trust_lists import development_only, drift, read_baseline, read_doc, unnamed
 
 CAPSULES = Path("tools/nix/capsules.json")
 
@@ -64,7 +66,8 @@ def main(argv=None):
     entries = json.loads(CAPSULES.read_text())
     missing = unsealed(entries, a.slugs, lambda p: Path(p).is_file())
     baseline = read_baseline(a.baseline) if a.baseline else set()
-    found = (unnamed(entries, a.slugs) + verdict(missing, baseline, set(a.slugs))
+    found = (unnamed(entries, a.slugs) + development_only(entries, a.slugs)
+             + verdict(missing, baseline, set(a.slugs))
              + (drift(baseline, read_doc(a.doc)) if a.doc else []))
     for line in found:
         print(line, file=sys.stderr)

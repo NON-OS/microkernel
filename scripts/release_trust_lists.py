@@ -53,3 +53,11 @@ def unnamed(entries, slugs):
     known = {e["slug"] for e in entries}
     return [f"release trust: {s} ships in a release profile but capsules.json names no trust files for it"
             for s in sorted(set(slugs) - known)]
+
+
+def development_only(entries, slugs):
+    """A shipped slug the catalogue marks dev_only: no release seal writes its
+    trust set, so a release kernel that embeds it can never be built."""
+    dev = {e["slug"] for e in entries if e.get("dev_only")}
+    return [f"release trust: {s} is development only and ships in a release profile; "
+            "no release seal writes its trust set" for s in sorted(set(slugs) & dev)]
