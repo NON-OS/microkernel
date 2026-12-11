@@ -304,67 +304,52 @@ def hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpEq :
     hardware.broker.dma.import.table_rule.UnimportError.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
-/-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 54:23-54:59 -/
-def
-  hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut
-  (c : hardware.broker.dma.import.table_rule.held_by.closure)
-  (tupled_args : hardware.broker.dma.import.table_rule.Import) :
-  Result (Bool × hardware.broker.dma.import.table_rule.held_by.closure)
+/-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by]: loop body 0:
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 58:4-63:5 -/
+@[rust_loop_body]
+def hardware.broker.dma.import.table_rule.held_by_loop.body
+  (list : Slice hardware.broker.dma.import.table_rule.Import) (pid : Std.U32)
+  (n : Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
   := do
-  if tupled_args.pid = c
-  then ok (¬ tupled_args.device_writes, c)
-  else ok (false, c)
+  let i1 := Slice.len list
+  if i < i1
+  then
+    let i2 ← Slice.index_usize list i
+    let n1 ←
+      if i2.pid = pid
+      then if i2.device_writes
+           then ok n
+           else n + 1#usize
+      else ok n
+    let i3 ← i + 1#usize
+    ok (cont (n1, i3))
+  else ok (done n)
 
-/-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 54:23-54:59 -/
-def
-  hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once
-  (c : hardware.broker.dma.import.table_rule.held_by.closure)
-  (i : hardware.broker.dma.import.table_rule.Import) :
-  Result Bool
+/-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by]: loop 0:
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 58:4-63:5 -/
+@[rust_loop]
+def hardware.broker.dma.import.table_rule.held_by_loop
+  (list : Slice hardware.broker.dma.import.table_rule.Import) (pid : Std.U32)
+  (n : Std.Usize) (i : Std.Usize) :
+  Result Std.Usize
   := do
-  let (b, _) ←
-    hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut
-      c i
-  ok b
-
-/-- Trait implementation: [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::{impl core::ops::function::FnOnce<(&'_ &'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::closure<'_0>}]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 54:23-54:59 -/
-@[reducible]
-def
-  hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool
-  : core.ops.function.FnOnce
-  hardware.broker.dma.import.table_rule.held_by.closure
-  hardware.broker.dma.import.table_rule.Import Bool := {
-  call_once :=
-    hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool.call_once
-}
-
-/-- Trait implementation: [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by::closure<'_0>}]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 54:23-54:59 -/
-@[reducible]
-def
-  hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool
-  : core.ops.function.FnMut
-  hardware.broker.dma.import.table_rule.held_by.closure
-  hardware.broker.dma.import.table_rule.Import Bool := {
-  FnOnceInst :=
-    hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedImportBool
-  call_mut :=
-    hardware.broker.dma.import.table_rule.held_by.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedImportBool.call_mut
-}
+  loop
+    (fun (n1, i1) => hardware.broker.dma.import.table_rule.held_by_loop.body
+      list pid n1 i1)
+    (n, i)
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::held_by]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 53:0-55:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 53:0-65:1 -/
+@[reducible]
 def hardware.broker.dma.import.table_rule.held_by
   (list : Slice hardware.broker.dma.import.table_rule.Import) (pid : Std.U32) :
   Result Std.Usize
   := do
-  sorry
+  hardware.broker.dma.import.table_rule.held_by_loop list pid 0#usize 0#usize
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::for_attach]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 59:0-61:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 69:0-71:1 -/
 def hardware.broker.dma.import.table_rule.for_attach
   (i : hardware.broker.dma.import.table_rule.Import) (pid : Std.U32)
   (handle : Std.U64) :
@@ -375,7 +360,7 @@ def hardware.broker.dma.import.table_rule.for_attach
   else ok false
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::for_device]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 64:0-66:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 74:0-76:1 -/
 def hardware.broker.dma.import.table_rule.for_device
   (i : hardware.broker.dma.import.table_rule.Import) (pid : Std.U32)
   (device_id : Std.U64) :
@@ -386,7 +371,7 @@ def hardware.broker.dma.import.table_rule.for_device
   else ok false
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::for_pid]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 69:0-71:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 79:0-81:1 -/
 def hardware.broker.dma.import.table_rule.for_pid
   (i : hardware.broker.dma.import.table_rule.Import) (pid : Std.U32) :
   Result Bool
@@ -396,7 +381,7 @@ def hardware.broker.dma.import.table_rule.for_pid
   else ok (i.lender = pid)
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::{impl core::ops::function::FnMut<(&'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 75:34-75:48 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 85:34-85:48 -/
 def
   hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool.call_mut
   (c : hardware.broker.dma.import.table_rule.take_one.closure)
@@ -406,7 +391,7 @@ def
   ok (tupled_args.id = c, c)
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::{impl core::ops::function::FnOnce<(&'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 75:34-75:48 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 85:34-85:48 -/
 def
   hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool.call_once
   (c : hardware.broker.dma.import.table_rule.take_one.closure)
@@ -419,7 +404,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::{impl core::ops::function::FnOnce<(&'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::closure<'_0>}]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 75:34-75:48 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 85:34-85:48 -/
 @[reducible]
 def
   hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnOnceTupleSharedImportBool
@@ -431,7 +416,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::{impl core::ops::function::FnMut<(&'_ nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::Import,), bool> for nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one::closure<'_0>}]
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 75:34-75:48 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 85:34-85:48 -/
 @[reducible]
 def
   hardware.broker.dma.import.table_rule.take_one.closure.Insts.CoreOpsFunctionFnMutTupleSharedImportBool
@@ -445,7 +430,7 @@ def
 }
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_one]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 74:0-80:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 84:0-90:1 -/
 def hardware.broker.dma.import.table_rule.take_one
   (list : alloc.vec.Vec hardware.broker.dma.import.table_rule.Import)
   (pid : Std.U32) (id : Std.U64) :
@@ -483,7 +468,7 @@ def hardware.broker.dma.import.table_rule.take_one
     ok (r1, list)
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_where]: loop body 0:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 86:4-92:5 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 96:4-102:5 -/
 @[rust_loop_body]
 def hardware.broker.dma.import.table_rule.take_where_loop.body
   {T0 : Type} (coreopsfunctionFnT0TupleSharedImportBoolInst :
@@ -515,7 +500,7 @@ def hardware.broker.dma.import.table_rule.take_where_loop.body
   else ok (done (out, list))
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_where]: loop 0:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 86:4-92:5 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 96:4-102:5 -/
 @[rust_loop]
 def hardware.broker.dma.import.table_rule.take_where_loop
   {T0 : Type} (coreopsfunctionFnT0TupleSharedImportBoolInst :
@@ -534,7 +519,7 @@ def hardware.broker.dma.import.table_rule.take_where_loop
     (list, out, i)
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::take_where]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 83:0-94:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 93:0-104:1 -/
 @[reducible]
 def hardware.broker.dma.import.table_rule.take_where
   {T0 : Type} (coreopsfunctionFnT0TupleShared0ImportBoolInst :
@@ -549,7 +534,7 @@ def hardware.broker.dma.import.table_rule.take_where
     hardware.broker.dma.import.table_rule.Import) 0#usize
 
 /-- [nonos_m_hardware_broker_dma_import_table_rule::hardware::broker::dma::import::table_rule::drain_gives_run_back]:
-    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 101:0-103:1 -/
+    Source: 'src/hardware/broker/dma/import/../../../../../../../../../src/hardware/broker/dma/import/table_rule.rs', lines 111:0-113:1 -/
 def hardware.broker.dma.import.table_rule.drain_gives_run_back
   (i : hardware.broker.dma.import.table_rule.Import) : Result Bool := do
   ok (¬ i.device_writes)

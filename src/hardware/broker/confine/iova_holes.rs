@@ -32,14 +32,34 @@ pub(super) type Holes = Vec<(u64, u64)>;
 
 /// The first hole `length` fits in, carved from its low end.
 pub(super) fn take_hole(holes: &mut Holes, length: u64) -> Option<u64> {
-    let i = holes.iter().position(|&(start, end)| length > 0 && end - start >= length)?;
-    let start = holes[i].0;
-    if holes[i].1 - start == length {
+    let i = match first_fit(holes, length) {
+        Some(i) => i,
+        None => return None,
+    };
+    let (start, end) = holes[i];
+    if end - start == length {
         holes.remove(i);
     } else {
-        holes[i].0 = start + length;
+        let rest = start + length;
+        holes[i] = (rest, end);
     }
     Some(start)
+}
+
+/// The index of the first hole `length` fits in. An indexed loop that stops
+/// testing at the first fit, as `position` does; the iterator form is outside
+/// the fragment the extraction translates.
+fn first_fit(holes: &Holes, length: u64) -> Option<usize> {
+    let mut found = None;
+    let mut j = 0;
+    while j < holes.len() {
+        let (start, end) = holes[j];
+        if found.is_none() && length > 0 && end - start >= length {
+            found = Some(j);
+        }
+        j += 1;
+    }
+    found
 }
 
 /// Take `[iova, iova + length)` back. The top run lowers the bump pointer,

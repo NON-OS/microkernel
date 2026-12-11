@@ -21,28 +21,23 @@ structure hardware.broker.va_window.VaWindow where
   «end» : Std.U64
   free : alloc.vec.Vec (Std.U64 × Std.U64)
 
-/-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::reserve::closure#1]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 54:51-54:69 -/
-@[reducible]
-def hardware.broker.va_window.VaWindow.reserve.closure_1 := Std.U64
-
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::reserve::closure]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 44:51-44:75 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 55:51-55:69 -/
 @[reducible]
 def hardware.broker.va_window.VaWindow.reserve.closure := Std.U64
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#2]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 72:56-72:66 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 73:56-73:66 -/
 @[reducible]
 def hardware.broker.va_window.VaWindow.release.closure_2 := Unit
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure#1]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 71:40-71:63 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 72:40-72:63 -/
 @[reducible]
 def hardware.broker.va_window.VaWindow.release.closure_1 := Std.U64
 
 /-- [nonos_m_hardware_broker_va_window::hardware::broker::va_window::{nonos_m_hardware_broker_va_window::hardware::broker::va_window::VaWindow}::release::closure]
-    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 62:43-62:62 -/
+    Source: 'src/hardware/broker/../../../../../../../src/hardware/broker/va_window.rs', lines 63:43-63:62 -/
 @[reducible]
 def hardware.broker.va_window.VaWindow.release.closure := Std.U64
 

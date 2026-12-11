@@ -51,7 +51,17 @@ pub enum UnimportError {
 /// The scanout imports `pid` holds: a block lend in flight takes no slot
 /// of those of a display.
 pub(crate) fn held_by(list: &[Import], pid: u32) -> usize {
-    list.iter().filter(|i| i.pid == pid && !i.device_writes).count()
+    // An indexed loop; the iterator form is outside the fragment the
+    // extraction translates.
+    let mut n = 0;
+    let mut i = 0;
+    while i < list.len() {
+        if list[i].pid == pid && !list[i].device_writes {
+            n += 1;
+        }
+        i += 1;
+    }
+    n
 }
 
 /// Taken out when `pid` lets its attach of `handle` go: every import of

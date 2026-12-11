@@ -48,8 +48,18 @@ pub(crate) type Span = (u64, u64, u8);
 /// kind code; a BAR of no size, or of ports, holds nothing.
 pub(crate) fn holds(fb: (u64, u64), bars: &[Span], count: usize, mmio: u8) -> bool {
     let fb = pages(fb.0, fb.1);
-    let live = |s: &&Span| s.2 == mmio && s.1 > 0;
-    bars.iter().take(count).filter(live).any(|&(base, size, _)| meets(pages(base, size), fb))
+    // An indexed loop that stops testing at the first hit, as `any` does;
+    // the iterator form is outside the fragment the extraction translates.
+    let mut hit = false;
+    let mut i = 0;
+    while i < bars.len() && i < count {
+        let (base, size, kind) = bars[i];
+        if !hit && kind == mmio && size > 0 && meets(pages(base, size), fb) {
+            hit = true;
+        }
+        i += 1;
+    }
+    hit
 }
 
 /// Whether a claim of a function stops the console of the kernel for good: its

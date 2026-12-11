@@ -14,23 +14,18 @@ set_option maxRecDepth 2048
 
 namespace nonos_m_hardware_broker_confine_iova_holes
 
-/-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::closure]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 35:34-35:85 -/
-@[reducible]
-def hardware.broker.confine.iova_holes.take_hole.closure := Std.U64
-
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#2]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 66:36-66:62 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 86:36-86:62 -/
 @[reducible]
 def hardware.broker.confine.iova_holes.give_back.closure_2 := Std.U64
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#1]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 64:34-64:60 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 84:34-84:60 -/
 @[reducible]
 def hardware.broker.confine.iova_holes.give_back.closure_1 := Std.U64
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 49:52-49:66 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 69:52-69:66 -/
 @[reducible]
 def hardware.broker.confine.iova_holes.give_back.closure := Std.U64
 

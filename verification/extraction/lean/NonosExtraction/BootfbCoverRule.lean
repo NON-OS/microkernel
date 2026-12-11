@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_x_bootfb_cover_rule
 
 /-- [nonos_x_bootfb_cover_rule::cover_rule::covers]:
-    Source: 'src/../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 59:0-61:1 -/
+    Source: 'src/../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 69:0-71:1 -/
 def cover_rule.covers
   (mine : Bool) (any : Bool) (display : Bool) (single_display : Bool) :
   Result Bool

@@ -41,12 +41,13 @@ impl VaWindow {
         if bytes == 0 {
             return None;
         }
-        if let Some(i) = self.free.iter().position(|&(s, e)| e - s >= bytes) {
+        if let Some(i) = first_fit(&self.free, bytes) {
             let (s, e) = self.free[i];
             if e - s == bytes {
                 self.free.remove(i);
             } else {
-                self.free[i].0 = s + bytes;
+                let rest = s + bytes;
+                self.free[i] = (rest, e);
             }
             return Some(s);
         }
@@ -72,4 +73,20 @@ impl VaWindow {
             self.top = self.free.pop().map_or(self.top, |(s, _)| s);
         }
     }
+}
+
+/// The index of the first free range `bytes` fits in. An indexed loop that
+/// stops testing at the first fit, as `position` does; the iterator form is
+/// outside the fragment the extraction translates.
+fn first_fit(free: &[(u64, u64)], bytes: u64) -> Option<usize> {
+    let mut found = None;
+    let mut j = 0;
+    while j < free.len() {
+        let (s, e) = free[j];
+        if found.is_none() && e - s >= bytes {
+            found = Some(j);
+        }
+        j += 1;
+    }
+    found
 }

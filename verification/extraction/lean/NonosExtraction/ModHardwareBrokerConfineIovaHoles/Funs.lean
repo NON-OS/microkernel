@@ -19,66 +19,84 @@ noncomputable section
 
 namespace nonos_m_hardware_broker_confine_iova_holes
 
-/-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 35:34-35:85 -/
-def
-  hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-  (c : hardware.broker.confine.iova_holes.take_hole.closure)
-  (tupled_args : (Std.U64 × Std.U64)) :
-  Result (Bool × hardware.broker.confine.iova_holes.take_hole.closure)
+/-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::first_fit]: loop body 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 55:4-61:5 -/
+@[rust_loop_body]
+def hardware.broker.confine.iova_holes.first_fit_loop.body
+  (holes : alloc.vec.Vec (Std.U64 × Std.U64)) (length : Std.U64)
+  (found : Option Std.Usize) (j : Std.Usize) :
+  Result (ControlFlow ((Option Std.Usize) × Std.Usize) (Option Std.Usize))
   := do
-  let (start, end1) := tupled_args
-  if c > 0#u64
-  then let i ← end1 - start
-       ok (i >= c, c)
-  else ok (false, c)
+  let i := alloc.vec.Vec.len holes
+  if j < i
+  then
+    let (start, end1) ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+        Std.U64)) holes j
+    let b := core.option.Option.is_none found
+    let found1 ←
+      if b
+      then
+        if length > 0#u64
+        then
+          do
+          let i1 ← end1 - start
+          if i1 >= length
+          then ok (some j)
+          else ok found
+        else ok found
+      else ok found
+    let j1 ← j + 1#usize
+    ok (cont (found1, j1))
+  else ok (done found)
 
-/-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 35:34-35:85 -/
-def
-  hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
-  (c : hardware.broker.confine.iova_holes.take_hole.closure)
-  (p : (Std.U64 × Std.U64)) :
-  Result Bool
+/-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::first_fit]: loop 0:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 55:4-61:5 -/
+@[rust_loop]
+def hardware.broker.confine.iova_holes.first_fit_loop
+  (holes : alloc.vec.Vec (Std.U64 × Std.U64)) (length : Std.U64)
+  (found : Option Std.Usize) (j : Std.Usize) :
+  Result (Option Std.Usize)
   := do
-  let (b, _) ←
-    hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-      c p
-  ok b
+  loop
+    (fun (found1, j1) => hardware.broker.confine.iova_holes.first_fit_loop.body
+      holes length found1 j1)
+    (found, j)
 
-/-- Trait implementation: [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::closure<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 35:34-35:85 -/
+/-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::first_fit]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 52:0-63:1 -/
 @[reducible]
-def
-  hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
-  : core.ops.function.FnOnce
-  hardware.broker.confine.iova_holes.take_hole.closure (Std.U64 × Std.U64)
-  Bool := {
-  call_once :=
-    hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
-}
-
-/-- Trait implementation: [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole::closure<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 35:34-35:85 -/
-@[reducible]
-def
-  hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
-  : core.ops.function.FnMut
-  hardware.broker.confine.iova_holes.take_hole.closure (Std.U64 × Std.U64)
-  Bool := {
-  FnOnceInst :=
-    hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
-  call_mut :=
-    hardware.broker.confine.iova_holes.take_hole.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
-}
+def hardware.broker.confine.iova_holes.first_fit
+  (holes : alloc.vec.Vec (Std.U64 × Std.U64)) (length : Std.U64) :
+  Result (Option Std.Usize)
+  := do
+  hardware.broker.confine.iova_holes.first_fit_loop holes length none 0#usize
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::take_hole]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 34:0-43:1 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 34:0-47:1 -/
 def hardware.broker.confine.iova_holes.take_hole
   (holes : alloc.vec.Vec (Std.U64 × Std.U64)) (length : Std.U64) :
   Result ((Option Std.U64) × (alloc.vec.Vec (Std.U64 × Std.U64)))
   := do
-  sorry
+  let o ← hardware.broker.confine.iova_holes.first_fit holes length
+  match o with
+  | none => ok (none, holes)
+  | some i =>
+    let (start, end1) ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Std.U64 ×
+        Std.U64)) holes i
+    let i1 ← end1 - start
+    if i1 = length
+    then
+      let (_, holes1) ← alloc.vec.Vec.remove Global holes i
+      ok (some start, holes1)
+    else
+      let rest ← start + length
+      let (_, index_mut_back) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Std.U64
+          × Std.U64)) holes i
+      let holes1 := index_mut_back (rest, end1)
+      ok (some start, holes1)
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_space::after_give_back]:
     Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_space.rs', lines 78:0-83:1 -/
@@ -92,7 +110,7 @@ def hardware.broker.confine.iova_space.after_give_back
                  else ok next
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#2<'_0>}::call_once]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 66:36-66:62 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 86:36-86:62 -/
 def
   hardware.broker.confine.iova_holes.give_back.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
   (c : hardware.broker.confine.iova_holes.give_back.closure_2)
@@ -103,7 +121,7 @@ def
   ok (start = c)
 
 /-- Trait implementation: [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#2<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 66:36-66:62 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 86:36-86:62 -/
 @[reducible]
 def
   hardware.broker.confine.iova_holes.give_back.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
@@ -115,7 +133,7 @@ def
 }
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#1<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 64:34-64:60 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 84:34-84:60 -/
 def
   hardware.broker.confine.iova_holes.give_back.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool.call_mut
   (c : hardware.broker.confine.iova_holes.give_back.closure_1)
@@ -126,7 +144,7 @@ def
   ok (start < c, c)
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#1<'_0>}::call_once]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 64:34-64:60 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 84:34-84:60 -/
 def
   hardware.broker.confine.iova_holes.give_back.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool.call_once
   (c : hardware.broker.confine.iova_holes.give_back.closure_1)
@@ -139,7 +157,7 @@ def
   ok b
 
 /-- Trait implementation: [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnOnce<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#1<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 64:34-64:60 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 84:34-84:60 -/
 @[reducible]
 def
   hardware.broker.confine.iova_holes.give_back.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairU64U64Bool
@@ -151,7 +169,7 @@ def
 }
 
 /-- Trait implementation: [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnMut<(&'_ (u64, u64),), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure#1<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 64:34-64:60 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 84:34-84:60 -/
 @[reducible]
 def
   hardware.broker.confine.iova_holes.give_back.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedPairU64U64Bool
@@ -165,7 +183,7 @@ def
 }
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnOnce<(&'_ u64,), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 49:52-49:66 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 69:52-69:66 -/
 def
   hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool.call_once
   (c : hardware.broker.confine.iova_holes.give_back.closure)
@@ -175,7 +193,7 @@ def
   ok (c > 0#u64)
 
 /-- Trait implementation: [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::{impl core::ops::function::FnOnce<(&'_ u64,), bool> for nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back::closure<'_0>}]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 49:52-49:66 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 69:52-69:66 -/
 @[reducible]
 def
   hardware.broker.confine.iova_holes.give_back.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU64Bool
@@ -186,7 +204,7 @@ def
 }
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back]: loop body 0:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 55:8-61:9 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 75:8-81:9 -/
 @[rust_loop_body]
 def hardware.broker.confine.iova_holes.give_back_loop.body
   (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 × Std.U64)) :
@@ -206,7 +224,7 @@ def hardware.broker.confine.iova_holes.give_back_loop.body
       ok (cont (start, holes1))
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back]: loop 0:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 55:8-61:9 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 75:8-81:9 -/
 @[rust_loop]
 def hardware.broker.confine.iova_holes.give_back_loop
   (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 × Std.U64)) :
@@ -218,7 +236,7 @@ def hardware.broker.confine.iova_holes.give_back_loop
     (next, holes)
 
 /-- [nonos_m_hardware_broker_confine_iova_holes::hardware::broker::confine::iova_holes::give_back]:
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 48:0-72:1 -/
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/iova_holes.rs', lines 68:0-92:1 -/
 def hardware.broker.confine.iova_holes.give_back
   (next : Std.U64) (holes : alloc.vec.Vec (Std.U64 × Std.U64))
   (iova : Std.U64) (length : Std.U64) :

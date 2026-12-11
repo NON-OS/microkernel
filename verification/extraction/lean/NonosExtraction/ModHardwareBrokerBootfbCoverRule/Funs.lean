@@ -2,7 +2,6 @@
 -- [nonos_m_hardware_broker_bootfb_cover_rule]: function definitions
 import Aeneas
 import NonosExtraction.ModHardwareBrokerBootfbCoverRule.Types
-import NonosExtraction.ModHardwareBrokerBootfbCoverRule.FunsExternal
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -13,9 +12,6 @@ set_option maxHeartbeats 1000000
 
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
-
-/- You can remove the following line by using the CLI option `-all-computable`: -/
-noncomputable section
 
 namespace nonos_m_hardware_broker_bootfb_cover_rule
 
@@ -53,143 +49,71 @@ def hardware.broker.bootfb.cover_rule.meets
   then ok (i2 < i1)
   else ok false
 
-/-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnMut<(&'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure#1<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 52:45-52:92 -/
-def
-  hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedTupleU64U64U8Bool.call_mut
-  (c : hardware.broker.bootfb.cover_rule.holds.closure_1)
-  (tupled_args : (Std.U64 × Std.U64 × Std.U8)) :
-  Result (Bool × hardware.broker.bootfb.cover_rule.holds.closure_1)
+/-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds]: loop body 0:
+    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 55:4-61:5 -/
+@[rust_loop_body]
+def hardware.broker.bootfb.cover_rule.holds_loop.body
+  (bars : Slice (Std.U64 × Std.U64 × Std.U8)) (count : Std.Usize)
+  (mmio : Std.U8) (fb : (Std.U64 × Std.U64)) (hit : Bool) (i : Std.Usize) :
+  Result (ControlFlow (Bool × Std.Usize) Bool)
   := do
-  let (base, size, _) := tupled_args
-  let p ← hardware.broker.bootfb.cover_rule.pages base size
-  let b ← hardware.broker.bootfb.cover_rule.meets p c
-  ok (b, c)
+  let i1 := Slice.len bars
+  if i < i1
+  then
+    if i < count
+    then
+      let t ← Slice.index_usize bars i
+      let (base, _, _) := t
+      let (_, size, _) := t
+      let (_, _, kind) := t
+      let hit1 ←
+        if hit
+        then ok true
+        else
+          if kind = mmio
+          then
+            if size > 0#u64
+            then
+              do
+              let p ← hardware.broker.bootfb.cover_rule.pages base size
+              let b ← hardware.broker.bootfb.cover_rule.meets p fb
+              if b
+              then ok true
+              else ok false
+            else ok false
+          else ok false
+      let i2 ← i + 1#usize
+      ok (cont (hit1, i2))
+    else ok (done hit)
+  else ok (done hit)
 
-/-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnOnce<(&'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure#1<'_0>}::call_once]:
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 52:45-52:92 -/
-def
-  hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedTupleU64U64U8Bool.call_once
-  (c : hardware.broker.bootfb.cover_rule.holds.closure_1)
-  (t : (Std.U64 × Std.U64 × Std.U8)) :
+/-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds]: loop 0:
+    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 55:4-61:5 -/
+@[rust_loop]
+def hardware.broker.bootfb.cover_rule.holds_loop
+  (bars : Slice (Std.U64 × Std.U64 × Std.U8)) (count : Std.Usize)
+  (mmio : Std.U8) (fb : (Std.U64 × Std.U64)) (hit : Bool) (i : Std.Usize) :
   Result Bool
   := do
-  let (b, _) ←
-    hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedTupleU64U64U8Bool.call_mut
-      c t
-  ok b
-
-/-- Trait implementation: [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnOnce<(&'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure#1<'_0>}]
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 52:45-52:92 -/
-@[reducible]
-def
-  hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedTupleU64U64U8Bool
-  : core.ops.function.FnOnce hardware.broker.bootfb.cover_rule.holds.closure_1
-  (Std.U64 × Std.U64 × Std.U8) Bool := {
-  call_once :=
-    hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedTupleU64U64U8Bool.call_once
-}
-
-/-- Trait implementation: [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnMut<(&'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure#1<'_0>}]
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 52:45-52:92 -/
-@[reducible]
-def
-  hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedTupleU64U64U8Bool
-  : core.ops.function.FnMut hardware.broker.bootfb.cover_rule.holds.closure_1
-  (Std.U64 × Std.U64 × Std.U8) Bool := {
-  FnOnceInst :=
-    hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedTupleU64U64U8Bool
-  call_mut :=
-    hardware.broker.bootfb.cover_rule.holds.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedTupleU64U64U8Bool.call_mut
-}
-
-/-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::Fn<(&'_ &'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure<'_0>}::call]:
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 51:15-51:49 -/
-def
-  hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnTupleSharedSharedTupleU64U64U8Bool.call
-  (c : hardware.broker.bootfb.cover_rule.holds.closure)
-  (tupled_args : (Std.U64 × Std.U64 × Std.U8)) :
-  Result Bool
-  := do
-  let (_, i, i1) := tupled_args
-  if i1 = c
-  then ok (i > 0#u64)
-  else ok false
-
-/-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnMut<(&'_ &'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure<'_0>}::call_mut]:
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 51:15-51:49 -/
-def
-  hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedTupleU64U64U8Bool.call_mut
-  (state : hardware.broker.bootfb.cover_rule.holds.closure)
-  (args : (Std.U64 × Std.U64 × Std.U8)) :
-  Result (Bool × hardware.broker.bootfb.cover_rule.holds.closure)
-  := do
-  let b ←
-    hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnTupleSharedSharedTupleU64U64U8Bool.call
-      state args
-  ok (b, state)
-
-/-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnOnce<(&'_ &'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure<'_0>}::call_once]:
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 51:15-51:49 -/
-def
-  hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedTupleU64U64U8Bool.call_once
-  (c : hardware.broker.bootfb.cover_rule.holds.closure)
-  (t : (Std.U64 × Std.U64 × Std.U8)) :
-  Result Bool
-  := do
-  let (b, _) ←
-    hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedTupleU64U64U8Bool.call_mut
-      c t
-  ok b
-
-/-- Trait implementation: [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnOnce<(&'_ &'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure<'_0>}]
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 51:15-51:49 -/
-@[reducible]
-def
-  hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedTupleU64U64U8Bool
-  : core.ops.function.FnOnce hardware.broker.bootfb.cover_rule.holds.closure
-  (Std.U64 × Std.U64 × Std.U8) Bool := {
-  call_once :=
-    hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedTupleU64U64U8Bool.call_once
-}
-
-/-- Trait implementation: [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::FnMut<(&'_ &'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure<'_0>}]
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 51:15-51:49 -/
-@[reducible]
-def
-  hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedTupleU64U64U8Bool
-  : core.ops.function.FnMut hardware.broker.bootfb.cover_rule.holds.closure
-  (Std.U64 × Std.U64 × Std.U8) Bool := {
-  FnOnceInst :=
-    hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedTupleU64U64U8Bool
-  call_mut :=
-    hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedTupleU64U64U8Bool.call_mut
-}
+  loop
+    (fun (hit1, i1) => hardware.broker.bootfb.cover_rule.holds_loop.body bars
+      count mmio fb hit1 i1)
+    (hit, i)
 
 /-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds]:
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 49:0-53:1 -/
+    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 49:0-63:1 -/
 def hardware.broker.bootfb.cover_rule.holds
   (fb : (Std.U64 × Std.U64)) (bars : Slice (Std.U64 × Std.U64 × Std.U8))
   (count : Std.Usize) (mmio : Std.U8) :
   Result Bool
   := do
-  sorry
-
-/-- Trait implementation: [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::{impl core::ops::function::Fn<(&'_ &'_ (u64, u64, u8),), bool> for nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::holds::closure<'_0>}]
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 51:15-51:49 -/
-@[reducible]
-def
-  hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnTupleSharedSharedTupleU64U64U8Bool
-  : core.ops.function.Fn hardware.broker.bootfb.cover_rule.holds.closure
-  (Std.U64 × Std.U64 × Std.U8) Bool := {
-  FnMutInst :=
-    hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedTupleU64U64U8Bool
-  call :=
-    hardware.broker.bootfb.cover_rule.holds.closure.Insts.CoreOpsFunctionFnTupleSharedSharedTupleU64U64U8Bool.call
-}
+  let (i, i1) := fb
+  let fb1 ← hardware.broker.bootfb.cover_rule.pages i i1
+  hardware.broker.bootfb.cover_rule.holds_loop bars count mmio fb1 false
+    0#usize
 
 /-- [nonos_m_hardware_broker_bootfb_cover_rule::hardware::broker::bootfb::cover_rule::covers]:
-    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 59:0-61:1 -/
+    Source: 'src/hardware/broker/bootfb/../../../../../../../../src/hardware/broker/bootfb/cover_rule.rs', lines 69:0-71:1 -/
 def hardware.broker.bootfb.cover_rule.covers
   (mine : Bool) (any : Bool) (display : Bool) (single_display : Bool) :
   Result Bool
