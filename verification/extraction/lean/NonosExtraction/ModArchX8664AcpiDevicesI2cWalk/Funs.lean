@@ -535,34 +535,11 @@ def arch.x86_64.acpi.devices.i2c.walk.first_nested_device
   let i := Slice.len body
   ok (core.option.Option.unwrap_or o i)
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<(&'_ (usize, [u8; 4usize]),), [u8; 4usize]> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#3}::call_once]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 117:53-117:60 -/
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_3.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84ArrayU84.call_once
-  (c : arch.x86_64.acpi.devices.i2c.walk.devices.closure_3)
-  (tupled_args : (Std.Usize × (Array Std.U8 4#usize))) :
-  Result (Array Std.U8 4#usize)
-  := do
-  let (_, a) := tupled_args
-  ok a
-
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<(&'_ (usize, [u8; 4usize]),), [u8; 4usize]> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#3}]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 117:53-117:60 -/
-@[reducible]
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_3.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84ArrayU84
-  : core.ops.function.FnOnce
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_3 (Std.Usize × (Array
-  Std.U8 4#usize)) (Array Std.U8 4#usize) := {
-  call_once :=
-    arch.x86_64.acpi.devices.i2c.walk.devices.closure_3.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84ArrayU84.call_once
-}
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<((usize, usize),), core::option::Option<(usize, usize)>> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#2<'_0, '_1, '_2>}::call_once]:
+/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<((usize, usize),), core::option::Option<(usize, usize)>> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure<'_0, '_1, '_2>}::call_once]:
     Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 101:59-107:9 -/
 def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize.call_once
-  (c : arch.x86_64.acpi.devices.i2c.walk.devices.closure_2)
+  arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize.call_once
+  (c : arch.x86_64.acpi.devices.i2c.walk.devices.closure)
   (tupled_args : (Std.Usize × Std.Usize)) :
   Result (Option (Std.Usize × Std.Usize))
   := do
@@ -598,61 +575,15 @@ def
     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
       (Std.Usize × Std.Usize) residual
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<((usize, usize),), core::option::Option<(usize, usize)>> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#2<'_0, '_1, '_2>}]
+/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<((usize, usize),), core::option::Option<(usize, usize)>> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure<'_0, '_1, '_2>}]
     Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 101:59-107:9 -/
 @[reducible]
 def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize
-  : core.ops.function.FnOnce
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_2 (Std.Usize × Std.Usize)
-  (Option (Std.Usize × Std.Usize)) := {
-  call_once :=
-    arch.x86_64.acpi.devices.i2c.walk.devices.closure_2.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize.call_once
-}
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<(&'_ (usize, [u8; 4usize]),), usize> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#1}::call_once]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 100:59-100:66 -/
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84Usize.call_once
-  (c : arch.x86_64.acpi.devices.i2c.walk.devices.closure_1)
-  (tupled_args : (Std.Usize × (Array Std.U8 4#usize))) :
-  Result Std.Usize
-  := do
-  let (i, _) := tupled_args
-  ok i
-
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<(&'_ (usize, [u8; 4usize]),), usize> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#1}]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 100:59-100:66 -/
-@[reducible]
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84Usize
-  : core.ops.function.FnOnce
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure_1 (Std.Usize × (Array
-  Std.U8 4#usize)) Std.Usize := {
-  call_once :=
-    arch.x86_64.acpi.devices.i2c.walk.devices.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84Usize.call_once
-}
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<(&'_ (usize, [u8; 4usize]),), bool> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure<'_0>}::call_once]:
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 87:39-87:51 -/
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84Bool.call_once
-  (c : arch.x86_64.acpi.devices.i2c.walk.devices.closure)
-  (tupled_args : (Std.Usize × (Array Std.U8 4#usize))) :
-  Result Bool
-  := do
-  let (i, _) := tupled_args
-  ok (c >= i)
-
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::{impl core::ops::function::FnOnce<(&'_ (usize, [u8; 4usize]),), bool> for nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure<'_0>}]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 87:39-87:51 -/
-@[reducible]
-def
-  arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84Bool
+  arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize
   : core.ops.function.FnOnce arch.x86_64.acpi.devices.i2c.walk.devices.closure
-  (Std.Usize × (Array Std.U8 4#usize)) Bool := {
+  (Std.Usize × Std.Usize) (Option (Std.Usize × Std.Usize)) := {
   call_once :=
-    arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTupleSharedPairUsizeArrayU84Bool.call_once
+    arch.x86_64.acpi.devices.i2c.walk.devices.closure.Insts.CoreOpsFunctionFnOnceTuplePairUsizeUsizeOptionPairUsizeUsize.call_once
 }
 
 /-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices]:

@@ -40,19 +40,6 @@ axiom TupleVUT.Insts.CoreFmtDebug.fmt
   (V × U × T) → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::find_map]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 360:12-363:50
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::find_map]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::find_map"]
-axiom
-  core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.find_map
-  {T : Type} {B : Type} {F : Type} (opsfunctionFnMutFTupleSharedATOptionInst :
-  core.ops.function.FnMut F T (Option B)) :
-  core.slice.iter.Iter T → F → Result ((Option B) × (core.slice.iter.Iter
-    T))
-
 /-- [nonos_m_hardware_broker_confine_port_only::hardware::broker::confine::port_only::blocker]:
     Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/port_only.rs', lines 39:0-46:1 -/
 axiom hardware.broker.confine.port_only.blocker
@@ -60,4 +47,15 @@ axiom hardware.broker.confine.port_only.blocker
   Std.U64 Bool) :
   Slice hardware.broker.confine.member.Member → T0 → Bool → Bool →
     Result (Option hardware.broker.confine.member.Member)
+
+/-- [nonos_m_hardware_broker_confine_port_only::hardware::broker::confine::port_only::blocked_by]:
+    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/port_only.rs', lines 59:0-88:1 -/
+axiom hardware.broker.confine.port_only.blocked_by
+  {T1 : Type}
+  (coreopsfunctionFnT1TupleU64OptionPairTupleU8U8U8OptionSharedASliceMemberInst
+  : core.ops.function.Fn T1 Std.U64 (Option ((Std.U8 × Std.U8 × Std.U8) ×
+  (Option (Slice hardware.broker.confine.member.Member))))) :
+  Std.U64 → Slice hardware.broker.confine.member.Member → Slice Std.U64 →
+    (Bool × Bool) → T1 → Result (Option
+    hardware.broker.confine.port_only.Blocked)
 

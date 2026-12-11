@@ -15,19 +15,4 @@ set_option maxRecDepth 2048
 
 namespace nonos_m_userspace_capsule_linux_terminal_tier
 
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#2]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 59:34-59:58 -/
-@[reducible]
-def userspace.capsule_linux.terminal.tier.parse.closure_2 := Slice Std.U8
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#1]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:59-54:68 -/
-@[reducible]
-def userspace.capsule_linux.terminal.tier.parse.closure_1 := Unit
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:36-54:47 -/
-@[reducible]
-def userspace.capsule_linux.terminal.tier.parse.closure := Unit
-
 end nonos_m_userspace_capsule_linux_terminal_tier

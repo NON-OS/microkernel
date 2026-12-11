@@ -32,12 +32,11 @@ ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Seen.Insts.CoreCmpParti
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Seen.Insts.CoreFmtDebug.fmt
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Seen.why
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Seen.word
-ModHardwareBootCensusRule/Funs hardware.boot_census.rule.Tally.of
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.battery
 ModHardwareBootCensusRule/Funs hardware.boot_census.rule.rows
+ModHardwareBootCensusRule/Funs hardware.boot_census.rule.tally.Tally.of
 ModHardwareBrokerAcpiCpuStore/Funs hardware.broker.acpi.cpu_store.thermal_limit.set
 ModHardwareBrokerAcpiTableMeasure/Funs hardware.broker.acpi.table_measure.digest
-ModHardwareBrokerConfinePortOnly/Funs hardware.broker.confine.port_only.blocked_by.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU64OptionBlocked.call_mut
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.clear_tick_hook
 ModInterruptsTimerHooks/Funs interrupts.timer.hooks.invoke_hook
 ModLogBackendRamBuffer/Funs log.backend.ram_buffer.RamBufferBackend.get_entries
@@ -57,4 +56,3 @@ ModSysPolicyHostnameNamesClear/Funs sys.policy.hostname.names_clear.clear
 ModSyscallMicrokernelAppLaunchRule/Funs syscall.microkernel.app_launch_rule.admit_launch.closure.Insts.CoreOpsFunctionFnMutTupleSharedPairSharedStrSharedStrBool.call_mut
 ModUserspaceCapsuleLinuxTerminalTier/Funs userspace.capsule_linux.terminal.tier.package
 ModUserspaceCapsuleLinuxTerminalTier/Funs userspace.capsule_linux.terminal.tier.parse
-ModUserspaceCapsuleLinuxTerminalTier/Funs userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedSharedStrBool.call_mut

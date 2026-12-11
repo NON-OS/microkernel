@@ -38,66 +38,6 @@ axiom Str.Insts.CoreFmtDisplay.fmt
   Str → core.fmt.Formatter → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::iter::traits::iterator::Iterator::position]:
-    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 3134:4-3137:37
-    Name pattern: [core::iter::traits::iterator::Iterator::position]
-    Visibility: public -/
-@[rust_fun "core::iter::traits::iterator::Iterator::position"]
-axiom core.iter.traits.iterator.Iterator.position.default
-  {Self : Type} {P : Type} {Clause0_Item : Type} (IteratorInst :
-  core.iter.traits.iterator.Iterator Self Clause0_Item)
-  (opsfunctionFnMutPTupleClause0_ItemBoolInst : core.ops.function.FnMut P
-  Clause0_Item Bool) :
-  Self → P → Result ((Option Std.Usize) × Self)
-
-/-- [core::iter::traits::iterator::Iterator::rposition]:
-    Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 3200:4-3203:62
-    Name pattern: [core::iter::traits::iterator::Iterator::rposition]
-    Visibility: public -/
-@[rust_fun "core::iter::traits::iterator::Iterator::rposition"]
-axiom core.iter.traits.iterator.Iterator.rposition.default
-  {Self : Type} {P : Type} {Clause0_Item : Type} {Clause2_Clause0_Item : Type}
-  {Clause3_Clause0_Item : Type} (IteratorInst :
-  core.iter.traits.iterator.Iterator Self Clause0_Item)
-  (opsfunctionFnMutPTupleClause0_ItemBoolInst : core.ops.function.FnMut P
-  Clause0_Item Bool) (exact_sizeExactSizeIteratorInst :
-  core.iter.traits.exact_size.ExactSizeIterator Self Clause2_Clause0_Item)
-  (double_endedDoubleEndedIteratorInst :
-  core.iter.traits.double_ended.DoubleEndedIterator Self Clause3_Clause0_Item)
-  :
-  Self → P → Result ((Option Std.Usize) × Self)
-
-/-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::rposition]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 399:12-401:69
-    Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::rposition]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::rposition"]
-axiom
-  core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.rposition
-  {T : Type} {P : Type} {Clause1_Clause0_Item : Type} {Clause2_Clause0_Item :
-  Type} (opsfunctionFnMutPTupleClause1_Clause0_ItemBoolInst :
-  core.ops.function.FnMut P Clause1_Clause0_Item Bool)
-  (itertraitsexact_sizeExactSizeIteratorIterClause1_Clause0_ItemInst :
-  core.iter.traits.exact_size.ExactSizeIterator (core.slice.iter.Iter T)
-  Clause1_Clause0_Item)
-  (itertraitsdouble_endedDoubleEndedIteratorIterClause2_Clause0_ItemInst :
-  core.iter.traits.double_ended.DoubleEndedIterator (core.slice.iter.Iter T)
-  Clause2_Clause0_Item) :
-  core.slice.iter.Iter T → P → Result ((Option Std.Usize) ×
-    (core.slice.iter.Iter T))
-
-/-- [core::slice::iter::{impl core::iter::traits::double_ended::DoubleEndedIterator<&'_ T> for core::slice::iter::Iter<'a, T>}::next_back]:
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 438:12-438:52
-    Name pattern: [core::slice::iter::{core::iter::traits::double_ended::DoubleEndedIterator<core::slice::iter::Iter<'a, @T>, &'_ @T>}::next_back]
-    Visibility: public -/
-@[rust_fun
-  "core::slice::iter::{core::iter::traits::double_ended::DoubleEndedIterator<core::slice::iter::Iter<'a, @T>, &'_ @T>}::next_back"]
-axiom
-  core.slice.iter.Iter.Insts.CoreIterTraitsDouble_endedDoubleEndedIteratorSharedT.next_back
-  {T : Type} :
-  core.slice.iter.Iter T → Result ((Option T) × (core.slice.iter.Iter T))
-
 /-- [alloc::boxed::{alloc::boxed::Box<T>}::new_uninit]:
     Source: '/rustc/library/alloc/src/boxed.rs', lines 311:4-311:51
     Name pattern: [alloc::boxed::{Box<@T>}::new_uninit]

@@ -32,24 +32,9 @@ structure arch.x86_64.acpi.devices.i2c.walk.DeviceNode where
 @[reducible]
 def arch.x86_64.acpi.devices.i2c.walk.first_nested_device.closure := Unit
 
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#3]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 117:53-117:60 -/
-@[reducible]
-def arch.x86_64.acpi.devices.i2c.walk.devices.closure_3 := Unit
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#2]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 101:59-107:9 -/
-def arch.x86_64.acpi.devices.i2c.walk.devices.closure_2 :=
-  Std.Usize × Slice Std.U8 × Std.Usize
-
-/-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure#1]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 100:59-100:66 -/
-@[reducible]
-def arch.x86_64.acpi.devices.i2c.walk.devices.closure_1 := Unit
-
 /-- [nonos_m_arch_x86_64_acpi_devices_i2c_walk::arch::x86_64::acpi::devices::i2c::walk::devices::closure]
-    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 87:39-87:51 -/
-@[reducible]
-def arch.x86_64.acpi.devices.i2c.walk.devices.closure := Std.Usize
+    Source: 'src/arch/x86_64/acpi/devices/i2c/../../../../../../../../../../src/arch/x86_64/acpi/devices/i2c/walk.rs', lines 101:59-107:9 -/
+def arch.x86_64.acpi.devices.i2c.walk.devices.closure :=
+  Std.Usize × Slice Std.U8 × Std.Usize
 
 end nonos_m_arch_x86_64_acpi_devices_i2c_walk

@@ -39,23 +39,6 @@ inductive hardware.broker.confine.port_only.Blocked where
   (Std.U8 × Std.U8 × Std.U8) →
   hardware.broker.confine.port_only.Blocked
 
-/-- [nonos_m_hardware_broker_confine_port_only::hardware::broker::confine::port_only::blocked_by::closure#2::closure]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/port_only.rs', lines 73:47-73:78 -/
-@[reducible]
-def hardware.broker.confine.port_only.blocked_by.closure_2.closure (T1 : Type)
-  :=
-  (Std.U8 × Std.U8 × Std.U8)
-
-/-- [nonos_m_hardware_broker_confine_port_only::hardware::broker::confine::port_only::blocked_by::closure#1]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/port_only.rs', lines 70:13-70:97 -/
-def hardware.broker.confine.port_only.blocked_by.closure_1 (T1 : Type) :=
-  Std.U64 × Bool × Bool
-
-/-- [nonos_m_hardware_broker_confine_port_only::hardware::broker::confine::port_only::blocked_by::closure#2]
-    Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/port_only.rs', lines 71:25-74:5 -/
-def hardware.broker.confine.port_only.blocked_by.closure_2 (T1 : Type) :=
-  T1 × hardware.broker.confine.port_only.blocked_by.closure_1 T1
-
 /-- [nonos_m_hardware_broker_confine_port_only::hardware::broker::confine::port_only::blocked_by::closure]
     Source: 'src/hardware/broker/confine/../../../../../../../../src/hardware/broker/confine/port_only.rs', lines 66:16-66:44 -/
 @[reducible]

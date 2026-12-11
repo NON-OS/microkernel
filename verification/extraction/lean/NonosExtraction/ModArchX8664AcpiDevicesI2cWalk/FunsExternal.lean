@@ -38,3 +38,12 @@ axiom
 @[rust_fun "core::slice::{[@T]}::windows"]
 axiom core.slice.Slice.windows
   {T : Type} : Slice T → Std.Usize → Result (core.slice.iter.Windows T)
+
+/-- [alloc::vec::{alloc::vec::Vec<T>}::is_empty]:
+    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3085:4-3085:40
+    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::is_empty]
+    Visibility: public -/
+@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::is_empty"]
+axiom alloc.vec.Vec.is_empty
+  {T : Type} (A : Type) : alloc.vec.Vec T → Result Bool
+

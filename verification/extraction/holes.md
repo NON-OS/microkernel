@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 20 awaiting Aeneas support, 15 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 13 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -62,12 +62,11 @@ modules include them.
 | `hardware.boot_census.rule.Seen.Insts.CoreFmtDebug.fmt` | `src/hardware/boot_census/rule.rs:71` | fmt | Aeneas support |
 | `hardware.boot_census.rule.Seen.why` | `src/hardware/boot_census/rule.rs:89` | string | Aeneas support |
 | `hardware.boot_census.rule.Seen.word` | `src/hardware/boot_census/rule.rs:80` | string | Aeneas support |
-| `hardware.boot_census.rule.Tally.of` | `src/hardware/boot_census/rule.rs:240` | iterator | subsystem rewrite |
+| `hardware.boot_census.rule.tally.Tally.of` | `src/hardware/boot_census/rule_tally.rs:31` | iterator | subsystem rewrite |
 | `hardware.boot_census.rule.battery` | `src/hardware/boot_census/rule.rs:179` | string | Aeneas support |
 | `hardware.boot_census.rule.rows` | `src/hardware/boot_census/rule.rs:200` | string | Aeneas support |
 | `hardware.broker.acpi.cpu_store.thermal_limit.set` | `src/hardware/broker/acpi/thermal_limit.rs:33` | static, atomic | trusted, stated |
 | `hardware.broker.acpi.table_measure.digest` | `src/hardware/broker/acpi/table_measure.rs:62` | iterator | subsystem rewrite |
-| `hardware.broker.confine.port_only.blocked_by.closure_2` | `src/hardware/broker/confine/port_only.rs:70` | closure | subsystem rewrite |
 | `interrupts.timer.hooks.clear_tick_hook` | `src/interrupts/timer/hooks.rs:33` | static | trusted, stated |
 | `interrupts.timer.hooks.invoke_hook` | `src/interrupts/timer/hooks.rs:39` | fn pointer | trusted, stated |
 | `log.backend.ram_buffer.RamBufferBackend.get_entries` | `src/log/backend/ram_buffer.rs:33` | borrow into an array element | Aeneas support |
@@ -87,4 +86,3 @@ modules include them.
 | `syscall.microkernel.app_launch_rule.admit_launch.closure` | `src/syscall/microkernel/app_launch_rule.rs:36` | closure | subsystem rewrite |
 | `userspace.capsule_linux.terminal.tier.package` | `src/userspace/capsule_linux/terminal/tier.rs:72` | string | Aeneas support |
 | `userspace.capsule_linux.terminal.tier.parse` | `src/userspace/capsule_linux/terminal/tier.rs:53` | iterator | subsystem rewrite |
-| `userspace.capsule_linux.terminal.tier.parse.closure_2` | `src/userspace/capsule_linux/terminal/tier.rs:67` | closure, string | subsystem rewrite |

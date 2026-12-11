@@ -16,64 +16,64 @@ set_option maxRecDepth 2048
 namespace nonos_m_security_attest_doc_document_consts
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::DOC_VERSION]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 24:0-24:31
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 25:0-25:31
     Visibility: public -/
 @[global_simps, irreducible]
-def security.attest_doc.document_consts.DOC_VERSION : Std.U32 := 5#u32
+def security.attest_doc.document_consts.DOC_VERSION : Std.U32 := 6#u32
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::DOC_MAGIC]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 26:0-26:44
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 27:0-27:44
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.DOC_MAGIC : Array Std.U8 8#usize :=
   Array.make 8#usize [ 78#u8, 79#u8, 78#u8, 79#u8, 83#u8, 65#u8, 84#u8, 84#u8 ]
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::IOMMU_NONE]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 29:0-29:29
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 30:0-30:29
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.IOMMU_NONE : Std.U8 := 0#u8
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::IOMMU_INTEL_VTD]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 30:0-30:34
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 31:0-31:34
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.IOMMU_INTEL_VTD : Std.U8 := 1#u8
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::IOMMU_AMD_VI]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 31:0-31:31
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 32:0-32:31
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.IOMMU_AMD_VI : Std.U8 := 2#u8
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::IOMMU_ARM_SMMU_V3]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 32:0-32:36
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 33:0-33:36
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.IOMMU_ARM_SMMU_V3 : Std.U8 := 3#u8
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::IOMMU_APPLE_DART]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 34:0-34:35
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 35:0-35:35
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.IOMMU_APPLE_DART : Std.U8 := 4#u8
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::QUOTED_PCRS]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 40:0-40:59
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 41:0-41:59
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.QUOTED_PCRS : Array Std.U8 8#usize :=
   Array.make 8#usize [ 0#u8, 1#u8, 2#u8, 4#u8, 7#u8, 8#u8, 9#u8, 14#u8 ]
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::MAX_LOG]
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 46:0-46:39
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 47:0-47:39
     Visibility: public -/
 @[global_simps, irreducible]
 def security.attest_doc.document_consts.MAX_LOG : Result Std.Usize :=
   1024#usize * 1024#usize
 
 /-- [nonos_m_security_attest_doc_document_consts::security::attest_doc::document_consts::log_fits]:
-    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 49:0-51:1 -/
+    Source: 'src/security/attest_doc/../../../../../../../src/security/attest_doc/document_consts.rs', lines 50:0-52:1 -/
 def security.attest_doc.document_consts.log_fits
   (log : Slice Std.U8) : Result Bool := do
   let i := Slice.len log

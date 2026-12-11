@@ -88,6 +88,7 @@ def syscall.dispatch.router.microkernel_ops.ops2.matches
   | syscall.numbers.defs.SyscallNumber.MkDataRead => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataImportRead => ok false
   | syscall.numbers.defs.SyscallNumber.MkDriveRead => ok false
+  | syscall.numbers.defs.SyscallNumber.MkDriveProof => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataPassphrase => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataHandover => ok false
   | syscall.numbers.defs.SyscallNumber.MkDataFeedBegin => ok false

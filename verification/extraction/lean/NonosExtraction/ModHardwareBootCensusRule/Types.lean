@@ -117,10 +117,10 @@ def hardware.boot_census.rule.rows.closure_1 := Unit
 @[reducible]
 def hardware.boot_census.rule.rows.closure := Unit
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 232:0-237:1
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 23:0-28:1
     Visibility: public -/
-structure hardware.boot_census.rule.Tally where
+structure hardware.boot_census.rule.tally.Tally where
   up : Std.U8
   absent : Std.U8
   missing : Std.U8

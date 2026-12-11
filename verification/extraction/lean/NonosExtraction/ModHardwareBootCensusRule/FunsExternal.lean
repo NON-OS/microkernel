@@ -108,11 +108,11 @@ axiom hardware.boot_census.rule.Facts.Insts.CoreCmpPartialEqFacts.ne
   hardware.boot_census.rule.Facts → hardware.boot_census.rule.Facts →
     Result Bool
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::ne]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:38-231:47
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::ne]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:38-22:47
     Visibility: public -/
-axiom hardware.boot_census.rule.Tally.Insts.CoreCmpPartialEqTally.ne
+axiom hardware.boot_census.rule.tally.Tally.Insts.CoreCmpPartialEqTally.ne
   :
-  hardware.boot_census.rule.Tally → hardware.boot_census.rule.Tally →
-    Result Bool
+  hardware.boot_census.rule.tally.Tally →
+    hardware.boot_census.rule.tally.Tally → Result Bool
 

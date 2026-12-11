@@ -1293,36 +1293,43 @@ def
     hardware.boot_census.rule.rows.closure.Insts.CoreOpsFunctionFnPairBoolSharedStrSeen.call
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::clone]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:9-231:14
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::green]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 46:4-48:5
     Visibility: public -/
-def hardware.boot_census.rule.Tally.Insts.CoreCloneClone.clone
-  (self : hardware.boot_census.rule.Tally) :
-  Result hardware.boot_census.rule.Tally
+def hardware.boot_census.rule.tally.Tally.green
+  (self : hardware.boot_census.rule.tally.Tally) : Result Bool := do
+  ok (self.missing = 0#u8)
+
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::clone]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:9-22:14
+    Visibility: public -/
+def hardware.boot_census.rule.tally.Tally.Insts.CoreCloneClone.clone
+  (self : hardware.boot_census.rule.tally.Tally) :
+  Result hardware.boot_census.rule.tally.Tally
   := do
   ok self
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:9-231:14 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::clone::Clone for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:9-22:14 -/
 @[reducible]
-def hardware.boot_census.rule.Tally.Insts.CoreCloneClone : core.clone.Clone
-  hardware.boot_census.rule.Tally := {
-  clone := hardware.boot_census.rule.Tally.Insts.CoreCloneClone.clone
+def hardware.boot_census.rule.tally.Tally.Insts.CoreCloneClone :
+  core.clone.Clone hardware.boot_census.rule.tally.Tally := {
+  clone := hardware.boot_census.rule.tally.Tally.Insts.CoreCloneClone.clone
 }
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:16-231:20 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::marker::Copy for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:16-22:20 -/
 @[reducible]
-def hardware.boot_census.rule.Tally.Insts.CoreMarkerCopy : core.marker.Copy
-  hardware.boot_census.rule.Tally := {
-  cloneInst := hardware.boot_census.rule.Tally.Insts.CoreCloneClone
+def hardware.boot_census.rule.tally.Tally.Insts.CoreMarkerCopy :
+  core.marker.Copy hardware.boot_census.rule.tally.Tally := {
+  cloneInst := hardware.boot_census.rule.tally.Tally.Insts.CoreCloneClone
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::fmt]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:22-231:27
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::fmt]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:22-22:27
     Visibility: public -/
-def hardware.boot_census.rule.Tally.Insts.CoreFmtDebug.fmt
-  (self : hardware.boot_census.rule.Tally) (f : core.fmt.Formatter) :
+def hardware.boot_census.rule.tally.Tally.Insts.CoreFmtDebug.fmt
+  (self : hardware.boot_census.rule.tally.Tally) (f : core.fmt.Formatter) :
   Result ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
   := do
   let dyn := Dyn.mk _ core.fmt.DebugU8 self.up
@@ -1332,19 +1339,19 @@ def hardware.boot_census.rule.Tally.Insts.CoreFmtDebug.fmt
   core.fmt.Formatter.debug_struct_field4_finish f (toStr "Tally") (toStr "up")
     dyn (toStr "absent") dyn1 (toStr "missing") dyn2 (toStr "held") dyn3
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:22-231:27 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::fmt::Debug for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:22-22:27 -/
 @[reducible]
-def hardware.boot_census.rule.Tally.Insts.CoreFmtDebug : core.fmt.Debug
-  hardware.boot_census.rule.Tally := {
-  fmt := hardware.boot_census.rule.Tally.Insts.CoreFmtDebug.fmt
+def hardware.boot_census.rule.tally.Tally.Insts.CoreFmtDebug : core.fmt.Debug
+  hardware.boot_census.rule.tally.Tally := {
+  fmt := hardware.boot_census.rule.tally.Tally.Insts.CoreFmtDebug.fmt
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::default]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:29-231:36
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::default]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:29-22:36
     Visibility: public -/
-def hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default
-  : Result hardware.boot_census.rule.Tally := do
+def hardware.boot_census.rule.tally.Tally.Insts.CoreDefaultDefault.default
+  : Result hardware.boot_census.rule.tally.Tally := do
   ok
     {
       up := (core.default.DefaultU8.default),
@@ -1353,27 +1360,28 @@ def hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default
       held := (core.default.DefaultU8.default)
     }
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:29-231:36 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::default::Default for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:29-22:36 -/
 @[reducible]
-def hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault :
-  core.default.Default hardware.boot_census.rule.Tally := {
-  default := hardware.boot_census.rule.Tally.Insts.CoreDefaultDefault.default
+def hardware.boot_census.rule.tally.Tally.Insts.CoreDefaultDefault :
+  core.default.Default hardware.boot_census.rule.tally.Tally := {
+  default :=
+    hardware.boot_census.rule.tally.Tally.Insts.CoreDefaultDefault.default
 }
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:38-231:47 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::marker::StructuralPartialEq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:38-22:47 -/
 @[reducible]
-def hardware.boot_census.rule.Tally.Insts.CoreMarkerStructuralPartialEq :
-  core.marker.StructuralPartialEq hardware.boot_census.rule.Tally := {
+def hardware.boot_census.rule.tally.Tally.Insts.CoreMarkerStructuralPartialEq :
+  core.marker.StructuralPartialEq hardware.boot_census.rule.tally.Tally := {
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:38-231:47
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::eq]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:38-22:47
     Visibility: public -/
-def hardware.boot_census.rule.Tally.Insts.CoreCmpPartialEqTally.eq
-  (self : hardware.boot_census.rule.Tally)
-  (other : hardware.boot_census.rule.Tally) :
+def hardware.boot_census.rule.tally.Tally.Insts.CoreCmpPartialEqTally.eq
+  (self : hardware.boot_census.rule.tally.Tally)
+  (other : hardware.boot_census.rule.tally.Tally) :
   Result Bool
   := do
   if self.up = other.up
@@ -1386,47 +1394,41 @@ def hardware.boot_census.rule.Tally.Insts.CoreCmpPartialEqTally.eq
     else ok false
   else ok false
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:38-231:47 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::cmp::PartialEq<nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally> for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:38-22:47 -/
 @[reducible]
-def hardware.boot_census.rule.Tally.Insts.CoreCmpPartialEqTally :
-  core.cmp.PartialEq hardware.boot_census.rule.Tally
-  hardware.boot_census.rule.Tally := {
-  eq := hardware.boot_census.rule.Tally.Insts.CoreCmpPartialEqTally.eq
-  ne := hardware.boot_census.rule.Tally.Insts.CoreCmpPartialEqTally.ne
+def hardware.boot_census.rule.tally.Tally.Insts.CoreCmpPartialEqTally :
+  core.cmp.PartialEq hardware.boot_census.rule.tally.Tally
+  hardware.boot_census.rule.tally.Tally := {
+  eq := hardware.boot_census.rule.tally.Tally.Insts.CoreCmpPartialEqTally.eq
+  ne := hardware.boot_census.rule.tally.Tally.Insts.CoreCmpPartialEqTally.ne
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::assert_fields_are_eq]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:49-231:51
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::assert_fields_are_eq]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:49-22:51
     Visibility: public -/
-def hardware.boot_census.rule.Tally.Insts.CoreCmpEq.assert_fields_are_eq
-  (self : hardware.boot_census.rule.Tally) : Result Unit := do
+def hardware.boot_census.rule.tally.Tally.Insts.CoreCmpEq.assert_fields_are_eq
+  (self : hardware.boot_census.rule.tally.Tally) : Result Unit := do
   ok ()
 
-/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}]
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 231:49-231:51 -/
+/-- Trait implementation: [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{impl core::cmp::Eq for nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}]
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 22:49-22:51 -/
 @[reducible]
-def hardware.boot_census.rule.Tally.Insts.CoreCmpEq : core.cmp.Eq
-  hardware.boot_census.rule.Tally := {
-  partialEqInst := hardware.boot_census.rule.Tally.Insts.CoreCmpPartialEqTally
+def hardware.boot_census.rule.tally.Tally.Insts.CoreCmpEq : core.cmp.Eq
+  hardware.boot_census.rule.tally.Tally := {
+  partialEqInst :=
+    hardware.boot_census.rule.tally.Tally.Insts.CoreCmpPartialEqTally
   assert_fields_are_eq :=
-    hardware.boot_census.rule.Tally.Insts.CoreCmpEq.assert_fields_are_eq
+    hardware.boot_census.rule.tally.Tally.Insts.CoreCmpEq.assert_fields_are_eq
 }
 
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::of]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 240:4-251:5
+/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::tally::Tally}::of]:
+    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule_tally.rs', lines 31:4-44:5
     Visibility: public -/
-def hardware.boot_census.rule.Tally.of
+def hardware.boot_census.rule.tally.Tally.of
   (rows : Slice hardware.boot_census.rule.Row) :
-  Result hardware.boot_census.rule.Tally
+  Result hardware.boot_census.rule.tally.Tally
   := do
   sorry
-
-/-- [nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::{nonos_m_hardware_boot_census_rule::hardware::boot_census::rule::Tally}::green]:
-    Source: 'src/hardware/boot_census/../../../../../../../src/hardware/boot_census/rule.rs', lines 253:4-255:5
-    Visibility: public -/
-def hardware.boot_census.rule.Tally.green
-  (self : hardware.boot_census.rule.Tally) : Result Bool := do
-  ok (self.missing = 0#u8)
 
 end nonos_m_hardware_boot_census_rule

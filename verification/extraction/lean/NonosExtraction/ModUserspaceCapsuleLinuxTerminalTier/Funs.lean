@@ -45,31 +45,6 @@ def Slice.Insts.CoreCmpPartialEqSlice {T : Type} {U : Type} (cmpPartialEqInst :
   eq := core.slice.cmp.PartialEqSlice.eq cmpPartialEqInst
 }
 
-/-- Trait implementation: [core::slice::iter::{impl core::iter::traits::exact_size::ExactSizeIterator<&'_ T> for core::slice::iter::Iter<'_0, T>}]
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 140:8-140:50
-    Name pattern: [core::iter::traits::exact_size::ExactSizeIterator<core::slice::iter::Iter<'0, @T>, &'_ @T>] -/
-@[reducible, rust_trait_impl
-  "core::iter::traits::exact_size::ExactSizeIterator<core::slice::iter::Iter<'0, @T>, &'_ @T>"]
-def core.slice.iter.Iter.Insts.CoreIterTraitsExact_sizeExactSizeIteratorSharedT
-  (T : Type) : core.iter.traits.exact_size.ExactSizeIterator
-  (core.slice.iter.Iter T) T := {
-  iteratorInst := core.iter.traits.iterator.IteratorSliceIter T
-}
-
-/-- Trait implementation: [core::slice::iter::{impl core::iter::traits::double_ended::DoubleEndedIterator<&'_ T> for core::slice::iter::Iter<'a, T>}]
-    Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 436:8-436:56
-    Name pattern: [core::iter::traits::double_ended::DoubleEndedIterator<core::slice::iter::Iter<'a, @T>, &'_ @T>] -/
-@[reducible, rust_trait_impl
-  "core::iter::traits::double_ended::DoubleEndedIterator<core::slice::iter::Iter<'a, @T>, &'_ @T>"]
-def
-  core.slice.iter.Iter.Insts.CoreIterTraitsDouble_endedDoubleEndedIteratorSharedT
-  (T : Type) : core.iter.traits.double_ended.DoubleEndedIterator
-  (core.slice.iter.Iter T) T := {
-  iteratorInst := core.iter.traits.iterator.IteratorSliceIter T
-  next_back :=
-    core.slice.iter.Iter.Insts.CoreIterTraitsDouble_endedDoubleEndedIteratorSharedT.next_back
-}
-
 /-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::TIERS]
     Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 28:0-49:2 -/
 @[global_simps, irreducible]
@@ -82,134 +57,20 @@ def userspace.capsule_linux.terminal.tier.TIERS : Array Str 20#usize :=
     toStr "coder-1.5b", toStr "coder-7b", toStr "coder-14b", toStr "coder-32b"
     ]
 
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnMut<(&'_ &'_ str,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#2<'_0, '_1>}::call_mut]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 59:34-59:58 -/
-def
-  userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedSharedStrBool.call_mut
-  (c : userspace.capsule_linux.terminal.tier.parse.closure_2)
-  (tupled_args : Str) :
-  Result (Bool × userspace.capsule_linux.terminal.tier.parse.closure_2)
-  := do
-  sorry
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnOnce<(&'_ &'_ str,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#2<'_0, '_1>}::call_once]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 59:34-59:58 -/
-def
-  userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedSharedStrBool.call_once
-  (c : userspace.capsule_linux.terminal.tier.parse.closure_2) (s : Str) :
-  Result Bool
-  := do
-  let (b, _) ←
-    userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedSharedStrBool.call_mut
-      c s
-  ok b
-
-/-- Trait implementation: [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnOnce<(&'_ &'_ str,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#2<'_0, '_1>}]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 59:34-59:58 -/
-@[reducible]
-def
-  userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedSharedStrBool
-  : core.ops.function.FnOnce
-  userspace.capsule_linux.terminal.tier.parse.closure_2 Str Bool := {
-  call_once :=
-    userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedSharedStrBool.call_once
-}
-
-/-- Trait implementation: [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnMut<(&'_ &'_ str,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#2<'_0, '_1>}]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 59:34-59:58 -/
-@[reducible]
-def
-  userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedSharedStrBool
-  : core.ops.function.FnMut
-  userspace.capsule_linux.terminal.tier.parse.closure_2 Str Bool := {
-  FnOnceInst :=
-    userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedSharedStrBool
-  call_mut :=
-    userspace.capsule_linux.terminal.tier.parse.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedSharedStrBool.call_mut
-}
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnOnce<(usize,), usize> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#1}::call_once]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:59-54:68 -/
-def
-  userspace.capsule_linux.terminal.tier.parse.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeUsize.call_once
-  (c : userspace.capsule_linux.terminal.tier.parse.closure_1)
-  (tupled_args : Std.Usize) :
-  Result Std.Usize
-  := do
-  tupled_args + 1#usize
-
-/-- Trait implementation: [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnOnce<(usize,), usize> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure#1}]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:59-54:68 -/
-@[reducible]
-def
-  userspace.capsule_linux.terminal.tier.parse.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeUsize
-  : core.ops.function.FnOnce
-  userspace.capsule_linux.terminal.tier.parse.closure_1 Std.Usize Std.Usize
-  := {
-  call_once :=
-    userspace.capsule_linux.terminal.tier.parse.closure_1.Insts.CoreOpsFunctionFnOnceTupleUsizeUsize.call_once
-}
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnMut<(&'_ u8,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure}::call_mut]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:36-54:47 -/
-def
-  userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-  (c : userspace.capsule_linux.terminal.tier.parse.closure)
-  (tupled_args : Std.U8) :
-  Result (Bool × userspace.capsule_linux.terminal.tier.parse.closure)
-  := do
-  ok (tupled_args != 0#u8, c)
-
-/-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnOnce<(&'_ u8,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure}::call_once]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:36-54:47 -/
-def
-  userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once
-  (c : userspace.capsule_linux.terminal.tier.parse.closure) (i : Std.U8) :
-  Result Bool
-  := do
-  let (b, _) ←
-    userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-      c i
-  ok b
-
-/-- Trait implementation: [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnOnce<(&'_ u8,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure}]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:36-54:47 -/
-@[reducible]
-def
-  userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool
-  : core.ops.function.FnOnce
-  userspace.capsule_linux.terminal.tier.parse.closure Std.U8 Bool := {
-  call_once :=
-    userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once
-}
-
-/-- Trait implementation: [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::{impl core::ops::function::FnMut<(&'_ u8,), bool> for nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse::closure}]
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 54:36-54:47 -/
-@[reducible]
-def
-  userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool
-  : core.ops.function.FnMut userspace.capsule_linux.terminal.tier.parse.closure
-  Std.U8 Bool := {
-  FnOnceInst :=
-    userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool
-  call_mut :=
-    userspace.capsule_linux.terminal.tier.parse.closure.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut
-}
-
 /-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::parse]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 53:0-61:1 -/
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 53:0-70:1 -/
 def userspace.capsule_linux.terminal.tier.parse
   (word : Slice Std.U8) : Result (Option Std.U8) := do
   sorry
 
 /-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::package]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 72:0-74:1 -/
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 81:0-83:1 -/
 def userspace.capsule_linux.terminal.tier.package
   (index : Std.U8) : Result (Option String) := do
   sorry
 
 /-- [nonos_m_userspace_capsule_linux_terminal_tier::userspace::capsule_linux::terminal::tier::argv]:
-    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 67:0-69:1 -/
+    Source: 'src/userspace/capsule_linux/terminal/../../../../../../../../src/userspace/capsule_linux/terminal/tier.rs', lines 76:0-78:1 -/
 def userspace.capsule_linux.terminal.tier.argv
   (index : Std.U8) : Result (Option (alloc.vec.Vec String)) := do
   let mu ← alloc.boxed.Box.new_uninit (Array String 3#usize)

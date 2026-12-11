@@ -222,7 +222,7 @@ def hardware.broker.acpi.table_measure.note
   ok (¬ seen, list1)
 
 /-- [nonos_m_hardware_broker_acpi_table_measure::hardware::broker::acpi::table_measure::digest]:
-    Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/table_measure.rs', lines 62:0-70:1
+    Source: 'src/hardware/broker/acpi/../../../../../../../../src/hardware/broker/acpi/table_measure.rs', lines 62:0-72:1
     Visibility: public -/
 def hardware.broker.acpi.table_measure.digest
   (list : Slice hardware.broker.acpi.table_measure.Measured) :
