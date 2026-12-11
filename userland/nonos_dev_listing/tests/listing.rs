@@ -58,3 +58,8 @@ fn capabilities_are_the_manifest_words_in_table_order() {
     let one_half = run & run.wrapping_neg();
     assert!(capabilities(one_half).is_empty(), "a part of a phrase is not the phrase");
 }
+
+#[test]
+fn the_key_id_is_blake3_of_the_public_key() {
+    assert_eq!(nonos_dev_listing::key_id(&[5; 32]), *blake3::hash(&[5; 32]).as_bytes());
+}

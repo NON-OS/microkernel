@@ -31,7 +31,7 @@ use crate::command::output::Output;
 pub(super) const NO_LISTING: &str =
     "no listing has that id, or this machine has no signed catalogue; `market list` says which";
 
-pub(super) enum Failure {
+pub(in crate::command::builtin) enum Failure {
     /// No `market.index` in the service table.
     NotAnnounced,
     /// The call itself failed or timed out; its errno.
@@ -45,7 +45,7 @@ pub(super) enum Failure {
 impl Failure {
     /// One line. `nodata` is what ENODATA means for this question: no
     /// catalogue, or no such listing.
-    pub(super) fn say(self, out: &mut Output<'_>, nodata: &str) {
+    pub(in crate::command::builtin) fn say(self, out: &mut Output<'_>, nodata: &str) {
         let line = match self {
             Failure::NotAnnounced => {
                 "market: the market service (market.index) has not announced itself".into()

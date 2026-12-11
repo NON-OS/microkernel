@@ -494,6 +494,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos_dev_listing"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos_dev",
+ "nonos_marketplace_abi",
+]
+
+[[package]]
+name = "nonos_devkey"
+version = "0.1.0"
+
+[[package]]
 name = "nonos_ed25519"
 version = "0.1.0"
 dependencies = [
@@ -528,6 +541,13 @@ version = "0.1.0"
 [[package]]
 name = "nonos_market_proto"
 version = "0.1.0"
+
+[[package]]
+name = "nonos_marketplace_abi"
+version = "0.3.0"
+dependencies = [
+ "nonos_nox_config",
+]
 
 [[package]]
 name = "nonos_nox_config"
@@ -590,6 +610,8 @@ dependencies = [
  "nonos_base64",
  "nonos_bench_core",
  "nonos_dev",
+ "nonos_dev_listing",
+ "nonos_devkey",
  "nonos_git",
  "nonos_gitcred",
  "nonos_hash",

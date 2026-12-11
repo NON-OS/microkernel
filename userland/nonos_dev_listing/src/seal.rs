@@ -52,6 +52,12 @@ pub enum Refusal {
     AlreadySigned,
 }
 
+/// The id a person reads for a developer key: BLAKE3-256 of the public key,
+/// as the keyring and the Marketplace window show it.
+pub fn key_id(public: &[u8; 32]) -> [u8; 32] {
+    *blake3::hash(public).as_bytes()
+}
+
 /// The unsigned proposal for what `nonos dev build` left.
 pub fn proposal(b: &Built<'_>, publisher: [u8; 32]) -> Vec<u8> {
     encode_entry_document(&entry(b, publisher, release(b)))

@@ -1,0 +1,65 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! What `nonos dev publish` reads of a built app: its manifest, as text and
+//! as nonos dev holds it, the program, the recipe digest and where the
+//! program lies, each refusal said as the command line.
+
+use alloc::format;
+use alloc::string::String;
+use alloc::vec::Vec;
+
+use nonos_dev::{layout, Manifest};
+
+use crate::term::state::State;
+
+pub(super) struct Read {
+    pub manifest: Manifest,
+    pub text: Vec<u8>,
+    pub program: Vec<u8>,
+    pub recipe: [u8; 32],
+    pub path: String,
+}
+
+fn recipe(hex: &[u8]) -> Option<[u8; 32]> {
+    let text = core::str::from_utf8(hex).ok()?.trim();
+    let mut out = [0u8; 32];
+    (text.len() == 64).then_some(())?;
+    for (i, b) in out.iter_mut().enumerate() {
+        *b = u8::from_str_radix(text.get(2 * i..2 * i + 2)?, 16).ok()?;
+    }
+    Some(out)
+}
+
+pub(super) fn read(state: &mut State, name: &str) -> Result<Read, String> {
+    let manifest = super::app::manifest(state, "publish", name)?;
+    let file =
+        |state: &mut State, rel: &str, max: u32| super::app::file(state, "publish", name, rel, max);
+    let built = (
+        file(state, "app.manifest", nonos_dev::MAX_MANIFEST as u32),
+        file(state, &layout::program(name), super::app::PROGRAM_MAX),
+        file(state, &format!("{}/{name}.recipe", layout::OUT), 130),
+    );
+    let (Ok(text), Ok(program), Ok(hex)) = built else {
+        return Err(format!("nonos dev publish: {name} is not built; run nonos dev build {name}"));
+    };
+    let recipe = recipe(&hex).ok_or_else(|| {
+        format!("nonos dev publish: {name}/out/{name}.recipe does not read; build it again")
+    })?;
+    let at = format!("{name}/{}", layout::program(name));
+    let path =
+        String::from_utf8_lossy(&super::super::fs::abspath(state, at.as_bytes())).into_owned();
+    Ok(Read { manifest, text, program, recipe, path })
+}
