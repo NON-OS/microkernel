@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_market_proto::{pair_body, parse_commerce, reply_body, request, OP_GET_COMMERCE};
 use nonos_market_proto::{ReplyError, SERVICE};
 use nonos_nox_meter::pay::Offer;
@@ -36,14 +36,7 @@ pub(crate) fn offer(listing: &[u8], release: &[u8]) -> Result<Offer, i32> {
     let tx =
         request(OP_GET_COMMERCE, id, &pair_body(listing, release).ok_or(EINVAL)?).ok_or(EINVAL)?;
     let mut rx = vec![0u8; REPLY_MAX];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        TIMEOUT_MS,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n <= 0 {
         return Err(EAGAIN);
     }

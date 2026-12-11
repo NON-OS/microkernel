@@ -20,7 +20,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_time_millis};
+use nonos_libc::{ipc_call, mk_time_millis};
 use nonos_payment_proto::{EAGAIN, EINVAL, EIO};
 use nonos_settle_proto::{reply_body, request, ReplyError, HDR_LEN, SERVICE, STATUS_LEN};
 
@@ -37,14 +37,7 @@ pub(super) fn settle_call(
     let id = mk_time_millis() as u32;
     let tx = request(op, id, body).ok_or(EINVAL)?;
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN + max];
-    let n = mk_ipc_call_timeout(
-        port as u64,
-        tx.as_ptr(),
-        tx.len(),
-        rx.as_mut_ptr(),
-        rx.len(),
-        timeout_ms,
-    );
+    let n = ipc_call(port as u64, &tx, &mut rx[..], timeout_ms);
     if n <= 0 {
         return Err(EAGAIN);
     }
