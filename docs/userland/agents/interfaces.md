@@ -1,0 +1,61 @@
+# Agent forge interfaces
+
+This page is for someone driving the forge or reading what it leaves. Each
+the full use of command, with its flags, is in the person guide
+([docs/using/agents.md](../../using/agents.md)).
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `forge spec <prompt> <project>` | the model of the planner writes `PROMPT` and `tests/sealed/`, kept only if the tests parse and fail with no code |
+| `forge hall <goal> <project>` | `spec`, then the plan, kept in `<project>/hall/` for approval |
+| `forge check <project> <scratch>` | The sealed tests, run on the code the project starts from |
+| `forge seal <project>` | The seal root: the hash of exactly these tests |
+| `forge run <project> <run> --approve <root> ...` | A run, after the one approval of the owner |
+| `forge replay <run> [--events on]` | the log of the run, checked and folded |
+| `forge verify <run>` | A shipped run and its receipt, checked from its files |
+| `forge bench <suite> <runs>` | Every project of a benchmark, graded on its own, and the summary |
+| `forge bench-check <suite> <scratch>` | the sealed tests of each benchmark project fail on its starting code |
+| `forge examples <runs> <out>`, `forge testers <runs>` | The verified examples and the testers' tests, gathered from runs |
+| `forge apply <project> <run>`, `forge pack <out>` | A shipped change applied to a repository; a pack of runs |
+
+## A project
+
+A folder with its prompt in `PROMPT` and its sealed tests in
+`tests/sealed/`. A benchmark project adds `GRADE`, its tier from 1 to 5
+(`bench/suite.rs`).
+
+## The engine trait
+
+```rust
+pub trait Engine {
+    fn ask(&mut self, ask: &Ask) -> Result<Answer, EngineError>;
+}
+```
+
+`engine/abi.rs`. `engine/tide.rs` serves it from Tide in process, one
+deterministic session per question, each answer with its engine receipt;
+`engine/llama.rs` from the server of llama.cpp on the loopback. The models file
+names each role model and its engine (`<name> tide <gguf>` for Tide);
+`models.lock` in the run pins the SHA-256 of each one.
+
+## What a run writes
+
+```mermaid
+flowchart LR
+    run[forge run] -->|NTGE v1 events| ntge[log.ntge]
+    run -->|NEVL v1 records| nevl[log.nevl]
+    run -->|questions, answers, receipts| talk[talk/]
+    run -->|attempt trees| wt[wt/]
+    run -->|on ship| package[package/: tree, manifest, RECEIPT_LINKS.json]
+    ntge -->|forge replay, forge verify| check[Checked log]
+```
+
+| File | Format |
+|---|---|
+| `graph.txt` | `nonos-taskgraph 1` (`abi/task_graph.md`, section 2) |
+| `log.ntge` | Task graph events, each linked to the one before (section 5) |
+| `log.nevl` | NEVL v1 (`abi/event_log.md`), read by the City and the jury |
+| `models.lock` | Each role model, engine and file digests |
+| `package/` | The tree, a manifest naming the graph, seal root, tree and logs by hash, and `RECEIPT_LINKS.json` (`abi/receipt_chain.md`) |

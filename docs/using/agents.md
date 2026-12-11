@@ -46,7 +46,7 @@ forge run <project> <run> --approve <seal root> --approver <your key> \
 
 Naming the reviewer `sealed` (`--reviewer sealed`) makes the sealed tests the only judge: no model reviews, and a change whose sealed tests pass merges. That is how a proof is built, where the check of Lean is the review.
 
-The models file names each model and its engine, one per line: `<name> <gguf>` for the server of llama.cpp, `<name> <gguf> <lora gguf>` with a fine-tuned adapter, `<name> tide <gguf>` for Tide, the NONOS engine. Any role can be served by Tide, the coder too: name a Tide model with `--coder <name>`. Each answer Tide gives carries its engine receipt, kept in the talk of the run beside the answer. Tide reads GGUF tensors of type F32, F16, Q8_0, Q4_K and Q6_K; a file with any other type, such as the Q5_0 tensors in the Q4_K_M files of llama.cpp, is refused when it loads (`UnknownTensorType`), so a Tide model is a Q8_0 file or one quantised only to those types. `--tools` binds toolchains such as Rust into every box, read-only.
+The models file names each model and its engine, one per line: `<name> <gguf>` for the server of llama.cpp, `<name> <gguf> <lora gguf>` with a fine-tuned adapter, `<name> tide <gguf>` for Tide, the NONOS engine. Any role can be served by Tide, the coder too: name a Tide model with `--coder <name>`. Each answer Tide gives carries its engine receipt, kept in the talk of the run beside the answer. Tide reads GGUF tensors of type F32, F16, Q8_0, Q4_0, Q5_0, Q5_1, Q4_K, Q5_K and Q6_K, the types stock K_M and K_S files mix (`userland/tide_engine/src/quant/ty.rs`); a file with any other type is refused when it loads (`UnknownTensorType`). `--tools` binds toolchains such as Rust into every box, read-only.
 
 ## Read what happened
 
