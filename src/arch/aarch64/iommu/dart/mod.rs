@@ -19,6 +19,7 @@
 //! (drivers/iommu/apple-dart.c, io-pgtable-dart.c). Every stream
 //! translates; none is put in bypass.
 
+mod described;
 pub mod geometry;
 pub mod pte;
 pub mod regs;
@@ -28,3 +29,5 @@ pub mod unit;
 pub mod unit_fault;
 pub mod unit_types;
 pub mod window;
+
+pub use described::{describe, described};

@@ -16,6 +16,7 @@
 
 use super::describe;
 use crate::arch::aarch64::boot::info::BootInfo;
+use crate::arch::fdt::find::dart;
 use crate::arch::fdt::find::msi::pci_msi_map;
 use crate::arch::fdt::find::pci::find as find_pci;
 use crate::arch::fdt::find::rtc::find as find_rtc;
@@ -67,6 +68,9 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     if let Some(unit) = smmu::find(fdt).map_err(describe)? {
         info.smmu = Some((unit, smmu::pci_iommu_map(fdt).map_err(describe)?));
     }
+    // A DART described wrongly leaves every DART out, and the boot goes on:
+    // the devices behind them are refused DMA, never given it unconfined.
+    info.darts = dart::find(fdt);
     // So would a malformed msi-map: the messages of a function would carry
     // another device id, and reach the capsule that holds that one.
     info.msi = pci_msi_map(fdt).map_err(describe)?;

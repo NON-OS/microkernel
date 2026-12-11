@@ -18,6 +18,7 @@ use super::limits::MAX_CPUS;
 use super::types::BootInfo;
 use super::virt_ram::{memory_map, RAM_BASE, RAM_SIZE};
 use super::virt_uart::VIRT_UART;
+use crate::arch::fdt::find::dart::Darts;
 use crate::arch::fdt::reserved_set::Reserved;
 
 impl Default for BootInfo {
@@ -64,9 +65,10 @@ impl Default for BootInfo {
             pci_bus_end: 0xff,
             pci_mmio_base: 0x1000_0000,
             pci_mmio_size: 0x2eff_0000,
-            rtc_base: 0x0901_0000, // PL031, the board real-time clock
-            smmu: None,            // only `iommu=smmuv3` adds one, and a tree says so
-            msi: None,             // with no tree there is no msi-map to bind through
+            rtc_base: 0x0901_0000,   // PL031, the board real-time clock
+            smmu: None,              // only `iommu=smmuv3` adds one, and a tree says so
+            darts: Ok(Darts::EMPTY), // the tree of only an Apple machine describes them
+            msi: None,               // with no tree there is no msi-map to bind through
             memory_regions: memory_map(),
             memory_region_count: 1,
             reserved: Reserved::EMPTY,
