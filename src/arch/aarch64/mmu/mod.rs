@@ -27,6 +27,7 @@ mod direct_map;
 mod geometry;
 pub mod granule;
 mod image_bounds;
+mod image_l3;
 mod image_map;
 mod kernel_va;
 mod l1_span;

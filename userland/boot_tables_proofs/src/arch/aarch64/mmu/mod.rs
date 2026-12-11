@@ -35,6 +35,8 @@ pub mod granule {
     pub use kind::Granule;
 }
 mod image_bounds;
+#[path = "../../../../../../src/arch/aarch64/mmu/image_l3.rs"]
+mod image_l3;
 #[path = "../../../../../../src/arch/aarch64/mmu/image_map.rs"]
 mod image_map;
 #[path = "../../../../../../src/arch/aarch64/mmu/kernel_va.rs"]

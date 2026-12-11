@@ -1968,6 +1968,7 @@
    "src/arch/aarch64/mmu/direct_map.rs",
    "src/arch/aarch64/mmu/geometry.rs",
    "src/arch/aarch64/mmu/granule",
+   "src/arch/aarch64/mmu/image_l3.rs",
    "src/arch/aarch64/mmu/image_map.rs",
    "src/arch/aarch64/mmu/kernel_va.rs",
    "src/arch/aarch64/mmu/l1_span.rs",
