@@ -20,7 +20,7 @@ Compiled with Vyper 0.4.3 as pinned in `nox/vyper/compiler.lock`.
 
 - The verifier contract and the transfer relation (NON-OS/STARKs): the pool
   pins the verifier by code hash and passes it the 66 words.
-- The token: $NOX after its final upgrade, out of this scope; the pool
+- The token: $NOX in its final implementation, out of this scope; the pool
   relies on 18 decimals, a supply below 2^61 units and exact transfers
   to and from the pool (`nox/vyper/docs/specification.md`).
 - The wallet: proving, note encryption and discovery

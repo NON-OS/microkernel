@@ -10,7 +10,7 @@ The pool has no owner, guardian, pause, upgrade proxy, `delegatecall`,
 | Fixed at deployment | How anyone checks it |
 |---|---|
 | the address of the verifier | its code hash must equal the one the constructor is given, refused otherwise; compare it with NON-OS/STARKs' reproducible build |
-| the token | $NOX, `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, after its final upgrade |
+| the token | $NOX, `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, in its final implementation since block 26,574,147 |
 | the root of the empty tree, the unit, value limit, ring size, proof maximum and payout gas | constants in the source; the empty root is NON-OS/STARKs' Poseidon2 reference value, checked against its vectors by `tests/test_shield_pool.py` |
 
 `nox/vyper/tools/shield_plan.py` prepares the deployment for the deployer

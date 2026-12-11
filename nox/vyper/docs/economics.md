@@ -8,9 +8,9 @@ number on this page can change after deployment: none has a setter.
 
 The set holds $NOX, the existing token at
 `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, and deploys no token of its
-own: holders claim nothing and keep the token they have. After its final
-upgrade $NOX has no mint, no upgrade, no blacklist and no pause, so its
-supply can only fall, by burns.
+own: holders claim nothing and keep the token they have. Since its final
+upgrade (block 26,574,147) $NOX has no mint, no upgrade, no blacklist and no
+pause, so its supply can only fall, by burns.
 
 NOX Shield needs the supply below `2^61 · 10^9` base units: at 18
 decimals, about 2.3 billion NOX. `totalSupply()` at Ethereum mainnet block

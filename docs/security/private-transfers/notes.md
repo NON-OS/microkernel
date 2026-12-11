@@ -38,7 +38,7 @@ deposit that is not a multiple is refused, not rounded. The wallet offers
 only multiples and shows the remainder staying public before the user signs
 (`nox/vyper/docs/specification.md`, "Amounts in the shielded pool"). $NOX
 supply is below `2^61 * 10^9` base units, which `nox/vyper/tools/deploy_plan.py`
-checks, and after the token final upgrade it can only fall.
+checks, and since the token final upgrade it can only fall.
 So the whole supply is below 2^61 units, and one note can hold all of it.
 
 **Nullifier.** `nf = H_nf(nk, cm, position)`, the leaf position included.

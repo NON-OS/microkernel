@@ -20,9 +20,9 @@ public release.
 | Jury seats follow drawn bond | a jury of five decides disputes and challenges | seats are weighted by warmed bond, bounded by the cap and by the enrolled TPMs; bond added within 7 days of a draw buys no seat |
 | The STARK verifier releases no funds below 100 provable bits | the v4 verifier gives 78, the round errors summed | `RELEASES_FUNDS` is derived from the constants and is False; no contract moves funds on its answer |
 
-**$NOX upgrade powers.** Until its final upgrade, $NOX Safe can
-upgrade it. This was confirmed at mainnet block 26,571,166 by
-`tools/check_old_token.sh`:
+**$NOX upgrade powers.** Until its final upgrade, at block 26,574,147,
+$NOX Safe could upgrade it. This was confirmed at mainnet block
+26,571,166 by `tools/check_old_token.sh`:
 
 - The token (`noxVersion()` is `NONOS_NOX_MAINNET_V3_1`) is an ERC-1967
   UUPS proxy (OpenZeppelin 5.0.0) over implementation `0x9bf9…fb3c`.
@@ -31,13 +31,15 @@ upgrade it. This was confirmed at mainnet block 26,571,166 by
 - On a local fork, `upgradeToAndCall` from any other address reverts with
   `AccessControlUnauthorizedAccount`, and from the Safe it succeeds.
 
-So the Safe can replace the code of the token until the final upgrade, which
-ends every upgrade path; the set is deployed only after it. Anyone can
-rerun the script at a later block.
+So the Safe could replace the code of the token until the final upgrade, which
+ended every upgrade path. Since then the code is
+`0x961df76e76c4455fb7580A5E0330F03e4C07d409`, and `deploy_plan.final_ok`
+accepts it on mainnet: the pinned code hash, both `__self` words, an empty
+admin slot, and an upgrade from the Safe that reverts.
 
 **Supply bound.** `tools/deploy_plan.py` refuses a token whose supply is
 `2^61 · 10^9` base units or more; $NOX is about 2.9 times below it and,
-after the final upgrade, can only fall. A shielded
+with the final implementation, can only fall. A shielded
 note, counted in units of 10^9 base units and range-checked below 2^61,
 therefore holds the whole supply, and six such values sum below the field
 modulus.

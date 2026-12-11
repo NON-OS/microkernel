@@ -10,10 +10,11 @@ There is one token, $NOX, the ERC-20 at
 `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`. Every version below holds it;
 none deploys a token of its own and no holder claims or swaps anything.
 
-Today a 3-of-5 Safe (`0x3a52ea60F61036Afbbec25F46a64485Ac4477Ccc`) can
-upgrade it, change its fees, blacklist and pause. Its final upgrade removes
-all of that except lowering the buy and sell tax, and ends every upgrade
-path. The target set is deployed only after that upgrade:
+Since block 26,574,147 the token runs its final implementation
+(`0x961df76e76c4455fb7580A5E0330F03e4C07d409`): no upgrade path, no
+blacklist, pause or fee setter; its 3-of-5 Safe
+(`0x3a52ea60F61036Afbbec25F46a64485Ac4477Ccc`) can only lower the buy and
+sell tax. The target set requires it:
 `nox/vyper/tools/deploy_plan.py` refuses mainnet $NOX until the code behind
 its proxy matches the final implementation pinned code hash and its
 upgrade path is closed, both read on chain. The token source, proofs and the Safe steps
@@ -63,7 +64,7 @@ does not call it.
 | `NoxMarketplaceSettlement` | the Safe | `NoxWorkSettlement`: paid, escrowed and pay-per-use |
 | `NoxTreasury`, the fee router | the Safe | the fixed 50 / 20 / 30 split in `fee_split.vy` |
 | DEFAULT_ADMIN, MAINTAINER, AUTHORIZER, PAUSER, SLASHER | the Safe | none: no role exists |
-| $NOX with its Safe powers | the Safe | the same $NOX after its final upgrade |
+| $NOX with its Safe powers | the Safe | the same $NOX in its final implementation, live since block 26,574,147 |
 
 ### v1 interface to the off-chain tooling
 
