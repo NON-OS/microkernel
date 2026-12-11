@@ -94,6 +94,13 @@ same(boot, ["root.bin", "loader.efi", "trailer.bin"], ["bootloader", "--root", "
 // What the page was not given cannot be checked, and says so.
 const missing = run(fx, ["caps_root.bin", "a.elf"], capsule("0x18", "a.trailer"));
 check(missing.code === 2 && JSON.parse(missing.stdout).verdict === "could-not-check", "a trailer not handed over: could not check");
+for (const json of [false, true]) {
+  const args = capsule("0x18", "absent.trailer").filter((arg) => json || arg !== "--json");
+  const browser = run(fx, names, args);
+  const agrees = !cliPath || browser.stdout === cli(fx, args).stdout;
+  check(browser.code === 2 && browser.stdout.includes("cannot read absent.trailer: not found")
+    && agrees, `missing file in ${json ? "JSON" : "text"}: stable reason and report`);
+}
 const usage = npv.run(new Map(), ["--json"]);
 check(usage.code === 2 && usage.stderr.includes("unknown command"), "a usage error: could not check");
 
