@@ -98,7 +98,7 @@ checksum = "ce5d3ddc6d3fa000eb1536d85e147bfe31aacaba692ed6a876f95cb7c855be78"
 [[package]]
 name = "nonos-stark"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#6915aba24f4c68df07567643e6aff4024e922418"
 dependencies = [
  "blake3",
  "rayon",
@@ -121,7 +121,7 @@ version = "0.3.0"
 [[package]]
 name = "nox_prover"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#6915aba24f4c68df07567643e6aff4024e922418"
 dependencies = [
  "stark_proofs",
 ]
@@ -155,7 +155,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 [[package]]
 name = "stark_proofs"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#6915aba24f4c68df07567643e6aff4024e922418"
 dependencies = [
  "nonos-stark",
 ]

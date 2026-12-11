@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "air8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#6915aba24f4c68df07567643e6aff4024e922418"
 dependencies = [
  "stark8",
 ]
@@ -169,7 +169,7 @@ dependencies = [
 [[package]]
 name = "nonos-stark"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#6915aba24f4c68df07567643e6aff4024e922418"
 dependencies = [
  "blake3",
 ]
@@ -177,7 +177,7 @@ dependencies = [
 [[package]]
 name = "nox_verify"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#6915aba24f4c68df07567643e6aff4024e922418"
 dependencies = [
  "air8",
  "nonos-stark",
@@ -264,7 +264,7 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 [[package]]
 name = "stark8"
 version = "0.1.0"
-source = "git+https://github.com/NON-OS/STARKs.git?branch=main#1923604e22554b1cbe91e0a3f42095a6e0065543"
+source = "git+https://github.com/NON-OS/STARKs.git?branch=main#6915aba24f4c68df07567643e6aff4024e922418"
 
 [[package]]
 name = "syn"
