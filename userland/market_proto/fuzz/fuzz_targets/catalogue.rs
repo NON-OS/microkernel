@@ -73,6 +73,12 @@ fn reviews(body: &[u8]) {
     if let Some((total, records)) = parse_share_answer(body) {
         assert_eq!(share_answer(total, &records).as_deref(), Some(body));
     }
+    if let Some(from) = parse_share_ask(body) {
+        assert_eq!(&share_ask(from)[..], body);
+    }
+    if let Some(rebuilt) = Rebuilt::parse(body) {
+        assert_eq!(&[rebuilt.byte()][..], body, "one byte, read back as written");
+    }
 }
 
 fn framed(data: &[u8]) {
