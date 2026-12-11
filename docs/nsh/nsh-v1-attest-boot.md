@@ -7,7 +7,7 @@ Step 5 of the client check of a host ([nsh-v1-attest.md](nsh-v1-attest.md)).
 **Release.** PCR 9 names the admitted kernel and so picks the one accepted
 release. A PCR 9 that is all zeros, or matches no release, is `pcr9`. PCR 8
 (the measurement of the loader) must then be that of that release, and not all
-zeros, else `pcr8`. A release carries the Authenticode digest of the loader,
+zeros, else `pcr8`. A release carries the loader Authenticode digest,
 PCR 8, PCR 9 and the `nsh.front` measurement, not a PCR 4 or PCR 14 value.
 It carries no rollback index: the document has none to compare, and the
 loader enforces it against the TPM before PCR 9 can name the kernel.
@@ -46,7 +46,7 @@ rather than to a release value:
 - a separator or action must carry the SHA-256 of its own body;
 - an event that breaks either of these two rules is refused as `log`;
 - every application digest in PCR 4 must be the release loader or a boot
-  application the enrolment lists of the machine (its boot manager, pinned and
+  application the machine enrolment lists (its boot manager, pinned and
   signed at enrolment), else `boot-application`;
 - the loader must be present among them, else `loader`. Which application
   ran last is not enough: an earlier application could load the loader

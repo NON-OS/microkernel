@@ -1,7 +1,7 @@
 # nsh/1 grants, role table and revocation list
 
 The grant of the user, the host role table and the revocation list. Times are
-`u64` milliseconds of the clock of the host; integers are little-endian.
+`u64` milliseconds of the clock of the host itself; integers are little-endian.
 The index is [nsh-v1-roles.md](nsh-v1-roles.md).
 
 ## nsh-grant/1
@@ -46,7 +46,7 @@ Implemented in: `userland/nsh_wire/src/grant/types.rs`, `userland/nsh_wire/src/g
 
 ## nsh-policy/1
 
-The role table of the host. It is trusted only once its signature verifies
+The host role table. It is trusted only once its signature verifies
 under the key id the host pins.
 
 | Field | Size | Rule |

@@ -50,16 +50,16 @@ Implemented in: `src/security/attest_doc/document_encode.rs`, `userland/nsh_atte
 | Field | Meaning | Bound by the quote |
 |---|---|---|
 | `challenge` | The 32 bytes the requester asked the document to carry. In nsh/1, the attestation challenge. | yes, through `extraData` |
-| `registry_root` | the root of the registry over every capsule that passed the spawn gate and has not exited. | yes, through `extraData` |
+| `registry_root` | The root of the registry over every capsule that passed the spawn gate and has not exited. | yes, through `extraData` |
 | `release_set` | What runs, by its measurements alone: the same value for the same set of capsule images, whatever their pids, caps, start order or how many copies run. | yes, through `extraData` |
 | `capsule_count` | How many entries the registry holds. | no |
 | `registry_complete` | 1 while every running capsule is in the registry. The kernel refuses to produce a document otherwise, so it always writes 1. | no |
 | `iommu_vendor` | 0 none, 1 Intel VT-d, 2 AMD-Vi, 3 ARM SMMUv3, 4 Apple DART (one per DMA master, every stream translated, never in bypass; `docs/apple/dart.md`). Any other value is refused, never read as 0 or as another unit. | yes |
-| `iommu_enforcing` | The IOMMU translates with the tables of this kernel. | yes |
+| `iommu_enforcing` | The IOMMU translates with this kernel tables. | yes |
 | `unconfined_grants` | Device mappings no IOMMU domain confines. | yes |
 | `identity_devices` | Devices found and not claimed that the IOMMU still lets reach all of memory. | yes |
 | PCR values | Read just before the quote and matched against its digest. | yes, through `pcrDigest` |
-| `log` | the TCG event of the firmware log as the loader carried it, with the kernel PCR 14 events after it. Empty when the loader carried none. | through the replay to the quoted PCRs |
+| `log` | The firmware TCG event log as the loader carried it, with the kernel PCR 14 events after it. Empty when the loader carried none. | through the replay to the quoted PCRs |
 | `attest`, `signature` | The quote. | |
 | `ak_public` | The key `signature` verifies under. | |
 
@@ -74,7 +74,7 @@ Implemented in: `src/security/attest_doc/document.rs`, `src/security/attest_doc/
 |---|---|---|
 | 0, 1, 2, 7 | firmware | Replay of the log; equal to the enrolment certificate. |
 | 4 | firmware: boot manager and loader Authenticode digests | Replay of the log; applications held to the release loader and the enrolled boot applications. |
-| 8 | the loader | Equal to the value of the accepted release. |
+| 8 | the loader | Equal to the accepted release value. |
 | 9 | the loader: the admitted kernel | Picks the accepted release. |
 | 14 | the kernel: capsule events | Replay of the log; every capsule kind 1. |
 
@@ -101,7 +101,7 @@ qualifying_data = BLAKE3(
 )                                 = 32 bytes
 ```
 
-The quote `extraData` is this value. A verifier recomputes it from the fields of the document and compares. Replacing the challenge, the root, the
+The `extraData` of the quote is this value. A verifier recomputes it from the fields of the document and compares. Replacing the challenge, the root, the
 release set or any posture value gives a different value than the one the TPM signed.
 
 Implemented in: `src/security/attest_doc/binding.rs` (compiled unchanged into `userland/nsh_attest/src/steps/mod.rs`).
@@ -196,7 +196,7 @@ log. There is one event per distinct admitted capsule.
 |---|---|
 | PCR | 14 |
 | type | `EV_NONOS_CAPSULE` = `0x4E4F4E01` |
-| digests | one per bank the firmware log declares, each the bank digest of the body |
+| digests | one per bank the firmware log declares, each the digest of the bank of the body |
 | body size | 65 |
 | body | `cert: 32`, `verifier: 32`, `kind: u8` |
 
@@ -205,11 +205,11 @@ log. There is one event per distinct admitted capsule.
 | 1 | `vendor` | its STARK proof, under the root of the vendor |
 | 2 | `path-only` | its Merkle path alone, on a development image |
 | 3 | `developer` | its STARK proof, under a root a person enrolled on this machine |
-| 4 | `local-build` | the tag of this machine on a local build, with no proof |
+| 4 | `local-build` | a tag this machine made itself on a local build, with no proof |
 
 - `cert` is the digest of the capsule certificate.
 - `verifier` is `SHA-256("nonos capsule path-only")` for a kind 2 capsule,
-  and SHA-256 of the trailer of the capsule for any other kind.
+  and SHA-256 of the capsule trailer for any other kind.
 - The SHA-256 digest of the event is SHA-256 of the body, so the kind is under
   what the TPM extended.
 - A path or a local tag sets kind 2 or 4 whatever root took the capsule.
@@ -228,7 +228,7 @@ Each entry is 45 bytes:
 | Offset | Field | Size | Encoding |
 |---|---|---|---|
 | 0 | `pid` | 4 | `u32` BE |
-| 4 | `measurement` | 32 | the value the proof of the capsule was checked against |
+| 4 | `measurement` | 32 | the value the capsule proof was checked against |
 | 36 | `caps` | 8 | `u64` BE capability mask, bit *i* = kernel capability *i* |
 | 44 | `authority` | 1 | 0 vendor; 1 + slot for a developer root; 255 publisher |
 

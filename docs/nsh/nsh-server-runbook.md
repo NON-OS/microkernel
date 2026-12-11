@@ -21,7 +21,7 @@ with `nonos-server`, which turns on both nsh capsules:
   AttestRead, and **not** Network. It answers nsh.front alone (the pid the
   kernel bound the `nsh.front` name to). It quotes the TPM for each
   handshake, as before; it holds the host hybrid keys and signs for
-  nsh.front; and it reads the records of the machine for each connection.
+  nsh.front; and it reads the records of the machine itself for each connection.
 
 The keys sit in nsh.attest rather than in a third capsule. The split the
 kernel enforces is that no process holding Network is quoted to; the host
@@ -76,7 +76,7 @@ under QEMU: `--tpm`).
    that keeps state: the host keys are kept in the store only once setup
    has chosen to keep.
 2. nsh.attest makes the host keys on the machine: an Ed25519 seed and an
-   ML-DSA-65 key pair from the generator of the kernel. It seals them under the
+   ML-DSA-65 key pair from the kernel generator. It seals them under the
    The machine key of TPM, derived under a label bound to nsh.attest
    namespace (`capsule_nsh_attest/src/keys/label.rs`), so no other capsule
    can derive the key that opens them, and keeps the sealed file at
@@ -87,8 +87,8 @@ under QEMU: `--tpm`).
    writes the **enrolment request** under `/nonos/nsh`:
    - `host.public`: the host keys, the Ed25519 key then the ML-DSA-65 key
      (1984 bytes), as `nsh-enrol --host-keys` reads them;
-   - `enrol.nonce`: a nonce from the generator of the kernel, in hex;
-   - `enrol.doc`: the NONOSATT v5 document of the kernel, quoted by the TPM over
+   - `enrol.nonce`: a nonce from the kernel generator, in hex;
+   - `enrol.doc`: the kernel NONOSATT v5 document, quoted by the TPM over
      `SHA-256("nsh-enrol challenge\0" || nonce || H(host keys))`, the
      challenge `nsh-enrol challenge` computes.
 
@@ -132,7 +132,7 @@ keys and PCRs, and the client refuses it.
 ## 4. Enrol the machine (operator, off the machine)
 
 Copy the three request files off the machine (the Files app, or the
-Terminal, onto removable media). On the machine of the operator, with
+Terminal, onto removable media). On the machine the operator runs, with
 `tools/nsh-enrol`:
 
 ```
@@ -167,7 +167,7 @@ pinned data: a file that does not open is refused, never trusted.
 
 **Freshness.** The role table says how long a revocation list is trusted
 (`revocation_max_age_ms`, at most one day). The rule is applied to the list
-the machine holds, at each login, against the clock of the machine: a stale
+the machine holds, at each login, against the machine clock: a stale
 list refuses every login `REVOCATION_STALE` until a fresh one is put in
 place. The image itself never ages, since it carries no list: refresh
 `/nonos/nsh/revocations` with `nsh-roles revoke` within the age of the table,

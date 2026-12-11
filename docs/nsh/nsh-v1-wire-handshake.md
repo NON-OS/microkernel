@@ -1,6 +1,6 @@
 # nsh/1 handshake frames
 
-The frames that end the handshake: the proof of the host, the login of the user, its
+The frames that end the handshake: the host proof, the login of the user, its
 answer and `ABORT`. Framing, keys and sealing are in [nsh-v1-wire.md](nsh-v1-wire.md).
 
 ## HOST_PROOF
@@ -49,7 +49,7 @@ after the client has accepted the host.
   The transcript at that point holds the accepted `HOST_PROOF`.
 - Before it connects, the client checks that the grant parses, is a base
   grant, and names its own key as `subject`. Before it seals `USER_AUTH`,
-  it reads the body back with the parser of the server.
+  it reads the body back with the server parser.
 
 Implemented in: `userland/nsh_wire/src/user_auth.rs`, `userland/nsh_client/src/client/user.rs`, `userland/nsh_client/src/client/grant.rs`.
 
@@ -67,7 +67,7 @@ Sealed with `s2c_hs`. It closes the handshake.
 - `AUTH_OK` is added to the transcript. The session keys are derived under
   `TH(AUTH_OK)`.
 
-- `idle_s` is the idle timeout of the server. When no `INPUT`, `WINDOW` or
+- `idle_s` is the server idle timeout. When no `INPUT`, `WINDOW` or
   `SIGNAL` has arrived for that long, the server stops the shell and the
   session ends with end reason 3.
 
@@ -96,7 +96,7 @@ Implemented in: `userland/nsh_wire/src/session_codes.rs`, `userland/nsh_wire/src
 
 | When | Protection | Reasons allowed |
 |---|---|---|
-| Before keys: the answer of the server to `CLIENT_HELLO` | plaintext | `VERSION` (2), `BUSY` (5), `UNATTESTED` (6), `UNENROLLED` (7) |
+| Before keys: the server answer to `CLIENT_HELLO` | plaintext | `VERSION` (2), `BUSY` (5), `UNATTESTED` (6), `UNENROLLED` (7) |
 | After `SERVER_HELLO` | sealed | 1 to 5: `PROTOCOL`, `VERSION`, `POLICY`, `LIMIT`, `BUSY` |
 
 - Before keys exist, only `VERSION`, `BUSY`, `UNATTESTED` and `UNENROLLED`
@@ -112,11 +112,11 @@ Implemented in: `userland/nsh_wire/src/session_codes.rs`, `userland/nsh_wire/src
   it is sent when the kernel cannot attest, when the host could not start
   an admitted session or escalation, and never for anything the client
   did.
-- `LIMIT` (4) from the server: the handshake ran past the deadline of the host.
+- `LIMIT` (4) from the server: the handshake ran past the host deadline.
 - `UNATTESTED` (6) says the host has no TPM, so it has no host keys and no
   attestation, and serves no one. It is sent in plaintext only, before
   keys; nothing is faked in the place of the attestation.
-- `UNENROLLED` (7) says the machine of the host does not hold the records a
+- `UNENROLLED` (7) says the host machine does not hold the records a
   connection needs, or holds ones that do not open: its enrolment
   certificate, its role table and anchor, its revocation list, or a table
   or list older than one it already served under. Plaintext only, before

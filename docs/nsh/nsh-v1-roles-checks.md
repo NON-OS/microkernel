@@ -55,7 +55,7 @@ session already gave.
 | 6 | `not_after_ms - not_before_ms <= 3 600 000`. | `TooLong` | `ESC_TOO_LONG` |
 | 7 | `now >= not_before_ms`. | `NotYet` | `GRANT_TIME` |
 | 8 | `now < not_after_ms`. | `Expired` | `GRANT_TIME` |
-| 9 | `now` is before the end of the base session. | `BaseEnded` | `GRANT_TIME` |
+| 9 | `now` is before the base session end. | `BaseEnded` | `GRANT_TIME` |
 | 10 | The revocation list is fresh. | `RevocationStale` | `REVOCATION_STALE` |
 | 11 | The list names neither `grant_id` nor `parent_id`. | `Revoked` | `GRANT_REVOKED` |
 | 12 | The table has the role of the base grant. | `RoleUnknown` | `ROLE_UNKNOWN` |
@@ -76,7 +76,7 @@ Approvals are checked in order, each approval in turn:
 
 | Check | Refusal |
 |---|---|
-| The number of approvals equals the role `approvals`. | `ApprovalCount` |
+| The number of approvals equals the `approvals` of the role. | `ApprovalCount` |
 | The approver is not the one before it. | `ApprovalDuplicate` |
 | The key id of the approver is above the one before it. | `ApprovalOrder` |
 | The approver is not the issuer. | `ApprovalIssuer` |

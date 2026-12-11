@@ -45,7 +45,7 @@ The host keys sign:
 SHA-512("nsh/1 record-sig\0" || SHA-512(every record byte before sig))
 ```
 
-Both halves must verify under the header `host`.
+Both halves must verify under the `host` of the header.
 
 `end_reason`:
 
@@ -56,7 +56,7 @@ Both halves must verify under the header `host`.
 | 3 | no input arrived within `AUTH_OK` `idle_s` |
 | 4 | the grant ran out, or the longest session of the role was reached |
 | 5 | it was aborted: a broken frame, a spent direction, or the client `ABORT` |
-| 6 | the host ended it: the grant was revoked, the record reached the cap of the host, or the host could not keep the session |
+| 6 | the host ended it: the grant was revoked, the record reached the host cap, or the host could not keep the session |
 
 A host holds each record to a cap of its choosing, from 64 KiB to 64 MiB.
 It keeps room back for the entries a session ends with (`OUTPUT`,

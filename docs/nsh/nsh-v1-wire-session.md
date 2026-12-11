@@ -27,19 +27,19 @@ send ([nsh-v1-wire-pace.md](nsh-v1-wire-pace.md)).
 - A `SIGNAL` with a value other than 1 or 2 is refused, and so is an empty
   one or a longer one.
 - `ESCALATE` carries an escalation grant. A base grant is refused
-  (`PROTOCOL`). Whether it belongs to the base grant of this session is the
+  (`PROTOCOL`). Whether it belongs to this session base grant is the
   the check of the server ([nsh-v1-roles-checks.md](nsh-v1-roles-checks.md)).
 - `ESCALATE_RESULT` with `reason` = `OK` (0) must carry `expires_ms` other
   than 0: the time the escalation ends. With any other reason it must carry
   `expires_ms` = 0, and the reason must be one that refuses an escalation
   (16 to 24, 32 to 35).
-- `EXIT` carries the exit status of the shell.
+- `EXIT` carries the shell exit status.
 - `RECORD` carries one part of the session record. The part flagged
   `last` = 1 ends it. The parts joined in order are one `nsh-record/1`
   ([nsh-v1-record-format.md](nsh-v1-record-format.md)).
 
 - `SIGNAL` reaches the host as it came. 1 (`Interrupt`) is delivered to
-  the foreground program of the shell. 2 (`End`) asks the shell to end; when it
+  the shell foreground program. 2 (`End`) asks the shell to end; when it
   exits, the session ends as any exit does (end reason 2).
 - A server that has sent `EXIT` takes no more input: anything the client
   sent before it read `EXIT` is dropped.
@@ -127,7 +127,7 @@ The server ends a session in this order:
   answered `ABORT(LIMIT)`.
 - When the last part arrives, the client checks that the record is this
   those of session: the header `session_id` is the one `AUTH_OK` gave, its
-  `transcript` is this handshake `TH(SERVER_HELLO)`, its `subject` is
+  `transcript` is the `TH(SERVER_HELLO)` of this handshake, its `subject` is
   the user key digest, and its `doc_hash` is SHA-512 of the document
   `HOST_PROOF` carried. A mismatch is answered `ABORT(PROTOCOL)`.
 - The client hands the record to its caller. It is checked with the
@@ -194,7 +194,7 @@ version".
 
 | Wire refusal | Told |
 |---|---|
-| A hello version or suite | `VERSION` |
+| The version of a hello or suite | `VERSION` |
 | The buffer of an encoder too small for the frame | `LIMIT` |
 | Anything else: short, trailing, oversize, reserved, magic, body version, unknown type, out of order, value out of range | `PROTOCOL` |
 

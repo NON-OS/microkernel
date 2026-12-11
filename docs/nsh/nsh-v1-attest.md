@@ -178,7 +178,7 @@ All of these must hold, else `dma`:
 - `unconfined_grants` is 0;
 - `identity_devices` is 0.
 
-All four values are bound into the quote `extraData`.
+All four values are bound into the `extraData` of the quote.
 
 Implemented in: `userland/nsh_attest/src/steps/dma.rs`.
 
@@ -187,7 +187,7 @@ Implemented in: `userland/nsh_attest/src/steps/dma.rs`.
 The entries come from `HOST_PROOF` ([nonosatt-v6.md](nonosatt-v6.md),
 "Registry entries").
 
-1. The entries fold to the document `registry_root`, and their measurements,
+1. The entries fold to the `registry_root` of the document, and their measurements,
    the firmware entry aside, give its `release_set`; else `registry`.
    The root is bound by the quote.
 2. `registry_complete` is 1, else `registry-complete`. The flag is not

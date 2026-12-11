@@ -5,7 +5,7 @@ nsh.front keeps. The index is [nsh-v1-record.md](nsh-v1-record.md).
 
 ## Keeping records on a host
 
-`userland/nsh_record_store` keeps the record of each session on a host that has a
+`userland/nsh_record_store` keeps each session record on a host that has a
 filesystem. A `Keeper` follows one connection server events and writes,
 into a directory the host owns (made `0700` if new):
 
@@ -32,7 +32,7 @@ into a directory the host owns (made `0700` if new):
 **nsh.front keeps no record in this version.** It holds no filesystem
 capability, so the record and checkpoints the server hands it are dropped,
 and it writes no checkpoints (`ckpt_every: 0`). The client still receives the
-whole record, signed by the host keys, at the end of the session (`RECORD`), and
+whole record, signed by the host keys, at the session end (`RECORD`), and
 keeps it with `--records`. A session cut short before its end leaves no
 record anywhere. Keeping one in the guest needs a store nsh.front can write,
 which changes its capability mask and so its measurement.
