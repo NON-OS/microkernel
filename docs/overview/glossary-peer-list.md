@@ -12,8 +12,8 @@ Explained in [IPC](../kernel/ipc.md#who-may-send-to-whom). Code:
 
 ## Policy root
 
-The 32-byte root of the capsule attestation tree, written by the seal
-enrollment of the capsule set and compiled into the kernel. The spawn gate tries
+The 32-byte root of the capsule attestation tree, written by the
+enrollment of the capsule set by the seal and compiled into the kernel. The spawn gate tries
 every capsule trailer against it first, then against any developer roots
 enrolled on this machine. Explained in [STARK
 attestation](../security/stark-attestation.md#three-trees). Code:
@@ -44,8 +44,8 @@ in [Tests and proofs](../contributing/tests-and-proofs-proof-crates.md#proof-cra
 ## Publisher
 
 Whoever holds a NONOS ID certificate and the keys it names, and signs capsule
-manifests with them; the namespace of a manifest must match one of the certificate
-namespace globs. A capsule under `systems.nonos` is in the enrolled tier and any
+manifests with them; the namespace of a manifest must match one of the
+namespace globs of the certificate. A capsule under `systems.nonos` is in the enrolled tier and any
 other in the publisher tier, and both must still pass the attestation trailer
 check. Explained in [Signing and publisher
 keys](../userland/signing-and-publisher-keys.md#publishers-outside-the-project).
@@ -55,7 +55,7 @@ Code: `src/kernel_core/process_spawn/capsule_spawn/runner/tier.rs`.
 
 The kernel-owned inbox the spawn path registers for each capsule under the name
 of its reply endpoint. Replies to that capsule `MkIpcCall` requests arrive
-there, and only one that carries the correlation of the call token is delivered.
+there, and only one that carries the correlation token of the call is delivered.
 Explained in [IPC](../kernel/ipc.md#the-model). Code:
 `src/kernel_core/process_spawn/capsule_spawn/runner/install/install.rs`,
 `src/syscall/microkernel/ipc/reply_inbox.rs`.

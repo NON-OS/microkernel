@@ -38,11 +38,11 @@ Part of [Threat model](threat-model.md).
   that range while no driver has claimed it, and from a device with no PCI
   requester id, which gets no domain (`pci_address` in
   `src/hardware/broker/confine/table.rs`).
-- Interrupts a device behind a PCIe-to-PCI bridge raises under the bridge
-  requester id, which are refused rather than remapped.
+- Interrupts a device behind a PCIe-to-PCI bridge raises under the
+  requester id of the bridge, which are refused rather than remapped.
 - What sites learn from what the person sends them, everything under Direct, and
   each model download the person takes direct. Each of these shows this
-  the address of the machine to the far end. A Linux package from a mirror on the local
+  address of the machine to the far end. A Linux package from a mirror on the local
   network is fetched directly too (`offline` in
   [`userland/capsule_linux/src/linux/install/route_read/offline.rs:25-30`](../../userland/capsule_linux/src/linux/install/route_read/offline.rs#L25-L30 "offline")).
 - Seeing that NONOS runs Nym and Tor. Both anonymity transports start on

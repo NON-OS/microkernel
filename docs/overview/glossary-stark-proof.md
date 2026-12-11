@@ -7,7 +7,7 @@ Part of [Glossary](glossary.md).
 A proof, checked by the `nox_verify` verifier from the STARKs repository the
 flake pins, that a measurement and its context fill a slot of an enrolled tree.
 Every attestation trailer carries one beside its Merkle path, except a
-those of development image, and a gate admits only when both the path and the proof
+development image, and a gate admits only when both the path and the proof
 pass. Explained in [STARK
 attestation](../security/stark-attestation.md#the-statement). Code:
 `src/security/capsule_attest/path.rs`.
@@ -76,8 +76,8 @@ keys](../userland/signing-and-publisher-keys.md#the-keys). Code:
 The public files the seal writes under `nonos-data/trust`: each capsule NONOS
 ID certificate, signed manifest and STARK trailer, the attestation roots and
 policies, and the kernel public keys. The kernel embeds the capsule files and
-the loader compiles in the keys of the kernel; for a tree that lacks a capsule
-files, the flake builds no kernel and writes a note naming the capsule.
+the loader compiles in the keys of the kernel; for a tree that lacks the
+files of a capsule, the flake builds no kernel and writes a note naming the capsule.
 Explained in [Build](../build/README.md). Code: `tools/nix/image.nix`,
 `tools/nix/artifacts.nix`.
 

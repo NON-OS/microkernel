@@ -52,7 +52,7 @@ Under each entry the menu says whether this machine meets what that entry needs.
 
 | Name | What to do |
 |---|---|
-| `CRYPTO SELF-TEST` | the BLAKE3 of the loader or Ed25519 gave a wrong answer; write the stick again |
+| `CRYPTO SELF-TEST` | the BLAKE3 or Ed25519 of the loader itself gave a wrong answer; write the stick again |
 | `SIGNING KEYS` | this loader carries no key to check the kernel with; use a sealed image |
 | `HARDWARE RNG` | turn on RDRAND or the TPM in the firmware; a virtual machine needs virtio-rng |
 | `SECURE BOOT`, `PK`, `DB` | Hardened, or any entry on a `hardened` or `airgapped` image: turn Secure Boot on, with its keys enrolled, or pick Standard on a `standard` image |
@@ -73,8 +73,8 @@ A loader refusal shows `BOOT REFUSED`, a title, then three numbered parts: `WHAT
 | The kernel has no STARK attestation | this loader boots only an enrolled kernel | the same |
 | The kernel could not be read | its program headers did not load | the media may be damaged; write it again |
 | This kernel is older than allowed | its [rollback index](../overview/glossary-rollback-index.md#rollback-index) is below this machine [TPM floor](../overview/glossary-peer-list.md#rollback-floor); the reason reads `Rollback: tpm floor` and the two numbers | boot a release at least as new as the last one used here ([Update](update.md)) |
-| This machine lacks what the entry requires | the policy check of the entry failed; the reason reads `Security policy enforcement failed`, and the menu `REFUSED HERE` line names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
-| Not enough randomness | the hardware gave too little randomness for the boot keys | turn on RDRAND or the TPM |
+| This machine lacks what the entry requires | the policy check of the entry failed; the reason reads `Security policy enforcement failed`, and the `REFUSED HERE` line of the menu names what is missing | pick an entry the menu shows as ready, or turn on Secure Boot, the TPM and RDRAND |
+| Not enough randomness | the hardware gave too little randomness for the keys of the boot | turn on RDRAND or the TPM |
 | Boot stopped | any other reason; the reason itself says what stopped | keep the reason and report it |
 
 Three reasons, as the screen gives them:
@@ -92,7 +92,7 @@ The kernel draws a notice band when it cannot go on, and halts:
 | On screen | Meaning | What to do |
 |---|---|---|
 | `NONOS BOOT STOPPED`, with a step and a detail | an early kernel step failed | keep the step and detail and report them |
-| `The bootloader failed the kernel check` | the loader measurement, [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or [STARK proof](../overview/glossary-stark-proof.md#stark-proof) did not verify | boot an image whose loader is enrolled, written from one release |
+| `The bootloader failed the kernel check` | the measurement of the loader, [boot-root record](../overview/glossary-boot-root-record.md#boot-root-record) or [STARK proof](../overview/glossary-stark-proof.md#stark-proof) did not verify | boot an image whose loader is enrolled, written from one release |
 | `The bootloader could not be checked` | the boot carried no boot-root record or no loader trailer | boot a sealed image |
 | `Install NONOS: this image has no installer` | the image was built without setup or the installer | restart and pick another entry; nothing was written |
 

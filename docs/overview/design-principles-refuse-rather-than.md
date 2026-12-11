@@ -26,8 +26,8 @@ taking a weaker path.
   store](glossary-peer-list.md#policy-store), so net.ntp there cannot read Direct and asks
   nothing.
 - No guessed CPU. The kernel runs on every core, and a CPU whose APIC id is in
-  no descriptor halts rather than run as the boot CPU with another CPU process
-  and authority (`cpu_id` in [`src/smp/cpu_id.rs:40-51`](../../src/smp/cpu_id.rs#L40-L51 "cpu_id")).
+  no descriptor halts rather than run as the boot CPU with the process
+  and authority of another CPU (`cpu_id` in [`src/smp/cpu_id.rs:40-51`](../../src/smp/cpu_id.rs#L40-L51 "cpu_id")).
 - No guessed Linux call. A call the Linux personality does not serve answers
   ENOSYS and names itself on the log (`unserved` in
   [`userland/capsule_linux/src/linux/serve/unserved.rs:23-43`](../../userland/capsule_linux/src/linux/serve/unserved.rs#L23-L43 "unserved")).

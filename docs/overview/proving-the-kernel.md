@@ -54,8 +54,9 @@ that checks the code, listed in its README.
 Below the Lean layer, Verus and Kani check the bit operations themselves
 (`verification/verus/src/capabilities.rs`, `page_permissions.rs`,
 `page_global.rs`, `ipc_lengths.rs`). `verification/extraction` lowers kernel
-functions through rustc MIR with Charon and translates them to Lean with
-Aeneas; at the start it covered 978 functions in 285 crates. The `userland/*_proofs` crates include the source files of the kernel with `#[path]` and run them on the host with
+functions through the rustc MIR with Charon and translates them to Lean with
+Aeneas; at the start it covered 978 functions in 285 crates. The `userland/*_proofs` crates include the
+source files of the kernel itself with `#[path]` and run them on the host with
 `cargo test`; `kernel_proofs` alone has more than two thousand tests.
 
 What the tree did not have was a model of the kernel as a whole. Each Lean
@@ -134,8 +135,8 @@ The script reads four things:
 - the algorithms `NONOS_PRODUCTION_POLICY` requires a signature for, which
   are Ed25519 and ML-DSA-65.
 
-It writes them as Lean data under `formal/Formal/Data`. A syscall
-requirement becomes a small expression over `has i`, `valid`, `launcher`,
+It writes them as Lean data under `formal/Formal/Data`. The
+requirement of a syscall becomes a small expression over `has i`, `valid`, `launcher`,
 `not`, `and` and `or`. MkCapsuleLoad, for example, becomes
 `valid and has CoreExec and has IPC and has Memory`. The parser refuses any
 construct it does not recognise, so a new kind of check in the Rust stops the
