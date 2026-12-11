@@ -22,7 +22,7 @@
 
 use alloc::vec::Vec;
 
-use nonos_libc::mk_proc_input;
+use nonos_libc::slice::bytes::proc_input;
 
 use super::{StdinQueue, EOT};
 
@@ -51,6 +51,6 @@ impl StdinQueue {
 /// program with no inbox left); false when the inbox is full (EBUSY) and
 /// it should be tried again next tick.
 pub(super) fn hand_end(pid: u32) -> bool {
-    let rc = mk_proc_input(pid as u64, core::ptr::null(), 0);
+    let rc = proc_input(pid as u64, &[]);
     rc >= 0 || rc == EINVAL || rc == ENOENT
 }
