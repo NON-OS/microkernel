@@ -25,7 +25,7 @@ pub(crate) fn port() -> Result<u32> {
     let mut p = 0u32;
     let mut owner = 0u32;
     let rc =
-        nonos_libc::mk_service_lookup(SOCKETS_NAME.as_ptr(), SOCKETS_NAME.len(), &mut p, &mut owner);
+        nonos_libc::slice::service::service_lookup_into(&SOCKETS_NAME, Some(&mut p), Some(&mut owner));
     if rc != 0 {
         return Err(Error::new(ErrorKind::NotFound, "net.sockets unavailable"));
     }

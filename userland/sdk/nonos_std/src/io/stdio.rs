@@ -32,7 +32,7 @@ fn emit(buf: &[u8]) -> Result<usize> {
     if buf.is_empty() {
         return Ok(0);
     }
-    let rc = nonos_libc::mk_debug(buf.as_ptr(), buf.len());
+    let rc = nonos_libc::slice::bytes::debug_line(&buf);
     if rc < 0 {
         return Err(Error::new(ErrorKind::Other, "stdout write failed"));
     }

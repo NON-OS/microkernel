@@ -35,7 +35,7 @@ pub(crate) fn resolve_host(host: &str) -> Result<Ipv4Addr> {
         .map_err(|why| Error::new(ErrorKind::PermissionDenied, why))?;
     let mut port = 0u32;
     let mut owner = 0u32;
-    let rc = nonos_libc::mk_service_lookup(DNS_NAME.as_ptr(), DNS_NAME.len(), &mut port, &mut owner);
+    let rc = nonos_libc::slice::service::service_lookup_into(&DNS_NAME, Some(&mut port), Some(&mut owner));
     if rc != 0 {
         return Err(Error::new(ErrorKind::NotFound, "net.dns unavailable"));
     }

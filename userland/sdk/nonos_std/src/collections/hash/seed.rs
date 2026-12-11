@@ -24,7 +24,7 @@ pub(super) fn process_seed() -> u64 {
         return SEED.load(Ordering::Relaxed);
     }
     let mut buf = [0u8; 8];
-    let _ = nonos_libc::crypto_random(buf.as_mut_ptr(), buf.len());
+    let _ = nonos_libc::random_fill(&mut buf[..]);
     let seed = u64::from_le_bytes(buf) | 1;
     SEED.store(seed, Ordering::Relaxed);
     READY.store(true, Ordering::Release);

@@ -40,7 +40,7 @@ pub(super) fn path_body(pid: u32, path: &[u8]) -> Result<Vec<u8>> {
 pub(super) fn connect() -> Result<Vfs> {
     let mut port = 0u32;
     let mut owner = 0u32;
-    let rc = nonos_libc::mk_service_lookup(VFS_NAME.as_ptr(), VFS_NAME.len(), &mut port, &mut owner);
+    let rc = nonos_libc::slice::service::service_lookup_into(&VFS_NAME, Some(&mut port), Some(&mut owner));
     if rc != 0 {
         return Err(Error::new(ErrorKind::NotFound, "vfs unavailable"));
     }

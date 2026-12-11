@@ -40,7 +40,7 @@ fn collect() -> Vec<String> {
         return Vec::new();
     }
     let mut buf = vec![0u8; needed as usize];
-    let n = nonos_libc::mk_args(buf.as_mut_ptr(), buf.len());
+    let n = nonos_libc::slice::bytes::args_into(&mut buf[..]);
     if n <= 0 {
         return Vec::new();
     }
