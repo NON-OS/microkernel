@@ -12,7 +12,7 @@ const out = document.getElementById("out");
 if (new URLSearchParams(location.search).has("bench")) {
   const x = tide.x;
   const p = x.tide_alloc(16);
-  new Uint32Array(x.memory.buffer, p, 4).set([1, 2, 3, 4]);
+  new Uint32Array(tide.mem.buffer, p, 4).set([1, 2, 3, 4]);
   const t0 = performance.now();
   const got = [Number(x.tide_ids(p, 4))];
   const t1 = performance.now();

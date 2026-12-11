@@ -16,8 +16,15 @@ over linear memory, so a page and node load one module.
 Each step runs on the calling thread, on the class `kernels::best` gives
 the build (`Wasm128` with simd128, its integer block sums sixteen bytes at
 a time), and greedy sampling picks each token, so a run gives the
-native scalar tokens bit for bit. `web/tide.js` wraps the exports
-(`Tide.load`, a `chat` generator of text pieces); `web/index.html` asks a
+native scalar tokens bit for bit. The threaded build (atomics, shared
+memory) adds `tide_worker`: each worker is an instance of the module on
+the same memory, on its own stack, and takes matmul chunks the calling
+thread hands out (`threads`, `worker`); a chunk is the same arithmetic on
+any thread, so the tokens do not change. `web/tide.js` wraps the exports
+(`Tide.load`, a `chat` generator of text pieces) and starts a worker
+(`web/worker.js`) per spare core when the module is threaded, which needs
+a cross-origin isolated page (`Cross-Origin-Opener-Policy: same-origin`,
+`Cross-Origin-Embedder-Policy: require-corp`); `web/index.html` asks a
 question, and with `?bench` times decode on fixed ids.
 
 ## Build and check
@@ -26,9 +33,12 @@ question, and with `?bench` times decode on fixed ids.
 cd userland/tide_wasm
 RUSTFLAGS="-C target-feature=+simd128" \
   cargo build --release --target wasm32-unknown-unknown
-./check.sh MODEL.gguf            # the wasm tokens against tide-run scalar
+./check.sh MODEL.gguf            # both builds against tide-run scalar
 node run.mjs target/wasm32-unknown-unknown/release/tide_wasm.wasm MODEL.gguf "Hello" 40
 ```
+
+`check.sh` holds the RUSTFLAGS of the threaded build, which also needs
+nightly `-Zbuild-std=std,panic_abort` and lands in `target/mt`.
 
 ## The model
 
@@ -50,3 +60,5 @@ same tokens as `tide-run` on the scalar class:
 | node 22, wasm simd128 (`Wasm128`) | 18.9 to 19.1 |
 | Chromium (Playwright), wasm scalar | 5.7 to 6.1 |
 | Chromium (Playwright), wasm simd128 | 14.3 to 17.0 |
+| node 22, threaded simd128, 1, 2 and 4 threads | 17.9, 27.8, 35.6 |
+| Chromium, threaded simd128, 4 threads, isolated | 32.4 to 33.5 |

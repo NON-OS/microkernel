@@ -15,20 +15,29 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 #
-# The wasm build gives the native scalar tokens: tide-run on the scalar
-# class and the wasm module under node, the same ids and count, the same
-# 'out' line, or the exit status is 1.
+# Both wasm builds give the native scalar tokens: tide-run on the scalar
+# class, then the simd128 module and the threaded one (4 threads) under
+# node, the same ids and count, the same 'out' line, or the exit status
+# is 1.
 #
 #     userland/tide_wasm/check.sh MODEL.gguf [IDS [N]]
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
 model=$1 ids=${2:-1,2,3,4} n=${3:-32}
+mt="-C target-feature=+simd128,+atomics,+bulk-memory,+mutable-globals"
+for l in --shared-memory --max-memory=2147483648 --import-memory --export=__wasm_init_tls \
+    --export=__tls_size --export=__tls_align --export=__stack_pointer; do mt="$mt -C link-arg=$l"; done
 (cd "$here" && RUSTFLAGS="-C target-feature=+simd128" \
     cargo build -q --release --target wasm32-unknown-unknown)
+(cd "$here" && RUSTFLAGS="$mt" cargo build -q --release --target wasm32-unknown-unknown \
+    -Zbuild-std=std,panic_abort --target-dir target/mt)
 (cd "$here/../tide_bench" && cargo build -q --release --bin tide-run)
-wasm=$here/target/wasm32-unknown-unknown/release/tide_wasm.wasm
 native=$("$here/../tide_bench/target/release/tide-run" "$model" "$ids" "$n" 1 scalar | grep '^out')
-web=$(node "$here/run.mjs" "$wasm" "$model" "$ids" "$n" | grep '^out')
-echo "native $native"
-echo "wasm   $web"
-[ "$native" = "$web" ] && echo "tide-wasm: the same tokens" || { echo "tide-wasm: tokens differ"; exit 1; }
+echo "native   $native"
+for wasm in target target/mt; do
+    out=$(TIDE_THREADS=4 node "$here/run.mjs" "$here/$wasm/wasm32-unknown-unknown/release/tide_wasm.wasm" \
+        "$model" "$ids" "$n" | grep '^out')
+    echo "$wasm $out"
+    [ "$native" = "$out" ] || { echo "tide-wasm: $wasm tokens differ"; exit 1; }
+done
+echo "tide-wasm: the same tokens"
