@@ -67,9 +67,9 @@ its slot (`fpu/sme_tpidr2.rs`).
   SME shut, SVCR clear and TPIDR2_EL0 zero (`sme_tpidr2::fresh_image`).
 - A native program learns of SME from the `hwcap=` and `hwcap2=` words the
   kernel puts in its start header (`cpu/hwcap.rs`, `cpu/start_words.rs`),
-  in Linux AT_HWCAP2 bit layout: SME, SME2 and SME2p1, named only once
-  tasks are offered SME. The outer-product bits (SME_I8I32 and the rest)
-  are not yet reported.
+  in Linux AT_HWCAP2 bit layout: SME, SME2, SME2p1 and the sub-features
+  ID_AA64SMFR0_EL1 reports (SME_I8I32, SME_F32F32 and the rest), named
+  only once tasks are offered SME.
 
 ## CPU power-down
 

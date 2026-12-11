@@ -2,8 +2,9 @@
 //! AT_HWCAP and AT_HWCAP2 from ID registers laid out as the M5 features
 //! say (macOS hw.optional.arm flags): every instruction-set feature it
 //! reports is named, at the bit of Linux, and none it lacks; FP and AdvSIMD read
-//! as signed fields; SME, SME2 and SME2p1 appear only once offered; and a
-//! field below its least value sets nothing.
+//! as signed fields; SME, SME2, SME2p1 and SMFR0 sub-features appear only
+//! once offered, each one-bit field read alone; and a field below its least
+//! value sets nothing.
 
 use crate::apple::hwcap::{hwcaps, IdRegs};
 
@@ -73,6 +74,29 @@ fn sme_needs_the_core_and_the_offer() {
     assert_eq!(hwcaps(&no_sme, true).1 & bits(&[23, 37, 38]), 0, "no SME on the core");
     let sme1 = IdRegs { smfr0: 0, ..m5() };
     assert_eq!(hwcaps(&sme1, true).1 & bits(&[23, 37, 38]), bits(&[23]), "SME without SME2");
+}
+
+#[test]
+fn smfr0_sub_features_at_linux_bits_once_offered() {
+    let all = at(1, 63) | at(0xf, 52) | at(1, 48) | at(5, 44) | at(1, 43) | at(1, 42);
+    let all = all | at(0xf, 36) | at(1, 35) | at(1, 34) | at(1, 33) | at(1, 32);
+    let r = IdRegs { smfr0: all | at(2, 56), ..m5() };
+    let sub = bits(&[24, 25, 26, 27, 28, 29, 30, 39, 40, 41, 42]);
+    assert_eq!(hwcaps(&r, true).1 & sub, sub, "every sub-feature named");
+    assert_eq!(hwcaps(&r, false).1 & sub, 0, "none before the offer");
+    let no_core = IdRegs { pfr1: 0, ..r };
+    assert_eq!(hwcaps(&no_core, true).1 & sub, 0, "none without SME on the core");
+}
+
+#[test]
+fn one_bit_sme_fields_are_read_alone() {
+    let sub = bits(&[24, 25, 26, 27, 28, 29, 30, 39, 40, 41, 42]);
+    let one = |smfr0| hwcaps(&IdRegs { smfr0, ..m5() }, true).1 & sub;
+    assert_eq!(one(at(1, 32)), bits(&[29]), "F32F32 alone");
+    assert_eq!(one(at(1, 35)), bits(&[27]), "F16F32 alone");
+    assert_eq!(one(at(1, 63)), bits(&[30]), "FA64 alone");
+    assert_eq!(one(at(0xe, 36)), 0, "I8I32 needs all four bits");
+    assert_eq!(one(at(4, 44)), 0, "I16I32 needs 0b0101");
 }
 
 #[test]

@@ -88,3 +88,20 @@ pub(super) const HWCAP2: [Rule; 10] = [
     (Isar2, 0, 2, 31),  // WFXT
     (Isar1, 44, 2, 32), // EBF16
 ];
+
+/// ID_AA64SMFR0_EL1 SME sub-features, as Linux names them in AT_HWCAP2:
+/// (the low bit of the field, its width, least value, the bit it sets). Several are
+/// one bit wide, so each is read at its own width.
+pub(super) const SME_SUB: [(u32, u32, u64, u32); 11] = [
+    (63, 1, 1, 30),   // SME_FA64
+    (52, 4, 0xf, 24), // SME_I16I64
+    (48, 1, 1, 25),   // SME_F64F64
+    (44, 4, 5, 39),   // SME_I16I32
+    (43, 1, 1, 41),   // SME_B16B16
+    (42, 1, 1, 42),   // SME_F16F16
+    (36, 4, 0xf, 26), // SME_I8I32
+    (35, 1, 1, 27),   // SME_F16F32
+    (34, 1, 1, 28),   // SME_B16F32
+    (33, 1, 1, 40),   // SME_BI32I32
+    (32, 1, 1, 29),   // SME_F32F32
+];

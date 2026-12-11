@@ -19,7 +19,10 @@ const HWCAP2_NAMED: u64 = (1 << 0)
     | (1 << 19)
     | (1 << 31)
     | (1 << 32);
-const SME: u64 = (1 << 23) | (1 << 37) | (1 << 38);
+const SME: u64 = (1 << 23) | (1 << 37) | (1 << 38) | SME_SUB;
+/// SMFR0 sub-features: FA64, I16I64, F64F64, I16I32, B16B16, F16F16,
+/// I8I32, F16F32, B16F32, BI32I32 and F32F32.
+const SME_SUB: u64 = (0x7f << 24) | (0xf << 39);
 
 fuzz_target!(|data: &[u8]| {
     if data.len() < 65 {

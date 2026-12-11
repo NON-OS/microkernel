@@ -37,7 +37,7 @@ pub struct IdRegs {
     pub smfr0: u64,
 }
 
-use super::hwcap_rules::{Rule, HWCAP, HWCAP2};
+use super::hwcap_rules::{Rule, HWCAP, HWCAP2, SME_SUB};
 
 const fn field(reg: u64, low: u32) -> u64 {
     (reg >> low) & 0xf
@@ -64,13 +64,18 @@ fn fp_simd(pfr0: u64) -> u64 {
     w
 }
 
-/// SME (PFR1.SME), SME2 and SME2p1 (SMFR0.SMEver), only when offered.
+/// SME (PFR1.SME), SME2 and SME2p1 (SMFR0.SMEver), and SMFR0
+/// sub-features (`SME_SUB`), only when offered.
 fn sme(r: &IdRegs, offered: bool) -> u64 {
     if !offered || field(r.pfr1, 24) == 0 {
         return 0;
     }
     let ver = field(r.smfr0, 56);
-    1 << 23 | if ver >= 1 { 1 << 37 } else { 0 } | if ver >= 2 { 1 << 38 } else { 0 }
+    let sub = SME_SUB
+        .iter()
+        .filter(|&&(low, width, min, _)| (r.smfr0 >> low) & ((1 << width) - 1) >= min)
+        .fold(0, |w, &(.., b)| w | 1 << b);
+    1 << 23 | if ver >= 1 { 1 << 37 } else { 0 } | if ver >= 2 { 1 << 38 } else { 0 } | sub
 }
 
 /// AT_HWCAP and AT_HWCAP2.
