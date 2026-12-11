@@ -20,7 +20,7 @@
 #[path = "../../../../src/services/registry/endpoint.rs"]
 mod endpoint;
 #[path = "../../../../src/services/registry/reply_owner.rs"]
-mod reply_owner;
+mod take;
 
 #[cfg(test)]
 mod tests;

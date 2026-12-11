@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::endpoint::ServiceEndpoint;
-use super::reply_owner::take_if_owned;
+use super::take::take_if_owned;
 
 const REPLY: &str = "endpoint.test.attack.reply";
 
@@ -42,6 +42,8 @@ fn a_late_release_leaves_a_relaunchs_endpoint() {
     assert!(!take_if_owned(&mut eps, REPLY, 7));
     assert_eq!(eps.len(), 1);
     assert_eq!(eps[0].pid, 8);
+    // Kept whole: its port, the capabilities it asks for and its holder.
+    assert_eq!((eps[0].port, eps[0].caps_required, eps[0].held_to.as_deref()), (4955, 0, None));
 }
 
 /// A relaunch between registering the name (pid 0) and adopting it.
