@@ -36,6 +36,7 @@ pub mod dchid_start;
 mod dchid_start_cmd;
 pub mod dchid_start_types;
 pub mod dockchannel;
+pub mod dockchannel_window;
 pub mod firmware_hidf;
 pub mod firmware_manifest;
 pub mod firmware_manifest_types;

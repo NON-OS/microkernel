@@ -10,6 +10,7 @@ covers the DockChannel; MTP itself is started as every coprocessor is
 | File | What it holds | Touches hardware |
 |---|---|---|
 | `src/arch/aarch64/apple/dockchannel.rs` | the byte FIFOs of the DockChannel, polled | no |
+| `src/arch/aarch64/apple/dockchannel_window.rs` | Its config and data registers over device memory, each access checked against its window | yes |
 | `src/arch/aarch64/apple/dchid_frame.rs` | the packets of the HID transport: header, checksum, commands | no |
 | `src/arch/aarch64/apple/dchid_event.rs`, `dchid_event_blocks.rs` | What a packet says: events about the transport, or the report of a device | no |
 | `src/arch/aarch64/apple/dchid_start.rs`, `dchid_start_cmd.rs`, `dchid_start_types.rs` | the start of the transport: interfaces enabled, commands sent and answered, GPIO commands | no |
