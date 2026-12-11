@@ -14,20 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{slice::service::service_lookup_into, nonos_display_dimensions};
+use nonos_libc::slice::display::display_size;
+use nonos_libc::slice::service::service_lookup_into;
 
 // The kernel list of display drivers, which the compositor tries in order.
 #[path = "../../../../../src/services/registry/displays.rs"]
 mod displays;
 
 pub fn primary_dimensions() -> Option<(u32, u32)> {
-    let mut width = 0u32;
-    let mut height = 0u32;
-    let rc = nonos_display_dimensions(0, &mut width, &mut height);
-    if rc < 0 || width == 0 || height == 0 {
-        return None;
-    }
-    Some((width, height))
+    display_size(0).ok().filter(|&(w, h)| w != 0 && h != 0)
 }
 
 /// The first display driver that has announced itself, asked the way the
