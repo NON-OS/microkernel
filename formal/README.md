@@ -158,6 +158,13 @@ that hold, settle, refund, pay a pool share and withdraw.
   axiom) distinct machines and distinct contexts give distinct tags and no
   tag is a leaf. That a tag reveals nothing of the secret is a property of
   the hash and the proof system and is not claimed.
+- `kind_restricted`, `leaf_binds`, `weeks_independent`, `keys_independent`,
+  `tag_not_key` (`V4.lean`): what two statements of `nox_verify` v4
+  (NON-OS/STARKs at a41bb8bb0dac) state about their public words. An
+  attestation names a kernel, capsule or bootloader slot whose leaf, public,
+  binds one context digest and kind. The weekly tag of an activity claim differs
+  across weeks and across keys and is never a key commitment, given a
+  collision-free compression, taken as a hypothesis, never an axiom.
 - `caller_irrelevant`, `team_no_power`, `withdraw_own`, `team_only_receives`,
   `settle_pays`: parameters are fixed at deployment and no call returns new
   ones; every call but a withdrawal has the same outcome whoever makes it; a

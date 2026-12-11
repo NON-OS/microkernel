@@ -217,3 +217,8 @@ import Formal
 #print axioms Formal.Nox.Anon.contexts_independent
 #print axioms Formal.Nox.Anon.tag_not_leaf
 #print axioms Formal.Nox.Anon.statement_release_live
+#print axioms Formal.Nox.V4.kind_restricted
+#print axioms Formal.Nox.V4.leaf_binds
+#print axioms Formal.Nox.V4.weeks_independent
+#print axioms Formal.Nox.V4.keys_independent
+#print axioms Formal.Nox.V4.tag_not_key
