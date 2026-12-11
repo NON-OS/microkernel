@@ -26,3 +26,4 @@ mod registry_tests;
 mod satisfy;
 mod shape_tests;
 mod share_tests;
+mod timing_tests;
