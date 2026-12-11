@@ -45,7 +45,11 @@ fn frame_at(city: &City, hud: &Hud, playhead: Playhead, w: u32, h: u32) -> Vec<u
 
 #[test]
 fn every_mode_paints_its_panels_over_the_city() {
-    let city = replay(TERMINAL16);
+    let mut city = replay(TERMINAL16);
+    for (n, suite) in [(1u8, "wire"), (2, "parser")] {
+        let sealed = nonos_eventlog::TestSealed { digest: [n; 32], suite };
+        city.apply_event(city.t_ms, &nonos_eventlog::Event::TestSealed(sealed));
+    }
     let bare = {
         let mut px = vec![0u32; 1280 * 720];
         render(&city, city.t_ms, &mut Frame::new(&mut px, 1280, 1280, 720).unwrap());

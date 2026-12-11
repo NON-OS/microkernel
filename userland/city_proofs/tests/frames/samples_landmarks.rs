@@ -69,6 +69,7 @@ pub fn machine() -> Vec<(&'static str, Event<'static>)> {
 pub fn owner() -> Vec<(&'static str, Event<'static>)> {
     let receipt = [7; 32];
     vec![
+        ("test_sealed", Event::TestSealed(TestSealed { digest: [12; 32], suite: "wire" })),
         (
             "wallet",
             Event::Wallet(Wallet {

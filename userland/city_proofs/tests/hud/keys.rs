@@ -42,7 +42,11 @@ fn picking_is_everywhere_and_halting_belongs_to_command() {
         assert_eq!(on_key(mode, 'r' as u32), Action::Recordings);
     }
     assert_eq!(on_key(Mode::Command, 'h' as u32), Action::Toggle);
-    assert_eq!(on_key(Mode::Watch, 'h' as u32), Action::Nothing);
+    assert_eq!(on_key(Mode::Command, 'y' as u32), Action::Approve(true));
+    assert_eq!(on_key(Mode::Command, 'n' as u32), Action::Approve(false));
+    for key in ['h', 'y', 'n'] {
+        assert_eq!(on_key(Mode::Watch, key as u32), Action::Nothing);
+    }
 }
 
 #[test]
