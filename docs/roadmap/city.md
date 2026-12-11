@@ -50,6 +50,39 @@ list and the City agree on every frame.
 5. Rewind replays the event log into a fresh model; fork starts a separate
    timeline; replay must match byte for byte.
 
+## The open world
+
+The City is also a place people go. The city of each machine is a district of
+one public world, and the world is entered, not watched.
+
+1. Explore. The camera leaves the isometric map for a street-level view
+   that walks and drives through the city: the buildings are the
+   programs and files of the table above, the traffic is real IPC and
+   network flows, and every door opens what it stands for. The isometric
+   map stays the overview.
+2. Built live. An agent given a prompt builds the program on the machine
+   (plan, code, compile with the native toolchains of
+   [runtimes.md](runtimes.md), test), and its building rises while it
+   works, floor by floor as files land and lit as tests pass.
+3. Published, the building joins the public map. A published program
+   listing, its receipt and the shape of its building are carried by the mesh
+   ([mesh.md](mesh.md)) over Nym, with no server: each machine keeps the
+   listings it has fetched, checks every one against its signature and
+   receipt, and draws the districts of other machines from them. Visiting
+   a district fetches nothing that is not signed by the machine that
+   published it.
+4. Paid. Each listing names the bonded machine of the publisher; an install
+   settles through `NoxWorkSettlement`, and the share of the creator is paid per
+   verified install ([nox-agora.md](nox-agora.md)).
+
+| Row | Gate |
+|---|---|
+| W1 | the street-level view: walk and drive a booted city at 60 frames per second at 1080p under KVM, every building and vehicle traced to a record |
+| W2 | one prompt, and an agent builds, compiles and tests a C, a Python and a Rust program on the machine while its building rises on screen; recorded |
+| W3 | three booted machines, no server reachable: one publishes, the other two see its district on their public map within a minute over Nym, and refuse a forged listing |
+| W4 | an install from a visited district settles on a mainnet fork and the share of the creator is paid; recorded |
+| W5 | the public map with 10,000 listings from a test mesh: entry under a second, 60 frames per second while moving |
+
 ## Design system
 
 One design system serves every window, the City and the terminal: type
@@ -72,5 +105,5 @@ booted screenshots at 1080p and 4K before it ships.
 | U1 | the design system in the toolkit; every shipped window uses it |
 | U2 | 1080p, 1440p and 4K read at the same physical size |
 | U5 | keyboard reaches everything; contrast at least 4.5:1; text scaling; reduced motion |
-| U6 | every screen holds 60 frames per second at 1080p and 4K on the KVM host |
-|, | the City at 60 frames per second on the panel of the MacBook Air M5, native |
+| U6 | every screen holds 60 frames per second at 1080p and 4K under KVM |
+| n/a | the City at 60 frames per second on the panel of the MacBook Air M5, native |

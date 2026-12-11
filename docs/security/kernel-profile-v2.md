@@ -119,8 +119,7 @@ valid v2 proof.
 
 ## What it touches
 
-In NON-OS/STARKs (outside the write scope of this session; its owner or an
-attached session makes these changes):
+In the NON-OS/STARKs repository, where these changes are made:
 
 - the challenge field and every challenge draw (`nonos-stark/src/field/`,
   the transcript);
