@@ -13,55 +13,12 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Sixteen Q4_K rows against a packed batch on AVX-512 VNNI: the AMX
-//! kernel split sums (`x86_vnni_tile`), then its fold and store, so each
-//! output has the bits of every other class. Q6_K is `x86_vnni_q6`; Q8_0
-//! goes row by row.
+//! The VNNI table sixteen rows against a packed batch: Q4_K by
+//! `x86_vnni_k4`, Q6_K by `x86_vnni_q6`, each folding as the AMX kernels
+//! do, so each output has the bits of every other class; Q8_0 row by row.
 
 use super::batch::{ActRow, BatchKind};
 use super::tiles::TILE_ROWS as T;
-use super::x86_amx_kfold::{fold_block, Facts};
-use super::x86_amx_rows::{store, Acc};
-use super::x86_amx_split::split;
-use super::x86_vnni_tile::hi_lo;
-use crate::quant::q4_k;
-use alloc::vec::Vec;
-use core::arch::x86_64::*;
-
-#[target_feature(enable = "avx512f,avx512bw,avx512vl,avx512vnni,avx2,f16c")]
-fn q4_k(w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
-    let blocks = row_bytes / q4_k::BLOCK;
-    let len = 256 * blocks;
-    let (hi, lo) = split(w, row_bytes);
-    let facts: Vec<Facts> = (0..blocks)
-        .flat_map(|b| (0..T).map(move |m| (m, b)))
-        .map(|(m, b)| {
-            let blk = &w[m * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
-            (q4_k::scales_mins(&blk[4..16]), q4_k::multipliers(blk))
-        })
-        .collect();
-    let mut c = [[0i32; T * T]; 4];
-    for (k, pair) in acts.chunks(2 * T).enumerate() {
-        let groups: Vec<&[ActRow]> = pair.chunks(T).collect();
-        let mut acc: [Acc; 2] = [[_mm512_setzero_ps(); T]; 2];
-        for b in 0..blocks {
-            let at = 256 * b;
-            let p = |g: usize| &packed[T * ((2 * k + g) * len + at)..];
-            if groups.len() == 2 {
-                hi_lo::<2>((&hi, &lo), len, at, [p(0), p(1)], &mut c);
-            } else {
-                hi_lo::<1>((&hi, &lo), len, at, [p(0)], &mut c);
-            }
-            for (j, group) in groups.iter().enumerate() {
-                let rows = &facts[T * b..T * (b + 1)];
-                fold_block(&mut acc[j], &c[2 * j], &c[2 * j + 1], rows, group, b);
-            }
-        }
-        for (j, group) in groups.iter().enumerate() {
-            store(&acc[j], 2 * k + j, group.len(), acts.len(), out);
-        }
-    }
-}
 
 /// The sixteen rows of the VNNI table: `Kernels::rows16` checked the lengths.
 pub(super) fn rows16(
@@ -75,7 +32,7 @@ pub(super) fn rows16(
     match kind {
         // SAFETY: reached only through the VNNI table, which `kernels`
         // hands out once CPUID shows AVX-512 VNNI, BW and VL.
-        BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, out) },
+        BatchKind::Q4K => unsafe { super::x86_vnni_k4::q4_k(w, row_bytes, acts, packed, out) },
         // SAFETY: as Q4_K: the VNNI table alone reaches this.
         BatchKind::Q6K => unsafe { super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, out) },
         _ => {

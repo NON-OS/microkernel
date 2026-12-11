@@ -120,14 +120,15 @@ The AMX kernels issue four tile products, each into its own sum tile,
 before storing any (`kernels::x86_amx_four`), so the unit does not wait on
 a store it would read straight back.
 
-Without AMX, the VNNI class forms the same K-quant split sums sixteen
-activations to a register (`kernels::x86_vnni_tile`): the packed batch
-holds sixteen activations' four bytes side by side, so one broadcast
-weight dword meets all of them in one `vpdpbusd`. Four rows and two
-groups of activations keep sixteen sums in registers at once, and the
-AMX kernel fold and store follow unchanged. The hi run of Q6_K is signed, so
-it is met as hi + 64 and 64 times the block sum of each activation is taken
-back out (`kernels::x86_vnni_q6`).
+Without AMX, the VNNI class forms the K-quants' block sums sixteen
+activations to a register: the packed batch holds sixteen activations'
+four bytes side by side, so one broadcast weight dword meets all of them
+in one `vpdpbusd`. The nibbles of Q4_K are summed a sub-block at a time and
+then scaled, half the products of the tile unit hi and lo runs
+(`kernels::x86_vnni_k4`); Q6_K takes the runs of the AMX kernel, its signed hi
+run met as hi + 64 with 64 times the block sum of each activation taken back
+out (`kernels::x86_vnni_q6`). The AMX kernels' fold and store follow
+unchanged.
 
 ## Sampling
 

@@ -69,3 +69,21 @@ pub(super) fn split_block(blk: &[u8], hi: &mut [i8], lo: &mut [i8]) {
         }
     }
 }
+
+/// Block `blk` 256 nibbles into `out`, in `q4_k::unpack` order.
+#[target_feature(enable = "avx2")]
+pub(super) fn nibbles(blk: &[u8], out: &mut [u8]) {
+    let out = &mut out[..256];
+    let mask = _mm256_set1_epi8(0x0f);
+    for c in 0..4 {
+        let bytes = super::x86::load256(&blk[16 + 32 * c..]);
+        let low = _mm256_and_si256(bytes, mask);
+        let high = _mm256_and_si256(_mm256_srli_epi16::<4>(bytes), mask);
+        // SAFETY: `64 c + 64 <= 256`, so each store writes 32 bytes inside
+        // `out`; the stores have no alignment rule.
+        unsafe {
+            _mm256_storeu_si256(out[64 * c..64 * c + 32].as_mut_ptr().cast(), low);
+            _mm256_storeu_si256(out[64 * c + 32..64 * c + 64].as_mut_ptr().cast(), high);
+        }
+    }
+}
