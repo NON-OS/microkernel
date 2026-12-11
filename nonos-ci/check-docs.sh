@@ -27,8 +27,8 @@ process=''
 fail=0
 for page in "${pages[@]}"; do
     [ -f "$page" ] || continue
-    # The style guide quotes the phrases it bans.
-    [ "$page" = docs/contributing/writing-documentation.md ] && continue
+    # The two pages that state the rules quote what the rules keep out.
+    case "$page" in docs/contributing/writing-documentation.md|tools/doc_audit/README.md) continue ;; esac
     if grep -nPi "$filler" "$page" >/tmp/check-docs.$$ 2>/dev/null; then
         sed "s|^|$page: filler: |" /tmp/check-docs.$$
         fail=1
