@@ -215,7 +215,7 @@ def
   ok
     {
       kpti_enabled := false,
-      retpoline_enabled := true,
+      retpoline_enabled := false,
       ibrs_enabled := false,
       ibpb_enabled := false,
       stibp_enabled := false,
