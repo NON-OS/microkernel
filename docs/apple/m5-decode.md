@@ -18,10 +18,13 @@ The run of A-11 on the M5 (see [the M5 map](m5-map.md), A-SME).
 ## 1. What macOS reports
 
     sysctl hw.optional.arm.FEAT_SME hw.optional.arm.FEAT_SME2 \
-      hw.optional.arm.SME_I8I32 hw.perflevel0.logicalcpu \
+      hw.optional.arm.SME_I8I32 hw.optional.arm.FEAT_SME_FA64 \
+      hw.perflevel0.logicalcpu \
       hw.perflevel0.l2cachesize hw.perflevel1.logicalcpu
 
-The SME class needs `FEAT_SME` and `SME_I8I32` at 1. `perflevel0` is the
+The SME class needs `FEAT_SME` and `SME_I8I32` at 1. `FEAT_SME_FA64`
+says whether FP/SIMD moves are legal in streaming mode, which the
+the Q read of proof-sme cell takes; the kernel prints the same bit as `fa64=`. `perflevel0` is the
 four performance cores, `perflevel1` the six efficiency cores.
 
 ## 2. The kernels of Tide, class by class

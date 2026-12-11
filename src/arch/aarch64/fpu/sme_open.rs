@@ -111,5 +111,9 @@ fn say_granted(svl: usize) {
         .dec((smcr >> 30) & 1)
         .str(b" smever=")
         .dec((smfr0 >> 56) & 0xf)
+        // FEAT_SME_FA64: whether the whole A64 set, FP/SIMD moves among it,
+        // is legal in streaming mode; a step that moves Q there needs it.
+        .str(b" fa64=")
+        .dec(smfr0 >> 63)
         .end();
 }
