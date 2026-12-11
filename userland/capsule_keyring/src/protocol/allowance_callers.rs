@@ -14,21 +14,26 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Who may reach agent allowances. The wallet of an owner sets them and reads
-//! the refusals; the forge, which runs the agents, asks for their payments
-//! and reads the refusals too. No agent reaches the keyring itself: it asks
-//! the forge, and the request of the forge is held to the allowance of the agent.
+//! the refusals. No agent reaches the keyring itself: it asks the forge,
+//! which runs it, and the request of the forge is held to the allowance of the agent.
+//!
+//! No one may SPEND yet. The keyring knows a caller only by the service name
+//! it holds, and the wallets' names are ones init reserves for the wallets
+//! it spawns; nothing reserves the name of a forge, so any capsule could take it
+//! and pay from the allowances of an owner. SPEND gets its caller when a forge
+//! capsule ships under a name init reserves for it.
 
 use nonos_allowance::wire::{OP_ALLOW, OP_REFUSED, OP_SPEND};
 
 const WALLETS: [&[u8]; 3] = [b"app.nonos_wallet", b"app.nonos_wallet.1", b"app.nonos_wallet.2"];
-const FORGE: &[u8] = b"app.forge";
-const READERS: [&[u8]; 4] = [WALLETS[0], WALLETS[1], WALLETS[2], FORGE];
+/// Who may SPEND: no one, until the name of a forge capsule is reserved.
+const SPENDERS: [&[u8]; 0] = [];
 
 pub fn allowance_callers(op: u16) -> Option<&'static [&'static [u8]]> {
     match op {
         OP_ALLOW => Some(&WALLETS),
-        OP_SPEND => Some(&[FORGE]),
-        OP_REFUSED => Some(&READERS),
+        OP_SPEND => Some(&SPENDERS),
+        OP_REFUSED => Some(&WALLETS),
         _ => None,
     }
 }

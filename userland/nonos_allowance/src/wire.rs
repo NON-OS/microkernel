@@ -24,8 +24,8 @@
 //! | op | caller | request after pid | reply body |
 //! |---|---|---|---|
 //! | 50 ALLOW | a wallet | agent [32], key u32, chain u64, max_fee u128, limit u128, count u8, recipient [20] x count | none |
-//! | 51 SPEND | app.forge | agent [32], then the frame of OP_SIGN_TX from its chain id on | the signed transaction |
-//! | 52 REFUSED | a wallet, app.forge | from u32 | count u8, then per refusal: number u32, agent [32], recipient [20], amount u128, why u8 |
+//! | 51 SPEND | no one yet: a forge capsule under a name init reserves | agent [32], then the frame of OP_SIGN_TX from its chain id on | the signed transaction |
+//! | 52 REFUSED | a wallet | from u32 | count u8, then per refusal: number u32, agent [32], recipient [20], amount u128, why u8 |
 //!
 //! SPEND names no key: the agent pays from the key its allowance names, and
 //! only if what it asks to sign is a NOX transfer its allowance covers, on

@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Who may reach allowances, from the list of the keyring: only a wallet
-//! sets one, only the forge spends, both read the refusals, and no one else
-//! and no pid 0 reaches any of them.
+//! sets one or reads the refusals, no one spends while nothing reserves a
+//! forge name (not even the capsule that took `app.forge`), and no pid 0
+//! reaches any of them.
 
 use nonos_allowance::wire::{OP_ALLOW, OP_REFUSED, OP_SPEND};
 
@@ -38,9 +39,9 @@ fn each_op_has_its_callers_and_no_others() {
     let may = |op, pid| allowance_may_ask(op, pid, owner_of);
     assert!(may(OP_ALLOW, 10) && may(OP_ALLOW, 12));
     assert!(!may(OP_ALLOW, 20) && !may(OP_ALLOW, 30));
-    assert!(may(OP_SPEND, 20));
+    assert!(!may(OP_SPEND, 20), "app.forge is a name any capsule could take");
     assert!(!may(OP_SPEND, 10) && !may(OP_SPEND, 30));
-    assert!(may(OP_REFUSED, 10) && may(OP_REFUSED, 20) && !may(OP_REFUSED, 30));
+    assert!(may(OP_REFUSED, 10) && !may(OP_REFUSED, 20) && !may(OP_REFUSED, 30));
     for op in [OP_ALLOW, OP_SPEND, OP_REFUSED] {
         assert!(!allowance_may_ask(op, 0, |_| Some(0)), "pid 0 asks nothing");
     }
