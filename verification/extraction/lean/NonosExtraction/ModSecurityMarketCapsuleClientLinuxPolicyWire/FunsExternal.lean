@@ -29,15 +29,6 @@ axiom core.fmt.Formatter.debug_tuple_field2_finish
     (fun _dyn => core.fmt.Debug _dyn) → Result ((core.result.Result Unit
     core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::slice::{[T]}::split_first_chunk]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 387:4-387:84
-    Name pattern: [core::slice::{[@T]}::split_first_chunk]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::split_first_chunk"]
-axiom core.slice.Slice.split_first_chunk
-  {T : Type} (N : Std.Usize) :
-  Slice T → Result (Option ((Array T N) × (Slice T)))
-
 /-- [alloc::boxed::{impl core::fmt::Debug for alloc::boxed::Box<T>}::fmt]:
     Source: '/rustc/library/alloc/src/boxed.rs', lines 2235:4-2235:60
     Name pattern: [alloc::boxed::{core::fmt::Debug<Box<@T>>}::fmt]

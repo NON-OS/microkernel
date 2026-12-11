@@ -221,17 +221,237 @@ def
 }
 
 /-- [nonos_m_security_market_capsule_client_linux_policy_wire::security::market_capsule::client::linux_policy_wire::parse]:
-    Source: 'src/security/market_capsule/client/../../../../../../../../src/security/market_capsule/client/linux_policy_wire.rs', lines 48:0-61:1 -/
+    Source: 'src/security/market_capsule/client/../../../../../../../../src/security/market_capsule/client/linux_policy_wire.rs', lines 48:0-71:1 -/
 def security.market_capsule.client.linux_policy_wire.parse
   (body : Slice Std.U8) :
   Result (Option
     (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply ×
     (Array Std.U8 32#usize)))
   := do
-  sorry
+  let i := Slice.len body
+  let i1 ← 2#usize + 32#usize
+  if i < i1
+  then ok none
+  else
+    let i2 ← Slice.index_usize body 0#usize
+    if i2 != security.market_capsule.client.linux_policy_wire.VERSION
+    then ok none
+    else
+      let kind ← Slice.index_usize body 1#usize
+      let hash := Array.repeat 32#usize 0#u8
+      let (s, to_slice_mut_back) ← lift (Array.to_slice_mut hash)
+      let s1 ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) body
+          { start := 2#usize, «end» := 34#usize }
+      let s2 ← core.slice.Slice.copy_from_slice core.marker.CopyU8 s s1
+      let rest ←
+        core.slice.index.Slice.index
+          (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) body
+          { start := 34#usize }
+      if kind = 0#u8
+      then
+        let b ← core.slice.Slice.is_empty rest
+        if b
+        then
+          let hash1 := to_slice_mut_back s2
+          ok (some
+            (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply.NoPolicy,
+            hash1))
+        else
+          if kind = 2#u8
+          then
+            if b
+            then
+              let hash1 := to_slice_mut_back s2
+              ok (some
+                (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply.Refused,
+                hash1))
+            else
+              if kind = 1#u8
+              then
+                let i3 := Slice.len rest
+                if i3 >=
+                  security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                then
+                  let i4 := Slice.len rest
+                  let i5 ←
+                    security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                      +
+                      security.market_capsule.client.linux_policy_wire.MARKET_ARGS_MAX
+                  if i4 <= i5
+                  then
+                    let m := Array.repeat 320#usize 0#u8
+                    let (s3, to_slice_mut_back1) ←
+                      lift (Array.to_slice_mut m)
+                    let s4 ←
+                      core.slice.index.Slice.index
+                        (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)
+                        rest
+                        {
+                          «end» :=
+                            security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                        }
+                    let s5 ←
+                      core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+                    let m1 := to_slice_mut_back1 s5
+                    let s6 ←
+                      core.slice.index.Slice.index
+                        (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
+                        rest
+                        {
+                          start :=
+                            security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                        }
+                    let v ← alloc.slice.Slice.to_vec core.clone.CloneU8 s6
+                    let hash1 := to_slice_mut_back s2
+                    ok (some
+                      (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply.Policy
+                      m1 v, hash1))
+                  else ok none
+                else ok none
+              else ok none
+          else
+            if kind = 1#u8
+            then
+              let i3 := Slice.len rest
+              if i3 >=
+                security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+              then
+                let i4 := Slice.len rest
+                let i5 ←
+                  security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                    +
+                    security.market_capsule.client.linux_policy_wire.MARKET_ARGS_MAX
+                if i4 <= i5
+                then
+                  let m := Array.repeat 320#usize 0#u8
+                  let (s3, to_slice_mut_back1) ← lift (Array.to_slice_mut m)
+                  let s4 ←
+                    core.slice.index.Slice.index
+                      (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)
+                      rest
+                      {
+                        «end» :=
+                          security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                      }
+                  let s5 ←
+                    core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+                  let m1 := to_slice_mut_back1 s5
+                  let s6 ←
+                    core.slice.index.Slice.index
+                      (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
+                      rest
+                      {
+                        start :=
+                          security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                      }
+                  let v ← alloc.slice.Slice.to_vec core.clone.CloneU8 s6
+                  let hash1 := to_slice_mut_back s2
+                  ok (some
+                    (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply.Policy
+                    m1 v, hash1))
+                else ok none
+              else ok none
+            else ok none
+      else
+        if kind = 2#u8
+        then
+          let b ← core.slice.Slice.is_empty rest
+          if b
+          then
+            let hash1 := to_slice_mut_back s2
+            ok (some
+              (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply.Refused,
+              hash1))
+          else
+            if kind = 1#u8
+            then
+              let i3 := Slice.len rest
+              if i3 >=
+                security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+              then
+                let i4 := Slice.len rest
+                let i5 ←
+                  security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                    +
+                    security.market_capsule.client.linux_policy_wire.MARKET_ARGS_MAX
+                if i4 <= i5
+                then
+                  let m := Array.repeat 320#usize 0#u8
+                  let (s3, to_slice_mut_back1) ← lift (Array.to_slice_mut m)
+                  let s4 ←
+                    core.slice.index.Slice.index
+                      (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)
+                      rest
+                      {
+                        «end» :=
+                          security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                      }
+                  let s5 ←
+                    core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+                  let m1 := to_slice_mut_back1 s5
+                  let s6 ←
+                    core.slice.index.Slice.index
+                      (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
+                      rest
+                      {
+                        start :=
+                          security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                      }
+                  let v ← alloc.slice.Slice.to_vec core.clone.CloneU8 s6
+                  let hash1 := to_slice_mut_back s2
+                  ok (some
+                    (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply.Policy
+                    m1 v, hash1))
+                else ok none
+              else ok none
+            else ok none
+        else
+          if kind = 1#u8
+          then
+            let i3 := Slice.len rest
+            if i3 >=
+              security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+            then
+              let i4 := Slice.len rest
+              let i5 ←
+                security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                  +
+                  security.market_capsule.client.linux_policy_wire.MARKET_ARGS_MAX
+              if i4 <= i5
+              then
+                let m := Array.repeat 320#usize 0#u8
+                let (s3, to_slice_mut_back1) ← lift (Array.to_slice_mut m)
+                let s4 ←
+                  core.slice.index.Slice.index
+                    (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) rest
+                    {
+                      «end» :=
+                        security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                    }
+                let s5 ←
+                  core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
+                let m1 := to_slice_mut_back1 s5
+                let s6 ←
+                  core.slice.index.Slice.index
+                    (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
+                    rest
+                    {
+                      start :=
+                        security.market_capsule.client.linux_policy_wire.MARKET_ARG_LEN
+                    }
+                let v ← alloc.slice.Slice.to_vec core.clone.CloneU8 s6
+                let hash1 := to_slice_mut_back s2
+                ok (some
+                  (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply.Policy
+                  m1 v, hash1))
+              else ok none
+            else ok none
+          else ok none
 
 /-- [nonos_m_security_market_capsule_client_linux_policy_wire::security::market_capsule::client::linux_policy_wire::held_to]:
-    Source: 'src/security/market_capsule/client/../../../../../../../../src/security/market_capsule/client/linux_policy_wire.rs', lines 66:0-72:1 -/
+    Source: 'src/security/market_capsule/client/../../../../../../../../src/security/market_capsule/client/linux_policy_wire.rs', lines 76:0-82:1 -/
 def security.market_capsule.client.linux_policy_wire.held_to
   (answer : (security.market_capsule.client.linux_policy_wire.LinuxPolicyReply
   × (Array Std.U8 32#usize))) (pin : Array Std.U8 32#usize) :

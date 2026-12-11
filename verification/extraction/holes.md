@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 21 trusted and stated, 21 awaiting Aeneas support, 7 awaiting a
+Totals: 21 trusted and stated, 20 awaiting Aeneas support, 7 awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -75,7 +75,6 @@ so no extracted module reaches `all` and nothing about it is proved.
 | `memory.layout.manager.state.kernel_sections` | `src/memory/layout/manager/state.rs:47` | linker static | trusted, stated |
 | `memory.layout.manager.state.kernel_start` | `src/memory/layout/manager/state.rs:88` | linker static | trusted, stated |
 | `process.core.inbox_name.InboxName.as_str` | `src/process/core/inbox_name.rs:54` | string | Aeneas support |
-| `security.market_capsule.client.linux_policy_wire.parse` | `src/security/market_capsule/client/linux_policy_wire.rs:48` | slice patterns | Aeneas support |
 | `smp.ticket.TicketMutex.served.closure` | `src/smp/ticket.rs:89` | closure, atomic | trusted, stated |
 | `smp.ticket.TicketMutex.try_lock.closure` | `src/smp/ticket.rs:89` | closure, atomic | trusted, stated |
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref` | `src/smp/ticket_guard.rs:42` | raw pointer | trusted, stated |

@@ -46,18 +46,28 @@ pub(crate) enum LinuxPolicyReply {
 
 /// The answer, and the package hash of the release it was made from.
 pub(crate) fn parse(body: &[u8]) -> Option<(LinuxPolicyReply, [u8; 32])> {
-    let [VERSION, kind, rest @ ..] = body else { return None };
-    let (hash, rest) = rest.split_first_chunk::<32>()?;
-    let reply = match (*kind, rest) {
-        (0, []) => LinuxPolicyReply::NoPolicy,
-        (2, []) => LinuxPolicyReply::Refused,
-        (1, m) if m.len() <= MARKET_ARG_LEN + MARKET_ARGS_MAX => {
-            let (m, args) = m.split_first_chunk::<MARKET_ARG_LEN>()?;
-            LinuxPolicyReply::Policy(Box::new(*m), args.to_vec())
-        }
-        _ => return None,
+    if body.len() < 2 + 32 || body[0] != VERSION {
+        return None;
+    }
+    let kind = body[1];
+    let mut hash = [0u8; 32];
+    hash.copy_from_slice(&body[2..34]);
+    let rest = &body[34..];
+    let reply = if kind == 0 && rest.is_empty() {
+        LinuxPolicyReply::NoPolicy
+    } else if kind == 2 && rest.is_empty() {
+        LinuxPolicyReply::Refused
+    } else if kind == 1
+        && rest.len() >= MARKET_ARG_LEN
+        && rest.len() <= MARKET_ARG_LEN + MARKET_ARGS_MAX
+    {
+        let mut m = [0u8; MARKET_ARG_LEN];
+        m.copy_from_slice(&rest[..MARKET_ARG_LEN]);
+        LinuxPolicyReply::Policy(Box::new(m), rest[MARKET_ARG_LEN..].to_vec())
+    } else {
+        return None;
     };
-    Some((reply, *hash))
+    Some((reply, hash))
 }
 
 /// The answer, if it was made from the release init holds the pin of; None
