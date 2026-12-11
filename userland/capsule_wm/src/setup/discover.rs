@@ -14,19 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const COMPOSITOR_SERVICE: &[u8] = b"compositor";
 
 pub fn lookup_compositor_port() -> Result<u32, &'static str> {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
-    let rc = mk_service_lookup(
-        COMPOSITOR_SERVICE.as_ptr(),
-        COMPOSITOR_SERVICE.len(),
-        &mut port as *mut u32,
-        &mut pid as *mut u32,
-    );
+    let rc = service_lookup_into(&COMPOSITOR_SERVICE, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
         return Err("compositor service not announced");
     }
