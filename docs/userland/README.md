@@ -14,6 +14,7 @@ Every program NONOS runs outside the kernel runs in ring 3, as a [capsule](../ov
 - [Design system](design-system/README.md): the shared theme colours, widgets and display scale every app screen is drawn with.
 - [Agents](agents/README.md): the agent forge, building a project from its sealed tests on local models: overview, design, interfaces and operations.
 - [Tide](tide/README.md): the local inference engine, `engine.tide`: overview, design, interfaces and operations.
+- [Package drive](package-drive/README.md): a read-only toolchain or model image on a drive of its own, every 64 KiB checked: overview, design, interfaces and operations.
 - [The Linux personality](linux-personality.md): which Linux calls are served, which are refused, and why.
 
 ## What a capsule is

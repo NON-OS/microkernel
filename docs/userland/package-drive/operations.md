@@ -1,0 +1,57 @@
+# Package drive: operations
+
+## Pack a drive
+
+A toolchain, from the Rust of the host sysroot:
+
+```
+cargo build --release --manifest-path tools/nonos-drive-pack/Cargo.toml
+tools/nonos-drive-pack/target/release/nonos-drive-pack \
+    "$(rustc --print sysroot)" target/rust.img --label nightly-2026-01-16
+```
+
+Model files, each with its SHA-256:
+
+```
+nonos-drive-pack models/ target/models.img --role models --sha256
+```
+
+The tool prints the entry count, data bytes, chunk count and image size.
+
+## Test
+
+```
+cd userland/nonos_pkg_drive && cargo test --release --features pack
+cd tools/nonos-drive-pack && cargo test --release
+```
+
+The crate tests (8) pack trees into memory and read them back through the
+checks:
+
+- every file reads back;
+- a flipped byte in the data, a chunk digest, the group list or the table is
+  refused as `Digest`;
+- a header out of shape is refused;
+- the children of a directory are listed past a sibling that sorts between;
+- a model is found by its SHA-256;
+- the packer refuses each broken table rule;
+- an empty drive opens;
+- a drive of 2049 chunks checks its last chunk in a second group.
+
+The tests of the tool (2) pack a real tree with a link and a multi-chunk file
+and read it back, and refuse a fifo. Both crates run in test lanes; the
+the tests of the crate run in its `pack` feature lane
+(`tools/nix/test-lanes.json`).
+
+## Figures
+
+| Measure | Value | Source |
+|---|---|---|
+| Rust toolchain packed | 3545 entries, 1,893,494,604 data bytes, 28,893 chunks | nightly-2026-01-16 sysroot, a 4-vCPU x86_64 build container |
+| Image size | 1,894,907,724 bytes: 1.4 MB of table and digests over the data | same run |
+| Pack time | 63 s, about 30 MB/s | same run; the portable code of BLAKE3, as the kernel builds it |
+| Group list held for a 42 GB model | 10 KiB | 32 bytes for every 128 MiB |
+
+A reader hashes at the same portable speed. A reader that keeps chunks it has
+checked does not hash them again, so the vfs mount, which is not built yet,
+keeps checked chunks.

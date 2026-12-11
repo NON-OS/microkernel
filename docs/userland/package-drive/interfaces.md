@@ -1,0 +1,58 @@
+# Package drive: interfaces
+
+## The crate
+
+`userland/nonos_pkg_drive` is `no_std` with `alloc`. Its checks are pure
+functions over bytes: the caller reads the drive, by whatever path it has,
+and hands the bytes in.
+
+| Item | What it does |
+|---|---|
+| `Header::parse(&[u8]) -> Result<Header, Error>` | the fields of the header, checked for shape |
+| `Header::chunks()` | the chunk count of the data |
+| `Header::fits(capacity)` | whether the image fits a drive of that many bytes |
+| `Groups::check(&Header, &[u8])` | the group list, held to the digest of the header |
+| `Groups::span(g) -> (u64, usize)` | group `g` offset from `digests_off`, and its length |
+| `Groups::group(g, &[u8]) -> Group` | group `g` digests, held to the list |
+| `Group::of(c)` | the group chunk `c` is in |
+| `Group::chunk(c, &[u8])` | chunk `c` bytes, held to their digest |
+| `Table::check(&Header, Vec<u8>)` | the entry table, held to the header digest and every rule |
+| `Table::find(path)` | the entry at a path |
+| `Table::children(dir)` | the entries directly in a directory, `""` for the root |
+| `Table::by_sha256(&[u8; 32])` | the file whose catalogue SHA-256 that is |
+| `Table::entry(i)` | entry `i`, in path order |
+
+An `Entry` gives `path`, `kind`, `mode`, `offset`, `size`, `link` and
+`sha256`. Every refusal is an `Error`: `Magic`, `Unsupported`, `Geometry`,
+`Length`, `Digest`, `Range`, or `Table` with the rule broken.
+
+The fixed sizes are in `layout`: `CHUNK_BYTES`, `GROUP_CHUNKS`,
+`HEADER_BYTES`, `SIGNED_BYTES`, and the signatures' places
+`ED25519_AT` and `MLDSA65_AT`.
+
+With feature `pack` (host only), `pack(items, role, label, out)` writes an
+image to anything `Write + Seek`. `items` are `(path, Item)` pairs sorted by
+path; an `Item` is a `File` (from `Source::Bytes` or `Source::Path`, with a
+mode and an optional SHA-256), a `Dir` or a `Link`.
+
+## The packing tool
+
+```
+nonos-drive-pack DIR OUT [--role packages|models] [--label TEXT] [--sha256]
+```
+
+- `DIR`: the tree; every path is taken from it.
+- `OUT`: the image to write.
+- `--role`: `packages` (the default) or `models`.
+- `--label`: up to 32 bytes, for people.
+- `--sha256`: record the SHA-256 of each file, which a models drive needs.
+
+It exits 1, saying why, on a device, socket or fifo in the tree, an
+unreadable file, a file that changes length while packed, or a label over
+32 bytes.
+
+## What it needs
+
+From the kernel: a read of whole sectors of the drive with the right role,
+which is not built yet. Nothing else: the crate holds no device, no
+allocator beyond `alloc`, and no clock.
