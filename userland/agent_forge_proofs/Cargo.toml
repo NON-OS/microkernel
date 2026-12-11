@@ -5,7 +5,8 @@
 # coder write to a sealed test is refused and recorded, a program in a
 # the box of the task reaches nothing but its worktree, no red change merges, a broken
 # task recovers from its failure on its own, the loop guard and the limits end
-# a task, and every log a run leaves replays.
+# a task, an agent told to overspend is refused by the rule of the keyring,
+# and every log a run leaves replays.
 
 [package]
 name = "agent_forge_proofs"
@@ -20,3 +21,4 @@ path = "src/lib.rs"
 [dependencies]
 agent_forge = { path = "../agent_forge" }
 agent_graph = { path = "../agent_graph" }
+nonos_allowance = { path = "../nonos_allowance" }

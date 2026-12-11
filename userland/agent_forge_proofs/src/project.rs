@@ -21,7 +21,8 @@
 use std::fs;
 use std::path::Path;
 
-use agent_forge::forge::{run_project, Config, ForgeError, Outcome};
+use agent_forge::forge::{run_project, Config, ForgeError, Order, Outcome};
+use agent_forge::purse::HostKeyring;
 use agent_graph::event::{read_log, Record};
 use agent_graph::{parse, Unit};
 
@@ -60,10 +61,19 @@ pub fn script(coder: &[&str]) -> Script {
 
 /// A run of the adder in a fresh folder: what it came to, and the folder.
 pub fn run(engine: &mut Script, cfg: &Config) -> (Result<Outcome, ForgeError>, Scratch) {
+    run_paying(engine, cfg, &mut HostKeyring::default())
+}
+
+/// A run of the adder whose payments go to `keyring`.
+pub fn run_paying(
+    engine: &mut Script,
+    cfg: &Config,
+    keyring: &mut HostKeyring,
+) -> (Result<Outcome, ForgeError>, Scratch) {
     let scratch = Scratch::new("run");
     let seals = vec![(SEALED.to_string(), TEST.to_string())];
-    let outcome =
-        run_project(engine, cfg, &scratch.path().join("run"), "adder", PROMPT, &seals, KEY);
+    let order = Order { project: "adder", prompt: PROMPT, seals: &seals, approver: KEY };
+    let outcome = run_project(engine, keyring, cfg, &scratch.path().join("run"), &order);
     (outcome, scratch)
 }
 
