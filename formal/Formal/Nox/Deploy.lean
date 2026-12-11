@@ -8,14 +8,18 @@ Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
 No key over the deployed NOX set. `surface` lists every state-changing
-external function of the nine contracts (NOX v2 and its snapshot claim
-among them) with who may call it: anyone
+external function of the seven contracts with who may call it: anyone
 (`open`, which also covers a function whose effect is scoped to the machine of the caller, order or credit), or only contracts of the set
 (`paired`). `edges` lists every call one contract of the set makes into a
 paired function of another, with the external function it starts from.
 nox/vyper/tests/test_deploy_privilege.py holds both tables to the compiled
 code: the names are the ABI of each contract exactly, and every paired function
 refuses an ordinary account on the deployed set.
+
+The set holds the existing $NOX token (0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA)
+and deploys no token of its own. $NOX is outside the set: the set calls only
+its open ERC-20 functions (transfer, transferFrom, approve), and no gate
+here names it.
 
 Proved: the three verifier contracts change no state; every gate is open
 or names contracts of the set; every call between contracts is one its
@@ -30,7 +34,7 @@ uses.
 namespace Formal.Nox.Deploy
 
 inductive C
-  | openings | verifier | quoteCheck | bond | settlement | jury | registry | token | claim
+  | openings | verifier | quoteCheck | bond | settlement | jury | registry
   deriving DecidableEq, Repr
 
 inductive Gate
@@ -80,9 +84,7 @@ def surface : List Entry :=
     ⟨registry, "onVerdict", paired [jury]⟩,
     ⟨registry, "publish", open_⟩, ⟨registry, "attest", open_⟩,
     ⟨registry, "releaseLock", open_⟩, ⟨registry, "challenge", open_⟩,
-    ⟨registry, "withdrawCredit", open_⟩,
-    ⟨token, "transfer", open_⟩, ⟨token, "transferFrom", open_⟩, ⟨token, "approve", open_⟩,
-    ⟨claim, "claim", open_⟩ ]
+    ⟨registry, "withdrawCredit", open_⟩ ]
 
 open C in
 /-- Every call into a paired function, from the external function it

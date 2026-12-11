@@ -5,15 +5,18 @@
 only when NOX_FORK_RPC names an RPC endpoint (read-only: every transaction
 here is executed in the local EVM over the fork, none is sent).
 
-The nine contracts are deployed exactly as tools/deploy_plan.py plans them,
-and the plan self-check passes on the fork. The supply of NOX v2 is the old
-the real total supply of token at the fork block, split in this run snapshot
-between a buyer and one other holder. Both claim their v2. A machine
+The seven contracts are deployed exactly as tools/deploy_plan.py plans them,
+on the live $NOX token, and the plan self-check passes on the fork. The
+buyer and the operator of the machine are paid real $NOX from a holder (the
+listed the balance of the pair; nothing is minted). With NOX_FINAL_BIN naming the
+the creation code of final implementation, the fork is first upgraded to it
+through the Safe, as batch 2 does, and the run repeats on the final token.
+A machine
 registers with a TPM quote (the P-256 check runs on tests/p256.py EIP-7951
 stand-in at 0x100: the Python EVM executing the fork has no P256VERIFY,
 which mainnet answers), warms, and
-lists a paid package. The buyer buys it, the seller withdraws the price
-less the 10% fee, and the parts of the fee reach their pools."""
+lists a paid package. The buyer buys it, the payment arrives whole, the
+seller withdraws the price less the 10% fee, and the supply is unchanged."""
 
 import hashlib
 import json
@@ -32,32 +35,49 @@ from test_nox_access import PAID, listed, withdrawn
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import deploy_plan  # noqa: E402
-from snapshot_root import snapshot  # noqa: E402
 
 RPC = os.environ.get("NOX_FORK_RPC")
 BLOCK = int(os.environ.get("NOX_FORK_BLOCK", "26571166"))
-OLD = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
-ERC20 = [{"name": n, "type": "function", "stateMutability": "view", "inputs": [],
-          "outputs": [{"name": "", "type": "uint256"}]} for n in ("totalSupply",)]
+NOX = deploy_plan.NOX_MAINNET
+PAIR = "0x07CE5889D2EB681Af3bD61db24Ab2602c502Bd1B"   # the listed V2 pair: a real holder
+SAFE = "0x3a52ea60F61036Afbbec25F46a64485Ac4477Ccc"
+IMPL_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc
+ERC20 = [{"name": n, "type": "function", "stateMutability": m, "inputs": [{"name": a, "type": t} for a, t in i],
+          "outputs": [{"name": "", "type": o}] if o else []}
+         for n, m, i, o in (("totalSupply", "view", [], "uint256"), ("decimals", "view", [], "uint8"),
+                            ("balanceOf", "view", [("a", "address")], "uint256"),
+                            ("transfer", "nonpayable", [("to", "address"), ("v", "uint256")], "bool"),
+                            ("approve", "nonpayable", [("s", "address"), ("v", "uint256")], "bool"),
+                            ("noxVersion", "pure", [], "string"),
+                            ("upgradeToAndCall", "payable", [("i", "address"), ("d", "bytes")], ""))]
 pytestmark = pytest.mark.skipif(not RPC, reason="NOX_FORK_RPC not set")
 
 
 class Funds:
-    """The kit token for the bond of a machine: NOX v2 moved from a holder who
-    claimed it, never minted."""
+    """The kit token for the bond of a machine: real $NOX moved from a holder,
+    never minted."""
 
-    def __init__(self, v2, holder):
-        self.v2, self.holder, self.address = v2, holder, v2.address
+    def __init__(self, nox, holder):
+        self.nox, self.holder, self.address = nox, holder, nox.address
 
     def mint(self, who, amount):
         with boa.env.prank(self.holder):
-            self.v2.transfer(who, amount)
+            self.nox.transfer(who, amount)
 
     def approve(self, spender, amount):
-        return self.v2.approve(spender, amount)
+        return self.nox.approve(spender, amount)
 
     def balanceOf(self, who):
-        return self.v2.balanceOf(who)
+        return self.nox.balanceOf(who)
+
+
+def to_final(nox):
+    """Upgrade the proxy of the fork to the final implementation, as batch 2 does."""
+    code = bytes.fromhex(open(os.environ["NOX_FINAL_BIN"]).read().strip().removeprefix("0x"))
+    impl, _ = boa.env.deploy_code(bytecode=code)
+    with boa.env.prank(SAFE):
+        nox.upgradeToAndCall(str(impl), keccak(b"initializeFinal()")[:4])
+    assert nox.noxVersion() == "NONOS_NOX_FINAL"
 
 
 def machines(n):
@@ -72,19 +92,25 @@ def machines(n):
     return k
 
 
-def test_a_listing_is_bought_and_paid_on_a_mainnet_fork():
-    boa.fork(RPC, block_identifier=BLOCK)
+# The run of the final implementation exists only when its build is given: its
+# source is not in this repository until the upgrade has been made.
+@pytest.mark.parametrize("final", [False] + ([True] if os.environ.get("NOX_FINAL_BIN") else []))
+def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
+    boa.fork(RPC, block_identifier=BLOCK, allow_dirty=True)
     p256.install()
-    supply = boa.loads_abi(json.dumps(ERC20), name="Old").at(OLD).totalSupply()
-    assert supply > 0
-    buyer, rest = boa.env.generate_address("buyer"), boa.env.generate_address("rest")
-    snap = snapshot({"block": BLOCK, "total_supply": supply, "contracts": {},
-                     "balances": {str(buyer): 1000 * 10**18, str(rest): supply - 1000 * 10**18}})
+    nox = boa.loads_abi(json.dumps(ERC20), name="NOX").at(NOX)
+    if final:
+        to_final(nox)
+    supply = nox.totalSupply()
+    assert supply > 0 and nox.decimals() == 18
+    buyer = boa.env.generate_address("buyer")
+    with boa.env.prank(PAIR):
+        nox.transfer(buyer, 1000 * 10**18)
     k = machines(1)
     me = boa.env.generate_address("deployer")
     cfg = {
         "deployer": str(me), "nonce": boa.env.evm.vm.state.get_nonce(bytes.fromhex(str(me)[2:])),
-        "v2": {"name": "NOX", "symbol": "NOX", "decimals": 18}, "snapshot": snap,
+        "token": NOX,
         "treasury": str(boa.env.generate_address("treasury")),
         "team": str(boa.env.generate_address("team")),
         "enrol_roots": [k.levels[-1][0].hex()],
@@ -101,16 +127,11 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork():
         with boa.env.prank(p["deployer"]):
             addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
         assert str(addr) == tx["address"]
-    assert len(deploy_plan.self_check(p)) == 27
+    assert len(deploy_plan.self_check(p)) == 23
     at = {tx["contract"]: tx["address"] for tx in p["transactions"]}
-    v2 = deploy_plan._at("NoxToken", at["NoxToken"])
-    claim = deploy_plan._at("NoxClaim", at["NoxClaim"])
-    for who in (buyer, rest):
-        c = snap["claims"][str(who)]
-        claim.claim(str(who), c["amount"], [bytes.fromhex(x[2:]) for x in c["proof"]])
-    assert v2.balanceOf(buyer) == 1000 * 10**18 and v2.balanceOf(claim.address) == 0
+    assert nox.balanceOf(buyer) == 1000 * 10**18
 
-    k.token = Funds(v2, rest)
+    k.token = Funds(nox, PAIR)
     k.b = deploy_plan._at("NoxMachineBond", at["NoxMachineBond"])
     k.s = deploy_plan._at("NoxWorkSettlement", at["NoxWorkSettlement"])
     mid = k.register(0, 10 * MIN_BOND, anchor=b"\x00" * 32)
@@ -120,10 +141,12 @@ def test_a_listing_is_bought_and_paid_on_a_mainnet_fork():
 
     seller, price = boa.env.generate_address("seller"), 7 * 10**18 + 3
     lid = listed(k, 0, PAID, price, seller)
+    before = nox.balanceOf(k.s.address)
     with boa.env.prank(buyer):
-        v2.approve(k.s.address, price)
+        nox.approve(k.s.address, price)
         k.s.buy(lid, price)
+    assert nox.balanceOf(k.s.address) - before == price   # the payment arrives whole
     fee = price // 10
     assert withdrawn(k, k.s, seller, "withdraw_credit") == price - fee
-    assert v2.balanceOf(k.s.address) >= k.s.held() + k.s.total_credit()
-    assert v2.totalSupply() == supply
+    assert nox.balanceOf(k.s.address) >= k.s.held() + k.s.total_credit()
+    assert nox.totalSupply() == supply

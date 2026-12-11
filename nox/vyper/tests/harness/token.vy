@@ -12,6 +12,7 @@
 balanceOf: public(HashMap[address, uint256])
 allowance: public(HashMap[address, HashMap[address, uint256]])
 totalSupply: public(uint256)
+decimals: public(constant(uint8)) = 18
 fee_divisor: public(uint256)
 
 

@@ -1,15 +1,14 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""The bond, settlement, jury and NOX v2 claim together, as deployed, under
+"""The bond, settlement and jury together, as deployed, under
 random sequences: purchases paid and escrowed, confirmations and
 collections after the window, slashes by equivocation, harvests, top-ups,
 exits and withdrawals of bond and of credit, bounties judged by the real
-jury with random votes, claims of v2 by snapshot holders, and time. After
-every step: no token is created or lost (the supply of the token is what every
-holder and contract has), the bond is solvent, the settlement holds exactly
-its credits, held funds and pools, and the claim contract paid plus held
-is the supply of v2. NOX_DEEP raises the number of sequences (conftest.runs)."""
+jury with random votes, and time. After every step: no token is created or
+lost (the supply of the token is what every holder and contract has), the bond is
+solvent, and the settlement holds exactly its credits, held funds and pools.
+NOX_DEEP raises the number of sequences (conftest.runs)."""
 
 import boa
 from hypothesis import settings, strategies as st
@@ -20,8 +19,6 @@ from conftest import runs
 from test_gas_table import bounty_and_jury
 from test_nox_access import ESCROWED, PAID, listed, pay, world
 from test_nox_deploy import N, op
-from test_token import BALANCES, HOLDERS, pair
-from test_token import proof as claim_proof
 
 DAY = 86400
 PRICE = 7 * 10**18 + 3
@@ -31,7 +28,6 @@ class Market(RuleBasedStateMachine):
     def __init__(self):
         super().__init__()
         self.k, self.mids = world()
-        self.v2, self.c, self.snap = pair()
         self.seller = boa.env.generate_address("inv-seller")
         self.buyer = boa.env.generate_address("inv-buyer")
         self.prover = boa.env.generate_address("inv-prover")
@@ -111,11 +107,6 @@ class Market(RuleBasedStateMachine):
             pass
         self.days += 5
 
-    @rule(h=st.integers(0, len(HOLDERS) - 1))
-    def claim(self, h):
-        who = HOLDERS[h]
-        self._try(who, self.c.claim, who, BALANCES[who], claim_proof(self.snap, who))
-
     @precondition(lambda self: self.days < 140)
     @rule(days=st.integers(0, 25))
     def wait(self, days):
@@ -134,7 +125,6 @@ class Market(RuleBasedStateMachine):
         k = self.k
         assert k.b.solvent()
         assert k.token.balanceOf(k.s.address) == k.s.total_credit() + k.s.held() + k.s.pooled()
-        assert self.c.paid() + self.v2.balanceOf(self.c.address) == self.v2.totalSupply()
 
 
 TestMarket = Market.TestCase

@@ -1,9 +1,10 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""End to end on a local anvil node (Prague): NOX v2 at its real snapshot
-supply, the pool, and a user who deposits ETH and NOX, transfers privately
-and withdraws both to addresses that hold nothing. Every step is a real
+"""End to end on a local anvil node (Prague): a plain ERC-20 with $NOX
+supply and decimals (tests/harness/plain_token.vy), the pool, and a user
+who deposits ETH and NOX, transfers privately and withdraws both to
+addresses that hold nothing. Every step is a real
 signed transaction sent over JSON-RPC to the node, and each receipt gas
 is recorded. Nothing leaves the machine: the node is spawned here, on
 localhost, with the published development accounts of anvil. Skipped unless
@@ -24,7 +25,7 @@ import shield_record as sr
 from conftest import HERE
 from shield_node import ANVIL, spawn
 
-SUPPLY = 795_461_437_198_953_677_663_408_004  # the supply of the old token at the snapshot block
+SUPPLY = 795_461_437_198_953_677_663_408_004  # $NOX total supply
 U = sr.UNIT
 
 pytestmark = pytest.mark.skipif(not ANVIL, reason="anvil not installed")
@@ -43,7 +44,7 @@ def node():
 def test_lone_transfer_end_to_end(node):
     me = node.acct.address
     v = node.deploy(os.path.join(HERE, "harness", "shield_verifier_stub.vy"), [], [])
-    nox = node.deploy(os.path.join(K.SRC, "NoxToken.vy"), ["string", "string", "uint8", "uint256", "address"],
+    nox = node.deploy(os.path.join(HERE, "harness", "plain_token.vy"), ["string", "string", "uint8", "uint256", "address"],
                       ["NOX", "NOX", 18, SUPPLY, me])
     codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
     pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address"],
@@ -90,7 +91,7 @@ def test_fresh_sync_from_chain_data_alone(node):
     me = node.acct.address
     v = node.deploy(os.path.join(HERE, "harness", "shield_verifier_stub.vy"), [], [])
     codehash = keccak(bytes.fromhex(node.rpc("eth_getCode", v, "latest")[2:]))
-    nox = node.deploy(os.path.join(K.SRC, "NoxToken.vy"), ["string", "string", "uint8", "uint256", "address"],
+    nox = node.deploy(os.path.join(HERE, "harness", "plain_token.vy"), ["string", "string", "uint8", "uint256", "address"],
                       ["NOX", "NOX", 18, SUPPLY, me])
     pool = node.deploy(os.path.join(K.SRC, "NoxShieldPool.vy"), ["address", "bytes32", "address"],
                        [v, codehash, nox])

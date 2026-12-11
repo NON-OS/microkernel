@@ -5,11 +5,12 @@
 """The deployment of the whole NOX set, planned for the deployer to send.
 
 Run by the deployer only; this repository never deploys or sends a
-transaction. From a configuration (the token, the treasury and team
-addresses, the enrolment roots, the genesis release images, the amounts,
-the snapshot from tools/snapshot_root.py and the name of NOX v2, symbol and
-decimals, which must be that of the old token),
-the deployer address and its next nonce, it:
+transaction. The set runs on the existing $NOX token
+(0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA on Ethereum mainnet): no new
+token is deployed and holders claim nothing. From a configuration (the
+token, the treasury and team addresses, the enrolment roots, the genesis
+release images and the amounts), the deployer address and its next
+nonce, it:
 
 - compiles every contract with the pinned vyper and checks the pinned code
   hashes (NoxV4Openings in NoxV4Verifier, NoxQuoteCheck in the bond);
@@ -17,9 +18,14 @@ the deployer address and its next nonce, it:
   hash and PCR digest), so anyone can recompute it;
 - predicts every address from the nonces of the deployer and builds each
   the arguments of the constructor, the pairings included;
-- sends the nine transactions in a local EVM from the same deployer and
+- sends the seven transactions in a local EVM from the same deployer and
   nonces, the pairing check of every constructor included, and runs the
   self-check on the result.
+
+The token must have 18 decimals and a total supply below 2**61 * 10**9 base
+units, the records of the bound NOX Shield need (values in units of 10**9, each
+below 2**61). $NOX supply, about 795.46 million NOX, is about 2.9 times
+below it, and the final $NOX implementation cannot mint.
 
 `plan(config)` returns the transactions and the runtime code hash of each
 contract; `self_check(plan)` checks a deployment against it: each address
@@ -42,8 +48,10 @@ from eth_utils import keccak, to_checksum_address
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SRC = os.path.join(ROOT, "src")
 IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
-ORDER = ["NoxToken", "NoxClaim", "NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
+ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
          "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry"]
+NOX_MAINNET = "0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA"
+SUPPLY_BOUND = 2**61 * 10**9
 
 
 def compiled(name, fmt):
@@ -100,16 +108,8 @@ def plan(cfg):
     at = {name: address_at(me, n + i) for i, name in enumerate(ORDER)}
     genesis = [genesis_release(g) for g in cfg["genesis_images"]]
     roots = [bytes.fromhex(r) for r in cfg["enrol_roots"]]
-    v2, snap = cfg["v2"], cfg["snapshot"]
-    token = at["NoxToken"]
+    token = to_checksum_address(cfg["token"])
     args = {
-        # the supply of v2 is the total supply of exactly the old token at the snapshot
-        # block, which tools/snapshot_root.py checks its balances sum to.
-        "NoxToken": (["string", "string", "uint8", "uint256", "address"],
-                     [v2["name"], v2["symbol"], int(v2["decimals"]), int(snap["supply"]),
-                      at["NoxClaim"]]),
-        "NoxClaim": (["address", "bytes32", "uint256"],
-                     [token, bytes.fromhex(snap["root"][2:]), int(snap["block"])]),
         "NoxV4Openings": ([], []),
         "NoxV4Verifier": (["address"], [at["NoxV4Openings"]]),
         "NoxQuoteCheck": ([], []),
@@ -137,6 +137,8 @@ def plan(cfg):
                for name in ORDER}
     out = {"deployer": me, "genesis_releases": ["0x" + g.hex() for g in genesis],
            "transactions": txs, "runtime_hashes": runtime, "config": cfg}
+    if boa.env.evm.get_code(Address(token)):
+        token_ok(token)
     with boa.env.anchor():
         boa.env.evm.vm.state.set_nonce(bytes.fromhex(me[2:]), n)
         for tx in txs:
@@ -154,6 +156,19 @@ def _at(name, address):
     return ABIContractFactory.from_abi_dict(abi, name=name).at(address)
 
 
+def token_ok(token):
+    """The token the set will hold: 18 decimals and a supply under the bound."""
+    from boa.contracts.abi.abi_contract import ABIContractFactory
+    erc20 = [{"type": "function", "name": n, "inputs": [], "stateMutability": "view",
+              "outputs": [{"type": t, "name": ""}]} for n, t in (("decimals", "uint8"), ("totalSupply", "uint256"))]
+    t = ABIContractFactory.from_abi_dict(erc20, name="NOX").at(token)
+    if t.decimals() != 18:
+        raise SystemExit(f"{token}: {t.decimals()} decimals, the set needs 18")
+    if t.totalSupply() >= SUPPLY_BOUND:
+        raise SystemExit(f"{token}: supply {t.totalSupply()} is not below {SUPPLY_BOUND}")
+    return t
+
+
 def self_check(p):
     """A deployment matches plan `p`: each address holds the planned runtime
     code followed only by its immutable data, and every pairing and
@@ -168,7 +183,7 @@ def self_check(p):
     v, b = _at("NoxV4Verifier", a["NoxV4Verifier"]), _at("NoxMachineBond", a["NoxMachineBond"])
     s, j = _at("NoxWorkSettlement", a["NoxWorkSettlement"]), _at("NoxJury", a["NoxJury"])
     r = _at("NoxReleaseRegistry", a["NoxReleaseRegistry"])
-    t, m = _at("NoxToken", a["NoxToken"]), _at("NoxClaim", a["NoxClaim"])
+    t = token_ok(c["token"])
     eq = lambda x, y: str(x).lower() == str(y).lower()
     checks = [
         ("verifier openings", eq(v.openings(), a["NoxV4Openings"])),
@@ -177,14 +192,9 @@ def self_check(p):
         ("bond jury", eq(b.jury(), a["NoxJury"])),
         ("bond registry", eq(b.registry(), a["NoxReleaseRegistry"])),
         ("bond quote check", eq(b.quoteCheck(), a["NoxQuoteCheck"])),
-        ("v2 supply is the snapshot's", t.totalSupply() == int(c["snapshot"]["supply"])),
-        ("v2 decimals", t.decimals() == int(c["v2"]["decimals"])),
-        ("v2 held or paid by the claim",
-         t.balanceOf(a["NoxClaim"]) + m.paid() == int(c["snapshot"]["supply"])),
-        ("claim root", "0x" + bytes(m.root()).hex() == c["snapshot"]["root"]),
-        ("claim block", m.snapshotBlock() == int(c["snapshot"]["block"])),
-        ("claim token", eq(m.new(), a["NoxToken"])),
-        ("bond token", eq(b.nox(), a["NoxToken"])),
+        ("token decimals", t.decimals() == 18),
+        ("token supply under the shield bound", t.totalSupply() < SUPPLY_BOUND),
+        ("bond token", eq(b.nox(), c["token"])),
         ("bond treasury", eq(b.treasury(), c["treasury"])),
         ("bond minimum", b.minBond() == int(c["min_bond"])),
         ("bond genesis", ["0x" + bytes(b.genesisReleases(i)).hex()
@@ -192,7 +202,7 @@ def self_check(p):
         ("registry is the bond's client", b.isClient(a["NoxReleaseRegistry"])),
         ("settlement bond", eq(s.bond(), a["NoxMachineBond"])),
         ("settlement jury", eq(s.jury(), a["NoxJury"])),
-        ("settlement token", eq(s.nox(), a["NoxToken"])),
+        ("settlement token", eq(s.nox(), c["token"])),
         ("settlement team", eq(s.team(), c["team"])),
         ("settlement jury fee", s.juryFee() == int(c["jury_fee"])),
         ("jury bond", eq(j.bond(), a["NoxMachineBond"])),

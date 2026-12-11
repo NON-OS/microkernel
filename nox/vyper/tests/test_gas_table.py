@@ -20,7 +20,7 @@ import pytest
 from eth_abi import encode
 from eth_hash.auto import keccak
 
-from gas_kit import Gas, bond_and_registry, token_and_claim
+from gas_kit import Gas, bond_and_registry
 from jury_kit import mine_with_hashes
 from test_channels import NONE, PAYER, RECLAIM
 from test_nox_access import ESCROWED, PAID, TAG_BOUNTY, TAG_VAULT, listed, pay
@@ -120,7 +120,6 @@ def table():
     market(g, k)
     bounty_and_jury(g, k, mids)
     leaving(g, k, mids)
-    token_and_claim(g)
     seen, rows = set(), []
     for name, fn, run, refund, tx in g.rows:  # the first of each call
         if (name, fn) not in seen:

@@ -1,16 +1,13 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""The gas recorder for test_gas_table.py, and two of its scenes: the
-machines' registration with the release registry, and the claim of NOX v2 and
-transfers. Each call is measured as its own transaction (Gas.fresh)."""
+"""The gas recorder for test_gas_table.py, and one of its scenes: the
+machines' registration with the release registry. Each call is measured as its own transaction (Gas.fresh)."""
 
 import boa
 
 from bond_kit import MIN_BOND, POSTURE, proof
 from test_nox_deploy import N, op
-from test_token import BALANCES, HOLDERS, pair
-from test_token import proof as claim_proof
 
 DAY = 86400
 
@@ -66,12 +63,3 @@ def bond_and_registry(g, k):
     q, r, s = k.signed_quote(3, op(k, 3), ref, digest=b"\x22" * 32)
     g(op(k, 3), k.b, "reattest", mids[3], k.image_of(b"\x22" * 32), a2, ref, POSTURE, q, r, s)
     return mids
-
-
-def token_and_claim(g):
-    v2, c, snap = pair()
-    h, other = HOLDERS[0], HOLDERS[1]
-    g(h, c, "claim", h, BALANCES[h], claim_proof(snap, h))
-    g(h, v2, "transfer", other, 10**18)
-    g(h, v2, "approve", other, 10**18)
-    g(other, v2, "transferFrom", h, other, 10**18)

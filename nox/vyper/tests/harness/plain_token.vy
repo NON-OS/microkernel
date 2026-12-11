@@ -3,13 +3,12 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 """
-@title NOX, a plain fixed-supply ERC-20
-@notice The whole supply, the total supply of the old token at the snapshot
-        block, is created once, at deployment, to one holder (NoxClaim, which
-        pays each snapshot holder its balance once), and never again: there is no mint, burn, owner, pause, blacklist, fee or
-        upgrade. A transfer moves exactly the amount asked; balances change
-        only by transfers. Nothing done to the old token after the snapshot
-        reaches this one (formal/Formal/Nox/Token.lean).
+@title Test token only: a plain fixed-supply ERC-20
+@notice Stands in for $NOX on a local node, with its decimals and supply:
+        the whole supply is created once, to one holder, and a transfer
+        moves exactly the amount asked. Never deployed: the set runs on the
+        existing $NOX (tools/deploy_plan.py); the mainnet fork tests run on
+        the live token.
 """
 
 from ethereum.ercs import IERC20
@@ -32,7 +31,7 @@ decimals: public(immutable(uint8))
 totalSupply: public(immutable(uint256))
 # Below 2^61 units of 1e9 base units: a shielded note whose 1e9-unit value
 # is range-checked below 2^61 holds the whole supply, and six such values
-# sum below the field modulus (tools/snapshot_root.py refuses the same).
+# sum below the field modulus (tools/deploy_plan.py checks $NOX the same).
 MAX_SUPPLY: public(constant(uint256)) = 2**61 * 10**9
 
 balanceOf: public(HashMap[address, uint256])
