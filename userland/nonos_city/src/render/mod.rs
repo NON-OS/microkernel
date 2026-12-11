@@ -38,10 +38,10 @@ mod plinth;
 mod poly;
 pub mod prism;
 mod scaffold;
-mod scene;
+pub(crate) mod scene;
 mod shadow;
 pub mod shapes;
-mod sky;
+pub(crate) mod sky;
 mod tower;
 mod water;
 
