@@ -19,12 +19,10 @@
 //! one request at a time, answered once, held two minutes against another,
 //! and a loop of wrong answers slowed and capped (consent_throttle.rs).
 
-#[path = "../../../src/security/dev_grants/grant_rule.rs"]
-mod grant_rule;
 #[path = "../../../src/security/consent_throttle.rs"]
 mod consent_throttle;
-/* Asked ceiling and bit are read by dev_grants/consent.rs, not mounted here. */
-#[allow(dead_code)]
+#[path = "../../../src/security/dev_grants/grant_rule.rs"]
+mod grant_rule;
 #[path = "../../../src/security/dev_grants/pending.rs"]
 mod pending;
 
@@ -32,10 +30,12 @@ use consent_throttle::{LONGEST_WAIT_MS, OPEN_ASKS_PER_BOOT};
 use grant_rule::{after_grant, may_ask};
 use pending::{arm, redeem, Asked, Held};
 
-/* bits_of and word_of are nonos_dev, used by its manifest, not by these tests. */
-#[allow(dead_code)]
+#[path = "dev_grant_tests/spawn_order_tests.rs"]
+mod spawn_order_tests;
 #[path = "../../nonos_dev/src/words.rs"]
 mod words;
+#[path = "dev_grant_tests/words_tests.rs"]
+mod words_tests;
 
 #[test]
 fn the_units_are_the_phrases_a_manifest_speaks() {
@@ -87,9 +87,14 @@ fn one_request_waits_answered_once_held_against_another_and_throttled() {
     assert!(redeem(123_456, 2_000).is_none(), "and the request is gone with it");
     assert_eq!(arm(asked(3), 222_222, 2_999), Err(Held::Wait), "a second after a wrong code");
     assert_eq!(arm(asked(3), 222_222, 5_000), Ok(()));
-    assert_eq!(arm(asked(4), 333_333, 5_000 + 120_000), Ok(()), "after two minutes another may ask");
+    assert_eq!(
+        arm(asked(4), 333_333, 5_000 + 120_000),
+        Ok(()),
+        "after two minutes another may ask"
+    );
     let got = redeem(333_333, 125_000).expect("the code shown");
     assert_eq!(got.digest, [4; 32]);
+    assert_eq!((got.ceiling, got.bit), (0x59, 0x40), "the request comes back whole");
     assert!(redeem(333_333, 125_000).is_none(), "one answer per request");
 
     // The attack: request, answer wrong, request again as soon as allowed.
@@ -108,18 +113,4 @@ fn one_request_waits_answered_once_held_against_another_and_throttled() {
     }
     assert_eq!(guesses, OPEN_ASKS_PER_BOOT, "at most this many codes a boot");
     assert!(now >= 200_000 + 50 * LONGEST_WAIT_MS, "and the waits reach an hour");
-}
-
-const SPAWN: &str = include_str!(
-    "../../../src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/local_child.rs"
-);
-
-#[test]
-fn a_grant_is_added_after_the_tag_is_proved_and_held_to_the_ceiling_with_the_rest() {
-    let at = |needle: &str| SPAWN.find(needle).unwrap_or_else(|| panic!("{needle}"));
-    let proof = at("proved(elf, trailer, requested_caps)?");
-    let grants = at("requested_caps | crate::security::dev_grants::granted(&measurement)");
-    let admit = at("rules::local_admit(true, asked, held)");
-    assert!(proof < grants && grants < admit);
-    assert_eq!(SPAWN.matches("local_admit(").count(), 1, "one admission, of the sum");
 }
