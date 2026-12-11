@@ -64,6 +64,8 @@ mod loopback_bounds_tests;
 #[cfg(test)]
 mod loopback_dgram_tests;
 #[cfg(test)]
+mod loopback_rate;
+#[cfg(test)]
 mod loopback_stream_tests;
 #[cfg(test)]
 mod passive_tests;

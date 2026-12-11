@@ -198,6 +198,20 @@ refused frame gets.
   network the person chose; callers that follow the choice decide before
   they come here.
 - `OP_LISTEN` from any sender but nsh.front is a loopback listener (above).
+
+The cost of Loopback, measured on the host by sockets_proofs' `loopback_rate`
+(`cargo test --release loopback_rate -- --ignored --nocapture`): 512 MiB
+through the queues of one loopback stream, sent and read in turn, on a 4-CPU
+Xeon at 2.30 GHz, 2026-12-06. It is the part of the service alone: each send
+and read on a booted machine adds an IPC round trip to net.sockets, which
+these figures leave out.
+
+| Send size | Throughput |
+|---|---|
+| 1500 B | 1845 MiB/s |
+| 16 KiB | 12 426 MiB/s |
+| 64 KiB | 17 510 MiB/s |
+
 - no IPv6, no TLS, no raw sockets.
 
 ## Verification
