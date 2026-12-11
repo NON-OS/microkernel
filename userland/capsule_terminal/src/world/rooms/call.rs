@@ -68,6 +68,9 @@ pub fn list() -> Result<Vec<Room>, &'static str> {
 
 /// Open `label`; the words of the shell, and whether it opened or came forward.
 pub fn launch(label: &[u8]) -> Result<(bool, Vec<u8>), &'static str> {
+    // Typed by the person in this Terminal, which holds focus: the app it
+    // opens may take focus once (refused when the Terminal does not hold it).
+    let _ = nonos_app_skeleton::clients::wm::focus_pass();
     let body = call(OP_LAUNCH, label, LAUNCH_REPLY_MAX)?;
     let (status, words) =
         read_launch_reply(&body).map_err(|_| "the desktop shell's answer did not read")?;

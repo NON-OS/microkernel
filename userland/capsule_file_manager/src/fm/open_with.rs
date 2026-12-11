@@ -28,6 +28,9 @@ const OP_OPEN_WITH: u16 = 0x0007;
 /// for it to take. False when the shell is not there or does not know the app.
 pub fn open_with(service: &str, path: &str) -> bool {
     let Some(shell) = lookup_service(b"desktop_shell") else { return false };
+    // The person asked for this open in Files, which holds focus: the app it
+    // brings up may take focus once (refused when Files does not hold it).
+    let _ = nonos_app_skeleton::clients::wm::focus_pass();
     let svc = service.as_bytes();
     let mut body = Vec::with_capacity(2 + svc.len() + path.len());
     body.extend_from_slice(&(svc.len() as u16).to_le_bytes());

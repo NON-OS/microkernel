@@ -21,6 +21,7 @@ mod maximize;
 mod minimize;
 mod move_window;
 mod open;
+mod pass;
 mod place;
 mod popup;
 mod raise;
@@ -33,6 +34,7 @@ pub use maximize::window_maximize;
 pub use minimize::{window_minimize, window_restore};
 pub use move_window::window_move;
 pub use open::{window_open, WindowPlacement};
+pub use pass::focus_pass;
 pub use place::window_place;
 pub use popup::{
     popup_body, popup_done, popup_open, PopupPlacement, PopupSpec, POPUP_BODY_LEN, POPUP_GRAB,
