@@ -16,8 +16,10 @@
 //! Which plan import a direct read names (src/fs/blockfs_volume), held
 //! exhaustively.
 
+// The rule is the kernel pub(crate) function; only its tests call it.
+#[cfg(test)]
 #[path = "../../../../src/fs/blockfs_volume/direct_pick.rs"]
-pub mod rule;
+mod rule;
 
 #[cfg(test)]
 mod tests;
