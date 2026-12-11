@@ -55,9 +55,13 @@ A run leaves `log.ntge` (every step, each linked to the one before, refused if a
 forge examples <runs> <out.jsonl>        every example a replayed log vouches for
 python3 tools/nonos-agent-learn.py ...   a LoRA adapter trained on them, on this machine
 forge bench benchmarks/autonomy <runs> --approver <key> ...
+forge pack <out> --adapter <gguf> --base <gguf> --examples <jsonl> \
+      --suite benchmarks/autonomy --scored <runs> --baseline <runs>
 ```
 
 The autonomy benchmark is fifty projects, from one function to a server with its client. A project counts only when its shipped package, laid out afresh, passes every sealed test in the box.
+
+`forge pack` makes an adapter a skill pack (`abi/skill_pack.md`): the adapter, its examples, and its claim, the held-out projects it raised or did not, graded again from their packages. The pack hash and the claim are what a NOX listing names.
 
 ## Give a fix back
 

@@ -19,6 +19,7 @@ mod box_tests;
 mod edit_tests;
 mod example_tests;
 mod nevl_tests;
+mod pack_tests;
 mod package_tests;
 mod plan_tests;
 mod recover_tests;

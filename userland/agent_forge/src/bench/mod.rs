@@ -19,11 +19,13 @@
 //! sealed tests, and the share that shipped green reported.
 
 mod grade;
+mod pack;
 mod report;
 mod suite;
 mod verify;
 
 pub use grade::{grade, tokens};
+pub use pack::{pack, Pack};
 pub use report::{summary, Entry};
 pub use suite::{projects, BenchProject};
 pub use verify::verify;
