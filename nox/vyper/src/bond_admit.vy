@@ -114,7 +114,9 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
     """
     @notice Registers a machine on a checked TPM quote, gives it the next
             draw slot, and pulls `amount` of NOX from the caller as its bond.
-            The bond weighs in the draw only after WARMUP.
+            Only the operator the quote binds may send it, so no one who
+            sees a pending registration can send it again under another
+            owner. The bond weighs in the draw only after WARMUP.
     @param r The endorsement key hash, attestation key, operator, owner,
              measured image, registry anchor and reference block.
     @param posture The DMA posture and release set the quote binds.
@@ -124,13 +126,15 @@ def register(r: Registration, posture: bond_state.Posture, quote: Bytes[256], si
     @param enrolProof The Merkle proof of the enrolment of the attestation key.
     @param amount The bond pulled from the caller.
     @return The machine id, derived from the endorsement key hash.
-    @dev Reverts if the operator or owner is zero, if the machine is already
+    @dev Reverts if the operator or owner is zero, if the caller is not the
+         operator, if the machine is already
          registered, if the attestation key is not enrolled, if `amount` is
          below the minimum bond or over the cap, if the contract is
          insolvent, if the release does not count, if the reference block is
          not one of the last 256, or if NoxQuoteCheck refuses the quote.
     """
     assert r.operator != empty(address) and r.owner != empty(address), "zero address"
+    assert msg.sender == r.operator, "not operator"
     mid: bytes32 = keccak256(abi_encode(MACHINE_TAG, r.ekHash))
     assert bond_state.machines[mid].status == bond_state.UNREGISTERED, "already registered"
     assert self._enrolled(r, enrolProof), "not enrolled"

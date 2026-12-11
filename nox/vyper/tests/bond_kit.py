@@ -147,12 +147,14 @@ class Kit:
     def register(self, i, amount=MIN_BOND, who=None, anchor=ANCHOR):
         op = self.ops[i].public_key.to_checksum_address()
         owner = who or op
-        self.token.mint(owner, amount)
-        with boa.env.prank(owner):
+        # The operator sends the registration and pays the bond; the owner
+        # takes the rights.
+        self.token.mint(op, amount)
+        with boa.env.prank(op):
             self.token.approve(self.b.address, amount)
         ref = boa.env.evm.patch.block_number - 1
         q, r, s = self.signed_quote(i, op, ref)
-        with boa.env.prank(owner):
+        with boa.env.prank(op):
             return self.b.register(self.registration(i, op, owner, ref, anchor), POSTURE, q, r, s,
                                    proof(self.levels, i), amount)
 

@@ -281,14 +281,16 @@ def fund(node, meter_payer):
     """NOX from the pair, a real holder, impersonated on this node only."""
     node("anvil_impersonateAccount", PAIR)
     node("anvil_setBalance", PAIR, hex(10 * E18))
-    for who, amount in ((OWNER, BOND), (BUYER, PRICE), (meter_payer, DEPOSIT)):
+    op = OPERATOR.public_key.to_checksum_address()
+    for who, amount in ((op, BOND), (BUYER, PRICE), (meter_payer, DEPOSIT)):
         node.send(PAIR, NOX, calldata("transfer(address,uint256)", who, amount), "fund")
     node("anvil_stopImpersonatingAccount", PAIR)
 
 
 def register(node, at, release, image, rset):
-    """The machine registered by the owner on a quote of the genesis image,
-    then warmed after the warmup."""
+    """The machine registered by its operator, which the bond requires as
+    the sender, for the owner, on a quote of the genesis image, then warmed
+    after the warmup. The operator is impersonated on this node only."""
     bond = at["NoxMachineBond"]
     op = OPERATOR.public_key.to_checksum_address()
     mid = keccak(encode(["bytes32", "bytes32"], [TAG["machine"], EK]))
@@ -302,9 +304,12 @@ def register(node, at, release, image, rset):
     r, s = p256_sign(hashlib.sha256(q).digest())
     _, x, y = ak_point()
     reg = (EK, x, y, op, OWNER, image, b"\x00" * 32, ref)
-    node.send(OWNER, NOX, calldata("approve(address,uint256)", bond, BOND), "approve bond")
-    node.send(OWNER, bond, calldata(f"register({REGISTRATION_T},{POSTURE_T},bytes,bytes32,bytes32,"
+    node("anvil_impersonateAccount", op)
+    node("anvil_setBalance", op, hex(E18))
+    node.send(op, NOX, calldata("approve(address,uint256)", bond, BOND), "approve bond")
+    node.send(op, bond, calldata(f"register({REGISTRATION_T},{POSTURE_T},bytes,bytes32,bytes32,"
                                     "bytes32[],uint256)", reg, posture, q, r, s, [], BOND), "register")
+    node("anvil_stopImpersonatingAccount", op)
     node.clock += WARMUP
     node.send(DEPLOYER, bond, calldata("warm(bytes32)", mid), "warm")
     (active,) = node.call(bond, "isActive(bytes32)", ["bytes32"], [mid], ["bool"])

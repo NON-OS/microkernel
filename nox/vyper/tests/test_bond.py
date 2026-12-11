@@ -36,8 +36,11 @@ def test_a_machine_registers_and_every_refusal_holds(k):
             k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND - 1)
         with boa.reverts("quote signature"):
             k.b.register(reg, POSTURE, q, s, r, proof(k.levels, 0), MIN_BOND)
-        bad = reg[:3] + (k.ops[1].public_key.to_checksum_address(),) + reg[4:]
-        with boa.reverts("quote"):
+        other = k.ops[1].public_key.to_checksum_address()
+        bad = reg[:3] + (other,) + reg[4:]
+        # Sent by that other operator, so the quote, which binds the first,
+        # is what refuses it.
+        with boa.env.prank(other), boa.reverts("quote"):
             k.b.register(bad, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
         k.reg.set_live(ANCHOR, k.release, False)
         with boa.reverts("release not live"):
