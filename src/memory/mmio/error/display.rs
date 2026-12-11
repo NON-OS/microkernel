@@ -35,6 +35,7 @@ impl From<&'static str> for MmioError {
             "Invalid MMIO base address" => Self::InvalidBaseAddress,
             "Failed to map MMIO page" => Self::MappingFailed,
             "Failed to unmap MMIO page" => Self::UnmapFailed,
+            "MMIO access not aligned to its width" => Self::Misaligned,
             _ => Self::NotInitialized,
         }
     }

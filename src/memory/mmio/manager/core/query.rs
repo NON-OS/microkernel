@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use super::super::super::error::{MmioError, MmioResult};
-use super::super::super::types::MmioRegion;
+use super::super::super::types::{fit, Fit, MmioRegion};
 use super::types::MmioManager;
 use crate::memory::addr::VirtAddr;
 
@@ -24,17 +24,22 @@ impl MmioManager {
         self.regions.values().find(|r| r.contains(va))
     }
 
+    /// The address of an access of `access_size` bytes at `va + offset`,
+    /// once it is known to lie wholly in the mapped region holding `va` and
+    /// to be aligned to its width.
     pub fn validate_access(
         &self,
         va: VirtAddr,
         offset: usize,
         access_size: usize,
-    ) -> MmioResult<&MmioRegion> {
+    ) -> MmioResult<u64> {
         let region = self.find_region(va).ok_or(MmioError::InvalidBaseAddress)?;
-        if !region.validate_access(offset, access_size) {
-            return Err(MmioError::AccessOutOfBounds);
+        let at = va.as_u64().checked_add(offset as u64).ok_or(MmioError::Overflow)?;
+        match fit(region.va.as_u64(), region.size as u64, at, access_size as u64) {
+            Fit::Inside => Ok(at),
+            Fit::Outside => Err(MmioError::AccessOutOfBounds),
+            Fit::Misaligned => Err(MmioError::Misaligned),
         }
-        Ok(region)
     }
 
     pub fn regions(&self) -> impl Iterator<Item = &MmioRegion> {

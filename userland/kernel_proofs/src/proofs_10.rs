@@ -55,3 +55,7 @@ pub mod tme_gate;
 /// The hardening check reads only inside the kernel image read-only part.
 #[path = "image_range/mod.rs"]
 pub mod image_range;
+
+/// An MMIO register access is placed against its region by its address.
+#[path = "mmio_fit/mod.rs"]
+pub mod mmio_fit;

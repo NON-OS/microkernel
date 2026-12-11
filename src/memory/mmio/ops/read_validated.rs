@@ -18,8 +18,13 @@ use super::super::stats::MMIO_STATS;
 use core::ptr;
 use core::sync::atomic::{compiler_fence, Ordering};
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn read8_at(addr: u64) -> u8 {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *const u8;
         compiler_fence(Ordering::SeqCst);
@@ -30,8 +35,13 @@ pub(in crate::memory::mmio) unsafe fn read8_at(addr: u64) -> u8 {
     }
 }
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn read16_at(addr: u64) -> u16 {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *const u16;
         compiler_fence(Ordering::SeqCst);
@@ -42,8 +52,13 @@ pub(in crate::memory::mmio) unsafe fn read16_at(addr: u64) -> u16 {
     }
 }
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn read32_at(addr: u64) -> u32 {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *const u32;
         compiler_fence(Ordering::SeqCst);
@@ -54,8 +69,13 @@ pub(in crate::memory::mmio) unsafe fn read32_at(addr: u64) -> u32 {
     }
 }
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn read64_at(addr: u64) -> u64 {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *const u64;
         compiler_fence(Ordering::SeqCst);

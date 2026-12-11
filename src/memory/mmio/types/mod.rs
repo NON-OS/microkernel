@@ -16,8 +16,10 @@
 
 mod flags;
 mod region;
+mod span;
 mod stats_snapshot;
 
 pub use flags::MmioFlags;
 pub use region::MmioRegion;
+pub(super) use span::{fit, Fit};
 pub use stats_snapshot::MmioStatsSnapshot;

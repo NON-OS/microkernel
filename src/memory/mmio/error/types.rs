@@ -26,6 +26,7 @@ pub enum MmioError {
     MappingFailed,
     UnmapFailed,
     Overflow,
+    Misaligned,
 }
 
 pub type MmioResult<T> = Result<T, MmioError>;

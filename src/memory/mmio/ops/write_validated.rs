@@ -18,8 +18,13 @@ use super::super::stats::MMIO_STATS;
 use core::ptr;
 use core::sync::atomic::{compiler_fence, Ordering};
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn write8_at(addr: u64, value: u8) {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *mut u8;
         compiler_fence(Ordering::SeqCst);
@@ -29,8 +34,13 @@ pub(in crate::memory::mmio) unsafe fn write8_at(addr: u64, value: u8) {
     }
 }
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn write16_at(addr: u64, value: u16) {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *mut u16;
         compiler_fence(Ordering::SeqCst);
@@ -40,8 +50,13 @@ pub(in crate::memory::mmio) unsafe fn write16_at(addr: u64, value: u16) {
     }
 }
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn write32_at(addr: u64, value: u32) {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *mut u32;
         compiler_fence(Ordering::SeqCst);
@@ -51,8 +66,13 @@ pub(in crate::memory::mmio) unsafe fn write32_at(addr: u64, value: u32) {
     }
 }
 
+/// # Safety
+/// `addr` lies wholly inside a live device mapping of the manager and is
+/// aligned to the access width, as validate_access checked.
 #[inline]
 pub(in crate::memory::mmio) unsafe fn write64_at(addr: u64, value: u64) {
+    // SAFETY: the contract of this function: a mapped device register of this
+    // width at `addr`, aligned, so the volatile access is in bounds.
     unsafe {
         let ptr = addr as *mut u64;
         compiler_fence(Ordering::SeqCst);

@@ -29,6 +29,7 @@ impl MmioError {
             Self::MappingFailed => "Failed to map MMIO page",
             Self::UnmapFailed => "Failed to unmap MMIO page",
             Self::Overflow => "Integer overflow in MMIO operation",
+            Self::Misaligned => "MMIO access not aligned to its width",
         }
     }
 
