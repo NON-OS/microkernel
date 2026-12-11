@@ -75,11 +75,16 @@ a session can advance up to `draft_k + 1` tokens per wave.
 Temperature and top-p are Q16 fixed point (65536 is 1.0) so a request means
 the same on every machine; temperature 0 is greedy, ties going to the lower
 token id. Otherwise the candidates are the `top_k` highest logits (all when
-0), ordered by logit and then token id, scaled by the temperature, turned
-into probabilities with the maximum subtracted first, and cut where their
-running sum reaches `top_p`. The draw for the token at absolute position `p`
-is `u = (splitmix64(seed ^ splitmix64(p)) >> 40) / 2^24`, and the token is
-the first candidate whose running sum reaches `u` times the total.
+0), ordered by logit and then token id. Each gets the weight
+`expf((logit - max) * 65536 / temperature_16)` in f32, `max` being the
+the logit of first candidate; the candidates are kept up to and including the
+first at which the running sum of weights reaches `top_p_16 / 65536` of
+the whole sum. The draw for the token at absolute position `p` is
+`u = (splitmix64(seed ^ splitmix64(p)) >> 40) / 2^24`, and the token is the
+first kept candidate whose running sum exceeds `u` times the kept sum.
+`splitmix64(x)` is the output of SplitMix64 for state `x`: `z = x + 0x9E3779B97F4A7C15`,
+`z = (z ^ z >> 30) * 0xBF58476D1CE4E5B9`, `z = (z ^ z >> 27) * 0x94D049BB133111EB`,
+`z ^ z >> 31`, all wrapping on 64 bits.
 
 Because the draw depends only on the seed and the position, a draft token
 is accepted exactly when it equals the token the model would sample there:
