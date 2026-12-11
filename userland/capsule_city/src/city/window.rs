@@ -14,13 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The window side of the city: its full screen and tick, the machine
-//! looked at once a second, the feet of the owner moved every tick in Street,
-//! and keys sent to the feet while walking, else to the modes.
+//! looked at once a second, the feet of the owner moved every tick in Street
+//! and whoever is within their reach picked, and keys sent to the feet
+//! while walking, else to the modes.
 
 use nonos_app_skeleton::{App, AppManifest, EventOutcome, InputEvent, InputKind, PaintBuffer};
 
 use super::app::{CityApp, LOOK_EVERY_MS};
 use super::mode::Mode;
+use nonos_city::street::reach::{at_hall, within_reach};
 
 impl App for CityApp {
     fn manifest(&self) -> AppManifest {
@@ -41,7 +43,12 @@ impl App for CityApp {
             self.look();
         }
         if self.hud.mode == Mode::Street {
-            self.feet.tick(self.tape.head(), self.now);
+            let city = self.tape.head();
+            self.feet.tick(city, self.now);
+            let w = self.feet.walker;
+            let near = within_reach(city, &w, self.now);
+            self.hud.picked = near.unwrap_or(self.hud.picked);
+            (self.hud.near, self.hud.at_hall) = (near.is_some(), at_hall(&w));
         }
         true
     }

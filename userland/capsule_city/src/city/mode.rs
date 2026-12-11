@@ -17,8 +17,9 @@
 //! prompt, hands off, the city as it happens. Command: the owner at the
 //! town hall, choosing an agent and halting or resuming it. Spectate:
 //! walking the city of another person, read-only. Street: the owner on foot
-//! among the agents, where the walking keys are the feet and Tab goes to
-//! the next agent. In every mode the keys rewind of the time slider, play back
+//! among the agents, where the walking keys are those of the feet, Tab goes to
+//! the next agent, and H, Y and N work as in Command once the owner has
+//! walked up to the agent or onto the plaza of the hall. In every mode the keys rewind of the time slider, play back
 //! and fork, and R lists the recordings.
 
 use nonos_app_skeleton::{
@@ -69,6 +70,12 @@ pub enum Action {
     Close,
 }
 
+/// Whether the hand of the owner reaches the agents and the hall: from the hall
+/// itself in Command, or on foot in Street when they stand close enough.
+fn hands(mode: Mode) -> bool {
+    matches!(mode, Mode::Command | Mode::Street)
+}
+
 /// How far a press of Left or Right moves the playhead.
 pub const SEEK_MS: i64 = 10_000;
 
@@ -100,9 +107,9 @@ pub fn on_key(mode: Mode, code: u32) -> Action {
         (KEY_DOWN, _) => Action::Pick(1),
         (KEY_ENTER, _) => Action::Open,
         (_, Some('r')) => Action::Recordings,
-        (_, Some('h')) if mode == Mode::Command => Action::Toggle,
-        (_, Some('y')) if mode == Mode::Command => Action::Approve(true),
-        (_, Some('n')) if mode == Mode::Command => Action::Approve(false),
+        (_, Some('h')) if hands(mode) => Action::Toggle,
+        (_, Some('y')) if hands(mode) => Action::Approve(true),
+        (_, Some('n')) if hands(mode) => Action::Approve(false),
         _ => Action::Nothing,
     }
 }

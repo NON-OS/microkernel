@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Street: E goes in from any mode and back out to Watch, Tab goes to the
-//! next agent only there; the feet walk while a key is held, at the same
+//! next agent only there and H, Y and N work there as in Command; the feet walk while a key is held, at the same
 //! pace whatever the ticks, turn, stop when let go, and stand behind an
 //! agent on Tab; and the street drawn with its display over it.
 
@@ -35,13 +35,16 @@ use super::png;
 use super::shots::slider;
 
 #[test]
-fn e_goes_into_the_street_and_back_and_tab_is_the_streets() {
+fn e_goes_into_the_street_and_back_and_tab_and_the_hand_work_there() {
     for mode in [Mode::Watch, Mode::Command, Mode::Spectate] {
         assert_eq!(on_key(mode, 'e' as u32), Action::Switch(Mode::Street));
         assert_eq!(on_key(mode, KEY_TAB), Action::Nothing);
     }
     assert_eq!(on_key(Mode::Street, 'E' as u32), Action::Switch(Mode::Watch));
     assert_eq!(on_key(Mode::Street, KEY_TAB), Action::NextAgent);
+    assert_eq!(on_key(Mode::Street, 'h' as u32), Action::Toggle);
+    assert_eq!(on_key(Mode::Street, 'Y' as u32), Action::Approve(true));
+    assert_eq!(on_key(Mode::Street, 'n' as u32), Action::Approve(false));
 }
 
 #[test]
@@ -105,7 +108,7 @@ fn the_street_with_its_display_and_name_tags_over_it() {
     hud::paint_tags(&mut fb, &city, &tagged, i);
     let at_tag = (mine.y as u32 - 10) * w + mine.x as u32;
     assert_ne!(fb.pixels[at_tag as usize], bare[at_tag as usize], "its tag is painted over it");
-    let hud = Hud { mode: Mode::Street, picked: i, ..Hud::new() };
+    let hud = Hud { mode: Mode::Street, picked: i, near: true, ..Hud::new() };
     hud::paint(&mut fb, &hud, &Stats::of(&city), &city, &slider(&city, Playhead::Live), None);
     let before = fb.pixels.to_vec();
     hud::paint_radar(&mut fb, &city, &owner, now, i);

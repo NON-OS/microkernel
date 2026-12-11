@@ -31,6 +31,10 @@ pub struct Hud {
     pub recordings: Option<(Vec<String>, usize)>,
     /// The recording being replayed, by file name.
     pub replaying: Option<String>,
+    /// In Street: whether the picked agent is within the reach of the owner,
+    /// and whether the owner stands on the plaza of the town hall.
+    pub near: bool,
+    pub at_hall: bool,
 }
 
 /// What the time slider shows: the playhead, the bounds of the tape, and what
@@ -43,7 +47,15 @@ pub struct Slider<'a> {
 
 impl Hud {
     pub fn new() -> Hud {
-        Hud { mode: Mode::Watch, legend: false, picked: 0, recordings: None, replaying: None }
+        Hud {
+            mode: Mode::Watch,
+            legend: false,
+            picked: 0,
+            recordings: None,
+            replaying: None,
+            near: false,
+            at_hall: false,
+        }
     }
 
     /// Moves the picked agent by `by`, kept among `agents`.

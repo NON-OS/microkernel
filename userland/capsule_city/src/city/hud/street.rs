@@ -13,22 +13,28 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! Street: the keys to walk by, and the agent picked, with the file it is
-//! working on.
+//! Street: the keys to walk by, the agent picked with the file it is
+//! working on, and what the hand of the owner can do where they stand: halt or
+//! resume the agent within reach, approve or refuse a sealed suite on the
+//! the plaza of hall.
 
 use alloc::format;
+use alloc::string::String;
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_city::City;
 
+use super::state::Hud;
 use super::style::*;
 
-pub const WIDTH: u32 = 380;
+pub const WIDTH: u32 = 400;
 
-pub fn paint(fb: &mut PaintBuffer, city: &City, picked: usize) {
+pub fn paint(fb: &mut PaintBuffer, city: &City, hud: &Hud) {
     let x = (fb.width.saturating_sub(WIDTH)) / 2;
     let y = MARGIN;
-    glass(fb, x, y, WIDTH, 64);
+    let picked = hud.picked;
+    let hand = hand(city, hud);
+    glass(fb, x, y, WIDTH, if hand.is_some() { 88 } else { 64 });
     let keys = "Arrows or WASD walk  ·  Tab next agent  ·  E map";
     fb.text_ttf((x + PAD) as i32, (y + PAD) as i32, keys, MUTED, SMALL);
     let line = match city.agents.get(picked) {
@@ -43,4 +49,22 @@ pub fn paint(fb: &mut PaintBuffer, city: &City, picked: usize) {
         None => format!("{} agents in the city", city.agents.len()),
     };
     fb.text_ttf((x + PAD) as i32, (y + PAD + 22) as i32, &line, INK, BODY);
+    if let Some(hand) = hand {
+        fb.text_ttf((x + PAD) as i32, (y + PAD + 46) as i32, &hand, WARM, SMALL);
+    }
+}
+
+/// What the hand of the owner can do where they stand, if anything.
+fn hand(city: &City, hud: &Hud) -> Option<String> {
+    if hud.at_hall {
+        if let Some(suite) = city.hall.pending.values().next() {
+            return Some(format!("Y approve  ·  N refuse  the sealed suite {suite}"));
+        }
+    }
+    let a = city.agents.get(hud.picked).filter(|_| hud.near)?;
+    Some(match a.halted {
+        true if a.task.is_some() => format!("H  set agent {} back to its task", a.id),
+        true => return None,
+        false => format!("H  halt agent {}", a.id),
+    })
 }

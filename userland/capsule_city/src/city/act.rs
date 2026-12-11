@@ -29,6 +29,7 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         return EventOutcome::Repaint;
     }
     let action = action_of(app.hud.mode, code);
+    let street = app.hud.mode == super::mode::Mode::Street;
     if super::square::act(app, action) {
         return EventOutcome::Repaint;
     }
@@ -54,6 +55,8 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
         }
         Action::Pick(by) => pick(app, by),
         Action::Open => super::act_time::open(app),
+        Action::Toggle if street && !app.hud.near => return EventOutcome::Idle,
+        Action::Approve(_) if street && !app.hud.at_hall => return EventOutcome::Idle,
         Action::Toggle => super::command::toggle(app),
         Action::Approve(yes) => super::command::decide(app, yes),
         Action::Fork => super::act_time::fork(app),
