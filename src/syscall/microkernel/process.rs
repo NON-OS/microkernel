@@ -23,6 +23,7 @@ use crate::process::current_pid;
 
 mod alive;
 mod args;
+mod args_join;
 mod file_root;
 mod thread;
 mod thread_name;

@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
+mod args_own_tests;
 mod bits_tests;
 mod gate_tests;
 mod getpid_tests;
