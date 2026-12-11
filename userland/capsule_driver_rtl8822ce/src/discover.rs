@@ -4,7 +4,7 @@
 //! Realtek vendor, an 8822CE device id, and its first memory BAR. rtw88 maps
 //! bar_id 2 (BAR0 is the I/O BAR), so the MMIO BAR is found, not assumed.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO, BUS_KIND_PCI};
 
 use crate::constants::{PCI_VENDOR_REALTEK, RTL8822CE_DEVICE_IDS};
 
@@ -21,7 +21,7 @@ pub struct Found {
 /// Locate the wifi chip, or `None` when the board carries a different adapter.
 pub fn find() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }
