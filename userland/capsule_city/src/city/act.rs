@@ -17,6 +17,7 @@
 //! list, the time slider of whichever tape is shown, forks of the live
 //! one, and the hand of the owner in Command.
 
+use nonos_toolkit::design::city_theme::CITY_THEMES;
 use nonos_app_skeleton::EventOutcome;
 
 use super::app::CityApp;
@@ -54,6 +55,7 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
             app.look = app.look.next();
             app.hud.look = app.look.name();
         }
+        Action::Theme => app.theme = (app.theme + 1) % CITY_THEMES.len(),
         Action::Receipt => app.hud.receipt = app.hud.receipt.xor(Some(0)),
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {

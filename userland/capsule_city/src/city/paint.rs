@@ -19,6 +19,7 @@
 //! Street as the owner stretch of the street in the art of the terminal, and
 //! the display over it.
 
+use nonos_toolkit::design::city_theme::CITY_THEMES;
 use city_scene::scene::BELOW;
 use city_scene::{Owner, Scene};
 use nonos_app_skeleton::PaintBuffer;
@@ -80,6 +81,11 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
             Err(why) => app.hud.faults.raise(now, Fault::Paint(why)),
         }
     }
+    // The art direction over the city just drawn, overview or street, before
+    // the HUD, which keeps the roles of the design system.
+    let theme = &CITY_THEMES[app.theme % CITY_THEMES.len()];
+    app.grade.apply(theme, fb.pixels, stride, (w as usize, h as usize));
+    super::look_lines::theme_painted(&mut app.theme_said, app.theme, theme.key, (w, h));
     let slider = Slider { playhead, bounds, label };
     let view = AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref() };
     let agora = panel.then_some(&view);

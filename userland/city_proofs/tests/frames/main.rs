@@ -16,9 +16,12 @@
 //! The frames of the city: replayed logs drawn through nonos_city, written as
 //! pictures when DEMO_SHOTS names a directory (`png`).
 
+extern crate alloc;
+
 mod blueprint;
 mod bounds;
 mod egress;
+mod grade;
 mod neon;
 #[path = "../../../demo_screen_proofs/tests/screens/png.rs"]
 mod png;

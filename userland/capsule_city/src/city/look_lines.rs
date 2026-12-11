@@ -34,3 +34,14 @@ pub fn painted(said: &mut Option<Look>, look: Look, (w, h): (u32, u32)) {
     let line = format!("[CITY-LOOK] {} painted at {w}x{h}\n", look.name());
     mk_debug(line.as_ptr(), line.len());
 }
+
+/// Say the art direction `key` (index `theme`) once the first frame graded in
+/// it is painted, as the look is said above.
+pub fn theme_painted(said: &mut Option<usize>, theme: usize, key: &str, (w, h): (u32, u32)) {
+    if *said == Some(theme) {
+        return;
+    }
+    *said = Some(theme);
+    let line = format!("[CITY-THEME] {key} painted at {w}x{h}\n");
+    mk_debug(line.as_ptr(), line.len());
+}

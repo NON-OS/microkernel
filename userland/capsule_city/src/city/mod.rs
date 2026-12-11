@@ -25,6 +25,7 @@ mod app_look;
 mod clock;
 mod command;
 mod fault;
+mod grade;
 mod feet;
 #[cfg(feature = "city-frametime")]
 mod frame_spread;
