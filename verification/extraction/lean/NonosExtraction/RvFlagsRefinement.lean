@@ -300,7 +300,6 @@ theorem the_reserved_write_only_encoding_is_not_a_leaf :
 #print axioms NonosExtraction.RvFlags.and_that_entry_reports_both
 #print axioms NonosExtraction.RvFlags.and_reports_executable_too
 #print axioms NonosExtraction.RvFlags.permissions_are_reported_on_an_invalid_entry
-#print axioms NonosExtraction.RvFlags.nothing_here_refuses_write_and_execute
 #print axioms NonosExtraction.RvFlags.the_pteflags_new_wrapper_is_its_method
 #print axioms NonosExtraction.RvFlags.the_pteflags_from_bits_wrapper_is_its_method
 #print axioms NonosExtraction.RvFlags.the_pteflags_valid_wrapper_is_its_method
