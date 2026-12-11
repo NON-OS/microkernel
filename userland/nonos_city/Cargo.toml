@@ -1,0 +1,23 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The city: the software the agents of an owner build, drawn as a city that
+# grows only from the NEVL event log (abi/event_log.md). A pure fold of
+# events into the state of the city, and an isometric software renderer of that
+# state into an ARGB frame. no_std with alloc, no unsafe, no floats, so a
+# replay draws the same pixels on every architecture.
+[package]
+name = "nonos_city"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_eventlog = { path = "../nonos_eventlog" }
+
+[package.metadata.nonos]
+test-lane = true

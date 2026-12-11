@@ -5610,6 +5610,12 @@
   "md": [],
   "signed": []
  },
+ "userland/city_feed": {
+  "exclude": [],
+  "include": [],
+  "md": [],
+  "signed": []
+ },
  "userland/clipboard_proofs": {
   "exclude": [],
   "include": [
@@ -9019,6 +9025,18 @@
    ".cargo",
    "userland/nonos_bt_wire",
    "userland/nonos_bt_wire_proofs"
+  ],
+  "md": [],
+  "signed": []
+ },
+ "userland/nonos_city": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "userland/nonos_city",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
   ],
   "md": [],
   "signed": []

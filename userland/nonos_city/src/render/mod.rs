@@ -1,0 +1,36 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Drawing the city: an isometric software renderer, integers only, into
+//! any ARGB frame.
+
+mod agora;
+pub mod building;
+mod damage;
+mod figure;
+pub mod frame;
+pub mod ground;
+mod hall;
+mod harbour;
+pub mod iso;
+pub mod kernel;
+pub mod palette;
+pub mod plant;
+pub mod prism;
+mod scene;
+
+pub use frame::Frame;
+pub use iso::Camera;
+pub use scene::{render, BROWNOUT_LIGHT};
