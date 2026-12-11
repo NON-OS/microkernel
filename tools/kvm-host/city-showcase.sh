@@ -18,19 +18,27 @@
 # sha256, the machine and the commands, one row per shot with its mean frame
 # time. With --frame-trace (off by default) the frame trace of the compositor is
 # on through each boot and the frames that showed input are kept beside
-# index.md as ftrace-input-<size>.txt, with their spread in each JSON. The
-# exit status is 0 only when the image built, both boots reached every
+# index.md as ftrace-input-<size>.txt, with their spread in each JSON.
+# --apps=LIST shoots those apps (tools/nonos_city_gate/showcase_apps.py)
+# instead of the usual screens, and --text-size=largest sets the text size
+# in Settings first, its results under showcase-largest. The exit status is 0 only when the image built, both boots reached every
 # screen and every shot shows a picture.
 
 set -uo pipefail
 
-commit="${1:?usage: tools/kvm-host/city-showcase.sh <commit> [--frame-trace]}"
+usage="usage: tools/kvm-host/city-showcase.sh <commit> [--frame-trace] [--apps=LIST] [--text-size=default|largest]"
+commit="${1:?$usage}"
+shift
 trace=()
-case "${2:-}" in
-    "") ;;
-    --frame-trace) trace=(--frame-trace) ;;
-    *) echo "city-showcase: unknown option ${2}" >&2; exit 2 ;;
-esac
+size_set=default
+for opt in "$@"; do
+    case "$opt" in
+        --frame-trace) trace+=(--frame-trace) ;;
+        --apps=?*) trace+=(--apps "${opt#--apps=}") ;;
+        --text-size=default|--text-size=largest) size_set="${opt#--text-size=}"; trace+=(--text-size "$size_set") ;;
+        *) echo "city-showcase: unknown option ${opt}; $usage" >&2; exit 2 ;;
+    esac
+done
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$root"
 smp="${NONOS_GATE_SMP:-4}"
@@ -45,7 +53,9 @@ git fetch --quiet origin || { echo "city-showcase: git fetch failed" >&2; exit 2
 git checkout --quiet --detach "$commit" || { echo "city-showcase: no commit $commit" >&2; exit 2; }
 full="$(git rev-parse HEAD)"
 short="$(git rev-parse --short=10 HEAD)"
-out="${NONOS_GATE_RESULTS:-$HOME/gate-results}/$short/showcase"
+suffix=""
+[ "$size_set" = default ] || suffix="-$size_set"
+out="${NONOS_GATE_RESULTS:-$HOME/gate-results}/$short/showcase$suffix"
 mkdir -p "$out"
 
 # The configuration first, on the host, in under a minute: a store over its

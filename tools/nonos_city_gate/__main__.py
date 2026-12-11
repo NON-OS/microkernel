@@ -67,6 +67,10 @@ def main(argv=None):
                    help="with --showcase: the compositor's frame trace on, its input lines kept")
     p.add_argument("--peer-at", help="with --agora: a second worktree the other guest runs from")
     p.add_argument("--live", type=int, default=90, help="seconds on the live city before rewinding")
+    p.add_argument("--apps", type=lambda v: v.split(","),
+                   help="with --showcase: the apps to shoot, comma separated (showcase_apps.APPS)")
+    p.add_argument("--text-size", choices=("default", "largest"), default="default",
+                   help="with --showcase: the text size set in Settings first")
     p.add_argument("--motion", choices=("on", "off"), default="on",
                    help="off: Z held once the City is open, its decoration still in every frame")
     args = p.parse_args(argv)

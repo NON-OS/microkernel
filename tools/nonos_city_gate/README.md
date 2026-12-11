@@ -73,6 +73,23 @@ megacity, the Blueprint schematic), pressing D between them. The shots are
 `shots-<look>-<size>.png` beside `--out`; the key line on each names its
 look.
 
+## Showcase
+
+    tools/nonos-city-gate --showcase --size 1920x1080 --out gate/showcase
+    tools/kvm-host/city-showcase.sh <commit> --apps=files,settings,lock --text-size=largest
+
+Shoots the desktop, then each screen one judged screendump at a time:
+by default the City with its Agora and receipt panels, the Terminal and
+the base apps; with `--apps` the ones named, from processes, files, audio,
+video, calculator, editor, store, about, browser, terminal, wallet,
+settings, launchpad, city and lock (`showcase_apps.py`), the lock last.
+Each opens as a user opens it: a name typed in a Terminal, Super+Space for
+the Launchpad, Super+L for the lock. `--text-size largest` first sets the
+text size in Settings by the keys a user presses and goes on only once
+Settings says on the serial line that it stored it. A screen that does not
+come about is a FAILED row naming its step, and an index with no shot in
+it is refused.
+
 ## Exit
 
 0 with the result printed as JSON; 1 with the reason when the image does

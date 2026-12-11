@@ -29,6 +29,7 @@ from .lines import readings
 from .qmp import Qmp
 from .run import DESKTOP, OFFER, OFFER_WAIT, City
 from .shots import judge
+from .showcase_apps import SIZES, screens, stored, text_size_steps
 from .showcase_lines import frame_time, spread
 
 # (screen, steps): a step is ("key", chord), ("open", label) typed in a
@@ -75,6 +76,8 @@ def step(desk, s):
         desk.qmp.key("ret", 8)
     elif s[0] == "city":
         desk.serial.wait(lambda t: readings(t), 10, 120, "the City's first [CITY-FT] line")
+    elif s[0] == "stored":
+        desk.serial.wait(lambda t: stored(t, s[1]), 2, 30, f"Settings' text size step {s[1]} line")
 
 
 def run_showcase(args):
@@ -86,7 +89,10 @@ def run_showcase(args):
         if args.frame_trace:
             desk.qmp.key("ctrl+alt+shift+f", 3)
         try:
-            for screen, steps in SCREENS:
+            size = SIZES[args.text_size]
+            if size is not None:
+                shots.append(shoot(desk, args, out_dir, f"text-size-{args.text_size}", text_size_steps(size)))
+            for screen, steps in screens(args.apps) if args.apps else SCREENS:
                 shots.append(shoot(desk, args, out_dir, screen, steps))
         finally:
             out = {"size": args.size, "shots": shots}
@@ -107,7 +113,7 @@ def shoot(desk, args, out_dir, screen, steps):
         try:
             step(desk, s)
         except RuntimeError as e:
-            why = f"FAILED: step {' '.join(s)}: {e}"
+            why = f"FAILED: step {' '.join(str(p) for p in s)}: {e}"
             print(f"[SHOWCASE] {args.size} {screen}: {why}", flush=True)
             return {"size": args.size, "screen": screen, "file": "", "source": None, "ms": None,
                     "p50": None, "p99": None, "verdict": why}
