@@ -18,23 +18,45 @@
 
 use crate::wordlist::ENGLISH_WORDLIST;
 
-/// Look up a typed word in the BIP39 list, case-insensitive over ASCII,
-/// since users type recovery phrases in whatever case. Every entry is
-/// compared on its first eight bytes (the longest word has eight) with no
-/// early exit, and a match is kept under a mask, so the time depends on
-/// the length of the typed word but not on which word it is.
-pub fn word_index(word: &[u8]) -> Option<u16> {
-    let mut found = 0u32;
-    for (i, entry) in ENGLISH_WORDLIST.iter().enumerate() {
-        let entry = entry.as_bytes();
-        let mut diff = u32::from(word.len() != entry.len());
-        for k in 0..8 {
-            let x = word.get(k).map_or(0, u8::to_ascii_lowercase);
-            let y = entry.get(k).map_or(0, u8::to_ascii_lowercase);
-            diff |= u32::from(x ^ y);
+/// Each list entry as eight bytes, little-endian, zero padded (the
+/// longest has eight), and its length.
+static PACKED: [(u64, u64); 2048] = pack();
+
+const fn pack() -> [(u64, u64); 2048] {
+    let mut out = [(0u64, 0u64); 2048];
+    let mut i = 0;
+    while i < 2048 {
+        let b = ENGLISH_WORDLIST[i].as_bytes();
+        let mut k = 0;
+        while k < b.len() {
+            out[i].0 |= (b[k] as u64) << (8 * k);
+            k += 1;
         }
-        let hit = ((diff | diff.wrapping_neg()) >> 31) ^ 1;
-        found |= (i as u32 + 1) & core::hint::black_box(0u32.wrapping_sub(hit));
+        out[i].1 = b.len() as u64;
+        i += 1;
+    }
+    out
+}
+
+/// Every byte with bit 5 set: an ASCII capital becomes its small letter,
+/// and no other byte becomes a letter.
+const FOLD: u64 = 0x2020_2020_2020_2020;
+
+/// Look up a typed word in the BIP39 list, case-insensitive over ASCII,
+/// since users type recovery phrases in whatever case. The word is packed
+/// once into eight bytes; every entry is then compared with it, packed
+/// bytes and length, with no branch, and a match is kept under a mask, so
+/// the time does not depend on which word it is.
+pub fn word_index(word: &[u8]) -> Option<u16> {
+    let mut b = [0u8; 8];
+    let m = word.len().min(8);
+    b[..m].copy_from_slice(&word[..m]);
+    let (key, len) = (u64::from_le_bytes(b) | FOLD, word.len() as u64);
+    let mut found = 0u64;
+    for (i, &(entry, n)) in PACKED.iter().enumerate() {
+        let diff = (key ^ (entry | FOLD)) | (len ^ n);
+        let hit = ((diff | diff.wrapping_neg()) >> 63) ^ 1;
+        found |= (i as u64 + 1) & core::hint::black_box(0u64.wrapping_sub(hit));
     }
     found.checked_sub(1).map(|i| i as u16)
 }
