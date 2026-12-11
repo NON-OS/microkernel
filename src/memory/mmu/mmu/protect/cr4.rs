@@ -56,15 +56,17 @@ pub(super) fn enable(have: Supported) -> Cr4Live {
 
 pub(super) fn read() -> u64 {
     let cr4: u64;
-    // SAFETY: ek@nonos.systems - reading CR4 has no side effect.
+    // SAFETY: ring 0 may read CR4, and the read changes no state.
     unsafe { asm!("mov {}, cr4", out(reg) cr4, options(nomem, nostack, preserves_flags)) };
     cr4
 }
 
 fn write(cr4: u64) {
-    // SAFETY: ek@nonos.systems - every bit set above was reported present by
-    // CPUID, so none is reserved on this part, and each only narrows what ring
-    // 0 may do. The rest of the register is written back as it was read.
+    // SAFETY: every bit `enable` sets (DE, MCE, SMEP, SMAP, UMIP) is gated on
+    // CPUID reporting it, so none is reserved on this part and the write
+    // cannot raise #GP; the rest of the register is written back as read.
+    // None of them changes a translation: SMEP, SMAP and UMIP only narrow
+    // what ring 0 and user mode may do, DE and MCE only how faults report.
     unsafe { asm!("mov cr4, {}", in(reg) cr4, options(nomem, nostack, preserves_flags)) };
 }
 
@@ -72,7 +74,7 @@ fn write(cr4: u64) {
 /// hand us a CR4 bit that protects nothing. Valid only once SMAP is live,
 /// which is why the caller checks the read-back bit first.
 fn clear_alignment_check() {
-    // SAFETY: ek@nonos.systems - CR4.SMAP reads back set, so `clac` is
-    // defined here; it touches no memory and only clears AC.
+    // SAFETY: the caller saw CR4.SMAP read back set, so the part implements
+    // SMAP and `clac` is defined; it touches no memory and only clears AC.
     unsafe { asm!("clac", options(nomem, nostack)) };
 }

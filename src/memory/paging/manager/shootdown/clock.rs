@@ -26,7 +26,7 @@ pub(super) fn budget(ms: u64, fallback: u64) -> u64 {
 
 #[inline]
 pub(super) fn read_tsc() -> u64 {
-    // SAFETY: eKisNonos <ekisanon@proton.me>: rdtsc has no side effects and is
-    // unconditionally available on every x86_64 CPU NØNOS supports.
+    // The architecture free-running counter: the TSC on x86_64, the
+    // virtual counter on aarch64.
     crate::arch::read_time_counter()
 }

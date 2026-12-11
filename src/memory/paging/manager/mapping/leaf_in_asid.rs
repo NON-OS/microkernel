@@ -36,8 +36,13 @@ impl PagingManager {
         let own = self.address_spaces.get(&asid)?.cr3_value.as_u64();
         let cr3 = PhysAddr::new(crate::arch::paging::root_in(own, v));
         /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is one of ours; every table
-         * is reached through the directmap and only read here.
+         * SAFETY: cr3 is the root of `asid`, an address space this
+         * manager keeps (the lookup above found it), and &self is held
+         * under the manager lock. Each table read is the root or the
+         * address in a present entry that is not a block (a block at level
+         * 3 or 2 returns None before its frame is read), reached through
+         * the directmap, which maps all physical memory; nothing is
+         * written.
          */
         unsafe {
             let e4 = (*table_at(cr3))[pml4_index(v)];

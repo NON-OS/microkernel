@@ -31,8 +31,10 @@ impl PagingManager {
         new_flags: u64,
     ) -> PagingResult<PendingFlush> {
         let (entry, size_bit) = self.leaf_for(va)?;
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `leaf_for` hands back a pointer to
-        // a present entry in a live table, reached through the directmap.
+        // SAFETY: `leaf_for` returns a pointer to a present leaf entry (4 KiB,
+        // or a block with its size bit, kept in `size_bit`) in a table of
+        // the running root, through the directmap; the manager lock held
+        // with &self means no other walker writes it meanwhile.
         unsafe {
             *entry = descriptor::leaf(pte_address(*entry), new_flags | size_bit);
         }

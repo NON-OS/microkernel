@@ -34,8 +34,10 @@ pub fn reserve_range(state: &mut AllocatorState, start: u64, end: u64) {
     let from = ((first - state.frame_start) / PAGE_SIZE_U64) as usize;
     let count = (last - first).div_ceil(PAGE_SIZE_U64) as usize;
     /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - `from + count` frames lie inside the managed
-     * span, so every bit is inside the bitmap sized for that span.
+     * SAFETY: first >= frame_start and first < last <= span_end, so
+     * from < frame_count, and the count is cut to frame_count - from: every
+     * bit set is inside the bitmap of frame_count bits at bitmap_ptr, which
+     * the allocator lock held through `state` keeps to this caller.
      */
     unsafe {
         let _ = bitmap::set_bit_range(state.bitmap_ptr, from, count.min(state.frame_count - from));

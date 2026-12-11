@@ -32,7 +32,7 @@ pub(super) fn enable() -> bool {
 
 fn read() -> u64 {
     let cr0: u64;
-    // SAFETY: ek@nonos.systems - reading CR0 has no side effect.
+    // SAFETY: ring 0 may read CR0, and the read changes no state.
     unsafe { asm!("mov {}, cr0", out(reg) cr0, options(nomem, nostack, preserves_flags)) };
     cr0
 }

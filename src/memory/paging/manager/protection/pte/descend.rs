@@ -36,8 +36,12 @@ impl PagingManager {
         self.active_page_table.ok_or(PagingError::NoActivePageTable)?;
         let cr3 = PhysAddr::new(crate::arch::paging::root_for(v) & !0xFFF);
         /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - cr3 is the running root, and every
-         * level is checked present before the next is dereferenced.
+         * SAFETY: cr3 is the root this cpu runs for v, and &self is held
+         * under the manager lock. Each table reached is that root or the
+         * address in a present entry that is not a block, through the
+         * directmap, which maps all physical memory; a block at level 3 or
+         * 2 is returned as the leaf, its frame never read as a table. Only
+         * pointers are formed here (addr_of_mut!), no references.
          */
         unsafe {
             let e4 = core::ptr::addr_of_mut!((*table(cr3.as_u64()))[pml4_index(v)]);

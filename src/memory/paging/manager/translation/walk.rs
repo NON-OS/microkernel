@@ -32,8 +32,11 @@ impl PagingManager {
         // The CR3 of this cpu; the record of the manager is whichever cpu loaded one last.
         let cr3 = Some(crate::arch::paging::root_for(va_val) & !0xFFF).filter(|&r| r != 0);
         let cr3 = PhysAddr::new(cr3.ok_or(PagingError::NoActivePageTable)?);
-        // SAFETY: eKisNonos <ekisanon@proton.me> - every table address comes from CR3 or a
-        // present entry, and the directmap maps all physical memory.
+        // SAFETY: the root is the one this cpu runs for va, nonzero (checked
+        // above). Each table read is that root or the address in a present
+        // entry that is not a block (a block at level 3 or 2 is the answer,
+        // its frame never read), reached through the directmap, which maps
+        // all physical memory; the tables are only read.
         unsafe {
             let l4_table =
                 &*((layout::DIRECTMAP_BASE + cr3.as_u64()) as *const [u64; PAGE_TABLE_ENTRIES]);

@@ -32,8 +32,8 @@ use super::super::super::super::constants::CR4_PGE;
 pub(in super::super) fn enable(offered: bool) -> bool {
     let cr4 = super::read();
     if offered && cr4 & CR4_PGE == 0 {
-        // SAFETY: ek@nonos.systems - CPUID leaf 1 reported PGE, so the bit is
-        // not reserved on this part. Setting it flushes nothing and changes no
+        // SAFETY: `offered` is CPUID leaf the PGE bit of 1, so the bit is not
+        // reserved on this part and the write cannot raise #GP. Setting it flushes nothing and changes no
         // translation; it only lets GLOBAL entries outlive a CR3 write, and
         // every full flush in the kernel already drops them by toggling it.
         unsafe {

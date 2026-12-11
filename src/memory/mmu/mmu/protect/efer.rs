@@ -29,9 +29,9 @@ pub(super) fn enable_nx() -> bool {
 
 fn read() -> u64 {
     let (eax, edx): (u32, u32);
-    // SAFETY: ek@nonos.systems - IA32_EFER is architectural on every x86_64
-    // part, so the read cannot raise #GP, and reading an MSR has no effect on
-    // machine state.
+    // SAFETY: IA32_EFER exists on every part that runs in long mode, which
+    // this kernel does, so the read cannot raise #GP; reading an MSR changes
+    // no machine state.
     unsafe {
         core::arch::asm!(
             "rdmsr",
@@ -47,9 +47,11 @@ fn read() -> u64 {
 fn write(efer: u64) {
     let eax = efer as u32;
     let edx = (efer >> 32) as u32;
-    // SAFETY: ek@nonos.systems - the value is the register as just read with
-    // one defined bit added, so no reserved field changes; setting NXE only
-    // makes an already-set page table bit start being honoured.
+    // SAFETY: the value is the register as just read with NXE added, and
+    // `apply`, the only caller of enable_nx, returns NxNotSupported before
+    // reaching it unless CPUID reported NX, so NXE is not reserved here and
+    // no reserved field changes. Setting it only makes an already-set page
+    // table bit start being honoured.
     unsafe {
         core::arch::asm!(
             "wrmsr",

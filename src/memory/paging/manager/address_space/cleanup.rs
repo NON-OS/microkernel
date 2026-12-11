@@ -63,7 +63,16 @@ impl PagingManager {
 /// fault and switch waited the whole walk, a second and more, long enough for
 /// the call of a driver to time out.
 pub(in crate::memory::paging::manager) fn free_taken(cr3: PhysAddr, keep: &[PhysAddr]) {
-    teardown_user_half(cr3, keep);
+    /*
+     * SAFETY: both callers pass the root take_address_space just returned,
+     * removed from the manager table and the directory under the lock,
+     * so from then no cpu switches to it or maps into it. A cpu already on
+     * it is outside what this module sees: process exit frees a space only
+     * once no cpu runs a thread of its group (process/exit/finalize.rs,
+     * devices::release_if_last), and capsule_attack/reloc.rs frees one it
+     * built and never ran.
+     */
+    unsafe { teardown_user_half(cr3, keep) };
     // Its TLB tag goes first: freed, the frame can be the next root.
     crate::arch::paging::retire_root(cr3.as_u64());
     let _ = frame_alloc::deallocate_frame(cr3);

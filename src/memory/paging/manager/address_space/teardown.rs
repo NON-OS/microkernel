@@ -39,13 +39,17 @@ fn table_at(phys: u64) -> *mut [u64; PAGE_TABLE_ENTRIES] {
     (DIRECTMAP_BASE + phys) as *mut [u64; PAGE_TABLE_ENTRIES]
 }
 
-// SAFETY: ek@nonos.systems: `table_phys` was the address of a
-// 4 KiB page-table page allocated by this manager and unreachable
-// from any active CR3 by the time `teardown_user_half` runs.
-/*
- * `keep` is sorted: leaf frames another process still uses (shared surface
- * frames), left allocated for their other holder to free.
- */
+/// Free every table and leaf frame below `table_phys`, a table at `level`
+/// covering the addresses from `base_va`. `keep` is sorted: leaf frames
+/// another process still uses (shared surface frames), left allocated for
+/// their other holder to free.
+///
+/// # Safety
+///
+/// `table_phys` is a 4 KiB page-table page this manager allocated, at
+/// `level`, reachable from no root any cpu runs (`teardown_user_half` runs
+/// after the address space is switched away from everywhere), so nothing
+/// else reads or writes the tables freed here.
 unsafe fn free_subtree(table_phys: u64, level: u8, keep: &[PhysAddr], base_va: u64) {
     let table = unsafe { &mut *table_at(table_phys) };
     // Bytes one entry spans at this level: 4 KiB, 2 MiB, 1 GiB, 512 GiB.
@@ -82,9 +86,18 @@ unsafe fn free_subtree(table_phys: u64, level: u8, keep: &[PhysAddr], base_va: u
     }
 }
 
-pub(super) fn teardown_user_half(cr3_value: PhysAddr, keep: &[PhysAddr]) {
-    // SAFETY: same precondition as `free_subtree`. The PML4 frame
-    // is owned by this manager.
+/// Free the user half under the root `cr3_value`: every table and leaf
+/// frame below its lower 256 entries, except the leaf frames in `keep`.
+///
+/// # Safety
+///
+/// `cr3_value` is a root this manager allocated, already taken out of its
+/// table (`take_address_space`), and no cpu runs on it: so no walker and no
+/// hardware walk reads or writes any table below it while this frees them.
+pub(super) unsafe fn teardown_user_half(cr3_value: PhysAddr, keep: &[PhysAddr]) {
+    // SAFETY: by this function contract the root and every table below
+    // it are this caller alone, each a 4 KiB table at the level passed,
+    // which is `free_subtree` contract; reached through the directmap.
     unsafe {
         let pml4 = &mut *table_at(cr3_value.as_u64());
         for i in 0..KERNEL_HALF_START {
