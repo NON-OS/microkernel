@@ -80,7 +80,7 @@ Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with i
 | `uselib`, `ustat`, `sysfs`, `_sysctl`, `create_module`, `get_kernel_syms`, `query_module`, `nfsservctl`, `lookup_dcookie` | `ENOSYS` | removed from Linux, which answers `ENOSYS` too |
 | `getpmsg`, `putpmsg`, `afs_syscall`, `tuxcall`, `security`, `epoll_ctl_old`, `epoll_wait_old`, `vserver` | `ENOSYS` | numbers Linux reserves and never served |
 
-That is twenty-nine `EPERM` refusals and twenty-four `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 233 are served, 53 are refused on purpose and 87 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
+That is twenty-nine `EPERM` refusals and twenty-four `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 234 are served, 53 are refused on purpose and 86 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
 
 ## What it runs
 

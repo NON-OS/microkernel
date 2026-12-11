@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The length of a file: ftruncate, truncate and fadvise64.
+//! The length of a file, and hints about reading it: ftruncate, truncate,
+//! fadvise64 and readahead.
 
 /*
  * The length of a file: ftruncate and truncate; and fadvise, which is only
@@ -22,8 +23,9 @@
  */
 
 mod advice;
+mod ahead;
 mod truncate;
 
-pub use advice::fadvise64;
 pub(crate) use advice::resize;
+pub use advice::{fadvise64, readahead};
 pub use truncate::{ftruncate, truncate};

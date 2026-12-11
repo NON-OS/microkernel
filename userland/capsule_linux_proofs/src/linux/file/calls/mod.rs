@@ -16,6 +16,10 @@
 
 //! The file calls whose checks are mounted over the host guest.
 
+#[path = "../../../../../capsule_linux/src/linux/file/calls/size/ahead.rs"]
+pub mod ahead;
+#[cfg(test)]
+mod ahead_tests;
 pub mod openat2;
 /* The answer of Linux to a struct open_how, to hold the checks to. */
 pub mod how_linux;

@@ -39,4 +39,4 @@ pub use fdrange::close_range;
 pub use fdup::dup_from;
 pub use openat2::openat2;
 pub use sendfile::{copy_file_range, sendfile};
-pub use size::{fadvise64, ftruncate, truncate};
+pub use size::{fadvise64, ftruncate, readahead, truncate};

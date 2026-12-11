@@ -54,6 +54,7 @@ pub fn data_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {
         np::TRUNCATE => file::truncate(guest, a[0], a[1]),
         np::FALLOCATE => file::fallocate(guest, a[0], a[1], a[2], a[3]),
         np::FADVISE64 => file::fadvise64(guest, a[0], a[3]),
+        np::READAHEAD => file::readahead(guest, a[0]),
         np::CLOSE_RANGE => file::close_range(guest, a[0], a[1], a[2]),
         np::SYNC => file::sync(),
         np::SYNCFS => file::syncfs(guest, a[0]),
