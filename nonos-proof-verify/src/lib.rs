@@ -48,7 +48,7 @@ pub use report::{FORMAT, FORMAT_VERSION};
 #[cfg(feature = "release-roots")]
 pub use roots::{release_of, Release, RELEASE};
 #[cfg(feature = "release-roots")]
-pub use run::{against, in_slot, read_file, read_file_within, run, run_with};
+pub use run::{against, in_slot, missing_file, read_file, read_file_within, run, run_with};
 #[cfg(feature = "release-roots")]
 pub use run::{Mode, Reader, Request, MAX_FILE};
 pub use slot::{opens, Opens};
