@@ -22,6 +22,7 @@ use super::forward::open;
 use super::service_wire::*;
 use crate::host::Tiny;
 use tide_abi::{Handle, Op};
+use tide_engine::engine::agents::AGENT_KIND;
 use tide_engine::engine::events::WAVE_KIND;
 use tide_engine::engine::stats::{EngineStats, Meter, KIND, SOURCE};
 use tide_engine::engine::{Engine, ModelId};
@@ -92,7 +93,7 @@ fn service_logs_engine_stats() {
     // every second step, busy for half of it.
     let waves = h.events.iter().filter(|e| e.0 == WAVE_KIND).count();
     assert_eq!(waves, steps, "one wave record a wave");
-    h.events.retain(|e| e.0 != WAVE_KIND);
+    h.events.retain(|e| e.0 != WAVE_KIND && e.0 != AGENT_KIND);
     assert_eq!(h.events.len(), steps / 2);
     let n_ctx = models[0].cfg.n_ctx as u32;
     let mut made = 0u64;

@@ -18,6 +18,7 @@
 use super::dispatch::{done, only, reply};
 use super::table::Model;
 use super::{Host, Service};
+use crate::engine::agents::Seen;
 use crate::engine::stats::Meter;
 use alloc::vec::Vec;
 use tide_abi::{
@@ -36,7 +37,7 @@ impl Service {
         let handle = self.new_handle();
         let (info, engine) = host.open_model(handle, &req)?;
         let meter = Meter::new(host.now_ms(), &engine);
-        self.models.push(Model { handle, engine, draft: 0, meter });
+        self.models.push(Model { handle, engine, draft: 0, meter, seen: Seen::default() });
         reply(out, Op::OpenModel, &ModelInfo { handle, ..info }, &[])
     }
 

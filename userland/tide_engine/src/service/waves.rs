@@ -17,6 +17,7 @@
 //! with work are woken, the interactive lane steps, then a wave runs.
 
 use super::{Host, Service};
+use crate::engine::agents::AGENT_KIND;
 use crate::engine::events::WAVE_KIND;
 use crate::engine::stats::{KIND, SOURCE};
 use crate::tide::IoError;
@@ -27,7 +28,7 @@ const STATS_EVERY_MS: u64 = 1000;
 impl Service {
     /// One wave on every model, of at most `width` sessions each beyond
     /// those that always ride, each wave logged as it ends, and each
-    /// the stats of the model logged once a window has passed. Returns the tokens made.
+    /// model agents and stats logged once a window has passed. Returns the tokens made.
     pub fn step(&mut self, host: &mut dyn Host, width: usize) -> Result<usize, IoError> {
         let mut made = 0;
         for m in self.models.iter_mut() {
@@ -46,6 +47,9 @@ impl Service {
             let now = host.now_ms();
             m.meter.busy(now.saturating_sub(begun));
             if m.meter.age(now) >= STATS_EVERY_MS {
+                for agent in m.seen.window(&m.engine, m.meter.age(now)) {
+                    host.log(AGENT_KIND, SOURCE, &agent.body());
+                }
                 let (name, mib) = host.describe(m.handle);
                 let body = m.meter.sample(now, &m.engine, mib, name).body();
                 host.log(KIND, SOURCE, &body);

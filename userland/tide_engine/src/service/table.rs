@@ -16,6 +16,7 @@
 //! The tables of the service: open models with their engines, and the sessions
 //! the ABI names, each the session of one engine.
 
+use crate::engine::agents::Seen;
 use crate::engine::stats::Meter;
 use crate::engine::Engine;
 use alloc::vec::Vec;
@@ -27,6 +28,8 @@ pub(super) struct Model {
     /// The handle of the draft attached to the engine, or 0.
     pub draft: u32,
     pub meter: Meter,
+    /// What each agent had made at the last stats window.
+    pub seen: Seen,
 }
 
 /// An ABI session: its id, the handle of its model, and its id in that engine.

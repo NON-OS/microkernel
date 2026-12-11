@@ -18,6 +18,7 @@
 //! a receipt for each finished request. Where the weights come from is a
 //! `Runner` business: resident in memory or riding the tide.
 
+pub mod agents;
 mod draft;
 pub mod events;
 mod finish;
