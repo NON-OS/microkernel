@@ -32,6 +32,7 @@ impl Store {
             if let Some(entry) = self.fds[fd as usize].as_mut() {
                 entry.pos = pos + out.len();
             }
+            self.note_read(file_idx);
             return Ok(out);
         }
         let data = &self.files[file_idx].data;
@@ -43,6 +44,7 @@ impl Store {
         if let Some(entry) = self.fds[fd as usize].as_mut() {
             entry.pos = pos + n;
         }
+        self.note_read(file_idx);
         Ok(out)
     }
 }

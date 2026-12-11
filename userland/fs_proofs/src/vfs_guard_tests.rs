@@ -21,7 +21,7 @@
 
 use super::guard::guarded;
 use super::reach::reaches;
-use crate::protocol::{OP_OPEN, OP_READ, OP_STAT};
+use crate::protocol::{OP_OPEN, OP_READ, OP_SETTIMES, OP_STAT};
 use std::cell::Cell;
 
 pub(super) fn pair(path: &str) -> Vec<u8> {
@@ -67,4 +67,12 @@ fn a_spelling_that_normalizes_into_a_tree_is_guarded() {
     for p in ["/tmp/../linux-home/0f/x", "/linux-home/../tmp/x"] {
         assert_eq!(crate::normalize(p), None, "{p}");
     }
+}
+
+#[test]
+fn setting_times_is_guarded_as_any_named_path_is() {
+    let home = pair("/linux-home/0f/root/.profile");
+    assert_eq!(asks(OP_SETTIMES, &home, false), (false, true));
+    assert_eq!(asks(OP_SETTIMES, &home, true), (true, true));
+    assert_eq!(asks(OP_SETTIMES, &pair("/tmp/x"), false), (true, false));
 }

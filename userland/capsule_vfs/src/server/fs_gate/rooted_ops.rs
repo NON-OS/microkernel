@@ -18,7 +18,7 @@
 
 use crate::protocol::{
     OP_CHMOD, OP_CLOSE, OP_COPY, OP_DIRSTAT, OP_HEALTHCHECK, OP_LIST, OP_MKDIR, OP_OPEN, OP_READ,
-    OP_RENAME, OP_RMDIR, OP_SEEK, OP_STAT, OP_TRUNCATE, OP_UNLINK, OP_WRITE,
+    OP_RENAME, OP_RMDIR, OP_SEEK, OP_SETTIMES, OP_STAT, OP_TRUNCATE, OP_UNLINK, OP_WRITE,
 };
 
 /// Whether a rooted caller may make `op` at all.
@@ -35,6 +35,7 @@ pub fn rooted_op(op: u16) -> bool {
             | OP_COPY
             | OP_TRUNCATE
             | OP_CHMOD
+            | OP_SETTIMES
             | OP_DIRSTAT
             | OP_CLOSE
             | OP_READ

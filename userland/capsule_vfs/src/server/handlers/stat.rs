@@ -29,7 +29,8 @@ const FLAG_WRITABLE: u32 = 1 << 1;
 const MODE_WRITE: u16 = 0o200;
 
 // Payload: u32 caller_pid, u8 path_len, path bytes.
-// Reply body: u64 size, u32 flags (flags reserved for M3-2 routing).
+// Reply body: u64 size, u32 flags, then u64 mtime, u64 atime and u64 birth
+// time in unix milliseconds; a reader that knows fewer stops where it knows.
 pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let (_pid, rest) = match split_caller(req.payload, sender_pid) {
         Ok(v) => v,
@@ -52,8 +53,8 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
     let Some(path) = normalize(path) else {
         return encode_response(OP_STAT, req.flags, req.request_id, EINVAL, &[]);
     };
-    match store.stat(&path) {
-        Ok((size, is_dir, mtime, mode)) => {
+    match store.stat(&path).and_then(|s| Ok((s, store.times(&path)?))) {
+        Ok(((size, is_dir, mtime, mode), times)) => {
             let writable = mode & MODE_WRITE != 0 && !is_read_only(&path);
             let mut flags = 0u32;
             if is_dir {
@@ -62,10 +63,12 @@ pub fn stat(store: &mut Store, req: Request<'_>, sender_pid: u32) -> Vec<u8> {
             if writable {
                 flags |= FLAG_WRITABLE;
             }
-            let mut body = Vec::with_capacity(20);
+            let mut body = Vec::with_capacity(36);
             body.extend_from_slice(&size.to_le_bytes());
             body.extend_from_slice(&flags.to_le_bytes());
             body.extend_from_slice(&mtime.to_le_bytes());
+            body.extend_from_slice(&times.accessed.to_le_bytes());
+            body.extend_from_slice(&times.born.to_le_bytes());
             encode_response(OP_STAT, req.flags, req.request_id, 0, &body)
         }
         Err(e) => encode_response(OP_STAT, req.flags, req.request_id, map_store_err(e), &[]),

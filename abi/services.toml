@@ -43,7 +43,11 @@ CLOSE = 2          # pid u32, handle u32                 -> (none)
 READ = 3           # pid u32, handle u32, want u32       -> bytes (empty = end of file)
 WRITE = 4          # pid u32, handle u32, bytes          -> written u32
 STAT = 5           # pid u32, path                       -> size u64, flags u32 (bit0 dir,
-                   #                                        bit1 writable), mtime_ms u64
+                   #                                        bit1 writable), mtime_ms u64,
+                   #                                        atime_ms u64, btime_ms u64
+                   # A reader that knows fewer fields stops where it knows; a
+                   # reply cut by a short rx buffer is cut the same way. Access
+                   # is kept relatime; birth is set once, by nothing after.
 LIST = 6           # pid u32, path                       -> repeated (len u8, name; a trailing '/' marks a directory)
                    # The names are whole stored paths, not entries: every path
                    # that begins with the prefix, at every depth, the directory
@@ -68,7 +72,11 @@ CHMOD = 15
 SEEK = 16          # pid u32, handle u32, whence u8, offset i64 -> position u64
 DIRSTAT = 22
 GENERATION = 26
+SETTIMES = 27      # pid u32, path, atime_ms u64, mtime_ms u64 (each TIME_OMIT keeps it)
 # 17..21, 23..25 are store and journal operations no runtime issues.
+
+[vfs.times]
+TIME_OMIT = 0xFFFFFFFFFFFFFFFF
 
 [vfs.open_flags]
 CREATE = 0x1

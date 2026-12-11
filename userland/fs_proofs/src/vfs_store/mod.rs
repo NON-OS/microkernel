@@ -66,6 +66,8 @@ mod seek;
 mod shown;
 #[path = "../../../capsule_vfs/src/store/fdtable/streamed.rs"]
 mod streamed;
+#[path = "../../../capsule_vfs/src/store/fdtable/times.rs"]
+mod times;
 #[path = "../../../capsule_vfs/src/store/fdtable/truncate.rs"]
 mod truncate;
 #[path = "../../../capsule_vfs/src/store/fdtable/types.rs"]
@@ -85,4 +87,5 @@ pub mod guarded;
 pub mod owned;
 
 pub use budget::{DATA_BYTES_MAX, NAMES_PER_OWNER};
+pub use times::{relatime_due, Times};
 pub use types::{SeekWhence, Store, StoreError, PER_OWNER_FDS};

@@ -23,7 +23,7 @@
 use crate::protocol::{
     OP_CHMOD, OP_COPY, OP_DIRSTAT, OP_JOURNAL_TOUCH, OP_LIST, OP_MKDIR, OP_OPEN, OP_RENAME,
     OP_RMDIR, OP_STAT, OP_STORE_INSTALL, OP_STORE_PERSIST, OP_STORE_REMOVE, OP_STORE_UNINSTALL,
-    OP_TRUNCATE, OP_UNLINK,
+    OP_SETTIMES, OP_TRUNCATE, OP_UNLINK,
 };
 
 /// The raw paths `op` names in `rest`, the payload past the caller pid. A
@@ -33,7 +33,7 @@ pub fn named(op: u16, rest: &[u8]) -> [Option<&[u8]>; 2] {
     match op {
         OP_OPEN | OP_STAT | OP_LIST | OP_MKDIR | OP_UNLINK | OP_RMDIR | OP_TRUNCATE | OP_CHMOD
         | OP_DIRSTAT | OP_STORE_PERSIST | OP_STORE_REMOVE | OP_STORE_INSTALL
-        | OP_STORE_UNINSTALL | OP_JOURNAL_TOUCH => [one(rest).map(|(path, _)| path), None],
+        | OP_STORE_UNINSTALL | OP_JOURNAL_TOUCH | OP_SETTIMES => [one(rest).map(|(path, _)| path), None],
         OP_RENAME | OP_COPY => match one(rest) {
             Some((first, after)) => [Some(first), one(after).map(|(path, _)| path)],
             None => [None, None],

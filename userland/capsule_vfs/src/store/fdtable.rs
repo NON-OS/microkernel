@@ -41,6 +41,7 @@ mod seek;
 mod shown;
 mod streamed;
 mod time;
+mod times;
 mod truncate;
 mod types;
 mod unlink;

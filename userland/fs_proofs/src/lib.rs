@@ -194,6 +194,8 @@ mod store_read_bounds_tests;
 #[cfg(test)]
 mod store_tests;
 #[cfg(test)]
+mod store_times_tests;
+#[cfg(test)]
 mod stream_hash;
 #[cfg(test)]
 mod tags_blob_tests;

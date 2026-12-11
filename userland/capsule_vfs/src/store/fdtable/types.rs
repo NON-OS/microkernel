@@ -59,6 +59,11 @@ pub(super) struct File {
      */
     pub(super) mtime: u64,
     /*
+     * Last access and birth, in the same units (times.rs keeps both).
+     */
+    pub(super) atime: u64,
+    pub(super) btime: u64,
+    /*
      * Unix-style permission bits; only the project-write bit (0o200) is enforced.
      */
     pub(super) mode: u16,
@@ -88,7 +93,8 @@ impl File {
      */
     pub(super) fn new(name: String, data: Vec<u8>, is_dir: bool, owner: u32) -> Self {
         let mode = if is_dir { MODE_DIR } else { MODE_FILE };
-        File { name, data, is_dir, mtime: super::time::now_ms(), mode, owner, streamed: None }
+        let now = super::time::now_ms();
+        File { name, data, is_dir, mtime: now, atime: now, btime: now, mode, owner, streamed: None }
     }
 }
 
