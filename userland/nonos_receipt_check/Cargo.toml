@@ -1,0 +1,39 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# The receipt checker of abi/receipt_chain.md section 4, link by link,
+# offline: what `nonos-verify <receipt>` and the install gate of the Agora run.
+# no_std with alloc, so the same checks run on NONOS, Linux and macOS. The
+# quote is read and verified by nsh_attest, the one NONOSATT v5 parser.
+[package]
+name = "nonos_receipt_check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+blake3 = { version = "=1.8.6", default-features = false, features = ["pure"] }
+nonos_hash = { path = "../nonos_hash" }
+nonos_receipt = { path = "../nonos_receipt" }
+nsh_attest = { path = "../nsh_attest" }
+
+
+# Step 7 is tested on real NONOSATT v5 documents: nsh_attest_proofs' own
+# builders, mounted by path, sign quotes with its scratch test keys.
+[dev-dependencies]
+nsh_crypto = { path = "../nsh_crypto" }
+nsh_wire = { path = "../nsh_wire" }
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+
+# Every byte of a bundle is changed once, each time checking a signed
+# quote; the checks run optimised, as they ship.
+[profile.dev]
+opt-level = 2
+
+[package.metadata.nonos]
+test-lane = true
