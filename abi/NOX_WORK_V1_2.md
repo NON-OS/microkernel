@@ -25,6 +25,25 @@ constructor changes only: no selector of 1 or 1.1 changes.
 Subject kinds: 1 bounty, 2 escrowed order, 3 score (the settlement), 4
 release claim (the registry), 5 proof bounty (NoxProofBounty).
 
+## Bond warm-up
+
+New bond, from `register` or `topUpBond`, enters the draw only after
+`WARMUP` (7 days). Until then it shares slashes and the jury pool but
+weighs nothing in the draw, so a bond borrowed for one block cannot buy a
+jury seat. Additions:
+
+    WARMUP() -> uint64                              constant, 604800
+    warming(bytes32 machineId) -> uint256
+    warmAt(bytes32 machineId) -> uint64
+    warm(bytes32 machineId)                         anyone, once now >= warmAt
+    event Warming(bytes32 indexed machineId, uint256 warming, uint64 warmAt)
+    event Warmed(bytes32 indexed machineId, uint256 amount)
+    error NothingWarming(bytes32 machineId)
+    error NotWarm(uint64 warmAt)
+
+`drawWeight()` is now the warmed bond only. `totalActiveBond()` is
+unchanged in meaning. No selector of 1 or 1.1 changes.
+
 ## NoxReleaseRegistry
 
     publish(bytes32 sourceHash, bytes32 recipeDigest, bytes32 digest) -> anchorId

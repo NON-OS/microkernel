@@ -17,6 +17,7 @@ bounties and sit on juries: the bond is its licence.
 | Name | Value | Changed by |
 |---|---|---|
 | EXIT_DELAY | 21 days | nobody (constant) |
+| WARMUP | 7 days | nobody (constant) |
 | JURY_SIZE | 5 | constant |
 | JURY_MAJORITY | 3 | constant |
 | MAX_FEE_BPS | 1000 | constant |
@@ -47,7 +48,8 @@ bounties and sit on juries: the bond is its licence.
 8. The NOX is pulled from the caller; the balance change must equal
    `amount`.
 9. The machine is stored: operator, owner, AK, release, attestation 0,
-   bond. Its weight joins the draw tree.
+   bond. The bond starts warming (below); it shares slashes and the
+   jury pool at once but weighs nothing in the draw until it is warmed.
 
 **reattest.** Callable by the operator.
 - Same checks as registration, under the stored AK.
@@ -57,11 +59,17 @@ bounties and sit on juries: the bond is its licence.
 
 **topUpBond.**
 - Anyone may top up an active machine that is not exiting, within the cap.
-- The draw weight follows the new bond.
+- The new NOX starts warming. Warming restarts the wait for all of the
+  the bond of the machine still warming: `warmAt = now + WARMUP`.
+
+**warm.** Anyone may call it for an active machine once `now ≥ warmAt`.
+- It moves the whole warming bond of the machine into the draw tree.
+- Before `warmAt` it reverts `NotWarm(warmAt)`; with nothing warming,
+  `NothingWarming(machineId)`.
 
 **requestExit.** Callable by the owner.
 - Sets `exitAt = now + 21 days`.
-- Removes the draw weight of the machine.
+- Removes the machine draw weight and anything still warming.
 - From then on the machine cannot take new locks.
 - It stays slashable until withdrawn.
 

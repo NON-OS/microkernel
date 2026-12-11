@@ -36,9 +36,13 @@ handler that warps time.
 - **I10 Slash once.** A machine is slashed at most once. After a slash its
   bond, weight and locks are zero, and its ekHash cannot register again.
 - **I11 Draw weight.** The sum in the draw tree equals Σ bonds of machines
-  that are active and not exiting. The partial sums of every node agree with a
+  that are active and not exiting, less what they have still warming (I19). The partial sums of every node agree with a
   naive recomputation.
 - **I12 One TPM.** No two machines share an ekHash.
+- **I19 Warm-up.** Bond that was registered or topped up less than WARMUP
+  ago weighs nothing in the draw: the draw weight plus Σ warming equals the
+  active bond, an inactive machine has nothing warming, and no warming bond
+  waits more than one WARMUP from its last top-up.
 
 ## Channels
 
@@ -93,6 +97,7 @@ invariant ran 256 runs of depth 64 (16,384 calls).
 | I16 Verdict determinism | `testFuzz_theVerdictIsTheMajorityAndRepeats` (1000 seeds and vote sets, each drawn and judged twice), `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds` | fuzz, unit | pass |
 | I17 Guardian powerlessness | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` | unit | pass |
 | I18 Caps | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` | unit | pass |
+| I19 Warm-up | `invariant_warmingBondIsNeverDrawn`, `invariant_bondSolvencyAndLocks`, `test_newBondWeighsInTheDrawOnlyAfterItsWarmUp`, `test_anExitTakesOutWarmAndWarmingBondAlike`, `test_registersAMachineFromItsQuote` | invariant fuzz, unit | pass |
 
 The four symbolic properties this page once listed as to build are proven
 by halmos: the magic of the quote parser (`check_quoteRefusesAnyOtherMagic`;
