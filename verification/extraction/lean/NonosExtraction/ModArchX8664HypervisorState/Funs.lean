@@ -51,56 +51,82 @@ def arch.x86_64.cpu.cpuid_core.cpuid
 @[global_simps, irreducible]
 def arch.x86_64.hypervisor.classify.SIGNATURES
   :
-  Slice ((Array Std.U8 12#usize) × arch.x86_64.hypervisor.vendor.Hypervisor)
+  Array ((Array Std.U8 12#usize) × arch.x86_64.hypervisor.vendor.Hypervisor)
+    9#usize
   :=
-  Array.to_slice
-    (Array.make 9#usize [
-      ((Array.make 12#usize [
-          75#u8, 86#u8, 77#u8, 75#u8, 86#u8, 77#u8, 75#u8, 86#u8, 77#u8, 0#u8,
-          0#u8, 0#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.Kvm),
-      ((Array.make 12#usize [
-          84#u8, 67#u8, 71#u8, 84#u8, 67#u8, 71#u8, 84#u8, 67#u8, 71#u8, 84#u8,
-          67#u8, 71#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.QemuTcg),
-      ((Array.make 12#usize [
-          86#u8, 77#u8, 119#u8, 97#u8, 114#u8, 101#u8, 86#u8, 77#u8, 119#u8,
-          97#u8, 114#u8, 101#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.Vmware),
-      ((Array.make 12#usize [
-          77#u8, 105#u8, 99#u8, 114#u8, 111#u8, 115#u8, 111#u8, 102#u8, 116#u8,
-          32#u8, 72#u8, 118#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.HyperV),
-      ((Array.make 12#usize [
-          86#u8, 66#u8, 111#u8, 120#u8, 86#u8, 66#u8, 111#u8, 120#u8, 86#u8,
-          66#u8, 111#u8, 120#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.VirtualBox),
-      ((Array.make 12#usize [
-          88#u8, 101#u8, 110#u8, 86#u8, 77#u8, 77#u8, 88#u8, 101#u8, 110#u8,
-          86#u8, 77#u8, 77#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.Xen),
-      ((Array.make 12#usize [
-          98#u8, 104#u8, 121#u8, 118#u8, 101#u8, 32#u8, 98#u8, 104#u8, 121#u8,
-          118#u8, 101#u8, 32#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.Bhyve),
-      ((Array.make 12#usize [
-          65#u8, 67#u8, 82#u8, 78#u8, 65#u8, 67#u8, 82#u8, 78#u8, 65#u8, 67#u8,
-          82#u8, 78#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.Acrn),
-      ((Array.make 12#usize [
-          32#u8, 108#u8, 114#u8, 112#u8, 101#u8, 112#u8, 121#u8, 104#u8, 32#u8,
-          32#u8, 118#u8, 114#u8
-          ] : Array Std.U8 12#usize),
-      arch.x86_64.hypervisor.vendor.Hypervisor.Parallels)
-      ])
+  Array.make 9#usize [
+    (Array.make 12#usize [
+       75#u8, 86#u8, 77#u8, 75#u8, 86#u8, 77#u8, 75#u8, 86#u8, 77#u8, 0#u8,
+       0#u8, 0#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.Kvm),
+    (Array.make 12#usize [
+       84#u8, 67#u8, 71#u8, 84#u8, 67#u8, 71#u8, 84#u8, 67#u8, 71#u8, 84#u8,
+       67#u8, 71#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.QemuTcg),
+    (Array.make 12#usize [
+       86#u8, 77#u8, 119#u8, 97#u8, 114#u8, 101#u8, 86#u8, 77#u8, 119#u8,
+       97#u8, 114#u8, 101#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.Vmware),
+    (Array.make 12#usize [
+       77#u8, 105#u8, 99#u8, 114#u8, 111#u8, 115#u8, 111#u8, 102#u8, 116#u8,
+       32#u8, 72#u8, 118#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.HyperV),
+    (Array.make 12#usize [
+       86#u8, 66#u8, 111#u8, 120#u8, 86#u8, 66#u8, 111#u8, 120#u8, 86#u8,
+       66#u8, 111#u8, 120#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.VirtualBox),
+    (Array.make 12#usize [
+       88#u8, 101#u8, 110#u8, 86#u8, 77#u8, 77#u8, 88#u8, 101#u8, 110#u8,
+       86#u8, 77#u8, 77#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.Xen),
+    (Array.make 12#usize [
+       98#u8, 104#u8, 121#u8, 118#u8, 101#u8, 32#u8, 98#u8, 104#u8, 121#u8,
+       118#u8, 101#u8, 32#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.Bhyve),
+    (Array.make 12#usize [
+       65#u8, 67#u8, 82#u8, 78#u8, 65#u8, 67#u8, 82#u8, 78#u8, 65#u8, 67#u8,
+       82#u8, 78#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.Acrn),
+    (Array.make 12#usize [
+       32#u8, 108#u8, 114#u8, 112#u8, 101#u8, 112#u8, 121#u8, 104#u8, 32#u8,
+       32#u8, 118#u8, 114#u8
+       ], arch.x86_64.hypervisor.vendor.Hypervisor.Parallels)
+    ]
+
+/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::same]: loop body 0:
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:4-44:1 -/
+@[rust_loop_body]
+def arch.x86_64.hypervisor.classify.same_loop.body
+  (a : Array Std.U8 12#usize) (b : Array Std.U8 12#usize) (i : Std.Usize) :
+  Result (ControlFlow Std.Usize Bool)
+  := do
+  if i < 12#usize
+  then
+    let i1 ← Array.index_usize a i
+    let i2 ← Array.index_usize b i
+    if i1 != i2
+    then ok (done false)
+    else let i3 ← i + 1#usize
+         ok (cont i3)
+  else ok (done true)
+
+/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::same]: loop 0:
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:4-44:1 -/
+@[rust_loop]
+def arch.x86_64.hypervisor.classify.same_loop
+  (a : Array Std.U8 12#usize) (b : Array Std.U8 12#usize) (i : Std.Usize) :
+  Result Bool
+  := do
+  loop
+    (fun i1 => arch.x86_64.hypervisor.classify.same_loop.body a b i1)
+    i
+
+/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::same]:
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 35:0-44:1 -/
+@[reducible]
+def arch.x86_64.hypervisor.classify.same
+  (a : Array Std.U8 12#usize) (b : Array Std.U8 12#usize) : Result Bool := do
+  arch.x86_64.hypervisor.classify.same_loop a b 0#usize
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::leaves::{nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::leaves::Leaves}::bytes]: loop body 0:
     Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/leaves.rs', lines 46:8-49:9
@@ -145,89 +171,57 @@ def arch.x86_64.hypervisor.leaves.Leaves.bytes
   let out := Array.repeat 12#usize 0#u8
   arch.x86_64.hypervisor.leaves.Leaves.bytes_loop sig out 0#usize
 
-/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::{impl core::ops::function::FnOnce<(&'_ (&'_ [u8; 12usize], nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor),), nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor> for nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure#1}::call_once]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:54-37:65 -/
-def
-  arch.x86_64.hypervisor.classify.lookup.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedArrayU812HypervisorHypervisor.call_once
-  (c : arch.x86_64.hypervisor.classify.lookup.closure_1)
-  (tupled_args : ((Array Std.U8 12#usize) ×
-  arch.x86_64.hypervisor.vendor.Hypervisor)) :
-  Result arch.x86_64.hypervisor.vendor.Hypervisor
+/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup]: loop body 0:
+    Source: 'src/arch/x86_64/hypervisor/mod.rs', lines 0:0-0:0 -/
+@[rust_loop_body]
+def arch.x86_64.hypervisor.classify.lookup_loop.body
+  (bytes : Array Std.U8 12#usize)
+  (found : Option arch.x86_64.hypervisor.vendor.Hypervisor) (i : Std.Usize) :
+  Result (ControlFlow ((Option arch.x86_64.hypervisor.vendor.Hypervisor) ×
+    Std.Usize) (Option arch.x86_64.hypervisor.vendor.Hypervisor))
   := do
-  let (_, v) := tupled_args
-  ok v
+  let s ← lift (Array.to_slice arch.x86_64.hypervisor.classify.SIGNATURES)
+  let i1 := Slice.len s
+  if i < i1
+  then
+    let p ← Array.index_usize arch.x86_64.hypervisor.classify.SIGNATURES i
+    let (s1, _) := p
+    let (_, v) := p
+    let b := core.option.Option.is_none found
+    let found1 ←
+      if b
+      then
+        do
+        let b1 ← arch.x86_64.hypervisor.classify.same s1 bytes
+        if b1
+        then ok (some v)
+        else ok found
+      else ok found
+    let i2 ← i + 1#usize
+    ok (cont (found1, i2))
+  else ok (done found)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::{impl core::ops::function::FnOnce<(&'_ (&'_ [u8; 12usize], nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor),), nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor> for nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure#1}]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:54-37:65 -/
-@[reducible]
-def
-  arch.x86_64.hypervisor.classify.lookup.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedArrayU812HypervisorHypervisor
-  : core.ops.function.FnOnce arch.x86_64.hypervisor.classify.lookup.closure_1
-  ((Array Std.U8 12#usize) × arch.x86_64.hypervisor.vendor.Hypervisor)
-  arch.x86_64.hypervisor.vendor.Hypervisor := {
-  call_once :=
-    arch.x86_64.hypervisor.classify.lookup.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedPairSharedArrayU812HypervisorHypervisor.call_once
-}
-
-/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::{impl core::ops::function::FnMut<(&'_ &'_ (&'_ [u8; 12usize], nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor),), bool> for nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure<'_0>}::call_mut]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:27-37:48 -/
-def
-  arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool.call_mut
-  (c : arch.x86_64.hypervisor.classify.lookup.closure)
-  (tupled_args : ((Array Std.U8 12#usize) ×
-  arch.x86_64.hypervisor.vendor.Hypervisor)) :
-  Result (Bool × arch.x86_64.hypervisor.classify.lookup.closure)
+/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup]: loop 0:
+    Source: 'src/arch/x86_64/hypervisor/mod.rs', lines 0:0-0:0 -/
+@[rust_loop]
+def arch.x86_64.hypervisor.classify.lookup_loop
+  (bytes : Array Std.U8 12#usize)
+  (found : Option arch.x86_64.hypervisor.vendor.Hypervisor) (i : Std.Usize) :
+  Result (Option arch.x86_64.hypervisor.vendor.Hypervisor)
   := do
-  let (s, _) := tupled_args
-  let b ← core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 s c
-  ok (b, c)
-
-/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::{impl core::ops::function::FnOnce<(&'_ &'_ (&'_ [u8; 12usize], nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor),), bool> for nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure<'_0>}::call_once]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:27-37:48 -/
-def
-  arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool.call_once
-  (c : arch.x86_64.hypervisor.classify.lookup.closure)
-  (p : ((Array Std.U8 12#usize) × arch.x86_64.hypervisor.vendor.Hypervisor)) :
-  Result Bool
-  := do
-  let (b, _) ←
-    arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool.call_mut
-      c p
-  ok b
-
-/-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::{impl core::ops::function::FnOnce<(&'_ &'_ (&'_ [u8; 12usize], nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor),), bool> for nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure<'_0>}]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:27-37:48 -/
-@[reducible]
-def
-  arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool
-  : core.ops.function.FnOnce arch.x86_64.hypervisor.classify.lookup.closure
-  ((Array Std.U8 12#usize) × arch.x86_64.hypervisor.vendor.Hypervisor) Bool
-  := {
-  call_once :=
-    arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool.call_once
-}
-
-/-- Trait implementation: [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::{impl core::ops::function::FnMut<(&'_ &'_ (&'_ [u8; 12usize], nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor),), bool> for nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure<'_0>}]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:27-37:48 -/
-@[reducible]
-def
-  arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool
-  : core.ops.function.FnMut arch.x86_64.hypervisor.classify.lookup.closure
-  ((Array Std.U8 12#usize) × arch.x86_64.hypervisor.vendor.Hypervisor) Bool
-  := {
-  FnOnceInst :=
-    arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedPairSharedArrayU812HypervisorBool
-  call_mut :=
-    arch.x86_64.hypervisor.classify.lookup.closure.Insts.CoreOpsFunctionFnMutTupleSharedSharedPairSharedArrayU812HypervisorBool.call_mut
-}
+  loop
+    (fun (found1, i1) => arch.x86_64.hypervisor.classify.lookup_loop.body bytes
+      found1 i1)
+    (found, i)
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 35:0-38:1 -/
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 49:0-61:1 -/
 def arch.x86_64.hypervisor.classify.lookup
   (sig : Array Std.U32 3#usize) :
   Result (Option arch.x86_64.hypervisor.vendor.Hypervisor)
   := do
-  sorry
+  let bytes ← arch.x86_64.hypervisor.leaves.Leaves.bytes sig
+  arch.x86_64.hypervisor.classify.lookup_loop bytes none 0#usize
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::{impl core::cmp::PartialEq<nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor> for nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::vendor::Hypervisor}::eq]:
     Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/vendor.rs', lines 19:29-19:38
@@ -254,7 +248,7 @@ def arch.x86_64.hypervisor.leaves.HV_INTERFACE : Std.U32 := 824407624#u32
 def arch.x86_64.hypervisor.leaves.LEAF_BASE : Std.U32 := 1073741824#u32
 
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::classify]:
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 40:0-59:1
+    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 63:0-82:1
     Visibility: public -/
 def arch.x86_64.hypervisor.classify.classify
   (l : arch.x86_64.hypervisor.leaves.Leaves) :

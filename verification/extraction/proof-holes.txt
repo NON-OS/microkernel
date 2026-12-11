@@ -17,8 +17,6 @@ ModArchX8664AcpiParserOtherLpitEntry/Funs arch.x86_64.acpi.parser.other.lpit_ent
 ModArchX8664AcpiTablesRsdpBase/Funs arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum
 ModArchX8664AcpiTablesRsdpExtended/Funs arch.x86_64.acpi.tables.rsdp_extended.RsdpExtended.validate_extended_checksum
 ModArchX8664CpuXstate/Funs arch.x86_64.cpu.xstate.record_boot
-ModArchX8664HypervisorBackdoor/Funs arch.x86_64.hypervisor.classify.lookup
-ModArchX8664HypervisorState/Funs arch.x86_64.hypervisor.classify.lookup
 ModArchX8664IommuAmdViIntrHandles/Funs arch.x86_64.iommu.amd_vi.intr.handles.issue
 ModArchX8664SyscallManagerInit/Funs arch.x86_64.syscall.manager.init.init
 ModArchX8664SyscallManagerInit/Funs arch.x86_64.syscall.manager.init.init_ap

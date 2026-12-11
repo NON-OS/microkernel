@@ -33,16 +33,6 @@ inductive arch.x86_64.hypervisor.vendor.Hypervisor where
 | Parallels : arch.x86_64.hypervisor.vendor.Hypervisor
 | Unknown : arch.x86_64.hypervisor.vendor.Hypervisor
 
-/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure#1]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:54-37:65 -/
-@[reducible]
-def arch.x86_64.hypervisor.classify.lookup.closure_1 := Unit
-
-/-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::classify::lookup::closure]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:27-37:48 -/
-@[reducible]
-def arch.x86_64.hypervisor.classify.lookup.closure := Array Std.U8 12#usize
-
 /-- [nonos_m_arch_x86_64_hypervisor_state::arch::x86_64::hypervisor::leaves::Leaves]
     Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/leaves.rs', lines 28:0-39:1
     Visibility: public -/

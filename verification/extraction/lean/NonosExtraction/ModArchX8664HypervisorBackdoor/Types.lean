@@ -58,14 +58,4 @@ structure arch.x86_64.hypervisor.guest.Guest where
   vendor : arch.x86_64.hypervisor.vendor.Hypervisor
   hyperv_abi : Bool
 
-/-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::classify::lookup::closure#1]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:54-37:65 -/
-@[reducible]
-def arch.x86_64.hypervisor.classify.lookup.closure_1 := Unit
-
-/-- [nonos_m_arch_x86_64_hypervisor_backdoor::arch::x86_64::hypervisor::classify::lookup::closure]
-    Source: 'src/arch/x86_64/hypervisor/../../../../../../../../src/arch/x86_64/hypervisor/classify.rs', lines 37:27-37:48 -/
-@[reducible]
-def arch.x86_64.hypervisor.classify.lookup.closure := Array Std.U8 12#usize
-
 end nonos_m_arch_x86_64_hypervisor_backdoor

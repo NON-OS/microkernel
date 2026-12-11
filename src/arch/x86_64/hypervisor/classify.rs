@@ -20,21 +20,44 @@ use super::guest::Guest;
 use super::leaves::{Leaves, HV_INTERFACE, LEAF_BASE};
 use super::vendor::Hypervisor;
 
-const SIGNATURES: &[(&[u8; 12], Hypervisor)] = &[
-    (b"KVMKVMKVM\0\0\0", Hypervisor::Kvm),
-    (b"TCGTCGTCGTCG", Hypervisor::QemuTcg),
-    (b"VMwareVMware", Hypervisor::Vmware),
-    (b"Microsoft Hv", Hypervisor::HyperV),
-    (b"VBoxVBoxVBox", Hypervisor::VirtualBox),
-    (b"XenVMMXenVMM", Hypervisor::Xen),
-    (b"bhyve bhyve ", Hypervisor::Bhyve),
-    (b"ACRNACRNACRN", Hypervisor::Acrn),
-    (b" lrpepyh  vr", Hypervisor::Parallels),
+const SIGNATURES: [([u8; 12], Hypervisor); 9] = [
+    (*b"KVMKVMKVM\0\0\0", Hypervisor::Kvm),
+    (*b"TCGTCGTCGTCG", Hypervisor::QemuTcg),
+    (*b"VMwareVMware", Hypervisor::Vmware),
+    (*b"Microsoft Hv", Hypervisor::HyperV),
+    (*b"VBoxVBoxVBox", Hypervisor::VirtualBox),
+    (*b"XenVMMXenVMM", Hypervisor::Xen),
+    (*b"bhyve bhyve ", Hypervisor::Bhyve),
+    (*b"ACRNACRNACRN", Hypervisor::Acrn),
+    (*b" lrpepyh  vr", Hypervisor::Parallels),
 ];
 
+fn same(a: &[u8; 12], b: &[u8; 12]) -> bool {
+    let mut i = 0;
+    while i < 12 {
+        if a[i] != b[i] {
+            return false;
+        }
+        i += 1;
+    }
+    true
+}
+
+/* Indexed loops over owned arrays rather than an iterator search over a
+slice of references: neither is in the fragment the extraction translates.
+The first match wins, as with `find`. */
 fn lookup(sig: [u32; 3]) -> Option<Hypervisor> {
     let bytes = Leaves::bytes(sig);
-    SIGNATURES.iter().find(|(s, _)| **s == bytes).map(|(_, v)| *v)
+    let mut found = None;
+    let mut i = 0;
+    while i < SIGNATURES.len() {
+        let (s, v) = SIGNATURES[i];
+        if found.is_none() && same(&s, &bytes) {
+            found = Some(v);
+        }
+        i += 1;
+    }
+    found
 }
 
 pub fn classify(l: &Leaves) -> Guest {
