@@ -102,9 +102,14 @@ pub(super) fn weigh_pairs(
         let keys = first..(first + super::x86_attend_many::VALUES).min(upto[paired]);
         let (a, b) = o[paired * hv..(paired + 2) * hv].split_at_mut(hv);
         let ps = (&p[paired * n..], &p[(paired + 1) * n..]);
-        for d0 in (0..whole).step_by(64) {
-            let w = (whole - d0).min(64) / 8;
-            weigh2(ps, vs, keys.clone(), (hv, d0, w), (&mut *a, &mut *b));
+        // Sixteen outputs a register, then an eight left over in a 256-bit one.
+        let wide = hv - hv % 16;
+        for d0 in (0..wide).step_by(128) {
+            let w = (wide - d0).min(128) / 16;
+            super::x86_attend_wide::weigh2(ps, vs, keys.clone(), (hv, d0, w), (&mut *a, &mut *b));
+        }
+        if wide < whole {
+            weigh2(ps, vs, keys.clone(), (hv, wide, 1), (&mut *a, &mut *b));
         }
         for k in keys {
             for d in whole..hv {

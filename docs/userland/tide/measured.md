@@ -139,6 +139,11 @@ design they change is in [design.md](design.md).
   reference pays for its software `fmaf`: at 128 tokens, three pairs,
   prefill 8.97 to 8.40 tok/s (-6%) and decode 6.02 to 5.74 (-5%). Logits
   change in their last bits; the greedy tokens of the check prompt do not.
+- **512-bit weighing on the AVX-512 classes.** The paired weighing takes
+  sixteen outputs a register, each output still its own sum in key
+  order. pp2048, three pairs each: AMX 180.5 to 192.6 tok/s, VNNI 134.7
+  to 140.4, all six faster; against the native AMX of llama.cpp build, three
+  more, 187.0 against 196.8 (0.95x, from 0.92x).
 
 ## Set aside
 
@@ -238,3 +243,7 @@ it; none won, so none is in the engine.
   loads built their arrays through closures; plain loops in their place
   measured pp2048, three pairs each, AMX 166.9 to 164.8 and VNNI 139.0
   to 136.1 tok/s: the compiler already inlined these.
+- **Two keys a 512-bit register in the paired scores.** Key k in the low
+  half and k + 4 in the high, each half the eight running sums of its key in
+  order: the insert that pairs the keys costs more than the halved
+  multiply-adds save. AMX pp2048, three pairs, 190.2 to 184.9 tok/s.
