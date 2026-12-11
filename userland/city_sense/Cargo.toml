@@ -1,0 +1,22 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# What the city senses of the machine it runs on: the kernel process
+# table, the attestation registry and the serial log tail, polled and
+# compared, written as NEVL records (abi/event_log.md section 4). Pure and
+# no_std with alloc; the capsule makes the calls and hands this the bytes.
+[package]
+name = "city_sense"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+nonos_eventlog = { path = "../nonos_eventlog" }
+
+[package.metadata.nonos]
+test-lane = true

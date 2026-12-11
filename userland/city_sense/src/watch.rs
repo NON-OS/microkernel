@@ -1,0 +1,96 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Comparing one look at the process table with the last: a process that
+//! appeared started, one that went ended, and the ticks between the two
+//! looks give the load of the machine. The first look records everything then
+//! running as started, at the moment it was seen.
+
+use alloc::collections::BTreeMap;
+
+use nonos_eventlog::{CapsuleExit, CapsuleStart, ComputeLoad, Event, LogError, LogWriter};
+
+use crate::attest::Attested;
+use crate::procstat::{Snapshot, STATE_ZOMBIE};
+
+/// The exit code a city records for a process it did not start: the
+/// kernel tells only a parent how its child ended.
+pub const EXIT_UNKNOWN: i32 = -1;
+
+#[derive(Default)]
+pub struct Watcher {
+    /// The pids last seen alive, with the ticks of that look.
+    alive: BTreeMap<u32, ()>,
+    ticks: Option<(u64, u64)>,
+}
+
+impl Watcher {
+    pub fn new() -> Watcher {
+        Watcher::default()
+    }
+
+    /// Appends what changed since the last look to `log` at `t_ms`; how many
+    /// records that was.
+    pub fn observe(
+        &mut self,
+        log: &mut LogWriter,
+        t_ms: u64,
+        snap: &Snapshot,
+        attested: &BTreeMap<u32, Attested>,
+    ) -> Result<u32, LogError> {
+        let mut written = 0;
+        let live = snap.procs.iter().filter(|p| p.state < STATE_ZOMBIE);
+        let mut now = BTreeMap::new();
+        for p in live {
+            now.insert(p.pid, ());
+            if self.alive.contains_key(&p.pid) {
+                continue;
+            }
+            let seen = attested.get(&p.pid);
+            let start = CapsuleStart {
+                pid: p.pid,
+                caps: seen.map_or(p.caps, |a| a.caps),
+                measurement: seen.map_or([0; 32], |a| a.measurement),
+                capsule: &p.name,
+            };
+            log.append(t_ms, &Event::CapsuleStart(start))?;
+            written += 1;
+        }
+        for pid in self.alive.keys().filter(|pid| !now.contains_key(pid)) {
+            log.append(t_ms, &Event::CapsuleExit(CapsuleExit { pid: *pid, code: EXIT_UNKNOWN }))?;
+            written += 1;
+        }
+        if let Some(load) = self.load(snap) {
+            log.append(t_ms, &Event::ComputeLoad(load))?;
+            written += 1;
+        }
+        self.alive = now;
+        Ok(written)
+    }
+
+    /// The share of ticks spent running since the last look, and what is
+    /// resident now; None on the first look or if no tick passed.
+    fn load(&mut self, snap: &Snapshot) -> Option<ComputeLoad> {
+        let last = self.ticks.replace((snap.total_ticks, snap.idle_ticks));
+        let (total, idle) = last?;
+        let ran = snap.total_ticks.checked_sub(total).filter(|t| *t > 0)?;
+        let rested = snap.idle_ticks.saturating_sub(idle).min(ran);
+        Some(ComputeLoad {
+            busy_permille: ((ran - rested) * 1000 / ran) as u16,
+            processes: snap.procs.iter().filter(|p| p.state < STATE_ZOMBIE).count() as u32,
+            mem_kb: snap.mem_total_kb.saturating_sub(snap.mem_free_kb),
+        })
+    }
+}

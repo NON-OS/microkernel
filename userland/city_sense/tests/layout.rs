@@ -1,0 +1,88 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The process table read here is the one the kernel writes: the header
+//! and the entry size and every offset this crate reads, against the
+//! the structures of kernel mounted whole, and a table written through them
+//! reads back field for field.
+
+#![allow(dead_code)]
+
+#[path = "../../../src/syscall/microkernel/procstat_entry.rs"]
+mod entry;
+#[path = "../../../src/syscall/microkernel/procstat_header.rs"]
+mod header;
+
+use core::mem::{offset_of, size_of};
+
+mod common;
+
+use city_sense::procstat::{parse, ENTRY_LEN, HEADER_LEN, VERSION};
+use common::table;
+use entry::ProcStatEntry;
+use header::ProcStatHeader;
+
+#[test]
+fn the_sizes_and_offsets_are_the_kernels() {
+    assert_eq!(size_of::<ProcStatHeader>(), HEADER_LEN);
+    assert_eq!(size_of::<ProcStatEntry>(), ENTRY_LEN);
+    assert_eq!(header::PROC_STAT_VERSION, VERSION);
+    let h = [
+        (offset_of!(ProcStatHeader, total_ticks), 0),
+        (offset_of!(ProcStatHeader, count), 8),
+        (offset_of!(ProcStatHeader, version), 12),
+        (offset_of!(ProcStatHeader, mem_total_kb), 16),
+        (offset_of!(ProcStatHeader, idle_ticks), 48),
+        (offset_of!(ProcStatHeader, mem_free_kb), 56),
+    ];
+    let e = [
+        (offset_of!(ProcStatEntry, pid), 0),
+        (offset_of!(ProcStatEntry, state), 4),
+        (offset_of!(ProcStatEntry, name_len), 5),
+        (offset_of!(ProcStatEntry, caps), 16),
+        (offset_of!(ProcStatEntry, mem_kb), 24),
+        (offset_of!(ProcStatEntry, name), 40),
+    ];
+    for (got, want) in h.iter().chain(e.iter()) {
+        assert_eq!(got, want);
+    }
+}
+
+#[test]
+fn a_table_reads_back_field_for_field() {
+    let snap =
+        parse(&table(500, 120, &[(1, 2, "init", 0x19), (7, 3, "compositor", 0x1819)])).unwrap();
+    assert_eq!(
+        (snap.total_ticks, snap.idle_ticks, snap.mem_total_kb, snap.mem_free_kb),
+        (500, 120, 1000, 400)
+    );
+    let got: Vec<_> =
+        snap.procs.iter().map(|p| (p.pid, p.state, p.name.as_str(), p.caps)).collect();
+    assert_eq!(got, [(1, 2, "init", 0x19), (7, 3, "compositor", 0x1819)]);
+}
+
+#[test]
+fn a_short_or_old_table_is_not_read() {
+    let t = table(1, 0, &[(1, 2, "a", 0)]);
+    assert!(parse(&t[..HEADER_LEN - 1]).is_none());
+    let mut old = t.clone();
+    old[12..16].copy_from_slice(&3u32.to_ne_bytes());
+    assert!(parse(&old).is_none());
+    assert_eq!(
+        parse(&t[..HEADER_LEN + ENTRY_LEN - 1]).unwrap().procs.len(),
+        0,
+        "a cut entry is not read"
+    );
+}

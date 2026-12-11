@@ -18,6 +18,7 @@
  "userland/capsule_shield": "",
  "userland/capsule_text_editor/layout_tests": "",
  "userland/city_feed": "",
+ "userland/city_sense": "",
  "userland/demo_screen_proofs+desktop-dock": "--features desktop-dock",
  "userland/desktop_proofs+desktop-dock": "--features desktop-dock",
  "userland/inflate": "",

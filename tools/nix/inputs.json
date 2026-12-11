@@ -5636,6 +5636,23 @@
   "md": [],
   "signed": []
  },
+ "userland/city_sense": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "abi/event_log.toml",
+   "src/syscall/contract/deny/line.rs",
+   "src/syscall/contract/dispatch.rs",
+   "src/syscall/microkernel/procstat_entry.rs",
+   "src/syscall/microkernel/procstat_header.rs",
+   "userland/capsule_linux/src/linux/boxed/line.rs",
+   "userland/city_sense",
+   "userland/nonos_eventlog",
+   "userland/nonos_hash"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/clipboard_proofs": {
   "exclude": [],
   "include": [

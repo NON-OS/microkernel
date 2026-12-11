@@ -1,0 +1,102 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The kernel refusal lines and the report of the box, read into records:
+//!
+//!   [CAP-DENY] pid=41 syscall=MkLogTail(1196379981)
+//!   [CAP-KILL] pid=41 capsule=hello syscall=MkLogTail(0x474f4c4d) allowlist=manifest:0x1819
+//!   [BOX] v=1 preset=strict ... policy=<hex64> refused=3 write=1 ... started=yes exit=0 source=capsule_linux
+//!
+//! (src/syscall/contract/dispatch.rs, deny/line.rs; capsule_linux
+//! boxed/line.rs). A line that does not read whole is not a record.
+
+use nonos_eventlog::BOX_KIND_NAMES;
+
+/// The value of `key=` in `line`, up to the next space.
+pub fn field<'a>(line: &'a str, key: &str) -> Option<&'a str> {
+    let at = line.match_indices(key).find(|(i, _)| *i == 0 || line.as_bytes()[i - 1] == b' ')?.0;
+    let rest = line[at + key.len()..].strip_prefix('=')?;
+    Some(rest.split(' ').next().unwrap_or(rest))
+}
+
+fn number(s: &str) -> Option<u64> {
+    match s.strip_prefix("0x") {
+        Some(hex) => u64::from_str_radix(hex, 16).ok(),
+        None => s.parse().ok(),
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Refused<'a> {
+    pub pid: u32,
+    pub syscall: u64,
+    pub killed: bool,
+    /// The capsule a kill line names; a deny line names none.
+    pub capsule: Option<&'a str>,
+}
+
+pub fn refusal(line: &str) -> Option<Refused<'_>> {
+    let killed = line.contains("[CAP-KILL]");
+    if !killed && !line.contains("[CAP-DENY]") {
+        return None;
+    }
+    let call = field(line, "syscall")?;
+    let nr = call.split_once('(')?.1.strip_suffix(')')?;
+    Some(Refused {
+        pid: field(line, "pid")?.parse().ok()?,
+        syscall: number(nr)?,
+        killed,
+        capsule: if killed { Some(field(line, "capsule")?) } else { None },
+    })
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Boxed<'a> {
+    pub preset: &'a str,
+    pub policy: [u8; 32],
+    pub refused: [u32; BOX_KIND_NAMES.len()],
+    pub started: bool,
+    pub exit: i32,
+}
+
+pub fn box_report(line: &str) -> Option<Boxed<'_>> {
+    if !line.contains("[BOX] v=1 ") {
+        return None;
+    }
+    let hex = field(line, "policy")?;
+    let mut policy = [0u8; 32];
+    if hex.len() != 64 {
+        return None;
+    }
+    for (i, b) in policy.iter_mut().enumerate() {
+        *b = u8::from_str_radix(hex.get(i * 2..i * 2 + 2)?, 16).ok()?;
+    }
+    let mut refused = [0u32; BOX_KIND_NAMES.len()];
+    for (n, name) in refused.iter_mut().zip(BOX_KIND_NAMES) {
+        *n = field(line, name)?.parse().ok()?;
+    }
+    let started = match field(line, "started")? {
+        "yes" => true,
+        "no" => false,
+        _ => return None,
+    };
+    Some(Boxed {
+        preset: field(line, "preset")?,
+        policy,
+        refused,
+        started,
+        exit: field(line, "exit")?.parse().ok()?,
+    })
+}
