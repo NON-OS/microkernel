@@ -21,6 +21,7 @@
 // height and column widths, which the shared table scales itself.
 
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::band;
 
 #[path = "metrics_card.rs"]
 mod card;
@@ -55,10 +56,10 @@ const INSP_BTN_H: u32 = 34;
 const INSP_BTN_BOTTOM: u32 = 40;
 
 const CHIP_H: u32 = 30;
+/// Air kept around the text of a band the chosen text size has outgrown.
+const BAND_AIR: u32 = 8;
 const CHIP_PAD_X: u32 = 11;
 const CHIP_GAP: u32 = 8;
-/// The shared table row and header height, which its geometry scales.
-pub const ROW_H: u32 = nonos_toolkit::design::size::TABLE_ROW_H;
 pub const COL_PID_W: u32 = 56;
 pub const COL_STATE_W: u32 = 84;
 pub const COL_CPU_W: u32 = 84;
@@ -110,37 +111,40 @@ pub struct Metrics {
 /// read once through `scale()`, so no caller scales one again.
 pub fn metrics() -> Metrics {
     let s = scale();
+    let (title_px, body_px, air) = (s.font(TITLE_PX), s.font(BODY_PX), s.px(BAND_AIR));
+    let fit = |base: u32, px: f32| band(s.px(base), px, 1, air);
+    let side_foot_line = band(s.px(SIDE_FOOT_LINE), body_px, 1, s.px(2));
     Metrics {
         sidebar_w: s.px(SIDEBAR_W),
         nav_top: s.px(NAV_TOP),
-        nav_h: s.px(NAV_H),
+        nav_h: fit(NAV_H, body_px),
         nav_gap: s.px(NAV_GAP),
         nav_pad_x: s.px(NAV_PAD_X),
-        side_foot_h: s.px(SIDE_FOOT_H),
+        side_foot_h: s.px(SIDE_FOOT_H) + 2 * (side_foot_line - s.px(SIDE_FOOT_LINE)),
         side_foot_top: s.px(SIDE_FOOT_TOP),
-        side_foot_line: s.px(SIDE_FOOT_LINE),
+        side_foot_line,
         pane_pad_x: s.px(PANE_PAD_X),
         pane_pad_top: s.px(PANE_PAD_TOP),
-        head_h: s.px(HEAD_H),
-        status_h: s.px(STATUS_H),
+        head_h: fit(HEAD_H, title_px),
+        status_h: fit(STATUS_H, body_px),
         status_gap: s.px(STATUS_GAP),
         status_group_gap: s.px(STATUS_GROUP_GAP),
         search_w: s.px(SEARCH_W),
         search_min_w: s.px(SEARCH_MIN_W),
-        search_h: s.px(SEARCH_H),
+        search_h: fit(SEARCH_H, body_px),
         search_meta_gap: s.px(SEARCH_META_GAP),
         inspector_w: s.px(INSPECTOR_W),
         inspector_pad: s.px(INSPECTOR_PAD),
-        insp_field_h: s.px(INSP_FIELD_H),
+        insp_field_h: fit(INSP_FIELD_H, body_px),
         insp_section_gap: s.px(INSP_SECTION_GAP),
-        insp_btn_h: s.px(INSP_BTN_H),
+        insp_btn_h: fit(INSP_BTN_H, body_px),
         insp_btn_bottom: s.px(INSP_BTN_BOTTOM),
-        chip_h: s.px(CHIP_H),
+        chip_h: fit(CHIP_H, body_px),
         chip_pad_x: s.px(CHIP_PAD_X),
         chip_gap: s.px(CHIP_GAP),
-        title_px: s.font(TITLE_PX),
+        title_px,
         card_value_px: s.font(CARD_VALUE_PX),
-        body_px: s.font(BODY_PX),
+        body_px,
         num_px: s.font(NUM_PX),
     }
 }

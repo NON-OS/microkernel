@@ -21,6 +21,11 @@ use super::Table;
 use crate::design::scale::scale;
 use crate::design::size::{TABLE_COL_MIN, TABLE_ROW_H};
 use crate::design::text_role::TextRole;
+use crate::font::ttf::band;
+
+/// Air above and below the text of a cell once the chosen text size has made it
+/// too tall for the usual row.
+const ROW_AIR: u32 = 8;
 
 impl Table<'_> {
     /// Across: each fixed column width and `TABLE_COL_MIN` for each shared
@@ -43,8 +48,16 @@ impl Table<'_> {
         scale().font(TextRole::Body.px())
     }
 
-    /// How tall the header and each row are: `TABLE_ROW_H`.
+    /// How tall the header and each row are: `TABLE_ROW_H`, or the body
+    /// text line and a little air when the chosen text size makes that
+    /// taller, so a cell never clips its text. A caller that lays out beside
+    /// a table asks this rather than keeping its own height.
+    pub fn row_height() -> u32 {
+        let s = scale();
+        band(s.px(TABLE_ROW_H), Self::px(), 1, s.px(ROW_AIR))
+    }
+
     pub(super) fn row_h() -> u32 {
-        scale().px(TABLE_ROW_H)
+        Self::row_height()
     }
 }

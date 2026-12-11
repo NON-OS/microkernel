@@ -19,6 +19,7 @@
  * blended onto an ARGB8888 surface in integers. Metrics come straight from
  * the face, so layout and paint agree on advance widths. */
 
+mod band;
 mod blend;
 mod cache;
 mod chrome;
@@ -42,6 +43,7 @@ pub mod text_scale;
 mod upright;
 mod variants;
 
+pub use band::band;
 pub use cache::{clear_glyph_cache, glyph_cache_bytes};
 pub use clipped::draw_text_clipped;
 pub use face::builtin_face;

@@ -56,6 +56,11 @@ pub fn scale_of(steps: u8) -> u32 {
     }
 }
 
+/// How many text sizes there are, one per label in `FONT_SIZE_LABELS`.
+pub fn step_count() -> u8 {
+    STEPS.len() as u8
+}
+
 /// The live factor.
 pub fn scale() -> u32 {
     SCALE.load(Ordering::Relaxed)

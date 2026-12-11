@@ -18,12 +18,12 @@
 //! visible slice.
 
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::widgets::Table;
 
-use super::super::metrics::ROW_H;
-
-/// How tall the header and each row are, in drawing pixels.
+/// How tall the header and each row are, in drawing pixels: the shared
+/// the height of table, which grows with the chosen text size.
 pub fn row_h() -> u32 {
-    scale().px(ROW_H)
+    Table::row_height()
 }
 
 /// The header and the hairline under it, where the first row starts.

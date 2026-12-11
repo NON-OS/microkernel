@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What the layout tolerates at either end of the range.
 
-use crate::text_scale::{scale_of, ONE};
+use crate::text_scale::{scale_of, step_count, ONE};
 use nonos_policy_proto::font_size_labels::FONT_SIZE_LABELS;
 
 #[test]
@@ -34,4 +34,9 @@ fn the_range_stays_inside_what_the_layout_tolerates() {
     let largest = scale_of(FONT_SIZE_LABELS.len() as u8 - 1) as f64 / ONE as f64;
     assert!(smallest >= 0.85, "the smallest is {smallest:.3}");
     assert!((largest - 2.0).abs() < 1e-9, "the largest is {largest:.3}, not 200%");
+}
+
+#[test]
+fn there_is_one_size_for_each_label() {
+    assert_eq!(usize::from(step_count()), FONT_SIZE_LABELS.len());
 }

@@ -20,7 +20,8 @@
 //! shared table rows and the findings' rows step by their own scaled
 //! heights. Its own binary, so setting the scale races no other test.
 
-use apps_proofs::metrics::{card_metrics, metrics, ROW_H};
+use apps_proofs::metrics::{card_metrics, metrics};
+use nonos_toolkit::design::size::TABLE_ROW_H as ROW_H;
 use apps_proofs::pm::ui::screens::sec_geom::{self, ALERT_GAP, ALERT_H, BAND_GAP};
 use apps_proofs::pm::ui::table_geom::{head_h, row_h, row_y};
 use nonos_toolkit::design::scale::{scale, set_scale};

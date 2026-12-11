@@ -22,7 +22,7 @@
 //! body size, 17, and the rows are tall enough to hold two lines of it.
 
 use nonos_toolkit::design::scale::scale;
-use nonos_toolkit::font::ttf::line_height;
+use nonos_toolkit::font::ttf::{band, line_height};
 
 const SIDEBAR_W: u32 = 212;
 const NAV_TOP: u32 = 14;
@@ -91,14 +91,6 @@ pub struct Metrics {
 /// Air kept above and below the text of a band that has grown to hold it.
 const BAND_AIR: u32 = 8;
 
-/// `base`, or a band holding `lines` lines of `px` text with `air` around
-/// them when that is taller: the usual sizes stay as they are, and text at
-/// any chosen size stays inside its band without spending the window
-/// height on padding.
-fn fitted(base: u32, px: f32, lines: u32, air: u32) -> u32 {
-    base.max(lines * line_height(px).max(0) as u32 + air)
-}
-
 /// The panel sizes at the display scale in force: each logical size above
 /// read once through `scale()`. The page head band is never shorter than the
 /// title and subtitle it holds, at whatever text size is chosen.
@@ -112,7 +104,7 @@ pub fn metrics() -> Metrics {
     Metrics {
         sidebar_w: s.px(SIDEBAR_W),
         nav_top: s.px(NAV_TOP),
-        nav_h: fitted(s.px(NAV_H), body_px, 1, air),
+        nav_h: band(s.px(NAV_H), body_px, 1, air),
         nav_gap: s.px(NAV_GAP),
         nav_pad_x: s.px(NAV_PAD_X),
         pane_pad_x: s.px(PANE_PAD_X),
@@ -123,10 +115,10 @@ pub fn metrics() -> Metrics {
         head_h: s.px(HEAD_H).max(block),
         card_gap: s.px(CARD_GAP),
         card_pad_x: s.px(CARD_PAD_X),
-        card_head_h: fitted(s.px(CARD_HEAD_H), body_px, 1, air),
-        card_head_note_h: fitted(s.px(CARD_HEAD_NOTE_H), body_px, 2, air),
-        row_h: fitted(s.px(ROW_H), body_px, 1, air),
-        row_note_h: fitted(s.px(ROW_NOTE_H), body_px, 2, air),
+        card_head_h: band(s.px(CARD_HEAD_H), body_px, 1, air),
+        card_head_note_h: band(s.px(CARD_HEAD_NOTE_H), body_px, 2, air),
+        row_h: band(s.px(ROW_H), body_px, 1, air),
+        row_note_h: band(s.px(ROW_NOTE_H), body_px, 2, air),
         switch_w: s.px(SWITCH_W),
         switch_h: s.px(SWITCH_H),
         slider_w: s.px(SLIDER_W),
