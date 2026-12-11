@@ -1,7 +1,8 @@
 # Tide: measured against llama.cpp
 
 Tide decode and prefill on each x86-64 CPU class against llama.cpp, the
-model held in memory, at commit 52d4ef64f0. The method and the machine are in
+model held in memory, at commit 52d4ef64f0; the avx2 and avx512 figures
+at 128 tokens are at 307c2f5e76, the mean of six interleaved pairs. The method and the machine are in
 [operations.md](operations.md); every class gives the same bits
 ([design.md](design.md)), so the figures differ by speed alone.
 
@@ -26,8 +27,8 @@ Tide / llama.cpp, tokens per second, and the ratio of Tide:
 
 | Class | llama.cpp build | Decode | Prefill 128 | Prefill 512 | Prefill 2048 |
 |---|---|---|---|---|---|
-| avx2 | AVX2 alone | 21.7 / 19.4 (1.12x) | 106.2 / 106.7 (0.99x) | 135.9 / 109.9 (1.24x) | 111.7 / 88.2 (1.27x) |
-| avx512 | AVX-512 without VNNI | 23.6 / 18.1 (1.30x) | 116.9 / 117.0 (1.00x) | 141.2 / 120.7 (1.17x) | 130.9 / 119.2 (1.10x) |
+| avx2 | AVX2 alone | 21.7 / 19.4 (1.12x) | 113.3 / 91.6 (1.24x) | 135.9 / 109.9 (1.24x) | 111.7 / 88.2 (1.27x) |
+| avx512 | AVX-512 without VNNI | 23.6 / 18.1 (1.30x) | 132.8 / 123.5 (1.08x) | 141.2 / 120.7 (1.17x) | 130.9 / 119.2 (1.10x) |
 | vnni | AVX-512 with VNNI | 25.6 / 18.7 (1.37x) | 199.2 / 142.5 (1.40x) | 194.4 / 141.1 (1.38x) | 166.5 / 129.6 (1.28x) |
 | amx | native, AMX | 28.3 / 18.2 (1.55x) | 231.7 / 185.1 (1.25x) | 282.6 / 236.6 (1.19x) | 191.0 / 177.5 (1.08x) |
 
@@ -41,7 +42,7 @@ Seconds, Tide / llama.cpp:
 
 | Class | 128 tokens | 512 tokens | 2048 tokens |
 |---|---|---|---|
-| avx2 | 1.206 / 1.199 | 3.768 / 4.660 | 18.335 / 23.217 |
-| avx512 | 1.095 / 1.094 | 3.626 / 4.241 | 15.642 / 17.178 |
+| avx2 | 1.130 / 1.397 | 3.768 / 4.660 | 18.335 / 23.217 |
+| avx512 | 0.964 / 1.036 | 3.626 / 4.241 | 15.642 / 17.178 |
 | vnni | 0.643 / 0.898 | 2.634 / 3.629 | 12.300 / 15.800 |
 | amx | 0.553 / 0.691 | 1.812 / 2.164 | 10.721 / 11.541 |
