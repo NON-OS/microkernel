@@ -58,6 +58,8 @@ rm -rf "$SYSROOT"
 cp -R "$MUSL_SYSROOT" "$SYSROOT"
 RESOURCE="$(clang -print-resource-dir)/include"
 FLAGS="--target=$TRIPLE --sysroot=$SYSROOT -nostdinc -isystem $SYSROOT/include -isystem $RESOURCE -fPIC $MARCH -fstack-protector-strong -fstack-clash-protection"
+# Retain a stable path in assertions and diagnostics from the LLVM sources.
+FLAGS+=" -ffile-prefix-map=$SRC=/usr/src/llvm"
 
 # Static archives only: NONOS has no dynamic loader. libc++abi unwinds with
 # The libunwind of LLVM, which finds each image unwind tables through
