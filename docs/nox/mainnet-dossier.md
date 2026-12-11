@@ -184,7 +184,18 @@ MODEXP, so Osaka prices it the same. Its output has sha256
 | 11 | NoxProofAnchor | 587 | 180,520 |
 
 The twelve creations take 31,765,168 gas in all. It runs again with
-the mainnet configuration once the owner gives it.
+the mainnet configuration once the owner gives it. Each runtime is at most the EIP-170 limit of 24,576
+bytes (NoxWorkSettlement is closest, 24,264 bytes, a margin of 312) and
+each creation is under the Osaka per-transaction gas cap of 2^24 =
+16,777,216 (EIP-7825; the largest, NoxWorkSettlement, takes 5,304,869);
+`nox/vyper/tests/test_mainnet_dossier.py` asserts both for every
+contract and prints each margin.
+
+The storage of a deployment is fixed at its first deploy: the challenge
+counters of reviews R2 and S1 add a mapping that moves later slots (in
+the Solidity reference registry, `credit` moves from slot 10 to 11). That
+holds for a fresh deployment only, which is the only kind the set has: no
+contract upgrades.
 
 - The mainnet configuration values.
 - The fork dry run with the mainnet configuration (done with the stand-in

@@ -30,15 +30,36 @@ import sys
 
 import boa
 from boa.util.abi import Address
+from eth.db.backends.memory import MemoryDB
+from eth.db.journal import JournalDB
 from eth_utils import keccak
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import deploy_plan  # noqa: E402
 import escrow_pins  # noqa: E402
+import fork_dry_run  # noqa: E402
 
 WEEK = 7 * 86400
 T0 = 1_800_000_000
 BLOCK_S = 12
+
+
+def _creation(deployer, initcode):
+    """One creation with empty access sets (review G1), the access journal
+    swapped and restored so the checkpoints of the anchor around it stay;
+    a fresh contract has no earlier write to commit. Returns the address
+    and its gas under EIP-7623 (fork_dry_run.creation_gas)."""
+    db = boa.env.evm.vm.state._account_db
+    assert hasattr(db, "_journal_accessed_state"), "py-evm access journal moved"
+    saved = db._journal_accessed_state
+    db._journal_accessed_state = JournalDB(MemoryDB())
+    try:
+        addr, computation = boa.env.deploy(sender=deployer, bytecode=initcode)
+    finally:
+        db._journal_accessed_state = saved
+    if computation.is_error:
+        raise SystemExit(f"creation at {addr} reverted: {computation.error}")
+    return addr, fork_dry_run.creation_gas(initcode, computation.get_gas_used())
 
 
 def deployed(cfg, chain_id, t0):
@@ -51,20 +72,19 @@ def deployed(cfg, chain_id, t0):
         boa.env.set_code(Address(cfg["token"]), boa.env.get_code(token.deploy(0).address))
         p = deploy_plan.plan(dict(cfg, token_final_required=False))
         boa.env.evm.vm.state.set_nonce(bytes.fromhex(p["deployer"][2:]), int(cfg["nonce"]))
-        code = {}
+        code, gas = {}, {}
         for i, tx in enumerate(p["transactions"]):
             patch.timestamp = t0 + BLOCK_S * (i + 1)
-            with boa.env.prank(p["deployer"]):
-                addr, _ = boa.env.deploy_code(bytecode=bytes.fromhex(tx["data"][2:]))
+            addr, gas[tx["contract"]] = _creation(p["deployer"], bytes.fromhex(tx["data"][2:]))
             if str(addr) != tx["address"]:
                 raise SystemExit(f"{tx['contract']} landed at {addr}, planned {tx['address']}")
             code[tx["contract"]] = bytes(boa.env.get_code(addr))
-    return p, code
+    return p, code, gas
 
 
 def dossier(cfg, chain_id=1):
-    p, first = deployed(cfg, chain_id, T0)
-    _, later = deployed(cfg, chain_id, T0 + WEEK)
+    p, first, gas = deployed(cfg, chain_id, T0)
+    _, later, _ = deployed(cfg, chain_id, T0 + WEEK)
     rows = []
     for tx in p["transactions"]:
         name = tx["contract"]
@@ -77,6 +97,7 @@ def dossier(cfg, chain_id=1):
             "initcode_keccak": "0x" + keccak(bytes.fromhex(tx["data"][2:])).hex(),
             "compiled_runtime_keccak": compiled,
             "pin": "0x" + keccak(first[name]).hex() if fixed else "after deploy",
+            "bytes": len(first[name]), "creation_gas": gas[name],
         })
     return {"chain_id": chain_id, "deployer": p["deployer"],
             "genesis_releases": p["genesis_releases"], "transactions": rows}
