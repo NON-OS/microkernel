@@ -26,7 +26,8 @@ use agent_forge::jail::{run, Boxed, Ran};
 
 use crate::scratch::Scratch;
 
-fn in_box(scratch: &Scratch, script: &str, limit: Duration) -> Ran {
+/// Run a shell command inside an isolated proof worktree.
+pub(super) fn in_box(scratch: &Scratch, script: &str, limit: Duration) -> Ran {
     let wt = scratch.path().join("wt");
     let stage = scratch.path().join("stage");
     [wt.join("src"), wt.join("tests/sealed"), stage.clone()].iter().for_each(|d| {
