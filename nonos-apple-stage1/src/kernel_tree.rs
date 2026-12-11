@@ -35,4 +35,7 @@ pub struct Plan {
     pub reserved: (u64, u64),
     /// Core `i` of the list of the machine waits on `spin_table + 8 * i`.
     pub spin_table: u64,
+    /// Apple range bounds no kernel mapping may cross, CTRR C first (zero:
+    /// none); the kernel pages each 2 MiB block one falls inside.
+    pub cuts: [u64; 12],
 }

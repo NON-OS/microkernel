@@ -45,5 +45,10 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     for &(base, size) in &firmware[..count] {
         info.reserved.add(base, size)?;
     }
+    // Bounds no block mapping may cross, big-endian u64s (an Apple loader).
+    if let Some(raw) = fdt.chosen_bytes(b"nonos,mmu-cuts").map_err(describe)? {
+        let cut = |c: &[u8]| c.try_into().map(u64::from_be_bytes).unwrap_or(0);
+        crate::arch::aarch64::mmu::set_cuts(raw.chunks_exact(8).map(cut));
+    }
     Ok(())
 }

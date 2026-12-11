@@ -9,11 +9,11 @@ use crate::adt::Adt;
 use crate::arch::fdt::find::wdt::find as kernel_wdt;
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::*;
-use crate::kernel_tree::{self, Plan};
+use crate::kernel_tree;
 use crate::kernel_tree_wdt::{ctrl, find};
 use crate::machine;
 
-const PLAN: Plan = Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000 };
+use super::kernel_tree_tests::PLAN;
 const IO: u64 = 0x2_1000_0000;
 
 fn wdt(compat: &[&str], len: u64) -> N {

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! RAM identity mapped in 2 MiB blocks, the kernel image's blocks in pages.
+//! RAM identity mapped in 2 MiB blocks, the blocks of the kernel image in pages.
 
 use super::super::boot::info::MemoryType as BootMemoryType;
 use super::geometry::{BLOCK_2M, ENTRIES, GIB};
 use super::l1_span::{l2_for, Half};
-use super::{image_map, PageAttributes};
+use super::{cut_l3, image_map, PageAttributes};
 
 /// Identity map `[base, base + size)`. Each block goes in the level 2 table
 /// of the gigabyte it is in, so a region may span any number of them.
@@ -48,7 +48,12 @@ pub(super) unsafe fn map_range(base: u64, size: u64, kind: BootMemoryType) -> Re
             && image_map::map_image_block(l2, l1_idx, l2_idx, phys, &data_attrs);
         if !paged {
             let attrs = if image_map::overlaps_image(phys) { &code_attrs } else { &data_attrs };
-            l2.set_block(l2_idx, phys, attrs);
+            // A bound the CPU will not see a block cross: pages (cut_l3.rs).
+            let cut = cut_l3::cut_inside(phys)
+                && cut_l3::map_cut_block(l2, l2_idx, phys, Half::Identity, attrs);
+            if !cut {
+                l2.set_block(l2_idx, phys, attrs);
+            }
         }
         phys = phys.saturating_add(BLOCK_2M);
     }

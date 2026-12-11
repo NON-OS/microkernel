@@ -27,3 +27,6 @@ Each test is its own binary, since the tables are statics built once:
 
 Run with `RUST_TEST_THREADS=1 cargo test --release --config
 profile.release.overflow-checks=true` from this directory.
+- `apple_cuts`: RAM at 1 TiB with the M5 CTXR and CTRR bounds named
+  (`nonos,mmu-cuts`). Each 2 MiB block a bound falls inside is pages in
+  both halves, mapped as RAM; the blocks beside them stay blocks.

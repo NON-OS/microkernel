@@ -9,10 +9,10 @@ use crate::adt_dart::{find, Dart, DartError, PHANDLE_BASE};
 use crate::arch::fdt::find::dart as kernel_dart;
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::*;
-use crate::kernel_tree::{self, Plan};
+use crate::kernel_tree;
 use crate::machine;
 
-const PLAN: Plan = Plan { reserved: (0x100_0000_0000, 0x40_0000), spin_table: 0x100_0010_0000 };
+use super::kernel_tree_tests::PLAN;
 
 pub(crate) fn mapper(name: &str, phandle: u32, stream: u32) -> N {
     let props = vec![

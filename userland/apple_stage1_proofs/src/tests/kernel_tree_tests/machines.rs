@@ -67,3 +67,22 @@ fn a_machine_without_a_uart_names_no_console() {
     let fdt = Fdt::from_bytes(&tree).unwrap();
     assert!(fdt.stdout().unwrap().is_none());
 }
+
+#[test]
+fn the_apple_range_bounds_reach_the_kernel() {
+    let m = machine_of(&m5());
+    let mut cuts = [0u64; 12];
+    cuts[..4].copy_from_slice(&[0x1_000f_2ec_000, 0x1_000f_2f7_000, 0x1_0005_93c_000, 0]);
+    let plan = Plan { cuts, ..PLAN };
+    let (mut out, mut strings) = (vec![0u8; 16384], vec![0u8; 1024]);
+    let len = kernel_tree::write(&m, &plan, &mut out, &mut strings).unwrap();
+    let fdt = Fdt::from_bytes(&out[..len]).expect("the kernel accepts the tree");
+    let raw = fdt.chosen_bytes(b"nonos,mmu-cuts").unwrap().expect("the bounds are named");
+    let named: Vec<u64> =
+        raw.chunks_exact(8).map(|c| u64::from_be_bytes(c.try_into().unwrap())).collect();
+    assert_eq!(named, [0x1_000f_2ec_000, 0x1_000f_2f7_000, 0x1_0005_93c_000]);
+    // CTRR C, its last page included, kept from the kernel and never mapped.
+    let mut reserved = [(0u64, 0u64); 4];
+    let n = fdt.reserved_memory(&mut reserved).unwrap();
+    assert_eq!(&reserved[..n], &[PLAN.reserved, (0x1_000f_2ec_000, 0xc000)]);
+}
