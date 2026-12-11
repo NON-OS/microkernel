@@ -131,7 +131,7 @@ fn no_fresh_backup_too_little_room_or_a_second_run_changes_nothing() {
 fn a_store_alone_on_record_stops_a_second_shrink() {
     let mut mac = Recorded::m5();
     let r = Record { store: Some(store(&mac).uuid), ..Default::default() };
-    mac.files.insert(REC.into(), render(&r).into_bytes());
+    mac.put_record(REC, render(&r));
     let before = mac.parts.clone();
     let r = partition(&mut mac, 0, REC, NOW);
     assert_eq!(r, Err(Stop::Refused(Refusal::ShrunkAlready(store(&mac).uuid))));
@@ -184,16 +184,16 @@ fn an_unrecorded_step_names_exactly_what_to_undo() {
         mac.logged.iter().filter_map(|l| l.strip_prefix("  diskutil ")).map(str::to_owned).collect()
     };
     let unrecorded = Err(Stop::Command("writing the install record"));
-    // The size is on record; the line of the store is not.
+    // The size is on record, in both copies; the line of the store is not.
     let mut mac = Recorded::m5();
-    mac.writes_ok = Some(1);
+    mac.writes_ok = Some(2);
     assert_eq!(partition(&mut mac, 0, REC, NOW), unrecorded);
     assert_eq!(steps(&mac), ["apfs resizeContainer disk0s2 0"]);
     assert!(!mac.logged.iter().any(|l| l.contains("uninstall` to restore")), "{:?}", mac.logged);
     assert!(!mac.ran.iter().any(|c| c.contains("addPartition")));
     // The store is on record, the boot area added but not.
     let mut mac = Recorded::m5();
-    mac.writes_ok = Some(2);
+    mac.writes_ok = Some(4);
     assert_eq!(partition(&mut mac, 0, REC, NOW), unrecorded);
     assert_eq!(steps(&mac), ["eraseVolume free free disk0s3", "apfs resizeContainer disk0s2 0"]);
     // Nothing written before the shrink: nothing shrunk, nothing to undo.
@@ -230,7 +230,7 @@ fn a_recorded_partition_that_is_not_nonos_type_is_never_erased() {
     let recovery =
         mac.parts.iter().find(|p| p.content == "Apple_APFS_Recovery").unwrap().uuid.clone();
     let r = Record { store: Some(store(&mac).uuid), boot: Some(recovery), ..Default::default() };
-    mac.files.insert(REC.into(), render(&r).into_bytes());
+    mac.put_record(REC, render(&r));
     let before = mac.parts.clone();
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NotOurs("disk0s3".into()))));
     assert_eq!(mac.parts, before);

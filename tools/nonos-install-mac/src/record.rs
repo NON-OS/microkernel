@@ -2,8 +2,9 @@
 //! What the installer made, written when it made it, so uninstall removes
 //! exactly that and never selects by name: the APFS volume `prepare` added,
 //! and the install of the volume group macOS onto it created, recorded by
-//! `stage`. Kept in the Library of the invoking user (and beside boot.bin on the
-//! NONOS data volume), one `key UUID` line each, and `store-size` in bytes.
+//! `stage`. Kept in the Library of the invoking user, in the copy of the root beside it
+//! (records.rs), and beside boot.bin on the NONOS data volume, one `key
+//! UUID` line each, and `store-size` in bytes.
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Record {

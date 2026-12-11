@@ -43,6 +43,9 @@ pub enum Refusal {
     /// The record names NONOS partitions, and this build has no code to
     /// erase them: the partition build uninstall removes them.
     PartitionsNeedTheirBuild,
+    /// The person copy of the install record and root are not the same
+    /// record (records.rs): nothing is done on either.
+    RecordsDiffer,
 }
 
 fn is_nonos(name: &str) -> bool {

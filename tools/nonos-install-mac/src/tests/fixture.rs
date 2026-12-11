@@ -300,6 +300,13 @@ impl Recorded {
         Some(Vec::new())
     }
 
+    /// An install record put in place as the installer keeps it: the
+    /// person copy at `at` and those of root, the same.
+    pub fn put_record(&mut self, at: &str, text: String) {
+        self.files.insert(crate::records::ROOT_RECORD.into(), text.clone().into_bytes());
+        self.files.insert(at.into(), text.into_bytes());
+    }
+
     /// As diskutil does on adding or erasing a partition: the disk slices
     /// numbered again in on-disk order, which `parts` holds.
     pub fn renumber(&mut self, disk: &str) {
@@ -441,6 +448,10 @@ impl Mac for Recorded {
             return false;
         }
         self.write(path, bytes, exec)
+    }
+
+    fn write_private(&mut self, path: &str, bytes: &[u8]) -> bool {
+        self.write(path, bytes, false)
     }
 
     fn make_dir(&mut self, path: &str) -> bool {

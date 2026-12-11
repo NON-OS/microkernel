@@ -26,6 +26,9 @@ pub trait Mac {
     fn make_dir(&mut self, path: &str) -> bool;
     /// As `write`, only onto the volume `device` (files.rs `write_on`).
     fn write_on(&mut self, device: &str, path: &str, bytes: &[u8], exec: bool) -> bool;
+    /// Write `bytes` to `path` for the user of this process alone: the file 0600
+    /// in a folder made, where missing, 0700 (files.rs `write_private`).
+    fn write_private(&mut self, path: &str, bytes: &[u8]) -> bool;
 }
 
 /// The real Mac, logging to `log` and to the terminal.
@@ -97,6 +100,13 @@ impl Mac for System {
         let said =
             if ok { "ok" } else { "failed (not on that volume, a link on the path, or the write)" };
         self.log(&format!("write {path} on {device} ({} bytes): {said}", bytes.len()));
+        ok
+    }
+
+    fn write_private(&mut self, path: &str, bytes: &[u8]) -> bool {
+        let ok = crate::files::write_private(std::path::Path::new(path), bytes);
+        let said = if ok { "ok" } else { "failed (a link on the path, or the write)" };
+        self.log(&format!("write {path}, root's alone ({} bytes): {said}", bytes.len()));
         ok
     }
 

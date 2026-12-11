@@ -76,7 +76,7 @@ fn uninstall_of_the_nonos_group_leaves_the_decoy_and_the_user_volume() {
         group: Some(NONOS_GROUP.into()),
         ..Default::default()
     };
-    mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
+    mac.put_record(REC, crate::record::render(&r));
     assert_eq!(uninstall(&mut mac, REC), Ok(()));
     let deletes: Vec<_> = mac.ran.iter().filter(|c| c.contains("delete")).cloned().collect();
     assert_eq!(deletes, [format!("diskutil apfs deleteVolumeGroup {NONOS_GROUP}")]);
@@ -88,11 +88,11 @@ fn a_record_naming_the_decoy_or_macos_group_removes_nothing() {
     let mut mac = Recorded::m5();
     let decoy =
         crate::record::Record { volume: Some(uuid_of(DECOY)), group: None, ..Default::default() };
-    mac.files.insert(REC.into(), crate::record::render(&decoy).into_bytes());
+    mac.put_record(REC, crate::record::render(&decoy));
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NotOurs(DECOY.into()))));
     let macos =
         crate::record::Record { volume: None, group: Some(M5_GROUP.into()), ..Default::default() };
-    mac.files.insert(REC.into(), crate::record::render(&macos).into_bytes());
+    mac.put_record(REC, crate::record::render(&macos));
     assert_eq!(
         uninstall(&mut mac, REC),
         Err(Stop::Refused(Refusal::DefaultGroup(M5_GROUP.into())))
@@ -119,7 +119,7 @@ fn prepare_names_no_volume_of_the_other_containers() {
 
 fn recorded_volume(mac: &mut Recorded, dev: &str) {
     let r = crate::record::Record { volume: Some(uuid_of(dev)), ..Default::default() };
-    mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
+    mac.put_record(REC, crate::record::render(&r));
 }
 
 #[test]
@@ -159,7 +159,8 @@ fn stage_on_the_m5_writes_only_to_nonos_data_with_the_decoy_present() {
     let r = crate::flow_stage::stage(&mut mac, &o, &sha, &k.sign(&o), &k.keys(), "t", REC);
     assert_eq!(r, Ok(NONOS_GROUP.to_owned()));
     for (path, _, _) in &mac.written {
-        assert!(path == REC || path.starts_with("/Volumes/NONOS - Data/"), "{path}");
+        let record = path == REC || path == crate::records::ROOT_RECORD;
+        assert!(record || path.starts_with("/Volumes/NONOS - Data/"), "{path}");
     }
     for c in &mac.ran {
         assert!(!c.contains(DECOY) && !c.contains(USER) || c.starts_with("diskutil info"), "{c}");
@@ -201,7 +202,7 @@ fn a_volume_mounted_over_the_staging_folder_is_never_written() {
     let r = crate::flow_stage::stage(&mut mac, &o, &sha, &k.sign(&o), &k.keys(), "t", REC);
     assert_eq!(r, Err(Stop::Command("writing to the NONOS data volume")));
     assert!(
-        mac.written.iter().all(|w| w.0 == REC),
+        mac.written.iter().all(|w| w.0 == REC || w.0 == crate::records::ROOT_RECORD),
         "nothing on the decoy: {:?}",
         mac.written.iter().map(|w| &w.0).collect::<Vec<_>>()
     );

@@ -14,7 +14,7 @@ use crate::disks::{partitions, plan, Partition, BOOT_SIZE, BOOT_TYPE, DATA_TYPE}
 use crate::flow::{default_view, list, plist, running, Stop};
 use crate::guard::{Refusal, MIN_FREE};
 use crate::mac::Mac;
-use crate::record::{parse, render, Record};
+use crate::record::Record;
 
 pub fn disks<M: Mac>(mac: &mut M) -> Result<Vec<Partition>, Stop> {
     let raw = plist(mac, &["list", "-plist"], "diskutil list")?;
@@ -31,7 +31,7 @@ fn save<M: Mac>(
     next: Record,
     undo: &[String],
 ) -> Result<(), Stop> {
-    if mac.write(record_at, render(&next).as_bytes(), false) {
+    if crate::records::save(mac, record_at, &next) {
         *record = next;
         return Ok(());
     }
@@ -72,7 +72,7 @@ pub fn partition<M: Mac>(
     record_at: &str,
     local_now: u64,
 ) -> Result<(), Stop> {
-    let mut record = mac.read(record_at).and_then(|r| parse(&r)).unwrap_or_default();
+    let mut record = crate::records::load(mac, record_at)?.unwrap_or_default();
     if let Some(store) = record.store.clone() {
         // Recorded before any partition is added: a run that stopped after
         // the shrink leaves only this, and another would shrink macOS again.
@@ -111,7 +111,7 @@ pub fn partition<M: Mac>(
     let view = default_view(mac, &cs)?;
     // The size to come back to, on record before anything changes.
     let next = Record { store_size: Some(store.size), ..record.clone() };
-    if !mac.write(record_at, render(&next).as_bytes(), false) {
+    if !crate::records::save(mac, record_at, &next) {
         return Err(Stop::Command("writing the install record"));
     }
     record = next;

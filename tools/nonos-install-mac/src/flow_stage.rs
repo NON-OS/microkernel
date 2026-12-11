@@ -5,7 +5,7 @@ use crate::apfs::{info, Info};
 use crate::flow::{group_of, groups, list, plist, running, Stop, DIR};
 use crate::guard::{nonos_group, plan_remove, Refusal, Removal};
 use crate::mac::Mac;
-use crate::record::{parse, render};
+use crate::record::render;
 use crate::recovery::{script, Target};
 use crate::verify::{check, sha256_hex, Keys};
 
@@ -41,7 +41,7 @@ pub fn stage<M: Mac>(
     // The volume prepare added became one of the two when macOS was
     // installed onto it; anything else named NONOS is not this install.
     let mut record =
-        mac.read(record_at).and_then(|r| parse(&r)).ok_or(Stop::Refused(Refusal::NoRecord))?;
+        crate::records::load(mac, record_at)?.ok_or(Stop::Refused(Refusal::NoRecord))?;
     let added = record.volume.clone().ok_or(Stop::Refused(Refusal::NoRecord))?;
     if ![&system.uuid, &data.uuid].iter().any(|u| u.eq_ignore_ascii_case(&added)) {
         return Err(Stop::Refused(Refusal::NotOurs(data.device.clone())));
@@ -57,7 +57,7 @@ pub fn stage<M: Mac>(
     }
     mac.log(&format!("NONOS volume group {group}; system {system}, data {data}"));
     record.group = Some(group.clone());
-    if !mac.write(record_at, render(&record).as_bytes(), false) {
+    if !crate::records::save(mac, record_at, &record) {
         return Err(Stop::Command("writing the install record"));
     }
     let mut d = info_of(mac, &data)?;
@@ -105,7 +105,7 @@ pub fn stage<M: Mac>(
 /// was never installed onto it (guard.rs `plan_remove`).
 pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
     let mut record =
-        mac.read(record_at).and_then(|r| parse(&r)).ok_or(Stop::Refused(Refusal::NoRecord))?;
+        crate::records::load(mac, record_at)?.ok_or(Stop::Refused(Refusal::NoRecord))?;
     let volumes = record.volume.is_some() || record.group.is_some();
     if !volumes && record.store.is_none() {
         return Err(Stop::Refused(Refusal::NoRecord));
@@ -137,14 +137,14 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
             crate::boot_policy::after_removal(mac, g);
         }
         (record.volume, record.group) = (None, None);
-        if !mac.write(record_at, render(&record).as_bytes(), false) {
+        if !crate::records::save(mac, record_at, &record) {
             return Err(Stop::Command("writing the install record"));
         }
     }
     #[cfg(feature = "partition")]
     crate::flow_unpartition::remove_partitions(mac, &mut record)?;
     list(mac, "after")?;
-    if !mac.write(record_at, render(&record).as_bytes(), false) {
+    if !crate::records::save(mac, record_at, &record) {
         return Err(Stop::Command("clearing the install record"));
     }
     Ok(())

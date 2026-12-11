@@ -114,14 +114,23 @@ pub fn make_dir(dir: &Path, owner: Owner) -> bool {
 /// Replace `path` with `bytes`, mode 0755 when `exec` else 0644, the file
 /// `owner` when given.
 pub fn write(path: &Path, bytes: &[u8], exec: bool, owner: Owner) -> bool {
-    write_in(path, bytes, exec, None, owner)
+    write_in(path, bytes, if exec { 0o755 } else { 0o644 }, None, owner)
+}
+
+/// Replace `path` with `bytes` readable and writable by this process user
+/// alone (0600), its folder made, where missing, theirs alone (0700). Run
+/// as root, as the installer is: root copy of the install record.
+pub fn write_private(path: &Path, bytes: &[u8]) -> bool {
+    // SAFETY: geteuid and getegid only read the ids of this process.
+    let me = Some(unsafe { (libc::geteuid(), libc::getegid()) });
+    path.parent().is_some_and(|dir| make_dir(dir, me)) && write_in(path, bytes, 0o600, None, None)
 }
 
 /// As `write`, only if the folder, as held open, is on the volume
 /// `/dev/<device>` (fstatfs f_mntfromname): a mount put in its place
 /// between choosing the volume and writing is refused.
 pub fn write_on(device: &str, path: &Path, bytes: &[u8], exec: bool) -> bool {
-    write_in(path, bytes, exec, Some(device), None)
+    write_in(path, bytes, if exec { 0o755 } else { 0o644 }, Some(device), None)
 }
 
 #[cfg(target_os = "macos")]
@@ -144,7 +153,7 @@ fn mounted_from(_dir: &OwnedFd) -> Option<String> {
     None
 }
 
-fn write_in(path: &Path, bytes: &[u8], exec: bool, device: Option<&str>, owner: Owner) -> bool {
+fn write_in(path: &Path, bytes: &[u8], mode: u32, device: Option<&str>, owner: Owner) -> bool {
     let Some((dir, file)) = split(path) else { return false };
     if let Some(device) = device {
         if mounted_from(&dir).as_deref() != Some(format!("/dev/{device}").as_str()) {
@@ -159,7 +168,6 @@ fn write_in(path: &Path, bytes: &[u8], exec: bool, device: Option<&str>, owner: 
     else {
         return false;
     };
-    let mode = if exec { 0o755 } else { 0o644 };
     let flags = libc::O_WRONLY | libc::O_CREAT | libc::O_EXCL;
     // sync_all is fcntl(F_FULLFSYNC) on macOS (Rust std), through to the
     // SSD rather than its cache.

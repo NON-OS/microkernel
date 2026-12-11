@@ -26,7 +26,7 @@ pub fn record(mac: &mut Recorded, volume: Option<&str>, group: Option<&str>) {
         group: group.map(str::to_owned),
         ..Default::default()
     };
-    mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
+    mac.put_record(REC, crate::record::render(&r));
 }
 
 pub fn never_names_default(mac: &Recorded) {
@@ -112,10 +112,10 @@ fn stage_writes_the_verified_object_script_and_record_for_nonos_group() {
     let boot = format!("{dir}/boot.bin");
     let script = format!("{dir}/recovery.sh");
     let copy = format!("{dir}/install-record.txt");
-    assert_eq!(paths, [REC, &boot, &script, &copy]);
-    assert_eq!(mac.written[1].1, object());
-    assert!(mac.written[2].2, "the script is executable");
-    assert!(String::from_utf8_lossy(&mac.written[2].1).contains(NONOS_GROUP));
+    assert_eq!(paths, [crate::records::ROOT_RECORD, REC, &boot, &script, &copy]);
+    assert_eq!(mac.written[2].1, object());
+    assert!(mac.written[3].2, "the script is executable");
+    assert!(String::from_utf8_lossy(&mac.written[3].1).contains(NONOS_GROUP));
     let r = parse(&mac.files[REC]).unwrap();
     assert_eq!(r.group.as_deref(), Some(NONOS_GROUP));
     let script_sha = sha256_hex(&mac.written[2].1);

@@ -100,7 +100,7 @@ fn a_build_without_partition_code_leaves_a_partition_record_whole() {
         store: Some(store.into()),
         ..Default::default()
     };
-    mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
+    mac.put_record(REC, crate::record::render(&r));
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::PartitionsNeedTheirBuild)));
     assert!(mac.ran.is_empty(), "{:?}", mac.ran);
     assert_eq!(crate::record::parse(&mac.files[REC]).unwrap(), r);

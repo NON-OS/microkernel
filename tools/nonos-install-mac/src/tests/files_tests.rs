@@ -4,7 +4,7 @@
 //! folders; a write replaces the file whole through a new one renamed over
 //! it; a relative path or one with .. is refused.
 
-use crate::files::{append, make_dir, read, write};
+use crate::files::{append, make_dir, read, write, write_private};
 use std::os::unix::fs::{symlink, PermissionsExt};
 use std::path::PathBuf;
 
@@ -85,6 +85,23 @@ fn what_is_made_for_a_person_is_theirs_and_closed_to_others() {
     }
     assert!(make_dir(&d.join("Shared/x"), None));
     assert_eq!(std::fs::metadata(d.join("Shared")).unwrap().mode() & 0o777, 0o755);
+    std::fs::remove_dir_all(&d).unwrap();
+}
+
+/// root copy of the record: the file 0600, in a folder made 0700, both
+/// this process user alone.
+#[test]
+fn a_private_write_is_for_this_user_alone() {
+    use std::os::unix::fs::MetadataExt;
+    let d = scratch("private");
+    let f = d.join("db/nonos-install/install-record.txt");
+    assert!(write_private(&f, b"volume x\n"));
+    // SAFETY: geteuid only reads this process id.
+    let me = unsafe { libc::geteuid() };
+    let file = std::fs::metadata(&f).unwrap();
+    let dir = std::fs::metadata(f.parent().unwrap()).unwrap();
+    assert_eq!((file.mode() & 0o777, file.uid()), (0o600, me));
+    assert_eq!((dir.mode() & 0o777, dir.uid()), (0o700, me));
     std::fs::remove_dir_all(&d).unwrap();
 }
 
