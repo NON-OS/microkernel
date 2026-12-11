@@ -20,6 +20,7 @@
 //! trailer, so everything else is the bytes of a real manifest.
 
 use crate::capsule_manifest::decode::decode;
+use crate::capsule_manifest::decode::parse::decode_with_signed_region;
 use crate::capsule_manifest::error::ManifestDecodeError;
 use std::fs;
 
@@ -40,13 +41,16 @@ fn a_committed_manifest() -> Vec<u8> {
 fn v4_with(section: &[u8]) -> Vec<u8> {
     let v3 = a_committed_manifest();
     let m = decode(&v3).expect("v3 decodes");
-    let trailer = 1 + m.publisher_signatures.iter().map(|s| 1 + 16 + 2 + s.sig_len as usize).sum::<usize>();
-    let at = v3.len() - trailer;
+    let at = v3.len() - signature_trailer_len(&m);
     let mut out = vec![0, 4];
     out.extend_from_slice(&v3[2..at]);
     out.extend_from_slice(section);
     out.extend_from_slice(&v3[at..]);
     out
+}
+
+fn signature_trailer_len(manifest: &crate::capsule_manifest::schema::CapsuleManifest) -> usize {
+    1 + manifest.publisher_signatures.iter().map(|s| 1 + 16 + 2 + s.sig_len as usize).sum::<usize>()
 }
 
 fn section(names: &[&[u8]]) -> Vec<u8> {
@@ -86,4 +90,29 @@ fn a_bad_peer_section_is_refused() {
     let mut v5 = v4_with(&section(&[]));
     v5[1] = 5;
     assert_eq!(decode(&v5).err(), Some(ManifestDecodeError::SchemaVersion));
+}
+
+#[test]
+fn the_signature_boundary_includes_every_declared_field() {
+    let v3 = a_committed_manifest();
+    let body_len = v3.len() - signature_trailer_len(&decode(&v3).expect("v3"));
+    let peers = section(&[b"net.nym", b"vfs_pool"]);
+    let v4 = v4_with(&peers);
+    for (wire, expected_len) in [(&v3, body_len), (&v4, body_len + peers.len())] {
+        let (manifest, signed) = decode_with_signed_region(wire).expect("complete manifest");
+        assert_eq!(signed, &wire[..expected_len]);
+        assert_eq!(wire[expected_len] as usize, manifest.publisher_signatures.len());
+        assert_eq!(&wire[expected_len..], &v3[body_len..]);
+    }
+    assert_eq!(&v4[body_len..body_len + peers.len()], &peers);
+}
+
+#[test]
+fn an_incomplete_or_extended_manifest_has_no_signed_region() {
+    let mut bytes = v4_with(&section(&[b"net.nym"]));
+    for len in 0..bytes.len() {
+        assert!(decode_with_signed_region(&bytes[..len]).is_err(), "prefix length {len}");
+    }
+    bytes.push(0);
+    assert_eq!(decode_with_signed_region(&bytes).err(), Some(ManifestDecodeError::TrailingBytes));
 }
