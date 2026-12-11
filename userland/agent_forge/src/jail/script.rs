@@ -43,7 +43,7 @@ for d in bin sbin lib lib32 lib64 usr etc opt nix; do
   fi
 done
 mkdir -p "$root/dev" "$root/proc" "$root/tmp/wt" "$root/tmp/added"
-mount -n -t tmpfs -o nosuid,noexec,mode=755 tmpfs "$root/dev"
+mount -n -t tmpfs -o nosuid,nodev,noexec,mode=755 tmpfs "$root/dev"
 for d in null zero full random urandom; do
   touch "$root/dev/$d"
   mount -n --bind "/dev/$d" "$root/dev/$d"
@@ -56,7 +56,7 @@ ln -s /proc/self/fd "$root/dev/fd"
 ln -s /proc/self/fd/0 "$root/dev/stdin"
 ln -s /proc/self/fd/1 "$root/dev/stdout"
 ln -s /proc/self/fd/2 "$root/dev/stderr"
-mount -n -o remount,ro,nosuid,noexec "$root/dev"
+mount -n -o remount,bind,ro,nosuid,nodev,noexec "$root/dev"
 mount -n -t proc proc "$root/proc"
 while [ "$1" != "--" ]; do
   mkdir -p "$root$1"
