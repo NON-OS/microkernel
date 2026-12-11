@@ -16,7 +16,7 @@
 
 //! Which program a Command names, and the form MkProcSpawn is asked in.
 
-use super::errno;
+use super::calls::errno;
 use super::search::search;
 use crate::ffi::OsStr;
 use crate::io;

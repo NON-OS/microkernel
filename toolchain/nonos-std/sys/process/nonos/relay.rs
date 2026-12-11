@@ -73,7 +73,7 @@ pub fn join(relays: &mut Vec<Relay>) -> io::Result<()> {
 }
 
 fn pump(mut from: Source, mut to: Sink) -> io::Result<()> {
-    let mut chunk = [0u8; super::OUT_CHUNK];
+    let mut chunk = [0u8; super::limits::OUT_CHUNK];
     // Once the stdin of a child is gone, what it would have read is dropped, so
     // the child feeding it is not left blocked on a pipe nobody reads, as a
     // Unix writer is not once its reader has closed.
