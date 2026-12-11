@@ -188,6 +188,13 @@ user name and password; `kmutil configure-boot` asks for a password again.
 It ends with "done". Photograph the terminal. Its log is kept beside
 `boot.bin` as `recovery.log` however it ends.
 
+On an M4-class or later Mac, where iBoot refuses a raw boot object with
+"the version of macOS on the selected disk needs to be reinstalled",
+`stage` also writes `stage1.macho`, the verified `boot.bin` wrapped as the
+Mach-O those SoCs enter (`tools/nonos-install-mac/src/macho.rs`), and the
+script registers it with `kmutil configure-boot --compress`, which takes
+minutes. On the M5 the stage ran this way on 10 Dec 2026.
+
 ## 7. The run
 
 Restart: `NONOS` is the startup disk, so the stage is entered directly. What

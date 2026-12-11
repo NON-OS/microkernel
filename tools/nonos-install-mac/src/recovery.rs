@@ -7,14 +7,12 @@
 //! - bputil(1), macOS 11 and later: `-n` (--permissive-security, "Boot environment
 //!   requirements: 1TR", "Pairing requirements: Paired only"), `-c` (--disable-kernel-ctrr,
 //!   1TR), `-v` (the volume group UUID), `-d` (display the LocalPolicy).
-//! - kmutil(8) `configure-boot`, a recovery command: `-c` the boot object,
-//!   `--raw` with `--entry-point` and `--lowest-virtual-address`, `-v` the volume.
-//! - The second step of the Asahi Linux installer, which runs `bputil -nc -v`
-//!   and the same `kmutil configure-boot` on the same raw object layout,
-//!   and first checks `bputil -d` for a Paired, one true recoveryOS
-//!   (AsahiLinux/asahi-installer, src/step2/step2.sh, commit 0259acb9).
-//!
-//! The stage is entered 0x800 in at lowest address 0 (nonos-apple-stage1).
+//! - kmutil(8) `configure-boot`: `-c` the object, `-v` the volume, and either
+//!   `--raw` with `--entry-point` and `--lowest-virtual-address`, or for the
+//!   Mach-O of M4-class SoCs `--compress` (aurora-silicon/aurora-installer #104).
+//! - The second step of the Asahi Linux installer (asahi-installer src/step2/step2.sh,
+//!   0259acb9): `bputil -nc -v` and the same raw `kmutil configure-boot`, after
+//!   checking `bputil -d` for a Paired, one true recoveryOS.
 
 /// What the script names; every field is checked when written (`script`).
 pub struct Target<'a> {
@@ -26,15 +24,16 @@ pub struct Target<'a> {
     /// unlocks, mounts or registers anything.
     pub system: &'a str,
     pub data: &'a str,
-    /// The SHA-256 of the first stage, checked again before kmutil reads it.
+    /// The SHA-256 of the object kmutil reads, checked again before it does.
     pub sha256: &'a str,
     /// The directory on the data volume holding boot.bin.
     pub dir: &'a str,
+    /// The object is stage1.macho, the Mach-O M4-class SoCs enter (macho.rs).
+    pub macho: bool,
 }
 
-/// The raw object entry and lowest address (kmutil configure-boot).
-pub const ENTRY_POINT: u32 = 2048;
-pub const LOWEST_ADDRESS: u32 = 0;
+/// How kmutil takes the raw object, entered 0x800 in at lowest address 0.
+pub const RAW: &str = "--raw --entry-point 2048 --lowest-virtual-address 0";
 
 use crate::record::is_uuid;
 
@@ -112,7 +111,7 @@ SYSTEM="$(field "$SYSTEM_UUID" 'Mount Point')"
 mounted() {{ [ "$(field "$1" 'Mounted')" = "Yes" ] && [ -n "$2" ] && [ -d "$2" ]; }}
 mounted "$DATA_UUID" "$DATA" || {{ say "the NONOS data volume is not mounted ('$DATA')"; exit 1; }}
 mounted "$SYSTEM_UUID" "$SYSTEM" || {{ say "the NONOS system volume is not mounted ('$SYSTEM'): nothing changed"; exit 1; }}
-OBJECT="$DATA/{dir}/boot.bin"
+OBJECT="$DATA/{dir}/{object}"
 # The 26.x recoveryOS on the M5 has neither shasum (perl) nor openssl, only sha256sum.
 digest() {{
     if command -v shasum >/dev/null 2>&1; then
@@ -126,8 +125,8 @@ digest() {{
     fi
 }}
 GOT="$(digest "$OBJECT")" || {{ say "no SHA-256 tool here (shasum, sha256sum or openssl): nothing changed"; exit 1; }}
-[ "$GOT" = "$SHA256" ] || {{ say "boot.bin is not the one the installer verified ($GOT)"; exit 1; }}
-say "boot.bin $SHA256 as verified"
+[ "$GOT" = "$SHA256" ] || {{ say "{object} is not the one the installer verified ($GOT)"; exit 1; }}
+say "{object} $SHA256 as verified"
 
 say "lowering NONOS's boot policy: bputil -nc -v $VGID (macOS credentials)"
 bputil -nc -v "$VGID"
@@ -135,7 +134,7 @@ LOWERED=1
 ours "$SYSTEM_UUID" "NONOS"
 [ "$(field "$SYSTEM_UUID" 'Mount Point')" = "$SYSTEM" ] && [ -d "$SYSTEM" ] || {{ say "the NONOS system volume moved from $SYSTEM: stopping before kmutil"; exit 1; }}
 say "registering the first stage: kmutil configure-boot -v $SYSTEM"
-kmutil configure-boot -c "$OBJECT" --raw --entry-point {entry} --lowest-virtual-address {low} -v "$SYSTEM"
+kmutil configure-boot -c "$OBJECT" {how} -v "$SYSTEM"
 say "done: restart, hold the power button, choose NONOS"
 "#,
         group = t.group,
@@ -143,7 +142,7 @@ say "done: restart, hold the power button, choose NONOS"
         data = t.data,
         sha = t.sha256,
         dir = t.dir,
-        entry = ENTRY_POINT,
-        low = LOWEST_ADDRESS,
+        object = if t.macho { "stage1.macho" } else { "boot.bin" },
+        how = if t.macho { "--compress" } else { RAW },
     ))
 }

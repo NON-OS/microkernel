@@ -14,7 +14,7 @@ use std::process::Command;
 const SHA: &str = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
 
 fn target<'a>(group: &'a str, system: &'a str, data: &'a str) -> Target<'a> {
-    Target { group, system, data, sha256: SHA, dir: "nonos-install" }
+    Target { group, system, data, sha256: SHA, dir: "nonos-install", macho: false }
 }
 
 #[test]
