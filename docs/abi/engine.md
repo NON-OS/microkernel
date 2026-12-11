@@ -43,10 +43,12 @@ tests as the full one; the receipt names whichever produced the tokens.
 ## Sessions, prefixes and requests
 
 A session is the context of one agent: its tokens and its KV cache, stored at
-`kv_bits` per value. Sessions are cheap and many may exist; a few dozen are
-active per wave, and an idle one is hibernated to the SSD as a kernel object
-and resumed exactly, by the engine under memory pressure or by the agent
-with `hibernate` and `resume`.
+`kv_bits` per value. At 4 bits the values are 4-bit and the keys 8-bit,
+since 4-bit keys change too many of the tokens of a model. Sessions are cheap
+and many may exist; a few dozen are active per wave, and an idle one is
+hibernated to the SSD as a kernel object and resumed exactly, by the
+engine under memory pressure or by the agent with `hibernate` and
+`resume`.
 
 `put_prefix` processes a token prefix once and keeps its cache; sessions
 opened on that prefix start from it without recomputing or copying it. Its

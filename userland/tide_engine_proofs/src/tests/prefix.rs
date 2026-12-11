@@ -77,9 +77,8 @@ fn a_prefix_is_the_prompt_it_stands_for() {
         }
         // Each cache holds every position but the last token made: the
         // the 9 once of prefix, each shared session its own 7, the whole one 16.
-        let per_position = 2
-            * m.cfg.n_layer
-            * KvFormat::new(bits, m.cfg.kv_dim(), m.cfg.head_dim).unwrap().row_bytes();
+        let f = KvFormat::new(bits, m.cfg.kv_dim(), m.cfg.head_dim).unwrap();
+        let per_position = m.cfg.n_layer * (f.keys().row_bytes() + f.row_bytes());
         assert_eq!(
             e.status(0).kv_bytes as usize,
             (9 + 7 + 7 + 16) * per_position,

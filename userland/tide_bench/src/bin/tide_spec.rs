@@ -22,9 +22,9 @@
 
 use std::path::Path;
 use std::time::Instant;
-use tide_abi::{token_digest, KvBits, Mode, Priority};
-use tide_bench::{prompts, Loaded, Streamed as Open, Threads};
-use tide_engine::engine::{Engine, ModelId, Resident, Runner, SessionSpec, Streamed, Submission};
+use tide_abi::{token_digest, KvBits};
+use tide_bench::{asks, prompts, Loaded, Streamed as Open, Threads};
+use tide_engine::engine::{Engine, ModelId, Resident, Runner, Streamed};
 use tide_engine::forward::Ctx;
 use tide_engine::kernels;
 use tide_engine::model::Resident as Whole;
@@ -68,23 +68,9 @@ fn main() {
     let mut sessions = Vec::new();
     let mut start = 0;
     for end in last {
-        let spec = SessionSpec {
-            priority: Priority::Wave,
-            mode: Mode::Deterministic,
-            seed: 0,
-            kv_bits: KvBits::F16,
-            prefix: [0; 32],
-            draft_k: k as u32,
-        };
+        let spec = asks::session(KvBits::F16, [0; 32], k as u32);
         let s = e.open_session(spec).unwrap_or_else(|e| fail(format!("session: {e}")));
-        let ask = Submission {
-            input: &tokens[start..=end],
-            stop: &[],
-            max_new: want as u32,
-            temperature_16: 0,
-            top_k: 0,
-            top_p_16: 1 << 16,
-        };
+        let ask = asks::greedy(&tokens[start..=end], want as u32);
         e.submit(s, ask).unwrap_or_else(|e| fail(format!("submit: {e}")));
         sessions.push(s);
         start = end + 1;

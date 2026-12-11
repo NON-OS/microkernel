@@ -16,8 +16,10 @@
 //! Tide on a host: the thread pool and the model loader the bench programs
 //! share.
 
+pub mod asks;
 mod class;
 pub mod direct;
+pub mod forced;
 mod load;
 pub mod prompts;
 mod rss;

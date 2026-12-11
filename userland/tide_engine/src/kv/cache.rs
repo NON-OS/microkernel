@@ -37,8 +37,8 @@ pub struct KvCache {
 
 impl KvCache {
     pub fn new(format: KvFormat, n_layer: usize) -> KvCache {
-        let rows = || (0..n_layer).map(|_| Rows::new(&format)).collect();
-        KvCache { format, base: None, base_len: 0, k: rows(), v: rows() }
+        let rows = |f: KvFormat| (0..n_layer).map(|_| Rows::new(&f)).collect();
+        KvCache { format, base: None, base_len: 0, k: rows(format.keys()), v: rows(format) }
     }
 
     /// An f16 cache for a model, the format ggml keeps by default.
@@ -74,9 +74,9 @@ impl KvCache {
     /// a write into the shared prefix, is the bug of a caller.
     pub fn write(&mut self, layer: usize, pos: usize, k: &[f32], v: &[f32]) {
         assert!(pos >= self.base_len, "KV position {pos} is in the shared prefix");
-        let f = self.format;
-        self.k[layer].put(&f, pos - self.base_len, k);
-        self.v[layer].put(&f, pos - self.base_len, v);
+        let (kf, vf) = (self.format.keys(), self.format);
+        self.k[layer].put(&kf, pos - self.base_len, k);
+        self.v[layer].put(&vf, pos - self.base_len, v);
     }
 
     /// Forgets every position from `len` on: drafted tokens the wave refused.
@@ -95,7 +95,7 @@ impl KvCache {
 
     /// The keys of one KV head at one position, widened.
     pub fn key(&self, k: &Kernels, layer: usize, pos: usize, head: usize, out: &mut [f32]) {
-        self.format.decode(k, self.row(true, layer, pos), head * out.len(), out);
+        self.format.keys().decode(k, self.row(true, layer, pos), head * out.len(), out);
     }
 
     pub fn value(&self, k: &Kernels, layer: usize, pos: usize, head: usize, out: &mut [f32]) {

@@ -21,11 +21,11 @@ use tide_engine::forward::Row;
 /// "<|im_start|>user\nWrite a C function that reverses a string in
 /// place.<|im_end|>\n<|im_start|>assistant\n" in the tokens of Qwen; the sixth
 /// token, the word after "Write a", is what each session changes.
-const PROMPT: [u32; 20] = [
+pub const PROMPT: [u32; 20] = [
     151644, 872, 198, 7985, 264, 356, 729, 429, 17431, 288, 264, 914, 304, 1992, 13, 151645, 198,
     151644, 77091, 198,
 ];
-const WORDS: [u32; 8] = [356, 13027, 33789, 12914, 4583, 22592, 23670, 38979];
+pub const WORDS: [u32; 8] = [356, 13027, 33789, 12914, 4583, 22592, 23670, 38979];
 
 /// Each session prompt as rows of one prefill wave, its tokens, and the
 /// row of the last token of each session, whose logits give its first token.

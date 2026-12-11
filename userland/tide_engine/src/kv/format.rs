@@ -39,6 +39,16 @@ impl KvFormat {
         (bits == KvBits::F16 || blocks).then_some(KvFormat { bits, width })
     }
 
+    /// The format keys are kept in: 4-bit keys lose too much (a quarter of
+    /// the next tokens change of a small model), so a 4-bit cache keeps its keys
+    /// at 8 bits and only its values at 4.
+    pub fn keys(&self) -> KvFormat {
+        match self.bits {
+            KvBits::Q4 => KvFormat { bits: KvBits::Q8, ..*self },
+            _ => *self,
+        }
+    }
+
     /// Bytes of one row.
     pub fn row_bytes(&self) -> usize {
         match self.bits {

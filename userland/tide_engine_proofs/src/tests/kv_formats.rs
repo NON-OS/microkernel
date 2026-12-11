@@ -87,5 +87,11 @@ fn heads_decode_alone_and_alike_on_every_class() {
         }
     }
     assert!(KvFormat::new(KvBits::Q4, 96, 48).is_none(), "a head that is not whole blocks");
+    let q4 = KvFormat::new(KvBits::Q4, 256, 64).unwrap();
+    assert_eq!(
+        (q4.keys().bits, q4.keys().row_bytes(), q4.row_bytes()),
+        (KvBits::Q8, 8 * 34, 8 * 18),
+        "4-bit values, 8-bit keys"
+    );
     assert!(KvFormat::new(KvBits::F16, 96, 48).is_some());
 }
