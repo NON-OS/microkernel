@@ -21,10 +21,14 @@
 
 use super::deepseek3::{agree, open, open_file};
 use super::forward::Open;
-use crate::tiny_ds3::split;
+use crate::build::Meta;
+use crate::tiny_ds::{RANK, ROT};
+use crate::tiny_ds3::{split, split_edited};
 use tide_engine::forward::{forward, logits, Ctx, Row};
+use tide_engine::gguf::{Gguf, GgufError};
 use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
+use tide_engine::model::Config;
 use tide_engine::model::{Attn, Expand, Resident};
 use tide_engine::pool::{Pool, Serial};
 
@@ -60,7 +64,26 @@ fn reads_back_split() {
     for l in &m.refs.layers {
         assert!(matches!(l.attn, Attn::Mla { kv_b: Expand::Split { .. }, .. }));
     }
-    assert!(matches!(open().refs.layers[0].attn, Attn::Mla { kv_b: Expand::Whole(_), .. }));
+    let whole = open();
+    assert!(matches!(whole.refs.layers[0].attn, Attn::Mla { kv_b: Expand::Whole(_), .. }));
+    let shape =
+        |c: &tide_engine::model::Config| (c.n_head_kv, c.head_dim, c.head_dim_v, c.attn_scale);
+    assert_eq!(shape(&m.cfg), shape(&whole.cfg), "the _mla keys give the heads");
+}
+
+#[test]
+fn absorbed_keys_must_be_the_latent() {
+    for (key, wrong) in [("key_length", RANK + ROT + 2), ("value_length", RANK - 32)] {
+        let file = split_edited(11, &|meta| {
+            for (k, v) in meta.iter_mut() {
+                if *k == format!("deepseek2.attention.{key}") {
+                    *v = Meta::U32(wrong as u32);
+                }
+            }
+        });
+        let g = Gguf::parse(&file).unwrap();
+        assert_eq!(Config::read(&g).err(), Some(GgufError::Malformed), "{key}");
+    }
 }
 
 #[test]

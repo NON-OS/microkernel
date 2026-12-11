@@ -55,7 +55,12 @@ impl Config {
         let n_embd = u(b"embedding_length")?;
         let n_head = u(b"attention.head_count")?;
         let embd = g.tensor(b"token_embd.weight").ok_or(GgufError::Missing)?;
-        let head_dim = ou(b"attention.key_length")?.unwrap_or(n_embd / n_head.max(1));
+        // A file written for absorbed latent attention gives its absorbed
+        // shape as the usual keys (one KV head, the latent widths) and the
+        // widths of its heads as the `_mla` keys.
+        let (mla, mla_v) = (ou(b"attention.key_length_mla")?, ou(b"attention.value_length_mla")?);
+        let (key, value) = (ou(b"attention.key_length")?, ou(b"attention.value_length")?);
+        let head_dim = mla.or(key).unwrap_or(n_embd / n_head.max(1));
         let rope_base = of(b"rope.freq_base")?.unwrap_or(10_000.0);
         let n_rot = ou(b"rope.dimension_count")?.unwrap_or(head_dim);
         let yarn = rotary::read(g, arch, n_rot, head_dim, rope_base)?;
@@ -65,9 +70,15 @@ impl Config {
             n_embd,
             n_ff: u(b"feed_forward_length")?,
             n_head,
-            n_head_kv: ou(b"attention.head_count_kv")?.unwrap_or(n_head),
+            n_head_kv: match mla {
+                Some(_) => n_head,
+                None => ou(b"attention.head_count_kv")?.unwrap_or(n_head),
+            },
             head_dim,
-            head_dim_v: ou(b"attention.value_length")?.unwrap_or(head_dim),
+            head_dim_v: match mla {
+                Some(_) => mla_v.ok_or(GgufError::Malformed)?,
+                None => value.unwrap_or(head_dim),
+            },
             n_vocab: embd.rows(),
             n_ctx: u(b"context_length")?,
             rope_base,
@@ -85,6 +96,10 @@ impl Config {
             absorbed: arch == Arch::DeepSeek2 && g.tensor(b"blk.0.attn_kv_b.weight").is_none(),
             dense_lead: ou(b"leading_dense_block_count")?.unwrap_or(0),
         };
+        let latent = (Some(cfg.kv_rank + cfg.n_rot), Some(cfg.kv_rank));
+        if mla.is_some() && (arch != Arch::DeepSeek2 || (key, value) != latent) {
+            return Err(GgufError::Malformed);
+        }
         if arch == Arch::DeepSeek2 && (cfg.kv_rank == 0 || cfg.n_rot >= cfg.head_dim) {
             return Err(GgufError::Malformed);
         }
