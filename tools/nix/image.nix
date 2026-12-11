@@ -68,8 +68,15 @@ let
   # declares in its own ceiling, and no other. A profile that leaves out the
   # Linux personality cannot hand a capsule ForeignExec; one that ships About
   # holds AttestRead. The kernel bakes it (build.rs, src/security/image_ceiling).
+  # An image that is not a release also holds each shipped capsule
+  # CAPSULE_DEV_OPTIONAL_CAPS (capsules-dev.json), which its development seal
+  # grants: without them in the ceiling, the spawn gate refuses the capsule
+  # that requests one (the DrivePackages of vfs, tide DriveModels).
+  devOptional = lib.listToAttrs (map (r: lib.nameValuePair r.slug r.dev_optional_caps)
+    (builtins.filter (r: r.dev_optional_caps != "") (lib.importJSON ./capsules-dev.json)));
   ceilingOf =
-    enabled: lib.foldl' (acc: e: lib.bitOr acc (lib.fromHexString e.caps_ceiling)) 0 (shipped enabled);
+    cfg: lib.foldl' (acc: e: lib.bitOr acc (lib.bitOr (lib.fromHexString e.caps_ceiling)
+      (if cfg.release then 0 else lib.fromHexString (devOptional.${e.slug} or "0x0")))) 0 (shipped cfg.enabled);
 
   # A release takes the capsules as make declares them; an image that is not
   # a release takes the development set, which adds CAPSULE_DEV_CARGO_FEATURES.
@@ -126,7 +133,7 @@ let
         python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${toString (map (e: e.slug) (shipped cfg.enabled))}
         ${placeCapsules cfg}
         ${placeholder}
-        python3 -c 'import struct; open("nonos-data/trust/policy/image_capability_ceiling.bin", "wb").write(struct.pack("<Q", ${toString (ceilingOf cfg.enabled)}))'
+        python3 -c 'import struct; open("nonos-data/trust/policy/image_capability_ceiling.bin", "wb").write(struct.pack("<Q", ${toString (ceilingOf cfg)}))'
         # build.rs compiles the arch C with "clang" by name; on macOS the first
         # clang is the stdenv wrapper and adds host flags, so the kernel differed
         # between a macOS and a Linux host. Unwrapped first, as for the loader.
