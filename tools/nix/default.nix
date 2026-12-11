@@ -128,6 +128,7 @@ in
     rust-nonos-std = capsules.rustStd;
     nonos-rt = capsules.rt;
     nonos-sysroot = capsules.sysroot;
+    nonos-rust-native = import ./rust-native.nix { inherit pkgs; inherit (capsules) sysroot; };
     go-nonos = capsules.goNonos;
     go-std-tests = capsules.goStdTests;
   }
