@@ -47,6 +47,7 @@ pub fn assert_rows_keep_their_source(items: &[Entry]) {
         Action::NewSession,
         Action::ToggleMonitor,
         Action::ChangeTheme,
+        Action::WorldLook,
         Action::Split,
     ];
     for (i, a) in all.iter().enumerate() {
