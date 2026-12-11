@@ -13,11 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The K-quants' sixteen rows against a packed batch. Their values are
-//! unpacked to signed bytes once per task, and the scales of each row read once
-//! per task, both then serving every group of sixteen activations. A
-//! sub-block tile sums are scaled per row in integers, exactly, and each
-//! block folds as `x86_amx_rows` folds, so the bits are the row kernels'.
+//! Q4_K sixteen rows against a packed batch. Each task splits its rows'
+//! values once into hi and lo runs (`x86_amx_split`) and reads each row
+//! scales once, both then serving every group of sixteen activations; a
+//! the sums of the block are exact in i32, and each block folds as `fold::q4_k_step`
+//! (`x86_amx_kfold`), so the bits are the row kernels'.
 
 use super::batch::ActRow;
 use super::tiles::TILE_ROWS as T;
@@ -27,31 +27,8 @@ use super::x86_amx_rows::{store, Acc};
 use super::x86_amx_split::{split, HiLo};
 use super::x86_amx_tile::Tiles;
 use crate::quant::q4_k;
-use alloc::vec;
 use alloc::vec::Vec;
 use core::arch::x86_64::*;
-
-/// Sixteen rows' values as signed bytes, 256 per block, and each block
-/// row facts (`read`), block-major: `facts[T b + m]`.
-pub(super) fn unpacked<F>(
-    w: &[u8],
-    row_bytes: usize,
-    block: usize,
-    unpack: impl Fn(&[u8], &mut [i8]),
-    read: impl Fn(&[u8]) -> F,
-) -> (Vec<i8>, Vec<F>) {
-    let blocks = row_bytes / block;
-    let mut q = vec![0i8; T * 256 * blocks];
-    let mut facts = Vec::with_capacity(T * blocks);
-    for b in 0..blocks {
-        for m in 0..T {
-            let blk = &w[m * row_bytes + block * b..m * row_bytes + block * (b + 1)];
-            unpack(blk, &mut q[m * 256 * blocks + 256 * b..][..256]);
-            facts.push(read(blk));
-        }
-    }
-    (q, facts)
-}
 
 /// # Safety
 /// As `x86_amx_rows::q8_0`.

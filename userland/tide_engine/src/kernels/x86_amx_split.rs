@@ -31,7 +31,7 @@ use core::arch::asm;
 pub(super) type HiLo = [[i32; 256]; 2];
 
 /// Sixteen Q4_K rows' values times their sub-blocks' hi and lo scales,
-/// 256 bytes a block each, row-major as `x86_amx_k::unpacked` lays values.
+/// 256 bytes a block each, row-major: row m, block b at 256 (blocks m + b).
 pub(super) fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>) {
     let blocks = row_bytes / q4_k::BLOCK;
     let (mut hi, mut lo) = (vec![0i8; T * 256 * blocks], vec![0i8; T * 256 * blocks]);

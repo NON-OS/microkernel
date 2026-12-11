@@ -57,8 +57,6 @@ mod x86;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx;
 #[cfg(target_arch = "x86_64")]
-mod x86_amx_four;
-#[cfg(target_arch = "x86_64")]
 mod x86_amx_k;
 #[cfg(target_arch = "x86_64")]
 mod x86_amx_kfold;

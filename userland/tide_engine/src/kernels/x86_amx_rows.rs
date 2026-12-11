@@ -39,14 +39,6 @@ pub(super) fn sums(c: &[i32; T * T]) -> Sums {
     core::array::from_fn(|m| unsafe { _mm512_loadu_si512(c[T * m..].as_ptr().cast()) })
 }
 
-/// `isum[m] += scale[m] * c[m]`, exact in i32 as the row kernels' sums.
-#[target_feature(enable = "avx512f")]
-pub(super) fn add_scaled(isum: &mut Sums, c: &[i32; T * T], scale: impl Fn(usize) -> i32) {
-    for (m, s) in sums(c).into_iter().enumerate() {
-        isum[m] = _mm512_add_epi32(isum[m], _mm512_mullo_epi32(s, _mm512_set1_epi32(scale(m))));
-    }
-}
-
 /// The activations' value of `pick` in lanes, zero past the end of the group.
 #[target_feature(enable = "avx512f")]
 pub(super) fn per_act(group: &[ActRow], pick: impl Fn(&ActRow) -> f32) -> __m512 {
