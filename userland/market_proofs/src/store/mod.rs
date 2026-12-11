@@ -33,6 +33,10 @@ pub mod source;
 #[cfg(test)]
 #[path = "../../../capsule_app_store/src/store/developer_key.rs"]
 pub mod developer_key;
+/* The build record the card of an app built and vouched for here shows. */
+#[cfg(test)]
+#[path = "../../../capsule_app_store/src/store/built_here.rs"]
+pub mod built_here;
 
 #[path = "../../../capsule_app_store/src/store/price.rs"]
 pub mod price;

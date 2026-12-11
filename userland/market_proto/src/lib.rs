@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The market service's wire format, from the client's side: how a request
+//! The wire format of the market service, from the side of the client: how a request
 //! is framed, which replies are believed, and how each reply body reads.
 //!
 //! Every reader bounds every length by the bytes that arrived, never by
@@ -50,6 +50,7 @@ pub mod readiness;
 mod readiness_tests;
 pub mod reason;
 pub mod release;
+mod release_anchors;
 pub mod release_escrow;
 pub mod reply;
 pub mod request;
@@ -69,6 +70,7 @@ pub use ops::*;
 pub use readiness::{parse_readiness, Readiness, GATES, READINESS_LEN};
 pub use reason::{installed_line, reason, removal_only, Reason};
 pub use release::{parse_release, Release};
+pub use release_anchors::MAX_PROOF_ANCHORS;
 pub use release_escrow::{parse_release_escrow, ReleaseEscrow};
 pub use reply::{reply_body, ReplyError};
 pub use request::request;

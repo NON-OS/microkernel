@@ -15,13 +15,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What an escrow purchase needs of `OP_GET_RELEASE` (B8, v1.4.36): the
-//! package url the seller's agent answers at, and the chunk tree's root and
+//! package url the agent of the seller answers at, and the root of the chunk tree and
 //! length, which the market appends after the validation time. A reply
-//! without them, or with bytes past them, is refused.
+//! without them or the proof anchors after them, or with bytes past those,
+//! is refused.
 
 use alloc::vec::Vec;
 
 use super::lp::{lp, skip, skip_list};
+use super::release_anchors::tail;
 
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct ReleaseEscrow {
@@ -39,13 +41,10 @@ pub fn parse_release_escrow(body: &[u8]) -> Option<ReleaseEscrow> {
     let at = skip(body, skip_list(body, at)?, 4)?;
     let at = skip(body, skip_list(body, at)?, 1)?;
     let (_, at) = lp(body, at)?;
-    let (_, at) = lp(body, at)?;
-    let at = skip(body, at, 8)?;
-    let tail = body.get(at..)?;
-    (tail.len() == 32 + 8).then_some(())?;
+    let (escrow, _) = tail(body, at)?;
     Some(ReleaseEscrow {
         package_url: url.to_vec(),
-        chunk_root: tail.get(..32)?.try_into().ok()?,
-        content_len: u64::from_le_bytes(tail.get(32..)?.try_into().ok()?),
+        chunk_root: escrow.get(..32)?.try_into().ok()?,
+        content_len: u64::from_le_bytes(escrow.get(32..)?.try_into().ok()?),
     })
 }

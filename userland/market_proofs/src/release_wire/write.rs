@@ -17,5 +17,10 @@
 //! The release bytes the market capsule writes, for the proofs to read back.
 
 pub fn encode(rel: &nonos_marketplace_abi::CapsuleRelease) -> alloc::vec::Vec<u8> {
-    super::encode_release::encode_release(rel).expect("a test release fits the wire")
+    try_encode(rel).expect("a test release fits the wire")
+}
+
+/// None where the market replies that the release does not fit the wire.
+pub fn try_encode(rel: &nonos_marketplace_abi::CapsuleRelease) -> Option<alloc::vec::Vec<u8>> {
+    super::encode_release::encode_release(rel)
 }

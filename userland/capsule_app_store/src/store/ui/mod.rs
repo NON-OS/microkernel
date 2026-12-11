@@ -16,6 +16,7 @@
 
 //! The painter.
 
+mod built_here;
 mod bytes;
 mod card;
 pub mod chrome;

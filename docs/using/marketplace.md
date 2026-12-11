@@ -89,6 +89,8 @@ A listing published on this machine, of a developer key the person trusted, name
 
 The card of such a listing has a `Developer key` row: the BLAKE3-256 id of the key that signed it, 64 lowercase hex digits in groups of four, the same id the trust prompt names, so the two can be compared digit for digit.
 
+When the release of such a listing is vouched for, the card also shows `Built on this machine`: a `Recipe` row with the recipe digest of the build and a `Start tag` row with BLAKE3-256 of its start tag, both in groups of four, then the sentence `The kernel checks this start tag every time the app starts.` The market sends these proof anchors at the end of its release reply, after the escrow fields.
+
 Such an app is not fetched or installed: it was built in `/home/nonos/NAME` and runs only through the Terminal. When its release is vouched for and every gate passes, Enter asks the Terminal (`app.terminal`) to start it in a tab, and the window says `asking the Terminal to start it` until the Terminal answers: `started in a Terminal tab`, `not built on this machine: build it with nonos dev build`, `every Terminal tab is busy: close one, then ask again`, or `the Terminal refused the name`. With no Terminal open it says `the Terminal is not running: open it, then press Enter`. A listing of a key not trusted, or with a gate failing, does not start.
 
 Passing the gates in the window decides nothing on its own. The Marketplace window only queues a request with the kernel install queue. The kernel asks `market.index` for its verdict again, refuses the install when setup turned `Linux and Qwen` off, and hands the release package hash to the installer, `app.linux.install`. Then:

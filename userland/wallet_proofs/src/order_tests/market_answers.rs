@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The market's answers to a named purchase's four calls, as bytes the
+//! The answers of the market to the four calls of a named purchase, as bytes the
 //! way market.index writes them.
 
 use nonos_market_proto::{Commerce, Readiness, ReleaseEscrow};
@@ -33,9 +33,10 @@ pub fn commerce_body(c: &Commerce) -> Vec<u8> {
     o
 }
 
-/// GET_RELEASE's reply: the release's id text, hashes, url, then empty
+/// The reply of GET_RELEASE: the release id text, hashes, url, then empty
 /// fields and lists (13 bytes: two counts of none, with 4 and 1 fixed
-/// bytes), then the chunk root and length the market appends.
+/// bytes), then the chunk root and length the market appends, and a count
+/// of no proof anchors.
 pub fn release_body(e: &ReleaseEscrow, version: &[u8]) -> Vec<u8> {
     let mut o = Vec::new();
     lp(&mut o, version);
@@ -47,6 +48,7 @@ pub fn release_body(e: &ReleaseEscrow, version: &[u8]) -> Vec<u8> {
     o.extend([0; 8]);
     o.extend(e.chunk_root);
     o.extend(e.content_len.to_le_bytes());
+    o.extend(0u32.to_le_bytes());
     o
 }
 
@@ -57,8 +59,8 @@ pub fn ready_body(r: &Readiness) -> Vec<u8> {
     o
 }
 
-/// GET_APP's reply: the listing's id text, its measurement, its name, the
-/// publisher's name and key, a description, and how many releases.
+/// The reply of GET_APP: the id text of the listing, its measurement, its name, the
+/// publisher name and key, a description, and how many releases.
 pub fn app_body(id: &[u8], name: &[u8], key: &[u8; 32]) -> Vec<u8> {
     let mut o = Vec::new();
     lp(&mut o, id);

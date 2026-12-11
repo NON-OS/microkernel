@@ -77,8 +77,9 @@ fn only_this_machine_as_validator_vouches_for_the_release() {
     rel.validation.validator_id = String::from(LOCAL_VALIDATOR);
     let body = encode(&rel);
     assert!(vouched(&body), "this machine vouched for it");
-    // The validation time and the escrow fields follow the validator.
-    for n in 0..body.len() - 8 - 32 - 8 {
+    // The validation time, the escrow fields and the count of proof anchors
+    // (none here) follow the validator.
+    for n in 0..body.len() - 8 - 32 - 8 - 4 {
         assert!(!vouched(&body[..n]), "cut at {n}");
     }
     rel.validation.validator_id = String::from("this machine too");

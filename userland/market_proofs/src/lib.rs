@@ -85,7 +85,11 @@ mod gate_fit_tests;
 #[cfg(test)]
 mod readiness_wire_tests;
 #[cfg(test)]
+mod release_anchor_tests;
+#[cfg(test)]
 mod release_escrow_tests;
+#[cfg(test)]
+mod store_built_here_tests;
 #[cfg(test)]
 mod store_hover_box_tests;
 #[cfg(test)]

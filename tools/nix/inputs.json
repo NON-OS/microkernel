@@ -8923,6 +8923,7 @@
    "userland/assets/icons",
    "userland/capsule_app_store/src/store/asked.rs",
    "userland/capsule_app_store/src/store/asked_label.rs",
+   "userland/capsule_app_store/src/store/built_here.rs",
    "userland/capsule_app_store/src/store/channel_held.rs",
    "userland/capsule_app_store/src/store/developer_key.rs",
    "userland/capsule_app_store/src/store/fill_order.rs",
