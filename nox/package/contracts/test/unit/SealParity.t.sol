@@ -4,6 +4,7 @@
 pragma solidity 0.8.31;
 import {Test} from "forge-std/Test.sol";
 import {INoxProofBounty} from "../../src/interfaces/INoxProofBounty.sol";
+import {Ids} from "../../src/lib/Ids.sol";
 
 /// @notice The sealed-tests calls and the Sealed log the OS builds and reads
 /// (userland/nonos_nox_work/tests/sealed.rs), held to abi.encodeCall and to
@@ -56,5 +57,9 @@ contract SealParityTest is Test {
             keys[i] = i == 3 ? bytes32(0) : _w(0xb0 + i);
         }
         assertEq(abi.encode(jurors, keys, _wraps()), want["sealed_data"]);
+    }
+
+    function test_theVaultCommitmentIsTheOss() public view {
+        assertEq(abi.encode(Ids.vault(_w(0x99), _w(0x55), _w(0x66))), want["vault_commit"]);
     }
 }
