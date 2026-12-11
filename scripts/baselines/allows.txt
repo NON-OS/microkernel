@@ -112,7 +112,6 @@ userland/kernel_proofs/fuzz/fuzz_targets/pin_world.rs:45
 userland/kernel_proofs/src/boot_screen/mod.rs:24
 userland/kernel_proofs/src/boot_screen/mod.rs:28
 userland/kernel_proofs/src/boot_screen/mod.rs:31
-userland/kernel_proofs/src/capabilities/mod.rs:24
 userland/kernel_proofs/src/crypto/mod.rs:35
 userland/kernel_proofs/src/dma_memory_type/mod.rs:27
 userland/kernel_proofs/src/dma_wipe/mod.rs:23

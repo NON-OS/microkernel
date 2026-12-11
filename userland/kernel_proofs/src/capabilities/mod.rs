@@ -20,8 +20,6 @@
 #[path = "../../../../src/capabilities/types/mod.rs"]
 pub mod types;
 
-// Style lints below are the choices of the real token code.
-#[allow(clippy::manual_contains, clippy::unnecessary_map_or)]
 #[path = "../../../../src/capabilities/token/types/mod.rs"]
 pub(crate) mod token_types;
 
@@ -56,5 +54,7 @@ pub fn bit_of(cap: Capability) -> u64 {
 mod expiry_word_tests;
 #[cfg(test)]
 mod mac_tests;
+#[cfg(test)]
+mod query_tests;
 #[cfg(test)]
 mod table_tests;

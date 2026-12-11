@@ -20,11 +20,11 @@ use crate::capabilities::types::Capability;
 impl CapabilityToken {
     #[inline]
     pub fn grants(&self, cap: Capability) -> bool {
-        self.permissions.iter().any(|c| *c == cap)
+        self.permissions.contains(&cap)
     }
     #[inline]
     pub fn not_expired(&self) -> bool {
-        self.expires_at_ms.map_or(true, |exp| crate::time::timestamp_millis() < exp)
+        self.expires_at_ms.is_none_or(|exp| crate::time::timestamp_millis() < exp)
     }
     pub fn has_any_permission(&self) -> bool {
         !self.permissions.is_empty()
