@@ -29,6 +29,12 @@ pub fn open_said(files: &[(u64, [u8; 32])]) -> Option<Direct> {
             );
             Some(d)
         }
+        // The disk plan has no import of the size of the file: the file is not
+        // on this disk as an import, which the volume then says for itself.
+        Err(Fail::Refused(e)) if e == i64::from(tide_abi::errno::ENOENT) => {
+            note(b"[TIDE] direct reads: no import of the file's size on this disk; reading through the volume\n");
+            None
+        }
         Err(Fail::Refused(e)) => {
             note(
                 alloc::format!(

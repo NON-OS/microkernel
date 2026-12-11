@@ -38,6 +38,17 @@ const LABEL: &str = "class 16g-r4 r1-llama-70b";
 const AGENTS: usize = 32;
 
 pub fn run(host: &mut TideHost, s: &mut Service) {
+    // Read directly, the open reads and checks the whole file before its
+    // first token: tens of minutes for the planner on a slow drive.
+    if let Some(e) = tide_engine::catalogue::MODELS.iter().find(|e| e.tier == TIER) {
+        note(
+            format!(
+                "[TIDE-R4] {TIER}: opening, its {} bytes read and checked whole first\n",
+                e.bytes
+            )
+            .as_bytes(),
+        );
+    }
     match open_tier(host, s, TIER) {
         Err(("open", e)) if e == errno::ENOENT => {
             note(format!("[TIDE-R4] {TIER} is not on this disk\n").as_bytes());
