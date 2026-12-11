@@ -23,6 +23,7 @@ mod cli;
 mod cli_close;
 mod cli_explain;
 mod cli_files;
+mod cli_policy;
 mod cli_releases;
 mod cli_step5;
 mod devkit;
