@@ -1,11 +1,17 @@
-# 0.9.4 pin cost: NON-OS/STARKs f07d003
+# 0.9.4 pin cost: NON-OS/STARKs d3997a7
 
 Row PF-4 of [proofs.md](proofs.md). Each figure names the machine it
 was measured on and the command that measured it. A figure is redone
 when the pin changes; a figure without its command does not count.
 
-Pin: NON-OS/STARKs `f07d003fbcc54cd8fec45c0d73570050726b4f8c`, the
-`starks` input of `flake.lock`.
+Pin: NON-OS/STARKs `d3997a706a49f8dddbea4369460d07e9b16ab4f5`, the
+`starks` input of `flake.lock`. Between the pin before, f07d003, and this
+one no source file changes (`git diff --stat f07d003 d3997a7` names
+`CHANGELOG.md` and `nox_prove_wasm/README.md` only): the one-thread
+browser module is now built with SIMD128. The gas, the native times and
+the proof bytes below were measured at f07d003 and are those of this
+pin; the gas and the proof bytes were measured again at d3997a7 and are
+equal.
 
 ## Machine
 
@@ -23,7 +29,8 @@ Gas does not depend on the machine.
 | one verify of the pinned transfer `spec/t1`, a whole transaction on Osaka rules | 2,256,628 | 51,626 B | `python3 evm/redteam_chain.py --anvil <anvil> --forged 1000` |
 
 The same run sent 1,000 forged proofs as transactions: 1,000 reverted,
-0 accepted. anvil 1.8.6. The split between calldata and execution is
+0 accepted. anvil 1.8.6 at f07d003, and the same figures on anvil
+1.10.1 at d3997a7. The split between calldata and execution is
 in chapter 6, Gas, of the NON-OS/STARKs docs at the pin.
 
 ## Proving time and memory: the wallet transfer
@@ -76,17 +83,25 @@ proof equal byte for byte to `spec/t1/proof.bin`:
 
 | Module | Threads | Median | p90 | Command |
 |---|---:|---:|---:|---|
-| one thread | 1 | 5.770 s | 7.417 s | `node nox_prove_wasm/js/bench.mjs <wasm> 10` |
+| one thread, SIMD128 | 1 | 4.89 to 5.71 s | | `node nox_prove_wasm/js/bench.mjs <wasm> 5`, four rounds, as the README of the pin gives it |
+| one thread, no SIMD128 (f07d003) | 1 | 5.770 s | 7.417 s | `node nox_prove_wasm/js/bench.mjs <wasm> 10` |
 | shared memory | 1 | 5.193 s | 5.568 s | `node nox_prove_wasm/js/bench-threads.mjs <wasm> 5 1 2 4` |
 | shared memory | 2 | 3.063 s | 3.709 s | the same |
 | shared memory | 4 | 2.041 s | 2.407 s | the same |
 
-The one-thread module is `cargo build --profile wallet -p nox_prove_wasm
---target wasm32-unknown-unknown`; the shared memory module is
+The one-thread module is `RUSTFLAGS="-C target-feature=+simd128" cargo
+build --profile wallet -p nox_prove_wasm --target
+wasm32-unknown-unknown`; the shared memory module is
 `bash nox_prove_wasm/js/build-threads.sh`. `node nox_prove_wasm/js/check.mjs
 <wasm>` proves both pinned statements in wasm and finds each equal to its
 pinned proof. A page with cross-origin isolation proves in about 2 s on
-four cores; a page without it takes the one-thread module, above 5 s.
+four cores; a page without it takes the one-thread module, about 5 s.
+
+On a slower host, a 4-core Intel Xeon at 2.10 GHz with a load average
+near 1, the same commands at d3997a7 give a median of 7.180 s (p90
+8.833 s) for the one-thread SIMD128 module and 3.400 s (p90 4.557 s)
+for shared memory on four threads, and the native wallet transfer
+proves in 0.674 s at four threads and 1.688 s at one, 214 MiB peak.
 
 ## The pool transaction
 
