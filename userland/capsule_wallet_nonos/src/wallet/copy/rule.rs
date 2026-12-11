@@ -21,7 +21,7 @@ use crate::wallet::screen::shield::typed::address_ok;
 use crate::wallet::shield::pool_reply::pool_text_ok;
 
 /// A public address, `0x` and 40 hex digits in any case, a whole private
-/// `nox1` address, or a whole shielded pool `nonos1` address. Nothing
+/// `nox1` address, or a whole `nox1` address of the shielded pool. Nothing
 /// around it, not even a space.
 pub fn copyable(text: &str) -> bool {
     public(text) || address_ok(text) || pool_text_ok(text)

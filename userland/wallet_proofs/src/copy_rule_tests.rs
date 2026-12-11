@@ -29,7 +29,7 @@ fn private() -> String {
 }
 
 fn pool() -> String {
-    format!("nonos1{}", "a".repeat(2005))
+    format!("nox1{}", "b".repeat(2005))
 }
 
 #[test]
@@ -58,7 +58,7 @@ fn a_near_address_is_not() {
     assert!(!copyable(&PUBLIC.replacen('8', "g", 1)), "a letter past f");
     assert!(!copyable(&private()[..2008]), "a cut private address");
     assert!(!copyable(&private().replacen('a', "1", 1)), "a digit base32 lacks");
-    assert!(!copyable(&pool()[..2010]), "a cut pool address");
+    assert!(!copyable(&pool()[..2008]), "a cut pool address");
     assert!(!copyable(&format!("{}a", pool())), "a long pool address");
-    assert!(!copyable(&pool().replacen('a', "8", 1)), "a pool digit base32 lacks");
+    assert!(!copyable(&pool().replacen('b', "8", 1)), "a pool digit base32 lacks");
 }

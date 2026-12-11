@@ -17,7 +17,7 @@
 //! Copies the shielded pool address at tree depth 26. The recovery words go
 //! from the keyring to the shield service, which answers with the first pool
 //! account (OP_POOL_ADDRESS); the words are zeroed once sent, only the
-//! checked nonos1 text reaches the clipboard, and its fingerprint is shown
+//! checked nox1 text reaches the clipboard, and its fingerprint is shown
 //! to compare the pasted copy by.
 
 use alloc::format;
