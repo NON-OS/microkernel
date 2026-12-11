@@ -96,7 +96,7 @@ impl Kept {
             let old = self.held.insert(s.id, Held { look: look(s), out: view.out, sprite, used: false });
             self.bytes -= old.map_or(0, |h| h.sprite.bytes());
         }
-        self.held.get_mut(&s.id).map(|h| h.used = true).is_some()
+        self.held.get_mut(&s.id).map(|h| h.used = true).is_some() && self.held.get(&s.id).is_some_and(|h| h.sprite.fits)
     }
 
     /// The sprite kept for building `id`.

@@ -46,45 +46,39 @@ pub struct Still {
     tick: u8,
 }
 
-/// The pixel sprite pixel `i` lands on in `g`, its foot at `foot`.
-fn spot(s: &Sprite, g: &Gbuf, foot: (i64, i64), i: usize) -> Option<usize> {
-    let (x, y) = (foot.0 + s.d.0 + (i % s.g.w) as i64, foot.1 + s.d.1 + (i / s.g.w) as i64);
+/// The pixel of `g` a sprite box pixel `at` lands on, its foot at `foot`.
+fn spot(s: &Sprite, g: &Gbuf, foot: (i64, i64), at: (i64, i64)) -> Option<usize> {
+    let (x, y) = (foot.0 + s.d.0 + at.0, foot.1 + s.d.1 + at.1);
     (x >= 0 && y >= 0 && (x as usize) < g.w && (y as usize) < g.h).then(|| y as usize * g.w + x as usize)
 }
 
 /// The frame pixels sprite `s` covers, its foot at `foot`.
 fn area(s: &Sprite, foot: (i64, i64)) -> Area {
     let (x, y) = (foot.0 + s.d.0, foot.1 + s.d.1);
-    [x, y, x + s.g.w as i64, y + s.g.h as i64]
+    [x, y, x + s.w as i64, y + s.h as i64]
 }
 
 /// Lay `s` at tick `t` into `g` as Gbuf::put would, marking what it wins.
 fn lay_owned(s: &Sprite, g: &mut Gbuf, owner: &mut [u32], mark: u32, foot: (i64, i64), t: u8) {
-    let mut patch = s.flicker.iter().filter(|f| f.1 == t).peekable();
-    for i in 0..s.g.albedo.len() {
-        let depth = s.g.depth[i];
-        let (mut albedo, mut emit) = (s.g.albedo[i], s.g.emit[i]);
-        if patch.peek().is_some_and(|f| f.0 == i as u32) {
-            if let Some(f) = patch.next() {
-                (albedo, emit) = (f.2.albedo, f.2.emit);
-            }
-        }
-        let Some(j) = spot(s, g, foot, i).filter(|_| depth != i32::MIN) else { continue };
-        if depth >= g.depth[j] {
-            (g.depth[j], g.kind[j], g.lift[j], g.albedo[j], g.emit[j]) = (depth, s.g.kind[i], s.g.lift[i], albedo, emit);
+    s.each(t, |p| {
+        let Some(j) = spot(s, g, foot, p.at) else { return };
+        if p.depth >= g.depth[j] {
+            (g.depth[j], g.kind[j], g.lift[j]) = (p.depth, p.kind, p.lift);
+            (g.albedo[j], g.emit[j]) = (p.texel.albedo, p.texel.emit);
             owner[j] = mark;
         }
-    }
+    });
 }
 
 /// Move `s` flicker from tick `from` to tick `to` where it holds `g`:
 /// first every pixel `from` changed back to the base, then `to` laid on.
 fn repatch(s: &Sprite, g: &mut Gbuf, owner: &[u32], mark: u32, foot: (i64, i64), (from, to): (u8, u8)) {
     for pass in [from, to] {
-        for &(i, _, tx) in s.flicker.iter().filter(|f| f.1 == pass) {
-            let Some(j) = spot(s, g, foot, i as usize).filter(|&j| owner[j] == mark) else { continue };
-            let i = i as usize;
-            (g.albedo[j], g.emit[j]) = if pass == to { (tx.albedo, tx.emit) } else { (s.g.albedo[i], s.g.emit[i]) };
+        for f in s.flicker.iter().filter(|f| f.tick == pass) {
+            let at = (f.at.0 as i64, f.at.1 as i64);
+            let Some(j) = spot(s, g, foot, at).filter(|&j| owner[j] == mark) else { continue };
+            let tx = if pass == to { f.texel } else { f.base };
+            (g.albedo[j], g.emit[j]) = (tx.albedo, tx.emit);
         }
     }
 }

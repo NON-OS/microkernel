@@ -32,14 +32,7 @@ const MARGIN: i64 = 64;
 /// The ticks a flicker repeats in.
 pub const TICKS: u32 = 7;
 
-pub struct Sprite {
-    /// The pixels of the tower at tick 0, the box they fill, from `d` off its
-    /// foot pixel.
-    pub d: (i64, i64),
-    pub g: Gbuf,
-    /// The pixels a tick draws differently: (index in `g`, tick, texel).
-    pub flicker: Vec<(u32, u8, Texel)>,
-}
+pub use super::sprite_pack::{Flick, Px, Sprite};
 
 /// Tower `s` with its foot at frame pixel `foot` of `view`, drawn into a
 /// picture of its own at tick `t`, and where the corner of that picture falls.
@@ -86,7 +79,7 @@ impl Sprite {
     pub fn new(view: &View, s: &Spec, foot: (i64, i64), at: (i64, i64)) -> Sprite {
         let (first, d) = draw(view, s, foot, at, 0);
         let Some(b) = bounds(&first) else {
-            return Sprite { d, g: Gbuf::new(0, 0), flicker: Vec::new() };
+            return Sprite::pack(&Gbuf::new(0, 0), d, Vec::new());
         };
         let g = cut(&first, b);
         let mut flicker = Vec::new();
@@ -94,34 +87,18 @@ impl Sprite {
             let other = cut(&draw(view, s, foot, at, t).0, b);
             for i in 0..g.albedo.len() {
                 if other.albedo[i] != g.albedo[i] || other.emit[i] != g.emit[i] {
-                    flicker.push((i as u32, t as u8, Texel { albedo: other.albedo[i], emit: other.emit[i] }));
+                    flicker.push((i, t as u8, Texel { albedo: other.albedo[i], emit: other.emit[i] }));
                 }
             }
         }
-        Sprite { d: (d.0 + b.0 as i64, d.1 + b.2 as i64), g, flicker }
-    }
-
-    /// The bytes the sprite holds: 15 a pixel of its box, 12 a flicker.
-    pub fn bytes(&self) -> usize {
-        self.g.albedo.len() * 15 + self.flicker.len() * 12
+        Sprite::pack(&g, (d.0 + b.0 as i64, d.1 + b.2 as i64), flicker)
     }
 
     /// Lay the sprite into `frame` at tick `tick`, its foot at `foot`, each
     /// pixel through `put`, as the tower drawn straight in writes it.
     pub fn lay(&self, frame: &mut Gbuf, foot: (i64, i64), tick: u32) {
-        let t = (tick % TICKS) as u8;
-        let mut patch = self.flicker.iter().filter(|f| f.1 == t).peekable();
-        for i in 0..self.g.albedo.len() {
-            if self.g.depth[i] == i32::MIN {
-                continue;
-            }
-            let mut tx = Texel { albedo: self.g.albedo[i], emit: self.g.emit[i] };
-            if patch.peek().is_some_and(|f| f.0 == i as u32) {
-                tx = patch.next().map_or(tx, |f| f.2);
-            }
-            let (x, y) = ((i % self.g.w) as i64, (i / self.g.w) as i64);
-            let at = (foot.0 + self.d.0 + x, foot.1 + self.d.1 + y);
-            frame.put(at, self.g.depth[i], self.g.kind[i], self.g.lift[i], tx);
-        }
+        self.each((tick % TICKS) as u8, |p| {
+            frame.put((foot.0 + self.d.0 + p.at.0, foot.1 + self.d.1 + p.at.1), p.depth, p.kind, p.lift, p.texel);
+        });
     }
 }
