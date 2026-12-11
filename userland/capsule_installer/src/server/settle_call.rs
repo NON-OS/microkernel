@@ -22,7 +22,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into, mk_time_millis};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into, mk_time_millis};
 use nonos_settle_proto::{reply_body, request, ReplyError, Settled, EAGAIN, EINVAL, EIO};
 use nonos_settle_proto::{HDR_LEN, OP_SETTLE, SERVICE, SETTLED_MAX, STATUS_LEN};
 
@@ -38,8 +38,7 @@ pub fn settle_now(chain_id: u64) -> Result<Settled, i32> {
     let id = mk_time_millis() as u32;
     let tx = request(OP_SETTLE, id, &chain_id.to_le_bytes()).ok_or(EINVAL)?;
     let mut rx = vec![0u8; HDR_LEN + STATUS_LEN + 33 + 48 * SETTLED_MAX];
-    let (out, cap) = (rx.as_mut_ptr(), rx.len());
-    let n = mk_ipc_call_timeout(port as u64, tx.as_ptr(), tx.len(), out, cap, TIMEOUT_MS);
+    let n = ipc_call(port as u64, &tx, &mut rx[..], TIMEOUT_MS);
     if n <= 0 {
         return Err(EAGAIN);
     }
