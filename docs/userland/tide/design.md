@@ -232,3 +232,12 @@ it; none won, so none is in the engine.
   in its place narrowed the loss but kept it: VNNI 18.78 to 17.58 and
   AMX 18.73 to 17.10 tok/s, no pair of six faster. One row at a time
   stays, for Q6_K too.
+- **The queries, keys and values (and the gate and up) in one hand-out
+  when decoding.** Every row of the three (or two) tensors in one pool
+  job, cutting the workers' meetings from 7 to 4 a layer, bit for bit
+  the same rows: tg128 on the VNNI class, 4 threads, six pairs, 18.62
+  to 17.99 tok/s (one pair faster), with llama.cpp no-AMX build at
+  20.4-21.8 in the same loop. The job went through `pool::each`, one
+  item a hand-out and its lists built per call; a later attempt should
+  hand out sixteen-row slices as `multiply` does. This guest allows 4
+  threads, so the case for many threads is untested here.
