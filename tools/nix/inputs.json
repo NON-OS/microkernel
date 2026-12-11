@@ -637,6 +637,19 @@
   "md": [],
   "signed": []
  },
+ "userland/agent_tokens_proofs": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "userland/agent_tokens",
+   "userland/agent_tokens_proofs",
+   "userland/nonos_hash",
+   "userland/tide_abi",
+   "userland/tide_engine"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/agentproof_proofs": {
   "exclude": [
    "userland/agentproof_proofs/fuzz"

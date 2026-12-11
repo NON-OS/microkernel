@@ -1,0 +1,20 @@
+# NØNOS userland: agent_tokens_proofs
+#
+# Host proofs for agent_tokens: the byte mapping over every byte, the Qwen2
+# pre-tokenizer against splits the regex module of Python made with the model
+# own expression, BPE merging by rank on a small vocabulary, special tokens
+# matched whole, and the chat layout. The tokenizer was also measured
+# against llama.cpp on a real Qwen2.5 vocabulary (README).
+
+[package]
+name = "agent_tokens_proofs"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+agent_tokens = { path = "../agent_tokens" }
