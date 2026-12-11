@@ -16,7 +16,7 @@
 
 //! The chosen network of the person, as connect and listen ask it.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use super::addr_route::{addr_route, Way};
 use super::app_route::chosen_for;
@@ -40,8 +40,8 @@ pub fn direct_chosen(pid: u32) -> bool {
 pub fn connect_way(pid: u32, mixnet: bool, stream: bool, dest: Option<[u8; 4]>) -> Way {
     let way = addr_route(mixnet, stream, dest, || direct_chosen(pid));
     match way {
-        Way::Refused(E_BAD_ADDR) => mk_debug(LOCAL_REFUSED.as_ptr(), LOCAL_REFUSED.len()),
-        Way::Refused(_) => mk_debug(CONNECT_REFUSED.as_ptr(), CONNECT_REFUSED.len()),
+        Way::Refused(E_BAD_ADDR) => debug_line(LOCAL_REFUSED.as_ref()),
+        Way::Refused(_) => debug_line(CONNECT_REFUSED.as_ref()),
         _ => 0,
     };
     way

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::clients::tcp;
 use crate::protocol::{E_NO_HANDLE, E_NO_TRANSPORT, E_OK, OP_LISTEN};
@@ -65,7 +65,7 @@ pub fn handle(pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 fn nsh_front_pid() -> Option<u32> {
     let name = b"nsh.front";
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 {
         return None;
     }
     Some(pid)

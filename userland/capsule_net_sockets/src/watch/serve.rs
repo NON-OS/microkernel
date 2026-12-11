@@ -25,7 +25,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_ipc_send_to_pid, mk_syscall_raw};
+use nonos_libc::{ipc_send_to_pid, mk_syscall_raw};
 use spin::Mutex;
 
 use super::body;
@@ -207,7 +207,7 @@ fn arm_core(mut seq: u64, due: &mut Vec<u32>) {
 fn ring(due: &[u32]) {
     let mut buf = vec![0u8; HEADER + TABLE_CAP * ENTRY];
     FAN.lock().ring(due, PORT, &mut buf, |tid, msg| {
-        match mk_ipc_send_to_pid(tid, msg.as_ptr(), msg.len()) {
+        match ipc_send_to_pid(tid, msg.as_ref()) {
             n if n >= 0 => Sent::Delivered,
             ERRNO_NOENT | ERRNO_PERM => Sent::Gone,
             _ => Sent::Busy,

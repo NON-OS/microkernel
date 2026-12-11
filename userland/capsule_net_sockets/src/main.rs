@@ -27,7 +27,7 @@ mod state;
 mod tunnel;
 mod watch;
 
-use nonos_libc::{heap_init, mk_exit, mk_ipc_recv};
+use nonos_libc::{heap_init, mk_exit, ipc_recv};
 
 const OWN_INBOX: u64 = 0;
 const RETRY_BACKOFF_MS: u64 = 250;
@@ -56,6 +56,6 @@ fn wait_for_setup() {
         if state::discover() {
             return;
         }
-        let _ = mk_ipc_recv(OWN_INBOX, idle.as_mut_ptr(), idle.len(), RETRY_BACKOFF_MS);
+        let _ = ipc_recv(OWN_INBOX, &mut idle[..], RETRY_BACKOFF_MS);
     }
 }

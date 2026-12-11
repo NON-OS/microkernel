@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::protocol::{
     E_BAD_LEN, E_NAME_REFUSED, E_NO_HANDLE, OP_CONNECT_HOST, OP_CONNECT_HOST_NB,
@@ -69,7 +69,7 @@ fn connect_host(pid: u32, op: u16, req: &Request, body: &[u8], tx: &mut [u8]) {
         Ok(ip) => finish_host::finish(pid, op, req, key, ip, port, tx),
         Err(errno) => {
             if errno == E_NAME_REFUSED {
-                mk_debug(NAME_REFUSED.as_ptr(), NAME_REFUSED.len());
+                debug_line(NAME_REFUSED.as_ref());
             }
             status_host::status(pid, op, req, errno, tx)
         }

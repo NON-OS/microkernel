@@ -25,7 +25,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 use core::fmt::Write;
 
-use nonos_libc::{mk_debug, mk_time_millis};
+use nonos_libc::{slice::bytes::debug_line, mk_time_millis};
 use nonos_route_link::{for_host, Route, RouteOpening};
 
 use super::rules::{free_stream, Phase};
@@ -58,11 +58,11 @@ pub fn begin(
     let route = for_host(route, &name, anon_port(route));
     let mut list = TUNNELS.lock();
     let Some(stream) = free_stream(list.iter().map(|e| e.stream)) else {
-        mk_debug(NO_STREAM.as_ptr(), NO_STREAM.len());
+        debug_line(NO_STREAM.as_ref());
         return E_TABLE_FULL;
     };
     let Ok(opening) = RouteOpening::begin_on(route, &name, port, SLICE_MS, stream) else {
-        mk_debug(DOWN.as_ptr(), DOWN.len());
+        debug_line(DOWN.as_ref());
         return E_NO_TRANSPORT;
     };
     list.retain(|e| e.key != key);

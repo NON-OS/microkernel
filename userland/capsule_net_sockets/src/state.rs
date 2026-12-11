@@ -16,7 +16,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 static TCP: AtomicU32 = AtomicU32::new(0);
 /// The process serving net.tcp: the only sender whose doorbell is taken.
@@ -74,7 +74,7 @@ pub fn discover() -> bool {
 fn lookup(name: &[u8]) -> Result<(u32, u32), ()> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 || port == 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 || port == 0 {
         return Err(());
     }
     Ok((port, pid))

@@ -25,7 +25,7 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_debug, mk_time_millis};
+use nonos_libc::{slice::bytes::debug_line, mk_time_millis};
 use nonos_route_link::{RouteStream, Slice};
 
 use super::open::SLICE_MS;
@@ -76,7 +76,7 @@ fn step(e: &mut Entry, tx: &mut [u8]) {
         e.link = Link::Open(opening.into_stream());
         e.phase = Phase::Open;
     } else {
-        mk_debug(FAILED.as_ptr(), FAILED.len());
+        debug_line(FAILED.as_ref());
         e.phase = Phase::Broken;
     }
     // A caller that stopped waiting before the answer came believes the
@@ -145,7 +145,7 @@ fn ended(stream: &RouteStream) -> bool {
 }
 
 fn broken(e: &mut Entry) {
-    mk_debug(FAILED.as_ptr(), FAILED.len());
+    debug_line(FAILED.as_ref());
     e.phase = Phase::Broken;
     e.link = Link::Done;
 }

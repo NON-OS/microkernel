@@ -17,7 +17,7 @@
 //! The network a caller leaves through: its app when its grant names
 //! one (O-N3), the default of the person otherwise.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 use nonos_route_choice::Chosen;
 
 use super::app_service::service_of;
@@ -32,6 +32,6 @@ pub fn chosen_for(pid: u32) -> Chosen {
 
 fn registered_pid(service: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(service.as_ptr(), service.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }
