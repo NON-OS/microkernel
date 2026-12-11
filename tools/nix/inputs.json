@@ -7687,6 +7687,7 @@
    "abi/driver_broker_abi.md",
    "abi/syscalls.toml",
    "abi/wire.toml",
+   "build_lab_nic.rs",
    "build_lab_nic_rule.rs",
    "formal/Formal/Data/CapBits.lean",
    "formal/Formal/Data/Syscalls.lean",

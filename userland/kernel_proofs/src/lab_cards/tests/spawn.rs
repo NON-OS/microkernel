@@ -40,7 +40,8 @@ fn a_lab_build_spawns_the_lab_driver_and_pins_it_and_no_other_build_does() {
         scope.contains("&& pinned(table::PINS, service, d.at)"),
         "the pins are applied to every claim"
     );
-    let build = read("build_lab_nic.rs");
+    // The build script, named from here so the flake carries it with this crate.
+    let build = include_str!("../../../../../build_lab_nic.rs");
     assert!(build.contains("(true, None) => panic!("), "a lab build without a location fails");
     // However rustfmt wraps the arm, it panics, naming the setting.
     let arm = build.find("(false, Some(_)) =>").expect("a location without a lab build");
