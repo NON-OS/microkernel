@@ -14,7 +14,12 @@ contract BondRegisterTest is BondFixture {
         assertEq(m.owner, g.owner);
         assertEq(m.bond, MIN_BOND);
         assertEq(bond.attestedRelease(g.machineId, 0), release);
-        assertEq(bond.drawWeight(), MIN_BOND);
+        assertEq(bond.drawWeight(), 0, "no draw weight before the warm-up");
+        assertEq(bond.warming(g.machineId), MIN_BOND);
+        vm.expectRevert(abi.encodeWithSignature("TargetOutOfRange(uint256)", 0));
+        bond.sample(0);
+        vm.warp(vm.getBlockTimestamp() + bond.WARMUP());
+        bond.warm(g.machineId);
         assertEq(bond.sample(0), g.machineId);
         assertEq(nox.balanceOf(address(bond)), MIN_BOND);
     }

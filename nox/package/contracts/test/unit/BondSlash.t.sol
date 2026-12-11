@@ -24,7 +24,7 @@ contract BondSlashTest is BondFixture {
         assertEq(m.bond, 0);
         assertEq(bond.credit(prover), 2_000 ether);
         assertEq(bond.pendingRewards(honest.machineId), 2_000 ether);
-        assertEq(bond.drawWeight(), 2_000 ether);
+        assertEq(bond.drawWeight() + bond.warming(honest.machineId), 2_000 ether);
         bond.claimRewards(honest.machineId);
         assertEq(bond.credit(honest.owner), 2_000 ether);
     }

@@ -72,13 +72,45 @@ contract BondExitTest is BondFixture {
         bond.requestExit(g.machineId);
     }
 
-    function test_topUpGrowsTheDrawWeight() public {
+    /// I19: new bond weighs in the draw only after WARMUP, and a top-up
+    /// restarts the wait for all of it still warming.
+    function test_newBondWeighsInTheDrawOnlyAfterItsWarmUp() public {
+        uint256 t0 = vm.getBlockTimestamp();
         Rig memory g = registered(MIN_BOND);
+        assertEq(bond.drawWeight(), 0);
+        assertEq(bond.totalActiveBond(), MIN_BOND, "it shares slashes at once");
+        vm.expectRevert(abi.encodeWithSelector(INoxMachineBondTypes.NotWarm.selector, t0 + 7 days));
+        bond.warm(g.machineId);
+        vm.warp(t0 + 6 days);
         mint(address(this), 500 ether);
         nox.approve(address(bond), 500 ether);
         bond.topUpBond(g.machineId, 500 ether);
+        assertEq(bond.warming(g.machineId), MIN_BOND + 500 ether);
+        vm.warp(t0 + 7 days);
+        vm.expectRevert(abi.encodeWithSelector(INoxMachineBondTypes.NotWarm.selector, t0 + 13 days));
+        bond.warm(g.machineId);
+        vm.warp(t0 + 13 days);
+        bond.warm(g.machineId);
         assertEq(bond.drawWeight(), MIN_BOND + 500 ether);
         assertEq(bond.totalBonded(), MIN_BOND + 500 ether);
+        vm.expectRevert(
+            abi.encodeWithSelector(INoxMachineBondTypes.NothingWarming.selector, g.machineId)
+        );
+        bond.warm(g.machineId);
+    }
+
+    function test_anExitTakesOutWarmAndWarmingBondAlike() public {
+        Rig memory g = registered(MIN_BOND);
+        vm.warp(vm.getBlockTimestamp() + 7 days);
+        bond.warm(g.machineId);
+        mint(address(this), 500 ether);
+        nox.approve(address(bond), 500 ether);
+        bond.topUpBond(g.machineId, 500 ether);
+        vm.prank(g.owner);
+        bond.requestExit(g.machineId);
+        assertEq(bond.drawWeight(), 0);
+        assertEq(bond.totalActiveBond(), 0);
+        assertEq(bond.warming(g.machineId), 0);
     }
 
     function test_withdrawCreditRefusesNothingAndZeroAddress() public {

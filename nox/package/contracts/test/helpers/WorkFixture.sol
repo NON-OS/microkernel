@@ -86,12 +86,18 @@ abstract contract WorkFixture is BondFixture {
         return nox.balanceOf(address(work)) == work.totalCredit() + work.held() + work.pooled();
     }
 
-    /// @dev Registers n bonded machines that can sit on juries.
+    /// @dev Registers n bonded machines and waits out their warm-up, so
+    /// they can sit on juries.
     function grow(uint256 n) internal {
+        uint256 from = city.length;
         for (uint256 i; i < n; ++i) {
             Rig memory g = registered(MIN_BOND);
             rigOf[g.machineId] = g;
             city.push(g);
+        }
+        vm.warp(vm.getBlockTimestamp() + bond.WARMUP());
+        for (uint256 i = from; i < city.length; ++i) {
+            bond.warm(city[i].machineId);
         }
     }
 

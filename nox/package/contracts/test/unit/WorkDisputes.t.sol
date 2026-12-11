@@ -41,7 +41,7 @@ contract WorkDisputesTest is WorkFixture {
         INoxJury.Panel memory p = jury.panelOf(juryId);
         assertEq(work.credit(bond.ownerOf(p.jurors[0])), JURY_FEE / 4);
         assertEq(work.credit(bond.ownerOf(p.jurors[4])), 0);
-        assertEq(work.weightOf(0, 1, bond.ownerOf(p.jurors[0])), 1);
+        assertEq(work.weightOf(work.epochNow(), 1, bond.ownerOf(p.jurors[0])), 1);
         assertEq(bond.machineOf(p.jurors[0]).locked, 0);
         assertTrue(balanceSheet());
     }
