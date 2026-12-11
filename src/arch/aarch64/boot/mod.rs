@@ -29,6 +29,8 @@ mod init;
 mod loader;
 mod memory;
 pub mod multicore;
+pub(crate) mod panel;
+mod panel_draw;
 mod pci_windows;
 mod platform_windows;
 mod refuse;

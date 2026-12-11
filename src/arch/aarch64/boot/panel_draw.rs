@@ -1,0 +1,64 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Drawing for the early panel console (panel.rs): one text cell row at a
+//! time, at twice the 8 by 16 font, through `ram_span` so the pixels land
+//! with the MMU off or on, cleaned to the point of coherency.
+
+pub(super) const SCALE: u32 = 2;
+pub(super) const CELL_W: u32 = 8 * SCALE;
+pub(super) const CELL_H: u32 = 16 * SCALE;
+
+/// Draw cell rows `[row, row + CELL_H)` across pixels `[from, to)` of the
+/// framebuffer at `base` (`at`: its stride and white): the glyph `bits` in
+/// its first cell, or blank where `bits` is all zero.
+pub(super) fn line(base: u64, at: (u64, u32), row: u32, (from, to): (u32, u32), bits: &[u8; 16]) {
+    let (stride, white) = at;
+    let len = u64::from(to - from) * 4;
+    for y in 0..CELL_H {
+        let pa = base + u64::from(row + y) * stride + u64::from(from) * 4;
+        let Some(px) = crate::arch::aarch64::mmu::pointer::ram_span(pa, len) else {
+            return;
+        };
+        let bits = bits[(y / SCALE) as usize];
+        for x in 0..(to - from) {
+            let on = x < CELL_W && bits & (0x80 >> (x / SCALE)) != 0;
+            // SAFETY: `ram_span` reached these `len` bytes of the framebuffer
+            // the loader handed over, RAM kept for it.
+            unsafe {
+                core::ptr::write_volatile(
+                    px.cast::<u32>().add(x as usize),
+                    if on { white } else { 0 },
+                )
+            };
+        }
+        clean(px as u64, len);
+    }
+}
+
+fn clean(at: u64, len: u64) {
+    let mut line = at & !63;
+    while line < at + len {
+        // SAFETY: cleaning a line of the framebuffer changes no memory.
+        unsafe {
+            core::arch::asm!("dc civac, {}", in(reg) line, options(nostack, preserves_flags))
+        };
+        line += 64;
+    }
+    // SAFETY: a data barrier so the cleaned lines reach memory before the
+    // next one is drawn; it changes no memory and no register.
+    unsafe { core::arch::asm!("dsb sy", options(nostack, preserves_flags)) };
+}

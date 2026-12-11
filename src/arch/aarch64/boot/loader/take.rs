@@ -57,7 +57,10 @@ pub(in crate::arch::aarch64::boot) fn take(
     if handoff.version != HANDOFF_VERSION || u64::from(handoff.size) != len {
         return Err(b"the handoff is another version or size than this kernel's");
     }
+    let fb = handoff.fb;
     COPY.call_once(|| handoff);
+    // A MacBook shows no UART: the console goes to the panel too (panel.rs).
+    crate::arch::aarch64::boot::panel::start(&fb);
     wipe_source_seed(at);
     Ok(())
 }

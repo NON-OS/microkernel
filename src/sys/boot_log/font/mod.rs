@@ -24,4 +24,4 @@ mod special;
 mod sym;
 mod upper;
 
-pub(super) use lookup::get_char_bitmap;
+pub(crate) use lookup::get_char_bitmap;
