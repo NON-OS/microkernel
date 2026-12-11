@@ -35,6 +35,7 @@ Nothing here is deployed on any network, and nothing here has been audited.
 | `tools/check_no_privilege.py` | fails on any privileged or upgrade path |
 | `tests/harness/` | test-only contracts: the modules initialised, a token, a bond |
 | `tests/spec.py` | the Lean specification as a Python oracle |
+| `tests/reference.py` | the Solidity reference deployed from its forge artifact, fee fixed at 10% |
 
 ## Build and test
 
@@ -46,6 +47,11 @@ python3 -I tools/check_no_privilege.py src/*.vy
 python3 -m pytest -q -p no:cacheprovider tests
 ```
 
+`test_differential.py` needs the reference built first
+(`cd nox/package/contracts && python3 -I tools/fetch_deps.py && forge build
+--no-lint`); without the artifact it is skipped, and CI does not build it
+yet.
+
 CI runs the same steps in `.github/workflows/nox-vyper.yml`.
 
 ## What the tests show
@@ -56,4 +62,5 @@ CI runs the same steps in `.github/workflows/nox-vyper.yml`.
 | `test_ledger.py` | cap schedule, exact settlement credits, pull payouts, exact pool shares, rolls, fee tokens refused | `capAt_eq`, `settle_pays`, `withdraw_own` |
 | `test_no_privilege.py` | the check passes `src/` and refuses 13 privileged patterns and 500 fuzzed stored-address gates; allows per-object roles | `caller_irrelevant`, `team_no_power` |
 | `test_orders.py` | pairing with the bond, signed listings and refused statements, a paid install settled with the exact split, escrow by confirmation and by window, stake freed after delisting | `settle_pays` |
+| `test_differential.py` | 200 random sequences of 30 calls run on the Vyper contract and on the Solidity reference: the same calls revert, and held funds, every non-team credit, the creator pool and weights, listings, orders and locked stake agree. The fee split is not compared: the reference splits 10/20/70 by design, the product 30/20/50 | `split_sum` pins the split |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |
