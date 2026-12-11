@@ -16,8 +16,8 @@
 """The suites that run in bounded boots (rounds.py): the steps file of a
 whole run in one boot, the line that resumes the runner inside a boot,
 the name its screenshots carry, and the lines that start it at a given
-test on a new disk. libc-test takes the index as its argument
-(userland/nonos_musl/test/runner.c). CPython regrtest keeps its place in
+test on a new disk. libc-test and libcxx-test take the index as their
+argument (userland/nonos_musl/test/runner.c, the runner of both). CPython regrtest keeps its place in
 /tmp/regrtest.at (userland/nonos_cpython/nonos_regrtest.py), so a boot
 writes that place, next test and no counts, then resumes from it."""
 
@@ -40,6 +40,12 @@ SUITES = {
         "type:libc-test resume",
         "run",
         lambda n: [f"type:libc-test {n}"],
+    ),
+    "libcxx-test": Suite(
+        ROOT / "userland/nonos_libcxx/test/libcxx-test.steps",
+        "type:libcxx-test resume",
+        "run",
+        lambda n: [f"type:libcxx-test {n}"],
     ),
     "regrtest": Suite(
         ROOT / "userland/nonos_cpython/test/regrtest.steps",

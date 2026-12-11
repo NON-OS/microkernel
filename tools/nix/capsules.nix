@@ -499,8 +499,35 @@ let
     { name = "quickjs-c-atomics.h"; path = get "${tag}/quickjs-c-atomics.h" "29883c742a5c512278fce54d19b1b9af949006e1d7dfc9ffa2e0946b184d8c5c"; }
   ];
 
+  # LLVM 21.1.8, the tarball userland/nonos_libcxx/build.sh pins and checks.
+  llvmProjectTarball = pkgs.fetchurl {
+    url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-21.1.8/llvm-project-21.1.8.src.tar.xz";
+    sha256 = "4633a23617fa31a3ea51242586ea7fb1da7140e426bd62fc164261fe036aa142";
+  };
+
+  # The libc++ std/containers tests as one program (userland/capsule_libcxx_test):
+  # the C library, libc++ on it, then build-libcxx-test.sh with ONLY.
+  libcxxTest = pkgs.stdenvNoCC.mkDerivation {
+    name = "nonos-upstream-libcxx-test";
+    src = src.paths [ "userland/nonos_musl" "userland/nonos_libcxx" "tools/nonos_libcxx_tests" ];
+    nativeBuildInputs = [ pins.llvm.clang-unwrapped pins.llvm.llvm pins.llvm.lld pins.cmake pkgs.ninja pkgs.gnumake pins.python ];
+    dontConfigure = true;
+    dontFixup = true;
+    buildPhase = ''
+      export HOME=$TMPDIR
+      MUSL_CC=clang MUSL_TARBALL=${pkgs.musl.src} bash userland/nonos_musl/build.sh $TMPDIR/musl
+      export NONOS_RT=${linuxBuiltins}/lib/libclang_rt.builtins-x86_64.a
+      mkdir -p $TMPDIR/dl && ln -s ${llvmProjectTarball} $TMPDIR/dl/llvm-project-21.1.8.src.tar.xz
+      LLVM_DL=$TMPDIR/dl NONOS_SYSROOT=$TMPDIR/musl/sysroot bash userland/nonos_libcxx/build.sh $TMPDIR/cxx x86_64
+      TEST_CXX=$TMPDIR/cxx/nonos-c++ TEST_CC=$TMPDIR/musl/nonos-cc ONLY=std/containers \
+        bash userland/nonos_libcxx/test/build-libcxx-test.sh $TMPDIR/cxx/src/libcxx $TMPDIR/lt
+    '';
+    installPhase = "install -D -m 0755 $TMPDIR/lt/libcxx-test $out/bin/libcxx-test";
+  };
+
   upstream = {
     libc-test = libcTest;
+    libcxx-test = libcxxTest;
     # wasm, the WebAssembly runtime, a development tool capsule.
     wasm = pkgs.stdenv.mkDerivation {
       name = "nonos-upstream-wasm";

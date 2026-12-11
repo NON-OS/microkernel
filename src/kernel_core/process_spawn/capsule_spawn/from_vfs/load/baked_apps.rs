@@ -70,4 +70,6 @@ pub(crate) const DEV_APPS: &[(&str, &str)] = &[
     ("tool.wasm", "systems.nonos.tool.wasm"),
     #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"))]
     ("tool.test262", "systems.nonos.tool.test262"),
+    #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"))]
+    ("tool.libcxx-test", "systems.nonos.tool.libcxx-test"),
 ];

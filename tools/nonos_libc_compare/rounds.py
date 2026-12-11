@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""libc-test and CPython regrtest in boots of a bounded length. A whole run
+"""libc-test, libcxx-test and CPython regrtest in boots of a bounded length. A whole run
 (31 rounds of about 8 minutes for libc-test, 60 for regrtest, after
 setup) does not fit one runner step, and each boot starts from a new disk,
 so the runner keeps no place from one boot to the next. A boot here runs a
@@ -23,7 +23,7 @@ within the boot. `next` reads the serial logs so far and says where the next boo
 starts: one past the last test begun, a test begun and not finished being
 left as it ended, or done once a summary is in.
 
-    python3 -m nonos_libc_compare.rounds steps [--suite regrtest] --from N --rounds R > boot.steps
+    python3 -m nonos_libc_compare.rounds steps [--suite libcxx-test|regrtest] --from N --rounds R > boot.steps
     python3 -m nonos_libc_compare.rounds next serial-1.log serial-2.log
 """
 

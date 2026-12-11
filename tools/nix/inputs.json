@@ -8621,6 +8621,7 @@
    "userland/capsule_keyring/Capsule.mk",
    "userland/capsule_lab_probe/Capsule.mk",
    "userland/capsule_libc_test/Capsule.mk",
+   "userland/capsule_libcxx_test/Capsule.mk",
    "userland/capsule_linux/Capsule.mk",
    "userland/capsule_linux/src/linux/attest.rs",
    "userland/capsule_linux/src/linux/attest_drive.rs",

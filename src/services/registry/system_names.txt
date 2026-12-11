@@ -334,6 +334,7 @@ endpoint.tool.install.reply
 endpoint.tool.js.reply
 endpoint.tool.jsonxf.reply
 endpoint.tool.libc-test.reply
+endpoint.tool.libcxx-test.reply
 endpoint.tool.model-fetch.reply
 endpoint.tool.pastel.reply
 endpoint.tool.recon-probe.reply
@@ -411,6 +412,7 @@ tool.install
 tool.js
 tool.jsonxf
 tool.libc-test
+tool.libcxx-test
 tool.model-fetch
 tool.pastel
 tool.recon-probe

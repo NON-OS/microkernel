@@ -336,6 +336,10 @@ let
     # test262, the JavaScript conformance runner, is a development tool alone.
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-test262" enabled) || loader == "dev-qemu")
       "nonos.toml: nonos-capsule-test262 is for development images only (dev = true)";
+
+    # The libc++ tests are a development tool, signed by a development seal alone.
+    assert lib.assertMsg (!(builtins.elem "nonos-capsule-libcxx-test" enabled) || loader == "dev-qemu")
+      "nonos.toml: nonos-capsule-libcxx-test is for development images only (dev = true)";
     assert lib.assertMsg (!(builtins.elem "nonos-capsule-go-tests" enabled && builtins.elem "nonos-capsule-attack" enabled))
       "nonos.toml: nonos-capsule-go-tests stays out of the attack suite's image (profile selftest)";
     # The sealed manifest of the meter is stale and no release profile names it:
