@@ -47,6 +47,8 @@ mod rtkit_tests;
 #[cfg(test)]
 mod smc_power_tests;
 #[cfg(test)]
+mod smc_probe_tests;
+#[cfg(test)]
 mod sme_layout_tests;
 #[cfg(test)]
 mod smc_tests;

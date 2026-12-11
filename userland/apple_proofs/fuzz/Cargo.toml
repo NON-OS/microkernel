@@ -167,3 +167,10 @@ path = "fuzz_targets/smc_power.rs"
 test = false
 doc = false
 bench = false
+
+[[bin]]
+name = "smc_probe"
+path = "fuzz_targets/smc_probe.rs"
+test = false
+doc = false
+bench = false

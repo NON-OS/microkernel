@@ -63,5 +63,8 @@ pub enum SessionError {
     Crashed,
     /// An application message before the handshake finished.
     Early(Message),
+    /// An application endpoint the coprocessor did not announce, or one
+    //those of / not an application.
+    Unannounced(u8),
     Stopped,
 }

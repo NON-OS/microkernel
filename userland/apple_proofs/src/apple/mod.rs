@@ -50,6 +50,8 @@ pub mod rtkit_endpoints;
 pub mod rtkit_out;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_session.rs"]
 pub mod rtkit_session;
+#[path = "../../../../src/arch/aarch64/apple/rtkit_session_app.rs"]
+mod rtkit_session_app;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_session_system.rs"]
 mod rtkit_session_system;
 #[path = "../../../../src/arch/aarch64/apple/rtkit_session_types.rs"]
@@ -58,6 +60,10 @@ pub mod rtkit_session_types;
 pub mod rtkit_system;
 #[path = "../../../../src/arch/aarch64/apple/smc.rs"]
 pub mod smc;
+#[path = "../../../../src/arch/aarch64/apple/smc_probe.rs"]
+pub mod smc_probe;
+#[path = "../../../../src/arch/aarch64/apple/smc_sram.rs"]
+pub mod smc_sram;
 #[path = "../../../../src/arch/aarch64/apple/smc_power.rs"]
 pub mod smc_power;
 #[path = "../../../../src/arch/aarch64/apple/smc_power_types.rs"]

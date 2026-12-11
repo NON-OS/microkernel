@@ -37,6 +37,7 @@ pub struct Session<R: AscRegs> {
     pub(super) given: u32,
     pub(super) ack: Option<u8>,
     pub(super) stopped: bool,
+    pub(super) app_started: [u32; 8],
 }
 
 impl<R: AscRegs> Session<R> {
@@ -51,6 +52,7 @@ impl<R: AscRegs> Session<R> {
             given: 0,
             ack: None,
             stopped: false,
+            app_started: [0; 8],
         };
         let _ = s.send(first);
         s
