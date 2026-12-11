@@ -59,39 +59,62 @@ def boot(args, serial):
     return subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), cmd
 
 
-def run(args):
-    os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
-    serial_path = args.out + ".serial.log"
-    if os.path.exists(serial_path):
-        os.remove(serial_path)
-    serial = Serial(serial_path)
-    qemu, cmd = boot(args, serial_path)
-    try:
+class City:
+    """A booted image with the City open from the Terminal, on Watch."""
+
+    def __init__(self, args):
+        os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+        path = args.out + ".serial.log"
+        if os.path.exists(path):
+            os.remove(path)
+        self.args, self.serial = args, Serial(path)
+        self.qemu, self.cmd = boot(args, path)
+
+    def __enter__(self):
+        try:
+            return self.open()
+        except BaseException:
+            self.qemu.kill()
+            raise
+
+    def open(self):
+        serial = self.serial
         serial.wait(lambda t: os.path.exists(QMP) and "[NONOS]" in t, 2, 600, "the first serial line")
         time.sleep(8)
-        qmp = Qmp(QMP)
+        self.qmp = Qmp(QMP)
         serial.wait(lambda t: DESKTOP in t, 6, 200, "the desktop")
-        time.sleep(args.settle)
-        qmp.key("esc", 5)
-        qmp.key("esc", 8)
-        qmp.key("ctrl+grave_accent", 4)
-        qmp.type("city")
-        qmp.key("ret", 5)
+        time.sleep(self.args.settle)
+        self.qmp.key("esc", 5)
+        self.qmp.key("esc", 8)
+        self.qmp.key("ctrl+grave_accent", 4)
+        self.qmp.type("city")
+        self.qmp.key("ret", 5)
         serial.wait(lambda t: readings(t), 10, 120, "the City's first [CITY-FT] line")
-        time.sleep(args.warm)
-        first, t0 = serial.next_reading()
-        time.sleep(args.window)
-        last, t1 = serial.next_reading()
-        out = result(args.size, first, last, t1 - t0)
-        out["qemu"] = cmd
-        with open(args.out, "w") as f:
+        return self
+
+    def keep(self, out, tag):
+        """Writes `out` with the QEMU command, and the serial lines tagged `tag`."""
+        out["qemu"] = self.cmd
+        with open(self.args.out, "w") as f:
             json.dump(out, f, indent=1)
-        with open(args.out + ".lines.txt", "w") as f:
-            f.write("".join(l + "\n" for l in serial.text().splitlines() if "[CITY-FT]" in l))
-        qmp.cmd("quit")
+        with open(self.args.out + ".lines.txt", "w") as f:
+            f.write("".join(l + "\n" for l in self.serial.text().splitlines() if tag in l))
+        self.qmp.cmd("quit")
         return out
-    finally:
+
+    def __exit__(self, failed, *_):
+        if failed:
+            self.qemu.kill()
         try:
-            qemu.wait(timeout=120)
+            self.qemu.wait(timeout=120)
         except subprocess.TimeoutExpired:
-            qemu.kill()
+            self.qemu.kill()
+
+
+def run(args):
+    with City(args) as city:
+        time.sleep(args.warm)
+        first, t0 = city.serial.next_reading()
+        time.sleep(args.window)
+        last, t1 = city.serial.next_reading()
+        return city.keep(result(args.size, first, last, t1 - t0), "[CITY-FT]")

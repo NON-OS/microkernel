@@ -13,18 +13,22 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""tools/nonos-city-gate --size WxH --out result.json [options]
+"""tools/nonos-city-gate --size WxH --out result.json [--recorder] [options]
 
-Boots the city development image (tools/nonos-dev-image --profile city),
-opens the City from the Terminal and leaves it on Watch. After --warm
-seconds it counts the City paints over --window seconds from its
-[CITY-FT] lines, and writes the result, the QEMU command, the serial log
-and every [CITY-FT] line beside --out. Run it from the repository root."""
+Boots the city development image (tools/nonos-dev-image --profile city) and
+opens the City from the Terminal, on Watch. After --warm seconds it counts
+the City paints over --window seconds from its [CITY-FT] lines. With
+--recorder it instead returns to the live city, waits --live seconds,
+rewinds 30 s, forks, opens the fork from the recordings and reads the
+City [CITY-REC] verdict on the replay. It writes the result, the QEMU
+command, the serial log and the lines it read beside --out. Run it from the
+repository root."""
 
 import argparse
 import json
 import sys
 
+from .recorder import run_recorder
 from .run import run
 
 
@@ -38,9 +42,11 @@ def main(argv=None):
     p.add_argument("--settle", type=int, default=90, help="seconds after the desktop is up")
     p.add_argument("--warm", type=int, default=120, help="seconds before the count")
     p.add_argument("--window", type=int, default=300, help="seconds counted")
+    p.add_argument("--recorder", action="store_true", help="the recorder gate, not the frame rate")
+    p.add_argument("--live", type=int, default=90, help="seconds on the live city before rewinding")
     args = p.parse_args(argv)
     try:
-        out = run(args)
+        out = run_recorder(args) if args.recorder else run(args)
     except (TimeoutError, ValueError, RuntimeError) as e:
         print(f"nonos-city-gate: {e}", file=sys.stderr)
         return 1
