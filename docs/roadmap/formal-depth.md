@@ -1,8 +1,8 @@
-# The road past seL4
+# Formal verification: the road past seL4
 
-Part of [DEPTH.md](../DEPTH.md).
-
-## 2. Roadmap
+The milestones past seL4, with their acceptance criteria and sizes. Where the
+proofs stand is [formal/DEPTH.md](../../formal/DEPTH.md); the extracted
+targets are [formal/proof-targets.md](../../formal/proof-targets.md).
 
 ### Acceptance criteria for every milestone
 
@@ -20,7 +20,7 @@ The program is about 25 to 40 person-years. Calendar time is five to eight years
 
 The abstract spec covers capabilities, IPC, memory objects and scheduling, together with its security invariants.
 
-**M1a: capabilities. Done in this session.** See §3.
+**M1a: capabilities.** Proved: `formal/Formal/Cap`.
 
 M1b to M1d extend `Formal/Cap` to:
 
@@ -71,12 +71,12 @@ Size: integrity 0.7 to 1 person-years; noninterference 3 to 4 person-years (seL4
 
 ### M4. SMP: past seL4
 
-seL4 has no SMP proof (§1). The NØNOS core single-lock design makes a proof tractable.
+seL4 has no SMP proof. The NØNOS core single-lock design makes a proof tractable.
 
 Theorems:
 
 1. `lock_linearizable`: under a memory model, every concurrent execution of the core is equivalent to some sequential `Step` sequence. Use RC11 or a Lean x86-TSO/ARMv8 model.
-2. The lock-free read path (`authority::snapshot`, the epoch check in `resolver`) refines an atomic read: no call is decided on a token older than a completed revoke. Today this is argued in a comment in `process/caps/authority.rs`.
+2. The lock-free read path (`authority::snapshot`, the epoch check in `resolver`) refines an atomic read: no call is decided on a token older than a completed revoke. This is argued in a comment in `process/caps/authority.rs`.
 3. TLB shootdown: after an unmap returns, no core translates the unmapped page.
 
 Size: 3 to 5 person-years. This is research; no verified OS kernel has a maintained SMP functional-correctness proof.
@@ -93,7 +93,7 @@ Size: 2 to 3 person-years. seL4 assumes boot entirely.
 
 ### M6. Devices, DMA and user memory
 
-The statements below were agreed with the drivers-and-userland session. They are stated against the broker of the today (`src/hardware/broker`), because that is what runs: claims are `(device, pid, epoch)` records, and drivers hold capability bits. The standard image carries 37 DMA-capable drivers, all CPL 3 capsules. No ring-0 code programs DMA except through the broker.
+The statements below are stated against the broker (`src/hardware/broker`), because that is what runs: claims are `(device, pid, epoch)` records, and drivers hold capability bits. The standard image carries 37 DMA-capable drivers, all CPL 3 capsules. No ring-0 code programs DMA except through the broker.
 
 **P1, DMA confinement.**
 
@@ -112,7 +112,7 @@ dma_confined : Reachable s → enforcing s → acsIsolated s f →
 unconfined_is_attested : ¬ enforcing s ∨ sharedGroup s → signedPosture s ≠ confined
 ```
 
-This fails today: the shared-group posture is in no signed field (ledger H-03). It needs a code change before it can be proved.
+This does not hold: the shared-group posture is in no signed field (ledger H-03). It needs a code change before it can be proved.
 
 **P1c, device revoke.**
 
@@ -135,14 +135,14 @@ mmio_grant_confined : Reachable s → g ∈ mmioGrants s →
 - RAM;
 - the kernel image;
 - every IOMMU register window;
-- the MSI window `0xFEE00000–0xFEF00000`;
-- the TPM window `0xFED40000–0xFED45000`;
+- the MSI window `0xFEE00000-0xFEF00000`;
+- the TPM window `0xFED40000-0xFED45000`;
 - every IOAPIC page;
 - the HPET page;
 - the LAPIC page;
 - every MCFG ECAM span.
 
-The last five were the H-01 hole; the fix of the drivers session for it is uncommitted. Without this theorem, a driver can remap other devices' BARs through ECAM and break P1 from the side.
+The last five are ledger H-01. Without this theorem, a driver can remap other devices' BARs through ECAM and break P1 from the side.
 
 **P2, user memory in system calls.**
 
@@ -163,7 +163,7 @@ driver_grant_bound : Reachable s → g ∈ grants s →
   liveClaim s g.owner (dev g) (epoch s) ∧ pciId (dev g) ∈ manifest g.owner
 ```
 
-It covers MMIO, PIO, IRQ and DMA grants. PIO grants exclude `0xCF8–0xCFF`. Configuration writes are limited to the claimed function command bits and the listed quirk bits (`command_rule.rs:51-63`).
+It covers MMIO, PIO, IRQ and DMA grants. PIO grants exclude `0xCF8-0xCFF`. Configuration writes are limited to the claimed function command bits and the listed quirk bits (`command_rule.rs:51-63`).
 
 **P4, availability (new).**
 
@@ -171,7 +171,7 @@ It covers MMIO, PIO, IRQ and DMA grants. PIO grants exclude `0xCF8–0xCFF`. Con
 no_unprivileged_oom : a capsule with only CoreExec, IPC and Memory cannot exhaust the kernel heap
 ```
 
-This is suspected false today (ledger H-06): `MkCapsuleLoad` holds five 16 MiB copies at once, and the IPC payload allocation cannot fail. The target quota-charged kernel objects make it provable.
+This is suspected false (ledger H-06): `MkCapsuleLoad` holds five 16 MiB copies at once, and the IPC payload allocation cannot fail. The target quota-charged kernel objects make it provable.
 
 **Basis.**
 
@@ -185,7 +185,7 @@ This is suspected false today (ledger H-06): `MkCapsuleLoad` holds five 16 MiB c
 
 **Ed25519.** `ed25519_verify_correct`: the extracted Rust verify equals RFC 8032 verify over the field and group defined in Lean. `verification/lean` has the field (`ed_field`), not the curve law.
 
-**ML-DSA-65 (FIPS 204).** Today it is C (pqclean, about 2,500 lines plus 1,094 lines of FIPS 202), so it is unextractable. Two options:
+**ML-DSA-65 (FIPS 204).** It is C (pqclean, about 2,500 lines plus 1,094 lines of FIPS 202), so it is unextractable. Two options:
 
 - Port it to Rust and extract it.
 - Leave ring 0 in phase 4 as the plan says, and prove the userland verifier instead.
@@ -213,14 +213,14 @@ WCET:
 - A loop-bound theorem for every core call: `step_bounded`, each call executes at most N extracted Lean steps. This is a bound on the program, not on time.
 - A hardware timing bound needs a timing model the vendors don't publish. State it as such.
 
-Time protection (cache colouring, flush-on-domain-switch) is research. seL4 has not proved it either. Target the Sison et al. hardware–software contract approach.
+Time protection (cache colouring, flush-on-domain-switch) is research. seL4 has not proved it either. Target the Sison et al. hardware-software contract approach.
 
 Size: 2 to 4 person-years. Status should be published as "not proved" until it is.
 
 ### Order
 
 ```
-M1a ─► M1b–d ─► M2 ─► M3
+M1a ─► M1b-d ─► M2 ─► M3
               │       └─► M4 (needs M2 single-lock shell)
               ├─► M5 ─► M7
               └─► M6

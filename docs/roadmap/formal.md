@@ -2,7 +2,8 @@
 
 The goal is a kernel proved more deeply than seL4: every property seL4
 proves, and proofs where seL4 has none. The full comparison, with sources,
-is [`formal/DEPTH.md`](../../formal/DEPTH.md). The current numbers are in
+is [`formal/DEPTH.md`](../../formal/DEPTH.md); the milestones in detail are in
+[formal-depth.md](formal-depth.md). The current numbers are in
 [`formal/SCOREBOARD.md`](../../formal/SCOREBOARD.md), generated from the
 built image.
 
@@ -23,13 +24,12 @@ and about 20 person-years. Its proofs do not cover:
 
 ## Where NØNOS stands
 
-NØNOS is behind seL4 on every row today; there is no whole-kernel
-refinement yet.
+NØNOS is behind seL4 on every row; there is no whole-kernel refinement.
 
-- The capability core is extracted whole with Aeneas, with no axiom, and
-  its step is proved total.
-- Copy, Mint, Move and Delete are proved to refine the abstract
-  specification (`Formal.Cap.Step`); badge authority is proved.
+- The capability core is extracted whole with Aeneas, with no axiom. From
+  a `Good` state every call of its `step` refines the abstract
+  specification (`Formal.Cap.Step`); IPC, notifications, object creation
+  and thread join and leave refine theirs; badge authority is proved.
 - Opaque declarations that Aeneas leaves as Lean axioms are counted on the
   scoreboard, as are the extracted modules that still contain `sorry`
   bodies. Both counts must reach zero, and the extraction tool must refuse
@@ -43,7 +43,7 @@ refinement yet.
 | M | Scope | Beyond seL4 | 0.9.4 target |
 |---|---|---|---|
 | M1 | abstract specification of the trusted core: capabilities, IPC, memory objects, scheduling | no | complete |
-| M2 | whole-core refinement, extracted Rust to specification | no | the whole capability core (Revoke and IPC transfer next) as one pure `step` |
+| M2 | whole-core refinement, extracted Rust to specification | no | the whole capability core as one pure `step`, called by the running kernel |
 | M3 | integrity, authority confinement, noninterference between capsules | no | integrity and confinement on the capability core |
 | M4 | multicore | yes | the capability core lock and orderings proved on n cores |
 | M5 | the boot chain and attestation: loader, stage 1, STARK verification, admission | yes | the image checks shared by stage 1 and the loader |
