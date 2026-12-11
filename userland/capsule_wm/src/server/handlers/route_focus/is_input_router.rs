@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::state::Context;
 
@@ -23,7 +23,7 @@ const INPUT_ROUTER: &[u8] = b"input_router";
 fn lookup_router_pid() -> u32 {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(INPUT_ROUTER.as_ptr(), INPUT_ROUTER.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(INPUT_ROUTER.as_ref(), Some(&mut port), Some(&mut pid));
     if rc >= 0 && port != 0 {
         pid
     } else {

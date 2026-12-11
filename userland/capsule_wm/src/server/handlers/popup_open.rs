@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::protocol::{response_header, write_status, Request, E_INVAL, E_NOENT, E_NOMEM, HDR_LEN};
 use crate::server::respond;
@@ -67,5 +67,5 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
     write_status(tx, 0);
     let at = HDR_LEN + STATUS_LEN;
     tx[at..at + POPUP_OPEN_RESP_LEN].copy_from_slice(&encode(&placed));
-    let _ = mk_ipc_reply(sender_pid, tx.as_ptr(), at + POPUP_OPEN_RESP_LEN);
+    let _ = ipc_reply(sender_pid, &tx[..at + POPUP_OPEN_RESP_LEN]);
 }

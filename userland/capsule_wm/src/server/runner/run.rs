@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_recv_from;
+use nonos_libc::ipc_recv_from;
 
 use crate::protocol::{parse, HDR_LEN, IPC_PAYLOAD_MAX};
 use crate::server::display_refresh::{places, refresh};
@@ -52,7 +52,7 @@ pub fn run(mut ctx: Context) -> ! {
         let owed = ctx.restack.owed() || !ctx.owed_keys.is_empty();
         let wait = if owed { OWED_RECV_TIMEOUT_MS } else { RECV_TIMEOUT_MS };
         let mut sender_pid = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), wait, &mut sender_pid);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], wait, &mut sender_pid, None);
         if n <= 0 || sender_pid == 0 {
             continue;
         }

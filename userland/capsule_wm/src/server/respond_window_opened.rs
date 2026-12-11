@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::geometry::Rect;
 use crate::protocol::{response_header, write_status, Request, HDR_LEN, WINDOW_OPEN_RESP_LEN};
@@ -26,5 +26,5 @@ pub fn window_opened(sender_pid: u32, req: &Request, errno: i32, rect: Rect, tx:
     tx[HDR_LEN + 8..HDR_LEN + 12].copy_from_slice(&rect.y.to_le_bytes());
     tx[HDR_LEN + 12..HDR_LEN + 16].copy_from_slice(&rect.width.to_le_bytes());
     tx[HDR_LEN + 16..HDR_LEN + 20].copy_from_slice(&rect.height.to_le_bytes());
-    mk_ipc_reply(sender_pid, tx.as_ptr(), HDR_LEN + WINDOW_OPEN_RESP_LEN)
+    ipc_reply(sender_pid, &tx[..HDR_LEN + WINDOW_OPEN_RESP_LEN])
 }

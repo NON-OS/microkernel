@@ -19,7 +19,7 @@
 //! broadcast to lifecycle subscribers is focus_notify; this one names only
 //! the window of the project, so no app learns which other app is in front.
 
-use nonos_libc::{mk_ipc_send_to_pid, mk_pid_alive, mk_yield};
+use nonos_libc::{ipc_send_to_pid, mk_pid_alive, mk_yield};
 
 use crate::focus::model::FocusedRef;
 use crate::focus::notice::keys_notices;
@@ -55,5 +55,5 @@ fn send(notice: &Owed) -> Sent {
     let mut frame = [0u8; NOTIFY_LEN];
     let has = notice.has as u32;
     encode_notify(&mut frame, NOTIFY_KIND_KEYS, notice.owner_pid, notice.window_id, has, 0);
-    sent(mk_ipc_send_to_pid(notice.owner_pid, frame.as_ptr(), frame.len()))
+    sent(ipc_send_to_pid(notice.owner_pid, frame.as_ref()))
 }

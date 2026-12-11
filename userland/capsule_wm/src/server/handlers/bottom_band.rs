@@ -17,7 +17,7 @@
 //! The band at the foot of the screen: set by the desktop shell alone, by the
 //! pid the kernel stamps on the request, and read by anyone sizing a window.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::protocol::{
     response_header, write_status, Request, BOTTOM_BAND_LEN, E_INVAL, E_PERM, HDR_LEN, STATUS_LEN,
@@ -55,5 +55,5 @@ pub fn query(ctx: &Context, sender_pid: u32, req: &Request, tx: &mut [u8]) {
     tx[off..off + BOTTOM_BAND_LEN].copy_from_slice(&logical.to_le_bytes());
     response_header(tx, req, (STATUS_LEN + BOTTOM_BAND_LEN) as u32);
     write_status(tx, 0);
-    let _ = mk_ipc_reply(sender_pid, tx.as_ptr(), off + BOTTOM_BAND_LEN);
+    let _ = ipc_reply(sender_pid, &tx[..off + BOTTOM_BAND_LEN]);
 }

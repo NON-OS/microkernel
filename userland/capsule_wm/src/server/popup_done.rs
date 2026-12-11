@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_send_to_pid, mk_yield};
+use nonos_libc::{ipc_send_to_pid, mk_yield};
 
 use crate::protocol::notify_send::offer;
 use crate::protocol::{encode_notify, NOTIFY_KIND_POPUP_DONE, NOTIFY_LEN};
@@ -30,7 +30,7 @@ pub fn close_popups(ctx: &mut Context, owner_pid: u32, window_id: u32, itself: b
     for &id in closed[..n].iter() {
         let mut frame = [0u8; NOTIFY_LEN];
         encode_notify(&mut frame, NOTIFY_KIND_POPUP_DONE, owner_pid, id, 0, 0);
-        let send = || mk_ipc_send_to_pid(owner_pid, frame.as_ptr(), frame.len());
+        let send = || ipc_send_to_pid(owner_pid, frame.as_ref());
         let _ = offer(send, || {
             let _ = mk_yield();
         });

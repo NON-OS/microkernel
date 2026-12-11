@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_send_to_pid, mk_yield};
+use nonos_libc::{ipc_send_to_pid, mk_yield};
 
 use crate::protocol::notify_send::offer;
 use crate::protocol::{encode_notify, NOTIFY_LEN};
@@ -33,7 +33,7 @@ pub fn broadcast(
     let mut stale = [0u32; crate::state::subscriptions::MAX_SUBSCRIBERS];
     let mut stale_count = 0usize;
     for pid in ctx.subscriptions.iter() {
-        let send = || mk_ipc_send_to_pid(pid, frame.as_ptr(), frame.len());
+        let send = || ipc_send_to_pid(pid, frame.as_ref());
         let gone = offer(send, || {
             let _ = mk_yield();
         });

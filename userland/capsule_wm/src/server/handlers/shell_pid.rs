@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const DESKTOP_SHELL: &[u8] = b"desktop_shell";
 
@@ -24,7 +24,7 @@ const DESKTOP_SHELL: &[u8] = b"desktop_shell";
 pub(super) fn shell_pid() -> u32 {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(DESKTOP_SHELL.as_ptr(), DESKTOP_SHELL.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(DESKTOP_SHELL.as_ref(), Some(&mut port), Some(&mut pid));
     if rc >= 0 && port != 0 {
         pid
     } else {
