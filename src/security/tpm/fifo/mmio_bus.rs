@@ -40,7 +40,7 @@ impl FifoBus for MmioBus {
     }
 
     fn write8(&mut self, offset: u32, value: u8) {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - reachable only from `transact`, whose
+        // SAFETY: reachable only from `transact`, whose
         // caller owns the command; `run_command` owns the register sequence.
         let _ = unsafe { write8(offset, value) };
     }

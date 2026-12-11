@@ -26,7 +26,7 @@ use super::park::checkpoint;
 pub(super) unsafe fn finish(cpu_id: u32) -> super::user_setup::Prepared {
     // The trampoline leaves CR4.OSXSAVE clear and XCR0 unset, so AVX code
     // faulted here and an area saved on the boot CPU could not be restored.
-    // SAFETY: eKisNonos <ekisanon@proton.me> - once, during this AP bring-up, interrupts off.
+    // SAFETY: once, during this AP bring-up, interrupts off.
     unsafe { crate::arch::x86_64::cpu::xstate::mirror_on_ap() };
     checkpoint(cpu_id);
 

@@ -57,7 +57,7 @@ fn platform_bit(rec: &crate::hardware::broker::DeviceRecord) -> Option<bool> {
     let page = at & !(PAGE - 1);
     with_bar_page(page, |va| {
         let reg = |r: u64| (va + (at - page) + r) as *mut u32;
-        // SAFETY: eKisNonos <ekisanon@proton.me> - both registers lie inside the BAR (checked
+        // SAFETY: both registers lie inside the BAR (checked
         // against its size above) and inside the one uncached page just mapped,
         // which is unmapped once this returns and used by nothing else.
         let read = |r: u64| unsafe { core::ptr::read_volatile(reg(r)) };

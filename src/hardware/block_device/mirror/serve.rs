@@ -32,7 +32,7 @@ pub(in crate::hardware::block_device) fn read(lba: u64, out: &mut [u8]) -> bool 
     let held = m.extents[..m.count].iter().find(|(e, _)| lba >= e.lba && end <= e.lba + e.sectors);
     let Some((e, virt)) = held else { return false };
     let from = (lba - e.lba) as usize * 512;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the range lies inside an extent the loader
+    // SAFETY: the range lies inside an extent the loader
     // filled, checked under the directmap when the record was found, and
     // nothing writes to it after the loader.
     let bytes =

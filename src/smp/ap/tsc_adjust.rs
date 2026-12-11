@@ -45,7 +45,7 @@ fn supported() -> bool {
 /// On the boot CPU, before any AP is started.
 pub(crate) fn record_boot_cpu() {
     if supported() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the MSR exists when CPUID says so, and
+        // SAFETY: the MSR exists when CPUID says so, and
         // reading it changes nothing.
         BOOT_VALUE.store(unsafe { rdmsr(IA32_TSC_ADJUST) }, Ordering::Release);
         BOOT_KNOWN.store(true, Ordering::Release);
@@ -59,11 +59,11 @@ pub(super) fn align(cpu_id: u32) {
         return;
     }
     let want = BOOT_VALUE.load(Ordering::Acquire);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the MSR exists when CPUID says so, and
+    // SAFETY: the MSR exists when CPUID says so, and
     // reading it changes nothing.
     let was = unsafe { rdmsr(IA32_TSC_ADJUST) };
     if was != want {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - writing it moves the TSC of only this CPU, by
+        // SAFETY: writing it moves the TSC of only this CPU, by
         // the difference, and nothing on this CPU has read the time yet.
         unsafe { wrmsr(IA32_TSC_ADJUST, want) };
         WAS[cpu].store(was, Ordering::Relaxed);

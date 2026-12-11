@@ -42,7 +42,7 @@ pub(super) struct Quoted {
 pub(super) fn quote_pcrs(ak: u32, qualifying: &[u8]) -> Result<Quoted, AttestDocError> {
     let read = || read_pcrs(&QUOTED_PCRS).map_err(|_| AttestDocError::PcrRead);
     let cmd = build_quote(ak, qualifying, &QUOTED_PCRS);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - a quote reads PCR state and signs it. It
+    // SAFETY: a quote reads PCR state and signs it. It
     // creates no objects and changes no key material.
     let quote = |buf: &mut [u8]| unsafe { transact_resending(&cmd, buf) };
     quote_with(qualifying, read, |buf| quote(buf).map_err(AttestDocError::Tpm))

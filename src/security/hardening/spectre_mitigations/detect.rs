@@ -33,7 +33,7 @@ pub fn detect_vulnerabilities() -> CpuVulnerabilities {
     let mut vulns = CpuVulnerabilities::default();
 
     if cpuid::has_arch_capabilities() {
-        // SAFETY: ek@nonos.systems - CPUID reported ARCH_CAPABILITIES, so this
+        // SAFETY: CPUID reported ARCH_CAPABILITIES, so this
         // MSR exists on this part and reading it has no side effect.
         let caps = unsafe { rdmsr(MSR_IA32_ARCH_CAPABILITIES) };
 

@@ -39,7 +39,7 @@ pub unsafe fn transact_resending(cmd: &[u8], out: &mut [u8]) -> Result<usize, Tp
     let mut tries = 1;
     loop {
         /*
-         * SAFETY: eKisNonos <ekisanon@proton.me> - the caller accepted the command
+         * SAFETY: the caller accepted the command
          * meaning, and a command answered TPM_RC_RETRY never started, so
          * sending it again runs it at most once.
          */

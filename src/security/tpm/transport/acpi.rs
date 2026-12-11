@@ -62,7 +62,7 @@ pub(in crate::security::tpm) fn control_area() -> Option<u64> {
 fn bytes<const N: usize>(base: *const u8, at: usize) -> [u8; N] {
     let mut out = [0u8; N];
     for (i, slot) in out.iter_mut().enumerate() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `base` is the directmap view of a table
+        // SAFETY: `base` is the directmap view of a table
         // the ACPI parser found in the root table; every offset read is
         // below its length bounded to MAX_LEN, and the first read is inside
         // the fixed 36-byte header every table has.

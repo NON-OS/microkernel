@@ -29,13 +29,13 @@ pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
     // The LAPIC of this AP comes out of INIT/SIPI software-disabled. The mode and
     // MMIO mapping were adopted from the BSP before the SIPI, so only the
     // per-CPU register programming runs here.
-    // SAFETY: eKisNonos <ekisanon@proton.me> - runs once on this AP before any interrupt is
-    // enabled, and touches the LAPIC registers of only this CPU.
     CPU_DESCRIPTORS[cpu_id as usize].set_stage(crate::smp::Stage::ApEntered);
     checkpoint(cpu_id);
     #[cfg(any(feature = "nonos-smp-park-proof", feature = "nonos-smp-stuck-proof"))]
     super::park_proof::proof_stall(cpu_id);
     checkpoint(cpu_id);
+    // SAFETY: runs once on this AP before any interrupt is enabled (this
+    // function contract), and touches the LAPIC registers of only this CPU.
     unsafe { crate::arch::x86_64::interrupt::apic::init_ap_lapic() };
     checkpoint(cpu_id);
     let apic_id = crate::arch::interrupt_controller::local_id();
@@ -49,7 +49,7 @@ pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
     crate::smp::percpu::init_ap(cpu_id as usize);
     checkpoint(cpu_id);
 
-    // SAFETY: eKisNonos <ekisanon@proton.me> - GDT and TSS must be loaded before anything
+    // SAFETY: GDT and TSS must be loaded before anything
     // that can fault. `cpu_id` indexes the per-CPU structures of this AP, which
     // the BSP allocated before releasing it.
     unsafe {
@@ -59,7 +59,8 @@ pub(super) unsafe fn bring_up(cpu_id: u32) -> super::user_setup::Prepared {
     crate::arch::set_percpu_base(crate::smp::percpu::current().self_ptr);
     checkpoint(cpu_id);
 
-    // SAFETY: eKisNonos <ekisanon@proton.me> - same AP, same claim, interrupts still masked.
+    // SAFETY: finish asks to run once per AP from bring_up with interrupts
+    // masked; this is that AP, its claim passed, nothing has unmasked them.
     let user = unsafe { super::bring_up_late::finish(cpu_id) };
     checkpoint(cpu_id);
 

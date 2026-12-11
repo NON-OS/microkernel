@@ -52,7 +52,7 @@ impl Drop for Response {
 pub(in crate::security::tpm) fn run(cmd: &[u8]) -> Result<Response, KeyError> {
     let mut buf = [0u8; RESPONSE_MAX];
     /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - every command built under security::tpm
+     * SAFETY: every command built under security::tpm
      * creates or flushes a transient object, starts a session, signs, hashes,
      * or reads: PCRs, the rollback counter, and the EK certificate indices
      * 0x01C00002 and 0x01C0000A; or extends PCR 14, which the next reset

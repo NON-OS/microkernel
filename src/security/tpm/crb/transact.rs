@@ -31,7 +31,7 @@ pub(in crate::security::tpm) unsafe fn transact(
 ) -> Result<usize, TpmError> {
     locality::probe()?;
     locality::acquire()?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the register window is mapped and locality is
+    // SAFETY: the register window is mapped and locality is
     // granted, which is what `execute` requires of its caller.
     let result = unsafe { exec::execute(cmd, out) };
     locality::release();

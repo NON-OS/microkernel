@@ -32,7 +32,7 @@ fn register(offset: u32, width: usize) -> Result<usize, TpmError> {
 
 pub(in crate::security::tpm) fn read8(offset: u32) -> Result<u8, TpmError> {
     let at = register(offset, 1)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `at` lies inside the live uncached device
+    // SAFETY: `at` lies inside the live uncached device
     // mapping made by `init_window`; a byte read of a TPM register has no
     // side effect beyond the FIFO data port, whose caller owns the sequencing.
     Ok(unsafe { core::ptr::read_volatile(at as *const u8) })
@@ -40,7 +40,7 @@ pub(in crate::security::tpm) fn read8(offset: u32) -> Result<u8, TpmError> {
 
 pub(in crate::security::tpm) fn read32(offset: u32) -> Result<u32, TpmError> {
     let at = register(offset, 4)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - as `read8`; TPM registers tolerate an aligned
+    // SAFETY: as `read8`; TPM registers tolerate an aligned
     // 32-bit read.
     Ok(unsafe { core::ptr::read_volatile(at as *const u32) })
 }
@@ -50,7 +50,7 @@ pub(in crate::security::tpm) fn read32(offset: u32) -> Result<u32, TpmError> {
 /// the sequencing the part expects around it.
 pub(in crate::security::tpm) unsafe fn write8(offset: u32, value: u8) -> Result<(), TpmError> {
     let at = register(offset, 1)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - inside the mapping, as `read8`; the caller
+    // SAFETY: inside the mapping, as `read8`; the caller
     // promised the sequencing.
     unsafe { core::ptr::write_volatile(at as *mut u8, value) };
     Ok(())
@@ -60,7 +60,7 @@ pub(in crate::security::tpm) unsafe fn write8(offset: u32, value: u8) -> Result<
 /// As [`write8`].
 pub(in crate::security::tpm) unsafe fn write32(offset: u32, value: u32) -> Result<(), TpmError> {
     let at = register(offset, 4)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - inside the mapping, as `read32`; the caller
+    // SAFETY: inside the mapping, as `read32`; the caller
     // promised the sequencing.
     unsafe { core::ptr::write_volatile(at as *mut u32, value) };
     Ok(())

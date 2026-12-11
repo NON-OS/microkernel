@@ -31,7 +31,7 @@ pub(crate) fn module_bytes(kind: u32, max: u64) -> Option<&'static [u8]> {
     phys_to_virt(PhysAddr::new(last))?;
     let virt = phys_to_virt(PhysAddr::new(m.base))?;
     /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - the loader left this region in loader memory,
+     * SAFETY: the loader left this region in loader memory,
      * which the kernel never frees or writes, and both of its ends were just
      * found under the directmap.
      */

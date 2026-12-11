@@ -70,7 +70,7 @@ fn copy() -> Option<&'static Copy> {
         let last = m.base.checked_add(len as u64 - 1)?;
         phys_to_virt(PhysAddr::new(last))?;
         let at = phys_to_virt(PhysAddr::new(m.base))?.as_u64();
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the loader read whole pages into loader
+        // SAFETY: the loader read whole pages into loader
         // memory, which the kernel never frees, so the bytes up to the end of
         // the last sector are there; both ends were just checked to lie under
         // the directmap.
@@ -93,7 +93,7 @@ fn span(lba: u64, len: usize) -> Option<&'static mut [u8]> {
     }
     let c = copy()?;
     let off = offset(lba, len, c.len)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - in bounds of the copy of the loader, checked
+    // SAFETY: in bounds of the copy of the loader, checked
     // above; every access to it holds LOCK.
     Some(unsafe { core::slice::from_raw_parts_mut((c.at as usize + off) as *mut u8, len) })
 }

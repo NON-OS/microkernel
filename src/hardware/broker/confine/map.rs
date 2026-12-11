@@ -46,11 +46,11 @@ pub(in crate::hardware::broker) fn map(
         return if physical { Ok((phys, false)) } else { Err(NoAddress::Unconfined) };
     };
     let iova = iova::take(c, length).ok_or(NoAddress::Failed)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `[phys, phys+length)` is a zeroed run the broker
-    // frees only after `unmap` returns true or a refused map is known to have
-    // left it unmapped; or, with `DOORBELL`, an MSI doorbell page whose one
-    // register takes a message and reads as zero. `[iova, iova+length)` is fresh
-    // from the allocator of this domain; both are page aligned.
+    // SAFETY: `[phys, phys+length)` is a zeroed run the broker frees only after
+    // `unmap` returns true or a refused map is known to have left it unmapped;
+    // or, with `DOORBELL`, an MSI doorbell page whose one register takes a
+    // message and reads as zero. `[iova, iova+length)` is fresh from this
+    // the allocator of the domain; both are page aligned.
     match unsafe { c.domain.map(iova, PhysAddr::new(phys), length as usize, access) } {
         Ok(()) => Ok((iova, true)),
         // Entries written but not confirmed, or a map the unit may still

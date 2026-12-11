@@ -28,7 +28,7 @@ pub(super) fn read_response(out: &mut [u8]) -> Result<usize, TpmError> {
     }
     let mut header = [0u8; 10];
     for (i, b) in header.iter_mut().enumerate() {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the first ten bytes of the response
+        // SAFETY: the first ten bytes of the response
         // buffer the part published, whose size was checked above.
         *b = unsafe { core::ptr::read_volatile((buffer.virt as *const u8).add(i)) };
     }
@@ -37,7 +37,7 @@ pub(super) fn read_response(out: &mut [u8]) -> Result<usize, TpmError> {
         return Err(TpmError::InvalidResponse);
     }
     for (i, slot) in out.iter_mut().enumerate().take(size) {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - bounded by `size`, itself bounded by the
+        // SAFETY: bounded by `size`, itself bounded by the
         // published buffer size and the slice of the caller.
         *slot = unsafe { core::ptr::read_volatile((buffer.virt as *const u8).add(i)) };
     }

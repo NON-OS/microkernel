@@ -101,7 +101,7 @@ fn map(phys: u64, size: u64) -> Result<u64, TpmError> {
 /// One control register, at `offset` from the start of the control area.
 pub(super) fn read(offset: u32) -> Result<u32, TpmError> {
     let at = control()? + offset as u64;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - inside the uncached control area mapping,
+    // SAFETY: inside the uncached control area mapping,
     // whose span covers every register offset this driver names.
     Ok(unsafe { core::ptr::read_volatile(at as *const u32) })
 }
@@ -111,7 +111,9 @@ pub(super) fn read(offset: u32) -> Result<u32, TpmError> {
 /// the sequence.
 pub(super) unsafe fn write(offset: u32, value: u32) -> Result<(), TpmError> {
     let at = control()? + offset as u64;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - as `read`; the caller owns the sequence.
+    // SAFETY: as in `read`: inside the uncached control area mapping, whose
+    // span covers every register this driver names; the caller owns the
+    // sequence.
     unsafe { core::ptr::write_volatile(at as *mut u32, value) };
     Ok(())
 }

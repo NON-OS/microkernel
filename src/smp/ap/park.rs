@@ -34,7 +34,7 @@ pub(super) fn checkpoint(cpu_id: u32) {
     }
     claim.ap_park();
     loop {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - masks and halts this CPU only; it holds
+        // SAFETY: masks and halts this CPU only; it holds
         // no lock and owes no one an answer.
         unsafe { core::arch::asm!("cli", "hlt", options(nostack)) };
     }

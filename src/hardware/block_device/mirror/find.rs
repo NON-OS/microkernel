@@ -40,7 +40,7 @@ pub(super) fn mirror() -> Option<&'static Mirror> {
 fn load() -> Option<Mirror> {
     let m = find(MODULE_KIND_DISK_MIRROR as u64).filter(|m| m.size == LEN as u64)?;
     let at = mapped(m.base, LEN as u64)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the loader wrote the record into loader
+    // SAFETY: the loader wrote the record into loader
     // memory, which the kernel never frees, and both its ends were just
     // checked to lie under the directmap.
     let r = unsafe { core::ptr::read_unaligned(at as *const Record) };

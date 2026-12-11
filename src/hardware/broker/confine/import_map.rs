@@ -31,7 +31,7 @@ struct InDomain<'a>(&'a IommuDomain, (bool, bool));
 
 impl Space for InDomain<'_> {
     fn map(&mut self, iova: u64, phys: u64, len: u64) -> Step {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - `[phys, phys+len)` is a run of a surface
+        // SAFETY: `[phys, phys+len)` is a run of a surface
         // frames, which the attach of the lender keeps allocated until the import
         // is taken out (dma/import drops it before the attach goes), and which
         // are quarantined if that unmap fails. `[iova, iova+len)` is fresh from

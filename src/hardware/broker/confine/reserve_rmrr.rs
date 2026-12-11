@@ -51,7 +51,7 @@ pub(super) fn map_reserved(
             Verdict::Held => c.rmrr.push(Held { base, end, device: device_id }),
             Verdict::Map => {
                 let len = (end - base) as usize;
-                // SAFETY: eKisNonos <ekisanon@proton.me> - `[base, end)` is a region firmware
+                // SAFETY: `[base, end)` is a region firmware
                 // reserved for the DMA of this device, outside every usable RAM run
                 // the allocator was given, so no frame of it is ever handed
                 // out; its IOVA overlaps no grant and no other region here.

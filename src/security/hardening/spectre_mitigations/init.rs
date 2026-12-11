@@ -33,7 +33,7 @@ pub fn init() -> Result<(), &'static str> {
     crate::log::info!("[SECURITY] Initializing side-channel mitigations...");
 
     let vulns = detect_vulnerabilities();
-    // SAFETY: ek@nonos.systems - the swap above makes this the only path that
+    // SAFETY: the swap above makes this the only path that
     // ever reaches here, and it runs before any other CPU is started.
     unsafe {
         CPU_VULNERABILITIES = vulns;
@@ -41,7 +41,8 @@ pub fn init() -> Result<(), &'static str> {
     report::vulnerabilities(vulns);
 
     let status = enable_mitigations();
-    // SAFETY: ek@nonos.systems - as above; single initialisation path.
+    // SAFETY: the swap above makes this the only path that ever writes
+    // MITIGATION_STATUS, before any other CPU is started.
     unsafe {
         MITIGATION_STATUS = status;
     }
@@ -52,12 +53,12 @@ pub fn init() -> Result<(), &'static str> {
 }
 
 pub fn get_vulnerabilities() -> CpuVulnerabilities {
-    // SAFETY: ek@nonos.systems - written once during init, read-only after.
+    // SAFETY: written once during init, read-only after.
     unsafe { CPU_VULNERABILITIES }
 }
 
 pub fn get_mitigation_status() -> MitigationStatus {
-    // SAFETY: ek@nonos.systems - written once during init, read-only after.
+    // SAFETY: written once during init, read-only after.
     unsafe { MITIGATION_STATUS }
 }
 

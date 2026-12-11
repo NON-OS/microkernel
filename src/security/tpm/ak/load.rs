@@ -41,7 +41,7 @@ pub fn load_ak() -> Result<u32, TpmError> {
     }
     let cmd = build_create_primary();
     let mut buf = [0u8; RESPONSE_MAX];
-    // SAFETY: eKisNonos <ekisanon@proton.me> - deriving a primary key creates a transient
+    // SAFETY: deriving a primary key creates a transient
     // object. It writes no NV state and cannot displace an existing key.
     let len = unsafe { transact(&cmd, &mut buf) }?;
     let handle = parse_handle(&buf[..len])?;

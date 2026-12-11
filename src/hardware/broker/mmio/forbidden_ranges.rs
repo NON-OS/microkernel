@@ -70,7 +70,7 @@ pub(crate) fn ram() -> Option<Vec<(u64, u64)>> {
         return None;
     }
     let base = crate::memory::unified::phys_to_virt(PhysAddr::new(map.ptr))?.as_u64();
-    // SAFETY: eKisNonos <ekisanon@proton.me> - init_handoff checked ptr below the 48-bit
+    // SAFETY: init_handoff checked ptr below the 48-bit
     // ceiling, and entry_size is that of MemoryMapEntry; the bootloader put the
     // map in LOADER_DATA, which the kernel never takes back, and the
     // directmap covers it; count is within the bootloader bound.

@@ -76,8 +76,8 @@ fn counter_moves() -> bool {
     for _ in 0..2_000 {
         core::hint::spin_loop();
     }
-    // SAFETY: a second read of the LAPIC current-count of this CPU
-    // register, which has no side effects.
+    // SAFETY: a second read of the LAPIC current-count register of this CPU,
+    // which has no side effects.
     let second = unsafe { lapic_read_raw(LAPIC_TIMER_CURRENT) };
     first != second
 }

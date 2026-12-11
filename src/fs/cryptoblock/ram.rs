@@ -154,7 +154,7 @@ fn base(frame: u64) -> Option<*mut u8> {
 }
 
 /*
- * SAFETY for every access below: eKisNonos <ekisanon@proton.me> - each frame was taken by
+ * SAFETY for every access below: each frame was taken by
  * this module, checked to be in the direct map, is given back only by `stop`
  * once zeroed, and is touched only under the RAM lock; offsets stay in 4 KiB.
  */

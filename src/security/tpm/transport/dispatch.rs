@@ -40,10 +40,11 @@ pub unsafe fn transact(cmd: &[u8], out: &mut [u8]) -> Result<usize, TpmError> {
     let found = *part.get_or_insert_with(detect);
     let interface = found?;
     match interface {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the caller accepted the command
+        // SAFETY: the caller accepted the command
         // meaning; the lock held here makes this the only transaction.
         Interface::Fifo => unsafe { fifo::transact(cmd, out) },
-        // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
+        // SAFETY: the caller accepted the meaning of the command; the lock held here
+        // makes this the only transaction.
         Interface::Crb => unsafe { crb::transact(cmd, out) },
     }
 }
