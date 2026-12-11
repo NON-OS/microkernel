@@ -5811,6 +5811,18 @@ else
 fi
 unset egress_out
 
+# The the examples of fine-tune: the loss on a verified answer alone, and an answer
+# that would not fit, or a template that does not begin with the question,
+# left out rather than mislabelled. The training itself needs PyTorch and is
+# not run here.
+if learn_out="$( (cd tools && python3 -m unittest -q nonos_agent_learn.test_examples) 2>&1)"; then
+    note ok "tools/nonos_agent_learn: its examples suite passes"
+else
+    tail -n 8 <<< "${learn_out}" >&2
+    fail_with "tools/nonos_agent_learn: its examples suite fails"
+fi
+unset learn_out
+
 # Tor fails closed: when net.anon says Tor is unavailable (E_UNAVAILABLE,
 # SOCKS 0x0A, its status byte) or is not running, no caller turns that into
 # a stream over the Nym mixnet or a direct connection; a capsule_linux
