@@ -167,6 +167,8 @@ Finding, `slot::reparent` (used by Move and Delete): its `while let Some(c) = at
 
 IPC transfer refines `Step.transfer` (`transfer_refines`, `CapCoreTransferRefinement.lean`), the caller `Acts` derived from the extracted IPC state. Two IPC facts are premises, and their preservation by send, receive, reply and the object lifecycle is open: `IpcRel` (the threads of the specification are the extracted ones) and `QueuesNamed` (the receiver at the head of an endpoint queue is blocked on that endpoint, not on an older object at the same queue index).
 
+IPC send, receive and reply refine `Step.send`/`sendBlock`, `Step.recv`/`recvBlock` and `Step.reply` over the whole abstract state, tables, IPC state and clock (`send_refines`, `receive_refines`, `reply_refines`; `absI` in `CapCoreIpcAbsRefinement.lean`). Under `IpcShape` (the per-thread vectors of one length, queue heads, tails and owed replies naming threads) the transfer premise `IpcRel` holds (`ipcRel_abs`, `transfer_refines_abs`). Open: that `IpcShape`, `QueuesNamed` and `SendersNamed` hold initially and are kept by every IPC call and by `objects::sweep`.
+
 The scoreboard counts 34 functions tied to the formal model, the core step and IPC transfer among them.
 
 ### W^X: what the model covers and what it does not
