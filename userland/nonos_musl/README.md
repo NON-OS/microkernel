@@ -43,6 +43,7 @@ the code of - musl asks for Linux-numbered system calls through
 | pipes, `AF_UNIX` socketpairs | buffers in this process (`pipe.c`, `unix.c`) |
 | poll, ppoll, select, pselect | the readiness of each descriptor (`poll.c`) |
 | timerfd | counted from the clock in this process (`timer.c`); poll sleeps no later than the next expiry of a timer |
+| futex for programs that wait on a word themselves (libc++'s atomic wait): `syscall(SYS_futex)` with the operations `<linux/futex.h>` names | the same futex the locks use of the library, over MFTW/MFTK |
 | advisory locks: fcntl record and OFD locks, flock | the table of the process (`locks.c`): exact within the process, blind to other processes (below) |
 | file times: utimensat, futimens, utimes, utime, futimesat; stat st_atime and st_mtime | vfs_pool SETTIMES and STAT: access and modification set to the millisecond, UTIME_NOW and UTIME_OMIT as Linux reads them; a time before 1970 is EINVAL. The store keeps no change time, so st_ctime is the modification time |
 | `/dev/null`, `/dev/zero`, `/dev/full`, `/dev/random`, `/dev/urandom` | the library, as Linux memory devices 1:3, 1:5, 1:7, 1:8, 1:9: null reads end at once, zero and full read zeros, full refuses writes (ENOSPC), random and urandom read CRND (the source of NONOS never blocks) |
