@@ -22,6 +22,8 @@ use city_sense::lines::{box_report, field, refusal, Refused};
 const DENY: &str = include_str!("../../../src/syscall/contract/dispatch.rs");
 const KILL: &str = include_str!("../../../src/syscall/contract/deny/line.rs");
 const BOX: &str = include_str!("../../capsule_linux/src/linux/boxed/line.rs");
+const IPC: &str = include_str!("../../../src/syscall/microkernel/ipc/send_caps.rs");
+const INBOX: &str = include_str!("../../../src/syscall/microkernel/ipc/send_caps_inbox.rs");
 
 #[test]
 fn the_formats_are_the_ones_the_sources_write() {
@@ -56,6 +58,21 @@ fn deny_and_kill_lines_read_whole_or_not_at_all() {
     assert!(refusal("[CAP-DENY] pid=x syscall=A(1)").is_err(), "a pid that does not read");
     assert!(refusal("[CAP-KILL] pid=1 syscall=A(0x1)").is_err(), "a kill line names its capsule");
     assert_eq!(refusal("[IPC-DENY] pid=1 syscall=A(1)"), Ok(None), "and other lines are not ours");
+}
+
+#[test]
+fn a_refused_ipc_send_is_known_and_is_not_a_syscall_refusal() {
+    assert!(IPC.contains(r#""[CAP-DENY] pid={} ipc to {} needs caps {:#x}, holds {:#x}""#));
+    assert!(
+        INBOX.contains(r#""[CAP-DENY] pid={} ipc to pid {} fails a gate it serves, holds {:#x}""#)
+    );
+    for line in [
+        "[KLOG WARN] [CAP-DENY] pid=46 ipc to net.nym needs caps 0xc, holds 0x80001959",
+        "[CAP-DENY] pid=46 ipc to pid 12 fails a gate it serves, holds 0x8",
+    ] {
+        assert_eq!(refusal(line), Ok(None), "{line}");
+    }
+    assert!(refusal("[CAP-DENY] pid=46 syscall=Ipc").is_err(), "a syscall line still reads whole");
 }
 
 #[test]
