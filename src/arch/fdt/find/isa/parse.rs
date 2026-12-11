@@ -18,8 +18,8 @@ use super::flags::IsaFlags;
 
 // `riscv,isa` is a NUL-terminated lowercase string like "rv64imafdc".
 // Single-letter extensions appear as bare characters. Multi-letter
-// extensions appear after an `_` (we ignore them here; F/D/V/C/A are
-// all single-letter). The "g" alias expands to IMAFD.
+// extensions follow, each after an `_`; of those only Zkr is read. The
+// "g" alias expands to IMAFD.
 pub(crate) fn parse(s: &[u8]) -> IsaFlags {
     let mut flags = IsaFlags::default();
     // Skip optional NUL terminator coming in from FDT strings.
@@ -48,6 +48,7 @@ pub(crate) fn parse(s: &[u8]) -> IsaFlags {
             _ => {}
         }
     }
+    flags.zkr = after_xlen.split(|&b| b == b'_').skip(1).any(|ext| ext == b"zkr");
     flags
 }
 

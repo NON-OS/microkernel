@@ -20,6 +20,7 @@ pub mod boot;
 mod constants;
 pub mod context;
 pub mod cpu;
+pub mod cpu_random;
 pub mod fpu;
 pub mod interrupts;
 pub mod mmu;

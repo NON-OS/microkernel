@@ -20,4 +20,4 @@ mod query;
 mod state;
 
 pub use configure::configure;
-pub use query::{has_a, has_c, has_d, has_f, has_v, is_configured};
+pub use query::{has_a, has_c, has_d, has_f, has_v, has_zkr, is_configured};

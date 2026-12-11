@@ -18,7 +18,7 @@ use core::sync::atomic::Ordering;
 
 use crate::arch::fdt::find::isa::IsaFlags;
 
-use super::bits::{CAP_A, CAP_C, CAP_CONFIGURED, CAP_D, CAP_F, CAP_V};
+use super::bits::{CAP_A, CAP_C, CAP_CONFIGURED, CAP_D, CAP_F, CAP_V, CAP_ZKR};
 use super::state::CAPS;
 
 pub fn configure(flags: IsaFlags) {
@@ -37,6 +37,9 @@ pub fn configure(flags: IsaFlags) {
     }
     if flags.c {
         bits |= CAP_C;
+    }
+    if flags.zkr {
+        bits |= CAP_ZKR;
     }
     CAPS.store(bits, Ordering::Release);
 }

@@ -65,6 +65,8 @@ fn probe_entropy() -> bool {
     return crate::arch::x86_64::cpu_random::has_rdseed();
     #[cfg(target_arch = "aarch64")]
     return crate::arch::aarch64::cpu_random::has_rng();
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(target_arch = "riscv64")]
+    return crate::arch::riscv64::cpu_random::has_seed();
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
     return false;
 }

@@ -22,4 +22,6 @@ pub struct IsaFlags {
     pub v: bool,
     pub c: bool,
     pub a: bool,
+    /// Zkr: the `seed` CSR, the entropy source of the CPU (`riscv,isa` `_zkr`).
+    pub zkr: bool,
 }

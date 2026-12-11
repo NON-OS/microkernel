@@ -52,6 +52,8 @@ pub(crate) fn entropy_u64() -> Option<u64> {
     return unsafe { crate::arch::x86_64::cpu_random::rdseed_u64() };
     #[cfg(target_arch = "aarch64")]
     return unsafe { crate::arch::aarch64::cpu_random::rndrrs_u64() };
-    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    #[cfg(target_arch = "riscv64")]
+    return unsafe { crate::arch::riscv64::cpu_random::seed_u64() };
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
     return None;
 }

@@ -16,7 +16,7 @@
 
 use core::sync::atomic::Ordering;
 
-use super::bits::{CAP_A, CAP_C, CAP_CONFIGURED, CAP_D, CAP_F, CAP_V};
+use super::bits::{CAP_A, CAP_C, CAP_CONFIGURED, CAP_D, CAP_F, CAP_V, CAP_ZKR};
 use super::state::CAPS;
 
 #[inline]
@@ -52,4 +52,10 @@ pub fn has_a() -> bool {
 #[inline]
 pub fn has_c() -> bool {
     read() & CAP_C != 0
+}
+
+/// The hart has Zkr `seed` CSR, as the device tree `riscv,isa` says.
+#[inline]
+pub fn has_zkr() -> bool {
+    read() & CAP_ZKR != 0
 }

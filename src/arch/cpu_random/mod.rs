@@ -30,11 +30,10 @@
 //! caller decides whether to retry, fall back to another entropy source, or
 //! refuse to hand out a key.
 //!
-//! riscv64 reports no generator. Its equivalent is the Zkr `seed` CSR, and
-//! probing that CSR is itself a machine-mode read that traps at S-mode unless
-//! the SBI implementation forwards it. Reporting "absent" until the platform
-//! layer can answer honestly is correct: callers fall through to their other
-//! entropy sources rather than trusting a number nothing produced.
+//! riscv64 has the second tap only: Zkr `seed` CSR, read from S-mode where
+//! the device tree says the hart has Zkr and OpenSBI has set
+//! `mseccfg.SSEED` (`riscv64::cpu_random`). It has no conditioned DRBG
+//! output, so its first tap reports absent.
 
 mod available;
 mod read;
