@@ -196,6 +196,8 @@ pub struct Recorded {
     pub store: Option<String>,
     /// resizeContainer fails, changing nothing.
     pub resize_fails: bool,
+    /// addPartition fails, adding nothing.
+    pub part_fails: bool,
     /// The size of the store before any resize, for growing it back.
     full: u64,
     pub logged: Vec<String>,
@@ -219,6 +221,7 @@ impl Recorded {
             parts: Vec::new(),
             store: None,
             resize_fails: false,
+            part_fails: false,
             full: 0,
             logged: Vec::new(),
         }
@@ -271,6 +274,9 @@ impl Recorded {
     }
 
     fn add_part(&mut self, after: &str, kind: &str, size: &str) -> Option<Vec<u8>> {
+        if self.part_fails {
+            return None;
+        }
         let at = self.parts.iter().position(|p| p.device == after)?;
         let disk = whole(after).to_owned();
         let n = self.parts.iter().filter(|p| whole(&p.device) == disk).count() + 1;

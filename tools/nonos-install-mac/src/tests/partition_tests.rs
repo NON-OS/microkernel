@@ -126,6 +126,24 @@ fn a_resize_diskutil_refuses_adds_nothing_and_records_nothing() {
     assert!(!mac.files.contains_key(REC));
 }
 
+/// A stop after the shrink reads the group of macOS again and tells the owner
+/// the container is still shrunk and how to restore it; uninstall does.
+#[test]
+fn a_stop_after_the_shrink_says_how_to_restore_macos() {
+    let mut mac = Recorded::m5();
+    let (vols, before) = (mac.vols.clone(), mac.parts.clone());
+    mac.part_fails = true;
+    let r = partition(&mut mac, 0, REC, NOW);
+    assert_eq!(r, Err(Stop::Command("diskutil addPartition")));
+    let said = "macOS's container is shrunk; run `nonos-install-mac uninstall` to restore it";
+    assert!(mac.logged.iter().any(|l| l == said), "{:?}", mac.logged);
+    let reads = mac.ran.iter().filter(|c| c.as_str() == "diskutil apfs list -plist").count();
+    assert_eq!(reads, 2, "macOS's group is read before the shrink and after the stop");
+    assert_eq!(parse(&mac.files[REC]).unwrap().store, Some(store(&mac).uuid));
+    assert_eq!(uninstall(&mut mac, REC), Ok(()));
+    assert_eq!((mac.parts.clone(), mac.vols.clone()), (before, vols));
+}
+
 #[test]
 fn uninstall_erases_the_recorded_areas_and_grows_macos_back() {
     let mut mac = Recorded::m5();

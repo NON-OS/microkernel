@@ -107,23 +107,51 @@ pub fn partition<M: Mac>(mac: &mut M, data: u64, record_at: &str, now: u64) -> R
         }
         return Err(Stop::Command("diskutil apfs resizeContainer"));
     }
+    let added = areas(mac, &store, data, record_at, &mut record);
+    // Whatever happened after the shrink, the group of macOS is read again, and
+    // a stop says the container is still shrunk and how to restore it.
+    let same = list(mac, "after").and_then(|after| default_view(mac, &after)).map(|v| v == view);
+    match (added, same) {
+        (Ok(boot), Ok(true)) => {
+            mac.log(&format!("boot area {} ({}), recorded in {record_at}", boot.device, boot.uuid));
+            Ok(())
+        }
+        (added, same) => {
+            if record.store.is_some() {
+                mac.log("macOS's container is shrunk; run `nonos-install-mac uninstall` to restore it");
+            }
+            match same {
+                Ok(true) => added.map(|_| ()),
+                Ok(false) => {
+                    mac.log("macOS's volume group reads differently after the resize: stopping");
+                    Err(Stop::Refused(Refusal::DefaultChanged))
+                }
+                Err(e) => Err(e),
+            }
+        }
+    }
+}
+
+/// After the shrink: record the store, then add and record the boot area
+/// and, when asked, the data area after it.
+fn areas<M: Mac>(
+    mac: &mut M,
+    store: &Partition,
+    data: u64,
+    record_at: &str,
+    record: &mut Record,
+) -> Result<Partition, Stop> {
     record.store = Some(store.uuid.clone());
-    save(mac, record_at, &record)?;
+    save(mac, record_at, record)?;
     let boot = add(mac, &store.device, BOOT_TYPE, BOOT_SIZE)?;
     record.boot = Some(boot.uuid.clone());
-    save(mac, record_at, &record)?;
+    save(mac, record_at, record)?;
     if data > 0 {
         let d = add(mac, &boot.device, DATA_TYPE, data)?;
         record.data = Some(d.uuid.clone());
-        save(mac, record_at, &record)?;
+        save(mac, record_at, record)?;
     }
-    let after = list(mac, "after")?;
-    if default_view(mac, &after)? != view {
-        mac.log("macOS's volume group reads differently after the resize: stopping; uninstall removes what is recorded");
-        return Err(Stop::Refused(Refusal::DefaultChanged));
-    }
-    mac.log(&format!("boot area {} ({}), recorded in {record_at}", boot.device, boot.uuid));
-    Ok(())
+    Ok(boot)
 }
 
 /// Remove the recorded partitions, each only if it is still of NONOS
