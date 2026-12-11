@@ -20,6 +20,7 @@ mod clone;
 mod clone_flags;
 mod exec;
 mod exec_args;
+mod exec_at;
 mod exec_built_in;
 mod exec_clear;
 mod exec_load;
@@ -43,6 +44,7 @@ mod waitid;
 
 pub use clone::clone;
 pub use exec::execve;
+pub use exec_at::execveat;
 pub use fork::fork;
 pub use vfork::vfork;
 pub use vfork_clone::clone_process;

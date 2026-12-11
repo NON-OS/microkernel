@@ -13,7 +13,8 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What fchmodat2 changes, by its flags and whether the name is empty.
+//! What fchmodat2 changes and execveat runs, by the flags and whether the
+//! name is empty.
 //! Pure, so the host proofs hold it to the Linux order: an unknown flag is
 //! EINVAL before the name is looked at.
 
