@@ -1,0 +1,5625 @@
+[
+ {
+  "theorem": "Formal.capability_monotonicity",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.capability_bound_any_rule",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.capability_monotonicity_without_admin",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "NoAdmin",
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.AdminGrant.old_rule_grant_exceeds_admitted",
+  "file": "Formal/Proofs/AdminGrant.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.AdminGrant.fixed_rule_refuses_the_old_witness",
+  "file": "Formal/Proofs/AdminGrant.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.admission_soundness",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.syscall_gate_completeness",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.syscall_outside_allowlist_denied",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.syscall_within_manifest",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.only_attest_doc_negates",
+  "file": "Formal/Proofs/Gate.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.wx_preservation",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WX"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.isolation_preservation",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.caps_change_only_by_target",
+  "file": "Formal/Headline.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.empty_word_reaches_only_tty_query_or_random",
+  "file": "Formal/Proofs/Table.lean",
+  "tier": "model",
+  "code": [
+   "src/syscall/contract/cap_table"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.launcher_matters_only_for_app_launch",
+  "file": "Formal/Proofs/Table.lean",
+  "tier": "model",
+  "code": [
+   "src/syscall/contract/cap_table"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.every_abi_number_is_claimed",
+  "file": "Formal/Proofs/Table.lean",
+  "tier": "model",
+  "code": [
+   "src/syscall/contract/cap_table"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.handler_requires_capability",
+  "file": "Formal/Proofs/Handlers.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.revoke_takes_effect",
+  "file": "Formal/Proofs/Handlers.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.quarantine_takes_effect",
+  "file": "Formal/Proofs/Handlers.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.dead_holds_nothing",
+  "file": "Formal/Proofs/Lifecycle.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "DeadHoldsNothing"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.spawn_starts_empty",
+  "file": "Formal/Proofs/Lifecycle.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.ipc_touches_only_receiver",
+  "file": "Formal/Proofs/Lifecycle.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.revoke_bound",
+  "file": "Formal/Proofs/Revoke.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.protected_service_answers_to_init",
+  "file": "Formal/Proofs/Revoke.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/token/types/authority_admin.rs",
+   "src/capabilities/token/types/authority_broker.rs",
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs",
+   "src/syscall/abi/registry",
+   "src/syscall/caps/checks",
+   "src/syscall/contract/cap_table",
+   "src/syscall/numbers/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.inv_reachable",
+  "file": "Formal/Cap/Inv.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.capability_integrity",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.derived_within_ancestor",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv",
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.derivation_acyclic",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.ceiling_respected",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.class_mask_fixed",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.new_mask_bounded",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.revocation_complete",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.revoke_keeps_source",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.delete_keeps_derivation",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.authority_from_authority",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.fresh_process_named_once",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.exit_unnames",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.revokeExec_spec",
+  "file": "Formal/Cap/Exec.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.inv_maskSet",
+  "file": "Formal/Cap/Inv.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv",
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.desc_clear1_iff",
+  "file": "Formal/Cap/RevokeLeaf.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Leaf"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.leafWalk_revokeExec",
+  "file": "Formal/Cap/RevokeLeaf.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.exists_leaf",
+  "file": "Formal/Cap/RevokeLeaf.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv",
+   "Leaf"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.revokeExec_partial",
+  "file": "Formal/Cap/RevokeBroken.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv",
+   "RevokePartial"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.revokePartial_lookup",
+  "file": "Formal/Cap/RevokeBroken.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "RevokePartial"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.revoke_enabled",
+  "file": "Formal/Cap/Exec.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.ipcinv_reachable",
+  "file": "Formal/Cap/Ipc.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.blocked_sender_holds_send",
+  "file": "Formal/Cap/Ipc.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.reply_only_to_caller",
+  "file": "Formal/Cap/Ipc.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.reply_once",
+  "file": "Formal/Cap/Ipc.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.delivery_authorized",
+  "file": "Formal/Cap/Ipc.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.notification_authorized",
+  "file": "Formal/Cap/Ipc.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.badge_origin",
+  "file": "Formal/Cap/Headline.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.meminv_reachable",
+  "file": "Formal/Cap/Mem.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.no_frame_aliasing",
+  "file": "Formal/Cap/Mem.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.sealed_not_writable",
+  "file": "Formal/Cap/Mem.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.sealed_stays",
+  "file": "Formal/Cap/Mem.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.map_authorized",
+  "file": "Formal/Cap/Mem.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.sched_priority_bound",
+  "file": "Formal/Cap/Sched.lean",
+  "tier": "model",
+  "code": [
+   "src/process/scheduler"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Acts"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.max_inherited",
+  "file": "Formal/Cap/Sched.lean",
+  "tier": "model",
+  "code": [
+   "src/process/scheduler"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.level_bounded",
+  "file": "Formal/Cap/Sched.lean",
+  "tier": "model",
+  "code": [
+   "src/process/scheduler"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.pick_highest",
+  "file": "Formal/Cap/Sched.lean",
+  "tier": "model",
+  "code": [
+   "src/process/scheduler"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.holds_origin",
+  "file": "Formal/Cap/Confine.lean",
+  "tier": "spec",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.authority_confinement",
+  "file": "Formal/Cap/Confine.lean",
+  "tier": "spec",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds",
+   "TransferClosed"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.authority_confinement_reachable",
+  "file": "Formal/Cap/Confine.lean",
+  "tier": "spec",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds",
+   "TransferClosed"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.badge_reachable",
+  "file": "Formal/Cap/Badge.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "BadgeInv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.badge_root",
+  "file": "Formal/Cap/Badge.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "BadgeInv",
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.ipc_badge_auth",
+  "file": "Formal/Cap/Badge.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.desc_obj",
+  "file": "Formal/Cap/Integrity.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.slot_integrity",
+  "file": "Formal/Cap/Integrity.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Holds",
+   "Inv",
+   "SlotChanged"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.slot_integrity_policy",
+  "file": "Formal/Cap/Integrity.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Holds",
+   "SlotChanged"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.obj_integrity",
+  "file": "Formal/Cap/Integrity.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Holds",
+   "ObjChanged"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.maps_integrity",
+  "file": "Formal/Cap/Integrity.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Acts",
+   "Holds"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.fresh_unique",
+  "file": "Formal/Cap/Label.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.fresh_one_holder",
+  "file": "Formal/Cap/Label.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds",
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.label_confinement",
+  "file": "Formal/Cap/Label.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.label_confinement_reachable",
+  "file": "Formal/Cap/Label.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Holds"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Job.qinv_reachable",
+  "file": "Formal/Cap/Job.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "QInv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Job.base_reachable",
+  "file": "Formal/Cap/Job.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Job.never_starts_stopped",
+  "file": "Formal/Cap/Job.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Job.queued_at_most_once",
+  "file": "Formal/Cap/Job.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Job.ready_queued",
+  "file": "Formal/Cap/Job.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Job.flag_change_keeps_state",
+  "file": "Formal/Cap/Job.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.Job.job_authorized",
+  "file": "Formal/Cap/Job.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.pass_frame",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.pass_ends",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.pass_status",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.no_join_after_pass",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.second_pass_noop",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.fault_frame",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.fault_ends_group",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FaultGroup.fault_leaves_none_live",
+  "file": "Formal/Cap/FaultGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/process/exit/fault_group.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.member_within_ceiling",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState",
+   "Within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.workbench_bit_only_in_role",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.workbench_admit_only_in_guest",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.revoked_holds_nothing",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.revoked_receives_nothing",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.label_never_shed",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.spawn_label",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.launch_needs_shell",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.member_send_confined",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.grants_change_only_by_shell",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.revoked_changes_only_by_shell",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.allow_change_only_by_shell",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.grant_restores",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.revoke_kills_tags",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.revoke_strikes_allow",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.pause_keeps_epoch",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.resume_keeps_epoch",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.pause_resume_keeps_tags",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.exec_keeps_label",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Admit",
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.boot_unlabelled",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "WState"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Workbench.trace_nonvacuous",
+  "file": "Formal/Workbench.lean",
+  "tier": "spec",
+  "code": [
+   "src/capabilities/types/defs.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.SendToPid.reach_only",
+  "file": "Formal/Cap/SendToPid.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.SendToPid.stranger_refused",
+  "file": "Formal/Cap/SendToPid.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "related"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.SendToPid.step_parent",
+  "file": "Formal/Cap/SendToPid.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.SendToPid.replies_le_requests",
+  "file": "Formal/Cap/SendToPid.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.SendToPid.stranger_sends_le_asked",
+  "file": "Formal/Cap/SendToPid.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxShare.take_bounded",
+  "file": "Formal/Cap/InboxShare.lean",
+  "tier": "model",
+  "code": [
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bounded"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxShare.lowers_bounded",
+  "file": "Formal/Cap/InboxShare.lean",
+  "tier": "model",
+  "code": [
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bounded",
+   "Lowers"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxShare.one_flooder_leaves_room",
+  "file": "Formal/Cap/InboxShare.lean",
+  "tier": "model",
+  "code": [
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bounded"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxShare.two_flooders_fill",
+  "file": "Formal/Cap/InboxShare.lean",
+  "tier": "model",
+  "code": [
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bounded"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxTotal.totalCap_le",
+  "file": "Formal/Cap/InboxTotal.lean",
+  "tier": "model",
+  "code": [
+   "inbox.rs",
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxTotal.take_total_le",
+  "file": "Formal/Cap/InboxTotal.lean",
+  "tier": "model",
+  "code": [
+   "inbox.rs",
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxTotal.release_total_le",
+  "file": "Formal/Cap/InboxTotal.lean",
+  "tier": "model",
+  "code": [
+   "inbox.rs",
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxTotal.take_own_le",
+  "file": "Formal/Cap/InboxTotal.lean",
+  "tier": "model",
+  "code": [
+   "inbox.rs",
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxTotal.release_own_le",
+  "file": "Formal/Cap/InboxTotal.lean",
+  "tier": "model",
+  "code": [
+   "inbox.rs",
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.InboxTotal.other_inbox_not_own",
+  "file": "Formal/Cap/InboxTotal.lean",
+  "tier": "model",
+  "code": [
+   "inbox.rs",
+   "src/ipc/nonos_inbox/budget"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DemandGroup.charge_by_group",
+  "file": "Formal/Cap/DemandGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/paging/manager/faults/demand_book.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DemandGroup.run_fills_le",
+  "file": "Formal/Cap/DemandGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/paging/manager/faults/demand_book.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DemandGroup.group_fills_bounded",
+  "file": "Formal/Cap/DemandGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/paging/manager/faults/demand_book.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DemandGroup.spent_stays_spent",
+  "file": "Formal/Cap/DemandGroup.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/paging/manager/faults/demand_book.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.admission_no_raw_net",
+  "file": "Formal/RawNet.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "NoRawNet"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.raw_net_bits",
+  "file": "Formal/RawNet.lean",
+  "tier": "model",
+  "code": [
+   "src/capabilities/types/defs.rs",
+   "src/crypto/asymmetric/alg_id/types.rs",
+   "src/security/nonos_id_cert/policy.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.enters_needs_consent",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.refusing_never_enters",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.hardened_never_enters",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.air_gapped_never_enters",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.unit_never_enters",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.unbuilt_never_enters",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.enters_xor_wants",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.wants_only_when_applies",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.never_both",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.kernel_enters_only_with_flag",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaConsent.kernel_fails_closed",
+  "file": "Formal/Cap/DmaConsent.lean",
+  "tier": "model",
+  "code": [
+   "src/memory/iommu/no_iommu_rule.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaGrant.reach_not_free",
+  "file": "Formal/Cap/DmaGrantRun.lean",
+  "tier": "model",
+  "code": [
+   "claim/release.rs",
+   "confine/one.rs",
+   "src/hardware/broker/dma/map/transaction.rs",
+   "src/hardware/broker/dma/teardown.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaGrant.reach_granted",
+  "file": "Formal/Cap/DmaGrantRun.lean",
+  "tier": "model",
+  "code": [
+   "claim/release.rs",
+   "confine/one.rs",
+   "src/hardware/broker/dma/map/transaction.rs",
+   "src/hardware/broker/dma/teardown.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaGrant.quarantine_stays",
+  "file": "Formal/Cap/DmaGrantRun.lean",
+  "tier": "model",
+  "code": [
+   "claim/release.rs",
+   "confine/one.rs",
+   "src/hardware/broker/dma/map/transaction.rs",
+   "src/hardware/broker/dma/teardown.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaGrant.reach_this_claim",
+  "file": "Formal/Cap/DmaGrantRun.lean",
+  "tier": "model",
+  "code": [
+   "claim/release.rs",
+   "confine/one.rs",
+   "src/hardware/broker/dma/map/transaction.rs",
+   "src/hardware/broker/dma/teardown.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaGrant.unclaimed_reaches_nothing",
+  "file": "Formal/Cap/DmaGrantRun.lean",
+  "tier": "model",
+  "code": [
+   "claim/release.rs",
+   "confine/one.rs",
+   "src/hardware/broker/dma/map/transaction.rs",
+   "src/hardware/broker/dma/teardown.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.DmaGrant.a_device_reaches_its_grant",
+  "file": "Formal/Cap/DmaGrantRun.lean",
+  "tier": "model",
+  "code": [
+   "claim/release.rs",
+   "confine/one.rs",
+   "src/hardware/broker/dma/map/transaction.rs",
+   "src/hardware/broker/dma/teardown.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.Ed25519Verify.scGe_iff",
+  "file": "Formal/Crypto/Ed25519Verify/Scalar.lean",
+  "tier": "model",
+  "code": [
+   "scalar/constants.rs",
+   "src/crypto/asymmetric/ed25519/scalar/ops.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.Ed25519Verify.accepted_s_lt_l",
+  "file": "Formal/Crypto/Ed25519Verify.lean",
+  "tier": "model",
+  "code": [
+   "scalar/ops.rs",
+   "src/crypto/asymmetric/ed25519/signature.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.Ed25519Verify.accepted_large_order",
+  "file": "Formal/Crypto/Ed25519Verify.lean",
+  "tier": "model",
+  "code": [
+   "scalar/ops.rs",
+   "src/crypto/asymmetric/ed25519/signature.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.Ed25519Verify.accepted_equation",
+  "file": "Formal/Crypto/Ed25519Verify.lean",
+  "tier": "model",
+  "code": [
+   "scalar/ops.rs",
+   "src/crypto/asymmetric/ed25519/signature.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.Ed25519Verify.one_s",
+  "file": "Formal/Crypto/Ed25519Verify.lean",
+  "tier": "model",
+  "code": [
+   "scalar/ops.rs",
+   "src/crypto/asymmetric/ed25519/signature.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.Ed25519Verify.a_signature_is_accepted",
+  "file": "Formal/Crypto/Ed25519Verify.lean",
+  "tier": "model",
+  "code": [
+   "scalar/ops.rs",
+   "src/crypto/asymmetric/ed25519/signature.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaHint.hint_unique",
+  "file": "Formal/Crypto/MlDsaHint.lean",
+  "tier": "model",
+  "code": [
+   "src/crypto/pqc/ml_dsa_65",
+   "third_party/pqclean/crypto_sign/ml-dsa-65/clean/packing.c"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaHint.rows_total",
+  "file": "Formal/Crypto/MlDsaHint.lean",
+  "tier": "model",
+  "code": [
+   "src/crypto/pqc/ml_dsa_65",
+   "third_party/pqclean/crypto_sign/ml-dsa-65/clean/packing.c"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaHint.rows_incr",
+  "file": "Formal/Crypto/MlDsaHint.lean",
+  "tier": "model",
+  "code": [
+   "src/crypto/pqc/ml_dsa_65",
+   "third_party/pqclean/crypto_sign/ml-dsa-65/clean/packing.c"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaVerify.unpack_inj",
+  "file": "Formal/Crypto/MlDsaVerify/Z.lean",
+  "tier": "model",
+  "code": [
+   "third_party/pqclean/crypto_sign/ml-dsa-65/clean/poly.c"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaVerify.zdec_inj",
+  "file": "Formal/Crypto/MlDsaVerify/Z.lean",
+  "tier": "model",
+  "code": [
+   "third_party/pqclean/crypto_sign/ml-dsa-65/clean/poly.c"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaVerify.chk_iff",
+  "file": "Formal/Crypto/MlDsaVerify/Z.lean",
+  "tier": "model",
+  "code": [
+   "third_party/pqclean/crypto_sign/ml-dsa-65/clean/poly.c"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaVerify.accepted_parts",
+  "file": "Formal/Crypto/MlDsaVerify.lean",
+  "tier": "model",
+  "code": [
+   "api.rs",
+   "packing.c",
+   "poly.c",
+   "sign.c",
+   "src/crypto/pqc/ml_dsa_65"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaVerify.accepted_z",
+  "file": "Formal/Crypto/MlDsaVerify.lean",
+  "tier": "model",
+  "code": [
+   "api.rs",
+   "packing.c",
+   "poly.c",
+   "sign.c",
+   "src/crypto/pqc/ml_dsa_65"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaVerify.one_encoding",
+  "file": "Formal/Crypto/MlDsaVerify.lean",
+  "tier": "model",
+  "code": [
+   "api.rs",
+   "packing.c",
+   "poly.c",
+   "sign.c",
+   "src/crypto/pqc/ml_dsa_65"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Crypto.MlDsaVerify.a_signature_is_accepted",
+  "file": "Formal/Crypto/MlDsaVerify/Accepted.lean",
+  "tier": "model",
+  "code": [
+   "api.rs",
+   "packing.c",
+   "poly.c",
+   "sign.c",
+   "src/crypto/pqc/ml_dsa_65"
+  ],
+  "differential": "scripts/mldsa_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.mem_merge",
+  "file": "Formal/Thought/Grant/Merge.lean",
+  "tier": "model",
+  "code": [
+   "narrow.rs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.merge_incr",
+  "file": "Formal/Thought/Grant/Merge.lean",
+  "tier": "model",
+  "code": [
+   "narrow.rs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.check_narrow",
+  "file": "Formal/Thought/Grant.lean",
+  "tier": "model",
+  "code": [
+   "check.rs",
+   "narrow.rs",
+   "src/thought/grant",
+   "types.rs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.reach_covers",
+  "file": "Formal/Thought/Grant.lean",
+  "tier": "model",
+  "code": [
+   "check.rs",
+   "narrow.rs",
+   "src/thought/grant",
+   "types.rs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.recall_kept",
+  "file": "Formal/Thought/Recall.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/grant/recall.rs",
+   "userland/kernel_proofs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.recall_count",
+  "file": "Formal/Thought/Recall.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/grant/recall.rs",
+   "userland/kernel_proofs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.recall_incr",
+  "file": "Formal/Thought/Recall.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/grant/recall.rs",
+   "userland/kernel_proofs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.recall_narrow",
+  "file": "Formal/Thought/Recall.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/grant/recall.rs",
+   "userland/kernel_proofs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.recall_reach",
+  "file": "Formal/Thought/Recall.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/grant/recall.rs",
+   "userland/kernel_proofs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Grant.a_record_is_kept",
+  "file": "Formal/Thought/Recall.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/grant/recall.rs",
+   "userland/kernel_proofs"
+  ],
+  "differential": "scripts/grant_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.init_inv",
+  "file": "Formal/Thought/KvInv/Base.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.fork_inv",
+  "file": "Formal/Thought/KvInv/Base.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.write_inv",
+  "file": "Formal/Thought/KvInv/Write.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.append_inv",
+  "file": "Formal/Thought/KvInv/Append.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.release_inv",
+  "file": "Formal/Thought/KvRun/Release.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.reach_inv",
+  "file": "Formal/Thought/KvRun/Release.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.fork_shares",
+  "file": "Formal/Thought/KvRun.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/kv"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Thought.Kv.write_isolated",
+  "file": "Formal/Thought/KvRun.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/kv"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.reach_isolated",
+  "file": "Formal/Thought/KvRun.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/kv"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.no_leak",
+  "file": "Formal/Thought/KvRun/Leak.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.no_leak_once",
+  "file": "Formal/Thought/KvRun/Leak.lean",
+  "tier": "model",
+  "code": [
+   "fork.rs",
+   "free.rs",
+   "src/thought/kv",
+   "types.rs",
+   "write.rs"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Thought.Kv.a_copy_happens",
+  "file": "Formal/Thought/KvRun.lean",
+  "tier": "model",
+  "code": [
+   "src/thought/kv"
+  ],
+  "differential": "scripts/kv_diff.sh",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Agent.Box.under_sep",
+  "file": "Formal/Agent/Box/Under.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.under_trans",
+  "file": "Formal/Agent/Box/Under.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.folder_ok",
+  "file": "Formal/Agent/Box/Under.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.parse_folders_own",
+  "file": "Formal/Agent/BoxRules.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes",
+   "SortKeeps"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.box_write_own",
+  "file": "Formal/Agent/BoxRules.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes",
+   "SortKeeps"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.strict_tmp",
+  "file": "Formal/Agent/BoxRules.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.mask_no_user",
+  "file": "Formal/Agent/BoxRules.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.mask_net",
+  "file": "Formal/Agent/BoxRules.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.quiet_presets",
+  "file": "Formal/Agent/BoxRules.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Agent.Box.a_box_allows",
+  "file": "Formal/Agent/BoxRules.lean",
+  "tier": "model",
+  "code": [
+   "dests.rs",
+   "folders.rs",
+   "items.rs",
+   "open/named.rs",
+   "preset.rs",
+   "userland/capsule_linux/src/linux/boxed"
+  ],
+  "differential": "scripts/box_diff.sh",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.links_kinds",
+  "file": "Formal/Receipt/ChainRules.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.split_shape",
+  "file": "Formal/Receipt/ChainRules.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.tail_free",
+  "file": "Formal/Receipt/ChainRules.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.tail_chain",
+  "file": "Formal/Receipt/ChainRules.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.split_cut",
+  "file": "Formal/Receipt/Chain/Prefix.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [
+   "Bytes"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.step_inj",
+  "file": "Formal/Receipt/ChainBind.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [
+   "Bytes",
+   "NoCollision"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.chain_binds",
+  "file": "Formal/Receipt/ChainBind.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [
+   "Bytes",
+   "NoCollision"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Receipt.a_receipt_frames",
+  "file": "Formal/Receipt/ChainBind.lean",
+  "tier": "model",
+  "code": [
+   "chain.rs",
+   "frame.rs",
+   "read.rs",
+   "userland/nonos_receipt"
+  ],
+  "differential": "scripts/receipt_diff.sh",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.FileRoot.taken_within",
+  "file": "Formal/Cap/FileRoot.lean",
+  "tier": "model",
+  "code": [
+   "src/security/local_build/rules.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "within"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FileRoot.not_local_refused",
+  "file": "Formal/Cap/FileRoot.lean",
+  "tier": "model",
+  "code": [
+   "src/security/local_build/rules.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FileRoot.ceiling_excludes",
+  "file": "Formal/Cap/FileRoot.lean",
+  "tier": "model",
+  "code": [
+   "src/security/local_build/rules.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FileRoot.narrow_inside",
+  "file": "Formal/Cap/FileRoot.lean",
+  "tier": "model",
+  "code": [
+   "src/security/local_build/rules.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "inside"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FileRoot.never_widens",
+  "file": "Formal/Cap/FileRoot.lean",
+  "tier": "model",
+  "code": [
+   "src/security/local_build/rules.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.FileRoot.rooted_no_whole_store",
+  "file": "Formal/Cap/FileRoot.lean",
+  "tier": "model",
+  "code": [
+   "src/security/local_build/rules.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.FileRoot.read_root_only",
+  "file": "Formal/Cap/FileRoot.lean",
+  "tier": "model",
+  "code": [
+   "src/security/local_build/rules.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.RelocPlace.aligned_word_one_page",
+  "file": "Formal/Cap/RelocPlace.lean",
+  "tier": "model",
+  "code": [
+   "src/elf/loader/core/relocate.rs",
+   "src/memory/asid_store/pieces.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "crosses"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.RelocPlace.old_rule_took_a_crossing_place",
+  "file": "Formal/Cap/RelocPlace.lean",
+  "tier": "model",
+  "code": [
+   "src/elf/loader/core/relocate.rs",
+   "src/memory/asid_store/pieces.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "crosses"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Cap.RelocPlace.fixed_rule_refuses_every_crossing_place",
+  "file": "Formal/Cap/RelocPlace.lean",
+  "tier": "model",
+  "code": [
+   "src/elf/loader/core/relocate.rs",
+   "src/memory/asid_store/pieces.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "crosses"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.RelocPlace.piece_in_page",
+  "file": "Formal/Cap/RelocPlace.lean",
+  "tier": "model",
+  "code": [
+   "src/elf/loader/core/relocate.rs",
+   "src/memory/asid_store/pieces.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.RelocPlace.word_is_one_piece",
+  "file": "Formal/Cap/RelocPlace.lean",
+  "tier": "model",
+  "code": [
+   "src/elf/loader/core/relocate.rs",
+   "src/memory/asid_store/pieces.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.split_sum",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.fee_bounds",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.payee_plus_fee",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.team_bounds",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.creators_bounds",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.work_bounds",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.split_exact",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.no_overflow",
+  "file": "Formal/Nox/Fee.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/fee_split.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.step_solvent",
+  "file": "Formal/Nox/Solvency.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger",
+   "Solvent"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.reachable_solvent",
+  "file": "Formal/Nox/Solvency.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger",
+   "Solvent"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.reachable_held_le_cap",
+  "file": "Formal/Nox/Solvency.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.capAt_mono",
+  "file": "Formal/Nox/Solvency.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.capAt_eq",
+  "file": "Formal/Nox/Solvency.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.caller_irrelevant",
+  "file": "Formal/Nox/Privilege.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.team_no_power",
+  "file": "Formal/Nox/Privilege.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.withdraw_own",
+  "file": "Formal/Nox/Privilege.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.team_only_receives",
+  "file": "Formal/Nox/Privilege.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.settle_pays",
+  "file": "Formal/Nox/Privilege.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.shr_eq_div",
+  "file": "Formal/Nox/Cap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.shl_fits",
+  "file": "Formal/Nox/Cap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.capAt_le_ceiling",
+  "file": "Formal/Nox/Cap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.capAt_saturates",
+  "file": "Formal/Nox/Cap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.capAt_saturates_by_256",
+  "file": "Formal/Nox/Cap.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.lock_only_lockers",
+  "file": "Formal/Nox/BondPair.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxWorkSettlement.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bond"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.lockers_fixed",
+  "file": "Formal/Nox/BondPair.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxWorkSettlement.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bond"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.locked_le_bond",
+  "file": "Formal/Nox/BondPair.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxWorkSettlement.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bond"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.paired_unique",
+  "file": "Formal/Nox/BondPair.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxWorkSettlement.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bond",
+   "Paired"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.unpaired_cannot_lock",
+  "file": "Formal/Nox/BondPair.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxWorkSettlement.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Bond",
+   "Paired"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Jury.majority_decides_bit",
+  "file": "Formal/Nox/Jury.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Jury.bits_sum",
+  "file": "Formal/Nox/Jury.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Jury.majority_decides",
+  "file": "Formal/Nox/Jury.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Jury.no_quorum_no_verdict",
+  "file": "Formal/Nox/Jury.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Jury.jury_fee_conserved",
+  "file": "Formal/Nox/Jury.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Anon.accept_records",
+  "file": "Formal/Nox/Anon.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accept"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Anon.no_second_accept",
+  "file": "Formal/Nox/Anon.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "accept"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Anon.one_claim_per_context",
+  "file": "Formal/Nox/Anon.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.Anon.distinct_machines_distinct_tags",
+  "file": "Formal/Nox/Anon.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Anon.contexts_independent",
+  "file": "Formal/Nox/Anon.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Anon.tag_not_leaf",
+  "file": "Formal/Nox/Anon.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Anon.statement_release_live",
+  "file": "Formal/Nox/Anon.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Statement"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.V4.kind_restricted",
+  "file": "Formal/Nox/V4.lean",
+  "tier": "model",
+  "code": [
+   "nox_verify/src/attest.rs",
+   "stark_proofs/src/activity"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Attests"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.V4.leaf_binds",
+  "file": "Formal/Nox/V4.lean",
+  "tier": "model",
+  "code": [
+   "nox_verify/src/attest.rs",
+   "stark_proofs/src/activity"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.V4.weeks_independent",
+  "file": "Formal/Nox/V4.lean",
+  "tier": "model",
+  "code": [
+   "nox_verify/src/attest.rs",
+   "stark_proofs/src/activity"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.V4.keys_independent",
+  "file": "Formal/Nox/V4.lean",
+  "tier": "model",
+  "code": [
+   "nox_verify/src/attest.rs",
+   "stark_proofs/src/activity"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.V4.tag_not_key",
+  "file": "Formal/Nox/V4.lean",
+  "tier": "model",
+  "code": [
+   "nox_verify/src/attest.rs",
+   "stark_proofs/src/activity"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.AttestSlot.leafAt_binds",
+  "file": "Formal/Nox/AttestSlot.lean",
+  "tier": "model",
+  "code": [
+   "nonos-attest-path/src/v5/path.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.AttestSlot.leafAt_ne_leaf",
+  "file": "Formal/Nox/AttestSlot.lean",
+  "tier": "model",
+  "code": [
+   "nonos-attest-path/src/v5/path.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.AttestSlot.fold_binds",
+  "file": "Formal/Nox/AttestSlot.lean",
+  "tier": "model",
+  "code": [
+   "nonos-attest-path/src/v5/path.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.AttestSlot.verify_rebuilds",
+  "file": "Formal/Nox/AttestSlot.lean",
+  "tier": "model",
+  "code": [
+   "nonos-attest-path/src/v5/path.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.AttestSlot.opens_at_slot",
+  "file": "Formal/Nox/AttestSlot.lean",
+  "tier": "model",
+  "code": [
+   "nonos-attest-path/src/v5/path.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Enrolled",
+   "Injective2"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Reward.distribute",
+  "file": "Formal/Nox/Reward.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Covered"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Reward.harvest",
+  "file": "Formal/Nox/Reward.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Covered"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Reward.join",
+  "file": "Formal/Nox/Reward.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Covered"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Reward.leave",
+  "file": "Formal/Nox/Reward.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [
+   "Covered"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Reward.ceilDiv_le",
+  "file": "Formal/Nox/Reward.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Reward.ceilDiv_mul_ge",
+  "file": "Formal/Nox/Reward.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Deploy.verifiers_stateless",
+  "file": "Formal/Nox/Deploy.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tests/test_deploy_privilege"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.Deploy.gates_name_only_the_set",
+  "file": "Formal/Nox/Deploy.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tests/test_deploy_privilege"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.Deploy.every_call_is_admitted",
+  "file": "Formal/Nox/Deploy.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tests/test_deploy_privilege"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.Deploy.every_call_starts_in_public",
+  "file": "Formal/Nox/Deploy.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tests/test_deploy_privilege"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.Deploy.every_admission_is_exercised",
+  "file": "Formal/Nox/Deploy.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tests/test_deploy_privilege"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.Token.move_sum",
+  "file": "Formal/Nox/Token.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tools/deploy_plan",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Token.transfer_keeps_sum",
+  "file": "Formal/Nox/Token.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tools/deploy_plan",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Token.note_holds_supply",
+  "file": "Formal/Nox/Token.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/tools/deploy_plan",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Escrow.held_exact",
+  "file": "Formal/Nox/EscrowRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Escrow.esc_solvent",
+  "file": "Formal/Nox/EscrowRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Solvent"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Escrow.never_stuck",
+  "file": "Formal/Nox/EscrowRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Escrow.refund_whole",
+  "file": "Formal/Nox/EscrowRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Nox.Escrow.settles_once",
+  "file": "Formal/Nox/EscrowRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bounty.bounty_balance",
+  "file": "Formal/Nox/BountyRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "nox/vyper/src/NoxProofBounty.vy",
+   "proof_judging.vy",
+   "proof_state.vy",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bounty.bounty_held",
+  "file": "Formal/Nox/BountyRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "nox/vyper/src/NoxProofBounty.vy",
+   "proof_judging.vy",
+   "proof_state.vy",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bounty.bounty_cover",
+  "file": "Formal/Nox/BountyRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "nox/vyper/src/NoxProofBounty.vy",
+   "proof_judging.vy",
+   "proof_state.vy",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Cover"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bounty.payout_whole",
+  "file": "Formal/Nox/BountyInv.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "nox/vyper/src/NoxProofBounty.vy",
+   "proof_judging.vy",
+   "proof_state.vy",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bounty.closes_once",
+  "file": "Formal/Nox/BountyRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "nox/vyper/src/NoxProofBounty.vy",
+   "proof_judging.vy",
+   "proof_state.vy",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bounty.no_proof_refund",
+  "file": "Formal/Nox/BountyRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "nox/vyper/src/NoxProofBounty.vy",
+   "proof_judging.vy",
+   "proof_state.vy",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bounty.default_pays_claimants",
+  "file": "Formal/Nox/BountyRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "nox/vyper/src/NoxProofBounty.vy",
+   "proof_judging.vy",
+   "proof_state.vy",
+   "settle_ledger.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Orders.orders_solvent",
+  "file": "Formal/Nox/OrdersRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_disputes.vy",
+   "settle_ledger.vy",
+   "settle_orders.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Solvent"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Orders.orders_held",
+  "file": "Formal/Nox/OrdersRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_disputes.vy",
+   "settle_ledger.vy",
+   "settle_orders.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Orders.refund_whole",
+  "file": "Formal/Nox/OrdersRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_disputes.vy",
+   "settle_ledger.vy",
+   "settle_orders.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Orders.closes_once",
+  "file": "Formal/Nox/OrdersRun.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts",
+   "settle_disputes.vy",
+   "settle_ledger.vy",
+   "settle_orders.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Forwarder.fwd_own",
+  "file": "Formal/Nox/Forwarder.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Forwarder.sweep_exact",
+  "file": "Formal/Nox/Forwarder.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Forwarder.fundFrom_exact",
+  "file": "Formal/Nox/Forwarder.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Forwarder.fwd_inv",
+  "file": "Formal/Nox/Forwarder.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Inv"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Forwarder.fwd_solv",
+  "file": "Formal/Nox/Forwarder.lean",
+  "tier": "model",
+  "code": [
+   "docs/nox/os-contracts"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Solvent"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Transcript.chain_collision",
+  "file": "Formal/Stark/Transcript.lean",
+  "tier": "model",
+  "code": [
+   "air/verify_ext.rs",
+   "stark-attest/crates/stark-core/src/transcript.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Collision"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Transcript.context_bound",
+  "file": "Formal/Stark/Transcript.lean",
+  "tier": "model",
+  "code": [
+   "air/verify_ext.rs",
+   "stark-attest/crates/stark-core/src/transcript.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Collision"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Transcript.context_bound_cf",
+  "file": "Formal/Stark/Transcript.lean",
+  "tier": "model",
+  "code": [
+   "air/verify_ext.rs",
+   "stark-attest/crates/stark-core/src/transcript.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "CollisionFree"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Transcript.fri_root_bound",
+  "file": "Formal/Stark/Transcript.lean",
+  "tier": "model",
+  "code": [
+   "air/verify_ext.rs",
+   "stark-attest/crates/stark-core/src/transcript.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Collision"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.format8_provable_100",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Provable"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.format8_fold_120",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "foldOK"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.format8_deep_123",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "deepOK"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.format8_query_tight",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "queryOK"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.fallback_provable_100",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Provable"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Stark.IndexBias.count_eq",
+  "file": "Formal/Stark/IndexBias.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.IndexBias.sd_le",
+  "file": "Formal/Stark/IndexBias.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.IndexBias.sd_zero",
+  "file": "Formal/Stark/IndexBias.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Hybrid.sum_pw",
+  "file": "Formal/Stark/Hybrid.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Hybrid.hybrid",
+  "file": "Formal/Stark/Hybrid.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.format8_sum_100",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "SumOK"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.format8_sum_tight",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "SumOK"
+  ],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Stark.Soundness.format8_sum_all",
+  "file": "Formal/Stark/Soundness.lean",
+  "tier": "model",
+  "code": [
+   "src/rounds.rs",
+   "stark8/src/stark/caps.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "SumOK"
+  ],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Stark.IndexBias.mask_uniform",
+  "file": "Formal/Stark/IndexBias.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Shield.exec_fresh",
+  "file": "Formal/Nox/Shield.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxShieldPool.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Shield.exec_nodup",
+  "file": "Formal/Nox/Shield.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxShieldPool.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Shield.paid_from_notes",
+  "file": "Formal/Nox/Shield.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxShieldPool.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "SpentAt"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Shield.exec_synced",
+  "file": "Formal/Nox/ShieldLedger.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxShieldPool.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "DummyTag",
+   "Synced"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Shield.exec_ledger",
+  "file": "Formal/Nox/ShieldLedger.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxShieldPool.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Ledger",
+   "Synced"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Shield.pool_ledger",
+  "file": "Formal/Nox/ShieldLedger.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxShieldPool.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "DummyTag",
+   "Op",
+   "Synced"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.step_good",
+  "file": "Formal/Nox/BondLedger.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Good",
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.bond_ledger",
+  "file": "Formal/Nox/BondLedger.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Good",
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.bond_solvent",
+  "file": "Formal/Nox/BondLedger.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.step_cov",
+  "file": "Formal/Nox/BondCover.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Cov",
+   "Good",
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.bond_cov",
+  "file": "Formal/Nox/BondCover.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Cov",
+   "Good",
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.claim_ok",
+  "file": "Formal/Nox/BondCover.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.slash_ok",
+  "file": "Formal/Nox/BondCover.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Bond.forfeit_ok",
+  "file": "Formal/Nox/BondCover.lean",
+  "tier": "model",
+  "code": [
+   "nox/vyper/src/NoxMachineBond.vy",
+   "nox_flow.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Op"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.ShieldTree.ins_good",
+  "file": "Formal/Nox/ShieldTree.lean",
+  "tier": "model",
+  "code": [
+   "shield_tree.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Good"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.ShieldTree.cl_root",
+  "file": "Formal/Nox/ShieldTree.lean",
+  "tier": "model",
+  "code": [
+   "shield_tree.vy"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Good"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.ShieldTree.close_root",
+  "file": "Formal/Nox/ShieldTree.lean",
+  "tier": "model",
+  "code": [
+   "shield_tree.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.ShieldTree.close_full",
+  "file": "Formal/Nox/ShieldTree.lean",
+  "tier": "model",
+  "code": [
+   "shield_tree.vy"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.made_of_step",
+  "file": "Formal/Cap/Quota.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Cap.made_bounded",
+  "file": "Formal/Cap/Quota.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Conserve.eth_conserves",
+  "file": "Formal/Nox/ShieldConserve.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Conserve.token_conserves",
+  "file": "Formal/Nox/ShieldConserve.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Nox.Conserve.wrap_without_bound",
+  "file": "Formal/Nox/ShieldConserve.lean",
+  "tier": "model",
+  "code": [],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": []
+ },
+ {
+  "theorem": "Formal.Boot.Admit.admit_names_cert",
+  "file": "Formal/Boot/AdmitChecks.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.admit_not_revoked",
+  "file": "Formal/Boot/AdmitChecks.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.admit_caps_fit",
+  "file": "Formal/Boot/AdmitChecks.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.admit_both",
+  "file": "Formal/Boot/AdmitChecks.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.admit_signed",
+  "file": "Formal/Boot/AdmitChecks.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Unforgeable"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.admit_signed_hybrid",
+  "file": "Formal/Boot/AdmitChecks.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Unforgeable"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.admit_one_cert",
+  "file": "Formal/Boot/AdmitChecks.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.reach_passes",
+  "file": "Formal/Boot/AdmitState.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.reach_names_cert",
+  "file": "Formal/Boot/AdmitRun.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.reach_both",
+  "file": "Formal/Boot/AdmitRun.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.reach_not_revoked",
+  "file": "Formal/Boot/AdmitRun.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.reach_caps_fit",
+  "file": "Formal/Boot/AdmitRun.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.reach_signed",
+  "file": "Formal/Boot/AdmitRun.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Unforgeable"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Admit.a_capsule_is_admitted",
+  "file": "Formal/Boot/AdmitRun.lean",
+  "tier": "model",
+  "code": [
+   "nonos-sign/src/verify"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Spawn.reach_spawned",
+  "file": "Formal/Boot/SpawnChecks.lean",
+  "tier": "model",
+  "code": [
+   "caps_bits.rs",
+   "publisher.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "spawnOk"
+  ],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Spawn.spawn_measured",
+  "file": "Formal/Boot/Spawn.lean",
+  "tier": "model",
+  "code": [
+   "caps_bits.rs",
+   "publisher.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Spawn.spawn_caps",
+  "file": "Formal/Boot/Spawn.lean",
+  "tier": "model",
+  "code": [
+   "caps_bits.rs",
+   "publisher.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Spawn.spawn_chain",
+  "file": "Formal/Boot/Spawn.lean",
+  "tier": "model",
+  "code": [
+   "caps_bits.rs",
+   "publisher.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Spawn.spawn_not_revoked",
+  "file": "Formal/Boot/Spawn.lean",
+  "tier": "model",
+  "code": [
+   "caps_bits.rs",
+   "publisher.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Spawn.spawn_one_context",
+  "file": "Formal/Boot/Spawn.lean",
+  "tier": "model",
+  "code": [
+   "caps_bits.rs",
+   "publisher.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs"
+  ],
+  "differential": "",
+  "hypotheses": [
+   "Injective2"
+  ],
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ {
+  "theorem": "Formal.Boot.Spawn.a_capsule_spawns",
+  "file": "Formal/Boot/Spawn.lean",
+  "tier": "model",
+  "code": [
+   "caps_bits.rs",
+   "publisher.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs"
+  ],
+  "differential": "",
+  "hypotheses": [],
+  "axioms": [
+   "propext"
+  ]
+ }
+]
