@@ -1,0 +1,259 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Mon, 7 Dec 2026 12:51:37 +0000
+Subject: [PATCH] runtime, runtime/debug: WriteHeapDump writes the dump on
+ nonos
+
+The NONOS runtime writes only to standard output and standard error: a
+file is a handle of the file service, reached by IPC that cannot run with
+the world stopped. So WriteHeapDump wrote nothing to a file. On nonos the
+runtime now gathers the dump in memory it maps for it, outside the Go
+heap, and runtime/debug writes it to the file with syscall.Write once the
+goroutines run again, then frees that memory. A mutex keeps one dump at
+a time. Elsewhere the dump goes to the file as before.
+
+With the nonos files built for linux instead, runtime/debug's
+TestWriteHeapDumpNonempty, TestWriteHeapDumpFinalizers and
+TestWriteHeapDumpTypeName pass through the in-memory path.
+---
+ src/runtime/debug/garbage.go        | 11 -----
+ src/runtime/debug/heapdump_fd.go    | 18 ++++++++
+ src/runtime/debug/heapdump_nonos.go | 43 +++++++++++++++++++
+ src/runtime/heapdump.go             | 11 ++---
+ src/runtime/heapdump_fd.go          | 19 +++++++++
+ src/runtime/heapdump_nonos.go       | 66 +++++++++++++++++++++++++++++
+ 6 files changed, 152 insertions(+), 16 deletions(-)
+ create mode 100644 src/runtime/debug/heapdump_fd.go
+ create mode 100644 src/runtime/debug/heapdump_nonos.go
+ create mode 100644 src/runtime/heapdump_fd.go
+ create mode 100644 src/runtime/heapdump_nonos.go
+
+diff --git a/src/runtime/debug/garbage.go b/src/runtime/debug/garbage.go
+index 900c89b0..32f9969b 100644
+--- a/src/runtime/debug/garbage.go
++++ b/src/runtime/debug/garbage.go
+@@ -156,17 +156,6 @@ func SetPanicOnFault(enabled bool) bool {
+ 	return setPanicOnFault(enabled)
+ }
+ 
+-// WriteHeapDump writes a description of the heap and the objects in
+-// it to the given file descriptor.
+-//
+-// WriteHeapDump suspends the execution of all goroutines until the heap
+-// dump is completely written.  Thus, the file descriptor must not be
+-// connected to a pipe or socket whose other end is in the same Go
+-// process; instead, use a temporary file or network socket.
+-//
+-// The heap dump format is defined at https://golang.org/s/go15heapdump.
+-func WriteHeapDump(fd uintptr)
+-
+ // SetTraceback sets the amount of detail printed by the runtime in
+ // the traceback it prints before exiting due to an unrecovered panic
+ // or an internal runtime error.
+diff --git a/src/runtime/debug/heapdump_fd.go b/src/runtime/debug/heapdump_fd.go
+new file mode 100644
+index 00000000..c37dc7e6
+--- /dev/null
++++ b/src/runtime/debug/heapdump_fd.go
+@@ -0,0 +1,18 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build !nonos
++
++package debug
++
++// WriteHeapDump writes a description of the heap and the objects in
++// it to the given file descriptor.
++//
++// WriteHeapDump suspends the execution of all goroutines until the heap
++// dump is completely written.  Thus, the file descriptor must not be
++// connected to a pipe or socket whose other end is in the same Go
++// process; instead, use a temporary file or network socket.
++//
++// The heap dump format is defined at https://golang.org/s/go15heapdump.
++func WriteHeapDump(fd uintptr)
+diff --git a/src/runtime/debug/heapdump_nonos.go b/src/runtime/debug/heapdump_nonos.go
+new file mode 100644
+index 00000000..67292f58
+--- /dev/null
++++ b/src/runtime/debug/heapdump_nonos.go
+@@ -0,0 +1,43 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package debug
++
++import (
++	"sync"
++	"syscall"
++)
++
++// WriteHeapDump writes a description of the heap and the objects in
++// it to the given file descriptor.
++//
++// WriteHeapDump suspends the execution of all goroutines until the heap
++// dump is completely written.  Thus, the file descriptor must not be
++// connected to a pipe or socket whose other end is in the same Go
++// process; instead, use a temporary file or network socket.
++//
++// The heap dump format is defined at https://golang.org/s/go15heapdump.
++//
++// On NONOS the runtime gathers the dump in memory with the goroutines
++// stopped, and it is written to fd once they run again.
++func WriteHeapDump(fd uintptr) {
++	heapDumpMu.Lock()
++	defer heapDumpMu.Unlock()
++	b := heapDump()
++	defer freeHeapDump()
++	for len(b) > 0 {
++		n, err := syscall.Write(int(fd), b)
++		if err != nil || n <= 0 {
++			return
++		}
++		b = b[n:]
++	}
++}
++
++// heapDumpMu keeps one dump at a time: the runtime holds one dump's memory.
++var heapDumpMu sync.Mutex
++
++// heapDump and freeHeapDump are in the runtime (runtime/heapdump_nonos.go).
++func heapDump() []byte
++func freeHeapDump()
+diff --git a/src/runtime/heapdump.go b/src/runtime/heapdump.go
+index dc8259fa..5f204701 100644
+--- a/src/runtime/heapdump.go
++++ b/src/runtime/heapdump.go
+@@ -18,8 +18,9 @@ import (
+ 	"unsafe"
+ )
+ 
+-//go:linkname runtime_debug_WriteHeapDump runtime/debug.WriteHeapDump
+-func runtime_debug_WriteHeapDump(fd uintptr) {
++// writeHeapDump writes the heap dump to fd with the world stopped; see
++// heapdump_fd.go and heapdump_nonos.go for how runtime/debug reaches it.
++func writeHeapDump(fd uintptr) {
+ 	stw := stopTheWorld(stwWriteHeapDump)
+ 
+ 	// Keep m on this G's stack instead of the system stack.
+@@ -86,9 +87,9 @@ func dwrite(data unsafe.Pointer, len uintptr) {
+ 		return
+ 	}
+ 
+-	write(dumpfd, unsafe.Pointer(&buf), int32(nbuf))
++	dumpWrite(dumpfd, unsafe.Pointer(&buf), int32(nbuf))
+ 	if len >= bufSize {
+-		write(dumpfd, data, int32(len))
++		dumpWrite(dumpfd, data, int32(len))
+ 		nbuf = 0
+ 	} else {
+ 		copy(buf[:], (*[bufSize]byte)(data)[:len])
+@@ -101,7 +102,7 @@ func dwritebyte(b byte) {
+ }
+ 
+ func flush() {
+-	write(dumpfd, unsafe.Pointer(&buf), int32(nbuf))
++	dumpWrite(dumpfd, unsafe.Pointer(&buf), int32(nbuf))
+ 	nbuf = 0
+ }
+ 
+diff --git a/src/runtime/heapdump_fd.go b/src/runtime/heapdump_fd.go
+new file mode 100644
+index 00000000..5a7183f7
+--- /dev/null
++++ b/src/runtime/heapdump_fd.go
+@@ -0,0 +1,19 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//go:build !nonos
++
++package runtime
++
++import "unsafe"
++
++//go:linkname runtime_debug_WriteHeapDump runtime/debug.WriteHeapDump
++func runtime_debug_WriteHeapDump(fd uintptr) {
++	writeHeapDump(fd)
++}
++
++// dumpWrite writes a piece of the heap dump straight to its file.
++func dumpWrite(fd uintptr, p unsafe.Pointer, n int32) {
++	write(fd, p, n)
++}
+diff --git a/src/runtime/heapdump_nonos.go b/src/runtime/heapdump_nonos.go
+new file mode 100644
+index 00000000..a9a9a2d3
+--- /dev/null
++++ b/src/runtime/heapdump_nonos.go
+@@ -0,0 +1,66 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package runtime
++
++import "unsafe"
++
++// The NONOS runtime writes only to standard output and standard error: a
++// file is a handle of the file service, reached by IPC that cannot run
++// with the world stopped. So the heap dump is gathered in memory the
++// runtime maps for it, outside the Go heap, and runtime/debug writes it to
++// the file once the world runs again.
++var dumpMem struct {
++	p      unsafe.Pointer
++	n, cap uintptr
++	failed bool // the memory to hold the dump could not be mapped
++}
++
++// dumpWrite appends a piece of the heap dump to dumpMem.
++func dumpWrite(_ uintptr, p unsafe.Pointer, n int32) {
++	if n <= 0 || dumpMem.failed {
++		return
++	}
++	need := dumpMem.n + uintptr(n)
++	if need > dumpMem.cap {
++		c := max(2*dumpMem.cap, 1<<20)
++		for c < need {
++			c *= 2
++		}
++		q := sysAlloc(c, &memstats.other_sys, "heap dump")
++		if q == nil {
++			dumpMem.failed = true
++			return
++		}
++		if dumpMem.p != nil {
++			memmove(q, dumpMem.p, dumpMem.n)
++			sysFree(dumpMem.p, dumpMem.cap, &memstats.other_sys)
++		}
++		dumpMem.p, dumpMem.cap = q, c
++	}
++	memmove(add(dumpMem.p, dumpMem.n), p, uintptr(n))
++	dumpMem.n = need
++}
++
++// runtime_debug_heapDump answers the heap dump, in memory outside the Go
++// heap that stays until runtime_debug_freeHeapDump, or nil when that memory
++// could not be mapped. runtime/debug calls one at a time.
++//
++//go:linkname runtime_debug_heapDump runtime/debug.heapDump
++func runtime_debug_heapDump() []byte {
++	writeHeapDump(0)
++	if dumpMem.failed || dumpMem.p == nil {
++		runtime_debug_freeHeapDump()
++		return nil
++	}
++	return unsafe.Slice((*byte)(dumpMem.p), dumpMem.n)
++}
++
++//go:linkname runtime_debug_freeHeapDump runtime/debug.freeHeapDump
++func runtime_debug_freeHeapDump() {
++	if dumpMem.p != nil {
++		sysFree(dumpMem.p, dumpMem.cap, &memstats.other_sys)
++	}
++	dumpMem.p, dumpMem.n, dumpMem.cap, dumpMem.failed = nil, 0, 0, false
++}

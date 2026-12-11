@@ -26,6 +26,7 @@ In `patches/`, applied in order to the source of the release tarball:
 | 0006 | `syscall` and `os`: processes and pipes |
 | 0007 | building the tests of the standard library for NONOS |
 | 0008, 0010, 0013, 0014 | nil checks: on closure pointers, and on the pointer of each `sync/atomic` operation, inline and in its assembly body; a nil check `sigpanic` returns to its own frame |
+| 0015 | `runtime` and `runtime/debug`: `WriteHeapDump` gathers the dump in memory and writes it to the file after the world restarts |
 | 0009, 0011 | test skips: the fault-catching runtime tests, and links, which NONOS does not have |
 
 ## Build
