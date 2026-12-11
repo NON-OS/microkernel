@@ -76,15 +76,15 @@ handler that warps time.
 
 ## Evidence
 
-Measured plus the tests and tools this table names
-(the commit that adds them), in an x86_64 container (Intel Xeon @
+Measured, in an x86_64 container (Intel Xeon @
 2.10GHz), with forge 1.7.1 and halmos 0.3.3. `tools/check.sh` ran the
-static checks (`named_tests.py`, `pull_only.py`), the unit, fuzz and
-invariant suites and halmos. The fork suite ran with
-`NOX_FORK_RPC=https://rpc.flashbots.net forge test --match-path
-'test/fork/*'`. Results: 171 unit, fuzz and invariant tests, 4 halmos
-proofs and 24 fork tests, all passed. Fuzz tests ran 1000 runs; each
-invariant ran 256 runs of depth 64 (16,384 calls).
+static checks (`named_tests.py`, `pull_only.py`, `doc_numbers.py`,
+`capture_sim.py --check`), the unit, fuzz and invariant suites and
+halmos. The fork suite ran with `NOX_FORK_RPC=https://rpc.flashbots.net
+forge test --match-path 'test/fork/*'`, against mainnet block 26550773.
+Results: 181 unit, fuzz and invariant tests, 4 halmos proofs and 26 fork
+tests, all passed. Fuzz tests ran 1000 runs; each invariant ran 256 runs
+of depth 64 (16,384 calls).
 
 | Invariant | Held by | Kind | Result |
 |---|---|---|---|
