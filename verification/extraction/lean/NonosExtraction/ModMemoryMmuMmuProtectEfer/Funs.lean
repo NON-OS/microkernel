@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_memory_mmu_mmu_protect_efer
 
 /-- [nonos_m_memory_mmu_mmu_protect_efer::memory::mmu::constants::control_regs::EFER_NXE]
-    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 45:0-45:34
+    Source: 'src/memory/mmu/../../../../../../../src/memory/mmu/constants/control_regs.rs', lines 47:0-47:34
     Visibility: public -/
 @[global_simps, irreducible]
 def memory.mmu.constants.control_regs.EFER_NXE : Result Std.U64 :=
