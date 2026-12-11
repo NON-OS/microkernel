@@ -17,7 +17,8 @@
 //! The line of the attack suite for each refusal case:
 //! `[ATTACK] trailer-<case> refused: <the gate reason>`, or `ESCAPED` when
 //! the spawn gate admitted it. The reason comes from the verifier the gate
-//! runs, over the same trailer, ELF and caps.
+//! runs, over the same trailer, ELF and caps. A spawn refused before that
+//! gate gets an `[ATTACK-NOTE]` and no verdict.
 
 use crate::kernel_core::process_spawn::capsule_spawn::SpawnError;
 use crate::security::capsule_attest::{verify_capsule_attestation, AttestError};
@@ -41,7 +42,7 @@ pub(super) fn attack_line<T>(case: &[u8], spawned: &Result<T, SpawnError>, trail
             Err(e) => (true, e.as_str(), None),
             Ok(_) => (true, "the spawn gate", None),
         },
-        Err(_) => (true, "spawn, before the attestation gate", None),
+        Err(other) => return untried(case, other),
     };
     // One line: the judge of the attack suite reads it (nonos-ci/attack_suite).
     let mut l = Line::new();
@@ -51,4 +52,17 @@ pub(super) fn attack_line<T>(case: &[u8], spawned: &Result<T, SpawnError>, trail
         l.str(b" code ").dec(u64::from(c));
     }
     l.end();
+}
+
+/*
+ * A spawn refused before the attestation gate never put the trailer to it:
+ * that is no verdict on this attack, so no [ATTACK] line is written and the
+ * judge reports the row as never attempted. Counted as refused, it hid a
+ * fixture the peer gate turned away as a proven row.
+ */
+fn untried(case: &[u8], why: &SpawnError) {
+    let mut l = Line::new();
+    l.str(b"[ATTACK-NOTE] ").str(attack_name(case));
+    l.str(b" not tried: the spawn was refused before the attestation gate: ");
+    l.str(alloc::format!("{:?}", why).as_bytes()).end();
 }

@@ -24,7 +24,10 @@ the ceiling of the certificate. The ceiling of the fixture once left out proof_i
 Debug cap (0x100), so the build stopped at "caps exceed cert ceiling" and the
 trailer-extra-cap row was never tried. This reads the values make itself
 uses and holds both sides: the signer accepts the fixture, and the fixture
-still asks for a cap the honest enrollment does not have.
+still asks for a cap the honest enrollment does not have. The fixture also
+signs the IPC peer list of proof_io: a manifest without one is schema v3, which
+the peer gate of the kernel refuses before the attestation gate sees it, and the
+lane then failed with the extra cap never put to that gate.
 
 Run inside the shell of the flake (NONOS_IN_FLAKE set), where make reads mk/.
 """
@@ -69,6 +72,23 @@ def problems(v):
                % (v["ATTEST_REFUSAL_CAPS"], v["proof-io_REQUIRED_CAPS"]))
 
 
+MK = "mk/25-attest-refusal.mk"
+PEER_FLAGS = "$(proof-io_IPC_PEER_FLAGS)"
+
+
+def peer_problems(mk_text):
+    """Why the manifest of the fixture would carry no peer list, from the text of mk."""
+    start = mk_text.find("$(ATTEST_REFUSAL_MANIFEST):")
+    if start < 0:
+        yield "%s has no rule for the fixture's manifest" % MK
+        return
+    end = mk_text.find("\n\n", start)
+    recipe = mk_text[start:end if end >= 0 else len(mk_text)]
+    if PEER_FLAGS not in recipe:
+        yield ("the fixture's sign-manifest passes no %s: its manifest is schema v3, "
+               "refused by the peer gate before the attestation gate" % PEER_FLAGS)
+
+
 def main():
     if not os.environ.get("NONOS_IN_FLAKE"):
         print("attest-refusal-fixture: run inside nix develop", file=sys.stderr)
@@ -79,12 +99,15 @@ def main():
     except ValueError as e:
         print("attest-refusal-fixture: %s" % e, file=sys.stderr)
         return 1
-    found = list(problems(values))
+    with open(os.path.join(root, MK), encoding="utf-8") as f:
+        found = list(peer_problems(f.read()))
+    found += list(problems(values))
     for p in found:
         print("attest-refusal-fixture: " + p, file=sys.stderr)
     if found:
         return 1
-    print("attest-refusal-fixture: caps 0x%x within ceiling 0x%x, one more than 0x%x"
+    print("attest-refusal-fixture: caps 0x%x within ceiling 0x%x, one more than 0x%x, "
+          "peer list signed"
           % (values["ATTEST_REFUSAL_CAPS"] | values["proof-io_OPTIONAL_CAPS"],
              values["ATTEST_REFUSAL_CEILING"], values["proof-io_REQUIRED_CAPS"]))
     return 0

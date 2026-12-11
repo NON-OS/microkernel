@@ -15,6 +15,9 @@ ATTEST_REFUSAL_CAPS := 0x1b
 # Debug cap with the rest, so capsule-sign accepts the fixture and the kernel
 # attestation check is the one that refuses the extra cap. A ceiling of the
 # required caps alone was refused at signing ("caps exceed cert ceiling").
+# It carries the IPC peer list of proof_io as the honest manifest does: without
+# one it is schema v3, which the peer gate refuses (NoPeerList) before the
+# attestation gate sees it, so the extra cap was never put to that gate.
 # nonos-ci/attest_refusal_fixture_check.py holds both sides.
 ATTEST_REFUSAL_CEILING = $(shell printf '0x%X' $$(( $(ATTEST_REFUSAL_CAPS) | $(proof-io_OPTIONAL_CAPS) )))
 
@@ -45,6 +48,7 @@ $(ATTEST_REFUSAL_MANIFEST): $(ATTEST_REFUSAL_CERT) $(proof-io_BIN) $(CAPSULE_SIG
 		--target $(proof-io_TARGET) --elf $(proof-io_BIN) \
 		--required-caps $(ATTEST_REFUSAL_CAPS) --optional-caps $(proof-io_OPTIONAL_CAPS) \
 		--endpoint $(proof-io_SERVICE_ENDPOINT) --endpoint $(proof-io_REPLY_ENDPOINT) \
+		$(proof-io_IPC_PEER_FLAGS) \
 		--pub-seed ed25519=$(proof-io_KEY_ED_SEED) --pub-seed mldsa65=$(proof-io_KEY_MLDSA_SEED) \
 		--out $@
 	@# A manifest the signer refuses is removed, so the next make builds it
