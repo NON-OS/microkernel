@@ -26,6 +26,12 @@ pub(super) fn linux(policy: Vec<u8>, url: &str) -> (MarketplaceEntry, CapsuleRel
     // Free, so readiness rests on the release alone and not on a bond.
     e.commerce = Some(free_commerce());
     let mut rel = e.releases[0].clone();
+    // Keep the hosted Linux route on x86. Other hosts exercise the policy
+    // wire with a release that carries a native proof and matching ABI.
+    if crate::install_ready::arch::HOSTED_ARCH.is_empty() {
+        rel.supported_arches = vec![crate::install_ready::arch::RUNNING_ARCH.into()];
+        rel.zk_trailer_hash = [1; 32];
+    }
     rel.package_url = url.into();
     rel.ext.as_mut().unwrap().guest_policy = policy;
     (e, rel)
