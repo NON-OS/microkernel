@@ -29,7 +29,7 @@ build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" -DCANCEL_SLICE_MS=2000 -I"$here/sys_include" "$1/src/nonos/sys.c" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" \
 		"$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/nonos/statx.c" "$1/src/nonos/cancel_async.c" \
 		"$1/src/nonos/epoll.c" "$1/src/nonos/epoll_calls.c" "$1/src/nonos/epoll_wait.c" "$1/src/nonos/hints.c" "$1/src/nonos/memlock.c" "$1/src/nonos/sysinfo.c" \
-		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/sys_tests.c" "$here/route_tests.c" -lpthread -o "$2/sys_tests"
+		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/sys_tests.c" "$here/route_tests.c" "$here/futex2_tests.c" "$here/futex2_requeue_tests.c" -lpthread -o "$2/sys_tests"
 	"$CC" "${CF[@]}" -I"$here/sys_include" "$1/src/nonos/cancel_async.c" "$here/cancel_async_tests.c" -lpthread -o "$2/async_tests"
 	"$CC" "${CF[@]}" -D__libc_start_main=fake_libc_start_main "$1/crt/crt1.c" \
 		"$here/fake.c" "$here/crt_tests.c" "$here/crt_hwcap_tests.c" -lpthread -o "$2/crt_tests"

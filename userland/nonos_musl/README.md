@@ -51,6 +51,8 @@ the code of - musl asks for Linux-numbered system calls through
 | timerfd | counted from the clock in this process (`timer.c`); poll sleeps no later than the next expiry of a timer |
 | epoll: create, create1, ctl, wait, pwait, pwait2 | a set kept in this process and waited on by the library poll (`epoll.c`, `epoll_wait.c`): pipes, sockets, timerfds and the console; one-shot entries kept; EPOLLET answered as level-triggered, so no edge is lost and an undrained reader is told again; an entry whose descriptor was closed or reused is dropped |
 | futex_wake (futex2) | the futex wake above, for 32-bit words with a non-empty mask (`sys.c`, futex2_wake) |
+| futex_wait (futex2) | the FUTEX_WAIT_BITSET wait above, for 32-bit words with a non-empty mask, an absolute time on CLOCK_MONOTONIC or CLOCK_REALTIME; a waiter is woken by any wake of its word, whatever its mask, a spurious wake a futex wait allows (`sys.c`, futex2_wait) |
+| futex_requeue (futex2) | the requeue above: the value compared, every waiter on the word woken rather than moved, the count answered at most nr_wake + nr_requeue (`sys.c`, futex2_requeue) |
 | fadvise64 | a hint: the store keeps files whole, so a valid advice answers 0 (`hints.c`) |
 | fallocate, mode 0 | grows the file to the range end through the vfs_pool TRUNCATE, which fills zero bytes the store really holds; a range inside the file is already held (`hints.c`) |
 | mlock, mlock2, munlock, mlockall, munlockall | checked as Linux checks them, then 0: NONOS never pages a process out, so its memory is always resident (`memlock.c`); a range not mapped is not refused, as the library keeps no map of what is |
@@ -100,7 +102,7 @@ the code of - musl asks for Linux-numbered system calls through
 | TFD_TIMER_CANCEL_ON_SET | EOPNOTSUPP | NONOS tells a process of no step of the wall clock, so the timer could not be cancelled by one |
 | epoll_ctl on a regular file, a directory, a memory device or another epoll set | EPERM | nothing to watch, as Linux refuses a file with no poll; a set inside a set is not looked into here |
 | fallocate with any mode but 0 (keep size, punch a hole, zero, collapse, insert, unshare) | EOPNOTSUPP | the store cannot set space aside past the end or make holes |
-| futex_wake of 8, 16 or 64-bit words, or with FUTEX2_NUMA | EINVAL | as a kernel with 32-bit futex2 words only and no NUMA futexes |
+| futex_wake, futex_wait or futex_requeue of 8, 16 or 64-bit words, or with FUTEX2_NUMA | EINVAL | as a kernel with 32-bit futex2 words only and no NUMA futexes |
 | futex_waitv | ENOSYS | a waiter here sleeps on one word |
 | io_uring_setup | ENOSYS | as a kernel built without io_uring: callers fall back to plain calls |
 
