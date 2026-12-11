@@ -1,4 +1,4 @@
-## Join a Wi-Fi network
+# Join a Wi-Fi network
 
 Open Settings and pick `Wi-Fi` in the sidebar. The page has four cards: `Wi-Fi` (the switch), `Connection`, `Networks` and `Saved networks`.
 

@@ -1,4 +1,4 @@
-## Ethernet
+# Ethernet
 
 Plug in a cable. There is nothing to configure. About once a second (1000 ms), `net.core` looks for a network card whose link is up, binds to it and starts DHCP. Its candidates are the Wi-Fi drivers first, then the wired ones.
 

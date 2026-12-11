@@ -1,4 +1,4 @@
-## Join errors
+# Join errors
 
 The `Last join` row shows the answer of the driver:
 

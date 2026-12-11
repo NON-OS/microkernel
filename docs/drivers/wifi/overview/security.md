@@ -1,4 +1,4 @@
-## Security a join accepts
+# Security a join accepts
 
 The choice is made by `select` from the RSN element of the access point and the flags ([`userland/nonos_wifi_core/src/rsn/select/choose.rs:23-70`](../../../../userland/nonos_wifi_core/src/rsn/select/choose.rs#L23-L70 "select")).
 

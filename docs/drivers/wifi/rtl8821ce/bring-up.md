@@ -1,4 +1,4 @@
-## Bring-up
+# Bring-up
 
 ```mermaid
 stateDiagram-v2

@@ -1,4 +1,4 @@
-## Which images carry them
+# Which images carry them
 
 The full image, the one `make` builds, adds both Wi-Fi drivers to the desktop (`Cargo.toml:627-638`, `microkernel-full-gui`). The `qemu` [build profile](../../../overview/glossary-boot-root-record.md#build-profile), `make PROFILE=qemu`, builds the desktop without them ([`tools/nix/config.nix:50-54`](../../../../tools/nix/config.nix#L50-L54 "networkFeatures"), `qemu`), and the air-gapped profile drops every network driver ([`tools/nix/config.nix:50-57`](../../../../tools/nix/config.nix#L50-L57 "networkFeatures"), `networkFeatures`). The hardened profile keeps them but drops the [serial console](../../../overview/glossary-rollback-index.md#serial-console) for capsules, so neither driver writes a log line there ([`tools/nix/config.nix:76-83`](../../../../tools/nix/config.nix#L76-L83 "debugFeatures"), `debugFeatures`).
 

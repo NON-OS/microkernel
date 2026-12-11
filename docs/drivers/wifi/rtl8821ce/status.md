@@ -1,4 +1,4 @@
-## Reading what the driver did
+# Reading what the driver did
 
 On a build that grants Debug, the driver writes one [serial console](../../../overview/glossary-rollback-index.md#serial-console) line per bring-up step through `mk_debug` (`userland/capsule_driver_rtl8821ce/src/status.rs:32-33`, `line`). The standard profile keeps the `capsule-serial-debug` feature that grants it, and the hardened profile drops it ([`tools/nix/config.nix:76-92`](../../../../tools/nix/config.nix#L76-L92 "debugFeatures"), `debugFeatures`). The Terminal `log` command shows the recent lines of the kernel and keeps only those naming the words you give ([`userland/capsule_terminal/src/command/builtin/log.rs:18-21`](../../../../userland/capsule_terminal/src/command/builtin/log.rs#L18-L21 "mk_log_tail"), `mk_log_tail`):
 

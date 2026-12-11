@@ -1,4 +1,4 @@
-## Station address
+# Station address
 
 Every boot draws a new locally administered unicast address from kernel randomness for the radio at rest. The address in the efuse is never used, because access points log the source of every probe (`userland/capsule_driver_rtl8821ce/src/station.rs`, `draw`). With no randomness the radio stays dark at `NoStationAddress` instead of falling back.
 

@@ -1,4 +1,4 @@
-## Remember networks
+# Remember networks
 
 Turn on `Remember networks I join` with `R`. A network you then join is saved, with its passphrase, and joined again at the next boot when it is in range.
 
