@@ -28,6 +28,7 @@ use super::error::ForgeError;
 use super::recorder::Recorder;
 use super::talk::keep;
 use crate::engine::{Ask, Engine, Message};
+use crate::purse::Keyring;
 use crate::tree::Tree;
 
 pub struct Work<'g, 'e, E: Engine> {
@@ -44,6 +45,10 @@ pub struct Work<'g, 'e, E: Engine> {
     pub passing: Vec<bool>,
     /// The number of the next exchange kept in `talk/`.
     pub talks: u32,
+    /// The keyring every payment an agent asks for is put to.
+    pub keyring: &'e mut dyn Keyring,
+    /// The agent of each task, as the keyring knows it.
+    pub agents: Vec<[u8; 32]>,
 }
 
 /// How a step left the attempt.

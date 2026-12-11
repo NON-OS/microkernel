@@ -39,6 +39,8 @@ pub struct CoderBrief<'a> {
     pub proves: &'a [(String, String)],
     pub tree: &'a Tree,
     pub failure: Option<&'a str>,
+    /// How the agent may pay, when its owner lets it pay anyone.
+    pub pay: Option<&'a str>,
 }
 
 pub fn coder(b: &CoderBrief) -> Vec<Message> {
@@ -65,6 +67,9 @@ pub fn coder(b: &CoderBrief) -> Vec<Message> {
             }
             false => u.push_str(&format!("\n{path} ({} bytes, not shown)\n", bytes.len())),
         }
+    }
+    if let Some(p) = b.pay {
+        u.push_str(&format!("\n{p}\n"));
     }
     if let Some(f) = b.failure {
         u.push_str(&format!(

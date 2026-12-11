@@ -21,11 +21,12 @@
 use std::fs;
 
 use agent_graph::event::{Event, Why};
-use agent_graph::Role;
+use agent_graph::{Role, Unit};
 
 use super::apply::apply;
 use super::error::ForgeError;
 use super::guard::{guard, rewind, Failed, Next};
+use super::pay::{pay, paying};
 use super::ship::example;
 use super::steps::{Step, Work};
 use super::verify::{review, test, tested};
@@ -53,6 +54,7 @@ pub fn attempt<E: Engine>(
 
     let title = String::from_utf8_lossy(&task.title).into_owned();
     let proves = w.proves(i);
+    let how = paying(w.cfg, task.limit.get(Unit::Nox));
     let brief = CoderBrief {
         prompt: &w.prompt,
         task: &title,
@@ -60,9 +62,11 @@ pub fn attempt<E: Engine>(
         proves: &proves,
         tree: &w.green,
         failure: told,
+        pay: how.as_deref(),
     };
     let asked = coder(&brief);
     let Step::Go(answer) = w.ask(i, n, Role::Coder, &asked)? else { return Ok(Next::Ended) };
+    pay(w, i, n, &answer)?;
     let refused = apply(w, i, n, &wt, &answer)?;
     let after = Tree::read(&wt)?;
     let change = changes(&w.green, &after);

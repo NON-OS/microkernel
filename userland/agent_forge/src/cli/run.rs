@@ -25,7 +25,8 @@ use agent_graph::Unit;
 use super::args::Args;
 use super::project::{read_project, seal_root_of};
 use crate::engine::{Llama, ModelFile};
-use crate::forge::{run_project, Config, Outcome};
+use crate::forge::{run_project, Config, Order, Outcome};
+use crate::purse::HostKeyring;
 
 /// The roles' models when no flag names them: DeepSeek plans and reviews,
 /// Qwen codes and tests.
@@ -93,5 +94,7 @@ pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let name = project.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
     let cfg = config(a)?;
     let mut engine = engine(a)?;
-    run_project(&mut engine, &cfg, dir, &name, &prompt, &seals, approver).map_err(|e| e.to_string())
+    let order = Order { project: &name, prompt: &prompt, seals: &seals, approver };
+    run_project(&mut engine, &mut HostKeyring::default(), &cfg, dir, &order)
+        .map_err(|e| e.to_string())
 }

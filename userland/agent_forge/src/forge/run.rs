@@ -27,12 +27,14 @@ use agent_graph::PROJECT;
 
 use super::config::Config;
 use super::error::ForgeError;
+use super::pay::allow;
 use super::plan::{plan, Plan};
 use super::recorder::Recorder;
 use super::schedule::build_all;
 use super::ship::ship;
 use super::steps::Work;
 use crate::engine::Engine;
+use crate::purse::Keyring;
 use crate::tree::Tree;
 
 /// What a run came to.
@@ -46,17 +48,26 @@ pub struct Outcome {
     pub planned: bool,
 }
 
-/// Runs a project in `dir`, which must not exist yet: `seals` are its sealed
-/// tests, which the key `approver` approved when they were shown to its owner.
+/// What the owner asks for: a project name, its prompt, its sealed tests
+/// (each path and text), and the key that approved those tests when they
+/// were shown to the owner.
+pub struct Order<'a> {
+    pub project: &'a str,
+    pub prompt: &'a str,
+    pub seals: &'a [(String, String)],
+    pub approver: [u8; 32],
+}
+
+/// Runs an order in `dir`, which must not exist yet, asking `engine` for
+/// every role and `keyring` for every payment an agent asks for.
 pub fn run_project<E: Engine>(
     engine: &mut E,
+    keyring: &mut dyn Keyring,
     cfg: &Config,
     dir: &Path,
-    project: &str,
-    prompt: &str,
-    seals: &[(String, String)],
-    approver: [u8; 32],
+    order: &Order,
 ) -> Result<Outcome, ForgeError> {
+    let Order { project, prompt, seals, approver } = *order;
     fs::create_dir_all(dir)?;
     let Plan { graph, text, tokens: planner_tokens, planned } =
         plan(engine, dir, cfg, project, prompt, seals)?;
@@ -65,6 +76,7 @@ pub fn run_project<E: Engine>(
     let root = rec.project().seal_root;
     rec.emit(PROJECT, 0, Event::Sealed { root })?;
     rec.emit(PROJECT, 0, Event::Approved { root, key: approver })?;
+    let agents = allow(keyring, &graph, cfg)?;
     let mut green = Tree::default();
     seals.iter().for_each(|(p, t)| {
         green.files.insert(p.clone(), t.clone().into_bytes());
@@ -84,6 +96,8 @@ pub fn run_project<E: Engine>(
         green,
         passing,
         talks: cfg.plans,
+        keyring,
+        agents,
     };
     build_all(&mut w)?;
     let merged = w.rec.project().runs.iter().filter(|r| r.state == State::Merged).count();

@@ -31,6 +31,9 @@ pub struct Config {
     /// How many plans the planner may offer before the run gives up.
     pub plans: u32,
     pub seed: u64,
+    /// Who the owner allows every agent to pay, each up to its task NOX
+    /// limit; none, and no agent may pay at all.
+    pub pay: Vec<[u8; 20]>,
 }
 
 impl Config {
@@ -46,6 +49,7 @@ impl Config {
             answer_tokens: [240, 1500, 800, 160],
             plans: 3,
             seed: 1,
+            pay: Vec::new(),
         }
     }
 }
