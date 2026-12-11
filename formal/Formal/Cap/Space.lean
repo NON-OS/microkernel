@@ -9,7 +9,7 @@ later version. See <https://www.gnu.org/licenses/>.
 
 The table each thread acts on. A thread is named by a pid; `s.ipc.space t`
 is the table it acts on, its own pid for the first thread of a process. Only
-`threadJoin` and `threadLeave` change it. The invariant: a thread that has
+`threadJoin`, `threadLeave` and `threadLeaveLeader` write it. The invariant: a thread that has
 joined a process acts on the table of a live process and is not itself a
 process. So a thread acts only through the table of its own process, and a pid
 that has left acts on nothing until it joins again.
@@ -96,6 +96,14 @@ theorem spaceinv_step {P : Plat} {s s' : St} (K : SpaceInv s) (st : Step P s s')
     · rename_i e; subst e; rw [if_pos rfl]; exact ⟨hc.1, hfr.2⟩
     · rename_i e; rw [if_neg e]; exact K u hu
   | threadLeave t _ =>
+    intro u hu
+    change setF s.ipc.space t t u ≠ u at hu
+    change s.maskOf (setF s.ipc.space t t u) ≠ none ∧ s.maskOf u = none
+    rw [setF_apply] at hu ⊢
+    split at hu
+    · rename_i e; subst e; exact absurd rfl hu
+    · rename_i e; rw [if_neg e]; exact K u hu
+  | threadLeaveLeader t _ _ =>
     intro u hu
     change setF s.ipc.space t t u ≠ u at hu
     change s.maskOf (setF s.ipc.space t t u) ≠ none ∧ s.maskOf u = none

@@ -126,7 +126,7 @@ theorem class_mask_fixed {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m 
       rw [maskOf_maskSetPost, if_pos rfl, hm]; rfl
     · left; rw [maskOf_maskSetPost, if_neg e]; exact hm
   | threadJoin => left; exact hm
-  | threadLeave => left; exact hm
+  | threadLeave | threadLeaveLeader => left; exact hm
 
 /-- **A new process mask is bounded by its creator and the ceiling.** -/
 theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m' : Caps}
@@ -166,7 +166,7 @@ theorem new_mask_bounded {P : Plat} {s s' : St} (st : Step P s s') {p : Pid} {m'
     rw [maskOf_maskSetPost] at hm'
     split at hm' <;> (try rw [hn] at hm') <;> cases hm'
   | threadJoin => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
-  | threadLeave => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
+  | threadLeave | threadLeaveLeader => change s.maskOf p = _ at hm'; rw [hn] at hm'; cases hm'
 
 /-! ### Revocation -/
 
@@ -324,7 +324,7 @@ theorem authority_from_authority {P : Plat} {s s' : St} (st : Step P s s')
   | setPrio => change s.lookup x = _ at hk'; exact same hk'
   | maskSet q m0 => rw [lookup_maskSetPost] at hk'; exact same hk'
   | threadJoin => change s.lookup x = _ at hk'; exact same hk'
-  | threadLeave => change s.lookup x = _ at hk'; exact same hk'
+  | threadLeave | threadLeaveLeader => change s.lookup x = _ at hk'; exact same hk'
 
 /-- **A badge appears only by minting.** Every capability after a step, to an
     object that existed before it, has the badge of a capability already held
@@ -419,7 +419,7 @@ theorem badge_origin {P : Plat} {s s' : St} (st : Step P s s')
   | setPrio => change s.lookup x = _ at hk'; exact same hk'
   | maskSet q m0 => rw [lookup_maskSetPost] at hk'; exact same hk'
   | threadJoin => change s.lookup x = _ at hk'; exact same hk'
-  | threadLeave => change s.lookup x = _ at hk'; exact same hk'
+  | threadLeave | threadLeaveLeader => change s.lookup x = _ at hk'; exact same hk'
 
 /-! ### Process names -/
 

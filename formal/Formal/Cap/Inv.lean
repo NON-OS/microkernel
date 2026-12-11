@@ -588,7 +588,7 @@ theorem inv_step {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') : Inv P
   | setPrio => exact inv_of_same_caps I rfl rfl rfl rfl
   | maskSet p m hp hw hk => exact inv_maskSet I hp hw hk
   | threadJoin => exact inv_of_agree I rfl rfl rfl rfl
-  | threadLeave => exact inv_of_agree I rfl rfl rfl rfl
+  | threadLeave | threadLeaveLeader => exact inv_of_agree I rfl rfl rfl rfl
 
 theorem inv_reachable {P : Plat} {s : St} (h : Reachable P s) : Inv P s := by
   induction h with

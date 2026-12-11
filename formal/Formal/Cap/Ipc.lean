@@ -746,6 +746,7 @@ theorem ipcinv_step {P : Plat} {s s' : St} (_I : Inv P s) (J : IpcInv P s) (st :
     · exact hp
   | threadJoin c t hc hfr => exact ipcinv_threadJoin J hc hfr
   | threadLeave t _ => exact ipcinv_threadLeave J
+  | threadLeaveLeader t _ _ => exact ipcinv_threadLeave J
 
 theorem ipcinv_reachable {P : Plat} {s : St} (h : Reachable P s) : IpcInv P s := by
   induction h with
@@ -822,6 +823,11 @@ theorem delivery_authorized {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P
     rw [setF_apply] at hnew; split at hnew
     · cases hnew
     · exact absurd hnew hold
+  | threadLeaveLeader t _ _ =>
+    change setF s.ipc.inbox t none r = _ at hnew
+    rw [setF_apply] at hnew; split at hnew
+    · cases hnew
+    · exact absurd hnew hold
 
 /-- **Only a Signal holder sets a notification bit.** -/
 theorem notification_authorized {P : Plat} {s s' : St} (st : Step P s s') {o : ObjRef} {i : Nat}
@@ -846,7 +852,7 @@ theorem notification_authorized {P : Plat} {s s' : St} (st : Step P s s') {o : O
     rw [this, hold] at hnew; cases hnew
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
     | recvBlock | reply | memCreate | asMap | asUnmap | memSeal | setPrio | threadJoin
-    | threadLeave | maskSet =>
+    | threadLeave | threadLeaveLeader | maskSet =>
     change has (s.ipc.notif o) i = true at hnew; rw [hold] at hnew; cases hnew
 
 end Formal.Cap

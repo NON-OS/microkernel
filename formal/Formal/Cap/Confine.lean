@@ -125,7 +125,7 @@ theorem holds_origin {P : Plat} {s s' : St} (J : IpcInv P s) (st : Step P s s')
     · cases hk'; exact absurd ho hold
     · exact same hk'
   | send | sendBlock | recv | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal
-    | setPrio | threadJoin | threadLeave => exact same hk'
+    | setPrio | threadJoin | threadLeave | threadLeaveLeader => exact same hk'
   | maskSet q m0 => rw [lookup_maskSetPost] at hk'; exact same hk'
 
 /-- **Authority confinement.** If every edge of the authority graph is within

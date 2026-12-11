@@ -63,7 +63,7 @@ theorem sched_of_step {P : Plat} {s s' : St} (st : Step P s s') :
   | revoke s' c h k _ R => exact Or.inl R.sched
   | create | copy | mint | transfer | move | delete | exit | send | sendBlock | recv
     | recvBlock | reply | signal | wait | memCreate | asMap | asUnmap | memSeal | threadJoin
-    | threadLeave | maskSet => exact Or.inl rfl
+    | threadLeave | threadLeaveLeader | maskSet => exact Or.inl rfl
 
 theorem schedinv_step {P : Plat} {s s' : St} (J : SchedInv P s) (st : Step P s s') :
     SchedInv P s' := by

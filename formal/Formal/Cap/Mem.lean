@@ -193,7 +193,7 @@ theorem created_none_back {P : Plat} {s s' : St} (st : Step P s s') (o : ObjRef)
     · exact h
   | revoke s2 c hh k _ R => rw [R.created] at h; exact h
   | copy | mint | transfer | move | delete | exit | send | sendBlock | recv | recvBlock | reply
-    | signal | wait | asMap | asUnmap | memSeal | setPrio | threadJoin | threadLeave | maskSet => exact h
+    | signal | wait | asMap | asUnmap | memSeal | setPrio | threadJoin | threadLeave | threadLeaveLeader | maskSet => exact h
 
 theorem meminv_step {P : Plat} {s s' : St} (M : MemInv s) (st : Step P s s') : MemInv s' := by
   have back := created_none_back st
@@ -204,7 +204,7 @@ theorem meminv_step {P : Plat} {s s' : St} (M : MemInv s) (st : Step P s s') : M
   | memSeal => exact meminv_seal M
   | revoke s' c h k _ R _ => exact meminv_of_same M R.mem back
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
-    | recvBlock | reply | signal | wait | setPrio | threadJoin | threadLeave | maskSet => exact meminv_of_same M rfl back
+    | recvBlock | reply | signal | wait | setPrio | threadJoin | threadLeave | threadLeaveLeader | maskSet => exact meminv_of_same M rfl back
 
 theorem meminv_reachable {P : Plat} {s : St} (h : Reachable P s) : MemInv s := by
   induction h with
@@ -244,7 +244,7 @@ theorem sealed_stays {P : Plat} {s s' : St} (st : Step P s s') {mo : ObjRef}
   | memCreate => exact hs
   | revoke s' c h k _ R _ => rw [R.mem]; exact hs
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
-    | recvBlock | reply | signal | wait | asMap | asUnmap | setPrio | threadJoin | threadLeave | maskSet => exact hs
+    | recvBlock | reply | signal | wait | asMap | asUnmap | setPrio | threadJoin | threadLeave | threadLeaveLeader | maskSet => exact hs
 
 /-- **Every mapping is authorised.** A mapping a step makes was made by a
     process holding the address space with Map and the memory object with Map,
@@ -272,6 +272,6 @@ theorem map_authorized {P : Plat} {s s' : St} (st : Step P s s') {a va : Nat} {e
   | memSeal c hm km => exact absurd (sealPost_maps s km.obj a va e hnew).1 hold
   | revoke s' c h k _ R _ => rw [R.mem] at hnew; exact absurd hnew hold
   | create | copy | mint | transfer | move | delete | spawn | exit | send | sendBlock | recv
-    | recvBlock | reply | signal | wait | memCreate | setPrio | threadJoin | threadLeave | maskSet => exact absurd hnew hold
+    | recvBlock | reply | signal | wait | memCreate | setPrio | threadJoin | threadLeave | threadLeaveLeader | maskSet => exact absurd hnew hold
 
 end Formal.Cap

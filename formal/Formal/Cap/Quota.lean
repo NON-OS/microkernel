@@ -43,7 +43,7 @@ theorem made_of_step {P : Plat} {s s' : St} (st : Step P s s') :
   | revoke s' c h k _ R => exact Or.inl R.made
   | copy | mint | transfer | move | delete | send | sendBlock | recv
     | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal | threadJoin
-    | threadLeave | maskSet | setPrio => exact Or.inl rfl
+    | threadLeave | threadLeaveLeader | maskSet | setPrio => exact Or.inl rfl
 
 /-- **No process has made more than the largest limit.** -/
 theorem made_bounded {P : Plat} (L : Nat) (hL : ∀ m, P.limitOf m ≤ L) {s : St}

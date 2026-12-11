@@ -121,7 +121,7 @@ theorem fresh_unique {P : Plat} {s s' : St} (I : Inv P s) (st : Step P s s') {o 
     · cases hz
     · exact ⟨z, kz, hz, rfl⟩
   | send | sendBlock | recv | recvBlock | reply | signal | wait | asMap | asUnmap | memSeal
-    | setPrio | threadJoin | threadLeave =>
+    | setPrio | threadJoin | threadLeave | threadLeaveLeader =>
     exact (fresh_none I (fun z kz hz => ⟨z, kz, hz, rfl⟩) ho hx hk).elim
   | maskSet q m0 =>
     exact (fresh_none I (fun z kz hz => ⟨z, kz, by rw [lookup_maskSetPost] at hz; exact hz, rfl⟩)
