@@ -18,7 +18,7 @@
 //! time, until one is a HID-over-SPI device on spi0 bus this driver can
 //! run.
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use super::parse::parse;
 use super::pick::{choose, Choice};
@@ -52,8 +52,7 @@ pub fn find(host_key: u64) -> Result<Choice, &'static str> {
 fn serial(port: u64, index: u32) -> Option<Result<Serial, i32>> {
     let req = request(index);
     let mut reply = [0u8; REPLY_MAX];
-    let (rp, rl) = (reply.as_mut_ptr(), reply.len());
-    let n = mk_ipc_call_timeout(port, req.as_ptr(), req.len(), rp, rl, CALL_MS);
+    let n = ipc_call(port, &req, &mut reply[..], CALL_MS);
     parse(&reply[..usize::try_from(n).ok()?.min(REPLY_MAX)])
 }
 
