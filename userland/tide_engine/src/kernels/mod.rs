@@ -82,6 +82,7 @@ pub(crate) mod plain;
 pub(crate) mod plain_low;
 mod scalar;
 mod set;
+mod set_rows;
 mod tiles;
 mod tiles_sums;
 

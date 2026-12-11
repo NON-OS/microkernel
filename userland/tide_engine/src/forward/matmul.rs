@@ -28,6 +28,16 @@ use alloc::vec::Vec;
 /// Weight rows one worker takes at a time: the rows of a tile pass.
 const ROWS_PER_TASK: usize = TILE_ROWS;
 
+/// Weight rows one worker takes when the packed batch is too large to stay
+/// in the cache of a core between tasks: four tiles, so each pair of packed
+/// activation groups is read once and met by all four from cache.
+const TILED_ROWS_PER_TASK: usize = 4 * TILE_ROWS;
+
+/// Packed batches larger than this (the 2 MiB L2 of half a typical core, the
+/// rest for the weights) are taken four tiles a task; smaller ones stay
+/// cached anyway, and single tiles keep more tasks to share out.
+const PACKED_CACHED: usize = 1 << 20;
+
 /// Activations one weight row meets at a time: 32 rows of the widest
 /// model activations fit the L2 of a core beside the weights.
 const ACTS_PER_TILE: usize = 32;
@@ -56,20 +66,20 @@ pub fn multiply(cx: Ctx, t: &TensorRef, p: &Prepared) -> Vec<f32> {
     // Laid out weight row by weight row, so each task owns a contiguous run.
     let tiled = p.packed(cx);
     let mut by_row = vec![0f32; t.rows * batch];
-    pool.chunks(&mut by_row, ROWS_PER_TASK * batch, &|task, out| {
+    let spills = tiled.is_some_and(|p| p.len() > PACKED_CACHED);
+    let per = if spills { TILED_ROWS_PER_TASK } else { ROWS_PER_TASK };
+    pool.chunks(&mut by_row, per * batch, &|task, out| {
         if let (Some(packed), Some((kind, rows))) = (&tiled, &quantized) {
-            if out.len() == ROWS_PER_TASK * batch {
-                let first = task * ROWS_PER_TASK * row_bytes;
-                let w = &w[first..first + ROWS_PER_TASK * row_bytes];
-                return k.rows16(*kind, w, row_bytes, rows, packed, out);
-            }
+            let first = task * per * row_bytes;
+            let w = &w[first..first + out.len() / batch * row_bytes];
+            return k.rows(*kind, w, row_bytes, rows, packed, out);
         }
         // A tile of activations stays in cache while the rows of the task sweep
         // it, rather than every row sweeping the whole batch.
         for first in (0..batch).step_by(ACTS_PER_TILE) {
             let last = (first + ACTS_PER_TILE).min(batch);
             for (i, o) in out.chunks_exact_mut(batch).enumerate() {
-                let r = task * ROWS_PER_TASK + i;
+                let r = task * per + i;
                 let row = &w[r * row_bytes..(r + 1) * row_bytes];
                 match &quantized {
                     // One activation, a decoding step: the row of the class

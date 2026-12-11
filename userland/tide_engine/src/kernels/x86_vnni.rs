@@ -33,5 +33,5 @@ super::x86_wide::wide_class!(
     "avx512f,avx512bw,avx512vl,avx512vnni,avx2,f16c",
     tide_abi::CpuClass::X86Vnni,
     VNNI,
-    Some(super::x86_vnni_k::rows16)
+    Some(super::x86_vnni_k::rows)
 );

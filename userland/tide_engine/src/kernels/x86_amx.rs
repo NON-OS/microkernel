@@ -26,6 +26,7 @@
 //! ARCH_REQ_XCOMP_PERM, declared) all say the unit is that of this process.
 
 use super::batch::{ActRow, BatchKind};
+use super::tiles::TILE_ROWS as TILE;
 use super::{x86_amx_k, x86_amx_q6, x86_amx_rows};
 use super::{x86_avx2 as avx2, Kernels};
 use tide_abi::CpuClass;
@@ -53,6 +54,14 @@ fn rows16(
     }
 }
 
+/// Whole tiles of sixteen rows, one tile at a time through `rows16`.
+fn rows(kind: BatchKind, w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
+    let tiles = w.chunks(TILE * row_bytes).zip(out.chunks_mut(TILE * acts.len()));
+    for (w, out) in tiles {
+        rows16(kind, w, row_bytes, acts, packed, out);
+    }
+}
+
 /// One row at a time the tile unit has nothing to multiply against, so a
 /// single row takes VNNI Q8_0 and AVX-512BW K-quants: every AMX machine
 /// has both (`amx` checks VNNI first), and they give the same bits.
@@ -66,5 +75,5 @@ pub static AMX: Kernels = Kernels {
     widen: avx2::widen,
     gate: super::x86_gate::gate,
     batch: super::x86_avx2_batch::batch,
-    tiles: Some(rows16),
+    tiles: Some(rows),
 };

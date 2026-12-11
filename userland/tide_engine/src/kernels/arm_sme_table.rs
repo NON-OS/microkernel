@@ -19,8 +19,9 @@
 //! expansion brings `ActRow` and `BatchKind` into scope.
 
 use super::arm_dot::dot;
+use super::tiles::TILE_ROWS as TILE;
 
-super::arm_table::arm_table!(SME, tide_abi::CpuClass::ArmSme, "neon,dotprod", dot, Some(rows16));
+super::arm_table::arm_table!(SME, tide_abi::CpuClass::ArmSme, "neon,dotprod", dot, Some(rows));
 
 /// Sixteen rows of `kind` against the packed batch; `Kernels::rows16`
 /// checked the lengths and the kind.
@@ -38,5 +39,13 @@ fn rows16(
         BatchKind::Q4K => arm_sme_k::q4_k(w, row_bytes, acts, packed, out),
         BatchKind::Q6K => arm_sme_k::q6_k(w, row_bytes, acts, packed, out),
         BatchKind::Q5_0 => {}
+    }
+}
+
+/// Whole tiles of sixteen rows, one tile at a time through `rows16`.
+fn rows(kind: BatchKind, w: &[u8], row_bytes: usize, acts: &[ActRow], packed: &[i8], out: &mut [f32]) {
+    let tiles = w.chunks(TILE * row_bytes).zip(out.chunks_mut(TILE * acts.len()));
+    for (w, out) in tiles {
+        rows16(kind, w, row_bytes, acts, packed, out);
     }
 }

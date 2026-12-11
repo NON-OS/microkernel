@@ -18,10 +18,11 @@
 //! do, so each output has the bits of every other class; Q8_0 row by row.
 
 use super::batch::{ActRow, BatchKind};
-use super::tiles::TILE_ROWS as T;
 
-/// The sixteen rows of the VNNI table: `Kernels::rows16` checked the lengths.
-pub(super) fn rows16(
+/// The VNNI table whole tiles of sixteen rows: `Kernels::rows` checked
+/// the lengths. Q4_K and Q6_K take every tile against each pair of
+/// activation groups while the pair is in cache.
+pub(super) fn rows(
     kind: BatchKind,
     w: &[u8],
     row_bytes: usize,
@@ -37,7 +38,7 @@ pub(super) fn rows16(
         BatchKind::Q6K => unsafe { super::x86_vnni_q6::q6_k(w, row_bytes, acts, packed, out) },
         _ => {
             let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
-            for (row, o) in rows.take(T) {
+            for (row, o) in rows {
                 super::x86_avx2_batch::batch(&super::x86_vnni::VNNI, kind, row, acts, o);
             }
         }

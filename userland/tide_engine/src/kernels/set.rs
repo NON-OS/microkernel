@@ -24,7 +24,8 @@ type KRow = fn(&[u8], &[f32], &[i8], &[i16]) -> f32;
 /// A row against every activation of a batch.
 type Batch = fn(&Kernels, BatchKind, &[u8], &[ActRow], &mut [f32]);
 
-/// Sixteen rows, `row_bytes` apart, against a batch `tiles::pack` laid out.
+/// Whole tiles of sixteen rows, `row_bytes` apart, against a batch
+/// `tiles::pack` laid out; `out` holds `out.len() / acts.len()` rows.
 type Rows16 = fn(BatchKind, &[u8], usize, &[ActRow], &[i8], &mut [f32]);
 
 pub struct Kernels {
@@ -87,39 +88,5 @@ impl Kernels {
     /// products, which want the batch packed once (`tiles::pack`).
     pub fn tiled(&self, kind: BatchKind) -> bool {
         self.tiles.is_some() && super::tiles::tiled(kind)
-    }
-
-    /// `TILE_ROWS` rows of `kind`, `row_bytes` apart in `w`, against every
-    /// activation; `out` holds the outputs of each row in turn. Tiled when the
-    /// class tiles `kind` and `packed` is the batch `tiles::pack`, else
-    /// each row through `batch`; the bits are the same either way.
-    pub fn rows16(
-        &self,
-        kind: BatchKind,
-        w: &[u8],
-        row_bytes: usize,
-        acts: &[ActRow],
-        packed: &[i8],
-        out: &mut [f32],
-    ) {
-        use super::tiles::{packed_len, row_values, TILE_ROWS};
-        use super::tiles_sums::sums_len;
-        let len = acts.first().map_or(0, |a| a.qs.len());
-        let whole = w.len() >= TILE_ROWS * row_bytes
-            && out.len() >= TILE_ROWS * acts.len()
-            && acts.iter().all(|a| a.qs.len() == len)
-            && row_values(kind, row_bytes) == Some(len)
-            && packed.len() == packed_len(acts.len(), len) + sums_len(acts, len);
-        match self.tiles {
-            Some(tiles) if whole && self.tiled(kind) && !acts.is_empty() => {
-                tiles(kind, w, row_bytes, acts, packed, out)
-            }
-            _ => {
-                let rows = w.chunks_exact(row_bytes).zip(out.chunks_exact_mut(acts.len().max(1)));
-                for (row, o) in rows.take(TILE_ROWS) {
-                    self.batch(kind, row, acts, &mut o[..acts.len()]);
-                }
-            }
-        }
     }
 }
