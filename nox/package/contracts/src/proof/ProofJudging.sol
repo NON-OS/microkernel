@@ -26,7 +26,7 @@ abstract contract ProofJudging is ProofState {
             exclude[i] = b.claimants[i];
         }
         juryId = jury.open(SUBJECT_PROOF, bountyId, exclude);
-        b.state = State.Judging;
+        (b.state, b.juryId) = (State.Judging, juryId);
         bountyOfJury[juryId] = bountyId;
         emit Judging(bountyId, juryId);
     }
@@ -40,12 +40,21 @@ abstract contract ProofJudging is ProofState {
         if (bountyId == bytes32(0)) revert UnknownJury(juryId);
         delete bountyOfJury[juryId];
         Bounty storage b = bounties[bountyId];
+        bool unsealed = b.sealedTests && sealOf[juryId] == bytes32(0);
+        if (failed && unsealed) {
+            held -= b.juryFee;
+            _credit(treasury, b.juryFee);
+            return _default(bountyId, b);
+        }
         if (failed) {
             _close(b, b.poster, b.reward + b.juryFee);
             emit Unmet(bountyId, UNMET_JURY_FAILED);
             return;
         }
         _payJurors(b.juryFee, winners);
+        if (unsealed || (b.sealedTests && (outcome >> SEAL_FAILED_BIT) & 1 != 0)) {
+            return _default(bountyId, b);
+        }
         for (uint256 i; i < b.claims; ++i) {
             if (b.revealed & (1 << i) != 0 && (outcome >> i) & 1 != 0) {
                 bytes32 winner = b.claimants[i];
@@ -56,6 +65,24 @@ abstract contract ProofJudging is ProofState {
         }
         _close(b, b.poster, b.reward);
         emit Unmet(bountyId, UNMET_NONE_PASSED);
+    }
+
+    /// @dev The poster did not seal the tests, or the jury found the seal
+    /// did not open them: the reward goes to the revealed claimants in equal
+    /// shares, the remainder to the treasury.
+    function _default(bytes32 bountyId, Bounty storage b) private {
+        uint8 n;
+        for (uint256 i; i < b.claims; ++i) {
+            if (b.revealed & (1 << i) != 0) ++n;
+        }
+        uint256 share = b.reward / n;
+        for (uint256 i; i < b.claims; ++i) {
+            if (b.revealed & (1 << i) != 0) _credit(bond.ownerOf(b.claimants[i]), share);
+        }
+        held -= b.reward;
+        _credit(treasury, b.reward - share * n);
+        _close(b, treasury, 0);
+        emit Defaulted(bountyId, n);
     }
 
     function _payJurors(uint256 fee, address[] calldata winners) private {

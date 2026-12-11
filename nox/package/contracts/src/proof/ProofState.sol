@@ -18,6 +18,12 @@ abstract contract ProofState is INoxProofBounty, Guarded, ReentrancyGuard {
     uint8 public constant MAX_CLAIMS = 8;
     /// The shortest reveal window, so every claimant can reveal.
     uint64 public constant MIN_REVEAL = 1 days;
+    /// In a sealed-tests bounty, vote bit 7 says the sealed key did not
+    /// open the tests, so such a bounty takes at most 7 claims.
+    uint8 public constant SEAL_FAILED_BIT = 7;
+    /// A wrapped vault key: the X25519 ephemeral key 32, the ChaCha20-Poly1305
+    /// ciphertext 32 and tag 16 (userland/nonos_nox_chunks/src/vault_wrap.rs).
+    uint256 public constant WRAP_LEN = 80;
 
     uint8 internal constant UNMET_NO_PROOF = 1;
     uint8 internal constant UNMET_NONE_PASSED = 2;
@@ -36,6 +42,10 @@ abstract contract ProofState is INoxProofBounty, Guarded, ReentrancyGuard {
     mapping(address => uint256) public postNonce;
     mapping(bytes32 => bytes32) public bountyOfJury;
     mapping(address => uint256) public credit;
+    /// Each machine's X25519 key for sealed tests, set by its operator.
+    mapping(bytes32 => bytes32) public sealKey;
+    /// keccak256 of the wrapped keys the poster sealed to each panel.
+    mapping(bytes32 => bytes32) public sealOf;
 
     constructor(IERC20 nox_, INoxMachineBond bond_, INoxJury jury_, address treasury_) {
         if (address(nox_) == address(0) || treasury_ == address(0)) revert ZeroAddress();

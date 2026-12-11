@@ -46,5 +46,17 @@
     "offset": 0,
     "slot": 7,
     "type": "mapping(address => uint256)"
+  },
+  {
+    "label": "sealKey",
+    "offset": 0,
+    "slot": 8,
+    "type": "mapping(bytes32 => bytes32)"
+  },
+  {
+    "label": "sealOf",
+    "offset": 0,
+    "slot": 9,
+    "type": "mapping(bytes32 => bytes32)"
   }
 ]

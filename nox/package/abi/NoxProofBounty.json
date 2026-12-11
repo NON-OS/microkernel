@@ -68,12 +68,38 @@
   },
   {
     "inputs": [],
+    "name": "SEAL_FAILED_BIT",
+    "outputs": [
+      {
+        "internalType": "uint8",
+        "name": "",
+        "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
     "name": "SUBJECT_PROOF",
     "outputs": [
       {
         "internalType": "uint8",
         "name": "",
         "type": "uint8"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [],
+    "name": "WRAP_LEN",
+    "outputs": [
+      {
+        "internalType": "uint256",
+        "name": "",
+        "type": "uint256"
       }
     ],
     "stateMutability": "view",
@@ -168,6 +194,16 @@
             "internalType": "bytes32[8]",
             "name": "proofs",
             "type": "bytes32[8]"
+          },
+          {
+            "internalType": "bool",
+            "name": "sealedTests",
+            "type": "bool"
+          },
+          {
+            "internalType": "bytes32",
+            "name": "juryId",
+            "type": "bytes32"
           }
         ],
         "internalType": "struct INoxProofBounty.Bounty",
@@ -428,6 +464,40 @@
     "inputs": [
       {
         "internalType": "bytes32",
+        "name": "vaultCommit",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "uint256",
+        "name": "reward",
+        "type": "uint256"
+      },
+      {
+        "internalType": "uint64",
+        "name": "commitEnd",
+        "type": "uint64"
+      },
+      {
+        "internalType": "uint64",
+        "name": "revealEnd",
+        "type": "uint64"
+      }
+    ],
+    "name": "postSealed",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "bountyId",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
         "name": "bountyId",
         "type": "bytes32"
       },
@@ -455,12 +525,91 @@
   {
     "inputs": [
       {
+        "internalType": "bytes32",
+        "name": "bountyId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "panelId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bytes[5]",
+        "name": "wrapped",
+        "type": "bytes[5]"
+      }
+    ],
+    "name": "seal",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "sealKey",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "name": "sealOf",
+    "outputs": [
+      {
+        "internalType": "bytes32",
+        "name": "",
+        "type": "bytes32"
+      }
+    ],
+    "stateMutability": "view",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
         "internalType": "uint256",
         "name": "juryFee_",
         "type": "uint256"
       }
     ],
     "name": "setJuryFee",
+    "outputs": [],
+    "stateMutability": "nonpayable",
+    "type": "function"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      },
+      {
+        "internalType": "bytes32",
+        "name": "key",
+        "type": "bytes32"
+      }
+    ],
+    "name": "setSealKey",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -610,6 +759,25 @@
       },
       {
         "indexed": false,
+        "internalType": "uint8",
+        "name": "paidClaims",
+        "type": "uint8"
+      }
+    ],
+    "name": "Defaulted",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "bountyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
         "internalType": "bytes32",
         "name": "juryId",
         "type": "bytes32"
@@ -724,6 +892,62 @@
       {
         "indexed": true,
         "internalType": "bytes32",
+        "name": "machineId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes32",
+        "name": "key",
+        "type": "bytes32"
+      }
+    ],
+    "name": "SealKeySet",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "bountyId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": true,
+        "internalType": "bytes32",
+        "name": "panelId",
+        "type": "bytes32"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes32[5]",
+        "name": "jurors",
+        "type": "bytes32[5]"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes32[5]",
+        "name": "keys",
+        "type": "bytes32[5]"
+      },
+      {
+        "indexed": false,
+        "internalType": "bytes[5]",
+        "name": "wrapped",
+        "type": "bytes[5]"
+      }
+    ],
+    "name": "Sealed",
+    "type": "event"
+  },
+  {
+    "anonymous": false,
+    "inputs": [
+      {
+        "indexed": true,
+        "internalType": "bytes32",
         "name": "bountyId",
         "type": "bytes32"
       },
@@ -791,8 +1015,30 @@
     "type": "error"
   },
   {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "panelId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "AlreadySealed",
+    "type": "error"
+  },
+  {
     "inputs": [],
     "name": "BadWindows",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint8",
+        "name": "seat",
+        "type": "uint8"
+      }
+    ],
+    "name": "BadWrap",
     "type": "error"
   },
   {
@@ -838,6 +1084,17 @@
     "type": "error"
   },
   {
+    "inputs": [
+      {
+        "internalType": "bytes32",
+        "name": "panelId",
+        "type": "bytes32"
+      }
+    ],
+    "name": "NotItsPanel",
+    "type": "error"
+  },
+  {
     "inputs": [],
     "name": "NotJury",
     "type": "error"
@@ -845,6 +1102,16 @@
   {
     "inputs": [],
     "name": "NotOperator",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotPoster",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotSealedTests",
     "type": "error"
   },
   {

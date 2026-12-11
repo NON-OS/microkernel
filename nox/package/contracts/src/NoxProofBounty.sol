@@ -9,15 +9,17 @@ import {INoxMachineBond} from "./interfaces/INoxMachineBond.sol";
 import {NoxFlow} from "./lib/NoxFlow.sol";
 import {ProofClaims} from "./proof/ProofClaims.sol";
 import {ProofJudging} from "./proof/ProofJudging.sol";
+import {ProofSeal} from "./proof/ProofSeal.sol";
 import {ProofState} from "./proof/ProofState.sol";
 
 /// @title NoxProofBounty
-/// @notice A reward behind a sealed Lean theorem statement: bonded machines
-/// commit to proofs, reveal them, and a jury re-checks each with `lake
-/// build` and check_axioms. Proof of useful work: the reward pays only for a
-/// proof that checks. Pull payouts only; the guardian pauses new bounties
+/// @notice A reward behind a sealed Lean theorem statement, or behind
+/// hidden tests sealed to the drawn jurors: bonded machines commit to work,
+/// reveal it, and a jury re-checks each (`lake build` and check_axioms, or
+/// the hidden tests). Proof of useful work: the reward pays only for work
+/// that passes. Pull payouts only; the guardian pauses new bounties
 /// and claims, never a reveal, a judgement or a withdrawal.
-contract NoxProofBounty is ProofClaims, ProofJudging {
+contract NoxProofBounty is ProofClaims, ProofJudging, ProofSeal {
     constructor(
         IERC20 nox_,
         INoxMachineBond bond_,

@@ -18,6 +18,27 @@ abstract contract ProofClaims is ProofState {
         nonReentrant
         returns (bytes32 bountyId)
     {
+        return _post(statement, reward, commitEnd, revealEnd, false);
+    }
+
+    /// @dev `vaultCommit` is Ids.vault(bountyId, vaultHash, vaultKey), made
+    /// with the id this call returns (Ids.proofBounty of the poster's nonce).
+    function postSealed(bytes32 vaultCommit, uint256 reward, uint64 commitEnd, uint64 revealEnd)
+        external
+        whenNotPaused
+        nonReentrant
+        returns (bytes32 bountyId)
+    {
+        return _post(vaultCommit, reward, commitEnd, revealEnd, true);
+    }
+
+    function _post(
+        bytes32 statement,
+        uint256 reward,
+        uint64 commitEnd,
+        uint64 revealEnd,
+        bool sealedTests
+    ) private returns (bytes32 bountyId) {
         if (commitEnd <= block.timestamp || revealEnd < commitEnd + MIN_REVEAL) {
             revert BadWindows();
         }
@@ -26,7 +47,7 @@ abstract contract ProofClaims is ProofState {
         Bounty storage b = bounties[bountyId];
         (b.poster, b.statement, b.reward, b.juryFee) = (msg.sender, statement, reward, juryFee);
         (b.claimLock, b.commitEnd, b.revealEnd) = (bond.seatLock(), commitEnd, revealEnd);
-        b.state = State.Open;
+        (b.state, b.sealedTests) = (State.Open, sealedTests);
         held += reward + b.juryFee;
         NoxFlow.pull(nox, msg.sender, reward + b.juryFee);
         emit Posted(bountyId, msg.sender, statement, reward, commitEnd, revealEnd);
@@ -40,7 +61,7 @@ abstract contract ProofClaims is ProofState {
         Bounty storage b = bounties[bountyId];
         if (b.state != State.Open) revert WrongState(b.state);
         if (block.timestamp >= b.commitEnd) revert TooLate();
-        if (b.claims == MAX_CLAIMS) revert TooManyClaims();
+        if (b.claims == (b.sealedTests ? SEAL_FAILED_BIT : MAX_CLAIMS)) revert TooManyClaims();
         if (bond.operatorOf(machineId) != msg.sender) revert NotOperator();
         for (uint256 i; i < b.claims; ++i) {
             if (b.claimants[i] == machineId) revert AlreadyClaimed(machineId);
