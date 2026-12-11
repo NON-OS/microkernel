@@ -74,3 +74,29 @@ fn sixteen_rows_equal_the_row_kernels() {
     let units = [CpuClass::X86Amx, CpuClass::ArmSme].map(|c| crate::cpu::table(c).is_some());
     assert_eq!(tiled > 0, units.contains(&true), "tiles ran exactly where a unit is granted");
 }
+
+/// A tile kernel takes the length of a row from its bytes. Activations shorter
+/// than the rows are not tiled, so no tile load reads past the packed
+/// batch: every class gives what its row kernels give those rows.
+#[test]
+fn rows_longer_than_the_activations_are_not_tiled() {
+    let mut r = Rng(43);
+    let rows: Vec<u8> = (0..TILE_ROWS).flat_map(|_| q8_0(&r.floats(64, 0.6))).collect();
+    let row_bytes = rows.len() / TILE_ROWS;
+    let acts: Vec<Act> =
+        (0..4).map(|_| Act::quantize(GgmlType::Q8_0, &r.floats(32, 2.5))).collect();
+    let (kind, act_rows) = Act::rows(&acts).unwrap();
+    let packed = pack(&act_rows, 32);
+    assert_eq!(tide_engine::kernels::row_values(kind, row_bytes), Some(64));
+    for class in CpuClass::ALL {
+        let Some(k) = crate::cpu::table(*class) else { continue };
+        let mut want = vec![0f32; TILE_ROWS * 4];
+        for (row, o) in rows.chunks_exact(row_bytes).zip(want.chunks_exact_mut(4)) {
+            k.batch(kind, row, &act_rows, o);
+        }
+        let mut out = vec![f32::NAN; TILE_ROWS * 4];
+        k.rows16(kind, &rows, row_bytes, &act_rows, &packed, &mut out);
+        let bits = |v: &[f32]| v.iter().map(|x| x.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&out), bits(&want), "{class:?}");
+    }
+}

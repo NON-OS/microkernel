@@ -102,11 +102,12 @@ impl Kernels {
         packed: &[i8],
         out: &mut [f32],
     ) {
-        use super::tiles::{packed_len, TILE_ROWS};
+        use super::tiles::{packed_len, row_values, TILE_ROWS};
         let len = acts.first().map_or(0, |a| a.qs.len());
         let whole = w.len() >= TILE_ROWS * row_bytes
             && out.len() >= TILE_ROWS * acts.len()
             && acts.iter().all(|a| a.qs.len() == len)
+            && row_values(kind, row_bytes) == Some(len)
             && packed.len() == packed_len(acts.len(), len);
         match self.tiles {
             Some(tiles) if whole && self.tiled(kind) && !acts.is_empty() => {

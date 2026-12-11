@@ -29,6 +29,7 @@ model file and quantisation. Last host measurement, Qwen3-30B-A3B in 15 GB,
 | B-15 | the GGUF header, its metadata and its tensor table fuzzed (`gguf_header`): a malformed header is refused, never a panic | engine | built |
 | B-16 | Q4_K blocks fuzzed against ggml decode and the scalar class on every class the CPU runs, tiles included (`q4k_block`) | engine | built |
 | B-17 | a models drive read by its pins fuzzed with a bit flipped anywhere: refused, or the bytes of the file (`pkg_models`) | engine | built |
+| B-18 | the tile kernels read only inside the packed batch: a batch whose activations are not the rows' length is not tiled | engine | built |
 
 ## The records
 

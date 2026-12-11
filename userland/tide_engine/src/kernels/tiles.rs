@@ -44,6 +44,19 @@ pub fn tile_from(kind: BatchKind) -> usize {
     }
 }
 
+/// The values in a row of `row_bytes` of `kind`; None unless the row is
+/// whole blocks. The tile kernels take the length of a row from its bytes, so a
+/// batch is tiled only when every activation has this many values.
+pub fn row_values(kind: BatchKind, row_bytes: usize) -> Option<usize> {
+    let (values, bytes) = match kind {
+        BatchKind::Q8_0 => (32, 34),
+        BatchKind::Q5_0 => (32, 22),
+        BatchKind::Q4K => (256, 144),
+        BatchKind::Q6K => (256, 210),
+    };
+    row_bytes.is_multiple_of(bytes).then_some(row_bytes / bytes * values)
+}
+
 /// The bytes `pack` makes for `acts` rows of `len` values.
 pub fn packed_len(acts: usize, len: usize) -> usize {
     acts.div_ceil(TILE_ROWS) * TILE_ROWS * len

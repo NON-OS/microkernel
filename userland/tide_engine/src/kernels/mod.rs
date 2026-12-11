@@ -106,4 +106,4 @@ pub use class::{available, best, kernels};
 pub use declared::declare;
 pub use scalar::SCALAR;
 pub use set::Kernels;
-pub use tiles::{pack, tile_from, TILE_ROWS};
+pub use tiles::{pack, row_values, tile_from, TILE_ROWS};
