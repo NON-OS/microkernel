@@ -27,7 +27,7 @@ const DATA: [u8; 32] = [
 
 fn frame(w: u32, h: u32, m: Moment) -> Vec<u32> {
     let mut px = vec![0u32; (w * h) as usize];
-    render(&mut px, w as usize, w, h, 1, &m);
+    render(&mut px, w as usize, w, h, &m);
     px
 }
 

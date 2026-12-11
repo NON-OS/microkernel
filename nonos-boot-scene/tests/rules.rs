@@ -79,7 +79,7 @@ fn the_decode_front_only_moves_forward() {
 fn mean(m: Moment) -> f64 {
     let (w, h) = (160, 90);
     let mut px = vec![0u32; w * h];
-    render(&mut px, w, w as u32, h as u32, 1, &m);
+    render(&mut px, w, w as u32, h as u32, &m);
     px.iter().map(|p| ((p >> 16) & 255) + ((p >> 8) & 255) + (p & 255)).sum::<u32>() as f64
         / px.len() as f64
 }
@@ -95,8 +95,8 @@ fn reduced_motion_is_one_still_frame() {
         |t_ms| Moment { t_ms, beat: Beat::Measure, since_ms: t_ms, reduced: true, data: &[1; 8] };
     let (w, h) = (160usize, 90usize);
     let (mut a, mut b) = (vec![0u32; w * h], vec![0u32; w * h]);
-    render(&mut a, w, w as u32, h as u32, 1, &still(0));
-    render(&mut b, w, w as u32, h as u32, 1, &still(0));
+    render(&mut a, w, w as u32, h as u32, &still(0));
+    render(&mut b, w, w as u32, h as u32, &still(0));
     assert_eq!(a, b, "the same frame twice");
     let moved = |t| stage(&still(t)).pose;
     assert_eq!(format!("{:?}", moved(0)), format!("{:?}", moved(9000)), "the mark does not move");

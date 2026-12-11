@@ -24,10 +24,15 @@
 extern crate alloc;
 
 pub mod approx;
+mod atlas;
+pub mod bake;
 pub mod beat;
+mod cell;
 mod cipher;
+pub mod frame;
 mod front;
 pub mod glyphs;
+pub mod light;
 pub mod look;
 pub mod math;
 pub mod particles;
@@ -38,5 +43,6 @@ pub mod scene;
 pub mod solid;
 mod sprites;
 
+pub use atlas::Atlas;
 pub use beat::{Beat, Moment};
 pub use scene::render;

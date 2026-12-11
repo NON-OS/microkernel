@@ -21,13 +21,15 @@
 //! they settle into the true bytes, and the front itself flares as it
 //! passes. The front moves with the checks the loader completes.
 
-use crate::glyphs::distance;
+use crate::atlas::Atlas;
+use crate::cell::cell;
+pub use crate::cell::Memo;
 use crate::look::Look;
-use crate::math::{exp, floor, v3, V3};
+use crate::math::{floor, v3, V3};
 use crate::particles::hash;
 
-const CELL_W: f32 = 0.15;
-const CELL_H: f32 = 0.24;
+pub const CELL_W: f32 = 0.15;
+pub const CELL_H: f32 = 0.24;
 
 /// What the field is drawn from at a moment.
 pub struct Field<'a> {
@@ -40,51 +42,43 @@ pub struct Field<'a> {
     pub data: &'a [u8],
     /// The angle one pixel spans.
     pub px_angle: f32,
+    pub atlas: &'a Atlas,
 }
 
-/// One plane `z` deep, `soft` times out of focus, `t` its own clock.
-fn plane(f: &Field<'_>, rd: V3, z: f32, soft: f32, t: f32) -> V3 {
-    let (look, eye, reveal, data, px_world) = (f.look, f.eye, f.reveal, f.data, f.px_angle);
+/// One plane `z` deep, `soft` times out of focus, `t` its own clock, with
+/// the cell the last pixel fell in.
+fn plane(f: &Field<'_>, rd: V3, z: f32, soft: f32, t: f32, memo: &mut Memo) -> V3 {
     if rd.z <= 0.0 {
         return v3(0.0, 0.0, 0.0);
     }
-    let tz = (z - eye.z) / rd.z;
-    let p = eye + rd * tz;
+    let p = f.eye + rd * ((z - f.eye.z) / rd.z);
     let col = floor(p.x / CELL_W);
-    let ci = col as i32 as u32;
-    let speed = 0.10 + 0.30 * hash(ci, 41);
-    let v = (p.y + t * speed) / CELL_H;
+    if memo.key.0 != col as i32 {
+        memo.key.0 = col as i32;
+        memo.key.1 = i32::MIN;
+        memo.speed = 0.10 + 0.30 * hash(col as i32 as u32, 41);
+    }
+    let v = (p.y + t * memo.speed) / CELL_H;
     let row = floor(v);
-    let ri = row as i32 as u32;
+    if memo.key.1 != row as i32 {
+        *memo = cell(f, col, row, memo.speed, t);
+    }
     let (fx, fy) = (p.x / CELL_W - col, v - row);
     let gx = (fx - 0.18) / 0.64 * 8.0;
     let gy = ((1.0 - fy) - 0.12) / 0.76 * 12.0;
-    let front = -4.0 + 8.0 * reveal;
-    let settled = p.x < front;
-    let digit = if settled && !data.is_empty() {
-        let k = (ri.wrapping_mul(7).wrapping_add(ci.wrapping_mul(13))) as usize % (data.len() * 2);
-        (data[k / 2] >> (4 * (1 - k % 2) as u8)) & 15
-    } else {
-        (hash(ci ^ ri.wrapping_mul(977), floor(t * 14.0 + hash(ci, 3) * 9.0) as i32 as u32) * 16.0)
-            as u8
-    };
     let grid = CELL_H * 0.76 / 12.0;
-    let aa = (px_world * tz / grid).max(0.05) * soft;
-    let d = distance(digit, gx, gy) - 0.55;
-    let ink = ((0.5 - d / aa).clamp(0.0, 1.0))
-        * (gx > -1.0 && gx < 9.0 && gy > -1.0 && gy < 13.0) as u32 as f32;
-    /* The head runs down its column; rows above it trail its light. */
-    let wrap = |x: f32| x - 34.0 * floor(x / 34.0);
-    let behind = wrap(row + t * speed * 6.0 / CELL_H + hash(ci, 5) * 60.0);
-    let trail = exp(-behind * 0.22);
-    let flare = exp(-((p.x - front) / 0.18) * ((p.x - front) / 0.18));
-    let fade = exp(-(p.x * p.x * 0.05 + p.y * p.y * 0.12));
-    let level = if settled { 0.030 + 0.040 * trail } else { 0.010 + 0.060 * trail };
-    look.light * (ink * fade * (level + 0.35 * flare))
-        + v3(1.0, 1.0, 1.0) * (ink * fade * flare * 0.12)
+    let aa = (f.px_angle * (z - f.eye.z) / grid).max(0.05) * soft;
+    let d = f.atlas.distance(memo.digit, gx, gy) - 0.55;
+    let ink = (0.5 - d / aa).clamp(0.0, 1.0);
+    if ink <= 0.0 {
+        return v3(0.0, 0.0, 0.0);
+    }
+    f.look.light * (ink * memo.cyan) + v3(1.0, 1.0, 1.0) * (ink * memo.white)
 }
 
 /// The whole field along a ray: a near plane in focus and a far one soft.
-pub fn field(f: &Field<'_>, rd: V3) -> V3 {
-    plane(f, rd, 2.4, 1.0, f.t) + plane(f, rd, 5.5, 3.5, f.t * 0.7) * 0.55
+/// `memo` holds the last cell of each plane, kept along a row.
+pub fn field(f: &Field<'_>, rd: V3, memo: &mut [Memo; 2]) -> V3 {
+    let [near, far] = memo;
+    plane(f, rd, 2.4, 1.0, f.t, near) + plane(f, rd, 5.5, 3.5, f.t * 0.7, far) * 0.55
 }

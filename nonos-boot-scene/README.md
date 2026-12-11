@@ -46,9 +46,32 @@ cargo test --release
 SCENE_SIZE=1920x1080 SCENE_SHOTS=/some/dir cargo test --release --test keyframes
 ```
 
+## How a frame is made
+
+The mark stands still in its pose and the light moves over it, as in a
+product film. So the mark is baked once for a frame size (`bake.rs`): a ray
+per pixel, four at every pixel on an outline, keeping for each pixel the
+surface record lighting needs (`light.rs`: where it reflects to, fresnel,
+occlusion, key light and shadow, the inlay, its place across the face), its
+coverage, and the glow its ray gathered. A frame (`frame.rs`) marches no
+ray: it lights the baked records as the beat asks, draws the cipher field at
+half size from a distance field atlas of the glyphs (`atlas.rs`), working
+each character cell out once (`cell.rs`), and runs the lens passes on a
+quarter size buffer. The opening slides the baked mark up into place.
+
 ## Cost
 
-On the host a 1920x1080 frame takes about 3 s on one core. The loader
-budget is 60 frames a second at 1080p; the step from here is a fixed point
-march over the region around the mark at a fraction of the resolution, the
-post passes on a smaller buffer, and a frame time benchmark.
+`cargo test --release --test frame_time -- --ignored --nocapture`, one core
+of a 2.1 GHz Xeon, with hardware floating point:
+
+| | bake, once | frame, p50 | frame, p99 |
+|---|---|---|---|
+| 1920x1080 | 1.96 s | 227 ms | 283 ms |
+| 3840x2160 | 7.3 s | 827 ms | 909 ms |
+
+A frame marched in full took 3.3 s at 1080p and 13 s at 4K. The loader
+budget is 16 ms a frame at 1080p and no wall time added to the boot, on a
+UEFI target whose floating point is in software. The steps from here: the
+frame in fixed point and in vector lanes, the bake on an application
+processor while the boot processor verifies, and the lens passes at an
+eighth of the size.

@@ -97,13 +97,15 @@ pub fn finish(hdr: &mut [V3], shine: &[V3], w: usize, h: usize, cx: f32, cy: f32
     blur(&mut streak, bw, bh, 40, true);
     let (src, _, _) = bright(shine, w, h, 0.0);
     let beams = rays(&src, bw, bh, cx / Q as f32, cy / Q as f32);
+    /* One quarter size buffer of everything the passes add, then one read
+    between its samples per pixel. */
+    let mut add = glow;
+    for (i, a) in add.iter_mut().enumerate() {
+        *a = *a * (0.45 + 0.6 * energy) + streak[i] * 0.25 + beams[i] * (1.6 + 1.6 * energy);
+    }
     for y in 0..h {
         for x in 0..w {
-            let s = |b: &[V3]| smooth(b, bw, bh, x, y);
-            let add = s(&glow) * (0.45 + 0.6 * energy)
-                + s(&streak) * 0.25
-                + s(&beams) * (1.6 + 1.6 * energy);
-            hdr[y * w + x] = hdr[y * w + x] + add;
+            hdr[y * w + x] = hdr[y * w + x] + smooth(&add, bw, bh, x, y);
         }
     }
 }
