@@ -10,7 +10,8 @@ any later version. See <https://www.gnu.org/licenses/>.
 **`life::run` leaves a state fit for the next call (F-6).** `Ready` collects
 the premises `run_refines` puts on the kernel state: `Good` tables, the IPC
 vectors in shape, at most 2^32 threads, the ghost base running past the
-vectors, and every blocked thread acting on a table that exists.
+vectors with no table, inbox or owed reply, a table count below
+`NO_TABLE`, and every blocked thread acting on a table that exists.
 `run_ready`: every call of `life::run` that returns, with any answer, leaves
 a `Ready` state. The core step keeps `Good` (`step_good`) and the number of
 tables; the wake of the emptied slots keeps the shape (`cancel_gone_shape`)
@@ -34,6 +35,10 @@ structure Ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : 
   shape : IpcShape ipc
   len : ipc.th.val.length ≤ 2 ^ 32
   past : ∀ q, ipc.th.length ≤ q → base.ipc.th q = .running
+  rest : ∀ q, ipc.th.length ≤ q →
+    base.ipc.space q = spaceAbs t.length q capabilities.core.ipc.types.NO_TABLE ∧
+    base.ipc.inbox q = none ∧ base.ipc.replyTo q = none
+  room : t.length ≤ capabilities.core.ipc.types.NO_TABLE.val
   blk : ∀ q x y, ipc.th.val[q]? = some x → ipc.space.val[q]? = some y →
     (tAbs x).slot ≠ none → spaceAbs t.length q y = y.val
 
@@ -50,11 +55,14 @@ theorem ready_next {P : Formal.Cap.Plat} {kd : Std.U8 → Formal.Cap.Kind} {base
     (hJ : J = ipc ∨ ∃ w, capabilities.core.ipc.cancel.cancel_gone s1 ipc = ok (w, J)) :
     Ready P kd base s1 J := by
   rcases hJ with rfl | ⟨w, e⟩
-  · exact ⟨G1, R.shape, R.len, R.past, fun q x y a b c => by rw [hlen]; exact R.blk q x y a b c⟩
+  · exact ⟨G1, R.shape, R.len, R.past, fun q hq => by rw [hlen]; exact R.rest q hq,
+      by rw [hlen]; exact R.room, fun q x y a b c => by rw [hlen]; exact R.blk q x y a b c⟩
   · obtain ⟨hs, _, _, hl, hth⟩ := cancel_gone_ok s1 ipc w J R.len e
     have hl' : J.th.length = ipc.th.length := hl
     refine ⟨G1, cancel_gone_shape s1 ipc w J R.shape e, by rw [hl]; exact R.len,
-      fun q hq => R.past q (by rw [← hl']; exact hq), fun q x y a b c => ?_⟩
+      fun q hq => R.past q (by rw [← hl']; exact hq),
+      fun q hq => by rw [hlen]; exact R.rest q (by rw [← hl']; exact hq),
+      by rw [hlen]; exact R.room, fun q x y a b c => ?_⟩
     rw [hth q] at a
     cases e0 : ipc.th.val[q]? with
     | none => rw [e0] at a; cases a

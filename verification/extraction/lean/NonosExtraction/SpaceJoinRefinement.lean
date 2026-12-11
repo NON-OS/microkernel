@@ -22,7 +22,7 @@ open NonosExtraction.CapCoreView
 theorem join_member (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (hm : SpaceListed h)
     (hstep : capabilities.core.member.join h group key tid = ok h') : SpaceListed h' := by
-  rcases join_shape h h' group key tid S hstep with rfl | ⟨hm'', v2, i2, w1, hv2, hts', hsp, rfl⟩
+  rcases join_shape h h' group key tid S hstep with rfl | ⟨hm'', v2, i2, w1, hv2, hts', hsp, -, rfl⟩
   · exact hm
   have hgv : (UScalar.cast .Usize group).val = group.val := cast_u32_usize group
   have htv : (UScalar.cast .Usize tid).val = tid.val := cast_u32_usize tid

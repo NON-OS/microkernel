@@ -29,7 +29,7 @@ def SameLen (h : Held) : Prop := h.members.val.length = h.tables.val.length
 theorem join_len (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
     (S : IpcShape h.ipc) (hl : SameLen h)
     (hstep : capabilities.core.member.join h group key tid = ok h') : SameLen h' := by
-  rcases join_shape h h' group key tid S hstep with rfl | ⟨-, v2, i2, w1, -, -, -, rfl⟩
+  rcases join_shape h h' group key tid S hstep with rfl | ⟨-, v2, i2, w1, -, -, -, -, rfl⟩
   · exact hl
   unfold SameLen joinHeld at *
   simp only [alloc.vec.Vec.set, List.length_set]
