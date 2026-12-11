@@ -13,7 +13,7 @@ The first part of the table of the microkernel router, on the extracted code of
 `dispatch_fn` sends a call to `microkernel_ops::handle` when
 `microkernel_ops::matches` holds, and that is `ops1::matches` or one of the
 other three parts. The theorem below says `ops1::matches` holds of exactly the
-45 numbers it lists, IPC, memory, process, time and attestation, and of
+49 numbers it lists, IPC, memory, process, time and attestation, and of
 no other syscall number, and never fails.
 -/
 
@@ -73,7 +73,11 @@ def Part1 : List syscall.numbers.defs.SyscallNumber := [
     syscall.numbers.defs.SyscallNumber.MkAttestDoc,
     syscall.numbers.defs.SyscallNumber.MkAttestEntries,
     syscall.numbers.defs.SyscallNumber.MkLogTail,
-    syscall.numbers.defs.SyscallNumber.MkBootCensus]
+    syscall.numbers.defs.SyscallNumber.MkBootCensus,
+    syscall.numbers.defs.SyscallNumber.MkTpmVendor,
+    syscall.numbers.defs.SyscallNumber.MkSendConsentAsk,
+    syscall.numbers.defs.SyscallNumber.MkSendConsentRedeem,
+    syscall.numbers.defs.SyscallNumber.MkSendConsentTake]
 
 theorem matches_is_exactly_part1 (nr : syscall.numbers.defs.SyscallNumber) :
     ∃ b, syscall.dispatch.router.microkernel_ops.ops1.matches nr = ok b ∧
