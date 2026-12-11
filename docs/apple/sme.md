@@ -1,0 +1,97 @@
+# SME on Apple silicon
+
+How NØNOS gives a task the Scalable Matrix Extension on the M5, and keeps
+it across switches, foreign signals, exec and CPU power-down. The M5
+cores report SME, SME2 and SME2p1 with a 512-bit streaming vector (SVL 64
+bytes); the [M5 map](m5-map.md) holds the row (A-SME).
+
+## The state a task owns
+
+| Register | Size at SVL 64 | Kept in |
+|---|---|---|
+| Z0 to Z31 (streaming) | 32 x 64 bytes | the SME area of the task |
+| P0 to P15 (streaming) | 16 x 8 bytes | the SME area of the task |
+| ZA | 64 x 64 bytes | the SME area of the task |
+| ZT0 (SME2) | 64 bytes | the SME area of the task |
+| SVCR (SM, ZA) | one word | the slot (`Saved`) |
+| FPSR | one word | the slot, so `smstop` does not lose it |
+| TPIDR2_EL0 | one word | the slot (`tpidr2`) |
+
+The area is 6,336 bytes, 16-aligned, taken on the first SME use of the task and
+freed with the task (`fpu/sme_slot.rs`). Its layout comes from the SVL
+RDSVL reads (`fpu/sme_layout.rs`).
+
+## Opening SME lazily
+
+SME starts shut for every task: CPACR_EL1.SMEN traps it at EL0 and EL1. A
+the first SME instruction of task raises EC 0x1D. `sme_switch::first_use` then
+opens FP/SIMD and SME for that task, since streaming moves need both, and
+takes its area. A task that never runs an SME instruction costs nothing:
+no area and no extra work at switch.
+
+Tasks are offered SME (`sme_switch::OFFERED_TO_TASKS`) on a core whose ID
+registers report it. A trap the kernel does not serve ends the task with a
+stated line and SIGILL (`exceptions/handlers/sync.rs`, `refuse_sme`):
+`not offered` when SME is shut to tasks, `mode not on` when the
+instruction needed streaming mode or ZA the task had not turned on.
+
+## Across a switch
+
+The order is fixed, because leaving streaming mode changes what the FP/SIMD
+registers hold:
+
+1. Switch-out (`fpu/switch.rs`, `out_slot`): TPIDR2_EL0 is kept, then the
+   SME save stores what SVCR says is live, leaves streaming mode and ZA
+   off, and only then does the FP/SIMD save run.
+2. Switch-in (`in_slot`): TPIDR2_EL0 is put back, the FP/SIMD restore runs,
+   then the SME restore re-enters streaming mode and ZA as saved.
+
+When a switch picks the task that was already running, its state is
+restored all the same (`resume_own_user_state`): the save at switch-out
+left streaming mode off.
+
+## Each task TPIDR2_EL0
+
+TPIDR2_EL0 holds the AAPCS64 lazy ZA save buffer. EL0 reaches it once
+SCTLR_EL1.EnTP2 (bit 60) is set, which happens on a core with SME while
+tasks are offered it (`cpu/sctlr.rs`). Each task has its own, switched with
+its slot (`fpu/sme_tpidr2.rs`).
+
+## Signals, exec and spawn
+
+- The signal of a foreign task is refused while streaming mode or ZA is live,
+  since the handler would start with state the AAPCS64 call does not
+  allow (`fpu/guest.rs`, `refuse_if_sme_live`). The handlers of the libc start
+  with both off.
+- A foreign exec starts the new image with a fresh FP/SIMD and SME unit:
+  SME shut, SVCR clear and TPIDR2_EL0 zero (`sme_tpidr2::fresh_image`).
+- A native program learns of SME from the `hwcap=` and `hwcap2=` words the
+  kernel puts in its start header (`cpu/hwcap.rs`, `cpu/start_words.rs`),
+  in Linux AT_HWCAP2 bit layout: SME, SME2 and SME2p1, named only once
+  tasks are offered SME. The outer-product bits (SME_I8I32 and the rest)
+  are not yet reported.
+
+## CPU power-down
+
+A powerdown idle state keeps TPIDR2_EL0, and SMCR_EL1 while SME is open,
+in the suspend context (`asm/suspend.S`, `FLAG_SME`). ZA and the streaming
+registers are not kept there, so a powerdown is not entered while SME is
+open with streaming mode or ZA on (`idle_states/allow.rs`,
+`sme_open::live_here`).
+
+## How it is held
+
+| Check | What it holds |
+|---|---|
+| `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch, each with its own TPIDR2_EL0 |
+| `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each |
+| `apple_proofs` and its `hwcap` fuzz target | the HWCAP words from any ID registers: no SME bit unless the core has SME and it is offered |
+| `suspend_proofs` | the suspend context offsets and flags, the same in `suspend.h` and Rust |
+
+## Not yet
+
+- SME kept across an asynchronous redirect (ADR 0002).
+- A run on the M5 itself.
+- The Tide capsule on NØNOS declaring its SME class from the kernel
+  hwcaps. Under macOS the bench declares it from sysctl
+  ([decode on the M5](m5-decode.md)).
