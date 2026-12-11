@@ -95,8 +95,6 @@ which hold by `rfl` whatever the opaque function computes.
 - **`core.option.Option.map`**, 1 use, and **`core.slice.Slice.first`**, 2
   uses. Library combinators Aeneas has no
   model for in these crates.
-- **`core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect`**, 1
-  use. Collecting a range into a container.
 - **`alloc.collections.btree.map.BTreeMap`**, 3 uses, with
   **`alloc.collections.btree.map.BTreeMapKVGlobal.new`**, 1 use, and
   **`alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default`**,

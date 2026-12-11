@@ -12,21 +12,7 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
-/- You can remove the following line by using the CLI option `-all-computable`: -/
-noncomputable section
-
 namespace nonos_x_scheduler_task_types_affinity
-
-/-- [core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::collect]:
-    Source: '/rustc/library/core/src/iter/range.rs', lines 980:0-980:40
-    Name pattern: [core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::collect]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::range::{core::iter::traits::iterator::Iterator<core::ops::range::Range<@A>, @A>}::collect"]
-axiom core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect
-  {A : Type} {B : Type} (StepInst : core.iter.range.Step A)
-  (traitscollectFromIteratorInst : core.iter.traits.collect.FromIterator B A) :
-  core.ops.range.Range A → Result B
 
 /-- [nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::CpuAffinity]
     Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 20:0-22:1
@@ -34,16 +20,45 @@ axiom core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect
 structure process.scheduler.task.types.affinity.CpuAffinity where
   allowed_cpus : alloc.vec.Vec Std.U32
 
+/-- [nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::{nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::CpuAffinity}::any]: loop body 0:
+    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 28:8-31:9
+    Visibility: public -/
+@[rust_loop_body]
+def process.scheduler.task.types.affinity.CpuAffinity.any_loop.body
+  (allowed_cpus : alloc.vec.Vec Std.U32) (cpu : Std.U32) :
+  Result (ControlFlow ((alloc.vec.Vec Std.U32) × Std.U32) (alloc.vec.Vec
+    Std.U32))
+  := do
+  if cpu < 16#u32
+  then
+    let allowed_cpus1 ← alloc.vec.Vec.push allowed_cpus cpu
+    let cpu1 ← cpu + 1#u32
+    ok (cont (allowed_cpus1, cpu1))
+  else ok (done allowed_cpus)
+
+/-- [nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::{nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::CpuAffinity}::any]: loop 0:
+    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 28:8-31:9
+    Visibility: public -/
+@[rust_loop]
+def process.scheduler.task.types.affinity.CpuAffinity.any_loop
+  (allowed_cpus : alloc.vec.Vec Std.U32) (cpu : Std.U32) :
+  Result (alloc.vec.Vec Std.U32)
+  := do
+  loop
+    (fun (allowed_cpus1, cpu1) =>
+      process.scheduler.task.types.affinity.CpuAffinity.any_loop.body
+      allowed_cpus1 cpu1)
+    (allowed_cpus, cpu)
+
 /-- [nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::{nonos_x_scheduler_task_types_affinity::process::scheduler::task::types::affinity::CpuAffinity}::any]:
-    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 25:4-27:5
+    Source: 'src/process/scheduler/task/types/../../../../../../../../../src/process/scheduler/task/types/affinity.rs', lines 25:4-33:5
     Visibility: public -/
 def process.scheduler.task.types.affinity.CpuAffinity.any
   : Result process.scheduler.task.types.affinity.CpuAffinity := do
-  let v ←
-    core.ops.range.Range.Insts.CoreIterTraitsIteratorIterator.collect
-      core.iter.range.StepU32 (core.iter.traits.collect.FromIteratorVec
-      Std.U32) { start := 0#u32, «end» := 16#u32 }
-  ok { allowed_cpus := v }
+  let allowed_cpus ←
+    process.scheduler.task.types.affinity.CpuAffinity.any_loop
+      (alloc.vec.Vec.new Std.U32) 0#u32
+  ok { allowed_cpus }
 
 /-- [nonos_x_scheduler_task_types_affinity::cpuaffinity_any]:
     Source: 'src/lib.rs', lines 11:0-13:1
