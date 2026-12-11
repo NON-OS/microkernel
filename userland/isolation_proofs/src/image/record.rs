@@ -20,7 +20,15 @@
 
 use nonos_stark::air::{Air, GenericTransition, WiredMultiGen};
 use nonos_stark::field::{Fp, Fp2};
+use std::sync::Mutex;
+
 use stark_proofs::recursion_layer::{Op, Rec};
+
+/// The tape of the engine is one per process (stark_proofs recursion_layer):
+/// `start` resets it and `take` hands it back. Two recordings at once, as
+/// parallel tests make, would reset the tape of each other, so one recording runs
+/// at a time, from `start` to `take`.
+static RECORDING: Mutex<()> = Mutex::new(());
 
 pub struct Recorded {
     pub ops: Vec<Op>,
@@ -37,6 +45,7 @@ pub fn record(air: &WiredMultiGen) -> Recorded {
     let n_frame = air.window_size() * air.trace_width();
     let n_periodic = Air::periodic_columns(air).len();
     let val = |k: usize| Fp2::new(Fp::from_u64(1000 + k as u64), Fp::from_u64(7 * k as u64 + 3));
+    let _one = RECORDING.lock().unwrap_or_else(|e| e.into_inner());
     Rec::<Fp2>::start();
     let input = |k: usize| Rec::input(k, val(k));
     let frame: Vec<Rec<Fp2>> = (0..n_frame).map(input).collect();
