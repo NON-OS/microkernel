@@ -1,58 +1,16 @@
-# boot 3: standard-dev of boot 670529d6c7, 2026-10-27
+# Boot 3: the store proof and gpg after the prlimit fix
 
-## The image and the machine
+- **Run:** `make dev-image PROFILE=standard` of the 0.9.3 tree with the prlimit fix and the 30 s prove wait of the store, plus four recipes (gpg, yara, curl, wget). Throwaway keys. QEMU (TCG), 8 GiB, 4 vCPUs, `intel-iommu` and the usb-tablet lane, a fresh disk, an amnesic session; packages from `tools/nonos-mirror-relay` with 24 pins. 27 October 2026.
 
-- **Image.** `make dev-image PROFILE=standard` of boot 670529d6c7: cli
-  at 6e3f6b7132, with main merged, the prlimit fix ab0c37de91 and the
-  store's 30 s PROVE wait. It also carries four recipes: gpg, yara, curl
-  and wget. Sealed with throwaway keys.
-- **Relay.** tools/nonos-mirror-relay inside `nix develop`, holding 24
-  pins.
-- **Machine.** QEMU TCG, 8 GiB, 4 vCPUs, intel-iommu and the usb-tablet
-  lane, a fresh disk, an amnesic session. Terminal results were read from
-  the screenshots named beside them.
+## The proof of a run
 
-## The store's proof (booted, failed again)
+- age encrypted `/etc/passwd`, status 0; the proof was then asked in the Marketplace.
+- `[STORE-PROVE] failed: linux.age, -110`: the store gave up at 30 s and the job printed its buckets 26 s later, after claiming a 2816 MiB heap. The store now waits 180 s. The buckets line is the measured set of that run, not a verdict.
 
-- age encrypted `/etc/passwd`, status 0 (age1.png).
-- In the Marketplace, age was selected and the proof asked (store-age.png).
-  The serial log shows:
+## gpg
 
-      [STORE-PROVE] asked: linux.age
-      [STORE-PROVE] prover up
-      [STORE-PROVE] failed: linux.age, -110
-      [PROVE] syscall buckets ok=0bf601118800000100010000020000000800004000000004001400049006000002000002280000...
+- `gpg ... -c` reports `error running '/usr/bin/gpg-agent': probably not installed`, status 2: the Alpine gpg does not pull gpg-agent. Decryption works: `encrypted with 1 passphrase`, the plaintext, status 0. The core-dump refusal of boot 2 is gone.
 
-- The store gave up on PROVE at 30 s. The job printed its buckets 26 s
-  later: it first claims a 2816 MiB heap, which took about a minute here.
-  - The store now waits 180 s (4102fd7c80).
-  - The `[STORE-PROVE]` lines are now whole, which 40d1c4f61a fixed and
-    this boot shows.
-- The buckets line is age's measured set for that run. It is not a
-  verdict, since no `held` line followed.
+## monero
 
-## gpg (booted)
-
-- With the prlimit fix, gpg passes "disable core dumps" (gpg-2.png):
-  - `gpg --batch --passphrase x --pinentry-mode loopback -c -o
-    /root/p.gpg /etc/passwd`: `error running '/usr/bin/gpg-agent':
-    probably not installed`, status 2. Alpine's gpg does not pull
-    gpg-agent.
-  - `gpg ... -d /root/p.gpg`: `encrypted with 1 passphrase`, `root:x:0:0:...`,
-    status 0.
-  - Also: `WARNING: unsafe permissions on homedir '/root/.gnupg'`. Modes
-    last one run (file/held/modes.rs), and the home lasts longer.
-
-## monero (booted, the driver's fault)
-
-- The install took over an hour: 24.7 MB over the dev mirror's direct
-  path, while the prove job ran beside it.
-- The driver typed the wallet commands before `[LINUX] installed`, so
-  they were answered `does not run: its proof was refused (its policy is
-  not vouched for)` (mon-5.png). The program was still held, which is
-  right; the wording is now "still being installed" (bc5e5f1ef5).
-- The language prompt's first "1" was not reached in this boot.
-
-## Files
-
-serial.log, drive.steps, idrive.log, relay.log, and the screenshots named.
+- The install took over an hour (24.7 MB through the development mirror, with the prove job beside it). Commands typed before `[LINUX] installed` were answered that the program does not run yet, which is correct; the message now says "still being installed".

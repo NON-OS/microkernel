@@ -1,88 +1,23 @@
-# boot 1: standard-dev at 27998b8abe plus nine recipes, 2026-10-27
+# Boot 1: the Standard development image with nine Linux recipes
 
-Relay log: the relay as last restarted, inside nix develop.
+- **Run:** `make dev-image PROFILE=standard` of the 0.9.3 tree, built with nine catalogue security recipes (28 catalogue apps, each with its guest policy) and sealed with throwaway keys. QEMU (TCG), 8 GiB, 4 vCPUs, `intel-iommu`, a fresh disk, driven step by step by `tools/nonos-drive`. Packages came from `tools/nonos-mirror-relay` on the QEMU host, which held all 28 pins. 27 October 2026.
+- **Setup:** 13 steps, with "Also software installed here" at step 11; the desktop came up (`desk.png`).
 
-## The image and the machine
+## age
 
-- **Image.** `make dev-image PROFILE=standard` of cli, built with the
-  nine security recipes of ab6d8d1cc5: 28 catalogue apps, each with its
-  guest policy. It was sealed with tools/nonos-dev-image's throwaway keys.
-- **Relay.** tools/nonos-mirror-relay, run from the image's own tree copy
-  so that it held all 28 pins, on 127.0.0.1:8080.
-- **Machine.** QEMU TCG, 8 GiB, 4 vCPUs, intel-iommu, fresh disk, driven by
-  nonos-drive's steps fed one at a time.
-- **Setup.** 13 steps, "Also software installed here" at step 11. The
-  desktop came up (desk.png).
+- **Install:** `[LINUX-INSTALL] started, in its release box linux.age`, the package fetched through the relay and checked against its pin, then `[LINUX] installed`. A first attempt failed because the relay ran without `b3sum`; the relay now refuses to start without it.
+- **Workload:** three runs, each exit status 0: encrypt `/etc/passwd` with a passphrase, decrypt it again, and `age --version` (1.2.1). Each run printed `policy bound: from=market ... mask=0x108 FILES_HOME TTY`.
+- **Found:** the passphrase was echoed in the scrollback, because only canonical mode reached the Terminal when the program turned echo off. The prompt that age writes to `/dev/tty` was not shown. Both are tracked against the Terminal.
 
-## age (booted)
+## The proof of a run
 
-- **The relay's first answer failed.** It was run outside `nix develop`,
-  with no b3sum, so the pinned request died in its handler. The guest
-  logged `GET .../age-1.2.1-r0.apk gave no whole 200 reply` and then
-  `package is not the one the market listed`, and the install failed. The
-  relay now refuses to start without b3sum (e491f1d316).
-- **Install, second try.** The log shows:
+- The Marketplace offered "Prove how age ran?". The proof failed: `[STORE-PROVE] failed: linux.age, -110`, because the store gave up after 2 s while the prove job went on and used the run up. The store now waits 30 s.
 
-      [LINUX-INSTALL] started, in its release's box linux.age
-      [LINUX] mirror 10.0.2.2: /alpine/v3.20/community/x86_64/age-1.2.1-r0.apk ... pinned (relay)
-      [LINUX] installed
+## After the proof
 
-- **Workload.** All three runs exited with status 0 (age2.png, age3.png):
-  - `linux age -p -a -o /root/a.age /etc/passwd`, with the passphrase typed
-    twice;
-  - `linux age -d -o /root/back.txt /root/a.age`;
-  - `linux age --version` printed 1.2.1.
-  Each run printed `policy bound: from=market ... mask=0x108 FILES_HOME TTY`.
-- **Found: the passphrase was shown.** It appeared in the scrollback both
-  times it was typed (age2.png). x/term's ReadPassword turns ECHO off and
-  stays canonical, and only ?7727 (canonical) reached the Terminal. Fixed
-  in 77d63de482 and b5c7f58fe2 (?7728). Not booted yet.
-- **Found: age's "Enter passphrase" prompt was not shown.** It writes the
-  prompt to /dev/tty. Not yet run down.
+- The queued installs of jq, openssl, ripgrep and sqlite were refused correctly (`the image carries it`); those four recipes are dropped.
+- Every later install failed with `no package index`: net.sockets and vfs_pool stopped answering in time (`[DIAG] ipc.call unanswered`) while the prove job ran. The cause, the job, the anonymity retry loop or host load, is not settled by this run.
 
-## The proof (booted, failed)
+## Screenshots
 
-- In the Marketplace, selecting age offered "Prove how age ran?". The
-  offer was drawn twice (store4.png), which is for S2. Clicking "Prove it"
-  did nothing: the button is keyboard-only. `p` then `y` asked for the
-  proof.
-- The serial log shows:
-
-      [STORE-PROVE] asked: linux.age
-      [STORE-PROVE] prover up
-      [STORE-PROVE] failed: linux.age, -110
-      [PROVE] syscall buckets ok=0bf6001088000001000100000200000008000040000000040014000490040000020000000000000010000000000000000000000000000000000000000000000000
-
-  The store gave up on PROVE after 2 s. The job went on, read the sealed
-  run and measured it, so the run was used up and nobody fetched its
-  proof. A second ask got EBUSY (-16). The store now waits 30 s
-  (40d1c4f61a). Not booted yet.
-- That buckets line is age's measured set from one run, the encryption,
-  but it is not a verdict, because no `held` line followed. It is not
-  written into the recipe.
-
-## Everything after the proof (booted, starved)
-
-- **The queued installs.** jq, openssl, ripgrep, sqlite, minisign, flac,
-  lame, git, vim and gpg were queued in the Terminal.
-  - jq was refused, correctly: `refused member usr/bin/jq: the image
-    carries it`. The image already ships jq, openssl, rg and sqlite3, so
-    those four recipes are dropped (e166be34c2).
-  - Every later install failed with `no package index`. The relay served
-    the index (relay.log shows 200), but the guest logged `connect got no
-    reply`, `socket got no reply` and `the store never settled`.
-- **Why.** From 00:48 on, the guest logged `[DIAG] ipc.call unanswered
-  net.sockets` and then `unanswered vfs_pool`, 116 and more, and those
-  services stopped answering in time. The prove job was still running and
-  never exited. capsule_prove proves on one core, so one job should not
-  starve three others. The Nym and Anyone retry loop (no directory is
-  reachable from this container) ran the whole time.
-  - The cause is open: the job, the retry loop, or host load, since a
-    nix build was running beside QEMU.
-- **The log stops at 01:21.** The container's disk allowance ran out, and
-  QEMU's serial writes after that were lost.
-
-## Files
-
-serial.log, idrive.log (the steps as run), relay.log, and the screenshots
-named above.
+`desk.png`.

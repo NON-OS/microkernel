@@ -1,34 +1,6 @@
-# GUI 02: the Marketplace's Open of a terminal program runs it in the Terminal, booted 27 October 2026
+# The Marketplace runs a terminal program in the Terminal
 
-Before: Open started app.linux.run with no terminal, so micro, vim or age
-started with nothing to show them on. Now the run reads its program's box,
-and one made for a terminal (TTY, no WAYLAND) asks the desktop shell to run
-`linux <package>` in the Terminal (c55d58e10).
-
-## How it ran
-
-- Image: `make dev-image PROFILE=standard` at 934291c72 on gui
-  (standard-dev, throwaway keys), relay as in gui-swayimg.
-- QEMU TCG, 4 CPUs, 8 GiB, `--tpm`, `--lane usb-tablet` (the pointer is
-  placed with nonos-drive's `abs:`), fresh disk. `drive.steps`: setup, the
-  Marketplace's dock icon, `/` `micro` Enter, Enter to install, Enter to
-  open.
-
-## What it showed
-
-- `marketplace.png`: the Marketplace, opened from the dock.
-- `micro-installed.png`: micro installed (`[LINUX-INSTALL] started, in its
-  release's box linux.micro`, `[LINUX] installed`).
-- `open-runs-in-terminal.png`: Enter on the installed micro. The serial
-  shows `[LINUX-RUN] started micro`; the Terminal comes forward and runs
-  `linux micro`, whose policy binds `FILES_HOME TTY`; the Marketplace says
-  "starting it; a terminal app runs in the Terminal: linux micro".
-
-## What does not work yet
-
-- micro itself stops: `open /dev/tty: no such device or address`, then
-  "Fatal: Micro could not initialize a Screen". A `linux` run in the
-  Terminal has no /dev/tty; micro (tcell) opens it rather than its stdin.
-  The same happens to `linux micro` typed by hand, before and after this
-  change. /dev/tty is the controlling terminal, which the pseudo-terminals
-  of linux/pty define; it is for after that branch lands.
+- **Run:** `make dev-image PROFILE=standard` of the 0.9.3 tree (standard-dev, throwaway keys) with the mirror relay, QEMU (TCG), 4 CPUs, 8 GiB, `--tpm`, `--lane usb-tablet`, a fresh disk. `tools/nonos-drive` runs setup, opens the Marketplace from the dock, searches for `micro`, installs it and opens it. 27 October 2026.
+- **Change shown:** Open used to start a Linux run with no terminal. The run now reads the box of its program, and a program made for a terminal (TTY, no WAYLAND) asks the desktop shell to run `linux <package>` in the Terminal.
+- **Result:** `[LINUX-INSTALL] started, in its release box linux.micro`, `[LINUX] installed`, then `[LINUX-RUN] started micro`: the Terminal comes forward and runs `linux micro`, whose policy binds `FILES_HOME TTY`, and the Marketplace says "starting it; a terminal app runs in the Terminal: linux micro".
+- **Open:** micro itself stops with `open /dev/tty: no such device or address`, because a `linux` run has no controlling terminal until pseudo-terminals land.

@@ -1,19 +1,6 @@
 # KeePassXC in the NØNOS frame
 
-One TCG boot of a dev image of debug-launch at 1f454e9354: gui (with
-FUTEX_WAKE_OP served, 774aea8679) plus the window-wait, and
-WAYLAND_DEBUG on for every guest (the protocol lines on the Terminal
-behind). KeePassXC 2.7.8 (Qt 5.15, qt5-qtwayland by install_if) installed
-over the mirror relay in its listing's box: WAYLAND and FILES_HOME, no
-network.
-
-- keepassxc-desktop.png: about two minutes after `linux keepassxc`, its
-  window in the frame, the welcome screen drawn whole.
-- keepassxc-window.png: the window alone.
-
-Before 774aea8679 the window never came: Qt 5's QSemaphore::release wakes
-only through FUTEX_WAKE_OP, which the personality refused, so Qt's main
-thread slept on its D-Bus thread's reply for ever.
-
-Not shown yet: a database made, an entry copied and pasted, the clipboard
-cleared.
+- **Run:** one TCG boot of a development image with the Wayland bridge, FUTEX_WAKE_OP served and the window wait, with `WAYLAND_DEBUG` on for every guest. KeePassXC 2.7.8 (Qt 5.15) installed through the mirror relay in the box of its listing: WAYLAND and FILES_HOME, no network.
+- **Result:** about two minutes after `linux keepassxc` its window is in the frame with the welcome screen drawn whole. Before FUTEX_WAKE_OP was served the window never came: Qt 5 `QSemaphore::release` wakes only through that operation.
+- **Not shown:** a database made, an entry copied and pasted, the clipboard cleared.
+- **Screenshots:** `keepassxc-desktop.png`, `keepassxc-window.png`.

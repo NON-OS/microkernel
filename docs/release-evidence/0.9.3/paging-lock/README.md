@@ -1,0 +1,6 @@
+# The paging-lock fix, booted with MkGetPid back
+
+- **Change:** the fix for [the paging-lock waits at boot](../regression-paging-lock/README.md): the paging manager lock is taken in turn, never by a switch or a system call, and the peer calls of a guest hold that guest lock. A bisect had put the waits on MkGetPid for every capsule, which was reverted; this run boots the fix with MkGetPid put back, the build that printed 44/12, 1/80 and 44/38 `unanswered`/`[LOCK]` lines before.
+- **Run:** `tools/nonos-dev-image --profile standard` with throwaway keys, QEMU (TCG) with 4 vCPUs, the Intel IOMMU lane and a fresh disk, setup to the desktop, then the Terminal: `tools/nonos-drive --qemu-arg=--smp --qemu-arg=4 --qemu-arg=--lane --qemu-arg=iommu=intel --qemu-arg=--fresh`.
+- **Result:** `[IOMMU] intel-vt-d present, enforcing=1, unconfined grants=0`, `[SMP-PROOF] cpu_count=4 PASS`, 68 `[ZK-ATTEST] ok`, **0 `[LOCK]` lines** and no trap, panic or fatal line. Six `[DIAG] ipc.call unanswered desktop_shell err=-110` lines fall in the minute a `market install linux.age` was fetching while the host also ran the kernel proof suite; the [lock runs](../lock/README.md) on an idle host show 0 `[LOCK]` and 0 `unanswered` in six lanes and a Monero install.
+- **Screenshots:** `mkgetpid-4cpu/desktop.png`.

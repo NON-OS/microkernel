@@ -23,9 +23,9 @@ development image from `tools/nonos-dev-image` is built in
 - **The release directory is untrusted.** That covers everything in it: the
   record (`nonos-release.json`), the receipt, the kernel, the ESP and the
   images. Nothing in it signs the record.
-- **The tree is the operator's own checkout.** Its git store (`.git`) is
+- **The tree is the checkout of the operator.** Its git store (`.git`) is
   trusted to hold the commits it holds. `tree.source` then shows the files on
-  disk are that commit's, except where the seal stages what it writes.
+  disk are those of that commit, except where the seal stages what it writes.
 - **The tree is never taken from inside the release.** A tree at or inside
   the release directory is refused (exit 2), whether it was given with
   `--tree` or found from where the command runs. A release cannot bring the
@@ -45,41 +45,41 @@ GO means all of these were true when the command ran:
    signature the loader checks, and both halves of it, Ed25519 and
    ML-DSA-65, verify under the kernel public keys in the tree, read as the
    seal writes them: `kernel_signing_ed25519.pub` is the raw 32-byte key (the
-   loader's build takes its last 32 bytes), and `kernel_mldsa65.pub` is a
+   the build of loader takes its last 32 bytes), and `kernel_mldsa65.pub` is a
    nonos-sign NONOSPK1 file. The bytes
-   verified are the bytes the record seals as `kernel`. The ESP's
+   verified are the bytes the record seals as `kernel`. The ESP
    `kernel.bin` is those same bytes. The rollback index is the one the record
    names, and a record that names none fails. The NONOSIMG footer is exactly
    what embed-trailer writes, reserved bytes included, and the attestation
    trailer is not empty.
-4. **The kernel keys are the commit's.** For a release, the tree's kernel
+4. **The kernel keys are those of the commit.** For a release, the tree kernel
    public keys (`nonos-data/trust/keys/kernel_*.pub`) are the ones in the
-   receipt's commit. A development image's own throwaway keys pass only as a
+   the commit of receipt. The throwaway of a development image keys pass only as a
    stated limit.
-5. **The tree is the release's source.** HEAD is the receipt's commit or a
+5. **The tree is the release source.** HEAD is the receipt commit or a
    later one. Every tracked file on disk has the bytes, kind and executable
    bit that commit records, and no file it lacks is present. Differences are
    allowed only under `nonos-data/trust/`, `nonos-data/market/` and
    `nonos-data/models/`, which is where the seal stages what it writes.
    - The files are hashed by nonos-harden itself, as git hashes a blob, so
-     git's filters, index flags and rename detection cannot hide a change.
+     git filters, index flags and rename detection cannot hide a change.
      Git runs with no system or global configuration.
    - Two kinds of directory are not walked: those named `target` (cargo build
      output) and those named `__pycache__`. The verifiers nonos-harden starts
-     never read them: cargo builds into the run's own scratch space, and
+     never read them: cargo builds into the scratch space of the run, and
      Python caches its bytecode there.
-6. **The tree's own verifiers pass.** These are:
+6. **The verifiers pass of the tree.** These are:
    - `nonos-verify` hygiene, trust-chain and supply-chain (built with
      `--locked`)
    - `tools/nix/inputs.py --check`
-   - the verify matrix's static-checks and proof-crates rows
+   - the verify matrix static-checks and proof-crates rows
 
 A GO always carries at least one limit, so it reads with a count. For a
 release, exiting 0:
 
 ```
 GO, 1 declared limit
-  limit: release.sealed: does not cover the loader, the ESP's other files and the USB and ISO images, past being the bytes the release record names: the record is not signed
+  limit: release.sealed: does not cover the loader, the ESP other files and the USB and ISO images, past being the bytes the release record names: the record is not signed
 ```
 
 A development image that passes exits 5, not 0, and reads `GO (development
@@ -87,9 +87,9 @@ image, not a release)`, followed by its count of limits:
 
 ```
 GO (development image, not a release), 4 declared limits
-  limit: release.sealed: does not cover the loader, the ESP's other files and the USB and ISO images, past being the bytes the release record names: the record is not signed
+  limit: release.sealed: does not cover the loader, the ESP other files and the USB and ISO images, past being the bytes the release record names: the record is not signed
   limit: release.receipt: does not cover the sealing tree held changes beyond <commit> (the seal stages its trust set first)
-  limit: tree.source: does not cover the kernel's public keys are this development tree's own, not commit <commit>'s
+  limit: tree.source: does not cover the public keys of the kernel are this development tree, not commit <commit>'s
   limit: verify.trust-chain: does not cover per-capsule field assertions (it needs: expose DecodedManifest fields …)
 ```
 
@@ -102,18 +102,18 @@ Each limit is listed right under the verdict line.
   verdict says so in its `scope` field, every time. The boot gate is a
   separate step.
 - **The loader and the images are not tied to the tree.** The loader
-  (`BOOTX64.EFI`), the ESP's other files, and the USB and ISO images are
+  (`BOOTX64.EFI`), the ESP other files, and the USB and ISO images are
   checked only against the record, and the record is not signed. Only the
   kernel is tied to something trusted, through its signature. Every GO says
   this in its first limit.
 
   What someone who can write the release directory could do with this:
-  - replace the loader, the ESP's other files (its trailer, approvals and
+  - replace the loader, the other files of the ESP (its trailer, approvals and
     `boot.cfg`), or the USB or ISO image;
   - rewrite the record and the receipt to match;
   - and still get GO.
 
-  The kernel cannot be replaced this way. The ESP's kernel must be the signed
+  The kernel cannot be replaced this way. The kernel of the ESP must be the signed
   kernel. A substituted loader, however, runs before any check the kernel
   makes: it decides what it loads and what it measures, and on a machine
   without Secure Boot, nothing stops it. So treat a GO as saying nothing
@@ -123,9 +123,9 @@ Each limit is listed right under the verdict line.
   The planned fix is for the seal to sign the record and for this command to
   verify that signature. It is on the seal list for 0.9.4; until then this
   limit stands.
-- **The source is the receipt's commit, not necessarily the newest one.**
-  The verdict names the commit the receipt names and the tree's HEAD. An old
-  commit from the tree's history passes if the tree holds it. The kernel's
+- **The source is the commit of the receipt, not necessarily the newest one.**
+  The verdict names the commit the receipt names and the HEAD of the tree. An old
+  commit from the history of the tree passes if the tree holds it. The kernel
   rollback index is what protects a device from an older image.
 - **The verifiers are only as strong as the tree.** GO is only as good as
   the verifiers in the tree it runs.
@@ -135,7 +135,7 @@ Each limit is listed right under the verdict line.
   a verifier that is missing.
 - **A development GO exits 5, not 0.** It reads
   `GO (development image, not a release), …` and has
-  `"kind": "development"`. Only a release's GO exits 0, so a script that
+  `"kind": "development"`. The GO of Only a release exits 0, so a script that
   deploys on exit status 0 alone can never deploy a development image.
   Whether the record says development or release is taken from the record,
   but `release.kind` fails a record that claims a release while carrying
@@ -152,7 +152,7 @@ gap is allowed with GO only if the tree being checked declares it in
 declared gap becomes a limit: it is counted in the verdict line and in the
 JSON `limits` field, and listed under the verdict line.
 
-These cases fail the verifier's check, and so the verdict is NO-GO:
+These cases fail the check of the verifier, and so the verdict is NO-GO:
 
 - A gap that is not on the list, or is declared only for another module.
 - A list that is missing or not in its format. The list is read before the
@@ -161,7 +161,7 @@ These cases fail the verifier's check, and so the verdict is NO-GO:
 `scripts/check_declared_limits.py`, run by the static checks, holds the list
 to two rules:
 
-- Every line must name a gap that module's source still declares, so a line
+- Every line must name a gap the source of that module still declares, so a line
   goes once its gap is closed.
 - No line may be added compared with the previous commit, or with the
   merge-base against `NONOS_BASELINE_BASE` when that is set. The list only
@@ -178,7 +178,7 @@ nonos-harden also states three limits of its own, fixed in its code:
 - `release.receipt`: a sealing tree that was dirty, or a receipt that
   measured no kernel attestation root. Real seals are always dirty, because
   the seal stages its trust set before it writes the receipt.
-- `tree.source`: a development tree's own kernel keys.
+- `tree.source`: the kernel keys of a development tree.
 
 ## NO-GO
 
@@ -189,7 +189,7 @@ names how many checks did not pass and which one was first. For example:
 NO-GO: 1 of 13 checks did not pass; first release.sealed
 ```
 
-Each check's reason names what it found, such as the file whose digest
+The reason of each check names what it found, such as the file whose digest
 differs or the verifier check that failed.
 
 These cases are also NO-GO:
@@ -209,13 +209,13 @@ an earlier check reports `not-run`.
 | `release.kind` | The record says release or development. If the record claims a release but carries `nonos-dev-attest`, that is a contradiction and the check fails. |
 | `release.receipt` | `build-receipt.json` (`nonos.build.receipt.v1`) found its roots embedded. It measured no missing artifact, and everything it measured is among the sealed bytes. |
 | `tree.source` | As in items 4 and 5 above. |
-| `tree.ledger` | `nonos-data/trust/MANIFEST.sha256` names every file under the trust set's `capsules/`, `keys/` and `policy/`, each with its digest. No file there is missing from the ledger or added beside it. |
+| `tree.ledger` | `nonos-data/trust/MANIFEST.sha256` names every file under the trust set `capsules/`, `keys/` and `policy/`, each with its digest. No file there is missing from the ledger or added beside it. |
 | `release.kernel-signature` | As in item 3 above. |
 | `tree.build-inputs` | `python3 tools/nix/inputs.py --check` exits 0, within 15 minutes. |
-| `verify.hygiene` | The tree's declared-limits list reads. Then every check in `nonos-verify hygiene`'s report passes, every gap it states is declared, and the tool exits 0, all within 1 hour. |
+| `verify.hygiene` | The tree declared-limits list reads. Then every check in `nonos-verify hygiene` report passes, every gap it states is declared, and the tool exits 0, all within 1 hour. |
 | `verify.trust-chain` | The same, for `nonos-verify trust-chain`. |
 | `verify.supply-chain` | The same, for `nonos-verify supply-chain`. |
-| `matrix.static-checks` | Every step of the verify matrix's `static-checks` row exits 0, within 2 hours. |
+| `matrix.static-checks` | Every step of the verify matrix `static-checks` row exits 0, within 2 hours. |
 | `matrix.proof-crates` | Every step of the `proof-crates` row exits 0, within 10 hours. |
 
 `nonos-verify` exits 0 even when a check could not run. So nonos-harden
@@ -230,7 +230,7 @@ reads the report the tool writes, not its exit status:
 How each verifier is run:
 
 - It runs in its own process group, with no input.
-- Cargo builds into the run's own scratch directory (`CARGO_TARGET_DIR`), and
+- Cargo builds into the scratch directory of the run (`CARGO_TARGET_DIR`), and
   Python caches into it too (`PYTHONPYCACHEPREFIX`), never into the tree.
 - If it runs past its time limit, it is stopped, with everything it started.
 - One that cannot start counts as not run.
@@ -255,8 +255,8 @@ number. It is never changed silently.
 | `release` | the release directory, as an absolute path |
 | `record_sha256` | the SHA-256 of `nonos-release.json`, or `null` if it was not read |
 | `tree` | the tree checked against, as an absolute path, or `null` |
-| `tree_head` | the tree's HEAD commit, or `null` |
-| `signer` | the operator's Ed25519 public key in hex when the verdict is signed, else `null` |
+| `tree_head` | the tree HEAD commit, or `null` |
+| `signer` | the Ed25519 public key of the operator in hex when the verdict is signed, else `null` |
 | `scope` | what the verdict covers (host checks only; nothing booted) |
 | `checks` | one object per check, in run order: `id`, `status` (`pass`, `fail`, `not-run`), `reason`, and `limits` (only when there are any) |
 
@@ -283,7 +283,7 @@ nonos-harden verify-signature --verdict verdict.json --signature verdict.json.si
 - **Refused keys.** The key is refused if it lies under `nonos-data/` or
   `nonos-bootloader/keys/`, or in the `.keys/` directory of a NONOS checkout.
   Links are followed first. It is also refused if its public key is any
-  Ed25519 key published in the tree's `nonos-data/trust/keys/`, whether in a
+  Ed25519 key published in the tree `nonos-data/trust/keys/`, whether in a
   NONOSPK1 file or raw, as the kernel key is kept. Each published key file is
   read bounded and without following a link.
 - **The signature file.** The signature (64 bytes, hex) is written to
@@ -316,21 +316,21 @@ flags, and it refuses `--sign-key` without `--out`.
 ## How it is proved
 
 Run the proofs with `cargo test --manifest-path nonos-harden/Cargo.toml`.
-They are in the tree's test lanes.
+They are in the test lanes of the tree.
 
-- **Fixtures.** The proofs build a sealed release with the seal's own code.
+- **Fixtures.** The proofs build a sealed release with the code of the seal.
   `sign-kernel` makes the signature block and footer, and `embed-trailer`
   assembles the attested kernel, inside a real git tree that has its own
   keys.
 - **GO cases.** That development release reads
   `GO (development image, not a release), 1 declared limit` and exits 5. The
   release profile reads `GO, 1 declared limit` and exits 0.
-- **One flipped byte.** The tree's own `tools/nonos-flip-byte` flips one byte
+- **One flipped byte.** The tree `tools/nonos-flip-byte` flips one byte
   in a copy of the release, and the copy reads NO-GO:
   - A byte flipped in the image names `release.sealed`.
   - A byte flipped in the kernel names both `release.sealed` and
     `release.kernel-signature`.
-- **The adversarial review's attacks.** Each attack from the review is a
+- **The adversarial review attacks.** Each attack from the review is a
   proof, and each now fails as it should:
   - an unsigned kernel on the ESP;
   - kernel bytes changed after the record was written;

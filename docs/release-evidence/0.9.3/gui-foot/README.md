@@ -1,19 +1,5 @@
 # foot, a Wayland terminal, in the NØNOS frame
 
-One TCG boot of a dev image of foot at a4f35c3c98: gui with
-linux/pty (pseudo-terminals, not yet on main) and the window-wait,
-with foot's boot-test listing (WAYLAND TTY FILES_HOME EXEC: a terminal
-starts a shell). The mirror relay ran on an empty cache, so every package
-of foot's closure was fetched upstream for the first time; all installed.
-
-- foot-open.png: `linux foot` in the Terminal, foot's window in the frame,
-  its shell's prompt.
-- foot-shell.png: `echo hello from foot; uname -a` typed into foot and
-  answered by its shell over /dev/pts.
-- foot-window.png: the window alone.
-
-What foot said it lacks, each still to do: fractional scaling
-(wp_fractional_scale_v1), text input (IME), an xkb Compose file, and
-memfd seals (F_ADD_SEALS). None stops it.
-
-foot is not listed until linux/pty is reviewed and on main.
+- **Run:** one TCG boot of a development image with pseudo-terminals and the window wait, and a foot listing with WAYLAND, TTY, FILES_HOME and EXEC (a terminal starts a shell). Every package of the foot closure was fetched through the mirror relay and installed.
+- **Result:** `linux foot` opens the foot window in the NØNOS frame with the prompt of its shell, and `echo hello from foot; uname -a` typed into foot is answered by its shell over `/dev/pts`. foot reports four features it lacks, none of which stops it: fractional scaling (`wp_fractional_scale_v1`), text input (IME), an xkb Compose file and memfd seals (`F_ADD_SEALS`). foot is not listed until pseudo-terminals are released.
+- **Screenshots:** `foot-window.png`.
