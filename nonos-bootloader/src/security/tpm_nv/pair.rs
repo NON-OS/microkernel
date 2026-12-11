@@ -32,6 +32,24 @@ use super::wire::{auth_area, frame, tpm2b, TPM_RS_PW, TPM_ST_SESSIONS};
 pub const COUNTER: u32 = 0x0100_0022;
 pub const BASE: u32 = 0x0100_0023;
 
+/// A floor counter and the base beside it, both defined as the boot pair
+/// is (the attributes and authPolicy below), and whether a new base carries
+/// the floor of the old pair across.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Pair {
+    pub counter: u32,
+    pub base: u32,
+    pub carries_old: bool,
+}
+
+/// The rollback floor of the boot image.
+pub const BOOT: Pair = Pair { counter: COUNTER, base: BASE, carries_old: true };
+/// The packages drive serial floor (H-55): the kernel keeps no drive of
+/// that role whose signed serial is below it.
+pub const DRIVE_PACKAGES: Pair = Pair { counter: 0x0100_0024, base: 0x0100_0025, carries_old: false };
+/// The models drive serial floor (H-55).
+pub const DRIVE_MODELS: Pair = Pair { counter: 0x0100_0026, base: 0x0100_0027, carries_old: false };
+
 pub const TPM_RH_OWNER: u32 = 0x4000_0001;
 pub const TPM_ALG_SHA256: u16 = 0x000B;
 const TPM_CC_NV_DEFINE_SPACE: u32 = 0x0000_012A;
@@ -66,12 +84,14 @@ pub fn nv_public(index: u32, attributes: u32, auth_policy: &[u8; 32]) -> Vec<u8>
     p
 }
 
-/// The public area of the counter as the loader defines it.
+/// The public area of the boot counter as the loader defines it.
+#[cfg(test)]
 pub fn counter_public(auth_policy: &[u8; 32]) -> Vec<u8> {
     nv_public(COUNTER, COUNTER_ATTRIBUTES, auth_policy)
 }
 
-/// The public area of the base as the loader defines it.
+/// The public area of the boot base as the loader defines it.
+#[cfg(test)]
 pub fn base_public(auth_policy: &[u8; 32]) -> Vec<u8> {
     nv_public(BASE, BASE_ATTRIBUTES, auth_policy)
 }

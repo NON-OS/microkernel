@@ -39,6 +39,6 @@ mod wire;
 pub use approvals::Approvals;
 pub use authorize::Policy;
 pub use consts::RC_NO_TPM;
-pub use floor::{commit_floor, read_floor, read_pcr4, BaseDeleted};
+pub use floor::{commit_floor, read_floor, read_pcr4, start_drive_floors, BaseDeleted};
 pub use policy_key::release_policy;
 pub use selftest::tpm_counter_selftest;

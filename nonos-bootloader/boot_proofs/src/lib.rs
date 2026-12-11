@@ -55,6 +55,8 @@ mod raise_rule_tests;
 #[cfg(test)]
 mod floor_pair_tests;
 #[cfg(test)]
+mod drive_pair_tests;
+#[cfg(test)]
 mod floor_shadow_tests;
 #[cfg(test)]
 mod gpt_entry_tests;

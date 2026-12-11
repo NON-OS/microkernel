@@ -29,7 +29,7 @@
 use super::authorize::Policy;
 use super::floor_seq::{base, counter_value, ours, ran, Submit};
 use super::name_check::{found, Found};
-use super::pair::{base_public, counter_public, define, BASE, COUNTER};
+use super::pair::{define, nv_public, Pair, BASE_ATTRIBUTES, COUNTER_ATTRIBUTES};
 use super::policy_digest::auth_policy;
 
 /// What the pair gave.
@@ -69,22 +69,23 @@ pub fn base_start(counter_written: bool, base: Found) -> BaseStart {
 
 /// The pair read over `submit`: the index of the counter ready, then the base,
 /// defined before the first increment of the counter, then the floor.
-pub fn pair_read_with(mut submit: impl Submit, policy: &Policy) -> PairRead {
+pub fn pair_read_with(mut submit: impl Submit, policy: &Policy, p: Pair) -> PairRead {
     let auth = auth_policy(&policy.key_name());
-    let Some(counter_written) = ours(&mut submit, COUNTER, &counter_public(&auth)) else {
+    let counter_public = nv_public(p.counter, COUNTER_ATTRIBUTES, &auth);
+    let Some(counter_written) = ours(&mut submit, p.counter, &counter_public) else {
         return PairRead::Unreadable;
     };
-    let base_public = base_public(&auth);
-    let base_written = match base_start(counter_written, found(&mut submit, BASE, &base_public)) {
+    let base_public = nv_public(p.base, BASE_ATTRIBUTES, &auth);
+    let base_written = match base_start(counter_written, found(&mut submit, p.base, &base_public)) {
         BaseStart::Use { written } => written,
         BaseStart::Define if ran(&mut submit, &define(&base_public)) => false,
         BaseStart::Deleted => return PairRead::BaseDeleted,
         BaseStart::Define | BaseStart::Unusable => return PairRead::Unreadable,
     };
-    let Some(value) = counter_value(&mut submit, policy) else {
+    let Some(value) = counter_value(&mut submit, policy, p) else {
         return PairRead::Unreadable;
     };
-    match base(&mut submit, policy, base_written, value) {
+    match base(&mut submit, policy, base_written, value, p) {
         Some((value, b, set)) => PairRead::Floor { floor: value - b, set },
         None => PairRead::Unreadable,
     }

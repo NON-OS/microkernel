@@ -21,7 +21,7 @@ use crate::image_format::{has_production_footer, parse_image_footer};
 use crate::log::logger::{log_error, log_info_st};
 
 use crate::menu::SecurityMode;
-use crate::security::commit_floor;
+use crate::security::{commit_floor, start_drive_floors};
 
 /// The rollback index this boot accepted, for the handoff (the volume service
 /// keeps the highest in the floor shadow); `None` for an image with none.
@@ -51,6 +51,10 @@ pub fn commit_rollback(
         .is_some_and(|p| commit_floor(st.boot_services(), &p, rollback_index));
     if committed {
         log_info_st(st, "rollback", &alloc::format!("tpm rollback floor committed at {}", rollback_index));
+        // The data drives' floors beside it, under the same policy (H-55).
+        if let Some(p) = super::policy::floor_policy(st) {
+            start_drive_floors(st.boot_services(), &p);
+        }
     } else {
         super::raise::raise_failed(st, mode, gop, rollback_index);
     }
