@@ -10,7 +10,8 @@
         parameter identity, the public words, the decoding, the transcript
         and its grinds, the composition at z from the pinned program image,
         the DEEP check, and, through `NoxV4Openings` at an address fixed at
-        deployment, the Merkle openings and the FRI folds. Reverts on any
+        deployment, the Merkle openings and the FRI folds; the code hash of that contract is pinned
+        and checked at deployment. Reverts on any
         proof it refuses.
         The attestation point is 80 provable bits, below the 100 the release
         requires of anything that releases funds (SC-7, SC-9). So
@@ -28,13 +29,18 @@ from . import INoxV4Openings
 
 RELEASES_FUNDS: public(constant(bool)) = False
 ATTEST_PARAMS: constant(bytes32) = 0xca819110ed337eeeb9dfa3282d9c0a6c37e5e6eabb45170c2158be0c12117f89
+# keccak256 of NoxV4Openings' runtime code under the pinned compiler
+# (compiler.lock); `tests/test_v4_verifier.py` recompiles it and compares.
+OPENINGS_CODEHASH: constant(bytes32) = 0x2c80f446f4271d7680f80371e21b890544fed8e16d06615781b5a0342020e89c
 
 openings: public(immutable(INoxV4Openings))
 
 
 @deploy
 def __init__(openings_: address):
-    assert openings_.is_contract, "openings"
+    # The verifier trusts the openings the answer of the half, so it takes only the
+    # contract whose code is NoxV4Openings, byte for byte.
+    assert openings_.codehash == OPENINGS_CODEHASH, "openings"
     openings = INoxV4Openings(openings_)
 
 

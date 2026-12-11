@@ -9,9 +9,12 @@ releases no funds, which its constant says."""
 
 import os
 import random
+import re
+import subprocess
 
 import boa
 import pytest
+from eth_hash.auto import keccak
 
 from conftest import SRC
 from test_v4_header import VEC, vector
@@ -48,6 +51,23 @@ def test_it_releases_no_funds(v):
 def test_it_needs_a_contract_for_its_openings():
     with boa.reverts("openings"):
         boa.load(os.path.join(SRC, "NoxV4Verifier.vy"), boa.env.generate_address("eoa"))
+
+
+def test_it_takes_only_the_pinned_openings_code():
+    """The pinned hash is that of NoxV4Openings as compiled here; any other
+    contract at the address, even one answering True to every check, is
+    refused at deployment."""
+    out = subprocess.run(["vyper", "-p", SRC, "-f", "bytecode_runtime",
+                          os.path.join(SRC, "NoxV4Openings.vy")],
+                         capture_output=True, text=True, check=True).stdout.strip()
+    with open(os.path.join(SRC, "NoxV4Verifier.vy")) as f:
+        pinned = re.search(r"OPENINGS_CODEHASH: constant\(bytes32\) = 0x([0-9a-f]{64})", f.read())
+    assert keccak(bytes.fromhex(out[2:])).hex() == pinned.group(1)
+    yes = boa.loads(
+        "@external\n@view\ndef check(proof: Bytes[131072], L: uint256[43], b: uint256,"
+        " f: uint256[2][3], p: uint256[26]) -> bool:\n    return True\n")
+    with boa.reverts("openings"):
+        boa.load(os.path.join(SRC, "NoxV4Verifier.vy"), yes.address)
 
 
 @pytest.mark.parametrize("kind", KINDS)
