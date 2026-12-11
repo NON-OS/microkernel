@@ -18,7 +18,7 @@ use crate::memory::addr::{PhysAddr, VirtAddr};
 use alloc::vec::Vec;
 use core::sync::atomic::{AtomicU64, Ordering};
 
-use super::fork::free_user_page_tables;
+use super::free_tables::free_user_page_tables;
 use super::pcid::{allocate_pcid, release_pcid, KERNEL_PCID};
 pub use super::protection::ProtectionFlags;
 pub use super::pte::{PageTable, PageTableEntry};

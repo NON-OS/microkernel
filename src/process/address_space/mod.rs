@@ -15,8 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod api;
+mod cow;
 mod fork;
 mod frame_ref;
+mod free_tables;
 pub mod lifecycle;
 mod ops;
 mod pcid;
@@ -27,7 +29,9 @@ mod tlb;
 mod types;
 
 pub use api::*;
+pub use cow::*;
 pub use fork::*;
+pub use free_tables::*;
 pub use ops::*;
 pub use pcid::*;
 pub use tlb::*;
