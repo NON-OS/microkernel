@@ -55,7 +55,10 @@ pub fn write_byte(ch: u8) {
     #[cfg(target_arch = "x86_64")]
     crate::arch::x86_64::console::write_byte(ch);
     #[cfg(target_arch = "aarch64")]
-    uart::write_byte(ch);
+    {
+        uart::write_byte(ch);
+        crate::arch::aarch64::boot::panel::write_byte(ch);
+    }
     #[cfg(target_arch = "riscv64")]
     rv_uart::write_byte(ch);
     #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64", target_arch = "riscv64")))]
