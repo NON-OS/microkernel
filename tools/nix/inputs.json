@@ -5641,6 +5641,7 @@
    "userland/capsule_tide/src/drive/model.rs",
    "userland/capsule_tide/src/fitted/rule.rs",
    "userland/capsule_tide/src/host/keep.rs",
+   "userland/capsule_tide/src/hwcap_words.rs",
    "userland/capsule_tide/src/shares.rs",
    "userland/capsule_tide/src/sizing.rs",
    "userland/capsule_tide/src/text.rs",
