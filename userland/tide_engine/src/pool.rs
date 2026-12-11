@@ -31,3 +31,27 @@ impl Pool for Serial {
         data.chunks_mut(chunk_len).enumerate().for_each(|(i, c)| f(i, c));
     }
 }
+
+/// The `*mut` to the front of an item slice, shared with the workers.
+struct Items<T>(*mut T);
+
+// SAFETY: `each` hands each worker a distinct item through it, and items
+// may move between threads (`T: Send`).
+unsafe impl<T: Send> Sync for Items<T> {}
+
+/// Calls `f(i, &mut items[i])` once for every item, spread over `pool` workers.
+/// The item of each worker is the one at the same index as its chunk of a
+/// one-per-item marker slice, so two workers never hold the same item.
+pub fn each<T: Send>(pool: &dyn Pool, items: &mut [T], f: &(dyn Fn(usize, &mut T) + Sync)) {
+    let mut marks = alloc::vec![0f32; items.len()];
+    let front = marks.as_ptr() as usize;
+    let base = Items(items.as_mut_ptr());
+    let base = &base;
+    pool.chunks(&mut marks, 1, &|_, mark| {
+        let at = (mark.as_ptr() as usize - front) / core::mem::size_of::<f32>();
+        // SAFETY: `mark` is a distinct one-element chunk of `marks`, whose
+        // length is `items.len()`, so `at` is in bounds and no other worker
+        // holds the same index while this one does.
+        f(at, unsafe { &mut *base.0.add(at) })
+    });
+}

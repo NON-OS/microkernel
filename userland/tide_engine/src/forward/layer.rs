@@ -110,9 +110,24 @@ pub fn ffn_input(cx: Ctx, layer: usize, h: &[f32]) -> Vec<f32> {
     normed(cx.store, cx.cfg, &cx.refs.layers[layer].ffn_norm, h)
 }
 
+/// Gated values one worker takes at a time.
+const SWIGLU_CHUNK: usize = 4096;
+
 /// One SwiGLU feed-forward over every row of `x`.
 pub fn swiglu(cx: Ctx, gate: &TensorRef, up: &TensorRef, down: &TensorRef, x: &[f32]) -> Vec<f32> {
     let (g, u) = (matmul(cx, gate, x), matmul(cx, up, x));
-    let act: Vec<f32> = g.iter().zip(&u).map(|(g, u)| (g / (1.0 + libm::expf(-g))) * u).collect();
+    let mut act = vec![0f32; g.len()];
+    let gated = |c: usize, o: &mut [f32]| {
+        let at = c * SWIGLU_CHUNK;
+        for ((o, g), u) in o.iter_mut().zip(&g[at..]).zip(&u[at..]) {
+            *o = (g / (1.0 + libm::expf(-g))) * u;
+        }
+    };
+    // One row, a decoding step, is not worth handing out.
+    if g.len() == gate.rows {
+        gated(0, &mut act[..]);
+    } else {
+        cx.pool.chunks(&mut act, SWIGLU_CHUNK, &gated);
+    }
     matmul(cx, down, &act)
 }

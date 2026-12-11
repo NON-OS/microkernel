@@ -20,6 +20,7 @@
 use super::Ctx;
 use crate::kernels::{pack, tile_from, TILE_ROWS};
 use crate::model::TensorRef;
+use crate::pool::each;
 use crate::quant::Act;
 use alloc::vec;
 use alloc::vec::Vec;
@@ -38,7 +39,15 @@ pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
     if xs.is_empty() {
         return Vec::new();
     }
-    let acts: Vec<Act> = xs.chunks_exact(t.row_len).map(|x| Act::quantize(t.ty, x)).collect();
+    let mut acts: Vec<Act> = xs.chunks_exact(t.row_len).map(|_| Act::F32(Vec::new())).collect();
+    let quantize = |i: usize, a: &mut Act| {
+        *a = Act::quantize(t.ty, &xs[i * t.row_len..(i + 1) * t.row_len]);
+    };
+    // One row, a decoding step, is not worth handing out.
+    match acts.as_mut_slice() {
+        [one] => quantize(0, one),
+        many => each(pool, many, &quantize),
+    }
     let batch = acts.len();
     let quantized = Act::rows(&acts);
     let (w, row_bytes) = (store.bytes(t), t.row_bytes());
@@ -81,11 +90,12 @@ pub fn matmul(cx: Ctx, t: &TensorRef, xs: &[f32]) -> Vec<f32> {
             }
         }
     });
-    let mut out = vec![0f32; t.rows * batch];
-    for (r, col) in by_row.chunks_exact(batch).enumerate() {
-        for (b, v) in col.iter().enumerate() {
-            out[b * t.rows + r] = *v;
-        }
+    if batch == 1 {
+        return by_row;
     }
+    let mut out = vec![0f32; t.rows * batch];
+    pool.chunks(&mut out, t.rows, &|b, o| {
+        o.iter_mut().zip(by_row[b..].iter().step_by(batch)).for_each(|(o, v)| *o = *v);
+    });
     out
 }
