@@ -19,6 +19,7 @@
 extern crate alloc;
 
 pub mod bonds;
+pub mod work;
 pub mod install_ready;
 
 #[path = "../../capsule_market/src/server/handlers/install_ready/find_release.rs"]

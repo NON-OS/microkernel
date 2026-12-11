@@ -14,12 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The answers of Settle to the reads of the bond cache, taken before any request:
+//! Settle answers to the bond and work caches' reads, taken before any request:
 //! believed only from the registry pid of the settle, with the NSTL magic and the
 //! request id in flight.
 
+use alloc::vec::Vec;
+
 use nonos_settle_proto::{async_answer, parse_header, parse_read_reply, ReplyError, OP_READ};
 
+use super::refresh::Ask;
 use super::wire::{settle, Bonds};
 
 impl Bonds {
@@ -35,8 +38,20 @@ impl Bonds {
             Err(ReplyError::Status(_)) => None,
         };
         self.pending = None;
-        let ask = self.cache.on_answer(words, now_ms);
+        let ask = self.answered(words, now_ms);
         self.send(ask, now_ms);
         true
+    }
+}
+
+impl Bonds {
+    /// The read in flight answered, or failed (None), in whichever cache
+    /// asked it; the next read of either.
+    pub(super) fn answered(&mut self, words: Option<Vec<[u8; 32]>>, now_ms: u64) -> Option<Ask> {
+        let ask = match self.for_work {
+            true => self.work.on_answer(words, now_ms),
+            false => self.cache.on_answer(words, now_ms),
+        };
+        ask.or_else(|| self.next_ask(now_ms))
     }
 }

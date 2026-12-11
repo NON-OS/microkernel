@@ -200,6 +200,7 @@ dependencies = [
  "nonos_ed25519",
  "nonos_market_proto",
  "nonos_marketplace_abi",
+ "nonos_payment_proto",
  "nonos_secp256k1",
  "nonos_settle_proto",
  "nonos_userland_libc",
@@ -238,6 +239,22 @@ name = "nonos_nox_config"
 version = "0.1.0"
 
 [[package]]
+name = "nonos_payment_proto"
+version = "0.1.0"
+
+[[package]]
+name = "nonos_policy_client"
+version = "0.1.0"
+dependencies = [
+ "nonos_policy_proto",
+ "nonos_userland_libc",
+]
+
+[[package]]
+name = "nonos_policy_proto"
+version = "0.3.0"
+
+[[package]]
 name = "nonos_secp256k1"
 version = "0.1.0"
 dependencies = [
@@ -251,18 +268,6 @@ dependencies = [
  "nonos_eth_rpc",
  "nonos_nox_config",
 ]
-
-[[package]]
-name = "nonos_policy_client"
-version = "0.1.0"
-dependencies = [
- "nonos_policy_proto",
- "nonos_userland_libc",
-]
-
-[[package]]
-name = "nonos_policy_proto"
-version = "0.3.0"
 
 [[package]]
 name = "nonos_toolkit"

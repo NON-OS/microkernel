@@ -25,6 +25,7 @@ use super::words::{reading, CHAIN, MS, NOW};
 use crate::abi_v3::fixtures::sold;
 use crate::bonds::{BondCache, Row};
 use crate::install_ready::bond::bond_gate;
+use crate::work::WorkCache;
 
 fn entry(mode: SettleMode) -> MarketplaceEntry {
     let mut e = sold().entries[0].clone();
@@ -37,8 +38,9 @@ fn entry(mode: SettleMode) -> MarketplaceEntry {
 #[test]
 fn free_passes_and_a_sold_listing_needs_a_chain() {
     let mut c = BondCache::default();
-    assert_eq!(bond_gate(&mut c, &entry(SettleMode::Free), None, NOW), NotNeeded);
-    assert_eq!(bond_gate(&mut c, &entry(SettleMode::Voucher), None, NOW), Unread);
+    let w = &mut WorkCache::default();
+    assert_eq!(bond_gate(&mut c, w, &entry(SettleMode::Free), None, NOW), NotNeeded);
+    assert_eq!(bond_gate(&mut c, w, &entry(SettleMode::Voucher), None, NOW), Unread);
     assert_eq!(c.next(MS), None, "nothing to read without a chain");
 }
 
@@ -47,7 +49,8 @@ fn a_sold_listing_passes_on_its_own_fresh_bond_alone() {
     let e = entry(SettleMode::Escrow);
     let key = (CHAIN, e.commerce.as_ref().unwrap().bond_id);
     let mut c = BondCache::default();
-    let gate = |c: &mut BondCache, chain| bond_gate(c, &e, Some(chain), NOW);
+    let gate =
+        |c: &mut BondCache, chain| bond_gate(c, &mut WorkCache::default(), &e, Some(chain), NOW);
     assert_eq!(gate(&mut c, CHAIN), Unread, "a miss fails");
     assert!(c.next(MS).is_some(), "and is queued");
     c.put(Row { key, reading: reading(NOW - 10), min: 1_000 });
@@ -58,4 +61,13 @@ fn a_sold_listing_passes_on_its_own_fresh_bond_alone() {
     c.put(Row { key, reading: reading(NOW - 3_601), min: 1_000 });
     assert_eq!(gate(&mut c, CHAIN), Unread, "over an hour old");
     assert!(!BondCode::Unread.passes() && Active.passes() && NotNeeded.passes());
+}
+
+#[test]
+fn a_work_sale_is_the_work_gates_and_asks_no_bond() {
+    let e = entry(SettleMode::Work);
+    let (mut c, mut w) = (BondCache::default(), WorkCache::default());
+    assert_eq!(bond_gate(&mut c, &mut w, &e, Some(CHAIN), NOW), Unread);
+    assert_eq!(c.next(MS), None, "no ListingBond read");
+    assert!(w.next(MS).is_some(), "the work listing read instead");
 }

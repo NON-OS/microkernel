@@ -124,6 +124,17 @@ byte each. attestation passes on a `zk_trailer_hash`, or on a `linux.` listing
 whose arch includes `x86_64-linux`, whose proof the machine mints after the
 installer authenticates the bytes.
 
+The last byte is the code of the bond gate (`nonos_market_proto::BondCode`). For
+a sold listing it is read from the bond cache: views 30, 31 and 33 through
+settle. For a listing sold under the Work mode it is the work gate
+(`src/work`, contracts/nox-work/spec/INSTALL-GATE.md): the work listing by
+view 80, the meter OWNED answer (payment_proto op 23), and the order
+that answer names by view 82. It is Active only for a paid order of this
+machine for that listing, NotBought before the purchase, and WorkDiffers
+when the listing on chain is not the one the commerce block describes.
+The meter is asked only after a request is answered, with a 300 ms
+timeout, so neither capsule waits on the other.
+
 `OP_GET_COMMERCE` takes the same listing and release pair and returns: the
 commerce verdict (0 matches, 1 schema 2, 2 mismatch), the binding verdict (0
 valid, 1 no commerce, 2 wrong bond, 3 no bond contract on that chain, 4 wrong

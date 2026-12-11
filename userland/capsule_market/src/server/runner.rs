@@ -64,6 +64,8 @@ pub fn run<V: Verifier>(store: &mut Store, verifier: &V) -> ! {
             OP_GET_RELEASE => handlers::get_release::handle(store, body, &req, &mut tx),
             OP_INSTALL_READY => {
                 handlers::install_ready::handle(store, &mut bonds, body, &req, &mut tx);
+                // After the answer is sent, so no caller waits on the meter.
+                crate::work::ask_owned(&mut bonds.work, now_ms() / 1000);
                 bonds.pump(now_ms());
             }
             OP_GET_COMMERCE => handlers::get_commerce::handle(store, body, &req, &mut tx),

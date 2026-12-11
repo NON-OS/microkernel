@@ -39,6 +39,7 @@ mod protocol;
 mod server;
 mod store;
 mod verify;
+mod work;
 
 use nonos_libc::{heap_init, mk_exit};
 

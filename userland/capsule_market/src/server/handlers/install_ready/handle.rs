@@ -47,7 +47,7 @@ pub(crate) fn handle(store: &Store, bonds: &mut Bonds, body: &[u8], req: &Reques
     let base =
         evaluate(accepted.signature_verified, listing_id, release, publisher_ok, escrow(entry));
     let more = market_gates(&Host, entry, release, publisher_ok);
-    let code = bond_gate(&mut bonds.cache, entry, chain, now_ms() / 1000);
+    let code = bond_gate(&mut bonds.cache, &mut bonds.work, entry, chain, now_ms() / 1000);
     let bond = code.passes();
     /* The layout of the row, typed to READINESS_LEN, so the build fails if the
      * proto length and this list ever disagree. */

@@ -18,19 +18,25 @@
 //! least MIN_BOND and, in escrow, at least the price, on the chain the
 //! request names, as the cache of the market read it under an hour ago. No
 //! chain, or no reading, is Unread, and that never passes. The code is
-//! The last byte of INSTALL_READY (v1.4.35).
+//! The last byte of INSTALL_READY (v1.4.35). The byte of a Work sale is the work
+//! gate instead: its listing and the order of this machine (crate::work).
 
 use nonos_market_proto::BondCode;
 use nonos_marketplace_abi::{bond_verdict, BondVerdict, MarketplaceEntry, SettleMode};
 
 use crate::bonds::BondCache;
+use crate::work::{work_gate, WorkCache};
 
 pub fn bond_gate(
     cache: &mut BondCache,
+    work: &mut WorkCache,
     entry: &MarketplaceEntry,
     chain: Option<u64>,
     now: u64,
 ) -> BondCode {
+    if let Some(code) = work_gate(work, entry, chain, now) {
+        return code;
+    }
     let Some(c) = entry.commerce.as_ref().filter(|c| c.settle_mode != SettleMode::Free) else {
         return BondCode::NotNeeded;
     };

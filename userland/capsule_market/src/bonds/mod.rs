@@ -22,4 +22,5 @@ mod rows;
 mod wire;
 
 pub use cache::BondCache;
+pub use refresh::{Ask, STEP_MS};
 pub use wire::Bonds;

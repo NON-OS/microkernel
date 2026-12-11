@@ -14,13 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The bond cache ASYNC READs through settle; one not sent fails at once.
+//! The bond and work caches' ASYNC READs through settle, one in flight
+//! between them; one not sent fails at once.
 
 use nonos_libc::{mk_ipc_send, mk_service_lookup};
 use nonos_settle_proto::{request_async, Read, OP_READ, SERVICE};
 
 use super::cache::BondCache;
 use super::refresh::Ask;
+use crate::work::WorkCache;
 
 /// The loop wakes this often while a read is in flight, to drop a late one.
 const TICK_MS: u64 = 1_000;
@@ -28,6 +30,9 @@ const TICK_MS: u64 = 1_000;
 #[derive(Default)]
 pub struct Bonds {
     pub cache: BondCache,
+    pub work: WorkCache,
+    /// Whether the read in flight is that of the work cache.
+    pub(super) for_work: bool,
     pub(super) next_req: u32,
     /// The read in flight: its request id, and the pid of settle when sent.
     pub(super) pending: Option<(u32, u32)>,
@@ -41,18 +46,36 @@ pub(super) fn settle() -> Option<(u32, u32)> {
 
 impl Bonds {
     pub fn wait_ms(&self) -> u64 {
-        TICK_MS.saturating_mul(u64::from(self.cache.waiting()))
+        TICK_MS.saturating_mul(u64::from(self.waiting()))
+    }
+
+    pub(super) fn waiting(&self) -> bool {
+        self.cache.waiting() || self.work.waiting()
+    }
+
+    /// The next read of either cache, when neither has one in flight.
+    pub(super) fn next_ask(&mut self, now_ms: u64) -> Option<Ask> {
+        if self.waiting() {
+            return None;
+        }
+        let bond = self.cache.next(now_ms);
+        self.for_work = bond.is_none();
+        bond.or_else(|| self.work.next(now_ms))
     }
 
     /// Start the next refresh of the queue, if none runs.
     pub fn pump(&mut self, now_ms: u64) {
-        let ask = self.cache.next(now_ms);
+        let ask = self.next_ask(now_ms);
         self.send(ask, now_ms);
     }
 
     pub fn tick(&mut self, now_ms: u64) {
-        let ask = self.cache.tick(now_ms);
-        self.pending = self.pending.filter(|_| self.cache.waiting());
+        let ask = match self.for_work {
+            true => self.work.tick(now_ms),
+            false => self.cache.tick(now_ms),
+        };
+        self.pending = self.pending.filter(|_| self.waiting());
+        let ask = ask.or_else(|| self.next_ask(now_ms));
         self.send(ask, now_ms);
     }
 
@@ -67,7 +90,7 @@ impl Bonds {
                     return;
                 }
             }
-            ask = self.cache.on_answer(None, now_ms);
+            ask = self.answered(None, now_ms);
         }
     }
 }
