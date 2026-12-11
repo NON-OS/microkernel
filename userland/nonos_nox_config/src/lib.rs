@@ -30,6 +30,7 @@ mod deploy;
 mod domain;
 mod error;
 mod escrow;
+mod escrow_pins;
 mod final_token;
 mod gas;
 mod hex;

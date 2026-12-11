@@ -95,7 +95,11 @@ domain name "NONOS Listing", version 1, chain and address, and the proof
 anchor `RELEASE_PROOF` equal to the OS kind 1. The OS
 `forwarder_initcode_hash` for the chain
 (`userland/nonos_nox_config/src/escrow.rs`) is pinned to the escrow
-`FORWARDER_INITCODE_HASH()`. A nonce spent elsewhere first, or
+`FORWARDER_INITCODE_HASH()`, generated into
+`userland/nonos_nox_config/src/escrow_pins.rs` by `tools/escrow_pins.py`
+from the compiled set deployed with the deployment inputs of the chain.
+Today only the devnet has an entry; a chain without one refuses every
+escrow order. A nonce spent elsewhere first, or
 other code at a planned address, fails it (`tests/test_deploy_plan.py`).
 
 ## Deploying the shielded pool
@@ -141,6 +145,16 @@ into `userland/settle_proto/tests/purchased.rs`, then run the tests of
 market_proofs, nonos_nox_receipt, nonos_nox_meter, settle_proto and
 nonos_nox_config (with `--features devnet`).
 
+`tools/escrow_pins.py` deploys the same set from the same inputs
+(`devnet.config()`, the first anvil account at nonce 0) in a local
+titanoboa EVM, with the test token at the $NOX address, and writes the
+escrow `FORWARDER_INITCODE_HASH()` into
+`userland/nonos_nox_config/src/escrow_pins.rs`; `--check` compares
+instead and exits 1 on any difference. `tests/test_escrow_pins.py` runs
+that comparison, then funds through `fundFrom` the devnet order of
+`userland/nonos_nox_meter/tests/fixtures/escrow_order_devnet.txt` at the
+deposit address the OS derived for it.
+
 ## Release check
 
 `tools/run_tests.sh` runs every test file in its own process. The suites
@@ -151,8 +165,9 @@ with the result recorded in `release-check.md`.
 
 `.github/workflows/nox-vyper.yml` installs the compiler from
 `compiler.lock`, builds the Solidity reference for the differential
-tests (`forge build --no-lint`), checks the symbolic
-the bytecode of suite (`tools/gen_bytecode.py --check`), runs
+tests (`forge build --no-lint`), checks the bytecode of the symbolic
+suite (`tools/gen_bytecode.py --check`) and the OS forwarder initcode
+hashes (`tools/escrow_pins.py --check`), runs
 `tools/run_halmos.sh`, both checkers and `tools/run_tests.sh` with
 `NOX_REQUIRE_REFERENCE=1`, and fails on any skip other than the node-gated
 suites. `.github/workflows/nox-vyper-deep.yml` runs the stateful suites

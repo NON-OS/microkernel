@@ -35,9 +35,16 @@ pub const ORDER_MIN_LEAD: u64 = 24 * HOUR;
 /// delay to compare it with, so settle reads none.
 pub const UNBOND_DELAY_MIN: u64 = MAX_DELIVERY + DISPUTE_WINDOW + DAY;
 
-/// keccak256 of the creation code of the DepositForwarder clone on `chain_id`, as
-/// depositAddress(orderId) needs it. Pinned with a test vector when
-/// the project deploys the escrow; None until then, and ORDER_NEW refuses.
-pub const fn forwarder_initcode_hash(_chain_id: u64) -> Option<[u8; 32]> {
-    None
+/// keccak256 of the NoxDepositForwarder clone creation code on `chain_id`,
+/// as depositAddress(orderId) needs it: the FORWARDER_INITCODE_HASH() of the
+/// escrow there, generated into escrow_pins.rs from the compiled set by
+/// nox/vyper/tools/escrow_pins.py. Pinned for the devnet only (a `devnet`
+/// build); None on every other chain until the set is deployed there, and
+/// ORDER_NEW refuses.
+pub const fn forwarder_initcode_hash(chain_id: u64) -> Option<[u8; 32]> {
+    match chain_id {
+        #[cfg(feature = "devnet")]
+        crate::chain::DEVNET => Some(crate::escrow_pins::DEVNET),
+        _ => None,
+    }
 }

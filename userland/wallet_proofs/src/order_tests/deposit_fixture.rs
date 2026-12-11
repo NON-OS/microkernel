@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The ORDER_NEW reply of the meter with the id and deposit nonos_nox_chunks
-//! derives, on an escrow and forwarder hash made up here: the config pins
-//! neither yet (Deployment.escrow and forwarder_initcode_hash are None).
+//! derives, on an escrow and forwarder hash made up here: outside a devnet
+//! build the config pins neither (Deployment.escrow and
+//! forwarder_initcode_hash are None).
 
 use nonos_marketplace_abi::Keccak;
 use nonos_nox_chunks::{deposit_address, order_id, OrderTerms};

@@ -72,3 +72,34 @@ fn a_devnet_build_knows_it_and_the_work_contracts_there() {
         );
     }
 }
+
+/// The devnet NoxChunkEscrow FORWARDER_INITCODE_HASH(), recomputed here from
+/// the deployer and nonce alone: keccak256 of the Vyper
+/// create_minimal_proxy_to initcode around NoxDepositForwarder, the ninth
+/// contract (nonce 8) of the first local account. The escrow is the tenth.
+#[cfg(feature = "devnet")]
+#[test]
+fn the_devnet_forwarder_initcode_hash_is_the_clone_of_the_devnet_forwarder() {
+    use nonos_nox_config::{forwarder_initcode_hash, Contract};
+    use sha3::{Digest, Keccak256};
+    let keccak = |b: &[u8]| -> [u8; 32] { Keccak256::digest(b).into() };
+    let deployer = [
+        0xf3, 0x9f, 0xd6, 0xe5, 0x1a, 0xad, 0x88, 0xf6, 0xf4, 0xce, 0x6a, 0xb8, 0x82, 0x72, 0x79,
+        0xcf, 0xff, 0xb9, 0x22, 0x66,
+    ];
+    // rlp([deployer, nonce]) for a nonce below 0x80: 0xd6 0x94 deployer nonce.
+    let created = |nonce: u8| -> [u8; 20] {
+        let h = keccak(&[&[0xd6, 0x94][..], &deployer, &[nonce]].concat());
+        h[12..].try_into().unwrap()
+    };
+    assert_eq!(address(LOCAL, Contract::Escrow).unwrap(), created(9));
+    let loader = [
+        0x60, 0x2d, 0x3d, 0x81, 0x60, 0x09, 0x3d, 0x39, 0xf3, 0x36, 0x3d, 0x3d, 0x37, 0x3d, 0x3d,
+        0x3d, 0x36, 0x3d, 0x73,
+    ];
+    let tail =
+        [0x5a, 0xf4, 0x3d, 0x82, 0x80, 0x3e, 0x90, 0x3d, 0x91, 0x60, 0x2b, 0x57, 0xfd, 0x5b, 0xf3];
+    let code = [&loader[..], &created(8), &tail].concat();
+    assert_eq!(forwarder_initcode_hash(LOCAL), Some(keccak(&code)));
+    assert_eq!(forwarder_initcode_hash(nonos_nox_config::MAINNET), None, "devnet only");
+}
