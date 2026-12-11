@@ -20,7 +20,7 @@
 //! list are what they would be without them.
 
 use super::fixture::family;
-use crate::foreign::seal::kind::{ALL, LOCAL, PUBLISHER};
+use crate::foreign::seal::kind::{ALL, DRIVE, LOCAL, PUBLISHER};
 use crate::foreign::seal::query::holds;
 use crate::foreign::seal::table::LIVE;
 
@@ -66,7 +66,7 @@ fn the_kinds_leave_the_record_as_it_was() {
 
 #[test]
 fn every_kind_is_one_bit_and_all_is_their_union() {
-    assert_eq!(LOCAL & PUBLISHER, 0);
-    assert_eq!(ALL, LOCAL | PUBLISHER);
-    assert!(LOCAL.is_power_of_two() && PUBLISHER.is_power_of_two());
+    assert_eq!((LOCAL & PUBLISHER, LOCAL & DRIVE, PUBLISHER & DRIVE), (0, 0, 0));
+    assert_eq!(ALL, LOCAL | PUBLISHER | DRIVE);
+    assert!([LOCAL, PUBLISHER, DRIVE].iter().all(|k| k.is_power_of_two()));
 }
