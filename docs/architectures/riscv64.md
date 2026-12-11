@@ -49,7 +49,7 @@ record, log
 - The VM layer runs on Sv48 tables with the direct map at `DIRECTMAP_BASE`, a page-descriptor backend, and the root and TLB facades. The paging manager adopts the boot root as `read_root` gives it, never decoded as an entry, whose address riscv64 keeps at bit 10 (`src/memory/paging/manager/core/init.rs`; `riscv_kernel_proofs`, `the_vm_layer_adopts_the_boot_root_undecoded`).
 
 The shared code riscv64 needed has a riscv64 branch:
-- the saved kernel of the scheduler `Context`, which holds s0 to s11, ra and sp (`src/arch/riscv64/context/kernel.rs`);
+- the saved kernel `Context` of the scheduler, which holds s0 to s11, ra and sp (`src/arch/riscv64/context/kernel.rs`);
 - MMIO ordering as RISC-V FENCEs over device input and output and memory reads and writes (`src/arch/riscv64/mmio_order/`, selected in `src/arch/common/mmio_order.rs`);
 
 ## What exists
@@ -58,31 +58,31 @@ The shared code riscv64 needed has a riscv64 branch:
 
 | Module | Size | What it holds |
 |---|---|---|
-| `abi` (`src/arch/riscv64/mod.rs:20`) | 10 files, 295 lines | the `Riscv64` implementation of `ArchOps` |
-| `asm` (`src/arch/riscv64/mod.rs:21`) | 12 files, 508 lines | `start.S`, the trap entry with its register save and restore, user entry and resume, FP save and restore, secondary hart start |
-| `boot` (`src/arch/riscv64/mod.rs:22`) | 27 files, 1048 lines | entry, the device tree adapter, the hart id, `BootInfo`, `init`, secondary harts, stacks |
-| `context` (`src/arch/riscv64/mod.rs:24`) | 15 files, 695 lines | first entry to user mode, saving and resuming user frames, the switch, the scheduler saved kernel `Context` |
-| `cpu` (`src/arch/riscv64/mod.rs:25`) | 22 files, 874 lines | CSR access, extension and capability queries, fences, hart and vendor ids, interrupt masking |
-| `fpu` (`src/arch/riscv64/mod.rs:26`) | 10 files, 355 lines | lazy floating point state per task |
-| `interrupts` (`src/arch/riscv64/mod.rs:27`) | 18 files, 696 lines | trap causes, the trap frame, handlers, the `stvec` install |
-| `mmu` (`src/arch/riscv64/mod.rs:28`) | 20 files, 1128 lines | Sv39 and Sv48 tables, `satp`, page attributes, TLB fences |
-| `plic` (`src/arch/riscv64/mod.rs:29`) | 18 files, 687 lines | the PLIC: claim, complete, priorities, per-hart contexts, interrupt handlers including ones bound for capsules |
-| `sbi` (`src/arch/riscv64/mod.rs:30`) | 29 files, 1025 lines | SBI calls: base, hart start, stop and suspend, IPIs, remote fences, the timer, the console, reset |
-| `security` (`src/arch/riscv64/mod.rs:31`) | 7 files, 246 lines | control-flow integrity; PMP is the M-mode firmware |
-| `timer` (`src/arch/riscv64/mod.rs:32`) | 13 files, 445 lines | the CLINT, tick conversion, deadlines, delays |
-| `uart` (`src/arch/riscv64/mod.rs:33`) | 10 files, 361 lines | the NS16550 console |
+| `abi` ([`src/arch/riscv64/mod.rs:20`](../../src/arch/riscv64/mod.rs#L20 "abi")) | 10 files, 295 lines | the `Riscv64` implementation of `ArchOps` |
+| `asm` ([`src/arch/riscv64/mod.rs:21`](../../src/arch/riscv64/mod.rs#L21 "asm")) | 12 files, 508 lines | `start.S`, the trap entry with its register save and restore, user entry and resume, FP save and restore, secondary hart start |
+| `boot` ([`src/arch/riscv64/mod.rs:22`](../../src/arch/riscv64/mod.rs#L22 "boot")) | 27 files, 1048 lines | entry, the device tree adapter, the hart id, `BootInfo`, `init`, secondary harts, stacks |
+| `context` ([`src/arch/riscv64/mod.rs:24`](../../src/arch/riscv64/mod.rs#L24 "context")) | 15 files, 695 lines | first entry to user mode, saving and resuming user frames, the switch, the saved kernel `Context` of the scheduler |
+| `cpu` ([`src/arch/riscv64/mod.rs:25`](../../src/arch/riscv64/mod.rs#L25 "cpu")) | 22 files, 874 lines | CSR access, extension and capability queries, fences, hart and vendor ids, interrupt masking |
+| `fpu` ([`src/arch/riscv64/mod.rs:26`](../../src/arch/riscv64/mod.rs#L26 "cpu_random")) | 10 files, 355 lines | lazy floating point state per task |
+| `interrupts` ([`src/arch/riscv64/mod.rs:27`](../../src/arch/riscv64/mod.rs#L27 "fpu")) | 18 files, 696 lines | trap causes, the trap frame, handlers, the `stvec` install |
+| `mmu` ([`src/arch/riscv64/mod.rs:28`](../../src/arch/riscv64/mod.rs#L28 "interrupts")) | 20 files, 1128 lines | Sv39 and Sv48 tables, `satp`, page attributes, TLB fences |
+| `plic` ([`src/arch/riscv64/mod.rs:29`](../../src/arch/riscv64/mod.rs#L29 "mmu")) | 18 files, 687 lines | the PLIC: claim, complete, priorities, per-hart contexts, interrupt handlers including ones bound for capsules |
+| `sbi` ([`src/arch/riscv64/mod.rs:30`](../../src/arch/riscv64/mod.rs#L30 "plic")) | 29 files, 1025 lines | SBI calls: base, hart start, stop and suspend, IPIs, remote fences, the timer, the console, reset |
+| `security` ([`src/arch/riscv64/mod.rs:31`](../../src/arch/riscv64/mod.rs#L31 "sbi")) | 7 files, 246 lines | control-flow integrity; PMP belongs to the M-mode firmware |
+| `timer` ([`src/arch/riscv64/mod.rs:32`](../../src/arch/riscv64/mod.rs#L32 "security")) | 13 files, 445 lines | the CLINT, tick conversion, deadlines, delays |
+| `uart` ([`src/arch/riscv64/mod.rs:33`](../../src/arch/riscv64/mod.rs#L33 "timer")) | 10 files, 361 lines | the NS16550 console |
 
 As written, the boot would go like this:
 
-- `_start` takes the hart id in a0 and the device tree in a1 from SBI firmware, and `_riscv64_secondary_start` is the address handed to SBI to start the other harts (`src/arch/riscv64/asm/start.S:1-9`).
+- `_start` takes the hart id in a0 and the device tree in a1 from SBI firmware, and `_riscv64_secondary_start` is the address handed to SBI to start the other harts ([`src/arch/riscv64/asm/start.S:55-63`](../../src/arch/riscv64/asm/start.S#L55-L63 "_riscv64_secondary_start")).
 - `init` installs `stvec`, runs the security setup, `init_mmu`, the PLIC when the device tree names one, and the timer, then starts the other harts. A PLIC or timer that does not start stops the boot with a line that names it (`src/arch/riscv64/boot/init.rs`).
-- Secondary harts start through SBI `hart_start` (`src/arch/riscv64/boot/multicore/start_harts.rs:41`).
+- Secondary harts start through SBI `hart_start` ([`src/arch/riscv64/sbi/hart/control.rs:38`](../../src/arch/riscv64/sbi/hart/control.rs#L38 "hart_start")).
 - The kernel builds every page table for Sv48, `KERNEL_MMU_MODE`, so the direct map at `DIRECTMAP_BASE`, which Sv39 cannot address, is in reach (`src/arch/riscv64/mmu/mode.rs`).
 - `BootInfo` starts from QEMU `virt` layout: 4 GB of RAM at `0x8000_0000`, the kernel at `0x8020_0000`, the UART at `0x1000_0000`, the CLINT at `0x0200_0000`, no PLIC and one hart (`src/arch/riscv64/boot/info/types.rs`). Those values only open the console: without a device tree the boot stops (`src/arch/riscv64/boot/entry.rs`).
 
-`linker_riscv64.ld` places the image at `0x80200000`, above the 2 MB its comment leaves to the SBI firmware, in three `PT_LOAD` segments, and sets the global pointer for gp-relative addressing (`PHDRS`, `linker_riscv64.ld:9-36`). It defines the `__kernel_text_start` to `__kernel_bss_end` pairs the other two scripts define, which the boot tables and the kernel W^X check read. `userland/riscv64-nonos-user.json` builds capsules for `generic-rv64` with the M, A, F, D and C extensions in its `features` and the `lp64d` ABI (`userland/riscv64-nonos-user.json:19-21`).
+`linker_riscv64.ld` places the image at `0x80200000`, above the 2 MB its comment leaves to the SBI firmware, in three `PT_LOAD` segments, and sets the global pointer for gp-relative addressing (`PHDRS`, `linker_riscv64.ld:9-36`). It defines the `__kernel_text_start` to `__kernel_bss_end` pairs the other two scripts define, which the boot tables and the kernel W^X check read. `userland/riscv64-nonos-user.json` builds capsules for `generic-rv64` with the M, A, F, D and C extensions in its `features` and the `lp64d` ABI ([`userland/riscv64-nonos-user.json:21-23`](../../userland/riscv64-nonos-user.json#L21-L23 "lp64d")).
 
-Seven extraction crates lower small riscv64 functions to Lean, among them `riscv64_boot_hart_id_store`, `riscv64_cpu_caps_query`, `riscv64_cpu_extensions_query` and `riscv64_sbi_extensions_extension` (`verification/extraction/crates.json:3460-3515`), each with a refinement module in `verification/extraction/lean/NonosExtraction/`. They reason about those functions in Lean; they do not make the port build.
+Seven extraction crates lower small riscv64 functions to Lean, among them `riscv64_boot_hart_id_store`, `riscv64_cpu_caps_query`, `riscv64_cpu_extensions_query` and `riscv64_sbi_extensions_extension` ([`verification/extraction/crates.json:3049-3104`](../../verification/extraction/crates.json#L3049-L3104 "riscv64_sbi_extensions_extension")), each with a refinement module in `verification/extraction/lean/NonosExtraction/`. They reason about those functions in Lean; they do not make the port build.
 
 ## What the shared code answers on riscv64
 
