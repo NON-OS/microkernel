@@ -8615,11 +8615,9 @@
   ],
   "include": [
    ".cargo",
-   "userland/capsule_lab_probe/src/scan",
-   "userland/capsule_net_raw/src/clients",
-   "userland/capsule_net_raw/src/lab",
-   "userland/capsule_net_raw/src/neigh",
-   "userland/capsule_net_raw/src/ring.rs",
+   "userland/capsule_driver_uvc/src/indicator.rs",
+   "userland/capsule_lab_probe",
+   "userland/capsule_net_raw",
    "userland/net_raw_proofs",
    "userland/nonos_raw_packet",
    "userland/nonos_raw_wire"

@@ -24,7 +24,7 @@
 mod checks;
 mod scan;
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 const CORE_EXEC: u64 = 1 << 0;
 const IPC: u64 = 1 << 3;
@@ -45,18 +45,19 @@ const GATES: &[(&str, u64)] = &[
     ("mk_cap_check", 0),
 ];
 
-/// The raw capsules, by directory under userland/.
-const CAPSULES: &[&str] = &["capsule_net_raw", "capsule_lab_probe"];
+/// The raw capsules, by directory beside this crate. Named as paths, so the
+/// flake builds this crate with each capsule whole (tools/nix/inputs.py): a
+/// part of its source would hide the calls the rest makes.
+const CAPSULES: &[&str] = &["../capsule_net_raw", "../capsule_lab_probe"];
 
-fn userland() -> &'static Path {
-    Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("userland/")
+fn capsule_dir(capsule: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join(capsule)
 }
 
 /// The bits the manifest lets the capsule hold: required and optional
 /// (optional: none when the line is absent), the envelope spawn grants within.
 fn granted(capsule: &str) -> u64 {
-    let mk =
-        std::fs::read_to_string(userland().join(capsule).join("Capsule.mk")).expect("Capsule.mk");
+    let mk = std::fs::read_to_string(capsule_dir(capsule).join("Capsule.mk")).expect("Capsule.mk");
     let mask = |key: &str| {
         mk.lines().find(|l| l.starts_with(key)).map_or(0, |line| {
             let hex = line.split_once(":=").expect(":=").1.trim().trim_start_matches("0x");

@@ -18,13 +18,13 @@
 
 use std::path::Path;
 
-use super::userland;
+use super::capsule_dir;
 
 /// Each `mk_name(` the source of the capsule calls, in src/ and every directory
 /// under it, so a module split into its own directory is still read.
 pub(super) fn calls(capsule: &str) -> Vec<String> {
     let mut out = Vec::new();
-    scan(&userland().join(capsule).join("src"), &mut out);
+    scan(&capsule_dir(capsule).join("src"), &mut out);
     out
 }
 
