@@ -228,6 +228,7 @@ dependencies = [
 name = "nonos_app_store"
 version = "0.1.0"
 dependencies = [
+ "blake3",
  "nonos_app_skeleton",
  "nonos_market_proto",
  "nonos_marketplace_abi",

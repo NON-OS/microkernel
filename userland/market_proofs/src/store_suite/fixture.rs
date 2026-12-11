@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Listings and a typed search, as the store's tests build them.
+//! Listings and a typed search, as the tests of the store build them.
 
 use nonos_market_proto::App;
 
@@ -37,6 +37,7 @@ pub fn described(mut l: Listing, description: &[u8]) -> Listing {
     let detail = App {
         name: l.name.clone(),
         publisher: b"p".to_vec(),
+        publisher_key: [0; 32],
         description: description.to_vec(),
         releases: 1,
     };

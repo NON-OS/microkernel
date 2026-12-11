@@ -51,6 +51,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32
     if let Some(d) = &listing.known.detail {
         text::left(fb, left, top, as_str(&d.publisher), r.accent, m.small_px);
         top += drop(PUBLISHER_DROP);
+        top = super::developer_key::paint(fb, listing, &d.publisher_key, (left, room), top);
         /*
          * Which version, before anything else. Where the bytes come from is
          * provenance the install checks, not a label.

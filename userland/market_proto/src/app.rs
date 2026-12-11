@@ -15,16 +15,19 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One listing in full, as `OP_GET_APP` returns it: its id, the capsule
-//! measurement, the name, the publisher, the publisher's 32-byte key, the
+//! measurement, the name, the publisher, the publisher 32-byte key, the
 //! description, and how many releases it has.
 
 use alloc::vec::Vec;
 
+use super::bytes::fixed;
 use super::lp::{lp, skip, u32_at};
 
 pub struct App {
     pub name: Vec<u8>,
     pub publisher: Vec<u8>,
+    /// The Ed25519 key the publisher signs with.
+    pub publisher_key: [u8; 32],
     pub description: Vec<u8>,
     pub releases: u32,
 }
@@ -34,6 +37,7 @@ pub fn parse_app(body: &[u8]) -> Option<App> {
     let at = skip(body, at, 32)?;
     let (name, at) = lp(body, at)?;
     let (publisher, at) = lp(body, at)?;
+    let publisher_key = fixed(body, at)?;
     let at = skip(body, at, 32)?;
     let (description, at) = lp(body, at)?;
     // The release count closes the message.
@@ -41,6 +45,7 @@ pub fn parse_app(body: &[u8]) -> Option<App> {
     Some(App {
         name: name.to_vec(),
         publisher: publisher.to_vec(),
+        publisher_key,
         description: description.to_vec(),
         releases,
     })

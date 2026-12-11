@@ -29,6 +29,10 @@ pub mod search;
 pub mod listing;
 #[path = "../../../capsule_app_store/src/store/source.rs"]
 pub mod source;
+/* The developer key id the card of an app built here shows. */
+#[cfg(test)]
+#[path = "../../../capsule_app_store/src/store/developer_key.rs"]
+pub mod developer_key;
 
 #[path = "../../../capsule_app_store/src/store/price.rs"]
 pub mod price;
