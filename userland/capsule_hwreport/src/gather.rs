@@ -68,7 +68,8 @@ pub fn report(bench_buf: &mut [u8]) -> Result<Vec<u8>, Failed> {
     for b in bench::memory(bench_buf).into_iter().flatten() {
         r.bench(&b);
     }
-    if let Some(line) = smbios::line(&log) {
+    let mut firmware = [0u8; 1024];
+    if let Some(line) = smbios::line(&log).and_then(|l| smbios::year_only(l, &mut firmware)) {
         r.log(line);
     }
     let (len, _cut) = r.finish();

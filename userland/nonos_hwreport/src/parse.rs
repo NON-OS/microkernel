@@ -45,6 +45,8 @@ pub struct Summary {
     pub bench: u32,
     pub tpm: u32,
     pub driver: u32,
+    /// At most one: a report is of one booted image.
+    pub image: u32,
     pub dropped: u32,
     pub unconfined: bool,
     pub cut: bool,

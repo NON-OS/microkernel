@@ -21,6 +21,8 @@ mod acpi_tests;
 #[cfg(test)]
 mod bench_precision_tests;
 #[cfg(test)]
+mod bios_year_tests;
+#[cfg(test)]
 mod capsule_tests;
 #[cfg(test)]
 mod capsule_text_tests;
@@ -34,6 +36,8 @@ mod digest_tests;
 mod driver_log_tests;
 #[cfg(test)]
 mod driver_tests;
+#[cfg(test)]
+mod image_tests;
 #[cfg(test)]
 mod parse_sweep_tests;
 #[cfg(test)]
