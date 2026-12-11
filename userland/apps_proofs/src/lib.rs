@@ -377,6 +377,8 @@ pub mod resample;
 
 #[path = "."]
 pub mod transport {
+    #[path = "../../capsule_audio_player/src/transport/controls.rs"]
+    mod controls;
     #[path = "../../capsule_audio_player/src/transport/defs.rs"]
     pub mod defs;
     #[path = "../../capsule_audio_player/src/transport/machine.rs"]

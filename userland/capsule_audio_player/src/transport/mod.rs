@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod client_sink;
+mod controls;
 mod defs;
 mod late_sink;
 mod machine;
