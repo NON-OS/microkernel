@@ -50,5 +50,6 @@ pub fn contract_name(c: Contract) -> &'static str {
         Contract::ProofAnchor => "NONOS Proof anchor",
         Contract::ShieldPool => "the Shield pool",
         Contract::AmountPolicy => "the Shield pool's amount policy",
+        Contract::Jury => "NONOS Jury",
     }
 }

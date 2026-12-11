@@ -28,17 +28,18 @@ receipt settlement.
     fee exempt, a blacklist, EIP-2612 permit under domain "NONOS" (no op-30
     entry uses it), and a revert on any zero-amount transfer between two
     non-exempt addresses. Sepolia uses the test of the wallet token.
-  - Settlement, Escrow, PublisherBond, ListingRegistry, ProofAnchor. The
-    PublisherBond label names the new NoxListingBond, not the
-    the NoxPublisherBond of retired suite.
+  - Settlement, Escrow, PublisherBond, ListingRegistry, ProofAnchor, and
+    the work contracts' Jury, which holds no funds. The PublisherBond
+    label names the bond the OS signs under, NoxMachineBond
+    (`abi/NOX_WORK_V1.md`), not the NoxPublisherBond of the retired suite.
   - ShieldPool: the ACTIVE pool names of the Sepolia pool shield_core; `None` on
     mainnet until Shield L1 deploys there (O3).
 - Devnet (31337, a `devnet` build only): the local anvil fork that
   `contracts/nox-work/tools/devnet.sh` brings up. It carries the forked
   mainnet NOX and the work contracts at the addresses that script always
-  deploys to: NoxMachineBond in the PublisherBond slot, and
-  NoxWorkSettlement in the Settlement and ListingRegistry slots. Escrow,
-  ProofAnchor and Shield are not in version 1 there.
+  deploys to: NoxMachineBond in the PublisherBond slot, NoxWorkSettlement
+  in the Settlement slot and NoxJury in the Jury slot. Version 1 keeps
+  listings in the settlement and serves none of the calls of the ListingRegistry, so that slot, with Escrow, ProofAnchor and Shield, stays empty.
 - Each contract is `Deployed { address, block }`: `block` is where a log read
   starts. Mainnet NOX is the block of V3_1. Sepolia NOX is not
   recorded, so it is 0: unknown, and settle refuses log reads of it.

@@ -32,4 +32,5 @@ pub const MAINNET: Deployment = Deployment {
     proof_anchor: None,
     shield_pool: None,
     amount_policy: None,
+    jury: None,
 };

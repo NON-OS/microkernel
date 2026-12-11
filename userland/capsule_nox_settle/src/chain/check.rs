@@ -48,7 +48,7 @@ fn no_on_revert(r: Result<bool, i32>) -> Result<bool, i32> {
 }
 
 pub fn check(rpc: &mut Rpc, chain_id: u64, c: Contract, at: &[u8; 20]) -> Result<bool, i32> {
-    if matches!(c, Contract::NoxToken | Contract::AmountPolicy) {
+    if matches!(c, Contract::NoxToken | Contract::AmountPolicy | Contract::Jury) {
         return Ok(true);
     }
     if !flags(rpc, chain_id, at)? {

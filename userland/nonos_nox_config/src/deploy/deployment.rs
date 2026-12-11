@@ -41,6 +41,7 @@ pub struct Deployment {
     pub proof_anchor: Option<Deployed>,
     pub shield_pool: Option<Deployed>,
     pub amount_policy: Option<Deployed>,
+    pub jury: Option<Deployed>,
 }
 
 impl Deployment {
@@ -54,6 +55,7 @@ impl Deployment {
             Contract::ProofAnchor => self.proof_anchor,
             Contract::ShieldPool => self.shield_pool,
             Contract::AmountPolicy => self.amount_policy,
+            Contract::Jury => self.jury,
         }
     }
 
