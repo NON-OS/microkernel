@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use crate::sent::flow::By;
 
@@ -43,7 +43,7 @@ pub fn send_frame(nic_port: u32, by: By, frame: &[u8]) -> Result<(), TxError> {
     }
     req[NIC_HDR_LEN..total].copy_from_slice(frame);
     let mut resp = [0u8; NIC_HDR_LEN + 4];
-    let n = mk_ipc_call(nic_port as u64, req.as_ptr(), total, resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(nic_port as u64, &req[..total], &mut resp[..], 0);
     if n < 0 {
         return Err(TxError::SendFailed);
     }

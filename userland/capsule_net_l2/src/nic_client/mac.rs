@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};
 use super::seq;
@@ -34,7 +34,7 @@ pub fn read_mac(nic_port: u32) -> Result<[u8; 6], MacError> {
         return Err(MacError::BadResponse);
     }
     let mut resp = [0u8; NIC_HDR_LEN + 4 + 6];
-    let n = mk_ipc_call(nic_port as u64, req.as_ptr(), NIC_HDR_LEN, resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(nic_port as u64, &req[..NIC_HDR_LEN], &mut resp[..], 0);
     if n < 0 {
         return Err(MacError::SendFailed);
     }
