@@ -44,7 +44,7 @@ pub fn read_terms_with(
     let (mut calls, mut at) = (Vec::new(), Reading::Commerce);
     let ops = [OP_GET_COMMERCE, OP_GET_RELEASE, OP_INSTALL_READY, OP_GET_APP];
     loop {
-        let next = call(names, &at).and_then(|(op, body)| {
+        let next = call(names, &at, names.chain_id).and_then(|(op, body)| {
             calls.push((op, body));
             let answer = &m[ops.iter().position(|o| *o == op).expect("a market op")];
             answered(k, names, at, answer)

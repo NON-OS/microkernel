@@ -37,6 +37,9 @@ pub struct Price {
     pub payee: [u8; 20],
     /// Commerce matches and the payee binding is valid.
     pub trusted: bool,
+    /// The chain the market sells the release on: where it is bought and
+    /// where its bond is read.
+    pub chain_id: u64,
 }
 
 pub fn price_line(p: &Price) -> Vec<u8> {

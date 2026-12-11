@@ -29,6 +29,8 @@ pub mod deposit_check;
 pub mod fresh_reply;
 #[path = "../../../../capsule_wallet_nonos/src/wallet/order/fund_ask.rs"]
 pub mod fund_ask;
+#[path = "../../../../capsule_wallet_nonos/src/wallet/order/network_said.rs"]
+pub mod network_said;
 #[path = "../../../../capsule_wallet_nonos/src/wallet/order/open_gate.rs"]
 pub mod open_gate;
 #[path = "../../../../capsule_wallet_nonos/src/wallet/order/pending_step.rs"]

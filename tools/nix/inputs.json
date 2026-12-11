@@ -9176,6 +9176,7 @@
    "userland/capsule_app_store/src/store/proof_seq.rs",
    "userland/capsule_app_store/src/store/proof_step.rs",
    "userland/capsule_app_store/src/store/proof_words.rs",
+   "userland/capsule_app_store/src/store/purchase_names.rs",
    "userland/capsule_app_store/src/store/purchase_said.rs",
    "userland/capsule_app_store/src/store/reasons.rs",
    "userland/capsule_app_store/src/store/refused.rs",

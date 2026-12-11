@@ -33,6 +33,7 @@ mod payee;
 mod payee_never;
 mod price;
 mod purchase;
+mod purchase_chain;
 mod ready;
 mod reasons;
 mod recheck;

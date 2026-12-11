@@ -47,6 +47,10 @@ pub fn switch_to(state: &mut State, at: u8) -> Result<bool, &'static str> {
     if sending || state.shield_ui.waiting.is_some() {
         return Err(SWITCH_BUSY);
     }
+    let waiting = state.meter.purchase.as_deref().map(|p| (p.reading.is_some(), p.read.is_ok()));
+    if crate::wallet::order::network_said::on_switch(waiting)? {
+        state.meter.purchase = None;
+    }
     crate::wallet::chain::pick_at(at);
     /* Kept, so the next boot opens on this network, on a boot that keeps
      * anything. Only mainnet (0) or Sepolia (1) is kept: Local dev chain

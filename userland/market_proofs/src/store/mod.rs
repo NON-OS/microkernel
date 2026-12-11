@@ -74,6 +74,8 @@ pub mod asked_label;
 pub mod channel_held;
 #[path = "../../../capsule_app_store/src/store/order_line.rs"]
 pub mod order_line;
+#[path = "../../../capsule_app_store/src/store/purchase_names.rs"]
+pub mod purchase_names;
 #[path = "../../../capsule_app_store/src/store/purchase_said.rs"]
 pub mod purchase_said;
 

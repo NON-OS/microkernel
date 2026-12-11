@@ -30,7 +30,14 @@ pub const KEY: [u8; 32] = [7; 32];
 pub fn sold(mode: u8) -> Listing {
     let mut l = listing(b"linux.qwen-small", b"Qwen");
     let (unit, payee, trusted) = (&b"install"[..], [0; 20], true);
-    l.known.price = Some(Price { mode, unit, unit_price: 3, payee, trusted });
+    l.known.price = Some(Price {
+        mode,
+        unit,
+        unit_price: 3,
+        payee,
+        trusted,
+        chain_id: nonos_nox_config::SEPOLIA,
+    });
     l
 }
 

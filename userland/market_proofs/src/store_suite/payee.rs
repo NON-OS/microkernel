@@ -57,7 +57,14 @@ pub fn served(payee: [u8; 20], settle_mode: SettleMode) -> Price {
     };
     let c = commerce_from_bytes(&commerce_bytes(&c)).expect("the block reads");
     let (mode, unit_price, payee) = (c.settle_mode as u8, c.unit_price, c.payee);
-    Price { mode, unit: b"install", unit_price, payee, trusted: true }
+    Price {
+        mode,
+        unit: b"install",
+        unit_price,
+        payee,
+        trusted: true,
+        chain_id: nonos_nox_config::SEPOLIA,
+    }
 }
 
 #[test]

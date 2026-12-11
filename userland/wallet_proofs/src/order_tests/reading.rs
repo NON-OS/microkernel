@@ -60,16 +60,16 @@ fn an_answer_that_does_not_read_ends_the_reading_at_its_call() {
 #[test]
 fn each_answer_in_hand_names_the_next_call() {
     let (n, m) = (names(), market());
-    assert_eq!(call(&n, &Reading::Commerce).unwrap().0, OP_GET_COMMERCE);
+    assert_eq!(call(&n, &Reading::Commerce, n.chain_id).unwrap().0, OP_GET_COMMERCE);
     let Ok(Read::More(at)) = answered(&K, &n, Reading::Commerce, &m[0]) else { panic!() };
     assert!(matches!(&at, Reading::Release(c) if c.block == commerce(SettleMode::Escrow).block));
-    assert_eq!(call(&n, &at).unwrap().0, OP_GET_RELEASE);
+    assert_eq!(call(&n, &at, n.chain_id).unwrap().0, OP_GET_RELEASE);
     let Ok(Read::More(at)) = answered(&K, &n, at, &m[1]) else { panic!() };
     assert!(matches!(&at, Reading::Ready(_, e, v) if **e == escrow() && *v == version(&n)));
-    assert_eq!(call(&n, &at).unwrap().0, OP_INSTALL_READY);
+    assert_eq!(call(&n, &at, n.chain_id).unwrap().0, OP_INSTALL_READY);
     let Ok(Read::More(at)) = answered(&K, &n, at, &m[2]) else { panic!() };
     assert!(matches!(&at, Reading::App(_, b, _) if **b == Named::Escrow(bought())));
-    assert_eq!(call(&n, &at).unwrap().0, OP_GET_APP);
+    assert_eq!(call(&n, &at, n.chain_id).unwrap().0, OP_GET_APP);
     let Ok(Read::Done(read)) = answered(&K, &n, at, &m[3]) else { panic!() };
     assert_eq!(read.map(|t| t.named), Ok(Named::Escrow(bought())));
 }

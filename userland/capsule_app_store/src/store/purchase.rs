@@ -17,21 +17,13 @@
 //! 19/0 POST: the selected listing's names, and only its
 //! names, into the meter's mailbox for the wallet to take.
 
-use alloc::vec::Vec;
-
-use nonos_nox_config::SEPOLIA;
-use nonos_payment_proto::{Names, EINVAL, OP_PURCHASE};
+use nonos_payment_proto::{EINVAL, OP_PURCHASE};
 
 use super::asked::Asked;
-use super::listing::Listing;
 use super::meter_call::call;
+use super::purchase_names::names_of;
 use super::purchase_said::handed;
 use super::state::State;
-
-/// The names a listing's purchase goes by: the listing's default release.
-pub fn names_of(l: &Listing) -> Names {
-    Names { chain_id: SEPOLIA, listing: l.id.clone(), release: Vec::new() }
-}
 
 pub fn post(state: &State) -> Asked {
     let Some(l) = state.current() else { return Asked::NotInstallable };

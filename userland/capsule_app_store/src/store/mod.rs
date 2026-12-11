@@ -60,6 +60,7 @@ mod progress;
 mod progress_text;
 mod proof;
 mod purchase;
+mod purchase_names;
 mod purchase_said;
 mod reasons;
 mod refused;

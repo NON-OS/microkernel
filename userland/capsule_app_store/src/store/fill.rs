@@ -26,6 +26,7 @@
 use super::fill_order::{next, recheck};
 use super::fill_step::{kept, now_ms, Step};
 use super::market;
+use super::purchase_names::chain_of;
 use super::state::State;
 
 impl State {
@@ -47,14 +48,16 @@ impl State {
             l.known.logo = kept(market::get_logo(port, l.source, &l.id), &mut silent).flatten();
             l.known.described = true;
         }
-        if selected && (!l.known.judged || l.known.trusting) {
+        // The price names the chain the gates are read on: asked until it reads.
+        if selected && (!l.known.judged || l.known.trusting || l.known.price.is_none()) {
             let release = market::get_release(port, market::next_id(), &l.id);
             l.known.vouched = matches!(release, Ok((_, true)));
             l.known.release = kept(release.map(|(r, _)| r), &mut silent);
             l.known.price = kept(market::get_price(port, market::next_id(), &l.id), &mut silent);
         }
         if selected {
-            let readiness = market::install_ready(port, market::next_id(), &l.id);
+            let chain = chain_of(l);
+            let readiness = market::install_ready(port, market::next_id(), &l.id, chain);
             l.known.readiness = kept(readiness, &mut silent);
             l.known.judged = true;
             recheck(&mut l.known, now);
