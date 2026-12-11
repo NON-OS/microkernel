@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The ramfs handle table: one caller holds at most half of it, and the
-//! handles of a caller that ended are closed while a living caller's and the
-//! kernel's own stay open.
+//! handles of a caller that ended are closed while a living caller and the
+//! the stay open of kernel.
 
 use ramfs_host::handles::{HandleTable, MAX_HANDLES, PER_OWNER};
 
@@ -29,11 +29,8 @@ fn fill(t: &mut HandleTable, owner: u32) -> Vec<u64> {
     (0..PER_OWNER).map(|_| t.insert("/ram/f".into(), owner).expect("within the share")).collect()
 }
 
-#[test]
-#[allow(clippy::assertions_on_constants)] // the relation is the point
-fn one_caller_never_holds_every_handle() {
-    assert!(PER_OWNER < MAX_HANDLES);
-}
+// One caller never holds every handle, checked when the tests build.
+const _: () = assert!(PER_OWNER < MAX_HANDLES);
 
 #[test]
 fn a_caller_stops_at_its_share_and_the_kernel_still_opens() {
@@ -47,7 +44,7 @@ fn a_caller_stops_at_its_share_and_the_kernel_still_opens() {
 /*
  * Only the project or the kernel closes a handle, so a caller that ended
  * without closing kept its handles for good, and two such callers left the
- * kernel unable to open any process's /ram file.
+ * kernel unable to open the /ram file of any process.
  */
 #[test]
 fn the_handles_of_an_ended_caller_are_closed_and_its_places_reused() {
@@ -66,7 +63,7 @@ fn the_handles_of_an_ended_caller_are_closed_and_its_places_reused() {
 
 /*
  * mk_pid_alive never names pid 0 as alive, and 0 is the kernel, which opens
- * every process's /ram file: taking its handles would close them all.
+ * the /ram file of every process: taking its handles would close them all.
  */
 #[test]
 fn the_kernel_s_own_handles_are_never_closed() {
