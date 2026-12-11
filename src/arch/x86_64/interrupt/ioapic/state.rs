@@ -19,4 +19,4 @@
 
 pub(crate) use super::state_alloc::VEC_ALLOC;
 pub use super::state_chip::{count, is_initialized};
-pub(crate) use super::state_chip::{IoApicChip, COUNT, INITIALIZED, IOAPICS, ISO, MSI_CLAIMED};
+pub(crate) use super::state_chip::{IoApicChip, COUNT, INITIALIZED, IOAPICS, ISO};

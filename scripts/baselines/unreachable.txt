@@ -40,8 +40,6 @@ src/arch/x86_64/idt/ops/pic.rs:63 set_pic_masks
 src/arch/x86_64/idt/ops/pic.rs:72 get_pic_masks
 src/arch/x86_64/interrupt/apic/timer_ops.rs:27 timer_enable
 src/arch/x86_64/interrupt/apic/timer_ops.rs:52 timer_oneshot
-src/arch/x86_64/interrupt/ioapic/ops_msi.rs:23 claim_gsi_for_msi
-src/arch/x86_64/interrupt/ioapic/ops_msi.rs:30 release_gsi_from_msi
 src/arch/x86_64/iommu/unit/invalidate/every.rs:39 invalidate_iotlb_all_units
 src/arch/x86_64/multiboot/info.rs:67 has_acpi
 src/arch/x86_64/multiboot/memory_map.rs:49 type_name
