@@ -21,8 +21,8 @@ use crate::linux::guest::Guest;
 
 use super::super::super::walk::Step;
 use super::super::super::{mounts, walk};
-use super::rules::{BENEATH, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV};
 use super::rooted::magic;
+use super::rules::{BENEATH, NO_MAGICLINKS, NO_SYMLINKS, NO_XDEV};
 
 /*
  * Walk the name as open will, and refuse the first step `rules` forbid:
