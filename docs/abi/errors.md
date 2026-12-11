@@ -8,7 +8,7 @@ A call returns a signed 64-bit value in the return register. Zero or more is suc
 
 Two refusals come before any handler, and a third before most:
 
-- An unknown number is `ENOSYS`, -38 (`src/arch/x86_64/syscall/manager/entry.rs:38-53`). On x86_64 a [foreign process](../overview/glossary-dma-pool.md#foreign-process) is the exception: its unknown number goes to its supervisor, which chooses the answer.
+- An unknown number is `ENOSYS`, -38 (`src/arch/x86_64/syscall/manager/entry.rs:47-61`). On x86_64 a [foreign process](../overview/glossary-dma-pool.md#foreign-process) is the exception: its unknown number goes to its supervisor, which chooses the answer.
 - A call the caller [capabilities](../overview/glossary-boot-root-record.md#capability) do not admit is `EPERM`, -1, from the contract `dispatch` (`src/syscall/contract/dispatch.rs:35-41`).
 - A register too wide for the field it carries is `EINVAL`, -22, where the dispatch reads it with `u32_arg` or one of its siblings and refuses rather than truncates (`src/syscall/microkernel/narrow.rs:17-35`). The IPC calls are the exception: there `resolve_for_recv` and the send path treat an endpoint number too wide for a port as one that names no endpoint, and the call fails as for any unknown endpoint (`src/syscall/microkernel/ipc/inbox_name.rs:32-44`).
 

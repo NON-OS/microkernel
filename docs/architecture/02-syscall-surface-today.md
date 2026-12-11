@@ -46,8 +46,8 @@ flowchart LR
   A --> H["handler"]
 ```
 
-1. `SyscallNumber::from_u64` decodes the tag (`src/arch/x86_64/syscall/manager/entry.rs:38`). An unknown number from a supervised guest is parked for its supervisor (`src/arch/x86_64/syscall/manager/entry.rs:49`); otherwise it is `ENOSYS`.
-2. A guest naming a native number is refused (`src/arch/x86_64/syscall/manager/entry.rs:60`).
+1. `SyscallNumber::from_u64` decodes the tag (`src/arch/x86_64/syscall/manager/entry.rs:47`). An unknown number from a supervised guest is parked for its supervisor (`src/arch/x86_64/syscall/manager/entry.rs:57`); otherwise it is `ENOSYS`.
+2. A guest naming a native number is refused (`src/arch/x86_64/syscall/manager/entry.rs:68`).
 3. `Capability::resolve` runs the resolver (`src/syscall/contract/dispatch.rs:36`). The resolver checks the caller token: its MAC only under the feature `nonos-syscall-token-mac-every-call` (`src/syscall/contract/resolver/check_token.rs:30`; by default the MAC is checked once, when the token is installed), its expiry (`src/syscall/contract/resolver/check_token.rs:33`), its revocation (`src/syscall/contract/resolver/check_token.rs:36`), the boot-session nonce, the ASID binding and the revocation epoch, and finally one bit in a per-token allowlist (`src/syscall/contract/resolver/check_syscall.rs:31`).
 4. The allowlist is not the capability word. When a token is published, `derive` evaluates the capability table once for every registry slot (`src/syscall/contract/allowlist/derive.rs:35`, `src/syscall/contract/cap_table/mod.rs:38`) and stores the answers as two bitmaps, one for ordinary callers and one for launchers. At call time only the bit is read.
 5. On refusal the call returns `EPERM`. A call outside the capsule signed `declared_caps` envelope ends the process with `SIGSYS` (`src/syscall/contract/dispatch.rs:65`).

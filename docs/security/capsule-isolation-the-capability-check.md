@@ -30,7 +30,7 @@ cryptography](randomness-and-cryptography.md#when-a-source-is-missing) explains.
 
 Every system call enters through one function. On x86_64, `syscall_handler`
 turns a known number into a `SyscallNumber` and calls `dispatch`
-(`src/arch/x86_64/syscall/manager/entry.rs:38-60`). The aarch64 and riscv64
+(`src/arch/x86_64/syscall/manager/entry.rs:47-68`). The aarch64 and riscv64
 entries call the same `dispatch` (`src/syscall/contract/mod.rs:17-24`).
 
 ```mermaid

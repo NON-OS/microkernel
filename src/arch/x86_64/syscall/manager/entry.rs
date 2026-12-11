@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use crate::security::hardening::speculation::kernel_entry;
+use crate::arch::guest::FRAME_WORDS;
+use crate::security::hardening::speculation::{kernel_entry, kernel_exit};
 use crate::syscall::contract::{dispatch as contract_dispatch, SyscallArgs};
 use crate::syscall::numbers::SyscallNumber;
-use crate::arch::guest::FRAME_WORDS;
 use crate::syscall::types::errnos;
 
 #[no_mangle]
@@ -34,10 +34,18 @@ pub(super) extern "C" fn syscall_handler(
     // A capsule reaching this point last controlled the branch predictors and
     // the return stack.
     kernel_entry();
+    let value = handle(number, [arg1, arg2, arg3, arg4, arg5, arg6], frame);
+    // The CPU buffers still hold what this call read for the kernel: cleared
+    // here (VERW, where the CPU reports MD_CLEAR), the last step before the
+    // stub restores the caller registers and leaves by sysret.
+    kernel_exit();
+    value
+}
 
+fn handle(number: u64, args: [u64; 6], frame: *const u64) -> u64 {
+    let [arg1, arg2, arg3, arg4, arg5, arg6] = args;
     let Some(sc) = SyscallNumber::from_u64(number) else {
         // A number this kernel does not know.
-        let args = [arg1, arg2, arg3, arg4, arg5, arg6];
         /*
          * SAFETY: `frame` is the rsp the entry code took after its last save,
          * so it points at FRAME_WORDS eight-byte words it pushed on this kernel

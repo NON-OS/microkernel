@@ -28,7 +28,7 @@ DF and AC on entry (`src/arch/x86_64/syscall/msr.rs:108-111`). `syscall_handler`
 sends a number it does not know to `redirect`, which hands the call of a
 [foreign process](../overview/glossary-dma-pool.md#foreign-process) to its supervisor,
 and answers `ENOSYS` when there is no supervisor
-(`src/arch/x86_64/syscall/manager/entry.rs:38-53`).
+(`src/arch/x86_64/syscall/manager/entry.rs:47-61`).
 
 Vector 0x80 is not a syscall path in 0.9.2, though `abi/wire.toml` names `int80`
 as `gateway_default` (`abi/wire.toml:13`). The gate for `VECTOR_SYSCALL` leads

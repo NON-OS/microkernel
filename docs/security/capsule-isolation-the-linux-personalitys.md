@@ -19,7 +19,7 @@ With no bits, every NONOS call a guest could make fails the cap table, except
 A NONOS system call number is four ASCII bytes packed by `tag4`
 (`src/syscall/abi/tag.rs:23-25`), so a Linux number never matches one.
 `syscall_handler` finds no `SyscallNumber` for it and passes it to `redirect`
-(`src/arch/x86_64/syscall/manager/entry.rs:38-53`). `redirect` parks the guest
+(`src/arch/x86_64/syscall/manager/entry.rs:47-61`). `redirect` parks the guest
 thread and wakes its supervisor, the capsule that created it, which answers; a
 process with no supervisor gets `ENOSYS` (`src/process/foreign/trap.rs:28-57`).
 

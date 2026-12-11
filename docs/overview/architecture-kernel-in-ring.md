@@ -25,7 +25,7 @@ the caller capability for that call and refuses with EPERM when it does not
 resolve (`src/syscall/contract/dispatch.rs:29-44`). A number it does not know is
 parked for the supervisor of the caller, as for a Linux program, or else answered
 with ENOSYS (`syscall_handler` in
-`src/arch/x86_64/syscall/manager/entry.rs:24-53`). The kernel defines 179
+`src/arch/x86_64/syscall/manager/entry.rs:24-61`). The kernel defines 179
 syscalls, 150 of them published (`SyscallNumber` in
 `src/syscall/numbers/defs.rs:17-197`) and 40
 capability bits (`capability_table` in `src/capabilities/types/defs.rs:19-75`).
