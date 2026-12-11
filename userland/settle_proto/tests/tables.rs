@@ -57,6 +57,7 @@ fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_29() {
             let full = full.replace("(L,", &format!("({LISTING_TUPLE},"));
             let full = full.replace("(G,", &format!("({REGISTRATION_TUPLE},"));
             let full = full.replace("M,", &format!("{STATEMENT_TUPLE},"));
+            let full = full.replace("P,", &format!("{POSTURE_TUPLE},"));
             assert_eq!(*sel, selector(&full), "{sig}");
         }
     }

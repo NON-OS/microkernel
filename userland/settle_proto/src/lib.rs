@@ -62,7 +62,7 @@ pub use header::{parse_header, Header, HDR_LEN, MAGIC, STATUS_LEN, VERSION};
 pub use intent::{Intent, MAX_CALLDATA};
 pub use intent_check::{approve_spender, claim_ok, kind_of};
 pub use kinds::{Kind, KINDS, ORDER_TERMS_TUPLE, VOUCHER_TUPLE};
-pub use kinds::{LISTING_TUPLE, REGISTRATION_TUPLE, STATEMENT_TUPLE};
+pub use kinds::{LISTING_TUPLE, POSTURE_TUPLE, REGISTRATION_TUPLE, STATEMENT_TUPLE};
 pub use listing::{listing_reply, parse_listing_reply};
 pub use opened_log::{CHANNEL_OPENED, CHANNEL_OPENED_TOPIC};
 pub use ops::*;
