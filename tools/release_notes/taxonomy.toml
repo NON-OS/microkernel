@@ -1,0 +1,98 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The areas of the release notes, and the commit subject prefixes each one
+# takes. A subject reads "area: what the change does"; its area is the text
+# before the first colon. A pattern is matched against that whole area and
+# against its first path segment (before the first "/"), with * as a
+# wildcard. The first area, in file order, with a matching pattern wins.
+# A subject whose area matches nothing lands in "other", and notes.py
+# --check fails on it, so a new prefix is classified on purpose.
+
+[[area]]
+name = "proofs"
+title = "Proofs"
+patterns = ["formal", "extraction", "verification", "lean", "STARKs", "stark*", "*_proofs",
+  "proofs", "proof-*", "proof_*", "assumptions", "attest-path", "spawn_proof", "spawn-proof",
+  "zk", "zk_*", "zerostate", "holes", "kernel_proofs", "mechanism_proofs", "nonos_proofs_*",
+  "fs-proofs", "std_proof", "nonos_proof_abi", "isolation_*", "nonos-proof-*", "Proof*"]
+
+[[area]]
+name = "privacy"
+title = "Privacy, NOX and the Agora"
+patterns = ["nox", "nox*", "nonos_nox*", "capsule_nox*", "wallet", "capsule_wallet*", "shield*",
+  "settle*", "payment*", "capsule_payment", "net.anon", "net.nym", "net_nym", "nym*",
+  "capsule_net_anon", "capsule_net_nym", "privacy", "socks5", "capsule_socks5", "allowance",
+  "nonos_allowance", "market*", "capsule_market", "marketplace_*", "city_agora", "nonos_eth_rpc",
+  "send_consent", "nonos-privacy", "anon", "devnet*", "nonos_receipt*", "receipt", "records", "world_record"]
+
+[[area]]
+name = "apple"
+title = "Apple M5"
+patterns = ["apple*", "aarch64*", "nonos-install-mac", "nonos-apple-*", "smmu", "iommu/dart",
+  "fdt", "proof-sme"]
+
+[[area]]
+name = "engine"
+title = "Tide and agents"
+patterns = ["tide*", "capsule_tide", "engine.tide", "agent_*", "agent-*", "forge", "qwenchat",
+  "nonos_agentfeed", "thought", "neon", "Tide"]
+
+[[area]]
+name = "desktop"
+title = "Desktop and applications"
+patterns = ["city*", "capsule_city*", "nonos_city*", "nonos-city-gate", "compositor", "wm",
+  "capsule_wm", "browser", "capsule_browser", "toolkit", "theme*", "settings", "capsule_settings",
+  "setup_wizard", "capsule_setup_wizard", "desktop*", "capsule_desktop_shell", "about",
+  "capsule_about", "apps*", "app_*", "app-*", "design", "nonos-brand-spec", "demo_screen*",
+  "capsule_wallpaper*", "capsule_image*", "capsule_audio_player", "capsule_login", "mdview",
+  "capsule_simplex_ui", "pastel", "editor", "calculator", "browser_*", "file_manager",
+  "video_player", "clock_page", "street_art", "manager", "player", "capsule_prove*", "prove_fetch", "nonos_scene",
+  "nonos-boot-scene", "capsule_app_store", "app_store", "capsule_boot_splash", "nonos_js",
+  "nonos_qjs", "js", "test262", "catalogue", "surface_registry", "capsule_image_viewer"]
+
+[[area]]
+name = "kernel"
+title = "Kernel and boot"
+patterns = ["kernel", "kernel_core", "capabilit*", "caps", "cap_*", "syscall", "ipc*", "memory",
+  "paging", "process", "sched*", "scheduler", "smp", "mmu", "iommu", "interrupts", "irq", "dma",
+  "phys", "heap", "abi", "boot", "bootloader", "loader", "handoff", "attest", "attestation",
+  "capsule_attest", "seal", "security", "crypto", "tpm*", "keyring", "mk", "MkMmap", "arch*",
+  "x86_64", "riscv64", "usercopy", "userspace", "spawn*", "foreign", "redirect", "elf",
+  "broker", "confine", "mmio", "pci", "acpi*", "O-K*", "mmap_va", "lifecycle", "locks",
+  "panic", "log", "eventlog", "nonos_eventlog", "nevl", "selftest", "hardening", "jail",
+  "id-cert", "sha3", "p256", "rng", "nonos-boot-measure", "nonos-verify", "sign-kernel",
+  "nonos-sign", "stark-enroll", "init", "idle*", "rtc", "serial", "suspend", "registry",
+  "services", "manifest", "src", "sys", "kernel_*", "hv", "hypervisor", "encryption", "headers",
+  "Mk*", "bootmenu", "address_space", "cpu_random", "argon2", "ML-*", "ACPI", "attest_*", "enroll",
+  "framebuffer", "allows", "Quarantine", "x86*", "riscv64*", "Kernel", "Boot", "Arch", "Page", "PCI",
+  "DMA", "image_ceiling", "trust_store", "admitted", "user-entry", "nonos_dev_run", "SMM"]
+
+[[area]]
+name = "platform"
+title = "Platform: drivers, network, storage, runtimes"
+patterns = ["capsule_*", "net", "net.*", "net_*", "linux*", "libc*", "nonos_musl", "nonos_libc*",
+  "go", "go_*", "nonos_go*", "std", "std_*", "nonos-std", "nonos_std", "nonos_rust_*", "vfs",
+  "fs", "blockfs_*", "block_device", "terminal*", "shell", "nonos_shell", "nsh*", "install",
+  "audio", "usb", "usbnet", "nonos_usbnet", "wifi", "nonos_wifi*", "xhci", "amdgpu", "input",
+  "hid_decode", "hardware", "hwreport*", "nonos_hwreport", "cpython", "nonos_cpython",
+  "nonos_libcxx*", "libcxx-*", "wasm*", "nonos_tls", "tls", "nonos_socket", "sockets",
+  "nonos_blk_client", "nonos_scsi_serve", "nonos_aml", "nonos_aes", "nonos_pkg_drive",
+  "nonos-drive-pack", "nonos-store-pack", "nonos_route_link", "route_choice", "htp_time",
+  "nonos_lock", "nonos_git", "nonos_dev", "nonos-dev-image", "nonos_qemu", "qemu",
+  "nonos_gfx_pool", "linux-pack", "minimp3", "mio", "socket2-shim", "upstream-src",
+  "regrtest", "toolchain", "image.nix", "nonos-launch-bench", "nonos-mk", "gpt", "policy_*",
+  "nonos-harden", "power", "userland", "virtio_*", "audio_*", "data_drive*", "drives", "installer*",
+  "igb", "e1000", "hda", "atty", "rtl*", "App", "PQClean", "pqclean*", "sdk", "tide_abi", "tool_capsules", "nonos_proofs"]
+
+[[area]]
+name = "release"
+title = "Release, documentation and tooling"
+patterns = ["release*", "supply-chain", "nonos-ci", "ci", "prepush", "checks", "check-*",
+  "static-checks", "gates", "ratchets", "safety_comments", "docs*", "doc_*", "roadmap", "paper",
+  "readme", "nonos-media", "hwmatrix", "evidence", "build", "build(deps)", "deps", "nix",
+  "tools", "tools/*", "merge", "tree", "top-level", "inputs", "unit-check", "nonos-preflight",
+  "benchmarks", "bench*", "scripts", "tests", "fuzz", "steps", "spec", "adr", "architecture",
+  "cap_audit", "nonos-*", "arch-reach", "fuzz-*", "CHANGELOG-*", "agentproof*", "SAFETY*",
+  "Every", "Revert*", "R[0-9]*", "data_plan", "catalogue_*", "upstream", "attack", "capsules", "design-*", "mk/*"]
