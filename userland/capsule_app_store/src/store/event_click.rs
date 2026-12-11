@@ -25,6 +25,11 @@ use super::ui::target::Target;
 /// The tab strip first, then the list, by the tests the hover names its
 /// target with, so a click acts on what the pointer lit.
 pub fn on_click(state: &mut State, x: i32, y: i32) -> EventOutcome {
+    // A review being written holds the selection: Enter posts what is shown
+    // and Esc drops it, and no click acts on another app or removes this one.
+    if state.draft.is_some() {
+        return EventOutcome::Idle;
+    }
     match target_at(state, x, y) {
         Target::Tab(i) if state.set_tab(TABS[i]) => EventOutcome::Repaint,
         Target::Tab(_) | Target::None => EventOutcome::Idle,

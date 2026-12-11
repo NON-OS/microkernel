@@ -41,6 +41,19 @@ fn the_latest_review_of_an_app_takes_the_place_of_the_last() {
 }
 
 #[test]
+fn a_write_the_disk_refused_leaves_what_was_kept_before_it() {
+    let mut mine = Mine::default();
+    let first = signed(1, "community.notes", 1, 100);
+    assert_eq!(mine.put(&first), Ok(()));
+    assert_eq!(mine.put(&signed(1, "community.notes", 1, 200)), Ok(()));
+    mine.put_back(b"community.notes", Some(&first));
+    assert_eq!(mine.records(), vec![&first[..]]);
+    assert_eq!(mine.put(&signed(1, "community.other", 1, 300)), Ok(()));
+    mine.put_back(b"community.other", None);
+    assert_eq!(mine.records(), vec![&first[..]], "the first of its app: gone again");
+}
+
+#[test]
 fn the_space_holds_one_review_for_each_of_its_apps_and_no_more() {
     let mut mine = Mine::default();
     for n in 0..MINE_MAX {

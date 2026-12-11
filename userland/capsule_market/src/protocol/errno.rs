@@ -23,3 +23,5 @@ pub(in super::super) const E_NODATA: i32 = -61;
 pub(in super::super) const E_KEYREJECTED: i32 = -129;
 pub(in super::super) const E_STALE: i32 = -116;
 pub(in super::super) const E_MSGSIZE: i32 = -90;
+/* A review written here that the disk did not take: nothing was kept. */
+pub(in super::super) const E_IO: i32 = -5;
