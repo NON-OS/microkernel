@@ -21,7 +21,7 @@
 
 use super::core_rule::life::{open, run, Held};
 use super::core_rule::make::{make, MakeError, CLASS_IPC};
-use super::core_rule::quota::DEFAULT_LIMIT;
+use super::core_rule::quota::{limit_for, DEFAULT_LIMIT, SERVICE_LIMIT};
 use super::core_rule::{Call, KIND_ENDPOINT, KIND_NOTIFICATION};
 
 const A: u32 = 1;
@@ -67,4 +67,38 @@ fn a_failed_make_charges_nothing() {
     make(&mut h, A, KEY, KIND_ENDPOINT, 1).unwrap();
     assert!(make(&mut h, A, KEY, KIND_ENDPOINT, 1).is_err(), "slot occupied");
     assert_eq!(h.quota.of(A), 1);
+}
+
+const SERVICE: u32 = 3;
+const REGISTER_SERVICE: u64 = 1 << 10;
+
+/// The limit is read from the class mask, the capability word the signed
+/// manifest grants: RegisterService raises it, nothing else does.
+#[test]
+fn a_service_gets_the_service_limit_from_its_signed_caps() {
+    assert_eq!(limit_for(IPC), DEFAULT_LIMIT);
+    assert_eq!(limit_for(IPC | REGISTER_SERVICE), SERVICE_LIMIT);
+    assert_eq!(limit_for(u64::MAX & !REGISTER_SERVICE), DEFAULT_LIMIT, "no other bit raises it");
+}
+
+#[test]
+fn a_process_at_its_limit_leaves_the_pool_to_a_service() {
+    let mut h = world();
+    open(&mut h, SERVICE, KEY + 2, IPC | REGISTER_SERVICE, 4096);
+    for s in 1..=DEFAULT_LIMIT {
+        make(&mut h, A, KEY, KIND_ENDPOINT, s).unwrap();
+    }
+    assert_eq!(make(&mut h, A, KEY, KIND_ENDPOINT, DEFAULT_LIMIT + 1), Err(MakeError::Quota));
+    for s in 1..=(DEFAULT_LIMIT + 10) {
+        make(&mut h, SERVICE, KEY + 2, KIND_ENDPOINT, s).unwrap();
+    }
+    assert_eq!(h.quota.of(SERVICE), DEFAULT_LIMIT + 10, "past 64, under its own limit");
+}
+
+const DEFS: &str = include_str!("../../../../src/capabilities/types/defs.rs");
+
+/// quota.rs names RegisterService by its bit; the catalogue must agree.
+#[test]
+fn the_service_bit_is_register_service() {
+    assert!(DEFS.split_whitespace().collect::<String>().contains("RegisterService=1<<10,"));
 }

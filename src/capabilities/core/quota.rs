@@ -24,6 +24,22 @@ use alloc::vec::Vec;
 
 /// Objects a process may have made and not yet freed.
 pub const DEFAULT_LIMIT: u32 = 64;
+/// The limit of a process that answers other processes: one holding
+/// RegisterService, whose clients each need endpoints of their own.
+pub const SERVICE_LIMIT: u32 = 1024;
+/// RegisterService bit in the capability word, which a table class
+/// mask is (capabilities/types/defs.rs).
+const REGISTER_SERVICE: u32 = 10;
+
+/// The limit of a process the class mask of whose table is `mask`: taken from
+/// the capabilities its signed manifest grants, not from anything it asks.
+pub const fn limit_for(mask: u64) -> u32 {
+    if mask >> REGISTER_SERVICE & 1 == 1 {
+        SERVICE_LIMIT
+    } else {
+        DEFAULT_LIMIT
+    }
+}
 /// No maker: an object the holder set up itself.
 const NONE: u32 = u32::MAX;
 

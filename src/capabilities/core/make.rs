@@ -21,7 +21,7 @@ use super::create::{create, lands};
 use super::ipc::{ix, Queue, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND, RIGHT_SIGNAL, RIGHT_WAIT};
 use super::life::Held;
 use super::objects::sweep;
-use super::quota::DEFAULT_LIMIT;
+use super::quota::limit_for;
 use super::types::{CapError, Handle, Pid, KIND_ENDPOINT, KIND_NOTIFICATION};
 
 /// The capability class endpoints and notifications are made under: IPC
@@ -59,9 +59,10 @@ pub fn make(h: &mut Held, pid: Pid, key: usize, kind: u8, dst: Handle) -> Result
     }
     // Over its limit, what no capability names any more is freed first: a
     // process restarted at the same pid is not held to its old objects.
-    if !h.quota.room(pid, DEFAULT_LIMIT) {
+    let limit = limit_for(h.tables[pid as usize].mask);
+    if !h.quota.room(pid, limit) {
         sweep(&mut h.objects, &h.tables, &mut h.ipc, &mut h.notes, &h.waits.note, &mut h.quota);
-        if !h.quota.room(pid, DEFAULT_LIMIT) {
+        if !h.quota.room(pid, limit) {
             return Err(MakeError::Quota);
         }
     }

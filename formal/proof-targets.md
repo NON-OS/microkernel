@@ -231,6 +231,27 @@ theorem maskSet_inv {P : Plat} {s : St} {p : Pid} {m : Mask} (I : Inv P s)
 `Mask`, `P.allows` and `maskSetPost` are to be defined with it, `allows`
 reading a capability class off `P.classOf` as `create` does.
 
+### F5. Each process holds a bounded number of the objects it made
+
+`core::quota` (on main with core::make) refuses a make by a process that
+already holds its limit of live objects it made, after a sweep: 1024 for a
+process whose class mask holds RegisterService, 64 for any other, the mask
+being the capability word its signed manifest grants. An object counts
+against its maker until it is freed, whoever holds its capabilities.
+
+- Module: `formal/Formal/Cap/Spec.lean` gains `St.made : Pid → Nat` (live
+  objects made, by maker) and `limitOf : Mask → Nat`; `Step.create` gains
+  the premise `s.made c < limitOf (s.maskOf c)` and adds one to `made c`;
+  freeing an object (sweep) takes one off the count of its maker.
+- Statement: the bound is an invariant of every reachable state, so no
+  process holds more than its limit, and the pool always has room for any
+  process below its own limit while the pool is not full.
+
+```lean
+-- theorem made_bounded {P} {s} (hr : Reachable P s) (p : Pid) (m : Mask)
+--     (hm : s.maskOf p = some m) : s.made p ≤ limitOf m
+```
+
 ## Kernel contracts without a model yet
 
 ### K1. Freeing an address space
