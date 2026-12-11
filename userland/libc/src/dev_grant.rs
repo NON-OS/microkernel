@@ -27,7 +27,9 @@ pub const DEV_TAG_LEN: usize = 72;
 /// `elf` is, tagged here for `ceiling` by `tag`. 0 when the code is on the
 /// console; EPERM for a tag that is not this machine on these bytes and
 /// this ceiling, EINVAL for a unit not listed or not in the ceiling, EBUSY
-/// while another request waits.
+/// while another request waits or while the wait after a wrong code runs
+/// (1 s, doubling to an hour), EACCES once the requests of this boot not
+/// confirmed are spent.
 pub fn mk_dev_grant_request(elf: &[u8], tag: &[u8; DEV_TAG_LEN], ceiling: u64, unit: u64) -> i64 {
     let args = [0, elf.as_ptr() as u64, elf.len() as u64, tag.as_ptr() as u64, ceiling, unit];
     call_raw(N_MK_DEV_GRANT, args)

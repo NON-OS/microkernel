@@ -21,7 +21,7 @@
 //! typed back. A code that is not the one shown is refused, and said so.
 
 use super::grant_rule::{after_grant, may_ask};
-use super::pending::{arm, redeem, Asked};
+use super::pending::{arm, redeem, Asked, Held};
 use super::table::{granted, keep};
 use crate::security::local_build;
 
@@ -40,8 +40,11 @@ pub enum GrantError {
     NotConfirmed,
     /// The table holds as many apps as it may.
     Full,
-    /// Another request waits for the person.
+    /// Another request waits for the person, or a wrong code was typed
+    /// and the wait it set has not ended (consent_throttle.rs).
     Busy,
+    /// The requests of this boot not confirmed are spent; a restart clears it.
+    Spent,
 }
 
 /// Ask that the app whose ELF hashes to `digest`, tagged by this machine for
@@ -54,9 +57,10 @@ pub fn request(trailer: &[u8], digest: [u8; 32], ceiling: u64, bit: u64) -> Resu
     }
     let code =
         crate::crypto::rng::random_u32_secure().map_err(|_| GrantError::NoCode)? % CODE_MODULUS;
-    if !arm(Asked { digest, ceiling, bit }, code, crate::time::timestamp_millis()) {
-        return Err(GrantError::Busy);
-    }
+    arm(Asked { digest, ceiling, bit }, code, crate::time::timestamp_millis()).map_err(|h| match h {
+        Held::Busy | Held::Wait => GrantError::Busy,
+        Held::Spent => GrantError::Spent,
+    })?;
     let app = u64::from_be_bytes([
         digest[0], digest[1], digest[2], digest[3], digest[4], digest[5], digest[6], digest[7],
     ]);
@@ -74,7 +78,7 @@ pub fn request(trailer: &[u8], digest: [u8; 32], ceiling: u64, bit: u64) -> Resu
 /// Grant what waits, when `answer` is the code the console showed: the bits
 /// the app now holds beyond what it requires.
 pub fn confirm(answer: u32) -> Result<u64, GrantError> {
-    let Some(asked) = redeem(answer) else {
+    let Some(asked) = redeem(answer, crate::time::timestamp_millis()) else {
         crate::sys::serial::println(b"[DEV-GRANT] refused: not the code the console showed");
         return Err(GrantError::NotConfirmed);
     };

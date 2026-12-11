@@ -100,7 +100,11 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
         ),
         -16 => say(
             state,
-            b"nonos dev grant: another grant waits at the console; answer it or wait two minutes",
+            b"nonos dev grant: another grant waits at the console, or a wrong code was typed; wait, then ask again",
+        ),
+        -13 => say(
+            state,
+            b"nonos dev grant: too many codes went unconfirmed since this machine started; restart it to ask again",
         ),
         e => say(state, alloc::format!("nonos dev grant: refused ({e})").as_bytes()),
     }

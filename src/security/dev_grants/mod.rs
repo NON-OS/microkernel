@@ -21,6 +21,8 @@
 //! wrote to the console, which no capsule can read: a grant asked for in a
 //! window a capsule draws never completes.
 
+use crate::security::consent_throttle;
+
 mod consent;
 mod grant_rule;
 mod pending;

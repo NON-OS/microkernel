@@ -70,5 +70,6 @@ fn errno(e: GrantError) -> i64 {
         GrantError::NotConfirmed => ERRNO_ACCES,
         GrantError::Full => ERRNO_NOSPC,
         GrantError::Busy => ERRNO_BUSY,
+        GrantError::Spent => ERRNO_ACCES,
     }
 }

@@ -16,15 +16,19 @@
 
 //! `nonos dev grant` on the rule of the kernel and slot: one capability at a
 //! time, as the phrase of a manifest names it, and only one the ceiling holds, grants never past the ceiling, and
-//! one request at a time, answered once, held two minutes against another.
+//! one request at a time, answered once, held two minutes against another,
+//! and a loop of wrong answers slowed and capped (consent_throttle.rs).
 
 #[path = "../../../src/security/dev_grants/grant_rule.rs"]
 mod grant_rule;
+#[path = "../../../src/security/consent_throttle.rs"]
+mod consent_throttle;
 #[path = "../../../src/security/dev_grants/pending.rs"]
 mod pending;
 
+use consent_throttle::{LONGEST_WAIT_MS, OPEN_ASKS_PER_BOOT};
 use grant_rule::{after_grant, may_ask};
-use pending::{arm, redeem, Asked};
+use pending::{arm, redeem, Asked, Held};
 
 #[path = "../../nonos_dev/src/words.rs"]
 mod words;
@@ -71,17 +75,35 @@ fn asked(n: u8) -> Asked {
 }
 
 #[test]
-fn one_request_waits_answered_once_and_held_against_another() {
-    // The slot is one static: this test alone touches it.
-    assert!(arm(asked(1), 123_456, 1_000));
-    assert!(!arm(asked(2), 654_321, 1_000 + 119_999), "a live request is held");
-    assert!(redeem(111_111).is_none(), "a wrong code is refused");
-    assert!(redeem(123_456).is_none(), "and the request is gone with it");
-    assert!(arm(asked(3), 222_222, 5_000));
-    assert!(arm(asked(4), 333_333, 5_000 + 120_000), "after two minutes another may ask");
-    let got = redeem(333_333).expect("the code shown");
+fn one_request_waits_answered_once_held_against_another_and_throttled() {
+    // The slot is one static: this test alone touches it, in this order.
+    assert_eq!(arm(asked(1), 123_456, 1_000), Ok(()));
+    assert_eq!(arm(asked(2), 654_321, 1_000 + 119_999), Err(Held::Busy), "a live request is held");
+    assert!(redeem(111_111, 2_000).is_none(), "a wrong code is refused");
+    assert!(redeem(123_456, 2_000).is_none(), "and the request is gone with it");
+    assert_eq!(arm(asked(3), 222_222, 2_999), Err(Held::Wait), "a second after a wrong code");
+    assert_eq!(arm(asked(3), 222_222, 5_000), Ok(()));
+    assert_eq!(arm(asked(4), 333_333, 5_000 + 120_000), Ok(()), "after two minutes another may ask");
+    let got = redeem(333_333, 125_000).expect("the code shown");
     assert_eq!(got.digest, [4; 32]);
-    assert!(redeem(333_333).is_none(), "one answer per request");
+    assert!(redeem(333_333, 125_000).is_none(), "one answer per request");
+
+    // The attack: request, answer wrong, request again as soon as allowed.
+    // Three requests above were not confirmed; one was.
+    let (mut now, mut guesses) = (200_000u64, 2u32);
+    for i in 0..1_000_000u32 {
+        match arm(asked(5), 999_999, now) {
+            Ok(()) => {
+                assert!(redeem(i % 999_999, now).is_none());
+                guesses += 1;
+            }
+            Err(Held::Wait) => now += 1_000,
+            Err(Held::Spent) => break,
+            Err(Held::Busy) => unreachable!("every request is answered at once"),
+        }
+    }
+    assert_eq!(guesses, OPEN_ASKS_PER_BOOT, "at most this many codes a boot");
+    assert!(now >= 200_000 + 50 * LONGEST_WAIT_MS, "and the waits reach an hour");
 }
 
 const SPAWN: &str = include_str!(
