@@ -13812,6 +13812,20 @@
   "md": [],
   "signed": []
  },
+ "userland/world_record": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "nonos-mldsa65",
+   "third_party/pqclean",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_nox_config",
+   "userland/world_record"
+  ],
+  "md": [],
+  "signed": []
+ },
  "userland/xhci_proofs": {
   "exclude": [
    "userland/xhci_proofs/fuzz"

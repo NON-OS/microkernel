@@ -92,6 +92,8 @@
  "userland/tls_proofs+devnet": "--features devnet",
  "userland/tls_proofs+inproc-crypto": "--features inproc-crypto",
  "userland/toolkit/image_tests": "",
+ "userland/world_record": "",
+ "userland/world_record+testing": "--features testing",
  "userland/xz": "",
  "userland/zstd": "",
  "verification/trusted_path_poc": ""

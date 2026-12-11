@@ -1,0 +1,45 @@
+# NONOS userland: world_record
+#
+# The records the world carries between machines over Nym: a publisher
+# HELLO, a LISTING and a TOMBSTONE, each signed by its publisher ed25519
+# and ML-DSA-65 keys. Bounded decode, verification, the rules of the store and
+# range-based reconciliation (docs/roadmap/world.md).
+
+[package]
+name = "world_record"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The world's signed records, their checks, store rules and reconciliation"
+
+[package.metadata.nonos]
+test-lane = true
+# The tests make and sign records with throwaway keys.
+feature-lanes = ["testing"]
+
+[lib]
+
+[features]
+std = []
+# For tests: encoding and signing records with throwaway keys.
+testing = ["std"]
+
+[dependencies]
+blake3 = { version = "1", default-features = false, features = ["pure"] }
+sha3 = { version = "=0.10.9", default-features = false }
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+nonos_nox_config = { path = "../nonos_nox_config" }
+
+[[test]]
+name = "records"
+required-features = ["testing"]
+
+[[test]]
+name = "store"
+required-features = ["testing"]
+
+[[test]]
+name = "converge"
+required-features = ["testing"]
