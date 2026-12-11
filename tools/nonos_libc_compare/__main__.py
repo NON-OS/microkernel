@@ -16,6 +16,7 @@
 """Compare libc, libc++ or CPython test verdicts against completed Linux results."""
 
 import argparse
+from collections import Counter
 import json
 import sys
 from pathlib import Path
@@ -31,7 +32,7 @@ def main(argv=None):
     ap.add_argument("--suite", default="libc-test",
                     help="the suite's name in the report: libc-test, libcxx-test or regrtest")
     a = ap.parse_args(argv)
-    linux, _ = parse.verdicts(a.linux_log.read_text(encoding="utf-8", errors="replace"))
+    linux, summary = parse.report(a.linux_log.read_text(encoding="utf-8", errors="replace"))
     nonos, _ = parse.verdicts(a.nonos_log.read_text(encoding="utf-8", errors="replace"))
     for path, verdicts in ((a.linux_log, linux), (a.nonos_log, nonos)):
         if not any(result != "unfinished" for result in verdicts.values()):
@@ -41,6 +42,21 @@ def main(argv=None):
     if unfinished:
         print(f"nonos_libc_compare: Linux tests without a verdict: {', '.join(unfinished)}", file=sys.stderr)
         return 1
+    if a.suite == "libcxx-test":
+        if summary is None:
+            print("nonos_libc_compare: Linux libc++ reference has no final summary", file=sys.stderr)
+            return 1
+        if summary.total != len(linux):
+            print(f"nonos_libc_compare: Linux libc++ summary declares {summary.total} tests "
+                  f"but the log names {len(linux)}", file=sys.stderr)
+            return 1
+        counts = Counter(linux.values())
+        mismatches = [f"{kind} {counts[kind]} != {reported}" for kind, reported in summary.counts.items()
+                      if counts[kind] != reported]
+        if mismatches:
+            print("nonos_libc_compare: Linux libc++ verdict counts differ from summary: "
+                  + ", ".join(mismatches), file=sys.stderr)
+            return 1
     r = compare.compare(linux, nonos)
     print(json.dumps(r, indent=1) if a.json else "\n".join(compare.lines(r, a.suite)))
     return 0
