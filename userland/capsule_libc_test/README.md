@@ -55,7 +55,7 @@ create and remove their own temporary files. It holds no device, graphics or key
 - On the host, `userland/nonos_musl/test/run-host.sh` runs a runner built against stock musl to
   the end, resuming as the boot lane does: the baseline that tells the failures of a test from
   those of the NONOS library.
-- On NONOS, `tools/nonos-drive --steps userland/nonos_musl/test/libc-test.steps`: setup and 32
+- On NONOS, `tools/nonos-drive --steps userland/nonos_musl/test/libc-test.steps`: setup and 31
   rounds of about 8 minutes in one boot. Where a boot must be shorter, the run goes in boots of
   fewer rounds, each from a new disk: `cd tools && python3 -m nonos_libc_compare.rounds steps
   --from N --rounds R` writes the steps of one boot, whose first round starts the runner at test

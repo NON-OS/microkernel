@@ -13,18 +13,17 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Compare libc, libc++ or CPython test verdicts against completed Linux results."""
-"""libc-test in boots of a bounded length. A whole run, about 32 rounds of
-about 8 minutes after setup (userland/nonos_musl/test/libc-test.steps),
-does not fit one runner step, and each boot starts from a new disk, so the
-runner keeps no place from one boot to the next. A boot here runs a given
-number of rounds from a given test: its first round starts the runner at
-that index (runner.c takes it as its argument), the rest resume within the
-boot. `next` reads the serial logs so far and says where the next boot
+"""libc-test and CPython regrtest in boots of a bounded length. A whole run
+(31 rounds of about 8 minutes for libc-test, 60 for regrtest, after
+setup) does not fit one runner step, and each boot starts from a new disk,
+so the runner keeps no place from one boot to the next. A boot here runs a
+given number of rounds from a given test: its first round starts the
+runner at that index (suites.py says how for each suite), the rest resume
+within the boot. `next` reads the serial logs so far and says where the next boot
 starts: one past the last test begun, a test begun and not finished being
 left as it ended, or done once a summary is in.
 
-    python3 -m nonos_libc_compare.rounds steps --from N --rounds R > boot.steps
+    python3 -m nonos_libc_compare.rounds steps [--suite regrtest] --from N --rounds R > boot.steps
     python3 -m nonos_libc_compare.rounds next serial-1.log serial-2.log
 """
 
@@ -33,34 +32,40 @@ import re
 import sys
 from pathlib import Path
 
-from .parse import ANSI, PREFIX, SUMMARY
+from .parse import ANSI, PREFIX, SUMMARY_LINE
+from .suites import SUITES
 
-STEPS = Path(__file__).resolve().parents[2] / "userland/nonos_musl/test/libc-test.steps"
-RESUME = "type:libc-test resume"
 BEGUN = re.compile(PREFIX + r"RUN (\d+) \S+\s*$")
 
 
-def split(lines):
+def split(lines, resume):
     """The setup steps and one round: the round is the lines from the
     unlock before the first resume up to and with its screenshot."""
-    at = lines.index(RESUME)
+    at = lines.index(resume)
     start = at - 5
     end = next(i for i in range(at, len(lines)) if lines[i].startswith("shot:"))
     return lines[:start], lines[start:end + 1]
 
 
-def steps(lines, start, rounds):
+def lines_of(suite):
+    """The steps of the whole run of `suite`, comments and blanks left out."""
+    raw = (l.strip() for l in suite.steps.read_text().splitlines())
+    return [l for l in raw if l and not l.startswith("#")]
+
+
+def steps(suite, start, rounds):
     """Setup, then `rounds` rounds, the first from test `start`."""
     if start < 0 or rounds < 1:
         raise ValueError("a boot starts at a test index of 0 or more and runs one round or more")
-    setup, one = split(lines)
+    setup, one = split(lines_of(suite), suite.resume)
     out = list(setup)
     for n in range(1, rounds + 1):
         for line in one:
-            if line == RESUME and n == 1 and start > 0:
-                line = f"type:libc-test {start}"
-            elif line.startswith("shot:"):
-                line = f"shot:run-{n:02d}"
+            if line == suite.resume and n == 1 and start > 0:
+                out.extend(suite.start(start))
+                continue
+            if line.startswith("shot:"):
+                line = f"shot:{suite.shot}-{n:02d}"
             out.append(line)
     return out
 
@@ -71,7 +76,7 @@ def next_start(texts):
     for text in texts:
         for raw in text.splitlines():
             line = ANSI.sub("", raw).strip()
-            if SUMMARY.match(line):
+            if SUMMARY_LINE.match(line):
                 return None
             m = BEGUN.match(line)
             if m:
@@ -83,14 +88,14 @@ def main(argv=None):
     ap = argparse.ArgumentParser(prog="nonos_libc_compare.rounds", description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     s = sub.add_parser("steps", help="the steps of one boot")
+    s.add_argument("--suite", choices=sorted(SUITES), default="libc-test")
     s.add_argument("--from", dest="start", type=int, default=0)
     s.add_argument("--rounds", type=int, required=True)
     n = sub.add_parser("next", help="where the next boot starts, or done")
     n.add_argument("logs", nargs="+", type=Path)
     a = ap.parse_args(argv)
     if a.cmd == "steps":
-        lines = [l.strip() for l in STEPS.read_text().splitlines()]
-        print("\n".join(steps([l for l in lines if l and not l.startswith("#")], a.start, a.rounds)))
+        print("\n".join(steps(SUITES[a.suite], a.start, a.rounds)))
         return 0
     at = next_start(p.read_text(encoding="utf-8", errors="replace") for p in a.logs)
     print("done" if at is None else at)

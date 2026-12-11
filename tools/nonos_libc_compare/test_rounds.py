@@ -13,41 +13,59 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Compare libc, libc++ or CPython test verdicts against completed Linux results."""
-"""libc-test in bounded boots: the steps of one boot, and where the next
-one starts (rounds.py)."""
+"""libc-test and CPython regrtest in bounded boots: the steps of one boot,
+and where the next one starts (rounds.py, suites.py)."""
 
 import unittest
 
 from nonos_libc_compare import rounds
+from nonos_libc_compare.suites import SUITES
 
-LINES = [l.strip() for l in rounds.STEPS.read_text().splitlines()]
-STEPS = [l for l in LINES if l and not l.startswith("#")]
+LIBC = SUITES["libc-test"]
+PY = SUITES["regrtest"]
 
 
 class Rounds(unittest.TestCase):
-    def test_the_whole_run_is_the_committed_steps(self):
-        setup, one = rounds.split(STEPS)
-        count = STEPS.count(rounds.RESUME)
-        self.assertEqual(rounds.steps(STEPS, 0, count), STEPS)
-        self.assertEqual(one[0], "type:libctest1", "a round unlocks first")
-        self.assertEqual(one[-1], "shot:run-01")
+    def test_each_whole_run_is_its_committed_steps(self):
+        for suite, rounds_in_file in ((LIBC, 31), (PY, 60)):
+            lines = rounds.lines_of(suite)
+            setup, one = rounds.split(lines, suite.resume)
+            self.assertEqual(lines.count(suite.resume), rounds_in_file)
+            self.assertEqual(rounds.steps(suite, 0, rounds_in_file), lines)
+            self.assertEqual(one[0], "type:libctest1", "a round unlocks first")
+            self.assertEqual(one[-1], f"shot:{suite.shot}-01")
 
-    def test_a_later_boot_starts_the_runner_at_its_test(self):
-        out = rounds.steps(STEPS, 147, 3)
-        setup, one = rounds.split(STEPS)
+    def test_a_later_boot_starts_libc_test_at_its_test(self):
+        out = rounds.steps(LIBC, 147, 3)
+        setup, one = rounds.split(rounds.lines_of(LIBC), LIBC.resume)
         self.assertEqual(out[:len(setup)], setup)
         self.assertEqual(len(out), len(setup) + 3 * len(one))
         commands = [l for l in out if l.startswith("type:libc-test")]
-        self.assertEqual(commands, ["type:libc-test 147", rounds.RESUME, rounds.RESUME])
+        self.assertEqual(commands, ["type:libc-test 147", LIBC.resume, LIBC.resume])
         self.assertEqual([l for l in out if l.startswith("shot:run-")],
                          ["shot:run-01", "shot:run-02", "shot:run-03"])
 
+    def test_a_later_boot_writes_the_regrtest_place_then_resumes(self):
+        out = rounds.steps(PY, 412, 2)
+        at = out.index("type:echo 412 n 0 0 0 0 0 > /tmp/regrtest.at")
+        self.assertEqual(out[at + 1:at + 4], ["key:ret", "wait:3", PY.resume])
+        self.assertEqual(out.count(PY.resume), 2, "the first round resumes from the place written")
+        self.assertEqual([l for l in out if l.startswith("shot:")][-2:], ["shot:round-01", "shot:round-02"])
+
+    def test_the_place_written_reads_as_the_runner_reads_it(self):
+        line = PY.start(412)[0].split("type:echo ", 1)[1].split(" > ")[0]
+        at, state, *counts = line.split()
+        self.assertEqual((int(at), state, [int(c) for c in counts]), (412, "n", [0] * 5))
+        runner = (PY.steps.parents[1] / "nonos_regrtest.py").read_text()
+        self.assertIn('WORK = os.environ.get("NONOS_REGRTEST_DIR", "/tmp")', runner)
+        self.assertIn('AT = WORK + "/regrtest.at"', runner)
+        self.assertIn('COUNTED = ("pass", "fail", "skip", "crash", "other")', runner)
+
     def test_a_boot_needs_a_round_and_a_real_index(self):
         with self.assertRaises(ValueError):
-            rounds.steps(STEPS, 0, 0)
+            rounds.steps(LIBC, 0, 0)
         with self.assertRaises(ValueError):
-            rounds.steps(STEPS, -1, 2)
+            rounds.steps(PY, -1, 2)
 
     def test_the_next_boot_starts_past_the_last_test_begun(self):
         first = "[serial] RUN 0 a\nPASS a\nRUN 1 b\nPASS b\nBATCH stops before 2 c\n"
@@ -55,10 +73,14 @@ class Rounds(unittest.TestCase):
         self.assertEqual(rounds.next_start([]), 0)
         self.assertEqual(rounds.next_start([first]), 2)
         self.assertEqual(rounds.next_start([first, second]), 4, "d began and hung: it is left")
+        py = "[cpython] RUN 7 test_os\nRESULT test_os PASS (code 0)\n"
+        self.assertEqual(rounds.next_start([py]), 8)
 
-    def test_a_summary_ends_the_run(self):
-        done = "RUN 9 z\nPASS z\nSUMMARY total 10 pass 10 fail 0 crash 0 timeout 0 skip 0\n"
-        self.assertIsNone(rounds.next_start(["RUN 0 a\n", done]))
+    def test_a_summary_of_either_suite_ends_the_run(self):
+        libc = "RUN 9 z\nPASS z\nSUMMARY total 10 pass 10 fail 0 crash 0 timeout 0 skip 0\n"
+        py = "RUN 9 z\nSUMMARY modules 10 pass 9 fail 1 skip 0 crash 0 other 0\n"
+        self.assertIsNone(rounds.next_start(["RUN 0 a\n", libc]))
+        self.assertIsNone(rounds.next_start([py]))
 
 
 if __name__ == "__main__":
