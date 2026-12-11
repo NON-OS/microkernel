@@ -29,13 +29,13 @@ fn a_snapshot_device_names_its_volume() {
 fn the_default_group_is_the_snapshot_volumes() {
     let mut mac = Recorded::new(&MACOS, MIN_FREE, true);
     let sys = running(&mut mac).unwrap();
-    assert_eq!((sys.device.as_str(), sys.group.as_deref()), ("disk3s3", Some(DEFAULT_GROUP)));
-    assert_eq!(mac.ran, ["diskutil info -plist /", "diskutil info -plist disk3s3"]);
+    assert_eq!((sys.device.as_str(), sys.group.as_deref()), ("disk3s1", Some(DEFAULT_GROUP)));
+    assert_eq!(mac.ran, ["diskutil info -plist /", "diskutil info -plist disk3s1"]);
 }
 
 #[test]
 fn a_root_whose_volume_has_no_group_is_refused() {
-    let no_group: [Vol; 1] = [("disk3s3", "Macintosh HD", &["System"], None, Some("/"))];
+    let no_group: [Vol; 1] = [("disk3s1", "Macintosh HD", &["System"], None, Some("/"))];
     let mut mac = Recorded::new(&no_group, MIN_FREE, true);
     assert_eq!(running(&mut mac), Err(Stop::Unreadable("the running system's group")));
 }

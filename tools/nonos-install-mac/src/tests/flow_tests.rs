@@ -32,7 +32,8 @@ pub fn record(mac: &mut Recorded, volume: Option<&str>, group: Option<&str>) {
 pub fn never_names_default(mac: &Recorded) {
     for c in &mac.ran {
         assert!(!c.contains(DEFAULT_GROUP), "{c}");
-        let names_macos = c.contains("disk3s1") || c.contains("disk3s3");
+        // macOS System and Data volumes, as on the M5.
+        let names_macos = c.contains("disk3s1") || c.contains("disk3s5");
         assert!(!names_macos || c.starts_with("diskutil info"), "{c}");
     }
     for (path, bytes, _) in &mac.written {

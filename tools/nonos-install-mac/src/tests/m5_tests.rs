@@ -99,3 +99,82 @@ fn a_record_naming_the_decoy_or_macos_group_removes_nothing() {
     );
     assert!(!mac.ran.iter().any(|c| c.contains("delete")));
 }
+
+#[test]
+fn the_running_system_is_read_from_the_recorded_root_in_one_call() {
+    let mut mac = Recorded::m5();
+    let sys = crate::flow::running(&mut mac).unwrap();
+    assert_eq!((sys.device.as_str(), sys.group.as_deref()), ("disk3s1s1", Some(M5_GROUP)));
+    assert_eq!(mac.ran, ["diskutil info -plist /"], "the snapshot names its group: no fallback");
+}
+
+#[test]
+fn prepare_names_no_volume_of_the_other_containers() {
+    let mut mac = Recorded::m5();
+    prepare(&mut mac, false, REC).unwrap();
+    for c in mac.ran.iter().filter(|c| !c.starts_with("diskutil info")) {
+        assert!(!c.contains("disk1") && !c.contains("disk2") && !c.contains("disk0"), "{c}");
+    }
+}
+
+fn recorded_volume(mac: &mut Recorded, dev: &str) {
+    let r = crate::record::Record { volume: Some(uuid_of(dev)), ..Default::default() };
+    mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
+}
+
+#[test]
+fn a_record_naming_the_decoy_the_user_volume_or_macos_data_removes_nothing() {
+    for (dev, want) in [
+        (DECOY, Refusal::NotOurs(DECOY.into())),
+        (USER, Refusal::NotOurs(USER.into())),
+        ("disk3s5", Refusal::DefaultGroup(M5_GROUP.into())),
+        ("disk3s1", Refusal::DefaultGroup(M5_GROUP.into())),
+    ] {
+        let mut mac = Recorded::m5();
+        let before = mac.vols.clone();
+        recorded_volume(&mut mac, dev);
+        assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(want)), "{dev}");
+        assert!(!mac.ran.iter().any(|c| c.contains("delete")), "{dev}");
+        assert_eq!(mac.vols, before);
+    }
+}
+
+#[test]
+fn stage_on_the_m5_writes_only_to_nonos_data_with_the_decoy_present() {
+    let mut mac = Recorded::m5();
+    prepare(&mut mac, false, REC).unwrap();
+    // macOS installed onto the added volume: it became the data volume of NONOS.
+    mac.vols.retain(|v| v.0 != "disk3s9");
+    mac.vols.push((
+        "disk3s9",
+        "NONOS - Data",
+        &["Data"],
+        Some(NONOS_GROUP),
+        Some("/Volumes/NONOS - Data"),
+    ));
+    mac.vols.push(("disk3s10", "NONOS", &["System"], Some(NONOS_GROUP), None));
+    let k = super::verify_tests::test_keys(30);
+    let o = super::verify_tests::object();
+    let sha = crate::verify::sha256_hex(&o);
+    let r = crate::flow_stage::stage(&mut mac, &o, &sha, &k.sign(&o), &k.keys(), "t", REC);
+    assert_eq!(r, Ok(NONOS_GROUP.to_owned()));
+    for (path, _, _) in &mac.written {
+        assert!(path == REC || path.starts_with("/Volumes/NONOS - Data/"), "{path}");
+    }
+    for c in &mac.ran {
+        assert!(!c.contains(DECOY) && !c.contains(USER) || c.starts_with("diskutil info"), "{c}");
+    }
+}
+
+#[test]
+fn a_volume_named_nonos_the_installer_did_not_make_is_never_taken() {
+    let mut mac = Recorded::m5();
+    mac.vols.push(("disk3s9", "NONOS", &[], None, None));
+    assert_eq!(
+        prepare(&mut mac, false, REC),
+        Err(Stop::Refused(Refusal::AlreadyThere("disk3s9".into())))
+    );
+    recorded_volume(&mut mac, "disk3s10");
+    assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NoRecord)));
+    assert!(!mac.ran.iter().any(|c| c.contains("delete") || c.contains("addVolume")));
+}

@@ -20,17 +20,14 @@ pub type Vol = (
     Option<&'static str>,
 );
 
-pub const MACOS: [Vol; 5] = [
-    (
-        "disk3s1",
-        "Macintosh HD - Data",
-        &["Data"],
-        Some(DEFAULT_GROUP),
-        Some("/System/Volumes/Data"),
-    ),
-    ("disk3s3", "Macintosh HD", &["System"], Some(DEFAULT_GROUP), Some("/")),
+/// the container of macOS as the M5 of the owner lays it out (fixtures/m5): the
+/// System volume at s1, its Data at s5, Recovery at s3.
+pub const MACOS: [Vol; 6] = [
+    ("disk3s1", "Macintosh HD", &["System"], Some(DEFAULT_GROUP), Some("/")),
     ("disk3s2", "Preboot", &["Preboot"], None, None),
-    ("disk3s4", "Recovery", &["Recovery"], None, None),
+    ("disk3s3", "Recovery", &["Recovery"], None, None),
+    ("disk3s4", "Update", &["Update"], None, None),
+    ("disk3s5", "Data", &["Data"], Some(DEFAULT_GROUP), Some("/System/Volumes/Data")),
     ("disk3s6", "VM", &["VM"], None, None),
 ];
 
@@ -303,7 +300,7 @@ impl Mac for Recorded {
             // snapshot, here with no group of its own.
             ("diskutil", ["info", "-plist", "/"]) if self.root.is_some() => self.root.clone(),
             ("diskutil", ["info", "-plist", "/"]) => {
-                Some(info_of(&("disk3s3s1", "Macintosh HD", &[], None, Some("/"))))
+                Some(info_of(&("disk3s1s1", "Macintosh HD", &[], None, Some("/"))))
             }
             ("diskutil", ["info", "-plist", dev]) => {
                 self.vols.iter().find(|v| v.0 == *dev).map(info_of)
