@@ -137,7 +137,7 @@ fn a_session_that_cannot_start_says_why_and_every_newcomer_is_let_go() {
     let serve = at(SESSION, "pub fn serve(");
     let body = &SESSION[serve..at(SESSION, "fn run(")];
     let refused = at(body, "Err(why) => {");
-    assert!(at(body, "let _ = mk_debug(text.as_ptr(), text.len());") > refused, "said on serial");
+    assert!(at(body, "let _ = debug_line(text.as_ref());") > refused, "said on serial");
     let told = at(body, "turned_away(why.reason()).unwrap_or_else(busy);");
     assert!(told > refused);
     assert!(

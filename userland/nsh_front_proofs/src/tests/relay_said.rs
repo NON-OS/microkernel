@@ -71,7 +71,7 @@ fn every_relay_goes_through_the_saying_call() {
     assert!(ATTEST.contains("self.call(OP_DOC, challenge)"));
     assert!(ATTEST.contains("self.call(OP_ENTRIES, &[])"));
     assert_eq!(ATTEST.matches("self.relay(").count(), 1, "only call() relays");
-    assert!(ATTEST.contains("let _ = mk_debug(text.as_ptr(), text.len());"));
+    assert!(ATTEST.contains("let _ = debug_line(text.as_ref());"));
 }
 
 #[test]

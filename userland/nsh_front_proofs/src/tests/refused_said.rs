@@ -70,7 +70,7 @@ fn it_is_one_line() {
 fn every_refused_event_is_said() {
     let refused = SHELL.find("S::Refused(why) => {").expect("the shell takes Refused");
     let said = SHELL.find("refused_said::line(why)").expect("its line");
-    let debug = SHELL.find("mk_debug(text.as_ptr(), text.len())").expect("written");
+    let debug = SHELL.find("debug_line(text.as_ref())").expect("written");
     assert!(refused < said && said < debug);
     assert!(refused < SHELL.find("_ => {}").expect("the rest"), "before the catch-all");
 }
