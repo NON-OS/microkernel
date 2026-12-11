@@ -60,7 +60,8 @@ class Lay(unittest.TestCase):
                 for path, (lba, size) in zip(files, found):
                     self.assertEqual(lba % ALIGN, 0, path)
                     img.seek(lba * SECTOR)
-                    self.assertEqual(img.read(size), open(path, "rb").read())
+                    with open(path, "rb") as source:
+                        self.assertEqual(img.read(size), source.read())
 
     def test_a_refused_copy_file_range_falls_back_to_reads(self):
         with tempfile.TemporaryDirectory() as d:
@@ -70,7 +71,8 @@ class Lay(unittest.TestCase):
                 f.write(data)
             with open(image, "wb") as f:
                 f.write(b"\xaa" * 16)
-            refused = mock.patch.object(laying.os, "copy_file_range", side_effect=OSError(18, "x"))
+            refused = mock.patch.object(laying.os, "copy_file_range", create=True,
+                                        side_effect=OSError(18, "cross-device copy"))
             with refused, open(image, "r+b") as img:
                 laying.lay(img, src, 8, len(data))
             with open(image, "rb") as img:
