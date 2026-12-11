@@ -1836,6 +1836,34 @@ nonos-mk-apple-stage1: $(if $(NONOS_TRUST_ANCHOR_PUBKEY),$(NONOS_TRUST_ANCHOR_PU
 	@$(LLVM_OBJCOPY) -O binary $(APPLE_STAGE1_ELF) $(APPLE_STAGE1_OUT)/boot.bin
 	@echo "  $(APPLE_STAGE1_OUT)/boot.bin, entry 0x800 (kmutil configure-boot --raw --entry-point 2048 --lowest-virtual-address 0)"
 
+# The release boot object: the stage above with a signed, attested aarch64
+# kernel appended where it looks for one (nonos-apple-stage1/src/carry.rs).
+# tools/nonos-apple-boot-object checks the kernel with the code of the stage
+# against the same public keys and floor before it appends it, and reads the
+# result back. Public material only: APPLE_KERNEL is kernel_attested.bin,
+# NONOS_TRUST_ANCHOR_PUBKEY must name the release Ed25519 key.
+APPLE_KERNEL ?=
+APPLE_BOOT_OBJECT_DIR := tools/nonos-apple-boot-object
+APPLE_BOOT_OBJECT_TOOL := $(APPLE_BOOT_OBJECT_DIR)/target/$(HOST_TARGET)/release/nonos-apple-boot-object
+APPLE_BOOT_OBJECT_OUT := $(APPLE_STAGE1_OUT)/boot-object
+
+$(APPLE_BOOT_OBJECT_TOOL): $(shell find $(APPLE_BOOT_OBJECT_DIR)/src -name '*.rs' 2>/dev/null) \
+		$(APPLE_BOOT_OBJECT_DIR)/Cargo.toml nonos-apple-stage1/src/carry.rs \
+		nonos-apple-stage1/src/kernel_check.rs
+	@cd $(APPLE_BOOT_OBJECT_DIR) && RUSTFLAGS="" RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
+		$(CARGO) build --release --locked --target $(HOST_TARGET)
+
+.PHONY: nonos-mk-apple-boot-object
+nonos-mk-apple-boot-object: $(APPLE_BOOT_OBJECT_TOOL)
+	@test -n "$(APPLE_KERNEL)" || { echo "APPLE_KERNEL is unset: name the signed, attested kernel"; exit 1; }
+	@test -n "$(NONOS_TRUST_ANCHOR_PUBKEY)" || { echo "NONOS_TRUST_ANCHOR_PUBKEY is unset: name the release Ed25519 public key"; exit 1; }
+	@$(MAKE) --no-print-directory nonos-mk-apple-stage1
+	@mkdir -p $(APPLE_BOOT_OBJECT_OUT)
+	@$(APPLE_BOOT_OBJECT_TOOL) --stage-raw $(APPLE_STAGE1_OUT)/boot.bin \
+		--stage-elf $(APPLE_STAGE1_ELF) --kernel $(APPLE_KERNEL) \
+		--ed25519-pub $(NONOS_TRUST_ANCHOR_PUBKEY) --mldsa65-pub $(KERNEL_MLDSA65_PUB) \
+		--floor $(APPLE_ROLLBACK_FLOOR) --output $(APPLE_BOOT_OBJECT_OUT)/boot.bin
+
 # Throwaway keys and two test kernels (scripts/apple_stage1_test_kernel.py),
 # each enrolled under a root of its own, signed at rollback index 7 and
 # attested by the tools the aarch64 ESP uses. The stage is built to trust
