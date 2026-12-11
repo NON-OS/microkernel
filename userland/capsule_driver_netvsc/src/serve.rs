@@ -21,7 +21,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{ipc_recv_from, ipc_reply};
 use nonos_usbnet::nic::ETH_FRAME_MAX;
 use nonos_usbnet::nnet::{answer, decode, status, Request, Stats, DATA_AT, E_INVAL, HDR_LEN};
 use nonos_usbnet::nnet::{Kept, STATION_DRAWN, STATION_HOST_REFUSED, STATION_HOST_UNANSWERED};
@@ -50,7 +50,7 @@ pub fn run(net: &mut Net) {
     let (mut stats, mut kept) = (Stats { station: net.station, ..Stats::default() }, Kept::new());
     loop {
         let mut from = 0u32;
-        let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), WAIT_MS, &mut from);
+        let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], WAIT_MS, &mut from, None);
         // Sender 0 is the delivery of the kernel; what this capsule sent
         // itself comes back as a reply no one took, and is dropped.
         if n > 0 && from != 0 && from != me {
@@ -64,7 +64,7 @@ pub fn run(net: &mut Net) {
                     status(&mut tx, &none, E_INVAL)
                 }
             };
-            let _ = mk_ipc_reply(from, tx.as_ptr(), len);
+            let _ = ipc_reply(from, &tx[..len]);
         }
         stats.ticked(net.tick());
         if net.link.dead {

@@ -18,7 +18,7 @@
 //! address settled (station.rs); a failure closes the channel and gives
 //! everything back.
 
-use nonos_libc::{crypto_random, mk_debug};
+use nonos_libc::{crypto_random, slice::bytes::debug_line};
 use nonos_usbnet::station::draw;
 use nonos_vmbus::Pages;
 
@@ -67,7 +67,7 @@ pub fn finish(
         Err(e) => return Err(fail(&mut link, e)),
     };
     if verdict != Verdict::Drawn {
-        let _ = mk_debug(FELL_BACK.as_ptr(), FELL_BACK.len());
+        let _ = debug_line(&FELL_BACK);
     }
     let mac = station::address(verdict, drawn, started.host_mac);
     let net = Net { link, mac, station: verdict.station(), started_up: started.link_up };
