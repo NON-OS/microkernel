@@ -76,7 +76,8 @@ class LinuxGuestCompiler(unittest.TestCase):
         self.assertIn("NONOS_LINUX_MUSL_CC =", shell)
         self.assertIn("NONOS_LINUX_MUSL_LIBC =", shell)
         guests = (self.GUESTS / "Guests.mk").read_text()
-        self.assertIn("MUSL_CC := $(or $(NONOS_LINUX_MUSL_CC),musl-gcc)", guests)
+        self.assertIn("MUSL_CC := $(if $(NONOS_ZIG),$(NONOS_ZIG) cc -target $(LINUX_GUESTS_ARCH)-linux-musl,"
+                      "$(or $(NONOS_LINUX_MUSL_CC),musl-gcc))", guests)
 
     def test_the_go_guests_use_the_shells_go(self):
         # GO is a prerequisite of the rules of the suite, so it is a path; the
