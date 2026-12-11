@@ -62,7 +62,7 @@ fn the_brand_faces_load_and_measure() {
 fn every_step_fits_the_panel() {
     every_canvas(|at, l, _| {
         for name in PHASE_NAMES {
-            let w = label_w("06", l.label_px) + l.unit + l.unit / 4 + label_w(name, l.label_px);
+            let w = label_w("06", l.caption_px) + l.unit + l.unit / 4 + label_w(name, l.caption_px);
             assert!(l.steps_x + w + l.unit <= l.panel_w, "{at}: step {name} is {w} wide");
         }
         for s in ["FIRST-BOOT SETUP".to_string(), release()] {

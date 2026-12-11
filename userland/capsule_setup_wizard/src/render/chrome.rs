@@ -19,7 +19,7 @@
 use alloc::format;
 
 use nonos_app_skeleton::PaintBuffer;
-use nonos_brand::palette::{CYAN, RULE, TEXT, TEXT_3};
+use nonos_brand::palette::{CYAN, RULE, TEXT, TEXT_2, TEXT_3};
 use nonos_brand::{emblem, label, label_w, line_h, marker, release, Face};
 
 use super::layout::Layout;
@@ -34,7 +34,8 @@ pub fn panel(buf: &mut [u32], spx: usize, l: &Layout, step: u8) {
     centred(&mut fb, pw, l.caption_y, "FIRST-BOOT SETUP", TEXT, px);
     centred(&mut fb, pw, l.release_y, &release(), TEXT_3, px);
     let (x, mut y) = (l.steps_x, l.steps_y);
-    let dy = l.step_h.saturating_sub(line_h(Face::Mono, px)) / 2;
+    let phase_px = l.caption_px;
+    let dy = l.step_h.saturating_sub(line_h(Face::Mono, phase_px)) / 2;
     let cur = phase(step);
     for (i, name) in PHASE_NAMES.iter().enumerate() {
         let colour = if i < cur {
@@ -42,7 +43,7 @@ pub fn panel(buf: &mut [u32], spx: usize, l: &Layout, step: u8) {
         } else if i == cur {
             TEXT
         } else {
-            TEXT_3
+            TEXT_2
         };
         if i == cur {
             let bar = l.scale.px(2);
@@ -54,10 +55,10 @@ pub fn panel(buf: &mut [u32], spx: usize, l: &Layout, step: u8) {
             x,
             y + dy,
             &format!("{:02}", i + 1),
-            if i == cur { CYAN } else { TEXT_3 },
-            px,
+            if i == cur { CYAN } else { TEXT_2 },
+            phase_px,
         );
-        label(&mut fb, n + l.unit + l.unit / 4, y + dy, name, colour, px);
+        label(&mut fb, n + l.unit + l.unit / 4, y + dy, name, colour, phase_px);
         y += l.step_h;
     }
 }

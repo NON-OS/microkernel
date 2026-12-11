@@ -43,7 +43,7 @@ fn every_region_lies_on_the_canvas_in_order() {
         let label = line_h(Face::Mono, l.label_px);
         assert!(l.caption_y + label <= l.release_y, "{at}: caption over the release");
         assert!(l.release_y + label <= l.steps_y, "{at}: release over the steps");
-        assert!(l.step_h >= label, "{at}: a step row holds its label");
+        assert!(l.step_h >= line_h(Face::Mono, l.caption_px), "{at}: a phase row holds its name");
         assert!(
             l.steps_y + PHASE_NAMES.len() as u32 * l.step_h <= c.height,
             "{at}: the last step is on screen"
@@ -116,7 +116,7 @@ fn the_phase_rail_is_centred() {
     for (c, l) in each() {
         let count = PHASE_NAMES.len() as u32;
         let last = l.steps_y + (count - 1) * l.step_h;
-        let label = line_h(Face::Mono, l.label_px);
+        let label = line_h(Face::Mono, l.caption_px);
         assert!(last + label <= c.height);
         let below = c.height - (l.steps_y + count * l.step_h);
         assert!(below.abs_diff(l.emblem_y) <= 1);
