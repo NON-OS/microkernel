@@ -5,7 +5,9 @@
 #
 # Checks the Markdown pages changed since a base commit against
 # docs/contributing/writing-documentation.md: no filler phrases, no notes
-# about process or people, and no page over 250 lines unless it is a README.
+# about process or people, and no page over 250 lines unless it is a README
+# or the changelog of a release (CHANGELOG-*.md), a record of the release and not
+# a topic page; the wording rules hold for both.
 #
 #   nonos-ci/check-docs.sh [base]      (default: origin/main)
 set -euo pipefail
@@ -36,7 +38,8 @@ for page in "${pages[@]}"; do
         fail=1
     fi
     lines=$(wc -l <"$page")
-    if [ "$lines" -gt 250 ] && [ "$(basename "$page")" != "README.md" ]; then
+    name="$(basename "$page")"
+    if [ "$lines" -gt 250 ] && [ "$name" != "README.md" ] && [[ "$name" != CHANGELOG-*.md ]]; then
         echo "$page: $lines lines; split it (index page plus topic pages)"
         fail=1
     fi
