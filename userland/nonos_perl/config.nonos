@@ -1,0 +1,37 @@
+# What config.sh of the NONOS perl says in place of what Configure found on
+# the build machine (nonos-config.sh writes each over the line of the same
+# name; @MUSL@ is the NONOS C library, @HOST@ the build of host.sh).
+# The compiler and the library paths: nonos-cc links a static PIE on the
+# NONOS C library by itself, so no flag or directory of the build machine
+# is passed on, and no library or header directory of it is searched.
+ldflags=''
+libpth='@MUSL@/sysroot/lib'
+libsdirs=' @MUSL@/sysroot/lib'
+libsfound=' @MUSL@/sysroot/lib/libm.a'
+libspath=' @MUSL@/sysroot/lib'
+plibpth='@MUSL@/sysroot/lib'
+xlibpth=''
+incpth='@MUSL@/sysroot/include'
+usrinc='@MUSL@/sysroot/include'
+# A cross build: the host miniperl of the same release runs every step of
+# the build that needs a perl, and the host generate_uudmap writes the
+# tables of the core (Makefile.SH, HOST_PERL and HOST_GENERATE). Nothing of
+# the NONOS build is run on the build machine.
+usecrosscompile='define'
+hostperl='@HOST@/miniperl'
+hostgenerate='@HOST@/generate_uudmap'
+# perl -V and Config name no build machine: not its name, its system, its
+# user, the time of the build or the arguments Configure was run with
+# there (nonos-config.sh drops config_arg1 and the rest).
+cf_by='nonos'
+cf_email=''
+perladmin=''
+cf_time='NONOS'
+myhostname='nonos'
+mydomain='.invalid'
+myuname='nonos'
+osvers='nonos'
+config_arg0='Configure'
+config_args=''
+config_argc='0'
+rm_try='rm -f try try a.out .out try.[cho] try..o core core.try* try.core*'

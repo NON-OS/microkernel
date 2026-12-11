@@ -1,0 +1,15 @@
+# What config.sh of the NONOS perl for aarch64 says in place of what
+# Configure found on the x86_64 build machine, after config.nonos: the
+# values that follow the machine and not the C library, which is the same
+# musl release on both. Nothing here was measured on an aarch64 machine.
+archname='aarch64-linux'
+myarchname='aarch64-linux'
+# long double is the IEEE 754 binary128 of the AArch64 procedure call
+# standard, not the x87 80-bit format: 112 mantissa bits, and its infinity
+# and quiet NaN bytes, little endian.
+longdblkind='1'
+longdblmantbits='112'
+longdblinfbytes='0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0x7f'
+longdblnanbytes='0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x80, 0xff, 0x7f'
+d_long_double_style_ieee_extended='undef'
+d_long_double_style_ieee_std='define'

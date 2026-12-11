@@ -1,0 +1,44 @@
+# The XS extensions linked into the NONOS perl (Configure -Donlyextensions),
+# each one of the Perl tree that needs no library from outside it, no
+# dynamic loader and no fork, at build time or to load. The extensions in
+# pure Perl are all kept. Left out, with the reason:
+#   DB_File, GDBM_File, NDBM_File, ODBM_File: Berkeley DB, gdbm and ndbm
+#     are not built here;
+#   Compress/Raw/Bzip2, Compress/Raw/Zlib, Encode, PerlIO/encoding,
+#     Unicode/Collate: self-contained, kept out for the size of the program;
+#   IPC/SysV: System V messages, semaphores and shared memory, for which
+#     the NONOS C library has no case;
+#   PerlIO/mmap: maps files, which the NONOS C library refuses (ENODEV);
+#   Sys/Syslog: writes to a syslog socket NONOS does not have;
+#   threads, threads/shared: perl is built without ithreads;
+#   Devel/PPPort, XS/APItest, XS/Typemap: tests of the XS interface;
+#   File/DosGlob, Win32, Win32API/File, Win32CORE, VMS, Amiga: other systems.
+B
+Cwd
+Data/Dumper
+Devel/Peek
+Digest/MD5
+Digest/SHA
+Fcntl
+File/Glob
+Filter/Util/Call
+Hash/Util
+Hash/Util/FieldHash
+I18N/Langinfo
+IO
+List/Util
+MIME/Base64
+Math/BigInt/FastCalc
+Opcode
+POSIX
+PerlIO/via
+SDBM_File
+Socket
+Storable
+Sys/Hostname
+Time/HiRes
+Time/Piece
+Unicode/Normalize
+attributes
+mro
+re
