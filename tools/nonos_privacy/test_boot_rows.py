@@ -21,6 +21,8 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -89,6 +91,22 @@ class Capture(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--capture") + 1], "/o/egress.pcap")
         self.assertEqual(cmd[cmd.index("--timeout") + 1], "86400")
         self.assertEqual(cmd[cmd.index("--net") + 1], "nat")
+
+    def test_failed_boot_cannot_pass_even_if_it_left_a_capture(self):
+        with tempfile.TemporaryDirectory() as work:
+            out = Path(work)
+            image = out / "image.img"
+            image.touch()
+            (out / "egress.pcap").touch()
+            opts = SimpleNamespace(image=str(image), out=work, hours=24,
+                                   dry_run=False, row="PV1", idle=True)
+            exits = [SimpleNamespace(returncode=1), SimpleNamespace(returncode=0)]
+            with patch.object(capture.subprocess, "run", side_effect=exits) as run, \
+                    patch.object(capture.evidence, "record") as record:
+                self.assertEqual(capture.run(opts), 1)
+                run.assert_called_once()
+                self.assertEqual(record.call_args.args[2], "FAIL")
+                self.assertEqual(record.call_args.kwargs["boot_exit"], 1)
 
 
 if __name__ == "__main__":

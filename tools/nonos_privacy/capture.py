@@ -54,6 +54,7 @@ def add(sub):
 
 
 def run(a):
+    """Record a capture verdict only after the timed boot succeeds."""
     if not os.path.isfile(a.image):
         print(f"[{a.row.lower()}] no image at {a.image}")
         return 2
@@ -65,12 +66,17 @@ def run(a):
         return 0
     os.makedirs(a.out, exist_ok=True)
     image_sha = evidence.sha256(a.image)
-    subprocess.run(boot, cwd=evidence.ROOT, check=False)
-    if not os.path.isfile(os.path.join(a.out, "egress.pcap")):
+    egress = os.path.join(a.out, "egress.pcap")
+    serial = os.path.join(a.out, "serial.log")
+    boot_exit = subprocess.run(boot, cwd=evidence.ROOT, check=False).returncode
+    if boot_exit:
+        evidence.record(a.out, a.row, "FAIL", image_sha256=image_sha, boot_exit=boot_exit, serial=serial)
+        return 1
+    if not os.path.isfile(egress):
         print(f"[{a.row.lower()}] the boot left no capture in {a.out}")
         return 2
     rc = subprocess.run(judge, cwd=evidence.ROOT, check=False).returncode
     verdict = "PASS" if rc == 0 else "FAIL"
     evidence.record(a.out, a.row, verdict, image_sha256=image_sha, seconds=seconds, judge_exit=rc,
-                    capture=os.path.join(a.out, "egress.pcap"), serial=os.path.join(a.out, "serial.log"))
+                    capture=egress, serial=serial, boot_exit=boot_exit)
     return 0 if rc == 0 else 1
