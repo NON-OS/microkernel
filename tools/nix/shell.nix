@@ -21,6 +21,9 @@ let
     pins.pythonTools
     pins.llvm.clang-unwrapped
     pins.llvm.llvm
+    # The linker clang names with -fuse-ld=lld, as the libc-test and CPython
+    # capsules' C builds do; clang alone ships without it.
+    pins.llvm.lld
     # boot, measure and inspect
     pkgs.qemu
     pins.swtpm
