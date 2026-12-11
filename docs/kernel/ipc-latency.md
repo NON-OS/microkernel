@@ -1,5 +1,7 @@
 # IPC and syscall gate: record figures
 
+Every figure on this page is a host measurement of the code of the capability core and a modelled syscall gate, not a time measured on a booted NONOS kernel.
+
 Part of [IPC](ipc.md).
 
 The figures the kernel IPC and system call paths are held to, measured on
@@ -27,6 +29,25 @@ through `tools/nonos-launch-bench/src/ipc.rs`, which checks every outcome,
 so a refused step is never timed as a fast one. The gate rows are the
 bench `gate` phase (`tools/nonos-launch-bench/src/gate.rs`) and its
 `clock` phase.
+
+## The token MAC on every call
+
+No build profile in `tools/nix/profiles.json` enables
+`nonos-syscall-token-mac-every-call`, release or development, so no shipped
+image pays the 723.4 ns row. A default build checks the MAC of a token once, when
+the token is installed (`src/syscall/contract/allowlist/derive.rs`,
+`fn for_token`), and a token that fails it holds an empty allowlist; on each
+call it checks only expiry and revocation
+(`src/syscall/contract/resolver/check_token.rs`). The feature adds the MAC to
+every call as a guard against kernel memory changed under a live token.
+
+That MAC is `mac64` (`src/capabilities/token/material.rs`): two keyed BLAKE3
+hashes over the 128 byte token material, the second with a 4 byte suffix, on
+the portable BLAKE3 of the kernel with no SIMD. That is five BLAKE3 compressions a
+call. One keyed BLAKE3 over the same material with a 64 byte extended output
+is two, and tokens live for one boot (`boot_session_nonce`), so the form can
+change without a migration. That change, measured with the gate phase of the bench,
+is the open row for a cheaper per-call MAC.
 
 ## Measuring again
 
