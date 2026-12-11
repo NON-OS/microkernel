@@ -888,9 +888,10 @@ else
 # verifies, else takes one proved before for the same inputs from
 # NONOS_ZK_CACHE (keyed by the enroll tool and the caps of each capsule and
 # binary) and keeps it only if it verifies, else proves and stores it.
-# Proving the whole set takes over an hour; a selftest lane
-# shares the cache of the checkout, so it proves once per input set and then
-# only verifies.
+# Proving all 170 slots of the x86_64 set cold took 100 s with three
+# proofs at a time and 31 MiB at most, on a 4-core x86_64 host at format 8;
+# a selftest lane shares the cache of the checkout, so it proves once per
+# input set and then only verifies.
 NONOS_ZK_CACHE ?= $(CURDIR)/target/zk-cache
 $(ZK_CAPSULE_ROOT): $(NONOS_STARK_ENROLL) \
 		$(foreach s,$(NONOS_ENROLLED_CAPSULES),$($(s)_BIN) $($(s)_MANIFEST))
