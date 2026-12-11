@@ -24,12 +24,14 @@ use super::model::Ledger;
 use super::tone::{FAINT, LABEL, VALUE, WHITE};
 use crate::display::gop::get_dimensions;
 use crate::display::ink::palette::BAD;
-use crate::display::ink::{role_metrics, set, set_width, track, Role};
+use crate::display::ink::{at, role_metrics, set, set_width, track, Role};
 use crate::display::text::Text;
 
 pub fn verified(l: &Ledger) {
     let (w, _) = get_dimensions();
-    let (top, _) = rows();
+    /* Under the whole tile, which only the verified mark shows. */
+    let (_, y, _, mh) = super::stroke::place();
+    let top = y + mh + at(56);
     let ms = l.elapsed_ms;
     let digits = [b'0' + (ms / 100 % 10) as u8, b'0' + (ms / 10 % 10) as u8];
     let t = Text::new().push(b" \xB7 ").dec((ms / 1000) as u64).push(b".").push(&digits);

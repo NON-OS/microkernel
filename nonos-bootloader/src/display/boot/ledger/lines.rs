@@ -36,10 +36,11 @@ pub fn column() -> (u32, u32) {
     ((w - cw) / 2, (w + cw) / 2)
 }
 
-/// The top of the first line, and the line height.
+/// The top of the first line, 56 px under the zero, and the line height.
+/// While checks run the zero stands alone; its foot is 71% down the box.
 pub fn rows() -> (u32, u32) {
     let (_, y, _, mh) = place();
-    (y + mh + at(56), at(28))
+    (y + mh * 71 / 100 + at(56), at(28))
 }
 
 /// A hash longer than 16 digits, cut to 16 and an ellipsis.
