@@ -16,16 +16,18 @@
 
 //! A release and a device, built the way the enroll tool and a registrar would.
 
-use nonos_attest_path::{
-    digest_to_bytes, leaf as gate_leaf, pad_leaf, Kind, Poseidon as GateHasher, Tree,
-};
+mod registry;
+
+use nonos_attest_path::{digest_to_bytes, leaf_at, pad_leaf, Kind, Poseidon as GateHasher, Tree};
 use stark_proofs::crypto::stark::air::RATE;
 use stark_proofs::crypto::stark::field::Fp;
 
 use crate::native::{commit, scope, tag, words_of};
-use crate::params::{hasher, BOOT_DEPTH};
+use crate::params::BOOT_DEPTH;
 use crate::statement::Statement;
 use crate::witness::{Path, Slot, Witness};
+
+pub use registry::registry;
 
 pub const DEVICE_DEPTH: usize = 4;
 pub const EPOCH: u64 = 1;
@@ -65,38 +67,12 @@ pub fn enrolled(kind: Kind, ctxs: &[Vec<u8>]) -> ([Fp; RATE], Tree) {
     let h = GateHasher::new();
     let mut leaves: Vec<_> =
         (0..1u32 << BOOT_DEPTH).map(|i| pad_leaf(&h, &[0x5a; 32], i)).collect();
-    for (at, c) in leaves.iter_mut().zip(ctxs) {
-        *at = gate_leaf(&h, kind, c).expect("leaf");
+    // The v5 leaf of each context at its own slot, word 6 slot + 1.
+    for (slot, (at, c)) in leaves.iter_mut().zip(ctxs).enumerate() {
+        *at = leaf_at(&h, kind, c, slot as u8).expect("leaf");
     }
     let tree = Tree::commit(&h, &leaves, BOOT_DEPTH).expect("tree");
     (to_fp(digest_to_bytes(&tree.root().expect("root"))), tree)
-}
-
-/// A registry of device commitments, `ours` at `index`.
-pub fn registry(ours: [Fp; RATE], index: usize) -> ([Fp; RATE], Path) {
-    let h = hasher();
-    let n = 1usize << DEVICE_DEPTH;
-    let mut level: Vec<[Fp; RATE]> = (0..n)
-        .map(|i| {
-            commit(&[
-                Fp::from_u64(1000 + i as u64),
-                Fp::from_u64(7),
-                Fp::from_u64(8),
-                Fp::from_u64(9),
-            ])
-        })
-        .collect();
-    level[index] = ours;
-    let mut siblings = Vec::new();
-    let mut right = Vec::new();
-    let mut at = index;
-    while level.len() > 1 {
-        siblings.push(level[at ^ 1]);
-        right.push(at & 1 == 1);
-        level = level.as_chunks::<2>().0.iter().map(|[l, r]| h.compress(l, r)).collect();
-        at >>= 1;
-    }
-    (level[0], Path { siblings, right })
 }
 
 pub struct Fixture {

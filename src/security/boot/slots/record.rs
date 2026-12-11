@@ -26,7 +26,7 @@
 //!
 //! A slot: kind (3 bootloader, 0 kernel), depth, six zero bytes, the epoch as
 //! eight bytes, then the measurement, the context digest and the root, 32
-//! bytes each, then the v3 path, then two zero bytes.
+//! bytes each, then the path with its native or legacy magic, then two zero bytes.
 
 use super::slot::{Slot, PATH_LEN};
 use nonos_boot_measure::gate::DEPTH;

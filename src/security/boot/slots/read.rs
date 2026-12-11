@@ -16,15 +16,16 @@
 
 //! The two slots of this boot, from what the loader left: the loader as the
 //! kernel check of it admitted it, with the trailer of the loader; and this
-//! the file of kernel, which the loader hashed and held to its STARK before the
-//! jump. The slot of the kernel is worked out once; the file does not change.
+//! kernel image measured by the loader. The kernel derives its slot once.
 
-use nonos_attest_path::Kind;
+use nonos_attest_path::{Kind, MAGIC_V5};
+use nonos_boot_measure::gate::{BOOT_EPOCH, DEPTH};
 use spin::Once;
 
 use super::footer::regions;
 use super::record::{encode, RECORD_LEN};
 use super::slot::{slot, Slot};
+use crate::boot::handoff::api::get_handoff;
 use crate::boot::handoff::types::MODULE_KIND_BOOT_TRAILER;
 use crate::security::boot::loader_check::{verdict, Verdict};
 use crate::security::boot::modules::module_bytes;
@@ -53,11 +54,20 @@ fn loader_slot() -> Option<Slot> {
     let trailer = module_bytes(MODULE_KIND_BOOT_TRAILER, MAX_TRAILER)?;
     let s = slot(Kind::Bootloader, &admitted.measurement, trailer)?;
     /* The root the check admitted the loader under, or no slot at all. */
-    (s.root == admitted.root).then_some(s)
+    (blake3::Hash::from_bytes(s.root) == admitted.root).then_some(s)
 }
 
 fn kernel_slot() -> Option<Slot> {
     let file = module_bytes(KIND_KERNEL_IMAGE, MAX_KERNEL_FILE)?;
     let r = regions(file)?;
-    slot(Kind::Kernel, blake3::hash(r.kernel).as_bytes(), r.proof)
+    let s = slot(Kind::Kernel, blake3::hash(r.kernel).as_bytes(), r.proof)?;
+    if s.path.starts_with(&MAGIC_V5) {
+        let policy = &get_handoff()?.policy;
+        let checked = policy.checked == 1
+            && policy.boot_epoch == BOOT_EPOCH
+            && usize::from(policy.depth) == DEPTH
+            && blake3::Hash::from_bytes(s.root) == policy.kernel_root;
+        return checked.then_some(s);
+    }
+    Some(s)
 }

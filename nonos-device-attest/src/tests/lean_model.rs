@@ -47,15 +47,23 @@ pub(super) fn numbers_in(name: &str) -> Vec<usize> {
     rest[open..end].split(|c: char| !c.is_ascii_digit()).filter_map(|t| t.parse().ok()).collect()
 }
 
-/// The row count, membership schedule and boundary pin count of a region.
-pub(super) type Shape = (usize, Option<(usize, usize, usize)>, usize);
+/// The rows of a region, its schedule, the lanes pinned at row 0, and how many
+/// cells are pinned after row 0.
+pub(super) type Shape = (usize, Option<(usize, usize, usize)>, Vec<usize>, usize);
 
-/// Read each region in the terms of the circuit model.
+/// Each region in the terms of the model: a chain gives its row 0 lanes and its
+/// checkpoint cells, the publics region its words.
 pub(super) fn regions(air: &WiredMultiGen) -> Vec<Shape> {
     let shape = |g: &ShieldRegion| match g {
-        ShieldRegion::Membership(m) => (Air::rows(m), Some(m.schedule()), Air::boundary(m).len()),
-        ShieldRegion::Publics(p) => (Air::rows(p), None, p.words.len()),
-        _ => (0, None, usize::MAX),
+        ShieldRegion::Membership(m) => {
+            let b = Air::boundary(m);
+            let mut first: Vec<usize> = b.iter().filter(|p| p.1 == 0).map(|p| p.0).collect();
+            first.sort_unstable();
+            let checkpoint_cells = b.len() - first.len();
+            (Air::rows(m), Some(m.schedule()), first, checkpoint_cells)
+        }
+        ShieldRegion::Publics(p) => (Air::rows(p), None, Vec::new(), p.words.len()),
+        _ => (0, None, Vec::new(), usize::MAX),
     };
     air.regions().iter().map(shape).collect()
 }

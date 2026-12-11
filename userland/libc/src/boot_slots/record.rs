@@ -18,12 +18,13 @@
 //! writes it, `src/security/boot/slots/record.rs`, and a host test holds both.
 
 pub const BOOT_SLOTS_LEN: usize = 768;
-/// The v3 path: `NZKPATH1`, the depth, eight siblings, one direction byte.
+/// The boot path contains magic, depth, eight siblings and one slot byte.
 pub const PATH_LEN: usize = 266;
 const SLOT_LEN: usize = 380;
 const VERSION: u32 = 1;
 const DEPTH: u8 = 8;
-const PATH_MAGIC: &[u8; 8] = b"NZKPATH1";
+const LEGACY_MAGIC: &[u8; 8] = b"NZKPATH1";
+const NATIVE_MAGIC: &[u8; 8] = b"NZKPATH2";
 
 /// One slot; `kind` is the circuit: 3 the bootloader, 0 the kernel.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -36,6 +37,14 @@ pub struct BootSlot {
     pub digest: [u8; 32],
     pub root: [u8; 32],
     pub path: [u8; PATH_LEN],
+}
+
+impl BootSlot {
+    /// Return the slot of a native path, or refuse other formats and depths.
+    pub fn native_slot(&self) -> Option<u8> {
+        (self.path.starts_with(NATIVE_MAGIC) && self.path[8] == DEPTH)
+            .then(|| self.path[PATH_LEN - 1])
+    }
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -61,7 +70,11 @@ fn slot(s: &[u8], kind: u8) -> Option<BootSlot> {
         return None;
     }
     let path: [u8; PATH_LEN] = s.get(112..112 + PATH_LEN)?.try_into().ok()?;
-    if path.get(..8)? != PATH_MAGIC || path[8] != DEPTH || s.get(112 + PATH_LEN..)? != [0; 2] {
+    let magic = path.get(..8)?;
+    if ![LEGACY_MAGIC.as_slice(), NATIVE_MAGIC.as_slice()].contains(&magic)
+        || path[8] != DEPTH
+        || s.get(112 + PATH_LEN..)? != [0; 2]
+    {
         return None;
     }
     Some(BootSlot {

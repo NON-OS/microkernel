@@ -51,18 +51,18 @@ fn a_scope_and_its_tag_hold() {
     assert_eq!(tag(&s, &e), words(want));
 }
 
-/// One full leaf of each kind over the digest 0x00..0x1f: kernel, capsule, pad
-/// and bootloader, the four the trees hold.
+/// One full leaf of each kind over the digest 0x00..0x1f at slot 5: kernel,
+/// capsule, pad and bootloader, the four the trees hold, word 6 slot + 1.
 #[test]
 fn a_leaf_of_each_kind_holds() {
     let d: [u8; 32] = core::array::from_fn(|i| i as u8);
     let want: [[u64; 4]; 4] = [
-        [3052267470148017272, 14687556820788697121, 15286552794856528800, 14246847108617681346],
-        [14841500172566672250, 12224552880640628080, 6776997464967757589, 7730051411625761763],
-        [17597477727678947987, 11422089482064560314, 10688476522823791558, 16619848848565472881],
-        [15789660095731822450, 14193700703793183257, 14785613981763072418, 5113536150356216535],
+        [17558024799465070163, 16004669999634567346, 3590412962033527496, 17908776552691822013],
+        [5618310165310621331, 11495094112902658952, 4436516955224775546, 15854484663247426124],
+        [14344424553987987057, 778747654163330393, 12247371848272708745, 6958934780696132982],
+        [17681793163949180632, 6756106090429364298, 13125215820424287932, 4151076823368393186],
     ];
     for (kind, w) in want.iter().enumerate() {
-        assert_eq!(leaf(kind as u64, &d), words(*w), "kind {kind}");
+        assert_eq!(leaf(kind as u64, &d, 5), words(*w), "kind {kind}");
     }
 }

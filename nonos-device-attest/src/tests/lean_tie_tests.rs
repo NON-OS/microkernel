@@ -28,6 +28,9 @@ use super::shape_tests::statement;
 use crate::circuit::build;
 use crate::params::{BOOT_DEPTH, KERNEL_DEPTH, SHIPPED_DEVICE_DEPTH};
 
+/// The root lanes each chain pins at its checkpoint.
+const ROOT_CELLS: usize = 4;
+
 #[test]
 fn the_shipped_shape_is_the_one_the_lean_model_describes() {
     let depths = (n("registryDepth"), n("bootDepth"), n("kernelDepth"));
@@ -40,10 +43,15 @@ fn the_shipped_shape_is_the_one_the_lean_model_describes() {
 
     let rounds = n("rounds");
     let compressions = [1 + depths.1, 1 + depths.2, 1 + depths.0, 1];
-    let pins = list("pinnedLanes").len() + list("wiredLanes").len();
-    let mut want: Vec<_> =
-        compressions.iter().map(|&c| ((c + 1) * rounds, Some((rounds, c, 1)), pins)).collect();
-    want.push((n("padRows"), None, 0));
+    /* Each chain pins its own row 0 lanes, and the four root lanes at the
+     * checkpoint. The slot chains leave lane 6 to the witnessed slot + 1. */
+    let pins = ["bootPins", "kernelPins", "devicePins", "tagPins"];
+    let mut want: Vec<_> = compressions
+        .iter()
+        .zip(pins)
+        .map(|(&c, p)| ((c + 1) * rounds, Some((rounds, c, 1)), list(p), ROOT_CELLS))
+        .collect();
+    want.push((n("padRows"), None, Vec::new(), 0));
     let shapes = regions(air);
     assert_eq!(shapes, want);
     let rows: Vec<usize> = shapes.iter().map(|s| s.0).collect();
