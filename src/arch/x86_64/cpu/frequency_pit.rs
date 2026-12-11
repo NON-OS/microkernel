@@ -29,6 +29,9 @@ pub(super) const FALLBACK_HZ: u64 = 2_400_000_000;
 
 pub fn calibrate_tsc_with_pit() -> u64 {
     let pit_count = (PIT_FREQUENCY * CALIBRATE_MS) / 1000;
+    // SAFETY: ports 0x40 and 0x43 are the PIT, which only boot calibration programs: channel 0
+    // counts down once and its status comes back through read-back commands. Port I/O and RDTSC
+    // touch no memory.
     unsafe {
         outb(PIT_COMMAND, 0x30);
         outb(PIT_CHANNEL_0, (pit_count & 0xFF) as u8);

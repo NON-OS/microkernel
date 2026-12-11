@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::entry_types::FnPtr;
+use super::entry_types::IsrEntry;
 use crate::arch::x86_64::idt::constants::*;
 
 #[repr(C, packed)]
@@ -42,8 +42,8 @@ impl IdtEntry {
         }
     }
 
-    pub fn interrupt_gate<F: FnPtr>(handler: F, selector: u16, ist: u8, dpl: u8) -> Self {
-        let addr = handler.addr();
+    pub fn interrupt_gate(handler: IsrEntry, selector: u16, ist: u8, dpl: u8) -> Self {
+        let addr = handler as usize as u64;
         Self {
             offset_low: (addr & 0xFFFF) as u16,
             selector,
@@ -55,8 +55,8 @@ impl IdtEntry {
         }
     }
 
-    pub fn trap_gate<F: FnPtr>(handler: F, selector: u16, ist: u8, dpl: u8) -> Self {
-        let addr = handler.addr();
+    pub fn trap_gate(handler: IsrEntry, selector: u16, ist: u8, dpl: u8) -> Self {
+        let addr = handler as usize as u64;
         Self {
             offset_low: (addr & 0xFFFF) as u16,
             selector,

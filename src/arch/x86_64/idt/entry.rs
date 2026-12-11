@@ -16,4 +16,4 @@
 
 pub use super::entry_frame::{InterruptFrame, PageFaultError};
 pub use super::entry_idt::IdtEntry;
-pub use super::entry_types::{ExceptionHandler, ExceptionHandlerWithError, FnPtr};
+pub use super::entry_types::{ExceptionHandler, ExceptionHandlerWithError, IsrEntry};

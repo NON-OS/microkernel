@@ -22,6 +22,10 @@ use core::sync::atomic::Ordering;
 /// # Safety
 /// Entry point must be a valid syscall handler.
 pub unsafe fn setup_syscall(entry_point: u64, rflags_mask: u64) {
+    // SAFETY: EFER, STAR, LSTAR and SFMASK exist on every x86_64 CPU and are written at ring 0.
+    // EFER only gains SCE; STAR names the GDT kernel and user selectors; LSTAR is the handler
+    // the caller vouches of this fn for; SFMASK is the mask of the caller. The read-back serialises the EFER
+    // change.
     unsafe {
         let efer_lo: u32;
         let efer_hi: u32;

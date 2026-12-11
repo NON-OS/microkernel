@@ -142,15 +142,10 @@ bare 1 src/arch/x86_64/context/switch/kernel_thread.rs
 bare 2 src/arch/x86_64/context/switch/resume.rs
 bare 1 src/arch/x86_64/context/switch/user_rsp.rs
 bare 1 src/arch/x86_64/cpu/api_init.rs
-bare 1 src/arch/x86_64/cpu/frequency_pit.rs
 bare 1 src/arch/x86_64/cpu/msr_core.rs
 bare 1 src/arch/x86_64/cpu/state_init.rs
-bare 3 src/arch/x86_64/cpu/tsc.rs
 bare 2 src/arch/x86_64/gdt/ops_init.rs
 bare 1 src/arch/x86_64/gdt/percpu_load.rs
-bare 2 src/arch/x86_64/gdt/segments.rs
-bare 1 src/arch/x86_64/gdt/syscall.rs
-bare 1 src/arch/x86_64/idt/entry_types.rs
 bare 1 src/arch/x86_64/idt/state.rs
 bare 2 src/arch/x86_64/interrupt/apic/init.rs
 bare 1 src/arch/x86_64/interrupt/apic/init_xapic.rs

@@ -21,6 +21,9 @@ use core::arch::asm;
 /// Must be called immediately after loading a new GDT.
 #[inline]
 pub(crate) unsafe fn reload_segments_internal() {
+    // SAFETY: a GDT holding the kernel selectors was just loaded (this fn contract). The far
+    // return reloads CS through a frame it pushes and pops itself; DS, ES and SS take the kernel
+    // data selector and FS and GS the null one, whose bases the MSR writes set later.
     unsafe {
         asm!(
             "push {sel}",
@@ -54,6 +57,7 @@ pub(crate) unsafe fn reload_segments_internal() {
 /// # Safety
 /// GDT must be loaded first.
 pub unsafe fn reload_segments() {
+    // SAFETY: the contract of this fn, the same as those of the internal one.
     unsafe {
         reload_segments_internal();
     }

@@ -14,20 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub trait FnPtr {
-    fn addr(self) -> u64;
-}
-
-impl<T> FnPtr for T
-where
-    T: Copy,
-{
-    #[inline]
-    fn addr(self) -> u64 {
-        let ptr = &self as *const T as *const ();
-        unsafe { core::ptr::read(ptr as *const u64) }
-    }
-}
+/// An interrupt entry stub: assembly the CPU jumps to through a gate. The
+/// gate holds its address. A fn item names no address until it is coerced
+/// to this pointer type, so gates take the pointer and never a generic.
+pub type IsrEntry = unsafe extern "C" fn();
 
 pub type ExceptionHandler = extern "C" fn(&mut super::entry_frame::InterruptFrame);
 pub type ExceptionHandlerWithError = extern "C" fn(&mut super::entry_frame::InterruptFrame, u64);

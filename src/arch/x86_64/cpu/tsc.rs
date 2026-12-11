@@ -21,6 +21,8 @@ pub fn rdtsc() -> u64 {
     let low: u32;
     let high: u32;
 
+    // SAFETY: RDTSC reads the time-stamp counter and touches no memory; the kernel never sets
+    // CR4.TSD, so it does not fault.
     unsafe {
         asm!(
             "rdtsc",
@@ -38,6 +40,7 @@ pub fn rdtsc_serialized() -> u64 {
     let low: u32;
     let high: u32;
 
+    // SAFETY: as rdtsc, after an LFENCE that only orders it behind earlier instructions.
     unsafe {
         asm!(
             "lfence",
@@ -57,6 +60,8 @@ pub fn rdtscp() -> (u64, u32) {
     let high: u32;
     let aux: u32;
 
+    // SAFETY: RDTSCP reads the counter and IA32_TSC_AUX and touches no memory. Without RDTSCP it
+    // raises #UD, a fault and not undefined behaviour; callers check CPUID first.
     unsafe {
         asm!(
             "rdtscp",

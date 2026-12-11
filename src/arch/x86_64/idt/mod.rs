@@ -29,7 +29,7 @@ pub mod table;
 pub use api::verify_idt_integrity;
 pub use constants::*;
 pub use entry::PageFaultError;
-pub use entry::{ExceptionHandler, ExceptionHandlerWithError, FnPtr, IdtEntry, InterruptFrame};
+pub use entry::{ExceptionHandler, ExceptionHandlerWithError, IdtEntry, InterruptFrame, IsrEntry};
 pub use error::IdtError;
 pub use ops::{are_enabled, disable, disable_pic, enable, get_pic_masks, get_stats};
 pub use ops::{
