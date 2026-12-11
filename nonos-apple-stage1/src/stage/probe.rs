@@ -110,7 +110,9 @@ pub(super) fn pick(
         tried[1] = (b"16K", t, tcr);
         n = 2;
     }
-    choose(con, &tried[..n])
+    let chosen = choose(con, &tried[..n]);
+    super::ctxr::say(con);
+    chosen
 }
 
 fn say(con: &mut Option<Console>, what: &[u8], values: &[(&[u8], u64)]) {
