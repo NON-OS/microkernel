@@ -18,11 +18,11 @@
 //! the kernel from the trailer of the app at slot 0, so the caps the strip
 //! shows are the caps folded there and never a field taken on trust.
 
-use super::super::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
+use super::super::errnos::{ERRNO_AGAIN, ERRNO_FAULT, ERRNO_INVAL, ERRNO_PERM};
 use super::errno::{asked, errno};
 use super::publish::{app_from, read};
 use super::roots::{kept, release_errno};
-use crate::security::dev_roots::{check_release, fold, SEALED_LEN};
+use crate::security::dev_roots::{check_release, fold, refused_early, restored, SEALED_LEN};
 use crate::security::local_build::rules::LOCAL_CEILING;
 use crate::security::workbench::ask::{self, Widening, MAX_APP};
 use nonos_attest_path::LEN_V5;
@@ -37,10 +37,16 @@ fn word(raw: &[u8]) -> u64 {
     u64::from_le_bytes(w)
 }
 
-/// ASK_ENROL: the release at `rec`, for the app named at `name`. Caps past
-/// the local ceiling are refused with EPERM before anything is shown, a
-/// table holding all the release roots it may with EBUSY.
+/// ASK_ENROL: the release at `rec`, for the app named at `name`. EAGAIN
+/// until the keyring has handed in the kept list this boot (op 14), the
+/// first such refusal of the boot recorded.
+/// Caps past the local ceiling are refused with EPERM before anything is
+/// shown, a table holding all the release roots it may with EBUSY.
 pub(super) fn ask_enrol(asker: u32, rec: u64, name: u64, name_len: u64) -> i64 {
+    if !restored() {
+        refused_early();
+        return ERRNO_AGAIN;
+    }
     let mut app = [0u8; MAX_APP];
     let n = match app_from(name, name_len, &mut app) {
         Ok(n) => n,

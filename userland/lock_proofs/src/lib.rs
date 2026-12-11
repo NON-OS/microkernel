@@ -23,6 +23,8 @@ mod blob_tests;
 #[cfg(test)]
 mod record_tests;
 #[cfg(test)]
+mod roots_wire_tests;
+#[cfg(test)]
 mod rules_tests;
 #[cfg(test)]
 mod verify_tests;

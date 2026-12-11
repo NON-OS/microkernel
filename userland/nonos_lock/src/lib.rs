@@ -32,6 +32,7 @@ pub mod backoff;
 pub mod blob;
 pub mod field;
 pub mod record;
+pub mod roots_wire;
 pub mod rules;
 pub mod verify;
 pub mod wipe;

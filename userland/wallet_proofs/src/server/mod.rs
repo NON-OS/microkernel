@@ -33,6 +33,8 @@ pub mod protocol;
 #[cfg(test)]
 #[path = "../../../capsule_keyring/src/server/rlp/mod.rs"]
 pub mod rlp;
+#[path = "../../../capsule_keyring/src/roots/kept.rs"]
+pub mod roots_kept;
 #[path = "../../../capsule_keyring/src/server/secp.rs"]
 pub mod secp;
 /// The keyring's typed-data allowlist and the checks around it.

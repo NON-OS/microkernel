@@ -35,10 +35,15 @@ fn the_enrol_ops_are_numbered_and_their_callers_are_baked() {
         ("WITHDRAW_ENROL", 12),
         ("REMOVE_ROOT", 13),
         ("RESTORE_ROOTS", 14),
+        ("READ_SEALED", 15),
     ] {
         assert!(h.contains(&format!("pub const {op}: u64 = {n};")), "{op} renumbered");
     }
-    for name in ["(\"app.store\", \"systems.nonos.app.store\")", "(\"app.settings\","] {
+    for name in [
+        "(\"app.store\", \"systems.nonos.app.store\")",
+        "(\"app.settings\",",
+        "(\"app.setup_wizard\",",
+    ] {
         assert!(BAKED.contains(name), "{name} not baked: another capsule could claim it");
     }
 }
@@ -88,36 +93,25 @@ fn the_signed_gate_never_folds_a_release_root() {
 }
 
 #[test]
-fn the_store_and_settings_are_checked_as_owners_before_anything_is_read() {
+fn the_store_settings_and_keyring_are_checked_as_owners_before_anything_is_read() {
     let head = "pub fn sys_workbench_consent(op: u64, a: u64, b: u64, c: u64) -> i64 {";
     let h = code(HANDLER);
     let body = &h[h.find(head).unwrap() + head.len()..];
     let gate = body.find("if !crate::services::registry::caller_owns(caller_for(op)) {").unwrap();
     let first = body.lines().map(str::trim).find(|l| !l.is_empty()).unwrap();
     assert_eq!(first, "if !crate::services::registry::caller_owns(caller_for(op)) {");
-    for op in ["ASK_ENROL => ask_enrol(", "REMOVE_ROOT => remove_root(", "RESTORE_ROOTS =>"] {
+    for op in [
+        "ASK_ENROL => ask_enrol(",
+        "REMOVE_ROOT => remove_root(",
+        "RESTORE_ROOTS => restore_roots(",
+        "READ_SEALED => read_sealed(",
+    ] {
         assert!(gate < body.find(op).unwrap(), "{op} is read before its owner is checked");
     }
     let runtime = include_str!("../../../../src/services/registry/reserved.rs");
     let registrable =
         runtime.split("const RUNTIME_REGISTRABLE").nth(1).unwrap().split("];").next().unwrap();
-    for name in ["app.store", "app.settings"] {
+    for name in ["app.store", "app.settings", "keyring"] {
         assert!(!registrable.contains(name), "{name} is claimable at run time");
     }
-}
-
-#[test]
-fn every_seal_takes_the_next_generation_and_a_restore_is_recorded_with_it() {
-    let sealed = code(include_str!("../../../../src/security/dev_roots/sealed.rs"));
-    let seal = sealed.find("pub fn sealed_list()").unwrap();
-    let next = sealed.find("GENERATION.fetch_add(1, Ordering::SeqCst)").unwrap();
-    let encode = sealed.find("encode(generation, &held[..n])").unwrap();
-    assert!(seal < next && next < encode, "a list sealed without its generation");
-    assert!(sealed.contains("Some(after_restore(g, kept.generation))"));
-    assert!(sealed.contains("\"kept release roots restored: generation {}, {} roots\","));
-    // Only ops 11 and 13 seal, through `kept`.
-    let h = code(HANDLER);
-    assert_eq!(h.matches("sealed_list()").count(), 1);
-    assert_eq!(h.matches("kept(out)").count(), 2);
-    assert!(h.contains("Ok(_) => kept(out),") && h.contains("Some(_) => kept(out),"));
 }

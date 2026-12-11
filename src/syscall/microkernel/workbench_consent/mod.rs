@@ -39,8 +39,8 @@
 //!   digest and nonce about to be signed; 0 once, for exactly the pair asked
 //!   with. Any other pair ends the ask with EACCES.
 //! - WITHDRAW_PUBLISH (9, ticket): as WITHDRAW.
-//! - ASK_ENROL (10, release, app, app_len): a release root from another
-//!   machine, from a record of ENROL_LEN bytes (measurement, caps and
+//! - ASK_ENROL (10, release, app, app_len): EAGAIN until RESTORE_ROOTS was
+//!   called this boot; then a release root from another machine, from a record of ENROL_LEN bytes (measurement, caps and
 //!   release little-endian, the v5 trailer at slot 0) for a printable app
 //!   name. EPERM, nothing shown, for caps past the local ceiling; EBUSY when
 //!   twelve release roots are held, the four other slots being kept for the
@@ -52,13 +52,18 @@
 //! - REMOVE_ROOT (13, root, out): the release root of 32 bytes at `root`
 //!   removed; the new sealed list as APPLY_ENROL. ENOENT when no release
 //!   holds it.
-//! - RESTORE_ROOTS (14, list): the sealed list enrolled again, all or none,
-//!   once a boot; how many, recorded with the generation of the list.
-//!   EACCES, recorded, for a list that fails.
+//! - RESTORE_ROOTS (14, list, len): the kept list enrolled again, all or
+//!   none, once a boot, or none when `list` and `len` are 0, there being
+//!   no file; how many, recorded with the generation of the list. EACCES,
+//!   recorded, for bytes that are not a list that checks. Any first call
+//!   opens ASK_ENROL for the boot.
+//! - READ_SEALED (15, written, out): 0 when no list was sealed since
+//!   generation `written`; otherwise the newer sealed list and its
+//!   generation (KEPT_LEN bytes) at `out`, and 1.
 //!
-//! Only the process owning the `keyring` endpoint may make 7 to 9, the one
-//! owning `app.store` 10 to 12 and 14, the one owning `app.settings` 13, and
-//! the one owning `desktop_shell` the rest; a ticket answers only the
+//! Only the process owning the `keyring` endpoint may make 7 to 9, 14 and
+//! 15, the one owning `app.store` 10 to 12, the one owning `app.settings`
+//! 13, and the one owning `desktop_shell` the rest; a ticket answers only the
 //! process that asked for it. Nothing the caller passes at APPLY reaches the
 //! registry: the kernel applies what it showed.
 
@@ -72,7 +77,8 @@ mod roots;
 pub use enrol::ENROL_LEN;
 pub use ops::{
     caller_for, sys_workbench_consent, APPLY, APPLY_ENROL, APPLY_PUBLISH, ASK_ALLOW, ASK_CREATE,
-    ASK_CRED, ASK_ENROL, ASK_GRANT, ASK_PUBLISH, REMOVE_ROOT, RESTORE_ROOTS, WITHDRAW,
+    ASK_CRED, ASK_ENROL, ASK_GRANT, ASK_PUBLISH, READ_SEALED, REMOVE_ROOT, RESTORE_ROOTS, WITHDRAW,
     WITHDRAW_ENROL, WITHDRAW_PUBLISH,
 };
 pub use publish::{BINDING_LEN, RELEASE_LEN};
+pub use roots::KEPT_LEN;

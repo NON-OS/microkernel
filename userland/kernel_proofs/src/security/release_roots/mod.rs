@@ -18,8 +18,16 @@
 //! the table that keeps them, and the layout of their kept list, each the
 //! own file of the kernel (src/security/dev_roots).
 
+#[cfg(test)]
+#[path = "../../../../../src/security/dev_roots/early_rule.rs"]
+mod early_rule;
+#[cfg(test)]
+#[path = "../../../../../src/security/dev_roots/latest.rs"]
+mod latest;
 #[path = "../../../../../src/security/dev_roots/release_rule.rs"]
 pub mod release_rule;
+#[cfg(test)]
+mod sealed;
 #[path = "../../../../../src/security/dev_roots/sealed_rule.rs"]
 pub mod sealed_rule;
 #[cfg(test)]
@@ -27,7 +35,11 @@ pub mod sealed_rule;
 mod table;
 
 #[cfg(test)]
+mod early_tests;
+#[cfg(test)]
 mod enrol_tests;
+#[cfg(test)]
+mod latest_tests;
 #[cfg(test)]
 mod sealed_tests;
 #[cfg(test)]

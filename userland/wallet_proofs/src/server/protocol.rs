@@ -31,5 +31,7 @@ pub mod gitcred_callers;
 pub mod lock_callers;
 #[path = "../../../capsule_keyring/src/protocol/retired.rs"]
 pub mod retired;
+#[path = "../../../capsule_keyring/src/protocol/roots_callers.rs"]
+pub mod roots_callers;
 #[path = "../../../capsule_keyring/src/protocol/types.rs"]
 pub mod types;

@@ -23,6 +23,7 @@ pub mod bytes;
 pub mod debug_held;
 pub mod display;
 pub mod into;
+pub mod kept_roots;
 pub mod out;
 pub mod service;
 pub mod spawn;

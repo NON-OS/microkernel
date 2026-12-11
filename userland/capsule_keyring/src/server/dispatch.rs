@@ -30,6 +30,7 @@ use crate::store::Store;
 pub fn dispatch(
     store: &mut Store,
     lock: &mut crate::lock::Lock,
+    roots: &mut crate::roots::Kept,
     creds: &mut crate::gitcred::Table,
     agents: &mut crate::allowance::Agents,
     req: Request<'_>,
@@ -48,6 +49,12 @@ pub fn dispatch(
             return encode_response(req.seq, EACCES, &[]);
         }
         return crate::lock::handle(lock, req, sender_pid);
+    }
+    if nonos_lock::roots_wire::OPS.contains(&req.op) {
+        if !crate::protocol::roots_may_ask(req.op, sender_pid, super::registry::owner_of) {
+            return encode_response(req.seq, EACCES, &[]);
+        }
+        return crate::roots::handle(roots, req);
     }
     if nonos_gitcred::wire::OPS.contains(&req.op) {
         if !crate::protocol::gitcred_may_ask(req.op, sender_pid, super::registry::owner_of) {

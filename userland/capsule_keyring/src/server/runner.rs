@@ -27,6 +27,10 @@ use crate::store::Store;
 /// Room for the largest request: a signed settlement calldata and its header.
 const MAX_MSG: usize = super::handlers::SIGN_TX_MAX_DATA + 4096;
 
+/// How long one wait for a request lasts, so the loop turns for the kept
+/// release roots (roots::tick) even when nothing is asked.
+const TURN_MS: u64 = 1_000;
+
 pub fn run() -> ! {
     let mut buf = vec![0u8; MAX_MSG];
     let mut store = Store::new();
@@ -34,16 +38,26 @@ pub fn run() -> ! {
     let mut lock = crate::lock::Lock::default();
     let mut creds = crate::gitcred::Table::default();
     let mut agents = crate::allowance::Agents::default();
+    let mut roots = crate::roots::start();
     loop {
         let mut sender_pid: u32 = 0;
-        let n = ipc_recv_from(0, &mut buf[..MAX_MSG], 0, &mut sender_pid, None);
+        let n = ipc_recv_from(0, &mut buf[..MAX_MSG], TURN_MS, &mut sender_pid, None);
+        crate::roots::tick(&mut roots);
         if n <= 0 {
             continue;
         }
         reaper.reap_if_due(&mut store);
         let used = n as usize;
         let mut resp = match decode_request(&buf[..used]) {
-            Some(req) => dispatch(&mut store, &mut lock, &mut creds, &mut agents, req, sender_pid),
+            Some(req) => dispatch(
+                &mut store,
+                &mut lock,
+                &mut roots,
+                &mut creds,
+                &mut agents,
+                req,
+                sender_pid,
+            ),
             /*
              * Too short to carry a sequence number: answered under zero. The
              * caller is blocked in its call until a reply comes, and the

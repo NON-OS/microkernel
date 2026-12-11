@@ -49,6 +49,10 @@ mod keyring_lock_tests;
 mod keyring_owner_rig;
 #[path = "keyring_owner_tests.rs"]
 mod keyring_owner_tests;
+#[path = "keyring_roots_pin_tests.rs"]
+mod keyring_roots_pin_tests;
+#[path = "keyring_roots_tests.rs"]
+mod keyring_roots_tests;
 #[path = "keyring_tx_fields_tests.rs"]
 mod keyring_tx_fields_tests;
 #[path = "layout_frame.rs"]
