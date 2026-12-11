@@ -15,6 +15,11 @@ for tokens finds the engine moving.
   in memory when it fits what is left of the half of the heap for models, or
   rides the tide from the volume, a unit at a time (`tide::Parts` over
   `MkDataRead`).
+- **Workers.** A worker thread for every processor beyond the first (the
+  kernel process-stat count, at most 15), each on libc guarded worker
+  stack, shares the chunks of every matmul with the serving thread (`crew`,
+  `workers`). They sleep on the kernel futex between jobs and make no IPC
+  call. The count leaves once as `[TIDE] workers <n>`.
 - **Memory.** The heap is backed when it is made, so it is sized once at
   start: half the memory the machine has free, between 64 MiB and 4 GiB.
 - **Sleeping sessions.** A session put to sleep has its cache fed to the
@@ -28,8 +33,11 @@ for tokens finds the engine moving.
   StreamImport (sleeping caches) and Debug (the stats line):
   `0x4_0000_0158`.
 
-`capsule_tide_proofs` holds the volume names, the stats line and the heap
-sizes on a host. What the capsule runs, opening split models from parts,
+`capsule_tide_proofs` holds the volume names, the stats and workers lines
+and the heap sizes on a host, and runs the crew on host threads with
+The 64 KiB worker stacks of NONOS: every chunk once over many rounds, a job
+from inside a job in place, and the tile kernels (AMX where the host has
+it) inside the stack of a worker. What the capsule runs, opening split models from parts,
 the owning runners and the service, is that of the engine, proven in
 `tide_engine_proofs`.
 
