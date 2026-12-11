@@ -258,3 +258,6 @@ import Formal
 #print axioms Formal.Nox.Shield.exec_fresh
 #print axioms Formal.Nox.Shield.exec_nodup
 #print axioms Formal.Nox.Shield.paid_from_notes
+#print axioms Formal.Nox.Shield.exec_synced
+#print axioms Formal.Nox.Shield.exec_ledger
+#print axioms Formal.Nox.Shield.pool_ledger
