@@ -122,7 +122,7 @@ class Market(Fresh):
         k = self.k
         holders = self.people + [self.buyer, k.b.address, k.s.address, k.jury.address,
                                  k.reg.address]
-        assert sum(k.token.balanceOf(a) for a in set(map(str, holders))) == k.token.totalSupply()
+        assert sum(k.token.balanceOf(a) for a in sorted(set(map(str, holders)))) == k.token.totalSupply()
 
     @invariant()
     def every_contract_holds_what_it_owes(self):
