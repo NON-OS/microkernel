@@ -32,14 +32,14 @@ use crate::usercopy::{validate_user_write, write_user_value};
 const SYSTEM_MEMORY: u64 = 0;
 const SYSTEM_IO: u64 = 1;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct RegionOut {
-    user_va: u64,
-    grant_id: u64,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct RegionOut {
+        user_va: u64,
+        grant_id: u64,
+    }
 }
-
-crate::plain!(RegionOut: u64, u64);
 
 pub fn sys_acpi_region(space: u64, base: u64, length: u64, out_ptr: u64) -> i64 {
     let Some(pid) = current_pid() else { return ERRNO_PERM };

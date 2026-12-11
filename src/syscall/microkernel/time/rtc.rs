@@ -18,19 +18,19 @@
 
 use super::super::errnos::ERRNO_FAULT;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct RtcTimeAbi {
-    pub year: u16,
-    pub month: u8,
-    pub day: u8,
-    pub hour: u8,
-    pub minute: u8,
-    pub second: u8,
-    pub _pad: u8,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct RtcTimeAbi {
+        pub year: u16,
+        pub month: u8,
+        pub day: u8,
+        pub hour: u8,
+        pub minute: u8,
+        pub second: u8,
+        pub _pad: u8,
+    }
 }
-
-crate::plain!(RtcTimeAbi: u16, u8, u8, u8, u8, u8, u8);
 
 pub fn sys_time_rtc(out_ptr: u64) -> i64 {
     let Some(t) = crate::arch::wall_clock::civil_time() else {

@@ -26,16 +26,16 @@ use crate::process::current_pid;
 use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_PERM};
 use crate::usercopy::{validate_user_write, write_user_value};
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct PioGrantOut {
-    port_base: u16,
-    port_count: u16,
-    _pad: u32,
-    grant_id: u64,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct PioGrantOut {
+        port_base: u16,
+        port_count: u16,
+        _pad: u32,
+        grant_id: u64,
+    }
 }
-
-crate::plain!(PioGrantOut: u16, u16, u32, u64);
 
 const _: () = assert!(size_of::<PioGrantOut>() == 16);
 

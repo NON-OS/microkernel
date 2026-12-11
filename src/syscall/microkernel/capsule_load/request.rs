@@ -21,24 +21,25 @@
 // the kernel, so they are not part of this request. u64 fields are grouped first
 // so the layout has no implicit padding and matches the libc mirror byte for
 // byte.
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub(super) struct CapsuleLoadRequest {
-    pub elf_ptr: u64,
-    pub cert_ptr: u64,
-    pub manifest_ptr: u64,
-    pub trailer_ptr: u64,
-    pub requested_caps: u64,
-    pub args_ptr: u64,
-    pub elf_len: u32,
-    pub cert_len: u32,
-    pub manifest_len: u32,
-    pub trailer_len: u32,
-    pub args_len: u32,
-    // Kernel-attested sender pid to attribute the spawned process to,
-    // instead of the caller. Zero means no override. Only honored when the
-    // calling process holds `Capability::SpawnBroker`; see sys_capsule_load.
-    pub on_behalf_of: u32,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub(super) struct CapsuleLoadRequest {
+        pub elf_ptr: u64,
+        pub cert_ptr: u64,
+        pub manifest_ptr: u64,
+        pub trailer_ptr: u64,
+        pub requested_caps: u64,
+        pub args_ptr: u64,
+        pub elf_len: u32,
+        pub cert_len: u32,
+        pub manifest_len: u32,
+        pub trailer_len: u32,
+        pub args_len: u32,
+        // Kernel-attested sender pid to attribute the spawned process to,
+        // instead of the caller. Zero means no override. Only honored when the
+        // calling process holds `Capability::SpawnBroker`; see sys_capsule_load.
+        pub on_behalf_of: u32,
+    }
 }
 
-crate::plain!(CapsuleLoadRequest: u64, u64, u64, u64, u64, u64, u32, u32, u32, u32, u32, u32);

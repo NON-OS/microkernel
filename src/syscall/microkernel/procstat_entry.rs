@@ -21,38 +21,39 @@
 /// Name bytes carried inline so a monitor needs no extra lookup per pid.
 pub const PROC_NAME_LEN: usize = 24;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct ProcStatEntry {
-    pub pid: u32,
-    /// 0 new, 1 ready, 2 running, 3 sleeping, 4 stopped, 5 zombie, 6 terminated.
-    pub state: u8,
-    pub name_len: u8,
-    /// Scheduling class: 0 idle, 1 low, 2 normal, 3 high, 4 realtime.
-    pub priority: u8,
-    /// Bit 0 (`FLAG_DEBUG_WITHHELD`): the spawn gate withheld the Debug the
-    /// manifest offered, as the process holds a secret or input.
-    pub flags: u8,
-    pub run_ticks: u64,
-    pub caps: u64,
-    pub mem_kb: u64,
-    /// Milliseconds alive on the same monotonic clock the header uses.
-    pub uptime_ms: u64,
-    pub name: [u8; PROC_NAME_LEN],
-    pub ppid: u32,
-    pub _pad2: u32,
-    pub syscalls: u64,
-    pub ipc_tx: u64,
-    pub ipc_rx: u64,
-    pub faults: u64,
-    pub switches: u64,
-    /// Ticks that interrupted the code of this process; the rest of
-    /// `run_ticks` was the kernel working for it.
-    pub user_ticks: u64,
-    /// Every mapped region summed, and how many there are.
-    pub mapped_kb: u64,
-    pub vma_count: u32,
-    pub _pad3: u32,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct ProcStatEntry {
+        pub pid: u32,
+        /// 0 new, 1 ready, 2 running, 3 sleeping, 4 stopped, 5 zombie, 6 terminated.
+        pub state: u8,
+        pub name_len: u8,
+        /// Scheduling class: 0 idle, 1 low, 2 normal, 3 high, 4 realtime.
+        pub priority: u8,
+        /// Bit 0 (`FLAG_DEBUG_WITHHELD`): the spawn gate withheld the Debug the
+        /// manifest offered, as the process holds a secret or input.
+        pub flags: u8,
+        pub run_ticks: u64,
+        pub caps: u64,
+        pub mem_kb: u64,
+        /// Milliseconds alive on the same monotonic clock the header uses.
+        pub uptime_ms: u64,
+        pub name: [u8; PROC_NAME_LEN],
+        pub ppid: u32,
+        pub _pad2: u32,
+        pub syscalls: u64,
+        pub ipc_tx: u64,
+        pub ipc_rx: u64,
+        pub faults: u64,
+        pub switches: u64,
+        /// Ticks that interrupted the code of this process; the rest of
+        /// `run_ticks` was the kernel working for it.
+        pub user_ticks: u64,
+        /// Every mapped region summed, and how many there are.
+        pub mapped_kb: u64,
+        pub vma_count: u32,
+        pub _pad3: u32,
+    }
 }
 
-crate::plain!(ProcStatEntry: u32, u8, u8, u8, u8, u64, u64, u64, u64, [u8; PROC_NAME_LEN], u32, u32, u64, u64, u64, u64, u64, u64, u64, u32, u32);

@@ -28,15 +28,15 @@ use crate::hardware::broker::{DmaImportError, DmaUnimportError};
 use crate::process::current_pid;
 use crate::usercopy::{validate_user_write, write_user_value};
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct DmaImportOut {
-    device_addr: u64,
-    length: u64,
-    import_id: u64,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct DmaImportOut {
+        device_addr: u64,
+        length: u64,
+        import_id: u64,
+    }
 }
-
-crate::plain!(DmaImportOut: u64, u64, u64);
 
 const _: () = assert!(size_of::<DmaImportOut>() == 24);
 

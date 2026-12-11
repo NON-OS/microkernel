@@ -18,19 +18,19 @@ use super::verify::Verified;
 use crate::kernel_core::process_spawn::capsule_spawn::Tier;
 use crate::security::capsule_manifest::EndpointKind;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub struct CapsuleVerifySummary {
-    pub caps: u64,
-    pub tier: u8,
-    pub name_len: u8,
-    pub ns_len: u8,
-    pub _pad: [u8; 5],
-    pub name: [u8; 64],
-    pub namespace: [u8; 64],
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub struct CapsuleVerifySummary {
+        pub caps: u64,
+        pub tier: u8,
+        pub name_len: u8,
+        pub ns_len: u8,
+        pub _pad: [u8; 5],
+        pub name: [u8; 64],
+        pub namespace: [u8; 64],
+    }
 }
-
-crate::plain!(CapsuleVerifySummary: u64, u8, u8, u8, [u8; 5], [u8; 64], [u8; 64]);
 
 pub(super) fn fill(v: &Verified) -> CapsuleVerifySummary {
     let mut out = CapsuleVerifySummary {

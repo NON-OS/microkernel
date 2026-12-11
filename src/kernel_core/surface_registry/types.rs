@@ -29,40 +29,40 @@ pub enum SurfaceFormat {
     Argb8888 = FMT_ARGB8888,
 }
 
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct SurfaceDescriptor {
-    pub width: u32,
-    pub height: u32,
-    pub stride: u32,
-    pub format: u32,
-    pub byte_len: u64,
-    pub base_va: u64,
-    pub flags: u64,
-    /// Filled by an attach: the process that registered the surface and
-    /// answers for it: its owner, or for one pinned from a guest
-    /// (MkPeerPin) the supervisor of the guest (share/answerable.rs).
-    pub owner_pid: u32,
-    /// Filled by an attach: 1 when this view of the frames is writable.
-    pub writable: u32,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy, Default)]
+    pub struct SurfaceDescriptor {
+        pub width: u32,
+        pub height: u32,
+        pub stride: u32,
+        pub format: u32,
+        pub byte_len: u64,
+        pub base_va: u64,
+        pub flags: u64,
+        /// Filled by an attach: the process that registered the surface and
+        /// answers for it: its owner, or for one pinned from a guest
+        /// (MkPeerPin) the supervisor of the guest (share/answerable.rs).
+        pub owner_pid: u32,
+        /// Filled by an attach: 1 when this view of the frames is writable.
+        pub writable: u32,
+    }
 }
 
-crate::plain!(SurfaceDescriptor: u32, u32, u32, u32, u64, u64, u64, u32, u32);
-
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct InputEvent {
-    pub kind: u16,
-    pub flags: u16,
-    pub code: u32,
-    pub x: i32,
-    pub y: i32,
-    pub delta_x: i32,
-    pub delta_y: i32,
-    pub timestamp_ns: u64,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy, Default)]
+    pub struct InputEvent {
+        pub kind: u16,
+        pub flags: u16,
+        pub code: u32,
+        pub x: i32,
+        pub y: i32,
+        pub delta_x: i32,
+        pub delta_y: i32,
+        pub timestamp_ns: u64,
+    }
 }
-
-crate::plain!(InputEvent: u16, u16, u32, i32, i32, i32, i32, u64);
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RegistryError {

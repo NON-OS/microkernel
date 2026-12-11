@@ -18,17 +18,18 @@
 // artifact blobs are referenced by user pointer plus length; the installer
 // owns the memory for the duration of the call. Mirrors CapsuleLoadRequest
 // minus the spawn-only fields, so nothing here can influence a spawn.
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub(super) struct CapsuleVerifyRequest {
-    pub elf_ptr: u64,
-    pub cert_ptr: u64,
-    pub manifest_ptr: u64,
-    pub trailer_ptr: u64,
-    pub elf_len: u32,
-    pub cert_len: u32,
-    pub manifest_len: u32,
-    pub trailer_len: u32,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub(super) struct CapsuleVerifyRequest {
+        pub elf_ptr: u64,
+        pub cert_ptr: u64,
+        pub manifest_ptr: u64,
+        pub trailer_ptr: u64,
+        pub elf_len: u32,
+        pub cert_len: u32,
+        pub manifest_len: u32,
+        pub trailer_len: u32,
+    }
 }
 
-crate::plain!(CapsuleVerifyRequest: u64, u64, u64, u64, u32, u32, u32, u32);

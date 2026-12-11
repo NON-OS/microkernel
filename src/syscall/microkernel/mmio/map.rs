@@ -23,15 +23,15 @@ use crate::usercopy::{validate_user_write, write_user_value};
 
 use super::errno_map::errno_for;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct MmioMapOut {
-    user_va: u64,
-    length: u64,
-    grant_id: u64,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct MmioMapOut {
+        user_va: u64,
+        length: u64,
+        grant_id: u64,
+    }
 }
-
-crate::plain!(MmioMapOut: u64, u64, u64);
 
 const _: () = assert!(size_of::<MmioMapOut>() == 24);
 

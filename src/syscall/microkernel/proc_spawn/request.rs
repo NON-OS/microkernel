@@ -27,21 +27,22 @@
 //! the manifest field carries instead the file root of the child, an absolute
 //! path inside the caller, as UTF-8 of 1 to 4096 bytes.
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-pub(super) struct ProcSpawnRequest {
-    pub elf_ptr: u64,
-    pub cert_ptr: u64,
-    pub manifest_ptr: u64,
-    pub trailer_ptr: u64,
-    pub requested_caps: u64,
-    pub args_ptr: u64,
-    pub elf_len: u32,
-    pub cert_len: u32,
-    pub manifest_len: u32,
-    pub trailer_len: u32,
-    pub args_len: u32,
-    pub reserved: u32,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    pub(super) struct ProcSpawnRequest {
+        pub elf_ptr: u64,
+        pub cert_ptr: u64,
+        pub manifest_ptr: u64,
+        pub trailer_ptr: u64,
+        pub requested_caps: u64,
+        pub args_ptr: u64,
+        pub elf_len: u32,
+        pub cert_len: u32,
+        pub manifest_len: u32,
+        pub trailer_len: u32,
+        pub args_len: u32,
+        pub reserved: u32,
+    }
 }
 
-crate::plain!(ProcSpawnRequest: u64, u64, u64, u64, u64, u64, u32, u32, u32, u32, u32, u32);

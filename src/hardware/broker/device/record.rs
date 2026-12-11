@@ -19,28 +19,28 @@ use super::bar::Bar;
 /// `numa_node` for a device no firmware table places.
 pub const NUMA_UNKNOWN: u8 = 0xFF;
 
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
-pub struct DeviceRecord {
-    pub device_id: u64,
-    pub bus_kind: u8,
-    pub pci_class: u8,
-    pub pci_subclass: u8,
-    pub pci_progif: u8,
-    pub class: u32,
-    pub vendor: u16,
-    pub device: u16,
-    pub flags: u32,
-    pub bar_count: u8,
-    pub irq_line: u8,
-    pub irq_pin: u8,
-    /// Proximity domain, 0xFF when unknown or past 254 (`acpi::numa_node`).
-    pub numa_node: u8,
-    pub irq_source: u32,
-    pub bars: [Bar; 6],
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct DeviceRecord {
+        pub device_id: u64,
+        pub bus_kind: u8,
+        pub pci_class: u8,
+        pub pci_subclass: u8,
+        pub pci_progif: u8,
+        pub class: u32,
+        pub vendor: u16,
+        pub device: u16,
+        pub flags: u32,
+        pub bar_count: u8,
+        pub irq_line: u8,
+        pub irq_pin: u8,
+        /// Proximity domain, 0xFF when unknown or past 254 (`acpi::numa_node`).
+        pub numa_node: u8,
+        pub irq_source: u32,
+        pub bars: [Bar; 6],
+    }
 }
-
-crate::plain!(DeviceRecord: u64, u8, u8, u8, u8, u32, u16, u16, u32, u8, u8, u8, u8, u32, [Bar; 6]);
 
 impl DeviceRecord {
     pub const fn empty() -> Self {

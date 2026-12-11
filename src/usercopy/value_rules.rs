@@ -59,3 +59,24 @@ macro_rules! plain {
         unsafe impl $crate::usercopy::Plain for $t {}
     };
 }
+
+/// A struct crossing the typed user copies, written once:
+/// `plain_struct! { #[repr(C)] pub struct T { pub a: u32, pub b: u32 } }`
+/// defines it and implements `Plain` through `plain!` with the field types
+/// taken from that same definition, so the list checked cannot drift from
+/// the struct: a field added, or retyped to `bool`, is checked as written.
+#[macro_export]
+macro_rules! plain_struct {
+    (
+        $(#[$m:meta])*
+        $vis:vis struct $name:ident {
+            $($(#[$fm:meta])* $fvis:vis $f:ident : $t:ty),+ $(,)?
+        }
+    ) => {
+        $(#[$m])*
+        $vis struct $name {
+            $($(#[$fm])* $fvis $f: $t),+
+        }
+        $crate::plain!($name: $($t),+);
+    };
+}

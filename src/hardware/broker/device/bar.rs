@@ -26,23 +26,23 @@ pub enum BarKind {
     Pio = BAR_KIND_PIO,
 }
 
-#[repr(C)]
-#[derive(Debug, Clone, Copy)]
-pub struct Bar {
-    pub base: u64,
-    pub size: u64,
-    /// Bus-specific auxiliary value: the input clock of an I2C controller in Hz
-    /// (ACPI and device-tree records), an ACPI I2C-HID device connection
-    /// speed, and the bus rate of a device-tree controller in its window-less
-    /// second bar; zero otherwise. Placed here so its four-byte alignment
-    /// keeps the record at 24 bytes.
-    pub aux: u32,
-    pub kind: u8,
-    pub flags: u8,
-    pub _pad: [u8; 2],
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Debug, Clone, Copy)]
+    pub struct Bar {
+        pub base: u64,
+        pub size: u64,
+        /// Bus-specific auxiliary value: the input clock of an I2C controller in Hz
+        /// (ACPI and device-tree records), an ACPI I2C-HID device connection
+        /// speed, and the bus rate of a device-tree controller in its window-less
+        /// second bar; zero otherwise. Placed here so its four-byte alignment
+        /// keeps the record at 24 bytes.
+        pub aux: u32,
+        pub kind: u8,
+        pub flags: u8,
+        pub _pad: [u8; 2],
+    }
 }
-
-crate::plain!(Bar: u64, u64, u32, u8, u8, [u8; 2]);
 
 impl Bar {
     pub const fn empty() -> Self {

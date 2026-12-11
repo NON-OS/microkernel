@@ -31,24 +31,24 @@ pub(super) const NR_DIED: u64 = u64::MAX;
 /// register file. Matches `nonos_libc::FOREIGN_NR_INTERRUPTED`.
 pub(super) const NR_INTERRUPTED: u64 = u64::MAX - 1;
 
-#[repr(C)]
-#[derive(Clone, Copy, Default)]
-pub struct ForeignFrame {
-    pub pid: u32,
-    pub _pad: u32,
-    /// The syscall number the guest asked for, verbatim.
-    pub nr: u64,
-    pub arg0: u64,
-    pub arg1: u64,
-    pub arg2: u64,
-    pub arg3: u64,
-    pub arg4: u64,
-    pub arg5: u64,
-    /// The instruction after the guest `syscall`, for diagnostics.
-    pub rip: u64,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy, Default)]
+    pub struct ForeignFrame {
+        pub pid: u32,
+        pub _pad: u32,
+        /// The syscall number the guest asked for, verbatim.
+        pub nr: u64,
+        pub arg0: u64,
+        pub arg1: u64,
+        pub arg2: u64,
+        pub arg3: u64,
+        pub arg4: u64,
+        pub arg5: u64,
+        /// The instruction after the guest `syscall`, for diagnostics.
+        pub rip: u64,
+    }
 }
-
-crate::plain!(ForeignFrame: u32, u32, u64, u64, u64, u64, u64, u64, u64, u64);
 
 impl ForeignFrame {
     pub(super) fn new(pid: u32, nr: u64, args: [u64; 6], rip: u64) -> Self {

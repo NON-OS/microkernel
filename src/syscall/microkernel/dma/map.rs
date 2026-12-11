@@ -27,16 +27,16 @@ use crate::hardware::broker::DmaMapRequest;
 use crate::process::current_pid;
 use crate::usercopy::{validate_user_write, write_user_value};
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct DmaMapOut {
-    user_va: u64,
-    device_addr: u64,
-    length: u64,
-    grant_id: u64,
+crate::plain_struct! {
+    #[repr(C)]
+    #[derive(Clone, Copy)]
+    struct DmaMapOut {
+        user_va: u64,
+        device_addr: u64,
+        length: u64,
+        grant_id: u64,
+    }
 }
-
-crate::plain!(DmaMapOut: u64, u64, u64, u64);
 
 const _: () = assert!(size_of::<DmaMapOut>() == 32);
 
