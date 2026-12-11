@@ -20,13 +20,18 @@ use crate::process::core::{CURRENT_PID, PROCESS_TABLE};
 
 use super::slot::FpSimdSlot;
 
-pub(super) fn slot_mut() -> Option<&'static mut FpSimdSlot> {
+/// Runs `f` on the FP slot of the running process, with its PCB held alive for
+/// the call; none when no process runs (pid 0) or it has no PCB.
+pub(super) fn with_slot<R>(f: impl FnOnce(&mut FpSimdSlot) -> R) -> Option<R> {
     let pid = CURRENT_PID.load(Ordering::Acquire);
     if pid == 0 {
         return None;
     }
     let pcb = PROCESS_TABLE.find_by_pid(pid)?;
-    let ptr = pcb.arch_fpu.slot_ptr();
-
-    Some(unsafe { &mut *ptr })
+    // SAFETY: the slot is that of the running process, which only this CPU
+    // touches: at switch-out, switch-in, the FP trap and the signal paths,
+    // each with interrupts off or inside the trap, and none nested in
+    // another, so no other reference to it is live during `f`. `pcb` keeps
+    // the memory of the slot alive until `f` returns.
+    Some(f(unsafe { &mut *pcb.arch_fpu.slot_ptr() }))
 }

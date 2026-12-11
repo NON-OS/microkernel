@@ -23,6 +23,8 @@ pub struct PcbArchFpu {
     inner: UnsafeCell<FpSlot>,
 }
 
+// SAFETY: the slot is reached only through current::with_slot, by the CPU
+// running the process, never from two places at once (see there).
 unsafe impl Sync for PcbArchFpu {}
 
 impl PcbArchFpu {

@@ -20,6 +20,12 @@ extern "C" {
     fn riscv64_fpu_restore(ctx: *const FpContext);
 }
 
+/// Loads the FP registers of this CPU from `ctx`.
+///
+/// # Safety
+/// The FP unit is on (sstatus.FS not Off) on this CPU, so the register writes do not trap.
 pub unsafe fn restore(ctx: &FpContext) {
+    // SAFETY: the assembly reads exactly one FpContext at `ctx`, a shared borrow
+    // of one; the unit is on (this fn contract).
     unsafe { riscv64_fpu_restore(ctx as *const FpContext) }
 }

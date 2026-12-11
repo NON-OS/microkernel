@@ -20,6 +20,12 @@ extern "C" {
     fn riscv64_fpu_save(ctx: *mut FpContext);
 }
 
+/// Stores this CPU FP registers into `ctx`.
+///
+/// # Safety
+/// The FP unit is on (sstatus.FS not Off) on this CPU, so the register reads do not trap.
 pub unsafe fn save(ctx: &mut FpContext) {
+    // SAFETY: the assembly stores exactly one FpContext at `ctx`, an exclusive
+    // borrow of one; the unit is on (this fn contract).
     unsafe { riscv64_fpu_save(ctx as *mut FpContext) }
 }

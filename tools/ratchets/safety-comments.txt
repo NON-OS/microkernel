@@ -71,11 +71,6 @@ bare 1 src/arch/aarch64/context/switch/resume.rs
 bare 1 src/arch/aarch64/cpu/barrier.rs
 bare 1 src/arch/aarch64/cpu/state/exception_level.rs
 bare 3 src/arch/aarch64/cpu/state/registers/general.rs
-bare 1 src/arch/aarch64/fpu/current.rs
-bare 1 src/arch/aarch64/fpu/pcb_slot.rs
-bare 1 src/arch/aarch64/fpu/restore.rs
-bare 1 src/arch/aarch64/fpu/save.rs
-bare 2 src/arch/aarch64/fpu/switch.rs
 bare 1 src/arch/aarch64/mmu/map.rs
 bare 1 src/arch/aarch64/mmu/translation/stage.rs
 bare 1 src/arch/aarch64/mmu/unmap.rs
@@ -96,12 +91,6 @@ bare 1 src/arch/riscv64/context/resume.rs
 bare 1 src/arch/riscv64/context/switch/address_space.rs
 bare 1 src/arch/riscv64/context/switch/first_entry.rs
 bare 1 src/arch/riscv64/context/switch/resume.rs
-bare 1 src/arch/riscv64/fpu/current.rs
-bare 1 src/arch/riscv64/fpu/lazy.rs
-bare 1 src/arch/riscv64/fpu/pcb_slot.rs
-bare 1 src/arch/riscv64/fpu/restore.rs
-bare 1 src/arch/riscv64/fpu/save.rs
-bare 2 src/arch/riscv64/fpu/switch.rs
 bare 1 src/arch/riscv64/mmu/boot_map.rs
 bare 2 src/arch/riscv64/mmu/map.rs
 bare 1 src/arch/riscv64/mmu/unmap.rs

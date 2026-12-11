@@ -14,23 +14,22 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::current::slot_mut;
+use super::current::with_slot;
 use super::enable::enable;
 use super::restore::restore;
 
 pub fn try_enable_for_current_task() -> bool {
-    let slot = match slot_mut() {
-        Some(s) => s,
-        None => return false,
-    };
+    with_slot(|slot| {
 
-    enable();
+        enable();
 
-    // SAFETY: FP and SIMD were enabled just above, so the register loads
-    // do not trap, and `slot.ctx` is the saved state of the current task.
-    unsafe { restore(&slot.ctx) };
-    slot.enabled = true;
+        // SAFETY: FP and SIMD were enabled just above, so the register loads
+        // do not trap, and `slot.ctx` is the saved state of the current task.
+        unsafe { restore(&slot.ctx) };
+        slot.enabled = true;
 
-    slot.dirty = true;
-    true
+        slot.dirty = true;
+        true
+    })
+    .unwrap_or(false)
 }

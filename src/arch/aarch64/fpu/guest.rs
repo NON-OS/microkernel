@@ -23,14 +23,14 @@
 use alloc::boxed::Box;
 
 use super::context::FpSimdContext;
-use super::current::slot_mut;
+use super::current::with_slot;
 use super::restore::restore;
 use super::save::save;
 
 /// The state of the thread as it is now, kept off the slot.
 pub fn keep() -> Box<FpSimdContext> {
-    crate::arch::run_without_interrupts(|| match slot_mut() {
-        Some(s) => {
+    crate::arch::run_without_interrupts(|| {
+        with_slot(|s| {
             if s.enabled {
                 // SAFETY: the slot is enabled, so the unit is on and its
                 // registers are those of this thread.
@@ -38,15 +38,15 @@ pub fn keep() -> Box<FpSimdContext> {
                 s.valid = true;
             }
             Box::new(if s.valid { s.ctx.clone() } else { FpSimdContext::zeroed() })
-        }
-        None => Box::new(FpSimdContext::zeroed()),
+        })
+        .unwrap_or_else(|| Box::new(FpSimdContext::zeroed()))
     })
 }
 
 /// Make `ctx` the state of the thread, live at once if the unit is on.
 pub fn put(ctx: &FpSimdContext) {
     crate::arch::run_without_interrupts(|| {
-        if let Some(s) = slot_mut() {
+        with_slot(|s| {
             s.ctx = ctx.clone();
             s.valid = true;
             if s.enabled {
@@ -54,7 +54,7 @@ pub fn put(ctx: &FpSimdContext) {
                 unsafe { restore(&s.ctx) };
                 s.dirty = true;
             }
-        }
+        });
     })
 }
 

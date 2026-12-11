@@ -14,46 +14,44 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::current::slot_mut;
+use super::current::with_slot;
 use super::enable::{disable, enable};
 use super::restore::restore;
 use super::save::save;
 
 pub fn save_outgoing() {
-    let slot = match slot_mut() {
-        Some(s) => s,
-        None => {
-            disable();
-            return;
+    with_slot(|slot| {
+        if slot.enabled && slot.dirty {
+            // SAFETY: the slot is enabled, so the unit is on and its
+            // registers are those of this thread; `slot.ctx` is borrowed exclusively.
+            unsafe { save(&mut slot.ctx) };
+            slot.valid = true;
+            slot.dirty = false;
         }
-    };
-    if slot.enabled && slot.dirty {
-        unsafe { save(&mut slot.ctx) };
-        slot.valid = true;
-        slot.dirty = false;
-    }
+        slot.enabled = false;
+    });
     disable();
-    slot.enabled = false;
 }
 
 pub fn prepare_incoming() {
-    let slot = match slot_mut() {
-        Some(s) => s,
-        None => {
-            disable();
-            return;
-        }
-    };
-    if slot.valid {
-        enable();
+    if with_slot(|slot| {
+        if slot.valid {
+            enable();
 
-        unsafe { restore(&slot.ctx) };
-        slot.enabled = true;
-        // Live at EL0 with no trap left to say when it writes them, so the
-        // registers count as changed until `save_outgoing` keeps them.
-        slot.dirty = true;
-    } else {
+            // SAFETY: the unit was just turned on, so the loads do not trap;
+            // `slot.ctx` is the saved state of this thread.
+            unsafe { restore(&slot.ctx) };
+            slot.enabled = true;
+            // Live at EL0 with no trap left to say when it writes them, so the
+            // registers count as changed until `save_outgoing` keeps them.
+            slot.dirty = true;
+        } else {
+            disable();
+            slot.enabled = false;
+        }
+    })
+    .is_none()
+    {
         disable();
-        slot.enabled = false;
     }
 }

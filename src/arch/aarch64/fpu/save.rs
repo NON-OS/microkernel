@@ -20,6 +20,12 @@ extern "C" {
     fn aarch64_fpu_save(ctx: *mut FpSimdContext);
 }
 
+/// Stores this CPU FP registers into `ctx`.
+///
+/// # Safety
+/// FP/SIMD access is enabled (CPACR_EL1.FPEN) on this CPU, so the register reads do not trap.
 pub unsafe fn save(ctx: &mut FpSimdContext) {
+    // SAFETY: the assembly stores exactly one FpSimdContext at `ctx`, an exclusive
+    // borrow of one; the unit is on (this fn contract).
     unsafe { aarch64_fpu_save(ctx as *mut FpSimdContext) }
 }

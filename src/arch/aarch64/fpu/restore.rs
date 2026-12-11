@@ -20,6 +20,12 @@ extern "C" {
     fn aarch64_fpu_restore(ctx: *const FpSimdContext);
 }
 
+/// Loads the FP registers of this CPU from `ctx`.
+///
+/// # Safety
+/// FP/SIMD access is enabled (CPACR_EL1.FPEN) on this CPU, so the register writes do not trap.
 pub unsafe fn restore(ctx: &FpSimdContext) {
+    // SAFETY: the assembly reads exactly one FpSimdContext at `ctx`, a shared borrow
+    // of one; the unit is on (this fn contract).
     unsafe { aarch64_fpu_restore(ctx as *const FpSimdContext) }
 }

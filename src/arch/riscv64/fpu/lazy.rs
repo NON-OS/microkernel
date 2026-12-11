@@ -16,26 +16,27 @@
 
 use crate::arch::riscv64::interrupts::frame::TrapFrame;
 
-use super::current::slot_mut;
+use super::current::with_slot;
 use super::enable::{enable_initial, mark_dirty};
 use super::restore::restore;
 
 pub fn try_enable_for_current_task(frame: &mut TrapFrame) -> bool {
-    let slot = match slot_mut() {
-        Some(s) => s,
-        None => return false,
-    };
+    with_slot(|slot| {
 
-    enable_initial();
+        enable_initial();
 
-    unsafe { restore(&slot.ctx) };
+        // SAFETY: the unit was just turned on, so the loads do not trap;
+        // `slot.ctx` is the saved state of this thread.
+        unsafe { restore(&slot.ctx) };
 
-    mark_dirty();
+        mark_dirty();
 
-    frame.sstatus = (frame.sstatus & !crate::arch::riscv64::cpu::csr::SSTATUS_FS_MASK)
-        | crate::arch::riscv64::cpu::csr::SSTATUS_FS_DIRTY;
+        frame.sstatus = (frame.sstatus & !crate::arch::riscv64::cpu::csr::SSTATUS_FS_MASK)
+            | crate::arch::riscv64::cpu::csr::SSTATUS_FS_DIRTY;
 
-    slot.enabled = true;
-    slot.dirty = true;
-    true
+        slot.enabled = true;
+        slot.dirty = true;
+        true
+    })
+    .unwrap_or(false)
 }
