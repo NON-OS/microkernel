@@ -69,10 +69,8 @@ fn search_reply_body_round_trips() {
     put(&mut s, "/hay.txt", b"a\nneedle\n");
 
     let got = decode(&search_reply(&mut s, "needle", SEARCH_NAMES | SEARCH_CONTENT));
-    let want: Vec<(u32, u32, String)> = alloc::vec![
-        (0, 0, String::from("/needle.txt")),
-        (1, 2, String::from("/hay.txt")),
-    ];
+    let want: Vec<(u32, u32, String)> =
+        alloc::vec![(0, 0, String::from("/needle.txt")), (1, 2, String::from("/hay.txt")),];
     assert_eq!(got, want);
 }
 

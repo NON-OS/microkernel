@@ -43,10 +43,7 @@ fn reconcile_drops_vanished_paths_only_under_the_prefix() {
 fn from_blob_collapses_duplicate_path_records() {
     let mut raw = alloc::vec::Vec::new();
     for _ in 0..4 {
-        raw.push((
-            alloc::string::String::from("/a/b"),
-            alloc::string::String::from("work"),
-        ));
+        raw.push((alloc::string::String::from("/a/b"), alloc::string::String::from("work")));
     }
     let m = TagMap::from_blob(&crate::sidecar::encode(&raw));
     assert_eq!(m.tagged_paths().len(), 1);
