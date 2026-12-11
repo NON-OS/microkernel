@@ -1793,40 +1793,11 @@ nonos-mk-boot-root-record:
 		exit 1; \
 	fi
 
-# Produce a real, flashable GPT disk image with a FAT32 EFI System Partition.
-# Unlike the ESP directory (which only QEMU virtual-FAT can boot), this
-# exercises a genuine partition table and filesystem, so it boots off a USB on
-# real hardware and off `-drive format=raw` in QEMU.
-# The stick is laid out as an installed disk is: the store at LBA 256, below
-# the 120 MiB the kernel reads a store from, and the ESP from 128 MiB. The kernel
-# asks a USB disk first and keeps the one that carries a store, so a live
-# session runs its Linux tree and apps from the stick and keeps its state
-# there. mk/40-run.mk adds the store contents as prerequisites.
-USB_ESP_MIB := 128
 # Where the firmware package comes from: a linux-firmware tree named by
 # NONOS_FIRMWARE_SOURCE, or the pinned commit fetched once into target/.
 # NONOS_FIRMWARE_PACKAGE=0 packs a medium without it.
 NONOS_FIRMWARE_PACKAGE ?= 1
 NONOS_FIRMWARE_FROM = $(if $(NONOS_FIRMWARE_SOURCE),--source $(NONOS_FIRMWARE_SOURCE),--fetch $(TARGET_DIR)/firmware/linux-firmware)
-nonos-mk-usb-img: nonos-mk-esp
-	@echo "Building GPT/FAT32 USB image $(USB_IMG) ($(USB_IMG_MB) MiB)..."
-	@dd if=/dev/zero of=$(USB_IMG) bs=1048576 count=$(USB_IMG_MB) status=none 2>/dev/null \
-		|| dd if=/dev/zero of=$(USB_IMG) bs=1048576 count=$(USB_IMG_MB) 2>/dev/null
-	@sgdisk -Z $(USB_IMG) >/dev/null 2>&1 || true
-	@# As the seal's media step: GUIDs named by the ESP's files, a fixed FAT
-	@# serial, and every file dated 2026-01-01 00:00 UTC, so one commit gives
-	@# one image (tools/nonos_seal/gpt_ids.py, tools/nonos-image-twice).
-	@sgdisk $$(cd tools && $(NONOS_PYTHON) -m nonos_seal.gpt_ids $(abspath $(ESP_DIR)) $$(($(USB_ESP_MIB) * 2048)) NONOS-ESP) \
-		$(USB_IMG) >/dev/null
-	@find $(ESP_DIR) -exec env TZ=UTC touch -h -t 202601010000.00 {} +
-	@SOURCE_DATE_EPOCH=1767225600 mformat -i $(USB_IMG)@@$(USB_ESP_MIB)M -N 4e4f4e4f -F ::
-	@$(NONOS_PYTHON) tools/nonos-fat-fill --image $(USB_IMG)@@$(USB_ESP_MIB)M --to ::/EFI $(ESP_DIR)/EFI
-	@SOURCE_DATE_EPOCH=1767225600 mcopy -i $(USB_IMG)@@$(USB_ESP_MIB)M -m $(ESP_DIR)/startup.nsh ::/
-	@$(NONOS_PYTHON) tools/nonos-store-pack --image $(USB_IMG) --lba 256 $(NONOS_STORE_ENTRIES)
-	@echo "USB image ready at $(USB_IMG)"
-	@echo "  Validate as a real disk:  make nonos-mk-usb-run"
-	@echo "  Flash (macOS): sudo dd if=$(USB_IMG) of=/dev/rdiskN bs=4m && sync"
-	@echo "  Flash (Linux): sudo dd if=$(USB_IMG) of=/dev/sdX  bs=4M oflag=direct && sync"
 
 # The first stage between iBoot and the kernel on Apple silicon
 # (nonos-apple-stage1). It checks the kernel self-attestation against an
