@@ -19,7 +19,7 @@ mod support;
 
 use self::bar_mmio::first_mmio_bar;
 use self::support::is_supported;
-use nonos_libc::{mk_device_list, DeviceRecord};
+use nonos_libc::{slice::broker::device_list, DeviceRecord};
 
 /// The device list holds ACPI and fabricated records beside PCI functions;
 /// at 32 a machine with more stopped short of the device behind a root port.
@@ -36,7 +36,7 @@ pub struct Found {
 
 pub fn find_rtl8169() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }

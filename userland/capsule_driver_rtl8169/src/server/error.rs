@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc_reply;
 
 use crate::protocol::{encode_response_header, write_status, Request, RESP_HDR_LEN, STATUS_LEN};
 
@@ -22,7 +22,7 @@ use crate::protocol::{encode_response_header, write_status, Request, RESP_HDR_LE
 /// kernel-side inbox, which nothing reads now that the stack is a capsule,
 /// so every call from net_core timed out.
 pub fn reply(sender: u32, tx: &[u8], len: usize) {
-    let _ = mk_ipc_reply(sender, tx.as_ptr(), len);
+    let _ = ipc_reply(sender, &tx[..len]);
 }
 
 pub fn reply_with_status(sender: u32, tx: &mut [u8], req: &Request, status: i32) {

@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 const ROOM: usize = 160;
 
@@ -62,7 +62,7 @@ impl Line {
     pub fn send(mut self) {
         let n = self.len.min(ROOM - 1);
         self.buf[n] = b'\n';
-        let _ = mk_debug(self.buf.as_ptr(), n + 1);
+        let _ = debug_line(&self.buf[..n + 1]);
     }
 
     fn push(&mut self, b: u8) {

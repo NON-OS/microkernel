@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_dma_map, DmaMapOut, MmioMapOut, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, DmaMapOut, MmioMapOut, MK_DMA_MAP_DMA32};
 
 use crate::chip::MacVersion;
 use crate::constants::queue::{RX_BUFFER_BYTES, RX_RING_BYTES, TX_BUFFER_BYTES, TX_RING_BYTES};
@@ -31,7 +31,7 @@ const FOUR_GIB: u64 = 1 << 32;
 
 fn alloc(device_id: u64, epoch: u64, bytes: u64, flags: u32) -> Option<DmaMapOut> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    let r = mk_dma_map(device_id, epoch, page_round(bytes), flags, &mut out);
+    let r = dma_map_into(device_id, epoch, page_round(bytes), flags, &mut out);
     (r >= 0 && granted(&out, bytes, flags & MK_DMA_MAP_DMA32 != 0)).then_some(out)
 }
 

@@ -14,14 +14,14 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_device_release, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 
 use crate::discover::Found;
 
 pub fn map(dev: Found, claim_epoch: u64) -> Result<MmioMapOut, &'static str> {
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let len = core::cmp::max(dev.bar_size, 0x100);
-    let r = mk_mmio_map(dev.device_id, claim_epoch, dev.bar_index as u32, 0, 0, len, &mut out);
+    let r = mmio_map_into(dev.device_id, claim_epoch, dev.bar_index as u32, 0, 0, len, &mut out);
     if r < 0 {
         let _ = mk_device_release(dev.device_id);
         return Err("mmio map failed");
