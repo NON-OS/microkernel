@@ -5578,6 +5578,19 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.CapCoreView.run_isolated_threads",
+  "file": "NonosExtraction/CapCoreLifeThreadLocalityRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.CapCoreView.run_label_confined",
   "file": "NonosExtraction/CapCoreLifeBadgeRefinement.lean",
   "area": "Cap",
@@ -5632,6 +5645,19 @@
  {
   "theorem": "NonosExtraction.CapCoreView.run_table_locality",
   "file": "NonosExtraction/CapCoreLifeLocalityRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapCoreView.run_thread_locality",
+  "file": "NonosExtraction/CapCoreLifeThreadLocalityRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
   "axioms": [
@@ -7124,6 +7150,19 @@
  },
  {
   "theorem": "NonosExtraction.CapTableNeverFailsRefinement.syscall_caps_checks_system_CapabilityToken_can_device_secret_never_fails",
+  "file": "NonosExtraction/CapTableNeverFailsRefinement.lean",
+  "area": "Cap",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.CapTableNeverFailsRefinement.syscall_caps_checks_system_CapabilityToken_can_enrol_never_fails",
   "file": "NonosExtraction/CapTableNeverFailsRefinement.lean",
   "area": "Cap",
   "tier": "extracted",
