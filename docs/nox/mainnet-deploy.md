@@ -134,6 +134,7 @@ repeats it at the devnet fork block (`nox/vyper/docs/release-check.md`).
 ## Checklist
 
 - [ ] Every NOX row of the 0.9.4 privacy page passed; E-10 decided.
+- [ ] Each row of "Open before deployment" in `nox/vyper/docs/review/README.md` decided: the seed of the jury draw (J10, High) and of the audit (T1) first.
 - [ ] `CONFIG.json` holds the decided values; no treasury.
 - [ ] Fresh deployer, funded for about 34 million gas.
 - [ ] `plan` passed; `PLAN.json`, `DOSSIER.txt` and `send/` kept with the commit.

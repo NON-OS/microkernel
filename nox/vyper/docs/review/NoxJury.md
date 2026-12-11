@@ -146,8 +146,8 @@ When the draw block is more than 256 blocks old, or the bond epoch of
 the draw block has ended, the draw block moves forward. A party that
 dislikes the coming draw can only re-roll it if no one, including the
 other party, calls `draw` in that time. The proposer of the draw block
-can withhold it, and can also choose among block contents to pick its
-hash, as with any blockhash seed; the threat model states the first.
+can withhold it, and its builder can choose among block contents to
+pick its hash; J10 states what that lever is worth.
 
 ### J6 (Note) Votes
 
@@ -173,10 +173,54 @@ Only the clients fixed at construction may open a panel
 make only a static call to the bond. The verdict callback goes to the
 client that opened the panel and to no other address.
 
+### J10 (High, open) The builder of the draw block seats the jury
+
+Found when the audit seed of the TPM challenge (its T1) was bounded: the
+same lever holds here, and a panel decides more than an audit. The seed
+is `blockhash(drawBlock)`, five blocks after the panel opened, and the
+weights it lands on are fixed when the epoch began. Whoever builds the
+draw block, or wins its auction, computes the panel of every candidate
+hash off chain (any free header byte gives a new one) and publishes one
+that seats three machines of its own. No withholding is needed, and the
+party need not be a validator. For a party with a share `f` of the draw
+weight, a hash seats three of five with probability `P3(f)`, so it needs
+about `1 / P3(f)` tries:
+
+| `f` | `P3(f)` | tries |
+|---:|---:|---:|
+| 0.05 | 0.0012 | 863 |
+| 0.10 | 0.0086 | 117 |
+| 0.20 | 0.058 | 17 |
+| 0.33 | 0.205 | 5 |
+
+Each try is a few hashes and five `sample` reads, so all fit in one slot.
+Three bonded machines then decide a first panel: an order dispute, a
+release challenge, or a TPM challenge of a genuine machine, which the
+party slashes and takes half of as challenger, with the seat locks of
+the honest jurors it outvoted. An appeal excludes the jurors of the
+first panel and draws from a new draw block, which the party can buy
+again, so three more machines decide the appeal.
+`test_the_builder_of_the_draw_block_seats_three_and_slashes`
+(`tests/test_jury_draw_grind.py`, on the real bond, jury and TPM
+challenge) does it with three machines of 28 in under 1,000 tries; the
+hash the chain gives leaves the party a minority
+(`test_the_chain_hash_leaves_the_party_a_minority`).
+
+A fix needs a seed the builder cannot choose. The `prevrandao` of the
+draw block, proved by the caller of `draw` with the RLP header of that
+block checked against `blockhash`, leaves only the proposer of the block
+before it a lever, one bit at the cost of its block. Its price is a
+dependence on the header encoding: a fork that changes how a block hash
+is formed would stop every draw, and with it every jury, since the
+contract has no setter. The same choice is open for the audit seed
+([the audit seed](tpm-audit-seed.md)). Not applied: a decision before
+deployment.
+
 ## Open
 
-- None. J1 and J2 are fixed; the honest majority that J2 rests on is a
-  residual assumption below.
+- J10: the seed of the draw, a decision before deployment. Until it is
+  made, the honest majority that J2 rests on does not hold against a
+  party that can build or buy the draw block.
 
 ## Residual assumptions
 
