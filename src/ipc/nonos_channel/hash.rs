@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The IPC message checksum: a keyed BLAKE3 over both names, the timestamp
+//! and the payload, under a key derived at boot from the random source.
+
 use spin::Once;
 
 const DS_IPC_SECRET: &str = "NONOS:IPC:SECRET:v1";

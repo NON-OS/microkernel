@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capability enum: its definition, names, bit table and the guard that
+//! keeps the table and the enum in step.
+
 mod as_str;
 mod defs;
 mod display;

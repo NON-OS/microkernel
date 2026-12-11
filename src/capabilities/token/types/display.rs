@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! A token shown for a log line: its owner, how many capabilities it holds
+//! and its nonce. Never its signature.
+
 use super::CapabilityToken;
 
 impl core::fmt::Display for CapabilityToken {

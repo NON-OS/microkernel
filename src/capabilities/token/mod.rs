@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capability token: its creation, signature, nonce, revocation set,
+//! binary form and checks, and the signing key, re-exported as one surface.
+
 mod create;
 mod material;
 mod nonce;

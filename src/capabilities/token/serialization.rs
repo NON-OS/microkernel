@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The fixed 170 byte binary form of a token (version 2), written and read field
+//! by field in little endian.
+
 use crate::capabilities::bits::{bits_to_caps, caps_to_bits};
 
 use super::types::CapabilityToken;

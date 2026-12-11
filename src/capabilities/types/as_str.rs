@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The name of each capability, as logs and the shell show it.
+
 use super::Capability;
 
 impl Capability {

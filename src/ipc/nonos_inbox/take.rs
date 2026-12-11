@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Taking from an inbox as a stream: at most a given number of bytes from
+//! the front, the rest of a longer message kept first in line.
+
 extern crate alloc;
 
 use alloc::vec::Vec;

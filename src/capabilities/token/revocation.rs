@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The set of revoked tokens, by owner and nonce: revoke one, revoke all of
+//! those of an owner, and ask whether one is revoked.
+
 extern crate alloc;
 
 use alloc::collections::BTreeSet;

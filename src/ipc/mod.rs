@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-// IPC primitives.
-//
-//   * `nonos_inbox`  : bounded per-name queues; capsules enqueue/dequeue here.
-//   * `nonos_channel`: wire envelope (`IpcMessage`) + MAC-key bootstrap.
-//   * `kernel_ipc`   : router helpers consumed by `syscall::microkernel::ipc`.
-//   * `route_gate`   : the capability check of the router, which says a refusal.
+//! IPC primitives.
+//!
+//! - `nonos_inbox`: bounded per-name queues; capsules enqueue and dequeue here.
+//! - `nonos_channel`: the wire envelope (`IpcMessage`) and its MAC key at boot.
+//! - `kernel_ipc`: the router helpers `syscall::microkernel::ipc` calls.
+//! - `route_gate`: the capability check of the router, which says a refusal.
 
 pub mod kernel_ipc;
 pub mod nonos_channel;

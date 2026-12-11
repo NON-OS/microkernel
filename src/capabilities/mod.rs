@@ -14,16 +14,20 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Capabilities: the bits a process holds, the token that carries them, the
+//! core of the object model (`core`), the calls on held capabilities, and
+//! what a receive could not hand out (`undelivered`).
+
 extern crate alloc;
 
 mod bits;
 pub mod calls;
 pub mod core;
 pub mod held;
-pub mod watch;
 mod serial_debug;
 mod types;
 pub mod undelivered;
+pub mod watch;
 
 pub mod token;
 

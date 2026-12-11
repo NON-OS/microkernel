@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The capability check of the router, the last gate before a message is queued.
+
 use crate::process::caps;
 use crate::services::registry::{routes, ServiceEndpoint};
 

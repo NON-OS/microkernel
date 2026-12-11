@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! The token type: its fields, how it is built, what it may grant, the
+//! admin and broker authorities, and how it is shown.
+
 mod authority_admin;
 mod authority_broker;
 mod construct;

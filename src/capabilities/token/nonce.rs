@@ -14,6 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! Token nonces: one that only has to be unique, and one that must not be
+//! guessed and fails rather than come back as zeros.
+
 use core::sync::atomic::{AtomicU64, Ordering};
 
 static NONCE_COUNTER: AtomicU64 = AtomicU64::new(1);
