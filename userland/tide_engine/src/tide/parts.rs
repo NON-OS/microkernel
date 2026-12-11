@@ -65,20 +65,20 @@ impl<R: PartRead> Parts<R> {
         }
     }
 
-    /// `start..end` of the span into `buf`; bytes between parts are zero.
-    fn fill(&mut self, start: u64, end: u64, buf: &mut SpanBuf) -> Result<(), IoError> {
-        if self.parts.last().is_none_or(|(s, l)| end > s + l) || end < start {
+    /// The bytes of the span from `start` into `out`; bytes between parts are
+    /// zero.
+    pub fn read_into(&mut self, start: u64, out: &mut [u8]) -> Result<(), IoError> {
+        let end = start.checked_add(out.len() as u64).ok_or(IoError::Range)?;
+        if self.parts.last().is_none_or(|(s, l)| end > s + l) {
             return Err(IoError::Range);
         }
-        buf.bytes.clear();
-        buf.bytes.resize((end - start) as usize, 0);
-        (buf.base, buf.start, buf.len) = (start, 0, (end - start) as usize);
+        out.fill(0);
         for (k, (s, l)) in self.parts.clone().into_iter().enumerate() {
             let (from, to) = (start.max(s), end.min(s + l));
             let mut at = from;
             while at < to {
-                let out = &mut buf.bytes[(at - start) as usize..(to - start) as usize];
-                match self.reader.read(k, at - s, out)? {
+                let into = &mut out[(at - start) as usize..(to - start) as usize];
+                match self.reader.read(k, at - s, into)? {
                     0 => return Err(IoError::Range),
                     n => at += n as u64,
                 }
@@ -87,12 +87,24 @@ impl<R: PartRead> Parts<R> {
         self.read += end - start;
         Ok(())
     }
+
+    /// The whole length of the span, the end of the last part.
+    pub fn len(&self) -> u64 {
+        self.parts.last().map_or(0, |(s, l)| s + l)
+    }
+
+    pub fn is_empty(&self) -> bool {
+        self.len() == 0
+    }
 }
 
 impl<R: PartRead> Prefetch for Parts<R> {
     fn start(&mut self, start: u64, end: u64) {
         let mut buf = self.free.pop().unwrap_or_default();
-        let r = self.fill(start, end, &mut buf).map(|()| buf);
+        buf.bytes.clear();
+        buf.bytes.resize(end.saturating_sub(start) as usize, 0);
+        (buf.base, buf.start, buf.len) = (start, 0, buf.bytes.len());
+        let r = self.read_into(start, &mut buf.bytes).map(|()| buf);
         self.ready.push_back(r);
     }
 
@@ -105,10 +117,7 @@ impl<R: PartRead> Prefetch for Parts<R> {
     }
 
     fn read_at(&mut self, offset: u64, out: &mut [u8]) -> Result<(), IoError> {
-        let mut buf = SpanBuf::new();
-        self.fill(offset, offset + out.len() as u64, &mut buf)?;
-        out.copy_from_slice(buf.data());
-        Ok(())
+        self.read_into(offset, out)
     }
 
     fn bytes_read(&self) -> u64 {
