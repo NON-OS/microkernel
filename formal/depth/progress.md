@@ -159,9 +159,15 @@ The core now keeps the table of each process in a `Vec` with a derivation index 
 
 Already proved on the Vec core, in place of the readers and writers above: `get`, `at`, `addressable` and `handle_ok` return the cell and index views (`CapCoreViewRefinement.lean`); `put_link`, `parent_of`, `link` and `unlink` never fail and change no capability (`CapCoreLinksRefinement.lean`, `CapCoreLinkOpsRefinement.lean`); `put` never fails and writes exactly one capability (`CapCorePutRefinement.lean`).
 
-Since then, on the Vec core: Revoke refines `Formal.Cap.Step.revoke` over a well-formed derivation index (`IdxOk`), and on every outcome, `IndexBroken` included, empties the derivations of only the revoked slot (`revoke_step`, `revoke_safe`); Copy and Mint refine `Step.copy` and `Step.mint` (`copy_refines`, `mint_refines`). Move and Delete are open.
+Since then, on the Vec core: Revoke refines `Formal.Cap.Step.revoke` over a well-formed derivation index (`IdxOk`), and on every outcome, `IndexBroken` included, empties the derivations of only the revoked slot (`revoke_step`, `revoke_safe`); Copy and Mint refine `Step.copy` and `Step.mint` (`copy_refines`, `mint_refines`); Move and Delete refine `Step.move` and `Step.delete` (`move_refines`, `delete_refines`).
 
 Finding, `slot::reparent` (used by Move and Delete): its `while let Some(c) = at(tables, from).first` loop ends only if each pass takes `c` out of `from` child list. With a wrong index entry it does not: if `from` first entry names an empty slot, `unlink` finds no parent and leaves the entry, and `link` does nothing; if it names a capability whose parent is not `from`, that capability is re-pointed to `to` and the entry stays. Either way the call never returns. Revoke guards the same case with fuel, a parent-field check and a rebuild; `reparent` has none. Under `IdxOk` neither case arises, and `IdxOk` is not yet proved for every reachable state. Open: bound the loop and check `parent_of(c) == Some(from)`, or prove `IdxOk` reachable-invariant.
+
+`reparent` now has fuel, checks the parent field of each child, rebuilds the index once and answers false on a second failure (`reparent_spec`). The index invariant, held parents and full index coverage (`CoreInv`) hold of fresh tables and are kept by every call; with the 4,096-slot and 2^32-table bounds and named classes this is `Good`, and from a `Good` state every call of `step` refines `Formal.Cap.Step` and leaves a `Good` state (`fresh_good`, `step_good`, `step_refines_good`, `CapCoreReachRefinement.lean`).
+
+IPC transfer refines `Step.transfer` (`transfer_refines`, `CapCoreTransferRefinement.lean`), the caller `Acts` derived from the extracted IPC state. Two IPC facts are premises, and their preservation by send, receive, reply and the object lifecycle is open: `IpcRel` (the threads of the specification are the extracted ones) and `QueuesNamed` (the receiver at the head of an endpoint queue is blocked on that endpoint, not on an older object at the same queue index).
+
+The scoreboard counts 34 functions tied to the formal model, the core step and IPC transfer among them.
 
 ### W^X: what the model covers and what it does not
 
