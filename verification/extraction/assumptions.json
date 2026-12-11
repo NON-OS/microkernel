@@ -35337,9 +35337,35 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.Released.entry_keeps_abs",
+  "file": "NonosExtraction/HeldEntriesRefinement.lean",
+  "area": "Held",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.Released.named_ok",
   "file": "NonosExtraction/ReleasedReturnsRefinement.lean",
   "area": "Released",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "externals": [],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.Released.released_absI",
+  "file": "NonosExtraction/HeldEntriesRefinement.lean",
+  "area": "Held",
   "tier": "extracted",
   "axioms": [
    "propext",
