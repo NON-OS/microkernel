@@ -16,29 +16,38 @@
 """A file laid into a disk image at an LBA, its blocks shared with the
 image where the filesystem allows."""
 
+import errno
 import os
 
 SECTOR = 512
 
 
 def lay(img, path, lba, size):
-    """the bytes of `path` at `lba` of the open image. copy_file_range lets the
-    kernel share the blocks of the file with the image where its filesystem can
-    (XFS with reflink, btrfs: no new blocks for a 42 GB model) and copy in
-    the kernel elsewhere; a kernel that refuses it gets plain reads."""
+    """Write exactly `size` bytes from `path` at `lba` of the open image.
+
+    Use copy_file_range when available to share blocks or copy in the kernel.
+    Resume a short or refused kernel copy with bounded reads. Propagate a
+    short source or write error to the caller.
+    """
+    copy_range = getattr(os, "copy_file_range", None)
+    start = lba * SECTOR
     img.flush()
     with open(path, "rb") as src:
         done = 0
-        try:
-            while done < size:
-                n = os.copy_file_range(src.fileno(), img.fileno(), size - done,
-                                       done, lba * SECTOR + done)
-                if n == 0:
-                    break
-                done += n
-        except OSError:
-            pass
-        img.seek(lba * SECTOR + done)
+        while copy_range is not None and done < size:
+            try:
+                copied = copy_range(src.fileno(), img.fileno(), size - done, done, start + done)
+            except OSError:
+                break
+            if copied == 0:
+                break
+            done += copied
+        img.seek(start + done)
         src.seek(done)
-        while chunk := src.read(1 << 20):
-            img.write(chunk)
+        while done < size:
+            chunk = src.read(min(1 << 20, size - done))
+            if not chunk:
+                raise OSError(errno.EIO, "import ended before its planned size", path)
+            if img.write(chunk) != len(chunk):
+                raise OSError(errno.EIO, "short write to the image", img.name)
+            done += len(chunk)
