@@ -18,6 +18,7 @@
 
 mod cache;
 mod format;
+mod image;
 mod q4;
 mod rows;
 

@@ -1,0 +1,100 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! A cache as bytes, for hibernation: a header naming its format, its
+//! shared prefix length and its own positions, then every layer key
+//! and value rows, then the SHA-256 of all of it, so a cache that comes back
+//! changed is refused. The prefix is not in the image; it is reattached by
+//! id.
+
+use super::rows::Rows;
+use super::{KvCache, KvFormat};
+use alloc::sync::Arc;
+use alloc::vec::Vec;
+use nonos_hash::sha256;
+use tide_abi::KvBits;
+
+const MAGIC: u32 = 0x4B45_4454; // "TDEK"
+const HEADER: usize = 32;
+
+fn word(b: &[u8], at: usize) -> u64 {
+    let mut w = [0u8; 8];
+    w.copy_from_slice(&b[at..at + 8]);
+    u64::from_le_bytes(w)
+}
+
+impl KvCache {
+    /// The positions of the cache as bytes.
+    pub fn image(&self) -> Vec<u8> {
+        let own = self.len() - self.base_len;
+        let mut out = Vec::with_capacity(HEADER + self.bytes());
+        out.extend_from_slice(&MAGIC.to_le_bytes());
+        out.extend_from_slice(&(self.format.bits as u32).to_le_bytes());
+        for v in [self.format.width as u64, self.k.len() as u64, self.base_len as u64] {
+            out.extend_from_slice(&v.to_le_bytes());
+        }
+        for rows in self.k.iter().chain(self.v.iter()) {
+            out.extend_from_slice(rows.raw(own));
+        }
+        let digest = sha256(&out);
+        out.extend_from_slice(&digest);
+        out
+    }
+
+    /// The cache an image holds, on `base` when it was made on a prefix of
+    /// that length; None for an image that is not one this cache could make.
+    pub fn from_image(bytes: &[u8], base: Option<Arc<KvCache>>) -> Option<KvCache> {
+        let sealed = bytes.len().checked_sub(32)?;
+        let (bytes, digest) = bytes.split_at(sealed);
+        if bytes.len() < HEADER
+            || sha256(bytes) != digest
+            || u32::from_le_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]) != MAGIC
+        {
+            return None;
+        }
+        let bits =
+            KvBits::from_u32(u32::from_le_bytes([bytes[4], bytes[5], bytes[6], bytes[7]])).ok()?;
+        let (width, layers, base_len) =
+            (word(bytes, 8) as usize, word(bytes, 16) as usize, word(bytes, 24) as usize);
+        let format = KvFormat { bits, width };
+        if base.as_ref().map_or(0, |b| b.len()) != base_len
+            || base.as_ref().is_some_and(|b| b.format != format)
+        {
+            return None;
+        }
+        let per_position = format.keys().row_bytes() + format.row_bytes();
+        let body = &bytes[HEADER..];
+        if layers == 0 || per_position == 0 || !body.len().is_multiple_of(layers * per_position) {
+            return None;
+        }
+        let own = body.len() / (layers * per_position);
+        let mut c = match base {
+            Some(b) => KvCache::on(b),
+            None => KvCache::new(format, layers),
+        };
+        if c.k.len() != layers {
+            return None;
+        }
+        let (kb, vb) = (own * format.keys().row_bytes(), own * format.row_bytes());
+        let (keys, values) = body.split_at(layers * kb);
+        for (rows, chunk) in c.k.iter_mut().zip(keys.chunks_exact(kb.max(1))) {
+            *rows = Rows::from_raw(&format.keys(), chunk);
+        }
+        for (rows, chunk) in c.v.iter_mut().zip(values.chunks_exact(vb.max(1))) {
+            *rows = Rows::from_raw(&format, chunk);
+        }
+        Some(c)
+    }
+}

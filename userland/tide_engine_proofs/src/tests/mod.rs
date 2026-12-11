@@ -22,6 +22,7 @@ mod f16;
 mod forward;
 mod forward_batch;
 mod gguf;
+mod hibernate;
 mod kv;
 mod kv_formats;
 mod models;

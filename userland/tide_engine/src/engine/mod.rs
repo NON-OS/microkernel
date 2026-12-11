@@ -20,6 +20,7 @@
 
 mod draft;
 mod finish;
+mod hibernate;
 mod prefix;
 mod receipts;
 mod request;
@@ -30,6 +31,7 @@ mod state;
 mod submit;
 mod wave_plan;
 
+pub use hibernate::Vault;
 pub use prefix::Prefix;
 pub use request::Request;
 pub use runner::{Resident, Runner, Streamed};

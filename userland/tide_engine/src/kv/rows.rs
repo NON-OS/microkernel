@@ -48,6 +48,15 @@ impl Rows {
         self.bytes.truncate(len * self.row);
     }
 
+    /// The first `len` rows' bytes, as an image holds them.
+    pub fn raw(&self, len: usize) -> &[u8] {
+        &self.bytes[..len * self.row]
+    }
+
+    pub fn from_raw(f: &KvFormat, raw: &[u8]) -> Rows {
+        Rows { bytes: raw.to_vec(), row: f.row_bytes() }
+    }
+
     pub fn bytes(&self) -> usize {
         self.bytes.len()
     }

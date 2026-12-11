@@ -74,6 +74,7 @@ dependencies = [
 name = "tide_bench"
 version = "0.1.0"
 dependencies = [
+ "nonos_hash",
  "rayon",
  "tide_abi",
  "tide_engine",

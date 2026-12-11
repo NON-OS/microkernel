@@ -58,6 +58,7 @@ impl Engine {
             bytes_streamed,
             sessions_alive: self.sessions.len() as u32,
             sessions_active: self.sessions.iter().filter(|s| s.busy()).count() as u32,
+            sessions_asleep: self.sessions.iter().filter(|s| s.asleep).count() as u32,
             drafted_accepted: self.accepted,
             models_open: 1 + self.draft.is_some() as u32,
             kv_bytes: self

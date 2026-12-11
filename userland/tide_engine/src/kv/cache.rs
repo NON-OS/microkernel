@@ -30,9 +30,9 @@ pub struct KvCache {
     pub format: KvFormat,
     /// The shared prefix, positions 0..base_len, read and never written.
     base: Option<Arc<KvCache>>,
-    base_len: usize,
-    k: Vec<Rows>,
-    v: Vec<Rows>,
+    pub(super) base_len: usize,
+    pub(super) k: Vec<Rows>,
+    pub(super) v: Vec<Rows>,
 }
 
 impl KvCache {

@@ -50,6 +50,8 @@ pub struct Session {
     pub cached: usize,
     pub request: Option<Request>,
     pub draft: Draft,
+    /// Its cache is in the vault and it rides no wave until it wakes.
+    pub asleep: bool,
 }
 
 impl Session {
@@ -58,8 +60,9 @@ impl Session {
         &self.context[self.cached..]
     }
 
-    /// Whether the session has work for a wave.
+    /// Whether the session has work for a wave: a running request, and
+    /// its cache in memory.
     pub fn busy(&self) -> bool {
-        self.request.as_ref().is_some_and(|r| r.running())
+        !self.asleep && self.request.as_ref().is_some_and(|r| r.running())
     }
 }
