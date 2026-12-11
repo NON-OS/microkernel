@@ -48,12 +48,15 @@ fn pinned(file: &str) -> Option<(u64, String)> {
 #[test]
 fn qwen_digests_match_the_personality() {
     let rows = rows();
-    assert_eq!(rows.len(), 18, "every file of the model set");
+    assert_eq!(rows.len(), 19, "every file of the model set");
     let mut checked = 0;
     for (file, bytes, digest) in &rows {
         assert_eq!(digest.len(), 64, "{file}");
         assert!(digest.bytes().all(|b| b.is_ascii_hexdigit() && !b.is_ascii_uppercase()), "{file}");
         assert!(file.len() < 49, "{file}: longer than the data volume keeps");
+        if file.starts_with("qwen2.5-coder-0.5b") {
+            assert!(pinned(file).is_none(), "the stock mix is the one Qwen file not pinned");
+        }
         if let Some(pin) = pinned(file) {
             assert_eq!(pin, (*bytes, digest.clone()), "{file} differs from its pin");
             checked += 1;

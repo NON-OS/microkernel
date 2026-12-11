@@ -11,7 +11,11 @@ the task graph (`role <role> <model>`, `abi/task_graph.md`) by its tier name.
 
 The Qwen files are the ones the signed personality already pins
 (`userland/capsule_linux/src/linux/file/models/pinned_*.rs`); the digests
-here are copied from those tables and must stay equal to them. The DeepSeek
+here are copied from those tables and must stay equal to them. The one
+exception is coder-0.5b, Qwen Q4_K_M of Qwen2.5-Coder-0.5B, not
+pinned by the personality: llama.cpp keeps most of its tensors in Q5_0
+and Q8_0, since its rows are not whole 256-value blocks, so it is the
+stock K_M mix the formats of the engine are booted on. The DeepSeek
 files are not pinned by the personality yet: no first-party GGUF exists, so
 they are third-party conversions of `deepseek-ai` weights, named with
 their repository. Pinning them, which signs them into the catalogue the
@@ -41,6 +45,7 @@ through the waves of Tide.
 | | qwen2.5-coder-32b-q4_k_m-00002-of-00003.gguf | 7943826304 | de1e27aa436e0856582eed095418fd3db8538b0d5d6e71b6362208b3a7f6d16f | |
 | | qwen2.5-coder-32b-q4_k_m-00003-of-00003.gguf | 3917389312 | 4d893bec57ae6b2c898c0f2f0f9804a5d855dc7091255b76f3671cb8787919fe | |
 | coder-v2-lite | DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf | 10364416768 | 603bd3f8a0281d16571da7c08bd661ee17ff0d1be6fcbd1b42242da257ef0bb8 | bartowski/DeepSeek-Coder-V2-Lite-Instruct-GGUF |
+| coder-0.5b | qwen2.5-coder-0.5b-q4_k_m.gguf | 491400064 | 1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32 | Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF |
 
 DeepSeek-Coder-V2-Lite is the `deepseek2` architecture: latent attention,
 YaRN stretched rotary, and 64 experts, 6 used, beside 2 shared ones. The

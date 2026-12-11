@@ -59,6 +59,7 @@ pub const MODELS: &[Entry] = &[
     Entry { tier: "coder-32b", file: "qwen2.5-coder-32b-q4_k_m-00002-of-00003.gguf", bytes: 7943826304, sha256: "de1e27aa436e0856582eed095418fd3db8538b0d5d6e71b6362208b3a7f6d16f" },
     Entry { tier: "coder-32b", file: "qwen2.5-coder-32b-q4_k_m-00003-of-00003.gguf", bytes: 3917389312, sha256: "4d893bec57ae6b2c898c0f2f0f9804a5d855dc7091255b76f3671cb8787919fe" },
     Entry { tier: "coder-v2-lite", file: "DeepSeek-Coder-V2-Lite-Instruct-Q4_K_M.gguf", bytes: 10364416768, sha256: "603bd3f8a0281d16571da7c08bd661ee17ff0d1be6fcbd1b42242da257ef0bb8" },
+    Entry { tier: "coder-0.5b", file: "qwen2.5-coder-0.5b-q4_k_m.gguf", bytes: 491400064, sha256: "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32" },
     Entry { tier: "qwen3-4b", file: "Qwen3-4B-Q4_K_M.gguf", bytes: 2497280256, sha256: "7485fe6f11af29433bc51cab58009521f205840f5b4ae3a32fa7f92e8534fdf5" },
     Entry { tier: "qwen3-8b", file: "Qwen3-8B-Q4_K_M.gguf", bytes: 5027783488, sha256: "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785" },
     Entry { tier: "qwen3-30b-a3b", file: "Qwen3-30B-A3B-Q4_K_M.gguf", bytes: 18556685824, sha256: "0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5" },
