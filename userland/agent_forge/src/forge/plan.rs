@@ -47,10 +47,11 @@ pub fn plan<E: Engine>(
     prompt: &str,
     seals: &[(String, String)],
 ) -> Result<Plan, ForgeError> {
-    let mut refused: Option<String> = None;
+    let mut refused: Option<(String, String)> = None;
     let mut tokens = 0;
     for try_no in 0..cfg.plans {
-        let messages = planner(prompt, seals, refused.as_deref());
+        let messages =
+            planner(prompt, seals, refused.as_ref().map(|(a, w)| (a.as_str(), w.as_str())));
         let ask = Ask {
             model: &cfg.models[Role::Planner as usize],
             messages: &messages,
@@ -65,10 +66,11 @@ pub fn plan<E: Engine>(
         match parse(text.as_bytes()) {
             Ok(graph) => return Ok(Plan { graph, text, tokens, planned: true }),
             Err(e) => {
-                refused = Some(match text.lines().nth(e.line.wrapping_sub(1)) {
+                let why = match text.lines().nth(e.line.wrapping_sub(1)) {
                     Some(line) => format!("{} (in the line `{line}`)", e.why),
                     None => e.why.to_string(),
-                });
+                };
+                refused = Some((answer.text, why));
             }
         }
     }
@@ -76,7 +78,7 @@ pub fn plan<E: Engine>(
     let g = parse(text.as_bytes()).map_err(|e| {
         ForgeError::Plan(format!(
             "{} and the one-task plan: {}",
-            refused.unwrap_or_default(),
+            refused.map(|(_, why)| why).unwrap_or_default(),
             e.why
         ))
     })?;

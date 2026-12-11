@@ -42,21 +42,29 @@ after api store\n\
 writes api src/api\n\
 proves api tests/sealed/test_api.py";
 
-pub fn planner(prompt: &str, sealed: &[(String, String)], refused: Option<&str>) -> Vec<Message> {
+/// The conversation of the planner; `refused` is its last answer and why the
+/// graph it made was refused, shown as the exchange it was.
+pub fn planner(
+    prompt: &str,
+    sealed: &[(String, String)],
+    refused: Option<(&str, &str)>,
+) -> Vec<Message> {
     let paths: Vec<&str> = sealed.iter().map(|(p, _)| p.as_str()).collect();
     let mut u = format!("Project: {prompt}\n\nSealed tests: {}\n", paths.join(", "));
     for (path, text) in sealed {
         u.push_str(&format!("\n{path}:\n```\n{text}```\n"));
     }
-    if let Some(why) = refused {
-        u.push_str(&format!(
-            "\nYour last plan was refused: {why}\nWrite it again, as lines only.\n"
-        ));
-    }
-    vec![
+    let mut out = vec![
         Message::system(RULES),
         Message::user(EXAMPLE_ASKED),
         Message::assistant(EXAMPLE_ANSWER),
         Message::user(u),
-    ]
+    ];
+    if let Some((answer, why)) = refused {
+        out.push(Message::assistant(answer));
+        out.push(Message::user(format!(
+            "That plan was refused: {why}. Write the whole plan again, as lines only."
+        )));
+    }
+    out
 }
