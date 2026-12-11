@@ -64,6 +64,7 @@ mod posix_tests;
 mod progress_tests;
 mod pytest_diff_tests;
 mod raised_tests;
+mod raiser_tests;
 mod rebuild_tests;
 mod receipt_tests;
 mod recover_tests;

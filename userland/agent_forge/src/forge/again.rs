@@ -21,6 +21,7 @@
 
 use super::applied::Applied;
 use super::posix::bashisms;
+use super::raiser::raiser;
 use super::shadow::shadows;
 use crate::agents::{written, TESTS_FAILED};
 use crate::tree::Change;
@@ -35,7 +36,11 @@ pub fn red(
     report: &str,
     told: Option<&str>,
 ) -> String {
-    let (again, hidden, bash) = (again(told, report), shadows(change), bashisms(change));
+    let again = match again(told, report) {
+        "" => String::new(),
+        said => raiser(change, report).unwrap_or_else(|| said.to_string()),
+    };
+    let (hidden, bash) = (shadows(change), bashisms(change));
     let refused = applied.outside();
     let missed = applied.told();
     format!(
