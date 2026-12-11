@@ -20,6 +20,7 @@
 //! through `Host`, and runs the waves between messages.
 
 mod dispatch;
+mod finished;
 mod host;
 mod jury;
 mod models;
