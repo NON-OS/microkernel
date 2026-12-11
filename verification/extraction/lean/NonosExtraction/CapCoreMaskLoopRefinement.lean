@@ -22,25 +22,25 @@ namespace NonosExtraction.CapCoreMask
 
 theorem narrow_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s0 : St)
     (pid : Std.U32) (i : Std.Usize) (hi : i.val = pid.val) (m : Std.U64)
-    (h64 : System.Platform.numBits = 64) :
+    (h64 : System.Platform.numBits = 64) (n : Nat) :
     ∀ (t : Tables) (clock : Std.U64) (gone slot : Std.Usize),
-      Good P kd t → liveB t pid = true → 1 ≤ slot.val → slot.val ≤ 4096 → gone.val ≤ slot.val →
+      Good P kd t → t.val.length = n → liveB t pid = true → 1 ≤ slot.val → slot.val ≤ 4096 → gone.val ≤ slot.val →
       (∀ hd : Std.U32, hd.val < slot.val → ∀ k, cell t ⟨pid, hd⟩ = some k →
         Formal.has m.val k.class.val = true) →
       clock.val + (4096 - slot.val) ≤ U64.max →
-      MReached P kd s0 t clock pid.val m.val →
+      MReached P kd s0 t clock pid.val m.val gone.val →
     capabilities.core.mask.narrow_loop t clock pid m i gone slot ⦃ R =>
-      Good P kd R.2.1 ∧ liveB R.2.1 pid = true ∧
+      Good P kd R.2.1 ∧ R.2.1.val.length = n ∧ liveB R.2.1 pid = true ∧
       (∀ hd k, cell R.2.1 ⟨pid, hd⟩ = some k → Formal.has m.val k.class.val = true) ∧
-      MReached P kd s0 R.2.1 R.2.2 pid.val m.val ⦄ := by
-  intro t clock gone slot G hl hs1 hs2 hg had hclk hr
+      MReached P kd s0 R.2.1 R.2.2 pid.val m.val R.1.val ⦄ := by
+  intro t clock gone slot G hn hl hs1 hs2 hg had hclk hr
   unfold capabilities.core.mask.narrow_loop
   apply loop.spec_decr_nat
     (measure := fun (st : Tables × Std.U64 × Std.Usize × Std.Usize) => 4097 - st.2.2.2.val)
-    (inv := NarrowInv P kd s0 pid m)
-  · rintro ⟨t2, c2, g2, sl⟩ ⟨G2, hl2, hs3, hs4, hg2, had2, hclk2, hr2⟩
+    (inv := NarrowInv P kd s0 pid m n)
+  · rintro ⟨t2, c2, g2, sl⟩ ⟨G2, hn2, hl2, hs3, hs4, hg2, had2, hclk2, hr2⟩
     unfold capabilities.core.mask.narrow_loop.body NarrowInv
-    simp only at G2 hl2 hs3 hs4 hg2 had2 hclk2 hr2
+    simp only at G2 hn2 hl2 hs3 hs4 hg2 had2 hclk2 hr2
     step*
     · have := lt_of_liveB hl2; rw [hi]; exact this
     · rename_i hlt
@@ -63,7 +63,7 @@ theorem narrow_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       | none =>
         simp only [bind_tc_ok]
         step*
-        refine ⟨G2, hl2, by scalar_tac, by scalar_tac, by scalar_tac, ?_, by scalar_tac, hr2, by scalar_tac⟩
+        refine ⟨G2, hn2, hl2, by scalar_tac, by scalar_tac, by scalar_tac, ?_, by scalar_tac, hr2, by scalar_tac⟩
         intro hd hlt' k hk
         by_cases he : hd.val = sl.val
         · rw [hsame hd he, hcell] at hk; cases hk
@@ -72,7 +72,7 @@ theorem narrow_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
         step with shut_out_spec
         split
         · rename_i hb
-          obtain ⟨s, hsteps, habs, hacts⟩ := hr2
+          obtain ⟨s, hsteps, habs, hacts, hsb, h0, hi0⟩ := hr2
           simp only [lift, bind_tc_ok]
           obtain ⟨⟨r, u, c3⟩, hres, hpost⟩ := WP.spec_imp_exists
             (mask_delete P kd s t2 c2 pid (UScalar.cast .U32 sl) k m.val G2 h64 hl2 hcell (by scalar_tac) habs hacts)
@@ -85,8 +85,9 @@ theorem narrow_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
             have ho := okB_of_cell (t := t2) (x := ⟨pid, UScalar.cast .U32 sl⟩) (by rw [hcell]; simp)
             have ho' : okB u pid (UScalar.cast .U32 sl) = true := by rw [hok]; exact ho
             exact liveB_of_okB ho'
-          refine ⟨Gu, hlu, by scalar_tac, by scalar_tac, by scalar_tac, ?_, by scalar_tac,
-            ⟨_, Steps.tail hsteps hstep, habs', acts_deletePost _ _ _ _ hacts⟩, by scalar_tac⟩
+          refine ⟨Gu, by rw [rows_length hrows, hn2], hlu, by scalar_tac, by scalar_tac, by scalar_tac, ?_, by scalar_tac,
+            ⟨_, Steps.tail hsteps hstep, habs', acts_deletePost _ _ _ _ hacts, sameBut_deletePost _ _ hsb,
+              fun e => by scalar_tac, fun _ => ipc_reached _ _ g2.val h0 hi0⟩, by scalar_tac⟩
           intro hd hlt' k' hk'
           rw [hcells] at hk'
           split at hk'
@@ -107,7 +108,7 @@ theorem narrow_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
               · exact had2 hd hlt2 k0 e
         · rename_i hb
           step*
-          refine ⟨G2, hl2, by scalar_tac, by scalar_tac, by scalar_tac, ?_, by scalar_tac, hr2, by scalar_tac⟩
+          refine ⟨G2, hn2, hl2, by scalar_tac, by scalar_tac, by scalar_tac, ?_, by scalar_tac, hr2, by scalar_tac⟩
           intro hd hlt' k' hk'
           by_cases he : hd.val = sl.val
           · rw [hsame hd he, hcell] at hk'; cases hk'
@@ -118,7 +119,7 @@ theorem narrow_loop_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
       have hil : i.val < t2.val.length := by have := lt_of_liveB hl2; rw [hi]; exact this
       have hT : t2.val[pid.val]? = some t := by
         rw [← hi, List.getElem?_eq_getElem hil, t_post]
-      exact ⟨G2, hl2, admit_rest hT (by scalar_tac) had2, hr2⟩
-  · exact ⟨G, hl, hs1, hs2, hg, had, hclk, hr⟩
+      exact ⟨G2, hn2, hl2, admit_rest hT (by scalar_tac) had2, hr2⟩
+  · exact ⟨G, hn, hl, hs1, hs2, hg, had, hclk, hr⟩
 
 end NonosExtraction.CapCoreMask

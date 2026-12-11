@@ -100,11 +100,12 @@ theorem length_shape {t u : Tables} (h : SameShape t u) : u.val.length = t.val.l
 
 /-- The invariant of `narrow_loop`, over its state (tables, clock, count, slot). -/
 def NarrowInv (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (s0 : St) (pid : Std.U32)
-    (m : Std.U64) (st : Tables × Std.U64 × Std.Usize × Std.Usize) : Prop :=
-  Good P kd st.1 ∧ liveB st.1 pid = true ∧ 1 ≤ st.2.2.2.val ∧ st.2.2.2.val ≤ 4096 ∧
+    (m : Std.U64) (n : Nat) (st : Tables × Std.U64 × Std.Usize × Std.Usize) : Prop :=
+  Good P kd st.1 ∧ st.1.val.length = n ∧ liveB st.1 pid = true ∧ 1 ≤ st.2.2.2.val ∧ st.2.2.2.val ≤ 4096 ∧
   st.2.2.1.val ≤ st.2.2.2.val ∧
   (∀ hd : Std.U32, hd.val < st.2.2.2.val → ∀ k, cell st.1 ⟨pid, hd⟩ = some k →
     Formal.has m.val k.class.val = true) ∧
   st.2.1.val + (4096 - st.2.2.2.val) ≤ U64.max ∧ MReached P kd s0 st.1 st.2.1 pid.val m.val
+    st.2.2.1.val
 
 end NonosExtraction.CapCoreMask

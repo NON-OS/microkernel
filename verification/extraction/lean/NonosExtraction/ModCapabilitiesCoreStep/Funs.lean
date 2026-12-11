@@ -3111,6 +3111,30 @@ def capabilities.core.mask.narrow
   let s := index_mut_back { t with mask }
   capabilities.core.mask.narrow_loop s clock pid mask i 0#usize 1#usize
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::mask::set_mask]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/mask.rs', lines 39:0-48:1
+    Visibility: public -/
+def capabilities.core.mask.set_mask
+  (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
+  (mask : Std.U64) :
+  Result (Std.Usize × capabilities.core.life.Held)
+  := do
+  let b ← capabilities.core.life.Held.owned h pid key
+  if b
+  then
+    let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut h.tables)
+    let (gone, s1, i) ← capabilities.core.mask.narrow s h.clock pid mask
+    if gone > 0#usize
+    then
+      let v := deref_mut_back s1
+      let s2 := alloc.vec.Vec.deref v
+      let (_, i1) ← capabilities.core.ipc.cancel.cancel_gone s2 h.ipc
+      ok (gone, { h with tables := v, ipc := i1, clock := i })
+    else
+      let v := deref_mut_back s1
+      ok (gone, { h with tables := v, clock := i })
+  else ok (0#usize, h)
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::reach]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 67:4-74:5
     Visibility: public -/

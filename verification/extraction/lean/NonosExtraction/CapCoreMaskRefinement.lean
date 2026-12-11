@@ -36,9 +36,11 @@ theorem narrow_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
     (hl : liveB tb pid = true) (hclk : c.val + 4096 ≤ U64.max)
     (hacts : Acts (CapCoreView.abs kd base tb c) pid.val) (hceil : Formal.Within m.val P.ceiling) :
     capabilities.core.mask.narrow tb c pid m ⦃ R =>
-      Good P kd R.2.1 ∧ liveB R.2.1 pid = true ∧
+      Good P kd R.2.1 ∧ R.2.1.val.length = tb.val.length ∧ liveB R.2.1 pid = true ∧
       ∃ s, Steps P (CapCoreView.abs kd base tb c) s ∧ Step P s (maskSetPost s pid.val m.val) ∧
-        CapCoreView.abs kd s R.2.1 R.2.2 = maskSetPost s pid.val m.val ⦄ := by
+        CapCoreView.abs kd s R.2.1 R.2.2 = maskSetPost s pid.val m.val ∧
+        SameBut (CapCoreView.abs kd base tb c) s ∧ (R.1.val = 0 → s = CapCoreView.abs kd base tb c) ∧
+        (0 < R.1.val → s.ipc = cancelGone s (CapCoreView.abs kd base tb c).ipc) ⦄ := by
   unfold capabilities.core.mask.narrow
   step*
   · have hi : i.val = pid.val := by rw [i_post]; exact cast_u32_usize pid
@@ -64,11 +66,11 @@ theorem narrow_spec (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
         · rename_i hc; exact absurd h0 hc.2
         · cases hk
       · cases hk
-    apply WP.spec_mono (narrow_loop_spec P kd (CapCoreView.abs kd base tb c) pid i hi m h64
-      _ c 0#usize 1#usize Gu hlu (by simp) (by simp) (by simp) had0 (by simp; omega)
-      ⟨_, Steps.refl _, habs, hacts⟩)
-    rintro ⟨g, R1, R2⟩ ⟨GR, hlR, hadR, s, hst, habsR, hactsR⟩
-    refine ⟨GR, hlR, s, hst, Step.maskSet s pid.val m.val hactsR.1 hceil ?_, habsR⟩
+    apply WP.spec_mono (narrow_loop_spec P kd (CapCoreView.abs kd base tb c) pid i hi m h64 tb.val.length
+      _ c 0#usize 1#usize Gu (by simp [Slice.set_val_eq]) hlu (by simp) (by simp) (by simp) had0 (by simp; omega)
+      ⟨_, Steps.refl _, habs, hacts, rfl, fun _ => rfl, fun h => by simp at h⟩)
+    rintro ⟨g, R1, R2⟩ ⟨GR, hnR, hlR, hadR, s, hst, habsR, hactsR, hsb, h0, hi0⟩
+    refine ⟨GR, hnR, hlR, s, hst, Step.maskSet s pid.val m.val hactsR.1 hceil ?_, habsR, hsb, h0, hi0⟩
     intro h k hk
     have hk2 : (CapCoreView.abs kd s R1 R2).lookup ⟨pid.val, h⟩ = some k := by
       rw [habsR, lookup_maskSetPost]; exact hk
