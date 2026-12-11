@@ -28,7 +28,7 @@ the Vyper set.
 
 The contracts are paired at construction and refuse to deploy otherwise:
 
-- NoxMachineBond takes the token, treasury, settlement, jury, release
+- NoxMachineBond takes the token, settlement, jury, release
   registry, the quote check (its runtime code hash is a constant), up to three
   further client contracts, one to four enrolment roots, up to four genesis
   releases, the minimum bond, and the held-bond cap start and ceiling. The
@@ -39,8 +39,9 @@ The contracts are paired at construction and refuse to deploy otherwise:
 - NoxJury takes the bond, the settlement and up to four clients, and requires
   `bond.jury()` to be itself, `bond.settlement()` to be the settlement, and
   each client to be a bond client.
-- NoxReleaseRegistry takes the bond, jury, treasury, jury fee and challenge
-  stake, and requires `bond.isClient(self)`.
+- NoxReleaseRegistry takes the bond, jury, jury fee and challenge stake, and
+  requires `bond.isClient(self)`. No contract takes a treasury: what one
+  would receive is burned with `burn` on $NOX.
 
 ## 2. Token behaviour the contracts rely on
 
@@ -145,8 +146,8 @@ Any validly signed Statement, of any kind, is evidence for a slash:
 
 The slash of a client (`slashFor`, reason 3) follows a verdict it received. Each
 takes the whole bond of the machine: half is credited to the prover, the rest is
-spread over the other active bonds, or credited to the treasury when none
-is active. A slashed machine id cannot register again.
+spread over the other active bonds, or burned when none is active
+(`Burned`). A slashed machine id cannot register again.
 
 ## 5. The TPM quote
 

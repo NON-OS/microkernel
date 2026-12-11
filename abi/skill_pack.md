@@ -2,7 +2,7 @@
 
 A skill pack is what a NONOS machine lists when it offers a LoRA adapter it
 trained on its own verified work: listing kind 2, skill pack
-([NOX_WORK_V1_CALLS.md](NOX_WORK_V1_CALLS.md), NoxWorkSettlement). `forge pack` writes one;
+([NOX_WORK_V1_SETTLE_CALLS.md](NOX_WORK_V1_SETTLE_CALLS.md)). `forge pack` writes one;
 `forge examples` and `tools/nonos-agent-learn.py` make what goes in it.
 
 ## Files

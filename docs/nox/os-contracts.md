@@ -8,8 +8,8 @@ set; the Solidity contracts in `nox/package/contracts` are a test reference
 for the differential fuzz and are never deployed. The contracts are
 specified in `nox/vyper/docs/specification.md`, their trust in
 `nox/vyper/docs/threat-model.md`, their money in `nox/vyper/docs/economics.md`,
-and their interface to the OS in `abi/NOX_WORK_V1.md` and
-`abi/NOX_WORK_V1_CALLS.md`. Each OS feature and the contract that serves it
+and their interface to the OS in `abi/NOX_WORK_V1.md`,
+`abi/NOX_WORK_V1_CALLS.md` and `abi/NOX_WORK_V1_SETTLE_CALLS.md`. Each OS feature and the contract that serves it
 is listed in [`os-features.md`](os-features.md).
 
 ## The token
@@ -87,7 +87,7 @@ order id indexed, to `NoxChunkEscrow`; `settle_proto/src/registry_log.rs`
 indexed parameters as the reader takes them) to `NoxListingRegistry`; and
 the answers the landed check of the wallet reads
 (`capsule_wallet_nonos/src/wallet/intent/landed.rs`), `releaseOf` four
-words and `anchoredAt` as one `uint64`, to the two contracts. The
+words and `anchoredAt` one `uint64`, to the two contracts. The
 differences that remain:
 
 | OS expects | Vyper set has | Where the OS uses it |
