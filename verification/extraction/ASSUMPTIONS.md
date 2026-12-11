@@ -18,7 +18,8 @@ three is present, so the release identity is unaffected by everything below.
 
 ## The decision procedure
 
-**`<theorem>._native.bv_decide.ax_N`**, 11 theorems.
+**`<theorem>._native.bv_decide.ax_N`**, 3 theorems: `borrow_decides_less_than`
+and the two comparisons built on it (`Closure.lean`).
 
 `bv_decide` reduces a bitvector goal to SAT, runs a solver, and checks the
 resulting LRAT certificate. The check runs as compiled code rather than in the

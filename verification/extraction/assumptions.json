@@ -37176,35 +37176,29 @@
  },
  {
   "theorem": "NonosExtraction.Shapes.carrying_a_union_is_carrying_both",
-  "file": "NonosExtraction/Shapes.lean",
-  "area": "Shapes",
+  "file": "NonosExtraction/MaskBits.lean",
+  "area": "Mask",
   "tier": "extracted",
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "carrying_a_union_is_carrying_both._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "carrying_a_union_is_carrying_both._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Shapes.carrying_survives_more_flags",
-  "file": "NonosExtraction/Shapes.lean",
-  "area": "Shapes",
+  "file": "NonosExtraction/MaskBits.lean",
+  "area": "Mask",
   "tier": "extracted",
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "carrying_survives_more_flags._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "carrying_survives_more_flags._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Shapes.constant_classifier_is_total",
@@ -37238,19 +37232,16 @@
  },
  {
   "theorem": "NonosExtraction.Shapes.masking_keeps_nothing_outside",
-  "file": "NonosExtraction/Shapes.lean",
-  "area": "Shapes",
+  "file": "NonosExtraction/MaskBits.lean",
+  "area": "Mask",
   "tier": "extracted",
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "masking_keeps_nothing_outside._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "masking_keeps_nothing_outside._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Shapes.the_empty_mask_is_always_carried",
@@ -42315,19 +42306,16 @@
  },
  {
   "theorem": "NonosExtraction.Uefi.the_join_contains_both",
-  "file": "NonosExtraction/UefiRefinement.lean",
-  "area": "Uefi",
+  "file": "NonosExtraction/MaskBits.lean",
+  "area": "Mask",
   "tier": "extracted",
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "the_join_contains_both._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "the_join_contains_both._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Uefi.the_join_is_above_both",
@@ -42355,19 +42343,16 @@
  },
  {
   "theorem": "NonosExtraction.Uefi.the_meet_is_contained_in_both",
-  "file": "NonosExtraction/UefiRefinement.lean",
-  "area": "Uefi",
+  "file": "NonosExtraction/MaskBits.lean",
+  "area": "Mask",
   "tier": "extracted",
   "axioms": [
    "propext",
    "Classical.choice",
-   "Quot.sound",
-   "the_meet_is_contained_in_both._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "the_meet_is_contained_in_both._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.Uefi.the_raw_word_round_trips",
@@ -42471,19 +42456,15 @@
  },
  {
   "theorem": "NonosExtraction.Uefi.truncation_loses_nothing_defined",
-  "file": "NonosExtraction/UefiRefinement.lean",
-  "area": "Uefi",
+  "file": "NonosExtraction/MaskBits.lean",
+  "area": "Mask",
   "tier": "extracted",
   "axioms": [
    "propext",
-   "Classical.choice",
-   "Quot.sound",
-   "truncation_loses_nothing_defined._native.bv_decide.ax_1_5"
+   "Quot.sound"
   ],
   "externals": [],
-  "bv_decide": [
-   "truncation_loses_nothing_defined._native.bv_decide.ax_1_5"
-  ]
+  "bv_decide": []
  },
  {
   "theorem": "NonosExtraction.UefiCrc.crc32_current_reports_v_exactly_when_the_register_is_its_complement",
