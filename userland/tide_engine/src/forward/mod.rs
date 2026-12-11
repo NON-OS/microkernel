@@ -23,14 +23,16 @@ mod ctx;
 mod layer;
 mod logits;
 mod matmul;
+mod moe;
 mod norm;
 mod rope;
 mod wave;
 
 pub use ctx::Ctx;
-pub use layer::apply_layer;
+pub use layer::{apply_layer, attention_block, ffn_input, swiglu};
 pub use logits::logits;
 pub use matmul::matmul;
+pub use moe::{apply_experts, route, Routes};
 pub use norm::rms_norm;
 pub use rope::rope_neox;
 pub use wave::{embed, forward, forward_between, Row};

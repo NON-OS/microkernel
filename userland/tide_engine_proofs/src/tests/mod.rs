@@ -27,6 +27,7 @@ mod interactive;
 mod kv;
 mod kv_formats;
 mod models;
+mod moe;
 mod prefix;
 mod quant_k;
 mod quant_q8;

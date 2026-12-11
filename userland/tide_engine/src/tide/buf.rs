@@ -56,3 +56,15 @@ impl Store for SpanBuf {
         &self.data()[at..at + t.bytes as usize]
     }
 }
+
+/// A unit read as several ranges: a tensor is found in the one holding it.
+pub struct Spans(pub alloc::vec::Vec<SpanBuf>);
+
+impl Store for Spans {
+    /// A tensor no range holds comes back empty, and the reader first
+    /// row of it is out of bounds: asking for it is the bug of a caller, as the
+    /// Store trait says.
+    fn bytes(&self, t: &TensorRef) -> &[u8] {
+        self.0.iter().find(|b| b.holds(t)).map_or(&[], |b| b.bytes(t))
+    }
+}

@@ -21,7 +21,7 @@ use crate::memory::Memory;
 use tide_engine::forward::{forward, logits, Ctx, Row};
 use tide_engine::kernels::SCALAR;
 use tide_engine::kv::KvCache;
-use tide_engine::model::Resident;
+use tide_engine::model::{ranges, Resident};
 use tide_engine::pool::Serial;
 use tide_engine::tide::{wave, Plan, Prefetch, Tide, UnitKind};
 
@@ -80,14 +80,20 @@ fn the_plan_covers_the_model_once() {
     assert_eq!(layers, (0..m.cfg.n_layer).collect::<Vec<_>>());
     let mut next_row = 0;
     for u in &plan.units {
-        assert!(u.end - u.start <= plan.max_unit);
+        assert!(u.bytes() <= plan.max_unit);
         if let UnitKind::Head { first, rows } = u.kind {
             assert_eq!(first, next_row, "head chunks follow on");
             next_row += rows;
         }
     }
     assert_eq!(next_row, m.cfg.n_vocab, "every output row in some chunk");
-    let largest_layer = m.refs.layers.iter().map(|l| l.span().1 - l.span().0).max().unwrap();
+    let largest_layer = m
+        .refs
+        .layers
+        .iter()
+        .map(|l| ranges(&l.core()).iter().map(|(s, e)| e - s).sum::<u64>())
+        .max()
+        .unwrap();
     assert_eq!(plan.max_unit, largest_layer, "no head chunk outgrows a layer");
     let before = io.bytes_read();
     let rows = [Row { slot: 0, pos: 0 }];
@@ -107,7 +113,7 @@ fn the_plan_covers_the_model_once() {
         &[0],
     )
     .unwrap();
-    let units: u64 = plan.units.iter().map(|u| u.end - u.start).sum();
+    let units: u64 = plan.units.iter().map(|u| u.bytes()).sum();
     assert_eq!(
         io.bytes_read() - before,
         units + m.refs.embd.row_bytes() as u64,

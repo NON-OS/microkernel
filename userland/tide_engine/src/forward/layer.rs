@@ -17,10 +17,11 @@
 //! SwiGLU feed-forward, each added back into the rows' hidden states.
 
 use super::attention::attend;
+use super::moe::{apply_experts, route};
 use super::Ctx;
 use super::{matmul, rms_norm, rope_neox, Row};
 use crate::kv::KvCache;
-use crate::model::{Config, Store, TensorRef};
+use crate::model::{Config, Ffn, Store, TensorRef};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -51,6 +52,20 @@ fn norm_heads(x: &mut [f32], w: &[f32], eps: f32) {
 /// Applies layer `layer` to the hidden state of every row in `h`, writing each
 /// row keys and values into the cache of its session.
 pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut [KvCache]) {
+    attention_block(cx, layer, rows, h, kvs);
+    let x = ffn_input(cx, layer, h);
+    let out = match &cx.refs.layers[layer].ffn {
+        Ffn::Dense { gate, up, down } => swiglu(cx, gate, up, down, &x),
+        Ffn::Moe { .. } => {
+            let routes = route(cx, layer, &x);
+            apply_experts(cx, layer, &x, &routes)
+        }
+    };
+    h.iter_mut().zip(&out).for_each(|(a, b)| *a += b);
+}
+
+/// The attention half of a layer, added into `h`.
+pub fn attention_block(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut [KvCache]) {
     let (store, c) = (cx.store, cx.cfg);
     let l = &cx.refs.layers[layer];
     let x = normed(store, c, &l.attn_norm, h);
@@ -73,12 +88,16 @@ pub fn apply_layer(cx: Ctx, layer: usize, rows: &[Row], h: &mut [f32], kvs: &mut
     let attended = attend(cx, layer, rows, &q, kvs);
     let o = matmul(cx, &l.o, &attended);
     h.iter_mut().zip(&o).for_each(|(a, b)| *a += b);
+}
 
-    let x = normed(store, c, &l.ffn_norm, h);
-    let gate = matmul(cx, &l.gate, &x);
-    let up = matmul(cx, &l.up, &x);
-    let act: Vec<f32> =
-        gate.iter().zip(&up).map(|(g, u)| (g / (1.0 + libm::expf(-g))) * u).collect();
-    let down = matmul(cx, &l.down, &act);
-    h.iter_mut().zip(&down).for_each(|(a, b)| *a += b);
+/// The input of the feed-forward half: every row normed.
+pub fn ffn_input(cx: Ctx, layer: usize, h: &[f32]) -> Vec<f32> {
+    normed(cx.store, cx.cfg, &cx.refs.layers[layer].ffn_norm, h)
+}
+
+/// One SwiGLU feed-forward over every row of `x`.
+pub fn swiglu(cx: Ctx, gate: &TensorRef, up: &TensorRef, down: &TensorRef, x: &[f32]) -> Vec<f32> {
+    let (g, u) = (matmul(cx, gate, x), matmul(cx, up, x));
+    let act: Vec<f32> = g.iter().zip(&u).map(|(g, u)| (g / (1.0 + libm::expf(-g))) * u).collect();
+    matmul(cx, down, &act)
 }

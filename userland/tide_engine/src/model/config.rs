@@ -28,6 +28,19 @@ pub enum Arch {
     Qwen3,
     /// Llama and the DeepSeek-R1 Llama distillation.
     Llama,
+    /// Qwen3 mixture of experts: Qwen3 attention, and a router choosing
+    /// a few of many feed-forward experts for each token.
+    Qwen3Moe,
+}
+
+/// A mixture of experts' shape.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Experts {
+    pub count: usize,
+    /// Experts each token uses.
+    pub used: usize,
+    /// One expert feed-forward width.
+    pub n_ff: usize,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -43,6 +56,7 @@ pub struct Config {
     pub n_ctx: usize,
     pub rope_base: f32,
     pub rms_eps: f32,
+    pub experts: Option<Experts>,
 }
 
 impl Config {
@@ -51,6 +65,7 @@ impl Config {
             b"qwen2" => Arch::Qwen2,
             b"qwen3" => Arch::Qwen3,
             b"llama" => Arch::Llama,
+            b"qwen3moe" => Arch::Qwen3Moe,
             _ => return Err(GgufError::Missing),
         };
         let u = |k: &[u8]| g.arch_key(k).and_then(|k| g.u32(&k)).map(|v| v as usize);
@@ -69,7 +84,18 @@ impl Config {
             n_ctx: u(b"context_length")?,
             rope_base: g.arch_key(b"rope.freq_base").and_then(|k| g.f32(&k)).unwrap_or(10_000.0),
             rms_eps: g.arch_key(b"attention.layer_norm_rms_epsilon").and_then(|k| g.f32(&k))?,
+            experts: match arch {
+                Arch::Qwen3Moe => Some(Experts {
+                    count: u(b"expert_count")?,
+                    used: u(b"expert_used_count")?,
+                    n_ff: u(b"expert_feed_forward_length")?,
+                }),
+                _ => None,
+            },
         };
+        if cfg.experts.is_some_and(|x| x.used == 0 || x.used > x.count) {
+            return Err(GgufError::Malformed);
+        }
         let even_heads = cfg.n_head_kv != 0 && cfg.n_head.is_multiple_of(cfg.n_head_kv);
         if cfg.n_layer == 0
             || !even_heads

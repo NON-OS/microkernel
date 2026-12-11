@@ -14,13 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! One wave through a streamed model: every unit read once, each applied to
-//! the rows of all the wave while the next is read.
+//! the rows of all the wave while the next is read. A mixture of experts' layer
+//! reads its experts after its router has chosen them, only those some row
+//! of the wave uses, while the next layer is read.
 
-use super::{IoError, Plan, Prefetch, UnitKind};
-use crate::forward::{apply_layer, matmul, rms_norm, Ctx, Row};
+use super::head::head;
+use super::{IoError, Plan, Prefetch, Spans, Unit, UnitKind};
+use crate::forward::{apply_experts, apply_layer, attention_block, ffn_input, route, Ctx, Row};
 use crate::kernels::Kernels;
 use crate::kv::KvCache;
-use crate::model::{Config, ModelRefs};
+use crate::model::{ranges, Config, Ffn, ModelRefs, Store};
 use crate::pool::Pool;
 use crate::quant::dequantize_row;
 use alloc::vec;
@@ -36,6 +39,24 @@ pub struct Tide<'a> {
     /// Called after each unit: where an interactive lane runs its own
     /// tokens, so a chat waits for a unit and never for a whole wave.
     pub between: Option<&'a dyn Fn()>,
+}
+
+impl Tide<'_> {
+    fn cx<'b>(&'b self, store: &'b dyn Store) -> Ctx<'b> {
+        Ctx { pool: self.pool, kernels: self.kernels, store, cfg: self.cfg, refs: self.refs }
+    }
+}
+
+fn start(io: &mut dyn Prefetch, ranges: &[(u64, u64)]) {
+    ranges.iter().for_each(|(s, e)| io.start(*s, *e));
+}
+
+fn take(io: &mut dyn Prefetch, n: usize) -> Result<Spans, IoError> {
+    (0..n).map(|_| io.take()).collect::<Result<_, _>>().map(Spans)
+}
+
+fn give(io: &mut dyn Prefetch, s: Spans) {
+    s.0.into_iter().for_each(|b| io.give(b));
 }
 
 /// Runs one wave over `rows`, the i-th carrying `tokens[i]`, and returns the
@@ -55,38 +76,46 @@ pub fn wave(
         io.read_at(embd.offset + *tok as u64 * embd.row_bytes() as u64, &mut raw)?;
         dequantize_row(embd.ty, &raw, out);
     }
-    let mut x = vec![0f32; logits_for.len() * c.n_embd];
     let mut logits = vec![0f32; logits_for.len() * c.n_vocab];
     let units = &t.plan.units;
     if let Some(u) = units.first() {
-        io.start(u.start, u.end);
+        start(io, &u.ranges);
     }
     for (i, unit) in units.iter().enumerate() {
-        if let Some(next) = units.get(i + 1) {
-            io.start(next.start, next.end);
+        let next: Option<&Unit> = units.get(i + 1);
+        let moe = matches!(unit.kind, UnitKind::Layer(l) if matches!(t.refs.layers[l].ffn, Ffn::Moe { .. }));
+        if !moe {
+            next.into_iter().for_each(|n| start(io, &n.ranges));
         }
-        let buf = io.take()?;
-        let cx = Ctx { pool: t.pool, kernels: t.kernels, store: &buf, cfg: c, refs: t.refs };
+        let core = take(io, unit.ranges.len())?;
+        let cx = t.cx(&core);
         match unit.kind {
+            UnitKind::Layer(l) if moe => {
+                attention_block(cx, l, rows, &mut h, kvs);
+                let xf = ffn_input(cx, l, &h);
+                let routes = route(cx, l, &xf);
+                let ffn = &t.refs.layers[l].ffn;
+                let needed = routes.needed();
+                let tensors: Vec<_> = c
+                    .experts
+                    .iter()
+                    .flat_map(|m| needed.iter().filter_map(|e| m.of(ffn, *e, c.n_embd)))
+                    .flatten()
+                    .collect();
+                let wanted = ranges(&tensors);
+                start(io, &wanted);
+                next.into_iter().for_each(|n| start(io, &n.ranges));
+                let experts = take(io, wanted.len())?;
+                let out = apply_experts(t.cx(&experts), l, &xf, &routes);
+                h.iter_mut().zip(&out).for_each(|(a, b)| *a += b);
+                give(io, experts);
+            }
             UnitKind::Layer(l) => apply_layer(cx, l, rows, &mut h, kvs),
             UnitKind::Head { first, rows: n } => {
-                if first == 0 {
-                    for (r, o) in logits_for.iter().zip(x.chunks_exact_mut(c.n_embd)) {
-                        rms_norm(
-                            &h[r * c.n_embd..(r + 1) * c.n_embd],
-                            &t.plan.out_norm,
-                            c.rms_eps,
-                            o,
-                        );
-                    }
-                }
-                let part = matmul(cx, &t.refs.output.row_range(first, n), &x);
-                for (row, p) in logits.chunks_exact_mut(c.n_vocab).zip(part.chunks_exact(n)) {
-                    row[first..first + n].copy_from_slice(p);
-                }
+                head(cx, &t.plan.out_norm, &h, logits_for, first, n, &mut logits)
             }
         }
-        io.give(buf);
+        give(io, core);
         if let Some(f) = t.between {
             f();
         }

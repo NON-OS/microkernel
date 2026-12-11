@@ -32,29 +32,40 @@ pub struct LayerRefs {
     pub qk_norm: Option<[TensorRef; 2]>,
     pub o: TensorRef,
     pub ffn_norm: TensorRef,
-    pub gate: TensorRef,
-    pub up: TensorRef,
-    pub down: TensorRef,
+    pub ffn: Ffn,
+}
+
+/// The feed-forward part of a layer: one SwiGLU, or many experts and the
+/// router that picks among them.
+#[derive(Clone, Debug)]
+pub enum Ffn {
+    Dense {
+        gate: TensorRef,
+        up: TensorRef,
+        down: TensorRef,
+    },
+    /// The rows of each expert are a contiguous run of each of the three
+    /// tensors (`Experts::of`), so a wave can read only those it needs.
+    Moe {
+        router: TensorRef,
+        gate: TensorRef,
+        up: TensorRef,
+        down: TensorRef,
+    },
 }
 
 impl LayerRefs {
-    /// The file range the tensors of the layer cover, the bytes a wave reads.
-    pub fn span(&self) -> (u64, u64) {
-        let mut all = Vec::from([
-            self.attn_norm,
-            self.q,
-            self.k,
-            self.v,
-            self.o,
-            self.ffn_norm,
-            self.gate,
-            self.up,
-            self.down,
-        ]);
+    /// Every tensor the layer reads whole: all of them for a dense layer,
+    /// all but the experts for a mixture of experts.
+    pub fn core(&self) -> Vec<TensorRef> {
+        let mut all = Vec::from([self.attn_norm, self.q, self.k, self.v, self.o, self.ffn_norm]);
         all.extend(self.qkv_bias.iter().flatten());
         all.extend(self.qk_norm.iter().flatten());
-        let start = all.iter().map(|t| t.offset).min().unwrap_or(0);
-        (start, all.iter().map(|t| t.end()).max().unwrap_or(start))
+        match &self.ffn {
+            Ffn::Dense { gate, up, down } => all.extend([*gate, *up, *down]),
+            Ffn::Moe { router, .. } => all.push(*router),
+        }
+        all
     }
 
     fn read(g: &Gguf, c: &Config, i: usize) -> Result<LayerRefs, GgufError> {
@@ -74,7 +85,7 @@ impl LayerRefs {
                 _ => None,
             },
             qk_norm: match c.arch {
-                Arch::Qwen3 => Some([
+                Arch::Qwen3 | Arch::Qwen3Moe => Some([
                     t("attn_q_norm.weight")?.shaped(hd, 1)?,
                     t("attn_k_norm.weight")?.shaped(hd, 1)?,
                 ]),
@@ -82,9 +93,19 @@ impl LayerRefs {
             },
             o: t("attn_output.weight")?.shaped(q, e)?,
             ffn_norm: t("ffn_norm.weight")?.shaped(e, 1)?,
-            gate: t("ffn_gate.weight")?.shaped(e, c.n_ff)?,
-            up: t("ffn_up.weight")?.shaped(e, c.n_ff)?,
-            down: t("ffn_down.weight")?.shaped(c.n_ff, e)?,
+            ffn: match c.experts {
+                None => Ffn::Dense {
+                    gate: t("ffn_gate.weight")?.shaped(e, c.n_ff)?,
+                    up: t("ffn_up.weight")?.shaped(e, c.n_ff)?,
+                    down: t("ffn_down.weight")?.shaped(c.n_ff, e)?,
+                },
+                Some(x) => Ffn::Moe {
+                    router: t("ffn_gate_inp.weight")?.shaped(e, x.count)?,
+                    gate: t("ffn_gate_exps.weight")?.shaped(e, x.n_ff * x.count)?,
+                    up: t("ffn_up_exps.weight")?.shaped(e, x.n_ff * x.count)?,
+                    down: t("ffn_down_exps.weight")?.shaped(x.n_ff, e * x.count)?,
+                },
+            },
         })
     }
 }

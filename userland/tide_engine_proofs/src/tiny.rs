@@ -15,7 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A whole model small enough to run in a test: two layers of every kind of
 //! tensor the forward pass reads, in Q8_0, Q4_K and Q6_K, with seeded
-//! weights. Qwen3 has per-head QK norms; Qwen2 has QKV biases.
+//! weights. Qwen3 has per-head QK norms; Qwen2 has QKV biases; Qwen3-MoE has
+//! Qwen3 attention and four experts, two used per token. A layer
+//! tensors are written in name order, as llama.cpp writes them, so a
+//! the experts of the mixture sit between the rest of its layer.
 
 use crate::build::{gguf, Meta, Tensor};
 use crate::quants::{k_blocks, q8_0};
@@ -28,18 +31,66 @@ pub const KV_HEADS: u64 = 2;
 pub const HEAD_DIM: u64 = 64;
 pub const VOCAB: u64 = 64;
 pub const LAYERS: usize = 2;
+pub const EXPERTS: u64 = 4;
+pub const EXPERTS_USED: u32 = 2;
+pub const EXPERT_FF: u64 = 256;
 
-fn t(name: String, dims: &[u64], ty: u32, data: Vec<u8>) -> Tensor {
+pub fn t(name: String, dims: &[u64], ty: u32, data: Vec<u8>) -> Tensor {
     Tensor { name, dims: dims.to_vec(), ty, data }
 }
 
-fn f32s(x: &[f32]) -> Vec<u8> {
+pub fn f32s(x: &[f32]) -> Vec<u8> {
     x.iter().flat_map(|v| v.to_le_bytes()).collect()
+}
+
+/// A Q8_0 matrix of `rows` rows of `cols`.
+fn q8(r: &mut Rng, name: String, cols: u64, rows: u64) -> Tensor {
+    let w = r.floats((cols * rows) as usize, 0.08);
+    t(name, &[cols, rows], 8, q8_0(&w))
+}
+
+fn layer(r: &mut Rng, arch: &str, i: usize) -> Vec<Tensor> {
+    let (q, kv) = (HEADS * HEAD_DIM, KV_HEADS * HEAD_DIM);
+    let w = |n: &str| format!("blk.{i}.{n}.weight");
+    let mut ts = vec![
+        q8(r, w("attn_q"), EMBD, q),
+        q8(r, w("attn_k"), EMBD, kv),
+        q8(r, w("attn_v"), EMBD, kv),
+        q8(r, w("attn_output"), q, EMBD),
+    ];
+    for n in ["attn_norm", "ffn_norm"] {
+        ts.push(t(w(n), &[EMBD], 0, f32s(&r.floats(EMBD as usize, 1.0))));
+    }
+    if arch == "qwen2" {
+        for (n, len) in [("attn_q", q), ("attn_k", kv), ("attn_v", kv)] {
+            ts.push(t(format!("blk.{i}.{n}.bias"), &[len], 0, f32s(&r.floats(len as usize, 0.1))));
+        }
+    } else {
+        for n in ["attn_q_norm", "attn_k_norm"] {
+            ts.push(t(w(n), &[HEAD_DIM], 0, f32s(&r.floats(HEAD_DIM as usize, 1.0))));
+        }
+    }
+    if arch == "qwen3moe" {
+        ts.push(t(
+            w("ffn_gate_inp"),
+            &[EMBD, EXPERTS],
+            0,
+            f32s(&r.floats((EMBD * EXPERTS) as usize, 0.5)),
+        ));
+        ts.push(q8(r, w("ffn_gate_exps"), EMBD, EXPERT_FF * EXPERTS));
+        ts.push(q8(r, w("ffn_up_exps"), EMBD, EXPERT_FF * EXPERTS));
+        let down = k_blocks(r, (EXPERT_FF * EMBD * EXPERTS) as usize, 144, &[0, 2]);
+        ts.push(t(w("ffn_down_exps"), &[EXPERT_FF, EMBD, EXPERTS], 12, down));
+    } else {
+        ts.extend([q8(r, w("ffn_gate"), EMBD, FF), q8(r, w("ffn_up"), EMBD, FF)]);
+        ts.push(t(w("ffn_down"), &[FF, EMBD], 12, k_blocks(r, (FF * EMBD) as usize, 144, &[0, 2])));
+    }
+    ts.sort_by(|a, b| a.name.cmp(&b.name));
+    ts
 }
 
 pub fn model(arch: &'static str, seed: u64) -> Vec<u8> {
     let mut r = Rng(seed);
-    let (q, kv) = (HEADS * HEAD_DIM, KV_HEADS * HEAD_DIM);
     let mut ts = vec![
         t(
             "token_embd.weight".into(),
@@ -50,53 +101,10 @@ pub fn model(arch: &'static str, seed: u64) -> Vec<u8> {
         t("output_norm.weight".into(), &[EMBD], 0, f32s(&r.floats(EMBD as usize, 1.0))),
     ];
     for i in 0..LAYERS {
-        let mut m = |n: &str, cols: u64, rows: u64| {
-            let w = r.floats((cols * rows) as usize, 0.08);
-            t(format!("blk.{i}.{n}.weight"), &[cols, rows], 8, q8_0(&w))
-        };
-        ts.extend([
-            m("attn_q", EMBD, q),
-            m("attn_k", EMBD, kv),
-            m("attn_v", EMBD, kv),
-            m("attn_output", q, EMBD),
-        ]);
-        ts.extend([m("ffn_gate", EMBD, FF), m("ffn_up", EMBD, FF)]);
-        ts.push(t(
-            format!("blk.{i}.ffn_down.weight"),
-            &[FF, EMBD],
-            12,
-            k_blocks(&mut r, (FF * EMBD) as usize, 144, &[0, 2]),
-        ));
-        for n in ["attn_norm", "ffn_norm"] {
-            ts.push(t(
-                format!("blk.{i}.{n}.weight"),
-                &[EMBD],
-                0,
-                f32s(&r.floats(EMBD as usize, 1.0)),
-            ));
-        }
-        if arch == "qwen3" {
-            for n in ["attn_q_norm", "attn_k_norm"] {
-                ts.push(t(
-                    format!("blk.{i}.{n}.weight"),
-                    &[HEAD_DIM],
-                    0,
-                    f32s(&r.floats(HEAD_DIM as usize, 1.0)),
-                ));
-            }
-        } else {
-            for (n, len) in [("attn_q", q), ("attn_k", kv), ("attn_v", kv)] {
-                ts.push(t(
-                    format!("blk.{i}.{n}.bias"),
-                    &[len],
-                    0,
-                    f32s(&r.floats(len as usize, 0.1)),
-                ));
-            }
-        }
+        ts.extend(layer(&mut r, arch, i));
     }
     let p = |k: &str| -> &'static str { Box::leak(format!("{arch}.{k}").into_boxed_str()) };
-    let meta = [
+    let mut meta = vec![
         ("general.architecture", Meta::Str(arch)),
         (p("block_count"), Meta::U32(LAYERS as u32)),
         (p("context_length"), Meta::U32(128)),
@@ -108,5 +116,10 @@ pub fn model(arch: &'static str, seed: u64) -> Vec<u8> {
         (p("rope.freq_base"), Meta::F32(1_000_000.0)),
         (p("attention.layer_norm_rms_epsilon"), Meta::F32(1e-6)),
     ];
+    if arch == "qwen3moe" {
+        meta.push((p("expert_count"), Meta::U32(EXPERTS as u32)));
+        meta.push((p("expert_used_count"), Meta::U32(EXPERTS_USED)));
+        meta.push((p("expert_feed_forward_length"), Meta::U32(EXPERT_FF as u32)));
+    }
     gguf(&meta, &ts)
 }

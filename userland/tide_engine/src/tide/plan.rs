@@ -13,12 +13,13 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The units a wave reads, in order: every layer, then the output matrix in
-//! row chunks no larger than the largest layer, so two units in memory are
-//! never more than two layers' worth.
+//! The units a wave reads, in order: every layer (without its experts, for
+//! a mixture of experts), then the output matrix in row chunks no larger
+//! than the largest layer, so two units in memory are never more than two
+//! layers' worth.
 
 use super::{IoError, Prefetch};
-use crate::model::ModelRefs;
+use crate::model::{ranges, ModelRefs};
 use alloc::vec;
 use alloc::vec::Vec;
 
@@ -32,18 +33,24 @@ pub enum UnitKind {
     },
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unit {
     pub kind: UnitKind,
-    pub start: u64,
-    pub end: u64,
+    /// The file ranges the unit reads, adjacent tensors merged.
+    pub ranges: Vec<(u64, u64)>,
+}
+
+impl Unit {
+    pub fn bytes(&self) -> u64 {
+        self.ranges.iter().map(|(s, e)| e - s).sum()
+    }
 }
 
 pub struct Plan {
     pub units: Vec<Unit>,
     /// The weights of the final norm, read once: they are a few kilobytes.
     pub out_norm: Vec<f32>,
-    /// The largest unit, which sizes the two buffers of the reader.
+    /// The largest unit, which sizes the buffers of the reader.
     pub max_unit: u64,
 }
 
@@ -53,12 +60,9 @@ impl Plan {
             .layers
             .iter()
             .enumerate()
-            .map(|(i, l)| {
-                let (start, end) = l.span();
-                Unit { kind: UnitKind::Layer(i), start, end }
-            })
+            .map(|(i, l)| Unit { kind: UnitKind::Layer(i), ranges: ranges(&l.core()) })
             .collect();
-        let largest = units.iter().map(|u| u.end - u.start).max().unwrap_or(0);
+        let largest = units.iter().map(Unit::bytes).max().unwrap_or(0);
         let out = refs.output;
         let per_chunk = (largest / out.row_bytes() as u64).max(1) as usize;
         let mut first = 0;
@@ -67,8 +71,7 @@ impl Plan {
             let t = out.row_range(first, rows);
             units.push(Unit {
                 kind: UnitKind::Head { first, rows },
-                start: t.offset,
-                end: t.end(),
+                ranges: vec![(t.offset, t.end())],
             });
             first += rows;
         }
@@ -76,7 +79,7 @@ impl Plan {
         io.read_at(refs.out_norm.offset, &mut raw)?;
         let out_norm =
             raw.chunks_exact(4).map(|b| f32::from_le_bytes([b[0], b[1], b[2], b[3]])).collect();
-        let max_unit = units.iter().map(|u| u.end - u.start).max().unwrap_or(0);
+        let max_unit = units.iter().map(Unit::bytes).max().unwrap_or(0);
         Ok(Plan { units, out_norm, max_unit })
     }
 }

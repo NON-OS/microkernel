@@ -17,11 +17,14 @@
 //! every layer the tensors it reads and the span of the file they occupy.
 
 mod config;
+mod experts;
 mod layer;
+mod ranges;
 mod refs;
 mod store;
 
-pub use config::{Arch, Config, MAX_HEAD_DIM};
-pub use layer::{LayerRefs, ModelRefs};
+pub use config::{Arch, Config, Experts, MAX_HEAD_DIM};
+pub use layer::{Ffn, LayerRefs, ModelRefs};
+pub use ranges::ranges;
 pub use refs::TensorRef;
 pub use store::{Resident, Store};
