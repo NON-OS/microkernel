@@ -383,6 +383,21 @@ impl Mac for Recorded {
         self.files.get(path).cloned()
     }
 
+    fn write_on(&mut self, device: &str, path: &str, bytes: &[u8], exec: bool) -> bool {
+        // As fstatfs would answer: the volume mounted at the longest prefix.
+        let on = self
+            .vols
+            .iter()
+            .filter_map(|v| v.4.map(|m| (v.0, m)))
+            .filter(|(_, m)| path.starts_with(m));
+        let from = on.max_by_key(|(_, m)| m.len()).map(|(d, _)| d);
+        if from != Some(device) {
+            self.ran.push(format!("refused write {path}: on {from:?}, not {device}"));
+            return false;
+        }
+        self.write(path, bytes, exec)
+    }
+
     fn make_dir(&mut self, path: &str) -> bool {
         self.ran.push(format!("make folder {path}"));
         !self.fail_writes

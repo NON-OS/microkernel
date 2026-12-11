@@ -57,3 +57,14 @@ fn folders_are_made_and_a_relative_or_dotted_path_is_refused() {
     assert!(read(&d.join("Library/Logs/x.log")).is_some());
     std::fs::remove_dir_all(&d).unwrap();
 }
+
+/// Off macOS there is no mount source to hold a folder to, so a write that
+/// must land on a named volume is refused rather than made unchecked.
+#[cfg(not(target_os = "macos"))]
+#[test]
+fn a_checked_write_is_refused_where_the_mount_source_cannot_be_read() {
+    let d = scratch("checked");
+    assert!(!crate::files::write_on("disk3s9", &d.join("boot.bin"), b"x", false));
+    assert!(!d.join("boot.bin").exists());
+    std::fs::remove_dir_all(&d).unwrap();
+}

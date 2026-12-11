@@ -93,7 +93,43 @@ pub fn make_dir(dir: &Path) -> bool {
 
 /// Replace `path` with `bytes`, mode 0755 when `exec` else 0644.
 pub fn write(path: &Path, bytes: &[u8], exec: bool) -> bool {
+    write_in(path, bytes, exec, None)
+}
+
+/// As `write`, only if the folder, as held open, is on the volume
+/// `/dev/<device>` (fstatfs f_mntfromname): a mount put in its place
+/// between choosing the volume and writing is refused.
+pub fn write_on(device: &str, path: &Path, bytes: &[u8], exec: bool) -> bool {
+    write_in(path, bytes, exec, Some(device))
+}
+
+#[cfg(target_os = "macos")]
+fn mounted_from(dir: &OwnedFd) -> Option<String> {
+    // SAFETY: an all-zero statfs is a valid value for fstatfs to fill.
+    let mut st: libc::statfs = unsafe { std::mem::zeroed() };
+    // SAFETY: `dir` is an open descriptor and `st` a live statfs to fill.
+    if unsafe { libc::fstatfs(dir.as_raw_fd(), &mut st) } != 0 {
+        return None;
+    }
+    let bytes: Vec<u8> =
+        st.f_mntfromname.iter().take_while(|&&c| c != 0).map(|&c| c as u8).collect();
+    String::from_utf8(bytes).ok()
+}
+
+/// Other systems name no mount source this way; the installer runs on
+/// macOS, so a checked write elsewhere is refused.
+#[cfg(not(target_os = "macos"))]
+fn mounted_from(_dir: &OwnedFd) -> Option<String> {
+    None
+}
+
+fn write_in(path: &Path, bytes: &[u8], exec: bool, device: Option<&str>) -> bool {
     let Some((dir, file)) = split(path) else { return false };
+    if let Some(device) = device {
+        if mounted_from(&dir).as_deref() != Some(format!("/dev/{device}").as_str()) {
+            return false;
+        }
+    }
     if is_link(&dir, &file) {
         return false;
     }

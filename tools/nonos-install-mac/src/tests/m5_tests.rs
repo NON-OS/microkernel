@@ -178,3 +178,31 @@ fn a_volume_named_nonos_the_installer_did_not_make_is_never_taken() {
     assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::NoRecord)));
     assert!(!mac.ran.iter().any(|c| c.contains("delete") || c.contains("addVolume")));
 }
+
+#[test]
+fn a_volume_mounted_over_the_staging_folder_is_never_written() {
+    let mut mac = Recorded::m5();
+    prepare(&mut mac, false, REC).unwrap();
+    mac.vols.retain(|v| v.0 != "disk3s9");
+    mac.vols.push((
+        "disk3s9",
+        "NONOS - Data",
+        &["Data"],
+        Some(NONOS_GROUP),
+        Some("/Volumes/NONOS - Data"),
+    ));
+    mac.vols.push(("disk3s10", "NONOS", &["System"], Some(NONOS_GROUP), None));
+    // Something in macOS mounts the decoy over the folder stage writes to.
+    let decoy = mac.vols.iter_mut().find(|v| v.0 == DECOY).unwrap();
+    decoy.4 = Some("/Volumes/NONOS - Data/nonos-install");
+    let k = super::verify_tests::test_keys(31);
+    let o = super::verify_tests::object();
+    let sha = crate::verify::sha256_hex(&o);
+    let r = crate::flow_stage::stage(&mut mac, &o, &sha, &k.sign(&o), &k.keys(), "t", REC);
+    assert_eq!(r, Err(Stop::Command("writing to the NONOS data volume")));
+    assert!(
+        mac.written.iter().all(|w| w.0 == REC),
+        "nothing on the decoy: {:?}",
+        mac.written.iter().map(|w| &w.0).collect::<Vec<_>>()
+    );
+}

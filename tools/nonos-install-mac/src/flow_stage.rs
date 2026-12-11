@@ -82,9 +82,14 @@ pub fn stage<M: Mac>(
     let text = script(&t, made_by).ok_or(Stop::Script)?;
     let dir = format!("{at}/{DIR}");
     if !mac.make_dir(&dir)
-        || !mac.write(&format!("{dir}/boot.bin"), object, false)
-        || !mac.write(&format!("{dir}/recovery.sh"), text.as_bytes(), true)
-        || !mac.write(&format!("{dir}/install-record.txt"), render(&record).as_bytes(), false)
+        || !mac.write_on(&data, &format!("{dir}/boot.bin"), object, false)
+        || !mac.write_on(&data, &format!("{dir}/recovery.sh"), text.as_bytes(), true)
+        || !mac.write_on(
+            &data,
+            &format!("{dir}/install-record.txt"),
+            render(&record).as_bytes(),
+            false,
+        )
     {
         return Err(Stop::Command("writing to the NONOS data volume"));
     }
