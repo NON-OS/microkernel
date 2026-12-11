@@ -56,6 +56,7 @@ pub fn on_key(app: &mut CityApp, code: u32) -> EventOutcome {
             app.hud.look = app.look.name();
         }
         Action::Theme => app.theme = (app.theme + 1) % CITY_THEMES.len(),
+        Action::Zoom(closer) => app.looks.zoom(closer),
         Action::Receipt => app.hud.receipt = app.hud.receipt.xor(Some(0)),
         Action::Recordings => {
             app.hud.recordings = match app.hud.recordings {

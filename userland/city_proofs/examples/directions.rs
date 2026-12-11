@@ -46,7 +46,7 @@ fn model(city: &City, w: usize, h: usize) -> Vec<u32> {
 fn neon(city: &City, w: usize, h: usize) -> Vec<u32> {
     let k = h.div_ceil(540).max(2);
     let mut n = Neon::new();
-    n.render(city, city.t_ms, (TILE * 4, TILE * 4), 2, w / k, h / k);
+    n.render(city, city.t_ms, (TILE * 4, TILE * 4), 1, w / k, h / k);
     let mut px = vec![0u32; w * h];
     n.present(&mut px, w, (w, h), ((w - w / k * k) / 2, (h - h / k * k) / 2), k);
     px

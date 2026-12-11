@@ -18,7 +18,7 @@
 //! (city_neon, its art bible) and the Blueprint schematic. D steps through
 //! them; the HUD names the one shown.
 
-use city_neon::iso::TILE;
+use city_neon::iso::{FARTHEST, TILE};
 use city_neon::Neon;
 use nonos_city::render::blueprint;
 use nonos_city::render::iso::Camera;
@@ -55,11 +55,21 @@ pub const TOO_FEW_PIXELS: &str = "the window's pixels are fewer than its size";
 /// Why a frame was not drawn: the layer of the model look did not fit in the heap.
 pub const NO_ROOM: &str = "a frame this size does not fit in the City's memory";
 
-/// The renderers behind the looks, each kept with what it caches.
-#[derive(Default)]
+/// The renderers behind the looks, each kept with what it caches, and how
+/// far back the neon view stands: 0 is closest, each step halves the city.
 pub struct Looks {
     pub model: Renderer,
     pub neon: Neon,
+    pub out: u32,
+}
+
+/// The neon view first shown: the whole city, filling most of the screen.
+pub const NEON_OUT: u32 = 1;
+
+impl Default for Looks {
+    fn default() -> Looks {
+        Looks { model: Renderer::default(), neon: Neon::default(), out: NEON_OUT }
+    }
 }
 
 /// The scale of the neon picture: whole screen pixels to one of its pixels,
@@ -69,6 +79,12 @@ fn neon_scale(h: u32) -> usize {
 }
 
 impl Looks {
+    /// One step closer to the city, or farther from it, within the neon
+    /// renderer reach.
+    pub fn zoom(&mut self, closer: bool) {
+        self.out = if closer { self.out.saturating_sub(1) } else { (self.out + 1).min(FARTHEST) };
+    }
+
     /// Draws `city` at `at` in `look` into the `w` by `h` pixels of `px`,
     /// rows `stride` apart, or says why it could not.
     pub fn draw(
@@ -82,7 +98,7 @@ impl Looks {
         if look == Look::Neon {
             let k = neon_scale(h);
             let (w, h) = (w as usize, h as usize);
-            self.neon.render(city, at, (TILE * 4, TILE * 4), 2, w / k, h / k);
+            self.neon.render(city, at, (TILE * 4, TILE * 4), self.out, w / k, h / k);
             let off = ((w - w / k * k) / 2, (h - h / k * k) / 2);
             self.neon.present(px, stride, (w, h), off, k);
             return Ok(());
