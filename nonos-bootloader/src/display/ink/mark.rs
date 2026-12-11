@@ -1,5 +1,5 @@
-// NONOS Operating System
-// Copyright (C) 2026 NONOS Contributors
+// NØNOS Operating System
+// Copyright (C) 2026 NØNOS Contributors
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
@@ -14,27 +14,30 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The NØNOS mark: the Ø of the brand from nonos-icon-cyan.svg, lit, with its
-//! glow, as the recording on nonos.software shows it.
+//! The NØNOS mark: the zero from the kit path, in one flat colour. No glow:
+//! the brand draws the mark clean.
 
-use super::glyph::glyph;
-use super::style::mark_face;
-use super::text::stamp;
+use super::zero::{zero, zero_size};
+use crate::display::fx::mix;
+use crate::display::gop::{get_pixel, put_pixel};
 
-/// The Ø's width and height at this screen class.
+/// The width and height of the zero at this screen class.
 pub fn mark_size() -> (u32, u32) {
-    mark_face().and_then(|f| glyph(&f, 0xD8)).map_or((0, 0), |g| (g.w, g.h))
+    zero_size()
 }
 
-/// Draw the Ø centred on (cx, cy) in `color`, its glow at `glow` / 256.
-pub fn draw_mark(cx: u32, cy: u32, color: u32, glow: u32) {
-    let Some(f) = mark_face() else { return };
-    let Some(m) = glyph(&f, 0xD8) else { return };
-    let (x, y) = (cx as i64 - m.w as i64 / 2, cy as i64 - m.h as i64 / 2);
-    if glow > 0 {
-        if let Some(h) = glyph(&f, 0x04) {
-            stamp(x + h.left as i64, y + h.top as i64, &h, color, glow);
+/// Draw the zero centred on (cx, cy) in `color`. `_glow` is kept for the
+/// callers; the mark has none.
+pub fn draw_mark(cx: u32, cy: u32, color: u32, _glow: u32) {
+    let z = zero();
+    let (x0, y0) = (cx.saturating_sub(z.w / 2), cy.saturating_sub(z.h / 2));
+    for y in 0..z.h {
+        for x in 0..z.w {
+            let a = z.at(x, y);
+            if a > 0 {
+                let (px, py) = (x0 + x, y0 + y);
+                put_pixel(px, py, if a >= 255 { color } else { mix(get_pixel(px, py), color, a) });
+            }
         }
     }
-    stamp(x, y, &m, color, 256);
 }

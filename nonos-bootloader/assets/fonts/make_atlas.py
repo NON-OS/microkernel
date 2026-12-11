@@ -13,22 +13,24 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""Pre-render the loader type and mark into nonos.nxf (format in nxf.py),
+"""Pre-render the type of the loader into nonos.nxf (format in nxf.py),
 which src/display/ink/atlas.rs embeds: Geist for text, JetBrains Mono for
-labels, hashes and the marks Geist lacks, the brand Ø (marks.py)."""
+labels, hashes and the marks Geist lacks."""
 
 import argparse
 import freetype  # freetype-py
 
+from charset import drawn
 from ledger_faces import ledger_faces
-from marks import mark_face
 from nxf import write
 
 EXTRA = {0xD8: "Ø", 0xB7: "·", 0x18: "↑", 0x19: "↓", 0x10: "→",
          0x07: "•", 0x01: "✓", 0x02: "×", 0x85: "…", 0xB3: "≥"}
 CODES = [(c, chr(c)) for c in range(0x20, 0x7F)] + sorted(EXTRA.items())
 # Per screen class (src/display/ink/style.rs): mono, caption, body, label,
-# heading, display; then the mark. (font, weight, px) for the text faces.
+# heading, display; then the mark slot. Display has no caller and the mark
+# is drawn from the kit path (src/display/ink/mark.rs), so both slots hold
+# empty faces; label and heading keep only the characters the loader draws.
 SIZES = [(11, 12, 14, 16, 22, 30, 64), (13, 14, 17, 20, 28, 40, 96),
          (17, 19, 23, 27, 38, 54, 132), (24, 26, 32, 38, 54, 80, 190)]
 STYLES = [("mono", 400), ("geist", 400), ("geist", 400), ("geist", 500), ("geist", 500),
@@ -60,12 +62,17 @@ def main():
     ap.add_argument("--mono", default="JetBrainsMono-Regular.ttf")
     ap.add_argument("--out", default="nonos.nxf")
     a = ap.parse_args()
-    faces = []
+    faces, used = [], drawn()
+    subset = [(c, ch) for c, ch in CODES if c in used]
     for row in SIZES:
-        for (font, wght), px in zip(STYLES, row):
+        for i, ((font, wght), px) in enumerate(zip(STYLES, row)):
             wght = wght if font == "geist" else 0
-            faces.append((px, wght // 100, *render(getattr(a, font), wght, px, a.mono)))
-        faces.append((row[-1], 0, *mark_face(row[-1])))
+            if i == 5:
+                faces.append((px, wght // 100, 0, 0, []))
+                continue
+            codes = subset if i in (3, 4) else CODES
+            faces.append((px, wght // 100, *render(getattr(a, font), wght, px, a.mono, codes)))
+        faces.append((row[-1], 0, 0, 0, []))
     faces = [f + ([],) for f in faces]
     faces += ledger_faces(a.geist, a.mono)
     write(a.out, faces)

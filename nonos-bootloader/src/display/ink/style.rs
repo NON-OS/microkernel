@@ -49,11 +49,6 @@ pub fn face_of(s: Style) -> Option<Face> {
     face(class() * PER_CLASS + s as usize)
 }
 
-/// The face of the mark: the brand Ø (0xD8) and its glow (0x04).
-pub fn mark_face() -> Option<Face> {
-    face(class() * PER_CLASS + PER_CLASS - 1)
-}
-
 /// The spacing unit: a third of the body size.
 pub fn unit() -> u32 {
     face_of(Style::Body).map_or(5, |f| (f.px / 3).max(4))
