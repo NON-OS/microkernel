@@ -14,15 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The best-effort probes after the scanouts: the EDID of the panel, then the
-//! 3D path. A host without EDID or a GL backend still gets the full 2D
-//! scanout path, and the boot log records which one this is. A command
-//! either probe sends may stall, which resets the device: the
-//! queue is then restarted on the same grant, so the outputs still go up on
-//! the 2D path. The reset queue used to be handed on, so every surface was
-//! refused and the attempt failed: a host whose virgl stalled lost 2D with
-//! it once the attempts ran out. A restart resets the cursor queue with
-//! the device, so the caller is told, and drives the device without it.
+//! Read panel EDID and probe the 3D path after scanout setup.
+//! A stalled probe resets the device. Restart the command queue on the
+//! existing grant to keep the 2D scanout available. Report the restart so
+//! the caller disables the cursor queue that shared the device reset.
 
 use nonos_gfx_serve::Panel;
 use nonos_libc::slice::bytes::debug_line;
@@ -71,6 +66,6 @@ fn in_service(
     if !q.is_reset() {
         return Ok((q, features));
     }
-    debug_line(&RESTARTED);
+    debug_line(RESTARTED);
     restart(&q, notify)
 }

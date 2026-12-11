@@ -59,5 +59,5 @@ pub fn down<P: Platform>(driver: &mut Driver<P>, say: &[u8]) {
 }
 
 fn log(line: &[u8]) {
-    let _ = debug_line(&line);
+    let _ = debug_line(line);
 }

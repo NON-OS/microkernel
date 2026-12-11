@@ -16,7 +16,7 @@
 use nonos_libc::slice::bytes::debug_line;
 
 pub fn log(msg: &[u8]) {
-    debug_line(&msg);
+    debug_line(msg);
 }
 
 pub fn log_err(prefix: &[u8], e: &str) {
