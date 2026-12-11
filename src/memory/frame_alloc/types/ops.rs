@@ -45,7 +45,8 @@ impl FrameAllocator {
             return Err(FrameAllocError::NotInitialized);
         }
         let phys_frame = crate::memory::phys::Frame(addr.as_u64());
-        crate::memory::phys::free(phys_frame).map_err(|_| FrameAllocError::FrameNotAllocated)?;
+        crate::memory::phys::free_zeroed(phys_frame)
+            .map_err(|_| FrameAllocError::FrameNotAllocated)?;
         self.frames_allocated.fetch_sub(1, Ordering::Relaxed);
         Ok(())
     }

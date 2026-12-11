@@ -53,6 +53,18 @@ pub fn allocate_frame(state: &mut AllocatorState, flags: AllocFlags) -> Option<F
 }
 
 pub fn deallocate_frame(state: &mut AllocatorState, frame: Frame) -> PhysAllocResult<()> {
+    deallocate_checked(state, frame, false)
+}
+
+/// `deallocate_frame`, zeroing the frame once it is known to be this
+//those of / allocator, allocated and out of quarantine, and before it is free
+/// (NKA-2026-138). Zeroed first, a double free cleared a frame its new
+/// owner was using, and a quarantined one a device still read.
+pub fn deallocate_frame_zeroed(state: &mut AllocatorState, frame: Frame) -> PhysAllocResult<()> {
+    deallocate_checked(state, frame, true)
+}
+
+fn deallocate_checked(state: &mut AllocatorState, frame: Frame, zero: bool) -> PhysAllocResult<()> {
     if !state.is_initialized() {
         return Err(PhysAllocError::NotInitialized);
     }
@@ -74,6 +86,9 @@ pub fn deallocate_frame(state: &mut AllocatorState, frame: Frame) -> PhysAllocRe
     // A device may still read it: it stays allocated, never handed out again.
     if super::super::quarantine::holds(frame.addr(), PAGE_SIZE_U64) {
         return Ok(());
+    }
+    if zero {
+        zero_frame(frame);
     }
     unsafe { bitmap::bit_clear(bptr, idx) };
     Ok(())

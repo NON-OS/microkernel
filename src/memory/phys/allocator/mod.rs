@@ -20,7 +20,7 @@ mod random;
 mod reserve;
 mod zeroing;
 
-pub use alloc::{allocate_frame, deallocate_frame};
+pub use alloc::{allocate_frame, deallocate_frame, deallocate_frame_zeroed};
 pub use api::*;
 pub use contiguous::{allocate_contiguous, free_contiguous};
 pub use init::init_with_bitmap;

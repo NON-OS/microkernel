@@ -23,6 +23,9 @@ mod argv_before_run_tests;
 #[path = "capsule_verify_same_tests.rs"]
 #[cfg(test)]
 mod capsule_verify_same_tests;
+#[path = "frame_free_order_tests.rs"]
+#[cfg(test)]
+mod frame_free_order_tests;
 #[path = "log_wipe_tests.rs"]
 #[cfg(test)]
 mod log_wipe_tests;

@@ -17,7 +17,8 @@ use super::super::constants::{bitmap_bytes_for_frames, BITS_PER_BYTE, PAGE_SIZE}
 use super::super::error::PhysAllocResult;
 use super::super::types::{AllocFlags, AllocatorState, Frame, ZoneStats};
 use super::{
-    allocate_contiguous, allocate_frame, deallocate_frame, free_contiguous, get_zone_stats,
+    allocate_contiguous, allocate_frame, deallocate_frame, deallocate_frame_zeroed, free_contiguous,
+    get_zone_stats,
     init_with_bitmap, largest_free_run, managed_range, total_memory,
 };
 use crate::memory::addr::PhysAddr;
@@ -48,6 +49,11 @@ pub fn phys_allocate_frame(flags: AllocFlags) -> Option<Frame> {
 }
 pub fn phys_deallocate_frame(frame: Frame) -> PhysAllocResult<()> {
     deallocate_frame(&mut ALLOCATOR.lock(), frame)
+}
+/// Free `frame` zeroed, the zeroing under the lock of the allocator and after its
+/// checks (alloc.rs, deallocate_frame_zeroed).
+pub fn phys_free_zeroed(frame: Frame) -> PhysAllocResult<()> {
+    deallocate_frame_zeroed(&mut ALLOCATOR.lock(), frame)
 }
 pub fn phys_alloc_contiguous(frame_count: usize, flags: AllocFlags) -> Option<u64> {
     allocate_contiguous(&mut ALLOCATOR.lock(), frame_count, flags)

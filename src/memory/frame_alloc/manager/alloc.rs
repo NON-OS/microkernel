@@ -30,9 +30,13 @@ pub fn allocate_frame() -> Option<PhysAddr> {
     allocator.alloc()
 }
 
+/// Free the frame holding `addr`, zeroed. Callers pass an address inside the
+/// frame, not always its base, so it is aligned first; the allocator then
+/// zeroes it only once it knows the frame is allocated and out of quarantine
+/// (phys/allocator/alloc.rs). It was zeroed here first, at the raw address:
+/// across a frame boundary for an unaligned one, and whatever the frame
+/// state, a double free clearing a frame its new owner used (NKA-2026-138).
 pub fn deallocate_frame(addr: PhysAddr) -> FrameResult<()> {
-    super::zero::zero_frame(addr);
-    // Callers pass an address inside the frame, not always its base.
     get_allocator().lock().dealloc(addr.align_down(FRAME_SIZE))
 }
 
