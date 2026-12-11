@@ -16,7 +16,7 @@
 
 //! One framed request to a service, and which way it failed.
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 
 const HDR_LEN: usize = 20;
 
@@ -52,7 +52,7 @@ pub fn ask(
     tx[16..20].copy_from_slice(&(body.len() as u32).to_le_bytes());
     tx[HDR_LEN..len].copy_from_slice(body);
     let rc =
-        mk_ipc_call_timeout(port as u64, tx.as_ptr(), len, rx.as_mut_ptr(), rx.len(), timeout_ms);
+        ipc_call(port as u64, &tx[..len], &mut rx[..], timeout_ms);
     if rc < 0 {
         return Err(Fault::Lost);
     }
