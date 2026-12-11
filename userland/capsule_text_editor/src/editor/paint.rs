@@ -29,6 +29,10 @@ use super::position_at::position_at;
 use super::state::State;
 use super::theme;
 
+#[path = "paint_marks.rs"]
+mod marks;
+use marks::{fmt_u32, paint_invisible};
+
 pub(super) fn paint_document(state: &mut State, fb: &mut PaintBuffer) {
     if state.mode == super::mode::Mode::Document {
         super::canvas::paint_document(state, fb);
@@ -155,37 +159,6 @@ fn paint_body(state: &State, fb: &mut PaintBuffer, adv: u32) {
     }
 }
 
-/// Mark whitespace when Settings, Editing has invisibles switched on.
-///
-/// Drawn as marks rather than glyphs so they cannot be confused with text a
-/// document actually contains: a centred dot for a space, a short arrow for a
-/// tab. Both in `c`, the disabled colour of the theme, which is the dimmest it
-/// defines, because these are an aid and not content.
-///
-/// Line ends are not marked. The wrap loop consumes a newline before a column
-/// is known for it, so marking one would need the position from before the
-/// wrap, and a mark in the wrong column is worse than none.
-fn paint_invisible(fb: &mut PaintBuffer, ch: char, x: u32, ty: u32, adv: u32, lh: u32, c: u32) {
-    let hair = scale().hair();
-    match ch {
-        ' ' => {
-            fb.fill_rect(x + adv / 2, ty + lh / 2, hair, hair, c);
-        }
-        '\t' => {
-            let y = ty + lh / 2;
-            fb.fill_rect(x + hair, y, adv.saturating_sub(hair * 2), hair, c);
-            fb.fill_rect(
-                x + adv.saturating_sub(hair * 3),
-                y.saturating_sub(hair),
-                hair,
-                hair * 3,
-                c,
-            );
-        }
-        _ => {}
-    }
-}
-
 fn paint_caret(state: &State, fb: &mut PaintBuffer, adv: u32, caret_line: u32, caret_col: u32) {
     if in_view(state, caret_line) {
         let x = text_left(state.pane_x) + caret_col * adv;
@@ -197,22 +170,4 @@ fn paint_caret(state: &State, fb: &mut PaintBuffer, adv: u32, caret_line: u32, c
             theme::active().caret,
         );
     }
-}
-
-fn fmt_u32(mut v: u32, out: &mut [u8; 10]) -> usize {
-    if v == 0 {
-        out[0] = b'0';
-        return 1;
-    }
-    let mut tmp = [0u8; 10];
-    let mut n = 0;
-    while v > 0 && n < 10 {
-        tmp[n] = b'0' + (v % 10) as u8;
-        v /= 10;
-        n += 1;
-    }
-    for i in 0..n {
-        out[i] = tmp[n - 1 - i];
-    }
-    n
 }
