@@ -104,7 +104,7 @@ def added_lines(base):
     diff = subprocess.run(
         ["git", "diff", "-U0", "--no-color", "--no-ext-diff", "--no-textconv",
          "--src-prefix=a/", "--dst-prefix=b/", f"{base}...HEAD"],
-        check=True, capture_output=True, text=True,
+        check=True, capture_output=True, text=True, errors="replace",
     ).stdout
     current, strings = None, set()
     for path, number, line in patch_lines(diff):
