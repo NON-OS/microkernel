@@ -33,7 +33,7 @@ mod fees_tests;
 #[path = "mul_div_tests.rs"]
 mod mul_div_tests;
 #[path = "review_gate_fixture.rs"]
-mod review_gate_fixture;
+pub(crate) mod review_gate_fixture;
 #[path = "review_gate_tests.rs"]
 mod review_gate_tests;
 #[path = "send_broadcast_tests.rs"]

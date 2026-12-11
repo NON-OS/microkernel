@@ -34,7 +34,7 @@ pub use super::job_finished::{Finished, Followed};
 
 pub enum Job {
     Probe(Probe),
-    Snapshot { exchange: Exchange, address: [u8; 20], chain: u64 },
+    Snapshot { exchange: Exchange, address: [u8; 20], chain: &'static crate::wallet::chain::Chain },
     Follow { exchange: Exchange, hashes: Vec<[u8; 32]>, address: [u8; 20], chain: u64 },
 }
 
@@ -44,9 +44,9 @@ impl Job {
     }
 
     pub fn snapshot(address: &[u8; 20]) -> Job {
-        let body = snapshot_request(address);
+        let chain = crate::wallet::chain::current();
+        let body = snapshot_request(address, chain);
         let exchange = Exchange::begin(WalletRoute::for_wallet(), body);
-        let chain = crate::wallet::chain::current().id;
         Job::Snapshot { exchange, address: *address, chain }
     }
 
@@ -56,11 +56,13 @@ impl Job {
             Job::Probe(probe) => probe.step().map(Finished::Probe),
             Job::Snapshot { exchange, address, chain } => {
                 let snap = match exchange.step()? {
-                    Ended::Answer(resp) => Some(Box::new(parse_snapshot(&resp))),
+                    Ended::Answer(resp) => {
+                        Some(Box::new(parse_snapshot(&resp, chain, crate::wallet::act::keccak)))
+                    }
                     Ended::Failed(_) | Ended::Unknown(_) => None,
                 };
                 let host = exchange.host;
-                Some(Finished::Snapshot { snap, address: *address, chain: *chain, host })
+                Some(Finished::Snapshot { snap, address: *address, chain: chain.id, host })
             }
             Job::Follow { exchange, hashes, address, chain } => {
                 let followed = match exchange.step()? {

@@ -30,7 +30,8 @@ fn mainnet_reply_parses_every_field() {
     parts.push(format!("{{\"jsonrpc\":\"2.0\",\"id\":13,\"result\":\"0x{stats}\"}}"));
     let info = format!("{}{}{}", word(0), word(0), word(2));
     parts.push(format!("{{\"jsonrpc\":\"2.0\",\"id\":14,\"result\":\"0x{info}\"}}"));
-    let s = parse_snapshot(&reply(&parts));
+    parts.extend(gate_answers());
+    let s = parse_snapshot(&reply(&parts), chain::current(), kec);
     assert_eq!(s.eth_balance, Some(q(ETH)));
     assert_eq!(s.nox_balance, Some(q(NOX)));
     assert_eq!(s.usdc_balance, Some(q(USDC)));
@@ -48,16 +49,24 @@ fn mainnet_reply_parses_every_field() {
 fn sepolia_reply_parses_and_asks_nothing_of_staking() {
     let _held = hold();
     chain::pick(true);
-    let body = snapshot_request(&ADDR);
+    let body = snapshot_request(&ADDR, chain::current());
     let text = String::from_utf8(body).unwrap();
     assert!(!text.contains("\"id\":11"));
-    assert!(text.contains("3e5249a65ca513d5e11260222e0d26f46b465d36"));
-    let s = parse_snapshot(&reply(&common()));
+    assert!(!text.contains("3e5249a65ca513d5e11260222e0d26f46b465d36"));
+    let s = parse_snapshot(&reply(&common()), chain::current(), kec);
     assert_eq!(s.eth_balance, Some(q(ETH)));
-    assert_eq!(s.nox_balance, Some(q(NOX)));
+    assert_eq!(s.nox_balance, None);
     assert_eq!(s.usdc_balance, Some(q(USDC)));
     assert_eq!(s.nonce, Some(7));
     assert_eq!(s.fee, Some(1_000_000_000));
     assert_eq!(s.claimable, None);
     assert!(s.stats.is_none());
+}
+
+#[test]
+fn refresh_skips_a_token_with_no_pinned_runtime() {
+    let _held = hold();
+    chain::pick(true);
+    let text = String::from_utf8(snapshot_request(&ADDR, chain::current())).unwrap();
+    assert!(!text.contains("3e5249a65ca513d5e11260222e0d26f46b465d36"));
 }

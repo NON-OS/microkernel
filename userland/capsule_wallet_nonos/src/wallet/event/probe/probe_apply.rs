@@ -57,7 +57,23 @@ pub(in crate::wallet::event) fn apply(state: &mut State, snap: Snapshot) -> bool
         n if n < asked => b"some readings did not come, shown as not read",
         _ => state.net.link.status,
     };
+    /* A token whose code is not the pinned code shows no balance at all. */
+    let status = if snap.nox_unrecognised {
+        changed |= nox_cleared(state);
+        UNRECOGNISED
+    } else {
+        status
+    };
     changed |= status != state.status;
     state.status = status;
     changed
+}
+
+const UNRECOGNISED: &[u8] = b"token contract not recognised, nothing read";
+
+fn nox_cleared(state: &mut State) -> bool {
+    let was = state.nox.balance_ready;
+    state.nox.balance_ready = false;
+    state.nox.balance_wei = [0; 32];
+    was
 }
