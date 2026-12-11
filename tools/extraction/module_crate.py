@@ -147,6 +147,15 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
     nodes, info = cc.closure(target, max_files)
     if nodes is None:
         return None, 'closure: %s' % info
+    # Items the manifest extracts with this file, into the same crate, so
+    # proofs can relate them (the step of the capability core with its IPC):
+    # each `path/to/file.rs::item`, the file of the item and what it refers to.
+    extra = [e.split('::', 1) for e in with_files(source)]
+    for e, _ in extra:
+        more, why = cc.closure((ROOT / e).resolve(), max_files)
+        if more is None:
+            return None, 'closure of %s: %s' % (e, why)
+        nodes.update(more)
 
     scratch = {}
 
@@ -176,7 +185,10 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
         errs = [l for l in out.splitlines() if l.startswith('error')][:1]
         return fail('cargo check: %s' % errs)
     start = 'crate::' + '::'.join(comps)
-    rc, out = cc.run(['charon', 'cargo', '--preset=aeneas', '--start-from', start]
+    starts = ['--start-from', start]
+    for e, item in extra:
+        starts += ['--start-from', 'crate::' + '::'.join(list(names(e)[0]) + [item])]
+    rc, out = cc.run(['charon', 'cargo', '--preset=aeneas'] + starts
                      + opaque_args() + ['--dest-file', '%s.llbc' % name], cdir)
     if rc != 0:
         return fail('charon: %s' % out.strip().splitlines()[-1:])
@@ -238,6 +250,13 @@ def build(source, max_files=200, keep=False, out=None, leandir=None, holes_pinne
 
 
 MANIFEST = ROOT / 'verification/extraction/modules.json'
+
+
+def with_files(source):
+    """The items the manifest `with` map extracts together with `source`."""
+    if not MANIFEST.exists():
+        return []
+    return json.loads(MANIFEST.read_text()).get('with', {}).get(source, [])
 
 
 def check_one(source, out, leandir):

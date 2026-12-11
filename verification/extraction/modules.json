@@ -479,5 +479,16 @@
   "src/userspace/init/prove_job/rate.rs",
   "src/userspace/init/spawn_plan/late.rs",
   "src/userspace/init/spawn_plan/once.rs"
- ]
+ ],
+ "with": {
+  "src/capabilities/core/step.rs": [
+   "src/capabilities/core/create.rs::create",
+   "src/capabilities/core/ipc/notify.rs::signal",
+   "src/capabilities/core/ipc/notify.rs::wait",
+   "src/capabilities/core/ipc/reply.rs::reply",
+   "src/capabilities/core/ipc/rule.rs::receive",
+   "src/capabilities/core/ipc/rule.rs::send",
+   "src/capabilities/core/ipc/transfer.rs::transfer"
+  ]
+ }
 }
