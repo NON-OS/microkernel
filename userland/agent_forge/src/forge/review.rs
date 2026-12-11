@@ -23,6 +23,7 @@ use agent_graph::event::Verdict;
 use agent_graph::Role;
 
 use super::error::ForgeError;
+use super::feed_steps::verdict as verdict_of;
 use super::steps::{Step, Work};
 use crate::agents::{reviewer, verdict};
 use crate::engine::{Engine, Message};
@@ -45,6 +46,7 @@ pub fn review<E: Engine>(
     evidence: Option<&str>,
 ) -> Result<Step<(Verdict, Option<String>)>, ForgeError> {
     if w.cfg.models[Role::Reviewer as usize] == SEALED_JUDGE {
+        verdict_of(w, (i, n), None, "the sealed tests are the only judge")?;
         return Ok(Step::Go((Verdict::Approve, None)));
     }
     let title = String::from_utf8_lossy(&w.graph.tasks[usize::from(i)].title).into_owned();
@@ -61,6 +63,8 @@ pub fn review<E: Engine>(
             verdict(&again)
         }
     };
+    let v = if stated == Some(true) { Verdict::Approve } else { Verdict::Reject };
+    verdict_of(w, (i, n), Some(v), answer.trim())?;
     Ok(Step::Go(match stated {
         Some(true) => (Verdict::Approve, None),
         _ => {

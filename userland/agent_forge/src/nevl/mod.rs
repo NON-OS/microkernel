@@ -29,7 +29,7 @@ mod scan;
 mod tested;
 mod writer;
 
-pub use body::Body;
+pub use body::{Body, MAX_TEXT};
 pub use feed::Feed;
 pub use feed_read::read_feed;
 pub use mirror::{mirror, Mirror};

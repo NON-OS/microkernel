@@ -27,6 +27,7 @@ use agent_graph::{Role, Unit};
 use super::again::red;
 use super::apply::apply;
 use super::error::ForgeError;
+use super::feed_steps::{landed, started};
 use super::guard::{guard, rewind, Failed, Next};
 use super::pay::{pay, paying};
 use super::resume::{settle_green, stage_green};
@@ -54,8 +55,7 @@ pub fn attempt<E: Engine>(
     w.green.write(&wt)?;
     writes.iter().try_for_each(|f| fs::create_dir_all(wt.join(f)))?;
     let base = w.green.hash();
-    let box_hash = w.rec.project().boxes[usize::from(i)];
-    w.rec.emit(i, n, Event::Attempt { base, box_hash })?;
+    started(w, i, n, base)?;
 
     let title = titled(&task.title, graph.tasks.len());
     let proves = w.proves(i);
@@ -112,7 +112,7 @@ pub fn attempt<E: Engine>(
         return rewind(w, (i, n, base), Why::Red, written(&change));
     }
     stage_green(&w.dir, &after)?;
-    w.rec.emit(i, n, Event::Merged { tree })?;
+    landed(w, (i, n), &change, diff, tree)?;
     settle_green(&w.dir)?;
     example(w, i, n, &asked, &answer)?;
     task.proves.iter().for_each(|s| w.passing[usize::from(*s)] = true);

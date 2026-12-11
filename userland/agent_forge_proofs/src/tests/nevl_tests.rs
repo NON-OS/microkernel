@@ -21,9 +21,9 @@
 
 use std::fs;
 
-use agent_forge::nevl::{Body, Nevl};
+use agent_forge::nevl::{read_feed, Body, Nevl};
 
-use crate::nevl_read::{kinds, read};
+use crate::nevl_read::{kinds, read, Read};
 use crate::project::{config, run, script, BAD, GOOD};
 use crate::scratch::Scratch;
 use crate::sha256::sha256;
@@ -38,13 +38,19 @@ const TASK_CLOSE: u16 = 0x0102;
 const BUILD_DONE: u16 = 0x0501;
 const SEAL: u16 = 0x0001;
 
+/// The run records without those of the agent feed, which feed_loop_tests read.
+fn kept(log: &[u8]) -> Vec<Read> {
+    let records = read(log).unwrap_or_else(|why| panic!("{why}"));
+    records.into_iter().filter(|r| read_feed(r.2, &r.3).is_none()).collect()
+}
+
 #[test]
 fn a_run_reads_back_as_what_it_did() {
     let mut engine = script(&[BAD, GOOD]);
     let (outcome, dir) = run(&mut engine, &config(false));
     assert!(outcome.unwrap_or_else(|e| panic!("{e}")).shipped);
     let log = fs::read(dir.path().join("run/log.nevl")).unwrap_or_default();
-    let records = read(&log).unwrap_or_else(|why| panic!("{why}"));
+    let records = kept(&log);
     let want = [
         TEST_SEALED,
         SEALED_APPROVAL,

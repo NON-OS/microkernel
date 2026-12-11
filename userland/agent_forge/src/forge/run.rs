@@ -27,6 +27,7 @@ use agent_graph::PROJECT;
 
 use super::config::Config;
 use super::error::ForgeError;
+use super::feed_run::begun;
 use super::plan::{plan, Plan};
 use super::recorder::Recorder;
 use super::schedule::build_all;
@@ -76,6 +77,7 @@ pub fn run_project<E: Engine>(
     fs::write(dir.join("graph.txt"), &text)?;
     fs::write(dir.join("plan.txt"), format!("planned {planned}\ntokens {tokens}\n"))?;
     let mut rec = Recorder::create(&graph, dir, order.project)?;
+    begun(&mut rec, dir, &cfg.models, order.prompt, planned)?;
     let root = rec.project().seal_root;
     rec.emit(PROJECT, 0, Event::Sealed { root })?;
     rec.emit(PROJECT, 0, Event::Approved { root, key: order.approver })?;

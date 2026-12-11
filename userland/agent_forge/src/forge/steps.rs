@@ -20,11 +20,12 @@
 use std::path::PathBuf;
 use std::time::Instant;
 
-use agent_graph::event::{Event, Spent};
-use agent_graph::{Graph, Role, Unit};
+use agent_graph::event::Event;
+use agent_graph::{Graph, Role};
 
 use super::config::Config;
 use super::error::ForgeError;
+use super::feed::{said, spend};
 use super::heat::heat;
 use super::recorder::Recorder;
 use super::talk::keep;
@@ -87,6 +88,7 @@ impl<E: Engine> Work<'_, '_, E> {
             String::from_utf8_lossy(&self.graph.tasks[usize::from(i)].id)
         );
         self.talks = keep(&self.dir, self.talks, &who, messages, &text, receipt)?;
+        said(self, i, n, role, &text)?;
         self.spent(i, n, tokens, since)?;
         Ok(match self.over(i)? {
             true => Step::Ended,
@@ -97,25 +99,8 @@ impl<E: Engine> Work<'_, '_, E> {
     /// Records tokens and the wall time since `since` against task `i`.
     pub fn spent(&mut self, i: u16, n: u16, tokens: u64, since: Instant) -> Result<(), ForgeError> {
         let wall_ms = since.elapsed().as_millis() as u64;
-        self.rec.emit(i, n, Event::Used { tokens, wall_ms })
-    }
-
-    /// Ends task `i` if it has gone past a limit; says whether it did.
-    pub fn over(&mut self, i: u16) -> Result<bool, ForgeError> {
-        let run = &self.rec.project().runs[usize::from(i)];
-        let limit = self.graph.tasks[usize::from(i)].limit;
-        let past = |u: Unit| match u {
-            Unit::Wall => run.used.get(u) > limit.get(u) * 1000,
-            _ => run.used.get(u) > limit.get(u),
-        };
-        let attempt = run.attempt;
-        match [Unit::Tokens, Unit::Wall].into_iter().find(|u| past(*u)) {
-            Some(u) => {
-                self.rec.emit(i, attempt, Event::Exhausted { spent: Spent::Unit(u) })?;
-                Ok(true)
-            }
-            None => Ok(false),
-        }
+        self.rec.emit(i, n, Event::Used { tokens, wall_ms })?;
+        spend(self, i)
     }
 
     /// The text of the sealed tests task `i` proves.

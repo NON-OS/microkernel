@@ -27,6 +27,7 @@ use agent_graph::event::{Event, What};
 use agent_graph::rules::write_allowed;
 
 use super::error::ForgeError;
+use super::feed_steps::wrote;
 use super::steps::Work;
 use crate::agents::edits;
 use crate::engine::Engine;
@@ -53,6 +54,7 @@ pub fn apply<E: Engine>(
             if at.is_dir() {
                 fs::remove_dir(&at)?;
             }
+            wrote(w, (i, n), &e.path, None)?;
             fs::write(at, &e.content)?;
         } else {
             w.rec.emit(
@@ -60,6 +62,11 @@ pub fn apply<E: Engine>(
                 n,
                 Event::Refused { what: What::Write, path: inside(e.path.as_bytes()) },
             )?;
+            let why = match sealed.iter().any(|s| s == path) {
+                true => (1, "a sealed test is never written by an agent"),
+                false => (0, "outside the folders the task writes"),
+            };
+            wrote(w, (i, n), &e.path, Some(why))?;
             refused.push(e.path);
         }
     }

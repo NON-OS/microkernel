@@ -20,6 +20,7 @@ mod base_tests;
 mod box_tests;
 mod edit_tests;
 mod example_tests;
+mod feed_loop_tests;
 mod feed_refusal_tests;
 mod feed_table;
 mod feed_tests;

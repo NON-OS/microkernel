@@ -29,7 +29,7 @@ use agent_graph::replay::{Project, Refusal};
 use agent_graph::Graph;
 
 use super::error::ForgeError;
-use crate::nevl::{mirror, Mirror, Nevl};
+use crate::nevl::{mirror, Feed, Mirror, Nevl};
 
 pub struct Recorder<'g> {
     project: Project<'g>,
@@ -114,6 +114,11 @@ impl<'g> Recorder<'g> {
     /// The NEVL log, for the records no NTGE event carries: edits and builds.
     pub fn nevl(&mut self) -> &mut Nevl {
         &mut self.nevl
+    }
+
+    /// Appends a record of the agent feed (abi/event_log_agents.md).
+    pub fn feed(&mut self, f: &Feed) -> Result<(), ForgeError> {
+        Ok(self.nevl.append(f.kind(), &f.body())?)
     }
 
     /// Seals the NEVL log over everything the run recorded.

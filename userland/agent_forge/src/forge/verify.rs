@@ -25,6 +25,7 @@ use agent_graph::event::Event;
 use agent_graph::Role;
 
 use super::error::ForgeError;
+use super::feed_steps::cases;
 use super::steps::{Step, Work};
 use crate::agents::{edits, tester};
 use crate::check::{evidence, failures, parses, run_tests, Score};
@@ -60,6 +61,7 @@ pub fn test<E: Engine>(
         &binding,
     );
     w.spent(i, n, 0, since)?;
+    cases(w, (i, n), true, &sealed)?;
     let mut added = Vec::new();
     if w.cfg.testers && sealed.iter().all(|o| o.passed) {
         let code: String = after
@@ -98,6 +100,7 @@ pub fn test<E: Engine>(
             let path = format!("{ADDED}/{name}");
             if parses(&boxed, &path) {
                 added = run_tests(&boxed, &[path]);
+                cases(w, (i, n), false, &added)?;
                 // A failure that is not an assertion on the code, when the
                 // sealed tests already ran it, is the mistake of the tester.
                 added.retain(|o| o.passed || evidence(&o.path, &o.output));
