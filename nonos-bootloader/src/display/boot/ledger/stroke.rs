@@ -26,7 +26,7 @@ use alloc::vec;
 use super::model::{Ledger, Outcome};
 use super::tone::{GHOST, WHITE};
 use crate::display::fx::mix;
-use crate::display::gop::{get_dimensions, get_pixel, put_pixel};
+use crate::display::gop::{get_dimensions, put_pixel};
 use crate::display::ink::at;
 use crate::display::ink::palette::CYAN;
 use nonos_brand_spec::logo::{HEIGHT, PATH, WIDTH};
@@ -78,7 +78,10 @@ pub fn draw(l: &Ledger) {
         for x in 0..mw {
             let i = y as usize * w + x as usize;
             let (z, t) = (zero[i] as u32, tile[i] as u32);
-            let mut c = get_pixel(x0 + x, y0 + y);
+            if z == 0 && t == 0 {
+                continue;
+            }
+            let mut c = super::field::ground(x0 + x);
             if verified {
                 /* The tile in cyan, the zero cut out of it. */
                 c = mix(c, CYAN, t * (255 - z) / 255);

@@ -1,0 +1,57 @@
+// NØNOS Operating System
+// Copyright (C) 2026 NØNOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! Milliseconds for the ledger from the cycle counter, its rate taken once
+//! against a 2 ms firmware stall when the screen comes up. Before that, and
+//! on a counter that did not move, every time reads 0.
+
+use core::sync::atomic::{AtomicU64, Ordering};
+
+use crate::arch::cpu::cycles;
+
+static START: AtomicU64 = AtomicU64::new(0);
+static PER_MS: AtomicU64 = AtomicU64::new(0);
+
+/// The calibration stall, in microseconds.
+const STALL_US: usize = 2_000;
+
+/// Take the counter rate across `stall`, which waits the microseconds it
+/// is given, and start the clock.
+pub fn calibrate(stall: impl FnOnce(usize)) {
+    let a = cycles();
+    stall(STALL_US);
+    let b = cycles();
+    PER_MS.store(b.wrapping_sub(a) / (STALL_US as u64 / 1000), Ordering::Relaxed);
+    START.store(b, Ordering::Relaxed);
+}
+
+/// The counter now, for `since`.
+pub fn mark() -> u64 {
+    cycles()
+}
+
+/// Milliseconds from counter value `from` to now.
+pub fn since(from: u64) -> u32 {
+    match PER_MS.load(Ordering::Relaxed) {
+        0 => 0,
+        per => (cycles().wrapping_sub(from) / per).min(u32::MAX as u64) as u32,
+    }
+}
+
+/// Milliseconds since the clock started.
+pub fn elapsed() -> u32 {
+    since(START.load(Ordering::Relaxed))
+}

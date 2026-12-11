@@ -20,6 +20,8 @@
 use uefi::prelude::*;
 
 use crate::boot::util::fatal_reset;
+use crate::display::boot::ledger::{live, ROLLBACK};
+use crate::display::text::Text;
 use crate::display::{log_warn, show_error_screen};
 use crate::loader::file::read_floor_shadow;
 use crate::log::logger::{log_error, log_info_st};
@@ -58,10 +60,13 @@ pub(super) fn enforce_floor(st: &mut SystemTable<Boot>, mode: SecurityMode, gop:
                 );
                 show_error_screen(msg.as_bytes());
             }
+            live::event(ROLLBACK, crate::display::StageStatus::Failed);
             fatal_reset(st, "profile requires a TPM rollback floor");
         }
         Floor::Unprotected => {
+            live::event(ROLLBACK, crate::display::StageStatus::Unchecked);
             log_info_st(st, "rollback", "no TPM floor: an older signed kernel would boot");
+            live::note(ROLLBACK, Text::new().dec(index).push(b", no TPM floor"));
             audit(AuditEvent::PolicyEnforced, 0, b"rollback floor off: no TPM counter");
             if gop {
                 log_warn(b"No TPM: rollback protection is off");
@@ -80,6 +85,7 @@ fn deleted_base(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool) {
     log_error("rollback", "the tpm floor base was deleted; its counter remains");
     audit(AuditEvent::PolicyEnforced, 0, b"rollback floor base deleted");
     if !mode.requires_signature() {
+        live::event(ROLLBACK, crate::display::StageStatus::Unchecked);
         if gop {
             log_warn(b"The TPM rollback floor was tampered with: rollback protection is off");
         }
@@ -90,11 +96,14 @@ fn deleted_base(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool) {
             b"The rollback record in the TPM was deleted. Clear the TPM in the firmware setup to start it again; the record on the disk keeps older kernels out.",
         );
     }
+    live::event(ROLLBACK, crate::display::StageStatus::Failed);
     fatal_reset(st, "rollback floor base deleted");
 }
 
 /* The index of the image against `floor`, refused below it when the profile signs. */
 fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, floor: u64, index: u64) {
+    let seen = Text::new().dec(index).push(if index < floor { b" < " } else { b" \xB3 " });
+    live::note(ROLLBACK, seen.dec(floor));
     log_info_st(st, "rollback", &format!("floor {} index {}", floor, index));
     if index < floor && mode.requires_signature() {
         log_error("rollback", "rollback index below the floor");
@@ -102,6 +111,13 @@ fn held(st: &mut SystemTable<Boot>, mode: SecurityMode, gop: bool, floor: u64, i
             let msg = format!("Rollback: floor {} above image index {}", floor, index);
             show_error_screen(msg.as_bytes());
         }
+        live::event(ROLLBACK, crate::display::StageStatus::Failed);
         fatal_reset(st, "rollback index below the floor");
     }
+    let status = if index < floor {
+        crate::display::StageStatus::Unchecked
+    } else {
+        crate::display::StageStatus::Success
+    };
+    live::event(ROLLBACK, status);
 }

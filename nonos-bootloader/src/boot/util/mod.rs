@@ -14,10 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-mod delay;
 mod output;
 mod reset;
 
-pub use delay::{micro_delay, mini_delay};
 pub use output::print_u64;
 pub use reset::fatal_reset;

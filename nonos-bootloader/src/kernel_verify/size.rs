@@ -14,19 +14,18 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use uefi::cstr16;
-use uefi::prelude::*;
+//! Conditions required to measure a kernel image.
 
-use super::display::print;
-use super::types::MIN_KERNEL_SIZE;
-use crate::log::logger::log_error;
+/// The signature and minimum kernel body must fit in the image.
+pub const MIN_KERNEL_SIZE: usize = 64 + 1024;
 
-pub fn validate_kernel_size(kernel_data: &[u8], st: &mut SystemTable<Boot>) -> bool {
-    if kernel_data.len() >= MIN_KERNEL_SIZE {
-        return true;
+/// Refuse an unavailable verification key store or an image below the minimum size.
+pub fn measurement_ready(keys_ready: bool, bytes: usize) -> Result<(), &'static str> {
+    if !keys_ready {
+        return Err("kernel measurement initialization failed");
     }
-    log_error("crypto_real", "Kernel too small - no room for signature");
-    print(st, cstr16!("  [CRYPTO] Kernel size check .................... [FAIL]\r\n"));
-    print(st, cstr16!("  [CRYPTO] ERROR: Kernel too small for signature\r\n"));
-    false
+    if bytes < MIN_KERNEL_SIZE {
+        return Err("kernel too small for measurement");
+    }
+    Ok(())
 }

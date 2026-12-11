@@ -124,6 +124,7 @@
    "nonos-bootloader/src/image_format/footer.rs",
    "nonos-bootloader/src/image_format/parse",
    "nonos-bootloader/src/image_format/types.rs",
+   "nonos-bootloader/src/kernel_verify/size.rs",
    "nonos-bootloader/src/loader/file/device_kind.rs",
    "nonos-bootloader/src/loader/file/floor_shadow.rs",
    "nonos-bootloader/src/loader/file/gpt_entry.rs",

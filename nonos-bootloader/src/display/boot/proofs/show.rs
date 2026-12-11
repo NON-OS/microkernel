@@ -44,6 +44,12 @@ pub fn show_proofs(bs: &BootServices, gop: bool, p: &Proofs<'_>) {
     if !gop || !is_initialized() || crate::display::boot::quiet::is_quiet() {
         return;
     }
+    /* The ledger already shows every proof: its verified beat stands in. */
+    if crate::display::boot::ledger::verified(|us| {
+        bs.stall(us);
+    }) {
+        return;
+    }
     let f = draw_panel(&rows);
     bs.stall(HOLD_US);
     /* The handoff logs a few lines more; give the log card its area back. */

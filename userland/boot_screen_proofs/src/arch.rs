@@ -14,14 +14,17 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-pub fn mini_delay() {
-    for _ in 0..8_000_000 {
-        core::hint::spin_loop();
-    }
-}
+//! The cycle counter the live ledger times its checks with: on the host,
+//! nanoseconds since the first read, so a calibration against a sleep of
+//! 2 ms reads close to a million cycles a millisecond.
 
-pub fn micro_delay() {
-    for _ in 0..1_500_000 {
-        core::hint::spin_loop();
+pub mod cpu {
+    use std::sync::OnceLock;
+    use std::time::Instant;
+
+    static ZERO: OnceLock<Instant> = OnceLock::new();
+
+    pub fn cycles() -> u64 {
+        ZERO.get_or_init(Instant::now).elapsed().as_nanos() as u64 + 1
     }
 }

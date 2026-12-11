@@ -44,5 +44,6 @@ pub use display_status::{
     print_kernel_size, print_verification_failure, print_verification_success,
 };
 pub use footer::handle_missing_footer;
-pub use types::{CryptoVerifyResult, MIN_KERNEL_SIZE, SIGNATURE_SIZE};
+pub use size::MIN_KERNEL_SIZE;
+pub use types::{CryptoVerifyResult, SIGNATURE_SIZE};
 pub use verify::verify_kernel_crypto;

@@ -19,25 +19,20 @@
 //! real checks with their real values. It only shows what the loader found;
 //! it decides nothing.
 
+mod beat;
+mod clock;
 mod field;
 mod lines;
+pub mod live;
 mod model;
+mod render;
+mod state;
 mod stroke;
 mod tone;
 mod verdict;
 
+pub use beat::verified;
+pub use clock::calibrate;
 pub use model::{Ledger, Line, Outcome, Status, ARRIVE_MS, FILL_MS, LINES};
-
-use crate::display::gop::{fill_rect, get_dimensions, is_initialized};
-
-/// Draw the whole screen for `l`.
-pub fn draw_ledger(l: &Ledger) {
-    if !is_initialized() {
-        return;
-    }
-    let (w, h) = get_dimensions();
-    fill_rect(0, 0, w, h, 0xFF00_0000);
-    field::draw(l);
-    stroke::draw(l);
-    lines::draw(l);
-}
+pub use render::{draw_band, draw_ledger};
+pub use state::{IMAGE, MEASURE, PROOF, ROLLBACK, SIGNATURE};

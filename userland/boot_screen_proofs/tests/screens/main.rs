@@ -24,6 +24,7 @@ mod golden;
 mod ink;
 mod kern;
 mod ledger;
+mod live;
 mod menu;
 mod menu_frame;
 mod menu_update;

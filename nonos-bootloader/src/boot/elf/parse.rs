@@ -39,6 +39,8 @@ pub fn run_elf_parse(
     match load_kernel(st, elf) {
         Ok(image) => {
             log_info("loader", "kernel loaded and verified");
+            let size = crate::display::text::Text::new().size(data.len());
+            crate::display::boot::ledger::live::note(crate::display::boot::ledger::IMAGE, size);
             update_stage(STAGE_ELF_PARSE, StageStatus::Success);
             draw_boot_progress(9, TOTAL_BOOT_STAGES);
             display_loaded_image(&image, gop);

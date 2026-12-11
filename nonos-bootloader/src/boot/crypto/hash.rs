@@ -16,13 +16,12 @@
 
 use uefi::prelude::*;
 
-use crate::display::{animate_hash_reveal, draw_boot_progress, log_hash, log_ok};
+use crate::display::{draw_boot_progress, log_hash, log_ok};
 use crate::display::{update_stage, BootCryptoState, StageStatus, STAGE_BLAKE3_HASH};
 use crate::kernel_verify::{verify_kernel_crypto, CryptoVerifyResult};
 use crate::security::{audit, set_kernel_measurement, AuditEvent};
 
 use super::super::uefi::TOTAL_BOOT_STAGES;
-use super::super::util::micro_delay;
 
 pub fn compute_hash(
     st: &mut SystemTable<Boot>,
@@ -32,13 +31,21 @@ pub fn compute_hash(
 ) -> CryptoVerifyResult {
     update_stage(STAGE_BLAKE3_HASH, StageStatus::Running);
     draw_boot_progress(5, TOTAL_BOOT_STAGES);
-    let result = verify_kernel_crypto(data, st);
+    let result = match verify_kernel_crypto(data, st) {
+        Ok(measured) => measured,
+        Err(reason) => {
+            update_stage(STAGE_BLAKE3_HASH, StageStatus::Failed);
+            if gop {
+                crate::display::show_error_screen(reason.as_bytes());
+            }
+            crate::boot::util::fatal_reset(st, reason);
+        }
+    };
     set_kernel_measurement(result.kernel_hash_full);
     audit(AuditEvent::HashComputed, 0, b"kernel hash");
     state.kernel_hash.copy_from_slice(&result.kernel_hash_full);
-    if gop {
-        animate_hash_display();
-    }
+    let hash = crate::display::text::Text::new().hex(&result.kernel_hash_full);
+    crate::display::boot::ledger::live::note(crate::display::boot::ledger::MEASURE, hash);
     update_stage(STAGE_BLAKE3_HASH, StageStatus::Success);
     draw_boot_progress(6, TOTAL_BOOT_STAGES);
     if gop {
@@ -46,11 +53,4 @@ pub fn compute_hash(
         log_hash(b"BLAKE3 ", &result.kernel_hash_full);
     }
     result
-}
-
-fn animate_hash_display() {
-    for _ in 0..32 {
-        animate_hash_reveal();
-        micro_delay();
-    }
 }

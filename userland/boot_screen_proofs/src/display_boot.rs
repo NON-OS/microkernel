@@ -23,5 +23,8 @@ pub mod refusal;
 #[path = "../../../nonos-bootloader/src/display/boot/quiet.rs"]
 pub mod quiet;
 
+#[path = "stage.rs"]
+pub mod stage;
+
 #[path = "../../../nonos-bootloader/src/display/boot/ledger/mod.rs"]
 pub mod ledger;

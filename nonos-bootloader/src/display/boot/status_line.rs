@@ -34,7 +34,7 @@ const KERNEL: &[u8] = b"KERNEL PATH";
 const VERIFIED: &[u8] = b"DEV, NO STARK";
 
 pub fn draw_status_line(secure_boot: bool, measured: bool, attested: bool) {
-    if !is_initialized() || super::quiet::is_quiet() {
+    if !is_initialized() || super::panels_off() {
         return;
     }
     let s = splash();

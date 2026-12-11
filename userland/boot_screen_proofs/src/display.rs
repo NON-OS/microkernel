@@ -29,6 +29,9 @@ pub mod text;
 #[path = "../../../nonos-bootloader/src/display/version.rs"]
 pub mod version;
 
+#[path = "../../../nonos-bootloader/src/display/constants/stages.rs"]
+pub mod constants;
+
 #[path = "gop.rs"]
 pub mod gop;
 

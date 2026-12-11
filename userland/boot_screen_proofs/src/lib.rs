@@ -23,6 +23,7 @@
 
 extern crate alloc;
 
+pub mod arch;
 pub mod bootmenu;
 pub mod display;
 pub mod handoff;

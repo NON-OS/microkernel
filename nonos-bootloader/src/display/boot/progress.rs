@@ -40,7 +40,7 @@ pub fn get_progress() -> (u8, u8) {
 /// The footer, as on the menu: the stage count with a cyan line that grows,
 /// and the release on the right.
 fn render_progress_bar() {
-    if !is_initialized() || super::quiet::is_quiet() {
+    if !is_initialized() || super::panels_off() {
         return;
     }
     let s = splash();

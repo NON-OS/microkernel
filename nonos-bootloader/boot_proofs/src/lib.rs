@@ -26,9 +26,9 @@ pub mod display;
 pub mod handoff;
 pub mod image_format;
 pub mod loader;
-pub mod reloc_bounds;
 pub mod menu;
 pub mod paging;
+pub mod reloc_bounds;
 pub mod security;
 
 #[cfg(test)]
@@ -36,27 +36,19 @@ mod boot_device_tests;
 #[cfg(test)]
 mod boot_entry_tests;
 #[cfg(test)]
-mod measured_rule_tests;
-#[cfg(test)]
-mod ph_slot_tests;
-#[cfg(test)]
-mod pk_rule_tests;
-#[cfg(test)]
 mod display_mode_tests;
 #[cfg(test)]
 mod display_order_tests;
+#[cfg(test)]
+mod drive_pair_tests;
 #[cfg(test)]
 mod fb_window_tests;
 #[cfg(test)]
 mod floor_cmd_tests;
 #[cfg(test)]
-mod floor_rule_tests;
-#[cfg(test)]
-mod raise_rule_tests;
-#[cfg(test)]
 mod floor_pair_tests;
 #[cfg(test)]
-mod drive_pair_tests;
+mod floor_rule_tests;
 #[cfg(test)]
 mod floor_shadow_tests;
 #[cfg(test)]
@@ -64,9 +56,20 @@ mod gpt_entry_tests;
 #[cfg(test)]
 mod image_format_tests;
 #[cfg(test)]
+mod measured_rule_tests;
+#[cfg(test)]
 mod mmap_copy_tests;
 #[cfg(test)]
 mod mmap_size_tests;
+#[cfg(test)]
+mod ph_slot_tests;
+#[cfg(test)]
+mod pk_rule_tests;
+#[cfg(test)]
+mod raise_rule_tests;
 
 #[cfg(kani)]
 mod kani_proofs;
+
+#[cfg(test)]
+mod measurement_tests;
