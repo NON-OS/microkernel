@@ -33,6 +33,8 @@ mod delivery;
 mod device;
 mod hist;
 pub mod isolation;
+mod machine;
+mod machine_bundle;
 mod meas;
 mod poseidon;
 mod record;
@@ -48,6 +50,8 @@ pub use container::{encode, parse, tag, Container, Kind, MAGIC, MAX_BYTES, VERSI
 pub use delivery::{ctx2, nonce_ref, req_digest, rsp_digest, Delivery, DELIVERY_BYTES};
 pub use device::{decode_device, encode_device, DEVICE_HEAD, DEVICE_MAGIC, DEVICE_MAX};
 pub use hist::{bucket, hist_commit, side, BUCKETS, HIST_WORDS, ISO_DOMAIN, SIDES};
+pub use machine::{machine_ctx, machine_scope};
+pub use machine_bundle::{encode_machine, parse_machine, MachineBundle};
 pub use meas::{meas_chain, meas_step, MEAS_DOMAIN};
 pub use poseidon::chain;
 pub use record::{
@@ -56,6 +60,6 @@ pub use record::{
 pub use scope::{day, delivery_scope, market_scope};
 pub use syscall_root::{allows, syscall_root, POL_DOMAIN, SET_BYTES};
 pub use verify::{
-    app_id, verify, verify_delivery, DeliveryExpected, DeliveryVerdict, Expected, PolicyDecode,
-    PolicyView, Refusal, Verdict, MAX_DAYS,
+    app_id, verify, verify_delivery, verify_machine, DeliveryExpected, DeliveryVerdict, Expected,
+    MachineVerdict, PolicyDecode, PolicyView, Refusal, Verdict, MAX_DAYS,
 };

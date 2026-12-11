@@ -16,6 +16,7 @@ license = "AGPL-3.0-or-later"
 path = "src/lib.rs"
 
 [dependencies]
+nonos-proof-bundle = { path = "../../nonos-proof-bundle" }
 nonos_proof_abi = { path = "../nonos_proof_abi" }
 hwreport_seal = { path = "../hwreport_seal" }
 isolation_stark = { path = "../isolation_stark", features = ["parallel"] }

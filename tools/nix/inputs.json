@@ -932,6 +932,7 @@
  "userland/agentproof_receipt_proofs": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-proof-bundle/fuzz",
    "userland/agentproof_receipt/fuzz"
   ],
   "include": [
@@ -940,6 +941,7 @@
    "nonos-attest-path",
    "nonos-device-attest",
    "nonos-mldsa65",
+   "nonos-proof-bundle",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -2286,6 +2288,7 @@
  "userland/capsule_app_store": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-proof-bundle/fuzz",
    "userland/market_proto/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -2294,6 +2297,7 @@
    "LICENSE",
    "nonos-attest-path",
    "nonos-device-attest",
+   "nonos-proof-bundle",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "userland/app_skeleton",
@@ -5097,6 +5101,7 @@
  "userland/capsule_prove": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-proof-bundle/fuzz",
    "userland/agentproof_receipt/fuzz",
    "userland/toolkit/image_tests"
   ],
@@ -5106,6 +5111,7 @@
    "nonos-attest-path",
    "nonos-device-attest",
    "nonos-mldsa65",
+   "nonos-proof-bundle",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -5152,12 +5158,14 @@
  },
  "userland/capsule_prove_fetch": {
   "exclude": [
-   "nonos-attest-path/fuzz"
+   "nonos-attest-path/fuzz",
+   "nonos-proof-bundle/fuzz"
   ],
   "include": [
    ".cargo",
    "nonos-attest-path",
    "nonos-device-attest",
+   "nonos-proof-bundle",
    "src/hardware/broker/acpi/dgon_wire.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
@@ -8239,12 +8247,14 @@
  },
  "userland/isolation_proofs": {
   "exclude": [
-   "nonos-attest-path/fuzz"
+   "nonos-attest-path/fuzz",
+   "nonos-proof-bundle/fuzz"
   ],
   "include": [
    ".cargo",
    "nonos-attest-path",
    "nonos-device-attest",
+   "nonos-proof-bundle",
    "userland/isolation_proofs",
    "userland/isolation_stark",
    "userland/nonos_proof_abi"
@@ -10719,12 +10729,14 @@
  },
  "userland/proof_abi_proofs": {
   "exclude": [
-   "nonos-attest-path/fuzz"
+   "nonos-attest-path/fuzz",
+   "nonos-proof-bundle/fuzz"
   ],
   "include": [
    ".cargo",
    "nonos-attest-path",
    "nonos-device-attest",
+   "nonos-proof-bundle",
    "userland/capsule_prove_fetch/src/desk",
    "userland/hwreport_seal",
    "userland/isolation_stark",
@@ -10738,6 +10750,7 @@
   "exclude": [
    "nonos-attest-path/fuzz",
    "nonos-boot-measure/fuzz",
+   "nonos-proof-bundle/fuzz",
    "userland/agentproof_receipt/fuzz"
   ],
   "include": [
@@ -10747,6 +10760,7 @@
    "nonos-boot-measure",
    "nonos-device-attest",
    "nonos-mldsa65",
+   "nonos-proof-bundle",
    "src/crypto/asymmetric/p256/constants.rs",
    "src/crypto/asymmetric/p256/field",
    "src/crypto/asymmetric/p256/point",
@@ -11399,12 +11413,14 @@
  },
  "userland/seal_proofs": {
   "exclude": [
-   "nonos-attest-path/fuzz"
+   "nonos-attest-path/fuzz",
+   "nonos-proof-bundle/fuzz"
   ],
   "include": [
    ".cargo",
    "nonos-attest-path",
    "nonos-device-attest",
+   "nonos-proof-bundle",
    "src/arch/aarch64/exceptions/handlers/svc.rs",
    "src/arch/riscv64/interrupts/handlers/syscall.rs",
    "src/arch/x86_64/syscall/manager/entry.rs",

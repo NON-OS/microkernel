@@ -70,5 +70,5 @@ fn bodies_have_one_length() {
     assert_eq!(job_of(&[3, 0, 0, 0, 9, 0, 0, 0]), Some((3, Some(9))));
     assert_eq!((job_of(&[3, 0, 0]), job_of(&[0; 12])), (None, None));
     assert_eq!(status_body(Stage::Done, 70_000), [4, 0x70, 0x11, 1, 0]);
-    assert_eq!((Stage::from_u8(5), Stage::from_u8(6)), (Some(Stage::Failed), None));
+    assert_eq!((Stage::from_u8(5), Stage::from_u8(10)), (Some(Stage::Failed), None));
 }
