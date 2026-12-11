@@ -21,6 +21,7 @@ logs in with a role grant signed by a hybrid key.
 | [nsh-v1-cvm.md](nsh-v1-cvm.md) | Confidential VMs: the SEV-SNP report, the VCEK and VLEK, the pinned AMD keys, the checks and their refusals. | `userland/nsh_cvm` |
 | [nsh-v1-cvm-tdx.md](nsh-v1-cvm-tdx.md) | Intel TDX: the quote, the quoting enclave, the PCK chain to the pinned Intel root, the checks and their refusals. | `userland/nsh_cvm` |
 | [nsh-v1-ek.md](nsh-v1-ek.md) | Enrolment: the EK certificate to pinned TPM vendor roots, and MakeCredential so a machine proves its AK lives in that TPM. | `userland/nsh_ek` |
+| [nsh-lane.md](nsh-lane.md) | The nsh lane: vault and the client on a sealed bridge, its seal checks, and what nsh must say of an honest and a tampered vault. | `tools/nonos_nsh_lane` |
 | [nonosatt-v6.md](nonosatt-v6.md) | The `NONOSATT` version 6 attestation document and the 45-byte registry entry. | `src/security/attest_doc`, `src/security/attest_registry`, `userland/nsh_attest` |
 | [nsh-v1-roles.md](nsh-v1-roles.md) | Index of the roles pages below. | `userland/nsh_roles` |
 | [nsh-v1-roles-formats.md](nsh-v1-roles-formats.md) | `nsh-grant/1`, approvals, `nsh-policy/1`, `nsh-revoke/1`. | `userland/nsh_wire` (grant), `userland/nsh_roles` |
