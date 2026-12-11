@@ -61,6 +61,8 @@ mod many_tests;
 #[cfg(test)]
 mod routed_owner_tests;
 #[cfg(test)]
+mod intr_place_tests;
+#[cfg(test)]
 mod place_tests;
 #[cfg(test)]
 mod poll_share_tests;

@@ -24,6 +24,7 @@
 mod address;
 pub mod front;
 mod give_back;
+pub mod intr_place;
 mod hc;
 mod numbering;
 mod owners;

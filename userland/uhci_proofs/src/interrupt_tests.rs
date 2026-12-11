@@ -35,16 +35,20 @@ fn nothing_yet_is_e_again_and_each_report_comes_once_in_order() {
 }
 
 #[test]
-fn an_unknown_endpoint_an_out_endpoint_and_a_ninth_are_refused() {
+fn an_unknown_endpoint_an_out_endpoint_and_a_third_are_refused() {
     let (mut cx, _, slot) = armed(Device::full(64));
     assert_eq!(call(&mut cx, OP_INTERRUPT_IN, &[slot, 5, 8, 0]).status, E_INVAL);
     let out = call(&mut cx, OP_ALLOC_TRANSFER_RING, &[slot, 0x01, 8, 0, 10, 0]);
     assert_eq!(out.status, E_INVAL);
-    for _ in 0..7 {
-        assert_eq!(call(&mut cx, OP_ALLOC_TRANSFER_RING, &[slot, 0x81, 8, 0, 10, 0]).status, 0);
+    // The endpoint `armed` set up, asked for again, keeps its one entry
+    // (NKA-2026-109); a slot holds two, and a third endpoint is refused.
+    for _ in 0..8 {
+        let again = call(&mut cx, OP_ALLOC_TRANSFER_RING, &[slot, 0x81, 8, 0, 10, 0]);
+        assert_eq!((again.status, again.data[0]), (0, 3));
     }
-    let ninth = call(&mut cx, OP_ALLOC_TRANSFER_RING, &[slot, 0x81, 8, 0, 10, 0]);
-    assert_eq!(ninth.status, E_BUSY);
+    assert_eq!(call(&mut cx, OP_ALLOC_TRANSFER_RING, &[slot, 0x82, 8, 0, 10, 0]).status, 0);
+    let third = call(&mut cx, OP_ALLOC_TRANSFER_RING, &[slot, 0x83, 8, 0, 10, 0]);
+    assert_eq!(third.status, E_BUSY);
 }
 
 #[test]

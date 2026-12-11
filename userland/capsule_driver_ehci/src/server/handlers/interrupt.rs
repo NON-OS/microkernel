@@ -20,7 +20,8 @@
 
 use crate::env::{Clock, Mem, Regs};
 use crate::server::context::Ctx;
-use crate::server::reply::{data, status, DATA_AT};
+use crate::server::many::intr_place::{place, Place};
+use crate::server::reply::{bytes, data, status, DATA_AT};
 use crate::wire::{Request, E_AGAIN, E_BUSY, E_INVAL, E_IO, E_PIPE};
 use crate::xfer::interrupt::{open, IntrEp};
 use crate::xfer::interrupt_poll::{poll, Poll};
@@ -36,17 +37,22 @@ pub fn alloc<R: Regs, C: Clock, M: Mem>(
     let Some(dev) = cx.table.dev(slot).filter(|d| d.port != 0 && ep_addr & 0x80 != 0) else {
         return status(tx, req, E_INVAL);
     };
-    dev.claimed = true;
     let link = dev.link;
-    let Some(index) = cx.table.intr.iter().position(|e| e.is_none()) else {
-        return status(tx, req, E_BUSY);
+    let dci = 2 * (ep_addr & 0x0F) + 1;
+    let at = |i: usize| cx.table.intr[i].as_ref().map(|(s, e)| (*s, e.ep));
+    let index = match place(cx.table.intr.len(), at, slot, ep_addr & 0x0F) {
+        Some(Place::Have(_)) => return bytes(tx, req, &[dci, 0, 0, 0]),
+        Some(Place::New(i)) => i,
+        None => return status(tx, req, E_BUSY),
     };
+    if let Some(dev) = cx.table.dev(slot) {
+        dev.claimed = true;
+    }
     let mps = u16::from_le_bytes([lo, hi]);
     let ep = IntrEp { addr: slot, ep: ep_addr & 0x0F, mps, index, len: mps as usize, link };
     open(&cx.mem, &ep);
     cx.table.intr[index] = Some((slot, ep));
-    tx[DATA_AT..DATA_AT + 4].copy_from_slice(&[2 * (ep_addr & 0x0F) + 1, 0, 0, 0]);
-    data(tx, req, 4)
+    bytes(tx, req, &[dci, 0, 0, 0])
 }
 
 /// `slot, dci, len_le16`.

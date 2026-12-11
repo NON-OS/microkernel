@@ -23,8 +23,20 @@ use super::hc::Hc;
 use crate::server::reply::{bytes, status};
 use crate::wire::{Request, E_BUSY, E_INVAL, REQUEST_MAX};
 
+/// Slots one client may hold enabled with no device addressed in them
+/// yet. Any slot was given to any client, so one client could take all
+/// sixteen empty and leave the others E_BUSY (NKA-2026-109); an addressed
+/// slot needs a device, and a child claimed below a hub is that of the hub.
+pub const PENDING_PER_CLIENT: usize = 2;
+
 /// A free slot given out, `pid` until it gives it back (owners.rs).
 pub fn enable<H: Hc>(f: &mut Front<H>, pid: u32, req: &Request, tx: &mut [u8]) -> usize {
+    let pending = (0..f.bound.len())
+        .filter(|&i| f.bound[i] == Bind::Enabled && f.owner[i] == pid && !f.virt.knows(i as u8 + 1))
+        .count();
+    if pending >= PENDING_PER_CLIENT {
+        return status(tx, req, E_BUSY);
+    }
     match f.bound.iter().position(|b| *b == Bind::Free) {
         Some(i) => {
             (f.bound[i], f.owner[i], f.port[i]) = (Bind::Enabled, pid, 0);
