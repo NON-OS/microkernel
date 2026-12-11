@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Re-exports the LAPIC timer API: mask and unmask, calibration, divider
-//! codes, `TimerMode`, and enable, one-shot, deadline and current count.
+//! Re-exports the LAPIC timer API: mask, calibration, divider codes,
+//! `TimerMode`, and enable and one-shot.
 
-pub use super::timer_mask::{timer_mask, timer_unmask};
+pub use super::timer_mask::timer_mask;
 pub use super::timer_mode::{calibrate_timer, divider_to_code, TimerMode};
-pub use super::timer_ops::{timer_current, timer_deadline_tsc, timer_enable, timer_oneshot};
+pub use super::timer_ops::{timer_enable, timer_oneshot};

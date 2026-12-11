@@ -70,10 +70,3 @@ pub unsafe fn init() -> ApicResult<()> {
         Ok(())
     }
 }
-
-/// # Safety
-/// As init.
-pub unsafe fn init_apic() -> ApicResult<()> {
-    // SAFETY: the contract of this fn, passed on.
-    unsafe { init() }
-}

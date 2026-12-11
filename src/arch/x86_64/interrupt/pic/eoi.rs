@@ -14,12 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! 8259 end-of-interrupt: `eoi` and `specific_eoi` (slave then cascade on
-//! the master), and spurious IRQ 7 and 15 checks against the ISR.
+//! 8259 end-of-interrupt: `eoi` ends the in-service interrupt on the slave
+//! for IRQs 8 to 15, then on the master.
 
 use super::constants::*;
 use super::io::*;
-use super::ops::read_isr_internal;
 
 /// Writes OCW2 `ocw` to the master (or, with `slave`, those of the slave)
 /// command port.
@@ -38,36 +37,4 @@ pub fn eoi(irq: u8) {
         ocw2(true, OCW2_EOI);
     }
     ocw2(false, OCW2_EOI);
-}
-
-#[inline]
-pub fn specific_eoi(irq: u8) {
-    if irq >= 8 {
-        ocw2(true, 0x60 | ((irq - 8) & 7));
-        ocw2(false, 0x60 | CASCADE_IRQ);
-    } else {
-        ocw2(false, 0x60 | irq);
-    }
-}
-
-pub fn handle_spurious_master() -> bool {
-    let (_, isr1) = read_isr_internal();
-    if (isr1 & (1 << SPURIOUS_IRQ_MASTER)) != 0 {
-        ocw2(false, OCW2_EOI);
-        true
-    } else {
-        false
-    }
-}
-
-pub fn handle_spurious_slave() -> bool {
-    let (isr2, _) = read_isr_internal();
-    if (isr2 & (1 << (SPURIOUS_IRQ_SLAVE - 8))) != 0 {
-        ocw2(true, OCW2_EOI);
-        ocw2(false, OCW2_EOI);
-        true
-    } else {
-        ocw2(false, OCW2_EOI);
-        false
-    }
 }

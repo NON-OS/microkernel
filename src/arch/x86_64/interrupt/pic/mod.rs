@@ -14,9 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The 8259 PIC driver: init and hard disable, masking, EOI and spurious
-//! IRQ checks, IRR/ISR reads, auto-EOI and special mask mode, saved mask
-//! restore and status.
+//! The 8259 PIC driver: init, masking, EOI, IRR/ISR reads and status.
 
 pub mod constants;
 pub mod eoi;
@@ -27,20 +25,14 @@ pub mod mask;
 mod mask_bulk;
 mod mask_ops;
 pub mod ops;
-mod ops_aeoi;
 mod ops_isr;
-mod ops_reinit;
-mod ops_smm;
 mod ops_status;
 pub mod state;
 
 pub use constants::{CASCADE_IRQ, MAX_IRQ, SPURIOUS_IRQ_MASTER, SPURIOUS_IRQ_SLAVE};
-pub use eoi::{eoi, handle_spurious_master, handle_spurious_slave, specific_eoi};
+pub use eoi::eoi;
 pub use error::{PicError, PicResult};
-pub use init::{disable_hard, init, init_default};
-pub use mask::{get_masks, mask, mask_all, set_masks, unmask};
-pub use ops::{
-    disable_aeoi, disable_smm, dump, enable_aeoi, enable_smm, read_irr, read_isr,
-    restore_saved_masks, status, PicStatus,
-};
+pub use init::{init, init_default};
+pub use mask::{get_masks, mask, unmask};
+pub use ops::{dump, read_irr, read_isr, status, PicStatus};
 pub use state::{is_disabled, is_initialized};

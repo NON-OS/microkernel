@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Re-exports the PIC mask operations: per-line `mask` and `unmask`, and
-//! bulk `mask_all`, `get_masks` and `set_masks`.
+//! `get_masks`.
 
+pub use super::mask_bulk::get_masks;
 pub(crate) use super::mask_bulk::mask_all_internal;
-pub use super::mask_bulk::{get_masks, mask_all, set_masks};
 pub use super::mask_ops::{mask, unmask};
