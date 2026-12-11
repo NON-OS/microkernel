@@ -19,13 +19,13 @@
 //! one answer. The prompt is the four Qwen prompts of the gate repeated to
 //! length: what the tokens say does not change what a prompt of that
 //! length costs. Times are the milliseconds of the monotonic clock; the
-//! the counters of the engine (waves, tokens, drafted tokens kept) are read before
-//! and after. `gate_speed` and `gate_draft` write what it measures.
+//! the counters of the engine are read before and after. `gate_speed`, `gate_draft`
+//! and `gate_fit` write what it measures.
 
 use crate::gate_call::{body, call, Nothing};
 use crate::host::TideHost;
 use alloc::vec::Vec;
-use tide_abi::{Handle, KvBits, Mode, Op, OpenSession, Priority, Status, Submit};
+use tide_abi::{Handle, KvBits, Mode, Op, OpenSession, Priority, Receipt, Status, Submit};
 use tide_engine::service::{Host, Service};
 
 /// the default prompt length of llama-bench (pp512).
@@ -38,17 +38,18 @@ const TEXT: [u32; 22] = [
     284, 750, 15801, 1445, 1648,
 ];
 
-/// What one timed session measured.
+/// What one timed session measured: milliseconds to the first token; the
+/// tokens after it and their milliseconds; the waves of the engine, tokens,
+/// drafted tokens kept and bytes streamed; the digest of the output.
 pub struct Timed {
-    /// Milliseconds from the submit to the first token.
     pub first_ms: u64,
-    /// Tokens after the first, and the milliseconds they took.
     pub decoded: u64,
     pub decode_ms: u64,
-    /// The engine waves, tokens and drafted tokens kept over the run.
     pub waves: u64,
     pub tokens: u64,
     pub accepted: u64,
+    pub streamed: u64,
+    pub output: [u8; 32],
 }
 
 /// The session on `model`, at `priority`, with `draft` proposing `draft_k`
@@ -86,9 +87,14 @@ pub fn timed(
     };
     let run = status(host, s).and_then(|before| {
         let begun = host.now_ms();
-        call(s, host, Op::Submit, &ask, &[&prompt, &[]]).map_err(|e| ("submit", e))?;
+        let req: Handle = call(s, host, Op::Submit, &ask, &[&prompt, &[]])
+            .and_then(|b| body(&b))
+            .map_err(|e| ("submit", e))?;
         let (first, made, ended) = steps(host, s)?;
         let after = status(host, s)?;
+        let receipt: Receipt = call(s, host, Op::Receipt, &req, &[])
+            .and_then(|b| body(&b))
+            .map_err(|e| ("receipt", e))?;
         Ok(Timed {
             first_ms: first.saturating_sub(begun),
             decoded: made.saturating_sub(1) as u64,
@@ -96,6 +102,8 @@ pub fn timed(
             waves: after.waves - before.waves,
             tokens: after.tokens - before.tokens,
             accepted: after.drafted_accepted - before.drafted_accepted,
+            streamed: after.bytes_streamed - before.bytes_streamed,
+            output: receipt.output_sha256,
         })
     });
     let closed = call(s, host, Op::CloseSession, &sess, &[]).map_err(|e| ("close", e));

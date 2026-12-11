@@ -24,7 +24,8 @@
 //! replays of `gate_run`, and writes on the kernel log what the gate
 //! measures: the model against the memory, the tokens per wave, and the
 //! determinism rate. A model the disk does not carry is said and skipped.
-//! Then it serves as always.
+//! Then each pinned fit against its full model (`gate_fit`). Then it
+//! serves as always.
 
 use crate::gate_call::{open_larger, open_tier};
 use crate::gate_run::sessions;
@@ -50,6 +51,7 @@ pub fn run(host: &mut TideHost, s: &mut Service) {
     for tier in STOCK {
         gate(host, s, tier, mem, |host, s| open_tier(host, s, tier));
     }
+    crate::gate_fit::run(host, s);
 }
 
 fn gate(
