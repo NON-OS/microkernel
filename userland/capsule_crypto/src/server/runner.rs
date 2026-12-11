@@ -16,7 +16,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_ipc_recv, mk_ipc_send};
+use nonos_libc::{ipc_recv, ipc_send};
 
 use super::dispatch::dispatch;
 use super::wipe::wipe;
@@ -29,7 +29,7 @@ const MAX_MSG: usize = HDR_LEN + MAX_PAYLOAD_BYTES as usize;
 pub fn run() -> ! {
     let mut buf = vec![0u8; MAX_MSG];
     loop {
-        let n = mk_ipc_recv(0, buf.as_mut_ptr(), MAX_MSG, 0);
+        let n = ipc_recv(0, &mut buf[..MAX_MSG], 0);
         if n <= 0 {
             continue;
         }
@@ -38,7 +38,7 @@ pub fn run() -> ! {
             Ok(req) => dispatch(req),
             Err(_) => encode_response(0, 0, 0, EINVAL, &[]),
         };
-        let _ = mk_ipc_send(KERNEL_REPLY_ENDPOINT, resp.as_ptr(), resp.len());
+        let _ = ipc_send(KERNEL_REPLY_ENDPOINT, &resp);
         // The request may hold keys and plaintext, and the reply a shared
         // secret, derived key or opened plaintext: neither outlives the turn.
         wipe(&mut buf[..n]);
