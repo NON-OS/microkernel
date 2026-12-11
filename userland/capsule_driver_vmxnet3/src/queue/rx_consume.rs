@@ -39,15 +39,21 @@ pub enum Completion {
     Stray,
 }
 
-// SAFETY anchor: see rx.rs.
 impl RxRing {
     pub fn consume(&mut self) -> Option<Completion> {
+        // SAFETY: comp() wants an index below RX_COMP. `comp_next` is: new()
+        // sets it to 0, and the only change, below, is modulo RX_COMP;
+        // nothing outside queue/ writes it.
         let c = unsafe { self.comp(self.comp_next) };
+        // SAFETY: `c` points at completion `comp_next` of the completion
+        // ring, which lies in the control grant held for the life of the driver.
         if !unsafe { completed(c, self.comp_gen) } {
             return None;
         }
         // The words and the frame are the driver only once the gen is seen.
         fence(Ordering::Acquire);
+        // SAFETY: as above, `c` is a live completion in the control grant;
+        // the volatile reads take words the device may still write.
         let (d0, d2) =
             unsafe { (read_volatile(addr_of!((*c).d0)), read_volatile(addr_of!((*c).d2))) };
         self.comp_next = (self.comp_next + 1) % RX_COMP as u16;

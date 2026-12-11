@@ -468,12 +468,6 @@ bare 2 userland/capsule_driver_ufs/src/platform/env.rs
 bare 4 userland/capsule_driver_virtio_input/src/queue/ring.rs
 bare 3 userland/capsule_driver_virtio_input/src/queue/used.rs
 bare 6 userland/capsule_driver_virtio_scsi/src/queue/ring.rs
-bare 3 userland/capsule_driver_vmxnet3/src/queue/rx_consume.rs
-bare 5 userland/capsule_driver_vmxnet3/src/queue/rx_post.rs
-bare 5 userland/capsule_driver_vmxnet3/src/queue/tx_post.rs
-bare 3 userland/capsule_driver_vmxnet3/src/queue/tx_reclaim.rs
-bare 5 userland/capsule_driver_vmxnet3/src/regs/device.rs
-bare 3 userland/capsule_driver_vmxnet3/src/regs/doorbell.rs
 bare 1 userland/capsule_entropy/src/pool/fill.rs
 bare 1 userland/capsule_hwreport/src/read/cpu.rs
 bare 1 userland/capsule_image_codec/src/server/handlers/decode.rs
@@ -810,10 +804,6 @@ short 1 userland/capsule_driver_uhci/src/platform/region.rs
 short 1 userland/capsule_driver_vmmdev/src/regs/memory.rs
 short 1 userland/capsule_driver_vmmdev/src/req/page.rs
 short 1 userland/capsule_driver_vmware_svga/src/fifo/ring.rs
-short 1 userland/capsule_driver_vmxnet3/src/queue/rx_consume.rs
-short 1 userland/capsule_driver_vmxnet3/src/queue/rx_post.rs
-short 1 userland/capsule_driver_vmxnet3/src/queue/tx_post.rs
-short 1 userland/capsule_driver_vmxnet3/src/queue/tx_reclaim.rs
 short 3 userland/capsule_driver_xhci/src/controller/bringup/legacy_handoff/claim.rs
 short 2 userland/capsule_driver_xhci/src/controller/transfer/bulk/stream_input.rs
 short 1 userland/capsule_driver_xhci/src/rings/command/abort.rs

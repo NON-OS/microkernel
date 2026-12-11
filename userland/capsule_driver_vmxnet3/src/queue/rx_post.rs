@@ -25,12 +25,16 @@ use super::desc::{Comp, Desc};
 use super::rx::RxRing;
 use crate::constants::ring::{BUFFER_LEN, INIT_GEN, RXD_GEN_SHIFT, RX_COMP, RX_RING};
 
-// SAFETY anchor: see rx.rs.
 impl RxRing {
     /// Hand over the descriptor at `fill`, whose buffer is free, and return
     /// the new `fill` for RXPROD.
     pub fn post(&mut self) -> u32 {
+        // SAFETY: desc() wants an index below RX_RING. `fill` is: new() and
+        // reset() set it to 0, and the only change, below, is modulo
+        // RX_RING; nothing outside queue/ writes it.
         let d = unsafe { self.desc(self.fill) };
+        // SAFETY: `d` is descriptor `fill` of ring 0, inside the control
+        // grant, which is held for the life of the driver.
         unsafe {
             write_volatile(addr_of_mut!((*d).addr), self.buffer_dev(self.fill));
             write_volatile(addr_of_mut!((*d).d3), 0);
@@ -38,6 +42,7 @@ impl RxRing {
         fence(Ordering::Release);
         // Buffer type 0, a head buffer; descriptor type 0.
         let d2 = BUFFER_LEN as u32 | self.gen << RXD_GEN_SHIFT;
+        // SAFETY: as above; this store hands the slot to the device.
         unsafe { write_volatile(addr_of_mut!((*d).d2), d2) };
         self.fill = (self.fill + 1) % RX_RING as u16;
         if self.fill == 0 {
@@ -51,12 +56,15 @@ impl RxRing {
     /// Returns ring the producer index of 0.
     pub fn reset(&mut self) -> u32 {
         for i in 0..RX_RING as u16 {
+            // SAFETY: i < RX_RING, the length of ring 0 and ring 1, both in
+            // the control grant.
             unsafe {
                 write_volatile(self.desc(i), Desc::default());
                 write_volatile(self.desc1(i), Desc::default());
             }
         }
         for i in 0..RX_COMP as u16 {
+            // SAFETY: i < RX_COMP, the length of the completion ring, in the grant.
             unsafe { write_volatile(self.comp(i), Comp::default()) };
         }
         (self.fill, self.comp_next, self.gen, self.comp_gen) = (0, 0, INIT_GEN, INIT_GEN);

@@ -19,18 +19,22 @@
 use super::device::Regs;
 use crate::constants::regs::{IMR, RXPROD, RXPROD2, TXPROD};
 
-// SAFETY anchor: see device.rs.
 impl Regs {
     /// Interrupt 0 masked: the driver polls, and intrCtrl disables all.
     pub fn mask(&self) {
+        // SAFETY: `pt` maps the first 4 KiB page of BAR0 (setup/mmio.rs), and
+        // IMR, at 0x000, is a register inside it.
         unsafe { self.pt.w32(IMR, 1) };
     }
 
     pub fn tx_prod(&self, next: u32) {
+        // SAFETY: TXPROD, at 0x600, is a register inside `pt` mapped page.
         unsafe { self.pt.w32(TXPROD, next) };
     }
 
     pub fn rx_prod(&self, ring0: u32, ring1: u32) {
+        // SAFETY: RXPROD and RXPROD2, at 0x800 and 0xA00, are inside `pt`
+        // mapped page.
         unsafe {
             self.pt.w32(RXPROD, ring0);
             self.pt.w32(RXPROD2, ring1);

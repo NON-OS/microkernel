@@ -24,16 +24,21 @@ use super::desc::completed;
 use super::tx::TxRing;
 use crate::constants::ring::{COMP_IDX_MASK, TX_COMP, TX_RING};
 
-// SAFETY anchor: see tx.rs.
 impl TxRing {
     pub fn reclaim(&mut self) {
         for _ in 0..TX_COMP {
+            // SAFETY: comp() wants an index below TX_COMP. `comp_next` is:
+            // new() and reset() set it to 0, and the only change, below, is
+            // modulo TX_COMP; nothing outside queue/ writes it.
             let c = unsafe { self.comp(self.comp_next) };
+            // SAFETY: `c` is a completion in the control grant, held for the
+            // the life of the driver.
             if !unsafe { completed(c, self.comp_gen) } {
                 return;
             }
             // The index is the device only once the generation is seen.
             fence(Ordering::Acquire);
+            // SAFETY: as above; a volatile read of a word the device writes.
             let idx = unsafe { read_volatile(addr_of!((*c).d0)) } & COMP_IDX_MASK;
             if (idx as usize) < TX_RING {
                 self.clean = (idx as u16 + 1) % TX_RING as u16;
