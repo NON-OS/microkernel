@@ -27,6 +27,7 @@ pub mod allowlist;
 mod allowlist_tests;
 
 // What a developer workbench member may call.
+#[cfg(test)]
 #[path = "../../../../../src/syscall/contract/member.rs"]
 pub mod member;
 #[cfg(test)]
