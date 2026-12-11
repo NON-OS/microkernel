@@ -358,6 +358,7 @@
   "src/memory/phys/types/allocator_state.rs",
   "src/memory/phys/usable_runs.rs",
   "src/memory/phys/usable_span.rs",
+  "src/process/caps/rule.rs",
   "src/process/context/full/definition.rs",
   "src/process/context/full/restore/is_canonical.rs",
   "src/process/core/argv_bound.rs",

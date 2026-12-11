@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/process/caps/rule.rs.
+[package]
+name = "nonos_m_process_caps_rule"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
