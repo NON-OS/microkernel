@@ -49,10 +49,8 @@ name: ci-boot-aarch64
 #                      and entering streaming mode afresh zeroes it
 #   esp-capsules       esp-userspace with the capsules of the init built for aarch64,
 #                      signed, enrolled and carried by the kernel, which
-#                      verifies and spawns each of them; the SME of proof_io at
-#                      EL0 is refused with SIGILL, said by the kernel
-#   esp-sme            the same with tasks offered SME (a proof feature):
-#                      proof_io ZA, Z0 and P0 come back across yields
+#                      verifies and spawns each of them; the ZA of proof_io, Z0,
+#                      P0 and TPIDR2_EL0 at EL0 come back whole across yields
 #   uboot-userspace    the esp-userspace ESP booted by the UEFI of U-Boot, which is
 #                      what m1n1 hands over to on Apple silicon, instead of
 #                      edk2: the same admission, userspace and capsules
@@ -138,13 +136,6 @@ jobs:
           - cell: esp-capsules
             target: nonos-mk-arm-esp
             make_args: ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs" ARM_KERNEL_EXTRA_FEATURES=capsule-serial-debug
-            scratch_trust: true
-            boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
-          # the same capsules with tasks offered SME: proof_io SME state
-          # comes back whole across yields
-          - cell: esp-sme
-            target: nonos-mk-arm-esp
-            make_args: ARM_CAPSULES="proof-io ramfs keyring entropy crypto vfs" ARM_KERNEL_EXTRA_FEATURES=capsule-serial-debug,nonos-proof-sme-tasks
             scratch_trust: true
             boot_args: --esp target/esp-aarch64 --firmware "$AAVMF" --vars "$AAVMF_VARS"
     steps:

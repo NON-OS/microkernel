@@ -4,7 +4,7 @@
 //! illegal, and restores it after the FP/SIMD restore, whose Q registers
 //! the Z registers overlay; a foreign signal handler, or its return, is
 //! refused while streaming mode or ZA is live, before any FP/SIMD move; and
-//! tasks are not offered SME until signals handle it.
+//! tasks are offered SME through its first trap.
 
 use crate::source::{code, order};
 
@@ -29,11 +29,9 @@ fn a_foreign_signal_is_refused_while_sme_is_live() {
 }
 
 #[test]
-fn tasks_are_not_offered_sme_yet() {
+fn tasks_are_offered_sme_through_the_trap() {
     let gate = code("../../src/arch/aarch64/fpu/sme_switch.rs");
-    let only_proof =
-        r#"pub(super) const OFFERED_TO_TASKS: bool = cfg!(feature = "nonos-proof-sme-tasks");"#;
-    assert!(gate.contains(only_proof), "only a proof image offers SME");
+    assert!(gate.contains("pub(super) const OFFERED_TO_TASKS: bool = true;"));
     let lazy = code("../../src/arch/aarch64/fpu/lazy.rs");
     order(&lazy, &["fn try_sme_for_current_task(", "OFFERED_TO_TASKS &&", "first_use"]);
 }

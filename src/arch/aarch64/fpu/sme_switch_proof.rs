@@ -18,8 +18,9 @@
 //! for two tasks and go through the halves of the switch. Task A opens SME
 //! by `first_use`, fills Z, P and ZA with one pattern in streaming mode
 //! with ZA on, and is switched out; task B does the same with another
-//! pattern in streaming mode alone. Switched back in, each must find its
-//! own state and SVCR, and B no ZA. SME and FP/SIMD are shut at the end.
+//! pattern in streaming mode alone, each with its own TPIDR2_EL0. Switched
+//! back in, each must find its own state, SVCR and TPIDR2_EL0, and B no ZA.
+//! SME and FP/SIMD are shut at the end.
 
 use super::slot::FpSimdSlot;
 use super::sme::{restore, save, Saved};
@@ -59,19 +60,49 @@ unsafe fn two_tasks(l: &SmeLayout, a: &mut FpSimdSlot, b: &mut FpSimdSlot) -> (b
             return (false, false);
         }
         restore(pa.0.as_ptr(), l, a_was);
+        tpidr2(Some(TP_A));
         out_slot(a);
         if !first_use(b) {
             return (false, false);
         }
         restore(pb.0.as_ptr(), l, b_was);
+        tpidr2(Some(TP_B));
         out_slot(b);
 
         in_slot(a);
-        let got_a = save(check.0.as_mut_ptr(), l) == a_was && check.0[..n] == pa.0[..n];
+        let got_a = save(check.0.as_mut_ptr(), l) == a_was
+            && check.0[..n] == pa.0[..n]
+            && tpidr2(None) == TP_A;
         out_slot(a);
         in_slot(b);
-        let got_b = save(check.0.as_mut_ptr(), l) == b_was && check.0[..l.za()] == pb.0[..l.za()];
+        let got_b = save(check.0.as_mut_ptr(), l) == b_was
+            && check.0[..l.za()] == pb.0[..l.za()]
+            && tpidr2(None) == TP_B;
         out_slot(b);
         (got_a, got_b)
     }
+}
+
+const TP_A: u64 = 0x7a7a_0001;
+const TP_B: u64 = 0x7b7b_0002;
+
+/// Write TPIDR2_EL0 (Some), or read it (None); 0 where it is not in use.
+fn tpidr2(v: Option<u64>) -> u64 {
+    if !super::sme_tpidr2::in_use() {
+        return 0;
+    }
+    let mut out = 0;
+    // SAFETY: the core has SME (in_use), so TPIDR2_EL0 exists; EL1 moves
+    // it, and no task runs on this CPU during the proof.
+    unsafe {
+        match v {
+            Some(w) => {
+                core::arch::asm!("msr S3_3_C13_C0_5, {}", in(reg) w, options(nomem, nostack))
+            }
+            None => {
+                core::arch::asm!("mrs {}, S3_3_C13_C0_5", out(reg) out, options(nomem, nostack))
+            }
+        }
+    }
+    out
 }

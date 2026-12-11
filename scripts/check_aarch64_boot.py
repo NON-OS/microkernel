@@ -78,13 +78,10 @@ esp-capsules       esp-userspace with the capsules of the init built in (ARM_CAP
                    says so for ramfs, keyring, entropy, crypto and vfs in turn;
                    none is reported not built in, and no stack runs out. Built
                    with capsule-serial-debug, init then runs proof_io, which
-                   must pass the proof of the syscall boundary; then it tries SME
-                   at EL0, which this image does not offer, and the kernel
-                   ends it with SIGILL and says so
-esp-sme            esp-capsules with nonos-proof-sme-tasks, which offers tasks
-                   SME: proof_io ZA, and its Z0 and P0 in streaming mode,
-                   come back whole across 200 yields each, and no SME
-                   instruction is refused
+                   must pass the proof of the syscall boundary; then its ZA, its Z0
+                   and P0 in streaming mode, and its TPIDR2_EL0 must come back
+                   whole across 200 yields each, with no SME instruction
+                   refused
 apple-aic          the core image with the GIC node of the virt swapped for an AIC3 node
                    as Apple M3 and later name theirs, under a SoC name the
                    bindings do not list, and the ECAM host of the virt left out as an
@@ -158,18 +155,14 @@ CAPSULES_SPAWNED = [f"[{name}] capsule spawned" for name in ("RAMFS", "KEYRING",
 # a clock read in a loop, then the syscall boundary refusals
 # (userland/capsule_proof_io).
 SYSCALL_PROOF = "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer invalid-size retired-enosys"
-# Then SME at EL0 (capsule_proof_io/src/sme_el0.rs): refused while tasks are
-# not offered it, the kernel saying so; kept across yields where a proof
-# image offers it (nonos-proof-sme-tasks).
+# Then SME at EL0 (capsule_proof_io/src/sme_el0.rs): offered to tasks, its
+# ZA, Z0, P0 and TPIDR2_EL0 kept across yields, none of it refused.
 SME_TRY = "[SME-EL0] trying SME at EL0"
-SME_REFUSED = "[SME] refused: EL0 SME instruction, not offered"
+SME_REFUSED = "[SME] refused: EL0 SME instruction"
 SME_PASS = "[SME-EL0] PASS za, z0, p0 and tpidr2 kept across yields"
-CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_REFUSED]
+CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_PASS]
 CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL",
-                              "[SME-EL0] PASS", "[SME-EL0] FAIL"]
-SME_MARKERS = CAPSULE_MARKERS[:-1] + [SME_PASS]
-SME_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL",
-                          "[SME] refused", "[SME-EL0] FAIL"]
+                              SME_REFUSED, "[SME-EL0] FAIL"]
 # the GIC node of the virt rewritten as an AIC3 at the same address, with the register
 # windows Linux apple,aic2 binding gives AIC2 and AIC3: core, then the event
 # register. The SoC name is one the bindings do not list, so only the
@@ -330,9 +323,6 @@ def judge_userspace(lines, elf):
 def judge_capsules(lines, elf):
     return judge_core(lines, elf, CAPSULE_MARKERS, CAPSULE_NEVER)
 
-
-def judge_sme_el0(lines, elf):
-    return judge_core(lines, elf, SME_MARKERS, SME_NEVER)
 
 
 def judge_tera(lines, elf):
@@ -510,11 +500,8 @@ CELLS = {
     "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
     "proof-sme": (judge_sme, lambda lines: STOP in "\n".join(lines)),
     "esp-capsules": (judge_capsules,
-                     lambda lines: any(s in "\n".join(lines) for s in ("[SME] refused", "[SYSCALL-PROOF] FAIL",
-                                                                       "[SME-EL0] PASS", STOP, "[FATAL]", "[TRAP]"))),
-    "esp-sme": (judge_sme_el0,
-                lambda lines: any(s in "\n".join(lines) for s in ("[SME-EL0] PASS", "[SME-EL0] FAIL", "[SME] refused",
-                                                                  "[SYSCALL-PROOF] FAIL", STOP, "[FATAL]", "[TRAP]"))),
+                     lambda lines: any(s in "\n".join(lines) for s in ("[SME-EL0] PASS", "[SME-EL0] FAIL", SME_REFUSED,
+                                                                       "[SYSCALL-PROOF] FAIL", STOP, "[FATAL]", "[TRAP]"))),
     "uboot-userspace": (judge_uboot,
                         lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
 }
@@ -789,11 +776,8 @@ def self_test():
         ("esp-userspace", USER_MARKERS, True),
         ("esp-capsules", CAPSULE_MARKERS, True),
         ("esp-capsules", CAPSULE_MARKERS[:-1], False),
-        ("esp-capsules", CAPSULE_MARKERS + [SME_PASS], False),
-        ("esp-sme", SME_MARKERS, True),
-        ("esp-sme", SME_MARKERS[:-1], False),
-        ("esp-sme", SME_MARKERS[:-1] + [SME_REFUSED + ", pid=9 elr=0x0 signal=SIGILL"], False),
-        ("esp-sme", SME_MARKERS[:-1] + ["[SME-EL0] FAIL za"], False),
+        ("esp-capsules", CAPSULE_MARKERS[:-1] + [SME_REFUSED + ", not offered, pid=7 elr=0x0 signal=SIGILL"], False),
+        ("esp-capsules", CAPSULE_MARKERS[:-1] + ["[SME-EL0] FAIL za"], False),
         ("esp-capsules", USER_MARKERS, False),
         ("esp-capsules", CAPSULE_MARKERS[:-1], False),
         ("esp-capsules", CAPSULE_MARKERS[:-1] + ["[SYSCALL-PROOF] FAIL loop"], False),
@@ -917,7 +901,7 @@ def main():
         lines = a.replay.read_text(errors="replace").splitlines()
         note = f"replayed {a.replay}"
     else:
-        if a.cell in ("esp", "esp-userspace", "esp-capsules", "esp-sme"):
+        if a.cell in ("esp", "esp-userspace", "esp-capsules"):
             if not (a.esp and a.firmware and a.vars):
                 ap.error("the esp cells need --esp, --firmware and --vars")
             args = esp_args(a.esp, a.firmware, a.vars)
