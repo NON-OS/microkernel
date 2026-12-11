@@ -14,11 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Re-exports the boot state operations from `state_ops_boot` (completion,
-//! TSC, exception count) and `state_ops_stage` (stage, error, stage TSC).
+//! Re-exports the boot state operations from `state_ops_boot` (boot TSC,
+//! exception count) and `state_ops_stage` (stage).
 
-pub use super::state_ops_boot::{
-    get_boot_tsc, get_exception_count, increment_exception_count, is_complete, set_boot_tsc,
-    set_complete,
-};
-pub use super::state_ops_stage::{get_error, get_stage, get_stage_tsc, set_error, set_stage};
+pub use super::state_ops_boot::{get_boot_tsc, increment_exception_count};
+pub use super::state_ops_stage::set_stage;

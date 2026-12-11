@@ -14,26 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Accessors for the boot completion flag, the boot TSC and the exception
-//! counter held in `state_globals`.
+//! Accessors for the boot TSC and the exception counter held in
+//! `state_globals`.
 
 use super::state_globals::*;
 use core::sync::atomic::Ordering;
-
-#[inline]
-pub fn set_complete(complete: bool) {
-    BOOT_COMPLETE.store(complete, Ordering::SeqCst);
-}
-
-#[inline]
-pub fn is_complete() -> bool {
-    BOOT_COMPLETE.load(Ordering::Acquire)
-}
-
-#[inline]
-pub fn set_boot_tsc(tsc: u64) {
-    BOOT_TSC.store(tsc, Ordering::SeqCst);
-}
 
 #[inline]
 pub fn get_boot_tsc() -> u64 {
@@ -43,9 +28,4 @@ pub fn get_boot_tsc() -> u64 {
 #[inline]
 pub fn increment_exception_count() {
     EXCEPTION_COUNT.fetch_add(1, Ordering::Relaxed);
-}
-
-#[inline]
-pub fn get_exception_count() -> u64 {
-    EXCEPTION_COUNT.load(Ordering::Acquire)
 }

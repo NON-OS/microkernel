@@ -15,11 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Boot validation checks: required CPU features, the long mode paging
-//! state, SIMD support detection and the SSE, AVX and AVX-512 enable steps.
+//! state, the SIMD support types and the SSE, AVX and AVX-512 enable steps.
 
 mod cpu;
 mod memory;
-mod simd;
 mod simd_level;
 mod simd_types;
 mod sse;
@@ -28,5 +27,6 @@ mod sse_enable;
 
 pub use cpu::validate_cpu_features;
 pub use memory::validate_memory;
-pub use simd::{get_simd_support, SimdLevel, SimdSupport};
+pub use simd_level::SimdLevel;
+pub use simd_types::SimdSupport;
 pub use sse::{enable_avx, enable_avx512, enable_sse, enable_sse_avx};

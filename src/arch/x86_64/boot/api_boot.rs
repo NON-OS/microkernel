@@ -14,29 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Boot state getters: `boot_stage`, `boot_error`, `is_boot_complete`,
-//! `boot_tsc`, the exception counter, `simd_support` and `kernel_stack`,
-//! each a thin read of the boot `state` or validation module.
+//! Boot state accessors: `boot_tsc`, `increment_exception_count` and
+//! `kernel_stack`, each a thin call into the boot `state` or the GDT.
 
-use super::error::BootError;
-use super::stage::BootStage;
 use super::state;
-use super::validation::{self, SimdSupport};
-
-#[inline]
-pub fn boot_stage() -> BootStage {
-    state::get_stage()
-}
-
-#[inline]
-pub fn boot_error() -> BootError {
-    state::get_error()
-}
-
-#[inline]
-pub fn is_boot_complete() -> bool {
-    state::is_complete()
-}
 
 #[inline]
 pub fn boot_tsc() -> u64 {
@@ -44,18 +25,8 @@ pub fn boot_tsc() -> u64 {
 }
 
 #[inline]
-pub fn exception_count() -> u64 {
-    state::get_exception_count()
-}
-
-#[inline]
 pub fn increment_exception_count() {
     state::increment_exception_count()
-}
-
-#[inline]
-pub fn simd_support() -> SimdSupport {
-    validation::get_simd_support()
 }
 
 #[inline]
