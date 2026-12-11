@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod bottom_band;
+pub(crate) mod focus_asker;
+pub mod focus_grant;
 pub mod health;
 pub mod lifecycle_subscribe;
 pub mod popup_open;

@@ -20,7 +20,7 @@ use crate::server::tell_compositor::lift;
 use crate::state::Context;
 use crate::window::Visibility;
 
-/// A client focusing its own window. Focus is that of this table: it is set here
+/// A client focusing its own window, when the focus rule lets it. Focus is that of this table: it is set here
 /// whatever the compositor says. It was set only once the compositor had
 /// answered the focus_set within its 16 ms, and a compositor composing a
 /// whole frame often had not, so a window brought back from the dock was
@@ -40,6 +40,12 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
         return;
     };
     if !window.takes_focus() || window.visibility != Visibility::Visible {
+        let _ = respond::status(sender_pid, req, E_PERM, tx);
+        return;
+    }
+    // Without a press, only those the focus rule names move the keys
+    // (focus/grant.rs); anyone else is refused.
+    if !super::focus_asker::may_focus(ctx, sender_pid) {
         let _ = respond::status(sender_pid, req, E_PERM, tx);
         return;
     }

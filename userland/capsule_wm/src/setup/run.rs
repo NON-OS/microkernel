@@ -59,5 +59,6 @@ fn run_once() -> Result<Context, &'static str> {
         },
         // Nil until the shell sets one: no dock, no band.
         bottom_band: crate::state::BottomBand::new(),
+        grants: crate::focus::Grants::new(),
     })
 }

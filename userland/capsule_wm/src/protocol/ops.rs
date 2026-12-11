@@ -40,3 +40,6 @@ pub const OP_BOTTOM_BAND_SET: u16 = 0x0011;
 /// The band at the foot of the screen at scale 1 (u32), 0 when none is kept,
 /// for an app sizing its first window to the work area.
 pub const OP_BOTTOM_BAND: u16 = 0x0012;
+/// From the desktop shell only: one process may take focus without a press,
+/// once, within two seconds (server/handlers/focus_grant.rs).
+pub const OP_FOCUS_GRANT: u16 = 0x0013;

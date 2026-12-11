@@ -18,7 +18,7 @@ use super::display_watch::DisplayWatch;
 use super::BottomBand;
 use super::{Restack, SubscriptionList};
 use crate::focus::owed_keys::OwedKeys;
-use crate::focus::FocusModel;
+use crate::focus::{FocusModel, Grants};
 use crate::window::WindowTable;
 use crate::z_order::ZStack;
 
@@ -41,6 +41,8 @@ pub struct Context {
     /// The band at the foot of the screen the shell keeps for its dock, if any
     /// (bottom_band.rs).
     pub bottom_band: BottomBand,
+    /// The one outstanding focus grant of the shell (focus/focus_grant.rs).
+    pub grants: Grants,
 }
 
 impl Context {

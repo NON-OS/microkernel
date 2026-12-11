@@ -15,6 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub mod dismiss;
+pub mod focus_grant;
+pub mod grant;
 pub mod hand_off;
 pub mod hit_test;
 pub mod model;
@@ -23,6 +25,8 @@ pub mod owed_keys;
 pub mod press;
 
 pub use dismiss::closed_by_press;
+pub use focus_grant::{Asker, Grants, Target};
+pub use grant::may_take;
 pub use hand_off::hand_off;
 pub use hit_test::topmost_hit_at;
 pub use model::FocusModel;

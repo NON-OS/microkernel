@@ -17,7 +17,14 @@
 use crate::state::Context;
 use crate::z_order::raise;
 
+/// Focus and raise a window as it opens, when the focus rule lets its owner
+/// take focus without a press (focus/grant.rs). A window refused focus opens
+/// without the keys: they stay with the window the person is typing in.
 pub(super) fn focus_new_window(ctx: &mut Context, sender_pid: u32, window_id: u32) -> bool {
+    let holds = matches!(ctx.focus.current(), Some(f) if f.owner_pid == sender_pid);
+    if !holds && !crate::server::handlers::focus_asker::may_focus(ctx, sender_pid) {
+        return false;
+    }
     // A window opened afresh already has the top z. One its owner opens again
     // while the table still holds it keeps its old z, so it goes on top here,
     // as the compositor puts the layer the project submits for it on top.

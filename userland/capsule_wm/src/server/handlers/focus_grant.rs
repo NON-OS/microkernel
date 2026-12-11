@@ -1,0 +1,65 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! OP_FOCUS_GRANT, from the desktop shell only: let one process take focus
+//! without a press, once, within GRANT_MS (focus/focus_grant.rs). The body is
+//! a pid (u32), then nothing for a running process, or with pid 0 the name of
+//! an instance about to start. The shell is the process the registry names
+//! desktop_shell now, so a pid it held before a restart counts for nothing.
+
+use nonos_libc::mk_uptime_ms;
+
+use crate::focus::Target;
+use crate::protocol::{Request, E_INVAL, E_NOENT, E_PERM};
+use crate::server::respond;
+use crate::state::Context;
+
+use super::focus_asker::asker;
+use super::shell_pid::shell_pid;
+use super::u32_at::u32_at;
+
+/// The grant `body` names, as the process table shows it now.
+pub(crate) fn target_of(body: &[u8]) -> Result<Target, i32> {
+    let pid = u32_at(body, 0).ok_or(E_INVAL)?;
+    let name = &body[4..];
+    if pid == 0 {
+        return Target::starting(name).ok_or(E_INVAL);
+    }
+    if !name.is_empty() {
+        return Err(E_INVAL);
+    }
+    let a = asker(pid);
+    match (a.group, a.started_ms) {
+        (Some(group), Some(started_ms)) => Ok(Target::Running { group, started_ms }),
+        _ => Err(E_NOENT),
+    }
+}
+
+pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
+    let shell = shell_pid();
+    if sender_pid == 0 || sender_pid != shell {
+        let _ = respond::status(sender_pid, req, E_PERM, tx);
+        return;
+    }
+    let rc = match target_of(body) {
+        Ok(target) => {
+            ctx.grants.offer(target, u64::try_from(mk_uptime_ms()).unwrap_or(0));
+            0
+        }
+        Err(e) => e,
+    };
+    let _ = respond::status(sender_pid, req, rc, tx);
+}
