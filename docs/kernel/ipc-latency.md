@@ -5,7 +5,8 @@ Every figure on this page is a host measurement of the capability core code and 
 Part of [IPC](ipc.md).
 
 The figures the kernel IPC and system call paths are held to, measured on
-the host by `tools/nonos-launch-bench`. Each phase runs the source of the kernel, mounted by path, so the timed code is the code that ships. A host
+the host by `tools/nonos-launch-bench`. Each phase runs the
+source of the kernel itself, mounted by path, so the timed code is the code that ships. A host
 figure has no trap into the kernel, no scheduler, no guest memory and no
 other load: it ranks changes against each other and is the floor a NONOS
 boot adds its trap and switch costs to. It is not a time measured on a NONOS
@@ -27,7 +28,7 @@ Measured on an Intel Xeon at 2.30 GHz, 4 CPUs, release build, at
 The IPC rows run `src/capabilities/core/rendezvous.rs` and its outcome poll
 through `tools/nonos-launch-bench/src/ipc.rs`, which checks every outcome,
 so a refused step is never timed as a fast one. The gate rows are the
-bench `gate` phase (`tools/nonos-launch-bench/src/gate.rs`) and its
+`gate` phase of the bench (`tools/nonos-launch-bench/src/gate.rs`) and its
 `clock` phase.
 
 ## The token MAC on every call
@@ -62,8 +63,8 @@ userland/capsule_spawn_proof/latency.sh
 ```
 
 It stops without a writable `/dev/kvm`: figures under emulation say nothing
-about the kernel. The lines land in `target/latency/latency.log`; a run
-figures are recorded here with the machine and the commit, as the host ones
+about the kernel. The lines land in `target/latency/latency.log`; the
+figures of a run are recorded here with the machine and the commit, as the host ones
 are.
 
 ## Limits

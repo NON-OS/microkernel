@@ -23,7 +23,7 @@ All eight calls need the `IPC` capability in the token of the caller; the table 
 | `MIRF` | `MkIpcRecvFrom` | As `MkIpcRecv`, and also write the pid of the sender to a user pointer. |
 | `MICL` | `MkIpcCall` | Send a request with a fresh [correlation token](../overview/glossary-claim-epoch.md#correlation-token) and wait for the matching reply. |
 | `MIRY` | `MkIpcReply` | Answer a caller that is waiting in `MkIpcCall`. |
-| `MISP` | `MkIpcSendToPid` | Send straight into another process `proc.<pid>` inbox. |
+| `MISP` | `MkIpcSendToPid` | Send straight into the `proc.<pid>` inbox of another process. |
 | `MSVL` | `MkServiceLookup` | Resolve a service name to its port and the pid that serves it. |
 | `MSVR` | `MkServiceRegister` | Claim a service name and port at run time. |
 

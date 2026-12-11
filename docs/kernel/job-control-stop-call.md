@@ -26,26 +26,26 @@ decides from them alone, with no kernel state touched:
 |---|---|
 | `pid` wider than 32 bits, or `op` not 1 or 2 | `ERRNO_INVAL` |
 | no caller (kernel context) | `ERRNO_PERM` |
-| the target is not the child of the caller: it never existed, was reaped, or is another | `ERRNO_PERM` |
-| the target is in the thread group of the caller | `ERRNO_PERM` |
+| the target is not a child of the caller: it never existed, was reaped, or belongs to another | `ERRNO_PERM` |
+| the target is in the thread group of the caller itself | `ERRNO_PERM` |
 | the target is a foreign guest thread | `ERRNO_PERM` |
 | the target is the child of the caller and has ended | `0`, nothing done |
 | otherwise | stop or continue the thread group of the target |
 
 The argument checks look at nothing but the arguments, so they say nothing
 about which pids exist. After them the parent check comes first, and every
-pid that is not the child of the caller gets the same `ERRNO_PERM`. The one
-other answer an ended target can get is `0`, for a zombie still the
-caller child, and a parent already knows its own children. This is the
+pid that is not a child of the caller itself gets the same `ERRNO_PERM`. The one
+other answer an ended target can get is `0`, for a zombie still a
+child of the caller, and a parent already knows its own children. This is the
 line `MkKill` draws.
 
 ## Who may call it
 
-Only the parent of the target. No capability widens that: job control is a
-the business of the parent, not those of a supervisor. A thread of the group of the caller
+Only the parent of the target. No capability widens that: job control is the
+business of a parent, not of a supervisor. A thread of the group of the caller itself
 is refused, since the parent of a thread is the thread that created it and a
-group that stopped itself would have nothing left to continue it. A foreign
-the thread of guest is refused, so the personality stays the only authority over
+group that stopped itself would have nothing left to continue it. The thread of
+a foreign guest is refused, so the personality stays the only authority over
 its guests.
 
 In the capability table the call is gated as `MkKill` and `MkWait` are, by
@@ -64,8 +64,8 @@ decision stays in userland.
 
 `JobDecideRefinement.lean` holds the extracted `authorize` to the table
 above on every input (`authorize_eq`), proves that only the parent of the target
-is ever told to act (`authorize_stop_continue`) and that every pid not the
-the child of caller gets one answer (`authorize_not_child`), and pins `decode`
+is ever told to act (`authorize_stop_continue`) and that every pid not a
+child of the caller gets one answer (`authorize_not_child`), and pins `decode`
 (`decode_spec`). The host tests in `userland/kernel_proofs/src/job_control`
 run the table case by case. The scheduler side is on
 [job control](job-control-stop.md#proofs).

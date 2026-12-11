@@ -2,7 +2,8 @@
 
 A shell stops the program in the foreground on Ctrl-Z, continues it in the
 foreground on `fg` and in the background on `bg`. The kernel gives it one
-call for that, `MkJob`, which stops or continues one of the child processes of the caller, every thread of it. The arguments of the call, answers and
+call for that, `MkJob`, which stops or continues one of the
+child processes of the caller itself, every thread of it. The arguments of the call, answers and
 authority are on [the call](job-control-stop-call.md); this page says how a
 stop works and what holds it.
 
@@ -47,7 +48,7 @@ lost.
 
 ## Stopping a group
 
-`stop_group(caller, tgid)` (`src/process/job/stop.rs`) stops every thread of
+`stop_group(caller, tgid)` (`src/process/job/stop.rs`) stops every thread in
 the thread group of the target:
 
 1. Each round walks the group from a fresh read of the process table,
@@ -66,7 +67,7 @@ the thread group of the target:
    share a CPU, that sleep is what lets the target be switched out.
 
 A thread created by a flagged thread is born stopped: `spawn_thread_in`
-and `spawn_thread_parked` copy the flag of the creator under the creator
+and `spawn_thread_parked` copy the flag of the creator under its own
 state lock before the new thread enters the table
 (`src/process/core/table/thread_spawn.rs`).
 
@@ -109,7 +110,7 @@ holds nothing to release. A stopped process stays killable in every state.
     loses no wake;
   - `flag_change_keeps_state`: stop and continue change the flag and
     nothing else, no scheduling, capability or IPC state;
-  - `job_authorized`: the parent of only a thread changes its flag, and only for
+  - `job_authorized`: only the parent of a thread changes its flag, and only for
     a native thread outside the group of the parent itself;
   - `base_reachable`: every state the job steps reach is a reachable state
     of the base model, so its capability theorems still hold.

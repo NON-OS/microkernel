@@ -45,8 +45,8 @@ flowchart TD
   under the development opt-in.
 
 A DMA [grant](../overview/glossary-dma-pool.md#grant) in a confined domain is mapped with
-`IommuProtection::READ_WRITE` at an I/O virtual address from the capsule
-range ([`src/memory/iommu/protection.rs:29-47`](../../src/memory/iommu/protection.rs#L29-L47 "READ_WRITE")). When the capsule releases
+`IommuProtection::READ_WRITE` at an I/O virtual address from the
+range of the capsule itself ([`src/memory/iommu/protection.rs:29-47`](../../src/memory/iommu/protection.rs#L29-L47 "READ_WRITE")). When the capsule releases
 the device, `detach` puts it back to denied, not to the identity domain, and the
 domain goes with the capsule last device
 (`src/hardware/broker/confine/detach.rs:24-49`).

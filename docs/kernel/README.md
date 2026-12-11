@@ -11,7 +11,7 @@ NONOS is a [capability](../overview/glossary-boot-root-record.md#capability) mic
 - It schedules processes and threads on every CPU.
 - It verifies a capsule before it runs, then creates the process with the [capability word](../overview/glossary-boot-root-record.md#capability-word) its signed [manifest](../overview/glossary-linux-personality.md#manifest) and its spawn site allow. The spawn site is the code that asks for the capsule: its [kernel mirror](../overview/glossary-hardware-broker.md#kernel-mirror) for a capsule built into the image, or the caller of `MkCapsuleLoad` for one installed later ([Processes and capsule spawn](processes-and-spawn.md#where-capsules-come-from)).
 - It routes IPC messages between [inboxes](../overview/glossary-hardware-broker.md#inbox) and checks who may send to whom.
-- It checks the caller [capability token](../overview/glossary-boot-root-record.md#capability-token) on every system call it knows.
+- It checks the [capability token](../overview/glossary-boot-root-record.md#capability-token) of the caller on every system call it knows.
 - It hands devices to [driver capsules](../overview/glossary-dma-pool.md#driver-capsule) through the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker): claims, register windows, DMA buffers, port I/O and interrupts, each revocable.
 - It reads the ACPI tables, scans PCI, and brings up the [IOMMU](../overview/glossary-hardware-broker.md#iommu) where there is one it drives.
 - It keeps time, writes the kernel log, and stops the machine cleanly on a fatal error.

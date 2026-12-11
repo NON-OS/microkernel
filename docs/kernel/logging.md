@@ -14,7 +14,7 @@ flowchart LR
     T -->|MkLogTail| L[Terminal log]
 ```
 
-The [serial console](../overview/glossary-rollback-index.md#serial-console) is the main record. Kernel code writes `[TAG]` lines to it, the `boot_log` helpers write the same lines there and, when the on-screen log is built in, to the panel, and a [capsule](../overview/glossary-boot-root-record.md#capsule) with the `Debug` [capability](../overview/glossary-boot-root-record.md#capability) can add its own. On images built with `nonos-log-tail`, which the `standard` [build profile](../overview/glossary-boot-root-record.md#build-profile) keeps, or with `capsule-serial-debug`, which only development images keep, the kernel also keeps a copy in memory, the serial tail, which the Terminal `log` command reads back. On a standard image the console carries the lines of only the kernel: no capsule may write to it there, so the tail holds the output of no app.
+The [serial console](../overview/glossary-rollback-index.md#serial-console) is the main record. Kernel code writes `[TAG]` lines to it, the `boot_log` helpers write the same lines there and, when the on-screen log is built in, to the panel, and a [capsule](../overview/glossary-boot-root-record.md#capsule) with the `Debug` [capability](../overview/glossary-boot-root-record.md#capability) can add its own. On images built with `nonos-log-tail`, which the `standard` [build profile](../overview/glossary-boot-root-record.md#build-profile) keeps, or with `capsule-serial-debug`, which only development images keep, the kernel also keeps a copy in memory, the serial tail, which the Terminal command `log` reads back. On a standard image the console carries only the lines of the kernel itself: no capsule may write to it there, so the tail holds no output of any app.
 
 ### The serial console
 
@@ -43,7 +43,7 @@ Two more facilities exist and are not active on a normal image:
 
 ## Reading the log on a running system
 
-The Terminal `log` command reads the serial tail:
+The Terminal command `log` reads the serial tail:
 
 ```sh
 log
@@ -93,7 +93,7 @@ Each kernel line starts with a tag in square brackets. These are the ones a read
 ## What is never written
 
 - The bootloader random seed. `log_entropy` says only whether it arrived ([`src/entry/security.rs:43-46`](../../src/entry/security.rs#L43-L46 "log_entropy")).
-- The output of the Linux run of a Terminal, as above.
+- The output of a Linux run in the Terminal, as above.
 
 Fault lines do print addresses: the `[TRAP xx]` line from `dump_trap` carries the instruction and stack pointers, CR3 and, for a page fault, the faulting address ([`src/arch/x86_64/diag/dump_trap.rs:27-56`](../../src/arch/x86_64/diag/dump_trap.rs#L27-L56 "dump_trap")). At shutdown the [ZeroState](../overview/glossary-stark-proof.md#zerostate) wipe clears the ring of the structured log (`wipe_ram_log`) and then the serial tail (`tail::wipe`), both statics outside the heap. Neither waits for its lock, since its holder may be the CPU shutting down; one that was held keeps its bytes until power goes, and the wipe prints `[ZS] kernel log not wiped` or `[ZS] serial tail not wiped` when that happens (`src/security/hardening/memory_sanitization/shutdown_wipe.rs`, NKA-2026-044). The panic wipe clears both the same way before it powers off (`src/security/zerostate/panic_wipe.rs`).
 

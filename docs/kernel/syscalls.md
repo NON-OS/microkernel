@@ -96,5 +96,5 @@ The aarch64 `svc` handler and the riscv64 `syscall` handler decode the number th
 - [Capabilities](capabilities.md): the check in front of every handler.
 - [IPC](ipc.md): the eight IPC calls.
 - [Hardware broker](hardware-broker.md): the device calls.
-- [Linux personality](../userland/linux-personality.md): what the system of a Linux program calls become.
+- [Linux personality](../userland/linux-personality.md): what the system calls of a Linux program become.
 - [x86_64](../architectures/x86_64.md): the release architecture.

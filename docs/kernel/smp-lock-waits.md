@@ -20,7 +20,7 @@ These are the lines a lock taken twice on one exit path prints on a boot with on
 
 ## A lock taken again by its own holder
 
-When the frame of the holder lies on the kernel stack of the waiting CPU, the thread of the waiter holds the lock, and the wait can never end. Only that thread runs on that stack. Which of the two frames is higher is not asked: inlining can fold the holder and the waiter into one frame, as it folded `reclaim_dma` into `orphans::reclaim`. The third line then says so:
+When the frame of the holder lies on the kernel stack of the waiting CPU itself, the thread of the waiter itself holds the lock, and the wait can never end. Only that thread runs on that stack. Which of the two frames is higher is not asked: inlining can fold the holder and the waiter into one frame, as it folded `reclaim_dma` into `orphans::reclaim`. The third line then says so:
 
 ```text
 [FATAL] cpu=0 lock re-taken by its own holder, cannot go on
@@ -29,7 +29,7 @@ When the frame of the holder lies on the kernel stack of the waiting CPU, the th
 The waiter knows its own stack exactly on x86_64: the per-CPU block holds the top of the 32 KiB kernel stack of the running process (`kernel_stack_top`), and stacks that are in use never overlap, so a lock held on any other CPU is never judged this way (`src/smp/spin_verdict.rs`). Two cases add only `, likely re-taken by its own holder` to the `held from` line, when the frame of the holder is within 32 KiB of that of the waiter:
 
 - the stack bounds of the waiter are not known: a boot stack, or any waiter on aarch64 or riscv64, where nothing writes `kernel_stack_top`;
-- the last take was that of a reader. Another reader may still hold the lock after that one let go, so the take of a reader is never judged a re-take.
+- the last take was by a reader. Another reader may still hold the lock after that one let go, so a take by a reader is never judged a re-take.
 
 Neither changes what the CPU does: it goes on waiting.
 
@@ -41,13 +41,13 @@ Measured on the host, an uncontended take and release, 11 runs of 50 million eac
 
 ## Limits
 
-- Only locks taken through `lock_responsive` are watched. The cryptoblock `PENDING` and the import stream `LIVE` are among them. The /data volume `VOLUME` is a trip lock (`src/services/lifecycle/trip_lock.rs`), which a holder may keep across the round trips of the disk, whose waiters rest instead of spinning, and whose holder, killed asleep, is swept by the next caller (`src/fs/blockfs_volume/state.rs`). A plain `.lock()` or `RwLock::write()` that never ends is still silent.
+- Only locks taken through `lock_responsive` are watched. The `PENDING` of the cryptoblock and the `LIVE` of the import stream are among them. The `VOLUME` of the /data volume is a trip lock (`src/services/lifecycle/trip_lock.rs`), which a holder may keep across the round trips of the disk, whose waiters rest instead of spinning, and whose holder, killed asleep, is swept by the next caller (`src/fs/blockfs_volume/state.rs`). A plain `.lock()` or `RwLock::write()` that never ends is still silent.
 - A wait shorter than a second is not reported. A held lock that is slow but finishes, under emulation for example, can print a line and carry on.
 - The site of the holder is the call site of `lock_responsive`. A helper that takes the lock for its callers names itself, not them.
 
-## The paging manager lock
+## The lock of the paging manager
 
-Every system call capability check and every context switch looks an
+The capability check of every system call and every context switch looks an
 address space up, so the lock of the paging manager is the most contended lock in
 the kernel. It is held to three rules:
 

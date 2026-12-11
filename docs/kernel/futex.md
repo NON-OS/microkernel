@@ -42,7 +42,7 @@ sequenceDiagram
 
 `sys_futex_wait` works in this order ([`src/syscall/microkernel/futex/wait.rs:30-77`](../../src/syscall/microkernel/futex/wait.rs#L30-L77 "sys_futex_wait")):
 
-1. It reads the wake of the caller token from the scheduler.
+1. It reads the wake token of the caller from the scheduler.
 2. It joins the queue with `join`, before reading the word, the way Linux reads the word with the bucket of the waiter held (`src/syscall/microkernel/futex/wait.rs:43-50`).
 3. It reads the word with `copy_from_user`. If the read fails it returns `ERRNO_FAULT`. If the word no longer holds `expected`, it leaves the queue with `leave_early` and returns 0 at once.
 4. It sleeps until a deadline unless a wake arrived after step 1, then yields, then leaves the queue if no waker took it off already.

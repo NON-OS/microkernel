@@ -21,7 +21,7 @@ A boot stop, an install or loader refusal and a refused handoff end in a loop th
 ## What to do after a stop
 
 - Read the band. A boot stop names the step that failed, and the step names the subsystem. A panic names the source file and line.
-- If the machine has a serial port, the console has the full sequence before the stop. On a running Standard image the Terminal `log` command shows the same lines; after a stop the Terminal is not running.
+- If the machine has a serial port, the console has the full sequence before the stop. On a running Standard image the Terminal command `log` shows the same lines; after a stop the Terminal is not running.
 - Try another [boot mode](../install/boot-modes.md). Safe Mode starts no network, no audio driver and no optional app.
 - Report the machine with the step text; see [report a machine](../hardware/report.md) and [troubleshooting](../install/troubleshooting.md).
 
@@ -82,7 +82,7 @@ A Rust panic in the kernel runs `panic` ([`src/boot/panic/handler.rs:61-75`](../
 
 A fault or a second panic raised by the CPU that took the path, before its wipe began, goes straight to step 4. Any other CPU that enters parks for the NMI, and so does any entry after the wipe began.
 
-A power-off or reboot asked for after the panic path was taken parks too: `terminate` reads the panic stage before its own once-guard, so it never starts flushing disks and calling capsules while the panic path stops the CPUs (`src/security/zerostate/terminate.rs`). The other way round, a fault during the leave of a normal power-off or wipe escalates to the panic path, which wipes the heap and powers off: the power-off ends, wiped, without finishing its own wipe of process memory. A double fault runs on the 16 KiB of a CPU IST stack, in the kernel image `.bss`; the wipe keeps `sp` ± 64 KiB and the whole image, so it never reaches the stack it runs on (`src/security/zerostate/panic_stack.rs`).
+A power-off or reboot asked for after the panic path was taken parks too: `terminate` reads the panic stage before its own once-guard, so it never starts flushing disks and calling capsules while the panic path stops the CPUs (`src/security/zerostate/terminate.rs`). The other way round, a fault during the leave or wipe of a normal power-off escalates to the panic path, which wipes the heap and powers off: the power-off ends, wiped, without finishing its own wipe of process memory. A double fault runs on the 16 KiB IST stack of a CPU, in the `.bss` of the kernel image; the wipe keeps `sp` ± 64 KiB and the whole image, so it never reaches the stack it runs on (`src/security/zerostate/panic_stack.rs`).
 
 ## CPU exceptions
 
