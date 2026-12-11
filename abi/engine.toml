@@ -336,3 +336,27 @@ agents = 128
 agents_resident = 24
 kv_mib = 704
 members = "coder-32b:coder:held qwen3-30b-a3b:reviewer:held r1-llama-70b:planner:streamed:1280"
+
+# Agents, added to version 1 with nothing before them changed: the models
+# the roles of the forge (userland/agent_forge) ask on a machine of each
+# class when its user names none. A class is chosen as a tier is, by the
+# free memory at start against the free_mib of the tier of its name; a
+# machine with more free than the largest class listed here takes that
+# one. roles is the tier every role asks (planner, coder, tester and
+# reviewer); coder_up, where a class has one, is the tier a coder is moved
+# to once it has repeated a failed change. The forge holds one model in
+# memory at a time, so a class needs its largest model whole, kv_mib for
+# one session and reserve_mib. attempts is the most attempts a task gets.
+[agents_v1]
+classes = "4g 8g 16g"
+attempts = 6
+
+[agents_4g]
+roles = "coder-1.5b"
+
+[agents_8g]
+roles = "coder-7b"
+
+[agents_16g]
+roles = "coder-7b"
+coder_up = "coder-14b"

@@ -4,6 +4,31 @@ Give a prompt and the tests that decide it; approve the tests once; local models
 
 Not yet on the desktop in this release: the forge runs as a host program, `forge`, with its boxes built from the host kernel namespaces in the shape of [a NONOS box](linux-box.md).
 
+## From a prompt
+
+```
+forge new "<what you want>" [<folder>]   the spec, the tests and the plan, one approval, then the build
+forge run <folder>                       the same folder built again, after you edited it
+```
+
+`forge new` needs no other flag. It takes the models of the class of this machine from `~/.nonos/models` (`abi/engine.toml`, `[agents_v1]`), asks the model of the planner for the specification, the acceptance tests and the plan, and prints them with the seal root. Type `yes` and it builds; anything else stops, with nothing built and the tests kept for you to read. With no folder named, the folder is named from the first words of the prompt; a folder that already holds files is refused.
+
+The prompt names the language: a shell script (`a shell script`, `POSIX sh`, a name ending `.sh`), JavaScript for Node (`JavaScript`, `Node`, a name ending `.js`) or Python, which a prompt that names no language gets (`userland/agent_forge/src/agents/lang.rs`). The tests are written in that language and you read them before you approve, so a language read wrongly is seen before anything is built.
+
+The folder is an ordinary one. When the build ships, the files the agents wrote are laid out in it beside `PROMPT` and `tests/sealed/`, and they are yours to edit:
+
+- `PROMPT`, `tests/sealed/`: what you asked for and the tests you approved.
+- the code, for example `src/`: written by the build, read back as the starting code of the next one.
+- `hall/`: the plan you approved, the models it pinned and its log.
+- `.forge/run-1`, `.forge/run-2`, ...: each build, whole, for `forge replay` and `forge verify`.
+- `.forge/approved`: the seal root you approved.
+
+While it works, each step is told on the error stream with the time since the command began: the plan, each attempt of each task, each file written, each test passed or failed, the review, the merge and the ship (`userland/agent_forge/src/forge/progress.rs`). The lines are made from the records the logs of the run keep, so they tell the same story. `--quiet on` says nothing.
+
+`forge run <folder>` runs the sealed tests on the folder as it is now. If they all pass there is nothing to build and it says so. If you changed the code and a test fails, the agents start from your code and repair it. If you changed a sealed test, or added one, the seal root is no longer the one you approved: the tests are shown and asked again before anything is built. A build that does not ship leaves the folder as it was.
+
+The approval is recorded under a key that names you in the log of each run, `~/.nonos/forge/approver`, made the first time it is needed; it signs nothing and is no secret. `--approver <key>` names another.
+
 ## A project
 
 A project is a folder:
@@ -36,7 +61,7 @@ forge run <project> <run> --approve <seal root> --approver <your key> \
 
 - A planner (DeepSeek by default) splits the project into tasks: the task graph of `abi/task_graph.md`, which is refused if any task could write a sealed test.
 - The coder of each task (Qwen2.5-Coder) works in its own worktree, in a box where only its own folders are writable, the sealed tests read-only, and nothing else of the machine, and no network, is in reach. A write outside its folders is refused and recorded.
-- The sealed tests that bind the change run in the box; a tester (Qwen3) adds its own tests; a reviewer reads the diff. A change merges only when its tests are green and the reviewer approves it.
+- The sealed tests that bind the change run in the box; a tester adds its own tests, once for each task; a reviewer reads the diff. A change merges only when its sealed tests are green and the reviewer approves it. A failing test of the tester is evidence the reviewer weighs; one the coder was told of that fails the next change too is set aside.
 - A failed attempt is put back to the last green tree and the coder is shown what it wrote and what failed. Repeating a failure twice ends the task, as do its token, time and attempt limits.
 - An agent may pay only within the NOX limit of its task and to the recipients its owner allowed, and only for a change that merges; anything else is refused and kept in a refusal log. A `forge` run on a host checks this with `HostKeyring`, the allowance table and refusal log of the keyring capsule, held in the process of the forge itself: it counts payments exactly as the capsule does, but it is not the keyring, holds no wallet key, signs no transaction and pays nothing on any chain. On NØNOS the keyring capsule holds the allowances, and no caller may ask it to pay yet (`userland/capsule_keyring/README.md`).
 - A run that was interrupted, by a crash or a power cut, goes on with `--resume on`: the forge replays its log, puts the attempt it stopped in back to its base (it still counts as an attempt), and carries on from there, telling the next attempt why the last one failed. A log that does not replay is not resumed.

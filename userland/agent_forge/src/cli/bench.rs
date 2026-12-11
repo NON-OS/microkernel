@@ -21,6 +21,7 @@
 use std::fs;
 use std::path::Path;
 
+use super::approver::approver;
 use super::args::Args;
 use super::bench_one::one;
 use super::config::config;
@@ -30,8 +31,7 @@ use super::run::engine;
 use crate::bench::{projects, summary, Entry};
 
 pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
-    let approver = agent_graph::hash::unhex(a.need("approver")?.as_bytes())
-        .ok_or("--approver is a 64-digit hex key")?;
+    let approver = approver(a)?;
     let only: Vec<&str> = a.get("only").map(|o| o.split(',').collect()).unwrap_or_default();
     let cfg = config(a)?;
     let mut llama = engine(a)?;
@@ -70,6 +70,8 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
         j.to_string() + "\n"
     };
     let lines: String = entries.iter().map(line).collect();
+    // No project run, none made the folder: the summary still has a place.
+    fs::create_dir_all(runs).map_err(|e| format!("{}: {e}", runs.display()))?;
     fs::write(runs.join("results.jsonl"), lines).map_err(|e| e.to_string())?;
     fs::write(runs.join("summary.json"), json.to_string()).map_err(|e| e.to_string())?;
     fs::write(runs.join("summary.txt"), &text).map_err(|e| e.to_string())?;

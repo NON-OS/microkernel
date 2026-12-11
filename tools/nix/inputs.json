@@ -874,8 +874,16 @@
   ],
   "include": [
    ".cargo",
+   "abi/engine.toml",
    "abi/event_log_agents.toml",
    "abi/receipt_chain.toml",
+   "benchmarks/autonomy/08-reverse-lines/tests",
+   "benchmarks/autonomy/09-count-vowels/tests",
+   "benchmarks/autonomy/reference/08-reverse-lines",
+   "benchmarks/autonomy/reference/09-count-vowels",
+   "benchmarks/held-out-sh/04-repeat-text/tests",
+   "benchmarks/held-out-sh/06-join-args/tests",
+   "benchmarks/held-out-sh/reference",
    "userland/agent_forge",
    "userland/agent_forge_proofs",
    "userland/agent_graph",
@@ -901,7 +909,9 @@
    "userland/tide_engine_proofs/src/tiny_layer.rs",
    "userland/tide_text"
   ],
-  "md": [],
+  "md": [
+   "userland/agent_forge_proofs/README.md"
+  ],
   "signed": []
  },
  "userland/agent_graph_proofs": {

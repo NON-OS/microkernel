@@ -22,8 +22,10 @@ mod build_script;
 mod commands;
 mod outcome;
 mod runner;
+mod syntax;
 
 pub use build::{target, Build};
 pub use commands::command;
 pub use outcome::{evidence, failures, unreached, Outcome, Score};
 pub use runner::{parses, run_tests, TEST_TIME};
+pub use syntax::{complaint, unparsed};

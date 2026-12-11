@@ -20,26 +20,29 @@
 //! says what a run was made with, and a resumed run whose models are not
 //! the ones it started with is refused rather than finished on others.
 
-use std::fs::{self, File};
-use std::io::{self, Read};
+use std::collections::btree_map::{BTreeMap, Entry};
+use std::fs;
+use std::io;
 use std::path::Path;
 
-use agent_graph::hash::hex;
-use nonos_hash::Sha256;
-
 use super::args::Args;
+use super::digest::digest;
+use super::found::pinned;
+use super::models::models_list;
 
 const ROLES: [&str; 4] = ["planner", "coder", "tester", "reviewer"];
 
 /// One line per role: `<role> <model> <engine> <file sha256> <adapter sha256 or ->`,
 /// and a `coder-up` line for the coder a repeated failure escalates to.
 pub fn pins(a: &Args, models: &[String; 4], up: Option<&str>) -> Result<String, String> {
-    let list = fs::read_to_string(a.need("models")?).map_err(|e| e.to_string())?;
+    let list = models_list(a)?;
     let lines: Vec<Vec<&str>> = (list.lines())
         .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
         .map(|l| l.split_whitespace().collect())
         .collect();
     let mut out = String::new();
+    // Each file is hashed once, however many roles ask it.
+    let mut hashed: BTreeMap<&str, String> = BTreeMap::new();
     let up = up.map(|m| ("coder-up", m));
     for (role, model) in ROLES.iter().copied().zip(models.iter().map(String::as_str)).chain(up) {
         let line = lines
@@ -58,7 +61,15 @@ pub fn pins(a: &Args, models: &[String; 4], up: Option<&str>) -> Result<String, 
             Some(p) => digest(Path::new(p))?,
             None => "-".into(),
         };
-        out.push_str(&format!("{role} {model} {engine} {} {adapter}\n", digest(Path::new(file))?));
+        let sha = match hashed.entry(file) {
+            Entry::Occupied(e) => e.get().clone(),
+            Entry::Vacant(e) => e.insert(digest(Path::new(file))?).clone(),
+        };
+        out.push_str(&format!("{role} {model} {engine} {sha} {adapter}\n"));
+    }
+    // A shipped model was found by its size; it is taken by its digest.
+    if a.get("models").is_none() {
+        pinned(&out)?;
     }
     Ok(out)
 }
@@ -98,17 +109,4 @@ pub fn lock(dir: &Path, pins: &str, resume: bool) -> Result<(), String> {
 pub fn keep_pins(dir: &Path, pins: &str) -> Result<(), String> {
     fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     fs::write(dir.join("models.lock"), pins).map_err(|e| e.to_string())
-}
-
-fn digest(path: &Path) -> Result<String, String> {
-    let err = |e: io::Error| format!("{}: {e}", path.display());
-    let mut f = File::open(path).map_err(err)?;
-    let (mut h, mut buf) = (Sha256::new(), vec![0u8; 1 << 20]);
-    loop {
-        match f.read(&mut buf).map_err(err)? {
-            0 => break,
-            n => h.update(&buf[..n]),
-        }
-    }
-    Ok(String::from_utf8_lossy(&hex(&h.finalize())).into_owned())
 }

@@ -49,7 +49,7 @@ pub fn resume_project<E: Engine>(
     let text = fs::read(dir.join("graph.txt"))?;
     let graph = parse(&text).map_err(|e| ForgeError::Resume(format!("graph.txt: {}", e.why)))?;
     let (tokens, planned) = plan_of(dir)?;
-    let mut rec = Recorder::resume(&graph, dir, order.project)?;
+    let mut rec = Recorder::resume(&graph, dir, order.project)?.heard_by(cfg.say);
     if rec.project().seal_root != seal_root_of(order.seals) {
         return Err(ForgeError::Resume("the project's sealed tests are not the run's".into()));
     }

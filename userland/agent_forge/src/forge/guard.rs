@@ -64,7 +64,7 @@ pub fn guard<E: Engine>(
                 ),
             ),
         };
-        return rewind(w, (i, n, base), why, told).map(Some);
+        return rewind(w, (i, n, base), why, told + &standing(before)).map(Some);
     }
     let (bases, diffs): (Vec<[u8; 32]>, Vec<[u8; 32]>) = failed.iter().copied().unzip();
     if !repeats(&bases, &diffs, &base, &diff) {
@@ -94,4 +94,16 @@ pub fn rewind<E: Engine>(
 ) -> Result<Next, ForgeError> {
     w.rec.emit(i, n, Event::Rewound { tree: base, why })?;
     Ok(Next::Retry(told))
+}
+
+/// The line that opens what an attempt that changed nothing passes on.
+const STANDS: &str = "\n\nWhat the attempt before was told still stands:\n";
+
+/// What an attempt that changed nothing was itself told, for the next
+/// attempt: the failure it was to fix is still the one to fix. What was
+/// passed on once is passed on as it was, not wrapped again.
+fn standing(before: Option<&str>) -> String {
+    let Some(before) = before else { return String::new() };
+    let first = before.split_once(STANDS).map_or(before, |(_, first)| first);
+    format!("{STANDS}{first}")
 }

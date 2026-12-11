@@ -23,6 +23,7 @@ use agent_graph::event::Verdict;
 use agent_graph::Role;
 
 use super::error::ForgeError;
+use super::extra::told;
 use super::feed_steps::verdict as verdict_of;
 use super::steps::{Step, Work};
 use crate::agents::{reviewer, verdict};
@@ -71,6 +72,7 @@ pub fn review<E: Engine>(
             let mut why = format!("The reviewer rejected it: {}", answer.trim());
             if let Some(e) = evidence {
                 why.push_str(&format!("\nA tester's extra tests failed:\n{e}"));
+                told(w, i)?;
             }
             (Verdict::Reject, Some(why))
         }

@@ -16,7 +16,7 @@
 
 //! The run configuration the flags name: the model of each role, the coder a
 //! repeated failure escalates to, the testers, the bonded machine, the
-//! toolchains and the limits.
+//! toolchains and the limits. What no flag names is the shipped default.
 
 use std::path::PathBuf;
 
@@ -24,10 +24,11 @@ use agent_graph::Unit;
 
 use super::args::Args;
 use super::machine::machine;
+use super::models::shipped;
 use crate::forge::Config;
 
-/// The roles' models when no flag names them: DeepSeek plans and reviews,
-/// Qwen codes and tests.
+/// The names the roles ask a `--models` list for when no flag names them:
+/// DeepSeek plans and reviews, Qwen codes and tests.
 const ROLES: [(&str, &str); 4] = [
     ("planner", "deepseek-coder-1.3b"),
     ("coder", "qwen2.5-coder-1.5b"),
@@ -36,10 +37,16 @@ const ROLES: [(&str, &str); 4] = [
 ];
 
 pub fn config(a: &Args) -> Result<Config, String> {
-    let models = ROLES.map(|(role, default)| a.get(role).unwrap_or(default).to_string());
-    let mut cfg = Config::new(models);
+    // With no models list named, the roles ask the shipped set of the class
+    // of this machine. A command that asks no model needs none, so a machine
+    // with no class is told only when the models are opened (`models_list`).
+    let shipped = shipped(a).ok().flatten();
+    let named = |role: &str, default: &str| {
+        a.get(role).or(shipped.map(|s| s.roles)).unwrap_or(default).to_string()
+    };
+    let mut cfg = Config::new(ROLES.map(|(role, default)| named(role, default)));
     cfg.testers = a.get("testers") != Some("off");
-    cfg.coder_up = a.get("coder-up").map(String::from);
+    cfg.coder_up = a.get("coder-up").or(shipped.and_then(|s| s.coder_up)).map(String::from);
     cfg.machine = machine(a)?;
     cfg.tools =
         a.get("tools").map(|t| t.split(',').map(PathBuf::from).collect()).unwrap_or_default();

@@ -14,6 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+//! `forge new <prompt> [<folder>]`: from a prompt to a program in a folder, its
+//! sealed tests approved once on the way; `forge run <folder>` builds it again.
 //! `forge seal <project>`: the seal root of the tests of a project, for its user
 //! to approve. `forge run <project> <run> --approve <root> --approver <key>
 //! --models <file> --server <llama-server>`: the agents build it. `forge
@@ -29,12 +31,13 @@
 //! `forge verify <run>`: a shipped run and its receipt, checked from its files.
 //! `forge testers <runs>`: how often testers' tests fail on sealed-green code.
 
+use std::io::stdin;
 use std::path::Path;
 use std::process::ExitCode;
 
 use agent_forge::cli::{
-    apply, bench, bench_check, check, config, examples, hall, pack, read_project, replay, run,
-    seal_root_of, spec, testers, Args,
+    apply, bench, bench_check, check, config, examples, hall, new, pack, read_project, rebuild,
+    replay, run, seal_root_of, spec, testers, Args,
 };
 use agent_forge::forge::audit;
 use agent_graph::hash::hex;
@@ -50,6 +53,9 @@ fn main() -> ExitCode {
             seals.iter().for_each(|(p, _)| println!("sealed  {p}"));
             println!("root    {}", String::from_utf8_lossy(&hex(&seal_root_of(&seals))));
         }),
+        ["new", prompt] => new(&args, prompt, None, &mut stdin().lock()).map(|s| print!("{s}")),
+        ["new", prompt, dir] => new(&args, prompt, Some(dir), &mut stdin().lock()).map(|s| print!("{s}")),
+        ["run", folder] => rebuild(&args, Path::new(folder), &mut stdin().lock()).map(|s| print!("{s}")),
         ["run", project, dir] => run(&args, Path::new(project), Path::new(dir)).map(|o| {
             println!("tasks {} merged {} shipped {}", o.tasks, o.merged, o.shipped);
         }),
@@ -72,7 +78,7 @@ fn main() -> ExitCode {
             replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))
         }
         _ => {
-            Err("usage: forge seal <project> | run <project> <run> ... | replay <run> | bench <benchmark> <runs> ..."
+            Err("usage: forge new <prompt> [<folder>] | run <folder> | seal <project> | run <project> <run> ... | replay <run> | bench <benchmark> <runs> ..."
                 .into())
         }
     };

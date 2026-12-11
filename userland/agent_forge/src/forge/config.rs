@@ -22,6 +22,11 @@ use agent_graph::{Allowance, Unit};
 
 use crate::purse::Machine;
 
+/// The most attempts a task gets when its user sets none: abi/engine.toml
+/// `[agents_v1]` attempts. With four, tier-2 projects of the benchmark
+/// ended exhausted that ship with six.
+pub const ATTEMPTS: u64 = 6;
+
 #[derive(Clone, Debug)]
 pub struct Config {
     /// The model of each role, in `Role::ALL` order.
@@ -51,6 +56,9 @@ pub struct Config {
     /// The bonded machine the receipt of a shipped run is signed for; none, and
     /// the package ships with no signed receipt.
     pub machine: Option<Machine>,
+    /// Who is told each step of a build as it happens, for a person
+    /// watching it; none, and the build says nothing until it ends.
+    pub say: Option<fn(&str)>,
 }
 
 impl Config {
@@ -58,7 +66,7 @@ impl Config {
         let mut limit = Allowance::default();
         limit.set(Unit::Tokens, 120_000);
         limit.set(Unit::Wall, 1800);
-        limit.set(Unit::Attempts, 4);
+        limit.set(Unit::Attempts, ATTEMPTS);
         Config {
             models,
             coder_up: None,
@@ -72,6 +80,14 @@ impl Config {
             max_fee: 0,
             tools: Vec::new(),
             machine: None,
+            say: None,
+        }
+    }
+
+    /// Tells whoever watches the build one line; no one, and it is dropped.
+    pub fn tell(&self, line: &str) {
+        if let Some(say) = self.say {
+            say(line);
         }
     }
 }

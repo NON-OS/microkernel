@@ -34,6 +34,7 @@ use super::resume::{settle_green, stage_green};
 use super::review::review;
 use super::ship::example;
 use super::steps::{Step, Work};
+use super::syntax::unparsed;
 use super::trace::edits;
 use super::verify::{test, tested};
 use crate::agents::{coder, titled, written, CoderBrief};
@@ -92,7 +93,8 @@ pub fn attempt<E: Engine>(
         (0..w.sealed.len()).map(|s| task.proves.contains(&(s as u16))).collect();
     if !bound_green(&proves, &w.passing, &now) {
         failed.push((base, diff));
-        return rewind(w, (i, n, base), Why::Red, red(&change, &applied, &report, told));
+        let bad = unparsed(w, (i, n), &wt, &writes, &change)?;
+        return rewind(w, (i, n, base), Why::Red, red(&change, &applied, &bad, &report, told));
     }
     // Every sealed test passed; what failed, if anything, is that of the tester.
     let evidence = (!report.is_empty()).then_some(report.as_str());
