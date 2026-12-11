@@ -285,3 +285,51 @@ type:libc-test resume
 key:ret
 wait:420
 shot:run-24
+# Five more rounds: each test that fills memory and keeps it (malloc-oom,
+# malloc-brk-fail, pthread_create-oom, setenv-oom, daemon-failure) ends its
+# batch, so the rest run in a fresh process.
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-25
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-26
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-27
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-28
+type:libctest1
+key:ret
+wait:40
+key:ctrl+c
+wait:5
+type:libc-test resume
+key:ret
+wait:420
+shot:run-29

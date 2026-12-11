@@ -108,5 +108,8 @@ while read -r name test binary; do
 	fi
 done < <(python3 "$here/reverts.py" --tsan)
 
+# The runner itself: a test that fills memory ends its batch (runner_fills.sh).
+bash "$here/runner_fills.sh" "$work/runner-fills" || fails=$((fails + 1))
+
 echo "== $fails problem(s)"
 exit $((fails != 0))

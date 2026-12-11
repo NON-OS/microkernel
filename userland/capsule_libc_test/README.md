@@ -16,7 +16,10 @@ batches, and prints one `RUN`/`PASS`/`FAIL`/`CRASH`/`SKIP`/`TIMEOUT` line per te
 
 A test that ends the process ends the run; `libc-test resume` starts after the last test that
 reported. The runner keeps its place in the store, so a boot lane resumes it round after round
-(`userland/nonos_musl/test/libc-test.steps`).
+(`userland/nonos_musl/test/libc-test.steps`). A test that fills memory, address space or
+descriptors and keeps them (`malloc-oom`, `malloc-brk-fail`, `pthread_create-oom`, `setenv-oom`,
+`daemon-failure`) ends its batch, so the tests after it start in a fresh process with the memory
+given back; the runner holds 1 MiB back while such a test runs, to write its mark after.
 
 ## Capabilities
 

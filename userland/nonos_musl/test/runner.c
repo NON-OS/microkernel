@@ -29,6 +29,7 @@
  */
 #include <errno.h>
 #include <fcntl.h>
+#include <sys/mman.h>
 #include <sys/resource.h>
 #include <pthread.h>
 #include <setjmp.h>
@@ -41,23 +42,16 @@
 #include <time.h>
 #include <unistd.h>
 
-extern const struct { const char *name; int (*fn)(int, char **); int threads; } t_table[];
+extern const struct { const char *name; int (*fn)(int, char **); int flags; } t_table[];
+/* The flags of a test (build-libc-test.sh): it starts threads; it fills memory,
+ * descriptors or address space and keeps them (common/memfill.c, vmfill.c,
+ * fdfill.c), so the batch ends after it and the next starts in a fresh
+ * process. Without that every later test ran short of memory. */
+enum { T_THREADS = 1, T_FILLS = 2 };
 extern const char *t_skips[][2];
 extern volatile int t_status;
 
-static jmp_buf back;
-
-/* What a test exit(), _exit() and abort() call instead (build-libc-test.sh). */
-_Noreturn void t_exit(int s) { fflush(0); longjmp(back, 0x100 | (s & 0xff)); }
-_Noreturn void t__exit(int s) { longjmp(back, 0x100 | (s & 0xff)); }
-_Noreturn void t_abort(void) { longjmp(back, 0x100 | 134); }
-pid_t t_fork(void) { errno = ENOSYS; return -1; }
-/* NONOS has no exec in place: a program is replaced by nothing. */
-int t_execl(const char *p, const char *a, ...) { (void)p; (void)a; errno = ENOSYS; return -1; }
-int t_execle(const char *p, const char *a, ...) { (void)p; (void)a; errno = ENOSYS; return -1; }
-int t_execv(const char *p, char *const a[]) { (void)p; (void)a; errno = ENOSYS; return -1; }
-int t_execve(const char *p, char *const a[], char *const e[]) { (void)p; (void)a; (void)e; errno = ENOSYS; return -1; }
-int t_fexecve(int f, char *const a[], char *const e[]) { (void)f; (void)a; (void)e; errno = ENOSYS; return -1; }
+#include "runner_stubs.h"
 
 /* Another suite linked around this runner (libcxx-test) keeps its own place. */
 #ifndef AT_FILE
@@ -111,34 +105,7 @@ int t_setrlimit(int r, const struct rlimit *rl)
 	return setrlimit(r, &cur);
 }
 
-/* Where the last batch left off; returns the index to start from. */
-static int resume(int n, int *first)
-{
-	FILE *f = fopen(AT_FILE, "r");
-	int at, from = 0;
-	char state;
-	if (f && fscanf(f, "%d %c %d %d %d %d", &at, &state, &counts[C_PASS],
-	                &counts[C_FAIL], &counts[C_CRASH], &counts[C_TIMEOUT]) == 6
-	    && at >= 0 && at <= n) {
-		*first = 0;
-		if (state == 'n') {
-			from = at;
-		} else if (state == 'd') {
-			from = n;
-		} else {
-			if (at < n && state == 't') {
-				counts[C_TIMEOUT]++;
-				printf("FAIL %s (timed out after %d s)\n", t_table[at].name, TEST_SECONDS);
-			} else if (at < n) {
-				counts[C_CRASH]++;
-				printf("CRASH %s\n", t_table[at].name);
-			}
-			from = at + 1;
-		}
-	}
-	if (f) fclose(f);
-	return from;
-}
+#include "runner_resume.h"
 
 /* Tests that start threads run on a worker thread, made before any test
  * can fill memory: tests that fill it to its limit (common/memfill.c) never
@@ -204,7 +171,7 @@ static int start_worker(void)
  * use, so a failure of such a test may be that bug, not that of the library. */
 static int run(int i)
 {
-	if (!t_table[i].threads) {
+	if (!(t_table[i].flags & T_THREADS)) {
 		char *targv[] = { (char *)t_table[i].name, 0 };
 		int k = setjmp(back);
 		errno = 0;              /* as a new process starts */
@@ -254,6 +221,17 @@ static int run(int i)
 	return -1;
 }
 
+/* Memory held back while a test fills the rest, and given back before the
+ * runner writes its mark: touched, so it is backed and not merely reserved. */
+#define SPARE_BYTES (1 << 20)
+static void *held_back(void)
+{
+	void *p = mmap(0, SPARE_BYTES, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+	if (p == MAP_FAILED) return 0;
+	memset(p, 1, SPARE_BYTES);
+	return p;
+}
+
 int main(int argc, char **argv)
 {
 	int from = 0, n = 0, first = 1, skip = 0;
@@ -289,13 +267,21 @@ int main(int argc, char **argv)
 		t_status = 0;
 		started = now();
 		mark(i, 'r');
+		void *spare = t_table[i].flags & T_FILLS ? held_back() : 0;
 		int r = run(i);
+		if (spare) munmap(spare, SPARE_BYTES);
 		fflush(stdout);
 		for (int r2 = 0; r2 < RLIM_NLIMITS; r2++) setrlimit(r2, &saved[r2]);
 		if (r == -2) { counts[C_CRASH]++; printf("CRASH %s (its thread died)\n", t_table[i].name); }
 		else if (r < 0) { counts[C_TIMEOUT]++; printf("FAIL %s (timed out after %d s)\n", t_table[i].name, TEST_SECONDS); }
 		else if (r == 0 && t_status == 0) { counts[C_PASS]++; printf("PASS %s\n", t_table[i].name); }
 		else { counts[C_FAIL]++; printf("FAIL %s (status %d)\n", t_table[i].name, r ? r : t_status); }
+		if ((t_table[i].flags & T_FILLS) && i + 1 < n) {
+			mark(i + 1, 'n');
+			printf("BATCH stops after %d %s, which keeps what it filled: run libc-test resume\n", i, t_table[i].name);
+			fflush(stdout);
+			return 0;
+		}
 	}
 	mark(n, 'd');
 	close(at_fd);
