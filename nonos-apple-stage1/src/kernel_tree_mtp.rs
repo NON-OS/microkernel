@@ -1,0 +1,53 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! MTP and its DockChannel (adt_mtp.rs) in the tree of the kernel, in the shape
+//! of the bindings of Asahi Linux (at 201be96): the ASC mailbox
+//! (`apple,asc-mailbox-v4`) and the HID transport FIFOs
+//! (`apple,dockchannel-hid`, `config` and `data`, `apple,fifo-size`). Both
+//! carry the `iommus` of the mapper of MTP. When that does not resolve to a DART
+//! the stage kept, neither node is written: The DMA of MTP goes through its DART
+//! or MTP is not described.
+
+use crate::adt_dart::{DartError, Darts};
+use crate::adt_mtp::Mtp;
+use crate::fdt_write::{FdtWriteError, FdtWriter};
+use crate::kernel_tree::{reg2, Name};
+use crate::kernel_tree_dart::iommus;
+
+/// Whether the nodes were written.
+pub fn write(
+    w: &mut FdtWriter<'_>,
+    mtp: &Mtp,
+    darts: &Result<Darts, DartError>,
+) -> Result<bool, FdtWriteError> {
+    let Some(dma) = iommus(darts, mtp.iommu_parent) else { return Ok(false) };
+    let (base, len) = mtp.mailbox;
+    w.begin_node(Name::new("mailbox", Some(base)).as_str())?;
+    w.prop_strings("compatible", &["apple,asc-mailbox-v4"])?;
+    w.prop_cells("reg", &reg2(base, len))?;
+    w.prop_cells("iommus", &dma)?;
+    w.end_node()?;
+    let (c, d) = (reg2(mtp.config.0, mtp.config.1), reg2(mtp.data.0, mtp.data.1));
+    w.begin_node(Name::new("input", Some(mtp.config.0)).as_str())?;
+    w.prop_strings("compatible", &["apple,dockchannel-hid"])?;
+    w.prop_cells("reg", &[c[0], c[1], c[2], c[3], d[0], d[1], d[2], d[3]])?;
+    w.prop_strings("reg-names", &["config", "data"])?;
+    w.prop_u32("apple,fifo-size", mtp.fifo)?;
+    w.prop_cells("iommus", &dma)?;
+    w.end_node()?;
+    Ok(true)
+}

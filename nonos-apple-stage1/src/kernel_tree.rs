@@ -209,6 +209,9 @@ pub fn write(
     if let Ok(darts) = &m.darts {
         crate::kernel_tree_dart::write(&mut w, darts)?;
     }
+    if let Some(Ok(mtp)) = &m.mtp {
+        crate::kernel_tree_mtp::write(&mut w, mtp, &m.darts)?;
+    }
     w.end_node()?;
 
     w.end_node()?;

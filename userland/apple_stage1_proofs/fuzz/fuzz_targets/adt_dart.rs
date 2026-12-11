@@ -20,7 +20,8 @@
 //! a phandle no other mapper has; and the tree of the kernel written from the
 //! machine reads back, by the finder of the kernel, as exactly the windows
 //! the stage kept, each with the phandle the stage gave it; every kept
-//! the phandle of mapper resolves to the `iommus` of its own DART and stream.
+//! the phandle of mapper resolves to the `iommus` of its own DART and stream;
+//! and MTP is written only when read whole and behind a DART kept.
 
 #![no_main]
 
@@ -81,6 +82,23 @@ fn seed() -> &'static [u8] {
             props,
             vec![mapper("c", 0x53, 2)],
         ));
+        // MTP and its DockChannel, at the offsets of the M5, behind the mapper of dart-disp0.
+        let mtp_props = vec![
+            ("compatible", strs(&["iop,ascwrap-v6"])),
+            ("reg", u64s(&[0x7460_0000, 0x88000])),
+            ("iommu-parent", u32v(0x53)),
+        ];
+        let offs = [0u64, 0x14000, 0x30000, 0x34000, 0x28000, 0x2c000];
+        let reg: Vec<u64> = offs.iter().flat_map(|o| [0x74b0_0000 + o, 0x1000]).collect();
+        let transport = node("mtp-transport", vec![("iommu-parent", u32v(0x53))], vec![]);
+        let dc = vec![
+            ("compatible", strs(&["dockchannel,t8002"])),
+            ("reg", u64s(&reg)),
+            ("fifo-size", u32v(0x800)),
+        ];
+        let io = at(&mut t, &["arm-io"]);
+        io.children.push(node("mtp", mtp_props, vec![]));
+        io.children.push(node("dockchannel-mtp", dc, vec![transport]));
         bytes(&t)
     })
 }
@@ -110,6 +128,15 @@ fuzz_target!(|data: &[u8]| {
     let (mut out, mut strings) = (vec![0u8; 65536], vec![0u8; 4096]);
     let Ok(len) = kernel_tree::write(&m, &PLAN, &mut out, &mut strings) else { return };
     let fdt = Fdt::from_bytes(&out[..len]).expect("the stage's own tree parses");
+    // MTP is written only behind a DART the stage kept, its FIFO in range.
+    let written = fdt.nodes().flatten().any(|n| n.name.starts_with(b"input@"));
+    match &m.mtp {
+        Some(Ok(mtp)) => {
+            assert!(mtp.fifo > 0 && mtp.fifo <= 0x1_0000);
+            assert_eq!(written, iommus(&m.darts, mtp.iommu_parent).is_some());
+        }
+        _ => assert!(!written, "MTP written though not read"),
+    }
     let k = kernel_dart::find(&fdt).expect("the kernel takes every DART the stage kept");
     let kept: Vec<(u64, u64)> =
         darts.units[..darts.count].iter().flatten().map(|d| (d.base, d.size)).collect();

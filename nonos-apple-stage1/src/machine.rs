@@ -85,6 +85,8 @@ pub struct Machine {
     pub cpu_count: usize,
     /// The DARTs under `/arm-io` and their mappers, or why none is taken.
     pub darts: Result<Darts, DartError>,
+    /// The keyboard and the coprocessor of the trackpad, None when the ADT has none.
+    pub mtp: Option<Result<crate::adt_mtp::Mtp, crate::adt_mtp::MtpError>>,
 }
 
 /// A CPU node `reg`: core in bits 7:0, cluster in 10:8, die in 14:11.
@@ -155,5 +157,6 @@ pub fn read(adt: &Adt) -> Result<Machine, MachineError> {
         return Err(MachineError::BadCpus);
     }
     let darts = crate::adt_dart::find(adt);
-    Ok(Machine { chip, dram_base, dram_size, aic, pmgr, uart, cpus, cpu_count, darts })
+    let mtp = crate::adt_mtp::find(adt);
+    Ok(Machine { chip, dram_base, dram_size, aic, pmgr, uart, cpus, cpu_count, darts, mtp })
 }

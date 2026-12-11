@@ -46,9 +46,6 @@ pub fn write(w: &mut FdtWriter<'_>, darts: &Darts) -> Result<(), FdtWriteError> 
 /// The `iommus` cells for a device whose ADT `iommu-parent` is `parent`:
 /// the kernel tree phandle of its DART and its stream. None when the
 /// DARTs were refused or no kept mapper has that phandle.
-// Called by the writer of each DMA device; the tree copies no such device until
-// the kernel has a driver for it.
-#[allow(dead_code)]
 pub fn iommus(darts: &Result<Darts, DartError>, parent: u32) -> Option<[u32; 2]> {
     let (dart, stream) = darts.as_ref().ok()?.resolve(parent)?;
     let dart = u32::try_from(dart).ok()?;
