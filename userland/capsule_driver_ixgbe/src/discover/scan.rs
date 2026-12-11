@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_device_list, DeviceRecord, BAR_KIND_MMIO};
+use nonos_libc::{slice::broker::device_list, DeviceRecord, BAR_KIND_MMIO};
 
 use super::bar_command::command_bits;
 use super::found::Found;
@@ -26,7 +26,7 @@ const MAX_DEVICES: usize = 128;
 
 pub fn find_ixgbe() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = mk_device_list(0, buf.as_mut_ptr(), MAX_DEVICES as u64);
+    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
     if n <= 0 {
         return None;
     }
