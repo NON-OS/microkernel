@@ -33,15 +33,18 @@ export CARGO_INCREMENTAL := 0
 # guest in particular, fails to allocate at all.
 #
 # So the width is the smaller of the cores and what memory can hold at
-# roughly four gigabytes a job, and cargo is capped per invocation so the two
-# layers cannot multiply out of hand.
+# roughly four gigabytes a job. Cargo takes the same width by default, not a
+# fixed two: one cargo, the kernel or those of a capsule set, is most of a build
+# compile time, and two jobs left most cores idle through it. Where make runs
+# several cargo at once they can together exceed it; CARGO_BUILD_JOBS=2 is
+# the old cap for a machine that swaps.
 NONOS_CORES := $(shell nproc)
 NONOS_RAM_GB := $(shell python3 -c 'import os; print(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") >> 30)')
 NONOS_JOBS ?= $(shell \
 	c=$(NONOS_CORES); m=$$(expr $(NONOS_RAM_GB) / 4); \
 	[ "$$m" -lt "$$c" ] && c=$$m; [ "$$c" -lt 1 ] && c=1; echo $$c)
 MAKEFLAGS += -j$(NONOS_JOBS)
-export CARGO_BUILD_JOBS ?= 2
+export CARGO_BUILD_JOBS ?= $(NONOS_JOBS)
 
 # Every attestation proof the enroll tool makes, by what it proves: the
 # capsules', the kernel and those of the loader. A rebuild that asks for the same
