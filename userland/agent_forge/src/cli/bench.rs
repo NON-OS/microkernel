@@ -39,16 +39,10 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
             continue;
         }
         let dir = runs.join(&p.name);
-        let kept = fs::read_to_string(dir.join("result.json")).ok();
-        let entry = match kept
-            .and_then(|k| serde_json::from_str(&k).ok())
-            .and_then(|v| Entry::from_json(&v))
-        {
-            Some(e) if a.get("resume") == Some("on") => e,
-            _ => {
-                let resume = a.get("resume") == Some("on");
-                one(&mut llama, &cfg, &p, &dir, approver, resume, &mut keyring(a)?)?
-            }
+        let resume = a.get("resume") == Some("on");
+        let entry = match resume.then(|| kept(&dir)).transpose()?.flatten() {
+            Some(e) => e,
+            None => one(&mut llama, &cfg, &p, &dir, approver, resume, &mut keyring(a)?)?,
         };
         eprintln!(
             "{} tier {} autonomous {} ({}/{} sealed)",
@@ -67,4 +61,17 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     fs::write(runs.join("summary.json"), json.to_string()).map_err(|e| e.to_string())?;
     fs::write(runs.join("summary.txt"), &text).map_err(|e| e.to_string())?;
     Ok(text)
+}
+
+/// The result an earlier pass kept for a project: none when it kept none,
+/// and an error when what it kept does not read as one.
+fn kept(dir: &Path) -> Result<Option<Entry>, String> {
+    let at = dir.join("result.json");
+    let text = match fs::read_to_string(&at) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+        Err(e) => return Err(format!("{}: {e}", at.display())),
+    };
+    let v = serde_json::from_str(&text).map_err(|e| format!("{}: {e}", at.display()))?;
+    Entry::from_json(&v).map(Some).ok_or(format!("{} is not a result", at.display()))
 }

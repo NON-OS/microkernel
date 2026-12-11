@@ -15,13 +15,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What a run cost, as the benchmark reports it, is read from the run
 //! log: none for a run that made no plan, the tasks' tokens for one that
-//! ran, and a named error, not zero, for a log that does not read back.
+//! ran, and a named error, not zero, for a log that does not read back. A
+//! result an earlier pass kept is read the same way: one that does not read
+//! stops a resumed benchmark rather than being run over.
 
 use std::fs;
 
 use agent_forge::bench::tokens;
+use agent_forge::cli::{bench, Args};
 
-use crate::project::{config, run, script, GOOD};
+use crate::project::{config, run, script, GOOD, PROMPT, SEALED, TEST};
 use crate::scratch::Scratch;
 use crate::script::COST;
 
@@ -38,4 +41,23 @@ fn a_runs_cost_comes_from_its_log_or_a_named_error() {
     log[60] ^= 1;
     fs::write(dir.join("log.ntge"), &log).unwrap_or_else(|e| panic!("{e}"));
     assert!(tokens(&dir).is_err_and(|e| e.starts_with("record ")));
+}
+
+#[test]
+fn a_kept_result_that_does_not_read_stops_a_resumed_benchmark() {
+    let s = Scratch::new("kept");
+    let project = s.path().join("suite/01-adder");
+    fs::create_dir_all(project.join("tests/sealed")).unwrap_or_else(|e| panic!("{e}"));
+    for (f, text) in [("GRADE", "1\n"), ("PROMPT", PROMPT), (SEALED, TEST)] {
+        fs::write(project.join(f), text).unwrap_or_else(|e| panic!("{e}"));
+    }
+    let kept = s.path().join("runs/01-adder");
+    fs::create_dir_all(&kept).unwrap_or_else(|e| panic!("{e}"));
+    fs::write(kept.join("result.json"), "{\"project\": ").unwrap_or_else(|e| panic!("{e}"));
+    fs::write(s.path().join("models"), "").unwrap_or_else(|e| panic!("{e}"));
+    let at = |f: &str| s.path().join(f).display().to_string();
+    let argv = ["--approver", &"00".repeat(32), "--models", &at("models"), "--resume", "on"];
+    let args = Args::parse(argv.iter().map(|a| a.to_string())).unwrap_or_else(|e| panic!("{e}"));
+    let err = bench(&args, &s.path().join("suite"), &s.path().join("runs")).err();
+    assert!(err.as_deref().is_some_and(|e| e.contains("result.json")), "{err:?}");
 }
