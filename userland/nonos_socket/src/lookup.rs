@@ -15,13 +15,13 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Finding the sockets service.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 /// The port a service listens on, or zero when it is not registered.
 pub fn lookup(name: &[u8]) -> u32 {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return 0;
     }
