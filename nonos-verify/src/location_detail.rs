@@ -17,7 +17,7 @@
 // Every build of a shipped binary drops the source path from its panic
 // locations. Each entry is a file and a line in it that sets the
 // flags for one build path; the line must carry location-detail=none. A new
-// build path that sets RUSTFLAGS replaces the config's target flags, so it has
+// build path that sets RUSTFLAGS replaces the target flags of the config, so it has
 // to say it again, and this is where a missing one shows.
 
 use std::fs;
@@ -37,7 +37,7 @@ const BUILDS: &[(&str, &str, usize)] = &[
     // Capsules and the upstream tools the image embeds.
     ("nonos-mk/capsule.mk", "_RUSTFLAGS        :=", 1),
     ("mk/20-build.mk", "RUSTFLAGS=\"-Zlocation-detail=none -Clink-arg=", 4),
-    ("tools/nix/capsules.nix", "export RUSTFLAGS=", 2),
+    ("tools/nix/capsules.nix", "export RUSTFLAGS=", 3),
 ];
 
 fn lines_with(root: &Path, file: &str, fragment: &str) -> Vec<String> {
@@ -46,6 +46,14 @@ fn lines_with(root: &Path, file: &str, fragment: &str) -> Vec<String> {
         .filter(|l| l.contains(fragment) && !l.trim_start().starts_with('#'))
         .map(str::to_owned)
         .collect()
+}
+
+/// Whether `line` carries the flag: written out, or through the nix helper
+/// `stdFlags`, when the line that defines it in `file` carries it.
+fn carries(root: &Path, file: &str, line: &str) -> bool {
+    line.contains(FLAG)
+        || line.contains("${stdFlags")
+            && lines_with(root, file, "stdFlags = ").iter().any(|d| d.contains(FLAG))
 }
 
 #[test]
@@ -59,7 +67,7 @@ fn every_shipped_build_drops_panic_locations() {
             "{file}: expected {count} build lines naming {fragment:?}, found {found:?}"
         );
         for line in &found {
-            assert!(line.contains(FLAG), "{file}: build line without {FLAG}: {line}");
+            assert!(carries(&root, file, line), "{file}: build line without {FLAG}: {line}");
         }
     }
 }
@@ -74,7 +82,7 @@ fn no_rustflags_line_in_the_build_rules_omits_it() {
             if line.contains("RUSTFLAGS=\"\"") {
                 continue;
             }
-            assert!(line.contains(FLAG), "{file}: {line}");
+            assert!(carries(&root, file, &line), "{file}: {line}");
         }
     }
 }
