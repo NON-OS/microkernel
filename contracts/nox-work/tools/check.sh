@@ -10,6 +10,11 @@ forge fmt --check
 forge build --force --skip test --skip script --deny warnings
 forge build --deny warnings
 forge test --no-match-path 'test/fork/*'
+if command -v halmos >/dev/null; then
+    halmos --match-contract SymbolicTest --loop 24 --solver-timeout-assertion 0
+else
+    echo "symbolic proofs skipped: halmos is not installed"
+fi
 if [ -n "${NOX_FORK_RPC:-}" ]; then
     forge test --match-path 'test/fork/*'
 else

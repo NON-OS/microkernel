@@ -6,9 +6,9 @@ The interface is `abi/NOX_WORK_V1.md`. The design is in `spec/`.
 
 | Contract | State |
 |---|---|
-| NoxMachineBond | EXISTS in this tree, unit-tested; not deployed anywhere |
-| NoxWorkSettlement | TO BUILD |
-| NoxJury | TO BUILD |
+| NoxMachineBond | EXISTS in this tree, tested; not deployed anywhere |
+| NoxWorkSettlement | EXISTS in this tree, tested; not deployed anywhere |
+| NoxJury | EXISTS in this tree, tested; not deployed anywhere |
 
 Nothing here is deployed on any network, and nothing here has been audited.
 
@@ -23,13 +23,21 @@ Nothing here is deployed on any network, and nothing here has been audited.
   - the fee split;
   - NOX transfers under the rules of V3_1.
 - `src/common`: the timelock and guardian roles.
+- `src/settlement`, `src/jury`: NoxWorkSettlement (state, admin,
+  listings, orders, disputes, bounties, channels, pools) and NoxJury
+  (state, draw, votes, resolve), composed in `src/`.
 - `src/bond`: NoxMachineBond by responsibility. `BondState` holds all
   storage. The admin, register, exit, lock and slash modules build on it,
   and `src/NoxMachineBond.sol` composes them.
 - `test/lib`, `test/unit`: unit and fuzz tests on a mock NOX that refuses
   zero transfers, as V3_1 does.
-- `test/helpers`: a TPMS_ATTEST builder, the mock tokens, and the bond
-  fixture with TPM-backed test machines and Statement signing.
+- `test/invariant`: stateful fuzzing of INVARIANTS.md I1, I2, I8, I11 and
+  I13 through a handler that buys, escrows, opens and settles channels,
+  posts and lapses bounties, withdraws and moves time.
+- `test/symbolic`: properties halmos proves for every input.
+- `test/helpers`: a TPMS_ATTEST builder, the mock tokens, the bond and
+  work fixtures with TPM-backed test machines, Statement and Voucher
+  signing, and a jury driver.
 
 ## Dependencies
 
@@ -47,3 +55,6 @@ cd contracts/nox-work
 ./tools/check.sh                              # what CI runs
 NOX_FORK_RPC=<mainnet https url> ./tools/check.sh   # also the fork suite
 ```
+
+`tools/check.sh` also runs the halmos proofs when halmos is installed
+(`pip install halmos`).

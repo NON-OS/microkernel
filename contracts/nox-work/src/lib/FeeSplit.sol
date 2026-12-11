@@ -16,10 +16,14 @@ library FeeSplit {
         uint256 work;
     }
 
-    function split(uint256 amount, uint256 feeBps) internal pure returns (Parts memory p) {
-        p.fee = amount * feeBps / BPS;
-        p.treasury = p.fee / 10;
-        p.creators = p.fee * 2 / 10;
-        p.work = p.fee - p.treasury - p.creators;
+    function split(uint256 amount, uint256 feeBps) internal pure returns (Parts memory) {
+        return parts(amount * feeBps / BPS);
+    }
+
+    function parts(uint256 fee) internal pure returns (Parts memory p) {
+        p.fee = fee;
+        p.treasury = fee / 10;
+        p.creators = fee * 2 / 10;
+        p.work = fee - p.treasury - p.creators;
     }
 }
