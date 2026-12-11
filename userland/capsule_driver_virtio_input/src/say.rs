@@ -17,7 +17,7 @@
 //! The boot line for each device brought up: its name, and whether it
 //! points absolutely.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::init::name;
 use crate::setup::Input;
@@ -40,5 +40,5 @@ pub fn up(input: &Input) {
         push(b" (absolute pointer)");
     }
     line[n] = b'\n';
-    let _ = mk_debug(line.as_ptr(), n + 1);
+    let _ = debug_line(&line[..n + 1]);
 }

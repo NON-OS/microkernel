@@ -18,14 +18,14 @@
 //! the device reads the rings and writes the buffers while it runs. A grant
 //! shorter than asked is given back and refused: the ring would run past it.
 
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT};
 
 use crate::constants::queue::RING_BYTES;
 
 pub fn map(device_id: u64, epoch: u64) -> Result<DmaMapOut, &'static str> {
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
     let length = RING_BYTES as u64;
-    if mk_dma_map(device_id, epoch, length, MK_DMA_MAP_COHERENT, &mut out) < 0 {
+    if dma_map_into(device_id, epoch, length, MK_DMA_MAP_COHERENT, &mut out) < 0 {
         return Err("dma map failed (event queue)");
     }
     if out.length < length {
