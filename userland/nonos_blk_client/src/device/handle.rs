@@ -17,7 +17,7 @@
 //! The handle: which driver, which instance of it, which disk behind that
 //! instance, on which port, how big, and the blocks its disk is addressed in.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::addressed::geometry_of;
 use super::geometry::Geometry;
@@ -45,7 +45,7 @@ impl BlockDevice {
     pub fn lookup(driver: Driver, instance: u8) -> Option<u32> {
         let name = driver.service(instance)?;
         let (mut port, mut pid) = (0u32, 0u32);
-        let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(&name, Some(&mut port), Some(&mut pid));
         (rc >= 0 && port != 0).then_some(port)
     }
 
