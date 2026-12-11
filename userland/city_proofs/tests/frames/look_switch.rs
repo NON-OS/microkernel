@@ -20,10 +20,7 @@
 //! needs one beside those of the grade; a step closer draws too. The model look
 //! draws what `render` draws.
 
-#[path = "../../../capsule_city/src/city/looks.rs"]
-mod looks_rs;
-
-use looks_rs::{Look, Looks};
+use crate::city::looks::{Look, Looks};
 use nonos_city::{render_with, Frame, LAYER_MAX};
 
 use super::neon::neon_city;

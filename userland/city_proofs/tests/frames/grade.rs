@@ -17,10 +17,7 @@
 //! nonos_toolkit design::city_theme): one hue at the brightness of each pixel
 //! with refusals and warnings kept, a phosphor trail that fades, a scanline.
 
-#[path = "../../../capsule_city/src/city/grade.rs"]
-mod grade_rs;
-
-use grade_rs::{persist, scale, tone, Grade};
+use crate::city::grade::{persist, scale, tone, Grade};
 use nonos_toolkit::design::city_theme::{CITY_THEMES, GLACIER, NEON_NOIR, PHOSPHOR};
 
 const RED: u32 = 0x00FF_3048;

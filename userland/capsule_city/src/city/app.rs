@@ -51,10 +51,9 @@ pub struct CityApp {
     pub(super) look: super::looks::Look,
     /// The look last said painted on the serial line (look_lines.rs).
     pub(super) look_said: Option<super::looks::Look>,
-    /// The art direction, an index into CITY_THEMES, its grade, and the one
-    /// last said painted.
+    /// The art direction, an index into CITY_THEMES (`looks` grades in it),
+    /// and the one last said painted.
     pub(super) theme: usize,
-    pub(super) grade: super::grade::Grade,
     pub(super) theme_said: Option<usize>,
     pub(super) looks: super::looks::Looks,
     /// The user on foot in Street, and the street they walk, drawn in the
@@ -92,7 +91,6 @@ impl CityApp {
             look: super::looks::Look::Ascii,
             look_said: None,
             theme: 0,
-            grade: Default::default(),
             theme_said: None,
             looks: super::looks::Looks::default(),
             feet: Feet::new(),

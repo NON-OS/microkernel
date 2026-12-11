@@ -45,6 +45,10 @@ pub fn scale(c: u32, k: u32) -> u32 {
 pub struct Grade {
     last: Vec<u32>,
     size: (usize, usize),
+    /// A picture graded at its own size (`small`), and whether the frame it
+    /// is laid into is graded already, so the next `apply` leaves it.
+    pub(super) copy: Vec<u32>,
+    pub(super) done: bool,
 }
 
 impl Grade {
@@ -60,6 +64,9 @@ impl Grade {
         moving: bool,
     ) {
         let (w, h) = (w as usize, h as usize);
+        if core::mem::take(&mut self.done) {
+            return;
+        }
         if !moving && self.size != (0, 0) {
             (self.last, self.size) = (Vec::new(), (0, 0));
         }

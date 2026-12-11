@@ -63,16 +63,14 @@ pub struct Looks {
     pub model: Renderer,
     pub neon: Neon,
     pub out: u32,
+    /// The art direction grade, and which direction it grades in and
+    /// whether the decoration moves: the Neon look is graded at its own size.
+    pub grade: super::grade::Grade,
+    pub tone: (usize, bool),
 }
 
 /// The neon view first shown: the whole city, filling most of the screen.
 pub const NEON_OUT: u32 = 1;
-
-impl Default for Looks {
-    fn default() -> Looks {
-        Looks { model: Renderer::default(), neon: Neon::default(), out: NEON_OUT }
-    }
-}
 
 /// The scale of the neon picture: whole screen pixels to one of its pixels,
 /// so its picture is at most 540 rows.
@@ -108,7 +106,7 @@ impl Looks {
             if look == Look::Ascii {
                 self.neon.present_ascii(px, stride, (w, h), off, k);
             } else {
-                self.neon.present(px, stride, (w, h), off, k);
+                self.present_neon((px, stride), (w, h), off, k);
             }
             return Ok(());
         }

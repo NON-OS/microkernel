@@ -78,15 +78,15 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         let (scene, owner, size) = (&mut app.scene, &app.feet.owner, (w as usize, h as usize));
         marks = Some(street(scene, owner, city, (at, deco), fb.pixels, stride, size));
     } else {
+        app.looks.tone = (app.theme, super::deco::moving(app.still));
         match app.looks.draw(app.look, city, (at, deco), (fb.pixels, stride), (w, h)) {
             Ok(()) => super::look_lines::painted(&mut app.look_said, app.look, (w, h)),
             Err(why) => app.hud.faults.raise(now, Fault::Paint(why)),
         }
     }
-    // The art direction over the city just drawn, overview or street, before
-    // the HUD, which keeps the roles of the design system.
+    // The art direction over the city just drawn, before the roles of the HUD.
     let theme = &CITY_THEMES[app.theme % CITY_THEMES.len()];
-    app.grade.apply(theme, (fb.pixels, stride), (w, h), super::deco::moving(app.still));
+    app.looks.grade.apply(theme, (fb.pixels, stride), (w, h), super::deco::moving(app.still));
     super::look_lines::theme_painted(&mut app.theme_said, app.theme, theme.key, (w, h));
     let slider = Slider { playhead, bounds, label };
     let view = AgoraView { address, status, open, peers: &lines, picked, draft: draft.as_deref() };

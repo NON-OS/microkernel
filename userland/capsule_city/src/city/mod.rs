@@ -26,15 +26,16 @@ mod clock;
 mod command;
 mod deco;
 mod fault;
-mod grade;
 mod feet;
 #[cfg(feature = "city-frametime")]
 mod frame_spread;
 mod frametime;
+mod grade;
 mod hud;
 mod look;
 mod look_lines;
 mod looks;
+mod looks_neon;
 mod manifest;
 mod mode;
 mod paint;
