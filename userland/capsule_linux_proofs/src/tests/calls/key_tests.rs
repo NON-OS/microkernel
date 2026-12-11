@@ -41,3 +41,16 @@ fn dot_dot_cannot_climb_out_of_the_linux_root() {
     assert_eq!(stored("/a", "../../../.."), "/linux");
     assert!(stored("/", "/../..//../x").starts_with("/linux/"));
 }
+
+#[test]
+fn pkg_is_the_packages_drive_itself_and_never_written() {
+    assert_eq!(stored("/", "/pkg/bin/rustc"), "/pkg/bin/rustc");
+    assert_eq!(stored("/pkg/lib", "../bin"), "/pkg/bin");
+    assert_eq!(stored("/", "/pkg"), "/pkg");
+    assert_eq!(stored("/", "/pkgs/x"), "/linux/pkgs/x", "only /pkg and under it");
+    assert_eq!(stored("/pkg", "../etc"), "/linux/etc");
+    let k = key(b"/pkg/bin/rustc");
+    assert_eq!(k.visible(), b"/pkg/bin/rustc");
+    // The doubles allow shared writes (install mode), and /pkg is still refused.
+    assert_eq!(k.may_write(), Err("read-only file system: the packages drive"));
+}

@@ -43,6 +43,9 @@ impl Key {
     /// The shared tree is written by installs alone, and a boxed run writes
     /// only the folders its box names; asked, as access(W_OK) asks, unrecorded.
     pub fn may_write(&self) -> Result<(), &'static str> {
+        if self.2 == 0 && super::root::is_pkg(&self.0) {
+            return Err("read-only file system: the packages drive");
+        }
         if self.1 && !super::private::shared_writes_allowed() {
             return Err("read-only file system");
         }

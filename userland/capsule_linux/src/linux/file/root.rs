@@ -34,6 +34,11 @@ impl Key {
     /// `visible` must be absolute and free of `.` and `..`, which is what
     /// `resolve::visible` guarantees and the only thing that calls this.
     pub(super) fn under_root(visible: &[u8]) -> Key {
+        // The packages drive, mounted by vfs at /pkg: the same name for a
+        // guest, outside the tree of the family, and never written (may_write).
+        if is_pkg(visible) {
+            return Key(visible.to_vec(), true, 0);
+        }
         // An install has no family, and writes only the shared tree.
         if !super::private::shared_writes_allowed() && super::private::is_private(visible) {
             let home = super::private::in_home(visible).then(super::private::home_root).flatten();
@@ -73,4 +78,9 @@ impl Key {
     pub fn as_bytes(&self) -> &[u8] {
         &self.0
     }
+}
+
+/// `/pkg` or a path under it: the packages drive (docs/userland/package-drive).
+pub fn is_pkg(visible: &[u8]) -> bool {
+    visible == b"/pkg" || visible.starts_with(b"/pkg/")
 }
