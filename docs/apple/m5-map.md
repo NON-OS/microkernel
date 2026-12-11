@@ -181,9 +181,16 @@ nothing. Missing: DCP over RTKit for brightness, modes and external
 screens. The panel works without it through the framebuffer (A-FB).
 
 **A-SME.** The cores report SME2p1 with a 512-bit SVL. Today: the kernel
-feature probe reads SME (`src/arch/aarch64/cpu/features`). Missing: ZA and
-streaming-mode state in the FP/SIMD context switch, and SME2 kernels in
-Tide.
+feature probe reads SME and SME2 (`src/arch/aarch64/cpu/features`). A task
+SME state is saved and restored with it (`fpu/sme*.rs`): its Z, P, ZA and
+ZT0, in a 6,336-byte area taken on its first SME use, saved before the
+FP/SIMD save and restored after it; the `proof-sme` boot cell holds the
+moves and a switch between two tasks under QEMU. A foreign signal is refused
+while streaming mode or ZA is live. AT_HWCAP and AT_HWCAP2 come from the ID
+registers in the layout of Linux (`cpu/hwcap.rs`), and the crt1 of the libc builds its
+auxv from the start header `hwcap=` and `hwcap2=` words. Missing: tasks
+offered SME (`OFFERED_TO_TASKS`), which waits on the kernel writing those
+words at spawn and an EL0 test each way; and SME2 kernels in Tide.
 
 ## Device classes, for production ready
 
