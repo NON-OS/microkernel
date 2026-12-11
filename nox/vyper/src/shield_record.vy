@@ -55,6 +55,17 @@ def value_ok(v: uint256) -> uint256:
 
 @internal
 @pure
+def field_ok(w: bytes32):
+    """A root, nullifier or commitment: four 64-bit limbs, each a canonical
+    Goldilocks element (below 2**64 - 2**32 + 1), so no value has two
+    encodings."""
+    x: uint256 = convert(w, uint256)
+    for i: uint256 in range(4):
+        assert (x >> (64 * i)) & (2**64 - 1) < 18446744069414584321, "field word"
+
+
+@internal
+@pure
 def one_way(amount_in: uint256, amount_out: uint256):
     """A record deposits or pays out, never both."""
     assert amount_in == 0 or amount_out == 0, "both ways"

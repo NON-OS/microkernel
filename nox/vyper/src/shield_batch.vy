@@ -40,6 +40,8 @@ RECORDS_MAX: constant(uint256) = 1762 * 32
 @internal
 def admit(rec: bytes32[12]) -> uint256:
     """Checks the words of one record and claims its nullifiers; returns fee + tip in units."""
+    for k: uint256 in range(1, 6):
+        sr.field_ok(rec[k])
     assert tree.known[rec[0]], "root"
     spend.claim(rec[1])
     spend.claim(rec[2])
@@ -53,28 +55,22 @@ def admit(rec: bytes32[12]) -> uint256:
 
 
 @internal
-@pure
-def words(raw: Bytes[RECORDS_MAX], o: uint256) -> bytes32[12]:
-    w: bytes32[12] = empty(bytes32[12])
-    for k: uint256 in range(12):
-        w[k] = extract32(raw, o + 32 * k)
-    return w
+def apply_one(rec: bytes32[12], record: Bytes[sr.RECORD]):
+    """Spends, inserts, pays and logs one record. The pool reads the words in
+    place: passing the whole batch to an internal function would copy it,
+    and memory costs grow with the square of their size."""
+    spend.mark(rec[1])
+    spend.mark(rec[2])
+    tree.insert(rec[3], rec[4], rec[5])
+    gas.pay(
+        convert(convert(rec[8], uint256), address),
+        convert(convert(rec[11], uint256), address),
+        convert(rec[10], uint256) * sr.UNIT,
+    )
+    log Shielded(index=tree.count - 1, record=record)
 
 
 @internal
-def apply(records: Bytes[RECORDS_MAX], n: uint256):
-    """Spends, inserts, pays and logs each record, then closes the root."""
-    for i: uint256 in range(sr.NMAX):
-        if i == n:
-            break
-        rec: bytes32[12] = self.words(records, i * sr.RECORD)
-        spend.mark(rec[1])
-        spend.mark(rec[2])
-        tree.insert(rec[3], rec[4], rec[5])
-        gas.pay(
-            convert(convert(rec[8], uint256), address),
-            convert(convert(rec[11], uint256), address),
-            convert(rec[10], uint256) * sr.UNIT,
-        )
-        log Shielded(index=tree.count - 1, record=slice(records, i * sr.RECORD, sr.RECORD))
+def close():
+    """Closes the root once for the batch."""
     log Root(root=tree.close())

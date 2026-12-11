@@ -96,6 +96,13 @@ def execute(records: Bytes[batch.RECORDS_MAX], payee: address):
             break
         fees += extract32(records, i * sr.RECORD + sr.FEE, output_type=uint256)
         tips += extract32(records, i * sr.RECORD + sr.TIP, output_type=uint256)
-    batch.apply(records, n)
+    for i: uint256 in range(sr.NMAX):
+        if i == n:
+            break
+        w: bytes32[12] = empty(bytes32[12])
+        for k: uint256 in range(12):
+            w[k] = extract32(records, i * sr.RECORD + 32 * k)
+        batch.apply_one(w, slice(records, i * sr.RECORD, sr.RECORD))
+    batch.close()
     gas.seed(fees * sr.UNIT)
     gas.pay(empty(address), payee, tips * sr.UNIT)

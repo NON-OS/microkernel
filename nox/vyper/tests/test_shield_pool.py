@@ -29,7 +29,10 @@ def env():
 
 def settle(pool, recs, payee, value=0, proof=None, sender=None):
     p = K.proof(pool, recs, payee) if proof is None else proof
-    pool.settle(b"".join(recs), p, payee, value=value, sender=sender or boa.env.eoa)
+    if len(recs) == 1:
+        pool.settle(recs[0], p, payee, value=value, sender=sender or boa.env.eoa)
+    else:
+        pool.settle_batch(b"".join(recs), p, payee, value=value, sender=sender or boa.env.eoa)
 
 
 def test_deployment_stakes_and_seeds(env):
@@ -189,3 +192,25 @@ def test_callData_layout_cannot_hide_unproved_records(env):
         with boa.reverts():
             ep.handleOps([K.user_op(pool, [proved], payee, tamper=tamper)], bundler, sender=bundler)
     assert boa.env.get_balance(thief) == 0 and not pool.spent(unproved[32:64])
+
+
+@pytest.mark.parametrize("word", [1, 2, 3, 4, 5])
+def test_non_canonical_field_words_are_refused(env, word):
+    """A nullifier or commitment limb at or above the Goldilocks modulus has a
+    second encoding of the same value; the pool refuses it."""
+    _, _, pool, _ = env
+    raw = bytearray(K.record())
+    raw[32 * word + 24 : 32 * word + 32] = (2**64 - 2**32 + 1).to_bytes(8, "big")
+    with boa.reverts("field word"):
+        settle(pool, [bytes(raw)], boa.env.eoa)
+
+
+def test_batch_and_single_paths_agree(env):
+    _, _, pool, _ = env
+    recs = [K.record() for _ in range(3)]
+    settle(pool, recs, boa.env.eoa)
+    one = K.record()
+    settle(pool, [one], boa.env.eoa)
+    assert pool.count() == 4 and all(pool.spent(r[32:64]) for r in recs + [one])
+    with boa.reverts("record shape"):
+        pool.settle(one[:-1], K.proof(pool, [one], boa.env.eoa), boa.env.eoa)

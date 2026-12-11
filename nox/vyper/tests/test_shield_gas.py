@@ -43,8 +43,12 @@ def batch_gas(size, burn, n):
     recs = [K.record(fee=1, amount_out=10**6, to=os.urandom(20)) for _ in range(n)]
     payee = boa.env.generate_address("payee")
     proof = K.proof(pool, recs, payee) + os.urandom(size - 32)
-    data = pool.settle.prepare_calldata(b"".join(recs), proof, payee)
-    pool.settle(b"".join(recs), proof, payee)
+    if n == 1 and size <= 16384:
+        data = pool.settle.prepare_calldata(recs[0], proof, payee)
+        pool.settle(recs[0], proof, payee)
+    else:
+        data = pool.settle_batch.prepare_calldata(b"".join(recs), proof, payee)
+        pool.settle_batch(b"".join(recs), proof, payee)
     return tx_gas(data, pool._computation.get_gas_used())
 
 
@@ -79,3 +83,31 @@ def test_validation_against_the_bundler_cap(row):
     print(f"\n{name}: validation N=1 {v1:,} (pool {v1 - burn:,}), N=8 {v8:,} (pool {v8 - burn:,})")
     assert v1 > CAP
     assert CAP - (v1 - burn) >= 300_000, "the pool's share leaves the verifier under 300,000 at N = 1"
+
+
+def test_pool_execution_for_one_transfer():
+    """The execution E of the pool for one transfer by settle, steady state,
+    the the cost of stand-in verifier subtracted. Pinned so a change that
+    raises it fails here (docs/security/private-transfers/proofs.md)."""
+    nox = load("token.vy", 0)
+    ep = K.entrypoint()
+    pool, v = K.deploy(ep, nox)
+    boa.env.set_balance(boa.env.eoa, 10**22)
+    boa.env.set_balance(pool.address, 10**22)
+    boa.env.set_storage(pool.address, 1, 0b101101001110100110101100101011)
+    for i in range(30):
+        slot = int.from_bytes(keccak((0).to_bytes(32, "big") + i.to_bytes(32, "big")), "big")
+        boa.env.set_storage(pool.address, slot, i + 1)
+    d = os.urandom(32)
+    v.verify(d, d)
+    stub = v._computation.get_gas_used()
+    warm = K.record()
+    pool.settle(warm, K.proof(pool, [warm], boa.env.eoa), boa.env.eoa)
+    K.new_tx()
+    for kw, cap in (({}, 120_000), ({"amount_out": 10**6, "to": os.urandom(20)}, 160_000)):
+        rec = K.record(**kw)
+        pool.settle(rec, K.proof(pool, [rec], boa.env.eoa), boa.env.eoa)
+        e = pool._computation.get_gas_used() - stub
+        print(f"\nE {kw and 'withdrawal' or 'transfer'}: {e:,}")
+        assert e <= cap, f"E {e:,} over {cap:,}"
+        K.new_tx()
