@@ -15,26 +15,33 @@ set_option maxRecDepth 2048
 namespace nonos_x_entropy_credit
 
 /-- [nonos_x_entropy_credit::credit::SEED_BYTES]
-    Source: 'src/../../../../../src/crypto/util/rng/entropy/credit.rs', lines 21:0-21:40 -/
+    Source: 'src/../../../../../src/crypto/util/rng/entropy/credit.rs', lines 24:0-24:40 -/
 @[global_simps, irreducible] def credit.SEED_BYTES : Std.Usize := 32#usize
 
 /-- [nonos_x_entropy_credit::credit::MAX_CREDIT]
-    Source: 'src/../../../../../src/crypto/util/rng/entropy/credit.rs', lines 22:0-22:52 -/
+    Source: 'src/../../../../../src/crypto/util/rng/entropy/credit.rs', lines 25:0-25:52 -/
 @[global_simps, irreducible]
 def credit.MAX_CREDIT : Result Std.Usize := credit.SEED_BYTES / 2#usize
 
 /-- [nonos_x_entropy_credit::credit::enough]:
-    Source: 'src/../../../../../src/crypto/util/rng/entropy/credit.rs', lines 26:0-28:1 -/
-def credit.enough (cpu : Std.Usize) (capsule : Std.Usize) : Result Bool := do
-  let i ← credit.MAX_CREDIT
-  let i1 ← lift (core.cmp.impls.OrdUsize.min capsule i)
-  let i2 ← cpu + i1
-  ok (i2 >= credit.SEED_BYTES)
+    Source: 'src/../../../../../src/crypto/util/rng/entropy/credit.rs', lines 30:0-32:1 -/
+def credit.enough
+  (cpu : Std.Usize) (device : Std.Usize) (capsule : Std.Usize) :
+  Result Bool
+  := do
+  let i ← lift (core.num.Usize.saturating_add cpu device)
+  let i1 ← credit.MAX_CREDIT
+  let i2 ← lift (core.cmp.impls.OrdUsize.min capsule i1)
+  let i3 ← lift (core.num.Usize.saturating_add i i2)
+  ok (i3 >= credit.SEED_BYTES)
 
 /-- [nonos_x_entropy_credit::enough]:
     Source: 'src/lib.rs', lines 10:0-12:1
     Visibility: public -/
-def enough (cpu : Std.Usize) (capsule : Std.Usize) : Result Bool := do
-  credit.enough cpu capsule
+def enough
+  (cpu : Std.Usize) (device : Std.Usize) (capsule : Std.Usize) :
+  Result Bool
+  := do
+  credit.enough cpu device capsule
 
 end nonos_x_entropy_credit

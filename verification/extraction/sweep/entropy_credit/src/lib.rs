@@ -7,7 +7,7 @@
 #[path = "../../../../../src/crypto/util/rng/entropy/credit.rs"]
 pub mod credit;
 
-pub fn enough(cpu: usize, capsule: usize) -> bool {
-    credit::enough(cpu, capsule)
+pub fn enough(cpu: usize, device: usize, capsule: usize) -> bool {
+    credit::enough(cpu, device, capsule)
 }
 

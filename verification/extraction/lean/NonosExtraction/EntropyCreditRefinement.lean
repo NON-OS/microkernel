@@ -32,8 +32,8 @@ namespace NonosExtraction.EntropyCredit
 
 /-! ### The forwarding functions add nothing -/
 
-theorem the_enough_wrapper_is_its_method (a : Std.Usize) (b : Std.Usize) :
-    enough a b = credit.enough a b := rfl
+theorem the_enough_wrapper_is_its_method (a : Std.Usize) (b : Std.Usize) (c : Std.Usize) :
+    enough a b c = credit.enough a b c := rfl
 
 /-! ### Axiom profile -/
 
