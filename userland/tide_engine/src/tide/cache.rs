@@ -21,6 +21,9 @@ use crate::model::{ranges, Config, ModelRefs, Store, TensorRef};
 use alloc::vec;
 use alloc::vec::Vec;
 
+/// A kept expert (layer, expert) and the file spans that hold it.
+type ExpertSpans = ((usize, usize), Vec<(u64, u64)>);
+
 pub struct ExpertCache {
     /// (layer, expert), ascending, beside the buffers holding its rows.
     kept: Vec<((usize, usize), Vec<SpanBuf>)>,
@@ -28,11 +31,7 @@ pub struct ExpertCache {
 
 impl ExpertCache {
     /// Each kept expert (layer, expert) and the file spans holding it.
-    fn spans(
-        fitted: &Fitted,
-        cfg: &Config,
-        refs: &ModelRefs,
-    ) -> Vec<((usize, usize), Vec<(u64, u64)>)> {
+    fn spans(fitted: &Fitted, cfg: &Config, refs: &ModelRefs) -> Vec<ExpertSpans> {
         let Some(m) = cfg.experts else { return Vec::new() };
         let mut out = Vec::new();
         for (l, experts) in fitted.keep.iter().enumerate() {
