@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Every kernel entry the IDT installs clears RFLAGS.AC before its handler
-//! runs, with an instruction every x86_64 part takes, and the kernel's own
+//! runs, with an instruction every x86_64 part takes, and the kernel
 //! STAC/CLAC window never executes on a CPU without SMAP. A gate left AC as
 //! ring 3 set it, so a capsule could run every handler with SMAP off; and
 //! STAC on a CPU without SMAP is #UD, which the old helper called a NOP.
@@ -28,11 +28,13 @@ const BODIES: [(&str, &str); 4] = [
     ("common", include_str!("../../../src/arch/x86_64/asm/interrupt_common.S")),
 ];
 const GATES: [(&str, &str); 4] = [
-    ("broker", include_str!("../../../src/arch/x86_64/interrupt/broker/isr.rs")),
+    ("broker", include_str!("../../../src/arch/x86_64/interrupt/broker/isr/gate.rs")),
     ("lvt", include_str!("../../../src/arch/x86_64/interrupt/apic/lvt_gates.rs")),
     ("ipi", include_str!("../../../src/arch/interrupt_controller/ipi_dispatch/x86_64/gates.rs")),
     ("fatal", include_str!("../../../src/interrupts/isr/wrappers_fatal.rs")),
 ];
+// The broker body lives once in a macro; this file only stamps it out.
+const BROKER_VECTORS: &str = include_str!("../../../src/arch/x86_64/interrupt/broker/isr/gates.rs");
 const NMI: &str = include_str!("../../../src/interrupts/isr/wrappers.rs");
 const SMAP: &str = include_str!("../../../src/arch/user_access/smap.rs");
 
@@ -58,6 +60,8 @@ fn every_rust_gate_clears_ac_first() {
         let clears = src.matches("clear_ac();").count();
         assert!(gates > 0 && gates == clears, "{name}: {gates} gates, {clears} clears");
     }
+    assert_eq!(BROKER_VECTORS.matches("broker_irq_entry!(").count(), 64);
+    assert!(!BROKER_VECTORS.contains("extern \"x86-interrupt\" fn "));
     let nmi = &NMI[NMI.find("fn isr_nmi(").unwrap()..];
     let body = &nmi[..nmi.find("handlers::nmi").unwrap()];
     assert!(body.contains("clear_ac();"));
