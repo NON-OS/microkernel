@@ -55,6 +55,30 @@ pub const GLACIER: CityTheme = CityTheme {
     scanline: 0,
 };
 
+impl CityTheme {
+    /// `px` (0xRRGGBB) in this theme: toned to its ink, or kept as drawn
+    /// when the theme keeps the colours of the scene.
+    pub fn ink(&self, px: u32) -> u32 {
+        match self.mono {
+            Some(ink) => tone(px, ink, self.keep_alarm, self.lift),
+            None => px & 0x00FF_FFFF,
+        }
+    }
+}
+
+/// A pixel graded to `ink` at its own brightness raised by `lift` (of 256),
+/// unless it is an alarm hue (red or amber: refusals and warnings) and
+/// `keep_alarm` holds.
+pub fn tone(px: u32, ink: u32, keep_alarm: bool, lift: u32) -> u32 {
+    let (r, g, b) = ((px >> 16) & 0xFF, (px >> 8) & 0xFF, px & 0xFF);
+    if keep_alarm && r > b + 64 && r > g + 40 {
+        return px & 0x00FF_FFFF;
+    }
+    let y = (((r * 54 + g * 183 + b * 19) >> 8) * lift / 256).min(255);
+    let ch = |s: u32| ((((ink >> s) & 0xFF) * y / 255) & 0xFF) << s;
+    ch(16) | ch(8) | ch(0)
+}
+
 /// Neon noir: the neon of the city over a deep night, cyan for health,
 /// magenta for agents at work, a short persistence on what moves.
 pub const NEON_NOIR: CityTheme = CityTheme {
