@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::{
-    mk_input_event_post, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
+    slice::surface::input_event_post, InputEvent, INPUT_KIND_BUTTON_DOWN, INPUT_KIND_BUTTON_UP,
     INPUT_KIND_POINTER_REL, INPUT_KIND_WHEEL,
 };
 
@@ -53,5 +53,5 @@ fn publish_buttons(previous: u8, current: u8) -> bool {
 fn post(kind: u16, flags: u16, code: u32, dx: i32, dy: i32) -> bool {
     let ev =
         InputEvent { kind, flags, code, x: 0, y: 0, delta_x: dx, delta_y: dy, timestamp_ns: 0 };
-    mk_input_event_post(&ev) >= 0
+    input_event_post(&ev) >= 0
 }

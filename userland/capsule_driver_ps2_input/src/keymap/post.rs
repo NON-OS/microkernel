@@ -18,7 +18,7 @@ use super::keypad::character;
 use super::modifiers::{MOD_ALTGR, MOD_CAPS, MOD_SHIFT};
 use super::translate::Translated;
 use nonos_keymap::HeldKeys;
-use nonos_libc::{mk_input_event_post, InputEvent, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP};
+use nonos_libc::{slice::surface::input_event_post, InputEvent, INPUT_KIND_KEY_DOWN, INPUT_KIND_KEY_UP};
 
 /// Post the key event `t` stands for. False when the kernel input ring
 /// refused one of its events; a key that posts nothing refused nothing.
@@ -49,5 +49,5 @@ pub fn publish(t: Translated, mods: u16, caps: bool, held: &mut HeldKeys) -> boo
 
 fn post(kind: u16, flags: u16, code: u32) -> bool {
     let ev = InputEvent { kind, flags, code, x: 0, y: 0, delta_x: 0, delta_y: 0, timestamp_ns: 0 };
-    mk_input_event_post(&ev) >= 0
+    input_event_post(&ev) >= 0
 }
