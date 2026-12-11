@@ -9,6 +9,12 @@ pub mod dart;
 #[cfg(test)]
 mod aic_layout_tests;
 #[cfg(test)]
+mod aic_line_tests;
+#[cfg(test)]
+mod aic_model;
+#[cfg(test)]
+mod aic_model_regs;
+#[cfg(test)]
 mod aic_tests;
 #[cfg(test)]
 mod asc_mailbox_tests;
