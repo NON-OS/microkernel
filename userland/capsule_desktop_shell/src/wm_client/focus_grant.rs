@@ -22,7 +22,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use crate::protocol::read_i32;
 use crate::state::person_input;
@@ -57,7 +57,7 @@ fn send(pid: u32, name: &[u8]) -> bool {
     };
     let mut port = 0u32;
     let wm = b"wm";
-    if mk_service_lookup(wm.as_ptr(), wm.len(), &mut port, ptr::null_mut()) != 0 || port == 0 {
+    if service_lookup_into(wm.as_ref(), Some(&mut port), None) != 0 || port == 0 {
         return false;
     }
     let lead = if requester.is_some() { 4 } else { 0 };

@@ -18,7 +18,7 @@
 
 use core::sync::atomic::{AtomicU32, Ordering};
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const SERVICE: &[u8] = b"audio.server";
 
@@ -32,7 +32,7 @@ pub(super) fn port() -> Option<u32> {
     }
     let mut found = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut found, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut found), Some(&mut pid));
     if rc < 0 || found == 0 {
         return None;
     }

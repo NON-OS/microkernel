@@ -20,11 +20,11 @@ pub fn check(ctx: &mut Context) {
     ctx.pending.live_prompt = ctx.pending.live_prompt.step(persistent);
     if persistent.is_none() && ctx.pending.live_prompt == LivePrompt::Done {
         let line = b"[SHELL] live session: the policy store did not answer; no installer offer\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
     }
     if ctx.pending.live_prompt.showing() {
         let line = b"[SHELL] live session: offering the installer\n";
-        let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+        let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
         repaint(ctx);
     }
 }

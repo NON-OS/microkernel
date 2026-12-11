@@ -13,14 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 /// The pid of the compositor, the one process the overlays of the shell are shared
 /// with.
 pub fn compositor_pid() -> Result<u32, &'static str> {
     let name = super::constants::COMPOSITOR_SERVICE;
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return Err("compositor not announced");
     }

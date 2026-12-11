@@ -66,5 +66,5 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
 fn refused(sender_pid: u32, svc: &[u8]) {
     let svc = core::str::from_utf8(svc).unwrap_or("?");
     let line = alloc::format!("[CAP-DENY] pid={sender_pid} open-with: app={svc} opens no file\n");
-    let _ = nonos_libc::mk_debug(line.as_ptr(), line.len());
+    let _ = nonos_libc::slice::bytes::debug_line(line.as_ref());
 }

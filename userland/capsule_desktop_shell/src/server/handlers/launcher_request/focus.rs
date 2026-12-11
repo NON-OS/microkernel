@@ -17,7 +17,7 @@
 //! The window of a running app raised: its newest window, or any live instance
 //! of a service.
 
-use nonos_libc::{mk_ipc_send_to_pid, mk_pid_alive};
+use nonos_libc::{ipc_send_to_pid, mk_pid_alive};
 
 use super::frame::focus_frame;
 use super::outcome::LaunchOutcome;
@@ -68,5 +68,5 @@ fn send_focus(pid: u32) -> i64 {
     // Just after a person press the woken app may take focus (wm focus/grant.rs).
     let _ = crate::wm_client::grant_running(pid);
     let frame = focus_frame();
-    mk_ipc_send_to_pid(pid, frame.as_ptr(), frame.len())
+    ipc_send_to_pid(pid, frame.as_ref())
 }

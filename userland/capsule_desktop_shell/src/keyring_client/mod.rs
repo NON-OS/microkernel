@@ -21,7 +21,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::{mk_getpid, mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_getpid, mk_ipc_call_timeout, slice::service::service_lookup_into};
 use nonos_lock::blob::BLOB_MAX;
 use nonos_lock::wire::{
     check_request, load_request, reply, set_request, state_request, Secret, COUNT_LEN,
@@ -37,7 +37,7 @@ const REPLY_MAX: usize = REPLY_HDR_LEN + 1 + COUNT_LEN + BLOB_MAX;
 
 fn port() -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && port != 0).then_some(port)
 }
 

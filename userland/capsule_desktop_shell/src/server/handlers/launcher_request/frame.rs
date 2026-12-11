@@ -16,7 +16,7 @@
 
 //! The focus frame the process of a window is sent, and the pid of a service.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const CONTROL_LEN: usize = 8;
 const CONTROL_MAGIC: u32 = u32::from_le_bytes(*b"NCTL");
@@ -26,7 +26,7 @@ const OP_FOCUS_SELF: u16 = 1;
 pub(crate) fn lookup_pid(service: &[u8]) -> Option<u32> {
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(service.as_ptr(), service.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return None;
     }

@@ -19,14 +19,14 @@
 
 use core::ptr;
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::constants::SERVICE;
 
 pub(super) fn port() -> Option<u32> {
     let mut port = 0u32;
     let rc =
-        mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port as *mut u32, ptr::null_mut());
+        service_lookup_into(SERVICE.as_ref(), Some(&mut port), None);
     if rc < 0 || port == 0 {
         return None;
     }

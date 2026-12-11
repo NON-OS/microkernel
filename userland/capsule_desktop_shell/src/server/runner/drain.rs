@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_ipc_recv_from, mk_uptime_ms};
+use nonos_libc::{ipc_recv_from, mk_uptime_ms};
 
 use super::constants::{INPUT_MAGIC, RECV_BLOCK, RECV_RETRY_MS, SERVICE_INBOX};
 use super::tick::{wait_ms, wake_due};
@@ -37,7 +37,7 @@ pub(super) fn drain(ctx: &mut Context, rx: &mut [u8], tx: &mut [u8], wake_ms: i6
         };
         let timeout = wait_ms(mk_uptime_ms(), wake_ms, most);
         let n =
-            mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), timeout, &mut sender_pid);
+            ipc_recv_from(SERVICE_INBOX, &mut rx[..], timeout, &mut sender_pid, None);
         crate::server::retry_input_subscription::retry_input_subscription(ctx);
         crate::server::retry_wm_subscription::retry_wm_subscription(ctx);
         crate::server::reap_tray::reap_if_due(ctx);

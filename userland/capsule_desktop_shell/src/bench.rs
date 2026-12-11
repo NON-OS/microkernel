@@ -21,7 +21,7 @@
 
 use core::sync::atomic::{AtomicI64, AtomicU32, Ordering::Relaxed};
 
-use nonos_libc::{mk_debug, mk_uptime_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_uptime_ms};
 
 use crate::bench_line::{answered_line, mark_line};
 
@@ -38,7 +38,7 @@ pub fn began() {
 pub fn mark(step: &[u8]) {
     let mut line = [0u8; 96];
     let n = mark_line(mk_uptime_ms(), step, &mut line);
-    let _ = mk_debug(line.as_ptr(), n);
+    let _ = debug_line(&line[..n]);
 }
 
 pub fn answered(op: u16) {
@@ -48,5 +48,5 @@ pub fn answered(op: u16) {
     let now = mk_uptime_ms();
     let mut line = [0u8; 96];
     let n = answered_line(op, now, now - BEGAN_MS.load(Relaxed), &mut line);
-    let _ = mk_debug(line.as_ptr(), n);
+    let _ = debug_line(&line[..n]);
 }

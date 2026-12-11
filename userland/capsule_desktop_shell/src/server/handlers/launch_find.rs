@@ -23,7 +23,7 @@ use super::launch_wake::focus;
 use crate::state::launch::Launch;
 use crate::state::{Context, Uptime};
 use alloc::vec::Vec;
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 /// A collision names an instance the top-of-launch registry probe missed --
 /// another client loaded it in the interim. Re-probe and focus it; if the
@@ -49,7 +49,7 @@ pub(super) fn already_running(name: &[u8]) -> Option<u32> {
     service.extend_from_slice(name);
     let mut port = 0u32;
     let mut pid = 0u32;
-    let rc = mk_service_lookup(service.as_ptr(), service.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(service.as_ref(), Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 {
         return None;
     }

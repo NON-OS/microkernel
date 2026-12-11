@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_debug, mk_idle_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_idle_ms};
 
 /// Sleep between attempts instead of spinning through them.
 const RETRY_MS: u64 = 250;
@@ -35,7 +35,7 @@ pub fn wait_for_setup() -> crate::state::Context {
                     line[..n].copy_from_slice(&tag[..n]);
                     let m = step.len().min(line.len() - n);
                     line[n..n + m].copy_from_slice(&step.as_bytes()[..m]);
-                    let _ = mk_debug(line.as_ptr(), n + m);
+                    let _ = debug_line(&line[..n + m]);
                     last = step;
                 }
                 rounds = rounds.wrapping_add(1);

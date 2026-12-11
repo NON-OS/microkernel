@@ -20,7 +20,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, mk_service_lookup};
+use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
 
 use super::frame::{heard, request, Heard, HDR_LEN, SERVICE};
 use crate::state::power_off::Confirmed;
@@ -39,7 +39,7 @@ pub enum Sent {
 
 pub fn send(_go: Confirmed, request_id: u32) -> Sent {
     let mut port = 0u32;
-    let rc = mk_service_lookup(SERVICE.as_ptr(), SERVICE.len(), &mut port, ptr::null_mut());
+    let rc = service_lookup_into(SERVICE.as_ref(), Some(&mut port), None);
     if rc < 0 || port == 0 {
         return Sent::Missing;
     }

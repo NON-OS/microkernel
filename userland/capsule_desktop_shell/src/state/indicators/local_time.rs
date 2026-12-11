@@ -14,13 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_time_rtc, RtcTime};
+use nonos_libc::{time_rtc_into, RtcTime};
 
 // The wall clock shifted by the user whole-hour offset, with the date
 // carried across midnight and month ends. None when the RTC does not answer.
 pub fn now(offset_hours: i8) -> Option<RtcTime> {
     let mut t = RtcTime::default();
-    if mk_time_rtc(&mut t as *mut RtcTime) != 0 {
+    if time_rtc_into(&mut t) != 0 {
         return None;
     }
     let mut hour = t.hour as i32 + offset_hours as i32;

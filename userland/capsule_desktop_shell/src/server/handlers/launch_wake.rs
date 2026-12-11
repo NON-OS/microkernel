@@ -19,7 +19,7 @@
 //! frame it waits on before it builds its window.
 
 use super::launcher_request::focus_frame;
-use nonos_libc::{mk_ipc_send_to_pid, mk_yield};
+use nonos_libc::{ipc_send_to_pid, mk_yield};
 
 // The kernel registers the app `proc.<pid>` inbox inside the load syscall
 // itself, before the pid travels back here, so the first send normally lands.
@@ -49,5 +49,5 @@ pub(super) fn focus(pid: u32) -> bool {
     // grant, spent here, and none outside a press (state/person_input.rs).
     let _ = crate::wm_client::grant_running(pid);
     let frame = focus_frame();
-    mk_ipc_send_to_pid(pid, frame.as_ptr(), frame.len()) >= 0
+    ipc_send_to_pid(pid, frame.as_ref()) >= 0
 }
