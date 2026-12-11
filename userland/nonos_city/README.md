@@ -64,10 +64,28 @@ sparks and sailing are functions of `now` and the records' times. An empty
 city looks the same at every moment. The renderer uses integers only,
 including square roots and the circle table.
 
+## The flight recorder (`src/recorder`)
+
+- `Tape`: a log folded as it grows, with the city kept every so many
+  records.
+  - `at(log, t)` and `at_record(log, seq)` stand in any moment exactly.
+  - `scrub` and `forward` give a cursor that a replay moves on a frame at
+    a time.
+  - Keyframes are thinned to at most `MAX_KEYS`, so a long run costs a
+    bounded number of copies.
+- `Playhead`: the state of the time slider.
+  - Live, held at a moment, or playing back at 1, 4, 16 or 64 times.
+  - It settles to live when it catches up.
+- `fork(parent, seq, id)`: a new log whose first record names the parent
+  chain after `seq`. Its clock starts at the cut.
+- `fork_tape(parent_tape, parent, fork)`: checks the parent prefix
+  against that chain, then lays the fork on the city of the parent at the cut.
+  A fork on any other past is refused.
+
 ## Following and counting
 
-- `Follow::catch_up(log)`: folds only the records a growing log gained since
-  the last call. The capsule calls it after each look.
+- `Tape::catch_up(log)` (`recorder`): folds only the records a growing log
+  gained since the last call. The capsule calls it after each look.
 - `Stats::of(&city)`: the figures the display shows, each counted from the
   the state of the city.
 
@@ -77,7 +95,10 @@ including square roots and the circle table.
 - `tests/fold.rs` and `tests/fold_hall.rs`: what each kind does to the
   state.
 - `tests/render.rs`: mixing, camera fit, diamond symmetry, prism faces.
-- `tests/follow.rs`: following a growing log equals replaying it; the
+- `tests/tape_follow.rs`: following a growing log equals replaying it; the
   the numbers of the display.
+- `tests/tape.rs`, `tests/fork.rs`, `tests/playhead.rs`: every moment and
+  record is the replay to it; scrubbing; bounded keyframes; forks laid on
+  their parent and refused on another past; the playhead.
 
 Whole-frame proofs and the benchmark are in `userland/city_proofs`.

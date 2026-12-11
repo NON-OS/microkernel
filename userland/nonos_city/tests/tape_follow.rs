@@ -13,10 +13,10 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A city following a log as it is written is the city replayed from the
+//! A tape following a log as it is written holds the city replayed from the
 //! whole log; the numbers on the display count what the city holds.
 
-use nonos_city::{City, Follow, Stats};
+use nonos_city::{City, Stats, Tape};
 use nonos_eventlog::*;
 
 fn edit(path: &str, agent: u16) -> Event<'_> {
@@ -26,7 +26,7 @@ fn edit(path: &str, agent: u16) -> Event<'_> {
 #[test]
 fn following_a_growing_log_is_replaying_it() {
     let mut w = LogWriter::new(LogHeader { log_id: [2; 16], start_ms: 0 });
-    let mut follow = Follow::new();
+    let mut follow = Tape::new(City::new(), 0);
     for i in 0..300u16 {
         let path = format!("src/m{}/f{i}.rs", i % 7);
         w.append(i as u64 * 10, &edit(&path, i % 5)).unwrap();
@@ -38,7 +38,7 @@ fn following_a_growing_log_is_replaying_it() {
     assert_eq!(follow.catch_up(w.bytes()).unwrap(), 0, "nothing new, nothing folded");
     let mut whole = City::new();
     LogReader::new(w.bytes()).unwrap().for_each(|r| whole.apply(&r.unwrap()));
-    assert_eq!(follow.city, whole);
+    assert_eq!(*follow.head(), whole);
 }
 
 #[test]

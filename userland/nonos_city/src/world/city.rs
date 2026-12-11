@@ -64,11 +64,18 @@ impl City {
     /// Folds one record in. The city after the records of a log is a function
     /// of those records alone: replaying them draws the same city.
     pub fn apply(&mut self, record: &Record<'_>) {
+        self.apply_shifted(record, 0);
+    }
+
+    /// Folds a record whose log began `shift` ms after the log the city
+    /// times count from: the records of a fork, laid on the clock of its parent.
+    pub fn apply_shifted(&mut self, record: &Record<'_>, shift: u64) {
+        let t = record.head.t_ms + shift;
         if let Ok(event) = record.event() {
-            self.apply_event(record.head.t_ms, &event);
+            self.apply_event(t, &event);
         }
         self.records += 1;
-        self.t_ms = record.head.t_ms;
+        self.t_ms = t;
     }
 
     pub fn apply_event(&mut self, t: u64, event: &Event<'_>) {
