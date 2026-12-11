@@ -25,10 +25,9 @@ use crate::atlas::Atlas;
 use crate::beat::{stage, Moment};
 use crate::cipher::Field;
 use crate::composite::{composite, Place};
-use crate::pack_span::SPAN;
 use crate::relight::{relight, Lit, Studio, ONE};
 use crate::scene::{tone, EYE, FOCAL};
-use crate::tile::Tile;
+use crate::tile::{Tile, COVER};
 
 pub struct Runtime {
     tile: Tile,
@@ -96,20 +95,27 @@ impl Runtime {
             px_angle: 8.0 / h as f32 / FOCAL,
             atlas: &self.atlas,
         };
+        let place = Place::for_frame(w, h, self.tile.size, st.pose.assembled);
         let mut lin = Vec::new();
         crate::fastfield::background(&f, &self.sdf, &mut lin, qw, qh, w, h);
+        /* The rays stream from the light behind the mark, which the mark
+        hides where it covers. */
+        let (ts, cover) = (self.tile.size as usize, self.tile.plane(COVER));
+        let dark = |qx: usize, qy: usize| {
+            let tx = ((qx as f32 * 4.0 + 2.0 - place.x0) * place.scale) as isize;
+            let ty = ((qy as f32 * 4.0 + 2.0 - place.y0) * place.scale) as isize;
+            tx >= 0
+                && ty >= 0
+                && (tx as usize) < ts
+                && (ty as usize) < ts
+                && cover[ty as usize * ts + tx as usize] > 127
+        };
+        let gain = ((1.6 + 1.6 * st.look.energy) * ONE as f32) as u32;
+        crate::qrays::add(&mut lin, qw, qh, w as f32 / 8.0, h as f32 * 0.47 / 4.0, gain, dark);
         let lit_k = (st.lit * ONE as f32) as u32;
         let back: Vec<u64> =
             lin.iter().map(|c| self.packed(c.map(|v| (v * lit_k) >> 12))).collect();
         self.back = back;
-        /* Where the tile lands: SPAN of the height, centred, risen. */
-        let side = SPAN * h as f32;
-        let rise = (1.0 - st.pose.assembled) * 0.35 * FOCAL / 3.9 * h as f32 * 0.5;
-        let place = Place {
-            x0: w as f32 * 0.5 - side * 0.5,
-            y0: h as f32 * 0.5 - side * 0.5 + rise,
-            scale: self.tile.size as f32 / side,
-        };
         composite(px, stride, w, h, (&self.back, qw, qh), (&self.mark, &self.tile), place);
     }
 }
