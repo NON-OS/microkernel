@@ -96,8 +96,8 @@ def iso(step, out, esp_root):
     shutil.rmtree(os.path.join(work, "EFI"))
     step.run("touch", "-t", IMAGE_TOUCH, boot, work, env=IMAGE_ENV)
     target = os.path.join(out, "nonos.iso")
-    # xorriso dates what it makes (the boot catalog) by SOURCE_DATE_EPOCH, else the clock.
-    step.run("xorriso", "-as", "mkisofs", "-R", "-J", "-V", "NONOS", "-e", "efiboot.img", "-no-emul-boot",
+    # Normalize Rock Ridge ownership and modes as well as the volume clock.
+    step.run("xorriso", "-as", "mkisofs", "-r", "-J", "-V", "NONOS", "-e", "efiboot.img", "-no-emul-boot",
              f"--modification-date={IMAGE_DATE}", "-o", target, work, env=IMAGE_ENV)
     shutil.rmtree(work)
     return target
