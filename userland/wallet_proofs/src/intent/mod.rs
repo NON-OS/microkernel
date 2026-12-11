@@ -10,14 +10,14 @@ mod call;
 mod decode;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/decode_words.rs"]
 mod decode_words;
-#[path = "../../../capsule_wallet_nonos/src/wallet/intent/encode.rs"]
-mod encode;
-#[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry.rs"]
-mod entry;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/decode_work.rs"]
 mod decode_work;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/decode_work_fields.rs"]
 mod decode_work_fields;
+#[path = "../../../capsule_wallet_nonos/src/wallet/intent/encode.rs"]
+mod encode;
+#[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry.rs"]
+mod entry;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_bond.rs"]
 mod entry_bond;
 #[path = "../../../capsule_wallet_nonos/src/wallet/intent/entry_publish.rs"]
@@ -69,6 +69,7 @@ pub use decode_work::{MAX_PROOF, MAX_QUOTE};
 pub use encode::{calldata, encode, to};
 pub use entry::{agent_of, bond_of};
 pub use entry_bond::{credit_of, may_withdraw, unbond_of, withdraw_bond_of};
+pub use entry_bond::{escrow_credit_of, sale_credit_of};
 pub use entry_publish::publish_of;
 pub use entry_release::{anchors_of, withdraw_of};
 pub use entry_work::{list_of, Behind};

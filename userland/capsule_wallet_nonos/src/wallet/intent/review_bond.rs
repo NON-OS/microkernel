@@ -64,6 +64,14 @@ pub fn bond_rows(p: &Publisher, k: &impl Keccak, at: At, nox: fn(u128) -> String
         WithdrawBond { bond_id } => {
             Vec::from([("action", s("withdraw the bond")), ("bond", hex(bond_id))])
         }
+        WithdrawSaleCredit { to } => Vec::from([
+            ("action", s("withdraw the sale proceeds credited by the work settlement")),
+            ("to", addr_text(k, to)),
+        ]),
+        WithdrawEscrowCredit { to } => Vec::from([
+            ("action", s("withdraw the proceeds credited by the escrow")),
+            ("to", addr_text(k, to)),
+        ]),
         WithdrawBondCredit { to } => {
             Vec::from([("action", s("withdraw the Bond's credit")), ("to", addr_text(k, to))])
         }

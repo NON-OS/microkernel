@@ -38,9 +38,10 @@ pub enum Market {
 }
 
 /// The act rows after ROW_INTENT, in order: the bond, the agent, unbonding,
-/// the withdrawal of the bond, the withdrawal of the credit, then the work listing.
+/// the withdrawal of the bond, the withdrawal of its credit, the work
+/// listing, then the withdrawals of the sale and the escrow proceeds.
 const LISTING_ACTS: [u8; 5] = [0, 1, 2, 3, 4];
-const WORK_ACTS: [u8; 1] = [5];
+const WORK_ACTS: [u8; 3] = [5, 6, 7];
 
 pub fn market_of(chain_id: u64) -> Market {
     Market::serving(|c| address(chain_id, c).is_ok())

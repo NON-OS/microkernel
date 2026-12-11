@@ -52,6 +52,12 @@ pub enum Publisher {
     WithdrawRelease { listing_id: [u8; 32], release_id: [u8; 32] },
     /// Kind 8: anchor the root of a proof container for one listing.
     Anchor { anchor: [u8; 32], kind: u8, listing_id: [u8; 32] },
+    /// Kind 17: NoxWorkSettlement withdraw_credit, the sale proceeds
+    /// credited to this account, to it.
+    WithdrawSaleCredit { to: [u8; 20] },
+    /// Kind 18: NoxChunkEscrow withdrawCredit, the escrow proceeds
+    /// credited to this account, to it.
+    WithdrawEscrowCredit { to: [u8; 20] },
     /// Kind 19: the withdrawCredit of the Bond, to this account.
     WithdrawBondCredit { to: [u8; 20] },
     /// Kind 21: list on NoxWorkSettlement, behind the machine LISTING
@@ -81,6 +87,8 @@ impl Publisher {
             Publisher::Publish { .. } => 6,
             Publisher::WithdrawRelease { .. } => 7,
             Publisher::Anchor { .. } => 8,
+            Publisher::WithdrawSaleCredit { .. } => 17,
+            Publisher::WithdrawEscrowCredit { .. } => 18,
             Publisher::WithdrawBondCredit { .. } => 19,
             Publisher::List { .. } => 21,
             Publisher::Register { .. } => 27,

@@ -63,7 +63,9 @@ pub fn decode(
             let [anchor, k, listing_id] = exact(data, sel)?;
             Anchor { anchor, kind: uint8(&k)?, listing_id }
         }
-        19 => WithdrawBondCredit { to: address(&exact::<1>(data, sel)?[0])? },
+        17 => WithdrawSaleCredit { to: recipient(data, sel)? },
+        18 => WithdrawEscrowCredit { to: recipient(data, sel)? },
+        19 => WithdrawBondCredit { to: recipient(data, sel)? },
         21 => decode_work::list(data)?,
         27 => decode_work::register(data)?,
         _ => return None,
@@ -75,4 +77,8 @@ fn spender(a: [u8; 20], at: impl Fn(Contract) -> Option<[u8; 20]>) -> Option<Con
     let mut named = SPENDERS.into_iter().filter(|c| at(*c) == Some(a));
     let one = named.next()?;
     named.next().is_none().then_some(one)
+}
+
+fn recipient(data: &[u8], sel: u32) -> Option<[u8; 20]> {
+    address(&exact::<1>(data, sel)?[0]).filter(|to| *to != [0; 20])
 }

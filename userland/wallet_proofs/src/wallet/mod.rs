@@ -30,6 +30,8 @@ pub mod nox {
 #[path = "../../../capsule_wallet_nonos/src/wallet/copy/rule.rs"]
 pub mod copy_rule;
 pub mod num;
+#[cfg(test)]
+pub use crate::intent;
 /* The order module of the capsule, which the terms of the consent name absolutely. */
 pub use crate::order;
 #[path = "../../../capsule_wallet_nonos/src/wallet/rpc/mod.rs"]

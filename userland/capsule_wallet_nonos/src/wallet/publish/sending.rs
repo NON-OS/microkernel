@@ -58,7 +58,11 @@ pub enum Asked {
     /// The view of the sent call, read until it lands.
     Landed,
     /// One of the views that grey the rows of the Bond.
-    View(u16),
+    View {
+        view: u16,
+        chain_id: u64,
+        account: [u8; 20],
+    },
 }
 
 impl Asked {
@@ -67,7 +71,7 @@ impl Asked {
             Asked::Intent => OP_INTENT,
             Asked::Gas => OP_GAS,
             Asked::Broadcast => OP_BROADCAST,
-            Asked::Landed | Asked::View(_) => OP_READ,
+            Asked::Landed | Asked::View { .. } => OP_READ,
         }
     }
 }

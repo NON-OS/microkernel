@@ -48,6 +48,7 @@ mod why;
 pub use call::Publisher;
 pub use entry::{agent_of, bond_of};
 pub use entry_bond::{credit_of, may_withdraw, unbond_of, withdraw_bond_of};
+pub use entry_bond::{escrow_credit_of, sale_credit_of};
 pub use entry_publish::publish_of;
 pub use entry_release::{anchors_of, withdraw_of};
 pub use entry_work::{list_of, Behind};

@@ -51,9 +51,15 @@ fn a_wrong_selector_or_length_is_refused() {
         assert!(no(&[&cd[..], &[0; 32]].concat()) && no(&[&cd[..], &[0]].concat()), "{p:?}");
     }
     let credit = built(&every()[8]);
-    for kind in [17, 18, 9, 20, 0] {
+    for kind in [17, 9, 20, 0] {
         assert_eq!(decode(kind, &credit, at), None, "kind {kind}");
     }
+    // The escrow and the Bond share withdrawCredit(address): the kind, not
+    // the calldata, names the contract it goes to.
+    let escrow = Some(Publisher::WithdrawEscrowCredit { to: [3; 20] });
+    assert_eq!(decode(18, &credit, at), escrow);
+    let sale = built(&Publisher::WithdrawSaleCredit { to: [3; 20] });
+    assert_eq!(decode(19, &sale, at), None, "withdraw_credit is not withdrawCredit");
     assert_eq!(decode(5, &built(&every()[3]), at), None, "requestUnbond is not withdraw");
 }
 
@@ -69,5 +75,20 @@ fn a_word_out_of_its_type_is_refused() {
         let mut zero = built(p);
         zero[4 + 32..].fill(0);
         assert_eq!(decode(p.kind(), &zero, at), None, "an amount of 0 {p:?}");
+    }
+}
+
+#[test]
+fn withdrawal_refuses_a_zero_destination_in_either_direction() {
+    for p in [
+        Publisher::WithdrawSaleCredit { to: [0; 20] },
+        Publisher::WithdrawEscrowCredit { to: [0; 20] },
+        Publisher::WithdrawBondCredit { to: [0; 20] },
+    ] {
+        assert_eq!(encode(&p, at), None);
+        let sample = every().into_iter().find(|valid| valid.kind() == p.kind()).unwrap();
+        let mut bytes = built(&sample);
+        bytes[4..].fill(0);
+        assert_eq!(decode(p.kind(), &bytes, at), None);
     }
 }

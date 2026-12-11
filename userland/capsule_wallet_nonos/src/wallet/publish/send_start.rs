@@ -49,7 +49,7 @@ fn sending(
 /// The request of a step still out would be taken as the answer of the new send.
 pub fn start(state: &mut State, calls: Vec<Publisher>) {
     let mut calls = calls.into_iter();
-    let stale = state.publisher.asked.is_some_and(|a| !matches!(a, Asked::View(_)));
+    let stale = state.publisher.asked.is_some_and(|a| !matches!(a, Asked::View { .. }));
     let made = if stale { Err(ANSWERING) } else { calls.next().ok_or(NOTHING) };
     let made = made.and_then(|c| sending(state, chain::current().id, c, calls.collect()));
     match made {

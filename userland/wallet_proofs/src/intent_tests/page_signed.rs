@@ -60,3 +60,22 @@ fn only_the_registration_operator_can_start_the_publisher_send() {
         Err("Only the operator of this machine can register it.")
     );
 }
+
+#[cfg(feature = "dev-chain")]
+#[test]
+fn proceeds_require_the_same_account_to_receive_and_sign() {
+    use crate::intent::{Publisher, PublisherSend};
+    use nonos_nox_config::DEVNET;
+    let account = [3; 20];
+    for p in [
+        Publisher::WithdrawSaleCredit { to: account },
+        Publisher::WithdrawEscrowCredit { to: account },
+        Publisher::WithdrawBondCredit { to: account },
+    ] {
+        assert!(PublisherSend::new(&p, DEVNET, account).is_ok());
+        assert_eq!(
+            PublisherSend::new(&p, DEVNET, [4; 20]),
+            Err("Withdrawals go to the current account.")
+        );
+    }
+}

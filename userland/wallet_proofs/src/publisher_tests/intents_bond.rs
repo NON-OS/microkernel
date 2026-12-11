@@ -16,13 +16,14 @@
 
 //! Unbonding and the withdrawals of the Bond: the bond only once bondOf
 //! unlockAt is set and reached (Q6), the credit to this account and only
-//! when there is some (Q7).
+//! when there is some (Q7); the sale and escrow proceeds the same way.
 
 use nonos_marketplace_abi::SettleMode;
 
 use super::fixture::{entry, K, ME};
 use super::intents::word;
 use crate::intent::{credit_of, may_withdraw, unbond_of, withdraw_bond_of, Publisher, Why};
+use crate::intent::{escrow_credit_of, sale_credit_of};
 
 fn bond_of(unlock: [u8; 32]) -> [[u8; 32]; 5] {
     [word(0x11), word(0x22), word(1_000), unlock, word(0)]
@@ -56,4 +57,16 @@ fn the_credit_goes_to_this_account_and_none_is_greyed() {
     let mut high = [0u8; 32];
     high[0] = 1;
     assert_eq!(credit_of(&ME, &high), to_me, "a credit above u128 is still some");
+}
+
+#[test]
+fn sale_and_escrow_proceeds_go_to_this_account_and_none_is_greyed() {
+    let sale = Ok(vec![Publisher::WithdrawSaleCredit { to: ME }]);
+    let escrow = Ok(vec![Publisher::WithdrawEscrowCredit { to: ME }]);
+    assert_eq!(sale_credit_of(&[0; 20], &word(5)), Err(Why::ZeroRecipient));
+    assert_eq!(escrow_credit_of(&[0; 20], &word(5)), Err(Why::ZeroRecipient));
+    assert_eq!(sale_credit_of(&ME, &word(5)), sale);
+    assert_eq!(escrow_credit_of(&ME, &word(5)), escrow);
+    assert_eq!(sale_credit_of(&ME, &word(0)), Err(Why::NoCredit));
+    assert_eq!(escrow_credit_of(&ME, &word(0)), Err(Why::NoCredit));
 }

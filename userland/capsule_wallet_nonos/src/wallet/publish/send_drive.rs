@@ -40,8 +40,14 @@ pub fn poll(state: &mut State) -> bool {
     if let Some(a) = state.publisher.asked {
         let Some(r) = state.meter.settle.take(a.op(), PUBLISHER) else { return false };
         state.publisher.asked = None;
-        if let Asked::View(v) = a {
-            return took(state, v, r, now_ms);
+        if let Asked::View { view, chain_id, account } = a {
+            if state.acct.address != account
+                || crate::wallet::chain::current().id != chain_id
+                || state.publisher.views.for_account(chain_id, &account).is_none()
+            {
+                return false;
+            }
+            return took(state, view, r, now_ms);
         }
         return answered(state, a, r, now_ms);
     }

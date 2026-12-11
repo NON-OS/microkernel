@@ -46,7 +46,10 @@ pub fn landed(p: &Publisher, words: &[[u8; 32]]) -> bool {
         }
         (WithdrawRelease { .. }, [_, _, _, gone]) => *gone == uint(1),
         (Anchor { .. }, [at]) => set(at),
-        (WithdrawBondCredit { .. }, [credit]) => *credit == [0; 32],
+        (
+            WithdrawSaleCredit { .. } | WithdrawEscrowCredit { .. } | WithdrawBondCredit { .. },
+            [credit],
+        ) => *credit == [0; 32],
         (List { listing, statement, .. }, [machine, rest @ ..]) if rest.len() == 12 => {
             *machine == statement.machine_id && rest[..9] == listing.words() && rest[9] == uint(1)
         }

@@ -33,16 +33,17 @@ pub(super) fn ask(state: &mut State, now_ms: u64) -> Option<(Asked, Vec<u8>)> {
     let p = &mut state.publisher;
     let e = p.entry.as_ref()?;
     let chain_id = chain::current().id;
-    if p.views.chain_id != chain_id {
-        p.views = Views { chain_id, ..Views::default() };
+    let account = state.acct.address;
+    if p.views.for_account(chain_id, &account).is_none() {
+        p.views = Views { chain_id, account, ..Views::default() };
     }
     let typed = super::work_flow::machine_id(&p.machine);
     if p.views.machine_id != typed {
         p.views.machine_id = typed;
         p.views.machine = None;
     }
-    let r = (now_ms >= p.views.next_ms).then(|| p.views.next(&Kec, e, &state.acct.address))??;
-    Some((Asked::View(r.view), r.encode()?))
+    let r = p.views.next(&Kec, e, &account, now_ms)?;
+    Some((Asked::View { view: r.view, chain_id, account }, r.encode()?))
 }
 
 /// Whether the screen changed.
@@ -50,7 +51,7 @@ pub(super) fn took(state: &mut State, view: u16, r: Result<Vec<u8>, i32>, now_ms
     let views = &mut state.publisher.views;
     let words = r.ok().and_then(|b| parse_read_reply(&b));
     if !words.is_some_and(|w| views.took(view, w)) {
-        views.next_ms = now_ms + EVERY_MS;
+        views.next_ms = now_ms.saturating_add(EVERY_MS);
     }
     true
 }
