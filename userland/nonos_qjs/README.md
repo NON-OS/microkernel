@@ -5,15 +5,15 @@ for the browser capsule, its only user (`userland/capsule_browser/Cargo.toml`).
 It is a library, not a capsule: it has no `Capsule.mk`, no service and no
 capability word of its own, and it runs with the authority of the browser. How the
 browser uses it is in
-[docs/handbook/apps/browser.md](../../docs/handbook/apps/browser.md);
+[docs/using/browser.md](../../docs/using/browser.md);
 [DESIGN.md](DESIGN.md) sets out the layers and the freestanding fixes in more
 detail.
 
 ## What is in it
 
 - `vendor/`: the QuickJS-ng C core (`quickjs.c`, `libregexp.c`,
-  `libunicode.c`, `dtoa.c`) at release `v0.18.0`, its tag, commit, archive
-  sha256, licence and local patches in [vendor/UPSTREAM.md](vendor/UPSTREAM.md);
+  `libunicode.c`, `dtoa.c`). The pin, archive SHA-256, licence and local
+  patches are in [vendor/UPSTREAM.md](vendor/UPSTREAM.md). The directory also holds
   the eval shim and `dom_bindings.c`, which binds
   `document`, elements, events, timers, `location`, `history` and storage to
   `njs_dom_*` callbacks the browser implements over its own node tree.
