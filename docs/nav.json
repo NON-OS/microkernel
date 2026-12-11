@@ -1,0 +1,120 @@
+{
+  "tasks": [
+    {
+      "id": "install",
+      "title": "Install",
+      "ship": true,
+      "pages": [
+        "README-where-to-start.md",
+        "install/"
+      ]
+    },
+    {
+      "id": "use",
+      "title": "Use NONOS",
+      "ship": true,
+      "pages": [
+        "README.md",
+        "README-what-nonos-is.md",
+        "README-using-nonos.md",
+        "overview/",
+        "using/",
+        "desktop/",
+        "platform/"
+      ]
+    },
+    {
+      "id": "nsh",
+      "title": "NONOS on a server",
+      "ship": true,
+      "pages": [
+        "nsh/"
+      ]
+    },
+    {
+      "id": "proven",
+      "title": "Proven software",
+      "ship": true,
+      "pages": [
+        "overview/proving-the-kernel.md",
+        "security/stark-attestation.md",
+        "security/stark-transcripts.md",
+        "agentproof/",
+        "nox/"
+      ]
+    },
+    {
+      "id": "build",
+      "title": "Build",
+      "ship": true,
+      "pages": [
+        "README-architectures.md",
+        "build/",
+        "architectures/"
+      ]
+    },
+    {
+      "id": "verify",
+      "title": "Verify",
+      "ship": true,
+      "pages": [
+        "security/checking-the-claims.md",
+        "security/checking-the-claims-a-boot-sends.md",
+        "security/checking-the-claims-a-removed-control.md",
+        "security/checking-the-claims-an-amnesic-boot.md",
+        "security/checking-the-claims-attestation-proofs.md",
+        "security/checking-the-claims-every-capability-and-2.md",
+        "security/checking-the-claims-every-capability-and.md",
+        "security/checking-the-claims-ring-0-stays.md",
+        "security/checking-the-claims-signed-artifacts-verify-2.md",
+        "security/checking-the-claims-signed-artifacts-verify.md",
+        "security/checking-the-claims-the-whole-image-2.md",
+        "security/checking-the-claims-the-whole-image.md",
+        "security/checking-the-claims-what-a-running-2.md",
+        "security/checking-the-claims-what-a-running.md",
+        "security/checking-the-claims-what-you-need.md",
+        "security/boot-chain-and-signatures.md",
+        "security/measured-boot-and-tpm.md",
+        "security/signing-determinism.md",
+        "security/self-test.md",
+        "release/"
+      ]
+    },
+    {
+      "id": "develop",
+      "title": "Develop",
+      "ship": true,
+      "pages": [
+        "README-kernel.md",
+        "README-userland.md",
+        "README-drivers.md",
+        "kernel/",
+        "userland/",
+        "drivers/",
+        "abi/",
+        "hardware/",
+        "apple/",
+        "contributing/"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Audit",
+      "ship": true,
+      "pages": [
+        "README-a-security-reviewer.md",
+        "security/"
+      ]
+    }
+  ],
+  "generated": [],
+  "reference_only": [
+    "architecture/",
+    "internals/",
+    "design/",
+    "market/",
+    "proposals/",
+    "roadmap/",
+    "release-evidence/"
+  ]
+}

@@ -17,10 +17,11 @@
 //! `docs_pack`: build the Docs app pack and report what it holds.
 //!
 //! ```text
-//! docs_pack [--repo DIR] [--out FILE] [--strict] [--problems] [--query WORDS]
+//! docs_pack [--repo DIR] [--out FILE] [--strict] [--problems] [--nav] [--query WORDS]
 //! ```
 //!
 //! `--strict` fails on an unresolved link; `--problems` lists each one;
+//! `--nav` prints each task of `docs/nav.json` with its pages in order;
 //! `--query` runs a search on the built pack and prints the time it took.
 
 use std::path::PathBuf;
@@ -32,6 +33,7 @@ use nonos_docs_core::pack::Pack;
 fn main() -> ExitCode {
     let mut repo = PathBuf::from(".");
     let (mut out, mut strict, mut list, mut query) = (None, false, false, None);
+    let mut nav = false;
     let mut args = std::env::args().skip(1);
     while let Some(a) = args.next() {
         match a.as_str() {
@@ -39,6 +41,7 @@ fn main() -> ExitCode {
             "--out" => out = args.next().map(PathBuf::from),
             "--strict" => strict = true,
             "--problems" => list = true,
+            "--nav" => nav = true,
             "--query" => query = args.next(),
             _ => {
                 eprintln!("docs_pack: unknown argument `{a}`");
@@ -58,8 +61,9 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     };
     println!(
-        "docs_pack: {} sections, {} pages shipped, {} left out, {} words, {} bytes, {} unresolved links",
+        "docs_pack: {} sections, {} tasks, {} pages shipped, {} left out, {} words, {} bytes, {} unresolved links",
         built.sections,
+        built.tasks.len(),
         built.pages,
         built.left_out,
         pack.word_count(),
@@ -69,6 +73,12 @@ fn main() -> ExitCode {
     if list {
         for p in &built.problems {
             println!("docs/{}: {:?}: {}", p.page, p.why, p.target);
+        }
+    }
+    if nav {
+        for t in &built.tasks {
+            println!("{} ship={} pages={}: {}", t.id, t.ship, t.pages.len(), t.title);
+            t.pages.iter().for_each(|p| println!("  {p}"));
         }
     }
     if let Some(q) = query {

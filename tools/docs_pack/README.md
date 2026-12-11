@@ -29,6 +29,21 @@ One `[[section]]` per directory under `docs/`, with `dir`, `title`, `ship`,
 a new directory is a decision (`section_of` in `src/lib.rs`). Any other key
 is an error (`manifest_reader` in `tests/repo.rs`).
 
+## Navigation
+
+`docs/nav.json` holds the task navigation the website and the Docs app
+share: the eight tasks `install`, `use`, `nsh`, `proven`, `build`,
+`verify`, `develop` and `audit`, in that order, each with an `id`, a
+`title`, `ship` and `pages`; then `generated` and `reference_only`. A page
+entry is a path under `docs/`; an entry ending in `/` takes every page
+under that directory that no page entry and no longer directory entry
+takes, README first in each directory. The pack refuses a file that leaves
+a page in no task and not in `reference_only`, gives an entry twice, names
+a path with no page, sets `ship` other than whether the manifest ships one
+of the task pages, lists a `generated` page outside every task, or holds a
+task page whose first line is not an H1, since the H1 is its title
+(`src/nav/`). `--nav` prints each task with its pages in order.
+
 ## Links
 
 A link target in a shipped page becomes `doc:<page>#<anchor>` for a shipped

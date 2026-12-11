@@ -19,7 +19,9 @@
 //! pages, the pages left out and a repository path test to
 //! `nonos_docs_core::pack::build`.
 
+pub mod json;
 pub mod manifest;
+pub mod nav;
 
 use std::fs;
 use std::path::{Path, PathBuf};
@@ -35,6 +37,8 @@ pub struct Built {
     pub sections: usize,
     pub pages: usize,
     pub left_out: usize,
+    /// The tasks of `docs/nav.json`, every page placed.
+    pub tasks: Vec<nav::Resolved>,
 }
 
 /// Build the pack for the checkout at `repo`.
@@ -46,15 +50,14 @@ pub fn pack_repo(repo: &Path) -> Result<Built, String> {
     let mut all = Vec::new();
     walk(&docs, &docs, &mut all)?;
     all.sort();
+    let tasks = nav::check(&docs, &all, &sections)?;
     let mut shipped: Vec<(usize, String, String)> = Vec::new();
     let mut others: Vec<(String, String)> = Vec::new();
     for rel in all {
         let src = fs::read_to_string(docs.join(&rel)).map_err(|e| format!("{rel}: {e}"))?;
         let s = section_of(&sections, &rel)
             .ok_or_else(|| format!("docs/{rel}: no section in ship-manifest.toml"))?;
-        let sec = &sections[s];
-        let skipped = sec.skip.iter().any(|k| rel.starts_with(&format!("{}/{k}/", sec.dir)));
-        if sec.ship && !skipped {
+        if ships(&sections, &rel) {
             shipped.push((s, rel, src));
         } else {
             others.push((rel, src));
@@ -82,6 +85,15 @@ pub fn pack_repo(repo: &Path) -> Result<Built, String> {
         sections: titles.len(),
         pages: pages.len(),
         left_out: others.len(),
+        tasks,
+    })
+}
+
+/// Whether the manifest ships a `docs/`-relative page.
+pub fn ships(sections: &[manifest::Section], rel: &str) -> bool {
+    section_of(sections, rel).is_some_and(|s| {
+        let sec = &sections[s];
+        sec.ship && !sec.skip.iter().any(|k| rel.starts_with(&format!("{}/{k}/", sec.dir)))
     })
 }
 

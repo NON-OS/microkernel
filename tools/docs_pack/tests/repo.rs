@@ -37,6 +37,18 @@ fn every_shipped_link_resolves() {
 }
 
 #[test]
+fn nav_places_every_page_in_one_task() {
+    let built = docs_pack::pack_repo(repo()).unwrap();
+    let ids: Vec<&str> = built.tasks.iter().map(|t| t.id.as_str()).collect();
+    assert_eq!(ids, docs_pack::nav::TASKS);
+    let mut all: Vec<&String> = built.tasks.iter().flat_map(|t| &t.pages).collect();
+    let n = all.len();
+    all.sort();
+    all.dedup();
+    assert_eq!(all.len(), n);
+}
+
+#[test]
 fn search_answers_in_under_five_milliseconds() {
     let built = docs_pack::pack_repo(repo()).unwrap();
     let pack = Pack::open(&built.bytes).unwrap();
