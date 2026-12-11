@@ -1,6 +1,6 @@
 # nonos_go
 
-The Go port: Go 1.27.4 with eighteen patches that add `GOOS=nonos` for
+The Go port: Go 1.27.4 with patches that add `GOOS=nonos` for
 `amd64` and `arm64`. The result is an ordinary Go installation for the build
 machine that also targets NONOS:
 

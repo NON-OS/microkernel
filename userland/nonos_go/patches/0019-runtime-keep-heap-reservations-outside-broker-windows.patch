@@ -1,0 +1,75 @@
+Subject: [PATCH] runtime: keep heap reservations outside broker windows
+
+diff --git a/src/runtime/mem_nonos.go b/src/runtime/mem_nonos.go
+--- a/src/runtime/mem_nonos.go
++++ b/src/runtime/mem_nonos.go
+@@ -7,0 +8 @@
++	"internal/nonosmem"
+@@ -67 +68,2 @@
+-		(p+n <= reserveBase || p >= reserveEnd) {
++		(p+n <= reserveBase || p >= reserveEnd) &&
++		nonosmem.OutsideDeviceWindows(uint64(p), uint64(n)) {
+diff --git a/src/internal/nonosmem/reservation.go b/src/internal/nonosmem/reservation.go
+new file mode 100644
+--- /dev/null
++++ b/src/internal/nonosmem/reservation.go
+@@ -0,0 +1,22 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++// Package nonosmem describes virtual address reservations for NONOS Go programs.
++package nonosmem
++
++// These broker ranges are excluded by MkMmap (src/hardware/broker/windows.rs).
++const (
++	mmioBase = 0x0080_0000_0000
++	mmioEnd  = 0x0090_0000_0000
++	dmaBase  = 0x00A0_0000_0000
++	dmaEnd   = 0x00B0_0000_0000
++)
++
++// OutsideDeviceWindows reports whether a nonempty range fits outside
++// both broker windows. An address range that wraps is refused.
++func OutsideDeviceWindows(start, size uint64) bool {
++	end := start + size
++	return end > start && (end <= mmioBase || start >= mmioEnd) &&
++		(end <= dmaBase || start >= dmaEnd)
++}
+diff --git a/src/internal/nonosmem/reservation_test.go b/src/internal/nonosmem/reservation_test.go
+new file mode 100644
+--- /dev/null
++++ b/src/internal/nonosmem/reservation_test.go
+@@ -0,0 +1,32 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package nonosmem
++
++import "testing"
++
++func TestOutsideDeviceWindows(t *testing.T) {
++	const pageSize = 4096
++	for _, test := range []struct {
++		start, size uint64
++		want        bool
++	}{
++		{0x008E_2EEF_4000, 8192, false},
++		{mmioBase - pageSize, pageSize, true},
++		{mmioBase - pageSize, 2 * pageSize, false},
++		{mmioEnd - pageSize, 2 * pageSize, false},
++		{mmioEnd, pageSize, true},
++		{dmaBase - pageSize, 2 * pageSize, false},
++		{dmaBase, pageSize, false},
++		{dmaEnd, pageSize, true},
++		{0, dmaEnd, false},
++		{mmioEnd, 0, false},
++		{mmioBase + 1, pageSize, false},
++		{^uint64(0) - pageSize + 1, 2 * pageSize, false},
++	} {
++		if got := OutsideDeviceWindows(test.start, test.size); got != test.want {
++			t.Errorf("OutsideDeviceWindows(%#x, %#x) = %t, want %t", test.start, test.size, got, test.want)
++		}
++	}
++}
