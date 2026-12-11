@@ -29,7 +29,7 @@ global_asm!(
     .global _vectors
 _vectors:
     /* Entry 0 is a secondary core leaving reset (RVBAR); entries 4 to 7,
-     * EL2 with SP_EL2, say the exception on the screen (stage/fault.rs). */
+     * EL2 with SP_EL2, say the exception, MMU off (stage/fault.rs). */
     b       stage1_secondary
     .rept 3
     .balign 0x80
@@ -38,7 +38,7 @@ _vectors:
     .irp k, 0, 1, 2, 3
     .balign 0x80
     mov     x0, #\k
-    b       stage1_fault
+    b       stage1_fault_entry
     .endr
     .rept 8
     .balign 0x80

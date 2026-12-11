@@ -82,3 +82,40 @@ pub(super) fn say(c: &mut Console) {
     c.hex(mmfr0);
     c.write(b"\n");
 }
+
+/// Say the map about to go live, while the panel is still written with the
+/// MMU off: where Normal ends, where the stage, its stack and the tables are.
+pub(super) fn map_line(
+    con: &mut Option<Console>,
+    normal: u64,
+    base: u64,
+    end: u64,
+    l0: u64,
+    tcr: u64,
+) {
+    let sp: u64;
+    // SAFETY: reading the stack pointer has no effect.
+    unsafe { asm!("mov {}, sp", out(reg) sp, options(nomem, nostack, preserves_flags)) };
+    let Some(c) = con else { return };
+    let words: [(&[u8], u64); 6] = [
+        (b"Normal to ", normal),
+        (b", stage ", base),
+        (b"..", end),
+        (b", SP ", sp),
+        (b", L0 ", l0),
+        (b", TCR ", tcr),
+    ];
+    for (name, v) in words {
+        c.write(name);
+        c.hex(v);
+    }
+    c.write(b"\n");
+}
+
+/// Say one step of turning the MMU on, and clean it out to the panel.
+pub(super) fn step(con: &mut Option<Console>, what: &[u8]) {
+    if let Some(c) = con {
+        c.write(what);
+    }
+    super::report::show(con);
+}

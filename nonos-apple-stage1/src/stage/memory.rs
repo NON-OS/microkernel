@@ -63,20 +63,17 @@ pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     cpu::invalidate(base, b.kept_end);
     cpu::invalidate(args_at, args_at + boot_args::HEADER_LEN as u64);
     cpu::invalidate(b.args.devtree, b.args.devtree + b.args.devtree_size);
-    if let Some(c) = &mut b.con {
-        c.write(b"caching on, Normal to ");
-        c.hex(normal);
-        c.write(b"\n");
-    }
+    let (l0, tcr) = (addr_of!(tables.l0) as u64, mmu::tcr(cpu::e2h(), cpu::pa_range()));
+    super::regs::map_line(&mut b.con, normal, base, b.kept_end, l0, tcr);
     // SAFETY: the tables map one to one the RAM holding the stage, its stack,
     // its kernel, the arguments and the tree, each range just invalidated.
-    unsafe {
-        cpu::on(addr_of!(tables.l0) as u64, mmu::tcr(cpu::e2h(), cpu::pa_range()), mmu::MAIR)
-    };
+    // The MMU goes on alone first, then the caches, each step said.
+    unsafe { cpu::on(l0, tcr, mmu::MAIR, cpu::SCTLR_M) };
+    super::regs::step(&mut b.con, b"MMU on, ");
+    // SAFETY: as above, the same tables, now live.
+    unsafe { cpu::on(l0, tcr, mmu::MAIR, cpu::SCTLR_M | cpu::SCTLR_C | cpu::SCTLR_I) };
     status(3);
-    if let Some(c) = &mut b.con {
-        c.write(b"MMU on\n");
-    }
+    super::regs::step(&mut b.con, b"caches on\n");
     show(&b.con);
 }
 
