@@ -36,13 +36,17 @@ pub(super) fn fold_block(
     group: &[ActRow],
     b: usize,
 ) {
-    // Each minimum covers two groups of 16: their sums in pairs,
-    // the -= half of `fold::q4_k_step`, lane by lane.
-    let pairs: [__m512i; 8] = core::array::from_fn(|j| {
+    // Each minimum covers two groups of 16: their sums in pairs, two
+    // minimums' pairs a lane, as i16 (a pair of sums is at most 16 * 2 * 127
+    // in magnitude, a minimum at most 63), so one i16 multiply-add takes two
+    // minimums at once, exactly: the -= half of `fold::q4_k_step`.
+    let quads: [__m512i; 4] = core::array::from_fn(|q| {
         let v: [i32; T] = core::array::from_fn(|n| {
-            group
-                .get(n)
-                .map_or(0, |a| a.bsums[16 * b + 2 * j] as i32 + a.bsums[16 * b + 2 * j + 1] as i32)
+            group.get(n).map_or(0, |a| {
+                let s =
+                    |j: usize| a.bsums[16 * b + 2 * j] as i32 + a.bsums[16 * b + 2 * j + 1] as i32;
+                (s(2 * q) & 0xffff) | (s(2 * q + 1) << 16)
+            })
         });
         // SAFETY: sixteen readable i32; no alignment rule.
         unsafe { _mm512_loadu_si512(v.as_ptr().cast()) }
@@ -51,9 +55,9 @@ pub(super) fn fold_block(
     for (m, row) in acc.iter_mut().enumerate() {
         let ((_, mn), (dw, mw)) = rows[m];
         let mut imin = _mm512_setzero_si512();
-        for (j, pair) in pairs.iter().enumerate() {
-            imin =
-                _mm512_add_epi32(imin, _mm512_mullo_epi32(*pair, _mm512_set1_epi32(mn[j] as i32)));
+        for (q, quad) in quads.iter().enumerate() {
+            let m2 = mn[2 * q] as i32 | (mn[2 * q + 1] as i32) << 16;
+            imin = _mm512_add_epi32(imin, _mm512_madd_epi16(*quad, _mm512_set1_epi32(m2)));
         }
         let taken = _mm512_mul_ps(_mm512_cvtepi32_ps(imin), _mm512_mul_ps(_mm512_set1_ps(mw), da));
         // SAFETY: the sixteen i32 lie of row m at 16 m in each sum tile.
