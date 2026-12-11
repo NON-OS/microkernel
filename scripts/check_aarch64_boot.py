@@ -76,6 +76,10 @@ proof-sme          built with nonos-proof-sme: the boot CPU asks for a 512-bit
                    thread marked mid-SME gets a clean handler unit and every
                    byte back after op 2 (sme_redirect_thread_proof.rs); then
                    the core cell markers
+proof-sme-nofa64   the proof-sme image on a core without FEAT_SME_FA64
+                   (-cpu max,sme_fa64=off), as the M5 may be: the kernel
+                   must say fa64=0, and the thread step must take Q from the
+                   saved Z registers; every proof-sme claim holds
 esp-capsules       esp-userspace with the capsules of the init built in (ARM_CAPSULES):
                    the kernel verifies the signature of each one and spawns it, and
                    says so for ramfs, keyring, entropy, crypto and vfs in turn;
@@ -405,6 +409,13 @@ def judge_sme(lines, elf):
     return failed + judge_core(lines, elf)
 
 
+def judge_sme_nofa64(lines, elf):
+    granted = [line for line in lines if line.startswith(SME_GRANTED)]
+    failed = [] if len(granted) == 1 and granted[0].endswith(" fa64=0") else [
+        f"want one [SME] line ending fa64=0, got {granted}"]
+    return failed + judge_sme(lines, elf)
+
+
 def judge_abort(lines, elf):
     failed = []
     traps = trap_lines(lines)
@@ -527,6 +538,7 @@ CELLS = {
                           lambda lines: any(OVERFLOW_LINE.match(t) for t in trap_lines(lines))),
     "proof-timer-fiq": (judge_timer_fiq, lambda lines: all(line in lines for line in FIQ_TOOK)),
     "proof-sme": (judge_sme, lambda lines: STOP in "\n".join(lines)),
+    "proof-sme-nofa64": (judge_sme_nofa64, lambda lines: STOP in "\n".join(lines)),
     "esp-capsules": (judge_capsules,
                      lambda lines: any(s in "\n".join(lines) for s in (BENCH_EL0, "[TIDE-CLASS] FAIL",
                                                                        "[SME-EL0] FAIL", SME_REFUSED,
@@ -535,7 +547,9 @@ CELLS = {
                         lambda lines: any(s in "\n".join(lines) for s in (USER_DONE, STOP, "[FATAL]", "[TRAP]"))),
 }
 # What a cell boots with beyond QEMU_FLAGS.
-CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"]}
+CELL_FLAGS = {"trap-stack-overflow": ["-smp", "4"], "proof-timer-fiq": ["-smp", "4"],
+              # QEMU takes the last -cpu it is given.
+              "proof-sme-nofa64": ["-cpu", "max,sme_fa64=off"]}
 
 
 def with_gic(flags, version):
@@ -876,6 +890,10 @@ def self_test():
          False),
         ("proof-timer-fiq", FIQ_MOVED + FIQ_TOOK, False),
         ("proof-sme", good_sme + good_core, True),
+        ("proof-sme-nofa64", ["[SME] svl=64 ezt0=0 smever=0 fa64=0"] + good_sme + good_core, True),
+        ("proof-sme-nofa64", ["[SME] svl=64 ezt0=0 smever=0 fa64=1"] + good_sme + good_core, False),
+        ("proof-sme-nofa64", good_sme + good_core, False),
+        ("proof-sme-nofa64", ["[SME] svl=64 ezt0=0 smever=0 fa64=0"] + good_sme[:3] + good_core, False),
         ("proof-sme", good_sme2 + good_core, True),
         ("proof-sme", good_core, False),
         ("proof-sme", good_sme, False),

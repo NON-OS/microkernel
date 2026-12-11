@@ -50,6 +50,8 @@ name: ci-boot-aarch64
 #                      redirected mid-SME comes back whole after op 2, and
 #                      so does a thread marked mid-SME, whose handler starts
 #                      clean
+#   proof-sme-nofa64   the proof-sme image on a core without FEAT_SME_FA64,
+#                      as the M5 may be: every proof-sme claim, and fa64=0
 #   esp-capsules       esp-userspace with the capsules of the init built for aarch64,
 #                      signed, enrolled and carried by the kernel, which
 #                      verifies and spawns each of them; the ZA of proof_io, Z0,
@@ -124,6 +126,8 @@ jobs:
           - cell: proof-timer-fiq
             target: nonos-mk-arm-proof-timer-fiq
           - cell: proof-sme
+            target: nonos-mk-arm-proof-sme
+          - cell: proof-sme-nofa64
             target: nonos-mk-arm-proof-sme
           # the same ESP and claims with U-Boot as the firmware, as after
           # m1n1 on Apple silicon; the flake builds U-Boot (uboot-qemu-arm64)
