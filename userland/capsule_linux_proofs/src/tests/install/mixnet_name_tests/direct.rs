@@ -22,7 +22,13 @@ use nonos_policy_proto::route;
 
 use super::helpers::connect_under;
 use crate::protocol::E_NAME_REFUSED;
-use crate::server::handlers::host_target::is_direct;
+use crate::route_choice::{choice, Choice};
+
+/// Whether the stored byte reads as Direct, by the one mapping
+/// net.sockets asks (nonos_route_choice).
+fn is_direct(stored: Option<u8>) -> bool {
+    choice(stored).choice == Choice::Direct
+}
 
 const HANDLE_HOST: &str =
     include_str!("../../../../../capsule_net_sockets/src/server/handlers/connect/handle_host.rs");
@@ -36,7 +42,7 @@ fn only_the_direct_route_is_direct() {
     for v in (0..=u8::MAX).filter(|v| *v != route::DIRECT) {
         assert!(!is_direct(Some(v)), "route {v}");
     }
-    assert!(ROUTE_CHOSEN.contains("get_u8(port, Field::NetworkRoute)"));
+    assert!(ROUTE_CHOSEN.contains("nonos_route_choice::read().choice == Choice::Direct"));
     assert!(HANDLE_HOST.contains("use super::super::route_chosen::{connect_way, direct_chosen};"));
     assert!(HANDLE_HOST
         .contains("match host_target(kind == Kind::Mixnet, host, direct_chosen, resolve) {"));

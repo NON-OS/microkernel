@@ -22,8 +22,14 @@
 use nonos_policy_proto::route;
 
 use crate::protocol::E_NO_TRANSPORT;
-use crate::server::handlers::host_target::is_direct;
+use crate::route_choice::{choice, Choice};
 use crate::server::handlers::listen_route::listen_route;
+
+/// Whether the stored byte reads as Direct, by the one mapping
+/// net.sockets asks (nonos_route_choice).
+fn is_direct(stored: Option<u8>) -> bool {
+    choice(stored).choice == Choice::Direct
+}
 
 const LISTEN: &str =
     include_str!("../../../../../capsule_net_sockets/src/server/handlers/listen.rs");
