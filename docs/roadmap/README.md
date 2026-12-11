@@ -31,6 +31,7 @@ moves between machines, confines and signs.
 | [tide.md](tide.md) | the inference engine and weight streaming |
 | [agents.md](agents.md) | agents, sealed tests, the benchmark |
 | [city.md](city.md) | the desktop drawn from kernel state; the design system |
+| [world.md](world.md) | published listings carried between machines over Nym, with no server |
 | [memory.md](memory.md) | recall filtered by the kernel grants |
 | [vault.md](vault.md) | continuous history, encrypted backup, pseudonymous publishing |
 | [nox-agora.md](nox-agora.md) | bonds, settlement, juries, bounties |
