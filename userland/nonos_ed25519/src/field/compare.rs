@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::serialize::fe_tobytes;
+use super::tobytes::fe_tobytes;
 use super::types::Fe;
 
 #[inline]

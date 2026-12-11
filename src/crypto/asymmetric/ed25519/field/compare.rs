@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::serialize::fe_tobytes;
+use super::tobytes::fe_tobytes;
 use super::types::Fe;
 
 #[inline]
@@ -32,7 +32,7 @@ pub(crate) fn fe_equal(a: &Fe, b: &Fe) -> bool {
 /*
  * This used to be a second copy of the shared comparison, identical except that
  * it had no compiler fence between the accumulating loop and the test against
- * zero. Nothing in the loop's value depends on that fence, which is exactly why
+ * zero. Nothing in the value of the loop depends on that fence, which is exactly why
  * an optimiser was free to notice diff only grows, exit once it is non-zero, and
  * make the running time depend on where the first differing byte is. This runs
  * on ge_pack output during signature verification, so that timing is a function

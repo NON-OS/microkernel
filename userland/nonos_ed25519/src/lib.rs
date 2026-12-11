@@ -64,4 +64,6 @@ pub fn pubkey_from_secret(secret: &[u8; 32]) -> [u8; 32] {
 #[cfg(test)]
 mod canonical_tests;
 #[cfg(test)]
+mod field_tests;
+#[cfg(test)]
 mod tests;
