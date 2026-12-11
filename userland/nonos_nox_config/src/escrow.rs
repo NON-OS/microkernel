@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The time constants of Escrow. The OS compares the contract MAX_DELIVERY(), DISPUTE_WINDOW()
-//! and UNBOND_DELAY() with these at start.
+//! The time constants of Escrow. The OS compares the contract MAX_DELIVERY() and DISPUTE_WINDOW()
+//! with these at start.
 
 const HOUR: u64 = 3_600;
 const DAY: u64 = 24 * HOUR;
@@ -30,8 +30,9 @@ pub const DELIVER_MARGIN: u64 = HOUR;
 /// Shield note ripens in about 6 hours, and the seller still needs its time
 /// (v1.4.17).
 pub const ORDER_MIN_LEAD: u64 = 24 * HOUR;
-/// The least UNBOND_DELAY: every order funded before an unbond request
-/// ends inside it.
+/// The least UNBOND_DELAY a Listing market bond needs: every order funded
+/// before an unbond request ends inside it. NoxMachineBond has no unbond
+/// delay to compare it with, so settle reads none.
 pub const UNBOND_DELAY_MIN: u64 = MAX_DELIVERY + DISPUTE_WINDOW + DAY;
 
 /// keccak256 of the creation code of the DepositForwarder clone on `chain_id`, as

@@ -44,7 +44,7 @@ fn every_view_selector_is_its_signatures_and_ids_are_unique() {
     assert_eq!(view(81).unwrap().contract, Contract::PublisherBond, "the work machine");
     assert_eq!(view(82).unwrap().contract, Contract::Settlement, "the work order");
     assert_eq!(view(5).unwrap().contract, Contract::NoxToken, "the final token's version");
-    for id in [0, 4, 6, 19, 28, 38, 42, 51, 52, 62, 69, 76, 83, 0xffff] {
+    for id in [0, 4, 6, 17, 19, 28, 34, 36, 38, 42, 51, 52, 62, 69, 76, 83, 0xffff] {
         assert_eq!(view(id), None, "{id}");
     }
     assert!(
@@ -71,8 +71,12 @@ fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_31() {
     assert_eq!(KINDS[12].calls[0].1, 0x631969a5, "the meter's open");
     assert_eq!(KINDS[19].contract, Contract::ShieldPool, "ShieldClaim");
     let credit: Vec<_> = KINDS[16..19].iter().map(|k| (k.calls[0].1, k.contract)).collect();
-    let owners = [Contract::Settlement, Contract::Escrow, Contract::PublisherBond];
-    assert_eq!(credit, owners.map(|c| (0x6c8cc9d9, c)), "one call on three contracts");
+    let owners = [
+        (0x1233f45e, Contract::Settlement),
+        (0x6c8cc9d9, Contract::Escrow),
+        (0x6c8cc9d9, Contract::PublisherBond),
+    ];
+    assert_eq!(credit, owners, "the settlement's withdraw_credit, the others' withdrawCredit");
     assert_eq!(KINDS[28].contract, Contract::Jury, "the work jury");
     assert_eq!(KINDS[29].contract, Contract::ReleaseRegistry, "the jury's first client");
     assert_eq!(KINDS[30].contract, Contract::ProofBounty, "the jury's second client");

@@ -11,8 +11,11 @@ import {MarketFeedEvents} from "../helpers/MarketFeedEvents.sol";
 /// through every one of the feed's eighteen events, its logs written as the
 /// contracts emitted them to userland/settle_proto/tests/fixtures/
 /// market_logs.txt, which settle_proto's market test decodes and re-encodes
-/// byte for byte. With WRITE_FIXTURES=1 this writes the file; otherwise it
-/// fails if the committed file is not what the contracts emit now.
+/// byte for byte. FeeTaken and Slashed are written in the layout of the
+/// Vyper set (nox/vyper/src), which the OS reads: FeeTaken's epoch is a
+/// uint256, and Slashed's reason is a data word, not a topic. With
+/// WRITE_FIXTURES=1 this writes the file; otherwise it fails if the
+/// committed file is not what the contracts emit now.
 contract MarketFeedFixtureTest is WorkFixture, MarketFeedEvents {
     uint256 internal constant ABSENT = type(uint256).max;
     string internal constant PATH = "../../../userland/settle_proto/tests/fixtures/market_logs.txt";
@@ -84,9 +87,8 @@ contract MarketFeedFixtureTest is WorkFixture, MarketFeedEvents {
             (string memory from, uint256 bit) = _feeds(logs[i]);
             if (bit == 0) continue;
             seen |= bit;
-            out = string.concat(
-                out, from, " ", _topics(logs[i].topics), " ", vm.toString(logs[i].data), "\n"
-            );
+            (bytes32[] memory topics, bytes memory data) = _vyper(logs[i]);
+            out = string.concat(out, from, " ", _topics(topics), " ", vm.toString(data), "\n");
         }
         assertEq(seen, (1 << 18) - 1, "every one of the feed's eighteen events");
         if (vm.envOr("WRITE_FIXTURES", false)) {
@@ -94,6 +96,23 @@ contract MarketFeedFixtureTest is WorkFixture, MarketFeedEvents {
         } else {
             assertEq(vm.readFile(PATH), out, "the fixture is stale: WRITE_FIXTURES=1 forge test");
         }
+    }
+
+    /// @dev `l` as the Vyper set logs it: FeeTaken (feed event 5) under the
+    /// topic0 of FeeTaken(bytes32,uint256,uint256), and Slashed (feed event
+    /// 12) with its reason moved from the second topic to the first data word.
+    function _vyper(Vm.Log memory l) private view returns (bytes32[] memory t, bytes memory d) {
+        if (l.topics[0] == FEED[5]) {
+            t = new bytes32[](2);
+            (t[0], t[1]) = (keccak256("FeeTaken(bytes32,uint256,uint256)"), l.topics[1]);
+            return (t, l.data);
+        }
+        if (l.topics[0] == FEED[12]) {
+            t = new bytes32[](3);
+            (t[0], t[1], t[2]) = (l.topics[0], l.topics[1], l.topics[3]);
+            return (t, abi.encodePacked(l.topics[2], l.data));
+        }
+        return (l.topics, l.data);
     }
 
     function _topics(bytes32[] memory t) private pure returns (string memory s) {

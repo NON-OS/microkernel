@@ -49,7 +49,9 @@ Views: `machineOf(bytes32) -> Machine` 0x41819157, `isActive(bytes32)`
 `totalCredit()`, `totalBonded()`, `totalActiveBond()`,
 `accRewardPerBond()`, `undistributed()`, `reserved()`, `solvent()`,
 `minBond()`, `genesisReleases(uint256)`, `nox()`, `treasury()`,
-`settlement()`, `jury()`, `registry()`, `quoteCheck()`.
+`settlement()`, `jury()`, `registry()`, `quoteCheck()`,
+`eip712Domain()` 0x84b0196e (EIP-5267: fields 0x0f, "NONOS Bond", "1", the
+chain id, the bond, a zero salt, no extensions).
 
 Events:
 
@@ -138,8 +140,8 @@ Credits and pools:
 
 Pools: 1 work, 2 creator. Epochs are 604,800 seconds from deployment.
 `roll_pool` moves an ended epoch pot that has no weight into the current
-epoch. The settlement has no `withdrawCredit`, `claimPool`, `GRACE()`,
-`feeBps()` or `eip712Domain()`.
+epoch. The settlement has no `withdrawCredit`, `claimPool` or `feeBps()`;
+the fee is the constant `amount / 10` (`fee_split.vy` `FEE_DIVISOR`).
 
 Views: `listingOf(bytes32) -> Entry` 0xddf09f1c, `orderOf(bytes32) -> Order`
 0xd5a014e5, `channelOf(bytes32) -> Channel`, `bountyOf(bytes32) -> Bounty`,
@@ -150,7 +152,10 @@ Views: `listingOf(bytes32) -> Entry` 0xddf09f1c, `orderOf(bytes32) -> Order`
 `pool_claimed(uint256,uint8,address)`, `pool_pot(uint256,uint8)`,
 `pool_weight(uint256,uint8)`, `weight_of(uint256,uint8,address)`,
 `epoch_now()`, `genesis()`, `cap()`, `cap_start()`, `cap_ceiling()`,
-`juryFee()`, `nox()`, `bond()`, `jury()`, `team()`.
+`juryFee()`, `nox()`, `bond()`, `jury()`, `team()`, `GRACE()` 0x137d29d9
+(86,400 seconds, `settle_channels.vy` `GRACE`), `eip712Domain()` 0x84b0196e
+(EIP-5267: fields 0x0f, "NONOS Settlement", "1", the chain id, the
+settlement, a zero salt, no extensions).
 
 Events:
 
@@ -344,5 +349,5 @@ Claim state: 0 unclaimed, 1 open, 2 challenged, 3 refuted, 4 upheld.
 | Purchased | `settle_proto/src/purchased.rs`, `nonos_nox_receipt` `verify/purchase.rs`: three indexed topics, two data words |
 | Listed, Delisted, OrderClosed, FeeTaken, BountyPosted, BountyClosed, JuryOpened, JuryDrawn, Verdict, JuryFailed, VerdictFinal, Registered, Slashed, ExitRequested, BondChanged | `settle_proto/src/market` ([market_feed.md](market_feed.md)) |
 
-The market readers' `FeeTaken` and `Slashed` layouts differ from the Vyper
-events; see `docs/nox/os-contracts.md`.
+`nox/vyper/tests/test_os_abi.py` holds the market readers' events to the
+compiled contracts: signature, topic0 and indexed parameters.

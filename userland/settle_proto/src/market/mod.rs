@@ -65,6 +65,7 @@ pub enum Record {
     FeeTaken {
         subject: [u8; 32],
         fee: u128,
+        /// A uint256 on chain, read as at most 64 bits.
         epoch: u64,
     },
     JuryOpened {

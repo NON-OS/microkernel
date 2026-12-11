@@ -14,7 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The view table. Each selector is pinned by a test against its signature.
+//! The view table. Each selector is pinned by a test against its signature,
+//! and each view of a contract in nox/vyper/src by
+//! nox/vyper/tests/test_os_abi.py against the compiled contract. Views 30, 32
+//! and 33 are the bond of the Listing market, which shares the Bond slot with
+//! NoxMachineBond and has no source there; views 60 and 61 are the deployed
+//! those of Sepolia pool, not those of NoxShieldPool.
 
 use nonos_nox_config::Contract;
 
@@ -28,7 +33,7 @@ const fn v(id: u16, contract: Contract, sig: &'static str, sel: u32, args: &'sta
     View { id, contract, signature: sig, selector: sel.to_be_bytes(), args }
 }
 
-pub const VIEWS: [View; 43] = [
+pub const VIEWS: [View; 40] = [
     v(1, N, "balanceOf(address)", 0x70a08231, &[A]),
     v(2, N, "allowance(address,address)", 0xdd62ed3e, &[A, A]),
     v(3, N, "feeExempt(address)", 0x398daa85, &[A]),
@@ -40,7 +45,6 @@ pub const VIEWS: [View; 43] = [
     v(14, S, "openNonce(address)", 0xa857df04, &[A]),
     v(15, S, "credit(address)", 0xd5d44d80, &[A]),
     v(16, S, "GRACE()", 0x137d29d9, &[]),
-    v(17, S, "feeBps()", 0x24a9d853, &[]),
     v(18, S, "eip712Domain()", 0x84b0196e, &[]),
     v(20, E, "orderOf(bytes32)", 0xd5a014e5, &[W]),
     v(21, E, "depositAddress(bytes32)", 0x31eecaf4, &[W]),
@@ -54,9 +58,7 @@ pub const VIEWS: [View; 43] = [
     v(31, B, "isActive(bytes32)", 0x5c36901c, &[W]),
     v(32, B, "deliveryAgentOf(bytes32)", 0xeeaefa92, &[W]),
     v(33, B, "MIN_BOND()", 0xe0de0fee, &[]),
-    v(34, B, "UNBOND_DELAY()", 0x5188abbb, &[]),
     v(35, B, "credit(address)", 0xd5d44d80, &[A]),
-    v(36, B, "escrow()", 0xe2fdcc17, &[]),
     v(37, B, "eip712Domain()", 0x84b0196e, &[]),
     v(40, R, "releaseOf(bytes32,bytes32)", 0xfb9006bf, &[W, W]),
     v(41, R, "eip712Domain()", 0x84b0196e, &[]),

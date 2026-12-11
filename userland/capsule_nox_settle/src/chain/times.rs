@@ -15,12 +15,11 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Constants against the config: the MAX_DELIVERY of the escrow and
-//! DISPUTE_WINDOW exactly, the bond UNBOND_DELAY long enough for every
-//! funded order to end inside it, and the Shield pool
-//! amountPolicy() the AmountPolicy of the config (v1.4.17). A contract that
-//! answers otherwise, or reverts, is treated as not deployed.
+//! DISPUTE_WINDOW exactly, and the Shield pool amountPolicy() the config
+//! AmountPolicy (v1.4.17). A contract that answers otherwise, or reverts, is
+//! treated as not deployed.
 
-use nonos_nox_config::{address, Contract, DISPUTE_WINDOW, MAX_DELIVERY, UNBOND_DELAY_MIN};
+use nonos_nox_config::{address, Contract, DISPUTE_WINDOW, MAX_DELIVERY};
 use nonos_settle_proto::EPROTO;
 
 use super::call_one::view_call;
@@ -40,9 +39,6 @@ pub fn times_ok(rpc: &mut Rpc, chain_id: u64, c: Contract, at: &[u8; 20]) -> Res
         Contract::Escrow => {
             read(rpc, chain_id, at, 23)? == Some(MAX_DELIVERY)
                 && read(rpc, chain_id, at, 24)? == Some(DISPUTE_WINDOW)
-        }
-        Contract::PublisherBond => {
-            read(rpc, chain_id, at, 34)?.is_some_and(|d| d >= UNBOND_DELAY_MIN)
         }
         Contract::ShieldPool => policy_is_configs(rpc, chain_id, at)?,
         _ => true,

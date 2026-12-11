@@ -34,14 +34,12 @@ pub(super) fn read(topics: &[[u8; 32]], data: &[u8]) -> Option<Record> {
                 amount: uint(w(1)?, 16)?,
             })
         }
-        [t, machine_id, reason, prover] if *t == SLASHED_TOPIC && words(1) => {
-            Some(Record::Slashed {
-                machine_id: *machine_id,
-                reason: u8_of(reason)?,
-                prover: addr(prover)?,
-                amount: uint(w(0)?, 16)?,
-            })
-        }
+        [t, machine_id, prover] if *t == SLASHED_TOPIC && words(2) => Some(Record::Slashed {
+            machine_id: *machine_id,
+            reason: u8_of(w(0)?)?,
+            prover: addr(prover)?,
+            amount: uint(w(1)?, 16)?,
+        }),
         [t, machine_id] if *t == EXIT_REQUESTED_TOPIC && words(1) => {
             Some(Record::ExitRequested { machine_id: *machine_id, withdrawable_at: u64_of(w(0)?)? })
         }

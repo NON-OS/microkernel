@@ -14,17 +14,23 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The kinds of INTENT, numbered from 1. Each names the contract that
-//! is its `to` and the calls whose selector belongs to it. Each selector is
-//! pinned by a test against its signature. 17, 18 and 19 are one call,
-//! withdrawCredit(address), on Settlement, the Escrow and the Bond (v1.4.6).
-//! 20 is the Shield pool claim(assetId, to) (v1.4.17). 21 to 29 are the
-//! work contracts' calls (abi/NOX_WORK_V1.md): listings, purchases and
-//! disputes, bounties and pools on the settlement; registration (raw, or
-//! from the kernel bound quote), exit, warm-up and proofs of lying on the
-//! machine bond; draws, votes, appeals and credit on the jury (v1.2). 30 is
-//! the release registry anchors, attestations, challenges and credit; 31
-//! the proof bounty posts, claims, seals and credit (abi/NOX_WORK_V1_2.md).
+//! The kinds of INTENT, numbered from 1. Each names the contract that is its
+//! `to` and the calls whose selector belongs to it. Each selector is pinned
+//! by a test against its signature, and each call on a contract of
+//! nox/vyper/src by nox/vyper/tests/test_os_abi.py against the compiled
+//! contract. 17, 18 and 19 withdraw a credit: withdraw_credit(address) on
+//! the settlement, withdrawCredit(address) on the Escrow and the Bond
+//! (v1.4.6). 20 is the Shield pool claim(assetId, to) (v1.4.17), on the
+//! deployed Sepolia pool, not NoxShieldPool. 21 to 29 are the work
+//! contracts' calls
+//! (abi/NOX_WORK_V1.md): listings, purchases and disputes, bounties and
+//! pools on the settlement; registration (raw, or from the kernel bound
+//! quote), exit, warm-up and proofs of lying on the machine bond; draws,
+//! votes, appeals and credit on the jury (v1.2). 30 is the release
+//! registry anchors, attestations, challenges and credit; 31 the proof
+//! bounty posts, claims, seals and credit (abi/NOX_WORK_V1_2.md). Kinds 2
+//! to 5 are the bond of the Listing market, which shares the Bond slot with
+//! NoxMachineBond and has no source in nox/vyper/src.
 
 use nonos_nox_config::Contract;
 
@@ -77,7 +83,7 @@ pub const KINDS: [Kind; 31] = [
     k(14, S, &[("topUp(bytes32,uint256)", 0xb67644b9)]),
     k(15, S, &[("close(bytes32)", 0x39c79e0c)]),
     k(16, S, &[("settle(V[],bytes[])", 0x13508ec8)]),
-    k(17, S, &[("withdrawCredit(address)", 0x6c8cc9d9)]),
+    k(17, S, &[("withdraw_credit(address)", 0x1233f45e)]),
     k(18, E, &[("withdrawCredit(address)", 0x6c8cc9d9)]),
     k(19, B, &[("withdrawCredit(address)", 0x6c8cc9d9)]),
     k(20, X, &[("claim(uint64,address)", 0x881a1ce0)]),
@@ -99,7 +105,7 @@ pub const KINDS: [Kind; 31] = [
         &[
             ("openVault(bytes32,bytes32,bytes32)", 0xc9b51177),
             ("lapseBounty(bytes32)", 0x39308ce5),
-            ("claimPool(uint8,uint64,address)", 0xd8c04440),
+            ("claim_pool(uint8,uint256,address)", 0x5ffbb9ba),
         ],
     ),
     k(

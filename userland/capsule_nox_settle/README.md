@@ -67,10 +67,13 @@ at start and again on first use when the network was not there:
 - the NOX of its chain runs its final implementation (D11): noxVersion() is
   `NONOS_NOX_FINAL` and the code behind the proxy is the pinned runtime
   (`nonos_nox_config` final_token);
-- its eip712Domain() is exactly the domain of the config;
-- the escrow MAX_DELIVERY() and DISPUTE_WINDOW() are those of the config, and
-  the bond UNBOND_DELAY() is at least UNBOND_DELAY_MIN;
-- the bond escrow() is the escrow of the config.
+- the eip712Domain() of the settlement, the escrow, the bond and the
+  listing registry is exactly the domain of the config;
+- the escrow MAX_DELIVERY() and DISPUTE_WINDOW() are those of the config;
+- the Shield pool amountPolicy() is the AmountPolicy of the config.
+
+The bond is NoxMachineBond (`nox/vyper/src`), which has no UNBOND_DELAY()
+or escrow(), so neither is read.
 
 One that fails is not deployed (ENOENT) until the next start. Before each
 intent D11 is read again for `to`, and for the spender of an approve.

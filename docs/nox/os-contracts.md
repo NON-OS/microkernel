@@ -59,35 +59,40 @@ the final implementation.
 
 ## OS and Vyper ABI differences
 
-The OS tables were written against the Solidity reference in
-`nox/package/contracts`. The Vyper set is the source of truth. Compiling it
-with vyper 0.4.3 and comparing selectors and event signatures gives these
-differences:
+The Vyper set is the source of truth, and the OS tables follow it.
+`nox/vyper/tests/test_os_abi.py`, part of `tools/run_tests.sh`, compiles
+the set with the pinned vyper and fails when an entry of `kinds.rs`,
+`views.rs` or `market/topics.rs` has no function or event of the same
+signature, selector, argument forms and indexed parameters in the contract
+its slot names. Each config slot is served by a contract of the set
+(`Settlement`, `PublisherBond`, `Jury`, `ReleaseRegistry`), has none
+(`NoxToken`, `Escrow`, `ListingRegistry`, `ProofAnchor`, `AmountPolicy`,
+`ProofBounty`), or is exempt (`ShieldPool`: the deployed Sepolia pool,
+Solidity; the Vyper NoxShieldPool ABI differs and is aligned separately);
+entries on a slot with none or exempt are not compared. The differences
+that remain:
 
 | OS expects | Vyper set has | Where the OS uses it |
 |---|---|---|
-| `withdrawCredit(address)` 0x6c8cc9d9 on the settlement (kind 17) | `withdraw_credit(address)` 0x1233f45e | wallet and meter withdrawals |
-| `claimPool(uint8,uint64,address)` 0xd8c04440 (kind 26) | `claim_pool(uint8,uint256,address)` 0x5ffbb9ba | creator and work pool claims |
-| `GRACE()`, `feeBps()`, `eip712Domain()` on the settlement (views 16 to 18) | absent; `GRACE` and the fee are constants with no getter | meter, wallet, settle start-up check |
-| `bond`, `setDeliveryAgent`, `requestUnbond`, `withdraw` (kinds 2 to 5); `bondOf`, `deliveryAgentOf`, `MIN_BOND`, `UNBOND_DELAY`, `escrow()`, `eip712Domain()` on the bond (views 30, 32 to 34, 36, 37) | absent | the publisher bond of the Listing market; settle start-up check |
-| `FeeTaken(bytes32,uint256,uint64)` | `FeeTaken(bytes32,uint256,uint256)` | `settle_proto/src/market/topics.rs` |
-| `Slashed` with `reason` indexed: four topics, one data word (`market/bond.rs`) | `reason` not indexed: three topics, two data words | `settle_proto/src/market/bond.rs` |
-| `claim(uint64,address)` 0x881a1ce0 and views 60, 61 on the Shield pool (kind 20) | `NoxShieldPool.claim(address,address)` 0x21c0b342; no `claimable`, no `amountPolicy` | the CLAIM of the meter |
+| `bond`, `setDeliveryAgent`, `requestUnbond`, `withdraw` (kinds 2 to 5); `bondOf`, `deliveryAgentOf`, `MIN_BOND` (views 30, 32, 33), all on the `PublisherBond` slot | absent from `NoxMachineBond` | the publisher bond of the Listing market (`capsule_wallet_nonos/src/wallet/publisher/market.rs`), offered only where the slot holds a Listing bond; the test lists these seven entries and requires them absent from `NoxMachineBond` |
 | the proof bounty: kind 31, events `Posted`, `Won`, `Unmet` | no contract | `nonos_nox_work`, `settle_proto/src/market/proof.rs` |
+| `claim(uint64,address)` 0x881a1ce0 (kind 20), `claimable(uint64,address)` and `amountPolicy()` (views 60, 61) on the Shield pool | `NoxShieldPool.claim(address,address)` 0x21c0b342 and `owed(address,address)` 0x28079e4a; no `amountPolicy` | the meter CLAIM and ORDER_STATUS, settle start-up check of the pool, `shield_core` claim and recoverable read; these follow the deployed Sepolia pool (Solidity) and are aligned separately |
+| `shield_core` other pool calls (`betaRefund`, `betaRefundable`, `commitRoot`, deposits and settlement) and the pool `AmountPolicy` (views 70 to 75); `nonos_nox_config` `SHIELD_EVENTS` | `NoxShieldPool` has `settle(bytes,bytes,address)`, `spent`, `root`, `count`, one event `Transfer(uint256,bytes32)` and no policy | `shield_core`, `capsule_shield`, the ORDER_NEW of the meter; those of the Sepolia pool, as above |
 
 Selectors are reproduced by `vyper -f method_identifiers
 nox/vyper/src/<Contract>.vy` and `cast sig "<signature>"`; events by
 `vyper -f abi nox/vyper/src/<Contract>.vy`.
 
-The other settlement, bond, jury and registry selectors in kinds 13 to 30
-and views 10 to 15, 31, 35 and 80 to 82 match, as do the other market events
-and `ChannelOpened` and `Purchased`.
-
-`capsule_nox_settle/src/chain/check.rs` treats a contract as not deployed
-when its start-up check fails. Against the Vyper set every work contract
-fails the token flags above; the settlement and the bond also fail the
-domain read (views 18 and 37), and the bond fails `UNBOND_DELAY()` and
-`escrow()` (views 34 and 36).
+The settlement `GRACE()` and the settlement and bond
+`eip712Domain()` are getters of the Vyper set: `GRACE` mirrors
+`settle_channels.vy`, and each domain is the one `eip712_sig.vy` and
+`bond_slash.vy` sign under (`nox/vyper/tests/test_domain_views.py`). The OS
+reads no fee from the settlement: the fee is `FEE_DIVISOR` in
+`fee_split.vy`, a tenth, and no OS code needs it. The bond has no
+`UNBOND_DELAY()` or `escrow()`, so `capsule_nox_settle/src/chain/check.rs`
+reads neither; it checks the settlement and the bond by their domains.
+Against the Vyper set every work contract still fails the token flags
+above.
 
 ## Constants
 

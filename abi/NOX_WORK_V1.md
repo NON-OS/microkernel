@@ -7,7 +7,8 @@ the TPM quote. The calls, events and structs of each contract are on
 [NOX_WORK_V1_CALLS.md](NOX_WORK_V1_CALLS.md). The Vyper sources are the
 source of truth. Where the tables of the OS (`userland/settle_proto/src/kinds.rs`,
 `views.rs`, `market/topics.rs`) disagree with them, the differences are
-listed once, in `docs/nox/os-contracts.md`, "OS and Vyper ABI differences".
+listed once, in `docs/nox/os-contracts.md`, "OS and Vyper ABI differences",
+and `nox/vyper/tests/test_os_abi.py` fails on any other.
 
 ## 1. Contracts and config slots
 
@@ -118,8 +119,9 @@ keyring op 30, low s, v 27 or 28):
     typehash 0xbf243e78bed2fab9e21076f3679039139c8f60480e9ef6b286d9ccb06e7154e0
 
 Both domains are `EIP712Domain(string name,string version,uint256 chainId,
-address verifyingContract)`, computed per call. Neither contract exposes
-`eip712Domain()`.
+address verifyingContract)`, computed per call. Each contract returns its
+own from `eip712Domain()` (EIP-5267): fields `0x0f`, the name, "1", the
+chain id, the contract, a zero salt and no extensions.
 
 | kind | name | subject | body | checked on chain by |
 |---|---|---|---|---|

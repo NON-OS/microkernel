@@ -15,28 +15,32 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The topic0 of every log the market feed reads, from the five work
-//! contracts. Each is keccak256 of its signature, pinned by tests/market.rs.
+//! contracts. Each is keccak256 of its signature, pinned by tests/market.rs;
+//! each event of a contract in nox/vyper/src, with its indexed parameters,
+//! is held to the compiled contract by nox/vyper/tests/test_os_abi.py.
 
-/// (signature, topic0) for each event, in the order the feed lists them.
-pub const SIGNATURES: [(&str, [u8; 32]); 18] = [
-    (LISTED, LISTED_TOPIC),
-    (DELISTED, DELISTED_TOPIC),
-    (ORDER_CLOSED, ORDER_CLOSED_TOPIC),
-    (BOUNTY_POSTED, BOUNTY_POSTED_TOPIC),
-    (BOUNTY_CLOSED, BOUNTY_CLOSED_TOPIC),
-    (FEE_TAKEN, FEE_TAKEN_TOPIC),
-    (JURY_OPENED, JURY_OPENED_TOPIC),
-    (JURY_DRAWN, JURY_DRAWN_TOPIC),
-    (VERDICT, VERDICT_TOPIC),
-    (JURY_FAILED, JURY_FAILED_TOPIC),
-    (VERDICT_FINAL, VERDICT_FINAL_TOPIC),
-    (REGISTERED, REGISTERED_TOPIC),
-    (SLASHED, SLASHED_TOPIC),
-    (EXIT_REQUESTED, EXIT_REQUESTED_TOPIC),
-    (BOND_CHANGED, BOND_CHANGED_TOPIC),
-    (PROOF_POSTED, PROOF_POSTED_TOPIC),
-    (PROOF_WON, PROOF_WON_TOPIC),
-    (PROOF_UNMET, PROOF_UNMET_TOPIC),
+/// (signature, topic0, the positions of its indexed parameters) for each
+/// event, in the order the feed lists them. A reader takes the indexed
+/// parameters as topics after topic0, in order, and the rest as data words.
+pub const SIGNATURES: [(&str, [u8; 32], &[u8]); 18] = [
+    (LISTED, LISTED_TOPIC, &[0, 1]),
+    (DELISTED, DELISTED_TOPIC, &[0]),
+    (ORDER_CLOSED, ORDER_CLOSED_TOPIC, &[0]),
+    (BOUNTY_POSTED, BOUNTY_POSTED_TOPIC, &[0, 1]),
+    (BOUNTY_CLOSED, BOUNTY_CLOSED_TOPIC, &[0]),
+    (FEE_TAKEN, FEE_TAKEN_TOPIC, &[0]),
+    (JURY_OPENED, JURY_OPENED_TOPIC, &[0, 2]),
+    (JURY_DRAWN, JURY_DRAWN_TOPIC, &[0]),
+    (VERDICT, VERDICT_TOPIC, &[0]),
+    (JURY_FAILED, JURY_FAILED_TOPIC, &[0]),
+    (VERDICT_FINAL, VERDICT_FINAL_TOPIC, &[0]),
+    (REGISTERED, REGISTERED_TOPIC, &[0, 1, 2]),
+    (SLASHED, SLASHED_TOPIC, &[0, 2]),
+    (EXIT_REQUESTED, EXIT_REQUESTED_TOPIC, &[0]),
+    (BOND_CHANGED, BOND_CHANGED_TOPIC, &[0]),
+    (PROOF_POSTED, PROOF_POSTED_TOPIC, &[0, 1]),
+    (PROOF_WON, PROOF_WON_TOPIC, &[0, 1]),
+    (PROOF_UNMET, PROOF_UNMET_TOPIC, &[0]),
 ];
 
 pub const LISTED: &str = "Listed(bytes32,bytes32,uint8,uint8,uint256,address)";
@@ -64,10 +68,10 @@ pub const BOUNTY_CLOSED_TOPIC: [u8; 32] = [
     0x36, 0x01, 0x05, 0xfd, 0x82, 0xa0, 0x95, 0xbb, 0x07, 0x83, 0x99, 0x86, 0xdb, 0x2b, 0x02, 0x3d,
     0xe9, 0x5f, 0xe2, 0x86, 0x41, 0x96, 0xc9, 0x07, 0xad, 0x38, 0xec, 0xf0, 0x42, 0x2c, 0xc7, 0xe6,
 ];
-pub const FEE_TAKEN: &str = "FeeTaken(bytes32,uint256,uint64)";
+pub const FEE_TAKEN: &str = "FeeTaken(bytes32,uint256,uint256)";
 pub const FEE_TAKEN_TOPIC: [u8; 32] = [
-    0x3f, 0x12, 0xc4, 0x8f, 0x41, 0x34, 0x8a, 0x5b, 0xad, 0xa0, 0x71, 0x55, 0xdf, 0x90, 0x74, 0x4c,
-    0x7b, 0xe3, 0x1d, 0xc7, 0x5b, 0xa3, 0x70, 0x44, 0xd9, 0xc7, 0x25, 0xa3, 0x1a, 0x41, 0x94, 0x89,
+    0x21, 0xc9, 0xe9, 0xbe, 0x88, 0x9f, 0xaa, 0xce, 0xdb, 0x1b, 0x81, 0xbf, 0x0f, 0x67, 0x73, 0xa0,
+    0x41, 0xad, 0x87, 0xa7, 0x31, 0x08, 0xf2, 0x55, 0xaa, 0x56, 0x82, 0x84, 0x4b, 0xcb, 0x70, 0xa4,
 ];
 pub const JURY_OPENED: &str = "JuryOpened(bytes32,uint8,bytes32,uint64)";
 pub const JURY_OPENED_TOPIC: [u8; 32] = [

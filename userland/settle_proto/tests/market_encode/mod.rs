@@ -14,9 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Each market record written back as its log, from the events' Solidity
-//! declarations (indexed fields as topics, the rest as words), apart from
-//! the readers, so a field read from the wrong place does not come back.
+//! Each market record written back as its log, from the events'
+//! declarations in nox/vyper/src, or the Solidity reference for the proof
+//! bounty (indexed fields as topics, the rest as words), apart from the
+//! readers, so a field read from the wrong place does not come back.
 
 use nonos_settle_proto::market::*;
 
@@ -73,7 +74,7 @@ pub fn encode(r: &Record) -> (Vec<[u8; 32]>, Vec<u8>) {
             log(&[REGISTERED_TOPIC, machine_id, a(operator), a(owner)], &[release, n(amount)])
         }
         Slashed { machine_id, reason, prover, amount } => {
-            log(&[SLASHED_TOPIC, machine_id, n(reason.into()), a(prover)], &[n(amount)])
+            log(&[SLASHED_TOPIC, machine_id, a(prover)], &[n(reason.into()), n(amount)])
         }
         ExitRequested { machine_id, withdrawable_at } => {
             log(&[EXIT_REQUESTED_TOPIC, machine_id], &[n(withdrawable_at.into())])

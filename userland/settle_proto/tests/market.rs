@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The market feed readers against the contracts' own logs: the fixture
-//! is a market run through all eighteen events and written as emitted
+//! is a market run through all eighteen events and written as emitted, with
+//! FeeTaken and Slashed in the Vyper set layout
 //! (nox/package/contracts/test/unit/MarketFeedFixture.t.sol). Each log is
 //! read, written back by the encoder of this file and must come out byte for
 //! byte; every kind is seen; and the strict rules each refuse a log.
@@ -55,8 +56,19 @@ fn fixture() -> Vec<Log> {
 
 #[test]
 fn every_topic_is_its_signatures_keccak() {
-    for (sig, topic) in SIGNATURES {
+    for (sig, topic, indexed) in SIGNATURES {
         assert_eq!(<[u8; 32]>::from(Keccak256::digest(sig.as_bytes())), topic, "{sig}");
+        let params = sig[sig.find('(').unwrap() + 1..sig.len() - 1].split(',').count();
+        assert!(indexed.windows(2).all(|w| w[0] < w[1]), "{sig}");
+        assert!(indexed.iter().all(|i| usize::from(*i) < params) && indexed.len() <= 3, "{sig}");
+    }
+}
+
+#[test]
+fn every_emitted_log_has_one_topic_per_indexed_parameter() {
+    for (_, topics, _) in fixture() {
+        let (sig, _, indexed) = SIGNATURES.iter().find(|(_, t, _)| *t == topics[0]).unwrap();
+        assert_eq!(topics.len(), 1 + indexed.len(), "{sig}");
     }
 }
 
