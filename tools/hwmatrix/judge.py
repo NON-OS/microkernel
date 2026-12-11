@@ -33,7 +33,8 @@ QEMU_EXIT = "HWM-QEMU-EXIT"
 TIMEOUT = "HWM-TIMEOUT"
 SELFTEST = "HWM-SELFTEST"
 DEVICE = "HWM-DEVICE"
-CODES = (FIRMWARE_REFUSED, NO_LOADER, PANIC, SPAWN, QEMU_EXIT, TIMEOUT, SELFTEST, DEVICE)
+NOT_IN_IMAGE = "HWM-NOT-IN-IMAGE"
+CODES = (FIRMWARE_REFUSED, NO_LOADER, PANIC, SPAWN, QEMU_EXIT, TIMEOUT, SELFTEST, DEVICE, NOT_IN_IMAGE)
 
 # The boot manager of OVMF, when the loader of the image fails its signature check.
 DENIED = re.compile(r"failed to load Boot\w+ .*: Access Denied")
@@ -58,7 +59,7 @@ def launcher_ending(out):
     return QEMU_EXIT
 
 
-def judge(launcher_rc, launcher_out, log, checker_rc, expect):
+def judge(launcher_rc, launcher_out, log, checker_rc, expect, spawn=()):
     """(status, [(code, detail)]) in the order a reader checks them."""
     bad = []
     denied = DENIED.search(log)
@@ -77,6 +78,9 @@ def judge(launcher_rc, launcher_out, log, checker_rc, expect):
     if checker_rc != 0:
         bad.append((SELFTEST, f"attack_suite_check exit {checker_rc}"))
     bad += [(DEVICE, f"no line {line!r}") for line in expect if line not in log]
+    # A driver the image never started: the row tested nothing of its device.
+    bad += [(NOT_IN_IMAGE, f"{name} never spawned; the image does not carry it")
+            for name in spawn if f"[SPAWN] name={name} " not in log]
     return (FAIL if bad else PASS), bad
 
 

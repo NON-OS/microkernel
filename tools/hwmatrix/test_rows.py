@@ -28,7 +28,7 @@ from nonos_qemu import lanes
 # Which Row fields each axis may change (expect and covers follow the axis).
 AXIS_FIELDS = {"cpu": {"cpu"}, "firmware": {"firmware"}, "memory": {"mem_gb"}, "smp": {"smp"},
                "device": {"lanes", "tpm", "nvme", "sata"}, "baseline": set()}
-FREE = {"name", "axis", "expect", "covers"}
+FREE = {"name", "axis", "expect", "covers", "spawn"}
 DEVICES = {"nvme", "ahci", "virtio-blk", "virtio-net", "e1000", "e1000e", "rtl8139", "qemu-xhci",
            "usb-storage", "intel-hda", "tpm-crb", "tpm-tis"}
 
@@ -63,7 +63,7 @@ class Table(unittest.TestCase):
             self.assertEqual("--install-target" in argv, row.nvme)
             words = shlex.split(launch.environment(row, "sata.img", base={})["NONOS_QEMU_EXTRA"])
             self.assertEqual("-cpu" in words, bool(row.cpu))
-            self.assertEqual("ide-hd,bus=ide.0,drive=hwm-sata" in words, row.sata)
+            self.assertEqual("ide-hd,bus=ide.1,drive=hwm-sata" in words, row.sata)
             backed = shlex.split(launch.environment(row, "s.img", base={}, ram_file="r.ram")["NONOS_QEMU_EXTRA"])
             self.assertIn(f"memory-backend-file,id=hwm-ram,size={row.mem_gb}G,mem-path=r.ram,share=on", backed)
             self.assertEqual(backed[backed.index("memory-backend=hwm-ram") - 1], "-machine")

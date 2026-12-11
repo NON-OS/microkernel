@@ -36,14 +36,17 @@ BASELINE = Row(
 
 def nic(model):
     return vary(BASELINE, f"x86-dev-{model}", "device", lanes=(f"nic={model}",),
-                expect=(f"[NET-CORE] bind: interface up on driver.{model}_0", LEASE), covers=(model,))
+                expect=(f"[NET-CORE] bind: interface up on driver.{model}_0", LEASE), covers=(model,),
+                spawn=(f"driver.{model}_0",))
 
 
 DEVICE_ROWS = [
     vary(BASELINE, "x86-dev-nvme", "device", nvme=True,
          expect=("nvme: serving controller",), covers=("nvme",)),
+    # The boot stick is the q35 AHCI port 0 in every row; this row adds a
+    # second disk on port 1.
     vary(BASELINE, "x86-dev-ahci", "device", sata=True,
-         expect=("serving port 0",), covers=("ahci",)),
+         expect=("[ahci] port 1: disk",), covers=("ahci",)),
     nic("e1000"),
     nic("e1000e"),
     nic("rtl8139"),

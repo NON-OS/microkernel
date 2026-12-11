@@ -40,12 +40,14 @@ class Row:
     tpm: bool = False
     # A blank NVMe disk beside the stick (nonos-qemu --install-target).
     nvme: bool = False
-    # A SATA disk on the ICH9 AHCI of the q35, port 0.
+    # A second SATA disk on the ICH9 AHCI of the q35, port 1 (the stick is port 0).
     sata: bool = False
     # Lines the kernel or a driver must write once it serves the device.
     expect: tuple = ()
     # The devices this row is the evidence for, as the matrix lists them.
     covers: tuple = field(default=())
+    # Services the image must spawn for the row to test its device at all.
+    spawn: tuple = ()
 
     def describe(self):
         """The configuration as the record and the page show it."""

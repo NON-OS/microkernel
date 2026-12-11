@@ -75,7 +75,7 @@ def row_record(row, ctx):
     log = open(serial, "rb").read() if os.path.exists(serial) else b""
     text = log.decode(errors="replace")
     checker = selftest(ctx.root, serial, serial + ".selftest.json") if log else 2
-    status, failures = judge.judge(rc, out, text, checker, row.expect)
+    status, failures = judge.judge(rc, out, text, checker, row.expect, row.spawn)
     qemu.update(command=line, tcg_dropped=[] if ctx.runner.kvm else list(tcg.dropped(out)))
     logname = f"logs/{row.name}.log.gz"
     rec = record.build(**base, qemu=qemu,

@@ -21,6 +21,7 @@ NONOS_QEMU_EXTRA words where it has none (the CPU model, the SATA disk, the
 Secure Boot flash)."""
 
 import os
+import re
 import shlex
 
 LAUNCHER = "tools/nonos-qemu"
@@ -56,8 +57,9 @@ def extra_words(row, sata_disk, ram_file=None):
         # The Secure Boot build keeps its variables behind SMM.
         words += ["-global", "driver=cfi.pflash01,property=secure,value=on"]
     if row.sata:
+        # ide.0 is the port of the boot stick, from the launcher -drive.
         words += ["-drive", f"file={sata_disk},if=none,id=hwm-sata,format=raw",
-                  "-device", "ide-hd,bus=ide.0,drive=hwm-sata"]
+                  "-device", "ide-hd,bus=ide.1,drive=hwm-sata"]
     return words
 
 
@@ -65,6 +67,10 @@ def argv(row, image, serial, timeout, python="python3"):
     args = [python, LAUNCHER, "--image", image, "--fresh", "--headless", "--net", "isolated",
             "--smp", str(row.smp), "--mem", f"{row.mem_gb}G", "--serial", serial,
             "--timeout", str(timeout), "--expect", UNTIL]
+    # The device lines too: some (USB enumeration under TCG) come after the
+    # attack suite end, and the boot must run until they do.
+    for line in row.expect:
+        args += ["--expect", re.escape(line)]
     if row.tpm:
         args.append("--tpm")
     if row.nvme:

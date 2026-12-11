@@ -58,6 +58,12 @@ class Judge(unittest.TestCase):
         self.assertEqual([c for c, _ in bad], [j.FIRMWARE_REFUSED, j.SELFTEST])
         self.assertIsNone(j.launcher_ending(out))
 
+    def test_a_driver_the_image_never_started(self):
+        log = LOADER + "[SPAWN] name=driver.virtio_net0 pid=0x1\n"
+        for spawn, want in (((), []), (("driver.virtio_net0",), []), (("driver.e1000_0",), [j.NOT_IN_IMAGE])):
+            _, bad = j.judge(0, "", log, 0, (), spawn)
+            self.assertEqual([c for c, _ in bad], want, spawn)
+
     def test_launcher_endings(self):
         self.assertEqual(j.launcher_ending(OUTS["stopped"]), j.QEMU_EXIT)
         self.assertEqual(j.launcher_ending(OUTS["timeout"]), j.TIMEOUT)
