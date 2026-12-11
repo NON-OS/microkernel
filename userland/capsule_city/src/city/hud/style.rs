@@ -22,6 +22,8 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::roles::INK as R;
 use nonos_toolkit::design::size::{CARD_RADIUS, PILL_H};
 use nonos_toolkit::design::spacing::SPACE;
+use nonos_toolkit::design::text_role::TextRole;
+use nonos_toolkit::font::ttf::MIN_UI_PX;
 
 /// `c` seen through, at `alpha` of 255.
 pub const fn through(c: u32, alpha: u32) -> u32 {
@@ -46,9 +48,11 @@ pub const ON_FILL: u32 = R.on_accent;
 /// The districts of the map, alternating between the raised and the plain surface.
 pub const DISTRICTS: [u32; 2] = [R.raised, R.surface];
 
-pub const SMALL: f32 = 12.0;
-pub const BODY: f32 = 14.0;
-pub const TITLE: f32 = 22.0;
+/// Type from the design system: small text at its readable floor, body and
+/// titles at their text roles.
+pub const SMALL: f32 = MIN_UI_PX;
+pub const BODY: f32 = TextRole::Body.px();
+pub const TITLE: f32 = TextRole::Title.px();
 
 /// Space between the screen edge and a panel, and inside a panel.
 pub const MARGIN: u32 = SPACE[3] as u32;
