@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! `getdents64`. The guest walks the listing this capsule took when the
-//! directory was opened, one bufferful at a time.
+//! `getdents64` and the old `getdents`. The guest walks the listing this
+//! capsule took when the directory was opened, one bufferful at a time, in
+//! the record layout of the call it made (dirent.rs, dirent_old.rs).
 
 use alloc::vec::Vec;
 
@@ -24,8 +24,20 @@ use crate::linux::abi::errno;
 use crate::linux::guest::{Guest, Kind};
 
 use super::dirent::{encode, record_len, DT_UNKNOWN};
+use super::dirent_old::{encode_old, record_len_old};
+
+type Len = fn(&[u8]) -> usize;
+type Encode = fn(&mut Vec<u8>, &[u8], u64, u8);
 
 pub fn getdents64(guest: &mut Guest, fd: u64, buf: u64, len: u64) -> u64 {
+    list(guest, fd, buf, len, record_len, encode)
+}
+
+pub fn getdents(guest: &mut Guest, fd: u64, buf: u64, len: u64) -> u64 {
+    list(guest, fd, buf, len, record_len_old, encode_old)
+}
+
+fn list(guest: &mut Guest, fd: u64, buf: u64, len: u64, size: Len, put: Encode) -> u64 {
     let Some(entry) = guest.fds.get(fd as usize) else {
         return errno::fail(errno::EBADF);
     };
@@ -36,10 +48,10 @@ pub fn getdents64(guest: &mut Guest, fd: u64, buf: u64, len: u64) -> u64 {
     let mut at = entry.offset as usize;
     while at < entry.names.len() {
         let name = entry.names[at].as_bytes();
-        if out.len() + record_len(name) > len as usize {
+        if out.len() + size(name) > len as usize {
             break;
         }
-        encode(&mut out, name, at as u64, DT_UNKNOWN);
+        put(&mut out, name, at as u64, DT_UNKNOWN);
         at += 1;
     }
     /*

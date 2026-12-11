@@ -38,6 +38,7 @@ pub fn file_ops(guest: &mut Guest, tid: u32, nr: u64, a: [u64; 6]) -> Option<u64
         nr::OPEN => file::openat(guest, flags::AT_FDCWD, a[0], a[1], a[2]),
         nr::LSEEK => file::lseek(guest, a[0], a[1], a[2]),
         nr::GETDENTS64 => file::getdents64(guest, a[0], a[1], a[2]),
+        nr::GETDENTS => file::getdents(guest, a[0], a[1], a[2]),
         nr::EPOLL_CREATE1 => file::epoll_create1(guest, a[0]),
         /* The size is a hint Linux ignores past checking it is positive. */
         nr::EPOLL_CREATE if a[0] as u32 as i32 <= 0 => errno::fail(errno::EINVAL),
