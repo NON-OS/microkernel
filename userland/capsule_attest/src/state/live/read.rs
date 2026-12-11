@@ -35,7 +35,7 @@ pub fn table() -> Option<Vec<ProcStatEntry>> {
         let mut buf = vec![0u8; HEADER_LEN.checked_add(room.checked_mul(ENTRY_LEN)?)?];
         let written = usize::try_from(mk_proc_stat(buf.as_mut_ptr(), asked)).ok()?.min(room);
         let at = |i: usize| HEADER_LEN + i * ENTRY_LEN;
-        // SAFETY: eKisNonos <ekisanon@proton.me> - entry i ends at at(i + 1) <= buf.len(),
+        // SAFETY: entry i ends at at(i + 1) <= buf.len(),
         // as i < written <= room, and an entry is plain data read unaligned.
         let entry = |i| unsafe { core::ptr::read_unaligned(buf.as_ptr().add(at(i)) as *const ProcStatEntry) };
         Some((0..written).map(entry).collect())

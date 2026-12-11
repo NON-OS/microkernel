@@ -30,7 +30,7 @@ use core::sync::atomic::{compiler_fence, Ordering};
 pub(crate) fn wipe(buf: &mut [u8]) {
     for byte in buf.iter_mut() {
         /*
-         * SAFETY: ek@nonos.systems - a byte inside a slice this call owns
+         * SAFETY: a byte inside a slice this call owns
          * mutably, written through a raw pointer only to defeat the
          * optimiser dead-store elimination.
          */

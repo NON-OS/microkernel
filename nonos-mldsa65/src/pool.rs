@@ -30,7 +30,7 @@ const SLOTS: usize = 4;
 #[repr(C, align(16))]
 struct Slots(UnsafeCell<[[u8; SLOT]; SLOTS]>);
 
-// SAFETY: eKisNonos <ekisanon@proton.me> - each slot is handed to one holder at a time,
+// SAFETY: each slot is handed to one holder at a time,
 // guarded by its own flag in TAKEN.
 unsafe impl Sync for Slots {}
 
@@ -38,7 +38,7 @@ static MEM: Slots = Slots(UnsafeCell::new([[0; SLOT]; SLOTS]));
 static TAKEN: [AtomicBool; SLOTS] = [const { AtomicBool::new(false) }; SLOTS];
 
 fn slot(i: usize) -> *mut u8 {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - i < SLOTS, so the pointer is in MEM.
+    // SAFETY: i < SLOTS, so the pointer is in MEM.
     unsafe { (*MEM.0.get())[i].as_mut_ptr() }
 }
 
@@ -58,7 +58,7 @@ extern "C" fn nonos_mldsa65_malloc(size: usize) -> *mut u8 {
 #[no_mangle]
 extern "C" fn nonos_mldsa65_free(p: *mut u8) {
     if let Some(i) = (0..SLOTS).find(|i| slot(*i) == p) {
-        // SAFETY: eKisNonos <ekisanon@proton.me> - the slot belongs to the caller until
+        // SAFETY: the slot belongs to the caller until
         // its flag is cleared below; wiped so the next holder sees zeros.
         unsafe { core::ptr::write_bytes(p, 0, SLOT) };
         TAKEN[i].store(false, Ordering::Release);

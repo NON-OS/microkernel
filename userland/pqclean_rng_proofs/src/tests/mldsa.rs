@@ -59,10 +59,10 @@ fn the_c_hook_returns_failure_and_hands_over_zeros() {
     let _t = turn();
     fail_draws(Some((1, false)));
     let mut buf = [0xAAu8; 48];
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `buf` is 48 writable bytes.
+    // SAFETY: `buf` is 48 writable bytes.
     assert_eq!(unsafe { randombytes(buf.as_mut_ptr(), buf.len()) }, -1);
     assert_eq!(buf, [0; 48]);
-    // SAFETY: as above.
+    // SAFETY: `buf` is the same 48 writable bytes.
     assert_eq!(unsafe { randombytes(buf.as_mut_ptr(), buf.len()) }, 0);
     assert_ne!(buf, [0; 48]);
 }

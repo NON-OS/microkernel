@@ -27,7 +27,7 @@ use crate::Error;
 pub fn sign(sk: &SecretKey, msg: &[u8], rand: Source<'_>) -> Result<[u8; SIG_LEN], Error> {
     let mut sig = [0u8; SIG_LEN];
     let mut len = 0usize;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - `sig` holds SIG_LEN, the most the C writes.
+    // SAFETY: `sig` holds SIG_LEN, the most the C writes.
     let rc = with_source(rand, || unsafe {
         let (m, n) = (msg.as_ptr(), msg.len());
         PQCLEAN_MLDSA65_CLEAN_crypto_sign_signature(
@@ -51,7 +51,7 @@ pub fn sign(sk: &SecretKey, msg: &[u8], rand: Source<'_>) -> Result<[u8; SIG_LEN
 /// other calls, so only one call is ever inside the C and its memory.
 pub fn verify(pk: &[u8; PUBLIC_LEN], msg: &[u8], sig: &[u8; SIG_LEN]) -> bool {
     let mut none = |_: &mut [u8]| false;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the lengths are the fixed sizes the C reads.
+    // SAFETY: the lengths are the fixed sizes the C reads.
     let rc = with_source(&mut none, || unsafe {
         let (m, n) = (msg.as_ptr(), msg.len());
         PQCLEAN_MLDSA65_CLEAN_crypto_sign_verify(sig.as_ptr(), SIG_LEN, m, n, pk.as_ptr())

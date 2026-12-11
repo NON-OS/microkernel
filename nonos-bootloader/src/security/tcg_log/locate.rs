@@ -29,13 +29,13 @@ pub(super) fn locate(bs: &BootServices) -> Option<(u64, u64)> {
     let handles = bs.locate_handle_buffer(SearchType::ByProtocol(&Tcg2Protocol::GUID)).ok()?;
     let handle = *handles.first()?;
     let params = OpenProtocolParams { handle, agent: bs.image_handle(), controller: None };
-    /* SAFETY: eKisNonos <ekisanon@proton.me> - GetProtocol opens without taking ownership. */
+    /* SAFETY: GetProtocol opens without taking ownership. */
     let proto =
         unsafe { bs.open_protocol::<Tcg2Protocol>(params, OpenProtocolAttributes::GetProtocol) }
             .ok()?;
     let tcg2 = &*proto as *const Tcg2Protocol as *mut Tcg2Protocol;
     let (mut start, mut last, mut truncated) = (0u64, 0u64, false);
-    /* SAFETY: eKisNonos <ekisanon@proton.me> - an open protocol and three live out-pointers. */
+    /* SAFETY: an open protocol and three live out-pointers. */
     let status = unsafe {
         ((*tcg2).get_event_log)(tcg2, FORMAT_TCG_2, &mut start, &mut last, &mut truncated)
     };

@@ -40,14 +40,15 @@ pub(crate) fn with_source<T>(source: Source<'_>, f: impl FnOnce() -> T) -> Optio
         core::hint::spin_loop();
     }
     FAILED.store(false, Ordering::Relaxed);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - BUSY makes this the only writer and reader
+    // SAFETY: BUSY makes this the only writer and reader
     // of LENT; the pointer is dropped before `source` borrow ends.
     unsafe {
         let p: *mut (dyn FnMut(&mut [u8]) -> bool + '_) = source;
         LENT = Some(core::mem::transmute::<*mut (dyn FnMut(&mut [u8]) -> bool + '_), Lent>(p));
     }
     let out = f();
-    // SAFETY: eKisNonos <ekisanon@proton.me> - as above.
+    // SAFETY: BUSY still makes this the only writer of LENT, and clearing
+    // it ends the lent pointer before the borrow of the source does.
     unsafe { LENT = None };
     let failed = FAILED.load(Ordering::Relaxed);
     BUSY.store(false, Ordering::Release);
@@ -56,7 +57,7 @@ pub(crate) fn with_source<T>(source: Source<'_>, f: impl FnOnce() -> T) -> Optio
 
 #[no_mangle]
 extern "C" fn nonos_mldsa65_randombytes(buf: *mut u8, n: usize) -> i32 {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - only reached from inside `with_source`,
+    // SAFETY: only reached from inside `with_source`,
     // which holds BUSY; `buf` is `n` writable bytes the C owns.
     unsafe {
         let out = core::slice::from_raw_parts_mut(buf, n);

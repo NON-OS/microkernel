@@ -41,7 +41,7 @@ pub(crate) type Source<'a> = &'a mut dyn FnMut(&mut [u8]) -> bool;
 pub fn keypair(rand: Source<'_>) -> Result<([u8; PUBLIC_LEN], SecretKey), Error> {
     let mut pk = [0u8; PUBLIC_LEN];
     let mut sk = SecretKey([0u8; SECRET_LEN]);
-    // SAFETY: eKisNonos <ekisanon@proton.me> - both buffers are the sizes the C writes.
+    // SAFETY: both buffers are the sizes the C writes.
     let rc = with_source(rand, || unsafe {
         PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair(pk.as_mut_ptr(), sk.0.as_mut_ptr())
     });

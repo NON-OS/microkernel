@@ -39,7 +39,7 @@ impl Drop for SecretKey {
 }
 
 pub(crate) fn wipe(buf: &mut [u8]) {
-    // SAFETY: eKisNonos <ekisanon@proton.me> - volatile writes to a buffer we own, so the
+    // SAFETY: volatile writes to a buffer we own, so the
     // compiler cannot drop them as dead stores.
     buf.iter_mut().for_each(|b| unsafe { core::ptr::write_volatile(b, 0) });
 }
