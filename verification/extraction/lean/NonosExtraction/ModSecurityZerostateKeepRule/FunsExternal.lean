@@ -18,22 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_security_zerostate_keep_rule
 
-/-- [core::iter::adapters::zip::{impl core::iter::traits::iterator::Iterator<(Clause0_Item, Clause1_Item)> for core::iter::adapters::zip::Zip<A, B>}::all]:
-    Source: '/rustc/library/core/src/iter/adapters/zip.rs', lines 74:0-77:16
-    Name pattern: [core::iter::adapters::zip::{core::iter::traits::iterator::Iterator<core::iter::adapters::zip::Zip<@A, @B>, (@Clause0_Item, @Clause1_Item)>}::all]
-    Visibility: public -/
-@[rust_fun
-  "core::iter::adapters::zip::{core::iter::traits::iterator::Iterator<core::iter::adapters::zip::Zip<@A, @B>, (@Clause0_Item, @Clause1_Item)>}::all"]
-axiom core.iter.adapters.zip.Zip.Insts.CoreIterTraitsIteratorIteratorPair.all
-  {A : Type} {B : Type} {F : Type} {Clause0_Item : Type} {Clause1_Item : Type}
-  (traitsiteratorIteratorInst : core.iter.traits.iterator.Iterator A
-  Clause0_Item) (traitsiteratorIteratorInst1 :
-  core.iter.traits.iterator.Iterator B Clause1_Item)
-  (opsfunctionFnMutFTuplePairBoolInst : core.ops.function.FnMut F (Clause0_Item
-  × Clause1_Item) Bool) :
-  core.iter.adapters.zip.Zip A B → F → Result (Bool ×
-    (core.iter.adapters.zip.Zip A B))
-
 /-- [core::iter::traits::iterator::Iterator::all]:
     Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 2831:4-2834:37
     Name pattern: [core::iter::traits::iterator::Iterator::all]

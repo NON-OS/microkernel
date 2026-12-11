@@ -443,6 +443,30 @@ def core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.position {
   let r ← iterPosition inst (it.slice.val.drop it.i) f 0 it.i
   Aeneas.Std.Result.ok (r.1.map (fun n => ⟨BitVec.ofNat _ n⟩), { it with i := r.2 })
 
+/-- `Iterator::all` on `Zip<A, B>`: take the next of `A`, then of `B`; stop
+    with true when either is exhausted, with false at the first pair the
+    predicate rejects. `Zip::next` asks `B` only once `A` has yielded. -/
+@[rust_fun
+  "core::iter::adapters::zip::{core::iter::traits::iterator::Iterator<core::iter::adapters::zip::Zip<@A, @B>, (@Clause0_Item, @Clause1_Item)>}::all"]
+def core.iter.adapters.zip.Zip.Insts.CoreIterTraitsIteratorIteratorPair.all
+    {A B F I1 I2 : Type} (iA : core.iter.traits.iterator.Iterator A I1)
+    (iB : core.iter.traits.iterator.Iterator B I2)
+    (inst : core.ops.function.FnMut F (I1 × I2) Bool)
+    (z : core.iter.adapters.zip.Zip A B) (f : F) :
+    Result (Bool × core.iter.adapters.zip.Zip A B) :=
+  loop (fun (st : core.iter.adapters.zip.Zip A B × F) => do
+    let (oa, a') ← iA.next st.1.fst
+    match oa with
+    | none => Aeneas.Std.Result.ok (.done (true, ⟨a', st.1.snd⟩))
+    | some x => do
+      let (ob, b') ← iB.next st.1.snd
+      match ob with
+      | none => Aeneas.Std.Result.ok (.done (true, ⟨a', b'⟩))
+      | some y => do
+        let (r, f') ← inst.call_mut st.2 (x, y)
+        if r then Aeneas.Std.Result.ok (.cont (⟨a', b'⟩, f'))
+        else Aeneas.Std.Result.ok (.done (false, ⟨a', b'⟩))) (z, f)
+
 /-- `Iterator::count` on a slice iterator: the elements left. -/
 @[rust_fun
   "core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::count"]
