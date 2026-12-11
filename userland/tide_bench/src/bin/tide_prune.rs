@@ -105,7 +105,10 @@ fn main() {
     let src = File::open(model).unwrap_or_else(|e| fail(format!("{}: {e}", model.display())));
     write(out, &rw.header, &rw.pieces, &src)
         .unwrap_or_else(|e| fail(format!("{}: {e}", out.display())));
-    let full_bytes = src.metadata().map(|m| m.len()).unwrap_or(0);
+    let full_bytes = src
+        .metadata()
+        .map(|m| m.len())
+        .unwrap_or_else(|e| fail(format!("{}: {e}", model.display())));
     println!(
         "wrote {}: {} of {} experts a layer, {:.2} GB against {:.2} GB",
         out.display(),

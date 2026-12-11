@@ -22,7 +22,7 @@
 
 use std::path::Path;
 use std::time::Instant;
-use tide_bench::{peak_rss_kib, prompts, Streamed, Threads};
+use tide_bench::{peak_rss_text, prompts, Streamed, Threads};
 use tide_engine::forward::Row;
 use tide_engine::kv::KvCache;
 use tide_engine::sample::{sample, Sampling};
@@ -108,10 +108,10 @@ fn main() {
         );
     }
     println!(
-        "{generated} tokens in {secs:.1}s: {:.2} tok/s aggregate, {:.2} GB read, KV {:.1} MiB, peak RSS {:.0} MiB",
+        "{generated} tokens in {secs:.1}s: {:.2} tok/s aggregate, {:.2} GB read, KV {:.1} MiB, peak RSS {}",
         generated as f64 / secs,
         (io.bytes_read() - read0) as f64 / 1e9,
         kv as f64 / 1048576.0,
-        peak_rss_kib() as f64 / 1024.0
+        peak_rss_text()
     );
 }

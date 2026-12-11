@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 use tide_abi::KvBits;
 use tide_bench::vault::Directory;
-use tide_bench::{asks, peak_rss_kib, prompts, Loaded, Threads};
+use tide_bench::{asks, peak_rss_text, prompts, Loaded, Threads};
 use tide_engine::engine::{Engine, ModelId, Resident};
 use tide_engine::forward::Ctx;
 use tide_engine::model::Resident as Whole;
@@ -116,9 +116,9 @@ fn main() {
         wake * 1e3 / n.max(1) as f64
     );
     println!(
-        "alive {}, asleep {}, peak RSS {:.0} MiB",
+        "alive {}, asleep {}, peak RSS {}",
         e.status(0).sessions_alive,
         e.status(0).sessions_asleep,
-        peak_rss_kib() as f64 / 1024.0
+        peak_rss_text()
     );
 }

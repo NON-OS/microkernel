@@ -37,7 +37,7 @@ mod workload;
 pub use class::{best, class_named, table};
 pub use header::header;
 pub use load::Loaded;
-pub use rss::peak_rss_kib;
+pub use rss::peak_rss_text;
 pub use streamed::Streamed;
 pub use threads::Threads;
 pub use workload::{run_prompts, workload, Run};

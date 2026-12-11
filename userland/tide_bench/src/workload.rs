@@ -66,8 +66,12 @@ pub fn run_prompts(
     while e.status(0).sessions_active > 0 {
         e.step(&mut runner, None, prompts.len()).unwrap_or_else(|e| fail(format!("{e:?}")));
     }
-    let outputs: Vec<Vec<u32>> =
-        sessions.iter().map(|s| e.poll(*s, usize::MAX).map(|p| p.0).unwrap_or_default()).collect();
+    let outputs: Vec<Vec<u32>> = sessions
+        .iter()
+        .map(|s| {
+            e.poll(*s, usize::MAX).map(|p| p.0).unwrap_or_else(|n| fail(format!("poll: errno {n}")))
+        })
+        .collect();
     Run {
         waves: e.status(0).waves,
         read: runner.io.bytes_read() - read0,

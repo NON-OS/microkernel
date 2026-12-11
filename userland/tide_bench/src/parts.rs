@@ -25,16 +25,17 @@ use tide_engine::tide::{IoError, SpanBuf};
 
 /// The files of the model whose first (or only) file is `first`.
 pub fn paths(first: &Path) -> Vec<PathBuf> {
-    let name = first.file_name().and_then(|n| n.to_str()).unwrap_or("");
-    let Some(stem) = name.strip_suffix(".gguf") else { return vec![first.to_path_buf()] };
+    // A name that is not UTF-8, or not the split form of llama.cpp, is one file.
+    let stem = first.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_suffix(".gguf"));
+    let Some(stem) = stem else { return vec![first.to_path_buf()] };
     let tail = stem.rsplitn(4, '-').collect::<Vec<_>>();
     match tail.as_slice() {
-        [count, "of", "00001", prefix] if count.len() == 5 => {
-            let n: usize = count.parse().unwrap_or(1);
-            (1..=n)
+        [count, "of", "00001", prefix] if count.len() == 5 => match count.parse::<usize>() {
+            Ok(n) if n >= 1 => (1..=n)
                 .map(|k| first.with_file_name(format!("{prefix}-{k:05}-of-{count}.gguf")))
-                .collect()
-        }
+                .collect(),
+            _ => vec![first.to_path_buf()],
+        },
         _ => vec![first.to_path_buf()],
     }
 }

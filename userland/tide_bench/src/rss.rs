@@ -15,13 +15,14 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The peak resident memory of the process, as Linux reports it.
 
-/// VmHWM from /proc/self/status, in KiB; 0 where the kernel says nothing.
-pub fn peak_rss_kib() -> u64 {
-    std::fs::read_to_string("/proc/self/status")
-        .ok()
-        .and_then(|s| {
-            let line = s.lines().find(|l| l.starts_with("VmHWM:"))?;
-            line.split_whitespace().nth(1)?.parse().ok()
-        })
-        .unwrap_or(0)
+/// VmHWM from /proc/self/status, in KiB; None where the kernel says nothing.
+fn peak_rss_kib() -> Option<u64> {
+    let s = std::fs::read_to_string("/proc/self/status").ok()?;
+    let line = s.lines().find(|l| l.starts_with("VmHWM:"))?;
+    line.split_whitespace().nth(1)?.parse().ok()
+}
+
+/// The peak as the bench programs print it: MiB, or that it is unknown.
+pub fn peak_rss_text() -> String {
+    peak_rss_kib().map_or("unknown (no VmHWM)".into(), |k| format!("{:.0} MiB", k as f64 / 1024.0))
 }
