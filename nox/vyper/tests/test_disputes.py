@@ -143,7 +143,7 @@ def test_lost_score_challenge_slashes_and_delists(m):
     with boa.env.prank(challenger):
         m.s.challengeScore(lid)
     assert m.s.held() == SEAT + JURY_FEE
-    judge(m, jury_id(m, 3, lid), [0] * 5)
+    judge(m, jury_id(m, 3, keccak(encode(["bytes32", "uint256"], [lid, 0]))), [0] * 5)
     assert m.s.credit(challenger) == SEAT
     assert m.bond.machineOf(seller.machine)[9] == 0
     assert not m.s.listingOf(lid)[2] and m.s.held() == 0

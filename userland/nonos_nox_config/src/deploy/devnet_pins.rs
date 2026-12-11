@@ -27,9 +27,9 @@
 pub(super) const BOND: [u8; 32] =
     crate::hex::hex32("5562a43af02768b9b9382ba189722eb20891050f1f3a57379078eae6a9a3b9d6");
 
-/// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 23821 bytes.
+/// NoxWorkSettlement at 0xdc64a140aa3e981100a9beca4e685f962f0cf6c9: 24264 bytes.
 pub(super) const SETTLEMENT: [u8; 32] =
-    crate::hex::hex32("b1d191ba87196b1f951b86cc902a4bf724b52d6bd3cb44c2bdb003b99c5eef4f");
+    crate::hex::hex32("9dc1791246f1556749253f535274c5fdf3df93fca54bf1c4d5ce6dfd9915649e");
 
 /// NoxJury at 0x5fc8d32690cc91d4c39d9d3abcbd16989f875707: 16804 bytes.
 pub(super) const JURY: [u8; 32] =

@@ -40,6 +40,13 @@ struct Dispute:
 jury: public(immutable(INoxJuryOpen))  # paired: the jury the bond names
 juryFee: public(immutable(uint256))
 disputes: HashMap[bytes32, Dispute]
+# Score challenges opened on each listing, and whether one is open (review
+# S1): each jury is opened on its own subject, keccak256(abi_encode(
+# listingId, n)), so a listing whose score jury failed can be challenged
+# again, one jury at a time.
+scoreChallenges: public(HashMap[bytes32, uint256])
+scoreOpen: HashMap[bytes32, bool]
+MAX_CHALLENGES: constant(uint256) = 2**32
 
 # Emitted when the score of a listing is challenged.
 event ScoreChallenged:
@@ -72,7 +79,7 @@ def contest(oid: bytes32):
     assert block.timestamp < convert(o.heldUntil, uint256), "too late"
     settle_orders.orders[oid].state = settle_orders.CONTESTED
     m: bytes32 = settle_listings.listings[o.listingId].machineId
-    self._open_dispute(SUBJECT_ORDER, oid, m, 0)
+    self._open_dispute(SUBJECT_ORDER, oid, m, 0, oid)
 
 
 @external
@@ -88,15 +95,22 @@ def challengeScore(lid: bytes32) -> bytes32:
     """
     e: settle_listings.Entry = settle_listings._entry(lid)
     assert e.active and e.listing.claimHash != empty(bytes32), "wrong state"
+    assert not self.scoreOpen[lid], "challenge open"
+    n: uint256 = self.scoreChallenges[lid]
+    assert n < MAX_CHALLENGES, "too many challenges"
+    self.scoreChallenges[lid] = n + 1
+    self.scoreOpen[lid] = True
     settle_listings._open(lid)
-    jid: bytes32 = self._open_dispute(SUBJECT_SCORE, lid, e.machineId, e.listing.stake)
+    jid: bytes32 = self._open_dispute(SUBJECT_SCORE, lid, e.machineId, e.listing.stake,
+                                      keccak256(abi_encode(lid, n)))
     log ScoreChallenged(listingId=lid, challenger=msg.sender, juryId=jid)
     return jid
 
 
 @internal
-def _open_dispute(kind: uint8, subject: bytes32, m: bytes32, deposit: uint256) -> bytes32:
-    jid: bytes32 = extcall jury.open(kind, subject, [m])
+def _open_dispute(kind: uint8, subject: bytes32, m: bytes32, deposit: uint256,
+                  jury_subject: bytes32) -> bytes32:
+    jid: bytes32 = extcall jury.open(kind, jury_subject, [m])
     self.disputes[jid] = Dispute(kind=kind, subjectId=subject, disputer=msg.sender, fee=juryFee, deposit=deposit)
     total: uint256 = juryFee + deposit
     if total != 0:
@@ -139,17 +153,19 @@ def _dispute_verdict(jid: bytes32, outcome: uint256, failed: bool, winners: DynA
             settle_orders._refund_order(d.subjectId)
         else:
             settle_orders._pay_order(d.subjectId)
-    elif failed:
-        settle_listings._settle_open(d.subjectId)
-    elif holds:
-        if d.deposit != 0:
-            settle_ledger._refund(settle_listings.listings[d.subjectId].listing.payout, d.deposit)
-        settle_listings._settle_open(d.subjectId)
     else:
-        if d.deposit != 0:
-            settle_ledger._refund(d.disputer, d.deposit)
-        self._slash(settle_listings.listings[d.subjectId].machineId, d.disputer)
-        settle_listings._forfeit_listing(d.subjectId)
+        self.scoreOpen[d.subjectId] = False
+        if failed:
+            settle_listings._settle_open(d.subjectId)
+        elif holds:
+            if d.deposit != 0:
+                settle_ledger._refund(settle_listings.listings[d.subjectId].listing.payout, d.deposit)
+            settle_listings._settle_open(d.subjectId)
+        else:
+            if d.deposit != 0:
+                settle_ledger._refund(d.disputer, d.deposit)
+            self._slash(settle_listings.listings[d.subjectId].machineId, d.disputer)
+            settle_listings._forfeit_listing(d.subjectId)
     self.disputes[jid] = empty(Dispute)
 
 

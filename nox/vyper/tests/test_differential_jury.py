@@ -85,7 +85,12 @@ def score(m, ops, votes, revealed):
     fund(m.token, m.s, CHALLENGER, SEAT + JURY_FEE)
     with boa.env.prank(CHALLENGER):
         m.s.challengeScore(lid)
-    judge(m, ops, jury_id(m, 3, lid), votes, revealed)
+    # The Vyper settlement opens score challenge n on keccak256(abi_encode(
+    # lid, n)) (review S1); the reference opens its only one on the listing.
+    subject = lid
+    if hasattr(m.s, "scoreChallenges"):
+        subject = keccak(encode(["bytes32", "uint256"], [lid, 0]))
+    judge(m, ops, jury_id(m, 3, subject), votes, revealed)
     return {"challenger": m.s.credit(CHALLENGER), "payout": m.s.credit(PAYOUT),
             "bond": m.bond.machineOf(seller.machine)[9],
             "listing": tuple(m.s.listingOf(lid))[2:], "held": m.s.held()}
