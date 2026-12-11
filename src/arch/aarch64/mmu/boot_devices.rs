@@ -46,6 +46,10 @@ pub(super) unsafe fn map_devices(boot_info: &BootInfo) {
             map_device_range(base, size, &attrs);
         }
     }
+    // The watchdog of an Apple machine, which a reboot goes through.
+    if let Ok(Some((base, size))) = boot_info.wdt {
+        map_device_range(base, size, &attrs);
+    }
     // The MSI controller is the third part of the interrupt controller: an ITS
     // is two 64 KiB frames, which can straddle a block boundary.
     if let Some((msi, _)) = boot_info.msi {

@@ -72,6 +72,7 @@ pub(super) fn populate(fdt: &Fdt, info: &mut BootInfo) -> Result<(), &'static [u
     // the devices behind them are refused DMA, never given it unconfined.
     info.darts = dart::find(fdt);
     info.mtp = crate::arch::fdt::find::mtp::find(fdt);
+    info.wdt = crate::arch::fdt::find::wdt::find(fdt);
     // So would a malformed msi-map: the messages of a function would carry
     // another device id, and reach the capsule that holds that one.
     info.msi = pci_msi_map(fdt).map_err(describe)?;

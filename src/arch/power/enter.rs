@@ -40,7 +40,12 @@ pub(crate) fn enter(off: PowerOff) -> ! {
     {
         match off {
             PowerOff::Shutdown => crate::arch::aarch64::psci::system_off(),
-            PowerOff::Reboot => crate::arch::aarch64::psci::system_reset(),
+            PowerOff::Reboot => {
+                // An Apple machine has no PSCI: its watchdog restarts it. On
+                // one without, or if it does not, PSCI says why and parks.
+                crate::arch::aarch64::apple::wdt_window::restart();
+                crate::arch::aarch64::psci::system_reset()
+            }
         }
     }
     #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]

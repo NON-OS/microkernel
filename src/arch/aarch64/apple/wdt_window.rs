@@ -1,0 +1,72 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The window of the Apple watchdog (`wdt.rs`) at its device alias: the boot
+//! mapped it as device memory (`mmu::boot_devices`). Kept from boot, and
+//! what a reboot on an Apple machine goes through. Every access is checked
+//! against the registers' extent.
+
+use core::ptr::{read_volatile, write_volatile};
+
+use spin::Once;
+
+use super::wdt::{Wdt, WdtRegs, RESET_WAIT_MS, WINDOW_LEN};
+use crate::arch::aarch64::mmu::pointer::device;
+use crate::arch::fdt::FdtError;
+
+static WINDOW: Once<u64> = Once::new();
+
+#[derive(Clone, Copy)]
+struct Window(u64);
+
+impl WdtRegs for Window {
+    fn read32(&self, offset: u64) -> u32 {
+        if offset % 4 != 0 || offset + 4 > WINDOW_LEN {
+            return 0;
+        }
+        // SAFETY: the boot mapped the window of the watchdog as device memory
+        // at this alias, and the register lies 4-byte aligned inside it.
+        unsafe { read_volatile(device::<u32>(self.0, offset)) }
+    }
+
+    fn write32(&self, offset: u64, value: u32) {
+        if offset % 4 != 0 || offset + 4 > WINDOW_LEN {
+            return;
+        }
+        // SAFETY: the boot mapped the window of the watchdog as device memory
+        // at this alias, and the register lies 4-byte aligned inside it.
+        unsafe { write_volatile(device::<u32>(self.0, offset), value) }
+    }
+}
+
+/// Keep the window of the watchdog from boot. Set once.
+pub fn describe(wdt: Result<Option<(u64, u64)>, FdtError>) {
+    if let Ok(Some((base, _))) = wdt {
+        WINDOW.call_once(|| base);
+    }
+}
+
+/// Restart the machine through the watchdog. Returns only if there is
+/// none, or if the machine is still running RESET_WAIT_MS after asking.
+pub fn restart() {
+    let Some(&base) = WINDOW.get() else { return };
+    Wdt::new(Window(base)).restart();
+    let until = crate::time::monotonic_ns().saturating_add(u64::from(RESET_WAIT_MS) * 1_000_000);
+    while crate::time::monotonic_ns() < until {
+        core::hint::spin_loop();
+    }
+    crate::sys::serial::println(b"[WDT] the watchdog did not reset the machine");
+}

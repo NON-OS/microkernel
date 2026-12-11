@@ -110,7 +110,10 @@ devices (the two PMUs, three port controllers, `btm`, `spmi-wifibt`,
 Today: stage 1 reads the windows of the power manager; the watchdog driver
 (`src/arch/aarch64/apple/wdt.rs`, Asahi Linux `apple_wdt.c` at 201be96:
 arm, feed, disarm and restart on its second timer at 24 MHz) is tested on
-the host, not yet handed its window by the stage nor called. Missing: power domains, SMC keys
+the host; the stage hands its window to the kernel as `apple,wdt`, and a
+reboot goes through it (an Apple machine has no PSCI), falling back to
+The stranded line of PSCI if the machine is still up 150 ms later. Missing: a
+reboot on the machine. Missing: power domains, SMC keys
 (battery, thermals, lid, power button) through RTKit, sleep, and the
 watchdog.
 

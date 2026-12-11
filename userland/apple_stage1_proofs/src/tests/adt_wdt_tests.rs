@@ -6,6 +6,7 @@
 
 use super::adt_dart_tests::adt_with;
 use crate::adt::Adt;
+use crate::arch::fdt::find::wdt::find as kernel_wdt;
 use crate::arch::fdt::parser::Fdt;
 use crate::fixture::*;
 use crate::kernel_tree::{self, Plan};
@@ -32,6 +33,7 @@ fn the_watchdog_is_handed_to_the_kernel_with_its_window() {
     let n = fdt.nodes().flatten().find(|n| n.name.starts_with(b"watchdog@")).expect("written");
     assert!(fdt.property(&n, b"compatible").unwrap().unwrap().compatible_matches(b"apple,wdt"));
     assert_eq!(fdt.mmio(&n, 0).unwrap(), Some((IO + 0x782b_0000, 0x4000)));
+    assert_eq!(kernel_wdt(&fdt), Ok(Some((IO + 0x782b_0000, 0x4000))), "the kernel's finder reads it back");
 }
 
 #[test]
