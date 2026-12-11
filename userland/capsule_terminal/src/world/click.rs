@@ -27,15 +27,26 @@ use crate::world::World;
 const THERE: f32 = 2.5;
 
 impl World {
-    /// A button going down on the street: where it points becomes the goal.
-    /// True when it did, so the frame is to be drawn again.
+    /// A press within the painted street sets a goal and requests repaint.
+    /// Presses outside the scene leave the current goal alone.
     pub(in crate::world) fn click(&mut self, e: &InputEvent) -> bool {
-        let adv = self.dmg.cell.0;
-        if e.kind != InputKind::ButtonDown || e.x < 0 || adv == 0 || self.overlaid() {
+        if e.kind != InputKind::ButtonDown || self.overlaid() {
             return false;
         }
+        let (Ok(x), Ok(y)) = (usize::try_from(e.x), usize::try_from(e.y)) else {
+            return false;
+        };
+        let (width, height) = self.dmg.cell;
+        let (Some(col), Some(row)) =
+            (x.checked_div(width as usize), y.checked_div(height as usize))
+        else {
+            return false;
+        };
         let Some(scene) = self.scene.as_ref() else { return false };
-        let (x, spot) = scene.pointed(e.x as usize / adv as usize);
+        if col >= scene.cols || row >= scene.rows {
+            return false;
+        }
+        let (x, spot) = scene.pointed(col);
         clicked(x, spot);
         self.held.goal = Some((x, spot, x > scene.figure_at().0));
         true

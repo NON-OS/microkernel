@@ -6235,6 +6235,7 @@
    "userland/assets/icons",
    "userland/capsule_city",
    "userland/capsule_install/brand/src/scale_rule.rs",
+   "userland/capsule_terminal/src/world/click.rs",
    "userland/capsule_terminal/src/world/held.rs",
    "userland/capsule_terminal/src/world/taps.rs",
    "userland/city_neon",
