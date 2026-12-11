@@ -13,21 +13,20 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! AVX-512BW: byte products by maddubs and pair sums by madd, as AVX2 forms
-//! them, on registers twice as wide.
+//! AVX-512BW: The byte products of Q8_0 by maddubs and pair sums by madd, as AVX2
+//! forms them; the K-quants on 512-bit registers (`x86_wide_k`).
 
-use core::arch::x86_64::{__m512i, _mm512_madd_epi16, _mm512_maddubs_epi16, _mm512_set1_epi16};
+use core::arch::x86_64::{
+    __m256i, _mm256_madd_epi16, _mm256_maddubs_epi16, _mm256_set1_epi16, _mm256_sign_epi8,
+};
 
+/// Signed bytes' products, four to an i32 lane, as AVX2 forms them: the
+/// the sign of the weight moved onto the activation, so maddubs unsigned operand
+/// is the magnitude of the weight, at most 128, and no pair sum saturates.
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
-fn plain(u: __m512i, a: __m512i) -> __m512i {
-    _mm512_madd_epi16(_mm512_maddubs_epi16(u, a), _mm512_set1_epi16(1))
-}
-
-/// No pair sum saturates: an unsigned operand is at most 128 and a signed
-/// one at most 127 in magnitude, and the scales fit an i16.
-#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
-fn scaled(u: __m512i, a: __m512i, quarter: [i16; 4]) -> __m512i {
-    _mm512_madd_epi16(_mm512_maddubs_epi16(u, a), super::x86::quarters_epi16(quarter))
+fn signed256(w: __m256i, a: __m256i) -> __m256i {
+    let pairs = _mm256_maddubs_epi16(_mm256_sign_epi8(w, w), _mm256_sign_epi8(a, w));
+    _mm256_madd_epi16(pairs, _mm256_set1_epi16(1))
 }
 
 super::x86_wide::wide_class!("avx512f,avx512bw,avx2,f16c", tide_abi::CpuClass::X86Avx512, AVX512);

@@ -95,25 +95,3 @@ pub fn widen(h: &[u16], out: &mut [f32]) {
         *o = crate::quant::f16_to_f32(*h);
     }
 }
-
-/// A 512-bit register whose 128-bit quarter i is `q[i]`, built from
-/// broadcasts: setting sixteen lanes one by one costs more than the products.
-#[target_feature(enable = "avx512f")]
-fn quarters(q: [__m128i; 4]) -> __m512i {
-    let r = _mm512_castsi128_si512(q[0]);
-    let r = _mm512_inserti32x4::<1>(r, q[1]);
-    let r = _mm512_inserti32x4::<2>(r, q[2]);
-    _mm512_inserti32x4::<3>(r, q[3])
-}
-
-/// The value of each quarter in every i16 lane.
-#[target_feature(enable = "avx512f")]
-pub fn quarters_epi16(q: [i16; 4]) -> __m512i {
-    quarters(q.map(|v| _mm_set1_epi16(v)))
-}
-
-/// The value of each quarter in every i32 lane.
-#[target_feature(enable = "avx512f")]
-pub fn quarters_epi32(q: [i16; 4]) -> __m512i {
-    quarters(q.map(|v| _mm_set1_epi32(v as i32)))
-}

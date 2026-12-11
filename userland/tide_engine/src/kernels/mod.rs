@@ -75,6 +75,10 @@ mod x86_vnni;
 mod x86_wide;
 #[cfg(target_arch = "x86_64")]
 mod x86_wide_k;
+#[cfg(target_arch = "x86_64")]
+mod x86_wide_q6;
+#[cfg(target_arch = "x86_64")]
+mod x86_wide_spread;
 
 pub use batch::{ActRow, BatchKind};
 

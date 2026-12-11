@@ -13,23 +13,22 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! AVX-512 VNNI: four byte products summed into each i32 lane by one
-//! instruction, with no 16-bit step to saturate.
+//! AVX-512 VNNI: The four byte products of Q8_0 summed into each i32 lane by
+//! one instruction (vpdpbusd) on 256 bits. Its K-quants are those of AVX-512BW.
 
-use core::arch::x86_64::{__m512i, _mm512_dpbusd_epi32, _mm512_mullo_epi32, _mm512_setzero_si512};
+use core::arch::x86_64::{__m256i, _mm256_dpbusd_epi32, _mm256_setzero_si256, _mm256_sign_epi8};
 
-#[target_feature(enable = "avx512f,avx512bw,avx512vnni,avx2,f16c")]
-fn plain(u: __m512i, a: __m512i) -> __m512i {
-    _mm512_dpbusd_epi32(_mm512_setzero_si512(), u, a)
-}
-
-#[target_feature(enable = "avx512f,avx512bw,avx512vnni,avx2,f16c")]
-fn scaled(u: __m512i, a: __m512i, quarter: [i16; 4]) -> __m512i {
-    _mm512_mullo_epi32(plain(u, a), super::x86::quarters_epi32(quarter))
+/// Signed bytes' products, four to an i32 lane, in one vpdpbusd on 256
+/// bits: the magnitude of the weight, at most 128, as the unsigned operand and
+/// its sign moved onto the activation. The four products sum in 32 bits,
+/// with no 16-bit step to saturate.
+#[target_feature(enable = "avx512f,avx512bw,avx512vl,avx512vnni,avx2,f16c")]
+fn signed256(w: __m256i, a: __m256i) -> __m256i {
+    _mm256_dpbusd_epi32(_mm256_setzero_si256(), _mm256_sign_epi8(w, w), _mm256_sign_epi8(a, w))
 }
 
 super::x86_wide::wide_class!(
-    "avx512f,avx512bw,avx512vnni,avx2,f16c",
+    "avx512f,avx512bw,avx512vl,avx512vnni,avx2,f16c",
     tide_abi::CpuClass::X86Vnni,
     VNNI
 );

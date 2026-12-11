@@ -13,65 +13,88 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The 512-bit K-quant kernels, expanded inside `wide_class!` so they use
-//! that class `scaled` products and its target features.
+//! The 512-bit K-quant kernels' steps, and Q4_K (Q6_K are in
+//! `x86_wide_q6`): one set for every class with AVX-512BW, AVX-512, VNNI
+//! and AMX one row at a time. VNNI has nothing for them, and compiled with
+//! it a compiler fuses the multiply of each step and add into vpdpwssd and
+//! chains the steps on its latency, measured slower. Each 64-byte step
+//! loads its weights and activations whole where they lie together and
+//! takes its scales from one vpermw (`x86_wide_spread`).
 
-macro_rules! wide_k {
-    ($features:literal) => {
-        use super::fold::{fold_q4_k, fold_q6_k};
-        use crate::quant::q4_k;
+use super::fold::fold_q4_k;
+use super::x86::load256;
+use super::x86_wide_spread as spread;
+use crate::quant::q4_k;
+use core::arch::x86_64::*;
 
-        #[target_feature(enable = $features)]
-        fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
-            let (sc, mn) = q4_k::scales_mins(&w[4..16]);
-            let mask = _mm512_set1_epi8(0x0f);
-            let mut acc = _mm512_setzero_si512();
-            for p in 0..2 {
-                let bytes = join(load256(&w[16 + 64 * p..]), load256(&w[48 + 64 * p..]));
-                let lo = _mm512_and_si512(bytes, mask);
-                let hi = _mm512_and_si512(_mm512_srli_epi16::<4>(bytes), mask);
-                for (k, q) in [(0, lo), (1, hi)] {
-                    let (s0, s1) = (4 * p + k, 4 * p + k + 2);
-                    let av = join(load256_i8(&a[32 * s0..]), load256_i8(&a[32 * s1..]));
-                    let quarter = [sc[s0] as i16, sc[s0] as i16, sc[s1] as i16, sc[s1] as i16];
-                    acc = _mm512_add_epi32(acc, scaled(q, av, quarter));
-                }
-            }
-            let imin = (0..16).map(|g| bsums[g] as i32 * mn[g / 2] as i32).sum();
-            (_mm512_reduce_add_epi32(acc), imin)
-        }
-
-        #[target_feature(enable = $features)]
-        fn q6_k_isum(w: &[u8], a: &[i8], bsums: &[i16]) -> i32 {
-            let sc: [i16; 16] = core::array::from_fn(|g| w[192 + g] as i8 as i16);
-            let mut acc = _mm512_setzero_si512();
-            for h in 0..2 {
-                let q = super::x86_avx2_blocks::q6_k_values(w, h);
-                for pair in 0..2 {
-                    let g = 8 * h + 4 * pair;
-                    let qv = join(q[2 * pair], q[2 * pair + 1]);
-                    let at = 128 * h + 64 * pair;
-                    let av = join(load256_i8(&a[at..]), load256_i8(&a[at + 32..]));
-                    acc = _mm512_add_epi32(
-                        acc,
-                        scaled(qv, av, [sc[g], sc[g + 1], sc[g + 2], sc[g + 3]]),
-                    );
-                }
-            }
-            let offset: i32 = (0..16).map(|g| sc[g] as i32 * bsums[g] as i32).sum();
-            _mm512_reduce_add_epi32(acc) - 32 * offset
-        }
-
-        #[target_feature(enable = $features)]
-        fn q4_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-            fold_q4_k!(row, d, qs, bsums, |w, a, s| q4_k_isums(w, a, s))
-        }
-
-        #[target_feature(enable = $features)]
-        fn q6_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-            fold_q6_k!(row, d, qs, bsums, |w, a, s| q6_k_isum(w, a, s))
-        }
-    };
+/// The byte products, each i16 pair sum times the scale of its lane in
+/// `scales`. No pair sum saturates: an unsigned operand is at most 63 and a
+/// signed one at most 128 in magnitude; the scales fit an i8.
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+pub(super) fn scaled(u: __m512i, a: __m512i, scales: __m512i) -> __m512i {
+    _mm512_madd_epi16(_mm512_maddubs_epi16(u, a), scales)
 }
 
-pub(crate) use wide_k;
+/// Two 256-bit halves as one register, `lo` in the low half.
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+pub(super) fn join(lo: __m256i, hi: __m256i) -> __m512i {
+    _mm512_inserti64x4::<1>(_mm512_castsi256_si512(lo), hi)
+}
+
+/// 64 bytes from the front of `b`.
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+pub(super) fn load512(b: &[u8]) -> __m512i {
+    let b = &b[..64];
+    // SAFETY: `b` is 64 readable bytes, and the load has no alignment rule.
+    unsafe { _mm512_loadu_si512(b.as_ptr().cast()) }
+}
+
+/// 64 signed bytes from the front of `a`, as `load512` reads bytes.
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+pub(super) fn load512_i8(a: &[i8]) -> __m512i {
+    let a = &a[..64];
+    // SAFETY: `a` is 64 readable bytes, and the load has no alignment rule.
+    unsafe { _mm512_loadu_si512(a.as_ptr().cast()) }
+}
+
+/// The four steps of a block summed as a tree, so no step waits on the one
+/// before it.
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+pub(super) fn tree(s: [__m512i; 4]) -> __m512i {
+    _mm512_add_epi32(_mm512_add_epi32(s[0], s[1]), _mm512_add_epi32(s[2], s[3]))
+}
+
+/// The block scale and its minimums' sum. Run c of the 128 nibble
+/// bytes (32 bytes at 16 + 32c) holds group 2c in its low nibbles and
+/// group 2c+1 in its high ones, whose activations lie together at
+/// 64c: the run is broadcast to both halves and the high half
+/// shifted down under a mask, so no step shuffles across lanes.
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+fn q4_k_isums(w: &[u8], a: &[i8], bsums: &[i16]) -> (i32, i32) {
+    let (sc, mn) = q4_k::scales_mins(&w[4..16]);
+    // SAFETY: `sc` is eight readable bytes, as the 64-bit load reads.
+    let eight = unsafe { _mm_loadl_epi64(sc.as_ptr().cast()) };
+    let scales = _mm512_castsi128_si512(_mm_cvtepu8_epi16(eight));
+    let mask = _mm512_set1_epi8(0x0f);
+    let mut steps = [_mm512_setzero_si512(); 4];
+    for (c, step) in steps.iter_mut().enumerate() {
+        let run = _mm512_broadcast_i64x4(load256(&w[16 + 32 * c..]));
+        let both = _mm512_mask_srli_epi16::<4>(run, 0xffff_0000, run);
+        let q = _mm512_and_si512(both, mask);
+        *step = scaled(q, load512_i8(&a[64 * c..]), spread::q4_k(scales, c));
+    }
+    let imin = (0..16).map(|g| bsums[g] as i32 * mn[g / 2] as i32).sum();
+    (_mm512_reduce_add_epi32(tree(steps)), imin)
+}
+
+#[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
+fn q4_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
+    fold_q4_k!(row, d, qs, bsums, |w, a, s| q4_k_isums(w, a, s))
+}
+
+// Handed out only in the tables of classes `kernels` hands out after CPUID
+// says AVX-512BW is present and the OS saves its registers.
+pub(super) fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
+    // SAFETY: reached only through a class `kernels` checked this CPU runs.
+    unsafe { q4_k_simd(row, d, qs, bsums) }
+}

@@ -14,10 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The 512-bit kernels, written once for every class that runs them. A
-//! class names its target features and how it multiplies unsigned bytes by
-//! signed ones into i32 lanes: `plain` sums the products of each lane, `scaled`
-//! also multiplies each 128-bit quarter by its own small scale. Both are
-//! exact, so the classes differ in speed and never in bits.
+//! class names its target features and how it sums signed byte products
+//! four to an i32 lane on 256 bits (`signed256`): Q8_0 34-byte blocks gain
+//! nothing from wider registers. The K-quants are one set for all of them
+//! (`x86_wide_k`). Every form is exact, so the classes differ in speed and
+//! never in bits.
 
 macro_rules! wide_class {
     ($features:literal, $class:expr, $name:ident) => {
@@ -27,32 +28,15 @@ macro_rules! wide_class {
         use crate::quant::q8_0;
         use core::arch::x86_64::*;
 
-        /// Two 256-bit halves as one register, `lo` in the low half.
-        #[target_feature(enable = $features)]
-        fn join(lo: __m256i, hi: __m256i) -> __m512i {
-            _mm512_inserti64x4::<1>(_mm512_castsi256_si512(lo), hi)
-        }
-
-        /// Signed weights times signed activations: the sign of the weight moved
-        /// onto the activation, so the unsigned operand is its magnitude.
-        #[target_feature(enable = $features)]
-        fn signed(w: __m512i, a: __m512i) -> __m512i {
-            let neg = _mm512_movepi8_mask(w);
-            plain(_mm512_abs_epi8(w), _mm512_mask_sub_epi8(a, neg, _mm512_setzero_si512(), a))
-        }
-
         /// Eight Q8_0 blocks' sums, those of lane j holding block j.
         #[target_feature(enable = $features)]
         fn q8_0_sums(row: &[u8], qs: &[i8], first: usize) -> __m256i {
-            let pairs: [__m512i; 4] = core::array::from_fn(|p| {
-                let (b0, b1) = (first + 2 * p, first + 2 * p + 1);
-                let w = join(load256(&row[34 * b0 + 2..]), load256(&row[34 * b1 + 2..]));
-                signed(w, join(load256_i8(&qs[32 * b0..]), load256_i8(&qs[32 * b1..])))
-            });
-            super::x86_avx2_blocks::sum8(core::array::from_fn(|j| match j % 2 {
-                0 => _mm512_castsi512_si256(pairs[j / 2]),
-                _ => _mm512_extracti64x4_epi64::<1>(pairs[j / 2]),
-            }))
+            let mut each = [_mm256_setzero_si256(); 8];
+            for (j, lanes) in each.iter_mut().enumerate() {
+                let b = first + j;
+                *lanes = signed256(load256(&row[34 * b + 2..]), load256_i8(&qs[32 * b..]));
+            }
+            super::x86_avx2_blocks::sum8(each)
         }
 
         #[target_feature(enable = $features)]
@@ -74,40 +58,25 @@ macro_rules! wide_class {
             }
             for b in blocks / 8 * 8..blocks {
                 let w = &row[34 * b..34 * b + 34];
-                let s = signed(
-                    join(load256(&w[2..]), _mm256_setzero_si256()),
-                    join(load256_i8(&qs[32 * b..]), _mm256_setzero_si256()),
-                );
-                acc += q8_0_term(_mm512_reduce_add_epi32(s), q8_0::scale(w), d[b]);
+                let s = signed256(load256(&w[2..]), load256_i8(&qs[32 * b..]));
+                acc += q8_0_term(super::x86::hsum256(s), q8_0::scale(w), d[b]);
             }
             acc
         }
 
-        super::x86_wide_k::wide_k!($features);
-
         // The table is handed out only by `kernels`, after CPUID says these
         // features are present and the OS saves their registers.
-        fn q8_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
+        pub(super) fn q8_0_row(row: &[u8], d: &[f32], qs: &[i8]) -> f32 {
             // SAFETY: reached only through a class `kernels` checked this CPU runs.
             unsafe { q8_0_simd(row, d, qs) }
-        }
-
-        fn q4_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-            // SAFETY: as q8_0_row.
-            unsafe { q4_k_simd(row, d, qs, bsums) }
-        }
-
-        fn q6_k_row(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-            // SAFETY: as q8_0_row.
-            unsafe { q6_k_simd(row, d, qs, bsums) }
         }
 
         pub static $name: Kernels = Kernels {
             class: $class,
             q8_0: q8_0_row,
             q5_0: super::x86_q5::q5_0_row,
-            q4_k: q4_k_row,
-            q6_k: q6_k_row,
+            q4_k: super::x86_wide_k::q4_k_row,
+            q6_k: super::x86_wide_q6::q6_k_row,
             dot8: super::x86_avx2::dot8,
             widen: super::x86_avx2::widen,
             batch: super::x86_avx2_batch::batch,
