@@ -32,7 +32,9 @@ impl PagingManager {
         size: PageSize,
         stats: &PagingStatistics,
     ) -> PagingResult<PendingFlush> {
-        self.map_leaf_in_asid(asid, virtual_addr, physical_addr, permissions, size, stats, false)
+        let flush = self.map_leaf_in_asid(asid, virtual_addr, physical_addr, permissions, false)?;
+        stats.record_mapping(permissions, size);
+        Ok(flush)
     }
 
     /// As `map_page_in_asid`, refused AlreadyMapped where a leaf is present.
@@ -44,19 +46,19 @@ impl PagingManager {
         permissions: PagePermissions,
         stats: &PagingStatistics,
     ) -> PagingResult<PendingFlush> {
-        let size = PageSize::Size4KiB;
-        self.map_leaf_in_asid(asid, virtual_addr, physical_addr, permissions, size, stats, true)
+        let flush = self.map_leaf_in_asid(asid, virtual_addr, physical_addr, permissions, true)?;
+        stats.record_mapping(permissions, PageSize::Size4KiB);
+        Ok(flush)
     }
 
-    #[allow(clippy::too_many_arguments)]
+    /// The leaf both callers install; each records its own statistics once
+    /// the mapping stands, so a refused one is never counted.
     fn map_leaf_in_asid(
         &mut self,
         asid: u32,
         virtual_addr: VirtAddr,
         physical_addr: PhysAddr,
         permissions: PagePermissions,
-        size: PageSize,
-        stats: &PagingStatistics,
         fresh: bool,
     ) -> PagingResult<PendingFlush> {
         if !self.initialized {
@@ -76,9 +78,6 @@ impl PagingManager {
             return Err(PagingError::WXViolation);
         }
         let pte_flags = permissions.to_pte_flags();
-        let flush =
-            self.install_mapping_in_asid(asid, virtual_addr, physical_addr, pte_flags, fresh)?;
-        stats.record_mapping(permissions, size);
-        Ok(flush)
+        self.install_mapping_in_asid(asid, virtual_addr, physical_addr, pte_flags, fresh)
     }
 }
