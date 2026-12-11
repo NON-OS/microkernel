@@ -34,3 +34,4 @@ pub mod nr_file;
 pub mod nr_sig;
 pub mod nr_sched;
 pub mod nr_sock;
+pub mod regs;

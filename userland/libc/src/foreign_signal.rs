@@ -21,7 +21,12 @@ use crate::syscall::{call_raw, N_MK_FOREIGN_CONTEXT, N_MK_FOREIGN_INTERRUPT, N_M
 
 /// r8..r15, rdi, rsi, rbp, rbx, rdx, rax, rcx, rsp, rip, rflags: the order of
 /// Linux `struct sigcontext`, so a frame can be copied without reshuffling.
+#[cfg(target_arch = "x86_64")]
 pub type ForeignRegs = [u64; 18];
+/// x0 to x30, sp, pc, pstate: arm64 `struct sigcontext` without its fault
+/// address. The kernel keeps only N, Z, C and V of a pstate written back.
+#[cfg(target_arch = "aarch64")]
+pub type ForeignRegs = [u64; 34];
 
 /// Enter a handler: the kernel keeps the FPU state of the guest until it returns.
 pub const SIGNAL_DELIVER: u64 = 0;

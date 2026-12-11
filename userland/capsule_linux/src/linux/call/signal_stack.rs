@@ -22,12 +22,12 @@ use nonos_libc::{mk_foreign_context, ForeignRegs};
 
 use crate::linux::guest::Guest;
 
-const RSP: usize = 15;
+use crate::linux::abi::regs::{SP, WORDS};
 
 pub fn sigaltstack(guest: &mut Guest, tid: u32, ss: u64, old: u64) -> u64 {
     let alt = guest.signals.thread(tid).alt;
-    let mut regs: ForeignRegs = [0; 18];
-    let rsp = if mk_foreign_context(tid, &mut regs) == 0 { regs[RSP] } else { 0 };
+    let mut regs: ForeignRegs = [0; WORDS];
+    let rsp = if mk_foreign_context(tid, &mut regs) == 0 { regs[SP] } else { 0 };
     let (now, answer) = crate::linux::guest::sigalt::sigaltstack(guest, alt, rsp, ss, old);
     guest.signals.thread(tid).alt = now;
     answer

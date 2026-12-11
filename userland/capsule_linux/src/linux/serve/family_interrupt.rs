@@ -24,7 +24,7 @@ use super::family::Family;
 
 impl Family {
     pub(super) fn interrupted(&mut self, tid: u32) {
-        let mut regs: ForeignRegs = [0; 18];
+        let mut regs: ForeignRegs = [0; crate::linux::abi::regs::WORDS];
         if mk_foreign_context(tid, &mut regs) != 0 {
             let _ = mk_foreign_reply(tid, 0);
             return;

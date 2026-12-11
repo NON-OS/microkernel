@@ -46,7 +46,12 @@ mod random_flags;
 mod sched;
 mod session;
 pub mod sigframe;
+pub mod sigframe_arch;
+#[cfg(target_arch = "aarch64")]
+pub mod sigframe_arm64;
+#[cfg(target_arch = "x86_64")]
 pub mod sigframe_build;
+#[cfg(target_arch = "x86_64")]
 mod sigframe_read;
 mod signal;
 mod signal_act;

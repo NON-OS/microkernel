@@ -23,6 +23,10 @@
 //! 128-byte siginfo at +312. The sigcontext starts with the 18 words
 //! `mk_foreign_context` uses, in that order.
 
+// The layout constants below are those of x86-64, read by sigframe_build and
+// sigframe_read, which only an x86_64 build has; an aarch64 build uses
+// `Entry` and `INFO_LEN` alone, with sigframe_arm64.
+#![cfg_attr(not(target_arch = "x86_64"), allow(dead_code))]
 pub const WORDS: usize = 18; /* r8..r15,rdi,rsi,rbp,rbx,rdx,rax,rcx,rsp,rip,rflags */
 pub const FRAME_SIZE: usize = 440;
 pub const UC_OFF: usize = 8;

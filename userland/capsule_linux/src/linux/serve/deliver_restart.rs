@@ -25,18 +25,13 @@ use nonos_libc::ForeignRegs;
 
 use crate::linux::guest::sigrestart::{after, After};
 
-pub const R10: usize = 2;
-pub const RSI: usize = 9;
-pub const RAX: usize = 13;
-const RIP: usize = 16;
-/// The length of `syscall`, which a restart steps back over.
-const SYSCALL_LEN: u64 = 2;
+use crate::linux::abi::regs::{call_of, ARG3, CALL_LEN, PC, RET};
 
-/// Set rax to what the handler returns into: the call again, or its answer.
-/// The rax of the parked frame is still the number of the call.
+/// Set what the handler returns into: the call again, or its answer. The
+/// parked frame still names the call (abi/regs.rs, `call_of`).
 pub fn rewind(regs: &mut ForeignRegs, flags: u64, moved: u64, timed: bool) {
-    match after(regs[RAX], flags, regs[R10], moved, timed) {
-        After::Again => regs[RIP] = regs[RIP].wrapping_sub(SYSCALL_LEN),
-        After::Answer(value) => regs[RAX] = value,
+    match after(call_of(regs), flags, regs[ARG3], moved, timed) {
+        After::Again => regs[PC] = regs[PC].wrapping_sub(CALL_LEN),
+        After::Answer(value) => regs[RET] = value,
     }
 }

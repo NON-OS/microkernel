@@ -29,7 +29,7 @@ use crate::linux::net::sock;
 
 /// End `tid` wait with a handler entered over its parked call.
 pub fn interrupt(guest: &mut Guest, tid: u32, info: SigInfo) {
-    let mut regs: ForeignRegs = [0; 18];
+    let mut regs: ForeignRegs = [0; crate::linux::abi::regs::WORDS];
     if mk_foreign_context(tid, &mut regs) != 0 {
         let _ = guest.signals.raise(tid, info);
         return;

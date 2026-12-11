@@ -23,27 +23,21 @@
 
 use nonos_libc::{mk_foreign_context, mk_foreign_signal, ForeignRegs, SIGNAL_RETURN};
 
-use super::sigframe::{SIGMASK_OFF, WORDS};
-use super::sigframe_read::{returned, returned_mask, returned_stack};
+use super::sigframe_arch::{back, READ_LEN};
+use crate::linux::abi::regs::{SP, WORDS};
 use crate::linux::guest::sigalt::change;
 use crate::linux::guest::sigstate::SIGSEGV;
 use crate::linux::guest::Guest;
 use crate::linux::serve::Answer;
-
-/// rsp in the register word order.
-const RSP: usize = 15;
 
 pub fn rt_sigreturn(guest: &mut Guest, tid: u32) -> Answer {
     let mut regs: ForeignRegs = [0; WORDS];
     if mk_foreign_context(tid, &mut regs) != 0 {
         return Answer::Park;
     }
-    /* The trampoline `ret` left rsp at the ucontext; the mask ends it. */
-    let read = guest.read(regs[RSP], SIGMASK_OFF + 8);
-    let back = read
-        .as_deref()
-        .and_then(|uc| Some((returned(uc)?, returned_mask(uc)?, returned_stack(uc)?)));
-    let Some((restored, mask, stack)) = back else {
+    /* sp is where the frame is read from: the ucontext on x86-64, the frame on arm64. */
+    let read = guest.read(regs[SP], READ_LEN);
+    let Some((restored, mask, stack)) = read.as_deref().and_then(back) else {
         super::killed(guest, SIGSEGV);
         return Answer::Park;
     };
@@ -55,7 +49,7 @@ pub fn rt_sigreturn(guest: &mut Guest, tid: u32) -> Answer {
      * what re-arms a stack set with SS_AUTODISARM.
      */
     let t = guest.signals.thread(tid);
-    if let Ok(alt) = change(t.alt, regs[RSP], stack) {
+    if let Ok(alt) = change(t.alt, regs[SP], stack) {
         t.alt = alt;
     }
     if mk_foreign_signal(tid, &restored, SIGNAL_RETURN) != 0 {

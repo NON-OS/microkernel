@@ -29,8 +29,7 @@ use crate::linux::call::killed;
 use crate::linux::guest::sigdefault::{default_of, Default};
 use crate::linux::guest::Guest;
 
-/// rax in the register word order.
-const RAX: usize = 13;
+use crate::linux::abi::regs::{RET, WORDS};
 
 /// True when the thread was answered, into a handler or by its process
 /// ending, so the caller must not also reply.
@@ -38,11 +37,11 @@ pub fn maybe_deliver(guest: &mut Guest, tid: u32, reply: u64) -> bool {
     if guest.signals.pending_for(tid) & !guest.signals.blocked(tid) == 0 {
         return false;
     }
-    let mut regs: ForeignRegs = [0; 18];
+    let mut regs: ForeignRegs = [0; WORDS];
     if mk_foreign_context(tid, &mut regs) != 0 {
         return false;
     }
-    regs[RAX] = reply;
+    regs[RET] = reply;
     deliver_on(guest, tid, regs)
 }
 

@@ -20,7 +20,7 @@
 
 use nonos_libc::ForeignRegs;
 
-use super::deliver_restart::{R10, RAX, RSI};
+use crate::linux::abi::regs::{call_of, ARG1, ARG3};
 use crate::linux::call::now_ms;
 use crate::linux::guest::sigpark::Parked;
 use crate::linux::guest::Guest;
@@ -35,9 +35,9 @@ pub fn write_rem(guest: &Guest, regs: &ForeignRegs, parked: Parked) {
     let Parked::Sleep(due) = parked else {
         return;
     };
-    let rem = match regs[RAX] {
-        NANOSLEEP => regs[RSI],
-        CLOCK_NANOSLEEP if regs[RSI] & TIMER_ABSTIME == 0 => regs[R10],
+    let rem = match call_of(regs) {
+        NANOSLEEP => regs[ARG1],
+        CLOCK_NANOSLEEP if regs[ARG1] & TIMER_ABSTIME == 0 => regs[ARG3],
         _ => 0,
     };
     let Some(now) = now_ms(CLOCK_MONOTONIC) else {

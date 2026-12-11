@@ -23,19 +23,18 @@ use super::super::deliver_stack::placement;
 use super::handler::in_handler;
 use crate::linux::call::killed;
 use crate::linux::call::sigframe::Entry;
-use crate::linux::call::sigframe_build::build;
+use crate::linux::abi::regs::SP;
+use crate::linux::call::sigframe_arch::frame;
 use crate::linux::guest::siginfo::SigInfo;
 use crate::linux::guest::sigstate::SIGSEGV;
 use crate::linux::guest::Guest;
-
-const RSP: usize = 15;
 
 /// True once the thread is answered: in its handler, or its process ended
 /// because no frame could be written, which Linux answers with SIGSEGV.
 pub fn enter(guest: &mut Guest, tid: u32, regs: &ForeignRegs, info: SigInfo) -> bool {
     let act = guest.signals.action(info.signo as usize).unwrap_or_default();
     let t = *guest.signals.thread(tid);
-    let (alt_top, stack) = placement(t.alt, act.flags, regs[RSP]);
+    let (alt_top, stack) = placement(t.alt, act.flags, regs[SP]);
     let saved = t.saved.unwrap_or(t.blocked);
     let bytes = info.bytes();
     let entry = Entry {
@@ -47,11 +46,11 @@ pub fn enter(guest: &mut Guest, tid: u32, regs: &ForeignRegs, info: SigInfo) -> 
         stack,
         info: &bytes,
     };
-    let Some((at, buf, into)) = build(regs, &entry).filter(|_| act.restorer != 0) else {
+    let Some((writes, into)) = frame(regs, &entry).filter(|_| act.restorer != 0) else {
         killed(guest, SIGSEGV);
         return true;
     };
-    if guest.write(at, &buf) < buf.len() as i64 {
+    if writes.iter().any(|(at, buf)| guest.write(*at, buf) < buf.len() as i64) {
         killed(guest, SIGSEGV);
         return true;
     }
