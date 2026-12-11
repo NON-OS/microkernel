@@ -61,18 +61,21 @@ done
 [ "$(head -n 1 "$OUT/go.part/VERSION")" = "$GO" ] || { echo "build.sh: tarball is not $GO" >&2; exit 1; }
 mv "$OUT/go.part" "$OUT/go"
 
-# make.bash builds for the build machine; nonos/amd64 packages build on
-# demand from the same tree. GOFLAGS and a GOOS in the environment would
+# make.bash builds for the build machine; nonos/amd64 and nonos/arm64
+# packages build on demand from the same tree. GOFLAGS and a GOOS in the environment would
 # reach the bootstrap build, so neither is passed on.
 (
 	cd "$OUT/go/src"
 	unset GOOS GOARCH GOFLAGS GOROOT GOPATH
 	export GOCACHE="$OUT/cache" GOTOOLCHAIN=local CGO_ENABLED=0
 	step "$OUT/log/make.log" bash make.bash
-	# The NONOS standard library must compile before the toolchain
-	# counts as built: every package with code outside its tests.
-	pkgs="$(GOOS=nonos GOARCH=amd64 ../bin/go list -e -f '{{if .GoFiles}}{{.ImportPath}}{{end}}' std)"
-	# shellcheck disable=SC2086
-	GOOS=nonos GOARCH=amd64 step "$OUT/log/std.log" ../bin/go build $pkgs
+	# The NONOS standard library must compile for each architecture before
+	# the toolchain counts as built: every package with code outside its
+	# tests.
+	for arch in amd64 arm64; do
+		pkgs="$(GOOS=nonos GOARCH=$arch ../bin/go list -e -f '{{if .GoFiles}}{{.ImportPath}}{{end}}' std)"
+		# shellcheck disable=SC2086
+		GOOS=nonos GOARCH=$arch step "$OUT/log/std-$arch.log" ../bin/go build $pkgs
+	done
 )
 echo "build.sh: $("$OUT/go/bin/go" version) in $OUT/go"

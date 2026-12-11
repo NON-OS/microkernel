@@ -1,0 +1,356 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: eKisNonos <ekisanon@proton.me>
+Date: Thu, 3 Dec 2026 18:24:53 +0000
+Subject: [PATCH] runtime, cmd: add the nonos/arm64 target
+
+The NONOS port ran on amd64 alone, so Go programs waited on x86_64 where
+the kernel, std and the C library already run on arm64.
+
+The arm64 runtime enters at _rt0_arm64_nonos with an empty argument
+vector, as on amd64, and makes its calls with SVC: the number in R8, the
+arguments in R0..R5, the answer in R0, every other register kept. g stays
+in R28, so a new thread needs no thread pointer of its own; it stores its
+id and its m, then runs mstart. cputicks reads the generic timer's virtual
+count, which the kernel lets user mode read: nanotime1 reads it beside the
+clock page, so it cannot be built on nanotime as other arm64 systems do.
+
+NONOS delivers no fault to a native program, so arm64's nil check is
+explicit, as amd64's is: a CBNZ past a call to sigpanic. The linker writes
+nonos/arm64 as the ELF it writes for linux/arm64, with no interpreter, and
+relaxes initial-exec TLS to local exec as it does for a Linux PIE, since
+the runtime owns the thread pointer. nonos/arm64 is a PIE by default and
+links internally, and cgo stays off.
+---
+ src/cmd/compile/internal/arm64/ssa.go |  23 ++++++
+ src/cmd/dist/build.go                 |   1 +
+ src/cmd/link/internal/arm64/asm.go    |   4 +-
+ src/cmd/link/internal/arm64/obj.go    |   1 +
+ src/internal/platform/supported.go    |   4 +-
+ src/internal/platform/zosarch.go      |   2 +
+ src/runtime/os_nonos_arm64.go         |  12 +++
+ src/runtime/rt0_nonos_arm64.s         |  20 +++++
+ src/runtime/sys_nonos_arm64.s         | 101 ++++++++++++++++++++++++++
+ src/runtime/tls_arm64.h               |   4 +
+ src/syscall/asm_nonos_arm64.s         |  22 ++++++
+ 11 files changed, 191 insertions(+), 3 deletions(-)
+ create mode 100644 src/runtime/os_nonos_arm64.go
+ create mode 100644 src/runtime/rt0_nonos_arm64.s
+ create mode 100644 src/runtime/sys_nonos_arm64.s
+ create mode 100644 src/syscall/asm_nonos_arm64.s
+
+diff --git a/src/cmd/compile/internal/arm64/ssa.go b/src/cmd/compile/internal/arm64/ssa.go
+index 44bf01df..80b1f242 100644
+--- a/src/cmd/compile/internal/arm64/ssa.go
++++ b/src/cmd/compile/internal/arm64/ssa.go
+@@ -17,6 +17,7 @@ import (
+ 	"cmd/internal/obj"
+ 	"cmd/internal/obj/arm64"
+ 	"internal/abi"
++	"internal/buildcfg"
+ )
+ 
+ // loadByType returns the load instruction of the given type.
+@@ -1835,6 +1836,28 @@ func ssaGenValue(s *ssagen.State, v *ssa.Value) {
+ 		p.To.Sym = ir.Syms.PanicBounds
+ 
+ 	case ssa.OpARM64LoweredNilCheck:
++		if buildcfg.GOOS == "nonos" {
++			// NONOS delivers no fault to a native program, so the check
++			// is explicit: on nil, call sigpanic as a fault would have.
++			// The traceback treats a frame whose callee is sigpanic as
++			// stopped at a trap, as it does for an injected call.
++			cbnz := s.Prog(arm64.ACBNZ)
++			cbnz.From.Type = obj.TYPE_REG
++			cbnz.From.Reg = v.Args[0].Reg()
++			cbnz.To.Type = obj.TYPE_BRANCH
++			call := s.Prog(obj.ACALL)
++			call.To.Type = obj.TYPE_MEM
++			call.To.Name = obj.NAME_EXTERN
++			call.To.Sym = ir.Syms.SigPanic
++			cbnz.To.SetTarget(s.Prog(obj.ANOP))
++			if logopt.Enabled() {
++				logopt.LogOpt(v.Pos, "nilcheck", "genssa", v.Block.Func.Name)
++			}
++			if base.Debug.Nil != 0 && v.Pos.Line() > 1 {
++				base.WarnfAt(v.Pos, "generated nil check")
++			}
++			break
++		}
+ 		// Issue a load which will fault if arg is nil.
+ 		p := s.Prog(arm64.AMOVB)
+ 		p.From.Type = obj.TYPE_MEM
+diff --git a/src/cmd/dist/build.go b/src/cmd/dist/build.go
+index c9cb722d..be98053e 100644
+--- a/src/cmd/dist/build.go
++++ b/src/cmd/dist/build.go
+@@ -1816,6 +1816,7 @@ var cgoEnabled = map[string]bool{
+ 	"js/wasm":         false,
+ 	"wasip1/wasm":     false,
+ 	"nonos/amd64":     false,
++	"nonos/arm64":     false,
+ 	"netbsd/386":      true,
+ 	"netbsd/amd64":    true,
+ 	"netbsd/arm":      true,
+diff --git a/src/cmd/link/internal/arm64/asm.go b/src/cmd/link/internal/arm64/asm.go
+index 9864788e..81baf8b6 100644
+--- a/src/cmd/link/internal/arm64/asm.go
++++ b/src/cmd/link/internal/arm64/asm.go
+@@ -956,7 +956,9 @@ func archreloc(target *ld.Target, ldr *loader.Loader, syms *ld.ArchSyms, r loade
+ 			// We are linking the final executable, so we
+ 			// can optimize any TLS IE relocation to LE.
+ 
+-			if !target.IsLinux() {
++			// A NONOS program is a static PIE as a Linux one is: its
++			// thread pointer is the runtime's own, so local exec holds.
++			if !target.IsLinux() && target.HeadType != objabi.Hnonos {
+ 				ldr.Errorf(s, "TLS reloc on unsupported OS %v", target.HeadType)
+ 			}
+ 
+diff --git a/src/cmd/link/internal/arm64/obj.go b/src/cmd/link/internal/arm64/obj.go
+index 3d358155..bab3e14f 100644
+--- a/src/cmd/link/internal/arm64/obj.go
++++ b/src/cmd/link/internal/arm64/obj.go
+@@ -96,6 +96,7 @@ func archinit(ctxt *ld.Link) {
+ 	case objabi.Hlinux, /* arm64 elf */
+ 		objabi.Hfreebsd,
+ 		objabi.Hnetbsd,
++		objabi.Hnonos,
+ 		objabi.Hopenbsd:
+ 		ld.Elfinit(ctxt)
+ 		ld.HEADR = ld.ELFRESERVE
+diff --git a/src/internal/platform/supported.go b/src/internal/platform/supported.go
+index 152097f7..904a1610 100644
+--- a/src/internal/platform/supported.go
++++ b/src/internal/platform/supported.go
+@@ -202,7 +202,7 @@ func BuildModeSupported(compiler, buildmode, goos, goarch string) bool {
+ 			"darwin/amd64", "darwin/arm64",
+ 			"ios/amd64", "ios/arm64",
+ 			"aix/ppc64",
+-			"nonos/amd64",
++			"nonos/amd64", "nonos/arm64",
+ 			"openbsd/arm64",
+ 			"windows/386", "windows/amd64", "windows/arm64":
+ 			return true
+@@ -236,7 +236,7 @@ func InternalLinkPIESupported(goos, goarch string) bool {
+ 	case "android/arm64",
+ 		"darwin/amd64", "darwin/arm64",
+ 		"linux/amd64", "linux/arm64", "linux/loong64", "linux/ppc64", "linux/ppc64le", "linux/s390x",
+-		"nonos/amd64",
++		"nonos/amd64", "nonos/arm64",
+ 		"windows/386", "windows/amd64", "windows/arm64":
+ 		return true
+ 	}
+diff --git a/src/internal/platform/zosarch.go b/src/internal/platform/zosarch.go
+index 15acb031..a9ebe0f3 100644
+--- a/src/internal/platform/zosarch.go
++++ b/src/internal/platform/zosarch.go
+@@ -50,6 +50,7 @@ var List = []OSArch{
+ 	{"openbsd", "ppc64"},
+ 	{"openbsd", "riscv64"},
+ 	{"nonos", "amd64"},
++	{"nonos", "arm64"},
+ 	{"plan9", "386"},
+ 	{"plan9", "amd64"},
+ 	{"plan9", "arm"},
+@@ -103,6 +104,7 @@ var distInfo = map[OSArch]osArchInfo{
+ 	{"openbsd", "ppc64"}:   {},
+ 	{"openbsd", "riscv64"}: {CgoSupported: true},
+ 	{"nonos", "amd64"}:     {},
++	{"nonos", "arm64"}:     {},
+ 	{"plan9", "386"}:       {},
+ 	{"plan9", "amd64"}:     {},
+ 	{"plan9", "arm"}:       {},
+diff --git a/src/runtime/os_nonos_arm64.go b/src/runtime/os_nonos_arm64.go
+new file mode 100644
+index 00000000..5e53903f
+--- /dev/null
++++ b/src/runtime/os_nonos_arm64.go
+@@ -0,0 +1,12 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++package runtime
++
++// cputicks reads the generic timer's virtual count, which the NONOS kernel
++// lets user mode read (CNTKCTL_EL1.EL0VCTEN). It is a real counter and no
++// clock of the runtime's own: nanotime1 reads it beside the kernel's clock
++// page, so a cputicks built on nanotime would recurse. Implemented in
++// sys_nonos_arm64.s.
++func cputicks() int64
+diff --git a/src/runtime/rt0_nonos_arm64.s b/src/runtime/rt0_nonos_arm64.s
+new file mode 100644
+index 00000000..665cca52
+--- /dev/null
++++ b/src/runtime/rt0_nonos_arm64.s
+@@ -0,0 +1,20 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++#include "textflag.h"
++
++// The NONOS kernel enters a native program at its ELF entry with the
++// stack pointer at the top of a 2 MiB stack and nothing on it: the
++// arguments are read later with MkArgs, not from the stack. rt0_go
++// still wants argc in R0 and argv in R1, so it is handed an empty
++// argument vector.
++TEXT _rt0_arm64_nonos(SB),NOSPLIT|NOFRAME,$0
++	MOVD	$0, R0
++	MOVD	$runtime·nonosEmptyArgv(SB), R1
++	B	runtime·rt0_go(SB)
++
++// argv[0] = nil, envp[0] = nil.
++DATA runtime·nonosEmptyArgv+0(SB)/8, $0
++DATA runtime·nonosEmptyArgv+8(SB)/8, $0
++GLOBL runtime·nonosEmptyArgv(SB),RODATA,$16
+diff --git a/src/runtime/sys_nonos_arm64.s b/src/runtime/sys_nonos_arm64.s
+new file mode 100644
+index 00000000..a67bd1a8
+--- /dev/null
++++ b/src/runtime/sys_nonos_arm64.s
+@@ -0,0 +1,101 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++//
++// System calls and other sys.stuff for ARM64, NONOS.
++//
++// The native ABI is nonos-sys-v1 (abi/syscalls.toml in the NONOS tree):
++// SVC #0 with the number in R8, arguments in R0..R5, the answer in R0, a
++// negative errno on failure; every other register is kept. A number is
++// four ASCII bytes read little-endian. g stays in R28 throughout: without
++// cgo the arm64 runtime keeps it in no thread-local slot.
++
++#include "go_asm.h"
++#include "go_tls.h"
++#include "textflag.h"
++
++#define SYS_MEXT	0x5458454D	// MkExit(code)
++#define SYS_MTSP	0x5053544D	// MkThreadSpawn(entry, stack)
++#define SYS_MGPD	0x4450474D	// MkGetPid()
++
++// func nonosSyscall6(num, a1, a2, a3, a4, a5, a6 uintptr) int64
++TEXT runtime·nonosSyscall6(SB),NOSPLIT,$0-64
++	MOVD	num+0(FP), R8
++	MOVD	a1+8(FP), R0
++	MOVD	a2+16(FP), R1
++	MOVD	a3+24(FP), R2
++	MOVD	a4+32(FP), R3
++	MOVD	a5+40(FP), R4
++	MOVD	a6+48(FP), R5
++	SVC
++	MOVD	R0, ret+56(FP)
++	RET
++
++// func exitThread(wait *atomic.Uint32)
++//
++// MkExit ends the calling thread only. The store to *wait tells the
++// runtime this thread no longer uses its stack, so nothing after it may
++// touch the stack.
++TEXT runtime·exitThread(SB),NOSPLIT|NOFRAME,$0-8
++	MOVD	wait+0(FP), R0
++	MOVW	$0, R1
++	STLRW	R1, (R0)
++	MOVW	$0, R0
++	MOVD	$SYS_MEXT, R8
++	SVC
++	// MkExit does not return; if it did, stop here.
++	BRK
++	JMP	0(PC)
++
++// func nonosExitSelf(code int32)
++TEXT runtime·nonosExitSelf(SB),NOSPLIT|NOFRAME,$0-4
++	MOVW	code+0(FP), R0
++	MOVD	$SYS_MEXT, R8
++	SVC
++	BRK
++	JMP	0(PC)
++
++// func nonosThreadSpawn(stk uintptr) int64
++//
++// stk points at {mp, gp, fn}, three words at the top of the new
++// thread's g0 stack, 16-byte aligned. The kernel starts the thread at
++// nonosThreadStart with its stack pointer at stk.
++TEXT runtime·nonosThreadSpawn(SB),NOSPLIT,$0-16
++	MOVD	$runtime·nonosThreadStart(SB), R0
++	MOVD	stk+0(FP), R1
++	MOVD	$SYS_MTSP, R8
++	SVC
++	MOVD	R0, ret+8(FP)
++	RET
++
++// The first instruction a new thread runs. RSP points at {mp, gp, fn}.
++TEXT runtime·nonosThreadStart(SB),NOSPLIT|NOFRAME|TOPFRAME,$0
++	MOVD	0(RSP), R19	// m
++	MOVD	8(RSP), R20	// g
++	MOVD	16(RSP), R21	// fn
++
++	// m.procid = this thread's id.
++	MOVD	$SYS_MGPD, R8
++	SVC
++	MOVD	R0, m_procid(R19)
++
++	MOVD	R19, g_m(R20)
++	MOVD	R20, g
++	BL	runtime·save_g(SB)
++
++	// fn is the PC of an ABI0 function (mstart).
++	MOVD	R21, R0
++	BL	(R0)
++
++	// mstart does not return; if it did, end this thread.
++	MOVW	$111, R0
++	MOVD	$SYS_MEXT, R8
++	SVC
++	JMP	-3(PC)
++
++// func cputicks() int64
++TEXT runtime·cputicks(SB),NOSPLIT,$0-8
++	MRS	CNTVCT_EL0, R0
++	MOVD	R0, ret+0(FP)
++	RET
+diff --git a/src/runtime/tls_arm64.h b/src/runtime/tls_arm64.h
+index 3aa8c63d..7bb63d81 100644
+--- a/src/runtime/tls_arm64.h
++++ b/src/runtime/tls_arm64.h
+@@ -36,6 +36,10 @@
+ #define MRS_TPIDR_R0 WORD $0xd53bd040 // MRS TPIDR_EL0, R0
+ #endif
+ 
++#ifdef GOOS_nonos
++#define MRS_TPIDR_R0 WORD $0xd53bd040 // MRS TPIDR_EL0, R0
++#endif
++
+ #ifdef GOOS_windows
+ #define TLS_windows
+ #endif
+diff --git a/src/syscall/asm_nonos_arm64.s b/src/syscall/asm_nonos_arm64.s
+new file mode 100644
+index 00000000..e68b99c6
+--- /dev/null
++++ b/src/syscall/asm_nonos_arm64.s
+@@ -0,0 +1,22 @@
++// Copyright 2026 The Go Authors. All rights reserved.
++// Use of this source code is governed by a BSD-style
++// license that can be found in the LICENSE file.
++
++#include "textflag.h"
++
++// func rawSyscall6(trap, a1, a2, a3, a4, a5, a6 uintptr) int64
++//
++// nonos-sys-v1: SVC #0 with the number in R8, arguments in R0..R5, the
++// answer in R0 (a negative errno on failure); every other register is
++// kept.
++TEXT ·rawSyscall6(SB),NOSPLIT,$0-64
++	MOVD	trap+0(FP), R8
++	MOVD	a1+8(FP), R0
++	MOVD	a2+16(FP), R1
++	MOVD	a3+24(FP), R2
++	MOVD	a4+32(FP), R3
++	MOVD	a5+40(FP), R4
++	MOVD	a6+48(FP), R5
++	SVC
++	MOVD	R0, ret+56(FP)
++	RET
