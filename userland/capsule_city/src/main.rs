@@ -25,13 +25,14 @@ use nonos_app_skeleton::run;
 
 /// # Safety
 /// The kernel enters here once, on the fresh stack of the capsule.
-/* The renderer keeps the backdrop of the city in a layer of the size of the window:
- * 8.3 MB at 1920x1080 and 33.2 MB at 3840x2160. With the rest of the City,
- * which a 1080p window fits beside in the 16 MiB default, a 4K window needs
- * about 42 MB, so the City claims 64 MiB before the skeleton starts. If the
- * claim fails the skeleton keeps the default, and a frame too large for it
- * is said as a fault ("does not fit in the City memory"), not a crash. */
-const CITY_HEAP: usize = 64 * 1024 * 1024;
+/* The neon look buffers and caches (its G-buffers, the kept sea, the
+ * tower sprites) are about 50 MB at the picture both 1080p and 4K draw;
+ * the trail of the grade is the size of the window again. The caches are taken only
+ * while the heap has room beyond a reserve for each frame (city/budget.rs),
+ * and the buffers of a look are let go when another look shows, so the City
+ * never asks for what is not there. If the claim fails the skeleton keeps
+ * the default, and the caches stay small. */
+const CITY_HEAP: usize = 96 * 1024 * 1024;
 
 /// # Safety
 ///

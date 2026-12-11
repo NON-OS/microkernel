@@ -59,7 +59,8 @@ mod on {
         let took = (mk_uptime_ms() as u64).saturating_sub(start);
         let total = TOTAL_MS.fetch_add(took, Ordering::Relaxed) + took;
         let n = FRAMES.fetch_add(1, Ordering::Relaxed) + 1;
-        TIMES[((n - 1) % WINDOW) as usize].store(took.min(u32::MAX as u64) as u32, Ordering::Relaxed);
+        TIMES[((n - 1) % WINDOW) as usize]
+            .store(took.min(u32::MAX as u64) as u32, Ordering::Relaxed);
         if !n.is_multiple_of(WINDOW) {
             return;
         }
@@ -68,8 +69,11 @@ mod on {
             Some(fps) => alloc::format!("{fps}"),
             None => alloc::string::String::from("not measured, every paint under 1 ms"),
         };
+        // The heap high-water mark beside what it holds now and its size.
+        let heap = nonos_libc::heap_stats();
+        let (used, peak, size) = (heap.used >> 10, heap.peak >> 10, heap.size >> 10);
         let line = alloc::format!(
-            "[CITY-FT] 16 agents, recorded log: frames={n} total_ms={total} paint_fps={fps} at {w}x{h}\n"
+            "[CITY-FT] 16 agents, recorded log: frames={n} total_ms={total} paint_fps={fps} at {w}x{h} heap_used_kb={used} heap_peak_kb={peak} heap_kb={size}\n"
         );
         debug_line(line.as_ref());
         let mut times = TIMES.each_ref().map(|t| t.load(Ordering::Relaxed));

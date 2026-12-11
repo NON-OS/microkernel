@@ -47,8 +47,11 @@ fn the_kept_sea_is_the_sea() {
         for gap in [3, 7, 1000] {
             let (mut want, mut got) = (frame(320, 180, gap), frame(320, 180, gap));
             sea(&mut want, view);
-            kept.lay(&mut got, view);
+            kept.lay(&mut got, view, None);
             assert!(same(&got, &want), "view {n} gap {gap}: the kept sea differs");
+            let mut tight = frame(320, 180, gap);
+            Sea::default().lay(&mut tight, view, Some(0));
+            assert!(same(&tight, &want), "view {n} gap {gap}: the sea with no room differs");
         }
     }
 }

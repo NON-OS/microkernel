@@ -95,6 +95,7 @@ impl Looks {
         (px, stride): (&mut [u32], usize),
         (w, h): (u32, u32),
     ) -> Result<(), &'static str> {
+        self.keep_only(look);
         if matches!(look, Look::Neon | Look::Ascii) {
             let k = neon_scale(h);
             let (w, h) = (w as usize, h as usize);

@@ -60,9 +60,15 @@ pub struct Sea {
 
 impl Sea {
     /// As `sea`, from the sea kept for `view` and `g` size, worked again
-    /// only when either changes.
-    pub fn lay(&mut self, g: &mut Gbuf, view: &View) {
+    /// only when either changes. With less `room` than a kept sea takes the
+    /// sea is worked into the frame as `sea` does and nothing is kept.
+    pub fn lay(&mut self, g: &mut Gbuf, view: &View, room: Option<usize>) {
         let key = (view.ox, view.oy, view.out, g.w, g.h);
+        let need = g.w * g.h * core::mem::size_of::<(i32, u32, u32)>();
+        if self.key != Some(key) && room.is_some_and(|r| r < need) {
+            (self.texels, self.key) = (Vec::new(), None);
+            return sea(g, view);
+        }
         if self.key != Some(key) {
             self.texels.clear();
             self.texels.extend((0..g.w * g.h).map(|i| texel(view, i % g.w, i / g.w)));

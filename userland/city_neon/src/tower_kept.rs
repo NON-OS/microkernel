@@ -22,20 +22,16 @@
 //! drawn straight in would. A rising tower, whose builders shine light onto
 //! what is under them, is drawn straight in, and so is one waiting for its
 //! sprite: a frame draws at most BUDGET of them, and the sprites hold at
-//! most CAP bytes.
+//! most CAP bytes, and none is drawn with under a MiB of the room of the caller.
 
 use alloc::collections::BTreeMap;
 
-use super::building::Spec;
-use super::gbuf::Gbuf;
-use super::iso::View;
-use super::tower_sprite::Sprite;
+use super::{building::Spec, gbuf::Gbuf, iso::View, tower_sprite::Sprite};
 
 /// Sprites drawn a frame at most; the rest wait, drawn straight in.
 pub const BUDGET: usize = 4;
-/// The most the sprites hold, in bytes: past it a tower is drawn straight
-/// in, so the 64 MiB heap of the City keeps room for its frames.
-pub const CAP: usize = 16 << 20;
+/// The most the sprites hold, in bytes: past it a tower is drawn straight in.
+pub const CAP: usize = 8 << 20;
 
 struct Held {
     look: Spec,
@@ -52,6 +48,8 @@ pub struct Kept {
     drawn: usize,
     bytes: usize,
     pub straight: bool,
+    /// Heap the caller lets new sprites and the kept sea take (None: no bound).
+    pub room: Option<usize>,
 }
 
 /// What of `s` the pixels of a finished tower read, but for the flicker tick a
@@ -86,17 +84,20 @@ impl Kept {
     /// now if the frame budget and the cap allow; marked laid either way.
     pub fn ready(&mut self, view: &View, s: &Spec, at: (i64, i64)) -> bool {
         let fresh = self.held.get(&s.id).is_some_and(|h| h.look == look(s) && h.out == view.out);
-        if !fresh && (self.straight || self.drawn >= BUDGET || self.bytes >= CAP) {
+        let roomy = self.room.is_none_or(|r| r >= 1 << 20);
+        if !fresh && (self.straight || self.drawn >= BUDGET || self.bytes >= CAP || !roomy) {
             return false;
         }
         if !fresh {
             self.drawn += 1;
             let sprite = Sprite::new(view, s, view.at(at.0, at.1, 0), at);
             self.bytes += sprite.bytes();
-            let old = self.held.insert(s.id, Held { look: look(s), out: view.out, sprite, used: false });
+            let old =
+                self.held.insert(s.id, Held { look: look(s), out: view.out, sprite, used: false });
             self.bytes -= old.map_or(0, |h| h.sprite.bytes());
         }
-        self.held.get_mut(&s.id).map(|h| h.used = true).is_some() && self.held.get(&s.id).is_some_and(|h| h.sprite.fits)
+        self.held.get_mut(&s.id).map(|h| h.used = true).is_some()
+            && self.held.get(&s.id).is_some_and(|h| h.sprite.fits)
     }
 
     /// The sprite kept for building `id`.

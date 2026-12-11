@@ -78,7 +78,7 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         let (scene, owner, size) = (&mut app.scene, &app.feet.owner, (w as usize, h as usize));
         marks = Some(street(scene, owner, city, (at, deco), fb.pixels, stride, size));
     } else {
-        app.looks.tone = (app.theme, super::deco::moving(app.still));
+        app.looks.before(app.theme, super::deco::moving(app.still), super::budget::room());
         match app.looks.draw(app.look, city, (at, deco), (fb.pixels, stride), (w, h)) {
             Ok(()) => super::look_lines::painted(&mut app.look_said, app.look, (w, h)),
             Err(why) => app.hud.faults.raise(now, Fault::Paint(why)),

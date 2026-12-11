@@ -22,7 +22,7 @@ use nonos_city::Renderer;
 use nonos_toolkit::design::city_theme::{CityTheme, CITY_THEMES};
 
 use super::grade::Grade;
-use super::looks::{Looks, NEON_OUT};
+use super::looks::{Look, Looks, NEON_OUT};
 
 impl Default for Looks {
     fn default() -> Looks {
@@ -53,6 +53,24 @@ impl Grade {
 }
 
 impl Looks {
+    /// This frame direction, whether its decoration moves, and the heap
+    /// the caches may take (None: no bound), as `budget` gives it.
+    pub fn before(&mut self, theme: usize, moving: bool, room: Option<usize>) {
+        (self.tone, self.grade.room, self.neon.kept.room) = ((theme, moving), room, room);
+    }
+
+    /// Let go what only the looks not shown keep: the layer of the model while a
+    /// neon look shows, the neon city buffers and caches while another does.
+    pub(super) fn keep_only(&mut self, look: Look) {
+        if matches!(look, Look::Neon | Look::Ascii) {
+            if self.model.layer_bytes() > 0 {
+                self.model = Renderer::default();
+            }
+        } else if self.neon.g.w > 1 {
+            self.neon = Default::default();
+        }
+    }
+
     /// The Neon picture graded at its size and laid `k` times larger at
     /// `off` into the `w` by `h` screen.
     pub(super) fn present_neon(

@@ -49,6 +49,8 @@ pub struct Grade {
     /// is laid into is graded already, so the next `apply` leaves it.
     pub(super) copy: Vec<u32>,
     pub(super) done: bool,
+    /// The heap the trail may take (None: no bound); short of it, no trail.
+    pub room: Option<usize>,
 }
 
 impl Grade {
@@ -100,6 +102,10 @@ impl Grade {
     fn ready(&mut self, w: usize, h: usize) -> bool {
         if self.size == (w, h) {
             return true;
+        }
+        if self.room.is_some_and(|r| r < w * h * 4) {
+            (self.last, self.size) = (Vec::new(), (0, 0));
+            return false;
         }
         self.last.clear();
         if self.last.try_reserve_exact(w * h).is_err() {

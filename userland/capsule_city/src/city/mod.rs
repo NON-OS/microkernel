@@ -22,6 +22,7 @@ mod agora;
 mod agora_lines;
 mod app;
 mod app_look;
+mod budget;
 mod clock;
 mod command;
 mod deco;
