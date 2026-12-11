@@ -19,6 +19,17 @@ noncomputable section
 
 namespace nonos_m_arch_context_tls
 
+/-- [nonos_m_arch_context_tls::arch::x86_64::gdt::constants::MSR_FS_BASE]
+    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/constants.rs', lines 67:0-67:48 -/
+@[global_simps, irreducible]
+def arch.x86_64.gdt.constants.MSR_FS_BASE : Std.U32 := 3221225728#u32
+
+/-- [nonos_m_arch_context_tls::arch::x86_64::gdt::fs_gs::set_fs_base]:
+    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/fs_gs.rs', lines 68:0-71:1
+    Visibility: public -/
+def arch.x86_64.gdt.fs_gs.set_fs_base (addr : Std.U64) : Result Unit := do
+  arch.x86_64.gdt.fs_gs.write_base arch.x86_64.gdt.constants.MSR_FS_BASE addr
+
 /-- [nonos_m_arch_context_tls::arch::context::tls::set_user_tls]:
     Source: 'src/arch/context/../../../../../../../src/arch/context/tls.rs', lines 26:0-45:1
     Visibility: public -/

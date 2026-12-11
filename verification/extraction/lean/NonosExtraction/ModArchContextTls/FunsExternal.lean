@@ -18,8 +18,7 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_context_tls
 
-/-- [nonos_m_arch_context_tls::arch::x86_64::gdt::fs_gs::set_fs_base]:
-    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/fs_gs.rs', lines 23:0-35:1
-    Visibility: public -/
-axiom arch.x86_64.gdt.fs_gs.set_fs_base : Std.U64 → Result Unit
+/-- [nonos_m_arch_context_tls::arch::x86_64::gdt::fs_gs::write_base]:
+    Source: 'src/arch/x86_64/gdt/../../../../../../../../src/arch/x86_64/gdt/fs_gs.rs', lines 25:0-40:1 -/
+axiom arch.x86_64.gdt.fs_gs.write_base : Std.U32 → Std.U64 → Result Unit
 

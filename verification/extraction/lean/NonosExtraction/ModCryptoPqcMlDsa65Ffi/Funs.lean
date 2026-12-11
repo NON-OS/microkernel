@@ -20,13 +20,13 @@ noncomputable section
 namespace nonos_m_crypto_pqc_ml_dsa_65_ffi
 
 /-- [nonos_m_crypto_pqc_ml_dsa_65_ffi::crypto::pqc::ml_dsa_65::ffi::keypair]:
-    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 169:0-171:1 -/
+    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 35:8-40:9 -/
 def crypto.pqc.ml_dsa_65.ffi.keypair
   (pk : MutRawPtr Std.U8) (sk : MutRawPtr Std.U8) : Result Std.I32 := do
   crypto.pqc.ml_dsa_65.ffi.PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair pk sk
 
 /-- [nonos_m_crypto_pqc_ml_dsa_65_ffi::crypto::pqc::ml_dsa_65::ffi::sign]:
-    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 173:0-181:1 -/
+    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 45:8-57:9 -/
 def crypto.pqc.ml_dsa_65.ffi.sign
   (sig : MutRawPtr Std.U8) (siglen : MutRawPtr Std.Usize)
   (m : ConstRawPtr Std.U8) (mlen : Std.Usize) (sk : ConstRawPtr Std.U8) :
@@ -36,7 +36,7 @@ def crypto.pqc.ml_dsa_65.ffi.sign
     siglen m mlen sk
 
 /-- [nonos_m_crypto_pqc_ml_dsa_65_ffi::crypto::pqc::ml_dsa_65::ffi::verify]:
-    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 183:0-191:1 -/
+    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 62:8-73:9 -/
 def crypto.pqc.ml_dsa_65.ffi.verify
   (sig : ConstRawPtr Std.U8) (siglen : Std.Usize) (m : ConstRawPtr Std.U8)
   (mlen : Std.Usize) (pk : ConstRawPtr Std.U8) :

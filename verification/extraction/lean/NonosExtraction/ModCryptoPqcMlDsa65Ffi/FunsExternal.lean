@@ -19,19 +19,19 @@ set_option maxRecDepth 2048
 open nonos_m_crypto_pqc_ml_dsa_65_ffi
 
 /-- [nonos_m_crypto_pqc_ml_dsa_65_ffi::crypto::pqc::ml_dsa_65::ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair]:
-    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 151:4-151:82 -/
+    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 26:12-26:52 -/
 axiom crypto.pqc.ml_dsa_65.ffi.PQCLEAN_MLDSA65_CLEAN_crypto_sign_keypair
   : MutRawPtr Std.U8 → MutRawPtr Std.U8 → Result Std.I32
 
 /-- [nonos_m_crypto_pqc_ml_dsa_65_ffi::crypto::pqc::ml_dsa_65::ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_signature]:
-    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 152:4-158:13 -/
+    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 27:12-28:23 -/
 axiom crypto.pqc.ml_dsa_65.ffi.PQCLEAN_MLDSA65_CLEAN_crypto_sign_signature
   :
   MutRawPtr Std.U8 → MutRawPtr Std.Usize → ConstRawPtr Std.U8 → Std.Usize
     → ConstRawPtr Std.U8 → Result Std.I32
 
 /-- [nonos_m_crypto_pqc_ml_dsa_65_ffi::crypto::pqc::ml_dsa_65::ffi::PQCLEAN_MLDSA65_CLEAN_crypto_sign_verify]:
-    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 159:4-165:13 -/
+    Source: 'src/crypto/pqc/ml_dsa_65/../../../../../../../../src/crypto/pqc/ml_dsa_65/ffi.rs', lines 29:12-30:23 -/
 axiom crypto.pqc.ml_dsa_65.ffi.PQCLEAN_MLDSA65_CLEAN_crypto_sign_verify
   :
   ConstRawPtr Std.U8 → Std.Usize → ConstRawPtr Std.U8 → Std.Usize →
