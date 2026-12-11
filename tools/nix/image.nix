@@ -104,8 +104,10 @@ let
       exit 1
     '';
 
-  kernel = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg { };
-  kernelBlobs = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg { blobs = true; };
+  # A configuration with `capsuleBlobs = true` (default.nix *-blobs
+  # outputs) links its capsule pieces.
+  kernel = cfg: if cfg.blocked != null then refuse cfg "kernel" else kernelFor cfg { blobs = cfg.capsuleBlobs or false; };
+  kernelBlobs = cfg: kernel (cfg // { capsuleBlobs = true; });
   kernelBlobsDropTest = cfg: kernelFor cfg { blobs = true; drop = "vfs.manifest"; };
 
   # The kernel embeds each shipped capsule certificate, manifest and STARK

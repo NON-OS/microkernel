@@ -80,6 +80,9 @@ in
     # (nonos-capsule-blobs, off by default), and the test that one left out
     # fails the link naming it.
     kernel-blobs = image.kernelBlobs configured;
+    # The whole configured image with that kernel, for the boot that has to
+    # pass before the feature is on by default.
+    default-blobs = artifacts (configured // { capsuleBlobs = true; });
     kernel-blobs-drop-test = image.kernelBlobsDropTest configured;
     bootloader = image.bootloader configured;
     capsules = pkgs.linkFarm "nonos-capsules" (lib.mapAttrsToList (n: v: { name = n; path = v; }) releaseCapsules);
