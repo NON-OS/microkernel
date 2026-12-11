@@ -1798,50 +1798,6 @@ def capabilities.core.life.Held.owned
     else ok false
   else ok false
 
-/-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::clear]:
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 82:4-88:5
-    Visibility: public -/
-def capabilities.core.waits.Waits.clear
-  (self : capabilities.core.waits.Waits) (p : Std.U32) :
-  Result capabilities.core.waits.Waits
-  := do
-  let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut self.actor)
-  let i ← lift (UScalar.cast .Usize p)
-  let (o, get_mut_back) ←
-    core.slice.Slice.get_mut (core.slice.index.SliceIndexUsizeSlice (Option
-      (Std.U32 × capabilities.core.waits.Op))) s i
-  match o with
-  | none =>
-    let s1 := get_mut_back none
-    let v := deref_mut_back s1
-    ok { self with actor := v }
-  | some _ =>
-    let i1 ← lift (UScalar.cast .Usize p)
-    let (_, index_mut_back) ←
-      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool)
-        self.taken i1
-    let i2 ← lift (UScalar.cast .Usize p)
-    let (_, index_mut_back1) ←
-      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U32)
-        self.landed i2
-    let s1 := get_mut_back (some none)
-    let v := deref_mut_back s1
-    let v1 := index_mut_back false
-    let v2 := index_mut_back1 0#u32
-    ok { self with actor := v, taken := v1, landed := v2 }
-
-/-- [nonos_m_capabilities_core_step::capabilities::core::types::{nonos_m_capabilities_core_step::capabilities::core::types::Table}::EMPTY]
-    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 82:4-82:98
-    Visibility: public -/
-@[global_simps, irreducible]
-def capabilities.core.types.Table.EMPTY : capabilities.core.types.Table :=
-  {
-    live := false,
-    mask := 0#u64,
-    slots := (alloc.vec.Vec.new (Option capabilities.core.types.Cap)),
-    links := (alloc.vec.Vec.new capabilities.core.links.Link)
-  }
-
 /-- [nonos_m_capabilities_core_step::capabilities::core::revoke::parent]:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/revoke.rs', lines 149:0-154:1 -/
 def capabilities.core.revoke.parent
@@ -2461,6 +2417,97 @@ def capabilities.core.step.step
   else
     ok (core.result.Result.Err capabilities.core.types.CapError.NoCaller,
       tables, clock)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::life::empties]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 93:0-95:1
+    Visibility: public -/
+def capabilities.core.life.empties
+  (call : capabilities.core.types.Call) : Result Bool := do
+  match call with
+  | capabilities.core.types.Call.Copy _ _ _ => ok false
+  | capabilities.core.types.Call.Mint _ _ _ _ => ok false
+  | capabilities.core.types.Call.Move _ _ => ok true
+  | capabilities.core.types.Call.Delete _ => ok true
+  | capabilities.core.types.Call.Revoke _ => ok true
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::life::run]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/life.rs', lines 79:0-90:1
+    Visibility: public -/
+def capabilities.core.life.run
+  (h : capabilities.core.life.Held) (pid : Std.U32) (key : Std.Usize)
+  (call : capabilities.core.types.Call) :
+  Result ((core.result.Result Unit capabilities.core.waits.Refused) ×
+    capabilities.core.life.Held)
+  := do
+  let b ← capabilities.core.life.Held.owned h pid key
+  if b
+  then
+    let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut h.tables)
+    let (r, s1, i) ← capabilities.core.step.step s h.clock pid call
+    match r with
+    | core.result.Result.Ok _ =>
+      let b1 ← capabilities.core.life.empties call
+      if b1
+      then
+        let v := deref_mut_back s1
+        let s2 := alloc.vec.Vec.deref v
+        let (_, i1) ← capabilities.core.ipc.cancel.cancel_gone s2 h.ipc
+        ok (core.result.Result.Ok (),
+          { h with tables := v, ipc := i1, clock := i })
+      else
+        let v := deref_mut_back s1
+        ok (core.result.Result.Ok (), { h with tables := v, clock := i })
+    | core.result.Result.Err e =>
+      let v := deref_mut_back s1
+      ok (core.result.Result.Err (capabilities.core.waits.Refused.Cap e),
+        { h with tables := v, clock := i })
+  else
+    ok (core.result.Result.Err (capabilities.core.waits.Refused.Cap
+      capabilities.core.types.CapError.NoCaller), h)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::waits::{nonos_m_capabilities_core_step::capabilities::core::waits::Waits}::clear]:
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 82:4-88:5
+    Visibility: public -/
+def capabilities.core.waits.Waits.clear
+  (self : capabilities.core.waits.Waits) (p : Std.U32) :
+  Result capabilities.core.waits.Waits
+  := do
+  let (s, deref_mut_back) ← lift (alloc.vec.Vec.deref_mut self.actor)
+  let i ← lift (UScalar.cast .Usize p)
+  let (o, get_mut_back) ←
+    core.slice.Slice.get_mut (core.slice.index.SliceIndexUsizeSlice (Option
+      (Std.U32 × capabilities.core.waits.Op))) s i
+  match o with
+  | none =>
+    let s1 := get_mut_back none
+    let v := deref_mut_back s1
+    ok { self with actor := v }
+  | some _ =>
+    let i1 ← lift (UScalar.cast .Usize p)
+    let (_, index_mut_back) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Bool)
+        self.taken i1
+    let i2 ← lift (UScalar.cast .Usize p)
+    let (_, index_mut_back1) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice Std.U32)
+        self.landed i2
+    let s1 := get_mut_back (some none)
+    let v := deref_mut_back s1
+    let v1 := index_mut_back false
+    let v2 := index_mut_back1 0#u32
+    ok { self with actor := v, taken := v1, landed := v2 }
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::types::{nonos_m_capabilities_core_step::capabilities::core::types::Table}::EMPTY]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 82:4-82:98
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.types.Table.EMPTY : capabilities.core.types.Table :=
+  {
+    live := false,
+    mask := 0#u64,
+    slots := (alloc.vec.Vec.new (Option capabilities.core.types.Cap)),
+    links := (alloc.vec.Vec.new capabilities.core.links.Link)
+  }
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::slot::adopt_all]: loop body 1:
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/slot.rs', lines 109:8-116:9 -/

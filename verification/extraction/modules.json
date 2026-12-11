@@ -493,7 +493,8 @@
    "src/capabilities/core/member.rs::leave",
    "src/capabilities/core/make_steps.rs::pick",
    "src/capabilities/core/make_steps.rs::root",
-   "src/capabilities/core/mask.rs::narrow"
+   "src/capabilities/core/mask.rs::narrow",
+   "src/capabilities/core/life.rs::run"
   ]
  },
  "exclude": {

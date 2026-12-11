@@ -72,17 +72,17 @@ impl Held {
     }
 }
 
-/// `call` for `pid`, if `key` is the process that opened its table; a thread whose process has
-/// ended, its pid since reused, is NoCaller. The caller is a running thread, as every table step of
-/// `Formal.Cap` asks of its caller. A step that empties slots (delete, move, revoke) cancels the
-/// call of every thread blocked through one, as `Formal.Cap.cancelGone` does after `revoke`: with
-/// IPC state per thread, the slot may be the one another thread of the same process is blocked
-/// through.
+/// `call` for `pid`, if `key` is the process that opened its table (a pid reused after its process
+/// ended is NoCaller). A step that empties slots (delete, move, revoke) cancels every thread blocked
+/// through one, as `Formal.Cap.cancelGone` does: with IPC state per thread, that may be another
+/// thread of the same process.
 pub fn run(h: &mut Held, pid: Pid, key: usize, call: Call) -> Result<(), Refused> {
     if !h.owned(pid, key) {
         return Err(Refused::Cap(CapError::NoCaller));
     }
-    step(&mut h.tables, &mut h.clock, pid, call).map_err(Refused::Cap)?;
+    if let Err(e) = step(&mut h.tables, &mut h.clock, pid, call) {
+        return Err(Refused::Cap(e));
+    }
     if empties(call) {
         cancel_gone(&h.tables, &mut h.ipc);
     }

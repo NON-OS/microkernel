@@ -218,6 +218,17 @@ structure capabilities.core.life.Held where
   notes : capabilities.core.ipc.notify.Notes
   clock : Std.U64
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::waits::Refused]
+    Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/waits.rs', lines 29:0-34:1
+    Visibility: public -/
+@[discriminant isize]
+inductive capabilities.core.waits.Refused where
+| Cap : capabilities.core.types.CapError → capabilities.core.waits.Refused
+| Ipc :
+  capabilities.core.ipc.types.IpcError →
+  capabilities.core.waits.Refused
+| Busy : capabilities.core.waits.Refused
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::types::Call]
     Source: 'src/capabilities/core/../../../../../../../src/capabilities/core/types.rs', lines 95:0-107:1
     Visibility: public -/
