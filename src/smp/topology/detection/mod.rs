@@ -34,17 +34,13 @@ mod probe_aarch64;
 #[cfg(target_arch = "x86_64")]
 mod probe_x86_64;
 
-pub use state::{
-    cpu_to_numa_node, cpus_share_cache, enumerate_cpus, get_ap_list, get_cpu_info, get_topology,
-};
+pub use state::get_ap_list;
 
 /// Probe the machine and record what it says. Returns the logical CPU count.
 pub fn detect_cpus() -> usize {
     let (topology, aps) = probe();
-    let count = topology.logical_cpus;
-    state::set_topology(topology);
     state::set_ap_list(aps);
-    count
+    topology.logical_cpus
 }
 
 /// The topology and the secondaries to start. riscv64 starts none: its harts

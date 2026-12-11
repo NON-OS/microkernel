@@ -17,7 +17,7 @@ processors](../overview/glossary-amnesic-boot.md#application-processor) at boot 
 
 `start_aps` walks every secondary in `get_ap_list`, the list the platform
 reported, and stops at `MAX_CPUS` (256) (`src/smp/init/ap_start.rs:22-62`,
-`src/smp/topology/detection/state.rs:43-47`, `src/smp/constants.rs:17`). It logs
+`src/smp/topology/detection/state.rs:32-36`, `src/smp/constants.rs:17`). It logs
 how many answered and how many `cpus_online` reports, which can differ when an
 AP comes up late (`src/smp/init/ap_start.rs:65-83`). The same bring-up path
 serves Intel and AMD; a few other parts of the kernel read the vendor, for

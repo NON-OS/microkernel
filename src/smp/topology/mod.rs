@@ -21,9 +21,6 @@ pub mod types;
 
 pub(crate) use core_kind::CoreKind;
 pub(crate) use core_kind_record::{core_kind, is_hybrid, record_core_kind};
-pub use types::{CpuInfo, CpuTopology, MAX_NUMA_NODES};
+pub use types::CpuTopology;
 
-pub use detection::{
-    cpu_to_numa_node, cpus_share_cache, detect_cpus, enumerate_cpus, get_ap_list, get_cpu_info,
-    get_topology,
-};
+pub use detection::{detect_cpus, get_ap_list};

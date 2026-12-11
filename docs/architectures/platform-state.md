@@ -33,7 +33,7 @@ Nothing on this page is booted yet. The SMP soak runs in [the plan](#plan) are w
 - **design.** `PERCPU_DATA` is a static array of 256 blocks of 4 KiB, indexed by logical CPU number. GS_BASE points at the block in kernel mode (`src/smp/percpu/operations.rs:22-25`, `src/arch/percpu_base.rs:32-42`). Fixed offsets are asserted at build time (`src/smp/percpu/layout.rs:33-42`).
 - **design.** `cpu_id()` on x86_64 does not read GS. It runs CPUID for the APIC id, then scans the CPU table linearly (`src/arch/x86_64/abi.rs:64-79`, `src/smp/cpu.rs:25-27`). The reason is documented: several vectors still enter from user mode without `swapgs` (`src/smp/cpu_id.rs:24-43`). The cost is a CPUID, a VM exit under KVM, plus O(n) work on the syscall, tick and switch paths, and it grows with core count. There is no GS-relative reader in the tree.
 - **design.** Every per-CPU table is indexed by logical number, not APIC id, so sparse APIC ids are fine. The exception is the no-MADT fallback, which assumes dense ids `0..n` (`src/smp/topology/detection/probe_x86_64/mod.rs:77-79`).
-- **design.** `CPU_INFO` is never written (`src/smp/topology/detection/state.rs:28`). As a result `cpu_to_numa_node` always answers 0 and `cpus_share_cache` always answers false.
+- **design.** The probe keeps only the list of secondaries to start (`src/smp/topology/detection/state.rs`). No NUMA node or cache-sharing record exists, and no kernel code asks which node or cache a CPU shares.
 
 ### APIC and x2APIC
 
