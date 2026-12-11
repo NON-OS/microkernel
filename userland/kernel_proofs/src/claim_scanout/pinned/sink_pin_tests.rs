@@ -26,8 +26,8 @@ const INFO: &str = "hardware/broker/bootfb/info.rs";
 
 #[test]
 fn the_sink_is_zeroed_before_it_is_published_and_never_freed() {
-    let want = "{ let Some(frame) = frame_alloc::allocate_frame() else { return false; }; \
-        frame_alloc::zero_frame(frame); SINK.call_once(|| frame); true }";
+    let want = "{ let Some(frame) = frame_alloc::allocate_zeroed_frame() else { return false; }; \
+        SINK.call_once(|| frame); true }";
     assert_eq!(body(SINK, "make"), want);
     let text = source(SINK);
     assert!(!text.contains("free"), "the sink handed back");

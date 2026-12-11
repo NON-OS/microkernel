@@ -29,10 +29,9 @@ static SINK: Once<PhysAddr> = Once::new();
 
 /// False when no frame could be had: the framebuffer is not then published.
 pub(super) fn make() -> bool {
-    let Some(frame) = frame_alloc::allocate_frame() else {
+    let Some(frame) = frame_alloc::allocate_zeroed_frame() else {
         return false;
     };
-    frame_alloc::zero_frame(frame);
     SINK.call_once(|| frame);
     true
 }

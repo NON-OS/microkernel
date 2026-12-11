@@ -30,6 +30,15 @@ pub fn allocate_frame() -> Option<PhysAddr> {
     allocator.alloc()
 }
 
+/// A frame, zeroed before it is handed out.
+pub fn allocate_zeroed_frame() -> Option<PhysAddr> {
+    let frame = allocate_frame()?;
+    // SAFETY: the frame was allocated just now and is not yet named anywhere
+    // else, so it is this function to clear.
+    unsafe { super::zero::zero_frame(frame) };
+    Some(frame)
+}
+
 /// Free the frame holding `addr`, zeroed. Callers pass an address inside the
 /// frame, not always its base, so it is aligned first; the allocator then
 /// zeroes it only once it knows the frame is allocated and out of quarantine

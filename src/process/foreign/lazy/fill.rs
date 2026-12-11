@@ -59,8 +59,7 @@ pub(in crate::process::foreign) fn resolve(asid: u32, page: u64) -> Option<PhysA
         return Some(phys);
     }
     let prot = super::covering(asid, page)?;
-    let frame = frame_alloc::allocate_frame()?;
-    frame_alloc::zero_frame(frame);
+    let frame = frame_alloc::allocate_zeroed_frame()?;
     if map_page_in_asid(asid, VirtAddr::new(page), frame, perms_of(prot)).is_err() {
         let _ = frame_alloc::deallocate_frame(frame);
         return None;

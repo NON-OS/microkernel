@@ -18,7 +18,13 @@ use super::super::constants::FRAME_SIZE;
 use crate::memory::addr::PhysAddr;
 use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
 
-pub fn zero_frame(addr: PhysAddr) {
+/// Zero the frame at `addr` through the directmap; a frame outside it is
+/// left alone.
+///
+/// # Safety
+/// The frame is that of the caller: allocated to it and used by nothing else, so
+/// the data of no other owner is cleared.
+pub unsafe fn zero_frame(addr: PhysAddr) {
     let pa = addr.as_u64();
     if pa >= DIRECTMAP_SIZE {
         return;
@@ -29,6 +35,9 @@ pub fn zero_frame(addr: PhysAddr) {
     {
         return;
     }
+    // SAFETY: the checks above put the whole frame inside the directmap,
+    // mapped writable, and the frame is the caller (this function
+    // contract).
     unsafe {
         core::ptr::write_bytes(va as *mut u8, 0, FRAME_SIZE as usize);
     }

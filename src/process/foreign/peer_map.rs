@@ -57,7 +57,7 @@ pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
         if translate_in_asid(asid, va).is_some() {
             continue;
         }
-        let Some(frame) = crate::memory::frame_alloc::allocate_frame() else {
+        let Some(frame) = crate::memory::frame_alloc::allocate_zeroed_frame() else {
             /*
              * Out of frames is said once per refused call, with the numbers,
              * on the serial console: warnings reach only the screen by then.
@@ -69,7 +69,6 @@ pub fn sys_peer_map(pid: u64, addr: u64, len: u64, prot: u64) -> i64 {
             crate::sys::serial::println(line.as_bytes());
             return ERRNO_NOMEM;
         };
-        crate::memory::frame_alloc::zero_frame(frame);
         if map_page_in_asid(asid, va, frame, perms).is_err() {
             let _ = crate::memory::frame_alloc::deallocate_frame(frame);
             super::guest_stats::resident(pid as u32, mapped, 0);

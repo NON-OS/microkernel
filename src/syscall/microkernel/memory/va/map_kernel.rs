@@ -45,7 +45,9 @@ impl MapOps for Kernel {
     }
 
     fn zero(&mut self, frame: PhysAddr) {
-        crate::memory::frame_alloc::zero_frame(frame);
+        // SAFETY: map_loop zeroes only a frame `allocate` just returned, before
+        // it is mapped, so the frame is this loop alone.
+        unsafe { crate::memory::frame_alloc::zero_frame(frame) };
     }
 
     fn map(&mut self, i: usize, frame: PhysAddr) -> bool {
