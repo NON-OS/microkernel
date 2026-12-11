@@ -87,14 +87,12 @@ theorem linkedAt_setSlot (t : Tables) (s : SlotRef) (v : Option Cap) (x p y : Sl
   simp [linkedAt, lnk_setSlot]
 
 /-- **Filling an empty slot keeps the index well-formed**, when the new
-    parent is held and not derived from the slot: capabilities that still name
+    parent is addressable and not derived from the slot: capabilities that still name
     the slot as their parent stay in its list. -/
 theorem idxOk_put_fill {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
     (hx : cell t x = none) (hok : okB t x.pid x.handle = true) (hxa : addrB t x = true)
-    (hk : k.parent = some p) (hp : cell t p ≠ none) (hcyc : ¬ DescV t p x) :
+    (hk : k.parent = some p) (hpa : addrB t p = true) (hpx : p ≠ x) (hcyc : ¬ DescV t p x) :
     IdxOk (putV t x (some k)) := by
-  have hpa := O.addr p hp
-  have hpx : p ≠ x := fun e => hp (e ▸ hx)
   have hcell1 : ∀ y, cell (setSlot t x (some k)) y = if y = x then some k else cell t y :=
     fun y => cell_setSlot t x (some k) y hok
   have hpar1 : parentV (setSlot t x (some k)) x = some p := by
@@ -225,7 +223,7 @@ theorem idxOk_put_new {t : Tables} (O : IdxOk t) {x p : SlotRef} {k : Cap}
     (hx : cell t x = none) (hok : okB t x.pid x.handle = true) (hxa : addrB t x = true)
     (hk : k.parent = some p) (hp : cell t p ≠ none) (hno : ∀ y, parV t y ≠ some x) :
     IdxOk (putV t x (some k)) :=
-  idxOk_put_fill O hx hok hxa hk hp (fun h => by
+  idxOk_put_fill O hx hok hxa hk (O.addr p hp) (fun e => hp (e ▸ hx)) (fun h => by
     obtain ⟨c, hc⟩ := descV_has_child h; exact hno c hc)
 
 end NonosExtraction.CapCoreView
