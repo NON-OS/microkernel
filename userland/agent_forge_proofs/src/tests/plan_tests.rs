@@ -1,0 +1,75 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! From the answer of a planner to a graph: its task lines kept, everything else
+//! those of the forge; a refusal returned to the planner; and the one-task plan when
+//! no plan can be read.
+
+use agent_forge::forge::{compose, plan, single};
+use agent_graph::{parse, Role, Unit};
+
+use crate::project::{config, PROMPT, SEALED, TEST};
+use crate::scratch::Scratch;
+use crate::script::Script;
+
+fn seals() -> Vec<(String, String)> {
+    vec![(SEALED.to_string(), TEST.to_string())]
+}
+
+#[test]
+fn the_planners_lines_are_kept_and_the_rest_is_the_forges() {
+    let answer = "Plan:\n- task add the adding script\n- `writes add src`\n* proves add tests/sealed/test_add.sh\nThat's it.";
+    let text = compose("adder", PROMPT, &seals(), answer, &config(false));
+    let g = parse(text.as_bytes()).unwrap_or_else(|e| panic!("{}: {}\n{text}", e.line, e.why));
+    assert_eq!(g.tasks.len(), 1);
+    assert_eq!(g.model(Role::Coder), b"coder");
+    assert_eq!(g.tasks[0].limit.get(Unit::Attempts), 3);
+    assert_eq!(g.budget.get(Unit::Attempts), 3);
+}
+
+#[test]
+fn a_refused_plan_goes_back_with_its_reason_then_the_fallback() {
+    let s = Scratch::new("plan");
+    let mut engine = Script::default()
+        .answer("planner", "task add adds\nwrites add tests\nproves add tests/sealed/test_add.sh");
+    let p = plan(&mut engine, s.path(), &config(false), "adder", PROMPT, &seals())
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(!p.planned);
+    assert_eq!(
+        p.graph,
+        parse(compose("adder", PROMPT, &seals(), &single(&seals()), &config(false)).as_bytes())
+            .unwrap_or_else(|e| panic!("{}", e.why))
+    );
+    let asked = engine.shown("planner");
+    assert_eq!(asked.len(), 3);
+    assert!(
+        asked[1].contains("a task may not write a folder that holds a sealed test"),
+        "{}",
+        asked[1]
+    );
+    assert!(s.path().join("talk/0002-planner-2.txt").exists());
+}
+
+#[test]
+fn a_good_plan_is_taken_at_once() {
+    let s = Scratch::new("plan-good");
+    let mut engine = Script::default().answer("planner", crate::project::PLAN);
+    let p = plan(&mut engine, s.path(), &config(false), "adder", PROMPT, &seals())
+        .unwrap_or_else(|e| panic!("{e}"));
+    assert!(p.planned);
+    assert_eq!(p.tokens, crate::script::COST);
+    assert_eq!(engine.shown("planner").len(), 1);
+}

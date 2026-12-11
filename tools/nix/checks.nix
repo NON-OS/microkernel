@@ -42,6 +42,9 @@ let
   # refuses bind() unless the derivation asks for local networking; Linux
   # has its own loopback and the derivation is left as it was there.
   needsLoopback = [ "userland/nsh_server_proofs" ];
+  # The proof crates that run programs in the box of the forge: unshare and mount
+  # build it, as the unprivileged build user, in namespaces of its own.
+  needsBox = [ "userland/agent_forge_proofs" ];
   loopback = lib.optionalAttrs pkgs.stdenv.isDarwin { __darwinAllowLocalNetworking = true; };
   # certtool is what swtpm_localca signs the EK certificate with.
   tpmTools = [ pins.swtpm pkgs.tpm2-tools pkgs.openssl pkgs.gnutls ];
@@ -104,13 +107,15 @@ let
       tpm = builtins.elem dir needsTpm;
       cache = builtins.elem dir needsPeriodic;
       ssl = builtins.elem dir needsOpenssl;
+      box = builtins.elem dir needsBox;
     in
     rustBuild {
       name = laneName key;
       # Its crate, the crates it reaches and the sources it mounts by #[path].
       src = src.crate dir [ ];
       lockFiles = [ (src.root + "/${dir}/Cargo.lock") ];
-      nativeBuildInputs = [ pkgs.git ] ++ lib.optionals tpm tpmTools ++ lib.optionals ssl [ pkgs.pkg-config ];
+      nativeBuildInputs = [ pkgs.git ] ++ lib.optionals tpm tpmTools ++ lib.optionals ssl [ pkgs.pkg-config ]
+        ++ lib.optionals box [ pkgs.util-linux ];
       extra = lib.optionalAttrs ssl { buildInputs = [ pkgs.openssl ]; }
         // lib.optionalAttrs (builtins.elem dir needsLoopback) loopback;
       # Overflow checks stay on in the release test build. Capsules ship

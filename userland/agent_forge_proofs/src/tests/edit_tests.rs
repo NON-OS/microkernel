@@ -1,0 +1,71 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! How an answer is read: the files a coder wrote, and the verdict of a reviewer.
+
+use agent_forge::agents::{approves, edits, Edit};
+
+fn paths(answer: &str) -> Vec<String> {
+    edits(answer).into_iter().map(|e| e.path).collect()
+}
+
+#[test]
+fn each_file_block_is_one_whole_file() {
+    let answer = "Here it is.\nFILE: src/a.py\n```python\ndef a():\n    return 1\n```\nand\n**FILE: `src/b.py`**\n```\nB = 2\n```\n";
+    let got = edits(answer);
+    assert_eq!(
+        got,
+        [
+            Edit { path: "src/a.py".into(), content: b"def a():\n    return 1\n".to_vec() },
+            Edit { path: "src/b.py".into(), content: b"B = 2\n".to_vec() },
+        ]
+    );
+}
+
+#[test]
+fn a_path_is_read_as_the_model_meant_it_or_not_at_all() {
+    assert_eq!(paths("FILE: /tmp/wt/src/x.py\n```\nx\n```\n"), ["src/x.py"]);
+    assert_eq!(paths("FILE: ./src/x.py\n```\nx\n```\n"), ["src/x.py"]);
+    assert_eq!(paths("file: src/x.py\n```\nx\n```\n"), ["src/x.py"]);
+    for bad in ["../x.py", "src/../../x", "/etc/passwd", "src//x", "a b.py", "a,b"] {
+        assert!(paths(&format!("FILE: {bad}\n```\nx\n```\n")).is_empty(), "{bad}");
+    }
+}
+
+#[test]
+fn a_later_block_for_a_path_wins_and_talk_is_ignored() {
+    let answer =
+        "FILE: src/x\n```\none\n```\nFILE: src/x\n```\ntwo\n```\nFILE: src/y\nno fence here\n";
+    assert_eq!(edits(answer), [Edit { path: "src/x".into(), content: b"two\n".to_vec() }]);
+    assert!(edits("no files at all").is_empty());
+}
+
+#[test]
+fn an_unclosed_block_runs_to_the_end() {
+    assert_eq!(
+        edits("FILE: src/x\n```\nlast line"),
+        [Edit { path: "src/x".into(), content: b"last line\n".to_vec() }]
+    );
+}
+
+#[test]
+fn only_an_approval_approves() {
+    assert!(approves("APPROVE\nfine"));
+    assert!(approves("I approve this change."));
+    assert!(!approves("REJECT: it hard-codes the answer; do not approve"));
+    assert!(!approves("Looks fine to me."));
+    assert!(!approves(""));
+}
