@@ -6,49 +6,49 @@ Which hardware counters the NONOS kernel reads, how it learns their rate, where 
 
 | Source | What NONOS uses it for |
 |---|---|
-| CPU cycle counter, read by `read_time_counter` (`src/arch/time_counter.rs:26-30`) | all elapsed time; the TSC on x86_64, `CNTPCT_EL0` on aarch64 |
-| Local APIC timer, at `TICK_HZ` (`src/arch/x86_64/interrupt/apic/preemption/install.rs:29`) | the 100 Hz tick on every CPU |
-| PIT, through `calibrate_with_pit` (`src/arch/x86_64/time/tsc/calibration/pit.rs:28-29`) | measuring the TSC rate when CPUID does not give it |
-| ACPI PM timer, through `calibrate_with_pm_timer` (`src/arch/x86_64/time/tsc/calibration/pmtimer.rs:45`) | measuring the TSC rate once the ACPI tables are read |
-| CMOS real-time clock, through `unix_timestamp` (`src/arch/wall_clock.rs:28-36`) | the date at boot when the loader gave none, and the `MkTimeRtc` call |
-| HPET, found by `detect_hpet` (`src/arch/x86_64/time/hpet.rs:49`) | nothing on the boot path in this release |
+| CPU cycle counter, read by `read_time_counter` ([`src/arch/time_counter.rs:28-32`](../../src/arch/time_counter.rs#L28-L32 "read_time_counter")) | all elapsed time; the TSC on x86_64, `CNTPCT_EL0` on aarch64 |
+| Local APIC timer, at `TICK_HZ` ([`src/arch/x86_64/interrupt/apic/preemption/install.rs:29`](../../src/arch/x86_64/interrupt/apic/preemption/install.rs#L29 "TICK_HZ")) | the 100 Hz tick on every CPU |
+| PIT, through `calibrate_with_pit` ([`src/arch/x86_64/time/tsc/calibration/pit.rs:28-29`](../../src/arch/x86_64/time/tsc/calibration/pit.rs#L28-L29 "calibrate_with_pit")) | measuring the TSC rate when CPUID does not give it |
+| ACPI PM timer, through `calibrate_with_pm_timer` ([`src/arch/x86_64/time/tsc/calibration/pmtimer.rs:45`](../../src/arch/x86_64/time/tsc/calibration/pmtimer.rs#L45 "calibrate_with_pm_timer")) | measuring the TSC rate once the ACPI tables are read |
+| CMOS real-time clock, through `unix_timestamp` ([`src/arch/wall_clock.rs:29-37`](../../src/arch/wall_clock.rs#L29-L37 "unix_timestamp")) | the date at boot when the loader gave none, and the `MkTimeRtc` call |
+| HPET, found by `detect_hpet` ([`src/arch/x86_64/time/hpet.rs:49`](../../src/arch/x86_64/time/hpet.rs#L49 "detect_hpet")) | nothing on the boot path in this release |
 
 ## Elapsed time
 
-Elapsed time is counter ticks since an anchor, divided by the rate of the counter. `anchor` latches the rate and the current reading once, early in `init_core_systems` (`src/time/boot.rs:34-38`, `src/boot/main/core_init/init_core_systems.rs:31-35`). `now_ns` multiplies in 128 bits, so it does not wrap, and `ticks_since_anchor` saturates at zero, so a counter read below the anchor counts as no time passed (`src/time/now.rs:36-48`, `src/time/boot.rs:43-45`). Until a rate is known, `now_ns` divides by the assumed rate below; the rate is filled once and then never replaced.
+Elapsed time is counter ticks since an anchor, divided by the rate of the counter. `anchor` latches the rate and the current reading once, early in `init_core_systems` ([`src/time/boot.rs:35-39`](../../src/time/boot.rs#L35-L39 "anchor"), [`src/boot/main/core_init/init_core_systems.rs:34-38`](../../src/boot/main/core_init/init_core_systems.rs#L34-L38 "anchor")). `now_ns` multiplies in 128 bits, so it does not wrap, and `ticks_since_anchor` saturates at zero, so a counter read below the anchor counts as no time passed ([`src/time/now.rs:46-48`](../../src/time/now.rs#L46-L48 "ticks_since_anchor"), [`src/time/boot.rs:43-45`](../../src/time/boot.rs#L43-L45 "ticks_since_anchor")). Until a rate is known, `now_ns` divides by the assumed rate below; the rate is filled once and then never replaced.
 
-`timestamp_millis` is `now_ns` in milliseconds, and it is the unit of every sleep deadline and timeout in the kernel, the [futex](futex.md) included (`src/time/units.rs:23-28`).
+`timestamp_millis` is `now_ns` in milliseconds, and it is the unit of every sleep deadline and timeout in the kernel, the [futex](futex.md) included ([`src/time/units.rs:21-26`](../../src/time/units.rs#L21-L26 "now_ns")).
 
 ## Learning the counter rate
 
-A PC has no register that states the TSC rate for every part. `time_counter_hz` tries CPUID, then the PIT (`src/arch/time_counter.rs:39-52`); the ACPI step adds a third source later, and a fixed guess is the last resort:
+A PC has no register that states the TSC rate for every part. `time_counter_hz` tries CPUID, then the PIT ([`src/arch/time_counter.rs:39-52`](../../src/arch/time_counter.rs#L39-L52 "time_counter_hz")); the ACPI step adds a third source later, and a fixed guess is the last resort:
 
-1. CPUID leaves 0x15 and 0x16, read by `get_cpuid_frequency` and accepted between `MIN_FREQUENCY`, 100 MHz, and `MAX_FREQUENCY`, 10 GHz (`src/arch/x86_64/time/tsc/calibration/cpuid.rs:28-41`, `src/arch/x86_64/time/tsc/constants.rs:26-28`). AMD parts and older Intel parts report no rate.
-2. A measurement against the fixed 1.193182 MHz of the PIT `PIT_FREQUENCY`: five samples of 50 ms, at least three good ones, and the median wins (`src/arch/x86_64/time/tsc/calibration/pit.rs:28-114`). Every wait is bounded in TSC ticks, so a PIT that is gated off ends the attempt instead of hanging the boot.
-3. Once the ACPI tables are parsed, `calibrate_against_pm_timer` measures against the 3.579545 MHz ACPI PM timer if no rate is known yet (`src/boot/main/core_init/acpi_tables.rs:46-62`). It prints `[TIMER] TSC measured against the ACPI PM timer: N MHz`. `set_counter_hz_if_unknown` only fills an empty rate and never replaces one already latched (`src/time/boot.rs:52-58`).
-4. With no reference at all, the rate is `ASSUMED_HZ`, 2.5 GHz (`src/time/now.rs:29`), and the [serial console](../overview/glossary-rollback-index.md#serial-console) says `[TIMER] no TSC reference (CPUID, PIT, PM timer); rate is a guess`. Time then runs at the wrong speed, but it runs.
+1. CPUID leaves 0x15 and 0x16, read by `get_cpuid_frequency` and accepted between `MIN_FREQUENCY`, 100 MHz, and `MAX_FREQUENCY`, 10 GHz ([`src/arch/x86_64/time/tsc/calibration/cpuid.rs:22-35`](../../src/arch/x86_64/time/tsc/calibration/cpuid.rs#L22-L35 "MAX_FREQUENCY"), [`src/arch/x86_64/time/tsc/constants.rs:28`](../../src/arch/x86_64/time/tsc/constants.rs#L28 "MAX_FREQUENCY")). AMD parts and older Intel parts report no rate.
+2. A measurement against the fixed 1.193182 MHz of the PIT, `PIT_FREQUENCY`: five samples of 50 ms, at least three good ones, and the median wins ([`src/arch/x86_64/time/tsc/calibration/pit.rs:29-114`](../../src/arch/x86_64/time/tsc/calibration/pit.rs#L29-L114 "PIT_FREQUENCY")). Every wait is bounded in TSC ticks, so a PIT that is gated off ends the attempt instead of hanging the boot.
+3. Once the ACPI tables are parsed, `calibrate_against_pm_timer` measures against the 3.579545 MHz ACPI PM timer if no rate is known yet ([`src/boot/main/core_init/acpi_tables.rs:46-62`](../../src/boot/main/core_init/acpi_tables.rs#L46-L62 "calibrate_against_pm_timer")). It prints `[TIMER] TSC measured against the ACPI PM timer: N MHz`. `set_counter_hz_if_unknown` only fills an empty rate and never replaces one already latched ([`src/time/late_rate.rs:27-33`](../../src/time/late_rate.rs#L27-L33 "set_counter_hz_if_unknown")).
+4. With no reference at all, the rate is `ASSUMED_HZ`, 2.5 GHz ([`src/time/now.rs:29`](../../src/time/now.rs#L29 "ASSUMED_HZ")), and the [serial console](../overview/glossary-rollback-index.md#serial-console) says `[TIMER] no TSC reference (CPUID, PIT, PM timer); rate is a guess`. Time then runs at the wrong speed, but it runs.
 
 On aarch64 the rate is read from `CNTFRQ_EL0` and is exact.
 
-The loader adds one more figure. `estimate_tsc_frequency` counts TSC ticks across a 10 ms firmware stall, with 2 GHz when that fails, and passes the result in the handoff (`nonos-bootloader/src/handoff/prepare/security/estimate_tsc_frequency.rs:19-28`).
+The loader adds one more figure. `estimate_tsc_frequency` counts TSC ticks across a 10 ms firmware stall, with 2 GHz when that fails, and passes the result in the handoff ([`nonos-bootloader/src/handoff/prepare/security/estimate_tsc_frequency.rs:19-28`](../../nonos-bootloader/src/handoff/prepare/security/estimate_tsc_frequency.rs#L19-L28 "estimate_tsc_frequency")).
 
 Three kernel modules keep a rate of their own. All three read the same counter, but they can hold different rates:
 
 | Module | Used for | Where its rate comes from |
 |---|---|---|
 | `crate::time` | elapsed time, sleeps, timeouts and the scheduler | the order above |
-| `sys::clock` | the wall clock and `MkTimeMonotonic` | the estimate of the loader, then the rate of `sys::timer::tsc`, then a fresh CPUID or PIT measurement, through `resolve_tsc_hz` (`src/sys/clock/core/init.rs:26-51`) |
-| `sys::timer::tsc` | short hardware waits, such as the shootdown deadline read through `tsc_frequency` (`src/memory/paging/manager/shootdown/wait.rs:32`) | CPUID or the PIT in `init_default`, else 2.5 GHz (`src/sys/timer/tsc/init.rs:26-58`); a PM timer measurement replaces that guess through `TSC_FREQ_HZ` (`src/boot/main/core_init/acpi_tables.rs:51-53`) |
+| `sys::clock` | the wall clock and `MkTimeMonotonic` | the loader estimate, then the rate of `sys::timer::tsc`, then a fresh CPUID or PIT measurement, through `resolve_tsc_hz` ([`src/sys/clock/core/init.rs:35-51`](../../src/sys/clock/core/init.rs#L35-L51 "resolve_tsc_hz")) |
+| `sys::timer::tsc` | short hardware waits, such as the shootdown deadline read through `tsc_frequency` ([`src/sys/timer/tsc/consts.rs:19`](../../src/sys/timer/tsc/consts.rs#L19 "TSC_FREQ_HZ")) | CPUID or the PIT in `init_default`, else 2.5 GHz ([`src/sys/timer/tsc/init.rs:52-70`](../../src/sys/timer/tsc/init.rs#L52-L70 "init_default")); a PM timer measurement replaces that guess through `TSC_FREQ_HZ` ([`src/boot/main/core_init/acpi_tables.rs:53-55`](../../src/boot/main/core_init/acpi_tables.rs#L53-L55 "TSC_FREQ_HZ")) |
 
-The pickers and the TSC arithmetic are compiled into the `clock_resolve_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate), starting with the `resolve` module (`userland/clock_resolve_proofs/src/lib.rs:6-7`). It passes its 16 tests on this commit.
+The pickers and the TSC arithmetic are compiled into the `clock_resolve_proofs` [proof crate](../overview/glossary-peer-list.md#proof-crate), starting with the `resolve` module ([`userland/clock_resolve_proofs/src/lib.rs:7-8`](../../userland/clock_resolve_proofs/src/lib.rs#L7-L8 "resolve")). It passes its 16 tests on this commit.
 
 ## The tick
 
-`install_on_bsp` registers the timer handler and programs the boot the local APIC timer of CPU at 100 Hz, and each other CPU calls `install_on_ap` for its own (`src/arch/x86_64/interrupt/apic/preemption/install.rs:29-42`). A failure on the boot CPU stops the boot with `preemption timer install failed`.
+`install_on_bsp` registers the timer handler and programs the boot CPU local APIC timer at 100 Hz, and each other CPU calls `install_on_ap` for its own ([`src/arch/x86_64/interrupt/apic/preemption/install.rs:40-53`](../../src/arch/x86_64/interrupt/apic/preemption/install.rs#L40-L53 "install_on_ap")). A failure on the boot CPU stops the boot with `preemption timer install failed`.
 
-`setup_timer` puts the timer in periodic mode with a divider of 16 and prints `[APIC] Setting up timer at 100 Hz` (`src/sys/apic/local/timer.rs:32-51`). Its count comes from `calibrate_lapic_ticks_per_ms`, which lets the timer run against a 10 ms TSC window (`src/sys/apic/local_calibrate/calibrate_lapic_ticks_per_ms.rs:30-41`). The result is clamped between `LAPIC_TICKS_PER_MS_MIN`, 500, and `LAPIC_TICKS_PER_MS_MAX`, 60 000, per millisecond (`src/sys/apic/local_calibrate/consts.rs:48-49`). The TSC rate it trusts comes from `accurate_tsc_hz`: CPUID when it lies between 300 MHz and 6 GHz, else the timer module rate in that band, else 2 GHz (`src/sys/apic/local_calibrate/accurate_tsc_hz.rs:22-35`).
+`setup_timer` puts the timer in periodic mode with a divider of 16 and prints `[APIC] Setting up timer at 100 Hz` ([`src/sys/apic/local/timer.rs:32-51`](../../src/sys/apic/local/timer.rs#L32-L51 "setup_timer")). Its count comes from `calibrate_lapic_ticks_per_ms`, which lets the timer run against a 10 ms TSC window ([`src/sys/apic/local_calibrate/calibrate_lapic_ticks_per_ms.rs:30-41`](../../src/sys/apic/local_calibrate/calibrate_lapic_ticks_per_ms.rs#L30-L41 "calibrate_lapic_ticks_per_ms")). The result is clamped between `LAPIC_TICKS_PER_MS_MIN`, 500, and `LAPIC_TICKS_PER_MS_MAX`, 60 000, per millisecond ([`src/sys/apic/local_calibrate/consts.rs:49`](../../src/sys/apic/local_calibrate/consts.rs#L49 "LAPIC_TICKS_PER_MS_MAX")). The TSC rate it trusts comes from `accurate_tsc_hz`: CPUID when it lies between 300 MHz and 6 GHz, else the timer module rate in that band, else 2 GHz ([`src/sys/apic/local_calibrate/accurate_tsc_hz.rs:22-35`](../../src/sys/apic/local_calibrate/accurate_tsc_hz.rs#L22-L35 "accurate_tsc_hz")).
 
-Each tick enters `timer_tick`, which signals end-of-interrupt to the local APIC first, so the timer keeps firing while a switch runs another task (`src/arch/x86_64/interrupt/apic/preemption/tick_handler.rs:30-39`). Then `on_timer_interrupt` runs (`src/interrupts/timer/tick.rs:21-76`):
+Each tick enters `timer_tick`, which signals end-of-interrupt to the local APIC first, so the timer keeps firing while a switch runs another task ([`src/arch/x86_64/interrupt/apic/preemption/tick_handler.rs:30-39`](../../src/arch/x86_64/interrupt/apic/preemption/tick_handler.rs#L30-L39 "timer_tick")). Then `on_timer_interrupt` runs ([`src/interrupts/timer/tick.rs:21-76`](../../src/interrupts/timer/tick.rs#L21-L76 "on_timer_interrupt")):
 
 1. It records the tick time of this CPU in its per-CPU block.
 2. On the boot CPU only, it advances the tick count of the machine.
@@ -56,19 +56,19 @@ Each tick enters `timer_tick`, which signals end-of-interrupt to the local APIC 
 4. On the boot CPU only, it runs the paced work.
 5. If the tick interrupted user mode and a reschedule is due, it switches; see [scheduler and SMP](scheduler-and-smp.md).
 
-The paced work in `paced_work` runs alarms and polls the ACPI power button every 10 ticks, updates the load averages every `LOAD_SAMPLE_TICKS`, 500 ticks, and, in kernels built with `nonos-arch-iommu`, polls the [IOMMU](iommu.md) for faults (`src/interrupts/timer/clock.rs:32-58`).
+The paced work in `paced_work` runs alarms and polls the ACPI power button every 10 ticks, updates the load averages every `LOAD_SAMPLE_TICKS`, 500 ticks, and, in kernels built with `nonos-arch-iommu`, polls the [IOMMU](iommu.md) for faults ([`src/interrupts/timer/clock.rs:32-56`](../../src/interrupts/timer/clock.rs#L32-L56 "LOAD_SAMPLE_TICKS")).
 
 ## Keeping the tick alive in idle
 
-An idle CPU halts and waits for the next tick. The idle-timer code records that on parts with C1E an enhanced halt can stop the local APIC timer, and the tick with it. The idle-timer `init` handles this at boot (`src/arch/x86_64/interrupt/apic/idle_timer/init.rs:26-47`):
+An idle CPU halts and waits for the next tick. The idle-timer code records that on parts with C1E an enhanced halt can stop the local APIC timer, and the tick with it. The idle-timer `init` handles this at boot ([`src/arch/x86_64/interrupt/apic/idle_timer/init.rs:26-47`](../../src/arch/x86_64/interrupt/apic/idle_timer/init.rs#L26-L47 "init")):
 
 - If CPUID reports ARAT, the timer runs in every C-state and `hlt` loses no timer interrupt.
-- Otherwise, on Intel, it clears the C1E enable bit in `MSR_IA32_POWER_CTL`, `0x1FC` (`src/arch/x86_64/interrupt/apic/idle_timer/consts.rs:22-23`).
+- Otherwise, on Intel, it clears the C1E enable bit in `MSR_IA32_POWER_CTL`, `0x1FC` ([`src/arch/x86_64/interrupt/apic/idle_timer/consts.rs:22-23`](../../src/arch/x86_64/interrupt/apic/idle_timer/consts.rs#L22-L23 "MSR_IA32_POWER_CTL")).
 - Otherwise `halt_safe` reports false and the idle loop spins instead of halting, which costs power and keeps the tick.
 
 ## Wall clock and the time calls
 
-At boot `sys::clock` takes its epoch from the UEFI time of the loader, else from the RTC reading of the timer module, else from the RTC directly, through `resolve_epoch_ms` (`src/sys/clock/core/init.rs:43-51`). `unix_ms` is that epoch plus the elapsed time plus a correction offset (`src/sys/clock/core/time.rs:51-62`).
+At boot `sys::clock` takes its epoch from the loader UEFI time, else from the timer module RTC reading, else from the RTC directly, through `resolve_epoch_ms` ([`src/sys/clock/core/init.rs:45-51`](../../src/sys/clock/core/init.rs#L45-L51 "resolve_epoch_ms")). `unix_ms` is that epoch plus the elapsed time plus a correction offset ([`src/sys/clock/core/time.rs:51-62`](../../src/sys/clock/core/time.rs#L51-L62 "unix_ms")).
 
 | Call | Number | Returns |
 |---|---|---|
@@ -77,13 +77,13 @@ At boot `sys::clock` takes its epoch from the UEFI time of the loader, else from
 | `MkTimeRtc` | `0x5452544D` | the RTC date and time as year, month, day, hour, minute, second; -61 with no RTC |
 | `MkTimeAdjust` | `0x4441544D` | sets the correction so the wall clock reads `correct_ms`; -22 for a value before 2025-01-01 or after 2100-01-01 |
 
-The numbers are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag) `SYS_TIME_MILLIS`, `SYS_TIME_MONOTONIC`, `SYS_TIME_RTC` and `SYS_TIME_ADJUST` (`src/syscall/microkernel/numbers/ipc_process.rs:50-53`). The handlers are `sys_time_millis`, `sys_time_monotonic`, `sys_time_rtc` and `sys_time_adjust` (`src/syscall/microkernel/time.rs:33-95`). The first three need only a valid token. `MkTimeAdjust` needs the `TimeSet` [capability](../overview/glossary-boot-root-record.md#capability), checked by `can_set_time` (`src/syscall/contract/cap_table/mk_proc.rs:36`, `abi/syscalls.toml:850-854`). The kernel has no network time client of its own; a [capsule](../overview/glossary-boot-root-record.md#capsule) that holds `TimeSet` can correct the clock.
+The numbers are the [syscall tags](../overview/glossary-stark-proof.md#syscall-tag) `SYS_TIME_MILLIS`, `SYS_TIME_MONOTONIC`, `SYS_TIME_RTC` and `SYS_TIME_ADJUST` ([`src/syscall/microkernel/numbers/ipc_process.rs:50-53`](../../src/syscall/microkernel/numbers/ipc_process.rs#L50-L53 "SYS_THREAD_NAME")). The handlers are `sys_time_millis`, `sys_time_monotonic`, `sys_time_rtc` and `sys_time_adjust` ([`src/syscall/microkernel/time/read.rs:46-53`](../../src/syscall/microkernel/time/read.rs#L46-L53 "sys_time_adjust")). The first three need only a valid token. `MkTimeAdjust` needs the `TimeSet` [capability](../overview/glossary-boot-root-record.md#capability), checked by `can_set_time` ([`src/capabilities/token/types/authority_admin.rs:36`](../../src/capabilities/token/types/authority_admin.rs#L36 "can_set_time"), [`abi/syscalls.toml:850-854`](../../abi/syscalls.toml#L850-L854 "nr")). The kernel has no network time client of its own; a [capsule](../overview/glossary-boot-root-record.md#capsule) that holds `TimeSet` can correct the clock.
 
 ## Present but not used
 
-- The HPET code in `detect_hpet` maps the block the ACPI HPET table names and checks that it answers like one (`src/arch/x86_64/time/hpet.rs:30-74`). The timer setups that would use it, such as `init_with_acpi` (`src/arch/x86_64/api.rs:31-37`) and the timer module `init` (`src/arch/x86_64/time/timer/init.rs:33-40`), are not called on the boot path.
-- `src/nonos_time` is not part of the kernel crate: the module list ending in `usercopy` and `userspace` has no entry for it (`src/lib.rs:58-83`).
-- The local APIC timer runs in periodic mode. The TSC-deadline mode in `timer_enable` is not what `setup_timer` uses (`src/arch/x86_64/interrupt/apic/timer_ops.rs:28-37`).
+- The HPET code in `detect_hpet` maps the block the ACPI HPET table names and checks that it answers like one ([`src/arch/x86_64/time/hpet.rs:49-82`](../../src/arch/x86_64/time/hpet.rs#L49-L82 "detect_hpet")). The timer setups that would use it, such as `init_with_acpi` (`src/arch/x86_64/api.rs:31-37`) and the timer module `init` ([`src/arch/x86_64/time/timer/init.rs:37-44`](../../src/arch/x86_64/time/timer/init.rs#L37-L44 "detect_hpet")), are not called on the boot path.
+- `src/nonos_time` is not part of the kernel crate: the module list ending in `usercopy` and `userspace` has no entry for it ([`src/lib.rs:108`](../../src/lib.rs#L108 "userspace")).
+- The local APIC timer runs in periodic mode. The TSC-deadline mode in `timer_enable` is not what `setup_timer` uses ([`src/arch/x86_64/interrupt/apic/timer_ops.rs:28-37`](../../src/arch/x86_64/interrupt/apic/timer_ops.rs#L28-L37 "timer_enable")).
 
 ## Limits
 

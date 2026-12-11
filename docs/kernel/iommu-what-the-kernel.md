@@ -29,7 +29,7 @@ QEMU boot described below.
 The vendor is chosen from the ACPI tables, never from CPUID: a DMAR table with
 at least one remapping unit means VT-d, an IVRS table without one means AMD-Vi,
 and neither means none, the three values of `IommuVendor`
-(`src/memory/iommu/vendor.rs:19-31`). `detect` makes that choice once; when both
+([`src/memory/iommu/vendor.rs:24-36`](../../src/memory/iommu/vendor.rs#L24-L36 "IommuVendor")). `detect` makes that choice once; when both
 tables exist VT-d wins and the AMD units are named as unconfined
 (`src/arch/x86_64/iommu/backend/select.rs`).
 
@@ -37,4 +37,4 @@ The x86_64 backend is compiled with `nonos-arch-iommu`; any other build, and any
 other architecture, uses the stand in `backend_unsupported`, which selects
 nothing and refuses every domain call (`src/memory/iommu/backend.rs:21-31`). An
 ARM board has no SMMU driver yet, so a mapping request there is refused rather
-than ignored, as the note above `iommu` says (`src/memory/mod.rs:43-46`).
+than ignored, as the note above `iommu` says ([`src/memory/mod.rs:45-48`](../../src/memory/mod.rs#L45-L48 "iommu")).

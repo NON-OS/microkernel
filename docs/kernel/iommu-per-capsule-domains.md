@@ -6,7 +6,7 @@ Part of [IOMMU](iommu.md).
 
 The [hardware broker](hardware-broker.md) gives each driver capsule one domain,
 which maps nothing until `MkDmaMap` grants the capsule a buffer
-(`src/hardware/broker/confine/mod.rs:17-21`). `attach` runs inside
+([`src/hardware/broker/confine/mod.rs:24-28`](../../src/hardware/broker/confine/mod.rs#L24-L28 "attach")). `attach` runs inside
 `MkDeviceClaim` and decides what the device can reach; when it refuses, the
 claim fails with `EPERM`.
 
@@ -45,7 +45,7 @@ flowchart TD
 
 A DMA [grant](../overview/glossary-dma-pool.md#grant) in a confined domain is mapped with
 `IommuProtection::READ_WRITE` at an I/O virtual address from the capsule
-range (`src/hardware/broker/confine/map.rs:26-54`). When the capsule releases
+range ([`src/memory/iommu/protection.rs:29-47`](../../src/memory/iommu/protection.rs#L29-L47 "READ_WRITE")). When the capsule releases
 the device, `detach` puts it back to denied, not to the identity domain, and the
 domain goes with the last device of the capsule
 (`src/hardware/broker/confine/detach.rs:24-49`).
@@ -60,7 +60,7 @@ never hands a device an I/O virtual address it would take as physical
 calls are refused with `AmdViNotDriven` in a build without the AMD-Vi backend,
 and with no IOMMU with `NoIommu`, each with a serial line from `amd_vi` or
 `absent`
-(`src/arch/x86_64/iommu/backend/refuse.rs:22-38`). Every image builds the
+([`src/arch/x86_64/iommu/backend/refuse.rs:33-38`](../../src/arch/x86_64/iommu/backend/refuse.rs#L33-L38 "absent")). Every image builds the
 AMD-Vi backend, since `microkernel-core` carries `nonos-iommu-amdvi`
 (`Cargo.toml`).
 
@@ -88,4 +88,4 @@ confined by hardware` on the splash
 Under the posture or the development opt-in the device then reaches all of memory, and the
 kernel counts it instead of hiding it. Each DMA grant made without a confining domain adds one to the count
 through `note_unconfined`, and its release takes one off
-(`src/memory/iommu/unconfined.rs:35-51`).
+([`src/memory/iommu/unconfined.rs:49-59`](../../src/memory/iommu/unconfined.rs#L49-L59 "note_unconfined")).

@@ -10,7 +10,7 @@ the crypto, admin and graphics tables beside it. `Admin` stands in for
 `RegisterService`, and for `ProcessControl` in `MkKill` but not in
 `MkProcStat`. It stands in for neither `SpawnWindow` nor `DeviceEnum`, and for
 no broker or input bit: `can_driver` and its siblings ask for their own bit
-alone (`src/capabilities/token/types/authority_broker.rs:29-66`). No capsule
+alone ([`src/capabilities/token/types/authority_broker.rs:29-66`](../../src/capabilities/token/types/authority_broker.rs#L29-L66 "can_driver")). No capsule
 holds `Admin`.
 
 | Bit | Kernel name | What it admits |
@@ -43,7 +43,7 @@ holds `Admin`.
 | 25 | `ProcessControl` | `MkKill` on a process the caller does not parent, and every field of other processes in `MkProcStat`. |
 | 26 | `StoreWrite` | `MkStoreWrite`, `MkStoreRead`; with `FileSystem`, the data import calls. |
 | 27 | `EnrolDevRoot` | `MkDevRootRequest`, `MkDevRootConfirm`, `MkDevRootLocal`, `MkLocalConsent`, `MkLocalRestore`. `Admin` does not imply it. |
-| 28 | `Keyring` | Nothing that runs. The keyring client of the kernel checks it in `gate_caller` (`src/security/keyring_capsule/capability.rs:30-38`), but no kernel code calls that client, and a capsule sends to the keyring with `IPC` alone. |
+| 28 | `Keyring` | Nothing that runs. The kernel keyring client checks it in `gate_caller` ([`src/security/keyring_capsule/capability.rs:30-38`](../../src/security/keyring_capsule/capability.rs#L30-L38 "gate_caller")), but no kernel code calls that client, and a capsule sends to the keyring with `IPC` alone. |
 | 29 | `Entropy` | Nothing that runs. No kernel code checks it, and a capsule sends to the entropy service with `IPC` alone. |
 | 30 | `AppInstall` | `MkAppInstall`, `MkAppLaunch`, `MkAppInstallStatus`, `MkAppUninstall`. |
 | 31 | `AttestRead` | `MkAttestEntries`, `MkLogTail`, `MkBootCensus`, `MkTpmVendor`, `MkSendConsentAsk`, `MkSendConsentRedeem`, every field of other processes in `MkProcStat`; `MkAttestDoc` only without `Network`. |

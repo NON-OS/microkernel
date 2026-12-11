@@ -6,7 +6,7 @@ Part of [IOMMU](iommu.md).
 
 `report_posture` prints the state once DMA protection has been set up, right
 after paging, and prints the first line again whenever the count changes
-(`src/memory/iommu/posture.rs:38-79`):
+([`src/memory/iommu/posture.rs:38-71`](../../src/memory/iommu/posture.rs#L38-L71 "report_posture")):
 
 ```
 [IOMMU] <none|intel-vt-d|amd-vi> present, enforcing=<0|1>, unconfined grants=<n>, identity devices=<n>
@@ -15,7 +15,7 @@ after paging, and prints the first line again whenever the count changes
 
 `enforcing=1` together with `unconfined grants=0` means that every DMA buffer
 the broker has granted is confined, because `unconfined_grants` counts every
-grant made without a domain (`src/memory/iommu/posture.rs:17-28`). It does not
+grant made without a domain ([`src/memory/iommu/unconfined.rs:44-55`](../../src/memory/iommu/unconfined.rs#L44-L55 "unconfined_grants")). It does not
 mean every device is confined: a device firmware reserved memory for keeps that
 memory while no capsule has claimed it. `identity devices` counts the devices
 the unit still lets reach all of memory, through an identity map on VT-d or a
@@ -27,7 +27,7 @@ and `identity devices=0` together mean that no device reaches memory outside a
 capsule grants and its own reserved memory. On a machine with no remapping
 hardware the boot prints `[IOMMU] no DMAR remapping unit and no IVRS table;
 IOMMU domains refused; DMA is unrestricted` and selects `IommuVendor::Absent`
-(`src/arch/x86_64/iommu/backend/select.rs:62-65`).
+([`src/arch/x86_64/iommu/backend/select.rs:65-66`](../../src/arch/x86_64/iommu/backend/select.rs#L65-L66 "Absent")).
 
 ## Before the kernel tables
 
@@ -77,7 +77,7 @@ interrupt (`src/arch/x86_64/iommu/amd_vi/intr.rs`). The boot prints
 The build has a boot with an emulated Intel IOMMU.
 `nonos-mk-run-iommu-serial-log` builds the desktop image and runs QEMU under
 TCG, without hardware acceleration, so it is slow; it writes the serial log to
-`QEMU_IOMMU_SERIAL_LOG`, the path it prints (`mk/40-run.mk:489-501`):
+`QEMU_IOMMU_SERIAL_LOG`, the path it prints ([`mk/40-run.mk:604-616`](../../mk/40-run.mk#L604-L616 "QEMU_IOMMU_SERIAL_LOG")):
 
 ```
 make nonos-mk-run-iommu-serial-log
