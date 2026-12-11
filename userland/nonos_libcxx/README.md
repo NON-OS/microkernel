@@ -59,5 +59,6 @@ a test that ends the process.
   directory when the baseline runtime lives elsewhere. `ONLY`, a regular expression over the names,
   builds one part (`std/containers`, `std/strings`, ...); `JOBS` compiles in parallel.
 - `cd tools && python3 -m nonos_libc_compare --suite libcxx-test LINUX_LOG NONOS_LOG` holds a
-  booted run against the baseline test by test.
+  booted run against the baseline test by test. Keep every Linux batch through the final
+  `SUMMARY` so each verdict is present in the reference log.
 

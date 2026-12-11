@@ -21,6 +21,7 @@ that a resume reports again keeps the later verdict; one that started and
 reported nothing is "unfinished"."""
 
 import re
+from typing import NamedTuple
 
 # Only bracketed console prefixes may come before the word of the runner, so a
 # the message of test that says FAIL is not read as a verdict.
@@ -32,24 +33,32 @@ VERDICT = re.compile(PREFIX + r"(PASS|FAIL|CRASH|TIMEOUT|SKIP) ([^\s:]+)(.*)$")
 RESULT = re.compile(PREFIX + r"RESULT (\S+) (PASS|FAIL|SKIP|ENV_CHANGED|NO_TESTS|INTERRUPTED|ERROR|HUNG|CRASH)\b")
 RESULT_KIND = {"NO_TESTS": "skip", "HUNG": "timeout"}
 STARTED = re.compile(PREFIX + r"RUN \d+ (\S+)\s*$")
-SUMMARY = re.compile(PREFIX + r"SUMMARY total (\d+)")
+SUMMARY = re.compile(PREFIX + r"SUMMARY total (\d+) pass (\d+) fail (\d+) "
+                     r"crash (\d+) timeout (\d+) skip (\d+)\s*$")
+SUMMARY_LINE = re.compile(PREFIX + r"SUMMARY\b")
+SUMMARY_REPLAY = re.compile(PREFIX + r"SUMMARY already complete in this boot\s*$")
+SUMMARY_KINDS = ("pass", "fail", "crash", "timeout", "skip")
 ANSI = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
 
 
-def verdicts(text):
-    """Read each test verdict and the SUMMARY total, when present.
+class Summary(NamedTuple):
+    total: int
+    counts: dict[str, int]
 
-    A RUN record opens a new attempt until a terminal verdict is read.
-    """
-    out, total = {}, None
+
+def report(text):
+    """Read each verdict and the latest complete runner summary."""
+    out, summary = {}, None
     for raw in text.splitlines():
         line = ANSI.sub("", raw).rstrip("\r")
         m = RESULT.search(line)
         if m:
+            summary = None
             out[m.group(1)] = RESULT_KIND.get(m.group(2), m.group(2).lower())
             continue
         m = VERDICT.search(line)
         if m:
+            summary = None
             word, name, rest = m.groups()
             kind = word.lower()
             if kind == "fail" and "timed out" in rest:
@@ -58,9 +67,19 @@ def verdicts(text):
             continue
         m = STARTED.search(line)
         if m:
+            summary = None
             out[m.group(1)] = "unfinished"
             continue
-        m = SUMMARY.search(line)
-        if m:
-            total = int(m.group(1))
-    return out, total
+        if SUMMARY_LINE.match(line) and not SUMMARY_REPLAY.match(line):
+            summary = None
+            if m := SUMMARY.match(line):
+                declared, *counts = map(int, m.groups())
+                if sum(counts) == declared:
+                    summary = Summary(declared, dict(zip(SUMMARY_KINDS, counts)))
+    return out, summary
+
+
+def verdicts(text):
+    """Read each verdict and the final summary total, when present."""
+    out, summary = report(text)
+    return out, summary.total if summary else None
