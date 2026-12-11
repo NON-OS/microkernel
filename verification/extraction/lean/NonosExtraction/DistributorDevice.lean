@@ -14,23 +14,27 @@ set_option maxRecDepth 2048
 
 namespace nonos_x_distributor_device
 
-/-- [nonos_x_distributor_device::device::GicDistributor]
-    Source: 'src/../../../../../src/arch/aarch64/gic/distributor/device.rs', lines 17:0-19:1
+/-- [nonos_x_distributor_device::arch::aarch64::gic::distributor::device::GicDistributor]
+    Source: 'src/arch/aarch64/gic/distributor/../../../../../../../../../src/arch/aarch64/gic/distributor/device.rs', lines 17:0-19:1
     Visibility: public -/
-structure device.GicDistributor where
+structure arch.aarch64.gic.distributor.device.GicDistributor where
   base : Std.U64
 
-/-- [nonos_x_distributor_device::device::{nonos_x_distributor_device::device::GicDistributor}::new]:
-    Source: 'src/../../../../../src/arch/aarch64/gic/distributor/device.rs', lines 22:4-24:5
-    Visibility: public -/
-def device.GicDistributor.new
-  (base : Std.U64) : Result device.GicDistributor := do
+/-- [nonos_x_distributor_device::arch::aarch64::gic::distributor::device::{nonos_x_distributor_device::arch::aarch64::gic::distributor::device::GicDistributor}::new]:
+    Source: 'src/arch/aarch64/gic/distributor/../../../../../../../../../src/arch/aarch64/gic/distributor/device.rs', lines 25:4-27:5 -/
+def arch.aarch64.gic.distributor.device.GicDistributor.new
+  (base : Std.U64) :
+  Result arch.aarch64.gic.distributor.device.GicDistributor
+  := do
   ok { base }
 
-/-- [nonos_x_distributor_device::gicdistributor_new]:
-    Source: 'src/lib.rs', lines 10:0-12:1
+/-- [nonos_x_distributor_device::arch::aarch64::gic::gicdistributor_new]:
+    Source: 'src/arch/aarch64/gic/mod.rs', lines 5:0-7:1
     Visibility: public -/
-def gicdistributor_new (base : Std.U64) : Result device.GicDistributor := do
-  device.GicDistributor.new base
+def arch.aarch64.gic.gicdistributor_new
+  (base : Std.U64) :
+  Result arch.aarch64.gic.distributor.device.GicDistributor
+  := do
+  arch.aarch64.gic.distributor.device.GicDistributor.new base
 
 end nonos_x_distributor_device

@@ -33,7 +33,7 @@ namespace NonosExtraction.DistributorDevice
 /-! ### The forwarding functions add nothing -/
 
 theorem the_gicdistributor_new_wrapper_is_its_method (a : Std.U64) :
-    gicdistributor_new a = device.GicDistributor.new a := rfl
+    arch.aarch64.gic.gicdistributor_new a = arch.aarch64.gic.distributor.device.GicDistributor.new a := rfl
 
 /-! ### The distributor frame is where the firmware put it
 
@@ -46,12 +46,12 @@ theorem the_gicdistributor_new_wrapper_is_its_method (a : Std.U64) :
 
 /-- The constructed distributor keeps the base exactly as given. -/
 theorem gicdistributor_new_keeps_the_firmware_base (b : Std.U64) :
-    ∃ d, gicdistributor_new b = ok d ∧ d.base = b := ⟨_, rfl, rfl⟩
+    ∃ d, arch.aarch64.gic.gicdistributor_new b = ok d ∧ d.base = b := ⟨_, rfl, rfl⟩
 
 /-- Different bases give different devices, so two frames are never collapsed
     onto one. -/
-theorem gicdistributor_new_tells_bases_apart (a b : Std.U64) (h : gicdistributor_new a = gicdistributor_new b) : a = b := by
-  simpa [gicdistributor_new, device.GicDistributor.new] using h
+theorem gicdistributor_new_tells_bases_apart (a b : Std.U64) (h : arch.aarch64.gic.gicdistributor_new a = arch.aarch64.gic.gicdistributor_new b) : a = b := by
+  simpa [arch.aarch64.gic.gicdistributor_new, arch.aarch64.gic.distributor.device.GicDistributor.new] using h
 
 /-! ### Axiom profile -/
 

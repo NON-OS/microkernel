@@ -1560,7 +1560,7 @@
       "lean": "RedistributorDevice",
       "generated": "RedistributorDevice.lean",
       "starts": [
-        "nonos_x_redistributor_device::gicredistributor_new"
+        "nonos_x_redistributor_device::arch::aarch64::gic::gicredistributor_new"
       ]
     },
     {
@@ -1570,7 +1570,7 @@
       "lean": "DistributorDevice",
       "generated": "DistributorDevice.lean",
       "starts": [
-        "nonos_x_distributor_device::gicdistributor_new"
+        "nonos_x_distributor_device::arch::aarch64::gic::gicdistributor_new"
       ]
     },
     {
