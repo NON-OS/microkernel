@@ -56,7 +56,7 @@ closed under transfer over a shared endpoint and reflexive, and each new object
 takes the label of its holder; `fresh_unique` shows a new object has exactly one
 holding slot, so that label is well defined.
 
-### F4. The class mask of a table changes: specified
+### F4. The class mask of a table changes: specified and refined
 
 `Step.maskSet` and `maskSetPost` are in `formal/Formal/Cap/Spec.lean`; the
 premises are a live process, a mask within the ceiling, and a mask that admits
@@ -65,8 +65,11 @@ invariant and confinement theorem proved by induction over `Step` (`IpcInv`,
 `MemInv`, `SpaceInv`, `BadgeInv`, `SchedInv`, integrity,
 `authority_confinement`, `label_confinement`) covers the new step: it changes
 no capability, so `Holds` is unchanged. `class_mask_fixed` states that a mask
-changes only by this step and only within the ceiling. Open: the refinement
-of `core/mask.rs` below.
+changes only by this step and only within the ceiling. The refinement of
+`core/mask.rs` below is proved: `narrow_spec`
+(`verification/extraction/lean/NonosExtraction/CapCoreMaskRefinement.lean`)
+and `set_mask_refines` (`CapCoreSetMaskRefinement.lean`), E8 of
+`formal/proof-targets.md`.
 
 
 The specification keeps the mask of a table fixed from the step that makes it.
