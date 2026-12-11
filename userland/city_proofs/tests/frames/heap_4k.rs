@@ -15,8 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The heap of the City at 4K: each look D steps to, drawn and graded at
 //! 3836x1994 (the window a 3840x2160 screen leaves it) with its decoration
-//! moving and the trail on, holds at most what the 96 MiB heap leaves the
-//! looks. The frame itself is the surface of the window, mapped, not the heap.
+//! moving and the trail on, holds at most what the 128 MiB heap leaves the
+//! looks, the trail kept under the neon looks. The frame itself is the
+//! the surface of the window, mapped, not the heap.
 
 use nonos_toolkit::design::city_theme::CITY_THEMES;
 
@@ -54,7 +55,7 @@ fn peaks(room: impl Fn(isize) -> Option<usize>, frames: u64) -> Vec<(&'static st
 }
 
 /// The heap of the City, as main.rs asks for it.
-const CAP: isize = 96 * MIB;
+const CAP: isize = 128 * MIB;
 /// What budget.rs keeps back, and what the City holds besides the looks
 /// (its city, recordings, timeline and HUD), taken generously.
 const RESERVE: isize = 16 * MIB;
@@ -69,7 +70,11 @@ fn every_look_at_4k_holds_within_the_heap() {
         std::env::var("CITY_4K_FRAMES").ok().and_then(|f| f.parse().ok()).unwrap_or(FRAMES);
     let got = peaks(room, frames);
     eprintln!("4K, motion on, {frames} frames a look: (look, peak, held) MiB {got:?}");
-    for (look, peak, _) in got {
+    let trail = (W * H * 4) as isize / MIB;
+    for (look, peak, held) in got {
         assert!(OTHER + peak * MIB <= CAP - HEADROOM, "{look} at 4K peaked at {peak} MiB");
+        if look != "Blueprint" && look != "Model city" {
+            assert!(held >= trail, "{look} at 4K let the {trail} MiB trail go: held {held} MiB");
+        }
     }
 }
