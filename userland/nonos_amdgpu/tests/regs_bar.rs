@@ -90,5 +90,5 @@ fn the_register_bar_covers_every_pre_discovery_register() {
         assert!(r.byte() + 4 <= MMIO_NEED, "{r:?}");
     }
     assert_eq!(MMIO_NEED, 0x5_8188);
-    assert!(MMIO_NEED <= 512 << 10, "a 512 KiB register BAR holds them");
+    const { assert!(MMIO_NEED <= 512 << 10, "a 512 KiB register BAR holds them") };
 }

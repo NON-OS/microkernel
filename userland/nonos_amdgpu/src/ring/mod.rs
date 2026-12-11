@@ -20,9 +20,9 @@ mod error;
 mod frame;
 pub mod opcode;
 mod pm4;
-mod ring;
+mod pointers;
 
 pub use error::{FrameError, Pm4Error, RingError};
 pub use frame::{frames, Frame};
 pub use pm4::{decode, encode, Header, BODY_MAX};
-pub use ring::{Ring, RING_MIN};
+pub use pointers::{Ring, RING_MIN};

@@ -51,7 +51,7 @@ fn a_body_out_of_range_is_refused() {
 fn every_type_and_reserved_pattern_decodes_as_its_rule_says() {
     for high in 0..4u32 {
         for low in 0..=255u32 {
-            for middle in [0u32, 0x1234, 0x3FFF_FF, 0x2A_A5] {
+            for middle in [0u32, 0x1234, 0x3F_FFFF, 0x2AA5] {
                 let word = high << 30 | (middle & 0x3F_FFFF) << 8 | low;
                 let got = decode(word);
                 match (high, (low >> 2) & 0x3F) {

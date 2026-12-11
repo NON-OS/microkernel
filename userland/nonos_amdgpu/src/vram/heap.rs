@@ -40,7 +40,7 @@ impl<const N: usize> Vram<N> {
             return Err(VramError::ZeroSize);
         }
         for value in [base, size] {
-            if value % PAGE != 0 {
+            if !value.is_multiple_of(PAGE) {
                 return Err(VramError::Misaligned { value });
             }
         }

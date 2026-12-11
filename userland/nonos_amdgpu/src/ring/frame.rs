@@ -20,7 +20,7 @@
 
 use super::error::FrameError;
 use super::pm4::{decode, Header};
-use super::ring::Ring;
+use super::pointers::Ring;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Frame {

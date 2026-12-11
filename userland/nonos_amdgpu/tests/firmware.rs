@@ -77,7 +77,7 @@ fn a_blob_under_another_name_or_empty_is_refused() {
 fn each_malformed_line_is_named_with_its_number() {
     let d = "a".repeat(64);
     let cases = [
-        (format!("#\nnospace\n"), ManifestError::NoSpace { line: 2 }),
+        ("#\nnospace\n".to_string(), ManifestError::NoSpace { line: 2 }),
         (format!(" {d}\n"), ManifestError::BadName { line: 1 }),
         (format!("Gc.bin {d}\n"), ManifestError::BadName { line: 1 }),
         (format!("{} {d}\n", "a".repeat(NAME_MAX + 1)), ManifestError::NameTooLong { line: 1 }),

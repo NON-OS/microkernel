@@ -32,7 +32,7 @@ impl Card {
     }
 
     fn span(&self, offset: u64, size: u64) -> std::ops::Range<usize> {
-        assert!(offset % PAGE == 0 && size % PAGE == 0, "clear off page grain");
+        assert!(offset.is_multiple_of(PAGE) && size.is_multiple_of(PAGE), "clear off page grain");
         let first = ((offset - self.base) / PAGE) as usize;
         first..first + (size / PAGE) as usize
     }

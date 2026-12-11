@@ -32,7 +32,7 @@ impl<const N: usize> Vram<N> {
         if size == 0 {
             return Err(VramError::ZeroSize);
         }
-        if size % PAGE != 0 {
+        if !size.is_multiple_of(PAGE) {
             return Err(VramError::Misaligned { value: size });
         }
         if !align.is_power_of_two() {

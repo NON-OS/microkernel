@@ -44,7 +44,7 @@ impl Reference {
         if size == 0 {
             return Err(VramError::ZeroSize);
         }
-        if size % PAGE != 0 {
+        if !size.is_multiple_of(PAGE) {
             return Err(VramError::Misaligned { value: size });
         }
         if !align.is_power_of_two() {
@@ -55,7 +55,7 @@ impl Reference {
         }
         let n = (size / PAGE) as usize;
         let start = (0..self.pages.len()).find(|&p| {
-            (self.base + p as u64 * PAGE) % align.max(PAGE) == 0
+            (self.base + p as u64 * PAGE).is_multiple_of(align.max(PAGE))
                 && p + n <= self.pages.len()
                 && self.pages[p..p + n].iter().all(Option::is_none)
         });
