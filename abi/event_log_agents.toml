@@ -1,5 +1,5 @@
 # NEVL kinds the agent loop writes for the city live view of agents at
-# work: added to NEVL v1 (abi/event_log.toml) under its rule for new
+# work: added to NEVL v1 (abi/event_log.toml, the event log of the City) under its rule for new
 # kinds, the next numbers in the agent and test sources' ranges. A v1 reader
 # that does not know them keeps them whole and skips them. abi/event_log_agents.md
 # is the prose; the tests of agent_forge hold its encoder and decoder to this table.
