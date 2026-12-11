@@ -157,6 +157,11 @@ docs/                the specification and engineering documentation
 - One root commits one set. Changing any member changes the root and
   invalidates every proof; that is the semantics of a set commitment, not a
   limitation. Re-enroll on release, not on iteration.
+- The NOX profile modules (`field/fp4.rs`, `nox_params.rs`,
+  `nox_transcript.rs`, `fri_nox/`) are frozen as a reference and superseded:
+  NOX proofs and their on-chain verifier build on `nox_verify` (v4) from
+  NON-OS/STARKs, which the kernel and bootloader gates already use
+  (`docs/security/kernel-profile-v2.md`). Nothing reads these modules.
 
 ## License
 
