@@ -29,3 +29,13 @@ pub(crate) fn keep_outgoing_user_state() {
         crate::arch::aarch64::context::keep_outgoing_tls();
     }
 }
+
+/// Take back what `keep_outgoing_user_state` kept, when the switch picked
+/// the same task and returns to it without a context switch, which would
+/// have loaded it. FP/SIMD comes back lazily on its next trap either way,
+/// but the SME state of an aarch64 task must be loaded before it runs again: in
+/// streaming mode its next instruction need not trap as SME at all.
+pub(crate) fn resume_own_user_state() {
+    #[cfg(target_arch = "aarch64")]
+    crate::arch::aarch64::fpu::prepare_incoming();
+}

@@ -46,8 +46,8 @@ mod iommu_unit;
 #[cfg(not(target_arch = "x86_64"))]
 mod iommu_window;
 mod outgoing;
-pub(crate) mod park_stack;
 pub mod paging;
+pub(crate) mod park_stack;
 mod pci_intx_source;
 mod percpu_base;
 pub mod port_io;
@@ -88,7 +88,7 @@ pub(crate) use init_broker_irq_routing::init_broker_irq_routing;
 pub(crate) use iommu_unit::{iommu_stream, iommu_unit_in_service};
 #[cfg(not(target_arch = "x86_64"))]
 pub(crate) use iommu_window::iommu_register_window;
-pub(crate) use outgoing::keep_outgoing_user_state;
+pub(crate) use outgoing::{keep_outgoing_user_state, resume_own_user_state};
 pub(crate) use pci_intx_source::pci_intx_source;
 pub(crate) use percpu_base::set as set_percpu_base;
 pub(crate) use publish_described_devices::publish_described_devices;

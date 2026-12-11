@@ -62,6 +62,8 @@ pub(crate) fn preempt_current_process() {
             if !run_on(curr_pid) {
                 super::yield_body::wait_out_stop(curr_pid);
             }
+            // The same task again, with no switch to load what was kept.
+            crate::arch::resume_own_user_state();
         }
     }
     /*

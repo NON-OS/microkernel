@@ -65,9 +65,13 @@ pub(crate) fn perform_yield_inline() {
                 if is_dead(pid) {
                     continue;
                 }
-            } else if !run_on(pid) {
-                // Stopped since the pick: it does not run on here.
-                super::wait_out_stop(pid);
+            } else {
+                if !run_on(pid) {
+                    // Stopped since the pick: it does not run on here.
+                    super::wait_out_stop(pid);
+                }
+                // The same task again, with no switch to load what was kept.
+                crate::arch::resume_own_user_state();
             }
             return;
         }
