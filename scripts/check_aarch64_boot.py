@@ -163,7 +163,7 @@ SYSCALL_PROOF = "[SYSCALL-PROOF] PASS time-loop invalid-number invalid-pointer i
 # image offers it (nonos-proof-sme-tasks).
 SME_TRY = "[SME-EL0] trying SME at EL0"
 SME_REFUSED = "[SME] refused: EL0 SME instruction, not offered"
-SME_PASS = "[SME-EL0] PASS za, z0 and p0 kept across yields"
+SME_PASS = "[SME-EL0] PASS za, z0, p0 and tpidr2 kept across yields"
 CAPSULE_MARKERS = USER_MARKERS[:-1] + CAPSULES_SPAWNED + [USER_DONE, SYSCALL_PROOF, SME_TRY, SME_REFUSED]
 CAPSULE_NEVER = USER_NEVER + ["not built into this kernel", "kernel stack overflow", "[SYSCALL-PROOF] FAIL",
                               "[SME-EL0] PASS", "[SME-EL0] FAIL"]

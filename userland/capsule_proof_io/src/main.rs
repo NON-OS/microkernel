@@ -19,6 +19,8 @@
 
 #[cfg(target_arch = "aarch64")]
 mod sme_el0;
+#[cfg(target_arch = "aarch64")]
+mod tpidr2_el0;
 
 use nonos_libc::{
     mk_exit, mk_getpid, mk_job, mk_time_millis, slice::bytes::debug_line, syscall_raw,

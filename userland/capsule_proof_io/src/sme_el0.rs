@@ -14,15 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! SME at EL0, after the syscall proof, on aarch64. It says it is trying,
-//! then reads the streaming vector length, which traps when the kernel does
-//! not offer SME: the kernel then ends this capsule with SIGILL and says so,
-//! and nothing after that line is printed. Offered, it turns ZA on alone,
-//! loads a pattern, yields `YIELDS` times through libc (streaming mode off,
-//! so ordinary code is legal), and reads ZA back; then, all in one asm
-//! block, since NEON code is illegal in streaming mode, it enters streaming
-//! mode, loads Z0 and P0, yields by `svc` `YIELDS` times, stores them and
-//! leaves. Each must come back as it went.
+//! SME at EL0, after the syscall proof, on aarch64. It reads the streaming
+//! vector length (a core without SME refuses it, and the kernel says so),
+//! turns ZA on alone, loads a pattern, yields `YIELDS` times through libc
+//! (streaming mode off, so ordinary code is legal) and reads ZA back; then,
+//! in one asm block, since NEON code is illegal in streaming mode, enters
+//! streaming mode, loads Z0 and P0, yields by `svc` and stores them; then
+//! checks TPIDR2_EL0 (tpidr2_el0.rs). Each must come back as it went.
 
 use nonos_libc::{mk_yield, slice::bytes::debug_line};
 
@@ -114,11 +112,13 @@ pub fn run() {
         let _ = debug_line(b"[SME-EL0] FAIL svl\n");
         return;
     }
-    let za = za_across_yields(n);
-    let z = z_across_yields(n);
-    let _ = debug_line(match (za, z) {
-        (true, true) => b"[SME-EL0] PASS za, z0 and p0 kept across yields\n".as_slice(),
-        (false, _) => b"[SME-EL0] FAIL za\n".as_slice(),
-        (true, false) => b"[SME-EL0] FAIL z0 or p0\n".as_slice(),
+    let (za, z, tp) = (za_across_yields(n), z_across_yields(n), super::tpidr2_el0::kept());
+    let _ = debug_line(match (za, z, tp) {
+        (true, true, true) => {
+            b"[SME-EL0] PASS za, z0, p0 and tpidr2 kept across yields\n".as_slice()
+        }
+        (false, ..) => b"[SME-EL0] FAIL za\n".as_slice(),
+        (true, false, _) => b"[SME-EL0] FAIL z0 or p0\n".as_slice(),
+        (true, true, false) => b"[SME-EL0] FAIL tpidr2\n".as_slice(),
     });
 }
