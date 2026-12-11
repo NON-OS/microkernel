@@ -4079,6 +4079,7 @@
       "crate": "nonos_import_read",
       "dir": "verification/extraction/import_read",
       "lean": "ImportRead",
+      "split": true,
       "generated": [
         "Types.lean",
         "Funs.lean",
