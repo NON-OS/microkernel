@@ -43,6 +43,10 @@ pub fn stop_if_refused() {
             }
             _ => needs.line(),
         };
-        crate::boot::stop("IOMMU", line);
+        #[cfg(target_arch = "aarch64")]
+        let more = crate::arch::aarch64::iommu::dart::backend::summary().unwrap_or(b"");
+        #[cfg(not(target_arch = "aarch64"))]
+        let more: &[u8] = b"";
+        crate::boot::stop_with("IOMMU", line, more);
     }
 }

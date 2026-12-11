@@ -20,7 +20,9 @@ mod calls;
 mod frames;
 mod query;
 mod state;
+mod summary;
 
 pub use calls::{allocate_domain, attach_device, detach_device, free_domain, map, unmap};
 pub use query::{capabilities, identity_devices, in_service, select_vendor, translates};
 pub use state::bring_up;
+pub use summary::summary;
