@@ -25,3 +25,5 @@ pub mod core_rule;
 mod tests;
 #[cfg(test)]
 mod sized_tests;
+#[cfg(test)]
+mod ipc_tests;

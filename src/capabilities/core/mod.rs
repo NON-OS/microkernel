@@ -20,6 +20,7 @@
 //! against `Formal.Cap`.
 
 mod derive;
+pub mod ipc;
 mod relink;
 mod revoke;
 mod slot;
