@@ -1,32 +1,24 @@
-# The NOX build package
+# nox/package
 
-Everything the deployer needs to build, test and deploy the NOX contracts on
-their own network, with nothing left to guess. Nothing in this package has
-been deployed to any network, and no transaction has been sent. Every
-contract is built and tested here on a local fork of Ethereum mainnet with
-the live NOX V3_1 token bytecode; the deployer runs the deploy scripts.
+The Solidity reference implementation of the NØNOS work contracts, with
+its generated ABI and storage layouts. The Vyper set in `nox/vyper` is the
+version intended for deployment and is tested against this reference by
+differential tests in `nox/vyper/tests`. Neither set is deployed on any
+network, and neither has been audited.
 
-| Part | Where | State |
-|---|---|---|
-| NoxMachineBond | `contracts/src/NoxMachineBond.sol`, `contracts/spec/SPEC.md` | EXISTS, tested |
-| NoxWorkSettlement: escrow, bounties, hidden test vaults | `contracts/src/NoxWorkSettlement.sol` | EXISTS, tested |
-| NoxJury | `contracts/src/NoxJury.sol`, `contracts/spec/JURY-EVIDENCE.md` | EXISTS, tested |
-| Fee router: cap 10%, timelocked, 70% verifiers, 20% creators, 10% treasury | inside NoxWorkSettlement (`settlement/SettlePools.sol`, `lib/FeeSplit.sol`) | EXISTS, tested |
-| NoxProofBounty | `contracts/src/NoxProofBounty.sol`, `contracts/spec/PROOF-BOUNTY.md` | EXISTS, tested |
-| NoxReleaseRegistry | `contracts/src/NoxReleaseRegistry.sol`, `contracts/spec/RELEASE-REGISTRY.md`, `abi/NOX_WORK_V1_2.md` | EXISTS, tested |
-| ABI JSON | `abi/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
-| Storage layouts | `layout/`, written by `contracts/tools/export.py` | EXISTS, drift-checked |
-| Invariants, each with its test | `contracts/spec/INVARIANTS.md` | EXISTS |
-| Threat model, attacker first, a test per attack | `contracts/spec/THREAT-MODEL.md`, `contracts/test/attack/` | EXISTS; hidden tests sealed to the drawn jurors BUILT (NoxProofBounty sealed mode) |
-| Gas of every call, code size margins | `contracts/spec/GAS.md`, written by `contracts/tools/gas_table.py` | EXISTS, measured |
-| Economics: why NOX, where it is held, team revenue, capture cost | `contracts/spec/ECONOMICS.md`, `contracts/tools/capture_sim.py` | EXISTS; simulation inputs labelled |
-| Governance, pause and upgrade policy | `contracts/spec/GOVERNANCE.md` | EXISTS |
-| Deploy script the deployer runs, with its refusals | `contracts/script/Deploy.s.sol`, `contracts/spec/DEPLOY.md`, `contracts/tools/rehearse_deploy.sh` | EXISTS, rehearsed on a local mainnet fork; never run on a network |
+The contracts use $NOX, the existing ERC-20 at
+`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` on Ethereum mainnet. Its
+implementation since block 26,574,147 is
+`0x961df76e76c4455fb7580A5E0330F03e4C07d409`, which has no upgrade,
+blacklist, pause or mint function; its Safe can only lower the 0% buy and
+3% sell tax on the listed pair.
 
-`contracts/tools/check.sh` runs the whole check: dependency pins, format,
-build with warnings denied, the ABI and layout drift check, then four
-static checks (every test the spec pages cite exists; NOX leaves only
-through `withdrawCredit` or `claimPool`; DEPLOY quotes GAS current
-deployment gas; ECONOMICS' capture table is that of the simulation), the unit,
-fuzz and invariant suites, halmos, and, with `NOX_FORK_RPC` set, the fork
-suite.
+| Path | Content |
+|---|---|
+| `contracts/` | sources, tests, scripts and tools; see [contracts/README.md](contracts/README.md) |
+| `contracts/spec/` | specification, invariants, threat model, economics, gas, governance, deployment |
+| `abi/` | the ABI of each of the five contracts, written by `contracts/tools/export.py` |
+| `layout/` | the storage layout of each contract, written by the same tool |
+
+`python3 contracts/tools/export.py --check`, run from this directory after
+a build, fails if `abi/` or `layout/` differs from the compiled contracts.

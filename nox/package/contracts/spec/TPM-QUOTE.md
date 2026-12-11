@@ -1,156 +1,108 @@
-# TPM quote registration
+# Registration quotes and releases
 
-Status: DESIGNED. The bond contract that checks it is TO BUILD. This page
-says what a machine proves when it registers, how the contract checks it,
-what that check does not establish, and the external facts it relies on,
-with sources.
+How NoxMachineBond checks the TPM quote a machine registers or
+re-attests with (`bond/BondQuote.sol`, `lib/QuoteParser.sol`,
+`lib/P256.sol`, `lib/Blake3.sol`), and what a release is on chain.
 
-## What registration proves
+## What a registration establishes
 
-A registration says three things:
-1. **This attestation key signed this quote.** An ECDSA P-256 signature by
-   (akX, akY) over `sha256(quoteInfo)` verifies.
-2. **The machine ran a published NØNOS release when it signed.** The quote
-   PCR selection and digest equal those of a release the timelock published
-   and has not revoked.
-3. **The quote is fresh and meant for this registration.** Its `extraData`
-   is `quoteNonce` (`abi/NOX_WORK_V1.md` §3). That value binds the chain, the
-   bond contract, the machine id, the operator key and a block hash from the
-   last 256 blocks.
+1. The attestation key `(akX, akY)` signed the quote: an ECDSA P-256
+   signature over `sha256(quoteInfo)` verifies.
+2. When it signed, the PCRs of the machine matched a release the timelock
+   published and that is not revoked.
+3. The quote was made for this registration: its `extraData` binds the
+   chain, the bond contract, the machine id, the operator and a block hash
+   from the last 256 blocks.
 
-**What it does not prove:** that the attestation key lives in a hardware TPM.
-That link comes from the enrolment root (below). A quote alone can come from
-a software TPM.
+It does not establish that the attestation key is in a hardware TPM. That
+link rests on the enrolment root (below); a software TPM can produce a
+valid quote.
 
-## Two forms of extraData
+## extraData
 
-`register` and `reattest` take a quote whose `extraData` is `quoteNonce`
-itself, as a TPM tool quoting the nonce directly produces.
+`quoteNonce = sha256(abi.encode(QUOTE_TAG, chainid, bond, machineId,
+operator, refBlock, blockhash(refBlock)))` (`lib/Ids.sol`).
 
-A NØNOS kernel never quotes a raw challenge. `mk_attest_doc` folds it
-first (`src/security/attest_doc/binding.rs`):
+- `register` and `reattest` expect `extraData == quoteNonce`, as a TPM tool
+  quoting the nonce directly produces.
+- `registerBound` and `reattestBound` expect the value a NØNOS kernel puts
+  in `qualifyingData` (`src/security/attest_doc/binding.rs`):
 
-    qualifyingData = BLAKE3("nonos.attest.bind.v3" | challenge
-                            | registryRoot | dmaVendor u8 | enforcing u8
-                            | unconfinedGrants u32 BE | identityDevices u32 BE)
+      BLAKE3("nonos.attest.bind.v3" | quoteNonce | registryRoot
+             | dmaVendor u8 | dmaEnforcing u8
+             | unconfinedGrants u32 BE | identityDevices u32 BE)
 
-That way the quote also signs which capsules were running and how the
-IOMMU confined device DMA. `registerBound` and `reattestBound` take that
-quote, with the registry root and DMA posture the attest document
-reports. They recompute the fold on chain:
-- BLAKE3 is in `src/lib/Blake3.sol`, one chunk. It measured 153,183 gas
-  for the 94 bytes (`forge test --match-test test_gasForTheBinding -vv`,
-  forge 1.7.1, commit 0e9d04e30, an x86_64 container);
-- the result must equal `extraData`.
+  The 94 bytes are hashed on chain by `lib/Blake3.sol` (one chunk, at most
+  1024 bytes), measured at 153,183 gas by
+  `forge test --match-test test_gasForTheBinding -vv`. The posture is
+  emitted in `PostureAttested` and not judged.
 
-The posture is emitted in `PostureAttested` for buyers and juries to read.
-Version 1 does not judge it. Whether to require an enforcing IOMMU is a
-governance question, recorded in THREAT-MODEL T2.
+## Parsing TPMS_ATTEST
 
-## Parsing `TPMS_ATTEST`
-
-The contract reads the structure field by field. It refuses anything that
-does not match exactly, including trailing bytes. All integers are
-big-endian (TPM 2.0 Library, Part 2, *TPMS_ATTEST* and *TPMS_QUOTE_INFO*).
+`QuoteParser.parse` reads the structure field by field, big-endian (TPM 2.0
+Library, Part 2), and refuses any other layout, any length out of bounds
+and any trailing byte with `QuoteMalformed(offset)`.
 
 | Field | Size | Rule |
 |---|---|---|
 | magic | 4 | `0xff544347` |
 | type | 2 | `0x8018` (TPM_ST_ATTEST_QUOTE) |
-| qualifiedSigner | 2 + n | skipped, n ≤ 68 |
-| extraData | 2 + n | n = 32, equal to `quoteNonce`, or to its kernel fold above |
-| clockInfo | 17 | `safe` (last byte) must be 1 |
-| firmwareVersion | 8 | recorded in the event, not judged |
-| pcrSelect | 4 + Σ(3 + s) | count ≤ 4, each s ≤ 8; `sha256` of these bytes = release `pcrSelectHash` |
-| pcrDigest | 2 + 32 | equal to release `pcrDigest` |
+| qualifiedSigner | 2 + n | skipped, n at most 68 |
+| extraData | 2 + 32 | returned |
+| clockInfo | 17 | last byte (`safe`) must be 1 |
+| firmwareVersion | 8 | skipped |
+| pcrSelect | 4 + sum of (3 + s) | 1 to 4 banks, each s at most 8; its `sha256` is returned as `pcrSelectHash` |
+| pcrDigest | 2 + 32 | returned; the quote must end here |
 
-`clockInfo.safe = 1` refuses a quote whose clock may have rolled back.
+## Signature
 
-## Signature check
+`P256.verify` makes a `staticcall` to the P256VERIFY precompile at `0x100`
+(EIP-7951) with `digest | r | s | x | y`. One 32-byte word equal to 1
+means valid; anything else, including empty output, is refused
+(`BadQuoteSignature`). On a chain without the precompile every quote is
+refused (`test_attack_withoutThePrecompileEveryQuoteIsRefused`, run with
+`evm_version` prague). The precompile accepts both `s` and `n - s`; machine
+identity is keyed on the EK hash, not on the signature.
 
-The signature is checked by `staticcall` to `0x0000…0100` with the 160 bytes
-`sha256(quoteInfo) ‖ r ‖ s ‖ akX ‖ akY`. A 32-byte word equal to 1 means the
-signature verifies. Empty output means it does not.
-
-The precompile accepts both s and n − s. A malleated signature gains an
-attacker nothing: uniqueness is keyed on the EK hash, never on the
-signature.
-
-**Finding: P256VERIFY is live on Ethereum mainnet.** EXISTS.
-- EIP-7951 places P256VERIFY at `0x100` with a cost of 6900 gas. It keeps
-  RIP-7212 160-byte input and 32-byte output.
-  Source: https://eips.ethereum.org/EIPS/eip-7951
-- The precompile shipped in the Fusaka upgrade, which activated on mainnet
-  at epoch 411392 on 2025-12-03.
-  Source: https://blog.ethereum.org/2025/11/06/fusaka-mainnet-announcement
-- Checked directly on 2026-12-03 against mainnet block 26,550,779:
-  - an `eth_call` with a freshly generated valid P-256 vector returned
-    `0x…01`;
-  - the same vector with one byte changed returned empty output;
-  - `eth_estimateGas` for the call was 30,811.
-  The fork suite repeats both cases against forked mainnet state.
-
-## TPM vendor support for ECC attestation keys
-
-**Finding, partly confirmed.** The TCG EK Credential Profile defines
-NIST P-256 EK templates, so P-256 is a standard curve for TPM 2.0 keys.
-Source: https://trustedcomputinggroup.org/wp-content/uploads/TCG-EK-Credential-Profile-for-TPM-Family-2.0-Level-0-Version-2.6-Revision-23_16July24.pdf
-
-**Not yet confirmed from a primary source.** Whether the PC Client Platform
-TPM Profile makes `TPM_ECC_NIST_P256` with ECDSA *mandatory*, as opposed to
-common, still needs a quote from the algorithm table of the published PTP.
-Source to read: https://trustedcomputinggroup.org/resource/pc-client-platform-tpm
-
-**Per-vendor confirmation, TO DO.** Each of the following must be confirmed
-from its datasheet or certification report, recorded here, and backed by one
-real quote per vendor in `test/fixtures/quotes/`:
-- Infineon SLB 9670/9672;
-- STMicro ST33;
-- Nuvoton NPCT75x;
-- Intel PTT;
-- AMD fTPM.
-
-EXISTS: the attestation of the NØNOS kernel key is already an ECC NIST P-256
-ECDSA/SHA-256 signing key:
-- `src/security/tpm/ak/template.rs` builds it with `TPM_ALG_ECC`,
-  `TPM_ECC_NIST_P256`;
-- `src/security/tpm/ak/public.rs` refuses any other public area.
-
-A machine that registers therefore signs with the curve the precompile
-checks. An RSA attestation key cannot register.
-
-## The enrolment root
+## Enrolment root
 
 `enrolLeaf = keccak256(keccak256(abi.encode(ENROL_TAG, ekHash, akX, akY)))`
-must sit, by OZ sorted-pair proof, under a root the timelock has accepted.
+must prove, by OpenZeppelin `MerkleProof` (sorted pairs), to a root the
+timelock accepted with `setEnrolRoot`. The contract does not check how a
+root was built; checking EK certificate chains and that the AK lives in the
+same TPM as the EK is the job of whoever builds the root, off chain.
 
-A root is the output of a registrar, as designed in
-`docs/proposals/nox-marketplace-seller-enrollment.md`. For each leaf, the
-registrar checks:
-- the EK certificate chain to a manufacturer root;
-- MakeCredential/ActivateCredential, which shows the AK is in the same TPM
-  as the EK.
+`machineId` derives from `ekHash`, so one EK is one machine. A second AK
+for the same EK maps to the same id and is refused, and an EK whose
+machine was closed or slashed never registers again.
 
-It then publishes the full transcript, so anyone can recompute the root and
-re-check every chain.
+## Releases
 
-`machineId` is derived from `ekHash`, so one TPM gives one machine. A second
-AK from the same TPM maps to the same machine id and is refused. A slashed
-EK can never register again.
+    release = keccak256(abi.encode(IMAGE_TAG, pcrSelectHash, pcrDigest))
 
-**Trust that remains:** a registrar that admits a software TPM is caught
-only by someone who audits its transcript. In version 1, accepting a root
-is a timelock action. Bonded registrars that can be slashed are DESIGNED,
-not built.
+`pcrSelectHash` is the `sha256` of the quote `TPML_PCR_SELECTION` bytes
+and `pcrDigest` the quote digest of those PCRs. A release therefore names
+one measured image under one firmware and secure-boot configuration.
 
-## Re-attestation
+- `publishRelease(pcrSelectHash, pcrDigest, sourceHash)`: timelock only.
+  `sourceHash` is emitted in `ReleasePublished` and not interpreted.
+- `revokeRelease(release)`: timelock or guardian. Machines on a revoked
+  release become ineligible at once: they cannot list, claim, attest or be
+  drawn. They keep their bonds, stay slashable, can exit, and can
+  `reattest` onto a live release. Revocation moves no funds, and
+  publishing the same release again restores it.
 
-When its release is revoked, or it updates, a machine calls `reattest` with
-a new quote under the same AK. Each attestation is numbered from 0, and
-`attestedRelease(machineId, n)` stays readable forever. That is what lets a
-Statement `release` be checked against what attestation `n` proved
-(Contradiction).
+`attestedRelease(machineId, n)` keeps every attestation a machine made.
+A Statement is checked against the attestation it names
+(`proveContradiction`), so revoking a release later does not turn an honest
+earlier Statement into a contradiction.
 
-While its current release is revoked, a machine is inactive:
-- it cannot list, claim or sit on a jury;
-- its bond stays slashable.
+## External facts
+
+- P256VERIFY is part of Ethereum mainnet since the Fusaka upgrade
+  (EIP-7951, https://eips.ethereum.org/EIPS/eip-7951).
+- The attestation of the NØNOS kernel key is an ECC NIST P-256 ECDSA key
+  (`src/security/tpm/ak/template.rs`; `src/security/tpm/ak/public.rs`
+  refuses any other public area). An RSA attestation key cannot register.
+- No quote from a hardware TPM vendor is in `test/`; the tests build quotes
+  with `test/helpers/QuoteBuilder.sol`.

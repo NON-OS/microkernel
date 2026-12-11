@@ -1,69 +1,62 @@
-# Governance and guarded launch
+# Governance
 
-Status: DESIGNED. This page lists who can change what, how fast, and what
-nobody can change.
+Who can change what in the reference contracts, as the code allows it.
+The roles are in `src/common/Guarded.sol`; each guarded contract checks
+`msg.sender` against two immutable addresses, `timelock` and `guardian`.
 
-## Immutable core
+## What no one can change
 
-- No proxies, no `selfdestruct`, no delegatecall, no owner.
-- The NOX address, the treasury, the timelock, the guardian, the jury,
-  the bond/settlement pairing and the two clients of the jury (the release
-  registry and the proof bounty) are constructor immutables.
-- The constants in SPEC (exit delay, jury size, the fee cap of 1000 bps,
-  epochs, windows) are compile-time constants.
-- Changing any of them means deploying new contracts. Users move by choice:
-  they exit and re-bond, and they withdraw credit. Nothing migrates their
-  funds for them.
+- There is no proxy, `selfdestruct`, `delegatecall` or owner.
+- The token, the treasury, the timelock, the guardian, the bond,
+  settlement and jury pairing and the two clients (release registry and
+  proof bounty) are constructor immutables.
+- Exit delay, warm-up, jury size and windows, epoch, grace, delivery
+  window, claim limits and the 1000 bps fee cap are compile-time constants
+  ([SPEC.md](SPEC.md)).
+- Changing any of these means deploying new contracts. Nothing migrates
+  funds: a user exits and withdraws.
 
-## Roles
+## Powers
 
-| Role | Holder | Powers |
+| Contract | Timelock only | Timelock or guardian |
 |---|---|---|
-| Timelock | An OpenZeppelin TimelockController. Proposer and executor are the project 3/5 Safe `0x3a52…7Ccc`; minimum delay 7 days | fee within the cap, jury fee, minimum bond, caps, release publish and revoke, enrolment roots, unpause |
-| Guardian | A Safe separate from the proposer of the timelock, or the same Safe as a separate address, as the deployer configures it | pause inflows, revoke a release |
+| NoxMachineBond | `publishRelease`, `setEnrolRoot`, `setMinBond` (not 0), `setCap`, `unpause` | `pause`, `revokeRelease` |
+| NoxWorkSettlement | `setFeeBps` (at most 1000), `setJuryFee`, `setCap`, `unpause` | `pause` |
+| NoxReleaseRegistry | `setFees(juryFee, stake)`, `unpause` | `pause` |
+| NoxProofBounty | `setJuryFee`, `unpause` | `pause` |
+| NoxJury | none | none |
 
-**Neither role can:**
-- move, credit or debit any balance;
-- slash;
-- change a jury outcome;
-- shorten an exit;
-- raise the fee above 10%.
+A pause stops only new inflows and new work: registration, re-attestation
+and top-ups on the bond; listings, purchases, contests, challenges,
+channel opens and top-ups, bounty posts and claims on the settlement;
+anchors, attestations and challenges on the registry; posts and commits on
+the proof bounty. No pause stops an exit, a withdrawal, a settle, a close,
+a confirm or collect, a lapse, a verdict, a lock release or a pool claim
+(I17).
 
-This holds by construction, and is tested as invariant I17.
+Neither role can move, credit or debit a balance, slash, change a verdict
+or shorten an exit (I6, I17). What the roles can do indirectly:
+- revoking a release makes its machines ineligible for new locks, draws
+  and listings until they re-attest;
+- `setEnrolRoot` decides which keys can register;
+- `setMinBond` changes `seatLock` for every later seat, claim and appeal;
+- a cap set below what is held blocks new inflows and traps nothing.
 
-## Guarded launch
+## The timelock
 
-Launch is staged. Each stage raises the caps by a timelock proposal that
-cites the evidence for the stage:
+The contracts trust whatever address they are given as `timelock`; its
+delay is a property of that contract, not of these. `script/Deploy.s.sol`
+refuses to deploy unless the timelock is an OpenZeppelin
+`TimelockController` with `getMinDelay()` of at least 7 days, the
+configured Safe is a proposer and either the Safe or everyone is an
+executor, and the deploying address holds none of its roles; it refuses a
+guardian equal to the timelock or the deployer ([DEPLOY.md](DEPLOY.md)).
+These checks hold only at deployment: a TimelockController can change its
+own delay through a proposal.
 
-1. **Fork rehearsal.** The full end-to-end suite passes on a mainnet fork
-   with the real NOX bytecode, and the project the signers of Safe review the
-   transcript.
-2. **Audits.** Two independent audits of the AUDIT-SCOPE, with findings
-   fixed or accepted in writing by the project the signers of Safe.
-3. **Bug bounty.** The bounty is live before any cap is raised above the
-   initial cap; the project the signers of Safe fund it.
-4. **Fee exemption.** The token Safe makes all five contracts fee exempt, and
-   anyone can verify it on chain.
-5. **Initial caps.** The bond cap and the settlement cap are each set to a
-   small total, chosen so that the worst case is an acceptable loss.
-6. **Raises.** Each raise needs:
-   - no open critical finding;
-   - at least one full epoch at the current cap without an incident;
-   - total active bond large enough for the capture bound in ECONOMICS.
+## The token
 
-A cap only limits new inflows. Lowering a cap never traps funds.
-
-## Emergency
-
-- **On suspicion of a bug:** the guardian pauses inflows. Every exit path
-  stays open: withdrawals, settles, closes, escrow resolution and verdicts.
-- **On a compromised release:** the guardian revokes it.
-- **Recovery:** the timelock unpauses after the delay, or the project
-  deploys a fixed version and users move by choice.
-
-## What governance does not reach
-
-The NOX token itself. Its Safe can change the token fee, blacklist, pause
-state and implementation (THREAT-MODEL T10). The fee exemption that these
-contracts need is also the Safe to grant or remove.
+$NOX is outside these contracts' governance. At implementation
+`0x961df76e76c4455fb7580A5E0330F03e4C07d409`, active since block
+26,574,147, it has no upgrade, blacklist, pause or mint function, and its
+Safe can only lower the 0% buy and 3% sell tax on the listed pair.

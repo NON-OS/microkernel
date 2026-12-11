@@ -1,60 +1,114 @@
-# nox-work
+# NØNOS work contracts: Solidity reference
 
-The NOX work contracts: how NØNOS machines pay each other for what they
-built and learned, and how a machine puts collateral behind what it signs.
-The interface is `abi/NOX_WORK_V1.md`. The design is in `spec/`.
+The Solidity reference implementation of the NØNOS work contracts: how
+NØNOS machines pay each other for what they build and check, and how a
+machine puts NOX behind what it signs. The Vyper set in `nox/vyper/src` is
+the version intended for deployment; its differential tests
+(`nox/vyper/tests/test_differential.py`, `test_differential_jury.py`,
+`test_registry.py`, `test_bond_tpm.py`) deploy the forge artifacts built
+here and compare behaviour call by call. The two sets differ by design
+where `nox/vyper/README.md` says so, for example in the fee split and in
+having no timelock or guardian.
 
-| Contract | State |
+Neither set is deployed on any network, and neither has been audited. Both
+use $NOX, the existing ERC-20 at
+`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`, through constructor
+immutables.
+
+## Contracts
+
+| Contract | Role | Specification |
+|---|---|---|
+| NoxMachineBond | TPM-attested registration, bonds, locks, slashes, the jury draw tree | [SPEC.md](spec/SPEC.md), [TPM-QUOTE.md](spec/TPM-QUOTE.md) |
+| NoxWorkSettlement | listings, paid and escrowed purchases, pay-per-use channels, bounties, fee pools | [SPEC.md](spec/SPEC.md) |
+| NoxJury | five-juror panels, commit-reveal votes, appeals | [SPEC.md](spec/SPEC.md), [JURY-EVIDENCE.md](spec/JURY-EVIDENCE.md) |
+| NoxReleaseRegistry | release digests and attested rebuilds | [RELEASE-REGISTRY.md](spec/RELEASE-REGISTRY.md) |
+| NoxProofBounty | rewards for proofs and sealed-test solutions | [PROOF-BOUNTY.md](spec/PROOF-BOUNTY.md) |
+
+## Specification index
+
+| Page | Content |
 |---|---|
-| NoxMachineBond | EXISTS in this tree, tested; not deployed anywhere |
-| NoxWorkSettlement | EXISTS in this tree, tested; not deployed anywhere |
-| NoxJury | EXISTS in this tree, tested; not deployed anywhere |
+| [SPEC.md](spec/SPEC.md) | parameters; every operation of the bond, the settlement and the jury |
+| [TPM-QUOTE.md](spec/TPM-QUOTE.md) | the registration quote, its parser and signature check; releases |
+| [RELEASE-REGISTRY.md](spec/RELEASE-REGISTRY.md) | NoxReleaseRegistry |
+| [PROOF-BOUNTY.md](spec/PROOF-BOUNTY.md) | NoxProofBounty, including sealed tests |
+| [JURY-EVIDENCE.md](spec/JURY-EVIDENCE.md) | what each vote bit asserts; off-chain formats jurors read |
+| [INVARIANTS.md](spec/INVARIANTS.md) | invariants I1 to I21, P1 to P25, R1 to R17, the tests that hold them, and the commands |
+| [THREAT-MODEL.md](spec/THREAT-MODEL.md) | attackers, attacks X1 to X15, their tests and what is left |
+| [ECONOMICS.md](spec/ECONOMICS.md) | where NOX is held, the fee, the share of the treasury, capture odds |
+| [GAS.md](spec/GAS.md) | gas of every external function and code sizes, generated |
+| [GOVERNANCE.md](spec/GOVERNANCE.md) | the timelock and guardian powers |
+| [DEPLOY.md](spec/DEPLOY.md) | the deploy script, its refusals, the devnet |
+| [INSTALL-GATE.md](spec/INSTALL-GATE.md) | how the OS installs an entry sold through a listing |
+| [LEGAL-QUESTIONS.md](spec/LEGAL-QUESTIONS.md) | legal questions the code raises, and the facts they depend on |
 
-Nothing here is deployed on any network, and nothing here has been audited.
+The interface (ids, Statements, Vouchers, events) is in
+`abi/NOX_WORK_V1.md` and `abi/NOX_WORK_V1_2.md` at the repository root.
+The generated ABI and storage layout of each contract are in
+`nox/package/abi/` and `nox/package/layout/`.
 
 ## Layout
 
-- `src/lib`: pure pieces with no storage of their own:
-  - tags and ids;
-  - the TPMS_ATTEST parser;
-  - the P-256 precompile call;
-  - the Fenwick draw tree;
-  - Statement hashing;
-  - the fee split;
-  - NOX transfers under the rules of V3_1.
-- `src/common`: the timelock and guardian roles.
-- `src/settlement`, `src/jury`: NoxWorkSettlement (state, admin,
-  listings, orders, disputes, bounties, channels, pools) and NoxJury
-  (state, draw, votes, resolve), composed in `src/`.
-- `src/bond`: NoxMachineBond by responsibility. `BondState` holds all
-  storage. The admin, register, exit, lock and slash modules build on it,
-  and `src/NoxMachineBond.sol` composes them.
-- `test/lib`, `test/unit`: unit and fuzz tests on a mock NOX that refuses
-  zero transfers, as V3_1 does.
-- `test/invariant`: stateful fuzzing of INVARIANTS.md I1, I2, I8, I11 and
-  I13 through a handler that buys, escrows, opens and settles channels,
-  posts and lapses bounties, withdraws and moves time.
-- `test/symbolic`: properties halmos proves for every input.
-- `test/helpers`: a TPMS_ATTEST builder, the mock tokens, the bond and
-  work fixtures with TPM-backed test machines, Statement and Voucher
-  signing, and a jury driver.
+- `src/`: the five contracts, each composed from modules in `bond/`,
+  `settlement/`, `jury/`, `registry/` and `proof/`; `common/Guarded.sol`
+  (timelock and guardian); `lib/` (ids and tags, the TPMS_ATTEST parser,
+  the P-256 precompile call, one-chunk BLAKE3, the Fenwick draw tree,
+  Statements, Vouchers, the fee split, even splits, token pulls and sends);
+  `interfaces/`.
+- `test/lib`, `test/unit`: unit and fuzz tests against `MockNox`, a token
+  that refuses zero transfers.
+- `test/attack`: one or more tests per attack in THREAT-MODEL.
+- `test/invariant`: stateful fuzzing through handlers.
+- `test/symbolic`: halmos properties.
+- `test/deploy`, `test/fork`: the deploy script, and flows on a mainnet
+  fork.
+- `test/helpers`: quote builder, mock tokens, fixtures, signers, a jury
+  driver.
+- `script/`: `Deploy.s.sol` and its checks; `DeployDevnet.s.sol` and
+  `PaidInstallDevnet.s.sol` for the local devnet.
+- `tools/`: the checks below, `gas_table.py` (writes GAS.md),
+  `capture_sim.py`, and the devnet scripts.
 
-## Dependencies
+## Build and test
 
-`deps.lock` pins OpenZeppelin Contracts and forge-std by tag, commit and
-tree hash. `tools/fetch_deps.py` clones them into `lib/`, which is not
-committed. It refuses a clone whose commit or tree differs from the pin.
-
-## Running
-
-Foundry 1.7.1 and solc 0.8.31 are used, targeting the `osaka` EVM so that
-P256VERIFY at `0x100` exists in tests as it does on mainnet.
+The compiler is solc 0.8.31 with via-IR, 200 optimizer runs and EVM
+`osaka`, so the P256VERIFY precompile at `0x100` exists in tests
+(`foundry.toml`). `deps.lock` pins OpenZeppelin Contracts v5.6.1 and
+forge-std v1.9.7 by commit and tree hash; `tools/fetch_deps.py` clones them
+into `lib/` and refuses any other tree.
 
 ```sh
 cd nox/package/contracts
-./tools/check.sh                              # what CI runs
-NOX_FORK_RPC=<mainnet https url> ./tools/check.sh   # also the fork suite
+python3 tools/fetch_deps.py
+forge build --no-lint
+forge test --no-match-path 'test/fork/*'
+NOX_FORK_RPC=<mainnet archive rpc> forge test --match-path 'test/fork/*'
+./tools/check.sh
 ```
 
-`tools/check.sh` also runs the halmos proofs when halmos is installed
-(`pip install halmos`).
+`tools/check.sh` runs, in order: the dependency pins, `forge fmt --check`,
+`forge build --deny warnings`, the ABI and layout drift check
+(`tools/export.py --check`), the static checks (`named_tests.py`,
+`pull_only.py`, `errors_tested.py`, `events_tested.py`, `kinds_parity.py`,
+`doc_numbers.py`, `capture_sim.py --check`), the unit, fuzz and invariant
+suites, halmos when installed, `fee_cap_proof.py` when the z3 of python is
+installed, and the fork suite when `NOX_FORK_RPC` is set.
+
+With forge 1.8.6, the version `.github/workflows/nox-vyper.yml` installs
+to build this reference, `forge build` stops with "aborting due to 112
+linter warning(s)" unless given `--no-lint` or run with
+`FOUNDRY_LINT_LINT_ON_BUILD=false`; `tools/check.sh` passes neither, and
+halmos, which calls `forge build`, needs the environment variable. `tools/kinds_parity.py` fails while
+`userland/settle_proto/src/kinds.rs` lists, under kind 27, `register` and
+`reattest` signatures that NoxMachineBond does not have
+(`python3 tools/kinds_parity.py`).
+
+`spec/GAS.md` is written by `tools/gas_table.py`. Its deployment gas
+and code sizes reproduce with forge 1.7.1 (forge 1.8.6 reports deployment
+gas as 0). Call counts, and some medians and maxima, differ between runs
+because the fuzz seed is not fixed; the fork column needs
+`NOX_FORK_RPC` set to an archive endpoint.
+
+The Vyper tests need the artifacts in `out/`; build them with
+`forge build --no-lint` before running `nox/vyper/tools/run_tests.sh`.

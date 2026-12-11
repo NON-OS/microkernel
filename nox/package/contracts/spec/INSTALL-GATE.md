@@ -1,80 +1,65 @@
 # Installing a paid work listing
 
-Status: EXISTS in the OS and tested on the host (market_proofs,
-wallet_proofs, the meter and payment_proto tests). Not yet walked on a
-development image: the development catalogue has no Work entry (GATES). This page says how a
-listing sold once on NoxWorkSettlement reaches the store, how a machine
-buys it, and what the install gate checks of the market before init installs
-it. Every piece that reads the chain reads it through settle; nothing here
-adds a contract call.
+How the OS sells a catalogue entry through a NoxWorkSettlement listing,
+and what the install gate of the market reads from the chain before init
+installs it. The code is in the OS (`marketplace_abi`, `capsule_market`,
+`capsule_wallet_nonos`, `capsule_app_store`, `nonos_nox_meter`,
+`payment_proto`, with tests in `market_proofs` and `wallet_proofs`); every
+chain read goes through settle, and nothing here adds a contract call.
 
-## The catalogue says it is a work listing
+## The catalogue entry
 
-A schema the commerce block of 3 entry gains a fourth settle mode
-(`nonos_marketplace_abi::SettleMode::Work`, byte 3):
+A schema the commerce block of 3 entry has the settle mode
+`nonos_marketplace_abi::SettleMode::Work` (byte 3):
 
 | Commerce field | Meaning under Work |
 |---|---|
-| `bond_id` | the NoxWorkSettlement listing id (`Ids.listing`), not a ListingBond id |
+| `bond_id` | the NoxWorkSettlement listing id (`Ids.listing`) |
 | `payee` | the listing `payout` |
 | `unit` | `UNIT_INSTALL` |
 | `unit_price` | the listing `price`, in NOX wei |
 
-The shown price of the entry is OneTime at `unit_price`, with no period
-(`price_verdict`).
+The price of the entry is OneTime at `unit_price`, with no period.
 
-The id of the listing is `Ids.listing(settlement, machineId, contentHash,
-salt)`. The hash of every release covers the commerce block, and the block
-holds that id, so the listing cannot sell a release hash. Under Work its
-`contentHash` is the entry catalogue id (`marketplace_abi::listing_id`
-of the publisher key and the app id), and its salt is the keccak of the
-app id. Both are known before the index is signed. One purchase therefore
-covers every release of the entry, and the market still holds each
-release to its own package pin. The List call of the wallet refuses an entry
-whose `bond_id` is not the id of the listing it would send.
+The listing id is `Ids.listing(settlement, machineId, contentHash, salt)`.
+Under Work, `contentHash` is the entry catalogue id
+(`marketplace_abi::listing_id` of the publisher key and the app id) and
+`salt` is the keccak of the app id, both known before the index is signed.
+One purchase covers every release of the entry, and the market still holds
+each release to its own package pin. The List call of the wallet refuses an
+entry whose `bond_id` is not the id of the listing it would send.
 
-Before Work existed, the wallet listed "paid once" from a Free commerce
-block with a OneTime price. The price gate of the market refuses that pair as a
-contradiction, so such a listing could never install. Work replaces it.
-
-Payment under Work is the gate of the operating system, not encryption: the
-package is the same bytes for everyone, as under Voucher. A seller who
-needs the bytes withheld until payment sells under Escrow.
+Payment under Work gates installation; the package bytes are the same for
+everyone. A seller that needs the bytes withheld until payment sells under
+escrow.
 
 ## Buying
 
-The store shows a Work listing price and a Buy action. Buying is the
-the consent of the wallet, then the BUY of the meter (payment_proto op 22):
-approve(settlement, price) and buy(listingId, price), signed by the
-the key of meter. BUY CONFIRM keeps the order only for settle PURCHASED
-naming the meter as buyer, that listing and that price, paid outright.
-
-The meter records `(chain, listing id, order id)` in its state file, so a
-reinstall after a reboot needs no second purchase. It answers OWNED
-(op 23) with the order id and its own address for a listing it bought.
+The store shows the price and a Buy action. Buying is the wallet
+consent, then the BUY of the meter (`payment_proto` op 22): `approve(settlement,
+price)` and `buy(listingId, price)`, signed by the key of the meter. The meter
+keeps the order only for a settle PURCHASED naming the meter as buyer, that
+listing and that price, paid outright. It records `(chain, listing id,
+order id)` in its state file and answers OWNED (op 23) with the order id
+and its address.
 
 ## The install gate
 
-The bond byte of INSTALL_READY, for a Work entry, stands for two readings
-instead of a ListingBond:
-1. **The listing** (settle view 80, `listingOf`): read under an hour ago,
-   price model PAID, and its price, unit and payout equal to the commerce
+For a Work entry, the bond byte of INSTALL_READY stands for two readings:
+1. The listing (settle view 80, `listingOf`): read less than an hour ago,
+   price model paid, and price, unit and payout equal to the commerce
    those of block. Any difference is `WorkListingDiffers`.
-2. **The order** (meter OWNED, then settle view 82, `orderOf` on the
-   settlement): state Paid, for this listing, bought by the meter
-   address. No order is `NotBought`, which the store reads as "Buy first".
+2. The order (meter OWNED, then settle view 82, `orderOf`): state Paid,
+   for this listing, bought by the address of the meter. No order is
+   `NotBought`.
 
-Neither reading is the store or the word of the meter alone: the order and
-the listing are both read from the chain. An order that settles later as
-Refunded stops passing at its next reading. Init asks INSTALL_READY again
-before every install (I-C5), so the gate holds even when the store is
-bypassed.
+Both readings come from the chain. Init asks INSTALL_READY again before
+every install, so the gate holds when the store is bypassed.
 
-## What this does not do
+## Limits
 
-- It does not stop someone fetching the package from its mirror and
-  installing it on another system. That is the nature of an unencrypted
-  sale.
-- It does not judge the machine behind the listing at install time. The
-  contract refuses a purchase from the listing of an inactive machine, and a
-  purchase made stands if the machine later leaves.
+- It does not stop the package being installed from its mirror on another
+  system.
+- It does not judge the machine of the listing at install time. The contract
+  refuses a purchase from the listing of an ineligible machine, and a completed
+  purchase stands if the machine later leaves.

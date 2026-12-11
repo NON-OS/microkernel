@@ -1,119 +1,107 @@
 # Invariants
 
-Status: DESIGNED. Each invariant names the test that holds it. Every test is
-TO BUILD under `nox/package/contracts/test/invariant/`, run by forge stateful
-fuzzer, with handlers that call every external function, including a
-handler that warps time.
+Each invariant names the tests that hold it. Every test is under `test/`;
+`forge test --match-test <name>` runs one. Invariant tests (`invariant_*`)
+run the stateful fuzzer of the forge through the handlers in `test/invariant/`,
+which call the external functions at random and move time.
+`tools/named_tests.py` fails if a test named on this page does not exist.
 
-## Conservation
+## Core contracts
 
-- **I1 Bond solvency.** `NOX.balanceOf(bond)` = Σ machine bonds + Σ
-  credits + unassigned reward dust. Neither side can drift.
-- **I2 Settlement solvency.** `NOX.balanceOf(settlement)` = Σ credits +
-  Σ open channel balances (`deposited − settled`) + Σ escrowed order prices
-  + Σ open bounty pots + Σ unclaimed pool balances + Σ held dispute
-  deposits.
-- **I3 No mint.** No contract here can raise the NOX total supply, and
-  none ever holds more NOX than was transferred in.
-- **I4 Pull only.** NOX leaves a contract only through `withdrawCredit`
-  (bond, settlement, jury, release registry, proof bounty) or `claimPool`;
-  `withdrawBond` pays by way of credit. Each sends at most the caller
-  recorded balance, then zeroes it.
+| Id | Invariant | Held by |
+|---|---|---|
+| I1 Bond solvency | `NOX.balanceOf(bond)` = sum of bonds + sum of credit + undistributed reward dust | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits`, `invariant_bondSolventUnderSlashesAndForfeits` |
+| I2 Settlement solvency | `NOX.balanceOf(settlement)` = `held` + `pooled` + `totalCredit`, with `held` the open channels, escrowed prices, open bounties and dispute deposits | `invariant_settlementBalanceSheet` |
+| I3 No mint | no contract raises the NOX supply or holds more NOX than was transferred in | `invariant_noMint` |
+| I4 Pull only | NOX leaves a contract only through `withdrawCredit` (all five) or `claimPool`, each paying at most the recorded balance of the caller and zeroing it first | `tools/pull_only.py`, `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_attack_aPayeeReenteringTheSettlementIsPaidOnce` |
+| I5 Fee cap | `fee <= amount * 1000 / 10000`; the treasury, creator and work parts sum exactly to the fee | `check_feePartsSumExactlyToTheFee`, `check_theFeeIsAtMostATenthUnderTheCap`, `tools/fee_cap_proof.py`, `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` |
+| I6 Fee change | `feeBps` and the parameters of the bond change only by a call from the timelock | `testFuzz_onlyTheTimelockChangesTheFee`, `invariant_theFeeNeverMovesWithoutTheTimelock`, `invariant_bondParametersNeverMoveWithoutTheTimelock`, `test_onlyTheTimelockSetsTheSettlementsFees`, `test_theGuardianCannotChangeParametersOrTakeFunds` |
+| I7 Pool exhaustion | per epoch and pool, the sum claimed is at most the pot, and no account claims twice | `testFuzz_aPoolPaysAtMostItsPotInAnyClaimOrder`, `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` |
+| I8 Lock bound | for every machine, `locked <= bond` | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits`, `invariant_bondSolventUnderSlashesAndForfeits`, `test_locksNeedFreeBondAnActiveMachineAndALocker` |
+| I9 Exit | no withdrawal before `exitAt` or while `locked > 0`; `exitAt` is the request time plus 21 days | `test_lockedBondCannotLeave`, `test_exitWaitsTwentyOneDaysThenPaysTheOwner`, `test_aBondLeavesTwentyOneDaysAfterExit` |
+| I10 Slash once | a machine is slashed at most once; afterwards its bond, weight and locks are zero and its EK cannot register again | `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`, `test_slashVoidsLocksAndLaterUnlocksAreHarmless` |
+| I11 Draw weight | the total of the draw tree equals the bond of Active machines less their warming bond, and every prefix sum agrees with a naive recomputation | `invariant_bondSolvencyAndLocks`, `check_findReturnsTheSlotHoldingTheTarget`, `testFuzz_findAndPrefixMatchNaive` |
+| I12 One TPM | no two machines share an EK hash | `test_oneTpmIsOneMachine` |
+| I13 Monotone settle | `settled` never decreases or exceeds `deposited`; neither changes after `close` | `invariant_channelsNeverOverSettle`, `test_settlePaysTheDifferenceAndSkipsStaleVouchers` |
+| I14 Voucher authority | the signature of only the payer moves `settled` | `test_refusesAVoucherAboveTheDepositOrNotByThePayer`, `test_payPerUseThroughTheMetersVoucher` |
+| I15 Five distinct jurors | a panel is five distinct, non-excluded machines, each with its seat locked until its seats are settled | `testFuzz_aPanelIsFiveDistinctLockedJurorsNotTheSeller`, `test_theSellerNeverSitsOnItsOwnJury` |
+| I16 Verdict determinism | the outcome is a function of the revealed votes, and a reveal equals its commit | `testFuzz_theVerdictIsTheMajorityAndRepeats`, `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds` |
+| I17 Guardian powerlessness | no guardian call changes a balance, credit, bond or lock; a pause never blocks `withdrawCredit`, `withdrawBond`, `settle`, `close`, `confirm`, `collect`, `lapseBounty`, `resolve` or `claimPool` | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` |
+| I18 Caps | no inflow raises the bond `totalBonded` or the settlement `held` above the cap in force; the jury, registry and proof bounty have no cap | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` |
+| I19 Warm-up | bond registered or topped up less than `WARMUP` ago has no draw weight; draw weight plus warming equals active bond | `invariant_warmingBondIsNeverDrawn`, `invariant_bondSolvencyAndLocks`, `test_newBondWeighsInTheDrawOnlyAfterItsWarmUp`, `test_anExitTakesOutWarmAndWarmingBondAlike`, `test_registersAMachineFromItsQuote` |
+| I20 Kept seats | when a panel is final, or fails for want of reveals, each juror that did not reveal the final outcome loses `min(seat, free bond)` to those that did; total bond falls by exactly what is taken, and every seat is released | `test_theMinorityForfeitsItsSeatsToTheMajority`, `test_tooFewRevealsChargesTheSilentAndRedraws`, `test_aReversalRefundsTheAppellantAndChargesTheFirstMajority`, `test_aForfeitTakesWarmingBondFirst`, `test_aSlashedJurorGivesNothing`, `testFuzz_anAppealEndsFinalSolventAndUnlocked` |
+| I21 Appeal custody | the NOX of the jury equals its held deposits plus its credit; a verdict reaches its client exactly once, when final | `invariant_juryHoldsItsDepositsAndCredit`, `invariant_juryHoldsItsDepositsAndCreditUnderAppeals`, `testFuzz_anAppealEndsFinalSolventAndUnlocked`, `test_theClientHearsTheVerdictOnlyAfterTheWindow`, `test_anAppealReversesAVerdictOnTheLiveToken` |
 
-## Fees
+halmos also proves that the quote parser refuses any other magic
+(`check_quoteRefusesAnyOtherMagic`) and that equivocation is exactly one
+slot with two bodies (`check_equivocationIsExactlyOneSlotTwoBodies`).
 
-- **I5 Fee cap.** For every payment, `fee ≤ amount × 1000 / 10000`. The
-  treasury, creator and work parts sum exactly to the fee.
-- **I6 Fee change.** `feeBps` changes only through a call from the
-  timelock address.
-- **I7 Pool exhaustion.** For every epoch and pool, Σ claimed ≤ pool
-  amount, and no weight holder claims twice.
+## NoxProofBounty
 
-## Bonds
+| Id | Invariant | Held by |
+|---|---|---|
+| P1 | a post pulls reward and jury fee whole | `test_aPostPullsTheRewardAndTheJuryFeeWhole` |
+| P2 | a post needs a future commit deadline, a reveal window of at least a day and a reward | `test_refusesBadWindowsAndAZeroReward` |
+| P3 | a commit is that of the operator, once per machine per bounty, and locks a seat | `test_aCommitLocksASeatAndIsTheOperatorsOnce` |
+| P4 | at most 8 claims, none after the commit deadline | `test_atMostEightClaimsAndNoneAfterTheDeadline` |
+| P5, P6 | a reveal opens its own commitment, in the reveal window, once; another claimant cannot reveal it | `test_aRevealMustMatchItsOwnCommitInTheWindow` |
+| P7 | no judging before the reveal deadline, and once only | `test_noJudgingBeforeTheRevealWindowEnds`, `test_onlyTheJuryReportsAndOnlyOnceJudging` |
+| P8 | no revealed proof returns reward and fee to the poster | `test_noRevealedProofReturnsEverythingToThePoster` |
+| P9, P10 | the earliest revealed passing proof wins; an unrevealed claim never does; no claimant is a juror | `test_theEarliestRevealedPassingProofWins` |
+| P11 | no passing proof returns the reward; the winning jurors are paid | `test_noPassingProofReturnsTheRewardAndPaysTheJury` |
+| P12 | a failed jury returns reward and fee | `test_aFailedJuryReturnsRewardAndFee` |
+| P13 | only the jury reports a verdict; NOX leaves only by `withdrawCredit`, whole | `test_onlyTheJuryReportsAndOnlyOnceJudging`, `test_theWinnerWithdrawsWhole` |
+| P14 | `balanceOf(bounties) = totalCredit + held` | `invariant_proofBalanceSheet` |
+| P15, P16 | `held` is the reward and fee of every open bounty, and every bond lock it holds is a claim on one | `invariant_heldAndLocksAreTheOpenBounties` |
+| P17 | the guardian pauses posts and commits, never a reveal, a judgement or a withdrawal | `test_theGuardianPausesPostsAndCommitsButNeverAReveal` |
+| P18 | the operator of only a machine sets its seal key | `test_onlyItsOperatorSetsASealKey` |
+| P19 | only the poster seals, once per panel, only a drawn panel of its bounty, each wrap 80 bytes or empty for a keyless juror | `test_aSealGoesOnceToTheDrawnPanelFromThePoster`, `test_aWrapIsTheEightyBytesUserlandMakes` |
+| P20 | no seal after the commit window of the panel, or on a public bounty | `test_noSealAfterThePanelsCommitWindow`, `test_aPublicBountyIsNeverSealed` |
+| P21 | a sealed bounty pays the earliest passing claim | `test_aSealedBountyPaysTheEarliestPassingClaim` |
+| P22 | an unsealed panel, or a verdict with bit 7, pays the revealed claimants, never the poster | `test_anUnsealedPanelPaysTheRevealedClaimants`, `test_aSealTheJuryCannotOpenPaysTheRevealedClaimants` |
+| P23 | a sealed bounty takes at most 7 claims | `test_aSealedBountyTakesAtMostSevenClaims` |
+| P24 | a jury that fails on an unsealed bounty pays the claimants, and the fee to the treasury | `test_aFailedJuryOnAnUnsealedBountyPaysTheClaimantsNotThePoster` |
+| P25 | an appeal panel is sealed under its own id, and its verdict is final | `test_anAppealPanelIsSealedLikeTheFirst` |
 
-- **I8 Lock bound.** For every machine, `locked ≤ bond`.
-- **I9 Exit.** No withdrawal happens before `exitAt` or while `locked > 0`.
-  `exitAt − request time` = 21 days exactly.
-- **I10 Slash once.** A machine is slashed at most once. After a slash its
-  bond, weight and locks are zero, and its ekHash cannot register again.
-- **I11 Draw weight.** The sum in the draw tree equals Σ bonds of machines
-  that are active and not exiting, less what they have still warming (I19). The partial sums of every node agree with a
-  naive recomputation.
-- **I12 One TPM.** No two machines share an ekHash.
-- **I19 Warm-up.** Bond that was registered or topped up less than WARMUP
-  ago weighs nothing in the draw: the draw weight plus Σ warming equals the
-  active bond, an inactive machine has nothing warming, and no warming bond
-  waits more than one WARMUP from its last top-up.
+## NoxReleaseRegistry
 
-## Channels
+| Id | Invariant | Held by |
+|---|---|---|
+| R1, R2 | one anchor per publisher, source and recipe; no zero digest | `test_refusesAnAnchorTwiceOrAZeroDigest` |
+| R3 | only the operator attests, once per release | `test_onlyTheOperatorAttestsAndOnlyOncePerRelease` |
+| R4 | an attestation locks a seat for its window, and never leaves while its digest is challenged | `test_anAttesterLocksASeatForTheWindow`, `test_locksStayWhileChallengedAndCreditLeavesOnlyByPull` |
+| R5 | at most 9 attesters per digest | `test_aDigestTakesAtMostNineAttesters`, `invariant_aRefutedDigestLeavesNoAttesterBonded` |
+| R6 | a digest counts only when upheld, or with 3 attesters, all windows passed, unchallenged | `test_aDigestCountsWithThreeAttestersOnceEveryWindowPassed`, `test_anUpheldDigestPaysTheStakeToItsAttesters` |
+| R7, R8 | a challenge needs an open digest with an attester, pulls fee and stake whole, and no attester judges it | `test_aChallengePullsFeeAndStakeAndNoAttesterJudgesIt`, `test_aChallengeNeedsAnOpenClaimWithAttesters` |
+| R9 | a refuted digest slashes every attester and refunds the stake | `test_aRefutedDigestSlashesEveryAttesterAndRefundsTheStake` |
+| R10 | an upheld digest pays the stake to its attesters and the fee to the winning jurors | `test_anUpheldDigestPaysTheStakeToItsAttesters` |
+| R11 | a failed jury refunds fee and stake and reopens the digest | `test_aFailedJuryRefundsTheChallengeAndReopensTheClaim` |
+| R12 | `balanceOf(registry) = totalCredit + held` | `invariant_registryBalanceSheet` |
+| R13 | `held` is the fee and stake of the digests under challenge | `invariant_heldIsTheOpenChallenges` |
+| R14 | every attester of a refuted digest is slashed | `invariant_aRefutedDigestLeavesNoAttesterBonded` |
+| R15 | NOX leaves only by `withdrawCredit`, whole, to a named address | `test_creditIsWithdrawnWhole`, `test_locksStayWhileChallengedAndCreditLeavesOnlyByPull` |
+| R16 | the guardian pauses anchors, attestations and challenges, never a lock release, a verdict or a withdrawal; only the timelock unpauses | `test_theGuardianPausesNewWorkButNeverALockRelease` |
+| R17 | only the jury reports a verdict, and only for a panel this registry opened | `test_locksStayWhileChallengedAndCreditLeavesOnlyByPull` |
 
-- **I13 Monotone settle.** `settled(c)` never decreases and never exceeds
-  `deposited(c)`. After `closed(c)` neither changes.
-- **I14 Voucher authority.** Only a signature by the channel payer moves
-  `settled`.
+## Running the evidence
 
-## Juries
+| Command | Result |
+|---|---|
+| `forge test --no-match-path 'test/fork/*'` | 229 tests in 60 suites pass, including the 16 invariant tests |
+| `halmos --match-contract SymbolicTest --loop 24 --solver-timeout-assertion 0` | 4 properties pass |
+| `halmos --match-contract FeeCapProof --solver bitwuzla --solver-timeout-assertion 0` | `check_theFeeIsAtMostATenthUnderTheCap` passes for every 64-bit amount |
+| `python3 tools/fee_cap_proof.py` | unsat at 1000 bps; at 1001 bps z3 finds a counterexample |
+| `python3 tools/pull_only.py` | 6 sends, each inside `withdrawCredit` or `claimPool` |
 
-- **I15 Five distinct jurors**, none excluded, each with `seatLock` locked
-  until resolve.
-- **I16 Verdict determinism.** The outcome is a pure function of the
-  revealed votes. A revealed vote equals its commit.
-- **I20 Kept seats.** When the verdict of a panel is final, or it fails for want
-  of reveals, every one of its jurors that did not reveal the final outcome
-  loses `min(seatLock, free bond)` and the rest gain it; total bond falls by
-  exactly what was taken, and every seat is released.
-- **I21 Appeal custody.** the NOX of the jury equals its held deposits plus its
-  credit. A verdict reaches its client exactly once, and only when final.
+Fuzz tests run 1000 runs; each invariant test runs 256 runs of depth 64
+(`foundry.toml`). The results above are from forge 1.8.6, halmos 0.3.3
+(with `FOUNDRY_LINT_LINT_ON_BUILD=false`, see the contracts README) and z3
+4.12.6.
 
-## Guard
-
-- **I17 Guardian powerlessness.** No call by the guardian changes any
-  balance, credit, bond or lock. Pausing never blocks `withdrawCredit`,
-  `withdrawBond`, `settle`, `close`, `confirm`, `collect`, `lapseBounty`,
-  `resolve` or `claimPool`.
-- **I18 Caps.** No inflow raises held funds above the cap in force when it
-  happens.
-
-## Evidence
-
-Measured (main merged at 6bce09fcf), in an x86_64
-container (Intel Xeon @ 2.10GHz), with forge 1.7.1, halmos 0.3.3 and z3
-4.12.6. `tools/check.sh` ran the static checks (`named_tests.py`,
-`pull_only.py`, `errors_tested.py`, `events_tested.py`, `kinds_parity.py`,
-`doc_numbers.py`, `capture_sim.py --check`), the unit, fuzz and invariant
-suites, halmos (SymbolicTest, and FeeCapProof with bitwuzla) and
-`fee_cap_proof.py`. The fork suite ran with `NOX_FORK_RPC=https://rpc.flashbots.net
-forge test --match-path 'test/fork/*'`, against mainnet block 26550773.
-Results: 239 unit, fuzz and invariant tests, 5 halmos proofs (the fee
-cap in 133 s), the z3 fee-cap proof and 26 fork tests, all passed. Fuzz tests ran 1000 runs; each invariant ran 256 runs
-of depth 64 (16,384 calls).
-
-| Invariant | Held by | Kind | Result |
-|---|---|---|---|
-| I1 Bond solvency | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits` (with juror forfeits and appeals), `invariant_bondSolventUnderSlashesAndForfeits` (with attester slashes) | invariant fuzz | pass |
-| I2 Settlement solvency | `invariant_settlementBalanceSheet` (with escrowed sales contested, judged by random votes and appealed at random; a rejected sale slashes its seller, so later buys of its listings revert, about 600 of 16,384 calls) | invariant fuzz | pass |
-| I3 No mint | `invariant_noMint` | invariant fuzz | pass |
-| I4 Pull only | `tools/pull_only.py` (every NoxFlow.send under src/ is inside `withdrawCredit` or `claimPool`, and no other transfer, approval or value send exists; 6 sends), `test_withdrawCreditRefusesNothingAndZeroAddress`, `test_aBlacklistedPayoutBlocksOnlyItself` (fork), `test_attack_aPayeeReenteringTheSettlementIsPaidOnce` | static, unit, fork | pass |
-| I5 Fee cap | `check_feePartsSumExactlyToTheFee` (halmos, the split), `check_theFeeIsAtMostATenthUnderTheCap` (halmos, the cap), `tools/fee_cap_proof.py` (z3, the cap), `testFuzz_feePartsSumAndStayUnderTheCap`, `test_theFeeNeverExceedsTenPercent` | symbolic, SMT, fuzz, unit | pass; the cap itself proven: `check_theFeeIsAtMostATenthUnderTheCap` (halmos with bitwuzla, every 64-bit amount, over the compiled code) and `tools/fee_cap_proof.py` (z3, every amount, on the integers the checked arithmetic computes) |
-| I6 Fee change | `testFuzz_onlyTheTimelockChangesTheFee` (1000 random callers), `invariant_theFeeNeverMovesWithoutTheTimelock`, `invariant_bondParametersNeverMoveWithoutTheTimelock` (16,384 random calls to every settlement and bond function from any sender but the timelock; every one reverted and none moved a parameter), `test_onlyTheTimelockSetsTheSettlementsFees`, `test_theGuardianCannotChangeParametersOrTakeFunds` | fuzz, invariant fuzz, unit | pass |
-| I7 Pool exhaustion | `testFuzz_aPoolPaysAtMostItsPotInAnyClaimOrder` (1000 runs of four creators' random fees, claimed in a random order: never above the pot, under one wei per holder left, a second claim refused), `test_creatorsShareTheirPoolByFeesPaidOnceTheEpochEnds`, `test_washBuyingRecoversAtMostAFifthOfTheFee` | fuzz, unit | pass |
-| I8 Lock bound | `invariant_bondSolvencyAndLocks`, `invariant_bondSolventUnderForfeits`, `invariant_bondSolventUnderSlashesAndForfeits`, `test_locksNeedFreeBondAnActiveMachineAndALocker` | invariant fuzz, unit | pass |
-| I9 Exit | `test_lockedBondCannotLeave`, `test_exitWaitsTwentyOneDaysThenPaysTheOwner`, `test_aBondLeavesTwentyOneDaysAfterExit` (fork) | unit, fork | pass |
-| I10 Slash once | `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`, `test_slashVoidsLocksAndLaterUnlocksAreHarmless` | unit | pass |
-| I11 Draw weight | `invariant_bondSolvencyAndLocks`, `check_findReturnsTheSlotHoldingTheTarget` (halmos), `testFuzz_findAndPrefixMatchNaive` | invariant fuzz, symbolic, fuzz | pass |
-| I12 One TPM | `test_oneTpmIsOneMachine` | unit | pass |
-| I13 Monotone settle | `invariant_channelsNeverOverSettle`, `test_settlePaysTheDifferenceAndSkipsStaleVouchers` | invariant fuzz, unit | pass |
-| I14 Voucher authority | `test_refusesAVoucherAboveTheDepositOrNotByThePayer`, `test_payPerUseThroughTheMetersVoucher` (fork) | unit, fork | pass |
-| I15 Five distinct jurors | `testFuzz_aPanelIsFiveDistinctLockedJurorsNotTheSeller` (1000 draw seeds), `test_theSellerNeverSitsOnItsOwnJury` | fuzz, unit | pass |
-| I16 Verdict determinism | `testFuzz_theVerdictIsTheMajorityAndRepeats` (1000 seeds and vote sets, each drawn and judged twice), `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds` | fuzz, unit | pass |
-| I17 Guardian powerlessness | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` | unit | pass |
-| I18 Caps | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` | unit | pass |
-| I20 Kept seats | `test_theMinorityForfeitsItsSeatsToTheMajority`, `test_tooFewRevealsChargesTheSilentAndRedraws`, `test_aReversalRefundsTheAppellantAndChargesTheFirstMajority`, `test_aForfeitTakesWarmingBondFirst`, `test_aSlashedJurorGivesNothing`, `testFuzz_anAppealEndsFinalSolventAndUnlocked` | unit, fuzz | pass |
-| I21 Appeal custody | `invariant_juryHoldsItsDepositsAndCredit` (random proof bounties judged and, at random, appealed with their own random votes, the handler its own appellant), `invariant_juryHoldsItsDepositsAndCreditUnderAppeals` (the same over random release challenges), `testFuzz_anAppealEndsFinalSolventAndUnlocked` (1000 vote sets on both panels), `test_theClientHearsTheVerdictOnlyAfterTheWindow`, `test_anAppealReversesAVerdictOnTheLiveToken` (fork) | invariant fuzz, fuzz, unit, fork | pass |
-| I19 Warm-up | `invariant_warmingBondIsNeverDrawn`, `invariant_bondSolvencyAndLocks`, `test_newBondWeighsInTheDrawOnlyAfterItsWarmUp`, `test_anExitTakesOutWarmAndWarmingBondAlike`, `test_registersAMachineFromItsQuote` | invariant fuzz, unit | pass |
-
-The four symbolic properties this page once listed as to build are proven
-by halmos: the magic of the quote parser (`check_quoteRefusesAnyOtherMagic`;
-its other refusals are fuzzed and unit tested in `QuoteParser.t.sol`), the
-fee split, the Fenwick search over up to 8 leaves, and the equivocation
-predicate (`check_equivocationIsExactlyOneSlotTwoBodies`).
+The fork suite, `NOX_FORK_RPC=<mainnet archive rpc> forge test
+--match-path 'test/fork/*'`, forks Ethereum mainnet at block 26,550,773
+(`test/fork/ForkFixture.sol`), before the token current implementation
+took effect at block 26,574,147. It runs against the implementation in
+place at that block, and its tests call `setExemptions`, `setFees` and
+`setBlacklist`, which the current implementation does not have
+(`cast selectors $(cast code 0x961df76e76c4455fb7580A5E0330F03e4C07d409)`).
