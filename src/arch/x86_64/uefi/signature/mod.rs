@@ -23,6 +23,6 @@ mod parse_core;
 mod parse_utils;
 mod types;
 
-pub use build::{build_multi_signature_list, build_signature_list, merge_signature_lists};
-pub use parse::{count_signatures, extract_hashes, hash_in_signature_lists, parse_signature_lists};
+pub use build::{build_multi_signature_list, build_signature_list};
+pub use parse::{hash_in_signature_lists, parse_signature_lists};
 pub use types::{SignatureEntry, SignatureList};

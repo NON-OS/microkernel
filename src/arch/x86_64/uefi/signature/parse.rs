@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Re-exports the EFI signature list parser and its hash lookup, count
-//! and extract helpers.
+//! Re-exports the EFI signature list parser and its hash lookup.
 
 pub use super::parse_core::parse_signature_lists;
-pub use super::parse_utils::{count_signatures, extract_hashes, hash_in_signature_lists};
+pub use super::parse_utils::hash_in_signature_lists;

@@ -14,9 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! EFI signature list encoders: `build_signature_list` for one hash,
-//! `build_multi_signature_list` for several entries and
-//! `merge_signature_lists` to concatenate lists into one byte buffer.
+//! EFI signature list encoders: `build_signature_list` for one hash and
+//! `build_multi_signature_list` for several entries.
 
 extern crate alloc;
 
@@ -37,13 +36,4 @@ pub fn build_multi_signature_list(signature_type: &Guid, entries: &[(Guid, &[u8]
         list.add_entry(SignatureEntry::new(*owner, hash.to_vec()));
     }
     list.to_bytes()
-}
-
-pub fn merge_signature_lists(lists: &[SignatureList]) -> Vec<u8> {
-    let total_size: usize = lists.iter().map(|l| l.total_size()).sum();
-    let mut result = Vec::with_capacity(total_size);
-    for list in lists {
-        result.extend_from_slice(&list.to_bytes());
-    }
-    result
 }

@@ -72,26 +72,4 @@ impl UefiError {
             _ => Some(UefiError::VariableReadFailed { status: efi_status }),
         }
     }
-
-    pub const fn is_recoverable(&self) -> bool {
-        matches!(
-            self,
-            UefiError::NotInitialized
-                | UefiError::BufferTooSmall { .. }
-                | UefiError::Timeout { .. }
-                | UefiError::OutOfResources
-        )
-    }
-
-    pub const fn is_security_error(&self) -> bool {
-        matches!(
-            self,
-            UefiError::SecureBootFailed
-                | UefiError::NotInSetupMode
-                | UefiError::AccessDenied
-                | UefiError::WriteProtected
-                | UefiError::SecurityViolation
-                | UefiError::HashRevoked
-        )
-    }
 }
