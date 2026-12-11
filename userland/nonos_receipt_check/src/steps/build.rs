@@ -36,8 +36,13 @@ pub fn build(b: &Build, s: &Source, a: &Attachments) -> (Status, Vec<Note>) {
         Some(_) => {}
         None => notes.push(Note::ElfNotGiven),
     }
-    let attached: Vec<[u8; 32]> = a.inferences.iter().map(|r| blake3(r)).collect();
-    if !a.inferences.is_empty() && !b.inferences.iter().all(|d| attached.contains(d)) {
+    // The records attached are the records named, each as often: one the
+    // link does not name, or a second copy, would ride along unbound.
+    let mut attached: Vec<[u8; 32]> = a.inferences.iter().map(|r| blake3(r)).collect();
+    let mut named = b.inferences.clone();
+    attached.sort_unstable();
+    named.sort_unstable();
+    if !a.inferences.is_empty() && attached != named {
         return fail("inferences", Why::Differs);
     }
     if a.inferences.is_empty() && !b.inferences.is_empty() {

@@ -64,6 +64,10 @@ fn step_3_build() {
     assert_eq!(changed(|r, _| r.build.tree_hash[0] ^= 1), (3, "tree_hash", Why::Differs));
     assert_eq!(changed(|_, a| a.elf.as_mut().unwrap().push(0)), (3, "elf_digest", Why::Differs));
     assert_eq!(changed(|_, a| a.inferences[0].push(0)), (3, "inferences", Why::Differs));
+    let extra = |_: &mut Receipt, a: &mut Attachments| a.inferences.push(b"unnamed".to_vec());
+    assert_eq!(changed(extra), (3, "inferences", Why::Differs), "a record link 3 does not name");
+    let twice = |_: &mut Receipt, a: &mut Attachments| a.inferences.push(a.inferences[0].clone());
+    assert_eq!(changed(twice), (3, "inferences", Why::Differs), "a named record attached twice");
     assert_eq!(changed(|_, a| a.elf = None), (3, "elf", Why::Absent), "a bundle carries its ELF");
 }
 
