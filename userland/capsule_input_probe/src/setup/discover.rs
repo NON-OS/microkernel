@@ -1,4 +1,4 @@
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const COMPOSITOR_SERVICE: &[u8] = b"compositor";
 const INPUT_ROUTER_SERVICE: &[u8] = b"input_router";
@@ -8,7 +8,7 @@ fn lookup(name: &[u8]) -> Result<(u32, u32), &'static str> {
     let mut pid: u32 = 0;
     let mut port: u32 = 0;
     let rc =
-        mk_service_lookup(name.as_ptr(), name.len(), &mut port as *mut u32, &mut pid as *mut u32);
+        service_lookup_into(&name, Some(&mut port), Some(&mut pid));
     if rc < 0 || pid == 0 || port == 0 {
         return Err("service lookup failed");
     }
