@@ -115,6 +115,7 @@ theorem is_allowed_is_the_model (t : Token) (h : t.expires_at_ms = none) (n : Sy
   | .MkDataImport => row_MkDataImport t h l
   | .MkDataStat => row_MkDataStat t h l
   | .MkDataRead => row_MkDataRead t h l
+  | .MkDataImportRead => row_MkDataImportRead t h l
   | .MkDataPassphrase => row_MkDataPassphrase t h l
   | .MkDataHandover => row_MkDataHandover t h l
   | .MkDataFeedBegin => row_MkDataFeedBegin t h l

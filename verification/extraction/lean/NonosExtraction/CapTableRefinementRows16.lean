@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkProveJob (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkProveJob l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkProveJob)) := by
+  have e : Formal.lookupReq (tag .MkProveJob) = some ((.and (.has 3) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkLocalSign (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkLocalSign l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkLocalSign)) := by
@@ -83,12 +90,5 @@ theorem row_MkWorkbenchConsent (t : Token) (h : t.expires_at_ms = none) (l : Boo
   have e : Formal.lookupReq (tag .MkWorkbenchConsent) = some (.valid : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkAppLaunch (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkAppLaunch l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkAppLaunch)) := by
-  have e : Formal.lookupReq (tag .MkAppLaunch) = some ((.or (.and (.has 30) .valid) (.and .valid .launcher)) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  cases l <;> by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
 end NonosExtraction.CapTable

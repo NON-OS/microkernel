@@ -21,6 +21,13 @@ open nonos_x_cap_table
 
 set_option maxHeartbeats 4000000
 
+theorem row_MkHvSignal (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkHvSignal l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvSignal)) := by
+  have e : Formal.lookupReq (tag .MkHvSignal) = some ((.has 16) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkHvChannel (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkHvChannel l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkHvChannel)) := by
@@ -81,13 +88,6 @@ theorem row_MkSurfaceFenceRelease (t : Token) (h : t.expires_at_ms = none) (l : 
     syscall.contract.is_allowed t .MkSurfaceFenceRelease l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceFenceRelease)) := by
   have e : Formal.lookupReq (tag .MkSurfaceFenceRelease) = some ((.and (.has 13) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkSurfaceFenceWait (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkSurfaceFenceWait l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkSurfaceFenceWait)) := by
-  have e : Formal.lookupReq (tag .MkSurfaceFenceWait) = some ((.and (.has 12) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 

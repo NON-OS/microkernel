@@ -56,6 +56,13 @@ theorem row_MkDataRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
+theorem row_MkDataImportRead (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
+    syscall.contract.is_allowed t .MkDataImportRead l =
+      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataImportRead)) := by
+  have e : Formal.lookupReq (tag .MkDataImportRead) = some ((.and (.has 6) .valid) : Formal.Req) := rfl
+  simp only [Formal.capTableAllows, e]
+  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
+
 theorem row_MkDataPassphrase (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDataPassphrase l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataPassphrase)) := by
@@ -81,13 +88,6 @@ theorem row_MkDataFeed (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
     syscall.contract.is_allowed t .MkDataFeed l =
       ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataFeed)) := by
   have e : Formal.lookupReq (tag .MkDataFeed) = some ((.and (.has 34) .valid) : Formal.Req) := rfl
-  simp only [Formal.capTableAllows, e]
-  by_cases hp : t.permissions.val = [] <;> cap_row h, hp
-
-theorem row_MkDataRemove (t : Token) (h : t.expires_at_ms = none) (l : Bool) :
-    syscall.contract.is_allowed t .MkDataRemove l =
-      ok (Formal.capTableAllows (word t.permissions.val) l (tag .MkDataRemove)) := by
-  have e : Formal.lookupReq (tag .MkDataRemove) = some ((.and (.has 34) .valid) : Formal.Req) := rfl
   simp only [Formal.capTableAllows, e]
   by_cases hp : t.permissions.val = [] <;> cap_row h, hp
 
