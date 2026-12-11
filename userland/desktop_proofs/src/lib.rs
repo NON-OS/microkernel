@@ -51,21 +51,6 @@ pub use shell_frames::*;
 
 #[cfg(test)]
 mod tests;
-// The launch list a Terminal was last answered, and its generation.
-#[path = "../../capsule_desktop_shell/src/state/ctx/launch_list.rs"]
-pub mod shell_launch_list;
-
-// Who may ask the shell for its launch list or a launch.
-#[path = "../../capsule_desktop_shell/src/server/handlers/launch_by_name/may_ask.rs"]
-pub mod shell_launch_sender;
-
-#[cfg(test)]
-mod launch_by_name_pins;
-#[cfg(test)]
-mod launch_by_name_tests;
-#[cfg(test)]
-mod launch_sender_tests;
-
 // The launch requests a Terminal makes of the shell, and who may make them.
 pub mod shell_launch;
 
