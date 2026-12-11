@@ -34,9 +34,10 @@ let
     "userland/user_files_proofs" "userland/std_pal_proofs" "userland/loader_arm_proofs"
     "userland/capsule_wayland_proofs"
   ];
-  # The proof crates whose lock reaches the host OpenSSL (nonos-harden HTTP
-  # client); their build script needs pkg-config and the library.
-  needsOpenssl = [ "nonos-harden" ];
+  # The proof crates whose lock reaches the OpenSSL of the host; their build script
+  # needs pkg-config and the library. None now: deny.toml bans it in every
+  # tracked lock (nonos-ci/lock_floor_check.py, NKA-2026-145).
+  needsOpenssl = [ ];
   # The proof crates whose tests listen on the loopback. A macOS build sandbox
   # refuses bind() unless the derivation asks for local networking; Linux
   # has its own loopback and the derivation is left as it was there.

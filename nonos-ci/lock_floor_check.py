@@ -14,12 +14,15 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""No tracked Cargo.lock pins a crate below the version its advisory fixed.
+"""No tracked Cargo.lock pins a crate below the version its advisory fixed,
+or a crate deny.toml bans.
 
 The supply-chain job scans the locks the flake bill of materials lists.
 A lock it does not list, such as those of a test harness, went unscanned and kept
 ctutils 0.4.2 after RUSTSEC-2026-0385 (NKA-2026-136). This reads every
-Cargo.lock git tracks, so a floor here holds in all of them.
+Cargo.lock git tracks, so a floor here holds in all of them. cargo deny reads
+the root lock alone, so the bans of deny.toml are held over the rest here too
+(NKA-2026-145).
 """
 import subprocess
 import sys
@@ -28,6 +31,9 @@ import sys
 FLOORS = {
     "ctutils": ((0, 4, 4), "RUSTSEC-2026-0385"),
 }
+
+# deny.toml [bans] deny, by name: crates no lock may carry.
+BANNED = {"openssl", "openssl-sys"}
 
 
 def version(text):
@@ -57,6 +63,9 @@ def below(lock_text):
     """Each pin in one lock that sits under its floor, as a message."""
     out = []
     for name, ver in packages(lock_text):
+        if name in BANNED:
+            out.append("%s %s is banned by deny.toml" % (name, ver))
+            continue
         if name not in FLOORS:
             continue
         floor, advisory = FLOORS[name]
@@ -79,7 +88,7 @@ def main():
     if bad:
         print("\n".join(bad), file=sys.stderr)
         return 1
-    print("ok %d lock files above every advisory floor" % len(files))
+    print("ok %d lock files above every advisory floor, none with a banned crate" % len(files))
     return 0
 
 

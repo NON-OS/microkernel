@@ -5203,12 +5203,12 @@ else
 fi
 
 # No tracked lock, the harnesses' included, pins a crate below the version
-# its advisory fixed (NKA-2026-136).
+# its advisory fixed (NKA-2026-136) or one deny.toml bans (NKA-2026-145).
 if floor_out="$(python3 nonos-ci/lock_floor_check.py 2>&1)"; then
-    note ok "every tracked Cargo.lock is above its advisory floors (lock_floor_check)"
+    note ok "every tracked Cargo.lock is above its advisory floors and free of banned crates (lock_floor_check)"
 else
     printf '%s\n' "${floor_out}" >&2
-    fail_with "a tracked Cargo.lock pins a crate below its advisory floor"
+    fail_with "a tracked Cargo.lock pins a crate below its advisory floor or one deny.toml bans"
 fi
 
 # The release workflow runs these checks and ships nothing past them

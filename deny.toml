@@ -1,5 +1,8 @@
-# cargo-deny policy for the NONOS kernel crate. Consumed by
-# `.github/workflows/security-audit.yml::dependency-policy`.
+# cargo-deny policy for the NONOS kernel crate. Consumed by `nonos-verify
+# supply-chain` (nonos-verify/src/supply_chain.rs), which the supply-chain job
+# runs (.github/workflows/ci-supply-chain.yml). cargo deny reads the root
+# Cargo.lock only; the bans below are held over every other tracked lock by
+# nonos-ci/lock_floor_check.py (NKA-2026-145).
 #
 # References:
 #   https://embarkstudios.github.io/cargo-deny/checks/index.html
