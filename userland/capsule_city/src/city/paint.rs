@@ -34,6 +34,8 @@ use super::mode::Mode;
 
 /// Why a frame was refused: the window handed over fewer pixels than its size.
 const TOO_FEW_PIXELS: &str = "the window's pixels are fewer than its size";
+/// Why a frame was not drawn: its backdrop layer did not fit in the heap.
+const NO_ROOM: &str = "a frame this size does not fit in the City's memory";
 
 pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     let (w, h, stride) = (fb.width, fb.height, fb.stride_words as usize);
@@ -80,7 +82,9 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     } else {
         match Frame::new(fb.pixels, stride, w, h) {
             Some(mut frame) => {
-                app.renderer.render(city, at, &mut frame);
+                if app.renderer.render(city, at, &mut frame).is_err() {
+                    app.hud.faults.raise(now, Fault::Paint(NO_ROOM));
+                }
             }
             None => app.hud.faults.raise(now, Fault::Paint(TOO_FEW_PIXELS)),
         }

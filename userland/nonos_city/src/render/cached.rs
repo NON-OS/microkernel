@@ -18,7 +18,6 @@
 //! a layer and copied under each frame. What comes out is exactly what
 //! `render` draws (city_proofs holds the two equal).
 
-use alloc::vec;
 use alloc::vec::Vec;
 
 use super::frame::Frame;
@@ -33,17 +32,29 @@ pub struct Renderer {
     drawn_for: Option<(i32, i32, u32)>,
 }
 
+/// The layer for a frame of this size did not fit in memory. Nothing was
+/// drawn into the frame.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct NoRoom;
+
 impl Renderer {
     pub fn new() -> Renderer {
         Renderer::default()
     }
 
-    pub fn render(&mut self, city: &City, now: u64, f: &mut Frame) -> Camera {
+    /// Draws `city` at `now` into `f`, or says there was no room for the
+    /// layer a frame this size needs. The old layer is let go before the new
+    /// one is asked for, so a resize never holds two.
+    pub fn render(&mut self, city: &City, now: u64, f: &mut Frame) -> Result<Camera, NoRoom> {
         let (w, h) = (f.width(), f.height());
         let cam = Camera::fit(blocks(city), w, h);
         let key = (w, h, blocks(city));
         if self.drawn_for != Some(key) {
-            self.layer = vec![0; (w * h) as usize];
+            self.layer = Vec::new();
+            self.drawn_for = None;
+            let n = (w as usize).checked_mul(h as usize).ok_or(NoRoom)?;
+            self.layer.try_reserve_exact(n).map_err(|_| NoRoom)?;
+            self.layer.resize(n, 0);
             if let Some(mut layer) = Frame::new(&mut self.layer, w as usize, w as u32, h as u32) {
                 backdrop(&mut layer, &cam, key.2);
             }
@@ -51,6 +62,6 @@ impl Renderer {
         }
         f.copy_rows(&self.layer);
         objects(city, now, f, &cam);
-        cam
+        Ok(cam)
     }
 }
