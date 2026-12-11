@@ -29,7 +29,7 @@ machine, from booted screenshots.
 | O-A15 | chat over SimpleX | desktop | open |
 | O-A16 | media: images, audio and video play; formats listed | desktop | open |
 | O-A17 | calculator, clock and document viewers | desktop | open |
-| O-A18 | process manager: the City and the process list of the kernel agree every frame (existing I1) | desktop | open |
+| O-A18 | process manager: the City and the kernel process list agree every frame (existing I1) | desktop | open |
 | O-A19 | proof panel: each running program proof and receipt | desktop | open |
 | O-A20 | the Agora window: search, reviews, receipts, the six install gates in words | desktop | open |
 

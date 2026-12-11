@@ -23,7 +23,7 @@ development image from `tools/nonos-dev-image` is built in
 - **The release directory is untrusted.** That covers everything in it: the
   record (`nonos-release.json`), the receipt, the kernel, the ESP and the
   images. Nothing in it signs the record.
-- **The tree is the checkout of the operator.** Its git store (`.git`) is
+- **The tree is a checkout the operator owns.** Its git store (`.git`) is
   trusted to hold the commits it holds. `tree.source` then shows the files on
   disk are those of that commit, except where the seal stages what it writes.
 - **The tree is never taken from inside the release.** A tree at or inside
@@ -56,7 +56,7 @@ GO means all of these were true when the command ran:
    public keys (`nonos-data/trust/keys/kernel_*.pub`) are the ones in the
    the commit of receipt. The throwaway of a development image keys pass only as a
    stated limit.
-5. **The tree is the release source.** HEAD is the receipt commit or a
+5. **The tree is the release source.** HEAD is the commit of the receipt or a
    later one. Every tracked file on disk has the bytes, kind and executable
    bit that commit records, and no file it lacks is present. Differences are
    allowed only under `nonos-data/trust/`, `nonos-data/market/` and
@@ -124,7 +124,7 @@ Each limit is listed right under the verdict line.
   verify that signature. It is on the seal list for 0.9.4; until then this
   limit stands.
 - **The source is the commit of the receipt, not necessarily the newest one.**
-  The verdict names the commit the receipt names and the HEAD of the tree. An old
+  The verdict names the commit the receipt names and the tree HEAD. An old
   commit from the history of the tree passes if the tree holds it. The kernel
   rollback index is what protects a device from an older image.
 - **The verifiers are only as strong as the tree.** GO is only as good as
@@ -135,7 +135,7 @@ Each limit is listed right under the verdict line.
   a verifier that is missing.
 - **A development GO exits 5, not 0.** It reads
   `GO (development image, not a release), …` and has
-  `"kind": "development"`. The GO of Only a release exits 0, so a script that
+  `"kind": "development"`. Only a release GO exits 0, so a script that
   deploys on exit status 0 alone can never deploy a development image.
   Whether the record says development or release is taken from the record,
   but `release.kind` fails a record that claims a release while carrying
@@ -152,7 +152,7 @@ gap is allowed with GO only if the tree being checked declares it in
 declared gap becomes a limit: it is counted in the verdict line and in the
 JSON `limits` field, and listed under the verdict line.
 
-These cases fail the check of the verifier, and so the verdict is NO-GO:
+These cases fail the verifier check, and so the verdict is NO-GO:
 
 - A gap that is not on the list, or is declared only for another module.
 - A list that is missing or not in its format. The list is read before the
@@ -161,7 +161,7 @@ These cases fail the check of the verifier, and so the verdict is NO-GO:
 `scripts/check_declared_limits.py`, run by the static checks, holds the list
 to two rules:
 
-- Every line must name a gap the source of that module still declares, so a line
+- Every line must name a gap that module source still declares, so a line
   goes once its gap is closed.
 - No line may be added compared with the previous commit, or with the
   merge-base against `NONOS_BASELINE_BASE` when that is set. The list only

@@ -25,12 +25,12 @@ Kernel, boot, drivers, storage and network. Roadmap:
 
 ## Drivers
 
-Each at the rated speed of the device on real hardware, through the IOMMU, its
+Each at the device rated speed on real hardware, through the IOMMU, its
 receive and command paths fuzzed.
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| O-D1 | NVMe at 90% of the rated sequential read of the drive and write | platform | open |
+| O-D1 | NVMe at 90% of the drive rated sequential read and write | platform | open |
 | O-D2 | SATA AHCI at rated speed | platform | open |
 | O-D3 | USB 2 and USB 3 mass storage and HID; hot plug 1,000 times | platform | open |
 | O-D4 | USB-C with power delivery and display alternate mode | platform | open |

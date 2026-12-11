@@ -3,7 +3,7 @@
 The rows of the 0.9.4 release, one per item, each with the gate that passes
 it and the area that builds it. The status rules and the evidence format are
 those of [0.9.4-gates.md](../0.9.4-gates.md): a row is passed only when its
-gate ran on a booted image from main, with the commit, the sha256 of the image,
+gate ran on a booted image from main, with the commit, the image sha256,
 the command, the machine and the log, and for a screen, booted screenshots at
 1080p and 4K (the Apple M5 panel by photograph).
 
@@ -27,7 +27,7 @@ roadmap page, the row here names it and does not repeat it.
 The carrier board is outside 0.9.4.
 
 Areas: **kernel** (kernel core, capabilities, IPC, the thought, boot chain,
-formal), **engine** (Tide, CPU kernels, agents, the Mesh, the bot agent
+formal), **engine** (Tide, CPU kernels, agents, the Mesh, the agent of the bot
 loop), **desktop** (the City, design system, applications, browser, Tor and
 Nym, localisation, the Agora and NOX, the bot GitHub client), **platform**
 (runtimes, Linux layer, terminal, editor, storage, drivers, power,
