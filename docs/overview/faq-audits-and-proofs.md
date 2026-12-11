@@ -48,22 +48,22 @@ The source behind the answers above, at the commit in the footer.
   - The RTL8821CE id: `PCI_DEVICE_RTL8821CE` in
     `userland/capsule_driver_rtl8821ce/src/constants/mod.rs:26`.
   - The Intel LPSS I2C ids, even ones only: `device_info` in
-    `userland/capsule_driver_i2c_pci/src/constants/device_info.rs:29-38`.
+    [`userland/capsule_driver_i2c_pci/src/constants/device_info.rs:30-39`](../../userland/capsule_driver_i2c_pci/src/constants/device_info.rs#L30-L39 "device_info").
   - The HD Audio classes and the SST exception: `is_candidate` in
-    `userland/capsule_driver_hda/src/discover/candidate.rs:24-34`.
+    [`userland/capsule_driver_hda/src/discover/candidate.rs:28-38`](../../userland/capsule_driver_hda/src/discover/candidate.rs#L28-L38 "is_candidate").
 - Trying NONOS in a virtual machine
-  - What each profile carries: `profiles` in `tools/nix/config.nix:69-117`.
+  - What each profile carries: `profiles` in [`tools/nix/config.nix:109-157`](../../tools/nix/config.nix#L109-L157 "profiles").
 - What happens at shutdown
   - The Power key notice: `POWER_OFF_UNAVAILABLE` in
-    `userland/capsule_desktop_shell/src/state/system_key.rs:42-47`.
+    [`userland/capsule_desktop_shell/src/state/system_key.rs:58`](../../userland/capsule_desktop_shell/src/state/system_key.rs#L58 "POWER_OFF_UNAVAILABLE").
 - Without a TPM
   - The text of the Hardened entry: `Hardened` in
-    `nonos-bootloader/src/bootmenu/entries.rs:41-43`.
+    [`nonos-bootloader/src/bootmenu/entries.rs:49-51`](../../nonos-bootloader/src/bootmenu/entries.rs#L49-L51 "Hardened").
   - The modes that need a TPM: `requires_tpm` in
-    `nonos-bootloader/src/menu/types/mode.rs:57-58`.
+    [`nonos-bootloader/src/menu/types/mode.rs:57-58`](../../nonos-bootloader/src/menu/types/mode.rs#L57-L58 "requires_tpm").
   - The volume key comes from the TPM: `derive_for_kernel` in
-    `src/fs/blockfs_volume/open_machine.rs:19-35`.
+    [`src/security/tpm/machine_key/kernel_label.rs:37-47`](../../src/security/tpm/machine_key/kernel_label.rs#L37-L47 "derive_for_kernel").
   - The passphrase call, which no capsule calls: `mk_data_volume_passphrase` in
-    `userland/libc/src/data.rs:53`.
+    [`userland/libc/src/data.rs:95`](../../userland/libc/src/data.rs#L95 "mk_data_volume_passphrase").
   - The keyring answers `ENOENT` without a TPM:
-    `userland/capsule_keyring/src/server/handlers/vault_seal.rs:57-61`.
+    [`userland/capsule_keyring/src/server/handlers/vault_seal.rs:56-60`](../../userland/capsule_keyring/src/server/handlers/vault_seal.rs#L56-L60 "ENOENT").

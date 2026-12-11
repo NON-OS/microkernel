@@ -7,7 +7,7 @@ Part of [Design principles](design-principles.md).
 A capsule runs only after `spawn_verified` has passed it through `preflight`.
 Before that, the profile gate refuses a capsule the boot menu entry rules out,
 such as a network driver on an Air-Gapped boot (`check` in
-`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:17-31`).
+[`src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs:31-45`](../../src/kernel_core/process_spawn/capsule_spawn/runner/profile_gate.rs#L31-L45 "check")).
 
 ```mermaid
 sequenceDiagram
@@ -30,25 +30,25 @@ sequenceDiagram
    (`src/security/nonos_id_cert/policy.rs:33-35`).
 2. `verify_with_publisher` checks the manifest and the ELF image under the same
    policy and returns `install_caps`, the capabilities to install
-   (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:55-67`).
+   ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:68-80`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L68-L80 "install_caps")).
 3. The capsule and its trailer then pass `attest_gate`: an empty [attestation
    trailer](glossary-amnesic-boot.md#attestation-trailer), or one whose proof does not
    verify, ends the spawn with `AttestationRejected`
-   (`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:27-38`).
+   ([`src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs:37-48`](../../src/kernel_core/process_spawn/capsule_spawn/runner/attest_gate.rs#L37-L48 "AttestationRejected")).
    A capsule in the `systems.nonos` namespace goes straight to it; any other is
    in the publisher tier and reaches the same gate through `publisher_gate`
-   (`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:72-77`,
-   `src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs:24-37`).
+   ([`src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:84-89`](../../src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs#L84-L89 "publisher_gate"),
+   [`src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs:24-37`](../../src/kernel_core/process_spawn/capsule_spawn/runner/publisher_gate.rs#L24-L37 "publisher_gate")).
 4. Once a pid exists, `record_attested` writes the measurement of the capsule and
    capabilities into the attestation registry
-   (`src/security/attest_registry/record.rs:31`). The measurement is the BLAKE3
+   ([`src/security/attest_registry/record.rs:31`](../../src/security/attest_registry/record.rs#L31 "record_attested")). The measurement is the BLAKE3
    digest of the ELF (`measure` in
-   `src/security/capsule_attest/measure.rs:17-26`).
+   [`src/security/capsule_attest/measure.rs:26-32`](../../src/security/capsule_attest/measure.rs#L26-L32 "measure")).
 
 The [Linux personality](glossary-linux-personality.md#linux-personality) holds Linux programs to
 the same rule. A program read from the store runs only if the trailer kept
 beside it verifies, and an exec of one that does not gets EPERM (`resolve` in
-`userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs:40-60`). The
+[`userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs:46-66`](../../userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs#L46-L66 "resolve")). The
 built-in BusyBox is part of the measured image of the personality.
 
 The kernel image comes before any of this. The menu of the loader names Ed25519,
@@ -60,11 +60,11 @@ Boot](glossary-rollback-index.md#secure-boot), when the [seal](glossary-rollback
 key. It is held to its own [STARK proof](glossary-stark-proof.md#stark-proof) slot instead,
 which the kernel checks under the signed [boot-root
 record](glossary-boot-root-record.md#boot-root-record) before any program starts
-(`check_bootloader` in `src/kernel_core/init/entry/microkernel_main.rs:28-31`).
+(`check_bootloader` in [`src/security/boot/loader_check/run.rs:28-31`](../../src/security/boot/loader_check/run.rs#L28-L31 "check_bootloader")).
 
 The limit: a `dev` image admits capsules on their path alone, without the STARK
-proof, and the seal refuses it for release (`tools/nix/config.nix:102-109`). Its
+proof, and the seal refuses it for release ([`tools/nix/config.nix:150-157`](../../tools/nix/config.nix#L150-L157 "dev")). Its
 loader is built with `dev-attest`, which the comment above it describes as
 taking the kernel path-only trailer the same way, and with `dev-mode`, which
 boots an unsigned kernel when F12 is held and Secure Boot is off (`dev-qemu` in
-`nonos-bootloader/Cargo.toml:68-72`).
+[`nonos-bootloader/Cargo.toml:72-76`](../../nonos-bootloader/Cargo.toml#L72-L76 "dev-mode")).

@@ -18,21 +18,21 @@ boundary (`src/syscall/`), process creation and capsule spawn
 (`src/userspace/init/`). In this release it also keeps the TPM driver
 (`src/security/tpm/`) and the encrypted [data volume](glossary-claim-epoch.md#data-volume)
 (`src/fs/`). For its own boot it keeps PCI enumeration (`init_pci` in
-`src/drivers/mod.rs:21-36`), and it drives no RNG device.
+[`src/drivers/mod.rs:29-38`](../../src/drivers/mod.rs#L29-L38 "init_pci")), and it drives no RNG device.
 
 Every syscall number the kernel knows goes through `dispatch`, which resolves
 the caller capability for that call and refuses with EPERM when it does not
 resolve (`src/syscall/contract/dispatch.rs:29-44`). A number it does not know is
 parked for the supervisor of the caller, as for a Linux program, or else answered
 with ENOSYS (`syscall_handler` in
-`src/arch/x86_64/syscall/manager/entry.rs:24-61`). The kernel defines 179
+[`src/arch/x86_64/syscall/manager/entry.rs:24-61`](../../src/arch/x86_64/syscall/manager/entry.rs#L24-L61 "syscall_handler")). The kernel defines 179
 syscalls, 150 of them published (`SyscallNumber` in
-`src/syscall/numbers/defs.rs:17-197`) and 40
-capability bits (`capability_table` in `src/capabilities/types/defs.rs:19-75`).
+[`src/syscall/numbers/defs.rs:5-185`](../../src/syscall/numbers/defs.rs#L5-L185 "SyscallNumber")) and 40
+capability bits (`capability_table` in [`src/capabilities/types/defs.rs:19-75`](../../src/capabilities/types/defs.rs#L19-L75 "capability_table")).
 Messages between capsules wait in kernel [inboxes](glossary-hardware-broker.md#inbox): all of
 them together hold at most 96 MiB, one inbox at most 16 MiB, and one sender at
 most half of any one inbox (`TOTAL_BYTES_MAX`, `INBOX_BYTES_MAX` and
-`SHARE_BYTES_MAX` in `src/ipc/nonos_inbox/budget/limits.rs:20-22`).
+`SHARE_BYTES_MAX` in [`src/ipc/nonos_inbox/budget/limits.rs:22-24`](../../src/ipc/nonos_inbox/budget/limits.rs#L22-L24 "SHARE_BYTES_MAX")).
 
 [Kernel](../kernel/README.md) is the entry point. [Memory and
 paging](../kernel/memory-and-paging.md), [Scheduler and
