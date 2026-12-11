@@ -65,7 +65,7 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 4 {
         eprintln!(
-            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB] [predict] [depth=N]]]]"
+            "usage: tide-run MODEL TOKENS N [THREADS [CLASS [streamed [held=MiB] [cache=MiB] [predict] [lfu=N] [depth=N]]]]"
         );
         std::process::exit(2);
     }

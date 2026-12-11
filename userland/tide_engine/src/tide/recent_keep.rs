@@ -57,7 +57,7 @@ impl Recent {
         }
         let mut out = Vec::new();
         while self.held + need > self.budget {
-            let Some(oldest) = (0..self.kept.len()).min_by_key(|&i| self.kept[i].used) else {
+            let Some(oldest) = self.coldest() else {
                 break;
             };
             let gone = self.kept.swap_remove(oldest);
@@ -65,7 +65,33 @@ impl Recent {
             out.extend(gone.bufs);
         }
         self.held += need;
-        self.kept.push(Kept { at: (layer, expert), used: self.clock, bufs, ahead });
+        self.kept.push(Kept { at: (layer, expert), used: self.clock, bufs, ahead, uses: 0 });
         out
+    }
+
+    /// The cache weighing how often an expert was asked for as well as how
+    /// lately: its use count halving every `half_life` asks since its last.
+    /// Off unless asked for; least recently used alone otherwise.
+    pub fn frequent(mut self, half_life: u64) -> Recent {
+        self.half_life = Some(half_life.max(1));
+        self
+    }
+
+    /// The kept expert to drop first: the least recently used, or with a
+    /// half-life the lowest decayed use count, the least recently used of
+    /// those tied.
+    fn coldest(&self) -> Option<usize> {
+        let score = |k: &Kept| match self.half_life {
+            Some(h) => {
+                let halvings = (self.clock - k.used) / h;
+                if halvings >= 32 {
+                    0
+                } else {
+                    k.uses >> halvings
+                }
+            }
+            None => 0,
+        };
+        (0..self.kept.len()).min_by_key(|&i| (score(&self.kept[i]), self.kept[i].used))
     }
 }

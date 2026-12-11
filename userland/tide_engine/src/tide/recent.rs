@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Routed experts kept across waves within a byte budget: an expert a wave
-//! read is kept whole, and a later wave whose rows choose it again reads it
-//! from memory. When the budget is full the expert used least recently goes,
-//! its buffers back to the reader (recent_keep.rs). An expert may also be
-//! read ahead on a prediction (recent_ahead.rs). Hits and misses are
-//! counted, so a run says how often the cache saved a read.
+//! read is kept whole, and a later wave choosing it again reads it from
+//! memory. A full budget drops the least recently used, or on request the
+//! least often used of late (recent_keep.rs); an expert may be read ahead on
+//! a prediction (recent_ahead.rs). Hits and misses are counted.
 
 use super::SpanBuf;
 use crate::model::TensorRef;
@@ -32,6 +31,8 @@ pub(super) struct Kept {
     pub(super) bufs: Vec<SpanBuf>,
     /// Read ahead on a prediction and not yet asked for.
     pub(super) ahead: bool,
+    /// Times asked for since kept.
+    pub(super) uses: u32,
 }
 
 pub struct Recent {
@@ -52,6 +53,8 @@ pub struct Recent {
     pub predicted_used: u64,
     /// Whether a layer reads the next its predicted experts ahead.
     pub(super) predict: bool,
+    /// Asks over which a use count halves (`frequent`); None: LRU alone.
+    pub(super) half_life: Option<u64>,
 }
 
 impl Recent {
@@ -68,6 +71,7 @@ impl Recent {
             predicted: 0,
             predicted_used: 0,
             predict: false,
+            half_life: None,
         }
     }
 
@@ -84,6 +88,7 @@ impl Recent {
         match self.kept.iter_mut().find(|k| k.at == (layer, expert)) {
             Some(k) => {
                 k.used = self.clock;
+                k.uses = k.uses.saturating_add(1);
                 self.hits += 1;
                 self.predicted_used += u64::from(core::mem::take(&mut k.ahead));
                 true

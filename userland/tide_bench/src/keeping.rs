@@ -21,7 +21,7 @@ use tide_engine::tide::{Held, Hooks, Plan, Recent};
 
 /// What a streamed run keeps in memory: whole units held (`held=<MiB>`)
 /// and routed experts kept across waves (`cache=<MiB>`), predicted and
-/// read ahead with `predict`.
+/// read ahead with `predict`, weighed by use with `lfu=<half-life>`.
 pub struct Keeping {
     pub held: Option<Held>,
     pub recent: Option<RefCell<Recent>>,
@@ -42,9 +42,16 @@ impl Keeping {
             None => None,
         };
         let predict = words.iter().any(|w| w == "predict");
-        let recent = mib(words, "cache")?.map(|b| match predict {
-            true => Recent::new(b).predicting(),
-            false => Recent::new(b),
+        // lfu=<half-life>: weigh how often as well as how lately.
+        let lfu = words.iter().find_map(|w| w.strip_prefix("lfu="));
+        let lfu = lfu.map(|h| h.parse::<u64>().map_err(|_| format!("lfu: not a number: {h}")));
+        let lfu = lfu.transpose()?;
+        let recent = mib(words, "cache")?.map(|b| {
+            let r = if predict { Recent::new(b).predicting() } else { Recent::new(b) };
+            match lfu {
+                Some(h) => r.frequent(h),
+                None => r,
+            }
         });
         Ok(Keeping { held, recent: recent.map(RefCell::new) })
     }
