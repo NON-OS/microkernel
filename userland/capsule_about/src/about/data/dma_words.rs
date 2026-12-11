@@ -30,3 +30,12 @@ pub const fn words(held: bool) -> &'static [u8] {
         UNCONFINED
     }
 }
+
+/// The Trust warning from boot flags. An exact label needs both bits.
+pub const fn boot_warning(unconfined: bool, allowlist: bool) -> Option<&'static [u8]> {
+    match (unconfined, allowlist) {
+        (true, true) => Some(b"No DMA protection: dma-allowlist"),
+        (false, false) => None,
+        _ => Some(b"No DMA protection"),
+    }
+}

@@ -19,6 +19,7 @@
 //! so the wheel and End stop at its foot. Its own binary, so setting the scale
 //! races no other test.
 
+use apps_proofs::about::data::dma_words::boot_warning;
 use apps_proofs::about::section::{Section, SECTIONS};
 use apps_proofs::about::state::State;
 use apps_proofs::about::ui::chrome::pane_rect;
@@ -59,11 +60,40 @@ fn painted(s: &mut State, r: &Rect, view: u32) -> u32 {
     s.scroll + last.map_or(0, |y| y as u32 + 1)
 }
 
+fn red_pixels(state: &State, pane: &Rect) -> usize {
+    let (w, h) = (pane.w, pane.h);
+    let at = Rect { x: 0, y: 0, w, h };
+    let mut px = vec![0; (w * h) as usize];
+    let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
+    trust::paint(state, &mut fb, &at);
+    let red = nonos_toolkit::theme::roles().danger.argb();
+    px.iter().filter(|&&pixel| pixel == red).count()
+}
+
+#[test]
+fn the_exact_dma_warning_needs_both_bits() {
+    assert_eq!(boot_warning(false, false), None);
+    assert_eq!(boot_warning(true, false), Some(&b"No DMA protection"[..]));
+    assert_eq!(boot_warning(false, true), Some(&b"No DMA protection"[..]));
+    assert_eq!(boot_warning(true, true), Some(&b"No DMA protection: dma-allowlist"[..]));
+}
+
 #[test]
 fn every_screen_reports_the_height_it_paints_at_every_scale() {
     for q in [4, 5, 6, 8] {
         set_scale(q);
         let (r, view) = (pane_rect(scale().px(WIN_W), scale().px(WIN_H)), scale().px(WIN_H));
+        let mut dma = State::new();
+        dma.select(Section::Trust);
+        let confined_height = extent(&dma, &r);
+        let confined_red = red_pixels(&dma, &r);
+        for allowlist in [false, true] {
+            dma.scroll = 0;
+            dma.dma_warning = boot_warning(true, allowlist);
+            assert!(extent(&dma, &r) > confined_height);
+            assert!(red_pixels(&dma, &r) > confined_red);
+            assert_eq!(painted(&mut dma, &r, view), extent(&dma, &r));
+        }
         for section in SECTIONS {
             let mut s = State::new();
             s.select(section);

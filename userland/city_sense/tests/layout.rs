@@ -22,6 +22,8 @@
 mod entry;
 #[path = "../../../src/syscall/microkernel/procstat_header.rs"]
 mod header;
+#[path = "../../libc/src/procstat_header.rs"]
+pub mod libc_header;
 
 // The rule of the kernel for values that cross its typed user copies; the kernel
 // records included here implement it with `plain!`.
@@ -103,7 +105,17 @@ fn the_boot_words_flags_are_single_bits_that_never_overlap() {
         header::BOOT_PROFILE_RECOVERY,
         header::BOOT_DMA_UNCONFINED,
         header::BOOT_GROUPS_SHARED,
+        header::BOOT_DMA_ALLOWLIST,
     ];
     assert!(flags.iter().all(|f| f.count_ones() == 1));
     assert_eq!(flags.iter().fold(0, |a, f| a | f).count_ones() as usize, flags.len());
+    assert_eq!(header::BOOT_DMA_UNCONFINED, 1 << 5);
+    assert_eq!(header::BOOT_DMA_ALLOWLIST, 1 << 7);
+    assert_eq!(header::BOOT_DMA_UNCONFINED, libc_header::BOOT_DMA_UNCONFINED);
+    assert_eq!(header::BOOT_DMA_ALLOWLIST, libc_header::BOOT_DMA_ALLOWLIST);
+    assert_eq!(size_of::<libc_header::ProcStatHeader>(), HEADER_LEN);
+    assert_eq!(
+        offset_of!(ProcStatHeader, boot_flags),
+        offset_of!(libc_header::ProcStatHeader, boot_flags)
+    );
 }

@@ -42,8 +42,7 @@ crate::plain_struct! {
         pub interrupts: u64,
         pub faults: u64,
         pub cpus_online: u32,
-        /* How this boot was started: BOOT_INSTALL_REQUESTED, a BOOT_PROFILE_* bit,
-         * and BOOT_DMA_UNCONFINED. */
+        /* Installation intent, boot profile, and device isolation flags. */
         pub boot_flags: u32,
         /// Busy ticks split by where they landed; idle ticks are neither.
         pub user_ticks: u64,
@@ -75,3 +74,5 @@ pub const BOOT_PROFILE_RECOVERY: u32 = 1 << 4;
 pub const BOOT_DMA_UNCONFINED: u32 = 1 << 5;
 /* A claim shared its isolation group, each in its own domain (group_share.rs). */
 pub const BOOT_GROUPS_SHARED: u32 = 1 << 6;
+/// Unconfined DMA is restricted to the boot controller allowlist.
+pub const BOOT_DMA_ALLOWLIST: u32 = 1 << 7;

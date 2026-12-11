@@ -6247,6 +6247,7 @@
    "src/usercopy/value_rules.rs",
    "userland/capsule_linux/src/linux/boxed/line.rs",
    "userland/city_sense",
+   "userland/libc/src/procstat_header.rs",
    "userland/nonos_agentfeed",
    "userland/nonos_city",
    "userland/nonos_eventlog",

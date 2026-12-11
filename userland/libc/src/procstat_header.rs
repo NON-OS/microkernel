@@ -38,7 +38,7 @@ pub struct ProcStatHeader {
     pub interrupts: u64,
     pub faults: u64,
     pub cpus_online: u32,
-    /* How this boot was started: BOOT_INSTALL_REQUESTED and a BOOT_PROFILE_* bit. */
+    /* Installation intent, boot profile, and device isolation flags. */
     pub boot_flags: u32,
     pub user_ticks: u64,
     pub kernel_ticks: u64,
@@ -66,3 +66,5 @@ pub const BOOT_DMA_UNCONFINED: u32 = 1 << 5;
 /// A claim shared its isolation group with the device of another vendor driver:
 /// each keeps its own IOMMU domain; their traffic to each other is unchecked.
 pub const BOOT_GROUPS_SHARED: u32 = 1 << 6;
+/// The kernel allows unconfined DMA only for boot controllers on its allowlist.
+pub const BOOT_DMA_ALLOWLIST: u32 = 1 << 7;

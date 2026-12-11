@@ -69,6 +69,10 @@ pub mod own {
         Some(crate::about::data::own_caps::MASK)
     }
 
+    pub fn dma_warning() -> Option<&'static [u8]> {
+        None
+    }
+
     pub fn admission() -> Admission {
         Admission::Proved
     }
