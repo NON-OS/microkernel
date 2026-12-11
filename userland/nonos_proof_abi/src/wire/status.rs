@@ -41,13 +41,33 @@ pub enum Stage {
     Done = 4,
     /// Ended without a container; the status of STATUS says why.
     Failed = 5,
+    /// A MACHINE job: the registry transcript read against the TPM.
+    Registry = 6,
+    /// A MACHINE job: the boot and kernel slots of the device proof.
+    Slots = 7,
+    /// A machine job is preparing the private device witness.
+    Secret = 8,
+    /// A MACHINE job: the device proof checked before it is offered.
+    Verify = 9,
 }
+
+/// Every stage, at its own code.
+const STAGES: [Stage; 10] = [
+    Stage::Queued,
+    Stage::Reading,
+    Stage::Device,
+    Stage::Isolation,
+    Stage::Done,
+    Stage::Failed,
+    Stage::Registry,
+    Stage::Slots,
+    Stage::Secret,
+    Stage::Verify,
+];
 
 impl Stage {
     pub fn from_u8(v: u8) -> Option<Stage> {
-        [Stage::Queued, Stage::Reading, Stage::Device, Stage::Isolation, Stage::Done, Stage::Failed]
-            .get(usize::from(v))
-            .copied()
+        STAGES.get(usize::from(v)).copied()
     }
 }
 

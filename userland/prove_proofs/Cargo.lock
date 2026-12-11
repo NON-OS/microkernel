@@ -205,6 +205,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "nonos-proof-bundle"
+version = "0.1.0"
+dependencies = [
+ "sha2",
+]
+
+[[package]]
 name = "nonos-stark"
 version = "0.1.0"
 source = "git+https://github.com/NON-OS/STARKs.git?branch=main#63d9cbdd8be9fa98567e44ff646d307aac79d7c5"
@@ -226,6 +233,7 @@ version = "0.1.0"
 dependencies = [
  "blake3",
  "nonos-device-attest",
+ "nonos-proof-bundle",
  "nonos-stark",
  "nox_verify",
 ]
