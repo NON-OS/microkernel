@@ -14,8 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
-//! A recorder of the loop of every step MkMmap takes, and a run of it.
+//! A recorder of every step the MkMmap loop takes, and a run of it.
 
 use super::map_loop::{map_loop, MapOps};
 
@@ -37,6 +36,8 @@ pub(super) struct Rec {
     /// The allocation, or the map, that fails: by page index.
     pub(super) fail_alloc: Option<usize>,
     pub(super) fail_map: Option<usize>,
+    /// The frame, by page index, that cannot be cleared.
+    pub(super) fail_zero: Option<usize>,
     pub(super) allocs: usize,
 }
 
@@ -58,8 +59,9 @@ impl MapOps for Rec {
         self.steps.push(Step::Alloc(self.next));
         Some(self.next)
     }
-    fn zero(&mut self, f: u32) {
+    fn zero(&mut self, f: u32) -> bool {
         self.steps.push(Step::Zero(f));
+        self.fail_zero != Some(f as usize - 1)
     }
     fn map(&mut self, i: usize, f: u32) -> bool {
         self.steps.push(Step::Map(i, f));

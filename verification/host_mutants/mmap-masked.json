@@ -2,16 +2,32 @@
  {
   "name": "mapped-before-zeroed",
   "file": "src/syscall/microkernel/memory/va/map_loop.rs",
-  "old": "        ops.zero(frame);\n        if !ops.map(i, frame) {",
-  "new": "        let mapped = ops.map(i, frame);\n        ops.zero(frame);\n        if !mapped {",
+  "old": "        if !ops.zero(frame) {\n            ops.rollback(i);\n            return false;\n        }\n        if !ops.map(i, frame) {",
+  "new": "        let mapped = ops.map(i, frame);\n        if !ops.zero(frame) {\n            ops.rollback(i);\n            return false;\n        }\n        if !mapped {",
   "crate": "userland/kernel_proofs",
   "test": "mmap_masked"
  },
  {
   "name": "never-zeroed",
   "file": "src/syscall/microkernel/memory/va/map_loop.rs",
-  "old": "        ops.zero(frame);\n",
+  "old": "        if !ops.zero(frame) {\n            ops.rollback(i);\n            return false;\n        }\n",
   "new": "",
+  "crate": "userland/kernel_proofs",
+  "test": "mmap_masked"
+ },
+ {
+  "name": "uncleared-frame-mapped",
+  "file": "src/syscall/microkernel/memory/va/map_loop.rs",
+  "old": "        if !ops.zero(frame) {\n            ops.rollback(i);\n            return false;\n        }\n",
+  "new": "        ops.zero(frame);\n",
+  "crate": "userland/kernel_proofs",
+  "test": "mmap_masked"
+ },
+ {
+  "name": "uncleared-frame-freed",
+  "file": "src/syscall/microkernel/memory/va/map_loop.rs",
+  "old": "            ops.rollback(i);\n            return false;\n        }\n        if !ops.map(i, frame) {",
+  "new": "            ops.free(frame);\n            ops.rollback(i);\n            return false;\n        }\n        if !ops.map(i, frame) {",
   "crate": "userland/kernel_proofs",
   "test": "mmap_masked"
  },
@@ -73,24 +89,24 @@
  },
  {
   "name": "kernel-window-leaves-unmasked",
-  "file": "src/syscall/microkernel/memory/va/map_kernel.rs",
-  "old": "        core::hint::spin_loop();\n        crate::arch::disable_interrupts();",
-  "new": "        core::hint::spin_loop();",
+  "file": "src/syscall/microkernel/memory/va/window.rs",
+  "old": "    core::hint::spin_loop();\n    crate::arch::disable_interrupts();",
+  "new": "    core::hint::spin_loop();",
   "crate": "userland/kernel_proofs",
   "test": "mmap_masked"
  },
  {
   "name": "kernel-loop-not-used",
   "file": "src/syscall/microkernel/memory/va/map_fresh.rs",
-  "old": "    map_loop(&mut Kernel { base, perms }, pages as usize)",
-  "new": "    let _ = map_loop::<Kernel>;\n    true",
+  "old": "    if map_loop(&mut kernel, pages as usize) {",
+  "new": "    let _ = map_loop::<Kernel>;\n    if true {",
   "crate": "userland/kernel_proofs",
   "test": "mmap_masked"
  },
  {
   "name": "kernel-window-masks-an-open-cpu",
-  "file": "src/syscall/microkernel/memory/va/map_kernel.rs",
-  "old": "        if crate::arch::cpu::interrupts_enabled() {\n            return;\n        }\n",
+  "file": "src/syscall/microkernel/memory/va/window.rs",
+  "old": "    if crate::arch::cpu::interrupts_enabled() {\n        return;\n    }\n",
   "new": "",
   "crate": "userland/kernel_proofs",
   "test": "mmap_masked"

@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! The kernel half of the loop of MkMmap, read as text: the window opens only a
 //! masked CPU and masks it again, and MkMmap backs its range through the loop.
 
@@ -24,7 +23,10 @@ fn kernel_side() -> String {
     ["map_fresh.rs", "map_kernel.rs", "window.rs"]
         .iter()
         .map(|f| {
-            let path = format!("{}/../../src/syscall/microkernel/memory/va/{f}", env!("CARGO_MANIFEST_DIR"));
+            let path = format!(
+                "{}/../../src/syscall/microkernel/memory/va/{f}",
+                env!("CARGO_MANIFEST_DIR")
+            );
             std::fs::read_to_string(path).unwrap()
         })
         .collect::<String>()
@@ -54,9 +56,22 @@ fn the_kernels_window_opens_only_a_masked_cpu_and_masks_it_again() {
 #[test]
 fn mkmmap_backs_its_range_through_the_loop_with_the_kernels_own_steps() {
     let k = kernel_side();
-    assert!(k.contains("letmutkernel=Kernel{base,perms,taken:false};ifmap_loop(&mutkernel,pagesasusize)"), "map_fresh goes through map_loop");
-    assert!(k.contains("letzeroed=unsafe{crate::memory::frame_alloc::zero_frame(frame)};"), "zero is the allocator's zeroing");
-    assert!(k.contains("assert!(zeroed,"), "an uncleared frame is never mapped");
+    assert!(
+        k.contains(
+            "letmutkernel=Kernel{base,perms,taken:false};ifmap_loop(&mutkernel,pagesasusize)"
+        ),
+        "map_fresh goes through map_loop"
+    );
+    assert!(
+        k.contains("letzeroed=unsafe{crate::memory::frame_alloc::zero_frame(frame)};"),
+        "zero is the allocator's zeroing"
+    );
+    assert!(
+        k.contains(
+            "if!zeroed{crate::sys::serial::println(b\"[MMAP]frame_outside_directmap\");}zeroed"
+        ),
+        "an uncleared frame is reported, never mapped"
+    );
     assert!(k.contains("matchmap_page_fresh(va,frame,self.perms){Ok(())=>true,"));
     assert!(k.contains("crate::smp::serve_shootdowns();"));
     assert!(k.contains("rollback_mapped_pages(self.base,mapped);"));

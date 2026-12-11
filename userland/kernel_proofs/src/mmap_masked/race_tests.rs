@@ -25,7 +25,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use super::map_loop::{map_loop, MapOps};
 
-const KERNEL_MAP: &str = include_str!("../../../../src/syscall/microkernel/memory/va/map_kernel.rs");
+const KERNEL_MAP: &str =
+    include_str!("../../../../src/syscall/microkernel/memory/va/map_kernel.rs");
 const INSTALL: &str = include_str!("../../../../src/memory/paging/manager/mapping/install.rs");
 
 #[derive(Default)]
@@ -50,7 +51,9 @@ impl MapOps for Thread<'_> {
         self.m.held.insert(self.m.next);
         Some(self.m.next)
     }
-    fn zero(&mut self, _: u32) {}
+    fn zero(&mut self, _: u32) -> bool {
+        true
+    }
     fn map(&mut self, i: usize, f: u32) -> bool {
         let page = self.base + i as u64;
         if self.fresh && self.m.table.contains_key(&page) {

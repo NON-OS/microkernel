@@ -44,13 +44,17 @@ impl MapOps for Kernel {
         crate::memory::frame_alloc::allocate_frame()
     }
 
-    fn zero(&mut self, frame: PhysAddr) {
+    fn zero(&mut self, frame: PhysAddr) -> bool {
         // SAFETY: map_loop zeroes only a frame `allocate` just returned, before
         // it is mapped, so the frame is this loop alone.
         let zeroed = unsafe { crate::memory::frame_alloc::zero_frame(frame) };
-        // Every frame the allocator manages lies in the directmap; one that
-        // did not would be mapped to a process uncleared, so it stops here.
-        assert!(zeroed, "an allocated frame outside the directmap");
+        // Every frame the allocator manages lies in the directmap. One that
+        // did not cannot be cleared: the call is refused and the frame kept
+        // out of circulation, never mapped or handed on uncleared.
+        if !zeroed {
+            crate::sys::serial::println(b"[MMAP] frame_outside_directmap");
+        }
+        zeroed
     }
 
     fn map(&mut self, i: usize, frame: PhysAddr) -> bool {

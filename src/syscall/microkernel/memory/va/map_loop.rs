@@ -37,7 +37,9 @@ pub(crate) trait MapOps {
     /// Take pending interrupts, if this CPU has them masked.
     fn window(&mut self);
     fn allocate(&mut self) -> Option<Self::Frame>;
-    fn zero(&mut self, frame: Self::Frame);
+    /// Clear `frame`; false if it cannot be, and then the frame is neither
+    /// mapped nor freed, so the data of its last owner reaches no one.
+    fn zero(&mut self, frame: Self::Frame) -> bool;
     /// Map page `i` of the range to `frame`.
     fn map(&mut self, i: usize, frame: Self::Frame) -> bool;
     fn free(&mut self, frame: Self::Frame);
@@ -56,7 +58,10 @@ pub(crate) fn map_loop<O: MapOps>(ops: &mut O, pages: usize) -> bool {
             ops.rollback(i);
             return false;
         };
-        ops.zero(frame);
+        if !ops.zero(frame) {
+            ops.rollback(i);
+            return false;
+        }
         if !ops.map(i, frame) {
             ops.free(frame);
             ops.rollback(i);
