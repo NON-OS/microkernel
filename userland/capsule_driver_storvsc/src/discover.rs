@@ -19,7 +19,7 @@
 //! gives it once the host has offered it, so the driver waits a while for
 //! it.
 
-use nonos_libc::{slice::broker::device_list, mk_idle_ms, Deadline, DeviceRecord, BUS_KIND_VIRT};
+use nonos_libc::{mk_idle_ms, slice::broker::device_list, Deadline, DeviceRecord, BUS_KIND_VIRT};
 
 use crate::constants::channel::{SCSI_DEVICE, VMBUS_VENDOR};
 use crate::constants::timing::CHANNEL_MS;
@@ -52,7 +52,7 @@ pub fn find() -> Option<Found> {
 
 fn look() -> Option<Found> {
     let mut buf = [DeviceRecord::empty(); MAX_DEVICES];
-    let n = device_list(0, &mut buf[..MAX_DEVICES as usize]);
+    let n = device_list(0, &mut buf[..MAX_DEVICES]);
     if n <= 0 {
         return None;
     }
