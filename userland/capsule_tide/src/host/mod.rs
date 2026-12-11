@@ -92,8 +92,11 @@ impl Host for TideHost {
         &mut self.vault
     }
 
+    /// Milliseconds since boot: the stats need intervals, and the
+    /// monotonic clock has them from the first instant, where the wall
+    /// clock may not be set yet.
     fn now_ms(&self) -> u64 {
-        u64::try_from(nonos_libc::mk_time_millis()).unwrap_or(0)
+        nonos_libc::mk_uptime_ms().max(0) as u64
     }
 
     fn describe(&self, handle: u32) -> (&str, u32) {

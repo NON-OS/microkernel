@@ -23,8 +23,13 @@ use nonos_libc::mk_debug;
 /// The bodies of the engine are at most a few kilobytes (the name of the model is
 /// cut to the log text limit), well inside a log line.
 pub fn line(kind: u16, source: u16, body: &[u8]) {
-    let l = crate::text::stats_line(kind, source, body);
-    let _ = mk_debug(l.as_ptr(), l.len());
+    note(&crate::text::stats_line(kind, source, body));
+}
+
+/// A fixed line on the kernel log. A log write that fails has nowhere
+/// else to go, so its result is not looked at.
+pub fn note(line: &[u8]) {
+    let _ = mk_debug(line.as_ptr(), line.len());
 }
 
 /// A wave the drive failed, on the kernel log: the sessions it carried
@@ -34,11 +39,10 @@ pub fn fault(e: tide_engine::tide::IoError) {
         tide_engine::tide::IoError::Device => b"[TIDE] wave: the volume failed a read\n",
         tide_engine::tide::IoError::Range => b"[TIDE] wave: a read past a model's file\n",
     };
-    let _ = mk_debug(l.as_ptr(), l.len());
+    note(l);
 }
 
 /// How many worker threads the engine has beside its own, once, at start.
 pub fn workers(n: u32) {
-    let l = crate::text::workers_line(n);
-    let _ = mk_debug(l.as_ptr(), l.len());
+    note(&crate::text::workers_line(n));
 }

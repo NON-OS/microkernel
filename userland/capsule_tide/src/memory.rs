@@ -41,10 +41,18 @@ fn free_bytes() -> Option<usize> {
 /// Makes the heap; the bytes of models it may hold in memory, or None
 /// when there is no heap at all.
 pub fn init() -> Option<usize> {
-    for size in crate::text::heap_sizes(free_bytes().unwrap_or(0)) {
+    let free = free_bytes().unwrap_or_else(|| {
+        crate::stats::note(b"[TIDE] memory: the kernel gave no free size; the heap starts small\n");
+        0
+    });
+    for size in crate::text::heap_sizes(free) {
         if heap_init_sized(size).is_ok() {
             return Some(size / 2);
         }
     }
-    heap_init().ok().map(|()| 0)
+    let fallback = heap_init().ok();
+    if fallback.is_some() {
+        crate::stats::note(b"[TIDE] memory: no sized heap; every model rides the tide\n");
+    }
+    fallback.map(|()| 0)
 }
