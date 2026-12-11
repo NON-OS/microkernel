@@ -26,6 +26,7 @@ pub mod display;
 pub mod handoff;
 pub mod image_format;
 pub mod loader;
+pub mod reloc_bounds;
 pub mod menu;
 pub mod paging;
 pub mod security;

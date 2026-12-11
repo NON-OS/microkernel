@@ -25,7 +25,7 @@ pub fn parse_dynamic_section(
 ) -> LoaderResult<DynamicInfo> {
     let entry_size = core::mem::size_of::<Elf64Dyn>();
 
-    if dyn_offset + dyn_size > data.len() {
+    if dyn_offset.checked_add(dyn_size).is_none_or(|end| end > data.len()) {
         return Err(LoaderError::SegmentOutOfBounds);
     }
 
@@ -38,13 +38,17 @@ pub fn parse_dynamic_section(
 
     for i in 0..entry_count {
         let offset = dyn_offset + i * entry_size;
-        let dyn_entry = unsafe { &*(data.as_ptr().add(offset) as *const Elf64Dyn) };
+        // SAFETY: entry `i` lies inside `data[dyn_offset..dyn_offset +
+        // dyn_size]`, checked against the slice above; the ELF chooses the
+        // offset, so the entry is copied out unaligned rather than referenced.
+        let dyn_entry =
+            unsafe { core::ptr::read_unaligned(data.as_ptr().add(offset) as *const Elf64Dyn) };
 
         if dyn_entry.d_tag == dyn_tag::DT_NULL {
             break;
         }
 
-        parse_dynamic_entry(dyn_entry, &mut info);
+        parse_dynamic_entry(&dyn_entry, &mut info);
     }
 
     log_debug("dynamic", "Parsed dynamic section");

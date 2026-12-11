@@ -17,10 +17,7 @@ bare 1 nonos-bootloader/src/hardware/cpu/features.rs
 bare 1 nonos-bootloader/src/hardware/memory.rs
 bare 2 nonos-bootloader/src/loader/core/dynamic.rs
 bare 2 nonos-bootloader/src/loader/core/exec/load_segments.rs
-bare 1 nonos-bootloader/src/loader/dynamic/parse.rs
 bare 1 nonos-bootloader/src/loader/file/read.rs
-bare 4 nonos-bootloader/src/loader/reloc/process.rs
-bare 1 nonos-bootloader/src/loader/reloc/types.rs
 bare 1 nonos-bootloader/src/paging/frame.rs
 bare 1 nonos-bootloader/src/paging/mapper/ensure_pd.rs
 bare 1 nonos-bootloader/src/paging/mapper/ensure_pdpt.rs

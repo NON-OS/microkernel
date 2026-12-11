@@ -71,7 +71,8 @@ pub fn load_dyn_kernel(
     load_segments_relocated(payload, v, base, base_phys);
 
     let load_bias = (base_phys as i64) - (base as i64);
-    apply_relocations(v, base_phys, load_bias, payload)?;
+    let image_len = (pages_needed * PAGE_SIZE) as u64;
+    apply_relocations(v, base_phys, load_bias, image_len, payload)?;
 
     let entry_virt = v.elf.header.e_entry as u64;
     let entry_offset = entry_virt.saturating_sub(base);
@@ -143,9 +144,12 @@ fn apply_relocations(
     v: &ValidationResult,
     base_phys: u64,
     load_bias: i64,
+    image_len: u64,
     payload: &[u8],
 ) -> LoaderResult<()> {
-    match crate::loader::reloc::process_elf_relocations(&v.elf, base_phys, load_bias, payload) {
+    match crate::loader::reloc::process_elf_relocations(
+        &v.elf, base_phys, load_bias, image_len, payload,
+    ) {
         Ok(reloc_count) => {
             if reloc_count > 0 {
                 log_info("loader", &format!("Applied {} relocations", reloc_count));

@@ -74,6 +74,9 @@ pub struct Dyn64 {
 pub struct RelocationContext {
     pub base_addr: u64,
     pub load_bias: i64,
+    /// The length of the placed image from base_addr: every table read and every
+    /// target written lies inside it (bounds.rs).
+    pub image_len: u64,
     pub rela_addr: Option<u64>,
     pub rela_size: usize,
     pub rela_ent: usize,
@@ -82,10 +85,11 @@ pub struct RelocationContext {
 }
 
 impl RelocationContext {
-    pub fn new(base_addr: u64, load_bias: i64) -> Self {
+    pub fn new(base_addr: u64, load_bias: i64, image_len: u64) -> Self {
         Self {
             base_addr,
             load_bias,
+            image_len,
             rela_addr: None,
             rela_size: 0,
             rela_ent: core::mem::size_of::<Rela64>(),
@@ -94,33 +98,23 @@ impl RelocationContext {
         }
     }
 
-    pub fn parse_dynamic(&mut self, dyn_ptr: *const Dyn64, dyn_count: usize) {
-        unsafe {
-            for i in 0..dyn_count {
-                let dyn_entry = &*dyn_ptr.add(i);
-
-                if dyn_entry.d_tag == dyn_tag::DT_NULL {
-                    break;
-                }
-
-                match dyn_entry.d_tag {
-                    dyn_tag::DT_RELA => {
-                        self.rela_addr = Some(self.base_addr + dyn_entry.d_val);
-                    }
-                    dyn_tag::DT_RELASZ => {
-                        self.rela_size = dyn_entry.d_val as usize;
-                    }
-                    dyn_tag::DT_RELAENT => {
-                        self.rela_ent = dyn_entry.d_val as usize;
-                    }
-                    dyn_tag::DT_JMPREL => {
-                        self.jmprel_addr = Some(self.base_addr + dyn_entry.d_val);
-                    }
-                    dyn_tag::DT_PLTRELSZ => {
-                        self.jmprel_size = dyn_entry.d_val as usize;
-                    }
-                    _ => {}
-                }
+    /// The relocation tables `dynamic` names: the bytes of the PT_DYNAMIC segment,
+    /// read as 16-byte entries from the slice itself, so no entry is
+    /// referenced at an offset the image chose. An address past the top of
+    /// u64 names no table.
+    pub fn parse_dynamic(&mut self, dynamic: &[u8]) {
+        for entry in dynamic.chunks_exact(core::mem::size_of::<Dyn64>()) {
+            let (tag, val) = entry.split_at(8);
+            let d_tag = i64::from_le_bytes(tag.try_into().unwrap_or([0; 8]));
+            let d_val = u64::from_le_bytes(val.try_into().unwrap_or([0; 8]));
+            match d_tag {
+                dyn_tag::DT_NULL => break,
+                dyn_tag::DT_RELA => self.rela_addr = self.base_addr.checked_add(d_val),
+                dyn_tag::DT_RELASZ => self.rela_size = d_val as usize,
+                dyn_tag::DT_RELAENT => self.rela_ent = d_val as usize,
+                dyn_tag::DT_JMPREL => self.jmprel_addr = self.base_addr.checked_add(d_val),
+                dyn_tag::DT_PLTRELSZ => self.jmprel_size = d_val as usize,
+                _ => {}
             }
         }
     }
