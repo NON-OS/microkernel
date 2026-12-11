@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Containers</key>
+	<array>
+		<dict>
+			<key>APFSContainerUUID</key>
+			<string>00000000-0000-4000-8000-000000000001</string>
+			<key>ContainerReference</key>
+			<string>disk1</string>
+			<key>VolumeGroups</key>
+			<array/>
+		</dict>
+		<dict>
+			<key>APFSContainerUUID</key>
+			<string>00000000-0000-4000-8000-000000000002</string>
+			<key>ContainerReference</key>
+			<string>disk2</string>
+			<key>VolumeGroups</key>
+			<array/>
+		</dict>
+		<dict>
+			<key>APFSContainerUUID</key>
+			<string>00000000-0000-4000-8000-000000000003</string>
+			<key>ContainerReference</key>
+			<string>disk3</string>
+			<key>VolumeGroups</key>
+			<array>
+				<dict>
+					<key>APFSVolumeGroupUUID</key>
+					<string>00000000-0000-4000-8000-000000000004</string>
+					<key>Volumes</key>
+					<array>
+						<dict>
+							<key>DeviceIdentifier</key>
+							<string>disk3s1</string>
+							<key>DiskUUID</key>
+							<string>00000000-0000-4000-8000-000000000005</string>
+							<key>NoBrowseRole</key>
+							<false/>
+							<key>Role</key>
+							<string>System</string>
+						</dict>
+						<dict>
+							<key>DeviceIdentifier</key>
+							<string>disk3s5</string>
+							<key>DiskUUID</key>
+							<string>00000000-0000-4000-8000-000000000004</string>
+							<key>NoBrowseRole</key>
+							<false/>
+							<key>Role</key>
+							<string>Data</string>
+						</dict>
+					</array>
+				</dict>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
