@@ -23,6 +23,8 @@ pub mod asm;
 pub mod constants;
 #[cfg(target_arch = "x86_64")]
 pub mod context;
+pub mod fpu;
+pub mod frames;
 #[cfg(target_arch = "x86_64")]
 pub mod transitions;
 pub mod types;
