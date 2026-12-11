@@ -47,11 +47,11 @@ fn probe_log(name: &str, verdict: Option<bool>) {
         Some(true) => b" up",
     };
     line[n + m..n + m + tail.len()].copy_from_slice(tail);
-    let _ = nonos_libc::mk_debug(line.as_ptr(), n + m + tail.len());
+    let _ = nonos_libc::slice::bytes::debug_line(&line[..(n + m + tail.len())]);
 }
 
 pub(super) fn bind_log(msg: &[u8]) {
-    let _ = nonos_libc::mk_debug(msg.as_ptr(), msg.len());
+    let _ = nonos_libc::slice::bytes::debug_line(msg.as_ref());
 }
 
 // Which NIC the stack bound. With a wired port and a WiFi link both present

@@ -21,7 +21,7 @@
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 static LAST: AtomicUsize = AtomicUsize::new(usize::MAX);
 
@@ -32,5 +32,5 @@ pub(super) fn say_answered(server: usize) {
     let mut line = *b"[NET-CORE] dns: answered by lease server 0\n";
     let digit = line.len() - 2;
     line[digit] = b'1' + server as u8;
-    mk_debug(line.as_ptr(), line.len());
+    debug_line(line.as_ref());
 }

@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::ipc::mk_ipc_reply_to;
-use nonos_libc::mk_ipc_reply;
+use nonos_libc::ipc::ipc_reply_to;
+use nonos_libc::ipc_reply;
 
 use super::parse_req::HDR_LEN;
 
@@ -30,7 +30,7 @@ pub fn reply(
     tx: &mut [u8],
 ) -> i64 {
     let n = frame(magic, op, errno, request_id, body, tx);
-    mk_ipc_reply(sender_pid, tx.as_ptr(), n)
+    ipc_reply(sender_pid, &tx[..n])
 }
 
 /// Answer a request held past its turn by the id of the kernel for it, `ipc`
@@ -45,7 +45,7 @@ pub fn reply_to(
     tx: &mut [u8],
 ) -> i64 {
     let n = frame(magic, op, errno, request_id, body, tx);
-    mk_ipc_reply_to(ipc, tx.as_ptr(), n)
+    ipc_reply_to(ipc, &tx[..n])
 }
 
 fn frame(magic: u32, op: u16, errno: u16, request_id: u32, body: &[u8], tx: &mut [u8]) -> usize {

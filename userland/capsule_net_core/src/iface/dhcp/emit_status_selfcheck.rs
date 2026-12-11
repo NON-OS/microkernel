@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::iface::dhcp::{write_decimal_u8, write_octet_quad};
 use crate::server::handlers::dhcp_status::encode_body;
@@ -37,5 +37,5 @@ pub fn emit_status_selfcheck() {
     }
     pos = write_octet_quad::write_octet_quad(&mut buf, pos, ip);
     buf[pos] = b'\n';
-    mk_debug(buf.as_ptr(), pos + 1);
+    debug_line(&buf[..pos + 1]);
 }

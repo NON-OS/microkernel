@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use smoltcp::iface::{Interface, SocketSet};
 
 use crate::state::{self, DnsSockets};
@@ -39,5 +39,5 @@ pub fn handle_deconfigured(
     // one reset when the link came back; each was silent, and the address
     // just vanished from Settings. Its first poll says the same with none held.
     let line = deconfigured_line::line(held);
-    mk_debug(line.as_ptr(), line.len());
+    debug_line(line.as_ref());
 }

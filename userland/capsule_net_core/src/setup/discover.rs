@@ -18,7 +18,7 @@
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use super::candidates::{candidate, count};
 use super::log::probe_seen;
@@ -54,7 +54,7 @@ pub(super) fn discover_nic() -> Option<(u32, &'static str)> {
         let name = candidate(idx);
         let mut port: u32 = 0;
         let mut pid: u32 = 0;
-        if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) != 0 {
+        if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) != 0 {
             continue;
         }
         probes += 1;

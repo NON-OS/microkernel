@@ -17,7 +17,7 @@
 //! LISTEN: a passive open on a port, for net.sockets alone and only on the
 //! Direct route (listeners/gate.rs). The body is the port (passive_body.rs).
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 use crate::listeners::{self, gate, Refusal};
 use crate::protocol::tcp::{
@@ -61,7 +61,7 @@ fn sockets_pid() -> Option<u32> {
 /// The pid the service registry gives `name`, or None.
 pub fn service_pid(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    if mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid) < 0 {
+    if service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid)) < 0 {
         return None;
     }
     Some(pid)

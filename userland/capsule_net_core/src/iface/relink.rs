@@ -21,7 +21,7 @@
 //! lease and runs a fresh exchange; a router that knows the MAC hands back
 //! the same address, so connections that outlived the drop carry on.
 
-use nonos_libc::{mk_debug, mk_uptime_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_uptime_ms};
 use smoltcp::socket::dhcpv4;
 use spin::Mutex;
 
@@ -50,5 +50,5 @@ pub fn check() {
 }
 
 fn say(line: &[u8]) {
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

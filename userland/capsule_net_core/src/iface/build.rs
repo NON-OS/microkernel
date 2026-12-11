@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{crypto_random, mk_time_millis};
+use nonos_libc::{random_fill, mk_time_millis};
 use smoltcp::iface::{Config, Interface, SocketSet};
 use smoltcp::time::Instant;
 use smoltcp::wire::{EthernetAddress, HardwareAddress};
@@ -25,7 +25,7 @@ use crate::state::{NetState, DNS_SERVERS};
 
 pub fn build(mac: [u8; 6], port: u32) -> Option<NetState> {
     let mut seed_bytes = [0u8; 8];
-    if crypto_random(seed_bytes.as_mut_ptr(), 8) != 8 {
+    if random_fill(&mut seed_bytes[..8]) != 8 {
         return None;
     }
     let seed = u64::from_le_bytes(seed_bytes);

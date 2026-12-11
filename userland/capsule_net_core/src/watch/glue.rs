@@ -19,7 +19,7 @@
 //! Lock order is the interface (state::with_iface), then the hop, then the
 //! handle tables; nothing here takes the interface while holding the hop.
 
-use nonos_libc::mk_ipc_send_to_pid;
+use nonos_libc::ipc_send_to_pid;
 use smoltcp::iface::SocketSet;
 use smoltcp::socket::{tcp, udp};
 use spin::Mutex;
@@ -95,7 +95,7 @@ pub fn sweep() {
             |key| level(sockets, key).unwrap_or(HUP),
             PORT,
             &mut buf,
-            |tid, msg| mk_ipc_send_to_pid(tid, msg.as_ptr(), msg.len()) >= 0,
+            |tid, msg| ipc_send_to_pid(tid, msg.as_ref()) >= 0,
         );
     });
 }

@@ -18,7 +18,7 @@
 //! destinations say where this machine has been talking, so no other
 //! process may read them.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 use nonos_sent_ledger::wire::{page, HEAD, PAGE, RECORD};
 
 use crate::protocol::ip::{E_BAD_LEN, E_OK, E_PERM, MAGIC_NIP4, OP_LIST_SENT};
@@ -46,6 +46,6 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
 
 fn owner_pid(name: &[u8]) -> Option<u32> {
     let (mut port, mut pid) = (0u32, 0u32);
-    let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+    let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
     (rc >= 0 && pid != 0).then_some(pid)
 }

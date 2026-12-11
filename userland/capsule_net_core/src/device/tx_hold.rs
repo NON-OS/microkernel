@@ -26,7 +26,7 @@ extern crate alloc;
 use alloc::collections::VecDeque;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 use spin::Mutex;
 
 use super::poll_window;
@@ -48,7 +48,7 @@ pub fn send_or_hold(port: u32, frame: Vec<u8>) {
     }
     if held.len() >= HELD_MAX {
         let line = b"[NET-CORE] tx hold full, frame dropped\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
         return;
     }
     held.push_back(frame);

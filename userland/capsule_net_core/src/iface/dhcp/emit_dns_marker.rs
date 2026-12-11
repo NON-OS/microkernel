@@ -17,7 +17,7 @@
 //! Says on the log which DNS servers the lease named, one line each, so a
 //! photo shows what net.dns asks.
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 use crate::iface::dhcp::write_octet_quad::write_octet_quad;
 use crate::state::DNS_SERVERS;
@@ -41,5 +41,5 @@ fn say(tag: &[u8], server: Option<[u8; 4]>) {
         pos = write_octet_quad(&mut buf, pos, quad);
     }
     buf[pos] = b'\n';
-    mk_debug(buf.as_ptr(), pos + 1);
+    debug_line(&buf[..pos + 1]);
 }

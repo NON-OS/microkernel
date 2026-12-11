@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_debug, mk_service_register};
+use nonos_libc::{slice::bytes::debug_line, slice::service::service_register};
 
 const NET_TCP: &[u8] = b"net.tcp";
 const NET_UDP: &[u8] = b"net.udp";
@@ -29,12 +29,12 @@ const PORT_DNS: u32 = 4478;
 const PORT_IP: u32 = 4479;
 
 fn one(name: &[u8], port: u32, label: &[u8]) -> bool {
-    if mk_service_register(name.as_ptr(), name.len(), port) >= 0 {
+    if service_register(name.as_ref(), port) >= 0 {
         return true;
     }
     // Name the failed endpoint so a registration regression is diagnosable
     // from the serial log instead of an opaque "partial failure".
-    mk_debug(label.as_ptr(), label.len());
+    debug_line(label.as_ref());
     false
 }
 
@@ -47,9 +47,9 @@ pub fn all() {
 
     if tcp_ok && udp_ok && dhcp_ok && dns_ok && ip_ok {
         let msg = b"[NET-CORE] registered net.tcp net.udp net.dhcp.client net.dns net.ip\n";
-        mk_debug(msg.as_ptr(), msg.len());
+        debug_line(msg.as_ref());
     } else {
         let msg = b"[NET-CORE] registration partial failure\n";
-        mk_debug(msg.as_ptr(), msg.len());
+        debug_line(msg.as_ref());
     }
 }

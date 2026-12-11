@@ -21,7 +21,7 @@
 
 extern crate alloc;
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 /// Whether the `calls`th call of an op is one the line is said at.
 pub const fn due(calls: u64) -> bool {
@@ -37,5 +37,5 @@ pub fn at(batch: bool, calls: u64, timeouts: u64, bound_ms: u64) {
     let line = alloc::format!(
         "[NET-CORE] rx {op}: {calls} calls, {timeouts} not answered in time, bound {bound_ms} ms\n"
     );
-    let _ = mk_debug(line.as_ptr(), line.len());
+    let _ = debug_line(line.as_ref());
 }

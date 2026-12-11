@@ -20,7 +20,7 @@
 
 use core::sync::atomic::{AtomicI64, Ordering};
 
-use nonos_libc::mk_debug;
+use nonos_libc::slice::bytes::debug_line;
 
 static SAID_AT: AtomicI64 = AtomicI64::new(i64::MIN);
 
@@ -29,6 +29,6 @@ pub(super) fn say_unanswered(now: i64) {
     if now.saturating_sub(SAID_AT.load(Ordering::Relaxed)) >= 10_000 {
         SAID_AT.store(now, Ordering::Relaxed);
         let line = b"[NET-CORE] dns: no server the lease named answered in 3 s\n";
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(line.as_ref());
     }
 }
