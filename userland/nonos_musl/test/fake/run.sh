@@ -25,6 +25,8 @@ CF=(-DVFS_MAX_FILE=1048576UL -g -O1 -fsanitize=address,undefined -fno-sanitize-r
 build() { # SRC-OVERLAY OUT-DIR
 	"$CC" "${CF[@]}" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" "$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" \
 		"$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/tests.c" "$here/sig_tests.c" "$here/statfs_tests.c" -lpthread -o "$2/tests"
+	"$CC" "${CF[@]}" -DCANCEL_SLICE_MS=2000 -I"$here/sys_include" "$1/src/nonos/sys.c" "$1/src/nonos/fd.c" "$1/src/nonos/sock.c" "$1/src/nonos/pipe.c" "$1/src/nonos/unix.c" "$1/src/nonos/poll.c" "$1/src/nonos/spawn.c" \
+		"$1/src/nonos/locks.c" "$1/src/nonos/names.c" "$1/src/nonos/timer.c" "$1/src/nonos/sig.c" "$1/src/signal/x86_64/__nonos_call_on_stack.s" "$here/fake.c" "$here/sys_tests.c" -lpthread -o "$2/sys_tests"
 	"$CC" "${CF[@]}" -D__libc_start_main=fake_libc_start_main "$1/crt/crt1.c" \
 		"$here/fake.c" "$here/crt_tests.c" -lpthread -o "$2/crt_tests"
 }

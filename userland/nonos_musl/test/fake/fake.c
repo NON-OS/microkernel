@@ -11,7 +11,11 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <limits.h>
+#include <unistd.h>
+#include <linux/futex.h>
 #include <sys/resource.h>
+#include <sys/syscall.h>
 #include "fake.h"
 
 #define VFS_MAGIC 0x4E4F5646u
@@ -19,8 +23,9 @@
 #define PORT_VFS 7
 #define PORT_SK 8
 
-uint32_t __nonos_pid = 100;
-volatile int *__nonos_clear_tid;
+/* Weak, the definition of so sys.c stands where sys_tests links it. */
+__attribute__((weak)) uint32_t __nonos_pid = 100;
+volatile int *__nonos_clear_tid __attribute__((weak));
 char __nonos_start_cwd[256] __attribute__((weak));
 long fake_calls;
 
@@ -378,7 +383,8 @@ int fake_host_op;
 char fake_host_name[256];
 long fake_sends, fake_last_send_len;
 struct fake_rise fake_rise;
-long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits;
+int fake_threads_alive;
+long fake_doorbells, fake_dropped, fake_arms, fake_watch_calls, fake_inbox_waits, fake_futex_waits;
 static uint32_t next_handle;
 static unsigned sk_level[128];
 
@@ -503,7 +509,7 @@ void fake_sock_level(uint32_t h, unsigned bits)
 static void sk_reset(void)
 {
 	fake_watch = fake_wake_refused = fake_watch_cap = 0;
-	fake_doorbells = fake_dropped = fake_arms = fake_watch_calls = fake_inbox_waits = 0;
+	fake_doorbells = fake_dropped = fake_arms = fake_watch_calls = fake_inbox_waits = fake_futex_waits = 0;
 	next_handle = 0;
 	bell_seq = 0;
 	memset(&fake_rise, 0, sizeof fake_rise);
@@ -790,6 +796,7 @@ static long child_call(long n, long a, long b, long c)
 		return len;
 	}
 	case MK_PID_ALIVE:
+		if (fake_threads_alive && our_thread(a)) return 1;
 		return k->spawned && (uint32_t)a == k->pid && k->alive;
 	case MK_WAIT:
 		if (!k->spawned || (uint32_t)a != k->pid) return -ECHILD;
@@ -849,6 +856,14 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 		pthread_mutex_unlock(&inbox_m);
 		return r;
 	}
+	if (n == MK_FUTEX_WAIT) {
+		/* The word, the value it must still hold, ms (0: no end). */
+		struct timespec ts = { c / 1000, c % 1000 * 1000000 };
+		__atomic_fetch_add(&fake_futex_waits, 1, __ATOMIC_SEQ_CST);
+		syscall(SYS_futex, (int *)a, FUTEX_WAIT_PRIVATE, (int)b, c ? &ts : 0, 0, 0);
+		return 0;
+	}
+	if (n == MK_FUTEX_WAKE) return syscall(SYS_futex, (int *)a, FUTEX_WAKE_PRIVATE, INT_MAX, 0, 0, 0);
 	if (n == MK_YIELD) { sched_yield(); return 0; }
 	if (n == CRYPTO_RANDOM) { memset((void *)a, 0x5a, b); return 0; }
 	if (n == MK_TIME_MONO || n == MK_TIME_MILLIS) return 0;
@@ -890,4 +905,4 @@ long __nonos_now_mono_ms(void)
 	return ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
 }
 
-unsigned long __nonos_limit(int res) { (void)res; return RLIM_INFINITY; }
+__attribute__((weak)) unsigned long __nonos_limit(int res) { (void)res; return RLIM_INFINITY; }

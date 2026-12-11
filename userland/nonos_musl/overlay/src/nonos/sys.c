@@ -187,17 +187,21 @@ static unsigned long ts_ms(const struct timespec *ts)
 }
 
 /* Whether the calling thread has been cancelled (pthread_cancel set its
- * flag) with cancellation enabled: a wait it is in then ends with EINTR,
- * and the cancellation point of musl acts on the flag. */
+ * flag) and cancellation is not disabled: a wait it is in then ends with
+ * EINTR, and the cancellation point of musl acts on the flag. Masked counts as
+ * not disabled, as the cancel signal of Linux reads it: pthread_cond_wait masks
+ * cancellation around its wait and acts on the ECANCELED that brings. */
 static int cancel_pending(void)
 {
-	pthread_t self = __pthread_self();
-	return self->cancel && !self->canceldisable;
+	return __pthread_self()->cancel && __pthread_self()->canceldisable != PTHREAD_CANCEL_DISABLE;
 }
 
 /* A sleep is a cancellation point: it is taken in slices of at most this,
- * so a cancelled thread wakes within one. */
+ * so a cancelled thread wakes within one. The host tests make it longer,
+ * to tell a wait the cancel woke from one its slice ended. */
+#ifndef CANCEL_SLICE_MS
 #define CANCEL_SLICE_MS 20
+#endif
 
 static long do_nanosleep(clockid_t clk, int flags, const struct timespec *req, struct timespec *rem)
 {
@@ -315,25 +319,55 @@ static long futex_wake(volatile int *uaddr, int n)
 	return r < 0 ? 0 : r < n ? r : n;
 }
 
+/* The slot each thread sleeps on in a cancellable wait, by thread id, so
+ * the SIGCANCEL of pthread_cancel (do_tkill) wakes that wait at once rather
+ * than at its next slice. Two threads whose ids share a key overwrite each
+ * other, and a wake of the wrong slot is a spurious return, which a futex
+ * wait allows: either way the slice still ends the wait. */
+#define WAITING_KEYS 256
+static struct { uint32_t tid; unsigned *slot; } waiting[WAITING_KEYS];
+
+static void waiting_on(uint32_t tid, unsigned *slot)
+{
+	__atomic_store_n(&waiting[tid % WAITING_KEYS].tid, tid, __ATOMIC_RELEASE);
+	__atomic_store_n(&waiting[tid % WAITING_KEYS].slot, slot, __ATOMIC_RELEASE);
+}
+
+/* Wake the wait thread tid is in, if it is in one. */
+static void cancel_wake(uint32_t tid)
+{
+	unsigned *slot = __atomic_load_n(&waiting[tid % WAITING_KEYS].slot, __ATOMIC_ACQUIRE);
+	if (!slot || __atomic_load_n(&waiting[tid % WAITING_KEYS].tid, __ATOMIC_ACQUIRE) != tid) return;
+	__atomic_fetch_add(slot, 1, __ATOMIC_ACQ_REL);
+	__nonos_trap(MK_FUTEX_WAKE, (long)slot, 0, 0, 0, 0, 0);
+}
+
 /* Sleep until a wake is counted in slot since seen was read from it: 0,
  * -ETIMEDOUT at deadline (a monotonic ms time; -1 for none), or -EINTR when
  * the thread is cancelled meanwhile and cancellable. */
 static long futex_wait_until(unsigned *slot, unsigned seen, long deadline, int cancellable)
 {
+	uint32_t me = cancellable ? (uint32_t)__pthread_self()->tid : 0;
+	if (me) waiting_on(me, slot);
+	long r;
 	for (;;) {
 		long left = 0;
 		if (deadline >= 0) {
 			left = deadline - __nonos_now_mono_ms();
-			if (left <= 0) return -ETIMEDOUT;
+			if (left <= 0) { r = -ETIMEDOUT; break; }
 			if (left > 60000) left = 60000;
 		}
+		/* A cancellable wait looks at the flag at least every slice. */
+		if (cancellable && (!left || left > CANCEL_SLICE_MS)) left = CANCEL_SLICE_MS;
 		__nonos_trap(MK_FUTEX_WAIT, (long)slot, seen, left, 0, 0, 0);
-		if (__atomic_load_n(slot, __ATOMIC_ACQUIRE) != seen) return 0;
-		/* Cancelled while waiting: end the wait, so the cancellation point
-		 * it is in acts on it (an untimed wait returns from the kernel
-		 * every 20 ms). */
-		if (cancellable && cancel_pending()) return -EINTR;
+		/* Cancelled while waiting: end the wait, as Linux cancel signal
+		 * does, so the cancellation point it is in acts on it. A wake
+		 * counted meanwhile is not lost: every waiter on the slot saw it. */
+		if (cancellable && cancel_pending()) { r = -EINTR; break; }
+		if (__atomic_load_n(slot, __ATOMIC_ACQUIRE) != seen) { r = 0; break; }
 	}
+	if (me) waiting_on(me, 0);
+	return r;
 }
 
 
@@ -554,8 +588,9 @@ static long do_kill(int pid, int sig)
  * threads send need none: 0, which asks whether the thread is there, and
  * SIGCANCEL, which pthread_cancel sends once it has set the thread cancel
  * flag. The flag is what cancels: the thread acts on it at its next
- * cancellation point, and a futex wait or sleep it is blocked in ends
- * within 20 ms to let it (do_futex, do_nanosleep). A wait inside the
+ * cancellation point. A futex wait it is blocked in is woken at once
+ * (cancel_wake) and ends with EINTR, and a sleep ends within 20 ms
+ * (do_futex, do_nanosleep). A wait inside the
  * library calls (a pipe read, poll) is not ended early: the thread
  * is cancelled at its next cancellation point after it. Any other signal
  * is ENOSYS. A thread is this process main thread or one started here. */
@@ -566,6 +601,7 @@ static long do_tkill(int tgid, int tid, int sig)
 	if (tid <= 0 || sig < 0 || sig >= _NSIG) return -EINVAL;
 	if (tgid != -1 && (uint32_t)tgid != __nonos_pid) return -ESRCH;
 	if (!our_thread(tid)) return -ESRCH;
+	if (sig == SIGCANCEL) cancel_wake((uint32_t)tid);
 	if (sig == 0 || sig == SIGCANCEL) return 0;
 	if ((uint32_t)tid == (uint32_t)__nonos_trap(MK_GETPID, 0, 0, 0, 0, 0, 0)) return __nonos_raise_self(sig);
 	return -ENOSYS;

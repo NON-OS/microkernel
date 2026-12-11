@@ -19,6 +19,7 @@ PIPE = "src/nonos/pipe.c"
 TIMER = "src/nonos/timer.c"
 SIG = "src/nonos/sig.c"
 SIGC = "src/nonos/sig_calls.h"
+SYS = "src/nonos/sys.c"
 UNIX = "src/nonos/unix.c"
 POLL = "src/nonos/poll.c"
 LOCKS = "src/nonos/locks.c"
@@ -382,6 +383,18 @@ REVERTS = {
     ]),
     "statfs-missing-path": ("statfs_store", "tests", [
         (FD, "\t\tif ((rc = stat_path(path, &k))) return rc;\n", ""),
+    ]),
+    "cancel-masked": ("cancel_ends_wait", "sys_tests", [
+        (SYS, "self()->canceldisable != PTHREAD_CANCEL_DISABLE;", "self()->canceldisable == 0;"),
+    ]),
+    "cancel-wake": ("cancel_ends_wait", "sys_tests", [
+        (SYS, "\tif (sig == SIGCANCEL) cancel_wake((uint32_t)tid);\n", ""),
+    ]),
+    "cancel-disabled": ("cancel_disabled_sleeps", "sys_tests", [
+        (SYS, "__pthread_self()->canceldisable != PTHREAD_CANCEL_DISABLE;", "1;"),
+    ]),
+    "cancel-timed-slice": ("cancel_timed_slice", "sys_tests", [
+        (SYS, "\t\tif (cancellable && (!left || left > CANCEL_SLICE_MS)) left = CANCEL_SLICE_MS;\n", ""),
     ]),
     "dev-null": ("dev_null", "tests", [
         (FD, "\tif (dev) {\n\t\t/* The store has no devices", "\tif (0) {\n\t\t/* The store has no devices"),
