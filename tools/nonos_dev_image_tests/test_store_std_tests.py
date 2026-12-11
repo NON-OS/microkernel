@@ -14,7 +14,8 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The std test suite goes into the store of a development image only when
-nonos.toml [store] asks for std_tests, and never into those of a release: the
+nonos.toml [store] asks for std_tests; a release seal that asks for it is
+refused outright, never sealed without the group: the
 seal store_entries over the committed store.json, its ELF taken from the
 the output of capsule set as every capsule is."""
 
@@ -52,7 +53,11 @@ class StdTestsInStore(unittest.TestCase):
         for ext in ("nonos_id_cert.bin", "manifest.bin", "zk_trailer.bin"):
             self.assertIn(f"/capsules/std_tests.{ext}", asked)
         self.assertNotIn("/capsules/std_tests.elf", paths(base, True))
-        self.assertNotIn("/capsules/std_tests.elf", paths({**base, "std_tests": True}, False))
+        self.assertNotIn("/capsules/std_tests.elf", paths(base, False))
+
+    def test_a_release_that_asks_for_it_is_refused(self):
+        with self.assertRaisesRegex(SystemExit, "development images only"):
+            paths({"linux": False, "media": False, "std_tests": True}, False)
 
 
 if __name__ == "__main__":

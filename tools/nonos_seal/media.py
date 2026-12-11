@@ -23,6 +23,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 
 from . import capsules
 
@@ -104,8 +105,12 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
     # The test suite of CPython is asked for, never assumed (a zip the desktop never uses).
     if store.get("cpython_tests", False):
         wanted.append("cpython_tests")
-    # The std test suite likewise, and only where its capsule was enrolled.
-    if store.get("std_tests", False) and capsules.DEVELOPMENT:
+    # The std test suite likewise, and only where its capsule was enrolled: a
+    # release that asks for it is refused, never sealed without it.
+    if store.get("std_tests", False):
+        if not capsules.DEVELOPMENT:
+            sys.exit("  nonos.toml: [store] std_tests is for development images only; "
+                     "a release seal refuses it")
         wanted.append("std_tests")
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
