@@ -43,6 +43,7 @@ pub struct Summary {
     /// At most one: a report is of one machine.
     pub cpu: u32,
     pub bench: u32,
+    pub tpm: u32,
     pub dropped: u32,
     pub unconfined: bool,
     pub cut: bool,

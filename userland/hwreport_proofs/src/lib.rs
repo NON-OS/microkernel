@@ -46,6 +46,8 @@ mod seal_tests;
 mod sweep_gen;
 #[cfg(test)]
 mod sweep_tests;
+#[cfg(test)]
+mod tpm_tests;
 
 /// the pure decisions of capsule_hwreport, mounted from its source as built.
 #[cfg(test)]

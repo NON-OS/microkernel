@@ -26,6 +26,7 @@
 //! census summary <up> <absent> <held> <missing> <green|red>
 //! cpu <vendor, 24 hex> <leaf 1 eax> l1=<ecx>.<edx> l7=<ebx>.<ecx>.<edx> x1=<ecx>.<edx>
 //! bench <mem-read|mem-copy|nvme-seq-read|tide-wave> <value> <MB/s|tok/s> <runs>
+//! tpm <manufacturer> v=<w1>.<w2>.<w3>.<w4> type=<w> fw=<w1>.<w2>
 //! log <a boot log line, scrubbed>
 //! end <the number of lines before this one>
 //! ```
@@ -53,6 +54,7 @@ mod redact_words;
 pub mod report;
 mod report_head;
 pub mod sink;
+pub mod tpm;
 
 /// The first line of every version 1 report.
 pub const HEADER: &[u8] = b"NONOS-HWREPORT 1";

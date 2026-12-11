@@ -64,6 +64,10 @@ fn body(line: &[u8], n: usize, s: &mut Summary) -> Result<bool, Fault> {
         s.cpu += 1;
         return Ok(s.cpu == 1 && crate::cpu::ok(w));
     }
+    if let Some(w) = line.strip_prefix(b"tpm ") {
+        s.tpm += 1;
+        return Ok(s.tpm == 1 && crate::tpm::ok(w));
+    }
     if let Some(w) = line.strip_prefix(b"bench ") {
         s.bench += 1;
         return Ok(crate::bench::ok(w));

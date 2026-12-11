@@ -21,6 +21,7 @@
 use crate::bench::Bench;
 use crate::cpu::Cpu;
 use crate::pci::Function;
+use crate::tpm::Tpm;
 use crate::redact::{scrub, Scrubbed};
 use crate::sink::Sink;
 use crate::{acpi, pci, MAX_LINE};
@@ -53,6 +54,10 @@ impl<'a> Report<'a> {
 
     pub fn cpu(&mut self, c: &Cpu) {
         self.put(|s| crate::cpu::line(c, s));
+    }
+
+    pub fn tpm(&mut self, t: &Tpm) {
+        self.put(|s| crate::tpm::line(t, s));
     }
 
     /// A benchmark measured on this machine. False, and nothing written,
