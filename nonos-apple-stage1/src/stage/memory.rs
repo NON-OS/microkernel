@@ -21,7 +21,7 @@
 use core::ptr::{addr_of, addr_of_mut};
 
 use super::boot::Booted;
-use super::report::{status, stop};
+use super::report::{show, status, stop};
 use super::stop::Stop;
 use crate::boot_args;
 use crate::carry::Carried;
@@ -36,8 +36,7 @@ struct Tables {
 }
 static mut TABLES: Tables = Tables { l0: [0; ENTRIES], l1: [[0; ENTRIES]; SLOTS] };
 
-/// The size of the arena: room for the kernel checks' proof and signature
-/// work, many times what they were seen to need at once.
+/// The arena size: many times what the kernel checks were seen to need.
 const ARENA: u64 = 64 << 20;
 
 /// The framebuffer iBoot left lit: its base and length.
@@ -45,19 +44,19 @@ pub(super) fn framebuffer(b: &Booted) -> (u64, u64) {
     (b.args.video.base, b.args.video.stride.saturating_mul(b.args.video.height))
 }
 
-/// Map RAM one to one and turn caching on. Stops when RAM is not in whole
-/// gigabytes the map can describe.
+/// Map one to one and turn caching on: Normal only whole gigabytes of the
+/// RAM the boot arguments give; the rest, iBoot carve-outs that speculation
+/// must not reach (aura#284), Device. Stops when the map cannot say it.
 pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
-    // Caching on, now every other core is parked with the MMU off: the work
-    // from here runs from Normal memory. Built with the MMU off, so the
-    // tables are in memory; every range read from now on is invalidated,
-    // so no line left by iBoot is hit.
+    // Built with the MMU off, so the tables are in memory; every range read
+    // from now on is invalidated, so no line left by iBoot is hit.
     // SAFETY: only the booting core touches the tables, before they are live.
     let tables = unsafe { &mut *addr_of_mut!(TABLES) };
     let l1_base = addr_of!(tables.l1) as u64;
-    let built = mmu::build(b.m.dram_base, b.m.dram_size, &mut tables.l0, &mut tables.l1, |i| {
-        l1_base + (i * ENTRIES * 8) as u64
-    });
+    let ram = b.args.phys_base;
+    let normal = ((ram + b.args.mem_size) & !(mmu::GIB - 1)).max(ram + mmu::GIB);
+    let at = |i: usize| l1_base + (i * ENTRIES * 8) as u64;
+    let built = mmu::build(ram, normal.saturating_sub(ram), &mut tables.l0, &mut tables.l1, at);
     if built.is_err() {
         stop(&mut b.con, Stop::BadMap);
     }
@@ -65,15 +64,20 @@ pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
     cpu::invalidate(args_at, args_at + boot_args::HEADER_LEN as u64);
     cpu::invalidate(b.args.devtree, b.args.devtree + b.args.devtree_size);
     if let Some(c) = &mut b.con {
-        c.write(b"caching on\n");
+        c.write(b"caching on, Normal to ");
+        c.hex(normal);
+        c.write(b"\n");
     }
-    // SAFETY: the tables map RAM, which holds the stage, its stack, the
-    // kernel it carries, the boot arguments and the tree, one to one, and
-    // every one of those ranges was just invalidated.
+    // SAFETY: the tables map one to one the RAM holding the stage, its stack,
+    // its kernel, the arguments and the tree, each range just invalidated.
     unsafe {
         cpu::on(addr_of!(tables.l0) as u64, mmu::tcr(cpu::e2h(), cpu::pa_range()), mmu::MAIR)
     };
     status(3);
+    if let Some(c) = &mut b.con {
+        c.write(b"MMU on\n");
+    }
+    show(&b.con);
 }
 
 /// Place the arena and hand it to the allocator; its base and length.
