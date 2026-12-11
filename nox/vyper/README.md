@@ -38,6 +38,16 @@ rather than spend that margin.
 - Payouts are pulled. The cap on held funds doubles each whole year from
   deployment up to a ceiling, by time alone.
 
+## The token
+
+The set runs on $NOX (`0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA`), passed
+to each contract that holds it as a constructor immutable; it deploys no
+token of its own. The earlier `NoxToken.vy` is kept only as a test fixture,
+`tests/harness/plain_token.vy` (a plain ERC-20 with $NOX supply for the
+local-node tests); `NoxClaim.vy` and `tools/snapshot_root.py` are deleted.
+The fork tests run on the live token, and every transfer into a contract of
+the set is measured as received (`nox_flow.vy`).
+
 ## Layout
 
 | File | Role |
