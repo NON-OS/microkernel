@@ -51,6 +51,7 @@ fn every_kind_of_failure_says_what_was_being_done() {
         Fault::Save("x"),
         Fault::Recordings("x"),
         Fault::Unread("x"),
+        Fault::Paint("x"),
     ];
     for (i, a) in all.iter().enumerate() {
         assert!(all[i + 1..].iter().all(|b| b.what() != a.what()), "{a:?}");

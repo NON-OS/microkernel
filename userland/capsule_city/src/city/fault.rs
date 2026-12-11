@@ -32,6 +32,7 @@ pub enum Fault {
     Save(&'static str),
     Recordings(&'static str),
     Unread(&'static str),
+    Paint(&'static str),
 }
 
 impl Fault {
@@ -45,6 +46,7 @@ impl Fault {
             Fault::Save(_) => "Saving the log failed",
             Fault::Recordings(_) => "Opening the recordings failed",
             Fault::Unread(_) => "The kernel said something the city could not read",
+            Fault::Paint(_) => "The city could not be drawn",
         }
     }
 
@@ -52,7 +54,7 @@ impl Fault {
     pub fn why(self) -> &'static str {
         match self {
             Fault::Write(e) | Fault::Fold(e) | Fault::Look(e) | Fault::Fork(e) => e.says(),
-            Fault::Save(s) | Fault::Recordings(s) | Fault::Unread(s) => s,
+            Fault::Save(s) | Fault::Recordings(s) | Fault::Unread(s) | Fault::Paint(s) => s,
         }
     }
 }
