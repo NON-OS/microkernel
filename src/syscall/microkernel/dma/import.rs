@@ -36,6 +36,8 @@ struct DmaImportOut {
     import_id: u64,
 }
 
+crate::plain!(DmaImportOut: u64, u64, u64);
+
 const _: () = assert!(size_of::<DmaImportOut>() == 24);
 
 pub fn sys_dma_import_surface(device_id: u64, claim_epoch: u64, handle: u64, out_ptr: u64) -> i64 {

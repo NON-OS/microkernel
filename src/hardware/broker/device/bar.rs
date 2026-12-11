@@ -42,6 +42,8 @@ pub struct Bar {
     pub _pad: [u8; 2],
 }
 
+crate::plain!(Bar: u64, u64, u32, u8, u8, [u8; 2]);
+
 impl Bar {
     pub const fn empty() -> Self {
         Self { base: 0, size: 0, kind: BAR_KIND_NONE, flags: 0, aux: 0, _pad: [0; 2] }

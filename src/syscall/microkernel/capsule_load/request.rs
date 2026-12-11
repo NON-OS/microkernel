@@ -40,3 +40,5 @@ pub(super) struct CapsuleLoadRequest {
     // calling process holds `Capability::SpawnBroker`; see sys_capsule_load.
     pub on_behalf_of: u32,
 }
+
+crate::plain!(CapsuleLoadRequest: u64, u64, u64, u64, u64, u64, u32, u32, u32, u32, u32, u32);

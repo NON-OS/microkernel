@@ -48,6 +48,8 @@ pub struct ForeignFrame {
     pub rip: u64,
 }
 
+crate::plain!(ForeignFrame: u32, u32, u64, u64, u64, u64, u64, u64, u64, u64);
+
 impl ForeignFrame {
     pub(super) fn new(pid: u32, nr: u64, args: [u64; 6], rip: u64) -> Self {
         ForeignFrame {

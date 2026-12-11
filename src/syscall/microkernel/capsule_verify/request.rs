@@ -30,3 +30,5 @@ pub(super) struct CapsuleVerifyRequest {
     pub manifest_len: u32,
     pub trailer_len: u32,
 }
+
+crate::plain!(CapsuleVerifyRequest: u64, u64, u64, u64, u32, u32, u32, u32);

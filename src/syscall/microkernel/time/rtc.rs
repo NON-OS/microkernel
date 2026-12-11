@@ -30,6 +30,8 @@ pub struct RtcTimeAbi {
     pub _pad: u8,
 }
 
+crate::plain!(RtcTimeAbi: u16, u8, u8, u8, u8, u8, u8);
+
 pub fn sys_time_rtc(out_ptr: u64) -> i64 {
     let Some(t) = crate::arch::wall_clock::civil_time() else {
         return -61;

@@ -39,6 +39,8 @@ struct RegionOut {
     grant_id: u64,
 }
 
+crate::plain!(RegionOut: u64, u64);
+
 pub fn sys_acpi_region(space: u64, base: u64, length: u64, out_ptr: u64) -> i64 {
     let Some(pid) = current_pid() else { return ERRNO_PERM };
     match space {

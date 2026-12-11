@@ -20,35 +20,39 @@ use core::mem::{align_of, size_of, MaybeUninit};
 
 use super::copy::{copy_from_user, copy_to_user};
 use super::error::UsercopyError;
+use super::value_rules::Plain;
 
-pub fn read_user_value<T: Copy>(user_ptr: u64) -> Result<T, UsercopyError> {
+pub fn read_user_value<T: Plain>(user_ptr: u64) -> Result<T, UsercopyError> {
     if misaligned::<T>(user_ptr) {
         return Err(UsercopyError::MisalignedAddress);
     }
     // Zeroed as bytes, not as a `T`.
     let mut value = MaybeUninit::<T>::uninit();
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the storage is exactly this many
-    // bytes and holds no value yet, so writing over it drops nothing.
+    // SAFETY: `value` is a MaybeUninit<T> of this frame, exactly
+    // size_of::<T>() bytes, holding no value yet, so writing zeros over it
+    // drops nothing and stays inside it.
     unsafe { core::ptr::write_bytes(value.as_mut_ptr() as *mut u8, 0, size_of::<T>()) };
     /*
-     * SAFETY: eKisNonos <ekisanon@proton.me> - the slice covers exactly the bytes
-     * of one `T`, at a pointer this frame owns, over storage the
-     * write above initialised.
+     * SAFETY: the slice covers exactly the size_of::<T>() bytes of
+     * `value`, which this frame owns and borrows nowhere else, and every
+     * one of them is initialised by the write_bytes above.
      */
     let dst =
         unsafe { core::slice::from_raw_parts_mut(value.as_mut_ptr() as *mut u8, size_of::<T>()) };
     copy_from_user(user_ptr, dst)?;
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the copy filled every byte or
-    // returned, and `value_rules` binds what a `T` here may be.
+    // SAFETY: every byte is initialised (zeroed, then overwritten by the
+    // copy, which returned early on a fault), and T: Plain means every bit
+    // pattern of its size is a valid T.
     Ok(unsafe { value.assume_init() })
 }
 
-pub fn write_user_value<T: Copy>(user_ptr: u64, value: &T) -> Result<(), UsercopyError> {
+pub fn write_user_value<T: Plain>(user_ptr: u64, value: &T) -> Result<(), UsercopyError> {
     if misaligned::<T>(user_ptr) {
         return Err(UsercopyError::MisalignedAddress);
     }
-    // SAFETY: eKisNonos <ekisanon@proton.me> - the slice covers exactly the bytes of
-    // the caller `T` and is only read.
+    // SAFETY: the slice covers exactly the size_of::<T>() bytes behind
+    // the shared reference of the caller, only read while it lives, and T: Plain
+    // has no padding, so every byte read is an initialised field byte.
     let src =
         unsafe { core::slice::from_raw_parts(value as *const T as *const u8, size_of::<T>()) };
     copy_to_user(user_ptr, src)

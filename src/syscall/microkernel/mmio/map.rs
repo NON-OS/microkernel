@@ -31,6 +31,8 @@ struct MmioMapOut {
     grant_id: u64,
 }
 
+crate::plain!(MmioMapOut: u64, u64, u64);
+
 const _: () = assert!(size_of::<MmioMapOut>() == 24);
 
 pub fn sys_mmio_map(

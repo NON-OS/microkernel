@@ -54,3 +54,5 @@ pub struct ProcStatEntry {
     pub vma_count: u32,
     pub _pad3: u32,
 }
+
+crate::plain!(ProcStatEntry: u32, u8, u8, u8, u8, u64, u64, u64, u64, [u8; PROC_NAME_LEN], u32, u32, u64, u64, u64, u64, u64, u64, u64, u32, u32);

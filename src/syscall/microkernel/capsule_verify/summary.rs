@@ -30,6 +30,8 @@ pub struct CapsuleVerifySummary {
     pub namespace: [u8; 64],
 }
 
+crate::plain!(CapsuleVerifySummary: u64, u8, u8, u8, [u8; 5], [u8; 64], [u8; 64]);
+
 pub(super) fn fill(v: &Verified) -> CapsuleVerifySummary {
     let mut out = CapsuleVerifySummary {
         caps: v.install_caps,

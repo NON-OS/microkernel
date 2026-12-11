@@ -38,6 +38,8 @@ pub struct AttestStatusAbi {
     pub program_hash: [u8; 32],
 }
 
+crate::plain!(AttestStatusAbi: u8, u8, u8, u8, [u8; 32], [u8; 32]);
+
 pub fn sys_attest_status(out_ptr: u64) -> i64 {
     let Some(h) = crate::boot::handoff::get_handoff() else {
         return ERRNO_FAULT;

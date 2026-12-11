@@ -56,6 +56,8 @@ pub struct ProcStatHeader {
     pub apps_off: u32,
 }
 
+crate::plain!(ProcStatHeader: u64, u32, u32, u64, [u64; 3], u64, u64, u64, u64, u64, u64, u64, u64, u64, u64, u32, u32, u64, u64, u64, u64, u64, u32, u32);
+
 pub const PROC_STAT_VERSION: u32 = 4;
 
 /*

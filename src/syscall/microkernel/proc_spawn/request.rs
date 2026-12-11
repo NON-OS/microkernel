@@ -43,3 +43,5 @@ pub(super) struct ProcSpawnRequest {
     pub args_len: u32,
     pub reserved: u32,
 }
+
+crate::plain!(ProcSpawnRequest: u64, u64, u64, u64, u64, u64, u32, u32, u32, u32, u32, u32);

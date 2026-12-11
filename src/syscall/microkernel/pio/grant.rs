@@ -35,6 +35,8 @@ struct PioGrantOut {
     grant_id: u64,
 }
 
+crate::plain!(PioGrantOut: u16, u16, u32, u64);
+
 const _: () = assert!(size_of::<PioGrantOut>() == 16);
 
 pub fn sys_pio_grant(

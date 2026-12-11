@@ -40,6 +40,8 @@ pub struct DeviceRecord {
     pub bars: [Bar; 6],
 }
 
+crate::plain!(DeviceRecord: u64, u8, u8, u8, u8, u32, u16, u16, u32, u8, u8, u8, u8, u32, [Bar; 6]);
+
 impl DeviceRecord {
     pub const fn empty() -> Self {
         Self {

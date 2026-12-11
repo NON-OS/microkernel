@@ -25,12 +25,16 @@ pub(super) struct IrqBindOut {
     pub(super) vector: u64,
 }
 
+crate::plain!(IrqBindOut: u64, u64);
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 pub(super) struct IrqPollOut {
     pub(super) seq: u64,
     pub(super) overflow: u64,
 }
+
+crate::plain!(IrqPollOut: u64, u64);
 
 const _: () = assert!(size_of::<IrqBindOut>() == 16);
 const _: () = assert!(size_of::<IrqPollOut>() == 16);

@@ -47,6 +47,8 @@ pub struct SurfaceDescriptor {
     pub writable: u32,
 }
 
+crate::plain!(SurfaceDescriptor: u32, u32, u32, u32, u64, u64, u64, u32, u32);
+
 #[repr(C)]
 #[derive(Clone, Copy, Default)]
 pub struct InputEvent {
@@ -59,6 +61,8 @@ pub struct InputEvent {
     pub delta_y: i32,
     pub timestamp_ns: u64,
 }
+
+crate::plain!(InputEvent: u16, u16, u32, i32, i32, i32, i32, u64);
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum RegistryError {

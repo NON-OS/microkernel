@@ -34,3 +34,4 @@ pub use error::*;
 pub use string::*;
 pub use validate::*;
 pub use value::*;
+pub use value_rules::Plain;

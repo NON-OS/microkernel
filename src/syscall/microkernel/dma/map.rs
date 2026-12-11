@@ -36,6 +36,8 @@ struct DmaMapOut {
     grant_id: u64,
 }
 
+crate::plain!(DmaMapOut: u64, u64, u64, u64);
+
 const _: () = assert!(size_of::<DmaMapOut>() == 32);
 
 pub fn sys_dma_map(device_id: u64, claim_epoch: u64, length: u64, flags: u32, out_ptr: u64) -> i64 {
