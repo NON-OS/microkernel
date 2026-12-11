@@ -9,15 +9,15 @@ every entry in it, in the same order.
 
 ## What closes a hole
 
-- **Aeneas support.** The Rust is fine; Aeneas does not yet translate the
+- **Aeneas support.** The Rust is fine; Aeneas does not translate the
   construct: string literals and `&'static str` values, `core::fmt`
   formatting, slice patterns, and a borrow taken into an element of an
-  array of enums. These close when Aeneas gains the construct, or when the
-  function is rewritten around it.
+  array of enums. A function rewritten around the construct, or an
+  Aeneas that translates it, closes the hole.
 - **Subsystem rewrite.** A closure, an iterator chain or a `&'static`
   slice literal, each of which an index loop or an owned array expresses
-  without changing behaviour. Once the subsystem makes the change and the
-  module is regenerated, the hole closes and the ratchet shrinks.
+  without changing behaviour. The change and the module
+  regeneration close the hole, and the ratchet shrinks.
 - **Trusted, stated.** the job of the function is something Lean cannot model
   from the translation: inline assembly and model-specific registers, raw
   pointers and volatile writes, linker-provided symbols, a function
@@ -30,21 +30,14 @@ modules include them.
 
 The derived `Debug`, `PartialEq` and `Eq` impls of the census `Census`,
 `Count` and `Facts` are left out of the extraction (the `exclude` map in
-modules.json): no kernel code compares or prints them, so their bodies
-were holes nothing read, and an excluded impl yields no body and no axiom.
+modules.json): no kernel code compares or prints them, and an excluded impl
+yields no body and no axiom.
 
-`table_measure::digest` left the hole list when its loop moved into a
-function of its own, `feed`, with the hasher borrowed: Aeneas could not
-find a fixed point for the loop with `blake3::Hasher::update` returned
-reference live in `digest` frame.
-
-`app_launch_rule::admit_launch` left the hole list translated. Its closure
-became an index loop (5e1393ccb5), and Aeneas stops with an internal error
-(`Interp.ml`, line 609) on a `&str` read inside a loop body with a branch;
-the same read in a function that recurses instead of looping translates.
-The search over the SERVES pairs is now `served`, which recurses at most
-the length of the compile-time SERVES table. The smallest crate that shows
-the error:
+Aeneas stops with an internal error (`Interp.ml`, line 609) on a `&str`
+read inside a loop body with a branch, and translates the same read in a
+function that recurses instead. `app_launch_rule::served` recurses for that
+reason, at most the length of the compile-time SERVES table. The smallest
+crate that shows the error:
 
 ```rust
 pub fn any_eq(l: &[&str], x: &str) -> bool {
@@ -60,26 +53,23 @@ pub fn any_eq(l: &[&str], x: &str) -> bool {
 }
 ```
 
-`RamBufferBackend::get_entries` and `get_recent` left the hole list
-translated. Each bound a reference into an element of the entry array
-(`if let Some(ref entry) = self.buf[idx]`), which Aeneas could not
-translate; both now read the element through `at`, which returns a copy,
-and `get_recent` stops with a flag instead of `break`, which Aeneas could
-not join. The entries returned, and their order, are the same.
+Two other limits shape translated code. A reference bound into an element
+of an array of enums does not translate, so `RamBufferBackend` reads an
+entry through `at`, which returns a copy; a `break` out of a loop that
+pushes does not join, so `get_recent` stops with a flag. A loop that holds
+a reference returned by an external `&mut` method has no fixed point, so
+`table_measure::digest` hashes in a function of its own, `feed`.
 
 ## Not extracted
 
-A function that was a hole and that no module extracts any more is not a
-closed hole: nothing about it is proved. It is listed here until a module
-extracts it again.
+A function that no module extracts is not a closed hole: nothing about it
+is proved. These are the kernel functions with a body Aeneas cannot
+translate that no module includes.
 
 | Function | Source | Why |
 |---|---|---|
-| `smp::cpu_stage::Stage::as_str` | `src/smp/cpu_stage.rs:40` | fd0039bd60 moved it out of `smp/types.rs`; no module extracts `cpu_stage.rs` |
-
-`Capability::all`, a borrow of a constant slice, left the hole list without
-being translated: `bits_to_caps` walks the 64 bits through `from_bit` now,
-so no extracted module reaches `all` and nothing about it is proved.
+| `smp::cpu_stage::Stage::as_str` | `src/smp/cpu_stage.rs:40` | string; no module extracts `cpu_stage.rs` |
+| `capabilities::types::Capability::all` | `src/capabilities/types/table.rs` | borrow of a constant slice; `bits_to_caps` walks the 64 bits through `from_bit`, so no module reaches it |
 
 ## The holes
 
