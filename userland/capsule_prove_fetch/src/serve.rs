@@ -19,7 +19,7 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_idle_ms, mk_ipc_recv_from, mk_ipc_reply, mk_uptime_ms};
+use nonos_libc::{mk_idle_ms, ipc_recv_from, ipc_reply, mk_uptime_ms};
 use nonos_proof_abi::wire::fetch::{Stage, FETCH_MAGIC};
 use nonos_proof_abi::wire::{reply, Header, FRAME_MAX};
 
@@ -60,14 +60,14 @@ pub fn drain(desk: &mut Desk, buf: &mut [u8]) {
 /// One frame answered, if one had come.
 fn take(desk: &mut Desk, buf: &mut [u8]) -> bool {
     let mut from = 0u32;
-    let n = mk_ipc_recv_from(PORT, buf.as_mut_ptr(), buf.len(), 0, &mut from);
+    let n = ipc_recv_from(PORT, &mut buf[..], 0, &mut from, None);
     let Some(n) = usize::try_from(n).ok().filter(|&n| n > 0 && from != 0) else {
         return false;
     };
     if let Some((h, body)) = Header::parse(&buf[..n], FETCH_MAGIC) {
         let (status, out) = answer(desk, caller(from), &h, body);
         let tx = reply(FETCH_MAGIC, &h, status, &out);
-        let _ = mk_ipc_reply(from, tx.as_ptr(), tx.len());
+        let _ = ipc_reply(from, &tx);
     }
     true
 }
