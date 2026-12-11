@@ -46,6 +46,8 @@ fuzz_target!(|d: &[u8]| {
     if d.len() < 48 {
         return;
     }
+    /* The wakes of the requeue are answered through the shim; drop those of the last run. */
+    nonos_libc::take_replies();
     let op = if d[8] & 1 != 0 {
         u64::from_le_bytes(d[..8].try_into().unwrap())
     } else {

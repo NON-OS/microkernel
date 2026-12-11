@@ -345,6 +345,14 @@
       "target": "proc_views"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "proc_files"
+    },
+    {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "futex_calls"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },
