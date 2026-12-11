@@ -20,6 +20,11 @@ The wallet of the depth 26 shielded pool (NON-OS/shielded-pool, core at
   of a spend, proved by `prove`, and `settle` the call that carries it. A
   spend of zero units is refused.
 
+- `Session::operation(proved, gas, beneficiary)`: a withdrawal built by
+  `withdraw_by_operation` as the `handleOps` call of the EntryPoint.
+- `stake(chain, pool)`: the wei locked for the pool at the EntryPoint; at
+  zero no bundler carries an operation and the wallet sends it itself.
+
 No connection is opened here. The caller hands in `Chain`, the one way to
 ask a node; a node is trusted for what it answers and for nothing else:
 every proof and every record is checked by the pool on chain.

@@ -37,6 +37,12 @@ impl Node {
     pub(super) fn call(&self, call: &Value) -> Value {
         let (to, data) = (call["to"].as_str().unwrap(), call["data"].as_str().unwrap());
         let is = |signature: &str| data.starts_with(&hex(&keccak256(signature.as_bytes())[..4]));
+        if to == hex(&shielded_pool_core::account::ENTRY_POINT) {
+            assert!(is("getDepositInfo(address)") && data.ends_with(&hex(&POOL)[2..]));
+            let (staked, wei, leaves) = self.stake;
+            let words = [7, staked, wei, 86_400, leaves].map(word).concat();
+            return json!(hex(&words));
+        }
         if to != hex(&POOL) {
             assert!(is("decimals()"));
             return self.decimals.map_or(json!("0x"), |d| json!(hex(&word(d))));
