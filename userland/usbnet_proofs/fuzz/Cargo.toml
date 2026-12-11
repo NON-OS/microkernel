@@ -1,9 +1,10 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Fuzz target for the shared receive path of the USB network core: the reply
-# driver.xhci0 gives a bulk IN poll, carrying what the device sent, read by
-# the bulk_in_poll of the core that every USB the bus calls of NIC driver.
+# Fuzz targets for the bus of the USB network core to driver.xhci0: the reply to
+# a bulk IN poll, carrying what the device sent, read by the core
+# bulk_in_poll that every USB NIC driver bus calls, and its replies to
+# control transfers, interrupt IN looks, bulk OUT and interrupt OUT.
 [package]
 name = "usbnet_proofs-fuzz"
 version = "0.0.0"
@@ -21,6 +22,13 @@ usbnet_proofs = { path = ".." }
 [[bin]]
 name = "usbnet_bulk_in"
 path = "fuzz_targets/usbnet_bulk_in.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "usbnet_xhci_replies"
+path = "fuzz_targets/usbnet_xhci_replies.rs"
 test = false
 doc = false
 bench = false
