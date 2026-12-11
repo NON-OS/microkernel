@@ -19,7 +19,7 @@ admission="$(lake env lean AxiomsAdmission.lean)"
 profile="$(printf '%s\n%s\n' "$base" "$admission")"
 printf '%s\n' "$profile" > "$out"
 
-expected=335
+expected=347
 lines=$(printf '%s\n' "$profile" | grep -c "depends on axioms\|does not depend on any axioms" || true)
 if [ "$lines" -ne "$expected" ]; then
   echo "check_axioms: expected $expected axiom lines, got $lines" >&2

@@ -51,6 +51,9 @@ import Formal.Crypto.MlDsaVerify
 import Formal.Crypto.MlDsaVerify.Accepted
 import Formal.Thought.Grant
 import Formal.Thought.Recall
+import Formal.Thought.Kv
+import Formal.Thought.KvInv
+import Formal.Thought.KvRun
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
 import Formal.Cap.Quota
