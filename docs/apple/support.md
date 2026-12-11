@@ -10,6 +10,7 @@ row by row.
 | Part | Row | In the tree | Still needed |
 |---|---|---|---|
 | First stage | A1 | Reads the boot arguments, the ADT and the machine; starts and parks every core; checks the carried kernel two signatures, self-attestation and rollback floor; writes the kernel device tree and handoff. Held under QEMU at three load addresses (`check_apple_stage1.py`) | The A1 run on the panel |
+| Kernel entry | A-2 | The stage enters the real kernel, which takes its tree and handoff, moves to TTBR1 and brings up the AIC3, its console on the panel the stage left (`make nonos-mk-apple-kernel-check`, `check_apple_kernel.py`); the M5 stage admits and places it | The kernel past its first Apple IPI register on the M5 |
 | CPU cores | A-CPU | Every core started from the ADT and brought up by the kernel | Cluster frequency and idle states through the power manager |
 | Interrupts | A-AIC | AIC3 driver: lines, FIQ sources, fast IPIs; layout and sources held | A run on the M5 |
 | IOMMU | A-DART | t8110 DART: geometry, 16 KiB page tables, reset, attach, flush, faults; held and fuzzed | A run on the M5; grants placed on 16 KiB pages by the broker |
