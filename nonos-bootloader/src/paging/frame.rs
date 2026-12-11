@@ -31,6 +31,9 @@ pub fn alloc_pt_frame(bs: &BootServices) -> Result<u64, &'static str> {
     if addr & (PAGE_SIZE - 1) != 0 {
         return Err("alloc_pt_frame: UEFI returned misaligned frame");
     }
+    // SAFETY: `addr` is the one page allocate_pages just gave this loader,
+    // 4 KiB-aligned (checked above) and identity mapped while boot services
+    // run; nothing else refers to it yet.
     let table = unsafe { &mut *(addr as *mut [u64; 512]) };
     for entry in table.iter_mut() {
         *entry = 0;

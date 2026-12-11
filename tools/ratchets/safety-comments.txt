@@ -2,7 +2,7 @@
 # SAFETY comments under 20 characters (short) and ones naming an address
 # (email) each held. May only go down: tools/ratchets/safety_comments.py.
 bare 1 nonos-bootloader/src/arch/x86_64/handoff/jump.rs
-bare 2 nonos-bootloader/src/arch/x86_64/paging/enable_nxe.rs
+bare 1 nonos-bootloader/src/arch/x86_64/paging/enable_nxe.rs
 bare 1 nonos-bootloader/src/arch/x86_64/paging/load_cr3.rs
 bare 1 nonos-bootloader/src/arch/x86_64/serial/com1_out.rs
 bare 1 nonos-bootloader/src/boot/util/output.rs
@@ -16,16 +16,6 @@ bare 1 nonos-bootloader/src/handoff/jump/entry.rs
 bare 1 nonos-bootloader/src/hardware/cpu/features.rs
 bare 1 nonos-bootloader/src/hardware/memory.rs
 bare 1 nonos-bootloader/src/loader/file/read.rs
-bare 1 nonos-bootloader/src/paging/frame.rs
-bare 1 nonos-bootloader/src/paging/mapper/ensure_pd.rs
-bare 1 nonos-bootloader/src/paging/mapper/ensure_pdpt.rs
-bare 1 nonos-bootloader/src/paging/mapper/ensure_pt.rs
-bare 1 nonos-bootloader/src/paging/mapper/map_4k_run.rs
-bare 1 nonos-bootloader/src/paging/mapper/map_huge_1g_run.rs
-bare 1 nonos-bootloader/src/paging/mapper/map_huge_2m_run.rs
-bare 1 nonos-bootloader/src/paging/page1g.rs
-bare 2 nonos-bootloader/src/paging/table.rs
-bare 1 nonos-bootloader/src/paging/verify.rs
 bare 2 nonos-bootloader/src/safety/watchdog.rs
 bare 1 nonos-bootloader/src/security/cpuid.rs
 bare 1 nonos-bootloader/src/security/hardware/cpu/detect.rs

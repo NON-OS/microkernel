@@ -73,6 +73,11 @@ pub fn map_4k_run(
         let pt_phys = ensure_pt(bs, pd, pd_idx, 0)?;
         let pt = PageTable::from_phys(pt_phys);
 
+        // SAFETY: every PageTable the mapper reads or writes is the root
+        // alloc_pt_frame gave or a table a present, non-huge entry the loader
+        // itself wrote names: a loader-allocated, 4 KiB-aligned frame, identity
+        // mapped and writable while boot services run (PageTable contract); the
+        // entry index is bounds-checked by the [u64; 512] it indexes.
         unsafe {
             pt.write_entry(pt_idx, phys | PTE_P | flags);
         }

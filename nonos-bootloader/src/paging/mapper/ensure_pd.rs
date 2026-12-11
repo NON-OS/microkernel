@@ -30,6 +30,11 @@ pub fn ensure_pd(
     pdpt_idx: usize,
     link_flags: u64,
 ) -> Result<u64, &'static str> {
+    // SAFETY: every PageTable the mapper reads or writes is the root
+    // alloc_pt_frame gave or a table a present, non-huge entry the loader
+    // itself wrote names: a loader-allocated, 4 KiB-aligned frame, identity
+    // mapped and writable while boot services run (PageTable contract); the
+    // entry index is bounds-checked by the [u64; 512] it indexes.
     unsafe {
         let cur = pdpt.read_entry(pdpt_idx);
         if cur & PTE_P != 0 {

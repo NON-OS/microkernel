@@ -18,24 +18,9 @@
 
 #[inline]
 fn has_rdseed() -> bool {
-    // SAFETY: CPUID leaf 7 reads no memory; rbx is saved around it.
-    unsafe {
-        let ebx: u32;
-        core::arch::asm!(
-            "push rbx",
-            "mov eax, 7",
-            "xor ecx, ecx",
-            "cpuid",
-            "mov {ebx:e}, ebx",
-            "pop rbx",
-            ebx = out(reg) ebx,
-            out("eax") _,
-            out("ecx") _,
-            out("edx") _,
-            options(nostack)
-        );
-        (ebx & (1 << 18)) != 0
-    }
+    // Leaf 7 subleaf 0 EBX bit 18. The intrinsic keeps RBX, as the asm
+    // push/pop it replaces did while claiming `nostack`.
+    (core::arch::x86_64::__cpuid_count(7, 0).ebx & (1 << 18)) != 0
 }
 
 /// A seed-grade word from RDSEED, or None where it is absent or failed.

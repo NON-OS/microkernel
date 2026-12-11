@@ -29,6 +29,11 @@ use super::table::PageTable;
 // have PML4[511] populated by `map_kernel_text`. Legacy low-half
 // images execute through PML4[0] identity branch and do not.
 pub fn verify_kernel_pml4(pml4: PageTable, expects_kernel_text: bool) -> Result<(), &'static str> {
+    // SAFETY: every PageTable the mapper reads or writes is the root
+    // alloc_pt_frame gave or a table a present, non-huge entry the loader
+    // itself wrote names: a loader-allocated, 4 KiB-aligned frame, identity
+    // mapped and writable while boot services run (PageTable contract); the
+    // entry index is bounds-checked by the [u64; 512] it indexes.
     unsafe {
         let low = pml4.read_entry(PML4_INDEX_LOW_IDENTITY);
         if low & PTE_P == 0 {

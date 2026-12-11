@@ -65,6 +65,11 @@ pub fn map_huge_2m_run(
         let pdpt = PageTable::from_phys(pdpt_phys);
         let pd_phys = ensure_pd(bs, pdpt, pdpt_idx, 0)?;
         let pd = PageTable::from_phys(pd_phys);
+        // SAFETY: every PageTable the mapper reads or writes is the root
+        // alloc_pt_frame gave or a table a present, non-huge entry the loader
+        // itself wrote names: a loader-allocated, 4 KiB-aligned frame, identity
+        // mapped and writable while boot services run (PageTable contract); the
+        // entry index is bounds-checked by the [u64; 512] it indexes.
         unsafe {
             pd.write_entry(pd_idx, phys | PTE_P | PTE_PS | flags);
         }

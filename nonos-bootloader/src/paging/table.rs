@@ -29,16 +29,21 @@ impl PageTable {
         Self { phys }
     }
 
-    // SAFETY: caller guarantees `phys` is a valid 4-KiB-aligned
-    // physical frame currently identity-mapped writable (true
-    // during UEFI Boot Services and the bootloader pre-jump
-    // window).
+    /// # Safety
+    /// `phys` is a 4 KiB-aligned page-table frame the loader allocated,
+    /// identity mapped and writable (true during UEFI Boot Services and the
+    /// loader pre-jump window), and no other reference to it is live.
     pub unsafe fn write_entry(&self, index: usize, value: u64) {
+        // SAFETY: the contract of this fn; the index is bounds-checked below.
         let table = unsafe { &mut *(self.phys as *mut [u64; 512]) };
         table[index] = value;
     }
 
+    /// # Safety
+    /// As `write_entry`: `phys` is a loader-allocated page-table frame,
+    /// identity mapped.
     pub unsafe fn read_entry(&self, index: usize) -> u64 {
+        // SAFETY: the contract of this fn; the index is bounds-checked below.
         let table = unsafe { &*(self.phys as *const [u64; 512]) };
         table[index]
     }

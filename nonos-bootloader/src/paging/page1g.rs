@@ -23,15 +23,12 @@
 // where allowed and 2 MiB leaves where not.
 pub fn supports_1gib_pages() -> bool {
     #[cfg(target_arch = "x86_64")]
-    unsafe {
-        let edx: u32;
-        core::arch::asm!(
-            "push rbx", "cpuid", "pop rbx",
-            inout("eax") 0x8000_0001u32 => _,
-            out("ecx") _, out("edx") edx,
-            options(nostack, preserves_flags)
-        );
-        (edx & (1 << 26)) != 0
+    {
+        // Leaf 0x8000_0001 exists on every CPU that runs long mode (it is
+        // where long mode is reported); the intrinsic keeps RBX, as the
+        // asm push/pop it replaces did while claiming `nostack`.
+        let r = core::arch::x86_64::__cpuid(0x8000_0001);
+        (r.edx & (1 << 26)) != 0
     }
     #[cfg(not(target_arch = "x86_64"))]
     {

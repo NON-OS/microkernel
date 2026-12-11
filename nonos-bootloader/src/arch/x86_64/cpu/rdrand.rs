@@ -18,23 +18,9 @@
 
 #[inline]
 fn has_rdrand() -> bool {
-    // SAFETY: CPUID leaf 1 reads no memory; rbx is saved around it.
-    unsafe {
-        let ecx: u32;
-        core::arch::asm!(
-            "push rbx",
-            "mov eax, 1",
-            "cpuid",
-            "mov {ecx:e}, ecx",
-            "pop rbx",
-            ecx = out(reg) ecx,
-            out("eax") _,
-            out("ecx") _,
-            out("edx") _,
-            options(nostack)
-        );
-        (ecx & (1 << 30)) != 0
-    }
+    // Leaf 1 ECX bit 30. The intrinsic keeps RBX, as the asm push/pop it
+    // replaces did while claiming `nostack`.
+    (core::arch::x86_64::__cpuid(1).ecx & (1 << 30)) != 0
 }
 
 /// A word from RDRAND, or None where it is absent or failed.

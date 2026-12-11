@@ -37,21 +37,7 @@ const CPUID_NX_BIT: u32 = 1 << 20;
 /// NX-carrying PML4 either way; a CPU without NX is refused earlier by
 /// the hardware check of the loader.
 pub fn enable_nxe() -> bool {
-    let (mut eax, mut ebx, mut ecx, mut edx): (u32, u32, u32, u32);
-    unsafe {
-        core::arch::asm!(
-            "push rbx",
-            "cpuid",
-            "mov {ebx_out:e}, ebx",
-            "pop rbx",
-            inout("eax") CPUID_EXT_FEATURES => eax,
-            ebx_out = out(reg) ebx,
-            out("ecx") ecx,
-            out("edx") edx,
-            options(nostack, preserves_flags),
-        );
-    }
-    let _ = (eax, ebx, ecx);
+    let edx = core::arch::x86_64::__cpuid(CPUID_EXT_FEATURES).edx;
     if edx & CPUID_NX_BIT == 0 {
         return false;
     }
