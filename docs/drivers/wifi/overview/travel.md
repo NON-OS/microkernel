@@ -1,4 +1,4 @@
-## How a scan and a join travel
+# How a scan and a join travel
 
 ```mermaid
 flowchart LR

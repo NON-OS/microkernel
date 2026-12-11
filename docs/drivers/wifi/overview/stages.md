@@ -1,4 +1,4 @@
-## Bring-up stages
+# Bring-up stages
 
 The status operation returns a stage byte, and the panel shows its text ([`userland/nonos_wifi_client/src/driver/stage.rs:48-61`](../../../../userland/nonos_wifi_client/src/driver/stage.rs#L48-L61 "DriverStage"), `DriverStage`).
 

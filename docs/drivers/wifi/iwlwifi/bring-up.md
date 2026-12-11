@@ -1,4 +1,4 @@
-## Firmware choice on the SO platforms
+# Firmware choice on the SO platforms
 
 `select` picks the image from the MAC type and step in CSR_HW_REV and the RF type in CSR_HW_RF_ID, as Linux names it ([`userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs:101-135`](../../../../userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs#L101-L135 "select"), `select`). The MAC types are SO 0x37, SO-F 0x43, TY 0x42 and MA 0x44; the RF types are GF 0x10D and HR 0x10C or 0x10A ([`userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs:113-122`](../../../../userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs#L113-L122 "MAC_SO"), `MAC_SO`, `RF_GF`).
 
