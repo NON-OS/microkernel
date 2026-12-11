@@ -12,13 +12,15 @@ handles public material only.
 nonos-apple-boot-object --stage-raw <boot.bin> --stage-elf <elf> \
     --kernel <kernel_attested.bin> --ed25519-pub <file> \
     --mldsa65-pub <file> --attest-root <file> --floor <n> --output <file> \
-    [--stage-trailer <file> --boot-record <file>]
+    (--stage-trailer <file> --boot-record <file> | --no-evidence)
 ```
 
 The first eight flags are required. `--stage-elf` is the ELF of the stage, read for the
 symbols that say where the kernel goes (`src/elf_symbol.rs`) and where its
 relocation table lies, for the measurement of the stage it prints
-(`src/stage_measure.rs`). `--stage-trailer` and `--boot-record` go together:
+(`src/stage_measure.rs`). `--stage-trailer` and `--boot-record` go together, and are required unless
+`--no-evidence` says the object is meant to go without (the kernel then stops
+at its check of the stage):
 the trailer `nonos-stark-enroll apple-stage1` wrote for that measurement and
 the boot-root record signed for its root, appended after the kernel as the
 stage reads them (`src/evidence.rs`,

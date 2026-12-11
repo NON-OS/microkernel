@@ -1876,11 +1876,15 @@ nonos-mk-apple-boot-object: $(APPLE_BOOT_OBJECT_TOOL)
 	@$(MAKE) --no-print-directory nonos-mk-apple-stage1
 	@$(MAKE) --no-print-directory nonos-mk-apple-stage-evidence
 	@mkdir -p $(APPLE_BOOT_OBJECT_OUT)
-	@$(APPLE_BOOT_OBJECT_TOOL) --stage-raw $(APPLE_STAGE1_OUT)/boot.bin \
+	@# The record is looked for when this line runs, after the evidence step
+	@# above wrote it; without one the tool refuses unless APPLE_NO_EVIDENCE=1.
+	@if [ -f $(APPLE_STAGE_RECORD) ]; then \
+		evidence="--stage-trailer $(APPLE_STAGE_TRAILER) --boot-record $(APPLE_STAGE_RECORD)"; \
+	elif [ "$(APPLE_NO_EVIDENCE)" = 1 ]; then evidence=--no-evidence; fi; \
+	$(APPLE_BOOT_OBJECT_TOOL) --stage-raw $(APPLE_STAGE1_OUT)/boot.bin \
 		--stage-elf $(APPLE_STAGE1_ELF) --kernel $(APPLE_KERNEL) \
 		--ed25519-pub $(NONOS_TRUST_ANCHOR_PUBKEY) --mldsa65-pub $(KERNEL_MLDSA65_PUB) \
-		--attest-root $(ARM_KERNEL_ATTEST_ROOT_BIN) \
-		$(if $(wildcard $(APPLE_STAGE_RECORD)),--stage-trailer $(APPLE_STAGE_TRAILER) --boot-record $(APPLE_STAGE_RECORD)) \
+		--attest-root $(ARM_KERNEL_ATTEST_ROOT_BIN) $$evidence \
 		--floor $(APPLE_ROLLBACK_FLOOR) --output $(APPLE_BOOT_OBJECT_OUT)/boot.bin
 
 # The evidence the kernel checks the stage against, as nonos-mk-arm-boot-evidence
@@ -1985,7 +1989,7 @@ nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 		--stage-elf $(APPLE_STAGE1_OUT)/stage1-semihosting.elf \
 		--kernel $(APPLE_STAGE1_SCRATCH)/kernel-attested.bin \
 		--ed25519-pub $(APPLE_STAGE1_SCRATCH)/ed25519.pub --mldsa65-pub $(APPLE_STAGE1_SCRATCH)/mldsa65.pub \
-		--attest-root $(APPLE_STAGE1_SCRATCH)/kernel-root.bin --floor 0 \
+		--attest-root $(APPLE_STAGE1_SCRATCH)/kernel-root.bin --floor 0 --no-evidence \
 		--output $(APPLE_STAGE1_SCRATCH)/boot-object.bin
 	@python3 scripts/check_apple_stage1.py --stage $(APPLE_STAGE1_OUT)/stage1-semihosting.bin \
 		--elf $(APPLE_STAGE1_OUT)/stage1-semihosting.elf \
