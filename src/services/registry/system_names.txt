@@ -323,6 +323,7 @@ endpoint.tool.dotenv-linter.reply
 endpoint.tool.grex.reply
 endpoint.tool.huniq.reply
 endpoint.tool.install.reply
+endpoint.tool.js.reply
 endpoint.tool.jsonxf.reply
 endpoint.tool.libc-test.reply
 endpoint.tool.model-fetch.reply
@@ -331,6 +332,7 @@ endpoint.tool.recon-probe.reply
 endpoint.tool.ripgrep.reply
 endpoint.tool.sd.reply
 endpoint.tool.tokei.reply
+endpoint.tool.wasm.reply
 endpoint.toolkit.reply
 endpoint.user_files.reply
 endpoint.wallpaper.reply
@@ -393,6 +395,7 @@ tool.dotenv-linter
 tool.grex
 tool.huniq
 tool.install
+tool.js
 tool.jsonxf
 tool.libc-test
 tool.model-fetch
@@ -401,6 +404,7 @@ tool.recon-probe
 tool.ripgrep
 tool.sd
 tool.tokei
+tool.wasm
 toolkit
 user_files
 vfs_pool
