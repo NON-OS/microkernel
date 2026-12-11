@@ -18,9 +18,9 @@ roles, each rasterised at its own size for every optical step, so a label is
 drawn from a face cut for its size, never a scaled one. Geist faces carry
 their kerning, measured by shaping each pair with HarfBuzz at the weight.
 
-Roles at 1080 lines: label Geist 500 15 px, value JetBrains Mono 15 px,
-telemetry JetBrains Mono 12 px, verified Geist 500 28 px, and its time in
-JetBrains Mono 28 px. A step multiplies
+Roles at 1080 lines: label Geist 500 15 px, value JetBrains Mono 15 px
+(the telemetry row of the frame grid shares it), verified Geist 500 28 px,
+and its time in JetBrains Mono 28 px. A step multiplies
 them; the loader takes the step nearest its display height over 1080."""
 
 import io
@@ -33,8 +33,8 @@ CAPS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·.-/+:"
 MONO = None  # the characters the loader draws: charset.py
 VERIFIED = " VERIFIED"
 TIME = " ·0123456789.s"
-ROLES = [("geist", 500, 15, CAPS), ("mono", 0, 15, MONO), ("mono", 0, 12, MONO),
-         ("geist", 500, 28, VERIFIED), ("mono", 0, 28, TIME)]
+ROLES = [("geist", 500, 15, CAPS), ("mono", 0, 15, MONO), ("geist", 500, 28, VERIFIED),
+         ("mono", 0, 28, TIME)]
 
 
 def byte_of(ch):
