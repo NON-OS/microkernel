@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A page asked of a network still connecting waits for it, says how far it
-//! has got, and gives up with a reason after a bound. The first page after
-//! a cold boot used to fail at net.anon first "not connected yet".
+//! has got, and gives up with a reason after a bound, so the first page after
+//! a cold boot does not fail at net.anon first "not connected yet".
 
 use super::fetch_fixtures::{step, url_of};
 use super::fetch_wire::FakeWire;

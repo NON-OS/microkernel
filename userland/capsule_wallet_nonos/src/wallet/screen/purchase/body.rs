@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The content of a purchase, top to bottom: the lead, at an escrow consent
+//! The content of a purchase, top to bottom: its lead, at an escrow consent
 //! the terms of the escrow, the rows, then the consent detail line, or a
 //! the form of voucher channel.
 

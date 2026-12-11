@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Create an empty file. Open it with O_CREATE, then close the descriptor the
-//! server hands back so the store does not leak a handle for a file we only
-//! wanted to bring into existence.
+//! server hands back so the store does not leak a handle for a file only
+//! meant to be brought into existence.
 
 use alloc::vec;
 use alloc::vec::Vec;

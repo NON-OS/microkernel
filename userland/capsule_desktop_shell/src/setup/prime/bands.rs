@@ -23,9 +23,9 @@ pub const DESK_Z: u32 = 1;
 /// The band of the chrome: over every application window, under the boot splash
 /// (4_000_000), which covers the whole screen while the system starts.
 ///
-/// The shell used to hold one surface only, in the band of the desk, so its menus,
-/// the Launchpad, the right-click menu, toasts and consent dialogs all drew
-/// under any window open where they opened, while their clicks were still
-/// meant for them. The compositor keeps one layer per process and band, so
-/// the shell holds both without anything new being granted to it.
+/// The shell holds a surface here as well as in the band of the desk: with only
+/// the desk, its menus, the Launchpad, the right-click menu, toasts and
+/// consent dialogs would draw under any window open where they opened, though
+/// their clicks were meant for them. The compositor keeps one layer per
+/// process and band, so the shell holds both without anything new granted.
 pub const CHROME_Z: u32 = 3_000_000;

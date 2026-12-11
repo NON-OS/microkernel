@@ -53,7 +53,7 @@ pub struct Context {
     pub store_apps: crate::state::ctx::store_apps::StoreApps,
     pub next_request_id: u32,
     /// Entries at the VFS root, shown as icons on the desktop. Loaded lazily
-    /// once the vfs_pool service is up, then refreshed after we mutate it.
+    /// once the vfs_pool service is up, then refreshed after the shell mutates it.
     pub desktop_items: alloc::vec::Vec<crate::vfs_client::Entry>,
     /// Which menu-bar title is open, and the pointer over its drop-down.
     pub menubar: MenubarState,

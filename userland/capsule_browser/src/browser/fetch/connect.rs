@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Making a connection without holding the window while it is made. The
-//! connect used to be one call that waited up to nine seconds, and nothing
-//! was drawn or answered meanwhile. Now it is started and polled once a
-//! tick, and the first bytes go out in the tick it is accepted.
+//! Making a connection without holding the window while it is made. One
+//! blocking call can wait up to nine seconds with nothing drawn or answered
+//! meanwhile, so the connect is started and polled once a tick, and the
+//! first bytes go out in the tick it is accepted.
 
 use super::types::Fetch;
 use super::wire::{HostFail, Resolved, Wire, WRITABLE};

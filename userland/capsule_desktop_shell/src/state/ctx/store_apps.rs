@@ -29,7 +29,7 @@ pub struct StoreApps {
     /// tick so one dropped in after boot appears without a restart.
     pub pkg_files: alloc::vec::Vec<alloc::string::String>,
     pub pkg_files_loaded: bool,
-    /// Pid the installer handed back for each store app we have launched, so a
+    /// Pid the installer handed back for each store app the shell launched, so a
     /// second click focuses that window instead of loading another copy. An
     /// entry is dropped once its pid stops accepting control frames.
     pub installed_pids: alloc::collections::BTreeMap<alloc::vec::Vec<u8>, u32>,

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Count lines, words and bytes in files; -l, -w and -c select columns. With
-//! more than one file each row is named and a total follows; it used to count
-//! the first file and drop the rest.
+//! more than one file every file is counted, each row is named and a total
+//! follows.
 
 use alloc::vec::Vec;
 

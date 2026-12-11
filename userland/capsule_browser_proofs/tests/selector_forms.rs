@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Form pseudo-classes evaluated from markup, where :enabled, :optional and
-//! :link used to hold for every element and the rest never held. Expected
-//! counts are the querySelectorAll of Chromium on this form.
+//! Form pseudo-classes evaluated from markup: :enabled, :optional, :link and
+//! the rest each hold only for the elements they describe. Expected counts
+//! are the querySelectorAll of Chromium on this form.
 
 use capsule_browser_proofs::browser::{css, dom};
 

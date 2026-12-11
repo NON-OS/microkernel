@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 #![cfg(test)]
-//! Keyboard focus leaves the address bar: the bar used to start focused and
-//! nothing but Enter ever cleared it, so Space typed a space into the URL
-//! instead of scrolling and a page field never received a key.
+//! Keyboard focus leaves the address bar: the bar does not start focused and
+//! more than Enter clears it, so Space scrolls rather than typing into the
+//! URL, and a page field receives its keys.
 
 use crate::browser::omnibox::{focus_after, route, Focus, Region, Route};
 use nonos_app_skeleton::{KEY_PAGE_DOWN, KEY_UP};

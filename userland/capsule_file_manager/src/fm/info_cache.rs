@@ -28,9 +28,9 @@ use super::state::State;
 pub type DirWalk = (String, Option<(u32, u32, u64, bool)>);
 
 /// Bring `state.dir_info` in line with what the cursor is on, at most one vfs
-/// round-trip per distinct directory. Runs before paint, never inside it: the
-/// panel used to walk the store on every frame, which is a blocking IPC call on
-/// a path that has to hold a frame budget.
+/// round-trip per distinct directory. Runs before paint, never inside it: a
+/// walk of the store on every frame is a blocking IPC call on a path that has
+/// to hold a frame budget.
 pub fn sync_info(state: &mut State) {
     if state.screen != Screen::Browse {
         return;

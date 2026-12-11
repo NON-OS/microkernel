@@ -17,9 +17,9 @@
 //! Where the selection of the Wi-Fi panel may stand. It runs over the scanned
 //! networks and then the saved ones, so it is kept inside that list.
 //!
-//! It used to be kept inside the adapter list instead: with one adapter,
-//! every return to the Wi-Fi page put the selection back on the first
-//! network, whichever one it had been on.
+//! Kept inside the adapter list instead, with one adapter every return to
+//! the Wi-Fi page would put the selection back on the first network,
+//! whichever one it had been on.
 
 /// The cursor, kept inside `rows` rows (the networks, then the saved ones).
 pub fn kept_in(cursor: usize, rows: usize) -> usize {

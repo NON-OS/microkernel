@@ -97,10 +97,10 @@ fn every_refusal_of_a_head_is_left_to_the_poll() {
     assert!(POLL.contains("ctx.damage.mark_full(ctx.width, ctx.height);"));
 }
 
-/// A mirrored output that would not answer SURFACE used to have every head
+/// A mirrored output that will not answer SURFACE does not have every head
 /// let go, primed again and the whole screen marked on each 500 ms poll,
-/// while nothing on screen moved. Only the outputs not held are asked
-/// again now, and a poll where none of them answers repaints nothing.
+/// while nothing on screen moves. Only the outputs not held are asked
+/// again, and a poll where none of them answers repaints nothing.
 #[test]
 fn a_poll_asks_only_for_the_heads_not_held() {
     let missing = |outputs, have: &[u16]| heads_missing(outputs, have).collect::<Vec<_>>();

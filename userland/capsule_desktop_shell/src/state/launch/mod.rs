@@ -16,11 +16,11 @@
 
 //! A Launchpad launch the installer is still working on. The load reads the
 //! app artifacts out of the store and runs the whole verify and attestation
-//! before the installer answers, which takes seconds; the shell used to wait
-//! for that answer inside its frame loop, up to 30 s with nothing drawn. The
-//! call now gets a short budget, and a load still running when it ends is
-//! followed from here, on the turns of the shell, until the app shows up or the
-//! installer is known to have finished without it.
+//! before the installer answers, which takes seconds: waited for inside the
+//! frame loop, that is up to 30 s with nothing drawn. So the call gets a
+//! short budget, and a load still running when it ends is followed from
+//! here, on the turns of the shell, until the app shows up or the installer is
+//! known to have finished without it.
 //!
 //! The late answer of the installer cannot be read: it lands in the shell reply
 //! inbox, where the next call the shell makes drops it as not its own. Two

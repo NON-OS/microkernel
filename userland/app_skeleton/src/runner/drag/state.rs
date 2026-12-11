@@ -67,7 +67,7 @@ impl DragState {
 
     /// The size of the display for a step of this drag: the one read at its first
     /// step, or the answer of `read` when none was. A failed read is not kept, so
-    /// the next step asks again.
+    /// the following step asks again.
     pub(in crate::runner) fn display_or(
         &mut self,
         read: impl FnOnce() -> Option<(u32, u32)>,

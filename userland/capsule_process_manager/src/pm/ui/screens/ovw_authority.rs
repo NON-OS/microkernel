@@ -16,7 +16,7 @@
 
 //! How the dangerous authority of the machine is spread, and what has moved.
 //!
-//! This card used to read "20" over "of 44 processes". That number is already on
+//! This card does not read "20" over "of 44 processes". That number is already on
 //! screen as a column of shields, and it answers a question nobody asks: whether
 //! twenty capsules are privileged matters far less than which authority they
 //! hold, because the four sensitive classes are not interchangeable. One capsule

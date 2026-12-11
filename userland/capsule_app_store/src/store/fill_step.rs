@@ -21,7 +21,7 @@ use super::fill_order::next;
 use super::market::Failure;
 use super::state::State;
 
-/// How soon the next step runs while there is one: quick enough that the
+/// How soon the following step runs while there is one: quick enough that the
 /// pane fills as the cursor lands, without a busy loop.
 pub const STEP_MS: i64 = 30;
 

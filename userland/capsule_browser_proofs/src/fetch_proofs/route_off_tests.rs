@@ -16,9 +16,9 @@
 
 //! With Nym or Tor chosen and its service gone, nothing leaves direct:
 //! not the navigation, a stylesheet, an image, a script, a relaunch, nor a
-//! request on a direct connection kept from a page before. A route that was
-//! off used to mean direct, and the later fetches of the old page went out in
-//! the clear.
+//! request on a direct connection kept from a page before. A route that is
+//! off never means direct, so an earlier page later fetches never go out
+//! in the clear.
 
 use super::fetch_fixtures::url_of;
 use super::fetch_wire::FakeWire;

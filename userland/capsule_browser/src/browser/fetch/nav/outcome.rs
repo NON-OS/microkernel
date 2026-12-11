@@ -20,8 +20,8 @@ use alloc::string::String;
 
 use crate::browser::state::{State, View};
 
-/// Whether `raw` is a redirect that finish() will follow rather than show;
-/// the page on screen stays until the response that will replace it.
+/// Whether `raw` is a redirect that finish() follows rather than shows;
+/// the page on screen stays until the response that replaces it.
 pub(super) fn redirect(raw: &[u8]) -> bool {
     let Some(sep) = raw.windows(4).position(|w| w == b"\r\n\r\n") else { return false };
     let Ok(head) = core::str::from_utf8(&raw[..sep]) else { return false };

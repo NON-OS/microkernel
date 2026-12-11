@@ -32,9 +32,9 @@ const REPLY_CAP: usize = 16384;
 
 /// The listing, or `None` when the VFS did not answer.
 ///
-/// An empty `Vec` used to mean both "no reply" and "the directory is empty",
-/// so callers could not adopt an empty listing without risking a blank desktop
-/// on a transient failure. They are separate answers now.
+/// "No reply" and "the directory is empty" are separate answers, so callers
+/// can adopt an empty listing without risking a blank desktop on a transient
+/// failure.
 pub fn list(prefix: &[u8]) -> Option<Vec<Entry>> {
     let body = owner_body(prefix);
     let mut rx = vec![0u8; REPLY_CAP];

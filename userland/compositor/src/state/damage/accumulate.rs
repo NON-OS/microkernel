@@ -17,12 +17,11 @@
 //! Taking a rectangle in, and coalescing until no two touch that are worth
 //! one rectangle.
 //!
-//! Folding a rectangle into the first one it touched used to stop there, but
-//! the grown rectangle could now overlap another one held: the pixels both
-//! covered were composed twice a frame, and a run of small damage along a
-//! line kept the set full of overlapping pieces. The grown one is taken out
-//! and put in again now, so it keeps folding until nothing it touches is
-//! worth folding.
+//! A rectangle folded into the first one it touches can then overlap another
+//! one held, so the grown one is taken out and put in again, and it keeps
+//! folding until nothing it touches is worth folding. Stopping after one fold
+//! would compose the pixels both cover twice a frame, and a run of small
+//! damage along a line would keep the set full of overlapping pieces.
 //!
 //! Two that touch are folded unless the box round them would compose more
 //! than `SLACK` pixels beyond the two drawn apart (overlap counted twice). A

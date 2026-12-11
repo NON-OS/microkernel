@@ -18,8 +18,8 @@
 //! id: the window of an app id is fixed in its manifest, so every instance of an
 //! app opens a window with the same id, and only the pid tells them apart. An app
 //! can have several (one per numbered instance), so the dock running mark
-//! is "any window of this app is open", not the last event seen: closing a
-//! second terminal used to put the mark out while the first was still up.
+//! is "any window of this app is open", not the last event seen, so closing
+//! a second terminal leaves the mark on while the first is still up.
 //! The app a closing window belonged to is remembered from its open, since
 //! the closing process may already be gone from the service registry.
 

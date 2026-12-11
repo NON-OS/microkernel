@@ -39,7 +39,7 @@ impl Tabs<'_> {
         s.px(ICON).saturating_add(s.px(u32::from(SPACE.sm)))
     }
 
-    /// The square of the lead, centred down the left end of `lane`, and the lane
+    /// A tab lead square, centred down the left end of `lane`, and the lane
     /// left for the label. Without a lead the lane is returned as given.
     pub(super) fn lead(&self, i: usize, lane: Rect) -> (Option<Rect>, Rect) {
         if self.lead_w(i) == 0 {

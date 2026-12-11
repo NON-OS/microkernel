@@ -16,10 +16,10 @@
 
 //! Where the candidates of Tab are shown and how they are laid out.
 //!
-//! They used to be printed as one line into the output of the last command, again
-//! on every Tab. Now they are a list beside the prompt that the next key takes
-//! away: columns as wide as the longest name, filled down then across, cut to
-//! a few rows with a count of the rest. Nothing goes into the scrollback.
+//! A list beside the prompt that the next key takes away, rather than one
+//! line printed into the output of the last command again on every Tab: columns
+//! as wide as the longest name, filled down then across, cut to a few rows
+//! with a count of the rest. Nothing goes into the scrollback.
 
 /// The most rows the list takes; past them it says how many more there are.
 pub const MAX_ROWS: usize = 8;

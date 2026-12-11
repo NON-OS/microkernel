@@ -1,5 +1,5 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Positional pseudo-classes the engine used to drop as never-matching
+//! Positional pseudo-classes, matched rather than dropped as never-matching
 //! (nth-last-child, the of-type family), :empty with whitespace (content,
 //! as Chromium counts it) and :scope. Expected counts are those of Chromium.
 

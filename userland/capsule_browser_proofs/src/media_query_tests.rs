@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The matchMedia of a script is judged by the stylesheet @media parser at
 //! the document viewport (qjs_bridge/media.rs), so a page breakpoints
-//! answer as its CSS does rather than false to everything, as they used to.
+//! answer as its CSS does rather than false to everything.
 
 use crate::browser::css::color::media_query_matches;
 

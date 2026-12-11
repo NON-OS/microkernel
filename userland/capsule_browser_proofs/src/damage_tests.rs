@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 #![cfg(test)]
-//! Repaints cover what changed. A keystroke in the address bar used to
-//! repaint about 935k pixels to change the 43k of the pill.
+//! Repaints cover what changed. A keystroke in the address bar repaints
+//! the 43k pixels of the pill, not about 935k.
 
 use nonos_toolkit::widgets::Rect;
 

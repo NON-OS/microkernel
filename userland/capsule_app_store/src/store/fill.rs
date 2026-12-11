@@ -16,9 +16,9 @@
 
 //! Asking the market about listings, one step per tick.
 //!
-//! A selection used to cost three market calls on the spot, and so did every
-//! keystroke in the search field, since typing moves the cursor: with a slow
-//! market, each letter froze the window for up to three timeouts. Now a
+//! A selection asks the market nothing on the spot, nor does a keystroke in
+//! the search field (typing moves the cursor), since three calls there would
+//! freeze the window for up to three timeouts per letter on a slow market. A
 //! key or a click only moves the cursor and the next tick asks, once per
 //! listing per catalogue. The selected listing goes first; after it, each
 //! the description of listing is asked in turn so the search can match it.

@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! A key that changed the input line and nothing else repaints the input row
-//! alone: the frame reports that row as its damage and paints only it, where
-//! every key used to redraw the whole window. Anything else on screen that
+//! alone: the frame reports that row as its damage and paints only it,
+//! rather than redrawing the whole window for every key. Anything else on screen that
 //! moved (a block, the scrollback, a panel, a mode, the tab, the size) makes
 //! the fingerprint differ, and the frame is drawn whole. A tick that changed
 //! the splash uptime row and nothing else reports that row the same way.

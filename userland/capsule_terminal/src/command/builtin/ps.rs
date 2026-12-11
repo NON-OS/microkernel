@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `ps`: every process in the table of the kernel, with its parent and state. It
-//! printed the fixed service list `capsules` used to, which was neither every
-//! process nor anything about them but whether a name was registered.
+//! `ps`: every process in the table of the kernel, with its parent and state,
+//! rather than a fixed service list, which is neither every process nor
+//! anything about them but whether a name is registered.
 
 use alloc::vec::Vec;
 

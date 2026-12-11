@@ -17,11 +17,11 @@
 //! `capsules`: every capsule running, by name, with the capabilities the
 //! kernel granted it.
 //!
-//! It used to look up a fixed list of 24 service names and print "[live]" or
-//! "[absent]" for each: capsules off the list never showed, nothing it printed
-//! was a capability, and an absent name read as a failure when the build
-//! simply had no such capsule. The names now come from the process table and
-//! the capabilities from the attestation registry `receipt` reads.
+//! The names come from the process table and the capabilities from the
+//! attestation registry `receipt` reads, not from a fixed list of service
+//! names marked "[live]" or "[absent]": such a list misses capsules off it,
+//! prints no capability, and reads an absent name as a failure when the
+//! build simply has no such capsule.
 
 use alloc::vec::Vec;
 

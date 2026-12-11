@@ -59,7 +59,7 @@ pub struct Power {
     pub tide: Tide,
 }
 
-/// The most agent sessions the plant keeps, the bound per of the engine
+/// The most sessions the plant keeps for agents, the bound per of the engine
 /// model a window (`engine_agent`, abi/event_log.md).
 pub const SESSIONS_KEPT: usize = 128;
 

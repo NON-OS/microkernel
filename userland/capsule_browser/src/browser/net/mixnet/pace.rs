@@ -36,10 +36,10 @@ use alloc::vec::Vec;
 /// pointer. Waiting longer for an answer that has not arrived stops the
 /// whole application: the reader cannot move the window, reach a menu or
 /// stop the page, and the browser looks like it has crashed when it is in
-/// fact waiting patiently. Bytes for the exit used to wait 15 s, and then
-/// up to 75 s over several calls while a cold mixnet session opened. A
-/// frame left unanswered now stays asked, and later ticks ask it again
-/// under the same number (`conv`).
+/// fact waiting patiently, so bytes for the exit never wait 15 s, nor up to
+/// 75 s over several calls while a cold mixnet session opens. A frame left
+/// unanswered stays asked, and later ticks ask it again under the same
+/// number (`conv`).
 pub const POLL_MS: u64 = 60;
 
 /// What a tick may spend waiting on proxies before it lets the window draw.

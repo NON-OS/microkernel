@@ -15,9 +15,9 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The first window of an app goes to the process started for it at boot, which
 //! waits idle for an open (app_skeleton runner/idle.rs), before any new
-//! instance is spawned. A dock click used to ask the kernel for a new
-//! instance first, so the boot Terminal never had a window and the first
-//! open spawned "app.terminal.1": two processes for one window. Pure; held
+//! instance is spawned. Asking the kernel for a new instance first would
+//! leave the boot Terminal without a window and make the first open spawn
+//! "app.terminal.1": two processes for one window. Pure; held
 //! in desktop_proofs.
 
 /// How an app with no window open is opened.

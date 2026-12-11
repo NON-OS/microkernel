@@ -15,8 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Print the first lines of files (default ten, -n or -<count> to change).
-//! With more than one file each is headed by its name; it used to read only
-//! the last one named.
+//! With more than one file each is read in turn, headed by its name.
 
 use alloc::vec::Vec;
 

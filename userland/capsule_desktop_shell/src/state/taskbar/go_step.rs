@@ -14,11 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a menubar item that names an app does. Each click on Go > Terminal
-//! used to start another window, up to the limit of the app, while the one already
-//! open (perhaps minimised) stayed where it was. An app with a window open is
-//! brought forward instead, restored if it was minimised, as its dock tile
-//! does; only an app with none opens one.
+//! What a menubar item that names an app does. A click on Go > Terminal does
+//! not start another window while one is already open (perhaps minimised):
+//! an app with a window open is brought forward, restored if it was
+//! minimised, as its dock tile does; only an app with none opens one.
 
 use super::types::TaskbarState;
 

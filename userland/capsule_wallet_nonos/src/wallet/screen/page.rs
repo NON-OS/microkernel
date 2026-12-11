@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What every wallet screen does around its own content: the presses the
-//! frame placed (back, dismiss, the pinned actions), and the lead sentence.
+//! frame placed (back, dismiss, the pinned actions), and its lead sentence.
 
 use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::widgets::Rect;

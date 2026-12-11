@@ -16,13 +16,12 @@
 
 //! A script `el.style`: one property of a style attribute read or written.
 //!
-//! Writing used to append `name:value;` to the attribute on every set and
-//! reading answered nothing at all. So the menu toggle on most sites,
-//! `s.display = s.display === 'none' ? 'block' : 'none'`, read undefined
-//! every time and could close a menu but never open it again, and code that
-//! moves an element each frame grew its style attribute without end. A set
-//! now replaces the declaration of the property, an empty value removes it, and
-//! a read answers what the attribute holds, as CSSStyleDeclaration does.
+//! A set replaces the declaration of the property, an empty value removes it,
+//! and a read answers what the attribute holds, as CSSStyleDeclaration
+//! does. The menu toggle on most sites,
+//! `s.display = s.display === 'none' ? 'block' : 'none'`, needs the read to
+//! open a menu again, and code that moves an element each frame needs a set
+//! that replaces, or its style attribute grows without end.
 
 use alloc::string::{String, ToString};
 

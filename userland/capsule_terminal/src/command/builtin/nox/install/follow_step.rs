@@ -22,7 +22,7 @@ use super::{Follow, Step, DEADLINE_MS, PROBE_GAP_MAX_MS};
 const NO_OUTCOME: i32 = -2;
 
 impl Follow {
-    /// The next step, given the new child if one has appeared.
+    /// The step to take, given the new child if one has appeared.
     pub fn step(&self, now_ms: i64, found: Option<u32>) -> Step {
         if let Some(pid) = found {
             return Step::Loaded(pid);
@@ -42,7 +42,7 @@ impl Follow {
     }
 
     /// What a probe found. Answered, the load is over and its status
-    /// settles the next step; unanswered, the next probe waits twice as long.
+    /// settles the step after; unanswered, the next probe waits twice as long.
     pub fn probed(&mut self, now_ms: i64, answer: Option<i32>) {
         if answer.is_some() {
             self.served = answer;

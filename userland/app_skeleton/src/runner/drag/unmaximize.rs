@@ -17,9 +17,9 @@
 //! past `UNMAXIMIZE_PX` from its press, the window goes back to the size it
 //! had before it was maximized, put where the pointer holds the title bar
 //! at the same share of its width, and the drag goes on moving it from
-//! there. A drag of a maximized window used to do nothing: every step was
-//! clamped back to the full-screen rect. Pure, so the host proofs hold it
-//! (desktop_proofs drag_tests unmaximize).
+//! there, rather than every step being clamped back to the full-screen
+//! rect. Pure, so the host proofs hold it (desktop_proofs drag_tests
+//! unmaximize).
 
 /// How far the pointer must move, in pixels each way, before a drag takes
 /// a maximized window out of it: a press that only shakes stays a press,

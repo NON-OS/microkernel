@@ -4,7 +4,7 @@
 
 //! Draw one Launchpad tile: a desktop app uses its own artwork, an installed
 //! tool uses its shipped glyph (or a generated tile when it has none), a
-//! capsule-store app uses the generated tile since it ships no artwork we
+//! capsule-store app uses the generated tile since it ships no artwork to
 //! embed, and all three carry a centred label underneath.
 
 use super::cells::cell_origin;

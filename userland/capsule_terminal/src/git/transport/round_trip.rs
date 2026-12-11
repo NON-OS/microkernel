@@ -70,9 +70,9 @@ pub(super) fn round_trip(https: &mut Https, request: Vec<u8>) -> Result<Vec<u8>,
 /// anything else.
 ///
 /// The connection goes over the route the transport was made with, the
-/// network the person chose. It used to dial the host directly whatever
-/// that choice was, so every clone named this machine to the remote and
-/// asked for the name of the remote in the clear. A route that is down, or a
+/// network the person chose. Dialing the host directly whatever that choice
+/// was would name this machine to the remote on every clone and ask for the
+/// the name of remote in the clear. A route that is down, or a
 /// network that will not carry the connection, is unreachable with its
 /// reason kept for the person; nothing tries another way.
 ///

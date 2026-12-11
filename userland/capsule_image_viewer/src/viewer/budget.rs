@@ -17,7 +17,7 @@
 //! The largest file and the largest image the viewer takes in.
 //!
 //! The vfs client stops at the byte limit it is given without saying the file
-//! went on, so a file past the limit used to arrive cut short and fail as a
+//! went on, so a file past the limit would arrive cut short and fail as a
 //! damaged image; one byte past the limit tells the two apart. A decoded image
 //! is copied out of the surface of the decoder into the heap at four bytes a pixel
 //! (and rotating it holds a second copy), so an image with too many pixels

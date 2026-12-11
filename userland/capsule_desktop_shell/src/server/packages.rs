@@ -24,7 +24,7 @@ use crate::state::Context;
 
 /// Rescan /pkgs and adopt the result only when it changed, mirroring the
 /// installed-app adoption: a transient empty reply before vfs_pool answers
-/// never wipes a list we already have.
+/// never wipes a list already held.
 pub fn refresh(ctx: &mut Context) {
     let Some(listed) = crate::vfs_client::list(b"/pkgs") else {
         return;

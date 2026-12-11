@@ -16,9 +16,9 @@
 
 //! Which network the requests of the wallet went over, as the screens say it.
 //!
-//! The status line used to say "Nym" whenever net.nym answered a health
-//! check, while every request went straight to the RPC host. It now says
-//! the route the last check actually took, and nothing before the first.
+//! The status line says the route the last check actually took, and nothing
+//! before the first, not "Nym" whenever net.nym answers a health check,
+//! which says nothing of where the requests go.
 
 use super::wallet_route::WalletRoute;
 

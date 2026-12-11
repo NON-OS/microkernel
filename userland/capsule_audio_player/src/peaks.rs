@@ -17,12 +17,11 @@
 //! The waveform of a track built as it decodes, in memory that does not grow with
 //! the track.
 //!
-//! The waveform used to be drawn from the PCM of the whole track held at once:
-//! about 42 MB for four minutes of stereo at 44.1 kHz, more than the player
-//! heap, so an ordinary song ran it out of memory. Only the loudest sample of
-//! each stretch is kept here instead. When the stretches fill `MAX_PEAKS`,
-//! neighbours merge and each stretch doubles, so a track of any length holds
-//! at most `MAX_PEAKS` of them, still far finer than the bars drawn.
+//! Only the loudest sample of each stretch is kept, not the whole track
+//! PCM: that is about 42 MB for four minutes of stereo at 44.1 kHz, more
+//! than the heap of the player. When the stretches fill `MAX_PEAKS`, neighbours
+//! merge and each stretch doubles, so a track of any length holds at most
+//! `MAX_PEAKS` of them, still far finer than the bars drawn.
 
 extern crate alloc;
 use alloc::vec;

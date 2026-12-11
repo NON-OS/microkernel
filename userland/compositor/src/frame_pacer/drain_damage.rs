@@ -17,12 +17,11 @@
 //! The damage of one frame, shown rectangle by rectangle.
 //!
 //! A rectangle leaves the accumulator when it is drained, before it is shown.
-//! When the display refused it (a gfx driver call that timed out under load,
-//! a present the kernel turned down) the frame used to end there with that
-//! rectangle gone: composed into the canvas but never on the screen, it
-//! stayed stale there until other damage happened to cover it or the next
-//! periodic full frame, seconds later. It goes back into the damage now, so
-//! the next frame shows it again.
+//! When the display refuses it (a gfx driver call that timed out under load,
+//! a present the kernel turned down) it goes back into the damage, so the
+//! frame after shows it again. Dropped there, it would be composed into the
+//! canvas but never on the screen, stale until other damage happened to
+//! cover it or the following periodic full frame, seconds later.
 
 use crate::state::damage::{DamageAccumulator, Rect};
 

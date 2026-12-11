@@ -26,7 +26,7 @@ use super::super::publisher::{binding_plan, Refused};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Why {
-    /// The entry itself: not sold, another payee, not our bond, no release.
+    /// The entry itself: not sold, another payee, not the bond of this wallet, no release.
     Entry(Refused),
     /// Below the MIN_BOND of the Bond (READ 33), or 0.
     BelowMinBond,

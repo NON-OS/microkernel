@@ -22,10 +22,10 @@ use super::numeric::numeric;
 /// Append what the reference `&entity;` names, the name given without its
 /// ampersand and semicolon.
 ///
-/// These used to fold onto ASCII lookalikes: an em dash arrived as two
-/// hyphens, a copyright sign as three characters in brackets, a non
-/// breaking space as an ordinary one. The bundled face carries all of them,
-/// so the substitution only ever cost fidelity and changed how lines wrap.
+/// None folds onto an ASCII lookalike (an em dash as two hyphens, a
+/// copyright sign as three characters in brackets, a non breaking space as
+/// an ordinary one): the bundled face carries all of them, so a substitute
+/// would only cost fidelity and change how lines wrap.
 ///
 /// Anything unrecognised is written back out as it arrived. A page carrying
 /// a reference this does not know is better read with the source visible

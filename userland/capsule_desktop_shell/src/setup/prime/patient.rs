@@ -17,7 +17,7 @@
 //! A setup step that may meet a busy peer, tried a few times with a short
 //! rest between. The compositor answers only between frames, and a full
 //! frame with its transfer to the display can outlast the budget of one call; a
-//! single late answer used to send the whole desktop setup round again.
+//! single late answer must not send the whole desktop setup round again.
 
 use nonos_libc::mk_idle_ms;
 

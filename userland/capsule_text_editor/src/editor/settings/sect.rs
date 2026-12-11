@@ -20,9 +20,9 @@
 
 use super::sects_a::{APPEARANCE, EDITING};
 
-/// The control of a row. Every kind has something behind it: the dropdowns the
-/// panel used to draw had nothing behind them to open, and a control that
-/// cannot be operated is not a disabled control, it is a picture of one.
+/// The control of a row. Every kind has something behind it: a dropdown with
+/// nothing behind it to open is a control that cannot be operated, not a
+/// disabled control but a picture of one.
 #[derive(Clone, Copy)]
 pub(super) enum Ctl {
     /// A switch over a bit of the state of the section.

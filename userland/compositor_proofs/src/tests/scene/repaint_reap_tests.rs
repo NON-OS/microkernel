@@ -27,8 +27,8 @@ use crate::tests::scene::frame_model::{layer, Screen};
 
 /// A window whose owner died without removing it: its surface stops
 /// attaching, and once the reaper drops it the screen must not keep showing
-/// it. The reaper used to hand back only the surface handle, so nothing
-/// repainted where the window had been until the next periodic full frame.
+/// it. The reaper hands back more than the surface handle, or nothing would
+/// repaint where the window had been until the next periodic full frame.
 #[test]
 fn a_reaped_window_does_not_stay_on_screen() {
     let (mut scene, mut acc) = (SceneTable::new(), DamageAccumulator::new());

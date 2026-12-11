@@ -17,8 +17,8 @@
 //! The blitter writes raw pixels through pointers, so the property that matters
 //! is containment: a fill or a composite must never touch a byte outside the
 //! destination surface, no matter how the source rectangle, clip, or layer
-//! placement is chosen. We back a real `Surface` with a guarded heap buffer and
-//! prove the guard bytes are untouched, plus that clipping is exact.
+//! placement is chosen. A real `Surface` is backed with a guarded heap buffer
+//! to prove the guard bytes are untouched, plus that clipping is exact.
 
 use super::blitter_canvas::*;
 use crate::damage::Rect;

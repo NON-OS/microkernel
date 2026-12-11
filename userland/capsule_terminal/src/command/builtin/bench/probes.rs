@@ -31,7 +31,7 @@ pub const SAMPLES: usize = 2048;
 /// say: a few hundred already puts a real value at the 99th percentile.
 pub const IPC_SAMPLES: usize = 256;
 
-/// Rounds used to find the cost of the counter. The floor of these is what gets
+/// Rounds that find the cost of the counter. The floor of these is what gets
 /// subtracted from every sample.
 pub const CALIBRATION: u32 = 512;
 

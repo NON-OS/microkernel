@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Selectors 4 specificity for the 36 reference cases, 22 of which the
-//! engine used to get wrong: pseudo-classes and :root count as classes,
-//! pseudo-elements as types, :is/:not/:has as their most specific argument,
-//! :where as nothing, nth-child(An+B of S) as a class plus S.
+//! Selectors 4 specificity for the 36 reference cases: pseudo-classes and
+//! :root count as classes, pseudo-elements as types, :is/:not/:has as their
+//! most specific argument, :where as nothing, nth-child(An+B of S) as a
+//! class plus S.
 
 use capsule_browser_proofs::browser::css::parse::parse_selectors;
 use capsule_browser_proofs::browser::css::specificity::specificity;

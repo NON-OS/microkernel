@@ -16,11 +16,11 @@
 
 //! The number of the next read on each open socket.
 //!
-//! net.sockets takes bytes out of the socket before its reply reaches us, and
-//! a reply that arrives after our 200 ms wait is dropped by the kernel. Each
-//! read therefore carries a number: a read that timed out is asked again with
-//! the same number and net.sockets hands back the same bytes, and only a read
-//! that was answered moves to the next number.
+//! net.sockets takes bytes out of the socket before its reply reaches the
+//! browser, and a reply that arrives after the 200 ms wait of the browser is
+//! dropped by the kernel. Each read therefore carries a number: a read that
+//! timed out is asked again with the same number and net.sockets hands back
+//! the same bytes, and only a read that was answered moves to the next number.
 
 use alloc::vec::Vec;
 

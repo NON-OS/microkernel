@@ -19,11 +19,11 @@
 //! A mapping is trusted only while the kernel still knows the surface. When
 //! the owner of a window exits without a scene remove (a crash, a kill, a guest
 //! that ends), the kernel drops the slot of the surface and keeps its frames as
-//! an orphan until every other holder releases them. The cache used to
-//! answer from its own copy of the mapping for good: the dead window was
-//! never reaped, it stayed drawn, and (before the kernel kept such frames)
-//! every composite over it read pages handed to someone else, which showed
-//! as tiles of other pictures where the window had been. Each lookup now
+//! an orphan until every other holder releases them. A cache answering
+//! from its own copy of the mapping for good would never reap the dead
+//! window, which would stay drawn, and without the kernel keeping such
+//! frames every composite over it would read pages handed to someone else,
+//! showing as tiles of other pictures where the window had been. Each lookup
 //! asks the kernel first (an attach the kernel already holds is answered
 //! from its record, with no new mapping and no new reference); a handle
 //! whose surface is gone is released at once, which frees the orphan, and
@@ -97,7 +97,7 @@ impl AttachCache {
     /// Look `handle` up for a composite. `in_scene` holds the handles the
     /// scene layers are drawn from. A full cache makes room by letting go
     /// of the least recently used mapping no layer is drawn from, and maps
-    /// nothing when there is none. It used to map such a surface afresh on
+    /// nothing when there is none, rather than map such a surface afresh on
     /// every composite without keeping it, a mapping leaked each frame.
     pub fn lookup(
         &mut self,

@@ -21,9 +21,9 @@
 //! The window of a running app asks for a path on its ticks (the editor and Files
 //! every tick, Music, Video and the image viewer about once a second, the
 //! Terminal twice a second), so it takes it within a second. Launching another
-//! instance on top of it used to open an empty window while the window
-//! already open took the file; so an app with a window open has that window
-//! raised (restored if minimised) to show it, and only an app with none is
+//! instance on top of it would open an empty window while the window already
+//! open took the file, so an app with a window open has that window raised
+//! (restored if minimised) to show it, and only an app with none is
 //! launched.
 
 use alloc::string::String;

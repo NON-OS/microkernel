@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The screen name in the bar, "Receive", and the lead sentence a screen
-//! is allowed.
+//! The name of the screen in the bar, "Receive", and the one lead sentence a
+//! screen is allowed.
 
 use nonos_app_skeleton::PaintBuffer;
 

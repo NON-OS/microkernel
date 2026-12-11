@@ -24,7 +24,7 @@ use crate::state::Uptime;
 const NO_OUTCOME: i32 = -2;
 
 impl Launch {
-    /// The next step, given the pid of the app if it has appeared.
+    /// The step to take, given the pid of the app if it has appeared.
     pub fn step(&self, now: Uptime, found: Option<u32>) -> Step {
         if let Some(pid) = found {
             return Step::Started(pid);
@@ -42,7 +42,7 @@ impl Launch {
     }
 
     /// What a probe found. Answered, the load is over and its status
-    /// settles the next step; unanswered, the next probe waits twice as long.
+    /// settles the step after; unanswered, the next probe waits twice as long.
     pub fn probed(&mut self, now: Uptime, answer: Option<i32>) {
         let now_ms = now.0;
         if answer.is_some() {

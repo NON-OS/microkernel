@@ -16,10 +16,10 @@
 
 //! Which way each connection leaves, decided for its host.
 //!
-//! The browser used to hold one route for everything, the network of the reader,
-//! so a .onion address went to the Nym mixnet (whose exits cannot reach
-//! it) or, with Direct chosen, to net.dns in the clear. A connection now
-//! takes its way from its own host, by the rule every other program uses
+//! A connection takes its way from its own host, not from one route for
+//! everything (the reader network), which would send a .onion address to
+//! the Nym mixnet (whose exits cannot reach it) or, with Direct chosen, to
+//! net.dns in the clear. The way follows the rule every other program uses
 //! (`nonos_route_link::for_host`): a .onion service lives inside Tor and
 //! goes through net.anon whatever the choice, or is
 //! refused when net.anon is not running. That is never weaker than the

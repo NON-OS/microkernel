@@ -18,9 +18,9 @@
 //!
 //! The document model is rebuilt from the text buffer on every edit, and the
 //! text carries headings (a leading `#`) but no bold, italic, colour, font or
-//! size. Those used to be written into the model alone, so the next keystroke
-//! rebuilt it and they were gone; Export rebuilt it too, so no exported file
-//! ever carried them. Each byte of the buffer now has a `Mark`, moved with the
+//! size. Written into the model alone, those would be gone at the next
+//! keystroke rebuild, and Export rebuilds too, so no exported file would
+//! carry them. Instead each byte of the buffer has a `Mark`, moved with the
 //! text by the one edit path (`splice`), and each line an alignment, and the
 //! rebuild lays both back over the fresh model.
 //!

@@ -43,7 +43,7 @@ and what 0.9.2 does flow by flow is in
   over one TLS 1.3 connection, stepped a slice per tick (`src/wallet/net/step`).
   A direct socket sends at the payload of most one call frame per send
   (`src/wallet/net/send_cap.rs`).
-- **Signing.** A payment or a staking transaction is planned, reviewed on a
+- **Signing.** A payment or a staking transaction is prepared, reviewed on a
   fresh nonce, fee and gas estimate, and signed only by the Confirm of the review,
   through the keyring generic `OP_SIGN_TX` under the picked chain id
   (`src/wallet/act`, `src/wallet/send`). It is broadcast once and its receipt

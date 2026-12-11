@@ -16,10 +16,10 @@
 
 //! What the prompt says while a history search runs.
 //!
-//! It used to be a lone `?` and the needle cut to the width of the working
-//! directory, so `he` typed at `~` showed as `?h`. Now it names the mode, says
-//! when nothing matches, and shows the needle in full, or its end when the
-//! room runs out, since the end is where the reader is typing.
+//! It names the mode, says when nothing matches, and shows the needle in
+//! full, or its end when the room runs out, since the end is where the reader
+//! is typing. A lone `?` with the needle cut to the width of the working
+//! directory would show `he` typed at `~` as `?h`.
 
 /// The label while the needle has a match.
 pub const FOUND: &[u8] = b"history ";

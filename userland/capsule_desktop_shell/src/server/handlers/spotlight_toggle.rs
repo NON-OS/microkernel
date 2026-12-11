@@ -21,10 +21,8 @@
 
 //! The menubar magnifier and the Spotlight request (OP_SPOTLIGHT_OPEN)
 //! open the Launchpad, whose search filters every app, tool and installed
-//! program as it is typed, or close it when it is already up.
-//!
-//! They used to show a blank panel with no field and no results, drawn over
-//! nothing, that only the same magnifier put away.
+//! program as it is typed, or close it when it is already up. Neither shows
+//! a panel of its own, which would hold no field and no results.
 
 use crate::state::Context;
 

@@ -22,10 +22,10 @@ pub enum Mode {
 
 /// The view a file opens in.
 ///
-/// Code, always. This used to open `.txt`, `.md` and anything without an
-/// extension as a document, which put a word-processor ribbon, a page count
-/// and a word count in front of a reader who had opened a config file, and
-/// took away the line numbers and syntax colouring they were looking for. On a
+/// Code, always. Opening `.txt`, `.md` and anything without an extension
+/// as a document would put a word-processor ribbon, a page count and a
+/// word count in front of a reader who had opened a config file, and take
+/// away the line numbers and syntax colouring they were looking for. On a
 /// system whose files are mostly source and configuration, the document view
 /// is the special case, not the default.
 ///

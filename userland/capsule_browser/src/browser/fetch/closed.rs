@@ -16,11 +16,11 @@
 
 //! What a closed connection means for the fetch that was reading it.
 //!
-//! A proxy says when the far end finished, and that used to be thrown away:
-//! a fetch whose exit had hung up waited out its whole silent budget (three
-//! minutes over Nym) and then said "timed out", and a page sent with no
-//! length was only believed whole after a long quiet. A close now ends the
-//! fetch in the call that sees it.
+//! A proxy says when the far end finished, and a close ends the fetch in
+//! the call that sees it. Otherwise a fetch whose exit had hung up would
+//! wait out its whole silent budget (three minutes over Nym) and then say
+//! "timed out", and a page sent with no length would only be believed whole
+//! after a long quiet.
 
 use crate::browser::http::response::{ends_at_close, is_complete};
 

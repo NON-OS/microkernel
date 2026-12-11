@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The querySelectorAll of the interpreter, on the document and on an element,
-//! hands back every match: it used to stop at the first 256 of the document
-//! and, for an element, keep only those of them inside it.
+//! hands back every match: not only the first 256 of the document and, for
+//! an element, not only those of them inside it.
 
 use crate::browser::dom;
 use crate::browser::js::ast::Expr;

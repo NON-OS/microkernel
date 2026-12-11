@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Prefix a body with our own pid so the server anti-impersonation check
+//! Prefix a body with the pid of this process so the server anti-impersonation check
 //! accepts the request, followed by the length-prefixed path.
 
 use alloc::vec::Vec;

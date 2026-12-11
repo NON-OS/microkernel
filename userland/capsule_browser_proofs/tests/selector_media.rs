@@ -1,7 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Media Queries 4 range syntax and a unitless zero, on the fixed 1360 by
-//! 760 viewport the engine lays out for. Both used to evaluate false, so a
-//! mobile-only block showed on the desktop and (min-width: 0) never applied.
+//! 760 viewport the engine lays out for. Both evaluate as written, so a
+//! mobile-only block stays off the desktop and (min-width: 0) applies.
 
 use capsule_browser_proofs::browser::css::parse::parse;
 

@@ -24,8 +24,8 @@ use super::capture::Capture;
 use super::external_route::route;
 use crate::command::output::Output;
 
-/// Output taken from a program in one tick. A program printing fast used to
-/// be read 256 bytes a tick, about 8 KiB a second; this keeps a frame
+/// Output taken from a program in one tick. At 256 bytes a tick a program
+/// printing fast is read at about 8 KiB a second; this keeps a frame
 /// bounded while letting a build log or a scan scroll at full speed.
 pub(super) const TICK_BUDGET: usize = 64 * 1024;
 /// Messages read and dropped from a killed program, at most: four times what

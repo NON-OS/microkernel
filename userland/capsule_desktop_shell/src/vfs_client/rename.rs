@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Rename or move an entry: the body is our pid, then the length-prefixed old
-//! and new absolute paths. Moving a file into a folder is just a rename to a
-//! path under that folder.
+//! Rename or move an entry: the body is the pid of the caller, then the
+//! length-prefixed old and new absolute paths. Moving a file into a folder
+//! is just a rename to a path under that folder.
 
 use alloc::vec;
 use alloc::vec::Vec;

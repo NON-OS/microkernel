@@ -35,7 +35,7 @@ const BUYING: &str = "The meter is signing the price's approval and the purchase
 const CONFIRMING: &str = "Waiting for the chain to mine the purchase.";
 const BOUGHT: &str = "Bought. Install it from the store: the market reads this order from the      chain before it lets the install go on.";
 
-/// The lead and the action beside Close, for the steps of a work sale.
+/// The screen lead and the action beside Close, for the steps of a work sale.
 pub fn lead(step: &Step) -> (&'static str, Option<&'static str>) {
     match step {
         Step::Buying(..) => (BUYING, None),

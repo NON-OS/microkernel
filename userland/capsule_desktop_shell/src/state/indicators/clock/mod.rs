@@ -17,8 +17,8 @@
 //! The menubar date and time line, from a moment already read: "Sat 03 Oct
 //! 19:42" on a 24 hour clock, "Sat 03 Oct  7:42 PM" on a 12 hour one.
 //!
-//! The 12 hour clock used to drop the 24 hour hour into twelve and show no
-//! AM or PM, so 07:42 in the morning and the evening read the same.
+//! The 12 hour clock carries AM or PM, since 07:42 in the morning and in the
+//! evening would otherwise read the same.
 
 mod calendar;
 mod line;

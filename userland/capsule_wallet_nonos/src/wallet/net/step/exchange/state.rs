@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One JSON-RPC request to the RPC host, over its own TLS 1.3 connection,
-//! a step at a time: what the blocking `fetch_rpc` did in one call, cut
-//! where it used to wait. Open the link, send the hello, gather the server
+//! a step at a time: what a blocking `fetch_rpc` does in one call, cut
+//! wherever it would wait. Open the link, send the hello, gather the server
 //! flight, judge it, send the request, gather the answer. No step waits on
 //! the network longer than a slice, so the window that steps it keeps
 //! painting and taking input however slow the route is. The host is the one

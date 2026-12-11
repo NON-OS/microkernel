@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 #![cfg(test)]
 //! A CSS value whose byte at a function-name boundary sits inside a
-//! multi-byte character. Every one of these used to slice the str at that
-//! byte and panic, which takes the whole browser down on one page.
+//! multi-byte character. Slicing the str at that byte panics and takes the
+//! whole browser down on one page, so none of these may slice there.
 
 use crate::render::render;
 

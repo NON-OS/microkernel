@@ -16,10 +16,10 @@
 
 //! Whether the store has changed since the last time anyone looked.
 //!
-//! The desktop icons and the package list both need to notice a new file, and
-//! both used to find out by listing a directory on every clock tick. That is a
-//! tree walk, a serialisation and an IPC copy once a second for the life of the
-//! session, to learn nothing almost every time.
+//! The desktop icons and the package list both need to notice a new file.
+//! Listing a directory on every clock tick to find out would cost a tree walk,
+//! a serialisation and an IPC copy once a second for the life of the desktop,
+//! to learn nothing almost every time.
 //!
 //! One counter read answers for both. It is shared rather than one per caller:
 //! they run in the same pass, so a second read would return the same number and

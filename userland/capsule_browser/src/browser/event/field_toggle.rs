@@ -16,11 +16,10 @@
 
 //! A click on a checkbox or a radio button.
 //!
-//! Both used to take the keyboard as a text field does: a click never
-//! checked one, and keys typed after it rewrote the value the box would
-//! send. A checkbox now flips, and a radio button is checked and the others
-//! of its group are not, as the `checked` attribute that :checked, a submit
-//! and a script all read.
+//! Neither takes the keyboard as a text field does, so keys typed after the
+//! click leave the value the box sends alone. A checkbox flips, and a radio
+//! button is checked and the others of its group are not, as the `checked`
+//! attribute that :checked, a submit and a script all read.
 
 use alloc::string::String;
 use alloc::vec::Vec;

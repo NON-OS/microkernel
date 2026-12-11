@@ -17,11 +17,11 @@
 //! What Music reads from the tags of an MP3: title, artist, album, album artist,
 //! track and year, and where the cover picture sits in the bytes it was given.
 //!
-//! The library used to show the name of a file as its artist, because nothing
-//! here could read a tag. This tree is that reader. It is pure: it takes the
-//! bytes the caller already holds (the first part of the file, and its last
-//! 128 bytes) and never touches the filesystem, so the host proofs run the very
-//! source the capsule builds.
+//! This tree reads the tags, so the library shows the artist of a track
+//! rather than its file name. It is pure: it takes the bytes the caller
+//! already holds (the first part of the file, and its last 128 bytes) and
+//! never touches the filesystem, so the host proofs run the very source the
+//! capsule builds.
 //!
 //! An ID3v2 tag at the start of the file is read first. An ID3v1 block at the
 //! end only fills the fields the v2 tag left empty, since v1 is a fixed

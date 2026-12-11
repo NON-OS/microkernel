@@ -23,7 +23,7 @@
 //!
 //! `attest` is the peer. Its healthcheck reads no state and touches no device,
 //! so what gets timed is the transport rather than the work at the far end.
-//! A service that did anything would report its own cost as ours.
+//! A service that did anything would report its own cost as those of the transport.
 
 use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 

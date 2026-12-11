@@ -22,12 +22,12 @@
 //! up to and including the release then goes to that same part, wherever the
 //! pointer is by then, as the input router already does between windows.
 //!
-//! Events used to go to whatever part was under the pointer at each step. A
-//! titlebar drag runs in the coordinates of the window as it was at the press,
-//! so dragging a terminal to the right carried the pointer, in those
-//! coordinates, across where its tabs had been: those steps went to the tabs
-//! and the window stopped following, and a release there never reached the
-//! drag, which then went on moving the window after the button was up.
+//! The part is not picked again at each step. A titlebar drag runs in the
+//! coordinates of the window as it was at the press, so dragging a terminal to
+//! the right carries the pointer, in those coordinates, across where its tabs
+//! had been: picked by position, those steps would go to the tabs and the
+//! window would stop following, and a release there would never reach the
+//! drag, which would go on moving the window after the button was up.
 
 use nonos_toolkit::decorations::Rect;
 

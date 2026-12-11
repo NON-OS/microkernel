@@ -58,9 +58,9 @@ pub const STREAM_RESET: u8 = 1;
 pub const STREAM_NUMBERED: u8 = 2;
 
 /// A reset naming its stream: marker, u32 stream (never 0). A proxy keys a
-/// conversation on our pid and the stream a frame names (capsule_socks5
-/// server/who.rs), so the browser holds one conversation per stream rather
-/// than one in all; frames naming none are stream 0.
+/// conversation on the caller pid and the stream a frame names
+/// (capsule_socks5 server/who.rs), so the browser holds one conversation per
+/// stream rather than one in all; frames naming none are stream 0.
 pub const STREAM_RESET_ON: u8 = 3;
 
 /// A numbered exchange naming its stream: marker, u32 stream, u32 number,

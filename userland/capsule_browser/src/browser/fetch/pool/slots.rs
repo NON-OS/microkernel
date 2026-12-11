@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The sub-resource fetches of a page, side by side. One slot used to serve
-//! the page and everything it asked for, one after another on a new
-//! connection each: thirty-one resources took thirty-three seconds.
+//! The sub-resource fetches of a page, side by side. One slot serving the
+//! page and everything it asked for, one after another on a new connection
+//! each, takes thirty-three seconds over thirty-one resources.
 
 use alloc::string::String;
 use alloc::vec::Vec;

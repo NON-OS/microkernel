@@ -25,8 +25,8 @@ use nonos_app_skeleton::log_line::{say as log, Line};
 
 const ERR_REJECTED: i32 = -13;
 
-/// A refused load used to look exactly like nothing happening; say why on
-/// screen, and call out a verification rejection distinctly since it means
+/// A refused load would otherwise look exactly like nothing happening; say
+/// why on screen, and call out a verification rejection distinctly since it means
 /// the store artifacts themselves failed attestation.
 pub(super) fn report_failure(ctx: &mut Context, name: &[u8], status: i32) {
     let text: &[u8] = if status == ERR_REJECTED {

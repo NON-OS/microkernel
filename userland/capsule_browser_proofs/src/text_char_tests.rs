@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 #![cfg(test)]
-//! The drivers deliver the final character, layout and shift applied. The
-//! browser used to shift it again through a US table and drop everything
-//! past ASCII: German Shift+7 gave '?' for '/', and umlauts vanished.
+//! The drivers deliver the final character, layout and shift applied, so the
+//! browser neither shifts it again through a US table nor drops what lies
+//! past ASCII: German Shift+7 gives '/', not '?', and umlauts arrive.
 
 use crate::browser::omnibox::text_char;
 use nonos_app_skeleton::{MOD_ALTGR, MOD_CAPS, MOD_CTRL, MOD_SHIFT};

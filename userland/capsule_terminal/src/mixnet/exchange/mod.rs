@@ -15,10 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! One HTTP request and response over the chosen network, stepped from a
-//! terminal job instead of waited out on the thread of the window. `curl` used to
-//! hold the window for as long as a page took through the mixnet (minutes at
-//! worst), with nothing drawn and Ctrl+C unread; `git clone` held it for the
-//! whole transfer.
+//! terminal job instead of waited out on the thread of the window, where `curl`
+//! would hold the window for as long as a page took through the mixnet
+//! (minutes at worst), with nothing drawn and Ctrl+C unread, and `git clone`
+//! would hold it for the whole transfer.
 //!
 //! The route is the network the person chose (`Route::chosen`), the rule
 //! every capsule holding Network leaves by: the Nym mixnet through

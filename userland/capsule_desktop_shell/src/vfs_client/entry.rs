@@ -19,7 +19,7 @@
 use alloc::string::String;
 
 /// A file or directory shown on the desktop: its basename and whether it is a
-/// directory (so we can pick the right icon and open action).
+/// directory (which picks the right icon and open action).
 pub struct Entry {
     pub name: String,
     pub is_dir: bool,

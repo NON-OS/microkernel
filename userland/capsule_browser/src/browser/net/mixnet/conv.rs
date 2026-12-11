@@ -16,10 +16,10 @@
 
 //! One conversation with a proxy, as state, with no call in it.
 //!
-//! A send used to wait on the answer of the proxy, and while net.socks5 opened a
-//! cold mixnet session (up to four net.nym calls of 15 s each) it waited for
-//! up to 75 s on the thread that draws the window: the browser looked hung.
-//! Now nothing waits longer than the poll wait. Bytes handed to `take` go out
+//! A send never waits on the answer of the proxy: while net.socks5 opens a cold
+//! mixnet session (up to four net.nym calls of 15 s each) that wait reaches
+//! 75 s on the thread that draws the window, and the browser looks hung.
+//! Nothing waits longer than the poll wait. Bytes handed to `take` go out
 //! in numbered frames; a frame that has not been answered stays `asked`,
 //! number and bytes alike, and the next exchange asks it again unchanged.
 //! The proxy keeps its answer to a number and gives it back for the same
@@ -61,8 +61,8 @@ pub enum Refusal {
 }
 
 /// Why the proxy can be asked nothing more, when that is not the far end
-/// finishing: each is said to the reader for what it is, where all of them
-/// used to read as the exit closing the connection.
+/// finishing: each is said to the reader for what it is, rather than all
+/// of them reading as the exit closing the connection.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Broke {
     /// A call was refused outright: no proxy at the port any more.

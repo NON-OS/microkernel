@@ -1,6 +1,6 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! Combinators: the sibling ones (+ and ~) that used to be read as
-//! descendants, whitespace that used to split brackets and parentheses, and
+//! Combinators: the sibling ones (+ and ~), which are not descendants,
+//! whitespace inside brackets and parentheses, which does not split them, and
 //! a descendant chain that has to backtrack to find its match. Expected
 //! counts are the querySelectorAll of Chromium on the same markup.
 

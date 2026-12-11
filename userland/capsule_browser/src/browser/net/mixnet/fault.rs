@@ -26,8 +26,8 @@ const ERRNO_TIMEDOUT: i64 = -110;
 /// Why a call brought back no answer.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Fault {
-    /// No answer in the wait, or the kernel holds too many of our calls to
-    /// this proxy already (EBUSY) or its queue is full (EAGAIN). Asked again
+    /// No answer in the wait, or the kernel holds too many of this process
+    /// calls to this proxy already (EBUSY) or its queue is full (EAGAIN). Asked again
     /// later, the frame is the same.
     Unanswered,
     /// The proxy is not there to ask: no such port, a dead service, or a

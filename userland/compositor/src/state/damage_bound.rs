@@ -16,11 +16,11 @@
 
 //! The damage of a client bounded by its own surfaces.
 //!
-//! DAMAGE_COMMIT used to take any rectangle on the canvas, so one client
-//! could make the compositor compose again pixels that only other clients'
-//! surfaces show, as often as it liked: work it could make for every frame,
-//! and timing it could watch for. The damage of a client now counts only where
-//! its own layers are. Nothing it could change is lost by that: its pixels
+//! The damage of a client counts only where its own layers are. If DAMAGE_COMMIT
+//! took any rectangle on the canvas, one client could make the compositor
+//! compose again pixels that only other clients' surfaces show, as often as
+//! it liked: work it could make for every frame, and timing it could watch
+//! for. Nothing it could change is lost by that: its pixels
 //! are on its layers, and moving or removing a layer damages the place it
 //! left in the step that moves it (scene_submit.rs, scene_remove.rs).
 

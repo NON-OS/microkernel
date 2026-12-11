@@ -30,7 +30,7 @@ use super::call::Publisher;
 use super::entry::Calls;
 use super::why::{ours, Why};
 
-/// Once the entry is ours: its bond id, release `i`, the listingId and
+/// Once the entry is that of this wallet: its bond id, release `i`, the listingId and
 /// the releaseId of that release.
 pub(super) struct Listed<'e> {
     pub bond_id: [u8; 32],

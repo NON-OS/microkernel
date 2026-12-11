@@ -1,9 +1,9 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! :is(), :where(), :-webkit-any(), :not() and :has() take real selector
 //! lists: complex arguments with their own combinators, any number of them,
-//! matched with the element as their subject. Text expansion used to cut
-//! them at 8 alternatives and splice complex arguments into the outer
-//! compound. Expected counts are Chromium on this markup.
+//! matched with the element as their subject, with no cap of 8 alternatives
+//! and no complex argument spliced into the outer compound. Expected counts
+//! are Chromium on this markup.
 
 use capsule_browser_proofs::browser::{css, dom};
 

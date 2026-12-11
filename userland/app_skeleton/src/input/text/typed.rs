@@ -36,7 +36,7 @@ pub fn text_char(code: u32) -> Option<char> {
 }
 
 /// The character a key press types into a text field. A chord with Ctrl,
-/// Alt or Meta is a command, not text: Ctrl+V used to type a v. AltGr is
+/// Alt or Meta is a command, not text, so Ctrl+V never types a v. AltGr is
 /// how a layout reaches its third level, so it still types.
 pub fn typed_char(event: &InputEvent) -> Option<char> {
     if !event.is_key_down() || event.flags & (MOD_CTRL | MOD_ALT | MOD_META) != 0 {

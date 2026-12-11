@@ -15,8 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The shape of the pointer: drawn from its hot spot inside the damaged box, the
 //! A layer that never asked for a shape has no say in it. The shell chrome
-//! covers the whole display over every window and asks for none; it used to
-//! give the arrow everywhere, so the resize arrows of no window were ever seen
+//! covers the whole display over every window and asks for none; were it to
+//! give the arrow everywhere, the resize arrows of no window would ever be seen
 //! (booted, the design notesevidence/switche).
 
 use super::frame_util::layer;

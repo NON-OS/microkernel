@@ -45,7 +45,7 @@ pub fn rail() -> Rail {
     Rail { x, pad, icon_s, w, text_x: x + pad + icon_s + px(ICON_GAP) }
 }
 
-/// The height a single line of `px` text occupies, used to centre a run against
+/// The height a single line of `px` text occupies, for centring a run against
 /// an icon of a known size. The real line metrics of the toolkit are not exported to
 /// capsules, so this is the same 1.25em box the rest of the chrome assumes.
 pub fn line_box(px: f32) -> u32 {

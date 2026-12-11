@@ -18,12 +18,11 @@
 //! capsule does and both print the same line.
 //!
 //! The time of a request in the inbox is kept as the milliseconds between its
-//! queueing and its receipt, both on the uptime clock. It used to be kept as
-//! the queued millisecond and put on the cycle counter at the end of the frame by
-//! the rate measured once, over the first 100 ms of the trace: that rate error
-//! grew with every millisecond after it, so a frame a minute into a trace
-//! could read tens of milliseconds of waiting it never had, or none of a wait
-//! it had, and its total with it.
+//! queueing and its receipt, both on the uptime clock, not put on the cycle
+//! counter at the end of the frame by a rate measured once, over the trace first
+//! 100 ms: the error of that rate grows with every millisecond after it, so a
+//! frame a minute into a trace could read tens of milliseconds of waiting it
+//! never had, or none of a wait it had, and its total with it.
 
 /// One frame, in clock ticks. A stamp of zero was not taken this frame.
 #[derive(Clone, Copy, Default, PartialEq, Eq, Debug)]

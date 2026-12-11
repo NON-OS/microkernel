@@ -26,11 +26,10 @@ use crate::qjs_dom::{cstr, dom};
 /// Whether the media query list `query` holds for the viewport of the document:
 /// 1 when it does, 0 when not.
 ///
-/// matchMedia used to answer false to everything, so a page asking
-/// `(min-width: 768px)` on a wide window was told it was narrow and drew
-/// its phone layout, and one asking `(max-width: 767px)` disagreed with its
-/// own stylesheet. The answer now comes from the same parser the
-/// stylesheet @media blocks are judged by, at the same viewport.
+/// The answer comes from the same parser the stylesheet @media blocks are
+/// judged by, at the same viewport, so a page asking `(min-width: 768px)` on
+/// a wide window draws its wide layout and one asking `(max-width: 767px)`
+/// agrees with its own stylesheet.
 #[no_mangle]
 pub unsafe extern "C" fn njs_dom_media_matches(host: *mut c_void, query: *const u8) -> i32 {
     let (w, h) = dom(host).viewport;

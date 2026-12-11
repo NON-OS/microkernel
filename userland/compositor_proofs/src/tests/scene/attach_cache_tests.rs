@@ -20,9 +20,9 @@
 use super::attach_kernel::*;
 use crate::attach::{AttachCache, MAX_ATTACH};
 
-/// A full cache used to map a new surface afresh on every composite and keep
-/// none of it, a mapping leaked each frame. It now lets go of the least
-/// recently used surface no layer is drawn from, and keeps the new one.
+/// A full cache lets go of the least recently used surface no layer is drawn
+/// from, and keeps the new one, rather than map it afresh on every composite
+/// and keep none of it, a mapping leaked each frame.
 #[test]
 fn a_full_cache_evicts_a_surface_no_layer_uses() {
     let mut cache = AttachCache::new();

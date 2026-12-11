@@ -16,9 +16,9 @@
 
 //! Network work the thread of the window can carry without stopping.
 //!
-//! The refresh used to run whole inside one tick: through the Nym mixnet a
-//! routed read may wait a minute and a half, and the window froze for all
-//! of it. A second thread would have to make the calls instead, and the
+//! The refresh does not run whole inside one tick: through the Nym mixnet a
+//! routed read may wait a minute and a half, and the window would freeze for
+//! all of it. A second thread could make the calls instead, and the
 //! kernel does not let one: a thread from MkThreadSpawn has no reply inbox
 //! of its own, so every mk_ipc_call it makes fails, and it inherits only
 //! the ambient capabilities, without Network, so it may not reach net.socks5

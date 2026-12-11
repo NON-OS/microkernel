@@ -17,9 +17,9 @@
 //! A load the installer is still running when `install` stops waiting for
 //! its answer. The installer reads the capsule out of the store and runs the
 //! whole verify and attestation before it answers, seconds for a large one,
-//! and the terminal used to wait for that on the thread of its window, up to
-//! 30 s. The request now gets a short wait, and a load still running is
-//! followed from the ticks of the job.
+//! up to 30 s held on the thread of the window if waited for there. So the
+//! request gets a short wait, and a load still running is followed from the
+//! the ticks of the job.
 //!
 //! The late answer cannot be read: it lands in the reply inbox of the terminal,
 //! where its next call drops it as not its own. The installer makes the
