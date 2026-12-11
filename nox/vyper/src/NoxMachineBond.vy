@@ -83,19 +83,24 @@ def __init__(nox_: IERC20, treasury_: address, settlement_: address, jury_: addr
 
 @internal
 @view
-def _eligible(m: bond_state.Machine, mid: bytes32) -> bool:
-    return m.status == bond_state.ACTIVE and bond_state._live(mid, m.attestations - 1)
+def _eligible(mid: bytes32) -> bool:
+    # Two fields of the machine, not its whole record: the jury asks this of
+    # every juror it draws.
+    if bond_state.machines[mid].status != bond_state.ACTIVE:
+        return False
+    return bond_state._live(mid, bond_state.machines[mid].attestations - 1)
 
 
 @external
 @nonreentrant
 def lock(machineId: bytes32, amount: uint256):
     assert bond_state._locker(msg.sender), "not locker"
-    m: bond_state.Machine = bond_state._machine(machineId)
-    assert self._eligible(m, machineId), "not active"
-    assert m.bond - m.locked >= amount, "bond too small"
-    bond_state.machines[machineId].locked = m.locked + amount
-    log bond_state.BondChanged(machineId=machineId, bond=m.bond, locked=m.locked + amount)
+    assert self._eligible(machineId), "not active"
+    bond: uint256 = bond_state.machines[machineId].bond
+    locked: uint256 = bond_state.machines[machineId].locked + amount
+    assert locked <= bond, "bond too small"
+    bond_state.machines[machineId].locked = locked
+    log bond_state.BondChanged(machineId=machineId, bond=bond, locked=locked)
 
 
 @external
@@ -104,11 +109,14 @@ def unlock(machineId: bytes32, amount: uint256):
     """A slash already voided every lock, so unlocking after one does
     nothing rather than fail."""
     assert bond_state._locker(msg.sender), "not locker"
-    m: bond_state.Machine = bond_state._machine(machineId)
-    if m.status == bond_state.SLASHED:
+    status: uint8 = bond_state.machines[machineId].status
+    assert status != bond_state.UNREGISTERED, "unknown machine"
+    if status == bond_state.SLASHED:
         return
-    bond_state.machines[machineId].locked = m.locked - amount
-    log bond_state.BondChanged(machineId=machineId, bond=m.bond, locked=m.locked - amount)
+    locked: uint256 = bond_state.machines[machineId].locked - amount
+    bond_state.machines[machineId].locked = locked
+    log bond_state.BondChanged(machineId=machineId, bond=bond_state.machines[machineId].bond,
+                               locked=locked)
 
 
 @external
@@ -127,7 +135,7 @@ def machineOf(machineId: bytes32) -> bond_state.Machine:
 @external
 @view
 def isActive(machineId: bytes32) -> bool:
-    return self._eligible(bond_state.machines[machineId], machineId)
+    return self._eligible(machineId)
 
 
 @external
@@ -139,8 +147,7 @@ def isClient(who: address) -> bool:
 @external
 @view
 def freeBond(machineId: bytes32) -> uint256:
-    m: bond_state.Machine = bond_state.machines[machineId]
-    return m.bond - m.locked
+    return bond_state.machines[machineId].bond - bond_state.machines[machineId].locked
 
 
 @external
