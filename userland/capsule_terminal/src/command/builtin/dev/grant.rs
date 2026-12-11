@@ -44,21 +44,32 @@ pub(super) fn grant(state: &mut State, args: &[&[u8]]) -> bool {
         return say(state, b"nonos dev grant: no such app");
     };
     let manifest = match file(state, name, "app.manifest", nonos_dev::MAX_MANIFEST as u32)
-        .map(|m| parse(&m).map_err(|_| ()))
+        .map(|m| parse(&m))
     {
         Ok(Ok(m)) => m,
-        Ok(Err(())) => {
-            return say(
-                state,
-                b"nonos dev grant: the manifest does not read; nonos dev build says why",
-            )
+        Ok(Err(r)) => {
+            let at = if r.line == 0 { String::new() } else { alloc::format!(", line {}", r.line) };
+            let line = alloc::format!(
+                "nonos dev grant: {name}/app.manifest does not read{at}: {}",
+                r.why.says()
+            );
+            return say(state, line.as_bytes());
         }
         Err(why) => return say(state, why.as_bytes()),
     };
     let Some(unit) = bits_of(&phrase).filter(|u| manifest.optional & u == *u) else {
         let asks: alloc::vec::Vec<&str> =
             WORDS.iter().filter(|(_, b)| manifest.optional & b == *b).map(|(w, _)| *w).collect();
-        let line = alloc::format!("nonos dev grant: {name} may ask for: {}", asks.join(", "));
+        // A manifest with no `may ask for` line leaves nothing to grant: say
+        // so, rather than end the line on an empty list.
+        let line = if asks.is_empty() {
+            alloc::format!(
+                "nonos dev grant: {name} asks for nothing at the console; \
+                 add a `may ask for:` line to {name}/app.manifest"
+            )
+        } else {
+            alloc::format!("nonos dev grant: {name} may ask for: {}", asks.join(", "))
+        };
         return say(state, line.as_bytes());
     };
     let elf = match file(state, name, &layout::program(name), PROGRAM_MAX) {

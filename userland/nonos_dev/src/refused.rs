@@ -45,3 +45,20 @@ pub struct Refused {
     pub why: Why,
     pub line: usize,
 }
+
+impl Why {
+    /// The reason in a few plain words, for the person reading the console.
+    pub fn says(self) -> &'static str {
+        match self {
+            Why::TooLarge => "it is too large, or not UTF-8",
+            Why::NotAField => "a line is not `key: value`",
+            Why::UnknownKey => "a key is not name, language, needs or may ask for",
+            Why::Twice => "a key is given twice",
+            Why::BadName => "the name is not 1 to 32 lower-case letters, digits or -",
+            Why::UnknownLanguage => "the language is not rust, c, go or python",
+            Why::UnknownWords => "a phrase is not one userland/nonos_dev/src/words.rs lists",
+            Why::Repeated => "a phrase is named twice, or both needed and asked for",
+            Why::Missing => "the name or the language is missing, or needs leaves out run",
+        }
+    }
+}
