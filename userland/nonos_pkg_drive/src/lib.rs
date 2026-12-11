@@ -33,7 +33,9 @@
 //! memory, and 64 KiB more for each group it reads from.
 //!
 //! The signatures over the header are laid out here and checked by the
-//! the reader of drive against the trust anchor; this crate does not check them.
+//! the reader of drive against the trust anchor (`sig`, a default feature). A
+//! reader handed a header someone else checked, as the walk of the kernel over the
+//! header it kept at boot is, builds without it and links no signature code.
 
 #![cfg_attr(not(feature = "std"), no_std)]
 
@@ -49,6 +51,7 @@ pub mod layout;
 pub mod mount;
 mod le;
 pub mod reader;
+#[cfg(feature = "sig")]
 pub mod sig;
 pub mod table;
 pub mod table_check;

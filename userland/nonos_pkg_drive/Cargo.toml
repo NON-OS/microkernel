@@ -21,15 +21,19 @@ feature-lanes = ["testing"]
 [lib]
 
 [features]
-pack = ["std"]
+default = ["sig"]
+# The two signatures of the header. Off for a reader that takes a header someone
+# else checked: the walk of the kernel over the header it kept at boot.
+sig = ["dep:nonos_ed25519", "dep:nonos-mldsa65"]
+pack = ["std", "sig"]
 std = []
 # For other crates' tests: a throwaway anchor, signed images, a device in memory.
 testing = ["pack"]
 
 [dependencies]
 blake3 = { version = "1", default-features = false, features = ["pure"] }
-nonos_ed25519 = { path = "../nonos_ed25519" }
-nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+nonos_ed25519 = { path = "../nonos_ed25519", optional = true }
+nonos-mldsa65 = { path = "../../nonos-mldsa65", optional = true }
 
 [[test]]
 name = "roundtrip"

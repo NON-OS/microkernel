@@ -23,7 +23,10 @@ use alloc::vec;
 use crate::error::Error;
 use crate::groups::{Group, Groups};
 use crate::header::Header;
-use crate::layout::{DIGEST_BYTES, HEADER_BYTES};
+use crate::layout::DIGEST_BYTES;
+#[cfg(feature = "sig")]
+use crate::layout::HEADER_BYTES;
+#[cfg(feature = "sig")]
 use crate::sig::{verify_header, Keys};
 use crate::table::Table;
 
@@ -52,6 +55,7 @@ pub struct Span {
 impl<S: Sectors> Drive<S> {
     /// `capacity`: the bytes of the drive. `floor`: the lowest serial taken for
     /// the role of this drive. `cache`: the bytes of checked chunks read_at keeps.
+    #[cfg(feature = "sig")]
     pub fn open(dev: S, capacity: u64, keys: &Keys, floor: u64, cache: usize) -> Result<Self, Error> {
         let mut block = vec![0u8; HEADER_BYTES];
         read_bytes(&dev, 0, &mut block)?;
