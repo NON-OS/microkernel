@@ -25,7 +25,7 @@ use super::city::hud::{self, Hud, Slider};
 use super::city::mode::Mode;
 use super::png;
 
-fn slider(city: &City, playhead: Playhead) -> Slider<'static> {
+pub fn slider(city: &City, playhead: Playhead) -> Slider<'static> {
     let bounds = Bounds { clock: city.t_ms, first: 0, end: city.t_ms };
     Slider { playhead, bounds, label: "This machine" }
 }
@@ -39,7 +39,7 @@ fn frame_at(city: &City, hud: &Hud, playhead: Playhead, w: u32, h: u32) -> Vec<u
     let mut f = Frame::new(&mut px, w as usize, w, h).unwrap();
     render(city, city.t_ms, &mut f);
     let mut fb = PaintBuffer { pixels: &mut px, stride_words: w, width: w, height: h };
-    hud::paint(&mut fb, hud, &Stats::of(city), city, &slider(city, playhead));
+    hud::paint(&mut fb, hud, &Stats::of(city), city, &slider(city, playhead), None);
     px
 }
 

@@ -68,3 +68,19 @@ fn the_pick_stays_among_the_agents() {
     hud.pick(1, 0);
     assert_eq!(hud.picked, 0);
 }
+
+#[test]
+fn the_agoras_keys_are_letters_in_every_mode() {
+    for mode in [Mode::Watch, Mode::Command, Mode::Spectate] {
+        for (c, action) in [
+            ('a', Action::Agora),
+            ('g', Action::Greet),
+            ('v', Action::Visit),
+            ('m', Action::Compose),
+            ('p', Action::Paste),
+            ('O', Action::Gate),
+        ] {
+            assert_eq!(on_key(mode, c as u32), action, "{c}");
+        }
+    }
+}
