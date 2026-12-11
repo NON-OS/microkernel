@@ -18,6 +18,7 @@ import {AppealFixture} from "../helpers/AppealFixture.sol";
 /// the panel, an id nobody opened, and a contract built unpaired.
 contract JuryRefusalsTest is AppealFixture {
     bytes32 internal constant NOTHING = keccak256("nothing");
+    bytes32 internal constant SALT = keccak256("salt");
 
     function _drawn() private returns (INoxJury.Panel memory p) {
         vm.roll(block.number + 6);
@@ -28,7 +29,7 @@ contract JuryRefusalsTest is AppealFixture {
     function test_aJurorVotesOnceAndNotEmpty() public {
         INoxJury.Panel memory p = _drawn();
         (bytes32 m, address op) = (p.jurors[0], rigOf[p.jurors[0]].operator);
-        bytes32 c = Ids.voteCommit(juryId, m, 1, bytes32("salt"));
+        bytes32 c = Ids.voteCommit(juryId, m, 1, SALT);
         vm.startPrank(op);
         jury.commitVote(juryId, m, c);
         vm.expectRevert(INoxJury.AlreadyVoted.selector);
@@ -40,9 +41,9 @@ contract JuryRefusalsTest is AppealFixture {
         jury.commitVote(juryId, m1, bytes32(0));
         vm.warp(p.commitEnd);
         vm.startPrank(op);
-        jury.revealVote(juryId, m, 1, bytes32("salt"));
+        jury.revealVote(juryId, m, 1, SALT);
         vm.expectRevert(INoxJury.AlreadyVoted.selector);
-        jury.revealVote(juryId, m, 1, bytes32("salt"));
+        jury.revealVote(juryId, m, 1, SALT);
         vm.stopPrank();
     }
 
