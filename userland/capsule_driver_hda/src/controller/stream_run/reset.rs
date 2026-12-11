@@ -42,21 +42,22 @@ pub(crate) fn stop(regs: Regs, off: u32) -> bool {
         let ctl = regs.r8(off + SD_CTL);
         regs.w8(off + SD_CTL, ctl & !(SDCTL_RUN | SDCTL_INT_MASK));
     }
-    // SAFETY: as above.
+    // SAFETY: SD_CTL of the stream descriptor at `off`, inside the window, read
+    // volatile until the engine reports RUN clear.
     until(RESET_MS, || unsafe { regs.r8(off + SD_CTL) } & SDCTL_RUN == 0)
 }
 
 pub(crate) fn reset(regs: Regs, off: u32) -> HdaResult<()> {
     stop(regs, off);
-    // SAFETY: as in `stop`.
+    // SAFETY: SD_CTL of the stream descriptor at `off`, inside the window.
     unsafe { regs.w8(off + SD_CTL, SDCTL_SRST) };
-    // SAFETY: as in `stop`.
+    // SAFETY: SD_CTL of the stream descriptor at `off`, inside the window.
     if !until(RESET_MS, || unsafe { regs.r8(off + SD_CTL) } & SDCTL_SRST != 0) {
         return Err(HdaError::StreamResetTimeout);
     }
-    // SAFETY: as in `stop`.
+    // SAFETY: SD_CTL of the stream descriptor at `off`, inside the window.
     unsafe { regs.w8(off + SD_CTL, 0) };
-    // SAFETY: as in `stop`.
+    // SAFETY: SD_CTL of the stream descriptor at `off`, inside the window.
     if !until(RESET_MS, || unsafe { regs.r8(off + SD_CTL) } & SDCTL_SRST == 0) {
         return Err(HdaError::StreamResetTimeout);
     }

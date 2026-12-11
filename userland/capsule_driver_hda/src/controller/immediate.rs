@@ -46,26 +46,34 @@ pub fn exchange(regs: Regs, verb: u32) -> Option<u32> {
     }
     // A result a timed-out verb left valid would read as the answer of this one.
     // IRV is write-one-to-clear, and seen clear before the post.
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and ICIS is a register inside
+    // it, each accessed volatile at its own width.
     if unsafe { regs.r16(ICIS) } & ICIS_IRV != 0 {
-        // SAFETY: as above.
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and ICIS is a register inside
+        // it, each accessed volatile at its own width.
         unsafe { regs.w16(ICIS, ICIS_IRV) };
-        // SAFETY: as above.
+        // SAFETY: `regs` carries the broker-mapped BAR0 base and ICIS is a register inside
+        // it, each accessed volatile at its own width.
         if !until(IMMEDIATE_MS, || unsafe { regs.r16(ICIS) } & ICIS_IRV == 0) {
             return None;
         }
     }
-    // SAFETY: as above. Posting sets ICB; the controller clears it and sets
+    // Posting sets ICB; the controller clears it and sets
     // IRV once the answer is in ICII.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and ICIS and ICOI are
+    // registers inside it, each accessed volatile at its own width.
     unsafe {
         regs.w32(ICOI, verb);
         regs.w16(ICIS, ICIS_ICB);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and ICIS is a register inside
+    // it, each accessed volatile at its own width.
     if !until(IMMEDIATE_MS, || unsafe { regs.r16(ICIS) } & ICIS_IRV != 0) {
         return None;
     }
-    // SAFETY: as above. IRV cleared again for the next command.
+    // IRV cleared again for the next command.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and ICII and ICIS are
+    // registers inside it, each accessed volatile at its own width.
     unsafe {
         let result = regs.r32(ICII);
         regs.w16(ICIS, ICIS_IRV);

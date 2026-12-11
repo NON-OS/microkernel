@@ -29,7 +29,10 @@ pub struct RwLock<T: ?Sized> {
     data: UnsafeCell<T>,
 }
 
+// SAFETY: the lock owns its T, so moving it moves the T, which is Send.
 unsafe impl<T: ?Sized + Send> Send for RwLock<T> {}
+// SAFETY: readers share &T across threads, so T is Sync; a writer gets
+// &mut T alone through `state`, so T is Send.
 unsafe impl<T: ?Sized + Send + Sync> Sync for RwLock<T> {}
 
 impl<T> RwLock<T> {

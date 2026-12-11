@@ -37,6 +37,8 @@ pub fn poll(prev: &Sample) -> Sample {
     if written <= 0 {
         return out;
     }
+    // SAFETY: `buf` is at least a header long and the call above wrote it;
+    // read unaligned, and every field is an integer.
     let header: ProcStatHeader =
         unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
     out.total_ticks = header.total_ticks;
@@ -49,6 +51,8 @@ pub fn poll(prev: &Sample) -> Sample {
         if off + ENTRY_LEN > buf.len() {
             break;
         }
+        // SAFETY: `off + ENTRY_LEN` was checked against `buf.len()` above; read
+        // unaligned, and every field is an integer.
         let e: ProcStatEntry =
             unsafe { core::ptr::read_unaligned(buf.as_ptr().add(off) as *const ProcStatEntry) };
         let last = prev.live().iter().find(|p| p.pid == e.pid).map(|p| p.run_ticks).unwrap_or(0);

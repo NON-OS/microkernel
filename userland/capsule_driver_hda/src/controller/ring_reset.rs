@@ -61,14 +61,17 @@ pub(crate) fn restart(regs: Regs) -> bool {
 
 /// Clear both run bits and wait, bounded, for each to read back clear.
 pub(super) fn stop(regs: Regs) -> bool {
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBCTL and RIRBCTL are
+    // registers inside it, each accessed volatile at its own width.
     unsafe {
         regs.w8(CORBCTL, 0);
         regs.w8(RIRBCTL, 0);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBCTL is a register
+    // inside it, each accessed volatile at its own width.
     let corb = until(STOP_MS, || unsafe { regs.r8(CORBCTL) } & CORBCTL_RUN == 0);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and RIRBCTL is a register
+    // inside it, each accessed volatile at its own width.
     let rirb = until(STOP_MS, || unsafe { regs.r8(RIRBCTL) } & RIRBCTL_DMAEN == 0);
     corb && rirb
 }

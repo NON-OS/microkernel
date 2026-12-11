@@ -51,7 +51,9 @@ pub fn init(regs: Regs, corb_pa: u64, rirb_pa: u64) -> Rings {
         };
         (code, code, n)
     };
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBCTL, CORBLBASE,
+    // CORBSIZE, CORBUBASE, CORBWP, RIRBCTL, RIRBLBASE, RIRBSIZE and RIRBUBASE
+    // are registers inside it, each accessed volatile at its own width.
     unsafe {
         regs.w8(CORBCTL, 0);
         regs.w8(RIRBCTL, 0);
@@ -64,7 +66,9 @@ pub fn init(regs: Regs, corb_pa: u64, rirb_pa: u64) -> Rings {
         regs.w16(CORBWP, 0);
     }
     let rp_handshake = reset_read_pointer(regs);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBCTL, RINTCNT, RIRBCTL
+    // and RIRBWP are registers inside it, each accessed volatile at its own
+    // width.
     unsafe {
         regs.w16(RIRBWP, RIRBWP_RST);
         regs.w16(RINTCNT, RINTCNT_ONE);

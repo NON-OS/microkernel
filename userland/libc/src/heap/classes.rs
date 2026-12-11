@@ -47,6 +47,8 @@ impl Classes {
     /// # Safety
     /// As `GlobalAlloc::alloc`.
     pub unsafe fn alloc(&self, heap: &LockedHeap, layout: Layout) -> *mut u8 {
+        // SAFETY: a size no class keeps: the `GlobalAlloc::alloc` request of the caller,
+        // passed to `heap` unchanged.
         let Some((i, made)) = class(layout) else { return unsafe { heap.alloc(layout) } };
         // SAFETY: only `free` puts blocks on the lists, each given up by its owner.
         let kept = self.with(|lists| unsafe { lists[i].take() });
@@ -62,9 +64,13 @@ impl Classes {
     /// # Safety
     /// As `GlobalAlloc::dealloc`.
     pub unsafe fn free(&self, heap: &LockedHeap, block: *mut u8, layout: Layout) {
+        // SAFETY: a size no class keeps, so `block` came from `heap` in this very
+        // layout, as the caller `GlobalAlloc::dealloc` contract says.
         let Some((i, made)) = class(layout) else { return unsafe { heap.dealloc(block, layout) } };
         // SAFETY: a block of this size came from `alloc` in the layout of the size.
         if !self.with(|lists| unsafe { lists[i].put(block, made.size()) }) {
+            // SAFETY: the list is full; `block` was made by `heap` in the class layout
+            // `made`, and goes back to it in that same layout.
             unsafe { heap.dealloc(block, made) }
         }
     }

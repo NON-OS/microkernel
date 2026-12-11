@@ -17,5 +17,8 @@ use crate::syscall::raw::raw;
 
 #[inline]
 pub fn call_raw(num: i64, args: [u64; 6]) -> i64 {
+    // SAFETY: entering the kernel touches no memory here; the kernel checks
+    // every pointer argument against the mappings of this process, and each
+    // libc wrapper calling this passes only buffers it holds for the call.
     unsafe { raw(num, args[0], args[1], args[2], args[3], args[4], args[5]) }
 }

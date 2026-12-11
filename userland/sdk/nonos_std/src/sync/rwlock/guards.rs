@@ -42,6 +42,8 @@ impl<'a, T: ?Sized> RwLockWriteGuard<'a, T> {
 impl<T: ?Sized> Deref for RwLockReadGuard<'_, T> {
     type Target = T;
     fn deref(&self) -> &T {
+        // SAFETY: the guard holds its share of `state`, which keeps every writer
+        // out while it lives; readers only ever take shared references.
         unsafe { &*self.lock.data.get() }
     }
 }
@@ -55,12 +57,16 @@ impl<T: ?Sized> Drop for RwLockReadGuard<'_, T> {
 impl<T: ?Sized> Deref for RwLockWriteGuard<'_, T> {
     type Target = T;
     fn deref(&self) -> &T {
+        // SAFETY: the guard holds its share of `state`, which keeps every writer
+        // out while it lives; readers only ever take shared references.
         unsafe { &*self.lock.data.get() }
     }
 }
 
 impl<T: ?Sized> DerefMut for RwLockWriteGuard<'_, T> {
     fn deref_mut(&mut self) -> &mut T {
+        // SAFETY: the write guard holds `state` exclusively and is borrowed
+        // mutably, so this is the one reference to the T while it lives.
         unsafe { &mut *self.lock.data.get() }
     }
 }

@@ -50,18 +50,20 @@ pub fn init_link_clock(regs: Regs, vendor: u16, device: u16, window: u64) {
         return;
     }
     let set_power = |on: bool| {
-        // SAFETY: as above.
+        // SAFETY: `lctl` is the multilink LCTL register `multilink` found, 4-byte
+        // aligned and inside the mapped window.
         let v = unsafe { regs.r32(lctl) } & !LCTL_SPA;
-        // SAFETY: as above.
+        // SAFETY: the same LCTL register, written back at its 32-bit width.
         unsafe { regs.w32(lctl, v | if on { LCTL_SPA } else { 0 }) };
-        // SAFETY: as above.
+        // SAFETY: the same LCTL register, read volatile while the link answers.
         until(1, || (unsafe { regs.r32(lctl) } & LCTL_CPA != 0) == on)
     };
     if set_power(false) {
         pause_ms(1);
-        // SAFETY: as above.
+        // SAFETY: LCAP sits beside LCTL in the capability `multilink` found inside
+        // the window.
         let scf = preferred_scf(unsafe { regs.r32(ml + ML_LCAP) });
-        // SAFETY: as above.
+        // SAFETY: the same LCTL register, now given the faster clock with power off.
         unsafe { regs.w32(lctl, (val & !LCTL_SCF & !LCTL_SPA) | scf) };
     }
     set_power(true);

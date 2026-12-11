@@ -25,5 +25,7 @@ pub(in crate::syscall) unsafe fn raw(
     a5: u64,
     a6: u64,
 ) -> i64 {
+    // SAFETY: `raw` contract is passed on whole: a syscall number and
+    // arguments whose pointers name memory the caller holds for the call.
     unsafe { raw_syscall_asm(num, a1, a2, a3, a4, a5, a6) }
 }

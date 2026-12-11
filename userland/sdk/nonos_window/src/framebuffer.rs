@@ -18,6 +18,8 @@ use super::types::Window;
 
 impl Window {
     pub fn framebuffer(&mut self) -> &mut [u32] {
+        // SAFETY: `base` is the window surface `new` mapped, `pixels` u32s long,
+        // kept for the life of the window; `&mut self` makes the slice the only one.
         unsafe { core::slice::from_raw_parts_mut(self.base, self.pixels) }
     }
 }

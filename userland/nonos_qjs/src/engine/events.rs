@@ -30,6 +30,8 @@ impl Engine {
         let mut buf = [0u8; 32];
         let n = ty.len().min(31);
         buf[..n].copy_from_slice(&ty.as_bytes()[..n]);
+        // SAFETY: `ctx` lives as long as `self`, and `buf` is NUL-terminated: at
+        // most 31 bytes are copied into 32 zeroed ones.
         unsafe { njs_dispatch_event(self.ctx, node, buf.as_ptr()) }
     }
 
@@ -37,6 +39,8 @@ impl Engine {
     /// The browser then skips the action of the event (following the link,
     /// focusing the field, submitting the form), and only then.
     pub fn default_prevented(&self) -> bool {
+        // SAFETY: the call takes no arguments and only reads a flag the binding
+        // keeps for the last dispatched event.
         unsafe { njs_event_default_prevented() != 0 }
     }
 
@@ -49,6 +53,7 @@ impl Engine {
     /// the iteration cap on every tick and the page never stops working long
     /// enough to draw.
     pub fn flush_timers(&self, now_ms: u64) -> i32 {
+        // SAFETY: `ctx` is the live context `self` owns; the time is passed by value.
         unsafe { njs_flush_timers(self.ctx, now_ms as f64) }
     }
 
@@ -59,6 +64,9 @@ impl Engine {
     /// the run is over. Reading clears it, so one request is acted on once
     /// rather than on every poll after it.
     pub fn take_navigation(&self) -> Option<String> {
+        // SAFETY: a non-null result is the binding static 1024-byte buffer, which
+        // its copy loop NUL-terminates; it is read to the NUL before any other
+        // call can rewrite it.
         unsafe {
             let p = njs_take_navigation();
             if p.is_null() {
@@ -76,6 +84,8 @@ impl Engine {
     /// was last called (`history.back()` is -1, `forward()` 1, `go(n)` n),
     /// parked like a navigation and cleared by reading.
     pub fn take_history_step(&self) -> Option<i32> {
+        // SAFETY: the call takes no arguments; it reads and clears an int the
+        // binding keeps.
         match unsafe { njs_take_history_step() } {
             0 => None,
             n => Some(n),
@@ -86,6 +96,8 @@ impl Engine {
     /// each media query list the page listens to whose answer changed hears
     /// `change`, then window hears `resize`. Runs on the time budget.
     pub fn viewport_changed(&self) {
+        // SAFETY: `ctx` is the live context `self` owns, and the call reads
+        // the viewport the binding already holds.
         unsafe { njs_viewport_changed(self.ctx) }
     }
 }

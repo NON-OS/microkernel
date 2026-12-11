@@ -25,7 +25,10 @@ pub struct Mutex<T: ?Sized> {
     data: UnsafeCell<T>,
 }
 
+// SAFETY: the Mutex owns its T, so moving it moves the T, which is Send.
 unsafe impl<T: ?Sized + Send> Send for Mutex<T> {}
+// SAFETY: the T is reached only through a guard, and `locked` lets one guard
+// exist at a time, so threads share it one after another.
 unsafe impl<T: ?Sized + Send> Sync for Mutex<T> {}
 
 impl<T> Mutex<T> {
@@ -58,12 +61,16 @@ pub struct MutexGuard<'a, T: ?Sized> {
 impl<T: ?Sized> Deref for MutexGuard<'_, T> {
     type Target = T;
     fn deref(&self) -> &T {
+        // SAFETY: the guard exists only while `locked` is held by it, so no other
+        // guard can hand out a reference to the T meanwhile.
         unsafe { &*self.lock.data.get() }
     }
 }
 
 impl<T: ?Sized> DerefMut for MutexGuard<'_, T> {
     fn deref_mut(&mut self) -> &mut T {
+        // SAFETY: the guard holds `locked` and is borrowed mutably, so this is the
+        // one reference to the T for as long as it lives.
         unsafe { &mut *self.lock.data.get() }
     }
 }

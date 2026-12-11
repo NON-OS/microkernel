@@ -75,8 +75,11 @@ extern "C" {
     fn malloc(n: usize) -> *mut u8;
 }
 fn owned(v: &str) -> *mut c_char {
+    // SAFETY: `p` is checked non-null, and malloc gave it v.len() + 1
+    // bytes: the copy and the NUL fill exactly that.
     unsafe {
         let p = malloc(v.len() + 1);
+        assert!(!p.is_null(), "malloc");
         core::ptr::copy_nonoverlapping(v.as_ptr(), p, v.len());
         *p.add(v.len()) = 0;
         p as *mut c_char
@@ -277,7 +280,8 @@ fuzz_target!(|data: &[u8]| {
     reset();
     let limits = Limits { memory: HEAP, stack: STACK, budget_ms: BUDGET_MS, clock, wall };
     let Some(e) = Engine::with_limits(limits) else { return };
-    // No callback reads the host pointer: the tree is the static above.
+    // SAFETY: no callback reads the host pointer, since the tree is the
+    // static above, so a dangling non-null address is never followed.
     unsafe { e.install_dom(1 as *mut c_void) };
     let _ = e.eval(code);
     let _ = e.dispatch_event(1, "click");

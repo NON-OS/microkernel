@@ -18,6 +18,9 @@ use super::types::DesktopWindow;
 
 impl DesktopWindow {
     pub(crate) fn framebuffer(&mut self) -> &mut [u32] {
+        // SAFETY: `backing` is the mapping `alloc_backing` made, `pixels` u32s long,
+        // kept until `close` consumes the window and unmaps it; `&mut self`
+        // makes the slice the only one.
         unsafe { core::slice::from_raw_parts_mut(self.backing, self.pixels) }
     }
 }

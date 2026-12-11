@@ -53,12 +53,16 @@ impl Engine {
     pub fn take_dialog(&self) -> Option<Asked> {
         let mut text: *const u8 = core::ptr::null();
         let mut count = 0i32;
+        // SAFETY: both out-pointers are live locals the binding writes once each:
+        // its dialog text buffer and the count.
         let kind = match unsafe { njs_take_dialog(&mut text, &mut count) } {
             0 => Dialog::Alert,
             1 => Dialog::Confirm,
             2 => Dialog::Prompt,
             _ => return None,
         };
+        // SAFETY: kind 0 to 2 means `text` is the static dialog buffer of the binding,
+        // NUL-terminated and rewritten only by a later script run; read to the NUL.
         let text = unsafe {
             let mut n = 0;
             while *text.add(n) != 0 {

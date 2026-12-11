@@ -56,12 +56,16 @@ pub fn stop_engines(regs: Regs) -> HdaResult<()> {
         regs.w8(CORBCTL, 0);
         regs.w8(RIRBCTL, 0);
     }
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and RIRBCTL is a register
+    // inside it, each accessed volatile at its own width.
     stopped &= until(RESET_MS, || unsafe { regs.r8(RIRBCTL) } & RIRBCTL_DMAEN == 0);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBCTL is a register
+    // inside it, each accessed volatile at its own width.
     stopped &= until(RESET_MS, || unsafe { regs.r8(CORBCTL) } & CORBCTL_RUN == 0);
     // The position buffer goes last, once no engine is seen running to write
-    // it. SAFETY: as above.
+    // it.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and DPLBASE and DPUBASE are
+    // registers inside it, each accessed volatile at its own width.
     unsafe {
         regs.w32(DPLBASE, 0);
         regs.w32(DPUBASE, 0);

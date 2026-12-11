@@ -43,8 +43,9 @@ pub fn table() -> Vec<ProcStatEntry> {
     let mut out = Vec::with_capacity(got);
     for i in 0..got {
         let at = size_of::<ProcStatHeader>() + i * size_of::<ProcStatEntry>();
-        // In bounds by the size of the buffer above; read unaligned, as the
-        // buffer is bytes.
+        // SAFETY: `i` is below `got`, at most `max`, so the entry lies inside
+        // `buf`; read unaligned, as the buffer is bytes, and every field is an
+        // integer, so any bytes are a valid entry.
         let e = unsafe { core::ptr::read_unaligned(buf[at..].as_ptr() as *const ProcStatEntry) };
         out.push(e);
     }

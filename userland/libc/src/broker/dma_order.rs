@@ -32,10 +32,10 @@ use core::sync::atomic::{compiler_fence, Ordering};
 /// aarch64, `$r` on riscv64.
 macro_rules! io_fence {
     ($a:literal, $r:literal) => {
-        // SAFETY: a barrier only.
+        // SAFETY: a barrier instruction, which touches no memory or stack.
         #[cfg(target_arch = "aarch64")]
         unsafe { core::arch::asm!($a, options(nostack, preserves_flags)) };
-        // SAFETY: a barrier only.
+        // SAFETY: a barrier instruction, which touches no memory or stack.
         #[cfg(target_arch = "riscv64")]
         unsafe { core::arch::asm!($r, options(nostack, preserves_flags)) };
     };

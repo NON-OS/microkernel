@@ -31,7 +31,7 @@ use crate::term::scrollback::Scrollback;
 
 struct Kept(UnsafeCell<Watch<bool>>);
 
-// Safety: reached only from the thread of the event loop, by asked and tick,
+// SAFETY: reached only from the thread of the event loop, by asked and tick,
 // neither of which holds a reference past its return.
 unsafe impl Sync for Kept {}
 
@@ -41,6 +41,8 @@ static WATCH: Kept = Kept(UnsafeCell::new(Watch::new()));
 /// `removing` is true for an uninstall.
 pub(super) fn asked(id: &[u8], removing: bool, rc: i64) -> i64 {
     if rc == 0 {
+        // SAFETY: the one thread of the event loop is the only caller, and `tick`
+        // borrow of the watch ended when it returned.
         unsafe { (*WATCH.0.get()).add(id, removing) }
     }
     rc
@@ -49,6 +51,8 @@ pub(super) fn asked(id: &[u8], removing: bool, rc: i64) -> i64 {
 /// Once a second at most, say each followed listing that has finished.
 /// True when a line was added. Held while a program has the screen.
 pub fn tick(sb: &mut Scrollback, held: bool) -> bool {
+    // SAFETY: the one thread of the event loop is the only caller, and `asked`
+    // holds no reference to the watch past its own return.
     let watch = unsafe { &mut *WATCH.0.get() };
     if held {
         return false;

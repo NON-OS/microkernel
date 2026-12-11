@@ -23,6 +23,8 @@ pub struct Path {
 
 impl Path {
     pub fn new<S: AsRef<str> + ?Sized>(s: &S) -> &Path {
+        // SAFETY: Path is #[repr(transparent)] over str, so a &str and a &Path share
+        // layout and metadata, and the lifetime is carried over unchanged.
         unsafe { &*(s.as_ref() as *const str as *const Path) }
     }
 

@@ -23,6 +23,9 @@ impl Engine {
     /// Evaluate a script and return its result coerced to a string, or the
     /// exception message. Pending jobs are drained before the result is read.
     pub fn eval(&self, code: &str) -> String {
+        // SAFETY: `ctx` lives as long as `self`; `code` goes with its length, so no
+        // NUL is needed; a non-null result is a malloc'd NUL-terminated string
+        // handed over to this side, read to its NUL and freed once.
         unsafe {
             let p = njs_eval_to_string(self.ctx, code.as_ptr(), code.len());
             if p.is_null() {

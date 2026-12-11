@@ -27,7 +27,10 @@ pub struct OnceLock<T> {
     value: UnsafeCell<MaybeUninit<T>>,
 }
 
+// SAFETY: one thread writes the value, between INIT and FULL, and every
+// thread reads it as &T only after FULL, so T must be Send and Sync.
 unsafe impl<T: Send + Sync> Sync for OnceLock<T> {}
+// SAFETY: the cell owns its T, so moving it moves the T, which is Send.
 unsafe impl<T: Send> Send for OnceLock<T> {}
 
 impl<T> OnceLock<T> {
@@ -37,6 +40,8 @@ impl<T> OnceLock<T> {
 
     pub fn get(&self) -> Option<&T> {
         match self.state.load(Ordering::Acquire) {
+            // SAFETY: FULL is stored with Release after the write and loaded here with
+            // Acquire, so the value is written whole and never written again.
             FULL => Some(unsafe { (*self.value.get()).assume_init_ref() }),
             _ => None,
         }
@@ -46,6 +51,8 @@ impl<T> OnceLock<T> {
         if self.state.compare_exchange(EMPTY, INIT, Ordering::Acquire, Ordering::Relaxed).is_err() {
             return Err(value);
         }
+        // SAFETY: the swap from EMPTY to INIT succeeded, so this thread alone writes,
+        // and no reader looks before FULL is published below.
         unsafe { (*self.value.get()).write(value) };
         self.state.store(FULL, Ordering::Release);
         Ok(())
@@ -75,6 +82,8 @@ impl<T> Default for OnceLock<T> {
 impl<T> Drop for OnceLock<T> {
     fn drop(&mut self) {
         if *self.state.get_mut() == FULL {
+            // SAFETY: FULL means the value was written, and `&mut self` means no
+            // reference handed out by `get` is still alive.
             unsafe { (*self.value.get()).assume_init_drop() };
         }
     }

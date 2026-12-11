@@ -53,7 +53,7 @@ fn nibble(c: u8) -> Option<u8> {
 struct Last(UnsafeCell<Option<[u8; POLICY_LEN]>>);
 
 /*
- * Safety: a capsule is single threaded, and the cell is only reached through
+ * SAFETY: a capsule is single threaded, and the cell is only reached through
  * keep and last, neither of which holds a reference past its return.
  */
 unsafe impl Sync for Last {}
@@ -62,6 +62,8 @@ static LAST: Last = Last(UnsafeCell::new(None));
 
 /// A whole report drawn: its policy is now the last one, or none.
 pub fn keep(hold: &BoxHold) {
+    // SAFETY: a capsule is single threaded and `last` copies the value out,
+    // so no reference to the cell is alive during this store.
     unsafe { *LAST.0.get() = policy(hold) }
 }
 
@@ -69,5 +71,7 @@ pub fn keep(hold: &BoxHold) {
 /// the headless AgentProof run receipt and terminal_line_proofs.
 #[cfg(any(feature = "agentproof-headless", feature = "line-proofs"))]
 pub fn last() -> Option<[u8; POLICY_LEN]> {
+    // SAFETY: a capsule is single threaded; this copies the value out and
+    // holds no reference past the return.
     unsafe { *LAST.0.get() }
 }

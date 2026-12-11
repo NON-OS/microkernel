@@ -53,7 +53,8 @@ fn check_completion(
     // window (`crate::regs`), and SD_STS a byte register of it.
     let sts = unsafe { driver.regs.r8(driver.stream_off + SD_STS) };
     if sts & SDSTS_BCIS != 0 {
-        // SAFETY: as above.
+        // SAFETY: SD_STS of the same stream descriptor; BCIS is write-one-to-clear,
+        // so only that bit changes.
         unsafe { driver.regs.w8(driver.stream_off + SD_STS, SDSTS_BCIS) };
         if running {
             refill(driver, q, rf);

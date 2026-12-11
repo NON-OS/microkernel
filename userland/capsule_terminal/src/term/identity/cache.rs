@@ -39,7 +39,7 @@ pub struct Cached {
 }
 
 /*
- * Safety: a capsule is single threaded and the cell is written exactly once,
+ * SAFETY: a capsule is single threaded and the cell is written exactly once,
  * by the first `get`, before `len` publishes the length any reader uses.
  */
 unsafe impl Sync for Cached {}
@@ -62,11 +62,15 @@ impl Cached {
             let mut raw = [0u8; CAP];
             let got = fetch::string(self.field, &mut raw).unwrap_or(0);
             let n = (self.keep)(&raw[..got]);
+            // SAFETY: the swap on `asked` lets one call in here, once, and no reader
+            // looks at the buffer before `len` is published below.
             let slot: &mut [u8; CAP] = unsafe { &mut *self.buf.get() };
             slot[..n].copy_from_slice(&raw[..n]);
             self.len.store(n, Ordering::Release);
         }
         let n = self.len.load(Ordering::Acquire);
+        // SAFETY: the buffer is written once, before `len` is published with
+        // Release; after that it is only ever read.
         let slot: &'static [u8; CAP] = unsafe { &*self.buf.get() };
         &slot[..n]
     }

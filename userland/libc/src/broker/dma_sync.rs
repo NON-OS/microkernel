@@ -43,7 +43,8 @@ pub unsafe extern "C" fn mk_dma_sync_for_device(ptr: *const u8, len: u64) {
 /// The range lies inside a live DMA grant of this process.
 #[no_mangle]
 pub unsafe extern "C" fn mk_dma_sync_for_cpu(ptr: *const u8, len: u64) {
-    // SAFETY: as above.
+    // SAFETY: the caller keeps the range inside a mapped grant, as for
+    // `mk_dma_sync_for_device`.
     unsafe { flush(ptr as u64, len) }
 }
 

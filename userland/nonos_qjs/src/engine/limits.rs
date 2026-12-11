@@ -57,8 +57,12 @@ impl Engine {
     pub fn with_limits(limits: Limits) -> Option<Engine> {
         /* Lent before the context exists: making it seeds Math.random from
          * the wall clock and fixes where performance.now() counts from. */
+        // SAFETY: both are plain `extern "C"` fns taking no arguments, alive for
+        // the whole program, which the binding only calls.
         unsafe { njs_set_clocks(limits.clock, limits.wall) };
         let engine = Engine::new()?;
+        // SAFETY: `engine.rt` is the runtime `new` just made and still owns; the
+        // limits are passed by value.
         unsafe { njs_set_limits(engine.rt, limits.memory, limits.stack, limits.budget_ms) };
         Some(engine)
     }
@@ -67,12 +71,15 @@ impl Engine {
     /// they were: a page first run of its scripts may be given longer
     /// than the event handlers that follow.
     pub fn set_budget(&self, budget_ms: u64) {
+        // SAFETY: the call sets an integer the binding keeps; nothing is borrowed.
         unsafe { njs_set_budget(budget_ms) };
     }
 
     /// Whether the code of the page was stopped since this was last asked, and
     /// why. Reading clears it, so one stop is reported once.
     pub fn take_stop(&self) -> Option<Stop> {
+        // SAFETY: the call takes no arguments; it reads and clears the binding
+        // stop flag.
         if unsafe { njs_take_stopped() } != 0 {
             self.oom.set(false);
             return Some(Stop::Time);

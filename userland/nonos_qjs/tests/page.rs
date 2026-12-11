@@ -57,8 +57,11 @@ extern "C" {
 
 /// A C string the bindings free, as every string a host returns is.
 fn owned(s: &str) -> *mut u8 {
+    // SAFETY: `p` is checked non-null, and malloc gave it s.len() + 1
+    // bytes: the copy and the NUL fill exactly that.
     unsafe {
         let p = malloc(s.len() + 1);
+        assert!(!p.is_null(), "malloc");
         core::ptr::copy_nonoverlapping(s.as_ptr(), p, s.len());
         *p.add(s.len()) = 0;
         p
@@ -73,10 +76,14 @@ pub extern "C" fn njs_dom_cookie_get(_h: *mut c_void) -> *mut u8 {
 }
 #[no_mangle]
 pub extern "C" fn njs_dom_cookie_set(_h: *mut c_void, line: *const u8) {
+    // SAFETY: the bindings call this with a NUL-terminated cookie line they
+    // keep alive for the call.
     let s = unsafe { core::ffi::CStr::from_ptr(line as *const core::ffi::c_char) };
     COOKIES.lock().expect("lock").push(s.to_string_lossy().into_owned());
 }
 fn text(p: *const u8) -> String {
+    // SAFETY: every caller passes a NUL-terminated string the bindings keep
+    // alive for the call.
     let s = unsafe { core::ffi::CStr::from_ptr(p as *const core::ffi::c_char) };
     s.to_string_lossy().into_owned()
 }
@@ -240,8 +247,9 @@ fn page() -> Engine {
     let limits =
         Limits { memory: 32 * 1024 * 1024, stack: 1024 * 1024, budget_ms: BUDGET_MS, clock, wall };
     let e = Engine::with_limits(limits).expect("an engine");
-    /* No callback here reads the host, so any address will do. */
     let host = Box::leak(Box::new(0u8));
+    // SAFETY: no callback here reads the host, so any address will do;
+    // this one is leaked, so it outlives the engine.
     unsafe { e.install_dom(host as *mut u8 as *mut c_void) };
     e
 }

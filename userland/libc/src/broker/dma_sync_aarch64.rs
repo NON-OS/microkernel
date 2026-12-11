@@ -54,7 +54,8 @@ pub unsafe extern "C" fn mk_dma_sync_for_cpu(ptr: *const u8, len: u64) {
     // The read that said the device was done comes first.
     dsb_sy();
     each_line(ptr as u64, len, |line| {
-        // SAFETY: as above; DC CIVAC writes back and drops the line.
+        // SAFETY: `line` holds a byte of the mapped grant of the caller; DC CIVAC
+        // writes the line back and drops it, changing no memory contents.
         unsafe { core::arch::asm!("dc civac, {}", in(reg) line, options(nostack, preserves_flags)) }
     });
     dsb_sy();
@@ -70,6 +71,6 @@ fn each_line(addr: u64, len: u64, mut op: impl FnMut(u64)) {
 }
 
 fn dsb_sy() {
-    // SAFETY: a barrier only.
+    // SAFETY: a barrier instruction, which touches no memory or stack.
     unsafe { core::arch::asm!("dsb sy", options(nostack, preserves_flags)) }
 }

@@ -26,11 +26,14 @@ const CORBRP_MS: u64 = 2;
 pub(crate) fn reset_read_pointer(regs: Regs) -> bool {
     // SAFETY: CORBRP is a global register, inside the window (`crate::regs`).
     unsafe { regs.w16(CORBRP, CORBRP_RST) };
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBRP is a register
+    // inside it, each accessed volatile at its own width.
     let seen = until(CORBRP_MS, || unsafe { regs.r16(CORBRP) } & CORBRP_RST != 0);
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBRP is a register
+    // inside it, each accessed volatile at its own width.
     unsafe { regs.w16(CORBRP, 0) };
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and CORBRP is a register
+    // inside it, each accessed volatile at its own width.
     let cleared = until(CORBRP_MS, || unsafe { regs.r16(CORBRP) } & CORBRP_RST == 0);
     seen && cleared
 }

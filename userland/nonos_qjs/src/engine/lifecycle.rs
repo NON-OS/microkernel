@@ -35,6 +35,8 @@ impl Engine {
     /// any were lent Date and performance.now() read zero: a page should be
     /// given an engine by `with_limits`.
     pub fn new() -> Option<Engine> {
+        // SAFETY: each pointer the binding returns is checked for null before it
+        // is used, and a runtime whose context failed is freed before returning.
         unsafe {
             let rt = njs_new_runtime();
             if rt.is_null() {
@@ -59,12 +61,16 @@ impl Engine {
     /// page code makes, so it must point at the tree of the host and stay valid
     /// for as long as this engine runs code.
     pub unsafe fn install_dom(&self, host: *mut c_void) {
+        // SAFETY: the caller holds the contract of this fn for `host`, and `ctx` is the
+        // live context `self` owns.
         unsafe { njs_install_dom(self.ctx, host) }
     }
 }
 
 impl Drop for Engine {
     fn drop(&mut self) {
+        // SAFETY: `ctx` and `rt` were made in `new` and are freed once, here,
+        // context before runtime, after its listeners leave the table.
         unsafe {
             // The bindings' listener table outlives the engine: this page
             // listeners leave it before the context they belong to goes.

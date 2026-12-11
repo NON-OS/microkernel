@@ -37,7 +37,8 @@ fn crst(regs: Regs, set: bool) -> HdaResult<()> {
     let want = if set { GCTL_CRST } else { 0 };
     // SAFETY: GCTL lies in every HDA register window (section 3.3).
     unsafe { regs.w32(GCTL, (regs.r32(GCTL) & !GCTL_CRST) | want) };
-    // SAFETY: as above.
+    // SAFETY: `regs` carries the broker-mapped BAR0 base and GCTL is a register inside
+    // it, each accessed volatile at its own width.
     let seen = until(RESET_MS, || unsafe { regs.r32(GCTL) } & GCTL_CRST == want);
     seen.then_some(()).ok_or(HdaError::ControllerResetTimeout)
 }

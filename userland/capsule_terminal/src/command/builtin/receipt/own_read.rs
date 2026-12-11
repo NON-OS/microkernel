@@ -42,7 +42,7 @@ struct Kept {
 }
 
 /*
- * Safety: a capsule is single threaded and the cell is written exactly once,
+ * SAFETY: a capsule is single threaded and the cell is written exactly once,
  * by the first `own_line`, before `len` publishes the length any reader uses.
  */
 unsafe impl Sync for Kept {}
@@ -61,11 +61,15 @@ pub fn own_line() -> &'static [u8] {
         let read = if rc < 0 { Err(rc) } else { Ok(&regs[..(rc as usize).min(regs.len())]) };
         let line = own_signer(read, mk_getpid());
         let n = line.len().min(CAP);
+        // SAFETY: the swap on `asked` lets one call in here, once, and no reader
+        // looks at the buffer before `len` is published below.
         let slot: &mut [u8; CAP] = unsafe { &mut *KEPT.buf.get() };
         slot[..n].copy_from_slice(&line[..n]);
         KEPT.len.store(n, Ordering::Release);
     }
     let n = KEPT.len.load(Ordering::Acquire);
+    // SAFETY: the buffer is written once, before `len` is published with
+    // Release; after that it is only ever read.
     let slot: &'static [u8; CAP] = unsafe { &*KEPT.buf.get() };
     &slot[..n]
 }

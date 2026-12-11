@@ -70,6 +70,8 @@ impl Engine {
     /// it, and the browser leaves the key alone if so.
     pub fn dispatch_key(&self, node: i32, ty: &str, key: &Key) -> i32 {
         let (t, k, c) = (cstr::<32>(ty), cstr::<32>(key.key), cstr::<32>(key.code));
+        // SAFETY: `ctx` is the live context `self` owns, and each string is a
+        // `cstr` buffer, NUL-terminated within its 32 bytes, alive for the call.
         unsafe {
             njs_dispatch_key(
                 self.ctx,
@@ -87,6 +89,8 @@ impl Engine {
     /// `node` and up, carrying where the pointer was and which button.
     pub fn dispatch_press(&self, node: i32, ty: &str, p: &Press) -> i32 {
         let t = cstr::<32>(ty);
+        // SAFETY: `ctx` is the live context `self` owns, and each string is a
+        // `cstr` buffer, NUL-terminated within its 32 bytes, alive for the call.
         unsafe {
             njs_dispatch_mouse(
                 self.ctx,
