@@ -7,12 +7,14 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-Specification-level proof of the determinism RFC-6979 gives the signer. The
-per-signature nonce is a pure function of the private key and the message hash,
-with no entropy input. These theorems fix that determinism: the same key and
-message always yield the same nonce, and a signer with no key-plus-message
-collision never reuses a nonce across two different messages. Nonce reuse would
-leak the private key, so determinism plus distinctness is the safety property.
+A model of the determinism RFC-6979 gives the signer, and no more. `nonce`
+is opaque: these theorems hold for any function of (key, message) whatever,
+so they say only that the nonce depends on nothing else. They do not prove
+distinctness, that two different messages under one key get different
+nonces, which is the safety property (nonce reuse leaks the private key); that
+needs a statement against the HMAC-DRBG construction, which is not modelled
+here (NKA-2026-029). `distinct_nonce_distinct_msg` below is the contrapositive
+of congruence, not distinctness.
 -/
 
 namespace Nonos.CryptoRfc6979
