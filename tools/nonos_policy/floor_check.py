@@ -36,6 +36,7 @@ from . import floor
 ENTRY_LEN = 100
 # The loader reads at most this many entries (approvals.rs ENTRIES_MAX).
 ENTRIES_MAX = 32
+MAX_FILE_BYTES = len(floor.MAGIC) + ENTRY_LEN * ENTRIES_MAX
 NAMES = {floor.TPM_CC_NV_INCREMENT: "NV_Increment", floor.TPM_CC_NV_WRITE: "NV_Write",
          floor.TPM_CC_NV_WRITE_LOCK: "NV_WriteLock"}
 

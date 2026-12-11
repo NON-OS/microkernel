@@ -48,7 +48,10 @@ def problems(esp_root, paths=PATHS, release_key=RELEASE_KEY):
     with open(release_key, "rb") as f:
         key = floor_check.release_key(f.read())
     path = os.path.join(esp_root, ESP_APPROVAL)
-    data = open(path, "rb").read() if os.path.isfile(path) else None
+    data = None
+    if os.path.isfile(path):
+        with open(path, "rb") as f:
+            data = f.read(floor_check.MAX_FILE_BYTES + 1)
     return floor_check.problems(data, key, declared)
 
 
