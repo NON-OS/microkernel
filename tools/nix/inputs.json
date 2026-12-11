@@ -12146,6 +12146,9 @@
    "src/crypto/hash/sha3",
    "src/crypto/util/constant_time",
    "stark-attest/crates/stark-core",
+   "stark-attest/web/context.bin",
+   "stark-attest/web/root.bin",
+   "stark-attest/web/trailer.bin",
    "userland/stark_proofs"
   ],
   "md": [],
