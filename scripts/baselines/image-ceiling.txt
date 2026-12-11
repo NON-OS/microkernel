@@ -4,9 +4,9 @@
 # it cannot change before the next seal. It was written when Admin was one bit
 # and capabilities stopped at bit 39; the nix build writes its own ceiling per
 # profile and is not affected, a make-built desktop kernel would refuse the four
-# capsules below, and the six that ask for ProcessSpawn (44), RawNetInject
+# capsules below, and the seven that ask for ProcessSpawn (44), RawNetInject
 # (46) or RawNetCapture (47), bits added after it was sealed.
 # scripts/check_image_ceiling.py fails on a problem not named here and on a
 # row that no longer matches, so the seal that fixes the file empties this list.
-ceiling 0x1fdfffff7d refuses bits 0xdf0000000000: user-files policy power acpi spawn-proof std-tests go-proof go-tests lab-probe net-raw
+ceiling 0x1fdfffff7d refuses bits 0xdf0000000000: user-files policy power acpi spawn-proof std-tests go-proof go-tests wasm-spec lab-probe net-raw
 ceiling 0x1fdfffff7d admits bits 0x200 no capsule declares
