@@ -49,3 +49,32 @@ fn a_nearer_name_shadows_a_method_further_up() {
     let source = t.arena.kids(store)[0];
     assert_eq!(t.arena.kids(source).len(), 0, "MTH1 here is the Name");
 }
+
+/// Two AMD laptops' SSDTs (docs/hardware/failures.md HW-T2-002) define
+/// `Name (ASMI, 0xB2)` and then `OperationRegion (PSMI, SystemIO, ASMI, 2)`,
+/// while their DSDT has a one-argument method of the same name at the root.
+/// The Name, defined earlier in the same table and nearer, is the object the
+/// region offset reads; taking ASMI for the method swallowed the length as
+/// its argument and refused the Field after it as misplaced.
+#[test]
+fn a_name_earlier_in_the_same_table_shadows_a_method_further_up() {
+    let dsdt = cat(&[&method("\\ASMI", 1, &[0xA3]), &device("\\_SB.PCI0", &[])]);
+    let region = cat(&[&op(0x5B80), &name("PSMI"), &[1], &name("ASMI"), &int(2)]);
+    let body = cat(&[&name_obj("ASMI", &int(0xB2)), &region, &field("PSMI", 0, &[unit("SMIC", 8)])]);
+    let ssdt = scope("\\_SB.PCI0", &body);
+    let (aml, _) = load(&dsdt, &[ssdt]);
+    assert!(at(&aml, "\\_SB.PCI0.PSMI").is_some(), "the region is defined");
+    assert!(at(&aml, "\\_SB.PCI0.SMIC").is_some(), "and its field after it");
+    assert!(aml.notes.list.is_empty());
+}
+
+/// The same table with no Name of its own: ASMI is the method of the DSDT, so the
+/// region offset is a call that takes the next term as its argument.
+#[test]
+fn without_the_name_the_method_is_still_called() {
+    let dsdt = cat(&[&method("\\ASMI", 1, &[0xA3]), &device("\\_SB.PCI0", &[])]);
+    let region = cat(&[&op(0x5B80), &name("PSMI"), &[1], &name("ASMI"), &int(2), &int(4)]);
+    let ssdt = scope("\\_SB.PCI0", &region);
+    let (aml, _) = load(&dsdt, &[ssdt]);
+    assert!(at(&aml, "\\_SB.PCI0.PSMI").is_some());
+}

@@ -27,6 +27,29 @@ use crate::shape::{lookup, Group};
 /// The value of ObjectType for a method in External, section 20.2.5.2.
 const EXTERNAL_METHOD: u64 = 8;
 
+/// The objects whose first NameString is the name they define and which are
+/// never called: a call to one takes no arguments. Scope, Field, BankField
+/// and Alias name an object that exists already, and an External of a kind
+/// other than a method may stand for a method another table defines, so
+/// none of those declares anything here.
+const NOT_CALLED: [Op; 15] = [
+    Op::NAME,
+    Op::DEVICE,
+    Op::OP_REGION,
+    Op::DATA_REGION,
+    Op::PROCESSOR,
+    Op::POWER_RES,
+    Op::THERMAL_ZONE,
+    Op::MUTEX,
+    Op::EVENT,
+    Op::CREATE_FIELD,
+    Op::CREATE_BIT_FIELD,
+    Op::CREATE_BYTE_FIELD,
+    Op::CREATE_WORD_FIELD,
+    Op::CREATE_DWORD_FIELD,
+    Op::CREATE_QWORD_FIELD,
+];
+
 impl<S: Scopes> Parser<'_, S> {
     pub(super) fn object(
         &mut self,
@@ -61,6 +84,10 @@ impl<S: Scopes> Parser<'_, S> {
                 self.scopes.declare(self.bytes, name, (imms[0] & 7) as u8);
             } else if op == Op::EXTERNAL && imms[0] == EXTERNAL_METHOD {
                 self.scopes.declare(self.bytes, name, (imms[1] & 7) as u8);
+            } else if NOT_CALLED.contains(&op) {
+                // An object defined earlier in this table hides a method of the
+                // same name further out (section 5.3), as the namespace will.
+                self.scopes.declare(self.bytes, name, 0);
             }
         }
         self.arena.finish(op, at, Imm::None, mark)
