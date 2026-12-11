@@ -5,10 +5,18 @@
 let
   # Secure Boot signing and the TPM command-line tools exist only for Linux;
   # on macOS the seal signs with osslsigncode and the TPM proofs run in CI.
-  # the dev output of musl brings musl-gcc, which the Linux guests' C programs are
-  # built with (userland/linux_guests/Guests.mk); the selftest Linux lane
-  # failed in this shell without it.
-  linuxOnly = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.sbsigntool pkgs.tpm2-tools pkgs.musl ];
+  # musl-gcc builds the Linux guests' C programs (userland/linux_guests/Guests.mk);
+  # the Linux lane of the selftest failed in this shell without it. Only the command
+  # is put on PATH: musl as a shell package put its lib and include on every
+  # host link (NIX_LDFLAGS), and the build scripts' links then found no open64.
+  # It drives the unwrapped gcc, whose own lib holds the libatomic its specs
+  # name, and a dynamic program asks for the loader of musl where a guest has it,
+  # /lib, as Debian and Alpine musl-gcc do, not in the Nix store.
+  muslGcc = pkgs.writeShellScriptBin "musl-gcc" ''
+    REALGCC=${pkgs.stdenv.cc.cc}/bin/gcc exec ${pkgs.musl.dev}/bin/musl-gcc "$@" \
+      -L${pkgs.stdenv.cc.cc}/lib -Wl,--dynamic-linker=/lib/ld-musl-x86_64.so.1
+  '';
+  linuxOnly = lib.optionals pkgs.stdenv.hostPlatform.isLinux [ pkgs.sbsigntool pkgs.tpm2-tools muslGcc ];
   # QEMU build of the UEFI firmware, the same on every host.
   firmware = "${pkgs.qemu}/share/qemu";
   # Every tool, as the packages themselves. The apps put these on PATH
@@ -72,6 +80,8 @@ pkgs.mkShell {
   NONOS_ZIG = "${userland.zig}/zig";
   NONOS_CMAKE = "${pins.cmake}/bin/cmake";
   NONOS_STD_PATCHED = "1";
+  # musl libc.so, also its loader, which the Linux guests embed (Guests.mk).
+  MUSL_LIBC = lib.optionalString pkgs.stdenv.hostPlatform.isLinux "${pkgs.musl}/lib/libc.so";
   OVMF = "${firmware}/edk2-x86_64-code.fd";
   OVMF_VARS = "${firmware}/edk2-i386-vars.fd";
   AAVMF = "${firmware}/edk2-aarch64-code.fd";

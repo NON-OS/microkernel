@@ -91,7 +91,9 @@ $(eval $(call LINUX_GUEST,busybox,5032,5033,userland/capsule_linux/guests/busybo
 # is also its libc. Each is proved like any program; the loader refuses a
 # library whose bytes were not.
 LINUX_GUESTS_C := $(TARGET_DIR)/linux-guests/c
-MUSL_LIBC := /usr/lib/x86_64-linux-musl/libc.so
+# the libc.so of musl, which is also its loader: Debian by default; the dev shell
+# names the Nix store (tools/nix/shell.nix).
+MUSL_LIBC ?= /usr/lib/x86_64-linux-musl/libc.so
 $(LINUX_GUESTS_C)/libprobe.so: $(LINUX_GUESTS_DIR)/c/probe_lib.c
 	@mkdir -p $(@D) && musl-gcc -shared -fPIC -O2 -o $@ $<
 $(LINUX_GUESTS_C)/dyn: $(LINUX_GUESTS_DIR)/c/dyn.c $(LINUX_GUESTS_C)/libprobe.so
