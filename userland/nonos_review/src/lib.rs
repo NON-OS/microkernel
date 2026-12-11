@@ -41,4 +41,4 @@ pub use record::Review;
 pub use refused::Refused;
 pub use sign::sign;
 pub use tag::{id, tag};
-pub use words::MARKS_MAX;
+pub use words::{listing_ok, text_ok, MARKS_MAX};

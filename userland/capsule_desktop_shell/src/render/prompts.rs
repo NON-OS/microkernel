@@ -60,6 +60,7 @@ fn shown(ctx: &Context) -> Option<(Prompt, Words, Rect)> {
         Prompt::Live => Some(super::live_prompt::words()),
         Prompt::Delete => super::delete_prompt::words(ctx),
         Prompt::Trust => super::trust_prompt::words(ctx),
+        Prompt::Review => super::review_prompt::words(ctx),
         Prompt::Consent => super::consent::words(ctx),
         Prompt::Package => super::pkg_consent::words(ctx),
     }?;

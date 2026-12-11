@@ -68,6 +68,11 @@ pub mod local_start;
 pub mod trust_ask;
 #[path = "../../../capsule_app_store/src/store/trust_said.rs"]
 pub mod trust_said;
+/* A review written here: the keys of the draft, and what the shell said. */
+#[path = "../../../capsule_app_store/src/store/draft.rs"]
+pub mod draft;
+#[path = "../../../capsule_app_store/src/store/review_said.rs"]
+pub mod review_said;
 
 /* What the store says after asking, and which listings the wallet buys. */
 #[path = "../../../capsule_app_store/src/store/asked.rs"]

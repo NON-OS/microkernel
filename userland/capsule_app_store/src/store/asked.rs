@@ -63,4 +63,6 @@ pub enum Asked {
     TerminalSilent,
     /// The shell was asked to raise the prompt that trusts a developer key.
     Trust(super::trust_said::Trust),
+    /// The shell was asked to raise the prompt that posts a review.
+    Review(super::review_said::Post),
 }

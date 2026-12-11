@@ -254,6 +254,7 @@ dependencies = [
  "nonos_market_proto",
  "nonos_nox_config",
  "nonos_policy_proto",
+ "nonos_review",
  "nonos_route_choice",
  "nonos_route_link",
  "nonos_route_proof",
@@ -567,6 +568,14 @@ name = "nonos_receipt"
 version = "0.1.0"
 dependencies = [
  "blake3",
+]
+
+[[package]]
+name = "nonos_review"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "nonos_ed25519",
 ]
 
 [[package]]

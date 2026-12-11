@@ -45,7 +45,7 @@ fn an_id_the_shell_would_refuse_is_never_sent() {
 
 #[test]
 fn the_frame_is_the_shell_header_then_the_body() {
-    let tx = request(0x0102_0304, b"xyz").unwrap();
+    let tx = request(OP_ASK_TRUST_KEY, 0x0102_0304, b"xyz").unwrap();
     let head = [0x48, 0x53, 0x44, 0x4E, 1, 0, 0x16, 0, 0, 0, 0, 0, 4, 3, 2, 1, 3, 0, 0, 0];
     assert_eq!(tx, [&head[..], b"xyz"].concat());
 }
@@ -62,14 +62,15 @@ fn reply(op: u16, id: u32, status: i32) -> Vec<u8> {
 
 #[test]
 fn only_the_answer_to_this_request_is_read() {
-    assert_eq!(answer(&reply(OP_ASK_TRUST_KEY, 9, 0), 9), Some(0));
-    assert_eq!(answer(&reply(OP_ASK_TRUST_KEY, 9, E_BUSY), 9), Some(E_BUSY));
-    assert_eq!(answer(&reply(OP_ASK_TRUST_KEY, 9, 0), 8), None, "another request");
-    assert_eq!(answer(&reply(0x0011, 9, 0), 9), None, "another op");
-    assert_eq!(answer(&reply(OP_ASK_TRUST_KEY, 9, 0)[..23], 9), None, "cut short");
+    let op = OP_ASK_TRUST_KEY;
+    assert_eq!(answer(&reply(op, 9, 0), op, 9), Some(0));
+    assert_eq!(answer(&reply(op, 9, E_BUSY), op, 9), Some(E_BUSY));
+    assert_eq!(answer(&reply(op, 9, 0), op, 8), None, "another request");
+    assert_eq!(answer(&reply(0x0011, 9, 0), op, 9), None, "another op");
+    assert_eq!(answer(&reply(op, 9, 0)[..23], op, 9), None, "cut short");
     let mut bad = reply(OP_ASK_TRUST_KEY, 9, 0);
     bad[0] ^= 1;
-    assert_eq!(answer(&bad, 9), None, "not the shell magic");
+    assert_eq!(answer(&bad, OP_ASK_TRUST_KEY, 9), None, "not the shell magic");
 }
 
 fn shown(id: &[u8], read: bool, vouched: bool) -> Listing {
