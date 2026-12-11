@@ -84,7 +84,7 @@ pub enum FrameError {
 }
 
 impl Body {
-    fn kind(&self) -> u8 {
+    pub(crate) fn kind(&self) -> u8 {
         match self {
             Body::Hello { .. } => 1,
             Body::VisitAsk { .. } => 2,
@@ -92,49 +92,5 @@ impl Body {
             Body::VisitRefused { .. } => 4,
             Body::Message { .. } => 5,
         }
-    }
-}
-
-impl Frame {
-    /// The frame bytes, or TooLong if they would not fit one payload.
-    pub fn encode(&self) -> Result<Vec<u8>, FrameError> {
-        let mut out = Vec::with_capacity(MAX_FRAME);
-        out.extend_from_slice(&MAGIC);
-        out.extend_from_slice(&[VERSION, self.body.kind(), 0, 0]);
-        out.extend_from_slice(&self.request.to_le_bytes());
-        match &self.body {
-            Body::Hello { from, log_id, records, name } => {
-                if name.len() > NAME_MAX || core::str::from_utf8(name).is_err() {
-                    return Err(FrameError::TooLong);
-                }
-                out.extend_from_slice(&from.bytes());
-                out.extend_from_slice(log_id);
-                out.extend_from_slice(&records.to_le_bytes());
-                out.extend_from_slice(name);
-            }
-            Body::VisitAsk { from, log_id, offset } => {
-                out.extend_from_slice(&from.bytes());
-                out.extend_from_slice(log_id);
-                out.extend_from_slice(&offset.to_le_bytes());
-            }
-            Body::VisitPart { log_id, offset, total, data } => {
-                out.extend_from_slice(log_id);
-                out.extend_from_slice(&offset.to_le_bytes());
-                out.extend_from_slice(&total.to_le_bytes());
-                out.extend_from_slice(data);
-            }
-            Body::VisitRefused { log_id } => out.extend_from_slice(log_id),
-            Body::Message { from, text } => {
-                if core::str::from_utf8(text).is_err() {
-                    return Err(FrameError::NotUtf8);
-                }
-                out.extend_from_slice(&from.bytes());
-                out.extend_from_slice(text);
-            }
-        }
-        if out.len() > MAX_FRAME {
-            return Err(FrameError::TooLong);
-        }
-        Ok(out)
     }
 }

@@ -24,9 +24,11 @@ extern crate alloc;
 pub mod address;
 mod agora;
 mod decode;
+mod encode;
 pub mod frame;
 mod inbound;
 pub mod nymwire;
+mod speak;
 pub mod visit;
 
 pub use address::{Address, ADDRESS_LEN};

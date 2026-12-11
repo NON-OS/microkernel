@@ -23,7 +23,7 @@ use alloc::string::String;
 use alloc::vec::Vec;
 
 use crate::address::Address;
-use crate::frame::{Body, Frame, FrameError, TEXT_MAX};
+use crate::frame::{Body, Frame};
 use crate::visit::Visit;
 
 /// The peers a city remembers.
@@ -96,20 +96,6 @@ impl Agora {
         peer
     }
 
-    /// A greeting to every peer: this city log and its length.
-    pub fn hello(&mut self, log_id: [u8; 16], records: u64) -> Vec<Send> {
-        let Some(me) = self.me else { return Vec::new() };
-        let name =
-            self.name.as_bytes().iter().copied().take(crate::frame::NAME_MAX).collect::<Vec<u8>>();
-        let peers: Vec<Address> = self.peers.iter().map(|p| p.address).collect();
-        let mut out = Vec::new();
-        for to in peers {
-            let body = Body::Hello { from: me, log_id, records, name: name.clone() };
-            out.push((to, Frame { request: self.request(), body }));
-        }
-        out
-    }
-
     /// An ask to see `peer` log, from where the last visit stands.
     pub fn visit(&mut self, peer: Address, log_id: [u8; 16]) -> Option<Send> {
         let me = self.me?;
@@ -120,21 +106,5 @@ impl Agora {
             peer,
             Frame { request: self.request(), body: Body::VisitAsk { from: me, log_id, offset } },
         ))
-    }
-
-    /// A message to `peer`, and the record of having sent it.
-    pub fn say(&mut self, peer: Address, text: &str) -> Result<(Send, Note), FrameError> {
-        let me = self.me.ok_or(FrameError::Short)?;
-        if text.len() > TEXT_MAX {
-            return Err(FrameError::TooLong);
-        }
-        let frame = Frame {
-            request: self.request(),
-            body: Body::Message { from: me, text: text.as_bytes().to_vec() },
-        };
-        let digest = nonos_hash::sha256(&frame.encode()?);
-        let note =
-            Note::Message { inbound: false, peer: peer.peer(), digest, text: String::from(text) };
-        Ok(((peer, frame), note))
     }
 }
