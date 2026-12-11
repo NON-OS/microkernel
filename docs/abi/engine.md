@@ -166,3 +166,30 @@ after that.
 accepted, bytes streamed from the SSD, sessions alive, active and asleep,
 models open, and resident and cache bytes. These are the counters the Tide
 gates are measured with.
+
+## Tiers
+
+`[tiers_v1]` (added to version 1 with nothing before it changed) is the set
+of models the engine serves on each machine class: 4 GB, 8 GB, 16 GB, 32 GB
+and 64 GB. At start the engine reads the free memory of the machine and takes the
+largest class whose `free_mib` it has. Each class names its members by
+their tier in the model set (`userland/tide_engine/MODELS.md`), the role
+each plays, and whether it is held in memory or streamed through the tide
+with a window of two of its largest units; it names how many agents it
+serves and how many keep their caches resident, the rest sleeping on the
+volume between turns.
+
+| Class | Members | Agents (resident) |
+|---|---|---|
+| 4 GB | Qwen2.5-Coder-1.5B as every role, held | 4 (4) |
+| 8 GB | Qwen2.5-Coder-7B coder held, R1-Distill-Qwen-7B planner streamed | 8 (4) |
+| 16 GB | Qwen2.5-Coder-32B coder and R1-Distill-Llama-70B planner, both streamed | 32 (12) |
+| 32 GB | the 32B coder held, the 70B planner and Qwen3-30B-A3B reviewer streamed | 64 (6) |
+| 64 GB | the 32B coder and Qwen3-30B-A3B held, the 70B planner streamed | 128 (20) |
+
+A class needs its held models whole, its streamed windows, `kv_mib` for each
+resident agent, and `reserve_mib` for the rest of the system, and its
+`free_mib` holds all of that. Below the smallest class the engine serves
+nothing; a class forced on a machine without room for it is refused rather
+than paged, and a streamed model whose largest units do not fit its window
+is refused when it is opened.
