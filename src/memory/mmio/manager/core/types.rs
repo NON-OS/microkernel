@@ -23,13 +23,20 @@ use alloc::collections::BTreeMap;
 
 pub struct MmioManager {
     pub(super) regions: BTreeMap<VirtAddr, MmioRegion>,
-    pub(super) next_vaddr: u64,
+    pub(super) ranges: super::va_ranges::VaRanges,
     pub(super) initialized: bool,
 }
 
 impl MmioManager {
     pub const fn new() -> Self {
-        Self { regions: BTreeMap::new(), next_vaddr: layout::MMIO_BASE, initialized: false }
+        Self {
+            regions: BTreeMap::new(),
+            ranges: super::va_ranges::VaRanges::new(
+                layout::MMIO_BASE,
+                layout::MMIO_BASE + layout::MMIO_SIZE,
+            ),
+            initialized: false,
+        }
     }
     #[inline]
     pub fn is_initialized(&self) -> bool {

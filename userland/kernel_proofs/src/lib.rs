@@ -39,6 +39,8 @@ mod irq_bind_order_tests;
 #[cfg(test)]
 mod mapping_records_tests;
 #[cfg(test)]
+mod mmio_va;
+#[cfg(test)]
 mod rtc_time;
 #[cfg(test)]
 mod switch_refs_tests;

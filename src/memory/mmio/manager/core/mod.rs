@@ -19,5 +19,6 @@ mod map;
 mod map_page;
 mod query;
 mod types;
+mod va_ranges;
 
 pub use types::MmioManager;

@@ -66,6 +66,8 @@ impl MmioManager {
             };
             self.unmap_page(page_va)?;
         }
+        // Every page is unmapped: the range goes back to the window.
+        self.ranges.give(va.as_u64(), region.size as u64);
         MMIO_STATS.record_unmapping(region.size);
         Ok(())
     }

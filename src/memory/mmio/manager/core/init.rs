@@ -25,7 +25,8 @@ impl MmioManager {
         if self.initialized {
             return Ok(());
         }
-        self.next_vaddr = layout::MMIO_BASE;
+        self.ranges =
+            super::va_ranges::VaRanges::new(layout::MMIO_BASE, layout::MMIO_BASE + layout::MMIO_SIZE);
         self.regions.clear();
         self.initialized = true;
         Ok(())
@@ -35,12 +36,8 @@ impl MmioManager {
         if !self.initialized {
             return Err(MmioError::NotInitialized);
         }
-        let aligned_size = align_up(size, layout::PAGE_SIZE);
-        let aligned_addr = align_up(self.next_vaddr as usize, layout::PAGE_SIZE) as u64;
-        if aligned_addr + aligned_size as u64 > layout::MMIO_BASE + layout::MMIO_SIZE {
-            return Err(MmioError::AddressSpaceExhausted);
-        }
-        self.next_vaddr = aligned_addr + aligned_size as u64;
-        Ok(VirtAddr::new(aligned_addr))
+        let aligned_size = align_up(size, layout::PAGE_SIZE) as u64;
+        let at = self.ranges.take(aligned_size).ok_or(MmioError::AddressSpaceExhausted)?;
+        Ok(VirtAddr::new(at))
     }
 }
