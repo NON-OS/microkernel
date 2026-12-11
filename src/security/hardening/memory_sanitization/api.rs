@@ -14,34 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The sanitization entry points: `on_free` and `on_realloc` wipe released
-//! blocks once initialised, and `sanitize_process_memory` wipes a process
-//! code and VMA ranges through its address space and the directmap.
+//! The sanitization entry points: `init`, which draws the stack canary and
+//! sets the standard level, `sanitize_process_memory`, which wipes the code
+//! and VMA ranges of a process through its address space and the directmap,
+//! and the level setter and getter.
 
 use super::canary::init_stack_canary;
-use super::erase::sanitize;
-use super::state::{BYTES_SANITIZED, INITIALIZED, SANITIZATION_CALLS, SANITIZATION_LEVEL};
-use super::types::{SanitizationLevel, SanitizationStats};
+use super::state::{INITIALIZED, SANITIZATION_LEVEL};
+use super::types::SanitizationLevel;
 use super::user_range::wipe_user_range;
 use core::sync::atomic::Ordering;
-
-/// # Safety
-/// As `sanitize`: `[ptr, ptr + size)` writable and no longer used.
-pub unsafe fn on_free(ptr: *mut u8, size: usize) {
-    if INITIALIZED.load(Ordering::Relaxed) {
-        // SAFETY: the contract of this function is that of sanitize.
-        unsafe { sanitize(ptr, size) };
-    }
-}
-
-/// # Safety
-/// As `sanitize`, for the old block.
-pub unsafe fn on_realloc(old_ptr: *mut u8, old_size: usize) {
-    if INITIALIZED.load(Ordering::Relaxed) {
-        // SAFETY: the contract of this function is that of sanitize.
-        unsafe { sanitize(old_ptr, old_size) };
-    }
-}
 
 pub fn sanitize_process_memory(pid: u64) {
     crate::log::info!("[SANITIZE] Sanitizing memory for process {}", pid);
@@ -62,15 +44,6 @@ pub fn sanitize_process_memory(pid: u64) {
         for vma in &memory.vmas {
             wipe_user_range(asid, vma.start.as_u64(), vma.end.as_u64());
         }
-    }
-}
-
-pub fn sanitization_stats() -> SanitizationStats {
-    SanitizationStats {
-        bytes_sanitized: BYTES_SANITIZED.load(Ordering::Relaxed),
-        sanitization_calls: SANITIZATION_CALLS.load(Ordering::Relaxed),
-        level: SanitizationLevel::from_u64(SANITIZATION_LEVEL.load(Ordering::Relaxed)),
-        canary_enabled: true,
     }
 }
 
