@@ -57,11 +57,75 @@ def arch.x86_64.iommu.amd_vi.intr.handles.is_amd
   let i ← lift (handle &&& arch.x86_64.iommu.amd_vi.intr.handles.TAG)
   ok (i != 0#u16)
 
+/-- [nonos_m_arch_x86_64_iommu_amd_vi_intr_handles::arch::x86_64::iommu::amd_vi::intr::handles::first_free]: loop body 0:
+    Source: 'src/arch/x86_64/iommu/amd_vi/intr/../../../../../../../../../../src/arch/x86_64/iommu/amd_vi/intr/handles.rs', lines 56:4-61:5 -/
+@[rust_loop_body]
+def arch.x86_64.iommu.amd_vi.intr.handles.first_free_loop.body
+  (handles : Array (Option (Std.U16 × Std.U16)) 256#usize)
+  (free : Option Std.Usize) (i : Std.Usize) :
+  Result (ControlFlow ((Option Std.Usize) × Std.Usize) (Option Std.Usize))
+  := do
+  if i < arch.x86_64.iommu.amd_vi.intr.handles.COUNT
+  then
+    let b := core.option.Option.is_none free
+    let free1 ←
+      if b
+      then
+        do
+        let o ← Array.index_usize handles i
+        let b1 := core.option.Option.is_none o
+        if b1
+        then ok (some i)
+        else ok free
+      else ok free
+    let i1 ← i + 1#usize
+    ok (cont (free1, i1))
+  else ok (done free)
+
+/-- [nonos_m_arch_x86_64_iommu_amd_vi_intr_handles::arch::x86_64::iommu::amd_vi::intr::handles::first_free]: loop 0:
+    Source: 'src/arch/x86_64/iommu/amd_vi/intr/../../../../../../../../../../src/arch/x86_64/iommu/amd_vi/intr/handles.rs', lines 56:4-61:5 -/
+@[rust_loop]
+def arch.x86_64.iommu.amd_vi.intr.handles.first_free_loop
+  (handles : Array (Option (Std.U16 × Std.U16)) 256#usize)
+  (free : Option Std.Usize) (i : Std.Usize) :
+  Result (Option Std.Usize)
+  := do
+  loop
+    (fun (free1, i1) =>
+      arch.x86_64.iommu.amd_vi.intr.handles.first_free_loop.body handles free1
+      i1)
+    (free, i)
+
+/-- [nonos_m_arch_x86_64_iommu_amd_vi_intr_handles::arch::x86_64::iommu::amd_vi::intr::handles::first_free]:
+    Source: 'src/arch/x86_64/iommu/amd_vi/intr/../../../../../../../../../../src/arch/x86_64/iommu/amd_vi/intr/handles.rs', lines 53:0-63:1 -/
+@[reducible]
+def arch.x86_64.iommu.amd_vi.intr.handles.first_free
+  (handles : Array (Option (Std.U16 × Std.U16)) 256#usize) :
+  Result (Option Std.Usize)
+  := do
+  arch.x86_64.iommu.amd_vi.intr.handles.first_free_loop handles none 0#usize
+
 /-- [nonos_m_arch_x86_64_iommu_amd_vi_intr_handles::arch::x86_64::iommu::amd_vi::intr::handles::issue]:
     Source: 'src/arch/x86_64/iommu/amd_vi/intr/../../../../../../../../../../src/arch/x86_64/iommu/amd_vi/intr/handles.rs', lines 33:0-38:1 -/
 def arch.x86_64.iommu.amd_vi.intr.handles.issue
   (device : Std.U16) (index : Std.U16) : Result (Option Std.U16) := do
-  sorry
+  let m ← arch.x86_64.iommu.amd_vi.intr.handles.HANDLES
+  let handles ←
+    spin.mutex.Mutex.lock spin.relax.Spin.Insts.SpinRelaxRelaxStrategy m
+  let a ← spin.mutex.MutexGuard.Insts.CoreOpsDerefDeref.deref handles
+  let o ← arch.x86_64.iommu.amd_vi.intr.handles.first_free a
+  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let (a1, _) ←
+      spin.mutex.MutexGuard.Insts.CoreOpsDerefDerefMut.deref_mut handles
+    let _ ← Array.index_mut_usize a1 val
+    let i ← lift (UScalar.cast .U16 val)
+    let i1 ← lift (arch.x86_64.iommu.amd_vi.intr.handles.TAG ||| i)
+    ok (some i1)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+      Std.U16 residual
 
 /-- [nonos_m_arch_x86_64_iommu_amd_vi_intr_handles::arch::x86_64::iommu::amd_vi::intr::handles::take]:
     Source: 'src/arch/x86_64/iommu/amd_vi/intr/../../../../../../../../../../src/arch/x86_64/iommu/amd_vi/intr/handles.rs', lines 42:0-48:1 -/

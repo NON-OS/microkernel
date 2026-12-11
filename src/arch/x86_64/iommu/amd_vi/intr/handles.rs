@@ -32,7 +32,7 @@ pub fn is_amd(handle: u16) -> bool {
 /// A handle for `index` in `device` table, or `None` when all are out.
 pub(super) fn issue(device: u16, index: u16) -> Option<u16> {
     let mut handles = HANDLES.lock();
-    let slot = handles.iter().position(Option::is_none)?;
+    let slot = first_free(&handles)?;
     handles[slot] = Some((device, index));
     Some(TAG | slot as u16)
 }
@@ -45,4 +45,19 @@ pub(super) fn take(handle: u16) -> Option<(u16, u16)> {
         return None;
     }
     HANDLES.lock()[slot].take()
+}
+
+/// The first free slot, by index: `position` is outside the fragment the
+/// extraction translates, and a plain array, not the lock guard, keeps the
+/// loop free of nested borrows.
+fn first_free(handles: &[Option<(u16, u16)>; COUNT]) -> Option<usize> {
+    let mut free = None;
+    let mut i = 0;
+    while i < COUNT {
+        if free.is_none() && handles[i].is_none() {
+            free = Some(i);
+        }
+        i += 1;
+    }
+    free
 }
