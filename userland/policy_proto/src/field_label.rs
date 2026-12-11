@@ -54,6 +54,7 @@ pub fn label_of(field: Field) -> &'static [u8] {
         Field::Persistent => b"Keep data across reboots",
         Field::AppsOff => b"Apps turned off at setup",
         Field::WallpapersKept => b"Wallpapers kept",
+        Field::AppRoutes => b"Network for each app",
         Field::LockOnLid => b"Lock when the lid closes",
         Field::LockInhibitHolds => b"A playing video holds back auto-lock",
         Field::NetworkRoute => b"Default network",

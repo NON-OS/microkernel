@@ -36,6 +36,7 @@ pub fn kind_of(field: Field) -> u8 {
         | Field::NetworkRoute => KIND_U8,
         Field::Timezone => KIND_I8,
         Field::WallpapersKept => KIND_U64,
+        Field::AppRoutes => KIND_U64,
         Field::Hostname | Field::DomainName | Field::Username | Field::QwenTier => KIND_STR,
         _ => KIND_BOOL,
     }

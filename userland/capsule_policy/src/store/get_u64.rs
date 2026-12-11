@@ -22,6 +22,7 @@ pub fn get(field: Field) -> Option<u64> {
     let s = STORE.lock();
     match field {
         Field::WallpapersKept => Some(s.wallpapers_kept),
+        Field::AppRoutes => Some(s.app_routes),
         _ => None,
     }
 }

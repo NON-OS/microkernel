@@ -66,6 +66,7 @@ pub const KEPT: &[Field] = &[
     Field::AlertSounds,
     Field::KernelPreempt,
     Field::NetworkRoute,
+    Field::AppRoutes,
     Field::KeyboardLayout,
     Field::AppsOff,
     Field::AutoLockTimeout,

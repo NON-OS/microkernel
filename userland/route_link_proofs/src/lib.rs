@@ -26,6 +26,13 @@ include!("modules.rs");
 // The network choice of the person, mapped once (nonos_route_choice).
 #[path = "../../route_choice/src/choice.rs"]
 pub mod route_choice;
+// The network of an app over the default (nonos_route_choice::app).
+// app.rs names the choice module as its crate does.
+pub use route_choice as choice;
+#[path = "../../route_choice/src/app.rs"]
+pub mod route_choice_app;
+#[cfg(test)]
+mod app_choice_tests;
 
 #[path = "../../capsule_net_ntp/src/decide.rs"]
 pub mod ntp_decide;

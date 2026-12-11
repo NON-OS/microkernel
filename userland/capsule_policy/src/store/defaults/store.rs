@@ -49,6 +49,8 @@ pub const fn store() -> Store {
         wallpapers_kept: nonos_policy_proto::wallpapers_kept::ALL,
         // The Nym mixnet until setup or Settings says otherwise.
         network_route: nonos_policy_proto::route::NYM,
+        // Every app on the default network of the system until Settings says.
+        app_routes: nonos_policy_proto::apps::routes::ALL_DEFAULT,
         kernel_aslr: true,
         kernel_stack_guard: true,
         kernel_nx_bit: true,

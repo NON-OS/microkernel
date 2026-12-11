@@ -20,10 +20,20 @@
 
 use nonos_policy_proto::Field;
 
+use crate::app::choice_for;
 use crate::choice::{choice, Chosen};
 
 /// The choice of the person now.
 pub fn read() -> Chosen {
     let port = nonos_policy_client::lookup();
     choice(port.and_then(|p| nonos_policy_client::get_u8(p, Field::NetworkRoute)))
+}
+
+/// The choice for the app `service`: its own route when its grant names one,
+/// else the default of the person, both asked afresh.
+pub fn read_for(service: &[u8]) -> Chosen {
+    let port = nonos_policy_client::lookup();
+    let stored = port.and_then(|p| nonos_policy_client::get_u8(p, Field::NetworkRoute));
+    let routes = port.and_then(|p| nonos_policy_client::get_u64(p, Field::AppRoutes));
+    choice_for(stored, routes, service)
 }

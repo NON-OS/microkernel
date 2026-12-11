@@ -57,6 +57,8 @@ pub struct Store {
     /* The apps first-boot setup turned off, as nonos_policy_proto::apps. */
     pub apps_off: u8,
     pub network_route: u8,
+    /* The network of each optional app, as nonos_policy_proto::apps::routes. */
+    pub app_routes: u64,
     /* The wallpapers kept, as nonos_policy_proto::wallpapers_kept. */
     pub wallpapers_kept: u64,
     pub kernel_aslr: bool,

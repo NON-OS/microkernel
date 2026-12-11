@@ -16,6 +16,7 @@
 
 mod bits;
 mod exit;
+pub mod routes;
 mod table;
 
 pub use bits::{BROWSER, CALCULATOR, EDITOR, FILES, LINUX, MEDIA, NONE_OFF, STORE, WALLET};

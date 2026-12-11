@@ -38,6 +38,7 @@ fn every_kept() -> Vec<(Field, Value<'static>)> {
         (Field::AlertSounds, Value::Bool(false)),
         (Field::KernelPreempt, Value::Bool(true)),
         (Field::NetworkRoute, Value::U8(1)),
+        (Field::AppRoutes, Value::U64(0b10_01)),
         (Field::KeyboardLayout, Value::U8(2)),
         (Field::AppsOff, Value::U8(4)),
         (Field::AutoLockTimeout, Value::U8(15)),

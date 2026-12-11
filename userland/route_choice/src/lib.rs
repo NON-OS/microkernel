@@ -18,8 +18,10 @@
 
 #![no_std]
 
+pub mod app;
 pub mod choice;
 mod read;
 
 pub use choice::{choice, Choice, Chosen, How};
-pub use read::read;
+pub use app::choice_for;
+pub use read::{read, read_for};
