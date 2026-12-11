@@ -12,8 +12,10 @@ use crate::guard::Refusal;
 use crate::mac::Mac;
 use crate::record::{parse, render, Record};
 
-/// root copy of the install record.
-pub const ROOT_RECORD: &str = "/var/db/nonos-install/install-record.txt";
+/// root copy of the install record. On macOS /var is a symbolic link to
+/// private/var, and files.rs never follows a link, so the path is the real
+/// one.
+pub const ROOT_RECORD: &str = "/private/var/db/nonos-install/install-record.txt";
 
 /// The record, if there is one: None when neither copy exists; refused
 /// when only one does, they differ, or they are not a record this program

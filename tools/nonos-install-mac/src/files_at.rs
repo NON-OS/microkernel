@@ -28,11 +28,28 @@ pub(crate) fn give(fd: &impl AsRawFd, owner: Owner) -> bool {
     unsafe { libc::fchown(fd.as_raw_fd(), uid, gid) == 0 }
 }
 
+#[cfg(test)]
+thread_local! {
+    /// In the tests, the folder the walks of this thread start from in place of
+    /// `/`: a model of a machine root, links and all.
+    pub static ROOT: std::cell::RefCell<Option<std::path::PathBuf>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+/// Where every walk starts: `/` (in the tests, this thread model root).
+fn root() -> Option<CString> {
+    #[cfg(test)]
+    if let Some(r) = ROOT.with(|r| r.borrow().clone()) {
+        return CString::new(r.as_os_str().as_bytes()).ok();
+    }
+    CString::new("/").ok()
+}
+
 /// The folder `path` names, opened without following a link anywhere along
 /// it; made, a component at a time, where absent and `make` is given, for
 /// whom it names: folders made for a person are theirs, mode 0700.
 pub(crate) fn open_dir(path: &Path, make: Option<Owner>) -> Option<OwnedFd> {
-    let root = CString::new("/").ok()?;
+    let root = root()?;
     // SAFETY: `root` is a NUL-terminated path; a negative result is checked
     // before the descriptor is owned.
     let fd = unsafe { libc::open(root.as_ptr(), DIR) };

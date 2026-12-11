@@ -60,7 +60,7 @@ the SHA-256 printed. The two `.seed` files stay on the build host.
    The installer is `target/release/nonos-install-mac`. Its log is
    `~/Library/Logs/nonos-install-mac.log`; keep it with the run. It records
    what it makes twice: in `~/Library/Application Support/NONOS/` and in
-   root copy, `/var/db/nonos-install/install-record.txt`, and acts only
+   root copy, `/private/var/db/nonos-install/install-record.txt`, and acts only
    when the two are the same.
 
 ## 3. Add the NONOS volume

@@ -339,6 +339,13 @@ pub const M5_DISKS: &[u8] = include_bytes!("fixtures/m5/disk-list.plist");
 /// the volume group of macOS on the M5 of the owner, as recorded.
 pub const M5_GROUP: &str = "00000000-0000-4000-8000-000000000004";
 
+/// The links at the root of a Mac (/var, /tmp and /etc lead into
+/// /private): files.rs never follows one, so a path through them fails, as
+/// on the Mac.
+pub fn through_link(path: &str) -> bool {
+    ["/var/", "/tmp/", "/etc/"].iter().any(|l| path.starts_with(l))
+}
+
 impl Mac for Recorded {
     fn run(&mut self, prog: &str, args: &[&str]) -> Ran {
         self.ran.push(format!("{prog} {}", args.join(" ")));
@@ -426,13 +433,16 @@ impl Mac for Recorded {
         if self.fail_writes || self.writes_ok.is_some_and(|n| self.written.len() >= n) {
             return false;
         }
+        if through_link(path) {
+            return false;
+        }
         self.written.push((path.to_owned(), bytes.to_vec(), exec));
         self.files.insert(path.to_owned(), bytes.to_vec());
         true
     }
 
     fn read(&mut self, path: &str) -> Option<Vec<u8>> {
-        self.files.get(path).cloned()
+        self.files.get(path).filter(|_| !through_link(path)).cloned()
     }
 
     fn write_on(&mut self, device: &str, path: &str, bytes: &[u8], exec: bool) -> bool {
@@ -451,7 +461,7 @@ impl Mac for Recorded {
     }
 
     fn write_private(&mut self, path: &str, bytes: &[u8]) -> bool {
-        self.write(path, bytes, false)
+        !through_link(path) && self.write(path, bytes, false)
     }
 
     fn make_dir(&mut self, path: &str) -> bool {

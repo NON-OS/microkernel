@@ -115,3 +115,24 @@ fn a_checked_write_is_refused_where_the_mount_source_cannot_be_read() {
     assert!(!d.join("boot.bin").exists());
     std::fs::remove_dir_all(&d).unwrap();
 }
+
+/// root copy of the record at its real path, walked as on a Mac: /var is
+/// a link to private/var there, and the walk follows no link, so a record
+/// under /var would never be written or read.
+#[test]
+fn roots_record_path_holds_on_a_mac_whose_var_is_a_link() {
+    let d = scratch("macroot");
+    std::fs::create_dir_all(d.join("private/var/db")).unwrap();
+    symlink("private/var", d.join("var")).unwrap();
+    crate::files_at::ROOT.with(|r| *r.borrow_mut() = Some(d.clone()));
+    let path = std::path::Path::new(crate::records::ROOT_RECORD);
+    let wrote = write_private(path, b"volume x\n");
+    let back = read(path);
+    let through = write_private(std::path::Path::new("/var/db/nonos-install/r.txt"), b"x");
+    crate::files_at::ROOT.with(|r| *r.borrow_mut() = None);
+    assert!(wrote, "{} is written on a Mac's layout", crate::records::ROOT_RECORD);
+    assert_eq!(back.as_deref(), Some(&b"volume x\n"[..]));
+    assert!(!through, "a path through /var never is");
+    assert!(d.join("private/var/db/nonos-install/install-record.txt").is_file());
+    std::fs::remove_dir_all(&d).unwrap();
+}
