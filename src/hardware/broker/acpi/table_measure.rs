@@ -63,10 +63,16 @@ pub fn digest(list: &[Measured]) -> [u8; 32] {
     let mut h = blake3::Hasher::new();
     h.update(DOMAIN);
     h.update(&(list.len() as u32).to_be_bytes());
+    feed(&mut h, list);
+    *h.finalize().as_bytes()
+}
+
+/// Hashes the encoding of each entry in order. Its own function, with the hasher
+/// borrowed, so the extraction translates the loop.
+fn feed(h: &mut blake3::Hasher, list: &[Measured]) {
     let mut i = 0;
     while i < list.len() {
         h.update(&list[i].encode());
         i += 1;
     }
-    *h.finalize().as_bytes()
 }
