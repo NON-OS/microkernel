@@ -33,6 +33,13 @@ pub struct SnpPolicy<'a> {
     pub vmpl: u32,
     /// The lowest GUEST_SVN accepted.
     pub min_guest_svn: u32,
+    /// AMD revocation lists, DER, as the Key Distribution Service serves
+    /// them. Each accepted generation needs one its ARK signed that covers
+    /// `now`.
+    pub crls: &'a [&'a [u8]],
+    /// The time of the check, in seconds since 1970, from the clock of the
+    /// client.
+    pub now: u64,
 }
 
 /// Which kind of key signed the report.

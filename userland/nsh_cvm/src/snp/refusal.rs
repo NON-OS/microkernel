@@ -32,6 +32,12 @@ pub enum SnpRefusal {
     /// The report says one kind of key signed it and the certificate is
     /// the other, or the report names a kind that does not exist.
     KeyKind,
+    /// No revocation list of the generation, signed by its pinned ARK,
+    /// covers the time of the check.
+    Revocation,
+    /// A current list of the generation revokes the pinned ASK or ASVK, or
+    /// the endorsement key certificate.
+    Revoked,
     /// The certificate key is not P-384.
     KeyType,
     /// The report signature does not verify under the certificate.
@@ -64,6 +70,8 @@ impl SnpRefusal {
             SnpRefusal::Cert => "snp-cert",
             SnpRefusal::Chain => "snp-chain",
             SnpRefusal::KeyKind => "snp-key-kind",
+            SnpRefusal::Revocation => "snp-revocation",
+            SnpRefusal::Revoked => "snp-revoked",
             SnpRefusal::KeyType => "snp-key-type",
             SnpRefusal::Signature => "snp-signature",
             SnpRefusal::ChipId => "snp-chip-id",

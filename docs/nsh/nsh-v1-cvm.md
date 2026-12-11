@@ -69,16 +69,18 @@ a key the pinned chain endorses.
 | 3 | The certificate parses: X.509 version 3, the same signature algorithm inside and outside the TBS, no unknown critical extension, no extension twice, nothing trailing. | `snp-cert` |
 | 4 | The signing key field (bits 2 to 4 at `0x48`) names a VCEK (0) or a VLEK (1). | `snp-key-kind` |
 | 5 | The certificate is signed, RSASSA-PSS with SHA-384 and a 48-byte salt, by the pinned ASK (VCEK) or ASVK (VLEK) of a generation the policy accepts, and its issuer is the subject of that key. A certificate only the key of the other kind signed is refused as `snp-key-kind`. | `snp-chain`, `snp-key-kind` |
-| 6 | The certificate key is a P-384 point. | `snp-key-type` |
-| 7 | The report signature verifies under that key. | `snp-signature` |
-| 8 | For a VCEK, its `hwID` extension is `CHIP_ID` in the report: all 64 bytes on Milan and Genoa; on Turin the first 8, the other 56 zero. | `snp-chip-id` |
-| 9 | `REPORTED_TCB` sets no byte its generation reserves, and the certificate patch levels (boot loader, TEE, SNP, microcode, and on Turin alone FMC) are exactly its components. | `snp-tcb-mismatch` |
-| 10 | Each component is at least the policy minimum for that generation. | `snp-tcb-low` |
-| 11 | The guest policy has bit 17 set, `DEBUG` (bit 19) clear and `MIGRATE_MA` (bit 18) clear. | `snp-guest-policy` |
-| 12 | `VMPL` is the one the policy names. | `snp-vmpl` |
-| 13 | `REPORT_DATA` is the one this handshake asks for, compared in constant time. | `snp-report-data` |
-| 14 | `MEASUREMENT` is the launch digest of an accepted release. | `snp-measurement` |
-| 15 | `GUEST_SVN` is at least the policy minimum. | `snp-guest-svn` |
+| 6 | At least one AMD revocation list the policy holds is signed, RSASSA-PSS with SHA-384, by the pinned ARK of that generation, names that ARK as issuer, and covers the time of the check (from `thisUpdate`, before `nextUpdate`). A list that fails any of these is not read. | `snp-revocation` |
+| 7 | No such list names the serial of the pinned ASK or ASVK, or of the certificate. | `snp-revoked` |
+| 8 | The certificate key is a P-384 point. | `snp-key-type` |
+| 9 | The report signature verifies under that key. | `snp-signature` |
+| 10 | For a VCEK, its `hwID` extension is `CHIP_ID` in the report: all 64 bytes on Milan and Genoa; on Turin the first 8, the other 56 zero. | `snp-chip-id` |
+| 11 | `REPORTED_TCB` sets no byte its generation reserves, and the certificate patch levels (boot loader, TEE, SNP, microcode, and on Turin alone FMC) are exactly its components. | `snp-tcb-mismatch` |
+| 12 | Each component is at least the policy minimum for that generation. | `snp-tcb-low` |
+| 13 | The guest policy has bit 17 set, `DEBUG` (bit 19) clear and `MIGRATE_MA` (bit 18) clear. | `snp-guest-policy` |
+| 14 | `VMPL` is the one the policy names. | `snp-vmpl` |
+| 15 | `REPORT_DATA` is the one this handshake asks for, compared in constant time. | `snp-report-data` |
+| 16 | `MEASUREMENT` is the launch digest of an accepted release. | `snp-measurement` |
+| 17 | `GUEST_SVN` is at least the policy minimum. | `snp-guest-svn` |
 
 A passed check gives the generation, the kind of key, the TCB, the index
 of the accepted release, `CHIP_ID`, and `HOST_DATA`. `HOST_DATA` is set by
@@ -86,7 +88,7 @@ the hypervisor and is reported, never trusted.
 
 Implemented in: `userland/nsh_cvm/src/snp/check.rs`,
 `userland/nsh_cvm/src/snp/fields.rs`, `userland/nsh_cvm/src/snp/chain.rs`,
-`userland/nsh_cvm/src/x509/`.
+`userland/nsh_cvm/src/snp/revoke.rs`, `userland/nsh_cvm/src/x509/`.
 
 ### The SEV-SNP policy of the client
 
@@ -96,14 +98,19 @@ Implemented in: `userland/nsh_cvm/src/snp/check.rs`,
 | measurements | The launch digests of the accepted releases, 48 bytes each. |
 | `vmpl` | The VMPL the report must name. |
 | `min_guest_svn` | The lowest `GUEST_SVN` accepted. |
+| `crls` | AMD revocation lists, DER, as `kdsintf.amd.com/vcek/v1/{product}/crl` and `/vlek/v1/{product}/crl` serve them. On 2026-12-09 the two lists of each generation were the same bytes, issued 2026-11-24, next update 2027-01-09 01:00 UTC, and revoked nothing. |
+| `now` | The time of the check, seconds since 1970, from the clock of the client. |
 
 ### What the check does not establish
 
-- **Revocation of an ASK or ASVK.** AMD publishes a CRL per generation at
-  `kdsintf.amd.com`. The check reads none; a revoked intermediate is taken
-  out of the client by removing its pin.
-- **Certificate validity periods.** The check has no clock. A VCEK is bound
-  to its chip and TCB, which steps 8 to 10 check.
+- **A trusted clock.** `now` is the clock of the client. A client whose
+  clock is set back accepts a list past its `nextUpdate`; a list fetched
+  later but withheld from the client leaves it on the older one. The lists
+  reach the client with its policy; a signed bundle of them with a floor
+  on their issue time is not built.
+- **Certificate validity periods.** The check reads no certificate
+  `notAfter`. A VCEK is bound to its chip and TCB, which steps 10 to 12
+  check.
 - **The ID block.** `ID_KEY_DIGEST` and `AUTHOR_KEY_DIGEST` are not
   required. The release identity is its `MEASUREMENT`.
 - **Side channels and firmware faults.** The check proves what the CPU
