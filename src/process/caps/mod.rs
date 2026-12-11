@@ -34,6 +34,7 @@ pub(crate) mod authority;
 pub(crate) mod epoch;
 pub(crate) mod mint;
 pub(crate) mod reissue;
+pub(crate) mod rule;
 
 use alloc::sync::Arc;
 use alloc::vec::Vec;

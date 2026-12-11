@@ -22,3 +22,5 @@ pub mod epoch;
 pub mod mint;
 #[path = "../../../../../src/process/caps/reissue.rs"]
 pub mod reissue;
+#[path = "../../../../../src/process/caps/rule.rs"]
+pub mod rule;

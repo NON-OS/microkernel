@@ -19,21 +19,13 @@ use core::sync::atomic::Ordering;
 use super::authority::{publish, withdraw, Cells};
 use super::epoch::advance;
 use super::mint::{mint, Binding};
+pub(crate) use super::rule::Change;
+use super::rule::{advances_epoch, new_set};
 
 /// One PCB of a thread group: its authority cells and what its token binds.
 pub(crate) struct Member<'a> {
     pub cells: Cells<'a>,
     pub binding: Binding,
-}
-
-#[derive(Clone, Copy)]
-pub(crate) enum Change {
-    /// Add bits to the set of the group.
-    Grant(u64),
-    /// Remove bits from the group set and advance every epoch.
-    Revoke(u64),
-    /// Replace the set.
-    Set(u64),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -55,27 +47,24 @@ pub(crate) enum Refusal {
  * clears the list of the member, so nothing is left decided on the old token.
  */
 pub(crate) fn reissue(members: &[Member], from: u64, change: Change) -> Result<(), Refusal> {
-    let bits = match change {
-        Change::Grant(mask) => from | mask,
-        Change::Revoke(mask) => from & !mask,
-        Change::Set(bits) => bits,
-    };
+    let bits = new_set(from, change);
     let mut outcome = Ok(());
     for m in members {
-        let (epoch, held) = match change {
-            Change::Revoke(_) => match advance(m.cells.epoch) {
+        let (epoch, held) = if advances_epoch(change) {
+            match advance(m.cells.epoch) {
                 Some(e) => (e, bits),
                 None => {
                     outcome = Err(Refusal::EpochExhausted);
                     (u64::MAX, 0)
                 }
-            },
-            _ => (m.cells.epoch.load(Ordering::Acquire), bits),
+            }
+        } else {
+            (m.cells.epoch.load(Ordering::Acquire), bits)
         };
         match mint(held, Binding { epoch, ..m.binding }) {
             Some(token) => publish(&m.cells, token),
             None => {
-                if let Change::Revoke(_) = change {
+                if advances_epoch(change) {
                     withdraw(&m.cells);
                 }
                 if outcome.is_ok() {

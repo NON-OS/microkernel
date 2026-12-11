@@ -1,0 +1,51 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The decisions of the capability core, with no lock, atomic or allocation: the
+//! set a change gives a thread group, and the epoch a revoke moves a member
+//! to. `reissue` and `epoch::advance` carry them out. No crate paths, so the
+//! extraction includes this file as it is.
+
+#[derive(Clone, Copy)]
+pub(crate) enum Change {
+    /// Add bits to the set of the group.
+    Grant(u64),
+    /// Remove bits from the group set and advance every epoch.
+    Revoke(u64),
+    /// Replace the set.
+    Set(u64),
+}
+
+/// The set every member of the group holds after `change`, from `from`, the
+/// bits of the PCB the change was asked for.
+pub(crate) const fn new_set(from: u64, change: Change) -> u64 {
+    match change {
+        Change::Grant(mask) => from | mask,
+        Change::Revoke(mask) => from & !mask,
+        Change::Set(bits) => bits,
+    }
+}
+
+/// Whether `change` advances the revocation epoch of every member.
+pub(crate) const fn advances_epoch(change: Change) -> bool {
+    matches!(change, Change::Revoke(_))
+}
+
+/// The epoch after `seen`, or none at the top: a wrapped epoch would make a
+/// token minted before every revocation compare as current again.
+pub(crate) const fn next_epoch(seen: u64) -> Option<u64> {
+    seen.checked_add(1)
+}

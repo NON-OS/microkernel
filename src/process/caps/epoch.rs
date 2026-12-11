@@ -16,6 +16,8 @@
 
 use core::sync::atomic::{AtomicU64, Ordering};
 
+use super::rule::next_epoch;
+
 /*
  * The revocation epoch only moves up and never wraps. A wrapped epoch would
  * make a token minted before every revocation compare as current again, so
@@ -26,7 +28,7 @@ use core::sync::atomic::{AtomicU64, Ordering};
 pub(crate) fn advance(epoch: &AtomicU64) -> Option<u64> {
     let mut seen = epoch.load(Ordering::Acquire);
     loop {
-        let next = seen.checked_add(1)?;
+        let next = next_epoch(seen)?;
         match epoch.compare_exchange_weak(seen, next, Ordering::SeqCst, Ordering::Acquire) {
             Ok(_) => return Some(next),
             Err(now) => seen = now,
