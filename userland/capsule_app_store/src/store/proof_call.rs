@@ -22,7 +22,7 @@
 use alloc::vec;
 use alloc::vec::Vec;
 
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_proof_abi::wire::{reply_body, request, ReplyError, Stage, FRAME_MAX, PROVE_MAGIC};
 use nonos_proof_abi::wire::{GET_MAX, NOT_ENROLLED, OUTSIDE, POLICY, PROVER, STALE_REGISTRY};
 use zeroize::Zeroize;
@@ -50,8 +50,7 @@ pub fn call(port: u32, op: u16, body: &[u8], wait_ms: u64) -> Result<Vec<u8>, i3
     let id = next_id();
     let tx = request(PROVE_MAGIC, op, id, body);
     let mut rx = vec![0u8; FRAME_MAX];
-    let (out, cap) = (rx.as_mut_ptr(), rx.len());
-    let n = mk_ipc_call_timeout(port as u64, tx.as_ptr(), tx.len(), out, cap, wait_ms.max(1));
+    let n = ipc_call(port as u64, &tx, &mut rx[..], wait_ms.max(1));
     let got = match usize::try_from(n) {
         Err(_) => Err(i32::try_from(n).unwrap_or(EBADMSG)),
         Ok(n) => match reply_body(rx.get(..n).unwrap_or(&[]), PROVE_MAGIC, op, id) {
