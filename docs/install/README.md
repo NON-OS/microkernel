@@ -48,6 +48,8 @@ Not tested in this release.
 - `make boot-installed` boots the disk the installer wrote, alone, which shows the machine starts from what was written.
 - Without the signing keys, `make dev-boot QEMU_ARGS=--install-target` does the same with the [development image](../overview/glossary-claim-epoch.md#development-image) from `make dev-image`. `make boot-installed` then boots what it wrote, since a boot of the installed disk reads no image.
 
+VirtualBox, VMware, Hyper-V and UTM each have a page in [Virtual machines](virtual-machines.md): the settings a guest needs, the image converted to the disk format of each, and what NONOS drives there.
+
 ## Where this comes from
 
 - Try it in a virtual machine first
