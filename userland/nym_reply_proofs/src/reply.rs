@@ -22,7 +22,7 @@
 mod assembly;
 #[path = "../../capsule_net_nym/src/reply/message.rs"]
 mod message;
-#[path = "../../capsule_net_nym/src/reply/reassemble.rs"]
+#[path = "../../capsule_net_nym/src/reply/reassemble/mod.rs"]
 mod reassemble;
 #[path = "../../capsule_net_nym/src/reply/types.rs"]
 mod types;

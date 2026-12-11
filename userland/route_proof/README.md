@@ -62,5 +62,5 @@ that cannot be read is `Unknown`.
 the frames against the decoder of the attest service, and the verdict for every
 combination of route and report. `attest_doc_proofs` uses the crate too.
 
-See [the Nym mixnet capsule](../../docs/handbook/network/nym.md) and
-[how the Tor transport is built](../../docs/security/anonymity-transports.md).
+See [the Nym mixnet capsule](../../docs/security/anonymity-transports-nym.md) and
+[how the Tor transport is built](../../docs/security/anonymity-transports-tor.md).

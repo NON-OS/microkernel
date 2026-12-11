@@ -199,7 +199,7 @@ buffer and dropped without a reply (`src/main.rs`).
 - Session table of 32 entries, receive queue per session of 256 messages and 2 MiB, replay
  window of 64, SURB store of 64 (`src/state/`).
 - Reply reassembly of up to 64 part-built messages and 2 MiB, a message at most 512 KiB, sets
- abandoned after 90 s without a piece (`src/reply/reassemble.rs`); reply block keys kept by
+ abandoned after 90 s without a piece (`src/reply/reassemble/`); reply block keys kept by
  digest until answered, up to 4096 (`src/surb/store.rs`); a per-session estimate of the
  blocks the exit holds, topped up ahead of need (`src/surb/budget.rs`).
 - Control ops gated on `net.admin`.

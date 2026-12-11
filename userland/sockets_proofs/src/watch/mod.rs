@@ -30,7 +30,7 @@ pub mod rearm;
 pub mod serve;
 #[path = "../../../capsule_net_sockets/src/watch/sweep.rs"]
 pub mod sweep;
-#[path = "../../../capsule_net_sockets/src/watch/table.rs"]
+#[path = "../../../capsule_net_sockets/src/watch/table/mod.rs"]
 pub mod table;
 #[path = "../../../capsule_net_sockets/src/watch/waiter_gone.rs"]
 pub mod waiter_gone;

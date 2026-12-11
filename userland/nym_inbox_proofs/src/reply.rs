@@ -17,7 +17,7 @@
 
 #[path = "../../capsule_net_nym/src/reply/assembly.rs"]
 pub mod assembly;
-#[path = "../../capsule_net_nym/src/reply/reassemble.rs"]
+#[path = "../../capsule_net_nym/src/reply/reassemble/mod.rs"]
 pub mod reassemble;
 #[path = "../../capsule_net_nym/src/reply/types.rs"]
 pub mod types;

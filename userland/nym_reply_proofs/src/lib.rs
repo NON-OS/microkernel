@@ -40,7 +40,7 @@ pub mod ws_frame;
 
 /// The record of fragments sent and not yet acknowledged, and the mix delay
 /// they are sent with: both pure, compiled in from net.nym as they ship.
-#[path = "../../capsule_net_nym/src/ack/ledger.rs"]
+#[path = "../../capsule_net_nym/src/ack/ledger/mod.rs"]
 pub mod ack_ledger;
 #[allow(clippy::duplicate_mod)]
 #[path = "../../capsule_net_nym/src/mixnet/exp_delay.rs"]
@@ -53,6 +53,8 @@ pub mod socks5_batch;
 
 #[cfg(test)]
 mod blocks_tests;
+#[cfg(test)]
+mod busy_gap_tests;
 #[cfg(test)]
 mod cover_tests;
 #[cfg(test)]
@@ -75,5 +77,3 @@ mod session_share_tests;
 mod surb_tests;
 #[cfg(test)]
 mod wipes;
-#[cfg(test)]
-mod busy_gap_tests;

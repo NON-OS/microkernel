@@ -48,7 +48,9 @@ The network:
   [the privacy threat model](privacy-threat-model.md).
 - [How the Nym and Tor transports are built](anonymity-transports.md): the
   two anonymity transports, the cryptography on their wire, how each checks its
-  directory, and what they lack.
+  directory, and what they lack. Under it, [the Nym
+  transport](anonymity-transports-nym.md) (`net.nym`) and [the Tor
+  transport](anonymity-transports-tor.md) (`net.anon`), one page each.
 
 Limits, checks and reports:
 

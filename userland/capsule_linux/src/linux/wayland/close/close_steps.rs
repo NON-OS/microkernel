@@ -19,7 +19,6 @@
 //! buffers released, their pixels freed or kept, and closed in the window
 //! manager.
 
-
 use nonos_app_skeleton::clients::compositor::scene_remove_layer;
 use nonos_app_skeleton::clients::wm::window_close;
 use nonos_app_skeleton::discover::lookup_port;
@@ -51,7 +50,7 @@ impl Steps for Calls {
     }
 
     /// Both buffers' surfaces; one the kernel would not let go of keeps
-    /// its pixels for good, the other are freed (scene_buffers.rs).
+    /// its pixels for good, the other are freed (scene_buffers/chain.rs).
     fn release_surface(&mut self) -> bool {
         self.bufs.as_mut().is_none_or(Buffers::release)
     }

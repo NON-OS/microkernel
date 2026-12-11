@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The window of a guest on two buffers (scene_buffers.rs, present/draw.rs):
+//! The window of a guest on two buffers (scene_buffers/, present/draw.rs):
 //! each commit drawn into the buffer the compositor is not showing, brought
 //! up to the picture first, then presented on the layer of the window. The
 //! compositor double holds the buffer a present replaced until it composes

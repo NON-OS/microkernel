@@ -19,5 +19,5 @@
 pub mod doorbell;
 #[path = "../../../capsule_net_sockets/src/watch/doorbell_read.rs"]
 pub mod doorbell_read;
-#[path = "../../../capsule_net_sockets/src/watch/table.rs"]
+#[path = "../../../capsule_net_sockets/src/watch/table/mod.rs"]
 pub mod table;

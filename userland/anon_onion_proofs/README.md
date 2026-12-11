@@ -20,4 +20,4 @@ Not covered: the live Tor network.
 
 Run: `cd userland/anon_onion_proofs && cargo test --release`. `nix flake check` runs it as `proofs-anon_onion_proofs` (`tools/nix/checks.nix`).
 
-See [how the Tor transport is built](../../docs/security/anonymity-transports.md) and [proofs](../../docs/handbook/verification/proofs.md).
+See [how the Tor transport is built](../../docs/security/anonymity-transports-tor.md) and [proofs](../../docs/overview/proving-the-kernel.md).

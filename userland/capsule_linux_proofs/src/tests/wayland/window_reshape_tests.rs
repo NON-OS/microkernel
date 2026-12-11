@@ -72,7 +72,7 @@ fn new_pixels_are_whole_pages_of_their_own_and_given_back_whole() {
 
 #[test]
 fn pixels_of_a_surface_not_released_are_kept_mapped() {
-    // scene_buffers.rs release: a surface the kernel would not release has
+    // scene_buffers/chain.rs release: a surface the kernel would not release has
     // its pixels forgotten, never unmapped under the view of the compositor.
     let before = mapped();
     let mut kept = Pixels::with_room(4096).expect("room");

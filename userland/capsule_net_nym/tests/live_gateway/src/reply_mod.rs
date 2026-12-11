@@ -5,7 +5,7 @@
 #[path = "../../../src/reply/assembly.rs"]
 pub mod assembly;
 
-#[path = "../../../src/reply/reassemble.rs"]
+#[path = "../../../src/reply/reassemble/mod.rs"]
 pub mod reassemble;
 
 #[path = "../../../src/reply/types.rs"]

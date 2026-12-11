@@ -54,7 +54,7 @@ pub fn hide(scene: &mut Scene) {
     let mut bufs = mem::take(&mut scene.win.bufs);
     let _ = bufs.release();
     // Shown again only through a fresh surface: the compositor forgot the
-    // handle with the layer, so the old one names nothing (scene_buffers.rs).
+    // handle with the layer, so the old one names nothing (scene_buffers/chain.rs).
     scene.win.shape = None;
     scene.win.owing = None;
     scene.win.frame.chrome = None;

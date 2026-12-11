@@ -49,7 +49,7 @@ pub struct Window {
     /// its buffers let go of, its window kept so a restore shows it again
     /// where it was (present/hide.rs). Its commits are not shown meanwhile.
     pub minimized: bool,
-    /// The two buffers of the window, one shown, one drawn (scene_buffers.rs).
+    /// The two buffers of the window, one shown, one drawn (scene_buffers/).
     pub bufs: Buffers,
     /// A draw that found no buffer to draw in, or whose present the
     /// compositor refused, still to be shown (present/owed.rs).

@@ -100,7 +100,7 @@ impl Default for Pixels {
 }
 
 /// The mapping given back whole. A surface not released is never dropped
-/// here: its pixels are forgotten instead (scene_buffers.rs release).
+/// here: its pixels are forgotten instead (scene_buffers/chain.rs release).
 impl Drop for Pixels {
     fn drop(&mut self) {
         if self.len != 0 {

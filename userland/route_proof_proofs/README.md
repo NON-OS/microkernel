@@ -21,6 +21,6 @@ Run: `cd userland/route_proof_proofs && cargo test --release`. `nix flake check`
 `proofs-route_proof_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.
 
-See [the Nym mixnet capsule](../../docs/handbook/network/nym.md),
-[how the Tor transport is built](../../docs/security/anonymity-transports.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [the Nym mixnet capsule](../../docs/security/anonymity-transports-nym.md),
+[how the Tor transport is built](../../docs/security/anonymity-transports-tor.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

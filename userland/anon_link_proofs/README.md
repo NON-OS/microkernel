@@ -20,5 +20,5 @@ Run: `cd userland/anon_link_proofs && cargo test --release`. `nix flake check` r
 `proofs-anon_link_proofs` (`tools/nix/checks.nix`): `cargo test --release` with overflow
 checks on, then clippy; CI runs `nix flake check` in `.github/workflows/verify.yml`.;
 
-See [how the Tor transport is built](../../docs/security/anonymity-transports.md) and
-[proofs](../../docs/handbook/verification/proofs.md).
+See [how the Tor transport is built](../../docs/security/anonymity-transports-tor.md) and
+[proofs](../../docs/overview/proving-the-kernel.md).

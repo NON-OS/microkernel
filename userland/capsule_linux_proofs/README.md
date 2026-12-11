@@ -9,7 +9,8 @@ Cargo package is `nonos_capsule_linux_proofs`; it links the same `nonos_inflate`
 
 ## What is under test
 
-Mounted from `../../capsule_linux/src/linux/` (see `src/lib.rs` and the `mod.rs` files under
+Mounted from `../../capsule_linux/src/linux/` (see `src/lib.rs`, the Wayland and file view
+lists it includes, `src/wayland_files.rs` and `src/file_files.rs`, and the `mod.rs` files under
 `src/calls.rs`, `src/install/`, `src/image/`, `src/console/`, `src/pinned/`):
 
 - Wayland: `wayland/wire.rs` (with the walk over a batch of requests), `wayland/args.rs`,
@@ -93,7 +94,7 @@ Modules are listed in `src/tests.rs`. Examples:
 
 ## Running
 
-The handbook page is [`docs/handbook/linux/personality.md`](../../docs/handbook/linux/personality.md).
+The page is [`docs/userland/linux-personality.md`](../../docs/userland/linux-personality.md).
 
 ```sh
 cd userland/capsule_linux_proofs
