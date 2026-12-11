@@ -41,10 +41,46 @@ theorem the_size_to_order_wrapper_is_its_method (a : Std.Usize) :
 theorem the_buddy_address_wrapper_is_its_method (a : Std.U64) (b : Std.Usize) :
     buddy_address a b = memory.buddy_alloc.constants.helpers.buddy_address a b := rfl
 
+/-! ### The buddy of a block
+
+`buddy_address` flips exactly bit `order` of the address: for an order below
+64 the buddy differs from the block in that bit and no other, so the buddy
+buddy is the block itself, which is what lets a free find and merge its pair. -/
+
+theorem buddy_flips_one_bit (addr : Std.U64) (order : Std.Usize) (h : order.val < 64) :
+    ∃ b, memory.buddy_alloc.constants.helpers.buddy_address addr order = ok b ∧
+      ∀ i, b.val.testBit i = (addr.val.testBit i != decide (i = order.val)) := by
+  obtain ⟨m, hm, hv, -⟩ := WP.spec_imp_exists (U64.ShiftLeft_spec 1#u64 order (by simpa using h))
+  refine ⟨addr ^^^ m, by simp [memory.buddy_alloc.constants.helpers.buddy_address, hm], ?_⟩
+  intro i
+  have hmv : m.val = 2 ^ order.val := by
+    rw [hv, show (1#u64 : Std.U64).val = 1 from rfl, Nat.shiftLeft_eq, one_mul]
+    exact Nat.mod_eq_of_lt (by simp [U64.size, U64.numBits]; exact Nat.pow_lt_pow_right (by decide) h)
+  rw [UScalar.val_xor, Nat.testBit_xor, hmv, Nat.testBit_two_pow]
+  by_cases hi : order.val = i
+  · subst hi; simp
+  · simp [hi, Ne.symm hi]
+
+theorem buddy_of_buddy (addr : Std.U64) (order : Std.Usize) (h : order.val < 64) :
+    ∃ b, memory.buddy_alloc.constants.helpers.buddy_address addr order = ok b ∧
+      memory.buddy_alloc.constants.helpers.buddy_address b order = ok addr := by
+  obtain ⟨b, hb, hbits⟩ := buddy_flips_one_bit addr order h
+  obtain ⟨c, hc, hcbits⟩ := buddy_flips_one_bit b order h
+  refine ⟨b, hb, ?_⟩
+  rw [hc]
+  congr 1
+  apply UScalar.eq_of_val_eq
+  apply Nat.eq_of_testBit_eq
+  intro i
+  rw [hcbits, hbits]
+  cases addr.val.testBit i <;> cases decide (i = order.val) <;> rfl
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.MemoryBuddyAllocConstantsHelpers.the_order_to_size_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryBuddyAllocConstantsHelpers.the_size_to_order_wrapper_is_its_method
 #print axioms NonosExtraction.MemoryBuddyAllocConstantsHelpers.the_buddy_address_wrapper_is_its_method
+#print axioms NonosExtraction.MemoryBuddyAllocConstantsHelpers.buddy_flips_one_bit
+#print axioms NonosExtraction.MemoryBuddyAllocConstantsHelpers.buddy_of_buddy
 
 end NonosExtraction.MemoryBuddyAllocConstantsHelpers
