@@ -22,10 +22,13 @@ use nonos_toolkit::widgets::{Rect, Table};
 use super::boxes::{boxed, boxes};
 use super::table::{row_sets, COLS, ROWS};
 
+/// A table column count, row count and first row.
+pub(crate) type Shape = (usize, usize, usize);
+
 /// Every column set with every row set, from the start, from row 3 and from
 /// far down the list, each in its boxes and in boxes too small for it, with
 /// its column count, row count and first row.
-pub(crate) fn cases() -> Vec<(String, Table<'static>, Rect, (usize, usize, usize))> {
+pub(crate) fn cases() -> Vec<(String, Table<'static>, Rect, Shape)> {
     let mut out = Vec::new();
     for (c, cols) in COLS {
         for (r, rows) in row_sets() {
