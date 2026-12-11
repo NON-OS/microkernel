@@ -23,6 +23,14 @@ takes two `[CITY-FT]` lines `--window` seconds (300) apart and writes:
 The serial log (`.serial.log`) and every `[CITY-FT]` line (`.lines.txt`)
 are kept beside `--out`. The gate is 60 shown per second.
 
+## Motion off
+
+Every gate takes `--motion off`: once the City is open the gate presses Z,
+which holds the decoration of the City (smoke, steam, a climbing figure) still
+whatever the Motion setting of the desktop says, and waits for the City
+`[CITY-MOTION] off` line before it counts or shoots. A runner shoots each
+look with motion on (the default) and off.
+
 ## Recorder
 
     tools/nonos-city-gate --recorder --size 1920x1080 --out gate/recorder.json

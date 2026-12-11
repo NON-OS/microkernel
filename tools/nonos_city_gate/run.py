@@ -21,6 +21,7 @@ import time
 
 from .guest import Serial, boot, stop
 from .lines import readings, result
+from .motion import still
 from .qmp import Qmp
 from .stages import trail
 
@@ -75,6 +76,8 @@ class City:
         self.qmp.type("city")
         self.qmp.key("ret", 5)
         serial.wait(lambda t: readings(t), 10, 120, "the City's first [CITY-FT] line")
+        if getattr(self.args, "motion", "on") == "off":
+            still(self)
         print("\n".join(trail(serial.text())), flush=True)
         return self
 

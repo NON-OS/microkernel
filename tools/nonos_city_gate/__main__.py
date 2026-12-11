@@ -67,6 +67,8 @@ def main(argv=None):
                    help="with --showcase: the compositor's frame trace on, its input lines kept")
     p.add_argument("--peer-at", help="with --agora: a second worktree the other guest runs from")
     p.add_argument("--live", type=int, default=90, help="seconds on the live city before rewinding")
+    p.add_argument("--motion", choices=("on", "off"), default="on",
+                   help="off: Z held once the City is open, its decoration still in every frame")
     args = p.parse_args(argv)
     try:
         if args.agora and not args.peer_at:
