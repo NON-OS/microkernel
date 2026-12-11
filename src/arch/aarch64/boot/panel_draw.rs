@@ -62,3 +62,13 @@ fn clean(at: u64, len: u64) {
     // next one is drawn; it changes no memory and no register.
     unsafe { core::arch::asm!("dsb sy", options(nostack, preserves_flags)) };
 }
+
+/// Whether stage 1 translation is on for this CPU (SCTLR_EL1.M).
+pub(super) fn translated() -> bool {
+    let sctlr: u64;
+    // SAFETY: reading SCTLR_EL1 at EL1 has no effect.
+    unsafe {
+        core::arch::asm!("mrs {}, sctlr_el1", out(reg) sctlr, options(nomem, nostack, preserves_flags))
+    };
+    sctlr & 1 != 0
+}

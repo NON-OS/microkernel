@@ -31,14 +31,15 @@ use crate::sys::serial;
 
 #[no_mangle]
 pub extern "C" fn kernel_entry(dtb_ptr: u64, handoff_phys: u64) -> ! {
+    // The loader panel before anything else, when a NONOS loader handed one
+    // over: on a Mac it is the one console a person sees, and a trap in the
+    // steps below is drawn there (panel.rs).
+    super::panel::start_early(handoff_phys);
     // start.S set CPACR_EL1.FPEN and VBAR_EL1; this finishes the per-CPU
     // setup: the SCTLR bits, SVE where implemented, the instruction cache.
     crate::arch::aarch64::cpu::init_cpu();
 
     let mut info = BootInfo::default();
-    // The loader panel first, when a NONOS loader handed one over: on a Mac
-    // it is the one console a person sees (panel.rs).
-    super::panel::start_early(handoff_phys);
     // Console next, on the virt PL011, so what follows can report its
     // failure; `init` moves it to the UART the tree names. With a loader
     // handoff no guess is made: on an Apple machine nothing answers at the
