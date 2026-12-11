@@ -92,14 +92,15 @@ open with streaming mode or ZA on (`idle_states/allow.rs`,
 | Check | What it holds |
 |---|---|
 | `proof-sme` boot cell | the save and restore round trip of Z, P, ZA, ZT0 and FPSR; two slots through the halves of the switch, each with its own TPIDR2_EL0 |
-| `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each |
+| `esp-capsules` boot cell | an EL0 task ZA, Z0, P0 and TPIDR2_EL0 across 200 yields each; the kernel `[SME] svl= ezt0= smever=` line at the first open; the classes of Tide declared from the hwcap words, and its SME tiles against dot where the SMOPA of the unit is the architecture |
+| `tide-sme-check` on the M5 | the tiled products of the SME class bit for bit against the dot-product class on the unit of the M5 ([decode on the M5](m5-decode.md), step 5) |
 | `apple_proofs` and its `hwcap` fuzz target | the HWCAP words from any ID registers: no SME bit unless the core has SME and it is offered |
 | `suspend_proofs` | the suspend context offsets and flags, the same in `suspend.h` and Rust |
 
 ## Not yet
 
-- SME kept across an asynchronous redirect (ADR 0002).
-- A run on the M5 itself.
-- The Tide capsule on NØNOS declaring its SME class from the kernel
-  hwcaps. Under macOS the bench declares it from sysctl
-  ([decode on the M5](m5-decode.md)).
+- SME kept across an asynchronous redirect (ADR 0002, proposed).
+- A run on the M5 itself: SME2 ZT0 moves and EZT0 have run in no
+  emulator, since QEMU 8.2 has SME1 alone, and its 4-way SMOPA is not the
+  those of architecture, so the SME tiles' equality with dot is the M5 to show
+  ([runs on the M5](m5-runs.md)).
