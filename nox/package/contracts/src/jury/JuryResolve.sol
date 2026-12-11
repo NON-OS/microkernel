@@ -38,7 +38,7 @@ abstract contract JuryResolve is JuryAppeal {
 
     function _outcome(Panel storage p) private view returns (uint256 outcome) {
         for (uint256 b; b < BITS; ++b) {
-            uint8 set;
+            uint8 set = 0;
             for (uint256 i; i < SIZE; ++i) {
                 if (p.revealed & (1 << i) != 0 && (p.votes[i] >> b) & 1 != 0) ++set;
             }

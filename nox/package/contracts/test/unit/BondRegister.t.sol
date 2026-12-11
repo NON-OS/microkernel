@@ -68,7 +68,7 @@ contract BondRegisterTest is BondFixture {
         Rig memory g = newRig();
         enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
-        vm.roll(block.number + 300);
+        vm.roll(vm.getBlockNumber() + 300);
         INoxMachineBondTypes.Registration memory reg = registration(g);
         reg.refBlock = uint64(block.number - 300 - 1);
         vm.expectRevert(

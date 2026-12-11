@@ -114,7 +114,7 @@ abstract contract BondFixture is Test, StatementSigner {
             operator: g.operator,
             owner: g.owner,
             release: release,
-            refBlock: uint64(block.number - 1)
+            refBlock: uint64(vm.getBlockNumber() - 1)
         });
     }
 
@@ -123,7 +123,7 @@ abstract contract BondFixture is Test, StatementSigner {
         view
         returns (bytes memory q, bytes32 r, bytes32 s)
     {
-        uint64 refBlock = uint64(block.number - 1);
+        uint64 refBlock = uint64(vm.getBlockNumber() - 1);
         bytes32 nonce =
             Ids.quoteNonce(address(bond), g.machineId, g.operator, refBlock, blockhash(refBlock));
         q = QuoteBuilder.standard(nonce, digest);

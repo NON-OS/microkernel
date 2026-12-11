@@ -63,7 +63,7 @@ library DrawTree {
     /// start holds target: prefix(slot - 1) <= target < prefix(slot).
     function find(Tree storage t, uint256 target) internal view returns (uint256 slot) {
         if (target >= _read(t.total)) revert TargetOutOfRange(target);
-        uint256 pos;
+        uint256 pos = 0;
         for (uint256 step = CAPACITY; step > 0; step >>= 1) {
             uint256 next = pos + step;
             if (next <= CAPACITY) {

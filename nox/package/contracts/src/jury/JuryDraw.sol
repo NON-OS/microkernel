@@ -71,7 +71,7 @@ abstract contract JuryDraw is JuryState {
     function _fill(Panel storage p, bytes32 seed) private {
         uint256 weight = bond.drawWeight();
         if (weight == 0) return;
-        for (uint256 t; t < MAX_TRIES && p.seated < SIZE; ++t) {
+        for (uint256 t = 0; t < MAX_TRIES && p.seated < SIZE; ++t) {
             uint256 target = uint256(keccak256(abi.encode(seed, t))) % weight;
             bytes32 m = bond.sample(target);
             if (_excluded(p, m) || !bond.drawable(m, p.seat)) continue;

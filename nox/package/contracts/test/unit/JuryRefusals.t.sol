@@ -82,6 +82,8 @@ contract JuryRefusalsTest is AppealFixture {
         address[] memory clients = new address[](0);
         vm.expectRevert(INoxJury.NotPaired.selector);
         new NoxJury(bond, address(work), clients);
+        vm.expectRevert(INoxJury.NotPaired.selector);
+        new NoxJury(bond, address(0), clients);
         address next = vm.computeCreateAddress(address(this), vm.getNonce(address(this)) + 1);
         NoxMachineBond other = new NoxMachineBond(
             nox, treasury, address(work), next, clients, timelock, guardian, MIN_BOND, CAP

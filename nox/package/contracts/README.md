@@ -69,6 +69,22 @@ The generated ABI and storage layout of each contract are in
 - `tools/`: the checks below, `gas_table.py` (writes GAS.md) and
   `capture_sim.py`.
 
+## Lint
+
+`forge build --deny warnings` fails on any lint warning except these kinds,
+left out by design in `foundry.toml`, each covered by a guard:
+
+| Kind | Guard |
+|---|---|
+| reentrancy-events, reentrancy-no-eth | every external call goes to a contract fixed at construction (token, bond, jury, settlement, deploy-time clients) or the P-256 precompile; the bond calls nothing back |
+| calls-loop, require-revert-in-loop | loops are bounded (5 jurors, 64 draw tries, 8 claims, 9 attesters or exclusions, the client list); a revert in a loop refuses the whole input |
+| unsafe-typecast | narrowed values are block numbers, timestamps (uint64) or a tree slot at most 2^20 (uint32) |
+| divide-before-multiply | equal-share splits take the remainder as total minus shares |
+| missing-events-arithmetic | the accounting variables are public and move only in flows that emit events |
+| non-reentrant-not-first | whenNotPaused only reads a flag, so the order with nonReentrant changes nothing |
+| missing-zero-check | the jury takes only the settlement its bond names, which the bond constructor refuses as zero, so address zero reverts NotPaired (`test/unit/JuryRefusals.t.sol`) |
+| unused-return | slashFor returns what the bond also emits in Slashed |
+
 ## Build and test
 
 The compiler is solc 0.8.31 with via-IR, 200 optimizer runs and EVM

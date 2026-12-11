@@ -72,7 +72,7 @@ abstract contract ProofJudging is ProofState {
     /// did not open them: the reward goes to the revealed claimants in equal
     /// shares, the remainder to the treasury.
     function _default(bytes32 bountyId, Bounty storage b) private {
-        uint8 n;
+        uint8 n = 0;
         for (uint256 i; i < b.claims; ++i) {
             if (b.revealed & (1 << i) != 0) ++n;
         }
