@@ -122,24 +122,30 @@ pub fn bond_register(
     encode(BOND_REGISTER, &args)
 }
 
-#[allow(clippy::too_many_arguments)]
+/// Which bonded machine re-attests, onto which image and release anchor,
+/// against which reference block: the first four words of reattest.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct BondReattest {
+    pub machine_id: [u8; 32],
+    pub image: [u8; 32],
+    pub anchor_id: [u8; 32],
+    pub ref_block: u64,
+}
+
+impl BondReattest {
+    pub fn words(&self) -> [[u8; 32]; 4] {
+        [self.machine_id, self.image, self.anchor_id, u64_word(self.ref_block)]
+    }
+}
+
 pub fn bond_reattest(
-    machine_id: &[u8; 32],
-    image: &[u8; 32],
-    anchor_id: &[u8; 32],
-    ref_block: u64,
+    r: &BondReattest,
     p: &BondPosture,
     quote: &[u8],
     sig: (&[u8; 32], &[u8; 32]),
 ) -> Vec<u8> {
-    let pw = p.words();
-    let head = [
-        Arg::Word(*machine_id),
-        Arg::Word(*image),
-        Arg::Word(*anchor_id),
-        Arg::Word(u64_word(ref_block)),
-    ];
+    let (rw, pw) = (r.words(), p.words());
     let tail = [Arg::Bytes(quote), Arg::Word(*sig.0), Arg::Word(*sig.1)];
-    let args: Vec<Arg> = head.into_iter().chain(each(&pw)).chain(tail).collect();
+    let args: Vec<Arg> = each(&rw).chain(each(&pw)).chain(tail).collect();
     encode(BOND_REATTEST, &args)
 }

@@ -38,7 +38,7 @@ pub mod v12_calls;
 pub mod v12_ids;
 pub mod vault;
 
-pub use bond_calls::{bond_reattest, bond_register, BondPosture, BondRegistration};
+pub use bond_calls::{bond_reattest, bond_register, BondPosture, BondReattest, BondRegistration};
 pub use calls::{buy, buy_escrowed, claim_bounty, list, register, register_bound};
 pub use listing::Listing;
 pub use nevl::{wallet_body, WalletOp};

@@ -18,7 +18,7 @@
 //! the same inputs with the compiled Vyper ABI and holds them to the same
 //! file, so the OS and the deployed bond cannot drift apart.
 
-use nonos_nox_work::{bond_reattest, bond_register, BondPosture, BondRegistration};
+use nonos_nox_work::{bond_reattest, bond_register, BondPosture, BondReattest, BondRegistration};
 
 const FIXTURE: &str = include_str!("fixtures/bond_calls.txt");
 
@@ -65,10 +65,12 @@ fn the_bond_calls_are_the_fixtures() {
         (
             "reattest",
             bond_reattest(
-                &[0x55; 32],
-                &[0x66; 32],
-                &[0x00; 32],
-                21_000_456,
+                &BondReattest {
+                    machine_id: [0x55; 32],
+                    image: [0x66; 32],
+                    anchor_id: [0x00; 32],
+                    ref_block: 21_000_456,
+                },
                 &posture(),
                 &quote,
                 (&[0x12; 32], &[0x34; 32]),
