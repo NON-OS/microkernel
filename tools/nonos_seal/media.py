@@ -42,6 +42,8 @@ GPT_TAIL = 2048
 IMAGE_DATE, IMAGE_TOUCH, FAT_SERIAL = "2026010100000000", "202601010000.00", "4e4f4e4f"
 IMAGE_EPOCH = "1767225600"  # IMAGE_DATE as seconds since 1970, UTC
 IMAGE_ENV = {"SOURCE_DATE_EPOCH": IMAGE_EPOCH, "TZ": "UTC"}
+# Explicit copy count overrides the host configuration and MTOOLS_NFATS.
+FAT_FORMAT = ("-N", FAT_SERIAL, "-d", "2", "-F", "::")
 
 
 def usb(step, out, esp_root, entries):
@@ -54,7 +56,7 @@ def usb(step, out, esp_root, entries):
     # Every ESP file carries the image date, and mtools dates what it makes
     # by SOURCE_DATE_EPOCH, so no FAT entry holds the clock of the build.
     step.run("find", esp_root, "-exec", "touch", "-h", "-t", IMAGE_TOUCH, "{}", "+", env=IMAGE_ENV)
-    step.run("mformat", "-i", part, "-N", FAT_SERIAL, "-F", "::", env=IMAGE_ENV)
+    step.run("mformat", "-i", part, *FAT_FORMAT, env=IMAGE_ENV)
     step.run("python3", "tools/nonos-fat-fill", "--image", part, "--to", "::/EFI", os.path.join(esp_root, "EFI"),
              env=IMAGE_ENV)
     step.run("mcopy", "-i", part, "-m", os.path.join(esp_root, "startup.nsh"), "::/", env=IMAGE_ENV)
@@ -88,7 +90,7 @@ def iso(step, out, esp_root):
     with open(boot, "wb") as f:
         f.truncate(((size >> 20) + 16) << 20)
     step.run("find", work, "-exec", "touch", "-t", IMAGE_TOUCH, "{}", "+", env=IMAGE_ENV)
-    step.run("mformat", "-i", boot, "-N", FAT_SERIAL, "-F", "::", env=IMAGE_ENV)
+    step.run("mformat", "-i", boot, *FAT_FORMAT, env=IMAGE_ENV)
     step.run("python3", "tools/nonos-fat-fill", "--image", boot, "--to", "::/EFI", os.path.join(work, "EFI"),
              env=IMAGE_ENV)
     # Only the El Torito image goes on the ISO: the loader reads the kernel
