@@ -104,6 +104,9 @@ def store_entries(store, capsules_out, linux_out, catalogue, enabled, out):
     # The test suite of CPython is asked for, never assumed (a zip the desktop never uses).
     if store.get("cpython_tests", False):
         wanted.append("cpython_tests")
+    # The std test suite likewise, and only where its capsule was enrolled.
+    if store.get("std_tests", False) and capsules.DEVELOPMENT:
+        wanted.append("std_tests")
     if "nonos-capsule-wallpaper-catalog" in enabled:
         wanted.append("wallpapers")
     for group in wanted:

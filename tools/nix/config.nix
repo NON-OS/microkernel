@@ -236,7 +236,9 @@ let
     linux_debian = "";
     # go_tests = "K/N": batch K of N of the tests of the Go standard library, for
     # the go_tests capsule; development images only (tools/nonos_seal/go_tests.py).
-    store = { linux = true; media = true; cpython_tests = false; go_tests = ""; };
+    # std_tests = true: the upstream std suite in the store, for spawn_proof
+    # to start; development images only (userland/capsule_std_tests/run.sh).
+    store = { linux = true; media = true; cpython_tests = false; std_tests = false; go_tests = ""; };
   };
 
   resolve =

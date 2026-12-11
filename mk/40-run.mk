@@ -130,6 +130,16 @@ NONOS_STORE_CPYTHON_TEST_ENTRIES := \
 		--entry /usr/lib/nonos_regrtest.py=target/upstream-cpython/lib/nonos_regrtest.py \
 		--entry /usr/lib/python3.14/site-packages/nonos-regrtest.pth=target/upstream-cpython/lib/nonos-regrtest.pth
 
+# The upstream std test suite (userland/capsule_std_tests), which spawn_proof
+# starts when the store carries it: the seal of a development image packs it only
+# when nonos.toml [store] asks for std_tests, and the QEMU disk only with
+# NONOS_STD_TESTS=1. userland/capsule_std_tests/run.sh builds and boots it.
+NONOS_STORE_STD_TEST_ENTRIES := \
+		--entry /capsules/std_tests.elf=$(std-tests_BIN) \
+		--entry /capsules/std_tests.nonos_id_cert.bin=$(std-tests_CERT) \
+		--entry /capsules/std_tests.manifest.bin=$(std-tests_MANIFEST) \
+		--entry /capsules/std_tests.zk_trailer.bin=$(std-tests_ATTESTATION)
+
 # The wallpaper collection: every wallpaper, end to end, in
 # nonos-data/wallpapers/catalog.txt order. vfs streams it from the disk and
 # never loads it (nonos_disk_map STREAMED_PREFIX); the wallpaper catalog reads
@@ -148,6 +158,7 @@ NONOS_STORE_DEPS := $(std-proof_ARTIFACTS) $(gui_demo_ARTIFACTS) $(game_2048_ART
 	tools/nonos-store-pack $(NONOS_WALLPAPER_COLLECTION)
 NONOS_STORE_ENTRIES = $(NONOS_STORE_DEMO_ENTRIES) $(NONOS_STORE_MEDIA_ENTRIES) \
 	$(if $(NONOS_CPYTHON_TESTS),$(NONOS_STORE_CPYTHON_TEST_ENTRIES)) \
+	$(if $(NONOS_STD_TESTS),$(NONOS_STORE_STD_TEST_ENTRIES)) \
 	$(NONOS_STORE_WALLPAPER_ENTRIES) $(LINUX_USERLAND_STORE_ENTRIES) $(LINUX_GUEST_STORE_ENTRIES)
 $(QEMU_BLK_STORE_STAMP): $(NONOS_STORE_DEPS) | $(QEMU_BLK_IMG)
 	@$(NONOS_PYTHON) tools/nonos-store-pack --image $(QEMU_BLK_IMG) --lba 256 $(NONOS_STORE_ENTRIES)

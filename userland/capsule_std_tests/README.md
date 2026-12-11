@@ -28,6 +28,12 @@ rest beside it.
 
 The capsule is development-only. spawn_proof starts it with
 `--test-threads=1` after its own checks; the summary line of the libtest is the result.
+A development image carries it in its store only when nonos.toml `[store]`
+asks for `std_tests`, and its kernel starts spawn_proof only with
+`nonos-capsule-spawn-proof`. `userland/capsule_std_tests/run.sh` sets both,
+leaves the Linux tools and the films out to make room, builds the image,
+boots it under QEMU until the suite ends and prints its `test result:` line
+from `target/std-tests/serial.log`.
 
 ## The result, and why each failure fails
 

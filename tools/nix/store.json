@@ -112,6 +112,24 @@
    "file": "target/upstream-cpython/lib/nonos-regrtest.pth"
   }
  ],
+ "std_tests": [
+  {
+   "path": "/capsules/std_tests.elf",
+   "file": "userland/capsule_std_tests/target/x86_64-nonos-user/release/std_tests"
+  },
+  {
+   "path": "/capsules/std_tests.nonos_id_cert.bin",
+   "file": "nonos-data/trust/capsules/std_tests.nonos_id_cert.bin"
+  },
+  {
+   "path": "/capsules/std_tests.manifest.bin",
+   "file": "nonos-data/trust/capsules/std_tests.manifest.bin"
+  },
+  {
+   "path": "/capsules/std_tests.zk_trailer.bin",
+   "file": "nonos-data/trust/capsules/std_tests.zk_trailer.bin"
+  }
+ ],
  "wallpapers": [
   {
    "path": "/Wallpapers/collection",

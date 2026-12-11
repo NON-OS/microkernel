@@ -83,10 +83,11 @@ define nonos_package_print
 endef
 
 nonos-mk-store-catalogue:
-	@printf '{\n "demo": %s,\n "media": %s,\n "cpython_tests": %s,\n "wallpapers": %s,\n "linux": %s,\n "dev": %s,\n "packages": {\n' \
+	@printf '{\n "demo": %s,\n "media": %s,\n "cpython_tests": %s,\n "std_tests": %s,\n "wallpapers": %s,\n "linux": %s,\n "dev": %s,\n "packages": {\n' \
 		'$(call nonos_store_group,$(NONOS_STORE_DEMO_ENTRIES))' \
 		'$(call nonos_store_group,$(NONOS_STORE_MEDIA_ENTRIES))' \
 		'$(call nonos_store_group,$(NONOS_STORE_CPYTHON_TEST_ENTRIES))' \
+		'$(call nonos_store_group,$(NONOS_STORE_STD_TEST_ENTRIES))' \
 		'$(call nonos_store_group,$(NONOS_STORE_WALLPAPER_ENTRIES))' \
 		'$(call nonos_store_group,$(LINUX_USERLAND_STORE_ENTRIES))' \
 		'$(call nonos_store_group,$(NONOS_STORE_DEV_ENTRIES))'
