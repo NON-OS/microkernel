@@ -25,7 +25,7 @@ use super::refuse::Refused;
 use super::say::say;
 use super::verdict::{verdict, Verdict};
 use crate::hardware::broker::described::DescribedIommus;
-use crate::memory::iommu::{translates, DeviceAddress};
+use crate::memory::iommu::translates;
 
 pub(super) fn attach_streams(
     pid: u32,
@@ -34,7 +34,14 @@ pub(super) fn attach_streams(
     port_only: bool,
 ) -> Result<(), Refused> {
     let in_service = crate::arch::iommu_unit_in_service;
-    match verdict(&iommus, in_service, |sid| translates(DeviceAddress::stream(sid))) {
+    // A DART names its streams with itself; the verdict covers every one.
+    let unit = match iommus {
+        DescribedIommus::Streams { unit, .. } => unit,
+        _ => 0,
+    };
+    let address = |sid: u32| crate::arch::iommu_stream(unit, sid);
+    let covered = |sid: u32| address(sid).is_some_and(translates);
+    match verdict(&iommus, in_service, covered) {
         Verdict::Unconfined => {
             say(b"unconfined: no iommus, so no DMA grant but under the opt-in");
             Ok(())
@@ -45,8 +52,10 @@ pub(super) fn attach_streams(
         }
         Verdict::Attach => {
             for sid in iommus.sids() {
-                let stream = DeviceAddress::stream(*sid);
-                if attach_one(pid, device_id, stream, (true, port_only), (&[], &[])).is_err() {
+                let attached = address(*sid).map(|stream| {
+                    attach_one(pid, device_id, stream, (true, port_only), (&[], &[]))
+                });
+                if !matches!(attached, Some(Ok(_))) {
                     // The streams already in go back out: all of them or none.
                     detach(pid, device_id);
                     return Err(Refused);

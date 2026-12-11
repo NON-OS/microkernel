@@ -87,7 +87,7 @@ pub use hv::*;
 pub use image_holes::deliberately_unmapped;
 pub(crate) use init_boot_memory::init_boot_memory;
 pub(crate) use init_broker_irq_routing::init_broker_irq_routing;
-pub(crate) use iommu_unit::iommu_unit_in_service;
+pub(crate) use iommu_unit::{iommu_stream, iommu_unit_in_service};
 #[cfg(not(target_arch = "x86_64"))]
 pub(crate) use iommu_window::iommu_register_window;
 pub(crate) use outgoing::keep_outgoing_user_state;

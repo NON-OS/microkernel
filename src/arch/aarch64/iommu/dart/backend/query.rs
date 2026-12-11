@@ -1,0 +1,63 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! What the DART set answers about itself (set.rs).
+
+use crate::memory::iommu::{DeviceAddress, IommuCapabilities, IommuVendor};
+
+use super::super::geometry::PAGE;
+use super::super::set::MAX_DOMAINS;
+use super::state::SET;
+
+pub fn select_vendor() -> IommuVendor {
+    match SET.lock().is_some() {
+        true => IommuVendor::AppleDart,
+        false => IommuVendor::Absent,
+    }
+}
+
+/// Only what is in force: nothing before bring-up, then the narrowest
+/// DART reach and whole 16 KiB pages. The walk is coherent, so no table
+/// store needs cache maintenance (docs/apple/dart.md).
+pub fn capabilities() -> IommuCapabilities {
+    let Some(ias) = SET.lock().as_ref().and_then(|s| s.ias()) else {
+        return IommuCapabilities::none_in_force(IommuVendor::Absent);
+    };
+    IommuCapabilities {
+        vendor: IommuVendor::AppleDart,
+        enforcing: true,
+        address_width_bits: ias as u8,
+        interrupt_remapping: false,
+        page_sizes: PAGE,
+        snoop_control: true,
+        domain_count: MAX_DOMAINS as u32,
+    }
+}
+
+pub fn translates(device: DeviceAddress) -> bool {
+    let DeviceAddress::Dart { unit, stream } = device else { return false };
+    SET.lock().as_ref().is_some_and(|s| s.translates(unit, u32::from(stream)))
+}
+
+/// True when `phandle` names a DART in service.
+pub fn in_service(phandle: u32) -> bool {
+    SET.lock().as_ref().is_some_and(|s| s.unit(phandle).is_some())
+}
+
+/// No stream is ever put in bypass.
+pub fn identity_devices() -> usize {
+    0
+}

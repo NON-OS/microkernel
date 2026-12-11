@@ -18,9 +18,9 @@
 /// IOMMU bring-up does not happen elsewhere.
 ///
 /// x86_64 does both from its own bring-up, after the vendor is chosen from
-/// the ACPI tables. aarch64 brings up the SMMUv3 the device tree names; with
-/// none, or one the driver leaves off, nothing confines a device, and the
-/// line says why in the shape x86 uses. Either way the broker reprints the
+/// the ACPI tables. aarch64 brings up the SMMUv3 the device tree names, or
+/// failing that its Apple DARTs; with neither, nothing confines a device,
+/// and the line says why in the shape x86 uses. Either way the broker reprints the
 /// posture each time a grant goes out unconfined.
 pub(crate) fn report_dma_posture() {
     #[cfg(target_arch = "aarch64")]
@@ -31,11 +31,20 @@ pub(crate) fn report_dma_posture() {
             Ok(()) => crate::sys::serial::println(
                 b"[SMMU] arm-smmu-v3 in service; every stream aborts until a domain claims it",
             ),
-            Err(reason) => Line::new()
-                .str(b"[IOMMU] ")
-                .str(reason.as_bytes())
-                .str(b"; IOMMU domains refused; DMA is unrestricted")
-                .end(),
+            Err(reason) => match crate::arch::aarch64::iommu::dart::backend::bring_up() {
+                Ok(count) => Line::new()
+                    .str(b"[DART] ")
+                    .dec(count as u64)
+                    .str(b" apple,t8110 in service; each is reset, every stream off, when its first device is claimed")
+                    .end(),
+                Err(dart) => Line::new()
+                    .str(b"[IOMMU] ")
+                    .str(reason.as_bytes())
+                    .str(b"; ")
+                    .str(dart.as_bytes())
+                    .str(b"; IOMMU domains refused; DMA is unrestricted")
+                    .end(),
+            },
         }
         decide_no_iommu_posture(select_vendor());
         report_posture();

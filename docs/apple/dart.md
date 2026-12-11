@@ -135,6 +135,15 @@ stream on the space is flushed. Freeing a domain turns its streams off
 before its tables go; a stream that will not go off keeps both. A stream
 whose attach flush stuck is that of the domain, so it goes off with the domain.
 
+The set stands behind `memory::iommu` (`backend/`). On aarch64 the backend
+is the SMMUv3 when the SMMU of the tree comes into service, else the DARTs when
+any does; the choice is made once, at bring-up, before any domain exists.
+Tables are 16 KiB runs taken from the frame allocator, aligned, zeroed and
+scrubbed when they go back. The broker names a DART device by the DART
+phandle and its stream (`DeviceAddress::Dart`), since each DART numbers its
+streams from zero, and refuses a device whose DART is not in service. The
+capabilities say 16 KiB pages and the reach of the narrowest DART.
+
 ## What is shown, and what is not
 
 | Property | Shown by |
@@ -158,8 +167,6 @@ Not yet shown:
 - PARAMS1 and PARAMS2, which the driver does not read: the page size is
   required to be 16 KiB, which the device map records, and bypass is never
   used;
-- `DartSet` behind `memory::iommu`, so the broker can give a device
-  stream to a domain;
 - grants smaller than 16 KiB: the broker places grants on 4 KiB pages, and
   the set refuses them.
 

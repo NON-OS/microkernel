@@ -1,8 +1,8 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The order a described device claim and release keep, read from the
 //! the source of kernel: dispatched by kind, every stream in or none, refused
-//! rather than unconfined when its unit is not in service, and every one
-//! of its streams out at release.
+//! rather than unconfined when its unit is not in service, a DART streams
+//! named with their DART, and every one of its streams out at release.
 
 fn code(path: &str) -> String {
     let src = std::fs::read_to_string(format!("../../src/{path}")).unwrap();
@@ -31,12 +31,15 @@ fn a_described_device_is_confined_or_refused() {
     order(
         &code("hardware/broker/confine/streams.rs"),
         &[
-            "match verdict(&iommus, in_service, |sid| translates(DeviceAddress::stream(sid))) {",
+            "let address = |sid: u32| crate::arch::iommu_stream(unit, sid);",
+            "let covered = |sid: u32| address(sid).is_some_and(translates);",
+            "match verdict(&iommus, in_service, covered) {",
             "Verdict::Refuse(why) => {",
             "Err(Refused)",
             "for sid in iommus.sids() {",
-            "let stream = DeviceAddress::stream(*sid);",
-            "if attach_one(pid, device_id, stream, (true, port_only), (&[], &[])).is_err() {",
+            "let attached = address(*sid).map(|stream| {",
+            "attach_one(pid, device_id, stream, (true, port_only), (&[], &[]))",
+            "if !matches!(attached, Some(Ok(_))) {",
             "detach(pid, device_id);",
             "return Err(Refused);",
         ],
@@ -53,7 +56,17 @@ fn a_described_device_is_confined_or_refused() {
         ],
     );
     let unit = code("arch/iommu_unit.rs");
-    assert!(unit.contains("in_service_phandle() == Some(unit);"));
+    assert!(unit.contains("in_service_phandle() == Some(unit)"));
+    assert!(unit.contains("|| crate::arch::aarch64::iommu::dart::backend::in_service(unit);"));
+    // A DART stream is named with its DART, never by the stream alone.
+    order(
+        &unit,
+        &[
+            "if crate::arch::aarch64::iommu::dart::backend::in_service(unit) {",
+            "DeviceAddress::dart(unit, s)",
+        ],
+    );
+    assert!(code("arch/fdt/find/dart/find.rs").contains("if phandle == 0"));
     assert!(code("arch/aarch64/iommu/smmu/state.rs").contains(".filter(|p| *p != 0)"));
 }
 
