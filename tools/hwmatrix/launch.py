@@ -64,7 +64,8 @@ def extra_words(row, sata_disk, ram_file=None):
 
 
 def argv(row, image, serial, timeout, python="python3"):
-    args = [python, LAUNCHER, "--image", image, "--fresh", "--headless", "--net", "isolated",
+    medium = ["--stick", "--usb"] if row.usb_boot else ["--fresh"]
+    args = [python, LAUNCHER, "--image", image, *medium, "--headless", "--net", "isolated",
             "--smp", str(row.smp), "--mem", f"{row.mem_gb}G", "--serial", serial,
             "--timeout", str(timeout), "--expect", UNTIL]
     # The device lines too: some (USB enumeration under TCG) come after the
