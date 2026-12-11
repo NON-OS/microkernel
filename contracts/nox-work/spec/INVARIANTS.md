@@ -65,11 +65,11 @@ handler that warps time.
 
 ## Evidence
 
-Measured plus the `invariant_noMint` change, in an
+Measured plus `invariant_noMint` and `JuryFuzz.t.sol`, in an
 x86_64 container, with forge 1.7.1 and halmos 0.3.3. `tools/check.sh` ran
 the unit, fuzz and invariant suites and halmos. The fork suite ran with
 `NOX_FORK_RPC=https://rpc.flashbots.net forge test --match-path
-'test/fork/*'`. Results: 92 unit, fuzz and invariant tests, 4 halmos
+'test/fork/*'`. Results: 94 unit, fuzz and invariant tests, 4 halmos
 proofs and 13 fork tests, all passed. Fuzz tests ran 1000 runs; each
 invariant ran 256 runs of depth 64 (16,384 calls).
 
@@ -89,8 +89,8 @@ invariant ran 256 runs of depth 64 (16,384 calls).
 | I12 One TPM | `test_oneTpmIsOneMachine` | unit | pass |
 | I13 Monotone settle | `invariant_channelsNeverOverSettle`, `test_settlePaysTheDifferenceAndSkipsStaleVouchers` | invariant fuzz, unit | pass |
 | I14 Voucher authority | `test_refusesAVoucherAboveTheDepositOrNotByThePayer`, `test_payPerUseThroughTheMetersVoucher` (fork) | unit, fork | pass |
-| I15 Five distinct jurors | `test_theSellerNeverSitsOnItsOwnJury` | unit | pass; partial: distinctness and seat locks are not fuzzed |
-| I16 Verdict determinism | `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds`, `test_aDeliveryTheJuryUpholdsIsPaidAndTheJurorsShareTheFee` | unit | pass; partial: no test replays one seed twice |
+| I15 Five distinct jurors | `testFuzz_aPanelIsFiveDistinctLockedJurorsNotTheSeller` (1000 draw seeds), `test_theSellerNeverSitsOnItsOwnJury` | fuzz, unit | pass |
+| I16 Verdict determinism | `testFuzz_theVerdictIsTheMajorityAndRepeats` (1000 seeds and vote sets, each drawn and judged twice), `test_tooFewRevealsRedrawsOnceThenFailsAndRefunds` | fuzz, unit | pass |
 | I17 Guardian powerlessness | `test_theGuardianMovesNothing`, `test_pauseStopsInflowsButNeverExits` | unit | pass |
 | I18 Caps | `test_heldFundsNeverPassTheCap`, `test_refusesASmallBondAndOneOverTheCap` | unit | pass |
 
