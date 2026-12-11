@@ -35,7 +35,6 @@ use super::statm::segment;
 pub(super) fn stat(p: &Proc, tid: u32) -> Vec<u8> {
     let (u, e, r) = (usage(p, tid), &p.exe, &p.reaped);
     let state = if p.sleeping { 'S' } else { 'R' };
-    let comm = core::str::from_utf8(&e.comm).unwrap_or("");
     let nice = crate::linux::call::nice_of(p.kernel);
     let (code, data) = (segment(p, true), segment(p, false));
     let start = e.start_ms / (1000 / super::super::super::super::declared::HZ);
@@ -43,12 +42,14 @@ pub(super) fn stat(p: &Proc, tid: u32) -> Vec<u8> {
     let (utime, stime, cutime, cstime) = (u.user, u.system, r.user, r.system);
     let brk = p.brk.0;
     let rows = [
-        alloc::format!("{tid} ({comm}) {state} {} {} {} 0 -1 0", p.ppid, p.pgid, p.sid),
+        alloc::format!("{state} {} {} {} 0 -1 0", p.ppid, p.pgid, p.sid),
         alloc::format!("{} {} 0 0 {utime} {stime} {cutime} {cstime}", u.faults, r.faults),
         alloc::format!("{} {nice} {threads} 0 {start} {vsize} {rss} {}", 20 + nice, u64::MAX),
         alloc::format!("{} {} {} 0 0", code.0, code.1, e.stack),
         alloc::format!("0 0 {} {} 0 0 0 17 0 0 0 0 0 0", p.ignored, p.caught),
         alloc::format!("{} {} {brk} {} {} {} {} 0", data.0, data.1, e.args, e.env, e.env, e.end),
     ];
-    (rows.join(" ") + "\n").into_bytes()
+    /* The name as it is, any bytes: readers take the last ')' as its end. */
+    let head = alloc::format!("{tid} (");
+    [head.as_bytes(), &e.comm, b") ", rows.join(" ").as_bytes(), b"\n"].concat()
 }

@@ -31,6 +31,8 @@ pub mod proc;
 pub mod proc_check;
 /* The shape Linux gives a process stat, status, limits and the rest. */
 pub mod proc_files_check;
+#[cfg(test)]
+mod proc_files_tests;
 /* A family in any state a guest can bring it to, the doubles set to match. */
 pub mod proc_state;
 pub mod synth;

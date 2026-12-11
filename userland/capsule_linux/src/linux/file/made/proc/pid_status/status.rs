@@ -24,7 +24,6 @@ use super::super::pid_files::{usage, vsize};
 
 pub fn status(p: &Proc, tid: u32) -> Vec<u8> {
     let u = usage(p, tid);
-    let comm = core::str::from_utf8(&p.exe.comm).unwrap_or("");
     let state = if p.sleeping { "S (sleeping)" } else { "R (running)" };
     let kb = |n: u64| alloc::format!("{:8} kB", n / 1024);
     let stack: u64 = p
@@ -37,7 +36,7 @@ pub fn status(p: &Proc, tid: u32) -> Vec<u8> {
         p.regions.iter().filter(|r| r.write).map(|r| r.len).sum::<u64>().saturating_sub(stack);
     let fdsize = p.fds.iter().map(|f| f.fd + 1).max().unwrap_or(0).div_ceil(64).max(1) * 64;
     let mut s = String::new();
-    s += &alloc::format!("Name:\t{comm}\nUmask:\t{:04o}\nState:\t{state}\n", p.umask);
+    s += &alloc::format!("Umask:\t{:04o}\nState:\t{state}\n", p.umask);
     s += &alloc::format!(
         "Tgid:\t{}\nNgid:\t0\nPid:\t{tid}\nPPid:\t{}\nTracerPid:\t0\n",
         p.ns,
@@ -63,5 +62,21 @@ pub fn status(p: &Proc, tid: u32) -> Vec<u8> {
     s += "CapInh:\t0000000000000000\nCapPrm:\t0000000000000000\nCapEff:\t0000000000000000\n";
     s += "CapBnd:\t0000000000000000\nCapAmb:\t0000000000000000\nNoNewPrivs:\t1\nSeccomp:\t0\n";
     s += "Cpus_allowed:\t1\nCpus_allowed_list:\t0\n";
-    s.into_bytes()
+    [&b"Name:\t"[..], &escaped(&p.exe.comm), b"\n", s.as_bytes()].concat()
+}
+
+/*
+ * The name as the proc_task_name of Linux escapes it for status: '\n' and '\\'
+ * alone, so the line stays one line, and every other byte as it is.
+ */
+fn escaped(comm: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(comm.len());
+    for &c in comm {
+        match c {
+            b'\n' => out.extend_from_slice(b"\\n"),
+            b'\\' => out.extend_from_slice(b"\\\\"),
+            c => out.push(c),
+        }
+    }
+    out
 }
