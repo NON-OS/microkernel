@@ -40,7 +40,8 @@ functional/sem_open             no inter-process shared memory; the test derefer
 regression/sem_close-unmap      no inter-process shared memory; the test dereferences SEM_FAILED
 KNOWN
 
-CFLAGS=(-O1 -g0 -std=c99 -D_XOPEN_SOURCE=700 -D_GNU_SOURCE -I"$LT/src/common" -w -fno-builtin)
+CFLAGS=(-O1 -g0 -std=c99 -D_XOPEN_SOURCE=700 -D_GNU_SOURCE -I"$LT/src/common"
+	"-ffile-prefix-map=$LT=libc-test" -w -fno-builtin)
 for c in print rand mtest path utf8 memfill vmfill fdfill setrlim; do
 	"$CC" "${CFLAGS[@]}" -Dsetrlimit=t_setrlimit -c "$LT/src/common/$c.c" -o "$OBJ/common_$c.o"
 done
