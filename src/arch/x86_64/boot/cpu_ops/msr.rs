@@ -16,31 +16,42 @@
 
 use core::arch::asm;
 
+/// # Safety
+/// Ring 0, and `msr` exists on this CPU: RDMSR of one it lacks raises #GP.
 #[inline]
 pub unsafe fn rdmsr(msr: u32) -> u64 {
     let lo: u32;
     let hi: u32;
-    // SAFETY: Caller ensures MSR exists and is readable
-    asm!(
-        "rdmsr",
-        in("ecx") msr,
-        out("eax") lo,
-        out("edx") hi,
-        options(nomem, nostack, preserves_flags)
-    );
+    // SAFETY: RDMSR at ring 0 of an MSR this CPU has (the contract of this function); it
+    // touches no memory.
+    unsafe {
+        asm!(
+            "rdmsr",
+            in("ecx") msr,
+            out("eax") lo,
+            out("edx") hi,
+            options(nomem, nostack, preserves_flags)
+        )
+    };
     ((hi as u64) << 32) | (lo as u64)
 }
 
+/// # Safety
+/// Ring 0, `msr` exists on this CPU, and the value keeps what the kernel relies on: paging,
+/// segment bases, the syscall entry and the memory types of memory the caller does not own.
 #[inline]
 pub unsafe fn wrmsr(msr: u32, value: u64) {
     let lo = value as u32;
     let hi = (value >> 32) as u32;
-    // SAFETY: Caller ensures MSR exists and value is valid
-    asm!(
-        "wrmsr",
-        in("ecx") msr,
-        in("eax") lo,
-        in("edx") hi,
-        options(nomem, nostack, preserves_flags)
-    );
+    // SAFETY: WRMSR at ring 0 of an MSR this CPU has, with a value the kernel can run under
+    // (the contract of this function).
+    unsafe {
+        asm!(
+            "wrmsr",
+            in("ecx") msr,
+            in("eax") lo,
+            in("edx") hi,
+            options(nomem, nostack, preserves_flags)
+        )
+    };
 }

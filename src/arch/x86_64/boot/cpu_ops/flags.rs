@@ -34,13 +34,19 @@ pub fn read_rflags() -> u64 {
     flags
 }
 
+/// # Safety
+/// The value keeps IF, AC, TF and the other system flags as the caller relies on them; a set TF
+/// or a cleared IF changes how this CPU runs from here.
 #[inline]
 pub unsafe fn write_rflags(flags: u64) {
-    // SAFETY: Caller ensures flags value is valid
-    asm!(
-        "push {}",
-        "popfq",
-        in(reg) flags,
-        options(nomem)
-    );
+    // SAFETY: PUSH then POPFQ load flags the caller vouches for (the contract of this
+    // function); the push and pop balance on the stack.
+    unsafe {
+        asm!(
+            "push {}",
+            "popfq",
+            in(reg) flags,
+            options(nomem)
+        )
+    };
 }

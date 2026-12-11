@@ -26,6 +26,9 @@ use super::super::error::BootError;
 use super::sse_enable::enable_sse;
 use crate::arch::x86_64::cpu;
 
+/// # Safety
+/// Ring 0, on the boot CPU, before any thread or interrupt handler uses
+/// the FPU or vector registers.
 pub unsafe fn enable_avx() -> Result<(), BootError> {
     let features = cpu::features();
     if !features.avx || !features.xsave {
@@ -35,10 +38,16 @@ pub unsafe fn enable_avx() -> Result<(), BootError> {
     if cr4 & CR4_OSXSAVE == 0 {
         return Ok(());
     }
-    write_xcr0(XCR0_X87 | XCR0_SSE | XCR0_AVX);
+    // SAFETY: ring 0 on the boot CPU (the contract of this function), with
+    // OSXSAVE set and AVX and XSAVE reported, so x87, SSE and AVX are
+    // components this CPU has.
+    unsafe { write_xcr0(XCR0_X87 | XCR0_SSE | XCR0_AVX) };
     Ok(())
 }
 
+/// # Safety
+/// Ring 0, on the boot CPU, before any thread or interrupt handler uses
+/// the FPU or vector registers.
 pub unsafe fn enable_avx512() -> Result<(), BootError> {
     let features = cpu::features();
     if !features.avx512f || !features.xsave {
@@ -52,14 +61,24 @@ pub unsafe fn enable_avx512() -> Result<(), BootError> {
     if current_xcr0 & XCR0_AVX == 0 {
         return Ok(());
     }
-    write_xcr0(current_xcr0 | XCR0_OPMASK | XCR0_ZMM_HI256 | XCR0_HI16_ZMM);
+    // SAFETY: ring 0 on the boot CPU (the contract of this function), with
+    // OSXSAVE set, AVX already on and AVX-512F reported, so the three
+    // AVX-512 components are ones this CPU has.
+    unsafe { write_xcr0(current_xcr0 | XCR0_OPMASK | XCR0_ZMM_HI256 | XCR0_HI16_ZMM) };
     Ok(())
 }
 
+/// # Safety
+/// Ring 0, on the boot CPU, before any thread or interrupt handler uses
+/// the FPU or vector registers.
 pub unsafe fn enable_sse_avx() -> Result<(), BootError> {
-    enable_sse()?;
-    enable_avx()?;
-    enable_avx512()?;
+    // SAFETY: the three steps share the contract of this function, and each
+    // runs only after the one before it succeeded.
+    unsafe {
+        enable_sse()?;
+        enable_avx()?;
+        enable_avx512()?;
+    }
     // SAFETY: boot CPU, after its components are enabled
     // and before any thread exists, which is `record_boot` contract.
     unsafe { crate::arch::x86_64::cpu::xstate::record_boot() };

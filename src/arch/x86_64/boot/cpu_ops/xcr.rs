@@ -16,17 +16,23 @@
 
 use core::arch::asm;
 
+/// # Safety
+/// Ring 0 with CR4.OSXSAVE set, and the value enables x87 and only state components this CPU
+/// reports; any other value raises #GP.
 #[inline]
 pub unsafe fn write_xcr0(value: u64) {
-    // SAFETY: Caller ensures XCR0 value is valid and OSXSAVE is set
-    asm!(
-        "xor ecx, ecx",
-        "xsetbv",
-        in("eax") value as u32,
-        in("edx") (value >> 32) as u32,
-        out("ecx") _,
-        options(nomem, nostack)
-    );
+    // SAFETY: XSETBV at ring 0 with OSXSAVE set and components this CPU has (the contract of
+    // this function).
+    unsafe {
+        asm!(
+            "xor ecx, ecx",
+            "xsetbv",
+            in("eax") value as u32,
+            in("edx") (value >> 32) as u32,
+            out("ecx") _,
+            options(nomem, nostack)
+        )
+    };
 }
 
 #[inline]
