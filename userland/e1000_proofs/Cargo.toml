@@ -14,7 +14,8 @@ edition = "2021"
 path = "src/lib.rs"
 
 [features]
-# Exposes the in-memory RX ring (batch_ring) to the fuzz targets in fuzz/.
+# Exposes the in-memory RX ring (batch_ring) and the rings a driver is built
+# over (memory) to the fuzz targets in fuzz/.
 fuzzing = []
 
 [dependencies]

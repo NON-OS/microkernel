@@ -433,6 +433,10 @@
       "target": "e1000_rx"
     },
     {
+      "crate": "userland/e1000_proofs",
+      "target": "e1000_rx_reply"
+    },
+    {
       "crate": "userland/e1000e_proofs",
       "target": "e1000e_rx"
     },

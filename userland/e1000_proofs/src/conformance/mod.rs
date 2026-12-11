@@ -26,7 +26,7 @@
 mod clock_edge;
 mod held_look;
 mod live;
-mod memory;
+use crate::memory;
 mod model;
 mod order;
 mod probe;

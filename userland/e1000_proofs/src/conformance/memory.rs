@@ -57,6 +57,11 @@ impl Memory {
         TxRing::new(self.tx.as_mut_ptr() as u64, self.tx_buf.as_mut_ptr() as u64, TX_BUF_PHYS)
     }
 
+    /// Slot `i` descriptor as the part and the driver last left it.
+    pub fn desc(&self, i: u16) -> RxDesc {
+        self.rx[i as usize]
+    }
+
     /// The live state as the setup sequence would leave it, before bring-up.
     pub fn driver(&mut self, bar: &FakeBar) -> Driver {
         Driver {

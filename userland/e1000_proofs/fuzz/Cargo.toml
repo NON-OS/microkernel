@@ -1,8 +1,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 #
-# Fuzz target for the e1000 receive path: the RX descriptors and buffers the
-# part writes back, read by the consume of the driver and take_batch.
+# Fuzz targets for the e1000 receive path: the RX descriptors and buffers the
+# part writes back, read by the consume of the driver and take_batch, and
+# handed to a caller by its OP_RX_PACKET handler.
 [package]
 name = "e1000_proofs-fuzz"
 version = "0.0.0"
@@ -15,10 +16,19 @@ cargo-fuzz = true
 [dependencies]
 libfuzzer-sys = "0.4"
 e1000_proofs = { path = "..", features = ["fuzzing"] }
+nonos_devmodel = { path = "../../nonos_devmodel" }
+nonos_libc = { package = "e1000_proofs_libc_shim", path = "../libc_shim" }
 
 [[bin]]
 name = "e1000_rx"
 path = "fuzz_targets/e1000_rx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "e1000_rx_reply"
+path = "fuzz_targets/e1000_rx_reply.rs"
 test = false
 doc = false
 bench = false
