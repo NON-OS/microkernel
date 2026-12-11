@@ -98,7 +98,7 @@ unless stated:
 | Call | Gas |
 |---|---|
 | v4 proof verification, 115,024-byte proof | 14,302,344; calldata adds 1.90M at 16 per byte |
-| BLAKE3 of the kernel 126-byte v4 binding | about 153,000 |
+| BLAKE3 of the kernel 126-byte v4 binding | 93,121 |
 | Merkle opening, per node | about 1,000 |
 
 Verification is open to any caller, and nothing in the set pays on it.

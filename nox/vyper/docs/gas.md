@@ -25,17 +25,17 @@ later one. The figures are those of this scenario, not bounds.
 
 | Contract | Call | Execution | Refund | Transaction |
 |---|---|---:|---:|---:|
-| NoxMachineBond | `register` | 524,633 | 0 | 556,197 |
+| NoxMachineBond | `register` | 464,385 | 0 | 495,949 |
 | NoxMachineBond | `topUpBond` | 88,015 | 9,600 | 100,191 |
 | NoxMachineBond | `warm` | 140,071 | 4,800 | 156,847 |
 | NoxReleaseRegistry | `publish` | 113,375 | 0 | 135,975 |
-| NoxReleaseRegistry | `attest` | 265,459 | 0 | 288,059 |
-| NoxReleaseRegistry | `releaseLock` | 67,904 | 4,800 | 85,192 |
-| NoxMachineBond | `reattest` | 259,047 | 0 | 286,695 |
-| NoxWorkSettlement | `list` | 284,775 | 0 | 312,067 |
-| NoxWorkSettlement | `buy` | 425,661 | 19,900 | 427,537 |
+| NoxReleaseRegistry | `attest` | 249,810 | 0 | 272,410 |
+| NoxReleaseRegistry | `releaseLock` | 48,197 | 4,800 | 65,485 |
+| NoxMachineBond | `reattest` | 198,799 | 0 | 226,447 |
+| NoxWorkSettlement | `list` | 281,476 | 0 | 308,768 |
+| NoxWorkSettlement | `buy` | 404,011 | 19,900 | 405,887 |
 | NoxWorkSettlement | `withdraw_credit` | 48,773 | 4,800 | 65,405 |
-| NoxWorkSettlement | `buyEscrowed` | 249,312 | 0 | 271,100 |
+| NoxWorkSettlement | `buyEscrowed` | 227,662 | 0 | 249,450 |
 | NoxWorkSettlement | `confirm` | 92,163 | 9,600 | 104,139 |
 | NoxWorkSettlement | `collect` | 143,463 | 9,600 | 155,427 |
 | NoxWorkSettlement | `open` | 194,997 | 0 | 217,313 |
@@ -43,13 +43,13 @@ later one. The figures are those of this scenario, not bounds.
 | NoxWorkSettlement | `settle` | 129,484 | 0 | 154,712 |
 | NoxWorkSettlement | `close` | 74,391 | 4,800 | 91,167 |
 | NoxWorkSettlement | `post` | 273,122 | 9,600 | 285,662 |
-| NoxWorkSettlement | `claimBounty` | 149,592 | 0 | 175,056 |
+| NoxWorkSettlement | `claimBounty` | 146,293 | 0 | 171,757 |
 | NoxWorkSettlement | `openVault` | 364,323 | 0 | 386,923 |
-| NoxJury | `draw` | 716,264 | 0 | 737,828 |
+| NoxJury | `draw` | 611,574 | 0 | 633,138 |
 | NoxJury | `commitVote` | 89,321 | 0 | 111,897 |
 | NoxJury | `revealVote` | 109,864 | 0 | 132,580 |
 | NoxJury | `resolve` | 298,681 | 0 | 320,245 |
-| NoxJury | `finalize` | 747,426 | 52,800 | 716,190 |
+| NoxJury | `finalize` | 617,214 | 52,800 | 585,978 |
 | NoxReleaseRegistry | `challenge` | 448,175 | 9,600 | 460,663 |
 | NoxMachineBond | `proveEquivocation` | 275,844 | 4,800 | 299,896 |
 | NoxMachineBond | `withdrawCredit` | 48,775 | 9,600 | 60,607 |
