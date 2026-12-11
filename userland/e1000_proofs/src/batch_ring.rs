@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! An RX ring and its buffers in host memory, completed the way the part
-//! completes a descriptor, for the batch proofs.
+//! completes a descriptor, for the batch proofs and the RX fuzz target.
 
 use crate::constants::queue::{RX_BUFFER_LEN, RX_DESC_COUNT, RX_STATUS_DD, RX_STATUS_EOP};
 use crate::protocol::BATCH_MAX_BYTES;
@@ -48,6 +48,38 @@ impl Ring {
     pub fn fail(&mut self, i: u16) {
         let d = &mut self.desc[i as usize];
         (d.length, d.status, d.errors) = (64, RX_STATUS_DD | RX_STATUS_EOP, 0x01);
+    }
+
+    /// The part wrote back these device-side fields into slot `i`, whatever
+    /// they say.
+    pub fn write_back(&mut self, i: u16, length: u16, status: u8, errors: u8) {
+        let d = &mut self.desc[i as usize];
+        (d.length, d.status, d.errors) = (length, status, errors);
+    }
+
+    pub fn desc(&self, i: u16) -> RxDesc {
+        self.desc[i as usize]
+    }
+
+    /// The DMA of the part left `bytes` in the buffer pool, repeated to its end.
+    pub fn fill(&mut self, bytes: &[u8]) {
+        let mut filled = bytes.len().min(self.buf.len());
+        self.buf[..filled].copy_from_slice(&bytes[..filled]);
+        while filled != 0 && filled < self.buf.len() {
+            let n = filled.min(self.buf.len() - filled);
+            self.buf.copy_within(..n, filled);
+            filled += n;
+        }
+    }
+
+    /// Slot `i` posted buffer, all RX_BUFFER_LEN bytes of it.
+    pub fn slot(&self, i: u16) -> &[u8] {
+        &self.buf[i as usize * RX_BUFFER_LEN..][..RX_BUFFER_LEN]
+    }
+
+    /// The ring of the driver over this memory.
+    pub fn rx(&mut self) -> &mut RxRing {
+        &mut self.ring
     }
 
     pub fn take(&mut self, max_frames: usize, gave: &mut Vec<u16>) -> Option<Vec<u8>> {

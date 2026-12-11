@@ -393,6 +393,10 @@
     {
       "crate": "userland/vmxnet3_proofs",
       "target": "vmxnet3_rx"
+    },
+    {
+      "crate": "userland/e1000_proofs",
+      "target": "e1000_rx"
     }
   ],
   "not_in_ci": [
