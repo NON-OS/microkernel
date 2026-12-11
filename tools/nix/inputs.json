@@ -1941,6 +1941,7 @@
    "userland/nonos_surface/src/swapchain_turns.rs",
    "userland/policy_client",
    "userland/policy_proto",
+   "userland/route_choice",
    "userland/route_proof",
    "userland/toolkit"
   ],

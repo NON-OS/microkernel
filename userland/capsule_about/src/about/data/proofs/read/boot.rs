@@ -18,7 +18,7 @@
 
 use super::super::session::{Boot, Mark};
 use crate::about::data::verify::{recorded, Verdict};
-use nonos_policy_proto::Field;
+use nonos_route_choice::How;
 
 pub(super) fn boot() -> Boot {
     let mark = |v: Verdict| match v {
@@ -36,7 +36,9 @@ pub(super) fn boot() -> Boot {
     }
 }
 
+/// The route the person chose, as nonos_route_choice reads and maps it;
+/// None when the store did not answer.
 pub(super) fn chosen_route() -> Option<u8> {
-    let port = nonos_policy_client::lookup()?;
-    nonos_policy_client::get_u8(port, Field::NetworkRoute)
+    let chosen = nonos_route_choice::read();
+    (chosen.how != How::Unread).then(|| chosen.choice.byte())
 }
