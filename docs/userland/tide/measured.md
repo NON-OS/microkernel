@@ -87,6 +87,13 @@ design they change is in [design.md](design.md).
   faster) against the AVX2 build of llama.cpp at 101.3 in the same loop
   (1.01x); a second set on the final build 84.5 against 79.9 (1.06x,
   three of three). pp2048, two pairs, 73.6 to 78.5 against 85.8 (0.91x).
+- **Paired queries in AVX2 attention.** Two queries that reach the
+  same keys share each key and value load, as on AVX-512, at half the
+  width so their sums fit sixteen registers: a score block takes its
+  eight keys four at a time and the weighing 32 outputs at a time, every
+  sum in the same order. pp2048 on the AVX2 class, three pairs, 76.3 to
+  80.0 tok/s (three faster) against the AVX2 build of llama.cpp at 86.6
+  (0.92x); the VNNI class at pp1024 moved 147.9 to 153.5 (two of two).
 
 ## Set aside
 

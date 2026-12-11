@@ -20,19 +20,8 @@
 //! `x86_attend::block8` and `x86_attend_many::weigh` give it alone.
 
 use super::x86::{lanes, load_ps};
-use super::x86_attend::transpose;
+use super::x86_attend_sum::finish;
 use core::arch::x86_64::*;
-
-/// Eight sums, added pairwise in `dot8` tree, then scaled.
-#[target_feature(enable = "avx512f,avx512vl,avx2")]
-fn finish(acc: [__m256; 8], scale: f32) -> [f32; 8] {
-    let l = transpose(acc);
-    let sum = _mm256_add_ps(
-        _mm256_add_ps(_mm256_add_ps(l[0], l[1]), _mm256_add_ps(l[2], l[3])),
-        _mm256_add_ps(_mm256_add_ps(l[4], l[5]), _mm256_add_ps(l[6], l[7])),
-    );
-    lanes(_mm256_mul_ps(sum, _mm256_set1_ps(scale)))
-}
 
 /// `block8` for queries `q0` and `q1` against keys `first..first + 8`.
 #[target_feature(enable = "avx512f,avx512vl,avx2")]
