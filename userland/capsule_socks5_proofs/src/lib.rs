@@ -78,6 +78,8 @@ mod request_fuzz_tests;
 #[cfg(test)]
 mod stream_tests;
 #[cfg(test)]
+mod terminal_route_tests;
+#[cfg(test)]
 mod terminal_tests;
 #[cfg(test)]
 mod tunnel_tests;
