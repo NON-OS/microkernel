@@ -16,7 +16,7 @@
 
 //! pin_matches on synthetic answers: a runtime pin holds the whole code to
 //! its keccak-256, a proxy pin holds the implementation slot to exactly the
-//! pinned implementation, and an unread pin passes without a read.
+//! pinned implementation, and an unread pin refuses every answer.
 
 use nonos_nox_config::*;
 use sha3::{Digest, Keccak256};
@@ -89,10 +89,11 @@ fn a_proxy_pin_with_the_right_slot_holds_the_final_code() {
 }
 
 #[test]
-fn an_unread_pin_passes_unchecked_and_mainnet_has_none() {
+fn an_unread_pin_refuses_empty_and_present_code() {
     let pin = Pin { address: AT, block: 1, code: PinnedCode::Unread };
     assert!(!pin.read());
-    assert!(pin_matches(&pin, None, &mut Vec::new(), kec));
+    assert!(!pin_matches(&pin, None, &mut Vec::new(), kec));
+    assert!(!pin_matches(&pin, None, &mut [1], kec));
     assert!(deployment(Chain::Mainnet).all_read());
 }
 

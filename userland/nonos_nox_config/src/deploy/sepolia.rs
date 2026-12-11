@@ -26,7 +26,7 @@ use crate::hex::hex20;
 // a topic0 read miss early events. The AmountPolicy is the pool
 // (L1-Shield docs/deployments.md), checked against pool.amountPolicy().
 // None of the three has source in this tree, and no build tool reads
-// Sepolia, so each code is Unread: the runtime gate passes them unchecked.
+// Sepolia, so each code is Unread: wallet review refuses these addresses.
 pub const SEPOLIA: Deployment = Deployment {
     nox_token: at(hex20("3e5249a65ca513d5e11260222e0d26f46b465d36"), 0, Unread),
     settlement: None,
