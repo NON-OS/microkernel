@@ -32,7 +32,7 @@ const SITES: &[(&str, &str, &str)] = &[
         src!("security/hardening/memory_sanitization/canary.rs"),
         "crate::arch::disable_interrupts();",
     ),
-    ("pqclean", src!("crypto/pqclean_support/mod.rs"), "[FATAL] PQClean fatal error"),
+    ("pqclean", src!("crypto/pqclean_support/heap.rs"), "[FATAL] PQClean fatal error"),
     ("user frame", src!("process/userspace/asm.rs"), "[FATAL] Invalid user frame"),
     ("restore", src!("process/context/full/restore/restore.rs"), "println(e.as_bytes());"),
 ];
