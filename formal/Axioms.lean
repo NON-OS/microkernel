@@ -209,6 +209,16 @@ import Formal
 #print axioms Formal.Thought.Kv.no_leak
 #print axioms Formal.Thought.Kv.no_leak_once
 #print axioms Formal.Thought.Kv.a_copy_happens
+#print axioms Formal.Agent.Box.under_sep
+#print axioms Formal.Agent.Box.under_trans
+#print axioms Formal.Agent.Box.folder_ok
+#print axioms Formal.Agent.Box.parse_folders_own
+#print axioms Formal.Agent.Box.box_write_own
+#print axioms Formal.Agent.Box.strict_tmp
+#print axioms Formal.Agent.Box.mask_no_user
+#print axioms Formal.Agent.Box.mask_net
+#print axioms Formal.Agent.Box.quiet_presets
+#print axioms Formal.Agent.Box.a_box_allows
 #print axioms Formal.Cap.FileRoot.taken_within
 #print axioms Formal.Cap.FileRoot.not_local_refused
 #print axioms Formal.Cap.FileRoot.ceiling_excludes
