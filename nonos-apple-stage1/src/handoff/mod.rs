@@ -5,6 +5,8 @@
 //! Stage 1 fills only some fields; the rest of each file goes unused here.
 #![allow(dead_code, unused_imports, clippy::module_inception, clippy::derivable_impls)]
 
+#[path = "../../../src/boot/handoff/types/boot_evidence.rs"]
+mod boot_evidence;
 #[path = "../../../src/boot/handoff/types/constants.rs"]
 mod constants;
 #[path = "../../../src/boot/handoff/types/firmware.rs"]
@@ -19,6 +21,8 @@ mod handoff;
 mod info;
 #[path = "../../../src/boot/handoff/types/layout.rs"]
 mod layout;
+#[path = "../../../src/boot/handoff/types/loader_measurement.rs"]
+mod loader_measurement;
 #[path = "../../../src/boot/handoff/types/map_window.rs"]
 mod map_window;
 #[path = "../../../src/boot/handoff/types/memory.rs"]
@@ -28,10 +32,12 @@ mod memory_read;
 #[path = "../../../src/boot/handoff/types/security.rs"]
 mod security;
 
+pub use boot_evidence::{MODULE_KIND_BOOT_ROOT_RECORD, MODULE_KIND_BOOT_TRAILER};
 pub use constants::{flags, pixel_format};
 pub use firmware::FirmwareHandoff;
 pub use framebuffer::FramebufferInfo;
 pub use handoff::BootHandoffV1;
-pub use info::{AcpiInfo, Modules, SmbiosInfo, Timing};
+pub use info::{AcpiInfo, Module, Modules, SmbiosInfo, Timing};
+pub use loader_measurement::MODULE_KIND_LOADER_MEASUREMENT;
 pub use memory::{MemoryMap, MemoryMapEntry};
 pub use security::{AttestPolicy, Measurements, RngSeed, ZkAttestation};

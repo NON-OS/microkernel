@@ -47,8 +47,10 @@ unsafe extern "C" fn stage1_relocate(
     0
 }
 
-/// The booting core, relocated, on its stack, with `.bss` cleared.
+/// The booting core, relocated, on its stack, with `.bss` cleared. It
+/// copies `.data` aside before any static is written (stage::measure).
 #[no_mangle]
 extern "C" fn stage1_main(boot_args: u64, base: u64) -> ! {
+    stage::measure::snapshot();
     stage::run(boot_args, base)
 }

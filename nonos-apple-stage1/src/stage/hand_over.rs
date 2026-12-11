@@ -22,7 +22,10 @@ use super::stop::Stop;
 use crate::admitted::Admitted;
 use crate::adt::Adt;
 use crate::boot_args::{self, BootArgs};
+use crate::carry_evidence::Evidence;
 use crate::fbcon::Console;
+use crate::handoff::MODULE_KIND_LOADER_MEASUREMENT as MEASUREMENT;
+use crate::handoff::{Module, MODULE_KIND_BOOT_ROOT_RECORD as RECORD, MODULE_KIND_BOOT_TRAILER};
 use crate::handoff_write;
 use crate::machine::Machine;
 
@@ -36,6 +39,9 @@ pub(super) struct Handing<'a> {
     pub args_at: u64,
     pub kernel: &'a Admitted<'a>,
     pub entry: u64,
+    pub evidence: &'a Evidence,
+    /// The measurement of the stage, None when it could not take one.
+    pub measured: Option<&'a [u8; 32]>,
 }
 
 /// Write the handoff of the kernel (handoff_write.rs); its address, for x1.
@@ -43,12 +49,31 @@ pub(super) fn hand_over(con: &mut Option<Console>, h: &Handing) -> u64 {
     use crate::ram_map::{LOADER_DATA, RESERVED};
     let (args, stage) = (h.args, h.stage);
     let v = &args.video;
-    let kept = [
+    let mut kept = [
         (stage.0, stage.1 - stage.0, LOADER_DATA),
         (h.args_at, boot_args::HEADER_LEN as u64, LOADER_DATA),
         (args.devtree, args.devtree_size, LOADER_DATA),
         (v.base, v.stride.saturating_mul(v.height), RESERVED),
+        (0, 0, LOADER_DATA),
+        (0, 0, LOADER_DATA),
     ];
+    // The modules the check of the stage reads: the trailer and record
+    // where iBoot loaded them, kept; the measurement inside the stage.
+    let e = h.evidence;
+    let blocks = [
+        e.trailer.map(|b| (MODULE_KIND_BOOT_TRAILER, b)),
+        e.record.map(|b| (RECORD, b)),
+        h.measured.map(|m| (MEASUREMENT, (m.as_ptr() as u64, 32))),
+    ];
+    let (mut modules, mut n, mut k) = ([Module::default(); 3], 0, 4);
+    for (kind, (base, size)) in blocks.into_iter().flatten() {
+        modules[n] = Module { base, size, kind, reserved: 0 };
+        n += 1;
+        if kind != MEASUREMENT {
+            kept[k] = (base, size, LOADER_DATA);
+            k += 1;
+        }
+    }
     let drawn = con.as_ref().map_or(0, |c| c.drawn_bytes() as u64);
     let facts = handoff_write::Facts {
         entry: h.entry,
@@ -56,7 +81,8 @@ pub(super) fn hand_over(con: &mut Option<Console>, h: &Handing) -> u64 {
         seed: h.adt.path("/chosen").and_then(|n| n.prop("random-seed")),
         dram: (h.m.dram_base, h.m.dram_size),
         free: (args.top_of_kernel_data, args.phys_base.saturating_add(args.mem_size)),
-        kept: &kept,
+        kept: &kept[..k],
+        modules: &modules[..n],
         video: v,
         drawn_rows: drawn.checked_div(v.stride).unwrap_or(0),
     };

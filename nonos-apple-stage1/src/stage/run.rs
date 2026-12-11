@@ -37,6 +37,8 @@ pub fn run(args_at: u64, base: u64) -> ! {
     let mut b = boot::boot(args_at, base);
     memory::cache_on(&mut b, base, args_at);
     let (arena, arena_len) = memory::arena(&mut b, base, args_at);
+    let measured = super::measure::measure(base);
+    super::evidence::say(&mut b.con, measured, &b.evidence);
     let (end, kept_end, fb) = (b.end, b.kept_end, memory::framebuffer(&b));
     let ram_end = b.args.phys_base.saturating_add(b.args.mem_size);
     // A refusal stops inside `admit`; coming back means admitted. What is
@@ -85,6 +87,8 @@ pub fn run(args_at: u64, base: u64) -> ! {
             args_at,
             kernel: &kernel,
             entry,
+            evidence: &b.evidence,
+            measured,
         };
         (entry, hand_over(&mut b.con, &h))
     });

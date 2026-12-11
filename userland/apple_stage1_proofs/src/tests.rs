@@ -9,6 +9,7 @@ mod adt_smc_tests;
 mod adt_tests;
 mod adt_wdt_tests;
 mod boot_args_tests;
+mod carry_evidence_tests;
 mod fbcon_tests;
 mod fdt_write_tests;
 mod handoff_fb_tests;

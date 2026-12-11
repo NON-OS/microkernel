@@ -16,11 +16,15 @@ mod handoff_fb;
 
 use crate::admitted::Admitted;
 use crate::boot_args::Video;
-use crate::handoff::{flags, BootHandoffV1, MemoryMapEntry};
+use crate::handoff::{flags, BootHandoffV1, MemoryMapEntry, Module};
 use crate::ram_map::{self, Kept, MAX_RUNS};
 
 static mut HANDOFF: MaybeUninit<BootHandoffV1> = MaybeUninit::zeroed();
 static mut MAP: MaybeUninit<[MemoryMapEntry; MAX_RUNS]> = MaybeUninit::zeroed();
+static mut MODULES: MaybeUninit<[Module; MAX_MODULES]> = MaybeUninit::zeroed();
+
+/// The trailer, record and measurement of the stage.
+pub const MAX_MODULES: usize = 3;
 
 /// The fewest seed bytes taken as a seed: the 32 of the record.
 pub const MIN_SEED: usize = 32;
@@ -45,6 +49,8 @@ pub struct Facts<'a> {
     pub video: &'a Video,
     /// Pixel rows the console of the stage has drawn.
     pub drawn_rows: u64,
+    /// The evidence of the stage for the kernel to check, at most MAX_MODULES.
+    pub modules: &'a [Module],
 }
 
 /// Write the handoff and its map; the address of the handoff, for x1.
@@ -61,10 +67,16 @@ pub fn write(f: &Facts) -> Result<u64, Refused> {
     h.meas.kernel_blake3 = *f.kernel.hash();
     h.meas.kernel_sig_ok = 1;
     // SAFETY: only the booting core runs this, once, and nothing else
-    // touches either static; an all-zero entry is a valid one (plain
+    // touches these statics; an all-zero entry is a valid one (plain
     // integers), which is what the zeroed static holds.
-    let (entries, handoff) =
-        unsafe { ((*addr_of_mut!(MAP)).assume_init_mut(), &mut *addr_of_mut!(HANDOFF)) };
+    let (entries, handoff, mods) = unsafe {
+        let mods = (*addr_of_mut!(MODULES)).assume_init_mut();
+        ((*addr_of_mut!(MAP)).assume_init_mut(), &mut *addr_of_mut!(HANDOFF), mods)
+    };
+    let count = f.modules.len().min(MAX_MODULES);
+    mods[..count].copy_from_slice(&f.modules[..count]);
+    h.modules.ptr = addr_of!(MODULES) as u64;
+    h.modules.count = count as u32;
     for (e, r) in entries.iter_mut().zip(map.runs()) {
         e.memory_type = r.kind;
         e.physical_start = r.start;
@@ -82,7 +94,7 @@ pub fn write(f: &Facts) -> Result<u64, Refused> {
     unsafe { core::ptr::write_bytes(at as *mut u8, 0, len) };
     crate::cpu::clean(at, at + len as u64);
     #[cfg(feature = "semihosting")]
-    // SAFETY: both statics were written above and are read only here.
+    // SAFETY: the statics were written above and are read only here.
     unsafe {
         let bytes = |p: u64, n: usize| core::slice::from_raw_parts(p as *const u8, n);
         let n = size_of::<MemoryMapEntry>() * map.runs().len();
@@ -91,6 +103,11 @@ pub fn write(f: &Facts) -> Result<u64, Refused> {
             bytes(addr_of!(HANDOFF) as u64, size_of::<BootHandoffV1>()),
         );
         crate::semihosting::dump(b"stage1-handoff-map.bin\0", bytes(addr_of!(MAP) as u64, n));
+        let m = size_of::<Module>() * count;
+        crate::semihosting::dump(
+            b"stage1-handoff-modules.bin\0",
+            bytes(addr_of!(MODULES) as u64, m),
+        );
     }
     Ok(addr_of!(HANDOFF) as u64)
 }
