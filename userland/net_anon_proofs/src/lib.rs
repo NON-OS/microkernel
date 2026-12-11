@@ -74,6 +74,8 @@ mod spread_tests;
 #[cfg(test)]
 mod warm_tests;
 #[cfg(test)]
+mod window_hop_tests;
+#[cfg(test)]
 mod window_tests;
 #[cfg(test)]
 mod wire_auth_tests;

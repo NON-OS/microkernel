@@ -27,9 +27,10 @@ use super::super::state::Manager;
  * addressed to. Keeping a second copy on the circuit would be two truths about
  * one window.
  */
-pub(super) fn data(state: &mut Manager, index: usize, id: u16, body: &[u8]) {
-    /* Room first, before any count moves or a byte is kept: a cell past
-     * either window ends the circuit (window_rule.rs). */
+pub(super) fn data(state: &mut Manager, index: usize, hop: usize, id: u16, body: &[u8]) {
+    /* Its sender and room first, before any count moves or a byte is kept:
+     * a cell from a nearer hop, or past either window, ends the circuit
+     * (window_rule.rs). */
     let circuit_id = state.circuits[index].id;
     let room = state.circuits[index].hops.last().map_or(0, |h| h.deliver_window);
     let stream_room = state
@@ -37,7 +38,8 @@ pub(super) fn data(state: &mut Manager, index: usize, id: u16, body: &[u8]) {
         .iter()
         .find(|s| s.circuit == circuit_id && s.id == id)
         .map(|s| s.deliver_window);
-    if !super::super::window_rule::within_windows(room, stream_room) {
+    let from = super::super::window_rule::from_stream_hop(hop, state.circuits[index].hops.len());
+    if !from || !super::super::window_rule::within_windows(room, stream_room) {
         crate::trace::say_two(b"cell past the delivery window", circuit_id as u64, id as u64);
         state.circuits[index].stage = crate::circuit::CircuitStage::Dead;
         super::super::end_streams::end_streams(state, index);

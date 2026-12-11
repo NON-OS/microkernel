@@ -35,7 +35,7 @@ pub(crate) fn deliver(
     let header = unpack(payload);
     let Some(body) = body(payload) else { return };
     match header.command {
-        RELAY_DATA => data(state, index, header.stream, body),
+        RELAY_DATA => data(state, index, hop, header.stream, body),
         RELAY_CONNECTED => connected(state, index, header.stream, body),
         RELAY_END => ended(state, index, header.stream, body, now),
         /* Stream id zero is the window of the circuit; any other id is that

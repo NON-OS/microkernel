@@ -27,3 +27,11 @@
 pub fn within_windows(circuit: i32, stream: Option<i32>) -> bool {
     circuit > 0 && stream.is_none_or(|s| s > 0)
 }
+
+/// The cell came from the hop its streams run to, the last on the circuit.
+/// A DATA cell any nearer hop made is that relay writing into a stream it
+/// does not carry, and closes the circuit as a window violation does
+/// (NKA-2026-124).
+pub fn from_stream_hop(hop: usize, hops: usize) -> bool {
+    hops.checked_sub(1) == Some(hop)
+}
