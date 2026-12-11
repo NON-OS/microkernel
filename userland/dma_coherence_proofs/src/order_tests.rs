@@ -27,8 +27,8 @@ fn the_block_is_broken_before_it_is_made_and_made_uncached() {
 #[test]
 fn an_uncached_grant_for_a_non_snooping_device_has_one_source() {
     let body: String = ALLOC.split_whitespace().collect();
-    assert!(body.contains("ifuncached_frames{pool::uncached_alloc(pagesasusize)}else{take("));
-    assert!(!body.contains("uncached_alloc(pagesasusize).or"), "a fallback to cacheable frames");
+    assert!(body.contains("ifuncached_frames{pool::uncached_alloc(wantasusize)}else{take("));
+    assert!(!body.contains("uncached_alloc(wantasusize).or"), "a fallback to cacheable frames");
     let rule: String = UNCACHED.split_whitespace().collect();
     assert!(rule.contains("flags&(DMA_MAP_COHERENT|DMA_MAP_WC)!=0"));
     assert!(rule.contains("&&!crate::hardware::broker::table::dma_coherent(device_id)"));
