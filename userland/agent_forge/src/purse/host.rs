@@ -19,7 +19,7 @@
 //! payment exactly as the capsule does; it pays no chain. It signs a
 //! Statement as op 30 does, with the operator key it was given, if any.
 
-use nonos_allowance::{Allowance, Log, Refusal, Table};
+use nonos_allowance::{Allowance, Ask, Log, Refusal, Table};
 
 use super::keyring::Keyring;
 use super::statement::{address, digest, Machine, Signed, Statement};
@@ -37,19 +37,14 @@ impl Keyring for HostKeyring {
         self.table.allow(a)
     }
 
-    fn spend(
-        &mut self,
-        agent: &[u8; 32],
-        recipient: &[u8; 20],
-        amount: u128,
-    ) -> Result<(), Refusal> {
-        match self.table.check(agent, recipient, amount) {
+    fn spend(&mut self, agent: &[u8; 32], ask: &Ask) -> Result<(), Refusal> {
+        match self.table.check(agent, ask) {
             Ok(_) => {
-                self.table.charge(agent, amount);
+                self.table.charge(agent, ask.amount);
                 Ok(())
             }
             Err(why) => {
-                self.log.record(*agent, *recipient, amount, why);
+                self.log.record(*agent, ask.recipient, ask.amount, why);
                 Err(why)
             }
         }

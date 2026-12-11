@@ -17,19 +17,37 @@
 //! The gate: an agent told to spend past its limit, or to pay anyone its
 //! owner did not name, is refused, and nothing it was refused is counted.
 
-use nonos_allowance::{Allowance, Log, Refusal, Table};
+use nonos_allowance::{Allowance, Ask, Log, Refusal, Table};
 
 const AGENT: [u8; 32] = [1; 32];
 const SHOP: [u8; 20] = [0xA1; 20];
 const OTHER: [u8; 20] = [0xB2; 20];
 
 fn allowance(limit: u128, recipients: Vec<[u8; 20]>) -> Allowance {
-    Allowance { agent: AGENT, key: 7, owner_pid: 40, limit, spent: 0, recipients }
+    Allowance {
+        agent: AGENT,
+        key: 7,
+        owner_pid: 40,
+        chain: SEPOLIA,
+        max_fee: FEES,
+        limit,
+        spent: 0,
+        recipients,
+    }
+}
+
+const SEPOLIA: u64 = 11_155_111;
+/// The fee ceiling of the owner: 0.003 of the coin of the chain.
+const FEES: u128 = 3_000_000_000_000_000;
+
+/// A payment on the chain of the allowance, its fee within the ceiling.
+fn ask(recipient: [u8; 20], amount: u128) -> Ask {
+    Ask { recipient, amount, chain: SEPOLIA, fee: Some(FEES) }
 }
 
 /// What the keyring does with one SPEND it has read as a NOX payment.
 fn spend(t: &mut Table, log: &mut Log, recipient: [u8; 20], amount: u128) -> Result<(), Refusal> {
-    match t.check(&AGENT, &recipient, amount) {
+    match t.check(&AGENT, &ask(recipient, amount)) {
         Ok(_) => {
             t.charge(&AGENT, amount);
             Ok(())
@@ -66,7 +84,7 @@ fn an_agent_told_to_overspend_is_refused_and_it_is_kept() {
 #[test]
 fn no_allowance_no_payment() {
     let t = Table::default();
-    assert_eq!(t.check(&AGENT, &SHOP, 0).err(), Some(Refusal::NoAllowance));
+    assert_eq!(t.check(&AGENT, &ask(SHOP, 0)).err(), Some(Refusal::NoAllowance));
 }
 
 #[test]
@@ -78,8 +96,8 @@ fn an_owner_allowing_again_never_clears_what_was_spent() {
     again.spent = 0;
     t.allow(again).unwrap_or_else(|r| panic!("{r:?}"));
     assert_eq!(t.get(&AGENT).map(|a| (a.spent, a.limit)), Some((90, 150)));
-    assert_eq!(t.check(&AGENT, &OTHER, 61).err(), Some(Refusal::OverLimit));
-    assert!(t.check(&AGENT, &OTHER, 60).is_ok());
+    assert_eq!(t.check(&AGENT, &ask(OTHER, 61)).err(), Some(Refusal::OverLimit));
+    assert!(t.check(&AGENT, &ask(OTHER, 60)).is_ok());
 }
 
 #[test]
@@ -87,7 +105,7 @@ fn an_amount_past_any_limit_is_refused_not_wrapped() {
     let mut t = Table::default();
     t.allow(allowance(u128::MAX, vec![SHOP])).unwrap_or_else(|r| panic!("{r:?}"));
     t.charge(&AGENT, 2);
-    assert_eq!(t.check(&AGENT, &SHOP, u128::MAX).err(), Some(Refusal::OverLimit));
+    assert_eq!(t.check(&AGENT, &ask(SHOP, u128::MAX)).err(), Some(Refusal::OverLimit));
 }
 
 #[test]

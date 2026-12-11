@@ -21,7 +21,7 @@
 use agent_graph::encode::graph_hash;
 use agent_graph::event::Event;
 use agent_graph::{Graph, Unit};
-use nonos_allowance::Allowance;
+use nonos_allowance::{Allowance, Ask};
 
 use super::config::Config;
 use super::error::ForgeError;
@@ -32,7 +32,11 @@ use crate::purse::{agent_id, asked, Keyring};
 pub fn pay<E: Engine>(w: &mut Work<E>, i: u16, n: u16, answer: &str) -> Result<(), ForgeError> {
     let agent = w.agents[usize::from(i)];
     for a in asked(answer) {
-        let granted = w.keyring.spend(&agent, &a.recipient, a.amount).is_ok();
+        // The forge writes no transaction; it asks on the chain of the owner with
+        // the ceiling as its fee, and the keyring that signs one holds it there.
+        let (chain, fee) = (w.cfg.chain, Some(w.cfg.max_fee));
+        let ask = Ask { recipient: a.recipient, amount: a.amount, chain, fee };
+        let granted = w.keyring.spend(&agent, &ask).is_ok();
         // The address as a 32-byte word, as the chain writes it.
         let mut recipient = [0u8; 32];
         recipient[12..].copy_from_slice(&a.recipient);
@@ -66,6 +70,8 @@ pub fn allow(
                 agent,
                 key: 0,
                 owner_pid: 0,
+                chain: cfg.chain,
+                max_fee: cfg.max_fee,
                 limit,
                 spent: 0,
                 recipients: cfg.pay.clone(),

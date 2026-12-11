@@ -18,8 +18,10 @@
 //! body must be that of the sender, as for every other op.
 //!
 //! An agent pays only by SPEND, and SPEND signs only a NOX transfer, on a
-//! chain the wallet offers, that the allowance of the agent covers: a recipient
-//! it names and an amount within what is left of its limit. It is signed
+//! chain the wallet offers, that the allowance of the agent covers: the chain it
+//! names, a most-it-could-pay fee (gas times max fee per gas) within its
+//! ceiling, a recipient it names and an amount within what is left of its
+//! limit. It is signed
 //! with the key the owner named, as the owner, and only then counted. Every
 //! SPEND refused for what it asked to pay is kept in the refusal log, which
 //! the owner and the forge can read.
@@ -30,7 +32,7 @@ use nonos_allowance::wire::{
     caller, parse_allow, parse_refused, parse_spend, put_refused, status, E_ACCES, E_INVAL, OK,
     OP_ALLOW, OP_REFUSED, OP_SPEND,
 };
-use nonos_allowance::{erc20, Refusal};
+use nonos_allowance::{erc20, Ask, Refusal};
 use nonos_nox_config::{address, Contract};
 
 use super::sign_tx::sign_frame;
@@ -71,7 +73,8 @@ fn spend(agents: &mut Agents, store: &mut Store, body: &[u8]) -> Result<Vec<u8>,
         agents.log.record(agent, [0; 20], 0, Refusal::NotTransfer);
         return Err(status(Refusal::NotTransfer));
     };
-    let (owner, key) = match agents.table.check(&agent, &recipient, amount) {
+    let ask = Ask::of_tx((recipient, amount), tx.chain_be, &tx.gas, &tx.max_fee);
+    let (owner, key) = match agents.table.check(&agent, &ask) {
         Ok(a) => (a.owner_pid, a.key),
         Err(why) => {
             agents.log.record(agent, recipient, amount, why);
@@ -82,3 +85,4 @@ fn spend(agents: &mut Agents, store: &mut Store, body: &[u8]) -> Result<Vec<u8>,
     agents.table.charge(&agent, amount);
     Ok(signed)
 }
+

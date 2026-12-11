@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod caller_tests;
+mod chain_fee_tests;
 mod log_tests;
 mod payment_tests;
 mod spend_tests;

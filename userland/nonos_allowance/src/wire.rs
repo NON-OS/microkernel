@@ -23,12 +23,13 @@
 //!
 //! | op | caller | request after pid | reply body |
 //! |---|---|---|---|
-//! | 50 ALLOW | a wallet | agent [32], key u32, limit u128, count u8, recipient [20] x count | none |
+//! | 50 ALLOW | a wallet | agent [32], key u32, chain u64, max_fee u128, limit u128, count u8, recipient [20] x count | none |
 //! | 51 SPEND | app.forge | agent [32], then the frame of OP_SIGN_TX from its chain id on | the signed transaction |
 //! | 52 REFUSED | a wallet, app.forge | from u32 | count u8, then per refusal: number u32, agent [32], recipient [20], amount u128, why u8 |
 //!
 //! SPEND names no key: the agent pays from the key its allowance names, and
-//! only if what it asks to sign is a NOX transfer its allowance covers.
+//! only if what it asks to sign is a NOX transfer its allowance covers, on
+//! the chain it names, with a fee no higher than its ceiling.
 
 use alloc::vec::Vec;
 
@@ -54,7 +55,7 @@ pub fn status(r: Refusal) -> i32 {
         Refusal::NoAllowance => E_NOENT,
         Refusal::Recipient => E_ACCES,
         Refusal::OverLimit => E_DQUOT,
-        Refusal::NotTransfer | Refusal::Recipients => E_INVAL,
+        Refusal::NotTransfer | Refusal::Recipients | Refusal::Chain | Refusal::Fee => E_INVAL,
         Refusal::Full => E_NOSPC,
     }
 }
@@ -69,6 +70,8 @@ pub fn caller(p: &[u8]) -> Option<(u32, &[u8])> {
 pub fn parse_allow(b: &[u8], owner_pid: u32) -> Option<Allowance> {
     let (agent, b) = b.split_first_chunk::<32>()?;
     let (key, b) = b.split_first_chunk::<4>()?;
+    let (chain, b) = b.split_first_chunk::<8>()?;
+    let (max_fee, b) = b.split_first_chunk::<16>()?;
     let (limit, b) = b.split_first_chunk::<16>()?;
     let (count, b) = b.split_first()?;
     if b.len() != usize::from(*count) * 20 {
@@ -86,6 +89,8 @@ pub fn parse_allow(b: &[u8], owner_pid: u32) -> Option<Allowance> {
         agent: *agent,
         key: u32::from_le_bytes(*key),
         owner_pid,
+        chain: u64::from_le_bytes(*chain),
+        max_fee: u128::from_le_bytes(*max_fee),
         limit: u128::from_le_bytes(*limit),
         spent: 0,
         recipients,

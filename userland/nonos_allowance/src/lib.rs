@@ -24,12 +24,16 @@
 
 extern crate alloc;
 
+pub mod ask;
 pub mod client;
 pub mod erc20;
 pub mod log;
+pub mod refusal;
 pub mod rule;
 pub mod table;
 pub mod wire;
 
+pub use ask::Ask;
 pub use log::{Log, Refused};
-pub use table::{Allowance, Refusal, Table};
+pub use refusal::Refusal;
+pub use table::{Allowance, Table};

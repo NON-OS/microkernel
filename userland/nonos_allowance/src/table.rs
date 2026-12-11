@@ -18,8 +18,9 @@
 
 use alloc::vec::Vec;
 
+use crate::ask::Ask;
+pub use crate::refusal::Refusal;
 use crate::rule::admits;
-pub use crate::rule::Refusal;
 
 /// The most agents with an allowance at once.
 pub const AGENTS: usize = 32;
@@ -33,6 +34,11 @@ pub struct Allowance {
     /// The owner key the agent pays from, and the pid that owned it.
     pub key: u32,
     pub owner_pid: u32,
+    /// The chain id its payments must be for.
+    pub chain: u64,
+    /// The most one payment may pay in fees: its gas times its max fee per
+    /// gas, in the smallest unit of the chain.
+    pub max_fee: u128,
     /// The most it may pay in all, in the smallest unit of NOX.
     pub limit: u128,
     /// What it has paid so far; the new allowance of an owner never clears it.
@@ -66,16 +72,20 @@ impl Table {
         Ok(())
     }
 
-    /// The allowance of the agent, if it covers paying `amount` to `recipient`.
+    /// The allowance of the agent, if it covers what `ask` would sign: its chain,
+    /// its fee within the ceiling, a named recipient and room in the limit.
     /// Nothing is counted: a payment is charged only once it is signed.
-    pub fn check(
-        &self,
-        agent: &[u8; 32],
-        recipient: &[u8; 20],
-        amount: u128,
-    ) -> Result<&Allowance, Refusal> {
+    pub fn check(&self, agent: &[u8; 32], ask: &Ask) -> Result<&Allowance, Refusal> {
         let a = self.get(agent).ok_or(Refusal::NoAllowance)?;
-        admits(a.recipients.contains(recipient), a.spent, amount, a.limit).map(|()| a)
+        if ask.chain != a.chain {
+            return Err(Refusal::Chain);
+        }
+        if ask.fee.is_none_or(|f| f > a.max_fee) {
+            return Err(Refusal::Fee);
+        }
+        admits(a.recipients.contains(&ask.recipient), a.spent, ask.amount, a.limit)
+            .map(|()| a)
+            .map_err(Refusal::from)
     }
 
     /// Counts a signed payment against the limit of the agent. `check` has said

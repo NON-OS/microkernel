@@ -18,20 +18,15 @@
 //! payment an agent asks for is granted or refused by the keyring alone. It
 //! also signs the Statements of the machine, so no key is ever in the forge.
 
-use nonos_allowance::{Allowance, Refusal};
+use nonos_allowance::{Allowance, Ask, Refusal};
 
 use super::statement::{Machine, Signed, Statement};
 
 pub trait Keyring {
     /// The allowance of the owner for one agent.
     fn allow(&mut self, a: Allowance) -> Result<(), Refusal>;
-    /// Pays `amount` to `recipient` for `agent`, if its allowance covers it.
-    fn spend(
-        &mut self,
-        agent: &[u8; 32],
-        recipient: &[u8; 20],
-        amount: u128,
-    ) -> Result<(), Refusal>;
+    /// Pays what `ask` asks for `agent`, if its allowance covers it.
+    fn spend(&mut self, agent: &[u8; 32], ask: &Ask) -> Result<(), Refusal>;
     /// Signs `s` with the operator key of `machine`, or says why not.
     fn sign_statement(&mut self, machine: &Machine, s: &Statement) -> Result<Signed, String>;
 }

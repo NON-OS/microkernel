@@ -26,6 +26,8 @@ fn sample() -> Allowance {
         agent: [3; 32],
         key: 9,
         owner_pid: 44,
+        chain: 11_155_111,
+        max_fee: 3_000_000_000_000_000,
         limit: 1_000_000,
         spent: 0,
         recipients: vec![[1; 20], [2; 20]],

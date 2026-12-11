@@ -28,6 +28,8 @@ pub fn allow(pid: u32, a: &Allowance) -> Vec<u8> {
     let mut out = pid.to_le_bytes().to_vec();
     out.extend_from_slice(&a.agent);
     out.extend_from_slice(&a.key.to_le_bytes());
+    out.extend_from_slice(&a.chain.to_le_bytes());
+    out.extend_from_slice(&a.max_fee.to_le_bytes());
     out.extend_from_slice(&a.limit.to_le_bytes());
     out.push(a.recipients.len() as u8);
     a.recipients.iter().for_each(|r| out.extend_from_slice(r));
