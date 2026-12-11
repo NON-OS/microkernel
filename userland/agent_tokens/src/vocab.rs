@@ -79,7 +79,8 @@ impl Vocab {
             .iter()
             .zip(&kinds)
             .enumerate()
-            .filter(|(_, (_, k))| matches!(**k, CONTROL | USER_DEFINED))
+            // A special token with no text cannot be matched in any text.
+            .filter(|(_, (t, k))| matches!(**k, CONTROL | USER_DEFINED) && !t.is_empty())
             .map(|(i, (t, _))| (t.clone(), i as u32))
             .collect();
         special.sort_by(|a, b| b.0.len().cmp(&a.0.len()).then(a.1.cmp(&b.1)));

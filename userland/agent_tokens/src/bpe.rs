@@ -36,7 +36,9 @@ impl Vocab {
             let next = rest.char_indices().find_map(|(at, _)| {
                 self.special
                     .iter()
-                    .find(|(t, _)| rest[at..].starts_with(t.as_str()))
+                    // The text of an empty token is at every place and takes up
+                    // none: matched, the encoder would never move on.
+                    .find(|(t, _)| !t.is_empty() && rest[at..].starts_with(t.as_str()))
                     .map(|(t, id)| (at, t.len(), *id))
             });
             let (plain, after) = match next {

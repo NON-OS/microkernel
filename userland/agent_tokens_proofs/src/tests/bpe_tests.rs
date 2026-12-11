@@ -60,3 +60,18 @@ fn ids_decode_to_the_text() {
         assert_eq!(v.decode(&v.encode(text)), text.as_bytes(), "{text:?}");
     }
 }
+
+#[test]
+fn an_empty_special_token_in_the_file_does_not_hang_the_encoder() {
+    let mut v = small("qwen2");
+    v.special.push((String::new(), 999));
+    let (tx, rx) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = tx.send(v.encode("hello <|im_end|> world"));
+    });
+    let ids = rx
+        .recv_timeout(std::time::Duration::from_secs(5))
+        .unwrap_or_else(|_| panic!("the encoder did not finish"));
+    assert!(!ids.contains(&999), "an empty token is never written");
+    assert!(ids.contains(&IM_END));
+}
