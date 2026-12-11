@@ -2,7 +2,7 @@
 // Copyright (C) 2026 NONOS Contributors
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Paint the Launchpad: a full-screen wash in the theme's ground, a title,
+//! Paint the Launchpad: a full-screen wash in the ground of the theme, a title,
 //! the search pill, the tiles of the current page, and the page dots. A
 //! search that leaves nothing standing says so, and how to get back, instead
 //! of an empty wash.
@@ -30,6 +30,12 @@ pub fn paint_launchpad(ctx: &Context) {
     search::paint(ctx);
     for (i, t) in page_slice(ctx).iter().enumerate() {
         tile::paint(ctx, i, *t);
+    }
+    let ui = &ctx.launchpad_ui;
+    let typed = (!ui.launchpad_query.is_empty()).then_some(0);
+    match ui.launchpad_sel.or(typed) {
+        Some(sel) if sel < page_slice(ctx).len() => tile::ring(ctx, sel),
+        _ => {}
     }
     if let Some(lines) =
         launchpad_empty(&ctx.launchpad_ui.launchpad_query, ctx.launchpad_ui.launchpad_view.len())

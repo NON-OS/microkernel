@@ -17,7 +17,6 @@
 //! The proofs, one module each, over the code the crate root mounts.
 
 mod blend_rect_tests;
-mod role_contrast_tests;
 mod brightness_tests;
 mod changed_rows_tests;
 mod chord_chrome_tests;
@@ -37,6 +36,8 @@ mod instance_tests;
 mod isqrt_tests;
 mod launch_tests;
 #[cfg(feature = "desktop-dock")]
+mod launchpad_pick_tests;
+#[cfg(feature = "desktop-dock")]
 mod launchpad_wheel_tests;
 mod lid_tests;
 mod live_prompt_tests;
@@ -51,6 +52,7 @@ mod patience_tests;
 mod popup_tests;
 mod quiet_gap_tests;
 mod relaunch_tests;
+mod role_contrast_tests;
 mod round_fill_tests;
 mod round_stroke_tests;
 mod says_tests;

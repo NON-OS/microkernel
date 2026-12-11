@@ -22,6 +22,9 @@ pub struct LaunchpadUi {
     pub launchpad: bool,
     pub launchpad_query: alloc::string::String,
     pub launchpad_page: usize,
+    /// The result an arrow selected on the page, which Enter launches; None
+    /// until an arrow moves, when Enter launches the first.
+    pub launchpad_sel: Option<usize>,
     /// Wheel notches added up toward the next page turn.
     pub launchpad_wheel: crate::state::launchpad_wheel::PageWheel,
     pub launchpad_view: alloc::vec::Vec<crate::render::launchpad::Target>,
@@ -39,6 +42,7 @@ impl LaunchpadUi {
             launchpad: false,
             launchpad_query: alloc::string::String::new(),
             launchpad_page: 0,
+            launchpad_sel: None,
             launchpad_wheel: crate::state::launchpad_wheel::PageWheel::default(),
             launchpad_view: alloc::vec::Vec::new(),
         }

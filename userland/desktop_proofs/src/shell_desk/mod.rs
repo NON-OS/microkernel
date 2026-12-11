@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The desktop shell's tray, scale, Launchpad and dialog rules, at the
+//! The desktop shell tray, scale, Launchpad and dialog rules, at the
 //! `crate::` paths its files use.
 
-// The desktop shell's tray table, under the `crate::protocol` path its files
+// The tray table of the desktop shell, under the `crate::protocol` path its files
 // name the label size by, and the proof of its `Default` (tray_default.rs).
 #[path = "../../../capsule_desktop_shell/src/protocol/limits.rs"]
 pub mod protocol;
@@ -26,7 +26,7 @@ pub mod protocol;
 pub mod tray;
 mod tray_default;
 
-// The desktop shell's scale: the brand's rule by the canvas, and its type and
+// The desktop shell scale: the brand rule by the canvas, and its type and
 // geometry sizes taken through it.
 #[path = "../../../capsule_desktop_shell/src/state/scale.rs"]
 pub mod shell_scale;
@@ -34,7 +34,11 @@ pub mod shell_scale;
 #[path = "../../../capsule_desktop_shell/src/render/ui_font/mod.rs"]
 pub mod ui_font;
 
-/// How the wheel turns the Launchpad's pages.
+/// Which key types into the Launchpad search, and where an arrow selects.
+#[path = "../../../capsule_desktop_shell/src/state/launchpad_pick.rs"]
+pub mod launchpad_pick;
+
+/// How the wheel turns the pages of the Launchpad.
 #[path = "../../../capsule_desktop_shell/src/state/launchpad_wheel.rs"]
 pub mod launchpad_wheel;
 
@@ -46,7 +50,7 @@ pub mod live_prompt;
 #[path = "../../../capsule_desktop_shell/src/state/login_terminal.rs"]
 pub mod login_terminal;
 
-// What the shell holds of the router's grabs while a menu, a dialog, the
+// What the shell holds of the grabs of the router while a menu, a dialog, the
 // Launchpad, a drag or a rename is up.
 #[path = "../../../capsule_desktop_shell/src/state/grab_rule.rs"]
 pub mod grab_rule;

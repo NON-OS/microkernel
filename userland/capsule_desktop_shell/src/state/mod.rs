@@ -19,7 +19,6 @@ pub mod attention;
 pub mod brightness;
 pub mod chrome;
 pub mod context;
-pub mod person_input;
 pub mod ctx;
 pub mod delete_prompt;
 pub mod dialog_keys;
@@ -35,6 +34,8 @@ pub mod input_source_rule;
 pub mod instance;
 pub mod launch;
 #[cfg(feature = "desktop-dock")]
+pub mod launchpad_pick;
+#[cfg(feature = "desktop-dock")]
 pub mod launchpad_wheel;
 pub mod lid;
 pub mod live_prompt;
@@ -44,6 +45,7 @@ pub mod menubar;
 pub mod notify;
 pub mod open_arg;
 pub mod paste_line;
+pub mod person_input;
 pub mod pkg_prompt;
 pub mod power_off;
 pub mod quiet_gap;

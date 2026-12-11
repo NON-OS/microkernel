@@ -18,7 +18,10 @@ use crate::render::surface::surface;
 use crate::render::ui_font;
 use crate::render::ui_font::valid_str;
 use crate::state::{Context, LAUNCHER_APPS, TOOL_APPS};
-use nonos_toolkit::widgets::{Align, Ink, Label, Rect};
+use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::design::size::CARD_RADIUS;
+use nonos_toolkit::theme::roles;
+use nonos_toolkit::widgets::{draw, Align, Ink, Label, Rect};
 
 fn label_gap() -> u32 {
     ui_font::launchpad_tile().1
@@ -62,4 +65,13 @@ fn paint_label(ctx: &Context, name: &[u8], ink: Ink, cx: u32, band_y: u32) {
     let band_h = cell_h().saturating_sub(tile() + label_gap());
     let band = Rect { x: cx, y: band_y, w: cell_w(), h: band_h };
     Label::new(valid_str(name)).ink(ink).align(Align::Centre).draw(&mut surface(ctx), band);
+}
+
+/// The keyboard selection: the focus ring a focused toolkit control wears,
+/// drawn around the selected cell.
+pub(super) fn ring(ctx: &Context, cell: usize) {
+    let (cx, cy) = cell_origin(ctx.width, cell);
+    let (s, at) = (scale(), Rect { x: cx, y: cy, w: cell_w(), h: cell_h() });
+    let width = s.hair().saturating_mul(2);
+    draw::outline(&mut surface(ctx), at, s.px(CARD_RADIUS), width, roles().focus_ring);
 }

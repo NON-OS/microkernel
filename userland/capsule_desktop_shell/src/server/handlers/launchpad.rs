@@ -7,8 +7,8 @@
 //! Opening the Launchpad from the dock, and acting on a click while it is open:
 //! a tile launches its app, tool or capsule-store app, a click on the search
 //! pill or the page dots belongs to that chrome, and a click on empty space
-//! dismisses the overlay. A store app is absent from the kernel's compile-time
-//! spawn table, so it goes to the installer rather than the dock's spawn path.
+//! dismisses the overlay. A store app is absent from the kernel compile-time
+//! spawn table, so it goes to the installer rather than the spawn path of the dock.
 
 use super::launchpad_launch::launch;
 use crate::render::launchpad::{
@@ -17,7 +17,7 @@ use crate::render::launchpad::{
 use crate::server::repaint::repaint;
 use crate::state::Context;
 
-/// KEY_DOWN kind bit, grabbed for the overlay's lifetime so keys typed into the
+/// KEY_DOWN kind bit, grabbed for the lifetime of the overlay so keys typed into the
 /// search field reach the shell rather than whatever window sits behind it.
 pub fn open(ctx: &mut Context) {
     ctx.launchpad_ui.launchpad = true;
@@ -65,11 +65,13 @@ pub fn click(ctx: &mut Context, px: u32, py: u32) {
     }
 }
 
-/// Enter runs the first entry the current filter left standing, so a search can
-/// be completed without reaching for the pointer.
-pub fn launch_first(ctx: &mut Context) {
-    let first = page_slice(ctx).first().copied();
-    if let Some(t) = first {
+/// Enter runs the result the arrows selected, the first one the current filter
+/// left standing until an arrow moves, so a search completes without the pointer.
+pub fn launch_selected(ctx: &mut Context) {
+    let slice = page_slice(ctx);
+    let sel = ctx.launchpad_ui.launchpad_sel.unwrap_or(0);
+    let pick = slice.get(sel).or(slice.last()).copied();
+    if let Some(t) = pick {
         launch(ctx, t);
     }
 }

@@ -14,15 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A key press: the chords (chords.rs), the system keys, Ctrl's commands, the
-//! dialogs, and an inline rename or the Launchpad's field.
+//! A key press: the chords (chords.rs), the system keys, the commands of Ctrl, the
+//! dialogs, and an inline rename or the field of the Launchpad.
 
 use crate::protocol::{read_u16, read_u32};
 use crate::server::desktop;
 use crate::state::input_source_rule::Routed;
 use crate::state::Context;
 
-/// The Ctrl bit of a key event's modifier flags, as app_skeleton names it.
+/// The Ctrl bit of the modifier flags of a key event, as app_skeleton names it.
 const MOD_CTRL: u16 = nonos_app_skeleton::MOD_CTRL;
 
 pub(super) fn key(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16) -> bool {
@@ -61,7 +61,7 @@ pub(super) fn key(ctx: &mut Context, by: Routed, buf: &[u8], kind: u16) -> bool 
     } else {
         #[cfg(feature = "desktop-dock")]
         if ctx.launchpad_ui.launchpad {
-            super::super::handlers::launchpad_key::key(ctx, code);
+            super::super::handlers::launchpad_key::key(ctx, code, flags);
         }
     }
     true
