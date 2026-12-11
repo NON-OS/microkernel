@@ -17,6 +17,8 @@
 //! slices and plain-data outputs, for capsules to move to before those
 //! wrappers become unsafe (docs/security/holes.md, H-57).
 
+pub mod broker;
+pub mod broker_hv;
 pub mod bytes;
 pub mod display;
 pub mod out;

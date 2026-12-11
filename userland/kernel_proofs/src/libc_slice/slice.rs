@@ -15,6 +15,10 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The files as libc holds them.
 
+#[path = "../../../libc/src/slice/broker.rs"]
+pub mod broker;
+#[path = "../../../libc/src/slice/broker_hv.rs"]
+pub mod broker_hv;
 #[path = "../../../libc/src/slice/bytes.rs"]
 pub mod bytes;
 #[path = "../../../libc/src/slice/display.rs"]

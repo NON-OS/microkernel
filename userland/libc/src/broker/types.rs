@@ -18,6 +18,7 @@ mod bar;
 mod bus;
 mod device;
 mod dma;
+mod framebuffer;
 mod irq;
 mod mmio;
 mod pio;
@@ -36,6 +37,7 @@ pub use device::{
     DEVICE_FLAG_IRQ_EDGE, NUMA_UNKNOWN,
 };
 pub use dma::{DmaImportOut, DmaMapOut};
+pub use framebuffer::BootFramebufferInfo;
 pub use irq::{IrqBindOut, IrqPollOut};
 pub use mmio::MmioMapOut;
 pub use pio::PioGrantOut;

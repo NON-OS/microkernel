@@ -36,6 +36,20 @@ pub const N_MK_INPUT_EVENT_DRAIN: i64 = 15;
 pub const N_MK_SERVICE_REGISTER: i64 = 16;
 pub const N_MK_SERVICE_LOOKUP: i64 = 17;
 pub const N_MK_MMAP: i64 = 18;
+pub const N_MK_PIO_GRANT: i64 = 19;
+pub const N_MK_PIO_READ: i64 = 20;
+pub const N_MK_IRQ_BIND: i64 = 21;
+pub const N_MK_IRQ_POLL: i64 = 22;
+pub const N_MK_IRQ_WAIT: i64 = 23;
+pub const N_MK_DMA_MAP: i64 = 24;
+pub const N_MK_DMA_IMPORT_SURFACE: i64 = 25;
+pub const N_MK_MMIO_MAP: i64 = 26;
+pub const N_MK_DEVICE_LIST: i64 = 27;
+pub const N_MK_BOOT_FRAMEBUFFER: i64 = 28;
+pub const N_MK_HV_POST: i64 = 29;
+pub const N_MK_HV_RECV: i64 = 30;
+pub const N_MK_HV_EVENTS: i64 = 31;
+pub const N_MK_HV_BACKDOOR: i64 = 32;
 
 thread_local! {
     pub static SEEN: RefCell<Vec<(i64, [u64; 6])>> = const { RefCell::new(Vec::new()) };

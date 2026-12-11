@@ -17,9 +17,11 @@
 //! mounted over a stand-in for `call_raw` that records each call and can
 //! write what the kernel would.
 
+pub mod broker;
 pub mod slice;
 pub mod surface_registry;
 pub mod syscall;
 mod tests;
 mod tests_out;
+mod tests_broker;
 mod tests_surface;

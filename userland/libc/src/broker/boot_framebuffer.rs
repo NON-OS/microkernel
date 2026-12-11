@@ -28,26 +28,11 @@
 
 use core::mem::size_of;
 
+pub use super::types::BootFramebufferInfo;
 use crate::syscall::{call_raw, N_MK_BOOT_FRAMEBUFFER};
 
 /// The device number of the firmware bus for the boot framebuffer.
 pub const FIRMWARE_BOOT_FRAMEBUFFER: u16 = 0x0001;
-
-#[repr(C)]
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub struct BootFramebufferInfo {
-    pub width: u32,
-    pub height: u32,
-    /// Bytes from one row to the next.
-    pub stride: u32,
-    /// The code of the loader: 0 RGB, 1 BGR, 2 RGBX, 3 BGRX.
-    pub format: u32,
-    /// The offset of the first pixel into bar 0.
-    pub offset: u32,
-    /// Width in millimetres in the low 16 bits, height in the high 16; 0 when
-    /// the panel did not say.
-    pub phys_mm: u32,
-}
 
 /// 24 on success; -EPERM unless the caller holds the claim, -ENODEV for any
 /// other device, -EINVAL for a short buffer.

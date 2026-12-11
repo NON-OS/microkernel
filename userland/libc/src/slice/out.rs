@@ -25,12 +25,23 @@ use super::super::syscall::call_raw;
 /// Implement it only for such a type: the kernel writes its bytes as they
 /// come, so a field with invalid bit patterns (a `bool`, an enum, a
 /// reference) could be left holding one.
-pub unsafe trait Plain: Copy + Default {}
+pub unsafe trait Plain: Copy {}
+
+// SAFETY: every bit pattern of a u32 or a u64 is a value.
+unsafe impl Plain for u32 {}
+// SAFETY: as for u32: no bit pattern of a u64 is invalid.
+unsafe impl Plain for u64 {}
+// SAFETY: every bit pattern of a u8 is a value.
+unsafe impl Plain for u8 {}
+// SAFETY: an array of a Plain type is its elements' bytes in a row, with no
+// padding between them, so every bit pattern of it is a value too.
+unsafe impl<T: Plain, const N: usize> Plain for [T; N] {}
 
 /// Ask call `num` to write one `T` at the address in argument `at`, every
 /// other argument the `args` given; `Err` with the errno when it refuses.
 pub fn out_value<T: Plain>(num: i64, mut args: [u64; 6], at: usize) -> Result<T, i64> {
-    let mut out = T::default();
+    // SAFETY: `T: Plain` makes every bit pattern a value, all zeros among them.
+    let mut out: T = unsafe { core::mem::zeroed() };
     if let Some(slot) = args.get_mut(at) {
         *slot = &mut out as *mut T as u64;
     }
