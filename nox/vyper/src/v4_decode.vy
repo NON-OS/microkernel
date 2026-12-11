@@ -153,3 +153,28 @@ def _decode(base: uint256, length: uint256, trace_width: uint256, grind_chunks: 
         i += 4 + DIGEST * n
     assert i == end, "encoding"
     return L
+
+
+@internal
+@pure
+def _rebase(L: Layout, old: uint256, new: uint256) -> Layout:
+    """The same layout for the same proof bytes lying at `new` in another
+    call calldata instead of at `old`: every offset moves, no count does."""
+    R: Layout = L
+    R.perm_root = L.perm_root - old + new
+    R.trace_root = L.trace_root - old + new
+    R.comp_root = L.comp_root - old + new
+    R.ood = L.ood - old + new
+    R.roots = L.roots - old + new
+    R.final_layer = L.final_layer - old + new
+    R.fri_queries = L.fri_queries - old + new
+    R.pow = L.pow - old + new
+    R.queries = L.queries - old + new
+    R.periodic_z = L.periodic_z - old + new
+    R.deep_nonce = L.deep_nonce - old + new
+    R.openings = L.openings - old + new
+    for s: uint256 in range(MAX_STREAMS):
+        if s == L.n_layers + 4:
+            break
+        R.stream_at[s] = L.stream_at[s] - old + new
+    return R

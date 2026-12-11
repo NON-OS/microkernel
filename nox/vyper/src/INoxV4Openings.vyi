@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# The openings half of the v4 attestation verifier (NoxV4Openings.vy).
+
+import v4_decode
+
+
+@external
+@view
+def check(proof: Bytes[131072], L: v4_decode.Layout, old_base: uint256,
+          folds: uint256[2][3], positions: uint256[26]) -> bool:
+    ...
