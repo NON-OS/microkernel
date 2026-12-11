@@ -30,7 +30,7 @@
 # nonos-capsule-go-tests feature; nonos.toml is put back as it was after.
 # BOOT_TIMEOUT (seconds, default 21600) bounds the boot of a batch, and
 # QEMU_MEM (default 6G) its memory. Output: target/go-tests/batch-K.serial,
-# report.txt and report.json.
+# report.txt and report.json, and, with GO_LINUX_JSON, against-linux.txt.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -90,3 +90,10 @@ done
 
 python3 -I userland/nonos_go/gotests.py report "$OUT"/batch-*.serial --json "$OUT/report.json" \
 	--omitted "$tests/omitted.json" | tee "$OUT/report.txt"
+
+# Against Linux (O-R4): GO_LINUX_JSON names `go test -json std` from the same
+# toolchain on Linux; the first line of the comparison is the count of the row.
+if [ -n "${GO_LINUX_JSON:-}" ]; then
+	linux_json="$(realpath "$GO_LINUX_JSON")"
+	(cd tools && python3 -m nonos_go_compare "$OUT/report.json" "$linux_json") | tee "$OUT/against-linux.txt"
+fi
