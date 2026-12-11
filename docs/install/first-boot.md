@@ -39,15 +39,15 @@ There is no login and no password. The `login` service starts with nothing on sc
 5. Network. The first row is `No network (default, private)`. Under it come up to six Wi-Fi networks the card has heard, strongest first. The list refreshes every 2 seconds, and `s` looks again.
    - Enter on an open network sends the join at once, but the join fails: the drivers' join engine refuses a network with no RSN element.
    - A secured network asks for its passphrase: 8 to 63 characters, or a 64-digit hex key, shown as stars. Tab shows it, Escape clears it, Enter joins. A join takes up to 30 seconds. A failed join says why and wipes what you typed.
-   - With the Install mode chosen, `r` remembers the joined network, sealed with a key the [TPM](../overview/glossary-stark-proof.md#tpm) derives. It is kept in the store of the stick, and the installer does not carry it to the disk it writes, so join again from Settings once the installed system boots.
+   - With the Install mode chosen, `r` remembers the joined network, sealed with a key the [TPM](../overview/glossary-stark-proof.md#tpm) derives. It is kept in the stick store, and the installer does not carry it to the disk it writes, so join again from Settings once the installed system boots.
    - The note of the step reads `Enterprise (802.1X) networks cannot be joined.` WPA2- and WPA3-Personal networks are joined: SAE whenever the access point offers it, and a network saved as WPA3 is never joined with WPA2 (`userland/nonos_wifi_core/src/rsn/select/joinpolicy.rs`).
-   - A wired card is used as soon as a cable is plugged in, without asking. On QEMU, virtio-net, e1000, e1000e, igb, RTL8139, PCnet, vmxnet3 and Tulip each got an address that way (`docs/release-evidence/0.9.3/drivers/`). The fix of the RTL8169 driver for [the receive fault](../drivers/ethernet/README.md#the-receive-fault) is proven on the host only, since QEMU has no model of that chip.
+   - A wired card is used as soon as a cable is plugged in, without asking. On QEMU, virtio-net, e1000, e1000e, igb, RTL8139, PCnet, vmxnet3 and Tulip each got an address that way (`docs/release-evidence/0.9.3/drivers/`). The RTL8169 driver fix for [the receive fault](../drivers/ethernet/README.md#the-receive-fault) is proven on the host only, since QEMU has no model of that chip.
 
    On Safe Mode and Air-Gapped boots the step says `This boot runs no network: the boot menu chose it.` See [Wi-Fi and networking](../using/wifi-and-networking.md).
 6. Network route. Which network the browser and the Terminal use. The screen describes Qwen downloads under each choice, but they do not follow it: downloads for an install, a Qwen model or a Linux package go over [Tor](../overview/glossary-stark-proof.md#tor-network) whatever this step says, unless you ask for one download to go direct.
    - `Nym mixnet (default)`: hides who you talk to, even from someone watching the whole internet. Pages and downloads are slow.
    - `Tor`: onion routing through three relays, much faster than the mixnet. Someone watching both ends at once could match the traffic.
-   - `Direct`: no anonymity network. Every site and your own network see the address of this machine. The wallet still reads the chain over [Nym](../overview/glossary-linux-personality.md#nym-mixnet) or Tor.
+   - `Direct`: no anonymity network. Every site and your own network see this machine address. The wallet still reads the chain over [Nym](../overview/glossary-linux-personality.md#nym-mixnet) or Tor.
 
    A route that fails never falls back to another, and Settings changes the choice later. See [Privacy networks](../using/privacy-network.md).
 7. Privacy. Three statements, with no switch:

@@ -100,7 +100,7 @@ A change to any of these is v3.
 | `audit: unexpected <word>; usage: ...` | any other word after `audit` |
 | `audit: the kernel did not hand over its registry` | `MkAttestEntries` refused |
 | `audit: the kernel did not hand over its process table` | `MkProcStat` answered nothing |
-| `audit: the kernel registry is not whole entries; refused` | the length of the registry is not a multiple of its 45-byte entry, so this build and the kernel disagree |
+| `audit: the registry of the kernel is not whole entries; refused` | the length of the registry is not a multiple of its 45-byte entry, so this build and the kernel disagree |
 | `audit: no running capsule has that name; ...` | `--agent` named no running process |
 
 ## What it does not show

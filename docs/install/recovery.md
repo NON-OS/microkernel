@@ -30,7 +30,7 @@ log > boot-log.txt
 
 Not tested in this release.
 
-The log is there on `standard`, `qemu` and development images: the kernel keeps the first and the last 64 KiB of what it writes to its console in memory, for `log` to read. On a `standard` image those are the lines only of the kernel, since no capsule writes to the console there; a `qemu` or development image has the capsules' lines too. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches`.
+The log is there on `standard`, `qemu` and development images: the kernel keeps the first and the last 64 KiB of what it writes to its console in memory, for `log` to read. On a `standard` image those are the lines of the kernel itself only, since no capsule writes to the console there; a `qemu` or development image has the capsules' lines too. A `hardened` or `airgapped` image keeps nothing, and `log` prints `log: no line matches`.
 
 Look through your files in Files and the Editor. On an installed system a file reaches the disk in one of two ways: a program keeps it in the store, for example with `keep` and the path of the file in the Terminal, or it is imported into the data volume, as Qwen models are. Files does not show the data volume: its `/data` folder belongs to the file store. Files that were never kept lived in memory and are gone.
 
@@ -50,7 +50,7 @@ To get it back, put the firmware and the Secure Boot setting back as they were w
 
 If the installed system does not boot, or you want a clean one:
 
-1. Plug the stick in and boot it. Open the boot menu of the firmware and choose the stick.
+1. Plug the stick in and boot it. Open the firmware boot menu and choose the stick.
 2. Choose `Install NØNOS` and answer setup. If the stick kept its answers under an earlier release, setup does not run and the installer opens at once.
 3. Choose the old disk, type its word, and let the installer write and read it back ([Install to disk](install-to-disk.md)).
 

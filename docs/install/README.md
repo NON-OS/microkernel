@@ -21,7 +21,7 @@ flowchart LR
 5. [First boot](first-boot.md). Answer the thirteen steps of setup. Amnesic keeps nothing; Install opens the installer, which carries your answers to the disk it writes.
 6. [Install to disk](install-to-disk.md). Choose a disk and type its confirmation word. The installer lays out the whole disk, writes the boot files, the [store](../overview/glossary-linux-personality.md#store) and the partition table, and reads back every sector it wrote. Then boot the installed disk.
 7. [Update](update.md). Move an installed system to a newer release.
-8. [Recovery](recovery.md). Boot with no network and no setup, to read the files of an installed system or start over.
+8. [Recovery](recovery.md). Boot with no network and no setup, to read an installed system files or start over.
 9. [Troubleshooting](troubleshooting.md). What each refusal and error message means, and how to collect logs.
 
 ## What to expect

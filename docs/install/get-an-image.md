@@ -63,7 +63,7 @@ Not tested in this release.
 | `dev` | working on NONOS | the `qemu` image with the loader development policy and path-only attestation; a `--release` seal refuses it |
 | `core` | kernel work | the microkernel and its base capsules, no desktop |
 
-`make profiles` prints the same table, with the privacy posture of each profile. [Profiles](../build/profiles.md) has the details.
+`make profiles` prints the same table, with each profile privacy posture. [Profiles](../build/profiles.md) has the details.
 
 ## A development image, without the signing keys
 
