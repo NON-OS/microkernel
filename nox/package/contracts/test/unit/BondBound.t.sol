@@ -108,6 +108,12 @@ contract BondBoundTest is BondFixture {
         _attempt(g, _posture(), q, r, s);
         vm.roll(block.number + 10);
         (q, r, s) = _kernelQuote(g, _posture());
+        vm.expectEmit(address(bond));
+        emit INoxMachineBondTypes.Reattested(g.machineId, 1, release);
+        vm.expectEmit(address(bond));
+        emit INoxMachineBondTypes.PostureAttested(
+            g.machineId, 1, keccak256("capsule registry root"), 1, true, 0, 3
+        );
         vm.prank(g.operator);
         bond.reattestBound(g.machineId, release, uint64(block.number - 1), _posture(), q, r, s);
         assertEq(bond.machineOf(g.machineId).attestations, 2);

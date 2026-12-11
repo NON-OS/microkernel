@@ -3,6 +3,7 @@
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
 import {Guarded} from "../../src/common/Guarded.sol";
+import {INoxMachineBondTypes} from "../../src/interfaces/INoxMachineBondTypes.sol";
 import {BondFixture} from "../helpers/BondFixture.sol";
 
 contract BondAttestTest is BondFixture {
@@ -32,6 +33,8 @@ contract BondAttestTest is BondFixture {
         bond.revokeRelease(release);
         assertFalse(bond.isActive(g.machineId));
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, next);
+        vm.expectEmit(address(bond));
+        emit INoxMachineBondTypes.Reattested(g.machineId, 1, rel2);
         vm.prank(g.operator);
         bond.reattest(g.machineId, rel2, uint64(block.number - 1), q, r, s);
         assertTrue(bond.isActive(g.machineId));
