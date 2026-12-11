@@ -5,9 +5,11 @@ mod files_tests;
 mod fixture;
 mod flow_tests;
 mod m5_tests;
+#[cfg(feature = "partition")]
 mod partition_tests;
 mod recovery_tests;
 mod root_tests;
 mod uninstall_tests;
+#[cfg(feature = "partition")]
 mod unpartition_tests;
 mod verify_tests;

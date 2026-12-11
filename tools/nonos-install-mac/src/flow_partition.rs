@@ -10,9 +10,6 @@
 //! partition is recorded by its GPT UUID as soon as it exists, and the
 //! the size of store before any of it. flow_unpartition.rs undoes it.
 
-// Without the partition feature the half of only uninstall is reached.
-#![cfg_attr(not(feature = "partition"), allow(dead_code))]
-
 use crate::disks::{partitions, plan, Partition, BOOT_SIZE, BOOT_TYPE, DATA_TYPE};
 use crate::flow::{default_view, list, plist, running, Stop};
 use crate::guard::{Refusal, MIN_FREE};

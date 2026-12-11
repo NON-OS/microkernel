@@ -86,3 +86,22 @@ fn nothing_is_removed_without_a_record_or_against_one_that_is_wrong() {
         assert!(deletes(m).is_empty());
     }
 }
+
+/// A build without the partition feature has no code to erase partitions:
+/// a record naming them stops uninstall before it removes anything, the
+/// NONOS volumes included, and the record stays whole.
+#[cfg(not(feature = "partition"))]
+#[test]
+fn a_build_without_partition_code_leaves_a_partition_record_whole() {
+    let mut mac = Recorded::new(&[MACOS.as_slice(), &NONOS].concat(), MIN_FREE, true);
+    let store = "00000000-0000-4000-8000-000000000007";
+    let r = crate::record::Record {
+        group: Some(NONOS_GROUP.into()),
+        store: Some(store.into()),
+        ..Default::default()
+    };
+    mac.files.insert(REC.into(), crate::record::render(&r).into_bytes());
+    assert_eq!(uninstall(&mut mac, REC), Err(Stop::Refused(Refusal::PartitionsNeedTheirBuild)));
+    assert!(mac.ran.is_empty(), "{:?}", mac.ran);
+    assert_eq!(crate::record::parse(&mac.files[REC]).unwrap(), r);
+}

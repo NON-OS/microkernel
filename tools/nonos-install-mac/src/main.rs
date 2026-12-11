@@ -25,8 +25,22 @@ mod dev_trust;
 mod disks;
 mod files;
 mod flow;
+// Shrinking macOS container, and erasing partitions and growing it back,
+// exist only in the partition build; a build without the feature carries
+// no code that resizes or erases anything.
+#[cfg(feature = "partition")]
 mod flow_partition;
+#[cfg(feature = "partition")]
 mod flow_unpartition;
+
+// A release build that can resize the container of macOS is made only once the
+// partition code has been reviewed and signed off; the sign-off is the cfg,
+// given by hand: RUSTFLAGS="--cfg release_partition_reviewed".
+#[cfg(all(feature = "partition", not(debug_assertions), not(release_partition_reviewed)))]
+compile_error!(
+    "a release build with the partition feature needs --cfg release_partition_reviewed, \
+     given only once the partition code is signed off"
+);
 mod flow_stage;
 mod guard;
 mod mac;

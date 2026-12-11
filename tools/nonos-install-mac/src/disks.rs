@@ -3,7 +3,8 @@
 //! the NONOS partitions beside the container of macOS: how far to shrink it and
 //! what to add. Pure, so it is held on the recorded output of the owner.
 
-// Without the partition feature the half of only uninstall is reached.
+// Pure planning and parsing; without the partition feature only the tests
+// reach it, and nothing in it resizes or erases.
 #![cfg_attr(not(feature = "partition"), allow(dead_code))]
 
 use plist::Value;

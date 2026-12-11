@@ -110,6 +110,14 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
     if !volumes && record.store.is_none() {
         return Err(Stop::Refused(Refusal::NoRecord));
     }
+    // Refused before anything is removed, so the record stays whole.
+    if cfg!(not(feature = "partition")) && record.store.is_some() {
+        mac.log(
+            "the record names NONOS partitions beside macOS; this build cannot erase them: \
+             run the uninstall of the build that made them (the partition feature)",
+        );
+        return Err(Stop::Refused(Refusal::PartitionsNeedTheirBuild));
+    }
     let default = running(mac)?.group.ok_or(Stop::Unreadable("the running system's group"))?;
     mac.log(&format!("macOS's volume group {default}; the record: {}", render(&record).trim()));
     if volumes {
@@ -133,6 +141,7 @@ pub fn uninstall<M: Mac>(mac: &mut M, record_at: &str) -> Result<(), Stop> {
             return Err(Stop::Command("writing the install record"));
         }
     }
+    #[cfg(feature = "partition")]
     crate::flow_unpartition::remove_partitions(mac, &mut record)?;
     list(mac, "after")?;
     if !mac.write(record_at, render(&record).as_bytes(), false) {

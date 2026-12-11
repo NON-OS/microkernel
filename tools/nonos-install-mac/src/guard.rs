@@ -38,7 +38,11 @@ pub enum Refusal {
     DefaultChanged,
     /// The record names the store of macOS: its container was shrunk for NONOS
     /// already, so another shrink waits for uninstall to grow it back.
+    #[cfg(feature = "partition")]
     ShrunkAlready(String),
+    /// The record names NONOS partitions, and this build has no code to
+    /// erase them: the partition build uninstall removes them.
+    PartitionsNeedTheirBuild,
 }
 
 fn is_nonos(name: &str) -> bool {

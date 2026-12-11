@@ -31,7 +31,10 @@ libc = "0.2"
 # scratch keys (src/dev_trust.rs). A release build is made without it.
 dev-trust = []
 # `partition`: shrink the container of macOS and add the NONOS boot and data
-# partitions (src/flow_partition.rs). Off until reviewed.
+# partitions (src/flow_partition.rs), and erase them again at uninstall
+# (src/flow_unpartition.rs). Without it neither is compiled. Off until
+# reviewed; a release build with it also needs
+# RUSTFLAGS="--cfg release_partition_reviewed", given only after sign-off.
 partition = []
 
 [build-dependencies]
@@ -40,3 +43,8 @@ blake3 = "1.5"
 
 [package.metadata.nonos]
 test-lane = true
+# The partition tests run only with the feature on.
+feature-lanes = ["partition"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(release_partition_reviewed)"] }
