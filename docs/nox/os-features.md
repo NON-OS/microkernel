@@ -100,12 +100,18 @@ assumes the 10-byte one.
 No admin, no upgrade. Fixed at deployment: the machine bond. Constant:
 `MAX_URI`, the OS `MAX_URL`. The registry is deployed after the chunk
 escrow by `nox/vyper/tools/deploy_plan.py` and is no client of the bond.
-The wallet `bond_id` is the Listing market
+On the work market the wallet offers the publish and withdraw of each
+release where the ListingRegistry slot is deployed, and its anchors where
+the ProofAnchor slot is too (`publisher/market.rs`). Its publish names as
+`bondId` the bonded machine typed on the publish screen, and is built only
+once `machineOf`, view 81, shows that machine active and operated by the
+sending account (`intent/machine.rs`). That calldata is pinned in
+`nox/vyper/tests/fixtures/wallet_publish.json` and sent on a mainnet fork
+by `nox/vyper/tests/test_fork_wallet_publish.py`. On the Listing market
+`bondId` is the `bond_id` of the commerce block,
 `keccak256(abi.encode(BOND_TAG, payee, publisherKey))`
-(`marketplace_abi/src/ids/derive.rs`), not a machine id, and the wallet
-offers release rows only in the Listing market (`publisher/market.rs`);
-a publish naming that id is refused unless it is a machine id whose
-operator sends it. A machine that is no longer active can neither update
+(`marketplace_abi/src/ids/derive.rs`), which this registry refuses unless
+it is a machine id whose operator sends it. A machine that is no longer active can neither update
 nor withdraw its rows; readers drop rows of an inactive bond with
 `NoxMachineBond.isActive`. Specification and limits:
 `nox/vyper/docs/specification-releases.md`, `nox/vyper/docs/threat-model.md`.

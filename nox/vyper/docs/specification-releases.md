@@ -65,7 +65,11 @@ The listing id is recomputed from the call as marketplace_abi derives it:
 `keccak256(abi_encode(LISTING_TAG, publisherKey, appIdHash))`, with
 `LISTING_TAG = keccak256("NONOS.nox.listing.v1")`. The release id is taken
 as given. The bond id is a machine id of `NoxMachineBond`. The first
-publish of a row binds it to that machine for good.
+publish of a row binds it to that machine for good. On the work market
+kind 6 of the wallet names the bonded machine typed on its publish screen
+(`capsule_wallet_nonos/src/wallet/intent/machine.rs`);
+`tests/test_fork_wallet_publish.py` sends that calldata, pinned in
+`tests/fixtures/wallet_publish.json`, on a mainnet fork.
 
 State: per row the release hash, the machine (`bondId`), the block of its
 latest publish (`publishedAt`) and `withdrawn`. Immutable: `bond`.

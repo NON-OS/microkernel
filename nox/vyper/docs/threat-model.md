@@ -136,12 +136,17 @@ compiled ABI.
   from that pair. Readers accept a row only when its `bondId` is the bond
   the publisher-signed commerce block names and its `releaseHash` matches
   a document that publisher signed.
-- The OS derives the commerce block `bond_id` as
+- The registry takes `bondId` to be a `NoxMachineBond` machine id. On the
+  work market the wallet sends the machine typed on its publish screen,
+  once `machineOf` shows it active and operated by the sending account
+  (`capsule_wallet_nonos/src/wallet/intent/machine.rs`). The `bond_id` of
+  the commerce block is still derived as
   `keccak256(abi.encode(BOND_TAG, payee, publisherKey))`
-  (`marketplace_abi/src/ids/derive.rs`), the bond of the Listing market id,
-  while the registry takes `bondId` to be a `NoxMachineBond` machine id.
-  A wallet that sends the derived bond id is refused (`"not operator"`)
-  unless that word happens to be a machine id whose operator it is.
+  (`marketplace_abi/src/ids/derive.rs`), the bond id of the Listing market, so
+  a row the wallet publishes names a machine the commerce block does not;
+  a reader that holds rows to the bond of the commerce block drops it. A call
+  that sends the derived bond id is refused (`"not operator"`) unless that
+  word happens to be a machine id whose operator sends it.
 - A machine that is not active (exiting, exited or slashed, or whose
   release no longer counts) can neither update nor withdraw its rows; they
   stay published. Readers drop rows of an inactive bond themselves, with

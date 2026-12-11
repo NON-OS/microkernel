@@ -35,10 +35,12 @@ domains, tags and price units are in `userland/nonos_nox_config`.
 the wallet (`capsule_wallet_nonos`) and the meter (`capsule_payment`) sign
 through the keyring. The wallet has two market modes
 (`capsule_wallet_nonos/src/wallet/publisher/market.rs`): Work, served by the
-work contracts, and Listing, which calls an Escrow, served by
-`NoxChunkEscrow`, a ListingRegistry, served by `NoxListingRegistry`, a
-ProofAnchor, served by `NoxProofAnchor`, and a ListingBond that exists in
-no source tree here.
+work contracts, with release rows on a ListingRegistry, served by
+`NoxListingRegistry`, bound to a bonded machine, and their anchors on a
+ProofAnchor, served by `NoxProofAnchor`, where those slots are deployed;
+and Listing, which calls an Escrow, served by `NoxChunkEscrow`, the same
+ListingRegistry and ProofAnchor, and a ListingBond that exists in no
+source tree here.
 
 ## Token reads after the final upgrade
 
