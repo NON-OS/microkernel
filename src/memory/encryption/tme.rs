@@ -42,18 +42,17 @@ pub fn enable_tme(cap: &EncryptionCapability) -> MemEncryptionResult<()> {
     }
     // SAFETY: tme_supported, checked above, means TME_ACTIVATE exists.
     let activate = unsafe { rdmsr(MSR_IA32_TME_ACTIVATE) };
-    if (activate & TME_LOCKED_BIT) != 0 {
-        if (activate & TME_ENABLE_BIT) != 0 {
-            return Ok(());
-        }
-        // Firmware locked the activate MSR with TME off.
-        return Err(MemEncryptionError::NotSupported);
+    /*
+     * Reported as firmware left it, never turned on here. Writing Lock and
+     * Enable over an unlocked MSR whose algorithm bits (63:48) firmware left
+     * zero is a #GP, and TME turned on this late leaves what DRAM already
+     * holds in plaintext.
+     */
+    if activate & TME_LOCKED_BIT != 0 && activate & TME_ENABLE_BIT != 0 {
+        Ok(())
+    } else {
+        Err(MemEncryptionError::NotSupported)
     }
-    let new_value = activate | TME_ENABLE_BIT | TME_LOCKED_BIT;
-    // SAFETY: TME_ACTIVATE exists (tme_supported), and the value is the one
-    // just read, unlocked, with the two defined bits Lock and Enable added.
-    unsafe { wrmsr(MSR_IA32_TME_ACTIVATE, new_value) };
-    Ok(())
 }
 
 pub fn get_tme_keyid_bits(cap: &EncryptionCapability) -> u8 {
@@ -70,15 +69,4 @@ unsafe fn rdmsr(msr: u32) -> u64 {
         core::arch::asm!("rdmsr", in("ecx") msr, out("eax") low, out("edx") high);
     }
     ((high as u64) << 32) | (low as u64)
-}
-
-/// # Safety
-/// As `rdmsr`, and `value` is one the MSR accepts: no reserved bit set.
-unsafe fn wrmsr(msr: u32, value: u64) {
-    let low = value as u32;
-    let high = (value >> 32) as u32;
-    // SAFETY: the MSR exists and takes `value` (this function contract).
-    unsafe {
-        core::arch::asm!("wrmsr", in("ecx") msr, in("eax") low, in("edx") high);
-    }
 }

@@ -31,5 +31,7 @@ pub mod types;
 #[allow(dead_code)]
 #[path = "../../../../src/memory/encryption/tme.rs"]
 pub mod tme;
+/// The SME files as memory::encryption::sme, under the same tree.
+pub mod sme;
 #[cfg(test)]
 mod tests;

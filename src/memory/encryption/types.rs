@@ -35,6 +35,9 @@ pub struct EncryptionCapability {
     pub c_bit_position: u8,
     pub phys_addr_reduction: u8,
     pub keyid_bits: u8,
+    /// CPUID.1:ECX[31]: running under a hypervisor, which may refuse or
+    /// trap host-only MSRs (SYSCFG) that the CPUID bits above advertise.
+    pub hypervisor: bool,
 }
 
 impl EncryptionCapability {
@@ -47,6 +50,7 @@ impl EncryptionCapability {
             c_bit_position: 0,
             phys_addr_reduction: 0,
             keyid_bits: 0,
+            hypervisor: false,
         }
     }
 

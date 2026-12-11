@@ -21,6 +21,7 @@ const CPUID_INTEL_TME_LEAF: u32 = 0x13;
 
 pub fn detect_encryption_support() -> EncryptionCapability {
     let mut cap = EncryptionCapability::none();
+    cap.hypervisor = cpuid(1).2 & (1 << 31) != 0;
     if is_amd_cpu() {
         detect_amd_encryption(&mut cap);
     } else if is_intel_cpu() {

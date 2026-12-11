@@ -25,3 +25,23 @@ fn a_part_without_tme_is_refused_before_any_msr() {
     assert!(matches!(init_tme(&cap), Err(MemEncryptionError::NotSupported)));
     assert!(matches!(enable_tme(&cap), Err(MemEncryptionError::NotSupported)));
 }
+
+use super::sme::init_sme::init_sme;
+
+/// A guest sees the CPUID bits of SME, but SYSCFG is the host: read there, it
+/// is a #GP under some hypervisors and a #VC under SEV-ES. A guest without
+/// SEV is refused before any MSR; reaching rdmsr here would kill the test.
+#[test]
+fn a_guest_without_sev_is_refused_before_any_msr() {
+    let mut cap = EncryptionCapability::none();
+    cap.sme_supported = true;
+    cap.hypervisor = true;
+    assert!(matches!(init_sme(&cap), Err(MemEncryptionError::NotSupported)));
+}
+
+/// TME is reported as firmware left it; the kernel writes no TME MSR.
+#[test]
+fn tme_is_never_turned_on_by_the_kernel() {
+    let tme = include_str!("../../../../src/memory/encryption/tme.rs");
+    assert!(!tme.contains("wrmsr"), "a TME MSR written");
+}

@@ -15,4 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(super) const MSR_AMD_SYSCFG: u32 = 0xC0010010;
+/// SEV_STATUS: bit 0 set when the guest runs with SEV memory encryption.
+pub(super) const MSR_AMD_SEV_STATUS: u32 = 0xC0010131;
+pub(super) const SEV_STATUS_ENABLED: u64 = 1;
 pub(super) const SYSCFG_MEM_ENCRYPT_BIT: u64 = 1 << 23;
