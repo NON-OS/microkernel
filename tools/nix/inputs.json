@@ -9704,6 +9704,62 @@
   ],
   "signed": []
  },
+ "userland/nonos_dev_release_check": {
+  "exclude": [
+   "nonos-attest-path/fuzz",
+   "userland/nonos_dev/templates/rust"
+  ],
+  "include": [
+   ".cargo",
+   "abi/receipt_chain.toml",
+   "build_cross_tools.rs",
+   "docs/using/build-an-app.md",
+   "nonos-attest-path",
+   "nonos-mldsa65",
+   "src/crypto/asymmetric/p256/constants.rs",
+   "src/crypto/asymmetric/p256/field",
+   "src/crypto/asymmetric/p256/point",
+   "src/crypto/asymmetric/p256/scalar",
+   "src/crypto/util/constant_time/barriers.rs",
+   "src/kernel_core/process_spawn/capsule_spawn/from_vfs/load/release_child.rs",
+   "src/security/attest_doc/binding.rs",
+   "src/security/attest_registry/format.rs",
+   "src/security/attest_registry/release_set.rs",
+   "src/security/capsule_attest/against_root.rs",
+   "src/security/capsule_attest/layout.rs",
+   "src/security/capsule_attest/measure.rs",
+   "src/security/capsule_attest/path.rs",
+   "src/security/dev_roots/release.rs",
+   "src/security/dev_roots/release_rule.rs",
+   "src/security/local_build/rules_admit.rs",
+   "third_party/pqclean",
+   "userland/capsule_terminal/src/command/builtin/dev/publish.rs",
+   "userland/capsule_terminal/src/command/builtin/dev/publish_job.rs",
+   "userland/marketplace_abi",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml",
+   "userland/nonos_dev_listing",
+   "userland/nonos_dev_release_check",
+   "userland/nonos_dev_root",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
+   "userland/nonos_nox_config",
+   "userland/nonos_receipt",
+   "userland/nonos_receipt_check",
+   "userland/nonos_seal",
+   "userland/nsh_attest",
+   "userland/nsh_attest_proofs/src/build",
+   "userland/nsh_crypto",
+   "userland/nsh_wire"
+  ],
+  "md": [
+   "docs/using/build-an-app.md",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/cargo-config.toml"
+  ],
+  "signed": []
+ },
  "userland/nonos_dev_root": {
   "exclude": [
    "nonos-attest-path/fuzz"

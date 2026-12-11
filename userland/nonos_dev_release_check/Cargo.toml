@@ -1,0 +1,47 @@
+# NONOS userland: nonos_dev_release_check
+#
+# The check another machine runs on a release of an app built with nonos
+# dev before the developer root it names is enrolled: the package, trailer
+# and receipt are the ones the release hashes, the receipt passes the
+# install gate for that program, and the trailer folds to the root for
+# exactly the capabilities the listing words name. Pure and no_std.
+
+[package]
+name = "nonos_dev_release_check"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The check of a nonos dev release on another machine before its root is enrolled; no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
+nonos-attest-path = { path = "../../nonos-attest-path", features = ["alloc"] }
+nonos_dev = { path = "../nonos_dev" }
+nonos_dev_root = { path = "../nonos_dev_root" }
+nonos_receipt = { path = "../nonos_receipt" }
+nonos_receipt_check = { path = "../nonos_receipt_check" }
+
+# A release built as nonos dev build and publish build it, and a receipt
+# whose quote is a real NONOSATT v5 document, signed by the builders of
+# nsh_attest_proofs (mounted by path) with their scratch test keys.
+[dev-dependencies]
+nonos_dev_listing = { path = "../nonos_dev_listing" }
+nonos_marketplace_abi = { path = "../marketplace_abi" }
+nonos_hash = { path = "../nonos_hash" }
+nsh_attest = { path = "../nsh_attest" }
+nsh_crypto = { path = "../nsh_crypto" }
+nsh_wire = { path = "../nsh_wire" }
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+
+# The quote is signed and checked in every test; the arithmetic runs
+# optimised, as it ships.
+[profile.dev]
+opt-level = 2
+
+[package.metadata.nonos]
+test-lane = true
