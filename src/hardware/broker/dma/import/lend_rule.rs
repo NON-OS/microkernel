@@ -22,6 +22,7 @@
 //! leave nothing of the reader in the device. It is never made for a
 //! drive nothing confines, never of a surface the reader does not hold,
 //! never of one it may not write, and never past the ceiling of the block class.
+//! It carries the pages the planned read writes and no others.
 //! The drive writes what is lent: a reader holding only a read-only share
 //! would have the drive write the frames of another capsule for it.
 
@@ -43,8 +44,10 @@ pub(crate) enum LendRefusal {
     /// The reader holds the surface attached but may not write it: neither
     /// its owner nor a receiver of a writable share.
     NotWritable,
-    /// The surface has no pages, or more than LEND_PAGES_MAX.
+    /// The read wants no pages, or more than LEND_PAGES_MAX.
     Size,
+    /// The surface has fewer pages than the read wants.
+    Short,
     /// The domain had no room or would not map the run.
     Failed,
 }
@@ -60,11 +63,13 @@ pub(crate) fn admit(held: bool, iommu: bool) -> Result<(), LendRefusal> {
 }
 
 /// The surface side, under the gate of the registry: `writable` when the reader
-/// owns the surface or a share named it a writable receiver.
+/// owns the surface or a share named it a writable receiver, `held` the
+/// surface pages and `wanted` the pages the planned read writes.
 pub(crate) fn admit_surface(
     attached: bool,
     writable: bool,
-    pages: usize,
+    held: usize,
+    wanted: usize,
 ) -> Result<(), LendRefusal> {
     if !attached {
         return Err(LendRefusal::NotAttached);
@@ -72,8 +77,17 @@ pub(crate) fn admit_surface(
     if !writable {
         return Err(LendRefusal::NotWritable);
     }
-    if pages == 0 || pages > LEND_PAGES_MAX {
+    if wanted == 0 || wanted > LEND_PAGES_MAX {
         return Err(LendRefusal::Size);
     }
+    if wanted > held {
+        return Err(LendRefusal::Short);
+    }
     Ok(())
+}
+
+/// How many of a surface `held` pages a lend of `wanted` carries: the
+//those of / planned read, from the first page of the surface, and never the rest.
+pub(crate) fn lent_pages(held: usize, wanted: usize) -> usize {
+    wanted.min(held)
 }

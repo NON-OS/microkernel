@@ -4394,7 +4394,8 @@
       "starts": [
         "nonos_import_read::import_read_rule::plan",
         "nonos_import_read::lend_rule::admit",
-        "nonos_import_read::lend_rule::admit_surface"
+        "nonos_import_read::lend_rule::admit_surface",
+        "nonos_import_read::lend_rule::lent_pages"
       ]
     },
     {

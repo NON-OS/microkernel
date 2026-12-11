@@ -21,7 +21,9 @@
 //! takes an import out takes a lend out too: the reader letting the surface
 //! go or exiting, the drive released, the driver gone.
 
-use super::lend_rule::{admit, admit_surface, LendRefusal, DEVICE_READS, DEVICE_WRITES};
+use super::lend_rule::{
+    admit, admit_surface, lent_pages, LendRefusal, DEVICE_READS, DEVICE_WRITES,
+};
 use super::records::{allocate_id, RECORDS};
 use super::runs::{runs, PAGE};
 use super::table_rule::{take_one, Import};
@@ -38,8 +40,14 @@ pub(crate) struct Lent {
     pub(crate) id: u64,
 }
 
-/// Lend `lender` surface `handle` to the one drive `driver` holds.
-pub(crate) fn lend_surface(lender: u32, handle: u64, driver: u32) -> Result<Lent, LendRefusal> {
+/// Lend the first `pages` pages of `lender` surface `handle`, the pages a
+/// planned read writes, to the one drive `driver` holds.
+pub(crate) fn lend_surface(
+    lender: u32,
+    handle: u64,
+    driver: u32,
+    pages: usize,
+) -> Result<Lent, LendRefusal> {
     // Held until the lend is recorded: a release of the drive waits it
     // out, then drains what it finds.
     let held = claim::lookup_held(driver);
@@ -50,7 +58,8 @@ pub(crate) fn lend_surface(lender: u32, handle: u64, driver: u32) -> Result<Lent
         // Under the gate, as attach_surface asks it: no share is taken back
         // between this answer and the record of the lend.
         let writable = may_write(handle, lender);
-        admit_surface(attached, writable, frames.len())?;
+        admit_surface(attached, writable, frames.len(), pages)?;
+        let frames = &frames[..lent_pages(frames.len(), pages)];
         let runs = runs(frames.iter().map(|f| f.as_u64()));
         let length = (frames.len() as u64).saturating_mul(PAGE);
         let access = (DEVICE_READS, DEVICE_WRITES);

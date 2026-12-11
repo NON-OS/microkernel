@@ -27,7 +27,7 @@
 use super::direct_pick::one_of_length;
 use super::error::VolumeError;
 use super::plan_read::read_plan;
-use crate::hardware::block_device::import_read_rule::{plan, Ask, Extent, Refusal, SECTOR};
+use crate::hardware::block_device::import_read_rule::{plan, Ask, Extent, Refusal, PAGE, SECTOR};
 use crate::hardware::block_device::{lent_reader, BlockDeviceError};
 use crate::hardware::broker::dma::import::{give_back, lend_surface, LendRefusal, LEND_PAGES_MAX};
 
@@ -57,15 +57,16 @@ pub(crate) fn direct_read(
     let _io = crate::fs::cryptoblock::volume_scope().map_err(DirectError::Device)?;
     let (lent_read, driver) =
         lent_reader().map_err(DirectError::Device)?.ok_or(DirectError::NoLend)?;
-    let lent = lend_surface(lender, handle, driver).map_err(DirectError::Lend)?;
-    let ask = Ask { offset, len, buf: 0, buf_len: lent.length };
-    let done = plan(Extent { lba, bytes }, ask, LEND_PAGES_MAX as u64)
-        .map_err(DirectError::Bounds)
-        .and_then(|r| {
-            let span = usize::try_from(r.sectors * SECTOR)
-                .map_err(|_| DirectError::Bounds(Refusal::Overflow))?;
-            (lent_read.read)(r.lba, span, lent.iova).map_err(DirectError::Device)
-        });
+    // Planned before anything is lent, against the ceiling; the lend then
+    // carries the pages the read writes and none of the others of the surface.
+    let ceiling = LEND_PAGES_MAX as u64;
+    let ask = Ask { offset, len, buf: 0, buf_len: ceiling * PAGE };
+    let r = plan(Extent { lba, bytes }, ask, ceiling).map_err(DirectError::Bounds)?;
+    let span =
+        usize::try_from(r.sectors * SECTOR).map_err(|_| DirectError::Bounds(Refusal::Overflow))?;
+    let pages = usize::try_from(r.pages).map_err(|_| DirectError::Bounds(Refusal::Overflow))?;
+    let lent = lend_surface(lender, handle, driver, pages).map_err(DirectError::Lend)?;
+    let done = (lent_read.read)(r.lba, span, lent.iova).map_err(DirectError::Device);
     give_back(driver, lent.id);
     done.map(|()| len)
 }

@@ -114,9 +114,10 @@ fn a_refused_lend_names_why() {
     let all = [
         admit(false, true),
         admit(true, false),
-        admit_surface(false, true, 1),
-        admit_surface(true, false, 1),
-        admit_surface(true, true, 0),
+        admit_surface(false, true, 1, 1),
+        admit_surface(true, false, 1, 1),
+        admit_surface(true, true, 1, 0),
+        admit_surface(true, true, 1, 2),
     ];
     assert_eq!(
         all,
@@ -126,6 +127,7 @@ fn a_refused_lend_names_why() {
             Err(LendRefusal::NotAttached),
             Err(LendRefusal::NotWritable),
             Err(LendRefusal::Size),
+            Err(LendRefusal::Short),
         ]
     );
     assert_ne!(

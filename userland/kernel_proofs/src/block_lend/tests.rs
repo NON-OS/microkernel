@@ -17,7 +17,9 @@
 //! side before the surface, every combination of both, and the page ceiling
 //! at its edges.
 
-use super::rule::{admit, admit_surface, LendRefusal, DEVICE_READS, DEVICE_WRITES, LEND_PAGES_MAX};
+use super::rule::{
+    admit, admit_surface, lent_pages, LendRefusal, DEVICE_READS, DEVICE_WRITES, LEND_PAGES_MAX,
+};
 
 #[test]
 fn nothing_is_lent_to_an_unheld_or_unconfined_drive() {
@@ -29,22 +31,25 @@ fn nothing_is_lent_to_an_unheld_or_unconfined_drive() {
 
 #[test]
 fn a_surface_is_lent_only_attached_writable_and_within_the_ceiling() {
+    let counts = [0, 1, 2, LEND_PAGES_MAX - 1, LEND_PAGES_MAX, LEND_PAGES_MAX + 1, usize::MAX];
     for attached in [false, true] {
         for writable in [false, true] {
-            for pages in
-                [0, 1, 2, LEND_PAGES_MAX - 1, LEND_PAGES_MAX, LEND_PAGES_MAX + 1, usize::MAX]
-            {
-                let want = if !attached {
-                    Err(LendRefusal::NotAttached)
-                } else if !writable {
-                    Err(LendRefusal::NotWritable)
-                } else if pages == 0 || pages > LEND_PAGES_MAX {
-                    Err(LendRefusal::Size)
-                } else {
-                    Ok(())
-                };
-                let got = admit_surface(attached, writable, pages);
-                assert_eq!(got, want, "{attached} {writable} {pages}");
+            for held in counts {
+                for wanted in counts {
+                    let want = if !attached {
+                        Err(LendRefusal::NotAttached)
+                    } else if !writable {
+                        Err(LendRefusal::NotWritable)
+                    } else if wanted == 0 || wanted > LEND_PAGES_MAX {
+                        Err(LendRefusal::Size)
+                    } else if wanted > held {
+                        Err(LendRefusal::Short)
+                    } else {
+                        Ok(())
+                    };
+                    let got = admit_surface(attached, writable, held, wanted);
+                    assert_eq!(got, want, "{attached} {writable} {held} {wanted}");
+                }
             }
         }
     }
@@ -54,7 +59,22 @@ fn a_surface_is_lent_only_attached_writable_and_within_the_ceiling() {
 fn a_reader_holding_a_read_only_share_lends_nothing() {
     // The drive writes a lent surface, so a reader that may only read it,
     // a receiver of a read-only share, must not have it written for it.
-    assert_eq!(admit_surface(true, false, 1), Err(LendRefusal::NotWritable));
+    assert_eq!(admit_surface(true, false, 1, 1), Err(LendRefusal::NotWritable));
+}
+
+#[test]
+fn only_the_pages_the_read_needs_are_lent() {
+    // The read is planned before anything is lent, and the lend carries
+    // the planned pages alone: a surface past the ceiling serves a one-page
+    // read, lending that page and none of the rest.
+    assert_eq!(admit_surface(true, true, 4 * LEND_PAGES_MAX, 1), Ok(()));
+    assert_eq!(lent_pages(4 * LEND_PAGES_MAX, 1), 1);
+    assert_eq!(lent_pages(LEND_PAGES_MAX, LEND_PAGES_MAX), LEND_PAGES_MAX);
+}
+
+#[test]
+fn a_surface_shorter_than_the_read_is_refused_by_name() {
+    assert_eq!(admit_surface(true, true, 2, 3), Err(LendRefusal::Short));
 }
 
 #[test]
@@ -76,6 +96,7 @@ fn a_map_the_unit_refused_is_its_own_refusal() {
         LendRefusal::NotAttached,
         LendRefusal::NotWritable,
         LendRefusal::Size,
+        LendRefusal::Short,
         LendRefusal::Failed,
     ];
     for (i, a) in every.iter().enumerate() {
