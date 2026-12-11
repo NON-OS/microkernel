@@ -32,28 +32,7 @@ mod admit;
 mod path;
 
 pub use admit::{local_admit, may_read_root, Refusal};
+pub use admit::{
+    CORE_EXEC, DEBUG, FILE_SYSTEM, IPC, LOCAL_CEILING, LOCAL_SIGN, MEMORY, NETWORK, PROCESS_SPAWN,
+};
 pub use path::{inside_root, narrow_root, normalize};
-
-/// Capability bits, as abi/caps.toml numbers them.
-pub const CORE_EXEC: u64 = 1 << 0;
-pub const NETWORK: u64 = 1 << 2;
-pub const IPC: u64 = 1 << 3;
-pub const MEMORY: u64 = 1 << 4;
-pub const FILE_SYSTEM: u64 = 1 << 6;
-pub const DEBUG: u64 = 1 << 8;
-pub const LOCAL_SIGN: u64 = 1 << 33;
-pub const PROCESS_SPAWN: u64 = 1 << 44;
-
-/// The most a program this machine built may hold: to run, to reach the
-/// file service, to map memory, and to read and write files below its root.
-/// No Network, Debug, ProcessSpawn, LocalSign or ForeignExec, no hardware,
-/// graphics, admin or capture bit: a build script fetches nothing, starts
-/// nothing and mints nothing.
-pub const LOCAL_CEILING: u64 = CORE_EXEC | IPC | MEMORY | FILE_SYSTEM;
-
-// The ceiling holds files and none of the scarce bits; a change that widens
-// it fails the build here, not in a review.
-const _: () = assert!(
-    LOCAL_CEILING & FILE_SYSTEM != 0
-        && LOCAL_CEILING & (NETWORK | DEBUG | LOCAL_SIGN | PROCESS_SPAWN) == 0
-);
