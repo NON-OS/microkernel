@@ -25,14 +25,14 @@ use core::mem::size_of;
 use nonos_libc::procstat_header::{
     BOOT_INSTALL_REQUESTED, BOOT_PROFILE_AIR_GAPPED, BOOT_PROFILE_RECOVERY, BOOT_PROFILE_SAFE,
 };
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 const LEN: usize = size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>();
 
 /* None when the kernel would not say. */
 pub fn header() -> Option<ProcStatHeader> {
     let mut buf = [0u8; LEN];
-    if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
+    if proc_stat_into(&mut buf[..]) < 0 {
         return None;
     }
     // SAFETY: `buf` is at least a header long and the kernel wrote one at

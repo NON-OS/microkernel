@@ -1,7 +1,7 @@
 use super::mapped::{mapped, shape_ok};
 use super::{discover, fill};
 use nonos_libc::{
-    mk_mmap, mk_surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
+    mk_mmap, slice::surface::surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -43,7 +43,7 @@ pub fn run() -> Result<Context, &'static str> {
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         return Err("surface register rejected");
     }
