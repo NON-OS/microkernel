@@ -60,6 +60,7 @@ mod gate_timed_spec;
 mod gate_train;
 mod heap_steps;
 mod host;
+#[cfg(target_arch = "aarch64")]
 mod hwcap_words;
 mod hwcaps;
 mod memory;

@@ -22,27 +22,26 @@
 //! carries no claim, and Tide keeps NEON. The words are read by
 //! `hwcap_words`.
 
-use crate::hwcap_words::{arm_classes, caps};
-
 /// Reads the argv of this process and declares the Arm classes its header
-/// shows; on x86-64, where the engine reads CPUID itself, it declares
-/// nothing.
+/// shows. Only aarch64 asks: elsewhere the engine reads the CPU itself,
+/// and Tide makes no MkArgs call it does not need.
+#[cfg(target_arch = "aarch64")]
 pub fn declare() {
+    use crate::hwcap_words::{arm_classes, caps};
+    use tide_abi::CpuClass;
     let mut buf = [0u8; nonos_libc::ARGV_BYTES_MAX];
     let n = nonos_libc::mk_args(buf.as_mut_ptr(), buf.len());
     let Ok(n) = usize::try_from(n) else { return };
     let Some(words) = caps(&buf[..n.min(buf.len())]) else { return };
     let (dot, sme) = arm_classes(words);
-    #[cfg(target_arch = "aarch64")]
-    {
-        use tide_abi::CpuClass;
-        if dot {
-            tide_engine::kernels::declare(CpuClass::ArmDot);
-        }
-        if sme {
-            tide_engine::kernels::declare(CpuClass::ArmSme);
-        }
+    if dot {
+        tide_engine::kernels::declare(CpuClass::ArmDot);
     }
-    #[cfg(not(target_arch = "aarch64"))]
-    let _ = (dot, sme);
+    if sme {
+        tide_engine::kernels::declare(CpuClass::ArmSme);
+    }
 }
+
+/// Nothing to declare: the engine reads CPUID itself.
+#[cfg(not(target_arch = "aarch64"))]
+pub fn declare() {}
