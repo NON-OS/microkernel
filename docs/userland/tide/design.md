@@ -75,7 +75,8 @@ activation. On a class with a tile unit and enough rows
 form 16 rows by 16 activations per product. When the packed batch is
 the L2 of more than half a core (`kernels::l2_bytes`: The cache leaves of CPUID,
 or the size the host declares), a worker takes four tiles, and each
-pair of activation groups meets all four from cache. Where the class
+pair of activation groups meets all four from cache (the VNNI K-quants
+and AMX Q4_K; the other tile kernels take the tiles one at a time). Where the class
 writes the kind so (`Kernels::rows_by_act`: the K-quants on VNNI and
 AMX), tiles are stored straight into the row of each activation, each
 the lines of tile prefetched for writing before its products; otherwise the

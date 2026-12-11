@@ -26,7 +26,6 @@
 //! ARCH_REQ_XCOMP_PERM, declared) all say the unit is that of this process.
 
 use super::batch::{ActRow, BatchKind};
-use super::by_act::ByAct;
 use super::tiles::TILE_ROWS as TILE;
 use super::x86_out::Out;
 use super::{x86_amx_k, x86_amx_q6, x86_amx_rows};
@@ -56,7 +55,8 @@ fn rows16(
     }
 }
 
-/// Whole tiles of sixteen rows, one tile at a time through `rows16`.
+/// Whole tiles of sixteen rows: Q4_K all at once, each pair of groups
+/// meeting every tile; the rest a tile at a time through `rows16`.
 fn rows(
     kind: BatchKind,
     w: &[u8],
@@ -65,38 +65,15 @@ fn rows(
     packed: &[i8],
     out: &mut [f32],
 ) {
+    if kind == BatchKind::Q4K {
+        // SAFETY: reached only through this table, which `kernels` hands
+        // out only when the unit and AVX-512 are present and granted.
+        return unsafe { x86_amx_k::q4_k(w, row_bytes, acts, packed, Out::Rows(out)) };
+    }
     let tiles = w.chunks(TILE * row_bytes).zip(out.chunks_mut(TILE * acts.len()));
     for (w, out) in tiles {
         rows16(kind, w, row_bytes, acts, packed, out);
     }
-}
-
-/// Whole tiles of Q4_K or Q6_K written activation by activation into
-/// `out` from weight row `first`, a tile at a time; the rest refused.
-/// `Kernels::rows_by_act` checked the lengths, and its caller promised
-/// those weight rows of `out` are this call alone.
-fn rows_by_act(
-    kind: BatchKind,
-    w: &[u8],
-    row_bytes: usize,
-    acts: &[ActRow],
-    packed: &[i8],
-    out: &ByAct,
-    first: usize,
-) -> bool {
-    for (t, w) in w.chunks(TILE * row_bytes).enumerate() {
-        let to = Out::Acts(out, first + TILE * t);
-        // SAFETY: reached only through this table, which `kernels` hands
-        // out only when the unit and AVX-512 are present and granted.
-        unsafe {
-            match kind {
-                BatchKind::Q4K => x86_amx_k::q4_k(w, row_bytes, acts, packed, to),
-                BatchKind::Q6K => x86_amx_q6::q6_k(w, row_bytes, acts, packed, to),
-                _ => return false,
-            }
-        }
-    }
-    true
 }
 
 /// One row at a time the tile unit has nothing to multiply against, so a
@@ -113,5 +90,5 @@ pub static AMX: Kernels = Kernels {
     gate: super::x86_gate::gate,
     batch: super::x86_avx2_batch::batch,
     tiles: Some(rows),
-    by_act: Some(rows_by_act),
+    by_act: Some(super::x86_amx_acts::rows_by_act),
 };

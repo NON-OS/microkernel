@@ -20,7 +20,6 @@
 //! run products plus those of the lo run, exactly, in i32: sixteen rows against
 //! sixteen activations in two sum tiles, 64 values a product.
 
-use super::tiles::TILE_ROWS as T;
 use super::x86_amx_tile::Tiles;
 use crate::quant::q4_k;
 use alloc::vec;
@@ -30,13 +29,14 @@ use core::arch::asm;
 /// The two sum tiles of a block: `c[0]` over the hi run, `c[1]` over the lo.
 pub(super) type HiLo = [[i32; 256]; 2];
 
-/// Sixteen Q4_K rows' values times their sub-blocks' hi and lo scales,
-/// 256 bytes a block each, row-major: row m, block b at 256 (blocks m + b).
+/// Q4_K rows' values (whole tiles of sixteen) times their sub-blocks' hi
+/// and lo scales, 256 bytes a block each, row-major: row m, block b at
+/// 256 (blocks m + b).
 #[target_feature(enable = "avx2")]
 pub(super) fn split(w: &[u8], row_bytes: usize) -> (Vec<i8>, Vec<i8>) {
-    let blocks = row_bytes / q4_k::BLOCK;
-    let (mut hi, mut lo) = (vec![0i8; T * 256 * blocks], vec![0i8; T * 256 * blocks]);
-    for m in 0..T {
+    let (blocks, rows) = (row_bytes / q4_k::BLOCK, w.len() / row_bytes);
+    let (mut hi, mut lo) = (vec![0i8; rows * 256 * blocks], vec![0i8; rows * 256 * blocks]);
+    for m in 0..rows {
         for b in 0..blocks {
             let blk = &w[m * row_bytes + q4_k::BLOCK * b..][..q4_k::BLOCK];
             let at = m * 256 * blocks + 256 * b;
