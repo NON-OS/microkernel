@@ -16,7 +16,8 @@
 
 //! Imports taken out by what ends them: the attach that held the frames, the
 //! device release or revoke, the exit of the holder. Each leaves the device
-//! domain before the caller goes on to let the frames go.
+//! domain before the caller goes on to let the frames go, or, a lend whose
+//! read no answer has ended, is parked with its frames kept (`fence`).
 
 extern crate alloc;
 
@@ -42,12 +43,14 @@ pub fn drop_for_handle(handle: u64) {
 pub(in crate::hardware::broker) fn drop_for_device(pid: u32, device_id: u64) {
     let gone = take_where(&mut RECORDS.lock(), |i| for_device(i, pid, device_id));
     take_all(gone);
+    super::fence::drain(pid, Some(device_id));
 }
 
 /// The holder `pid` exits, as a device holder or a lender.
 pub fn drop_for_pid(pid: u32) {
     let gone = take_where(&mut RECORDS.lock(), |i| for_pid(i, pid));
     take_all(gone);
+    super::fence::drain(pid, None);
 }
 
 fn take_all(gone: Vec<Import>) {
@@ -56,23 +59,22 @@ fn take_all(gone: Vec<Import>) {
     }
 }
 
-/// Out of the domain of the device, the invalidation waited on; or, if the unit
-/// will not confirm that, the frames kept from the allocator for good. A
-/// the run of block lend is held rather than given back (`drain_gives_run_back`).
+/// Out of the domain of the device, as `out_rule` says: a lend taken out here
+/// has a read no answer has ended, so it is parked until its driver next
+/// answer; the map of a scanout import goes now, the invalidation waited on, and
+/// its frames are quarantined only if the unit will not confirm that.
 pub(super) fn take_out(i: &Import) {
-    use crate::hardware::broker::confine::{unmap, unmap_held};
-    let out = if drain_gives_run_back(i) {
-        unmap(i.pid, i.iova, i.length, true)
-    } else {
-        unmap_held(i.pid, i.iova, i.length)
-    };
-    if !out {
+    if !drain_gives_run_back(i) {
+        super::fence::park(i);
+        return;
+    }
+    if !crate::hardware::broker::confine::unmap(i.pid, i.iova, i.length, true) {
         quarantine(&i.runs);
     }
 }
 
-/// A lend whose read the driver answered: the read is over, so its run
-/// goes back as the does of a scanout.
+/// A lend whose read the driver answered: the read is over, so its run and
+/// its frames go back as the do of a scanout.
 pub(super) fn take_out_answered(i: &Import) {
     if !crate::hardware::broker::confine::unmap(i.pid, i.iova, i.length, true) {
         quarantine(&i.runs);

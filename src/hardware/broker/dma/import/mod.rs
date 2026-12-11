@@ -41,9 +41,11 @@
 //! only and bounded by one call for a lend.
 
 mod drop;
+pub(crate) mod fence;
 mod import;
 mod lend;
 pub(crate) mod lend_rule;
+pub(crate) mod out_rule;
 mod records;
 pub(crate) mod rule;
 pub(crate) mod runs;

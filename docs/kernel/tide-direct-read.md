@@ -45,7 +45,7 @@ and their integrity comes from their digest.
    the read, and the wave that needed it fails as a read fails today
    (`IoError::Device`).
 3. **The kernel part.** A new call, `MkDataImportRead(handle,
-   import_bytes, offset, len)` (FileSystem), names the plan one import of
+   import_bytes, offset, len)` (FileSystem), names the one import of the plan, of
    that length and the attached surface of the caller, checks the range against
    the import extent and the surface (the bounds rule below), and lends
    the surface **write-only** to the driver of the drive through the broker
@@ -58,8 +58,16 @@ and their integrity comes from their digest.
    kernel lent for this one request. The IOVA run goes back to the
    the domain of the driver only after a read the driver answered: after one that
    failed, timed out or came back garbled the command may still be queued
-   on the drive, so the frames leave the domain but the run is held from
-   every later lend until the driver restarts, and a late write faults.
+   on the drive. Such a lend, and one the exit drains of the reader while its
+   read is still queued, is parked: it stays mapped, so a late write lands
+   where it was aimed and never on an unmapped page, and its frames leave
+   the allocator for good. The driver serves one request at a time and
+   answers each only once the command under it has completed or been
+   aborted, so its answer to any request sent after the park ends the read;
+   only then does the lend leave the domain and its run go back. A driver
+   that lets the drive go takes its parked lends out unanswered, their runs
+   held until it restarts. Parked lends count against the driver ceiling
+   of held pages, so a driver that never answers again is lent nothing more.
 4. **No IOMMU, no lending.** With no remapping unit confining the drive
    the call answers `ENODEV` and lends nothing; engine.tide then reads
    through `MkDataRead`, the path that exists. There is no physical-address
@@ -100,7 +108,8 @@ not any page of those of the caller: it is a surface engine.tide holds attached,
 4 MiB, the ceiling of the class. The surface registry already keeps a surface
 frames allocated while an import of it is recorded, and every path that
 drops the attach (a release, the exit of the holder) takes the import out
-first, with an unmap the unit does not confirm quarantining the frames.
+first, with an unmap the unit does not confirm quarantining the frames;
+a lend whose read is unanswered is parked instead, as above.
 The lend is a second import kind beside scanout: write only, recorded for
 one call, to the drive the kernel names rather than a device the caller
 claims. A unit larger than the surface is read through it a slice at a

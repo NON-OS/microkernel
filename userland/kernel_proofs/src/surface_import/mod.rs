@@ -20,6 +20,8 @@
 //! out, and the frame quarantine an unconfirmed unmap leaves; and the block
 //! lend beside it, which a drive writes for one call.
 
+#[path = "../../../../src/hardware/broker/dma/import/out_rule.rs"]
+pub mod out_rule;
 #[path = "../../../../src/memory/phys/quarantine_rule.rs"]
 pub mod quarantine_rule;
 #[path = "../../../../src/hardware/broker/dma/import/rule.rs"]
@@ -33,6 +35,12 @@ pub mod table_rule;
 mod drain_tests;
 #[cfg(test)]
 mod fixture;
+#[cfg(test)]
+mod kill_glue_tests;
+#[cfg(test)]
+mod kill_model;
+#[cfg(test)]
+mod kill_tests;
 #[cfg(test)]
 mod lend_tests;
 #[cfg(test)]

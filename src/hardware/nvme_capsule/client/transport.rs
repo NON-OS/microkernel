@@ -37,7 +37,10 @@ pub(super) fn round_trip(
     request_id: u32,
     request: Vec<u8>,
 ) -> Result<ResponseBytes, DriverNvmeError> {
+    use crate::hardware::broker::dma::import::fence;
     let _guard = transport::lock_yielding(&TRANSPORT_LOCK);
+    // Read before the send: an answer fences every lend parked before it.
+    let sent_at = fence::mark();
     let resp = transport::round_trip(
         request_id,
         &request,
@@ -47,6 +50,7 @@ pub(super) fn round_trip(
         decode_response,
     )
     .map_err(map_err)?;
+    fence::answered(state::shared_state().pid(), sent_at);
     Ok(ResponseBytes { status: resp.status, body: resp.body })
 }
 

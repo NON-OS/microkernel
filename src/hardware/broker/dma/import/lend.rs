@@ -28,7 +28,7 @@ use super::records::{allocate_id, RECORDS};
 use super::runs::{runs, PAGE};
 use super::table_rule::{take_one, Import};
 use crate::hardware::broker::claim;
-use crate::hardware::broker::confine::{held_bytes, map_import, unmap_held, NoAddress};
+use crate::hardware::broker::confine::{held_bytes, map_import, NoAddress};
 use crate::kernel_core::surface_registry::pin::import_view::with_attached;
 use crate::kernel_core::surface_registry::share::may_write;
 
@@ -53,7 +53,8 @@ pub(crate) fn lend_surface(
     let held = claim::lookup_held(driver);
     let iommu = crate::memory::iommu::capabilities().enforcing;
     admit(held.is_some(), iommu)?;
-    let runs_held = usize::try_from(held_bytes(driver) / PAGE).unwrap_or(usize::MAX);
+    let in_domain = held_bytes(driver).saturating_add(super::fence::parked_bytes(driver));
+    let runs_held = usize::try_from(in_domain / PAGE).unwrap_or(usize::MAX);
     admit_held(runs_held, pages)?;
     let (device_id, epoch) = held.as_ref().map_or((0, 0), |c| (c.device_id, c.epoch));
     let lent = with_attached(lender, handle, |attached, frames| {
@@ -97,13 +98,11 @@ pub(crate) fn give_back(driver: u32, id: u64) {
 }
 
 /// The lend `id` out of the domain of the driver after a read the driver did not
-/// answer: the frames leave it, the IOTLB invalidation waited on, and the
-/// IOVA run stays held until the driver restarts, so a write still in the
-/// the queue lands of the drive on no later lend.
+/// answer: parked (`out_rule`), its frames out of the allocator for good and
+/// its map left until the driver answers a later request, so a write still
+/// in the queue lands of the drive where it was aimed and on no later lend.
 pub(crate) fn hold_back(driver: u32, id: u64) {
     if let Ok(gone) = take_one(&mut RECORDS.lock(), driver, id) {
-        if !unmap_held(gone.pid, gone.iova, gone.length) {
-            super::drop::quarantine(&gone.runs);
-        }
+        super::drop::take_out(&gone);
     }
 }
