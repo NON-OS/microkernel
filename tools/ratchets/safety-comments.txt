@@ -228,7 +228,6 @@ bare 1 src/arch/x86_64/interrupt/apic/init_xapic.rs
 bare 2 src/arch/x86_64/interrupt/apic/state.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/init.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/init_from_acpi.rs
-bare 2 src/arch/x86_64/interrupt/ioapic/mmio.rs
 bare 2 src/arch/x86_64/interrupt/ioapic/ops_query.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/mask.rs
 bare 1 src/arch/x86_64/interrupt/ioapic/ops_route/program_route.rs
@@ -253,13 +252,12 @@ bare 1 src/arch/x86_64/smm/advanced/sandboxing.rs
 bare 2 src/arch/x86_64/smm/hw/cr.rs
 bare 2 src/arch/x86_64/smm/hw/msr.rs
 bare 3 src/arch/x86_64/smm/hw/pci.rs
-bare 1 src/arch/x86_64/smm/hw/smram.rs
 bare 3 src/arch/x86_64/smm/manager/detect_amd.rs
 bare 1 src/arch/x86_64/smm/manager/monitor.rs
 bare 2 src/arch/x86_64/smm/manager/protection_amd.rs
 bare 1 src/arch/x86_64/smm/types/vendor.rs
 bare 2 src/arch/x86_64/syscall/msr.rs
-bare 4 src/arch/x86_64/time/timer/hpet.rs
+bare 2 src/arch/x86_64/time/timer/hpet.rs
 bare 1 src/arch/x86_64/time/timer/init.rs
 bare 2 src/arch/x86_64/time/timer/sleep.rs
 bare 2 src/arch/x86_64/time/timer/tsc.rs
@@ -675,7 +673,6 @@ short 1 src/hardware/broker/dma/sd_window.rs
 short 1 src/kernel_core/init/memory/low_dma.rs
 short 1 src/process/foreign/seal/wipe.rs
 short 1 src/process/foreign/signal_enter.rs
-short 10 src/security/hardening/memory_sanitization/erase.rs
 short 1 userland/ahci_link_proofs/src/model/medium.rs
 short 2 userland/apple_stage1_proofs/src/tests/heap_tests/grains.rs
 short 1 userland/bga_proofs/libc_shim/src/seal.rs

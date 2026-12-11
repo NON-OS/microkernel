@@ -93,6 +93,8 @@ pub fn zerostate_shutdown_wipe(others_halted: bool) {
     // wipe was erasing an unmapped range while every heap-resident secret, IPC
     // payloads and loader scratch among them, stayed in DRAM.
     for (start, size) in crate::memory::heap::get_allocator().extents().into_iter().flatten() {
-        dod_5220_erase(start, size);
+        // SAFETY: an extent the heap allocator owns and mapped writable; at
+        // shutdown nothing allocates or reads the heap again (see above).
+        unsafe { dod_5220_erase(start, size) };
     }
 }

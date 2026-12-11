@@ -91,7 +91,9 @@ pub fn init_unified_vm() -> Result<(), &'static str> {
         let lapic_pa = crate::memory::addr::PhysAddr::new(crate::sys::apic::lapic_phys_base());
         let lapic_va = crate::memory::mmio::map_device_memory(lapic_pa, 0x1000)
             .map_err(|_| "init_unified_vm: LAPIC MMIO map failed")?;
-        crate::sys::apic::rebind_to_virt(lapic_va.as_u64());
+        // SAFETY: lapic_va is the page map_device_memory just mapped
+        // uncached over the registers of the LAPIC, and it is never unmapped.
+        unsafe { crate::sys::apic::rebind_to_virt(lapic_va.as_u64()) };
         crate::sys::serial::println(b"[VM-INIT] LAPIC rebased to UC kernel mapping");
     }
 

@@ -47,7 +47,9 @@ impl<T> Drop for SensitiveData<T> {
         if self.sanitize_on_drop {
             let ptr = &mut self.data as *mut T as *mut u8;
             let size = core::mem::size_of::<T>();
-            sanitize(ptr, size);
+            // SAFETY: `self.data` is the field of this value, size_of::<T>()
+            // bytes, borrowed mutably here and dropped right after.
+            unsafe { sanitize(ptr, size) };
         }
     }
 }

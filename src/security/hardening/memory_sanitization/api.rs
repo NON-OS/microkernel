@@ -21,15 +21,21 @@ use super::types::{SanitizationLevel, SanitizationStats};
 use super::user_range::wipe_user_range;
 use core::sync::atomic::Ordering;
 
-pub fn on_free(ptr: *mut u8, size: usize) {
+/// # Safety
+/// As `sanitize`: `[ptr, ptr + size)` writable and no longer used.
+pub unsafe fn on_free(ptr: *mut u8, size: usize) {
     if INITIALIZED.load(Ordering::Relaxed) {
-        sanitize(ptr, size);
+        // SAFETY: the contract of this function is that of sanitize.
+        unsafe { sanitize(ptr, size) };
     }
 }
 
-pub fn on_realloc(old_ptr: *mut u8, old_size: usize) {
+/// # Safety
+/// As `sanitize`, for the old block.
+pub unsafe fn on_realloc(old_ptr: *mut u8, old_size: usize) {
     if INITIALIZED.load(Ordering::Relaxed) {
-        sanitize(old_ptr, old_size);
+        // SAFETY: the contract of this function is that of sanitize.
+        unsafe { sanitize(old_ptr, old_size) };
     }
 }
 

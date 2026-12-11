@@ -43,6 +43,8 @@ pub unsafe fn init(ioapics: &[MadtIoApic], iso: &[MadtIso], nmis: &[MadtNmi]) ->
 
         for desc in ioapics.iter().take(MAX_IOAPIC) {
             let va = map_mmio(PhysAddr::new(desc.phys_base))?;
+            // `va` is the window map_mmio just made over this chip; this
+            // block unsafe covers the contract of the reg_read.
             let ver = reg_read(va, IOAPICVER);
             let maxredir = ((ver >> 16) & 0xFF) + 1;
 

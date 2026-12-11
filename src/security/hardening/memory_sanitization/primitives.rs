@@ -17,16 +17,20 @@
 use core::sync::atomic::{compiler_fence, Ordering};
 
 #[inline(always)]
-pub fn volatile_write_u8(ptr: *mut u8, value: u8) {
-    // SAFETY: caller ensures ptr is valid
+/// # Safety
+/// `ptr` is valid for a one-byte write.
+pub unsafe fn volatile_write_u8(ptr: *mut u8, value: u8) {
+    // SAFETY: the contract of this function.
     unsafe {
         core::ptr::write_volatile(ptr, value);
     }
 }
 
 #[inline(always)]
-pub fn volatile_read_u8(ptr: *const u8) -> u8 {
-    // SAFETY: caller ensures ptr is valid
+/// # Safety
+/// `ptr` is valid for a one-byte read.
+pub unsafe fn volatile_read_u8(ptr: *const u8) -> u8 {
+    // SAFETY: the contract of this function.
     unsafe { core::ptr::read_volatile(ptr) }
 }
 

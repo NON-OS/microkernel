@@ -35,7 +35,8 @@ pub fn init() {
         // base, so a stale or wrong table entry falls back to the TSC.
         if is_valid_hpet_base(hpet_base) {
             HPET_BASE.store(hpet_base, Ordering::SeqCst);
-            configure_hpet_for_timing(hpet_base);
+            // SAFETY: is_valid_hpet_base checked it is the block detect_hpet mapped.
+            unsafe { configure_hpet_for_timing(hpet_base) };
         }
     }
     ACTIVE_TIMERS.lock().clear();
@@ -69,7 +70,8 @@ pub fn init_with_freq(freq_hz: u32) {
         crate::arch::x86_64::port::outb(0x40, ((divisor >> 8) & 0xFF) as u8);
     }
     if let Some(hpet_base) = detect_hpet() {
-        configure_hpet(hpet_base, freq_hz);
+        // SAFETY: detect_hpet returned the block it mapped.
+        unsafe { configure_hpet(hpet_base, freq_hz) };
         crate::log_info!("HPET configured at frequency {} Hz", freq_hz);
     } else {
         crate::log_info!("PIT configured at frequency {} Hz", freq_hz);

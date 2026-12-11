@@ -16,11 +16,23 @@
 
 use alloc::vec::Vec;
 
-pub fn read_smram(base: u64, size: usize) -> Vec<u8> {
-    let mut data = alloc::vec![0u8; size];
-    for i in 0..size {
-        let ptr = (base + i as u64) as *const u8;
-        data[i] = unsafe { core::ptr::read_volatile(ptr) };
+/// `size` bytes of physical memory at `base`, read through the directmap a
+/// volatile byte at a time; None when any of it lies outside the directmap.
+/// SMRAM is named by physical address (the legacy window, TSEG). Read as a
+/// virtual address, as before, it reached SMRAM only through the loader
+/// identity map, which is gone once memory init ends. Outside SMM the
+/// chipset answers a read of SMRAM with bus data rather than a fault.
+pub fn read_smram(base: u64, size: usize) -> Option<Vec<u8>> {
+    use crate::memory::layout::{DIRECTMAP_BASE, DIRECTMAP_SIZE};
+    let end = base.checked_add(size as u64)?;
+    if end > DIRECTMAP_SIZE {
+        return None;
     }
-    data
+    let mut data = alloc::vec![0u8; size];
+    for (i, b) in data.iter_mut().enumerate() {
+        // SAFETY: base + i < end <= DIRECTMAP_SIZE, so the address lies in
+        // the directmap, which maps all physical memory readable.
+        *b = unsafe { core::ptr::read_volatile((DIRECTMAP_BASE + base + i as u64) as *const u8) };
+    }
+    Some(data)
 }

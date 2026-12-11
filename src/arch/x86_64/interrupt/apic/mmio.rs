@@ -39,7 +39,11 @@ fn register<const OFF: u32>() -> Option<u64> {
     const { assert!(OFF < PAGE_SIZE as u32 && OFF % 16 == 0) };
     let base = mmio_base().as_u64();
     if base == 0 {
-        UNMAPPED_ACCESSES.fetch_add(1, Ordering::Relaxed);
+        // Said once: a lost EOI or a false ICR read is otherwise silent.
+        if UNMAPPED_ACCESSES.fetch_add(1, Ordering::Relaxed) == 0 {
+            crate::sys::serial::println(b"[APIC] LAPIC register access before the page was mapped");
+        }
+        debug_assert!(false, "LAPIC access before its page was mapped");
         return None;
     }
     Some(base + OFF as u64)

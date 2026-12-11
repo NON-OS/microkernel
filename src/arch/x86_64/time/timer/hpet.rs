@@ -29,7 +29,11 @@ pub fn is_valid_hpet_base(base: u64) -> bool {
     base != 0 && detect_hpet() == Some(base)
 }
 
-pub(crate) fn configure_hpet_for_timing(hpet_base: u64) {
+/// # Safety
+/// `hpet_base` is the HPET block `detect_hpet` mapped, never unmapped.
+pub(crate) unsafe fn configure_hpet_for_timing(hpet_base: u64) {
+    // SAFETY: capabilities, configuration and main counter registers at 0,
+    // 0x10 and 0xF0 of the mapped 1 KiB block, 8-byte aligned.
     unsafe {
         let capabilities = core::ptr::read_volatile(hpet_base as *const u64);
         let period_fs = (capabilities >> 32) as u32;
@@ -49,7 +53,11 @@ pub(crate) fn configure_hpet_for_timing(hpet_base: u64) {
     }
 }
 
-pub(crate) fn configure_hpet(hpet_base: u64, freq_hz: u32) {
+/// # Safety
+/// As `configure_hpet_for_timing`.
+pub(crate) unsafe fn configure_hpet(hpet_base: u64, freq_hz: u32) {
+    // SAFETY: capabilities, configuration and timer 0 registers of the
+    // mapped 1 KiB block, 8-byte aligned.
     unsafe {
         let capabilities = core::ptr::read_volatile(hpet_base as *const u64);
         let counter_period = (capabilities >> 32) as u32;

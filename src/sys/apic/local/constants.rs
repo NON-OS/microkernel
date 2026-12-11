@@ -79,3 +79,21 @@ pub(in crate::sys::apic) const LAPIC_LVT_PERF: u32 = 0x340;
 // Vector for the LVT error entry. Matches the IDT gate installed for it; see
 // `interrupts::idt::vectors::VECTOR_APIC_ERROR`.
 pub(in crate::sys::apic) const ERROR_VECTOR: u32 = 0xFE;
+
+// Every register offset above is shaped as one (shape.rs): a misplaced
+// constant stops the build rather than reaching the accessors.
+const _: () = {
+    use super::shape::shaped;
+    let regs = [
+        LAPIC_ID, LAPIC_VERSION, LAPIC_TPR, LAPIC_PPR, LAPIC_EOI, LAPIC_ISR_BASE, LAPIC_SVR,
+        LAPIC_ESR, LAPIC_LVT_TIMER, LAPIC_LVT_LINT0, LAPIC_LVT_LINT1, LAPIC_LVT_ERROR,
+        LAPIC_TIMER_INIT, LAPIC_TIMER_CURRENT, LAPIC_TIMER_DIV, LAPIC_LVT_CMCI,
+        LAPIC_LVT_THERMAL, LAPIC_LVT_PERF,
+    ];
+    let mut i = 0;
+    while i < regs.len() {
+        assert!(shaped(regs[i]));
+        i += 1;
+    }
+    assert!(shaped(LAPIC_ISR_BASE + (LAPIC_ISR_WORDS - 1) * 16));
+};

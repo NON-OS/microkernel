@@ -25,6 +25,10 @@ use super::state::LAPIC_BASE;
 // atomic, so an interleaved timer-IRQ `eoi()` reads either the old
 // (still identity-mapped) or new (UC-mapped) base: never a torn or
 // unmapped address.
-pub fn rebind_to_virt(va: u64) {
+//
+// # Safety
+// `va` is a mapping of the register page of the local APIC with device
+// attributes that is never unmapped: every later LAPIC access goes there.
+pub unsafe fn rebind_to_virt(va: u64) {
     LAPIC_BASE.store(va, Ordering::SeqCst);
 }

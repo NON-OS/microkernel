@@ -43,11 +43,9 @@ pub fn secure_zero(ptr: *mut u8, len: usize) {
          * their own routine when one is written.
          */
         for i in 0..len {
-            /*
-             * SAFETY: i < len, so ptr.add(i) is within the range the caller
-             * owns.
-             */
-            volatile_write_u8(unsafe { ptr.add(i) }, 0);
+            // SAFETY: i < len, so ptr.add(i) is within the range the caller
+            // owns (the callers of secure_zero pass a buffer of their own).
+            unsafe { volatile_write_u8(ptr.add(i), 0) };
         }
     }
 }
@@ -57,21 +55,22 @@ pub fn secure_zero_slice(slice: &mut [u8]) {
     secure_zero(slice.as_mut_ptr(), slice.len());
 }
 
+/// # Safety
+/// `[ptr, ptr + len)` is valid for writes and reads, and nothing else uses
+/// it while it is erased.
 #[inline(never)]
-pub fn dod_5220_erase(ptr: *mut u8, len: usize) {
+pub unsafe fn dod_5220_erase(ptr: *mut u8, len: usize) {
     for i in 0..len {
-        /*
-         * SAFETY: i < len
-         */
-        volatile_write_u8(unsafe { ptr.add(i) }, 0x00);
+        // SAFETY: i < len, inside the range this function contract
+        // makes writable.
+        unsafe { volatile_write_u8(ptr.add(i), 0x00) };
     }
     memory_fence();
 
     for i in 0..len {
-        /*
-         * SAFETY: i < len
-         */
-        volatile_write_u8(unsafe { ptr.add(i) }, 0xFF);
+        // SAFETY: i < len, inside the range this function contract
+        // makes writable.
+        unsafe { volatile_write_u8(ptr.add(i), 0xFF) };
     }
     memory_fence();
 
@@ -81,26 +80,23 @@ pub fn dod_5220_erase(ptr: *mut u8, len: usize) {
         rng_state ^= rng_state << 13;
         rng_state ^= rng_state >> 7;
         rng_state ^= rng_state << 17;
-        /*
-         * SAFETY: i < len
-         */
-        volatile_write_u8(unsafe { ptr.add(i) }, rng_state as u8);
+        // SAFETY: i < len, inside the range this function contract
+        // makes writable.
+        unsafe { volatile_write_u8(ptr.add(i), rng_state as u8) };
     }
     memory_fence();
 
     for i in 0..len {
-        /*
-         * SAFETY: i < len
-         */
-        volatile_write_u8(unsafe { ptr.add(i) }, 0x00);
+        // SAFETY: i < len, inside the range this function contract
+        // makes writable.
+        unsafe { volatile_write_u8(ptr.add(i), 0x00) };
     }
     memory_fence();
 
     for i in 0..len {
-        /*
-         * SAFETY: i < len
-         */
-        let value = volatile_read_u8(unsafe { ptr.add(i) });
+        // SAFETY: i < len, inside the range this function contract
+        // makes readable.
+        let value = unsafe { volatile_read_u8(ptr.add(i)) };
         if value != 0 {
             crate::log::error!("[SANITIZE] Memory verification failed at offset {}", i);
         }
@@ -110,25 +106,26 @@ pub fn dod_5220_erase(ptr: *mut u8, len: usize) {
     SANITIZATION_CALLS.fetch_add(1, Ordering::Relaxed);
 }
 
+/// # Safety
+/// `[ptr, ptr + len)` is valid for writes and reads, and nothing else uses
+/// it while it is erased.
 #[inline(never)]
-pub fn paranoid_erase(ptr: *mut u8, len: usize) {
+pub unsafe fn paranoid_erase(ptr: *mut u8, len: usize) {
     const PATTERNS: [u8; 7] = [0x00, 0xFF, 0x55, 0xAA, 0x92, 0x49, 0x24];
 
     for pattern in PATTERNS {
         for i in 0..len {
-            /*
-             * SAFETY: i < len
-             */
-            volatile_write_u8(unsafe { ptr.add(i) }, pattern);
+            // SAFETY: i < len, inside the range this function contract
+            // makes writable.
+            unsafe { volatile_write_u8(ptr.add(i), pattern) };
         }
         memory_fence();
     }
 
     for i in 0..len {
-        /*
-         * SAFETY: i < len
-         */
-        volatile_write_u8(unsafe { ptr.add(i) }, 0x00);
+        // SAFETY: i < len, inside the range this function contract
+        // makes writable.
+        unsafe { volatile_write_u8(ptr.add(i), 0x00) };
     }
     memory_fence();
 
@@ -136,8 +133,11 @@ pub fn paranoid_erase(ptr: *mut u8, len: usize) {
     SANITIZATION_CALLS.fetch_add(1, Ordering::Relaxed);
 }
 
+/// # Safety
+/// `[ptr, ptr + len)` is valid for writes and reads, and nothing else uses
+/// it while it is erased.
 #[inline(never)]
-pub fn gutmann_erase(ptr: *mut u8, len: usize) {
+pub unsafe fn gutmann_erase(ptr: *mut u8, len: usize) {
     const GUTMANN_PATTERNS: [u8; 35] = [
         0x55, 0xAA, 0x92, 0x49, 0x24, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99,
         0xAA, 0xBB, 0xCC, 0xDD, 0xEE, 0xFF, 0x92, 0x49, 0x24, 0x6D, 0xB6, 0xDB, 0x00, 0xFF, 0x55,
@@ -146,10 +146,9 @@ pub fn gutmann_erase(ptr: *mut u8, len: usize) {
 
     for pattern in GUTMANN_PATTERNS {
         for i in 0..len {
-            /*
-             * SAFETY: i < len
-             */
-            volatile_write_u8(unsafe { ptr.add(i) }, pattern);
+            // SAFETY: i < len, inside the range this function contract
+            // makes writable.
+            unsafe { volatile_write_u8(ptr.add(i), pattern) };
         }
         memory_fence();
     }
@@ -160,18 +159,16 @@ pub fn gutmann_erase(ptr: *mut u8, len: usize) {
         rng_state ^= rng_state << 13;
         rng_state ^= rng_state >> 7;
         rng_state ^= rng_state << 17;
-        /*
-         * SAFETY: i < len
-         */
-        volatile_write_u8(unsafe { ptr.add(i) }, rng_state as u8);
+        // SAFETY: i < len, inside the range this function contract
+        // makes writable.
+        unsafe { volatile_write_u8(ptr.add(i), rng_state as u8) };
     }
     memory_fence();
 
     for i in 0..len {
-        /*
-         * SAFETY: i < len
-         */
-        volatile_write_u8(unsafe { ptr.add(i) }, 0x00);
+        // SAFETY: i < len, inside the range this function contract
+        // makes writable.
+        unsafe { volatile_write_u8(ptr.add(i), 0x00) };
     }
     memory_fence();
 
@@ -179,18 +176,25 @@ pub fn gutmann_erase(ptr: *mut u8, len: usize) {
     SANITIZATION_CALLS.fetch_add(1, Ordering::Relaxed);
 }
 
-pub fn sanitize(ptr: *mut u8, len: usize) {
+/// # Safety
+/// `[ptr, ptr + len)` is valid for writes and reads, and nothing else uses
+/// it while it is erased.
+pub unsafe fn sanitize(ptr: *mut u8, len: usize) {
     let level = SanitizationLevel::from_u64(SANITIZATION_LEVEL.load(Ordering::Relaxed));
 
-    match level {
-        SanitizationLevel::None => {}
-        SanitizationLevel::Basic => secure_zero(ptr, len),
-        SanitizationLevel::Standard => dod_5220_erase(ptr, len),
-        SanitizationLevel::Paranoid => paranoid_erase(ptr, len),
-        SanitizationLevel::Gutmann => gutmann_erase(ptr, len),
+    // SAFETY: each erase gets the range the contract of this function gives.
+    unsafe {
+        match level {
+            SanitizationLevel::None => {}
+            SanitizationLevel::Basic => secure_zero(ptr, len),
+            SanitizationLevel::Standard => dod_5220_erase(ptr, len),
+            SanitizationLevel::Paranoid => paranoid_erase(ptr, len),
+            SanitizationLevel::Gutmann => gutmann_erase(ptr, len),
+        }
     }
 }
 
 pub fn sanitize_slice(slice: &mut [u8]) {
-    sanitize(slice.as_mut_ptr(), slice.len());
+    // SAFETY: a slice this call borrows mutably: valid and unshared.
+    unsafe { sanitize(slice.as_mut_ptr(), slice.len()) };
 }

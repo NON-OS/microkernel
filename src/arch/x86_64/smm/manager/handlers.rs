@@ -29,7 +29,7 @@ impl SmmManager {
 
         for region in regions.iter() {
             let handler_entry = region.base + SMM_ENTRY_OFFSET;
-            let handler_code = read_smram(handler_entry, 4096);
+            let Some(handler_code) = read_smram(handler_entry, 4096) else { continue };
             let hash = crate::crypto::hash::sha256(&handler_code);
 
             handlers.push(SmmHandler {
@@ -56,7 +56,9 @@ impl SmmManager {
             return false;
         }
 
-        let current_code = read_smram(handler.entry_point, handler.size as usize);
+        let Some(current_code) = read_smram(handler.entry_point, handler.size as usize) else {
+            return false;
+        };
         let current_hash = crate::crypto::hash::sha256(&current_code);
 
         let mut matches = true;

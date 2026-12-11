@@ -33,7 +33,8 @@ impl SmmManager {
         let regions = self.regions.read();
 
         for handler in handlers.iter() {
-            let current_code = read_smram(handler.entry_point, handler.size as usize);
+            // A handler that cannot be read is one that does not verify.
+            let current_code = read_smram(handler.entry_point, handler.size as usize).unwrap_or_default();
             let current_hash = crate::crypto::hash::sha256(&current_code);
 
             let mut matches = true;
