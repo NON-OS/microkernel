@@ -1,0 +1,50 @@
+# The community loop on a development image booted with the Rust packages
+# drive: an app made, built and published on this machine, found in the
+# Marketplace under Community, its developer key trusted in the prompt the
+# shell draws, and started from the Marketplace. The publish is approved on
+# the kernel consent strip (strip: reads its code from the screen and types
+# it); the trust prompt is approved by a click on its primary button
+# (button:), as only a click approves it.
+until:stepped aside at:1500
+until:live session: offering the installer:180
+wait:4
+key:esc
+wait:6
+key:esc
+wait:4
+shot:desktop
+key:ctrl+alt+t
+wait:6
+type:nonos dev new hello rust
+key:ret
+wait:8
+shot:made
+type:nonos dev build hello
+key:ret
+wait:600
+shot:built
+type:nonos dev publish hello a first app
+key:ret
+wait:15
+shot:publish-asked
+strip:
+wait:20
+shot:published
+type:marketplace
+key:ret
+until:[TERM-OPEN] Marketplace opened:60
+wait:20
+key:right
+wait:3
+key:right
+wait:6
+shot:community
+key:ret
+wait:6
+shot:trust-asked
+button:
+wait:20
+shot:trusted
+key:ret
+wait:15
+shot:started
