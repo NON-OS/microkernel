@@ -13460,6 +13460,7 @@
    "userland/assets/fonts/JetBrainsMono-Regular.ttf",
    "userland/assets/icons",
    "userland/capsule_keyring/src",
+   "userland/capsule_nox_settle/src/chain/final_pin.rs",
    "userland/capsule_shield/src",
    "userland/capsule_wallet_nonos/src",
    "userland/libc",
