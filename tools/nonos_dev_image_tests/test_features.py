@@ -17,14 +17,13 @@
 """tools/nonos-dev-image adds a copy-only feature to nonos.toml features
 line once, keeps what is there, touches nothing else, and refuses a file
 with no features line. The nsh switch asks for both nsh capsules and the
-devkit records beside the copy; no build bakes an identity in. --offline
-clears the package mirror and the source recipes and nothing else; without
-it the package mirror is the host relay and nothing else moves. Nothing
-here builds or copies anything."""
+records of the devkit beside the copy; no build bakes an identity in. Nothing
+here builds or copies anything. The network settings are test_network.py."""
 
 import importlib.machinery
 import importlib.util
 import os
+import sys
 import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -32,6 +31,9 @@ TOOL = os.path.join(os.path.dirname(HERE), "nonos-dev-image")
 
 
 def load():
+    # A fresh package per load, so what one test patches stays out of the next.
+    for name in [m for m in sys.modules if m.split(".")[0] == "nonos_dev_image"]:
+        del sys.modules[name]
     loader = importlib.machinery.SourceFileLoader("nonos_dev_image", TOOL)
     spec = importlib.util.spec_from_loader("nonos_dev_image", loader)
     mod = importlib.util.module_from_spec(spec)
@@ -72,9 +74,9 @@ class Features(unittest.TestCase):
     def nsh_run(self, on):
         """What nsh() asks for with the switch `on`, nothing run."""
         done = []
-        self.t.sh = lambda *argv, **kw: done.append(("sh", argv))
-        self.t.commit = lambda: done.append(("commit",))
-        self.t.add_features = lambda names, what: done.append(("features", tuple(names)))
+        self.t.paths.sh = lambda *argv, **kw: done.append(("sh", argv))
+        self.t.tree.commit = lambda: done.append(("commit",))
+        self.t.features.add_features = lambda names, what: done.append(("features", tuple(names)))
         self.t.nsh(on)
         return done
 
@@ -96,59 +98,6 @@ class Features(unittest.TestCase):
         self.assertIsNotNone(self.t.with_features(text, list(self.t.NSH_FEATURES)))
 
 
-class Offline(unittest.TestCase):
-    def setUp(self):
-        self.t = load()
-
-    def test_both_keys_are_cleared_and_nothing_else(self):
-        text = ('profile = "standard"\nlinux_packages = "mirror:80"\nlinux_sources = "t/s"\n'
-                'linux_debian = "kali:80"\n[store]\nlinux = true\n')
-        self.assertEqual(self.t.offline(text),
-                         'profile = "standard"\nlinux_packages = ""\nlinux_sources = ""\n'
-                         'linux_debian = "kali:80"\n[store]\nlinux = true\n')
-
-    def test_a_file_missing_either_key_is_refused(self):
-        self.assertIsNone(self.t.offline('linux_packages = "m:80"\n'))
-        self.assertIsNone(self.t.offline('linux_sources = "t"\n'))
-        self.assertIsNone(self.t.offline('[store]\nlinux_packages = "m"\nlinux_sources = "t"\n'))
-
-    def test_the_checkouts_nonos_toml_can_go_offline(self):
-        root = os.path.dirname(os.path.dirname(HERE))
-        text = open(os.path.join(root, "nonos.toml")).read()
-        out = self.t.offline(text)
-        self.assertIsNotNone(out)
-        self.assertIn('linux_sources = ""\n', out)
-        self.assertIn('linux_packages = ""\n', out)
-
-
-class Relay(unittest.TestCase):
-    def setUp(self):
-        self.t = load()
-
-    def test_the_package_mirror_is_the_hosts_relay_and_nothing_else_moves(self):
-        text = ('profile = "standard"\nlinux_packages = "mirror:80"\nlinux_sources = "t/s"\n'
-                'linux_debian = "kali:80"\n[store]\nlinux = true\n')
-        self.assertEqual(self.t.to_relay(text),
-                         'profile = "standard"\nlinux_packages = "10.0.2.2:8080"\nlinux_sources = "t/s"\n'
-                         'linux_debian = "kali:80"\n[store]\nlinux = true\n')
-
-    def test_no_mirror_is_made_up(self):
-        for text in ('linux_packages = ""\nlinux_sources = ""\n', 'profile = "qemu"\n',
-                     '[store]\nlinux_packages = "m:80"\n'):
-            self.assertEqual(self.t.to_relay(text), text)
-
-    def test_the_checkouts_nonos_toml_points_at_the_relay(self):
-        root = os.path.dirname(os.path.dirname(HERE))
-        text = open(os.path.join(root, "nonos.toml")).read()
-        out = self.t.to_relay(text)
-        self.assertIn('linux_packages = "10.0.2.2:8080"\n', out)
-        self.assertEqual(self.t.offline(out), self.t.offline(text), "only that line moved")
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class WithFeature(unittest.TestCase):
     """--with-feature names kernel features the Cargo.toml defines of the checkout,
     and stops on any other by name."""
@@ -165,3 +114,7 @@ class WithFeature(unittest.TestCase):
         known = {"a", "b"}
         self.assertEqual(self.mod.unknown_features(["a", "x", "b", "y"], known), ["x", "y"])
         self.assertEqual(self.mod.unknown_features([], known), [])
+
+
+if __name__ == "__main__":
+    unittest.main()
