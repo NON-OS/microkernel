@@ -85,7 +85,7 @@ fn the_box_has_its_own_few_devices() {
     let mut seen: Vec<&str> = ran.output.split_whitespace().collect();
     seen.sort_unstable();
     let mut want = [
-        "fd", "full", "null", "ptmx", "pts", "random", "shm", "stderr", "stdin", "stdout", "tty",
+        "fd", "full", "null", "ptmx", "pts", "random", "shm", "stderr", "stdin", "stdout",
         "urandom", "zero",
     ];
     want.sort_unstable();

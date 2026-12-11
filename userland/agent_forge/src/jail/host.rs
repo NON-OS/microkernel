@@ -21,7 +21,8 @@
 //! the folders of the task bound back writable over it, and any toolchain the run
 //! names, read-only at its own path. Nothing else of the machine,
 //! no home and no other worktree, is in the box. Its network is its own
-//! loopback, so a server and its client can meet in the box. When the
+//! loopback, so a server and its client can meet in the box. It has no
+//! terminal: it runs in a session of its own, with no /dev/tty. When the
 //! program ends or runs out of time, the pid namespace ends and every
 //! process it started ends with it.
 
@@ -67,8 +68,13 @@ impl Ran {
 /// must already exist in the worktree, and the stage must be an empty folder.
 pub fn run(b: &Boxed, argv: &[&str], limit: Duration) -> io::Result<Ran> {
     let added = b.added.map(|p| p.display().to_string()).unwrap_or_default();
-    let mut child = Command::new("unshare")
+    // A session of its own first, with no controlling terminal: run from a
+    // shell, the terminal of the forge would otherwise follow the program into
+    // the box, and a program with a terminal can type into the shell.
+    let mut child = Command::new("setsid")
         .args([
+            "--wait",
+            "unshare",
             "--map-root-user",
             "--mount",
             "--net",
