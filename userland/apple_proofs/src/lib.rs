@@ -8,6 +8,8 @@ pub mod dart;
 #[cfg(test)]
 mod asc_mailbox_tests;
 #[cfg(test)]
+mod dart_table_tests;
+#[cfg(test)]
 mod dart_tests;
 #[cfg(test)]
 mod aic_layout_tests;

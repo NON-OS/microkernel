@@ -22,3 +22,4 @@
 pub mod geometry;
 pub mod pte;
 pub mod regs;
+pub mod table;
