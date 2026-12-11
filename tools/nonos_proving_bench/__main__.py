@@ -1,0 +1,63 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+"""tools/nonos-proving-bench: the proofs NONOS makes, timed on this machine.
+
+    tools/nonos-proving-bench [--starks DIR] [--only transfer|device|capsules]
+                              [--threads 1,4] [--slots 170]
+
+transfer  stark8 proving one T1 transfer, in a STARKs checkout (--starks),
+          at each thread count; each line is t1_row output (prove_s, bytes).
+device    one anonymous device proof and its check (nonos-device-attest).
+capsules  N capsule slots cold, as a comparison; 170 is the x86_64 set.
+
+Without --only, transfer and device run, and transfer only with --starks.
+Exit 0 when every run proves and verifies, else 1."""
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import capsules, device, transfer
+from .host import machine
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--starks", type=Path, help="a NON-OS/STARKs checkout, for transfer")
+    ap.add_argument("--only", choices=["transfer", "device", "capsules"])
+    ap.add_argument("--threads", default="1,4", help="thread counts, comma-separated")
+    ap.add_argument("--slots", type=int, default=170, help="capsule slots for capsules")
+    a = ap.parse_args()
+    threads = [int(t) for t in a.threads.split(",") if t]
+    modes = [a.only] if a.only else ["transfer", "device"]
+    if "transfer" in modes and not a.starks:
+        if a.only:
+            sys.exit("nonos-proving-bench: transfer needs --starks DIR")
+        modes.remove("transfer")
+    print(f"machine: {machine()}")
+    ok = True
+    for m in modes:
+        if m == "transfer":
+            ok &= transfer.run(a.starks.resolve(), threads)
+        elif m == "device":
+            ok &= device.run(threads)
+        else:
+            ok &= capsules.run(max(a.slots, 1))
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

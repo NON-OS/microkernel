@@ -96,14 +96,19 @@ any difference, with its first row and activation, goes to the engine.
 
 ## 7. Proving on the M5
 
-In macOS, from the same checkout:
+In macOS, from the same checkout, with the STARKs repository beside it at
+the commit the 4-core x86_64 figures came from:
 
-    tools/nonos-proving-bench --slots 170
-    tools/nonos-proving-bench --slots 6
+    git clone https://github.com/NON-OS/STARKs.git ../STARKs
+    git -C ../STARKs checkout 472ebd1
+    tools/nonos-proving-bench --starks ../STARKs
+    tools/nonos-proving-bench --only capsules --slots 170
 
-The first proves as many capsule slots as the x86_64 image carries, the
-second as many as the aarch64 esp-capsules build. Passes: each run prints
-a `machine:` line naming Darwin arm64, a `proofs:` line ending in
-`170 proved` or `6 proved` with its wall time and peak RSS, then
-`root verifies`. File: both outputs. The 4-core x86_64 figures they are
-read against are in [aarch64: measured](../architectures/aarch64-measured.md).
+The first times the T1 transfer (stark8) and the anonymous device proof,
+each at 1 and 4 threads; the second proves capsule slots as a comparison.
+Passes: a `machine:` line naming Darwin arm64; four lines, `transfer, N
+threads: ... prove_s=...` and `device, N threads: [DEVICE-PROOF] prove ...
+ms, verify ... ms`; then `capsules: proofs: 170 total ... 170 proved` and
+`capsules: root verifies`; exit 0. File: both outputs. The 4-core x86_64
+figures they are read against are in
+[aarch64: measured](../architectures/aarch64-measured.md).
