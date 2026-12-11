@@ -20,6 +20,9 @@
 //! dot product, SME) and on any other x86_64 must meet them, so a machine
 //! whose kernels, libm or float handling differ fails here, not in a field.
 //! Each receipt names its class and is otherwise the same on every class.
+//! NONOS_TIDE_CLASSES (class names, comma-separated, e.g. ArmSme) names
+//! classes that must have run, so a machine bought to cover one cannot pass
+//! having skipped it (tools/nonos-tide-machines).
 
 use super::engine::{ask, drain, spec, ID};
 use super::forward::open;
@@ -78,10 +81,12 @@ fn receipts(arch: &'static str, k: &'static Kernels) -> Vec<Receipt> {
 
 #[test]
 fn every_machine_makes_the_pinned_tokens() {
+    let mut ran = Vec::new();
     for (arch, pins) in PINNED {
         let mut first: Option<Vec<Receipt>> = None;
         for class in CpuClass::ALL {
             let Some(k) = crate::cpu::table(*class) else { continue };
+            ran.push(format!("{class:?}"));
             let got = receipts(arch, k);
             let digests: Vec<String> = got.iter().map(|r| hex(&r.output_sha256)).collect();
             assert_eq!(digests, pins, "{arch} on {class:?}");
@@ -95,5 +100,12 @@ fn every_machine_makes_the_pinned_tokens() {
                 None => first = Some(same_but_class),
             }
         }
+    }
+    ran.sort();
+    ran.dedup();
+    println!("classes run: {}", ran.join(" "));
+    let wanted = std::env::var("NONOS_TIDE_CLASSES").unwrap_or_default();
+    for w in wanted.split(',').map(str::trim).filter(|w| !w.is_empty()) {
+        assert!(ran.iter().any(|r| r == w), "{w} did not run here; ran {}", ran.join(" "));
     }
 }

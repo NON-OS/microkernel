@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+#
+# nonos-tide-machines - check that this machine makes Tide's pinned tokens.
+#
+# Runs tide_engine_proofs' machines test: deterministic sessions on the tiny
+# qwen3 and qwen2 models on every kernel class this CPU has, each request's
+# output digest against the one pinned in the test (taken on x86_64). Any
+# machine with a Rust toolchain runs it: Linux on x86_64 or aarch64, macOS
+# on Apple silicon. Nothing is built for NONOS and nothing leaves the machine.
+#
+#   tools/nonos-tide-machines            every class this CPU has
+#   tools/nonos-tide-machines ArmSme     and fail unless SME ran (M4, M5)
+#
+# Classes are named as tide_abi's CpuClass: Scalar, X86V3, X86Avx512,
+# X86Vnni, X86Amx, ArmNeon, ArmDot, ArmSme. The last line before the test
+# result is "classes run: ...". The toolchain is the one rust-toolchain.toml
+# pins; rustup fetches it on first use.
+
+set -eu
+root=$(cd "$(dirname "$0")/.." && pwd)
+classes=$(IFS=,; printf '%s' "$*")
+echo "nonos-tide-machines: $(uname -sm) at $(git -C "$root" rev-parse --short=10 HEAD)"
+cd "$root/userland/tide_engine_proofs"
+NONOS_TIDE_CLASSES="$classes" exec cargo test --release --lib \
+    tests::machines -- --nocapture --test-threads 1
