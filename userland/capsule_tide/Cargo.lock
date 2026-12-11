@@ -99,13 +99,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nonos-mldsa65"
-version = "0.1.0"
-dependencies = [
- "cc",
-]
-
-[[package]]
 name = "nonos_capsule_tide"
 version = "0.1.0"
 dependencies = [
@@ -119,14 +112,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "nonos_ed25519"
-version = "0.1.0"
-dependencies = [
- "nonos_hash",
- "spin",
-]
-
-[[package]]
 name = "nonos_hash"
 version = "0.1.0"
 
@@ -135,8 +120,6 @@ name = "nonos_pkg_drive"
 version = "0.1.0"
 dependencies = [
  "blake3",
- "nonos-mldsa65",
- "nonos_ed25519",
 ]
 
 [[package]]
@@ -163,12 +146,6 @@ name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
-
-[[package]]
-name = "spin"
-version = "0.9.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3763264f6b73151db08c50ff20d7d8a0b8796e021cdea7ceedad07b80155fa0e"
 
 [[package]]
 name = "spinning_top"
