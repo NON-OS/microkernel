@@ -105,3 +105,8 @@ Tide.
 `ave`, the audio controllers, and `sep@FA600000`: no public interface
 exists for the GPU and Neural Engine on M5, and the Secure Enclave is
 closed by design.
+
+## First boot
+
+Row A1, the first stage on the panel, is run by the procedure in
+[a1-stage1-on-the-panel.md](a1-stage1-on-the-panel.md).
