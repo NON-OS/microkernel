@@ -1,0 +1,102 @@
+os_linux: what HotSpot took from a Linux kernel or loader
+
+Three places in the Linux layer of HotSpot reach past the C library or read
+an answer it does not give, and none of them has anything behind it on NONOS.
+
+- getcpu: when the C library has no sched_getcpu to find by name, HotSpot
+  on x86_64 called the vsyscall page at a fixed address, which only a
+  Linux kernel maps: on NONOS that is a jump into unmapped memory. Other
+  machines had no fallback and the VM stopped at start. The fallback is
+  syscall(SYS_getcpu) on every machine. syscall() of the NONOS C library
+  is __nonos_syscall, which answers getcpu (processor 0).
+- The path of the program: os::jvm_path asked the loader which file holds
+  one of its functions (dladdr), and the Java home is found from the answer.
+  A static program has no loader. The path is the one the program was
+  started by, where the kernel hands it over (AT_EXECFN), or bin/java
+  under JAVA_HOME. The NONOS start code passes no AT_EXECFN, so on NONOS
+  JAVA_HOME names the image. With neither, the path is empty and the VM
+  stops with "Failed setting boot class path".
+- The ELF machine numbers come from <elf.h> of the C library, not from
+  <linux/elf-em.h>, a Linux kernel header the NONOS sysroot does not have.
+
+--- a/src/hotspot/os/linux/os_linux.cpp
++++ b/src/hotspot/os/linux/os_linux.cpp
+@@ -115,7 +115,8 @@
+ # include <stdint.h>
+ # include <inttypes.h>
+ # include <sys/ioctl.h>
+-# include <linux/elf-em.h>
++# include <elf.h>
++# include <sys/auxv.h>
+ # include <sys/prctl.h>
+ #ifdef __GLIBC__
+ # include <malloc.h>
+@@ -1751,6 +1752,11 @@
+     char*         name;         // String representation
+   } arch_t;
+ 
++// NONOS: the machine numbers come from <elf.h> of the C library, which has
++// no name for this one; <linux/elf-em.h> is a Linux kernel header.
++#ifndef EM_486
++  #define EM_486 6
++#endif
+ #ifndef EM_AARCH64
+   #define EM_AARCH64    183               /* ARM AARCH64 */
+ #endif
+@@ -2909,15 +2915,25 @@
+ 
+   char dli_fname[MAXPATHLEN];
+   dli_fname[0] = '\0';
+-  bool ret = dll_address_to_library_name(
+-                                         CAST_FROM_FN_PTR(address, os::jvm_path),
+-                                         dli_fname, sizeof(dli_fname), nullptr);
+-  assert(ret, "cannot locate libjvm");
++  // NONOS: the VM is part of the launcher, one static program, and no loader
++  // can name the file an address is in. The program is the path it was
++  // started by, where the kernel hands one over (AT_EXECFN), or else
++  // bin/java under JAVA_HOME.
++  const char* started_as = (const char*)getauxval(AT_EXECFN);
++  const char* home = ::getenv("JAVA_HOME");
++  if (started_as != nullptr && started_as[0] != '\0') {
++    jio_snprintf(dli_fname, sizeof(dli_fname), "%s", started_as);
++  } else if (home != nullptr && home[0] != '\0') {
++    jio_snprintf(dli_fname, sizeof(dli_fname), "%s/bin/java", home);
++  }
++  bool ret = dli_fname[0] != '\0';
+   char *rp = nullptr;
+-  if (ret && dli_fname[0] != '\0') {
++  if (ret) {
+     rp = os::realpath(dli_fname, buf, buflen);
+   }
+   if (rp == nullptr) {
++    // No program was found: the caller reads an empty path.
++    buf[0] = '\0';
+     return;
+   }
+ 
+@@ -3286,22 +3302,10 @@
+   unsigned int cpu = 0;
+   long retval = -1;
+ 
+-#if defined(IA32)
+-  #ifndef SYS_getcpu
+-    #define SYS_getcpu 318
+-  #endif
++  // NONOS: no jump to the vsyscall page, which only a Linux kernel maps, and
++  // the same call on every machine. It goes to the C library, whose
++  // syscall() is __nonos_syscall.
+   retval = syscall(SYS_getcpu, &cpu, nullptr, nullptr);
+-#elif defined(AMD64)
+-// Unfortunately we have to bring all these macros here from vsyscall.h
+-// to be able to compile on old linuxes.
+-  #define __NR_vgetcpu 2
+-  #define VSYSCALL_START (-10UL << 20)
+-  #define VSYSCALL_SIZE 1024
+-  #define VSYSCALL_ADDR(vsyscall_nr) (VSYSCALL_START+VSYSCALL_SIZE*(vsyscall_nr))
+-  typedef long (*vgetcpu_t)(unsigned int *cpu, unsigned int *node, unsigned long *tcache);
+-  vgetcpu_t vgetcpu = (vgetcpu_t)VSYSCALL_ADDR(__NR_vgetcpu);
+-  retval = vgetcpu(&cpu, nullptr, nullptr);
+-#endif
+ 
+   return (retval == -1) ? -1 : cpu;
+ }

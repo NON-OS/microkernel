@@ -1,0 +1,75 @@
+# jtreg tier 1 of openjdk-25-25.0.5+8 that one VM can run: python3 -m nonos_java.tier1
+# 73 runs. Format and rules: tools/nonos_java/tier1.py
+run java/lang/ClassLoader/IsParallelCapable.java IsParallelCapable
+run java/lang/StackWalker/HiddenFrames.java HiddenFrames
+run java/lang/StackWalker/StackStreamState.java StackStreamState
+run java/lang/StackWalker/TestBCI.java TestBCI
+run java/lang/StackWalker/WalkFunction.java WalkFunction
+run java/lang/String/Indent.java Indent
+run java/lang/String/Transform.java Transform
+run java/lang/StringBuilder/StressSBTest.java StressSBTest
+run java/lang/System/finalization/FinInterrupt.java FinInterrupt
+run java/lang/Thread/virtual/stress/TimedWaitALot.java TimedWaitALot 200
+run java/lang/Thread/virtual/stress/TimedWaitALot.java TimedWaitALot 150 true false
+run java/lang/Thread/virtual/stress/TimedWaitALot.java TimedWaitALot 150 false true
+run java/lang/Thread/virtual/stress/TimedWaitALot.java TimedWaitALot 100 true true
+run java/lang/annotation/AnnotationType/AnnotationTypeRuntimeAssumptionTest.java AnnotationTypeRuntimeAssumptionTest
+run java/lang/annotation/AnnotationTypeMismatchException/AnnotationTypeMismatchTest.java AnnotationTypeMismatchTest
+run java/lang/annotation/AnnotationTypeMismatchException/ArityTypeMismatchTest.java ArityTypeMismatchTest
+run java/lang/annotation/AnnotationTypeMismatchException/ArrayTypeMismatchTest.java ArrayTypeMismatchTest
+run java/lang/annotation/AnnotationTypeMismatchException/EnumTypeMismatchTest.java EnumTypeMismatchTest
+run java/lang/annotation/ParameterAnnotations.java ParameterAnnotations
+run java/lang/annotation/repeatingAnnotations/InheritedAssociatedAnnotations.java InheritedAssociatedAnnotations
+run java/lang/annotation/repeatingAnnotations/OrderUnitTest.java OrderUnitTest
+run java/lang/invoke/7087570/Test7087570.java Test7087570
+run java/lang/invoke/7157574/Test7157574.java Test7157574
+run java/lang/invoke/FinalVirtualCallFromInterface.java FinalVirtualCallFromInterface
+run java/lang/invoke/StringConcatFactory/BasicTest.java BasicTest
+run java/lang/invoke/lambda/DupIntf.java DupIntf
+run java/lang/invoke/lambda/LambdaClassLoaderSerialization.java LambdaClassLoaderSerialization
+run java/lang/ref/ReferenceEnqueue.java ReferenceEnqueue
+run java/lang/reflect/Generics/TestGenericReturnTypeToString.java TestGenericReturnTypeToString
+run java/lang/reflect/Method/InterfaceStatic/StaticInterfaceMethodInWayOfDefault.java StaticInterfaceMethodInWayOfDefault
+run java/lang/reflect/Method/invoke/TestPrivateInterfaceMethodReflect.java TestPrivateInterfaceMethodReflect
+run java/lang/reflect/Parameter/BadClassFiles.java BadClassFiles
+run java/lang/reflect/Parameter/NoName.java NoName
+run java/lang/reflect/Proxy/Boxing.java Boxing
+run java/math/BigInteger/BigIntegerParallelMultiplyTest.java BigIntegerParallelMultiplyTest
+run java/util/ArrayList/IteratorMicroBenchmark.java IteratorMicroBenchmark iterations=1 size=8 warmup=0
+run java/util/Calendar/Builder/BuilderTest.java BuilderTest
+run java/util/Collection/IteratorMicroBenchmark.java IteratorMicroBenchmark iterations=1 size=8 warmup=0
+run java/util/Collection/RemoveMicroBenchmark.java RemoveMicroBenchmark iterations=1 size=8 warmup=0
+run java/util/Date/DateGregorianCalendarTest.java DateGregorianCalendarTest 15
+run java/util/HashMap/ReplaceExisting.java ReplaceExisting
+run java/util/Locale/HashCodeShouldBeThreadSafe.java HashCodeShouldBeThreadSafe 10
+run java/util/Locale/LSRDataTest.java LSRDataTest
+run java/util/Locale/LanguageSubtagRegistryTest.java LanguageSubtagRegistryTest
+run java/util/Properties/CheckOverrides.java CheckOverrides
+run java/util/Properties/CheckUnsynchronized.java CheckUnsynchronized
+run java/util/Properties/PropertiesSerialization.java PropertiesSerialization read
+run java/util/Random/RandomCanaryPi.java RandomCanaryPi
+run java/util/Random/RandomTestChiSquared.java RandomTestChiSquared
+run java/util/Random/RandomTestCoverage.java RandomTestCoverage
+run java/util/Random/RandomTestMoments.java RandomTestMoments
+run java/util/ResourceBundle/Bug4083270Test.java Bug4083270Test
+run java/util/TimeZone/ListTimeZones.java ListTimeZones
+run java/util/concurrent/CompletableFuture/LostInterrupt.java LostInterrupt
+run java/util/concurrent/CompletableFuture/SwallowedInterruptedException.java SwallowedInterruptedException
+run java/util/concurrent/ConcurrentQueues/GCRetention.java GCRetention just-testing
+run java/util/concurrent/ConcurrentQueues/RemovePollRace.java RemovePollRace 1234
+run java/util/concurrent/Executors/PrivilegedCallables.java PrivilegedCallables
+run java/util/concurrent/Phaser/FickleRegister.java FickleRegister 300
+run java/util/concurrent/Phaser/TieredArriveLoops.java TieredArriveLoops 300
+run java/util/concurrent/ThreadPoolExecutor/ThrowingTasks.java ThrowingTasks
+run java/util/concurrent/atomic/DoubleAdderDemo.java DoubleAdderDemo -shortrun
+run java/util/concurrent/atomic/LongAdderDemo.java LongAdderDemo -shortrun
+run java/util/concurrent/forkjoin/Integrate.java Integrate reps=1 forkPolicy=dynamic
+run java/util/concurrent/forkjoin/Integrate.java Integrate reps=1 forkPolicy=serial
+run java/util/concurrent/forkjoin/Integrate.java Integrate reps=1 forkPolicy=fork
+run java/util/concurrent/forkjoin/NQueensCS.java NQueensCS maxBoardSize=11 reps=1
+run java/util/concurrent/forkjoin/NQueensCS.java NQueensCS maxBoardSize=11 reps=1 procs=8
+run java/util/logging/HigherResolutionTimeStamps/LogRecordWithNanos.java LogRecordWithNanos
+run java/util/logging/HigherResolutionTimeStamps/LogRecordWithNanosAPI.java LogRecordWithNanosAPI
+run java/util/logging/LogManagerInstanceTest.java LogManagerInstanceTest
+run java/util/logging/LoggingNIOChange.java LoggingNIOChange
+run java/util/regex/NamedGroupsTests.java NamedGroupsTests

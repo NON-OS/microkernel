@@ -1,0 +1,18 @@
+build: compile the C++ precompiled header with the C++ driver
+
+The precompiled header of HotSpot is C++, and the build compiled it with the C
+driver and -x c++-header. nonos-cc knows only the C library headers; the
+libc++ headers (<cstddef>, <new>, <type_traits>) are for nonos-c++ to add.
+The header is compiled with the driver every C++ file is compiled with.
+
+--- a/make/common/native/CompileFile.gmk
++++ b/make/common/native/CompileFile.gmk
+@@ -295,7 +295,7 @@
+         -include $$($1_PCH_DEPS_FILE)
+         -include $$($1_PCH_DEPS_TARGETS_FILE)
+ 
+-        $1_PCH_COMMAND := $$($1_CC) $$($1_CFLAGS) $$($1_EXTRA_CFLAGS) $$($1_SYSROOT_CFLAGS) \
++        $1_PCH_COMMAND := $$($1_CXX) $$($1_CFLAGS) $$($1_EXTRA_CFLAGS) $$($1_SYSROOT_CFLAGS) \
+             $$($1_OPT_CFLAGS) -x c++-header -c $(GENDEPS_FLAGS) \
+             $$(addsuffix .tmp, $$($1_PCH_DEPS_FILE))
+ 

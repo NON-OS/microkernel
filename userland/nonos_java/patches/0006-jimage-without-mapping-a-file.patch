@@ -1,0 +1,80 @@
+jimage: read the image index where no file can be mapped
+
+The runtime image (lib/modules) is opened by libjimage, which maps the
+whole file on a 64-bit machine and fails to open it when the mapping
+fails: no class is found and the VM does not start. The NONOS C library
+maps no file (mmap of one is ENODEV).
+
+- osSupport::map_memory reads the bytes into anonymous memory of the same
+  length when mmap answers ENODEV; unmap_memory gives it back unchanged.
+- ImageFileReader::memory_map_image is false: only the index is held in
+  memory, and each resource is read from the file when asked for, as on a
+  32-bit machine.
+
+--- a/src/java.base/unix/native/libjimage/osSupport_unix.cpp
++++ b/src/java.base/unix/native/libjimage/osSupport_unix.cpp
+@@ -26,6 +26,7 @@
+ #include <sys/types.h>
+ #include <sys/stat.h>
+ #include <sys/mman.h>
++#include <errno.h>
+ #include <fcntl.h>
+ #include <stdlib.h>
+ #include <unistd.h>
+@@ -68,6 +69,32 @@
+ }
+ 
+ /**
++ * NONOS maps no file (mmap of one is ENODEV). The bytes are read into
++ * anonymous memory of the same length, which unmap_memory gives back as
++ * it does a mapping.
++ */
++static void* read_into_memory(int fd, size_t file_offset, size_t bytes) {
++    char* copy = (char*) mmap(NULL, bytes, PROT_READ | PROT_WRITE,
++            MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++    if (copy == MAP_FAILED) {
++        return MAP_FAILED;
++    }
++    size_t done = 0;
++    while (done < bytes) {
++        ssize_t n = ::pread(fd, copy + done, bytes - done, file_offset + done);
++        if (n < 0 && errno == EINTR) {
++            continue;
++        }
++        if (n <= 0) {
++            munmap(copy, bytes);
++            return MAP_FAILED;
++        }
++        done += (size_t) n;
++    }
++    return copy;
++}
++
++/**
+  * Map nBytes at offset into memory and return the address.
+  * The system chooses the address.
+  */
+@@ -76,6 +103,9 @@
+     mapped_address = (void*) mmap(NULL,
+             bytes, PROT_READ, MAP_SHARED,
+             fd, file_offset);
++    if (mapped_address == MAP_FAILED && errno == ENODEV) {
++        mapped_address = read_into_memory(fd, file_offset, bytes);
++    }
+     if (mapped_address == MAP_FAILED) {
+         return NULL;
+     }
+--- a/src/java.base/share/native/libjimage/imageFile.cpp
++++ b/src/java.base/share/native/libjimage/imageFile.cpp
+@@ -41,7 +41,10 @@
+ #include "osSupport.hpp"
+ 
+ // Map the full jimage, only with 64 bit addressing.
+-bool ImageFileReader::memory_map_image = sizeof(void *) == 8;
++// NONOS maps no file, so the image is never held in memory whole: its index
++// is read once (osSupport::map_memory) and each resource is read from the
++// file when it is asked for.
++bool ImageFileReader::memory_map_image = false;
+ 
+ #ifdef WIN32
+ const char FileSeparator = '\\';

@@ -1,0 +1,38 @@
+# The arguments build.sh gives the OpenJDK configure, one per line. @NAME@ is
+# filled in by build.sh. The target is the musl ABI the NONOS C library has.
+--openjdk-target=x86_64-unknown-linux-musl
+--with-toolchain-type=clang
+--with-sysroot=@SYSROOT@
+CC=@CC@
+CXX=@CXX@
+BUILD_CC=@BUILD_CC@
+BUILD_CXX=@BUILD_CXX@
+--with-boot-jdk=@BOOT@
+--with-build-jdk=@BOOT@
+--with-jvm-variants=server
+--enable-headless-only
+--with-debug-level=release
+--with-native-debug-symbols=none
+--disable-warnings-as-errors
+--with-stdc++lib=static
+--with-zlib=bundled
+# The native code of java.desktop is not built (README.md). Naming its
+# libraries as bundled keeps configure from asking the build machine for
+# them.
+--with-libjpeg=bundled
+--with-giflib=bundled
+--with-libpng=bundled
+--with-lcms=bundled
+--with-harfbuzz=bundled
+--with-freetype=bundled
+--disable-cds-archive
+--disable-generate-classlist
+--disable-javac-server
+--with-version-pre=
+--with-version-opt=nonos
+--with-version-build=2
+--with-vendor-name=NONOS
+--with-build-user=nonos
+--with-source-date=version
+--with-num-cores=2
+--with-jobs=2

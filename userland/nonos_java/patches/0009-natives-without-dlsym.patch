@@ -1,0 +1,122 @@
+natives: VM and C library functions without dlsym
+
+The launcher and the native libraries of java.base ask the dynamic loader
+for functions that are part of a static program: with the static C library
+of NONOS dlsym answers nothing, and
+
+- the launcher stopped after the VM was up, at its first class:
+    Error: Failed to load JVM_FindClassFromBootLoader
+  FindBootStrapClass names the function outright in a static launcher;
+- libnio found no unlinkat, renameat, openat, fstatat, fdopendir, statx or
+  copy_file_range, and so reported no openat support and no file birth
+  time, and never called copy_file_range. In a static build
+  (STATIC_BUILD) the C library functions are named outright;
+- libjimage looked ZIP_InflateFully up with dlsym on the handle the VM gave
+  it. It asks the VM (JVM_FindLibraryEntry), which reads the symbol table
+  of the program.
+
+--- a/src/java.base/unix/native/libjli/java_md_common.c
++++ b/src/java.base/unix/native/libjli/java_md_common.c
+@@ -380,9 +380,17 @@
+  */
+ static FindClassFromBootLoader_t *findBootClass = NULL;
+ 
++/* NONOS: in a static program the VM is part of the launcher and there is no
++ * loader to ask (dlsym answers nothing): the function is named outright. */
++JNIEXPORT jclass JNICALL
++JVM_FindClassFromBootLoader(JNIEnv *env, const char *name);
++
+ jclass
+ FindBootStrapClass(JNIEnv *env, const char* classname)
+ {
++   if (findBootClass == NULL && JLI_IsStaticallyLinked()) {
++       findBootClass = JVM_FindClassFromBootLoader;
++   }
+    if (findBootClass == NULL) {
+        findBootClass = (FindClassFromBootLoader_t *)dlsym(RTLD_DEFAULT,
+           "JVM_FindClassFromBootLoader");
+--- a/src/java.base/unix/native/libnio/fs/UnixNativeDispatcher.c
++++ b/src/java.base/unix/native/libnio/fs/UnixNativeDispatcher.c
+@@ -343,6 +343,15 @@
+ 
+     /* system calls that might not be available at run time */
+ 
++#if defined(STATIC_BUILD) && defined(__linux__)
++    /* NONOS: a static program holds the C library it was linked with, and
++     * dlsym answers nothing: the functions are named outright. */
++    my_unlinkat_func = (unlinkat_func*) unlinkat;
++    my_renameat_func = (renameat_func*) renameat;
++    my_openat_func = (openat_func*) openat;
++    my_fstatat_func = (fstatat_func*) fstatat;
++    my_fdopendir_func = (fdopendir_func*) fdopendir;
++#else
+     my_unlinkat_func = (unlinkat_func*) dlsym(RTLD_DEFAULT, "unlinkat");
+     my_renameat_func = (renameat_func*) dlsym(RTLD_DEFAULT, "renameat");
+ #if defined(_AIX)
+@@ -360,6 +369,7 @@
+     my_fstatat_func = (fstatat_func*) dlsym(RTLD_DEFAULT, "fstatat64");
+     my_fdopendir_func = (fdopendir_func*) dlsym(RTLD_DEFAULT, "fdopendir");
+ #endif
++#endif
+ 
+ #if defined(FSTATAT64_SYSCALL_AVAILABLE)
+     /* fstatat64 missing from glibc */
+@@ -381,7 +391,10 @@
+ #ifdef _DARWIN_FEATURE_64_BIT_INODE
+     capabilities |= sun_nio_fs_UnixNativeDispatcher_SUPPORTS_BIRTHTIME;
+ #endif
+-#if defined(__linux__)
++#if defined(STATIC_BUILD) && defined(__linux__)
++    my_statx_func = (statx_func*) statx;
++    capabilities |= sun_nio_fs_UnixNativeDispatcher_SUPPORTS_BIRTHTIME;
++#elif defined(__linux__)
+     my_statx_func = (statx_func*) dlsym(RTLD_DEFAULT, "statx");
+     if (my_statx_func != NULL) {
+         capabilities |= sun_nio_fs_UnixNativeDispatcher_SUPPORTS_BIRTHTIME;
+--- a/src/java.base/linux/native/libnio/fs/LinuxNativeDispatcher.c
++++ b/src/java.base/linux/native/libnio/fs/LinuxNativeDispatcher.c
+@@ -72,8 +72,14 @@
+     entry_options = (*env)->GetFieldID(env, clazz, "opts", "[B");
+     CHECK_NULL(entry_options);
+ 
++#if defined(STATIC_BUILD)
++    /* NONOS: a static program holds the C library it was linked with, and
++     * dlsym answers nothing: the function is named outright. */
++    my_copy_file_range_func = (copy_file_range_func*) copy_file_range;
++#else
+     my_copy_file_range_func =
+         (copy_file_range_func*) dlsym(RTLD_DEFAULT, "copy_file_range");
++#endif
+ }
+ 
+ JNIEXPORT jlong JNICALL
+--- a/src/java.base/linux/native/libnio/ch/FileDispatcherImpl.c
++++ b/src/java.base/linux/native/libnio/ch/FileDispatcherImpl.c
+@@ -38,8 +38,14 @@
+ JNIEXPORT void JNICALL
+ Java_sun_nio_ch_FileDispatcherImpl_init0(JNIEnv *env, jclass klass)
+ {
++#if defined(STATIC_BUILD)
++    /* NONOS: a static program holds the C library it was linked with, and
++     * dlsym answers nothing: the function is named outright. */
++    my_copy_file_range_func = (copy_file_range_func*) copy_file_range;
++#else
+     my_copy_file_range_func =
+         (copy_file_range_func*) dlsym(RTLD_DEFAULT, "copy_file_range");
++#endif
+ }
+ 
+ JNIEXPORT jlong JNICALL
+--- a/src/java.base/share/native/libjimage/imageDecompressor.cpp
++++ b/src/java.base/share/native/libjimage/imageDecompressor.cpp
+@@ -65,7 +65,9 @@
+ #ifdef WIN32
+     return (void*) GetProcAddress(static_cast<HMODULE>(addr), name);
+ #else
+-    return dlsym(addr, name);
++    // NONOS: the VM knows where the entry points of a static program are
++    // (os::dll_lookup); dlsym of a static C library answers nothing.
++    return JVM_FindLibraryEntry(addr, name);
+ #endif
+ }
+ 

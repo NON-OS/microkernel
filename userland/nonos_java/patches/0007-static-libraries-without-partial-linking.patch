@@ -1,0 +1,31 @@
+make: static libraries are archives of their objects
+
+With clang on Linux the build first links the objects of a static library
+into one relocatable object (ld -r) and archives that. The NONOS compiler
+driver (nonos-c++) links static position-independent programs only, and
+lld refuses -r with -pie, so libjvm.a stopped there:
+
+  ld.lld: error: -r and -pie may not be used together
+
+The archive holds the objects themselves, as it does in a gcc build. The
+trap check then names the object a trap is in.
+
+--- a/make/common/native/Link.gmk
++++ b/make/common/native/Link.gmk
+@@ -72,12 +72,10 @@
+ 
+ ################################################################################
+ define CreateStaticLibrary
+-  # Include partial linking when building the static library with clang on linux
+-  ifeq ($(call isTargetOs, linux), true)
+-    ifneq ($(findstring $(TOOLCHAIN_TYPE), clang), )
+-      $1_ENABLE_PARTIAL_LINKING := true
+-    endif
+-  endif
++  # NONOS: no partial linking. The compiler driver for NONOS links a static
++  # position-independent program and nothing else (no relocatable link), and
++  # an archive of the objects themselves is what the trap check reads, one
++  # object at a time. This is the archive a gcc build makes.
+ 
+   $1_VARDEPS := $$($1_AR) $$(ARFLAGS) $$($1_LIBS) \
+       $$($1_EXTRA_LIBS)
