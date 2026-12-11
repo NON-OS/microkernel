@@ -21,14 +21,14 @@
 /// The instruction sets the kernel builds for, as the entry rule tells them
 /// apart.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Isa {
+pub(crate) enum Isa {
     X86_64,
     Aarch64,
     Riscv64,
 }
 
 /// The instruction set of this build.
-pub const BUILT: Isa = if cfg!(target_arch = "x86_64") {
+pub(crate) const BUILT: Isa = if cfg!(target_arch = "x86_64") {
     Isa::X86_64
 } else if cfg!(target_arch = "aarch64") {
     Isa::Aarch64
@@ -42,7 +42,7 @@ pub const BUILT: Isa = if cfg!(target_arch = "x86_64") {
 /// riscv64 keep SP 16-byte aligned at every instruction (AAPCS64 6.4.5.1,
 /// RISC-V psABI, the integer calling convention), and their compilers fold
 /// that into address arithmetic: they enter at `top` itself.
-pub const fn entry_sp_for(isa: Isa, top: u64) -> u64 {
+pub(crate) const fn entry_sp_for(isa: Isa, top: u64) -> u64 {
     match isa {
         Isa::X86_64 => top.saturating_sub(8),
         Isa::Aarch64 | Isa::Riscv64 => top,
@@ -51,6 +51,6 @@ pub const fn entry_sp_for(isa: Isa, top: u64) -> u64 {
 
 /// The entry stack pointer of this build for a stack whose exclusive top is
 /// `top`, a 16-byte boundary.
-pub const fn entry_stack_pointer(top: u64) -> u64 {
+pub(crate) const fn entry_stack_pointer(top: u64) -> u64 {
     entry_sp_for(BUILT, top)
 }
