@@ -17,8 +17,9 @@
 //! (abi/receipt_chain.md): link 1, the tests the owner approved; link 2, the
 //! tree that passes them; link 6, each sealed test run once more on that
 //! tree in the box, with the NEVL log and the records that cover the run.
-//! The encoding of the chain is for the codec to write; until it is on main
-//! these fields are kept together in package/RECEIPT_LINKS.json.
+//! Links 1 and 6 are written as the chain holds them, head and body
+//! (package/link-1.nrc, link-6.nrc); the fields of 1, 2 and 6 are also kept
+//! readable in package/RECEIPT_LINKS.json.
 
 use std::fs;
 use std::io;
@@ -31,6 +32,7 @@ use crate::check::run_tests;
 use crate::engine::Engine;
 use crate::jail::Boxed;
 use crate::nevl::approved_ms;
+use crate::receipt::{link, results_body, tests_body, Origin, Ran, TestsLink, RESULTS, TESTS};
 use crate::tree::clear;
 
 fn h(b: &[u8]) -> String {
@@ -58,7 +60,8 @@ pub fn links<E: Engine>(
     let b = Boxed { stage: &stage, worktree: &wt, writes: &[], added: None, tools: &w.cfg.tools };
     // The seal order of the graph is path byte order, as link 6 lists them.
     let paths: Vec<String> = w.sealed.iter().map(|(p, _)| p.clone()).collect();
-    let outcomes: Vec<Value> = run_tests(&b, &paths)
+    let ran = run_tests(&b, &paths);
+    let outcomes: Vec<Value> = ran
         .iter()
         .map(|o| json!({ "path": o.path, "result": u8::from(o.passed), "duration_ms": o.ms }))
         .collect();
@@ -79,5 +82,28 @@ pub fn links<E: Engine>(
         "tests": tests, "source": source, "results": results,
     });
     fs::write(w.dir.join("package/RECEIPT_LINKS.json"), out.to_string())?;
+
+    let bad = |e: String| io::Error::new(io::ErrorKind::InvalidData, e);
+    let one = TestsLink {
+        origin: Origin::TaskGraph,
+        graph_hash: graph,
+        prompt_hash: w.graph.prompt,
+        seal_root: root,
+        seal_count: w.sealed.len(),
+        approved_ms: approved,
+    };
+    let six: Vec<Ran> = (ran.iter())
+        .map(|o| Ran { path: &o.path, ran: o.ran, passed: o.passed, duration_ms: o.ms })
+        .collect();
+    // No ELF is built, so its digest is zero, as a hash with nothing to
+    // cover is in link 1 of the program of a person; a build that makes one
+    // writes link 3 and its digest here.
+    let seqs = (0, nevl.next_seq().saturating_sub(1));
+    let body = results_body(root, [0; 32], nevl.log_id(), seqs, &six).map_err(bad)?;
+    fs::write(
+        w.dir.join("package/link-1.nrc"),
+        link(TESTS, &tests_body(&one).map_err(bad)?).map_err(bad)?,
+    )?;
+    fs::write(w.dir.join("package/link-6.nrc"), link(RESULTS, &body).map_err(bad)?)?;
     Ok(())
 }

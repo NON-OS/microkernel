@@ -21,6 +21,9 @@
 pub struct Outcome {
     pub path: String,
     pub passed: bool,
+    /// Whether the test ran at all: false when no runner takes the file or
+    /// the box could not be started.
+    pub ran: bool,
     pub output: String,
     /// How long it ran in the box; 0 for a file that was never run.
     pub ms: u32,

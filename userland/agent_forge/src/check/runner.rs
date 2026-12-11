@@ -66,6 +66,7 @@ pub fn run_tests(b: &Boxed, paths: &[String]) -> Vec<Outcome> {
                 return Outcome {
                     path: path.clone(),
                     passed: false,
+                    ran: false,
                     output: "no runner for this file".into(),
                     ms: 0,
                 };
@@ -80,11 +81,12 @@ pub fn run_tests(b: &Boxed, paths: &[String]) -> Vec<Outcome> {
                     if ran.timed_out {
                         output.push_str("\n[the test ran out of time]\n");
                     }
-                    Outcome { path: path.clone(), passed: ran.passed(), output, ms }
+                    Outcome { path: path.clone(), passed: ran.passed(), ran: true, output, ms }
                 }
                 Err(e) => Outcome {
                     path: path.clone(),
                     passed: false,
+                    ran: false,
                     output: format!("the box failed: {e}"),
                     ms,
                 },

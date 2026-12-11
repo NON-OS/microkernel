@@ -23,6 +23,7 @@ mod file_writes_tests;
 mod judge_tests;
 mod links_tests;
 mod nevl_tests;
+mod nrc_tests;
 mod pack_tests;
 mod package_tests;
 mod plan_tests;
