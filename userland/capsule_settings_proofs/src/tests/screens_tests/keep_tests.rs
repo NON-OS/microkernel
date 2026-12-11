@@ -60,3 +60,12 @@ fn nothing_else_is_kept() {
     assert_eq!(kept(&page(false, 2, 7), Knob::Scale), None, "a scale it would not take");
     assert_eq!(FIELDS, [0x0126, 0x0127, 0x0128, 0x0129, 0x012A], "the ids approved");
 }
+
+/// The display ids are kept by number, outside the field list, so no field
+/// may take one: a field there would read the displays' bytes as its own.
+#[test]
+fn no_policy_field_takes_a_display_id() {
+    for id in FIELDS {
+        assert!(nonos_policy_proto::field_decode::decode(id).is_none(), "{id:#06x}");
+    }
+}

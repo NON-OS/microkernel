@@ -54,9 +54,11 @@ pub enum Field {
     AppsOff = 0x0123,
     NetworkRoute = 0x0124,
     WallpapersKept = 0x0125,
+    // 0x0126 to 0x012A are the displays' layout and scales, kept by id by
+    // Settings and put back by the shell; no field here may take them.
     /// The network each optional app leaves through: the system default,
     /// Nym or Tor, two bits an app (crate::apps::routes).
-    AppRoutes = 0x0126,
+    AppRoutes = 0x012B,
     /// Lock the screen when the lid closes (a passphrase set).
     LockOnLid = 0x0130,
     /// An idle inhibit (a video, a call) holds back auto-lock as well as
