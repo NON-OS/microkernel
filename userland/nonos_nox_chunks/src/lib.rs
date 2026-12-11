@@ -53,6 +53,7 @@ mod seller_types;
 mod terms;
 mod terms_words;
 mod tree;
+mod vault_wrap;
 
 pub use answer::{offer_len, Offer};
 pub use answer_seal::{open_answer, seal_answer, Release};
@@ -68,5 +69,6 @@ pub use leaf::{leaf, CIPHER_TREE, PLAIN_TREE};
 pub use offer::{check_offer, cipher_hashes, OfferWrong};
 pub use pow::{pow_challenge, pow_check, pow_ok, CHALLENGE_LEN};
 pub use roots::{chunk_root, cipher_root, plain_hashes, root_of_hashes};
+pub use vault_wrap::{open_vault_key, wrap_vault_key, Panel, WrapWrong, VAULT_WRAP_TAG, WRAP_LEN};
 pub use {buyer::*, dispute_call::*, order::*, seller::*, terms::*, tree::*};
 pub use {pin::*, pow_field::*, proof::*, seller_types::*};
