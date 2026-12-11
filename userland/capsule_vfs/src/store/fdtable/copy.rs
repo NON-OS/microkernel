@@ -33,6 +33,7 @@ impl Store {
         if self.find(dst).is_some() {
             return Err(StoreError::Exists);
         }
+        self.parent_ready(dst)?;
         /*
          * A streamed entry is never brought into memory, and a copy would be
          * exactly that, so it is refused; a directory holding one is too.

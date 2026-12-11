@@ -17,6 +17,7 @@
 mod handle_tests;
 mod helpers;
 mod mode_ino_tests;
+mod move_parent_tests;
 mod name_tests;
 mod open_tests;
 mod parent_tests;
