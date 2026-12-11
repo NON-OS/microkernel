@@ -68,6 +68,10 @@ SWAPS = {
     # Not a device in place of another: iommu.py rewrites the machine for it.
     "iommu=intel": ("iommu", "intel"),
     "iommu=amd": ("iommu", "amd"),
+    # The data disk, with its plan and the models it lays down, on an NVMe
+    # controller in place of virtio-blk: driver.nvme0 serves it, the disk
+    # The direct reads of Tide lend to (docs/kernel/tide-direct-read.md).
+    "data=nvme": ("data", "nvme,serial=NONOS-DATA"),
     # Neither: siblings.py moves the HDA and the NIC behind one root port.
     "hda-beside-nic": ("audio", "beside-nic"),
 }
