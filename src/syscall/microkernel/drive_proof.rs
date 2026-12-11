@@ -51,8 +51,7 @@ pub fn sys_drive_proof(role: u64, path_ptr: u64, path_len: u64, image_ptr: u64, 
     if role != u64::from(PACKAGES) {
         return ERRNO_INVAL;
     }
-    let caps = crate::syscall::caps::current_caps_or_default();
-    if !caps.can_drive_packages() && !caps.can_foreign_exec() {
+    if !crate::syscall::caps::current_caps_or_default().can_drive_proof() {
         return ERRNO_PERM;
     }
     if path_len == 0 || path_len > PATH_MAX || image_len > MAX_PROOF_BYTES {

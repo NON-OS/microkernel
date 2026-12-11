@@ -321,7 +321,7 @@ def capTable : List (Nat × Req) := [
   (1146242125, (.and (.has 6) .valid)), -- MkDataRead (mk_device)
   (1380533325, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataImportRead (mk_device)
   (1381385293, (.and (.or (.has 48) (.has 49)) .valid)), -- MkDriveRead (mk_device)
-  (1347830861, (.and (.has 48) .valid)), -- MkDriveProof (mk_device)
+  (1347830861, (.and (.or (.has 48) (.has 32)) .valid)), -- MkDriveProof (mk_device)
   (1464878157, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataPassphrase (mk_device)
   (1330136141, (.and (.and (.has 26) .valid) (.and (.has 6) .valid))), -- MkDataHandover (mk_device)
   (1111901261, (.and (.has 34) .valid)), -- MkDataFeedBegin (mk_device)

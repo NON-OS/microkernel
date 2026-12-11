@@ -1184,7 +1184,7 @@ args = [{name="role",type="u64",dir="in"},{name="lba",type="u64",dir="in"},{name
 ret  = {type="i64"}
 [desc.MDVP]
 nr   = 0x5056444D
-caps = ["DrivePackages"]
+caps_any = ["DrivePackages", "ForeignExec"]
 args = [{name="role",type="u64",dir="in"},{name="path_ptr",type="u64",dir="in"},{name="path_len",type="u64",dir="in"},{name="image_ptr",type="u64",dir="in"},{name="image_len",type="u64",dir="in"},{name="out",type="u64",dir="out"}]
 ret  = {type="i64"}
 [desc.MDPW]

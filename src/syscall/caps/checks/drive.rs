@@ -35,10 +35,12 @@ impl CapabilityToken {
     pub fn can_drive_read(&self) -> bool {
         (self.grants(Capability::DrivePackages) || self.grants(Capability::DriveModels)) && self.is_valid()
     }
-    /// The packages drive right alone: The gate of MkDriveProof.
+    /// The gate of MkDriveProof: the packages drive right, or a loader
+    /// (ForeignExec), which proves bytes it holds and reads nothing of the
+    /// drive.
     #[inline]
-    pub fn can_drive_packages(&self) -> bool {
-        self.grants(Capability::DrivePackages) && self.is_valid()
+    pub fn can_drive_proof(&self) -> bool {
+        (self.grants(Capability::DrivePackages) || self.grants(Capability::ForeignExec)) && self.is_valid()
     }
     /// The right to read the drive of `role`.
     #[inline]

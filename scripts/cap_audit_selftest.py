@@ -303,6 +303,7 @@ def check_tree(root):
     # the drive rights' alone: ForeignExec never reaches MkDriveRead.
     assert gates["MDVR"].names == {"DrivePackages", "DriveModels"}, gates["MDVR"].names
     assert "ForeignExec" not in gates["MDVR"].names
+    assert gates["MDVP"].kind == "any" and gates["MDVP"].names == {"DrivePackages", "ForeignExec"}
     assert gates["MDBG"].strength == kern.DIAGNOSTIC
     kern.handler_gates(root)
     names, _ = kern.network_services(root)

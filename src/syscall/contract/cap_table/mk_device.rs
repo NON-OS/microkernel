@@ -55,8 +55,10 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         SyscallNumber::MkDataStat | SyscallNumber::MkDataRead => caps.can_open_files(),
         /* The right of Either drive; the handler holds each role to its own. */
         SyscallNumber::MkDriveRead => caps.can_drive_read(),
-        /* The packages drive only: a file of it proved for a loader. */
-        SyscallNumber::MkDriveProof => caps.can_drive_packages(),
+        /* The packages drive only: a file of it proved for a loader, which
+         * holds ForeignExec and no right to read the drive; the answer is a
+         * digest of bytes the caller already holds. */
+        SyscallNumber::MkDriveProof => caps.can_drive_proof(),
         SyscallNumber::MkDataFeedBegin
         | SyscallNumber::MkDataFeed
         | SyscallNumber::MkDataRemove => caps.can_stream_import(),

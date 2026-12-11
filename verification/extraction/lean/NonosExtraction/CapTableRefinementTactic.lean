@@ -91,7 +91,7 @@ macro "cap_row" h:term "," hp:term : tactic =>
       capabilities.token.types.authority_broker.CapabilityToken.can_input_consumer,
       syscall.caps.checks.core_exec.CapabilityToken.can_getpid,
       syscall.caps.checks.drive.CapabilityToken.can_drive_read,
-      syscall.caps.checks.drive.CapabilityToken.can_drive_packages,
+      syscall.caps.checks.drive.CapabilityToken.can_drive_proof,
       syscall.caps.checks.fs.CapabilityToken.can_open_files,
       syscall.caps.checks.graphics.CapabilityToken.can_display_query,
       syscall.caps.checks.graphics.CapabilityToken.can_surface_create,

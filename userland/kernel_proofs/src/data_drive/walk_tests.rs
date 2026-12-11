@@ -60,8 +60,12 @@ fn the_kernel_compares_the_image_with_the_drives_file() {
 }
 
 #[test]
-fn only_the_packages_drive_and_its_right() {
-    assert!(GATE.contains("SyscallNumber::MkDriveProof => caps.can_drive_packages(),"));
+fn only_the_packages_drive_under_its_right_or_a_loaders() {
+    assert!(GATE.contains("SyscallNumber::MkDriveProof => caps.can_drive_proof(),"));
+    assert!(CALL.contains(".can_drive_proof() {"));
+    let checks = include_str!("../../../../src/syscall/caps/checks/drive.rs");
+    assert!(checks.contains("(self.grants(Capability::DrivePackages) || self.grants(Capability::ForeignExec)) && self.is_valid()"));
+    assert!(RULE.contains("WalkError::NoFile => ERRNO_ACCES,"), "a missing file is told apart from a mismatch");
     assert!(CALL.contains("if role != u64::from(PACKAGES) {\n        return ERRNO_INVAL;"));
     assert!(CALL.contains("const PACKAGES: u8 = 1;"));
 }
