@@ -50,7 +50,7 @@ pub use peers_check::caller_may_reach;
 pub(crate) use peer_rule::listless_admitted;
 pub(crate) use peers_check::{caller_group, caller_owns, caller_peers};
 pub use peers_inbox::{caller_may_answer_pid, caller_may_reach_pid, caller_may_write_inbox};
-pub(crate) use peers_signed::names as signed_list_names;
+pub(crate) use peers_signed::admits_lookup as signed_list_lookup;
 pub use policy::{admits_foreign, caps_admit, owner_caps, required_caps, ANON_FRONTS};
 pub(crate) use reply_name::{claim as claim_reply_name, release as release_reply_name};
 pub(crate) use reserved::{is_reserved_service, is_runtime_registrable};

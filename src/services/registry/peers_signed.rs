@@ -42,6 +42,19 @@ pub(crate) fn names(target: &str) -> bool {
         || lookup_service(target).is_some_and(|ep| admits(&list, ep.name.as_str()))
 }
 
+/// As `names`, said when refused: the gate of a name lookup. A refused
+/// lookup answered ENOENT and logged nothing, so a list that left out a
+/// name the code builds at run time (the display drivers of the compositor) read
+/// as a driver that never started.
+pub(crate) fn admits_lookup(target: &str) -> bool {
+    if names(target) {
+        return true;
+    }
+    let pid = crate::process::current_pid().unwrap_or(0);
+    crate::log::warn!("[CAP-DENY] pid={} lookup {}: not on its signed peer list", pid, target);
+    false
+}
+
 /// As `names`, said when refused: the gate of every addressed send.
 pub(crate) fn admits_send(target: &str) -> bool {
     if names(target) {
