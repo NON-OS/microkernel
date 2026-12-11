@@ -35,17 +35,17 @@ src/elf/
 
 | Item | Where | What it does |
 |---|---|---|
-| `load_elf_entry_into` | `src/elf/loader/global.rs:47` | Load an executable into a target address space and return its entry point. |
-| `init_elf_loader` / `get_elf_loader` | `src/elf/loader/global.rs:35` / `:39` | Initialize and fetch the global loader. |
-| `struct ElfLoader` | `src/elf/loader/core/loader/state.rs:24` | the state of the loader: its ASLR source. |
-| `program_header_bounds` | `src/elf/loader/core/parse_header/bounds.rs:21` | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
-| `entry_point` | `src/elf/loader/core/entry.rs:35` | `e_entry` lies inside an executable PT_LOAD; the base is added checked. |
-| `map_image` | `src/elf/loader/core/map_image.rs:43` | Refuses PT_LOADs that share a page, then maps each one. |
-| `apply_relative_relocations` | `src/elf/loader/core/relocate.rs:54` | RELATIVE only: each place eight aligned bytes inside a writable segment. |
+| `load_elf_entry_into` | [`src/elf/loader/global.rs:47`](../../src/elf/loader/global.rs#L47 "load_elf_entry_into") | Load an executable into a target address space and return its entry point. |
+| `init_elf_loader` / `get_elf_loader` | [`src/elf/loader/global.rs:35`](../../src/elf/loader/global.rs#L35 "init_elf_loader") / `:39` | Initialize and fetch the global loader. |
+| `struct ElfLoader` | [`src/elf/loader/core/loader/state.rs:24`](../../src/elf/loader/core/loader/state.rs#L24 "ElfLoader") | The loader state: its ASLR source. |
+| `program_header_bounds` | [`src/elf/loader/core/parse_header/bounds.rs:21`](../../src/elf/loader/core/parse_header/bounds.rs#L21 "program_header_bounds") | The program-header table lies inside the image (proven, `Nonos.ElfPhdr`). |
+| `entry_point` | [`src/elf/loader/core/entry.rs:35`](../../src/elf/loader/core/entry.rs#L35 "entry_point") | `e_entry` lies inside an executable PT_LOAD; the base is added checked. |
+| `map_image` | [`src/elf/loader/core/map_image.rs:43`](../../src/elf/loader/core/map_image.rs#L43 "map_image") | Refuses PT_LOADs that share a page, then maps each one. |
+| `apply_relative_relocations` | [`src/elf/loader/core/relocate.rs:54`](../../src/elf/loader/core/relocate.rs#L54 "apply_relative_relocations") | RELATIVE only: each place eight aligned bytes inside a writable segment. |
 | `table_offset` | `src/elf/loader/core/rela_table.rs` | Where the `DT_RELA` table lies in the file, refused unless the whole table is inside it. |
-| `covers` | `src/elf/loader/core/writable.rs:42` | Whether a write lies wholly inside one writable segment (proven, `Nonos.Bounds`). |
-| `enforce_relro` | `src/elf/loader/core/relro.rs:45` | Drops write on the RELRO pages, each inside one writable PT_LOAD. |
-| `store_word_in_asid` | `src/memory/asid_store/word.rs:28` | Writes a relocated word into an address space that is not running. |
+| `covers` | [`src/elf/loader/core/writable.rs:42`](../../src/elf/loader/core/writable.rs#L42 "covers") | Whether a write lies wholly inside one writable segment (proven, `Nonos.Bounds`). |
+| `enforce_relro` | [`src/elf/loader/core/relro.rs:45`](../../src/elf/loader/core/relro.rs#L45 "enforce_relro") | Drops write on the RELRO pages, each inside one writable PT_LOAD. |
+| `store_word_in_asid` | [`src/memory/asid_store/word.rs:28`](../../src/memory/asid_store/word.rs#L28 "store_word_in_asid") | Writes a relocated word into an address space that is not running. |
 
 ## Wiring
 

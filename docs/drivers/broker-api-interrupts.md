@@ -23,7 +23,7 @@ answer a second one with `AlreadyBound`, which is -16
 The broker pool holds 64 vectors, `BROKER_VEC_COUNT`
 ([`src/arch/x86_64/interrupt/broker/vectors.rs:41`](../../src/arch/x86_64/interrupt/broker/vectors.rs#L41 "BROKER_VEC_COUNT")). `bind` checks the claim and
 epoch and picks the path from the flags
-(`src/hardware/broker/irq/bind/bind.rs:23-39`). A bind fails with -1 on a line
+([`src/hardware/broker/irq/bind/bind.rs:38-54`](../../src/hardware/broker/irq/bind/bind.rs#L38-L54 "bind")). A bind fails with -1 on a line
 the kernel keeps for itself (`ReservedGsi`), -16 on a line another grant holds
 and -12 when no vector is free
 (`src/syscall/microkernel/irq/errno_map.rs:37-42`).

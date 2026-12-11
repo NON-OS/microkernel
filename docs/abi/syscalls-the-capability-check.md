@@ -19,7 +19,7 @@ Before any handler runs, `Capability::resolve` takes the caller [capability
 token](../overview/glossary-boot-root-record.md#capability-token) and runs five checks in order
 ([`src/syscall/contract/resolver/resolve.rs:30-42`](../../src/syscall/contract/resolver/resolve.rs#L30-L42 "check_token")). `check_token` verifies the
 token signature, its expiry and that it is not revoked
-(`src/syscall/contract/resolver/check_token.rs:24-35`). `check_session_binding`
+([`src/syscall/contract/resolver/check_session.rs:26-35`](../../src/syscall/contract/resolver/check_session.rs#L26-L35 "check_session_binding")). `check_session_binding`
 compares the boot session nonce of the token with the live one
 ([`src/syscall/contract/resolver/check_session.rs:26-35`](../../src/syscall/contract/resolver/check_session.rs#L26-L35 "check_session_binding")). `check_asid_binding`
 requires the token to name the caller address space
@@ -53,7 +53,7 @@ Read the Capability column this way:
 
 The Gate column is the predicate and the line in the cap table. Some handlers
 ask again. `sys_cap_grant` also needs every bit it grants
-(`src/syscall/microkernel/capability/handlers.rs:42-47`), and
+([`src/syscall/microkernel/capability/handlers.rs:36-41`](../../src/syscall/microkernel/capability/handlers.rs#L36-L41 "sys_cap_grant")), and
 `sys_pci_config_read` and `sys_pci_config_write` ask for `Driver` themselves, so
 `Admin` alone is refused there ([`src/syscall/microkernel/pci/config.rs:32-39`](../../src/syscall/microkernel/pci/config.rs#L32-L39 "Driver"),
 [`src/syscall/microkernel/pci/config.rs:42-49`](../../src/syscall/microkernel/pci/config.rs#L42-L49 "sys_pci_config_write")).

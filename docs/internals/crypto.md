@@ -48,17 +48,17 @@ manifest verifier and its embedded public key.
 
 | Item | Where | What it does |
 |---|---|---|
-| `sign` / `verify` (Ed25519) | `src/crypto/asymmetric/ed25519/signature.rs:89` / `:116` | Classical signature sign and verify. |
-| `struct KeyPair` / `struct Signature` | `src/crypto/asymmetric/ed25519/signature.rs:34` / `:49` | The Ed25519 key pair and signature. |
-| `ml_dsa_65_verify` | `src/crypto/pqc/ml_dsa_65/api.rs:66` | Post-quantum ML-DSA-65 verify (FFI to PQClean). |
-| `ml_dsa_65_keypair` / `ml_dsa_65_sign` | `src/crypto/pqc/ml_dsa_65/api.rs:39` / `:43` | ML-DSA-65 keygen and sign. |
+| `sign` / `verify` (Ed25519) | [`src/crypto/asymmetric/ed25519/signature.rs:92`](../../src/crypto/asymmetric/ed25519/signature.rs#L92 "sign") / `:116` | Classical signature sign and verify. |
+| `struct KeyPair` / `struct Signature` | [`src/crypto/asymmetric/ed25519/signature.rs:32`](../../src/crypto/asymmetric/ed25519/signature.rs#L32 "KeyPair") / `:49` | The Ed25519 key pair and signature. |
+| `ml_dsa_65_verify` | [`src/crypto/pqc/ml_dsa_65/api.rs:28`](../../src/crypto/pqc/ml_dsa_65/api.rs#L28 "ml_dsa_65_verify") | Post-quantum ML-DSA-65 verify (FFI to PQClean). |
+| `ml_dsa_65_keypair` / `ml_dsa_65_sign` | [`src/crypto/pqc/ml_dsa_65/drawn.rs:42`](../../src/crypto/pqc/ml_dsa_65/drawn.rs#L42 "ml_dsa_65_sign") / `:43` | ML-DSA-65 keygen and sign. |
 | the ML-DSA FFI boundary | `src/crypto/pqc/ml_dsa_65/ffi.rs:18` | `extern "C"` into `PQCLEAN_MLDSA*_CLEAN_*`. |
-| `struct Chacha20Poly1305Aead` | `src/crypto/core/aead.rs:46` | The ChaCha20-Poly1305 AEAD. |
+| `struct Chacha20Poly1305Aead` | [`src/crypto/core/aead.rs:46`](../../src/crypto/core/aead.rs#L46 "Chacha20Poly1305Aead") | The ChaCha20-Poly1305 AEAD. |
 | `struct Aes256GcmAead` | `src/crypto/core/aead.rs:77` | The AES-256-GCM AEAD. |
-| `aead_wrap` / `aead_unwrap` | `src/crypto/core/aead.rs:108` / `:119` | Generic AEAD seal/open. |
+| `aead_wrap` / `aead_unwrap` | [`src/crypto/core/aead.rs:117`](../../src/crypto/core/aead.rs#L117 "aead_unwrap") / `:119` | Generic AEAD seal/open. |
 | BLAKE3 / SHA re-exports | `src/crypto/hash/mod.rs:26-30` | The hash surface (blake3, sha3, sha512, sha256, hmac, hkdf). |
-| `argon2id` | `src/crypto/util/argon2/mod.rs:36` | The password KDF. |
-| `fill_random_bytes` / `get_random_bytes` | `src/crypto/mod.rs:59` | The RNG surface. |
+| `argon2id` | [`src/crypto/util/argon2/mod.rs:21`](../../src/crypto/util/argon2/mod.rs#L21 "argon2id") | The password KDF. |
+| `fill_random_bytes` / `get_random_bytes` | [`src/crypto/mod.rs:59`](../../src/crypto/mod.rs#L59 "get_random_bytes") | The RNG surface. |
 
 ## Wiring
 

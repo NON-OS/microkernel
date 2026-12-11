@@ -53,19 +53,19 @@ src/memory/
 
 | Item | Where | What it does |
 |---|---|---|
-| `map_memory` | `src/memory/unified/mapping.rs:28` | The unified entry to map a virtual range. |
-| `unmap_memory` | `src/memory/unified/mapping.rs:68` | The unified unmap. |
-| `virt_to_phys` | `src/memory/unified/translate.rs:29` | Translate a virtual address to physical. |
-| `init_all_memory_subsystems` | `src/memory/unified/system.rs:28` | Bring-up of every memory subsystem; the boot path does not call it. |
+| `map_memory` | [`src/memory/unified/mapping.rs:28`](../../src/memory/unified/mapping.rs#L28 "map_memory") | The unified entry to map a virtual range. |
+| `unmap_memory` | [`src/memory/unified/mapping.rs:68`](../../src/memory/unified/mapping.rs#L68 "unmap_memory") | The unified unmap. |
+| `virt_to_phys` | [`src/memory/unified/translate.rs:29`](../../src/memory/unified/translate.rs#L29 "virt_to_phys") | Translate a virtual address to physical. |
+| `init_all_memory_subsystems` | [`src/memory/unified/system.rs:23`](../../src/memory/unified/system.rs#L23 "init_all_memory_subsystems") | Bring-up of every memory subsystem; the boot path does not call it. |
 | `struct SecureHeapAllocator` | `src/memory/heap/types/allocator.rs:32` | The kernel heap allocator. |
 | `#[global_allocator]` | `src/memory/heap/manager/globals.rs:24` | The live global heap static. |
-| `allocate_frame` (global) | `src/memory/frame_alloc/manager/alloc.rs:26` | Allocate one physical frame. |
-| `allocate_frame` (phys) | `src/memory/phys/allocator/alloc.rs:20` | The physical-layer frame allocation with flags. |
-| `map_page` | `src/memory/paging/manager/api/mapping/map_page.rs:27` | The core page-table map. |
-| `create_address_space` | `src/memory/paging/manager/address_space/create.rs:43` | Create a per-process address space. |
+| `allocate_frame` (global) | [`src/memory/frame_alloc/manager/alloc.rs:26`](../../src/memory/frame_alloc/manager/alloc.rs#L26 "allocate_frame") | Allocate one physical frame. |
+| `allocate_frame` (phys) | [`src/memory/phys/allocator/alloc.rs:20`](../../src/memory/phys/allocator/alloc.rs#L20 "allocate_frame") | The physical-layer frame allocation with flags. |
+| `map_page` | [`src/memory/paging/manager/api/mapping/map_page.rs:27`](../../src/memory/paging/manager/api/mapping/map_page.rs#L27 "map_page") | The core page-table map. |
+| `create_address_space` | [`src/memory/paging/manager/address_space/create.rs:48`](../../src/memory/paging/manager/address_space/create.rs#L48 "create_address_space") | Create a per-process address space. |
 | `switch_address_space` | `src/memory/paging/manager/address_space/switch.rs:21` | Switch the active address space. |
-| `struct IommuDomain` | `src/memory/iommu/domain.rs:31` | A device DMA domain (`allocate` at `:33`, `map` at `:57`). |
-| `struct PhysAddr` / `struct VirtAddr` | `src/memory/addr/phys.rs:19` / `virt.rs:19` | The two address newtypes. |
+| `struct IommuDomain` | [`src/memory/iommu/domain.rs:31`](../../src/memory/iommu/domain.rs#L31 "IommuDomain") | A device DMA domain (`allocate` at `:33`, `map` at `:57`). |
+| `struct PhysAddr` / `struct VirtAddr` | [`src/memory/addr/phys.rs:19`](../../src/memory/addr/phys.rs#L19 "PhysAddr") / `virt.rs:19` | The two address newtypes. |
 
 ## Wiring
 

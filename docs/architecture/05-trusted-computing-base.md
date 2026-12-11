@@ -5,10 +5,10 @@ Leaving ring 0 and leaving the TCB are different things. This page says which us
 ## Definitions
 
 - **Kernel**: code that runs at CPL 0. A bug in it can break every isolation property at once, because it can write any page table, any IOMMU table and the memory of any other process.
-- **TCB for a property**: every component whose misbehaviour can break that property. The TCB differs by property. Confidentiality of the private files of the Linux personality depends on vfs; it does not depend on the audio driver.
+- **TCB for a property**: every component whose misbehaviour can break that property. The TCB differs by property. Confidentiality of the Linux personality private files depends on vfs; it does not depend on the audio driver.
 - **Bounded trust**: a trusted userland component can break only the properties it is trusted for, because the kernel grants it only the capabilities those properties need. A bug in it is contained to its capabilities; a bug in the kernel is contained by nothing.
 
-The central adversary of the threat model is A1, a hostile capsule with the capabilities of only its manifest (the audit repository `docs/threat-model.md`, adversary table). Against A1 the question for each component is: if A1 compromises it, what does A1 gain beyond its own manifest?
+The threat model central adversary is A1, a hostile capsule with only its manifest capabilities (the adversary table in the threat model of the audit repository). Against A1 the question for each component is: if A1 compromises it, what does A1 gain beyond its own manifest?
 
 ## The job of the kernel
 
@@ -24,11 +24,11 @@ Everything else, including deciding which capsule may run, is userland.
 
 ## The general pattern: the kernel states facts, userland decides
 
-This is the shape of the network authority of the Linux personality ([12-target-network-authority.md](12-target-network-authority.md)), and it is the pattern of the whole target. The kernel records and reports facts it observed itself and cannot be told: who sent a message, what bytes a process started with, which programs a guest family ran, which capabilities a process holds. A userland authority reads those facts and makes the policy decision, and the kernel enforces the decision only through the capabilities the authority hands out and the ceiling it can never exceed.
+This is the shape of the Linux personality network authority ([12-target-network-authority.md](12-target-network-authority.md)), and it is the pattern of the whole target. The kernel records and reports facts it observed itself and cannot be told: who sent a message, what bytes a process started with, which programs a guest family ran, which capabilities a process holds. A userland authority reads those facts and makes the policy decision, and the kernel enforces the decision only through the capabilities the authority hands out and the ceiling it can never exceed.
 
 Two rules keep the facts trustworthy:
 
-1. **A fact is never derived from what the asker says about itself.** Today vfs serves the kernel-internal client as sender 0 and then takes a caller pid from the payload on trust (`userland/capsule_vfs/src/server/handlers/util.rs:53-56`); a fact source must stamp the sender itself. In the target the badge is that stamp.
+1. **A fact is never derived from what the asker says about itself.** Today vfs serves the kernel-internal client as sender 0 and then takes a caller pid from the payload on trust ([`userland/capsule_vfs/src/server/handlers/util.rs:55-58`](../../userland/capsule_vfs/src/server/handlers/util.rs#L55-L58 "resolve_caller")); a fact source must stamp the sender itself. In the target the badge is that stamp.
 2. **A fact is never silently dropped because it arrived early.** It is refused, so the operation fails, or buffered against an owner that exists. The seal gap violated this ([09-target-spawn-and-boot-trust.md](09-target-spawn-and-boot-trust.md), "The rule for kernel-recorded facts").
 
 Where else the pattern applies:
@@ -39,7 +39,7 @@ Where else the pattern applies:
 | Optional capabilities a capsule receives beyond what its proof covers (today bounded by the manifest and not proved, `src/kernel_core/process_spawn/capsule_spawn/runner/preflight.rs:81`) | The proved classes and the approved classes, recorded separately in the verdict and the measurement log | verifier for the grant; any remote verifier, from the log, for whether to trust it |
 | Which namespace a vfs request belongs to | the badge of the sender | vfs ([migration/vfs-guarded-trees.md](migration/vfs-guarded-trees.md)) |
 | Which device a driver may hold | The device table from enumeration; the measured digest of the holder | devmgr |
-| Whether a guest family may reach the network | The family supervisor, its generation, its kernel-recorded measured set and the personality kernel-set argv | `net.anon` and `net.socks5` in the interim; netgrant in the target ([12-target-network-authority.md](12-target-network-authority.md)) |
+| Whether a guest family may reach the network | The supervisor of the family, its generation, its kernel-recorded measured set and the kernel-set argv of the personality | `net.anon` and `net.socks5` in the interim; netgrant in the target ([12-target-network-authority.md](12-target-network-authority.md)) |
 
 ## Trusted userland components
 
@@ -68,4 +68,4 @@ Three mechanisms, all enforced by the kernel, turn "trusted" into a statement a 
 
 ## Today, for comparison
 
-Today every component in the table above is either ring 0 (init, the verifier, the loader, the device policy, the TPM driver, the volume, the name service) or relies on asking ring 0 about the capability word of a pid (vfs through `mk_cap_check`, `userland/capsule_vfs/src/server/fs_gate.rs:46`). The TCB for every property is therefore the whole kernel, 349,816 compiled lines, plus the service in question.
+Today every component in the table above is either ring 0 (init, the verifier, the loader, the device policy, the TPM driver, the volume, the name service) or relies on asking ring 0 about a pid capability word (vfs through `mk_cap_check`, [`userland/capsule_vfs/src/server/fs_gate.rs:50`](../../userland/capsule_vfs/src/server/fs_gate.rs#L50 "mk_cap_check")). The TCB for every property is therefore the whole kernel, 349,816 compiled lines, plus the service in question.

@@ -11,6 +11,7 @@ No code changes accompany this review. It is meant to be read and argued over be
 | File | Concern |
 |---|---|
 | [method.md](method.md) | How every number here was measured, with the scripts, so each one can be regenerated |
+| [method-checks.md](method-checks.md) | The per-module table, the ring-0 budget, and the system call, dead-code and citation checks |
 | [01-current-state.md](01-current-state.md) | What each part of `src/` does, its size, the privileged operation it needs and who calls it |
 | [02-syscall-surface-today.md](02-syscall-surface-today.md) | The 196 system calls as they are today, and how one is checked |
 | [03-docs-versus-code.md](03-docs-versus-code.md) | Places where the project documents and its code disagree |

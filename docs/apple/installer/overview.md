@@ -14,7 +14,7 @@ installation data volume after checking it, and writes the script that
 registers the stage as the boot object of that installation from recoveryOS.
 It also removes all of it again. the installation of macOS stays the
 default and is never named by a command the installer runs
-(`src/guard.rs`).
+(`tools/nonos-install-mac/src/guard.rs`).
 
 The boot policy of Apple is per installation: lowering it, and registering a
 custom boot object, are done in the recoveryOS of that installation, entered
@@ -49,11 +49,11 @@ flowchart LR
   (`build.rs`); a build without them stops.
 - **Development** (`--features dev-trust`): also accepts `--dev-trust
   <dir>`, scratch keys from a directory, and prints a red banner on every
-  run (`src/dev_trust.rs`).
+  run (`tools/nonos-install-mac/src/dev_trust.rs`).
 - **Partition** (`--features partition`): adds `partition` and the
   partition half of `uninstall`. A build of it, debug or release, stops at
   compile time unless `RUSTFLAGS="--cfg release_partition_reviewed"` is
-  given (`src/main.rs`). A build without the feature carries no code that
+  given (`tools/nonos-install-mac/src/main.rs`). A build without the feature carries no code that
   resizes a container or erases a partition.
 
 ## Where it sits

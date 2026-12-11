@@ -34,14 +34,14 @@ the code decides, and these pages follow it:
   (`scripts/check_syscall_args.py:17-40`): 105 calls at this commit, with the
   other 25 unchecked. Several lists are wrong. For `MICL`, the file puts an op
   code second, while `sys_ipc_call` takes no op code and ends with a timeout
-  (`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:52-59`). For `MPGT`,
+  ([`src/syscall/microkernel/ipc/call/sys_ipc_call.rs:33-40`](../../src/syscall/microkernel/ipc/call/sys_ipc_call.rs#L33-L40 "sys_ipc_call")). For `MPGT`,
   `sys_pio_grant` takes a BAR index and flags where the file lists a port range
   (`src/syscall/microkernel/dispatch/pio.rs:31-34`). For `MIRA` and `MIRP`,
   `sys_irq_ack` and `sys_irq_poll` take a grant id where the file lists a slot
   (`src/syscall/microkernel/irq/ack.rs:38`,
   `src/syscall/microkernel/irq/poll.rs:42`). For `GDIM`,
   `handle_display_dimensions` takes four arguments where the file lists two
-  (`src/syscall/dispatch/router/graphics_backend.rs:50`). For `MPCW`, the file
+  ([`src/syscall/dispatch/router/graphics_backend.rs:52`](../../src/syscall/dispatch/router/graphics_backend.rs#L52 "handle_display_dimensions")). For `MPCW`, the file
   gives the value as a `u32`, and `u16_arg` refuses anything wider than 16 bits
   ([`src/syscall/microkernel/dispatch/debug.rs:36-41`](../../src/syscall/microkernel/dispatch/debug.rs#L36-L41 "u16_arg")).
 - The `[limits]` section of `abi/syscalls.toml` publishes `max_mmap_bytes` as

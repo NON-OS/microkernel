@@ -6,14 +6,14 @@ Findings: NKA-2026-020 (medium), NKA-2026-021 (low). Target design: [09-target-s
 
 ### The live path
 
-One function loads every capsule: `load_elf_entry_into` (`src/elf/loader/global.rs:54-58`), called from exactly one place, `load_elf_into_pid` in the install step of the spawn gate (`src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`). Under the global `ELF_LOADER` spin lock it:
+One function loads every capsule: `load_elf_entry_into` ([`src/elf/loader/global.rs:47-51`](../../../src/elf/loader/global.rs#L47-L51 "load_elf_entry_into")), called from exactly one place, `load_elf_into_pid` in the install step of the spawn gate ([[`src/elf/loader/global.rs:35`](../../../src/elf/loader/global.rs#L35 "init_elf_loader")](../../../src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs#L34 "load_elf_entry_into")). Under the global `ELF_LOADER` spin lock it:
 
 1. Parses and validates the ELF header and program-header bounds (`src/elf/loader/core/loader/load_entry_into.rs:29-32`).
-2. Picks a base: a fixed one for `ET_EXEC`, a random one for a PIE, or refuses when no entropy answers (`src/elf/loader/core/loader/base_addr.rs:25-32`).
-3. For each `PT_LOAD`, allocates a fresh frame per page, maps it into the target ASID and copies the file bytes in through the direct map (`src/elf/loader/core/load_segment/run.rs:32-53`, `src/elf/loader/core/load_segment/populate_page.rs:32-59`).
-4. Applies `R_X86_64_RELATIVE` relocations from `DT_RELA`: for each entry it checks the eight bytes lie in a writable `PT_LOAD` range, translates one virtual address, and stores `base + r_addend` at `DIRECTMAP_BASE + pa` (`src/elf/loader/core/relocate.rs:54-125`).
-5. Drops write on every page of `PT_GNU_RELRO` (`src/elf/loader/core/relro.rs:34-60`).
-6. Returns `base + e_entry` for a PIE (`src/elf/loader/core/loader/base_addr.rs:34-40`).
+2. Picks a base: a fixed one for `ET_EXEC`, a random one for a PIE, or refuses when no entropy answers ([`src/elf/loader/core/loader/base_addr.rs:25-32`](../../../src/elf/loader/core/loader/base_addr.rs#L25-L32 "load_base")).
+3. For each `PT_LOAD`, allocates a fresh frame per page, maps it into the target ASID and copies the file bytes in through the direct map (`src/elf/loader/core/load_segment/run.rs:32-53`, [`src/elf/loader/core/load_segment/populate_page.rs:34-53`](../../../src/elf/loader/core/load_segment/populate_page.rs#L34-L53 "populate_page")).
+4. Applies `R_X86_64_RELATIVE` relocations from `DT_RELA`: for each entry it checks the eight bytes lie in a writable `PT_LOAD` range, translates one virtual address, and stores `base + r_addend` at `DIRECTMAP_BASE + pa` ([`src/elf/loader/core/relocate.rs:75-125`](../../../src/elf/loader/core/relocate.rs#L75-L125 "DT_RELA")).
+5. Drops write on every page of `PT_GNU_RELRO` ([`src/elf/loader/core/relro.rs:33-59`](../../../src/elf/loader/core/relro.rs#L33-L59 "PT_GNU_RELRO")).
+6. Returns `base + e_entry` for a PIE ([`src/elf/loader/core/entry.rs:35`](../../../src/elf/loader/core/entry.rs#L35 "entry_point")).
 
 The capsules are static PIEs: the user target passes `-pie` and `relocation-model = "pic"` (`userland/x86_64-nonos-user.json`), and no capsule start code relocates itself, so step 4 is what makes their GOTs non-null; `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:29-33` says so.
 
@@ -23,17 +23,17 @@ The input is trusted by signature but not by construction: the ELF of every caps
 
 | Part | phys | Callers outside `src/elf` |
 |---|---:|---|
-| The live path above, with `types`, `errors`, `aslr` | about 3,160 | `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`; `init_elf_loader` at `src/kernel_core/init/entry/init_runtime.rs:45` |
-| `load_executable_into`, `load_parts`, `runtime_load`, `build_image`, `section_queries`, `parse_dynamic`, `parse_sections`, `image/` | about 990 | None: reached only from `load_elf_executable` and `load_elf_executable_into` (`src/elf/loader/global.rs:48-64`), which nothing outside `src/elf` calls |
+| The live path above, with `types`, `errors`, `aslr` | about 3,160 | `src/kernel_core/process_spawn/capsule_spawn/runner/install/load_elf_into_pid.rs:34`; `init_elf_loader` at [`src/kernel_core/init/entry/init_runtime.rs:45`](../../../src/kernel_core/init/entry/init_runtime.rs#L45 "init_elf_loader") |
+| `load_executable_into`, `load_parts`, `runtime_load`, `build_image`, `section_queries`, `parse_dynamic`, `parse_sections`, `image/` | about 990 | None: reached only from `load_elf_executable` and `load_elf_executable_into` ([`src/elf/loader/global.rs:35-51`](../../../src/elf/loader/global.rs#L35-L51 "init_elf_loader")), which nothing outside `src/elf` calls |
 | `libmgr`, `got`, `symbol`, `hash`, `dynlink`, `reloc`, `embedded`, `cache`, `init`, `fini`, `interpreter`, `tls`, `auxv`, `stack`, `process`, `minimal` | 7,304 | None |
 
 The 61 strings `"... load_elf_executable error:"` in the per-capsule `spawn.rs` files are log tags (`debug_tag`), not calls.
 
-The dead dynamic-linking code is unsafe in a way the live code is not: it dereferences user virtual addresses from ring 0 with no translation, for example the stack builder (`src/elf/stack/setup/push.rs:31-36`) and the GOT writer (`src/elf/got/table/access.rs:39-47`), and `write_irelative` calls a function pointer read from the image, in ring 0 (`src/elf/reloc/apply/write.rs:80-86`). None of it runs today. All of it is deleted in step 1.
+The dead dynamic-linking code is unsafe in a way the live code is not: it dereferences user virtual addresses from ring 0 with no translation, for example the stack builder (src/elf/stack/setup/push.rs:31-36 (deleted)) and the GOT writer (src/elf/got/table/access.rs:39-47 (deleted)), and `write_irelative` calls a function pointer read from the image, in ring 0 (src/elf/reloc/apply/write.rs:80-86 (deleted)). None of it runs today. All of it is deleted in step 1.
 
 ### The embedded boot capsules and the spawn plan
 
-The ELF of each boot capsule is an `include_bytes!` of its userland build output, and its certificate, manifest and trailer come through `baked_trust!` (for example `src/userspace/capsule_linux/embed.rs:22`, `src/security/nonos_trust_anchor/baked_trust.rs:23-27`); there are 147 `include_bytes!` and 422 `baked_trust!` sites in `src/`. The spawn plan of Init, in ring 0, calls the spawn function of each capsule through `spawn_plan::boot::capsule` (`src/userspace/init/spawn_plan/boot.rs:28`) and `capsule_boot::run` (`src/userspace/init/capsule_boot/run.rs:31`); that function builds the spec and calls `spawn_verified`, as the nvme driver does (`src/hardware/nvme_capsule/spawn.rs:45-65`).
+Each boot capsule ELF is an `include_bytes!` of its userland build output, and its certificate, manifest and trailer come through `baked_trust!` (for example [`src/userspace/capsule_linux/embed.rs:22`](../../../src/userspace/capsule_linux/embed.rs#L22 "LINUX_ELF"), [`src/security/nonos_trust_anchor/baked_trust.rs:23-27`](../../../src/security/nonos_trust_anchor/baked_trust.rs#L23-L27 "baked_trust")); there are 147 `include_bytes!` and 422 `baked_trust!` sites in `src/`. The spawn plan of init, in ring 0, calls each capsule spawn function through `spawn_plan::boot::capsule` ([`src/userspace/init/spawn_plan/boot.rs:28`](../../../src/userspace/init/spawn_plan/boot.rs#L28 "capsule")) and `capsule_boot::run` ([`src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs:27`](../../../src/kernel_core/process_spawn/capsule_spawn/runner/verified.rs#L27 "spawn_verified")); that function builds the spec and calls `spawn_verified`, as the nvme driver does ([`src/hardware/nvme_capsule/spawn.rs:65-68`](../../../src/hardware/nvme_capsule/spawn.rs#L65-L68 "spawn_verified")).
 
 ### Linux guests
 
@@ -41,7 +41,7 @@ The personality already loads guests from userland: it parses the ELF, maps segm
 
 ## The boundary failure
 
-Ring 0 acts on numbers a capsule image chooses: where to write (`r_offset`), what to write (`base + r_addend`), where to start (`e_entry`), how far to walk (`PT_GNU_RELRO` size). Each check that bounds them is a check the kernel can get wrong, and when it does the result is a kernel write (NKA-2026-020, through a store at `src/elf/loader/core/relocate.rs:122` that can cross into the physically next frame) or a kernel halt (NKA-2026-021, through the overflow at `src/elf/loader/core/loader/base_addr.rs:36` with `panic = "abort"`, and the unbounded walk at `src/elf/loader/core/relro.rs:47-57` under the global lock of `src/elf/loader/global.rs:34`).
+Ring 0 acts on numbers a capsule image chooses: where to write (`r_offset`), what to write (`base + r_addend`), where to start (`e_entry`), how far to walk (the size of `PT_GNU_RELRO`). Each check that bounds them is a check the kernel can get wrong, and when it does the result is a kernel write (NKA-2026-020, through a store at `src/elf/loader/core/relocate.rs:122` that can cross into the physically next frame) or a kernel halt (NKA-2026-021, through the overflow at src/elf/loader/core/loader/base_addr.rs:36 (the add now checked in `entry_point`, [`src/elf/loader/core/entry.rs:35`](../../../src/elf/loader/core/entry.rs#L35 "entry_point")) with `panic = "abort"`, and the unbounded walk at [`src/elf/loader/core/relro.rs:38-48`](../../../src/elf/loader/core/relro.rs#L38-L48 "PT_GNU_RELRO") under the global lock of `src/elf/loader/global.rs:34`).
 
 ## Target design
 
@@ -68,7 +68,7 @@ Note section .note.nonos.start, type PT_NOTE
 
 ### Interim system call: drop write on the pages of one
 
-Needed in step 4, before the object model exists. The memory family of Today has only `MMAP` and `MUMP` (`abi/syscalls.toml:352`, `abi/syscalls.toml:358`).
+Needed in step 4, before the object model exists. The memory family today has only `MMAP` and `MUMP` ([`abi/syscalls.toml:386`](../../../abi/syscalls.toml#L386 "desc.MMAP"), [`abi/syscalls.toml:392`](../../../abi/syscalls.toml#L392 "desc.MUMP")).
 
 ```toml
 [desc.MPRS]          # MkProtectSelf
@@ -111,7 +111,7 @@ pub fn load_digest(image: &[u8]) -> Result<[u8; 32], LoadError>;
 
 Each step ships and is tested on its own; each preserves the invariant named with it.
 
-1. **Delete the dead ELF code.** With an evidence report and with the proof bindings that point at the deleted code (the `Bounds` model binding to `src/elf/reloc`, `verification/lean/REFINEMENT.md:46`, and `ElfReloc`) rebound to the live relocator and re-extracted with Charon and Aeneas, none retired, as [15-decisions.md](../15-decisions.md) records; the same change widens the proof corpus root to the extraction and the other proof directories, and one root-change note for the next seal records both ([13-migration-plan.md](../13-migration-plan.md)). The figure in [04-classification.md](../04-classification.md) of 7,304 lines with no caller outside `src/elf`, plus the roughly 990 dead lines inside `src/elf/loader` (`load_elf_executable`, `load_elf_executable_into` and what only they reach), is the check on that report. Build every Cargo profile and every `nonos-mk-*` recipe.
+1. **Delete the dead ELF code.** With an evidence report and with the proof bindings that point at the deleted code (the `Bounds` model binding to `src/elf/reloc`, [`verification/lean/REFINEMENT.md:41`](../../../verification/lean/REFINEMENT.md#L41 "Bounds"), and `ElfReloc`) rebound to the live relocator and re-extracted with Charon and Aeneas, none retired, as [15-decisions.md](../15-decisions.md) records; the same change widens the proof corpus root to the extraction and the other proof directories, and one root-change note for the next seal records both ([13-migration-plan.md](../13-migration-plan.md)). The figure in [04-classification.md](../04-classification.md) of 7,304 lines with no caller outside `src/elf`, plus the roughly 990 dead lines inside `src/elf/loader` (`load_elf_executable`, `load_elf_executable_into` and what only they reach), is the check on that report. Build every Cargo profile and every `nonos-mk-*` recipe.
    *Invariant*: the one load path, `load_elf_entry_into`, is byte-for-byte unchanged. *Test*: the build; a boot of the default image shows the same `[LAUNCH]` lines (`nonos-launch-trace`).
 2. **Land the in-place fixes.** The page-safe store primitive for the relocation store, the alignment and page-crossing refusal, checked entry arithmetic with the entry inside an executable `PT_LOAD`, RELRO bounded to the image.
    *Invariant*: every image that loaded before loads after, unless it has an unaligned or page-crossing `RELATIVE` entry, an entry outside its executable segments or a RELRO span outside the image. *Test*: the harnesses of the audit for NKA-2026-020 and NKA-2026-021 as host tests over the real files.
@@ -125,8 +125,8 @@ Each step ships and is tested on its own; each preserves the invariant named wit
    *Invariant*: as step 4. *Test*: as step 1.
 7. **Move mapping to userland.** When the object model address-space, MemoryObject and verdict calls exist ([13-migration-plan.md](../13-migration-plan.md), phase 3), init and the installer load through the `nonos_load` library; the kernel refuses a start whose `D_load` differs from those of the verdict. `src/elf` is deleted.
    *Invariant*: the set of images that run, and the measurement recorded for each, are the same as after step 5. *Test*: boot every profile; compare the attestation registry before and after.
-8. **Replace the embeds with the boot package.** One section of the kernel image holds the four artefacts of every boot capsule and the spawn plan of the init; the 147 `include_bytes!` and 422 `baked_trust!` sites and the per-capsule `embed.rs` files are deleted.
-   *Invariant*: the kernel image signed bytes still cover every boot capsule. *Test*: the signature check of the bootloader (`nonos-bootloader/src/kernel_verify/verify.rs:29`) over the new image; the boot set spawns.
+8. **Replace the embeds with the boot package.** One section of the kernel image holds the four artefacts of every boot capsule and the spawn plan of init; the 147 `include_bytes!` and 422 `baked_trust!` sites and the per-capsule `embed.rs` files are deleted.
+   *Invariant*: the kernel image signed bytes still cover every boot capsule. *Test*: the bootloader signature check ([`nonos-bootloader/src/kernel_verify/verify.rs:34`](../../../nonos-bootloader/src/kernel_verify/verify.rs#L34 "verify_kernel_crypto")) over the new image; the boot set spawns.
 
 ## Do the in-place fixes stay necessary?
 

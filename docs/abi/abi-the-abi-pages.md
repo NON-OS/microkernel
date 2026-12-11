@@ -20,7 +20,7 @@ Part of [The NONOS ABI](README.md).
 reference built from the dispatch arms: the registers of every broker call, the
 output records, the device record, the class IDs and the errors.
 `nonos-ci/run-static-checks.sh` greps it for the broker call names (`abi_doc`,
-`nonos-ci/run-static-checks.sh:1850`), so it is kept in step with the handlers.
+[`nonos-ci/run-static-checks.sh:2019`](../../nonos-ci/run-static-checks.sh#L2019 "abi_doc")), so it is kept in step with the handlers.
 [Broker](broker.md) is the fuller narrative of the same surface.
 
 ## What the ABI is made of
@@ -28,10 +28,10 @@ output records, the device record, the class IDs and the errors.
 The code is the authority. Three things in the kernel decide every call:
 
 - `REGISTRY` lists every number the kernel accepts, one table per family
-  (`src/syscall/abi/registry/mod.rs:30-31`). There are 196 calls in 0.9.3.5,
+  ([`src/syscall/abi/registry/mod.rs:33-34`](../../src/syscall/abi/registry/mod.rs#L33-L34 "REGISTRY")). There are 196 calls in 0.9.3.5,
   listed in [Syscalls](syscalls.md).
 - `is_allowed` decides which capability admits which call
-  (`src/syscall/contract/cap_table/mod.rs:29-35`). The 40 capability bits are
+  ([`src/syscall/contract/cap_table/mod.rs:38-44`](../../src/syscall/contract/cap_table/mod.rs#L38-L44 "is_allowed")). The 40 capability bits are
   listed in [Capabilities](capabilities.md).
 - `SyscallResult::error` turns a refusal into a negative errno
   ([`src/syscall/types/result.rs:36-38`](../../src/syscall/types/result.rs#L36-L38 "error")). The codes are listed in

@@ -35,17 +35,17 @@ src/services/
 
 | Item | Where | What it does |
 |---|---|---|
-| `register_endpoint` | `src/services/registry.rs:42` | Add a named/ported endpoint for a pid. |
-| `lookup_service` / `lookup_port` | `src/services/registry.rs:66` / `:70` | Find an endpoint by name or port. |
-| `NETWORK_SERVICES` | `src/services/registry/policy.rs:26` | The 11 services that need the Network bit (`net.core`..`net.socks5`). |
-| `required_caps` | `src/services/registry/policy.rs:40` | OR the Network bit onto the caps of a network service. |
-| `struct ServiceEndpoint` | `src/services/registry/endpoint.rs:22` | A name/port/pid/caps record. |
-| `caller_may_reach` | `src/services/registry/peers_check.rs:54` | The reachability policy check. |
-| `check_service_cap` | `src/services/caps/check.rs:25` | Verify a caller holds the caps of a service. |
-| `struct Supervised` | `src/services/lifecycle/supervisor.rs:23` | A supervised capsule: name + state fn + spawn fn. |
-| `Supervised::tick` | `src/services/lifecycle/supervisor.rs:29` | Respawn dead capsules per the restart policy. |
-| `should_respawn` | `src/services/lifecycle/state/respawn.rs:32` | The restart gate. |
-| `is_alive` | `src/services/lifecycle/state/liveness.rs:40` | Whether a capsule pid+generation is still live. |
+| `register_endpoint` | [`src/services/registry.rs:68`](../../src/services/registry.rs#L68 "register_endpoint") | Add a named/ported endpoint for a pid. |
+| `lookup_service` / `lookup_port` | [`src/services/registry.rs:86`](../../src/services/registry.rs#L86 "lookup_service") / `:70` | Find an endpoint by name or port. |
+| `NETWORK_SERVICES` | [`src/services/registry/policy.rs:26`](../../src/services/registry/policy.rs#L26 "NETWORK_SERVICES") | The 11 services that need the Network bit (`net.core`..`net.socks5`). |
+| `required_caps` | [`src/services/registry/policy.rs:88`](../../src/services/registry/policy.rs#L88 "required_caps") | OR the Network bit onto a network service caps. |
+| `struct ServiceEndpoint` | [`src/services/registry/endpoint.rs:22`](../../src/services/registry/endpoint.rs#L22 "ServiceEndpoint") | A name/port/pid/caps record. |
+| `caller_may_reach` | [`src/services/registry/peers_check.rs:58`](../../src/services/registry/peers_check.rs#L58 "caller_may_reach") | The reachability policy check. |
+| `check_service_cap` | [`src/services/caps/check.rs:25`](../../src/services/caps/check.rs#L25 "check_service_cap") | Verify a caller holds a service caps. |
+| `struct Supervised` | [`src/services/lifecycle/supervisor.rs:23`](../../src/services/lifecycle/supervisor.rs#L23 "Supervised") | A supervised capsule: name + state fn + spawn fn. |
+| `Supervised::tick` | [`src/services/lifecycle/supervisor.rs:29`](../../src/services/lifecycle/supervisor.rs#L29 "tick") | Respawn dead capsules per the restart policy. |
+| `should_respawn` | [`src/services/lifecycle/state/respawn.rs:32`](../../src/services/lifecycle/state/respawn.rs#L32 "should_respawn") | The restart gate. |
+| `is_alive` | [`src/services/lifecycle/state/liveness.rs:40`](../../src/services/lifecycle/state/liveness.rs#L40 "is_alive") | Whether a capsule pid+generation is still live. |
 
 ## Wiring
 

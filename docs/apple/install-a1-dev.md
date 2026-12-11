@@ -16,7 +16,7 @@ the volume group of macOS, its volumes and its Full Security policy are never
 named by any command the installer runs: every step reads macOS group
 from the running system first and refuses it
 (`tools/nonos-install-mac/src/guard.rs`, `nonos_group`, `plan_remove`;
-tested in `src/tests/m5_tests.rs` on the M5 recorded `diskutil` output).
+tested in `tools/nonos-install-mac/src/tests/m5_tests.rs` on the recorded `diskutil` output of the M5).
 
 ```mermaid
 sequenceDiagram
@@ -36,8 +36,8 @@ sequenceDiagram
 ## Before starting
 
 - A Time Machine backup that has completed. `prepare` reads `tmutil
-  latestbackup` and stops without one (`src/flow_prepare.rs`).
-- At least 60 GB free in the container of macOS (`MIN_FREE` in `src/guard.rs`).
+  latestbackup` and stops without one (`tools/nonos-install-mac/src/flow_prepare.rs`).
+- At least 60 GB free in the macOS container (`MIN_FREE` in `tools/nonos-install-mac/src/guard.rs`).
 - A USB drive, and time for a full macOS reinstall in step 4.
 
 ## 1. On the build host
@@ -99,7 +99,7 @@ the steps below run it from that folder. Its log is
 `~/Library/Logs/nonos-install-mac.log`; keep it with the run. It records
 what it makes twice, in `~/Library/Application Support/NONOS/` and in
 root copy, `/private/var/db/nonos-install/install-record.txt`, and acts
-only when the two are the same record (`src/records.rs`).
+only when the two are the same record (`tools/nonos-install-mac/src/records.rs`).
 
 ## 3. Add the NONOS volume
 
@@ -144,11 +144,11 @@ the rest may be skipped. Then shut down and start the default macOS again
 expands `$A1` before `sudo` runs. In a new terminal, set `A1` again first.
 
 It checks `boot.bin` against that SHA-256 and both signatures before it
-writes anything (`src/verify.rs`). It finds the NONOS volume group,
+writes anything (`tools/nonos-install-mac/src/verify.rs`). It finds the NONOS volume group,
 refusing those of macOS, and records it. If FileVault is on for NONOS, it asks for
 the password of the NONOS account to unlock the data volume. It writes
 `boot.bin`, `recovery.sh` and a copy of the record to `NONOS -
-Data/nonos-install/`, onto that volume only (`write_on` in `src/files.rs`
+Data/nonos-install/`, onto that volume only (`write_on` in `tools/nonos-install-mac/src/files.rs`
 checks the folder device). It prints the recoveryOS command and the
 SHA-256 of `recovery.sh`: write that SHA-256 down.
 
@@ -169,7 +169,7 @@ the SHA-256 from step 5; if it does not, stop here. Then run:
 
 The script checks that this is NONOS paired one true recoveryOS, that
 each volume it names is in the group of NONOS, and that `boot.bin` is still the
-verified one (`src/recovery.rs`). `bputil` then warns that it is lowering
+verified one (`tools/nonos-install-mac/src/recovery.rs`). `bputil` then warns that it is lowering
 the security of this one installation and asks for an administrator
 user name and password; `kmutil configure-boot` asks for a password again.
 It ends with "done". Photograph the terminal. Its log is kept beside
@@ -205,18 +205,18 @@ From the default macOS:
     sudo target/release/nonos-install-mac uninstall
 
 It removes exactly the volume group it recorded, and nothing if there is no
-record or the record names anything else (`src/flow_uninstall.rs`). A
+record or the record names anything else (`tools/nonos-install-mac/src/flow_uninstall.rs`). A
 recorded group that is already gone counts as removed. If it stops with
 `RecordsDiffer` and your copy is the right one,
 `sudo target/release/nonos-install-mac uninstall --adopt-user-record`
 checks your copy against the disk (never the group of macOS, only NONOS
-volumes; `src/adopt.rs`), keeps it as the copy of the root too, and uninstalls.
+volumes; `tools/nonos-install-mac/src/adopt.rs`), keeps it as root copy too, and uninstalls.
 
 The startup picker then stops offering NONOS, since it lists volume groups.
 The boot policy recoveryOS made in step 6 stays in the iSC partition of Apple,
 at `/System/Volumes/iSCPreboot/<the removed group UUID>`; it names a
 group that no longer exists, so no boot reads it, and the installer never
-writes that partition (`src/boot_policy.rs`). `bputil -d` from macOS shows
+writes that partition (`tools/nonos-install-mac/src/boot_policy.rs`). `bputil -d` from macOS shows
 the policy of macOS unchanged. If Startup Disk was ever set to NONOS, set it
 back to `Macintosh HD` (System Settings, General, Startup Disk). Both the
 folder and the behaviour of the picker are yet to be confirmed on the M5 with a

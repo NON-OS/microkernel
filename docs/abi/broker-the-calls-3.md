@@ -17,7 +17,7 @@ array to `EPERM` ([`src/syscall/microkernel/mmio/errno_map.rs:25-39`](../../src/
 
 Every record is `repr(C)`, little-endian, and the same in the kernel and in the
 libc copy under `userland/libc/src/broker/types/`. `DeviceRecord` asserts its
-size at compile time (`src/hardware/broker/device/record.rs:65`).
+size at compile time ([`src/hardware/broker/device/record.rs:49`](../../src/hardware/broker/device/record.rs#L49 "DeviceRecord")).
 
 An `I2C_HID` record reuses fields: `hid_record` puts the 7-bit I2C address in
 `vendor`, the HID descriptor register in `device`, the host controller slot in

@@ -107,9 +107,9 @@ These items were reported working on one machine: Wi-Fi on the Realtek RTL8821CE
   - The Qwen install refusal: `WHY_NO_MEMORY` in [`userland/market_proto/src/reason/volume.rs:54-58`](../../userland/market_proto/src/reason/volume.rs#L54-L58 "WHY_NO_MEMORY").
   - 8G by default, and the help on 2G: `mem` in `tools/nonos_qemu/__main__.py:64`.
 - USB stick
-  - 384 MiB for the table, store, plan and ESP: `USB_MB` in [`tools/nonos_seal/media.py:38`](../../tools/nonos_seal/media.py#L38 "USB_MB").
-  - The Qwen3 0.6B tier laid past the ESP: `STICK_TIER` in [`tools/nonos_seal/media.py:44`](../../tools/nonos_seal/media.py#L44 "STICK_TIER").
-  - 1 MiB kept for the backup table: `GPT_TAIL` in [`tools/nonos_seal/media.py:47`](../../tools/nonos_seal/media.py#L47 "GPT_TAIL").
+  - 384 MiB for the table, store, plan and ESP: `USB_MB` in [`tools/nonos_seal/media.py:30`](../../tools/nonos_seal/media.py#L30 "USB_MB").
+  - The Qwen3 0.6B tier laid past the ESP: `STICK_TIER` in [`tools/nonos_seal/media.py:36`](../../tools/nonos_seal/media.py#L36 "STICK_TIER").
+  - 1 MiB kept for the backup table: `GPT_TAIL` in [`tools/nonos_seal/media.py:39`](../../tools/nonos_seal/media.py#L39 "GPT_TAIL").
   - The size of the model file: `QWEN3` in [`userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs:29-33`](../../userland/capsule_linux/src/linux/file/models/pinned_qwen3.rs#L29-L33 "QWEN3").
 - A disk to install to
   - The drivers the installer asks: `ALL` in `userland/nonos_blk_client/src/driver/table.rs`.

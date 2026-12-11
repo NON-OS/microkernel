@@ -55,7 +55,7 @@ Not tested in this release.
   - The ESP as a FAT drive, the virtio data disk and the blank NVMe disk, or that disk alone: `disks` in [`tools/nonos_qemu/machine.py:87-103`](../../tools/nonos_qemu/machine.py#L87-L103 "disks").
   - The blank disk is 8 GiB: `INSTALL_TARGET_GB` in [`tools/nonos_qemu/machine.py:23`](../../tools/nonos_qemu/machine.py#L23 "INSTALL_TARGET_GB").
   - The data disk made from the image: `prepare` in [`tools/nonos_qemu/disk.py:181-185`](../../tools/nonos_qemu/disk.py#L181-L185 "prepare").
-  - A boot of the installed disk reads no image: `main` in [`tools/nonos_qemu/__main__.py:182-195`](../../tools/nonos_qemu/__main__.py#L182-L195 "prepare").
+  - A boot of the installed disk reads no image: `prepare` in [`tools/nonos_qemu/disk.py:181`](../../tools/nonos_qemu/disk.py#L181 "prepare").
 
 ## See also
 

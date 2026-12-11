@@ -59,7 +59,7 @@ Its main user is `allocate_kernel_stack`, which gives every process a kernel-onl
 
 One piece exists in the tree and is not used to boot in this release:
 
-- `init_all_memory_subsystems` would start every memory module from a fixed 1 MiB to 1 GiB span, but the boot path does not call it ([`src/memory/unified/system.rs:28-39`](../../src/memory/unified/system.rs#L28-L39 "init_all_memory_subsystems")).
+- `init_all_memory_subsystems` would start every memory module from a fixed 1 MiB to 1 GiB span, but the boot path does not call it ([`src/memory/unified/system.rs:23-34`](../../src/memory/unified/system.rs#L23-L34 "init_all_memory_subsystems")).
 
 ## Limits
 

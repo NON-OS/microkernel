@@ -6,7 +6,7 @@ Check a NONOS build yourself: what is pinned, where the reproducible boundary ru
 
 The artifacts in `result/` are built to be reproducible: the same commit and the same `nonos.toml` should give the same bytes on any machine. [Enrollment](../overview/glossary-dma-pool.md#enrollment) and signing sit outside that tree, because the [seal](../overview/glossary-rollback-index.md#seal) signs and enrolls with keys the build never sees; with the same keys they are deterministic too, each [STARK proof](../overview/glossary-stark-proof.md#stark-proof) blinding derived under the enroll key (`BOUNDARY`, [`tools/nix/manifest.py:25-29`](../../tools/nix/manifest.py#L25-L29 "BOUNDARY")). The boundary is the tree the flake `artifacts` function writes: the kernel ELF, every [capsule](../overview/glossary-boot-root-record.md#capsule) ELF, the Linux userland, the loader EFI binary and the bill of materials (`artifacts`, [`tools/nix/artifacts.nix:1-15`](../../tools/nix/artifacts.nix#L1-L15 "artifacts")).
 
-The sealed image still traces back to the source. The last check of the seal rebuilds the kernel and the loader from the tree with `nix build` and stops unless they are the bytes it sealed (`reproduced`, [`tools/nonos_seal/verify.py:70-86`](../../tools/nonos_seal/verify.py#L70-L86 "reproduced")).
+The sealed image still traces back to the source. The seal last check rebuilds the kernel and the loader from the tree with `nix build` and stops unless they are the bytes it sealed (`reproduced`, [`tools/nonos_seal/verify.py:70-86`](../../tools/nonos_seal/verify.py#L70-L86 "reproduced")).
 
 ## What is pinned
 
@@ -18,12 +18,12 @@ The sealed image still traces back to the source. The last check of the seal reb
 | git dependencies | STARKs by the flake input, and every other one by tree hash in [git-sources.json](../../tools/nix/git-sources.json) |
 | C sources and the Zig, CMake and llama.cpp releases | name, URL and hash in [sources.txt](../../tools/nix/sources.txt), 47 entries: a sha256 for each tarball, a commit and Nix tree hash for llama.cpp |
 | CMake, Go and clang from nixpkgs | a version asserted when the flake evaluates (`assert`, [`tools/nix/pins.nix:75-78`](../../tools/nix/pins.nix#L75-L78 "assert")) |
-| the lock of the standard library for `-Zbuild-std` | a committed copy, held to the toolchain by the `rust-src-lock` check (`rustSrcLock`, `tools/nix/checks.nix:293-298`) |
-| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, `tools/nix/checks.nix:287-292`) |
+| the standard library lock for `-Zbuild-std` | a committed copy, held to the copy in the toolchain by the `rust-src-lock` check (`rustSrcLock`, [`tools/nix/checks.nix:508-513`](../../tools/nix/checks.nix#L508-L513 "rustSrcLock")) |
+| the committed BusyBox binary | held to a BusyBox built from source by the `busybox-source` check (`busybox`, [`tools/nix/checks.nix:501-506`](../../tools/nix/checks.nix#L501-L506 "busybox")) |
 | GitHub Actions | each action by commit hash, such as `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` |
 | the devcontainer | the Debian base image by digest, and Nix 2.34.6 by the sha256 of its installer (`NIX_INSTALLER_SHA256`, `.devcontainer/Dockerfile:6-27`) |
 
-Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, `tools/nix/checks.nix:274-276`).
+Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or the `starks-pin` check fails (`starks`, [`tools/nix/checks.nix:460-462`](../../tools/nix/checks.nix#L460-L462 "starks")).
 
 ## How the build keeps the host out
 
@@ -32,8 +32,8 @@ Every `Cargo.lock` that uses STARKs must name the commit `flake.lock` pins, or t
 - Every artifact carries the time of the commit, never that of the clock: `SOURCE_DATE_EPOCH` is the flake `lastModified` (`epoch`, [`tools/nix/image.nix:45-46`](../../tools/nix/image.nix#L45-L46 "epoch")).
 - The kernel build script asks git for the commit; in the sandbox a small shim answers with the commit the flake was evaluated at (`gitShim`, [`tools/nix/image.nix:33-42`](../../tools/nix/image.nix#L33-L42 "gitShim")).
 - The Nix fixup phase is turned off, so nothing strips or patches a NONOS binary after it is built (`dontFixup`, [`tools/nix/rustbuild.nix:32-35`](../../tools/nix/rustbuild.nix#L32-L35 "dontFixup")).
-- Every C file built into the kernel or a capsule goes through the one pinned clang, and the Linux userland through the pinned Zig, so no host compiler reaches an artifact (`llvm`, `tools/nix/pins.nix:20-27`).
-- The FAT volume serial and every timestamp on the [ESP](../overview/glossary-dma-pool.md#esp), the USB image and the ISO are fixed values (`IMAGE_DATE`, [`tools/nonos_seal/media.py:50-52`](../../tools/nonos_seal/media.py#L50-L52 "IMAGE_DATE")).
+- Every C file built into the kernel or a capsule goes through the one pinned clang, and the Linux userland through the pinned Zig, so no host compiler reaches an artifact (`llvm`, [`tools/nix/pins.nix:23-30`](../../tools/nix/pins.nix#L23-L30 "zig")).
+- The FAT volume serial and every timestamp on the [ESP](../overview/glossary-dma-pool.md#esp), the USB image and the ISO are fixed values (`IMAGE_DATE`, [`tools/nonos_seal/media.py:43-45`](../../tools/nonos_seal/media.py#L43-L45 "IMAGE_DATE")).
 
 ## Compare two builds
 

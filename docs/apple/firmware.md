@@ -12,7 +12,7 @@ size and SHA-256 the file has.
 ## Where the files are found
 
 The way of the Asahi installer (AsahiLinux/asahi-installer at 0259acb983e7,
-`src/stub.py`, `collect_firmware`, and `asahi_firmware/multitouch.py`):
+its `stub.py`, `collect_firmware`, and `asahi_firmware/multitouch.py`):
 
 1. The boot of the macOS system caches (`bless2`) name its restore bundle
    (`RestoreBundlePath`) on the Preboot volume.

@@ -31,5 +31,5 @@ explains. `set_signing_key` refuses a second key
 ([`src/capabilities/token/signing_key.rs:21-33`](../../src/capabilities/token/signing_key.rs#L21-L33 "set_signing_key")).
 
 The `[token]` and `[mac]` tables of `abi/caps.toml` describe a different design,
-a SHA3-256 MAC under the context `NONOS_CAP_V1` (`abi/caps.toml:58-70`). Nothing
+a SHA3-256 MAC under the context `NONOS_CAP_V1` ([`abi/caps.toml:85-93`](../../abi/caps.toml#L85-L93 "NONOS_CAP_V1")). Nothing
 under `src/` uses that context; the kernel token is the keyed BLAKE3 one above.
