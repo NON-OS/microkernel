@@ -18,8 +18,8 @@ record together under about 14.4 KB. NON-OS/STARKs measures its
 single-transfer proof at 52 to 78 KB today and puts its floor, with every
 byte lever, at 25 to 30 KB: 1,118,040 to 1,322,840 gas of calldata floor
 alone with the record, before any execution. The 600,000 target is not
-reachable at those sizes; that is arithmetic, and the choice it leaves is
-the owner (risk G-1 in [risks](risks.md)).
+reachable at those sizes; that is arithmetic, and what to trade for it is
+a release decision (risk G-1 in [risks](risks.md)).
 
 ## The execution of the pool E
 
