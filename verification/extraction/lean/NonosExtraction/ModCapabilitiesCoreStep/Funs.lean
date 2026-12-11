@@ -1346,6 +1346,140 @@ def capabilities.core.ipc.meet.peek_receiver
     core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
       (Std.U32 × Std.U32) residual
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::pop]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/meet.rs', lines 91:0-101:1 -/
+def capabilities.core.ipc.meet.pop
+  (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
+  Result (Std.U32 × capabilities.core.ipc.types.Ipc)
+  := do
+  let i ← capabilities.core.ipc.types.ix ep
+  let qu ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.ipc.types.Queue) ipc.queues i
+  let h ← lift (core.option.Option.unwrap_or qu.head 0#u32)
+  let i1 ← lift (UScalar.cast .Usize h)
+  let n ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+      Std.U32)) ipc.next i1
+  let i2 ← lift (UScalar.cast .Usize h)
+  let (_, index_mut_back) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Option
+      Std.U32)) ipc.next i2
+  let (q, index_mut_back1) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.ipc.types.Queue) ipc.queues i
+  let b := core.option.Option.is_none n
+  if b
+  then
+    let v := index_mut_back1 { q with head := n }
+    let (q1, index_mut_back2) ←
+      alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+        capabilities.core.ipc.types.Queue) v i
+    let v1 := index_mut_back none
+    let v2 := index_mut_back2 { q1 with tail := none }
+    ok (h, { ipc with next := v1, queues := v2 })
+  else
+    let v := index_mut_back none
+    let v1 := index_mut_back1 { q with head := n }
+    ok (h, { ipc with next := v, queues := v1 })
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::take_receiver]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/meet.rs', lines 61:0-67:1 -/
+def capabilities.core.ipc.meet.take_receiver
+  (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
+  Result ((Option Std.U32) × capabilities.core.ipc.types.Ipc)
+  := do
+  let i ← capabilities.core.ipc.types.ix ep
+  let q ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.ipc.types.Queue) ipc.queues i
+  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch q.head
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i1 ← lift (UScalar.cast .Usize val)
+    let t ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        capabilities.core.ipc.types.TState) ipc.th i1
+    match t with
+    | capabilities.core.ipc.types.TState.Running => ok (none, ipc)
+    | capabilities.core.ipc.types.TState.SendBlocked _ _ _ _ _ =>
+      ok (none, ipc)
+    | capabilities.core.ipc.types.TState.RecvBlocked _ _ _ =>
+      let (i2, ipc1) ← capabilities.core.ipc.meet.pop ipc ep
+      ok (some i2, ipc1)
+    | capabilities.core.ipc.types.TState.ReplyWait _ => ok (none, ipc)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let o ←
+      core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+        Std.U32 residual
+    ok (o, ipc)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::take_sender]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/meet.rs', lines 71:0-77:1 -/
+def capabilities.core.ipc.meet.take_sender
+  (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) :
+  Result ((Option (Std.U32 × Std.U64 × capabilities.core.ipc.types.Msg ×
+    Bool)) × capabilities.core.ipc.types.Ipc)
+  := do
+  let i ← capabilities.core.ipc.types.ix ep
+  let q ←
+    alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.ipc.types.Queue) ipc.queues i
+  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch q.head
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let i1 ← lift (UScalar.cast .Usize val)
+    let t ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
+        capabilities.core.ipc.types.TState) ipc.th i1
+    match t with
+    | capabilities.core.ipc.types.TState.Running => ok (none, ipc)
+    | capabilities.core.ipc.types.TState.SendBlocked _ _ badge msg call =>
+      let (i2, ipc1) ← capabilities.core.ipc.meet.pop ipc ep
+      ok (some (i2, badge, msg, call), ipc1)
+    | capabilities.core.ipc.types.TState.RecvBlocked _ _ _ => ok (none, ipc)
+    | capabilities.core.ipc.types.TState.ReplyWait _ => ok (none, ipc)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let o ←
+      core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual
+        (Std.U32 × Std.U64 × capabilities.core.ipc.types.Msg × Bool)
+        residual
+    ok (o, ipc)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::meet::push]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/meet.rs', lines 80:0-88:1 -/
+def capabilities.core.ipc.meet.push
+  (ipc : capabilities.core.ipc.types.Ipc) (ep : Std.U64) (p : Std.U32) :
+  Result capabilities.core.ipc.types.Ipc
+  := do
+  let i ← lift (UScalar.cast .Usize p)
+  let (_, index_mut_back) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Option
+      Std.U32)) ipc.next i
+  let i1 ← capabilities.core.ipc.types.ix ep
+  let (qu, index_mut_back1) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.ipc.types.Queue) ipc.queues i1
+  let (v, o, o1) ←
+    match qu.tail with
+    | none => let v1 := index_mut_back none
+              ok (v1, some p, none)
+    | some t =>
+      do
+      let v1 := index_mut_back none
+      let i2 ← lift (UScalar.cast .Usize t)
+      let (_, index_mut_back2) ←
+        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Option
+          Std.U32)) v1 i2
+      let v2 := index_mut_back2 (some p)
+      ok (v2, qu.head, qu.tail)
+  let v1 := index_mut_back1 { head := o, tail := o1 }
+  let (q, index_mut_back2) ←
+    alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+      capabilities.core.ipc.types.Queue) v1 i1
+  let v2 := index_mut_back2 { q with tail := (some p) }
+  ok { ipc with next := v, queues := v2 }
+
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::rule::tick]:
     Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/rule.rs', lines 24:0-26:1 -/
 def capabilities.core.ipc.rule.tick
@@ -1356,17 +1490,248 @@ def capabilities.core.ipc.rule.tick
   core.option.Option.ok_or o
     capabilities.core.ipc.types.IpcError.ClockExhausted
 
-/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_GRANT]
-    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 28:0-28:36
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::reply::reply]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/reply.rs', lines 26:0-40:1
     Visibility: public -/
-@[global_simps, irreducible]
-def capabilities.core.ipc.types.RIGHT_GRANT : Result Std.U16 := 1#u16 <<< 2#i32
+def capabilities.core.ipc.reply.reply
+  (ipc : capabilities.core.ipc.types.Ipc) (clock : Std.U64) (caller : Std.U32)
+  (msg : capabilities.core.ipc.types.Msg) :
+  Result ((core.result.Result Std.U32 capabilities.core.ipc.types.IpcError) ×
+    capabilities.core.ipc.types.Ipc × Std.U64)
+  := do
+  let b ← capabilities.core.ipc.types.Ipc.running ipc caller
+  if b
+  then
+    let i ← lift (UScalar.cast .Usize caller)
+    let o ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+        Std.U32)) ipc.reply_to i
+    match o with
+    | none =>
+      ok (core.result.Result.Err capabilities.core.ipc.types.IpcError.NoRight,
+        ipc, clock)
+    | some q =>
+      let r ← capabilities.core.ipc.rule.tick clock
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        let i1 ← lift (UScalar.cast .Usize q)
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            (Option capabilities.core.ipc.types.Delivered)) ipc.inbox i1
+        let i2 ← lift (UScalar.cast .Usize q)
+        let (_, index_mut_back1) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            capabilities.core.ipc.types.TState) ipc.th i2
+        let i3 ← lift (UScalar.cast .Usize caller)
+        let (_, index_mut_back2) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            (Option Std.U32)) ipc.reply_to i3
+        let v := index_mut_back1 capabilities.core.ipc.types.TState.Running
+        let v1 :=
+          index_mut_back (some { «from» := caller, badge := 0#u64, msg })
+        let v2 := index_mut_back2 none
+        ok (core.result.Result.Ok q,
+          { ipc with th := v, inbox := v1, reply_to := v2 }, val)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        let r1 ←
+          core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+            Std.U32 (core.convert.FromSame
+            capabilities.core.ipc.types.IpcError) residual
+        ok (r1, ipc, clock)
+  else
+    ok (core.result.Result.Err capabilities.core.ipc.types.IpcError.NotRunning,
+      ipc, clock)
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_SEND]
     Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 26:0-26:35
     Visibility: public -/
 @[global_simps, irreducible]
 def capabilities.core.ipc.types.RIGHT_SEND : Result Std.U16 := 1#u16 <<< 0#i32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::rule::send]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/rule.rs', lines 32:0-54:1
+    Visibility: public -/
+def capabilities.core.ipc.rule.send
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc) (clock : Std.U64) (caller : Std.U32)
+  (h : Std.U32) (msg : capabilities.core.ipc.types.Msg) (call : Bool) :
+  Result ((core.result.Result capabilities.core.ipc.types.Sent
+    capabilities.core.ipc.types.IpcError) × capabilities.core.ipc.types.Ipc ×
+    Std.U64)
+  := do
+  let i ← capabilities.core.ipc.types.RIGHT_SEND
+  let r ← capabilities.core.ipc.meet.endpoint tables ipc caller h i
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let r1 ← capabilities.core.ipc.rule.tick clock
+    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+    match cf1 with
+    | core.ops.control_flow.ControlFlow.Continue val1 =>
+      let c ← lift (UScalar.cast .Usize caller)
+      let (o, ipc1) ← capabilities.core.ipc.meet.take_receiver ipc val.object
+      match o with
+      | none =>
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            capabilities.core.ipc.types.TState) ipc1.th c
+        let v :=
+          index_mut_back (capabilities.core.ipc.types.TState.SendBlocked
+            val.object h val.badge msg call)
+        let ipc2 ←
+          capabilities.core.ipc.meet.push { ipc1 with th := v } val.object
+            caller
+        ok (core.result.Result.Ok capabilities.core.ipc.types.Sent.Blocked,
+          ipc2, val1)
+      | some r2 =>
+        let i1 ← lift (UScalar.cast .Usize r2)
+        let (_, index_mut_back) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            (Option capabilities.core.ipc.types.Delivered)) ipc1.inbox i1
+        let i2 ← lift (UScalar.cast .Usize r2)
+        let (_, index_mut_back1) ←
+          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+            capabilities.core.ipc.types.TState) ipc1.th i2
+        if call
+        then
+          let v := index_mut_back1 capabilities.core.ipc.types.TState.Running
+          let (_, index_mut_back2) ←
+            alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+              capabilities.core.ipc.types.TState) v c
+          let i3 ← lift (UScalar.cast .Usize r2)
+          let (_, index_mut_back3) ←
+            alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+              (Option Std.U32)) ipc1.reply_to i3
+          let v1 :=
+            index_mut_back2 (capabilities.core.ipc.types.TState.ReplyWait r2)
+          let v2 :=
+            index_mut_back (some
+              { «from» := caller, badge := val.badge, msg })
+          let v3 := index_mut_back3 (some caller)
+          ok (core.result.Result.Ok (capabilities.core.ipc.types.Sent.Delivered
+            r2), { ipc1 with th := v1, inbox := v2, reply_to := v3 }, val1)
+        else
+          let v := index_mut_back1 capabilities.core.ipc.types.TState.Running
+          let v1 :=
+            index_mut_back (some
+              { «from» := caller, badge := val.badge, msg })
+          ok (core.result.Result.Ok (capabilities.core.ipc.types.Sent.Delivered
+            r2), { ipc1 with th := v, inbox := v1 }, val1)
+    | core.ops.control_flow.ControlFlow.Break residual =>
+      let r2 ←
+        core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+          capabilities.core.ipc.types.Sent (core.convert.FromSame
+          capabilities.core.ipc.types.IpcError) residual
+      ok (r2, ipc, clock)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        capabilities.core.ipc.types.Sent (core.convert.FromSame
+        capabilities.core.ipc.types.IpcError) residual
+    ok (r1, ipc, clock)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_RECV]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 27:0-27:35
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.types.RIGHT_RECV : Result Std.U16 := 1#u16 <<< 1#i32
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::rule::receive]:
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/rule.rs', lines 60:0-86:1
+    Visibility: public -/
+def capabilities.core.ipc.rule.receive
+  (tables : Slice capabilities.core.types.Table)
+  (ipc : capabilities.core.ipc.types.Ipc) (clock : Std.U64) (caller : Std.U32)
+  (h : Std.U32) (land : Std.U32) :
+  Result ((core.result.Result capabilities.core.ipc.types.Received
+    capabilities.core.ipc.types.IpcError) × capabilities.core.ipc.types.Ipc ×
+    Std.U64)
+  := do
+  let i ← capabilities.core.ipc.types.RIGHT_RECV
+  let r ← capabilities.core.ipc.meet.endpoint tables ipc caller h i
+  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+  match cf with
+  | core.ops.control_flow.ControlFlow.Continue val =>
+    let c ← lift (UScalar.cast .Usize caller)
+    let o ←
+      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Option
+        Std.U32)) ipc.reply_to c
+    let b := core.option.Option.is_some o
+    if b
+    then
+      ok (core.result.Result.Err
+        capabilities.core.ipc.types.IpcError.OwesReply, ipc, clock)
+    else
+      let r1 ← capabilities.core.ipc.rule.tick clock
+      let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+      match cf1 with
+      | core.ops.control_flow.ControlFlow.Continue val1 =>
+        let (o1, ipc1) ←
+          capabilities.core.ipc.meet.take_sender ipc val.object
+        match o1 with
+        | none =>
+          let (_, index_mut_back) ←
+            alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+              capabilities.core.ipc.types.TState) ipc1.th c
+          let v :=
+            index_mut_back (capabilities.core.ipc.types.TState.RecvBlocked
+              val.object h land)
+          let ipc2 ←
+            capabilities.core.ipc.meet.push { ipc1 with th := v } val.object
+              caller
+          ok (core.result.Result.Ok
+            capabilities.core.ipc.types.Received.Blocked, ipc2, val1)
+        | some t =>
+          let (q, badge, msg, call) := t
+          let (_, index_mut_back) ←
+            alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+              (Option capabilities.core.ipc.types.Delivered)) ipc1.inbox c
+          if call
+          then
+            let i1 ← lift (UScalar.cast .Usize q)
+            let (_, index_mut_back1) ←
+              alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+                capabilities.core.ipc.types.TState) ipc1.th i1
+            let (_, index_mut_back2) ←
+              alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+                (Option Std.U32)) ipc1.reply_to c
+            let v :=
+              index_mut_back1 (capabilities.core.ipc.types.TState.ReplyWait
+                caller)
+            let v1 := index_mut_back (some { «from» := q, badge, msg })
+            let v2 := index_mut_back2 (some q)
+            ok (core.result.Result.Ok
+              (capabilities.core.ipc.types.Received.Took q),
+              { ipc1 with th := v, inbox := v1, reply_to := v2 }, val1)
+          else
+            let i1 ← lift (UScalar.cast .Usize q)
+            let (_, index_mut_back1) ←
+              alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice
+                capabilities.core.ipc.types.TState) ipc1.th i1
+            let v := index_mut_back1 capabilities.core.ipc.types.TState.Running
+            let v1 := index_mut_back (some { «from» := q, badge, msg })
+            ok (core.result.Result.Ok
+              (capabilities.core.ipc.types.Received.Took q),
+              { ipc1 with th := v, inbox := v1 }, val1)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        let r2 ←
+          core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+            capabilities.core.ipc.types.Received (core.convert.FromSame
+            capabilities.core.ipc.types.IpcError) residual
+        ok (r2, ipc, clock)
+  | core.ops.control_flow.ControlFlow.Break residual =>
+    let r1 ←
+      core.result.Result.Insts.CoreOpsTryTraitFromResidualResultInfallible.from_residual
+        capabilities.core.ipc.types.Received (core.convert.FromSame
+        capabilities.core.ipc.types.IpcError) residual
+    ok (r1, ipc, clock)
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::RIGHT_GRANT]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 28:0-28:36
+    Visibility: public -/
+@[global_simps, irreducible]
+def capabilities.core.ipc.types.RIGHT_GRANT : Result Std.U16 := 1#u16 <<< 2#i32
 
 /-- [nonos_m_capabilities_core_step::capabilities::core::ipc::transfer::transfer]:
     Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/transfer.rs', lines 34:0-58:1

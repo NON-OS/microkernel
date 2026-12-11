@@ -152,4 +152,20 @@ structure capabilities.core.ipc.types.Ipc where
   inbox : alloc.vec.Vec (Option capabilities.core.ipc.types.Delivered)
   reply_to : alloc.vec.Vec (Option Std.U32)
 
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Sent]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 168:0-171:1
+    Visibility: public -/
+@[discriminant isize]
+inductive capabilities.core.ipc.types.Sent where
+| Delivered : Std.U32 → capabilities.core.ipc.types.Sent
+| Blocked : capabilities.core.ipc.types.Sent
+
+/-- [nonos_m_capabilities_core_step::capabilities::core::ipc::types::Received]
+    Source: 'src/capabilities/core/ipc/../../../../../../../../src/capabilities/core/ipc/types.rs', lines 175:0-178:1
+    Visibility: public -/
+@[discriminant isize]
+inductive capabilities.core.ipc.types.Received where
+| Took : Std.U32 → capabilities.core.ipc.types.Received
+| Blocked : capabilities.core.ipc.types.Received
+
 end nonos_m_capabilities_core_step
