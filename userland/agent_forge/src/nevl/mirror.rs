@@ -25,13 +25,12 @@ use agent_graph::event::{Event, Record};
 use agent_graph::Graph;
 
 use super::body::Body;
+use super::tested::tested;
 use super::writer::Nevl;
 
 const TASK_OPEN: u16 = 0x0101;
 const TASK_CLOSE: u16 = 0x0102;
-const TEST_RUN: u16 = 0x0201;
 const TEST_SEALED: u16 = 0x0202;
-const BOX_RUN: u16 = 0x0304;
 const WALLET: u16 = 0x0601;
 const SEALED_APPROVAL: u16 = 0x0702;
 
@@ -42,8 +41,8 @@ const NO_PARENT: u32 = u32::MAX;
 #[derive(Default)]
 pub struct Mirror {
     /// The wall time of each test run in the box, in order.
-    runs_ms: Vec<u64>,
-    refused_writes: u32,
+    pub(super) runs_ms: Vec<u64>,
+    pub(super) refused_writes: u32,
 }
 
 pub fn mirror(
@@ -87,29 +86,8 @@ pub fn mirror(
             Ok(())
         }
         Event::Tested { sealed_passed, sealed_failed, added_passed, added_failed, .. } => {
-            let ms =
-                |i: usize| m.runs_ms.get(i).map_or(0, |v| u32::try_from(*v).unwrap_or(u32::MAX));
-            let run = |passed: u16, failed: u16, ms: u32, sealed: bool, suite: &str| {
-                Body::default()
-                    .u32(task)
-                    .u32(u32::from(passed))
-                    .u32(u32::from(failed))
-                    .u32(0)
-                    .u32(ms)
-                    .flag(sealed)
-                    .text(suite)
-                    .0
-            };
-            log.append(TEST_RUN, &run(*sealed_passed, *sealed_failed, ms(0), true, "sealed"))?;
-            if added_passed + added_failed > 0 {
-                log.append(TEST_RUN, &run(*added_passed, *added_failed, ms(1), false, "added"))?;
-            }
-            let green = sealed_failed + added_failed == 0;
-            let (policy, preset) =
-                boxes.get(usize::from(r.task)).map_or(([0; 32], ""), |(h, w)| (*h, w.as_str()));
-            let mut body = Body::default().flag(true).i32(i32::from(!green)).u32(m.refused_writes);
-            body = (0..8).fold(body, |b, _| b.u32(0));
-            log.append(BOX_RUN, &body.bytes(&policy).text(preset).0)
+            let counts = [*sealed_passed, *sealed_failed, *added_passed, *added_failed];
+            tested(log, m, task, boxes.get(usize::from(r.task)), counts)
         }
         Event::Merged { .. } => {
             log.append(TASK_CLOSE, &Body::default().u32(task).u16(agent).u8(0).0)

@@ -21,10 +21,9 @@
 //! the folders of the task bound back writable over it, and any toolchain the run
 //! names, read-only at its own path. Nothing else of the machine,
 //! no home and no other worktree, is in the box. Its network is its own
-//! loopback, brought up (SIOCSIFFLAGS, through the python3 of the system where
-//! there is one) so a server and its client can meet in the box. When the program ends or
-//! runs out of time, the pid namespace ends and every process it started
-//! ends with it.
+//! loopback, so a server and its client can meet in the box. When the
+//! program ends or runs out of time, the pid namespace ends and every
+//! process it started ends with it.
 
 use std::io;
 use std::path::{Path, PathBuf};
@@ -32,6 +31,7 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use super::output::Capture;
+use super::script::SCRIPT;
 
 /// What the box holds.
 pub struct Boxed<'a> {
@@ -62,47 +62,6 @@ impl Ran {
         self.status == Some(0) && !self.timed_out
     }
 }
-
-const SCRIPT: &str = r#"set -e
-root=$1; wt=$2; added=$3; shift 3
-mount -n -t tmpfs tmpfs "$root"
-for d in bin sbin lib lib32 lib64 usr etc opt nix; do
-  if [ -d "/$d" ]; then
-    mkdir -p "$root/$d"
-    mount -n --rbind "/$d" "$root/$d"
-    mount -n -o remount,ro,bind "$root/$d"
-  fi
-done
-mkdir -p "$root/dev" "$root/proc" "$root/tmp/wt" "$root/tmp/added"
-mount -n --rbind /dev "$root/dev"
-mount -n -t proc proc "$root/proc"
-while [ "$1" != "--" ]; do
-  mkdir -p "$root$1"
-  mount -n --rbind "$1" "$root$1"
-  mount -n -o remount,ro,bind "$root$1"
-  shift
-done
-shift
-if command -v python3 >/dev/null 2>&1; then
-  python3 -c 'import fcntl, socket, struct
-s = socket.socket()
-f = struct.unpack("16sH14x", fcntl.ioctl(s, 0x8913, struct.pack("16sH14x", b"lo", 0)))[1]
-fcntl.ioctl(s, 0x8914, struct.pack("16sH14x", b"lo", f | 1))'
-fi
-mount -n --bind "$wt" "$root/tmp/wt"
-mount -n -o remount,ro,bind "$root/tmp/wt"
-if [ -n "$added" ]; then
-  mount -n --bind "$added" "$root/tmp/added"
-  mount -n -o remount,ro,bind "$root/tmp/added"
-fi
-while [ "$1" != "--" ]; do
-  mount -n --bind "$wt/$1" "$root/tmp/wt/$1"
-  mount -n -o remount,rw,bind "$root/tmp/wt/$1"
-  shift
-done
-shift
-exec chroot "$root" /bin/sh -c 'cd /tmp/wt && exec "$@"' box "$@"
-"#;
 
 /// Runs `argv` in the box for at most `limit`. Each of the task folders
 /// must already exist in the worktree, and the stage must be an empty folder.

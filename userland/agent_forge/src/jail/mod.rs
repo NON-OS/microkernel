@@ -21,5 +21,6 @@
 
 mod host;
 mod output;
+mod script;
 
 pub use host::{run, Boxed, Ran};

@@ -26,6 +26,7 @@ mod plan_tests;
 mod receipt_tests;
 mod recover_tests;
 mod resume_tests;
+mod score_tests;
 mod sealed_tests;
 mod spec_tests;
 mod spend_tests;

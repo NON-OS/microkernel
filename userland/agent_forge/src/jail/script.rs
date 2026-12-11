@@ -1,0 +1,63 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! The script that builds a box inside its new namespaces, given the stage,
+//! the worktree, the added tests, then the toolchains, `--`, the task
+//! folders, `--`, and the program: system folders bound read-only on a
+//! tmpfs root, the worktree read-only with the folders of the task bound back
+//! writable, the loopback brought up (SIOCSIFFLAGS, through the system
+//! python3 where there is one), and the program run chrooted in /tmp/wt.
+
+pub(super) const SCRIPT: &str = r#"set -e
+root=$1; wt=$2; added=$3; shift 3
+mount -n -t tmpfs tmpfs "$root"
+for d in bin sbin lib lib32 lib64 usr etc opt nix; do
+  if [ -d "/$d" ]; then
+    mkdir -p "$root/$d"
+    mount -n --rbind "/$d" "$root/$d"
+    mount -n -o remount,ro,bind "$root/$d"
+  fi
+done
+mkdir -p "$root/dev" "$root/proc" "$root/tmp/wt" "$root/tmp/added"
+mount -n --rbind /dev "$root/dev"
+mount -n -t proc proc "$root/proc"
+while [ "$1" != "--" ]; do
+  mkdir -p "$root$1"
+  mount -n --rbind "$1" "$root$1"
+  mount -n -o remount,ro,bind "$root$1"
+  shift
+done
+shift
+if command -v python3 >/dev/null 2>&1; then
+  python3 -c 'import fcntl, socket, struct
+s = socket.socket()
+f = struct.unpack("16sH14x", fcntl.ioctl(s, 0x8913, struct.pack("16sH14x", b"lo", 0)))[1]
+fcntl.ioctl(s, 0x8914, struct.pack("16sH14x", b"lo", f | 1))'
+fi
+mount -n --bind "$wt" "$root/tmp/wt"
+mount -n -o remount,ro,bind "$root/tmp/wt"
+if [ -n "$added" ]; then
+  mount -n --bind "$added" "$root/tmp/added"
+  mount -n -o remount,ro,bind "$root/tmp/added"
+fi
+while [ "$1" != "--" ]; do
+  mount -n --bind "$wt/$1" "$root/tmp/wt/$1"
+  mount -n -o remount,rw,bind "$root/tmp/wt/$1"
+  shift
+done
+shift
+exec chroot "$root" /bin/sh -c 'cd /tmp/wt && exec "$@"' box "$@"
+"#;

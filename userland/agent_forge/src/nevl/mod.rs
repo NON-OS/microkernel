@@ -21,6 +21,7 @@
 mod body;
 mod mirror;
 mod reopen;
+mod tested;
 mod writer;
 
 pub use body::Body;
