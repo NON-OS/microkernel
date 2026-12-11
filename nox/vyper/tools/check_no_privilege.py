@@ -7,7 +7,10 @@
 Each file is parsed by the parser of the pinned compiler and refused when:
 - it calls selfdestruct, raw_call (the only route to a delegate call) other
   than a static call (is_static_call=True, which can neither delegate nor
-  change state, as to a precompile), or a builtin that deploys code (create_minimal_proxy_to, create_forwarder_to,
+  change state, as to a precompile) or a bounded payout (a literal
+  revert_on_failure=False with a gas= bound, a literal or a named constant,
+  and no delegate or variable static flag: the only call of Vyper that cannot
+  make its caller revert), or a builtin that deploys code (create_minimal_proxy_to, create_forwarder_to,
   create_copy_of, create_from_blueprint);
 - it reads tx.origin;
 - it compares msg.sender with a contract-wide value (a storage variable,
@@ -31,6 +34,22 @@ def _static(call):
     static = kw.get("is_static_call")
     return (isinstance(static, nodes.NameConstant) and static.value is True
             and "is_delegate_call" not in kw)
+
+
+def _bounded(call):
+    """A raw_call that cannot delegate and cannot revert its caller: a
+    literal revert_on_failure=False, a gas= bound written as a literal or a
+    name, no is_delegate_call, and no is_static_call other than True."""
+    kw = {k.arg: k.value for k in call.keywords}
+    rof = kw.get("revert_on_failure")
+    if not (isinstance(rof, nodes.NameConstant) and rof.value is False):
+        return False
+    if not isinstance(kw.get("gas"), (nodes.Int, nodes.Name)):
+        return False
+    if "is_delegate_call" in kw:
+        return False
+    static = kw.get("is_static_call")
+    return static is None or (isinstance(static, nodes.NameConstant) and static.value is True)
 
 
 BANNED_CALLS = {
@@ -83,7 +102,7 @@ def findings(source, name="<source>"):
             out.append(f"{name}:{fn.lineno}: governance function {fn.name}")
     for c in tree.get_descendants(nodes.Call):
         if isinstance(c.func, nodes.Name) and c.func.id in BANNED_CALLS:
-            if c.func.id == "raw_call" and _static(c):
+            if c.func.id == "raw_call" and (_static(c) or _bounded(c)):
                 continue
             out.append(f"{name}:{c.lineno}: banned call {c.func.id}")
     for a in tree.get_descendants(nodes.Attribute):

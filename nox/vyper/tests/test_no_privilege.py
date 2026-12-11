@@ -33,6 +33,13 @@ REFUSED = {
     "static by variable": "@external\ndef f(t: address, k: bool):\n"
                           "    raw_call(t, b'', is_static_call=k)\n",
     "static false": "@external\ndef f(t: address):\n    raw_call(t, b'', is_static_call=False)\n",
+    "unbounded payout": "@external\ndef f(t: address):\n    raw_call(t, b'', value=1, revert_on_failure=False)\n",
+    "bounded by variable": "@external\ndef f(t: address, k: bool):\n"
+                           "    raw_call(t, b'', gas=2300, revert_on_failure=k)\n",
+    "bounded delegate": "@external\ndef f(t: address):\n"
+                        "    raw_call(t, b'', gas=2300, revert_on_failure=False, is_delegate_call=False)\n",
+    "bounded static false": "@external\ndef f(t: address):\n"
+                            "    raw_call(t, b'', gas=2300, revert_on_failure=False, is_static_call=False)\n",
     "proxy": "@external\ndef f(t: address):\n    x: address = create_minimal_proxy_to(t)\n",
     "blueprint": "@external\ndef f(t: address):\n    x: address = create_from_blueprint(t)\n",
     "origin": "@external\ndef f() -> address:\n    return tx.origin\n",
@@ -55,6 +62,9 @@ ALLOWED = {
                    "    ok: bool = False\n    out: Bytes[32] = b''\n"
                    "    ok, out = raw_call(t, b'', max_outsize=32, is_static_call=True,"
                    " revert_on_failure=False)\n    return ok\n",
+    "bounded payout": "G: constant(uint256) = 60000\n@external\ndef f(t: address) -> bool:\n"
+                      "    a: bool = raw_call(t, b'', value=1, gas=2300, revert_on_failure=False)\n"
+                      "    b: bool = raw_call(t, b'', gas=G, revert_on_failure=False)\n    return a and b\n",
     "settle names": "@external\ndef settle():\n    pass\n@external\ndef settled() -> bool:\n"
                     "    return True\n",
 }
