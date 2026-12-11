@@ -8570,6 +8570,8 @@
    "userland/libc/src/broker/mmio.rs",
    "userland/libc/src/broker/types/bar.rs",
    "userland/libc/src/broker/types/device.rs",
+   "userland/libc/src/ipc/slice.rs",
+   "userland/libc/src/ipc/slice_recv.rs",
    "userland/linux_net_grant/src/by_policy.rs",
    "userland/nonos_blk_client/src/disks/in_use.rs",
    "userland/nonos_blk_wire/src/limits.rs",

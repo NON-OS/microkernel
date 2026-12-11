@@ -147,6 +147,10 @@ pub use ipc::{
     mk_ipc_call, mk_ipc_call_timeout, mk_ipc_recv, mk_ipc_recv_from, mk_ipc_recv_from_at,
     mk_ipc_reply, mk_ipc_send, mk_ipc_send_to_pid, mk_service_lookup, mk_service_register,
 };
+pub use ipc::{
+    ipc_call, ipc_recv, ipc_recv_from, ipc_recv_req, ipc_reply, ipc_reply_to, ipc_send,
+    ipc_send_to_pid,
+};
 pub use local_sign::*;
 pub use mem::{mk_mmap, mk_munmap};
 pub use private_write::mk_private_write;

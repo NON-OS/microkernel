@@ -65,6 +65,7 @@ mod caps_lock_order_tests;
 mod held_lock_order_tests;
 pub mod bus;
 #[cfg(test)]
+pub mod libc_ipc_slice;
 pub mod send_consent;
 pub mod capabilities;
 #[cfg(any(test, feature = "fuzz"))]
