@@ -13,7 +13,7 @@
 #
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
-"""libc-test and CPython regrtest in bounded boots: the steps of one boot,
+"""libc-test, libcxx-test and CPython regrtest in bounded boots: the steps of one boot,
 and where the next one starts (rounds.py, suites.py)."""
 
 import unittest
@@ -23,11 +23,12 @@ from nonos_libc_compare.suites import SUITES
 
 LIBC = SUITES["libc-test"]
 PY = SUITES["regrtest"]
+CXX = SUITES["libcxx-test"]
 
 
 class Rounds(unittest.TestCase):
     def test_each_whole_run_is_its_committed_steps(self):
-        for suite, rounds_in_file in ((LIBC, 31), (PY, 60)):
+        for suite, rounds_in_file in ((LIBC, 31), (CXX, 12), (PY, 60)):
             lines = rounds.lines_of(suite)
             setup, one = rounds.split(lines, suite.resume)
             self.assertEqual(lines.count(suite.resume), rounds_in_file)
@@ -44,6 +45,11 @@ class Rounds(unittest.TestCase):
         self.assertEqual(commands, ["type:libc-test 147", LIBC.resume, LIBC.resume])
         self.assertEqual([l for l in out if l.startswith("shot:run-")],
                          ["shot:run-01", "shot:run-02", "shot:run-03"])
+
+    def test_a_later_boot_starts_libcxx_test_at_its_test(self):
+        out = rounds.steps(CXX, 700, 2)
+        commands = [l for l in out if l.startswith("type:libcxx-test")]
+        self.assertEqual(commands, ["type:libcxx-test 700", CXX.resume])
 
     def test_a_later_boot_writes_the_regrtest_place_then_resumes(self):
         out = rounds.steps(PY, 412, 2)

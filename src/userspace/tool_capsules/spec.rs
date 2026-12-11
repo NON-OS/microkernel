@@ -11,7 +11,8 @@ extern crate alloc;
 #[cfg(any(
     feature = "nonos-tool-capsules",
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test")
 ))]
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified, SpawnError};
@@ -45,7 +46,8 @@ pub(super) struct ToolCapsule {
 #[cfg(any(
     feature = "nonos-tool-capsules",
     all(feature = "nonos-dev-attest", feature = "nonos-capsule-wasm"),
-    all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262")
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-test262"),
+    all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test")
 ))]
 pub(super) const SANDBOX_CAPS: u64 = Capability::CoreExec.bit()
     | Capability::IPC.bit()

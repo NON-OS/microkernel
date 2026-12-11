@@ -35,6 +35,16 @@ pub(super) fn push(tools: &mut Vec<ToolCapsule>) {
             "../../../target/upstream-test262/bin/test262",
             "test262"
         ),
+        // libcxx-test, libc++ std/containers tests (userland/capsule_libcxx_test).
+        #[cfg(all(feature = "nonos-dev-attest", feature = "nonos-capsule-libcxx-test"))]
+        tool_capsule!(
+            "tool.libcxx-test",
+            5222,
+            "endpoint.tool.libcxx-test.reply",
+            5223,
+            "../../../target/upstream-libcxx-test/bin/libcxx-test",
+            "libcxx-test"
+        ),
     ]);
 }
 

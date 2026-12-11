@@ -5,6 +5,11 @@
   "dev_optional_caps": ""
  },
  {
+  "slug": "keyring",
+  "dev_cargo_features": "dev-publish",
+  "dev_optional_caps": ""
+ },
+ {
   "slug": "setup-wizard",
   "dev_cargo_features": "direct-route",
   "dev_optional_caps": ""
