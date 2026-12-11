@@ -38,6 +38,7 @@ mod probe_core;
 mod regs;
 mod report;
 mod run;
+mod split;
 mod stop;
 mod tree;
 
