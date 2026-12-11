@@ -36,7 +36,15 @@ fn bad(why: &str) -> io::Error {
 /// `items` must be sorted by path with no two alike; the parse rules
 /// (table_check.rs) are checked on the table of the image before it is
 /// written, so no image this writes is one a reader refuses.
-pub fn pack<W: Write + Seek>(items: &[(Vec<u8>, Item)], role: Role, label: &str, mut out: W) -> io::Result<Header> {
+/// `serial` must be above the last image for this drive, or readers that
+/// hold its floor refuse the new one.
+pub fn pack<W: Write + Seek>(
+    items: &[(Vec<u8>, Item)],
+    role: Role,
+    label: &str,
+    serial: u64,
+    mut out: W,
+) -> io::Result<Header> {
     if label.len() > LABEL_BYTES {
         return Err(bad("the label is longer than 32 bytes"));
     }
@@ -67,6 +75,7 @@ pub fn pack<W: Write + Seek>(items: &[(Vec<u8>, Item)], role: Role, label: &str,
         table_digest: digest::table(&p.table),
         groups_digest: digest::groups(&groups),
         label: label_bytes,
+        serial,
     };
     let head = encode(&h);
     let parsed = Header::parse(&head).map_err(|_| bad("the planned header is not one a reader takes"))?;

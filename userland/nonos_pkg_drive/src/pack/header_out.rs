@@ -43,5 +43,7 @@ pub fn encode(h: &Header) -> [u8; HEADER_BYTES] {
     b[88..120].copy_from_slice(&h.table_digest);
     b[120..152].copy_from_slice(&h.groups_digest);
     b[152..184].copy_from_slice(&h.label);
+    b[DOMAIN_AT..DOMAIN_AT + DOMAIN.len()].copy_from_slice(&DOMAIN);
+    b[SERIAL_AT..SERIAL_AT + 8].copy_from_slice(&h.serial.to_le_bytes());
     b
 }

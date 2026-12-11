@@ -479,7 +479,11 @@
   ],
   "include": [
    ".cargo",
+   "nonos-mldsa65",
+   "third_party/pqclean",
    "tools/nonos-drive-pack",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
    "userland/nonos_pkg_drive"
   ],
   "md": [],
@@ -9848,6 +9852,10 @@
   ],
   "include": [
    ".cargo",
+   "nonos-mldsa65",
+   "third_party/pqclean",
+   "userland/nonos_ed25519",
+   "userland/nonos_hash",
    "userland/nonos_pkg_drive"
   ],
   "md": [],

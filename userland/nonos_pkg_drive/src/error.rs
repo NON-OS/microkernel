@@ -32,4 +32,8 @@ pub enum Error {
     Table(&'static str),
     /// A chunk or group number past the drive last.
     Range,
+    /// A signature over the header that is not that of the trust anchor.
+    Signature,
+    /// A serial below the floor the reader holds for this drive.
+    Rollback,
 }

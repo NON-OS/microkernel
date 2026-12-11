@@ -27,7 +27,7 @@ use nonos_pkg_drive::Role;
 
 fn packs(items: &[(&str, Item)]) -> Result<(), String> {
     let items: Vec<(Vec<u8>, Item)> = items.iter().map(|(p, i)| (p.as_bytes().to_vec(), i.clone())).collect();
-    pack(&items, Role::Packages, "t", Cursor::new(Vec::new())).map(|_| ()).map_err(|e| e.to_string())
+    pack(&items, Role::Packages, "t", 1, Cursor::new(Vec::new())).map(|_| ()).map_err(|e| e.to_string())
 }
 
 #[test]

@@ -25,14 +25,27 @@ The header (`src/header.rs`):
 | 88..120 | BLAKE3 of the entry table |
 | 120..152 | BLAKE3 of the group list |
 | 152..184 | label, NUL-padded |
-| 184..256 | zero |
+| 184..200 | domain `nonos.pkg-drive`, NUL-padded |
+| 200..208 | serial |
+| 208..256 | zero |
 | 256..320 | ed25519 signature over bytes 0..256 |
 | 320..3629 | ML-DSA-65 signature over bytes 0..256 |
 
-`Header::parse` refuses a header whose magic, version, role, chunk size or
-group size differs, whose bytes 184..256 are not zero, or whose regions are
+`Header::parse` refuses a header whose magic, version, role, chunk size,
+group size or domain differs, whose bytes 208..256 are not zero, or whose regions are
 unaligned, out of order, overlapping, or do not end the image where the data
 ends. The group count must be the one the size of the data gives.
+
+## Signatures and the serial
+
+`sig::verify` (`src/sig.rs`) checks both signatures over bytes 0..256 against
+the keys it is given, the trust anchor that signs capsules, and refuses the
+header as `Signature` if either fails. The signed part holds the role, the
+label, the serial, the domain and every root, so none of them can change
+without both signatures. `sig::at_least` refuses a serial below the floor
+the reader holds for the role of the drive as `Rollback`, so an older signed image
+cannot replace a newer one. `pack::sign::sign` writes both signatures on the
+host; `nonos-drive-pack` writes images unsigned.
 
 ## The digest tree
 

@@ -7,13 +7,13 @@ A toolchain, from the Rust of the host sysroot:
 ```
 cargo build --release --manifest-path tools/nonos-drive-pack/Cargo.toml
 tools/nonos-drive-pack/target/release/nonos-drive-pack \
-    "$(rustc --print sysroot)" target/rust.img --label nightly-2026-01-16
+    "$(rustc --print sysroot)" target/rust.img --label nightly-2026-01-16 --serial 1
 ```
 
 Model files, each with its SHA-256:
 
 ```
-nonos-drive-pack models/ target/models.img --role models --sha256
+nonos-drive-pack models/ target/models.img --role models --sha256 --serial 1
 ```
 
 The tool prints the entry count, data bytes, chunk count and image size.

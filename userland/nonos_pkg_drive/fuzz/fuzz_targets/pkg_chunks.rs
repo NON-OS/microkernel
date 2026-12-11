@@ -42,6 +42,7 @@ fn header(data_bytes: u64, list: &[u8]) -> Header {
         table_digest: [0; 32],
         groups_digest: digest::groups(list),
         label: [0; 32],
+        serial: 0,
     }
 }
 

@@ -37,7 +37,7 @@ pub fn dir() -> Item {
 pub fn image(items: &[(&str, Item)]) -> Vec<u8> {
     let items: Vec<(Vec<u8>, Item)> = items.iter().map(|(p, i)| (p.as_bytes().to_vec(), i.clone())).collect();
     let mut out = Cursor::new(Vec::new());
-    pack(&items, Role::Packages, "test", &mut out).expect("pack");
+    pack(&items, Role::Packages, "test", 1, &mut out).expect("pack");
     out.into_inner()
 }
 

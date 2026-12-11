@@ -32,6 +32,12 @@ pub const GROUP_CHUNKS: u64 = CHUNK_BYTES / DIGEST_BYTES as u64;
 
 /// The signed part of the header: bytes 0..SIGNED_BYTES.
 pub const SIGNED_BYTES: usize = 256;
+/// The domain of the signed part: these bytes, NUL-padded to 16, at DOMAIN_AT,
+/// so a signature over the header of a drive is never one over anything else.
+pub const DOMAIN: [u8; 16] = *b"nonos.pkg-drive\0";
+pub const DOMAIN_AT: usize = 184;
+/// The serial of the image, a u64 a reader holds a floor for.
+pub const SERIAL_AT: usize = 200;
 /// The ed25519 signature over the signed part.
 pub const ED25519_AT: usize = 256;
 pub const ED25519_BYTES: usize = 64;

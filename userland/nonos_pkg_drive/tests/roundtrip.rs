@@ -100,7 +100,7 @@ fn a_flipped_byte_is_refused_where_it_lies() {
 #[test]
 fn a_header_out_of_shape_is_refused() {
     let img = image(&tree());
-    for (at, want) in [(0, Error::Magic), (8, Error::Unsupported), (64, Error::Geometry), (200, Error::Unsupported)] {
+    for (at, want) in [(0, Error::Magic), (8, Error::Unsupported), (64, Error::Geometry), (190, Error::Unsupported), (220, Error::Unsupported)] {
         let mut bad = img.clone();
         bad[at] ^= 1;
         assert_eq!(open(bad).err(), Some(want), "byte {at}");

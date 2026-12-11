@@ -17,8 +17,9 @@
 //! The host writer of a package drive image (feature `pack`).
 
 mod chunker;
-mod header_out;
+pub mod header_out;
 pub mod item;
+pub mod sign;
 mod plan;
 pub mod write;
 

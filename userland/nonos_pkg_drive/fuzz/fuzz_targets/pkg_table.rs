@@ -41,6 +41,7 @@ fuzz_target!(|data: &[u8]| {
         table_digest: digest::table(table),
         groups_digest: [0; 32],
         label: [0; 32],
+        serial: 0,
     };
     let Ok(t) = Table::check(&h, table.to_vec()) else { return };
     let mut last: Option<Vec<u8>> = None;

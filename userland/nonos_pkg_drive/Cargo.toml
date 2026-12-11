@@ -26,6 +26,8 @@ std = []
 
 [dependencies]
 blake3 = { version = "1", default-features = false, features = ["pure"] }
+nonos_ed25519 = { path = "../nonos_ed25519" }
+nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 
 [[test]]
 name = "roundtrip"
@@ -41,4 +43,8 @@ required-features = ["pack"]
 
 [[test]]
 name = "short"
+required-features = ["pack"]
+
+[[test]]
+name = "sig"
 required-features = ["pack"]

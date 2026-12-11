@@ -22,7 +22,8 @@
 //!   0 magic  8 version  12 role  16 chunk bytes  20 chunks a group
 //!   24 table_off  32 table_bytes  40 groups_off  48 groups
 //!   56 digests_off  64 data_off  72 data_bytes  80 image_bytes
-//!   88 table digest  120 group list digest  152 label  184..256 zero
+//!   88 table digest  120 group list digest  152 label
+//!   184 domain "nonos.pkg-drive"  200 serial  208..256 zero
 //! ```
 
 use crate::digest::Digest;
@@ -54,6 +55,9 @@ pub struct Header {
     pub table_digest: Digest,
     pub groups_digest: Digest,
     pub label: [u8; LABEL_BYTES],
+    /// Raised with every image of a drive; a reader refuses one below the
+    /// floor it holds, so an older signed image cannot come back.
+    pub serial: u64,
 }
 
 /// The table longest: the few thousand paths of a toolchain fit many times.
@@ -77,7 +81,8 @@ impl Header {
         let fixed = u32_at(b, 8)? == VERSION
             && u64::from(u32_at(b, 16)?) == CHUNK_BYTES
             && u64::from(u32_at(b, 20)?) == GROUP_CHUNKS;
-        if !fixed || b[184..SIGNED_BYTES].iter().any(|x| *x != 0) {
+        let zero = b[SERIAL_AT + 8..SIGNED_BYTES].iter().all(|x| *x == 0);
+        if !fixed || b[DOMAIN_AT..DOMAIN_AT + DOMAIN.len()] != DOMAIN || !zero {
             return Err(Error::Unsupported);
         }
         let h = Header {
@@ -93,6 +98,7 @@ impl Header {
             table_digest: d32_at(b, 88)?,
             groups_digest: d32_at(b, 120)?,
             label: b[152..184].try_into().map_err(|_| Error::Length)?,
+            serial: u64_at(b, SERIAL_AT)?,
         };
         h.geometry().map(|()| h)
     }
@@ -102,31 +108,8 @@ impl Header {
         chunks(self.data_bytes)
     }
 
-    /// Every region aligned, in order, apart, and the image ending where
-    /// the data does.
-    fn geometry(&self) -> Result<(), Error> {
-        let aligned = [self.table_off, self.groups_off, self.digests_off, self.data_off]
-            .iter()
-            .all(|o| o % ALIGN == 0);
-        let digests = self.chunks().checked_mul(DIGEST_BYTES as u64);
-        let ok = aligned
-            && self.groups == groups(self.chunks())
-            && self.table_off >= HEADER_BYTES as u64
-            && (TABLE_HEAD_BYTES as u64..=TABLE_MAX).contains(&self.table_bytes)
-            && after(self.table_off, self.table_bytes, self.groups_off)
-            && after(self.groups_off, self.groups * DIGEST_BYTES as u64, self.digests_off)
-            && digests.is_some_and(|d| after(self.digests_off, d, self.data_off))
-            && self.data_off.checked_add(self.data_bytes) == Some(self.image_bytes);
-        if ok { Ok(()) } else { Err(Error::Geometry) }
-    }
-
     /// Whether the image fits a drive of `capacity` bytes.
     pub fn fits(&self, capacity: u64) -> bool {
         self.image_bytes <= capacity
     }
-}
-
-/// `off + len` ends at or before `next`, without overflow.
-fn after(off: u64, len: u64, next: u64) -> bool {
-    off.checked_add(len).is_some_and(|end| end <= next)
 }

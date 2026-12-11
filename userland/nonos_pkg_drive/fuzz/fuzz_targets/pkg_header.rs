@@ -23,7 +23,9 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use nonos_pkg_drive::layout::{groups, ALIGN, CHUNK_BYTES, DIGEST_BYTES, GROUP_CHUNKS, HEADER_BYTES, MAGIC};
+use nonos_pkg_drive::layout::{
+    groups, ALIGN, CHUNK_BYTES, DIGEST_BYTES, DOMAIN, DOMAIN_AT, GROUP_CHUNKS, HEADER_BYTES, MAGIC, SERIAL_AT,
+};
 use nonos_pkg_drive::Header;
 
 fn stamped(data: &[u8]) -> Vec<u8> {
@@ -34,7 +36,8 @@ fn stamped(data: &[u8]) -> Vec<u8> {
     b[12..16].copy_from_slice(&(1 + u32::from(data.first().is_some_and(|x| x & 8 != 0))).to_le_bytes());
     b[16..20].copy_from_slice(&(CHUNK_BYTES as u32).to_le_bytes());
     b[20..24].copy_from_slice(&(GROUP_CHUNKS as u32).to_le_bytes());
-    b[184..256].fill(0);
+    b[DOMAIN_AT..DOMAIN_AT + 16].copy_from_slice(&DOMAIN);
+    b[SERIAL_AT + 8..256].fill(0);
     b
 }
 

@@ -45,14 +45,14 @@ fn a_tree_packs_and_reads_back() {
     symlink("lib/rustlib", src.join("sysroot")).unwrap();
     let img = d.join("out.img");
     let run = Command::new(env!("CARGO_BIN_EXE_nonos-drive-pack"))
-        .args([src.to_str().unwrap(), img.to_str().unwrap(), "--role", "models", "--label", "t", "--sha256"])
+        .args([src.to_str().unwrap(), img.to_str().unwrap(), "--role", "models", "--label", "t", "--sha256", "--serial", "3"])
         .output()
         .unwrap();
     assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
 
     let img = fs::read(img).unwrap();
     let h = Header::parse(&img[..HEADER_BYTES]).unwrap();
-    assert_eq!((h.role, &h.label[..2]), (Role::Models, &b"t\0"[..]));
+    assert_eq!((h.role, &h.label[..2], h.serial), (Role::Models, &b"t\0"[..], 3));
     let at = |off: u64, len: u64| img[off as usize..(off + len) as usize].to_vec();
     let groups = Groups::check(&h, &at(h.groups_off, h.groups * 32)).unwrap();
     let table = Table::check(&h, at(h.table_off, h.table_bytes)).unwrap();
@@ -87,7 +87,7 @@ fn a_device_or_fifo_is_refused() {
         return;
     }
     let run = Command::new(env!("CARGO_BIN_EXE_nonos-drive-pack"))
-        .args([src.to_str().unwrap(), d.join("o").to_str().unwrap()])
+        .args([src.to_str().unwrap(), d.join("o").to_str().unwrap(), "--serial", "1"])
         .output()
         .unwrap();
     assert!(!run.status.success());

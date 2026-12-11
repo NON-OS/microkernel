@@ -21,24 +21,27 @@ and hands the bytes in.
 | `Table::children(dir)` | the entries directly in a directory, `""` for the root |
 | `Table::by_sha256(&[u8; 32])` | the file whose catalogue SHA-256 that is |
 | `Table::entry(i)` | entry `i`, in path order |
+| `sig::verify(block, &Keys)` | both header signatures, against the anchor ed25519 and ML-DSA-65 keys |
+| `sig::at_least(&Header, floor)` | the serial at or above the floor |
 
 An `Entry` gives `path`, `kind`, `mode`, `offset`, `size`, `link` and
 `sha256`. Every refusal is an `Error`: `Magic`, `Unsupported`, `Geometry`,
-`Length`, `Digest`, `Range`, or `Table` with the rule broken.
+`Length`, `Digest`, `Range`, `Signature`, `Rollback`, or `Table` with the
+rule broken.
 
 The fixed sizes are in `layout`: `CHUNK_BYTES`, `GROUP_CHUNKS`,
 `HEADER_BYTES`, `SIGNED_BYTES`, and the signatures' places
 `ED25519_AT` and `MLDSA65_AT`.
 
 With feature `pack` (host only), `pack(items, role, label, out)` writes an
-image to anything `Write + Seek`. `items` are `(path, Item)` pairs sorted by
+image to anything `Write + Seek`, and `pack::sign::sign` signs its header. `items` are `(path, Item)` pairs sorted by
 path; an `Item` is a `File` (from `Source::Bytes` or `Source::Path`, with a
 mode and an optional SHA-256), a `Dir` or a `Link`.
 
 ## The packing tool
 
 ```
-nonos-drive-pack DIR OUT [--role packages|models] [--label TEXT] [--sha256]
+nonos-drive-pack DIR OUT --serial N [--role packages|models] [--label TEXT] [--sha256]
 ```
 
 - `DIR`: the tree; every path is taken from it.
@@ -46,6 +49,7 @@ nonos-drive-pack DIR OUT [--role packages|models] [--label TEXT] [--sha256]
 - `--role`: `packages` (the default) or `models`.
 - `--label`: up to 32 bytes, for people.
 - `--sha256`: record the SHA-256 of each file, which a models drive needs.
+- `--serial`: the serial of the image, above every earlier image of those of the drive.
 
 It exits 1, saying why, on a device, socket or fifo in the tree, an
 unreadable file, a file that changes length while packed, or a label over

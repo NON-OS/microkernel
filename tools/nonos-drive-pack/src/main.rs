@@ -14,11 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! nonos-drive-pack DIR OUT [--role packages|models] [--label TEXT] [--sha256]
+//! nonos-drive-pack DIR OUT --serial N [--role packages|models] [--label TEXT] [--sha256]
 //!
 //! Packs DIR into the image OUT: every file, directory and symbolic link
 //! under it, by its path from DIR. A link is kept as a link, never followed.
 //! --sha256 records the SHA-256 of each file, which a models drive needs.
+//! --serial is the serial of the image, above every earlier image of those of this drive:
+//! a reader refuses one below the floor it holds. The image is unsigned.
 //! Anything else (a device, a socket, a fifo) is refused.
 
 mod walk;
@@ -37,11 +39,13 @@ struct Args {
     role: Role,
     label: String,
     sha256: bool,
+    serial: u64,
 }
 
 fn args() -> Result<Args, String> {
     let mut rest = std::env::args().skip(1);
     let (mut pos, mut role, mut label, mut sha256) = (Vec::new(), Role::Packages, String::new(), false);
+    let mut serial = None;
     while let Some(a) = rest.next() {
         match a.as_str() {
             "--role" => {
@@ -53,13 +57,15 @@ fn args() -> Result<Args, String> {
             }
             "--label" => label = rest.next().ok_or("--label takes a text")?,
             "--sha256" => sha256 = true,
+            "--serial" => serial = rest.next().and_then(|n| n.parse().ok()),
             _ if a.starts_with("--") => return Err(format!("no option {a}")),
             _ => pos.push(PathBuf::from(a)),
         }
     }
-    match <[PathBuf; 2]>::try_from(pos) {
-        Ok([dir, out]) => Ok(Args { dir, out, role, label, sha256 }),
-        Err(_) => Err("usage: nonos-drive-pack DIR OUT [--role packages|models] [--label TEXT] [--sha256]".into()),
+    let usage = "usage: nonos-drive-pack DIR OUT --serial N [--role packages|models] [--label TEXT] [--sha256]";
+    match (<[PathBuf; 2]>::try_from(pos), serial) {
+        (Ok([dir, out]), Some(serial)) => Ok(Args { dir, out, role, label, sha256, serial }),
+        _ => Err(usage.into()),
     }
 }
 
@@ -67,7 +73,7 @@ fn run() -> Result<(), String> {
     let a = args()?;
     let items = walk::items(&a.dir, a.sha256)?;
     let out = File::create(&a.out).map_err(|e| format!("{}: {e}", a.out.display()))?;
-    let h = pack(&items, a.role, &a.label, BufWriter::new(out)).map_err(|e| format!("pack: {e}"))?;
+    let h = pack(&items, a.role, &a.label, a.serial, BufWriter::new(out)).map_err(|e| format!("pack: {e}"))?;
     println!(
         "nonos-drive-pack: {} entries, {} data bytes, {} chunks, image {} bytes",
         items.len(),
