@@ -193,6 +193,15 @@ def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_r
       ⦃ _ => True ⦄ := by
   simp [core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
 
+/-- `Vec::pop`: the last element and the vector without it, or none and the
+    vector unchanged when it is empty. -/
+def alloc.vec.Vec.pop {T : Type} (A : Type) (v : alloc.vec.Vec T) :
+    Result ((Option T) × (alloc.vec.Vec T)) :=
+  match v.val.getLast? with
+  | none => ok (none, v)
+  | some x => ok (some x, ⟨v.val.dropLast, by
+      have := v.property; rw [List.length_dropLast]; omega⟩)
+
 /-- `<u64 as BitAnd<&u64>>::bitand`: the bitwise and, the right operand by
     reference. -/
 def U64.Insts.CoreOpsBitBitAndShared0U64U64.bitand (x y : Std.U64) : Result Std.U64 :=

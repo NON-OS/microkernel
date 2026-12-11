@@ -27,13 +27,3 @@ axiom core.slice.Slice.partition_point
   {T : Type} {P : Type} (opsfunctionFnMutPTupleShared0TBoolInst :
   core.ops.function.FnMut P T Bool) :
   Slice T → P → Result Std.Usize
-
-/-- [alloc::vec::{alloc::vec::Vec<T>}::pop]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 2850:4-2850:38
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::pop]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::pop"]
-axiom alloc.vec.Vec.pop
-  {T : Type} (A : Type) :
-  alloc.vec.Vec T → Result ((Option T) × (alloc.vec.Vec T))
-
