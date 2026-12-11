@@ -19,8 +19,8 @@
 
 use crate::protocol::{
     Request, E_INVAL, OP_CAPACITY, OP_CONTROLLER_INFO, OP_FLUSH, OP_HEALTHCHECK,
-    OP_IDENTIFY_CONTROLLER, OP_IDENTIFY_NAMESPACE, OP_POWER_OFF, OP_READ_BLOCKS, OP_SMART_HEALTH,
-    OP_WRITE_BLOCKS,
+    OP_IDENTIFY_CONTROLLER, OP_IDENTIFY_NAMESPACE, OP_POWER_OFF, OP_READ_AT, OP_READ_BLOCKS,
+    OP_SMART_HEALTH, OP_WRITE_BLOCKS,
 };
 use crate::server::{error, handlers};
 use crate::setup::Driver;
@@ -50,6 +50,7 @@ pub(super) fn dispatch(
         OP_SMART_HEALTH => handlers::smart_health::handle(driver, req, tx),
         OP_CAPACITY => handlers::capacity::handle(driver, req, tx),
         OP_READ_BLOCKS => handlers::read::handle(driver, req, sender, body, tx),
+        OP_READ_AT => handlers::read_at::handle(driver, req, sender, body, tx),
         OP_WRITE_BLOCKS => handlers::write::handle(driver, req, sender, body, tx),
         OP_FLUSH => handlers::flush::handle(driver, req, sender, tx),
         OP_POWER_OFF => handlers::power_off::handle(driver, req, tx),

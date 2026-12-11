@@ -21,14 +21,16 @@
 //! medium. A health check stays open. Pure, so the decision is held on the
 //! host.
 
-use crate::protocol::{OP_HEALTHCHECK, OP_POWER_OFF};
+use crate::protocol::{OP_HEALTHCHECK, OP_POWER_OFF, OP_READ_AT};
 
 /// The kernel stamps the sender pid of every capsule, and pid 0 is never handed to
 /// a process, so it marks the kernel-internal client and nothing else. The
 /// power-off is the kernel alone: a store writer that could send it would
-/// shut the disk down under every other reader.
+/// shut the disk down under every other reader. A read at an IOVA is the
+/// kernel alone too: the IOVA is one the kernel lent for that call, and a
+/// sender naming its own could aim the drive at the queues of this driver.
 pub fn allows(op: u16, sender_pid: u32, holds_store_write: bool) -> bool {
-    if op == OP_POWER_OFF {
+    if op == OP_POWER_OFF || op == OP_READ_AT {
         return sender_pid == 0;
     }
     op == OP_HEALTHCHECK || sender_pid == 0 || holds_store_write

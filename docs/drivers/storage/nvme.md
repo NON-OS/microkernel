@@ -90,8 +90,10 @@ The capsule serves `driver.nvme0` on service [endpoint](../../overview/glossary-
 | `OP_SMART_HEALTH` | 177 bytes of SMART health fields |
 | `OP_CAPACITY` | the namespace size in LBAs |
 | `OP_READ_BLOCKS`, `OP_WRITE_BLOCKS`, `OP_FLUSH` | block I/O |
+| `OP_POWER_OFF` | the normal shutdown, before power goes |
+| `OP_READ_AT` | a read whose data the drive writes to an IOVA the kernel lent the driver for the call; a status alone ([Tide direct reads](../../kernel/tide-direct-read.md)) |
 
-Every operation but the health check answers only the client of the kernel and a sender holding `StoreWrite`; see [Storage drivers](README.md#who-may-read-and-write-a-disk).
+Every operation but the health check answers only the client of the kernel and a sender holding `StoreWrite`; see [Storage drivers](README.md#who-may-read-and-write-a-disk). `OP_POWER_OFF` and `OP_READ_AT` answer the kernel alone: a sender that named its own IOVA could aim the drive at the queues of the driver.
 
 The capsule holds the [capabilities](../../overview/glossary-boot-root-record.md#capability) IPC, Memory, Driver, DeviceEnum, Mmio, Irq and Dma, the word 0xF8018 (`userland/capsule_driver_nvme/Capsule.mk:15-16`, `CAPSULE_REQUIRED_CAPS`). A kernel compiled with `capsule-serial-debug` also grants Debug, 0x100, and only then do the lines of the capsule reach the [serial console](../../overview/glossary-rollback-index.md#serial-console): each controller it saw, each admin command that failed with its status, and why a namespace got no I/O queue (`userland/capsule_driver_nvme/Capsule.mk:17-21`, `CAPSULE_OPTIONAL_CAPS`). The standard, qemu and dev profiles compile that feature in; the hardened and air-gapped profiles do not (`tools/nix/config.nix:60-62`, `debugFeatures`).
 

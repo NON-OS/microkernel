@@ -22,6 +22,7 @@ pub mod identify_controller;
 pub mod identify_namespace;
 pub mod power_off;
 pub mod read;
+pub mod read_at;
 mod rw_parse;
 pub mod smart_health;
 pub mod write;

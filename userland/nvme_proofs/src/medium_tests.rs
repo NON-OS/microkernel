@@ -22,7 +22,8 @@
 use crate::medium_rule::allows;
 use crate::protocol::{
     OP_CAPACITY, OP_CONTROLLER_INFO, OP_FLUSH, OP_HEALTHCHECK, OP_IDENTIFY_CONTROLLER,
-    OP_IDENTIFY_NAMESPACE, OP_READ_BLOCKS, OP_SMART_HEALTH, OP_WRITE_BLOCKS,
+    OP_IDENTIFY_NAMESPACE, OP_POWER_OFF, OP_READ_AT, OP_READ_BLOCKS, OP_SMART_HEALTH,
+    OP_WRITE_BLOCKS,
 };
 
 const STRANGER: u32 = 7;
@@ -70,4 +71,12 @@ fn a_store_write_holder_reaches_the_medium() {
 #[test]
 fn a_health_check_stays_open() {
     assert!(allows(OP_HEALTHCHECK, STRANGER, false));
+}
+
+#[test]
+fn a_read_at_a_lent_iova_answers_the_kernel_alone() {
+    assert!(allows(OP_READ_AT, 0, false));
+    assert!(!allows(OP_READ_AT, STRANGER, false), "a stranger named an IOVA");
+    assert!(!allows(OP_READ_AT, STRANGER, true), "a store writer named an IOVA");
+    assert!(!allows(OP_POWER_OFF, STRANGER, true), "as power-off is the kernel's alone");
 }

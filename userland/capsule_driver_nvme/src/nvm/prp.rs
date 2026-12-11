@@ -21,8 +21,11 @@ use super::queue::IoQueue;
 // the one list page.
 const _: () = assert!((DATA_BYTES / PAGE) * 8 <= PRP_LIST_BYTES);
 
-pub(super) fn build_prp(io: &IoQueue, bytes: u64) -> (u64, u64) {
-    let data_phys = io.data.device_addr();
+/// The PRP entries for `bytes` at device address `base`, page aligned: the
+/// queue data buffer, or an IOVA the kernel lent for the call. The list
+/// page is the either way of the queue.
+pub(super) fn build_prp_at(io: &IoQueue, base: u64, bytes: u64) -> (u64, u64) {
+    let data_phys = base;
     if bytes <= PAGE {
         return (data_phys, 0);
     }

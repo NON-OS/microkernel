@@ -21,7 +21,7 @@
 
 use super::constants::{DATA_BYTES, PAGE};
 use super::model::{io_queue, post};
-use super::prp::build_prp;
+use super::prp::build_prp_at;
 use crate::admin::Submission;
 use crate::completion_tests::entry;
 
@@ -37,13 +37,17 @@ fn one_two_and_eight_pages() {
     let io = io_queue();
     let data = io.data.device_addr();
     for bytes in [1, 512, PAGE] {
-        assert_eq!(build_prp(&io, bytes), (data, 0), "{bytes} bytes");
+        assert_eq!(build_prp_at(&io, data, bytes), (data, 0), "{bytes} bytes");
     }
     for bytes in [PAGE + 1, 2 * PAGE] {
-        assert_eq!(build_prp(&io, bytes), (data, data + PAGE), "{bytes} bytes");
+        assert_eq!(build_prp_at(&io, data, bytes), (data, data + PAGE), "{bytes} bytes");
     }
     for bytes in [2 * PAGE + 1, DATA_BYTES] {
-        assert_eq!(build_prp(&io, bytes), (data, io.prp_list.device_addr()), "{bytes} bytes");
+        assert_eq!(
+            build_prp_at(&io, data, bytes),
+            (data, io.prp_list.device_addr()),
+            "{bytes} bytes"
+        );
         for i in 0..bytes.div_ceil(PAGE) - 1 {
             assert_eq!(listed(io.prp_list.user_va(), i), data + PAGE * (i + 1), "entry {i}");
         }

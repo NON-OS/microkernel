@@ -50,7 +50,8 @@ revokes every grant on exit.
 The driver guards the medium itself (`src/server/medium.rs`): every op but the
 health check answers only the block client of the kernel (sender pid 0) or a
 sender the kernel says holds `StoreWrite`, asked with `MkCapCheck` on every
-request.
+request. The power-off and the read at a lent IOVA (`OP_READ_AT`) answer the
+kernel alone.
 
 ## Interface contract
 
@@ -364,7 +365,7 @@ filesystem, encryption, or cache policy is exposed here.
   device claim on failure; the release drains every DMA grant, which the
   driver never unmaps itself.
 - Proofs: `(cd userland/nvme_proofs && cargo test --release)`.
-- Handbook: [drivers](../../docs/handbook/drivers.md),
-  [storage](../../docs/handbook/storage.md).
+- Handbook: [drivers](../../docs/drivers/README.md),
+  [storage](../../docs/drivers/storage/README.md).
 - Documentation check: the static gate requires this README and its contract,
   authority, lifecycle, failure model, release evidence, and verification sections.

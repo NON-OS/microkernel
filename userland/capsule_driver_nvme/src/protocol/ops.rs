@@ -26,3 +26,7 @@ pub const OP_FLUSH: u16 = 0x0009;
 /// Flush, the normal shutdown and the reset, before power goes; the
 /// kernel alone (server::medium_rule).
 pub const OP_POWER_OFF: u16 = 0x000A;
+/// A read whose data goes to an IOVA the kernel lent this driver for the
+/// call (docs/kernel/tide-direct-read.md), answered with a status alone; the
+/// kernel alone (server::medium_rule).
+pub const OP_READ_AT: u16 = 0x000B;

@@ -19,7 +19,7 @@
 //! and the buffer is filled only once no command given up on can still be
 //! moving data through it.
 
-use super::constants::DATA_BYTES;
+use super::constants::{DATA_BYTES, PAGE};
 use super::queue::IoQueue;
 use crate::error::{NvmeError, NvmeResult};
 use crate::regs::Regs;
@@ -51,6 +51,18 @@ impl IoQueue {
         let src = unsafe { core::slice::from_raw_parts(self.data.user_va() as *const u8, bytes) };
         dst.copy_from_slice(src);
         Ok(())
+    }
+
+    /// Read `sectors` blocks at `lba` to `iova`, an address the kernel lent
+    /// the domain of this driver for the call, write only: the data never passes
+    /// through the queue buffer or the memory of this driver. The kernel takes
+    /// the lend out once this is answered, so a command given up on cannot
+    /// write there later.
+    pub fn read_at(&mut self, regs: Regs, lba: u64, sectors: u32, iova: u64) -> NvmeResult<()> {
+        if !iova.is_multiple_of(PAGE) {
+            return Err(NvmeError::InvalidTransfer);
+        }
+        self.transfer_at(regs, lba, sectors, false, iova)
     }
 
     /// Write `src`, exactly `sectors` blocks, at `lba`.
