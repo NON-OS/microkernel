@@ -21,14 +21,18 @@ use super::state::{MODULE_TASKS, NEXT_MODULE_TASK_ID};
 use alloc::collections::BTreeSet;
 use core::sync::atomic::Ordering;
 
-pub fn spawn_module_task(
+/// # Safety
+/// As Task::new_module_task for `entry_point`.
+pub unsafe fn spawn_module_task(
     module_id: u64,
     entry_point: u64,
     stack_pointer: u64,
     priority: u8,
 ) -> ModuleTaskResult<u64> {
     let task_id = NEXT_MODULE_TASK_ID.fetch_add(1, Ordering::SeqCst);
-    let task = Task::new_module_task(task_id, module_id, entry_point, stack_pointer, priority);
+    // SAFETY: the contract of this fn, passed on.
+    let task =
+        unsafe { Task::new_module_task(task_id, module_id, entry_point, stack_pointer, priority) };
     {
         let mut module_tasks = MODULE_TASKS.write();
         module_tasks.entry(module_id).or_insert_with(BTreeSet::new).insert(task_id);

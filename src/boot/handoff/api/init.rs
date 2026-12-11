@@ -49,6 +49,9 @@ pub unsafe fn init_handoff(ptr: u64) -> Result<&'static BootHandoffV1, HandoffEr
         return Err(HandoffError::NullPointer);
     }
 
+    // SAFETY: plausible (non-null, aligned, canonical), and this fn
+    // caller passes the handoff address of the loader, mapped for the kernel
+    // life; magic and version are checked before anything else is trusted.
     let handoff = unsafe { &*(ptr as *const BootHandoffV1) };
 
     if handoff.magic != HANDOFF_MAGIC {

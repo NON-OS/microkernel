@@ -18,12 +18,12 @@ use core::sync::atomic::Ordering;
 
 use crate::sys::serial::Line;
 
-use super::storage::ring_ref;
+use super::storage::ring;
 use super::types::{DbgEntry, MAGIC, RING_LEN, RING_MASK};
 
 pub fn dbg_drain_to_serial() {
-    let ring = ring_ref();
-    if ring.magic != MAGIC {
+    let ring = ring();
+    if ring.magic.load(Ordering::Relaxed) != MAGIC {
         return;
     }
     let head = ring.head.load(Ordering::Acquire);
@@ -40,9 +40,10 @@ pub fn dbg_drain_to_serial() {
 fn emit_one(entry: &DbgEntry) {
     const HEX: &[u8] = b"0123456789ABCDEF";
     let mut l = Line::new();
-    l.str(b"DBG ").hex(entry.tag as u64).str(b" ts=").hex(entry.ts as u64);
-    l.str(b" cpu=").hex(entry.cpu as u64).str(b" pid=").hex(entry.pid as u64).str(b" pl=");
-    for &b in entry.payload.iter() {
+    let word = |a: &core::sync::atomic::AtomicU32| a.load(Ordering::Relaxed) as u64;
+    l.str(b"DBG ").hex(word(&entry.tag)).str(b" ts=").hex(word(&entry.ts));
+    l.str(b" cpu=").hex(word(&entry.cpu)).str(b" pid=").hex(word(&entry.pid)).str(b" pl=");
+    for b in entry.payload.iter().map(|b| b.load(Ordering::Relaxed)) {
         l.str(&[HEX[(b >> 4) as usize], HEX[(b & 0x0F) as usize]]);
     }
     l.end_fatal();

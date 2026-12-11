@@ -14,29 +14,37 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::sync::atomic::AtomicU32;
+use core::sync::atomic::{AtomicU32, AtomicU8};
 
 pub(super) const RING_LEN: usize = 4096;
 pub(super) const RING_MASK: u32 = (RING_LEN - 1) as u32;
 pub(super) const MAGIC: u32 = u32::from_le_bytes(*b"NDBG");
 
+/// One record. Every field is atomic, so any CPU or interrupt may write a
+/// slot while another reads it: a reader can see a slot half rewritten,
+/// never undefined behaviour. The layout is that of the plain integers.
 #[repr(C, align(32))]
-#[derive(Copy, Clone)]
 pub(super) struct DbgEntry {
-    pub(super) tag: u32,
-    pub(super) ts: u32,
-    pub(super) cpu: u32,
-    pub(super) pid: u32,
-    pub(super) payload: [u8; 16],
+    pub(super) tag: AtomicU32,
+    pub(super) ts: AtomicU32,
+    pub(super) cpu: AtomicU32,
+    pub(super) pid: AtomicU32,
+    pub(super) payload: [AtomicU8; 16],
 }
 
 impl DbgEntry {
-    pub(super) const ZERO: Self = Self { tag: 0, ts: 0, cpu: 0, pid: 0, payload: [0; 16] };
+    pub(super) const ZERO: Self = Self {
+        tag: AtomicU32::new(0),
+        ts: AtomicU32::new(0),
+        cpu: AtomicU32::new(0),
+        pid: AtomicU32::new(0),
+        payload: [const { AtomicU8::new(0) }; 16],
+    };
 }
 
 #[repr(C)]
 pub(super) struct DbgRing {
-    pub(super) magic: u32,
+    pub(super) magic: AtomicU32,
     pub(super) _pad: u32,
     pub(super) head: AtomicU32,
     pub(super) _pad2: u32,

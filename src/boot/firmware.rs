@@ -21,7 +21,7 @@ static FIRMWARE_INITIALIZED: AtomicBool = AtomicBool::new(false);
 static FIRMWARE_COUNT: AtomicUsize = AtomicUsize::new(0);
 static FIRMWARE_PTR: AtomicU64 = AtomicU64::new(0);
 
-pub fn init(handoff: &FirmwareHandoff) {
+pub fn init(handoff: &'static FirmwareHandoff) {
     if handoff.count > 0 {
         FIRMWARE_PTR.store(handoff as *const FirmwareHandoff as u64, Ordering::SeqCst);
         FIRMWARE_COUNT.store(handoff.count, Ordering::SeqCst);
@@ -45,6 +45,9 @@ fn get_handoff() -> Option<&'static FirmwareHandoff> {
     if ptr == 0 {
         return None;
     }
+    // SAFETY: FIRMWARE_PTR is non-zero only once the boot path stored the
+    // address of the FirmwareHandoff of the loader, which stays mapped and
+    // unchanged for the life of the kernel; only shared references are formed.
     unsafe { Some(&*(ptr as *const FirmwareHandoff)) }
 }
 

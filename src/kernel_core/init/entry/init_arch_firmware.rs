@@ -20,8 +20,13 @@ use crate::boot::handoff::{ArchSpecificHandoff, KernelHandoff};
 // arch-specific. Same shape as the memory/framebuffer downcast.
 pub(super) fn init_arch_firmware(handoff: &KernelHandoff) {
     match handoff.arch {
-        ArchSpecificHandoff::X86_64 { v1 } => {
-            crate::boot::firmware::init(&v1.firmware);
+        // The firmware index is kept for the life of the kernel, so it is taken
+        // from the stored handoff (those of init_handoff, 'static), the same table
+        // `v1` borrows for this call only.
+        ArchSpecificHandoff::X86_64 { .. } => {
+            if let Some(h) = crate::boot::handoff::get_handoff() {
+                crate::boot::firmware::init(&h.firmware);
+            }
         }
         // The aarch64 firmware table is the DTB, and the boot path walked it
         // into `BootInfo` before kernel-core started: console, GIC, timer and

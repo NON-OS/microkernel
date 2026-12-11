@@ -23,6 +23,8 @@ pub fn stibp_enable() {
     if cpuid_spec::read().stibp {
         // SAFETY: STIBP MSR access is valid when STIBP feature is supported.
         let current = unsafe { rdmsr(MSR_IA32_SPEC_CTRL) };
+        // SAFETY: IA32_SPEC_CTRL exists where CPUID reports STIBP (checked above) and
+        // is written at ring 0 with only the STIBP bit changed from the value read.
         unsafe {
             wrmsr(MSR_IA32_SPEC_CTRL, current | SPEC_CTRL_STIBP);
         }
@@ -34,6 +36,8 @@ pub fn stibp_disable() {
     if cpuid_spec::read().stibp {
         // SAFETY: STIBP MSR access is valid when STIBP feature is supported.
         let current = unsafe { rdmsr(MSR_IA32_SPEC_CTRL) };
+        // SAFETY: IA32_SPEC_CTRL exists where CPUID reports STIBP (checked above) and
+        // is written at ring 0 with only the STIBP bit changed from the value read.
         unsafe {
             wrmsr(MSR_IA32_SPEC_CTRL, current & !SPEC_CTRL_STIBP);
         }

@@ -23,6 +23,8 @@ pub fn ibrs_enable() {
     if cpuid_spec::read().ibrs {
         // SAFETY: IBRS MSR access is valid when IBRS/IBPB feature is supported.
         let current = unsafe { rdmsr(MSR_IA32_SPEC_CTRL) };
+        // SAFETY: IA32_SPEC_CTRL exists where CPUID reports IBRS (checked above) and
+        // is written at ring 0 with only the IBRS bit changed from the value read.
         unsafe {
             wrmsr(MSR_IA32_SPEC_CTRL, current | SPEC_CTRL_IBRS);
         }
@@ -34,6 +36,8 @@ pub fn ibrs_disable() {
     if cpuid_spec::read().ibrs {
         // SAFETY: IBRS MSR access is valid when IBRS/IBPB feature is supported.
         let current = unsafe { rdmsr(MSR_IA32_SPEC_CTRL) };
+        // SAFETY: IA32_SPEC_CTRL exists where CPUID reports IBRS (checked above) and
+        // is written at ring 0 with only the IBRS bit changed from the value read.
         unsafe {
             wrmsr(MSR_IA32_SPEC_CTRL, current & !SPEC_CTRL_IBRS);
         }

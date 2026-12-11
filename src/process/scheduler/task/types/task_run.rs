@@ -24,6 +24,9 @@ impl Task {
         if let Some(func) = self.func {
             func();
         } else if self.entry_point != 0 {
+            // SAFETY: a non-zero entry_point was set by new_module_task (the
+            // field is private to this module), whose caller vouched that it
+            // is a live `extern "C" fn()`; the transmute restores that type.
             unsafe {
                 let entry: extern "C" fn() = core::mem::transmute(self.entry_point as usize);
                 entry();

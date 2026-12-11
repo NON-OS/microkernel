@@ -20,8 +20,8 @@ use super::types::{DbgEntry, DbgRing, RING_LEN};
 
 #[link_section = ".nonos.dbg_ring"]
 #[no_mangle]
-static mut RING: DbgRing = DbgRing {
-    magic: 0,
+static RING: DbgRing = DbgRing {
+    magic: AtomicU32::new(0),
     _pad: 0,
     head: AtomicU32::new(0),
     _pad2: 0,
@@ -29,11 +29,6 @@ static mut RING: DbgRing = DbgRing {
 };
 
 #[inline(always)]
-pub(super) fn ring_mut() -> &'static mut DbgRing {
-    unsafe { &mut *core::ptr::addr_of_mut!(RING) }
-}
-
-#[inline(always)]
-pub(super) fn ring_ref() -> &'static DbgRing {
-    unsafe { &*core::ptr::addr_of!(RING) }
+pub(super) fn ring() -> &'static DbgRing {
+    &RING
 }

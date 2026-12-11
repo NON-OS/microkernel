@@ -16,25 +16,21 @@
 
 use core::sync::atomic::{compiler_fence, Ordering};
 
-use super::storage::ring_mut;
+use super::storage::ring;
 use super::types::{MAGIC, RING_MASK};
 
 #[inline(never)]
 pub fn dbg_emit(tag: u32, payload: &[u8]) {
-    let ring = ring_mut();
-    if ring.magic != MAGIC {
-        ring.magic = MAGIC;
-    }
+    let ring = ring();
+    ring.magic.store(MAGIC, Ordering::Relaxed);
     let idx = (ring.head.fetch_add(1, Ordering::Relaxed) & RING_MASK) as usize;
-    let entry = &mut ring.entries[idx];
-    entry.tag = tag;
-    entry.ts = read_tsc_lo();
-    entry.cpu = 0;
-    entry.pid = 0;
-    let n = payload.len().min(16);
-    entry.payload[..n].copy_from_slice(&payload[..n]);
-    for byte in &mut entry.payload[n..] {
-        *byte = 0;
+    let entry = &ring.entries[idx];
+    entry.tag.store(tag, Ordering::Relaxed);
+    entry.ts.store(read_tsc_lo(), Ordering::Relaxed);
+    entry.cpu.store(0, Ordering::Relaxed);
+    entry.pid.store(0, Ordering::Relaxed);
+    for (i, byte) in entry.payload.iter().enumerate() {
+        byte.store(payload.get(i).copied().unwrap_or(0), Ordering::Relaxed);
     }
     compiler_fence(Ordering::Release);
 }
@@ -55,6 +51,8 @@ pub fn dbg_emit_2u64(tag: u32, a: u64, b: u64) {
 #[inline(always)]
 fn read_tsc_lo() -> u32 {
     let lo: u32;
+    // SAFETY: RDTSC reads the time-stamp counter into EDX:EAX and touches no
+    // memory; the kernel never sets CR4.TSD, so it does not fault.
     unsafe {
         core::arch::asm!("rdtsc", out("eax") lo, out("edx") _, options(nomem, nostack));
     }

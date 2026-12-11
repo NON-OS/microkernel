@@ -65,6 +65,7 @@ impl MemoryMap {
         use memory_type::{ACPI_NVS, MMIO, MMIO_PORT_SPACE, PAL_CODE, RESERVED, UNUSABLE};
         let not_ram = [RESERVED, UNUSABLE, ACPI_NVS, MMIO, MMIO_PORT_SPACE, PAL_CODE];
         let bytes = |e: &MemoryMapEntry| e.page_count.saturating_mul(4096);
+        // SAFETY: entries' contract, which is this fn.
         unsafe {
             self.entries()
                 .iter()

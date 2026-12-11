@@ -44,6 +44,7 @@ impl MemoryMap {
     /// u64 ends at the top.
     // SAFETY: as `entries`.
     pub unsafe fn usable_regions(&self) -> impl Iterator<Item = (u64, u64)> + '_ {
+        // SAFETY: entries' contract, which is this fn.
         unsafe {
             self.entries()
                 .iter()
@@ -54,6 +55,7 @@ impl MemoryMap {
 
     // SAFETY: as `entries`.
     pub unsafe fn total_usable_memory(&self) -> u64 {
+        // SAFETY: entries' contract, which is this fn.
         unsafe {
             self.entries()
                 .iter()

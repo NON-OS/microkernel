@@ -90,8 +90,10 @@ impl BootHandoffV1 {
         let ptr = self.cmdline_ptr as *const u8;
         let mut len = 0;
 
-        // SAFETY: Caller guarantees cmdline_ptr is valid
         while len < MAX_CMDLINE_LEN {
+            // SAFETY: the contract of this fn: cmdline_ptr is mapped at that
+            // address for at least the string and its terminator, and `len`
+            // stops at the terminator or MAX_CMDLINE_LEN.
             let byte = unsafe { *ptr.add(len) };
             if byte == 0 {
                 break;

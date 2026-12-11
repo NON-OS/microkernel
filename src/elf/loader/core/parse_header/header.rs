@@ -19,5 +19,9 @@ pub(crate) fn parse_elf_header(elf_data: &[u8]) -> Result<ElfHeader, ElfError> {
     if elf_data.len() < ElfHeader::SIZE {
         return Err(ElfError::FileTooSmall);
     }
+    const { assert!(core::mem::size_of::<ElfHeader>() == ElfHeader::SIZE) };
+    // SAFETY: `elf_data` holds at least SIZE bytes (checked above), the size
+    // of the repr(C) ElfHeader; it is all integers, so any bytes are a
+    // valid value, and read_unaligned needs no alignment.
     unsafe { Ok(ptr::read_unaligned(elf_data.as_ptr() as *const ElfHeader)) }
 }

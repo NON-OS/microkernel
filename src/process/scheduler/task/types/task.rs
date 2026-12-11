@@ -26,7 +26,8 @@ pub struct Task {
     pub affinity: CpuAffinity,
     pub complete: bool,
     pub module_id: Option<u64>,
-    pub entry_point: u64,
+    /// Set only by new_module_task, whose caller vouches for it.
+    pub(super) entry_point: u64,
     pub stack_pointer: u64,
     pub policy: SchedPolicy,
     pub deadline_params: Option<DeadlineParams>,
@@ -83,7 +84,11 @@ impl Task {
         }
     }
 
-    pub fn new_module_task(
+    /// # Safety
+    /// `entry_point` is the address of an `extern "C" fn()` mapped
+    /// executable in the kernel for as long as the task may run, and safe
+    /// to call with no arguments on the stack of the scheduler.
+    pub unsafe fn new_module_task(
         task_id: u64,
         module_id: u64,
         entry_point: u64,

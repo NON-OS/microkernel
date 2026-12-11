@@ -16,13 +16,23 @@
 
 use super::types::{IdtPtr, IDT};
 
+/// The one handler of the early table: IRETQ straight back. Naked, so no
+/// prologue moves RSP before the IRETQ pops the frame the CPU pushed. A
+/// vector that pushes an error code would return to that code as RIP; the
+/// early table lives only until interrupts::init_idt replaces it, with
+/// interrupts off throughout.
+#[unsafe(naked)]
 extern "C" fn default_handler() {
-    unsafe {
-        core::arch::asm!("iretq", options(noreturn));
-    }
+    core::arch::naked_asm!("iretq");
 }
 
+/// # Safety
+/// The boot CPU, once, with interrupts off.
 pub unsafe fn setup() {
+    // SAFETY: the boot CPU with interrupts off (the contract of this fn) is the
+    // only user of the static IDT, so writing its 256 gates through a raw
+    // pointer races nothing; LIDT then reads the descriptor from a live
+    // local and points IDTR at that static, which lives forever.
     unsafe {
         let handler = default_handler as *const () as u64;
 

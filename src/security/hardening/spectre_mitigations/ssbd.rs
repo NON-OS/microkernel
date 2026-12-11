@@ -23,6 +23,8 @@ pub fn ssbd_enable() {
     if cpuid_spec::read().ssbd {
         // SAFETY: SSBD MSR access is valid when SSBD feature is supported.
         let current = unsafe { rdmsr(MSR_IA32_SPEC_CTRL) };
+        // SAFETY: IA32_SPEC_CTRL exists where CPUID reports SSBD (checked above) and
+        // is written at ring 0 with only the SSBD bit changed from the value read.
         unsafe {
             wrmsr(MSR_IA32_SPEC_CTRL, current | SPEC_CTRL_SSBD);
         }
@@ -34,6 +36,8 @@ pub fn ssbd_disable() {
     if cpuid_spec::read().ssbd {
         // SAFETY: SSBD MSR access is valid when SSBD feature is supported.
         let current = unsafe { rdmsr(MSR_IA32_SPEC_CTRL) };
+        // SAFETY: IA32_SPEC_CTRL exists where CPUID reports SSBD (checked above) and
+        // is written at ring 0 with only the SSBD bit changed from the value read.
         unsafe {
             wrmsr(MSR_IA32_SPEC_CTRL, current & !SPEC_CTRL_SSBD);
         }

@@ -31,6 +31,8 @@ pub fn is_initialized() -> bool {
 }
 
 pub fn total_memory() -> u64 {
+    // SAFETY: the stored handoff passed init_handoff; its memory map is the
+    // those of loader, read through the direct map, `entry_count` entries long.
     get_handoff().map(|h| unsafe { h.mmap.total_usable_memory() }).unwrap_or(0)
 }
 

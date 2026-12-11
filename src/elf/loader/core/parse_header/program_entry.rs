@@ -28,5 +28,9 @@ pub(crate) fn parse_program_header_at(
     let off = ph_offset
         .checked_add(ph_size.checked_mul(index).ok_or(ElfError::ProgramHeadersOutOfBounds)?)
         .ok_or(ElfError::ProgramHeadersOutOfBounds)?;
+    // SAFETY: index < ph_count, so program_header_bounds put this entry
+    // ph_size bytes, which it checked equal size_of::<ProgramHeader>(),
+    // inside `elf_data`; the repr(C) header is all integers, so any bytes
+    // are a valid value, and read_unaligned needs no alignment.
     unsafe { Ok(ptr::read_unaligned(elf_data[off..].as_ptr() as *const ProgramHeader)) }
 }
