@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The networks themselves: what each one is called and where its requests
-//! and contracts go.
+//! and contracts go. Local dev chain is compiled in only with `dev-chain`.
 
 use super::chain_hex::{hex20, nox_of};
 
@@ -34,7 +34,10 @@ pub struct Chain {
     pub staking: Option<[u8; 20]>,
     /// Whether the NOX Shield pool runs on this network.
     pub shield: bool,
+    /// Where a sent transaction is looked up; empty for a network with none.
     pub explorer: &'static str,
+    /// The status line once the node answered with the chain id of this network.
+    pub connected: &'static str,
 }
 
 pub const MAINNET: Chain = Chain {
@@ -46,6 +49,7 @@ pub const MAINNET: Chain = Chain {
     staking: Some(hex20("a94d6009790ba13597a1e1b7cf4e1531ea513613")),
     shield: false,
     explorer: "etherscan.io",
+    connected: "connected to Ethereum mainnet",
 };
 
 pub const SEPOLIA: Chain = Chain {
@@ -61,4 +65,25 @@ pub const SEPOLIA: Chain = Chain {
     staking: None,
     shield: true,
     explorer: "sepolia.etherscan.io",
+    connected: "connected to Sepolia",
+};
+
+/// The local test chain (P5): an anvil fork of mainnet run as chain 31337,
+/// as nox/vyper/tools/devnet.py brings it up, so NOX and USDC are the
+/// mainnet contracts. Only a `dev-chain` build has it. Its one RPC name is
+/// dialled directly at the address the boot lane forwards to the host node
+/// (nonos_route_link devnet.rs, nonos-qemu --dev-chain), so no address or
+/// port is written here, and the screens name the network alone
+/// (`host_shown`). The devnet deployment has no shield pool.
+#[cfg(feature = "dev-chain")]
+pub const LOCAL: Chain = Chain {
+    id: nonos_nox_config::DEVNET,
+    name: "Local dev chain",
+    rpcs: &[crate::wallet::net::devnet::DEVNET_RPC_HOST],
+    nox: nox_of(nonos_nox_config::DEVNET),
+    usdc: hex20("a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"),
+    staking: None,
+    shield: false,
+    explorer: "",
+    connected: "connected to Local dev chain",
 };

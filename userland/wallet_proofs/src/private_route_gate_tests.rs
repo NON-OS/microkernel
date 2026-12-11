@@ -54,4 +54,9 @@ fn no_code_in_the_wallet_reaches_net_sockets_or_net_dns() {
     let gated =
         code.iter().any(|(f, l)| f.ends_with("net/step/open.rs") && l.contains("refused(route)"));
     assert!(gated, "the opening is gated by private_route::refused");
+    /* The one direct stream, Local dev chain in a dev-chain build: route
+     * link dials its one RPC name there and refuses any other. */
+    let local: Vec<_> = code.iter().filter(|(_, l)| l.contains("devnet_rpc")).collect();
+    assert_eq!(local.len(), 1, "{local:?}");
+    assert!(local[0].0.ends_with("net/step/open.rs"));
 }

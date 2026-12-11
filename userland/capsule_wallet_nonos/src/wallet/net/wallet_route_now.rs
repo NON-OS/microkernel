@@ -22,8 +22,13 @@ use super::wallet_route::WalletRoute;
 
 impl WalletRoute {
     /// Route link `for_wallet` (Nym, else Tor, else no route), held in
-    /// the type of the wallet, which has no Direct.
+    /// WalletRoute, which has no Direct. On Local dev chain, in a
+    /// `dev-chain` build, Local: its requests never take Nym or Tor.
     pub fn for_wallet() -> WalletRoute {
+        #[cfg(feature = "dev-chain")]
+        if crate::wallet::chain::current().id == crate::wallet::chain::LOCAL.id {
+            return WalletRoute::Local;
+        }
         WalletRoute::from_link(Route::for_wallet())
     }
 }

@@ -106,6 +106,7 @@
  "userland/tls_proofs+devnet": "--features devnet",
  "userland/tls_proofs+inproc-crypto": "--features inproc-crypto",
  "userland/toolkit/image_tests": "",
+ "userland/wallet_proofs+dev-chain": "--features dev-chain",
  "userland/wallet_proofs+direct-route": "--features direct-route",
  "userland/world_record": "",
  "userland/world_record+testing": "--features testing",

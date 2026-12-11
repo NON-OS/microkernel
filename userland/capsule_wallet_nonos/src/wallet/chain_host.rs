@@ -18,13 +18,13 @@
 
 use core::sync::atomic::{AtomicUsize, Ordering};
 
-use super::{current, is_sepolia};
+use super::{current, picked, COUNT};
 
 /* Which of the hosts of each network is asked now, by its place in `rpcs`. */
-static HOST: [AtomicUsize; 2] = [AtomicUsize::new(0), AtomicUsize::new(0)];
+static HOST: [AtomicUsize; COUNT] = [const { AtomicUsize::new(0) }; COUNT];
 
 fn slot() -> &'static AtomicUsize {
-    &HOST[usize::from(is_sepolia())]
+    &HOST[usize::from(picked())]
 }
 
 /// The RPC host the requests of the picked network go to now.

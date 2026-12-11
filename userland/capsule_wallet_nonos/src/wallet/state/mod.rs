@@ -52,7 +52,7 @@ mod views;
 pub use default_net::default_net;
 pub use hydrate::hydrate;
 pub use live_view::needs_live_data;
-pub use network::{forget_live, switch_network};
+pub use network::{forget_live, switch_network, switch_to};
 pub use new::new_state;
 pub use record_tx::record_tx;
 pub use types::{

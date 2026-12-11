@@ -63,7 +63,11 @@ unexpected_cfgs = { level = "warn", check-cfg = ['cfg(kani)'] }
 # The proofs as a development build compiles the files they mount, with
 # Direct (nonos_route_choice direct-route); without it, as a release does.
 direct-route = []
+# The proofs as a development build with the network Local dev chain compiles
+# the files they mount: its chain id and NOX from nonos_nox_config (P5).
+dev-chain = ["nonos_nox_config/devnet"]
 
-# The proofs again with direct-route on, as a development build.
+# The proofs again with direct-route on, and again with dev-chain on, each as
+# a development build.
 [package.metadata.nonos]
-feature-lanes = ["direct-route"]
+feature-lanes = ["direct-route", "dev-chain"]

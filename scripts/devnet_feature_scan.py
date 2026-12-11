@@ -17,10 +17,15 @@ import json
 import re
 
 # The development-only features: devnet, the local test chain RPC and its
-# TLS root (tools/devnet/tls); std-tls-chain, spawn_proof TLS check and the
-# the throwaway root of std proof (tools/std-tls); direct-route, the route that
-# leaves in the clear (nonos_route_choice). The same rules hold for each.
-WORD = re.compile(r"\b(devnet|std-tls-chain|direct-route)\b")
+# TLS root (tools/devnet/tls); dev-chain, the wallet network Local dev chain
+# on that chain; std-tls-chain, the TLS check in spawn_proof and the throwaway
+# root of the std proof (tools/std-tls); direct-route, the route that leaves
+# in the clear (nonos_route_choice). The same rules hold for each.
+WORD = re.compile(r"\b(devnet|dev-chain|std-tls-chain|direct-route)\b")
+# A development feature that may turn on another of them, in its own
+# dependencies: dev-chain is the local test chain, so it takes devnet. No
+# other feature may turn one on.
+TURNS_ON = {"dev-chain": {"devnet"}}
 # The release ELF check names the strings it looks for, one per line.
 NAMES = "tools/nix/release_names.nix"
 NAME_LINE = re.compile(r'^\s*"[^"\s]+"\s*$')
@@ -43,13 +48,14 @@ def cargo(path, text):
         named = re.match(r"^\s*([A-Za-z0-9_-]+)\s*=", line)
         if section == "features" and named:
             feature = named.group(1)
-        word = WORD.search(line)
-        if not word:
+        words = WORD.findall(line)
+        if not words:
             continue
         if "dependencies" in section:
-            out.append(f"{path}:{n}: a dependency turns {word.group(1)} on")
-        elif section == "features" and feature != word.group(1):
-            out.append(f"{path}:{n}: feature {feature} turns {word.group(1)} on")
+            out.append(f"{path}:{n}: a dependency turns {words[0]} on")
+        elif section == "features":
+            out += [f"{path}:{n}: feature {feature} turns {w} on" for w in words
+                    if w != feature and w not in TURNS_ON.get(feature, ())]
     return out
 
 

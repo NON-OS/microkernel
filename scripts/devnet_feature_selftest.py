@@ -25,6 +25,11 @@ TOML = ('[package]\nname = "c"\n\n[features]\n# turns devnet on for capsules-dev
 STD_TOML = ('[package]\nname = "p"\n\n[features]\nstd-tls-chain = ["dep:rustls"]\nwide = ["x"]\n\n'
             '[dependencies]\nrustls = { version = "0.23", optional = true }\n')
 MK = "# the dev set knows the local chain\nCAPSULE_DEV_CARGO_FEATURES := devnet\ninclude nonos-mk/capsule.mk\n"
+# The wallet: its network Local dev chain, the local test chain underneath.
+WALLET = ('[package]\nname = "w"\n\n[features]\ndirect-route = ["nonos_route_link/direct-route"]\n'
+          'dev-chain = ["nonos_nox_config/devnet", "nonos_route_link/devnet", "nonos_tls/devnet"]\n'
+          'wide = ["x"]\n\n[dependencies]\nnonos_nox_config = { path = "../nonos_nox_config" }\n')
+WALLET_MK = "CAPSULE_DEV_CARGO_FEATURES := dev-chain,direct-route\ninclude nonos-mk/capsule.mk\n"
 ENTRY = {"slug": "nox-settle", "cargo_features": "", "dev_only": False}
 DEV = {"slug": "nox-settle", "dev_cargo_features": "devnet"}  # its capsules-dev.json row
 CAT, DEVCAT = "tools/nix/capsules.json", "tools/nix/capsules-dev.json"
@@ -72,6 +77,19 @@ def self_test():
         (scan.capsule_mk("u/Capsule.mk", MK + "CAPSULE_CARGO_FEATURES := std-tls-chain\n"), False),
         (cat(CAT, ENTRY, cargo_features="std-tls-chain"), False),
         (scan.anywhere("nonos.toml", 'features = ["std-tls-chain"]\n'), False),
+        (scan.cargo("w/Cargo.toml", WALLET), True),
+        (scan.cargo("w/Cargo.toml", WALLET.replace('wide = ["x"]', 'wide = ["dev-chain"]')), False),
+        (scan.cargo("w/Cargo.toml", WALLET.replace('wide = ["x"]', 'default = ["dev-chain"]')), False),
+        (scan.cargo("w/Cargo.toml", WALLET.replace('"nonos_tls/devnet"', '"std-tls-chain"')), False),
+        (scan.cargo("w/Cargo.toml", WALLET.replace('"nonos_tls/devnet"', '"direct-route"')), False),
+        (scan.cargo("w/Cargo.toml", WALLET.replace('wide = ["x"]', 'devnet = ["dev-chain"]')), False),
+        (scan.cargo("w/Cargo.toml", WALLET.replace('"../nonos_nox_config" }', '"../n", features = ["dev-chain"] }')), False),
+        (scan.capsule_mk("u/Capsule.mk", WALLET_MK), True),
+        (scan.capsule_mk("u/Capsule.mk", WALLET_MK + "CAPSULE_CARGO_FEATURES := dev-chain\n"), False),
+        (cat(DEVCAT, DEV, slug="wallet-nonos", dev_cargo_features="dev-chain,direct-route"), True),
+        (cat(CAT, ENTRY, slug="wallet-nonos", cargo_features="dev-chain"), False),
+        (scan.anywhere("nonos.toml", 'features = ["dev-chain"]\n'), False),
+        (scan.anywhere("tools/nix/config.nix", PROFILE.replace('gui" ]', 'gui" "dev-chain" ]')), False),
         (tree.pinned(PINS), True),
         (bad_pins(scan.NAMES, '"NONOS-devnet-throwaway-root"', '"NONOS-devnet-root"'), False),
     ] + lane_cases()

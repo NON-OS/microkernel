@@ -53,7 +53,7 @@ pub(super) fn coins(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32
 /// Where the figures above came from: the block, the host and the network
 /// of the last whole of this network read, and how long ago. Its height.
 pub(super) fn read(state: &State, fb: &mut PaintBuffer, c: Rect, y: u32) -> u32 {
-    let last = state.net.last_read[usize::from(crate::wallet::chain::is_sepolia())];
+    let last = state.net.last_read[usize::from(crate::wallet::chain::picked())];
     let line = crate::wallet::net::last_read::read_line(last, nonos_libc::mk_uptime_ms());
     crate::wallet::etna::parts::fact::fact(fb, c.x, y + GAP / 2, c.w, "read", &line) + GAP / 2
 }

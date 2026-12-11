@@ -8,6 +8,10 @@ pub use crate::pick::Route;
 
 #[path = "../../../../capsule_wallet_nonos/src/wallet/net/bounds.rs"]
 pub mod bounds;
+/* The RPC name of Local dev chain, from route link itself (P5). */
+#[cfg(feature = "dev-chain")]
+#[path = "../../../../nonos_route_link/src/devnet.rs"]
+pub mod devnet;
 #[path = "../../../../capsule_wallet_nonos/src/wallet/net/handshake_end.rs"]
 pub mod handshake_end;
 #[path = "../../../../capsule_wallet_nonos/src/wallet/net/route_text.rs"]

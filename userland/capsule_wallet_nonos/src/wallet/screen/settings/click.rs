@@ -18,15 +18,14 @@
 use nonos_app_skeleton::EventOutcome;
 
 use crate::wallet::screen::hits::Press;
-use crate::wallet::state::{
-    switch_network, State, VIEW_EXPORT, VIEW_HOME, VIEW_IMPORT, VIEW_RECOVER,
-};
+use crate::wallet::state::{switch_to, State, VIEW_EXPORT, VIEW_HOME, VIEW_IMPORT, VIEW_RECOVER};
 
 pub fn click(state: &mut State, press: Press) -> EventOutcome {
     match press {
         Press::Back => state.view = VIEW_HOME,
         Press::Dismiss => state.failure = None,
-        Press::Network(n) => match switch_network(state, n == 1) {
+        /* The chip at n is the network at n in chain::NETWORKS. */
+        Press::Network(n) => match switch_to(state, n) {
             Ok(true) => state.status = b"network changed",
             Ok(false) => {}
             Err(why) => state.failure = Some(why),

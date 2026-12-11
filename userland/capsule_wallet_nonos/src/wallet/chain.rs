@@ -14,14 +14,15 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The two networks this wallet keeps an account on: Ethereum mainnet and
-//! Sepolia. One address serves both, since the key is the same; what differs
-//! is where a request goes, which contracts the tokens live at, the chain id
-//! every signature commits to, and whether the shield pool is there.
+//! The networks this wallet keeps an account on: Ethereum mainnet and
+//! Sepolia, and in a `dev-chain` build Local dev chain as well. One address
+//! serves each, since the key is the same; what differs is where a request
+//! goes, which contracts the tokens live at, the chain id every signature
+//! commits to, and whether the shield pool is there.
 //!
 //! Every request reads the network picked now, so a switch takes effect on
 //! the next read, and every signature carries the picked chain id, so a
-//! transaction reviewed on one network cannot be replayed on the other.
+//! transaction reviewed on one network cannot be replayed on another.
 
 use core::sync::atomic::{AtomicU8, Ordering};
 
@@ -32,34 +33,59 @@ mod chain_host;
 #[path = "chain_nets.rs"]
 mod chain_nets;
 pub use chain_host::{rpc_failed, rpc_host};
+#[cfg(feature = "dev-chain")]
+pub use chain_nets::LOCAL;
 pub use chain_nets::{Chain, MAINNET, SEPOLIA};
+
+/// Every network the wallet offers, in the order Settings lists them; the
+/// one picked is its place here. A build without `dev-chain`, every
+/// release, has the two public networks alone.
+#[cfg(not(feature = "dev-chain"))]
+pub const NETWORKS: [&Chain; 2] = [&MAINNET, &SEPOLIA];
+#[cfg(feature = "dev-chain")]
+pub const NETWORKS: [&Chain; 3] = [&MAINNET, &SEPOLIA, &LOCAL];
+/// How many networks there are, for what is kept per network.
+pub const COUNT: usize = NETWORKS.len();
 
 static PICKED: AtomicU8 = AtomicU8::new(0);
 
 pub fn current() -> &'static Chain {
-    if is_sepolia() {
-        &SEPOLIA
-    } else {
-        &MAINNET
-    }
+    NETWORKS.get(usize::from(picked())).copied().unwrap_or(&MAINNET)
 }
 
 /// The name of the network a chain id is, as a review says it.
 pub fn named(id: u64) -> &'static str {
-    match id {
-        1 => MAINNET.name,
-        11_155_111 => SEPOLIA.name,
-        _ => "an unknown network",
-    }
+    NETWORKS.iter().find(|c| c.id == id).map_or("an unknown network", |c| c.name)
 }
 
-pub fn is_sepolia() -> bool {
-    PICKED.load(Ordering::Relaxed) == 1
+/// The place in `NETWORKS` of the network picked now.
+pub fn picked() -> u8 {
+    PICKED.load(Ordering::Relaxed)
 }
 
-/// Switch networks. Returns whether anything changed.
+/// Switch between mainnet and Sepolia. Returns whether anything changed.
 pub fn pick(sepolia: bool) -> bool {
-    PICKED.swap(sepolia as u8, Ordering::Relaxed) != sepolia as u8
+    pick_at(u8::from(sepolia))
+}
+
+/// Switch to the network at `at` in `NETWORKS`. Returns whether anything
+/// changed; a place past the table changes nothing.
+pub fn pick_at(at: u8) -> bool {
+    if usize::from(at) >= COUNT {
+        return false;
+    }
+    PICKED.swap(at, Ordering::Relaxed) != at
+}
+
+/// An RPC host as a screen may say it: the host itself on a public network,
+/// and for Local dev chain its name alone, so no screen shows where the
+/// boot lane sends its requests.
+pub fn host_shown(host: &'static str) -> &'static str {
+    #[cfg(feature = "dev-chain")]
+    if LOCAL.rpcs.contains(&host) {
+        return LOCAL.name;
+    }
+    host
 }
 
 /// The `"result":"0x..."` an `eth_chainId` answer carries for this network.

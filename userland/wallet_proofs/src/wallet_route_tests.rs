@@ -24,12 +24,15 @@ use crate::wallet::net::private_route::{refused, WAITING};
 use crate::wallet::net::wallet_route::WalletRoute;
 
 /* Every kind the wallet can hold, with no wildcard: a Direct case added to
- * WalletRoute stops this file compiling. */
+ * WalletRoute stops this file compiling. Local, a `dev-chain` build only, is
+ * Local dev chain alone (dev_chain_tests), and from_link never gives it. */
 fn kind(route: WalletRoute) -> &'static str {
     match route {
         WalletRoute::Nym(_) => "nym",
         WalletRoute::Anon(_) => "anon",
         WalletRoute::Down(_) => "down",
+        #[cfg(feature = "dev-chain")]
+        WalletRoute::Local => "local",
     }
 }
 

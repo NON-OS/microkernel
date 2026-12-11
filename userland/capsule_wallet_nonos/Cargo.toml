@@ -63,3 +63,8 @@ debug = true
 # Direct, the route that leaves in the clear (nonos_route_choice): development
 # and lab builds only, through CAPSULE_DEV_CARGO_FEATURES.
 direct-route = ["nonos_route_link/direct-route"]
+# The network "Local dev chain" (chain 31337, P5): its id and contracts, its
+# RPC name dialled directly at the address the boot lane forwards, and the
+# throwaway root its TLS answer chains to. Development and lab builds only,
+# through CAPSULE_DEV_CARGO_FEATURES; a release never names it.
+dev-chain = ["nonos_nox_config/devnet", "nonos_route_link/devnet", "nonos_tls/devnet"]

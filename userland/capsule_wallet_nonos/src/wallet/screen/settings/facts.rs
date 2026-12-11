@@ -36,8 +36,9 @@ fn heading(fb: &mut PaintBuffer, c: Rect, y: u32, text: &str) -> u32 {
 /// The network chips and the facts under them, from `y`; where they end.
 pub(super) fn facts(state: &State, fb: &mut PaintBuffer, c: Rect, mut y: u32) -> u32 {
     y += heading(fb, c, y, "NETWORK");
-    let picked = Some(chain::is_sepolia() as u8);
-    y += chips(fb, c, y, &["Ethereum mainnet", "Sepolia"], picked, Press::Network) + GAP;
+    /* One chip per network, by name alone, in chain::NETWORKS order. */
+    let names = chain::NETWORKS.map(|n| n.name);
+    y += chips(fb, c, y, &names, Some(chain::picked()), Press::Network) + GAP;
     let address = crate::wallet::screen::receive_address::address_text(state);
     let shown = if state.acct.address_ready {
         crate::wallet::etna::groups::shortened(&address)
@@ -55,11 +56,16 @@ pub(super) fn facts(state: &State, fb: &mut PaintBuffer, c: Rect, mut y: u32) ->
         "requests go over",
         crate::wallet::net::route_value(state.net.link.route),
     );
-    y += fact(fb, c.x, y, c.w, "RPC host", chain::rpc_host());
+    y += fact(fb, c.x, y, c.w, "RPC host", chain::host_shown(chain::rpc_host()));
     let now = nonos_libc::mk_uptime_ms();
     let line = crate::wallet::net::last_read::read_line;
     y += fact(fb, c.x, y, c.w, "mainnet, last read", &line(state.net.last_read[0], now));
     y += fact(fb, c.x, y, c.w, "Sepolia, last read", &line(state.net.last_read[1], now));
+    #[cfg(feature = "dev-chain")]
+    {
+        let label = alloc::format!("{}, last read", chain::LOCAL.name);
+        y += fact(fb, c.x, y, c.w, &label, &line(state.net.last_read[2], now));
+    }
     y += fact(fb, c.x, y, c.w, "chain id", &alloc::format!("{}", chain::current().id)) + GAP;
     y
 }

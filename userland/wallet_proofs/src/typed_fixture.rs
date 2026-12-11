@@ -47,5 +47,7 @@ pub fn sepolia_only(chain: Chain) -> &'static Deployment {
     match chain {
         Chain::Mainnet => &NEITHER,
         Chain::Sepolia => &EVERY,
+        #[cfg(feature = "dev-chain")]
+        Chain::Devnet => &NEITHER,
     }
 }
