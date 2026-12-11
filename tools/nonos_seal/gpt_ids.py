@@ -38,7 +38,9 @@ def digest(esp_root):
             path = os.path.join(d, n)
             h.update(os.path.relpath(path, esp_root).encode() + b"\0")
             with open(path, "rb") as f:
-                h.update(f.read() + b"\0")
+                while chunk := f.read(1 << 20):
+                    h.update(chunk)
+            h.update(b"\0")
     return h.hexdigest()
 
 

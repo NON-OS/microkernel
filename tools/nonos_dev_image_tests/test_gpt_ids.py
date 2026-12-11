@@ -17,9 +17,11 @@
 the ESP alike, any change to a file bytes or path names them anew, and
 sgdisk is handed both, so its table holds no random GUID."""
 
+import hashlib
 import os
 import sys
 import tempfile
+import tracemalloc
 import unittest
 import uuid
 from pathlib import Path
@@ -51,6 +53,25 @@ class GptIds(unittest.TestCase):
         moved = {"EFI/BOOT/BOOTX64.EFI": b"loader", "EFI/nonos/kernel2": b"kernel"}
         self.assertNotEqual(gpt_ids.flags(tree(byte)), base)
         self.assertNotEqual(gpt_ids.flags(tree(moved)), base)
+
+    def test_large_esp_file_has_a_bounded_digest_with_the_existing_framing(self):
+        chunk = bytes(1 << 20)
+        expected = hashlib.sha256(b"kernel\0")
+        with tempfile.TemporaryDirectory() as root:
+            with (Path(root) / "kernel").open("wb") as stream:
+                for _ in range(12):
+                    stream.write(chunk)
+                    expected.update(chunk)
+                stream.write(b"tail")
+            expected.update(b"tail\0")
+            tracemalloc.start()
+            try:
+                digest = gpt_ids.digest(root)
+                _, peak = tracemalloc.get_traced_memory()
+            finally:
+                tracemalloc.stop()
+        self.assertEqual(digest, expected.hexdigest())
+        self.assertLess(peak, 4 << 20)
 
     def test_sgdisk_gets_a_disk_and_a_partition_guid(self):
         u, disk, little_u, part = gpt_ids.flags(tree(self.FILES))
