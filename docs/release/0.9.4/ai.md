@@ -8,7 +8,14 @@ Roadmap: [tide.md](../../roadmap/tide.md),
 
 CPU only, against llama.cpp (and MLX on the M5) on the same machine, same
 model file and quantisation. The current figures, class by class, with
-their commands: [docs/userland/tide/measured.md](../../userland/tide/measured.md).
+their commands: [docs/userland/tide/measured.md](../../userland/tide/measured.md). A mixture larger than
+memory, Qwen3-30B-A3B Q4_K_M (18.6 GB) on the same 15 GiB guest, 4
+threads, three interleaved pairs of 64 decoded tokens: Tide streamed,
+4096 MiB of units held and an 8192 MiB expert cache reading the next
+layer predicted experts ahead (`tide-run MODEL 100,200,300,400 65 4 best
+streamed held=4096 cache=8192 predict`), 3.06 tokens per second;
+the AMX of llama.cpp build, the file mapped and its weights not repacked
+(`llama-bench -p 0 -n 64 -t 4 --repack 0`), 3.66 (0.84x).
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
