@@ -22,6 +22,7 @@ pub mod chrome;
 mod counter;
 mod detail;
 mod detail_foot;
+mod developer_key;
 mod frame;
 mod gate_fit;
 mod gates;

@@ -91,6 +91,8 @@ mod store_hover_box_tests;
 #[cfg(test)]
 mod store_hover_tests;
 #[cfg(test)]
+mod store_key_tests;
+#[cfg(test)]
 mod store_payee_wrap_tests;
 #[cfg(test)]
 mod store_tab_strip_tests;

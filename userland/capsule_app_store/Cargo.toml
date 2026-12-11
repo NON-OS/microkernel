@@ -44,6 +44,8 @@ nonos_policy_client = { path = "../policy_client" }
 nonos_policy_proto = { path = "../policy_proto" }
 # The network the download of a tier would leave by, said on its card.
 nonos_route_link = { path = "../nonos_route_link" }
+# BLAKE3 names the developer key of an app built here, as the trust prompt does.
+blake3 = { version = "=1.8.7", default-features = false, features = ["pure"] }
 # keccak for the EIP-55 line of a payee, in process: public bytes need no Crypto.
 sha3 = { version = "=0.10.9", default-features = false }
 # A held proof is wiped through the volatile writes of the zeroize, as the secrets of the wallet.

@@ -8,6 +8,9 @@ logic of its own: it displays the answers of the market and asks the kernel to q
 A release that names `this machine` as its validator (a local listing of a developer key the
 person trusted) reads `Published and signed on this machine` on the catalogue gate and `You
 trusted this developer key on this machine` on the validation gate, not the operator sentences.
+The card of every `community.` listing has a `Developer key` row: BLAKE3-256 of the signing key
+in 64 lowercase hex digits, in groups of four (`src/store/developer_key.rs`), the id the trust
+prompt names.
 
 ## Role
 
