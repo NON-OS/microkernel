@@ -52,6 +52,8 @@ def h():
 
 @pytest.fixture(scope="module")
 def ref():
+    if not os.path.exists(REF):
+        pytest.skip("reference not built (nox/package/contracts, forge build)")
     return _deploy_artifact(REF, [], [], "QuoteHarness")
 
 
