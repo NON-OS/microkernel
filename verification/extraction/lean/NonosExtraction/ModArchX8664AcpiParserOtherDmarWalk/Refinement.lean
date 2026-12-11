@@ -24,7 +24,6 @@ theorem arch_x86_64_acpi_parser_other_dmar_walk_Walked_Insts_CoreCloneClone_clon
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCloneClone.clone; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCloneClone.clone; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -40,7 +39,6 @@ theorem arch_x86_64_acpi_parser_other_dmar_walk_Walked_Insts_CoreCmpPartialEqWal
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpPartialEqWalked.eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpPartialEqWalked.eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpPartialEqWalked.eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -56,45 +54,8 @@ theorem arch_x86_64_acpi_parser_other_dmar_walk_Walked_Insts_CoreCmpEq_assert_fi
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.Walked.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
-/-- `call_mut` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem arch_x86_64_acpi_parser_other_dmar_walk_walk_structures_closure_1_Insts_CoreOpsFunctionFnMutTupleSharedU8Bool_call_mut_never_fails {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit) (c : arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 T0) (tupled_args : Std.U8) :
-    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst c tupled_args ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, lift])
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; simp_all)
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
-/-- `call_once` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem arch_x86_64_acpi_parser_other_dmar_walk_walk_structures_closure_1_Insts_CoreOpsFunctionFnOnceTupleSharedU8Bool_call_once_never_fails {T0 : Type} (coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst :
-  core.ops.function.FnMut T0 (Std.U16 × (Slice Std.U8)) Unit) (c : arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1 T0) (i : Std.U8) :
-    arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once coreopsfunctionFnMutT0PairU16Shared0SliceU8TupleInst c i ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once, lift])
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; simp_all)
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure_1.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.x86_64.acpi.parser.other.dmar_walk.walk_structures.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarWalkRefinement.arch_x86_64_acpi_parser_other_dmar_walk_Walked_Insts_CoreCloneClone_clone_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarWalkRefinement.arch_x86_64_acpi_parser_other_dmar_walk_Walked_Insts_CoreCmpPartialEqWalked_eq_never_fails
 #print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarWalkRefinement.arch_x86_64_acpi_parser_other_dmar_walk_Walked_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
-#print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarWalkRefinement.arch_x86_64_acpi_parser_other_dmar_walk_walk_structures_closure_1_Insts_CoreOpsFunctionFnMutTupleSharedU8Bool_call_mut_never_fails
-#print axioms NonosExtraction.ModArchX8664AcpiParserOtherDmarWalkRefinement.arch_x86_64_acpi_parser_other_dmar_walk_walk_structures_closure_1_Insts_CoreOpsFunctionFnOnceTupleSharedU8Bool_call_once_never_fails
 end NonosExtraction.ModArchX8664AcpiParserOtherDmarWalkRefinement

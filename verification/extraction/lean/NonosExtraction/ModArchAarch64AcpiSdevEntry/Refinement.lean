@@ -10,22 +10,6 @@ set_option maxHeartbeats 400000
 open nonos_m_arch_aarch64_acpi_sdev_entry
 namespace NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement
 
-/-- `u8_at` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem arch_aarch64_acpi_le_u8_at_never_fails (b : Slice Std.U8) (at1 : Std.Usize) :
-    arch.aarch64.acpi.le.u8_at b at1 ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold arch.aarch64.acpi.le.u8_at; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [arch.aarch64.acpi.le.u8_at, lift])
-  | no_sorry (unfold arch.aarch64.acpi.le.u8_at; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold arch.aarch64.acpi.le.u8_at; simp_all)
-  | no_sorry (unfold arch.aarch64.acpi.le.u8_at; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold arch.aarch64.acpi.le.u8_at; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold arch.aarch64.acpi.le.u8_at; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.aarch64.acpi.le.u8_at; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut, arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once, arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
@@ -40,7 +24,6 @@ theorem arch_aarch64_acpi_sdev_entry_SecureDevice_Insts_CoreCmpEq_assert_fields_
   | no_sorry (unfold arch.aarch64.acpi.sdev_entry.SecureDevice.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.aarch64.acpi.sdev_entry.SecureDevice.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.SecureDevice.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut, arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once, arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
 /-- `assert_fields_are_eq` never fails. Tagged so that the functions calling it can
     step over the call. -/
@@ -56,43 +39,18 @@ theorem arch_aarch64_acpi_sdev_entry_SdevEntry_Insts_CoreCmpEq_assert_fields_are
   | no_sorry (unfold arch.aarch64.acpi.sdev_entry.SdevEntry.Insts.CoreCmpEq.assert_fields_are_eq; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
       core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
   | no_sorry (unfold arch.aarch64.acpi.sdev_entry.SdevEntry.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.SdevEntry.Insts.CoreCmpEq.assert_fields_are_eq; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut, arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once, arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
 
-/-- `call_mut` never fails. Tagged so that the functions calling it can
+/-- `entry` never fails. Tagged so that the functions calling it can
     step over the call. -/
 @[step]
-theorem arch_aarch64_acpi_sdev_entry_entry_closure_2_Insts_CoreOpsFunctionFnMutTupleSharedU8Bool_call_mut_never_fails (c : arch.aarch64.acpi.sdev_entry.entry.closure_2) (tupled_args : Std.U8) :
-    arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut c tupled_args ⦃ _ => True ⦄ := by
+theorem arch_aarch64_acpi_sdev_entry_entry_loop0_never_fails (id : Slice Std.U8) (n : Std.Usize) :
+    arch.aarch64.acpi.sdev_entry.entry_loop0 id n ⦃ _ => True ⦄ := by
   first
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut, lift])
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; simp_all)
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnMutTupleSharedU8Bool.call_mut; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut, arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once, arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry_loop0; apply loop.spec_decr_nat (fun (j : Std.Usize) => (2 ^ 128 - j.val)) (fun _ => True); (case hInv => trivial); (case hBody => intro j _; unfold arch.aarch64.acpi.sdev_entry.entry_loop0.body; (try simp only [global_simps, lift, core.option.OptionShared0T.copied, core.option.Option.Insts.CoreCmpPartialEqOption.eq, bind_tc_ok]); step* <;> (try split) <;> (try simp_all) <;> (try step*) <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry_loop0; apply loop.spec_decr_nat (fun (j : Std.Usize) => j.val) (fun _ => True); (case hInv => trivial); (case hBody => intro j _; unfold arch.aarch64.acpi.sdev_entry.entry_loop0.body; (try simp only [global_simps, lift, core.option.OptionShared0T.copied, core.option.Option.Insts.CoreCmpPartialEqOption.eq, bind_tc_ok]); step* <;> (try split) <;> (try simp_all) <;> (try step*) <;> first | scalar_tac | simp_all | omega))
+  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry_loop0; apply loop.spec_decr_nat (fun (j : Std.Usize) => (id.length - j.val)) (fun _ => True); (case hInv => trivial); (case hBody => intro j _; unfold arch.aarch64.acpi.sdev_entry.entry_loop0.body; (try simp only [global_simps, lift, core.option.OptionShared0T.copied, core.option.Option.Insts.CoreCmpPartialEqOption.eq, bind_tc_ok]); step* <;> (try split) <;> (try simp_all) <;> (try step*) <;> first | scalar_tac | simp_all | omega))
 
-/-- `call_once` never fails. Tagged so that the functions calling it can
-    step over the call. -/
-@[step]
-theorem arch_aarch64_acpi_sdev_entry_entry_closure_2_Insts_CoreOpsFunctionFnOnceTupleSharedU8Bool_call_once_never_fails (c : arch.aarch64.acpi.sdev_entry.entry.closure_2) (i : Std.U8) :
-    arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once c i ⦃ _ => True ⦄ := by
-  first
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (simp [arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once, lift])
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps]); step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega)
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; simp_all)
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); split <;> (step* <;> first | scalar_tac | (simp_all [Nat.mod_le]) | omega))
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; simp_all [core.ops.range.RangeInclusive.contains, core.cmp.PartialOrd.le_body,
-      core.cmp.PartialOrd.lt_body] <;> (try step*) <;> first | scalar_tac | simp_all | omega)
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); repeat' (first | step | split); all_goals (first | scalar_tac | simp_all | omega))
-  | no_sorry (unfold arch.aarch64.acpi.sdev_entry.entry.closure_2.Insts.CoreOpsFunctionFnOnceTupleSharedU8Bool.call_once; (try simp only [global_simps, lift]); step* <;> (intros; (try simp only [arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnMutTupleUsizeOptionUsize.call_mut, arch.aarch64.acpi.sdev_entry.entry.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeOptionUsize.call_once, arch.aarch64.acpi.sdev_entry.entry.closure_1.closure.Insts.CoreOpsFunctionFnOnceTupleSharedSharedSliceU8Bool.call_once]); (try dsimp only); step* <;> first | scalar_tac | simp_all | omega))
-
-#print axioms NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement.arch_aarch64_acpi_le_u8_at_never_fails
 #print axioms NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement.arch_aarch64_acpi_sdev_entry_SecureDevice_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
 #print axioms NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement.arch_aarch64_acpi_sdev_entry_SdevEntry_Insts_CoreCmpEq_assert_fields_are_eq_never_fails
-#print axioms NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement.arch_aarch64_acpi_sdev_entry_entry_closure_2_Insts_CoreOpsFunctionFnMutTupleSharedU8Bool_call_mut_never_fails
-#print axioms NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement.arch_aarch64_acpi_sdev_entry_entry_closure_2_Insts_CoreOpsFunctionFnOnceTupleSharedU8Bool_call_once_never_fails
+#print axioms NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement.arch_aarch64_acpi_sdev_entry_entry_loop0_never_fails
 end NonosExtraction.ModArchAarch64AcpiSdevEntryRefinement
