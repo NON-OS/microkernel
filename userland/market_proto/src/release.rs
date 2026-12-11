@@ -17,17 +17,23 @@
 //! The release a listing would install, as `OP_GET_RELEASE` returns it:
 //! release id, manifest hash, package hash, package url, publisher
 //! signature, arches, minimum kernel ABI, capabilities, validation status,
-//! validation note, validator, and when it validated.
+//! validation note, validator, when it validated, the escrow fields and the
+//! proof anchors (release_anchors).
 
 use alloc::vec::Vec;
 
 use super::lp::{lp, skip, skip_list};
+use super::release_anchors::tail;
 
 pub struct Release {
     /// The release id, such as "linux.htop@3.3.0".
     pub version: Vec<u8>,
-    /// The operator's validation note, such as the size it hashed.
+    /// The validation note of the operator, such as the size it hashed.
     pub note: Vec<u8>,
+    /// The proof anchors of a schema 3 release, empty for one without them.
+    /// For an app built on this machine: the recipe digest (0), BLAKE3-256
+    /// of the start tag (1) and the developer root (2).
+    pub proof_anchors: Vec<[u8; 32]>,
 }
 
 impl Release {
@@ -45,6 +51,7 @@ pub fn parse_release(body: &[u8]) -> Option<Release> {
     let (_, at) = lp(body, at)?;
     let at = skip(body, skip_list(body, at)?, 4)?;
     let at = skip(body, skip_list(body, at)?, 1)?;
-    let (note, _) = lp(body, at)?;
-    Some(Release { version: version.to_vec(), note: note.to_vec() })
+    let (note, at) = lp(body, at)?;
+    let (_, proof_anchors) = tail(body, at)?;
+    Some(Release { version: version.to_vec(), note: note.to_vec(), proof_anchors })
 }

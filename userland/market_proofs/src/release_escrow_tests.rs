@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! OP_GET_RELEASE's escrow fields (B8, v1.4.36): the market appends the
+//! The escrow fields of OP_GET_RELEASE (B8, v1.4.36): the market appends the
 //! chunk root and length after the validation time, and the wallet reads
 //! them with the package url, from the bytes the market writes.
 
@@ -41,7 +41,8 @@ fn the_escrow_fields_follow_the_validation_time() {
         content_len: 70_000,
     };
     assert_eq!(e, want);
-    assert_eq!(body[body.len() - 8..], 70_000u64.to_le_bytes());
+    // The count of proof anchors, none here, follows the length.
+    assert_eq!(body[body.len() - 12..body.len() - 4], 70_000u64.to_le_bytes());
     assert!(parse_release(&body).is_some(), "the old reader still reads it");
 }
 

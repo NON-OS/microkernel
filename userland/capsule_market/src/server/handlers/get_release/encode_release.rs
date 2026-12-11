@@ -17,11 +17,12 @@
 extern crate alloc;
 
 use alloc::vec::Vec;
-use nonos_marketplace_abi::CapsuleRelease;
+use nonos_marketplace_abi::{CapsuleRelease, MAX_PROOF_ANCHORS};
 
 use crate::server::lp::{write_count, write_lp};
 
-/// None when a field is too long for the u32 length the wire gives it.
+/// None when a field is too long for the u32 length the wire gives it, or
+/// the release carries more proof anchors than the ABI allows.
 pub(super) fn encode_release(rel: &CapsuleRelease) -> Option<Vec<u8>> {
     let mut out: Vec<u8> = Vec::new();
     write_lp(&mut out, rel.release_id.as_bytes())?;
@@ -46,5 +47,10 @@ pub(super) fn encode_release(rel: &CapsuleRelease) -> Option<Vec<u8>> {
     let ext = rel.ext.as_ref();
     out.extend_from_slice(&ext.map_or([0; 32], |x| x.chunk_root));
     out.extend_from_slice(&ext.map_or(0, |x| x.content_len).to_le_bytes());
+    // The proof anchors last, so a reader of the fields before them is unmoved.
+    let anchors = ext.map_or(&[][..], |x| x.proof_anchors.as_slice());
+    (anchors.len() <= MAX_PROOF_ANCHORS as usize).then_some(())?;
+    write_count(&mut out, anchors.len())?;
+    anchors.iter().for_each(|a| out.extend_from_slice(a));
     Some(out)
 }

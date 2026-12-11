@@ -21,4 +21,4 @@
 mod encode_release;
 
 mod write;
-pub use write::encode;
+pub use write::{encode, try_encode};

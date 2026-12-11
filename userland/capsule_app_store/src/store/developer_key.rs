@@ -30,9 +30,14 @@ const GROUPS: usize = 16;
 
 /// The 64 hex digits of the key id.
 pub fn key_id(key: &[u8; 32]) -> [u8; 64] {
+    hex(blake3::hash(key).as_bytes())
+}
+
+/// 32 bytes as 64 lowercase hex digits.
+pub fn hex(bytes: &[u8; 32]) -> [u8; 64] {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut out = [0u8; 64];
-    for (i, b) in blake3::hash(key).as_bytes().iter().enumerate() {
+    for (i, b) in bytes.iter().enumerate() {
         out[i * 2] = HEX[(b >> 4) as usize];
         out[i * 2 + 1] = HEX[(b & 0xF) as usize];
     }
@@ -42,15 +47,17 @@ pub fn key_id(key: &[u8; 32]) -> [u8; 64] {
 /// The id as the card says it, a space between groups of four, or None for
 /// a listing not built on this machine.
 pub fn shown(listing_id: &[u8], key: &[u8; 32]) -> Option<String> {
-    if Source::of(listing_id) != Source::Community {
-        return None;
-    }
+    (Source::of(listing_id) == Source::Community).then(|| grouped(&key_id(key)))
+}
+
+/// 64 hex digits, a space between groups of four.
+pub fn grouped(digits: &[u8; 64]) -> String {
     let mut out = String::with_capacity(GROUPS * (GROUP + 1));
-    for (i, group) in key_id(key).chunks(GROUP).enumerate() {
+    for (i, group) in digits.chunks(GROUP).enumerate() {
         if i > 0 {
             out.push(' ');
         }
         out.extend(group.iter().map(|&c| char::from(c)));
     }
-    Some(out)
+    out
 }

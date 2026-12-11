@@ -62,6 +62,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32
             text::left(fb, left, top, as_str(&line), r.muted, m.small_px);
             top += drop(LINE);
         }
+        top = super::built_here::paint(fb, listing, (left, room), top);
         if let Some(p) = &listing.known.price {
             top = super::price_lines::paint(fb, p, left, room, top);
         }

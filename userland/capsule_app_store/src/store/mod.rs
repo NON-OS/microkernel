@@ -20,6 +20,7 @@
 mod app;
 mod asked;
 mod asked_label;
+mod built_here;
 mod channel_held;
 mod developer_key;
 mod event;

@@ -11,6 +11,10 @@ trusted this developer key on this machine` on the validation gate, not the oper
 The card of every `community.` listing has a `Developer key` row: BLAKE3-256 of the signing key
 in 64 lowercase hex digits, in groups of four (`src/store/developer_key.rs`), the id the trust
 prompt names.
+When that release is vouched for, the card adds `Built on this machine`: a `Recipe` row and a
+`Start tag` row, proof anchors 0 and 1 of the release as `OP_GET_RELEASE` now carries them, in the
+same groups of four, and the sentence that the kernel checks the start tag at every start
+(`src/store/built_here.rs`); an anchor absent or zero has no row.
 
 ## Role
 
