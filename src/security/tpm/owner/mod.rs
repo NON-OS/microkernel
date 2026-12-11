@@ -21,7 +21,9 @@
 //! values nobody keeps.
 
 mod hierarchy;
-mod pair_names;
+/// The definitions of the floor pair, which the TPM tests hold a real TPM
+/// answer to.
+pub(in crate::security::tpm) mod pair_names;
 mod permanent;
 mod read_public;
 /// `seal_with` takes the probe, for the tests that make the probes differ.

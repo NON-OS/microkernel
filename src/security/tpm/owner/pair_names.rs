@@ -26,8 +26,8 @@ use alloc::vec::Vec;
 
 use crate::crypto::hash::sha256;
 
-pub(super) const COUNTER: u32 = 0x0100_0022;
-pub(super) const BASE: u32 = 0x0100_0023;
+pub(in crate::security::tpm) const COUNTER: u32 = 0x0100_0022;
+pub(in crate::security::tpm) const BASE: u32 = 0x0100_0023;
 
 const TPM_ALG_SHA256: u16 = 0x000B;
 const TPM_CC_POLICY_AUTHORIZE: u32 = 0x0000_016A;
@@ -57,7 +57,7 @@ fn auth_policy(key_name: &[u8; 34]) -> [u8; 32] {
 
 /// The TPMS_NV_PUBLIC the loader defines `index` with, under the release key
 /// named `key_name`; `None` for an index that is not that of the pair.
-pub(super) fn definition(index: u32, key_name: &[u8; 34]) -> Option<Vec<u8>> {
+pub(in crate::security::tpm) fn definition(index: u32, key_name: &[u8; 34]) -> Option<Vec<u8>> {
     let attributes = match index {
         COUNTER => COUNTER_ATTRIBUTES,
         BASE => BASE_ATTRIBUTES,
@@ -75,7 +75,7 @@ pub(super) fn definition(index: u32, key_name: &[u8; 34]) -> Option<Vec<u8>> {
 }
 
 /// Whether `public` and `name`, as a TPM answered them, are `expected`.
-pub(super) fn is_ours(public: &[u8], name: &[u8], expected: &[u8]) -> bool {
+pub(in crate::security::tpm) fn is_ours(public: &[u8], name: &[u8], expected: &[u8]) -> bool {
     if public.len() != expected.len() || public.len() < 10 || name.len() != 34 {
         return false;
     }

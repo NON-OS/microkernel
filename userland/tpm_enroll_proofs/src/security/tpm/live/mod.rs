@@ -31,9 +31,6 @@ mod floor_shadow_tests;
 /// The kernel half of the floor shadow, for floor_shadow_tests.
 #[path = "../../../../../../src/fs/blockfs_volume/shadow_field.rs"]
 mod kernel_shadow;
-/// The kernel definition of the floor pair, for owner_state_tests.
-#[path = "../../../../../../src/security/tpm/owner/pair_names.rs"]
-mod kernel_pair_names;
 mod floor_tests;
 mod hardened_raise_tests;
 mod owner_state_tests;

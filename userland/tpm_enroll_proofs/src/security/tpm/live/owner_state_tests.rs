@@ -19,7 +19,7 @@
 //! floor pair checked against the definition of the loader on the answer of the TPM.
 
 use super::floor_release::{here, policy};
-use super::kernel_pair_names::{definition, is_ours, BASE, COUNTER};
+use crate::security::tpm::owner::pair_names::{definition, is_ours, BASE, COUNTER};
 use super::swtpm::Swtpm;
 use super::tools::{hex, tool};
 use crate::loader_floor::floor_seq::raise_with;
