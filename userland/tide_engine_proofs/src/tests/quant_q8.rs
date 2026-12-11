@@ -75,3 +75,37 @@ fn q8_0_dot_is_exact_integer_blocks() {
     let float: f32 = w.iter().zip(&x).map(|(a, b)| a * b).sum();
     assert!((want - float).abs() < 0.05 * float.abs().max(1.0), "{want} vs {float}");
 }
+
+/// the Q8_K reference of ggml, scan and all: the first strictly larger
+/// magnitude sets the scale, and every value rounds through rintf.
+fn q8_k_reference(xb: &[f32]) -> (f32, Vec<i8>) {
+    let (mut amax, mut max) = (0f32, 0f32);
+    for v in xb {
+        if v.abs() > amax {
+            (amax, max) = (v.abs(), *v);
+        }
+    }
+    if amax == 0.0 {
+        return (0.0, vec![0; 256]);
+    }
+    let iscale = -127.0 / max;
+    (1.0 / iscale, xb.iter().map(|v| (libm::rintf(iscale * v) as i32).min(127) as i8).collect())
+}
+
+#[test]
+fn q8_k_blocks_match_the_reference_scan() {
+    let mut r = Rng(9);
+    let specials = [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, 1e-40, -1e-38, 0.5, -0.5, 2.5];
+    for k in 0..400usize {
+        let mut x = r.floats(256, [1.0, 3e-38, 1e30, 40.0][k % 4]);
+        // Ties of magnitude with both signs, and values on rounding ties.
+        x[(k * 7) % 256] = -x[(k * 13 + 5) % 256];
+        for (i, s) in specials.iter().enumerate().filter(|(i, _)| (k >> i) & 1 == 1 && k % 3 == 0) {
+            x[(i * 31 + k) % 256] = *s;
+        }
+        let Act::Q8K { d, qs, .. } = Act::quantize(GgmlType::Q4K, &x) else { unreachable!() };
+        let (want_d, want_qs) = q8_k_reference(&x);
+        assert_eq!(d[0].to_bits(), want_d.to_bits(), "block {k} scale");
+        assert_eq!(qs, want_qs, "block {k} values");
+    }
+}
