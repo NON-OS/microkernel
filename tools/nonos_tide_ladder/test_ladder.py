@@ -22,7 +22,7 @@ import tempfile
 import unittest
 
 from .plan import argv, expect, missing
-from .summary import rows, table
+from .summary import records, rows, table, twice
 from .table import MEMORY, classes, files
 
 
@@ -72,6 +72,16 @@ class Ladder(unittest.TestCase):
         self.assertIn("| 4g | 4096M | none | - | 0 | 0 | - | 0 of 0 | 1 |", out)
         self.assertEqual(expect("4g", [("coder-1.5b", "all", "held")]),
                          "class 4g coder-1.5b: determinism rate")
+
+
+    def test_two_machines_agree_record_for_record(self):
+        a, b = "1" * 64, "2" * 64
+        log = lambda *ds: "".join(f"[TIDE] nevl 0403 0004 {d}0000000001\n" for d in ds)
+        self.assertEqual(records(log(a, b)), [a, b])
+        self.assertEqual(twice(log(a, b), log(a, b)), (2, 2))
+        self.assertEqual(twice(log(a, b), log(a, a)), (1, 2))
+        self.assertEqual(twice(log(a, b), log(a)), (1, 2), "a record missing is not identical")
+        self.assertEqual(twice("", ""), (0, 0))
 
 
 if __name__ == "__main__":

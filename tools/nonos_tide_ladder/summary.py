@@ -21,6 +21,8 @@ LINE = re.compile(r"\[TIDE-GATE\] class (\S+) (\S+): (\d+) sessions, (\d+) waves
                   r"([\d.]+) tokens per wave")
 RATE = re.compile(r"\[TIDE-GATE\] class (\S+) (\S+): determinism rate (\d+) of (\d+)")
 TIER = re.compile(r"\[TIDE\] tier (\S+): heap (\d+) MiB")
+# engine_replay (0x0403) as the log writes it: the whole digest of the record first.
+REPLAY = re.compile(r"\[TIDE\] nevl 0403 \S+ ([0-9a-f]{64})")
 
 
 def rows(serial_text):
@@ -37,6 +39,18 @@ def heap(serial_text):
     """(class, heap MiB) engine.tide chose at start, or None."""
     m = TIER.search(serial_text)
     return (m[1], int(m[2])) if m else None
+
+
+def records(serial_text):
+    """The digest of every replayed record, in order: each covers the receipt and
+    the token streams, so two machines that agree on all agree on both."""
+    return REPLAY.findall(serial_text)
+
+
+def twice(first, second):
+    """Bd for one class: (identical, of) over the records of two boots."""
+    a, b = records(first), records(second)
+    return sum(x == y for x, y in zip(a, b)), max(len(a), len(b))
 
 
 def table(results):

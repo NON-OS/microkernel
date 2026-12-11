@@ -18,11 +18,13 @@ booted at its memory, its set laid on a fresh data disk, and the gate
 class pass collected.
 
     python3 tools/nonos-tide-ladder.py --image IMG --models DIR [--class 8g]... \\
-        [--out DIR] [--smp N] [--timeout S]
+        [--out DIR] [--smp N] [--timeout S] [--twice]
 
 Run on a host with /dev/kvm (the launcher uses KVM where it opens). The pinned members of a class are fetched by the launcher
 --model; the others (the DeepSeek distills) must already be in DIR under
 their model-set names, and are checked against userland/tide_engine/
 MODELS.md before anything boots. Each class serial log and the gate
-lines go under --out, and summary.md tabulates them.
+lines go under --out, and summary.md tabulates them. With --twice each
+class boots again, a second machine of the class, and the summary says
+how many of its records were identical on both (Bd).
 """

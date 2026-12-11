@@ -21,8 +21,16 @@ import sys
 from nonos_qwen_tier.pins import pins
 
 from .plan import argv, missing
-from .summary import table
+from .summary import table, twice
 from .table import MEMORY, ROOT, classes, files
+
+
+def boot(name, args, serial):
+    """One boot of a class: the launcher rc and the text of the serial log."""
+    print(f"nonos_tide_ladder: class {name}: nix run .#qemu -- {' '.join(args)}", flush=True)
+    rc = subprocess.call(["nix", "run", ".#qemu", "--", *args], cwd=ROOT)
+    text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
+    return rc, text
 
 
 def main():
@@ -33,6 +41,8 @@ def main():
     ap.add_argument("--out", default="target/tide-ladder")
     ap.add_argument("--smp", type=int, default=8)
     ap.add_argument("--timeout", type=int, default=21600)
+    ap.add_argument("--twice", action="store_true",
+                    help="boot each class a second time and compare its records (Bd)")
     a = ap.parse_args()
     a.image, a.models, a.out = (os.path.abspath(p) for p in (a.image, a.models, a.out))
     ladder = [c for c in classes() if not a.only or c[0] in a.only]
@@ -43,17 +53,21 @@ def main():
     lacking = list(dict.fromkeys(needed))
     if lacking:
         sys.exit("nonos_tide_ladder: missing or of the wrong length:\n  " + "\n  ".join(lacking))
-    results = []
+    results, same = [], []
     for c in ladder:
         out = os.path.join(a.out, c[0])
         os.makedirs(out, exist_ok=True)
         serial = os.path.join(out, "serial.log")
         args = argv(c, pinned, set_files, a.models, a.image, serial, a.smp, a.timeout)
-        print(f"nonos_tide_ladder: class {c[0]}: nix run .#qemu -- {' '.join(args)}", flush=True)
-        rc = subprocess.call(["nix", "run", ".#qemu", "--", *args], cwd=ROOT)
-        text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
+        rc, text = boot(c[0], args, serial)
         results.append((c[0], MEMORY[c[0]], rc, text))
-    summary = table(results)
+        if a.twice:
+            again = os.path.join(out, "serial-2.log")
+            args2 = argv(c, pinned, set_files, a.models, a.image, again, a.smp, a.timeout)
+            _, text2 = boot(c[0], args2, again)
+            same.append((c[0], *twice(text, text2)))
+    summary = table(results) + "".join(
+        f"\nBd class {n}: {k} of {of} records identical on two machines\n" for n, k, of in same)
     with open(os.path.join(a.out, "summary.md"), "w") as f:
         f.write(summary)
     print(summary, end="")
