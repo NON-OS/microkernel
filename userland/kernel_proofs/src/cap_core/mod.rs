@@ -37,3 +37,5 @@ mod life_tests;
 mod thread_tests;
 #[cfg(test)]
 mod member_tests;
+#[cfg(test)]
+mod make_tests;

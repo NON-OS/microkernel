@@ -80,6 +80,35 @@ theorem revoke_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
     (r ≠ .Ok () → t' = t ∧ clock' = clock)
 ```
 
+### E5. Create refines the specification
+
+- Module: a new `NonosExtraction/CapCoreCreateRefinement.lean` over a new
+  `ModCapabilitiesCoreCreate`, the module_crate extraction of
+  `src/capabilities/core/create.rs`, using `abs` from
+  `CapCoreRefinesRefinement.lean`.
+- Caller: `core::make`, which makes endpoints and notifications for the
+  running kernel (`capabilities::held`). It picks the id from
+  `core::objects`: the generation sits above the index, and an index is
+  used again only with its generation advanced, so no capability anywhere
+  names the id. `hfresh` states that.
+- `make` refuses a process that is not running in IPC, as `Step.create`
+  requires; `hrun` takes it as given here.
+
+```lean
+theorem create_refines (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (t : Tables) (clock : Std.U64) (c hd : Std.U32)
+    (o : Std.U64) (kind cls : Std.U8) (rights : Std.U16)
+    (r : core.result.Result Unit capabilities.core.types.CapError) (t' : Tables) (clock' : Std.U64)
+    (hrun : base.ipc.th c.val = .running)
+    (hinv : Formal.Cap.Inv P (abs kd base t clock))
+    (hfresh : (abs kd base t clock).created o.val = none)
+    (hkind : kd kind ≠ .process)
+    (hcls : P.classOf o.val (kd kind) = cls.val)
+    (hstep : capabilities.core.create.create t clock c hd o kind cls rights = ok (r, t', clock')) :
+    (r = .Ok () → Formal.Cap.Step P (abs kd base t clock) (abs kd base t' clock')) ∧
+    (r ≠ .Ok () → t' = t ∧ clock' = clock)
+```
+
 ## Spec (formal/Formal/Cap)
 
 ### F1. A received badge was minted by a holder of the unbadged capability: proved

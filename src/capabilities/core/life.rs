@@ -22,6 +22,7 @@
 use alloc::vec::Vec;
 
 use super::ipc::{Ipc, Notes, TState};
+use super::objects::Objects;
 use super::step::step;
 use super::types::{Call, CapError, Pid, Table};
 
@@ -36,6 +37,8 @@ pub struct Held {
     /// The pids of each open table process still running: the leader and
     /// every thread that joined. The table closes when the last one leaves.
     pub members: Vec<Vec<Pid>>,
+    /// The endpoints and notifications made so far (core::make).
+    pub objects: Objects,
     pub ipc: Ipc,
     pub notes: Notes,
     pub clock: u64,
@@ -43,9 +46,11 @@ pub struct Held {
 
 impl Held {
     /// Nothing held, room for `endpoints` endpoints and `notifications`
-    /// notifications. The clock starts at 1.
+    /// notifications, set up by the caller and counted as made. The clock
+    /// starts at 1.
     pub fn new(endpoints: usize, notifications: usize) -> Held {
-        Held { tables: Vec::new(), owners: Vec::new(), members: Vec::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
+        let preset = if endpoints > notifications { endpoints } else { notifications };
+        Held { tables: Vec::new(), owners: Vec::new(), members: Vec::new(), objects: Objects::new(preset), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
     }
 
     /// Whether `pid` table is open and was opened by the process `key`.

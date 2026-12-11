@@ -27,6 +27,15 @@ pub const RIGHT_SEND: u16 = 1 << 0;
 pub const RIGHT_RECV: u16 = 1 << 1;
 pub const RIGHT_GRANT: u16 = 1 << 2;
 
+/// The low bits of an object id are its index into the objects of the kernel,
+/// queues and words; the bits above are its generation (core::objects).
+pub const OBJ_INDEX_BITS: u32 = 16;
+
+/// The index of object `object`.
+pub fn ix(object: u64) -> usize {
+    (object & ((1 << OBJ_INDEX_BITS) - 1)) as usize
+}
+
 /// Words a message carries in registers: 64 bytes.
 pub const MSG_WORDS: usize = 8;
 

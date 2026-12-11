@@ -19,9 +19,12 @@
 //! processes' capability tables, written to be extracted whole and refined
 //! against `Formal.Cap`.
 
+pub mod create;
 mod derive;
 pub mod ipc;
 pub mod life;
+pub mod make;
+pub mod objects;
 mod relink;
 mod revoke;
 mod slot;

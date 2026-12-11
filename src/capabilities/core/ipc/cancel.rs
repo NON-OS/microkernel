@@ -19,7 +19,7 @@
 
 use super::super::slot::get;
 use super::super::types::{Pid, SlotRef, Table};
-use super::types::{Ipc, TState};
+use super::types::{ix, Ipc, TState};
 
 /// Wake every thread blocked in send or receive through a slot that no
 /// longer holds a capability, taking it off the queue of its endpoint. Every
@@ -46,20 +46,20 @@ pub fn cancel_gone(tables: &[Table], ipc: &mut Ipc) -> usize {
 
 /// Take `p` off `ep` queue, wherever it stands in it.
 fn unlink(ipc: &mut Ipc, ep: u64, p: Pid) {
-    if ep as usize >= ipc.queues.len() {
+    if ix(ep) >= ipc.queues.len() {
         return;
     }
     let mut prev: Option<Pid> = None;
-    let mut at = ipc.queues[ep as usize].head;
+    let mut at = ipc.queues[ix(ep)].head;
     while let Some(x) = at {
         if x == p {
             let after = ipc.next[x as usize];
             match prev {
                 Some(b) => ipc.next[b as usize] = after,
-                None => ipc.queues[ep as usize].head = after,
+                None => ipc.queues[ix(ep)].head = after,
             }
-            if ipc.queues[ep as usize].tail == Some(x) {
-                ipc.queues[ep as usize].tail = prev;
+            if ipc.queues[ix(ep)].tail == Some(x) {
+                ipc.queues[ix(ep)].tail = prev;
             }
             ipc.next[x as usize] = None;
             return;

@@ -25,7 +25,7 @@ use alloc::vec::Vec;
 use super::super::slot::{get, handle_ok, live};
 use super::super::types::{Cap, Handle, Pid, SlotRef, Table, KIND_NOTIFICATION};
 use super::rule::tick;
-use super::types::{Ipc, IpcError};
+use super::types::{ix, Ipc, IpcError};
 
 /// The rights of a notification capability: signal it, wait on it.
 pub const RIGHT_SIGNAL: u16 = 1 << 0;
@@ -55,7 +55,7 @@ fn notification(tables: &[Table], ipc: &Ipc, notes: &Notes, caller: Pid, h: Hand
         return Err(IpcError::BadHandle);
     }
     let k = get(tables, SlotRef { pid: caller, handle: h }).ok_or(IpcError::Empty)?;
-    if k.kind != KIND_NOTIFICATION || k.object as usize >= notes.word.len() {
+    if k.kind != KIND_NOTIFICATION || ix(k.object) >= notes.word.len() {
         return Err(IpcError::NotNotification);
     }
     if k.rights & right == 0 {
@@ -68,7 +68,7 @@ fn notification(tables: &[Table], ipc: &Ipc, notes: &Notes, caller: Pid, h: Hand
 pub fn signal(tables: &[Table], ipc: &Ipc, notes: &mut Notes, clock: &mut u64, caller: Pid, h: Handle, bits: u64) -> Result<(), IpcError> {
     let k = notification(tables, ipc, notes, caller, h, RIGHT_SIGNAL)?;
     let next = tick(clock)?;
-    notes.word[k.object as usize] |= bits;
+    notes.word[ix(k.object)] |= bits;
     *clock = next;
     Ok(())
 }
@@ -78,8 +78,8 @@ pub fn signal(tables: &[Table], ipc: &Ipc, notes: &mut Notes, clock: &mut u64, c
 pub fn wait(tables: &[Table], ipc: &Ipc, notes: &mut Notes, clock: &mut u64, caller: Pid, h: Handle) -> Result<u64, IpcError> {
     let k = notification(tables, ipc, notes, caller, h, RIGHT_WAIT)?;
     let next = tick(clock)?;
-    let got = notes.word[k.object as usize];
-    notes.word[k.object as usize] = 0;
+    let got = notes.word[ix(k.object)];
+    notes.word[ix(k.object)] = 0;
     *clock = next;
     Ok(got)
 }
