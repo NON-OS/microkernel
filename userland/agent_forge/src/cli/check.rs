@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! `forge check <project> <scratch>`: the sealed tests of the project run on the
-//! code it starts from, in the box the agents' work is tested in, so an
-//! owner sees what they ask before approving them: a test that already
+//! code it starts from, in the box the agents' work is tested in, so a
+//! user sees what they ask before approving them: a test that already
 //! passes asks for nothing.
 
 use std::fs;

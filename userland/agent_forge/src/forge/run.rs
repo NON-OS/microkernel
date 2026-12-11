@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A whole run: the plan, the owner approval of the sealed tests, every
+//! A whole run: the plan, the user approval of the sealed tests, every
 //! task built, and the ship when all of them merged.
 
 use std::fs;
@@ -50,9 +50,9 @@ pub struct Outcome {
     pub planned: bool,
 }
 
-/// What the owner asks for: a project name, its prompt, its sealed tests
+/// What the user asks for: a project name, its prompt, its sealed tests
 /// (each path and text), and the key that approved those tests when they
-/// were shown to the owner.
+/// were shown to the user.
 pub struct Order<'a> {
     pub project: &'a str,
     pub prompt: &'a str,
@@ -77,7 +77,7 @@ pub fn run_project<E: Engine>(
     go(engine, keyring, cfg, dir, order, made)
 }
 
-/// The run of `made`, once the owner approved the tests it proves.
+/// The run of `made`, once the user approved the tests it proves.
 pub(super) fn go<E: Engine>(
     engine: &mut E,
     keyring: &mut dyn Keyring,

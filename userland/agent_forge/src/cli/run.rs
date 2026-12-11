@@ -94,7 +94,7 @@ pub fn config(a: &Args) -> Result<Config, String> {
 }
 
 /// The run, once `--approve` names the seal root of the tests of the project: the
-/// the one approval of owner, after reading them. A project the town hall laid
+/// the one approval of user, after reading them. A project the town hall laid
 /// out is built by the plan the hall showed. With `--resume on`, a run left
 /// in `dir` by an interrupted forge is taken up from its log.
 pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {

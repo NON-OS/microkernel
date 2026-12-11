@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! A project as the owner gives it: a directory with its prompt in `PROMPT`
+//! A project as the user gives it: a directory with its prompt in `PROMPT`
 //! and its sealed tests under `tests/sealed/`.
 
 use std::fs;
@@ -43,7 +43,7 @@ pub fn read_project(dir: &Path) -> Result<(String, Vec<(String, String)>), Strin
     Ok((prompt.trim().to_string(), seals))
 }
 
-/// The seal root the owner approves.
+/// The seal root the user approves.
 pub fn seal_root_of(seals: &[(String, String)]) -> [u8; 32] {
     let mut s: Vec<Seal> = seals
         .iter()

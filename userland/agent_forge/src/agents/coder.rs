@@ -44,7 +44,7 @@ pub struct CoderBrief<'a> {
     pub proves: &'a [(String, String)],
     pub tree: &'a Tree,
     pub failure: Option<&'a str>,
-    /// How the agent may pay, when its owner lets it pay anyone.
+    /// How the agent may pay, when its user lets it pay anyone.
     pub pay: Option<&'a str>,
 }
 

@@ -14,10 +14,10 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The town hall: the owner says in words what they want built; the
+//! The town hall: the user says in words what they want built; the
 //! the model of the planner answers with the specification and sealed tests, and
 //! the plan that will build them, laid out in the project `hall/` folder
-//! for the owner to read (and the city to draw from `hall/log.nevl`). One
+//! for the user to read (and the city to draw from `hall/log.nevl`). One
 //! approval of the tests' seal root, and the run builds that same plan.
 
 use std::fs;
@@ -41,11 +41,11 @@ use crate::engine::Engine;
 use crate::purse::Keyring;
 use crate::tree::Tree;
 
-/// Where a project keeps what the hall showed its owner.
+/// Where a project keeps what the hall showed its user.
 pub const HALL: &str = "hall";
 
 /// Writes the project at `project` from `goal`, and the plan that builds
-/// it; returns what the owner reads before approving: each task, each
+/// it; returns what the user reads before approving: each task, each
 /// sealed test, and the seal root to approve.
 pub fn hall<E: Engine>(
     engine: &mut E,
@@ -64,7 +64,7 @@ pub fn hall<E: Engine>(
 }
 
 /// The plan for the project in `order`, its log in `dir` (the agents, the
-/// plan, the sealed tests' root), and its tasks as the owner reads them.
+/// plan, the sealed tests' root), and its tasks as the user reads them.
 fn blueprint<E: Engine>(
     engine: &mut E,
     cfg: &Config,
@@ -84,14 +84,14 @@ fn blueprint<E: Engine>(
     Ok(tasks.collect())
 }
 
-/// Whether the hall showed `project` owner a plan.
+/// Whether the hall showed `project` user a plan.
 pub fn shown(project: &Path) -> bool {
     project.join(HALL).join("graph.txt").exists()
 }
 
 /// Runs the plan the hall showed for `project`, in `dir`, which must not
 /// exist yet: its task lines composed afresh with the models of this run and
-/// limits, after checking it was made for the very tests the owner approved.
+/// limits, after checking it was made for the very tests the user approved.
 pub fn run_shown<E: Engine>(
     engine: &mut E,
     keyring: &mut dyn Keyring,

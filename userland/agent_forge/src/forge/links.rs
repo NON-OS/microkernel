@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What the agent loop knows of a shipped project receipt chain
-//! (abi/receipt_chain.md): link 1, the tests the owner approved; link 2, the
+//! (abi/receipt_chain.md): link 1, the tests the user approved; link 2, the
 //! tree that passes them; link 6, each sealed test run once more on that
 //! tree in the box, with the NEVL log and the records that cover the run.
 //! Links 1 and 6 are written as the chain holds them, head and body

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! `forge testers <runs>`: how often the tests of a tester fail on a change
 //! whose sealed tests all passed, read from the log of each run. The sealed tests
-//! are those of the owner; the failing test of a tester on code that passes them is more
+//! are those of the user; the failing test of a tester on code that passes them is more
 //! often the tester being wrong than the code, and this is how often it is.
 //! Attempts the tests of whose tester were all dropped, as never reaching the code,
 //! are counted apart: they judge nothing.

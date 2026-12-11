@@ -13,14 +13,14 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! What the spec writer is told: the prompt of the owner. It answers with the
+//! What the spec writer is told: the prompt of the user. It answers with the
 //! the specification of the project, exact enough to code against, and one file of
-//! acceptance tests that will be sealed once the owner approves them. A
+//! acceptance tests that will be sealed once the user approves them. A
 //! suite the forge refuses goes back with the reason, as the exchange it was.
 
 use crate::engine::Message;
 
-const RULES: &str = "You are a specification writer. From the owner's request, write two files. \
+const RULES: &str = "You are a specification writer. From the request of the user, write two files. \
 SPEC.md: a short, exact specification: the Python module or package under src/ to create, every \
 function or class with its parameters and return value, the errors it raises, and for a command \
 line tool its usage, exact output and exit codes. tests/sealed/test_<name>.py: pytest tests of \
@@ -30,7 +30,7 @@ FILE: SPEC.md\n```\n<the specification>\n```\nFILE: tests/sealed/test_<name>.py\
 
 pub fn spec_writer(prompt: &str, refused: Option<(&str, &str)>) -> Vec<Message> {
     let mut out =
-        vec![Message::system(RULES), Message::user(format!("The owner asks for: {prompt}"))];
+        vec![Message::system(RULES), Message::user(format!("The user asks for: {prompt}"))];
     if let Some((answer, why)) = refused {
         out.push(Message::assistant(answer));
         out.push(Message::user(format!(

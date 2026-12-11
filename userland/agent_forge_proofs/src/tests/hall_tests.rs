@@ -14,9 +14,9 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The town hall: from the owner goal, the spec, the sealed tests and the
+//! The town hall: from the user goal, the spec, the sealed tests and the
 //! plan, laid out for one approval and drawn into the log of the hall; then
-//! the run builds the very plan the owner was shown, and refuses one made
+//! the run builds the very plan the user was shown, and refuses one made
 //! for other tests than those approved.
 
 use std::fs;

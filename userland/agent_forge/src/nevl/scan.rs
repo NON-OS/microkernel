@@ -46,7 +46,7 @@ pub fn wall_ms_of(path: &Path, kind: u16) -> io::Result<Option<u64>> {
     Ok(None)
 }
 
-/// When the run recorded the owner approval of its sealed tests.
+/// When the run recorded the user approval of its sealed tests.
 pub fn approved_ms(path: &Path) -> io::Result<Option<u64>> {
     wall_ms_of(path, SEALED_APPROVAL)
 }

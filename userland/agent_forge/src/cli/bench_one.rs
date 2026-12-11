@@ -26,8 +26,8 @@ use crate::forge::{resume_project, run_project, Config, Order};
 use crate::purse::HostKeyring;
 use crate::tree::{clear, Tree};
 
-/// One project run and graded. The owner of the benchmark approved its sealed
-/// tests when they wrote it, with the key `approver`.
+/// One project run and graded. The sealed tests of the benchmark count as approved
+/// by their author, with the key `approver`.
 pub fn one(
     llama: &mut Engines,
     cfg: &Config,

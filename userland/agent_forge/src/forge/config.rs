@@ -35,12 +35,12 @@ pub struct Config {
     /// How many plans the planner may offer before the run gives up.
     pub plans: u32,
     pub seed: u64,
-    /// Who the owner allows every agent to pay, each up to its task NOX
+    /// Who the user allows every agent to pay, each up to its task NOX
     /// limit; none, and no agent may pay at all.
     pub pay: Vec<[u8; 20]>,
     /// The chain every allowance names, and the most one payment may pay in
     /// fees there. The keyring that signs a payment holds its transaction to
-    /// both; none is set until the owner names them, and no chain is 0.
+    /// both; none is set until the user names them, and no chain is 0.
     pub chain: u64,
     pub max_fee: u128,
     /// Toolchains the boxes may run, each bound read-only at its own path.

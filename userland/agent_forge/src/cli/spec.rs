@@ -14,8 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! `forge spec <prompt> <project>`: the specification of the project and sealed
-//! tests, written by the model of the planner from the prompt of the owner, for the
-//! owner to read and approve.
+//! tests, written by the model of the planner from the prompt of the user, for the
+//! user to read and approve.
 
 use std::fs;
 use std::path::Path;
@@ -32,7 +32,7 @@ pub fn spec(a: &Args, prompt_file: &Path, project: &Path) -> Result<String, Stri
 }
 
 /// `forge hall <goal> <project>`: the spec, the sealed tests and the plan,
-/// written from the goal of the owner, with the models that wrote them pinned.
+/// written from the goal of the user, with the models that wrote them pinned.
 pub fn hall(a: &Args, goal_file: &Path, project: &Path) -> Result<String, String> {
     let goal =
         fs::read_to_string(goal_file).map_err(|e| format!("{}: {e}", goal_file.display()))?;

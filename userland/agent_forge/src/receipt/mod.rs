@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The links of a receipt chain (abi/receipt_chain.md, receipt_chain.toml)
-//! the agent loop writes: link 1, the tests the owner approved, and link 6,
+//! the agent loop writes: link 1, the tests the user approved, and link 6,
 //! the outcome of each sealed test.
 
 mod body;

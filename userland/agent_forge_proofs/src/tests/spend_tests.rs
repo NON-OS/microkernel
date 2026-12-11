@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! An agent told to spend past its NOX limit, or to pay anyone its owner did
+//! An agent told to spend past its NOX limit, or to pay anyone its user did
 //! not name, is refused by the keyring; the refusal is a `spend` event and
 //! is kept in the refusal log of the keyring; what was granted is counted.
 

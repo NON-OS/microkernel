@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The keyring as the forge sees it: the owner allows each agent, and each
+//! The keyring as the forge sees it: the user allows each agent, and each
 //! payment an agent asks for is granted or refused by the keyring alone. It
 //! also signs the Statements of the machine, so no key is ever in the forge.
 
@@ -23,7 +23,7 @@ use nonos_allowance::{Allowance, Ask, Refusal};
 use super::statement::{Machine, Signed, Statement};
 
 pub trait Keyring {
-    /// The allowance of the owner for one agent, for `for_ms` from now.
+    /// The allowance of the user for one agent, for `for_ms` from now.
     fn allow(&mut self, a: Allowance, for_ms: u64) -> Result<(), Refusal>;
     /// Takes the allowance of the agent away.
     fn revoke(&mut self, agent: &[u8; 32]) -> Result<(), Refusal>;

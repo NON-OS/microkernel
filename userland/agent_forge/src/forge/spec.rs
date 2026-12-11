@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! A project written from the prompt of the owner: the model of the planner writes the
+//! A project written from the prompt of the user: the model of the planner writes the
 //! specification and its acceptance tests. A suite is taken only if it
 //! parses and fails on an empty tree, run in the box: a test that passes
 //! with no code asks for nothing. Refused suites go back with the reason.
@@ -35,7 +35,7 @@ use crate::jail::{run, Boxed};
 use crate::tree::{clear, Tree};
 
 /// Writes the project at `project` from `prompt`, and returns the sealed
-/// tests and their seal root for the owner to read.
+/// tests and their seal root for the user to read.
 pub fn write_spec<E: Engine>(
     engines: &mut E,
     cfg: &Config,
@@ -100,8 +100,8 @@ fn judge(files: &[Edit], work: &Path, tools: &[PathBuf]) -> Result<(), String> {
     }
 }
 
-/// The project: the owner prompt with the specification after it, and the
-/// suite; and what the owner is to read before approving it.
+/// The project: the user prompt with the specification after it, and the
+/// suite; and what the user is to read before approving it.
 fn write(project: &Path, prompt: &str, files: &[Edit]) -> Result<String, String> {
     let text = |f: &Edit| String::from_utf8_lossy(&f.content).into_owned();
     let spec = files.iter().find(|f| f.path == "SPEC.md").map(text).unwrap_or_default();

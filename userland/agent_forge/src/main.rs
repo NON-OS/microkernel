@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! `forge seal <project>`: the seal root of the tests of a project, for its owner
+//! `forge seal <project>`: the seal root of the tests of a project, for its user
 //! to approve. `forge run <project> <run> --approve <root> --approver <key>
 //! --models <file> --server <llama-server>`: the agents build it. `forge
 //! replay <run> [--events on]`: the log of the run, checked and folded. `forge

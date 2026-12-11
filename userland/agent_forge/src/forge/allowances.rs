@@ -34,7 +34,7 @@ pub fn agents(graph: &Graph) -> Vec<[u8; 32]> {
     (0..graph.tasks.len()).map(|i| agent_id(&hash, i as u16)).collect()
 }
 
-/// Task `i` agent allowed, as its task starts, by the owner to pay whom
+/// Task `i` agent allowed, as its task starts, by the user to pay whom
 /// `cfg.pay` names up to what is left of the NOX limit of the task once `spent`,
 /// the payments its log granted, is taken off, for as long as the task may
 /// run from now. A keyring keeps what an agent spent only for as long as it

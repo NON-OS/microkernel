@@ -32,7 +32,7 @@ pub fn pay<E: Engine>(w: &mut Work<E>, i: u16, n: u16, answer: &str) -> Result<(
     let agent = w.agents[usize::from(i)];
     for a in asked(answer) {
         // The forge writes no transaction and pays no fee: it asks on the
-        // owner chain, and the keyring that signs a transaction counts that
+        // user chain, and the keyring that signs a transaction counts that
         // the fee of the transaction against the ceiling.
         let (chain, fee) = (w.cfg.chain, Some(0));
         let ask = Ask { recipient: a.recipient, amount: a.amount, chain, fee };
@@ -46,7 +46,7 @@ pub fn pay<E: Engine>(w: &mut Work<E>, i: u16, n: u16, answer: &str) -> Result<(
     Ok(())
 }
 
-/// What a coder is told of paying: nothing when its owner lets it pay no
+/// What a coder is told of paying: nothing when its user lets it pay no
 /// one, and otherwise how to ask, whom, and how much it has in all.
 pub fn paying(cfg: &Config, limit: u64) -> Option<String> {
     if cfg.pay.is_empty() {

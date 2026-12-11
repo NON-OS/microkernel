@@ -25,7 +25,7 @@ const MAX_TEXT: usize = 1024;
 const MAX_BODY: usize = 1 << 20;
 const MAX_SEALS: usize = 256;
 
-/// Who set the tests: the owner through a task graph, or a person.
+/// Who set the tests: a task graph the user approved, or a person writing them directly.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Origin {
     TaskGraph = 0,
