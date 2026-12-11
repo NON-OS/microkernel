@@ -57,6 +57,13 @@ mod admin_split_tests;
 #[cfg(test)]
 mod import_read_cap_tests;
 
+// What the kernel grants engine.tide at spawn beyond its required caps.
+#[cfg(test)]
+#[path = "../../../../../src/userspace/capsule_tide/grant.rs"]
+mod tide_grant;
+#[cfg(test)]
+mod tide_start_tests;
+
 use crate::capabilities::CapabilityToken;
 use crate::syscall::numbers::SyscallNumber;
 

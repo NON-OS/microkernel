@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! Each invariant `formal/` proves, checked on the Rust it abstracts. The
 //! the tables of the model are read from `formal/Formal/Data`, the files
 //! `formal/scripts/gen_tables.py` generates, and compared with the real
@@ -23,19 +22,19 @@
 //! and held to the predicate the matching Lean theorem states.
 
 #[path = "../../../../src/security/capsule_manifest/verify/caps_bits.rs"]
-mod caps_bits;
+pub(crate) mod caps_bits;
 #[allow(clippy::duplicate_mod)]
 #[path = "../../../../src/security/image_ceiling/rule.rs"]
 mod ceiling_rule;
 #[path = "../../../../src/syscall/microkernel/capability/grant_rule.rs"]
 pub(crate) mod grant_rule;
+#[cfg(test)]
+mod pat_tests;
 #[allow(clippy::wrong_self_convention)]
 #[path = "../../../../src/process/address_space/protection.rs"]
 mod protection;
 #[path = "../../../../src/process/address_space/pte_flags.rs"]
 mod pte_flags;
-#[cfg(test)]
-mod pat_tests;
 #[allow(clippy::duplicate_mod)]
 #[path = "../../../../src/kernel_core/surface_registry/share/rights_attach.rs"]
 mod rights_attach;

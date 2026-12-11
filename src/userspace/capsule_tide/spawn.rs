@@ -17,6 +17,7 @@
 use super::embed::{
     TIDE_ATTESTATION_BYTES, TIDE_ELF, TIDE_MANIFEST_BYTES, TIDE_NONOS_ID_CERT_BYTES,
 };
+use super::grant::dev_drive_models;
 use super::state;
 use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified};
@@ -32,18 +33,6 @@ const SERVICE_PORT: u32 = 4620;
 const REPLY_INBOX: &str = "endpoint.tide.reply";
 const REPLY_PORT: u32 = 4621;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
-
-/// DriveModels, the right to read the models drive (MkDriveRead, role 2),
-/// for a development kernel alone: only a development seal puts it in
-/// The manifest of Tide (CAPSULE_DEV_OPTIONAL_CAPS), until the release trust set
-/// is sealed again with it.
-const fn dev_drive_models() -> u64 {
-    if cfg!(feature = "nonos-dev-attest") {
-        Capability::DriveModels.bit()
-    } else {
-        0
-    }
-}
 
 pub fn spawn_tide_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)

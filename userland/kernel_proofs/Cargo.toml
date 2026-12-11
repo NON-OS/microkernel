@@ -24,6 +24,10 @@ blake3 = { version = "1.5", default-features = false }
 # The allowlist fuzz target links the allowlist, the token MAC and the
 # crypto under it outside the tests (fuzz/fuzz_targets/allowlist.rs).
 fuzz = []
+# A development kernel: the spawn of engine.tide grants DriveModels
+# (src/userspace/capsule_tide/grant.rs) and its seal carries it
+# (syscall/contract/tide_start_tests.rs runs with and without it).
+nonos-dev-attest = []
 nonos-dev-unconfined-dma = []
 nonos-iommu-intremap = []
 # Named so the scope table of the broker, mounted here, reads as the kernel does:
