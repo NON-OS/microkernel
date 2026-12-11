@@ -5,9 +5,9 @@ Part of [Broker API](broker-api.md).
 ## List and claim
 
 `mk_device_list(class, buf, count)` asks for one class, or every record with
-class 0, through `list_by_class` (`src/hardware/broker/table/list.rs:33-38`).
+class 0, through `list_by_class` ([`src/hardware/broker/table/list.rs:35-40`](../../src/hardware/broker/table/list.rs#L35-L40 "list_by_class")).
 `sys_device_list` returns the number of records when `count` is 0 and copies at
-most `count` records otherwise (`src/syscall/microkernel/device.rs:40-65`). Most
+most `count` records otherwise ([`src/syscall/microkernel/device_list.rs:28-53`](../../src/syscall/microkernel/device_list.rs#L28-L53 "sys_device_list")). Most
 drivers in the tree pass a buffer of 128 records, as virtio-rng `MAX_DEVICES`
 does; the device list holds ACPI and fabricated records as well as PCI functions
 (`userland/capsule_driver_virtio_rng/src/discover/find.rs:22-24`).
@@ -16,8 +16,8 @@ does; the device list holds ACPI and fabricated records as well as PCI functions
 epoch](../overview/glossary-claim-epoch.md#claim-epoch) or a negative errno, and
 `sys_device_claim` answers -19 for an unknown device, -16 when another process
 holds it and -1 when the device cannot be confined
-(`src/syscall/microkernel/device.rs:67-82`). The broker `claim` does four
-things in order (`src/hardware/broker/claim/claim.rs:27-49`):
+([`src/syscall/microkernel/device.rs:30-45`](../../src/syscall/microkernel/device.rs#L30-L45 "sys_device_claim")). The broker `claim` does four
+things in order ([`src/hardware/broker/claim/claim.rs:26-48`](../../src/hardware/broker/claim/claim.rs#L26-L48 "claim")):
 
 1. It refuses a device someone already holds and records the caller with a fresh
    epoch.
@@ -30,7 +30,7 @@ things in order (`src/hardware/broker/claim/claim.rs:27-49`):
    (`src/hardware/broker/power.rs:23-33`).
 4. It clears Enable No Snoop in the PCIe Device Control register with
    `snoop_every_request`, so every DMA request snoops the CPU caches, and logs
-   whether the bit stayed off (`src/hardware/broker/claim/no_snoop.rs:33-52`).
+   whether the bit stayed off ([`src/hardware/broker/claim/no_snoop.rs:33-52`](../../src/hardware/broker/claim/no_snoop.rs#L33-L52 "snoop_every_request")).
 
 A PCI device that no remapping unit in service covers cannot be confined, and
 the claim goes ahead without a domain. `attach` asks `translates` first, and
@@ -45,4 +45,4 @@ other attach failure refuses the claim.
 
 Every later call on the device carries the epoch, and calls on a grant name the
 grant id. A call with an old epoch fails with -116, `ERRNO_STALE`
-(`src/syscall/microkernel/errnos.rs:54`).
+([`src/syscall/microkernel/errnos.rs:57`](../../src/syscall/microkernel/errnos.rs#L57 "ERRNO_INPROGRESS")).

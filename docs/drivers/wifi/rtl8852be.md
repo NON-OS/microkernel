@@ -1,6 +1,6 @@
 # Realtek RTL8852BE
 
-The RTL8852BE driver [capsule](../../overview/glossary-boot-root-record.md#capsule) (`driver.rtl8852be0`) runs the Realtek RTL8852BE PCIe Wi-Fi 6 card as a 20 MHz station on 2.4 and 5 GHz, with 802.11a/b/g rates. It is a port of the rtw89 of Linux v6.12 for this one chip; the station above the frames (scan, open and SAE authentication, association, the WPA2 and WPA3 handshakes) is the shared `nonos_wifi_core` soft-MAC station; CCMP-128 runs in the chip, on keys the station installs as rtw89 installs them.
+The RTL8852BE driver [capsule](../../overview/glossary-boot-root-record.md#capsule) (`driver.rtl8852be0`) runs the Realtek RTL8852BE PCIe Wi-Fi 6 card as a 20 MHz station on 2.4 and 5 GHz, with 802.11a/b/g rates. It is a port of the Linux v6.12 rtw89 for this one chip; the station above the frames (scan, open and SAE authentication, association, the WPA2 and WPA3 handshakes) is the shared `nonos_wifi_core` soft-MAC station; CCMP-128 runs in the chip, on keys the station installs as rtw89 installs them.
 
 ## What works
 
@@ -8,7 +8,7 @@ Nothing has been run on the card. The driver is proven on the host only, in `use
 
 ## Identity
 
-The driver takes one PCI function: vendor 0x10EC, device 0xB852 or 0xB85B, the ids Linux v6.12 rtw89 binds the chip by (`userland/capsule_driver_rtl8852be/src/ids.rs`, `RTL8852BE_DEVICE_IDS`), with a memory BAR of at least 512 KiB; the kernel inventory and the broker scope row name the same two, and `kernel_proofs` holds both to the list of the driver. The kernel starts the capsule only when the boot PCI scan found one of them (`src/userspace/init/spawn_plan/drivers_wifi/rtl8852be.rs`). Its service is `driver.rtl8852be0` on port 4268, reply port 4269. The RTL8852CE (10ec:c852) and RTL8852AE are listed by the inventory as Realtek Wi-Fi parts with no driver.
+The driver takes one PCI function: vendor 0x10EC, device 0xB852 or 0xB85B, the ids Linux v6.12 rtw89 binds the chip by (`userland/capsule_driver_rtl8852be/src/ids.rs`, `RTL8852BE_DEVICE_IDS`), with a memory BAR of at least 512 KiB; the inventory of the kernel and the scope row of the broker name the same two, and `kernel_proofs` holds both to the list of the driver. The kernel starts the capsule only when the boot PCI scan found one of them (`src/userspace/init/spawn_plan/drivers_wifi/rtl8852be.rs`). Its service is `driver.rtl8852be0` on port 4268, reply port 4269. The RTL8852CE (10ec:c852) and RTL8852AE are listed by the inventory as Realtek Wi-Fi parts with no driver.
 
 ## Authority
 

@@ -62,5 +62,5 @@ its `Capsule.mk`, such as `src/hardware/virtio_rng_capsule` or
 `src/userspace/capsule_linux`. It embeds the four files of the capsule with
 `include_bytes!` and spawns it through the spawn gate with the capabilities it
 offers. Explained in [Writing a
-driver](../drivers/writing-a-driver.md#11-the-kernel-mirror). Code:
+driver](../drivers/writing-a-driver-service.md#11-the-kernel-mirror). Code:
 `nonos-mk/capsule.mk`, `src/hardware/virtio_rng_capsule/embed.rs`.

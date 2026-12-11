@@ -14,7 +14,7 @@ no more. On that controller alone, `driver.i2c_pci0` reads the three
 addresses touchpads commonly ship at, 0x15 (ELAN), 0x2C (Synaptics) and 0x10
 (ALPS), one byte each and in that order, which writes nothing to the device,
 not even a register pointer (`sweep`,
-`userland/capsule_driver_i2c_pci/src/setup/sequence/sweep.rs:38-51`). A bus
+[`userland/capsule_driver_i2c_pci/src/setup/sequence/sweep.rs:44-51`](../../../userland/capsule_driver_i2c_pci/src/setup/sequence/sweep.rs#L44-L51 "sweep")). A bus
 that faults ends the sweep there.
 
 The first device that answers is bound and joins the reach whether it is a

@@ -17,11 +17,11 @@ so the window the pointer comes to rest over always gets it
 key press goes to the focused app, the window `wm` names as having focus. Its
 release goes to the window that got the press, so a focus change while a key is
 held cannot strand it (`route_keyboard`,
-`userland/capsule_input_router/src/route/keyboard.rs:25-56`).
+[`userland/capsule_input_router/src/route/keyboard.rs:24-55`](../../../userland/capsule_input_router/src/route/keyboard.rs#L24-L55 "route_keyboard")).
 
 A process receives an event only when it has subscribed to that kind of event,
 and the router keeps at most 64 subscriptions (`MAX_SUBSCRIBERS`,
-`userland/capsule_input_router/src/state/subscriptions/types.rs:21`). Five
+[`userland/capsule_input_router/src/state/subscriptions/types.rs:21`](../../../userland/capsule_input_router/src/state/subscriptions/types.rs#L21 "MAX_SUBSCRIBERS")). Five
 services may grab chosen kinds of event, so that those events go to them alone:
 the boot splash, the setup wizard, the input probe, `desktop_shell` and the
 installer. Any other sender is refused (`GRABBERS`,
@@ -52,7 +52,7 @@ Four groups of keys never reach the focused window:
 
 - Ctrl+Alt+Esc goes to `desktop_shell`, which brings Process Manager forward to
   end a window that misbehaves (`is_reserved_chord`,
-  `userland/capsule_input_router/src/route/chord.rs:48-50`).
+  [`userland/capsule_input_router/src/route/chord.rs:50-52`](../../../userland/capsule_input_router/src/route/chord.rs#L50-L52 "is_reserved_chord")).
 - Ctrl+Alt+T goes to `desktop_shell` over focus, which brings the Terminal
   forward or opens it (`is_terminal_chord` in the same file). It is not
   reserved: a grab or the trusted hold takes it like any key.
@@ -62,13 +62,13 @@ Four groups of keys never reach the focused window:
   those of window.
 - Mute, Volume Down, Volume Up and Power go to `desktop_shell` whatever has
   focus (`is_shell_key`,
-  `userland/capsule_input_router/src/route/shell_keys.rs:32-34`).
+  [`userland/capsule_input_router/src/route/shell_keys.rs:42-44`](../../../userland/capsule_input_router/src/route/shell_keys.rs#L42-L44 "is_shell_key")).
   [Audio](../audio.md#volume-and-the-volume-keys) says what the volume keys do.
   The Power key, from a keyboard or from the [ACPI power
   button](../platform-acpi-power-button.md#the-power-button), asks `Power off and
   wipe memory?`, and Power Off sends `power.off` to capsule_power, which runs the
-  wiped shutdown (`userland/capsule_desktop_shell/src/server/handlers/power_off.rs:36`,
-  `userland/capsule_power/src/off/mod.rs:38`).
+  wiped shutdown ([`userland/capsule_desktop_shell/src/server/handlers/power_off.rs:33`](../../../userland/capsule_desktop_shell/src/server/handlers/power_off.rs#L33 "ask"),
+  [`userland/capsule_power/src/off/mod.rs:38`](../../../userland/capsule_power/src/off/mod.rs#L38 "requested")).
 
 ## Privacy
 
@@ -79,23 +79,23 @@ can be checked against the wire (`frame_dumps`,
 `userland/capsule_driver_i2c_hid/src/input/poll/read_frame.rs:55-58`).
 `input_router` is granted IPC, Memory and InputConsumer and nothing else, so it
 cannot write to the serial console (`CAPSULE_REQUIRED_CAPS`,
-`userland/capsule_input_router/Capsule.mk:14-17`).
+[`userland/capsule_input_router/Capsule.mk:17-20`](../../../userland/capsule_input_router/Capsule.mk#L17-L20 "CAPSULE_REQUIRED_CAPS")).
 
 The kernel makes `driver.ps2_kbd0`, `driver.usb_hid0` and `driver.i2c_hid0`
 [held endpoints](../../overview/glossary-hardware-broker.md#held-endpoint) with an empty sender
 list, so no capsule can ask a keyboard driver for keys (`KERNEL_ONLY`,
-`src/services/registry/held_table.rs:32-34`).
+[`src/services/registry/held_table.rs:32-34`](../../../src/services/registry/held_table.rs#L32-L34 "KERNEL_ONLY")).
 
 The capability rules above close two gaps an earlier rule left. `Irq` no
 longer admits a post, so the AHCI, HD Audio, Intel Wi-Fi, NVMe, virtio-blk and
 xHCI drivers, whose manifests ask for it, cannot forge input; the I2C
 controller driver no longer asks for it, as its engine polls
-(`CAPSULE_REQUIRED_CAPS`, `userland/capsule_driver_i2c_pci/Capsule.mk:18`).
+(`CAPSULE_REQUIRED_CAPS`, [`userland/capsule_driver_i2c_pci/Capsule.mk:18`](../../../userland/capsule_driver_i2c_pci/Capsule.mk#L18 "CAPSULE_REQUIRED_CAPS")).
 And the three input drivers, which hold `InputSource`, cannot drain the ring:
 that takes `InputConsumer`, which `input_router` alone holds, with no
 `InputSource`, and the static checks and the seal refuse it in any other
-capsule (`userland/capsule_input_router/Capsule.mk:14-17`; `can_input_consumer`,
-`src/capabilities/token/types/authority_broker.rs:63-66`;
+capsule ([`userland/capsule_input_router/Capsule.mk:16-19`](../../../userland/capsule_input_router/Capsule.mk#L16-L19 "InputSource"); `can_input_consumer`,
+[`src/capabilities/token/types/authority_broker.rs:64-67`](../../../src/capabilities/token/types/authority_broker.rs#L64-L67 "can_input_consumer");
 `scripts/check_input_drain_cap.py`).
 
 ## See also

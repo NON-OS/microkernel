@@ -1,14 +1,14 @@
 ## Security a join accepts
 
-The choice is made by `select` from the access point RSN element and the flags (`userland/nonos_wifi_core/src/rsn/select.rs:87-134`).
+The choice is made by `select` from the RSN element of the access point and the flags ([`userland/nonos_wifi_core/src/rsn/select/choose.rs:23-70`](../../../../userland/nonos_wifi_core/src/rsn/select/choose.rs#L23-L70 "select")).
 
 - WPA3-Personal (SAE) whenever the access point offers it and can protect management frames (`userland/nonos_wifi_core/src/rsn/select.rs:100-105`, `Akm::Sae`).
-- SAE runs over group 19 only, NIST P-256 (`userland/nonos_wifi_core/src/sae/group.rs:32`, `GROUP_19`), with the password element from hash-to-element or from hunting and pecking (`userland/nonos_wifi_core/src/sae/mod.rs:17-25`, `h2e`, `hnp`).
-- WPA2-Personal otherwise: PSK-SHA256 when the access point offers it and can protect management frames, plain PSK if not (`userland/nonos_wifi_core/src/rsn/select.rs:117-132`, `PskSha256`).
+- SAE runs over group 19 only, NIST P-256 ([`userland/nonos_wifi_core/src/sae/group/number.rs:20`](../../../../userland/nonos_wifi_core/src/sae/group/number.rs#L20 "GROUP_19"), `GROUP_19`), with the password element from hash-to-element or from hunting and pecking ([`userland/nonos_wifi_core/src/sae/group/number.rs:20`](../../../../userland/nonos_wifi_core/src/sae/group/number.rs#L20 "GROUP_19"), `h2e`, `hnp`).
+- WPA2-Personal otherwise: PSK-SHA256 when the access point offers it and can protect management frames, plain PSK if not ([`userland/nonos_wifi_core/src/sae/group/number.rs:20`](../../../../userland/nonos_wifi_core/src/sae/group/number.rs#L20 "GROUP_19"), `PskSha256`).
 - A network saved as WPA3 that now offers only WPA2 is refused as a downgrade (`userland/nonos_wifi_core/src/rsn/select.rs:106-116`, `Downgrade`).
 - The pairwise and group cipher must be CCMP-128; TKIP is refused (`userland/nonos_wifi_core/src/rsn/select.rs:88-90`, `UnsupportedCipher`).
 - Enterprise (802.1X), fast transition and OWE have no AKM here (`userland/nonos_wifi_core/src/rsn/select.rs:76-77`, `UnsupportedAkm`).
-- Open networks and access points that admit only 802.11n stations are refused (`userland/nonos_wifi_core/src/mlme/failure.rs:26-37`, `OpenNetwork`, `NeedsHt`).
+- Open networks and access points that admit only 802.11n stations are refused ([`userland/nonos_wifi_core/src/mlme/failure.rs:30-41`](../../../../userland/nonos_wifi_core/src/mlme/failure.rs#L30-L41 "OpenNetwork"), `OpenNetwork`, `NeedsHt`).
 
 ## Which access point a join takes
 
@@ -18,11 +18,11 @@ On a joined link the access point may run the four-way handshake again for a new
 
 The frame parsers of the core, the join judge and candidate list, the supplicant, SAE and a joined link are fed noise and mutated well-formed frames from a seeded generator (`userland/nonos_wifi_core_proofs/src/fuzz.rs`, `Rng::mutate`; `parser_fuzz_tests/`, `supplicant_fuzz_tests.rs`, `mlme_tests/fuzz_judge.rs`, `mlme_tests/fuzz_sae.rs`, `receive_tests/fuzz.rs`). Nothing may panic, the answer of a parser must lie inside its frame, and no frame altered where a MIC or confirm covers it may be answered, change a key or carry a join forward. A beacon whose SSID element is longer than 32 octets is not a beacon (`userland/nonos_wifi_core/src/dot11/parse/beacon.rs`, `parse_beacon`).
 
-On a joined link a received frame reaches the stack only from the access point, protected and above the replay counter; fragments and A-MSDUs are dropped (`userland/nonos_wifi_core/src/station/receive.rs:47-61`, `RxDrop`).
+On a joined link a received frame reaches the stack only from the access point, protected and above the replay counter; fragments and A-MSDUs are dropped ([`userland/nonos_wifi_core/src/station/receive/ethertype_eapol.rs:43-57`](../../../../userland/nonos_wifi_core/src/station/receive/ethertype_eapol.rs#L43-L57 "RxDrop"), `RxDrop`).
 
 ## What a join answers
 
-The panel turns the code of the driver into one line with `join_text` (`userland/nonos_wifi_client/src/driver/join_text.rs:15-36`).
+The panel turns the code from the driver into one line with `join_text` ([`userland/nonos_wifi_client/src/driver/join_text.rs:18-39`](../../../../userland/nonos_wifi_client/src/driver/join_text.rs#L18-L39 "join_text")).
 
 | Code | Panel text |
 |---|---|
@@ -42,4 +42,4 @@ The panel turns the code of the driver into one line with `join_text` (`userland
 | -101 | `The driver did not answer`, the code `NO_REPLY` |
 | any other | `The join failed` |
 
-The client answers -38 itself, and sends no passphrase, for a driver its table marks as unable to join (`userland/nonos_wifi_client/src/driver/connect.rs:60-64`, `joins`). Both drivers are marked as able to join in 0.9.2 (`userland/nonos_wifi_client/src/driver/services.rs:32-35`, `SERVICES`), so every join reaches the driver, and the iwlwifi driver answers -38 itself when its radio cannot join.
+The client answers -38 itself, and sends no passphrase, for a driver its table marks as unable to join ([`userland/nonos_wifi_client/src/driver/find.rs:58-62`](../../../../userland/nonos_wifi_client/src/driver/find.rs#L58-L62 "joins"), `joins`). Both drivers are marked as able to join in 0.9.2 (`userland/nonos_wifi_client/src/driver/services.rs:32-35`, `SERVICES`), so every join reaches the driver, and the iwlwifi driver answers -38 itself when its radio cannot join.

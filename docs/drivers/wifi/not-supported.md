@@ -17,7 +17,7 @@ flowchart TD
 
 Open Settings and read the Wi-Fi row. When a Wi-Fi driver answers, the row shows its stage. A card whose driver reaches `Ready` can scan and join. An Intel card the iwlwifi driver takes but cannot run stops at `NoAirPath`, shown as `card not supported yet; use Ethernet or USB Wi-Fi`; the cards that end there are listed on the [iwlwifi page](iwlwifi.md#which-cards-do-what).
 
-When no Wi-Fi driver answers, the panel takes the first Wi-Fi chip on the PCI bus and asks `has_driver` whether NONOS has a driver for it (`userland/capsule_settings/src/settings/ui/live_wifi.rs:109-130`, `no_driver`). The row then reads one of these, with the vendor and device ids as four lowercase hex digits each:
+When no Wi-Fi driver answers, the panel takes the first Wi-Fi chip on the PCI bus and asks `has_driver` whether NONOS has a driver for it ([`userland/capsule_settings/src/wifi/driver_ids.rs:27-48`](../../../userland/capsule_settings/src/wifi/driver_ids.rs#L27-L48 "has_driver"), `no_driver`). The row then reads one of these, with the vendor and device ids as four lowercase hex digits each:
 
 | Wi-Fi row | What it means |
 |---|---|
@@ -25,7 +25,7 @@ When no Wi-Fi driver answers, the panel takes the first Wi-Fi chip on the PCI bu
 | `Wi-Fi chip` 14c3:7925 `has no NONOS driver; use Ethernet or USB Wi-Fi` | NONOS has no driver for this chip. No wait or reboot changes that. |
 | `Wi-Fi driver did not start for` 10ec:b821 or 10ec:c821 | NONOS has a driver for this chip, but none is running: it did not start, it left, or the image carries no Wi-Fi driver, as in the `qemu` and air-gapped profiles. |
 
-`has_driver` is a fixed list, not a look at the running image: it is true for two Realtek ids, 10ec:b821 and 10ec:c821, and for the Intel ids the iwlwifi driver takes, and false for every other vendor and every other Realtek id (`userland/capsule_settings/src/wifi/interface.rs:70-120`, `has_driver`).
+`has_driver` is a fixed list, not a look at the running image: it is true for two Realtek ids, 10ec:b821 and 10ec:c821, and for the Intel ids the iwlwifi driver takes, and false for every other vendor and every other Realtek id ([`userland/capsule_settings/src/wifi/driver_ids.rs:27-75`](../../../userland/capsule_settings/src/wifi/driver_ids.rs#L27-L75 "has_driver"), `has_driver`).
 
 NONOS 0.9.2 has no driver for any USB Wi-Fi adapter. The `USB Wi-Fi` suggestion in these texts does not apply to this release.
 
@@ -53,7 +53,7 @@ No driver [capsule](../../overview/glossary-boot-root-record.md#capsule) for any
 
 The tree carries vendor firmware for several of these chips, and their presence does not mean support.
 
-- The bootloader embeds firmware for the RTL8822B, RTL8822C, RTL8723D, RTL8851B and RTL8852A, B and C, and hands it to the kernel (`nonos-bootloader/src/firmware/loader.rs:33-47`, `FIRMWARE_TABLE`).
+- The bootloader embeds firmware for the RTL8822B, RTL8822C, RTL8723D, RTL8851B and RTL8852A, B and C, and hands it to the kernel ([`nonos-bootloader/src/firmware/loader.rs:33-47`](../../../nonos-bootloader/src/firmware/loader.rs#L33-L47 "FIRMWARE_TABLE"), `FIRMWARE_TABLE`).
 - The lookup of the kernel for Realtek Wi-Fi firmware has no caller, and no capsule reads those files through it (`src/boot/firmware.rs:89-108`, `get_realtek_wifi_firmware`).
 - The Realtek files a driver links are `rtw8821c_fw.bin` (`userland/capsule_driver_rtl8821ce/src/fwload.rs:38`, `include_bytes`) `rtw8822c_fw.bin` (`userland/capsule_driver_rtl8822ce/src/fwload/image.rs`, `FW`) and `rtw8852b_fw-1.bin` (`userland/capsule_driver_rtl8852be/src/fw/mod.rs`, `IMAGE`).
 - `nonos-bootloader/firmware/mediatek/mt7921e_fw.bin` and `mt7922_fw.bin` are empty files and stay so (`scripts/check_mediatek_firmware.py` fails otherwise); the firmware of the MT7921 driver is a package on the boot medium ([mt7921](mt7921.md#the-firmware-package)), and `nonos-bootloader/firmware/qualcomm/qca6174a-wifi.bin` is 57 bytes. No code reads any of them.

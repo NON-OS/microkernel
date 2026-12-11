@@ -24,7 +24,7 @@ command failed (0x0101c801)` (MCC_UPDATE_CMD, group 1 command 0xC8, timed
 out), the setup wizard network line the same; the words for each step are
 `intel_step_text`. A restart under way (stage 9) shows its own stage line.
 
-In 0x6000i, the image number is 0 for so-a0-gf-a0, 1 for so-a0-hr-b0, 2 for ty-a0-gf-a0 and 3 for ma-b0-gf-a0 (`userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs:32-44`, `Image`).
+In 0x6000i, the image number is 0 for so-a0-gf-a0, 1 for so-a0-hr-b0, 2 for ty-a0-gf-a0 and 3 for ma-b0-gf-a0 ([`userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs:50-62`](../../../../userland/capsule_driver_iwlwifi/src/firmware/gen3/select.rs#L50-L62 "Image"), `Image`).
 
 ## The older driver protocol
 

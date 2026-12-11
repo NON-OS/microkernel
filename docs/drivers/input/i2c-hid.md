@@ -31,11 +31,11 @@ flowchart LR
   kernel input ring.
 
 Only `driver.i2c_hid0` may send to `driver.i2c_pci0` (`HELD`,
-`src/services/registry/held_table.rs:20-33`), and even its transfers reach only
+[`src/services/registry/held_table.rs:30-43`](../../../src/services/registry/held_table.rs#L30-L43 "HELD")), and even its transfers reach only
 the addresses setup put in reach; any other is refused before the bus, so a
 subverted HID driver cannot talk to the PMIC, the USB-PD controller or an I2C
 TPM on the same bus (`Reach`,
-`userland/capsule_driver_i2c_pci/src/transaction/types/reach.rs:27-49`). The
+[`userland/capsule_driver_i2c_pci/src/transaction/types/reach.rs:28-50`](../../../userland/capsule_driver_i2c_pci/src/transaction/types/reach.rs#L28-L50 "Reach")). The
 ACPI tables, read by the kernel, tell both where the touchpad is.
 
 ## See also

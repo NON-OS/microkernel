@@ -4,18 +4,18 @@ How NONOS reaches an NVMe drive that firmware hides behind an Intel Volume Manag
 
 ## What VMD does to a disk
 
-With RST or VMD on in firmware, the NVMe drives, and on some boards the SATA controller, leave PCI segment 0. They sit in a private PCI domain behind one Intel function: config space through its BAR0 (CFGBAR), memory through BAR2 and BAR4 (`src/drivers/pci/vmd/domain/mod.rs:17-30`, `ConfigPort`). No disk driver can see a drive there until something brings that domain up, and the installer then shows no disk.
+With RST or VMD on in firmware, the NVMe drives, and on some boards the SATA controller, leave PCI segment 0. They sit in a private PCI domain behind one Intel function: config space through its BAR0 (CFGBAR), memory through BAR2 and BAR4 ([`src/drivers/pci/vmd/domain/mod.rs:29-42`](../../../src/drivers/pci/vmd/domain/mod.rs#L29-L42 "ConfigPort"), `ConfigPort`). No disk driver can see a drive there until something brings that domain up, and the installer then shows no disk.
 
 ## What NONOS does
 
-The PCI layer of the kernel brings the domain of each VMD up itself, with Linux vmd driver as the reference its comments name, and lists the drives behind it after its scan of segment 0 (`src/drivers/pci/manager/probe.rs:136-147`, `children`). For each VMD it finds (`src/drivers/pci/vmd/bring_up.rs:33-73`, `bring_up`):
+The PCI layer of the kernel brings the domain of each VMD up itself, with the Linux vmd driver as the reference its comments name, and lists the drives behind it after its scan of segment 0 (`src/drivers/pci/manager/probe.rs:136-147`, `children`). For each VMD it finds ([`src/drivers/pci/vmd/bring_up.rs:33-73`](../../../src/drivers/pci/vmd/bring_up.rs#L33-L73 "bring_up"), `bring_up`):
 
 1. It turns on memory decoding and bus mastering on the VMD.
 2. It maps CFGBAR, which must be at least 1 MiB: one MiB of config space per child bus.
-3. It reads where the child buses start from VMCAP (0x40) and VMCONFIG (0x44): bus 0, 128 or 224 (`src/drivers/pci/vmd/domain/bus.rs:23-40`, `bus_start`).
-4. It picks the window for child memory from one MEMBAR: MEMBAR1 below 4 GiB first, then MEMBAR2 past the VMD 8 KiB of MSI-X pages, then MEMBAR1 above 4 GiB (`src/drivers/pci/vmd/domain/window.rs:36-57`, `pick_window`).
+3. It reads where the child buses start from VMCAP (0x40) and VMCONFIG (0x44): bus 0, 128 or 224 ([`src/drivers/pci/vmd/domain/bus.rs:30-47`](../../../src/drivers/pci/vmd/domain/bus.rs#L30-L47 "bus_start"), `bus_start`).
+4. It picks the window for child memory from one MEMBAR: MEMBAR1 below 4 GiB first, then MEMBAR2 past the 8 KiB of MSI-X pages of the VMD itself, then MEMBAR1 above 4 GiB ([`src/drivers/pci/vmd/domain/window.rs:41-57`](../../../src/drivers/pci/vmd/domain/window.rs#L41-L57 "pick_window"), `pick_window`).
 5. It numbers the child buses and places every child BAR itself, instead of trusting what the firmware left.
-6. It gives the domain a PCI segment from 0x1000 up, and routes the config space of the domain through CFGBAR (`src/drivers/pci/vmd/registry.rs:26-28`, `SEGMENT_BASE`).
+6. It gives the domain a PCI segment from 0x1000 up, and routes the config space of the domain through CFGBAR ([`src/drivers/pci/vmd/registry.rs:28-30`](../../../src/drivers/pci/vmd/registry.rs#L28-L30 "SEGMENT_BASE"), `SEGMENT_BASE`).
 
 ```mermaid
 flowchart TD
@@ -31,13 +31,13 @@ flowchart TD
 
 The functions behind a VMD reach the [hardware broker](../../overview/glossary-hardware-broker.md#hardware-broker) like any others, and the NVMe [capsule](../../overview/glossary-boot-root-record.md#capsule) `driver.nvme0` finds the drive by its class, as on a machine without VMD; see [NVMe](nvme.md).
 
-A drive behind a VMD never interrupts: its MSI lands on the vectors of the VMD, which nothing services, so it is listed with no interrupt and the NVMe driver polls, as it does on every machine (`src/drivers/pci/vmd/probe.rs:55-57`, `interrupt_line`). Its DMA reaches the [IOMMU](../../overview/glossary-hardware-broker.md#iommu) under the requester of the VMD id, and the broker uses that id when it confines the drive to its capsule [IOMMU domain](../../overview/glossary-hardware-broker.md#iommu-domain) (`src/drivers/pci/vmd/registry.rs:53-60`, `dma_requester`; `src/hardware/broker/confine/table.rs:35-43`, `pci_address`).
+A drive behind a VMD never interrupts: its MSI lands on the vectors of the VMD itself, which nothing services, so it is listed with no interrupt and the NVMe driver polls, as it does on every machine ([`src/drivers/pci/vmd/probe.rs:56-58`](../../../src/drivers/pci/vmd/probe.rs#L56-L58 "interrupt_line"), `interrupt_line`). Its DMA reaches the [IOMMU](../../overview/glossary-hardware-broker.md#iommu) under the requester id of the VMD, and the broker uses that id when it confines the drive to the [IOMMU domain](../../overview/glossary-hardware-broker.md#iommu-domain) of its capsule ([`src/drivers/pci/vmd/registry.rs:55-60`](../../../src/drivers/pci/vmd/registry.rs#L55-L60 "dma_requester"), `dma_requester`; [`src/drivers/pci/vmd/registry.rs:55-60`](../../../src/drivers/pci/vmd/registry.rs#L55-L60 "dma_requester"), `pci_address`).
 
-The VMD function itself gets no driver. The inventory of the kernel files a VMD of class 01h as `StorageVmd`, which nothing starts (`src/hardware/inventory/classify_storage.rs:30-40`, `StorageVmd`), and the SATA capsule refuses it by id (`userland/capsule_driver_ahci/src/discover/rule.rs:33-41`, `INTEL_VMD_DEVICE_IDS`).
+The VMD function itself gets no driver. The inventory of the kernel files a VMD of class 01h as `StorageVmd`, which nothing starts ([`src/hardware/inventory/classify_storage.rs:30-40`](../../../src/hardware/inventory/classify_storage.rs#L30-L40 "SUBCLASS_RAID"), `StorageVmd`), and the SATA capsule refuses it by id ([`userland/capsule_driver_ahci/src/discover/rule.rs:38-46`](../../../userland/capsule_driver_ahci/src/discover/rule.rs#L38-L46 "INTEL_VMD_DEVICE_IDS"), `INTEL_VMD_DEVICE_IDS`).
 
 ## Which VMDs
 
-Thirteen Intel device ids, taken from the table of the vmd driver of Linux: 8086:201d, 28c0, 467f, 4c3d, 7d0b, 9a0b, a77f, ad0b, b06f, b60b, b07f, d70b and d73b (`src/drivers/pci/vmd/domain/ids.rs:20-29`, `VMD_DEVICE_IDS`). 8086:28c1 is left out: the comment there says its bus range comes from BIOS data in MEMBAR2, which NONOS does not read, so a drive behind it stays hidden. For twelve of the ids the child buses may start above bus 0, as VMCAP and VMCONFIG say; 201d always starts at bus 0 (`src/drivers/pci/vmd/domain/ids.rs:31-36`, `BUS_RESTRICTED`).
+Thirteen Intel device ids, taken from the table of the Linux vmd driver: 8086:201d, 28c0, 467f, 4c3d, 7d0b, 9a0b, a77f, ad0b, b06f, b60b, b07f, d70b and d73b ([`src/drivers/pci/vmd/domain/ids.rs:26-35`](../../../src/drivers/pci/vmd/domain/ids.rs#L26-L35 "VMD_DEVICE_IDS"), `VMD_DEVICE_IDS`). 8086:28c1 is left out: the comment there says its bus range comes from BIOS data in MEMBAR2, which NONOS does not read, so a drive behind it stays hidden. For twelve of the ids the child buses may start above bus 0, as VMCAP and VMCONFIG say; 201d always starts at bus 0 ([`src/drivers/pci/vmd/domain/ids.rs:34-39`](../../../src/drivers/pci/vmd/domain/ids.rs#L34-L39 "BUS_RESTRICTED"), `BUS_RESTRICTED`).
 
 ## What has not been tested
 
@@ -47,9 +47,9 @@ The bring-up has not run on a machine with a VMD in this release, and no QEMU ta
 
 The kernel writes these lines itself, so they appear in every image:
 
-- `[VMD] no Intel VMD on segment 0; disks are on the root bus` (`src/drivers/pci/vmd/ensure.rs:34-38`, `found`).
-- `[VMD] <id> at bus <n> dev <n>: RST/VMD is on; bringing up the drives behind it`, then the segment, buses and functions it assigned, and one line for each function found with its class. An NVMe drive shows class 010802 (`src/drivers/pci/vmd/report.rs:25-71`, `announce`, `child`).
-- A step that fails says `[VMD] <why>; drives behind it stay hidden` (`src/drivers/pci/vmd/report.rs:37-41`, `hidden`).
+- `[VMD] no Intel VMD on segment 0; disks are on the root bus` ([`src/drivers/pci/vmd/ensure.rs:34-38`](../../../src/drivers/pci/vmd/ensure.rs#L34-L38 "found"), `found`).
+- `[VMD] <id> at bus <n> dev <n>: RST/VMD is on; bringing up the drives behind it`, then the segment, buses and functions it assigned, and one line for each function found with its class. An NVMe drive shows class 010802 ([`src/drivers/pci/vmd/report.rs:25-71`](../../../src/drivers/pci/vmd/report.rs#L25-L71 "announce"), `announce`, `child`).
+- A step that fails says `[VMD] <why>; drives behind it stay hidden` ([`src/drivers/pci/vmd/report.rs:39-43`](../../../src/drivers/pci/vmd/report.rs#L39-L43 "hidden"), `hidden`).
 
 After that, the `[BLOCK]` lines name the NVMe disk when it carries NONOS; see [Storage drivers](README.md#how-a-disk-becomes-the-nonos-disk).
 

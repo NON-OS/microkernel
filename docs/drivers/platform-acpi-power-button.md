@@ -8,10 +8,10 @@ The kernel scans ACPI AML for device declarations and constant packages and
 never executes it, so nothing that needs an AML method works: no battery level,
 no lid events, no control-method button. `sys_battery_status` returns -19 when
 no battery is declared and -95 otherwise, never a percentage
-(`src/syscall/microkernel/battery.rs:17-44`). `PowerDevices` records whether a
+([`src/arch/x86_64/acpi/aml/power_devices.rs:31-58`](../../src/arch/x86_64/acpi/aml/power_devices.rs#L31-L58 "PowerDevices")). `PowerDevices` records whether a
 lid is declared, through `is_lid` for PNP0C0D, and nothing acts on it
-(`src/arch/x86_64/acpi/aml/power_devices.rs:17-37`,
-`src/arch/x86_64/acpi/aml/power_devices.rs:63-65`). No driver changes the panel
+([`src/arch/x86_64/acpi/aml/power_devices.rs:63-83`](../../src/arch/x86_64/acpi/aml/power_devices.rs#L63-L83 "is_lid"),
+[`src/arch/x86_64/acpi/aml/power_devices.rs:63-65`](../../src/arch/x86_64/acpi/aml/power_devices.rs#L63-L65 "is_lid")). No driver changes the panel
 backlight.
 
 ```mermaid
@@ -32,7 +32,7 @@ flag clear, latches `PWRBTN_STS` (`PM1_STS_PWRBTN`, bit 8) in the PM1 status
 register, which the kernel reads without AML
 (`src/arch/x86_64/acpi/hw/power_button.rs`). `init` takes the button only when
 firmware has handed ACPI to the OS (SCI_EN set) and clears a press left from
-before boot (`src/arch/x86_64/acpi/power_button/init.rs:31-62`). `poll` runs
+before boot ([`src/arch/x86_64/acpi/power_button/init.rs:31-62`](../../src/arch/x86_64/acpi/power_button/init.rs#L31-L62 "init")). `poll` runs
 every tenth tick of the 100 Hz clock of the boot CPU, so every 100 ms
 (`power_button/poll.rs:29-64`); a press counts once per `DEBOUNCE_MS` (1000 ms,
 `power_button/gate.rs`) and becomes a `KEYCODE_POWER` (0x1304) press and release
@@ -61,7 +61,7 @@ register outside port I/O gets one log line and stays with the firmware
 The shell answers the Power key, and that menu item, with "Power off and wipe
 memory?" (`userland/capsule_desktop_shell/src/server/handlers/system_keys.rs:40`).
 Power Off goes to `power.off`, which the kernel registers for `capsule_power`
-at spawn (`src/userspace/capsule_power/power_off.rs:30`); it checks the sender
+at spawn ([`src/userspace/capsule_power/power_off.rs:30`](../../src/userspace/capsule_power/power_off.rs#L30 "register")); it checks the sender
 is the shell, then calls `AdminShutdown`, zerostate `terminate`
 (`userland/capsule_power/src/off/mod.rs:43`). Booted:
 [the walk](../security/privacy-evidence/2026-10-25/merge/walk/README.md),
@@ -74,12 +74,12 @@ The volume keys are not ACPI events. The keyboard drivers post them, and a
 the power key of keyboard, as key codes: the PS/2 driver maps the extended
 scancodes 0x20, 0x2E and 0x30 to `KEYCODE_MUTE`, `KEYCODE_VOLUME_DOWN` and
 `KEYCODE_VOLUME_UP`, and 0x5E to `KEYCODE_POWER`
-(`userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs:28-46`), and the USB
+([`userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs:18-36`](../../userland/capsule_driver_ps2_input/src/keymap/set1_e0.rs#L18-L36 "KEYCODE_POWER")), and the USB
 HID driver maps the usage 0x66 of the keyboard page to Power
 (`userland/hid_decode/src/usage_keycode/map.rs:57`,
 `KEYCODE_POWER`). The input router sends all four keys to the desktop shell
 whatever has focus, through `is_shell_key`
-(`userland/capsule_input_router/src/route/shell_keys.rs:17-34`).
+([`userland/capsule_input_router/src/route/shell_keys.rs:42-54`](../../userland/capsule_input_router/src/route/shell_keys.rs#L42-L54 "is_shell_key")).
 [Audio](audio.md#volume-and-the-volume-keys) follows a volume key from the press
 to the speaker.
 
