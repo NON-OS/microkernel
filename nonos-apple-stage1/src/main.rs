@@ -46,6 +46,8 @@ mod handoff_write;
 mod heap;
 mod kernel_check;
 mod kernel_load;
+mod kernel_load_elf;
+mod kernel_load_place;
 mod kernel_tree;
 mod kernel_tree_dart;
 mod kernel_tree_mtp;

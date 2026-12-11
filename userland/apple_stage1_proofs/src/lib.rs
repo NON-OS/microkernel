@@ -44,6 +44,10 @@ pub mod heap;
 pub mod kernel_check;
 #[path = "../../../nonos-apple-stage1/src/kernel_load.rs"]
 pub mod kernel_load;
+#[path = "../../../nonos-apple-stage1/src/kernel_load_elf.rs"]
+pub mod kernel_load_elf;
+#[path = "../../../nonos-apple-stage1/src/kernel_load_place.rs"]
+pub mod kernel_load_place;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree.rs"]
 pub mod kernel_tree;
 #[path = "../../../nonos-apple-stage1/src/kernel_tree_dart.rs"]
