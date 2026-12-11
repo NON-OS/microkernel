@@ -13,7 +13,6 @@
 #include <time.h>
 #include <limits.h>
 #include <unistd.h>
-#include <linux/futex.h>
 #include <sys/resource.h>
 #include <sys/syscall.h>
 #include "fake.h"
@@ -902,14 +901,7 @@ long __nonos_trap(long n, long a, long b, long c, long d, long e, long f)
 		pthread_mutex_unlock(&inbox_m);
 		return r;
 	}
-	if (n == MK_FUTEX_WAIT) {
-		/* The word, the value it must still hold, ms (0: no end). */
-		struct timespec ts = { c / 1000, c % 1000 * 1000000 };
-		__atomic_fetch_add(&fake_futex_waits, 1, __ATOMIC_SEQ_CST);
-		syscall(SYS_futex, (int *)a, FUTEX_WAIT_PRIVATE, (int)b, c ? &ts : 0, 0, 0);
-		return 0;
-	}
-	if (n == MK_FUTEX_WAKE) return syscall(SYS_futex, (int *)a, FUTEX_WAKE_PRIVATE, INT_MAX, 0, 0, 0);
+	if (n == MK_FUTEX_WAIT || n == MK_FUTEX_WAKE) return fake_futex(n, a, b, c);   /* fake_futex.c */
 	if (n == MK_YIELD) { sched_yield(); return 0; }
 	if (n == CRYPTO_RANDOM) { memset((void *)a, 0x5a, b); return 0; }
 	if (n == MK_TIME_MONO || n == MK_TIME_MILLIS) return 0;

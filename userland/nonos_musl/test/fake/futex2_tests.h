@@ -15,4 +15,14 @@ extern long futex2_woke;
  * sleeps in the fake kernel. */
 void futex2_start_waiter(pthread_t *t);
 
+int futex2_wait_checks(void), futex2_wait_woken(void);         /* futex2_tests.c */
+int futex2_requeue_checks(void), futex2_requeue_wakes(void), futex2_requeue_capped(void);
+
+#define FUTEX2_TESTS \
+	{ "futex2_wait_checks", futex2_wait_checks }, \
+	{ "futex2_wait_woken", futex2_wait_woken }, \
+	{ "futex2_requeue_checks", futex2_requeue_checks }, \
+	{ "futex2_requeue_wakes", futex2_requeue_wakes }, \
+	{ "futex2_requeue_capped", futex2_requeue_capped },
+
 #endif
