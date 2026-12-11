@@ -8321,6 +8321,7 @@
    "nonos-bootloader/src/loader/file/store_copy.rs",
    "nonos-bootloader/src/paging/constants.rs",
    "nonos-bootloader/src/paging/fb_window.rs",
+   "nonos-bootloader/src/security/tpm_nv/pair.rs",
    "nonos-data/trust/capsules",
    "nonos-data/trust/policy/nonos_trust_anchor.policy.bin",
    "nonos-data/trust/policy/zk_capsule_policy_root.bin",
