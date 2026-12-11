@@ -35,6 +35,8 @@ pub struct Info {
     pub filevault: bool,
     /// Where it is mounted, when it is.
     pub mount: Option<String>,
+    /// Its APFS volume UUID (VolumeUUID).
+    pub uuid: Option<String>,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -104,6 +106,7 @@ pub fn info(bytes: &[u8]) -> Result<Info, Unreadable> {
         container: text(&d, "APFSContainerReference")?,
         group: d.get("APFSVolumeGroupID").and_then(Value::as_string).map(str::to_owned),
         filevault: flag(&d, "FileVault"),
+        uuid: d.get("VolumeUUID").and_then(Value::as_string).map(str::to_owned),
         mount: d
             .get("MountPoint")
             .and_then(Value::as_string)

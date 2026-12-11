@@ -91,6 +91,7 @@ pub fn info_of(v: &Vol) -> Vec<u8> {
     d.insert("DeviceIdentifier".into(), v.0.into());
     d.insert("VolumeName".into(), v.1.into());
     d.insert("APFSContainerReference".into(), container_of(v.0).into());
+    d.insert("VolumeUUID".into(), uuid_of(v.0).into());
     if let Some(g) = v.3 {
         d.insert("APFSVolumeGroupID".into(), g.into());
     }
@@ -118,6 +119,8 @@ pub struct Recorded {
     /// addVolume exits non-zero: having made the volume (Some(true)) or
     /// not (Some(false)).
     pub add_fails: Option<bool>,
+    /// Unlocking brings up another volume under the device of the data volume.
+    pub unlock_swaps: bool,
     pub logged: Vec<String>,
 }
 
@@ -134,6 +137,7 @@ impl Recorded {
             tamper: false,
             fail_writes: false,
             add_fails: None,
+            unlock_swaps: false,
             logged: Vec::new(),
         }
     }
@@ -187,8 +191,12 @@ impl Mac for Recorded {
     fn interactive(&mut self, prog: &str, args: &[&str]) -> bool {
         self.ran.push(format!("{prog} {} (asks)", args.join(" ")));
         let mount = self.unlock_mounts;
+        let swap = self.unlock_swaps;
         if let Some(v) = self.vols.iter_mut().find(|v| Some(&v.0) == args.last()) {
             v.4 = mount;
+            if swap {
+                (v.1, v.3) = ("Untitled", None);
+            }
         }
         mount.is_some()
     }

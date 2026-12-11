@@ -164,3 +164,19 @@ fn an_add_that_fails_yet_made_the_volume_records_it_and_says_how_to_remove_it() 
     assert_eq!(prepare(&mut none, false, REC), Err(Stop::Command("diskutil apfs addVolume")));
     assert!(!none.files.contains_key(REC), "nothing made, nothing recorded");
 }
+
+#[test]
+fn a_data_volume_that_is_not_nonos_once_unlocked_is_never_written() {
+    let mut locked = NONOS;
+    locked[0].4 = None;
+    let mut mac = Recorded::new(&[MACOS.as_slice(), &locked].concat(), MIN_FREE, true);
+    record(&mut mac, Some("disk3s7"), None);
+    mac.unlock_mounts = Some("/Volumes/Untitled");
+    mac.unlock_swaps = true;
+    assert_eq!(staged(&mut mac, 10), Err(Stop::Refused(Refusal::NotOurs("disk3s7".into()))));
+    assert!(
+        !mac.written.iter().any(|w| w.0.starts_with("/Volumes")),
+        "{:?}",
+        mac.written.iter().map(|w| &w.0).collect::<Vec<_>>()
+    );
+}

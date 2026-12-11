@@ -64,6 +64,15 @@ pub fn stage<M: Mac>(
         }
         d = info_of(mac, &data)?;
     }
+    // Unlocking or mounting may have brought a different volume up under
+    // that device: it must still be the data volume of NONOS, by name, group
+    // and UUID, before anything is written to it.
+    let same = d.name == "NONOS - Data"
+        && d.group.as_deref().is_some_and(|g| g.eq_ignore_ascii_case(&group))
+        && d.uuid.as_deref().is_some_and(|u| u.eq_ignore_ascii_case(&data_uuid));
+    if !same {
+        return Err(Stop::Refused(Refusal::NotOurs(data.clone())));
+    }
     let at = d.mount.ok_or(Stop::Command("mounting the NONOS data volume"))?;
     let t =
         Target { group: &group, system: &system_uuid, data: &data_uuid, sha256: &digest, dir: DIR };
