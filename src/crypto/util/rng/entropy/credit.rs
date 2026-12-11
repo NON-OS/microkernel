@@ -14,15 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What the bytes of the entropy capsule count for, pure: they go into a
-//! seed with the sources of the CPU and count toward it for at most MAX_CREDIT
-//! bytes, so they are never enough alone. kernel_proofs::entropy_health.
+//! What each source counts for toward a seed, pure. The CPU random
+//! instructions and a device that vouched for its bytes (the firmware
+//! EFI_RNG_PROTOCOL, handed over with RNG_FIRMWARE, and TPM2_GetRandom)
+//! count in full. The bytes of the entropy capsule count for at most MAX_CREDIT,
+//! so they are never enough alone. Timer jitter, clocks and addresses are
+//! mixed in and never counted. kernel_proofs::entropy_health.
 
 pub(crate) const SEED_BYTES: usize = 32;
 pub(crate) const MAX_CREDIT: usize = SEED_BYTES / 2;
 const _: () = assert!(MAX_CREDIT < SEED_BYTES);
 
-/// Whether `cpu` bytes from the CPU and `capsule` held make a seed.
-pub(crate) fn enough(cpu: usize, capsule: usize) -> bool {
-    cpu + capsule.min(MAX_CREDIT) >= SEED_BYTES
+/// Whether `cpu` bytes from the CPU, `device` bytes a device vouched for and
+/// `capsule` bytes held make a seed.
+pub(crate) fn enough(cpu: usize, device: usize, capsule: usize) -> bool {
+    cpu.saturating_add(device).saturating_add(capsule.min(MAX_CREDIT)) >= SEED_BYTES
 }

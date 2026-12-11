@@ -64,9 +64,28 @@ fn a_short_batch_counts_its_own_length() {
 #[test]
 fn the_capsule_is_never_enough_alone() {
     for capsule in 0..=4 * HELD {
-        assert!(!enough(0, capsule), "{capsule} capsule bytes alone");
-        assert!(!enough(SEED_BYTES - MAX_CREDIT - 1, capsule));
+        assert!(!enough(0, 0, capsule), "{capsule} capsule bytes alone");
+        assert!(!enough(SEED_BYTES - MAX_CREDIT - 1, 0, capsule));
+        assert!(!enough(0, SEED_BYTES - MAX_CREDIT - 1, capsule));
     }
-    assert!(enough(SEED_BYTES - MAX_CREDIT, MAX_CREDIT));
-    assert!(enough(SEED_BYTES, 0) && !enough(SEED_BYTES - 1, 0));
+    assert!(enough(SEED_BYTES - MAX_CREDIT, 0, MAX_CREDIT));
+    assert!(enough(SEED_BYTES, 0, 0) && !enough(SEED_BYTES - 1, 0, 0));
+}
+
+/// Every count of CPU, device and capsule bytes up to twice a seed: a seed
+/// is made exactly when the CPU and the bytes of the device, and the capsule
+/// up to its cap, reach 32. A device vouched bytes alone are enough, as
+/// the CPU are; nothing that is not counted (jitter, clocks) is an input.
+#[test]
+fn every_count_of_every_source() {
+    for cpu in 0..=2 * SEED_BYTES {
+        for device in 0..=2 * SEED_BYTES {
+            for capsule in 0..=2 * HELD {
+                let want = cpu + device + capsule.min(MAX_CREDIT) >= SEED_BYTES;
+                assert_eq!(enough(cpu, device, capsule), want, "{cpu} {device} {capsule}");
+            }
+        }
+    }
+    assert!(enough(0, SEED_BYTES, 0), "a vouched seed alone");
+    assert!(enough(usize::MAX, usize::MAX, usize::MAX), "no overflow");
 }

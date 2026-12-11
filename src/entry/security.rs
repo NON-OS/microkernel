@@ -50,6 +50,13 @@ fn log_entropy(handoff: &BootHandoffV1) {
         if let Err(_) = crate::crypto::rng::seed_from_bootloader(&handoff.rng.seed32) {
             serial::println(b"[NONOS] RNG seed: FAILED TO APPLY");
         } else {
+            // Counted toward a later seed only when the loader says the
+            // the EFI_RNG_PROTOCOL of the firmware made it; otherwise it is the
+            // loader counter and clock, mixed in and never counted.
+            if handoff.has_flag(crate::boot::handoff::flags::RNG_FIRMWARE) {
+                crate::crypto::util::rng::vouch(crate::crypto::util::rng::Device::Firmware, &handoff.rng.seed32);
+                serial::println(b"[NONOS] RNG seed: from the firmware's EFI_RNG_PROTOCOL");
+            }
             // Consumed, so it has no reason to stay in the handoff page for
             // the life of the system.
             crate::boot::handoff::wipe_boot_seed();

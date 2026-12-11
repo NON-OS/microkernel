@@ -16,17 +16,20 @@
 
 use super::super::hardware::{has_cpu_entropy, has_cpu_random};
 use super::super::state::BOOTLOADER_ENTROPY_PROVIDED;
+use super::super::vouched::{vouched, Device};
 use core::sync::atomic::Ordering;
 
 /// One boot line naming every source the RNG was seeded from, so a board
 /// whose only entropy is a firmware seed says so rather than leaving it to
 /// be guessed from what it lacks. The bytes of the entropy capsule come later
-/// and are never enough alone, so they are not one of these.
+/// and are never enough alone, so they are not one of these. A loader seed
+/// no device vouched for is named apart: it is mixed in, never counted.
 pub fn report_entropy_sources() {
+    let firmware = vouched(Device::Firmware);
     let sources: [(bool, &[u8]); 3] = [
         (has_cpu_entropy(), b" cpu-entropy-instruction"),
         (has_cpu_random(), b" cpu-random-instruction"),
-        (BOOTLOADER_ENTROPY_PROVIDED.load(Ordering::Acquire), b" firmware-seed"),
+        (firmware, b" firmware-seed"),
     ];
     let mut line = crate::sys::serial::Line::new();
     line.str(b"[RNG] seeded from:");
@@ -35,6 +38,9 @@ pub fn report_entropy_sources() {
     }
     if sources.iter().all(|(present, _)| !present) {
         line.str(b" no source a device vouches for");
+    }
+    if !firmware && BOOTLOADER_ENTROPY_PROVIDED.load(Ordering::Acquire) {
+        line.str(b" (loader seed mixed in, not counted)");
     }
     line.end();
 }

@@ -32,6 +32,7 @@ mod mmio;
 pub mod owner;
 pub mod pcr_extend;
 pub mod quote;
+pub mod random;
 mod resend;
 mod transport;
 

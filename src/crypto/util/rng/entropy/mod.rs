@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 mod accumulator;
+pub mod boot_rule;
 mod capsule_bytes;
 mod collect;
 mod credit;
@@ -22,6 +23,7 @@ mod error;
 mod hardware;
 mod health;
 mod state;
+mod vouched;
 
 pub use capsule_bytes::{feed as feed_capsule_bytes, wanted as capsule_bytes_wanted};
 pub use collect::{
@@ -30,4 +32,5 @@ pub use collect::{
     report_entropy_sources,
 };
 pub use error::EntropyError;
+pub use vouched::{vouch, vouched, Device};
 pub use hardware::{cpu_entropy64, cpu_random64, has_cpu_entropy, has_cpu_random};

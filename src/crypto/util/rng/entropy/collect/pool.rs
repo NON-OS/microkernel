@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Every entropy source there is, hashed into one seed. RDSEED, RDRAND and
-//! the held bytes of the entropy capsule go into one SHA-256 with cycle-counter
-//! jitter and this CPU stack and counter, so a weak source is covered by
-//! the others. It fails closed below 32 bytes counted, the capsule counting
-//! for at most half.
+//! Every entropy source there is, hashed into one seed. RDSEED, RDRAND, the
+//! bytes a device vouched for (vouched.rs) and the entropy capsule held
+//! bytes go into one SHA-256 with cycle-counter jitter and this CPU stack
+//! and counter, so a weak source is covered by the others. It fails closed
+//! below 32 bytes counted, the counting of the capsule for at most half.
 
 use alloc::vec::Vec;
 
@@ -27,6 +27,7 @@ use super::super::credit::enough;
 use super::super::error::EntropyError;
 use super::super::hardware::{cpu_entropy64, cpu_random64, read_cycle_counter};
 use super::super::state::ENTROPY_COUNTER;
+use super::super::vouched;
 use crate::crypto::hash::sha256;
 use core::sync::atomic::Ordering;
 
@@ -45,6 +46,15 @@ pub fn collect_seed_entropy_secure() -> Result<[u8; 32], EntropyError> {
                 pool.extend_from_slice(&v.to_le_bytes());
                 hardware += 8;
             }
+        }
+    }
+    let mut device = 0usize;
+    if let Some((mut held, len)) = vouched::take() {
+        pool.extend_from_slice(&held[..len]);
+        device = len;
+        for b in held.iter_mut() {
+            // SAFETY: `b` is a live, exclusively borrowed byte of `held`.
+            unsafe { core::ptr::write_volatile(b, 0) };
         }
     }
     let mut capsule = 0usize;
@@ -68,7 +78,7 @@ pub fn collect_seed_entropy_secure() -> Result<[u8; 32], EntropyError> {
         unsafe { core::ptr::write_volatile(b, 0) };
     }
     // Jitter and addresses stir the pool; they are never counted as entropy.
-    if !enough(hardware, capsule) {
+    if !enough(hardware, device, capsule) {
         return Err(EntropyError::InsufficientEntropy);
     }
     Ok(seed)

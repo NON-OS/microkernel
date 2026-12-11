@@ -21,6 +21,10 @@
 pub mod accumulator;
 #[cfg(test)]
 mod accumulator_tests;
+#[path = "../../../../src/crypto/util/rng/entropy/boot_rule.rs"]
+pub mod boot_rule;
+#[cfg(test)]
+mod boot_rule_tests;
 #[path = "../../../../src/security/entropy_capsule/client/ask_rule.rs"]
 pub mod ask_rule;
 #[cfg(test)]
