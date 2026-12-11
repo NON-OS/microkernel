@@ -8,7 +8,7 @@ with the theorem beside it. Roadmap: [formal.md](../../roadmap/formal.md),
 | Row | Gate | Area | Status |
 |---|---|---|---|
 | F-1 | proof holes at 0 (21 today, each trusted and stated: inline assembly, model-specific registers, raw pointers, linker symbols; `verification/extraction/holes.md`, held by `tools/ratchets/proof_holes.py`) | kernel | open |
-| F-2 | 0 sorry, 0 admit, no axiom beyond Lean three in a claimed theorem (S4) | kernel | open |
+| F-2 | 0 sorry, 0 admit; formal/ and verification/lean on the three Lean axioms only (check_axioms, proof-corpus-root.sh); the extraction tier on the three plus the stated externals and 11 bv_decide checks of verification/extraction/ASSUMPTIONS.md, held by tools/ratchets/stated_axioms.py (S4) | kernel | open |
 | F-3 | the extraction refuses a module with a hole (`tools/extraction/regen.py` stops on `holes.refusal` before it writes or compares a file; the ratchet holds the 21 listed) | kernel | built |
 | F-4 | the scoreboard in every report: holes, functions tied to the model, functions refined | kernel | built |
 | F-5 | M1: the full abstract specification | kernel | open |
