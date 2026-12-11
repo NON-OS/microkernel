@@ -4,12 +4,13 @@ Part of [Platform](platform.md).
 
 ## GPIO and pinctrl
 
-An I2C-HID touchpad holds its interrupt line asserted while a report waits, so
-reading the level of the line tells the touchpad driver when to read, without routing
-the interrupt, as the `doorbell` module explains
-(`userland/capsule_driver_i2c_pci/src/setup/gpio/mod.rs:17-38`). The I2C
-controller driver reads GPIO levels and writes no GPIO register; the same module
-comment says so.
+An I2C-HID touchpad signals a waiting report on its GpioInt line. `driver.gpio0`
+owns the GPIO controller and arms the pin with the trigger and polarity the
+firmware gives. The I2C controller driver drains the events of its own device
+from `driver.gpio0` and learns whether the line rang since the last look; while
+`driver.gpio0` is absent or refuses, the HID driver stays on its timer
+([`userland/capsule_driver_i2c_pci/src/gpio0/events.rs:36-48`](../../userland/capsule_driver_i2c_pci/src/gpio0/events.rs#L36-L48 "look")).
+The I2C controller driver writes no GPIO register.
 
 The kernel registers each GPIO controller ACPI declares with
 `register_acpi_gpio`, as a `GPIO_CTRL` record with one BAR per community window
@@ -28,8 +29,11 @@ The controllers whose pins are placed:
 
 | Controllers | ACPI ids | Source |
 |---|---|---|
-| Intel Broxton, Apollo Lake, Gemini Lake | INT3452, INT3453, one device per community | `userland/capsule_driver_i2c_pci/src/setup/gpio/mod.rs` |
 | AMD FCH GPIO bank | AMD0030, AMDI0030, AMDI0031, AMDI0033 | `userland/nonos_pinctrl/src/controller.rs` |
+
+No Intel PCH controller has placed pins, Broxton, Apollo Lake and Gemini Lake
+included: `driver.gpio0` holds such a controller and refuses every pin on it
+([`userland/capsule_driver_gpio/src/ctl.rs:37-48`](../../userland/capsule_driver_gpio/src/ctl.rs#L37-L48 "unplaced")).
 
 The Intel pad layouts from Sunrise Point on were dropped in the originality
 audit (F 46): every table had been transcribed from another operating system

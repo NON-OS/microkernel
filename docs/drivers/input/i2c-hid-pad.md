@@ -26,20 +26,16 @@ Once the 30-byte HID descriptor reads, the driver (`reprobe`,
 
 ## Reading reports
 
-The transfer engine polls the controller, and the interrupt line of the touchpad
-is routed to neither capsule. A touchpad holds that line active while a report
-waits, so `driver.i2c_pci0` reads the level of that GPIO pad and answers
-`OP_GPIO_DOORBELL` with it (`handle`,
-[`userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs:41-56`](../../../userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs#L41-L56 "handle")). It
-finds the register of the pad:
-
-- on Broxton, Apollo Lake and Gemini Lake, from the community the firmware
-  names, at the index of the pin (`is_bxt_family`,
-  `userland/capsule_driver_i2c_pci/src/constants/device_info.rs:71-74`);
-- on AMD, through `nonos_pinctrl` (`locate`,
-  `userland/nonos_pinctrl/src/locate.rs`). On Intel chipsets from Sunrise Point
-  on no pad layout is kept since the originality audit (F 46), so the driver
-  reads on a timer there.
+The transfer engine polls the controller, and the touchpad interrupt line is
+routed to neither I2C capsule. `driver.gpio0` owns the GPIO controller and
+reports the line on every poll while it stays asserted; `driver.i2c_pci0` asks
+it whether the line rang since the last look and answers `OP_GPIO_DOORBELL` with
+that (`handle`,
+[`userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs:41-56`](../../../userland/capsule_driver_i2c_pci/src/server/handlers/doorbell.rs#L41-L56 "handle")).
+`driver.gpio0` drives the pins of an AMD bank. An Intel PCH controller has no
+placed pins since the originality audit (F 46): `driver.gpio0` refuses every pin
+on it, so the HID driver reads on a timer there (`unplaced`,
+[`userland/capsule_driver_gpio/src/ctl.rs:37-48`](../../../userland/capsule_driver_gpio/src/ctl.rs#L37-L48 "unplaced")).
 
 `driver.i2c_hid0` trusts the doorbell once it has rung. It then reads only when
 the line is active, and falls back to timed reads after 2500 quiet turns, or for

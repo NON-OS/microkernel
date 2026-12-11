@@ -8,7 +8,7 @@ With RST or VMD on in firmware, the NVMe drives, and on some boards the SATA con
 
 ## What NONOS does
 
-The PCI layer of the kernel brings the domain of each VMD up itself, with the Linux vmd driver as the reference its comments name, and lists the drives behind it after its scan of segment 0 (`src/drivers/pci/manager/probe.rs:136-147`, `children`). For each VMD it finds ([`src/drivers/pci/vmd/bring_up.rs:33-73`](../../../src/drivers/pci/vmd/bring_up.rs#L33-L73 "bring_up"), `bring_up`):
+The PCI layer of the kernel brings the domain of each VMD up itself, with the Linux vmd driver as the reference its comments name, and lists the drives behind it after its scan of segment 0 ([`src/drivers/pci/manager/enumerate.rs:55-66`](../../../src/drivers/pci/manager/enumerate.rs#L55-L66 "enumerate_all_buses"), `children`). For each VMD it finds ([`src/drivers/pci/vmd/bring_up.rs:33-73`](../../../src/drivers/pci/vmd/bring_up.rs#L33-L73 "bring_up"), `bring_up`):
 
 1. It turns on memory decoding and bus mastering on the VMD.
 2. It maps CFGBAR, which must be at least 1 MiB: one MiB of config space per child bus.
@@ -57,7 +57,7 @@ After that, the `[BLOCK]` lines name the NVMe disk when it carries NONOS; see [S
 
 If the bring-up stops, or the drive behind the VMD does not come up, set the storage mode of the firmware to AHCI or turn VMD off. The installer says so when it finds no disk and an Intel RST or VMD controller is on the bus, and it warns that a Windows already installed may need switching to AHCI first; see [AHCI and Intel RST](ahci-and-rst.md#what-to-change-in-firmware-setup).
 
-The installer recognises every VMD id the kernel brings up, and 8086:28c1, which it does not, whatever class the function reports (`userland/nonos_blk_client/src/driver/pci.rs`, `INTEL_VMD`). `blk_client_proofs` holds the list to the kernel (`src/tests/vmd_ids_tests.rs`), so a VMD added to the kernel and not to the installer fails the proofs.
+The installer recognises every VMD id the kernel brings up, and 8086:28c1, which it does not, whatever class the function reports (`userland/nonos_blk_client/src/driver/pci.rs`, `INTEL_VMD`). `blk_client_proofs` holds the list to the one in the kernel ([`userland/blk_client_proofs/src/tests/vmd_ids_tests.rs`](../../../userland/blk_client_proofs/src/tests/vmd_ids_tests.rs)), so a VMD added to the kernel and not to the installer fails the proofs.
 
 ## See also
 

@@ -4,7 +4,7 @@ The full image, the one `make` builds, adds both Wi-Fi drivers to the desktop (`
 
 ## Firmware and its licence
 
-Both drivers link their firmware into the capsule with `include_bytes!`, so no filesystem access is needed at boot (`userland/capsule_driver_rtl8821ce/src/fwload.rs:38`, `include_bytes`). The files sit in [nonos-bootloader/firmware/realtek/](../../../../nonos-bootloader/firmware/realtek/) and [nonos-bootloader/firmware/intel/](../../../../nonos-bootloader/firmware/intel/). They are vendor binaries from the linux-firmware project, not AGPL code. Their licences allow binary redistribution without modification, with the notice kept, and forbid reverse engineering: read [the Realtek licence](../../../../nonos-bootloader/firmware/realtek/LICENSE) and [the Intel licence](../../../../nonos-bootloader/firmware/intel/LICENSE).
+Both drivers link their firmware into the capsule with `include_bytes!`, so no filesystem access is needed at boot ([`userland/capsule_driver_rtl8821ce/src/fwload/image.rs:13`](../../../../userland/capsule_driver_rtl8821ce/src/fwload/image.rs#L13 "include_bytes"), `include_bytes`). The files sit in [nonos-bootloader/firmware/realtek/](../../../../nonos-bootloader/firmware/realtek/) and [nonos-bootloader/firmware/intel/](../../../../nonos-bootloader/firmware/intel/). They are vendor binaries from the linux-firmware project, not AGPL code. Their licences allow binary redistribution without modification, with the notice kept, and forbid reverse engineering: read [the Realtek licence](../../../../nonos-bootloader/firmware/realtek/LICENSE) and [the Intel licence](../../../../nonos-bootloader/firmware/intel/LICENSE).
 
 ## Tests on this commit
 

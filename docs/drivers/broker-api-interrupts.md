@@ -51,12 +51,16 @@ these:
 
 ## Release
 
-`mk_device_release(device_id)` ends the claim. `sys_device_release` first stops
-the device mastering the bus with `quiesce_held_device`, then tears down the
-MMIO, IRQ, DMA and PIO grants on it, and drops the claim last
-(`src/syscall/microkernel/device.rs:84-113`). The broker `release` turns bus
-mastering off again, logs whether the bit stuck, and detaches the device from
-the domain of the capsule (`src/hardware/broker/claim/release.rs:24-36`).
+`mk_device_release(device_id)` ends the claim. `sys_device_release` hands it
+to the broker `give_back`
+([`src/syscall/microkernel/device.rs:52-62`](../../src/syscall/microkernel/device.rs#L52-L62 "sys_device_release")),
+which retires the claim first, stops the device mastering the bus with
+`quiesce_held_device`, tears down the MMIO, IRQ, DMA and PIO grants on it, and
+drops the claim last
+([`src/hardware/broker/give_back.rs:28-36`](../../src/hardware/broker/give_back.rs#L28-L36 "give_back")).
+The broker `release` turns bus mastering off again and, on the last release of
+the claim, detaches the device from the domain of the capsule
+([`src/hardware/broker/claim/release.rs:50-60`](../../src/hardware/broker/claim/release.rs#L50-L60 "release")).
 
 A driver that exits or crashes loses the same things. The exit path calls
 `release_all_for_pid` and the IRQ, DMA and PIO equivalents for the dying process
