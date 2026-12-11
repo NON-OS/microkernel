@@ -131,6 +131,33 @@ says which instance it uses; so is a node of several windows and no
 `instance`. An `instance` not 16 bytes a window, or naming no DART window,
 refuses every DART.
 
+### DARTs of several DART windows (row A-9a)
+
+USB-C needs `dart-usb0` and `dart-usb1`. On the M5 each has four windows:
+`DART` 0 (named `LLT`) at +0x0 and `DART` 1 (named `BLK`) at +0x80000,
+each 0xc000 long, then two `PSWR`. Its one mapper, `mapper-usb0`, is
+stream 1, and the node `sid` is `<1, 14>`. The two sources agree on the
+second window and differ on the first:
+
+- m1n1 (`src/usb.c` at 1c6e5d8, `usb_dart_init`) programs window 1 alone,
+  with the stream of the mapper;
+- The t8112 tree of Asahi Linux (at 201be96) gives the controller both,
+  `iommus = <&dwc3_0_dart_0 0>, <&dwc3_0_dart_1 1>`: stream 0 on the
+  first instance, stream 1 on the second.
+
+The plan, in its own commits:
+
+1. The stage describes each DART window of such a node as its own DART
+   in the tree of the kernel, with its own phandle.
+2. A device behind one names every instance it uses in `iommus`, as
+   The tree of Asahi does. The kernel `iommus` reader takes several units
+   (today it refuses them), and the broker attaches every stream on every
+   unit or none, refusing the claim if any unit is not in service.
+3. Which instances and streams a device uses is taken per device class,
+   from a source; for USB, Asahi binding above, checked on the M5.
+
+Until then a device behind such a DART gets no DMA (below).
+
 ## Domains
 
 `DartSet` (`set.rs`, `set_domains.rs`, `set_map.rs`) is what the kernel
