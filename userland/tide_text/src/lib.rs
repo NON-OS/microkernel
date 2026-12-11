@@ -25,6 +25,7 @@ extern crate alloc;
 mod bpe;
 mod bytes;
 pub mod chat;
+mod marked;
 pub mod pre;
 mod pre_ds;
 mod pre_ds_classes;

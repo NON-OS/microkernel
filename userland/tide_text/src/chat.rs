@@ -16,8 +16,11 @@
 //! A conversation as the text a model was trained on, in the template its
 //! file names, rendered as llama.cpp built-in templates render it.
 
+use crate::marked::Marked;
 use crate::TextError;
 use alloc::string::String;
+use alloc::vec::Vec;
+use core::ops::Range;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Template {
@@ -60,39 +63,38 @@ impl Template {
     /// The conversation text, and when `ask` the opening of the
     /// assistant reply.
     pub fn render(self, messages: &[Message], ask: bool) -> String {
-        let mut s = String::new();
-        for m in messages {
-            match (self, m.role) {
-                (Template::ChatMl, r) => {
-                    s += &alloc::format!("<|im_start|>{r}\n{}<|im_end|>\n", m.text)
-                }
+        self.render_marked(messages, ask).0
+    }
+
+    /// `render`, with the byte range of every role and message text in it:
+    /// what a speaker wrote, which `Tokenizer::encode_marked` never reads as
+    /// a template token.
+    pub fn render_marked(self, messages: &[Message], ask: bool) -> (String, Vec<Range<usize>>) {
+        let mut m = Marked::default();
+        for msg in messages {
+            let (r, text) = (msg.role, msg.text);
+            match (self, r) {
+                (Template::ChatMl, r) => m.put(&["<|im_start|>", "\n", "<|im_end|>\n"], r, text),
                 (Template::Llama3, r) => {
-                    let t = m.text.trim_matches(|c: char| c.is_ascii_whitespace());
-                    s +=
-                        &alloc::format!("<|start_header_id|>{r}<|end_header_id|>\n\n{t}<|eot_id|>");
+                    let t = text.trim_matches(|c: char| c.is_ascii_whitespace());
+                    m.put(&["<|start_header_id|>", "<|end_header_id|>\n\n", "<|eot_id|>"], r, t)
                 }
-                (Template::DeepSeek2 | Template::DeepSeek3, "system") => {
-                    s += &alloc::format!("{}\n\n", m.text)
-                }
-                (Template::DeepSeek2, "user") => s += &alloc::format!("User: {}\n\n", m.text),
-                (Template::DeepSeek2, "assistant") => {
-                    s += &alloc::format!("Assistant: {}{END3}", m.text)
-                }
-                (Template::DeepSeek3, "user") => s += &alloc::format!("{USER3}{}", m.text),
-                (Template::DeepSeek3, "assistant") => {
-                    s += &alloc::format!("{ASSISTANT3}{}{END3}", m.text)
-                }
+                (Template::DeepSeek2 | Template::DeepSeek3, "system") => m.say("", text, "\n\n"),
+                (Template::DeepSeek2, "user") => m.say("User: ", text, "\n\n"),
+                (Template::DeepSeek2, "assistant") => m.say("Assistant: ", text, END3),
+                (Template::DeepSeek3, "user") => m.say(USER3, text, ""),
+                (Template::DeepSeek3, "assistant") => m.say(ASSISTANT3, text, END3),
                 _ => {}
             }
         }
         if ask {
-            s += match self {
+            m.s += match self {
                 Template::ChatMl => "<|im_start|>assistant\n",
                 Template::Llama3 => "<|start_header_id|>assistant<|end_header_id|>\n\n",
                 Template::DeepSeek2 => "Assistant:",
                 Template::DeepSeek3 => ASSISTANT3,
             };
         }
-        s
+        (m.s, m.plain)
     }
 }

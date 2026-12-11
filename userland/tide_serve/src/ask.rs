@@ -54,7 +54,8 @@ impl Model<'_> {
     pub fn start(&mut self, ask: &ChatAsk) -> Result<Pending, String> {
         let messages: Vec<Message> =
             ask.messages.iter().map(|(role, text)| Message { role, text }).collect();
-        let input = self.tokenizer.encode(&self.template.render(&messages, true));
+        let (text, plain) = self.template.render_marked(&messages, true);
+        let input = self.tokenizer.encode_marked(&text, &plain);
         let room = self.context.min(self.engine.cfg.n_ctx).saturating_sub(input.len());
         if room == 0 {
             return Err(format!("the conversation's {} tokens fill the context", input.len()));
