@@ -13,9 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The time slider along the foot of the screen: the tape from its first
-//! moment to the present, the playhead on it, how far back it stands, the
-//! speed while it plays, and LIVE when it is at the present.
+//! Paint the tape range, playhead, playback speed and current state.
 
 use alloc::format;
 use alloc::string::String;
@@ -43,13 +41,15 @@ pub fn clock(ms: u64) -> String {
     }
 }
 
-pub fn paint(fb: &mut PaintBuffer, playhead: Playhead, b: Bounds, label: &str) {
+/// Draw the time slider for a live tape or a saved recording.
+pub fn paint(fb: &mut PaintBuffer, playhead: Playhead, b: Bounds, label: &str, replaying: bool) {
     let (x, w) = (margin(), fb.width.saturating_sub(2 * margin()));
     let h = height();
     let y = fb.height.saturating_sub(margin() + h + px(22));
     glass(fb, x, y, w, h);
     let at = playhead.moment(b);
     let (state, colour) = match playhead {
+        Playhead::Live if replaying => (String::from("END"), WARM),
         Playhead::Live => (String::from("LIVE"), EMBER),
         Playhead::Held { .. } => (format!("-{}", clock(b.end - at)), WARM),
         Playhead::Playing { speed, .. } => {

@@ -37,7 +37,7 @@ pub fn paint(
     now: u64,
 ) {
     top::paint(fb, hud.mode);
-    slider::paint(fb, slider.playhead, slider.bounds, slider.label);
+    slider::paint(fb, slider.playhead, slider.bounds, slider.label, hud.replaying.is_some());
     numbers::paint(fb, stats);
     match hud.mode {
         Mode::Watch => {}
