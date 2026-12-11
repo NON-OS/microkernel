@@ -21,6 +21,8 @@
 use super::element::{Fp, P};
 use super::ext::Fp2;
 use super::fp4::Fp4;
+use alloc::vec;
+use alloc::vec::Vec;
 
 struct Rng(u64);
 
@@ -78,4 +80,49 @@ fn base_field_embeds() {
         assert_eq!(Fp4::from_base(x) * Fp4::from_base(y), Fp4::from_base(x * y));
         assert_eq!(Fp4::from_base(x).coords(), [x, Fp::ZERO, Fp::ZERO, Fp::ZERO]);
     }
+}
+
+/// The elements most likely to expose a reduction slip: 0, 1, u, Y, and each
+/// limb set to p - 1.
+fn edges() -> Vec<Fp4> {
+    let max = Fp::from_u64(P - 1);
+    let mut v = vec![
+        Fp4::ZERO,
+        Fp4::ONE,
+        Fp4::from_fp2(Fp2::new(Fp::ZERO, Fp::ONE)),
+        Fp4::new(Fp2::ZERO, Fp2::ONE),
+        Fp4::new(Fp2::new(max, max), Fp2::new(max, max)),
+    ];
+    for i in 0..4 {
+        let mut c = [Fp::ZERO; 4];
+        c[i] = max;
+        v.push(Fp4::new(Fp2::new(c[0], c[1]), Fp2::new(c[2], c[3])));
+    }
+    v
+}
+
+#[test]
+fn field_laws_on_edge_elements() {
+    let es = edges();
+    for &a in &es {
+        for &b in &es {
+            assert_eq!(a * b, b * a);
+            assert_eq!(a + b - b, a);
+            for &c in &es {
+                assert_eq!((a * b) * c, a * (b * c));
+                assert_eq!(a * (b + c), a * b + a * c);
+            }
+        }
+        if a != Fp4::ZERO {
+            assert_eq!(a * a.inv(), Fp4::ONE);
+        }
+    }
+}
+
+#[test]
+fn y_to_the_fourth_is_seven() {
+    // Y^2 = u and u^2 = 7, so Y^4 = 7 in the base field.
+    let y = Fp4::new(Fp2::ZERO, Fp2::ONE);
+    assert_eq!(y.pow(4), Fp4::from_base(Fp::from_u64(7)));
+    assert_eq!(y.pow(8), Fp4::from_base(Fp::from_u64(49)));
 }
