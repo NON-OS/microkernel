@@ -488,7 +488,8 @@
    "src/capabilities/core/ipc/reply.rs::reply",
    "src/capabilities/core/ipc/rule.rs::receive",
    "src/capabilities/core/ipc/rule.rs::send",
-   "src/capabilities/core/ipc/transfer.rs::transfer"
+   "src/capabilities/core/ipc/transfer.rs::transfer",
+   "src/capabilities/core/member.rs::join"
   ]
  },
  "exclude": {

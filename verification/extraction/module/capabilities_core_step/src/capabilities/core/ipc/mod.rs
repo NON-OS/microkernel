@@ -1,26 +1,25 @@
 // NONOS Operating System (AGPL-3.0-or-later)
-//! The endpoint IPC files `transfer`, `send`, `receive`, `reply`, `signal` and `wait` need, each included from the kernel by #[path].
 
 #[path = "../../../../../../../../src/capabilities/core/ipc/meet.rs"]
-mod meet;
+pub mod meet;
 
 #[path = "../../../../../../../../src/capabilities/core/ipc/notify.rs"]
-mod notify;
+pub mod notify;
 
 #[path = "../../../../../../../../src/capabilities/core/ipc/reply.rs"]
-mod reply;
+pub mod reply;
 
 #[path = "../../../../../../../../src/capabilities/core/ipc/rule.rs"]
-mod rule;
+pub mod rule;
 
 #[path = "../../../../../../../../src/capabilities/core/ipc/transfer.rs"]
-mod transfer;
+pub mod transfer;
 
 #[path = "../../../../../../../../src/capabilities/core/ipc/types.rs"]
-mod types;
+pub mod types;
 
-pub use notify::{signal, wait, Notes};
+pub use notify::{signal, wait, Notes, RIGHT_SIGNAL, RIGHT_WAIT};
 pub use reply::reply;
-pub use rule::{receive, send};
 pub use transfer::transfer;
-pub use types::{Ipc, IpcError, TState};
+pub use rule::{receive, send};
+pub use types::{ix, Delivered, Ipc, IpcError, Msg, Queue, Received, Sent, TState, MSG_WORDS, NO_TABLE, OBJ_INDEX_BITS, RIGHT_GRANT, RIGHT_RECV, RIGHT_SEND};

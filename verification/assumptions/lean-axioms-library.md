@@ -10,7 +10,7 @@ reads this page with the register.
 |---|---|---|
 | `lean-axiom:alloc.boxed.Box.new_uninit` | lean-axiom | the Aeneas opaque model of `alloc.boxed.Box.new_uninit`, an axiom of the extracted module ModUserspaceCapsuleLinuxTerminalTier. |
 | `lean-axiom:alloc.boxed.BoxMaybeUninit.write` | lean-axiom | the Aeneas opaque model of `alloc.boxed.BoxMaybeUninit.write`, an axiom of the extracted module ModUserspaceCapsuleLinuxTerminalTier. |
-| `lean-axiom:alloc.collections.btree.map.BTreeMap` | lean-axiom | the Aeneas opaque model of the `BTreeMap` type, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
+| `lean-axiom:alloc.collections.btree.map.BTreeMap` | lean-axiom | the Aeneas opaque model of the `BTreeMap` type, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats, ModCapabilitiesCoreStep (the `Waits` maps inside `Held`; `join` reads neither). |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.Insts.CoreDefaultDefault.default` | lean-axiom | the Aeneas opaque model of `BTreeMap::default`, an axiom of the extracted module DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.btree.map.BTreeMapKVGlobal.new` | lean-axiom | the Aeneas opaque model of `BTreeMap::new`, an axiom of the extracted modules ArchX8664PciStatsTypes, DriversPciStatsPciStats. |
 | `lean-axiom:alloc.collections.TryReserveError` | lean-axiom | the Aeneas opaque model of `alloc.collections.TryReserveError`, an axiom of the extracted modules ModCryptoUtilArgon2Memory, ModHardwareBrokerAcpiCpuStore, ModHardwareBrokerAcpiThermalLimitRule. |
