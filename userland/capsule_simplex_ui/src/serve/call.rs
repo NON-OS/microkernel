@@ -19,7 +19,7 @@
 
 use alloc::vec;
 use alloc::vec::Vec;
-use nonos_libc::mk_ipc_call_timeout;
+use nonos_libc::ipc_call;
 use nonos_serve_wire::{decode, put, Header, HEADER, MAX_BODY, OK};
 
 use super::pipe::ServePipe;
@@ -58,14 +58,7 @@ impl ServePipe {
         let head = Header { op, status: OK, conn: self.conn, len: body.len() as u32 };
         let n = put(&mut ask, head, body)?;
         let mut got = vec![0u8; HEADER + MAX_BODY];
-        let n = mk_ipc_call_timeout(
-            self.port,
-            ask.as_ptr(),
-            n,
-            got.as_mut_ptr(),
-            got.len(),
-            CALL_WAIT_MS,
-        );
+        let n = ipc_call(self.port, &ask[..n], &mut got[..], CALL_WAIT_MS);
         let (h, body) = decode(got.get(..usize::try_from(n).ok()?)?).ok()?;
         (h.op == op).then(|| Answer { status: h.status, conn: h.conn, body: body.to_vec() })
     }
