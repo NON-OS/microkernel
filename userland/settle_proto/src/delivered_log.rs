@@ -37,6 +37,15 @@ pub fn delivered(topics: &[[u8; 32]], data: &[u8]) -> Option<([u8; 32], [u8; 32]
 
 pub const MAX_KEYS: usize = 256;
 
+/// Keep a pair read in one scan: every pair up to MAX_KEYS + 1, then only
+/// the first naming the asked order, so a node cannot grow the answer past
+/// MAX_KEYS + 2 and what the ask finds is the same.
+pub fn keep(out: &mut Vec<([u8; 32], [u8; 32])>, pair: ([u8; 32], [u8; 32]), ask: &[u8; 32]) {
+    if out.len() <= MAX_KEYS || (pair.0 == *ask && !out.iter().any(|p| p.0 == *ask)) {
+        out.push(pair);
+    }
+}
+
 /// One chain's Delivered logs read so far: the last block scanned, and
 /// (orderId, key) for each, or `full` once they passed MAX_KEYS.
 pub struct DeliveredKeys {

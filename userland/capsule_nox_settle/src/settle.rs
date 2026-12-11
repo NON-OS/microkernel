@@ -29,20 +29,12 @@ pub struct Held {
     pub bytes: Vec<u8>,
 }
 
-/// The one escrow answer held, sealed, for the pid that asked (v1.4.24).
-pub struct HeldEscrow {
-    pub buyer_pk: [u8; 32],
-    pub pid: u32,
-    pub bytes: Vec<u8>,
-    /// When it was fetched or last paged, in ms; ESCROW_IDLE_MS after, it goes.
-    pub at_ms: u64,
-}
-
 pub struct Settle {
     pub rpc: Rpc,
     pub live: Live,
     pub held: Option<Held>,
-    pub escrow: Option<HeldEscrow>,
+    /// The one escrow answer held, sealed, for the pid that asked (v1.4.24).
+    pub escrow: Option<nonos_settle_proto::HeldEscrow>,
     /// LISTING's per-chain cursors over the registry's logs.
     pub cursors: Cursors,
     /// DELIVERED's per-chain reading of the escrow's Delivered logs.
