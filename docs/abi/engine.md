@@ -25,6 +25,8 @@ is `EINVAL`. A frame is at most 1 MiB, the IPC message limit.
 | `EBUSY` | The session already has a request running |
 | `ERANGE` | The request would run past the context of the model |
 | `E2BIG` | More tokens than one frame can carry |
+| `EIO` | The drive failed a read the tide needed |
+| `EEXIST` | A prefix already kept at another KV width |
 
 ## Models
 

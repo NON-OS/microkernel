@@ -1,0 +1,98 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The state of the engine: one model, its sessions and their caches, the
+//! receipts of finished requests, and the counters status reports.
+
+use super::prefix::Prefix;
+use super::Session;
+use crate::kv::KvCache;
+use crate::model::Config;
+use alloc::collections::VecDeque;
+use alloc::vec::Vec;
+use tide_abi::{errno, CpuClass, EndState, KvBits, Mode, Receipt};
+
+/// What names the model in every receipt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ModelId {
+    pub sha256: [u8; 32],
+    pub cpu_class: CpuClass,
+    pub engine_version: u32,
+}
+
+pub struct Engine {
+    pub cfg: Config,
+    pub(super) sessions: Vec<Session>,
+    pub(super) kvs: Vec<KvCache>,
+    pub(super) free_slots: Vec<usize>,
+    pub(super) next_session: u64,
+    pub(super) next_request: u64,
+    pub(super) waves: u64,
+    pub(super) tokens: u64,
+    /// The receipt fields every request on this engine shares.
+    pub(super) base: Receipt,
+    pub(super) receipts: VecDeque<(u64, Receipt)>,
+    /// The draft model shape and its caches, slot for slot with `kvs`.
+    pub(super) draft: Option<(Config, Vec<KvCache>)>,
+    pub(super) accepted: u64,
+    pub(super) prefixes: Vec<Prefix>,
+}
+
+impl Engine {
+    pub fn new(cfg: Config, model: ModelId) -> Engine {
+        let base = Receipt {
+            mode: Mode::Fast,
+            cpu_class: model.cpu_class,
+            engine_version: model.engine_version,
+            model_sha256: model.sha256,
+            fitted_sha256: [0; 32],
+            adapter_sha256: [0; 32],
+            draft_sha256: [0; 32],
+            prefix: [0; 32],
+            input_sha256: [0; 32],
+            output_sha256: [0; 32],
+            seed: 0,
+            temperature_16: 0,
+            top_k: 0,
+            top_p_16: 1 << 16,
+            kv_bits: KvBits::F16,
+            n_input: 0,
+            n_output: 0,
+            start_position: 0,
+            end_state: EndState::Length,
+            draft_k: 0,
+        };
+        let receipts = VecDeque::new();
+        Engine {
+            cfg,
+            sessions: Vec::new(),
+            kvs: Vec::new(),
+            free_slots: Vec::new(),
+            next_session: 1,
+            next_request: 1,
+            waves: 0,
+            tokens: 0,
+            base,
+            receipts,
+            draft: None,
+            accepted: 0,
+            prefixes: Vec::new(),
+        }
+    }
+
+    pub(super) fn session_mut(&mut self, id: u64) -> Result<&mut Session, i32> {
+        self.sessions.iter_mut().find(|s| s.id == id).ok_or(errno::ENOENT)
+    }
+}

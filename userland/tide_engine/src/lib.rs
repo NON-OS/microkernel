@@ -21,6 +21,7 @@
 
 extern crate alloc;
 
+pub mod engine;
 pub mod forward;
 pub mod gguf;
 pub mod kernels;

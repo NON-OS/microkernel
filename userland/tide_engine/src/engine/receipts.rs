@@ -1,0 +1,72 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Receipts kept for finished requests, and the counters status reports.
+
+use super::{Engine, SessionSpec};
+use tide_abi::{errno, Receipt, Status};
+
+/// The receipts kept for `receipt` to find; older ones fall away.
+const RECEIPTS_KEPT: usize = 4096;
+
+impl Engine {
+    /// The receipt fields the every request shares of a session.
+    pub(super) fn base_for(&self, spec: &SessionSpec) -> Receipt {
+        let drafted = spec.draft_k != 0 && self.draft.is_some();
+        Receipt {
+            mode: spec.mode,
+            kv_bits: spec.kv_bits,
+            prefix: spec.prefix,
+            draft_k: if drafted { spec.draft_k } else { 0 },
+            draft_sha256: if drafted { self.base.draft_sha256 } else { [0; 32] },
+            ..self.base
+        }
+    }
+
+    pub(super) fn keep_receipt(&mut self, request: u64, r: Receipt) {
+        if self.receipts.len() == RECEIPTS_KEPT {
+            self.receipts.pop_front();
+        }
+        self.receipts.push_back((request, r));
+    }
+
+    pub fn receipt(&self, request: u64) -> Result<Receipt, i32> {
+        self.receipts
+            .iter()
+            .rev()
+            .find(|(id, _)| *id == request)
+            .map(|(_, r)| *r)
+            .ok_or(errno::ENOENT)
+    }
+
+    pub fn status(&self, bytes_streamed: u64) -> Status {
+        Status {
+            waves: self.waves,
+            tokens: self.tokens,
+            bytes_streamed,
+            sessions_alive: self.sessions.len() as u32,
+            sessions_active: self.sessions.iter().filter(|s| s.busy()).count() as u32,
+            drafted_accepted: self.accepted,
+            models_open: 1 + self.draft.is_some() as u32,
+            kv_bytes: self
+                .kvs
+                .iter()
+                .chain(self.prefixes.iter().map(|p| &*p.cache))
+                .map(|k| k.bytes() as u64)
+                .sum(),
+            ..Status::default()
+        }
+    }
+}

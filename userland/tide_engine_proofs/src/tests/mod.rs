@@ -16,6 +16,8 @@
 mod batch;
 mod classes;
 mod direct;
+mod engine;
+mod engine_waves;
 mod f16;
 mod forward;
 mod forward_batch;
@@ -23,7 +25,9 @@ mod gguf;
 mod kv;
 mod kv_formats;
 mod models;
+mod prefix;
 mod quant_k;
 mod quant_q8;
 mod sampler;
+mod speculative;
 mod tide;

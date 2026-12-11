@@ -17,9 +17,10 @@ It is `no_std` with `alloc` and owns no threads: the caller hands it a
 | `quant` | f16, Q8_0, Q4_K, Q6_K weights; Q8_0 and Q8_K activations; one dot product per row |
 | `model` | the shape of the model, every layer tensors and the file span a layer covers, and where bytes live (`Store`) |
 | `forward` | RMS norm, RoPE, batched matmul, causal attention, a layer, logits |
-| `kv` | A session f16 KV cache, with truncation for refused drafts |
+| `kv` | A session KV cache at 16, 8 or 4 bits a value, alone or on a shared prefix; truncation for refused drafts |
 | `sample` | Greedy and seeded sampling, SplitMix64 draws by position |
 | `kernels` | The hot loops once per CPU class: scalar, AVX2, AVX-512BW, AVX-512 VNNI; CPUID detection |
+| `engine` | the semantics of the ABI: sessions, requests, waves, drafts, shared prefixes, receipts, status |
 | `tide` | Streamed waves: the plan of units, the reader interface, the wave that reads unit i+1 while unit i computes |
 | `pool` | The worker interface, and the serial pool |
 
@@ -158,3 +159,37 @@ waves only:
 
 One read of the weights serves every session riding the wave: eight
 sessions cost what one does, and 32 cost less than two.
+
+## The engine
+
+`engine::Engine` is the ABI semantics over one model: sessions with their
+caches, one request each, `step` running one wave of every session with
+work (all wave and interactive sessions, background ones while there is
+room, in session order) and sampling at each position as the ABI
+specifies, `poll`, `cancel`, and a receipt for each finished request. A
+`Runner` decides where the weights are: `Resident` or `Streamed` through
+the tide. The proofs show the receipt of a request is the same alone, beside
+three other sessions, in a reused cache slot and through the tide, and
+that every refusal the ABI page names happens.
+
+## Gate M4: speculative waves
+
+With a draft model attached, the draft of each session proposes up to K tokens
+before the wave; the wave carries them as rows and samples the model at
+each position; a proposal is kept while it equals the token of the model.
+Because the draw of the sampler depends only on the seed and the position, the
+tokens are exactly the ones the plain run makes: speculation changes the
+number of waves, never the output. The proofs show it with a draft that
+always agrees (the model itself) and one that rarely does (another
+model). A draft must share the vocabulary of the model, id for id.
+
+Qwen3-32B streamed as the model, Qwen3-0.6B Q8_0 resident as the draft,
+4 sessions, greedy, 12 tokens each (`tide-spec`):
+
+| K | Waves | Tokens per session per wave | Tokens/s | Proposals kept | Output digests |
+|---|---|---|---|---|---|
+| 0 | 11 | 1.00 | 0.37 | | 31e21d86 24b06fae 6b40b446 ac4d82da |
+| 4 | 3 | 3.67 | 1.23 | 32 | 31e21d86 24b06fae 6b40b446 ac4d82da |
+
+The draft adds about 1.5 s to a 10 to 12 s wave. These are the first
+tokens of a reply, which a draft guesses well; a longer run follows.

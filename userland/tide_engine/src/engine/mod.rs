@@ -1,0 +1,39 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The engine as the ABI describes it: sessions with their caches, one
+//! request each at a time, waves that advance every session with work, and
+//! a receipt for each finished request. Where the weights come from is a
+//! `Runner` business: resident in memory or riding the tide.
+
+mod draft;
+mod finish;
+mod prefix;
+mod receipts;
+mod request;
+mod runner;
+mod session;
+mod sessions;
+mod state;
+mod submit;
+mod wave_plan;
+
+pub use prefix::Prefix;
+pub use request::Request;
+pub use runner::{Resident, Runner, Streamed};
+pub use session::{Draft, Session, SessionSpec};
+pub use state::{Engine, ModelId};
+pub use submit::Submission;
+pub use wave_plan::WavePlan;
