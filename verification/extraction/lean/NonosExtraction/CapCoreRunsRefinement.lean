@@ -15,15 +15,17 @@ any answer, `mask::set_mask` (the mask within the ceiling, the clock with
 room), `member::join` of a thread no table holds with an idle space slot
 (`joinBase`), `member::leave` that does not close, of a member or of a
 leader whose table stays live (`leaveBase`), and `life::close` by a process
-that acts, owns no other space and holds no message (`closeBase`). A join,
-a leave or a close that changes nothing leaves the run where it was. `runs_reachable`
+that acts, owns no other space and holds no message (`closeBase`), and the
+leave of the last member of a group whose pid acts on it, which closes the
+group (`closeBase` over `leaveBase`). A join, a leave that does not close
+or a close that changes nothing leaves the run where it was. `runs_reachable`
 (CapCoreLifeRunsRefinement.lean) is the theorem over it.
 -/
 
 import NonosExtraction.CapCoreMaskReadyRefinement
 import NonosExtraction.LeaveReadyRefinement
 import NonosExtraction.JoinFreshRefinement
-import NonosExtraction.CloseReadyRefinement
+import NonosExtraction.LeaveLastRunsRefinement
 
 open Aeneas Aeneas.Std Result ControlFlow
 open nonos_m_capabilities_core_step
@@ -65,5 +67,18 @@ inductive Runs (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : F
       (absI kd b1 (tabs h1) h1.ipc h1.clock).ipc.inbox pid.val = none →
       capabilities.core.life.close h1 pid key = ok h2 → h2 ≠ h1 →
       Runs P kd base h (closeBase b1 pid.val) h2
+  | leaveLast {b1 : Formal.Cap.St} {h1 h2 : Held} {group tid : Std.U32} {key : Std.Usize} :
+      Runs P kd base h b1 h1 → tid.val < h1.ipc.th.val.length →
+      group.val < h1.ipc.th.val.length → h1.clock.val + 4096 ≤ U64.max →
+      (absI kd b1 (tabs h1) h1.ipc h1.clock).ipc.space tid.val = group.val →
+      (absI kd b1 (tabs h1) h1.ipc h1.clock).maskOf group.val ≠ none →
+      (tid.val ≠ group.val →
+        (absI kd b1 (tabs h1) h1.ipc h1.clock).ipc.th group.val = .running ∧
+        (absI kd b1 (tabs h1) h1.ipc h1.clock).ipc.space group.val = group.val) →
+      (∀ u, (absI kd b1 (tabs h1) h1.ipc h1.clock).ipc.space u = group.val →
+        u = group.val ∨ u = tid.val) →
+      (tid.val ≠ group.val → (absI kd b1 (tabs h1) h1.ipc h1.clock).ipc.inbox group.val = none) →
+      capabilities.core.member.leave h1 group key tid = ok (true, h2) →
+      Runs P kd base h (closeBase (leaveBase b1 tid.val) group.val) h2
 
 end NonosExtraction.CapCoreView

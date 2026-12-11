@@ -9,7 +9,8 @@ any later version. See <https://www.gnu.org/licenses/>.
 
 **A thread leave that does not close leaves a state fit for the next call
 (F-6).** `leave_ready`: every `member::leave` of a thread the vectors hold
-that returns `false` leaves a `Ready` state. The tables do not change;
+that returns `false` leaves a `Ready` state, the one the leave reaches
+before it returns or closes (`leave_mid_ready`). The tables do not change;
 `abandon` and `reset` keep `IpcShape` and the lengths (`abandon_shape`,
 `reset_shape_any`); the leaving thread and the caller it owed run, and every
 other thread keeps its state and its table (`abandon_ok`, `relTh_get`).
@@ -26,18 +27,18 @@ set_option linter.hashCommand false
 
 namespace NonosExtraction.CapCoreView
 
-/-- **Every leave that does not close leaves a `Ready` state.** -/
-theorem leave_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
-    (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
+/-- The state a leave reaches before it returns or closes is `Ready`. -/
+theorem leave_mid_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind)
+    (base : Formal.Cap.St) (h h1 : Held) (group tid : Std.U32) (v2 : alloc.vec.Vec Std.U32)
+    (w : capabilities.core.waits.Waits) (i2 : Ipc)
     (R : Ready P kd base (tabs h) h.ipc) (ht : tid.val < h.ipc.th.val.length)
-    (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
-    (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
-    Ready P kd base (tabs h') h'.ipc := by
-  rcases leave_any kd base h h' group key tid R.shape ht R.room
-    (fun q hq => ⟨R.past q hq, (R.rest q hq).2.2⟩) hpair false hstep with
-    ⟨-, rfl⟩ | ⟨v2, h1, w, i2, ea, er, a1, -, -, ⟨-, rfl⟩ | ⟨hb, -⟩⟩
-  · exact R
-  swap; · cases hb
+    (ea : capabilities.core.outcome.abandon
+      (memHeld h (h.members.set (UScalar.cast .Usize group) v2)) tid = ok h1)
+    (er : capabilities.core.ipc.types.Ipc.reset h1.ipc tid = ok i2) (a1 : h1.tables = h.tables) :
+    Ready P kd base (tabs (lvHeld h1 w i2 (i2.space.set (UScalar.cast .Usize tid)
+      capabilities.core.ipc.types.NO_TABLE)))
+      (lvHeld h1 w i2 (i2.space.set (UScalar.cast .Usize tid)
+        capabilities.core.ipc.types.NO_TABLE)).ipc := by
   generalize hm : memHeld h (h.members.set (UScalar.cast .Usize group) v2) = hm0 at ea
   have Sm : IpcShape hm0.ipc := by rw [← hm]; exact R.shape
   have hmi : hm0.ipc = h.ipc := by rw [← hm]; rfl
@@ -74,6 +75,20 @@ theorem leave_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (bas
     rcases relTh_get _ _ _ q x a with rfl | a'
     · simp [tAbs, Formal.Cap.TState.slot] at c
     · exact R.blk q x y a' b c
+
+/-- **Every leave that does not close leaves a `Ready` state.** -/
+theorem leave_ready (P : Formal.Cap.Plat) (kd : Std.U8 → Formal.Cap.Kind) (base : Formal.Cap.St)
+    (h h' : Held) (group : Std.U32) (key : Std.Usize) (tid : Std.U32)
+    (R : Ready P kd base (tabs h) h.ipc) (ht : tid.val < h.ipc.th.val.length)
+    (hpair : ReplyPair (absI kd base h.tables h.ipc h.clock) tid.val)
+    (hstep : capabilities.core.member.leave h group key tid = ok (false, h')) :
+    Ready P kd base (tabs h') h'.ipc := by
+  rcases leave_any kd base h h' group key tid R.shape ht R.room
+    (fun q hq => ⟨R.past q hq, (R.rest q hq).2.2⟩) hpair false hstep with
+    ⟨-, rfl⟩ | ⟨v2, h1, w, i2, ea, er, a1, -, -, ⟨-, rfl⟩ | ⟨hb, -⟩⟩
+  · exact R
+  · exact leave_mid_ready P kd base h h1 group tid v2 w i2 R ht ea er a1
+  · cases hb
 
 #print axioms leave_ready
 
