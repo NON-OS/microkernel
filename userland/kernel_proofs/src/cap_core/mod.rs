@@ -31,3 +31,5 @@ mod ipc_tests;
 mod transfer_tests;
 #[cfg(test)]
 mod notify_tests;
+#[cfg(test)]
+mod life_tests;

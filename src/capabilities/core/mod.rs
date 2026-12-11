@@ -21,6 +21,7 @@
 
 mod derive;
 pub mod ipc;
+pub mod life;
 mod relink;
 mod revoke;
 mod slot;

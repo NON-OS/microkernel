@@ -77,6 +77,8 @@ pub(super) fn release_names(pid: Pid, pcb: &crate::process::nonos_core::ProcessC
         let _ = crate::services::registry::release_reply_name(reply.as_str(), pid);
     }
     let _ = crate::services::registry::unregister_endpoints_for_pid(pid);
+    /* Its capability table and IPC state (capabilities::held). */
+    crate::capabilities::held::close_process(pid);
     /*
      * The slot of a terminal run is free for the next run only with both of its
      * endpoints gone, or that run would collide on them.

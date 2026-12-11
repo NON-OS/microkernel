@@ -113,5 +113,6 @@ fn create_flagged(
     crate::process::caps::rebind_address_space(&pcb).ok_or("boot session nonce missing")?;
     pcb.flags.fetch_or(flags, Ordering::Release);
     PROCESS_TABLE.add(pcb);
+    crate::capabilities::held::open_process(pid, caps);
     Ok(pid)
 }

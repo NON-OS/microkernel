@@ -91,6 +91,29 @@ impl Ipc {
         }
     }
 
+    /// Room for pid `p`: every per-pid table grows to hold it, the new
+    /// pids running with nothing delivered.
+    pub fn reach(&mut self, p: Pid) {
+        let n = p as usize + 1;
+        if self.th.len() < n {
+            self.th.resize(n, TState::Running);
+            self.next.resize(n, None);
+            self.inbox.resize(n, None);
+            self.reply_to.resize(n, None);
+        }
+    }
+
+    /// `p` as a new process finds it: running, nothing delivered, no reply
+    /// owed, on no queue.
+    pub fn reset(&mut self, p: Pid) {
+        self.reach(p);
+        let i = p as usize;
+        self.th[i] = TState::Running;
+        self.next[i] = None;
+        self.inbox[i] = None;
+        self.reply_to[i] = None;
+    }
+
     pub(super) fn running(&self, p: Pid) -> bool {
         (p as usize) < self.th.len() && self.th[p as usize] == TState::Running
     }
