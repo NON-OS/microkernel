@@ -19,12 +19,10 @@
 //! a reactor hall between, and conduits down the middle of the plant
 //! streets whose pulses run faster with the load and stutter in a brownout.
 
-use nonos_city::render::building::scramble;
-use nonos_city::world::layout::{block_origin, PLANT_BLOCK, PLOTS};
+use nonos_city::world::layout::{block_origin, PLANT_BLOCK};
 
-use super::gbuf::{kind, Gbuf, Texel};
-use super::iso::{depth, View, TILE};
-use super::lamps::BROWNOUT;
+use super::gbuf::{Gbuf, Texel};
+use super::iso::{View, TILE};
 use super::palette::*;
 use super::prism::{block, Block, Face};
 
@@ -49,20 +47,28 @@ pub fn half(z: i64) -> i64 {
     WIDE / 2 + WIDE / 2 * d * d / 65536
 }
 
+/// A pixel of the shell of a cooling tower, the slice at `z`; its rim glows.
+fn shell(c: u32, z: i64, (f, a, up): (Face, i64, i64)) -> Texel {
+    let rim = z + 6 >= HIGH;
+    match f {
+        Face::Top if rim => Texel { albedo: c, emit: ramp(c).glow },
+        Face::Top => Texel { albedo: VOID, emit: 0 },
+        _ if rim && up >= 4 => Texel { albedo: c, emit: ramp(c).core },
+        _ => Texel {
+            albedo: mix(STEEL, MIST, 40 + (z / 6 % 2) as u32 * 25 + (a % 5 == 0) as u32 * 30),
+            emit: 0,
+        },
+    }
+}
+
 fn cooling(g: &mut Gbuf, view: &View, (u, v): (i64, i64), c: u32, now: u64) {
     for z in (0..HIGH).step_by(6) {
-        let h = half(z);
-        let rim = z + 6 >= HIGH;
-        let b = Block { u0: u - h, v0: v - h, u1: u + h, v1: v + h, z0: z, z1: z + 6 };
-        block(g, view, b, &mut |f, a, up| match f {
-            Face::Top if rim => Texel { albedo: c, emit: ramp(c).glow },
-            Face::Top => Texel { albedo: VOID, emit: 0 },
-            _ if rim && up >= 4 => Texel { albedo: c, emit: ramp(c).core },
-            _ => Texel {
-                albedo: mix(STEEL, MIST, 40 + (z / 6 % 2) as u32 * 25 + (a % 5 == 0) as u32 * 30),
-                emit: 0,
-            },
-        });
+        let (h, n) = (half(z), half(z) * 7 / 10);
+        // Two crossed boxes make each slice an octagon, so it reads round.
+        for (hu, hv) in [(h, n), (n, h)] {
+            let b = Block { u0: u - hu, v0: v - hv, u1: u + hu, v1: v + hv, z0: z, z1: z + 6 };
+            block(g, view, b, &mut |f, a, up| shell(c, z, (f, a, up)));
+        }
     }
     for k in 0..6u64 {
         let age = (now / 60 + k * 13) % 60;
@@ -94,33 +100,5 @@ pub fn draw(g: &mut Gbuf, view: &View, load: u16, now: u64) {
     });
     cooling(g, view, at(1, 5), c, now);
     cooling(g, view, at(5, 1), c, now + 700);
-    conduits(g, view, (bx as i64, by as i64), load, now);
-}
-
-/// Conduits down the middle of the two streets of the plant block, pulsing.
-fn conduits(g: &mut Gbuf, view: &View, (bx, by): (i64, i64), load: u16, now: u64) {
-    let c = load_colour(load);
-    let speed = 20 + load as i64 / 10;
-    let side = (PLOTS as i64 + 1) * TILE;
-    let line = |n: i64| -> (i64, i64) {
-        let mid = PLOTS as i64 * TILE + TILE / 2;
-        if n < side {
-            (bx * TILE + n, by * TILE + mid)
-        } else {
-            (bx * TILE + mid, by * TILE + n - side)
-        }
-    };
-    for n in 0..2 * side {
-        let (u, v) = line(n);
-        let pulse = (n + now as i64 * speed / 1000).rem_euclid(24) < 4;
-        let out =
-            load >= BROWNOUT && scramble(n as u32 / 24, (now / 120) as u32, 3).is_multiple_of(3);
-        let k = match (pulse, out) {
-            (_, true) => 30,
-            (true, _) => 256,
-            _ => 90,
-        };
-        let t = Texel { albedo: scale(c, k), emit: scale(ramp(c).core, k) };
-        g.put(view.at(u, v, 0), depth(u, v) + 1, kind::STREET, 0, t);
-    }
+    super::conduit::conduits(g, view, (bx as i64, by as i64), load, now);
 }

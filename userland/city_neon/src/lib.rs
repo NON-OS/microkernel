@@ -28,6 +28,7 @@ pub mod avatar;
 pub mod bloom;
 pub mod building;
 pub mod chunks;
+pub mod conduit;
 pub mod crowd;
 pub mod facade;
 pub mod far;
