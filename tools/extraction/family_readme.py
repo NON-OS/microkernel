@@ -38,7 +38,7 @@ FAMILIES = {
     'tree': {
         'generator': 'tools/extraction/closure_crate.py',
         'what': "one crate per kernel file, with the modules it refers to placed at their "
-                "kernel paths, and the file's functions forwarded from the crate root",
+                "kernel paths, and the functions of the file forwarded from the crate root",
         'add': 'python3 tools/extraction/closure_crate.py src/PATH/FILE.rs NAME',
         'check': 'python3 tools/extraction/regen.py',
         'list': 'verification/extraction/crates.json',
