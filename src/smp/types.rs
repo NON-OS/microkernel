@@ -16,8 +16,7 @@
 
 extern crate alloc;
 
-use alloc::vec::Vec;
-use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize, Ordering};
+use core::sync::atomic::{AtomicBool, AtomicU32, AtomicU64, AtomicUsize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
@@ -50,7 +49,7 @@ pub struct CpuDescriptor {
     /// cast from `&self` is a data race the compiler may reorder or drop.
     pub cpu_id: AtomicU32,
     pub apic_id: AtomicU32,
-    state: AtomicU32,
+    pub(super) state: AtomicU32,
     pub numa_node: u32,
     pub stack_base: AtomicU64,
     pub stack_size: AtomicUsize,
@@ -92,187 +91,4 @@ pub struct CpuDescriptor {
     /// The first act of the AP and the boot CPU give-up race for this; see
     /// `boot_claim`. Whoever wins decides whether the AP runs.
     pub boot_claim: super::boot_claim::BootClaim,
-}
-
-/// Points on the path of a CPU, in the order it passes them.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[repr(u32)]
-pub enum Stage {
-    Unstarted = 0,
-    ApEntered = 1,
-    LapicArmed = 2,
-    Online = 3,
-    /// Past `sti`. Separates a CPU that never enabled interrupts from one that
-    /// enabled them and still receives none, which are different faults.
-    InterruptsOn = 10,
-    /// Past the LAPIC readback, which takes the serial lock.
-    Reported = 11,
-    IdleLoop = 4,
-    IdleCheckingQueue = 5,
-    EnteringScheduler = 6,
-    InScheduler = 7,
-    SchedulerIdle = 8,
-}
-
-impl Stage {
-    pub const fn as_str(self) -> &'static str {
-        match self {
-            Self::Unstarted => "unstarted",
-            Self::ApEntered => "ap-entered",
-            Self::LapicArmed => "lapic-armed",
-            Self::Online => "online",
-            Self::InterruptsOn => "interrupts-on",
-            Self::Reported => "reported",
-            Self::IdleLoop => "idle-loop",
-            Self::IdleCheckingQueue => "idle-checking-queue",
-            Self::EnteringScheduler => "entering-scheduler",
-            Self::InScheduler => "in-scheduler",
-            Self::SchedulerIdle => "scheduler-idle",
-        }
-    }
-
-    pub const fn from_u32(v: u32) -> Self {
-        match v {
-            1 => Self::ApEntered,
-            2 => Self::LapicArmed,
-            3 => Self::Online,
-            10 => Self::InterruptsOn,
-            11 => Self::Reported,
-            4 => Self::IdleLoop,
-            5 => Self::IdleCheckingQueue,
-            6 => Self::EnteringScheduler,
-            7 => Self::InScheduler,
-            8 => Self::SchedulerIdle,
-            _ => Self::Unstarted,
-        }
-    }
-}
-
-impl CpuDescriptor {
-    pub const fn new() -> Self {
-        Self {
-            cpu_id: AtomicU32::new(0),
-            apic_id: AtomicU32::new(0),
-            state: AtomicU32::new(CpuState::Offline as u32),
-            numa_node: 0,
-            stack_base: AtomicU64::new(0),
-            stack_size: AtomicUsize::new(0),
-            idle_cycles: AtomicU64::new(0),
-            total_cycles: AtomicU64::new(0),
-            current_pid: AtomicU32::new(0),
-            idle: AtomicBool::new(false),
-            stage: AtomicU32::new(Stage::Unstarted as u32),
-            in_service_seen: AtomicU32::new(0),
-            preempt_disable_count: AtomicU32::new(0),
-            in_interrupt: AtomicBool::new(false),
-            last_error: AtomicU32::new(0),
-            boot_claim: super::boot_claim::BootClaim::new(),
-        }
-    }
-
-    pub fn state(&self) -> CpuState {
-        CpuState::from(self.state.load(Ordering::Acquire) as u8)
-    }
-
-    pub fn set_state(&self, state: CpuState) {
-        self.state.store(state as u32, Ordering::Release);
-    }
-
-    /// Record where this CPU is. Only its owner writes it; any CPU may read.
-    pub fn set_stage(&self, stage: Stage) {
-        self.stage.store(stage as u32, Ordering::Release);
-    }
-
-    pub fn stage(&self) -> Stage {
-        Stage::from_u32(self.stage.load(Ordering::Acquire))
-    }
-
-    pub fn is_online(&self) -> bool {
-        self.state() == CpuState::Online
-    }
-
-    /// Get CPU ID
-    pub fn get_cpu_id(&self) -> u32 {
-        self.cpu_id.load(Ordering::Acquire)
-    }
-
-    /// Get APIC ID
-    pub fn get_apic_id(&self) -> u32 {
-        self.apic_id.load(Ordering::Acquire)
-    }
-
-    /// Identity is published together, before the AP is released, so a reader
-    /// that sees one sees both.
-    pub fn set_identity(&self, cpu_id: u32, apic_id: u32, stack_size: usize) {
-        self.stack_size.store(stack_size, Ordering::Relaxed);
-        self.cpu_id.store(cpu_id, Ordering::Relaxed);
-        self.apic_id.store(apic_id, Ordering::Release);
-    }
-}
-
-#[derive(Debug)]
-pub struct SmpStats {
-    pub cpu_count: usize,
-    pub cpus_online: usize,
-    pub bsp_apic_id: u32,
-    pub per_cpu: Vec<CpuStats>,
-}
-
-#[derive(Debug)]
-pub struct CpuStats {
-    pub cpu_id: u32,
-    pub apic_id: u32,
-    pub state: CpuState,
-    pub idle_cycles: u64,
-    pub total_cycles: u64,
-    pub current_pid: u32,
-}
-
-impl CpuStats {
-    /// Get CPU ID
-    pub fn cpu_id(&self) -> u32 {
-        self.cpu_id
-    }
-
-    /// Get APIC ID
-    pub fn apic_id(&self) -> u32 {
-        self.apic_id
-    }
-
-    /// Get CPU state
-    pub fn state(&self) -> CpuState {
-        self.state
-    }
-
-    /// Get idle cycles
-    pub fn idle_cycles(&self) -> u64 {
-        self.idle_cycles
-    }
-
-    /// Get total cycles
-    pub fn total_cycles(&self) -> u64 {
-        self.total_cycles
-    }
-
-    /// Get current PID
-    pub fn current_pid(&self) -> u32 {
-        self.current_pid
-    }
-}
-
-impl SmpStats {
-    /// Get CPU count
-    pub fn cpu_count(&self) -> usize {
-        self.cpu_count
-    }
-
-    /// Get online CPU count
-    pub fn cpus_online(&self) -> usize {
-        self.cpus_online
-    }
-
-    /// Get BSP APIC ID
-    pub fn bsp_apic_id(&self) -> u32 {
-        self.bsp_apic_id
-    }
 }
