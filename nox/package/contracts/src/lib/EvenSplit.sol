@@ -3,9 +3,11 @@
 // Copyright (C) 2026 NONOS Contributors
 pragma solidity 0.8.31;
 
-/// @notice One amount in equal shares: every contract that pays a jury, a
-/// panel's keepers or a bounty's claimants splits through this, so the
-/// shares and what is left always add back to the amount
+/// @notice One amount in equal shares: the bond, the jury, the registry and
+/// the proof bounty pay juries, keepers and claimants through this, so the
+/// shares and what is left always add back to the amount. The settlement
+/// keeps its own two lines: through this it would grow 16 bytes, and it has
+/// 1,782 left under EIP-170
 /// (testFuzz_anEvenSplitLosesAndMakesNothing).
 library EvenSplit {
     /// @dev `total` in `n` equal shares and what is left over, which is
