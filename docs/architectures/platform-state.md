@@ -86,7 +86,7 @@ full; this section gives the state of each piece in the marks above.
 - **booted.** A boot without the loader, as `-kernel` starts it, reaches `[NONOS] Core ready` and stops at the bootloader check, since it has no loader evidence (`src/kernel_core/init/entry/loader_refusal.rs`).
 - **booted (`-smp` 2, 4 and 8).** Every secondary checks in (`[SMP] online=8 of 8`) and takes its own tick: each enables only its own banked timer PPI (`timer::arm_on_secondary`).
 - **design.** Parking reads Aff0 only (`MPIDR & 0xFF`, [`src/arch/aarch64/timer/preemption/install.rs:52`](../../src/arch/aarch64/timer/preemption/install.rs#L52 "arm_on_secondary")), so a core in cluster 1 with Aff0 of 0 would take the boot CPU path.
-- **host-tested (`arch_paging_proofs`); FEAT_TTL silicon not run.** Both TLB flush paths take their `vaae1is` operand from `tlbi_operand::vaae1is`, which masks the page number to bits [43:0] and leaves the TTL hint at 0 (`src/arch/aarch64/mmu/tlbi_operand.rs`). Unmasked, a kernel address sets bits [47:44], which a FEAT_TTL core reads as a 64K-granule level 3 hint. QEMU TCG and the Pi 5 Cortex-A76 have no FEAT_TTL.
+- **host-tested (`arch_paging_proofs`); FEAT_TTL silicon not run.** Both TLB flush paths take their `vaae1is` operand from `tlbi_operand::vaae1is`, which masks the page number to bits [43:0] and leaves the TTL hint at 0 (`src/arch/aarch64/mmu/tlbi_operand.rs`). Unmasked, a kernel address sets bits [47:44], which a FEAT_TTL core reads as a 64K-granule level 3 hint. QEMU TCG and the Cortex-A76 of the Pi 5 have no FEAT_TTL.
 
 ### Pieces for real boards
 
@@ -115,7 +115,7 @@ consumer was x86_64 code were answered without `allow`:
 
 - `zerostate::terminate_critical` and `CRITICAL_TOTAL_MS`: one `terminate_with(off, critical)`
   (`src/security/zerostate/terminate.rs`), which `terminate` calls with `false`; only the
-  The critical watch of ACPI broker passes `true`, as only ACPI reports a critical zone or battery.
+  critical watch of the ACPI broker passes `true`, as only ACPI reports a critical zone or battery.
 - `device_secret_caller`: the x86 seal read imports it from `device_proof::gate`.
 - the x86 MSI composer (`src/hardware/broker/irq/bind/message.rs`) reads the remapping
   opt-in itself, as only x86 composes a compatibility format message.
@@ -135,7 +135,7 @@ consumer was x86_64 code were answered without `allow`:
 - **design.** virtio-gpu offers `VIRGL`. The capsule runs one 3D probe, creates a context, clears and reads back, then tears down. It logs the result and draws nothing through 3D (`userland/capsule_driver_virtio_gpu/src/setup/probes.rs:53-55`). It polls and holds no interrupt.
 - **design.** `intel_display` covers display only: takeover on Haswell to Raptor Lake, modeset on Gen9, GGTT, planes, cursor, DP and HDMI. It has no render or GT engine and no GuC or HuC, and it has never booted, since QEMU has no Intel graphics. AMD has a register-document survey and no code. NVIDIA is enumerate-only.
 - **design.** DMA confinement is the strongest piece:
-  - every claim attaches the IOMMU domain of the capsule before the device is powered, and IOVAs map the grants of only the capsule (`src/hardware/broker/claim/claim.rs:60-61`, `confine/capsule.rs:33-64`);
+  - every claim attaches the IOMMU domain of the capsule itself before the device is powered, and IOVAs map only the grants of the capsule (`src/hardware/broker/claim/claim.rs:60-61`, `confine/capsule.rs:33-64`);
   - a device no IOMMU unit translates is refused, and on x86 a claim without interrupt remapping is refused, except on a Standard boot with no unit in service at all, which takes the no-IOMMU posture with the consent of the person from the boot menu (and stops without it): claims go ahead unconfined and the boot says so (`src/memory/iommu/no_iommu.rs`); Hardened and Air-Gapped stop instead;
   - a virtio device must offer `ACCESS_PLATFORM`.
 
@@ -157,7 +157,7 @@ In order, each step inside a capsule, none in the kernel:
 3. **Intel modeset in a capsule on real hardware.** `intel_display` booted on a Gen9 to Gen12 machine with VT-d enforcing. It must survive takeover from GOP without a black screen, and recover on hotplug.
 4. **Intel command submission.** A separate capsule from display. Its pieces:
    - GuC firmware loading, with a signed blob that is versioned and measured;
-   - per-context PPGTT, where the page tables of the GPU map the grants of only that client, layered under the IOMMU domain;
+   - per-context PPGTT, where the page tables of the GPU itself map only the grants of that client, layered under the IOMMU domain;
    - execlists or GuC submission;
    - a batch-buffer validator;
    - a reset and hang path that cannot reach outside the capsule.
@@ -173,7 +173,7 @@ In the order the project set. Each step names its proof.
 
 1. **x86_64 SMP at high core counts.**
    - Done: shootdown targets `Starting` CPUs; an AP past its online deadline is parked cooperatively and only then reset; `shootdown_proofs` with its mutants; boots at `-smp 1`, 2, 4, 16 and 64 with every AP online and no FATAL (above).
-   - Done: CR4.PGE set on every CPU and checked equal to those of the boot CPU; the full flush toggles it (above). Open: a booted full-flush round.
+   - Done: CR4.PGE set on every CPU and checked equal to that of the boot CPU; the full flush toggles it (above). Open: a booted full-flush round.
    - Give each AP its own trampoline slot. Log every AP setup failure, and put a guard page between AP stacks.
    - Make `cpu_id()` O(1).
    - State the fairness property of the scheduler, then test it.

@@ -11,7 +11,7 @@ The supply-chain job runs `cargo deny check` against `deny.toml` through
 carries the tool, and CI runs the job inside that shell. The header of
 `deny.toml` says the policy is written for the kernel crate.
 
-- Licences: the `allow` list holds the AGPL-3 of the project.0 and 0BSD,
+- Licences: the `allow` list holds the AGPL-3.0 and 0BSD of the project itself,
   Apache-2.0 (also with the LLVM exception), BSD-2-Clause, BSD-3-Clause,
   CC0-1.0, ISC, MIT, MIT-0, MPL-2.0, Unicode-3.0, Unicode-DFS-2016, Unlicense
   and Zlib (`deny.toml:29-49`).

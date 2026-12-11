@@ -16,7 +16,7 @@ flowchart TB
     verify --> mac["crypto MAC / signing"]
 ```
 
-The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed by `process::caps::mint` and verified against that signature. The revocation set by nonce has no writer, so every token reads as not revoked; revocation acts through the revocation epoch. There is no delegation, multisig, quota or audit-log mechanism: modules for each existed with no caller and were deleted. The syscall layer `Capability::resolve` is the consumer of all of this.
+The 44 bits are declared by one macro, which generates the `Capability` enum. Folding a set of capabilities gives the `u64` word a capsule carries. A `CapabilityToken` is MAC-signed by `process::caps::mint` and verified against that signature. The revocation set by nonce has no writer, so every token reads as not revoked; revocation acts through the revocation epoch. There is no delegation, multisig, quota or audit-log mechanism: modules for each existed with no caller and were deleted. The `Capability::resolve` of the syscall layer is the consumer of all of this.
 
 ## The subtree
 

@@ -3,7 +3,8 @@
 One system for every screen NØNOS draws: the desktop, its apps, the
 installer, the City. It lives in the toolkit (`userland/toolkit`), linked
 into every app; an app draws with its widgets and tokens and names no
-colour, size or duration of its own. This page is the one specification of the system. Every value below is read from the code it names; when the
+colour, size or duration of its own. This page is the one
+specification of the system. Every value below is read from the code it names; when the
 two disagree, the code is right and this page is the bug. The pages under
 `docs/userland/design-system/` go deeper on each part.
 
@@ -16,7 +17,7 @@ two disagree, the code is right and this page is the bug. The pages under
   meets its contrast ratio on every ground it sits on, and high contrast
   holds 7:1 everywhere.
 - **Logical pixels.** Every size is designed at 1x and scaled once, by the
-  the scale of the display, at draw time. Nothing counts characters or hard-codes a
+  scale of the display, at draw time. Nothing counts characters or hard-codes a
   screen size.
 - **One way to do a thing.** One spacing scale, three text sizes, three
   motion durations, one widget per control.
@@ -46,7 +47,7 @@ person picks one in Settings and every app follows it
 (`app_skeleton/src/runner/theme_follow.rs`).
 
 Signals, for a state a screen shows as data (`design/signal.rs`): one
-colour each for healthy (the accent; Paper `#006A70`), working (a magenta:
+colour each for healthy (the accent; `#006A70` in Paper), working (a magenta:
 Ink `#FF5CE1`, Paper `#A31478`, high contrast `#FF99F0`), waiting (`warn`),
 failing (`bad`) and idle (`text3`). The City, dashboards and job lists use
 these and no others.
@@ -61,12 +62,12 @@ colour-literal baselines, which fail an app that writes an ARGB literal.
 | Role | Size (logical px) | Use |
 |---|---|---|
 | `TextRole::Body` | 17 | ordinary text |
-| `TextRole::Title` | 21 | a page or the title of the card |
+| `TextRole::Title` | 21 | the title of a page or card |
 | `TextRole::Headline` | 26 | the largest heading on a screen |
 
 `design/text_role.rs`. No text is drawn under its floor: 14 px for the
 proportional face, 12 px for monospace (`font/ttf/readable.rs`,
-`MIN_UI_PX`, `MIN_MONO_PX`), before the person text-size setting and the
+`MIN_UI_PX`, `MIN_MONO_PX`), before the text-size setting of the person and the
 display scale. Text is measured with the TrueType metrics; a line too long
 for its box is cut with `…`.
 
@@ -81,7 +82,7 @@ spacing number belongs in app code.
 Fixed sizes (`design/size.rs`): control height 36, row 44 (66 with a
 note), card head 48 (74), navigation bar 38, tabs 32, pill 26, menu row
 32, table row 32, switch 42 by 24, icon 18, control radius 8, card radius
-12, a pill radius half its height. Widest: field 236, tooltip 320, toast
+12, the radius of a pill half its height. Widest: field 236, tooltip 320, toast
 360, menu 320, dialog 440.
 
 ## 5. Motion
@@ -135,7 +136,7 @@ physical size; scaling from pixels per inch closes the gap.
 
 - Contrast floors as in section 2, proved per scheme and per widget.
 - High contrast: 7:1 for every text role and control.
-- Text size: the person setting scales every text role, never under the
+- Text size: the setting of the person scales every text role, never under the
   floor.
 - Focus: a widget handed `State { focused: true }` draws its focus state;
   Field, Switch, Slider, Row and Dialog do today. Every control reached and

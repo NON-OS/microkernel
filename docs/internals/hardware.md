@@ -15,7 +15,7 @@ These three modules are the kernel device layer, and the division between them i
 
 ## drivers
 
-`src/drivers/mod.rs` declares only `pci`, and re-exports `init_pci`. It is the **only** driver module in the kernel: PCI enumeration, which the microkernel boot path needs. The kernel drives no RNG device; its entropy is the CPU and that of the entropy capsule. Every other driver is a userland capsule under `src/hardware/*_capsule/`. The bounds a driver capsule is held to are the grants of the broker (`src/hardware/broker/`).
+`src/drivers/mod.rs` declares only `pci`, and re-exports `init_pci`. It is the **only** driver module in the kernel: PCI enumeration, which the microkernel boot path needs. The kernel drives no RNG device; its entropy comes from the CPU and the entropy capsule. Every other driver is a userland capsule under `src/hardware/*_capsule/`. The bounds a driver capsule is held to are the grants of the broker (`src/hardware/broker/`).
 
 | Item | Where | What it does |
 |---|---|---|

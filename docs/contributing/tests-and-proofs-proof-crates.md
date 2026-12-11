@@ -7,8 +7,8 @@ Part of [Tests and proofs](tests-and-proofs.md).
 A [proof crate](../overview/glossary-peer-list.md#proof-crate) is a host crate
 that compiles shipping source with `#[path]` and runs it under `cargo test`,
 with the system calls that source makes answered by a shim.
-`userland/ps2_input_proofs` is a small one. It mounts the PS/2 driver
-`constants`, `discover`, `init` and `setup` modules from the
+`userland/ps2_input_proofs` is a small one. It mounts the
+`constants`, `discover`, `init` and `setup` modules of the PS/2 driver from the
 [capsule](../overview/glossary-boot-root-record.md#capsule) source
 (`userland/ps2_input_proofs/src/lib.rs:32-40`) and replaces `nonos_libc` with a
 shim that models the controller ([`userland/ps2_input_proofs/Cargo.toml:22`](../../userland/ps2_input_proofs/Cargo.toml#L22 "nonos_libc")).

@@ -10,14 +10,14 @@ riscv64 is not supported. The kernel builds and links for riscv64 and boots unde
 make nonos-mk-riscv-boot-check
 ```
 
-- `nonos-mk-riscv` builds the kernel for the `riscv64gc-unknown-none-elf` of rustc with `microkernel-core` and `nonos-arch-preview`.
+- `nonos-mk-riscv` builds the kernel for the rustc target `riscv64gc-unknown-none-elf` with `microkernel-core` and `nonos-arch-preview`.
 - `nonos-mk-riscv-boot-check` boots it with `-M virt -cpu rv64,zkr=true -m 512 -bios default` and holds the serial log to the markers below, with no trap, panic or fatal line on the way (`scripts/check_riscv64_boot.py`). CI runs it in `ci-build-aarch64.yml`.
-- The assembly of the kernel is built for RV64GC with the `lp64d` ABI, the Rust target (`c_target`, `build_c_target.rs`).
+- The assembly of the kernel is built for RV64GC with the `lp64d` ABI, the one of the Rust target itself (`c_target`, `build_c_target.rs`).
 
 ## How far a boot gets
 
-The serial log after the banner of OpenSBI, from the hardware matrix
-`riscv64-virt` row (QEMU 11.1, `-cpu rv64,zkr=true`, ;
+The serial log after the OpenSBI banner, from the
+`riscv64-virt` row of the hardware matrix (QEMU 11.1, `-cpu rv64,zkr=true`, ;
 record, log
 `docs/hardware/evidence/hwmatrix/logs/riscv64-virt.log.gz`), its
 `[BENCH]` lines and the PCI scan left out:
@@ -40,12 +40,12 @@ record, log
 [ERROR] bootloader not admitted by the check of the kernel; stopping
 ```
 
-- OpenSBI starts the kernel in S-mode at `0x80200000` with the device tree in a1. The kernel touches no PMP CSR: those are M-mode, the firmware (`src/arch/riscv64/security/init.rs`).
-- The device tree gives RAM, the console UART, the PLIC, the harts and the timebase. Its blob, its reservation block and `/reserved-memory`, which holds the range of OpenSBI, go into `BootInfo.reserved` (`src/arch/riscv64/boot/dtb_adapter/`). A tree that cannot be read stops the boot.
+- OpenSBI starts the kernel in S-mode at `0x80200000` with the device tree in a1. The kernel touches no PMP CSR: those are M-mode, those of the firmware itself (`src/arch/riscv64/security/init.rs`).
+- The device tree gives RAM, the console UART, the PLIC, the harts and the timebase. Its blob, its reservation block and `/reserved-memory`, which holds the range of OpenSBI itself, go into `BootInfo.reserved` (`src/arch/riscv64/boot/dtb_adapter/`). A tree that cannot be read stops the boot.
 - The boot tables map RAM as data, and the image by section: text read and execute, read-only data read only, the rest read and write. They also map the UART and the PLIC (`src/arch/riscv64/mmu/image_map.rs`).
 - The entry takes the shared path, as aarch64 does: the bootstrap heap, `KernelHandoff::from_riscv64`, then `microkernel_init` (`src/arch/riscv64/boot/entry.rs`).
 - The frame allocator takes the widest RAM region, past the image, with every reserved range out (`init_boot_memory`, `src/arch/riscv64/boot/memory.rs`). There is no low 32-bit DMA pool: no riscv64 device is given DMA.
-- The RNG is seeded from Zkr `seed` CSR, the entropy source of the hart; the tree `/chosen` `rng-seed` is mixed in and not counted, and zeroed in the blob once kept (`src/arch/common/boot_entropy.rs`, `src/arch/common/boot_seed.rs`). Without Zkr and with no TPM, the boot refuses by name (`[FATAL] entropy: ...`).
+- The RNG is seeded from the Zkr `seed` CSR, the entropy source of the hart; the `/chosen` `rng-seed` of the tree is mixed in and not counted, and zeroed in the blob once kept (`src/arch/common/boot_entropy.rs`, `src/arch/common/boot_seed.rs`). Without Zkr and with no TPM, the boot refuses by name (`[FATAL] entropy: ...`).
 - The VM layer runs on Sv48 tables with the direct map at `DIRECTMAP_BASE`, a page-descriptor backend, and the root and TLB facades. The paging manager adopts the boot root as `read_root` gives it, never decoded as an entry, whose address riscv64 keeps at bit 10 (`src/memory/paging/manager/core/init.rs`; `riscv_kernel_proofs`, `the_vm_layer_adopts_the_boot_root_undecoded`).
 
 The shared code riscv64 needed has a riscv64 branch:
@@ -89,7 +89,7 @@ Seven extraction crates lower small riscv64 functions to Lean, among them `riscv
 Three facades in `src/arch` have a riscv64 branch:
 
 - `time_counter_hz` answers the timebase the device tree gives (`src/arch/time_counter.rs`).
-- `random_u64` reads Zkr `seed` CSR (`src/arch/cpu_random/read.rs`).
+- `random_u64` reads the Zkr `seed` CSR (`src/arch/cpu_random/read.rs`).
 - `init_broker_irq_routing`, which installs the routes that carry device interrupts for the [hardware broker](../overview/glossary-hardware-broker.md#hardware-broker), installs none and answers success when the boot started the PLIC; each line is enabled when its device is claimed (`src/arch/init_broker_irq_routing.rs`).
 
 The rest have none, so riscv64 gets the fallback of each one:

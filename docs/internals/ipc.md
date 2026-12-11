@@ -19,7 +19,7 @@ flowchart TB
     channel["IpcMessage"] -.MAC.- hash["channel MAC (crypto)"]
 ```
 
-A send resolves a permission (the caller must be on the target peer list), then enqueues into the named inbox, where the byte budget decides whether the message is admitted or rejected. A receive dequeues from the inbox. An `IpcMessage` carries a MAC computed with the per-boot IPC secret.
+A send resolves a permission (the caller must be on the peer list of the target), then enqueues into the named inbox, where the byte budget decides whether the message is admitted or rejected. A receive dequeues from the inbox. An `IpcMessage` carries a MAC computed with the per-boot IPC secret.
 
 ## The subtree
 

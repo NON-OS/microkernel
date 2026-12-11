@@ -1,6 +1,6 @@
 # security
 
-`src/security/` enforces the capsule trust chain: it verifies a capsule manifest and its attestation, computes the capability word the capsule installs with, drives the TPM-backed roots, runs secure boot, and keeps the runtime hardening and monitoring. It is the module that decides whether a capsule is allowed to run and with what authority: the gate [kernel_core](kernel-core.md) spawn path consults before any capsule becomes a process.
+`src/security/` enforces the capsule trust chain: it verifies the manifest and the attestation of a capsule, computes the capability word the capsule installs with, drives the TPM-backed roots, runs secure boot, and keeps the runtime hardening and monitoring. It is the module that decides whether a capsule is allowed to run and with what authority: the gate the spawn path in [kernel_core](kernel-core.md) consults before any capsule becomes a process.
 
 The one function that produces a capsule authority is `install_caps`: the word is the required bits, plus the optional bits that were both declared and granted, and nothing else.
 
@@ -55,7 +55,7 @@ src/security/
 ## Wiring
 
 - **Calls into:** [crypto](crypto.md) heavily: the manifest signed-region check, the BLAKE3 measurement, constant-time comparisons and HMAC. It measures [elf](elf.md) images (and the manifest/attest checks gate whether an ELF is loaded at all).
-- **Called by:** [kernel_core](kernel-core.md) spawn (`capsule_spawn` preflight and load), the [syscall](syscall.md) capsule-verify handlers, and [userspace](userspace.md) init capsule boot.
+- **Called by:** [kernel_core](kernel-core.md) spawn (`capsule_spawn` preflight and load), the [syscall](syscall.md) capsule-verify handlers, and the capsule boot of init in [userspace](userspace.md).
 - **Called back by [fs](fs.md):** the encrypted volume seals its key to `security::tpm::machine_key` and `security::keyring_capsule`.
 
 ## See also

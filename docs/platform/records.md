@@ -48,11 +48,11 @@ or that prints no line before its timeout, is a failed run and is left out.
 ms, verified <bytes> B in <ms> ms` or `[INSTALL] failed after <ms> ms: <why>`
 by the clock of its job, through MkDebug, which a development image grants.
 `--installed --reinstall` walks setup with Install chosen, then the
-the screens of the installer to Confirm (the word `rget`, from the target serial
+screens of the installer to Confirm (the word `rget`, from the serial of the target
 `NONOS-TARGET`), by keys over the QEMU monitor, and keeps the line in
 `records.json` under `installed.install`.
 
-**Linux program start.** Taken as a person starts one: the Terminal `linux
+**Linux program start.** Taken as a person starts one: the Terminal command `linux
 true`, typed and entered. The Terminal calls `MkToolRun` for `tool.linux`,
 which spawns the Linux personality as `app.linux.term`, and it runs the
 BusyBox 1.36.1 embedded in `capsule_linux`. An nsh session does not reach
@@ -69,7 +69,7 @@ launch that ends before its first frame:
 [LAUNCH] app.linux.term pid=41 cert=400 ... frame=- total=1000 end=exit status=0 spawn_ns=5000000 exit_ns=9250000
 ```
 
-`status` is the exit code of the process (`-` for a kill or a fault), and
+`status` is the exit code of the process itself (`-` for a kill or a fault), and
 `spawn_ns` and `exit_ns` are the counter clock at the spawn call and at the
 exit, in nanoseconds (`launch_trace/exit.rs`). The figure is `exit_ns -
 spawn_ns` over the status-0 runs of the boot: p50, p99 and the largest per boot,

@@ -87,22 +87,22 @@ order id indexed, to `NoxChunkEscrow`; `settle_proto/src/registry_log.rs`
 indexed parameters as the reader takes them) to `NoxListingRegistry`; and
 the answers the wallet landed check reads
 (`capsule_wallet_nonos/src/wallet/intent/landed.rs`), `releaseOf` four
-words and `anchoredAt` one `uint64`, to the two contracts. The
+words and `anchoredAt` as one `uint64`, to the two contracts. The
 differences that remain:
 
 | OS expects | Vyper set has | Where the OS uses it |
 |---|---|---|
 | `bond`, `setDeliveryAgent`, `requestUnbond`, `withdraw` (kinds 2 to 5); `bondOf`, `deliveryAgentOf`, `MIN_BOND` (views 30, 32, 33), all on the `PublisherBond` slot | absent from `NoxMachineBond` | the publisher bond of the Listing market (`capsule_wallet_nonos/src/wallet/publisher/market.rs`), offered only where the slot holds a Listing bond; the test lists these seven entries and requires them absent from `NoxMachineBond` |
 | `seal(bytes32,bytes32,bytes[5])` 0x58df6d38 (kind 31) | `NoxProofBounty.seal(bytes32,bytes32,(bytes,bytes,bytes,bytes,bytes))`, the same calldata under another selector, and a fallback that serves 0x58df6d38: Vyper has no static array of `bytes` | `nonos_nox_work/src/sealed.rs`; the test requires the twin and the fallback |
-| `claim(uint64,address)` 0x881a1ce0 (kind 20), `claimable(uint64,address)` and `amountPolicy()` (views 60, 61) on the Shield pool | `NoxShieldPool.claim(address,address)` 0x21c0b342 and `owed(address,address)` 0x28079e4a; no `amountPolicy` | the meter CLAIM and ORDER_STATUS, settle start-up check of the pool, `shield_core` claim and recoverable read; these follow the deployed Sepolia pool (Solidity) and are aligned separately |
-| `shield_core` other pool calls (`betaRefund`, `betaRefundable`, `commitRoot`, deposits and settlement) and the pool `AmountPolicy` (views 70 to 75); `nonos_nox_config` `SHIELD_EVENTS` | `NoxShieldPool` has `settle(bytes,bytes,address)`, `spent`, `root`, `count`, one event `Transfer(uint256,bytes32)` and no policy | `shield_core`, `capsule_shield`, the ORDER_NEW of the meter; those of the Sepolia pool, as above |
+| `claim(uint64,address)` 0x881a1ce0 (kind 20), `claimable(uint64,address)` and `amountPolicy()` (views 60, 61) on the Shield pool | `NoxShieldPool.claim(address,address)` 0x21c0b342 and `owed(address,address)` 0x28079e4a; no `amountPolicy` | the CLAIM and ORDER_STATUS of the meter, the start-up check of settle on the pool, the claim and recoverable read of `shield_core`; these follow the deployed Sepolia pool (Solidity) and are aligned separately |
+| `shield_core` other pool calls (`betaRefund`, `betaRefundable`, `commitRoot`, deposits and settlement) and the `AmountPolicy` of the pool (views 70 to 75); `nonos_nox_config` `SHIELD_EVENTS` | `NoxShieldPool` has `settle(bytes,bytes,address)`, `spent`, `root`, `count`, one event `Transfer(uint256,bytes32)` and no policy | `shield_core`, `capsule_shield`, the ORDER_NEW of the meter; those of the Sepolia pool, as above |
 
 Selectors are reproduced by `vyper -f method_identifiers
 nox/vyper/src/<Contract>.vy` and `cast sig "<signature>"`; events by
 `vyper -f abi nox/vyper/src/<Contract>.vy`.
 
-The settlement `GRACE()` and the settlement and bond
-`eip712Domain()` are getters of the Vyper set: `GRACE` mirrors
+The `GRACE()` of the settlement and the
+`eip712Domain()` of the settlement and of the bond are getters of the Vyper set: `GRACE` mirrors
 `settle_channels.vy`, and each domain is the one `eip712_sig.vy` and
 `bond_slash.vy` sign under (`nox/vyper/tests/test_domain_views.py`). The OS
 reads no fee from the settlement: the fee is `FEE_DIVISOR` in
@@ -133,5 +133,5 @@ Each figure in [`os-features.md`](os-features.md) is a constant of the Vyper set
 | escrow chunk, Merkle path | 1024 bytes, at most 40 nodes | `grep -n "^CHUNK\|^MAX_DEPTH" nox/vyper/src/escrow_chunk.vy` |
 | proof bounty `SUBJECT_PROOF`, `MAX_CLAIMS`, `MIN_REVEAL`, `SEAL_FAILED_BIT`, `WRAP_LEN` | 5, 8, 86,400 s, 7, 80 bytes | `grep -n "^SUBJECT_PROOF\|^MAX_CLAIMS\|^MIN_REVEAL\|^SEAL_FAILED_BIT\|^WRAP_LEN" nox/vyper/src/proof_state.vy` |
 | `PROVABLE_BITS`, `FUNDS_THRESHOLD_BITS` | 78, 100 | `grep -n "BITS: public" nox/vyper/src/NoxV4Verifier.vy` |
-| listing registry `MAX_URI` | 256 bytes, settle_proto `MAX_URL` | `grep -n "^MAX_URI" nox/vyper/src/NoxListingRegistry.vy; grep -n "MAX_URL" userland/settle_proto/src/fetch/form.rs` |
+| listing registry `MAX_URI` | 256 bytes, the `MAX_URL` of settle_proto | `grep -n "^MAX_URI" nox/vyper/src/NoxListingRegistry.vy; grep -n "MAX_URL" userland/settle_proto/src/fetch/form.rs` |
 | proof anchor `RELEASE_PROOF` | 1 | `grep -n "^RELEASE_PROOF" nox/vyper/src/NoxProofAnchor.vy` |
