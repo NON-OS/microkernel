@@ -79,7 +79,7 @@ with open(os.path.join(OUT, "numbers.tex"), "w") as f:
     for b in BITS:
         f.write("\\newcommand{\\n%s}{%d}\n" % (b.replace("_", ""), counts[b]))
 
-# Driver classes, counted from the directory names against the README's grouping.
+# Driver classes, counted from the directory names against the grouping of the README.
 classes = [
     ("Storage", "ahci nvme piix_ide buslogic mpt pvscsi storvsc ufs sdhci rtsx virtio_blk virtio_scsi"),
     ("USB", "xhci ehci ohci uhci usb_hub usb_hid usb_msc usb_audio usb_mic uvc ccid fido cdc_acm cdc_ecm cdc_ncm rndis bt_usb"),

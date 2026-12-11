@@ -13,7 +13,7 @@
 \draw[arr] (k) -- node[above,note]{frame} (p);
 \draw[arr] (p) -- node[above,note]{stream} (n);
 \draw[arr] ([xshift=-0.6cm]p.south) -- ++(0,-0.6) -| node[pos=0.25,above,note]{answer} ([xshift=0.6cm]k.south);
-\node[ring0,text width=6.2cm,below=1.5cm of k,xshift=1.6cm] (h) {\textbf{Kernel's own record}\\[2pt]\footnotesize every call and its answer, counted in 513 buckets, refused or not};
+\node[ring0,text width=6.2cm,below=1.5cm of k,xshift=1.6cm] (h) {\textbf{Kernel record}\\[2pt]\footnotesize every call and its answer, counted in 513 buckets, refused or not};
 \draw[darr] ([xshift=-0.6cm]k.south) -- ++(0,-0.75) -| ([xshift=-1.6cm]h.north);
 \node[note,above=0.15cm of p] {evaluates the box};
 \node[note,above=0.15cm of g] {holds nothing};
