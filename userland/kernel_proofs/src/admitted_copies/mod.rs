@@ -18,10 +18,17 @@
 //! admitted_copies/table.rs): an exact copy of an admitted program found by
 //! its measurement with the grant of the original; one changed byte, another
 //! length or an unknown program found by none; a narrower parent giving
-//! narrower caps; and a full table refusing what it does not hold.
+//! narrower caps; a full table refusing what it does not hold; and a copy
+//! admitted only as its parent re-running itself, with no endpoint unless the
+//! parent registers services (copy_rule.rs).
 
 #[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/table.rs"]
 mod table;
 
+#[path = "../../../../src/kernel_core/process_spawn/capsule_spawn/admitted_copies/copy_rule.rs"]
+mod copy_rule;
+
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod copy_tests;
