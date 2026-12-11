@@ -1,0 +1,5 @@
+https://publicsuffix.org/list/public_suffix_list.dat
+Version: nixpkgs publicsuffix-list 0-unstable-2026-09-02 SHA-256: 65365c4c9a4a6f746d53aadc758ab6b08aa10bb1379fea8ac353e381bca4b62e Rules: 10249
+This Source Code Form is subject to the terms of the Mozilla Public
+License, v. 2.0. If a copy of the MPL was not distributed with this
+file, You can obtain one at https://mozilla.org/MPL/2.0/.

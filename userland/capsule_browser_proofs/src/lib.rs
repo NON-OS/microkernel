@@ -37,6 +37,8 @@ mod color_tests;
 mod computed_style_tests;
 #[cfg(test)]
 mod cookie_tests;
+#[cfg(test)]
+mod cookie_suffix_tests;
 mod css_utf8_tests;
 mod damage_tests;
 mod dl_name_tests;

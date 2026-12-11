@@ -34,6 +34,7 @@ pub mod jars;
 pub mod matching;
 pub mod parse;
 pub mod store;
+pub mod suffix;
 pub mod types;
 
 pub use clock::unix_secs;

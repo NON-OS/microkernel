@@ -19,6 +19,7 @@
 use alloc::string::{String, ToString};
 
 use super::matching::{default_path, domain_match};
+use super::suffix::is_public_suffix;
 use super::types::Cookie;
 
 /// The longest name and value together a cookie may have, RFC 6265bis 5.6.
@@ -40,10 +41,11 @@ pub struct Origin<'a> {
  * sets can never be HttpOnly, a Secure cookie arrives only over https, and
  * the __Secure- and __Host- name prefixes mean what they promise.
  *
- * There is no public suffix list here, so a Domain attribute naming a
- * single label ("com") is refused rather than letting one site set a cookie
- * for every site under that label. A Domain the host of the request does not
- * sit under is refused outright.
+ * A Domain the host of the request does not sit under is refused outright. A
+ * Domain that is a public suffix ("com", "co.uk", by the list in suffix.rs)
+ * makes a host-only cookie when it is the host itself and is refused
+ * otherwise, section 5.3 step 5, so one site cannot set a cookie for every
+ * site under a suffix.
  */
 /// The cookie `line` sets for a response from `at` at `now` (Unix seconds),
 /// or `None` if it is to be ignored. `from_script` is a `document.cookie`
@@ -67,7 +69,8 @@ pub fn parse(line: &str, at: &Origin, now: i64, from_script: bool) -> Option<Coo
     let host = at.host.to_ascii_lowercase();
     let (domain, host_only) = match attrs.domain {
         Some(d) if !domain_match(&host, &d) => return None,
-        Some(d) if !d.contains('.') && d != host => return None,
+        Some(d) if is_public_suffix(&d) && d != host => return None,
+        Some(d) if is_public_suffix(&d) => (d, true),
         Some(d) => (d, false),
         None => (host, true),
     };
