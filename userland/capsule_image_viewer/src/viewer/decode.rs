@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 use nonos_app_skeleton::discover::lookup_service;
 use nonos_app_skeleton::wire::build_request;
 use nonos_libc::{
-    mk_ipc_call, mk_munmap, slice::into::surface_attach_into, mk_surface_release, SurfaceDescriptor,
+    ipc_call, mk_munmap, slice::into::surface_attach_into, mk_surface_release, SurfaceDescriptor,
 };
 
 use super::decode_op::op_for;
@@ -28,7 +28,7 @@ pub fn decode(bytes: &[u8], name: &[u8]) -> Result<Decoded, &'static str> {
     payload[8..16].copy_from_slice(&in_len.to_le_bytes());
     let tx = build_request(NIMG, op, 1, &payload);
     let mut rx = [0u8; 56];
-    let rc = mk_ipc_call(svc.port as u64, tx.as_ptr(), tx.len(), rx.as_mut_ptr(), rx.len());
+    let rc = ipc_call(svc.port as u64, &tx, &mut rx[..], 0);
     let _ = mk_surface_release(in_handle);
     let _ = mk_munmap(in_base, in_pad);
     if rc < 48 {

@@ -2,7 +2,7 @@ extern crate alloc;
 use alloc::vec;
 use alloc::vec::Vec;
 use nonos_libc::{
-    mk_mmap, mk_munmap, mk_surface_register, mk_surface_share, SurfaceDescriptor,
+    mk_mmap, mk_munmap, slice::surface::surface_register, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -38,7 +38,7 @@ pub(super) fn share_input(
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         let _ = mk_munmap(base, padded);
         return Err("input register failed");
