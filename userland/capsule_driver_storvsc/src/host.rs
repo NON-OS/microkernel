@@ -20,7 +20,7 @@
 //! the answers of only this channel.
 
 use nonos_libc::{
-    mk_hv_post, mk_hv_recv, mk_hv_signal, mk_idle_ms, mk_uptime_ms, mk_yield, MK_HV_MESSAGE_BYTES,
+    slice::broker_hv::hv_post, slice::broker_hv::hv_recv, mk_hv_signal, mk_idle_ms, mk_uptime_ms, mk_yield, MK_HV_MESSAGE_BYTES,
 };
 use nonos_vmbus::msg::MESSAGE_MAX;
 use nonos_vmbus::{Host, PostError};
@@ -48,7 +48,7 @@ impl Kernel {
 impl Host for Kernel {
     fn post(&mut self, m: &[u8]) -> Result<(), PostError> {
         // Connection 0: the kernel posts on the bus.
-        match mk_hv_post(self.device_id, 0, MESSAGE_TYPE_CHANNEL, m.as_ptr(), m.len()) {
+        match hv_post(self.device_id, 0, MESSAGE_TYPE_CHANNEL, &m) {
             0 => Ok(()),
             E_AGAIN => Err(PostError::Busy),
             _ => Err(PostError::Refused),
@@ -57,7 +57,7 @@ impl Host for Kernel {
 
     fn answer(&mut self, out: &mut [u8; MESSAGE_MAX]) -> Option<usize> {
         let mut raw = [0u8; MK_HV_MESSAGE_BYTES];
-        let n = mk_hv_recv(self.device_id, &mut raw);
+        let n = hv_recv(self.device_id, &mut raw);
         if n < HEADER as i64 {
             return None;
         }
