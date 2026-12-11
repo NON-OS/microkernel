@@ -54,7 +54,7 @@ impl Toast<'_> {
     /// `at` and the point use `draw` coordinates: content coordinates when
     /// drawn through `Scrolled`, so pass the pointer y plus the scroll.
     pub fn hit(&self, at: Rect, x: i32, y: i32) -> bool {
-        self.parts(at).action.is_some_and(|a| contains(a, x, y))
+        self.action_in(at).is_some_and(|a| contains(a, x, y))
     }
 
     /// The lines the text wraps to in `w`, at most `most`, each cut with `…`
