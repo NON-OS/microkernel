@@ -22,7 +22,7 @@ use alloc::vec::Vec;
 
 use nonos_app_skeleton::clients::vfs;
 use nonos_eventlog::LogHeader;
-use nonos_libc::mk_getpid;
+use nonos_libc::{mk_getpid, mk_keeping};
 
 pub const DIR: &[u8] = b"/home/.city";
 pub const SAVE_EVERY_MS: u64 = 30_000;
@@ -79,6 +79,10 @@ impl Store {
 
 /// Writes `log` whole at its path and persists it. The file is removed
 /// first so it is created again as this process.
+/// Writes `log` under DIR, and keeps it past this boot when the boot keeps
+/// anything. On an amnesic boot it is written for this session recordings
+/// and not asked to be kept: the vfs would refuse, rightly, and that refusal
+/// is the choice of the boot, not a failure to report.
 pub fn save(log: &[u8]) -> Result<(), &'static str> {
     let pid = mk_getpid();
     let id = LogHeader::decode(log).map_err(|_| "not a NEVL log")?.log_id;
@@ -88,5 +92,8 @@ pub fn save(log: &[u8]) -> Result<(), &'static str> {
         vfs::unlink(pid, &path)?;
     }
     vfs::write_file(pid, &path, log)?;
+    if !mk_keeping() {
+        return Ok(());
+    }
     vfs::persist(pid, &path)
 }
