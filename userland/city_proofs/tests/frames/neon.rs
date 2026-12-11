@@ -96,3 +96,11 @@ fn an_agent_walking_the_street() {
     let px = shot(&city, now, p.at, 0, (1280, 720), 4);
     png::save("neon_walking_1280x720", &px, 1280);
 }
+
+#[test]
+fn the_town_hall_and_the_power_plant() {
+    let city = neon_city();
+    let now = city.t_ms + 60_000;
+    let px = shot(&city, now, city_neon::hall::middle(), 1, (1280, 720), 2);
+    png::save("neon_landmarks_1280x720", &px, 1280);
+}
