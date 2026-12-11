@@ -151,3 +151,22 @@ fn a_reset_that_fails_on_the_first_attach_is_retried_and_its_root_still_freed() 
     s.free(other, &mut t).unwrap();
     assert!(t.tables[&root].is_empty(), "the root of a domain whose DART never reset is freed");
 }
+
+#[test]
+fn a_4k_grant_is_refused_and_leaves_nothing_mapped() {
+    let (a, b, mut t) = (Regs::new(P3, 8), Regs::new(P3, 8), model());
+    let mut s = set(&a, &b);
+    let d = s.allocate().unwrap();
+    s.attach(d, 0x100, 1, &mut t).unwrap();
+    let tables = t.tables.clone();
+    for grant in [
+        (0x1000, 0x9_0000_1000, 0x1000),
+        (0, 0x9_0000_0000, 0x1000),
+        (0x3000, 0x9_0000_3000, 0x5000),
+    ] {
+        assert_eq!(s.map(d, grant, RW, &mut t), Err(SetError::Unaligned), "{grant:x?}");
+    }
+    assert_eq!(t.tables, tables, "no table written or made");
+    let space = s.space(d).unwrap();
+    assert!((0..4).all(|p| space.translate(&mut t, p * PAGE).is_none()));
+}
