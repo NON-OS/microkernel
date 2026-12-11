@@ -7,8 +7,8 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) for the first pass |
-| Re-read | `82ef8a79f` (kernel-full main): `proof_judging.vy` and the jury gate in `proof_claims.vy` |
+| Pass | the first pass, on the sources before this tree was published |
+| Re-read | a second pass, before this tree was published: `proof_judging.vy` and the jury gate in `proof_claims.vy` |
 | Files | `src/NoxProofBounty.vy`, `proof_state.vy`, `proof_claims.vy`, `proof_judging.vy`, `proof_seal.vy` (742 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `docs/specification-proof-bounty.md` |
@@ -45,9 +45,9 @@ earliest passing revealed claim wins. Tests:
 ### P2 (Low) A failed jury on an open bounty returns all to the poster
 
 For a bounty with open tests, a failed jury returns the reward and the
-fee to the poster, whatever the claims. At `ebb52b99e3` a jury failed at
+fee to the poster, whatever the claims. At the first pass a jury failed at
 once on a young network, so a poster recovered the reward even when a
-claim passed. Since `52bbf91ef` `post` and `postSealed` refuse while the
+claim passed. Now `post` and `postSealed` refuse while the
 jury is not ready (`NoxJury.md` J2,
 `test_proof_bounty_posts_no_bounty_while_short`). What stays open: a
 count that falls between the post and the judging, or a seated jury made

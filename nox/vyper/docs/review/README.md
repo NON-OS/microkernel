@@ -1,14 +1,13 @@
 # Internal reviews of the NOX set
 
-Internal reviews of the contracts, first written at private revision
-`ebb52b99e3` and checked again at `82ef8a79f` (kernel-full main). Each
-review states in its Scope which files were read at which commit.
+Internal reviews of the contracts, first written and checked again before this tree was published. Each
+review states in its Scope which files were read in which pass.
 See [audit scope](../audit-scope.md) for the scope of an independent audit.
 
 The counts are the findings still open, by severity. A fixed finding
 keeps its number and names the commit and the test that close it.
 
-| Contract | Review | High | Medium | Low | Fixed since `ebb52b99e3` |
+| Contract | Review | High | Medium | Low | Fixed since the first pass |
 |---|---|---:|---:|---:|---|
 | NoxV4Openings, NoxV4Verifier | [NoxV4Verifier.md](NoxV4Verifier.md) | 0 | 0 | 0 | |
 | NoxQuoteCheck | [NoxQuoteCheck.md](NoxQuoteCheck.md) | 0 | 0 | 1 | |
@@ -20,26 +19,23 @@ keeps its number and names the commit and the test that close it.
 | NoxDepositForwarder, NoxChunkEscrow | [NoxChunkEscrow.md](NoxChunkEscrow.md) | 0 | 0 | 4 | |
 | NoxListingRegistry | [NoxListingRegistry.md](NoxListingRegistry.md) | 0 | 0 | 1 | |
 | NoxProofAnchor | [NoxProofAnchor.md](NoxProofAnchor.md) | 0 | 0 | 0 | |
-| NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 5 | T8, T12; new at `82ef8a79f` |
+| NoxTpmChallenge | [NoxTpmChallenge.md](NoxTpmChallenge.md) | 0 | 0 | 5 | T8, T12; new in the second pass |
 | NoxShieldPool | [NoxShieldPool.md](NoxShieldPool.md) | 0 | 3 | 5 | S1, S9; not one of the thirteen deployed |
 
 ## Fixed since the first pass
 
-| Finding | What | Fixed in | Test |
+| Finding | What | Fix | Test |
 |---|---|---|---|
-| NoxJury J1, NoxMachineBond B2 | an exit removed draw weight after the seed was public | `9941cd2d0` (draw on the tree of the epoch start); reference `0370e7b62` | `test_an_exit_after_the_seed_leaves_the_seats` |
-| NoxMachineBond B1 | anyone could send a registration under another owner | `9941cd2d0` (`register` from the operator only) | `test_a_copied_registration_under_another_owner_is_refused` |
-| NoxReleaseRegistry R1 | repeated challenges kept a release suspended while juries failed | `4670b847d`, `dbc41baeb`, `8d3298662` | `test_repeated_challenges_keep_the_machines_active_and_each_costs_its_fee` |
-| NoxJury J2, NoxWorkSettlement W4 | a draw that could not seat five failed, and a failed order jury refunded the buyer | `52bbf91ef` (jury minimum of 25, drawable floor of 11, no owner) | `test_settlement_starts_no_jury_work_while_short` |
+| NoxJury J1, NoxMachineBond B2 | an exit removed draw weight after the seed was public | the draw reads the tree of the epoch start, in the reference too | `test_an_exit_after_the_seed_leaves_the_seats` |
+| NoxMachineBond B1 | anyone could send a registration under another owner | `register` from the operator only | `test_a_copied_registration_under_another_owner_is_refused` |
+| NoxReleaseRegistry R1 | repeated challenges kept a release suspended while juries failed | a claim counts until refuted; a failed jury burns the fee; one jury at a time | `test_repeated_challenges_keep_the_machines_active_and_each_costs_its_fee` |
+| NoxJury J2, NoxWorkSettlement W4 | a draw that could not seat five failed, and a failed order jury refunded the buyer | jury minimum of 25, drawable floor of 11, no owner | `test_settlement_starts_no_jury_work_while_short` |
 | NoxMachineBond B10, NoxTpmChallenge T8 | a fake under the `ekHash` of a real TPM, once slashed, spent the id for good | the bond moves the key to a fresh id on a not-genuine verdict | `test_a_fake_found_not_genuine_frees_the_key_for_its_tpm` |
 | NoxMachineBond B12 | a stranger restarted the warmup of any new machine with one wei and kept it out of the draw | `topUpBond` from the owner or operator only; due bond is warmed first | `test_a_stranger_cannot_top_up_and_the_machines_warm` |
 | NoxJury J9, NoxMachineBond B11 | one machine that lost and retook its draw weight counted as many machines gone, and could close the jury minimum and fail every draw of an epoch | the bond records a machine once an epoch (`downAt`) | `test_cycles_of_one_machine_lower_the_count_by_one` |
 | NoxTpmChallenge T12 | a split panel, two jurors on not genuine against two on genuine, slashed the machine | a slash needs three jurors who voted not genuine; a panel that reaches neither burns the fee | `test_a_split_panel_slashes_nobody_and_burns_the_fee` |
 | NoxMachineBond B13, NoxTpmChallenge T4 | a fake that slashed itself or left before its verdict kept the key of a real TPM | every slash and every withdrawal moves the key; no withdrawal while a challenge is open | `test_a_challenged_fake_cannot_leave_before_its_verdict` |
 | NoxShieldPool S1 | an ETH credit to a wallet that writes on receive could never be claimed | `claim` passes 100,000 gas | `test_a_credit_to_a_wallet_that_writes_on_receive_is_claimed` |
-
-`9941cd2d0` is the earliest commit in this checkout; B1 and the vyper
-part of J1 are in the tree there.
 
 ## Open before deployment
 
