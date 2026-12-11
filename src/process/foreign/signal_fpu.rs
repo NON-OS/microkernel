@@ -24,19 +24,18 @@ use alloc::vec::Vec;
 
 use spin::Mutex;
 
+use crate::arch::guest::{fpu_clean, fpu_keep, fpu_put, GuestFpu};
 use crate::process::signal::SIGSEGV;
-use crate::process::userspace::types::FpuState;
 
 /// Handlers nested deeper than this end the thread.
 const DEPTH: usize = 8;
 
-static SAVED: Mutex<BTreeMap<u32, Vec<Box<FpuState>>>> = Mutex::new(BTreeMap::new());
+static SAVED: Mutex<BTreeMap<u32, Vec<Box<GuestFpu>>>> = Mutex::new(BTreeMap::new());
 
 /// Keep the FPU state of the thread for the return of its handler and give the handler
 /// a clean unit. Handlers nested past `DEPTH` end the thread.
 pub(super) fn enter_fpu(pid: u32) {
-    let mut fpu = FpuState::new();
-    fpu.save();
+    let fpu = fpu_keep();
     let pushed = {
         let mut saved = SAVED.lock();
         let stack = saved.entry(pid).or_default();
@@ -49,7 +48,7 @@ pub(super) fn enter_fpu(pid: u32) {
     if !pushed {
         crate::process::terminate_current_with_signal(SIGSEGV);
     }
-    FpuState::init();
+    fpu_clean();
 }
 
 /// Put back the state the innermost handler was entered over. A return with
@@ -57,7 +56,7 @@ pub(super) fn enter_fpu(pid: u32) {
 pub(super) fn leave_fpu(pid: u32) {
     let top = SAVED.lock().get_mut(&pid).and_then(|s| s.pop());
     match top {
-        Some(fpu) => fpu.restore(),
+        Some(fpu) => fpu_put(&fpu),
         None => crate::process::terminate_current_with_signal(SIGSEGV),
     }
 }

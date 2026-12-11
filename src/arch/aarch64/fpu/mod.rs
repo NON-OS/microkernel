@@ -17,6 +17,7 @@
 mod context;
 mod current;
 mod enable;
+pub mod guest;
 mod lazy;
 mod pcb_slot;
 mod restore;

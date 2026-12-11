@@ -26,6 +26,9 @@ mod capture;
 mod regs;
 mod resume;
 
+pub use crate::arch::aarch64::fpu::guest::{clean as fpu_clean, keep as fpu_keep, put as fpu_put};
+/// The state kept: the FP/SIMD registers, FPSR and FPCR.
+pub use crate::arch::aarch64::fpu::FpSimdContext as GuestFpu;
 pub use capture::{capture, EntryFrame};
 pub use regs::{fresh, from_words, resume_pc, sane, set_pc, set_return, set_sp, to_words, WORDS};
 pub use resume::resume;

@@ -23,12 +23,13 @@
 
 #[cfg(target_arch = "x86_64")]
 pub use super::x86_64::guest::{
-    capture, fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp, tick_to_user,
-    tick_to_words, to_words, EntryFrame, FRAME_WORDS, TICK_WORDS, WORDS,
+    capture, fpu_clean, fpu_keep, fpu_put, fresh, from_words, resume, resume_pc, sane, set_pc,
+    set_return, set_sp, tick_to_user, tick_to_words, to_words, EntryFrame, GuestFpu, FRAME_WORDS,
+    TICK_WORDS, WORDS,
 };
 
 #[cfg(target_arch = "aarch64")]
 pub use super::aarch64::guest::{
-    capture, fresh, from_words, resume, resume_pc, sane, set_pc, set_return, set_sp, to_words,
-    EntryFrame, WORDS,
+    capture, fpu_clean, fpu_keep, fpu_put, fresh, from_words, resume, resume_pc, sane, set_pc,
+    set_return, set_sp, to_words, EntryFrame, GuestFpu, WORDS,
 };

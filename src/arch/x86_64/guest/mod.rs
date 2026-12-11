@@ -19,6 +19,7 @@
 //! order for the words a supervisor reads and writes.
 
 mod fields;
+mod fpu;
 mod frame_cpu;
 mod frame_snapshot;
 mod signal_regs;
@@ -26,9 +27,8 @@ mod start;
 mod tick_frame;
 
 pub use fields::{set_pc, set_return, set_sp};
+pub use fpu::{fpu_clean, fpu_keep, fpu_put, GuestFpu};
 pub use frame_snapshot::{capture, resume_pc, EntryFrame, FRAME_WORDS};
 pub use signal_regs::{from_words, to_words, WORDS};
 pub use start::{fresh, resume, sane};
-pub use tick_frame::{
-    to_user as tick_to_user, to_words as tick_to_words, WORDS as TICK_WORDS,
-};
+pub use tick_frame::{to_user as tick_to_user, to_words as tick_to_words, WORDS as TICK_WORDS};
