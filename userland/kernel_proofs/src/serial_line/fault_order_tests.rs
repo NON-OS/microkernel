@@ -49,7 +49,10 @@ fn gpf_and_ud_go_from_the_notice_straight_to_the_panic_path() {
 #[test]
 fn a_kernel_page_fault_logs_nothing_on_its_way_to_the_panic_path() {
     let handle = between(PF, "pub fn handle(", "\n}\n");
-    assert!(handle.contains("if exception.is_user_mode() {\n        log_page_fault(&ctx);"));
+    let user = between(handle, "if exception.is_user_mode() {", "} else {");
+    assert!(user.contains("log_page_fault(&ctx);"), "logged on the user branch");
+    let tried = handle.find("try_handle_fault(").unwrap_or(usize::MAX);
+    assert!(tried < handle.find("log_page_fault(").unwrap(), "and only once unresolved");
     assert_eq!(handle.matches("log_page_fault(").count(), 1, "the user branch's only");
     let guard = between(PF, "check_guard_page_access(", "return false;");
     assert!(guard.contains(".end_fatal();"));
@@ -57,7 +60,10 @@ fn a_kernel_page_fault_logs_nothing_on_its_way_to_the_panic_path() {
     let panic = between(PF, "fn kernel_panic(", "crate::boot::panic::fatal();");
     assert!(panic.contains(".end_fatal();"));
     quiet("page_fault", panic);
-    assert!(panic.contains("report_stack_overflow("), "the overflow line comes before the panic path");
+    assert!(
+        panic.contains("report_stack_overflow("),
+        "the overflow line comes before the panic path"
+    );
     let overflow = between(PF, "fn report_stack_overflow(", "\n}\n");
     assert!(overflow.contains(".end_fatal();"));
     quiet("page_fault stack overflow", overflow);

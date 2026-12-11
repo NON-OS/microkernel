@@ -111,11 +111,14 @@ pub(super) fn log_exception_with_code(name: &str, ctx: &ExceptionContext, code: 
 }
 
 pub(super) fn log_page_fault(ctx: &PageFaultContext) {
-    crate::log::logger::log_critical(&alloc::format!(
-        "PAGE FAULT: addr={} err={:#x} rip={} rsp={}",
-        redact_address(ctx.accessed_address),
-        ctx.error_code.bits(),
-        redact_address(ctx.exception.instruction_pointer),
-        redact_address(ctx.exception.stack_pointer)
-    ));
+    crate::log::log(
+        crate::log::Severity::Err,
+        &alloc::format!(
+            "PAGE FAULT: addr={} err={:#x} rip={} rsp={}",
+            redact_address(ctx.accessed_address),
+            ctx.error_code.bits(),
+            redact_address(ctx.exception.instruction_pointer),
+            redact_address(ctx.exception.stack_pointer)
+        ),
+    );
 }

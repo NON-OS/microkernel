@@ -36,19 +36,15 @@ pub fn handle(frame: InterruptStackFrame, error_code: u64) {
     let error = PageFaultErrorCode::from_bits(error_code);
 
     let ctx = PageFaultContext { exception, accessed_address, error_code: error };
-
-    // dump_trap has the frame. The entry allocates and locks, so a kernel
-    // fault, which may hold the heap or the logger, skips it.
-    if exception.is_user_mode() {
-        log_page_fault(&ctx);
-    }
     stats::increment_page_faults();
-
     if try_handle_fault(&ctx, error_code) {
         return;
     }
 
     if exception.is_user_mode() {
+        // Only a fault left unresolved is logged, at ERR: it is the program
+        // error, and the entry allocates, which a kernel fault must not do.
+        log_page_fault(&ctx);
         // terminate_user_process does not return, so the guard would never
         // drop and the interrupt depth of this CPU would only grow (NKA-2026-152).
         drop(guard);
@@ -119,7 +115,9 @@ fn kernel_panic(ctx: &PageFaultContext) {
  */
 fn report_stack_overflow(accessed: u64) {
     let top = crate::smp::percpu::kernel_stack();
-    let Some(bottom) = top.checked_sub(crate::process::userspace::constants::KERNEL_STACK_SIZE as u64) else {
+    let Some(bottom) =
+        top.checked_sub(crate::process::userspace::constants::KERNEL_STACK_SIZE as u64)
+    else {
         return;
     };
     let Some(guard) = bottom.checked_sub(crate::memory::layout::PAGE_SIZE as u64) else {
