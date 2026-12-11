@@ -91,6 +91,7 @@ macro_rules! arm_table {
             q6_k: q6_k_row,
             dot8: super::arm_float::dot8,
             widen: super::arm_float::widen,
+            gate: super::gate::gate,
             batch,
             tiles: $tiles,
         };

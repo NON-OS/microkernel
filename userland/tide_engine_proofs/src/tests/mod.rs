@@ -31,6 +31,7 @@ mod fitted;
 mod fitted_file;
 pub(crate) mod forward;
 mod forward_batch;
+mod gate;
 mod gate_records;
 mod gguf;
 pub(crate) mod hibernate;

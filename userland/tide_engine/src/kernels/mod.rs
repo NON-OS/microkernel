@@ -47,6 +47,7 @@ mod class_arm;
 mod class_x86;
 mod declared;
 mod fold;
+mod gate;
 pub(crate) mod plain;
 mod scalar;
 mod set;
@@ -73,6 +74,8 @@ mod x86_avx2_batch;
 mod x86_avx2_blocks;
 #[cfg(target_arch = "x86_64")]
 mod x86_avx512;
+#[cfg(target_arch = "x86_64")]
+mod x86_gate;
 #[cfg(target_arch = "x86_64")]
 mod x86_q5;
 #[cfg(target_arch = "x86_64")]

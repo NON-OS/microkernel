@@ -57,6 +57,7 @@ pub static SCALAR: Kernels = Kernels {
     q6_k: q6_k_row,
     dot8,
     widen,
+    gate: super::gate::gate,
     batch: super::batch::one_by_one,
     tiles: None,
 };

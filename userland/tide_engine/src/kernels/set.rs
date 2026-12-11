@@ -35,6 +35,7 @@ pub struct Kernels {
     pub(super) q6_k: KRow,
     pub(super) dot8: fn(&[f32], &[f32]) -> f32,
     pub(super) widen: fn(&[u16], &mut [f32]),
+    pub(super) gate: fn(&[f32], &[f32], &mut [f32]),
     pub(super) batch: Batch,
     pub(super) tiles: Option<Rows16>,
 }
@@ -75,6 +76,11 @@ impl Kernels {
     /// f16 values widened to f32, exactly, as many as `out` holds.
     pub fn widen(&self, h: &[u16], out: &mut [f32]) {
         (self.widen)(h, out)
+    }
+
+    /// The gate of SwiGLU, `(g / (1 + exp(-g))) * u`, the bits of `gate::gate`.
+    pub fn gate(&self, g: &[f32], u: &[f32], out: &mut [f32]) {
+        (self.gate)(g, u, out)
     }
 
     /// Whether this class multiplies `kind` sixteen rows at a time by tile

@@ -64,6 +64,7 @@ pub static AMX: Kernels = Kernels {
     q6_k: super::x86_wide_q6::q6_k_row,
     dot8: avx2::dot8,
     widen: avx2::widen,
+    gate: super::x86_gate::gate,
     batch: super::x86_avx2_batch::batch,
     tiles: Some(rows16),
 };

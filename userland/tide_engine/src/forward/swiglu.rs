@@ -30,9 +30,7 @@ pub fn swiglu(cx: Ctx, gate: &TensorRef, up: &TensorRef, down: &TensorRef, x: &[
     let mut act = vec![0f32; g.len()];
     let gated = |c: usize, o: &mut [f32]| {
         let at = c * SWIGLU_CHUNK;
-        for ((o, g), u) in o.iter_mut().zip(&g[at..]).zip(&u[at..]) {
-            *o = (g / (1.0 + libm::expf(-g))) * u;
-        }
+        cx.kernels.gate(&g[at..], &u[at..], o);
     };
     // One row, a decoding step, is not worth handing out.
     if g.len() == gate.rows {
