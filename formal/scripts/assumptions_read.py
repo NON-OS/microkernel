@@ -6,17 +6,13 @@
 # Software Foundation, either version 3 of the License, or (at your option) any
 # later version. See <https://www.gnu.org/licenses/>.
 #
-#
-# The reading half of scripts/assumptions.py (F-12, M8): the Lean files of
-# formal/, the header and signature of each headline theorem, the code a file
-# names, the differential test of its area and the axiom profile. build()
-# returns one entry per theorem listed in Axioms.lean; it refuses a profile
-# whose theorem count differs from the list.
+# The reading half of scripts/assumptions.py (F-12, M8): the Lean files of a
+# tree, the header and signature of a theorem, the code a file names, the
+# differential test of its area and the axiom profile. A tree is its root
+# directory and its source directory (formal/ and Formal, verification/lean
+# and Nonos).
 import re
-import sys
 from pathlib import Path
-
-ROOT = Path(__file__).resolve().parent.parent
 
 # The differential test of each modelled area, by the path prefix of the
 # Lean files it runs: Formal/Thought/Kv covers Kv.lean, KvInv.lean, KvRun.lean
@@ -30,19 +26,19 @@ DIFF = {
     "Formal/Receipt/Chain": "scripts/receipt_diff.sh",
 }
 
-
-def diff_of(f):
-    return next((test for key, test in DIFF.items() if f.startswith(key)), "")
-
-
 CODE = re.compile(
     r"(?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_-]+\.(?:rs|c|vy|sol)\b"
     r"|(?:[A-Za-z0-9_-]+/)*(?:src|userland|nox)/[A-Za-z0-9_/-]*[A-Za-z0-9_-]"
 )
 
 
-def lean_files():
-    return sorted(p for p in (ROOT / "Formal").rglob("*.lean"))
+def diff_of(f):
+    return next((test for key, test in DIFF.items() if f.startswith(key)), "")
+
+
+def lean_texts(root, src):
+    """Every Lean file under root/src, by its path relative to root."""
+    return {str(p.relative_to(root)): p.read_text() for p in sorted((root / src).rglob("*.lean"))}
 
 
 def header(text):
@@ -51,7 +47,9 @@ def header(text):
 
 
 def tier(head):
-    if "DRAFT FOR REVIEW" in head or "does not exist" in head:
+    """spec: the header says the code it states does not exist (a challenge
+    that "does not exist until" drawn is not that)."""
+    if "DRAFT FOR REVIEW" in head or re.search(r"does not exist(?! until)", head):
         return "spec"
     return "model"
 
@@ -81,9 +79,9 @@ def profile_axioms(path):
     return out
 
 
-def code_of(f, texts, seen=None):
+def code_of(f, texts, src, seen=None):
     """The code a file names in its header, or, when it names none, the code
-    the Formal files it imports name (a proof file over a model file)."""
+    the files of the tree it imports name (a proof file over a model file)."""
     seen = seen or set()
     if f in seen or f not in texts:
         return set()
@@ -91,35 +89,6 @@ def code_of(f, texts, seen=None):
     found = set(CODE.findall(header(texts[f])))
     if found:
         return found
-    for imp in re.findall(r"^import (Formal\.\S+)", texts[f], re.M):
-        found |= code_of(imp.replace(".", "/") + ".lean", texts, seen)
+    for imp in re.findall(r"^import (" + re.escape(src) + r"\.\S+)", texts[f], re.M):
+        found |= code_of(imp.replace(".", "/") + ".lean", texts, src, seen)
     return found
-
-
-def build(profile, axioms_file):
-    files = lean_files()
-    texts = {str(p.relative_to(ROOT)): p.read_text() for p in files}
-    props = prop_defs(texts.values())
-    axioms = profile_axioms(profile)
-    names = [n for f in axioms_file for n in re.findall(r"^#print axioms (\S+)", Path(f).read_text(), re.M)]
-    if len(names) != len(axioms):
-        sys.exit(f"assumptions: {len(names)} theorems listed, {len(axioms)} in the profile")
-    entries = []
-    for full in names:
-        ns, short = full.rsplit(".", 1)
-        where = [f for f, t in texts.items()
-                 if re.search(r"^namespace " + re.escape(ns) + r"$", t, re.M) and signature(t, short) is not None]
-        f = where[0] if where else ""
-        sig = signature(texts[f], short) if f else ""
-        head = header(texts[f]) if f else ""
-        hyps = sorted(n for n in props if re.search(r"\b" + re.escape(n) + r"\b", sig or ""))
-        entries.append({
-            "theorem": full,
-            "file": f,
-            "tier": tier(head),
-            "code": sorted(code_of(f, texts)),
-            "differential": diff_of(f),
-            "hypotheses": hyps,
-            "axioms": axioms.get(full, None),
-        })
-    return entries
