@@ -1217,12 +1217,15 @@
  },
  "userland/apple_stage1_proofs": {
   "exclude": [
-   "nonos-attest-path/fuzz"
+   "nonos-attest-path/fuzz",
+   "userland/apple_stage1_proofs/fuzz"
   ],
   "include": [
    ".cargo",
    "nonos-apple-stage1/src/admitted.rs",
    "nonos-apple-stage1/src/adt.rs",
+   "nonos-apple-stage1/src/adt_dart.rs",
+   "nonos-apple-stage1/src/adt_dart_types.rs",
    "nonos-apple-stage1/src/boot_args.rs",
    "nonos-apple-stage1/src/carry.rs",
    "nonos-apple-stage1/src/fbcon.rs",
@@ -1231,6 +1234,7 @@
    "nonos-apple-stage1/src/kernel_check.rs",
    "nonos-apple-stage1/src/kernel_load.rs",
    "nonos-apple-stage1/src/kernel_tree.rs",
+   "nonos-apple-stage1/src/kernel_tree_dart.rs",
    "nonos-apple-stage1/src/machine.rs",
    "nonos-apple-stage1/src/mmu.rs",
    "nonos-apple-stage1/src/ram_map.rs",
