@@ -325,6 +325,10 @@
       "target": "futex"
     },
     {
+      "crate": "userland/capsule_linux_proofs",
+      "target": "proc_views"
+    },
+    {
       "crate": "userland/gitcred_proofs",
       "target": "gitcred_wire"
     },

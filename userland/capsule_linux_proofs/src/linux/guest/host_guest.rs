@@ -16,7 +16,7 @@
 
 //! A host double of the capsule `Guest` (guest/handle.rs), holding only
 //! the fields the mounted call files read: one span of memory, the working
-//! directory, the descriptor table kinds and paths, the family link
+//! directory, the descriptor table, the family link
 //! table (the real one, guest/links.rs) and the futex waiters. Its reads
 //! fail outside the span, as a peer read of an address the guest does not
 //! hold fails, and it takes no writes: the mounted readers write nothing.
@@ -31,14 +31,24 @@ use super::links::Links;
 use super::memory::Memory;
 use super::Kind;
 
-/// A descriptor as the *at calls read it: what it is and the path it was
-/// opened at.
+/// A descriptor as the *at calls and /proc read it: what it is, the path
+/// it was opened at, its offset, the handle behind a pipe or a socket, and
+/// how it was opened.
 pub struct Fd {
     pub kind: Kind,
     pub path: Vec<u8>,
+    pub offset: u64,
+    pub handle: u32,
+    pub writable: bool,
+    pub nonblock: bool,
+    pub cloexec: bool,
 }
 
 impl Fd {
+    pub fn new(kind: Kind, path: Vec<u8>) -> Fd {
+        Fd { kind, path, offset: 0, handle: 0, writable: false, nonblock: false, cloexec: false }
+    }
+
     pub fn is_open(&self) -> bool {
         self.kind != Kind::Free
     }

@@ -76,9 +76,9 @@ fuzz_target!(|data: &[u8]| {
     }
     guest.cwd = follow(&guest, absolute(parts.next().unwrap_or(b"/")), true);
     let dir = follow(&guest, absolute(parts.next().unwrap_or(b"/")), true);
-    guest.fds = (0..3).map(|_| Fd { kind: Kind::Free, path: Vec::new() }).collect();
-    guest.fds.push(Fd { kind: Kind::Dir, path: dir });
-    guest.fds.push(Fd { kind: Kind::File, path: b"/f".to_vec() });
+    guest.fds = (0..3).map(|_| Fd::new(Kind::Free, Vec::new())).collect();
+    guest.fds.push(Fd::new(Kind::Dir, dir));
+    guest.fds.push(Fd::new(Kind::File, b"/f".to_vec()));
     let name = parts.next().unwrap_or(b"").to_vec();
     let at = (name.len() + 1).min(0x800);
     guest.mem[0x1800..0x1800 + at - 1].copy_from_slice(&name[..at - 1]);

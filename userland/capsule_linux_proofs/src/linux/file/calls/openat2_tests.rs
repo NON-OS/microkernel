@@ -37,7 +37,7 @@ fn guest(flags: u64, mode: u64, rules: u64, name: &[u8]) -> Guest {
         g.mem[i * 8..i * 8 + 8].copy_from_slice(&w.to_le_bytes());
     }
     g.mem[0x1800..0x1800 + name.len()].copy_from_slice(name);
-    g.fds = (0..3).map(|_| Fd { kind: Kind::Free, path: Vec::new() }).collect();
+    g.fds = (0..3).map(|_| Fd::new(Kind::Free, Vec::new())).collect();
     g
 }
 

@@ -24,6 +24,8 @@ pub mod fd_kind;
 pub mod futex_pick;
 /* The guest a mounted call is handed: memory, descriptors and links. */
 mod host_guest;
+/* A span of the address space, as /proc reads it. */
+mod host_region;
 #[path = "../../../../capsule_linux/src/linux/guest/layout.rs"]
 pub mod layout;
 #[path = "../../../../capsule_linux/src/linux/guest/links.rs"]
@@ -53,6 +55,9 @@ pub mod watch;
 
 pub use fd_kind::Kind;
 pub use host_guest::{Fd, Guest};
-pub use layout::{MMAP_BASE, MMAP_LIMIT, STACK_SIZE, USER_MAX};
+pub use host_region::Region;
+pub use layout::{
+    BRK_BASE, EXEC_BASE, INTERP_BASE, MMAP_BASE, MMAP_LIMIT, STACK_SIZE, STACK_TOP, USER_MAX,
+};
 pub use mem::{at_offset, maps_full, page_down, page_len, page_up, span_within, MAX_MAPS, MAX_SPAN, PAGE};
 pub use watch::{EPOLLET, EPOLLONESHOT};

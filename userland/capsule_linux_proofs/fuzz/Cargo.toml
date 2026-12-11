@@ -107,4 +107,11 @@ test = false
 doc = false
 bench = false
 
+[[bin]]
+name = "proc_views"
+path = "fuzz_targets/proc_views.rs"
+test = false
+doc = false
+bench = false
+
 [workspace]

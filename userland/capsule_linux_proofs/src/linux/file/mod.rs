@@ -37,10 +37,18 @@ pub mod cstr;
 pub mod dup3_args;
 #[path = "../../../../capsule_linux/src/linux/file/epoll_rules/mod.rs"]
 pub mod epoll_rules;
+/* What NONOS declares of the system: /proc/sys and uname read it. */
+#[path = "../../../../capsule_linux/src/linux/file/system/declared/mod.rs"]
+pub mod declared;
 pub mod exe;
 #[path = "../../../../capsule_linux/src/linux/file/flags.rs"]
 pub mod flags;
 pub mod link;
+/* /proc as it is made from the view of the family (file/made). */
+pub mod made;
+/* What /proc reads from behind a syscall: use of the machine, offsets. */
+mod host_held;
+pub use host_held::{cpu, desc};
 pub mod lock;
 #[path = "../../../../capsule_linux/src/linux/file/memfd_seal_rules.rs"]
 pub mod memfd_seal_rules;
