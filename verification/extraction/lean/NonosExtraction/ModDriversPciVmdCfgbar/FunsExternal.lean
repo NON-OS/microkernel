@@ -33,7 +33,7 @@ axiom core.ptr.read_volatile {T : Type} : ConstRawPtr T → Result T
 axiom core.ptr.write_volatile {T : Type} : MutRawPtr T → T → Result Unit
 
 /-- [nonos_m_drivers_pci_vmd_cfgbar::drivers::pci::vmd::cfgbar::{impl nonos_m_drivers_pci_vmd_cfgbar::drivers::pci::vmd::domain::port::ConfigPort for nonos_m_drivers_pci_vmd_cfgbar::drivers::pci::vmd::cfgbar::Cfgbar}::write32]:
-    Source: 'src/drivers/pci/vmd/../../../../../../../../src/drivers/pci/vmd/cfgbar.rs', lines 38:4-44:5
+    Source: 'src/drivers/pci/vmd/../../../../../../../../src/drivers/pci/vmd/cfgbar.rs', lines 40:4-48:5
     Visibility: public -/
 axiom
   drivers.pci.vmd.cfgbar.Cfgbar.Insts.Nonos_m_drivers_pci_vmd_cfgbarDriversPciVmdDomainPortConfigPort.write32
@@ -42,7 +42,7 @@ axiom
     → Std.U32 → Result drivers.pci.vmd.cfgbar.Cfgbar
 
 /-- [nonos_m_drivers_pci_vmd_cfgbar::drivers::pci::vmd::cfgbar::{impl nonos_m_drivers_pci_vmd_cfgbar::drivers::pci::vmd::domain::port::ConfigPort for nonos_m_drivers_pci_vmd_cfgbar::drivers::pci::vmd::cfgbar::Cfgbar}::read32]:
-    Source: 'src/drivers/pci/vmd/../../../../../../../../src/drivers/pci/vmd/cfgbar.rs', lines 29:4-36:5
+    Source: 'src/drivers/pci/vmd/../../../../../../../../src/drivers/pci/vmd/cfgbar.rs', lines 29:4-38:5
     Visibility: public -/
 axiom
   drivers.pci.vmd.cfgbar.Cfgbar.Insts.Nonos_m_drivers_pci_vmd_cfgbarDriversPciVmdDomainPortConfigPort.read32

@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_drivers_pci_vmd_config
 
 /-- [nonos_m_drivers_pci_vmd_config::drivers::pci::vmd::domain::bus::cfg_offset]:
-    Source: 'src/drivers/pci/vmd/domain/../../../../../../../../../src/drivers/pci/vmd/domain/bus.rs', lines 52:0-68:1
+    Source: 'src/drivers/pci/vmd/domain/../../../../../../../../../src/drivers/pci/vmd/domain/bus.rs', lines 53:0-69:1
     Visibility: public -/
 def drivers.pci.vmd.domain.bus.cfg_offset
   (bus_start : Std.U8) (bus_count : Std.U16) (bus : Std.U8) (device : Std.U8)
@@ -44,17 +44,21 @@ def drivers.pci.vmd.domain.bus.cfg_offset
           if offset > 4092#u16
           then ok none
           else
-            let rel ← lift (UScalar.cast .U64 i)
-            let i2 ← rel <<< 20#i32
-            let i3 ← lift (UScalar.cast .U64 device)
-            let i4 ← i3 <<< 15#i32
-            let i5 ← lift (i2 ||| i4)
-            let i6 ← lift (UScalar.cast .U64 function)
-            let i7 ← i6 <<< 12#i32
-            let i8 ← lift (i5 ||| i7)
-            let i9 ← lift (UScalar.cast .U64 offset)
-            let i10 ← lift (i8 ||| i9)
-            ok (some i10)
+            let i2 ← lift (offset &&& 3#u16)
+            if i2 != 0#u16
+            then ok none
+            else
+              let rel ← lift (UScalar.cast .U64 i)
+              let i3 ← rel <<< 20#i32
+              let i4 ← lift (UScalar.cast .U64 device)
+              let i5 ← i4 <<< 15#i32
+              let i6 ← lift (i3 ||| i5)
+              let i7 ← lift (UScalar.cast .U64 function)
+              let i8 ← i7 <<< 12#i32
+              let i9 ← lift (i6 ||| i8)
+              let i10 ← lift (UScalar.cast .U64 offset)
+              let i11 ← lift (i9 ||| i10)
+              ok (some i11)
 
 /-- [nonos_m_drivers_pci_vmd_config::drivers::pci::vmd::registry::find::{impl core::ops::function::FnMut<(&'_ &'_ nonos_m_drivers_pci_vmd_config::drivers::pci::vmd::registry::VmdDomain,), bool> for nonos_m_drivers_pci_vmd_config::drivers::pci::vmd::registry::find::closure<'_0>}::call_mut]:
     Source: 'src/drivers/pci/vmd/../../../../../../../../src/drivers/pci/vmd/registry.rs', lines 45:31-45:55 -/
