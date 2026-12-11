@@ -26,6 +26,8 @@ mod policy;
 mod policy_kind;
 mod price;
 mod recover;
+mod work;
+mod work_reading;
 
 pub use attest::{attest_verdict, attest_verdict_at, AttestVerdict};
 pub use attest_digest::{attest_digest_at, attest_words};
@@ -41,3 +43,5 @@ pub use policy::{TIER_LISTING, TIER_PACKAGE};
 pub use policy_kind::PolicyVerdict;
 pub use price::{price_verdict, PriceVerdict};
 pub use recover::Recover;
+pub use work::{work_verdict, Ownership, WorkVerdict};
+pub use work_reading::{WorkListing, WorkOrder, ORDER_PAID, WORK_PAID};

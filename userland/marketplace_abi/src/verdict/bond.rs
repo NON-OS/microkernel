@@ -28,7 +28,8 @@ pub const BOND_MAX_AGE: u64 = 3_600;
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum BondVerdict {
-    /// Free, or no commerce block: no bond is asked for.
+    /// Free, Work (judged by work_verdict), or no commerce block: no
+    /// ListingBond is asked for.
     NotNeeded,
     Active,
     /// No reading, or one older than BOND_MAX_AGE (or from the future).
@@ -48,7 +49,8 @@ pub fn bond_verdict(
     min: u128,
     now: u64,
 ) -> BondVerdict {
-    let Some(c) = entry.commerce.as_ref().filter(|c| c.settle_mode != SettleMode::Free) else {
+    let bonded = |m: SettleMode| m != SettleMode::Free && m != SettleMode::Work;
+    let Some(c) = entry.commerce.as_ref().filter(|c| bonded(c.settle_mode)) else {
         return BondVerdict::NotNeeded;
     };
     let Some(r) = r.filter(|r| r.read_at <= now && now - r.read_at <= BOND_MAX_AGE) else {

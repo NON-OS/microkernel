@@ -48,6 +48,7 @@ fn each_commerce_mode_has_one_honest_price() {
     assert!(agree(&entry(M::Voucher, UNIT_INSTALL, OneTime, PRICE, 0)));
     assert!(agree(&entry(M::Voucher, UNIT_PROOF, UsageMetered, PRICE, 3_600)));
     assert!(agree(&entry(M::Escrow, UNIT_INSTALL, OneTime, PRICE, 0)));
+    assert!(agree(&entry(M::Work, UNIT_INSTALL, OneTime, PRICE, 0)));
     for (mode, unit, kind, amount, period, why) in [
         (M::Free, UNIT_INSTALL, OneTime, PRICE, 0, "free, shown as sold"),
         (M::Free, UNIT_INSTALL, Free, 1, 0, "free, with an amount"),
@@ -58,6 +59,10 @@ fn each_commerce_mode_has_one_honest_price() {
         (M::Voucher, UNIT_INSTALL, OneTime, PRICE, 60, "once, with a period"),
         (M::Escrow, UNIT_INSTALL, Subscription, PRICE, 60, "a subscription"),
         (M::Escrow, UNIT_INSTALL, OneTime, PRICE + 1, 0, "a higher price shown"),
+        (M::Work, UNIT_PROOF, OneTime, PRICE, 0, "a work sale of another unit"),
+        (M::Work, UNIT_INSTALL, UsageMetered, PRICE, 0, "a work sale shown as metered"),
+        (M::Work, UNIT_INSTALL, OneTime, PRICE, 60, "a work sale with a period"),
+        (M::Work, UNIT_INSTALL, OneTime, PRICE - 1, 0, "a work sale shown cheaper"),
     ] {
         assert_eq!(
             price_verdict(&entry(mode, unit, kind, amount, period)),

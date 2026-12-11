@@ -23,6 +23,7 @@
 //! - Voucher: unit_price shown as the amount; OneTime with no period for the
 //!   install unit, UsageMetered for any other unit.
 //! - Escrow: OneTime, unit_price shown, no period.
+//! - Work: OneTime, unit_price shown, no period, for the install unit.
 //! - A Subscription agrees with no commerce block in v1.
 
 use nonos_nox_config::UNIT_INSTALL;
@@ -52,6 +53,12 @@ pub fn price_verdict(entry: &MarketplaceEntry) -> PriceVerdict {
             p.kind == kind
                 && p.amount_atomic == c.unit_price
                 && (kind != PriceKind::OneTime || p.period_seconds == 0)
+        }
+        SettleMode::Work => {
+            c.unit == UNIT_INSTALL
+                && p.kind == PriceKind::OneTime
+                && p.amount_atomic == c.unit_price
+                && p.period_seconds == 0
         }
         SettleMode::Escrow => {
             p.kind == PriceKind::OneTime && p.amount_atomic == c.unit_price && p.period_seconds == 0

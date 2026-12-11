@@ -31,6 +31,10 @@ pub enum SettleMode {
     Voucher = 1,
     /// An encrypted package bought through an escrow order.
     Escrow = 2,
+    /// Bought once, outright, on NoxWorkSettlement: `bond_id` is the work
+    /// listing id, `payee` its payout, `unit` the install unit
+    /// (contracts/nox-work/spec/INSTALL-GATE.md).
+    Work = 3,
 }
 
 impl SettleMode {
@@ -41,6 +45,7 @@ impl SettleMode {
             0 => Some(Self::Free),
             1 => Some(Self::Voucher),
             2 => Some(Self::Escrow),
+            3 => Some(Self::Work),
             _ => None,
         }
     }

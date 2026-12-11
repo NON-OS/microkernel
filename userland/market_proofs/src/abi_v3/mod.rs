@@ -50,6 +50,8 @@ mod serves_key;
 mod signing;
 mod wire;
 mod wire_cut;
+mod work_gate;
+mod work_reading;
 
 #[path = "../../../capsule_market/src/chain_hosts/mod.rs"]
 pub(crate) mod chain_hosts;

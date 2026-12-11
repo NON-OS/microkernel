@@ -17,7 +17,7 @@
 //! Every byte schema 3 adds is read strictly: an unknown kind is refused,
 //! never read as free, and nothing rides after the signature.
 
-use nonos_marketplace_abi::{commerce_bytes, DecodeError};
+use nonos_marketplace_abi::{commerce_bytes, DecodeError, SettleMode};
 
 use super::blobs::{blob, decode, find};
 use super::fixtures::sold;
@@ -47,12 +47,20 @@ fn an_unknown_price_kind_is_not_free() {
 
 #[test]
 fn an_unknown_settle_mode_or_proof_kind_is_refused() {
-    for (offset, value) in [(SETTLE_AT, 3u8), (SETTLE_AT + 1 + 4, 0), (SETTLE_AT + 1 + 4, 4)] {
+    // Modes 0 to 3 are Free, Voucher, Escrow and Work; 4 is unknown.
+    for (offset, value) in [(SETTLE_AT, 4u8), (SETTLE_AT + 1 + 4, 0), (SETTLE_AT + 1 + 4, 4)] {
         let mut b = blob(sold());
         let at = commerce_at(&b) + offset;
         b[at] = value;
         assert_eq!(decode(&b).err(), Some(DecodeError::UnknownKind), "offset {offset}");
     }
+}
+
+#[test]
+fn the_work_mode_is_byte_3_and_nothing_above_it_reads() {
+    assert_eq!(SettleMode::from_u8(3), Some(SettleMode::Work));
+    assert_eq!(SettleMode::Work as u8, 3);
+    assert_eq!(SettleMode::from_u8(4), None);
 }
 
 #[test]

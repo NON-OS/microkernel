@@ -30,7 +30,9 @@ pub struct BondReading {
     pub read_at: u64,
 }
 
-fn num(w: &[u8; 32], bytes: usize) -> Option<u128> {
+/// The word as an unsigned number of `bytes` bytes, or None when any
+/// higher byte is set.
+pub(super) fn num(w: &[u8; 32], bytes: usize) -> Option<u128> {
     let high = 32 - bytes;
     w[..high]
         .iter()
