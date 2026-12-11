@@ -1,0 +1,19 @@
+/* The tests of the calls answered in files of their own (epoll_tests.c,
+ * epoll_refusal_tests.c, hint_tests.c, eventfd_tests.c), for the table of
+ * tests.c. */
+#ifndef CALL_TESTS_H
+#define CALL_TESTS_H
+
+int epoll_timer(void), epoll_level_turns(void), epoll_closed_dropped(void), epoll_refusals(void);
+int fadvise_cases(void), fallocate_cases(void), memlock_cases(void), sysinfo_cases(void);
+int eventfd_counts(void), eventfd_semaphore(void), eventfd_wakes(void);
+
+#define CALL_TESTS \
+	{ "epoll_timer", epoll_timer }, { "epoll_level_turns", epoll_level_turns }, \
+	{ "epoll_closed_dropped", epoll_closed_dropped }, { "epoll_refusals", epoll_refusals }, \
+	{ "fadvise_cases", fadvise_cases }, { "fallocate_cases", fallocate_cases }, \
+	{ "memlock_cases", memlock_cases }, { "sysinfo_cases", sysinfo_cases }, \
+	{ "eventfd_counts", eventfd_counts }, { "eventfd_semaphore", eventfd_semaphore }, \
+	{ "eventfd_wakes", eventfd_wakes },
+
+#endif

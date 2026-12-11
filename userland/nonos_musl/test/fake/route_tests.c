@@ -4,6 +4,8 @@
  * locks and sysinfo reach their files; futex_wake (futex2) wakes through
  * the futex wake with the checks Linux makes; futex_waitv reaches
  * futex_waitv.c; io_uring_setup answers ENOSYS, as a kernel without it.
+ * eventfd2 reaches eventfd.c, and the descriptor it gives is read and
+ * written through the same entry.
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -43,5 +45,17 @@ int zig_calls_routed(void)
 	CHECK(sc(SYS_futex_wake, (long)odd, 1, 1, 2) == -EINVAL, "an unaligned word");
 	CHECK(sc(SYS_futex_waitv, 0, 0, 0, 0) == -EINVAL, "futex_waitv with no entry");
 	CHECK(sc(SYS_io_uring_setup, 1, 0, 0, 0) == -ENOSYS, "io_uring_setup");
+	return 0;
+}
+
+int eventfd_routed(void)
+{
+	unsigned long long v = 6, got = 0;
+	long e = sc(SYS_eventfd2, 1, 04000, 0, 0);
+	CHECK(e >= 0, "eventfd2: %ld", e);
+	CHECK(sc(SYS_eventfd, 0, 0, 0, 0) >= 0, "eventfd not reached");
+	CHECK(sc(SYS_write, e, (long)&v, 8, 0) == 8 && sc(SYS_read, e, (long)&got, 8, 0) == 8 && got == 7,
+	      "the counter through the entry: %llu", got);
+	CHECK(sc(SYS_read, e, (long)&got, 8, 0) == -EAGAIN, "an empty counter read");
 	return 0;
 }
