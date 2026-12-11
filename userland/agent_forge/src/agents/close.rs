@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! Whether a failed attempt came close: its report names checks that
-//! passed, at least three, and one or two that failed. A small model asked
+//! passed, at least three, and one or two that failed, line by line or
+//! in the counts a pytest run ends with. A small model asked
 //! to write such a file again whole tends to lose a part that was right
 //! while it mends the part that was wrong, so the coder of a close attempt
 //! is asked for an edit of the file it is shown, not for the file.
@@ -34,13 +35,36 @@ checks pass, so do not write the file again. Answer with an EDIT of each file sh
 file as shown. The edit is applied to the file as it is shown.";
 
 /// Whether the report in `failure` names at least three checks that
-/// passed (`ok ...`) and one or two that failed (`FAIL - ...`, a shell
-/// suite; `not ok ...`, TAP).
+/// passed and one or two that failed: `ok ...` and `FAIL - ...` lines (a
+/// shell suite), `not ok ...` lines (TAP), or the counts a pytest run
+/// ends with.
 pub fn close(failure: &str) -> bool {
     let Some((_, report)) = failure.split_once(TESTS_FAILED) else { return false };
     let count = |opens: &[&str]| {
         let named = |l: &&str| opens.iter().any(|o| l.starts_with(o));
         report.lines().map(str::trim_start).filter(named).count()
     };
-    (1..=2).contains(&count(&["FAIL - ", "not ok "])) && count(&["ok "]) >= 3
+    let ends = report.lines().filter_map(counts);
+    let (failed, passed) = ends.fold((0, 0), |(f, p), (failed, passed)| (f + failed, p + passed));
+    (1..=2).contains(&(count(&["FAIL - ", "not ok "]) + failed)) && count(&["ok "]) + passed >= 3
+}
+
+/// The failed and the passed of the line a pytest run ends with, as
+/// `== 1 failed, 3 passed in 0.02s ==`. A run with an error in it did not
+/// reach its tests, and is never close.
+fn counts(line: &str) -> Option<(usize, usize)> {
+    let (said, time) = line.trim_matches(['=', ' ']).rsplit_once(" in ")?;
+    time.strip_suffix('s')?.parse::<f64>().ok()?;
+    let mut out = (0, 0);
+    for part in said.split(", ") {
+        let (n, what) = part.split_once(' ')?;
+        let n: usize = n.parse().ok()?;
+        match what {
+            "failed" => out.0 += n,
+            "passed" => out.1 += n,
+            "error" | "errors" => out.0 += 3,
+            _ => {}
+        }
+    }
+    Some(out)
 }
