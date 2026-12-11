@@ -176,5 +176,5 @@ read its positions from its cache and hold only their own.
 
 ## Measured
 
-What was measured and kept, and what was measured and set aside, with
-the numbers: [measured.md](measured.md).
+The current speed of the engine on each class against llama.cpp, with the
+commands: [measured.md](measured.md).

@@ -34,6 +34,6 @@ cd userland/tide_bench && cargo build --release
 cargo test --release
 ```
 
-Speed figures are kept only when interleaved runs against llama.cpp, in
-the same loop on the same machine, show them; the kept and set-aside
-changes are in [measured.md](../../docs/userland/tide/measured.md).
+Speed figures come from interleaved runs against llama.cpp, in the same
+loop on the same machine; the current figures for each class are in
+[measured.md](../../docs/userland/tide/measured.md).

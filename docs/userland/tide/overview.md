@@ -69,9 +69,11 @@ layer is needed. Qwen3-32B Q4_K_M streamed on a 15 GiB host reads
 for one session and 1199 MiB for 32 (`tide-wave`, gate M3 in
 `userland/tide_engine/README.md`).
 
-## Not yet shown
+## Limits
 
-- Speeds on a booted NØNOS image. The figures in
-  [operations.md](operations.md) are from a Linux host.
-- Two physical machines of one class giving the same receipts. Runs on
-  one host across classes and processes, and under QEMU on aarch64, do.
+- The speeds in [measured.md](measured.md) are those of a Linux host; a booted
+  NØNOS image are the Tide ladder
+  (`docs/release/0.9.4-tide-ladder.md`).
+- Receipts agree across classes and processes on one host and under QEMU
+  on aarch64; two physical machines of one class are not part of that
+  evidence.

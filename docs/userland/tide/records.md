@@ -17,7 +17,7 @@ request. It names, by SHA-256:
 | `prefix` | The shared prefix the session opened on |
 | `input_sha256` | the whole context of the session with the new input, prefix included |
 | `output_sha256` | The tokens produced, as u32 little-endian |
-| `digest` | SHA-256 of the receipt first 288 bytes |
+| `digest` | SHA-256 of the first 288 bytes of the receipt |
 
 It also holds the CPU class, the engine version, the seed, the sampling
 settings, the cache width, the token counts, the start position and how
@@ -102,7 +102,7 @@ and writes `[TIDE-GATE] <class> <model>: determinism rate <k> of <n>`;
 the ladder `--twice` boots each class twice and counts the records
 whose digests agree (`summary.md`, Bd).
 
-## Not yet shown
+## Limits
 
-- A jury on a second physical machine, on a booted image. The runs above
-  are one host across classes and processes, and QEMU user mode.
+- The jury above is one host across classes and processes, and QEMU user
+  mode; a second physical machine on a booted image is not part of it.

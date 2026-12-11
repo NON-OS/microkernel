@@ -63,22 +63,15 @@ AVX2, FMA, F16C), AVX-512 with VNNI and no AMX, and native with AMX.
 
 Every figure is from interleaved pairs, Tide then llama.cpp in one loop,
 three pairs at least, so drift on the host falls on both. A speed change
-is kept only on a mean win over the code before it, with the same bits;
-[measured.md](measured.md) lists each, kept or set aside.
+enters the engine only on a mean win over the code before it, with the
+same bits.
 
 Time to first token is `tide-run` prefill time: the prompt forward
 pass, the last row logits and the greedy sample. `llama-bench` prompt
 pass computes the last row logits alone, so its time for N tokens is
-the same span. Seconds at commit 15dcc97671, Tide against llama.cpp:
+the same span.
 
-| Class | 128 tokens | 512 tokens | 2048 tokens |
-|---|---|---|---|
-| avx2 | 1.364 / 1.339 | 4.987 / 5.446 | 20.94 / 24.44 |
-| vnni | 0.885 / 1.038 | 3.414 / 3.790 | 14.31 / 15.59 |
-| amx | 0.595 / 0.603 | 2.231 / 2.176 | 10.93 / 11.04 |
-
-Prefill and decode against llama.cpp, class by class, are in
-[docs/release/0.9.4/ai.md](../../release/0.9.4/ai.md) (B-1, B-2, B-3).
+The current figures, class by class, are in [measured.md](measured.md).
 
 Bits do not change with speed work: the outputs of every class are held to
 scalar by `tide_engine_proofs`, so a faster kernel prints the same tokens.
@@ -91,9 +84,7 @@ gate sessions and records tokens, receipts, tok/s and memory as gate
 rows. Figures on this page are from a Linux host; the release figures
 are those of the ladder, listed in `docs/release/0.9.4-tide-ladder.md`.
 
-## Not yet shown
+## Limits
 
-- Time to first token below llama.cpp on AVX2 at 128 tokens and AMX at
-  512, each now within noise of it.
-- ARM speeds: NEON, dot and SME are measured only under QEMU, which says
+- ARM speeds: NEON, dot and SME run here only under QEMU, which says
   nothing of the speed of a real core.
