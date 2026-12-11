@@ -40,16 +40,34 @@ pub fn show_notice(title: &[u8], lines: &[&[u8]]) {
     let s = scale(fb);
     let (top, pitch) = (TOP * s, PITCH * s);
     let band = (top * 2 + pitch * (lines.len() as u32 + 1)).min(fb.height);
-    fill_rect(fb, 0, 0, fb.width, band, BAND_COLOR);
-    // The rest of the panel goes blank: a stopped boot left under the loader
-    // "Starting" and its ticks would say two things at once.
-    fill_rect(fb, 0, band, fb.width, fb.height - band, BLANK);
-    draw_text(fb, 24 * s, top, title, TITLE_COLOR);
+    // Over a console log (the panel console of a NONOS loader, or the boot
+    // log of a bring-up build) the band goes at the foot and the log stays:
+    // with no serial in reach, the lines before the stop say why. Else the
+    // band goes at the head and the rest goes blank, since a stopped boot
+    // left under the loader "Starting" would say two things at once.
+    let at = if keeps_log() { fb.height - band } else { 0 };
+    fill_rect(fb, 0, at, fb.width, band, BAND_COLOR);
+    if at == 0 {
+        fill_rect(fb, 0, band, fb.width, fb.height - band, BLANK);
+    }
+    draw_text(fb, 24 * s, at + top, title, TITLE_COLOR);
     for (i, line) in lines.iter().enumerate() {
-        draw_text(fb, 24 * s, top + pitch * (i as u32 + 1), line, TEXT_COLOR);
+        draw_text(fb, 24 * s, at + top + pitch * (i as u32 + 1), line, TEXT_COLOR);
+    }
+    if at != 0 {
+        return;
     }
     // A line logged after the notice goes under its band, never over it.
     let under = band.saturating_add(pitch / 2);
     super::state::MIN_LOG_Y.store(under, core::sync::atomic::Ordering::Relaxed);
     super::state::LOG_Y.store(under, core::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether a console log is on the panel, which the notice must not wipe.
+fn keeps_log() -> bool {
+    #[cfg(target_arch = "aarch64")]
+    if crate::arch::aarch64::boot::panel_rows::rows().is_some() {
+        return true;
+    }
+    super::on_screen()
 }
