@@ -41,20 +41,21 @@ fn bloom_spreads_light_and_only_light() {
 }
 
 #[test]
-fn the_wet_street_mirrors_a_lit_wall_above_it() {
-    let mut g = Gbuf::new(4, 12);
+fn the_wet_street_mirrors_a_lit_wall_above_it_in_a_streak() {
+    let mut g = Gbuf::new(4, 30);
     for x in 0..4 {
-        for y in 0..12 {
+        for y in 0..30 {
             let (k, emit) = match y {
-                0..=5 => (kind::LEFT, if y == 2 { CYAN } else { 0 }),
+                0..=9 => (kind::LEFT, if y == 7 { CYAN } else { 0 }),
                 _ => (kind::STREET, 0),
             };
             g.put((x, y), 0, k, 0, Texel { albedo: 0, emit });
         }
     }
     let r = reflect(&g);
-    let lit: Vec<usize> = (6..12).filter(|&y| r[y * 4 + 1] != 0).collect();
-    assert_eq!(lit, [8], "the light three over the foot shows three under it, and only there");
+    let lit: Vec<usize> = (10..30).filter(|&y| r[y * 4 + 1] != 0).collect();
+    assert!(lit.contains(&10) && lit.contains(&13), "the light by the foot trails down: {lit:?}");
+    assert!(lit.iter().all(|&y| y < 20), "and ends, where the mirror reaches above it: {lit:?}");
 }
 
 #[test]

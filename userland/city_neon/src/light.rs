@@ -56,11 +56,11 @@ pub fn compose(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32]) {
                 if k == kind::STREET || k == kind::WALK {
                     c = add(c, if k == kind::STREET { wet[i] } else { scale(wet[i], 90) });
                 }
-                let far = ((dmax - g.depth[i]) as i64 * 110 / span) as u32;
+                let far = ((dmax - g.depth[i]) as i64 * 170 / span) as u32;
                 let low = (60 - g.lift[i].clamp(0, 60) as u32) * 60 / 60;
                 mix(mix(c, DUSK, far), NIGHT, low / 2)
             };
-            c = add(c, add(b.tight.at(x, y, 2), scale(b.wide.at(x, y, 4), 160)));
+            c = add(c, add(scale(b.tight.at(x, y, 2), 330), scale(b.wide.at(x, y, 4), 260)));
             out[i] = 0xFF00_0000 | c;
         }
     }

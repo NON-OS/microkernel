@@ -16,7 +16,7 @@
 //! Wet streets (art bible, section 3): the street mirrors the light of
 //! what stands above it, darkened and broken by ripple. Down each column,
 //! the street under a wall, past the pavement it stands on, mirrors that
-//! wall about its foot.
+//! wall about its foot, stretched and streaked as wet asphalt does.
 
 use alloc::vec::Vec;
 use nonos_city::render::building::scramble;
@@ -25,7 +25,9 @@ use super::gbuf::{kind, Gbuf};
 use super::palette::*;
 
 /// How much of the light the wet street gives back, of 256.
-const GIVES: u32 = 110;
+const GIVES: u32 = 150;
+/// How far each light trails down its streak, in rows.
+const STREAK: usize = 3;
 
 /// The light each street pixel mirrors, a word a pixel.
 pub fn reflect(g: &Gbuf) -> Vec<u32> {
@@ -38,14 +40,22 @@ pub fn reflect(g: &Gbuf) -> Vec<u32> {
                 kind::LEFT | kind::RIGHT => foot = Some(y),
                 kind::STREET => {
                     let Some(f) = foot else { continue };
-                    let Some(src) = (2 * f).checked_sub(y) else { continue };
+                    // Twice as long as what it mirrors, and each light
+                    // trailing down: the brightest of a few rows above.
+                    let Some(src) = f.checked_sub((y - f) / 2) else { continue };
                     let ripple = (scramble(x as u32 / 2, y as u32, 3) % 3) as isize - 1;
                     let sx = (x as isize + ripple).clamp(0, g.w as isize - 1) as usize;
-                    let j = src * g.w + sx;
-                    if matches!(g.kind[j], kind::LEFT | kind::RIGHT | kind::TOP) {
-                        let fade = 256 - ((y - f) as u32 * 2).min(200);
-                        out[i] = scale(g.emit[j], GIVES * fade / 256);
+                    let mut best = 0u32;
+                    for row in src.saturating_sub(STREAK)..=src {
+                        let j = row * g.w + sx;
+                        if matches!(g.kind[j], kind::LEFT | kind::RIGHT | kind::TOP)
+                            && luma(g.emit[j]) > luma(best)
+                        {
+                            best = g.emit[j];
+                        }
                     }
+                    let fade = 256 - ((y - f) as u32 * 2).min(200);
+                    out[i] = scale(best, GIVES * fade / 256);
                 }
                 _ => {}
             }
