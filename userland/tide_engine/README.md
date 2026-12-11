@@ -316,3 +316,48 @@ Qwen3-32B streamed through the tide and one chat token a unit, a unit
 takes half a second and the chat 560 ms a token (0.33 against 0.36
 agent tokens/s); the share is what brings it back, and NONOS, which owns
 the scheduler, can give the lane a core of its own.
+
+## Gate M6: mixtures of experts, read expert by expert
+
+The layer of a mixture is read without its experts; the wave routes its rows,
+then reads only the experts some row chose, while the next layer is read.
+Routing follows llama.cpp for Qwen3: a softmax over every expert, the
+most probable kept, their weights divided by their sum, each row experts
+added in the order chosen. The proofs show a mixture layer equals its
+experts added by hand, a batch equals its steps, and a streamed wave gives
+the resident bits while reading only the routed experts.
+
+Qwen3-30B-A3B Q4_K_M (`Qwen3-30B-A3B-Q4_K_M.gguf`, 18556685824 bytes, the
+pinned SHA-256 `0d003f6662faee786ed5da3e31b29c978de5ae5d275c8794c606a7f3c01aa8f5`),
+48 layers of 128 experts, 8 used, on this 15 GiB host (`tide-wave`):
+
+| Sessions | Read per decode wave | Of the file | Wave | Tokens/s | Peak memory |
+|---|---|---|---|---|---|
+| 1 | 1831 MiB | 10.3% | 1.01 s | 0.99 | 1222 MiB |
+| 8 | 2024 MiB | 11.4% | 1.46 s | 5.49 | 1381 MiB |
+| 32 | 2100 MiB | 11.9% | 3.45 s | 9.28 | 1713 MiB |
+
+The first 16 greedy tokens of the bench prompt are those of llama.cpp, token for
+token (both digests f0806aea).
+
+## Gate M7: fitted models
+
+A profile counts the experts the waves of a machine choose; the most chosen,
+up to a memory budget, are kept in memory (`ExpertCache`), and a row that
+chooses another reads it through the tide. A fitted model so made
+computes exactly what the full model does, so it passes every sealed test
+the full model passes; receipts name it by a digest of the full model and
+the experts kept (`Fitted::digest`, `Engine::set_fitted`). The proofs show
+it gives the bits of the full model while reading less.
+
+Qwen3-30B-A3B, a profile of 8 sessions asking 16 greedy tokens each, a
+budget of 4096 MiB, then 8 other sessions with other prompts (`tide-fit`):
+
+| | Experts in memory | Read per wave | Tokens/s | Outputs |
+|---|---|---|---|---|
+| Full model | 0 | 3201 MiB | 2.79 | ee33c16c |
+| Fitted | 1403 of 6144, 3842 MiB | 1763 MiB | 3.76 | ee33c16c |
+
+Pruning experts outright, routing only among the kept, would be smaller
+still and is no longer exact; that form is accepted only through the
+sealed tests, and is the next step for this gate.
