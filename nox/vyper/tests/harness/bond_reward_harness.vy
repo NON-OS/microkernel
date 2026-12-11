@@ -1,0 +1,98 @@
+# pragma version 0.4.3
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+"""
+@notice Test harness only: the slash-share accounting over machines held
+        here, with every bond change harvested and rebased as the bond
+        contract does. `held` counts the tokens that entered and have not
+        left. Never deployed.
+"""
+
+import bond_reward
+
+initializes: bond_reward
+exports: (bond_reward.reserved, bond_reward.undistributed, bond_reward.credit,
+          bond_reward.totalActiveBond)
+
+TREASURY: constant(address) = 0x000000000000000000000000000000000000dEaD
+
+struct M:
+    bond: uint256
+    debt: uint256
+    active: bool
+
+machines: public(HashMap[address, M])
+totalBonded: public(uint256)
+held: public(uint256)
+
+
+@internal
+def _touch(who: address):
+    m: M = self.machines[who]
+    bond_reward._harvest(who, m.bond, m.debt, m.active)
+
+
+@internal
+def _rebase(who: address):
+    m: M = self.machines[who]
+    self.machines[who].debt = bond_reward._debt(m.bond, m.active)
+
+
+@external
+def join(who: address, amount: uint256):
+    self._touch(who)
+    m: M = self.machines[who]
+    if not m.active:
+        self.machines[who].active = True
+    self.machines[who].bond = m.bond + amount
+    bond_reward.totalActiveBond += amount
+    self.totalBonded += amount
+    self.held += amount
+    self._rebase(who)
+
+
+@external
+def leave(who: address):
+    """Exit then withdraw: the bond becomes the credit of the owner."""
+    m: M = self.machines[who]
+    assert m.active, "inactive"
+    self._touch(who)
+    bond_reward.totalActiveBond -= m.bond
+    self.totalBonded -= m.bond
+    bond_reward.credit[who] += m.bond
+    self.machines[who] = empty(M)
+
+
+@external
+def slash(who: address, prover: address):
+    m: M = self.machines[who]
+    assert m.active, "inactive"
+    self._touch(who)
+    bond_reward.totalActiveBond -= m.bond
+    self.totalBonded -= m.bond
+    self.machines[who] = empty(M)
+    half: uint256 = m.bond // 2
+    bond_reward.credit[prover] += half
+    bond_reward._distribute(m.bond - half, TREASURY)
+
+
+@external
+def harvest(who: address):
+    self._touch(who)
+    self._rebase(who)
+
+
+@external
+def withdraw(who: address) -> uint256:
+    amount: uint256 = bond_reward.credit[who]
+    bond_reward.credit[who] = 0
+    self.held -= amount
+    return amount
+
+
+@view
+@external
+def pending(who: address) -> uint256:
+    m: M = self.machines[who]
+    return bond_reward._pending(m.bond, m.debt, m.active)
