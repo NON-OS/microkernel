@@ -14,8 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+mod encoding;
 mod keygen;
 mod sign;
 mod verify;
+
+#[cfg(test)]
+mod strict_tests;
 
 pub use sign::Ed25519;

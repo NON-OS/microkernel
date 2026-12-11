@@ -66,6 +66,13 @@ base64 = "0.22"
 # The admission decoders of the kernel, run before the signer.
 admission_proofs = { path = "../userland/admission_proofs" }
 
+# The strict rule tests build signatures a cofactorless verifier without
+# the small-order checks accepts: scalar arithmetic and SHA-512 at the
+# versions ed25519-dalek already pins in Cargo.lock.
+[dev-dependencies]
+curve25519-dalek = "=5.1.0"
+sha2 = "=0.11.3"
+
 [build-dependencies]
 cc = "1.0"
 glob = "0.3"
