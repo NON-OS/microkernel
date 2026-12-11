@@ -5,13 +5,9 @@
 """
 @title A shielded transfer record and its checks
 @notice A transfer is a fixed 1,506-byte record: a 272-byte packed header of
-        fourteen big-endian fields, then 1,234 bytes of note ciphertext
-        (docs/security/private-transfers/spec.md). Fields, with their sizes:
-        the insert index n (4), the index of the root its memberships use
-        (4), the new root R' its insert yields (32), two nullifiers and
-        three commitments (32 each), fee and tip (8 each), asset (20),
-        amount in and amount out (8 each), counterparty (20). No byte is
-        padding, so the header has one encoding. Values are in units of
+        fourteen big-endian fields (order below, sizes in SIZE), with no
+        padding, then 1,234 bytes of note ciphertext
+        (docs/security/private-transfers/spec.md). Values are in units of
         10**9 base units, each below 2**61; a record moves value in (a
         deposit from its counterparty) or out (a payout to it), never both.
         Roots, nullifiers and commitments are Goldilocks words: four 64-bit

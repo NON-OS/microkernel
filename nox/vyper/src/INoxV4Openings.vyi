@@ -10,4 +10,13 @@ import v4_decode
 @view
 def check(proof: Bytes[131072], L: v4_decode.Layout, old_base: uint256,
           folds: uint256[2][3], positions: uint256[26]) -> bool:
+    """
+    @notice Checks a decoded proof's openings and FRI folds.
+    @param proof The format-7 proof bytes.
+    @param L The proof's layout, with offsets into the caller's calldata.
+    @param old_base The offset of the proof's bytes in the caller's calldata.
+    @param folds The fold challenge of each FRI layer.
+    @param positions The query positions.
+    @return True, or a revert.
+    """
     ...

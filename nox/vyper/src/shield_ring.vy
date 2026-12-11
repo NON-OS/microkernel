@@ -47,4 +47,10 @@ def push(n: uint256, new_root: bytes32):
 @external
 @view
 def root(i: uint256) -> bytes32:
+    """
+    @notice Returns root_i, the note-tree root after i transfers.
+    @param i The number of transfers.
+    @return The root.
+    @dev Reverts if i is above `count` or 8,192 or more below it.
+    """
     return self.root_at(i)

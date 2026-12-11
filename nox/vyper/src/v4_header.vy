@@ -9,14 +9,8 @@
         "length" for a proof shorter than its 40-byte header or longer than
         128 KiB; "header" for anything but magic NOXP, format 7, protocol 1
         and a parameter id the statement accepts; "publics" for the wrong
-        count of public words or a word not below p. It verifies no proof
-        by itself: the rounds after the header are checked by the modules
-        that follow, and until they all exist this verifier releases nothing.
-
-        It takes the 40 bytes of the header and the length of the proof, not the
-        proof: an external caller slices them from its calldata argument, so
-        the proof is never copied into memory (copying a 115 KB proof cost
-        385,011 gas). Every later unit reads the proof the same way.
+        count of public words or a word not below p. It takes the 40 bytes of the header and the length of the proof, not the proof, so the proof is never
+        copied into memory. Verifies no proof by itself.
 """
 
 MAX_PROOF_BYTES: constant(uint256) = 131072

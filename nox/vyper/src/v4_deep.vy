@@ -5,19 +5,14 @@
 """
 @title The DEEP consistency check of a nox_verify v4 attestation proof
 @notice At each query p, with x = 7 omega^p, the DEEP combination of the
-        row, the composition value and the periodic row, all read from
-        calldata, must equal the value FRI layer zero opens at p, as
-        `verify_rounds` checks after the FRI (NON-OS/STARKs at
-        a41bb8bb0dac). The mask pair is v4: column 32 of each frame row
-        must be zero, and its coefficient is X times column that of 31, X^2 = 7.
-        The sum is regrouped without changing it: the frame terms
-        and the composition and periodic claims, which do not depend on p,
-        are summed once; each window row then needs one denominator, and
-        the check is cross-multiplied by both, so no inverse is taken. A
-        denominator of zero, x equal to z or z g (z in F_p, chance 2^-64),
-        is refused here where v4 would take zero as its inverse. Refuses with
-        "deep". The value at z of the composition is the composition
-        those of unit; this one verifies no proof by itself.
+        row, the composition value and the periodic row must equal the value
+        FRI layer zero opens at p, as `verify_rounds` checks (NON-OS/STARKs
+        at a41bb8bb0dac). Mask pair: column 32 of each frame row is zero and
+        its coefficient is X times column that of 31, X^2 = 7. Terms independent
+        of p are summed once and the check is cross-multiplied by both
+        denominators, so no inverse is taken; a zero denominator, x equal to
+        z or z g (z in F_p, chance 2^-64), is refused where v4 would invert
+        zero. Refuses with "deep". Verifies no proof by itself.
 """
 
 import v4_decode

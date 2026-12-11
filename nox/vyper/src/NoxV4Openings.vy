@@ -27,6 +27,21 @@ PERIODIC_ROOT: constant(bytes32) = 0xaeb47d73baf1404fa29b4b5d0a9f31e659465ae9071
 @view
 def check(proof: Bytes[131072], L: v4_decode.Layout, old_base: uint256,
           folds: uint256[2][v4_transcript.N_LAYERS], positions: uint256[v4_transcript.N_Q]) -> bool:
+    """
+    @notice Checks every opened value of `proof` against its committed root
+            and the radix-8 folds against the final polynomial.
+    @param proof The format-7 proof bytes.
+    @param L the layout of the proof as decoded by the caller, with offsets into
+             the calldata of the caller.
+    @param old_base The offset of the bytes of the proof in the calldata of the caller.
+    @param folds The fold challenge of each FRI layer.
+    @param positions The query positions.
+    @return True; it never returns False.
+    @dev Reverts with "shape" if the region width, row width, periodic count
+         or query count is not that of the attestation statement, with "merkle" if
+         an opened value is not under its root, and with "fri" if the layer
+         count or final size differs or a fold does not match.
+    """
     # The bytes of the proof start after the selector, its head word and its length.
     base: uint256 = 4 + convert(slice(msg.data, 4, 32), uint256) + 32
     R: v4_decode.Layout = v4_decode._rebase(L, old_base, base)

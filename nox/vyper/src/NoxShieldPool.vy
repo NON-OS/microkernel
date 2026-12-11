@@ -31,6 +31,7 @@ interface Token:
     def transferFrom(sender: address, receiver: address, amount: uint256) -> bool: nonpayable
     def transfer(receiver: address, amount: uint256) -> bool: nonpayable
 
+# Emitted once per settled transfer, with its insert index and the keccak256 of the record.
 event Transfer:
     index: indexed(uint256)
     record: bytes32
@@ -52,9 +53,22 @@ def __init__(verifier: address, verifier_codehash: bytes32, token: address):
 @payable
 @nonreentrant
 def settle(record: Bytes[sr.RECORD], proof: Bytes[PROOF_MAX], payee: address):
-    """Settles one transfer. A deposit is taken from the sender, who must be
-    its counterparty; fee and tip go to `payee`; a payout goes to the
-    counterparty, or is credited to it if refused."""
+    """
+    @notice Settles one transfer: checks the record and its proof, spends both
+            nullifiers and records the new root. Takes a deposit from the
+            sender, pays fee plus tip in ETH to `payee`, and pays the amount
+            out to the counterparty, crediting it if the payment fails.
+    @param record The 1,506-byte transfer record.
+    @param proof The proof of the public words of the record.
+    @param payee The recipient of fee and tip, bound into the public words.
+    @dev Reverts if the record is not 1,506 bytes, an index, field word or
+         value is out of range, the insert index is not `count`, the
+         membership root is outside the root window, the record moves value
+         both in and out, the asset is neither ETH nor TOKEN, a depositor is
+         not the sender, `msg.value` differs from the ETH deposit, a
+         nullifier is already spent, the verifier rejects the proof, the
+         token deposit fails, or the fee and tip payment fails.
+    """
     assert len(record) == sr.RECORD, "record shape"
     w: bytes32[14] = empty(bytes32[14])
     # The packed header (sr.OFFSET, sr.SIZE), unrolled: a loop over the
@@ -107,7 +121,13 @@ def settle(record: Bytes[sr.RECORD], proof: Bytes[PROOF_MAX], payee: address):
 @external
 @nonreentrant
 def claim(to: address, asset: address):
-    """Pays a credited payout to its recipient; anyone may call it."""
+    """
+    @notice Pays `to` its whole credit in `asset` and clears it. Anyone may
+            call it.
+    @param to The credited recipient.
+    @param asset The token address, or the zero address for ETH.
+    @dev Reverts if nothing is owed, or the ETH send or token transfer fails.
+    """
     amount: uint256 = payout.take(to, asset)
     if asset == empty(address):
         send(to, amount)

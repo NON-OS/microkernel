@@ -5,20 +5,15 @@
 # Copyright (C) 2026 NONOS Contributors
 """
 @title A verifier of nox_verify v4 attestation proofs
-@notice Verifies a format-7 proof of the attestation statement of v4 (NON-OS/
-        STARKs at a41bb8bb0dac) as `nox_verify::verify` does: the header and
-        parameter identity, the public words, the decoding, the transcript
-        and its grinds, the composition at z from the pinned program image,
-        the DEEP check, and, through `NoxV4Openings` at an address fixed at
-        deployment, the Merkle openings and the FRI folds; the code hash of that contract is pinned
-        and checked at deployment. Reverts on any
-        proof it refuses.
-        The attestation point is 78 provable bits with the round errors
-        summed (STARKs' soundness calculator), below the 100 the release
-        requires of anything that releases funds (SC-7, SC-9). So
-        `RELEASES_FUNDS`, which follows from `PROVABLE_BITS` and
-        `FUNDS_THRESHOLD_BITS`, is False, and no NOX contract may move funds
-        on its answer. No owner, no state, nothing to change.
+@notice Verifies a format-7 proof of the attestation statement of v4 as
+        `nox_verify::verify` does (NON-OS/STARKs at a41bb8bb0dac): header,
+        public words, decoding, transcript and grinds, the composition at z
+        from the pinned program image and the DEEP check here; the Merkle
+        openings and FRI folds in `NoxV4Openings`, whose code hash is checked
+        at deployment. The point is 78 provable bits with the round errors
+        summed, below the 100 required of anything that releases funds
+        (SC-7, SC-9), so `RELEASES_FUNDS` is False and no NOX contract may
+        move funds on its answer. No owner, no state, nothing to change.
 """
 
 import v4_header
@@ -34,7 +29,7 @@ from . import INoxV4Openings
 # and the least at which any answer may move funds (SC-7). Funds follow from
 # the two, not from a switch anyone holds: a verifier of a point at 100
 # provable bits or more releases funds from its deployment, and this one,
-# at 80, never does.
+# at 78, never does.
 PROVABLE_BITS: public(constant(uint256)) = 78
 FUNDS_THRESHOLD_BITS: public(constant(uint256)) = 100
 RELEASES_FUNDS: public(constant(bool)) = PROVABLE_BITS >= FUNDS_THRESHOLD_BITS
@@ -60,6 +55,17 @@ def verify(proof: Bytes[131072], words: DynArray[uint256, 64], program: Bytes[40
     """
     @notice True for a proof v4 accepts under these nine public words, with
             `program` the attestation image v4 pins; a revert otherwise.
+    @param proof The format-7 proof bytes.
+    @param words The nine public words.
+    @param program The attestation program image.
+    @return True; it never returns False.
+    @dev Reverts if the proof is shorter than 40 bytes or the image is not
+         3,780 bytes ("length"), on a header the statement does not accept
+         ("header"), wrong or non-canonical public words ("publics"), a
+         malformed encoding ("encoding"), counts other than the statement
+         ("shape"), a missed grind ("grind"), an image other than the pinned
+         one ("program"), a zero denominator ("compose"), a failed DEEP check
+         ("deep"), or if `NoxV4Openings` refuses the openings or folds.
     """
     assert len(proof) >= 40 and len(program) == v4_program.IMAGE_LEN, "length"
     v4_header._check(slice(proof, 0, 40), len(proof), ATTEST_PARAMS, words, 9)
