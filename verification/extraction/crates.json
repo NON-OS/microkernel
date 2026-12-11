@@ -4429,6 +4429,21 @@
       "starts": [
         "nonos_x_allowance_rule::admits"
       ]
+    },
+    {
+      "name": "nevl",
+      "crate": "nonos_nevl",
+      "dir": "verification/extraction/nevl",
+      "lean": "Nevl",
+      "generated": "Nevl.lean",
+      "llbc": "nevl",
+      "starts": [
+        "nonos_nevl::header_decode",
+        "nonos_nevl::record_head_decode",
+        "nonos_nevl::record_head_to_bytes",
+        "nonos_nevl::receipt_encode",
+        "nonos_nevl::receipt_decode"
+      ]
     }
   ]
 }
