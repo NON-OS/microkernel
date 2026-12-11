@@ -22,12 +22,15 @@
 //! work contracts' calls (abi/NOX_WORK_V1.md): listings, purchases and
 //! disputes, bounties and pools on the settlement; registration (raw, or
 //! from the kernel bound quote), exit, warm-up and proofs of lying on the
-//! machine bond; draws, votes, appeals and credit on the jury (v1.2).
+//! machine bond; draws, votes, appeals and credit on the jury (v1.2). 30 is
+//! the release registry anchors, attestations, challenges and credit; 31
+//! the proof bounty posts, claims, seals and credit (abi/NOX_WORK_V1_2.md).
 
 use nonos_nox_config::Contract;
 
 use Contract::{Escrow as E, ListingRegistry as R, NoxToken as N, ProofAnchor as P};
 use Contract::{Jury as J, PublisherBond as B, Settlement as S, ShieldPool as X};
+use Contract::{ProofBounty as Q, ReleaseRegistry as G};
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub struct Kind {
@@ -55,7 +58,7 @@ pub const REGISTRATION_TUPLE: &str = "(bytes32,bytes32,bytes32,address,address,b
 /// "P" the kernel quote binding: registry root and DMA posture.
 pub const POSTURE_TUPLE: &str = "(bytes32,uint8,bool,uint32,uint32)";
 
-pub const KINDS: [Kind; 29] = [
+pub const KINDS: [Kind; 31] = [
     k(1, N, &[("approve(address,uint256)", 0x095ea7b3)]),
     k(2, B, &[("bond(bytes32,uint256)", 0x51f93215)]),
     k(3, B, &[("setDeliveryAgent(bytes32,address)", 0xc6a70f23)]),
@@ -130,6 +133,31 @@ pub const KINDS: [Kind; 29] = [
             ("resolve(bytes32)", 0x5c23bdf5),
             ("appeal(bytes32)", 0xece1de44),
             ("finalize(bytes32)", 0x92584d80),
+            ("withdrawCredit(address)", 0x6c8cc9d9),
+        ],
+    ),
+    k(
+        30,
+        G,
+        &[
+            ("publish(bytes32,bytes32,bytes32)", 0x155c4a4e),
+            ("attest(bytes32,bytes32,bytes32)", 0x83c30871),
+            ("challenge(bytes32,bytes32)", 0xada3a764),
+            ("releaseLock(bytes32,bytes32)", 0xbec98858),
+            ("withdrawCredit(address)", 0x6c8cc9d9),
+        ],
+    ),
+    k(
+        31,
+        Q,
+        &[
+            ("post(bytes32,uint256,uint64,uint64)", 0x6a4b8032),
+            ("postSealed(bytes32,uint256,uint64,uint64)", 0x7bd73db5),
+            ("commit(bytes32,bytes32,bytes32)", 0xe4e5b258),
+            ("reveal(bytes32,bytes32,bytes32,bytes32)", 0x832913c6),
+            ("judge(bytes32)", 0xe4103143),
+            ("setSealKey(bytes32,bytes32)", 0x1b6ef167),
+            ("seal(bytes32,bytes32,bytes[5])", 0x58df6d38),
             ("withdrawCredit(address)", 0x6c8cc9d9),
         ],
     ),

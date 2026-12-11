@@ -49,7 +49,7 @@ fn every_view_selector_is_its_signatures_and_ids_are_unique() {
 }
 
 #[test]
-fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_29() {
+fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_31() {
     for (i, k) in KINDS.iter().enumerate() {
         assert_eq!(k.id as usize, i + 1);
         for (sig, sel) in k.calls {
@@ -69,6 +69,8 @@ fn every_kind_selector_is_its_signatures_and_kinds_run_1_to_29() {
     let owners = [Contract::Settlement, Contract::Escrow, Contract::PublisherBond];
     assert_eq!(credit, owners.map(|c| (0x6c8cc9d9, c)), "one call on three contracts");
     assert_eq!(KINDS[28].contract, Contract::Jury, "the work jury");
+    assert_eq!(KINDS[29].contract, Contract::ReleaseRegistry, "the jury's first client");
+    assert_eq!(KINDS[30].contract, Contract::ProofBounty, "the jury's second client");
 }
 
 #[test]
