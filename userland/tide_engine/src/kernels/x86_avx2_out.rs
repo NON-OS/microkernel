@@ -65,10 +65,10 @@ pub(super) fn rows_by_act(
 ) -> bool {
     let to = Out::Acts(out, first);
     match kind {
-        // SAFETY: reached only through the AVX2 table, which `kernels`
-        // hands out once CPUID shows AVX2 and F16C.
+        // SAFETY: reached only through the AVX2 and AVX-512BW tables, which
+        // `kernels` hands out once CPUID shows AVX2 and F16C.
         BatchKind::Q4K => unsafe { super::x86_avx2_tile::q4_k(w, row_bytes, acts, packed, to) },
-        // SAFETY: as Q4_K: the AVX2 table alone reaches this.
+        // SAFETY: as Q4_K: those tables alone reach this.
         BatchKind::Q6K if acts.len() > 1 => unsafe {
             super::x86_avx2_tile_q6::q6_k(w, row_bytes, acts, packed, to)
         },

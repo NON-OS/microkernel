@@ -72,8 +72,15 @@ fn sixteen_rows_equal_the_row_kernels() {
             }
         }
     }
-    // The tile units, and AVX-512 VNNI and AVX2, which form the tiles of Q4_K.
-    let tilers = [CpuClass::X86V3, CpuClass::X86Amx, CpuClass::X86Vnni, CpuClass::ArmSme];
+    // The tile units, and AVX-512 VNNI, AVX-512BW and AVX2, which form
+    // The tiles of Q4_K.
+    let tilers = [
+        CpuClass::X86V3,
+        CpuClass::X86Avx512,
+        CpuClass::X86Amx,
+        CpuClass::X86Vnni,
+        CpuClass::ArmSme,
+    ];
     let units = tilers.map(|c| crate::cpu::table(c).is_some());
     assert_eq!(tiled > 0, units.contains(&true), "tiles ran exactly where a class forms them");
 }

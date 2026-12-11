@@ -44,10 +44,10 @@ pub(super) fn rows(
     out: &mut [f32],
 ) {
     match kind {
-        // SAFETY: reached only through the AVX2 table, which `kernels`
-        // hands out once CPUID shows AVX2 and F16C.
+        // SAFETY: reached only through the AVX2 and AVX-512BW tables, which
+        // `kernels` hands out once CPUID shows AVX2 and F16C.
         BatchKind::Q4K => unsafe { q4_k(w, row_bytes, acts, packed, Out::Rows(out)) },
-        // SAFETY: as Q4_K: the AVX2 table alone reaches this. A single
+        // SAFETY: as Q4_K: those tables alone reach this. A single
         // activation, as in decode, keeps the row kernel: the tile pass
         // would spend a load on three empty activations.
         BatchKind::Q6K if acts.len() > 1 => unsafe {
