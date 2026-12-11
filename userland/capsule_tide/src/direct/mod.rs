@@ -17,9 +17,11 @@
 //! by the drive into a surface the kernel lends it, each block checked.
 
 pub mod blocks;
+pub mod checked;
 mod reader;
 mod said;
 mod surface;
 
-pub use reader::{Direct, Fail};
+pub use checked::Fail;
+pub use reader::Direct;
 pub use said::open_said;

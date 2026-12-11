@@ -25,6 +25,8 @@ dependencies = [
 name = "capsule_tide_proofs"
 version = "0.1.0"
 dependencies = [
+ "blake3",
+ "nonos_hash",
  "tide_bench",
  "tide_engine",
 ]

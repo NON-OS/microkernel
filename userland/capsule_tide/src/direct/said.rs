@@ -22,7 +22,7 @@ use crate::stats::note;
 /// the disk cannot be lent to, or nothing confines it, or a file on the
 /// disk is not that of its catalogue.
 pub fn open_said(files: &[(u64, [u8; 32])]) -> Option<Direct> {
-    match Direct::open(files) {
+    match super::reader::open(files) {
         Ok(d) => {
             note(
                 b"[TIDE] direct reads: the drive writes the model's blocks into the read surface\n",
