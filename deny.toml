@@ -72,4 +72,7 @@ skip-tree = []
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = ["https://github.com/NON-OS/STARKs.git"]
+# STARKs, the prover and verifiers; shielded-pool, the depth 26 wallet core
+# the shield capsule moves onto, pinned by commit in each manifest and by
+# tree hash in tools/nix/git-sources.json.
+allow-git = ["https://github.com/NON-OS/STARKs.git", "https://github.com/NON-OS/shielded-pool.git"]

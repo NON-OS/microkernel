@@ -36,6 +36,10 @@
     "ed8af21a697670e06fc5f072c5b2276ebe7f76ec": {
       "url": "https://github.com/narodnik/freetype-sys2",
       "hash": "sha256-z7FvVLijUSlfmnkDOyzNhsVo5o5GkfN0+KbRBNPF61E="
+    },
+    "a34169137cc6a090f3427d0a72e961328aab0d20": {
+      "url": "https://github.com/NON-OS/shielded-pool.git",
+      "hash": "sha256-LsFtd2X6frSJYCiYHFPg/jPsPga+Ls7nbTK/gbJNcjY="
     }
   }
 }
