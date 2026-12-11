@@ -16,7 +16,7 @@
 //! The service inbox: a health check answered, anything else refused.
 //! Nothing else is asked of the walker; class drivers talk to the hosts.
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply, recv_ready};
+use nonos_libc::{ipc_recv_from, ipc_reply, recv_ready};
 
 use crate::wire::HDR_LEN;
 
@@ -29,7 +29,7 @@ const E_INVAL: i32 = -22;
 pub fn answer(ms: u64) -> bool {
     let mut rx = [0u8; HDR_LEN + 64];
     let mut sender = 0u32;
-    let n = mk_ipc_recv_from(SERVICE_INBOX, rx.as_mut_ptr(), rx.len(), ms, &mut sender);
+    let n = ipc_recv_from(SERVICE_INBOX, &mut rx[..], ms, &mut sender, None);
     if !recv_ready(n) || sender == 0 || (n as usize) < HDR_LEN {
         return false;
     }
@@ -39,6 +39,6 @@ pub fn answer(ms: u64) -> bool {
     tx[..16].copy_from_slice(&rx[..16]);
     tx[16..20].copy_from_slice(&4u32.to_le_bytes());
     tx[20..24].copy_from_slice(&status.to_le_bytes());
-    let _ = mk_ipc_reply(sender, tx.as_ptr(), tx.len());
+    let _ = ipc_reply(sender, &tx);
     false
 }

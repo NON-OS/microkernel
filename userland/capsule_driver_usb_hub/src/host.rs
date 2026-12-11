@@ -16,7 +16,7 @@
 //! nonos_usb_hub Host over the wire of one USB host, with the kernel clock
 //! and debug log.
 
-use nonos_libc::{mk_debug, mk_idle_ms, mk_uptime_ms};
+use nonos_libc::{slice::bytes::debug_line, mk_idle_ms, mk_uptime_ms};
 use nonos_usb_hub::{park_body, Host, Place, RootHost, Setup, StatusEndpoint, OP_PARK};
 
 use crate::control::control;
@@ -59,7 +59,7 @@ impl Host for Wire {
         mk_uptime_ms()
     }
     fn say(&mut self, line: &[u8]) {
-        let _ = mk_debug(line.as_ptr(), line.len());
+        let _ = debug_line(&line);
     }
 }
 
