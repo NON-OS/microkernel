@@ -28,8 +28,6 @@ pub mod futex_waiters;
 pub mod guest_room;
 #[path = "inbox_budget/mod.rs"]
 pub mod inbox_budget;
-#[path = "thread_room/mod.rs"]
-pub mod thread_room;
 #[path = "install_stages/mod.rs"]
 pub mod install_stages;
 #[path = "ioapic_line_mode/mod.rs"]
@@ -70,3 +68,9 @@ pub mod rsdp_address;
 pub mod sched_pick;
 #[path = "smp_bringup/mod.rs"]
 pub mod smp_bringup;
+#[path = "thread_room/mod.rs"]
+pub mod thread_room;
+
+/// The bounds a capsule blob is held to before a slice of it is made.
+#[path = "capsule_blobs/mod.rs"]
+pub mod capsule_blobs;
