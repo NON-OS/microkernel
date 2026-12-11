@@ -18,13 +18,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_acpi_parser_other_dmar_andd
 
-/-- [core::num::{u8}::is_ascii_graphic]:
-    Source: '/rustc/library/core/src/num/mod.rs', lines 1103:4-1103:48
-    Name pattern: [core::num::{u8}::is_ascii_graphic]
-    Visibility: public -/
-@[rust_fun "core::num::{u8}::is_ascii_graphic"]
-axiom core.num.U8.is_ascii_graphic : Std.U8 → Result Bool
-
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::position]:
     Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 377:12-379:45
     Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::position]

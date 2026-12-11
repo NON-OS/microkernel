@@ -18,9 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_syscall_microkernel_data_name_shape
 
-/-- [core::num::{u8}::is_ascii_alphanumeric]:
-    Source: '/rustc/library/core/src/num/mod.rs', lines 924:4-924:53
-    Name pattern: [core::num::{u8}::is_ascii_alphanumeric]
-    Visibility: public -/
-@[rust_fun "core::num::{u8}::is_ascii_alphanumeric"]
-axiom core.num.U8.is_ascii_alphanumeric : Std.U8 → Result Bool

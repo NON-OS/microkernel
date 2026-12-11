@@ -18,9 +18,3 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 open nonos_m_arch_x86_64_acpi_aml_gpio_enumerate_uid
 
-/-- [core::num::{u8}::is_ascii_digit]:
-    Source: '/rustc/library/core/src/num/mod.rs', lines 958:4-958:46
-    Name pattern: [core::num::{u8}::is_ascii_digit]
-    Visibility: public -/
-@[rust_fun "core::num::{u8}::is_ascii_digit"]
-axiom core.num.U8.is_ascii_digit : Std.U8 → Result Bool

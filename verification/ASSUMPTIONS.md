@@ -231,10 +231,6 @@ have no detector. This file is one list by design, so it is longer than the
 | `lean-axiom:core.num.U64.saturating_mul` | lean-axiom | the Aeneas opaque model of `u64::saturating_mul`, an axiom of the extracted module SmpBootBudget. |
 | `lean-axiom:core.num.U64.saturating_mul` | lean-axiom | the Aeneas opaque model of `u64::saturating_mul`, an axiom of the extracted module SmpBootBudget. |
 | `lean-axiom:core.num.U64.wrapping_neg` | lean-axiom | the Aeneas opaque model of `u64::wrapping_neg`, an axiom of the extracted module Ct. |
-| `lean-axiom:core.num.U8.is_ascii_alphanumeric` | lean-axiom | the Aeneas opaque model of `core.num.U8.is_ascii_alphanumeric`, an axiom of the extracted module ModSyscallMicrokernelDataNameShape. |
-| `lean-axiom:core.num.U8.is_ascii_digit` | lean-axiom | the Aeneas opaque model of `core.num.U8.is_ascii_digit`, an axiom of the extracted modules ModArchX8664AcpiAmlGpioEnumerateUid, ModArchX8664AcpiDevicesI2cWalk. |
-| `lean-axiom:core.num.U8.is_ascii_graphic` | lean-axiom | the Aeneas opaque model of `core.num.U8.is_ascii_graphic`, an axiom of the extracted module ModArchX8664AcpiParserOtherDmarAndd. |
-| `lean-axiom:core.num.U8.is_ascii_uppercase` | lean-axiom | the Aeneas opaque model of `core.num.U8.is_ascii_uppercase`, an axiom of the extracted module ModArchX8664AcpiDevicesI2cWalk. |
 | `lean-axiom:core.num.U8.wrapping_neg` | lean-axiom | the Aeneas opaque model of `u8::wrapping_neg`, an axiom of the extracted module Ct. |
 | `lean-axiom:core.num.Usize.abs_diff` | lean-axiom | the Aeneas opaque model of `core.num.Usize.abs_diff`, an axiom of the extracted module ModSmpSpinVerdict. |
 | `lean-axiom:core.num.Usize.div_ceil` | lean-axiom | the Aeneas opaque model of `usize::div_ceil`, an axiom of the extracted module MemoryPagingConstantsAlignFuncs. |

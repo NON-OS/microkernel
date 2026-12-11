@@ -99,6 +99,23 @@ def core.num.U64.next_power_of_two (x : Std.U64) : Result Std.U64 := nextPow2 x
 @[rust_fun "core::num::{usize}::next_power_of_two"]
 def core.num.Usize.next_power_of_two (x : Std.Usize) : Result Std.Usize := nextPow2 x
 
+/-! The ASCII byte classes, as `core::num::{u8}` defines them: digits are
+`0`-`9`, upper case `A`-`Z`, lower case `a`-`z`, and graphic `!` to `~`. -/
+
+@[rust_fun "core::num::{u8}::is_ascii_digit"]
+def core.num.U8.is_ascii_digit (x : Std.U8) : Result Bool :=
+  ok (decide (48 ≤ x.val ∧ x.val ≤ 57))
+@[rust_fun "core::num::{u8}::is_ascii_uppercase"]
+def core.num.U8.is_ascii_uppercase (x : Std.U8) : Result Bool :=
+  ok (decide (65 ≤ x.val ∧ x.val ≤ 90))
+@[rust_fun "core::num::{u8}::is_ascii_alphanumeric"]
+def core.num.U8.is_ascii_alphanumeric (x : Std.U8) : Result Bool :=
+  ok (decide ((48 ≤ x.val ∧ x.val ≤ 57) ∨ (65 ≤ x.val ∧ x.val ≤ 90) ∨
+    (97 ≤ x.val ∧ x.val ≤ 122)))
+@[rust_fun "core::num::{u8}::is_ascii_graphic"]
+def core.num.U8.is_ascii_graphic (x : Std.U8) : Result Bool :=
+  ok (decide (33 ≤ x.val ∧ x.val ≤ 126))
+
 @[rust_fun "core::option::{core::option::Option<@T>}::map"]
 def core.option.Option.map {T : Type} {U : Type} {F : Type}
     (inst : core.ops.function.FnOnce F T U) (o : Option T) (f : F) : Result (Option U) :=
@@ -152,6 +169,16 @@ def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_r
     core.num.U64.is_power_of_two x ⦃ _ => True ⦄ := by simp [core.num.U64.is_power_of_two]
 @[step] theorem core.num.Usize.is_power_of_two_spec (x : Std.Usize) :
     core.num.Usize.is_power_of_two x ⦃ _ => True ⦄ := by simp [core.num.Usize.is_power_of_two]
+
+@[step] theorem core.num.U8.is_ascii_digit_spec (x : Std.U8) :
+    core.num.U8.is_ascii_digit x ⦃ _ => True ⦄ := by simp [core.num.U8.is_ascii_digit]
+@[step] theorem core.num.U8.is_ascii_uppercase_spec (x : Std.U8) :
+    core.num.U8.is_ascii_uppercase x ⦃ _ => True ⦄ := by simp [core.num.U8.is_ascii_uppercase]
+@[step] theorem core.num.U8.is_ascii_alphanumeric_spec (x : Std.U8) :
+    core.num.U8.is_ascii_alphanumeric x ⦃ _ => True ⦄ := by
+  simp [core.num.U8.is_ascii_alphanumeric]
+@[step] theorem core.num.U8.is_ascii_graphic_spec (x : Std.U8) :
+    core.num.U8.is_ascii_graphic x ⦃ _ => True ⦄ := by simp [core.num.U8.is_ascii_graphic]
 
 @[step] theorem core.option.Option.Insts.CoreOpsTry_traitTry.branch_spec {T : Type}
     (o : Option T) : core.option.Option.Insts.CoreOpsTry_traitTry.branch o ⦃ _ => True ⦄ := by

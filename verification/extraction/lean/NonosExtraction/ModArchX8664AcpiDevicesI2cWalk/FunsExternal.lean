@@ -42,20 +42,6 @@ axiom core.iter.traits.iterator.Iterator.position.default
   Clause0_Item Bool) :
   Self → P → Result ((Option Std.Usize) × Self)
 
-/-- [core::num::{u8}::is_ascii_uppercase]:
-    Source: '/rustc/library/core/src/num/mod.rs', lines 853:4-853:50
-    Name pattern: [core::num::{u8}::is_ascii_uppercase]
-    Visibility: public -/
-@[rust_fun "core::num::{u8}::is_ascii_uppercase"]
-axiom core.num.U8.is_ascii_uppercase : Std.U8 → Result Bool
-
-/-- [core::num::{u8}::is_ascii_digit]:
-    Source: '/rustc/library/core/src/num/mod.rs', lines 958:4-958:46
-    Name pattern: [core::num::{u8}::is_ascii_digit]
-    Visibility: public -/
-@[rust_fun "core::num::{u8}::is_ascii_digit"]
-axiom core.num.U8.is_ascii_digit : Std.U8 → Result Bool
-
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a [T]> for core::slice::iter::Windows<'a, T>}::position]:
     Source: '/rustc/library/core/src/slice/iter.rs', lines 1350:0-1350:39
     Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Windows<'a, @T>, &'a [@T]>}::position]
