@@ -55,6 +55,7 @@ mod power_off;
 mod prompt_buttons;
 mod prompt_view;
 pub mod prompts;
+mod review_prompt;
 #[cfg(feature = "desktop-dock")]
 pub mod shadow_reach;
 pub mod surface;

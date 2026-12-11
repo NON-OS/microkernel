@@ -142,6 +142,12 @@ shown.
   takes only from the desktop shell, after the person saw the stars and
   the words in its prompt and clicked. Its body is `u32 len | listing |
   u8 stars | text`.
+- The Marketplace window composes it (`w`, up to 280 printable
+  characters) and asks the shell to show it with `OP_ASK_REVIEW`
+  (0x0018), the same body. The shell checks the listing id, the stars
+  and the words by section 2, on one line, before the prompt rises, so
+  the person reads exactly what gets signed, and a window that is not
+  the Marketplace cannot raise it.
 - The market writes it only for an app the kernel reports installed, and
   names the release an install of it takes, the first of its listing. A
   release pinned by its chunk root alone names no package and gets no

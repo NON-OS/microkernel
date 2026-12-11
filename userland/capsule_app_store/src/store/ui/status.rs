@@ -46,6 +46,10 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
     let enter = current.map_or(&b"Install"[..], |l| l.progress.button(l.ready));
     let idle = current.is_some_and(|l| l.progress.needs_installed_system());
     let mut keys = alloc::vec::Vec::with_capacity(96);
+    if state.draft.is_some() {
+        keys.extend_from_slice(crate::store::draft::KEYS);
+        return said(fb, state, lane, &keys);
+    }
     keys.extend_from_slice(b"up/down select    ");
     if !idle {
         keys.extend_from_slice(b"Enter ");
@@ -57,13 +61,17 @@ pub fn paint(fb: &mut PaintBuffer, state: &State) {
         keys.extend_from_slice(b"d download direct    ");
     }
     if current.is_some_and(|l| l.progress == Progress::Installed) {
-        keys.extend_from_slice(b"u remove    ");
+        keys.extend_from_slice(b"u remove    w review    ");
     }
     keys.extend_from_slice(b"/ search    r refresh    Esc close");
-    /* The answer to the last request sits opposite the keys. */
+    said(fb, state, lane, &keys);
+}
+
+/// The keys, with the answer to the last request opposite them.
+fn said(fb: &mut PaintBuffer, state: &State, lane: Rect, keys: &[u8]) {
     let taken = answer(fb, state, lane);
-    let room = lane.w.saturating_sub(if taken == 0 { 0 } else { taken + pad });
-    Label::new(as_str(&keys)).ink(Ink::Muted).draw(fb, Rect { w: room, ..lane });
+    let room = lane.w.saturating_sub(if taken == 0 { 0 } else { taken + metrics().status_pad_x });
+    Label::new(as_str(keys)).ink(Ink::Muted).draw(fb, Rect { w: room, ..lane });
 }
 
 /// The answer to the last request as an accent pill at the right end of

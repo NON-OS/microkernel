@@ -30,6 +30,10 @@ use super::state::State;
 const KEY_SLASH: u32 = b'/' as u32;
 
 pub fn on_key(state: &mut State, code: u32) -> EventOutcome {
+    // A review being written takes every key, Esc included.
+    if let Some(changed) = state.draft_key(code) {
+        return if changed { EventOutcome::Repaint } else { EventOutcome::Idle };
+    }
     // The field takes the keyboard while open.
     if state.search.active {
         if let Some(outcome) = typing(state, code) {

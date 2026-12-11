@@ -67,6 +67,9 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32
             top = super::price_lines::paint(fb, p, left, room, top);
         }
         top = super::reviews::paint(fb, listing, (left, room), top);
+        if let Some(draft) = state.draft.as_ref().filter(|d| d.listing == listing.id) {
+            top = super::review_draft::paint(fb, draft, (left, room), top);
+        }
         top += drop(BEFORE_DESCRIPTION);
         let description = as_str(&d.description);
         for (start, end) in text::wrap(description, room, m.small_px).into_iter().take(4) {

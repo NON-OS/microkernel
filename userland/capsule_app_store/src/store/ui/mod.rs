@@ -36,6 +36,7 @@ mod hover_look;
 pub mod metrics;
 mod price_lines;
 mod proof_pane;
+mod review_draft;
 mod reviews;
 mod rows;
 mod standing;

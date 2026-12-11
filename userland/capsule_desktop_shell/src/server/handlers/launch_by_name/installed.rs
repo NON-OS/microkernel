@@ -30,7 +30,7 @@ use crate::state::Context;
 pub(super) const PROMPT_UP: &[u8] = b"A prompt is already open: answer it first";
 
 pub(super) fn installed(ctx: &mut Context, name: Vec<u8>) -> (Status, Vec<u8>) {
-    let up = ctx.pending.pending_pkg_install.is_some() || ctx.pending.trust_ask.is_some();
+    let up = ctx.pending.pending_pkg_install.is_some() || ctx.pending.asked();
     if ctx.pending.pending_consent.is_some() || up {
         return (Status::Refused, PROMPT_UP.to_vec());
     }

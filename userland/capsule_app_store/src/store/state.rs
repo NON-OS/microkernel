@@ -65,6 +65,9 @@ pub struct State {
     pub proofs: super::proof::Proofs,
     /// An app built here the Terminal was asked to start, its answer awaited.
     pub starting: Option<super::local_start::Pending>,
+    /// The review being written for the app selected, which takes the
+    /// keyboard while open (draft.rs).
+    pub draft: Option<super::draft::Draft>,
     /// The pointer over the content, fed by every move, press and release.
     pub pointer: Pointer,
     /// What is under the pointer, so a move repaints only when it changes.
