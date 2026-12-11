@@ -47,3 +47,35 @@ def build_reference(token, treasury):
 
 def build_pair(token, team):
     return build(token, team), build_reference(token, team)
+
+
+JURY_ARTIFACT = os.path.join(HERE, "..", "..", "package", "contracts", "out",
+                             "NoxJury.sol", "NoxJury.json")
+
+
+def _deploy_artifact(path, types, values, name):
+    with open(path) as f:
+        art = json.load(f)
+    code = bytes.fromhex(art["bytecode"]["object"].removeprefix("0x")) + encode(types, values)
+    addr, _ = boa.env.deploy_code(bytecode=code)
+    return ABIContractFactory.from_abi_dict(art["abi"], name=name).at(addr)
+
+
+def build_reference_court(token, team, jury_fee):
+    """Reference bond (the test double), settlement at 10% and NoxJury, paired
+    with each other at deployment as the product are."""
+    eoa = str(boa.env.eoa)
+    planned = next_address(eoa, 1)
+    planned_jury = next_address(eoa, 2)
+    bond = boa.load(os.path.join(HERE, "harness", "bond.vy"), planned, SEAT)
+    bond.pair_jury(planned_jury, token.address)
+    s = _deploy_artifact(ARTIFACT, ["address", "address", "address", "address", "address",
+                                    "address", "uint16", "uint256", "uint256"],
+                         [token.address, bond.address, planned_jury, team, ROLE, ROLE, FEE_BPS,
+                          jury_fee, CAP_START], "NoxWorkSettlementRef")
+    jury = _deploy_artifact(JURY_ARTIFACT, ["address", "address", "address[]"],
+                            [bond.address, s.address, []], "NoxJuryRef")
+    assert str(s.address) == planned and str(jury.address) == planned_jury
+    m = Market(token, bond, s, team)
+    m.jury = jury
+    return m
