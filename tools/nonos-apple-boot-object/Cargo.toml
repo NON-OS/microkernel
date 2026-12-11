@@ -1,0 +1,45 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# Appends a signed, attested aarch64 kernel to the raw Apple first stage in
+# the layout the stage reads (nonos-apple-stage1/src/carry.rs), after
+# checking the kernel with the code of the stage against the keys and the
+# rollback floor the stage was built with. The result is the boot.bin that
+# sign-kernel --boot-object signs and nonos-install-mac places.
+[package]
+name = "nonos-apple-boot-object"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0-or-later"
+
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "nonos-apple-boot-object"
+path = "src/main.rs"
+
+# The checks of the stage are mounted from its sources, with the loader image
+# format and signature message they mount in turn.
+[dependencies]
+blake3 = "1.5"
+ed25519-dalek = { version = "2.1.1", default-features = false }
+sha2 = "0.10"
+nonos-attest-path = { path = "../../nonos-attest-path" }
+nonos-mldsa65 = { path = "../../nonos-mldsa65" }
+
+# A test kernel is signed and attested with the tools' own library code.
+[dev-dependencies]
+nonos-sign-kernel = { path = "../../nonos-bootloader/tools/sign-kernel" }
+nonos_capsule_sign = { package = "nonos-sign", path = "../../nonos-sign" }
+embed-trailer = { path = "../../nonos-bootloader/tools/embed-trailer" }
+ed25519-dalek-signer = { package = "ed25519-dalek", version = "3.0.0" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(feature, values("dev-attest"))'] }
+
+[package.metadata.nonos]
+test-lane = true

@@ -1,0 +1,105 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A kernel signed and attested by the tools' own library code under
+//! throwaway keys, and a stage ELF that holds one symbol.
+
+use ed25519_dalek_signer::{Signer as _, SigningKey};
+use embed_trailer::{assemble_attested_image, SignedKernel};
+use nonos_apple_boot_object::Trust;
+use nonos_capsule_sign::algs::mldsa65::MlDsa65;
+use nonos_capsule_sign::algs::Signer as _;
+use nonos_sign_kernel::constants::SIG_ALG_ED25519_MLDSA65;
+use nonos_sign_kernel::{release_signature_blob, signed_message};
+
+pub struct Keys {
+    ed: SigningKey,
+    pq_pub: Vec<u8>,
+    pq_seed: Vec<u8>,
+}
+
+impl Keys {
+    pub fn new(seed: u8) -> Self {
+        let pair = MlDsa65::keygen_random().expect("ML-DSA-65 keypair");
+        Keys { ed: SigningKey::from_bytes(&[seed; 32]), pq_pub: pair.pubkey, pq_seed: pair.seed }
+    }
+
+    pub fn trust(&self, floor: u32) -> Trust {
+        Trust {
+            ed25519: self.ed.verifying_key().to_bytes(),
+            mldsa65: Box::new(self.pq_pub.as_slice().try_into().expect("ML-DSA-65 key length")),
+            floor,
+        }
+    }
+
+    /// An ELF-shaped kernel signed at `index`, with a trailer when `attested`.
+    pub fn kernel(&self, index: u32, attested: bool) -> Vec<u8> {
+        let mut elf = vec![0x5Au8; 4096];
+        elf[..4].copy_from_slice(b"\x7fELF");
+        let message = signed_message(&elf, index);
+        let ed_sig = self.ed.sign(&message).to_bytes();
+        let pq_sig = MlDsa65::sign(&self.pq_seed, &message).expect("ML-DSA-65 signature");
+        let ed_pub = self.ed.verifying_key().to_bytes();
+        let signature = release_signature_blob(&ed_pub, &ed_sig, &self.pq_pub, &pq_sig);
+        let signed = SignedKernel {
+            raw_bytes: Vec::new(),
+            kernel_bytes: elf,
+            signature,
+            signature_algorithm: SIG_ALG_ED25519_MLDSA65,
+            rollback_index: index,
+        };
+        let mut trailer = nonos_attest_path::MAGIC_V4.to_vec();
+        trailer.resize(256, 0xA5);
+        if !attested {
+            trailer.clear();
+        }
+        assemble_attested_image(&signed, trailer).data
+    }
+}
+
+/// A little-endian aarch64 ELF64 whose symbol table holds `name` = `value`.
+pub fn stage_elf(name: &str, value: u64) -> Vec<u8> {
+    let mut strtab = vec![0u8];
+    strtab.extend_from_slice(name.as_bytes());
+    strtab.push(0);
+    let mut symtab = vec![0u8; 24];
+    let mut sym = [0u8; 24];
+    sym[..4].copy_from_slice(&1u32.to_le_bytes());
+    sym[8..16].copy_from_slice(&value.to_le_bytes());
+    symtab.extend_from_slice(&sym);
+    let (sym_off, str_off) = (64u64, 64 + symtab.len() as u64);
+    let shoff = str_off + strtab.len() as u64;
+    let mut elf = vec![0u8; 64];
+    elf[..6].copy_from_slice(b"\x7fELF\x02\x01");
+    elf[0x12..0x14].copy_from_slice(&183u16.to_le_bytes());
+    elf[0x28..0x30].copy_from_slice(&shoff.to_le_bytes());
+    elf[0x3A..0x3C].copy_from_slice(&64u16.to_le_bytes());
+    elf[0x3C..0x3E].copy_from_slice(&3u16.to_le_bytes());
+    elf.extend_from_slice(&symtab);
+    elf.extend_from_slice(&strtab);
+    let section = |kind: u32, off: u64, size: u64, link: u32| {
+        let mut h = [0u8; 64];
+        h[4..8].copy_from_slice(&kind.to_le_bytes());
+        h[0x18..0x20].copy_from_slice(&off.to_le_bytes());
+        h[0x20..0x28].copy_from_slice(&size.to_le_bytes());
+        h[0x28..0x2C].copy_from_slice(&link.to_le_bytes());
+        h
+    };
+    elf.extend_from_slice(&[0u8; 64]);
+    elf.extend_from_slice(&section(2, sym_off, symtab.len() as u64, 2));
+    elf.extend_from_slice(&section(3, str_off, strtab.len() as u64, 0));
+    elf
+}

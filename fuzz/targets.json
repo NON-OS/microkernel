@@ -443,6 +443,14 @@
     {
       "crate": "userland/igc_proofs",
       "target": "igc_rx"
+    },
+    {
+      "crate": "tools/nonos-apple-boot-object",
+      "target": "stage_elf"
+    },
+    {
+      "crate": "tools/nonos-apple-boot-object",
+      "target": "boot_object"
     }
   ],
   "not_in_ci": [

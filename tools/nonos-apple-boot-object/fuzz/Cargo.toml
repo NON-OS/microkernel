@@ -1,0 +1,28 @@
+[package]
+name = "nonos-apple-boot-object-fuzz"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+nonos-apple-boot-object = { path = ".." }
+
+[[bin]]
+name = "stage_elf"
+path = "fuzz_targets/stage_elf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "boot_object"
+path = "fuzz_targets/boot_object.rs"
+test = false
+doc = false
+bench = false
+
+[workspace]
