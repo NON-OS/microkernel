@@ -24,7 +24,7 @@ use std::path::Path;
 use super::args::Args;
 use super::bench_one::one;
 use super::machine::keyring;
-use super::pins::{check_pins, keep_pins, pins};
+use super::pins::{check_pins, ids, keep_pins, pins};
 use super::run::{config, engine};
 use crate::bench::{projects, summary, Entry};
 
@@ -36,6 +36,7 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
     let mut llama = engine(a)?;
     // Hashed once: the folder of each project keeps the same lock.
     let pinned = pins(a, &cfg.models)?;
+    let models = ids(&pinned);
     let mut entries = Vec::new();
     for p in projects(suite)? {
         if !only.is_empty() && !only.iter().any(|o| p.name.starts_with(o)) {
@@ -52,7 +53,7 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
         };
         keep_pins(&dir, &pinned)?;
         eprintln!(
-            "{} tier {} autonomous {} ({}/{} sealed)",
+            "{} tier {} autonomous {} ({}/{} sealed) {models}",
             entry.name,
             entry.tier,
             entry.autonomous(),
@@ -61,9 +62,13 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
         );
         entries.push(entry);
     }
-    let engine_name = cfg.models.join(" / ");
-    let (json, text) = summary(&entries, &engine_name);
-    let lines: String = entries.iter().map(|e| e.json().to_string() + "\n").collect();
+    let (json, text) = summary(&entries, &models);
+    let line = |e: &Entry| {
+        let mut j = e.json();
+        j["models"] = models.clone().into();
+        j.to_string() + "\n"
+    };
+    let lines: String = entries.iter().map(line).collect();
     fs::write(runs.join("results.jsonl"), lines).map_err(|e| e.to_string())?;
     fs::write(runs.join("summary.json"), json.to_string()).map_err(|e| e.to_string())?;
     fs::write(runs.join("summary.txt"), &text).map_err(|e| e.to_string())?;

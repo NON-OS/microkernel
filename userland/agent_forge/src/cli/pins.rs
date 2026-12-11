@@ -61,6 +61,17 @@ pub fn pins(a: &Args, models: &[String; 4]) -> Result<String, String> {
     Ok(out)
 }
 
+/// The models of a lock in one line, the model of each role with the start of
+/// the SHA-256 that is its id (abi/engine.toml names a model by it):
+/// `planner=<model>@<12 hex> coder=...`.
+pub fn ids(pins: &str) -> String {
+    let id = |l: &str| match l.split_whitespace().collect::<Vec<_>>().as_slice() {
+        [role, model, _, sha, ..] => format!("{role}={model}@{}", &sha[..sha.len().min(12)]),
+        _ => l.to_string(),
+    };
+    pins.lines().map(id).collect::<Vec<_>>().join(" ")
+}
+
 /// Refuses to go on with a run made with other models than `pins`.
 pub fn check_pins(dir: &Path, pins: &str) -> Result<(), String> {
     match fs::read_to_string(dir.join("models.lock")) {

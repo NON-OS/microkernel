@@ -43,7 +43,7 @@ pub use check::check;
 pub use examples::examples;
 pub use machine::{bytes, keyring, machine};
 pub use pack::pack;
-pub use pins::{check_pins, keep_pins, lock, pins};
+pub use pins::{check_pins, ids, keep_pins, lock, pins};
 pub use project::{read_project, seal_root_of};
 pub use replay::replay;
 pub use run::{config, engine, run};

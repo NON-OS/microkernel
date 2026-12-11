@@ -20,7 +20,7 @@
 
 use std::fs;
 
-use agent_forge::cli::{lock, pins, Args};
+use agent_forge::cli::{config, ids, lock, pins, Args};
 use nonos_hash::sha256;
 
 use crate::scratch::Scratch;
@@ -69,4 +69,34 @@ fn a_run_pins_its_models_and_refuses_to_go_on_with_others() {
 
     let missing = ["small", "absent", "small", "small"].map(String::from);
     assert!(pins(&args, &missing).is_err_and(|e| e.contains("coder's model absent")));
+}
+
+#[test]
+fn the_coder_role_resolves_to_the_configured_model_and_its_id_is_logged() {
+    let s = Scratch::new("pins-coder");
+    let dir = s.path();
+    for f in ["small.gguf", "big.gguf"] {
+        fs::write(dir.join(f), f).unwrap_or_else(|e| panic!("{e}"));
+    }
+    let list = format!("small {d}/small.gguf\nbig tide {d}/big.gguf\n", d = dir.display());
+    fs::write(dir.join("models.txt"), list).unwrap_or_else(|e| panic!("{e}"));
+    let argv = ["--models", &dir.join("models.txt").display().to_string(), "--coder", "big"]
+        .map(String::from);
+    let argv = [
+        argv.to_vec(),
+        ["planner", "tester", "reviewer"]
+            .iter()
+            .flat_map(|r| [format!("--{r}"), "small".to_string()])
+            .collect(),
+    ]
+    .concat();
+    let args = Args::parse(argv.into_iter()).unwrap_or_else(|e| panic!("{e}"));
+    let cfg = config(&args).unwrap_or_else(|e| panic!("{e}"));
+    assert_eq!(cfg.models[1], "big", "the coder is the model --coder names");
+    let line = ids(&pins(&args, &cfg.models).unwrap_or_else(|e| panic!("{e}")));
+    let big = hexed(&sha256(b"big.gguf"));
+    assert!(line.contains(&format!("coder=big@{}", &big[..12])), "{line}");
+    assert!(
+        line.starts_with("planner=small@") && line.ends_with(&hexed(&sha256(b"small.gguf"))[..12])
+    );
 }
