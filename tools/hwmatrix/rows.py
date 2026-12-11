@@ -50,10 +50,11 @@ DEVICE_ROWS = [
     nic("e1000"),
     nic("e1000e"),
     nic("rtl8139"),
-    # The stick on xHCI is the boot medium, served by driver.usb_msc0, as in
-    # scripts/bootmatrix USB cells.
-    vary(BASELINE, "x86-dev-xhci-usb-storage", "device", usb_boot=True,
-         expect=("[USB-MSC] port ", ": bound, "), covers=("qemu-xhci", "usb-storage")),
+    # The store on a USB stick on xHCI, served by driver.usb_msc0, as in
+    # scripts/bootmatrix USB cells; the block layer says it settled there.
+    vary(BASELINE, "x86-dev-xhci-usb-storage", "device", usb_data=True,
+         expect=("[BLOCK] NONOS disk on USB mass storage (driver.usb_msc0)",),
+         covers=("qemu-xhci", "usb-storage")),
     vary(BASELINE, "x86-dev-tpm-crb", "device", tpm=True,
          expect=("[TPM] interface CRB at",), covers=("tpm-crb",)),
     vary(BASELINE, "x86-dev-tpm-tis", "device", tpm=True, lanes=("tpm-tis",),

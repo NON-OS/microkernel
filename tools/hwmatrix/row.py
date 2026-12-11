@@ -46,9 +46,9 @@ class Row:
     tpm: bool = False
     # A blank NVMe disk beside the stick (nonos-qemu --install-target).
     nvme: bool = False
-    # Boot from the sealed stick plugged into the xHCI controller, as a live
-    # boot from a USB stick does (nonos-qemu --stick --usb).
-    usb_boot: bool = False
+    # The data disk, which holds the store, on the xHCI controller as USB
+    # mass storage in place of virtio-blk (nonos-qemu --usb-data).
+    usb_data: bool = False
     # A second SATA disk on the ICH9 AHCI of the q35, port 1 (the stick is port 0).
     sata: bool = False
     # Lines the kernel or a driver must write once it serves the device.
@@ -67,7 +67,7 @@ class Row:
             "arch": self.arch, "machine": self.machine, "cpu": self.cpu or "launcher default",
             "firmware": self.firmware, "mem_gb": self.mem_gb, "smp": self.smp,
             "lanes": list(self.lanes), "tpm": self.tpm, "nvme": self.nvme, "sata": self.sata,
-            "usb_boot": self.usb_boot,
+            "usb_data": self.usb_data,
             "covers": list(self.covers), "image": self.image,
         }
 

@@ -27,7 +27,7 @@ from nonos_qemu import lanes
 
 # Which Row fields each axis may change (expect and covers follow the axis).
 AXIS_FIELDS = {"cpu": {"cpu"}, "firmware": {"firmware"}, "memory": {"mem_gb"}, "smp": {"smp"},
-               "device": {"lanes", "tpm", "nvme", "sata", "image", "usb_boot"}, "baseline": set()}
+               "device": {"lanes", "tpm", "nvme", "sata", "image", "usb_data"}, "baseline": set()}
 FREE = {"name", "axis", "expect", "covers", "spawn"}
 DEVICES = {"nvme", "ahci", "virtio-blk", "virtio-net", "e1000", "e1000e", "rtl8139", "qemu-xhci",
            "usb-storage", "intel-hda", "tpm-crb", "tpm-tis"}
@@ -61,8 +61,7 @@ class Table(unittest.TestCase):
             self.assertEqual(argv[argv.index("--mem") + 1], f"{row.mem_gb}G")
             self.assertEqual("--tpm" in argv, row.tpm)
             self.assertEqual("--install-target" in argv, row.nvme)
-            self.assertEqual("--usb" in argv and "--stick" in argv, row.usb_boot)
-            self.assertEqual("--fresh" in argv, not row.usb_boot)
+            self.assertEqual("--usb-data" in argv, row.usb_data)
             words = shlex.split(launch.environment(row, "sata.img", base={})["NONOS_QEMU_EXTRA"])
             self.assertEqual("-cpu" in words, bool(row.cpu))
             self.assertEqual("ide-hd,bus=ide.1,drive=hwm-sata" in words, row.sata)
