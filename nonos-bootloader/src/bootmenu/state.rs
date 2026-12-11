@@ -16,6 +16,7 @@
 
 //! What the menu shows: the selection, the countdown, and what to repaint.
 
+use crate::display::look::still;
 use crate::loader::file::BootDevice;
 use crate::security::SecurityContext;
 
@@ -55,7 +56,7 @@ impl<'a> Frame<'a> {
             default,
             remaining_s: total_s,
             total_s,
-            intro: true,
+            intro: !still(),
             sec,
             boot,
             dma_consent,

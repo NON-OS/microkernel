@@ -115,4 +115,4 @@ pub fn paint(
 
 #[path = "menu_update.rs"]
 mod update;
-pub use update::{navigate, paint_updates, Nav};
+pub use update::{navigate, paint_initial, paint_updates, Nav};
