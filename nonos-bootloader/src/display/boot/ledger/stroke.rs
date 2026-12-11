@@ -24,7 +24,7 @@
 use alloc::vec;
 
 use super::model::{Ledger, Outcome};
-use super::tone::{GHOST, WHITE};
+use super::tone::{ghost, whole};
 use crate::display::fx::mix;
 use crate::display::gop::{get_dimensions, put_pixel};
 use crate::display::ink::at;
@@ -89,12 +89,12 @@ pub fn draw(l: &Ledger) {
                     let across = (x * 600 + (mh - y) * 400 * mw / mh) / mw;
                     let k = (across as i32 - s as i32).unsigned_abs();
                     if k < 140 {
-                        c = mix(c, WHITE, (140 - k) * t * (255 - z) / 255 / 140 * 2 / 5);
+                        c = mix(c, whole(), (140 - k) * t * (255 - z) / 255 / 140 * 2 / 5);
                     }
                 }
             } else if z > 0 {
                 let lit = turn(x as f32 + 0.5 - cx, y as f32 + 0.5 - cy) < shown;
-                c = mix(c, if lit { CYAN } else { GHOST }, z);
+                c = mix(c, if lit { CYAN } else { ghost() }, z);
             }
             put_pixel(x0 + x, y0 + y, c);
         }

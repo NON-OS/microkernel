@@ -29,6 +29,7 @@ pub struct UefiInitResult {
 
 pub fn run_uefi_init(st: &mut SystemTable<Boot>) -> UefiInitResult {
     let gop_available = init_gop(st);
+    crate::display::look::set_look(crate::boot_entry::look(st.runtime_services()));
     init_logger(st);
     log_info("boot", "UEFI services initialized");
     report_gop_mode();

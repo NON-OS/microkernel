@@ -30,7 +30,7 @@ fn line(label: &'static [u8], value: &[u8], ms: u32) -> Line {
     Line { label, value: Text::new().push(value), ms, status: Status::Pending, age_ms: 10_000 }
 }
 
-fn ledger(passed: usize, w: u32, h: u32) -> Ledger {
+pub fn ledger(passed: usize, w: u32, h: u32) -> Ledger {
     let mut lines = [
         line(b"SIGNATURE", b"3F9A1C07D2E21B55A0C4", 12),
         line(b"MEASURE", b"6F1C3A9E52D708B4E1F09C2D", 31),

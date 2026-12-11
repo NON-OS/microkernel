@@ -18,6 +18,7 @@ use uefi::prelude::*;
 use uefi::proto::console::text::{Input, Key, ScanCode};
 
 use super::nav::Nav;
+use crate::display::look;
 
 pub(super) fn poll(bs: &BootServices) -> Nav {
     let Ok(handle) = bs.get_handle_for_protocol::<Input>() else {
@@ -49,6 +50,9 @@ fn printable(ch: u16) -> Nav {
         Some('w') | Some('W') | Some('k') | Some('K') => Nav::Up,
         Some('s') | Some('S') | Some('j') | Some('J') => Nav::Down,
         Some(d @ '1'..='9') => Nav::Jump(d as usize - '1' as usize),
+        Some('t') | Some('T') => Nav::Look(look::LARGE),
+        Some('c') | Some('C') => Nav::Look(look::CONTRAST),
+        Some('m') | Some('M') => Nav::Look(look::STILL),
         Some(_) => Nav::Stop,
         None => Nav::None,
     }

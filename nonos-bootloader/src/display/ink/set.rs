@@ -21,7 +21,8 @@
 use super::atlas::{face, kern, Face};
 use super::glyph::{coverage, glyph};
 use super::linear::mix_linear;
-use crate::display::gop::{get_dimensions, get_pixel, put_pixel};
+use super::optical::step;
+use crate::display::gop::{get_pixel, put_pixel};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Role {
@@ -41,24 +42,6 @@ pub enum Role {
 /// label, value (which the telemetry row shares), verified and time.
 const FIRST: usize = 28;
 const ROLES: usize = 4;
-/// The optical steps in 1/1000 of the 1080 line size.
-const STEPS: [u32; 7] = [710, 830, 1000, 1170, 1330, 1600, 2000];
-
-/// The scale of the screen against 1080 lines, in 1/1000.
-pub fn scale() -> u32 {
-    get_dimensions().1 * 1000 / 1080
-}
-
-/// A length given at 1080 lines, at the size of this screen.
-pub fn at(px: u32) -> u32 {
-    (px * scale() + 500) / 1000
-}
-
-fn step() -> usize {
-    let s = scale();
-    (0..STEPS.len()).min_by_key(|&i| STEPS[i].abs_diff(s)).unwrap_or(2)
-}
-
 pub fn role_face(r: Role) -> Option<Face> {
     let i = match r {
         Role::Label => 0,

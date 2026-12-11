@@ -24,6 +24,8 @@ pub enum Nav {
     /// A digit key: the entry at this index.
     Jump(usize),
     Enter,
+    /// A look bit to flip (display/look.rs).
+    Look(u8),
     /// A key that only stops the countdown.
     Stop,
     None,

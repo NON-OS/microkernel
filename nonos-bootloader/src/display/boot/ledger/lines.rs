@@ -22,9 +22,9 @@
 
 use super::model::{Ledger, Line, Outcome, Status, ARRIVE_MS};
 use super::stroke::place;
-use super::tone::{fade, FAINT, LABEL, VALUE};
+use super::tone::{bad, fade, faint, label, value};
 use crate::display::gop::{fill_rect, get_dimensions};
-use crate::display::ink::palette::{BAD, CYAN};
+use crate::display::ink::palette::CYAN;
 use crate::display::ink::{at, role_metrics, set, set_width, track, Role};
 use crate::display::text::Text;
 use nonos_brand_spec::motion::{ease, progress, Curve, ONE};
@@ -61,7 +61,7 @@ pub fn state(x: u32, y: u32, s: u32, st: Status, k: u32) {
             fill_rect(x, y + s / 2, s, t, fade(crate::display::ink::palette::WARN, k))
         }
         Status::Pending | Status::Running => {
-            let c = fade(FAINT, k);
+            let c = fade(faint(), k);
             fill_rect(x, y, s, t, c);
             fill_rect(x, y + s - t, s, t, c);
             fill_rect(x, y, t, s, c);
@@ -69,8 +69,8 @@ pub fn state(x: u32, y: u32, s: u32, st: Status, k: u32) {
         }
         Status::Refused => {
             for i in 0..s {
-                fill_rect(x + i, y + i, t + t / 2, t, fade(BAD, k));
-                fill_rect(x + s - 1 - i, y + i, t + t / 2, t, fade(BAD, k));
+                fill_rect(x + i, y + i, t + t / 2, t, fade(bad(), k));
+                fill_rect(x + s - 1 - i, y + i, t + t / 2, t, fade(bad(), k));
             }
         }
     }
@@ -82,11 +82,11 @@ fn line(l: &Ledger, n: &Line, y: u32) {
     let k = ease(Curve::Settle, progress(n.age_ms, ARRIVE_MS));
     let y = y + at(4) * (ONE - k) / ONE;
     let red = n.status == Status::Refused;
-    let tone = |c: u32| fade(if red { BAD } else { c }, k);
-    set(x0, y, n.label, Role::Label, tone(LABEL), track(Role::Label, 80));
+    let tone = |c: u32| fade(if red { bad() } else { c }, k);
+    set(x0, y, n.label, Role::Label, tone(label()), track(Role::Label, 80));
     let vy = y + lm.ascent - vm.ascent;
     if !l.compact || red {
-        set(x0 + at(200), vy, short(n.value.as_bytes()).as_bytes(), Role::Value, tone(VALUE), 0);
+        set(x0 + at(200), vy, short(n.value.as_bytes()).as_bytes(), Role::Value, tone(value()), 0);
     }
     let s = at(10);
     /* The square sits on the cap height of the label, centred. */
@@ -98,7 +98,7 @@ fn line(l: &Ledger, n: &Line, y: u32) {
         _ => return,
     };
     let width = set_width(caption.as_bytes(), Role::Value, 0);
-    set(x1 - s - at(16) - width, vy, caption.as_bytes(), Role::Value, tone(LABEL), 0);
+    set(x1 - s - at(16) - width, vy, caption.as_bytes(), Role::Value, tone(label()), 0);
 }
 
 pub fn draw(l: &Ledger) {

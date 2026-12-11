@@ -27,7 +27,7 @@ use super::state::LIVE;
 const FRAMES: u32 = 30;
 const FRAME_US: usize = 20_000;
 
-/// Run the beat, waiting with `stall`. Returns whether the ledger was the
+/// Run the beat, waiting with `stall`; with a still look, only its end. Returns whether the ledger was the
 /// boot screen; when it was not, nothing is drawn.
 pub fn verified(stall: impl Fn(usize)) -> bool {
     let mut frame = {
@@ -42,7 +42,8 @@ pub fn verified(stall: impl Fn(usize)) -> bool {
         live.ledger.outcome = Outcome::Verified;
         live.ledger
     };
-    for f in 0..=FRAMES {
+    let still = crate::display::look::still();
+    for f in (0..=FRAMES).filter(|_| !still) {
         frame.sweep = Some(f * 1000 / FRAMES);
         draw_band(&frame);
         if f < FRAMES {

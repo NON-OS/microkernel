@@ -17,8 +17,8 @@
 //! The ledger as the loader drives it: the clock calibrated, the screen
 //! started, values noted and stages reported, each event redrawing only the
 //! band of the mark and the lines, then the verified beat. The passed lines
-//! show as cyan squares down the right edge of the column, and a band
-//! redraw costs less than the whole screen.
+//! show as cyan squares down the right edge of the column. The cost of a
+//! band redraw against the whole screen is printed.
 
 use boot_screen_proofs::display::boot::ledger::SIGNATURE;
 use boot_screen_proofs::display::boot::ledger::{self, live, IMAGE, MEASURE, PROOF, ROLLBACK};
