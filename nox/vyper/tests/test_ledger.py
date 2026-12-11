@@ -113,3 +113,34 @@ def test_fee_token_refused(team):
 def test_constructor_rejects_bad_cap(token, team, args):
     with boa.reverts("bad cap"):
         load("ledger_harness.vy", token.address, team, *args)
+
+
+def test_cap_boundaries_across_a_doubling(token, ledger):
+    """Exactly at the cap holds, one wei over reverts, one second before
+    the first year the cap is unchanged, and at the year it doubles."""
+    g = boa.env.evm.patch.timestamp
+    fund(token, ledger, BUYER, 2 * CAP_START + 1)
+    with boa.env.prank(BUYER):
+        ledger.hold(CAP_START)
+        with boa.reverts("over cap"):
+            ledger.hold(1)
+    boa.env.evm.patch.timestamp = g + YEAR - 1
+    assert ledger.cap() == CAP_START
+    with boa.env.prank(BUYER), boa.reverts("over cap"):
+        ledger.hold(1)
+    boa.env.evm.patch.timestamp = g + YEAR
+    assert ledger.cap() == 2 * CAP_START
+    with boa.env.prank(BUYER):
+        ledger.hold(CAP_START)
+        with boa.reverts("over cap"):
+            ledger.hold(1)
+    assert ledger.held() == 2 * CAP_START
+
+
+def test_ceiling_holds_after_saturation(token, team):
+    led = load("ledger_harness.vy", token.address, team, 3, 10)
+    g = boa.env.evm.patch.timestamp
+    assert [led.cap_at(g + k * YEAR) for k in range(4)] == [3, 6, 10, 10]
+    assert led.cap_at(g + 2**63) == 10
+    with boa.reverts("bad cap"):
+        load("ledger_harness.vy", token.address, team, 11, 10)

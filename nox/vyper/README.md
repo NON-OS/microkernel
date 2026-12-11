@@ -63,6 +63,16 @@ yet.
 
 CI runs the same steps in `.github/workflows/nox-vyper.yml`.
 
+## Why the seq of a voucher is not checked
+
+A voucher signs a cumulative total the payer authorises, and a settlement
+pays only the excess of that total over what the channel has already
+settled, never more than was deposited. An old, repeated or reordered
+voucher therefore pays nothing, whatever its `seq`. `seq` and `usageRoot`
+are signed so the receipt chain of the meter can cite the exact voucher; the
+reference contract does not check `seq` either, and a check on it would
+protect no wei that the cumulative rule does not already protect.
+
 ## Symbolic checks
 
 ```sh
@@ -106,10 +116,10 @@ they do; each new echidna and medusa release is retried against `src/`.
 | Test | Property | Lean theorem |
 |---|---|---|
 | `test_fee_split.py` | the split equals the spec on 7,000 fuzzed amounts over all of `uint256` and 12 boundaries | `split_sum`, `team_bounds`, `creators_bounds`, `work_bounds`, `split_exact` |
-| `test_ledger.py` | cap schedule, exact settlement credits, pull payouts, exact pool shares, rolls, fee tokens refused | `capAt_eq`, `settle_pays`, `withdraw_own` |
+| `test_ledger.py` | cap schedule, exactly at the cap and one wei over, the second before and at a doubling, saturation at the ceiling, a ceiling below the start refused, exact settlement credits, pull payouts, exact pool shares, rolls, fee tokens refused | `capAt_eq`, `settle_pays`, `withdraw_own` |
 | `test_no_privilege.py` | the check passes `src/` and refuses 13 privileged patterns and 500 fuzzed stored-address gates; allows per-object roles | `caller_irrelevant`, `team_no_power` |
 | `test_orders.py` | pairing with the bond, signed listings and refused statements, a paid install settled with the exact split, escrow by confirmation and by window, stake freed after delisting | `settle_pays` |
-| `test_channels.py` | cumulative vouchers settled with the fixed split, a replay skipped, forged, overdrawn and high-s signatures refused, top-ups, expiry, the rest refunded on close | `settle_pays` |
+| `test_channels.py` | cumulative vouchers settled with the fixed split, a replay skipped, forged, overdrawn and high-s signatures refused, top-ups, expiry, the rest refunded on close; a settle and a close in the block at expiry plus grace, in either order and either second, lose no wei | `settle_pays` |
 | `test_differential.py` | 200 random sequences of 30 calls run on the Vyper contract and on the Solidity reference: the same calls revert, and held funds, every non-team credit, the creator pool and weights, listings, orders, channels and locked stake agree; vouchers signed for each contract are accepted by both, so their EIP-712 hashing matches. The fee split is not compared: the reference splits 10/20/70 by design, the product 30/20/50 | `split_sum` pins the split |
 | `test_reentrancy_check.py` | the reentrancy check passes `src/` and finds unguarded external calls directly, through an internal function and through a module | |
 | `test_ledger_invariant.py` | 300 random sequences of 40 calls: balance equals credit plus held plus pooled, held under the cap, team credit falls only on its own withdrawal | `reachable_solvent`, `reachable_held_le_cap`, `team_only_receives` |

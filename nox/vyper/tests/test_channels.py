@@ -94,3 +94,28 @@ def test_listing_channel_requires_per_use_and_payout(m):
         open_channel(m, 10**18, lid=paid)
     cid, _ = open_channel(m, 10**18, lid=lid)
     assert m.s.channelOf(cid)[6] == lid
+
+
+@pytest.mark.parametrize("settle_first", [True, False])
+@pytest.mark.parametrize("offset", [-1, 0])
+def test_last_second_settle_and_close_lose_nothing(m, settle_first, offset):
+    """At expiry plus grace minus one second only a settle is valid; from
+    expiry plus grace only a close. Whichever lands first in that block,
+    every wei deposited ends as credit or pooled fee."""
+    deposit = 10**21
+    cid, expiry = open_channel(m, deposit)
+    v = voucher(cid, PAYER.address, PAYOUT, NONE, 4 * 10**20, expiry)
+    sig = sign(PAYER.key, m.s.address, v)
+    boa.env.evm.patch.timestamp = expiry + DAY + offset
+    order = [lambda: m.s.settle([v], [sig]), lambda: m.s.close(cid)]
+    for call in order if settle_first else order[::-1]:
+        try:
+            call()
+        except boa.BoaError:
+            pass
+    settled = m.s.settled(cid)
+    assert settled == (4 * 10**20 if offset == -1 else 0)
+    assert m.s.closed(cid) == (offset == 0)
+    total = m.s.credit(PAYOUT) + m.s.credit(RECLAIM) + m.s.credit(m.team) + m.s.pooled()
+    assert total + m.s.held() == deposit
+    assert m.token.balanceOf(m.s.address) == deposit
