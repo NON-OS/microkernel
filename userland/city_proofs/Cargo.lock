@@ -23,9 +23,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "city_neon"
+version = "0.1.0"
+dependencies = [
+ "nonos_city",
+ "nonos_eventlog",
+]
+
+[[package]]
 name = "city_proofs"
 version = "0.1.0"
 dependencies = [
+ "city_neon",
  "city_scene",
  "nonos_app_skeleton",
  "nonos_city",
