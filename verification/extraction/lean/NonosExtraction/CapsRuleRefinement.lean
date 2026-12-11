@@ -107,4 +107,24 @@ theorem next_epoch_increases_or_refuses (seen : Std.U64) :
 #print axioms NonosExtraction.CapsRule.only_revoke_advances
 #print axioms NonosExtraction.CapsRule.next_epoch_increases_or_refuses
 
+/-- **An exhausted member holds nothing.** A revoke whose member epoch cannot
+    advance gives that member an empty token. -/
+theorem exhausted_holds_nothing (set current mask : Std.U64) :
+    ∃ i, process.caps.rule.issue set (.Revoke mask) current none = ok i ∧
+      i.held = 0#u64 ∧ i.exhausted = true := ⟨_, rfl, rfl, rfl⟩
+
+/-- A member never holds more than the new set of the group, and a revoke binds
+    the advanced epoch. -/
+theorem issue_within_set (set current : Std.U64) (c : process.caps.rule.Change)
+    (adv : Option Std.U64) :
+    ∃ i, process.caps.rule.issue set c current adv = ok i ∧
+      (i.held = set ∨ i.held = 0#u64) ∧
+      (∀ e, (∃ m, c = .Revoke m) → adv = some e → i.epoch = e) ∧
+      ((∀ m, c ≠ .Revoke m) → i.epoch = current) := by
+  cases c <;> cases adv <;>
+    simp [process.caps.rule.issue, process.caps.rule.advances_epoch]
+
+#print axioms NonosExtraction.CapsRule.exhausted_holds_nothing
+#print axioms NonosExtraction.CapsRule.issue_within_set
+
 end NonosExtraction.CapsRule
