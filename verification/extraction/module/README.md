@@ -5,7 +5,7 @@ Generated: do not edit. `tools/extraction/module_crate.py` writes every crate he
 | | |
 |---|---|
 | Crates | 475, listed in `verification/extraction/modules.json` |
-| With a refinement theorem | 105 |
+| With a refinement theorem | 106 |
 | Add a crate | `python3 tools/extraction/module_crate.py src/PATH/FILE.rs` |
 | Drift check | `python3 tools/extraction/module_crate.py --check` |
 | This page | `python3 tools/extraction/family_readme.py` |
@@ -55,6 +55,7 @@ The drift check rebuilds each crate and fails when its Lean differs from the com
 | `hardware_block_device_gpt_window` | `src/hardware/block_device/gpt/window.rs` | `NonosExtraction.ModHardwareBlockDeviceGptWindow` | `GptPlanAtRefinement` |
 | `hardware_block_device_store_copy_span` | `src/hardware/block_device/store_copy/span.rs` | `NonosExtraction.ModHardwareBlockDeviceStoreCopySpan` | `StoreSpanRefinement` |
 | `hardware_block_device_volume_rule` | `src/hardware/block_device/volume_rule.rs` | `NonosExtraction.ModHardwareBlockDeviceVolumeRule` | `VolumeInsideRefinement` |
+| `hardware_boot_census_rule` | `src/hardware/boot_census/rule.rs` | `NonosExtraction.ModHardwareBootCensusRule` | `BootCensusRuleRefinement` |
 | `hardware_broker_acpi_late_bars` | `src/hardware/broker/acpi/late_bars.rs` | `NonosExtraction.ModHardwareBrokerAcpiLateBars` | `LateBarsRefinement` |
 | `hardware_broker_acpi_loaded_rule` | `src/hardware/broker/acpi/loaded_rule.rs` | `NonosExtraction.ModHardwareBrokerAcpiLoadedRule` | `LoadedAdmitRefinement` |
 | `hardware_broker_acpi_platform_event` | `src/hardware/broker/acpi/platform_event.rs` | `NonosExtraction.ModHardwareBrokerAcpiPlatformEvent` | `PlatformEventDecodeRefinement` |
