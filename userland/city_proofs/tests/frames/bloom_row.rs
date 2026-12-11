@@ -45,3 +45,21 @@ fn a_row_read_at_once_is_every_pixel_read_alone() {
         }
     }
 }
+
+/// A span of a row (Layer::row_span), the light pass way of reading only
+/// where pixels are lit again, is those columns of the whole row.
+#[test]
+fn a_span_of_a_row_is_those_columns_of_the_row() {
+    for (lw, lh, scale) in [(320, 180, 2), (160, 90, 4), (7, 3, 2), (1, 1, 4)] {
+        let l = layer(lw, lh, (lw * 17 + lh) as u32);
+        let (w, h) = (lw * scale, lh * scale);
+        let (mut row, mut span) = (Vec::new(), Vec::new());
+        for y in (0..h).step_by(3) {
+            l.row(y, scale, w, &mut row);
+            for (x0, x1) in [(0, w), (0, 1), (w - 1, w), (w / 3, w / 2 + 1), (5.min(w - 1), w)] {
+                l.row_span(y, scale, (x0, x1), &mut span);
+                assert_eq!(span[..], row[x0..x1], "{lw}x{lh} at {scale}x: row {y}, {x0}..{x1}");
+            }
+        }
+    }
+}

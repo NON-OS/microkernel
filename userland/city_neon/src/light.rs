@@ -57,8 +57,12 @@ pub fn compose_some(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32], (dmin, dm
     for y in (0..g.h).filter(|&y| dirty[y * g.w..(y + 1) * g.w].contains(&true)) {
         // Both halos for the whole row at once (Layer::row), each read
         // once a pixel.
-        b.tight.row(y, 2, g.w, &mut tight);
-        b.wide.row(y, 4, g.w, &mut wide);
+        // Only the span of the dirty pixels of the row.
+        let line = &dirty[y * g.w..(y + 1) * g.w];
+        let lo = line.iter().position(|&d| d).unwrap_or(0);
+        let hi = line.iter().rposition(|&d| d).map_or(lo, |x| x + 1);
+        b.tight.row_span(y, 2, (lo, hi), &mut tight);
+        b.wide.row_span(y, 4, (lo, hi), &mut wide);
         for x in (0..g.w).filter(|&x| dirty[y * g.w + x]) {
             let i = y * g.w + x;
             let k = g.kind[i];
@@ -69,7 +73,7 @@ pub fn compose_some(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32], (dmin, dm
                 add(mix(VOID, DUSK, t * 200 / 256), scale(mix(MAGENTA, AMBER, 110), t * t / 2600))
             } else {
                 let a = g.albedo[i];
-                let spill = wide[x];
+                let spill = wide[x - lo];
                 let spill = add(add(spill, spill), spill);
                 let mut c = add(scale(a, facing(k)), lit(add(a, scale(MIST, 40)), spill));
                 c = add(c, g.emit[i]);
@@ -80,7 +84,7 @@ pub fn compose_some(g: &Gbuf, b: &Bloom, wet: &[u32], out: &mut [u32], (dmin, dm
                 let low = (60 - g.lift[i].clamp(0, 60) as u32) * 60 / 60;
                 mix(mix(c, DUSK, far), NIGHT, low / 2)
             };
-            c = add(c, add(scale(tight[x], 330), scale(wide[x], 260)));
+            c = add(c, add(scale(tight[x - lo], 330), scale(wide[x - lo], 260)));
             out[i] = 0xFF00_0000 | c;
         }
     }
