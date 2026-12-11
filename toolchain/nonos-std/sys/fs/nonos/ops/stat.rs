@@ -23,21 +23,23 @@ use crate::sys::fs::nonos::transport::{
     call, err, getpid, path_body, read_u32, vfs_port, BODY_OFF, OP_STAT,
 };
 
+// OP_STAT returns size, flags, three times, inode number and permission bits.
+const STAT_BODY_BYTES: usize = 48;
+
+/// Read current metadata, refusing an incomplete or oversized file service reply.
 pub fn stat(p: &Path) -> io::Result<FileAttr> {
     let port = vfs_port()?;
-    let rx = call(port, OP_STAT, &path_body(getpid(), p)?, 36)?;
-    let b = &rx[BODY_OFF..];
-    if b.len() < 12 {
-        return Err(err("short stat"));
-    }
-    let size = u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]);
-    let flags = read_u32(b, 8);
-    // A time the reply leaves off reads 0, which says no time is known.
-    let time =
-        |at: usize| b.get(at..at + 8).and_then(|w| w.try_into().ok()).map_or(0, u64::from_le_bytes);
-    let times = [time(12), time(20), time(28)];
-    // FLAG_DIR is bit 0 and FLAG_WRITABLE bit 1 (capsule_vfs handlers/stat.rs).
-    Ok(FileAttr::new(size, flags & 1 != 0, times, flags & 2 != 0))
+    // One extra byte keeps an oversized reply distinguishable after IPC clipping.
+    let rx = call(port, OP_STAT, &path_body(getpid(), p)?, STAT_BODY_BYTES + 1)?;
+    let body = rx.get(BODY_OFF..).and_then(|b| <&[u8; STAT_BODY_BYTES]>::try_from(b).ok());
+    let Some(body) = body else {
+        return Err(err("invalid VFS stat reply size"));
+    };
+    let word = |at| u64::from_le_bytes(core::array::from_fn(|i| body[at + i]));
+    let flags = read_u32(body, 8);
+    let times = [word(12), word(20), word(28)];
+    // FLAG_DIR is bit 0 and FLAG_WRITABLE bit 1.
+    Ok(FileAttr::new(word(0), flags & 1 != 0, times, flags & 2 != 0))
 }
 
 pub fn lstat(p: &Path) -> io::Result<FileAttr> {

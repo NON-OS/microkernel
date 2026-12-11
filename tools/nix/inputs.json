@@ -12091,6 +12091,8 @@
    "toolchain/nonos-std/sys/fs/nonos/ops/stat.rs",
    "toolchain/nonos-std/sys/net/connection/nonos/name_map.rs",
    "toolchain/nonos-std/sys/pal/nonos/thread_regs.rs",
+   "userland/capsule_vfs/src/protocol/encode.rs",
+   "userland/capsule_vfs/src/server/handlers/stat.rs",
    "userland/libc/src/thread/entry.rs",
    "userland/std_pal_proofs"
   ],
