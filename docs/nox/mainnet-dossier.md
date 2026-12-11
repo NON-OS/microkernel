@@ -137,11 +137,19 @@ at least `seatLock()`).
 
 ## Open
 
-The dossier and its test make no network call. Every step that touches
-mainnet, the fork dry-run included, waits for the explicit decision of
-row E-10 taken at that time.
+The dossier and its test make no network call. Every step that sends to
+mainnet waits for the explicit decision of row E-10 taken at that time.
+
+The fork dry run reads mainnet state and sends nothing:
+`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26582000` ran at block
+26,582,000 with the stand-in configuration (devnet values, a fresh
+deployer): the final checks of $NOX passed against the live token, the
+twelve contracts landed at their planned addresses, and
+`deploy_plan.self_check` passed. Its output has sha256
+`bf741d5d4292cb97ce7c2f3bc3e1162f2e493e5243e808ef7db7a286e80310b5`. It
+runs again with the mainnet configuration once the owner gives it.
 
 - The mainnet configuration values.
-- The fork dry-run at a recent block, recorded with its block, command and
-  log hash.
+- The fork dry run with the mainnet configuration (done with the stand-in
+  configuration at block 26,582,000).
 - The three `after deploy` pins, read once deployed.
