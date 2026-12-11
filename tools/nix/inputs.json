@@ -478,6 +478,7 @@
  "tools/nonos-apple-boot-object": {
   "exclude": [
    "nonos-attest-path/fuzz",
+   "nonos-boot-measure/fuzz",
    "tools/nonos-apple-boot-object/fuzz",
    "userland/admission_proofs/fuzz"
   ],
@@ -488,6 +489,7 @@
    "nonos-apple-stage1/src/carry.rs",
    "nonos-apple-stage1/src/kernel_check.rs",
    "nonos-attest-path",
+   "nonos-boot-measure",
    "nonos-bootloader/.cargo",
    "nonos-bootloader/src/image_format",
    "nonos-bootloader/src/kernel_verify/self_attest_check.rs",

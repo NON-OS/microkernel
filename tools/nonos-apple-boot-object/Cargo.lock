@@ -428,6 +428,7 @@ dependencies = [
  "ed25519-dalek 3.0.0",
  "embed-trailer",
  "nonos-attest-path",
+ "nonos-boot-measure",
  "nonos-mldsa65",
  "nonos-sign",
  "nonos-sign-kernel",
@@ -440,6 +441,15 @@ name = "nonos-attest-path"
 version = "0.1.0"
 dependencies = [
  "blake3",
+]
+
+[[package]]
+name = "nonos-boot-measure"
+version = "0.1.0"
+dependencies = [
+ "nonos-attest-path",
+ "nox_verify",
+ "sha2 0.10.9",
 ]
 
 [[package]]

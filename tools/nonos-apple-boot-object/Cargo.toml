@@ -29,6 +29,7 @@ blake3 = "1.5"
 ed25519-dalek = { version = "2.1.1", default-features = false }
 sha2 = "0.10"
 nonos-attest-path = { path = "../../nonos-attest-path" }
+nonos-boot-measure = { path = "../../nonos-boot-measure" }
 nonos-mldsa65 = { path = "../../nonos-mldsa65" }
 # STARKs main, at the commit flake.lock pins and the lock holds, as every
 # other crate names it (tools/nonos-starks-sync).
