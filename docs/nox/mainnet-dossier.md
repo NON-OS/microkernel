@@ -60,6 +60,56 @@ is the one `userland/nonos_nox_config/src/deploy/devnet.rs` names, every
 pin is the hash in `devnet_pins.rs`, and exactly these three contracts are
 `after deploy`.
 
+## Parameters of the set
+
+No contract has an owner, admin, pause, setter or upgrade path
+(`nox/vyper/tests/test_autonomy.py`). Every parameter is one of three
+kinds: a constant in the source (the same in every deployment), an
+immutable the constructor fixes from the configuration above, or a
+schedule that starts at the deploy block and moves by a fixed rule.
+
+| Parameter | Kind | Value |
+|---|---|---|
+| fee on every settlement | constant | 10% of the amount; of it 30% team, 20% creators pool, 50% work pool |
+| bond warm-up, exit delay | constant | 7 days, 21 days |
+| genesis period | constant, from deploy | 180 days |
+| seat lock | immutable rule | `minBond / 10` |
+| draw epoch | constant | 7,200 blocks (review J1); a weight change counts from the next epoch, so warm-up is up to one day longer and an exiting machine stays in the tree up to one day, skipped as inactive |
+| jury | constant | 5 seats, majority 3, 64 tries, draw delay 5 blocks, commit, reveal and appeal 2 days each, appeal deposit 5 seat locks |
+| release registry | constant | quorum 3, window 7 days, at most 9 attesters |
+| escrow | constant | delivery at most 7 days after funding, dispute window 3 days |
+| settlement | constant | escrowed order window 3 days, channel grace 1 day, 64 vouchers a batch |
+| bounties | constant | at most 8 claims, reveal at least 1 day |
+| `minBond`, `treasury`, `team`, enrolment roots, genesis releases | immutable | the configuration values above |
+| jury fees, registry stake | immutable | the configuration values above |
+| bond cap, settlement cap, escrow cap | schedule from the deploy block | `min(ceiling, start * 2^years)`: doubles each year to the ceiling |
+
+## Eligible machine minimum: a recommendation for the owner
+
+A jury draw seats five distinct machines that are active, not excluded,
+and have free bond of at least the seat lock, within 64 samples weighted
+by bond. Excluded machines still take samples. Exclusions: an order
+dispute 1 (the seller), its appeal 6; a release challenge up to 9 (the
+attesters), its appeal up to 14. Simulated failure of one draw with equal
+bond per machine (200,000 runs each):
+
+| Case | Machines | Excluded | Draw fails |
+|---|---:|---:|---:|
+| order dispute | 8 | 1 | under 0.001% |
+| order appeal | 11 | 6 | 1.1% |
+| release challenge | 14 | 9 | 4.4% |
+| release appeal | 20 | 14 | 1.6% |
+| release appeal | 25 | 14 | under 0.001% |
+
+Recommendation: a minimum of 25 eligible machines, none holding more
+than a fifth of the draw weight. Below it the OS offers no sale whose
+remedy is a jury (Work `buyEscrowed`, score challenges, release
+challenges); chunk-escrow sales (disputes proven on chain, no jury) and
+paid Work sales stay offered. An order already contested below the
+minimum resolves as the contract says: a failed jury refunds the buyer.
+The OS reads the count from the bond (active machines with free bond of
+at least `seatLock()`).
+
 ## Steps, in order
 
 1. Fix the configuration above and run the dossier on it. Keep its output
