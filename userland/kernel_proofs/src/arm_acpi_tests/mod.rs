@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 pub(crate) mod build;
+mod dbg2_tests;
 mod gtdt_build;
 mod gtdt_tests;
 mod hmat_build;
@@ -34,9 +35,9 @@ mod pcct_tests;
 mod pptt_build;
 mod pptt_chain_tests;
 mod pptt_tests;
+mod sdev_edge_tests;
 mod sdev_tests;
 mod slit_tests;
-mod dbg2_tests;
 mod spcr_pc_tests;
 mod spcr_tests;
 mod srat_build;

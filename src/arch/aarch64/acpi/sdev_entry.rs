@@ -45,21 +45,46 @@ pub struct SdevEntry {
 /// `e` is the entry, cut to its own length. None for an unknown type or an
 /// offset that leaves it.
 pub(crate) fn entry(e: &[u8]) -> Option<SdevEntry> {
-    let field = |at: usize| u16_at(e, at).map(usize::from);
-    let slice = |at: usize, len: usize| e.get(at..at.checked_add(len)?).filter(|_| at >= 12);
     let device = match u8_at(e, 0)? {
         0 => {
-            let id = slice(field(4)?, field(6)?)?;
-            SecureDevice::Acpi(id.split(|c| *c == 0).next().unwrap_or(&[]).to_vec())
+            let id = slice(e, field(e, 4)?, field(e, 6)?)?;
+            // The name, up to its first NUL.
+            let mut n = 0;
+            while n < id.len() && id[n] != 0 {
+                n += 1;
+            }
+            SecureDevice::Acpi(id[..n].to_vec())
         }
         1 => {
-            let hops = slice(field(8)?, field(10)?)?;
-            let path: Vec<_> = hops.chunks_exact(2).take(MAX_HOPS).map(|h| (h[0], h[1])).collect();
-            let start_bus = u8::try_from(field(6)?).ok()?;
-            (!path.is_empty()).then_some(())?;
-            SecureDevice::Pci { segment: field(4)? as u16, start_bus, path }
+            let hops = slice(e, field(e, 8)?, field(e, 10)?)?;
+            // Whole (device, function) pairs, at most MAX_HOPS of them.
+            let mut path = Vec::new();
+            let mut k = 0;
+            while k + 1 < hops.len() && path.len() < MAX_HOPS {
+                path.push((hops[k], hops[k + 1]));
+                k += 2;
+            }
+            let start_bus = u8::try_from(field(e, 6)?).ok()?;
+            if path.is_empty() {
+                return None;
+            }
+            SecureDevice::Pci { segment: field(e, 4)? as u16, start_bus, path }
         }
         _ => return None,
     };
     Some(SdevEntry { device, handoff: u8_at(e, 1)? & 1 != 0 })
+}
+
+/// The u16 at `at`, as an offset or a length.
+fn field(e: &[u8], at: usize) -> Option<usize> {
+    let v = u16_at(e, at)?;
+    Some(usize::from(v))
+}
+
+/// `len` bytes at `at`, after the 12-byte entry header and inside the entry.
+fn slice(e: &[u8], at: usize, len: usize) -> Option<&[u8]> {
+    if at < 12 {
+        return None;
+    }
+    e.get(at..at.checked_add(len)?)
 }
