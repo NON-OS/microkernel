@@ -46,10 +46,18 @@ mod stats_tests;
 #[path = "../../../../userland/libc/src/heap/error.rs"]
 pub mod error;
 #[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/failed.rs"]
+pub mod failed;
+#[cfg(test)]
 #[path = "../../../../userland/libc/src/heap/growth.rs"]
 pub mod growth;
 #[cfg(test)]
+#[path = "../../../../userland/libc/src/heap/growth_map.rs"]
+pub mod growth_map;
+#[cfg(test)]
 mod growth_race_tests;
+#[cfg(test)]
+mod growth_refused_tests;
 #[cfg(test)]
 mod growth_step_tests;
 #[cfg(test)]

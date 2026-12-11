@@ -94,7 +94,8 @@ fn a_refused_map_is_a_null_not_a_panic() {
     let h = heap(64 * KIB, 64 * MIB);
     from_now(Some(1), None);
     assert!(take(h, 128 * KIB).is_null());
-    assert_eq!(maps().len(), 1, "asked once");
+    let a = maps();
+    assert!(a.windows(2).all(|w| w[1] < w[0]) && a[a.len() - 1] < 256 * KIB, "halved: {a:?}");
     assert!(!take(h, 16 * KIB).is_null(), "the floor still serves");
 }
 

@@ -18,7 +18,8 @@
 //! from one arena by a cursor that only moves up, as the kernel per-process
 //! allocator hands out ranges, so consecutive maps meet; each is zeroed, as
 //! the kernel are. A test can refuse every map from some call on, leave a
-//! page gap before one, and read the length of every map.
+//! gap of a page before one, refuse maps over a length, and read the length
+//! of every map.
 
 use std::alloc::{alloc_zeroed, Layout};
 use std::sync::{Mutex, OnceLock};
@@ -33,10 +34,12 @@ struct Kernel {
     refuse_from: Option<usize>,
     /// The map, counted from 1, that lands a page past the last.
     gap: Option<usize>,
+    /// Maps longer than this are refused, as a kernel short of one long run.
+    longest: Option<usize>,
 }
 
 static KERNEL: Mutex<Kernel> =
-    Mutex::new(Kernel { cursor: 0, maps: Vec::new(), refuse_from: None, gap: None });
+    Mutex::new(Kernel { cursor: 0, maps: Vec::new(), refuse_from: None, gap: None, longest: None });
 
 fn arena() -> usize {
     static BASE: OnceLock<usize> = OnceLock::new();
@@ -51,7 +54,7 @@ fn arena() -> usize {
 /// tests' lock while it uses what it maps.
 pub fn reset() {
     *KERNEL.lock().unwrap() =
-        Kernel { cursor: arena(), maps: Vec::new(), refuse_from: None, gap: None };
+        Kernel { cursor: arena(), maps: Vec::new(), refuse_from: None, gap: None, longest: None };
 }
 
 /// From the next map on: forget the maps so far, refuse from the
@@ -61,6 +64,11 @@ pub fn from_now(refuse_from: Option<usize>, gap: Option<usize>) {
     let mut k = KERNEL.lock().unwrap();
     k.maps.clear();
     (k.refuse_from, k.gap) = (refuse_from, gap);
+}
+
+/// Refuse every map longer than `bytes` from now on (None: none).
+pub fn longest(bytes: Option<usize>) {
+    KERNEL.lock().unwrap().longest = bytes;
 }
 
 /// The length of every map since `reset`, refused ones included.
@@ -78,7 +86,7 @@ pub fn mk_mmap(addr: *mut u8, len: usize, _prot: i32, _flags: i32, _fd: i32, _of
     if k.gap == Some(n) {
         k.cursor += 4096;
     }
-    let refused = k.refuse_from.is_some_and(|r| n >= r);
+    let refused = k.refuse_from.is_some_and(|r| n >= r) || k.longest.is_some_and(|l| len > l);
     if !addr.is_null() || len == 0 || refused || k.cursor + len > arena() + ARENA {
         return ENOMEM as *mut u8;
     }

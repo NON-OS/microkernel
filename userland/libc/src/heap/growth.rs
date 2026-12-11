@@ -35,8 +35,8 @@ pub const FLOOR: usize = 8 << 20;
 pub const STEP_MAX: usize = 64 << 20;
 const PAGE: usize = 4096;
 
-static CAP: AtomicUsize = AtomicUsize::new(0);
-static MAPPED: AtomicUsize = AtomicUsize::new(0);
+pub(super) static CAP: AtomicUsize = AtomicUsize::new(0);
+pub(super) static MAPPED: AtomicUsize = AtomicUsize::new(0);
 static GROWING: AtomicBool = AtomicBool::new(false);
 
 /// The bytes to map for a block that needs `need` bytes in a fresh range,
@@ -87,9 +87,10 @@ pub(super) fn by_hand(regions: &Regions, bytes: usize) -> Result<(), HeapError> 
     r
 }
 
-/// Map and add a range a block of `layout` fits in. True when the heap grew,
-/// or another thread was growing it (waited for, yielding), so the caller
-/// tries again; false only when the cap, the kernel or the region table refuses.
+/// Map and add a range a block of `layout` fits in (growth_map.rs). True when
+/// the heap grew, or another thread was growing it (waited for, yielding), so
+/// the caller tries again; false, said on the log (failed.rs), only when the
+/// cap, the kernel or the region table refuses.
 pub(super) fn for_layout(regions: &Regions, layout: Layout) -> bool {
     if GROWING.swap(true, Ordering::Acquire) {
         while GROWING.load(Ordering::Acquire) {
@@ -97,29 +98,7 @@ pub(super) fn for_layout(regions: &Regions, layout: Layout) -> bool {
         }
         return true;
     }
-    let grew = grow_once(regions, layout);
+    let grew = super::growth_map::grow_once(regions, layout);
     GROWING.store(false, Ordering::Release);
-    grew
-}
-
-fn grow_once(regions: &Regions, layout: Layout) -> bool {
-    let mapped = MAPPED.load(Ordering::Relaxed);
-    let Some(bytes) = step(mapped, CAP.load(Ordering::Relaxed), need(layout)) else {
-        return false;
-    };
-    // Refused before mapping: whether the range would meet the last region is
-    // unknown until it is mapped, and this way nothing is left to undo.
-    if regions.full() {
-        return false;
-    }
-    let Some(base) = super::span::map(bytes) else { return false };
-    // SAFETY: span::map returned `bytes` of fresh private memory, writable,
-    // mapped for the run; GROWING is held, so no other add runs; the table had
-    // a slot, so the range is always taken.
-    if !unsafe { regions.add(base, bytes) } {
-        return false;
-    }
-    MAPPED.store(mapped + bytes, Ordering::Relaxed);
-    super::stats::grew(bytes);
-    true
+    grew.map_err(|why| super::failed::say(regions, layout, why)).is_ok()
 }

@@ -46,6 +46,8 @@ mod heap_tests;
 mod mem;
 #[cfg(test)]
 use mem::mk_yield;
+#[cfg(test)]
+mod slice;
 
 #[cfg(test)]
 mod iommu_pair_tests;

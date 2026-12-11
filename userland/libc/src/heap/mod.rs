@@ -17,8 +17,10 @@
 mod allocator;
 mod classes;
 mod error;
+mod failed;
 mod grow;
 mod growth;
+mod growth_map;
 mod init;
 mod regions;
 mod size_class;
