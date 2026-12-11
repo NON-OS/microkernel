@@ -48,7 +48,7 @@ src/fs/
 
 - **Calls into [crypto](crypto.md):** every seal: `cryptoblock` uses ChaCha20-Poly1305 (`seal.rs:19`), and the volume key sealing uses the ChaCha AEAD and the RNG.
 - **Calls into [security](security.md):** the volume key is sealed to `security::tpm::machine_key` and managed through `security::keyring_capsule` (`blockfs_volume/error.rs:26-27`).
-- **Called by:** the [syscall](syscall.md) `microkernel/data/` and store handlers, process exit (`process/exit/purge.rs`), [userspace](userspace.md) init, and [hardware](hardware.md) `block_device`.
+- **Called by:** the [syscall](syscall.md) `microkernel/data/` and store handlers, process exit (`process/exit/purge.rs`), [userspace](userspace.md) init, and `block_device` in [hardware](hardware.md).
 
 ## See also
 

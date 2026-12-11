@@ -115,7 +115,7 @@ flowchart LR
     time --> arch
 ```
 
-Three things to read out of it. [crypto](crypto.md) is a sink ([security](security.md), [capabilities](capabilities.md), [fs](fs.md) and [ipc](ipc.md) all call into it and it calls almost nothing back. [arch](arch.md) is the other sink) the mechanisms and the hardware layer bottom out there. And [hardware](hardware.md) broker is the one place a device is reached, with [memory](memory.md) IOMMU confining it.
+Three things to read out of it. [crypto](crypto.md) is a sink ([security](security.md), [capabilities](capabilities.md), [fs](fs.md) and [ipc](ipc.md) all call into it and it calls almost nothing back. [arch](arch.md) is the other sink) the mechanisms and the hardware layer bottom out there. And the broker in [hardware](hardware.md) is the one place a device is reached, with the IOMMU in [memory](memory.md) confining it.
 
 ## The modules
 

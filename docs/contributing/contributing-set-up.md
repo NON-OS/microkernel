@@ -17,7 +17,7 @@ Boot](../overview/glossary-rollback-index.md#secure-boot) signing and
 If you would rather not install Nix on the host, `.devcontainer/` describes a
 container that installs Nix 2.34.6 and writes a `nix.conf` with flakes and the
 build sandbox turned on (`.devcontainer/Dockerfile:25-30`). The container runs
-`privileged`, because the sandbox of Nix needs namespaces a default container does
+`privileged`, because the Nix sandbox needs namespaces a default container does
 not grant (`.devcontainer/devcontainer.json:5`).
 
 ```

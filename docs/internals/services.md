@@ -50,7 +50,7 @@ src/services/
 ## Wiring
 
 - **Calls into:** [capabilities](capabilities.md) (the caps and the policy pull from `crate::capabilities`), and the [process](process.md) table (the lifecycle checks `is_alive`).
-- **Called by:** [userspace](userspace.md) (the capsule kernel-mirrors register endpoints and `CapsuleState`; the supervisor of the init drives the restarts) and the [ipc](ipc.md)/[syscall](syscall.md) clients doing endpoint lookups.
+- **Called by:** [userspace](userspace.md) (the capsule kernel-mirrors register endpoints and `CapsuleState`; the supervisor of init drives the restarts) and the [ipc](ipc.md)/[syscall](syscall.md) clients doing endpoint lookups.
 
 ## See also
 

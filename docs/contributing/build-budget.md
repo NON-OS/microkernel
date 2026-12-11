@@ -18,7 +18,7 @@ itself, so any build shows where it stands:
 ```
 
 Peak memory sums every process of the tree of the build and every nix build
-the process of the user, so builds a nix daemon runs count too; disk is how far the
+user process, so builds a nix daemon runs count too; disk is how far the
 filesystems holding the checkout and the nix store grew
 (`tools/nonos_build_budget/tree.py`, `line.py`).
 
@@ -42,7 +42,7 @@ tools/build-budget.py table before.json after.json
 Each build runs on 8 CPUs only (`--cores`), and is stopped once its
 processes together hold more than 8 GiB (`--mem-gib`), as the laptop would
 run out. The record keeps the wall time of each phase, the peak memory of all its
-processes together, its disk growth, and how it ended. CI nightly run
+processes together, its disk growth, and how it ended. The nightly CI run
 measures all three phases (`.github/workflows/ci-build-budget.yml`) and
 keeps the record as an artifact. `check` exits 1 when a phase
 passes its limit in `budget.json`, failed, or was not measured.
@@ -81,8 +81,8 @@ the same `core`, `alloc` and `compiler_builtins`, byte for byte. So
 against its own with `--sysroot` instead of compiling the library again.
 
 That is off (`sharedStd`) until the receipts are regenerated with it. On, a
-capsule crates no longer list `core` as a dependency, so their
-identity, and the bytes of the capsule, differ from the `-Zbuild-std` build;
+capsule no longer lists `core` as a dependency of its own crates, so their
+identity, and the bytes of the capsule, differ from those of the `-Zbuild-std` build;
 they are the same on every build of a commit. Every capsule hash then
 changes once, in the same series as the receipts, and the next seal signs
 the new hashes.

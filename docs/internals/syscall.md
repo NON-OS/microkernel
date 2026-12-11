@@ -71,7 +71,7 @@ src/usercopy/
 ## Wiring
 
 - **syscall** is called by the per-architecture shim (`arch/x86_64/syscall/manager/entry.rs:24`), and calls into [capabilities](capabilities.md) (the token resolver), [ipc](ipc.md) (the IPC handlers), [usercopy](#usercopy) (every handler that touches user memory), [process](process.md) (accounting, current pid, and foreign redirect for unknown numbers), [memory](memory.md), [hardware](hardware.md) (the dma/pci/device handlers) and [security](security.md).
-- **usercopy** is the shared helper every syscall handler uses to touch user memory; it calls into [memory](memory.md) for the page-table walk and [process](process.md) for the current address space. [memory](memory.md) `api.rs` also calls `copy_from_user`.
+- **usercopy** is the shared helper every syscall handler uses to touch user memory; it calls into [memory](memory.md) for the page-table walk and [process](process.md) for the current address space. The `api.rs` of [memory](memory.md) itself also calls `copy_from_user`.
 
 ## See also
 
