@@ -16,6 +16,7 @@ let
     "x86_64-nonos.json"
     "scripts/check_sealed_caps.py"
     "tools/nix/capsules.json"
+    "tools/nix/capsules-dev.json"
     "scripts/check_unenforced.py"
     "scripts/gate.py"
     "scripts/unenforced_scan.py"
@@ -122,7 +123,7 @@ let
         ''}
         # A sealed manifest granting other caps than its Capsule.mk now says
         # would ship the old grant under the new code: the seal runs first.
-        python3 scripts/check_sealed_caps.py ${toString (map (e: e.slug) (shipped cfg.enabled))}
+        python3 scripts/check_sealed_caps.py ${lib.optionalString (!cfg.release) "--development "}${toString (map (e: e.slug) (shipped cfg.enabled))}
         ${placeCapsules cfg}
         ${placeholder}
         python3 -c 'import struct; open("nonos-data/trust/policy/image_capability_ceiling.bin", "wb").write(struct.pack("<Q", ${toString (ceilingOf cfg.enabled)}))'
