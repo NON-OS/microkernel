@@ -24,9 +24,10 @@
 use alloc::vec::Vec;
 
 use nonos_payment_proto::VoucherRecord;
-use nonos_settle_proto::{view, view_calldata, EINVAL, EPROTO, SETTLED_MAX};
+use nonos_settle_proto::{view, view_calldata, EINVAL};
 
-use crate::chain::{eth_calls, word_bool, word_u128};
+use super::owed_pick::owed_of;
+use crate::chain::eth_calls;
 use crate::settle::Settle;
 
 pub fn owed(
@@ -45,16 +46,5 @@ pub fn owed(
     if calls.is_empty() {
         return Ok(Vec::new());
     }
-    let words = eth_calls(&mut s.rpc, chain_id, &calls)?;
-    let mut out = Vec::new();
-    for (r, w) in all.iter().zip(words.chunks_exact(3)) {
-        let [deposited, settled, closed] = w else { return Err(EPROTO) };
-        let deposited = word_u128(deposited).ok_or(EPROTO)?;
-        let settled = word_u128(settled).ok_or(EPROTO)?;
-        let closed = word_bool(closed).ok_or(EPROTO)?;
-        if deposited > 0 && !closed && r.cumulative > settled && out.len() < SETTLED_MAX {
-            out.push(*r);
-        }
-    }
-    Ok(out)
+    owed_of(all, &eth_calls(&mut s.rpc, chain_id, &calls)?)
 }
