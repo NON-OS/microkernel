@@ -37,10 +37,9 @@
 // MkProcInput, or from the stdin of this process. Dropping the stdin pipe
 // closes it. Reading the stdout of a child and stderr together, as output() does,
 // takes from whichever has bytes, so a child blocked on a full stderr pipe
-// is never left waiting behind a stdout read. A file or another child pipe
-// as a stream needs a relay this layer does not have, and is refused rather
-// than dropped, as is a stream sent to the other of this process streams
-// than the kernel can route it to.
+// is never left waiting behind a stdout read. A stream the kernel cannot
+// route itself, a file, another child pipe or the other of this process
+// streams, is given a pipe and carried by a relay thread (nonos/relay.rs).
 
 use super::env::{CommandEnv, CommandEnvs};
 pub use crate::ffi::OsString as EnvKey;
@@ -52,6 +51,9 @@ use crate::process::StdioPipes;
 use crate::sys::fs::File;
 use crate::sys::pal::local_spawn;
 use crate::{fmt, mem};
+
+mod relay;
+use relay::{Relay, Sink, Source};
 
 const fn tag4(b: &[u8; 4]) -> i64 {
     (b[0] as i64) | ((b[1] as i64) << 8) | ((b[2] as i64) << 16) | ((b[3] as i64) << 24)
@@ -156,18 +158,34 @@ pub struct Command {
     stderr: Option<Stdio>,
 }
 
-#[derive(Debug)]
 pub enum Stdio {
     Inherit,
     Null,
     MakePipe,
     ParentStdout,
     ParentStderr,
-    /// Another child pipe or a file: needs a relay, refused at spawn.
-    #[allow(dead_code)]
-    Relay(&'static str),
-    #[allow(dead_code)]
-    InheritFile(File),
+    /// A file, carried by a relay.
+    File(File),
+    /// The pipe of Another child, carried by a relay.
+    Pipe(ChildPipe),
+    /// An io::pipe end. NONOS has no io::pipe (sys/pipe stays unsupported),
+    /// so no value of one exists to be given here.
+    Unopened(&'static str),
+}
+
+impl fmt::Debug for Stdio {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Stdio::Inherit => "Inherit",
+            Stdio::Null => "Null",
+            Stdio::MakePipe => "MakePipe",
+            Stdio::ParentStdout => "ParentStdout",
+            Stdio::ParentStderr => "ParentStderr",
+            Stdio::File(_) => "File",
+            Stdio::Pipe(_) => "Pipe",
+            Stdio::Unopened(_) => "Unopened",
+        })
+    }
 }
 
 impl Command {
@@ -308,20 +326,39 @@ impl Command {
             Stdio::Null => Stdio::Null,
             _ => Stdio::Inherit,
         });
-        for s in [&stdin, &stdout, &stderr] {
-            match s {
-                Stdio::Relay(what) => {
-                    return Err(io::Error::new(io::ErrorKind::Unsupported, *what));
-                }
-                Stdio::InheritFile(_) => {
-                    return Err(io::const_error!(
-                        io::ErrorKind::Unsupported,
-                        "a file as a child's stream needs a relay NONOS does not have"
-                    ));
-                }
-                _ => {}
+        let (in_pipe, out_pipe, err_pipe) = (
+            matches!(stdin, Stdio::MakePipe),
+            matches!(stdout, Stdio::MakePipe),
+            matches!(stderr, Stdio::MakePipe),
+        );
+        // Where the child stdout and stderr go, which the kernel applies
+        // from its first instruction: a pipe, this process stream of
+        // that name, or nowhere. Anything else goes into a pipe a relay
+        // carries on. stderr sent to the stdout of this process follows the
+        // child stdout while that goes there too.
+        let (out, out_sink) = route_out(stdout)?;
+        let (err, err_sink) = match stderr {
+            Stdio::ParentStdout if out == ROUTE_PARENT => (STDERR_AS_STDOUT, None),
+            Stdio::ParentStdout => (ROUTE_PIPE, Some(Sink::ParentStdout)),
+            Stdio::ParentStderr => (ROUTE_PARENT, None),
+            other => route_out(other)?,
+        };
+        let (input, in_source) = match stdin {
+            // The child reads what this process reads, as a Unix child shares
+            // the stdin of its parent.
+            Stdio::Inherit => (STDIN_PARENT, None),
+            Stdio::File(file) => (0, Some(Source::File(file))),
+            Stdio::Pipe(pipe) if pipe.is_output() => (0, Some(Source::Child(pipe))),
+            Stdio::Pipe(_) => {
+                return Err(io::const_error!(
+                    io::ErrorKind::InvalidInput,
+                    "a child's stdin pipe cannot be read as another child's stdin"
+                ));
             }
-        }
+            Stdio::Unopened(what) => return Err(io::Error::new(io::ErrorKind::Unsupported, what)),
+            // A pipe this side feeds, or nothing: the stdin of the child.
+            Stdio::MakePipe | Stdio::Null | Stdio::ParentStdout | Stdio::ParentStderr => (0, None),
+        };
 
         if !holds_spawn() {
             return Err(io::const_error!(
@@ -361,44 +398,7 @@ impl Command {
             }
             Err(e) => return Err(e),
         };
-        // Where the child stdout and stderr go, which the kernel applies
-        // from its first instruction: a pipe this side reads, with the child
-        // waiting when it is full; this process stream of that name,
-        // inherited; or nowhere. The kernel hands the stream of a child on only to
-        // the parent stream of the same name, so stdout sent to this
-        // the stderr of the process has no route; stderr sent to this process stdout
-        // has one only while the stdout of the child goes there too, by following
-        // it.
-        let out = match stdout {
-            Stdio::MakePipe => ROUTE_PIPE,
-            Stdio::Null => ROUTE_NULL,
-            Stdio::ParentStderr => {
-                return Err(io::const_error!(
-                    io::ErrorKind::Unsupported,
-                    "a child's stdout into this process's stderr needs a relay NONOS does not have"
-                ));
-            }
-            _ => ROUTE_PARENT,
-        };
-        let err = match stderr {
-            Stdio::MakePipe => ROUTE_PIPE,
-            Stdio::Null => ROUTE_NULL,
-            Stdio::ParentStdout if out == ROUTE_PARENT => STDERR_AS_STDOUT,
-            Stdio::ParentStdout => {
-                return Err(io::const_error!(
-                    io::ErrorKind::Unsupported,
-                    "a child's stderr into this process's stdout, apart from its stdout, needs a relay NONOS does not have"
-                ));
-            }
-            _ => ROUTE_PARENT,
-        };
-        let route = out | (err << STDERR_SHIFT) | match stdin {
-            // The child reads what this process reads, as a Unix child shares
-            // the stdin of its parent. It used to be given an empty, closed one.
-            Stdio::Inherit => STDIN_PARENT,
-            // A pipe this side feeds, or nothing: the stdin of the child.
-            _ => 0,
-        };
+        let route = out | (err << STDERR_SHIFT) | input;
         let req = SpawnRequest {
             elf_ptr: elf.as_ptr() as u64,
             cert_ptr: cert.as_ptr() as u64,
@@ -419,21 +419,57 @@ impl Command {
         }
         let pid = rc as u32;
 
+        let mut process = Process { pid, status: None, relays: Vec::new() };
         let mut pipes = StdioPipes { stdin: None, stdout: None, stderr: None };
-        match stdin {
-            Stdio::MakePipe => pipes.stdin = Some(ChildPipe::input(pid)),
-            // Read through to the stdin of this process: nothing to close.
-            Stdio::Inherit => {}
-            _ => close_input(pid),
+        if in_pipe {
+            pipes.stdin = Some(ChildPipe::input(pid));
+        } else if in_source.is_none() && input != STDIN_PARENT {
+            close_input(pid);
         }
-        if matches!(stdout, Stdio::MakePipe) {
+        if out_pipe {
             pipes.stdout = Some(ChildPipe::output(pid));
         }
-        if matches!(stderr, Stdio::MakePipe) {
+        if err_pipe {
             pipes.stderr = Some(ChildPipe::error(pid));
         }
-        Ok((Process { pid, status: None }, pipes))
+        let started = [
+            out_sink.map(|to| (Source::Child(ChildPipe::output(pid)), to)),
+            err_sink.map(|to| (Source::Child(ChildPipe::error(pid)), to)),
+            in_source.map(|from| (from, Sink::Child(ChildPipe::input(pid)))),
+        ];
+        for (from, to) in started.into_iter().flatten() {
+            match relay::start(from, to) {
+                Ok(r) => process.relays.push(r),
+                Err(e) => {
+                    // A child with a stream nobody carries would block on it:
+                    // it is ended, and the relays already started end with it.
+                    process.kill()?;
+                    return Err(e);
+                }
+            }
+        }
+        Ok((process, pipes))
     }
+}
+
+/// The route for the stdout of a child, or its stderr when that does not follow
+/// stdout, and what a relay carries it on to when the kernel cannot.
+fn route_out(to: Stdio) -> io::Result<(u32, Option<Sink>)> {
+    Ok(match to {
+        Stdio::MakePipe => (ROUTE_PIPE, None),
+        Stdio::Null => (ROUTE_NULL, None),
+        Stdio::Inherit | Stdio::ParentStdout => (ROUTE_PARENT, None),
+        Stdio::ParentStderr => (ROUTE_PIPE, Some(Sink::ParentStderr)),
+        Stdio::File(file) => (ROUTE_PIPE, Some(Sink::File(file))),
+        Stdio::Pipe(pipe) if !pipe.is_output() => (ROUTE_PIPE, Some(Sink::Child(pipe))),
+        Stdio::Pipe(_) => {
+            return Err(io::const_error!(
+                io::ErrorKind::InvalidInput,
+                "a child's output pipe cannot be written as another child's output"
+            ));
+        }
+        Stdio::Unopened(what) => return Err(io::Error::new(io::ErrorKind::Unsupported, what)),
+    })
 }
 
 pub fn output(cmd: &mut Command) -> io::Result<(ExitStatus, Vec<u8>, Vec<u8>)> {
@@ -456,14 +492,14 @@ pub fn output(cmd: &mut Command) -> io::Result<(ExitStatus, Vec<u8>, Vec<u8>)> {
 }
 
 impl From<ChildPipe> for Stdio {
-    fn from(_pipe: ChildPipe) -> Stdio {
-        Stdio::Relay("another child's pipe as a stream needs a relay NONOS does not have")
+    fn from(pipe: ChildPipe) -> Stdio {
+        Stdio::Pipe(pipe)
     }
 }
 
 impl From<crate::sys::pipe::Pipe> for Stdio {
     fn from(_pipe: crate::sys::pipe::Pipe) -> Stdio {
-        Stdio::Relay("an io::pipe as a child's stream needs a relay NONOS does not have")
+        Stdio::Unopened("NONOS has no io::pipe")
     }
 }
 
@@ -481,7 +517,7 @@ impl From<io::Stderr> for Stdio {
 
 impl From<File> for Stdio {
     fn from(file: File) -> Stdio {
-        Stdio::InheritFile(file)
+        Stdio::File(file)
     }
 }
 
@@ -569,6 +605,8 @@ impl From<u8> for ExitCode {
 pub struct Process {
     pid: u32,
     status: Option<ExitStatus>,
+    /// The threads carrying streams the kernel could not route.
+    relays: Vec<Relay>,
 }
 
 impl Process {
@@ -601,6 +639,9 @@ impl Process {
         // The exit code itself, which a program may set negative too.
         let status = ExitStatus(rc as i32);
         self.status = Some(status);
+        // Everything the child wrote reaches its file before the wait
+        // returns, and an error carrying it is that of this wait.
+        relay::join(&mut self.relays)?;
         let _ = io::stdout().flush();
         Ok(Some(status))
     }
@@ -659,6 +700,11 @@ impl ChildPipe {
 
     fn output(pid: u32) -> ChildPipe {
         ChildPipe { kind: PipeKind::Output { pid, call: N_MK_PROC_OUTPUT, buf: Vec::new(), at: 0, done: false } }
+    }
+
+    /// A child stdout or stderr, read here; not its stdin.
+    fn is_output(&self) -> bool {
+        matches!(self.kind, PipeKind::Output { .. })
     }
 
     fn error(pid: u32) -> ChildPipe {
