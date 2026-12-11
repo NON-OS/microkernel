@@ -1,0 +1,132 @@
+#!/usr/bin/env bash
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The engineering checks a change passes before review, in one run: no
+# todo!, unimplemented!, sorry or admit added, tools/nonos-unit-check
+# (rustfmt, file length, no #[allow] added, no key material, inputs.json
+# current), no lint switch added beyond the baseline, a SAFETY reason on
+# every unsafe block in a touched Rust file, Cargo.lock path dependencies,
+# every lock naming the STARKs commit flake.lock pins, the host signer kept
+# on the host, the documentation standard on every changed page, the demo
+# screens built when the change touches an app or libc, every proof crate
+# the change reaches built and tested, and the extraction families current.
+# It changes nothing.
+#
+#   nonos-ci/local-checks.sh [base]   (default: origin/main)
+set -uo pipefail
+
+base="${1:-origin/main}"
+fail=0
+step() { # NAME COMMAND...
+    local name="$1"
+    shift
+    if out="$("$@" 2>&1)"; then
+        echo "local-checks: ok   $name"
+    else
+        echo "local-checks: FAIL $name"
+        tail -n 12 <<< "$out" | sed 's/^/    /'
+        fail=1
+    fi
+}
+stubs() {
+    ! git diff "$base..HEAD" | grep -E 'todo!\(|unimplemented!\(|^\+\s*sorry\b|\bby sorry\b|^\+\s*admit\s*$'
+}
+# The demo screens mount the apps over a stand-in for libc
+# (userland/demo_screen_proofs/libc_shim): a libc call an app gains that the
+# stand-in lacks fails here, not on main. Built only when the unit touches
+# what they mount.
+screens() {
+    git diff --quiet "$base..HEAD" -- userland/libc userland/app_skeleton userland/toolkit \
+        'userland/capsule_*' userland/demo_screen_proofs && return 0
+    (cd userland/demo_screen_proofs && cargo test --quiet --no-run --locked)
+}
+
+# Every unsafe block in a Rust file the unit touches says why it holds, test
+# crates included (tools/ratchets/safety_comments.py). The ratchet reads the
+# tree; only the touched files' lines fail here, so another unit debt
+# never blocks this one and this its never lands.
+safety() {
+    local touched out
+    touched="$(git diff --name-only --diff-filter=AM "$base..HEAD" -- '*.rs')"
+    [ -n "$touched" ] || return 0
+    out="$(python3 tools/ratchets/safety_comments.py 2>&1)"
+    ! grep -F -f <(sed 's/^/::error::/; s/$/:/' <<< "$touched") <<< "$out"
+}
+
+# Every proof crate the unit reaches, found by name and by what each mounts
+# (tools/nonos_proofs_affected), built and tested; the nightly run takes
+# every one (.github/workflows/ci-proofs-all.yml).
+proofs() {
+    python3 -m tools.nonos_proofs_affected --base "$base"
+}
+
+# STARKs is pinned once, in flake.lock; every Cargo.lock must name that
+# commit, or nix fails every profile at stale-starks. A unit that moves
+# flake.lock or the sync tool must leave the whole tree in step; one that
+# touches a lock fails on that lock alone, so a stale main never blocks a
+# unit that did not make it stale.
+starks() {
+    local touched out
+    touched="$(git diff --name-only "$base..HEAD" -- '*Cargo.lock' flake.lock tools/nonos-starks-sync)"
+    [ -n "$touched" ] || return 0
+    out="$(python3 tools/nonos-starks-sync --check 2>&1)" && return 0
+    if grep -qxE 'flake.lock|tools/nonos-starks-sync' <<< "$touched"; then
+        echo "$out"
+        return 1
+    fi
+    ! grep -F -f <(sed 's/$/:/' <<< "$touched") <<< "$out"
+}
+
+# A unit that moves the STARKs pin lands only after the new commit faces its
+# red team (tools/starks-redteam): any forgery accepted fails the push.
+redteam() {
+    local was now
+    was="$(git show "$base:flake.lock" | jq -r .nodes.starks.locked.rev)"
+    now="$(jq -r .nodes.starks.locked.rev flake.lock)"
+    [ "$was" = "$now" ] || python3 tools/starks-redteam
+}
+
+# The READMEs of the generated extraction families list which refinement
+# module proves which crate; one stale against the manifests and proofs
+# fails here, and `python3 tools/extraction/family_readme.py` rewrites it.
+families() {
+    git diff --quiet "$base..HEAD" -- verification/extraction tools/extraction && return 0
+    python3 tools/extraction/family_readme.py --check
+}
+
+# A kernel source change that alters extracted code lands with its
+# regeneration: the extracted modules it reaches are rebuilt and compared.
+# The versions tools/nix/proof-tools.nix pins come from the nix store when not
+# on PATH; without them a unit that reaches an extracted module fails.
+extracted() {
+    local t v d
+    for t in charon aeneas; do
+        command -v "$t" > /dev/null && continue
+        v="$(grep -A1 "pname = \"$t\"" tools/nix/proof-tools.nix | sed -n 's/.*version = "\(.*\)";/\1/p')"
+        for d in /nix/store/*-"$t-$v"/bin; do [ -x "$d/$t" ] && PATH="$d:$PATH"; done
+    done
+    python3 tools/extraction/check_changed.py "$base"
+}
+
+step "no stubs" stubs
+step "unit check" python3 tools/nonos-unit-check --base "$base"
+step "safety comments" safety
+step "lint switches" python3 scripts/check_allows.py --since "$base"
+step "path locks" python3 scripts/check_path_locks.py
+step "STARKs pin" starks
+step "host signer stays on the host" python3 scripts/check_sign_host_only.py
+step "documentation" bash nonos-ci/check-docs.sh "$(git merge-base "$base" HEAD)"
+step "demo screens build" screens
+step "proof crates" proofs
+step "extraction family readmes" families
+step "extracted modules current" extracted
+
+# Where documentation and module size fall short, tree-wide; reported, never failed on.
+python3 tools/doc_audit/doc_audit.py --summary 2>/dev/null | sed 's/^/local-checks: note /' || true
+if [ "$fail" -ne 0 ]; then
+    echo "local-checks: FAIL"
+    exit 1
+fi
+echo "local-checks: pass ($(git rev-list --count "$base..HEAD") commits)"
