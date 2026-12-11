@@ -18,7 +18,7 @@
 #              make boot-installed   the disk the installer wrote, alone
 #              make usb DISK=...     write the sealed image to a stick
 #
-#   4. test    make dev-image        a profile's development twin, sealed with
+#   4. test    make dev-image        the development twin of a profile, sealed with
 #                                    throwaway keys in target/dev and path-only
 #                                    attestation: minutes, no prover, no real key
 #              make dev-boot         boot it under QEMU
@@ -37,7 +37,7 @@
 #   make doctor         what this machine needs before the first build
 #
 # tools/nix/README.md says all of it at length. The nonos-mk-* lanes in mk/
-# (smoke tests, the attack suite, the boot matrix) run in the flake's shell;
+# (smoke tests, the attack suite, the boot matrix) run in the shell of the flake;
 # `make nonos-mk-<lane>` enters it.
 
 .DEFAULT_GOAL := build
@@ -52,10 +52,12 @@ BOOT_DISK = $(if $(FRESH),--fresh) $(foreach m,$(MODEL),--model $(m))
 
 # The build, then its receipt: every artifact, the toolchain and every pinned
 # input by hash, what the seal will sign, and whether these are the bytes the
-# committed receipts/<profile>.json names.
+# committed receipts/<profile>.json names. A tree with tracked changes outside
+# receipts/ gets its receipt shown, not written: a receipt names its commit.
+RECEIPT_DIRTY = $(shell git status --porcelain --untracked-files=no -- . ':(exclude)receipts' | grep -q . && echo --show-only)
 build:
 	$(NIX) build .#$(ATTR)
-	@$(NIX) run .#receipt
+	@$(NIX) run .#receipt -- $(RECEIPT_DIRTY)
 	@echo "Next: make seal (with your keys), then make boot."
 
 # Every check, then what each proved: passed or failed, tests run, the bill of
@@ -70,8 +72,8 @@ seal:
 boot:
 	$(NIX) run .#qemu -- $(if $(PROFILE),--profile $(PROFILE)) --tpm $(BOOT_DISK) $(QEMU_ARGS)
 
-# A development image: the profile's twin with path-only attestation, sealed
-# with CI's throwaway keys in a copy of the tree under target/dev, never beside
+# A development image: the twin of the profile with path-only attestation, sealed
+# with the throwaway keys of CI in a copy of the tree under target/dev, never beside
 # the release keys. It boots in minutes and is never a release.
 DEV_ATTR = $(if $(filter dev,$(PROFILE)),dev,$(if $(PROFILE),$(PROFILE),qemu)-dev)
 dev-image:
@@ -80,8 +82,8 @@ dev-image:
 dev-boot:
 	$(NIX) run .#qemu -- --image target/dev/tree/target/release/$(DEV_ATTR)/nonos.img --tpm $(BOOT_DISK) $(QEMU_ARGS)
 
-# The self-test: the selftest profile's development image and make's attest
-# and Linux guest lanes, each boot bounded, then the attack suite's checker
+# The self-test: the development image of the selftest profile and make attest
+# and Linux guest lanes, each boot bounded, then the attack suite checker
 # over all three logs. SELFTEST_ARGS=--dry-run prints what it would run.
 selftest:
 	$(NIX) develop --command python3 tools/nonos-selftest $(SELFTEST_ARGS)
@@ -150,7 +152,7 @@ clean:
 help:
 	@sed -n '3,32p' $(firstword $(MAKEFILE_LIST)) | sed 's/^# \{0,1\}//'
 
-# The lanes in mk/ need the flake's tools; outside its shell they enter it.
+# The lanes in mk/ need the tools of the flake; outside its shell they enter it.
 # The compile-only check-dark-features needs only cargo, so it is read either way,
 # with the nsh release-refusal check it runs (mk/56-nsh-release.mk).
 include mk/55-dark-features.mk
