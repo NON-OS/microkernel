@@ -100,7 +100,7 @@ rounding every class gives those steps. The exponential of the softmax is tide
 way in the scalar code and in every class, within 2 units in the last
 place of the expf of libm over the scores' range.
 
-`tide_engine_proofs` shows it: a row beside the row of another session, or
+`tide_engine_proofs` shows it: a row beside rows of other sessions, or
 computed by 1, 2, 3 or 8 threads, has the bits of the row alone; a prompt
 run as one batch equals the prompt run a token at a time; and every class
 this CPU has equals scalar on rows with every kind of tail.

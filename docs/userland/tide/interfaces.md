@@ -43,7 +43,7 @@ stateDiagram-v2
 ```
 
 A session that is asleep holds no cache and rides no wave. A session
-whose owning process has exited is closed before another session opens.
+whose owning process has exited is closed before a new session opens.
 
 ## What the engine needs: traits
 
