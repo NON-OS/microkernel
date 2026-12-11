@@ -22,7 +22,7 @@ import unittest
 
 from nonos_selftest.test_png import encode
 
-from .shots import LOOKS, NAMES, distinct, judge, names, painted
+from .shots import LOOKS, NAMES, distinct, judge, names, painted, shown
 
 SOURCE = os.path.join(os.path.dirname(__file__), "../../userland/capsule_city/src/city/looks.rs")
 
@@ -82,6 +82,12 @@ class Looks(unittest.TestCase):
     def test_painted_counts_each_line_of_that_look_only(self):
         log = "[CITY-LOOK] Model city painted at 3840x2160\n[CITY-LOOK] Neon megacity painted at 3840x2160\n"
         self.assertEqual((painted(log, "model"), painted(log, "neon"), painted(log, "blueprint")), (1, 1, 0))
+
+    def test_shown_is_the_look_last_said_whatever_the_city_opened_in(self):
+        self.assertIsNone(shown("[CITY-THEME] glacier painted at 1920x1080\n"))
+        log = "[CITY-LOOK] Neon megacity painted at 1920x1080\n[CITY-LOOK] Blueprint painted at 1920x1080\n"
+        self.assertEqual(shown(log), "blueprint")
+        self.assertEqual(shown(log + "[CITY-LOOK] Model city painted at 1920x1080\n"), "model")
 
     def test_two_looks_that_are_one_picture_fail_and_two_pictures_pass(self):
         d = tempfile.mkdtemp()

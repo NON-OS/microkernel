@@ -15,7 +15,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """One art direction, booted: the City opened over its recorded log, the
 direction chosen with T until the City says it painted it ([CITY-THEME]),
-then three judged screendumps: the overview in the model look, the overview
+then three judged screendumps, each look reached with D: the overview in the model look, the overview
 in the neon look, and a street-level frame. Each carries the spread of the
 The last paints of City ([CITY-FRAMES])."""
 
@@ -23,11 +23,12 @@ import os
 import time
 
 from .run import City
-from .shots import distinct, judge, painted
+from .shots import distinct, judge, show
 from .showcase_lines import spread
 
-DIRECTIONS = ("neon-noir", "phosphor", "glacier")
-SHOTS = (("overview-model", None), ("overview-neon", "d"), ("street", "e"))
+DIRECTIONS = ("glacier", "neon-noir", "phosphor")
+# Each shot: its name, the look it is in, and a key pressed after.
+SHOTS = (("overview-model", "model", None), ("overview-neon", "neon", None), ("street", "neon", "e"))
 
 
 def themed(log, key):
@@ -57,13 +58,10 @@ def run_direction(args):
     shots = []
     with City(args) as city:
         choose(city, args.direction)
-        for name, key in SHOTS:
+        for name, look, key in SHOTS:
             before = city.serial.text()
-            if key == "d":
-                seen = painted(before, "neon")
-                city.qmp.key("d", 1)
-                city.serial.wait(lambda t: painted(t, "neon") > seen, 2, 90, "the neon look's paint")
-            elif key:
+            show(city, look)
+            if key:
                 city.qmp.key(key, 1)
             time.sleep(args.warm)
             path = os.path.join(out_dir, f"{args.direction}-{name}-{args.size}.png")

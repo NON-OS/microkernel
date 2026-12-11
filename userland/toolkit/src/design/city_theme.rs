@@ -43,6 +43,18 @@ pub struct CityTheme {
     pub scanline: u32,
 }
 
+/// Glacier: cold white light on black, an ice-blue city where only a
+/// refusal or a warning carries colour, a faint trail and no scanline.
+pub const GLACIER: CityTheme = CityTheme {
+    key: "glacier",
+    name: "Glacier",
+    mono: Some(0x00C8_ECFF),
+    keep_alarm: true,
+    lift: 384,
+    persist: 56,
+    scanline: 0,
+};
+
 /// Neon noir: the neon of the city over a deep night, cyan for health,
 /// magenta for agents at work, a short persistence on what moves.
 pub const NEON_NOIR: CityTheme = CityTheme {
@@ -68,17 +80,6 @@ pub const PHOSPHOR: CityTheme = CityTheme {
     scanline: 48,
 };
 
-/// Glacier: cold white light on black, an ice-blue city where only a
-/// refusal or a warning carries colour, a faint trail and no scanline.
-pub const GLACIER: CityTheme = CityTheme {
-    key: "glacier",
-    name: "Glacier",
-    mono: Some(0x00C8_ECFF),
-    keep_alarm: true,
-    lift: 384,
-    persist: 56,
-    scanline: 0,
-};
-
-/// The directions in the order the City steps through them.
-pub const CITY_THEMES: [CityTheme; 3] = [NEON_NOIR, PHOSPHOR, GLACIER];
+/// The directions in the order the City steps through them, the first
+/// the one it opens in.
+pub const CITY_THEMES: [CityTheme; 3] = [GLACIER, NEON_NOIR, PHOSPHOR];

@@ -84,7 +84,7 @@ impl CityApp {
             replay: None,
             square: Square::new(),
             eyes: Eyes::new(),
-            look: super::looks::Look::Model,
+            look: super::looks::Look::Neon,
             look_said: None,
             theme: 0,
             grade: Default::default(),

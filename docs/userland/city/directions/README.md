@@ -17,13 +17,16 @@ tokens in `userland/toolkit/src/design/city_theme.rs`):
 
 | Direction | Palette | Motion |
 |---|---|---|
+| `glacier` | Ice-white light on black; only refusals and warnings carry colour. The City opens in it. | A faint trail; no scanline. |
 | `neon-noir` | the neon of the city over a deep night: cyan for healthy, magenta for agents at work, red and amber for refusals and warnings. | A short persistence on whatever moves; bloom on lit tubes. |
 | `phosphor` | One green at the brightness of each record; refusals stay red and warnings amber. | A long phosphor trail behind moving agents and IPC; a fine scanline. |
-| `glacier` | Ice-white light on black; only refusals and warnings carry colour. | A faint trail; no scanline. |
 
 The trail is motion across frames, so a single still shows a direction
-colour and scanline but not its trail. In `phosphor`, the neon overview is
-dark: its night ramp grades to deep green.
+colour and scanline but not its trail. Each theme lifts its ink by its own
+`lift` token so the night city blocks and streets read.
+
+The neon overview shows the whole city; in the City, + and - step the view
+closer and back.
 
 ## How they were made
 

@@ -64,6 +64,6 @@ fn neon_noir_draws_the_city_s_own_colours_and_the_themes_are_distinct() {
     g.apply(&NEON_NOIR, &mut px, 2, (2, 1));
     assert_eq!(px[0] & 0x00FF_FFFF, CYAN);
     let keys: Vec<_> = CITY_THEMES.iter().map(|t| t.key).collect();
-    assert_eq!(keys, ["neon-noir", "phosphor", "glacier"]);
+    assert_eq!(keys, ["glacier", "neon-noir", "phosphor"], "the City opens in glacier");
     assert_ne!(PHOSPHOR.mono, GLACIER.mono);
 }

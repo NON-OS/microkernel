@@ -14,7 +14,7 @@
 # You should have received a copy of the GNU Affero General Public License
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 """The art directions as booted shots: the City opened over its 16-agent
-recorded log, one screendump of each look, D stepping between them. Each
+recorded log, one screendump of each look, D pressed until the City shows it. Each
 shot waits for the City to say it painted that look ([CITY-LOOK]), since at
 3840x2160 a frame can outlast any fixed wait, and the shots must differ
 from each other by more than the clock."""
@@ -56,6 +56,29 @@ def painted(log, look):
     return log.count(f"[CITY-LOOK] {NAMES[look]} painted")
 
 
+def shown(log):
+    """The look the City last said it painted, or None before its first."""
+    lines = [l for l in log.splitlines() if "[CITY-LOOK] " in l and " painted" in l]
+    if not lines:
+        return None
+    said = lines[-1].split("[CITY-LOOK] ", 1)[1].rsplit(" painted", 1)[0]
+    return next((look for look, name in NAMES.items() if name == said), None)
+
+
+def show(city, look):
+    """Press D until the City paints `look`, at most once round the looks."""
+    city.serial.wait(lambda t: shown(t) is not None, 2, 90, "the City's first [CITY-LOOK] line")
+    for _ in range(len(LOOKS)):
+        log = city.serial.text()
+        if shown(log) == look:
+            return
+        seen = log.count("[CITY-LOOK] ")
+        city.qmp.key("d", 1)
+        city.serial.wait(lambda t: t.count("[CITY-LOOK] ") > seen, 2, 90, "the City's next [CITY-LOOK] line")
+    if shown(city.serial.text()) != look:
+        raise RuntimeError(f"the City never painted the {NAMES[look]} look")
+
+
 def differ(a, b):
     """The share of sampled pixels that differ between two screendumps."""
     (wa, ha, pa), (wb, hb, pb) = (frame.read(a), frame.read(b))
@@ -80,12 +103,8 @@ def run_shots(args):
     with City(args) as city:
         time.sleep(args.warm)
         shots = names(args.out, args.size)
-        for i, (look, path) in enumerate(zip(LOOKS, shots)):
-            seen = painted(city.serial.text(), look)
-            if i:
-                city.qmp.key("d", 1)
-            city.serial.wait(lambda t: painted(t, look) > seen or (i == 0 and seen), 2, 90,
-                             f"the City's [CITY-LOOK] {NAMES[look]} line")
+        for look, path in zip(LOOKS, shots):
+            show(city, look)
             time.sleep(2)
             city.qmp.cmd("screendump", {"filename": path, "format": "png"})
             judge(path)

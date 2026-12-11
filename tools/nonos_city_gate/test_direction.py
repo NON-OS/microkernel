@@ -39,11 +39,11 @@ class Directions(unittest.TestCase):
         with open(MODE) as f:
             self.assertIn("(_, Some('t')) => Action::Theme,", f.read())
         log = "[CITY-THEME] neon-noir painted at 1920x1080\n[CITY-THEME] phosphor painted at 1920x1080\n"
-        self.assertEqual([themed(log, k) for k in DIRECTIONS], [1, 1, 0])
+        self.assertEqual([themed(log, k) for k in DIRECTIONS], [0, 1, 1])
 
     def test_both_overviews_and_a_street_frame_are_shot(self):
-        self.assertEqual([n for n, _ in SHOTS], ["overview-model", "overview-neon", "street"])
-        self.assertEqual([k for _, k in SHOTS], [None, "d", "e"])
+        self.assertEqual([n for n, _, _ in SHOTS], ["overview-model", "overview-neon", "street"])
+        self.assertEqual([(l, k) for _, l, k in SHOTS], [("model", None), ("neon", None), ("neon", "e")])
 
 
 if __name__ == "__main__":
