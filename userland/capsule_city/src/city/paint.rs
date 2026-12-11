@@ -75,8 +75,9 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
         let (scene, owner) = (&mut app.scene, &app.feet.owner);
         marks = Some(street(scene, owner, city, at, fb.pixels, stride, (w as usize, h as usize)));
     } else {
-        if let Err(why) = app.looks.draw(app.look, city, at, (fb.pixels, stride), (w, h)) {
-            app.hud.faults.raise(now, Fault::Paint(why));
+        match app.looks.draw(app.look, city, at, (fb.pixels, stride), (w, h)) {
+            Ok(()) => super::look_lines::painted(&mut app.look_said, app.look, (w, h)),
+            Err(why) => app.hud.faults.raise(now, Fault::Paint(why)),
         }
     }
     let slider = Slider { playhead, bounds, label };

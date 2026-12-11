@@ -49,6 +49,8 @@ pub struct CityApp {
     pub(super) eyes: Eyes,
     /// The art direction shown, and the renderers behind each.
     pub(super) look: super::looks::Look,
+    /// The look last said painted on the serial line (look_lines.rs).
+    pub(super) look_said: Option<super::looks::Look>,
     pub(super) looks: super::looks::Looks,
     /// The owner on foot in Street, and the street they walk, drawn in the
     /// the art of the terminal.
@@ -78,6 +80,7 @@ impl CityApp {
             square: Square::new(),
             eyes: Eyes::new(),
             look: super::looks::Look::Model,
+            look_said: None,
             looks: super::looks::Looks::default(),
             feet: Feet::new(),
             scene: Scene::new(),
