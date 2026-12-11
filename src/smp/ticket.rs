@@ -54,14 +54,20 @@ impl<T> TicketMutex<T> {
 
     /// The lock for `ticket`, once that number is being served.
     pub fn served(&self, ticket: u32) -> Option<TicketGuard<'_, T>> {
-        (self.serving.load(Acquire) == ticket).then(|| TicketGuard::new(self))
+        if self.serving.load(Acquire) == ticket {
+            Some(TicketGuard::new(self))
+        } else {
+            None
+        }
     }
 
     /// The lock, only when nobody holds it or waits for it.
     pub fn try_lock(&self) -> Option<TicketGuard<'_, T>> {
         let now = self.serving.load(Acquire);
-        let taken = self.next.compare_exchange(now, now.wrapping_add(1), Acquire, Relaxed);
-        taken.ok().map(|_| TicketGuard::new(self))
+        match self.next.compare_exchange(now, now.wrapping_add(1), Acquire, Relaxed) {
+            Ok(_) => Some(TicketGuard::new(self)),
+            Err(_) => None,
+        }
     }
 
     /// The lock, taken from whoever holds it or waits for it, served at once.

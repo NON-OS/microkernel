@@ -24,7 +24,7 @@ every entry in it, in the same order.
   pointer, an atomic or a mutable global. These stay holes. Each is part of
   the trusted base, listed here so that no claim leans on it unawares.
 
-Totals: 20 trusted and stated, 0 awaiting Aeneas support, none awaiting a
+Totals: 18 trusted and stated, 0 awaiting Aeneas support, none awaiting a
 subsystem rewrite. `program_this_cpu` and `setup_star` appear twice because two
 modules include them.
 
@@ -112,8 +112,6 @@ the match it replaced by a host test in the proofs crate that mounts it.
 | `memory.layout.manager.state.kernel_end` | `src/memory/layout/manager/state.rs:92` | linker static | trusted, stated |
 | `memory.layout.manager.state.kernel_sections` | `src/memory/layout/manager/state.rs:47` | linker static | trusted, stated |
 | `memory.layout.manager.state.kernel_start` | `src/memory/layout/manager/state.rs:88` | linker static | trusted, stated |
-| `smp.ticket.TicketMutex.served.closure` | `src/smp/ticket.rs:89` | closure, atomic | trusted, stated |
-| `smp.ticket.TicketMutex.try_lock.closure` | `src/smp/ticket.rs:89` | closure, atomic | trusted, stated |
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDeref.deref` | `src/smp/ticket_guard.rs:42` | raw pointer | trusted, stated |
 | `smp.ticket_guard.TicketGuard.Insts.CoreOpsDerefDerefMut.deref_mut` | `src/smp/ticket_guard.rs:49` | raw pointer | trusted, stated |
 | `sys.policy.hostname.names_clear.clear` | `src/sys/policy/hostname/names_clear.rs:23` | raw pointer | trusted, stated |
