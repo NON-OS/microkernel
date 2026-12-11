@@ -27,11 +27,7 @@ pub struct BigUint {
 
 impl Drop for BigUint {
     fn drop(&mut self) {
-        for limb in &mut self.limbs {
-            unsafe {
-                core::ptr::write_volatile(limb, 0);
-            }
-        }
+        crate::crypto::util::constant_time::volatile_fill(&mut self.limbs, 0);
         compiler_fence();
     }
 }

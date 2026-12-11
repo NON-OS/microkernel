@@ -34,6 +34,10 @@ pub(super) fn put_pixel(fb: &KernelFramebuffer, x: u32, y: u32, native: u32) {
     }
     let off = (y as usize) * (fb.stride as usize) + (x as usize) * 4;
     let addr = fb.base_va.as_u64() + fb.offset as u64 + off as u64;
+    // SAFETY: a KernelFramebuffer is built only over a mapped frame (the
+    // framebuffer init MMIO window, or the early screen checked identity
+    // frame), stride * height bytes from base_va + offset; (x, y) lies inside
+    // width and height (checked above), so the aligned u32 is in it.
     unsafe { core::ptr::write_volatile(addr as *mut u32, native) }
 }
 

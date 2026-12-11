@@ -22,20 +22,15 @@ use super::types::{MlDsa65Error, MlDsa65PublicKey, MlDsa65SecretKey, MlDsa65Sign
 use super::verify_stack;
 
 pub fn ml_dsa_65_verify(pk: &MlDsa65PublicKey, msg: &[u8], sig: &MlDsa65Signature) -> bool {
-    verify_stack::verify(
-        sig.bytes.as_ptr(),
-        SIGNATURE_BYTES,
-        msg.as_ptr(),
-        msg.len(),
-        pk.bytes.as_ptr(),
-    ) == 0
+    verify_stack::verify(&sig.bytes, msg, &pk.bytes) == 0
 }
 
 pub fn ml_dsa_65_verify_bytes(pk: &[u8], msg: &[u8], sig: &[u8]) -> Result<bool, MlDsa65Error> {
-    if pk.len() != PUBLICKEY_BYTES || sig.len() != SIGNATURE_BYTES {
+    if sig.len() != SIGNATURE_BYTES {
         return Err(MlDsa65Error::InvalidLength);
     }
-    let rc = verify_stack::verify(sig.as_ptr(), sig.len(), msg.as_ptr(), msg.len(), pk.as_ptr());
+    let pk: &[u8; PUBLICKEY_BYTES] = pk.try_into().map_err(|_| MlDsa65Error::InvalidLength)?;
+    let rc = verify_stack::verify(sig, msg, pk);
     Ok(rc == 0)
 }
 

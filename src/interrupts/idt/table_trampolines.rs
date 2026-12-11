@@ -35,6 +35,9 @@ use crate::interrupts::isr;
 /// Every address below is a `#[unsafe(naked)] extern "C"` function pinned in
 /// kernel text, so its address is stable for the life of the kernel.
 pub(super) unsafe fn configure(idt: &mut InterruptDescriptorTable) {
+    // SAFETY: each address is an entry stub pinned in kernel text (this
+    // fn contract), so the gate points at code that stays put; the table
+    // is borrowed exclusively while it is filled.
     unsafe {
         idt.divide_error.set_handler_addr(addr(isr::de_trampoline as *const ()));
         idt.breakpoint.set_handler_addr(addr(isr::bp_trampoline as *const ()));

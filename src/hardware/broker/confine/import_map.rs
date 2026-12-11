@@ -31,13 +31,13 @@ struct InDomain<'a>(&'a IommuDomain, (bool, bool));
 
 impl Space for InDomain<'_> {
     fn map(&mut self, iova: u64, phys: u64, len: u64) -> Step {
+        let access = IommuProtection { read: self.1 .0, write: self.1 .1, mmio: false };
         // SAFETY: `[phys, phys+len)` is a run of a surface
         // frames, which the attach of the lender keeps allocated until the import
         // is taken out (dma/import drops it before the attach goes), and which
         // are quarantined if that unmap fails. `[iova, iova+len)` is fresh from
         // the allocator of this domain; both are page aligned. The device reads
         // only, or for a block lend writes only.
-        let access = IommuProtection { read: self.1 .0, write: self.1 .1, mmio: false };
         match unsafe { self.0.map(iova, PhysAddr::new(phys), len as usize, access) } {
             Ok(()) => Step::Mapped,
             Err(IommuError::Uncommitted) => Step::Uncommitted,

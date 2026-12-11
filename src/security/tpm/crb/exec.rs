@@ -43,10 +43,11 @@ pub(super) unsafe fn execute(cmd: &[u8], out: &mut [u8]) -> Result<usize, TpmErr
     // memcpy is free to widen into SSE, `movups` against device memory is not
     // a defined access, and a hypervisor decoding the trap aborts the guest.
     //
-    // SAFETY: `buffer.virt` is the directmap view of the
-    // buffer the part published, its length was checked above, and this module
-    // is the only writer between readiness and the doorbell.
     for (offset, byte) in cmd.iter().enumerate() {
+        // SAFETY: `buffer.virt` is the directmap view of the buffer the part
+        // published, `offset` is below cmd.len(), which was checked against
+        // its length above, and this module is the only writer between
+        // readiness and the doorbell.
         unsafe {
             core::ptr::write_volatile((buffer.virt as *mut u8).add(offset), *byte);
         }

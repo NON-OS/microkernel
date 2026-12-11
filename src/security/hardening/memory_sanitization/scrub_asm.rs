@@ -43,6 +43,7 @@ mod tests {
         for off in 0..8usize {
             for len in 0..64usize {
                 let mut buf = [0xA5u8; 96];
+                // SAFETY: 8 + off + len <= 8 + 7 + 63 < 96, inside the local.
                 unsafe { nonos_scrub_bytes(buf.as_mut_ptr().add(8 + off), len) };
                 for (i, b) in buf.iter().enumerate() {
                     let inside = i >= 8 + off && i < 8 + off + len;
@@ -51,6 +52,7 @@ mod tests {
             }
         }
         let mut big = alloc::vec![0x5Au8; 1 << 20];
+        // SAFETY: the whole of a live, exclusively borrowed Vec.
         unsafe { nonos_scrub_bytes(big.as_mut_ptr(), big.len()) };
         assert!(big.iter().all(|&b| b == 0), "the megabyte scrub left a byte");
     }

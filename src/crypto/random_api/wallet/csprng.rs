@@ -29,7 +29,5 @@ pub(super) fn collect(pool: &mut EntropyPool) -> CryptoResult<()> {
 }
 
 fn zeroize(bytes: &mut [u8]) {
-    for byte in bytes {
-        unsafe { core::ptr::write_volatile(byte, 0) };
-    }
+    crate::crypto::util::constant_time::secure_zero(bytes);
 }

@@ -16,8 +16,16 @@
 
 use super::dedicated::{trampoline, VerifyCall};
 
+/// Runs the trampoline on the stack ending at `stack_top`.
+///
+/// # Safety
+/// `stack_top` is the top of a stack nothing else uses during the call,
+/// deep enough for the verify of PQClean, and `call` is valid for trampoline.
 pub(super) unsafe fn call_on_stack(call: &VerifyCall, stack_top: usize) -> i32 {
     let rc: i64;
+    // SAFETY: the contract of this fn. The old RSP is kept in the new stack
+    // top slot and restored after the call; the clobbers of the C ABI are
+    // declared, and RSP is 16-aligned at the call as the ABI wants.
     unsafe {
         core::arch::asm!(
             "mov r11, rsp",

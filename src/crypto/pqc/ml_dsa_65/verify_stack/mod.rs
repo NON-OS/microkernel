@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::constants::PUBLICKEY_BYTES;
 use super::ffi;
 
 // The verify of PQClean keeps its matrix and vectors on the stack: 57,648 bytes
@@ -33,23 +34,16 @@ mod x86_64;
 mod dedicated {
     use super::ffi;
 
-    pub(super) fn verify(
-        sig: *const u8,
-        siglen: usize,
-        msg: *const u8,
-        msglen: usize,
-        pk: *const u8,
-    ) -> i32 {
-        unsafe { ffi::verify(sig, siglen, msg, msglen, pk) }
+    use super::PUBLICKEY_BYTES;
+
+    pub(super) fn verify(sig: &[u8], msg: &[u8], pk: &[u8; PUBLICKEY_BYTES]) -> i32 {
+        // SAFETY: each pointer is a live borrow of its slice, read for
+        // exactly its length (the key for PUBLICKEY_BYTES, its type).
+        unsafe { ffi::verify(sig.as_ptr(), sig.len(), msg.as_ptr(), msg.len(), pk.as_ptr()) }
     }
 }
 
-pub(super) fn verify(
-    sig: *const u8,
-    siglen: usize,
-    msg: *const u8,
-    msglen: usize,
-    pk: *const u8,
-) -> i32 {
-    dedicated::verify(sig, siglen, msg, msglen, pk)
+/// PQClean verify of `sig` over `msg` under `pk`: 0 when it holds.
+pub(super) fn verify(sig: &[u8], msg: &[u8], pk: &[u8; PUBLICKEY_BYTES]) -> i32 {
+    dedicated::verify(sig, msg, pk)
 }
