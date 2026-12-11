@@ -17,3 +17,5 @@ mod source;
 mod switch_in_tests;
 #[cfg(test)]
 mod switch_out_tests;
+#[cfg(test)]
+mod timer_wake_tests;
