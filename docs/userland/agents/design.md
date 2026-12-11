@@ -95,6 +95,12 @@ a report that names no test changes nothing. The nearest is kept in
 `told/<task>.near` in the folder of the run, so a resumed run goes on
 from the same one.
 
+A shell suite names a failed check and what it expected; what the check
+ran is in the sealed test, shown whole far above. The report of a failed
+attempt ends with those lines for up to three checks named `FAIL -
+<name>`: the line of the sealed test that holds the name between quotes
+and the lines right above it (`forge/focus.rs`; `focus_tests.rs`).
+
 The proofs are `posix_tests.rs`, `posix_clean_tests.rs` and
 `syntax_tests.rs` in `userland/agent_forge_proofs/src/tests`.
 

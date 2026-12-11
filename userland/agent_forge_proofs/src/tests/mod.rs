@@ -36,6 +36,7 @@ mod feed_refusal_tests;
 mod feed_table;
 mod feed_tests;
 mod file_writes_tests;
+mod focus_tests;
 mod folder_tests;
 mod found_tests;
 mod hall_tests;
