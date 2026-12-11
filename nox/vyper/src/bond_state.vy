@@ -8,8 +8,11 @@
         treasury, the settlement, the jury, the registry and up to four other
         clients that may lock and slash, the TPM enrolment roots, the minimum
         bond, and the cap on bonded NOX, which doubles each year from its
-        start to its ceiling by time alone. A release counts only while the
-        registry reports it reproduced under the anchor the machine named.
+        start to its ceiling by time alone. A release counts while the
+        registry reports it reproduced under the anchor the machine named;
+        the up to four genesis releases named at deployment count, with no
+        anchor, for GENESIS_PERIOD only, so the first machines can bond and
+        attest the releases after them.
 """
 
 uses: (bond_reward, bond_draw)
@@ -30,6 +33,10 @@ WARMUP: constant(uint64) = 7 * 86400
 YEAR: constant(uint256) = 31536000
 MAX_CLIENTS: constant(uint256) = 4
 MAX_ROOTS: constant(uint256) = 8
+MAX_GENESIS: constant(uint256) = 4
+# How long the releases named at deployment count without the registry:
+# time for the first machines to bond and attest the releases after them.
+GENESIS_PERIOD: constant(uint256) = 180 * 86400
 
 struct Machine:
     operator: address
@@ -56,6 +63,7 @@ jury: public(immutable(address))  # paired: the jury that locks, slashes and for
 registry: public(immutable(Registry))  # paired: the release registry, also a client
 clients: public(immutable(address[MAX_CLIENTS]))  # paired: the other clients that lock
 enrolRoots: public(immutable(bytes32[MAX_ROOTS]))
+genesisReleases: public(immutable(bytes32[MAX_GENESIS]))
 minBond: public(immutable(uint256))
 genesis: public(immutable(uint256))
 capStart: public(immutable(uint256))
@@ -74,7 +82,8 @@ warmAt: public(HashMap[bytes32, uint64])
 @deploy
 def __init__(treasury_: address, settlement_: address, jury_: address, registry_: address,
              clients_: DynArray[address, MAX_CLIENTS - 1], roots: DynArray[bytes32, MAX_ROOTS],
-             min_bond: uint256, cap_start: uint256, cap_ceiling: uint256):
+             genesis_releases: DynArray[bytes32, MAX_GENESIS], min_bond: uint256,
+             cap_start: uint256, cap_ceiling: uint256):
     assert treasury_ != empty(address) and settlement_ != empty(address), "zero address"
     assert jury_ != empty(address) and registry_ != empty(address), "zero address"
     assert min_bond != 0 and cap_start != 0 and cap_start <= cap_ceiling, "bad parameters"
@@ -96,6 +105,13 @@ def __init__(treasury_: address, settlement_: address, jury_: address, registry_
             break
         r[i] = roots[i]
     enrolRoots = r
+    g: bytes32[MAX_GENESIS] = empty(bytes32[MAX_GENESIS])
+    for i: uint256 in range(MAX_GENESIS):
+        if i == len(genesis_releases):
+            break
+        assert genesis_releases[i] != empty(bytes32), "zero release"
+        g[i] = genesis_releases[i]
+    genesisReleases = g
     minBond = min_bond
     genesis = block.timestamp
     capStart = cap_start
@@ -124,10 +140,21 @@ def _machine(mid: bytes32) -> Machine:
 
 @internal
 @view
+def _accepted(anchor: bytes32, release: bytes32) -> bool:
+    """A release counts when the registry reports it reproduced under the
+    anchor named, or, named with no anchor, when it is a genesis release
+    and GENESIS_PERIOD has not passed."""
+    if anchor == empty(bytes32):
+        return (release != empty(bytes32) and release in genesisReleases
+                and block.timestamp < genesis + GENESIS_PERIOD)
+    return staticcall registry.reproduced(anchor, release)
+
+
+@internal
+@view
 def _live(mid: bytes32, n: uint32) -> bool:
-    """Attestation `n` of machine `mid` names a release the registry reports
-    reproduced under the anchor it named."""
-    return staticcall registry.reproduced(self.anchorOf[mid][n], self.attestedRelease[mid][n])
+    """Attestation `n` of machine `mid` names a release that counts now."""
+    return self._accepted(self.anchorOf[mid][n], self.attestedRelease[mid][n])
 
 
 @internal

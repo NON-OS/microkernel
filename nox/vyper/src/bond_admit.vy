@@ -110,7 +110,7 @@ def _bound(challenge: bytes32, p: Posture) -> bytes32:
 @view
 def _quote(mid: bytes32, ak_x: bytes32, ak_y: bytes32, operator: address, release: bytes32,
            anchor: bytes32, ref_block: uint64, p: Posture, q: Bytes[256], r: bytes32, s: bytes32):
-    assert staticcall bond_state.registry.reproduced(anchor, release), "release not live"
+    assert bond_state._accepted(anchor, release), "release not live"
     extra: bytes32 = self._bound(self._challenge(mid, operator, ref_block), p)
     bond_tpm._check(ak_x, ak_y, release, extra, q, r, s)
 

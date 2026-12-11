@@ -80,7 +80,7 @@ def set_history():
 
 
 class Kit:
-    def __init__(self, token, n=6):
+    def __init__(self, token, n=6, genesis=False):
         p256.install()
         set_history()
         if boa.env.evm.patch.block_number < 300:
@@ -93,32 +93,38 @@ class Kit:
         self.keys = [p256.keypair(100 + i) for i in range(n)]
         self.eks = [keccak(b"ek%d" % i) for i in range(n)]
         self.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(self.eks, self.keys)])
-        self.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, self.treasury,
-                          self.settlement, self.jury, self.reg.address, [],
-                          [self.levels[-1][0]], MIN_BOND, CAP_START, CAP_CEILING)
         self.q = quote(b"\x00" * 32)
         self.release = keccak(encode(["bytes32"] * 3, [TAG["image"],
                               hashlib.sha256(selection(self.q)).digest(), DIGEST]))
+        self.b = boa.load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, self.treasury,
+                          self.settlement, self.jury, self.reg.address, [],
+                          [self.levels[-1][0]], [self.release] if genesis else [], MIN_BOND,
+                          CAP_START, CAP_CEILING)
         self.reg.set_live(ANCHOR, self.release, True)
         self.ops = [keys.PrivateKey(keccak(b"op%d" % i)) for i in range(n)]
 
     def mid(self, i):
         return keccak(encode(["bytes32", "bytes32"], [TAG["machine"], self.eks[i]]))
 
-    def signed_quote(self, i, operator, ref, posture=POSTURE):
+    def release_of(self, digest):
+        """The image id of the test quote layout with PCR digest `digest`."""
+        return keccak(encode(["bytes32"] * 3, [TAG["image"],
+                      hashlib.sha256(selection(self.q)).digest(), digest]))
+
+    def signed_quote(self, i, operator, ref, posture=POSTURE, digest=DIGEST):
         challenge = hashlib.sha256(encode(
             ["bytes32", "uint256", "address", "bytes32", "address", "uint64", "bytes32"],
             [TAG["quote"], boa.env.evm.patch.chain_id, self.b.address, self.mid(i), operator, ref,
              blockhash(ref)])).digest()
-        q = quote(bound(challenge, posture))
+        q = quote(bound(challenge, posture), digest=digest)
         r, s = p256.sign(self.keys[i][0], hashlib.sha256(q).digest())
         return q, r, s
 
-    def registration(self, i, operator, owner, ref):
+    def registration(self, i, operator, owner, ref, anchor=ANCHOR):
         _, x, y = self.keys[i]
-        return (self.eks[i], x, y, operator, owner, self.release, ANCHOR, ref)
+        return (self.eks[i], x, y, operator, owner, self.release, anchor, ref)
 
-    def register(self, i, amount=MIN_BOND, who=None):
+    def register(self, i, amount=MIN_BOND, who=None, anchor=ANCHOR):
         op = self.ops[i].public_key.to_checksum_address()
         owner = who or op
         self.token.mint(owner, amount)
@@ -127,7 +133,7 @@ class Kit:
         ref = boa.env.evm.patch.block_number - 1
         q, r, s = self.signed_quote(i, op, ref)
         with boa.env.prank(owner):
-            return self.b.register(self.registration(i, op, owner, ref), POSTURE, q, r, s,
+            return self.b.register(self.registration(i, op, owner, ref, anchor), POSTURE, q, r, s,
                                    proof(self.levels, i), amount)
 
     def statement(self, i, kind=1, subject=b"\x05" * 32, seq=0, body=b"\x06" * 32,

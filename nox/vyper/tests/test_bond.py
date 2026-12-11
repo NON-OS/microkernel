@@ -142,3 +142,26 @@ def test_the_quote_must_bind_the_posture_the_kernel_folds(k):
         q2, r2, s2 = k.signed_quote(0, op, ref)
         k.b.reattest(mid, k.release, ANCHOR, ref, POSTURE, q2, r2, s2)
     assert k.b.machineOf(mid)[2] == 2
+
+
+def test_genesis_releases_count_for_180_days_only(token):
+    """With no admin to publish a release, the first machines bond on a
+    release named at deployment: with no anchor, it counts for 180 days;
+    after that a machine on it is no longer active and none registers on it."""
+    k = Kit(token, genesis=True)
+    zero = b"\x00" * 32
+    k.reg.set_live(ANCHOR, k.release, False)
+    mid = k.register(0, anchor=zero)
+    assert k.b.isActive(mid)
+    k.reg.lock(k.b.address, mid, 1)
+    boa.env.time_travel(seconds=180 * DAY)
+    assert not k.b.isActive(mid)
+    with boa.reverts("not active"):
+        k.reg.lock(k.b.address, mid, 1)
+    with boa.reverts("release not live"):
+        k.register(1, anchor=zero)
+
+
+def test_a_release_outside_genesis_needs_the_registry(k):
+    with boa.reverts("release not live"):
+        k.register(0, anchor=b"\x00" * 32)
