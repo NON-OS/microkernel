@@ -21,7 +21,7 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_city
 CAPSULE_DEV_ONLY         := 1
 # The development image replays a 16-agent recorded log and says its frame
 # time on the serial line (src/city/frametime.rs).
-CAPSULE_DEV_CARGO_FEATURES := city-frametime,city-recorder
+CAPSULE_DEV_CARGO_FEATURES := city-frametime,city-recorder,city-agora
 
 CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell input_router net.dns net.nym net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

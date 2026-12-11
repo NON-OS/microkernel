@@ -67,11 +67,13 @@ impl Square {
         if self.line.is_none() {
             match Line::open().and_then(|mut l| l.address().map(|a| (l, a))) {
                 Ok((line, me)) => {
+                    crate::city::agora_lines::address(&me);
                     self.agora.me = Some(me);
                     self.line = Some(line);
                     self.status = "On the mixnet";
                 }
                 Err(why) => {
+                    crate::city::agora_lines::off(why);
                     self.status = why;
                     return Ok(());
                 }
@@ -81,6 +83,7 @@ impl Square {
         let batch = match line.receive() {
             Ok(batch) => batch,
             Err(why) => {
+                crate::city::agora_lines::off(why);
                 self.status = why;
                 return Ok(());
             }
@@ -95,7 +98,9 @@ impl Square {
                 self.send(send);
             }
         }
+        crate::city::agora_lines::peers(&self.agora.peers);
         for n in &notes {
+            crate::city::agora_lines::noted(n);
             write(log, t, n)?;
         }
         Ok(())

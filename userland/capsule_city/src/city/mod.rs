@@ -19,6 +19,7 @@
 mod act;
 mod act_time;
 mod agora;
+mod agora_lines;
 mod app;
 mod app_look;
 mod clock;

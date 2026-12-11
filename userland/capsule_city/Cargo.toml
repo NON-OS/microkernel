@@ -34,6 +34,10 @@ city-frametime = []
 # recordings listed, and whether a replay of the live log from disk is the
 # live city (src/city/recorder_lines.rs). A development image takes it.
 city-recorder = []
+# Says what the Agora did on the serial line: the address of the city, why it is
+# off the mixnet, and each visit and message (src/city/agora_lines.rs). A
+# development image takes it.
+city-agora = []
 
 [profile.release]
 panic = "abort"
