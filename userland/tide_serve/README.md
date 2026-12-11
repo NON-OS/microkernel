@@ -40,6 +40,11 @@ being larger than half the memory: "What is 2+2? /no_think", 12 tokens at
 temperature 0, answered "2 + 2 = 4." in 168 s, the server peak memory
 659 MiB.
 
+DeepSeek-Coder-V2-Lite (10.4 GB, `deepseek2`, its own template and
+`deepseek-llm` tokenizer) rides the tide the same way: the reverse-a-string
+request, 32 tokens at temperature 0, 18 prompt tokens as llama.cpp counts
+them, answered in 28 s at 2.1 GB peak memory.
+
 The agents' own engine client, `agent_forge::engine::Llama` built from
 their branch unchanged, given `tide-serve` as its server: it started it,
 waited for health, asked for `int add(int a, int b)` at temperature 0 and
