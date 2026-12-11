@@ -17,6 +17,7 @@
 //! tape kept while the proven length of that visit stays the same.
 
 use nonos_city::{City, Tape};
+use nonos_eventlog::LogError;
 
 use city_agora::Agora;
 
@@ -30,17 +31,18 @@ impl Visited {
         Visited::default()
     }
 
-    /// The city of the visit to `log_id`, as far as its seals prove.
-    pub fn city(&mut self, agora: &Agora, log_id: [u8; 16]) -> Option<&City> {
-        let (_, visit, _) = agora.visits.get(&log_id)?;
+    /// The city of the visit to `log_id`, as far as its seals prove, or
+    /// why its proven records would not fold.
+    pub fn city(&mut self, agora: &Agora, log_id: [u8; 16]) -> Result<Option<&City>, LogError> {
+        let Some((_, visit, _)) = agora.visits.get(&log_id) else { return Ok(None) };
         let proven = visit.proven();
         let fresh =
             !matches!(&self.shown, Some((id, len, _)) if *id == log_id && *len == proven.len());
         if fresh {
             let mut tape = Tape::new(City::new(), 0);
-            tape.catch_up(proven).ok()?;
+            tape.catch_up(proven)?;
             self.shown = Some((log_id, proven.len(), tape));
         }
-        self.shown.as_ref().map(|(_, _, t)| t.head())
+        Ok(self.shown.as_ref().map(|(_, _, t)| t.head()))
     }
 }

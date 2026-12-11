@@ -28,6 +28,7 @@ use nonos_city::{City, Frame, Stats};
 use alloc::vec::Vec;
 
 use super::app::CityApp;
+use super::fault::Fault;
 use super::hud::{self, AgoraView, PeerLine, Slider};
 use super::mode::Mode;
 
@@ -44,7 +45,9 @@ pub fn paint(app: &mut CityApp, fb: &mut PaintBuffer) {
     let (status, open, picked, panel) =
         (app.square.status, app.square.agora.open, app.square.picked, app.square.panel);
     let (visited, agora) = (&mut app.square.visited, &app.square.agora);
-    let peer_city = visiting.and_then(|id| visited.city(agora, id));
+    let faults = &mut app.hud.faults;
+    let peer_city =
+        visiting.and_then(|id| faults.note(now, visited.city(agora, id), Fault::Fold).flatten());
     let (city, at, playhead, bounds, label) = match (peer_city, &mut app.replay) {
         (Some(city), _) => {
             let b = Bounds { clock: now, first: city.t_ms, end: city.t_ms };
