@@ -68,6 +68,7 @@ impl Default for BootInfo {
             rtc_base: 0x0901_0000,   // PL031, the board real-time clock
             smmu: None,              // only `iommu=smmuv3` adds one, and a tree says so
             darts: Ok(Darts::EMPTY), // the tree of only an Apple machine describes them
+            mtp: Ok(None),
             msi: None,               // with no tree there is no msi-map to bind through
             memory_regions: memory_map(),
             memory_region_count: 1,

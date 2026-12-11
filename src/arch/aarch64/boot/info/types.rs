@@ -20,6 +20,7 @@ use crate::arch::aarch64::gic::GicVersion;
 use crate::arch::fdt::find::aic::AicInfo;
 use crate::arch::fdt::find::dart::Darts;
 use crate::arch::fdt::find::msi::MsiController;
+use crate::arch::fdt::find::mtp::MtpInfo;
 use crate::arch::fdt::find::smmu::{IommuMap, SmmuInfo};
 use crate::arch::fdt::find::uart::UartInfo;
 use crate::arch::fdt::reserved_set::Reserved;
@@ -73,6 +74,9 @@ pub struct BootInfo {
     /// node described wrongly refuses them all, and every device behind one
     /// stays without DMA.
     pub darts: Result<Darts, FdtError>,
+    /// The keyboard and the coprocessor of the trackpad, MTP, on an Apple machine:
+    /// None without one, or why its nodes were refused.
+    pub mtp: Result<Option<MtpInfo>, FdtError>,
     /// The MSI controller the functions of the host bridge write to, and its map.
     pub msi: Option<(MsiController, IommuMap)>,
     /// Fixed storage: filled in `kernel_entry`, before the heap, so no `Vec`.
