@@ -24,7 +24,7 @@ use nonos_libc::slice::service::service_lookup_into;
 use nonos_market_proto::REVIEW_PEER;
 
 use crate::protocol::Request;
-use crate::reviews::{from_peer, save, status, Book};
+use crate::reviews::{from_only, save, status, Reviews, PEERS};
 use crate::server::error::reply_status;
 use crate::store::Store;
 
@@ -36,16 +36,16 @@ fn city_pid() -> Option<u32> {
 
 pub(crate) fn handle(
     store: &Store,
-    book: &mut Book,
+    reviews: &mut Reviews,
     sender: u32,
     body: &[u8],
     req: &Request,
     tx: &mut [u8],
 ) {
-    if let Err(no) = from_peer(sender, city_pid()) {
+    if let Err(no) = from_only(sender, city_pid()) {
         return reply_status(tx, req, no);
     }
-    let put = book.put(body, |listing, package| store.lists_release(listing, package));
-    let put = put.map(|()| save(book));
+    let put = reviews.book.put(body, |listing, package| store.lists_release(listing, package));
+    let put = put.map(|()| save(&reviews.book, &PEERS));
     reply_status(tx, req, status(put));
 }

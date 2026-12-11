@@ -1,0 +1,69 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! A review the person wrote here, signed with the review key of this
+//! machine. Its receipt is the install record of this machine for the app:
+//! BLAKE3 in derive-key mode over the review key, the listing id and the
+//! package installed, so it names this machine, this app and that release,
+//! and no other machine can make it without the key.
+
+use alloc::string::String;
+use alloc::vec::Vec;
+
+use nonos_ed25519::KeyPair;
+use nonos_review::{sign, Refused, Review};
+
+pub const RECEIPT_CONTEXT: &str = "NONOS install receipt v1";
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum NotWritten {
+    Refused(Refused),
+    /// The wall clock is not set, so no time could be named.
+    NoClock,
+}
+
+pub fn receipt(key: &[u8; 32], listing: &[u8], package: &[u8; 32]) -> [u8; 32] {
+    let mut h = blake3::Hasher::new_derive_key(RECEIPT_CONTEXT);
+    h.update(key);
+    h.update(&(listing.len() as u64).to_le_bytes());
+    h.update(listing);
+    h.update(package);
+    *h.finalize().as_bytes()
+}
+
+/// The signed record, written at `now` in unix seconds.
+pub fn written(
+    kp: &KeyPair,
+    (listing, package): (&[u8], [u8; 32]),
+    stars: u8,
+    text: &[u8],
+    now: u64,
+) -> Result<Vec<u8>, NotWritten> {
+    if now == 0 {
+        return Err(NotWritten::NoClock);
+    }
+    let text = core::str::from_utf8(text).map_err(|_| NotWritten::Refused(Refused::Text))?;
+    let review = Review {
+        stars,
+        release: package,
+        receipt: receipt(&kp.public, listing, &package),
+        written_at: now,
+        key: kp.public,
+        listing: Vec::from(listing),
+        text: String::from(text),
+    };
+    sign(&review, kp).map_err(NotWritten::Refused)
+}

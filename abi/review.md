@@ -110,9 +110,7 @@ shown.
 - The id of a record is the BLAKE3 of all its bytes: the name of one record.
 - The tag of a record is BLAKE3 in derive-key mode, context
   `NONOS review tag v1`, over the length of the listing id as a `u64`, the
-  listing id and the receipt hash. The writing machine holds the receipt, so
-  it alone can keep one review per receipt: it writes at most one review a
-  tag.
+  listing id and the receipt hash: the name of one receipt of one listing.
 - A machine reading reviews from others cannot check a receipt, so a tag
   says nothing to it: anyone can copy a receipt hash. It keeps at most one
   review per listing and key instead. A review from a key already kept for
@@ -134,12 +132,37 @@ shown.
   reviews is set aside whole before anything is written over it. So no
   failure wipes the reviews of earlier boots.
 
-## 6. Where this comes from
+## 6. Writing a review here
+
+- The market holds the review key of the machine: an Ed25519 seed made
+  once from the random source of the kernel, kept in
+  `/nonos/marketplace/local/review.key`, a folder only the market reaches.
+  The key is kept on the disk before any review is signed with it.
+- A review is written only on `OP_WRITE_REVIEW` (14), which the market
+  takes only from the desktop shell, after the person saw the stars and
+  the words in its prompt and clicked. Its body is `u32 len | listing |
+  u8 stars | text`.
+- The market writes it only for an app the kernel reports installed, and
+  names the release an install of it takes, the first of its listing. A
+  release pinned by its chunk root alone names no package and gets no
+  review.
+- The receipt of a review written here is BLAKE3 in derive-key mode,
+  context `NONOS install receipt v1`, over the review key, the length of
+  the listing id as a `u64`, the listing id and the package: this
+  machine, this app, this release. No other machine can make it.
+- The machine keeps one review per app, its latest, in a space of its own
+  (128 apps), so no review from another machine pushes it out; it is
+  kept in `reviews.mine.nrvs` as the other reviews are kept.
+- `OP_GET_REVIEWS` answers `u16 mine` and then the records as section 5
+  lays them out: the first `mine` were written here.
+
+## 7. Where this comes from
 
 - The fixed numbers: `userland/nonos_review/src/consts.rs`.
 - The writer: `userland/nonos_review/src/record.rs` and `src/sign.rs`.
 - The reader: `userland/nonos_review/src/read.rs`, the field rules
   `src/words.rs`, the words of each refusal `src/refused.rs`.
 - The id and the tag: `userland/nonos_review/src/tag.rs`.
-- The pool and its file: `userland/capsule_market/src/reviews/`.
+- The pools, their files, the key and the writer:
+  `userland/capsule_market/src/reviews/`.
 - The Ed25519 verifier: `userland/nonos_ed25519/src/signature.rs`.
