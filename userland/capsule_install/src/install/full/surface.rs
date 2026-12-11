@@ -20,7 +20,7 @@
  */
 
 use nonos_app_skeleton::clients::compositor::{display_info, scene_submit};
-use nonos_libc::{mk_mmap, slice::surface::surface_register, mk_surface_release, mk_surface_share};
+use nonos_libc::{slice::service::mmap_fresh, slice::surface::surface_register, mk_surface_release, mk_surface_share};
 use nonos_libc::{SurfaceDescriptor, SURFACE_FORMAT_ARGB8888};
 
 const OVERLAY_Z: u32 = 1;
@@ -42,7 +42,7 @@ pub(super) fn open() -> Result<Surface, &'static str> {
     let stride = width.checked_mul(4).ok_or("stride overflow")?;
     let byte_len = (stride as u64).checked_mul(height as u64).ok_or("size overflow")?;
     let base =
-        mk_mmap(core::ptr::null_mut(), byte_len as usize, PROT_READ_WRITE, MAP_PRIVATE_ANON, -1, 0);
+        mmap_fresh(byte_len as usize, (PROT_READ_WRITE) as u32).unwrap_or_else(|e| e as *mut u8);
     if (base as isize) <= 0 {
         return Err("backing mmap failed");
     }
