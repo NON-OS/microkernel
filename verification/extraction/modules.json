@@ -350,6 +350,7 @@
   "src/memory/mmu/mmu/protect/cpuid.rs",
   "src/memory/mmu/mmu/protect/cr0.rs",
   "src/memory/mmu/mmu/protect/efer.rs",
+  "src/memory/paging/constants/align_funcs.rs",
   "src/memory/paging/manager/address_space/leaf_release.rs",
   "src/memory/paging/manager/tlb_scope.rs",
   "src/memory/paging/types/permissions/ops.rs",
