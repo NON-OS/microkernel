@@ -48,6 +48,10 @@ pub fn resolve(links: &Links, cwd: &[u8], name: &[u8], argv: &[Vec<u8>]) -> Resu
     let mut args = argv.to_vec();
     let mut named: Option<AppIdentity> = None;
     for _ in 0..MAX_DEPTH {
+        // The proved bytes are the mapped bytes: `bytes` is this call
+        // Vec in the heap of the personality, which no guest maps and no other
+        // thread is handed; it is never written after the proof, and it is
+        // the buffer load_over maps (Program.bytes, by reference).
         let Ok(bytes) = store_read(&key(&path), MAX_IMAGE) else {
             return built_in(&path, args, named);
         };

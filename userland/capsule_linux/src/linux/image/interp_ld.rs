@@ -33,6 +33,9 @@ pub(super) fn place(guest: &mut Guest, path: &[u8]) -> Result<u64, LoadError> {
     // names its loader by /lib64, a link into /usr. The loader is proved by
     // the path it resolves to, those of never the link.
     let at = guest.links.follow(visible(b"/", path), true);
+    // `raw` is the Vec of this call, which no guest maps and no other thread
+    // is handed, never written after the proof: load_at maps the bytes
+    // attest::verify proved.
     let raw: Vec<u8> = store_read(&key(&at), MAX_IMAGE).map_err(|_| LoadError::Interp)?;
     if let Err(why) = crate::linux::attest::verify(&at, &raw) {
         // Which interpreter, and whether its proof was missing or refused.
