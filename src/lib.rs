@@ -22,7 +22,6 @@
 #![feature(strict_provenance_lints)]
 #![allow(unsafe_op_in_unsafe_fn)]
 #![allow(clippy::declare_interior_mutable_const)]
-#![allow(clippy::not_unsafe_ptr_arg_deref)]
 
 // x86_64 is the production release target. Any other architecture builds only
 // with `nonos-arch-preview`; without it, the build is refused here so a release

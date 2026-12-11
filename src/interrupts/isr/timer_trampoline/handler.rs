@@ -11,11 +11,11 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
 // GNU Affero General Public License for more details.
 
+use super::frame::{from_words, FRAME_WORDS};
 use super::send_eoi::send_eoi;
 use crate::interrupts::safety::set_interrupt_context;
 use crate::interrupts::stats;
 use crate::interrupts::timer;
-use super::frame::{from_words, FRAME_WORDS};
 use crate::process::userspace::types::UserContext;
 
 /// Rust C-ABI body of the timer trampoline.
@@ -32,8 +32,12 @@ use crate::process::userspace::types::UserContext;
 /// `restore_user_context_iretq`. Replaces any prior snapshot: a
 /// later context write overwrites earlier ones, and the scheduler
 /// `take()`s the most recent one.
+///
+/// # Safety
+/// Called only by the timer trampoline (exceptions.S), with `ctx` its
+/// 160-byte frame and `fx` its FXSAVE area, both on this kernel stack.
 #[no_mangle]
-pub(crate) extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) {
+pub(crate) unsafe extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) {
     // SAFETY: `ctx` is the frame of the trampoline: 20 u64 words, 8-aligned,
     // on the kernel stack of this thread for the whole call. Only those 160
     // bytes are read; the trampoline writes nothing past them, so no
@@ -109,6 +113,8 @@ pub(crate) extern "C" fn timer_trap_handler(ctx: *mut UserContext, fx: *mut u8) 
     }
     crate::process::exit::reclaim_at_tick(from_user);
     if from_user {
-        super::guest_stop::on_user_tick(ctx, fx);
+        // SAFETY: `ctx` and `fx` are the frame and FPU area the trampoline
+        // passed in and restores from (the contract of this function).
+        unsafe { super::guest_stop::on_user_tick(ctx, fx) };
     }
 }

@@ -25,7 +25,12 @@ use crate::process::foreign::{registry, signal_fpu, trap_frame, trap_wait};
 /// Called after the tick, for a tick that interrupted user mode. `frame` is
 /// the interrupted register file the way out restores, `fx` whatever FPU
 /// area it reloads (arch::guest).
-pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
+///
+/// # Safety
+/// On x86_64 `fx` is the 512-byte FXSAVE area of the timer trampoline, on
+/// this kernel stack and reloaded on the way out of this tick; `frame` is
+/// the register file that same way out restores.
+pub unsafe fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
     if !any() || !crate::smp::preempt_enabled() {
         return;
     }
@@ -48,7 +53,7 @@ pub fn on_user_tick(frame: &mut TickFrame, fx: TickFpu) {
     if let Answer::Deliver(to) = trap_wait::wait_raw(pid) {
         signal_fpu::enter_fpu(pid);
         // SAFETY: `frame` and `fx` are the ones the way out of this tick
-        // restores from, still on the kernel stack of this thread.
+        // restores from (the contract of this function).
         unsafe { tick_enter(frame, fx, &to, tls_of(pid)) };
     }
 }
