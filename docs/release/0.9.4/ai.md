@@ -91,12 +91,12 @@ read past the page cache of the host (`cache=none`, O_DIRECT):
 
 | Row | Gate | Area | Status |
 |---|---|---|---|
-| TH-1 | fork under 50 µs with zero copied bytes | kernel | open |
+| TH-1 | fork under 50 µs with zero copied bytes. The page rule is on main: `src/thought/kv/fork.rs` gives the child a share of each parent page, copying none and allocating none (`userland/kernel_proofs/src/thought_kv/tests.rs`, `isolation_tests.rs`). Open: no kernel caller of `src/thought/kv` yet, so no fork of a running thought, and no timing of a 32k-token fork | kernel | open |
 | TH-2 | 1,000 agents sharing one project prefix | kernel | open |
 | TH-3 | sleep and wake across a reboot with the same next token | kernel | open |
 | TH-4 | a thought moved between two machines mid-task | engine | open |
 | TH-5 | every refusal recorded with its reason | kernel | open |
-| TH-6 | Lean proof of fork isolation over the code that runs | kernel | open |
+| TH-6 | Lean proof of fork isolation over the code that runs. Proved over a model of `src/thought/kv` (row F-14 of [formal.md](formal.md): `formal/Formal/Thought/Kv.lean`, `KvRun.lean`): spawn, fork, write, append and release keep the pool invariant, a fork child takes no free page, a write touches no other thought, and releasing every thought frees every page once. Open: not yet proved of the Rust itself | kernel | open |
 
 ## Agents
 
@@ -118,8 +118,8 @@ read past the page cache of the host (`cache=none`, O_DIRECT):
 | Row | Gate | Area | Status |
 |---|---|---|---|
 | M-1 | everything the user does remembered, encrypted per record | engine | open |
-| M-2 | recall filtered by the kernel grants before ranking | kernel | open |
-| M-3 | the filter proved in Lean over the code that runs | kernel | open |
+| M-2 | recall filtered by the grants of the kernel before ranking. The filter is on main: `src/thought/grant` keeps a record only when a grant covers its label, and a fork can only narrow its grants (`userland/kernel_proofs/src/thought_grant/tests.rs`). Open: no kernel caller of the filter yet, and no recall system call over `nonos_memory` | kernel | open |
+| M-3 | the filter proved in Lean over the code that runs. Proved over a model of `src/thought/grant` (row F-15 of [formal.md](formal.md): `formal/Formal/Thought/Grant.lean`, `Recall.lean`): recall keeps a record exactly when the grants allow its label, in store order, and over any chain of forks a kept record is one the root keeps. Open: not yet proved of the Rust itself | kernel | open |
 | M-4 | forgetting erases the key of the record; the record no longer decrypts. `userland/nonos_memory`: each record sealed with ChaCha20-Poly1305 under a random key of its own, the keys held once per label in a `KeyTable`; `forget` and `forget_label` drop the only copy and overwrite it. Host proof (`cargo test --release`, `userland/nonos_memory/src/tests/forget.rs`): a forgotten record or label opens under no key left in the table, tried on the AEAD directly, and every other record still opens. The table is sealed to the machine as one `nonos_vault` record (`seal_table`, `open_table`); after a forget the table sealed again no longer holds the key. Each sealed table carries a generation, and `open_table` refuses one below the TPM counter floor, so an older copy kept from before a forget no longer opens. Open: the capsule that reads and advances the counter, and a disk scan after forgetting (M3) | engine | built |
 | M-5 | amnesic mode: nothing persists after a session | engine | open |
 | M-6 | an injected instruction in recalled text cannot widen a grant: attack suite row | kernel | open |
