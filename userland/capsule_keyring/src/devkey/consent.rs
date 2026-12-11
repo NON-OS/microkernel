@@ -13,10 +13,11 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The publish ask on the kernel strip (MkWorkbenchConsent ASK_PUBLISH and
-//! APPLY_PUBLISH), which only the keyring may make. The kernel shows the app,
-//! release and digest in its own words, takes the code typed back, and
-//! writes the decision record; the answer binds the exact digest and nonce.
+//! The publish ask on the kernel strip (MkWorkbenchConsent ASK_PUBLISH,
+//! APPLY_PUBLISH and WITHDRAW_PUBLISH), which only the keyring may make. The
+//! kernel shows the app, release and digest in its own words, takes the code
+//! typed back, and writes the decision record; the answer binds the exact
+//! digest and nonce.
 
 use nonos_libc::syscall_raw;
 
@@ -27,6 +28,7 @@ const fn tag4(b: &[u8; 4]) -> i64 {
 const WORKBENCH_CONSENT: i64 = tag4(b"MWBC");
 const ASK_PUBLISH: u64 = 7;
 const APPLY_PUBLISH: u64 = 8;
+const WITHDRAW_PUBLISH: u64 = 9;
 
 /// The ticket of the ask, or the kernel errno.
 pub fn ask(digest: &[u8; 32], nonce: &[u8; 16], release: u64, app: &[u8]) -> Result<u64, i64> {
@@ -54,4 +56,11 @@ pub fn apply(ticket: u64, digest: &[u8; 32], nonce: &[u8; 16]) -> i64 {
     let b = binding.as_ptr() as u64;
     // SAFETY: the kernel reads 48 bytes at `b`, a buffer borrowed for the call.
     unsafe { syscall_raw(WORKBENCH_CONSENT, [APPLY_PUBLISH, ticket, b, 0, 0, 0]) }
+}
+
+/// The ask taken back off the strip; the kernel errno when it was not
+/// there any more, which changes nothing here.
+pub fn withdraw(ticket: u64) -> i64 {
+    // SAFETY: the call passes only integers; the kernel reads no memory.
+    unsafe { syscall_raw(WORKBENCH_CONSENT, [WITHDRAW_PUBLISH, ticket, 0, 0, 0, 0]) }
 }

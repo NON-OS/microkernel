@@ -13,26 +13,50 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The two ops, framed as nonos_devkey says. A Terminal alone may ask. The
-//! module is built only with the dev-publish feature (main.rs), so a
-//! release keyring has no signing path and answers 60, 61 and 62 as any op
-//! it does not know. A publish is sealed only once the kernel has asked the
+//! The developer key ops, framed as nonos_devkey says. A Terminal alone may
+//! ask. The module is built only with the dev-publish feature (main.rs), so
+//! a release keyring has no signing path and answers 60 to 63 as any op it
+//! does not know. A publish is sealed only once the kernel has asked the
 //! person on its own strip and they approved (handle_publish.rs).
 
 use alloc::vec::Vec;
 
-use nonos_devkey::wire::{parse_done, parse_key, parse_publish, OP_DEV_KEY, OP_DEV_PUBLISH};
+use nonos_devkey::wire::{
+    app_named, parse_done, parse_key, parse_publish, OP_DEV_KEY, OP_DEV_PUBLISH,
+    OP_DEV_PUBLISH_DONE,
+};
 
 use super::audit::line;
 use super::callers::terminal_of;
 use super::derive::{key_id, keypair};
-use super::handle_publish::{ask, done, Who};
+use super::handle_publish::{ask, done, withdraw, Who};
+use super::table;
 use crate::protocol::{encode_response, Request, EACCES, EINVAL};
 
+const ENOENT: i32 = -2;
+
 enum Body<'a> {
-    Key,
+    Key(&'a [u8]),
     Proposal(&'a [u8]),
     Ticket(u64),
+    Withdraw(u64),
+}
+
+/// The app whose key the request is for: named in a key request, named in
+/// the proposal itself, or kept with the ask of a ticket.
+fn app_of(body: &Body<'_>) -> Result<Vec<u8>, i32> {
+    match body {
+        Body::Key(app) => Ok(app.to_vec()),
+        Body::Proposal(p) if p.len() <= nonos_dev_listing::PROPOSAL_MAX => {
+            let e = nonos_marketplace_abi::decode_entry_document(p).map_err(|_| EINVAL)?;
+            let app = e.name.into_bytes();
+            app_named(&app).then_some(app).ok_or(EINVAL)
+        }
+        Body::Proposal(_) => Err(EINVAL),
+        Body::Ticket(t) | Body::Withdraw(t) => {
+            table::with(|tb| tb.find(*t).map(|e| e.app.clone())).ok_or(ENOENT)
+        }
+    }
 }
 
 fn say(text: &str) {
@@ -44,9 +68,10 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
         return encode_response(req.seq, EACCES, &[]);
     };
     let parsed = match req.op {
-        OP_DEV_KEY => parse_key(req.payload).map(|pid| (pid, Body::Key)),
+        OP_DEV_KEY => parse_key(req.payload).map(|(pid, app)| (pid, Body::Key(app))),
         OP_DEV_PUBLISH => parse_publish(req.payload).map(|(pid, p)| (pid, Body::Proposal(p))),
-        _ => parse_done(req.payload).map(|(pid, t)| (pid, Body::Ticket(t))),
+        OP_DEV_PUBLISH_DONE => parse_done(req.payload).map(|(pid, t)| (pid, Body::Ticket(t))),
+        _ => parse_done(req.payload).map(|(pid, t)| (pid, Body::Withdraw(t))),
     };
     let Some((pid, body)) = parsed else {
         return encode_response(req.seq, EINVAL, &[]);
@@ -54,19 +79,27 @@ pub fn handle(req: Request<'_>, sender: u32) -> Vec<u8> {
     if crate::server::resolve_caller(pid, sender).is_none() {
         return encode_response(req.seq, EACCES, &[]);
     }
+    if let Body::Withdraw(ticket) = body {
+        return withdraw(req.seq, sender, ticket);
+    }
+    let app = match app_of(&body) {
+        Ok(app) => app,
+        Err(e) => return encode_response(req.seq, e, &[]),
+    };
     let Ok(mut root) = crate::vault::root::machine_root() else {
         return encode_response(req.seq, EINVAL, &[]);
     };
-    let key = keypair(&root);
+    let key = keypair(&root, &app);
     crate::wipe::wipe(&mut root);
     let id = key_id(&key.public);
     let who = Who { id, name, pid: sender };
     match body {
-        Body::Key => {
+        Body::Key(_) => {
             say(&line(&id, None, name, sender, "public key given"));
             encode_response(req.seq, 0, &key.public)
         }
-        Body::Proposal(proposal) => ask(req.seq, &key, &who, proposal),
+        Body::Proposal(proposal) => ask(req.seq, &key, &who, proposal, &app),
         Body::Ticket(ticket) => done(req.seq, &key, &who, ticket),
+        Body::Withdraw(_) => encode_response(req.seq, EINVAL, &[]),
     }
 }

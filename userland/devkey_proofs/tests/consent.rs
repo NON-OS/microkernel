@@ -26,7 +26,7 @@ fn at(src: &str, needle: &str) -> usize {
 
 #[test]
 fn the_person_is_asked_on_the_kernel_strip_and_nowhere_else() {
-    assert!(ASKED.contains("flow_ask(t, w.pid, proposal, s, nonce, now, consent::ask)"));
+    assert!(ASKED.contains("flow_ask(t, w.pid, proposal, s, app, nonce, now, consent::ask)"));
     let flow = include_str!("../../capsule_keyring/src/devkey/flow.rs");
     let ask_body = &flow[at(flow, "pub fn ask(")..at(flow, "pub fn done(")];
     assert!(!ask_body.contains("apply"), "only a poll of its asker collects an answer");

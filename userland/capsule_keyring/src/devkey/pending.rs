@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! The publishes waiting on the person: at most four at once, each kept
 //! with the proposal it asked for, so that only that proposal is ever
-//! sealed for its ticket, and dropped on its final answer. A full table
+//! sealed for its ticket, and dropped on its final answer or when its
+//! asker takes it back; one ask waits per asker at a time. A full table
 //! drops by age alone, past the minute a code stands on the strip, and
 //! never asks the kernel: only the poll of the asker may collect an answer.
 
@@ -31,6 +32,8 @@ pub struct Entry {
     pub proposal: Vec<u8>,
     pub digest: [u8; 32],
     pub nonce: [u8; 16],
+    /// The app the proposal names, whose key seals it.
+    pub app: Vec<u8>,
     /// The keyring clock when it was asked.
     pub at_ms: u64,
 }
@@ -57,6 +60,11 @@ impl Pending {
             }
             None => false,
         }
+    }
+
+    /// Whether `pid` has an ask waiting already: one at a time each.
+    pub fn holds(&self, pid: u32) -> bool {
+        self.slots.iter().flatten().any(|e| e.pid == pid)
     }
 
     pub fn find(&self, ticket: u64) -> Option<&Entry> {

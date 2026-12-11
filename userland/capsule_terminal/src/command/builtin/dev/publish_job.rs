@@ -56,6 +56,7 @@ impl PublishJob {
         let name = &self.name;
         match super::devkey::poll(self.ticket) {
             Ok(Answer::Pending(_)) if now - self.since > WAIT_MS => {
+                let _ = super::devkey::withdraw(self.ticket);
                 let line = format!(
                     "nonos dev publish: no answer on the strip; nothing of {name} was signed"
                 );
@@ -78,8 +79,9 @@ impl PublishJob {
         }
     }
 
-    /// Ctrl+C: the wait ends; the ask lapses on the strip unsigned.
+    /// Ctrl+C: the wait ends and the ask is taken back off the strip.
     pub fn stopped(&self, out: &mut Output<'_>) {
+        let _ = super::devkey::withdraw(self.ticket);
         let line = format!("nonos dev publish: stopped; nothing of {} was signed", self.name);
         out.writeln(line.as_bytes());
     }

@@ -63,7 +63,7 @@ pub fn prepare(state: &mut State, args: &[&[u8]]) -> Option<PublishJob> {
         publisher_name: "this machine",
         description: &description,
     };
-    let key = match super::devkey::public_key() {
+    let key = match super::devkey::public_key(&r.manifest.name) {
         Ok(k) => k,
         Err(_) => {
             return say(

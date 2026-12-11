@@ -18,7 +18,9 @@
 
 use alloc::vec::Vec;
 
-use super::wire::{EINPROGRESS, OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE};
+use super::wire::{
+    EINPROGRESS, OP_DEV_KEY, OP_DEV_PUBLISH, OP_DEV_PUBLISH_DONE, OP_DEV_PUBLISH_WITHDRAW,
+};
 
 pub const EINVAL: i32 = -22;
 
@@ -31,24 +33,39 @@ fn header(seq: u32, op: u16, pid: u32) -> Vec<u8> {
     out
 }
 
-pub fn key_request(seq: u32, pid: u32) -> Vec<u8> {
-    header(seq, OP_DEV_KEY, pid)
+fn sized(seq: u32, op: u16, pid: u32, body: &[u8]) -> Option<Vec<u8>> {
+    let len = u32::try_from(body.len()).ok()?;
+    let mut out = header(seq, op, pid);
+    out.extend_from_slice(&len.to_le_bytes());
+    out.extend_from_slice(body);
+    Some(out)
+}
+
+fn ticketed(seq: u32, op: u16, pid: u32, ticket: u64) -> Vec<u8> {
+    let mut out = header(seq, op, pid);
+    out.extend_from_slice(&ticket.to_le_bytes());
+    out
+}
+
+/// The DEV_KEY request for the key of `app`, or None for a name past a u32
+/// length.
+pub fn key_request(seq: u32, pid: u32, app: &[u8]) -> Option<Vec<u8>> {
+    sized(seq, OP_DEV_KEY, pid, app)
 }
 
 /// The DEV_PUBLISH request, or None for a proposal past a u32 length.
 pub fn publish_request(seq: u32, pid: u32, proposal: &[u8]) -> Option<Vec<u8>> {
-    let len = u32::try_from(proposal.len()).ok()?;
-    let mut out = header(seq, OP_DEV_PUBLISH, pid);
-    out.extend_from_slice(&len.to_le_bytes());
-    out.extend_from_slice(proposal);
-    Some(out)
+    sized(seq, OP_DEV_PUBLISH, pid, proposal)
 }
 
 /// The DEV_PUBLISH_DONE request: is `ticket` answered yet.
 pub fn done_request(seq: u32, pid: u32, ticket: u64) -> Vec<u8> {
-    let mut out = header(seq, OP_DEV_PUBLISH_DONE, pid);
-    out.extend_from_slice(&ticket.to_le_bytes());
-    out
+    ticketed(seq, OP_DEV_PUBLISH_DONE, pid, ticket)
+}
+
+/// The DEV_PUBLISH_WITHDRAW request: the ask of `ticket` taken back.
+pub fn withdraw_request(seq: u32, pid: u32, ticket: u64) -> Vec<u8> {
+    ticketed(seq, OP_DEV_PUBLISH_WITHDRAW, pid, ticket)
 }
 
 /// How a publish stands: waiting on the person, or sealed.
@@ -71,6 +88,11 @@ fn body(reply: &[u8], seq: u32) -> Result<&[u8], i32> {
         s if s < 0 => Err(s),
         _ => Err(EINVAL),
     }
+}
+
+/// Whether the keyring took the ask back: Ok, or its status.
+pub fn withdrawn(reply: &[u8], seq: u32) -> Result<(), i32> {
+    body(reply, seq)?.is_empty().then_some(()).ok_or(EINVAL)
 }
 
 /// The developer public key the keyring answered.

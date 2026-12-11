@@ -23,7 +23,7 @@ use devkey_proofs::pending::Pending;
 const SUM: Option<(&str, &str, [u8; 32])> = Some(("app", "app-0011223344556677", [9; 32]));
 
 fn asked(t: &mut Pending, pid: u32, ticket: u64) -> Result<u64, i32> {
-    ask(t, pid, b"kept", SUM, [4; 16], 1_000, |_, _, _, _| Ok(ticket))
+    ask(t, pid, b"kept", SUM, b"app", [4; 16], 1_000, |_, _, _, _| Ok(ticket))
 }
 
 #[test]
