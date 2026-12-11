@@ -13448,6 +13448,38 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.JoinFresh.fresh_absI",
+  "file": "NonosExtraction/JoinFreshRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.JoinFresh.join_refines_held",
+  "file": "NonosExtraction/JoinFreshRefinement.lean",
+  "area": "Join",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.KeyManagementTypes.each_keyusage_preset_grants_its_named_permission",
   "file": "NonosExtraction/KeyManagementTypesRefinement.lean",
   "area": "Key",
