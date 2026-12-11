@@ -29,6 +29,7 @@ mod landmarks;
 mod paving;
 mod people;
 mod place;
+pub mod radar;
 pub mod raster;
 mod rig;
 pub mod road;
