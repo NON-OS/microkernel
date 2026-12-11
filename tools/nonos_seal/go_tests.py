@@ -23,7 +23,8 @@ to run. Each test binary is a program of its own, signed under go_tests'
 identity, with go_tests' endpoints and
 capabilities, and enrolled with the set: the store carries it at
 /capsules/go_tests/<name> with its certificate, manifest and trailer, and the
-the directory of the package at /go_tests/<name>.zip; /go_tests/index lists the batch.
+the directory of the package at /go_tests/<name>.zip; /go_tests/index lists the batch,
+and /go_tests/zoneinfo.zip is the time zone database the tests load.
 
 Every test binary and the runner share go_tests' certificate and namespace,
 each with its own manifest and so its own capsule id: revoking the
@@ -83,7 +84,8 @@ def prepare(step, cfg, out, nix_build):
     with open(listing, "w") as f:
         for e in batch:
             f.write(f"{e['path']} {e['name']}\n")
-    entries = ["--entry", f"/go_tests/index={listing}"]
+    entries = ["--entry", f"/go_tests/index={listing}",
+               "--entry", f"/go_tests/zoneinfo.zip={os.path.join(tests, 'zoneinfo.zip')}"]
     for e in batch:
         elf = os.path.join(tests, "bin", e["name"] + ".test")
         v = capsules.Variant(SLUG, elf, os.path.join(work, e["name"] + ".manifest.bin"),
@@ -95,6 +97,6 @@ def prepare(step, cfg, out, nix_build):
                     "--entry", f"{base}.manifest.bin={v.manifest}",
                     "--entry", f"{base}.zk_trailer.bin={v.trailer}",
                     "--entry", f"/go_tests/{e['name']}.zip={os.path.join(tests, 'zip', e['name'] + '.zip')}"]
-    size = sum(e["bin_bytes"] + e["zip_bytes"] for e in batch)
+    size = sum(e["bin_bytes"] + e["zip_bytes"] for e in batch) + os.path.getsize(os.path.join(tests, "zoneinfo.zip"))
     say(f"  go_tests batch {k}/{n}: {len(batch)} packages, {size >> 20} MiB")
     return entries

@@ -19,6 +19,13 @@ GOTEST-DONE packages=<n>
 `userland/nonos_go/gotests.py report` turns the serial logs into totals, a
 verdict per package and every skip with its reason.
 
+The runner reads a test binary standard output and standard error on one
+pipe, so the stack of a panic reaches a crash `GOTEST-OUT` lines, and reads it
+to its end whatever its lines' length: a line past 64 KiB is cut, never the
+reading, so the PASS of the binary or FAIL at the end is always seen. Each
+binary runs with `ZONEINFO=/go_tests/zoneinfo.zip`, the port toolchain
+time zone database, which the seal puts in the store beside the batch.
+
 - `CAPSULE_REQUIRED_CAPS = 0x10000000005D`: CoreExec, Network, IPC, Memory
   and FileSystem, and ProcessSpawn (`1 << 44`) to start the test binaries.
   All are required: a child is started with the required set of its manifest, and

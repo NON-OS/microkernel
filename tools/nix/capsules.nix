@@ -319,7 +319,8 @@ let
   # The test binaries of the Go standard library for NONOS, with each package
   # directory zipped beside its binary and an index of both
   # (userland/nonos_go/gotests.py); a development image carries a batch of
-  # them for the go_tests capsule to run.
+  # them for the go_tests capsule to run, and the time zone database the
+  # tests load through ZONEINFO.
   goStdTests = pkgs.stdenvNoCC.mkDerivation {
     name = "nonos-go-std-tests";
     src = src.paths [ "userland/nonos_go/gotests.py" ];
@@ -331,6 +332,7 @@ let
     '';
     installPhase = ''
       cp -r $TMPDIR/std-tests $out
+      cp ${goNonos}/lib/time/zoneinfo.zip $out/zoneinfo.zip
     '';
     dontFixup = true;
   };
