@@ -227,4 +227,84 @@ theorem reparent_cells (t : Tables) (fr : SlotRef) (nt : Option SlotRef) :
 
 #print axioms reparent_cells
 
+theorem live_spec (t : Tables) (pid : Std.U32) :
+    capabilities.core.slot.live t pid = ok (decide (liveAt t pid.val = some true)) := by
+  unfold capabilities.core.slot.live liveAt
+  simp only [lift, bind_tc_ok]
+  by_cases h : UScalar.cast .Usize pid < Slice.len t
+  · have hl : pid.val < t.length := by
+      have : (UScalar.cast .Usize pid).val < t.length := by simpa using h
+      rwa [cast_u32_usize] at this
+    simp only [h, if_true, idx_eq t _ (by rw [cast_u32_usize]; exact hl), cast_u32_usize]
+    rw [List.getElem?_eq_getElem hl]; simp
+  · have hl : t.length ≤ pid.val := by
+      have : ¬ (UScalar.cast .Usize pid).val < t.length := by simpa using h
+      rw [cast_u32_usize] at this; omega
+    simp only [h]
+    rw [List.getElem?_eq_none hl]; simp
+
+theorem handle_ok_spec (hd : Std.U32) :
+    capabilities.core.slot.handle_ok hd = ok (decide (0 < hd.val ∧ hd.val < 4096)) := by
+  unfold capabilities.core.slot.handle_ok capabilities.core.types.SLOTS
+  by_cases h : hd != 0#u32
+  · have h0 : 0 < hd.val := by
+      have : hd ≠ 0#u32 := by simpa using h
+      have : hd.val ≠ 0 := fun e => this (by scalar_tac)
+      omega
+    simp only [h, if_true, lift, bind_tc_ok]
+    have : (UScalar.cast .Usize hd < 4096#usize) = (hd.val < 4096) := by
+      apply propext; constructor
+      · intro x; have : (UScalar.cast .Usize hd).val < 4096 := by simpa using x
+        rwa [cast_u32_usize] at this
+      · intro x; have : (UScalar.cast .Usize hd).val < 4096 := by rw [cast_u32_usize]; exact x
+        simpa using this
+    simp [this, h0]
+  · have : hd.val = 0 := by simpa using h
+    simp only [h]; simp [this]
+
+/-- A slot of a live table, at a valid handle. -/
+def Valid (t : Tables) (s : SlotRef) : Prop :=
+  liveAt t s.pid.val = some true ∧ 0 < s.handle.val ∧ s.handle.val < 4096
+
+theorem valid_lt (t : Tables) (s : SlotRef) (h : Valid t s) : s.pid.val < t.length := by
+  obtain ⟨hl, -⟩ := h
+  unfold liveAt at hl
+  by_contra hc
+  rw [List.getElem?_eq_none (by simp at hc ⊢; omega)] at hl
+  cases hl
+
+/-- **What `put` computes.** It writes `v` at a valid slot and changes nothing
+    else; at a slot that is not valid it changes nothing. -/
+theorem put_cells (t : Tables) (s : SlotRef) (v : Option Cap) :
+    ∃ r, capabilities.core.slot.put t s v = ok r ∧ r.length = t.length ∧
+      (∀ q, liveAt r q = liveAt t q) ∧
+      ∀ q i, cell r q i = if Valid t s ∧ q = s.pid.val ∧ i = s.handle.val then v else cell t q i := by
+  unfold capabilities.core.slot.put
+  rw [live_spec, handle_ok_spec]
+  simp only [bind_tc_ok]
+  by_cases hv : Valid t s
+  · have hlt := valid_lt t s hv
+    obtain ⟨hl, h0, h4⟩ := hv
+    simp only [hl, decide_true, if_true, h0, h4, and_self, lift, bind_tc_ok]
+    have hp : (UScalar.cast .Usize s.pid).val < t.length := by rw [cast_u32_usize]; exact hlt
+    have hh : (UScalar.cast .Usize s.handle).val < 4096 := by rw [cast_u32_usize]; exact h4
+    obtain ⟨a', ea', va'⟩ := WP.spec_imp_exists (Array.update_spec (t.val[(UScalar.cast .Usize s.pid).val]).slots
+      (UScalar.cast .Usize s.handle) v (by simp only [Array.length, List.Vector.length_val]; simpa using hh))
+    refine ⟨Slice.set t (UScalar.cast .Usize s.pid)
+      { live := (t.val[(UScalar.cast .Usize s.pid).val]).live, slots := a' }, ?_, by simp,
+      fun q => liveAt_set t _ hp { live := (t.val[(UScalar.cast .Usize s.pid).val]).live, slots := a' } rfl q,
+      fun q i => ?_⟩
+    · have ea2 := ea'; simp only [cast_u32_usize] at ea2
+      simp [idx_mut_eq t _ hp, ea2]
+    · rw [va', cell_set t _ hp _ hh, cast_u32_usize, cast_u32_usize]
+      simp [hl, h0, h4, Valid]
+  · refine ⟨t, ?_, rfl, fun _ => rfl, fun q i => by simp [hv]⟩
+    unfold Valid at hv
+    by_cases hl : liveAt t s.pid.val = some true
+    · have : ¬ (0 < s.handle.val ∧ s.handle.val < 4096) := fun h => hv ⟨hl, h⟩
+      simp [hl, this]
+    · simp [hl]
+
+#print axioms put_cells
+
 end NonosExtraction.CapCoreReparent
