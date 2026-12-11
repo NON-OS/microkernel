@@ -21,6 +21,9 @@
 //! Prints one table per phase: what was timed, how many inputs, and the
 //! median and p90 over the repeats. All numbers are labelled `host`.
 
+// The kernel sources mounted below name `alloc::`, as the kernel does.
+extern crate alloc;
+
 mod capabilities;
 mod crypto;
 mod security;
