@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! The decisions of the installer on recorded diskutil output, run on any host.
 
+mod adopt_m5_tests;
 mod adopt_tests;
 mod files_tests;
 mod fixture;

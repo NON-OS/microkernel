@@ -19,6 +19,8 @@
 
 mod apfs;
 mod adopt;
+mod adopt_check;
+mod adopt_dropped;
 mod apfs_groups;
 mod boot_object;
 mod boot_policy;
