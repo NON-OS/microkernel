@@ -21,7 +21,7 @@
 //! the experts of the mixture sit between the rest of its layer.
 
 use crate::build::{gguf, Meta, Tensor};
-use crate::quants::{k_blocks, q8_0};
+use crate::quants::k_blocks;
 use crate::rng::Rng;
 
 pub const EMBD: u64 = 256;
@@ -43,54 +43,6 @@ pub fn f32s(x: &[f32]) -> Vec<u8> {
     x.iter().flat_map(|v| v.to_le_bytes()).collect()
 }
 
-/// A Q8_0 matrix of `rows` rows of `cols`.
-fn q8(r: &mut Rng, name: String, cols: u64, rows: u64) -> Tensor {
-    let w = r.floats((cols * rows) as usize, 0.08);
-    t(name, &[cols, rows], 8, q8_0(&w))
-}
-
-fn layer(r: &mut Rng, arch: &str, i: usize) -> Vec<Tensor> {
-    let (q, kv) = (HEADS * HEAD_DIM, KV_HEADS * HEAD_DIM);
-    let w = |n: &str| format!("blk.{i}.{n}.weight");
-    let mut ts = vec![
-        q8(r, w("attn_q"), EMBD, q),
-        q8(r, w("attn_k"), EMBD, kv),
-        q8(r, w("attn_v"), EMBD, kv),
-        q8(r, w("attn_output"), q, EMBD),
-    ];
-    for n in ["attn_norm", "ffn_norm"] {
-        ts.push(t(w(n), &[EMBD], 0, f32s(&r.floats(EMBD as usize, 1.0))));
-    }
-    if arch == "llama" {
-        // Llama: neither QKV biases nor QK norms.
-    } else if arch == "qwen2" {
-        for (n, len) in [("attn_q", q), ("attn_k", kv), ("attn_v", kv)] {
-            ts.push(t(format!("blk.{i}.{n}.bias"), &[len], 0, f32s(&r.floats(len as usize, 0.1))));
-        }
-    } else {
-        for n in ["attn_q_norm", "attn_k_norm"] {
-            ts.push(t(w(n), &[HEAD_DIM], 0, f32s(&r.floats(HEAD_DIM as usize, 1.0))));
-        }
-    }
-    if arch == "qwen3moe" {
-        ts.push(t(
-            w("ffn_gate_inp"),
-            &[EMBD, EXPERTS],
-            0,
-            f32s(&r.floats((EMBD * EXPERTS) as usize, 0.5)),
-        ));
-        ts.push(q8(r, w("ffn_gate_exps"), EMBD, EXPERT_FF * EXPERTS));
-        ts.push(q8(r, w("ffn_up_exps"), EMBD, EXPERT_FF * EXPERTS));
-        let down = k_blocks(r, (EXPERT_FF * EMBD * EXPERTS) as usize, 144, &[0, 2]);
-        ts.push(t(w("ffn_down_exps"), &[EXPERT_FF, EMBD, EXPERTS], 12, down));
-    } else {
-        ts.extend([q8(r, w("ffn_gate"), EMBD, FF), q8(r, w("ffn_up"), EMBD, FF)]);
-        ts.push(t(w("ffn_down"), &[FF, EMBD], 12, k_blocks(r, (FF * EMBD) as usize, 144, &[0, 2])));
-    }
-    ts.sort_by(|a, b| a.name.cmp(&b.name));
-    ts
-}
-
 /// A tiny model metadata and tensors, before they are written.
 pub fn pieces(arch: &'static str, seed: u64) -> (Vec<(&'static str, Meta)>, Vec<Tensor>) {
     let mut r = Rng(seed);
@@ -110,7 +62,7 @@ pub fn pieces(arch: &'static str, seed: u64) -> (Vec<(&'static str, Meta)>, Vec<
     for i in 0..LAYERS {
         match arch {
             "deepseek2" => ts.extend(crate::tiny_ds::layer(&mut r, i)),
-            _ => ts.extend(layer(&mut r, arch, i)),
+            _ => ts.extend(crate::tiny_layer::layer(&mut r, arch, i)),
         }
     }
     let p = |k: &str| -> &'static str { Box::leak(format!("{arch}.{k}").into_boxed_str()) };
