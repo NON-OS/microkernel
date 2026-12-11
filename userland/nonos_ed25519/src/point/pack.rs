@@ -32,6 +32,11 @@ pub(crate) fn ge_pack(p: &GeP3) -> [u8; 32] {
 }
 
 pub(crate) fn ge_unpack(s: &[u8; 32]) -> Option<GeP3> {
+    // y as written must be below p: fe_frombytes takes the 255 bits mod p,
+    // so an encoding of y + p would otherwise decode to the point of y.
+    if !below_p(s) {
+        return None;
+    }
     let y = fe_frombytes(s);
     let y2 = fe_sq(&y);
     let u = fe_sub(&y2, &Fe::one());
@@ -60,11 +65,21 @@ pub(crate) fn ge_unpack(s: &[u8; 32]) -> Option<GeP3> {
     }
 
     let sign = (s[31] >> 7) & 1;
+    // x = 0 has one encoding, sign 0; with the sign bit set it is refused.
+    if sign == 1 && fe_equal(&x, &Fe::zero()) {
+        return None;
+    }
     if (fe_is_odd(&x) as u8) != sign {
         x = fe_sub(&Fe::zero(), &x);
     }
 
     Some(GeP3 { x, y, z: Fe::one(), t: fe_mul(&x, &y) })
+}
+
+/// Whether the 255-bit y of an encoding is below p = 2^255 - 19, read from
+/// the bytes alone: p is 0xed, thirty 0xff and 0x7f, little-endian.
+fn below_p(s: &[u8; 32]) -> bool {
+    !(s[31] & 0x7f == 0x7f && s[1..31].iter().all(|b| *b == 0xff) && s[0] >= 0xed)
 }
 
 pub(crate) fn ge_basepoint() -> GeP3 {
