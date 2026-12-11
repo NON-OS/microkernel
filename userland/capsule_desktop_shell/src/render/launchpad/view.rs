@@ -5,7 +5,7 @@
 //! The one ordered list of Launchpad entries that is on screen, so the
 //! painter and the hit-test can never disagree about what a cell holds.
 
-use super::cells::per_page;
+use super::cells::{cols, per_page};
 use super::hit::{target, Target};
 use crate::state::{Context, LAUNCHER_APPS, TOOL_APPS};
 
@@ -44,10 +44,16 @@ pub(crate) fn rebuild(ctx: &mut Context) {
         }
     }
     ctx.launchpad_ui.launchpad_view = next;
+    ctx.launchpad_ui.launchpad_sel = None;
     let last = pages(ctx).saturating_sub(1);
     if ctx.launchpad_ui.launchpad_page > last {
         ctx.launchpad_ui.launchpad_page = last;
     }
+}
+
+/// The results to a row of the grid.
+pub(crate) fn page_cols(ctx: &Context) -> usize {
+    cols(ctx.width) as usize
 }
 
 pub(crate) fn pages(ctx: &Context) -> usize {

@@ -35,4 +35,4 @@ pub use paint::paint_launchpad;
 #[cfg(feature = "desktop-dock")]
 pub(crate) use search::hit as search_hit;
 #[cfg(feature = "desktop-dock")]
-pub(crate) use view::{page_slice, pages, rebuild};
+pub(crate) use view::{page_cols, page_slice, pages, rebuild};
