@@ -21,8 +21,14 @@
 //! `GLYPH_ADVANCE` is only the pre-measure fallback.
 
 use nonos_toolkit::design::scale::scale;
+use nonos_toolkit::font::ttf::band;
 
-// Window chrome and shell panels, in logical pixels.
+#[path = "layout_zoom.rs"]
+mod zoom;
+pub(super) use zoom::{body_px, gutter_px, line_height, zoom_px};
+
+// Window chrome and shell panels, in logical pixels. A band holding chrome
+// text grows to hold it at the chosen text size (`chrome`).
 const TITLEBAR_H: u32 = 26;
 const TABBAR_H: u32 = 32;
 // The formatting ribbon between the tab strip and the pane. Chrome text clamps
@@ -46,14 +52,19 @@ const CHROME_PX: f32 = 14.0;
 pub(super) const MIN_SCALE: u32 = 1;
 pub(super) const MAX_SCALE: u32 = 6;
 
+/// `base` logical pixels, or a line of chrome text and `air` when taller.
+fn chrome(base: u32, air: u32) -> u32 {
+    band(scale().px(base), chrome_px(), 1, scale().px(air))
+}
+
 /// The height of the menu bar, in drawing pixels.
 pub(super) fn titlebar_h() -> u32 {
-    scale().px(TITLEBAR_H)
+    chrome(TITLEBAR_H, 4)
 }
 
 /// The height of the tab strip, in drawing pixels.
 pub(super) fn tabbar_h() -> u32 {
-    scale().px(TABBAR_H)
+    chrome(TABBAR_H, 8)
 }
 
 /// The height of the formatting ribbon, in drawing pixels.
@@ -63,7 +74,7 @@ pub(super) fn ribbon_h() -> u32 {
 
 /// The height of the status bar, in drawing pixels.
 pub(super) fn footer_h() -> u32 {
-    scale().px(FOOTER_H)
+    chrome(FOOTER_H, 4)
 }
 
 /// The width of the activity bar, in drawing pixels.
@@ -88,31 +99,12 @@ pub(super) fn pad_top() -> u32 {
 
 /// One explorer row, in drawing pixels.
 pub(super) fn row_h() -> u32 {
-    scale().px(ROW_H)
+    chrome(ROW_H, 4)
 }
 
 /// The text size of the chrome, in drawing pixels.
 pub(super) fn chrome_px() -> f32 {
     scale().font(CHROME_PX)
-}
-
-// Body font size for a zoom level in logical px: 11 + 2*scale, matching the
-// the zoom curve of the terminal (scale 2 = 15px). Line height and gutter size track
-// it so a zoom change moves everything together.
-pub(super) fn zoom_px(scale: u32) -> u32 {
-    11 + scale.clamp(MIN_SCALE, MAX_SCALE) * 2
-}
-
-pub(super) fn body_px(zoom: u32) -> f32 {
-    scale().font(zoom_px(zoom) as f32)
-}
-
-pub(super) fn gutter_px(zoom: u32) -> f32 {
-    scale().font((zoom_px(zoom) as f32 - 2.0).max(9.0))
-}
-
-pub(super) fn line_height(zoom: u32) -> u32 {
-    scale().px(zoom_px(zoom) + 7)
 }
 
 /// Fallback cell width before the first measured advance is known.

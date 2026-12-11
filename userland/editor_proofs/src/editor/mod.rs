@@ -32,8 +32,6 @@ pub mod panel;
 #[path = "../../../capsule_text_editor/src/editor/panel_view.rs"]
 pub mod panel_view;
 pub mod ribbon;
-#[path = "../../../capsule_text_editor/src/editor/ribbon/square.rs"]
-pub mod square;
 #[path = "../../../capsule_text_editor/src/editor/screen.rs"]
 pub mod screen;
 mod settings;
@@ -41,6 +39,8 @@ mod settings;
 pub mod shell;
 #[path = "../../../capsule_text_editor/src/editor/specials.rs"]
 pub mod specials;
+#[path = "../../../capsule_text_editor/src/editor/ribbon/square.rs"]
+pub mod square;
 #[path = "../../../capsule_text_editor/src/editor/strip.rs"]
 pub mod strip;
 #[path = "../../../capsule_text_editor/src/editor/strip_draw.rs"]
@@ -54,6 +54,7 @@ pub mod wordcount;
 mod explorer_chevron_tests;
 mod explorer_tests;
 mod layout_scale_tests;
+mod layout_text_tests;
 mod menu_lit_tests;
 mod menu_rows_tests;
 mod panel_count_tests;
