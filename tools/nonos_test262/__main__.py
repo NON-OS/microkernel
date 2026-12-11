@@ -16,7 +16,8 @@
 """nonos_test262 compare LINUX_LOG NONOS_LOG [--json]: test262 on NONOS
 held against Linux; refused when either log has no Result line, so a run
 that never finished is not read as one that passed.
-nonos_test262 digest DIR: the tree digest of a test262 checkout."""
+nonos_test262 digest DIR [--part P]...: the tree digest of a checkout (test262
+harness and test, or the parts named)."""
 
 import argparse
 import json
@@ -34,9 +35,10 @@ def main(argv=None):
     c.add_argument("--json", action="store_true")
     d = sub.add_parser("digest")
     d.add_argument("dir")
+    d.add_argument("--part", action="append", help="a directory to digest (default harness and test)")
     a = ap.parse_args(argv)
     if a.cmd == "digest":
-        print(tree.digest(a.dir))
+        print(tree.digest(a.dir, tuple(a.part) if a.part else tree.PARTS))
         return 0
     runs = []
     for path in (a.linux_log, a.nonos_log):

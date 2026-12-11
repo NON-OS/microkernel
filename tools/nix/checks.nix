@@ -306,6 +306,7 @@ let
       "-m unittest discover -s tools/nonos_libcxx_tests -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_go_compare -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_test262 -t tools -p 'test_*.py'"
+      "-m unittest discover -s tools/nonos_wasm_spec -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_zero_state -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_bringup_gate -t tools -p 'test_*.py'"
       "-m unittest discover -s tools/nonos_release_tests -t tools -p 'test_*.py'"

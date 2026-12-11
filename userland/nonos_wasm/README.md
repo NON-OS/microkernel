@@ -68,6 +68,19 @@ two WASI programs rustc builds: `test/wasi_check.rs`, thirteen checks of
 the layer and of every way out of the preopened directory, and
 `test/exit_code.rs`, that the exit code of a module is that of the run. The run of the device is the gate of the booted image.
 
+## The core spec tests
+
+`spec/run.sh WASM OUT` runs the WebAssembly core spec tests as wasm3 runs
+them: wasm3 v0.5.0 `test/run-spec-test.py` over the wasm-core-testsuite
+tag `opam-1.1.1`, talking to `WASM --repl`. The driver and its helper are
+held to their sha256 (each also the v0.5.0 tag git blob), and the suite,
+fetched by git at its commit, to one digest over `core/`
+(`tools/nonos_test262 digest --part core`); `WASM_SPEC_FETCH_ONLY=1` lays it
+all out and runs nothing. `OUT/run/test/spec-test.log` holds one line per
+assertion, and `cd tools && python3 -m nonos_wasm_spec compare LINUX_LOG
+NONOS_LOG` holds the host build run and the booted one together by the
+the source line of the assertion.
+
 ## Signing: what the release signer does
 
 `userland/capsule_wasm/Capsule.mk` declares `wasm`: handle `wasm`,
