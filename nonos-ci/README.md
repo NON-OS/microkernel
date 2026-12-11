@@ -7,10 +7,10 @@ inlined in YAML.
 
 ## Provisioning
 
-`setup-signing-key.sh` resolves the Ed25519 dev signing seed for a
-lane: the production secret when present, a clearly marked
-deterministic fork seed otherwise, so fork CI stays honest without
-access to anything real. `scratch-trust-bootstrap.sh` mints a complete
+`setup-signing-key.sh` places the signing and enroll keys for a lane:
+the lane secrets in production trust mode, where it refuses to run
+without them, and public scratch values in scratch mode, so a fork
+builds and boots without access to anything real. `scratch-trust-bootstrap.sh` mints a complete
 throwaway trust chain, anchors, publisher keys, certificates,
 manifests, enrollment, for scratch lanes that build and boot the whole
 system without touching the committed keystore. Production lanes run
@@ -27,6 +27,45 @@ symbol scan. `run-static-checks.sh` drives the set.
 capsule is built for under each user target, and fails if any NONOS capsule
 does not follow the one asked. It runs as the flake `capsule-targets`
 check and in `make nonos-mk-static`.
+
+`check-deploy-set.sh` fails if a deploy script (any `*.s.sol`,
+`nox/vyper/tools/deploy_plan.py`, `nox/vyper/tools/shield_plan.py`, or a
+file named for deploying under a `tools/` or `scripts/` directory) imports
+or names `nox/package` or a contract file of the Solidity set there. That
+set is a test reference for the differential fuzz and is never deployed;
+the Vyper set in `nox/vyper` is the only deployable set. It prints one line
+per finding and `check-deploy-set: N files, M findings`.
+`run-static-checks.sh` runs it.
+
+## Locally
+
+`local-checks.sh [base]` runs the engineering checks a change passes before
+review. `ci-local.sh` runs it, then every Linux job of `ci.yml`,
+`verify.yml`, `lean.yml` and `nox-vyper.yml`, read from the workflow files by
+`ci-local.py`, so the local run and the hosted one cannot drift apart. A
+step that needs the CI machine root never runs locally, and one that installs
+a toolchain runs only with `--with-installs`; each is named as it is
+skipped. `ci-local.py --list` names every job, and a selection such as
+`ci:lint-switches` runs one.
+
+### What a local check costs
+
+Wall time of each fast step on a 4-core machine,
+over the 20 commits before it (`B=$(git rev-parse HEAD~20)`):
+
+| Step | Command | Time |
+|---|---|---:|
+| documentation | `bash nonos-ci/check-docs.sh $B` | 0.3 s |
+| host signer stays on the host | `python3 scripts/check_sign_host_only.py` | 0.2 s |
+| STARKs pin | `python3 tools/nonos-starks-sync --check` | 0.5 s |
+| proof crates, which | `python3 -m tools.nonos_proofs_affected --base $B --list` | 9.8 s |
+
+The proof crates step itself grows with what a unit touches: a unit that
+reaches one crate, `tpm_enroll_proofs` (84 tests against a software TPM),
+takes 13 s with the target of the crate warm, and a kernel change in `src/process`
+reaches 31 crates. `tpm_enroll_proofs` needs `swtpm` and `tpm2-tools` on the
+PATH; without `swtpm` the runner enters `nix develop`, which needs the
+the inputs of the flake fetchable.
 
 ## Lanes
 
