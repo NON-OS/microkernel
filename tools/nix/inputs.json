@@ -8463,6 +8463,7 @@
    "userland/capsule_linux/Capsule.mk",
    "userland/capsule_linux/src/linux/attest.rs",
    "userland/capsule_linux/src/linux/attest_drive.rs",
+   "userland/capsule_linux/src/linux/call/spawn/exec_load.rs",
    "userland/capsule_linux/src/linux/call/spawn/exec_resolve.rs",
    "userland/capsule_linux/src/linux/guest/mem_rows.rs",
    "userland/capsule_linux/src/linux/image",
