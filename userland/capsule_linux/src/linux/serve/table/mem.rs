@@ -38,6 +38,15 @@ pub fn mem_ops(guest: &mut Guest, nr: u64, a: [u64; 6]) -> Option<u64> {
         nr::PROCESS_MADVISE => call::mem::process_madvise(guest, a),
         nr::GET_MEMPOLICY => call::mem::get_mempolicy(guest, a[0], a[1], a[2], a[4]),
         nr::SET_MEMPOLICY | nr::MBIND => call::mem::set_mempolicy(),
+        nr::SET_MEMPOLICY_HOME_NODE => call::mem::set_mempolicy_home_node(a[0], a[1], a[2], a[3]),
+        nr::MIGRATE_PAGES => {
+            call::mem::migrate_pages(guest, guest.pid as u64, [a[0], a[1], a[2], a[3]])
+        }
+        nr::PKEY_ALLOC => call::mem::pkey_alloc(a[0], a[1]),
+        nr::PKEY_FREE => call::mem::pkey_free(a[0]),
+        nr::PKEY_MPROTECT => {
+            call::mem::pkey_refusal(a[3]).unwrap_or_else(|| call::mprotect(guest, a[0], a[1], a[2]))
+        }
         _ => return None,
     })
 }

@@ -54,6 +54,9 @@ fn route(guest: &mut Guest, frame: &ForeignFrame) -> Answer {
         }
         nr::RT_SIGRETURN => crate::linux::call::rt_sigreturn(guest, frame.pid),
         nr::FUTEX => futex(guest, frame.pid, a),
+        nr::FUTEX_WAIT => crate::linux::call::futex_wait(guest, frame.pid, a),
+        nr::FUTEX_WAKE => crate::linux::call::futex_wake(guest, a),
+        nr::FUTEX_REQUEUE => crate::linux::call::futex_requeue(guest, a),
         // The thread of the caller, which is not always the process.
         nr::GETTID => Answer::value(u64::from(frame.pid)),
         nr::SET_TID_ADDRESS => crate::linux::call::set_tid_address(guest, frame.pid, a[0]),

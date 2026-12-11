@@ -14,14 +14,16 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! What a futex call asks for, decoded and checked as Linux's do_futex
+//! What a futex call asks for, decoded and checked as Linux do_futex
 //! checks it before any word is read, and the counts it carries as Linux
 //! reads them. Pure, so the host proofs hold every refusal.
 
 mod cmd;
 mod counts;
+mod futex2;
 mod wake_op;
 
 pub use cmd::{decode, Cmd};
 pub use counts::{requeue_counts, wake_count};
+pub use futex2::{wait_args, waitv, wake_args, WAITV_LEN};
 pub use wake_op::{decode_op, named as is_wake_op};

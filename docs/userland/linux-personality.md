@@ -38,22 +38,22 @@ python3 tools/nonos-linux-coverage --list
 
 It prints `[syscalls] 244 of 373 served (65.4%)` on this tree, then the count refused on purpose and the count unserved. The denominator is `userland/capsule_linux/abi/x86_64-syscalls.txt`. The flake check `static-abi` runs the same tool with `--baseline` and fails when fewer than 107 calls are served, the number in `scripts/baselines/linux-syscalls.txt` ([`tools/nix/checks.nix:230`](../../tools/nix/checks.nix#L230 "standIns"), `baseline`).
 
-The calls are routed in two stages. Process, futex, sleep and blocking calls go first, because they can leave the caller parked ([`userland/capsule_linux/src/linux/serve/dispatch.rs:40-75`](../../userland/capsule_linux/src/linux/serve/dispatch.rs#L40-L75 "route"), `route`). The rest go through the file, link, network, memory, process and signal tables and a short list of single calls ([`userland/capsule_linux/src/linux/serve/table/all.rs:30-71`](../../userland/capsule_linux/src/linux/serve/table/all.rs#L30-L71 "plain"), `plain`). Served, by family:
+The calls are routed in two stages. Process, futex, sleep and blocking calls go first, because they can leave the caller parked ([`userland/capsule_linux/src/linux/serve/dispatch.rs:40-79`](../../userland/capsule_linux/src/linux/serve/dispatch.rs#L40-L79 "route"), `route`). The rest go through the file, link, network, memory, process and signal tables and a short list of single calls ([`userland/capsule_linux/src/linux/serve/table/all.rs:30-71`](../../userland/capsule_linux/src/linux/serve/table/all.rs#L30-L71 "plain"), `plain`). Served, by family:
 
 - Files and paths: `open`, `openat`, `openat2`, `read`, `write`, the vector and positional forms, `stat` and `statx`, `getdents64`, `rename` and `renameat2`, `link` and `symlink`, the `*xattr` calls, `copy_file_range`, `sendfile`, `fsync`, `flock`.
-- Memory: `mmap`, `munmap`, `mprotect`, `mremap`, `brk`, `madvise`, `memfd_create`, the `mlock` family.
-- Processes and threads: `clone`, `fork`, `vfork`, `execve`, `wait4`, `waitid`, `exit`, `exit_group`, `futex`, `set_tid_address`, `arch_prctl`, `prctl`, the uid, gid and session calls, `prlimit64`.
+- Memory: `mmap`, `munmap`, `mprotect`, `mremap`, `brk`, `madvise`, `memfd_create`, the `mlock` family, the NUMA calls on the one node a guest sees, among them `migrate_pages`, which moves no page, and `set_mempolicy_home_node`, which takes node 0 alone, and the protection key calls, which give out no key: `pkey_alloc` answers `ENOSPC` and `pkey_mprotect` with key -1 is `mprotect`.
+- Processes and threads: `clone`, `fork`, `vfork`, `execve`, `wait4`, `waitid`, `exit`, `exit_group`, `futex` and its futex2 forms `futex_wake`, `futex_wait` and `futex_requeue` (32-bit words only, as on Linux), `set_tid_address`, `arch_prctl`, `prctl`, the uid, gid and session calls, `prlimit64`.
 - Signals and time: `rt_sigaction`, `rt_sigprocmask`, `rt_sigreturn`, `rt_sigsuspend`, `rt_sigtimedwait`, `sigaltstack`, `kill`, `tgkill`, `signalfd4`, POSIX timers, interval timers, `clock_gettime`, `nanosleep`, `clock_nanosleep`.
 - Events: `poll`, `ppoll`, `select`, `pselect6`, the `epoll` calls, `eventfd2`, `timerfd_*`, pipes.
 - Sockets: `socket`, `socketpair`, `connect`, `bind`, `listen`, `accept4`, the send and receive calls, socket options.
 
-Two answers are deliberate non-answers. `clone3` returns `ENOSYS` so that glibc falls back to `clone`, which is served ([`userland/capsule_linux/src/linux/call/glibc_sched.rs:68-72`](../../userland/capsule_linux/src/linux/call/glibc_sched.rs#L68-L72 "clone"), `clone3`). `rseq` and `set_robust_list` succeed and do nothing ([`userland/capsule_linux/src/linux/abi/nr_high.rs:48`](../../userland/capsule_linux/src/linux/abi/nr_high.rs#L48 "SET_ROBUST_LIST"), `SET_ROBUST_LIST`).
+Two answers are deliberate non-answers. `clone3` returns `ENOSYS` so that glibc falls back to `clone`, which is served ([`userland/capsule_linux/src/linux/call/glibc_sched.rs:68-72`](../../userland/capsule_linux/src/linux/call/glibc_sched.rs#L68-L72 "clone"), `clone3`). `rseq` and `set_robust_list` succeed and do nothing ([`userland/capsule_linux/src/linux/abi/nr_high.rs:51`](../../userland/capsule_linux/src/linux/abi/nr_high.rs#L51 "SET_ROBUST_LIST"), `SET_ROBUST_LIST`).
 
 A number that nothing serves returns `ENOSYS`, 38, and puts `[LINUX] unserved` on the log with the number of the call, as `nr=29` for `shmget`, so a program that dies on a missing call leaves the number it needed ([`userland/capsule_linux/src/linux/serve/unserved.rs:41-58`](../../userland/capsule_linux/src/linux/serve/unserved.rs#L41-L58 "ENOSYS"), `unserved`). The name table of the personality holds only calls it serves, so an unserved one is named by number ([`userland/capsule_linux/src/linux/serve/unserved.rs:45-50`](../../userland/capsule_linux/src/linux/serve/unserved.rs#L45-L50 "decimal"), `decimal`); `tools/nonos-linux-coverage --list` gives the names.
 
 ## What is refused, and why
 
-Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with its reason ([`userland/capsule_linux/src/linux/serve/refused.rs:25-81`](../../userland/capsule_linux/src/linux/serve/refused.rs#L25-L81 "REFUSED"), `REFUSED`).
+Seventy-eight calls are refused on purpose. Each one logs `[LINUX] refused` with its reason ([`userland/capsule_linux/src/linux/serve/refused.rs:25-106`](../../userland/capsule_linux/src/linux/serve/refused.rs#L25-L106 "REFUSED"), `REFUSED`).
 
 | Calls | Errno | Reason |
 |---|---|---|
@@ -69,6 +69,10 @@ Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with i
 | `add_key`, `request_key`, `keyctl` | `ENOSYS` | the keys of this machine are the keyring capsule |
 | `landlock_create_ruleset`, `landlock_add_rule`, `landlock_restrict_self` | `ENOSYS` | the box confines the family |
 | `modify_ldt` | `ENOSYS` | no guest edits the segment tables |
+| `perf_event_open` | `ENOSYS` | no guest counts what the processor does |
+| `fanotify_init`, `fanotify_mark` | `ENOSYS` | the store sends no change events to watch |
+| `name_to_handle_at`, `open_by_handle_at` | `ENOSYS` | the store hands out no file handles |
+| `map_shadow_stack` | `ENOSYS` | no guest is given a shadow stack |
 | `syslog` | `EPERM` | no guest reads or clears the kernel log |
 | `vhangup` | `EPERM` | the personality keeps the terminals |
 | `pivot_root` | `EPERM` | the tree is laid out by the personality |
@@ -83,10 +87,11 @@ Fifty-three calls are refused on purpose. Each one logs `[LINUX] refused` with i
 | `kexec_load`, `kexec_file_load` | `EPERM` | no guest replaces the kernel |
 | `move_mount`, `fsopen`, `fsmount`, `fspick` | `EPERM` | the tree is laid out by the personality |
 | `bpf` | `EPERM` | no guest loads code into the kernel |
+| `userfaultfd` | `EPERM` | no guest serves the page faults of memory |
 | `uselib`, `ustat`, `sysfs`, `_sysctl`, `create_module`, `get_kernel_syms`, `query_module`, `nfsservctl`, `lookup_dcookie` | `ENOSYS` | removed from Linux, which answers `ENOSYS` too |
 | `getpmsg`, `putpmsg`, `afs_syscall`, `tuxcall`, `security`, `epoll_ctl_old`, `epoll_wait_old`, `vserver` | `ENOSYS` | numbers Linux reserves and never served |
 
-That is thirty-four `EPERM` refusals and thirty-seven `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 244 are served, 71 are refused on purpose and 58 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
+That is thirty-five `EPERM` refusals and forty-three `ENOSYS` ones. The privileged ones answer what Linux answers a program without the capability, and the removed ones what Linux itself answers. `tools/nonos-linux-coverage` counts them apart from the served calls and fails when a refusal names a call that is also served, names a number by another name, or answers anything but `EPERM` or `ENOSYS`. Of the 373 calls, 252 are served, 78 are refused on purpose and 43 get the plain `ENOSYS` above. System V shared memory and semaphores, for example, are unserved.
 
 ## What it runs
 
