@@ -44,6 +44,12 @@ pub enum ReplayError {
 }
 
 impl Engine {
+    /// The session that holds `request`, while one does.
+    pub fn session_of(&self, request: u64) -> Option<u64> {
+        let holds = |s: &&super::Session| s.request.as_ref().is_some_and(|r| r.id == request);
+        self.sessions.iter().find(holds).map(|s| s.id)
+    }
+
     /// The record of a finished request whose session still holds it: until
     /// the next submit of the session.
     pub fn record(&self, request: u64) -> Result<(RecordHead, Vec<u32>, Vec<u32>), i32> {

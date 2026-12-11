@@ -16,10 +16,13 @@
 //! submit, poll, receipt and status.
 
 use super::dispatch::{done, only, reply};
+use super::table::Named;
 use super::{Host, Service};
 use crate::engine::Submission;
 use alloc::vec::Vec;
-use tide_abi::{Handle, Op, Poll, Reader, Status, Submit, TokensReply, WireError, MAX_FRAME_BYTES};
+use tide_abi::{
+    errno, Handle, Op, Poll, Reader, Status, Submit, TokensReply, WireError, MAX_FRAME_BYTES,
+};
 
 /// The most tokens one poll reply carries: what fits a frame.
 const POLL_MAX: usize = (MAX_FRAME_BYTES - 16 - 32) / 4;
@@ -33,13 +36,18 @@ fn global(model: u32, local: u64) -> u64 {
 }
 
 impl Service {
-    pub(super) fn submit(&mut self, r: &mut Reader, out: &mut [u8]) -> Result<usize, i32> {
+    pub(super) fn submit(
+        &mut self,
+        caller: u32,
+        r: &mut Reader,
+        out: &mut [u8],
+    ) -> Result<usize, i32> {
         let req: Submit = only(r)?;
         let input: Vec<u32> = r.tokens(req.n_input).map_err(WireError::errno)?.iter().collect();
         let stop: Vec<u32> = r.tokens(req.n_stop).map_err(WireError::errno)?.iter().collect();
         done(r)?;
-        let model = self.named(req.session)?.model;
-        let (engine, local) = self.engine_of(req.session)?;
+        let model = self.named(req.session, caller)?.model;
+        let (engine, local) = self.engine_of(req.session, caller)?;
         let ask = Submission {
             input: &input,
             stop: &stop,
@@ -55,11 +63,16 @@ impl Service {
     /// Hands back what the request has made since the last poll. A host
     /// that honours timeout_ms asks `would_wait` first and holds the call
     /// across waves until it would not.
-    pub(super) fn poll(&mut self, r: &mut Reader, out: &mut [u8]) -> Result<usize, i32> {
+    pub(super) fn poll(
+        &mut self,
+        caller: u32,
+        r: &mut Reader,
+        out: &mut [u8],
+    ) -> Result<usize, i32> {
         let req: Poll = only(r)?;
         done(r)?;
-        let model = self.named(req.session)?.model;
-        let (engine, local) = self.engine_of(req.session)?;
+        let model = self.named(req.session, caller)?.model;
+        let (engine, local) = self.engine_of(req.session, caller)?;
         let (tokens, request, state, position) =
             engine.poll(local, (req.max_tokens as usize).min(POLL_MAX))?;
         let wave = engine.last_wave(local)?;
@@ -68,10 +81,10 @@ impl Service {
         reply(out, Op::Poll, &body, &[&tokens])
     }
 
-    /// Whether a poll of `session` would find nothing new on a request that
-    /// is still running.
-    pub fn would_wait(&mut self, session: u64) -> bool {
-        self.engine_of(session).is_ok_and(|(e, local)| e.nothing_new(local))
+    /// Whether `caller` poll of `session` would find nothing new on a
+    /// request that is still running.
+    pub fn would_wait(&mut self, caller: u32, session: u64) -> bool {
+        self.engine_of(session, caller).is_ok_and(|(e, local)| e.nothing_new(local))
     }
 
     pub(super) fn receipt(&mut self, r: &mut Reader, out: &mut [u8]) -> Result<usize, i32> {
@@ -82,10 +95,23 @@ impl Service {
         reply(out, Op::Receipt, &receipt, &[])
     }
 
-    pub(super) fn record(&mut self, r: &mut Reader, out: &mut [u8]) -> Result<usize, i32> {
+    /// A record carries the request context and output: only the process
+    /// whose session holds the request reads it. A receipt names digests
+    /// alone and is any to check.
+    pub(super) fn record(
+        &mut self,
+        caller: u32,
+        r: &mut Reader,
+        out: &mut [u8],
+    ) -> Result<usize, i32> {
         let h: Handle = only(r)?;
         done(r)?;
         let (model, local) = ((h.id >> LOCAL_BITS) as u32, h.id & ((1 << LOCAL_BITS) - 1));
+        let held = self.model(model)?.engine.session_of(local).ok_or(errno::ENOENT)?;
+        let mine = |s: &Named| s.model == model && s.local == held && s.owner == caller;
+        if !self.sessions.iter().any(mine) {
+            return Err(errno::ENOENT);
+        }
         let (head, context, output) = self.model(model)?.engine.record(local)?;
         reply(out, Op::Record, &head, &[&context, &output])
     }

@@ -40,6 +40,11 @@ impl Body for Nothing {
     }
 }
 
+/// The gate speaks as caller 0, which no IPC sender is: the service loop
+/// answers only messages whose sender it knows, so no client names the
+/// gate sessions.
+const GATE: u32 = 0;
+
 /// The reply body bytes, or its errno: a frame the service would not
 /// answer is EINVAL.
 pub fn call<B: Body>(
@@ -52,7 +57,7 @@ pub fn call<B: Body>(
     let (mut req, mut out) = (vec![0u8; MAX_FRAME_BYTES], vec![0u8; MAX_FRAME_BYTES]);
     let einval = tide_abi::errno::EINVAL;
     let n = write(&mut req, Frame::request(op), body, tails).map_err(|_| einval)?;
-    let m = s.handle(host, &req[..n], &mut out).map_err(|_| einval)?;
+    let m = s.handle(GATE, host, &req[..n], &mut out).map_err(|_| einval)?;
     let msg = read(&out[..m]).map_err(|_| einval)?;
     match msg.frame.status {
         0 => Ok(out[Frame::SIZE..m].to_vec()),

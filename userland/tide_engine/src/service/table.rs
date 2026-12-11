@@ -32,10 +32,12 @@ pub(super) struct Model {
     pub seen: Seen,
 }
 
-/// An ABI session: its id, the handle of its model, and its id in that engine.
+/// An ABI session: its id, the process that opened it, the handle of its model,
+/// and its id in that engine.
 #[derive(Clone, Copy)]
 pub(super) struct Named {
     pub id: u64,
+    pub owner: u32,
     pub model: u32,
     pub local: u64,
 }
@@ -70,13 +72,17 @@ impl Service {
         self.models.iter_mut().find(|m| m.handle == handle).ok_or(errno::ENOENT)
     }
 
-    pub(super) fn named(&self, id: u64) -> Result<Named, i32> {
-        self.sessions.iter().find(|s| s.id == id).copied().ok_or(errno::ENOENT)
+    /// The session `id` as `caller` may name it: only the process that
+    /// opened it does. Anyone else is answered as for a session that does
+    /// not exist, so trying ids learns nothing.
+    pub(super) fn named(&self, id: u64, caller: u32) -> Result<Named, i32> {
+        let mine = |s: &&Named| s.id == id && s.owner == caller;
+        self.sessions.iter().find(mine).copied().ok_or(errno::ENOENT)
     }
 
-    /// The engine a session lives on, and its id there.
-    pub(super) fn engine_of(&mut self, id: u64) -> Result<(&mut Engine, u64), i32> {
-        let n = self.named(id)?;
+    /// The engine `caller` session `id` lives on, and its id there.
+    pub(super) fn engine_of(&mut self, id: u64, caller: u32) -> Result<(&mut Engine, u64), i32> {
+        let n = self.named(id, caller)?;
         Ok((&mut self.model(n.model)?.engine, n.local))
     }
 }

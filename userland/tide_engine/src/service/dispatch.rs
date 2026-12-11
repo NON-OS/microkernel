@@ -39,10 +39,13 @@ pub(super) fn done(r: &mut Reader) -> Result<(), i32> {
 }
 
 impl Service {
-    /// Answers one request. Returns the length of the reply in `out`; a frame
-    /// too damaged to name its op gets no reply, as there is no op to echo.
+    /// Answers one request from the process `caller`. Returns the reply
+    /// length in `out`; a frame too damaged to name its op gets no reply, as
+    /// there is no op to echo. A session is that of its opener: only `caller`s
+    /// that opened one name it.
     pub fn handle(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         req: &[u8],
         out: &mut [u8],
@@ -57,15 +60,15 @@ impl Service {
             Op::OpenModel => self.open_model(host, r, out),
             Op::CloseModel => self.close_model(host, r, out),
             Op::PutPrefix => self.put_prefix(host, r, out),
-            Op::OpenSession => self.open_session(host, r, out),
-            Op::Submit => self.submit(r, out),
-            Op::Poll => self.poll(r, out),
+            Op::OpenSession => self.open_session(caller, host, r, out),
+            Op::Submit => self.submit(caller, r, out),
+            Op::Poll => self.poll(caller, r, out),
             Op::Cancel | Op::Hibernate | Op::Resume | Op::CloseSession => {
-                self.session_op(host, op, r, out)
+                self.session_op(caller, host, op, r, out)
             }
             Op::Receipt => self.receipt(r, out),
             Op::Status => self.status(host, r, out),
-            Op::Record => self.record(r, out),
+            Op::Record => self.record(caller, r, out),
             Op::Replay => self.replay(host, r, out),
         };
         match answer {

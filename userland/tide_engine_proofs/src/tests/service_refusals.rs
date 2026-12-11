@@ -66,12 +66,12 @@ fn refusals() {
     let n = write(&mut req, Frame::request(Op::Cancel), &Handle { id: sess }, &[]).unwrap();
     req[n] = 7;
     let mut out = vec![0u8; 64];
-    let m = svc.handle(&mut h, &req[..n + 4], &mut out).unwrap();
+    let m = svc.handle(CALLER, &mut h, &req[..n + 4], &mut out).unwrap();
     assert_eq!(read(&out[..m]).unwrap().frame.status, errno::EINVAL, "bytes after the body");
     req[6] = 99;
     assert_eq!(read(&req[..n]).err(), Some(tide_abi::WireError::UnknownOp));
     assert_eq!(
-        svc.handle(&mut h, &req[..n], &mut out).err(),
+        svc.handle(CALLER, &mut h, &req[..n], &mut out).err(),
         Some(tide_abi::WireError::UnknownOp),
         "no op to echo"
     );

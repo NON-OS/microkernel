@@ -35,8 +35,23 @@ pub fn kept(models: &[Open]) -> Vec<Kept<'_>> {
         .collect()
 }
 
-/// Sends one request and returns the reply status and body bytes.
+/// The caller every proof speaks as unless it names another.
+pub const CALLER: u32 = 40;
+
+/// Sends one request as `CALLER` and returns the reply status and body.
 pub fn call<B: Body>(
+    s: &mut Service,
+    h: &mut Tiny,
+    op: Op,
+    body: &B,
+    tails: &[&[u32]],
+) -> (i32, Vec<u8>) {
+    call_as(CALLER, s, h, op, body, tails)
+}
+
+/// As `call`, from the process `caller`.
+pub fn call_as<B: Body>(
+    caller: u32,
     s: &mut Service,
     h: &mut Tiny,
     op: Op,
@@ -46,7 +61,7 @@ pub fn call<B: Body>(
     let mut req = vec![0u8; 4096];
     let n = write(&mut req, Frame::request(op), body, tails).unwrap();
     let mut out = vec![0u8; 1 << 20];
-    let m = s.handle(h, &req[..n], &mut out).unwrap();
+    let m = s.handle(caller, h, &req[..n], &mut out).unwrap();
     let msg = read(&out[..m]).unwrap();
     assert_eq!((msg.frame.op, msg.frame.reply), (op, true));
     (msg.frame.status, out[Frame::SIZE..m].to_vec())

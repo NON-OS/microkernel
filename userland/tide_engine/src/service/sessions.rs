@@ -25,6 +25,7 @@ use tide_abi::{errno, Handle, Op, OpenSession, Reader};
 impl Service {
     pub(super) fn open_session(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         r: &mut Reader,
         out: &mut [u8],
@@ -51,7 +52,7 @@ impl Service {
         }
         let local = engine.open_session(spec)?;
         let id = self.session_id();
-        self.sessions.push(Named { id, model: req.model, local });
+        self.sessions.push(Named { id, owner: caller, model: req.model, local });
         reply(out, Op::OpenSession, &Handle { id }, &[])
     }
 
@@ -75,6 +76,7 @@ impl Service {
 
     pub(super) fn session_op(
         &mut self,
+        caller: u32,
         host: &mut dyn Host,
         op: Op,
         r: &mut Reader,
@@ -82,7 +84,7 @@ impl Service {
     ) -> Result<usize, i32> {
         let h: Handle = only(r)?;
         done(r)?;
-        let (engine, local) = self.engine_of(h.id)?;
+        let (engine, local) = self.engine_of(h.id, caller)?;
         match op {
             Op::Cancel => engine.cancel(local)?,
             Op::Hibernate => engine.hibernate(local, host.vault())?,

@@ -19,7 +19,7 @@ is `EINVAL`. A frame is at most 1 MiB, the IPC message limit.
 |---|---|
 | `EINVAL` | Malformed frame, unknown enum value, a count that disagrees with the length |
 | `ENOSYS` | An op this engine version does not know |
-| `ENOENT` | No such model handle, session, prefix or request |
+| `ENOENT` | No such model handle, session, prefix or request, or a session or request record another process opened |
 | `EACCES` | A model digest the signed catalogue does not pin, or bytes that do not hash to it |
 | `ENOMEM` | No room for the cache of the session even after hibernating idle ones |
 | `EBUSY` | The session already has a request running |
@@ -64,6 +64,13 @@ and many may exist; a few dozen are active per wave, and an idle one is
 hibernated to the SSD as a kernel object and resumed exactly, by the
 engine under memory pressure or by the agent with `hibernate` and
 `resume`.
+
+A session is that of its opener. The engine records the pid the kernel names as
+the sender of `open_session`, and answers `submit`, `poll`, `cancel`,
+`hibernate`, `resume`, `close_session` and `record` for that session only
+to that process; any other gets `ENOENT`, the answer for a session that does
+not exist, so trying ids learns nothing. Receipts name digests alone and
+are any to check.
 
 `put_prefix` processes a token prefix once and keeps its cache; sessions
 opened on that prefix start from it without recomputing or copying it. Its

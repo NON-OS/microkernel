@@ -44,8 +44,10 @@ pub fn run(sized: crate::memory::Sized) -> ! {
             mk_ipc_recv_from(SERVICE_PORT, inbox.as_mut_ptr(), inbox.len(), wait, &mut sender);
         if let (Ok(n), true) = (usize::try_from(got), sender != 0) {
             // A message that is no frame gets no reply: there is no op to
-            // answer it under, and the wait of the caller ends it.
-            if let Ok(len) = service.handle(&mut host, &inbox[..n], &mut outbox) {
+            // answer it under, and the wait of the caller ends it. The
+            // sender is the word of the kernel for who sent it: a session is
+            // answered only to the process that opened it.
+            if let Ok(len) = service.handle(sender, &mut host, &inbox[..n], &mut outbox) {
                 let _ = mk_ipc_reply(sender, outbox.as_ptr(), len);
             }
         }
