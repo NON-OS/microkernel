@@ -87,11 +87,11 @@ fn partition_shrinks_macos_adds_and_records_the_areas_and_touches_no_volume() {
     assert_eq!(
         changes,
         [
-            &format!("diskutil apfs resizeContainer disk0s2 {new}"),
-            &format!("diskutil addPartition disk0s2 %{BOOT_TYPE}% %noformat% {BOOT_SIZE}"),
+            &format!("diskutil apfs resizeContainer disk0s2 {new}B"),
+            &format!("diskutil addPartition disk0s2 %{BOOT_TYPE}% %noformat% {BOOT_SIZE}B"),
             // diskutil numbers slices in on-disk order: the boot area,
             // right after the store, is disk0s3, and Recovery moves on.
-            &format!("diskutil addPartition disk0s3 %{DATA_TYPE}% %noformat% {}", 100 * GIB),
+            &format!("diskutil addPartition disk0s3 %{DATA_TYPE}% %noformat% {}B", 100 * GIB),
         ]
     );
     let r = parse(&mac.files[REC]).unwrap();

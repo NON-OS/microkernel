@@ -85,7 +85,8 @@ pub fn partition<M: Mac>(
         "shrinking {} ({}) from {} to {new_size} bytes",
         store.device, sys.container, store.size
     ));
-    if !mac.run("diskutil", &["apfs", "resizeContainer", &store.device, &new_size.to_string()]).ok {
+    let to = format!("{new_size}B");
+    if !mac.run("diskutil", &["apfs", "resizeContainer", &store.device, &to]).ok {
         mac.log("resizeContainer failed: macOS's group is read again below");
         mac.log("run `sudo nonos-install-mac uninstall` to clear the record and grow macOS back if it shrank");
         let after = list(mac, "after")?;

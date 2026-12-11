@@ -32,7 +32,7 @@ refused (`cli.rs`).
 | `diskutil` | `apfs addVolume <container> APFS NONOS` | prepare |
 | `diskutil` | `apfs unlockVolume <device>` (asks the person) | stage, for a FileVault data volume |
 | `diskutil` | `apfs deleteVolumeGroup <group>`, `apfs deleteVolume <uuid>` | uninstall |
-| `diskutil` | `apfs resizeContainer`, `addPartition`, `eraseVolume free free` | partition, and uninstall in the partition build |
+| `diskutil` | `apfs resizeContainer <store> <n>B`, `addPartition <after> %<type>% %noformat% <n>B`, `eraseVolume free free`; every size in bytes with its `B`, or `0` to grow back | partition, and uninstall in the partition build |
 | `tmutil` | `latestbackup` | prepare, partition |
 | `curl` | `--fail --silent --show-error --location --proto =https <url>` | stage, verify given a URL |
 

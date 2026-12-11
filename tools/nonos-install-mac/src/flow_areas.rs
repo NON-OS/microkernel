@@ -80,7 +80,8 @@ pub fn settle<M: Mac>(mac: &mut M, store: &Partition, at: &str, record: &mut Rec
 fn add<M: Mac>(mac: &mut M, after: &str, kind: &str, size: u64) -> Result<Partition, Stop> {
     let before = disks(mac)?;
     let ty = format!("%{kind}%");
-    let ran = mac.run("diskutil", &["addPartition", after, &ty, "%noformat%", &size.to_string()]);
+    // Bytes, said as bytes: a bare number leaves the unit to diskutil.
+    let ran = mac.run("diskutil", &["addPartition", after, &ty, "%noformat%", &format!("{size}B")]);
     let now = disks(mac)?;
     let new = now.into_iter().find(|p| p.content.eq_ignore_ascii_case(kind) && !before.contains(p));
     match (new, ran.ok) {

@@ -283,7 +283,7 @@ impl Recorded {
     }
 
     fn resize(&mut self, dev: &str, size: &str) -> Option<Vec<u8>> {
-        let size: u64 = size.parse().ok()?;
+        let size: u64 = bytes(size)?;
         let full = self.full;
         let at = self.parts.iter().position(|p| p.device == dev)?;
         let next = self.parts.get(at + 1).filter(|p| whole(&p.device) == whole(dev));
@@ -306,7 +306,7 @@ impl Recorded {
         let n = self.parts.iter().filter(|p| whole(&p.device) == disk).count() + 1;
         let part = Partition {
             device: format!("{disk}s{n}"),
-            size: size.parse().ok()?,
+            size: bytes(size).filter(|&n| n > 0)?,
             content: kind.trim_matches('%').to_owned(),
             uuid: format!("00000000-0000-4000-9000-{n:012}"),
         };
@@ -354,6 +354,16 @@ pub const M5_ROOT: &[u8] = include_bytes!("fixtures/m5/info-root.plist");
 pub const M5_DISKS: &[u8] = include_bytes!("fixtures/m5/disk-list.plist");
 /// the volume group of macOS on the M5 of the owner, as recorded.
 pub const M5_GROUP: &str = "00000000-0000-4000-8000-000000000004";
+
+/// A size as diskutil is given it: bytes with a `B`, or `0` (grow to fill).
+/// A bare number is refused: diskutil reads its unit, and the installer
+/// never leaves that to it.
+pub fn bytes(size: &str) -> Option<u64> {
+    if size == "0" {
+        return Some(0);
+    }
+    size.strip_suffix('B')?.parse().ok()
+}
 
 /// The links at the root of a Mac (/var, /tmp and /etc lead into
 /// /private): files.rs never follows one, so a path through them fails, as
