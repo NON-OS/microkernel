@@ -98,6 +98,7 @@ fn bytes_that_do_not_decode_name_their_link_and_leave_the_rest_unreached() {
     );
     assert_eq!(text.matches("not reached").count(), 6, "{text}");
     assert!(text.contains("receipt id none"), "{text}");
+    assert!(text.contains("happened once, not that it is current"), "never read as fresh: {text}");
 }
 
 #[test]

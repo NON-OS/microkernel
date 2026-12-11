@@ -139,3 +139,11 @@ The inference records of Link 3 prove AI work by re-execution. In deterministic
 mode (`engine.toml`), a machine of the same CPU class re-runs the record and
 gets the same token stream. This is not a zero-knowledge proof of inference.
 No reader, page or message may call it one.
+
+A receipt shows that this happened once, not that it is happening now. Its
+only challenge is `L6`, made from its own links: no nonce from the reader,
+no epoch, and no TPM clock or reset count compared. An old receipt checks
+as well today as on the day it was made. A reader that needs freshness, such
+as an install check made online, asks the machine for a new quote over its
+own nonce and checks that quote; it never takes a receipt as proof of what
+runs now.
