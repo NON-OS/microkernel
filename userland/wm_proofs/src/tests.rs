@@ -16,6 +16,10 @@
 
 //! The proofs, each in its own file beside this one.
 
+#[path = "focus_grant_rig.rs"]
+mod focus_grant_rig;
+#[path = "focus_grant_take_tests.rs"]
+mod focus_grant_take_tests;
 #[path = "focus_grant_tests.rs"]
 mod focus_grant_tests;
 #[path = "focus_notice_tests.rs"]

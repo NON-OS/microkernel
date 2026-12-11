@@ -20,8 +20,6 @@
 //! an instance about to start. The shell is the process the registry names
 //! desktop_shell now, so a pid it held before a restart counts for nothing.
 
-use nonos_libc::mk_uptime_ms;
-
 use crate::focus::Target;
 use crate::protocol::{Request, E_INVAL, E_NOENT, E_PERM};
 use crate::server::respond;
@@ -31,19 +29,21 @@ use super::focus_asker::asker;
 use super::shell_pid::shell_pid;
 use super::u32_at::u32_at;
 
-/// The grant `body` names, as the process table shows it now.
-pub(crate) fn target_of(body: &[u8]) -> Result<Target, i32> {
+/// The grant `body` names, and when it is issued, as the process table shows
+/// them now: the clock a take is measured on.
+pub(crate) fn target_of(body: &[u8]) -> Result<(Target, u64), i32> {
     let pid = u32_at(body, 0).ok_or(E_INVAL)?;
     let name = &body[4..];
-    if pid == 0 {
-        return Target::starting(name).ok_or(E_INVAL);
-    }
-    if !name.is_empty() {
+    if pid != 0 && !name.is_empty() {
         return Err(E_INVAL);
     }
     let a = asker(pid);
+    let now = a.now_ms.ok_or(E_NOENT)?;
+    if pid == 0 {
+        return Target::starting(name).map(|t| (t, now)).ok_or(E_INVAL);
+    }
     match (a.group, a.started_ms) {
-        (Some(group), Some(started_ms)) => Ok(Target::Running { group, started_ms }),
+        (Some(group), Some(started_ms)) => Ok((Target::Running { group, started_ms }, now)),
         _ => Err(E_NOENT),
     }
 }
@@ -55,8 +55,8 @@ pub fn handle(ctx: &mut Context, sender_pid: u32, req: &Request, body: &[u8], tx
         return;
     }
     let rc = match target_of(body) {
-        Ok(target) => {
-            ctx.grants.offer(target, u64::try_from(mk_uptime_ms()).unwrap_or(0));
+        Ok((target, now)) => {
+            ctx.grants.offer(target, now);
             0
         }
         Err(e) => e,

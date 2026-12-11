@@ -30,25 +30,37 @@ use super::focus_grant::{Asker, Grants};
 /// How long after it starts a child of the holder may take focus as it opens.
 pub const SPAWN_GRACE_MS: u64 = 5_000;
 
-/// Whether `asker` may take focus at `now_ms` while `holder` (the focused
-/// window owner thread group, None when nothing is focused or its owner
-/// is gone) holds it, with `shell` the thread group of the desktop shell. A grant
+/// Who holds focus, by thread group.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Holder {
+    /// Nothing has held focus since the window manager started: the first
+    /// window opens focused.
+    Never,
+    /// Nothing holds it now; this group held it last (None when that process
+    /// is gone). Minimising every window does not open focus to anyone.
+    Was(Option<u32>),
+    /// This group holds it.
+    Is(u32),
+}
+
+/// Whether `asker` may take focus while `holder` holds it, with `shell` the
+/// the thread group of desktop shell. Time is the asker read of the kernel
+/// process table (`asker.now_ms`), the clock its start time is on. A grant
 /// that matches is used up.
-pub fn may_take(
-    holder: Option<u32>,
-    shell: Option<u32>,
-    asker: &Asker,
-    grants: &mut Grants,
-    now_ms: u64,
-) -> bool {
+pub fn may_take(holder: Holder, shell: Option<u32>, asker: &Asker, grants: &mut Grants) -> bool {
     let Some(group) = asker.group else { return false };
-    let Some(holder) = holder else { return true };
-    if group == holder || Some(group) == shell {
+    let holder = match holder {
+        Holder::Never => return true,
+        Holder::Was(last) => last,
+        Holder::Is(g) => Some(g),
+    };
+    if Some(group) == holder || Some(group) == shell {
         return true;
     }
+    let Some(now_ms) = asker.now_ms else { return false };
     if grants.take(asker, now_ms) {
         return true;
     }
     let fresh = asker.started_ms.is_some_and(|s| now_ms.saturating_sub(s) <= SPAWN_GRACE_MS);
-    fresh && asker.parent_group == Some(holder)
+    fresh && holder.is_some() && asker.parent_group == holder
 }

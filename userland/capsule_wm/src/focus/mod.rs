@@ -26,7 +26,7 @@ pub mod press;
 
 pub use dismiss::closed_by_press;
 pub use focus_grant::{Asker, Grants, Target};
-pub use grant::may_take;
+pub use grant::{may_take, Holder};
 pub use hand_off::hand_off;
 pub use hit_test::topmost_hit_at;
 pub use model::FocusModel;

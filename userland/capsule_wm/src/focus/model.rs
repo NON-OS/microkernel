@@ -22,11 +22,13 @@ pub struct FocusedRef {
 
 pub struct FocusModel {
     focused: Option<FocusedRef>,
+    /// The window that held focus last, kept when focus clears.
+    last: Option<FocusedRef>,
 }
 
 impl FocusModel {
     pub const fn new() -> Self {
-        Self { focused: None }
+        Self { focused: None, last: None }
     }
 
     pub fn set(&mut self, owner_pid: u32, window_id: u32) -> bool {
@@ -35,6 +37,7 @@ impl FocusModel {
             return false;
         }
         self.focused = Some(next);
+        self.last = Some(next);
         true
     }
 
@@ -46,6 +49,12 @@ impl FocusModel {
 
     pub fn current(&self) -> Option<FocusedRef> {
         self.focused
+    }
+
+    /// The window that held focus last, now or before it cleared; None
+    /// while nothing has held focus.
+    pub fn last(&self) -> Option<FocusedRef> {
+        self.last
     }
 }
 

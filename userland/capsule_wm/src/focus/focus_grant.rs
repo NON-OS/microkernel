@@ -53,8 +53,10 @@ impl Target {
 pub struct Asker {
     /// Its thread group; None for a pid the kernel no longer names.
     pub group: Option<u32>,
-    /// When it started, on the uptime clock of the kernel.
+    /// When it started, on the clock of the process table.
     pub started_ms: Option<u64>,
+    /// When the process table was read, on the same clock.
+    pub now_ms: Option<u64>,
     /// The thread group of the process that started it.
     pub parent_group: Option<u32>,
     pub name: [u8; NAME_MAX],
@@ -90,10 +92,6 @@ impl Grants {
     /// Hold `target`, issued at `now_ms`, in place of any grant before it.
     pub fn offer(&mut self, target: Target, now_ms: u64) {
         self.held = Some((target, now_ms));
-    }
-
-    pub fn outstanding(&self) -> bool {
-        self.held.is_some()
     }
 
     /// Use the grant if it names `asker` and has not expired. A used or

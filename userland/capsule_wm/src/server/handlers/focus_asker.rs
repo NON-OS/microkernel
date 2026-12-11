@@ -19,9 +19,9 @@
 
 use alloc::vec;
 
-use nonos_libc::{mk_proc_stat, mk_syscall_raw, mk_uptime_ms, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{mk_proc_stat, mk_syscall_raw, ProcStatEntry, ProcStatHeader};
 
-use crate::focus::{may_take, Asker};
+use crate::focus::{may_take, Asker, Holder};
 use crate::state::Context;
 
 use super::shell_pid::shell_pid;
@@ -42,10 +42,11 @@ pub(crate) fn group_of(pid: u32) -> Option<u32> {
     u32::try_from(g).ok().filter(|g| *g != 0)
 }
 
-/// `pid` as the focus rule sees it: its group, and its process table row.
+/// `pid` as the focus rule sees it: its group, its process table row, and
+/// when the table was read, on the clock its start time is on. A pid of 0
+/// gives the time of only the reading.
 pub(crate) fn asker(pid: u32) -> Asker {
     let mut a = Asker { group: group_of(pid), ..Asker::default() };
-    let Some(group) = a.group else { return a };
     let mut buf = vec![0u8; HEADER_LEN + MAX_PROCS * ENTRY_LEN];
     let written = mk_proc_stat(buf.as_mut_ptr(), MAX_PROCS as u32);
     let Ok(count) = usize::try_from(written) else { return a };
@@ -55,6 +56,8 @@ pub(crate) fn asker(pid: u32) -> Asker {
     // so any bytes are a valid value.
     let header: ProcStatHeader =
         unsafe { core::ptr::read_unaligned(buf.as_ptr() as *const ProcStatHeader) };
+    a.now_ms = Some(header.uptime_ms);
+    let Some(group) = a.group else { return a };
     for i in 0..count.min(MAX_PROCS) {
         let off = HEADER_LEN + i * ENTRY_LEN;
         let Some(bytes) = buf.get(off..off + ENTRY_LEN) else { break };
@@ -77,12 +80,20 @@ pub(crate) fn asker(pid: u32) -> Asker {
     a
 }
 
+/// Who holds focus now, by thread group, as the rule takes it.
+fn holder(ctx: &Context) -> Holder {
+    match (ctx.focus.current(), ctx.focus.last()) {
+        (Some(f), _) => group_of(f.owner_pid).map_or(Holder::Was(None), Holder::Is),
+        (None, Some(last)) => Holder::Was(group_of(last.owner_pid)),
+        (None, None) => Holder::Never,
+    }
+}
+
 /// Whether `sender_pid` may take focus now without a press; a grant it
 /// matches is used up.
 pub(crate) fn may_focus(ctx: &mut Context, sender_pid: u32) -> bool {
-    let holder = ctx.focus.current().and_then(|f| group_of(f.owner_pid));
+    let holder = holder(ctx);
     let shell = group_of(shell_pid());
     let me = asker(sender_pid);
-    let now = u64::try_from(mk_uptime_ms()).unwrap_or(0);
-    may_take(holder, shell, &me, &mut ctx.grants, now)
+    may_take(holder, shell, &me, &mut ctx.grants)
 }
