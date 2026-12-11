@@ -23,9 +23,7 @@ pub struct HmacSha256 {
 
 impl Drop for HmacSha256 {
     fn drop(&mut self) {
-        for byte in self.outer_key.iter_mut() {
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut self.outer_key[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

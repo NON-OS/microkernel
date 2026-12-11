@@ -32,13 +32,8 @@ pub struct NtruSecretKey {
 
 impl Drop for NtruSecretKey {
     fn drop(&mut self) {
-        // SAFETY: Volatile writes ensure secret data is zeroized and not optimized away.
-        for coeff in &mut self.f {
-            unsafe { core::ptr::write_volatile(coeff, 0) };
-        }
-        for coeff in &mut self.fp {
-            unsafe { core::ptr::write_volatile(coeff, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut self.f[..]);
+        crate::crypto::util::misc::secure_zero(&mut self.fp[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

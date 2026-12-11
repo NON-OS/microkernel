@@ -49,9 +49,7 @@ pub fn hkdf_expand(prk: &Hash256, info: &[u8], length: usize) -> Result<Vec<u8>,
         }
     }
 
-    for b in t.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::crypto::util::misc::secure_zero(&mut t[..]);
 
     output.truncate(length);
     Ok(output)

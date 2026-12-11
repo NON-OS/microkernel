@@ -16,7 +16,6 @@
 
 extern crate alloc;
 use alloc::vec::Vec;
-use core::ptr;
 
 use crate::crypto::sha512::sha512;
 
@@ -48,9 +47,7 @@ impl core::fmt::Debug for KeyPair {
 
 impl Drop for KeyPair {
     fn drop(&mut self) {
-        for b in &mut self.private {
-            unsafe { ptr::write_volatile(b, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut self.private[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

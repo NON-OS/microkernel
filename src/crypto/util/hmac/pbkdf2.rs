@@ -42,9 +42,7 @@ pub fn pbkdf2_hmac_sha512(password: &[u8], salt: &[u8], iterations: u32, dk_len:
 
         derived_key.extend_from_slice(&f);
 
-        for b in f.iter_mut() {
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut f[..]);
     }
 
     derived_key.truncate(dk_len);

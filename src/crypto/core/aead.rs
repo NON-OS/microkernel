@@ -54,9 +54,7 @@ impl Chacha20Poly1305Aead {
 impl Drop for Chacha20Poly1305Aead {
     fn drop(&mut self) {
         // SECURITY: Securely zeroize key material on drop
-        for byte in self.key.iter_mut() {
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut self.key[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }
@@ -85,9 +83,7 @@ impl Aes256GcmAead {
 impl Drop for Aes256GcmAead {
     fn drop(&mut self) {
         // SECURITY: Securely zeroize key material on drop
-        for byte in self.key.iter_mut() {
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut self.key[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

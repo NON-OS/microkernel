@@ -109,9 +109,7 @@ impl Aes128Gcm {
 }
 
 fn secure_zero_slice(data: &mut [u8]) {
-    for byte in data.iter_mut() {
-        unsafe { core::ptr::write_volatile(byte, 0) };
-    }
+    crate::crypto::util::misc::secure_zero(&mut data[..]);
     core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
 }
 

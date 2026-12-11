@@ -172,12 +172,7 @@ pub struct P256KeyPair {
 
 impl Drop for P256KeyPair {
     fn drop(&mut self) {
-        // SAFETY: We use volatile writes to securely zeroize the secret key
-        // to prevent data remanence attacks. The compiler_fence ensures the
-        // writes are not reordered or optimized away.
-        for byte in self.secret_key.iter_mut() {
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut self.secret_key[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

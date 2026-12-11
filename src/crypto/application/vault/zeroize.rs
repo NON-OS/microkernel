@@ -22,9 +22,7 @@ pub fn zeroize_all_keys() {
     {
         let mut string_vault = STRING_KEY_VAULT.write();
         for (_, key_data) in string_vault.iter_mut() {
-            for byte in key_data.iter_mut() {
-                unsafe { core::ptr::write_volatile(byte, 0) };
-            }
+            crate::crypto::util::misc::secure_zero(&mut key_data[..]);
         }
         string_vault.clear();
     }
@@ -32,12 +30,8 @@ pub fn zeroize_all_keys() {
     {
         let mut vault = KEY_VAULT.write();
         for (_, entry) in vault.iter_mut() {
-            for byte in entry.private_key.iter_mut() {
-                unsafe { core::ptr::write_volatile(byte, 0) };
-            }
-            for byte in entry.public_key.iter_mut() {
-                unsafe { core::ptr::write_volatile(byte, 0) };
-            }
+            crate::crypto::util::misc::secure_zero(&mut entry.private_key[..]);
+            crate::crypto::util::misc::secure_zero(&mut entry.public_key[..]);
         }
         vault.clear();
     }

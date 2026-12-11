@@ -21,7 +21,6 @@ use super::state::{
     GLOBAL_RNG, GLOBAL_STATE, STATE_INITIALIZED, STATE_INITIALIZING, STATE_UNINITIALIZED,
 };
 use crate::crypto::util::constant_time::{compiler_fence, memory_fence};
-use core::ptr;
 use core::sync::atomic::Ordering;
 
 pub(crate) fn entropy_error_to_rng_error(e: EntropyError) -> RngError {
@@ -63,9 +62,7 @@ pub fn init_rng() -> RngResult<()> {
             GLOBAL_STATE.store(STATE_INITIALIZED, Ordering::Release);
 
             let mut seed_erase = seed;
-            for b in &mut seed_erase {
-                unsafe { ptr::write_volatile(b, 0) };
-            }
+            crate::crypto::util::misc::secure_zero(&mut seed_erase[..]);
             compiler_fence();
             memory_fence();
 

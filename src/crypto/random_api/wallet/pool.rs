@@ -50,9 +50,7 @@ impl EntropyPool {
     }
 
     pub(super) fn zeroize(&mut self) {
-        for byte in self.bytes.iter_mut() {
-            unsafe { core::ptr::write_volatile(byte, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut self.bytes[..]);
         core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
     }
 }

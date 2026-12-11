@@ -40,11 +40,7 @@ pub fn hkdf_expand(prk: &Hash256, info: &[u8], okm: &mut [u8]) -> Result<(), &'s
         let take = core::cmp::min(okm.len() - generated, 32);
         okm[generated..generated + take].copy_from_slice(&t[..take]);
 
-        // SAFETY: write_volatile ensures the compiler cannot optimize away this
-        // write. The pointer is valid from the mutable iterator over Vec<u8>.
-        for b in hmac_in.iter_mut() {
-            unsafe { core::ptr::write_volatile(b, 0) };
-        }
+        crate::crypto::util::misc::secure_zero(&mut hmac_in[..]);
 
         previous.clear();
         previous.extend_from_slice(&t);
@@ -52,14 +48,8 @@ pub fn hkdf_expand(prk: &Hash256, info: &[u8], okm: &mut [u8]) -> Result<(), &'s
         counter = counter.wrapping_add(1);
     }
 
-    // SAFETY: write_volatile ensures the compiler cannot optimize away these
-    // writes. The pointers are valid from mutable references to local arrays/Vecs.
-    for b in &mut t {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
-    for b in previous.iter_mut() {
-        unsafe { core::ptr::write_volatile(b, 0) };
-    }
+    crate::crypto::util::misc::secure_zero(&mut t[..]);
+    crate::crypto::util::misc::secure_zero(&mut previous[..]);
 
     Ok(())
 }
