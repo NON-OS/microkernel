@@ -28,6 +28,14 @@ pub const SYS_OBJ_MOVE: u64 = tag4(b"KMOV");
 pub const SYS_OBJ_DELETE: u64 = tag4(b"KDEL");
 pub const SYS_OBJ_REVOKE: u64 = tag4(b"KRVK");
 pub const SYS_OBJ_IDENTIFY: u64 = tag4(b"KIDN");
+/// Endpoints and notifications (capability/endpoint.rs).
+pub const SYS_OBJ_NEW: u64 = tag4(b"KNEW");
+pub const SYS_EP_SEND: u64 = tag4(b"KSND");
+pub const SYS_EP_CALL: u64 = tag4(b"KCAL");
+pub const SYS_EP_RECEIVE: u64 = tag4(b"KRCV");
+pub const SYS_EP_REPLY_RECEIVE: u64 = tag4(b"KRPY");
+pub const SYS_NTF_SIGNAL: u64 = tag4(b"KSIG");
+pub const SYS_NTF_WAIT: u64 = tag4(b"KWAI");
 pub const SYS_DEVICE_LIST: u64 = tag4(b"MDLS");
 pub const SYS_DEVICE_CLAIM: u64 = tag4(b"MDCL");
 pub const SYS_DEVICE_RELEASE: u64 = tag4(b"MDRL");

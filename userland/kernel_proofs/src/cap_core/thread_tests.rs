@@ -20,6 +20,7 @@
 //! (the system call answers ESRCH, not another process table).
 
 use super::core_rule::life::{close, open, run, Held};
+use super::core_rule::waits::Refused;
 use super::core_rule::{Call, Cap, CapError, KIND_ENDPOINT};
 
 /// The pid of the leader, the key its process and threads share, the tid of a thread,
@@ -57,10 +58,10 @@ fn a_thread_ending_leaves_its_processes_table_open() {
 fn a_thread_outliving_its_leader_reaches_no_table_after_the_pid_is_reused() {
     let mut h = held();
     close(&mut h, LEADER, PROC_A);
-    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 1 }), Err(CapError::NoCaller));
+    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 1 }), Err(Refused::Cap(CapError::NoCaller)));
     open(&mut h, LEADER, PROC_B, u64::MAX, 8);
     h.tables[LEADER as usize].slots[3] = Some(Cap { object: 2, kind: KIND_ENDPOINT, class: 2, rights: 0xF, badge: 0, parent: None, born: 0 });
-    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 3 }), Err(CapError::NoCaller), "the old thread");
+    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 3 }), Err(Refused::Cap(CapError::NoCaller)), "the old thread");
     assert!(h.tables[LEADER as usize].slots[3].is_some(), "the new process keeps its capability");
     close(&mut h, LEADER, PROC_A);
     assert!(h.owned(LEADER, PROC_B), "a stale close does not close the new table");

@@ -39,3 +39,7 @@ mod thread_tests;
 mod member_tests;
 #[cfg(test)]
 mod make_tests;
+#[cfg(test)]
+mod rendezvous_tests;
+#[cfg(test)]
+mod notice_tests;

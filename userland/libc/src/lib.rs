@@ -90,8 +90,9 @@ pub use send_consent::{mk_send_consent_ask, mk_send_consent_redeem, mk_send_cons
 pub use bringup::{bring_up, recv_ready, say_absent, start_driver, EXIT_ABSENT, EXIT_GAVE_UP};
 pub use broker::*;
 pub use caps::{
-    cap_copy, cap_delete, cap_identify, cap_mint, cap_move, cap_revoke, mk_cap_check, mk_cap_grant, mk_cap_revoke,
-    mk_file_root,
+    cap_copy, cap_delete, cap_identify, cap_mint, cap_move, cap_revoke, ep_call, ep_receive, ep_reply, ep_reply_receive,
+    ep_send, mk_cap_check, mk_cap_grant, mk_cap_revoke, mk_file_root, ntf_signal, ntf_wait, object_new, FOREVER,
+    KIND_ENDPOINT, KIND_NOTIFICATION,
 };
 pub use capsule_load::{mk_capsule_load, CapsuleLoadRequest};
 pub use capsule_verify::{mk_capsule_verify, CapsuleVerifyRequest, CapsuleVerifySummary};

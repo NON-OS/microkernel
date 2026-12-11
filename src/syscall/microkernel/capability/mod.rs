@@ -21,10 +21,16 @@
 //! module.
 
 mod decide;
+mod endpoint;
 mod grant_rule;
 mod handlers;
+mod message;
 mod objects;
+mod refusal;
 mod revoke_target;
 
+pub use endpoint::{
+    sys_ep_call, sys_ep_receive, sys_ep_reply_receive, sys_ep_send, sys_ntf_signal, sys_ntf_wait, sys_obj_new,
+};
 pub use handlers::{sys_cap_check, sys_cap_grant, sys_cap_revoke};
 pub use objects::{sys_obj_copy, sys_obj_delete, sys_obj_identify, sys_obj_mint, sys_obj_move, sys_obj_revoke};

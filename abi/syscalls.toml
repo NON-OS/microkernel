@@ -51,6 +51,7 @@ max_ipc_msg     = 1048576
 max_mmap_bytes  = 268435456
 max_caps        = 1024
 max_devices     = 256
+max_ep_msg      = 64
 
 [numbers]
 APPS = 0x53505041
@@ -191,6 +192,13 @@ KMOV = 0x564F4D4B
 KDEL = 0x4C45444B
 KRVK = 0x4B56524B
 KIDN = 0x4E44494B
+KNEW = 0x57454E4B
+KSND = 0x444E534B
+KCAL = 0x4C41434B
+KRCV = 0x5643524B
+KRPY = 0x5950524B
+KSIG = 0x4749534B
+KWAI = 0x4941574B
 MDLS = 0x534C444D
 MDCL = 0x4C43444D
 MDRL = 0x4C52444D
@@ -454,6 +462,48 @@ ret  = {type="i64"}
 nr   = 0x4E44494B
 caps = ["valid_token"]
 args = [{name="slot",type="u32",dir="in"},{name="out_ptr",type="u64",dir="out"}]
+ret  = {type="i64"}
+
+[desc.KNEW]
+nr   = 0x57454E4B
+caps = ["valid_token"]
+args = [{name="kind",type="u8",dir="in"},{name="dst",type="u32",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KSND]
+nr   = 0x444E534B
+caps = ["valid_token"]
+args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"}]
+ret  = {type="i64"}
+
+[desc.KCAL]
+nr   = 0x4C41434B
+caps = ["valid_token"]
+args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="reply",type="u8*",dir="out"},{name="rlen",type="usize",dir="in",max="@limits.max_ep_msg"}]
+ret  = {type="i64"}
+
+[desc.KRCV]
+nr   = 0x5643524B
+caps = ["valid_token"]
+args = [{name="ep",type="u32",dir="in"},{name="buf",type="u8*",dir="out"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="info",type="u64",dir="out"},{name="timeout_ns",type="u64",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KRPY]
+nr   = 0x5950524B
+caps = ["valid_token"]
+args = [{name="ep",type="u32",dir="in"},{name="msg",type="u8*",dir="in"},{name="len",type="usize",dir="in",max="@limits.max_ep_msg"},{name="buf",type="u8*",dir="out"},{name="blen",type="usize",dir="in",max="@limits.max_ep_msg"},{name="info",type="u64",dir="out"}]
+ret  = {type="i64"}
+
+[desc.KSIG]
+nr   = 0x4749534B
+caps = ["valid_token"]
+args = [{name="n",type="u32",dir="in"},{name="bits",type="u64",dir="in"}]
+ret  = {type="i64"}
+
+[desc.KWAI]
+nr   = 0x4941574B
+caps = ["valid_token"]
+args = [{name="n",type="u32",dir="in"},{name="timeout_ns",type="u64",dir="in"},{name="out",type="u64",dir="out"}]
 ret  = {type="i64"}
 [desc.MDLS]
 nr   = 0x534C444D

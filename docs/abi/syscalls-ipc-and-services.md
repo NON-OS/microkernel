@@ -32,8 +32,8 @@ the ports.
 | `MFRT` | `0x5452464D` | `MkFileRoot` | IPC | `grants` `src/syscall/contract/cap_table/mk_proc.rs` | The one tree `pid` may reach in the store: 0 for the whole store, else the length of the root with the root written to the buffer. Answered to the process itself and to the file service, which asks it for the sender of every request; `-EPERM` for anyone else, `-ESRCH` for a pid with no live process, which the file service refuses rather than reads as the whole store, `-ERANGE` when the root does not fit. |
 | `MCVF` | `0x4656434D` | `MkCapsuleVerify` | CoreExec and IPC and Memory | `grants_all` `src/syscall/contract/cap_table/mk_proc.rs:46-49` | Run the same verification without starting anything, and write a summary. |
 | `MCOF` | `0x464F434D` | `MkCapsOf` | SpawnBroker | `grants` `src/syscall/contract/cap_table/mk_proc.rs:47` | For a broker: whether the sender of a message it received, at the time of that message, holds SpawnWindow or AppInstall. 1 or 0; EINVAL for any other bit, ESRCH for a dead sender or a pid reused since (`src/syscall/microkernel/caps_of/rule.rs`). |
-| `MEXT` | `0x5458454D` | `MkExit` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | End the calling process with an exit code. |
-| `MPAL` | `0x4C41504D` | `MkPidAlive` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | 1 when a pid names a live process, else 0. |
+| `MEXT` | `0x5458454D` | `MkExit` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | End the calling process with an exit code. |
+| `MPAL` | `0x4C41504D` | `MkPidAlive` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | 1 when a pid names a live process, else 0. |
 | `MWAT` | `0x5441574D` | `MkWait` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:35` | Wait, up to a timeout, for a child to exit, and return its exit code. |
 | `MKIL` | `0x4C494B4D` | `MkKill` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:36` | Send SIGINT, SIGTERM or SIGKILL to a child, a supervised guest, or, with ProcessControl or Admin, any process. |
 | `MGPD` | `0x4450474D` | `MkGetPid` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:28` | the pid of the caller. |
@@ -42,23 +42,23 @@ the ports.
 | `MTSP` | `0x5053544D` | `MkThreadSpawn` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:26` | Start a thread in the address space of the caller; returns its id. |
 | `MSTB` | `0x4254534D` | `MkSetTls` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:31` | Set the thread pointer base of the caller. |
 | `MTNM` | `0x4D4E544D` | `MkThreadName` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:80` | Op 0 sets the label of the calling thread, up to 16 bytes of text cut at a whole character; op 1 copies the label of a thread out and returns its length, for its own process, its supervisor, or a holder of AttestRead or ProcessControl (any other caller is answered ESRCH). The label is for a person to read: nothing looks a process up by it. |
-| `MYLD` | `0x444C594D` | `MkYield` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Give up the CPU. |
-| `MFTW` | `0x5754464D` | `MkFutexWait` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Sleep while a 32-bit word holds an expected value. |
-| `MFTK` | `0x4B54464D` | `MkFutexWake` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Wake waiters on a word. |
+| `MYLD` | `0x444C594D` | `MkYield` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Give up the CPU. |
+| `MFTW` | `0x5754464D` | `MkFutexWait` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Sleep while a 32-bit word holds an expected value. |
+| `MFTK` | `0x4B54464D` | `MkFutexWake` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Wake waiters on a word. |
 | `MSPI` | `0x4950534D` | `MkSpawnInstance` | SpawnWindow | `can_spawn_window` `src/syscall/contract/cap_table/mk_surface.rs:37` | Ask for another window of an embedded, attested app. |
 | `MTRN` | `0x4E52544D` | `MkToolRun` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_surface.rs:51` | Run a baked, attested tool by name as the child of the caller, holding no more than the caller unless the caller holds `SpawnWindow` (`src/userspace/tool_capsules/bound.rs`). |
-| `MTMS` | `0x534D544D` | `MkTimeMillis` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Wall-clock milliseconds; a time correction can move it. |
-| `MMON` | `0x4E4F4D4D` | `MkTimeMonotonic` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Milliseconds since boot; never moves backwards. |
-| `MCPG` | `0x4750434D` | `MkClockPage` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Where the caller sees the read-only clock page (`src/sys/clock/page/`), from which libc reads `MkTimeMonotonic` clock without a syscall; `ENOSYS` when it is not mapped in the caller. |
-| `MTRT` | `0x5452544D` | `MkTimeRtc` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Read the real-time clock as a date and time record. |
+| `MTMS` | `0x534D544D` | `MkTimeMillis` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Wall-clock milliseconds; a time correction can move it. |
+| `MMON` | `0x4E4F4D4D` | `MkTimeMonotonic` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Milliseconds since boot; never moves backwards. |
+| `MCPG` | `0x4750434D` | `MkClockPage` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Where the caller sees the read-only clock page (`src/sys/clock/page/`), from which libc reads `MkTimeMonotonic` clock without a syscall; `ENOSYS` when it is not mapped in the caller. |
+| `MTRT` | `0x5452544D` | `MkTimeRtc` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Read the real-time clock as a date and time record. |
 | `MTAD` | `0x4441544D` | `MkTimeAdjust` | TimeSet | `can_set_time` `src/syscall/contract/cap_table/mk_proc.rs:36` | Correct the wall clock to a Unix time in milliseconds between 2025-01-01 and 2100-01-01 UTC. |
-| `MBAT` | `0x5441424D` | `MkBatteryStatus` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Battery charge, from the report of the ACPI capsule while it is under three minutes old, else `ENODEV` (no battery declared) or `EOPNOTSUPP`. `form` 0 answers the percentage; `form` 1 the whole word of the report (bits 0-7 charge, 0xFF unknown; 8 present; 9 charging; 10 discharging; 11 AC online; 12 AC known); any other form `EINVAL`. |
+| `MBAT` | `0x5441424D` | `MkBatteryStatus` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Battery charge, from the report of the ACPI capsule while it is under three minutes old, else `ENODEV` (no battery declared) or `EOPNOTSUPP`. `form` 0 answers the percentage; `form` 1 the whole word of the report (bits 0-7 charge, 0xFF unknown; 8 present; 9 charging; 10 discharging; 11 AC online; 12 AC known); any other form `EINVAL`. |
 
 ### Output, input and terminals
 
 | Tag | Number | Name | Capability | Gate | Meaning |
 |---|---|---|---|---|---|
-| `MPST` | `0x5453504D` | `MkProcStat` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Read the process table; redacted unless the caller holds AttestRead or ProcessControl. |
+| `MPST` | `0x5453504D` | `MkProcStat` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Read the process table; redacted unless the caller holds AttestRead or ProcessControl. |
 | `MOUT` | `0x54554F4D` | `MkProcOutput` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:32` | Drain one line a child wrote to its `stdout.<pid>` inbox. A line longer than the buffer is read in parts: the rest stays first in line for the next call. |
 | `MERR` | `0x5252454D` | `MkProcError` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:37` | Drain one line a child wrote to its `stderr.<pid>` inbox, which it has only when its parent piped its stderr apart (`MkProcSpawn` route bits 2-3 = 1). A line longer than the buffer is read in parts, as with `MkProcOutput`. A child that has exited keeps its stdout and stderr inboxes until its parent has read both dry. |
 | `MPIN` | `0x4E49504D` | `MkProcInput` | IPC | `can_ipc` `src/syscall/contract/cap_table/mk_ipc.rs:33` | Feed one message to a child `stdin.<pid>` inbox. |

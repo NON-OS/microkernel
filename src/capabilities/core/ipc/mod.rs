@@ -31,7 +31,7 @@ mod rule;
 mod transfer;
 mod types;
 
-pub use cancel::cancel_gone;
+pub use cancel::{cancel_gone, unlink};
 pub use notify::{signal, wait, Notes, RIGHT_SIGNAL, RIGHT_WAIT};
 pub use reply::reply;
 pub use transfer::transfer;

@@ -26,11 +26,16 @@
 mod check;
 mod file_root;
 mod grant;
+mod endpoint;
 mod objects;
 mod revoke;
 
 pub use check::mk_cap_check;
 pub use file_root::mk_file_root;
 pub use grant::mk_cap_grant;
+pub use endpoint::{
+    ep_call, ep_receive, ep_reply, ep_reply_receive, ep_send, ntf_signal, ntf_wait, object_new, FOREVER, KIND_ENDPOINT,
+    KIND_NOTIFICATION,
+};
 pub use objects::{cap_copy, cap_delete, cap_identify, cap_mint, cap_move, cap_revoke};
 pub use revoke::mk_cap_revoke;

@@ -122,6 +122,13 @@ def abiSyscalls : List (Nat × String × String) := [
   (1279607883, "KDEL", "MkObjDelete"),
   (1263948363, "KRVK", "MkObjRevoke"),
   (1313098059, "KIDN", "MkObjIdentify"),
+  (1464159819, "KNEW", "MkObjNew"),
+  (1145983819, "KSND", "MkEpSend"),
+  (1279345483, "KCAL", "MkEpCall"),
+  (1447252555, "KRCV", "MkEpReceive"),
+  (1498436171, "KRPY", "MkEpReplyReceive"),
+  (1195987787, "KSIG", "MkNtfSignal"),
+  (1229018955, "KWAI", "MkNtfWait"),
   (1397507149, "MDLS", "MkDeviceList"),
   (1279476813, "MDCL", "MkDeviceClaim"),
   (1280459853, "MDRL", "MkDeviceRelease"),
@@ -346,6 +353,13 @@ def capTable : List (Nat × Req) := [
   (1279607883, .valid), -- MkObjDelete (mk)
   (1263948363, .valid), -- MkObjRevoke (mk)
   (1313098059, .valid), -- MkObjIdentify (mk)
+  (1464159819, .valid), -- MkObjNew (mk)
+  (1145983819, .valid), -- MkEpSend (mk)
+  (1279345483, .valid), -- MkEpCall (mk)
+  (1447252555, .valid), -- MkEpReceive (mk)
+  (1498436171, .valid), -- MkEpReplyReceive (mk)
+  (1195987787, .valid), -- MkNtfSignal (mk)
+  (1229018955, .valid), -- MkNtfWait (mk)
   (1397507149, (.has 15)), -- MkDeviceList (mk_device)
   (1279476813, (.has 16)), -- MkDeviceClaim (mk_device)
   (1280459853, (.has 16)), -- MkDeviceRelease (mk_device)
@@ -567,6 +581,13 @@ def sysMkObjMove : Nat := 1448037707 -- KMOV
 def sysMkObjDelete : Nat := 1279607883 -- KDEL
 def sysMkObjRevoke : Nat := 1263948363 -- KRVK
 def sysMkObjIdentify : Nat := 1313098059 -- KIDN
+def sysMkObjNew : Nat := 1464159819 -- KNEW
+def sysMkEpSend : Nat := 1145983819 -- KSND
+def sysMkEpCall : Nat := 1279345483 -- KCAL
+def sysMkEpReceive : Nat := 1447252555 -- KRCV
+def sysMkEpReplyReceive : Nat := 1498436171 -- KRPY
+def sysMkNtfSignal : Nat := 1195987787 -- KSIG
+def sysMkNtfWait : Nat := 1229018955 -- KWAI
 def sysMkDeviceList : Nat := 1397507149 -- MDLS
 def sysMkDeviceClaim : Nat := 1279476813 -- MDCL
 def sysMkDeviceRelease : Nat := 1280459853 -- MDRL
@@ -684,8 +705,8 @@ def sysMkSendConsentAsk : Nat := 1094931277 -- MSCA
 def sysMkSendConsentRedeem : Nat := 1380143949 -- MSCR
 def sysMkSendConsentTake : Nat := 1413698381 -- MSCT
 
-/-- Syscalls in the ABI: 218; claimed by the table: 218. -/
-def abiCount : Nat := 218
-def claimedCount : Nat := 218
+/-- Syscalls in the ABI: 225; claimed by the table: 225. -/
+def abiCount : Nat := 225
+def claimedCount : Nat := 225
 
 end Formal.Data

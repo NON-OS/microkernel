@@ -19,7 +19,9 @@
 //! of the process to end closes it, and a pid that leaves twice, or a
 //! stale leave after the pid was reused, changes nothing.
 
-use super::core_rule::life::{join, leave, open, run, Held};
+use super::core_rule::life::{open, run, Held};
+use super::core_rule::member::{join, leave};
+use super::core_rule::waits::Refused;
 use super::core_rule::{Call, Cap, CapError, KIND_ENDPOINT};
 
 const LEADER: u32 = 4;
@@ -57,7 +59,7 @@ fn the_last_pid_of_the_process_to_end_closes_the_table() {
     assert!(leave(&mut h, LEADER, PROC_A, T2));
     assert!(!h.tables[LEADER as usize].live);
     assert!(h.tables[LEADER as usize].slots.is_empty(), "its slots deleted");
-    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 1 }), Err(CapError::NoCaller));
+    assert_eq!(run(&mut h, LEADER, PROC_A, Call::Delete { slot: 1 }), Err(Refused::Cap(CapError::NoCaller)));
 }
 
 #[test]

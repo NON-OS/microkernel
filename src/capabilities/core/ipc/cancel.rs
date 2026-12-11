@@ -45,7 +45,7 @@ pub fn cancel_gone(tables: &[Table], ipc: &mut Ipc) -> usize {
 }
 
 /// Take `p` off `ep` queue, wherever it stands in it.
-fn unlink(ipc: &mut Ipc, ep: u64, p: Pid) {
+pub fn unlink(ipc: &mut Ipc, ep: u64, p: Pid) {
     if ix(ep) >= ipc.queues.len() {
         return;
     }

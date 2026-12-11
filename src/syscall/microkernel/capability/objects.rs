@@ -21,15 +21,15 @@
 //! another process only by IPC transfer. The caller is the thread group,
 //! so every thread of a process acts on the one table of the process.
 
-use crate::capabilities::core::{Call, CapError};
+use crate::capabilities::core::Call;
 use crate::capabilities::held;
-use crate::syscall::microkernel::errnos::{ERRNO_AGAIN, ERRNO_BUSY, ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_PERM, ERRNO_SRCH};
+use crate::syscall::microkernel::errnos::{ERRNO_FAULT, ERRNO_INVAL, ERRNO_NOENT, ERRNO_SRCH};
 use crate::usercopy::copy_to_user;
 
 /// The calling process: its thread group (or the pid of the thread) and the
 /// key of the process the thread belongs to, so a thread whose leader has
 /// ended, its pid since reused, reaches no table (ESRCH).
-fn caller() -> Option<(u32, usize)> {
+pub(super) fn caller() -> Option<(u32, usize)> {
     let pid = crate::process::current_pid()?;
     crate::process::with_process(pid, |pcb| {
         let g = pcb.thread_group_id();
@@ -37,21 +37,9 @@ fn caller() -> Option<(u32, usize)> {
     })
 }
 
-/// A refusal as an errno: what the caller can act on.
-fn errno(e: CapError) -> i64 {
-    match e {
-        CapError::NoCaller => ERRNO_SRCH,
-        CapError::BadHandle => ERRNO_INVAL,
-        CapError::Empty => ERRNO_NOENT,
-        CapError::Occupied => ERRNO_BUSY,
-        CapError::RightsGrow | CapError::AlreadyBadged | CapError::NotMintable | CapError::ClassDenied => ERRNO_PERM,
-        CapError::ClockExhausted => ERRNO_AGAIN,
-    }
-}
-
 fn run(call: Call) -> i64 {
     match caller() {
-        Some((c, key)) => held::run(c, key, call).map_or_else(errno, |()| 0),
+        Some((c, key)) => held::run(c, key, call).map_or_else(super::refusal::refused, |()| 0),
         None => ERRNO_SRCH,
     }
 }

@@ -17,6 +17,7 @@
 extern crate alloc;
 
 mod bits;
+pub mod calls;
 pub mod core;
 pub mod held;
 mod serial_debug;

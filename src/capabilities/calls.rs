@@ -1,0 +1,151 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! Endpoint calls and notification waits as the running kernel makes them:
+//! each step of `core::rendezvous` or `core::notice` under the core
+//! lock, the threads it names woken after the lock is dropped, and a
+//! blocked caller asleep until a wake, its deadline, or a recheck.
+//!
+//! No wake is lost: the sleeper reads its wake count under the lock, in the
+//! same step that finds its call pending, and every delivery changes the
+//! state under the lock before it wakes. A wake that lands between the two
+//! has bumped the count, and the sleep is refused.
+
+use super::core::ipc::{Delivered, Msg};
+use super::core::make::{make as make_in, MakeError};
+use super::core::notice;
+use super::core::rendezvous::{self, give_up, poll, Now, Polled, Went};
+use super::core::waits::Refused;
+use super::core::{Handle, Pid};
+use super::held::{wake, with};
+
+/// A blocked call looks again at least this often: a thread killed while
+/// asleep, or a release no one woke it for, is noticed within it.
+const RECHECK_MS: u64 = 1000;
+
+/// Why a call ended without what it waited for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Fail {
+    Refused(Refused),
+    /// Its capability was revoked, or the process owing the reply ended.
+    Cancelled,
+    TimedOut,
+    /// The calling thread is ending.
+    Ended,
+}
+
+/// Who is calling: the process table pid, its key, and the thread.
+#[derive(Clone, Copy, Debug)]
+pub struct Caller {
+    pub group: Pid,
+    pub key: usize,
+    pub tid: Pid,
+}
+
+fn no_table() -> Fail {
+    Fail::Refused(Refused::Ipc(super::core::ipc::IpcError::NoCaller))
+}
+
+fn ended(tid: Pid) -> bool {
+    use crate::process::core::ProcessState;
+    crate::process::nonos_core::PROCESS_TABLE.find_by_pid(tid).is_none_or(|pcb| {
+        matches!(*pcb.state.lock(), ProcessState::Zombie(_) | ProcessState::Terminated(_))
+    })
+}
+
+/// Wake whom `went` names, then wait for the call to finish if it blocked.
+/// `deadline` is in milliseconds of `time::timestamp_millis`; None waits
+/// until the call ends.
+fn settle(c: Caller, went: Went, deadline: Option<u64>) -> Result<Option<Delivered>, Fail> {
+    wake(went.wake.into_iter().collect());
+    if let Now::Done(d) = went.now {
+        return Ok(d);
+    }
+    loop {
+        let (now, token) = with(|h| (poll(h, c.group, c.key, c.tid), crate::sched::wake_token(c.tid))).ok_or_else(no_table)?;
+        match now {
+            Polled::Done(d) => return Ok(d),
+            Polled::Cancelled => return Err(Fail::Cancelled),
+            Polled::Pending => {}
+        }
+        let t = crate::time::timestamp_millis();
+        let out = ended(c.tid);
+        if out || deadline.is_some_and(|d| t >= d) {
+            return match with(|h| give_up(h, c.group, c.key, c.tid)) {
+                Some(Polled::Done(d)) => Ok(d),
+                Some(Polled::Cancelled) | None => Err(Fail::Cancelled),
+                Some(Polled::Pending) if out => Err(Fail::Ended),
+                Some(Polled::Pending) => Err(Fail::TimedOut),
+            };
+        }
+        let recheck = t.saturating_add(RECHECK_MS);
+        let until = deadline.map_or(recheck, |d| d.min(recheck));
+        crate::sched::sleep_until_unless_woken(c.tid, until, token);
+        crate::sched::yield_now();
+    }
+}
+
+/// `send` (`call` false) or `call`; a call returns the reply.
+pub fn send(c: Caller, ep: Handle, msg: Msg, call: bool) -> Result<Option<Delivered>, Fail> {
+    let went = with(|h| rendezvous::send(h, c.group, c.key, c.tid, ep, msg, call)).ok_or_else(no_table)?;
+    settle(c, went.map_err(Fail::Refused)?, None)
+}
+
+/// `receive`, waiting until `deadline` (None: until a message comes).
+pub fn receive(c: Caller, ep: Handle, deadline: Option<u64>) -> Result<Delivered, Fail> {
+    let went = with(|h| rendezvous::receive(h, c.group, c.key, c.tid, ep)).ok_or_else(no_table)?;
+    settle(c, went.map_err(Fail::Refused)?, deadline)?.ok_or(Fail::Cancelled)
+}
+
+/// `reply` to the call the process took.
+pub fn reply(c: Caller, msg: Msg) -> Result<(), Fail> {
+    let to = with(|h| rendezvous::reply(h, c.group, c.key, msg)).ok_or_else(no_table)?;
+    wake(to.map_err(Fail::Refused)?.into_iter().collect());
+    Ok(())
+}
+
+/// `signal` bits on a notification.
+pub fn signal(c: Caller, n: Handle, bits: u64) -> Result<(), Fail> {
+    let woken = with(|h| notice::signal(h, c.group, c.key, n, bits)).ok_or_else(no_table)?;
+    wake(woken.map_err(Fail::Refused)?);
+    Ok(())
+}
+
+/// `wait` on a notification until bits are pending or `deadline` passes.
+pub fn wait(c: Caller, n: Handle, deadline: Option<u64>) -> Result<u64, Fail> {
+    loop {
+        let (got, token) = with(|h| (notice::wait(h, c.group, c.key, c.tid, n, true), crate::sched::wake_token(c.tid))).ok_or_else(no_table)?;
+        let bits = got.map_err(Fail::Refused)?;
+        let t = crate::time::timestamp_millis();
+        let out = ended(c.tid);
+        if bits != 0 || out || deadline.is_some_and(|d| t >= d) {
+            with(|h| h.waits.unlist(c.tid));
+            return match (bits, out) {
+                (0, true) => Err(Fail::Ended),
+                (0, false) => Err(Fail::TimedOut),
+                _ => Ok(bits),
+            };
+        }
+        let recheck = t.saturating_add(RECHECK_MS);
+        let until = deadline.map_or(recheck, |d| d.min(recheck));
+        crate::sched::sleep_until_unless_woken(c.tid, until, token);
+        crate::sched::yield_now();
+    }
+}
+
+/// Make an endpoint or notification; its root capability goes in `dst`.
+pub fn make(c: Caller, kind: u8, dst: Handle) -> Result<u64, MakeError> {
+    with(|h| make_in(h, c.group, c.key, kind, dst)).unwrap_or(Err(MakeError::Cap(super::core::CapError::NoCaller)))
+}

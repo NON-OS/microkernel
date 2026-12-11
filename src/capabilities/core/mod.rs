@@ -24,12 +24,16 @@ mod derive;
 pub mod ipc;
 pub mod life;
 pub mod make;
+pub mod member;
+pub mod notice;
 pub mod objects;
+pub mod rendezvous;
 mod relink;
 mod revoke;
 mod slot;
 mod step;
 mod types;
+pub mod waits;
 
 pub use step::step;
 pub use types::{

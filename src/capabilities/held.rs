@@ -23,7 +23,12 @@
 
 use spin::Mutex;
 
-use super::core::life::{join, leave, open, run as run_as, Held};
+use alloc::vec::Vec;
+
+use super::core::life::{open, run as run_as, Held};
+use super::core::member::{join, leave};
+use super::core::rendezvous::stirred;
+use super::core::waits::Refused;
 use super::core::{Call, CapError, Handle, Pid};
 use crate::process::nonos_core::ProcessControlBlock;
 
@@ -60,18 +65,42 @@ pub fn join_thread(group: Pid, key: usize, tid: Pid) {
 /// `pid`, of the process `key` whose table is at `group`, ends. The table
 /// closes when the last of the pids of the process has ended; a second call for
 /// the same pid, or a stale one after the pid was reused, does nothing.
+/// A thread inside a call to this process, or waiting on a reply it owed,
+/// is woken to find the call cancelled.
 pub fn leave_process(group: Pid, key: usize, pid: Pid) {
-    if let Some(held) = HELD.lock().as_mut() {
-        let _ = leave(held, group, key, pid);
-    }
+    let woken = with(|h| {
+        leave(h, group, key, pid);
+        stirred(h)
+    });
+    wake(woken.unwrap_or_default());
 }
 
 /// Carry out `call` on `caller` table for the process `key`, through the
-/// the one entry of core. NoCaller when that process holds no open table.
-pub fn run(caller: Pid, key: usize, call: Call) -> Result<(), CapError> {
-    let mut g = HELD.lock();
-    let held = g.as_mut().ok_or(CapError::NoCaller)?;
-    run_as(held, caller, key, call)
+/// the one entry of core. NoCaller when that process holds no open table. A
+/// thread whose call a revoke cancelled is woken.
+pub fn run(caller: Pid, key: usize, call: Call) -> Result<(), Refused> {
+    let (done, woken) = with(|h| {
+        let done = run_as(h, caller, key, call);
+        let woken = if done.is_ok() && matches!(call, Call::Revoke { .. }) { stirred(h) } else { Vec::new() };
+        (done, woken)
+    })
+    .unwrap_or((Err(Refused::Cap(CapError::NoCaller)), Vec::new()));
+    wake(woken);
+    done
+}
+
+/// `f` on the state of the core under its lock; None before any table opened.
+/// Nothing is woken under the lock: `f` returns the threads to wake and the
+/// caller passes them to `wake` after.
+pub(super) fn with<R>(f: impl FnOnce(&mut Held) -> R) -> Option<R> {
+    HELD.lock().as_mut().map(f)
+}
+
+/// Wake each thread, outside the lock.
+pub(super) fn wake(threads: Vec<Pid>) {
+    for t in threads {
+        crate::sched::wake_process(t);
+    }
 }
 
 /// The kind, rights and badge of the capability at `caller` handle `h`,

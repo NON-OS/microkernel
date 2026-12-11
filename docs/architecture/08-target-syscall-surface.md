@@ -36,6 +36,22 @@ an endpoint held with `Grant` carrying it into a slot the receiver named
 | `KSIG` | `notify(n: H, bits: u64)` | OR bits into a notification |
 | `KWAI` | `wait(n: H, timeout_ns: u64) -> u64` | Take and clear pending bits |
 
+Endpoints and notifications are made by `KNEW` (`object_new(kind: u8, dst: H)`),
+`Formal.Cap.Step.create`: the root capability, every right of the kind, in
+an empty slot the class mask of the caller admits under IPC. The seven are in the
+kernel as `src/syscall/microkernel/capability/endpoint.rs` over
+`capabilities::calls`. As built they differ from the rows above in three
+ways, each to be closed, not kept: a message is the 64 bytes of
+`core::ipc::Msg` and carries no capabilities yet (`caps`, `ncaps`,
+`caps_out` are absent; `core::ipc::transfer` exists and is not yet reached
+from a call); `KRCV` and `KRPY` return the message length and write the
+badge at `info`; `KWAI` writes the bits at a third argument, since a
+64-bit word does not fit beside a negative errno. The IPC state of
+`Formal.Cap` is per process, so one thread of a process is inside an
+endpoint call at a time, and a process with a thread blocked in one is
+refused every table call (`EBUSY`); a state per thread is the next change to
+the specification.
+
 ### Memory and address spaces (7)
 
 | Tag | Call | Effect |

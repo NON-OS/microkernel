@@ -43,7 +43,14 @@ pub(super) fn check(caps: &CapabilityToken, number: SyscallNumber) -> Option<boo
         | SyscallNumber::MkObjMove
         | SyscallNumber::MkObjDelete
         | SyscallNumber::MkObjRevoke
-        | SyscallNumber::MkObjIdentify => caps.is_valid(),
+        | SyscallNumber::MkObjIdentify
+        | SyscallNumber::MkObjNew
+        | SyscallNumber::MkEpSend
+        | SyscallNumber::MkEpCall
+        | SyscallNumber::MkEpReceive
+        | SyscallNumber::MkEpReplyReceive
+        | SyscallNumber::MkNtfSignal
+        | SyscallNumber::MkNtfWait => caps.is_valid(),
 
         /*
          * The document is signed by the attestation key of the TPM, which derives

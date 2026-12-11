@@ -14,7 +14,7 @@ volume](../overview/glossary-claim-epoch.md#data-volume) the plan names.
 |---|---|---|---|---|---|
 | `MSWR` | `0x5257534D` | `MkStoreWrite` | StoreWrite | `can_store_write` `src/syscall/contract/cap_table/mk_device.rs:42` | Write up to 8 KiB of whole 512-byte sectors of the package store, at block 256 and above and below the disk plan. |
 | `MSRR` | `0x5252534D` | `MkStoreRead` | StoreWrite | `can_store_write` `src/syscall/contract/cap_table/mk_device.rs:42` | Read up to 32 KiB of whole sectors from the same window of the package store. |
-| `MKEP` | `0x50454B4D` | `MkKeeping` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | 1 once this boot keeps what it writes, which only the policy service turns on; 0 before. |
+| `MKEP` | `0x50454B4D` | `MkKeeping` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | 1 once this boot keeps what it writes, which only the policy service turns on; 0 before. |
 | `MDIM` | `0x4D49444D` | `MkDataImport` | FileSystem and StoreWrite | `can_store_write` `src/syscall/contract/cap_table/mk_device.rs:45` | Import a file into the data volume, kept only if it matches its SHA-256. |
 | `MDST` | `0x5453444D` | `MkDataStat` | FileSystem | `can_open_files` `src/syscall/contract/cap_table/mk_device.rs:46` | The size of a file on the data volume. |
 | `MDRD` | `0x4452444D` | `MkDataRead` | FileSystem | `can_open_files` `src/syscall/contract/cap_table/mk_device.rs:46` | Read a range of a file on the data volume. |
@@ -33,7 +33,7 @@ volume](../overview/glossary-claim-epoch.md#data-volume) the plan names.
 
 | Tag | Number | Name | Capability | Gate | Meaning |
 |---|---|---|---|---|---|
-| `MAST` | `0x5453414D` | `MkAttestStatus` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | The boot-chain attestation result the bootloader recorded. |
+| `MAST` | `0x5453414D` | `MkAttestStatus` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | The boot-chain attestation result the bootloader recorded. |
 | `MADC` | `0x4344414D` | `MkAttestDoc` | AttestRead, without Network | `can_attest_doc` `src/syscall/contract/cap_table/mk.rs:57` | A TPM-signed attestation document over a challenge the caller chose. |
 | `MAEN` | `0x4E45414D` | `MkAttestEntries` | AttestRead | `can_attest_read` `src/syscall/contract/cap_table/mk.rs:64` | The entries the signed registry root folds, to recompute it. |
 | `MLOG` | `0x474F4C4D` | `MkLogTail` | AttestRead | `can_attest_read` `src/syscall/contract/cap_table/mk.rs:70` | The last of what the kernel wrote to its serial console, kept in memory. |
@@ -42,8 +42,8 @@ volume](../overview/glossary-claim-epoch.md#data-volume) the plan names.
 | `MSCA` | `0x4143534D` | `MkSendConsentAsk` | AttestRead | `can_attest_read` `src/syscall/contract/cap_table/mk.rs:70` | Arm the consent of the person to send one receipt: the kernel shows a six-digit code, with the first eight bytes of the digest, on the console alone, never into the log tail (`src/security/send_consent`). EAGAIN when the generator will not answer. After a wrong code the next ask waits, 1 s doubling to an hour, EBUSY until then; a boot allows 64 asks not ended by an approval, EACCES after (`src/security/consent_throttle.rs`). |
 | `MSCR` | `0x5243534D` | `MkSendConsentRedeem` | AttestRead | `can_attest_read` `src/syscall/contract/cap_table/mk.rs:70` | One try at the open ask: the digest and the code typed back. A match approves that digest once, for the send path to take; EPERM otherwise, and the ask is closed either way. |
 | `MSCT` | `0x5443534D` | `MkSendConsentTake` | Network | `can_network` `src/syscall/contract/cap_table/mk.rs:72` | the call of the send path, from the capsule carrying a receipt off the machine: takes the approval of the person for the digest it computed of the bytes, once. EPERM when no approval is open for that digest. |
-| `MAPY` | `0x5950414D` | `MkAttestPolicy` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | The roots, depths and epochs the gates check against, as a versioned record. |
-| `MBTA` | `0x4154424D` | `MkBootAttest` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | the verdict of the kernel on the bootloader that started it, as a versioned record. |
+| `MAPY` | `0x5950414D` | `MkAttestPolicy` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | The roots, depths and epochs the gates check against, as a versioned record. |
+| `MBTA` | `0x4154424D` | `MkBootAttest` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | the verdict of the kernel on the bootloader that started it, as a versioned record. |
 | `MDVS` | `0x5356444D` | `MkDeviceSecret` | DeviceSecret | `can_device_secret` `src/syscall/contract/cap_table/mk.rs:74` | This machine TPM-derived device secret. |
 | `MBSL` | `0x4C53424D` | `MkBootSlots` | DeviceSecret | `can_device_secret` `src/syscall/contract/cap_table/mk.rs:76` | The bootloader and the kernel slot of the device proof. |
 | `MENR` | `0x524E454D` | `MkEnroll` | DeviceSecret | `can_device_secret` `src/syscall/contract/cap_table/mk.rs:78` | The TPM half of enrolment: endorsement key, certificate, attestation key, activation, signing. |
@@ -74,13 +74,20 @@ See [Capabilities](capabilities.md) for the bits.
 |---|---|---|---|---|---|
 | `MCGT` | `0x5447434D` | `MkCapGrant` | Admin | `can_admin` `src/syscall/contract/cap_table/mk_ipc.rs:61` | Grant capability bits to a process; the caller must hold Admin and every bit it grants. |
 | `MCRV` | `0x5652434D` | `MkCapRevoke` | valid token | `is_valid` `src/syscall/contract/cap_table/mk_ipc.rs:62` | Revoke capability bits: from the caller itself with a valid token alone, from another process with Admin as init or its parent (`grant_rule::revoke_decision`). |
-| `MCCK` | `0x4B43434D` | `MkCapCheck` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | 1 when a process holds every bit of a mask, else 0. |
-| `KCPY` | `0x5950434B` | `MkObjCopy` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | A derived copy of a capability into an empty slot of the table of the caller, rights only narrowed; refused if the class of the slot is outside the mask of the table. |
-| `KMNT` | `0x544E4D4B` | `MkObjMint` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | As copy, setting a badge, only from an unbadged endpoint or notification. |
-| `KMOV` | `0x564F4D4B` | `MkObjMove` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | A capability to another empty slot of the table of the caller; what was derived from it follows it. |
-| `KDEL` | `0x4C45444B` | `MkObjDelete` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Empty a slot; what was derived from it hangs off its own parent. |
-| `KRVK` | `0x4B56524B` | `MkObjRevoke` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | Empty every slot derived from this one, in the table of every process; the slot itself stays. |
-| `KIDN` | `0x4E44494B` | `MkObjIdentify` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:46` | The kind, rights and badge of the capability in a slot, 11 bytes. |
+| `MCCK` | `0x4B43434D` | `MkCapCheck` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | 1 when a process holds every bit of a mask, else 0. |
+| `KCPY` | `0x5950434B` | `MkObjCopy` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | A derived copy of a capability into an empty slot of the table of the caller, rights only narrowed; refused if the class of the slot is outside the mask of the table. |
+| `KMNT` | `0x544E4D4B` | `MkObjMint` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | As copy, setting a badge, only from an unbadged endpoint or notification. |
+| `KMOV` | `0x564F4D4B` | `MkObjMove` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | A capability to another empty slot of the table of the caller; what was derived from it follows it. |
+| `KDEL` | `0x4C45444B` | `MkObjDelete` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Empty a slot; what was derived from it hangs off its own parent. |
+| `KRVK` | `0x4B56524B` | `MkObjRevoke` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Empty every slot derived from this one, in the table of every process; the slot itself stays. |
+| `KIDN` | `0x4E44494B` | `MkObjIdentify` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | The kind, rights and badge of the capability in a slot, 11 bytes. |
+| `KNEW` | `0x57454E4B` | `MkObjNew` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | A new endpoint or notification, its root capability with every right of the kind in an empty slot of the table of the caller; refused without the IPC class, while the process is inside an endpoint call, or when 65,536 objects are live. |
+| `KSND` | `0x444E534B` | `MkEpSend` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Send up to 64 bytes through an endpoint; blocks until a receiver takes them. |
+| `KCAL` | `0x4C41434B` | `MkEpCall` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Send, then wait for the one reply; returns its length. EPIPE when the server ended or the capability was revoked first. |
+| `KRCV` | `0x5643524B` | `MkEpReceive` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Wait, up to a timeout in nanoseconds (0 does not wait, all ones waits forever), for a message; returns its length and writes the badge of the sender. |
+| `KRPY` | `0x5950524B` | `MkEpReplyReceive` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Answer the call taken, then, unless the endpoint is 0, wait for the next message as receive does. |
+| `KSIG` | `0x4749534B` | `MkNtfSignal` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | OR bits into a notification and wake the threads waiting on it. |
+| `KWAI` | `0x4941574B` | `MkNtfWait` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Take and clear the pending bits of a notification, waiting up to a timeout for a signal; the bits are written, eight bytes. |
 | `ARBT` | `0x54425241` | `AdminReboot` | PowerControl | `can_power_control` `src/syscall/contract/cap_table/admin.rs:22` | Reboot. |
 | `ASDN` | `0x4E445341` | `AdminShutdown` | PowerControl | `can_power_control` `src/syscall/contract/cap_table/admin.rs:22` | Shut down. |
 | `APPS` | `0x53505041` | `AdminPolicyPush` | PolicyPush | `can_policy_push` `src/syscall/contract/cap_table/admin.rs:23` | Push one policy field. |

@@ -21,10 +21,11 @@
 
 use alloc::vec::Vec;
 
-use super::ipc::{Ipc, Notes, TState};
+use super::ipc::{cancel_gone, Ipc, Notes, TState};
 use super::objects::Objects;
 use super::step::step;
 use super::types::{Call, CapError, Pid, Table};
+use super::waits::{Refused, Waits};
 
 /// Everything the core holds, as the kernel keeps it: every process
 /// table, the IPC state of every thread, the word of every notification, the clock.
@@ -39,6 +40,8 @@ pub struct Held {
     pub members: Vec<Vec<Pid>>,
     /// The endpoints and notifications made so far (core::make).
     pub objects: Objects,
+    /// The threads inside an endpoint call or waiting on a notification.
+    pub waits: Waits,
     pub ipc: Ipc,
     pub notes: Notes,
     pub clock: u64,
@@ -50,7 +53,7 @@ impl Held {
     /// starts at 1.
     pub fn new(endpoints: usize, notifications: usize) -> Held {
         let preset = if endpoints > notifications { endpoints } else { notifications };
-        Held { tables: Vec::new(), owners: Vec::new(), members: Vec::new(), objects: Objects::new(preset), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
+        Held { tables: Vec::new(), owners: Vec::new(), members: Vec::new(), objects: Objects::new(preset), waits: Waits::new(), ipc: Ipc::new(0, endpoints), notes: Notes::new(notifications), clock: 1 }
     }
 
     /// Whether `pid` table is open and was opened by the process `key`.
@@ -62,11 +65,23 @@ impl Held {
 
 /// `call` for `pid`, if `key` is the process that opened its table; a
 /// thread whose process has ended, its pid since reused, is NoCaller.
-pub fn run(h: &mut Held, pid: Pid, key: usize, call: Call) -> Result<(), CapError> {
+/// Refused as Busy while a thread of the process is blocked in IPC: every
+/// table step of `Formal.Cap` asks its caller to be running. A revoke that
+/// emptied a slot some thread blocked through cancels that the call of the thread,
+/// as `Formal.Cap.cancelGone` does after `revoke`.
+pub fn run(h: &mut Held, pid: Pid, key: usize, call: Call) -> Result<(), Refused> {
     if !h.owned(pid, key) {
-        return Err(CapError::NoCaller);
+        return Err(Refused::Cap(CapError::NoCaller));
     }
-    step(&mut h.tables, &mut h.clock, pid, call)
+    h.ipc.reach(pid);
+    if h.ipc.th[pid as usize] != TState::Running {
+        return Err(Refused::Busy);
+    }
+    step(&mut h.tables, &mut h.clock, pid, call).map_err(Refused::Cap)?;
+    if let Call::Revoke { .. } = call {
+        cancel_gone(&h.tables, &mut h.ipc);
+    }
+    Ok(())
 }
 
 /// Open `pid` table for the process `key`: `capacity` slots (at most
@@ -83,6 +98,7 @@ pub fn open(h: &mut Held, pid: Pid, key: usize, mask: u64, capacity: usize) {
     h.owners[i] = key;
     h.members[i] = alloc::vec![pid];
     h.ipc.reset(pid);
+    h.waits.clear(pid);
 }
 
 /// Close `pid` table. Every capability it holds is deleted through
@@ -105,7 +121,7 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
         }
         slot += 1;
     }
-    let _ = super::ipc::cancel_gone(&h.tables, &mut h.ipc);
+    let _ = cancel_gone(&h.tables, &mut h.ipc);
     h.ipc.reach(pid);
     /*
      * A server owes one reply at a time (receive refuses OwesReply), so the
@@ -115,31 +131,8 @@ pub fn close(h: &mut Held, pid: Pid, key: usize) {
         h.ipc.th[caller as usize] = TState::Running;
     }
     h.ipc.reset(pid);
+    h.waits.clear(pid);
     h.tables[i] = Table::EMPTY;
     h.owners[i] = 0;
     h.members[i] = Vec::new();
-}
-
-/// Thread `tid` joins the process `key` whose table is at `group`.
-pub fn join(h: &mut Held, group: Pid, key: usize, tid: Pid) {
-    if h.owned(group, key) && !h.members[group as usize].contains(&tid) {
-        h.members[group as usize].push(tid);
-    }
-}
-
-/// Thread `tid` of the process `key` (table at `group`) ends; when it is
-/// the last, the table closes. The leader may end first: the process runs
-/// on in its threads, as a process outlives its main thread. A thread that
-/// already left, or a stale call after reuse, does nothing. True when the
-/// table closed.
-pub fn leave(h: &mut Held, group: Pid, key: usize, tid: Pid) -> bool {
-    if !h.owned(group, key) {
-        return false;
-    }
-    h.members[group as usize].retain(|&t| t != tid);
-    if !h.members[group as usize].is_empty() {
-        return false;
-    }
-    close(h, group, key);
-    true
 }

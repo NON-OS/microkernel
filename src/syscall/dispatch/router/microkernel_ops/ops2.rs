@@ -39,6 +39,13 @@ pub(super) fn matches(nr: SyscallNumber) -> bool {
             | MkObjDelete
             | MkObjRevoke
             | MkObjIdentify
+            | MkObjNew
+            | MkEpSend
+            | MkEpCall
+            | MkEpReceive
+            | MkEpReplyReceive
+            | MkNtfSignal
+            | MkNtfWait
             | MkDeviceList
             | MkDeviceClaim
             | MkDeviceRelease
