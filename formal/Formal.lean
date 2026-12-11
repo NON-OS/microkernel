@@ -54,6 +54,8 @@ import Formal.Thought.Recall
 import Formal.Thought.Kv
 import Formal.Thought.KvInv
 import Formal.Thought.KvRun
+import Formal.Agent.Box
+import Formal.Agent.BoxRules
 import Formal.Cap.FileRoot
 import Formal.Cap.RelocPlace
 import Formal.Cap.Quota
