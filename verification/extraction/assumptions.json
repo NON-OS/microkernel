@@ -37416,9 +37416,41 @@
   "bv_decide": []
  },
  {
+  "theorem": "NonosExtraction.SpaceMember.run_member",
+  "file": "NonosExtraction/SpaceRunRefinement.lean",
+  "area": "Space",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
   "theorem": "NonosExtraction.SpaceMember.set_mask_len",
   "file": "NonosExtraction/LenMaskRefinement.lean",
   "area": "Len",
+  "tier": "extracted",
+  "axioms": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound",
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "externals": [
+   "alloc.collections.btree.map.BTreeMap"
+  ],
+  "bv_decide": []
+ },
+ {
+  "theorem": "NonosExtraction.SpaceMember.set_mask_member",
+  "file": "NonosExtraction/SpaceRunRefinement.lean",
+  "area": "Space",
   "tier": "extracted",
   "axioms": [
    "propext",
