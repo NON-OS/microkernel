@@ -16,7 +16,7 @@ let
   # lane ships with the attestation surface (stark-attest), and the static musl
   # target so the make lane builds the Rust tools of the Linux userland (ripgrep, fd)
   # in `nix develop` the same way the nix lane builds them with rustMusl.
-  rustShell = rust.override { targets = [ "x86_64-unknown-uefi" "aarch64-unknown-uefi" "wasm32-unknown-unknown" "x86_64-unknown-linux-musl" ]; };
+  rustShell = rust.override { targets = [ "x86_64-unknown-uefi" "aarch64-unknown-uefi" "wasm32-unknown-unknown" "x86_64-unknown-linux-musl" "aarch64-unknown-linux-musl" ]; };
   # The same toolchain with the static musl target, for the Rust programs in
   # the Linux userland (ripgrep, fd).
   rustMusl = rust.override { targets = [ "x86_64-unknown-linux-musl" ]; };

@@ -17,6 +17,7 @@
 //! Raw Linux syscalls. The probes pass exact bytes, a path with a NUL in it
 //! included, which std refuses to send, so nothing here goes through libc.
 
+#[cfg(target_arch = "x86_64")]
 use core::arch::asm;
 
 pub const READ: u64 = 0;
@@ -47,8 +48,10 @@ pub const MAP_FIXED: u64 = 0x10;
 pub const PATTERN_AT: u64 = 0x5000_0000;
 pub const PATTERN: &[u8; 16] = b"NONOS-SIBLING-01";
 
-/// One syscall with up to six arguments. The return is the raw value: a
-/// negative errno on failure, as the kernel ABI gives it.
+/// One syscall with up to six arguments, named by its x86_64 number on
+/// every architecture. The return is the raw value: a negative errno on
+/// failure, as the kernel ABI gives it.
+#[cfg(target_arch = "x86_64")]
 pub fn call(nr: u64, a: [u64; 6]) -> i64 {
     let ret: i64;
     // SAFETY: the syscall instruction clobbers rcx and r11 and reads its
@@ -66,6 +69,17 @@ pub fn call(nr: u64, a: [u64; 6]) -> i64 {
         );
     }
     ret
+}
+
+/// One syscall, named by its x86_64 number, made as arm64 makes it
+/// (arm64_call.rs). A call with no arm64 form answers ENOSYS without
+/// entering the kernel.
+#[cfg(target_arch = "aarch64")]
+pub fn call(nr: u64, a: [u64; 6]) -> i64 {
+    match crate::arm64_call::form(nr, a) {
+        Some((n, args)) => crate::arm64_call::svc(n, args),
+        None => -38,
+    }
 }
 
 /// Write bytes to stdout. The guests have no allocator beyond std and

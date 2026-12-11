@@ -17,6 +17,10 @@
 //! Shared pieces of the hostile guests.
 
 pub mod arg;
+#[cfg(target_arch = "aarch64")]
+mod arm64_call;
+#[cfg(target_arch = "aarch64")]
+mod arm64_nr;
 pub mod attack_line;
 pub mod child_wait;
 pub mod bounds_probe;
@@ -37,7 +41,11 @@ pub mod sep_child;
 pub mod sep_probe;
 pub mod shared_name;
 pub mod state_probe;
+#[cfg(target_arch = "x86_64")]
 pub mod state_regs;
+#[cfg(target_arch = "aarch64")]
+pub mod state_regs_arm64;
+#[cfg(target_arch = "x86_64")]
 pub mod state_regs_sse;
 pub mod sys;
 pub mod vm_probe;

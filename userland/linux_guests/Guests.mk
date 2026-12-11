@@ -11,7 +11,12 @@ $(error NONOS_LINUX_GUESTS=1 mints scratch publisher keys and needs NONOS_DEV=1)
 endif
 
 LINUX_GUESTS_DIR := userland/linux_guests
-LINUX_GUESTS_TRIPLE := x86_64-unknown-linux-musl
+# The guests are built for the architecture the image is: x86_64, or aarch64
+# when the user target is aarch64-nonos-user. An aarch64 guest links with
+# The lld of Rust, as no aarch64 C toolchain is needed for a static program.
+LINUX_GUESTS_ARCH := $(if $(filter aarch64-%,$(NONOS_USER_TARGET)),aarch64,x86_64)
+LINUX_GUESTS_TRIPLE := $(LINUX_GUESTS_ARCH)-unknown-linux-musl
+LINUX_GUESTS_LINK := $(if $(filter aarch64,$(LINUX_GUESTS_ARCH)),-C linker=rust-lld -C linker-flavor=ld.lld,)
 LINUX_GUESTS_OUT := $(LINUX_GUESTS_DIR)/target/$(LINUX_GUESTS_TRIPLE)/release
 LINUX_GUESTS_SRCS := $(shell find $(LINUX_GUESTS_DIR)/src -name '*.rs') \
 	$(LINUX_GUESTS_DIR)/Cargo.toml $(LINUX_GUESTS_DIR)/Cargo.lock
@@ -20,7 +25,7 @@ LINUX_GUESTS_SRCS := $(shell find $(LINUX_GUESTS_DIR)/src -name '*.rs') \
 $(LINUX_GUESTS_OUT)/%: $(LINUX_GUESTS_SRCS)
 	@echo "Building Linux guest $*..."
 	@cd $(LINUX_GUESTS_DIR) && RUSTUP_TOOLCHAIN=$(TOOLCHAIN) \
-		RUSTFLAGS="-C target-feature=+crt-static -C relocation-model=static" \
+		RUSTFLAGS="-C target-feature=+crt-static -C relocation-model=static $(LINUX_GUESTS_LINK)" \
 		cargo build --release --target $(LINUX_GUESTS_TRIPLE) --bin $*
 # The scratch pairs live under target/, seed and public half together: never
 # in .keys/, which holds the keys of the operator, nor beside the committed
@@ -91,19 +96,21 @@ $(eval $(call LINUX_GUEST,busybox,5032,5033,userland/capsule_linux/guests/busybo
 # is also its libc. Each is proved like any program; the loader refuses a
 # library whose bytes were not.
 LINUX_GUESTS_C := $(TARGET_DIR)/linux-guests/c
-# The C compiler for musl and musl libc.so, which is also its loader: the
-# dev shell (NONOS_LINUX_MUSL_CC and NONOS_LINUX_MUSL_LIBC, tools/nix/shell.nix), or a
-# Debian host musl-tools. Each writes /lib/ld-musl-x86_64.so.1 as a dynamic
-# the interpreter of the program, where the ldmusl guest serves the loader.
-MUSL_CC := $(or $(NONOS_LINUX_MUSL_CC),musl-gcc)
-MUSL_LIBC := $(or $(NONOS_LINUX_MUSL_LIBC),/usr/lib/x86_64-linux-musl/libc.so)
+# The C compiler for musl and musl libc.so, which is also its loader, both
+# for the guests' architecture: the dev shell zig and musl
+# (NONOS_ZIG, NONOS_LINUX_MUSL_LIBC and NONOS_LINUX_MUSL_LIBC_AARCH64,
+# tools/nix/shell.nix), or a Debian host musl-tools for x86_64. Each writes
+# /lib/ld-musl-<arch>.so.1 as the interpreter of a dynamic program, where the
+# ldmusl guest serves the loader.
+MUSL_CC := $(if $(NONOS_ZIG),$(NONOS_ZIG) cc -target $(LINUX_GUESTS_ARCH)-linux-musl,$(or $(NONOS_LINUX_MUSL_CC),musl-gcc))
+MUSL_LIBC := $(if $(filter aarch64,$(LINUX_GUESTS_ARCH)),$(NONOS_LINUX_MUSL_LIBC_AARCH64),$(or $(NONOS_LINUX_MUSL_LIBC),/usr/lib/x86_64-linux-musl/libc.so))
 $(LINUX_GUESTS_C)/libprobe.so: $(LINUX_GUESTS_DIR)/c/probe_lib.c
 	@mkdir -p $(@D) && $(MUSL_CC) -shared -fPIC -O2 -Wl,-soname,libprobe.so -o $@ $<
 $(LINUX_GUESTS_C)/dyn: $(LINUX_GUESTS_DIR)/c/dyn.c $(LINUX_GUESTS_C)/libprobe.so
 	@$(MUSL_CC) -O2 -o $@ $< -L$(LINUX_GUESTS_C) -lprobe
 $(eval $(call LINUX_GUEST,dyn,4958,4959,$(LINUX_GUESTS_C)/dyn))
 $(eval $(call LINUX_GUEST,libprobe,5034,5035,$(LINUX_GUESTS_C)/libprobe.so,/lib/libprobe.so))
-$(eval $(call LINUX_GUEST,ldmusl,4962,4963,$(MUSL_LIBC),/lib/ld-musl-x86_64.so.1))
+$(eval $(call LINUX_GUEST,ldmusl,4962,4963,$(MUSL_LIBC),/lib/ld-musl-$(LINUX_GUESTS_ARCH).so.1))
 
 # Tier 1: static Go binaries, the cheapest guests: no cgo, no loader, no libc.
 # Built with the pinned Go of the dev shell (NONOS_GO, tools/nix/shell.nix), or a

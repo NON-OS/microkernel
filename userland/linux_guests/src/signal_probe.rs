@@ -32,7 +32,11 @@ const SA_RESTART: u64 = 0x1000_0000;
 static RAN: AtomicU32 = AtomicU32::new(0);
 
 // The restorer a handler returns through: rt_sigreturn, nothing else.
+#[cfg(target_arch = "x86_64")]
 core::arch::global_asm!(".globl nonos_sigrestore", "nonos_sigrestore:", "mov rax, 15", "syscall");
+// rt_sigreturn is 139 on arm64; the handler returns here through x30.
+#[cfg(target_arch = "aarch64")]
+core::arch::global_asm!(".globl nonos_sigrestore", "nonos_sigrestore:", "mov x8, #139", "svc #0");
 extern "C" {
     fn nonos_sigrestore();
 }

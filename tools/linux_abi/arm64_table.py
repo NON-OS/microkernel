@@ -35,6 +35,9 @@ PINS = {
     "syscall_64.tbl": "980ce3115028c71c5618e7864d262017bde8103bcfe7b413147a14fd312c92ac",
 }
 OUT = Path("userland/capsule_linux/src/linux/abi/arm64.rs")
+# The other direction, for the hostile guests, which name calls by x86_64
+# number and run on either architecture.
+GUEST_OUT = Path("userland/linux_guests/src/arm64_nr.rs")
 # arch/arm64/kernel/Makefile.syscalls (v6.12): syscall_abis_64 += renameat
 # rlimit memfd_secret, on top of the common and 64 every 64-bit ABI takes.
 ARM64_ABIS = {"common", "64", "renameat", "rlimit", "memfd_secret"}
@@ -93,6 +96,28 @@ pub fn to_x86_64(nr: u64) -> Option<u64> {{
 """
 
 
+def render_guest(pairs):
+    rows = "\n".join(f"        {x} => {a}, // {s}" for a, x, s in sorted(pairs, key=lambda p: p[1]))
+    return f"""// NONOS Operating System (AGPL-3.0-or-later)
+// Written by tools/linux_abi/arm64_table.py from Linux v6.12's
+// scripts/syscall.tbl (arm64's 64-bit ABIs) and arch/x86/entry/syscalls/syscall_64.tbl.
+// Do not edit; run the tool.
+
+//! The arm64 number of the call x86_64 numbers `nr`: the same kernel entry
+//! point. The calls arm64 does not have (open, fork, poll and the rest of
+//! the legacy set) have none here; sys.rs makes them from their *at and
+//! clone forms.
+
+/// The arm64 number of x86_64 call `nr`, or None.
+pub fn from_x86_64(nr: u64) -> Option<u64> {{
+    Some(match nr {{
+{rows}
+        _ => return None,
+    }})
+}}
+"""
+
+
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]
     generic = arm64(pinned(a[0], "syscall.tbl"))
@@ -104,12 +129,14 @@ def main():
             pairs.append((nr, x86[sym], sym))
         elif sym != "sys_ni_syscall":
             unmatched.append(nr)
-    text = render(pairs, unmatched)
+    outs = {OUT: render(pairs, unmatched), GUEST_OUT: render_guest(pairs)}
     if "--check" in sys.argv:
-        if OUT.read_text() != text:
-            sys.exit(f"{OUT} is stale; run tools/linux_abi/arm64_table.py")
+        for path, text in outs.items():
+            if path.read_text() != text:
+                sys.exit(f"{path} is stale; run tools/linux_abi/arm64_table.py")
         return
-    OUT.write_text(text)
+    for path, text in outs.items():
+        path.write_text(text)
     print(f"{OUT}: {len(pairs)} calls; {len(unmatched)} arm64 calls with no x86_64 entry")
 
 

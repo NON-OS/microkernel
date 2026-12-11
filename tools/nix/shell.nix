@@ -78,6 +78,8 @@ pkgs.mkShell {
   # which the ldmusl guest serves as /lib/ld-musl-x86_64.so.1.
   NONOS_LINUX_MUSL_CC = "${userland.zig}/zig cc -target x86_64-linux-musl";
   NONOS_LINUX_MUSL_LIBC = "${pkgs.musl}/lib/libc.so";
+  # The same for the guests of an aarch64 image (Guests.mk, NONOS_USER_TARGET).
+  NONOS_LINUX_MUSL_LIBC_AARCH64 = "${pkgs.pkgsCross.aarch64-multiplatform-musl.musl}/lib/libc.so";
   # The Go guests' toolchain, as a path: Guests.mk names it as a prerequisite.
   NONOS_GO = "${pins.go}/bin/go";
   OVMF = "${firmware}/edk2-x86_64-code.fd";
