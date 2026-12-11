@@ -96,14 +96,6 @@ pub(super) fn sk_code(op: u16, body: &[u8], reply_cap: usize, timeout_ms: u64) -
     Ok(rx)
 }
 
-// Read a little-endian u32 from `buf` at `off`, or 0 if the reply is short.
-pub(super) fn read_u32(buf: &[u8], off: usize) -> u32 {
-    match buf.get(off..off + 4) {
-        Some(b) => u32::from_le_bytes([b[0], b[1], b[2], b[3]]),
-        None => 0,
-    }
-}
-
 // The 10-byte endpoint body OP_BIND/OP_CONNECT take: handle, IPv4, port.
 pub(super) fn endpoint(handle: u32, ip: [u8; 4], port: u16) -> [u8; 10] {
     let mut b = [0u8; 10];

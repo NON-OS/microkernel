@@ -28,3 +28,9 @@ mod ready_tests;
 mod refuse_tests;
 #[cfg(test)]
 mod wire_tests;
+
+// The handle a net.sockets reply carries (NKA-2026-143).
+#[path = "../../vendor/mio/src/sys/nonos/handle.rs"]
+pub mod handle;
+#[cfg(test)]
+mod handle_tests;

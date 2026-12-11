@@ -8,7 +8,8 @@ use std::io;
 use std::net::{self, SocketAddr};
 use std::os::fd::{AsRawFd, FromRawFd};
 
-use super::net::{endpoint, read_u32, sk, sk_code, BODY};
+use super::handle::handle_at;
+use super::net::{endpoint, sk, sk_code, BODY};
 
 const OP_SOCKET: u16 = 2;
 const OP_BIND: u16 = 3;
@@ -43,7 +44,7 @@ fn open_socket(kind: u16) -> io::Result<u32> {
     body[0..2].copy_from_slice(&4u16.to_le_bytes());
     body[2..4].copy_from_slice(&kind.to_le_bytes());
     let rx = sk(OP_SOCKET, &body, 8).ok_or_else(|| other("net.sockets OP_SOCKET failed"))?;
-    Ok(read_u32(&rx, BODY))
+    handle_at(&rx, BODY).ok_or_else(|| other("net.sockets OP_SOCKET named no handle"))
 }
 
 // The net.sockets handle a live socket descriptor names.
@@ -92,7 +93,7 @@ pub(crate) fn accept(listener: &net::TcpListener) -> io::Result<(net::TcpStream,
         Err(Some(6 | 17)) => return Err(io::ErrorKind::WouldBlock.into()),
         Err(_) => return Err(other("net.sockets OP_ACCEPT failed")),
     };
-    let child = read_u32(&rx, BODY);
+    let child = handle_at(&rx, BODY).ok_or_else(|| other("net.sockets OP_ACCEPT named no handle"))?;
     let fd = std::os::fd::nonos_register_socket(child)?;
     // SAFETY: `fd` was just installed for `child` and is owned by no other
     // value, so handing sole ownership to the returned stream cannot

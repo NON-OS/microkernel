@@ -17,6 +17,7 @@ mod waker;
 pub(crate) use self::waker::Waker;
 
 cfg_net! {
+    mod handle;
     pub(crate) mod tcp;
     pub(crate) mod udp;
 }

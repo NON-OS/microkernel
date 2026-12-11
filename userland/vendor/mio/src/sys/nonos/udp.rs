@@ -28,7 +28,8 @@ fn open_socket(kind: u16) -> io::Result<u32> {
     body[0..2].copy_from_slice(&4u16.to_le_bytes());
     body[2..4].copy_from_slice(&kind.to_le_bytes());
     let rx = sk(OP_SOCKET, &body, 8).ok_or_else(|| other("net.sockets OP_SOCKET failed"))?;
-    Ok(super::net::read_u32(&rx, super::net::BODY))
+    super::handle::handle_at(&rx, super::net::BODY)
+        .ok_or_else(|| other("net.sockets OP_SOCKET named no handle"))
 }
 
 pub fn bind(addr: SocketAddr) -> io::Result<net::UdpSocket> {
