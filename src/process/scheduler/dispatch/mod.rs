@@ -35,7 +35,7 @@ pub use run_queue::{
 };
 pub use run_queue::{get_runnable_pids, runnable_process_count};
 pub use sleep::{sleep_until, sleep_until_unless_woken};
-pub use sleep_table::{get_remaining_sleep, is_sleeping};
+pub use sleep_table::{earliest_wake_after, get_remaining_sleep, is_sleeping};
 pub use sweep::check_sleeping_processes;
 pub use wake::wake_process;
 pub use wake_gen::wake_token;

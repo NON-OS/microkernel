@@ -29,12 +29,20 @@ const TICK_HZ: u32 = 100;
 // and only program their own LAPIC via `install_on_ap`.
 pub fn install_on_bsp() -> Result<(), &'static str> {
     register_irq_handler(IRQ_TIMER, timer_tick).map_err(|_| "irq registration failed")?;
-    setup_timer(TICK_HZ);
+    start_timer();
     Ok(())
 }
 
 pub fn install_on_ap() {
-    setup_timer(TICK_HZ);
+    start_timer();
+}
+
+// One-shot, armed for each tick and for sleepers' deadlines between ticks
+// (wake_timer); periodic when the timer of this CPU could not be calibrated.
+fn start_timer() {
+    if !super::wake_timer::start(TICK_HZ) {
+        setup_timer(TICK_HZ);
+    }
 }
 
 pub fn disable() {

@@ -32,3 +32,9 @@ pub mod tool_slot;
 /// A capsule can register the endpoint it serves (NKA-2026-142 follow-up).
 #[path = "service_owner/mod.rs"]
 pub mod service_owner;
+
+
+/// Each CPU timer fires for its tick and, between ticks, for a sleeper
+/// deadline, so a timed wait ends at its own millisecond.
+#[path = "wake_plan/mod.rs"]
+pub mod wake_plan;

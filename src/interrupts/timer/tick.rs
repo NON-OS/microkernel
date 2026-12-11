@@ -74,3 +74,10 @@ pub fn on_timer_interrupt() {
 pub fn tick() {
     on_timer_interrupt();
 }
+
+/// A timer firing between ticks, for the deadline of a sleeper: the sweep that
+/// wakes it, and nothing a tick counts (time slice, clock, load average).
+pub fn on_wake_interrupt() {
+    crate::sched::scheduler::process::check_sleeping_processes();
+    crate::process::scheduler::dispatch::try_wake::drain_deferred();
+}

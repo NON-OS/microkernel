@@ -48,3 +48,11 @@ pub fn get_remaining_sleep(pid: u32) -> Option<u64> {
         None
     }
 }
+
+/// The earliest deadline still ahead of `now_ms`, the next a timer has to
+/// fire for. Deadlines already passed are the sweep this moment, or a
+/// deferred wake at the next tick. Called from the timer interrupt.
+pub fn earliest_wake_after(now_ms: u64) -> Option<u64> {
+    let _irq = disable_interrupts_guard();
+    SLEEPING_PROCESSES.read().values().copied().filter(|&wt| wt > now_ms).min()
+}

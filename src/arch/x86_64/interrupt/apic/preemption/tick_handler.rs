@@ -31,5 +31,10 @@ pub(super) fn timer_tick(_irq: u8) {
     // busy CPL=3 capsule owns the core forever. Acking before the reschedule
     // also keeps the timer ticking while a switch runs another task.
     crate::arch::x86_64::interrupt::apic::send_eoi();
-    crate::interrupts::on_timer_interrupt();
+    // A one-shot timer fires for the tick or, between ticks, for a sleeper
+    // deadline (wake_timer); a periodic one only ever for the tick.
+    match super::wake_timer::fired() {
+        Some(false) => crate::interrupts::on_wake_interrupt(),
+        None | Some(true) => crate::interrupts::on_timer_interrupt(),
+    }
 }

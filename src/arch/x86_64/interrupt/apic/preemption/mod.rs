@@ -16,5 +16,7 @@
 
 mod install;
 mod tick_handler;
+pub mod wake_plan;
+pub mod wake_timer;
 
 pub use install::{disable, install_on_ap, install_on_bsp};
