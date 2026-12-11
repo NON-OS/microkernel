@@ -1149,6 +1149,34 @@ def alloc.vec.Vec.Insts.CoreCmpPartialEqSlice.eq {T U : Type} (_A : Type)
   if v.val.length = s.val.length then NonosExtraction.Std.listEq inst v.val s.val
   else Aeneas.Std.Result.ok false
 
+/-! `s[..]`: the full range of a slice is the slice itself. -/
+
+def core.ops.range.RangeFull.Insts.CoreSliceIndexSliceIndexSliceSlice.get {T : Type}
+    (_ : Unit) (s : Slice T) : Result (Option (Slice T)) :=
+  Aeneas.Std.Result.ok (some s)
+
+def core.ops.range.RangeFull.Insts.CoreSliceIndexSliceIndexSliceSlice.get_mut {T : Type}
+    (_ : Unit) (s : Slice T) :
+    Result ((Option (Slice T)) × (Option (Slice T) → Slice T)) :=
+  Aeneas.Std.Result.ok (some s, fun o => o.getD s)
+
+def core.ops.range.RangeFull.Insts.CoreSliceIndexSliceIndexSliceSlice.get_unchecked {T : Type}
+    (_ : Unit) (p : ConstRawPtr (Slice T)) : Result (ConstRawPtr (Slice T)) :=
+  Aeneas.Std.Result.ok p
+
+def core.ops.range.RangeFull.Insts.CoreSliceIndexSliceIndexSliceSlice.get_unchecked_mut
+    {T : Type} (_ : Unit) (p : MutRawPtr (Slice T)) :
+    Result (MutRawPtr (Slice T)) :=
+  Aeneas.Std.Result.ok p
+
+def core.ops.range.RangeFull.Insts.CoreSliceIndexSliceIndexSliceSlice.index {T : Type}
+    (_ : Unit) (s : Slice T) : Result (Slice T) :=
+  Aeneas.Std.Result.ok s
+
+def core.ops.range.RangeFull.Insts.CoreSliceIndexSliceIndexSliceSlice.index_mut {T : Type}
+    (_ : Unit) (s : Slice T) : Result ((Slice T) × (Slice T → Slice T)) :=
+  Aeneas.Std.Result.ok (s, fun t => t)
+
 @[rust_fun "core::hint::must_use"]
 def core.hint.must_use {T : Type} (x : T) : Result T := Aeneas.Std.Result.ok x
 
