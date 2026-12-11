@@ -167,6 +167,15 @@ A fold refuses a record that claims what the state of the run does not bear out:
 - a `blocked` naming anything but a dependency that ended without merging;
 - `shipped` before every task merged, or of any tree but the green one.
 
+A run interrupted part way (the machine went down, the forge was killed) is
+taken up from this log, with no new record kind. Its records are replayed; a
+last record cut short by the interruption is dropped, and a log the fold
+refuses is not resumed. An attempt the run stopped in, `building`, `testing`
+or `reviewing`, is rewound to its base as `stuck` (4), and its task goes on
+from the next attempt within the same limits; a task stopped `ready` goes on
+with the attempt it was ready for. The NEVL log goes on in the same log, its
+chain rebuilt from its records.
+
 ## 6. What this does not claim
 
 The graph is not signed: the approval of the owner is the `approved` event, whose

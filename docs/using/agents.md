@@ -36,6 +36,7 @@ forge run <project> <run> --approve <seal root> --approver <your key> \
 - The sealed tests that bind the change run in the box; a tester (Qwen3) adds its own tests; a reviewer reads the diff. A change merges only when its tests are green and the reviewer approves it.
 - A failed attempt is put back to the last green tree and the coder is shown what it wrote and what failed. Repeating a failure twice ends the task, as do its token, time and attempt limits.
 - An agent may pay only through the keyring, within the NOX limit and to the recipients its owner allowed; anything else is refused and kept in the refusal log of the keyring.
+- A run that was interrupted, by a crash or a power cut, goes on with `--resume on`: the forge replays its log, puts the attempt it stopped in back to its base, and carries on from there. A log that does not replay is not resumed.
 - When every task has merged, the project ships: `package/` holds the tree and a manifest naming the graph, the seal root, the tree and the logs by their hashes.
 
 The models file names each model and its engine, one per line: `<name> <gguf>` for the server of llama.cpp, `<name> <gguf> <lora gguf>` with a fine-tuned adapter, `<name> tide <gguf>` for Tide, the NONOS engine. `--tools` binds toolchains such as Rust into every box, read-only.

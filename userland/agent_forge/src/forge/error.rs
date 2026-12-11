@@ -30,6 +30,8 @@ pub enum ForgeError {
     Engine(EngineError),
     /// The planner gave no graph the reader would take.
     Plan(String),
+    /// An interrupted run that cannot be taken up again, and why.
+    Resume(String),
 }
 
 impl fmt::Display for ForgeError {
@@ -39,6 +41,7 @@ impl fmt::Display for ForgeError {
             ForgeError::Refused(r) => write!(f, "the replay refused record {}: {}", r.seq, r.why),
             ForgeError::Engine(e) => write!(f, "{e}"),
             ForgeError::Plan(why) => write!(f, "no plan: {why}"),
+            ForgeError::Resume(why) => write!(f, "the run cannot be resumed: {why}"),
         }
     }
 }

@@ -27,10 +27,10 @@ use agent_graph::PROJECT;
 
 use super::config::Config;
 use super::error::ForgeError;
-use super::pay::allow;
 use super::plan::{plan, Plan};
 use super::recorder::Recorder;
 use super::schedule::build_all;
+use super::setup::{start, work};
 use super::ship::ship;
 use super::steps::Work;
 use crate::engine::Engine;
@@ -70,49 +70,32 @@ pub fn run_project<E: Engine>(
     dir: &Path,
     order: &Order,
 ) -> Result<Outcome, ForgeError> {
-    let Order { project, prompt, seals, approver, base } = *order;
     fs::create_dir_all(dir)?;
-    let Plan { graph, text, tokens: planner_tokens, planned } =
-        plan(engine, dir, cfg, project, prompt, seals)?;
+    let Plan { graph, text, tokens, planned } =
+        plan(engine, dir, cfg, order.project, order.prompt, order.seals)?;
     fs::write(dir.join("graph.txt"), &text)?;
-    let mut rec = Recorder::create(&graph, dir, project)?;
+    fs::write(dir.join("plan.txt"), format!("planned {planned}\ntokens {tokens}\n"))?;
+    let mut rec = Recorder::create(&graph, dir, order.project)?;
     let root = rec.project().seal_root;
     rec.emit(PROJECT, 0, Event::Sealed { root })?;
-    rec.emit(PROJECT, 0, Event::Approved { root, key: approver })?;
-    let agents = allow(keyring, &graph, cfg)?;
-    let mut green = base.clone();
-    seals.iter().for_each(|(p, t)| {
-        green.files.insert(p.clone(), t.clone().into_bytes());
-    });
-    // The seal order of the graph is path order; the run must match it.
-    let mut sealed = seals.to_vec();
-    sealed.sort();
-    let passing = vec![false; sealed.len()];
-    let mut w = Work {
-        graph: &graph,
-        rec,
-        engine,
-        cfg,
-        dir: dir.to_path_buf(),
-        prompt: prompt.into(),
-        sealed,
-        green,
-        passing,
-        talks: cfg.plans,
-        keyring,
-        agents,
-    };
+    rec.emit(PROJECT, 0, Event::Approved { root, key: order.approver })?;
+    let w = work(engine, keyring, cfg, dir, order, rec, start(order))?;
+    finish(w, tokens, planned)
+}
+
+/// Every task built, and the ship once all merged.
+pub(super) fn finish<E: Engine>(
+    mut w: Work<E>,
+    planner_tokens: u64,
+    planned: bool,
+) -> Result<Outcome, ForgeError> {
     build_all(&mut w)?;
+    let tasks = w.graph.tasks.len();
     let merged = w.rec.project().runs.iter().filter(|r| r.state == State::Merged).count();
-    if merged == graph.tasks.len() && w.rec.project().status() == Status::Running {
+    if merged == tasks && w.rec.project().status() == Status::Running {
         ship(&mut w)?;
     }
     w.rec.close()?;
-    Ok(Outcome {
-        shipped: w.rec.project().status() == Status::Shipped,
-        tasks: graph.tasks.len(),
-        merged,
-        planner_tokens,
-        planned,
-    })
+    let shipped = w.rec.project().status() == Status::Shipped;
+    Ok(Outcome { shipped, tasks, merged, planner_tokens, planned })
 }

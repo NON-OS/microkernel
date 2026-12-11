@@ -16,7 +16,8 @@
 
 //! The order tasks run in: the first ready task in task order, one at a
 //! time, each until it merges or ends; a task whose dependency ended is
-//! blocked rather than run.
+//! blocked rather than run. A task a resumed run finds started goes on from
+//! the attempt after its last.
 
 use agent_graph::event::{Event, Spent};
 use agent_graph::state::State;
@@ -33,7 +34,7 @@ pub fn build_all<E: Engine>(w: &mut Work<E>) -> Result<(), ForgeError> {
         block(w)?;
         let p = w.rec.project();
         let ready = |i: &usize| {
-            p.runs[*i].state == State::Pending
+            matches!(p.runs[*i].state, State::Pending | State::Ready | State::Rewound)
                 && w.graph.tasks[*i]
                     .after
                     .iter()
@@ -68,12 +69,16 @@ fn task<E: Engine>(w: &mut Work<E>, i: u16) -> Result<(), ForgeError> {
     let limit = w.graph.tasks[usize::from(i)].limit.get(Unit::Attempts);
     let mut told: Option<String> = None;
     let mut failed: Failed = Vec::new();
-    let mut n: u16 = 1;
+    let run = &w.rec.project().runs[usize::from(i)];
+    let mut ready = run.state == State::Ready;
+    let mut n = run.attempt + 1;
     loop {
         if u64::from(n) > limit {
             return w.rec.emit(i, n - 1, Event::Exhausted { spent: Spent::Unit(Unit::Attempts) });
         }
-        w.rec.emit(i, n - 1, Event::Ready)?;
+        if !std::mem::take(&mut ready) {
+            w.rec.emit(i, n - 1, Event::Ready)?;
+        }
         match attempt(w, i, n, told.as_deref(), &mut failed)? {
             Next::Merged | Next::Ended => return Ok(()),
             Next::Retry(t) => told = Some(t),

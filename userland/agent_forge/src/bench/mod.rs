@@ -23,7 +23,7 @@ mod report;
 mod suite;
 mod verify;
 
-pub use grade::grade;
+pub use grade::{grade, tokens};
 pub use report::{summary, Entry};
 pub use suite::{projects, BenchProject};
 pub use verify::verify;

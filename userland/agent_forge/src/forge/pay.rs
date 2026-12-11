@@ -43,11 +43,13 @@ pub fn pay<E: Engine>(w: &mut Work<E>, i: u16, n: u16, answer: &str) -> Result<(
 }
 
 /// The agent of each task, allowed by the owner to pay whom `cfg.pay` names up
-/// to the NOX limit of its task. With no one to pay, no agent is allowed at all.
+/// to the NOX limit of its task, `spent` of it already paid. With no one to pay,
+/// no agent is allowed at all.
 pub fn allow(
     keyring: &mut dyn Keyring,
     graph: &Graph,
     cfg: &Config,
+    spent: &[u64],
 ) -> Result<Vec<[u8; 32]>, ForgeError> {
     let hash = graph_hash(graph);
     let mut agents = Vec::new();
@@ -60,7 +62,7 @@ pub fn allow(
                 key: 0,
                 owner_pid: 0,
                 limit,
-                spent: 0,
+                spent: u128::from(spent.get(i).copied().unwrap_or(0)),
                 recipients: cfg.pay.clone(),
             };
             keyring.allow(a).map_err(|why| {

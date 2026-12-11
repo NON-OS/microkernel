@@ -17,9 +17,15 @@
 //! A shipped package graded on its own: its tree, laid out afresh, with the
 //! sealed tests as they were sealed put back over it, every sealed test run
 //! in a box. The word of the forge that it shipped green is not taken for it.
+//! What the tasks of the run spent is read from its log the same way.
 
 use std::fs;
 use std::path::{Path, PathBuf};
+
+use agent_graph::encode::graph_hash;
+use agent_graph::event::read_log;
+use agent_graph::replay::Project;
+use agent_graph::{parse, Unit};
 
 use crate::check::run_tests;
 use crate::jail::Boxed;
@@ -49,4 +55,17 @@ pub fn grade(
     let outcomes =
         run_tests(&Boxed { stage: &stage, worktree: &wt, writes: &[], added: None, tools }, &paths);
     Ok((outcomes.iter().filter(|o| o.passed).count(), seals.len()))
+}
+
+/// The tokens the tasks of the run used, from its log.
+pub fn tokens(dir: &Path) -> u64 {
+    let (Ok(text), Ok(log)) = (fs::read(dir.join("graph.txt")), fs::read(dir.join("log.ntge")))
+    else {
+        return 0;
+    };
+    let Ok(g) = parse(&text) else { return 0 };
+    let Ok(records) = read_log(graph_hash(&g), &log) else { return 0 };
+    Project::replay(&g, &records)
+        .map(|p| p.runs.iter().map(|r| r.used.get(Unit::Tokens)).sum())
+        .unwrap_or(0)
 }

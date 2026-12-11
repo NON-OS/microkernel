@@ -27,6 +27,7 @@ use super::apply::apply;
 use super::error::ForgeError;
 use super::guard::{guard, rewind, Failed, Next};
 use super::pay::{pay, paying};
+use super::resume::{settle_green, stage_green};
 use super::ship::example;
 use super::steps::{Step, Work};
 use super::trace::edits;
@@ -100,7 +101,9 @@ pub fn attempt<E: Engine>(
         failed.push((base, diff));
         return rewind(w, (i, n, base), Why::Rejected, format!("{}\n{reason}", written(&change)));
     }
+    stage_green(&w.dir, &after)?;
     w.rec.emit(i, n, Event::Merged { tree })?;
+    settle_green(&w.dir)?;
     example(w, i, n, &asked, &answer)?;
     task.proves.iter().for_each(|s| w.passing[usize::from(*s)] = true);
     w.green = after;

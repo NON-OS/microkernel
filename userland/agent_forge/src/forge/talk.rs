@@ -46,3 +46,14 @@ pub fn keep(
     fs::write(talk.join(format!("{seq:04}-{who}.txt")), text)?;
     Ok(seq + 1)
 }
+
+/// The number after the last exchange `dir` keeps, or 0.
+pub fn next_talk(dir: &Path) -> u32 {
+    let numbers = fs::read_dir(dir.join("talk")).into_iter().flatten().flatten();
+    let seq = |n: String| n.split('-').next().and_then(|s| s.parse::<u32>().ok());
+    numbers
+        .filter_map(|e| seq(e.file_name().to_string_lossy().into_owned()))
+        .map(|s| s + 1)
+        .max()
+        .unwrap_or(0)
+}

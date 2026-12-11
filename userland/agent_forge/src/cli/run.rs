@@ -26,7 +26,7 @@ use super::args::Args;
 use super::base::read_base;
 use super::project::{read_project, seal_root_of};
 use crate::engine::{Engines, Llama, ModelFile, Tide};
-use crate::forge::{run_project, Config, Order, Outcome};
+use crate::forge::{resume_project, run_project, Config, Order, Outcome};
 use crate::purse::HostKeyring;
 
 /// The roles' models when no flag names them: DeepSeek plans and reviews,
@@ -92,7 +92,8 @@ pub fn config(a: &Args) -> Result<Config, String> {
 }
 
 /// The run, once `--approve` names the seal root of the tests of the project: the
-/// the one approval of owner, after reading them.
+/// the one approval of owner, after reading them. With `--resume on`, a run left
+/// in `dir` by an interrupted forge is taken up from its log.
 pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let (prompt, seals) = read_project(project)?;
     let base = read_base(project, a.get("repo").map(Path::new))?;
@@ -110,6 +111,10 @@ pub fn run(a: &Args, project: &Path, dir: &Path) -> Result<Outcome, String> {
     let cfg = config(a)?;
     let mut engine = engine(a)?;
     let order = Order { project: &name, prompt: &prompt, seals: &seals, approver, base: &base };
-    run_project(&mut engine, &mut HostKeyring::default(), &cfg, dir, &order)
-        .map_err(|e| e.to_string())
+    let keyring = &mut HostKeyring::default();
+    match a.get("resume") == Some("on") && dir.join("log.ntge").exists() {
+        true => resume_project(&mut engine, keyring, &cfg, dir, &order),
+        false => run_project(&mut engine, keyring, &cfg, dir, &order),
+    }
+    .map_err(|e| e.to_string())
 }

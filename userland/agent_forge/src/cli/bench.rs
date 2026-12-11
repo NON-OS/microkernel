@@ -22,16 +22,11 @@ use std::fs;
 use std::path::Path;
 use std::time::Instant;
 
-use agent_graph::encode::graph_hash;
-use agent_graph::event::read_log;
-use agent_graph::replay::Project;
-use agent_graph::{parse, Unit};
-
 use super::args::Args;
 use super::run::{config, engine};
-use crate::bench::{grade, projects, summary, BenchProject, Entry};
+use crate::bench::{grade, projects, summary, tokens, BenchProject, Entry};
 use crate::engine::Engines;
-use crate::forge::{run_project, Config, Order};
+use crate::forge::{resume_project, run_project, Config, Order};
 use crate::purse::HostKeyring;
 use crate::tree::Tree;
 
@@ -53,7 +48,7 @@ pub fn bench(a: &Args, suite: &Path, runs: &Path) -> Result<String, String> {
             .and_then(|v| Entry::from_json(&v))
         {
             Some(e) if a.get("resume") == Some("on") => e,
-            _ => one(&mut llama, &cfg, &p, &dir, approver)?,
+            _ => one(&mut llama, &cfg, &p, &dir, approver, a.get("resume") == Some("on"))?,
         };
         eprintln!(
             "{} tier {} autonomous {} ({}/{} sealed)",
@@ -82,9 +77,14 @@ fn one(
     p: &BenchProject,
     dir: &Path,
     approver: [u8; 32],
+    resume: bool,
 ) -> Result<Entry, String> {
-    // A run left by an earlier pass is replaced whole.
-    let _ = fs::remove_dir_all(dir);
+    // A run an interrupted pass left is taken up when asked; otherwise it
+    // is replaced whole.
+    let resume = resume && dir.join("log.ntge").exists();
+    if !resume {
+        let _ = fs::remove_dir_all(dir);
+    }
     let since = Instant::now();
     let order = Order {
         project: &p.name,
@@ -93,7 +93,11 @@ fn one(
         approver,
         base: &Tree::default(),
     };
-    let outcome = run_project(llama, &mut HostKeyring::default(), cfg, dir, &order);
+    let keyring = &mut HostKeyring::default();
+    let outcome = match resume {
+        true => resume_project(llama, keyring, cfg, dir, &order),
+        false => run_project(llama, keyring, cfg, dir, &order),
+    };
     let (passed, sealed) = grade(dir, &p.seals, &cfg.tools)?;
     let mut e = Entry {
         name: p.name.clone(),
@@ -118,17 +122,4 @@ fn one(
     fs::create_dir_all(dir).map_err(|e| e.to_string())?;
     fs::write(dir.join("result.json"), e.json().to_string()).map_err(|e| e.to_string())?;
     Ok(e)
-}
-
-/// The tokens the tasks of the run used, from its log.
-fn tokens(dir: &Path) -> u64 {
-    let (Ok(text), Ok(log)) = (fs::read(dir.join("graph.txt")), fs::read(dir.join("log.ntge")))
-    else {
-        return 0;
-    };
-    let Ok(g) = parse(&text) else { return 0 };
-    let Ok(records) = read_log(graph_hash(&g), &log) else { return 0 };
-    Project::replay(&g, &records)
-        .map(|p| p.runs.iter().map(|r| r.used.get(Unit::Tokens)).sum())
-        .unwrap_or(0)
 }
