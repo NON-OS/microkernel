@@ -148,3 +148,7 @@ place of an axiom per module, so no extracted module declares them.
 The constant-time theorems over `ct_is_zero_u64` and `ct_clz_u64`
 (`CtSelectClzRefinement.lean`) use that definition and take no hypothesis
 about it.
+
+`NonosExtraction/Std/TupleOps.lean` defines the `PartialEq` the standard
+library derives for 3- and 4-tuples: field by field, front to back,
+stopping at the first field that differs.

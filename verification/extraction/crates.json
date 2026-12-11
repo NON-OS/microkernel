@@ -3791,11 +3791,17 @@
       "crate": "nonos_x_broker_firmware_flash",
       "dir": "verification/extraction/sweep/broker_firmware_flash",
       "lean": "BrokerFirmwareFlash",
-      "generated": "BrokerFirmwareFlash.lean",
+      "generated": [
+        "Types.lean",
+        "Funs.lean",
+        "FunsExternal_Template.lean"
+      ],
       "starts": [
         "nonos_x_broker_firmware_flash::is_flash_function",
         "nonos_x_broker_firmware_flash::overlaps_flash"
-      ]
+      ],
+      "split": true,
+      "shared": true
     },
     {
       "name": "holder_rule",

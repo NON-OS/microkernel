@@ -30,19 +30,6 @@ axiom TupleWVUT.Insts.CoreFmtDebug.fmt
   (W × V × U × T) → core.fmt.Formatter → Result ((core.result.Result
     Unit core.fmt.Error) × core.fmt.Formatter)
 
-/-- [core::tuple::{impl core::cmp::PartialEq<(W, V, U, T)> for (W, V, U, T)}::eq]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 30:16-30:55
-    Name pattern: [core::tuple::{core::cmp::PartialEq<(@W, @V, @U, @T), (@W, @V, @U, @T)>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "core::tuple::{core::cmp::PartialEq<(@W, @V, @U, @T), (@W, @V, @U, @T)>}::eq"]
-axiom TupleWVUT.Insts.CoreCmpPartialEqTupleWVUT.eq
-  {W : Type} {V : Type} {U : Type} {T : Type} (cmpPartialEqInst :
-  core.cmp.PartialEq W W) (cmpPartialEqInst1 : core.cmp.PartialEq V V)
-  (cmpPartialEqInst2 : core.cmp.PartialEq U U) (cmpPartialEqInst3 :
-  core.cmp.PartialEq T T) :
-  (W × V × U × T) → (W × V × U × T) → Result Bool
-
 /-- [core::tuple::{impl core::default::Default for (W, V, U, T)}::default]:
     Source: '/rustc/library/core/src/tuple.rs', lines 126:16-126:41
     Name pattern: [core::tuple::{core::default::Default<(@W, @V, @U, @T)>}::default]

@@ -89,8 +89,6 @@ cannot say that a given part sets a given bit.
   `covers`. `ElfRefinement.a_wrapping_write_is_refused` reaches it by
   unfolding `covers` and holds whatever it computes: a write whose end wraps
   returns before the call.
-- **`TupleWVUT.Insts.CoreCmpPartialEqTupleWVUT.eq`**, 1 use. Equality of a
-  four-element tuple, derived by the library.
 
 None of these is used by a theorem beyond the generated forwarding theorems,
 which hold by `rfl` whatever the opaque function computes.

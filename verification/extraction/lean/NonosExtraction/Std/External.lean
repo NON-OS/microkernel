@@ -17,6 +17,7 @@ import Aeneas
 import NonosExtraction.Std.Volatile
 import NonosExtraction.Std.VecOps
 import NonosExtraction.Std.NumOps
+import NonosExtraction.Std.TupleOps
 open Aeneas Aeneas.Std Result
 
 namespace NonosExtraction.Std
@@ -196,17 +197,6 @@ def core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_r
       ⦃ _ => True ⦄ := by
   simp [core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionInfallible.from_residual]
 
-/-- `PartialEq` for a 3-tuple: field by field, stopping at the first that
-    differs. -/
-def TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq {V U T : Type} (i0 : core.cmp.PartialEq V V)
-    (i1 : core.cmp.PartialEq U U) (i2 : core.cmp.PartialEq T T) (a b : V × U × T) :
-    Result Bool := do
-  let e0 ← i0.eq a.1 b.1
-  if e0 then do
-    let e1 ← i1.eq a.2.1 b.2.1
-    if e1 then i2.eq a.2.2 b.2.2 else ok false
-  else ok false
-
 /-- `Result::is_err`. -/
 def core.result.Result.is_err {T E : Type} (r : core.result.Result T E) : Result Bool :=
   match r with
@@ -222,13 +212,6 @@ def core.option.OptionOption.flatten {T : Type} (o : Option (Option T)) : Result
 /-- `usize::abs_diff`: the distance between the two, which always fits. -/
 def core.num.Usize.abs_diff (x y : Std.Usize) : Result Std.Usize :=
   ok ⟨BitVec.ofNat _ (if x.val < y.val then y.val - x.val else x.val - y.val)⟩
-
-/-- `PartialEq::ne` for a 3-tuple: the negation of `eq`. -/
-def TupleVUT.Insts.CoreCmpPartialEqTupleVUT.ne {V U T : Type} (i0 : core.cmp.PartialEq V V)
-    (i1 : core.cmp.PartialEq U U) (i2 : core.cmp.PartialEq T T) (a b : V × U × T) :
-    Result Bool := do
-  let e ← TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq i0 i1 i2 a b
-  ok (!e)
 
 /-- `<u64 as BitAnd<&u64>>::bitand`: the bitwise and, the right operand by
     reference. -/
