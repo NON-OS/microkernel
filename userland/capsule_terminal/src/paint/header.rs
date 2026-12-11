@@ -18,6 +18,7 @@ use nonos_app_skeleton::PaintBuffer;
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::SPACE;
 use nonos_toolkit::design::text_role::TextRole;
+use nonos_toolkit::font::ttf::band;
 use nonos_toolkit::theme::roles;
 use nonos_toolkit::widgets::{draw, text, Rect, Row, Separator};
 
@@ -25,9 +26,11 @@ use nonos_toolkit::widgets::{draw, text, Rect, Row, Separator};
 const HEADER_H: u32 = 28;
 const MARK: &str = "\u{00D8} NONOS";
 
-/// The band above the body, scaled with the interface.
+/// The band above the body, scaled with the interface; taller when the
+/// chosen text size needs more for its line.
 pub fn header_h() -> u32 {
-    scale().px(HEADER_H)
+    let s = scale();
+    band(s.px(HEADER_H), s.font(TextRole::Body.px()), 1, s.px(8))
 }
 
 /// The working directory as the header shows it: its end, behind an ellipsis
