@@ -56,14 +56,14 @@ fn main() {
     };
 
     let profile = RefCell::new(Profile::new(cfg.n_layer, x.count));
-    let (_, read, secs, _) = workload(
+    let run = workload(
         Streamed { tide: tide(Hooks { profile: Some(&profile), ..Hooks::default() }), io: &mut io },
         cfg,
         n,
         0,
         want,
     );
-    println!("profiled {n} sessions: {:.1} GB read in {secs:.1}s", read as f64 / 1e9);
+    println!("profiled {n} sessions: {:.1} GB read in {:.1}s", run.read as f64 / 1e9, run.secs);
     let Ffn::Moe { gate, up, down, .. } = &refs.layers[0].ffn else {
         fail("no experts in layer 0".into())
     };
@@ -82,8 +82,8 @@ fn main() {
         ("full", Hooks::default()),
         ("fitted", Hooks { experts: Some(&cache), ..Hooks::default() }),
     ] {
-        let (waves, read, secs, digest) =
-            workload(Streamed { tide: tide(hooks), io: &mut io }, cfg, n, n, want);
+        let run = workload(Streamed { tide: tide(hooks), io: &mut io }, cfg, n, n, want);
+        let (waves, read, secs, digest) = (run.waves, run.read, run.secs, run.digest());
         println!(
             "{name}: {waves} waves, {:.0} MiB read a wave, {:.2} tok/s, outputs {:02x}{:02x}{:02x}{:02x}",
             read as f64 / waves as f64 / 1048576.0,

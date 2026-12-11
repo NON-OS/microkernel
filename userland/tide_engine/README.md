@@ -427,6 +427,28 @@ budget of 4096 MiB, then 8 other sessions with other prompts (`tide-fit`):
 | Full model | 0 | 3201 MiB | 2.79 | ee33c16c |
 | Fitted | 1403 of 6144, 3842 MiB | 1763 MiB | 3.76 | ee33c16c |
 
-Pruning experts outright, routing only among the kept, would be smaller
-still and is no longer exact; that form is accepted only through the
-sealed tests, and is the next step for this gate.
+Pruning experts outright is smaller still, and no longer exact, so it is
+accepted only through sealed tests. A pruned model is a file of its own
+(`Gguf::without_experts`: each layer router rows and expert rows for the
+experts it keeps, the rest whole, written as a header and ranges copied
+from the full file), with a digest of its own for receipts to name. The
+proofs show a model keeping every expert gives the logits of the full model,
+and one keeping some holds exactly those experts' bytes.
+
+`tide-prune` profiles a workload, keeps the K of each layer most chosen
+experts, and runs a sealed set of other requests on the full and the pruned
+model: every test must give the full model tokens, or the pruned model
+is refused. DeepSeek-Coder-V2-Lite (64 experts a layer, 6 used), chat
+requests in its own template, 16 greedy tokens each, streamed:
+
+| Kept | File | Profiled on | Sealed tests passed | Verdict |
+|---|---|---|---|---|
+| 32 of 64 | 5.59 GB of 10.36 | 8 requests | 6 of 8 (one parts at token 2) | refused |
+| 48 of 64 | 7.98 GB | 8 requests | 7 of 8 | refused |
+| 56 of 64 | 9.17 GB | 16 requests | 12 of 16 (two part at token 2) | refused |
+
+DeepSeek-V2 keeps the softmax weights without renormalizing them, so an
+expert dropped from a token top six changes that token sum, and greedy
+decoding follows. On this model the gate refuses every pruned form tried;
+the fitted form above, which is exact, is the one that passes, and pruning
+waits on a workload whose sealed tests a pruned model passes.

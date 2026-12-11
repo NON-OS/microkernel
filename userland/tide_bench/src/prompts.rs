@@ -44,3 +44,40 @@ pub fn prefill(sessions: usize) -> (Vec<Row>, Vec<u32>, Vec<usize>) {
     }
     (rows, tokens, last)
 }
+
+/// The `i`-th of the workloads' chat requests in words: distinct for
+/// every i, a function to write in some language.
+pub fn request(i: usize) -> String {
+    const LANGS: [&str; 6] = ["C", "Rust", "Python", "Go", "Java", "Haskell"];
+    const TASKS: [&str; 8] = [
+        "reverses a string in place",
+        "returns the n-th Fibonacci number",
+        "checks whether a number is prime",
+        "merges two sorted arrays",
+        "counts the words in a line",
+        "parses an unsigned decimal integer",
+        "finds the largest element of a list",
+        "removes duplicate characters from a string",
+    ];
+    let (l, t) = (LANGS[i % LANGS.len()], TASKS[(i / LANGS.len()) % TASKS.len()]);
+    let round = i / (LANGS.len() * TASKS.len());
+    match round {
+        0 => format!("Write a {l} function that {t}."),
+        r => format!("Write a {l} function that {t}, version {r}."),
+    }
+}
+
+/// Requests `first..first + n` as chat prompts in the template of the model and
+/// tokens.
+pub fn chat(g: &tide_engine::gguf::Gguf, first: usize, n: usize) -> Result<Vec<Vec<u32>>, String> {
+    let t = tide_text::Tokenizer::read(g).map_err(|e| format!("tokenizer: {e:?}"))?;
+    let jinja = g.str(b"tokenizer.chat_template").map_err(|_| "no chat template".to_string())?;
+    let tmpl = tide_text::Template::detect(&String::from_utf8_lossy(jinja))
+        .map_err(|e| format!("template: {e:?}"))?;
+    Ok((first..first + n)
+        .map(|i| {
+            let ask = request(i);
+            t.encode(&tmpl.render(&[tide_text::Message { role: "user", text: &ask }], true))
+        })
+        .collect())
+}

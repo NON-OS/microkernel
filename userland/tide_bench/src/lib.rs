@@ -39,4 +39,4 @@ pub use load::Loaded;
 pub use rss::peak_rss_kib;
 pub use streamed::Streamed;
 pub use threads::Threads;
-pub use workload::workload;
+pub use workload::{run_prompts, workload, Run};
