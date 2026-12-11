@@ -6,3 +6,7 @@ pub mod aic;
 pub mod aic_layout;
 #[path = "../../../../src/arch/aarch64/apple/fiq_sources.rs"]
 pub mod fiq_sources;
+#[path = "../../../../src/arch/aarch64/apple/rtkit.rs"]
+pub mod rtkit;
+#[path = "../../../../src/arch/aarch64/apple/rtkit_system.rs"]
+pub mod rtkit_system;

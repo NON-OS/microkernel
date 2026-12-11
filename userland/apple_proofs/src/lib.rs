@@ -9,3 +9,5 @@ mod aic_layout_tests;
 mod aic_tests;
 #[cfg(test)]
 mod fiq_sources_tests;
+#[cfg(test)]
+mod rtkit_tests;
