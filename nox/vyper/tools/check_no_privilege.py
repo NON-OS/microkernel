@@ -8,10 +8,11 @@ Each file is parsed by the parser of the pinned compiler and refused when:
 - it calls selfdestruct, raw_call (the only route to a delegate call) other
   than a static call (is_static_call=True, which can neither delegate nor
   change state, as to a precompile) or a bounded payout (a literal
-  revert_on_failure=False with a gas= bound, a literal or a named constant,
-  and no delegate or variable static flag: the only call of Vyper that cannot
-  make its caller revert), or a builtin that deploys code (create_minimal_proxy_to, create_forwarder_to,
-  create_copy_of, create_from_blueprint);
+  revert_on_failure=False, a gas= bound of at most GAS_CAP written as an
+  integer literal or as a module constant whose value is one, and no
+  delegate or variable static flag: the only call of Vyper that cannot make its
+  caller revert), or a builtin that deploys code (create_minimal_proxy_to,
+  create_forwarder_to, create_copy_of, create_from_blueprint);
 - it reads tx.origin;
 - it compares msg.sender with a contract-wide value (a storage variable,
   immutable or constant, its own or those of a module). Comparing msg.sender with a
@@ -36,15 +37,36 @@ def _static(call):
             and "is_delegate_call" not in kw)
 
 
-def _bounded(call):
+GAS_CAP = 100_000
+
+
+def _constants(tree):
+    """Module constants whose value is an integer literal: name -> value."""
+    out = {}
+    for d in tree.get_children(nodes.VariableDecl):
+        if d.is_constant and isinstance(d.value, nodes.Int):
+            out[d.target.id] = d.value.value
+    return out
+
+
+def _bounded(call, constants):
     """A raw_call that cannot delegate and cannot revert its caller: a
-    literal revert_on_failure=False, a gas= bound written as a literal or a
-    name, no is_delegate_call, and no is_static_call other than True."""
+    literal revert_on_failure=False, a gas= bound of at most GAS_CAP given as
+    an integer literal or a module constant with a literal value (never a
+    local, an argument or storage), no is_delegate_call, and no
+    is_static_call other than True."""
     kw = {k.arg: k.value for k in call.keywords}
     rof = kw.get("revert_on_failure")
     if not (isinstance(rof, nodes.NameConstant) and rof.value is False):
         return False
-    if not isinstance(kw.get("gas"), (nodes.Int, nodes.Name)):
+    g = kw.get("gas")
+    if isinstance(g, nodes.Int):
+        bound = g.value
+    elif isinstance(g, nodes.Name) and g.id in constants:
+        bound = constants[g.id]
+    else:
+        return False
+    if bound > GAS_CAP:
         return False
     if "is_delegate_call" in kw:
         return False
@@ -100,9 +122,10 @@ def findings(source, name="<source>"):
                        for x in fn.decorator_list)
         if external and GOVERNANCE.search(fn.name):
             out.append(f"{name}:{fn.lineno}: governance function {fn.name}")
+    constants = _constants(tree)
     for c in tree.get_descendants(nodes.Call):
         if isinstance(c.func, nodes.Name) and c.func.id in BANNED_CALLS:
-            if c.func.id == "raw_call" and (_static(c) or _bounded(c)):
+            if c.func.id == "raw_call" and (_static(c) or _bounded(c, constants)):
                 continue
             out.append(f"{name}:{c.lineno}: banned call {c.func.id}")
     for a in tree.get_descendants(nodes.Attribute):

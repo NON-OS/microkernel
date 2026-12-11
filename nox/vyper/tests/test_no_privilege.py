@@ -38,6 +38,18 @@ REFUSED = {
                            "    raw_call(t, b'', gas=2300, revert_on_failure=k)\n",
     "bounded delegate": "@external\ndef f(t: address):\n"
                         "    raw_call(t, b'', gas=2300, revert_on_failure=False, is_delegate_call=False)\n",
+    "bound by argument": "@external\ndef f(t: address, g: uint256):\n"
+                         "    raw_call(t, b'', gas=g, revert_on_failure=False)\n",
+    "bound by local": "@external\ndef f(t: address):\n    g: uint256 = msg.gas\n"
+                      "    raw_call(t, b'', gas=g, revert_on_failure=False)\n",
+    "bound by storage": "g: uint256\n@external\ndef f(t: address):\n"
+                        "    raw_call(t, b'', gas=self.g, revert_on_failure=False)\n",
+    "bound by immutable": "G: immutable(uint256)\n@deploy\ndef __init__(g: uint256):\n    G = g\n"
+                          "@external\ndef f(t: address):\n    raw_call(t, b'', gas=G, revert_on_failure=False)\n",
+    "constant over the cap": "G: constant(uint256) = 100001\n@external\ndef f(t: address):\n"
+                             "    raw_call(t, b'', gas=G, revert_on_failure=False)\n",
+    "literal over the cap": "@external\ndef f(t: address):\n"
+                            "    raw_call(t, b'', gas=100001, revert_on_failure=False)\n",
     "bounded static false": "@external\ndef f(t: address):\n"
                             "    raw_call(t, b'', gas=2300, revert_on_failure=False, is_static_call=False)\n",
     "proxy": "@external\ndef f(t: address):\n    x: address = create_minimal_proxy_to(t)\n",

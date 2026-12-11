@@ -2,7 +2,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 """The reentrancy check passes src/ and refuses an external that reaches an
-extcall unguarded, directly, through its own internal or through a module."""
+external call unguarded (an extcall, a send, or a raw_call that is not a
+literal static call), directly, through its own internal or through a
+module."""
 
 import glob
 import os
@@ -45,4 +47,24 @@ def test_through_module(tmp_path):
 def test_guarded_passes(tmp_path):
     p = write(tmp_path, "a.vy", "@external\n@nonreentrant\ndef g(t: address):\n"
               "    extcall T(t).f()\n")
+    assert findings([p]) == []
+
+
+def test_bounded_payout_through_module(tmp_path):
+    m = write(tmp_path, "m.vy", "@internal\ndef pay(t: address):\n"
+              "    raw_call(t, b'', value=1, gas=2300, revert_on_failure=False)\n")
+    a = write(tmp_path, "a.vy", "import m\n@external\ndef g(t: address):\n    m.pay(t)\n")
+    assert len(findings([m, a])) == 1
+
+
+def test_send_unguarded(tmp_path):
+    p = write(tmp_path, "a.vy", "@external\ndef g(t: address):\n    send(t, 1)\n")
+    assert len(findings([p])) == 1
+
+
+def test_static_raw_call_is_not_an_external_call(tmp_path):
+    p = write(tmp_path, "a.vy", "@external\n@view\ndef g(t: address) -> bool:\n"
+              "    ok: bool = False\n    out: Bytes[32] = b''\n"
+              "    ok, out = raw_call(t, b'', max_outsize=32, is_static_call=True, revert_on_failure=False)\n"
+              "    return ok\n")
     assert findings([p]) == []

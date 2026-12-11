@@ -3,7 +3,9 @@
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
 """Fails when an external function of the NOX Vyper sources can reach an
-external call (extcall) without @nonreentrant.
+external call without @nonreentrant: an extcall, a send, or a raw_call that
+is not a literal static call (a bounded payout forwards gas a contract can
+re-enter with).
 
 Every function of every module is parsed with the parser of the pinned compiler.
 A function reaches an extcall when its body holds one or calls a function
@@ -15,6 +17,24 @@ import sys
 
 import vyper.ast as va
 from vyper.ast import nodes
+
+
+def _static(call):
+    kw = {k.arg: k.value for k in call.keywords}
+    s = kw.get("is_static_call")
+    return isinstance(s, nodes.NameConstant) and s.value is True
+
+
+def _calls_out(fn):
+    """An extcall, a send, or a raw_call other than a literal static call."""
+    if fn.get_descendants(nodes.ExtCall):
+        return True
+    for c in fn.get_descendants(nodes.Call):
+        if isinstance(c.func, nodes.Name) and c.func.id == "send":
+            return True
+        if isinstance(c.func, nodes.Name) and c.func.id == "raw_call" and not _static(c):
+            return True
+    return False
 
 
 def _module(path):
@@ -45,7 +65,7 @@ def findings(paths):
         module, tree, imports = _module(p)
         for fn in tree.get_children(nodes.FunctionDef):
             decos = {d.id for d in fn.decorator_list if isinstance(d, nodes.Name)}
-            direct = bool(fn.get_descendants(nodes.ExtCall))
+            direct = _calls_out(fn)
             funcs[(module, fn.name)] = (p, fn, decos, direct, _callees(fn, module, imports))
     reach = {k for k, v in funcs.items() if v[3]}
     changed = True
