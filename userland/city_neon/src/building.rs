@@ -23,6 +23,9 @@
 use nonos_city::render::building::scramble;
 use nonos_city::City;
 
+use super::crown::Crown;
+pub use super::shape::{floors, landmark, tiers};
+
 /// The height of a floor in pixels, the most floors a tower has, and how long
 /// a new building takes to rise to its height.
 pub const FLOOR: i64 = 6;
@@ -62,32 +65,30 @@ pub struct Spec {
     pub state: State,
     /// The name its sign carries, and how many letters of it.
     pub sign: ([u8; super::sign::LETTERS], u8),
-}
-
-/// Floors for a file of `lines`: a square root, so a long file towers
-/// without one dwarfing the city: 7 floors for 50 lines, 24 for 1000.
-pub fn floors(lines: u64) -> i64 {
-    let mut n = 0i64;
-    while (n + 1) * (n + 1) * 2 <= lines as i64 {
-        n += 1;
-    }
-    (2 + n).min(MOST)
+    pub crown: Crown,
+    /// Setbacks its edits have earned, 0 to 3.
+    pub steps: i64,
 }
 
 pub fn spec(city: &City, id: usize, now: u64, styles: usize) -> Spec {
     let b = &city.buildings[id];
     let seed = scramble(id as u32, b.district as u32, 77);
-    let floors = floors(b.lines);
+    // The files of a district rise with how much the district holds, so the
+    // busiest districts stand as a downtown.
+    let scale = 8 + (city.districts[b.district].buildings.min(48) as i64) / 4;
+    let floors = (floors(b.lines) * scale / 8).min(MOST);
     let half = 4 + (b.size.min(20_000) as i64 * 3 / 20_000) + (seed % 2) as i64;
     let steps = (b.edits as i64).min(9) / 3;
-    let tiers = match (floors, steps) {
-        (f, s) if f >= 14 && s >= 1 => [(f * 5 / 10, 0), (f * 3 / 10, 2), (f - f * 8 / 10, 4)],
-        (f, _) if f >= 8 => [(f * 7 / 10, 0), (f - f * 7 / 10, 2), (0, 0)],
-        (f, _) => [(f, 0), (0, 0), (0, 0)],
-    };
     let name = &city.districts[b.district].name;
     let style =
         name.bytes().fold(7u32, |h, c| h.wrapping_mul(31).wrapping_add(c as u32)) as usize % styles;
+    let crown = match (style, seed % 2) {
+        (2, _) => Crown::Spire,
+        (3, _) => Crown::Overhang,
+        (0, 0) => Crown::Billboard,
+        _ => Crown::Flat,
+    };
+    let tiers = tiers(floors, steps, crown);
     let age = (now.saturating_sub(b.born_ms) / 4000).min(255) as u32;
     let task = city.tasks.get(&b.task).filter(|t| t.tested_ms.is_some());
     let lit = task.map_or(0, |t| {
@@ -101,5 +102,6 @@ pub fn spec(city: &City, id: usize, now: u64, styles: usize) -> Spec {
         warm: (256 - now.saturating_sub(b.edited_ms).min(WARM_MS) * 256 / WARM_MS) as u32,
         tick: (now / 250) as u32,
     };
-    Spec { id, seed, floors, half, tiers, style, age, state, sign: super::sign::letters(&b.path) }
+    let sign = super::sign::letters(&b.path);
+    Spec { id, seed, floors, half, tiers, style, age, state, sign, crown, steps }
 }

@@ -18,8 +18,9 @@
 //! going up, each tier walls from the facade and its top a roof, and
 //! its gear on the highest.
 
-use super::building::{spec, Spec, FLOOR, MOST};
+use super::building::{landmark, spec, Spec, FLOOR, MOST};
 use super::chunks::{key, Chunks, Key};
+use super::crown::{beacon, billboard, spire, Crown};
 use super::facade::{wall, Spot};
 use super::gbuf::{Gbuf, Texel};
 use super::iso::View;
@@ -76,7 +77,14 @@ pub fn tower(g: &mut Gbuf, view: &View, s: &Spec, (cu, cv): (i64, i64), now: u64
         top = Some((b.u0, b.v0, b.z1, w));
     }
     if let Some((u, v, z, w)) = top.filter(|_| s.state.risen >= s.floors) {
-        gear(g, view, s, (u, v, z), w, now);
+        match s.crown {
+            Crown::Spire => spire(g, view, (u, v, z), w, beacon(s)),
+            Crown::Billboard if w >= 10 => {
+                let accent = if s.seed.is_multiple_of(2) { AMBER } else { CYAN };
+                billboard(g, view, (u, v, z), w, &s.sign.0[..s.sign.1 as usize], accent);
+            }
+            _ => gear(g, view, s, (u, v, z), w, now),
+        }
     }
 }
 
@@ -91,6 +99,16 @@ pub fn towers(g: &mut Gbuf, view: &View, city: &City, chunks: &Chunks, now: u64)
         if x < -40 || x > w + 40 || y < -20 || y > h + tall {
             continue;
         }
-        tower(g, view, &spec(city, id, now, STYLES.len()), (u, v), now);
+        let s = spec(city, id, now, STYLES.len());
+        let first =
+            chunks.buildings.get(&key_of(city, id)).and_then(|ids| ids.first()) == Some(&id);
+        tower(g, view, &if first { landmark(s) } else { s }, (u, v), now);
     }
+}
+
+/// The chunk building `id` stands in.
+fn key_of(city: &City, id: usize) -> Key {
+    let (x, y) =
+        nonos_city::world::layout::block_origin(city.districts[city.buildings[id].district].block);
+    key(x as i64, y as i64)
 }
