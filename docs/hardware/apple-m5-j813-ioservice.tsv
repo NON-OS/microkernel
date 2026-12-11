@@ -1,0 +1,1716 @@
+depth	node	class	driver_bundle	compatible
+0	Root	IORegistryEntry		
+1	J813AP	IOPlatformExpertDevice		J813AP,Mac17,3,AppleARM
+2	options	IODTNVRAM		
+3	IODTNVRAMDiags	IODTNVRAMDiags		
+3	IODTNVRAMPlatformNotifier	IODTNVRAMPlatformNotifier		
+3	options-system	IODTNVRAMVariables		
+3	options-common	IODTNVRAMVariables		
+2	AppleARMPE	AppleARMPE	com.apple.driver.AppleARMPlatform	
+3	IOSystemStateNotification	IOSystemStateNotification		
+3	IOPMrootDomain	IOPMrootDomain		
+4	IORootParent	IORootParent		
+3	cpu0@0	IOPlatformDevice		apple,sawtooth,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu1@1	IOPlatformDevice		apple,sawtooth,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu2@2	IOPlatformDevice		apple,sawtooth,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu3@3	IOPlatformDevice		apple,sawtooth,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu4@4	IOPlatformDevice		apple,sawtooth,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu5@5	IOPlatformDevice		apple,sawtooth,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu6@100	IOPlatformDevice		apple,everest,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu7@101	IOPlatformDevice		apple,everest,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu8@102	IOPlatformDevice		apple,everest,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpu9@103	IOPlatformDevice		apple,everest,ARM,v8
+4	AppleARMCPU	AppleARMCPU	com.apple.driver.AppleARMPlatform	
+3	cpus	IOPlatformDevice		
+3	pram@DA274000	IOPlatformDevice		
+3	vram@D5640000	IOPlatformDevice		
+3	socd-trace-ram@8DE73014	IOPlatformDevice		
+3	hibernate@1	IOPlatformDevice		
+3	arm-io@10F00000	IOPlatformDevice		arm-io,t8142
+4	AppleSoCIO	AppleSoCIO	com.apple.driver.AppleT8142	
+5	spi2@95108000	AppleARMIODevice		spi-1,spimc
+6	AppleSPIMCController	AppleSPIMCController	com.apple.driver.AppleSPIMC	
+7	mesa@0	AppleARMSPIDevice		biosensor,mesa
+8	AppleSandDollar	AppleSandDollar	com.apple.driver.AppleBiometricSensor	
+9	AppleMesaShim	AppleMesaShim	com.apple.driver.AppleBiometricSensor	
+9	AppleMesaSEPDriver	AppleMesaSEPDriver	com.apple.driver.AppleMesaSEPDriver	
+10	AppleBiometricServices	AppleBiometricServices	com.apple.driver.AppleBiometricServices	
+5	spi4@95110000	AppleARMIODevice		spi-1,spimc
+6	AppleSPIMCController	AppleSPIMCController	com.apple.driver.AppleSPIMC	
+7	dp855@0	AppleARMSPIDevice		parade,DP855
+8	AppleParadeDP855TCON	AppleParadeDP855TCON	com.apple.driver.AppleDPDisplayTCON	
+9	lcd-pmicwp	AppleTCONComponent		
+9	lcd-pmic	AppleTCONComponent		
+9	lcd-sswp	AppleTCONComponent		
+9	lcd-ss	AppleTCONComponent		
+9	tcon-registers	AppleTCONComponent		
+9	lcd-eeprom	AppleTCONComponent		
+5	i2c1@95014000	AppleARMIODevice		i2c,t8101,i2c,s5l8940x,iic,soft
+6	AppleS5L8940XI2CController	AppleS5L8940XI2CController	com.apple.driver.AppleS5L8940XI2C	
+7	audio-codec-output@4B	AppleARMIICDevice		audio-control,cs42l84
+8	AppleCS42L84Audio	AppleCS42L84Audio	com.apple.driver.AppleCS42L84Audio	
+9	AppleCS42L84Mikey	AppleCS42L84Mikey		
+10	IOHIDInterface	IOHIDInterface		
+11	AppleUserHIDEventDriver	AppleUserHIDEventService	com.apple.AppleUserHIDDrivers	
+7	mogul-las@10	AppleARMIICDevice		mogul,a1222
+8	MogulAuthI2CRelayInterface	MogulAuthI2CRelayInterface	com.apple.driver.AppleAuthCP	
+9	AppleAuthCPRelay	AppleAuthCPRelay	com.apple.driver.AppleAuthCP	
+5	i2c3@9501C000	AppleARMIODevice		i2c,t8101,i2c,s5l8940x,iic,soft
+6	AppleS5L8940XI2CController	AppleS5L8940XI2CController	com.apple.driver.AppleS5L8940XI2C	
+7	audio-speaker@38	AppleARMIICDevice		audio-control,sn012776
+8	AppleSN012776Amp	AppleSN012776Amp	com.apple.driver.AppleSN012776Amp	
+7	audio-speaker-left-tweeter@39	AppleARMIICDevice		audio-control,sn012776
+7	audio-speaker-right-woofer@3B	AppleARMIICDevice		audio-control,sn012776
+7	audio-speaker-right-tweeter@3C	AppleARMIICDevice		audio-control,sn012776
+5	fpwm0@95040000	AppleARMIODevice		fpwm,s5l8920x
+6	AppleS5L8920XFPWM	AppleS5L8920XFPWM	com.apple.driver.AppleS5L8920XPWM	
+7	kbd-backlight@0	AppleARMPWMDevice		
+5	aop-spmi0@80914000	AppleARMIODevice		aapl,spmi
+6	AppleSPMIController	AppleSPMIController	com.apple.driver.AppleSPMI	
+7	spmi-wifibt@E	AppleARMSPMIDevice		
+7	stockholm-spmi@9	AppleARMSPMIDevice		nfc,primary,spmi
+8	AppleStockholmSPMI	AppleStockholmSPMI	com.apple.driver.AppleStockholmControl	
+9	stockholm	AppleStockholmControlConfig		nfc,primary,gpio
+10	AppleStockholmControl	AppleStockholmControl	com.apple.driver.AppleStockholmControl	
+5	iop-voicetrigger-controller	AppleARMIODevice		iop-audio,controller
+6	IOPAudioController	IOPAudioController	com.apple.iokit.IOPAudioDriverFamily	
+7	audio-vt-device	IOPAudioNode		iop-audio,isolated-vt-device
+8	IOPAudioIsolatedVoiceTriggerDevice	IOPAudioIsolatedVoiceTriggerDevice	com.apple.driver.IOPAudioVoiceTriggerDevice	
+5	centauri	AppleARMIODevice		
+5	bluetooth	AppleARMIODevice		
+6	AppleBluetoothModule	AppleBluetoothModule	com.apple.driver.AppleBluetoothModule	
+5	apcie@B0000000	AppleARMIODevice		apcie,t8142
+6	AppleT8142PCIe	AppleT8142PCIe	com.apple.driver.AppleT8142PCIe	
+7	pci-bridge0@0	IOPCIDevice		apcie-bridge
+8	IOPP	ApplePCIEHostBridge	com.apple.driver.AppleT8142PCIe	
+9	centauri-control@0	IOPCIDevice		pci106b,1901,pciclass,ff0000,centauri-control
+10	CentauriControl	IOUserService	com.apple.driver.AppleCentauriControl	
+11	CCPipe	CCIOService	com.apple.driver.AppleCentauriControl	
+12	CCLogStream	CCIOService	com.apple.driver.AppleCentauriControl	
+11	CCPipe	CCIOService	com.apple.driver.AppleCentauriControl	
+12	CCDataStream	CCIOService	com.apple.driver.AppleCentauriControl	
+11	CCFaultReporter	CCIOService	com.apple.driver.AppleCentauriControl	
+11	CentauriControlRemoteInterface	IOUserService	com.apple.driver.AppleCentauriControl	
+11	CentauriSubsystemPCI	IOUserService	com.apple.driver.AppleCentauriControl	
+11	AirshipDriverDKControl	IOUserService	com.apple.driver.AppleCentauriControl	
+12	CentauriDebug	IOUserService	com.apple.driver.AppleCentauriControl	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriControl	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriControl	
+13	CCPluginNubControl	IOUserService	com.apple.driver.AppleCentauriControl	
+14	CentauriDebugPluginCC	IOUserService	com.apple.driver.AppleCentauriControl	
+15	CCPipe	CCIOService	com.apple.driver.AppleCentauriControl	
+16	CCLogStream	CCIOService	com.apple.driver.AppleCentauriControl	
+12	CoProcBinaryLogger	IOUserService	com.apple.driver.AppleCentauriControl	
+9	centauri-alpha@0,1	IOPCIDevice		pci106b,1902,pciclass,0d2000,centauri-alpha
+10	CentauriAlpha	IOUserService	com.apple.driver.AppleCentauriAlpha	
+11	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+12	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+11	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+12	CCDataStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+11	CCFaultReporter	CCIOService	com.apple.driver.AppleCentauriAlpha	
+11	CentauriSubsystemPCI	IOUserService	com.apple.driver.AppleCentauriAlpha	
+11	AirshipDriverDKAlpha	IOUserService	com.apple.driver.AppleCentauriAlpha	
+12	CentauriDebug	IOUserService	com.apple.driver.AppleCentauriAlpha	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	CCPluginNubAlpha	IOUserService	com.apple.driver.AppleCentauriAlpha	
+14	CentauriDebugPluginCC	IOUserService	com.apple.driver.AppleCentauriAlpha	
+15	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+16	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+15	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+16	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+12	AppleWLANDriver	IOUserService	com.apple.driver.AppleCentauriAlpha	
+13	IO80211ReporterProxy	IOUserService	com.apple.driver.AppleCentauriAlpha	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	AppleWLANInterfaceSTA	IOUserNetworkWLAN	com.apple.driver.AppleCentauriAlpha	
+14	IOSkywalkLegacyEthernet	IOSkywalkLegacyEthernet	com.apple.iokit.IOSkywalkFamily	
+15	en0	IOSkywalkLegacyEthernetInterface		
+16	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+14	IOSkywalkNetworkBSDClient	IOSkywalkNetworkBSDClient	com.apple.iokit.IOSkywalkFamily	
+14	TSNUserWiFiControlInterface	TSNUserWiFiControlInterface		
+15	TSNWiFiInterface	TSNWiFiInterface		
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	AppleWLANInterfaceHotspot	IOUserNetworkWLAN	com.apple.driver.AppleCentauriAlpha	
+14	IOSkywalkNetworkBSDClient	IOSkywalkNetworkBSDClient	com.apple.iokit.IOSkywalkFamily	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	AppleWLANInterfaceAWDL	IOUserNetworkWLAN	com.apple.driver.AppleCentauriAlpha	
+14	IOSkywalkNetworkBSDClient	IOSkywalkNetworkBSDClient	com.apple.iokit.IOSkywalkFamily	
+14	TSNUserWiFiControlInterface	TSNUserWiFiControlInterface		
+15	TSNWiFiInterface	TSNWiFiInterface		
+14	AppleWLANLowLatencyInterface	IOUserNetworkWLAN	com.apple.driver.AppleCentauriAlpha	
+15	IOSkywalkNetworkBSDClient	IOSkywalkNetworkBSDClient	com.apple.iokit.IOSkywalkFamily	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriAlpha	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriAlpha	
+9	centauri-beta@0,2	IOPCIDevice		pci106b,1903,pciclass,0d1100,centauri-beta
+10	CentauriBeta	IOUserService	com.apple.driver.AppleCentauriBeta	
+11	CCPipe	CCIOService	com.apple.driver.AppleCentauriBeta	
+12	CCLogStream	CCIOService	com.apple.driver.AppleCentauriBeta	
+11	CCPipe	CCIOService	com.apple.driver.AppleCentauriBeta	
+12	CCDataStream	CCIOService	com.apple.driver.AppleCentauriBeta	
+11	CCFaultReporter	CCIOService	com.apple.driver.AppleCentauriBeta	
+11	AirshipDriverDKBeta	IOUserService	com.apple.driver.AppleCentauriBeta	
+12	CentauriDebug	IOUserService	com.apple.driver.AppleCentauriBeta	
+13	CCPipe	CCIOService	com.apple.driver.AppleCentauriBeta	
+14	CCLogStream	CCIOService	com.apple.driver.AppleCentauriBeta	
+13	CCPluginNubBeta	IOUserService	com.apple.driver.AppleCentauriBeta	
+14	CentauriDebugPluginCC	IOUserService	com.apple.driver.AppleCentauriBeta	
+15	CCPipe	CCIOService	com.apple.driver.AppleCentauriBeta	
+16	CCLogStream	CCIOService	com.apple.driver.AppleCentauriBeta	
+11	CentauriSubsystemPCI	IOUserService	com.apple.driver.AppleCentauriBeta	
+8	AppleCentauriManager	AppleCentauriManager	com.apple.driver.AppleCentauriManager	
+9	CCPipe	CCLogPipe		
+10	CCLogStream	CCLogStream		
+9	CCPipe	CCDataPipe		
+10	CCDataStream	CCDataStream		
+5	dart-apcie0@78000000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-apcie0-control	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-apcie0-alpha	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-apcie0-beta	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-apcie0-piodma@11	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	apcie0-piodma@78030000	AppleARMIODevice		pcie-apiodma,t6020
+6	AppleT6020PCIePIODMA@0	AppleT6020PCIePIODMA	com.apple.driver.AppleT6020PCIePIODMA	
+5	aod2	AppleARMIODevice		aod,t8101,aod,s5l8960x
+5	acio-cpu0@1108000	AppleARMIODevice		iop,mxwrap-acio
+6	AppleMxWrapACIO	AppleMxWrapACIO	com.apple.driver.AppleA7IOP-MXWrap-v1	
+7	iop-acio0-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(ACIO0)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+5	apciec0@50000000	AppleARMIODevice		apciec,t8142
+6	AppleT8142PCIeC	AppleT8142PCIeC	com.apple.driver.AppleT8142PCIeC	
+7	pcic0-bridge@0	IOPCIDevice		pciec-bridge
+8	IOPP	ApplePCIECHostBridge	com.apple.driver.AppleT8142PCIeC	
+5	dart-apciec0@F4000000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-apciec0-piodma@FE	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	apciec0-piodma@F4068000	AppleARMIODevice		pciec-apiodma,t6020
+6	ApplePCIeCPIODMA@3	ApplePCIeCPIODMA	com.apple.driver.AppleT6020PCIeCPIODMA	
+5	acio0@1F00000	AppleARMIODevice		acio,v2
+6	AppleThunderboltHALType7	AppleThunderboltHALType7	com.apple.driver.AppleThunderboltNHI	
+7	AppleThunderboltNHIType7	AppleThunderboltNHIType7		
+8	IOThunderboltControllerType7	IOThunderboltControllerType7		
+9	IOThunderboltLocalNode	IOThunderboltLocalNode		
+10	IOThunderboltXDomainServiceClientManager	IOThunderboltXDomainServiceClientManager		
+10	AppleThunderboltIPService	AppleThunderboltIPService	com.apple.driver.AppleThunderboltIP	
+11	AppleThunderboltIPPort	AppleThunderboltIPPort		
+12	en1	IOEthernetInterface		
+13	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+9	IOThunderboltPort@7	IOThunderboltPort		
+10	IOThunderboltSwitchType7	IOThunderboltSwitchType7		
+11	IOThunderboltPort@1	IOThunderboltPort		
+11	IOThunderboltPort@2	IOThunderboltPort		
+11	IOThunderboltPort@3	IOThunderboltPort		
+12	AppleThunderboltPCIDownAdapterType5	AppleThunderboltPCIDownAdapterType5	com.apple.driver.AppleThunderboltPCIDownAdapter	
+11	IOThunderboltPort@4	IOThunderboltPort		
+12	AppleThunderboltUSBDownAdapter	AppleThunderboltUSBDownAdapter	com.apple.driver.AppleThunderboltUSBDownAdapter	
+11	IOThunderboltPort@5	IOThunderboltPort		
+12	AppleThunderboltDPInAdapterOS2	AppleThunderboltDPInAdapterOS2	com.apple.driver.AppleThunderboltDPInAdapter	
+11	IOThunderboltPort@6	IOThunderboltPort		
+12	AppleThunderboltDPInAdapterOS2	AppleThunderboltDPInAdapterOS2	com.apple.driver.AppleThunderboltDPInAdapter	
+11	IOThunderboltPort@8	IOThunderboltPort		
+9	AppleThunderboltDPConnectionManager	AppleThunderboltDPConnectionManager		
+6	IOTBTTunnelClientInterfaceManager	IOTBTTunnelClientInterfaceManager		
+5	dart-acio0@1A80000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-acio0-tx-0@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-1@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-2@2	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-3@3	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-4@4	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-5@5	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-6@6	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-7@7	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-8@8	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-9@9	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-10@A	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-tx-11@B	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-0@10	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-1@11	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-2@12	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-3@13	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-4@14	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-5@15	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-6@16	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-7@17	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-8@18	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-9@19	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-10@1A	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio0-rx-11@1B	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	atc0-dpxbar@304C000	AppleARMIODevice		atc-dpxbar,t8142
+6	AppleT8142ATCDPXBAR(atc0-dpxbar)	AppleT8142ATCDPXBAR	com.apple.driver.AppleDisplayCrossbar	
+5	atc0-dpphy	AppleARMIODevice		atc-dpphy,t8142
+6	AppleATCDPAltModePort(atc0-dpphy)	AppleATCDPAltModePort	com.apple.driver.AppleDisplayCrossbar	
+7	IODPPortService	IODPPortService		
+5	atc0-dpin0@1E50000	AppleARMIODevice		atc-dpin,t8142
+6	AppleATCDPINAdapterPort(atc0-dpin0)	AppleATCDPINAdapterPort	com.apple.driver.AppleDisplayCrossbar	
+7	IODPPortService	IODPPortService		
+5	atc0-dpin1@1E58000	AppleARMIODevice		atc-dpin,t8142
+6	AppleATCDPINAdapterPort(atc0-dpin1)	AppleATCDPINAdapterPort	com.apple.driver.AppleDisplayCrossbar	
+7	IODPPortService	IODPPortService		
+5	acio-cpu1@9108000	AppleARMIODevice		iop,mxwrap-acio
+6	AppleMxWrapACIO	AppleMxWrapACIO	com.apple.driver.AppleA7IOP-MXWrap-v1	
+7	iop-acio1-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(ACIO1)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+5	apciec1@60000000	AppleARMIODevice		apciec,t8142
+6	AppleT8142PCIeC	AppleT8142PCIeC	com.apple.driver.AppleT8142PCIeC	
+7	pcic1-bridge@0	IOPCIDevice		pciec-bridge
+8	IOPP	ApplePCIECHostBridge	com.apple.driver.AppleT8142PCIeC	
+5	dart-apciec1@FC000000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-apciec1-piodma@FE	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	apciec1-piodma@FC068000	AppleARMIODevice		pciec-apiodma,t6020
+6	ApplePCIeCPIODMA@4	ApplePCIeCPIODMA	com.apple.driver.AppleT6020PCIeCPIODMA	
+5	acio1@9F00000	AppleARMIODevice		acio,v2
+6	AppleThunderboltHALType7	AppleThunderboltHALType7	com.apple.driver.AppleThunderboltNHI	
+7	AppleThunderboltNHIType7	AppleThunderboltNHIType7		
+8	IOThunderboltControllerType7	IOThunderboltControllerType7		
+9	IOThunderboltLocalNode	IOThunderboltLocalNode		
+10	IOThunderboltXDomainServiceClientManager	IOThunderboltXDomainServiceClientManager		
+10	AppleThunderboltIPService	AppleThunderboltIPService	com.apple.driver.AppleThunderboltIP	
+11	AppleThunderboltIPPort	AppleThunderboltIPPort		
+12	en4	IOEthernetInterface		
+13	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+9	IOThunderboltPort@7	IOThunderboltPort		
+10	IOThunderboltSwitchType7	IOThunderboltSwitchType7		
+11	IOThunderboltPort@1	IOThunderboltPort		
+11	IOThunderboltPort@2	IOThunderboltPort		
+11	IOThunderboltPort@3	IOThunderboltPort		
+12	AppleThunderboltPCIDownAdapterType5	AppleThunderboltPCIDownAdapterType5	com.apple.driver.AppleThunderboltPCIDownAdapter	
+11	IOThunderboltPort@4	IOThunderboltPort		
+12	AppleThunderboltUSBDownAdapter	AppleThunderboltUSBDownAdapter	com.apple.driver.AppleThunderboltUSBDownAdapter	
+11	IOThunderboltPort@5	IOThunderboltPort		
+12	AppleThunderboltDPInAdapterOS2	AppleThunderboltDPInAdapterOS2	com.apple.driver.AppleThunderboltDPInAdapter	
+11	IOThunderboltPort@6	IOThunderboltPort		
+12	AppleThunderboltDPInAdapterOS2	AppleThunderboltDPInAdapterOS2	com.apple.driver.AppleThunderboltDPInAdapter	
+11	IOThunderboltPort@8	IOThunderboltPort		
+9	AppleThunderboltDPConnectionManager	AppleThunderboltDPConnectionManager		
+6	IOTBTTunnelClientInterfaceManager	IOTBTTunnelClientInterfaceManager		
+5	dart-acio1@9A80000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-acio1-tx-0@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-1@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-2@2	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-3@3	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-4@4	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-5@5	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-6@6	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-7@7	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-8@8	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-9@9	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-10@A	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-tx-11@B	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-0@10	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-1@11	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-2@12	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-3@13	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-4@14	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-5@15	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-6@16	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-7@17	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-8@18	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-9@19	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-10@1A	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-acio1-rx-11@1B	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	atc1-dpxbar@B04C000	AppleARMIODevice		atc-dpxbar,t8142
+6	AppleT8142ATCDPXBAR(atc1-dpxbar)	AppleT8142ATCDPXBAR	com.apple.driver.AppleDisplayCrossbar	
+5	atc1-dpphy	AppleARMIODevice		atc-dpphy,t8142
+6	AppleATCDPAltModePort(atc1-dpphy)	AppleATCDPAltModePort	com.apple.driver.AppleDisplayCrossbar	
+7	IODPPortService	IODPPortService		
+5	atc1-dpin0@9E50000	AppleARMIODevice		atc-dpin,t8142
+6	AppleATCDPINAdapterPort(atc1-dpin0)	AppleATCDPINAdapterPort	com.apple.driver.AppleDisplayCrossbar	
+7	IODPPortService	IODPPortService		
+5	atc1-dpin1@9E58000	AppleARMIODevice		atc-dpin,t8142
+6	AppleATCDPINAdapterPort(atc1-dpin1)	AppleATCDPINAdapterPort	com.apple.driver.AppleDisplayCrossbar	
+7	IODPPortService	IODPPortService		
+5	display-crossbar0	AppleARMIODevice		display-crossbar,t8142
+6	AppleT8142DisplayCrossbar(display-crossbar0)	AppleT8142DisplayCrossbar	com.apple.driver.AppleDisplayCrossbar	
+7	AppleDisplayConnectionManager	AppleDisplayConnectionManager	com.apple.driver.AppleDisplayCrossbar	
+5	mcc@70780000	AppleARMIODevice		mcc,t8142
+6	AppleT8142MemCacheController	AppleT8142MemCacheController	com.apple.driver.AppleT8142MCC	
+5	aic@71000000	AppleARMIODevice		aic,3
+6	AppleInterruptControllerV3	AppleInterruptControllerV3	com.apple.driver.AppleInterruptControllerV3	
+5	aic-timebase@81180000	AppleARMIODevice		
+5	wdt@782B0000	AppleARMIODevice		wdt,t8142,wdt,s5l8960x
+6	AppleARMWatchdogTimer	AppleARMWatchdogTimer	com.apple.driver.AppleARMWatchdogTimer	
+5	error-handler@F8D00000	AppleARMIODevice		error-handler,t8142
+6	AppleSoCErrorHandler	AppleSoCErrorHandler	com.apple.driver.AppleT8142	
+5	aes@9500C000	AppleARMIODevice		aes,s8000
+6	AppleS8000AESAccelerator	AppleS8000AESAccelerator	com.apple.driver.AppleS8000AES	
+5	gpio0@8A000000	AppleARMIODevice		gpio,t8101
+6	AppleT8101GPIOIC	AppleT8101GPIOIC	com.apple.driver.AppleGPIOICController	
+5	aop-gpio@80824000	AppleARMIODevice		gpio,t8101
+6	AppleT8101GPIOIC	AppleT8101GPIOIC	com.apple.driver.AppleGPIOICController	
+5	nub-gpio@781F0000	AppleARMIODevice		gpio,t8101
+6	AppleT8101GPIOIC	AppleT8101GPIOIC	com.apple.driver.AppleGPIOICController	
+5	smc-gpio@7C820000	AppleARMIODevice		gpio,t8101
+6	AppleT8101GPIOIC	AppleT8101GPIOIC	com.apple.driver.AppleGPIOICController	
+5	aop@80600000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-aop-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	AppleSPUTimesyncV2	AppleSPUTimesyncV2	com.apple.driver.AppleSPU	
+8	RTBuddy(AOP)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+10	AppleSPUFirmwareService	AppleSPUFirmwareService	com.apple.driver.AppleSPU	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	AOPEndpoint1	RTBuddyEndpointService		
+10	AppleSPU@10000004	AppleSPU	com.apple.driver.AppleSPU	
+11	SPUApp	AppleSPUAppInterface		
+12	AppleSPUAppDriver	AppleSPUAppDriver	com.apple.driver.AppleSPU	
+13	AppleSPUProfileDriver	AppleSPUProfileDriver	com.apple.driver.AppleSPU	
+11	SPUAppUntrusted	AppleSPUAppInterface		
+11	HibernationAppUntrusted	AppleSPUAppInterface		
+9	AOPEndpoint2	RTBuddyEndpointService		
+10	AppleSPU@10000002	AppleSPU	com.apple.driver.AppleSPU	
+11	wakehint	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUHIDDriver	AppleSPUHIDDriver	com.apple.driver.AppleSPU	
+9	AOPEndpoint3	RTBuddyEndpointService		
+10	AppleSPU@10000014	AppleSPU	com.apple.driver.AppleSPU	
+11	aop-audio	AppleSPUAppInterface		iop-audio,aop-service
+12	AOPAudioService	AOPAudioService	com.apple.driver.AOPAudio2	
+9	AOPEndpoint4	RTBuddyEndpointService		
+10	AppleSPU@10000016	AppleSPU	com.apple.driver.AppleSPU	
+11	aop-voicetrigger	AppleSPUAppInterface		iop-audio,aop-service
+12	AOPVoiceTriggerService	AOPAudioService	com.apple.driver.AOPAudio2	
+9	AOPEndpoint5	RTBuddyEndpointService		
+10	AppleSPU@10000008	AppleSPU	com.apple.driver.AppleSPU	
+11	accel	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUHIDDriver	AppleSPUHIDDriver	com.apple.driver.AppleSPU	
+9	AOPEndpoint6	RTBuddyEndpointService		
+10	AppleSPU@10000009	AppleSPU	com.apple.driver.AppleSPU	
+11	gyro	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUHIDDriver	AppleSPUHIDDriver	com.apple.driver.AppleSPU	
+9	AOPEndpoint7	RTBuddyEndpointService		
+10	AppleSPU@1000000e	AppleSPU	com.apple.driver.AppleSPU	
+11	las	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUHIDDriver	AppleSPUHIDDriver	com.apple.driver.AppleSPU	
+9	AOPEndpoint8	RTBuddyEndpointService		
+10	AppleSPU@10000013	AppleSPU	com.apple.driver.AppleSPU	
+11	als	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUVD6286	AppleSPUVD6286	com.apple.driver.AppleALSColorSensor	
+9	AOPEndpoint9	RTBuddyEndpointService		
+10	AppleSPU@10000017	AppleSPU	com.apple.driver.AppleSPU	
+11	cma	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUHIDDriver	AppleSPUHIDDriver	com.apple.driver.AppleSPU	
+9	AOPEndpoint10	RTBuddyEndpointService		
+10	AppleSPU@10000018	AppleSPU	com.apple.driver.AppleSPU	
+11	devmotion6	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUHIDDriver	AppleSPUHIDDriver	com.apple.driver.AppleSPU	
+9	AOPEndpoint11	RTBuddyEndpointService		
+10	AppleSPU@1000000f	AppleSPU	com.apple.driver.AppleSPU	
+11	als-temp	AppleSPUHIDInterface		
+12	AppleSPUHIDDevice	AppleSPUHIDDevice	com.apple.driver.AppleSPU	
+13	IOHIDInterface	IOHIDInterface		
+14	AppleSPUHIDDriver	AppleSPUHIDDriver	com.apple.driver.AppleSPU	
+9	AOPEndpoint12	RTBuddyEndpointService		
+10	AppleSPU@10000015	AppleSPU	com.apple.driver.AppleSPU	
+11	aop-audprov	AppleSPUAppInterface		
+9	AOPEndpoint13	RTBuddyEndpointService		
+10	AppleSPU@10000006	AppleSPU	com.apple.driver.AppleSPU	
+11	AOP_profile	AppleSPUAppInterface		
+12	AppleSPUProfileFirmwareDriver	AppleSPUProfileFirmwareDriver	com.apple.driver.AppleSPU	
+5	dart-aop@80FC0000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-aop@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-scm@3	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-exclave-aop@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-aop2@10	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-admac-base-ns@8	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-admac-leap-ns@A	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-admac-base-s@9	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-admac-leap-s@B	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	aop-exclave-mailbox@D067C000	AppleARMIODevice		iop,secure-rtbuddy-proxy
+6	SecureRTBuddyProxy(AOP-EXCLAVE)	SecureRTBuddyProxy	com.apple.driver.SecureRTBuddyProxy	
+5	aop-exclave-ioreporting	AppleARMIODevice		iop,secure-rtbuddy-ioreporting
+6	SecureRTBuddyIOReporting(AOP-EXCLAVE)	SecureRTBuddyIOReporting	com.apple.driver.SecureRTBuddyProxy	
+5	aop2@81600000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-aop2-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(AOP2)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+10	AFKFirmwareService	AFKFirmwareService	com.apple.driver.AppleAOP2	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	RTBuddyEntropyEndpoint	RTBuddyEntropyEndpoint		
+9	AOP2Endpoint1	RTBuddyEndpointService		
+10	AFKAOP2Endpoint1	AFKEPKextV2	com.apple.driver.AppleAOP2	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleAOP2	
+12	system	AFKEPInterfaceKextV2		
+9	AOP2Endpoint2	RTBuddyEndpointService		
+10	AFKAOP2Endpoint2	AFKEPKextV2	com.apple.driver.AppleAOP2	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleAOP2	
+12	system-manager	AFKEPInterfaceKextV2		
+9	AOP2Endpoint3	RTBuddyEndpointService		
+10	AFKAOP2Endpoint3	AFKEPKextV2	com.apple.driver.AppleAOP2	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleAOP2	
+9	AOP2Endpoint4	RTBuddyEndpointService		
+10	AFKAOP2Endpoint4	AFKEPKextV2	com.apple.driver.AppleAOP2	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleAOP2	
+12	system-expert	AFKEPInterfaceKextV2		
+9	AOP2Endpoint5	RTBuddyEndpointService		
+10	AFKAOP2Endpoint5	AFKEPKextV2	com.apple.driver.AppleAOP2	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleAOP2	
+12	test-service	AFKEPInterfaceKextV2		
+9	AOP2Endpoint13	RTBuddyEndpointService		
+10	AFKAOP2Endpoint13	AFKEPKextV2	com.apple.driver.AppleAOP2	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleAOP2	
+12	aop2.system-iopm-aop2.system-iopm.ap.client-rev	AFKEPInterfaceKextV2		
+5	pmgr@70700000	AppleARMIODevice		pmgr1,t8142
+6	AppleT8142PMGR	AppleT8142PMGR	com.apple.driver.AppleT8142PMGR	
+7	clpc	ApplePMGRNub		clpc,t8142
+8	AppleCLPC	AppleCLPC	com.apple.driver.AppleT8142CLPC	
+7	soc-tuner	ApplePMGRNub		soc-tuner,t8142
+8	AppleT8142SOCTuner	AppleT8142SOCTuner	com.apple.driver.AppleT8142SOCTuner	
+7	ppm	ApplePMGRNub		ppm,passthrough
+8	ApplePassthroughPPM	ApplePassthroughPPM	com.apple.driver.ApplePassthroughPPM	
+5	event-log-handler@70700000	AppleARMIODevice		event-log-handler,t8101
+6	AppleEventLogHandler	AppleEventLogHandler	com.apple.driver.AppleEventLogHandler	
+5	pmp@70E00000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-pmp-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(PMP)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+9	ApplePMPFirmware	ApplePMPFirmware	com.apple.driver.ApplePMPFirmware	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	RTBuddyCoreAnalyticsEndpoint	RTBuddyCoreAnalyticsEndpoint		
+9	PMPEndpoint1	RTBuddyEndpointService		
+10	ApplePMPv2	ApplePMPv2	com.apple.driver.ApplePMP	
+5	dart-pmp@70300000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-pmp@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	sep@FA600000	AppleARMIODevice		iop-sep,ascwrap-v6
+6	AppleASCWrapV6SEP	AppleASCWrapV6SEP	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-sep-nub	AppleA7IOPNub		iop-nub,sep
+8	AppleSEPManager	AppleSEPManager	com.apple.driver.AppleSEPManager	
+9	NVMeSEPNotifier	NVMeSEPNotifier	com.apple.iokit.IONVMeFamily	
+9	sep-endpoint,hibe	AppleSEPDeviceService		
+10	HibernationService	HibernationService	com.apple.driver.SEPHibernation	
+9	sep-endpoint,stac	AppleSEPDeviceService		
+10	AppleTrustedAccessoryManager	AppleTrustedAccessoryManager	com.apple.driver.AppleTrustedAccessory	
+9	sep-endpoint,cntl	AppleSEPDeviceService		
+9	sep-endpoint,xars	AppleSEPDeviceService		
+10	AppleSEPXARTService	AppleSEPXARTService	com.apple.driver.AppleSEPManager	
+9	sep-endpoint,xarm	AppleSEPDeviceService		
+10	AppleSEPXARTService	AppleSEPXARTService	com.apple.driver.AppleSEPManager	
+9	sep-endpoint,pnon	AppleSEPDeviceService		
+9	sep-endpoint,hdcp	AppleSEPDeviceService		
+10	AppleSEPHDCPManager	AppleSEPHDCPManager	com.apple.driver.AppleSEPHDCPManager	
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+11	AppleHDCPInterface	AppleHDCPInterface		
+9	sep-endpoint,sbio	AppleSEPDeviceService		
+10	AppleMesaSEPDriver	AppleMesaSEPDriver	com.apple.driver.AppleMesaSEPDriver	
+11	AppleBiometricServices	AppleBiometricServices	com.apple.driver.AppleBiometricServices	
+9	sep-endpoint,skdl	AppleSEPDeviceService		
+10	CoreKDLDriver	CoreKDLDriver	com.apple.driver.CoreKDL	
+9	sep-endpoint,sse	AppleSEPDeviceService		
+10	AppleSSE	AppleSSE	com.apple.driver.AppleSSE	
+9	sep-endpoint,scrd	AppleSEPDeviceService		
+9	sep-endpoint,sks	AppleSEPDeviceService		
+5	dart-sep@F8B80000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-sep@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-sep-exclave@2	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-sep-mpm@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	esm@4A67C000	AppleARMIODevice		iop,exclave-sep-manager
+6	ExclaveSEPManagerProxy	ExclaveSEPManagerProxy	com.apple.driver.ExclaveSEPManagerProxy	
+5	sio@95E00000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-sio-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(SIO)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	SIOEndpoint1	RTBuddyEndpointService		
+10	AppleSmartIO	AppleSmartIO	com.apple.driver.AppleSmartIO2	
+11	sio-dma	AppleSmartIODMANub		sio-dma-controller
+12	IODMAController000000D0	AppleSmartIODMAController	com.apple.driver.AppleSmartIO2	
+5	dart-sio@95060000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-sio@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-aes@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	ans@71600000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-ans-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(ANS2)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+10	AppleANS3CGv2Controller	AppleANS3CGv2Controller	com.apple.iokit.IONVMeFamily	
+11	AppleEmbeddedNVMeTemperatureSensor	AppleEmbeddedNVMeTemperatureSensor		
+11	NS_01@1	IOEmbeddedNVMeBlockDevice		
+12	IOBlockStorageDriver	IOBlockStorageDriver	com.apple.iokit.IOStorageFamily	
+14	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+14	IOGUIDPartitionScheme	IOGUIDPartitionScheme	com.apple.iokit.IOStorageFamily	
+15	iBootSystemContainer@1	IOMedia		
+16	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+16	AppleAPFSContainerScheme	AppleAPFSContainerScheme	com.apple.filesystems.apfs	
+17	AppleAPFSMedia	AppleAPFSMedia		
+18	AppleAPFSMediaBSDClient	AppleAPFSMediaBSDClient	com.apple.filesystems.apfs	
+18	AppleAPFSContainer	AppleAPFSContainer	com.apple.filesystems.apfs	
+19	iSCPreboot@1	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+19	xART@2	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+19	Hardware@3	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+19	Recovery@4	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+15	Container@2	IOMedia		
+16	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+16	AppleAPFSContainerScheme	AppleAPFSContainerScheme	com.apple.filesystems.apfs	
+17	AppleAPFSMedia	AppleAPFSMedia		
+18	AppleAPFSMediaBSDClient	AppleAPFSMediaBSDClient	com.apple.filesystems.apfs	
+18	AppleAPFSContainer	AppleAPFSContainer	com.apple.filesystems.apfs	
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+20	com.apple.os.update-8EC5DFA0FA612DCF9F312D6B6278A625ECC1BAA502BB8C1D7F760068E7A6A9B6@1	AppleAPFSSnapshot		
+21	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+19	Preboot@2	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+20	CheerG25G72.arm64eSystemCryptex	AppleAPFSGraft		
+20	AppCryptex	AppleAPFSGraft		
+20	CheerG25G72.arm64eSystemCryptex	AppleAPFSGraft		
+20	CheerG25G72.UniversalMacExclaveOS	AppleAPFSGraft		
+19	Recovery@3	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+19	Update@4	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+19	Data@5	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+20	RevivalB13M203702.UC_FM_LANGUAGE_INSTRUCT_3B_MACHINE_TRANSLATION_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_REMINDERS_SUGGEST_ACTION_ITEMS_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M203501.UC_FM_LANGUAGE_INSTRUCT_3B_TEXT_PERSON_EXTRACTION_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M203016.UC_FM_LANGUAGE_INSTRUCT_3B_SHORTCUTS_ASK_AFM_ACTION_3B_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalC13M302302.UC_SIRI_ASR_ASSISTANT_EN_US_EN_US_MAC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202522.UC_FM_LANGUAGE_INSTRUCT_3B_FRIENDLY_TONE_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202756.UC_FM_LANGUAGE_INSTRUCT_3B_IMAGE_TOKENIZER_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M203463.UC_FM_LANGUAGE_INSTRUCT_3B_OPEN_ENDED_EXTRACT_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_SUGGEST_RECIPE_ITEMS_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202707.UC_FM_VISUAL_IMAGE_DIFFUSION_V1_BASE_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202694.UC_FM_LANGUAGE_INSTRUCT_3B_MAIL_REPLY_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_300M_BASE_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202910.UC_FM_LANGUAGE_INSTRUCT_3B_MAGIC_REWRITE_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_PHOTOS_MEMORIES_ASSET_CURATION_OUTLIER_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_BASE_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_PHOTOS_MEMORIES_TITLE_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202641.UC_FM_LANGUAGE_INSTRUCT_300M_ADM_PROMPT_REWRITING_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M203034.UC_FM_LANGUAGE_INSTRUCT_3B_MESSAGES_REPLY_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_AUTONAMING_MESSAGES_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalC13M302153.UC_SPEECH_ASR_TRANSCRIPTION_IT_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M203566.UC_FM_LANGUAGE_INSTRUCT_3B_PROOFREADING_REVIEW_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M203538.UC_FM_LANGUAGE_INSTRUCT_3B_FM_API_GENERIC_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_300M_IMAGE_TOKENIZER_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202484.UC_IF_PLANNER_NLROUTER_BASE_IT_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M203556.UC_FM_LANGUAGE_INSTRUCT_3B_SUMMARIZATION_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202652.UC_FM_LANGUAGE_INSTRUCT_3B_TEXT_EVENT_EXTRACTION_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalC13M302315.UC_SIRI_ASR_ASSISTANT_IT_IT_IT_IT_MAC_H17G_Cryptex	AppleAPFSGraft		
+20	Creedence11M6692.SECUREPKITRUSTSTOREASSETS_SECUREPKITRUSTSTORE_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_PROFESSIONAL_TONE_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_MESSAGES_ACTION_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202936.UC_SIRI_SP_INVOCATION_IT_IT_IT_IT_MAC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_SHORTCUTS_ASK_AFM_ACTION_3B_V2_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202863.UC_FM_LANGUAGE_INSTRUCT_3B_CONCISE_TONE_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202938.UC_FM_LANGUAGE_INSTRUCT_300M_OPEN_ENDED_EXTRACT_DRAFT_GENERIC_GENERIC_H17G_Cryptex	AppleAPFSGraft		
+20	RevivalB13M202936.UC_SIRI_SP_MITIGATION_IT_IT_IT_IT_MAC_H17G_Cryptex	AppleAPFSGraft		
+19	VM@6	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+19	UserVolume@7	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+15	RecoveryOSContainer@3	IOMedia		
+16	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+16	AppleAPFSContainerScheme	AppleAPFSContainerScheme	com.apple.filesystems.apfs	
+17	AppleAPFSMedia	AppleAPFSMedia		
+18	AppleAPFSMediaBSDClient	AppleAPFSMediaBSDClient	com.apple.filesystems.apfs	
+18	AppleAPFSContainer	AppleAPFSContainer	com.apple.filesystems.apfs	
+19	Recovery@1	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+19	Update@2	AppleAPFSVolume		
+20	AppleAPFSVolumeBSDClient	AppleAPFSVolumeBSDClient	com.apple.filesystems.apfs	
+11	NS_02	AppleNVMeNamespaceDevice		
+11	NS_03	AppleNVMeEAN		
+12	AppleNVMeEANUC	AppleNVMeEANUC		
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	RTBuddyTraceKitEndpoint	RTBuddyTraceKitEndpoint		
+9	ANS2Endpoint1	RTBuddyEndpointService		
+9	ANS2Endpoint2	RTBuddyEndpointService		
+5	sart-ans@75C50000	AppleARMIODevice		sart,coastguard
+6	IOCoastGuardSARTMapper	IOCoastGuardSARTMapper	com.apple.driver.AppleSART	
+5	smc@7C600000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-smc-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(SMC)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	SMCEndpoint1	RTBuddyEndpointService		
+10	AppleSMCKeysEndpoint	AppleSMCKeysEndpoint	com.apple.driver.AppleSMC	
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUPowerSensor	AppleARMPMUPowerSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	AppleARMPMUTempSensor	AppleARMPMUTempSensor		
+11	smc-pmu	AppleSMCInterface		smc-pmu
+12	AppleSMCPMU	AppleSMCPMU	com.apple.driver.AppleSMC	
+11	smc-charger-util-0	AppleSMCInterface		smc-charger-util
+12	AppleSMCChargerUtil	AppleSMCChargerUtil	com.apple.driver.AppleSMC	
+11	smc-charger-util-1	AppleSMCInterface		smc-charger-util
+12	AppleSMCChargerUtil	AppleSMCChargerUtil	com.apple.driver.AppleSMC	
+11	smc-charger-util	AppleSMCInterface		
+12	AppleSMCChargerUtil	AppleSMCChargerUtil	com.apple.driver.AppleSMC	
+11	AppleSmartBatteryManager	AppleSmartBatteryManager	com.apple.driver.AppleSmartBatteryManager	
+12	AppleSmartBattery	AppleSmartBattery		
+11	AppleSMCClient	AppleSMCClient		
+11	AppleSMCClient	AppleSMCClient		
+11	AppleSMCClient	AppleSMCClient		
+11	AppleSMCClient	AppleSMCClient		
+11	AppleSMCClient	AppleSMCClient		
+11	AppleSMCClient	AppleSMCClient		
+11	AppleSMCClient	AppleSMCClient		
+11	AppleSMCClient	AppleSMCClient		
+5	aon-ptd@7C840000	AppleARMIODevice		ptd,v1
+6	ApplePTD	ApplePTD	com.apple.driver.ApplePTD	
+5	pmgrtools	AppleARMIODevice		pmgrtools
+5	uart0@95200000	AppleARMIODevice		uart-1,samsung
+6	AppleSamsungSerial	AppleSamsungSerial	com.apple.driver.AppleSamsungSerial	
+7	debug-console	AppleSimpleUARTSync		
+8	AppleOnboardSerialBSDClient	AppleOnboardSerialBSDClient	com.apple.driver.AppleOnboardSerial	
+8	IOSerialBSDClient	IOSerialBSDClient	com.apple.iokit.IOSerialFamily	
+5	dockchannel-uart@78128000	AppleARMIODevice		aapl,dock-channels
+6	AppleSerialShim	AppleSerialShim	com.apple.driver.AppleSerialShim	
+5	dockchannel-mtp@84B00000	AppleARMIODevice		dockchannel,t8002
+6	AppleDockChannel	AppleDockChannel	com.apple.driver.AppleDockChannel	
+7	mtp-transport	AppleDockChannelDevice		aht-hibernator
+8	AppleHIDTransportHibernator	AppleHIDTransportHibernator	com.apple.driver.AppleHIDTransportFIFO	
+8	AIDImageDownloader	AIDImageDownloader		
+8	AIDImageDownloader	AIDImageDownloader		
+8	AIDImageDownloader	AIDImageDownloader		
+8	AppleHIDTransportDeviceFIFO	AppleHIDTransportDeviceFIFO		
+9	AppleHIDTransportBootloaderRTBuddy	AppleHIDTransportBootloaderRTBuddy		
+9	AppleHIDTransportProtocolSCMFIFO	AppleHIDTransportProtocolSCMFIFO		
+10	comm	AppleHIDTransportManagement		
+10	multi-touch	AppleHIDTransportInterface		
+11	AppleHIDTransportBootloaderCBOR	AppleHIDTransportBootloaderCBOR		
+11	AppleHIDTransportHIDDevice	AppleHIDTransportHIDDevice	com.apple.driver.AppleHIDTransport	
+12	IOHIDInterface	IOHIDInterface		
+13	AppleMultitouchTrackpadHIDEventDriver	AppleMultitouchTrackpadHIDEventDriver	com.apple.driver.AppleTopCaseHIDEventDriver	
+14	AppleMultitouchDevice	AppleMultitouchDevice		
+10	mtp	AppleHIDTransportInterface		
+11	AppleHIDTransportHIDDevice	AppleHIDTransportHIDDevice	com.apple.driver.AppleHIDTransport	
+12	IOHIDInterface	IOHIDInterface		
+10	stm	AppleHIDTransportInterface		
+11	AppleHIDTransportBootloaderHIDDevice	AppleHIDTransportBootloaderHIDDevice		
+11	AppleHIDTransportHIDDevice	AppleHIDTransportHIDDevice	com.apple.driver.AppleHIDTransport	
+12	IOHIDInterface	IOHIDInterface		
+13	AppleDeviceManagementHIDEventService	AppleDeviceManagementHIDEventService	com.apple.driver.AppleTopCaseHIDEventDriver	
+10	keyboard	AppleHIDTransportInterface		
+11	AppleHIDTransportHIDDevice	AppleHIDTransportHIDDevice	com.apple.driver.AppleHIDTransport	
+12	IOHIDInterface	IOHIDInterface		
+13	AppleHIDKeyboardEventDriverV2	AppleHIDKeyboardEventDriverV2	com.apple.driver.AppleHIDKeyboard	
+10	tp-accel	AppleHIDTransportInterface		
+11	AppleHIDTransportHIDDevice	AppleHIDTransportHIDDevice	com.apple.driver.AppleHIDTransport	
+12	IOHIDInterface	IOHIDInterface		
+10	actuator	AppleHIDTransportInterface		
+11	AppleHIDTransportHIDDevice	AppleHIDTransportHIDDevice	com.apple.driver.AppleHIDTransport	
+12	IOHIDInterface	IOHIDInterface		
+13	AppleActuatorHIDEventDriver	AppleActuatorHIDEventDriver	com.apple.driver.AppleActuatorDriver	
+14	AppleActuatorDevice	AppleActuatorDevice		
+5	mtp@84600000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-mtp-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(MTP)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	RTBuddyTraceKitEndpoint	RTBuddyTraceKitEndpoint		
+5	dart-mtp@84800000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-mtp@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	mtp-aop-mux	AppleARMIODevice		hid-transport,mux
+5	qspi@95118000	AppleARMIODevice		qspi,qspimc
+6	AppleQSPIMCController	AppleQSPIMCController	com.apple.driver.AppleQSPIMC	
+7	spinor@0	AppleARMQuadSPIDevice		nor-flash,spi
+8	AppleARMSPIFlashController	AppleARMSPIFlashController	com.apple.driver.AppleARMPlatform	
+9	firmware@0	AppleARMNORFlashDevice		iboot,boot
+10	AppleEmbeddedSimpleSPINORFlasherDriver	AppleEmbeddedSimpleSPINORFlasherDriver	com.apple.AppleEmbeddedSimpleSPINORFlasher	
+9	anvram@700000	AppleARMNORFlashDevice		nvram,nor
+10	AppleARMNORNVRAM	AppleARMNORNVRAM	com.apple.driver.AppleARMPlatform	
+9	syscfg@680000	AppleARMNORFlashDevice		diagnostic-data,format1
+10	AppleDiagnosticDataAccessReadOnly	AppleDiagnosticDataAccessReadOnly	com.apple.driver.AppleDiagnosticDataAccessReadOnly	
+5	i2c2@95018000	AppleARMIODevice		i2c,t8101,i2c,s5l8940x,iic,soft
+6	AppleS5L8940XI2CController	AppleS5L8940XI2CController	com.apple.driver.AppleS5L8940XI2C	
+7	atcrt0@18	AppleARMIICDevice		atcrt
+8	AppleTypeCRetimer	AppleTypeCRetimer	com.apple.driver.AppleTypeCRetimer	
+7	atcrt1@19	AppleARMIICDevice		atcrt
+8	AppleTypeCRetimer	AppleTypeCRetimer	com.apple.driver.AppleTypeCRetimer	
+5	atc-phy0@2A90000	AppleARMIODevice		atc-phy,t8142,atc-phy,t8132
+6	AppleT8132TypeCPhy@0	AppleT8132TypeCPhy	com.apple.driver.AppleT8132TypeCPhy	
+5	dart-usb0@2F00000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-usb0@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	usb-drd0@2280000	AppleARMIODevice		usb-drd,t8142
+6	AppleT8142USBXHCI@00000000	AppleT8142USBXHCI	com.apple.driver.usb.AppleSynopsysUSB40XHCI	
+7	usb-drd0-port-hs@00100000	AppleUSB20XHCIARMPort		
+7	usb-drd0-port-ss@00200000	AppleUSB30XHCIARMPort		
+8	AX88179B@00200000	IOUSBHostDevice		
+9	AppleUSBCDCCompositeDevice	AppleUSBCDCCompositeDevice	com.apple.driver.usb.cdc	
+9	IOUSBHostInterface@0	IOUSBHostInterface		
+10	AppleUSBNCMControl	AppleUSBNCMControl	com.apple.driver.usb.cdc.ncm	
+9	IOUSBHostInterface@1	IOUSBHostInterface		
+10	AppleUSBNCMData	AppleUSBNCMData	com.apple.driver.usb.cdc.ncm	
+11	en5	IOEthernetInterface		
+12	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+6	AppleT8142USBXDCI@0	AppleT8142USBXDCI	com.apple.driver.AppleUSBXDCIARM	
+7	IOUSBDeviceConfigurator	IOUSBDeviceConfigurator	com.apple.iokit.IOUSBDeviceFamily	
+7	AppleUSBNCMControl@0	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMControl@0	AppleUSBDeviceNCMControl	com.apple.driver.AppleUSBDeviceNCM	
+7	AppleUSBNCMData@1	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMData	AppleUSBDeviceNCMData	com.apple.driver.AppleUSBDeviceNCM	
+9	en2	IOEthernetInterface		
+10	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+7	AppleUSBNCMControlAux@2	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMControl@2	AppleUSBDeviceNCMControl	com.apple.driver.AppleUSBDeviceNCM	
+7	AppleUSBNCMDataAux@3	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMData	AppleUSBDeviceNCMData	com.apple.driver.AppleUSBDeviceNCM	
+9	anpi0	AppleUSBDeviceNCMPrivateEthernetInterface		
+10	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+5	atc-phy1@AA90000	AppleARMIODevice		atc-phy,t8142,atc-phy,t8132
+6	AppleT8132TypeCPhy@1	AppleT8132TypeCPhy	com.apple.driver.AppleT8132TypeCPhy	
+5	dart-usb1@AF00000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-usb1@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	usb-drd1@A280000	AppleARMIODevice		usb-drd,t8142
+6	AppleT8142USBXHCI@01000000	AppleT8142USBXHCI	com.apple.driver.usb.AppleSynopsysUSB40XHCI	
+7	usb-drd1-port-hs@01100000	AppleUSB20XHCIARMPort		
+7	usb-drd1-port-ss@01200000	AppleUSB30XHCIARMPort		
+6	AppleT8142USBXDCI@1	AppleT8142USBXDCI	com.apple.driver.AppleUSBXDCIARM	
+7	IOUSBDeviceConfigurator	IOUSBDeviceConfigurator	com.apple.iokit.IOUSBDeviceFamily	
+7	AppleUSBNCMControl@0	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMControl@0	AppleUSBDeviceNCMControl	com.apple.driver.AppleUSBDeviceNCM	
+7	AppleUSBNCMData@1	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMData	AppleUSBDeviceNCMData	com.apple.driver.AppleUSBDeviceNCM	
+9	en3	IOEthernetInterface		
+10	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+7	AppleUSBNCMControlAux@2	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMControl@2	AppleUSBDeviceNCMControl	com.apple.driver.AppleUSBDeviceNCM	
+7	AppleUSBNCMDataAux@3	IOUSBDeviceInterface		
+8	AppleUSBDeviceNCMData	AppleUSBDeviceNCMData	com.apple.driver.AppleUSBDeviceNCM	
+9	anpi1	AppleUSBDeviceNCMPrivateEthernetInterface		
+10	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+5	nub-spmi0@78714000	AppleARMIODevice		aapl,spmi
+6	AppleSPMIController	AppleSPMIController	com.apple.driver.AppleSPMI	
+7	pmu-main@E	AppleARMSPMIDevice		pmu,spmi,pmu,abbey
+8	ApplePMUFirmwareDriver	ApplePMUFirmwareDriver	com.apple.driver.ApplePMUFirmwareDriver	
+8	AppleDialogSPMIPMU	AppleDialogSPMIPMU	com.apple.driver.AppleSPMIPMU	
+9	AppleDialogSPMIPMURTC	AppleDialogSPMIPMURTC	com.apple.driver.AppleSPMIPMU	
+7	btm@E	AppleARMSPMIDevice		btm,phone
+8	AppleBTM	AppleBTM	com.apple.driver.AppleBTM	
+9	IOHIDInterface	IOHIDInterface		
+5	nub-spmi1@78614000	AppleARMIODevice		aapl,spmi
+6	AppleSPMIController	AppleSPMIController	com.apple.driver.AppleSPMI	
+7	pmu-aux@E	AppleARMSPMIDevice		pmu,spmi,pmu,club
+8	ApplePMUFirmwareDriver	ApplePMUFirmwareDriver	com.apple.driver.ApplePMUFirmwareDriver	
+8	AppleDialogSPMIPMU	AppleDialogSPMIPMU	com.apple.driver.AppleSPMIPMU	
+5	nub-spmi-a0@78908000	AppleARMIODevice		aapl,spmi
+6	AppleSPMIController	AppleSPMIController	com.apple.driver.AppleSPMI	
+7	hpm0@C	AppleARMSPMIDevice		usbc,sn201202x,spmi
+8	AppleHPMARMSPMI	AppleHPMARMSPMI	com.apple.driver.AppleHPM	
+9	AppleHPMDeviceHALType3@C	AppleHPMDeviceHALType3		
+10	Port-USB-C@1	AppleHPMInterfaceType10	com.apple.driver.AppleHPM	
+11	CC	IOPortTransportStateCC		
+11	LDCM	AppleHPMLDCMType2		
+11	USB3	IOPortTransportStateUSB3		
+11	USB2	IOPortTransportStateUSB2		
+7	hpm1@A	AppleARMSPMIDevice		usbc,sn201202x,spmi
+8	AppleHPMARMSPMI	AppleHPMARMSPMI	com.apple.driver.AppleHPM	
+9	AppleHPMDeviceHALType3@A	AppleHPMDeviceHALType3		
+10	Port-USB-C@2	AppleHPMInterfaceType10	com.apple.driver.AppleHPM	
+11	CC	IOPortTransportStateCC		
+11	LDCM	AppleHPMLDCMType2		
+7	hpm5@8	AppleARMSPMIDevice		usbc,sn201202x,spmi
+8	AppleHPMARMSPMI	AppleHPMARMSPMI	com.apple.driver.AppleHPM	
+9	AppleHPMDeviceHALType3@8	AppleHPMDeviceHALType3	com.apple.driver.AppleHPM	
+11	CC	IOPortTransportStateCC		
+5	disp0@74000000	AppleARMIODevice		disp0,t8142
+6	IOMobileFramebufferShim	IOMobileFramebufferShim	com.apple.driver.AppleMobileDispH17G-DCP	
+5	dcp0-expert@763AC050	AppleARMIODevice		dcp-expert-v1
+6	AppleDCPExpert	AppleDCPExpert	com.apple.driver.AppleDCP	
+5	dcp@76E00000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-dcp-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(DCP)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+10	AFKFirmwareService	AFKFirmwareService	com.apple.driver.AppleFirmwareKit	
+9	DCPEndpoint1	RTBuddyEndpointService		
+10	AFKDCPEndpoint1	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	powerlog-service	AFKEPInterfaceKextV2		
+12	system	AFKEPInterfaceKextV2		
+9	DCPEndpoint3	RTBuddyEndpointService		
+10	AFKDCPEndpoint3	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dcpexpert-service	AFKEPInterfaceKextV2		
+9	DCPEndpoint4	RTBuddyEndpointService		
+10	AFKDCPEndpoint4	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0-service	AFKEPInterfaceKextV2		
+9	DCPEndpoint5	RTBuddyEndpointService		
+10	AFKDCPEndpoint5	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0:dcpav-controller-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVControllerProxy	DCPAVControllerProxy	com.apple.driver.DCPAVFamilyProxy	
+12	disp0:dcpdp-controller-epic:0	AFKEPInterfaceKextV2		
+13	DCPDPControllerProxy	DCPDPControllerProxy	com.apple.driver.DCPDPFamilyProxy	
+9	DCPEndpoint6	RTBuddyEndpointService		
+10	AFKDCPEndpoint6	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0:dcpav-power-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVPowerControllerProxy	DCPAVPowerControllerProxy	com.apple.driver.DCPAVFamilyProxy	
+9	DCPEndpoint7	RTBuddyEndpointService		
+10	AFKDCPEndpoint7	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0:dcpav-sac-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVRemoteSACControllerProxy	DCPAVRemoteSACControllerProxy	com.apple.driver.DCPAVFamilyProxy	
+9	DCPEndpoint8	RTBuddyEndpointService		
+10	AFKDCPEndpoint8	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0:dcpav-device-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVDeviceProxy	DCPAVDeviceProxy	com.apple.driver.DCPAVFamilyProxy	
+12	disp0:dcpdp-device-epic:0	AFKEPInterfaceKextV2		
+13	DCPDPDeviceProxy	DCPDPDeviceProxy	com.apple.driver.DCPDPFamilyProxy	
+9	DCPEndpoint9	RTBuddyEndpointService		
+10	AFKDCPEndpoint9	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0:dcpav-service-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVServiceProxy	DCPAVServiceProxy	com.apple.driver.DCPAVFamilyProxy	
+12	disp0:dcpdp-service-epic:0	AFKEPInterfaceKextV2		
+13	DCPDPServiceProxy	DCPDPServiceProxy	com.apple.driver.DCPDPFamilyProxy	
+9	DCPEndpoint10	RTBuddyEndpointService		
+10	AFKDCPEndpoint10	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0:dcpav-video-interface-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVVideoInterfaceProxy	DCPAVVideoInterfaceProxy	com.apple.driver.DCPAVFamilyProxy	
+9	DCPEndpoint11	RTBuddyEndpointService		
+10	AFKDCPEndpoint11	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEndpoint12	RTBuddyEndpointService		
+10	AFKDCPEndpoint12	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0:dcpdptx-hdcp-interface:0	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemoteHDCPInterfaceProxy	AppleDCPDPTXRemoteHDCPInterfaceProxy	com.apple.driver.AppleDCPDPTXProxy	
+9	DCPEndpoint13	RTBuddyEndpointService		
+10	AFKDCPEndpoint13	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	CBAPToDCPService	AFKEPInterfaceKextV2		
+9	DCPEndpoint14	RTBuddyEndpointService		
+10	AFKDCPEndpoint14	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	md-manager	AFKEPInterfaceKextV2		
+13	AFKLocalMemoryDescriptorManager	AFKLocalMemoryDescriptorManager	com.apple.driver.AppleFirmwareKit	
+9	DCPEndpoint24	RTBuddyEndpointService		
+10	AppleDCPLinkServiceSoC	AppleDCPLinkServiceSoC	com.apple.driver.AppleMobileDispH17G-DCP	
+5	dart-dcp@76340000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-dcp@17	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	dart-disp0@76300000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-disp0@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-disp0-piodma@10	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	dcp-sac-controller	AppleARMIODevice		
+6	DCPAVSACController	DCPAVSACController	com.apple.driver.DCPAVFamilyProxy	
+5	dart-disp0-isoc@76180000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-disp0-dpa@1E	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	admac-disp0@76140000	AppleARMIODevice		admac,t8142
+6	IODMAController0000011A	AudioDMAController	com.apple.driver.AudioDMAController-T8142	
+7	DAI0TX	AudioDMAChannel		
+5	dp-audio0	AppleARMIODevice		
+6	DCPAVAudioDMADelegate	DCPAVAudioDMADelegate	com.apple.driver.DCPAVFamilyProxy	
+5	admac-disp0-ced-ssw@762F4000	AppleARMIODevice		admacled,t8142
+6	AudioDMACLLTEscalationDetectorDISP-I-ISOC	AudioDMACLLTEscalationDetector	com.apple.driver.AudioDMACLLTEscalationDetector-T8142	
+5	dispext0@F4000000	AppleARMIODevice		dispext0,t8142
+6	IOMobileFramebufferShim	IOMobileFramebufferShim	com.apple.driver.AppleMobileDispH17G-DCP	
+5	dcpext0-expert@F63AC050	AppleARMIODevice		dcp-expert-v1
+6	AppleDCPExpert	AppleDCPExpert	com.apple.driver.AppleDCP	
+5	dcpext0@F6E00000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-dcpext0-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(DCPEXT0)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+9	DCPEXT0Endpoint1	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint1	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	powerlog-service	AFKEPInterfaceKextV2		
+12	system	AFKEPInterfaceKextV2		
+9	DCPEXT0Endpoint3	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint3	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dcpexpert-service	AFKEPInterfaceKextV2		
+9	DCPEXT0Endpoint4	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint4	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0-service	AFKEPInterfaceKextV2		
+9	DCPEXT0Endpoint5	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint5	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dispext0:dcpav-controller-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVControllerProxy	DCPAVControllerProxy	com.apple.driver.DCPAVFamilyProxy	
+12	dispext0:dcpdp-controller-epic:0	AFKEPInterfaceKextV2		
+13	DCPDPControllerProxy	DCPDPControllerProxy	com.apple.driver.DCPDPFamilyProxy	
+12	dispext0:dcpav-controller-epic:1	AFKEPInterfaceKextV2		
+13	DCPAVControllerProxy	DCPAVControllerProxy	com.apple.driver.DCPAVFamilyProxy	
+12	dispext0:dcpdp-controller-epic:1	AFKEPInterfaceKextV2		
+13	DCPDPControllerProxy	DCPDPControllerProxy	com.apple.driver.DCPDPFamilyProxy	
+9	DCPEXT0Endpoint6	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint6	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT0Endpoint7	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint7	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT0Endpoint8	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint8	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT0Endpoint9	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint9	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT0Endpoint10	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint10	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT0Endpoint11	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint11	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dispext0:dcpdptx-port-epic:0	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemotePortProxy	AppleDCPDPTXRemotePortProxy	com.apple.driver.AppleDCPDPTXProxy	
+14	AppleDCPDPTXRemotePortUFP(iop-dcpext0-nub)	AppleDCPDPTXRemotePortUFP		
+12	dispext0:dcpdptx-port-epic:1	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemotePortProxy	AppleDCPDPTXRemotePortProxy	com.apple.driver.AppleDCPDPTXProxy	
+14	AppleDCPDPTXRemotePortUFP(iop-dcpext0-nub)	AppleDCPDPTXRemotePortUFP		
+9	DCPEXT0Endpoint12	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint12	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dispext0:dcpdptx-hdcp-interface:0	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemoteHDCPInterfaceProxy	AppleDCPDPTXRemoteHDCPInterfaceProxy	com.apple.driver.AppleDCPDPTXProxy	
+12	dispext0:dcpdptx-hdcp-interface:1	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemoteHDCPInterfaceProxy	AppleDCPDPTXRemoteHDCPInterfaceProxy	com.apple.driver.AppleDCPDPTXProxy	
+9	DCPEXT0Endpoint13	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint13	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT0Endpoint14	RTBuddyEndpointService		
+10	AFKDCPEXT0Endpoint14	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	md-manager	AFKEPInterfaceKextV2		
+13	AFKLocalMemoryDescriptorManager	AFKLocalMemoryDescriptorManager	com.apple.driver.AppleFirmwareKit	
+9	DCPEXT0Endpoint24	RTBuddyEndpointService		
+10	AppleDCPLinkServiceSoC	AppleDCPLinkServiceSoC	com.apple.driver.AppleMobileDispH17G-DCP	
+5	dart-dcpext0@F6340000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-dcpext0@17	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	dart-dispext0@F6300000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-dispext0@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-dispext0-piodma@10	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	dart-dispext0-isoc@F6180000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-dispext0-dpa@1E	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	admac-dispext0@F6140000	AppleARMIODevice		admac,t8142
+6	IODMAController00000128	AudioDMAController	com.apple.driver.AudioDMAController-T8142	
+7	DAX0TX	AudioDMAChannel		
+5	dp-audio1	AppleARMIODevice		
+6	DCPAVAudioDMADelegate	DCPAVAudioDMADelegate	com.apple.driver.DCPAVFamilyProxy	
+5	admac-dispext0-ced-ssw@F62F4000	AppleARMIODevice		admacled,t8142
+6	AudioDMACLLTEscalationDetectorDISP-E0-ISOC	AudioDMACLLTEscalationDetector	com.apple.driver.AudioDMACLLTEscalationDetector-T8142	
+5	dispext1@98000000	AppleARMIODevice		dispext1,t8142
+6	IOMobileFramebufferShim	IOMobileFramebufferShim	com.apple.driver.AppleMobileDispH17G-DCP	
+5	dcpext1-expert@9A3AC050	AppleARMIODevice		dcp-expert-v1
+6	AppleDCPExpert	AppleDCPExpert	com.apple.driver.AppleDCP	
+5	dcpext1@9AE00000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-dcpext1-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(DCPEXT1)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyIOReportingEndpoint	RTBuddyIOReportingEndpoint		
+9	DCPEXT1Endpoint1	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint1	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	powerlog-service	AFKEPInterfaceKextV2		
+12	system	AFKEPInterfaceKextV2		
+9	DCPEXT1Endpoint3	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint3	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dcpexpert-service	AFKEPInterfaceKextV2		
+9	DCPEXT1Endpoint4	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint4	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	disp0-service	AFKEPInterfaceKextV2		
+9	DCPEXT1Endpoint5	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint5	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dispext1:dcpav-controller-epic:0	AFKEPInterfaceKextV2		
+13	DCPAVControllerProxy	DCPAVControllerProxy	com.apple.driver.DCPAVFamilyProxy	
+12	dispext1:dcpdp-controller-epic:0	AFKEPInterfaceKextV2		
+13	DCPDPControllerProxy	DCPDPControllerProxy	com.apple.driver.DCPDPFamilyProxy	
+12	dispext1:dcpav-controller-epic:1	AFKEPInterfaceKextV2		
+13	DCPAVControllerProxy	DCPAVControllerProxy	com.apple.driver.DCPAVFamilyProxy	
+12	dispext1:dcpdp-controller-epic:1	AFKEPInterfaceKextV2		
+13	DCPDPControllerProxy	DCPDPControllerProxy	com.apple.driver.DCPDPFamilyProxy	
+9	DCPEXT1Endpoint6	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint6	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT1Endpoint7	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint7	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT1Endpoint8	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint8	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT1Endpoint9	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint9	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT1Endpoint10	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint10	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT1Endpoint11	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint11	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dispext1:dcpdptx-port-epic:0	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemotePortProxy	AppleDCPDPTXRemotePortProxy	com.apple.driver.AppleDCPDPTXProxy	
+14	AppleDCPDPTXRemotePortUFP(iop-dcpext1-nub)	AppleDCPDPTXRemotePortUFP		
+12	dispext1:dcpdptx-port-epic:1	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemotePortProxy	AppleDCPDPTXRemotePortProxy	com.apple.driver.AppleDCPDPTXProxy	
+14	AppleDCPDPTXRemotePortUFP(iop-dcpext1-nub)	AppleDCPDPTXRemotePortUFP		
+9	DCPEXT1Endpoint12	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint12	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	dispext1:dcpdptx-hdcp-interface:0	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemoteHDCPInterfaceProxy	AppleDCPDPTXRemoteHDCPInterfaceProxy	com.apple.driver.AppleDCPDPTXProxy	
+12	dispext1:dcpdptx-hdcp-interface:1	AFKEPInterfaceKextV2		
+13	AppleDCPDPTXRemoteHDCPInterfaceProxy	AppleDCPDPTXRemoteHDCPInterfaceProxy	com.apple.driver.AppleDCPDPTXProxy	
+9	DCPEXT1Endpoint13	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint13	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+9	DCPEXT1Endpoint14	RTBuddyEndpointService		
+10	AFKDCPEXT1Endpoint14	DCPEndpointV2	com.apple.driver.AppleDCP	
+11	AFKEPInterfaceServiceKextV2	AFKEPInterfaceServiceKextV2	com.apple.driver.AppleDCP	
+12	md-manager	AFKEPInterfaceKextV2		
+13	AFKLocalMemoryDescriptorManager	AFKLocalMemoryDescriptorManager	com.apple.driver.AppleFirmwareKit	
+9	DCPEXT1Endpoint24	RTBuddyEndpointService		
+10	AppleDCPLinkServiceSoC	AppleDCPLinkServiceSoC	com.apple.driver.AppleMobileDispH17G-DCP	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+5	dart-dcpext1@9A340000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-dcpext1@17	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	dart-dispext1@9A300000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-dispext1@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-dispext1-piodma@10	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	dart-dispext1-isoc@9A180000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-dispext1-dpa@1E	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	admac-dispext1@9A140000	AppleARMIODevice		admac,t8142
+6	IODMAController00000136	AudioDMAController	com.apple.driver.AudioDMAController-T8142	
+7	DAX0TX	AudioDMAChannel		
+5	dp-audio2	AppleARMIODevice		
+6	DCPAVAudioDMADelegate	DCPAVAudioDMADelegate	com.apple.driver.DCPAVFamilyProxy	
+5	admac-dispext1-ced-ssw@9A2F4000	AppleARMIODevice		admacled,t8142
+6	AudioDMACLLTEscalationDetectorDISP-E1-ISOC	AudioDMACLLTEscalationDetector	com.apple.driver.AudioDMACLLTEscalationDetector-T8142	
+5	dptx0-aux@8A760000	AppleARMIODevice		dptx-aux,t8142
+6	AppleAUXDPTX(dptx0-aux)	AppleAUXDPTX	com.apple.driver.AppleDPTX	
+7	dptx0-aux-core@0	AppleDPTXNub		dptx-core,t8103
+8	AppleDPTXController(dptx0-aux-core)	AppleDPTXController	com.apple.driver.AppleDPTX	
+7	dptx0-aux-ufp	AppleDPTXNub		dptx-ufp-aux,t8142
+8	AppleDPTXCrossbarAUXOnlyUFP(dptx0-aux-ufp)	AppleDPTXCrossbarAUXOnlyUFP	com.apple.driver.AppleDPTX	
+5	dptx1-aux@8A764000	AppleARMIODevice		dptx-aux,t8142
+6	AppleAUXDPTX(dptx1-aux)	AppleAUXDPTX	com.apple.driver.AppleDPTX	
+7	dptx1-aux-core@0	AppleDPTXNub		dptx-core,t8103
+8	AppleDPTXController(dptx1-aux-core)	AppleDPTXController	com.apple.driver.AppleDPTX	
+7	dptx1-aux-ufp	AppleDPTXNub		dptx-ufp-aux,t8142
+8	AppleDPTXCrossbarAUXOnlyUFP(dptx1-aux-ufp)	AppleDPTXCrossbarAUXOnlyUFP	com.apple.driver.AppleDPTX	
+5	scaler0@F5000000	AppleARMIODevice		scaler,t8101,scaler,s5l8960x
+6	AppleM2ScalerCSCDriver	AppleM2ScalerCSCDriver	com.apple.driver.AppleM2ScalerCSCDriver	
+5	dart-scaler@F5260000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-scaler@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-scaler-piodma@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	jpeg0@F1000000	AppleARMIODevice		jpeg,t8101,jpeg,s5l8920x
+6	AppleJPEGDriver	AppleJPEGDriver	com.apple.driver.AppleJPEGDriver	
+5	jpeg1@F1060000	AppleARMIODevice		jpeg,t8101,jpeg,s5l8920x
+6	AppleJPEGDriver	AppleJPEGDriver	com.apple.driver.AppleJPEGDriver	
+5	dart-jpeg@F1020000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-jpeg0@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-jpeg1@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	ave@71100000	AppleARMIODevice		ave2
+6	AppleAVE2Driver	AppleAVE2Driver	com.apple.driver.AppleAVE2	
+5	dart-ave@71080000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-ave@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	avd@F0000000	AppleARMIODevice		avd,t8103
+6	AppleAVD	AppleAVD	com.apple.driver.AppleAVD	
+5	dart-avd@F1020000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-avd@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-avd-piodma@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-avd-adsbuf@2	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	apr@91000000	AppleARMIODevice		apr,l0
+6	AppleProResHW	AppleProResHW	com.apple.driver.AppleProResHW	
+5	dart-apr@91020000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-apr-scdc@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-apr-ve@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	dart-scdc@91040000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-scdc@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	isp@90000000	AppleARMIODevice		isp,isp-generic-ex,isp,s5l8960x
+6	AppleH16CamIn	AppleH16CamIn	com.apple.driver.AppleH16CameraInterface	
+5	dart-isp@928C0000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-isp@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-isp-mpm@C	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-isp-epipe0-exclave@4	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-isp-epipe1-exclave@5	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-isp-piodma0-exclave@8	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-isp-piodma1-exclave@9	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	ane@10000000	AppleARMIODevice		ane,t8132exclave
+6	H11ANE	H11ANEIn	com.apple.driver.AppleH16ANEInterface	
+7	ANEClientHints	ANEClientHints		
+6	ANEExclaveProxy	ANEExclaveProxy		
+5	dart-ane@11800000	AppleARMIODevice		dart,t8110
+6	AppleT8110DART	AppleT8110DART	com.apple.driver.AppleT8110DART	
+7	mapper-ane@0	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-iso1@1	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-iso2@2	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-iso3@3	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-iso4@4	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-iso5@5	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-iso6@6	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-iso7@7	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+7	mapper-ane-mpm@B	IODARTMapperNub		iommu-mapper
+8	IODARTMapper	IODARTMapper	com.apple.driver.IODARTFamily	
+5	sgx@70000000	AppleARMIODevice		gpu,t8142
+6	AGXAcceleratorG17G	AGXAcceleratorG17G	com.apple.AGXG17G	
+5	gfx-asc@72600000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-gfx-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(GFX)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+10	AGXFirmwareKextG17RTBuddy	AGXFirmwareKextG17RTBuddy	com.apple.AGXFirmwareKextG17GRTBuddy	
+9	GFXEndpoint1	RTBuddyEndpointService		
+9	GFXEndpoint2	RTBuddyEndpointService		
+5	gfx1-asc@72E00000	AppleARMIODevice		iop,ascwrap-v6
+6	AppleASCWrapV6	AppleASCWrapV6	com.apple.driver.AppleA7IOP-ASCWrap-v6	
+7	iop-gfx1-nub	AppleA7IOPNub		iop-nub,rtbuddy-v2
+8	RTBuddy(GFX1)	RTBuddy	com.apple.driver.RTBuddy	
+9	RTBuddyService	RTBuddyService	com.apple.driver.RTBuddy	
+10	AGXFirmwareKextG17RTBuddy	AGXFirmwareKextG17RTBuddy	com.apple.AGXFirmwareKextG17GRTBuddy	
+9	GFX1Endpoint1	RTBuddyEndpointService		
+9	GFX1Endpoint2	RTBuddyEndpointService		
+5	mapper-gfx-asc	AppleARMIODevice		iommu-mapper,gfx
+6	AGXArmFirmwareMapper	AGXArmFirmwareMapper	com.apple.AGXG17G	
+5	iop-audio-controller	AppleARMIODevice		iop-audio,controller
+6	IOPAudioController	IOPAudioController	com.apple.iokit.IOPAudioDriverFamily	
+7	audio-hp-mic	IOPAudioNode		iop-adma-stream,leap
+8	AppleIOPADMAStream@audio-hp-mic	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	audio-hp-mic@4201	AppleARMIISDevice	com.apple.driver.AppleEmbeddedAudio	audio-data,external
+7	audio-mca-loopback	IOPAudioNode		iop-adma-stream,mca
+8	AppleIOPADMAStream@audio-mca-loopback	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	audio-mca-loopback@1201	AppleARMIISDevice		audio-data,audio-loopback
+10	Loopback	AppleSecondaryAudio	com.apple.driver.AppleEmbeddedAudio	
+7	audio-leap-internal-loopback	IOPAudioNode		iop-adma-stream,leap
+8	AppleIOPADMAStream@audio-leap-internal-loopback	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	audio-leap-internal-loopback@4201	AppleARMIISDevice	com.apple.driver.AppleEmbeddedAudio	audio-data,external
+7	audio-speaker	IOPAudioNode		iop-adma-stream,mca
+8	AppleIOPADMAStream@audio-speaker	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	audio-speaker@201	AppleARMIISDevice		audio-data,sn012776
+10	Speaker	AppleEmbeddedAudioDevice		
+7	audio-speaker-tap	IOPAudioNode		iop-adma-stream,mca
+8	AppleIOPADMAStream@audio-speaker-tap	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	audio-speaker-tap@201	AppleARMIISDevice		audio-data,external
+10	SpeakerTap	AppleExternalSecondaryAudio	com.apple.driver.AppleEmbeddedAudio	
+7	audio-codec-output	IOPAudioNode		iop-adma-stream,mca
+8	AppleIOPADMAStream@audio-codec-output	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	audio-codec-output@1301	AppleARMIISDevice		audio-data,cs42l84
+7	audio-codec-input	IOPAudioNode		iop-adma-stream,mca
+8	AppleIOPADMAStream@audio-codec-input	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	audio-codec-input@1301	AppleARMIISDevice	com.apple.driver.AppleEmbeddedAudio	audio-data,cs42l84-input
+7	lp-mic-device	IOPAudioNode		iop-audio,lp-mic-device
+8	IOPAudioLPMicDevice	IOPAudioLPMicDevice	com.apple.driver.IOPAudioLPMicDevice	
+7	lp-mic-io-buffer-device	IOPAudioNode		iop-audio,isolated-io-buffer-device
+8	IOPAudioIsolatedIOBufferDevice	IOPAudioIsolatedIOBufferDevice	com.apple.driver.IOPAudioIsolatedIOBufferDevice	
+7	siri-listening-device	IOPAudioNode		iop-audio,client-manager-device
+8	IOPAudioClientManagerDevice	IOPAudioClientManagerDevice	com.apple.driver.IOPAudioClientManagerDevice	
+7	lp-mic-injection-device	IOPAudioNode		iop-adma-stream,mca
+8	AppleIOPADMAStream@lp-mic-injection-device	AppleIOPADMAStream	com.apple.driver.AppleIOPADMAStream	
+9	lp-mic-injection-device@201	AppleARMIISDevice		audio-data,external
+10	LPMicInjection	AppleExternalSecondaryAudio	com.apple.driver.AppleEmbeddedAudio	
+5	admac-base-ns@83800000	AppleARMIODevice		admac-evolution,t8142
+6	IODMAController00000185	AudioDMAController	com.apple.driver.AudioDMAController-T8142	
+7	AudioDMAChannel@base-ns-adma-tx-0	AudioDMAChannel		
+8	base-ns-adma-tx-0@93808000	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@base-ns-adma-rx-0	AudioDMAChannel		
+8	base-ns-adma-rx-0@9380C000	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@base-ns-adma-rx-1	AudioDMAChannel		
+8	base-ns-adma-rx-1@9380C200	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@base-ns-adma-tx-2	AudioDMAChannel		
+8	base-ns-adma-tx-2@93808400	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@base-ns-adma-rx-2	AudioDMAChannel		
+8	base-ns-adma-rx-2@9380C400	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@base-ns-adma-tx-3	AudioDMAChannel		
+8	base-ns-adma-tx-3@93808600	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@base-ns-adma-rx-3	AudioDMAChannel		
+8	base-ns-adma-rx-3@9380C600	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@base-ns-adma-tx-5	AudioDMAChannel		
+8	base-ns-adma-tx-5@93808A00	ADMAChannelInterface		audio-dma-channel,v4p0
+5	admac-leap-ns@83300000	AppleARMIODevice		admac-evolution,t8142
+6	IODMAController0000018E	AudioDMAController	com.apple.driver.AudioDMAController-T8142	
+7	AudioDMAChannel@leap-ns-adma-rx-0	AudioDMAChannel		
+8	leap-ns-adma-rx-0@9330C000	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@leap-ns-adma-tx-4	AudioDMAChannel		
+8	leap-ns-adma-tx-4@93308800	ADMAChannelInterface		audio-dma-channel,v4p0
+7	AudioDMAChannel@leap-ns-adma-rx-4	AudioDMAChannel		
+8	leap-ns-adma-rx-4@9330C800	ADMAChannelInterface		audio-dma-channel,v4p0
+5	admac-aop-ced-ssw@83C80000	AppleARMIODevice		admacled,t8142
+6	AudioDMACLLTEscalationDetectorADMAC-A	AudioDMACLLTEscalationDetector	com.apple.driver.AudioDMACLLTEscalationDetector-T8142	
+5	admac-leap-s@83200000	AppleARMIODevice		admac-evolution,t8142
+6	IODMAController00000193	AudioDMAController	com.apple.driver.AudioDMAController-T8142	
+7	AudioDMAChannel@leap-s-adma-rx-0	AudioDMAChannel		
+8	leap-s-adma-rx-0@9320C000	ADMAChannelInterface		audio-dma-channel,v4p0
+5	admac-leap-s-rx-0-proxy@D3200000	AppleARMIODevice		admac-ec-proxy
+6	DMAChannelProxy@admac-leap-s-rx-0-proxy	DMAChannelProxy	com.apple.driver.DMAChannelProxy	
+5	audio-hp-mic-proxy	AppleARMIODevice		iisaudio,isolated-stream-proxy
+6	IISAudioIsolatedStreamECProxy	IISAudioIsolatedStreamECProxy	com.apple.driver.IISAudioIsolatedStreamECProxy	
+5	audio-shared-dart-proxy	AppleARMIODevice		
+6	SharedDARTMapperProxy	SharedDARTMapperProxy	com.apple.driver.AudioSharedDARTMapperProxy	
+5	smctempsensor0	AppleARMIODevice		smc-tempsensor
+6	AppleSMCSensorDispatcher	AppleSMCSensorDispatcher	com.apple.driver.AppleSMC	
+5	cpu-debug-interface	AppleARMIODevice		
+6	AppleARMLightEmUp	AppleARMLightEmUp	com.apple.driver.AppleARMPlatform	
+5	dbgCPU@79B00000	AppleARMIODevice		AppleDebugCPU
+5	aft	AppleARMIODevice		aft,t8120
+5	timesync	AppleARMIODevice		
+5	fillmore	AppleARMIODevice		fillmore,bt
+5	sapt	AppleARMIODevice		
+5	secure-repair@781F0000	AppleARMIODevice		secure-repair,1
+6	AppleSecureRepair	AppleSecureRepair	com.apple.driver.AppleSecureRepair	
+5	isp-exclave-s-proxy@E1800000	AppleARMIODevice		
+5	isp-exclave-proxy	AppleARMIODevice		isp,isp-exclave-proxy
+6	IOExclaveProxy	IOExclaveProxy		
+5	eic	AppleARMIODevice		
+5	apple-processor-trace	AppleARMIODevice		apple-processor-trace,t8142
+6	AppleProcessorTraceT8142	AppleProcessorTraceT8142	com.apple.driver.AppleProcessorTrace	
+7	AppleProcessorTraceNub	AppleProcessorTraceNub		
+5	device-supports-gf2	AppleARMIODevice		
+5	hib-exclave-watchdog@C82B0000	AppleARMIODevice		
+3	buttons	IOPlatformDevice		buttons
+4	AppleM68Buttons	AppleM68Buttons	com.apple.driver.AppleM68Buttons	
+3	port-usb-c-1	IOPlatformDevice		dock,usb-c
+3	port-usb-c-2	IOPlatformDevice		dock,usb-c
+3	port-t818-1	IOPlatformDevice		
+3	backlight	IOPlatformDevice		
+4	AppleARMBacklight	AppleARMBacklight	com.apple.driver.AppleARMPlatform	
+3	exbrightpil	IOPlatformDevice		
+4	EXBrightPILKext	EXBrightPILKext	com.apple.EXBrightPILKext	
+3	sacm	IOPlatformDevice		sacm,1
+4	AppleARMSlowAdaptiveClockingManager	AppleARMSlowAdaptiveClockingManager	com.apple.driver.AppleARMPlatform	
+3	defaults	IOPlatformDevice		
+4	AppleImage4	AppleImage4	com.apple.security.AppleImage4	
+4	AppleMobileApNonce	AppleMobileApNonce	com.apple.driver.AppleMobileApNonce	
+3	product	IOPlatformDevice		
+3	iboot-syscfg	IOPlatformDevice		
+3	filesystems-props	IOPlatformDevice		
+3	dynamic-pil	IOPlatformDevice		
+3	exclaves-test	IOPlatformDevice		exclaves-test
+3	PassthruInterruptController	PassthruInterruptController		
+3	APCIECMSIController-apciec1	APCIECMSIController		
+3	ApplePCIECLegacyIntController-apciec1	ApplePCIECLegacyIntController		
+3	ApplePCIEMSIController-apcie	ApplePCIEMSIController		
+3	APCIECMSIController-apciec0	APCIECMSIController		
+3	ApplePCIECLegacyIntController-apciec0	ApplePCIECLegacyIntController		
+2	IOResources	IOResources		
+3	com_apple_driver_FairPlayIOKit	com_apple_driver_FairPlayIOKit	com.apple.driver.FairPlayIOKit	
+3	AUC	AUC	com.apple.AUC	
+3	AppleARMBootPerf	AppleARMBootPerf	com.apple.driver.AppleARMPlatform	
+3	AppleARMSFRManifest	AppleARMSFRManifest	com.apple.driver.AppleARMPlatform	
+3	AppleMesaResources	AppleMesaResources	com.apple.driver.AppleBiometricSensor	
+3	AppleCredentialManager	AppleCredentialManager	com.apple.driver.AppleCredentialManager	
+3	AppleDiskImagesController	AppleDiskImagesController	com.apple.driver.AppleDiskImages2	
+4	AppleDiskImageDevice@0	AppleDiskImageDevice		
+5	IOBlockStorageDriver	IOBlockStorageDriver	com.apple.iokit.IOStorageFamily	
+7	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+7	IOGUIDPartitionScheme	IOGUIDPartitionScheme	com.apple.iokit.IOStorageFamily	
+9	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+9	IOMediaBSDClient	IOMediaBSDClient	com.apple.iokit.IOStorageFamily	
+3	AppleFDEKeyStore	AppleFDEKeyStore	com.apple.driver.AppleFDEKeyStore	
+3	ANEDriverRoot	H1xANELoadBalancer	com.apple.driver.AppleH16ANEInterface	
+4	H1xANELoadBalancerClient	H1xANELoadBalancerClient		
+4	H1xANELoadBalancerDirectPathClient	H1xANELoadBalancerDirectPathClient		
+4	H1xANELoadBalancerDirectPathClient	H1xANELoadBalancerDirectPathClient		
+3	AppleIPAppender	AppleIPAppender	com.apple.driver.AppleIPAppender	
+3	AppleLockdownMode	AppleLockdownMode	com.apple.driver.AppleLockdownMode	
+3	AppleRSMChannelController	AppleRSMChannelController		
+4	AppleRSMChannelControllerClient	AppleRSMChannelControllerClient		
+3	AppleKeyStore	AppleKeyStore	com.apple.driver.AppleSEPKeyStore	
+3	AppleKeyStoreTest	AppleKeyStoreTest	com.apple.driver.AppleSEPKeyStore	
+3	AppleT8142ANEHAL	AppleT8142ANEHAL	com.apple.driver.AppleT8142ANEHAL	
+3	AppleUIOMem	AppleUIOMem	com.apple.driver.AppleUIO	
+3	CoreAnalyticsHub	CoreAnalyticsHub	com.apple.iokit.CoreAnalyticsFamily	
+4	CoreAnalyticsMessenger	CoreAnalyticsMessenger		
+3	EndpointSecurityDriver	EndpointSecurityDriver	com.apple.iokit.EndpointSecurity	
+4	EndpointSecurityDriverClient	EndpointSecurityDriverClient		
+4	EndpointSecurityExternalClient	EndpointSecurityExternalClient		
+4	EndpointSecurityExternalClient	EndpointSecurityExternalClient		
+4	EndpointSecurityExternalClient	EndpointSecurityExternalClient		
+3	IOBluetoothHCIController	IOBluetoothHCIController	com.apple.iokit.IOBluetoothFamily	
+4	IOBluetoothACPIMethods	IOBluetoothACPIMethods		
+4	IOBluetoothDevice	IOBluetoothDevice		
+5	IOUserBluetoothSerialDriver	IOUserService	com.apple.IOUserBluetoothSerialDriver	
+6	IOUserPseudoSerial	IOUserSerial	com.apple.IOUserBluetoothSerialDriver	
+7	IOSerialBSDClient	IOSerialBSDClient	com.apple.iokit.IOSerialFamily	
+3	IODisplayWrangler	IODisplayWrangler	com.apple.iokit.IOGraphicsFamily	
+3	IOHDIXController	IOHDIXController	com.apple.driver.DiskImages	
+3	IOKitRegistryCompatibility	IOKitRegistryCompatibility	com.apple.iokit.IOKitRegistryCompatibility	
+4	display	IOServiceCompatibility		
+5	IOFB	IOServiceCompatibility		
+5	IOAccelerator	IOServiceCompatibility		
+4	platform	IOServiceCompatibility		
+3	IOReportHub	IOReportHub	com.apple.iokit.IOReportFamily	
+3	AppleUSBHostResourcesTypeC	AppleUSBHostResourcesTypeC	com.apple.iokit.IOUSBHostFamily	
+3	AppleUSBUserHCIResources	AppleUSBUserHCIResources	com.apple.driver.usb.AppleUSBUserHCI	
+3	IOUSBMassStorageResource	IOUSBMassStorageResource	com.apple.iokit.IOUSBMassStorageDriver	
+3	IOUserEthernetResource	IOUserEthernetResource	com.apple.iokit.IOUserEthernet	
+3	IOTimeSyncRootService	IOTimeSyncRootService	com.apple.iokit.IOTimeSyncFamily	
+4	IOTimeSyncClockManager	IOTimeSyncClockManager	com.apple.iokit.IOTimeSyncFamily	
+5	IOTimeSyncTranslationMach	IOTimeSyncTranslationMach		
+6	IOTimeSyncServiceDaemonClient	IOTimeSyncServiceDaemonClient		
+6	IOTimeSyncServiceDaemonClient	IOTimeSyncServiceDaemonClient		
+6	IOTimeSyncServiceDaemonClient	IOTimeSyncServiceDaemonClient		
+6	IOTimeSyncServiceDaemonClient	IOTimeSyncServiceDaemonClient		
+6	IOTimeSyncSyncDaemonClient	IOTimeSyncSyncDaemonClient		
+5	IOTimeSyncClockManagerDaemonClient	IOTimeSyncClockManagerDaemonClient		
+5	IOTimeSyncgPTPManager	IOTimeSyncgPTPManager	com.apple.plugin.IOgPTPPlugin	
+6	IOTimeSyncDomain	IOTimeSyncDomain		
+7	IOTimeSyncTimeSyncTimePort	IOTimeSyncTimeSyncTimePort		
+7	IOTimeSyncDomainDaemonClient	IOTimeSyncDomainDaemonClient		
+6	IOTimeSyncgPTPManagerDaemonClient	IOTimeSyncgPTPManagerDaemonClient		
+5	IOTimeSyncClockManagerDaemonClient	IOTimeSyncClockManagerDaemonClient		
+4	IOTimeSyncDaemonService	IOTimeSyncDaemonService	com.apple.plugin.IOgPTPPlugin	
+3	AppleEpochManager	AppleEpochManager	com.apple.driver.AppleEpochManager	
+3	com_apple_AppleFSCompression_AppleFSCompressionTypeDataless	com_apple_AppleFSCompression_AppleFSCompressionTypeDataless	com.apple.AppleFSCompression.AppleFSCompressionTypeDataless	
+3	com_apple_AppleFSCompression_AppleFSCompressionTypeZlib	com_apple_AppleFSCompression_AppleFSCompressionTypeZlib	com.apple.AppleFSCompression.AppleFSCompressionTypeZlib	
+3	AppleMobileFileIntegrity	AppleMobileFileIntegrity	com.apple.driver.AppleMobileFileIntegrity	
+3	AppleGCResource	AppleGCResource	com.apple.driver.AppleSyntheticGameController	
+3	AppleSystemPolicy	AppleSystemPolicy	com.apple.AppleSystemPolicy	
+3	com_apple_BootCache	com_apple_BootCache	com.apple.BootCache	
+3	BootPolicy	BootPolicy	com.apple.security.BootPolicy	
+3	com_apple_filesystems_hfs	com_apple_filesystems_hfs	com.apple.filesystems.hfs.kext	
+3	com_apple_filesystems_hfs_encodings	com_apple_filesystems_hfs_encodings	com.apple.filesystems.hfs.encodings.kext	
+3	IOHIDResource	IOHIDResource	com.apple.iokit.IOHIDFamily	
+5	IOHIDUserDevice	IOHIDUserDevice		
+6	IOHIDInterface	IOHIDInterface		
+3	IOHIDSystem	IOHIDSystem	com.apple.iokit.IOHIDFamily	
+3	IOHIDPowerSourceController	IOHIDPowerSourceController	com.apple.driver.IOHIDPowerSource	
+4	IOHIDPowerSource	IOHIDPowerSource		
+3	IONetworkStack	IONetworkStack	com.apple.iokit.IONetworkingFamily	
+3	IOSurfaceRoot	IOSurfaceRoot	com.apple.iokit.IOSurface	
+3	AppleFairplayTextCrypter	AppleFairplayTextCrypter	com.apple.IOTextEncryptionFamily	
+3	com_apple_filesystems_apfs	com_apple_filesystems_apfs	com.apple.filesystems.apfs	
+3	com_apple_filesystems_lifs	com_apple_filesystems_lifs	com.apple.filesystems.lifs	
+3	com_apple_filesystems_nfs	com_apple_filesystems_nfs	com.apple.filesystems.nfs	
+3	AppleBSDKextStarterTMPFS	AppleBSDKextStarter	com.apple.driver.AppleBSDKextStarter	
+3	AppleBSDKextStarterVPN	AppleBSDKextStarter	com.apple.driver.AppleBSDKextStarter	
+3	IOAVBNub	IOAVBNub	com.apple.iokit.IOAVBFamily	
+3	IOAVBValidate	IOAVBValidate	com.apple.iokit.IOAVBFamily	
+3	AppleSCSISubsystemGlobals	AppleSCSISubsystemGlobals	com.apple.iokit.IOSCSIArchitectureModelFamily	
+2	IOUserResources	IOUserResources		
+3	IOUserDockChannelSerial	IOUserService	com.apple.DriverKit-IOUserDockChannelSerial	
+2	IOUserServer(com.apple.IOUserDockChannelSerial)	IOUserServer		
+2	IOUserServer(com.apple.driverkit.AppleUserHIDDrivers)	IOUserServer		
+2	IOUserServer(com.apple.driver.AppleCentauriControl)	IOUserServer		
+2	IOUserServer(com.apple.driver.AppleCentauriAlpha)	IOUserServer		
+2	IOUserServer(com.apple.driver.AppleCentauriBeta)	IOUserServer		
+2	IOUserServer(com.apple.IOUserBluetoothSerialDriver)	IOUserServer		
