@@ -53,10 +53,25 @@ impl Mem {
 
     pub fn put(&self, at: usize, bytes: &[u8]) {
         assert!(at + bytes.len() <= self.len());
-        for (i, b) in bytes.iter().enumerate() {
-            // SAFETY: inside the allocation, checked above.
-            unsafe { (self.0 as *mut u8).add(at + i).write(*b) };
-        }
+        // SAFETY: inside the allocation, checked above; `bytes` is the
+        // the slice of the caller, never this memory.
+        unsafe {
+            core::ptr::copy_nonoverlapping(bytes.as_ptr(), (self.0 as *mut u8).add(at), bytes.len())
+        };
+    }
+
+    /// `out.len()` bytes from `at`, in one copy.
+    pub fn read_into(&self, at: usize, out: &mut [u8]) {
+        assert!(at + out.len() <= self.len());
+        // SAFETY: inside the allocation, checked above; `out` is the
+        // the slice of the caller, never this memory.
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (self.0 as *const u8).add(at),
+                out.as_mut_ptr(),
+                out.len(),
+            )
+        };
     }
 
     pub fn u16_at(&self, at: usize) -> u16 {

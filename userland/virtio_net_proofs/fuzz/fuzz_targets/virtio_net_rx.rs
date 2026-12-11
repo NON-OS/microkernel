@@ -33,7 +33,14 @@ use virtio_net_proofs::rx::take_one;
 
 const BUF: usize = RX_BUFFER_LEN as usize;
 
+/// Entries one input may name; more only repeat what these cover.
+const ENTRIES_MAX: usize = 64;
+
 thread_local! {
+    /// The marks of every buffer, made once for the run.
+    static MARKS: Vec<Vec<u8>> = (0..usize::from(RX_DESC_COUNT))
+        .map(|slot| (0..BUF).map(|off| mark(slot, off)).collect())
+        .collect();
     /// The memory of one queue for the whole run: every buffer is marked again
     /// once used, so each input starts from fully marked buffers. The ring
     /// is not cleared between inputs: every word take_one reads, and every
@@ -52,8 +59,7 @@ fn mark(slot: usize, off: usize) -> u8 {
 }
 
 fn label(dev: &Dev, slot: usize) {
-    let bytes: Vec<u8> = (0..BUF).map(|off| mark(slot, off)).collect();
-    dev.bufs.put(slot * BUF, &bytes);
+    MARKS.with(|m| dev.bufs.put(slot * BUF, &m[slot]));
 }
 
 /// The frame the documented rule hands on for `used_len`, or 0.
@@ -77,7 +83,8 @@ fuzz_target!(|data: &[u8]| {
 fn run(dev: &Dev, hdr: usize, out: &mut [u8], entries: &[u8]) {
     let mut rx = dev.rx_queue().with_hdr_len(hdr);
     rx.prime();
-    for e in entries.chunks_exact(12) {
+    let mut held = vec![0u8; BUF];
+    for e in entries.chunks_exact(12).take(ENTRIES_MAX) {
         let word = |at: usize| u32::from_le_bytes(e[at..at + 4].try_into().unwrap());
         let (id, used_len) = (word(0), word(4));
         let used_idx = u16::from_le_bytes([e[8], e[9]]);
@@ -103,14 +110,14 @@ fn run(dev: &Dev, hdr: usize, out: &mut [u8], entries: &[u8]) {
         }
         let slot = id as usize;
         assert_eq!(got, expected(used_len, hdr, out.len()), "id {id} used_len {used_len}");
-        for (i, &b) in out[..got].iter().enumerate() {
-            assert_eq!(b, mark(slot, hdr + i), "byte {i} not from buffer {slot}");
-        }
         let wiped = (used_len as usize).min(BUF);
-        for off in 0..BUF {
-            let want = if off < wiped { 0 } else { mark(slot, off) };
-            assert_eq!(dev.bufs.get(slot * BUF + off), want, "buffer {slot} at {off}");
-        }
+        dev.bufs.read_into(slot * BUF, &mut held);
+        MARKS.with(|m| {
+            let marks = &m[slot];
+            assert!(out[..got] == marks[hdr..hdr + got], "frame not from buffer {slot}");
+            assert!(held[..wiped].iter().all(|&b| b == 0), "buffer {slot} not wiped");
+            assert!(held[wiped..] == marks[wiped..], "buffer {slot} changed past the write");
+        });
         assert_eq!(rx.next_avail, posted.wrapping_add(1), "the buffer is not posted back");
         assert_eq!(dev.avail(posted), id as u16, "posted back is not the buffer used");
         label(dev, slot);
