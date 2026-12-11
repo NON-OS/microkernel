@@ -1,0 +1,97 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""One row, end to end: decide, boot, check, record."""
+
+import datetime
+import gzip
+import os
+import subprocess
+import sys
+import time
+
+from . import feasible, judge, launch, record, tcg
+
+CHECKER = "nonos-ci/attack_suite_check.py"
+SATA_BYTES = 64 << 20
+# The launcher stops QEMU at its own timeout; this is for a launcher that hangs.
+GRACE = 120
+
+
+def selftest(root, log, out):
+    argv = [sys.executable, CHECKER, "--log", log, "--boot", "capsule", "--json", out]
+    proc = subprocess.run(argv, cwd=root, capture_output=True, text=True)
+    return proc.returncode
+
+
+def boot(row, ctx, scratch):
+    """(launcher rc, launcher output, qemu line, seconds, serial log path)."""
+    sata = os.path.join(scratch, f"{row.name}.sata.img")
+    if row.sata:
+        with open(sata, "wb") as f:
+            f.truncate(SATA_BYTES)
+    serial = os.path.join(scratch, f"{row.name}.log")
+    if os.path.exists(serial):
+        os.unlink(serial)
+    argv = launch.argv(row, ctx.image, serial, ctx.timeout, sys.executable)
+    started = time.monotonic()
+    try:
+        proc = subprocess.run(argv, cwd=ctx.root, env=launch.environment(row, sata),
+                              capture_output=True, text=True, timeout=ctx.timeout + GRACE)
+        rc, out = proc.returncode, proc.stdout + proc.stderr
+    except subprocess.TimeoutExpired as e:
+        rc, out = -1, f"{e.stdout or ''}{e.stderr or ''}\nnot on the serial console after {ctx.timeout}s (launcher hung)"
+    finally:
+        if os.path.exists(sata):
+            os.unlink(sata)
+    return rc, out, launch.qemu_line(out), time.monotonic() - started, serial
+
+
+def row_record(row, ctx):
+    kind, reason = feasible.decide(row, ctx.runner)
+    base = dict(row=row.name, axis=row.axis, config=row.describe(), commit=ctx.commit,
+                image=ctx.image_fact, runner=ctx.host, decision={"kind": kind, "reason": reason},
+                date=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
+    qemu = {"version": ctx.qemu_version, "accel": "kvm" if ctx.runner.kvm else "tcg"}
+    if kind != feasible.RUN:
+        qemu.update(command="", tcg_dropped=list(ctx.runner.dropped.get(row.cpu, ())))
+        return record.build(**base, qemu=qemu, selftest={"outcome": "not-run", "exit": None},
+                            status=kind, failures=[], log=None, seconds=0.0), None
+    rc, out, line, seconds, serial = boot(row, ctx, ctx.scratch)
+    log = open(serial, "rb").read() if os.path.exists(serial) else b""
+    text = log.decode(errors="replace")
+    checker = selftest(ctx.root, serial, serial + ".selftest.json") if log else 2
+    status, failures = judge.judge(rc, out, text, checker, row.expect)
+    qemu.update(command=line, tcg_dropped=[] if ctx.runner.kvm else list(tcg.dropped(out)))
+    logname = f"logs/{row.name}.log.gz"
+    rec = record.build(**base, qemu=qemu,
+                       selftest={"outcome": "pass" if checker == 0 else "fail", "exit": checker,
+                                 "checker": f"{CHECKER} --boot capsule"},
+                       status=status, failures=[{"code": c, "detail": d} for c, d in failures],
+                       log={"bytes": len(log), "blake3": record.digest(log), "file": logname},
+                       seconds=round(seconds, 1))
+    return rec, (logname, log)
+
+
+def write(out_dir, rec, log):
+    os.makedirs(os.path.join(out_dir, "logs"), exist_ok=True)
+    with open(os.path.join(out_dir, f"{rec['row']}.json"), "w") as f:
+        f.write(record.dumps(rec))
+    if log:
+        name, data = log
+        # mtime 0, so the same log compresses to the same bytes.
+        with gzip.GzipFile(os.path.join(out_dir, name), "wb", mtime=0) as f:
+            f.write(data)

@@ -1,0 +1,90 @@
+# NONOS Operating System
+# Copyright (C) 2026 NONOS Contributors
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU Affero General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU Affero General Public License for more details.
+#
+# You should have received a copy of the GNU Affero General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+"""The emulated hardware matrix.
+
+  python3 -m hwmatrix --image IMG [ROW ...]     boot rows, write one result each
+  python3 -m hwmatrix --list                    the rows and their axes
+  python3 -m hwmatrix --plan                    what this runner would do with each
+  python3 -m hwmatrix --render                  docs/hardware/emulated-matrix.md from the results
+
+Run from tools/ (or with tools/ on PYTHONPATH); paths are those of the checkout.
+The exit status is the number of rows that booted and failed."""
+
+import argparse
+import os
+import sys
+from types import SimpleNamespace
+
+from . import facts, feasible, record, render
+from .rows import select
+from .run import row_record, write
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+RESULTS = os.path.join(ROOT, "docs/hardware/evidence/hwmatrix")
+
+
+def arguments():
+    ap = argparse.ArgumentParser(prog="hwmatrix", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("rows", nargs="*")
+    ap.add_argument("--image", help="the selftest image (tools/nonos-dev-image --profile selftest)")
+    ap.add_argument("--out", default=RESULTS)
+    ap.add_argument("--scratch", default=os.path.join(ROOT, "target/hwmatrix"))
+    ap.add_argument("--timeout", type=int, default=1800, help="seconds for one boot")
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--list", action="store_true")
+    mode.add_argument("--plan", action="store_true")
+    mode.add_argument("--render", action="store_true")
+    return ap.parse_args()
+
+
+def main():
+    a = arguments()
+    if a.render:
+        return render.write(a.out, os.path.join(ROOT, "docs/hardware/emulated-matrix.md"))
+    rows = select(a.rows)
+    if a.list:
+        print("\n".join(f"{r.name}\t{r.axis}" for r in rows))
+        return 0
+    runner = facts.runner(rows)
+    if a.plan:
+        for r in rows:
+            kind, reason = feasible.decide(r, runner)
+            print(f"{r.name}\t{kind}\t{reason}")
+        return 0
+    if not a.image or not os.path.isfile(a.image):
+        sys.exit("hwmatrix: --image must name the built selftest image")
+    os.makedirs(a.scratch, exist_ok=True)
+    print(f"hwmatrix: digesting {a.image}", flush=True)
+    with open(a.image, "rb") as f:
+        image_fact = {"path": os.path.relpath(a.image, ROOT), "blake3": record.digest(f.read())}
+    ctx = SimpleNamespace(root=ROOT, image=os.path.abspath(a.image), timeout=a.timeout, runner=runner,
+                          scratch=a.scratch, commit=facts.commit(ROOT), image_fact=image_fact,
+                          host=facts.host(runner), qemu_version=facts.qemu_version("qemu-system-x86_64"))
+    failed = 0
+    for r in rows:
+        print(f"hwmatrix: {r.name}", flush=True)
+        rec, log = row_record(r, ctx)
+        write(a.out, rec, log)
+        failed += rec["status"] == "fail"
+        codes = ", ".join(f["code"] for f in rec["failures"])
+        print(f"hwmatrix: {r.name}: {rec['status']} {codes} ({rec['seconds']}s) id {rec['id'][:16]}", flush=True)
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(main())
