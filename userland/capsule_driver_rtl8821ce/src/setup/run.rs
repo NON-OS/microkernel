@@ -18,7 +18,7 @@
 //! through the broker. The claim epoch and device id are carried out so the
 //! later firmware download can map DMA memory against the same claim.
 
-use nonos_libc::{mk_device_claim, mk_device_release, mk_mmio_map, MmioMapOut};
+use nonos_libc::{mk_device_claim, mk_device_release, slice::into::mmio_map_into, MmioMapOut};
 
 use super::claim_note::{clear, note, STEP_CLAIM, STEP_MAP, STEP_MEMORY};
 use super::mapped::Mapped;
@@ -47,7 +47,7 @@ pub fn run(dev: Found) -> Result<Mapped, &'static str> {
     }
     let mut out = MmioMapOut { user_va: 0, length: 0, grant_id: 0 };
     let len = core::cmp::max(dev.bar_size, 0x1000);
-    let r = mk_mmio_map(dev.device_id, epoch as u64, dev.bar_index, 0, 0, len, &mut out);
+    let r = mmio_map_into(dev.device_id, epoch as u64, dev.bar_index, 0, 0, len, &mut out);
     if r < 0 {
         note(STEP_MAP, r);
         let _ = mk_device_release(dev.device_id);

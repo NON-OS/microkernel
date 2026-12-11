@@ -3,7 +3,7 @@
 //! The serving loop: one request answered per pass (answer.rs), then the
 //! link clock and a step of the background scan (after.rs).
 
-use nonos_libc::{mk_ipc_recv_from, mk_ipc_reply};
+use nonos_libc::{mk_ipc_recv_from, ipc_reply};
 use nonos_wifi_core::netif::{wire, MAX_RESPONSE};
 
 use crate::setup::Mapped;
@@ -55,7 +55,7 @@ pub fn run(mapped: Option<Mapped>, stage: Stage) -> ! {
         if n > 0 && sender_pid != 0 {
             let req = &mut rx[..n as usize];
             let len = answer(req, sender_pid, &mut radio, &mut session, &scanner, stage, &mut tx);
-            let _ = mk_ipc_reply(sender_pid, tx.as_ptr(), len);
+            let _ = ipc_reply(sender_pid, &tx[..len]);
         }
         after_pass(&mut radio, &mut session, &mut scanner);
         check_gone(&mut radio, &mut session, &mut stage);

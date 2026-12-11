@@ -18,13 +18,13 @@
 //! each link request rather than kept, so a net.core that restarts under a
 //! new pid is followed, and none at all admits nobody.
 
-use nonos_libc::mk_service_lookup;
+use nonos_libc::slice::service::service_lookup_into;
 
 const NET_CORE: &[u8] = b"net.core";
 
 pub(super) fn net_core_pid() -> Option<u32> {
     let mut pid = 0u32;
     let found =
-        mk_service_lookup(NET_CORE.as_ptr(), NET_CORE.len(), core::ptr::null_mut(), &mut pid);
+        service_lookup_into(&NET_CORE, None, Some(&mut pid));
     (found >= 0 && pid != 0).then_some(pid)
 }

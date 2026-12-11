@@ -3,7 +3,7 @@
 //! The DMA regions the driver maps through the broker: the reserved-page
 //! the two here of path, the data path four through `map_dma32` as well.
 
-use nonos_libc::{mk_dma_map, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
+use nonos_libc::{slice::into::dma_map_into, mk_dma_unmap, DmaMapOut, MK_DMA_MAP_COHERENT, MK_DMA_MAP_DMA32};
 
 use super::FwLoadError;
 use crate::fw::dma::{reachable, Grant};
@@ -45,7 +45,7 @@ pub(super) fn map_regions(device_id: u64, claim_epoch: u64) -> Result<(Grant, Gr
 pub(crate) fn map_dma32(device_id: u64, claim_epoch: u64, bytes: u64) -> Option<Grant> {
     let flags = MK_DMA_MAP_COHERENT | MK_DMA_MAP_DMA32;
     let mut out = DmaMapOut { user_va: 0, device_addr: 0, length: 0, grant_id: 0 };
-    if mk_dma_map(device_id, claim_epoch, bytes, flags, &mut out) < 0 {
+    if dma_map_into(device_id, claim_epoch, bytes, flags, &mut out) < 0 {
         return None;
     }
     if !reachable(out.device_addr, out.length as usize) {
