@@ -16,38 +16,44 @@
 
 use core::arch::asm;
 
+/*
+ * Every fence here only orders or flushes: it reads and writes no memory
+ * and no register the compiler allocates, and it cannot fault in S-mode.
+ * No memory option is claimed, so the compiler also keeps its own loads
+ * and stores on the side of the fence the source put them.
+ */
+
 pub fn fence() {
-    unsafe {
-        asm!("fence", options(nostack));
-    }
+    // SAFETY: FENCE orders memory accesses and has no other effect.
+    unsafe { asm!("fence", options(nostack)) }
 }
 
 pub fn fence_i() {
-    unsafe {
-        asm!("fence.i", options(nostack));
-    }
+    // SAFETY: FENCE.I makes earlier stores visible to this hart
+    // instruction fetch and has no other effect.
+    unsafe { asm!("fence.i", options(nostack)) }
 }
 
 pub fn sfence_vma() {
-    unsafe {
-        asm!("sfence.vma", options(nostack));
-    }
+    // SAFETY: SFENCE.VMA drops cached translations; the hart walks the
+    // page tables again, which only makes stale entries go away.
+    unsafe { asm!("sfence.vma", options(nostack)) }
 }
 
 pub fn sfence_vma_addr(addr: usize) {
-    unsafe {
-        asm!("sfence.vma {}, zero", in(reg) addr, options(nostack));
-    }
+    // SAFETY: as in sfence_vma, for the one page at `addr`; any value is a
+    // legal operand.
+    unsafe { asm!("sfence.vma {}, zero", in(reg) addr, options(nostack)) }
 }
 
 pub fn sfence_vma_asid(asid: usize) {
-    unsafe {
-        asm!("sfence.vma zero, {}", in(reg) asid, options(nostack));
-    }
+    // SAFETY: as in sfence_vma, for one address space; any value is a
+    // legal operand.
+    unsafe { asm!("sfence.vma zero, {}", in(reg) asid, options(nostack)) }
 }
 
 pub fn sfence_vma_addr_asid(addr: usize, asid: usize) {
-    unsafe {
-        asm!("sfence.vma {}, {}", in(reg) addr, in(reg) asid, options(nostack));
-    }
+    // SAFETY: as in sfence_vma, for one page of one address space; any
+    // values are legal operands.
+    unsafe { asm!("sfence.vma {}, {}", in(reg) addr, in(reg) asid, options(nostack)) }
 }

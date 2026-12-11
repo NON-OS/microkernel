@@ -21,7 +21,10 @@ use super::device::Clint;
 
 static CLINT_BASE: AtomicU64 = AtomicU64::new(DEFAULT_BASE);
 
-pub fn set_clint_base(base: u64) {
+/// # Safety
+/// `base` is the MMIO window of the CLINT, mapped as device memory for the
+/// kernel life.
+pub unsafe fn set_clint_base(base: u64) {
     if base != 0 {
         CLINT_BASE.store(base, Ordering::Release);
     }
@@ -32,5 +35,7 @@ pub fn clint_base() -> u64 {
 }
 
 pub(super) fn current_clint() -> Clint {
-    Clint::new(clint_base())
+    // SAFETY: CLINT_BASE holds the platform default or a base
+    // the caller of the set_clint_base vouched for under the same contract as those of new.
+    unsafe { Clint::new(clint_base()) }
 }

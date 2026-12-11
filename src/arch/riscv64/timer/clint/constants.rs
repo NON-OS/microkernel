@@ -17,4 +17,6 @@
 pub(super) const MSIP_BASE: u64 = 0x0000;
 pub(super) const MTIMECMP_BASE: u64 = 0x4000;
 pub(super) const MTIME: u64 = 0xBFF8;
+/// Harts a CLINT serves: MTIMECMP words fit between 0x4000 and MTIME.
+pub(super) const HARTS: usize = ((MTIME - MTIMECMP_BASE) / 8) as usize;
 pub(super) const DEFAULT_BASE: u64 = 0x0200_0000;

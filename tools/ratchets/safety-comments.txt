@@ -148,7 +148,6 @@ bare 1 src/arch/riscv64/context/resume.rs
 bare 1 src/arch/riscv64/context/switch/address_space.rs
 bare 1 src/arch/riscv64/context/switch/first_entry.rs
 bare 1 src/arch/riscv64/context/switch/resume.rs
-bare 6 src/arch/riscv64/cpu/fence.rs
 bare 1 src/arch/riscv64/cpu/halt.rs
 bare 1 src/arch/riscv64/cpu/id.rs
 bare 3 src/arch/riscv64/cpu/irq.rs
@@ -179,7 +178,6 @@ bare 2 src/arch/riscv64/sbi/console.rs
 bare 2 src/arch/riscv64/sbi/reset.rs
 bare 1 src/arch/riscv64/sbi/rfence/sfence_vma.rs
 bare 1 src/arch/riscv64/sbi/rfence/sfence_vma_asid.rs
-bare 6 src/arch/riscv64/timer/clint/device.rs
 bare 1 src/arch/riscv64/timer/read.rs
 bare 2 src/arch/riscv64/uart/ns16550/device.rs
 bare 2 src/arch/trap/contract/backend_aarch64/halt_forever.rs
