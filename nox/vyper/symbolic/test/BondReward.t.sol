@@ -18,14 +18,17 @@ interface IReward {
 }
 
 /// @notice halmos checks of the compiled slash-share accounting
-/// (bond_reward.vy through its harness) for every bond up to 2^64 wei, about
-/// 18.4 NOX: a bound for the solver, not a property of the contract. Larger
-/// amounts rest on formal/Formal/Nox/Reward.lean, proved over unbounded
-/// naturals, and on the fuzzed runs of tests/test_bond_reward.py and
-/// tests/test_bond_invariant.py. Checked: Covered after a distribution and
-/// after harvests, and every token accounted for. A harvest that took more
-/// than was reserved would revert on the subtraction, so a check that
-/// reaches its asserts has also shown no harvest overdraws.
+/// (bond_reward.vy through its harness), split so each finishes: one slash
+/// per check, two or three stakers, and the two claims (Covered: pending
+/// harvests within what is reserved; every token accounted for) in separate
+/// checks. Bonds are uint64, up to about 18.4 NOX: a bound for the solver,
+/// not a property of the contract. The harness has no loops, so no loop
+/// bound applies. Larger amounts and any number of slashes rest on
+/// formal/Formal/Nox/Reward.lean, proved over unbounded naturals, and on the
+/// fuzzed runs of tests/test_bond_reward.py and tests/test_bond_invariant.py.
+/// A harvest that took more than was reserved would revert on the
+/// subtraction, so a check that reaches its asserts has also shown no
+/// harvest overdraws.
 contract BondRewardSymbolic {
     address internal constant A = address(0xa1);
     address internal constant B = address(0xb2);
@@ -51,32 +54,54 @@ contract BondRewardSymbolic {
         assert(r.held() == r.totalBonded() + credits + r.reserved() + r.undistributed());
     }
 
-    /// Reward.distribute: a slash spread over two bonds leaves both
-    /// pending harvests within what was reserved.
-    function check_a_slash_is_covered(uint64 a, uint64 b, uint64 c) public {
+    function _two(uint64 a, uint64 c) internal {
+        require(a > 0 && c > 0);
+        r.join(A, a);
+        r.join(C, c);
+        r.slash(C, PROVER);
+    }
+
+    function _three(uint64 a, uint64 b, uint64 c) internal {
         require(a > 0 && b > 0 && c > 0);
         r.join(A, a);
         r.join(B, b);
         r.join(C, c);
         r.slash(C, PROVER);
-        assert(r.pending(A) + r.pending(B) <= r.reserved());
+    }
+
+    /// Two stakers, one slashed: the survivor's share is within the reserve.
+    function check_slash_two_covered(uint64 a, uint64 c) public {
+        _two(a, c);
+        assert(r.pending(A) <= r.reserved());
+    }
+
+    function check_slash_two_accounted(uint64 a, uint64 c) public {
+        _two(a, c);
         _accounted();
     }
 
-    /// Reward.harvest: harvests between two slashes are paid from what was
-    /// reserved, and what stays reserved still covers what is pending.
-    function check_harvests_between_slashes(uint64 a, uint64 b, uint64 c, uint64 d) public {
-        require(a > 0 && b > 0 && c > 0 && d > 0);
-        r.join(A, a);
-        r.join(B, b);
-        r.join(C, c);
-        r.join(D, d);
-        r.slash(C, PROVER);
-        r.harvest(A);
-        r.slash(D, PROVER);
-        r.harvest(A);
+    /// Three stakers, one slashed: both survivors' shares together.
+    function check_slash_three_covered(uint64 a, uint64 b, uint64 c) public {
+        _three(a, b, c);
         assert(r.pending(A) + r.pending(B) <= r.reserved());
-        r.harvest(B);
+    }
+
+    function check_slash_three_accounted(uint64 a, uint64 b, uint64 c) public {
+        _three(a, b, c);
+        _accounted();
+    }
+
+    /// Two stakers, one slashed, the survivor harvests: nothing left owed
+    /// beyond the reserve, and every token accounted for.
+    function check_harvest_two_covered(uint64 a, uint64 c) public {
+        _two(a, c);
+        r.harvest(A);
+        assert(r.pending(A) <= r.reserved());
+    }
+
+    function check_harvest_two_accounted(uint64 a, uint64 c) public {
+        _two(a, c);
+        r.harvest(A);
         _accounted();
     }
 }
