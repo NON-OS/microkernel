@@ -105,7 +105,7 @@ proves in 0.674 s at four threads and 1.688 s at one, 214 MiB peak.
 
 ## The pool transaction
 
-NON-OS/shielded-pool `f8a5194`, from `contracts/test`, with
+NON-OS/shielded-pool `8adf644`, from `contracts/test`, with
 `python3 anvil_gas.py --anvil <anvil>`: the state titanoboa built for each
 call set on a fresh anvil chain (Osaka), the same calldata sent as a
 transaction, and the two figures equal.

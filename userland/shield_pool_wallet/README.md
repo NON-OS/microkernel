@@ -1,7 +1,7 @@
 # shield_pool_wallet
 
 The wallet of the depth 26 shielded pool (NON-OS/shielded-pool, core at
-f8a5194824d6c1929d3ca02a4cb6dae55ab1c21b) as the shield capsule holds it.
+8adf644b7076b244bceae7941d6d67dedc8e3e27) as the shield capsule holds it.
 
 - `Session::open(words, pool, deployed)`: the keys of the recovery words
   and an empty view of the pool, read from the block the pool was deployed
