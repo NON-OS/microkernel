@@ -31,6 +31,12 @@ lemmas instead of proving them again. A clean build takes a few seconds. The
 `formal` job in `.github/workflows/lean.yml` runs all three commands and
 publishes the axiom profile.
 
+`scripts/export_graph.py --tree formal --out graph-formal.json` writes the
+theorem and dependency graph: every declaration with its kind, statement,
+file and line, the declarations it uses, its axiom closure and its status
+(proved, trusted hole or sorry), read from the built tree by Lean itself.
+`--tree extraction` writes `graph-extraction.json` for the extracted code.
+
 ## What is proven
 
 Every theorem below is stated for every `Platform` (every signature
