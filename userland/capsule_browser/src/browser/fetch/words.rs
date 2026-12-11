@@ -90,6 +90,10 @@ pub fn words(code: &str, way: Way, host: &str) -> String {
         "bad socks response" => String::from(
             "The proxy answered with something that is not SOCKS5, so nothing was sent.",
         ),
+        "socks connect rejected" if way.proxied() => format!(
+            "Could not reach {host} through {}. Check your network connection and route status, then reload.",
+            net.in_text(),
+        ),
         "socks connect rejected" => format!("{lead} refused to connect to {host}."),
         other => {
             site::words(other, host).unwrap_or_else(|| exit::words(other, way, host, proxy, lead))
