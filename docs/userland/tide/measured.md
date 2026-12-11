@@ -24,6 +24,12 @@ design they change is in [design.md](design.md).
   five faster), llama.cpp no-AMX build at 22.17 on average in the
   same loop.
 
+- **The Q6_K multiplier widened by F16C when decoding.** The same for
+  the AVX-512 Q6_K row kernel one multiplier a block, checked for all
+  65,536 f16 patterns: tg128 on the VNNI class, six pairs, 22.74 to
+  23.13 tok/s (+1.7%, five faster), llama.cpp no-AMX build at 21.82 on
+  average in the same loop.
+
 ## Set aside
 
 Each was bit-exact and measured in interleaved pairs at pp2048 on an

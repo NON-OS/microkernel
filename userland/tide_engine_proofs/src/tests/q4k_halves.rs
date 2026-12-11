@@ -13,7 +13,7 @@
 //
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
-//! The block multipliers of a Q4_K row are f16: the row kernel of every class gives
+//! Q4_K and Q6_K rows' block multipliers are f16: the row kernel of every class gives
 //! the bits of the scalar class for every f16 bit pattern in either place,
 //! infinities, NaNs and subnormals among them.
 
@@ -39,6 +39,22 @@ fn every_f16_multiplier_gives_the_scalar_bits() {
                 let (got, want) = (act.dot(k, &w), act.dot(&SCALAR, &w));
                 assert_eq!(got.to_bits(), want.to_bits(), "{class:?} f16 {h:#06x} at {at}");
             }
+        }
+    }
+}
+
+#[test]
+fn every_f16_q6_k_multiplier_gives_the_scalar_bits() {
+    let mut r = Rng(107);
+    let act = Act::quantize(GgmlType::Q6K, &r.floats(256, 2.5));
+    let block = k_blocks(&mut r, 256, 210, &[208]);
+    for class in CpuClass::ALL {
+        let Some(k) = crate::cpu::table(*class) else { continue };
+        for h in 0..=u16::MAX {
+            let mut w = block.clone();
+            w[208..210].copy_from_slice(&h.to_le_bytes());
+            let (got, want) = (act.dot(k, &w), act.dot(&SCALAR, &w));
+            assert_eq!(got.to_bits(), want.to_bits(), "{class:?} f16 {h:#06x}");
         }
     }
 }

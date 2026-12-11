@@ -16,10 +16,10 @@
 //! Q6_K on 512-bit registers, with the steps of `x86_wide_k`: for every
 //! class with AVX-512BW, one row at a time.
 
-use super::fold::fold_q6_k;
 use super::x86::load256;
 use super::x86_wide_k::{join, load512, load512_i8, scaled, tree};
 use super::x86_wide_spread as spread;
+use crate::quant::q6_k;
 use core::arch::x86_64::*;
 
 /// The values as 0..63, the -32 taken out afterwards through the
@@ -54,7 +54,17 @@ fn q6_k_isum(w: &[u8], a: &[i8], bsums: &[i16]) -> i32 {
 
 #[target_feature(enable = "avx512f,avx512bw,avx2,f16c")]
 fn q6_k_simd(row: &[u8], d: &[f32], qs: &[i8], bsums: &[i16]) -> f32 {
-    fold_q6_k!(row, d, qs, bsums, |w, a, s| q6_k_isum(w, a, s))
+    let mut acc = 0f32;
+    let blocks =
+        row.chunks_exact(q6_k::BLOCK).zip(qs.chunks_exact(256)).zip(bsums.chunks_exact(16));
+    for (((w, a), s), da) in blocks.zip(d) {
+        let isum = q6_k_isum(w, a, s);
+        // The multiplier by F16C, exact as `x86_wide_k::multipliers` says.
+        let h = u16::from_le_bytes([w[208], w[209]]);
+        let dw = _mm_cvtss_f32(_mm_cvtph_ps(_mm_cvtsi32_si128(h as i32)));
+        super::fold::q6_k_step(&mut acc, isum, dw, *da);
+    }
+    acc
 }
 
 // Handed out only in the tables of classes `kernels` hands out after CPUID
