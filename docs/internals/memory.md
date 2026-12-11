@@ -57,7 +57,6 @@ src/memory/
 | `unmap_memory` | `src/memory/unified/mapping.rs:68` | The unified unmap. |
 | `virt_to_phys` | `src/memory/unified/translate.rs:29` | Translate a virtual address to physical. |
 | `init_all_memory_subsystems` | `src/memory/unified/system.rs:28` | Bring-up of every memory subsystem; the boot path does not call it. |
-| `verify_all_memory_integrity` | `src/memory/unified/system.rs:41` | Not enforced: no caller, so no boot or tick runs these checks (NKA-2026-063). |
 | `struct SecureHeapAllocator` | `src/memory/heap/types/allocator.rs:32` | The kernel heap allocator. |
 | `#[global_allocator]` | `src/memory/heap/manager/globals.rs:24` | The live global heap static. |
 | `allocate_frame` (global) | `src/memory/frame_alloc/manager/alloc.rs:26` | Allocate one physical frame. |

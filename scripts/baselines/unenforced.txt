@@ -81,7 +81,6 @@ src/capabilities/multisig/verify.rs:49 verify_multisig_strict
 src/capabilities/resource/verify.rs:24 verify_resource_token
 src/capabilities/resource/verify.rs:33 verify_resource_token_strict
 src/drivers/security/lba.rs:42 validate_lba_in_partition
-src/memory/unified/system.rs:41 verify_all_memory_integrity
 src/process/signal/helpers.rs:27 can_be_caught
 src/process/signal/helpers.rs:35 can_be_blocked
 src/security/hardening/memory_sanitization/canary.rs:38 verify_stack_canary
