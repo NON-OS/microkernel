@@ -19,10 +19,12 @@
 //! components the platform meets, the TDX components from the third when the
 //! module major version, `TEE_TCB_SVN[1]`, is not 0; and, for such a module,
 //! the first level of its `TDX_<major>` identity that `TEE_TCB_SVN[0]`
-//! meets. The grade is the worse of the two; a TCB that meets no level,
-//! or a module without its identity, is `Unaccepted`.
+//! meets. The grade is the worse of the two, and the advisories those of
+//! both levels; a TCB that meets no level, or a module without its
+//! identity, is `Unaccepted`.
 
 use super::doc::{Module, TcbInfo};
+use crate::tdx::advisory::{Advisories, EMPTY};
 use crate::tdx::pck::SgxTcb;
 use crate::tdx::policy::TcbGrade;
 
@@ -37,14 +39,16 @@ fn signed(m: &Module, seam: &([u8; 48], [u8; 8])) -> bool {
     m.mrsigner == seam.0 && masked.eq(m.attributes.iter().copied())
 }
 
-/// The grade of the platform TCB `pck` and the module TCB `tee_tcb_svn`,
-/// with the SEAM signer and attributes `seam`, under `info`.
+const NONE: (TcbGrade, Advisories) = (TcbGrade::Unaccepted, EMPTY);
+
+/// The grade and advisories of the platform TCB `pck` and the module TCB
+/// `tee_tcb_svn`, with the SEAM signer and attributes `seam`, under `info`.
 pub fn grade(
     info: &TcbInfo,
     pck: &SgxTcb,
     tee_tcb_svn: &[u8; 16],
     seam: &([u8; 48], [u8; 8]),
-) -> TcbGrade {
+) -> (TcbGrade, Advisories) {
     let major = tee_tcb_svn[1];
     let skip = if major > 0 { 2 } else { 0 };
     let platform = info.levels.iter().find(|l| {
@@ -52,11 +56,18 @@ pub fn grade(
             && pck.pce_svn >= l.pce
             && meets(tee_tcb_svn, &l.tdx, skip)
     });
-    let Some(platform) = platform.map(|l| l.grade) else { return TcbGrade::Unaccepted };
+    let Some(platform) = platform else { return NONE };
+    let mut found = Advisories::default();
+    if !found.extend(&platform.advisories) {
+        return NONE;
+    }
     if major == 0 {
-        return if signed(&info.module, seam) { platform } else { TcbGrade::Unaccepted };
+        return if signed(&info.module, seam) { (platform.grade, found) } else { NONE };
     }
     let module = info.identities.iter().find(|m| m.version == major && signed(m, seam));
-    let level = module.and_then(|m| m.levels.iter().find(|(isvsvn, _)| tee_tcb_svn[0] >= *isvsvn));
-    level.map_or(TcbGrade::Unaccepted, |(_, g)| platform.max(*g))
+    let level = module.and_then(|m| m.levels.iter().find(|l| tee_tcb_svn[0] >= l.0));
+    match level {
+        Some((_, g, ids)) if found.extend(ids) => (platform.grade.max(*g), found),
+        _ => NONE,
+    }
 }

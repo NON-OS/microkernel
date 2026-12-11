@@ -94,5 +94,6 @@ pub fn policy<'a>(releases: &'a [TdxRelease], q: &[u8]) -> TdxPolicy<'a> {
         tcb_chain: TCB_CHAIN,
         min_tcb_evaluation: 0,
         worst_tcb: TcbGrade::OutOfDate,
+        refused_advisories: &[],
     }
 }

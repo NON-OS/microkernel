@@ -38,7 +38,7 @@ fn svn(head: &[u8]) -> [u8; 16] {
 
 fn graded(sgx: &[u8], pce: u16, tee: &[u8]) -> TcbGrade {
     let pck = SgxTcb { components: svn(sgx), pce_svn: pce };
-    grade(&info(), &pck, &svn(tee), &SEAM)
+    grade(&info(), &pck, &svn(tee), &SEAM).0
 }
 
 const SGX: [u8; 8] = [4, 4, 2, 2, 4, 1, 0, 5];
@@ -79,8 +79,8 @@ fn the_seam_signer_and_attributes_must_match_the_identity() {
     let pck = SgxTcb { components: svn(&SGX), pce_svn: 13 };
     let mut seam = SEAM;
     seam.0[0] = 1;
-    assert_eq!(grade(&info(), &pck, &svn(&[11, 1, 4]), &seam), No);
+    assert_eq!(grade(&info(), &pck, &svn(&[11, 1, 4]), &seam).0, No);
     let mut seam = SEAM;
     seam.1[7] = 0x80;
-    assert_eq!(grade(&info(), &pck, &svn(&[11, 1, 4]), &seam), No);
+    assert_eq!(grade(&info(), &pck, &svn(&[11, 1, 4]), &seam).0, No);
 }
