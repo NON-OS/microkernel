@@ -17,7 +17,7 @@
 //! The saved networks. The record is opened with the TPM key once, the first
 //! pass that gets this far, and kept until autojoin is done (`forget_saved`),
 //! when the list drops and wipes the passphrases: opening it is a TPM round
-//! trip, which every pass used to repeat inside the serve loop.
+//! trip, too slow to repeat on every pass inside the serve loop.
 
 use spin::{Mutex, MutexGuard};
 

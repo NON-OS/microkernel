@@ -14,7 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-
 //! What one turn of the serve loop does before it takes a request. A client
 //! gives a reply 64 ms (device/budget.rs), and a turn runs to its end before
 //! the next request is taken, so its driver calls must fit in that together.
@@ -31,10 +30,10 @@ pub const PROBE_EVERY_MS: i64 = 1000;
 /// Least time between polls while the stack is quiet.
 ///
 /// `pump` runs a full smoltcp poll: every socket, every queue, the device.
-/// It used to run on every turn of this loop, so the poll rate was whatever
-/// the receive wait happened to be, and a single message a second held the
-/// loop attentive long enough to poll about ninety times a second forever.
-/// The wait tier was never the cost; this was. Under traffic the loop is
+/// Run on every turn of this loop, the poll rate is whatever the receive
+/// wait happens to be, and a single message a second holds the loop
+/// attentive long enough to poll about ninety times a second without end.
+/// The poll is the cost, not the wait tier. Under traffic the loop is
 /// attentive anyway and polls at its own rate, so this floor only applies
 /// to a stack with nothing to do.
 pub const IDLE_POLL_MS: i64 = 20;

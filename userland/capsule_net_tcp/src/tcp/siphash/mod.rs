@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! SipHash-2-4, used to key initial sequence numbers.
+//! SipHash-2-4, the keyed hash behind initial sequence numbers.
 
 mod final_block;
 mod round;

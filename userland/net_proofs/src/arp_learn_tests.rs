@@ -15,16 +15,22 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! What an inbound ARP packet may teach the neighbour cache, and when it is
-//! answered, through the real L2 handler.
+//! answered, through the real L2 handler, one case at a time. The same rules
+//! over random packets are in `arp_learn_random_tests`.
 
 use crate::arp::packet::{ArpPacket, OPER_REPLY, OPER_REQUEST, PACKET_LEN};
 use crate::arp::{on_inbound, Cache, Iface};
 
-const US: Iface = Iface { mac: [2, 0, 0, 0, 0, 1], ipv4: [10, 0, 2, 15] };
+pub(crate) const US: Iface = Iface { mac: [2, 0, 0, 0, 0, 1], ipv4: [10, 0, 2, 15] };
 const PEER_MAC: [u8; 6] = [2, 0, 0, 0, 0, 2];
 const PEER_IP: [u8; 4] = [10, 0, 2, 2];
 
-fn packet(oper: u16, sender_mac: [u8; 6], sender_ip: [u8; 4], target_ip: [u8; 4]) -> [u8; PACKET_LEN] {
+pub(crate) fn packet(
+    oper: u16,
+    sender_mac: [u8; 6],
+    sender_ip: [u8; 4],
+    target_ip: [u8; 4],
+) -> [u8; PACKET_LEN] {
     let mut out = [0u8; PACKET_LEN];
     let p = ArpPacket { oper, sender_mac, sender_ip, target_mac: [0; 6], target_ip };
     assert!(p.write(&mut out));
@@ -66,7 +72,7 @@ fn a_sender_with_a_group_or_zero_mac_is_neither_learned_nor_answered() {
     }
 }
 
-/// Our own address, a broadcast or multicast address is not that of a neighbour.
+/// The address of the host, a broadcast or multicast address is not that of a neighbour.
 #[test]
 fn a_sender_address_no_neighbour_can_have_is_not_learned() {
     for ip in [US.ipv4, [255, 255, 255, 255], [224, 0, 0, 1], [127, 0, 0, 1]] {
@@ -76,7 +82,7 @@ fn a_sender_address_no_neighbour_can_have_is_not_learned() {
     }
 }
 
-/// Before DHCP has given us an address there is none to defend or answer for.
+/// Before DHCP has given the host an address there is none to defend or answer for.
 #[test]
 fn an_unconfigured_host_answers_nothing() {
     let bare = Iface { mac: US.mac, ipv4: [0; 4] };
@@ -97,51 +103,4 @@ fn only_requests_and_replies_teach_the_cache() {
     c.note_pending(PEER_IP);
     let _ = on_inbound(&US, &mut c, &packet(OPER_REPLY, PEER_MAC, PEER_IP, US.ipv4));
     assert_eq!(c.lookup(&PEER_IP), Some(PEER_MAC), "a reply to our request is learned");
-}
-
-fn xorshift(state: &mut u32) -> u32 {
-    *state ^= *state << 13;
-    *state ^= *state >> 17;
-    *state ^= *state << 5;
-    *state
-}
-
-/// Over random packets, mostly well formed, the cache only ever holds
-/// unicast neighbours, and only requests for our address are answered.
-#[test]
-fn random_packets_leave_only_real_neighbours_in_the_cache() {
-    let mut s = 0xA4B0_0001u32;
-    let mut c = Cache::new();
-    let mut seen: alloc::vec::Vec<[u8; 4]> = alloc::vec::Vec::new();
-    for _ in 0..100_000 {
-        let mut mac = [0u8; 6];
-        mac.iter_mut().for_each(|b| *b = xorshift(&mut s) as u8);
-        let ip = match xorshift(&mut s) % 4 {
-            0 => (xorshift(&mut s)).to_be_bytes(),
-            1 => US.ipv4,
-            _ => [10, 0, 2, (xorshift(&mut s) % 8) as u8],
-        };
-        let target = if xorshift(&mut s).is_multiple_of(2) { US.ipv4 } else { xorshift(&mut s).to_be_bytes() };
-        let oper = (xorshift(&mut s) % 4) as u16;
-        if xorshift(&mut s).is_multiple_of(3) {
-            c.note_pending(ip);
-        }
-        let mut p = packet(oper, mac, ip, target);
-        if xorshift(&mut s).is_multiple_of(8) {
-            let at = xorshift(&mut s) as usize % PACKET_LEN;
-            p[at] = xorshift(&mut s) as u8;
-        }
-        let answered = on_inbound(&US, &mut c, &p).is_some();
-        if answered {
-            let parsed = ArpPacket::parse(&p).expect("only a whole packet is answered");
-            assert!(parsed.oper == OPER_REQUEST && parsed.target_ip == US.ipv4);
-        }
-        seen.push(ip);
-    }
-    for ip in seen {
-        if let Some(mac) = c.lookup(&ip) {
-            assert!(ip[0] != 0 && ip[0] != 127 && ip[0] < 224 && ip != US.ipv4, "{ip:?}");
-            assert!(mac[0] & 1 == 0 && mac != [0; 6], "{mac:?}");
-        }
-    }
 }

@@ -14,12 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! IPv4 ingress path. The L2 capsule hands us complete ethernet
-//! frames; we strip the L2 header, validate the IPv4 header, run
-//! the ICMP echo auto-responder, and surface (src, protocol,
+//! IPv4 ingress path. The L2 capsule hands net.ip complete ethernet
+//! frames; net.ip strips the L2 header, validates the IPv4 header, runs
+//! the ICMP echo auto-responder, and surfaces (src, protocol,
 //! payload) for the OP_POLL_PACKET handler. Non-IPv4 frames are
 //! silently dropped: ARP is handled inside L2 and never reaches
-//! us.
+//! net.ip.
 
 use alloc::vec::Vec;
 

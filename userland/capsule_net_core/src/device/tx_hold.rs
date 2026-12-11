@@ -17,9 +17,9 @@
 //! Frames the stack produced that the poll had no budget left to send.
 //!
 //! smoltcp counts a frame as sent once it has written it, so dropping one
-//! here was invisible to TCP: a dropped ACK left the peer waiting on its
-//! retransmit timer, a dropped data segment waited on ours. Frames are held
-//! in order and go out first at the next poll.
+//! here is invisible to TCP: a dropped ACK leaves the peer waiting on its
+//! retransmit timer, a dropped data segment waits on those of net.core. Frames are
+//! held in order and go out first at the next poll.
 
 extern crate alloc;
 

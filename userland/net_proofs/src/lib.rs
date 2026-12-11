@@ -62,10 +62,12 @@ pub mod sntp;
 // The offset of the clock from HTTP Date answers, with no clear NTP.
 pub use nonos_htp_time as htp;
 #[cfg(test)]
-mod htp_tests;
-#[cfg(test)]
 mod htp_date_tests;
+#[cfg(test)]
+mod htp_tests;
 
+#[cfg(test)]
+mod arp_learn_random_tests;
 #[cfg(test)]
 mod arp_learn_tests;
 #[cfg(test)]

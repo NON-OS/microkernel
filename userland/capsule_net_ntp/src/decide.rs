@@ -35,7 +35,7 @@ pub enum Step {
     Skip { why: &'static str, log: bool },
 }
 
-/// The next step, from the reason of the route to refuse a direct contact (None
+/// The step to take, from the reason of the route to refuse a direct contact (None
 /// when Direct is chosen) and the reason last logged.
 pub fn step(refused: Option<&'static str>, said: Option<&'static str>) -> Step {
     match refused {

@@ -14,11 +14,11 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The DNS lookups started and not yet answered. A lookup used to be pumped to
-//! its end inside dispatch, up to three seconds in which net.core answered no
-//! one else; now the request starts the query, the reply of its caller waits here,
-//! and the serve loop finishes it after a poll, once the answer is in or its
-//! deadline has passed. Kept free of smoltcp and the kernel so the host proofs
+//! The DNS lookups started and not yet answered. A lookup is not pumped to its
+//! end inside dispatch, which would leave net.core answering no one else for
+//! up to three seconds: the request starts the query, the reply of its caller waits
+//! here, and the serve loop finishes it after a poll, once the answer is in or
+//! its deadline has passed. Kept free of smoltcp and the kernel so the host proofs
 //! include it unchanged.
 
 pub use super::waiting::{Look, Waiting, PENDING_MAX};
