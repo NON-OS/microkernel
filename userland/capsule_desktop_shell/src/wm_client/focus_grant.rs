@@ -22,7 +22,7 @@
 
 use core::ptr;
 
-use nonos_libc::{mk_ipc_call_timeout, slice::service::service_lookup_into};
+use nonos_libc::{ipc_call, slice::service::service_lookup_into};
 
 use crate::protocol::read_i32;
 use crate::state::person_input;
@@ -75,6 +75,6 @@ fn send(pid: u32, name: &[u8]) -> bool {
     tx[at + 4..at + 4 + name.len()].copy_from_slice(name);
     let mut rx = [0u8; HDR_LEN + STATUS_LEN];
     let n = HDR_LEN + body_len;
-    let rc = mk_ipc_call_timeout(port as u64, tx.as_ptr(), n, rx.as_mut_ptr(), rx.len(), REPLY_TIMEOUT_MS);
+    let rc = ipc_call(port as u64, &tx[..n], &mut rx[..], REPLY_TIMEOUT_MS);
     rc >= (HDR_LEN + STATUS_LEN) as i64 && read_i32(&rx, HDR_LEN) == Some(0)
 }

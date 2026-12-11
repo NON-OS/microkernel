@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 use nonos_libc::{
-    mk_surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
+    slice::surface::surface_register, mk_surface_release, mk_surface_share, SurfaceDescriptor,
     SURFACE_FORMAT_ARGB8888,
 };
 
@@ -39,7 +39,7 @@ pub fn register_overlay(
         owner_pid: 0,
         writable: 0,
     };
-    let sid = mk_surface_register(&desc);
+    let sid = surface_register(&desc);
     if sid < 0 {
         return Err("overlay surface register rejected");
     }

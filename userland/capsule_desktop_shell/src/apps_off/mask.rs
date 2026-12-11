@@ -17,7 +17,7 @@
 use core::mem::size_of;
 use core::sync::atomic::{AtomicU16, Ordering};
 
-use nonos_libc::{mk_proc_stat, ProcStatEntry, ProcStatHeader};
+use nonos_libc::{slice::bytes::proc_stat_into, ProcStatEntry, ProcStatHeader};
 
 /* The procstat layout that first carried the app switches. */
 const APPS_VERSION: u32 = 4;
@@ -48,7 +48,7 @@ fn off() -> u8 {
 fn read() -> Option<u8> {
     const LEN: usize = size_of::<ProcStatHeader>() + size_of::<ProcStatEntry>();
     let mut buf = [0u8; LEN];
-    if mk_proc_stat(buf.as_mut_ptr(), 1) < 0 {
+    if proc_stat_into(&mut buf[..]) < 0 {
         return None;
     }
     // SAFETY: `buf` is LEN bytes, a whole ProcStatHeader at its start
