@@ -20,9 +20,16 @@
 
 use alloc::vec::Vec;
 
+/// The longest header the reply of a mirror may have, its blank line included.
+/// A header is looked for only this far, so each look costs at most this
+/// however much has arrived, and a reply with no header end by then never
+/// has one (NKA-2026-121).
+pub const HEADER_MAX: usize = 16 << 10;
+
 /// The header end and the body length it states, once the header is in.
 pub fn framing(reply: &[u8]) -> Option<(usize, Option<usize>)> {
-    let end = reply.windows(4).position(|w| w == b"\r\n\r\n")? + 4;
+    let head = &reply[..reply.len().min(HEADER_MAX)];
+    let end = head.windows(4).position(|w| w == b"\r\n\r\n")? + 4;
     let length = reply[..end].split(|b| *b == b'\n').find_map(|line| {
         let (name, value) = line.split_at(line.iter().position(|b| *b == b':')?);
         let value = core::str::from_utf8(&value[1..]).ok()?.trim();
@@ -31,11 +38,14 @@ pub fn framing(reply: &[u8]) -> Option<(usize, Option<usize>)> {
     Some((end, length))
 }
 
-/// Every byte the header promised has arrived.
+/// Nothing more is to be read: every byte the header promised has arrived,
+/// or the header did not end within HEADER_MAX, which no more bytes mend
+/// (its body is then nothing).
 pub fn complete(reply: &[u8]) -> bool {
     match framing(reply) {
         Some((end, Some(len))) => end.checked_add(len).is_some_and(|want| reply.len() >= want),
-        _ => false,
+        Some((_, None)) => false,
+        None => reply.len() >= HEADER_MAX,
     }
 }
 

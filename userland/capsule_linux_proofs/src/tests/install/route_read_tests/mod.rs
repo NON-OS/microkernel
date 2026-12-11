@@ -20,6 +20,7 @@
 //! came before a break, and refuses a reply larger than anything it fetches.
 //! The stream is scripted here; the capsule reads a `RouteStream`.
 
+mod header_limit;
 mod limits;
 mod pieces;
 mod resume_parts;
