@@ -22,6 +22,7 @@ use boot_screen_proofs::display::boot::ledger::{draw_ledger, Ledger, Line, Outco
 use boot_screen_proofs::display::text::Text;
 use boot_screen_proofs::screen::shoot;
 
+use crate::golden::check;
 use crate::ink::{ground, inked};
 use crate::png::save;
 
@@ -79,6 +80,11 @@ fn every_beat_of_the_storyboard_draws() {
         for (name, l) in beats {
             let shot = shoot(w, h, 0, || draw_ledger(&l));
             save(&name, &shot);
+            /* The beats the site and the films hold as stills. */
+            let still = ["ledger_3_passed", "ledger_6_verified", "ledger_7_refused"];
+            if w == 1920 && still.contains(&name.as_str()) {
+                check(&name, &shot);
+            }
             assert!(inked(&shot, &ground(w, h)).is_some(), "{name} draws");
         }
     }

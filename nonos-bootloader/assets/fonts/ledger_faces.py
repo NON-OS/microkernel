@@ -30,7 +30,7 @@ from fontTools.ttLib import TTFont
 
 STEPS = [0.71, 0.83, 1.0, 1.17, 1.33, 1.6, 2.0]
 CAPS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789·.-/+:"
-MONO = "".join(chr(c) for c in range(0x20, 0x7F)) + "Ø·…≥×"
+MONO = None  # the characters the loader draws: charset.py
 VERIFIED = " VERIFIED"
 TIME = " ·0123456789.s"
 ROLES = [("geist", 500, 15, CAPS), ("mono", 0, 15, MONO), ("mono", 0, 12, MONO),
@@ -79,6 +79,11 @@ def ledger_faces(geist, mono):
         for font, wght, base, chars in ROLES:
             px = max(8, round(base * step))
             path = geist if font == "geist" else mono
+            if chars is None:
+                from make_atlas import CODES
+                from charset import drawn
+                used = drawn() | {byte_of(c) for c in "Ø·…≥×"}
+                chars = "".join(ch for code, ch in CODES if code in used)
             codes = [(byte_of(c), c) for c in chars]
             ascent, line, glyphs = render(path, wght, px, mono, codes)
             kern = kerning(path, wght, chars, px) if font == "geist" else []

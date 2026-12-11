@@ -17,8 +17,8 @@
 //! The mark assembling: particles drift in and settle on the Ø's strokes, as
 //! on nonos.software. One frame per call; the caller paces and clears.
 
-use super::glyph::{coverage, glyph};
-use super::style::{mark_face, unit};
+use super::style::unit;
+use super::zero::zero;
 use crate::display::fx::mix;
 use crate::display::gop::{fill_rect, get_pixel};
 
@@ -27,11 +27,10 @@ const COUNT: u32 = 420;
 /// Draw the particles at `t` thousandths of the way home, around the Ø
 /// centred on (cx, cy), scattered at most `spread` pixels from it.
 pub fn draw_particles(cx: u32, cy: u32, spread: u32, t: u32, color: u32) {
-    let Some(f) = mark_face() else { return };
-    let Some(g) = glyph(&f, 0xD8) else { return };
+    let g = zero();
     let ink: u32 = (0..g.h)
         .flat_map(|y| (0..g.w).map(move |x| (x, y)))
-        .filter(|&(x, y)| coverage(&g, x, y) > 8)
+        .filter(|&(x, y)| g.at(x, y) > 136)
         .count() as u32;
     if ink == 0 {
         return;
@@ -43,7 +42,7 @@ pub fn draw_particles(cx: u32, cy: u32, spread: u32, t: u32, color: u32) {
     let mut next = 0u32;
     for y in 0..g.h {
         for x in 0..g.w {
-            if coverage(&g, x, y) <= 8 {
+            if g.at(x, y) <= 136 {
                 continue;
             }
             if seen == next * ink / COUNT {

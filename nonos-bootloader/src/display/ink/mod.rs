@@ -34,6 +34,7 @@ mod shape;
 mod style;
 mod text;
 mod wrap;
+mod zero;
 
 pub use atlas::Face;
 pub use card::card;
@@ -47,7 +48,6 @@ pub use parts::{dot, draw_tracked, keycap, keycap_width, tracked_width};
 pub use scene::{scene, Scene};
 pub use set::{at, role_metrics, set, set_width, track, Role};
 pub use shape::round_rect;
-pub use style::mark_face;
 pub use style::{class, unit, Style};
 pub use text::{draw, draw_centered, metrics, width};
 pub use wrap::{draw_wrapped, lines};
