@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::mk_ipc_call;
+use nonos_libc::ipc_call;
 
 use super::header::{parse_response, write_request};
 use super::seq;
@@ -45,7 +45,7 @@ pub fn apply_lease(
     req[IP_HDR_LEN + 4] = prefix;
     req[IP_HDR_LEN + 5..IP_HDR_LEN + 9].copy_from_slice(&gateway);
     let mut resp = [0u8; IP_HDR_LEN];
-    let n = mk_ipc_call(ip_port as u64, req.as_ptr(), total, resp.as_mut_ptr(), resp.len());
+    let n = ipc_call(ip_port as u64, &req[..total], &mut resp[..], 0);
     if n < 0 {
         return Err(ApplyError::SendFailed);
     }
