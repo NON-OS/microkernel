@@ -111,3 +111,23 @@ theirs. An appeal costs five seat locks and is final. The registry counts a
 release once three independent attesters' windows pass unchallenged, or
 once a jury upholds it. A challenge the jury upholds as not reproducing
 slashes the attesters of the release.
+
+## Amounts in the shielded pool
+
+The shielded pool (`docs/security/private-transfers.md`) counts NOX v2 in
+units of 10^9 base units. It never rounds an amount, and never holds a
+remainder:
+
+- **Deposit.** A deposit (shield) whose amount is not a multiple of 10^9
+  base units reverts: the call asserts `amount % 10**9 == 0`.
+- **Unshield.** An unshield pays exactly `units · 10^9` base units.
+- **Statement.** the statement of the pool takes `amount_in` and `amount_out`
+  in units, and the pool multiplies by 10^9 when it moves tokens.
+- **Wallet.** The wallet offers only multiples of 10^9 base units, and
+  shows the user the remainder that stays in the public balance before
+  they sign.
+
+Each value is range-checked below 2^62 units. the supply of v2 is below 2^61
+units (`MAX_SUPPLY`), so one note can hold the whole supply, and two
+inputs sum below 2^63. The supply of the old token at block 26,571,166 is
+795,461,437,198,953,677 units, a 60-bit number (`economics.md`).
