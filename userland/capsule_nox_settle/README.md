@@ -4,7 +4,8 @@
 
 `capsule_nox_settle` reads the chain and broadcasts for the meter, the wallet
 and the store. It holds no key. It reads views from a fixed table,
-checks and quotes intents against a fixed kind table, fetches a release
+checks and quotes intents against a fixed kind table (refusing any that sends
+ETH, as no call of any kind is payable), fetches a release
 bytes and verifies their hash, and sends transactions a key holder signed. Its
 wire is `settle_proto`.
 
