@@ -1440,7 +1440,7 @@ nonos-mk-capsules: $(proof-io_ARTIFACTS) $(ramfs_BIN) $(keyring_BIN) \
 		nonos-mk-check-deps nonos-mk-ensure-signing-key
 	$(call nonos_kernel_build,microkernel-capsules,microkernel-capsules)
 
-# Input stack end-to-end proof (Deliverable 2). Dedicated build + ESP
+# Input stack end-to-end proof. Dedicated build + ESP
 # packaging that bypasses nonos-mk-esp (which always rebuilds the
 # desktop-gui kernel); these targets sign+attest the just-built
 # feature kernel into a lane-specific ESP. The trimmed fleet embeds the

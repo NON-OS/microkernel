@@ -1373,7 +1373,7 @@ microkernel-text-editor = ["microkernel-desktop-gui"]
 microkernel-settings = ["microkernel-desktop-gui"]
 microkernel-process-manager = ["microkernel-desktop-gui"]
 
-# Input stack end-to-end proof (Deliverable 2). Trimmed desktop fleet:
+# Input stack end-to-end proof. Trimmed desktop fleet:
 # the four mandatory app peers (compositor, wm, input_router, toolkit)
 # plus the display backend and the capsule_input_proof surface. NO
 # focusable production apps / shell / login / wallpaper, so input_proof
@@ -1455,7 +1455,7 @@ microkernel-input-e2e-xhci = [
   "nonos-capsule-input-proof",
 ]
 
-# Minimal input-probe fleet (Task 0.4). The narrowest set that can
+# Minimal input-probe fleet. The narrowest set that can
 # prove a keystroke reaching a focused capsule: PS/2 + virtio-gpu
 # drivers, input_router, compositor, and the input_probe surface.
 # NO window manager, shell, or other GUI apps, the probe is the sole

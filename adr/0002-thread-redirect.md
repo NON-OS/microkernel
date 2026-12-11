@@ -1,7 +1,7 @@
 # ADR 0002: a thread of a process redirected at its next return to user mode
 
-**Status:** proposed, 2026-12-06, for review by the kernel owner (CORE) and the
-release lead, as trust path. Served on x86_64 and, since 2026-12-07, on
+**Status:** proposed, 2026-12-06, for review as a change to the kernel (CORE)
+and to the trust path. Served on x86_64 and, since 2026-12-07, on
 aarch64, with SME held across the handler; riscv64 answers ENOSYS.
 
 ## Context
