@@ -59,6 +59,8 @@ release, signed by the review key of the machine that wrote it.
 | One peer floods the market | The City takes 32 an hour from one address | `userland/city_agora/src/carry.rs` | `userland/city_agora/tests/reviews.rs` |
 | Many made-up addresses flood it | The City takes 256 an hour from all; the market keeps 40 an app and 512 in all, oldest out first | same, and `userland/capsule_market/src/reviews/book.rs` | same, and `userland/market_proofs/src/review_book_tests/limits.rs` |
 | A flood pushes out the reviews written here | They are kept apart, 128 apps | `userland/capsule_market/src/reviews/mine.rs` | `userland/market_proofs/src/review_book_tests/mine.rs` |
+| Two byte strings read as one Agora frame | A frame with a reserved bit set is a later version and refused; each frame read writes back to its own bytes | `userland/city_agora/src/decode.rs` | `userland/city_agora/tests/frames.rs`; one hour of fuzz, corpus in `userland/city_agora/fuzz/corpus/ncty` |
+| A peer grows the memory of the City with visit refusals | A refusal is kept only for a visit open here, and once | `userland/city_agora/src/inbound.rs` | `userland/city_agora/tests/refusals.rs`; one hour of fuzz of any batch, corpus in `userland/city_agora/fuzz/corpus/inbound` |
 | A review frame pushes real peers out of the peer list | A review never adds a peer | `userland/city_agora/src/inbound.rs` | `userland/city_agora/tests/reviews.rs` |
 | An app writes a review the person did not | `OP_WRITE_REVIEW` only from `desktop_shell`; the shell raises its prompt only for an `app.store` pid; only a click on Post sends | `userland/capsule_market/src/server/handlers/write_review.rs`, `userland/capsule_desktop_shell/src/server/handlers/review_ask/` | `userland/shell_trusted_proofs/src/review_ask_tests.rs` |
 | The window shows one review and Enter posts another | The draft takes every key and no click while open; the prompt shows exactly the words that are signed | `userland/capsule_app_store/src/store/draft.rs`, `userland/capsule_app_store/src/store/event_click.rs` | `userland/market_proofs/src/store_suite/review_draft.rs` |
@@ -89,6 +91,8 @@ release, signed by the review key of the machine that wrote it.
   they are not checked on this machine; the E-7a proof closes this too.
 - A City passes on only reviews written on its own machine, so a review
   reaches the peers of its writer and no further.
+- A visit refusal names no sender: a peer that knows the log id and the
+  moment of an ask can end that visit, and the visitor asks again.
 - A takedown waits on the chain: until the market has read the claim of
   a release, its install is not held back, and a refutation is seen within
   30 minutes of the last reading.

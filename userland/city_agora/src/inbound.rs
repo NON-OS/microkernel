@@ -71,9 +71,12 @@ impl Agora {
             Body::VisitPart { log_id, offset, total, data } => {
                 self.part(log_id, offset, total, &data, &mut out)
             }
+            // Only a visit open here is refused: any peer can send this, and
+            // a list grown for logs never asked about would fill the City.
             Body::VisitRefused { log_id } => {
-                self.visits.remove(&log_id);
-                self.refused.push(log_id);
+                if self.visits.remove(&log_id).is_some() && !self.refused.contains(&log_id) {
+                    self.refused.push(log_id);
+                }
             }
             Body::Message { from, text } => {
                 self.meet(from, now);

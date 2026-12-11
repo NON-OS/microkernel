@@ -72,7 +72,9 @@ pub fn decode(bytes: &[u8]) -> Result<Frame, FrameError> {
     if head[..4] != MAGIC {
         return Err(FrameError::BadMagic);
     }
-    if head[4] != VERSION {
+    // A reserved bit set is a later version: read as one, it would not
+    // be the frame its sender wrote.
+    if head[4] != VERSION || head[6..8] != [0, 0] {
         return Err(FrameError::BadVersion);
     }
     let request = u32::from_le_bytes([head[8], head[9], head[10], head[11]]);
