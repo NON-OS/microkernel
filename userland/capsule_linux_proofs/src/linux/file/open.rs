@@ -14,8 +14,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! The pure parts of open as they ship (file/open): the flags as Linux
-//! build_open_flags takes them.
+//! The parts of open as they ship (file/open) short of the open itself,
+//! which reaches the store: what an openat asks for, over the host guest,
+//! and the flags as the build_open_flags of Linux takes them.
 
+#[path = "../../../../capsule_linux/src/linux/file/open/asked.rs"]
+mod asked;
 #[path = "../../../../capsule_linux/src/linux/file/open/build_flags.rs"]
 pub mod build_flags;
+
+pub use asked::asked;

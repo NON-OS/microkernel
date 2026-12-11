@@ -52,8 +52,10 @@ pub use host_held::{cpu, desc};
 pub mod lock;
 #[path = "../../../../capsule_linux/src/linux/file/memfd_seal_rules.rs"]
 pub mod memfd_seal_rules;
-/* The flags open and openat2 refuse before any name is read. */
+/* What openat asks for, and the flags open and openat2 refuse. */
 pub mod open;
+#[cfg(test)]
+mod open_tests;
 #[path = "../../../../capsule_linux/src/linux/file/made/proc/mounts/table.rs"]
 pub mod mounts;
 pub mod pack;

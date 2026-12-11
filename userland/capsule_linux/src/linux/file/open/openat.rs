@@ -20,17 +20,13 @@ use crate::linux::abi::errno;
 use crate::linux::guest::Guest;
 
 use super::super::flags::O_CLOEXEC;
-use super::super::path;
+use super::asked::asked;
 use super::mark::mark;
 use super::named::open_named;
 
 pub fn openat(guest: &mut Guest, dirfd: u64, path_ptr: u64, flags: u64, mode: u64) -> u64 {
-    let name = match path::name_of(guest, path_ptr) {
-        Ok(name) => name,
-        Err(e) => return errno::fail(e),
-    };
-    let named = match super::super::at::named_at(guest, dirfd, &name) {
-        Ok(named) => named,
+    let (named, flags) = match asked(guest, dirfd, path_ptr, flags) {
+        Ok(asked) => asked,
         Err(e) => return errno::fail(e),
     };
     let got = open_named(guest, named, flags, mode);
