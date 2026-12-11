@@ -63,7 +63,7 @@ theorem config_address_is_ecam (seg : arch.x86_64.acpi.data.pcie.PcieSegment)
     (hlo : seg.start_bus.val ≤ bus.val) (hhi : bus.val ≤ seg.end_bus.val)
     (hd : device.val < 32) (hf : function.val < 8) (ho : offset.val < 4096)
     (hfit : ecam seg.base_address.val bus.val device.val function.val offset.val < 2 ^ 64) :
-    ∃ r, seg.config_address bus device function offset = ok (some r) ∧
+    ∃ r, arch.x86_64.acpi.data.pcie.PcieSegment.config_address seg bus device function offset = ok (some r) ∧
       r.val = ecam seg.base_address.val bus.val device.val function.val offset.val := by
   unfold ecam at hfit
   have hb8 : bus.val < 256 := bus.bv.isLt
@@ -103,7 +103,7 @@ theorem config_address_outside (seg : arch.x86_64.acpi.data.pcie.PcieSegment)
     (bus device function : Std.U8) (offset : Std.U16)
     (h : bus.val < seg.start_bus.val ∨ seg.end_bus.val < bus.val ∨ 32 ≤ device.val ∨
       8 ≤ function.val ∨ 4096 ≤ offset.val) :
-    seg.config_address bus device function offset = ok none := by
+    arch.x86_64.acpi.data.pcie.PcieSegment.config_address seg bus device function offset = ok none := by
   unfold arch.x86_64.acpi.data.pcie.PcieSegment.config_address
   by_cases hlo : bus < seg.start_bus
   · simp only [hlo, if_true]

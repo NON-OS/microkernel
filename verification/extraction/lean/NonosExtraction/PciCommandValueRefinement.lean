@@ -46,12 +46,12 @@ private theorem wr : WRITABLE = ok 1030#u16 := by
 /-- **An accepted Command value changes only the writable bits, and sets Bus
     Master and Memory Space only for a caller granted them.** -/
 theorem accepted_is_granted (new current : Std.U16) (may_master may_mmio : Bool) (v : Std.U16)
-    (h : command_value new current may_master may_mmio = ok (.Ok v)) :
+    (h : hardware.broker.pci.command_rule.command_value new current may_master may_mmio = ok (.Ok v)) :
     (v.val ^^^ current.val) &&& 0xFBF9 = 0 ∧
       (v.val &&& 4 ≠ 0 → may_master = true) ∧
       (v.val &&& 2 ≠ 0 → may_mmio = true) := by
   have hm : ((64505#16#uscalar : Std.U16)).val = 0xFBF9 := rfl
-  unfold command_value at h
+  unfold hardware.broker.pci.command_rule.command_value at h
   simp only [wr, lift, bind_tc_ok] at h
   obtain ⟨d, hd, h⟩ := bind_ok h
   simp only [bm, ms, bind_tc_ok] at h

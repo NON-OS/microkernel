@@ -60,10 +60,10 @@ theorem only_keeps_the_rest (mask new current : Std.U16) :
 
 /-- **The standard header is never opened by the EHCI rule.** -/
 theorem ehci_header_closed (before : Array Std.U8 3#usize) (offset : Std.U32)
-    (h : offset.val < 64) : ehci_legsup before offset = ok none := by
+    (h : offset.val < 64) : hardware.broker.pci.quirk_bits.writable.ehci_legsup before offset = ok none := by
   have hlt : offset < 64#u32 := (UScalar.lt_equiv _ _).2 (by simpa using h)
   obtain ⟨m, hm, -⟩ := WP.spec_imp_exists (UScalar.rem_spec offset (y := 4#u32) (by decide))
-  unfold ehci_legsup
+  unfold hardware.broker.pci.quirk_bits.writable.ehci_legsup
   simp only [hm, bind_tc_ok, hlt, if_true]
 
 #print axioms NonosExtraction.QuirkWritable.only_keeps_the_rest

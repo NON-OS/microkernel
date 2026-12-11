@@ -31,11 +31,11 @@ open hardware.broker.external_range
 
 /-- **Behind the port is the port, or a bus in its range, on its segment.** -/
 theorem behind_iff (r : ExternalRange) (seg : Std.U16) (bdf : Std.U8 × Std.U8 × Std.U8) :
-    behind r seg bdf = ok (decide (seg = r.segment ∧
+    hardware.broker.external_range.behind r seg bdf = ok (decide (seg = r.segment ∧
       (bdf = r.port ∨ (r.secondary.val ≤ bdf.1.val ∧ bdf.1.val ≤ r.subordinate.val)))) := by
   obtain ⟨b, d, f⟩ := bdf
   obtain ⟨segment, ⟨pb, pd, pf⟩, sec, sub, dma⟩ := r
-  unfold behind
+  unfold hardware.broker.external_range.behind
   by_cases hs : seg = segment
   · simp only [hs, if_true, TupleVUT.Insts.CoreCmpPartialEqTupleVUT.eq,
       core.ops.range.RangeInclusive.new, core.ops.range.RangeInclusive.contains]

@@ -33,7 +33,7 @@ open hardware.broker.bootfb.cover_rule
 
 /-- **The page span reaches from the page of the first byte past the last byte.** -/
 theorem pages_cover (base len : Std.U64) :
-    ∃ first end1, pages base len = ok (first, end1) ∧
+    ∃ first end1, hardware.broker.bootfb.cover_rule.pages base len = ok (first, end1) ∧
       first.val = base.val / 4096 * 4096 ∧
       (end1.val = 2 ^ 64 - 1 ∨ (base.val + len.val ≤ end1.val ∧ end1.val % 4096 = 0)) := by
   have hmax : U64.max = 2 ^ 64 - 1 := by rw [U64.max_eq]; rfl
@@ -44,7 +44,7 @@ theorem pages_cover (base len : Std.U64) :
   have hmask : i.val = 2 ^ 12 - 1 := by rw [hiv]; rfl
   have hf : (base &&& ~~~i).val = base.val / 4096 * 4096 := Bits.land_not_low_mask base i 12 hmask
   have hM : (core.num.U64.MAX).val = 2 ^ 64 - 1 := by unfold core.num.U64.MAX; rfl
-  unfold pages
+  unfold hardware.broker.bootfb.cover_rule.pages
   simp only [hi, lift, bind_tc_ok]
   have h1 := U64.checked_add_bv_spec base len
   cases he : U64.checked_add base len with
@@ -71,14 +71,14 @@ theorem pages_cover (base len : Std.U64) :
 
 /-- **Two page spans meet exactly when they share an address.** -/
 theorem meets_iff (a b : Std.U64 × Std.U64) :
-    meets a b = ok (decide (a.1.val < b.2.val ∧ b.1.val < a.2.val)) := by
+    hardware.broker.bootfb.cover_rule.meets a b = ok (decide (a.1.val < b.2.val ∧ b.1.val < a.2.val)) := by
   obtain ⟨a0, a1⟩ := a
   obtain ⟨b0, b1⟩ := b
-  unfold meets
+  unfold hardware.broker.bootfb.cover_rule.meets
   simp only [UScalar.lt_equiv]
   by_cases h : a0.val < b1.val <;> simp [h]
 
-theorem meets_symm (a b : Std.U64 × Std.U64) : meets a b = meets b a := by
+theorem meets_symm (a b : Std.U64 × Std.U64) : hardware.broker.bootfb.cover_rule.meets a b = hardware.broker.bootfb.cover_rule.meets b a := by
   rw [meets_iff, meets_iff]; congr 1; simp only [decide_eq_decide]; tauto
 
 #print axioms NonosExtraction.BootfbPages.pages_cover

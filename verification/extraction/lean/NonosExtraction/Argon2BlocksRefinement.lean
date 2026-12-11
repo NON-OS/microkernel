@@ -52,7 +52,7 @@ private theorem check (s : crypto.util.argon2.params.Params) (hp : s.p.val ≤ 1
 /-- **Valid parameters give m', a multiple of 4p between 8p and m.** -/
 theorem blocks_rounds (s : crypto.util.argon2.params.Params)
     (hv : Valid s.p.val s.t.val s.m_kib.val) :
-    ∃ n, s.blocks = ok (.Ok n) ∧
+    ∃ n, crypto.util.argon2.params.Params.blocks s = ok (.Ok n) ∧
       n.val = s.m_kib.val / (4 * s.p.val) * (4 * s.p.val) ∧
       n.val % (4 * s.p.val) = 0 ∧ 8 * s.p.val ≤ n.val ∧ n.val ≤ s.m_kib.val := by
   obtain ⟨hp1, hp2, ht1, ht2, hm1, hm2⟩ := hv
@@ -88,7 +88,7 @@ theorem blocks_rounds (s : crypto.util.argon2.params.Params)
 /-- **Parameters outside the bounds are refused.** -/
 theorem blocks_refuses (s : crypto.util.argon2.params.Params)
     (hv : ¬ Valid s.p.val s.t.val s.m_kib.val) :
-    s.blocks = ok (.Err .BadParams) := by
+    crypto.util.argon2.params.Params.blocks s = ok (.Err .BadParams) := by
   unfold Valid at hv
   have hle : ∀ x y : Std.U32, core.cmp.impls.PartialOrdU32.le x y = decide (x.val ≤ y.val) :=
     fun _ _ => rfl

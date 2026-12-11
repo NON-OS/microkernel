@@ -37,7 +37,7 @@ private theorem bind_ok {α β : Type} {m : Result α} {k : α → Result β} {v
 
 /-- **An alarm restarts the tests.** -/
 theorem alarm_resets (s : Health) (x : Std.U8) (f : Fault) (s' : Health)
-    (h : s.sample x = ok (.Err f, s')) : Health.new = ok s' := by
+    (h : crypto.util.rng.entropy.health.Health.sample s x = ok (.Err f, s')) : Health.new = ok s' := by
   unfold Health.sample at h
   obtain ⟨b, -, h⟩ := bind_ok h
   obtain ⟨i, -, h⟩ := bind_ok h
@@ -73,7 +73,7 @@ theorem rct_cutoff : RCT_CUTOFF = ok 6#u32 := by
     repeat of the last sample extends the run by one, so the sixth equal
     sample in a row never passes. -/
 theorem pass_bounds (s : Health) (x : Std.U8) (s' : Health)
-    (h : s.sample x = ok (.Ok (), s')) :
+    (h : crypto.util.rng.entropy.health.Health.sample s x = ok (.Ok (), s')) :
     s'.run.val < 6 ∧ s'.count.val < 62 ∧ s'.last = some x ∧
       (s.last = some x → s'.run.val = s.run.val + 1) := by
   unfold Health.sample at h

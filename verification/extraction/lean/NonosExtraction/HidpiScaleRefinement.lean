@@ -36,8 +36,8 @@ private theorem bind_ok {α β : Type} {m : Result α} {k : α → Result β} {v
 
 /-- **The scale is 1 or 2.** -/
 theorem scale_is_one_or_two (width height : Std.U32) (mm : Option (Std.U32 × Std.U32))
-    (r : Std.U32) (h : hidpi_scale width height mm = ok r) : r = 1#u32 ∨ r = 2#u32 := by
-  unfold hidpi_scale at h
+    (r : Std.U32) (h : kernel_core.init.framebuffer.hidpi.hidpi_scale width height mm = ok r) : r = 1#u32 ∨ r = 2#u32 := by
+  unfold kernel_core.init.framebuffer.hidpi.hidpi_scale at h
   obtain ⟨o, -, h⟩ := bind_ok h
   cases o with
   | none =>
