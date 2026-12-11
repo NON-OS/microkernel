@@ -22,89 +22,89 @@ namespace nonos_m_drivers_pci_vmd_config
 @[reducible, rust_type "spin::relax::Spin"]
 def spin.relax.Spin := Unit
 
-/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error::HotplugError]
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error.rs', lines 128:0-138:1
+/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error_kinds::HotplugError]
+    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error_kinds.rs', lines 80:0-90:1
     Visibility: public -/
 @[discriminant isize]
-inductive drivers.pci.error.HotplugError where
-| SlotNotPresent : drivers.pci.error.HotplugError
-| SlotOccupied : drivers.pci.error.HotplugError
-| SlotEmpty : drivers.pci.error.HotplugError
-| PowerFault : drivers.pci.error.HotplugError
-| AttentionButtonPressed : drivers.pci.error.HotplugError
-| CardNotSeated : drivers.pci.error.HotplugError
-| InterLockOpen : drivers.pci.error.HotplugError
-| CommandTimeout : drivers.pci.error.HotplugError
-| SurpriseRemoval : drivers.pci.error.HotplugError
+inductive drivers.pci.error_kinds.HotplugError where
+| SlotNotPresent : drivers.pci.error_kinds.HotplugError
+| SlotOccupied : drivers.pci.error_kinds.HotplugError
+| SlotEmpty : drivers.pci.error_kinds.HotplugError
+| PowerFault : drivers.pci.error_kinds.HotplugError
+| AttentionButtonPressed : drivers.pci.error_kinds.HotplugError
+| CardNotSeated : drivers.pci.error_kinds.HotplugError
+| InterLockOpen : drivers.pci.error_kinds.HotplugError
+| CommandTimeout : drivers.pci.error_kinds.HotplugError
+| SurpriseRemoval : drivers.pci.error_kinds.HotplugError
 
-/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error::PmError]
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error.rs', lines 115:0-125:1
+/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error_kinds::PmError]
+    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error_kinds.rs', lines 67:0-77:1
     Visibility: public -/
 @[discriminant isize]
-inductive drivers.pci.error.PmError where
-| D0TransitionFailed : drivers.pci.error.PmError
-| D1TransitionFailed : drivers.pci.error.PmError
-| D2TransitionFailed : drivers.pci.error.PmError
-| D3HotTransitionFailed : drivers.pci.error.PmError
-| D3ColdTransitionFailed : drivers.pci.error.PmError
-| PmeNotSupported : drivers.pci.error.PmError
-| PmeEnableFailed : drivers.pci.error.PmError
-| InvalidPowerState : Std.U8 → drivers.pci.error.PmError
-| TransitionTimeout : drivers.pci.error.PmError
+inductive drivers.pci.error_kinds.PmError where
+| D0TransitionFailed : drivers.pci.error_kinds.PmError
+| D1TransitionFailed : drivers.pci.error_kinds.PmError
+| D2TransitionFailed : drivers.pci.error_kinds.PmError
+| D3HotTransitionFailed : drivers.pci.error_kinds.PmError
+| D3ColdTransitionFailed : drivers.pci.error_kinds.PmError
+| PmeNotSupported : drivers.pci.error_kinds.PmError
+| PmeEnableFailed : drivers.pci.error_kinds.PmError
+| InvalidPowerState : Std.U8 → drivers.pci.error_kinds.PmError
+| TransitionTimeout : drivers.pci.error_kinds.PmError
 
-/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error::AcsViolation]
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error.rs', lines 104:0-112:1
+/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error_kinds::AcsViolation]
+    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error_kinds.rs', lines 56:0-64:1
     Visibility: public -/
 @[discriminant isize]
-inductive drivers.pci.error.AcsViolation where
-| SourceValidation : drivers.pci.error.AcsViolation
-| TranslationBlocking : drivers.pci.error.AcsViolation
-| P2PRequestRedirect : drivers.pci.error.AcsViolation
-| P2PCompletionRedirect : drivers.pci.error.AcsViolation
-| UpstreamForwarding : drivers.pci.error.AcsViolation
-| P2PEgressControl : drivers.pci.error.AcsViolation
-| DirectTranslatedP2P : drivers.pci.error.AcsViolation
+inductive drivers.pci.error_kinds.AcsViolation where
+| SourceValidation : drivers.pci.error_kinds.AcsViolation
+| TranslationBlocking : drivers.pci.error_kinds.AcsViolation
+| P2PRequestRedirect : drivers.pci.error_kinds.AcsViolation
+| P2PCompletionRedirect : drivers.pci.error_kinds.AcsViolation
+| UpstreamForwarding : drivers.pci.error_kinds.AcsViolation
+| P2PEgressControl : drivers.pci.error_kinds.AcsViolation
+| DirectTranslatedP2P : drivers.pci.error_kinds.AcsViolation
 
-/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error::BarType]
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error.rs', lines 96:0-101:1
+/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error_kinds::BarType]
+    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error_kinds.rs', lines 48:0-53:1
     Visibility: public -/
 @[discriminant isize]
-inductive drivers.pci.error.BarType where
-| Memory32 : drivers.pci.error.BarType
-| Memory64 : drivers.pci.error.BarType
-| Io : drivers.pci.error.BarType
-| NotPresent : drivers.pci.error.BarType
+inductive drivers.pci.error_kinds.BarType where
+| Memory32 : drivers.pci.error_kinds.BarType
+| Memory64 : drivers.pci.error_kinds.BarType
+| Io : drivers.pci.error_kinds.BarType
+| NotPresent : drivers.pci.error_kinds.BarType
 
-/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error::ProtectedRegion]
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error.rs', lines 83:0-93:1
+/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error_kinds::ProtectedRegion]
+    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error_kinds.rs', lines 35:0-45:1
     Visibility: public -/
 @[discriminant isize]
-inductive drivers.pci.error.ProtectedRegion where
-| LegacyBios : drivers.pci.error.ProtectedRegion
-| KernelCode : drivers.pci.error.ProtectedRegion
-| KernelData : drivers.pci.error.ProtectedRegion
-| PageTables : drivers.pci.error.ProtectedRegion
-| IoapicMmio : drivers.pci.error.ProtectedRegion
-| LocalApicMmio : drivers.pci.error.ProtectedRegion
-| ReservedMemory : drivers.pci.error.ProtectedRegion
-| AcpiRegion : drivers.pci.error.ProtectedRegion
-| PciConfigSpace : drivers.pci.error.ProtectedRegion
+inductive drivers.pci.error_kinds.ProtectedRegion where
+| LegacyBios : drivers.pci.error_kinds.ProtectedRegion
+| KernelCode : drivers.pci.error_kinds.ProtectedRegion
+| KernelData : drivers.pci.error_kinds.ProtectedRegion
+| PageTables : drivers.pci.error_kinds.ProtectedRegion
+| IoapicMmio : drivers.pci.error_kinds.ProtectedRegion
+| LocalApicMmio : drivers.pci.error_kinds.ProtectedRegion
+| ReservedMemory : drivers.pci.error_kinds.ProtectedRegion
+| AcpiRegion : drivers.pci.error_kinds.ProtectedRegion
+| PciConfigSpace : drivers.pci.error_kinds.ProtectedRegion
 
-/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error::SecurityViolation]
-    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error.rs', lines 69:0-80:1
+/-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error_kinds::SecurityViolation]
+    Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error_kinds.rs', lines 21:0-32:1
     Visibility: public -/
 @[discriminant isize]
-inductive drivers.pci.error.SecurityViolation where
-| UnauthorizedConfigWrite : drivers.pci.error.SecurityViolation
-| RomBaseModification : drivers.pci.error.SecurityViolation
-| BusMasterWithoutApproval : drivers.pci.error.SecurityViolation
-| BarProgrammingBlocked : drivers.pci.error.SecurityViolation
-| ExpansionRomBlocked : drivers.pci.error.SecurityViolation
-| InterruptLineModification : drivers.pci.error.SecurityViolation
-| BridgeWindowModification : drivers.pci.error.SecurityViolation
-| VendorIdTampering : drivers.pci.error.SecurityViolation
-| ClassCodeTampering : drivers.pci.error.SecurityViolation
-| MaxViolations : drivers.pci.error.SecurityViolation
+inductive drivers.pci.error_kinds.SecurityViolation where
+| UnauthorizedConfigWrite : drivers.pci.error_kinds.SecurityViolation
+| RomBaseModification : drivers.pci.error_kinds.SecurityViolation
+| BusMasterWithoutApproval : drivers.pci.error_kinds.SecurityViolation
+| BarProgrammingBlocked : drivers.pci.error_kinds.SecurityViolation
+| ExpansionRomBlocked : drivers.pci.error_kinds.SecurityViolation
+| InterruptLineModification : drivers.pci.error_kinds.SecurityViolation
+| BridgeWindowModification : drivers.pci.error_kinds.SecurityViolation
+| VendorIdTampering : drivers.pci.error_kinds.SecurityViolation
+| ClassCodeTampering : drivers.pci.error_kinds.SecurityViolation
+| MaxViolations : drivers.pci.error_kinds.SecurityViolation
 
 /-- [nonos_m_drivers_pci_vmd_config::drivers::pci::error::PciError]
     Source: 'src/drivers/pci/../../../../../../../src/drivers/pci/error.rs', lines 20:0-66:1
@@ -119,20 +119,20 @@ inductive drivers.pci.error.PciError where
 | ProtectedRegister : Std.U16 → drivers.pci.error.PciError
 | ReadOnlyRegister : Std.U16 → drivers.pci.error.PciError
 | SecurityViolation :
-  drivers.pci.error.SecurityViolation →
+  drivers.pci.error_kinds.SecurityViolation →
   drivers.pci.error.PciError
 | InvalidBarIndex : Std.U8 → drivers.pci.error.PciError
 | InvalidBarAddress : Std.U64 → drivers.pci.error.PciError
 | BarTooLarge : Std.U64 → Std.U64 → drivers.pci.error.PciError
 | BarOverlapsProtected :
   Std.U64 →
-  drivers.pci.error.ProtectedRegion →
+  drivers.pci.error_kinds.ProtectedRegion →
   drivers.pci.error.PciError
 | BarNotPresent : Std.U8 → drivers.pci.error.PciError
 | BarTypeMismatch :
   Std.U8 →
-  drivers.pci.error.BarType →
-  drivers.pci.error.BarType →
+  drivers.pci.error_kinds.BarType →
+  drivers.pci.error_kinds.BarType →
   drivers.pci.error.PciError
 | DeviceBlocked : Std.U16 → Std.U16 → drivers.pci.error.PciError
 | DeviceNotAllowed : Std.U16 → Std.U16 → drivers.pci.error.PciError
@@ -159,13 +159,17 @@ inductive drivers.pci.error.PciError where
 | PcieLinkTrainingFailed : drivers.pci.error.PciError
 | PcieLinkDown : drivers.pci.error.PciError
 | AcsNotSupported : drivers.pci.error.PciError
-| AcsViolation : drivers.pci.error.AcsViolation → drivers.pci.error.PciError
+| AcsViolation :
+  drivers.pci.error_kinds.AcsViolation →
+  drivers.pci.error.PciError
 | IommuNotAvailable : drivers.pci.error.PciError
 | DmaProtectionFailed : drivers.pci.error.PciError
 | PowerManagementFailed :
-  drivers.pci.error.PmError →
+  drivers.pci.error_kinds.PmError →
   drivers.pci.error.PciError
-| HotplugFailed : drivers.pci.error.HotplugError → drivers.pci.error.PciError
+| HotplugFailed :
+  drivers.pci.error_kinds.HotplugError →
+  drivers.pci.error.PciError
 | ResourceAllocationFailed : drivers.pci.error.PciError
 | BridgeConfigFailed : drivers.pci.error.PciError
 | RootComplexError : drivers.pci.error.PciError
