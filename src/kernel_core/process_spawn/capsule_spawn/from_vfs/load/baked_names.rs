@@ -36,6 +36,7 @@ pub(crate) const CORE: &[(&str, &str)] = &[
     ("compositor", "systems.nonos.compositor"),
     ("crypto_pool", "systems.nonos.crypto"),
     ("desktop_shell", "systems.nonos.desktop_shell"),
+    ("engine.tide", "systems.nonos.tide"),
     ("entropy_pool", "systems.nonos.entropy"),
     ("image_codec", "systems.nonos.image_codec"),
     ("input_router", "systems.nonos.input_router"),

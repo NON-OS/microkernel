@@ -313,6 +313,7 @@ endpoint.std_tests.2.reply
 endpoint.std_tests.3.reply
 endpoint.std_tests.reply
 endpoint.test.attack.reply
+endpoint.tide.reply
 endpoint.tokio_smoke.reply
 endpoint.tool.cpython.reply
 endpoint.tool.csview.reply
@@ -333,6 +334,7 @@ endpoint.user_files.reply
 endpoint.wallpaper.reply
 endpoint.wallpaper_catalog.reply
 endpoint.wm.reply
+engine.tide
 entropy_pool
 go_proof
 go_proof.1

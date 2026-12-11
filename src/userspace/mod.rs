@@ -42,6 +42,7 @@ pub use platform::*;
 #[cfg(feature = "nonos-attest-refusal-smoketest")]
 pub mod attest_refusal;
 pub mod capsule_clipboard;
+pub mod capsule_tide;
 pub mod capsule_desktop_shell;
 pub mod capsule_driver_i2c_hid;
 pub mod capsule_driver_usb_hid;

@@ -62,7 +62,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "nonos-attest-path": {
@@ -1243,7 +1246,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/asid_proofs": {
@@ -5998,6 +6004,8 @@
    "userland/capsule_std_tests",
    "userland/capsule_terminal/src",
    "userland/capsule_text_editor/src",
+   "userland/capsule_tide/src",
+   "userland/capsule_tide_proofs/src",
    "userland/capsule_user_files/src",
    "userland/capsule_vfs/src",
    "userland/capsule_vfs/testassets",
@@ -6284,7 +6292,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/dhcp_proofs": {
@@ -6573,7 +6584,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/elf_loader_proofs": {
@@ -7939,6 +7953,7 @@
    "userland/capsule_std_tests/Capsule.mk",
    "userland/capsule_terminal/Capsule.mk",
    "userland/capsule_text_editor/Capsule.mk",
+   "userland/capsule_tide/Capsule.mk",
    "userland/capsule_tokei/Capsule.mk",
    "userland/capsule_tokio_smoke/Capsule.mk",
    "userland/capsule_user_files/Capsule.mk",
@@ -8001,7 +8016,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/l2_proofs": {
@@ -10170,7 +10188,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/riscv_kernel_proofs": {
@@ -10211,7 +10232,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/rndis_proofs": {
@@ -10340,7 +10364,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/route_link_proofs": {
@@ -11105,7 +11132,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/smp_stress_proofs": {
@@ -11368,7 +11398,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/surface_ring_proofs": {
@@ -11612,7 +11645,10 @@
    "nonos-data/trust/capsules/shield_vectors.zk_trailer.bin",
    "nonos-data/trust/capsules/spawn_proof.manifest.bin",
    "nonos-data/trust/capsules/spawn_proof.nonos_id_cert.bin",
-   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin"
+   "nonos-data/trust/capsules/spawn_proof.zk_trailer.bin",
+   "nonos-data/trust/capsules/tide.manifest.bin",
+   "nonos-data/trust/capsules/tide.nonos_id_cert.bin",
+   "nonos-data/trust/capsules/tide.zk_trailer.bin"
   ]
  },
  "userland/tide_abi_proofs": {

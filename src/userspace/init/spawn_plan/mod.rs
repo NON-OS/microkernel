@@ -23,6 +23,7 @@ mod core;
 mod desktop_fleet;
 #[cfg(not(feature = "microkernel-input-probe"))]
 mod desktop_services;
+mod engine;
 mod device_present; // only beside a driver whose spawn asks it first (its own cfg)
 mod drivers_bus;
 mod drivers_ccid;
