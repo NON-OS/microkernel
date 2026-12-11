@@ -20,6 +20,14 @@ then a deployer could choose a root of a tree that already holds notes of
 its own, so the deployment must be checked against the published value
 (risk D-1).
 
+`nox/vyper/tools/shield_plan.py` prepares the deployment for the deployer
+to send, and sends nothing: from the deployer address and nonce, the
+verifier address and code, NOX v2 address and the empty root, it builds
+the unsigned transaction, predicts the address of the pool, refuses a zero or
+non-canonical root, dry-runs the constructor on a local EVM, and gives a
+`self_check` of the deployed code against the plan
+(`tests/test_shield_plan.py`).
+
 Nothing can be changed after deployment, which has costs:
 
 - A bug in the relation, a proof layer, the verifier or the pool cannot be

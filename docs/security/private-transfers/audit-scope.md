@@ -35,6 +35,7 @@ Run from `nox/vyper` with the pinned tools (`tests/requirements.txt`):
 | `pytest tests/test_shield_conservation.py` | money conserved over random sequences (`SHIELD_EXAMPLES` raises the count) |
 | `pytest tests/test_shield_gas.py -s` | E in total and by part, whole transactions |
 | `NOX_ANVIL=<anvil> pytest tests/test_shield_fork.py -s` | end to end on a local node |
+| `pytest tests/test_shield_plan.py` | the deployment plan lands where it predicts, with the planned code |
 | `python3 tools/check_no_privilege.py src/*.vy` | no privileged or upgrade path; bounded payouts only |
 | `python3 tools/check_reentrancy.py src/*.vy` | every external call guarded |
 
