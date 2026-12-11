@@ -51,17 +51,20 @@ Missing: a run on the machine.
 **A-DART.** 29 nodes `dart,t8110`, one per DMA master, among them
 `dart-apcie0@78000000`, `dart-usb0@2F00000`, `dart-usb1@AF00000`,
 `dart-mtp@84800000`, `dart-dcp@76340000`, `dart-disp0@76300000`,
-`dart-aop@80FC0000`, `dart-sio@95060000`. Today: nothing; the kernel DMA
-isolation is the SMMU (`src/arch/aarch64/iommu`), and the granule probe
-notes that DART pages are 16 KiB. Missing: a DART t8110 driver (stream
-tables, 16 KiB page tables, TLB invalidation, faults). No DMA device is
-turned on before it, since DMA goes through an IOMMU or not at all.
+`dart-aop@80FC0000`, `dart-sio@95060000`. Today: the t8110 driver
+geometry, 16 KiB page tables, reset, attach, TLB flush, retire and fault
+read, tested and fuzzed on the host ([dart.md](dart.md)). Missing: the
+driver behind `memory::iommu`, the DART nodes in the kernel tree of the stage,
+and a run on the M5. No DMA device is turned on before it, since DMA goes
+through an IOMMU or not at all.
 
 **A-RTK.** The coprocessors are `iop,ascwrap-v6` nodes: `ans@71600000`,
 `smc@7C600000`, `mtp@84600000`, `dcp@76E00000`, `aop@80600000`,
-`pmp@70E00000`, `sio@95E00000`. Today: nothing. Missing: the ASC mailbox
-and the RTKit protocol (management, crash log, syslog and I/O report
-endpoints), shared by every row below that names a coprocessor.
+`pmp@70E00000`, `sio@95E00000`. Today: the ASC mailbox and RTKit
+messages and boot handshake, tested and fuzzed on the host
+([coprocessors.md](coprocessors.md)). Missing: a coprocessor started on
+the M5, which needs its buffers' DMA through its IOMMU; this is shared by
+every row below that names a coprocessor.
 
 **A-NVMe.** Nodes: `ans@71600000`, `sart-ans@75C50000`
 (`sart,coastguard`). Today: nothing on Apple; the NVMe driver capsule
