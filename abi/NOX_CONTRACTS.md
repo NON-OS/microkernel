@@ -53,6 +53,11 @@ The set has not been audited.
 
 ## Earlier contracts
 
-Eight Solidity contracts deployed on mainnet in 2026 under the same Safe are
-listed in `abi/nox_deployment.json`. No contract in the Vyper set calls them,
-and the tables of the OS name none of them.
+Eight Solidity contracts were deployed on mainnet in 2026 under the same
+Safe, before the Vyper set. They are not part of the system: no contract in
+the Vyper set calls them, and the tables of the OS name none of them. Their
+address list is retired from the tree, and
+`scripts/check_old_nox_addresses.py` fails the static checks when any
+tracked file names one of them, as hex text in either case, as a byte array
+or as raw bytes. On mainnet the OS pins only the token proxy, to its
+implementation and code hash (`userland/nonos_nox_config`).
