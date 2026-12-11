@@ -16,5 +16,5 @@ CAPSULE_REQUIRED_CAPS    := 0x2001819
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_process_manager
 
-CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool desktop_shell entropy_pool input_router keyring login net.* policy power tool.tokei vfs_pool wm
+CAPSULE_IPC_PEERS        := app.* attest clipboard compositor crypto_pool desktop_shell entropy_pool input_router keyring login net.core net.dns net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

@@ -21,6 +21,7 @@ lines; it is not the log of a boot and no report may present it as one."""
 from .rules import BOOTS
 
 CAPSULE_LINES = """cap-escape refused: a socket through net.sockets without Network, MkIpcSend EPERM (1)
+cap-escape refused: a service off its signed peer list, by port with IPC alone, MkIpcSend EPERM (1)
 cap-escape refused: register net.dns without RegisterService, MkServiceRegister EPERM (1)
 cap-escape refused: net.sockets' inbox by its pid without Network, MkIpcSendToPid EPERM (1)
 cap-escape refused: a network card's driver by name, held to the stack, MkIpcSend EPERM (1)

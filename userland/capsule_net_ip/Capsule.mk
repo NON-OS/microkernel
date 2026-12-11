@@ -17,5 +17,5 @@ CAPSULE_REPLY_ENDPOINT   := reply:4403:endpoint.net.ip.reply
 CAPSULE_REQUIRED_CAPS    := 0x0001c
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_ip
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal net.* power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.browser app.terminal net.dhcp.client net.dns net.l2 net.sockets net.tcp net.udp power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

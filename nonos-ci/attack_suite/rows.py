@@ -23,6 +23,10 @@ only."""
 # service, a renumbered syscall) proves no row.
 ROWS = (
     ("cap-escape: Network", "cap-escape", (r"net\.sockets without Network, MkIpcSend EPERM",)),
+    # A service the capabilities admit and the signed IPC peer list leaves
+    # out: only the list can refuse it.
+    ("cap-escape: the signed peer list", "cap-escape",
+     (r"a service off its signed peer list, by port with IPC alone, MkIpcSend EPERM",)),
     # A call outside the signed manifest of the attacker ends it (SIGSYS), which
     # gates.py reads from the kernel [CAP-KILL]; EPERM is the answer when
     # the manifest declares the bit and the boot withheld it.

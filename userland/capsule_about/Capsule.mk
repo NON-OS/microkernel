@@ -15,5 +15,5 @@ CAPSULE_REQUIRED_CAPS    := 0x80001819
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_about
 
-CAPSULE_IPC_PEERS        := app.* attest clipboard compositor desktop_shell driver.bga0 driver.virtio_gpu0 input_router net.* policy power tool.tokei vfs_pool wm
+CAPSULE_IPC_PEERS        := app.* attest clipboard compositor desktop_shell driver.bga0 driver.virtio_gpu0 input_router net.anon net.dns net.nym net.sockets policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

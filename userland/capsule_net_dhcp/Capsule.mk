@@ -21,5 +21,5 @@ CAPSULE_REQUIRED_CAPS    := 0x0001c
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_dhcp
 
-CAPSULE_IPC_PEERS        := app.* net.* power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.* net.dns net.ip net.l2 net.sockets power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

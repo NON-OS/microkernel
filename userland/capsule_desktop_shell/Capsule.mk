@@ -40,5 +40,5 @@ CAPSULE_OPTIONAL_CAPS    := 0x100
 # CAPSULE_CARGO_FEATURES := desktop-dock
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_desktop_shell
 
-CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor input_router installer keyring market.index net.* policy power power.off tool.* vfs_pool wallpaper wm
+CAPSULE_IPC_PEERS        := app.* audio.server clipboard compositor input_router installer keyring market.index net.dhcp.client net.dns net.sockets policy power power.off tool.* vfs_pool wallpaper wm
 include nonos-mk/capsule.mk

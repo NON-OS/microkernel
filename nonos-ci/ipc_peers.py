@@ -23,7 +23,7 @@ name (src/services/registry/system_names.txt) that appears as a string
 literal in the capsule crate or a crate it reaches by path dependency, and
 the platform layer of the names nonos-std uses for a capsule built with std. A
 root with more than WILD_AT names, or any root once a list would pass
-MAX_PEERS, is written as `root.*`, which the kernel matches as the root and
+MAX_PEERS, is written as `root.*`, except the network services' (NAMED_ROOTS), which the kernel matches as the root and
 every name below it.
 
     python3 nonos-ci/ipc_peers.py --check   every Capsule.mk list covers its code
@@ -40,6 +40,9 @@ CATALOGUE = "tools/nix/capsules.json"
 STD_DIR = "toolchain/nonos-std"
 MAX_PEERS = 32
 WILD_AT = 2
+# Never written as root.*: the network services are what the list is for, so
+# each one a capsule may reach is named.
+NAMED_ROOTS = {"net"}
 LITERAL = re.compile(rb'"([a-z][a-z0-9_.-]*)"')
 LINE = re.compile(r"^CAPSULE_IPC_PEERS\s*:=(.*)$", re.M)
 
@@ -108,7 +111,7 @@ def collapse(found):
         out = set()
         for root, members in roots.items():
             dotted = [m for m in members if "." in m]
-            if len(members) > limit and dotted:
+            if len(members) > limit and dotted and root not in NAMED_ROOTS:
                 out.add(root + ".*")
                 out |= {m for m in members if "." not in m}
             else:

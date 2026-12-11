@@ -25,5 +25,5 @@ CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_core
 # matching feature; docs/build/dev-mirror.md), never set in a release build.
 CAPSULE_DEV_CARGO_FEATURES := dev-mirror
 
-CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell driver.* input_router net.* policy power tool.tokei vfs_pool wm
+CAPSULE_IPC_PEERS        := app.* clipboard compositor desktop_shell driver.* input_router net.anon net.dhcp.client net.dns net.ip net.nym net.sockets net.tcp net.udp policy power tool.tokei vfs_pool wm
 include nonos-mk/capsule.mk

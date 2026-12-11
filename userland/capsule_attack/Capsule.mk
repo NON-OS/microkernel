@@ -31,5 +31,5 @@ CAPSULE_BUILD_STD          := core
 # the seal for development images only.
 CAPSULE_DEV_ONLY           := 1
 
-CAPSULE_IPC_PEERS        := app.* clipboard desktop_shell driver.* net.* power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.* clipboard desktop_shell driver.* net.anon net.dns net.nym net.raw net.sockets net.socks5 net.tcp power tool.tokei vfs_pool
 include nonos-mk/capsule.mk

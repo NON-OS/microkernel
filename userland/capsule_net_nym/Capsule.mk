@@ -16,5 +16,5 @@ CAPSULE_REQUIRED_CAPS    := 0x0003c
 CAPSULE_OPTIONAL_CAPS    := 0x100
 CAPSULE_KERNEL_MIRROR    := src/userspace/capsule_net_nym
 
-CAPSULE_IPC_PEERS        := app.browser app.terminal attest crypto_pool net.* power tool.tokei vfs_pool
+CAPSULE_IPC_PEERS        := app.browser app.terminal attest crypto_pool net.anon net.dhcp.client net.dns net.sockets net.tcp power tool.tokei vfs_pool
 include nonos-mk/capsule.mk
