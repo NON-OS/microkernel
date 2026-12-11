@@ -31,26 +31,18 @@ contract BondRegisterTest is BondFixture {
         vm.startPrank(g.owner);
         nox.approve(address(bond), MIN_BOND);
         vm.expectPartialRevert(err);
-        bond.register(reg, q, r, s, new bytes32[](0), MIN_BOND);
+        bond.register(reg, q, r, s, MIN_BOND);
         vm.stopPrank();
-    }
-
-    function test_refusesAnUnenrolledKey() public {
-        Rig memory g = newRig();
-        (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
-        _attempt(g, q, r, s, INoxMachineBondTypes.NotEnrolled.selector);
     }
 
     function test_refusesAQuoteOfAnotherImage() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, keccak256("modified kernel"));
         _attempt(g, q, r, s, INoxMachineBondTypes.QuoteMismatch.selector);
     }
 
     function test_refusesAQuoteSignedByAnotherKey() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q,,) = quoteFor(g, DIGEST);
         (bytes32 r, bytes32 s) = vm.signP256(g.akKey + 1, sha256(q));
         _attempt(g, q, r, s, INoxMachineBondTypes.BadQuoteSignature.selector);
@@ -58,7 +50,6 @@ contract BondRegisterTest is BondFixture {
 
     function test_refusesAQuoteForAnotherOperator() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         g.operator = makeAddr("front-runner");
         _attempt(g, q, r, s, INoxMachineBondTypes.QuoteMismatch.selector);
@@ -66,7 +57,6 @@ contract BondRegisterTest is BondFixture {
 
     function test_refusesAStaleQuote() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         vm.roll(vm.getBlockNumber() + 300);
         INoxMachineBondTypes.Registration memory reg = registration(g);
@@ -74,14 +64,13 @@ contract BondRegisterTest is BondFixture {
         vm.expectRevert(
             abi.encodeWithSelector(INoxMachineBondTypes.StaleRefBlock.selector, reg.refBlock)
         );
-        bond.register(reg, q, r, s, new bytes32[](0), MIN_BOND);
+        bond.register(reg, q, r, s, MIN_BOND);
     }
 
     function test_refusesARevokedRelease() public {
         vm.prank(guardian);
         bond.revokeRelease(release);
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         _attempt(g, q, r, s, INoxMachineBondTypes.ReleaseNotLive.selector);
     }
@@ -89,21 +78,19 @@ contract BondRegisterTest is BondFixture {
     function test_oneTpmIsOneMachine() public {
         Rig memory g = registered(MIN_BOND);
         g.akKey += 7;
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         _attempt(g, q, r, s, INoxMachineBondTypes.AlreadyRegistered.selector);
     }
 
     function test_refusesASmallBondAndOneOverTheCap() public {
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         INoxMachineBondTypes.Registration memory reg = registration(g);
         vm.expectRevert(
             abi.encodeWithSelector(INoxMachineBondTypes.BondTooSmall.selector, 1, MIN_BOND)
         );
-        bond.register(reg, q, r, s, new bytes32[](0), 1);
+        bond.register(reg, q, r, s, 1);
         vm.expectPartialRevert(INoxMachineBondTypes.OverCap.selector);
-        bond.register(reg, q, r, s, new bytes32[](0), 2_000_000 ether);
+        bond.register(reg, q, r, s, 2_000_000 ether);
     }
 }

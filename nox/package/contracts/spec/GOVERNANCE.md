@@ -22,7 +22,7 @@ The roles are in `src/common/Guarded.sol`; each guarded contract checks
 
 | Contract | Timelock only | Timelock or guardian |
 |---|---|---|
-| NoxMachineBond | `publishRelease`, `setEnrolRoot`, `setMinBond` (not 0), `setCap`, `unpause` | `pause`, `revokeRelease` |
+| NoxMachineBond | `publishRelease`, `setMinBond` (not 0), `setCap`, `unpause` | `pause`, `revokeRelease` |
 | NoxWorkSettlement | `setFeeBps` (at most 1000), `setJuryFee`, `setCap`, `unpause` | `pause` |
 | NoxReleaseRegistry | `setFees(juryFee, stake)`, `unpause` | `pause` |
 | NoxProofBounty | `setJuryFee`, `unpause` | `pause` |
@@ -40,7 +40,6 @@ Neither role can move, credit or debit a balance, slash, change a verdict
 or shorten an exit (I6, I17). What the roles can do indirectly:
 - revoking a release makes its machines ineligible for new locks, draws
   and listings until they re-attest;
-- `setEnrolRoot` decides which keys can register;
 - `setMinBond` changes `seatLock` for every later seat, claim and appeal;
 - a cap set below what is held blocks new inflows and traps nothing.
 

@@ -10,7 +10,7 @@ after its exit the machine id was CLOSED for good."""
 import boa
 import pytest
 
-from bond_kit import MIN_BOND, POSTURE, Kit, proof
+from bond_kit import MIN_BOND, POSTURE, Kit
 
 
 @pytest.fixture
@@ -31,13 +31,11 @@ def test_a_copied_registration_under_another_owner_is_refused(k):
     copied = k.registration(0, op, watcher, ref)
     with boa.env.prank(watcher):
         with boa.reverts("not operator"):
-            k.b.register(copied, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
+            k.b.register(copied, POSTURE, q, r, s, MIN_BOND)
     with boa.env.prank(owner):
         with boa.reverts("not operator"):
-            k.b.register(k.registration(0, op, owner, ref), POSTURE, q, r, s,
-                         proof(k.levels, 0), MIN_BOND)
+            k.b.register(k.registration(0, op, owner, ref), POSTURE, q, r, s, MIN_BOND)
     with boa.env.prank(op):
-        mid = k.b.register(k.registration(0, op, owner, ref), POSTURE, q, r, s,
-                           proof(k.levels, 0), MIN_BOND)
+        mid = k.b.register(k.registration(0, op, owner, ref), POSTURE, q, r, s, MIN_BOND)
     assert k.b.ownerOf(mid) == owner and k.b.operatorOf(mid) == op
     assert k.token.balanceOf(watcher) == MIN_BOND, "the watcher paid nothing"

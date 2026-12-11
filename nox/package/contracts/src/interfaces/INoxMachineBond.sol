@@ -13,7 +13,6 @@ interface INoxMachineBond is INoxMachineBondTypes {
         bytes calldata quoteInfo,
         bytes32 sigR,
         bytes32 sigS,
-        bytes32[] calldata enrolProof,
         uint256 amount
     ) external returns (bytes32 machineId);
     function reattest(
@@ -30,7 +29,6 @@ interface INoxMachineBond is INoxMachineBondTypes {
         bytes calldata quoteInfo,
         bytes32 sigR,
         bytes32 sigS,
-        bytes32[] calldata enrolProof,
         uint256 amount
     ) external returns (bytes32 machineId);
     function reattestBound(

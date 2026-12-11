@@ -6,7 +6,7 @@
 @title The machine bond state
 @notice Everything the bond is told at deployment stays as it was: the
         settlement, the jury, the registry and up to three other
-        clients that may lock, the TPM enrolment roots, the minimum
+        clients that may lock, the TPM challenge contract, the minimum
         bond, and the cap on bonded NOX, which doubles each year from its
         start to its ceiling by time alone. A release counts while the
         registry reports it reproduced under the anchor the machine named;
@@ -50,7 +50,6 @@ WARMUP: constant(uint64) = 7 * 86400
 YEAR: constant(uint256) = 31536000
 RELEASE_TAG: constant(bytes32) = keccak256("NONOS.nox.release.v1")
 MAX_CLIENTS: constant(uint256) = 4
-MAX_ROOTS: constant(uint256) = 4
 MAX_GENESIS: constant(uint256) = 4
 # How long the releases named at deployment count without the registry:
 # time for the first machines to bond and attest the releases after them.
@@ -79,12 +78,11 @@ event BondChanged:
 settlement: public(immutable(address))  # paired: the settlement that locks and slashes
 jury: public(immutable(address))  # paired: the jury that locks and forfeits
 registry: public(immutable(Registry))  # paired: the release registry, also a client
-# Paired: the jury client whose admitted keys register like keys under a root;
-# zero where only the roots admit.
-enrolment: public(immutable(address))
+# Paired: the jury client that asks whether a machine runs in a genuine TPM
+# and slashes one that does not.
+tpmChallenge: public(immutable(address))
 quoteCheck: public(immutable(QuoteCheck))
 clients: public(immutable(address[MAX_CLIENTS]))  # paired: the registry, then up to three other clients that lock
-enrolRoots: public(immutable(bytes32[MAX_ROOTS]))
 genesisReleases: public(immutable(bytes32[MAX_GENESIS]))
 minBond: public(immutable(uint256))
 genesis: public(immutable(uint256))
@@ -114,13 +112,12 @@ owing: HashMap[bytes32, uint256]
 @deploy
 def __init__(settlement_: address, jury_: address, registry_: address,
              quote_check: address,
-             clients_: DynArray[address, MAX_CLIENTS - 1], roots: DynArray[bytes32, MAX_ROOTS],
+             clients_: DynArray[address, MAX_CLIENTS - 1],
              genesis_releases: DynArray[bytes32, MAX_GENESIS], min_bond: uint256,
-             cap_start: uint256, cap_ceiling: uint256, enrolment_: address):
+             cap_start: uint256, cap_ceiling: uint256, tpm_challenge: address):
     self._r_zero_address(settlement_ != empty(address))
     self._r_zero_address(jury_ != empty(address) and registry_ != empty(address))
     assert min_bond != 0 and cap_start != 0 and cap_start <= cap_ceiling, "bad parameters"
-    assert len(roots) != 0, "no roots"
     # The bond trusts the answer of the quote check, so it takes only the
     # contract whose code is NoxQuoteCheck, byte for byte.
     assert quote_check.codehash == QUOTE_CHECK_CODEHASH, "quote check"
@@ -135,12 +132,6 @@ def __init__(settlement_: address, jury_: address, registry_: address,
         self._r_zero_address(clients_[i] != empty(address))
         c[i + 1] = clients_[i]
     clients = c
-    r: bytes32[MAX_ROOTS] = empty(bytes32[MAX_ROOTS])
-    for i: uint256 in range(MAX_ROOTS):
-        if i == len(roots):
-            break
-        r[i] = roots[i]
-    enrolRoots = r
     g: bytes32[MAX_GENESIS] = empty(bytes32[MAX_GENESIS])
     for i: uint256 in range(MAX_GENESIS):
         if i == len(genesis_releases):
@@ -152,7 +143,7 @@ def __init__(settlement_: address, jury_: address, registry_: address,
     genesis = block.timestamp
     capStart = cap_start
     capCeiling = cap_ceiling
-    enrolment = enrolment_
+    tpmChallenge = tpm_challenge
 
 
 @internal
@@ -165,11 +156,12 @@ def _locker(who: address) -> bool:
 @internal
 @view
 def _slasher(who: address) -> bool:
-    """Who may slash: the settlement and the registry, each on a verdict it
-    received. Not the jury, which delivers verdicts, and not the other
-    clients, which lock and unlock only; a permission no code exercises is
-    not granted."""
-    return who != empty(address) and (who == settlement or who == registry.address)
+    """Who may slash: the settlement, the registry and the TPM challenge,
+    each on a verdict it received. Not the jury, which delivers verdicts,
+    and not the other clients, which lock and unlock only; a permission no
+    code exercises is not granted."""
+    return who != empty(address) and (who == settlement or who == registry.address
+                                      or who == tpmChallenge)
 
 
 @internal

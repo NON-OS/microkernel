@@ -11,16 +11,14 @@ Paused: refused. Anyone may send the call and pays the bond.
 1. `operator` and `owner` are not zero.
 2. `machineId` has status None, so a TPM that registered once, whatever
    happened since, is refused (`AlreadyRegistered`).
-3. The enrolment leaf of `(ekHash, akX, akY)` proves, by OpenZeppelin
-   sorted-pair Merkle proof, to a root the timelock accepted.
-4. `amount >= minBond` and `totalBonded + amount <= cap`.
-5. `refBlock` is below the current block and its hash is readable (the
+3. `amount >= minBond` and `totalBonded + amount <= cap`.
+4. `refBlock` is below the current block and its hash is readable (the
    last 256 blocks).
-6. The release is published and not revoked; the quote parses; its
+5. The release is published and not revoked; the quote parses; its
    `extraData` equals the expected value; its PCR selection and digest
    give the release id; the P-256 signature by `(akX, akY)` over
    `sha256(quoteInfo)` verifies ([TPM-QUOTE.md](TPM-QUOTE.md)).
-7. The machine is stored as Active with attestation 0, the bond starts
+6. The machine is stored as Active with attestation 0, the bond starts
    warming, and `amount` is pulled from the caller and must arrive whole.
 
 `register` expects `extraData` to be the quote nonce; `registerBound`
@@ -121,10 +119,9 @@ machine at its next change.
 The total is credited in equal shares to the winning addresses; the
 remainder, or all of it with no winners, is spread over active bond.
 
-## Releases and enrolment roots
+## Releases
 
 `publishRelease` (timelock) sets `releases[keccak256(IMAGE_TAG,
 pcrSelectHash, pcrDigest)]` to published and not revoked; publishing a
 revoked release again restores it. `revokeRelease` (timelock or guardian)
-marks a published release revoked and moves no funds. `setEnrolRoot`
-(timelock) accepts or withdraws a root.
+marks a published release revoked and moves no funds.

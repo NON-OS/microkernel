@@ -56,9 +56,8 @@ fn the_bond_calls_are_the_fixtures() {
         ref_block: 21_000_456,
     };
     let (quote, sig) = ([0xc0u8; 145], (&[0x12; 32], &[0x34; 32]));
-    let proof = [[0xab; 32], [0xcd; 32]];
     let lines = [
-        ("register", bond_register(&r, &posture(), &quote, sig, &proof, 10u128.pow(21))),
+        ("register", bond_register(&r, &posture(), &quote, sig, 10u128.pow(21))),
         ("reattest", bond_reattest(&m, &posture(), &quote, sig)),
     ];
     let want: String = lines.iter().map(|(n, b)| format!("{n} {}\n", hex(b))).collect();

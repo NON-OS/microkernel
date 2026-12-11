@@ -27,8 +27,7 @@ runs on a fork of the target chain (`boa.fork(RPC)`), as
 | `deployer`, `nonce` | the sending address and its next nonce |
 | `token` | the token the set holds |
 | `team` | receives the team 30% of each fee |
-| `enrol_roots` | one to four TPM enrolment roots, naming the founding machines; at least 25, the jury minimum, so the jury can admit every key after them |
-| `enrol_jury_fee` | the fee a key pays to be checked by a jury (`NoxEnrolment`) |
+| `tpm_jury_fee` | the fee a challenger pays to have a jury check that a machine runs in a genuine TPM (`NoxTpmChallenge`) |
 | `genesis_images` | up to four images, each with `pcr_select_hash`, `pcr_digest` and `capsule_measurements` |
 | `min_bond`, `bond_cap_start`, `bond_cap_ceiling` | the bond minimum and cap |
 | `cap_start`, `cap_ceiling`, `jury_fee` | the settlement cap and jury fee |

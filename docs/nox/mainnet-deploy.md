@@ -13,7 +13,7 @@ is, its parameters and the evidence behind them are in the
 2. The owner decisions are taken and written into one configuration file,
    `CONFIG.json`, with the keys the dossier lists under "Inputs the
    deployment needs": the deployer and its next nonce, `token`, `team`,
-   `enrol_roots`, `genesis_images` and the fee, bond and cap values. A
+   `genesis_images` and the fee, bond and cap values. A
    configuration that names a treasury is refused.
 3. The deployer is a fresh account: it sends nothing but these thirteen
    transactions, in order, so its nonces give the addresses.
@@ -69,8 +69,8 @@ It refuses unless every planned address holds the planned runtime and its
 immutables and every one of the 45 checks of `deploy_plan.self_check`
 passes: each contract names the others it pairs with, every fee, stake,
 cap and team address is the configured one, the jury serves only the
-release registry, the proof bounty and the enrolment, the bond reads that
-enrolment and names it no client, and the listing registry signs
+release registry, the proof bounty and the TPM challenge, the bond names
+that challenge and makes it no client, and the listing registry signs
 under the OS domain. None of the thirteen has an owner, admin, pause, setter
 or upgrade path (`nox/vyper/tools/check_no_privilege.py`), so there is nothing to
 hand over or renounce. `AFTER.json` gives, per contract, the keccak-256 of
@@ -96,8 +96,8 @@ the address from `PLAN.json`, the block from its receipt, the hash from
 | `listing_registry` | NoxListingRegistry |
 | `proof_anchor` | NoxProofAnchor |
 
-NoxEnrolment has no slot yet: the software that asks a jury to admit a
-machine key reads its address from `PLAN.json` until the registry carries one.
+NoxTpmChallenge has no slot yet: the software that challenges a machine
+reads its address from `PLAN.json` until the registry carries one.
 
 The build refuses a slot whose code is not pinned (`all_read`), and the
 wallet and settlement refuse other code at runtime.
@@ -111,13 +111,13 @@ the tree with the pinned compiler and compare with `DOSSIER.txt`.
 
 ## Rehearsed
 
-On a fork of mainnet at block 26,599,999, nothing sent, with the devnet
+On a fork of mainnet at block 26,600,651, nothing sent, with the devnet
 values and a fresh stand-in deployer: `plan` passed against the live
 $NOX; `before` found the deployer at nonce 0 and the thirteen addresses
 empty; the thirteen creations from `deploy_commands.py` order landed at
 their planned addresses; `after` passed its 45 checks and returned the
 thirteen pins. `nox/vyper/tools/fork_dry_run.py` at the same block passed, with the
-sizes and creation gas the dossier records (33,162,070 gas for the
+sizes and creation gas the dossier records (33,064,499 gas for the
 thirteen).
 
 ## Checklist
@@ -125,7 +125,6 @@ thirteen).
 - [ ] Every NOX row of the 0.9.4 privacy page passed; E-10 decided.
 - [ ] `CONFIG.json` holds the decided values; no treasury.
 - [ ] Fresh deployer, funded for about 34 million gas.
-- [ ] At least 25 founding machines under `enrol_roots`, so a jury can be drawn.
 - [ ] `plan` passed; `PLAN.json`, `DOSSIER.txt` and `send/` kept with the commit.
 - [ ] `before` passed within the hour before sending.
 - [ ] Thirteen transactions sent in order; each receipt status 1 at its planned address.

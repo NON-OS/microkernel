@@ -146,19 +146,12 @@ abstract contract BondFixture is Test, StatementSigner {
         (r, s) = vm.signP256(g.akKey, sha256(q));
     }
 
-    function enrol(Rig memory g) internal {
-        INoxMachineBondTypes.Registration memory r = registration(g);
-        vm.prank(timelock);
-        bond.setEnrolRoot(Ids.enrolLeaf(g.ekHash, r.akX, r.akY), true);
-    }
-
     function register(Rig memory g, uint256 amount) internal {
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         mint(g.owner, amount);
         vm.startPrank(g.owner);
         nox.approve(address(bond), amount);
-        bond.register(registration(g), q, r, s, new bytes32[](0), amount);
+        bond.register(registration(g), q, r, s, amount);
         vm.stopPrank();
     }
 

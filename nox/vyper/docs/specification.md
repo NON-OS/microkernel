@@ -44,25 +44,25 @@ deployed on its own by `tools/shield_plan.py`.
 | 1 | `NoxV4Openings` | nothing | none |
 | 2 | `NoxV4Verifier` | nothing | the code hash of the openings contract equals `OPENINGS_CODEHASH` |
 | 3 | `NoxQuoteCheck` | nothing | none |
-| 4 | `NoxMachineBond` | machine bonds, slash shares, credit | the code hash of the quote check equals `QUOTE_CHECK_CODEHASH`; nonzero addresses; `0 < cap_start <= cap_ceiling`; at least one enrolment root; the enrolment it reads, predicted |
+| 4 | `NoxMachineBond` | machine bonds, slash shares, credit | the code hash of the quote check equals `QUOTE_CHECK_CODEHASH`; nonzero addresses; `0 < cap_start <= cap_ceiling`; the TPM challenge it names, predicted |
 | 5 | `NoxWorkSettlement` | held payments, fee pools, credit | the bond names this contract as its settlement and the given jury as its jury |
-| 6 | `NoxJury` | appeal deposits, credit | the bond names this contract as its jury and the given settlement; each client is a client of the bond or the enrolment the bond reads |
+| 6 | `NoxJury` | appeal deposits, credit | the bond names this contract as its jury and the given settlement; each client is a client of the bond or the TPM challenge the bond names |
 | 7 | `NoxReleaseRegistry` | challenge fees and stakes, credit | the bond names this contract as a client |
 | 8 | `NoxProofBounty` | rewards and jury fees, credit | the bond names this contract as a client and the given jury as its jury; the jury names this contract among its clients |
 | 9 | `NoxDepositForwarder` | nothing | nonzero escrow |
 | 10 | `NoxChunkEscrow` | held orders, fee pools, credit | the runtime code hashes of the forwarder to `FORWARDER_CODEHASH`, is `FORWARDER_RUNTIME` bytes plus one immutable word, and names this contract; nonzero team; `0 < cap_start <= cap_ceiling` |
 | 11 | `NoxListingRegistry` | nothing | nonzero bond |
 | 12 | `NoxProofAnchor` | nothing | none |
-| 13 | `NoxEnrolment` | request fees, credit | the bond names this contract as its enrolment |
+| 13 | `NoxTpmChallenge` | challenge fees, credit | the bond names this contract as its TPM challenge |
 
 The bond is deployed before the settlement, jury, registry and proof
 bounty, so its constructor takes their addresses as predicted from the
 the nonces of the deployer; the client list of the bond is the proof bounty, the
 registry being its first client by construction. The jury names the
-registry, the proof bounty and the enrolment as its clients. The forwarder takes the
+registry, the proof bounty and the TPM challenge as its clients. The forwarder takes the
 the predicted address of escrow. The three contracts after the first seven
 leave the seven nonces and addresses as they were, and the listing
-registry and proof anchor leave those of the ten, and the enrolment,
+registry and proof anchor leave those of the ten, and the TPM challenge,
 deployed last, leaves those of the twelve. The chunk
 escrow, the listing registry and the proof anchor are clients of neither
 the bond nor the jury; the registry only reads the bond `isActive` and
@@ -83,4 +83,4 @@ who may call it and every call between contracts;
 | [`specification-proof-bounty.md`](specification-proof-bounty.md) | `NoxProofBounty` |
 | [`specification-escrow.md`](specification-escrow.md) | `NoxChunkEscrow` and `NoxDepositForwarder` |
 | [`specification-shield.md`](specification-shield.md) | `NoxShieldPool` |
-| [`specification-enrolment.md`](specification-enrolment.md) | `NoxEnrolment` |
+| [`specification-tpm-challenge.md`](specification-tpm-challenge.md) | `NoxTpmChallenge` |

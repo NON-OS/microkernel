@@ -112,7 +112,7 @@ pub const KINDS: [Kind; 31] = [
         27,
         B,
         &[
-            ("register(G,P,bytes,bytes32,bytes32,bytes32[],uint256)", 0x66ab165a),
+            ("register(G,P,bytes,bytes32,bytes32,uint256)", 0x138bf8b3),
             ("reattest(bytes32,bytes32,bytes32,uint64,P,bytes,bytes32,bytes32)", 0x12228a9f),
         ],
     ),

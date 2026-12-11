@@ -8,7 +8,7 @@ Run by the deployer only; this repository never deploys or sends a
 transaction. The set runs on the existing $NOX token
 (0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA on Ethereum mainnet): no new
 token is deployed and holders claim nothing. From a configuration (the
-token, the team address, the enrolment roots, the genesis
+token, the team address, the genesis
 release images and the amounts), the deployer address and its next
 nonce, it:
 
@@ -76,7 +76,7 @@ IMAGE_TAG = keccak(b"NONOS.nox.image.v1")
 ORDER = ["NoxV4Openings", "NoxV4Verifier", "NoxQuoteCheck",
          "NoxMachineBond", "NoxWorkSettlement", "NoxJury", "NoxReleaseRegistry",
          "NoxProofBounty", "NoxDepositForwarder", "NoxChunkEscrow",
-         "NoxListingRegistry", "NoxProofAnchor", "NoxEnrolment"]
+         "NoxListingRegistry", "NoxProofAnchor", "NoxTpmChallenge"]
 # The create_minimal_proxy_to initcode of Vyper around the address of the forwarder:
 # what the deposit addresses of the escrow are CREATE2 of.
 CLONE_HEAD = bytes.fromhex("602d3d8160093d39f3363d3d373d3d3d363d73")
@@ -158,25 +158,24 @@ def plan(cfg):
     me, n = to_checksum_address(cfg["deployer"]), int(cfg["nonce"])
     at = {name: address_at(me, n + i) for i, name in enumerate(ORDER)}
     genesis = [genesis_release(g) for g in cfg["genesis_images"]]
-    roots = [bytes.fromhex(r) for r in cfg["enrol_roots"]]
     token = to_checksum_address(cfg["token"])
     args = {
         "NoxV4Openings": ([], []),
         "NoxV4Verifier": (["address"], [at["NoxV4Openings"]]),
         "NoxQuoteCheck": ([], []),
-        "NoxMachineBond": (["address"] * 5 + ["address[]", "bytes32[]", "bytes32[]"] + ["uint256"] * 3
+        "NoxMachineBond": (["address"] * 5 + ["address[]", "bytes32[]"] + ["uint256"] * 3
                            + ["address"],
                            [token, at["NoxWorkSettlement"], at["NoxJury"],
                             at["NoxReleaseRegistry"], at["NoxQuoteCheck"],
-                            [at["NoxProofBounty"]], roots, genesis,
+                            [at["NoxProofBounty"]], genesis,
                             int(cfg["min_bond"]), int(cfg["bond_cap_start"]),
-                            int(cfg["bond_cap_ceiling"]), at["NoxEnrolment"]]),
+                            int(cfg["bond_cap_ceiling"]), at["NoxTpmChallenge"]]),
         "NoxWorkSettlement": (["address"] * 4 + ["uint256"] * 3,
                               [token, at["NoxMachineBond"], at["NoxJury"], cfg["team"],
                                int(cfg["cap_start"]), int(cfg["cap_ceiling"]), int(cfg["jury_fee"])]),
         "NoxJury": (["address", "address", "address[]"],
                     [at["NoxMachineBond"], at["NoxWorkSettlement"],
-                     [at["NoxReleaseRegistry"], at["NoxProofBounty"], at["NoxEnrolment"]]]),
+                     [at["NoxReleaseRegistry"], at["NoxProofBounty"], at["NoxTpmChallenge"]]]),
         "NoxReleaseRegistry": (["address"] * 2 + ["uint256"] * 2,
                                [at["NoxMachineBond"], at["NoxJury"],
                                 int(cfg["registry_jury_fee"]), int(cfg["registry_stake"])]),
@@ -189,8 +188,8 @@ def plan(cfg):
                             int(cfg["escrow_cap_start"]), int(cfg["escrow_cap_ceiling"])]),
         "NoxListingRegistry": (["address"], [at["NoxMachineBond"]]),
         "NoxProofAnchor": ([], []),
-        "NoxEnrolment": (["address", "address", "uint256"],
-                         [at["NoxMachineBond"], at["NoxJury"], int(cfg["enrol_jury_fee"])]),
+        "NoxTpmChallenge": (["address", "address", "uint256"],
+                            [at["NoxMachineBond"], at["NoxJury"], int(cfg["tpm_jury_fee"])]),
     }
     txs = []
     for i, name in enumerate(ORDER):
@@ -293,7 +292,7 @@ def self_check(p):
     q, e = _at("NoxProofBounty", a["NoxProofBounty"]), _at("NoxChunkEscrow", a["NoxChunkEscrow"])
     f = _at("NoxDepositForwarder", a["NoxDepositForwarder"])
     lr, pa = _at("NoxListingRegistry", a["NoxListingRegistry"]), _at("NoxProofAnchor", a["NoxProofAnchor"])
-    en = _at("NoxEnrolment", a["NoxEnrolment"])
+    tc = _at("NoxTpmChallenge", a["NoxTpmChallenge"])
     dom = lr.eip712Domain()
     t = token_ok(c["token"], c.get("token_final_required", True))
     eq = lambda x, y: str(x).lower() == str(y).lower()
@@ -325,12 +324,12 @@ def self_check(p):
         ("bounty is the bond's client", b.isClient(a["NoxProofBounty"])),
         ("jury clients", [j.clients(i) for i in range(4)] == [
             to_checksum_address(a["NoxReleaseRegistry"]), to_checksum_address(a["NoxProofBounty"]),
-            to_checksum_address(a["NoxEnrolment"]), "0x" + "00" * 20]),
-        ("bond enrolment", eq(b.enrolment(), a["NoxEnrolment"])),
-        ("enrolment is no client of the bond", not b.isClient(a["NoxEnrolment"])),
-        ("enrolment bond", eq(en.bond(), a["NoxMachineBond"])),
-        ("enrolment jury", eq(en.jury(), a["NoxJury"])),
-        ("enrolment jury fee", en.juryFee() == int(c["enrol_jury_fee"])),
+            to_checksum_address(a["NoxTpmChallenge"]), "0x" + "00" * 20]),
+        ("bond tpm challenge", eq(b.tpmChallenge(), a["NoxTpmChallenge"])),
+        ("tpm challenge is no client of the bond", not b.isClient(a["NoxTpmChallenge"])),
+        ("tpm challenge bond", eq(tc.bond(), a["NoxMachineBond"])),
+        ("tpm challenge jury", eq(tc.jury(), a["NoxJury"])),
+        ("tpm challenge jury fee", tc.juryFee() == int(c["tpm_jury_fee"])),
         ("bounty bond", eq(q.bond(), a["NoxMachineBond"])),
         ("bounty jury", eq(q.jury(), a["NoxJury"])),
         ("bounty token", eq(q.nox(), c["token"])),

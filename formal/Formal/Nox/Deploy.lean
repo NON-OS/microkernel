@@ -37,7 +37,7 @@ namespace Formal.Nox.Deploy
 
 inductive C
   | openings | verifier | quoteCheck | bond | settlement | jury | registry
-  | proofBounty | forwarder | escrow | listings | anchor | enrolment
+  | proofBounty | forwarder | escrow | listings | anchor | tpmChallenge
   deriving DecidableEq, Repr
 
 inductive Gate
@@ -63,7 +63,7 @@ open C Gate in
 def surface : List Entry :=
   [ ⟨bond, "lock", paired [settlement, registry, proofBounty]⟩,
     ⟨bond, "unlock", paired [settlement, registry, proofBounty]⟩,
-    ⟨bond, "slashFor", paired [settlement, registry]⟩,
+    ⟨bond, "slashFor", paired [settlement, registry, tpmChallenge]⟩,
     ⟨bond, "forfeit", paired [jury]⟩,
     ⟨bond, "seat", paired [jury]⟩, ⟨bond, "unseat", paired [jury]⟩,
     ⟨bond, "settleOwing", open_⟩,
@@ -72,7 +72,7 @@ def surface : List Entry :=
     ⟨bond, "claimRewards", open_⟩, ⟨bond, "withdrawCredit", open_⟩,
     ⟨bond, "proveEquivocation", open_⟩, ⟨bond, "proveContradiction", open_⟩,
     ⟨bond, "prune", open_⟩,
-    ⟨jury, "open", paired [settlement, registry, proofBounty, enrolment]⟩,
+    ⟨jury, "open", paired [settlement, registry, proofBounty, tpmChallenge]⟩,
     ⟨jury, "draw", open_⟩, ⟨jury, "commitVote", open_⟩, ⟨jury, "revealVote", open_⟩,
     ⟨jury, "resolve", open_⟩, ⟨jury, "appeal", open_⟩, ⟨jury, "finalize", open_⟩,
     ⟨jury, "withdrawCredit", open_⟩,
@@ -103,8 +103,8 @@ def surface : List Entry :=
     ⟨escrow, "withdrawCredit", open_⟩,
     ⟨listings, "publish", open_⟩, ⟨listings, "withdraw", open_⟩,
     ⟨anchor, "anchor", open_⟩,
-    ⟨enrolment, "onVerdict", paired [jury]⟩,
-    ⟨enrolment, "request", open_⟩, ⟨enrolment, "withdrawCredit", open_⟩ ]
+    ⟨tpmChallenge, "onVerdict", paired [jury]⟩,
+    ⟨tpmChallenge, "challenge", open_⟩, ⟨tpmChallenge, "withdrawCredit", open_⟩ ]
 
 open C in
 /-- Every call into a paired function, from the external function it
@@ -126,8 +126,8 @@ def edges : List Edge :=
     ⟨proofBounty, "commit", bond, "lock"⟩, ⟨proofBounty, "judge", jury, "open"⟩,
     ⟨proofBounty, "judge", bond, "unlock"⟩, ⟨proofBounty, "onVerdict", bond, "unlock"⟩,
     ⟨escrow, "fundFrom", forwarder, "allow"⟩, ⟨escrow, "refund", forwarder, "allow"⟩,
-    ⟨enrolment, "request", jury, "open"⟩,
-    ⟨jury, "finalize", enrolment, "onVerdict"⟩, ⟨jury, "resolve", enrolment, "onVerdict"⟩ ]
+    ⟨tpmChallenge, "challenge", jury, "open"⟩, ⟨tpmChallenge, "onVerdict", bond, "slashFor"⟩,
+    ⟨jury, "finalize", tpmChallenge, "onVerdict"⟩, ⟨jury, "resolve", tpmChallenge, "onVerdict"⟩ ]
 
 def admits : Gate → C → Bool
   | .open_, _ => true

@@ -11,10 +11,9 @@ contract BondAttestTest is BondFixture {
         vm.prank(guardian);
         bond.pause();
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         vm.expectRevert(Guarded.IsPaused.selector);
-        bond.register(registration(g), q, r, s, new bytes32[](0), MIN_BOND);
+        bond.register(registration(g), q, r, s, MIN_BOND);
         vm.prank(guardian);
         vm.expectRevert(Guarded.NotTimelock.selector);
         bond.unpause();

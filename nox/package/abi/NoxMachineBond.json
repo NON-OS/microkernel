@@ -299,25 +299,6 @@
   {
     "inputs": [
       {
-        "internalType": "bytes32",
-        "name": "",
-        "type": "bytes32"
-      }
-    ],
-    "name": "enrolRoots",
-    "outputs": [
-      {
-        "internalType": "bool",
-        "name": "",
-        "type": "bool"
-      }
-    ],
-    "stateMutability": "view",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
         "internalType": "bytes32[]",
         "name": "losers",
         "type": "bytes32[]"
@@ -1052,11 +1033,6 @@
         "type": "bytes32"
       },
       {
-        "internalType": "bytes32[]",
-        "name": "enrolProof",
-        "type": "bytes32[]"
-      },
-      {
         "internalType": "uint256",
         "name": "amount",
         "type": "uint256"
@@ -1163,11 +1139,6 @@
         "internalType": "bytes32",
         "name": "sigS",
         "type": "bytes32"
-      },
-      {
-        "internalType": "bytes32[]",
-        "name": "enrolProof",
-        "type": "bytes32[]"
       },
       {
         "internalType": "uint256",
@@ -1295,24 +1266,6 @@
       }
     ],
     "name": "setCap",
-    "outputs": [],
-    "stateMutability": "nonpayable",
-    "type": "function"
-  },
-  {
-    "inputs": [
-      {
-        "internalType": "bytes32",
-        "name": "root",
-        "type": "bytes32"
-      },
-      {
-        "internalType": "bool",
-        "name": "accepted",
-        "type": "bool"
-      }
-    ],
-    "name": "setEnrolRoot",
     "outputs": [],
     "stateMutability": "nonpayable",
     "type": "function"
@@ -1744,25 +1697,6 @@
       {
         "indexed": true,
         "internalType": "bytes32",
-        "name": "root",
-        "type": "bytes32"
-      },
-      {
-        "indexed": false,
-        "internalType": "bool",
-        "name": "accepted",
-        "type": "bool"
-      }
-    ],
-    "name": "EnrolRootSet",
-    "type": "event"
-  },
-  {
-    "anonymous": false,
-    "inputs": [
-      {
-        "indexed": true,
-        "internalType": "bytes32",
         "name": "machineId",
         "type": "bytes32"
       },
@@ -2171,11 +2105,6 @@
       }
     ],
     "name": "NotDrawable",
-    "type": "error"
-  },
-  {
-    "inputs": [],
-    "name": "NotEnrolled",
     "type": "error"
   },
   {

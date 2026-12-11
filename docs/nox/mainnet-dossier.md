@@ -19,11 +19,10 @@ decision.
 | `token` | $NOX, `0x0a26c80Be4E060e688d7C23aDdB92cBb5D2C9eCA` |
 | `team` | the receive-only address the settlement and escrow name for the team share (pending owner decision: keep, or redirect to creators, work pool or burn) |
 | no `treasury` | owner decision: burn. The set burns what a treasury received (review T1, `burn` on $NOX); the settlement sends a jury fee with no winner and split remainders to the unspendable 0x...dEaD address (review T1b; the supply is not reduced, unlike the T1 burns); `deploy_plan.py` refuses a configuration that names a treasury |
-| `enrol_roots` | the TPM enrolment roots of the founding machines, at least 25 so a jury can be drawn; every later key is admitted by a jury through `NoxEnrolment` |
 | `genesis_images` | the release images whose ids count for the first 180 days |
 | `min_bond`, `bond_cap_start`, `bond_cap_ceiling` | the bond floor and cap schedule |
 | `cap_start`, `cap_ceiling`, `jury_fee` | the settlement cap schedule and jury fee |
-| `registry_jury_fee`, `registry_stake`, `bounty_jury_fee`, `enrol_jury_fee` | the registry, bounty and enrolment fees and the registry stake |
+| `registry_jury_fee`, `registry_stake`, `bounty_jury_fee`, `tpm_jury_fee` | the registry, bounty and TPM challenge fees and the registry stake |
 | `escrow_cap_start`, `escrow_cap_ceiling` | the escrow cap schedule |
 
 The devnet values, the only complete configuration in the tree, are
@@ -54,7 +53,7 @@ time of its deploy block and is reported `after deploy`.
 | 9 | NoxChunkEscrow | no: cap schedule starts at its deploy time |
 | 10 | NoxListingRegistry | yes |
 | 11 | NoxProofAnchor | yes |
-| 12 | NoxEnrolment | yes |
+| 12 | NoxTpmChallenge | yes |
 
 `nox/vyper/tests/test_mainnet_dossier.py` runs the tool on the devnet
 configuration and holds it to what the OS already carries: every address
@@ -82,7 +81,7 @@ schedule that starts at the deploy block and moves by a fixed rule.
 | escrow | constant | delivery at most 7 days after funding, dispute window 3 days |
 | settlement | constant | escrowed order window 3 days, channel grace 1 day, 64 vouchers a batch |
 | bounties | constant | at most 8 claims, reveal at least 1 day |
-| `minBond`, `team`, enrolment roots, genesis releases | immutable | the configuration values above |
+| `minBond`, `team`, genesis releases | immutable | the configuration values above |
 | burns | constant rule | a failed release jury burns its fee (review R1); the bond pot with no active bond, split and share remainders, and the fee of a failed jury on an unsealed bounty burn too (review T1); each with `burn` on $NOX, only for a non-zero amount, with an event |
 | challenges | constant | each release claim and listing score takes up to 2^32 challenges, each on a jury of its own, one open at a time (reviews R2, S1) |
 | jury fees, registry stake | immutable | the configuration values above |
@@ -141,7 +140,7 @@ The rule in the contracts:
   still limit it to one seat of five.
 - Size: the count words live in the bond and the arithmetic in the jury,
   which reads the genesis end from the bond at construction. Deployed
-  code, immutables included: NoxMachineBond 23,713 B, 863 under EIP-170;
+  code, immutables included: NoxMachineBond 22,918 B, 1,658 under EIP-170;
   NoxWorkSettlement 23,500 B, 1,076 under; NoxJury 17,570 B; all `codesize`.
 - Gas, cold, against the code before J2 on the same 25 machines
   (`nox/vyper/docs/gas.md`): `finalize` +114k, the largest, as each of the five
@@ -202,22 +201,22 @@ The dossier and its test make no network call. Every step that sends to
 mainnet waits for the explicit decision of row E-10 taken at that time.
 
 The fork dry run reads mainnet state and sends nothing:
-`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26599999` ran at block
-26,599,999, reading from mainnet.gateway.tenderly.co into a local
+`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26600651` ran at block
+26,600,651, reading from mainnet.gateway.tenderly.co into a local
 titanoboa EVM, with the stand-in configuration (devnet values, a fresh
 deployer, no treasury): the final checks of $NOX passed against the live
 token, the thirteen contracts landed at their planned addresses, and
 `deploy_plan.self_check` passed. Each creation was measured as a
 transaction of its own (review G1), under Prague rules; creation calls no
 MODEXP, so Osaka prices it the same. Its output has sha256
-`1e7494ae2de9d600dde75090d2459908b108d7a7098c1a30f4b7afb20bb2429c`.
+`831a2eba494016a4775103c90e1b4e6930274feda68fc24d885070cfa8b0f241`.
 
 | Order | Contract | Runtime bytes | Creation gas |
 |---|---|---:|---:|
 | 0 | NoxV4Openings | 10,644 | 2,347,388 |
 | 1 | NoxV4Verifier | 19,834 | 4,327,588 |
 | 2 | NoxQuoteCheck | 7,984 | 1,775,444 |
-| 3 | NoxMachineBond | 23,713 | 5,195,283 |
+| 3 | NoxMachineBond | 22,918 | 5,019,669 |
 | 4 | NoxWorkSettlement | 23,500 | 5,140,871 |
 | 5 | NoxJury | 17,570 | 3,874,562 |
 | 6 | NoxReleaseRegistry | 9,873 | 2,193,706 |
@@ -226,13 +225,13 @@ MODEXP, so Osaka prices it the same. Its output has sha256
 | 9 | NoxChunkEscrow | 13,738 | 3,033,105 |
 | 10 | NoxListingRegistry | 2,443 | 581,694 |
 | 11 | NoxProofAnchor | 587 | 180,520 |
-| 12 | NoxEnrolment | 4,928 | 1,126,560 |
+| 12 | NoxTpmChallenge | 5,289 | 1,204,603 |
 
-The thirteen creations take 33,162,070 gas in all; the run repeats with the mainnet
+The thirteen creations take 33,064,499 gas in all; the run repeats with the mainnet
 configuration. Each runtime is at most the EIP-170 limit of
-24,576 bytes (NoxMachineBond is closest, 23,713 bytes, a margin of 863; NoxWorkSettlement
-23,500, a margin of 1,076) and each creation is under the Osaka per-transaction gas cap of 2^24 =
-16,777,216 (EIP-7825; the largest, NoxMachineBond, takes 5,195,283);
+24,576 bytes (NoxWorkSettlement is closest, 23,500 bytes, a margin of 1,076; NoxMachineBond
+22,918, a margin of 1,658) and each creation is under the Osaka per-transaction gas cap of 2^24 =
+16,777,216 (EIP-7825; the largest, NoxWorkSettlement, takes 5,140,871);
 `nox/vyper/tests/test_mainnet_dossier.py` asserts both for every
 contract and prints each margin.
 

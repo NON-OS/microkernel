@@ -71,7 +71,6 @@ pub enum Publisher {
         quote: Vec<u8>,
         sig_r: [u8; 32],
         sig_s: [u8; 32],
-        enrol_proof: Vec<[u8; 32]>,
         amount: u128,
     },
 }

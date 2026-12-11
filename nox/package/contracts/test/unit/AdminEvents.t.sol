@@ -23,9 +23,6 @@ contract AdminEventsTest is WorkFixture {
         emit B.ReleasePublished(id, keccak256("source"));
         bond.publishRelease(select, digest, keccak256("source"));
         vm.expectEmit(address(bond));
-        emit B.EnrolRootSet(keccak256("root"), true);
-        bond.setEnrolRoot(keccak256("root"), true);
-        vm.expectEmit(address(bond));
         emit B.MinBondSet(2_000 ether);
         bond.setMinBond(2_000 ether);
         vm.expectEmit(address(bond));

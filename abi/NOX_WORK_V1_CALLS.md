@@ -13,8 +13,8 @@ Bracketed notes name who may call. A call without one is open to anyone.
 ## NoxMachineBond
 
     register(Registration r, Posture posture, bytes quote, bytes32 sigR,
-             bytes32 sigS, bytes32[] enrolProof, uint256 amount)
-             -> bytes32 machineId                                   0x66ab165a
+             bytes32 sigS, uint256 amount)
+             -> bytes32 machineId                                   0x138bf8b3
     reattest(bytes32 machineId, bytes32 image, bytes32 anchorId,
              uint64 refBlock, Posture posture, bytes quote, bytes32 sigR,
              bytes32 sigS)                          [operator]      0x12228a9f
@@ -216,6 +216,20 @@ Structs:
     Attestation { bytes32 digest; uint64 until; uint256 lock; bool released; }
 
 Claim state: 0 unclaimed, 1 open, 2 challenged, 3 refuted, 4 upheld.
+
+## NoxTpmChallenge
+
+    challenge(bytes32 machineId) -> bytes32 juryId                 0xcffd46dc
+    onVerdict(bytes32 juryId, uint256 outcome, bool failed,
+              address[] winners)                    [jury]          0x9d96e0df
+    withdrawCredit(address to)                                      0x6c8cc9d9
+    challengeOf(bytes32 machineId) -> Challenge                     0xee9e9c4b
+    challengeCount(bytes32 machineId) -> uint256                    0x0063d039
+
+    Challenge   { address challenger; uint256 fee; bytes32 juryId; }
+
+Verdict bit 0 (GENUINE) clears the machine; clear, the machine is slashed,
+half its bond to the challenger.
 
 ## Events the OS decodes
 

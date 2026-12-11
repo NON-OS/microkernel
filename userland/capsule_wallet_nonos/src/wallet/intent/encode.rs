@@ -29,7 +29,7 @@ use nonos_settle_proto::{https_target, KINDS, MAX_URL};
 use super::abi::{addr, call, uint};
 use super::call::Publisher;
 use super::decode_words::SPENDERS;
-use super::decode_work::{MAX_PROOF, MAX_QUOTE};
+use super::decode_work::MAX_QUOTE;
 
 pub(super) fn selector(kind: u8) -> Option<u32> {
     KINDS.iter().find(|k| k.id == kind).map(|k| k.calls[0].1)
@@ -80,15 +80,10 @@ pub fn encode(p: &Publisher, at: impl Fn(Contract) -> Option<[u8; 20]>) -> Optio
             at(Contract::Settlement)?;
             nonos_nox_work::list(listing, statement, sig)
         }
-        Register { quote, enrol_proof, amount, .. }
-            if *amount == 0 || quote.len() > MAX_QUOTE || enrol_proof.len() > MAX_PROOF =>
-        {
-            return None
-        }
-        Register { registration, posture, quote, sig_r, sig_s, enrol_proof, amount } => {
+        Register { quote, amount, .. } if *amount == 0 || quote.len() > MAX_QUOTE => return None,
+        Register { registration, posture, quote, sig_r, sig_s, amount } => {
             at(Contract::PublisherBond)?;
-            let sig = (sig_r, sig_s);
-            nonos_nox_work::bond_register(registration, posture, quote, sig, enrol_proof, *amount)
+            nonos_nox_work::bond_register(registration, posture, quote, (sig_r, sig_s), *amount)
         }
     })
 }

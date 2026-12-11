@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""NoxMachineBond, path by path: registration with a TPM quote signed by an
-enrolled P-256 attestation key and every reason it is refused; exit and
+"""NoxMachineBond, path by path: registration with a TPM quote signed by a
+P-256 attestation key and every reason it is refused; exit and
 withdrawal; equivocation and contradiction proved by anyone; slashing and
 locking by lockers only; forfeit by the jury only; the cap."""
 
@@ -11,7 +11,7 @@ import pytest
 from eth_hash.auto import keccak
 
 import p256
-from bond_kit import ANCHOR, CAP_START, MIN_BOND, POSTURE, Kit, proof
+from bond_kit import ANCHOR, CAP_START, MIN_BOND, POSTURE, Kit
 from conftest import load, nox_load
 
 DAY = 86400
@@ -31,31 +31,29 @@ def test_a_machine_registers_and_every_refusal_holds(k):
     k.token.mint(op, 10 * MIN_BOND)
     with boa.env.prank(op):
         k.token.approve(k.b.address, 10 * MIN_BOND)
-        with boa.reverts("not enrolled"):
-            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 1), MIN_BOND)
         with boa.reverts("bond too small"):
-            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND - 1)
+            k.b.register(reg, POSTURE, q, r, s, MIN_BOND - 1)
         with boa.reverts("quote signature"):
-            k.b.register(reg, POSTURE, q, s, r, proof(k.levels, 0), MIN_BOND)
+            k.b.register(reg, POSTURE, q, s, r, MIN_BOND)
         other = k.ops[1].public_key.to_checksum_address()
         bad = reg[:3] + (other,) + reg[4:]
         # Sent by that other operator, so the quote, which binds the first,
         # is what refuses it.
         with boa.env.prank(other), boa.reverts("quote"):
-            k.b.register(bad, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
+            k.b.register(bad, POSTURE, q, r, s, MIN_BOND)
         k.reg.set_live(ANCHOR, k.release, False)
         with boa.reverts("release not live"):
-            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
+            k.b.register(reg, POSTURE, q, r, s, MIN_BOND)
         k.reg.set_live(ANCHOR, k.release, True)
-        mid = k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
+        mid = k.b.register(reg, POSTURE, q, r, s, MIN_BOND)
         with boa.reverts("already registered"):
-            k.b.register(reg, POSTURE, q, r, s, proof(k.levels, 0), MIN_BOND)
+            k.b.register(reg, POSTURE, q, r, s, MIN_BOND)
     assert mid == k.mid(0) and k.b.machineOf(mid)[3] == 1
     # A reference block that is the current one or older than 256 is
     # refused before the quote is read.
     for stale in (boa.env.evm.patch.block_number, boa.env.evm.patch.block_number - 257):
         with boa.env.prank(op), boa.reverts("stale ref block"):
-            k.b.register(k.registration(1, op, op, stale), POSTURE, q, r, s, proof(k.levels, 1), MIN_BOND)
+            k.b.register(k.registration(1, op, op, stale), POSTURE, q, r, s, MIN_BOND)
 
 
 def test_exit_takes_21_days_and_nothing_locked(k):
@@ -162,8 +160,8 @@ def test_the_quote_must_bind_the_posture_the_kernel_folds(k):
     with boa.env.prank(op):
         k.token.approve(k.b.address, MIN_BOND)
         with boa.reverts("quote"):
-            k.b.register(k.registration(0, op, op, ref), other, q, r, s, proof(k.levels, 0), MIN_BOND)
-        mid = k.b.register(k.registration(0, op, op, ref), POSTURE, q, r, s, proof(k.levels, 0),
+            k.b.register(k.registration(0, op, op, ref), other, q, r, s, MIN_BOND)
+        mid = k.b.register(k.registration(0, op, op, ref), POSTURE, q, r, s,
                            MIN_BOND)
         q2, r2, s2 = k.signed_quote(0, op, ref)
         k.b.reattest(mid, k.image, ANCHOR, ref, POSTURE, q2, r2, s2)
@@ -207,7 +205,7 @@ def test_a_posture_without_confined_dma_is_refused(k):
         with boa.env.prank(op):
             k.token.approve(k.b.address, MIN_BOND)
             with boa.reverts("dma not confined"):
-                k.b.register(k.registration(0, op, op, ref), bad, q, r, s, proof(k.levels, 0), MIN_BOND)
+                k.b.register(k.registration(0, op, op, ref), bad, q, r, s, MIN_BOND)
 
 
 def test_a_balance_that_moves_without_a_transfer_stops_new_bonds(k):
@@ -244,7 +242,7 @@ def test_the_bond_takes_only_the_pinned_quote_check(token):
     yes = boa.loads("@external\n@view\ndef check(a: bytes32) -> bool:\n    return True\n")
     with boa.reverts("quote check"):
         nox_load(os.path.join(SRC, "NoxMachineBond.vy"), token.address, k_addr(), k_addr(),
-                 k_addr(), yes.address, [], [b"\x01" * 32], [], 10**18, 10**22, 10**24, k_addr())
+                 k_addr(), yes.address, [], [], 10**18, 10**22, 10**24, k_addr())
 
 
 def k_addr():
@@ -265,6 +263,6 @@ def test_a_quote_binding_another_capsule_set_is_refused(k):
         with boa.env.prank(op):
             k.token.approve(k.b.address, MIN_BOND)
             with boa.reverts("release not live"):
-                k.b.register(k.registration(0, op, op, ref), other, q, r, s, proof(k.levels, 0), MIN_BOND)
+                k.b.register(k.registration(0, op, op, ref), other, q, r, s, MIN_BOND)
     mid = k.register(0)
     assert k.b.attestedRelease(mid, 0) == k.release

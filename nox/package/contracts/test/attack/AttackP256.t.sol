@@ -12,13 +12,12 @@ import {BondFixture} from "../helpers/BondFixture.sol";
 contract AttackP256Test is BondFixture {
     function _attempt() private returns (Rig memory g) {
         g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         INoxMachineBondTypes.Registration memory reg = registration(g);
         mint(g.owner, MIN_BOND);
         vm.startPrank(g.owner);
         nox.approve(address(bond), MIN_BOND);
-        bond.register(reg, q, r, s, new bytes32[](0), MIN_BOND);
+        bond.register(reg, q, r, s, MIN_BOND);
         vm.stopPrank();
     }
 

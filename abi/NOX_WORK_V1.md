@@ -30,7 +30,7 @@ The contracts are paired at construction and refuse to deploy otherwise:
 
 - NoxMachineBond takes the token, settlement, jury, release
   registry, the quote check (its runtime code hash is a constant), up to three
-  further client contracts, one to four enrolment roots, up to four genesis
+  further client contracts, the TPM challenge, up to four genesis
   releases, the minimum bond, and the held-bond cap start and ceiling. The
   registry is its first client.
 - NoxWorkSettlement takes the token, bond, jury, team address, the held-funds
@@ -69,7 +69,6 @@ same values.
 | ORDER_TAG | NONOS.nox.order.v1 | 0x594b8b439878213a0e9d38906a542156dc8ba5805d7372e6ebe29d4fc2f057da |
 | LISTING_TAG | NONOS.nox.listing.v1 | 0xfc28c341928084c4d621b5d5ca20ad5fe5f9626b525ba55ca86203e2b12545b4 |
 | MACHINE_TAG | NONOS.nox.machine.v1 | 0x4b0a8e28678f37468eeb6687c2b93321e34a74f2d2789605f6df2d99223be52b |
-| ENROL_TAG | NONOS.nox.enrol.v1 | 0x0b9e3c14506040646d7cf8f48669e70031be8ddcec9bead906afca9b14559884 |
 | QUOTE_TAG | NONOS.nox.quote.v1 | 0xac44bbffc7dc33d58ff88cdbe74f0d695aca0114cb9100c9c7fb74a789d93d3d |
 | IMAGE_TAG | NONOS.nox.image.v1 | 0x633228099b7191b82bcf3ed5de7a0609f5d002adc3fcc10e9afb7fc069691331 |
 | RELEASE_TAG | NONOS.nox.release.v1 | 0x77721460c4979894ffb77be556e591c2530f4f8cf95f1677009b6b0659ff9519 |
@@ -81,7 +80,6 @@ same values.
 Derivations, `keccak256(abi.encode(...))` unless stated:
 
     machineId  = (MACHINE_TAG, ekHash)
-    enrolLeaf  = keccak256(keccak256(abi.encode(ENROL_TAG, ekHash, akX, akY)))
     imageId    = (IMAGE_TAG, sha256(pcrSelection), pcrDigest)
     releaseId  = (RELEASE_TAG, imageId, releaseSet)
     challenge  = sha256(abi.encode(QUOTE_TAG, chainId, bond, machineId,
@@ -166,8 +164,8 @@ of at most 256 bytes, signed by the attestation key. NoxQuoteCheck requires:
 - a P-256 signature (r, s) over `sha256(quote)` by (akX, akY), checked
   through the P256VERIFY precompile at `0x100` (EIP-7951).
 
-The bond then requires `enrolLeaf` to reach one of its enrolment roots
-(sorted-pair keccak256 Merkle proof, at most 32 nodes), and the releaseId to
+No list admits the machine: anyone may later have a jury check that it runs
+in a genuine TPM through NoxTpmChallenge. The bond requires the releaseId to
 count: either the registry reports `reproduced(anchorId, releaseId)`, or
 `anchorId` is zero, the releaseId is a genesis release, and fewer than 180
 days have passed since the bond was deployed. Every attestation emits

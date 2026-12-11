@@ -14,7 +14,6 @@ contract PrimitivesTest is Test {
         assertEq(Tags.ORDER, 0x594b8b439878213a0e9d38906a542156dc8ba5805d7372e6ebe29d4fc2f057da);
         assertEq(Tags.LISTING, 0xfc28c341928084c4d621b5d5ca20ad5fe5f9626b525ba55ca86203e2b12545b4);
         assertEq(Tags.MACHINE, 0x4b0a8e28678f37468eeb6687c2b93321e34a74f2d2789605f6df2d99223be52b);
-        assertEq(Tags.ENROL, 0x0b9e3c14506040646d7cf8f48669e70031be8ddcec9bead906afca9b14559884);
         assertEq(Tags.QUOTE, 0xac44bbffc7dc33d58ff88cdbe74f0d695aca0114cb9100c9c7fb74a789d93d3d);
         assertEq(Tags.IMAGE, 0x633228099b7191b82bcf3ed5de7a0609f5d002adc3fcc10e9afb7fc069691331);
         assertEq(Tags.BOUNTY, 0x3b936c1c4de2bda4dcaa3d14dfcd2a8dbce6edc880cccc9273b3d1334eac8ba2);

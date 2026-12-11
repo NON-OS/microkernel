@@ -16,10 +16,9 @@ abstract contract BondBound is BondQuote {
         bytes calldata quoteInfo,
         bytes32 sigR,
         bytes32 sigS,
-        bytes32[] calldata enrolProof,
         uint256 amount
     ) external nonReentrant whenNotPaused returns (bytes32 machineId) {
-        machineId = _admit(r, enrolProof, amount);
+        machineId = _admit(r, amount);
         bytes32 extra = _bound(_nonce(machineId, r.operator, r.refBlock), p);
         _checkQuote(r.akX, r.akY, r.release, extra, quoteInfo, sigR, sigS);
         _enrol(machineId, r, amount);

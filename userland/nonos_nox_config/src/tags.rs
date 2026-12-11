@@ -26,8 +26,8 @@
 //!   releaseId = keccak256(abi.encode(RELEASE_TAG, listingId, keccak256(version)))
 //!   refundCommit = keccak256(abi.encode(REFUND_TAG, refundTo, refundSalt))
 //!
-//! The work contracts (abi/NOX_WORK_V1.md section 3) add seven more: a
-//! machine from its EK, its enrolment leaf, the TPM quote nonce, a measured
+//! The work contracts (abi/NOX_WORK_V1.md section 3) add six more: a
+//! machine from its EK, the TPM quote nonce, a measured
 //! image, a bounty, its test vault and a jury. Version 1.2
 //! (abi/NOX_WORK_V1_2.md) adds three: a release anchor, a proof bounty and a
 //! the commitment of proof claim.
@@ -49,8 +49,6 @@ pub const REFUND_TAG: [u8; 32] =
 
 pub const MACHINE_TAG: [u8; 32] =
     hex32("4b0a8e28678f37468eeb6687c2b93321e34a74f2d2789605f6df2d99223be52b");
-pub const ENROL_TAG: [u8; 32] =
-    hex32("0b9e3c14506040646d7cf8f48669e70031be8ddcec9bead906afca9b14559884");
 pub const QUOTE_TAG: [u8; 32] =
     hex32("ac44bbffc7dc33d58ff88cdbe74f0d695aca0114cb9100c9c7fb74a789d93d3d");
 pub const IMAGE_TAG: [u8; 32] =
@@ -70,7 +68,7 @@ pub const PROOF_COMMIT_TAG: [u8; 32] =
     hex32("77f14e8ac51766a31f5c8bc5dd12e4c8f71bae9f3b5b45ca2ccf10fb9baac296");
 
 /// Each tag beside the label it hashes, for the tests and for anyone checking.
-pub const TAGS: [(&str, [u8; 32]); 16] = [
+pub const TAGS: [(&str, [u8; 32]); 15] = [
     ("NONOS.nox.channel.v1", CHANNEL_TAG),
     ("NONOS.nox.order.v1", ORDER_TAG),
     ("NONOS.nox.bond.v1", BOND_TAG),
@@ -78,7 +76,6 @@ pub const TAGS: [(&str, [u8; 32]); 16] = [
     ("NONOS.nox.release.v1", RELEASE_TAG),
     ("NONOS.nox.refund.v1", REFUND_TAG),
     ("NONOS.nox.machine.v1", MACHINE_TAG),
-    ("NONOS.nox.enrol.v1", ENROL_TAG),
     ("NONOS.nox.quote.v1", QUOTE_TAG),
     ("NONOS.nox.image.v1", IMAGE_TAG),
     ("NONOS.nox.bounty.v1", BOUNTY_TAG),

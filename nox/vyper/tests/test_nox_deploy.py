@@ -19,7 +19,7 @@ from eth_hash.auto import keccak
 from eth_keys import keys
 
 import p256
-from bond_kit import (CAP_CEILING, CAP_START, DIGEST, MIN_BOND, POSTURE, Kit, leaf,
+from bond_kit import (CAP_CEILING, CAP_START, DIGEST, MIN_BOND, POSTURE, Kit,
                       set_history, tree)
 from conftest import SRC, load, nox_load
 from jury_kit import mine_with_hashes
@@ -39,7 +39,6 @@ def deploy(n=N):
     k.token = load("token.vy", 0)
     k.keys = [p256.keypair(200 + i) for i in range(n)]
     k.eks = [keccak(b"dek%d" % i) for i in range(n)]
-    k.levels = tree([leaf(e, x, y) for e, (_, x, y) in zip(k.eks, k.keys)])
     k.ops = [keys.PrivateKey(keccak(b"dop%d" % i)) for i in range(n)]
     k.q = quote(b"\x00" * 32)
     k.image = k.image_of(DIGEST)
@@ -49,7 +48,7 @@ def deploy(n=N):
     bond_at, s_at, jury_at, reg_at = (next_address(eoa, i) for i in range(4))
     team = boa.env.generate_address("team")
     k.b = nox_load(os.path.join(SRC, "NoxMachineBond.vy"), k.token.address, s_at,
-                   jury_at, reg_at, check.address, [], [k.levels[-1][0]], [k.release], MIN_BOND, CAP_START,
+                   jury_at, reg_at, check.address, [], [k.release], MIN_BOND, CAP_START,
                    CAP_CEILING, "0x" + "00" * 20)
     k.s = nox_load(os.path.join(SRC, "NoxWorkSettlement.vy"), k.token.address, k.b.address,
                    jury_at, team, CAP_START, CAP_CEILING, JURY_FEE)

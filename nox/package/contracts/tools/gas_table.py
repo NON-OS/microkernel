@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 # NONOS Operating System
 # Copyright (C) 2026 NONOS Contributors
-"""Writes spec/GAS.md: the gas of every external function of the five
-contracts, measured by the gas report of forge over the test suites.
+"""Writes spec/GAS.md, an index, and spec/gas/<Contract>.md: the gas of
+every external function of the five contracts, measured by the forge gas
+report over the test suites.
 
 The report counts the calls a test makes directly. A call one contract
 makes into another (the onVerdict of the jury, the lock of the settlement) is part
@@ -53,25 +54,20 @@ def functions(name):
 
 def machine():
     cpu = platform.processor() or platform.machine()
-    try:
-        for line in pathlib.Path("/proc/cpuinfo").read_text().splitlines():
-            if line.startswith("model name"):
-                cpu = line.split(":", 1)[1].strip()
-                break
-    except OSError:
-        pass
-    return f"{platform.machine()}, {cpu}"
+    info = pathlib.Path("/proc/cpuinfo")
+    names = [l.split(":", 1)[1].strip() for l in (info.read_text().splitlines() if info.exists()
+                                                   else []) if l.startswith("model name")]
+    return f"{platform.machine()}, {names[0] if names else cpu}"
 
 
 def cell(row, key):
     return f"{row[key]:,}" if row else "n/a"
 
-
 def table(name, local, size):
-    lines = [f"## {name}", ""]
     dep = local[name]["deployment"]
-    lines += [f"Deployment: {dep['gas']:,} gas. Runtime code {size['runtime_size']:,} bytes,"
-              f" {size['runtime_margin']:,} under the EIP-170 limit of 24,576.", ""]
+    lines = [f"# Gas of {name}", "", "Measured as [`../GAS.md`](../GAS.md) says.", "",
+             f"Deployment: {dep['gas']:,} gas. Runtime code {size['runtime_size']:,} bytes,"
+             f" {size['runtime_margin']:,} under the EIP-170 limit of 24,576.", ""]
     lines += ["| function | kind | calls | min | median | max |",
               "|---|---|---:|---:|---:|---:|"]
     uncalled = {"write": 0, "view": 0}
@@ -95,15 +91,17 @@ def main() -> int:
                            capture_output=True, text=True).stdout.strip()
     if dirty:
         commit += " with uncommitted changes under src/"
-    forge = subprocess.run(["forge", "--version"], check=True, capture_output=True,
-                           text=True).stdout.splitlines()[0]
-    body, uncalled = [], {"write": 0, "view": 0}
-    size = sizes()
+    forge = subprocess.run(["forge", "--version"], check=True, capture_output=True, text=True)
+    forge = forge.stdout.splitlines()[0]
+    body, uncalled = ["| Contract | Deployment gas | Runtime bytes |", "|---|---:|---:|"], {}
+    size, pages = sizes(), ROOT / "spec" / "gas"
+    pages.mkdir(exist_ok=True)
     for name in CONTRACTS:
         lines, n = table(name, local, size[name])
-        body += lines
-        for k in n:
-            uncalled[k] += n[k]
+        (pages / f"{name}.md").write_text("\n".join(lines).rstrip() + "\n")
+        body.append(f"| [{name}](gas/{name}.md) | {local[name]['deployment']['gas']:,} |"
+                    f" {size[name]['runtime_size']:,} |")
+        uncalled = {k: uncalled.get(k, 0) + n[k] for k in n}
     head = [
         "# Gas",
         "",
@@ -112,14 +110,10 @@ def main() -> int:
         "(via-IR, 200 optimizer runs, osaka). Columns min, median and max come from",
         f"`{' '.join(LOCAL)}`: every call the unit, fuzz and invariant",
         "suites make, against MockNox.",
-        "Gas varies with state (a first write costs more than a later one), so",
-        "the spread between min and max is real, not noise.",
-        "",
-        f"No direct test call: {uncalled['write']} write function(s) and"
-        f" {uncalled['view']} views. A write function reached only from another",
-        "contract is measured inside its caller's row.",
-        "",
-    ]
+        "Gas varies with state (a first write costs more than a later one), so the",
+        f"spread between min and max is real. No direct test call: {uncalled['write']} write",
+        f"function(s) and {uncalled['view']} views; a write reached only from another",
+        "contract is measured inside its caller's row.", ""]
     (ROOT / "spec" / "GAS.md").write_text("\n".join(head + body).rstrip() + "\n")
     print(f"gas table: {len(CONTRACTS)} contracts; no direct test call:"
           f" {uncalled['write']} write, {uncalled['view']} view")

@@ -22,9 +22,9 @@ Each test is under `test/`; `forge test --match-test <name>` runs it, and
 | A2 | Seller machine | a registered TPM; may run modified software after attesting |
 | A3 | Juror machines | drawn by chance; may collude or take bribes |
 | A4 | Block proposer | orders transactions; may withhold a block |
-| A5 | Builder of an enrolment root | admits EK and AK leaves |
+| A5 | Software TPM | produces a valid quote outside a hardware TPM |
 | A6 | Token Safe | at implementation `0x961df76e76c4455fb7580A5E0330F03e4C07d409`, only lowers the 0% buy and 3% sell tax on the listed pair |
-| A7 | Timelock | publishes and revokes releases, accepts roots, sets fees, minimum bond and caps, unpauses |
+| A7 | Timelock | publishes and revokes releases, sets fees, minimum bond and caps, unpauses |
 | A8 | Guardian | pauses inflows, revokes releases |
 | A9 | Capital | flash loans, borrowed or briefly held NOX |
 
@@ -33,15 +33,15 @@ Each test is under `test/`; `forge test --match-test <name>` runs it, and
 ### X1 Sybil machines (A2, A5)
 - Try: register software TPMs, or one TPM many times, to win draws or
   farm pools.
-- Stops it: a quote must be signed by an AK whose EK and AK leaf is under a
-  root the timelock accepted; one EK is one machine forever; each machine
-  locks at least `minBond`. Draw weight follows bond, not machine count.
-- Tests: `test_refusesAnUnenrolledKey`, `test_oneTpmIsOneMachine`,
+- Stops it: one EK is one machine forever; each machine locks at least
+  `minBond`. Draw weight follows bond, not machine count.
+- Tests: `test_oneTpmIsOneMachine`,
   `test_aMachineIsSlashedOnceAndItsTpmNeverReturns`,
   `test_refusesASmallBondAndOneOverTheCap`,
   `test_washBuyingRecoversAtMostAFifthOfTheFee`.
-- Left: a root builder that admits fake leaves is caught only by auditing
-  how the root was built. No contract here slashes a root builder.
+- Left: registration takes no enrolment proof, so a software TPM can
+  register. Whether a TPM is genuine is challenged later by a separate
+  contract, outside this reference.
 
 ### X2 Quote replay or forgery (A1, A2)
 - Try: replay the quote of another machine, reuse an old one, change the image
@@ -171,7 +171,6 @@ The attacks on held funds, X10 to X15, are in [`THREAT-MODEL-FUNDS.md`](THREAT-M
 ## Out of scope
 
 - The $NOX token and its Safe.
-- The OS-side capsules (`capsule_payment`, `capsule_nox_settle`) and the
-  off-chain checks behind an enrolment root.
+- The OS-side capsules (`capsule_payment`, `capsule_nox_settle`).
 - Confidentiality of a seller inputs against its own operator.
 - RPC linkability (`userland/capsule_nox_settle/README.md`).

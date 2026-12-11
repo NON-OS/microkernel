@@ -45,7 +45,6 @@ contract BondGuardTest is BondFixture {
         vm.prank(timelock);
         release = b.publishRelease(selectHash, DIGEST, bytes32(0));
         Rig memory g = newRig();
-        enrol(g);
         (bytes memory q, bytes32 r, bytes32 s) = quoteFor(g, DIGEST);
         feeNox.mint(g.owner, MIN_BOND);
         INoxMachineBondTypes.Registration memory reg = registration(g);
@@ -54,7 +53,7 @@ contract BondGuardTest is BondFixture {
         vm.expectRevert(
             abi.encodeWithSelector(NoxFlow.FeeCharged.selector, MIN_BOND, MIN_BOND * 97 / 100)
         );
-        b.register(reg, q, r, s, new bytes32[](0), MIN_BOND);
+        b.register(reg, q, r, s, MIN_BOND);
         vm.stopPrank();
     }
 }

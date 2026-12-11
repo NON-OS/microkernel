@@ -10,7 +10,6 @@ library Tags {
     bytes32 internal constant ORDER = keccak256("NONOS.nox.order.v1");
     bytes32 internal constant LISTING = keccak256("NONOS.nox.listing.v1");
     bytes32 internal constant MACHINE = keccak256("NONOS.nox.machine.v1");
-    bytes32 internal constant ENROL = keccak256("NONOS.nox.enrol.v1");
     bytes32 internal constant QUOTE = keccak256("NONOS.nox.quote.v1");
     bytes32 internal constant IMAGE = keccak256("NONOS.nox.image.v1");
     bytes32 internal constant BOUNTY = keccak256("NONOS.nox.bounty.v1");

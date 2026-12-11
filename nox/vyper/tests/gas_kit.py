@@ -6,7 +6,7 @@ machines' registration with the release registry. Each call is measured as its o
 
 import boa
 
-from bond_kit import MIN_BOND, POSTURE, proof
+from bond_kit import MIN_BOND, POSTURE
 from gas_fresh import fresh
 from test_nox_deploy import op
 
@@ -50,7 +50,7 @@ def bond_and_registry(g, k):
     ref = boa.env.evm.patch.block_number - 1
     q, r, s = k.signed_quote(N - 1, o9, ref)
     mids.append(g(o9, k.b, "register", k.registration(N - 1, o9, o9, ref, b"\x00" * 32),
-                  POSTURE, q, r, s, proof(k.levels, N - 1), 10 * MIN_BOND))
+                  POSTURE, q, r, s, 10 * MIN_BOND))
     g(o9, k.b, "topUpBond", mids[-1], MIN_BOND)
     boa.env.time_travel(seconds=7 * DAY)
     for m in mids[:-1]:

@@ -29,8 +29,8 @@ pub const LIST: [u8; 4] = [0xac, 0x19, 0x6d, 0xd1];
 pub const BUY: [u8; 4] = [0x0d, 0xde, 0xb6, 0x32];
 pub const BUY_ESCROWED: [u8; 4] = [0xbb, 0xae, 0xda, 0xe7];
 pub const CLAIM_BOUNTY: [u8; 4] = [0x4c, 0x00, 0xe7, 0xf5];
-pub const REGISTER: [u8; 4] = [0xe4, 0x73, 0xb8, 0x9c];
-pub const REGISTER_BOUND: [u8; 4] = [0x27, 0xca, 0x3f, 0x77];
+pub const REGISTER: [u8; 4] = [0x86, 0x45, 0x01, 0xe3];
+pub const REGISTER_BOUND: [u8; 4] = [0x1d, 0x13, 0x6c, 0x10];
 
 fn words<'a>(ws: &'a [[u8; 32]]) -> impl Iterator<Item = Arg<'a>> + 'a {
     ws.iter().map(|w| Arg::Word(*w))
@@ -62,28 +62,22 @@ pub fn buy_escrowed(listing_id: &[u8; 32], max_price: u128) -> Vec<u8> {
 }
 
 /// register(Registration, bytes quoteInfo, bytes32 r, bytes32 s,
-/// bytes32[] enrolProof, uint256 amount).
+/// uint256 amount).
 pub fn register(
     r: &Registration,
     quote: &[u8],
     sig: (&[u8; 32], &[u8; 32]),
-    enrol_proof: &[[u8; 32]],
     amount: u128,
 ) -> Vec<u8> {
     let rw = r.words();
-    let tail = [
-        Arg::Bytes(quote),
-        Arg::Word(*sig.0),
-        Arg::Word(*sig.1),
-        Arg::Words(enrol_proof),
-        Arg::Word(u128_word(amount)),
-    ];
+    let tail =
+        [Arg::Bytes(quote), Arg::Word(*sig.0), Arg::Word(*sig.1), Arg::Word(u128_word(amount))];
     let args: Vec<Arg> = words(&rw).chain(tail).collect();
     encode(REGISTER, &args)
 }
 
 /// registerBound(Registration, Posture, bytes quoteInfo, bytes32 r,
-/// bytes32 s, bytes32[] enrolProof, uint256 amount): the registration a
+/// bytes32 s, uint256 amount): the registration a
 /// NØNOS the quote makes of kernel, its qualifyingData folding the nonce
 /// with the posture.
 pub fn register_bound(
@@ -91,17 +85,11 @@ pub fn register_bound(
     p: &Posture,
     quote: &[u8],
     sig: (&[u8; 32], &[u8; 32]),
-    enrol_proof: &[[u8; 32]],
     amount: u128,
 ) -> Vec<u8> {
     let (rw, pw) = (r.words(), p.words());
-    let tail = [
-        Arg::Bytes(quote),
-        Arg::Word(*sig.0),
-        Arg::Word(*sig.1),
-        Arg::Words(enrol_proof),
-        Arg::Word(u128_word(amount)),
-    ];
+    let tail =
+        [Arg::Bytes(quote), Arg::Word(*sig.0), Arg::Word(*sig.1), Arg::Word(u128_word(amount))];
     let args: Vec<Arg> = words(&rw).chain(words(&pw)).chain(tail).collect();
     encode(REGISTER_BOUND, &args)
 }

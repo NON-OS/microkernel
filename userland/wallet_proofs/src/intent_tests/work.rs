@@ -19,7 +19,7 @@
 
 use super::fixture::{at, n, K};
 use super::kinds::{every, work_listing, work_registration};
-use crate::intent::{decode, encode, landed, review_rows, Publisher, MAX_PROOF, MAX_QUOTE};
+use crate::intent::{decode, encode, landed, review_rows, Publisher, MAX_QUOTE};
 
 fn nox(v: u128) -> String {
     format!("{v}")
@@ -82,7 +82,7 @@ fn a_work_call_reads_back_only_in_the_wallets_own_encoding() {
     let rd = encode(&register(), at).unwrap();
     assert_eq!(decode(27, &rd, at), Some(register()));
     assert_eq!(decode(27, &cd, at), None, "a listing is no registration");
-    assert_eq!(&rd[..4], &[0x66, 0xab, 0x16, 0x5a], "register, the kernel's quote");
+    assert_eq!(&rd[..4], &[0x13, 0x8b, 0xf8, 0xb3], "register, the kernel's quote");
     let mut not_bool = rd.clone();
     not_bool[4 + 11 * 32 + 31] = 2;
     assert_eq!(decode(27, &not_bool, at), None, "an enforcing word that is no bool");
@@ -93,19 +93,17 @@ fn oversized_evidence_or_a_zero_bond_is_never_built() {
     let Publisher::Register { registration, posture, sig_r, sig_s, .. } = register() else {
         unreachable!()
     };
-    let with = |quote: Vec<u8>, enrol_proof: Vec<[u8; 32]>, amount| Publisher::Register {
+    let with = |quote: Vec<u8>, amount| Publisher::Register {
         registration,
         posture,
         quote,
         sig_r,
         sig_s,
-        enrol_proof,
         amount,
     };
-    assert!(encode(&with(vec![1; MAX_QUOTE], vec![[2; 32]; MAX_PROOF], 1), at).is_some());
-    assert_eq!(encode(&with(vec![1; MAX_QUOTE + 1], vec![], 1), at), None);
-    assert_eq!(encode(&with(vec![1], vec![[2; 32]; MAX_PROOF + 1], 1), at), None);
-    assert_eq!(encode(&with(vec![1], vec![], 0), at), None);
+    assert!(encode(&with(vec![1; MAX_QUOTE], 1), at).is_some());
+    assert_eq!(encode(&with(vec![1; MAX_QUOTE + 1], 1), at), None);
+    assert_eq!(encode(&with(vec![1], 0), at), None);
 }
 
 #[test]
@@ -118,7 +116,7 @@ fn the_review_names_what_the_contract_will_act_on() {
     assert_eq!(get(&rows, "bond locked behind it"), "100 NOX");
     let rows = review_rows(&register(), &K, &at, nox);
     assert!(get(&rows, "bond").starts_with("1000 NOX, withdrawable 21 days"));
-    assert_eq!(get(&rows, "TPM evidence"), "a 145-byte quote, 2 proof steps");
+    assert_eq!(get(&rows, "TPM evidence"), "a 145-byte quote");
     let iommu = "enforcing, 0 unconfined mappings, 3 devices reaching all memory";
     assert_eq!(get(&rows, "IOMMU"), iommu);
 }

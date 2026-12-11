@@ -89,14 +89,12 @@ interface INoxMachineBondTypes {
     );
     event ReleasePublished(bytes32 indexed release, bytes32 sourceHash);
     event ReleaseRevoked(bytes32 indexed release);
-    event EnrolRootSet(bytes32 indexed root, bool accepted);
     event MinBondSet(uint256 minBond);
     event CapSet(uint256 cap);
     event CreditWithdrawn(address indexed account, address indexed to, uint256 amount);
 
     error UnknownMachine(bytes32 machineId);
     error AlreadyRegistered(bytes32 machineId);
-    error NotEnrolled();
     error ReleaseNotLive(bytes32 release);
     error StaleRefBlock(uint64 refBlock);
     error QuoteMismatch();

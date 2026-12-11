@@ -1,0 +1,46 @@
+# TPM challenge
+
+This page specifies `NoxTpmChallenge`. The rules common to every contract,
+and the deployment order, are in [`specification.md`](specification.md).
+
+## NoxTpmChallenge
+
+Purpose: machines join `NoxMachineBond` with no list and no founders; this
+contract checks them after. Anyone may pay a fee to have a jury of bonded
+machines decide whether a machine runs in a genuine TPM, and a machine
+found not genuine, or silent, is slashed out.
+
+State: the open challenge per machine (challenger, fee, jury), the number
+of challenges per machine, the machine of each open jury, `held`,
+`credit`, `totalCredit`. Immutables: bond, jury, `juryFee`.
+
+| Function | Caller | Effect |
+|---|---|---|
+| `challenge(machineId) -> bytes32` | anyone | While the bond reports enough machines for a jury (`juryReady`), for a machine with bond and no open challenge, pulls `juryFee` and opens a jury of subject kind 6 on `keccak256(abi_encode(machineId, n))` for its n-th challenge (at most 2^32), excluding the machine. |
+| `onVerdict(juryId, outcome, failed, winners)` | jury | Applies the verdict, below. |
+| `withdrawCredit(to)` | credit holder | Sends all the credit of the caller. |
+
+What a juror checks, off chain with the machine, before voting: that its
+endorsement certificate chains to a pinned TPM vendor root and its key is
+the one the machine id was derived from, and that the machine answers
+`TPM2_ActivateCredential` for a credential the juror made with
+`TPM2_MakeCredential` to that endorsement key and the name of the
+attestation key the bond holds, so that key lives in that TPM
+(`userland/nsh_ek`). A contract cannot make the challenge itself: every
+value it computes is public, so the answer would be.
+
+Verdict: bit 0 (`GENUINE`) set clears the machine; clear slashes it with
+`slashFor`, half its bond to the challenger and half to the bonded
+machines, unless it has no bond left. Either way the fee is split equally
+among the owners of the jurors who voted with the outcome and the
+remainder is burned. A failed jury burns the whole fee, so a challenge
+always costs it, and the machine may be challenged again.
+
+The bond names this contract as its `tpmChallenge`: the only bond power it
+holds is `slashFor`, used on a not-genuine verdict. It is no client of the
+bond, so it locks and unlocks nothing. The jury takes it as a client
+because the bond names it.
+
+Refusals: "too few machines", "no bond", "pending", "too many
+challenges", "not jury", "unknown jury", "nothing to withdraw", "zero
+address", and "not paired" at deployment.

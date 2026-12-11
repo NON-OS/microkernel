@@ -69,24 +69,19 @@ pub fn work_rows(p: &Publisher, k: &impl Keccak, nox: fn(u128) -> String) -> Opt
             ("release it runs", hex(&st.release)),
             ("signed by", s("this machine's key, slashable if it lies")),
         ]),
-        Publisher::Register { registration: r, posture: p, quote, amount, enrol_proof, .. } => {
-            Vec::from([
-                ("action", s("register this machine and bond NOX behind it")),
-                ("bond", format!("{} NOX, withdrawable 21 days after exit", nox(*amount))),
-                ("machine", hex(&r.machine_id(k))),
-                ("image it boots", hex(&r.image)),
-                ("release anchor", hex(&r.anchor_id)),
-                ("signs as", addr_text(k, &r.operator)),
-                ("bond returns to", addr_text(k, &r.owner)),
-                (
-                    "TPM evidence",
-                    format!("a {}-byte quote, {} proof steps", quote.len(), enrol_proof.len()),
-                ),
-                ("capsules running", hex(&p.registry_root)),
-                ("release set", hex(&p.release_set)),
-                ("IOMMU", iommu(p.dma_enforcing, p.unconfined_grants, p.identity_devices)),
-            ])
-        }
+        Publisher::Register { registration: r, posture: p, quote, amount, .. } => Vec::from([
+            ("action", s("register this machine and bond NOX behind it")),
+            ("bond", format!("{} NOX, withdrawable 21 days after exit", nox(*amount))),
+            ("machine", hex(&r.machine_id(k))),
+            ("image it boots", hex(&r.image)),
+            ("release anchor", hex(&r.anchor_id)),
+            ("signs as", addr_text(k, &r.operator)),
+            ("bond returns to", addr_text(k, &r.owner)),
+            ("TPM evidence", format!("a {}-byte quote", quote.len())),
+            ("capsules running", hex(&p.registry_root)),
+            ("release set", hex(&p.release_set)),
+            ("IOMMU", iommu(p.dma_enforcing, p.unconfined_grants, p.identity_devices)),
+        ]),
         _ => return None,
     })
 }
