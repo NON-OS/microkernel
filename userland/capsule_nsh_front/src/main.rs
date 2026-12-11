@@ -29,6 +29,7 @@ extern crate alloc;
 mod accepted;
 mod attest;
 mod clock;
+mod hello;
 mod host;
 mod limits;
 mod marks;

@@ -47,8 +47,22 @@ pub fn arm<const B: usize>(
     // A SYN whose sender never answers holds a socket in SYN-RECEIVED until
     // its timeout. When the backlog is full the oldest such one gives way,
     // so SYNs from addresses that never finish cannot keep clients out.
-    if !matches!(state, State::Listen | State::Closed) && !l.has_room() {
+    let taken = !matches!(state, State::Listen | State::Closed);
+    if taken && !l.has_room() {
         closed.extend(l.take(|h| sockets.get::<Socket>(h).state() == State::SynReceived));
+    }
+    // Still full, and the connection on the listening socket has finished
+    // its handshake: the oldest queued one that finished its handshake and
+    // has sent nothing gives way to it. A client that means to log in says
+    // hello at once, so a queued client that spoke keeps its place, and
+    // connections opened and left silent no longer keep every client after
+    // them out for as long as they last (NKA-2026-010). A half-open SYN takes
+    // no place.
+    if ready(state) && !l.has_room() {
+        closed.extend(l.take(|h| {
+            let s = sockets.get::<Socket>(h);
+            ready(s.state()) && s.recv_queue() == 0
+        }));
     }
     let sock = sockets.get_mut::<Socket>(l.socket);
     match state {

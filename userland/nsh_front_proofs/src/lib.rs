@@ -34,6 +34,8 @@ pub mod challenge;
 pub mod key_label;
 #[path = "../../capsule_nsh_attest/src/keys/layout.rs"]
 pub mod key_layout;
+#[path = "../../capsule_nsh_front/src/hello.rs"]
+pub mod hello;
 #[path = "../../capsule_nsh_front/src/marks.rs"]
 pub mod marks;
 #[path = "../../capsule_nsh_front/src/net_rule.rs"]

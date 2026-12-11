@@ -103,14 +103,20 @@ fn start(attest_port: u32, marks: &mut Marks) -> Result<Host, Unready<PolicyErro
 }
 
 fn run(net: &mut Net, child: u32, listener: u32, s: &mut Host, away: &mut Away) {
-    let deadline = clock::now().saturating_add(SESSION_MAX_MS);
+    let since = clock::now();
+    let deadline = since.saturating_add(SESSION_MAX_MS);
     let mut shell = Shell::new();
     let mut seq = 1u32;
+    let mut heard = false;
     while !s.is_over() && clock::now() < deadline {
+        if crate::hello::silent_too_long(heard, since, clock::now()) {
+            break;
+        }
         newcomers::round(net, listener, away);
         let (mut progressed, mut rand) = (false, rng::fill);
         match net.recv(child, seq) {
             Recv::Data(d) => {
+                heard = true;
                 seq = seq.wrapping_add(1).max(1);
                 s.feed(&d, clock::now(), &mut rand);
                 progressed = true;

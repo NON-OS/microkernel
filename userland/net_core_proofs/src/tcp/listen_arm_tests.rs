@@ -66,6 +66,14 @@ impl<const B: usize> Host<B> {
         self.sockets.add(c)
     }
 
+    /// A client that speaks first, as an nsh client sends its hello.
+    fn talker(&mut self, local: u16) -> SocketHandle {
+        let c = self.client(local);
+        self.run(Duration::from_millis(300));
+        self.sockets.get_mut::<Socket>(c).send_slice(b"hello").unwrap();
+        c
+    }
+
     fn run(&mut self, span: Duration) {
         let end = self.now + span;
         while self.now < end {
@@ -145,10 +153,12 @@ fn bytes_sent_before_the_accept_are_read_from_the_accepted_connection() {
 
 #[test]
 fn a_full_backlog_holds_one_on_the_listener_resets_the_next_and_frees_on_accept() {
+    // Clients that speak keep their place; the silent ones of
+    // a_backlog_of_silent_connections_gives_way_to_a_client_that_speaks do not.
     let mut host = Host::<1>::listening();
-    let a = host.client(40000);
+    let a = host.talker(40000);
     host.run(Duration::from_millis(500));
-    let b = host.client(40001);
+    let b = host.talker(40001);
     host.run(Duration::from_millis(500));
     let c = host.client(40002);
     host.run(Duration::from_secs(1));
@@ -209,4 +219,27 @@ fn a_backlog_of_half_open_syns_gives_way_to_a_client_that_finishes() {
     assert_eq!(host.state(b), State::Established);
     let child = host.accept().expect("again the half-open one gave way");
     assert_eq!(host.remote_port(child), Some(40002));
+}
+
+#[test]
+fn a_backlog_of_silent_connections_gives_way_to_a_client_that_speaks() {
+    // NKA-2026-010: connections opened and left silent filled the backlog,
+    // and every client after them was reset for as long as they lasted.
+    let mut host = Host::<2>::listening();
+    let silent: Vec<SocketHandle> = (0..3).map(|i| {
+        let c = host.client(41000 + i);
+        host.run(Duration::from_millis(300));
+        c
+    }).collect();
+    let a = host.talker(40000);
+    host.run(Duration::from_secs(1));
+    assert_eq!(host.state(a), State::Established, "not reset");
+    let mut accepted = Vec::new();
+    while let Some(h) = host.accept() {
+        accepted.push(host.remote_port(h));
+        host.run(Duration::from_millis(200));
+    }
+    assert!(accepted.contains(&Some(40000)), "the talker is handed out: {accepted:?}");
+    assert!(!accepted.contains(&Some(41000)), "the oldest silent one gave way: {accepted:?}");
+    let _ = silent;
 }

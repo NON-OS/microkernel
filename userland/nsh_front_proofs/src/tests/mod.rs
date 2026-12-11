@@ -18,6 +18,7 @@ mod accepted;
 mod anchor;
 mod attest_reply;
 mod challenge;
+mod hello;
 mod host_keys;
 mod marks;
 mod net_rule;
