@@ -42,19 +42,20 @@ def main(argv=None):
     if unfinished:
         print(f"nonos_libc_compare: Linux tests without a verdict: {', '.join(unfinished)}", file=sys.stderr)
         return 1
-    if a.suite == "libcxx-test":
+    if a.suite in ("libc-test", "libcxx-test"):
+        reference = "Linux libc++" if a.suite == "libcxx-test" else "Linux libc-test"
         if summary is None:
-            print("nonos_libc_compare: Linux libc++ reference has no final summary", file=sys.stderr)
+            print(f"nonos_libc_compare: {reference} reference has no final summary", file=sys.stderr)
             return 1
         if summary.total != len(linux):
-            print(f"nonos_libc_compare: Linux libc++ summary declares {summary.total} tests "
+            print(f"nonos_libc_compare: {reference} summary declares {summary.total} tests "
                   f"but the log names {len(linux)}", file=sys.stderr)
             return 1
         counts = Counter(linux.values())
         mismatches = [f"{kind} {counts[kind]} != {reported}" for kind, reported in summary.counts.items()
                       if counts[kind] != reported]
         if mismatches:
-            print("nonos_libc_compare: Linux libc++ verdict counts differ from summary: "
+            print(f"nonos_libc_compare: {reference} verdict counts differ from summary: "
                   + ", ".join(mismatches), file=sys.stderr)
             return 1
     r = compare.compare(linux, nonos)
