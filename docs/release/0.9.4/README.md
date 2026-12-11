@@ -20,6 +20,7 @@ roadmap page, the row here names it and does not repeat it.
 | [formal.md](formal.md) | Formal verification | 22 |
 | [privacy.md](privacy.md) | Privacy, decentralisation, NOX and the Agora | 31 |
 | [security.md](security.md) | Security, supply chain, release | 21 |
+| [proofs.md](proofs.md) | Proofs: the pin, its verifiers, red team, costs, the seal | 6 |
 | [design.md](design.md) | Design | 8 |
 | [public.md](public.md) | Website, public source, documentation, films | 20 |
 
