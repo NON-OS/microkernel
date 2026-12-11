@@ -1955,7 +1955,10 @@ nonos-mk-apple-stage1-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 # The real aarch64 kernel, built with its console kept in RAM
 # (nonos-log-tail), signed and attested under throwaway keys made here,
 # carried by a stage built to trust them and booted under QEMU as iBoot
-# would (scripts/check_apple_kernel.py): the stage must enter it, its log
+# would (scripts/check_apple_kernel.py). First the kernel must pass
+# tools/nonos-apple-premmu: nothing an Apple core refuses with the MMU off
+# (an atomic, DC ZVA, an SMC or HVC) on any path before it is on. The
+# stage must enter it, its log
 # must reach the AIC3 brought up, and its console must be on the panel.
 # Nothing under .keys or the trust tree is read or written; the kernel
 # under target/aarch64-nonos is rebuilt with these features.
@@ -1968,6 +1971,9 @@ nonos-mk-apple-kernel-check: $(SIGN_TOOL) $(EMBED_TOOL) $(NONOS_STARK_ENROLL) $(
 	@$(MAKE) --no-print-directory nonos-mk-arm ARM_KERNEL_EXTRA_FEATURES=nonos-log-tail \
 		SIGNING_KEY=$(abspath $(APPLE_KERNEL_CHECK)/ed25519.seed)
 	@cp $(ARM_KERNEL_ELF) $(APPLE_KERNEL_CHECK)/kernel.elf
+	@# Nothing an Apple core refuses with the MMU off may run before it is on.
+	@python3 -I tools/nonos-apple-premmu/nonos_apple_premmu.py $(APPLE_KERNEL_CHECK)/kernel.elf \
+		--accept tools/nonos-apple-premmu/accept.txt
 	@echo "Enrolling the kernel (about a minute)..."
 	@$(NONOS_STARK_ENROLL) kernel $(APPLE_KERNEL_CHECK)/kernel.elf \
 		$(APPLE_KERNEL_CHECK)/root.bin $(APPLE_KERNEL_CHECK)/trailer.bin

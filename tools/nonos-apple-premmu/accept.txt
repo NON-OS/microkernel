@@ -1,0 +1,12 @@
+# Findings on paths the Apple first stage never takes, each with the
+# reason: `<kind> <function-substring> <reason>` (nonos_apple_premmu.py).
+# An SMCCC call goes out only through the conduit the device tree names in
+# /psci; the tree the Apple stage writes names none, so no SMC or HVC runs.
+smc init_spectre_mitigations the SMCCC conduit is taken only when the tree names /psci; the Apple tree names none
+hvc init_spectre_mitigations the SMCCC conduit is taken only when the tree names /psci; the Apple tree names none
+smc arch_features the SMCCC conduit is taken only when the tree names /psci; the Apple tree names none
+hvc arch_features the SMCCC conduit is taken only when the tree names /psci; the Apple tree names none
+# The EPD1 trampoline switch (epd1::state::switch_here, inlined here) runs
+# only on a CPU whose ID registers report it exposed to Meltdown; Apple
+# cores report none (the M5 and the HVF bench read "Meltdown unaffected").
+atomic init_spectre_mitigations epd1 switch_here runs only on a CPU that reports Meltdown exposure; Apple cores report none
