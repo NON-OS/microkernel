@@ -381,6 +381,10 @@
     {
       "crate": "userland/sockets_proofs",
       "target": "sockets_watch_ops"
+    },
+    {
+      "crate": "userland/kernel_proofs",
+      "target": "cap_ipc"
     }
   ],
   "not_in_ci": [
