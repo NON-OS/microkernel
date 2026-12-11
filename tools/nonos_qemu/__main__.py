@@ -38,20 +38,22 @@
   nix run .#qemu -- --headless --timeout 300 --expect '\\[BOOT-ATTEST\\].*enrolled'
                                           a boot smoke: passes when every
                                           pattern is on the serial console
+  nix run .#qemu -- --arch aarch64 --image target/esp-aarch64
+                                          QEMU virt with edk2, a virtio GPU at
+                                          --size and virtio input (arm.py)
   DISPLAY=:99 nix run .#qemu -- --shown   full screen on that X display, with
                                           no menu bar, the serial to --serial:
                                           what nonos-drive --record films"""
 
 import argparse
 import os
-import re
 import secrets
 import shutil
 import subprocess
 import sys
-import time
 
-from . import dev_chain, disk, extra, iommu, lanes, machine, pkg_drive, siblings, tpm
+from . import arm, dev_chain, disk, extra, iommu, lanes, machine, pkg_drive, siblings, tpm
+from .watch import watch
 
 TARGET = "target/qemu"
 
@@ -67,7 +69,8 @@ def args():
     ap = argparse.ArgumentParser(prog="nonos-qemu", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--profile", default="", help="the sealed profile to boot (default: the only one sealed)")
-    ap.add_argument("--image", help="a USB image to boot instead of a sealed one")
+    ap.add_argument("--image", help="a USB image to boot instead of a sealed one; with --arch aarch64, an ESP directory")
+    ap.add_argument("--arch", choices=["x86_64", "aarch64"], default="x86_64", help="the machine (arm.py)")
     ap.add_argument("--tpm", action="store_true", help="attach a software TPM")
     ap.add_argument("--fresh", action="store_true", help="start the data disk again from the sealed image")
     ap.add_argument("--keep-machine", action="store_true",
@@ -145,30 +148,11 @@ def sealed_image(profile):
     return os.path.join(root, names[0], "nonos.img")
 
 
-def watch(proc, serial, timeout, expect):
-    """Waits for every pattern on the serial console. With none, a boot still running at the
-    timeout passes; one that stopped did not, nor one whose capsules did not all spawn."""
-    deadline = time.time() + timeout
-    pending = [re.compile(p) for p in expect]
-    while time.time() < deadline:
-        time.sleep(2)
-        text = open(serial, errors="replace").read() if os.path.exists(serial) else ""
-        if "[INIT] capsule spawn incomplete" in text:
-            return print("the serial console says [INIT] capsule spawn incomplete") or 1
-        pending = [p for p in pending if not p.search(text)]
-        if expect and not pending:
-            return 0
-        if proc.poll() is not None:
-            return print(f"QEMU stopped (exit {proc.returncode}) before the boot finished") or 1
-    if pending:
-        print("not on the serial console after %ds: %s" % (timeout, ", ".join(p.pattern for p in pending)))
-        return 1
-    return 0
-
-
 def main():
     a = args()
     os.makedirs(TARGET, exist_ok=True)
+    if a.arch == "aarch64":
+        sys.exit(arm.run(a, TARGET, screen(a)))
     stick = os.path.join(TARGET, "stick.img")
     boot = stick
     if not a.installed:
