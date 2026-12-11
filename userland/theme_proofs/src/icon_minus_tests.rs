@@ -34,7 +34,7 @@ fn icon_minus_is_a_whole_square_mask() {
 #[test]
 fn icon_minus_marks_something_inside_a_clear_border() {
     let m = mask(IconId::Minus);
-    assert!(m.iter().any(|&a| a == 255), "minus is empty");
+    assert!(m.contains(&255), "minus is empty");
     let stray = m.iter().enumerate().filter(|&(i, &a)| a != 0 && in_margin(i));
     assert_eq!(stray.count(), 0, "minus reaches its border");
 }

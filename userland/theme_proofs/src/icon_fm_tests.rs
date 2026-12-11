@@ -39,7 +39,7 @@ fn icon_fm_icons_are_whole_square_masks() {
 fn icon_fm_icons_mark_something_inside_a_clear_border() {
     for id in MARKS {
         let m = mask(id);
-        assert!(m.iter().any(|&a| a == 255), "{} is empty", id.name());
+        assert!(m.contains(&255), "{} is empty", id.name());
         let stray = m.iter().enumerate().filter(|&(i, &a)| a != 0 && in_margin(i));
         assert_eq!(stray.count(), 0, "{} reaches its border", id.name());
     }
