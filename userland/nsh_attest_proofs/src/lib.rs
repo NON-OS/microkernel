@@ -31,12 +31,10 @@ pub mod kernel_document;
 pub mod crypto {
     // The wipes in the hash sources store through the kernel
     // barriers, compiled unchanged.
-    #[allow(dead_code)]
     #[path = "util/constant_time/barriers.rs"]
-    mod ct_barriers;
-    #[allow(dead_code)]
+    pub mod ct_barriers;
     #[path = "util/constant_time/copy.rs"]
-    mod ct_copy;
+    pub mod ct_copy;
     use ct_barriers::{compiler_fence, volatile_write};
     pub(crate) mod constant_time {
         pub(crate) use super::ct_barriers::volatile_write;
