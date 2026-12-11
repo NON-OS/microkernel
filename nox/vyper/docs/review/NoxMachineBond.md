@@ -7,10 +7,11 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) |
+| Commit | `ebb52b99e3` (kernel-full main) for the first pass |
+| Re-read | `82ef8a79f` (kernel-full main): `bond_admit.vy`, `bond_draw.vy`, `bond_state.vy` (draw weight, seats, the epoch record), `bond_exit.vy` (`requestExit`, `withdrawBond`), `bond_slash.vy` (`slashFor`), and the seat and prune functions of `NoxMachineBond.vy` |
 | Files | `src/NoxMachineBond.vy`, `bond_state.vy`, `bond_admit.vy`, `bond_exit.vy`, `bond_slash.vy`, `bond_reward.vy`, `bond_draw.vy` (the quote path `bond_tpm.vy`, `bond_blake3.vy` and `NoxQuoteCheck.vy` has its own review) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
-| Specification | `formal/Formal/Nox/Bond.lean`, `BondLedger.lean`, `Reward.lean`; `docs/specification-bond.md` |
+| Specification | `formal/Formal/Nox/Bond.lean`, `BondLedger.lean`, `Reward.lean`, `DrawEpoch.lean`, `DrawCap.lean`; `docs/specification-bond.md` |
 | Audit-scope questions | 1, 2, 5, 6, 7 |
 
 ## Method
@@ -19,19 +20,23 @@ Line by line read of every external function and the internal functions
 they reach; each status transition checked (UNREGISTERED, ACTIVE,
 EXITING, CLOSED, SLASHED); the reward index traced through every
 distribute and harvest; the draw tree traced through every change of
-weight; the registration read for what the quote binds.
+weight; the registration read for what the quote binds. The re-read
+traced every write to the draw tree and to the epoch record of a machine
+against the reads a draw makes in the same epoch.
 
 ## Surface
 
 | Function | Caller | Effect |
 |---|---|---|
-| `register(r, posture, quote, ...)` | anyone | a machine enrolled, quoted and bonded; owner and operator from `r` |
+| `register(r, posture, quote, ...)` | the operator named in `r` | a machine quoted and bonded, with no list; owner and operator from `r` |
 | `reattest(...)` | the operator | a new attestation and release |
 | `topUpBond`, `warm` | anyone, owner | more bond; warming bond joins the draw after 7 days |
-| `requestExit`, `withdrawBond` | the owner | out of the draw at once; bond to credit after 21 days with nothing locked |
+| `requestExit`, `withdrawBond` | the owner | out of the draw from the next epoch; bond to credit after 21 days with nothing locked or owed |
 | `claimRewards`, `withdrawCredit` | the owner, a credit holder | reward share to credit; credit sent |
 | `proveEquivocation`, `proveContradiction` | anyone | the whole bond slashed: half to the prover, half to the active bond |
-| `lock`, `unlock`, `slashFor`, `forfeit` | the paired lockers, slasher and jury only | seat and stake locks, slashes on verdicts, forfeited seats |
+| `lock`, `unlock`, `slashFor`, `forfeit` | the paired lockers, slashers (settlement, registry, TPM challenge) and jury only | stake locks, slashes on verdicts, forfeited seats |
+| `seat`, `unseat`, `settleOwing` | the jury; anyone for `settleOwing` | a seat reserved on the bond of the epoch start; what is free locked, the rest owed |
+| `drawable`, `drawWeight`, `sample`, `drawCounts`, `prune` | views; anyone for `prune` | the draw as it stood when the epoch began; `prune` brings one machine to its weight now |
 
 ## Findings
 
@@ -39,16 +44,30 @@ Severity: High (funds lost or taken), Medium (funds locked or a rule
 broken under a plausible condition), Low (a narrow condition or a cost),
 Note (a property to state, no change).
 
-### B1 (Medium) A registration can be taken by another owner
+### B1 (Medium, fixed) A registration can be taken by another owner
 
-Registration does not bind control of the machine to its intended owner. A conflicting first registration can deny the intended owner access. Bind registration approval to the owner and machine identity, and test that a different owner cannot consume it.
+At `ebb52b99e3` anyone could send a registration seen in the mempool
+under another owner, and the machine id was then spent for good (B5).
+`register` now accepts only the operator the quote binds
+(`bond_admit.vy`, `_r_not_operator`). In the tree since `9941cd2d0`,
+the earliest commit in this checkout. Test:
+`test_a_copied_registration_under_another_owner_is_refused`
+(`tests/test_bond_register_sender.py`). The id can still be taken by
+another path; see B10.
 
-### B2 (Medium) An exit removes draw weight at once
+### B2 (Medium, fixed) An exit removes draw weight at once
 
-`requestExit` and a slash take the weight out of the draw tree in the
-same transaction. Together with a draw seed that is public before the
-draw is called, this lets an owner steer jury seats; see `NoxJury.md`
-J1, where the fix is recommended.
+At `ebb52b99e3` `requestExit` and a slash took the weight out of the
+draw tree in the same transaction. Each word of the tree now holds the
+value at the epoch start and the live value; a draw reads the epoch
+start (`bond_draw.vy`, `_read`), and `drawable` reads the status and free
+bond each machine had when the epoch began (`bond_state.vy`, `_touch`,
+`_drawable`). A seat takes what is free now and records the rest as
+owed. In the tree since `9941cd2d0`; see `NoxJury.md` J1. Tests:
+`test_an_exit_after_the_seed_leaves_the_seats`,
+`test_a_seat_reserves_the_bond_of_the_epoch_start`,
+`test_a_lock_after_the_seed_leaves_a_debt_and_the_lost_seat_is_taken_whole`,
+`test_many_writes_to_one_node_in_an_epoch_leave_its_reads_at_the_start`.
 
 ### B3 (Note) A slash costs the owner half when it proves first
 
@@ -68,53 +87,88 @@ them to it), so an operator must never sign ahead of a reattestation.
 ### B5 (Note) A slashed or closed machine id is spent
 
 A machine id that is SLASHED or CLOSED cannot register again. This is
-what makes a slash final, and it is also what makes B1 permanent.
+what makes a slash final, and it is also what makes B10 permanent.
 
 ### B6 (Note) Rewards never pay more than was set aside
 
 `_distribute` raises the index by the floor of pot times ACC over the
 active bond and sets aside the ceiling of what that index owes, which is
-at most the pot; the rest stays undistributed for the next call, or goes
-to the treasury when no bond is active. Debts round up, so a harvest
-never takes more than was set aside (`Reward.lean`, `pending_le_owed`;
-the halmos slash checks are carried by these theorems,
+at most the pot; the rest stays undistributed for the next call. With no
+active bond the pot is burned with `burn` on the token, since
+`710382629`; no treasury is named. Debts round up, so a harvest never
+takes more than was set aside (`Reward.lean`, `pending_le_owed`; the
+halmos slash checks are carried by these theorems,
 `tests/test_carried_checks.py`). Tests: `tests/test_bond_reward.py`,
-`tests/test_bond_invariant.py`.
+`tests/test_bond_invariant.py`,
+`test_a_slash_with_no_other_active_bond_burns_the_pot`.
 
 ### B7 (Note) Paired callers only
 
 `lock`, `unlock`, `slashFor` and `forfeit` check that the caller is a
-locker, the slasher or the jury fixed at construction. `unlock` on a
-slashed machine returns without effect, so a client can close its
-records after a slash. `forfeit` takes only free bond, after the jury
-has unlocked the seats. Test:
-`test_only_lockers_lock_and_slash_and_only_the_jury_forfeits`.
+locker, a slasher or the jury fixed at construction. The TPM challenge
+is a slasher and nothing else. `unlock` on a slashed machine returns
+without effect, so a client can close its records after a slash.
+`forfeit` takes the locked part of a seat and records the rest as debt.
+Tests: `test_only_lockers_lock_and_slash_and_only_the_jury_forfeits`,
+`test_the_bond_admits_with_no_list_and_its_challenge_slashes`,
+`test_only_the_jury_seats_and_unseats`.
 
-### B8 (Note) Enrolment proof
+### B8 (Note) No list admits a machine
 
-The enrolment leaf is a hash of a hash of the TPM keys, 32 bytes into
-the last hash, and a node hashes 64 bytes, so a node cannot pass as a
-leaf. The root must be one of the roots fixed at deployment. Test:
-`test_a_machine_registers_and_every_refusal_holds`.
+Enrolment roots were removed in `37f68c87c`. Any key that signs a quote
+the quote check accepts registers a machine. That the attestation key
+lives in a TPM whose endorsement key hashes to `ekHash` is not checked
+on chain. It is checked off chain by the jurors of a TPM challenge, who
+run TPM2_MakeCredential to the endorsement key and the name of the
+attestation key, and check the endorsement certificate against pinned
+vendor roots. A machine found not genuine, or silent, is slashed through
+`slashFor`, half to the challenger. Once a day `audit` draws one machine
+by draw weight and challenges it at no fee. See `NoxTpmChallenge.md`.
+The per-machine draw cap of J2 therefore bounds a party only for the
+machines that have been challenged; against fakes not yet challenged,
+jury security rests on an honest majority of bonded stake.
 
 ### B9 (Note) Admission checks
 
-A registration needs a release that counts (genesis within 180 days, or
-reproduced in the registry), a posture with confined DMA, room under the
-cap, a solvent bond, and a quote from the pinned quote check. Tests:
+A registration needs the operator as sender, a release that counts
+(genesis within 180 days, or reproduced in the registry), a posture with
+confined DMA, room under the cap, a solvent bond, and a quote from the
+pinned quote check. Tests:
 `test_genesis_releases_count_for_180_days_only`,
 `test_a_release_outside_genesis_needs_the_registry`,
 `test_a_posture_without_confined_dma_is_refused`, `test_the_cap_holds`,
 `test_a_balance_that_moves_without_a_transfer_stops_new_bonds`,
-`test_the_bond_takes_only_the_pinned_quote_check`.
+`test_the_bond_takes_only_the_pinned_quote_check`,
+`test_a_machine_registers_and_every_refusal_holds`.
+
+### B10 (Medium) A fake can take the machine id of a real TPM for good
+
+The machine id is the hash of `ekHash`, and `ekHash` is a field of the
+registration that nothing on chain ties to the attestation key. With no
+enrolment list, anyone may register any `ekHash` with a software key,
+as the operator of that registration, so the operator check of B1 does
+not stop it. A watcher who sees a real registration pending can send
+its own first, with the same `ekHash` and its own key, operator and
+quote. The real one then reverts "already registered". A TPM challenge
+finds the fake not genuine and slashes it, which leaves the id SLASHED,
+and B5 then keeps the real TPM out for good. The cost to the attacker is
+the minimum bond, and half of it comes back if the attacker is the
+challenger of its own fake. An endorsement key hash is not secret once a
+machine has tried to register. No test covers it.
+
+Recommended: a not-genuine TPM verdict frees the machine id for a later
+registration (back to UNREGISTERED once the bond is taken), or the
+registration proves the endorsement key on chain. Either needs a
+contract change.
 
 ## Open
 
-- B1 needs a contract change and an owner decision before deployment.
-- B2 is closed by the fix for `NoxJury.md` J1.
+- B10 needs a contract change and an owner decision before deployment.
 
 ## Residual assumptions
 
 - The quote check accepts only what the kernel definition accepts (its
   own review).
 - $NOX transfers move the exact amount.
+- A majority of bonded stake is genuine machines with honest jurors, so
+  a TPM challenge decides on the evidence (B8, `NoxTpmChallenge.md`).

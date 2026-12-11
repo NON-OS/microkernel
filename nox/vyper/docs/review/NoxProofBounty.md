@@ -7,7 +7,8 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) |
+| Commit | `ebb52b99e3` (kernel-full main) for the first pass |
+| Re-read | `82ef8a79f` (kernel-full main): `proof_judging.vy` and the jury gate in `proof_claims.vy` |
 | Files | `src/NoxProofBounty.vy`, `proof_state.vy`, `proof_claims.vy`, `proof_judging.vy`, `proof_seal.vy` (742 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `docs/specification-proof-bounty.md` |
@@ -18,7 +19,7 @@ independent audit. The contracts have received no third-party audit.
 
 | Function | Caller | Effect |
 |---|---|---|
-| `post`, `postSealed` | anyone | a bounty: reward and jury fee held; open tests, or tests sealed to the panel |
+| `post`, `postSealed` | anyone, while the jury is ready | a bounty: reward and jury fee held; open tests, or tests sealed to the panel |
 | `commit(bountyId, machineId, commit)` | the operator of a machine, before `commitEnd` | a hidden claim; a claim lock on its bond |
 | `reveal(...)` | that operator, in [commitEnd, revealEnd) | the proof hash, opened once |
 | `judge(bountyId)` | anyone, after `revealEnd` | no reveal: all back to the poster; else a jury that excludes the claimants |
@@ -44,26 +45,31 @@ earliest passing revealed claim wins. Tests:
 ### P2 (Low) A failed jury on an open bounty returns all to the poster
 
 For a bounty with open tests, a failed jury returns the reward and the
-fee to the poster, whatever the claims. A jury fails at once when it
-cannot seat five eligible machines (`NoxJury.md` J2), so on a young
-network a poster recovers the reward even when a claim passes. Test:
+fee to the poster, whatever the claims. At `ebb52b99e3` a jury failed at
+once on a young network, so a poster recovered the reward even when a
+claim passed. Since `52bbf91ef` `post` and `postSealed` refuse while the
+jury is not ready (`NoxJury.md` J2,
+`test_proof_bounty_posts_no_bounty_while_short`). What stays open: a
+count that falls between the post and the judging, or a seated jury made
+to fail by withheld reveals (J4), still returns all to the poster. Test:
 `test_a_failed_jury_returns_reward_and_fee`.
 
 ### P3 (Note) Sealed tests cannot be withheld for profit
 
 A sealed bounty whose poster does not seal, or seals bytes the jurors
 cannot use (only the wrap lengths are checked), defaults to the revealed
-claimants: they share the reward, and the jury fee goes to the treasury
-when the jury also failed. Tests:
+claimants: they share the reward, and the jury fee is burned when the
+jury also failed (`710382629`). Tests:
 `test_an_unsealed_sealed_bounty_defaults_to_its_claimants`,
-`test_a_failed_jury_on_an_unsealed_bounty_defaults_with_the_fee_to_the_treasury`,
+`test_a_failed_jury_on_an_unsealed_bounty_defaults_and_burns_the_fee`,
 `test_a_sealed_bounty_follows_the_seal_failed_bit`.
 
 ### P4 (Note) Rounding
 
-A shared reward or fee is floored per recipient and the remainder goes
-to the treasury, or all of it when there is no recipient; nothing pays
-more than was held (`test_bounty_invariant.py`).
+A shared reward or fee is floored per recipient and the remainder is
+burned with `burn` on the token, or all of it when there is no
+recipient; no treasury is named since `710382629`. Nothing pays more
+than was held (`test_bounty_invariant.py`).
 
 ### P5 (Note) Claim locks are released on every close
 
@@ -87,4 +93,4 @@ Rewards are paid only by the rules above.
 
 ## Residual assumptions
 
-- The jury as its own review states, J1 and J2 included.
+- The jury as its own review states.

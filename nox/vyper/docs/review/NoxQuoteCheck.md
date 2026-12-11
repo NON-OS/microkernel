@@ -8,6 +8,7 @@ independent audit. The contracts have received no third-party audit.
 | Item | Value |
 |---|---|
 | Commit | `ebb52b99e3` (kernel-full main) |
+| Re-read | `82ef8a79f`: only how `bond_admit.vy` calls `check` (Q5, Q7); the parser, the fold and BLAKE3 were not read again |
 | Files | `src/NoxQuoteCheck.vy`, `bond_tpm.vy`, `bond_blake3.vy` (368 lines) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `docs/specification-verifier.md` (`check`); the kernel binding in `src/security/attest_doc` |
@@ -69,13 +70,19 @@ quote gains nothing: the challenge holds a recent block hash, the bond
 and the machine id, so a quote serves one registration or reattestation
 of one machine.
 
-### Q5 (Note) The attestation key is trusted through enrolment
+### Q5 (Note) The attestation key is not tied to a TPM on chain
 
-`check` verifies the signature with the key it is given. The bond only
-passes keys whose leaf is under an enrolment root fixed at deployment
-(`NoxMachineBond.md` B8). That the key belongs to the TPM of that
-endorsement key rests on the enrolment done before the root is built
-(credential activation), outside the contract.
+`check` verifies the signature with the key it is given, and nothing on
+chain shows that the key lives in a TPM. Enrolment roots were removed in
+`37f68c87c`: the bond passes any key a registration names, so a software
+key passes `check`. That the key belongs to the TPM of the endorsement
+key is checked off chain by the jurors of a TPM challenge
+(TPM2_MakeCredential and TPM2_ActivateCredential, and the endorsement
+certificate against pinned vendor roots), and a machine found not
+genuine is slashed through `slashFor`, half to the challenger. A daily
+audit challenges one machine drawn by draw weight. See
+`NoxTpmChallenge.md` and `NoxMachineBond.md` B8 and B10. Every property
+in Q1 and Q2 therefore holds for a fake only until it is challenged.
 
 ### Q6 (Note) BLAKE3
 
@@ -85,13 +92,14 @@ endorsement key rests on the enrolment done before the root is built
 
 ### Q7 (Note) The owner is not in the challenge
 
-The challenge the bond passes binds the operator, not the owner; see
-`NoxMachineBond.md` B1. A fix that binds the owner changes the challenge
-this contract checks, not this contract.
+The challenge the bond passes binds the operator, not the owner. Since
+`9941cd2d0` the bond accepts `register` only from that operator, which
+closes `NoxMachineBond.md` B1 without a change to the challenge or to
+this contract.
 
 ## Residual assumptions
 
 - The TPM signs only TPMS_ATTEST it generated (TPM_GENERATED).
-- The enrolment roots list only keys certified under their endorsement
-  key (Q5).
+- A majority of bonded stake is genuine machines with honest jurors, who
+  find a fake attestation key in a TPM challenge (Q5).
 - EIP-7951 semantics as specified.

@@ -7,7 +7,8 @@ independent audit. The contracts have received no third-party audit.
 
 | Item | Value |
 |---|---|
-| Commit | `ebb52b99e3` (kernel-full main) |
+| Commit | `ebb52b99e3` (kernel-full main) for the first pass |
+| Re-read | `82ef8a79f` (kernel-full main): `settle_disputes.vy`, and the jury gate in `settle_listings.vy`, `settle_orders.vy` and `settle_bounties.vy` |
 | Files | `src/NoxWorkSettlement.vy`, `settle_ledger.vy`, `settle_pools.vy`, `settle_listings.vy`, `settle_orders.vy`, `settle_channels.vy`, `settle_channel_views.vy`, `settle_disputes.vy`, `settle_bounties.vy`, `settle_bounty_close.vy`, `fee_split.vy`, `channel_vouchers.vy`, `eip712_sig.vy`, `nox_flow.vy` (1,615 lines without `nox_flow.vy`) |
 | Compiler | Vyper 0.4.3, `compiler.lock` |
 | Specification | `formal/Formal/Nox/Ledger.lean`, `Orders.lean`, `OrdersInv.lean`, `OrdersRun.lean`, `Bounty.lean`, `BountyInv.lean`, `BountyRun.lean`; `docs/specification-settlement.md` |
@@ -29,7 +30,7 @@ reviews follow.
 | Listings | `list`, `delist`, `listingOf` | a machine with an active bond, by its operator statement; `delist` by its operator |
 | Orders | `buy`, `buyEscrowed`, `confirm`, `collect`, `orderOf` | anyone buys; the buyer confirms; anyone collects after the window |
 | Channels | `open`, `topUp`, `settle`, `close` | anyone opens and tops up; anyone settles signed vouchers; anyone closes after expiry plus grace |
-| Disputes | `contest`, `challengeScore`, `onVerdict` | the buyer contests a held order; anyone challenges a score; only the paired jury calls back |
+| Disputes | `contest`, `challengeScore`, `onVerdict` | the buyer contests a held order; anyone challenges a score, one jury at a time per listing; only the paired jury calls back |
 | Bounties | `post`, `claimBounty`, `openVault`, `lapseBounty` | anyone posts; a bonded machine claims; the poster opens the vault; anyone lapses after the reveal end |
 | Ledger | `withdraw_credit`, `claim_pool`, `roll_pool` | a credit holder; a weighted account; anyone for an unweighted past pool |
 
@@ -72,14 +73,23 @@ other id takes any payee and any unit. It moves only what its payer
 signs, but it is not a purchase of a listing; the OS must not read it as
 one. Test: `test_listing_channel_requires_per_use_and_payout`.
 
-### W4 (Medium) A failed jury on an order decides for the buyer
+### W4 (Medium, fixed) A failed jury on an order decides for the buyer
 
 When the jury of a contested order fails, the buyer is refunded the
-price and the jury fee, and the seller is neither paid nor slashed. A
-jury fails at once when it cannot seat five eligible machines
-(`NoxJury.md` J2), so on a young network every contested order refunds
-the buyer. Withholding reveals to fail a seated jury costs at least
-three seat locks a round (J4), and steering seats is J1.
+price and the jury fee, and the seller is neither paid nor slashed. At
+`ebb52b99e3` a jury failed at once on a young network, so every
+contested order refunded the buyer. Since `52bbf91ef` `buyEscrowed`,
+`challengeScore` and `post` refuse while the jury is not ready
+(`NoxJury.md` J2), so an escrowed order exists only while at least 25
+machines count. Tests: `test_settlement_starts_no_jury_work_while_short`,
+`test_an_open_dispute_is_not_refused_and_a_failed_panel_refunds`.
+
+The rule itself stays: `contest` is not gated, so a count that falls
+before the draw still fails the jury and refunds the buyer, and a seated
+jury made to fail by withheld reveals costs at least three seat locks a
+round (J4). A score challenge whose jury failed may be raised again,
+one jury at a time, each with a distinct subject (`abe8168a3`,
+`test_a_listing_whose_score_jury_failed_is_challenged_again`).
 
 ### W5 (Note) Payout is the one listed
 
@@ -93,7 +103,9 @@ since; the buyer remedy is `contest` inside the window. Tests:
 
 The fee is a tenth of the amount; team 3/10 and creators 1/5 of it are
 floored and work takes the remainder, so the parts sum to the fee.
-Juror shares are floored and the remainder goes to the team. A pool
+Juror shares are floored and the remainder, or the whole fee when no
+juror won, is sent to the DEAD address, not the team (`2bf6672da`,
+`test_a_jury_fee_remainder_is_sent_to_dead_not_the_team`). A pool
 claim is floored except for the last weighted claimer, who takes exactly
 what is left. A lapsed bounty gives the remainder to its first claimant.
 Tests: `test_settle_credits_exact_parts`, `test_pool_pays_out_exactly`,
@@ -135,14 +147,14 @@ model; `tests/test_ledger_invariant.py` covers the ledger alone.
 ## Not found
 
 No path credits an address other than a payee, the team, a juror, a
-pool, a buyer, a disputer, a poster or the owner of a bonded machine; no
-voucher pays past its deposit; no listing changes after it is made.
+pool, a buyer, a disputer, a poster or the owner of a bonded machine,
+and the only send that is not a credit withdrawal or a pool claim goes
+to DEAD (W6); no voucher pays past its deposit; no listing changes after
+it is made.
 
 ## Open
 
-- W4 depends on J1 and J2 of `NoxJury.md`.
-- `slashFor` and `lock`/`unlock` as the bond implements them, for its
-  review.
+- None. `slashFor`, `lock` and `unlock` are read in `NoxMachineBond.md`.
 
 ## Residual assumptions
 

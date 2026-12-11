@@ -1,0 +1,175 @@
+# Internal review: NoxTpmChallenge
+
+Internal code review. See [audit scope](../audit-scope.md) for the scope
+of an independent audit. The contracts have received no third-party
+audit.
+
+## Scope
+
+| Item | Value |
+|---|---|
+| Commit | `82ef8a79f` (kernel-full main) |
+| Files | `NoxTpmChallenge.vy`, `tpm_state.vy`, `tpm_challenges.vy`, `tpm_audit.vy` (333 lines), the interface `INoxTpmBond.vyi`, and the bond functions it calls (`juryReady`, `machineOf`, `slashFor`, `drawWeight`, `sample`) |
+| Compiler | Vyper 0.4.3, `compiler.lock` |
+| Specification | [TPM challenge](../specification-tpm-challenge.md); no Lean model |
+| Tests | `tests/test_tpm_challenge.py` (8), `tests/test_tpm_audit.py` (3) |
+| Audit-scope questions | 1, 2, 6 |
+
+## Method
+
+Line by line read of every external function and the internal functions
+they reach; every path from `challenge` and `audit` to `onVerdict`
+traced through `held` and `credit`; the audit seed read against the
+draw tree it samples; the order of checks, writes and external calls
+checked in each function; each test mapped to the finding it proves.
+The juror check itself (`userland/nsh_ek`) runs off chain and was read
+only for what a juror verifies.
+
+## Surface
+
+| Function | Caller | Effect |
+|---|---|---|
+| `challenge(machineId)` | anyone, with the jury fee, while the jury is ready | a jury of five that excludes the machine; one open challenge per machine |
+| `audit()` | anyone, once per epoch of 7,200 blocks, in the 256 blocks after its first | a challenge at no fee on the machine the bond samples for the seed, the caller as challenger |
+| `onVerdict(...)` | the paired jury only | GENUINE: cleared; else `slashFor`, half the bond to the challenger; the fee split among the winners, the remainder burned; a failed jury burns the fee |
+| `withdrawCredit(to)` | a credit holder | credit sent |
+| `challengeOf`, `audited`, `challengeCount`, `machineOfJury` | views | the open challenge, the epochs audited, the count per machine |
+
+No owner, admin, pause, setter or upgrade path. The constructor refuses
+a bond that does not name this contract as its `tpmChallenge`. The only
+bond power it holds is `slashFor`; it locks nothing.
+
+## Findings
+
+Severity: High (funds lost or taken), Medium (funds locked or a rule
+broken under a plausible condition), Low (a narrow condition or a cost),
+Note (a property to state, no change).
+
+### T1 (Low) The proposer of the seed block can bias the audit draw
+
+The audit seed is `keccak256(AUDIT_TAG, blockhash(seed_block), epoch)`
+where `seed_block` is the first block of the epoch. Whoever proposes
+or builds that block chooses its contents, so it can try many hashes
+and publish the one that draws the machine it wants, or withhold the
+block. It can steer the free audit of that day away from its own fakes,
+or onto a machine of another party (see T2). The draw weights are those
+of the epoch start, fixed before the seed block, so only the seed moves.
+The bias holds only for the epochs whose first block the party produces,
+and a paid `challenge` of any machine stays open to anyone. A seed from
+a later `prevrandao`, or from several blocks, would narrow it. No test
+covers it.
+
+### T2 (Medium) A genuine machine that is offline loses its whole bond
+
+The specification treats a machine that does not answer as not genuine.
+Nothing on chain or in `userland/nsh_ek` defines how the jurors reach
+the machine, how long it has to answer, or how often they retry; the
+jurors must vote before the commit window closes, two days after the
+draw. An honest machine that is down for that time when it is drawn by
+the audit, or challenged, is slashed in full, half to the caller. The
+audit costs the caller nothing, so this exposure exists every day for
+the machine the seed draws. A stated answer window and a juror protocol
+with retries are needed before deployment; the contract needs no change
+for them.
+
+### T3 (Low) The owner of a drawn fake can audit it and keep half
+
+The machine an audit draws is known from the seed block on, and the
+first caller of `audit` in the window is the challenger. The owner of a
+fake that is drawn can call `audit` first and take back half of its own
+bond, so the penalty for a fake found by the audit is half the bond, as
+B3 of `NoxMachineBond.md` states for a self-proved lie. The same holds
+for a `challenge` the owner sends first, at the cost of the fee. Test:
+`test_an_audit_challenges_the_drawn_machine_for_free` shows the caller
+takes the slash.
+
+### T4 (Note) A fake can leave before it is challenged
+
+A challenge locks no bond. A machine that requested exit leaves the draw
+at the next epoch and can withdraw 21 days later; a verdict that lands
+after that finds no bond, and `onVerdict` then logs the verdict without
+a slash. A machine whose exit time passes while its challenge is open
+can withdraw before the verdict. The weight it held while active is not
+penalized after it leaves, as with attesters in `NoxReleaseRegistry.md`
+R3.
+
+### T5 (Note) An audit epoch can pass unaudited
+
+`audit` reverts, and the epoch passes, when the drawn machine has a
+challenge open, has no bond left (slashed or withdrawn after the epoch
+began), when the jury is not ready, or when no one calls in the 256
+blocks. Nobody is paid to audit a genuine machine, so callers are those
+who expect a fake. A daily audit is a rate, not a guarantee.
+
+### T6 (Note) Audit juries are unpaid
+
+An audit carries no fee, so its winners share nothing. Jurors still
+lose a seat lock for not revealing (`NoxJury.md` J4). The jury work of
+an audit is paid only by that penalty.
+
+### T7 (Note) Security rests on an honest majority of bonded stake
+
+The jury of a challenge excludes only the challenged machine. A party
+that holds most draw weight through fake TPMs can clear each of its
+fakes in turn, and the challenger then loses the fee. The jury minimum
+(`juryReady`, 25 machines) can be met by fakes alone. The per-machine
+draw cap of J2 therefore bounds a party only for the fakes that have
+been challenged and slashed. Against fakes not yet challenged, the set
+rests on an honest majority of bonded stake, as `threat-model.md`
+states; the bond cap and the bond a party risks bound how fast it gets
+there.
+
+### T8 (Note) A slashed fake spends the machine id
+
+A not-genuine verdict leaves the machine id SLASHED, which no later
+registration can use. When the fake registered the `ekHash` of a real
+TPM, that TPM is shut out for good. See `NoxMachineBond.md` B10.
+
+### T9 (Note) Fee and credit accounting
+
+`held` rises by the fee at `challenge` and falls by the same fee at the
+verdict: split among the winners, the remainder burned, or all of it
+burned when the jury fails or no juror won. Credits are zeroed before
+the transfer in `withdrawCredit`, and `nox_flow.burn` reverts unless the
+balance drops by exactly the amount. The contract holds exactly `held`
+plus `totalCredit`. Tests: `test_a_fake_machine_is_slashed_for_the_challenger`,
+`test_a_genuine_machine_is_cleared_and_may_be_asked_again`,
+`test_a_failed_jury_burns_the_fee`.
+
+### T10 (Note) Guards, pairing and reentry
+
+One open challenge per machine, none on a machine with no bond or while
+too few machines can be drawn; at most 2^32 challenges per machine, each
+on a distinct jury subject. `_open` writes the challenge, the count and
+`held` before it calls the jury. `challenge`, `audit`, `onVerdict` and
+`withdrawCredit` are `@nonreentrant`. Only the jury delivers a verdict,
+and only for a jury this contract opened. Tests:
+`test_one_open_challenge_per_machine`,
+`test_no_challenge_without_bond_or_jury`, `test_only_the_jury_delivers`,
+`test_a_challenge_the_bond_does_not_name_is_refused`,
+`test_one_audit_per_epoch_and_only_in_its_window`,
+`test_no_audit_without_draw_weight`,
+`test_the_bond_admits_with_no_list_and_its_challenge_slashes`.
+
+### T11 (Note) The tests use a stub bond and a stub jury
+
+Every test but the last of `test_tpm_challenge.py` runs against
+`tpm_bond_stub.vy` and `jury_stub.vy`. The stub `sample` returns one
+machine whatever the target, so no test checks that the audit draws by
+weight, that it reads the tree of the epoch start, or that a challenge
+runs through the real jury and bond to a slash. An end to end test
+would close this.
+
+## Open
+
+- T2 needs a stated answer window and juror protocol before deployment.
+- B10 of `NoxMachineBond.md` (T8) needs a contract change.
+
+## Residual assumptions
+
+- A majority of bonded stake is genuine machines with honest jurors
+  (T7).
+- Jurors run the check of `userland/nsh_ek` against the pinned vendor
+  roots, and the vendor roots certify only genuine TPMs.
+- The jury and the bond as their own reviews state.
+- $NOX transfers and burns move the exact amount.
