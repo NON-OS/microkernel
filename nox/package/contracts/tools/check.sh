@@ -13,6 +13,7 @@ python3 tools/export.py --check
 python3 tools/named_tests.py
 python3 tools/pull_only.py
 python3 tools/errors_tested.py
+python3 tools/events_tested.py
 python3 tools/doc_numbers.py
 python3 tools/capture_sim.py --check
 forge test --no-match-path 'test/fork/*'
