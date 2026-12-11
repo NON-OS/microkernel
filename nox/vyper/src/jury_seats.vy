@@ -15,6 +15,7 @@ import jury_state
 
 uses: jury_state
 
+# Emitted when jurors who did not keep their seat forfeit their seat locks.
 event SeatsForfeited:
     juryId: indexed(bytes32)
     jurors: DynArray[bytes32, 5]

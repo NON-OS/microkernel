@@ -9,66 +9,134 @@ from ethereum.ercs import IERC20
 @view
 @external
 def jury() -> address:
+    """
+    @notice Returns the jury the bond names.
+    @return The jury address.
+    """
     ...
 
 @view
 @external
 def settlement() -> address:
+    """
+    @notice Returns the settlement the bond names.
+    @return The settlement address.
+    """
     ...
 
 @view
 @external
 def nox() -> IERC20:
+    """
+    @notice Returns the NOX token.
+    @return The token.
+    """
     ...
 
 @view
 @external
 def isClient(who: address) -> bool:
+    """
+    @notice Returns whether the bond names `who` as a client.
+    @param who The contract address.
+    @return True if `who` is a client.
+    """
     ...
 
 @view
 @external
 def seatLock() -> uint256:
+    """
+    @notice Returns the bond one jury seat locks.
+    @return The seat lock in NOX.
+    """
     ...
 
 @view
 @external
 def drawWeight() -> uint256:
+    """
+    @notice Returns the total weight of the machines the draw samples from.
+    @return The total draw weight.
+    """
     ...
 
 @view
 @external
 def sample(target: uint256) -> bytes32:
+    """
+    @notice Returns the machine at a point of the cumulative draw weight.
+    @param target A point below drawWeight().
+    @return The machine id.
+    """
     ...
 
 @view
 @external
 def isActive(machineId: bytes32) -> bool:
+    """
+    @notice Returns whether a machine's bond may be locked.
+    @param machineId The machine id.
+    @return True if the machine is eligible.
+    """
     ...
 
 @view
 @external
 def freeBond(machineId: bytes32) -> uint256:
+    """
+    @notice Returns a machine's bond that is not locked.
+    @param machineId The machine id.
+    @return The free bond.
+    """
     ...
 
 @view
 @external
 def ownerOf(machineId: bytes32) -> address:
+    """
+    @notice Returns a machine's owner.
+    @param machineId The machine id.
+    @return The owner address.
+    """
     ...
 
 @view
 @external
 def operatorOf(machineId: bytes32) -> address:
+    """
+    @notice Returns a machine's operator.
+    @param machineId The machine id.
+    @return The operator address.
+    """
     ...
 
 @external
 def lock(machineId: bytes32, amount: uint256):
+    """
+    @notice Locks part of a machine's bond.
+    @param machineId The machine id.
+    @param amount The amount to lock.
+    """
     ...
 
 @external
 def unlock(machineId: bytes32, amount: uint256):
+    """
+    @notice Unlocks part of a machine's bond; does nothing once it is slashed.
+    @param machineId The machine id.
+    @param amount The amount to unlock.
+    """
     ...
 
 @external
 def forfeit(losers: DynArray[bytes32, 5], each: uint256, winners: DynArray[address, 5]) -> uint256:
+    """
+    @notice Takes up to `each` from every loser's free bond and credits
+            equal shares of the total to `winners`.
+    @param losers The machines that forfeit.
+    @param each The most taken from each loser.
+    @param winners The accounts credited.
+    @return The total taken.
+    """
     ...

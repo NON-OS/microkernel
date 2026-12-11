@@ -19,6 +19,7 @@ uses: jury_state
 uses: jury_seats
 uses: nox_flow
 
+# Emitted when a decision is appealed and its appeal panel opens.
 event Appealed:
     juryId: indexed(bytes32)
     appealId: indexed(bytes32)
@@ -29,6 +30,15 @@ event Appealed:
 @external
 @nonreentrant
 def appeal(jid: bytes32) -> bytes32:
+    """
+    @notice Appeals the decision of a first panel. Pulls a deposit of five seat locks
+            from the caller and opens an appeal panel that excludes the first
+            panel excluded machines and its jurors.
+    @param jid The id of the decided panel.
+    @return The id of the appeal panel.
+    @dev Reverts if the decision is not appealable, if its appeal window has
+         closed, or if the deposit cannot be pulled from the caller.
+    """
     d: jury_state.Decision = jury_state.decisions[jid]
     assert d.state == jury_state.APPEALABLE, "wrong state"
     assert block.timestamp < convert(d.appealEnd, uint256), "too late"
@@ -60,6 +70,14 @@ def appeal(jid: bytes32) -> bytes32:
 @external
 @nonreentrant
 def finalize(jid: bytes32):
+    """
+    @notice Makes an unappealed decision final after its appeal window, settles
+            the panel seats and reports the verdict to the contract that
+            opened the panel.
+    @param jid The id of the decided panel.
+    @dev Reverts if the decision is not appealable or its appeal window is
+         still open.
+    """
     d: jury_state.Decision = jury_state.decisions[jid]
     assert d.state == jury_state.APPEALABLE, "wrong state"
     assert block.timestamp >= convert(d.appealEnd, uint256), "too early"
@@ -72,6 +90,11 @@ def finalize(jid: bytes32):
 @external
 @nonreentrant
 def withdrawCredit(to: address):
+    """
+    @notice Sends the whole credit of the caller to `to`.
+    @param to The recipient of the NOX.
+    @dev Reverts if `to` is the zero address or the caller has no credit.
+    """
     assert to != empty(address), "zero address"
     amount: uint256 = jury_state.credit[msg.sender]
     assert amount != 0, "nothing to withdraw"
@@ -83,10 +106,20 @@ def withdrawCredit(to: address):
 @external
 @view
 def panelOf(jid: bytes32) -> jury_state.Panel:
+    """
+    @notice Returns a panel.
+    @param jid The panel id.
+    @return The panel record, all zero if no panel has this id.
+    """
     return jury_state.panels[jid]
 
 
 @external
 @view
 def decisionOf(jid: bytes32) -> jury_state.Decision:
+    """
+    @notice Returns the decision of a first panel.
+    @param jid The panel id.
+    @return The decision record, all zero if the panel has not decided.
+    """
     return jury_state.decisions[jid]

@@ -16,25 +16,31 @@ uses: (registry_state, nox_flow)
 import registry_state
 import nox_flow
 
+# Emitted when a claimed digest is challenged and its jury opens.
 event Challenged:
     claimId: indexed(bytes32)
     challenger: indexed(address)
     juryId: bytes32
 
+# Emitted when the jury finds that the digest reproduces.
 event Upheld:
     claimId: indexed(bytes32)
 
+# Emitted when the jury finds that the digest does not reproduce.
 event Refuted:
     claimId: indexed(bytes32)
 
+# Emitted when the jury fails and the challenger is refunded.
 event ChallengeFailed:
     claimId: indexed(bytes32)
 
+# Emitted for each attester of a refuted digest that still had bond to slash.
 event AttesterSlashed:
     claimId: indexed(bytes32)
     machineId: indexed(bytes32)
     amount: uint256
 
+# Emitted for each attester of a refuted digest that had no bond left.
 event AttesterGone:
     claimId: indexed(bytes32)
     machineId: indexed(bytes32)
@@ -43,6 +49,17 @@ event AttesterGone:
 @external
 @nonreentrant
 def challenge(anchorId: bytes32, digest: bytes32) -> bytes32:
+    """
+    @notice Challenges an open claim. Opens a jury panel that excludes the
+            digest attesters and pulls the jury fee and the stake from the
+            caller.
+    @param anchorId The anchor id.
+    @param digest The challenged digest.
+    @return The jury panel id.
+    @dev Reverts if the claim is not open, it has no attesters, the jury does
+         not open a panel, or the fee and stake cannot be pulled from the
+         caller.
+    """
     cid: bytes32 = registry_state._claim_id(anchorId, digest)
     c: registry_state.Claim = registry_state.claims[cid]
     assert c.state == registry_state.OPEN, "wrong claim state"
@@ -66,6 +83,21 @@ def challenge(anchorId: bytes32, digest: bytes32) -> bytes32:
 @external
 @nonreentrant
 def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
+    """
+    @notice Applies the verdict of the jury to a challenged claim. A failed jury
+            reopens the claim and credits the fee and stake back to the
+            challenger. Otherwise the fee is split among `winners`; if the
+            digest reproduces, the claim is upheld and the stake is split among
+            the attesters' owners; if not, the claim is refuted, the stake is
+            credited back and every attester still bonded is slashed for the
+            challenger. Split remainders go to the treasury.
+    @param juryId The jury panel id.
+    @param outcome The verdict bits; REPRODUCES set means the digest reproduces.
+    @param failed True if the jury failed to reach a verdict.
+    @param winners The owners of the jurors who voted with the outcome.
+    @dev Reverts if the caller is not the jury or `juryId` belongs to no
+         pending challenge.
+    """
     assert msg.sender == registry_state.jury.address, "not jury"
     cid: bytes32 = registry_state.claimOfJury[juryId]
     assert cid != empty(bytes32), "unknown jury"

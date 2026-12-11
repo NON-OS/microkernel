@@ -7,8 +7,19 @@
 @view
 @external
 def jury() -> address:
+    """
+    @notice Returns the jury this contract opens panels with.
+    @return The jury address.
+    """
     ...
 
 @external
 def onVerdict(juryId: bytes32, outcome: uint256, failed: bool, winners: DynArray[address, 5]):
+    """
+    @notice Receives the final verdict of a panel this contract opened.
+    @param juryId The panel id.
+    @param outcome The verdict bits; zero when the panel failed.
+    @param failed True if the panel failed.
+    @param winners The owners of the jurors who voted with the outcome.
+    """
     ...

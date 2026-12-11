@@ -20,14 +20,17 @@ uses: jury_state
 uses: jury_draw
 uses: jury_seats
 
+# Emitted when a panel with at least three reveals resolves.
 event Verdict:
     juryId: indexed(bytes32)
     outcome: uint256
     majority: uint8
 
+# Emitted when a panel fails.
 event JuryFailed:
     juryId: indexed(bytes32)
 
+# Emitted when a first panel decides and its appeal window opens.
 event Decided:
     juryId: indexed(bytes32)
     outcome: uint256
@@ -37,6 +40,14 @@ event Decided:
 @external
 @nonreentrant
 def draw(jid: bytes32):
+    """
+    @notice Draws five jurors for an open panel after its draw block. If that
+            the hash of the block is no longer available, the draw block moves forward
+            instead. A panel that cannot seat five jurors fails.
+    @param jid The panel id.
+    @dev Reverts if the panel is unknown or not open, or if its draw block has
+         not passed.
+    """
     if not jury_draw._draw(jid):
         self._fail(jid)
 
@@ -44,6 +55,16 @@ def draw(jid: bytes32):
 @external
 @nonreentrant
 def resolve(jid: bytes32):
+    """
+    @notice Resolves a drawn panel after its reveal window, or once all five
+            jurors have revealed. With fewer than three reveals the seats are
+            settled and a round 0 panel reopens for a new draw, while any other
+            panel fails. Otherwise the majority outcome is decided: final at
+            once for an appeal panel, appealable for a first panel.
+    @param jid The panel id.
+    @dev Reverts if the panel is unknown or not drawn, or if the reveal window
+         is open and fewer than five votes are revealed.
+    """
     p: jury_state.Panel = jury_state._panel(jid)
     assert p.state == jury_state.DRAWN, "wrong state"
     count: uint256 = jury_seats._popcount(p.revealed)

@@ -16,6 +16,7 @@
 uses: registry_state
 import registry_state
 
+# Emitted when a release is anchored.
 event Anchored:
     anchorId: indexed(bytes32)
     publisher: indexed(address)
@@ -23,12 +24,14 @@ event Anchored:
     recipeDigest: bytes32
     digest: bytes32
 
+# Emitted when a machine attests a rebuild of an anchored release.
 event Attested:
     anchorId: indexed(bytes32)
     machineId: indexed(bytes32)
     digest: bytes32
     until: uint64
 
+# Emitted when the bond lock of an attester is released.
 event LockReleased:
     anchorId: indexed(bytes32)
     machineId: indexed(bytes32)
@@ -36,6 +39,17 @@ event LockReleased:
 
 @external
 def publish(sourceHash: bytes32, recipeDigest: bytes32, digest: bytes32) -> bytes32:
+    """
+    @notice Anchors a release source and recipe with the digest the caller
+            claims for it.
+    @param sourceHash The hash of the release source.
+    @param recipeDigest The digest of the build recipe.
+    @param digest The claimed digest of the build.
+    @return The anchor id, derived from the caller, `sourceHash` and
+            `recipeDigest`.
+    @dev Reverts if `digest` is zero or the caller already anchored this source
+         and recipe.
+    """
     assert digest != empty(bytes32), "zero digest"
     aid: bytes32 = keccak256(abi_encode(registry_state.ANCHOR_TAG, chain.id, self, msg.sender,
                                         sourceHash, recipeDigest))
@@ -51,6 +65,18 @@ def publish(sourceHash: bytes32, recipeDigest: bytes32, digest: bytes32) -> byte
 @external
 @nonreentrant
 def attest(anchorId: bytes32, machineId: bytes32, digest: bytes32):
+    """
+    @notice Records that a machine rebuilt an anchored release to `digest`,
+            and locks one seat lock of its bond until WINDOW has passed. Sent
+            by the operator of the machine; a machine attests an anchor once.
+    @param anchorId The anchor id.
+    @param machineId The attesting machine id.
+    @param digest The digest the rebuild produced.
+    @dev Reverts if the anchor is unknown, `digest` is zero, the caller is not
+         the operator of the machine, the machine already attested this anchor, the
+         the claim of digest is challenged or refuted, the claim has MAX_ATTESTERS
+         attesters, or the bond refuses the lock.
+    """
     assert registry_state.anchors[anchorId].publishedAt != 0, "unknown anchor"
     assert digest != empty(bytes32), "zero digest"
     assert staticcall registry_state.bond.operatorOf(machineId) == msg.sender, "not operator"
@@ -78,8 +104,15 @@ def attest(anchorId: bytes32, machineId: bytes32, digest: bytes32):
 @external
 @nonreentrant
 def releaseLock(anchorId: bytes32, machineId: bytes32):
-    """Anyone may release the lock of an attester once its window is over and its
-    digest is not under challenge."""
+    """
+    @notice Releases the bond lock of an attester once its window is over and its
+            digest is not under challenge. Callable by anyone.
+    @param anchorId The anchor id.
+    @param machineId The attesting machine id.
+    @dev Reverts if the machine has not attested the anchor, the lock is
+         already released, the window is not over, or the digest is under
+         challenge.
+    """
     a: registry_state.Attestation = registry_state.attestations[anchorId][machineId]
     assert a.until != 0, "not attested"
     assert not a.released, "already released"
@@ -94,6 +127,14 @@ def releaseLock(anchorId: bytes32, machineId: bytes32):
 @external
 @view
 def reproduced(anchorId: bytes32, digest: bytes32) -> bool:
+    """
+    @notice Returns whether a digest counts as a reproducible build of an
+            anchor: a jury upheld it, or its claim is open with at least QUORUM
+            attesters and every attestation window has passed.
+    @param anchorId The anchor id.
+    @param digest The digest.
+    @return True if the digest counts.
+    """
     cid: bytes32 = registry_state._claim_id(anchorId, digest)
     c: uint8 = registry_state.claims[cid].state
     if c == registry_state.UPHELD:

@@ -6,4 +6,11 @@
 
 @external
 def open(kind: uint8, subject: bytes32, exclude: DynArray[bytes32, 9]) -> bytes32:
+    """
+    @notice Opens a jury panel on a subject.
+    @param kind The subject kind.
+    @param subject The subject id.
+    @param exclude Machines that may not sit on the panel.
+    @return The panel id.
+    """
     ...

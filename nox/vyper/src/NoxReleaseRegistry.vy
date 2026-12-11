@@ -48,6 +48,7 @@ exports: (
     registry_state.claimOfJury,
 )
 
+# Emitted when an account withdraws its credit.
 event CreditWithdrawn:
     account: indexed(address)
     to: indexed(address)
@@ -64,12 +65,23 @@ def __init__(bond_: INoxRegistryBond, jury_: INoxJuryOpen, treasury_: address,
 @external
 @view
 def claimOf(claimId: bytes32) -> registry_state.Claim:
+    """
+    @notice Returns a claim: a digest attested for an anchor, its attesters
+            and its challenge, if any.
+    @param claimId keccak256(abi_encode(anchorId, digest)).
+    @return The claim record, all zero if no machine attested the digest.
+    """
     return registry_state.claims[claimId]
 
 
 @external
 @nonreentrant
 def withdrawCredit(to: address):
+    """
+    @notice Sends the whole credit of the caller to `to`.
+    @param to The recipient of the NOX.
+    @dev Reverts if `to` is the zero address or the caller has no credit.
+    """
     assert to != empty(address), "zero address"
     amount: uint256 = registry_state.credit[msg.sender]
     assert amount != 0, "nothing to withdraw"

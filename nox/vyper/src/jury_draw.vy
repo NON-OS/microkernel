@@ -16,6 +16,7 @@ import jury_state
 
 uses: jury_state
 
+# Emitted when a panel has seated five jurors.
 event JuryDrawn:
     juryId: indexed(bytes32)
     jurors: bytes32[5]
@@ -23,6 +24,16 @@ event JuryDrawn:
 
 @external
 def open(kind: uint8, subject: bytes32, exclude: DynArray[bytes32, 9]) -> bytes32:
+    """
+    @notice Opens a first panel on a subject, to be drawn DRAW_DELAY blocks
+            later. The caller is the contract the verdict is reported to.
+    @param kind The subject kind.
+    @param subject The subject id.
+    @param exclude Machines that may not sit on the panel.
+    @return The panel id.
+    @dev Reverts if the caller is not the settlement or a paired client, or if
+         a panel on this subject was already opened.
+    """
     assert jury_state._may_open(msg.sender), "not settlement"
     jid: bytes32 = jury_state._jury_id(kind, subject, 0)
     assert jury_state.panels[jid].state == 0, "wrong state"

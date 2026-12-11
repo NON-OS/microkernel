@@ -13,10 +13,12 @@ import jury_state
 
 uses: jury_state
 
+# Emitted when the operator of a juror commits a vote.
 event VoteCommitted:
     juryId: indexed(bytes32)
     machineId: indexed(bytes32)
 
+# Emitted when the operator of a juror reveals a vote.
 event VoteRevealed:
     juryId: indexed(bytes32)
     machineId: indexed(bytes32)
@@ -25,6 +27,16 @@ event VoteRevealed:
 
 @external
 def commitVote(jid: bytes32, m: bytes32, commit: bytes32):
+    """
+    @notice Records the vote commitment of a juror during the commit window. Sent
+            by the operator of the juror machine.
+    @param jid The panel id.
+    @param m The juror machine id.
+    @param commit keccak256(abi_encode(jid, m, vote, salt)).
+    @dev Reverts if the panel is unknown or not drawn, the caller is not the
+         the operator of the machine, the commit window has closed, the machine is not
+         seated on the panel, `commit` is zero, or the juror already committed.
+    """
     p: jury_state.Panel = self._drawn_by(jid, m)
     assert block.timestamp < convert(p.commitEnd, uint256), "too late"
     i: uint256 = jury_state._seat_of(p, m)
@@ -35,6 +47,18 @@ def commitVote(jid: bytes32, m: bytes32, commit: bytes32):
 
 @external
 def revealVote(jid: bytes32, m: bytes32, vote: uint256, salt: bytes32):
+    """
+    @notice Reveals the committed vote of a juror during the reveal window. Sent by
+            the operator of the juror machine.
+    @param jid The panel id.
+    @param m The juror machine id.
+    @param vote The committed vote; bit b votes for bit b of the outcome.
+    @param salt The salt used in the commitment.
+    @dev Reverts if the panel is unknown or not drawn, the caller is not the
+         the operator of the machine, the reveal window is not open, the machine is not
+         seated on the panel, the vote is already revealed, or it does not
+         match the commitment.
+    """
     p: jury_state.Panel = self._drawn_by(jid, m)
     assert block.timestamp >= convert(p.commitEnd, uint256), "too early"
     assert block.timestamp < convert(p.revealEnd, uint256), "too late"

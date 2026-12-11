@@ -20,41 +20,85 @@ struct Machine:
 @view
 @external
 def nox() -> address:
+    """
+    @notice Returns the NOX token.
+    @return The token address.
+    """
     ...
 
 @view
 @external
 def isClient(who: address) -> bool:
+    """
+    @notice Returns whether the bond names `who` as a client.
+    @param who The contract address.
+    @return True if `who` is a client.
+    """
     ...
 
 @view
 @external
 def seatLock() -> uint256:
+    """
+    @notice Returns the bond one jury seat locks.
+    @return The seat lock in NOX.
+    """
     ...
 
 @view
 @external
 def machineOf(machineId: bytes32) -> Machine:
+    """
+    @notice Returns a machine's record.
+    @param machineId The machine id.
+    @return The machine record.
+    """
     ...
 
 @view
 @external
 def operatorOf(machineId: bytes32) -> address:
+    """
+    @notice Returns a machine's operator.
+    @param machineId The machine id.
+    @return The operator address.
+    """
     ...
 
 @view
 @external
 def ownerOf(machineId: bytes32) -> address:
+    """
+    @notice Returns a machine's owner.
+    @param machineId The machine id.
+    @return The owner address.
+    """
     ...
 
 @external
 def lock(machineId: bytes32, amount: uint256):
+    """
+    @notice Locks part of a machine's bond.
+    @param machineId The machine id.
+    @param amount The amount to lock.
+    """
     ...
 
 @external
 def unlock(machineId: bytes32, amount: uint256):
+    """
+    @notice Unlocks part of a machine's bond; does nothing once it is slashed.
+    @param machineId The machine id.
+    @param amount The amount to unlock.
+    """
     ...
 
 @external
 def slashFor(machineId: bytes32, prover: address) -> uint256:
+    """
+    @notice Slashes a machine's whole bond, half of it credited to `prover`.
+    @param machineId The machine id.
+    @param prover The account credited half the bond.
+    @return The bond slashed.
+    """
     ...

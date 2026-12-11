@@ -66,12 +66,14 @@ struct Decision:
     winners: DynArray[address, 5]
 
 
+# Emitted when a first panel or an appeal panel opens.
 event JuryOpened:
     juryId: indexed(bytes32)
     subjectKind: uint8
     subjectId: indexed(bytes32)
     drawBlock: uint64
 
+# Emitted when a decision becomes final.
 event VerdictFinal:
     juryId: indexed(bytes32)
     outcome: uint256
