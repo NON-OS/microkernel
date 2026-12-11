@@ -70,10 +70,13 @@ class Ladder(unittest.TestCase):
         serial = ("[TIDE] tier 8g: heap 5619 MiB\n"
                   "[TIDE-GATE] class 8g coder-7b: 4 sessions, 8 waves, 32 tokens, 4.00 tokens per wave\n"
                   "[TIDE-GATE] class 8g coder-7b: determinism rate 4 of 4 records re-ran byte for byte\n")
-        self.assertEqual(rows(serial), [("8g", "coder-7b", 4, 8, 32, "4.00", 4, 4)])
+        self.assertEqual(rows(serial), [("8g", "coder-7b", 4, 8, 32, "4.00", 4, 4, "-")])
         out = table([("8g", "8192M", 0, serial), ("4g", "4096M", 1, "")])
-        self.assertIn("| 8g | 8192M | 8g (5619) | coder-7b | 4 | 8 | 4.00 | 4 of 4 | 0 |", out)
-        self.assertIn("| 4g | 4096M | none | - | 0 | 0 | - | 0 of 0 | 1 |", out)
+        self.assertIn("| 8g | 8192M | 8g (5619) | coder-7b | 4 | 8 | 4.00 | - | 4 of 4 | 0 |", out)
+        self.assertIn("| 4g | 4096M | none | - | 0 | 0 | - | - | 0 of 0 | 1 |", out)
+        timed = ("[TIDE-GATE] class 16g r1-llama-70b: 32 sessions, 9 waves, 256 tokens, "
+                 "28.44 tokens per wave, 180000 ms, 1.42 tokens/s together\n")
+        self.assertEqual(rows(timed)[0][8], "1.42", "the pass's tokens per second together")
         self.assertEqual(expect("4g", [("coder-1.5b", "all", "streamed")]),
                          "[TIDE-GATE] class 4g: timed runs done")
 

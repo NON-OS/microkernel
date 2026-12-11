@@ -18,7 +18,7 @@
 import re
 
 LINE = re.compile(r"\[TIDE-GATE\] class (\S+) (\S+): (\d+) sessions, (\d+) waves, (\d+) tokens, "
-                  r"([\d.]+) tokens per wave")
+                  r"([\d.]+) tokens per wave(?:, (\d+) ms, ([\d.]+) tokens/s together)?")
 RATE = re.compile(r"\[TIDE-GATE\] class (\S+) (\S+): determinism rate (\d+) of (\d+)")
 TIER = re.compile(r"\[TIDE\] tier (\S+): heap (\d+) MiB")
 # engine_replay (0x0403) as the log writes it: the whole digest of the record first.
@@ -26,12 +26,15 @@ REPLAY = re.compile(r"\[TIDE\] nevl 0403 \S+ ([0-9a-f]{64})")
 
 
 def rows(serial_text):
-    """[(class, tier, sessions, waves, tokens, per_wave, matched, replayed)]."""
+    """[(class, tier, sessions, waves, tokens, per_wave, matched, replayed,
+    together)]: together is every session tokens per second over the
+    pass, or "-" from a gate that did not time it."""
     rates = {(m[1], m[2]): (int(m[3]), int(m[4])) for m in RATE.finditer(serial_text)}
     out = []
     for m in LINE.finditer(serial_text):
         matched, replayed = rates.get((m[1], m[2]), (0, 0))
-        out.append((m[1], m[2], int(m[3]), int(m[4]), int(m[5]), m[6], matched, replayed))
+        out.append((m[1], m[2], int(m[3]), int(m[4]), int(m[5]), m[6], matched, replayed,
+                    m[8] or "-"))
     return out
 
 
@@ -56,12 +59,12 @@ def twice(first, second):
 def table(results):
     """results: [(class, memory, rc, serial_text)] as one markdown table."""
     out = ["| Class | Memory | Chosen (heap MiB) | Model | Sessions | Waves | Tokens per wave "
-           "| Determinism | rc |", "|---|---|---|---|---|---|---|---|---|"]
+           "| Tokens/s together | Determinism | rc |", "|---|---|---|---|---|---|---|---|---|---|"]
     for name, memory, rc, text in results:
         chosen = heap(text)
         picked = f"{chosen[0]} ({chosen[1]})" if chosen else "none"
-        found = rows(text) or [(name, "-", 0, 0, 0, "-", 0, 0)]
-        for _, tier, sessions, waves, _, per, matched, replayed in found:
+        found = rows(text) or [(name, "-", 0, 0, 0, "-", 0, 0, "-")]
+        for _, tier, sessions, waves, _, per, matched, replayed, together in found:
             out.append(f"| {name} | {memory} | {picked} | {tier} | {sessions} | {waves} | {per} "
-                       f"| {matched} of {replayed} | {rc} |")
+                       f"| {together} | {matched} of {replayed} | {rc} |")
     return "\n".join(out) + "\n"

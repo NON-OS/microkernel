@@ -15,19 +15,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! What the gate runs on a model it opened: deterministic sessions through
 //! the waves, the inference record of each request taken and re-run
-//! (`replay`), and on the kernel log, each line naming the model, the
-//! tokens per wave and the determinism rate.
+//! (`gate_replay`), and on the kernel log, each line naming the model, the
+//! tokens per wave, the pass wall time and every session tokens per
+//! second together, and the determinism rate.
 
 use crate::gate_call::{body, call, Nothing};
 use crate::host::TideHost;
 use crate::stats::note;
 use alloc::format;
 use alloc::vec::Vec;
-use tide_abi::{
-    Handle, KvBits, Mode, ModelInfo, Op, OpenSession, Priority, RecordHead, ReplayCall,
-    ReplayVerdict, Status, Submit,
-};
-use tide_engine::service::Service;
+use tide_abi::{Handle, KvBits, Mode, ModelInfo, Op, OpenSession, Priority, Status, Submit};
+use tide_engine::service::{Host, Service};
 
 /// Qwen tokens for four prompts (tide-tok on the vocabulary Qwen2.5 and
 /// Qwen3 share).
@@ -81,43 +79,25 @@ pub fn sessions(
         call(s, host, Op::Status, &Nothing, &[]).and_then(|b| body(&b)).map_err(|e| ("status", e))
     };
     let before = status(s, host)?;
+    let start = host.now_ms();
     while s.busy() {
         s.step(host, count).map_err(|_| ("wave", -5))?;
     }
+    let ms = host.now_ms().saturating_sub(start);
     let after = status(s, host)?;
     let (waves, tokens) = (after.waves - before.waves, after.tokens - before.tokens);
     let per = (tokens * 100).checked_div(waves).unwrap_or(0);
+    // Every session tokens over the wall time of the pass, prompts included.
+    let together = (tokens * 100_000).checked_div(ms).unwrap_or(0);
     note(
         format!(
-            "[TIDE-GATE] {tier}: {count} sessions, {waves} waves, {tokens} tokens, {}.{:02} tokens per wave\n",
+            "[TIDE-GATE] {tier}: {count} sessions, {waves} waves, {tokens} tokens, {}.{:02} tokens per wave, {ms} ms, {}.{:02} tokens/s together\n",
             per / 100,
-            per % 100
+            per % 100,
+            together / 100,
+            together % 100
         )
         .as_bytes(),
     );
-    let mut matched = 0;
-    let replayed = requests.len();
-    for req in &requests {
-        let rec = call(s, host, Op::Record, req, &[]).map_err(|e| ("record", e))?;
-        let mut r = tide_abi::Reader::new(&rec);
-        let head: RecordHead = tide_abi::Body::get(&mut r).map_err(|e| ("record", e.errno()))?;
-        let context: Vec<u32> =
-            r.tokens(head.n_context).map_err(|e| ("record", e.errno()))?.iter().collect();
-        let output: Vec<u32> =
-            r.tokens(head.receipt.n_output).map_err(|e| ("record", e.errno()))?.iter().collect();
-        let jury = ReplayCall { model: info.handle as u64, head };
-        let v: ReplayVerdict = call(s, host, Op::Replay, &jury, &[&context, &output])
-            .and_then(|b| body(&b))
-            .map_err(|e| ("replay", e))?;
-        matched += v.matched as usize;
-        let d = head.digest();
-        note(format!("[TIDE-GATE] {tier}: record {:02x}{:02x}{:02x}{:02x}: {} tokens, matched {}, first diverging {}\n", d[0], d[1], d[2], d[3], v.tokens, v.matched, v.first_diverging).as_bytes());
-    }
-    note(
-        format!(
-            "[TIDE-GATE] {tier}: determinism rate {matched} of {replayed} records re-ran byte for byte\n"
-        )
-        .as_bytes(),
-    );
-    Ok(())
+    crate::gate_replay::replay(host, s, tier, info, &requests)
 }
