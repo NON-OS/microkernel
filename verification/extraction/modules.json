@@ -127,6 +127,7 @@
   "src/boot/panic/stage.rs",
   "src/bus/pci/assign/command_rule.rs",
   "src/capabilities/bits.rs",
+  "src/capabilities/core/quota.rs",
   "src/capabilities/core/step.rs",
   "src/capabilities/token/signing_key.rs",
   "src/capabilities/token/types/defs.rs",

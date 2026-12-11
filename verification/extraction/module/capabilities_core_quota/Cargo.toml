@@ -1,0 +1,12 @@
+# NONOS Operating System
+# Extraction root for src/capabilities/core/quota.rs.
+[package]
+name = "nonos_m_capabilities_core_quota"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+
