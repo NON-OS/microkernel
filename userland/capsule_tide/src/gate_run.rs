@@ -38,11 +38,9 @@ const PROMPTS: [&[u32]; 4] = [
     &[750, 15801, 1445, 1648],
 ];
 const TOKENS: u32 = 8;
-/// The records each run re-runs: as many as the four prompts.
-const REPLAYS: usize = 4;
 
 /// `count` sessions on the model, the prompts in turn, each its own seed,
-/// all riding the same waves, and the first REPLAYS records re-run.
+/// all riding the same waves, and the record of every request re-run (R7).
 pub fn sessions(
     host: &mut TideHost,
     s: &mut Service,
@@ -98,8 +96,8 @@ pub fn sessions(
         .as_bytes(),
     );
     let mut matched = 0;
-    let replayed = requests.len().min(REPLAYS);
-    for req in &requests[..replayed] {
+    let replayed = requests.len();
+    for req in &requests {
         let rec = call(s, host, Op::Record, req, &[]).map_err(|e| ("record", e))?;
         let mut r = tide_abi::Reader::new(&rec);
         let head: RecordHead = tide_abi::Body::get(&mut r).map_err(|e| ("record", e.errno()))?;
