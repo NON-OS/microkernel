@@ -58,6 +58,16 @@ impl Engine {
         self.base.cpu_class
     }
 
+    /// The answers kept for the drafter to learn from, and none left.
+    pub fn take_lessons(&mut self) -> alloc::vec::Vec<crate::adapt::Lesson> {
+        self.lessons.take()
+    }
+
+    /// Deterministic requests asked of the memo, and those it answered.
+    pub fn memo_counts(&self) -> (u64, u64) {
+        (self.memo.asked, self.memo.answered)
+    }
+
     pub fn receipt(&self, request: u64) -> Result<Receipt, i32> {
         self.receipts
             .iter()

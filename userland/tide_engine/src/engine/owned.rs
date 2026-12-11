@@ -19,7 +19,7 @@
 //! with the experts of a fitted model kept in memory beside them.
 
 use super::runner::{Resident, Runner};
-use crate::adapt::Head;
+use crate::adapt::{night, Head, Lesson, Night};
 use crate::forward::{Ctx, Row};
 use crate::kernels::Kernels;
 use crate::kv::KvCache;
@@ -61,6 +61,23 @@ impl<P: Pool> Runner for Held<P> {
 
     fn bytes_streamed(&self) -> u64 {
         0
+    }
+
+    fn learn(&mut self, lessons: &[Lesson], seed: u64, model_sha256: [u8; 32]) -> Option<Night> {
+        let store = Whole { file: &self.file };
+        let cx = Ctx {
+            pool: &self.pool,
+            kernels: self.kernels,
+            store: &store,
+            cfg: &self.cfg,
+            refs: &self.refs,
+        };
+        let mut n = night(cx, model_sha256, self.head.as_ref(), lessons, seed);
+        if let Some(head) = n.kept.take() {
+            self.head = Some(head);
+            n.kept = self.head.clone();
+        }
+        Some(n)
     }
 }
 

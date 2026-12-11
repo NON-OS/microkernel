@@ -129,6 +129,9 @@ impl Engine {
             if !r.running() {
                 let (id, receipt) = (r.id, r.receipt(&base));
                 let answer = r.memo.map(|k| (k, r.produced.clone(), r.state));
+                if self.draft.is_some() && matches!(r.state, EndState::Length | EndState::Stop) {
+                    self.lessons.keep(&s.context, r.produced.len());
+                }
                 self.keep_receipt(id, receipt);
                 if let Some((k, tokens, end)) = answer {
                     self.memo.keep(k, &tokens, end);

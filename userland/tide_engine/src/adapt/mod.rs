@@ -15,12 +15,18 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! Adapting a drafter to the machine it runs on (T11): a head adapter
 //! (`head`) trained on the tokens of the target model (`train`), kept as a
-//! file named by its digest (`file`).
+//! file named by its digest (`file`); the finished answers of the target kept
+//! as lessons (`lessons`) and learned from while the machine is idle
+//! (`night`).
 
 mod file;
 pub mod head;
+pub mod lessons;
+pub mod night;
 mod top;
 pub mod train;
 
 pub use head::{Head, CANDIDATES, RANK};
+pub use lessons::{Lesson, Lessons};
+pub use night::{night, Night};
 pub use top::top;

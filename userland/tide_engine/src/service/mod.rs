@@ -23,6 +23,7 @@ mod dispatch;
 mod host;
 mod jury;
 mod models;
+mod night;
 mod requests;
 mod sessions;
 mod sources;

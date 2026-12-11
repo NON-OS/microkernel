@@ -16,7 +16,7 @@
 //! What runs a wave rows through the model: the whole model in memory, or
 //! the tide reading it unit by unit.
 
-use crate::adapt::Head;
+use crate::adapt::{Head, Lesson, Night};
 use crate::forward::{forward_between, logits, normed, Ctx, Row};
 use crate::kv::KvCache;
 use crate::tide::{wave, IoError, Prefetch, Tide};
@@ -35,6 +35,14 @@ pub trait Runner {
 
     /// Bytes read from the drive so far: 0 for a resident model.
     fn bytes_streamed(&self) -> u64;
+
+    /// The night of a drafter (`adapt::night`) on `lessons`, keeping the adapter
+    /// it ends with when that does better; None from a runner that cannot
+    /// learn, which drafts as it did.
+    fn learn(&mut self, lessons: &[Lesson], seed: u64, model_sha256: [u8; 32]) -> Option<Night> {
+        let _ = (lessons, seed, model_sha256);
+        None
+    }
 }
 
 pub struct Resident<'a> {
