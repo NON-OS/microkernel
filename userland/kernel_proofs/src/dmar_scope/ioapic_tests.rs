@@ -16,8 +16,8 @@
 
 //! K3: the IO-APIC scopes a DRHD names, and each its requester id.
 
+use super::by_closure::source;
 use super::dmar_ioapic::{ioapic_scopes, IoapicScope, SCOPE_IOAPIC};
-use super::dmar_ioapic_source::source_id;
 
 /// A DRHD 16-byte header (the walk reads none of it), then `scopes`.
 fn drhd(scopes: &[&[u8]]) -> Vec<u8> {
@@ -66,10 +66,10 @@ fn at(start_bus: u8, hops: &[(u8, u8)]) -> IoapicScope {
 #[test]
 fn the_requester_id_follows_each_bridge() {
     let no = |_, _, _| None;
-    assert_eq!(source_id(&at(0xF0, &[(0x1F, 0)]), no), Some(0xF0F8), "Linux: 0xf0:1f.0");
+    assert_eq!(source(&at(0xF0, &[(0x1F, 0)]), no), Some(0xF0F8), "Linux: 0xf0:1f.0");
     let bridge = |b, d, f| ((b, d, f) == (0xF0, 0x1C, 4)).then_some(0x05);
-    assert_eq!(source_id(&at(0xF0, &[(0x1C, 4), (0, 2)]), bridge), Some(0x0502));
-    assert_eq!(source_id(&at(0xF0, &[(0x1C, 4), (0, 2)]), no), None, "unreadable bridge");
-    assert_eq!(source_id(&at(0, &[(32, 0)]), no), None, "device past 31");
-    assert_eq!(source_id(&at(0, &[(0, 8)]), no), None, "function past 7");
+    assert_eq!(source(&at(0xF0, &[(0x1C, 4), (0, 2)]), bridge), Some(0x0502));
+    assert_eq!(source(&at(0xF0, &[(0x1C, 4), (0, 2)]), no), None, "unreadable bridge");
+    assert_eq!(source(&at(0, &[(32, 0)]), no), None, "device past 31");
+    assert_eq!(source(&at(0, &[(0, 8)]), no), None, "function past 7");
 }

@@ -21,22 +21,29 @@
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/acpi_path.rs"]
 pub mod acpi_path;
 mod andd_tests;
+pub mod by_closure;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_andd.rs"]
 pub mod dmar_andd;
+#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_cover.rs"]
+pub mod dmar_cover;
+mod dmar_cut_tests;
+mod dmar_hostile;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_namespace_scope.rs"]
 pub mod dmar_namespace_scope;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_namespace_walk.rs"]
 pub mod dmar_namespace_walk;
+#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_parse.rs"]
+pub mod dmar_parse;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_rmrr.rs"]
 pub mod dmar_rmrr;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_rmrr_names.rs"]
 pub mod dmar_rmrr_names;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_scope_walk.rs"]
 pub mod dmar_scope_walk;
+#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_translated.rs"]
+pub mod dmar_translated;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_walk.rs"]
 pub mod dmar_walk;
-mod dmar_cut_tests;
-mod dmar_hostile;
 mod dmar_walk_tests;
 mod namespace_tests;
 mod rmrr_barred_tests;
@@ -45,30 +52,24 @@ mod rmrr_names_tests;
 mod rmrr_own_tests;
 mod rmrr_scope_tests;
 mod rmrr_tests;
-mod source_tests;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_scope.rs"]
 pub mod scope;
-#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_parse.rs"]
-pub mod dmar_parse;
-#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_cover.rs"]
-pub mod dmar_cover;
-#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_translated.rs"]
-pub mod dmar_translated;
+mod source_tests;
 // The siblings import the scope types by the file name of the kernel.
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic.rs"]
 pub mod dmar_ioapic;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_ioapic_source.rs"]
 pub mod dmar_ioapic_source;
 pub use scope as dmar_scope;
+mod cap_tests;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_keep.rs"]
 pub mod dmar_keep;
 #[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_scope_count.rs"]
 pub mod dmar_scope_count;
-#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_truncated.rs"]
-pub mod truncated;
-mod cap_tests;
 mod ioapic_tests;
 mod keep_tests;
 mod qemu_igb_tests;
 mod tests;
+#[path = "../../../../src/arch/x86_64/acpi/parser/other/dmar_truncated.rs"]
+pub mod truncated;
 mod truncated_tests;

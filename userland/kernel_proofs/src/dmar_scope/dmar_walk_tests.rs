@@ -14,11 +14,12 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+use super::by_closure::walk;
 use super::dmar_andd::parse_andd;
 use super::dmar_hostile::{table, Seed};
 use super::dmar_rmrr::{parse_rmrr, MAX_RMRR_SCOPES, RMRR_TYPE};
 use super::dmar_scope_walk::walk_scopes;
-use super::dmar_walk::{walk_structures, FIRST_STRUCTURE};
+use super::dmar_walk::FIRST_STRUCTURE;
 use super::scope::{Scope, MAX_SCOPES};
 
 #[test]
@@ -27,7 +28,7 @@ fn hostile_dmars_are_walked_whole_or_cut_and_nothing_reads_past_them() {
     for _ in 0..3000 {
         let t = table(&mut s);
         let mut at = FIRST_STRUCTURE;
-        let walked = walk_structures(&t, |kind, bytes| {
+        let walked = walk(&t, |kind, bytes| {
             // Whole, in order, its own length and kind, inside the table.
             assert_eq!(bytes.as_ptr() as usize - t.as_ptr() as usize, at);
             assert!(bytes.len() >= 4 && at + bytes.len() <= t.len());

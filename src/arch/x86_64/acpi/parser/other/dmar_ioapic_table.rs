@@ -20,7 +20,7 @@
 use spin::Mutex;
 
 use super::dmar_ioapic::{ioapic_scopes, IoapicScope, MAX_IOAPIC_SCOPES};
-use super::dmar_ioapic_source::source_id;
+use super::dmar_ioapic_source::{source_id, Secondary};
 use super::dmar_scope::DRHD_HEADER_LEN;
 
 static SCOPES: Mutex<[Option<IoapicScope>; MAX_IOAPIC_SCOPES]> =
@@ -36,9 +36,9 @@ pub fn ioapic_named(id: u8) -> bool {
 }
 
 /// The requester id of the IO-APIC whose MADT id is `id`, each bridge on
-/// its path read for its secondary bus by `secondary`; None when no DRHD
+/// its path read for its secondary bus by `bridges`; None when no DRHD
 /// names it.
-pub fn ioapic_source(id: u8, secondary: impl Fn(u8, u8, u8) -> Option<u8>) -> Option<u16> {
+pub fn ioapic_source<S: Secondary>(id: u8, bridges: &S) -> Option<u16> {
     let scope = SCOPES.lock().iter().flatten().find(|s| s.id == id).copied()?;
-    source_id(&scope, secondary)
+    source_id(&scope, bridges)
 }

@@ -24,9 +24,10 @@ use super::dmar_rmrr::RMRR_TYPE;
 /// A 36-byte SDT header, the host address width, flags and ten reserved bytes.
 pub const FIRST_STRUCTURE: usize = 48;
 
-/// The kinds firmware lists after the RMRRs: ATSR, RHSA, ANDD and SATC, in
-/// that order (the DMAR layout of VT-d, recalled, unverified).
-const AFTER_RMRR: core::ops::RangeInclusive<u16> = 2..=5;
+/// The kinds firmware lists after the RMRRs, ATSR, RHSA, ANDD and SATC in
+/// that order, are 2 to 5 (the DMAR layout of VT-d, recalled, unverified).
+const AFTER_RMRR_FIRST: u16 = 2;
+const AFTER_RMRR_LAST: u16 = 5;
 
 /// How a walk ended: cut short at a structure under four bytes or running past
 /// the table, and whether a kind listed after the RMRRs came before that, so
@@ -37,20 +38,33 @@ pub struct Walked {
     pub past_rmrr: bool,
 }
 
-/// `each(kind, structure)` for every whole structure in order, until one is
-/// not whole. Fewer than four bytes left, or only zeros (firmware pads a table
-/// out to its length), is the end of the table.
-pub fn walk_structures(table: &[u8], mut each: impl FnMut(u16, &[u8])) -> Walked {
-    let (mut at, mut past_rmrr) = (FIRST_STRUCTURE, false);
-    while let Some(head) = table.get(at..at + 4) {
-        let kind = u16::from_le_bytes([head[0], head[1]]);
-        let length = u16::from_le_bytes([head[2], head[3]]) as usize;
-        let Some(whole) = table.get(at..at + length).filter(|_| length >= 4) else {
-            let padding = table[at..].iter().all(|&b| b == 0);
+/// What a walk hands each whole structure to. A trait, not a closure, so
+/// the walk stays inside what the extraction translates.
+pub trait Each {
+    fn each(&mut self, kind: u16, structure: &[u8]);
+}
+
+/// `each.each(kind, structure)` for every whole structure in order, until one
+/// is not whole. Fewer than four bytes left, or only zeros (firmware pads a
+/// table out to its length), is the end of the table.
+pub fn walk_structures<E: Each>(table: &[u8], each: &mut E) -> Walked {
+    let mut at = FIRST_STRUCTURE;
+    let mut past_rmrr = false;
+    while at <= table.len() && table.len() - at >= 4 {
+        let kind = u16::from_le_bytes([table[at], table[at + 1]]);
+        let length = u16::from_le_bytes([table[at + 2], table[at + 3]]) as usize;
+        if length < 4 || length > table.len() - at {
+            let mut padding = true;
+            let mut j = at;
+            while j < table.len() {
+                padding = padding && table[j] == 0;
+                j += 1;
+            }
             return Walked { cut_short: !padding, past_rmrr };
-        };
-        past_rmrr |= kind != RMRR_TYPE && AFTER_RMRR.contains(&kind);
-        each(kind, whole);
+        }
+        let after = kind != RMRR_TYPE && kind >= AFTER_RMRR_FIRST && kind <= AFTER_RMRR_LAST;
+        past_rmrr = past_rmrr || after;
+        each.each(kind, &table[at..at + length]);
         at += length;
     }
     Walked { cut_short: false, past_rmrr }

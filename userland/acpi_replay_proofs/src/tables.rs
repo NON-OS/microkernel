@@ -6,10 +6,7 @@
 //! take raw pointers; what keeps them inside the table is `structures`, and
 //! that is what is replayed here.
 
-use crate::kernel::dmar_andd::{parse_andd, ANDD_TYPE};
-use crate::kernel::dmar_parse::parse_drhd;
-use crate::kernel::dmar_rmrr::{parse_rmrr, RMRR_TYPE};
-use crate::kernel::dmar_scope::UnitScope;
+use crate::dmar_counts::DmarCounts;
 use crate::kernel::dmar_walk::walk_structures;
 use crate::kernel::fadt_decode::decode_fadt;
 use crate::kernel::ivhd_scope::{spans, Span, MAX_SPANS};
@@ -21,7 +18,6 @@ use crate::outcome::Outcome::{self, Refused, Taken};
 const MAX_TABLE_BYTES: usize = 1 << 20;
 const MAX_FADT_BYTES: usize = 1024;
 const MAX_IVRS_BYTES: usize = 64 * 1024;
-const DRHD_TYPE: u16 = 0;
 
 pub fn checksum_ok(t: &[u8]) -> bool {
     t.iter().fold(0u8, |s, b| s.wrapping_add(*b)) == 0
@@ -69,26 +65,15 @@ pub fn dmar(t: &[u8]) -> Outcome {
     if !checksum_ok(t) {
         return Refused("dmar-checksum");
     }
-    let (mut units, mut declined, mut rmrr, mut andd) = (0usize, 0usize, 0usize, 0usize);
-    let walked = walk_structures(cut(t, MAX_TABLE_BYTES), |kind, bytes| match kind {
-        DRHD_TYPE => {
-            let mut scope: UnitScope = UnitScope::EMPTY;
-            if parse_drhd(bytes, &mut scope) {
-                units += 1;
-            } else {
-                declined += 1;
-            }
-        }
-        RMRR_TYPE => rmrr += usize::from(parse_rmrr(bytes).is_some()),
-        ANDD_TYPE => andd += usize::from(parse_andd(bytes).is_some()),
-        _ => {}
-    });
+    let mut n = DmarCounts::default();
+    let walked = walk_structures(cut(t, MAX_TABLE_BYTES), &mut n);
     if walked.cut_short {
         return Refused("dmar-cut-short");
     }
-    if units == 0 {
+    if n.units == 0 {
         return Refused("dmar-no-unit");
     }
+    let DmarCounts { units, declined, rmrr, andd } = n;
     Taken(format!("{units} units ({declined} declined), {rmrr} RMRR, {andd} ANDD"))
 }
 

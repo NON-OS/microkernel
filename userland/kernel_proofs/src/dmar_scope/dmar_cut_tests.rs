@@ -14,7 +14,8 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::dmar_walk::{walk_structures, Walked, FIRST_STRUCTURE};
+use super::by_closure::walk;
+use super::dmar_walk::{Walked, FIRST_STRUCTURE};
 
 fn structure(kind: u16, length: u16) -> Vec<u8> {
     let mut v = kind.to_le_bytes().to_vec();
@@ -31,15 +32,15 @@ fn a_cut_after_the_rmrrs_hides_none_of_them_and_one_before_may() {
     t.extend(structure(1, 24));
     let before = [t.as_slice(), &bad].concat();
     let cut = |past_rmrr| Walked { cut_short: true, past_rmrr };
-    assert_eq!(walk_structures(&before, |_, _| {}), cut(false), "an RMRR may follow");
+    assert_eq!(walk(&before, |_, _| {}), cut(false), "an RMRR may follow");
     t.extend(structure(2, 8));
     let after = [t.as_slice(), &bad].concat();
-    assert_eq!(walk_structures(&after, |_, _| {}), cut(true), "an ATSR came first");
-    assert_eq!(walk_structures(&t, |_, _| {}), Walked { cut_short: false, past_rmrr: true });
+    assert_eq!(walk(&after, |_, _| {}), cut(true), "an ATSR came first");
+    assert_eq!(walk(&t, |_, _| {}), Walked { cut_short: false, past_rmrr: true });
     // A kind no layout names says nothing about where the RMRRs are.
     let odd = [vec![0u8; FIRST_STRUCTURE], structure(9, 8), bad.to_vec()].concat();
-    assert_eq!(walk_structures(&odd, |_, _| {}), cut(false));
+    assert_eq!(walk(&odd, |_, _| {}), cut(false));
     // Zeros out to the length of the table are padding, not a structure cut short.
     let padded = [t.as_slice(), &[0u8; 12]].concat();
-    assert_eq!(walk_structures(&padded, |_, _| {}), Walked { cut_short: false, past_rmrr: true });
+    assert_eq!(walk(&padded, |_, _| {}), Walked { cut_short: false, past_rmrr: true });
 }

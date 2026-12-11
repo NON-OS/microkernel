@@ -9,6 +9,7 @@ extern crate alloc;
 
 pub mod aml;
 pub mod corpus;
+mod dmar_counts;
 pub mod hardware;
 
 // The rule of the kernel for values that cross its typed user copies; the kernel

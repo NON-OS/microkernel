@@ -58,9 +58,17 @@ pub(super) fn program_remapped(gsi: u32, rte: Rte) -> IoApicResult<u16> {
 /// DRHD scope naming its MADT id.
 fn source_of(gsi_base: u32) -> Option<u16> {
     use crate::arch::x86_64::acpi::parser::other::ioapic_source;
-    use crate::drivers::pci::config::read8;
-    use crate::drivers::pci::constants::CFG_SECONDARY_BUS;
     let all = crate::arch::x86_64::acpi::ioapics();
     let id = all.iter().find(|io| io.gsi_base == gsi_base)?.id;
-    ioapic_source(id, |b, d, f| read8(b, d, f, CFG_SECONDARY_BUS).ok())
+    ioapic_source(id, &ConfigSpace)
+}
+
+/// The secondary bus of a bridge, read from its PCI configuration space.
+struct ConfigSpace;
+
+impl crate::arch::x86_64::acpi::parser::other::Secondary for ConfigSpace {
+    fn secondary(&self, bus: u8, device: u8, function: u8) -> Option<u8> {
+        use crate::drivers::pci::constants::CFG_SECONDARY_BUS;
+        crate::drivers::pci::config::read8(bus, device, function, CFG_SECONDARY_BUS).ok()
+    }
 }

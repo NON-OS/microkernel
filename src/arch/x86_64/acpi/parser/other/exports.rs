@@ -21,6 +21,7 @@ pub use super::dmar_tables::dmar_ats::ats_structures;
 pub use super::dmar_tables::dmar_flags::{
     dmar_address_width, dmar_intr_remap, dmar_platform_opt_in, dmar_x2apic_opt_out,
 };
+pub use super::dmar_tables::dmar_ioapic_source::Secondary;
 pub use super::dmar_tables::dmar_ioapic_table::{ioapic_named, ioapic_source};
 pub use super::dmar_tables::dmar_namespace_lookup::{
     namespace_devices, namespace_dropped, namespace_requester,

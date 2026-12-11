@@ -18,11 +18,11 @@
 //! held to each parser rules here, the bounds of the walk in dmar_tests.
 
 use super::admit::admitted;
+use crate::dmar_scope::by_closure::walk;
 use crate::dmar_scope::dmar_andd::{parse_andd, MAX_NAME};
 use crate::dmar_scope::dmar_parse::parse_drhd;
 use crate::dmar_scope::dmar_rmrr::{parse_rmrr, MAX_RMRR_SCOPES, RMRR_MAX};
 use crate::dmar_scope::dmar_scope::{UnitScope, MAX_PATH};
-use crate::dmar_scope::dmar_walk::walk_structures;
 
 /// Where each structure handed on lay, whether the walk was cut short,
 /// whether every parser kept its rules, and which kinds one kept (bit 0
@@ -58,7 +58,7 @@ fn parsed(kind: u16, s: &[u8]) -> Option<bool> {
 pub fn read(t: &[u8]) -> Option<Seen> {
     let t = admitted(t)?;
     let (base, mut seen) = (t.as_ptr() as usize, Seen { sound: true, ..Seen::default() });
-    let walked = walk_structures(t, |kind, s| {
+    let walked = walk(t, |kind, s| {
         let at = s.as_ptr() as usize - base;
         seen.at.push((at, at + s.len()));
         if let Some(sound) = parsed(kind, s) {

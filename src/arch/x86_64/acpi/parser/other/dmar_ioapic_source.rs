@@ -19,17 +19,38 @@
 use super::dmar_ioapic::IoapicScope;
 use super::dmar_scope::MAX_PATH;
 
+/// The secondary bus behind the bridge at `bus`/`device`/`function`, None
+/// when it cannot be read. A trait, not a closure, so `source_id` stays
+/// inside what the extraction translates.
+pub trait Secondary {
+    fn secondary(&self, bus: u8, device: u8, function: u8) -> Option<u8>;
+}
+
 /// The requester id: the last hop device and function on the bus the path
-/// reaches, each bridge before it read for its secondary bus by `secondary`
+/// reaches, each bridge before it read for its secondary bus by `bridges`
 /// (VT-d 8.3.1).
-pub fn source_id(s: &IoapicScope, secondary: impl Fn(u8, u8, u8) -> Option<u8>) -> Option<u16> {
+pub fn source_id<S: Secondary>(s: &IoapicScope, bridges: &S) -> Option<u16> {
     let n = s.path_len as usize;
-    if n == 0 || n > MAX_PATH || s.path[..n].iter().any(|&(d, f)| d > 31 || f > 7) {
+    if n == 0 || n > MAX_PATH {
         return None;
     }
+    let mut i = 0;
+    while i < n {
+        let (d, f) = s.path[i];
+        if d > 31 || f > 7 {
+            return None;
+        }
+        i += 1;
+    }
     let mut bus = s.start_bus;
-    for &(d, f) in &s.path[..n - 1] {
-        bus = secondary(bus, d, f)?;
+    let mut i = 0;
+    while i + 1 < n {
+        let (d, f) = s.path[i];
+        bus = match bridges.secondary(bus, d, f) {
+            Some(b) => b,
+            None => return None,
+        };
+        i += 1;
     }
     let (d, f) = s.path[n - 1];
     Some((bus as u16) << 8 | (d as u16) << 3 | f as u16)

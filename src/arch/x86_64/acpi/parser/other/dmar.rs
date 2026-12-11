@@ -19,10 +19,21 @@ use core::ptr;
 
 use super::dmar_entry::entry;
 use super::dmar_rmrr_store::rmrr_cut_short;
-use super::dmar_walk::walk_structures;
+use super::dmar_walk::{walk_structures, Each};
 use crate::arch::x86_64::acpi::parser::phys::mapped_table;
 use crate::arch::x86_64::acpi::parser::state::TableRegistry;
 use crate::arch::x86_64::acpi::tables::{Dmar, SIG_DMAR};
+
+/// Each structure to its parser, remembering whether a DRHD was among them.
+struct Units {
+    found_drhd: bool,
+}
+
+impl Each for Units {
+    fn each(&mut self, kind: u16, structure: &[u8]) {
+        self.found_drhd |= entry(kind, structure);
+    }
+}
 
 pub fn parse_dmar(registry: &mut TableRegistry) {
     let Some(&addr) = registry.tables.get(&SIG_DMAR) else { return };
@@ -43,8 +54,8 @@ pub fn parse_dmar(registry: &mut TableRegistry) {
         super::dmar_flags::record(dmar.flags);
         super::dmar_flags::record_width(dmar.host_address_width);
     }
-    let mut found_drhd = false;
-    let walked = walk_structures(table, |kind, bytes| found_drhd |= entry(kind, bytes));
+    let mut units = Units { found_drhd: false };
+    let walked = walk_structures(table, &mut units);
     if walked.cut_short {
         // What follows is unread: a unit there would be left off. A cut
         // after the RMRRs hid none of them; before, any could be missing.
@@ -55,7 +66,7 @@ pub fn parse_dmar(registry: &mut TableRegistry) {
             rmrr_cut_short();
         }
     }
-    if !found_drhd {
+    if !units.found_drhd {
         return;
     }
     #[cfg(feature = "nonos-arch-iommu")]
