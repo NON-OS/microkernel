@@ -19,22 +19,28 @@ use core::arch::asm;
 
 #[inline]
 pub fn lfence() {
+    // SAFETY: LFENCE only orders loads and instruction issue; it writes no memory. Not `nomem`: the
+    // compiler must not move its own accesses across the fence either.
     unsafe {
-        asm!("lfence", options(nomem, nostack));
+        asm!("lfence", options(nostack));
     }
 }
 
 #[inline]
 pub fn mfence() {
+    // SAFETY: MFENCE only orders loads and stores; it writes no memory. Not `nomem`: the
+    // compiler must not move its own accesses across the fence either.
     unsafe {
-        asm!("mfence", options(nomem, nostack));
+        asm!("mfence", options(nostack));
     }
 }
 
 #[inline]
 pub fn sfence() {
+    // SAFETY: SFENCE only orders stores; it writes no memory. Not `nomem`: the
+    // compiler must not move its own accesses across the fence either.
     unsafe {
-        asm!("sfence", options(nomem, nostack));
+        asm!("sfence", options(nostack));
     }
 }
 

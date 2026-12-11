@@ -20,6 +20,7 @@ pub use crate::arch::x86_64::interrupt::irq_flag::{cli, sti};
 
 #[inline]
 pub fn hlt() {
+    // SAFETY: HLT only waits for an interrupt; it writes no memory.
     unsafe {
         asm!("hlt", options(nomem, nostack, preserves_flags));
     }

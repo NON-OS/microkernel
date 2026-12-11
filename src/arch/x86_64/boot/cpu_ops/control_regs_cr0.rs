@@ -19,6 +19,7 @@ use core::arch::asm;
 #[inline]
 pub fn read_cr0() -> u64 {
     let value: u64;
+    // SAFETY: a MOV from CR0 at ring 0 copies the register; it changes no state.
     unsafe {
         asm!("mov {}, cr0", out(reg) value, options(nomem, nostack, preserves_flags));
     }
@@ -33,6 +34,7 @@ pub unsafe fn write_cr0(value: u64) {
 #[inline]
 pub fn read_cr2() -> u64 {
     let value: u64;
+    // SAFETY: a MOV from CR2 at ring 0 copies the register; it changes no state.
     unsafe {
         asm!("mov {}, cr2", out(reg) value, options(nomem, nostack, preserves_flags));
     }
@@ -42,6 +44,7 @@ pub fn read_cr2() -> u64 {
 #[inline]
 pub fn read_cr3() -> u64 {
     let value: u64;
+    // SAFETY: a MOV from CR3 at ring 0 copies the register; it changes no state.
     unsafe {
         asm!("mov {}, cr3", out(reg) value, options(nomem, nostack, preserves_flags));
     }

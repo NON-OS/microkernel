@@ -20,6 +20,7 @@ use core::arch::asm;
 #[cfg(target_arch = "x86_64")]
 #[inline(always)]
 pub fn cpu_yield() {
+    // SAFETY: HLT only waits for an interrupt; it writes no memory.
     unsafe {
         asm!("hlt", options(nomem, nostack));
     }

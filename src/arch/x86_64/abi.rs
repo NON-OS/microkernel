@@ -49,6 +49,8 @@ impl ArchOps for X86_64 {
     #[inline(always)]
     fn interrupts_enabled() -> bool {
         let rflags: u64;
+        // SAFETY: PUSHFQ and POP copy RFLAGS through the stack slot they balance; nothing else is
+        // written.
         unsafe {
             asm!("pushfq; pop {}", out(reg) rflags, options(nomem, preserves_flags));
         }

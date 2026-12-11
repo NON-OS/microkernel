@@ -20,6 +20,7 @@ use core::arch::asm;
 #[inline]
 pub(crate) fn read_cr2() -> u64 {
     let value: u64;
+    // SAFETY: a MOV from CR2 at ring 0 copies the register; it changes no state.
     unsafe {
         asm!("mov {}, cr2", out(reg) value, options(nomem, nostack, preserves_flags));
     }

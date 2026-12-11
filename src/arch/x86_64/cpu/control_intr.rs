@@ -26,6 +26,7 @@ pub fn pause() {
 
 #[inline]
 pub fn hlt() {
+    // SAFETY: HLT only waits for an interrupt; it writes no memory.
     unsafe {
         asm!("hlt", options(nomem, nostack));
     }
@@ -36,6 +37,8 @@ pub use crate::arch::x86_64::interrupt::irq_flag::{cli, sti};
 #[inline]
 pub fn interrupts_enabled() -> bool {
     let flags: u64;
+    // SAFETY: PUSHFQ and POP copy RFLAGS through the stack slot they balance; nothing else is
+    // written.
     unsafe {
         asm!(
             "pushfq",

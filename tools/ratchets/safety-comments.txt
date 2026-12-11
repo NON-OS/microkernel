@@ -95,7 +95,6 @@ bare 3 src/arch/aarch64/security/mte/tag.rs
 bare 1 src/arch/aarch64/security/spectre/load.rs
 bare 1 src/arch/aarch64/timer/control.rs
 bare 1 src/arch/cache_line_ops.rs
-bare 1 src/arch/cpu/cpu_yield.rs
 bare 1 src/arch/cpu/disable_interrupts.rs
 bare 1 src/arch/cpu/enable_interrupts.rs
 bare 1 src/arch/cpu/idle_cpu.rs
@@ -130,7 +129,7 @@ bare 1 src/arch/riscv64/sbi/rfence/sfence_vma.rs
 bare 1 src/arch/riscv64/sbi/rfence/sfence_vma_asid.rs
 bare 2 src/arch/riscv64/uart/ns16550/device.rs
 bare 1 src/arch/trap/contract/backend_riscv64/halt_forever.rs
-bare 3 src/arch/x86_64/abi.rs
+bare 2 src/arch/x86_64/abi.rs
 bare 3 src/arch/x86_64/acpi/parser/madt/entries.rs
 bare 2 src/arch/x86_64/acpi/parser/madt/x2apic.rs
 bare 1 src/arch/x86_64/acpi/parser/root_rsdt.rs
@@ -138,16 +137,11 @@ bare 1 src/arch/x86_64/acpi/parser/root_xsdt.rs
 bare 3 src/arch/x86_64/acpi/parser/rsdp.rs
 bare 1 src/arch/x86_64/acpi/tables/rsdp_extended.rs
 bare 1 src/arch/x86_64/acpi/tables/slit/table.rs
-bare 3 src/arch/x86_64/boot/cpu_ops/control_regs_cr0.rs
-bare 2 src/arch/x86_64/boot/cpu_ops/control_regs_cr4.rs
-bare 1 src/arch/x86_64/boot/cpu_ops/intrinsics_interrupt.rs
 bare 2 src/arch/x86_64/context/switch/first_entry.rs
 bare 1 src/arch/x86_64/context/switch/kernel_thread.rs
 bare 2 src/arch/x86_64/context/switch/resume.rs
 bare 1 src/arch/x86_64/context/switch/user_rsp.rs
 bare 1 src/arch/x86_64/cpu/api_init.rs
-bare 3 src/arch/x86_64/cpu/control_fence.rs
-bare 2 src/arch/x86_64/cpu/control_intr.rs
 bare 1 src/arch/x86_64/cpu/frequency_pit.rs
 bare 2 src/arch/x86_64/cpu/msr_core.rs
 bare 1 src/arch/x86_64/cpu/state_init.rs
@@ -157,7 +151,7 @@ bare 1 src/arch/x86_64/gdt/percpu_load.rs
 bare 2 src/arch/x86_64/gdt/segments.rs
 bare 1 src/arch/x86_64/gdt/syscall.rs
 bare 1 src/arch/x86_64/idt/entry_types.rs
-bare 3 src/arch/x86_64/idt/handlers/utils_io.rs
+bare 2 src/arch/x86_64/idt/handlers/utils_io.rs
 bare 1 src/arch/x86_64/idt/state.rs
 bare 2 src/arch/x86_64/interrupt/apic/init.rs
 bare 1 src/arch/x86_64/interrupt/apic/init_xapic.rs
@@ -178,7 +172,7 @@ bare 1 src/arch/x86_64/multiboot/platform_detect.rs
 bare 1 src/arch/x86_64/paging/clear_low_half.rs
 bare 1 src/arch/x86_64/paging/read_cr3.rs
 bare 1 src/arch/x86_64/pat/program.rs
-bare 2 src/arch/x86_64/smm/hw/cr.rs
+bare 1 src/arch/x86_64/smm/hw/cr.rs
 bare 2 src/arch/x86_64/smm/hw/msr.rs
 bare 1 src/arch/x86_64/smm/manager/monitor.rs
 bare 2 src/arch/x86_64/smm/manager/protection_amd.rs
