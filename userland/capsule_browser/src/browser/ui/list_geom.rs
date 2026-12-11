@@ -20,7 +20,7 @@ use nonos_toolkit::widgets::SectionHeader;
 
 pub use super::list_parts::{max_scroll, middle_pills};
 use super::rect::Rect;
-use super::settings_cells::px;
+use super::settings_cells::{body_extra, px};
 
 const BAND: u32 = 168;
 pub(super) const BOTTOM: u32 = 32;
@@ -54,7 +54,7 @@ impl ListGeom {
         let head_h = SectionHeader::new("").note("").size().1 as i32;
         let head = Rect::new(frame.x, px(TITLE_Y), fw, head_h);
         let (pills_y, pill_h) = (px(PILLS_Y), scale().px(PILL_H) as i32);
-        let (band, row_h, scroll) = (px(BAND), px(ROW_H), scroll.max(0));
+        let (band, row_h, scroll) = (px(BAND), px(ROW_H) + 2 * body_extra(), scroll.max(0));
         ListGeom { frame, head, pills_y, pill_h, band, row_h, scroll }
     }
 

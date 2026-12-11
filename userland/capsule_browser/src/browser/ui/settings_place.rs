@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 
 use super::rect::Rect;
-use super::settings_cells::{ctl_h, field_row, push_ctl, px, size_row, GAP};
+use super::settings_cells::{body_extra, ctl_h, field_row, push_ctl, px, size_row, GAP};
 use super::settings_rows::{Item, Kind};
 use super::settings_table::Row;
 
@@ -40,8 +40,8 @@ pub struct Cursor {
 /// right of it, a control tall. A labelled row after the first, `rule`, has
 /// a hairline across the card above it.
 pub fn place(at: &mut Cursor, row: &Row, rule: bool, out: &mut Vec<Item>) {
-    let (pad, gap, ch, rh) = (px(PAD), px(GAP), ctl_h(), px(ROW_H));
-    let h = if matches!(row, Row::Field(..)) { px(FIELD_ROW_H) } else { rh };
+    let (pad, gap, ch, rh) = (px(PAD), px(GAP), ctl_h(), px(ROW_H) + 2 * body_extra());
+    let h = if matches!(row, Row::Field(..)) { px(FIELD_ROW_H) + 3 * body_extra() } else { rh };
     let inner = Rect::new(at.frame.x + pad, at.y, (at.frame.w - 2 * pad).max(0), h);
     let lw = px(LABEL_W).min(inner.w / 3);
     let y = inner.y + (rh - ch) / 2;

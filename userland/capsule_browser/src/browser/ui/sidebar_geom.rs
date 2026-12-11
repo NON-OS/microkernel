@@ -16,12 +16,11 @@
 
 use alloc::vec::Vec;
 
-use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::NAV_H;
 
 use super::group_rows;
 use super::rect::Rect;
-use super::settings_cells::px;
+use super::settings_cells::{body_band, px};
 use super::sidebar_parts::section;
 pub use super::sidebar_parts::{brand, dividers, groups_head};
 
@@ -56,9 +55,10 @@ pub(super) const UPPER: [RowKind; 2] = [RowKind::Start, RowKind::Tabs];
 pub(super) const LOWER: [RowKind; 4] =
     [RowKind::Bookmarks, RowKind::Reader, RowKind::Downloads, RowKind::History];
 
-/// The height of a row: those of a `NavItem`, at the display scale.
+/// The height of a row: those of a `NavItem`, at the display scale, grown to hold its
+/// label at the chosen text size.
 pub fn row_h() -> i32 {
-    scale().px(NAV_H) as i32
+    body_band(NAV_H, 8)
 }
 
 fn row(rail: bool, side: Rect, y: i32, kind: RowKind) -> Row {

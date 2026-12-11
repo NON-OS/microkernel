@@ -26,7 +26,7 @@ const HEAD_H: u32 = 28;
 const GAP: u32 = 2;
 
 fn head_h() -> i32 {
-    scale().px(HEAD_H) as i32
+    super::settings_cells::body_band(HEAD_H, 6)
 }
 
 fn step() -> i32 {

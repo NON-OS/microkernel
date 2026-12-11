@@ -18,6 +18,8 @@ use alloc::vec::Vec;
 
 use nonos_toolkit::design::scale::scale;
 use nonos_toolkit::design::size::CONTROL_H;
+use nonos_toolkit::design::text_role::TextRole;
+use nonos_toolkit::font::ttf::{band, line_extra};
 
 use super::rect::Rect;
 use super::settings_rows::{Control, Field, Item, Kind, Line};
@@ -32,9 +34,22 @@ pub fn px(n: u32) -> i32 {
     scale().px(n) as i32
 }
 
-/// The height of every control on the page: those of a toolkit button.
+/// The height of every control on the page: those of a toolkit button, grown to
+/// hold its label at the chosen text size.
 pub fn ctl_h() -> i32 {
-    px(CONTROL_H)
+    body_band(CONTROL_H, 8)
+}
+
+/// `base` logical pixels, or a body line and `air` when that is taller.
+pub fn body_band(base: u32, air: u32) -> i32 {
+    let s = scale();
+    band(s.px(base), s.font(TextRole::Body.px()), 1, s.px(air)) as i32
+}
+
+/// What the chosen text size adds to a body line: a box laid out for the
+/// usual text grows by this for each line it holds.
+pub fn body_extra() -> i32 {
+    line_extra(scale().font(TextRole::Body.px())) as i32
 }
 
 pub fn push_ctl(out: &mut Vec<Item>, c: Control, rect: Rect) {
@@ -52,7 +67,7 @@ pub fn field_row(out: &mut Vec<Item>, ctl: Rect, f: Field, cs: &[Control], hint:
         let x = ctl.x + fw + gap + i as i32 * (bw + gap);
         push_ctl(out, *c, Rect::new(x, ctl.y, bw, h));
     }
-    let line = Rect::new(ctl.x, ctl.bottom() + px(2), ctl.w, px(HINT_H));
+    let line = Rect::new(ctl.x, ctl.bottom() + px(2), ctl.w, body_band(HINT_H, 6));
     out.push(Item { kind: Kind::Line(hint), rect: line });
 }
 
