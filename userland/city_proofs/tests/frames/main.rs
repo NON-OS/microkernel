@@ -19,6 +19,7 @@
 extern crate alloc;
 
 mod ascii;
+mod ascii_over;
 mod bloom_row;
 mod blueprint;
 mod bounds;

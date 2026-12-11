@@ -26,6 +26,8 @@ extern crate alloc;
 
 pub mod ascii;
 pub mod ascii_face;
+pub mod ascii_letters;
+pub mod ascii_over;
 pub mod avatar;
 pub mod bloom;
 pub mod cache;
@@ -47,6 +49,7 @@ pub mod hall;
 pub mod harbour;
 pub mod iso;
 pub mod lamps;
+pub mod marks;
 pub mod light;
 pub mod palette;
 pub mod paths;

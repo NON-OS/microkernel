@@ -41,6 +41,10 @@ pub struct Neon {
     pub focus: bool,
     /// What `out` was lit from, so an unchanged G-buffer keeps it (cache.rs).
     pub lit: super::cache::Lit,
+    /// The names and the agents the last frame showed, where it put them,
+    /// for the ASCII look to set over the type (marks.rs).
+    pub names: Vec<super::marks::Mark>,
+    pub agents: Vec<super::marks::Agent>,
 }
 
 /// Where building `id` stands: its plot middle, in units.
@@ -58,6 +62,8 @@ impl Neon {
             out: Vec::new(),
             focus: true,
             lit: super::cache::Lit::default(),
+            names: Vec::new(),
+            agents: Vec::new(),
         }
     }
 
@@ -96,9 +102,12 @@ impl Neon {
         super::hall::draw(&mut self.g, &view, city, now);
         super::harbour::draw(&mut self.g, &view, &city.ships, now);
         super::plant::draw(&mut self.g, &view, city.power.load_permille, now);
-        for p in crowd(city, now) {
-            super::avatar::draw(&mut self.g, &view, &p);
+        let people = crowd(city, now);
+        for p in &people {
+            super::avatar::draw(&mut self.g, &view, p);
         }
+        self.agents = super::marks::agents(&people, &view);
+        self.names = super::marks::names(city, &view);
         street_lights(&mut self.g, &view, &tiles, city.power.load_permille, now);
         super::sea::sea(&mut self.g, &view);
         // The same G-buffer lights to the same frame: keep the last one.

@@ -18,7 +18,8 @@
 //! as bright as the cell, or a stroke along an edge through it, in the
 //! colour of its brightest pixel over a dim ground of its own colour.
 
-use super::ascii_face::{FACE, FALLING, FLAT, RAMP, RISING, UPRIGHT};
+use super::ascii_face::{FALLING, FLAT, RAMP, RISING, UPRIGHT};
+use super::ascii_letters::rows as rows_of;
 use super::render::Neon;
 
 /// The size of a cell in picture pixels.
@@ -94,10 +95,13 @@ pub fn set(pixels: &[u32]) -> Type {
 
 impl Neon {
     /// The picture set in type `k` times larger into `px` (`stride` words a
-    /// row, `w` by `h`), its top left at (ox, oy): as `present`, in cells.
+    /// row, `w` by `h`), its top left at (ox, oy): as `present`, in cells,
+    /// with the names and agents the frame found set over them.
     pub fn present_ascii(&self, px: &mut [u32], stride: usize, (w, h): (usize, usize), (ox, oy): (usize, usize), k: usize) {
         let (k, (cw, ch)) = (k.max(1), CELL);
         let (pw, ph) = (self.g.w, self.g.h);
+        let (cols, rows) = (pw.div_ceil(cw), ph.div_ceil(ch));
+        let mut types = alloc::vec::Vec::with_capacity(cols * rows);
         let mut cell = alloc::vec::Vec::with_capacity(cw * ch);
         for cy in (0..ph).step_by(ch) {
             for cx in (0..pw).step_by(cw) {
@@ -105,21 +109,25 @@ impl Neon {
                 for y in cy..(cy + ch).min(ph) {
                     cell.extend_from_slice(&self.out[y * pw + cx..y * pw + (cx + cw).min(pw)]);
                 }
-                let t = set(&cell);
-                let glyph = &FACE[t.face as usize];
-                let (sw, sh) = (((cx + cw).min(pw) - cx) * k, ((cy + ch).min(ph) - cy) * k);
-                for dy in 0..sh {
-                    let y = oy + cy * k + dy;
-                    if y >= h {
-                        break;
-                    }
-                    let bits = glyph[dy * 16 / (ch * k)];
-                    for dx in 0..sw {
-                        let x = ox + cx * k + dx;
-                        let lit = bits >> (7 - dx * 8 / (cw * k)) & 1 == 1;
-                        if let Some(p) = px.get_mut(y * stride + x).filter(|_| x < w) {
-                            *p = 0xFF00_0000 | if lit { t.ink } else { t.ground };
-                        }
+                types.push(set(&cell));
+            }
+        }
+        super::ascii_over::over(&mut types, cols, &self.names, &self.agents);
+        for (i, t) in types.iter().enumerate() {
+            let (cx, cy) = (i % cols * cw, i / cols * ch);
+            let glyph = rows_of(t.face);
+            let (sw, sh) = (((cx + cw).min(pw) - cx) * k, ((cy + ch).min(ph) - cy) * k);
+            for dy in 0..sh {
+                let y = oy + cy * k + dy;
+                if y >= h {
+                    break;
+                }
+                let bits = glyph[dy * 16 / (ch * k)];
+                for dx in 0..sw {
+                    let x = ox + cx * k + dx;
+                    let lit = bits >> (7 - dx * 8 / (cw * k)) & 1 == 1;
+                    if let Some(p) = px.get_mut(y * stride + x).filter(|_| x < w) {
+                        *p = 0xFF00_0000 | if lit { t.ink } else { t.ground };
                     }
                 }
             }
