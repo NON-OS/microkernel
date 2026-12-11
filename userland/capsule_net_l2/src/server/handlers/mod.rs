@@ -18,6 +18,7 @@ pub mod arp_resolve;
 pub mod get_link;
 pub mod get_mac;
 pub mod health;
+pub mod list_sent;
 pub mod poll_frame;
 pub mod send_frame;
 pub mod set_ip;

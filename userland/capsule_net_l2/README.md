@@ -55,6 +55,13 @@ requests carry the 20-byte header shared by the stack capsules, magic
 | `OP_POLL_FRAME` | 5 | `net.ip`, `net.dhcp.client` | take one received frame |
 | `OP_ARP_RESOLVE` | 6 | anyone | IPv4 to MAC, from the cache or by asking |
 | `OP_SET_IP` | 7 | `net.dhcp.client` | the address ARP answers for |
+| `OP_LIST_SENT` | 8 | `app.settings` and its two instance names | a page of the sent ledger |
+
+every frame handed to the NIC is first counted in the sent ledger
+(`src/sent/`): one entry per sender and destination (protocol, IPv4 address,
+port), with when it was first and last sent to since boot, its frames and its
+bytes. it is held in memory only, at most 64 destinations, the one sent to
+longest ago dropped and counted past that. only the Settings app may read it.
 
 `src/server/authz.rs` compares the pid of the sender with the pid the registry bound
 to the named service. the errnos are in `src/protocol/errno.rs`: `E_NO_LINK`,
@@ -141,8 +148,9 @@ no packet buffers beyond the single request and reply slabs the runner holds.
 
 ## Release evidence
 
-`userland/l2_proofs` runs the request header decode and the reply a refused
-frame gets. `userland/net_proofs` runs the ARP parser and the learning rules.
+`userland/l2_proofs` runs the request header decode, the reply a refused
+frame gets, and the sent ledger: the frame reader, the counts, the drop of the
+stalest entry and the pages. `userland/net_proofs` runs the ARP parser and the learning rules.
 the `microkernel-net-l2` through `microkernel-net-ntp` profiles and the
 `microkernel-input-e2e-ps2` image boot the capsule against a real NIC driver
 capsule.
@@ -151,8 +159,8 @@ capsule.
 
 - [ ] `CAPSULE_REQUIRED_CAPS` unchanged at `0x0001c`, kernel mirror requests the
       same three caps.
-- [ ] the seven ops answer, and authz refuses `OP_SEND_FRAME`, `OP_POLL_FRAME`
-      and `OP_SET_IP` to a sender that is not the bound owner.
+- [ ] the eight ops answer, and authz refuses `OP_SEND_FRAME`, `OP_POLL_FRAME`,
+      `OP_SET_IP` and `OP_LIST_SENT` to a sender that is not the bound owner.
 - [ ] ARP learns only solicited, neighbour-valid bindings and never rebinds.
 - [ ] `l2_proofs` and `net_proofs` pass.
 

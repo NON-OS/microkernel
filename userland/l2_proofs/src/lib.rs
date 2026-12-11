@@ -26,5 +26,10 @@ pub mod protocol;
 // The reply a refused frame is answered with; not the handlers or the loop.
 pub mod server;
 
+// The sent ledger: the frame reader, the counts and the page.
+pub mod sent;
+
 #[cfg(test)]
 mod refusal_tests;
+#[cfg(test)]
+mod sent_tests;

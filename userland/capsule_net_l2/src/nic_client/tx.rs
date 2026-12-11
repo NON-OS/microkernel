@@ -18,6 +18,8 @@ use alloc::vec;
 
 use nonos_libc::mk_ipc_call;
 
+use crate::sent::flow::By;
+
 use super::header::{parse_response, write_request};
 use super::seq;
 use super::wire::{NIC_HDR_LEN, OP_TX_PACKET};
@@ -29,7 +31,10 @@ pub enum TxError {
     Refused,
 }
 
-pub fn send_frame(nic_port: u32, frame: &[u8]) -> Result<(), TxError> {
+/// Hands `frame` from `by` to the NIC, counted in the sent ledger first, so
+/// no frame leaves that the ledger does not hold.
+pub fn send_frame(nic_port: u32, by: By, frame: &[u8]) -> Result<(), TxError> {
+    crate::sent::note(by, frame);
     let total = NIC_HDR_LEN + frame.len();
     let mut req = vec![0u8; total];
     let rid = seq::next();

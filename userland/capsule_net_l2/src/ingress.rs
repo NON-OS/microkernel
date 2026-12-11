@@ -23,6 +23,7 @@
 use crate::arp::{on_inbound as arp_on_inbound, Iface};
 use crate::ethernet::{payload_of, EthHeader, ETHERTYPE_ARP};
 use crate::nic_client::send_frame as nic_send;
+use crate::sent::flow::By;
 use crate::state::STATE;
 
 pub fn observe(frame: &[u8]) {
@@ -43,7 +44,7 @@ pub fn observe(frame: &[u8]) {
     if let Some(r) = reply {
         let nic = STATE.nic_port();
         if nic != 0 {
-            let _ = nic_send(nic, &r.bytes);
+            let _ = nic_send(nic, By::L2, &r.bytes);
         }
     }
 }

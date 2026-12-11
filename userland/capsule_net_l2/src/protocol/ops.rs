@@ -25,3 +25,5 @@ pub const OP_SEND_FRAME: u16 = 4;
 pub const OP_POLL_FRAME: u16 = 5;
 pub const OP_ARP_RESOLVE: u16 = 6;
 pub const OP_SET_IP: u16 = 7;
+/// A page of the destinations frames have left for since boot.
+pub const OP_LIST_SENT: u16 = 8;

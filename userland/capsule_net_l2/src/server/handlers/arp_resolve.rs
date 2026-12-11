@@ -16,6 +16,7 @@
 
 use crate::arp::{build_request, Iface};
 use crate::nic_client::send_frame as nic_send;
+use crate::sent::flow::By;
 use crate::protocol::{
     Request, E_BAD_LEN, E_NO_LINK, E_NO_NEIGHBOUR, E_OK, HDR_LEN, OP_ARP_RESOLVE,
 };
@@ -45,6 +46,6 @@ pub fn handle(sender_pid: u32, req: &Request, body: &[u8], tx: &mut [u8]) {
     let iface = Iface { mac: *STATE.mac.lock(), ipv4: *STATE.ipv4.lock() };
     STATE.arp.lock().note_pending(target);
     let req_frame = build_request(&iface, target);
-    let _ = nic_send(nic, &req_frame);
+    let _ = nic_send(nic, By::L2, &req_frame);
     let _ = respond(sender_pid, OP_ARP_RESOLVE, E_NO_NEIGHBOUR, req.request_id, 0, tx);
 }
