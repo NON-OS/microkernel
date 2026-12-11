@@ -29,9 +29,11 @@ for tokens finds the engine moving.
 - **Stats.** Once a second each model `engine_stats` record leaves as a
   kernel log line, `[TIDE] nevl 0401 0004 <body hex>`, for the event log
   producer to read through `MkLogTail` and frame into the log.
-- **Capabilities.** IPC, Memory, FileSystem (models off the volume),
-  StreamImport (sleeping caches) and Debug (the stats line):
-  `0x4_0000_0158`.
+- **Capabilities.** IPC, Memory, FileSystem (models off the volume) and
+  StreamImport (sleeping caches): `0x4_0000_0058`. Debug (`0x100`) is
+  optional, granted only by a kernel built with `capsule-serial-debug`;
+  without it the [TIDE] lines, the stats records among them, do not reach
+  the kernel log, and the counters of the engine remain the ABI `status`.
 
 `capsule_tide_proofs` holds the volume names, the stats and workers lines
 and the heap sizes on a host, and runs the crew on host threads with

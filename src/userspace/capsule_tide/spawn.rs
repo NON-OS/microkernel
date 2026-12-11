@@ -19,6 +19,7 @@ use super::embed::{
     TIDE_NONOS_ID_CERT_BYTES,
 };
 use super::state;
+use crate::capabilities::Capability;
 use crate::kernel_core::process_spawn::capsule_spawn::{self, CapsuleSpecVerified};
 use crate::security::nonos_id_cert::IdCertVerifyError;
 use crate::security::nonos_trust_anchor::{
@@ -32,7 +33,6 @@ const SERVICE_PORT: u32 = 4620;
 const REPLY_INBOX: &str = "endpoint.tide.reply";
 const REPLY_PORT: u32 = 4621;
 const TARGET_TRIPLE: &str = env!("NONOS_USER_TARGET");
-const REQUIRED_CAPS: u64 = 0x4_0000_0158;
 
 pub fn spawn_tide_capsule() -> Result<(), SpawnError> {
     let trust_anchor = decode_trust_anchor(BAKED_TRUST_ANCHOR_POLICY)
@@ -47,7 +47,11 @@ pub fn spawn_tide_capsule() -> Result<(), SpawnError> {
         manifest_bytes: TIDE_MANIFEST_BYTES,
         attestation_trailer: TIDE_ATTESTATION_BYTES,
         target_triple: TARGET_TRIPLE,
-        requested_caps: REQUIRED_CAPS,
+        requested_caps: Capability::IPC.bit()
+            | Capability::Memory.bit()
+            | Capability::FileSystem.bit()
+            | Capability::StreamImport.bit()
+            | crate::capabilities::serial_debug_cap(),
         debug_tag: b"",
     };
     let pid = capsule_spawn::spawn_verified(&spec, &trust_anchor, None)?;
