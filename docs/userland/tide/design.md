@@ -155,6 +155,21 @@ Candidates whose weight is below 2^-24 cannot change a running sum that
 starts at 1, so they are dropped before ranking; a test holds the result
 to the full ranking of the spec.
 
+## A session that moves
+
+`Engine::depart` takes a session out of an engine as an image and closes
+it there; `Engine::arrive` opens it in another engine of the same model
+(`engine/depart.rs`). The image holds the spec, every token of the
+context and the request as it stands (`engine/moved.rs`); the cache is
+not in it. The tokens of a session depend on its context, its seed and
+the position alone, so the engine it arrives in writes the cache again
+from the context and goes on with the tokens the first would have made.
+The image names the model by its SHA-256 and ends with the SHA-256 of
+all before it: one that was changed or cut, or made on another model,
+opens nothing (`engine/moved_read.rs`). A session on a shared prefix or
+asleep does not move, and the spans a session copies drafts from stay on
+the machine that granted them.
+
 ## Caches
 
 A session KV cache holds 16, 8 or 4 bits a value (`kv`). The 4-bit

@@ -21,11 +21,14 @@
 pub mod agents;
 mod agents_seen;
 mod copy;
+mod depart;
 mod draft;
 pub mod events;
 mod finish;
 mod hibernate;
 mod memo;
+mod moved;
+mod moved_read;
 mod owned;
 mod prefix;
 mod receipts;
