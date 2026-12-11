@@ -173,7 +173,10 @@ Fixed at deployment: bond, jury, treasury, jury fee, challenge stake.
 
 The Escrow slot of the OS: kinds 9 to 12 and 18, views 20 to 27, the wallet
 order flow (`capsule_wallet_nonos/src/wallet/order/`), `userland/nonos_nox_chunks`
-and the domain "NONOS Escrow". Not built.
+and the domain "NONOS Escrow". Not built. Its proposed design is modelled
+in `formal/Formal/Nox/Escrow*.lean` over the settlement ledger: solvency,
+held funds equal to the open orders, a refund of the whole amount, each
+order settling once.
 
 ## 7. Release publication and withdrawal
 
@@ -190,7 +193,10 @@ The ProofAnchor slot of the OS: kind 8 and view 50. Not built.
 The OS ProofBounty slot: kind 31, `nonos_nox_work/src/v12_calls.rs` and
 `sealed.rs`, and the feed `Posted`, `Won` and `Unmet`. The Solidity
 reference is `nox/package/contracts/src/NoxProofBounty.sol`. Not built in the
-Vyper set.
+Vyper set. Its money, as a port without timelock, guardian or
+`setJuryFee` keeps it, is modelled in `formal/Formal/Nox/Bounty*.lean`:
+P8, P14 and P15 of `PROOF-BOUNTY.md`, every closing paying exactly reward
+and fee, and a default paying only claimants, jurors and the treasury.
 
 ## 10. Private payments and meter funding
 
