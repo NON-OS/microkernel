@@ -16,8 +16,9 @@
 """llama.cpp side of R4 in a Linux KVM guest, like for like with the NONOS
 guest: the same QEMU, accelerator and CPU model (nonos_qemu.machine), the
 the memory of the class as the RAM of the guest, as many vCPUs as the NONOS boot and as
-many threads, and the GGUF parts of the model on raw virtio disks as the NONOS
-data disk is attached. A host process cannot be held to 16 GB with a 42.5
+many threads, and the GGUF parts of the model on raw virtio disks read with
+O_DIRECT (cache=none), as the NONOS data disk of R4 is, so neither side model
+bytes sit in the page cache of the host beyond the 16 GB of the guest. A host process cannot be held to 16 GB with a 42.5
 GB model mapped (RLIMIT_AS refuses the mapping); a guest can, and both
 sides then pay the same virtualisation cost.
 
@@ -76,7 +77,7 @@ def argv(guest, mem, smp, job_img, parts, serial):
     """The arguments of QEMU: the guest kernel and initrd, the job, the parts."""
     drives = []
     for i, path in enumerate([job_img, *parts]):
-        drives += ["-drive", f"file={path},if=none,id=vd{i},format=raw,readonly=on",
+        drives += ["-drive", f"file={path},if=none,id=vd{i},format=raw,readonly=on,cache=none",
                    "-device", f"virtio-blk-pci,drive=vd{i}"]
     return [os.path.join(guest, "bin", "qemu-system-x86_64"), "-machine", "q35", "-m", mem,
             "-smp", str(smp), *machine.accel(),

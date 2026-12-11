@@ -65,7 +65,8 @@ class Guest(unittest.TestCase):
         drives = [args[i + 1] for i, x in enumerate(args) if x == "-drive"]
         self.assertEqual([d.split(",")[0] for d in drives],
                          ["file=job.img", "file=/d/a.gguf", "file=/d/b.gguf"])
-        self.assertTrue(all("readonly=on" in d and "format=raw" in d for d in drives))
+        self.assertTrue(all("readonly=on" in d and "format=raw" in d and "cache=none" in d
+                            for d in drives))
         self.assertEqual(args.count("-device"), 3)
         self.assertIn("file:s.log", args)
 

@@ -84,7 +84,7 @@ def firmware(code, vars_copy):
             "-drive", f"if=pflash,format=raw,unit=1,file={vars_copy}"]
 
 
-def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=False):
+def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=False, cache=None):
     """What the image boots from: the stick alone, or (a pair) the ESP as a
     FAT drive with the virtio data disk; and the NVMe disk the installer
     writes to. A boot of the installed system attaches the NVMe disk alone.
@@ -92,12 +92,14 @@ def disks(boot, target, installed, usb=False, data="virtio-blk-pci", usb_data=Fa
     controller as real hardware sees it. `data` is the device of the data disk:
     virtio-blk, or those of a data= lane. With `usb_data` the data disk gets no
     device here: `usb_data_disk` gives it one on the xHCI controller, and
-    must follow `devices`, which makes that controller."""
+    must follow `devices`, which makes that controller. `cache` is the data
+    the QEMU cache mode of the disk, QEMU (host-cached) when None; "none" reads
+    the disk with O_DIRECT, so the page cache of the host holds none of it."""
     if installed or (usb and not isinstance(boot, tuple)):
         args = []
     elif isinstance(boot, tuple):
         esp_dir, data_disk = boot
-        args = ["-drive", f"format=raw,file=fat:rw:{esp_dir}", "-drive", f"file={data_disk},if=none,id=vd0,format=raw"]
+        args = ["-drive", f"format=raw,file=fat:rw:{esp_dir}", "-drive", f"file={data_disk},if=none,id=vd0,format=raw" + (f",cache={cache}" if cache else "")]
         if not usb_data:
             args += ["-device", f"{data},drive=vd0"]
     else:

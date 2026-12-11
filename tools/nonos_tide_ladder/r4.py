@@ -40,11 +40,14 @@ DONE = "[TIDE-R4] done"
 
 
 def argv(pinned, set_files, models_dir, image, serial, smp, timeout):
-    """the arguments of nonos-qemu: 16 GB, the file of the planner, ended at DONE."""
+    """the arguments of nonos-qemu: 16 GB, the file of the planner, the data disk
+    read past the page cache of the host, ended at DONE."""
     args = class_argv(BOOTED, pinned, set_files, models_dir, image, serial, smp, timeout,
                       memory=MEMORY)
     args[-1] = re.escape(DONE)
-    return args
+    # The model is read from the drive, not from the page cache of the host,
+    # which would hold model bytes beyond the 16 GB of the guest.
+    return args + ["--data-cache", "none"]
 
 
 def run(a, pinned, set_files, boot):

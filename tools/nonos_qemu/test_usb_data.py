@@ -44,6 +44,10 @@ class UsbData(unittest.TestCase):
                                 "-drive", "file=/data.img,if=none,id=vd0,format=raw",
                                 "-device", "virtio-blk-pci,drive=vd0"])
 
+    def test_a_data_disk_read_past_the_page_cache(self):
+        args = disks(self.BOOT, None, False, cache="none")
+        self.assertEqual(args[3], "file=/data.img,if=none,id=vd0,format=raw,cache=none")
+
 
 if __name__ == "__main__":
     unittest.main()

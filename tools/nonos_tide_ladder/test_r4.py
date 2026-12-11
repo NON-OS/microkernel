@@ -44,7 +44,8 @@ class R4(unittest.TestCase):
         self.assertEqual(args[args.index("--model") + 1], "coder-1.5b")
         planner = os.path.join(d, files()["r1-llama-70b"][0][0])
         self.assertEqual(args[args.index("--with") + 1], planner)
-        self.assertTrue(re.search(args[-1], "x [TIDE-R4] done\n"))
+        self.assertTrue(re.search(args[args.index("--expect") + 1], "x [TIDE-R4] done\n"))
+        self.assertEqual(args[args.index("--data-cache") + 1], "none", "read past the page cache")
 
     def test_the_report_holds_the_agents_and_the_single_session(self):
         with tempfile.TemporaryDirectory() as d:
