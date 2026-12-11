@@ -17,9 +17,11 @@
 //! The futex call as it ships, through call/futex, guest/threads/futex.rs
 //! and serve/family_futex.rs over the host guest: a wait parks only on a
 //! word holding its value, a wake answers only a waiter it shares a bit
-//! with, and a timeout ends a wait once its deadline has passed.
+//! with, a timeout ends a wait once its deadline has passed, and
+//! FUTEX_WAKE_OP refuses a misaligned word EINVAL whatever its operation,
+//! as Linux takes both words' keys before it reads the operation.
 
-use crate::linux::abi::errno::{fail, EAGAIN, ETIMEDOUT};
+use crate::linux::abi::errno::{fail, EAGAIN, EINVAL, ENOSYS, ETIMEDOUT};
 use crate::linux::call::{futex::futex, set_now};
 use crate::linux::guest::Guest;
 use crate::linux::serve::{Answer, Family};
@@ -29,6 +31,7 @@ const W: u64 = 0x1_0000;
 const TS: u64 = W + 0x10;
 const WAIT: u64 = 0;
 const WAKE: u64 = 1;
+const WAKE_OP: u64 = 5;
 const WAIT_BITSET: u64 = 9;
 const WAKE_BITSET: u64 = 10;
 
@@ -68,4 +71,13 @@ fn a_timeout_ends_the_wait_at_its_deadline_not_before() {
     (set_now(1002, 0), f.settle_futex());
     assert_eq!(take_replies(), [(1, fail(ETIMEDOUT))]);
     assert!(f.guests[0].waits.is_empty() && f.guests[0].futex_until.is_empty());
+}
+
+#[test]
+fn wake_op_refuses_a_misaligned_word_before_its_operation() {
+    let mut f = family();
+    let unknown = 0xd000_0000; /* op 5 with the shift flag: no operation Linux has */
+    assert_eq!(call(&mut f, 1, [W + 2, WAKE_OP, 1, 1, W + 4, unknown]), Some(-EINVAL));
+    assert_eq!(call(&mut f, 1, [W, WAKE_OP, 1, 1, W + 6, unknown]), Some(-EINVAL));
+    assert_eq!(call(&mut f, 1, [W, WAKE_OP, 1, 1, W + 4, unknown]), Some(-ENOSYS));
 }

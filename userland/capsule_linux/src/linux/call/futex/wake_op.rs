@@ -32,13 +32,14 @@ use crate::linux::serve::Answer;
 /// it woke on both words.
 pub(super) fn wake_op(guest: &mut Guest, a: [u64; 6]) -> Answer {
     let (uaddr, uaddr2) = (a[0], a[4]);
+    /* Linux takes both words' keys, and refuses a misaligned one, first. */
+    if !uaddr.is_multiple_of(4) || !uaddr2.is_multiple_of(4) {
+        return Answer::value(errno::fail(errno::EINVAL));
+    }
     let op = match decode_op(a[5]) {
         Ok(op) => op,
         Err(e) => return Answer::value(errno::fail(e)),
     };
-    if !uaddr.is_multiple_of(4) || !uaddr2.is_multiple_of(4) {
-        return Answer::value(errno::fail(errno::EINVAL));
-    }
     let Some(old) = word(guest, uaddr2) else {
         return Answer::value(errno::fail(errno::EFAULT));
     };
