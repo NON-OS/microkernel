@@ -17,7 +17,7 @@
 
 use super::layout_check::{check, check_bytes, V::*};
 use super::samples::*;
-use tide_abi::{Frame, Handle, Op, Prefix, PutPrefix, Writer};
+use tide_abi::{Frame, Handle, Op, Prefix, PutPrefix, PutSource, Writer};
 
 #[test]
 fn frame() {
@@ -77,6 +77,11 @@ fn session_calls() {
         "put_prefix_v1",
         &PutPrefix { model: 3, n_tokens: 9 },
         &[("model", N(3)), ("n_tokens", N(9))],
+    );
+    check(
+        "put_source_v1",
+        &PutSource { session: 5, n_tokens: 40 },
+        &[("session", N(5)), ("n_tokens", N(40)), ("reserved", N(0))],
     );
     check("prefix_v1", &Prefix { id: d(4), kv_bytes: 77 }, &[("id", D(d(4))), ("kv_bytes", N(77))]);
     check(

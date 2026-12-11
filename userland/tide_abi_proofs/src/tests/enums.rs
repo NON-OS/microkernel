@@ -41,6 +41,7 @@ fn top_level_constants() {
     assert_eq!(spec::number("", "version"), VERSION as u64);
     assert_eq!(spec::number("", "max_frame_bytes"), MAX_FRAME_BYTES as u64);
     assert_eq!(spec::number("", "draft_k_max"), 16);
+    assert_eq!(spec::number("", "source_tokens_max"), tide_abi::SOURCE_TOKENS_MAX as u64);
     assert_eq!(&MAGIC.to_le_bytes(), b"TIDE");
 }
 
@@ -52,5 +53,5 @@ fn unknown_values_are_refused() {
     assert!(KvBits::from_u32(2).is_err());
     assert!(EndState::from_u32(5).is_err());
     assert_eq!(Op::from_u16(0), None);
-    assert_eq!(Op::from_u16(15), None);
+    assert_eq!(Op::from_u16(16), None);
 }

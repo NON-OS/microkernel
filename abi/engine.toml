@@ -10,6 +10,7 @@ endian = "little"
 service = "engine.tide"
 max_frame_bytes = 1048576
 draft_k_max = 16
+source_tokens_max = 1048576
 
 # A reply echoes op and sets flags.reply; status is 0 or a negative errno
 # from abi/syscalls.toml [errors], and a failed reply has no body.
@@ -41,6 +42,7 @@ receipt       = 11
 status        = 12
 record        = 13
 replay        = 14
+put_source    = 15
 
 # Interactive sessions are served between waves (one stays fast while the
 # tide runs); wave sessions ride every wave; background sessions ride only
@@ -112,6 +114,19 @@ id = {offset = 0, type = "u64"}
 size_bytes = 8
 model    = {offset = 0, type = "u32"}
 n_tokens = {offset = 4, type = "u32"}
+
+# put_source: a span of a file the agent of the session was granted, as tokens,
+# from which the engine copies drafts: when the last tokens of the context
+# occur in a span, the tokens after them are proposed, and the wave keeps
+# only those it would have made, so the output is the same with or
+# without. Followed by n_tokens u32 tokens; a session holds at most
+# source_tokens_max over all its spans (E2BIG beyond). Added to version 1
+# with nothing before it changed. The reply is [handle_v1], the session.
+[put_source_v1]
+size_bytes = 16
+session  = {offset = 0,  type = "u64"}
+n_tokens = {offset = 8,  type = "u32"}
+reserved = {offset = 12, type = "u32", value = 0}
 
 # id is SHA-256("tide.prefix.v1" || model_sha256 || tokens as u32 LE).
 [prefix_v1]

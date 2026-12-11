@@ -15,6 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 //! A session: one agent context and cache, and its request if it has one.
 
+use super::copy::Sources;
 use super::Request;
 use alloc::vec::Vec;
 use tide_abi::{KvBits, Mode, Priority};
@@ -50,6 +51,8 @@ pub struct Session {
     pub cached: usize,
     pub request: Option<Request>,
     pub draft: Draft,
+    /// Granted spans it copies drafts from (`copy`).
+    pub sources: Sources,
     /// Its cache is in the vault and it rides no wave until it wakes.
     pub asleep: bool,
 }

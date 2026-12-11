@@ -25,6 +25,7 @@ mod jury;
 mod models;
 mod requests;
 mod sessions;
+mod sources;
 mod table;
 mod waves;
 

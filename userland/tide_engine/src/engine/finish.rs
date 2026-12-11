@@ -62,6 +62,7 @@ impl Engine {
         if let Some(d) = draft {
             self.propose(d, &whole)?;
         }
+        self.propose_copies(&whole);
         let plan = self.plan_rows(&fitted);
         if plan.rows.is_empty() {
             return Ok(0);

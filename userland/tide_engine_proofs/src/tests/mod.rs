@@ -17,6 +17,7 @@ mod agents;
 mod batch;
 mod classes;
 mod config;
+mod copy;
 mod deepseek;
 mod direct;
 mod engine;

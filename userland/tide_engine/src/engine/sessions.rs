@@ -63,6 +63,7 @@ impl Engine {
             cached,
             request: None,
             draft: Draft::default(),
+            sources: Default::default(),
             asleep: false,
         });
         Ok(id)

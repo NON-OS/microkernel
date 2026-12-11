@@ -32,10 +32,11 @@ pub enum Op {
     Status = 12,
     Record = 13,
     Replay = 14,
+    PutSource = 15,
 }
 
 impl Op {
-    pub const ALL: [Op; 14] = [
+    pub const ALL: [Op; 15] = [
         Op::OpenModel,
         Op::CloseModel,
         Op::PutPrefix,
@@ -50,6 +51,7 @@ impl Op {
         Op::Status,
         Op::Record,
         Op::Replay,
+        Op::PutSource,
     ];
 
     pub fn from_u16(v: u16) -> Option<Op> {

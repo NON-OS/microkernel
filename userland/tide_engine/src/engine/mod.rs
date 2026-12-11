@@ -19,6 +19,7 @@
 //! `Runner` business: resident in memory or riding the tide.
 
 pub mod agents;
+mod copy;
 mod draft;
 pub mod events;
 mod finish;

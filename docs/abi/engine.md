@@ -95,6 +95,17 @@ one step for every session riding it. With a draft model a session draft
 proposes `draft_k` tokens before the wave, and the wave checks them all, so
 a session can advance up to `draft_k + 1` tokens per wave.
 
+`put_source` gives a session a span of a file its agent was granted, as
+tokens. When the draft model of a session proposes nothing, the engine looks up
+the last three tokens of the context in its spans and, where they occur (the
+longest match back to 32 tokens, the latest among equals), proposes up to
+32 tokens that follow them. The wave keeps a proposal only while it is the
+token the wave makes at that place, so the output and the receipt are the
+same with or without spans; code an agent edits is mostly the file it was
+given, and a run copied from it takes one wave. A session holds at most
+`source_tokens_max` (2^20) span tokens; past that `put_source` answers
+`E2BIG`, and a token past the vocabulary `EINVAL`.
+
 | Priority | Served |
 |---|---|
 | `interactive` | Between waves, on its own, so a chat stays fast while agents ride the tide |

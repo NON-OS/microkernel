@@ -54,7 +54,7 @@ pub use receipt::{Receipt, RECEIPT_FORMAT};
 pub use record::{RecordHead, RECORD_DOMAIN, RECORD_FORMAT};
 pub use replay::{ReplayCall, ReplayVerdict};
 pub use request::{Poll, Submit};
-pub use session::{OpenSession, Prefix, PutPrefix};
+pub use session::{OpenSession, Prefix, PutPrefix, PutSource, SOURCE_TOKENS_MAX};
 pub use status::Status;
 pub use tokens::TokensReply;
 pub use writer::Writer;

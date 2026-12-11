@@ -45,6 +45,38 @@ impl Body for PutPrefix {
     }
 }
 
+/// The most source tokens one session holds over all its spans.
+pub const SOURCE_TOKENS_MAX: usize = 1 << 20;
+
+/// Followed by `n_tokens` tokens: a span the session copies drafts from.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PutSource {
+    pub session: u64,
+    pub n_tokens: u32,
+}
+
+impl Body for PutSource {
+    const SIZE: usize = 16;
+
+    fn put(&self, w: &mut Writer) -> Result<(), WireError> {
+        w.u64(self.session)?;
+        w.u32(self.n_tokens)?;
+        w.u32(0)
+    }
+
+    fn get(r: &mut Reader) -> Result<Self, WireError> {
+        let p = PutSource { session: r.u64()?, n_tokens: r.u32()? };
+        if r.u32()? != 0 || p.session == 0 || p.n_tokens == 0 {
+            return Err(WireError::BadValue);
+        }
+        Ok(p)
+    }
+
+    fn tails(&self) -> [u32; 2] {
+        [self.n_tokens, 0]
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Prefix {
     pub id: [u8; 32],

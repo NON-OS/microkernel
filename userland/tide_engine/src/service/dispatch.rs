@@ -70,6 +70,7 @@ impl Service {
             Op::Status => self.status(host, r, out),
             Op::Record => self.record(caller, r, out),
             Op::Replay => self.replay(host, r, out),
+            Op::PutSource => self.put_source(caller, r, out),
         };
         match answer {
             Ok(n) => Ok(n),
