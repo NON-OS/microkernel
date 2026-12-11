@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_tables_rsdp_extended
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_base::Rsdp]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 28:0-34:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 25:0-31:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.rsdp_base.Rsdp where
   signature : Array Std.U8 8#usize

@@ -14,9 +14,6 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use core::mem;
-use core::slice;
-
 pub const RSDP_SIGNATURE: [u8; 8] = *b"RSD PTR ";
 pub const RSDP_ALIGNMENT: usize = 16;
 pub const EBDA_PTR_ADDR: usize = 0x040E;
@@ -34,11 +31,28 @@ pub struct Rsdp {
 }
 
 impl Rsdp {
+    /// The 20 bytes sum to zero. Summed field by field, in the packed
+    /// little-endian layout the table has in memory, rather than read back
+    /// through a raw pointer, which the extraction does not translate.
     pub fn validate_checksum(&self) -> bool {
-        let bytes = unsafe {
-            slice::from_raw_parts(self as *const Self as *const u8, mem::size_of::<Self>())
-        };
-        bytes.iter().fold(0u8, |acc, &b| acc.wrapping_add(b)) == 0
+        let (signature, oem_id, rsdt) = (self.signature, self.oem_id, self.rsdt_address);
+        let mut sum = self.checksum.wrapping_add(self.revision);
+        let mut i = 0;
+        while i < 8 {
+            sum = sum.wrapping_add(signature[i]);
+            i += 1;
+        }
+        i = 0;
+        while i < 6 {
+            sum = sum.wrapping_add(oem_id[i]);
+            i += 1;
+        }
+        i = 0;
+        while i < 4 {
+            sum = sum.wrapping_add((rsdt >> (8 * i)) as u8);
+            i += 1;
+        }
+        sum == 0
     }
 
     pub fn is_acpi2(&self) -> bool {

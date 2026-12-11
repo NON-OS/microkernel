@@ -20,7 +20,7 @@ noncomputable section
 namespace nonos_m_arch_x86_64_acpi_tables_rsdp_extended
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_base::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::fmt]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 27:9-27:14
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:9-24:14
     Visibility: public -/
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreFmtDebug.fmt
   (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (f : core.fmt.Formatter) :
@@ -39,7 +39,7 @@ def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreFmtDebug.fmt
     "revision") dyn3 (toStr "rsdt_address") dyn4
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_base::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_tables_rsdp_extended::arch::x86_64::acpi::tables::rsdp_base::Rsdp}]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 27:9-27:14 -/
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:9-24:14 -/
 @[reducible]
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreFmtDebug : core.fmt.Debug
   arch.x86_64.acpi.tables.rsdp_base.Rsdp := {

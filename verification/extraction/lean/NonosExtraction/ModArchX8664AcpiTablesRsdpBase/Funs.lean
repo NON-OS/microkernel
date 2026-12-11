@@ -2,7 +2,6 @@
 -- [nonos_m_arch_x86_64_acpi_tables_rsdp_base]: function definitions
 import Aeneas
 import NonosExtraction.ModArchX8664AcpiTablesRsdpBase.Types
-import NonosExtraction.ModArchX8664AcpiTablesRsdpBase.FunsExternal
 open Aeneas Aeneas.Std Result ControlFlow Error
 set_option linter.dupNamespace false
 set_option linter.hashCommand false
@@ -14,45 +13,42 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 2048
 
-/- You can remove the following line by using the CLI option `-all-computable`: -/
-noncomputable section
-
 namespace nonos_m_arch_x86_64_acpi_tables_rsdp_base
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::RSDP_SIGNATURE]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 20:0-20:49
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 17:0-17:49
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.rsdp_base.RSDP_SIGNATURE : Array Std.U8 8#usize :=
   Array.make 8#usize [ 82#u8, 83#u8, 68#u8, 32#u8, 80#u8, 84#u8, 82#u8, 32#u8 ]
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::RSDP_ALIGNMENT]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 21:0-21:37
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 18:0-18:37
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.rsdp_base.RSDP_ALIGNMENT : Std.Usize := 16#usize
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::EBDA_PTR_ADDR]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 22:0-22:40
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 19:0-19:40
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.rsdp_base.EBDA_PTR_ADDR : Std.Usize := 1038#usize
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::BIOS_ROM_START]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 23:0-23:42
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 20:0-20:42
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.rsdp_base.BIOS_ROM_START : Std.Usize :=
   917504#usize
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::BIOS_ROM_SIZE]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:0-24:41
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 21:0-21:41
     Visibility: public -/
 @[global_simps, irreducible]
 def arch.x86_64.acpi.tables.rsdp_base.BIOS_ROM_SIZE : Std.Usize := 131072#usize
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::fmt]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 27:9-27:14
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:9-24:14
     Visibility: public -/
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreFmtDebug.fmt
   (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (f : core.fmt.Formatter) :
@@ -71,7 +67,7 @@ def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreFmtDebug.fmt
     "revision") dyn3 (toStr "rsdt_address") dyn4
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{impl core::fmt::Debug for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 27:9-27:14 -/
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:9-24:14 -/
 @[reducible]
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreFmtDebug : core.fmt.Debug
   arch.x86_64.acpi.tables.rsdp_base.Rsdp := {
@@ -79,7 +75,7 @@ def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreFmtDebug : core.fmt.Debug
 }
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::clone]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 27:16-27:21
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:16-24:21
     Visibility: public -/
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreCloneClone.clone
   (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) :
@@ -88,7 +84,7 @@ def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreCloneClone.clone
   ok self
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{impl core::clone::Clone for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 27:16-27:21 -/
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:16-24:21 -/
 @[reducible]
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreCloneClone :
   core.clone.Clone arch.x86_64.acpi.tables.rsdp_base.Rsdp := {
@@ -96,74 +92,130 @@ def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{impl core::marker::Copy for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 27:23-27:27 -/
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 24:23-24:27 -/
 @[reducible]
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreMarkerCopy :
   core.marker.Copy arch.x86_64.acpi.tables.rsdp_base.Rsdp := {
   cloneInst := arch.x86_64.acpi.tables.rsdp_base.Rsdp.Insts.CoreCloneClone
 }
 
-/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::{impl core::ops::function::FnMut<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::closure}::call_mut]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 41:31-41:60 -/
-def
-  arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut
-  (c : arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure)
-  (tupled_args : (Std.U8 × Std.U8)) :
-  Result (Std.U8 ×
-    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure)
+/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum]: loop body 0:
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 41:8-44:9
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop0.body
+  (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (sum : Std.U8)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U8 × Std.Usize) Std.U8)
   := do
-  let (acc, b) := tupled_args
-  let i ← lift (core.num.U8.wrapping_add acc b)
-  ok (i, c)
+  if i < 8#usize
+  then
+    let i1 ← Array.index_usize self.signature i
+    let sum1 ← lift (core.num.U8.wrapping_add sum i1)
+    let i2 ← i + 1#usize
+    ok (cont (sum1, i2))
+  else ok (done sum)
 
-/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::{impl core::ops::function::FnOnce<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::closure}::call_once]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 41:31-41:60 -/
-def
-  arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once
-  (c : arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure)
-  (p : (Std.U8 × Std.U8)) :
+/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum]: loop 0:
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 41:8-44:9
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop0
+  (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (sum : Std.U8)
+  (i : Std.Usize) :
   Result Std.U8
   := do
-  let (i, _) ←
-    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut
-      c p
-  ok i
+  loop
+    (fun (sum1, i1) =>
+      arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop0.body self
+      sum1 i1)
+    (sum, i)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::{impl core::ops::function::FnOnce<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::closure}]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 41:31-41:60 -/
-@[reducible]
-def
-  arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8
-  : core.ops.function.FnOnce
-  arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure (Std.U8 ×
-  Std.U8) Std.U8 := {
-  call_once :=
-    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8.call_once
-}
+/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum]: loop body 1:
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 46:8-49:9
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop1.body
+  (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (sum : Std.U8)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U8 × Std.Usize) Std.U8)
+  := do
+  if i < 6#usize
+  then
+    let i1 ← Array.index_usize self.oem_id i
+    let sum1 ← lift (core.num.U8.wrapping_add sum i1)
+    let i2 ← i + 1#usize
+    ok (cont (sum1, i2))
+  else ok (done sum)
 
-/-- Trait implementation: [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::{impl core::ops::function::FnMut<(u8, &'_ u8), u8> for nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::closure}]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 41:31-41:60 -/
-@[reducible]
-def
-  arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8
-  : core.ops.function.FnMut
-  arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure (Std.U8 ×
-  Std.U8) Std.U8 := {
-  FnOnceInst :=
-    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnOncePairU8SharedU8U8
-  call_mut :=
-    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure.Insts.CoreOpsFunctionFnMutPairU8SharedU8U8.call_mut
-}
+/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum]: loop 1:
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 46:8-49:9
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop1
+  (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (sum : Std.U8)
+  (i : Std.Usize) :
+  Result Std.U8
+  := do
+  loop
+    (fun (sum1, i1) =>
+      arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop1.body self
+      sum1 i1)
+    (sum, i)
+
+/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum]: loop body 2:
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 51:8-54:9
+    Visibility: public -/
+@[rust_loop_body]
+def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop2.body
+  (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (sum : Std.U8)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.U8 × Std.Usize) Std.U8)
+  := do
+  if i < 4#usize
+  then
+    let i1 ← 8#usize * i
+    let i2 ← self.rsdt_address >>> i1
+    let i3 ← lift (UScalar.cast .U8 i2)
+    let sum1 ← lift (core.num.U8.wrapping_add sum i3)
+    let i4 ← i + 1#usize
+    ok (cont (sum1, i4))
+  else ok (done sum)
+
+/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum]: loop 2:
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 51:8-54:9
+    Visibility: public -/
+@[rust_loop]
+def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop2
+  (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) (sum : Std.U8)
+  (i : Std.Usize) :
+  Result Std.U8
+  := do
+  loop
+    (fun (sum1, i1) =>
+      arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop2.body self
+      sum1 i1)
+    (sum, i)
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 37:4-42:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 37:4-56:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum
   (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) : Result Bool := do
-  sorry
+  let sum ← lift (core.num.U8.wrapping_add self.checksum self.revision)
+  let sum1 ←
+    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop0 self sum
+      0#usize
+  let sum2 ←
+    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop1 self sum1
+      0#usize
+  let sum3 ←
+    arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum_loop2 self sum2
+      0#usize
+  ok (sum3 = 0#u8)
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::is_acpi2]:
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 44:4-46:5
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 58:4-60:5
     Visibility: public -/
 def arch.x86_64.acpi.tables.rsdp_base.Rsdp.is_acpi2
   (self : arch.x86_64.acpi.tables.rsdp_base.Rsdp) : Result Bool := do

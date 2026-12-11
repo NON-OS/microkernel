@@ -15,7 +15,7 @@ set_option maxRecDepth 2048
 namespace nonos_m_arch_x86_64_acpi_tables_rsdp_base
 
 /-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 28:0-34:1
+    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 25:0-31:1
     Visibility: public -/
 structure arch.x86_64.acpi.tables.rsdp_base.Rsdp where
   signature : Array Std.U8 8#usize
@@ -23,10 +23,5 @@ structure arch.x86_64.acpi.tables.rsdp_base.Rsdp where
   oem_id : Array Std.U8 6#usize
   revision : Std.U8
   rsdt_address : Std.U32
-
-/-- [nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::{nonos_m_arch_x86_64_acpi_tables_rsdp_base::arch::x86_64::acpi::tables::rsdp_base::Rsdp}::validate_checksum::closure]
-    Source: 'src/arch/x86_64/acpi/tables/../../../../../../../../../src/arch/x86_64/acpi/tables/rsdp_base.rs', lines 41:31-41:60 -/
-@[reducible]
-def arch.x86_64.acpi.tables.rsdp_base.Rsdp.validate_checksum.closure := Unit
 
 end nonos_m_arch_x86_64_acpi_tables_rsdp_base
