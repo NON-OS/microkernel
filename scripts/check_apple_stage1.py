@@ -478,6 +478,15 @@ def kernel_boots(a, image, unattested):
 
     raw = tmpd / "carrying.bin"
     raw.write_bytes(carrying(a.stage, a.elf, image))
+    if a.object:
+        # The boot object tools/nonos-apple-boot-object wrote: it must be the
+        # layout above, byte for byte, and its own bytes are what boot.
+        made = Path(a.object).read_bytes()
+        same = made == raw.read_bytes()
+        print("apple-stage1: the boot object tool's output is the stage's layout: "
+              + ("passed" if same else "FAILED"))
+        failed |= not same
+        raw = Path(a.object).resolve()
     size = raw.stat().st_size
     for load, e2h in [(load, e2h) for load in LOADS for e2h in (False, True)]:
         top = max(TOP, page_up(load + size))
@@ -584,12 +593,15 @@ def main():
     ap.add_argument("--deadline", type=float, default=60.0)
     ap.add_argument("--kernel", help="a signed, attested kernel image the stage was built to trust")
     ap.add_argument("--unattested", help="the same kernel signed but without its trailer")
+    ap.add_argument("--object", help="--stage carrying --kernel, as nonos-apple-boot-object wrote it")
     ap.add_argument("--exec-stage", help="a raw stage built to trust --exec-kernel")
     ap.add_argument("--exec-elf", help="that stage's ELF")
     ap.add_argument("--exec-kernel", help="a signed, attested ET_EXEC kernel")
     a = ap.parse_args()
     if bool(a.kernel) != bool(a.unattested):
         ap.error("--kernel and --unattested go together")
+    if a.object and not a.kernel:
+        ap.error("--object needs --kernel, the kernel it carries")
     if len({bool(a.exec_stage), bool(a.exec_elf), bool(a.exec_kernel)}) != 1:
         ap.error("--exec-stage, --exec-elf and --exec-kernel go together")
     # QEMU runs in a directory of its own, where the stage writes its tree.
