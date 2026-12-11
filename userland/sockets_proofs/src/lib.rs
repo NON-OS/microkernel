@@ -97,4 +97,6 @@ mod watch_serve_tests;
 mod watch_tests;
 
 #[cfg(test)]
+mod accept_peer_tests;
+#[cfg(test)]
 mod app_service_tests;

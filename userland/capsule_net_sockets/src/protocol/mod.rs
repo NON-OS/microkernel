@@ -16,10 +16,12 @@
 
 //! The net.sockets wire protocol: magic, op codes and error codes.
 
+mod accept_body;
 mod errno;
 mod header;
 mod ops;
 
+pub use accept_body::{accept_body, read_accept};
 pub use errno::{
     E_ALREADY_BOUND, E_BAD_ADDR, E_BAD_FAMILY, E_BAD_KIND, E_BAD_LEN, E_BAD_MAGIC, E_BAD_OP,
     E_BAD_VERSION, E_BAD_WAITER, E_CONN_REFUSED, E_NAME_REFUSED, E_NOT_BOUND, E_NOT_CONNECTED,

@@ -30,7 +30,7 @@ mod socket;
 mod status;
 mod syscall;
 
-pub(crate) use addr::{endpoint, unspecified, v4_parts};
+pub(crate) use addr::{accepted_peer, endpoint, unspecified, v4_parts};
 pub(crate) use consts::{
     BODY, DNS_MAGIC, DNS_NAME, DNS_NOT_DIRECT, E_RX_EMPTY, MAX_PAYLOAD, OP_ACCEPT, OP_BIND,
     OP_CONNECT, OP_CONNECT_HOST, OP_LISTEN, OP_POLL, OP_RECV, OP_SEND, OP_SHUTDOWN,
@@ -42,4 +42,4 @@ pub(crate) use ipc::{
     dns_error, ipc, ipc_answer, sk, sk_answer, sk_status, sk_timed, status_error,
 };
 pub(crate) use peek::peek;
-pub(crate) use socket::{RECV_MAX, close, open_socket, owed_read, recv_numbered, send_timed};
+pub(crate) use socket::{close, open_socket, owed_read, recv_numbered, send_timed, RECV_MAX};
