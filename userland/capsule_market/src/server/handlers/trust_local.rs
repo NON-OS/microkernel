@@ -16,10 +16,13 @@
 
 //! `OP_TRUST_LOCAL`: the person trusts a local developer key. Taken only
 //! from the desktop shell, which asks the person in its own prompt before it
-//! sends the key; from any other sender it is refused with `E_PERM`.
+//! sends the key; from any other sender it is refused with `E_PERM`. The
+//! keys trusted are written to the disk for the next boot (local_keep/).
 
+use nonos_app_skeleton::clients::vfs;
 use nonos_libc::slice::service::service_lookup_into;
 
+use crate::local_keep::save_keys;
 use crate::protocol::{Request, E_INVAL, E_MSGSIZE, E_PERM};
 use crate::server::error::reply_status;
 use crate::store::Store;
@@ -39,6 +42,13 @@ pub(crate) fn handle(store: &mut Store, sender: u32, body: &[u8], req: &Request,
     let Ok(key) = <[u8; 32]>::try_from(body) else {
         return reply_status(tx, req, E_INVAL);
     };
-    let status = if store.trust(key).is_ok() { 0 } else { E_MSGSIZE };
-    reply_status(tx, req, status);
+    if store.trust(key).is_err() {
+        return reply_status(tx, req, E_MSGSIZE);
+    }
+    /* Before vfs has loaded its store the keys of earlier boots are not
+     * read yet; writing now would drop them. restore() writes the union. */
+    if vfs::store_settled() != Ok(false) {
+        save_keys(store.trusted_keys());
+    }
+    reply_status(tx, req, 0);
 }

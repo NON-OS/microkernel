@@ -54,6 +54,9 @@ pub mod bootstrap_trust;
 pub mod ingest;
 #[path = "../../capsule_market/src/store/mod.rs"]
 pub mod market_store;
+// What the market keeps of local listings on disk, its pure part (local_keep/).
+#[path = "../../capsule_market/src/local_keep/plain/mod.rs"]
+pub mod local_keep;
 #[path = "../../capsule_market/src/verify/trait_def.rs"]
 mod verify_trait;
 pub mod verify {

@@ -17,4 +17,4 @@
 mod state;
 
 pub use state::Accepted;
-pub use state::{NotKept, Store};
+pub use state::{NotKept, NotRestored, Store};
