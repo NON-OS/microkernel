@@ -32,6 +32,7 @@ mod sme_slot;
 pub mod sme_switch;
 #[cfg(feature = "nonos-proof-sme")]
 mod sme_switch_proof;
+pub(crate) mod sme_tpidr2;
 mod switch;
 
 pub use context::FpSimdContext;

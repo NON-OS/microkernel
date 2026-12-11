@@ -44,6 +44,11 @@ pub(super) fn configure_sctlr() {
     }
     sctlr |= SCTLR_SA0 | SCTLR_UCT | SCTLR_UCI;
     sctlr &= !SCTLR_WXN;
+    // EnTP2: EL0 reaches TPIDR2_EL0, which the SME ABI needs and each task
+    // then has its own of (fpu/sme_tpidr2.rs).
+    if crate::arch::aarch64::fpu::sme_tpidr2::in_use() {
+        sctlr |= 1 << 60;
+    }
     // SAFETY: the value just read, with SA0, UCT and UCI set (EL0 stack
     // alignment checks, EL0 access to CTR_EL0 and cache maintenance) and WXN
     // clear; translation is still off, so none of it changes what any

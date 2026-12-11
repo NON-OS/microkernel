@@ -34,6 +34,8 @@ pub struct SmeSlot {
     pub saved: Saved,
     pub open: bool,
     pub live: bool,
+    /// TPIDR2_EL0 while the task is off the CPU (sme_tpidr2.rs).
+    pub tpidr2: u64,
 }
 
 impl SmeSlot {
@@ -44,6 +46,7 @@ impl SmeSlot {
             saved: Saved { svcr: 0, fpsr: 0 },
             open: false,
             live: false,
+            tpidr2: 0,
         }
     }
 

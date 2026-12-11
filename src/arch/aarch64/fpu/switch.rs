@@ -33,6 +33,7 @@ pub fn prepare_incoming() {
 
 /// The outgoing task half of a switch, on its slot.
 pub(super) fn out_slot(slot: &mut FpSimdSlot) {
+    super::sme_tpidr2::keep(slot);
     // Before the FP/SIMD save: it leaves streaming mode, where that save
     // would be illegal, and shuts SME.
     super::sme_switch::out(slot);
@@ -48,6 +49,7 @@ pub(super) fn out_slot(slot: &mut FpSimdSlot) {
 
 /// The incoming task half of a switch, on its slot.
 pub(super) fn in_slot(slot: &mut FpSimdSlot) {
+    super::sme_tpidr2::put(slot);
     if slot.valid {
         enable();
 
