@@ -26,6 +26,7 @@ use crate::linux::abi::errno;
 use crate::linux::guest::{Guest, MAX_SPAN};
 
 use super::dev::{FULL, METRICS, NULL, ZERO};
+use super::dev_steps::{read_steps, Stop, KERNEL_RANDOM_MAX};
 
 /// The random devices of Linux hand at most this much to one read.
 const RANDOM_MAX: u64 = 32 << 20;
@@ -40,20 +41,20 @@ pub fn read(guest: &mut Guest, fd: u64, buf: u64, len: u64) -> u64 {
         return errno::ok(0);
     }
     /* One step at a time, so a large read never holds a large buffer. */
-    let want = if dev == ZERO || dev == FULL { len } else { len.min(RANDOM_MAX) };
-    let mut done = 0;
-    while done < want {
-        let take = (want - done).min(MAX_SPAN) as usize;
-        let mut bytes = vec![0u8; take];
-        if dev != ZERO && dev != FULL && nonos_libc::crypto_random(bytes.as_mut_ptr(), take) < 0 {
-            break;
-        }
-        if guest.write(buf + done, &bytes) < take as i64 {
-            return if done == 0 { errno::fail(errno::EFAULT) } else { errno::ok(done) };
-        }
-        done += take as u64;
+    let random = dev != ZERO && dev != FULL;
+    let want = if random { len.min(RANDOM_MAX) } else { len };
+    let step = if random { KERNEL_RANDOM_MAX.min(MAX_SPAN) } else { MAX_SPAN };
+    let fill = |n: usize| {
+        let mut bytes = vec![0u8; n];
+        let given = !random || nonos_libc::crypto_random(bytes.as_mut_ptr(), n) >= 0;
+        given.then_some(bytes)
+    };
+    let mut put = |at: u64, bytes: &[u8]| guest.write(buf + at, bytes) >= bytes.len() as i64;
+    match read_steps(want, step, fill, &mut put) {
+        (0, Some(Stop::Fault)) => errno::fail(errno::EFAULT),
+        (0, Some(Stop::Generator)) => errno::fail(errno::EIO),
+        (done, _) => errno::ok(done),
     }
-    errno::ok(done)
 }
 
 pub fn write(guest: &mut Guest, fd: u64, buf: u64, len: u64) -> u64 {

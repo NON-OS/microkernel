@@ -22,6 +22,10 @@
 
 #[path = "../../../../capsule_linux/src/linux/file/calls/create_flags.rs"]
 pub mod create_flags;
+#[path = "../../../../capsule_linux/src/linux/file/dev_steps.rs"]
+pub mod dev_steps;
+#[cfg(test)]
+mod dev_steps_tests;
 #[path = "../../../../capsule_linux/src/linux/file/cstr.rs"]
 pub mod cstr;
 #[path = "../../../../capsule_linux/src/linux/file/calls/dup3_args.rs"]

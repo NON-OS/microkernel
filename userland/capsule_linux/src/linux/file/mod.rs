@@ -23,6 +23,7 @@ pub(super) mod close;
 pub(super) mod cstr;
 mod dev;
 mod dev_io;
+pub mod dev_steps;
 mod dev_metrics;
 pub mod dev_metrics_parse;
 mod dev_stat;
