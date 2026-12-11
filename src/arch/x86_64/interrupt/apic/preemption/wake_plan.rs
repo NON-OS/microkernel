@@ -56,6 +56,12 @@ pub fn sooner(wake_ms: u64, armed: u64) -> bool {
     wake_ms.saturating_mul(NS_PER_MS) < armed
 }
 
+/// Whether a timer armed to fire at `armed` should have fired by `now` and a
+/// whole `period` more: then it never will, and has to be armed again.
+pub fn overdue(now: u64, armed: u64, period: u64) -> bool {
+    now > armed.saturating_add(period)
+}
+
 /// The count of the timer for `ns` at `ticks_per_ms`: rounded up so it never
 /// fires before the deadline, at least 1, at most what the register holds.
 pub fn count(ns: u64, ticks_per_ms: u64) -> u32 {

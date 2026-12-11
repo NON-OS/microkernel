@@ -5266,6 +5266,13 @@ else
     fail_with "the attest lane's extra-cap fixture is refused at signing or adds no cap"
 fi
 
+if lapic_out="$(python3 -m unittest -q nonos-ci/test_lapic_timer_writers.py 2>&1 && python3 nonos-ci/lapic_timer_writers.py 2>&1)"; then
+    note ok "only wake_timer arms a running CPU's one-shot timer (lapic_timer_writers)"
+else
+    printf '%s\n' "${lapic_out}" >&2
+    fail_with "a CPU's timer is armed, masked or stopped outside wake_timer"
+fi
+
 # The release workflow runs these checks and ships nothing past them
 # (NKA-2026-066).
 if rel_out="$(python3 nonos-ci/release_static_check.py 2>&1)"; then

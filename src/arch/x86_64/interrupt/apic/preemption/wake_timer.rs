@@ -21,7 +21,7 @@
 
 use core::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
-use super::wake_plan::{count, next_fire, on_fire, sooner, NS_PER_MS};
+use super::wake_plan::{count, next_fire, on_fire, overdue, sooner, NS_PER_MS};
 use crate::smp::MAX_CPUS;
 use crate::sys::apic::{arm_oneshot, setup_oneshot};
 
@@ -81,6 +81,21 @@ pub fn fired() -> Option<bool> {
     }
     arm(c, now, next_fire(now, next_tick, sleeper));
     Some(tick)
+}
+
+/// The backstop, from the idle path: a timer whose armed firing is a whole
+/// period past did not fire (a zero count, a masked entry), and nothing
+/// else would ever arm it again, so it is armed to fire now.
+pub fn backstop() {
+    let _irq = crate::interrupts::disable_interrupts_guard();
+    let c = cpu();
+    if !ONESHOT[c].load(Ordering::Acquire) {
+        return;
+    }
+    let now = crate::time::now_ns();
+    if overdue(now, ARMED[c].load(Ordering::Relaxed), PERIOD_NS.load(Ordering::Relaxed)) {
+        arm(c, now, now);
+    }
 }
 
 /// A process on this CPU sleeps until `wake_ms`: the timer is armed sooner

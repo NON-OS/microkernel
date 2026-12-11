@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use super::plan::{count, next_fire, on_fire, sooner, EARLY_NS, NS_PER_MS, SOONEST_NS};
+use super::plan::{count, next_fire, on_fire, overdue, sooner, EARLY_NS, NS_PER_MS, SOONEST_NS};
 
 const PERIOD: u64 = 10 * NS_PER_MS;
 
@@ -80,4 +80,13 @@ fn the_count_never_fires_early_and_fits_the_register() {
     assert_eq!(count(0, 62_500), 1);
     assert_eq!(count(1_001, 1_000), 2);
     assert_eq!(count(u64::MAX, 62_500), u32::MAX);
+}
+
+#[test]
+fn a_timer_a_period_past_its_firing_is_armed_again() {
+    let armed = 20 * NS_PER_MS;
+    assert!(!overdue(armed, armed, PERIOD), "on time");
+    assert!(!overdue(armed + PERIOD, armed, PERIOD), "a period late is still a late tick");
+    assert!(overdue(armed + PERIOD + 1, armed, PERIOD), "past that it will never fire");
+    assert!(!overdue(u64::MAX, u64::MAX, PERIOD), "an unarmed timer is not overdue");
 }
