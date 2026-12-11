@@ -8,9 +8,11 @@ here is executed in the local EVM over the fork, none is sent).
 The seven contracts are deployed exactly as tools/deploy_plan.py plans them,
 on the live $NOX token, and the plan self-check passes on the fork. The
 buyer and the operator of the machine are paid real $NOX from a holder (the
-listed the balance of the pair; nothing is minted). With NOX_FINAL_BIN naming the
-the creation code of final implementation, the fork is first upgraded to it
-through the Safe, as batch 2 does, and the run repeats on the final token.
+listed the balance of the pair; nothing is minted). $NOX has run its final
+implementation since block 26,574,147; the run is made twice, without and
+with the plan requiring it. On a fork of an earlier block, NOX_FINAL_BIN
+(the creation code of the final) lets the second run upgrade the fork first,
+through the Safe, as batch 2 did.
 A machine
 registers with a TPM quote (the P-256 check runs on tests/p256.py EIP-7951
 stand-in at 0x100: the Python EVM executing the fork has no P256VERIFY,
@@ -72,11 +74,16 @@ class Funds:
 
 
 def to_final(nox):
-    """Upgrade the proxy of the fork to the final implementation, as batch 2 does."""
-    code = bytes.fromhex(open(os.environ["NOX_FINAL_BIN"]).read().strip().removeprefix("0x"))
-    impl, _ = boa.env.deploy_code(bytecode=code)
-    with boa.env.prank(SAFE):
-        nox.upgradeToAndCall(str(impl), keccak(b"initializeFinal()")[:4])
+    """The final implementation behind the proxy of the fork: already there on a
+    block from 26,574,147 on; on an earlier block, upgraded to it through the
+    Safe, as batch 2 did, which needs NOX_FINAL_BIN."""
+    if nox.noxVersion() != "NONOS_NOX_FINAL":
+        if not os.environ.get("NOX_FINAL_BIN"):
+            pytest.skip("a block before the final upgrade, and NOX_FINAL_BIN not set")
+        code = bytes.fromhex(open(os.environ["NOX_FINAL_BIN"]).read().strip().removeprefix("0x"))
+        impl, _ = boa.env.deploy_code(bytecode=code)
+        with boa.env.prank(SAFE):
+            nox.upgradeToAndCall(str(impl), keccak(b"initializeFinal()")[:4])
     assert nox.noxVersion() == "NONOS_NOX_FINAL"
 
 
@@ -92,9 +99,7 @@ def machines(n):
     return k
 
 
-# The run of the final implementation exists only when its build is given: its
-# source is not in this repository until the upgrade has been made.
-@pytest.mark.parametrize("final", [False] + ([True] if os.environ.get("NOX_FINAL_BIN") else []))
+@pytest.mark.parametrize("final", [False, True])
 def test_a_listing_is_bought_and_paid_on_a_mainnet_fork(final):
     boa.fork(RPC, block_identifier=BLOCK, allow_dirty=True)
     p256.install()

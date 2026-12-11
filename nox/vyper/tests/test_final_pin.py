@@ -5,21 +5,19 @@
 on a fork of Ethereum mainnet (run only with NOX_FORK_RPC; every write goes
 to the local EVM over the fork).
 
-Each refusal is shown: the implementation of the today is refused by its code;
-a fake implementation that returns the right version string is refused by
-its code; the code of the final at an address that is not its own __self is
-refused by that immutable; the final implementation with a non-zero EIP-1967 admin slot
-is refused by the slot. With NOX_FINAL_BIN, the final implementation behind
-the proxy, upgraded as batch 2 does, is accepted. An open upgrade path with
-the pinned code cannot be built: the pinned code has none, which is why the
-code hash is the check that carries the weight."""
+$NOX has run the final implementation since block 26,574,147. The live
+token is accepted. Each refusal is shown by changing the fork: the proxy
+pointed back at V3_2 is refused by its code; a fake implementation that
+returns the right version string is refused by its code; the live final
+code copied to an address that is not its own __self is refused by that
+immutable; and the live token with a non-zero EIP-1967 admin slot is
+refused by the slot."""
 
 import os
 import sys
 
 import boa
 import pytest
-from eth_hash.auto import keccak
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
 import deploy_plan  # noqa: E402
@@ -29,6 +27,7 @@ RPC = os.environ.get("NOX_FORK_RPC")
 BLOCK = os.environ.get("NOX_FORK_BLOCK")
 pytestmark = pytest.mark.skipif(not RPC, reason="NOX_FORK_RPC not set")
 NOX = deploy_plan.NOX_MAINNET
+V3_2 = "0x893db5816d98632728C1432083514AE58A0e83bf"
 
 FAKE = """
 # pragma version 0.4.3
@@ -47,14 +46,24 @@ def fork():
     boa.fork(RPC, block_identifier=int(BLOCK) if BLOCK else "latest", allow_dirty=True)
 
 
+def live_impl():
+    return "0x" + boa.env.evm.get_storage(Address(NOX), deploy_plan.IMPL_SLOT).to_bytes(32, "big")[12:].hex()
+
+
 def refused(match):
     with pytest.raises(SystemExit, match=match) as e:
         deploy_plan.token_ok(NOX)
     return str(e.value)
 
 
-def test_todays_implementation_is_refused_by_its_code():
+def test_mainnet_runs_the_final_implementation():
     fork()
+    deploy_plan.token_ok(NOX)
+
+
+def test_v3_2_behind_the_proxy_is_refused_by_its_code():
+    fork()
+    boa.env.evm.set_storage(Address(NOX), deploy_plan.IMPL_SLOT, int(V3_2, 16))
     msg = refused("expected the final implementation")
     assert str(deploy_plan.FINAL_PIN["runtime_length"]) in msg
 
@@ -68,28 +77,19 @@ def test_a_fake_with_the_right_version_string_is_refused():
     assert str(fake.address).lower() in msg.lower()
 
 
-@pytest.mark.skipif(not os.environ.get("NOX_FINAL_BIN"), reason="NOX_FINAL_BIN not set")
 def test_the_final_code_at_another_address_is_refused_by_its_immutable():
-    """The runtime of the final copied to an address that is not its own __self:
-    the masked words would match, so the immutable check is what refuses it."""
+    """The live final runtime copied to an address that is not its own
+    __self: the masked words would match, so the immutable check refuses it."""
     fork()
-    code = bytes.fromhex(open(os.environ["NOX_FINAL_BIN"]).read().strip().removeprefix("0x"))
-    impl, _ = boa.env.deploy_code(bytecode=code)
+    impl = live_impl()
     other = "0x00000000000000000000000000000000000F1A11"
-    boa.env.set_code(other, boa.env.evm.get_code(Address(str(impl))))
+    boa.env.set_code(other, boa.env.evm.get_code(Address(impl)))
     boa.env.evm.set_storage(Address(NOX), deploy_plan.IMPL_SLOT, int(other, 16))
     msg = refused("UUPSUpgradeable.__self")
-    assert str(impl)[2:].lower() in msg.lower()
+    assert impl[2:].lower() in msg.lower()
 
 
-@pytest.mark.skipif(not os.environ.get("NOX_FINAL_BIN"), reason="NOX_FINAL_BIN not set")
-def test_the_final_implementation_is_accepted_and_a_set_admin_slot_refused():
+def test_a_set_admin_slot_is_refused():
     fork()
-    code = bytes.fromhex(open(os.environ["NOX_FINAL_BIN"]).read().strip().removeprefix("0x"))
-    impl, _ = boa.env.deploy_code(bytecode=code)
-    data = keccak(b"upgradeToAndCall(address,bytes)")[:4] + bytes(12) + bytes.fromhex(str(impl)[2:]) + \
-        (64).to_bytes(32, "big") + (4).to_bytes(32, "big") + keccak(b"initializeFinal()")[:4] + bytes(28)
-    boa.env.raw_call(NOX, sender=deploy_plan.SAFE, data=data)
-    deploy_plan.token_ok(NOX)
     boa.env.evm.set_storage(Address(NOX), deploy_plan.ADMIN_SLOT, 1)
     refused("admin slot")
