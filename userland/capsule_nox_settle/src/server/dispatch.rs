@@ -18,7 +18,7 @@ use alloc::vec::Vec;
 
 use nonos_settle_proto::{EINVAL, EPERM, OP_BROADCAST, OP_CHANNEL_STATE, OP_FETCH, OP_GAS};
 use nonos_settle_proto::{OP_DELIVERED, OP_HEALTHCHECK, OP_INTENT, OP_LISTING, OP_OPENED};
-use nonos_settle_proto::{OP_READ, OP_SETTLE};
+use nonos_settle_proto::{OP_PURCHASED, OP_READ, OP_SETTLE};
 
 use super::call::Call;
 use super::gate::{admitted, fetch_admitted, flags_admitted};
@@ -51,6 +51,7 @@ pub fn dispatch(s: &mut Settle, sender: u32, req: &Call<'_>) -> Vec<u8> {
         OP_SETTLE => handlers::settle_now(s, req.body),
         OP_LISTING => handlers::listing(s, req.body),
         OP_DELIVERED => handlers::delivered(s, req.body),
+        OP_PURCHASED => handlers::purchased(s, req.body),
         _ => Err(EINVAL),
     };
     req.result(r)

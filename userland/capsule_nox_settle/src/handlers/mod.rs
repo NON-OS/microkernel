@@ -25,6 +25,7 @@ mod gas;
 mod intent;
 mod listing;
 mod opened;
+mod purchased;
 mod read;
 mod settle_now;
 
@@ -38,5 +39,6 @@ pub(crate) use gas::quote_gas;
 pub use intent::intent;
 pub use listing::listing;
 pub use opened::opened;
+pub use purchased::purchased;
 pub use read::read;
 pub use settle_now::settle_now;
