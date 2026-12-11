@@ -10,9 +10,9 @@ fn a_kernel_context_wins_over_a_user_snapshot() {
     order(
         &dispatch,
         &[
-            "if try_first_entry(&pcb, pid) {",
-            "if try_resume_kernel(&pcb, pid) {",
-            "if try_resume(&pcb, pid) {",
+            "let Some(pcb) = try_first_entry(pcb, pid) else { return };",
+            "let Some(pcb) = try_resume_kernel(pcb, pid) else { return };",
+            "let Some(pcb) = try_resume(pcb, pid) else { return };",
         ],
     );
     let resume = code("../../src/arch/aarch64/context/switch/kernel_resume.rs");
@@ -20,13 +20,15 @@ fn a_kernel_context_wins_over_a_user_snapshot() {
         &resume,
         &[
             "INTERRUPT_SAVED_CONTEXTS.write().remove(&pid) else {",
-            "return false;",
+            "return Some(pcb);",
             "if pcb.kernel_stack_top.load(Ordering::Acquire) == 0 {",
-            "if swap_address_space(pcb).is_err() {",
+            "if !pcb.mark_running() {",
+            "if swap_address_space(&pcb).is_err() {",
             "CURRENT_PID.store(pid, Ordering::SeqCst);",
             "fpu::prepare_incoming();",
             "write_user_tls(pcb.get_tls_base());",
             "crate::arch::aarch64::security::enter_process(",
+            "drop(pcb);",
             "ctx.restore()",
         ],
     );
@@ -43,7 +45,6 @@ fn every_way_in_installs_its_own_thread_register() {
     }
     let tls = code("../../src/arch/context/tls.rs");
     order(&tls, &["#[cfg(target_arch = \"aarch64\")]", "write_user_tls(base);", "true"]);
-    assert!(
-        code("../../src/arch/aarch64/context/tls.rs").contains("asm!(\"msr tpidr_el0, {}\", in(reg) base")
-    );
+    assert!(code("../../src/arch/aarch64/context/tls.rs")
+        .contains("asm!(\"msr tpidr_el0, {}\", in(reg) base"));
 }
