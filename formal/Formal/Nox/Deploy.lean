@@ -104,7 +104,8 @@ def surface : List Entry :=
     ⟨listings, "publish", open_⟩, ⟨listings, "withdraw", open_⟩,
     ⟨anchor, "anchor", open_⟩,
     ⟨tpmChallenge, "onVerdict", paired [jury]⟩,
-    ⟨tpmChallenge, "challenge", open_⟩, ⟨tpmChallenge, "withdrawCredit", open_⟩ ]
+    ⟨tpmChallenge, "challenge", open_⟩, ⟨tpmChallenge, "audit", open_⟩,
+    ⟨tpmChallenge, "withdrawCredit", open_⟩ ]
 
 open C in
 /-- Every call into a paired function, from the external function it
@@ -126,7 +127,8 @@ def edges : List Edge :=
     ⟨proofBounty, "commit", bond, "lock"⟩, ⟨proofBounty, "judge", jury, "open"⟩,
     ⟨proofBounty, "judge", bond, "unlock"⟩, ⟨proofBounty, "onVerdict", bond, "unlock"⟩,
     ⟨escrow, "fundFrom", forwarder, "allow"⟩, ⟨escrow, "refund", forwarder, "allow"⟩,
-    ⟨tpmChallenge, "challenge", jury, "open"⟩, ⟨tpmChallenge, "onVerdict", bond, "slashFor"⟩,
+    ⟨tpmChallenge, "challenge", jury, "open"⟩, ⟨tpmChallenge, "audit", jury, "open"⟩,
+    ⟨tpmChallenge, "onVerdict", bond, "slashFor"⟩,
     ⟨jury, "finalize", tpmChallenge, "onVerdict"⟩, ⟨jury, "resolve", tpmChallenge, "onVerdict"⟩ ]
 
 def admits : Gate → C → Bool

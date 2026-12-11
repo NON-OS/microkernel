@@ -28,6 +28,8 @@ tpmChallenge: public(address)
 juryReady: public(bool)
 bonds: public(HashMap[bytes32, uint256])
 slashedTo: public(HashMap[bytes32, address])
+drawWeight: public(uint256)
+drawn: public(bytes32)
 
 
 @deploy
@@ -66,3 +68,16 @@ def slashFor(machineId: bytes32, prover: address) -> uint256:
     self.bonds[machineId] = 0
     self.slashedTo[machineId] = prover
     return amount
+
+
+@external
+def set_draw(weight: uint256, machineId: bytes32):
+    self.drawWeight = weight
+    self.drawn = machineId
+
+
+@external
+@view
+def sample(target: uint256) -> bytes32:
+    assert target < self.drawWeight, "target"
+    return self.drawn

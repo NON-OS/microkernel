@@ -9,7 +9,8 @@
         contract keeps them honest. Anyone may pay a fee to have five
         machines, drawn by bond weight, check that a machine runs in a
         genuine TPM; one that does not, or does not answer, loses half its
-        bond to the challenger and is slashed out. No owner, admin, pause,
+        bond to the challenger and is slashed out. Once a day anyone may
+        audit a machine the chain draws, at no fee. No owner, admin, pause,
         setter or upgrade path: the bond, the jury and the fee are fixed
         here, once. Pull payouts only.
 """
@@ -18,16 +19,21 @@ from ethereum.ercs import IERC20
 import nox_flow
 import tpm_state
 import tpm_challenges
+import tpm_audit
 from . import INoxTpmBond
 from . import INoxJuryOpen
 
 initializes: nox_flow
 initializes: tpm_state
 initializes: tpm_challenges[tpm_state := tpm_state, nox_flow := nox_flow]
+initializes: tpm_audit[tpm_state := tpm_state, tpm_challenges := tpm_challenges]
 
 exports: (
     tpm_challenges.challenge,
     tpm_challenges.onVerdict,
+    tpm_audit.audit,
+    tpm_audit.audited,
+    tpm_audit.AUDIT_EPOCH,
     tpm_state.bond,
     tpm_state.jury,
     tpm_state.juryFee,

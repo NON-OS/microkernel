@@ -17,6 +17,7 @@ of challenges per machine, the machine of each open jury, `held`,
 | Function | Caller | Effect |
 |---|---|---|
 | `challenge(machineId) -> bytes32` | anyone | While the bond reports enough machines for a jury (`juryReady`), for a machine with bond and no open challenge, pulls `juryFee` and opens a jury of subject kind 6 on `keccak256(abi_encode(machineId, n))` for its n-th challenge (at most 2^32), excluding the machine. |
+| `audit() -> bytes32` | anyone | Once per epoch of 7,200 blocks, in the 256 blocks after its first block, opens a challenge with no fee on the machine `NoxMachineBond.sample` draws by draw weight for `keccak256(abi_encode(keccak256("NONOS.nox.audit.v1"), blockhash(first block), epoch))`, with the caller as challenger. |
 | `onVerdict(juryId, outcome, failed, winners)` | jury | Applies the verdict, below. |
 | `withdrawCredit(to)` | credit holder | Sends all the credit of the caller. |
 
@@ -41,6 +42,10 @@ holds is `slashFor`, used on a not-genuine verdict. It is no client of the
 bond, so it locks and unlocks nothing. The jury takes it as a client
 because the bond names it.
 
+The audit makes the network check itself: a machine is checked in
+proportion to its weight on juries even when no one challenges it, and the
+caller, who cannot choose the machine, is paid only by finding a fake.
+
 Refusals: "too few machines", "no bond", "pending", "too many
-challenges", "not jury", "unknown jury", "nothing to withdraw", "zero
+challenges", "not the audit window", "audited", "no draw weight", "not jury", "unknown jury", "nothing to withdraw", "zero
 address", and "not paired" at deployment.

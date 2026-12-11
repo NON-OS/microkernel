@@ -201,15 +201,15 @@ The dossier and its test make no network call. Every step that sends to
 mainnet waits for the explicit decision of row E-10 taken at that time.
 
 The fork dry run reads mainnet state and sends nothing:
-`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26600651` ran at block
-26,600,651, reading from mainnet.gateway.tenderly.co into a local
+`python3 -I nox/vyper/tools/fork_dry_run.py RPC_URL 26601144` ran at block
+26,601,144, reading from mainnet.gateway.tenderly.co into a local
 titanoboa EVM, with the stand-in configuration (devnet values, a fresh
 deployer, no treasury): the final checks of $NOX passed against the live
 token, the thirteen contracts landed at their planned addresses, and
 `deploy_plan.self_check` passed. Each creation was measured as a
 transaction of its own (review G1), under Prague rules; creation calls no
 MODEXP, so Osaka prices it the same. Its output has sha256
-`831a2eba494016a4775103c90e1b4e6930274feda68fc24d885070cfa8b0f241`.
+`563cf49da95a97bc6aa9a785a5267211e545a55b858ca4ccfd7b80820782b621`.
 
 | Order | Contract | Runtime bytes | Creation gas |
 |---|---|---:|---:|
@@ -225,9 +225,9 @@ MODEXP, so Osaka prices it the same. Its output has sha256
 | 9 | NoxChunkEscrow | 13,738 | 3,033,105 |
 | 10 | NoxListingRegistry | 2,443 | 581,694 |
 | 11 | NoxProofAnchor | 587 | 180,520 |
-| 12 | NoxTpmChallenge | 5,289 | 1,204,603 |
+| 12 | NoxTpmChallenge | 6,188 | 1,398,271 |
 
-The thirteen creations take 33,064,499 gas in all; the run repeats with the mainnet
+The thirteen creations take 33,258,167 gas in all; the run repeats with the mainnet
 configuration. Each runtime is at most the EIP-170 limit of
 24,576 bytes (NoxWorkSettlement is closest, 23,500 bytes, a margin of 1,076; NoxMachineBond
 22,918, a margin of 1,658) and each creation is under the Osaka per-transaction gas cap of 2^24 =
