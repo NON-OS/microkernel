@@ -44,17 +44,17 @@ pub(super) fn framebuffer(b: &Booted) -> (u64, u64) {
     (b.args.video.base, b.args.video.stride.saturating_mul(b.args.video.height))
 }
 
-/// Map one to one and turn caching on: Normal only whole gigabytes of the
-/// RAM the boot arguments give; the rest, iBoot carve-outs that speculation
-/// must not reach (aura#284), Device. Stops when the map cannot say it.
+/// Map one to one, caching on: Normal from the tree RAM base to the last whole
+/// gigabyte below the end of boot-argument RAM (phys_base is the load base);
+/// the rest, carve-outs speculation must not reach (aura#284), Device.
 pub(super) fn cache_on(b: &mut Booted, base: u64, args_at: u64) {
-    // Built with the MMU off, so the tables are in memory; every range read
-    // from now on is invalidated, so no line left by iBoot is hit.
+    // Tables built with the MMU off; every range read later is invalidated.
     // SAFETY: only the booting core touches the tables, before they are live.
     let tables = unsafe { &mut *addr_of_mut!(TABLES) };
     let l1_base = addr_of!(tables.l1) as u64;
-    let ram = b.args.phys_base;
-    let normal = ((ram + b.args.mem_size) & !(mmu::GIB - 1)).max(ram + mmu::GIB);
+    let ram = b.m.dram_base;
+    let end = ((b.args.phys_base + b.args.mem_size) & !(mmu::GIB - 1)).min(ram + b.m.dram_size);
+    let normal = end.max(ram + mmu::GIB);
     let at = |i: usize| l1_base + (i * ENTRIES * 8) as u64;
     let built = mmu::build(ram, normal.saturating_sub(ram), &mut tables.l0, &mut tables.l1, at);
     if built.is_err() {
