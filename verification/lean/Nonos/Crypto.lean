@@ -7,12 +7,13 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-Specification-level proof of the authentication gate: every MAC, AEAD tag and
-signature check reduces to a constant-time tag comparison that accepts exactly
-the matching tag. The real branch-free `ct_eq` is proven functionally correct
-over all inputs in `userland/crypto_proofs` (#265), and the tags themselves are
-proven correct against the RFC/NIST vectors there. Lean states what the gate
-must decide; the code proofs show the implementation decides it.
+A statement of what the authentication gate must decide, at specification
+level only: every MAC, AEAD tag and signature check reduces to a tag
+comparison that accepts exactly the matching tag. The theorems here restate
+the definition `Accepts` and bind to no code (REFINEMENT.md, level 3,
+NKA-2026-036). The branch-free `ct_eq` is checked separately, in Rust, by
+`userland/crypto_proofs` (#265), and the tags against the RFC and NIST
+vectors there.
 -/
 
 namespace Nonos.Crypto

@@ -7,12 +7,13 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-Specification-level proof of the syscall authorization gate. The real kernel
-`is_allowed` cap-table and token-grant logic that implement it are proven to
-match by the runnable harnesses in `userland/kernel_proofs` (empty token denied
-every syscall; a syscall allowed only for a token that grants the required
-capability; monotonicity). Lean proves the property; the code proofs discharge
-it on the implementation.
+A statement of the syscall authorization gate, at specification level only:
+its theorems restate the definitions here and no extraction refinement imports
+this module, so it binds to no code (REFINEMENT.md, level 3, NKA-2026-036). The
+kernel `is_allowed` cap table and token grants are checked against the same
+properties separately, as Rust tests in `userland/kernel_proofs` (empty token
+denied every syscall; a syscall allowed only for a token that grants the
+required capability; monotonicity).
 -/
 
 namespace Nonos.Authorization

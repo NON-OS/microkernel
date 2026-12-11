@@ -26,7 +26,7 @@ contract the code owes. Moving an entry to level 2 or 1 is tracked work.
 
 | Module | Kernel code | Binding |
 | --- | --- | --- |
-| `Capability`, `CapabilityBits`, `Authorization` | `src/capabilities` | `verification/extraction` translates the Rust with Charon and Aeneas into `NonosExtraction/Caps.lean`; `Refinement.lean` and `PolicyRefinement.lean` prove the model refines it |
+| `Capability`, `CapabilityBits` | `src/capabilities` | `verification/extraction` translates the Rust with Charon and Aeneas into `NonosExtraction/Caps.lean`; `Refinement.lean` imports these two and proves the model refines it |
 
 ## Level 2: differential and Kani proof crate
 
@@ -69,6 +69,8 @@ kernel subsystem it abstracts. The mechanical tie to that code is the backlog.
 
 | Module | Kernel subsystem |
 | --- | --- |
+| `Authorization` | `src/syscall` cap table and token grants. Not extraction-bound: no refinement imports it, and its theorems restate its own definitions (`Grants`, the gate); `userland/kernel_proofs` checks `is_allowed` against the same properties as Rust tests (NKA-2026-036) |
+| `Crypto` | the tag comparison under every MAC, AEAD and signature check. Its theorems restate `Accepts`; `userland/crypto_proofs` checks `ct_eq` (NKA-2026-036) |
 | `ReplyAuthorization` | `src/syscall/microkernel/ipc/pending_reply` (the table operations as written, with the key each caller passes) |
 | `UserWalk` | `src/usercopy/walk` (the model mirrors `walk` branch for branch and `access.rs` on top of it; the descriptor predicates it names are already code-bound through `verification/extraction`) |
 | `Mutex` | `src/sys/sync/irq_mutex` |
