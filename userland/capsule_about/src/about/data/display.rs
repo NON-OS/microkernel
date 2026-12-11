@@ -14,7 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-use nonos_libc::{mk_service_lookup, nonos_display_dimensions};
+use nonos_libc::{slice::service::service_lookup_into, nonos_display_dimensions};
 
 // The kernel list of display drivers, which the compositor tries in order.
 #[path = "../../../../../src/services/registry/displays.rs"]
@@ -35,7 +35,7 @@ pub fn primary_dimensions() -> Option<(u32, u32)> {
 pub fn announced_display() -> Option<&'static str> {
     displays::DISPLAYS.iter().copied().find(|name| {
         let (mut port, mut pid) = (0u32, 0u32);
-        let rc = mk_service_lookup(name.as_ptr(), name.len(), &mut port, &mut pid);
+        let rc = service_lookup_into(name.as_ref(), Some(&mut port), Some(&mut pid));
         rc >= 0 && pid != 0 && port != 0
     })
 }

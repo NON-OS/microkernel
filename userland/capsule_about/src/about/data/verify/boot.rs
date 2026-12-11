@@ -16,7 +16,7 @@
 
 //! Reading back the boot record.
 
-use nonos_libc::{mk_attest_status, AttestStatus};
+use nonos_libc::{attest_status_into, AttestStatus};
 
 use super::types::{Recorded, Verdict};
 
@@ -30,7 +30,7 @@ fn flag(byte: u8) -> Verdict {
 /// unknown rather than as the absence of a problem.
 pub fn recorded() -> Option<Recorded> {
     let mut att = AttestStatus::default();
-    if mk_attest_status(&mut att) != 0 {
+    if attest_status_into(&mut att) != 0 {
         return None;
     }
     Some(Recorded {
