@@ -17,8 +17,8 @@ distance between the reduced index and a uniform one is
 `sd2 M N ≤ N²`, so one index is within `N/(2M)` of uniform. A reduction by a
 divisor of `M`, a power-of-two mask of a uniform 64-bit word among them, is
 exactly uniform (`sd_zero`). Over `q` independent indices the distances add
-(the hybrid argument), which is the `q · N/(2M)` term the sum theorem of
-`Soundness.lean` takes; that step is not stated here.
+(`Hybrid.hybrid`), which gives the `q · N/(2M)` term the sum theorem of
+`Soundness.lean` takes.
 -/
 
 namespace Formal.Stark.IndexBias

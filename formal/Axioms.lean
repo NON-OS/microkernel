@@ -249,3 +249,5 @@ import Formal
 #print axioms Formal.Stark.IndexBias.count_eq
 #print axioms Formal.Stark.IndexBias.sd_le
 #print axioms Formal.Stark.IndexBias.sd_zero
+#print axioms Formal.Stark.Hybrid.sum_pw
+#print axioms Formal.Stark.Hybrid.hybrid
