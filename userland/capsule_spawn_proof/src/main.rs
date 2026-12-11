@@ -20,6 +20,7 @@
 //! one PASS or FAIL line on the serial console.
 
 mod apart;
+mod by_name;
 mod child;
 mod flood;
 mod job_stop;

@@ -45,11 +45,12 @@ then its v3 manifests are refused at spawn. The boot menu `Air-Gapped`,
 | `capsule_nsh_front` | Listens for nsh/1, the remote shell, and serves one client at a time, in the server profile (`nonos-server`) alone; it holds no host secret | no | `net.anon`, `net.dns`, `net.ip`, `net.sockets`, `net.socks5` |
 | `capsule_nox_settle` | The settlement worker, in no desktop build | no | `net.anon`, `net.dns`, `net.sockets`, `net.socks5` |
 | `capsule_prove_fetch` | Fetches for the app store and market index, in no desktop build | no | `net.anon`, `net.dns`, `net.sockets`, `net.socks5` |
-| `capsule_spawn_proof` | The std::process test: the timeouts of a UDP socket, and TCP streams from the host of a peer QEMU runs at `10.0.2.2`, which it skips when no peer answers. Only a development seal enrolls it | no | `net.dns`, `net.sockets` |
+| `capsule_spawn_proof` | The std::process test: the timeouts of a UDP socket, TCP streams from the host of a peer QEMU runs at `10.0.2.2`, which it skips when no peer answers, and one HEAD request to `example.com` by name, over whatever route is chosen (through Tor or Nym by name off Direct), which it skips when no network is up. Only a development seal enrolls it | no | `net.dns`, `net.sockets` |
 | `capsule_go_tests` | Runs the tests of the Go standard library, its net packages' among them. Only a development seal enrolls it | no | `net.dns`, `net.sockets` |
 | `capsule_city` | the Agora of the City: greetings, visits and messages to other cities, over `net.nym`. Its code names no other network service, which a host test holds it to (`city_proofs/tests/frames/egress.rs`), and the kernel holds it to the list here. Only a development seal enrolls it | no | `net.dns`, `net.nym`, `net.sockets` |
 | `capsule_go_proof` | The Go port bring-up proof: its socket and lookup checks talk to an echo server QEMU host runs. Only a development seal enrolls it | no | `net.dns`, `net.sockets` |
 | `capsule_recon_probe` | Sends one HTTP GET to each address a signed scope file allows, for authorised testing; built only with `nonos-capsule-recon-probe`, which no standard image turns on | no | `net.dns`, `net.sockets` |
+| `capsule_records` | The platform-records probe of the `records` profile: TCP over the `net.sockets` loopback at `127.0.0.1`, and to the throughput sink `tools/nonos-records` runs on the QEMU host at `10.0.2.2` port 5201. It reaches nothing past the QEMU host. Only a development seal enrolls it | no | `net.sockets` |
 | `capsule_tokio_smoke` | A runtime test for one test build | no | `net.dns`, `net.sockets` |
 
 The kernel copy of each grant is in `src/userspace/<capsule>/spawn.rs`,

@@ -89,6 +89,9 @@ pub fn run() {
     if let Some(r) = super::tls::run() {
         report("tls handshake", r);
     }
+    if let Some(r) = super::by_name::run() {
+        report("connect by name", r);
+    }
     println!("NONOS SPAWN PROOF DONE");
     std_tests();
 }
