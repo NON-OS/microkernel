@@ -17,7 +17,6 @@
 use nonos_libc::slice::service::mmap_fresh;
 
 const PROT_READ_WRITE: i32 = 0x3;
-const MAP_PRIVATE_ANON: i32 = 0x22;
 
 pub(super) fn alloc_backing(width: u32, height: u32) -> Result<(u64, u32, u64), &'static str> {
     if width == 0 || height == 0 {

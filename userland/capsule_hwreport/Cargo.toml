@@ -2,7 +2,8 @@
 #
 # hwreport: the hardware report of the machine, and with --seal the receipt its
 # TPM quoted (docs/hardware/hwreport.md). A tool the Terminal runs; it
-# writes to its launcher and sends nothing.
+# writes a file in the home directory and to its launcher, and sends
+# nothing unless asked with --send.
 
 [package]
 name = "nonos_capsule_hwreport"
@@ -23,6 +24,8 @@ nonos_hwreport = { path = "../nonos_hwreport" }
 hwreport_seal = { path = "../hwreport_seal" }
 # the wire of the fetch, for --send: the receipt handed to nonos.prove.fetch.
 nonos_proof_abi = { path = "../nonos_proof_abi" }
+# The vfs client, for the report file in the home directory.
+nonos_app_skeleton = { path = "../app_skeleton", default-features = false }
 
 [profile.release]
 panic = "abort"

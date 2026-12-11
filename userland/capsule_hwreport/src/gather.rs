@@ -29,7 +29,7 @@ use crate::pure::{drivers, smbios};
 use crate::read::{bench, boot, cpu, devices, kernel, tpm};
 
 const REPORT_ROOM: usize = 64 * 1024;
-const GIT_SHA: &[u8] = env!("HWREPORT_GIT_SHA").as_bytes();
+pub(crate) const GIT_SHA: &[u8] = env!("HWREPORT_GIT_SHA").as_bytes();
 
 pub fn report(bench_buf: &mut [u8]) -> Result<Vec<u8>, Failed> {
     let flags = boot::flags().map_err(Failed::ProcStat)?;

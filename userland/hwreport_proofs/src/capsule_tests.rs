@@ -23,7 +23,19 @@ use crate::pure::boot::{
 };
 use crate::pure::pci::{function, Record, BUS_KIND_PCI, FLAG_CLAIMED, FLAG_EXTERNAL};
 
-const WORDS: [&[u8]; 7] = [b"", b"--seal", b"--sea", b"--seal ", b"x", b"--send", b"--sen"];
+const WORDS: [&[u8]; 11] = [
+    b"",
+    b"--seal",
+    b"--sea",
+    b"--seal ",
+    b"x",
+    b"--send",
+    b"--sen",
+    b"--print",
+    b"-print",
+    b"--with-receipt",
+    b"--with-receip",
+];
 
 #[test]
 fn every_argv_of_up_to_three_words() {
@@ -43,7 +55,9 @@ fn every_argv_of_up_to_three_words() {
                 }
                 let args: Vec<&&[u8]> = words.iter().filter(|w| !w.is_empty()).collect();
                 let want = match args.as_slice() {
-                    [] => Ok(Ask::Report),
+                    [] => Ok(Ask::Save),
+                    [w] if **w == b"--print" => Ok(Ask::Print),
+                    [w] if **w == b"--with-receipt" => Ok(Ask::SaveReceipt),
                     [w] if **w == b"--seal" => Ok(Ask::Seal),
                     [w] if **w == b"--send" => Ok(Ask::Send),
                     [_] => Err(Refused::Unknown),
@@ -53,7 +67,7 @@ fn every_argv_of_up_to_three_words() {
             }
         }
     }
-    assert_eq!(ask(b""), Ok(Ask::Report));
+    assert_eq!(ask(b""), Ok(Ask::Save));
 }
 
 #[test]

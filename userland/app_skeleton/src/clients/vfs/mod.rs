@@ -71,5 +71,5 @@ pub use stream::VfsStream;
 pub use truncate::truncate;
 pub use unlink::unlink;
 pub use usage::usage;
-pub use write_file::write_file;
+pub use write_file::{write_file, write_new};
 pub use writer::VfsWriter;

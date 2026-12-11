@@ -14,7 +14,7 @@ need the maintainers' decision before they can exist.
 | The report: one line per fact, scrubbed, parsed to the byte | `userland/nonos_hwreport` (`build`, `posture`, `pci`, `acpi`, `census`, `log`, `cpu`, `bench` and `driver`) | done, `hwreport_proofs` |
 | The challenge the TPM quotes over: BLAKE3 over a domain and the report | `userland/hwreport_seal` `challenge` | done, `hwreport_proofs` |
 | The receipt bundle: the report and the NONOSATT document | `userland/hwreport_seal` `bundle`, version 1 | done, `hwreport_proofs` |
-| The tool that reads the machine and writes the report, or with `--seal` the receipt | `userland/capsule_hwreport` | builds for x86_64; its argv, boot-flag, device-record, log and bandwidth decisions are tested exhaustively in `hwreport_proofs`; not yet registered as a Terminal tool |
+| The tool that reads the machine and writes the report to a file in the home directory, with `--print` to the launcher, or with `--seal` the receipt | `userland/capsule_hwreport` | builds for x86_64; its argv, boot-flag, device-record, log and bandwidth decisions are tested exhaustively in `hwreport_proofs`; not yet registered as a Terminal tool |
 | The digest a receipt is sent under: BLAKE3 over its own domain and the whole bundle | `userland/hwreport_seal` `digest` | done, `hwreport_proofs` |
 | `hwreport --send`: the code of the person, then the receipt handed to the carrier | `userland/capsule_hwreport` `send`, `carrier`, `typed` | builds for x86_64; the code and the words of the carrier tested in `hwreport_proofs`; not yet run on a machine |
 | The carrier: RECEIPT on nonos.prove.fetch, sent over Nym or Tor only with the approval of the kernel | `userland/capsule_prove_fetch` `desk/receipt.rs`, `carry.rs`; `nonos_proof_abi` `wire::fetch` | done, `proof_abi_proofs`; no relay is pinned, so it answers `NO_RELAY` |
@@ -26,15 +26,30 @@ MkProcStat, the measured ACPI tables, the boot census, the devices the broker
 shows it, CPUID, the TPM maker and firmware (MkTpmVendor), and the last whole `[SMBIOS] ` line of the boot
 log. It measures
 `mem-read` and `mem-copy` over a 64 MiB buffer, repeating each pass until a
-quarter second has gone by. It writes the report to its launcher through
-MkPrivateWrite. With `--seal` it asks `mk_attest_doc` for a quote over the
-report challenge and writes the receipt instead. It refuses to write a
+quarter second has gone by. By default it writes the report, offline, to
+a file in the home directory of the person running it,
+`/home/nonos/hwreport-<build>-<n>.txt`, with `n` the lowest that names no
+file there. Each name is tried with a create-only open (`O_EXCL`,
+`vfs::write_new`), so a name another writer takes at the same moment is
+passed over and nothing is overwritten, and a write that fails leaves
+no partial file; then it shows the path and the
+exact report bytes to its launcher through MkPrivateWrite. NONOS has one
+home, `/home/nonos`, which the Terminal and the desktop both name, and a
+tool capsule is handed no environment, so that is the home. The file is
+written through the vfs client of `nonos_app_skeleton`, as other tools
+write theirs, and kept on the disk when the boot has one. `--print`
+writes the report to the launcher alone, with no file. The file holds the
+report alone: a receipt goes into a file only with `--with-receipt`,
+which first warns that a receipt identifies the machine, and names the
+file `hwreport-<build>-<n>.receipt`. With `--seal` it asks
+`mk_attest_doc` for a quote over the challenge of the report and writes
+the receipt to the launcher instead. It refuses to write a
 receipt to a terminal, because a receipt is bytes for a file. Every kernel
 refusal ends the run with its own exit code and message, and the message
 carries the errno. A report that is missing a part is never written.
 
 Still to do before it runs from the Terminal: its Capsule.mk, its manifest
-and capabilities (AttestRead and DeviceEnum), and its entry in
+and capabilities (AttestRead, DeviceEnum, and FileSystem for the file), and its entry in
 `src/userspace/tool_capsules/registry.rs`. Each capsule in
 `tools/nix/capsules.json` has its own publisher key pair, and its signed
 certificate, manifest and trailer are baked into the kernel from

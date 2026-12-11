@@ -16,8 +16,6 @@
 
 //! Finding the store.
 
-use core::ptr;
-
 use nonos_libc::slice::service::service_lookup_into;
 use nonos_policy_proto::POLICY_SERVICE_NAME;
 
