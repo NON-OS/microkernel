@@ -148,12 +148,16 @@ def usb(step, out, esp_root, entries):
     img = os.path.join(out, "nonos.img")
     with open(img, "wb") as f:
         f.truncate(USB_MB << 20)
-    step.run("sgdisk", "-o", *gpt_ids.flags(esp_root), "-n", f"1:{ESP_MB * 2048}:0", "-t", "1:EF00",
-             "-c", "1:NONOS-ESP", img)
+    step.run("sgdisk", *gpt_ids.table(esp_root, ESP_MB * 2048, "NONOS-ESP"), img)
     part = f"{img}@@{ESP_MB}M"
-    step.run("mformat", "-i", part, "-N", FAT_SERIAL, "-F", "::")
-    step.run("python3", "tools/nonos-fat-fill", "--image", part, "--to", "::/EFI", os.path.join(esp_root, "EFI"))
-    step.run("mcopy", "-i", part, "-m", os.path.join(esp_root, "startup.nsh"), "::/")
+    # Every ESP file carries the image date, and mtools dates what it makes
+    # by SOURCE_DATE_EPOCH, so no FAT entry holds the clock of the build.
+    dated = {"SOURCE_DATE_EPOCH": IMAGE_EPOCH, "TZ": "UTC"}
+    step.run("find", esp_root, "-exec", "touch", "-h", "-t", IMAGE_TOUCH, "{}", "+", env=dated)
+    step.run("mformat", "-i", part, "-N", FAT_SERIAL, "-F", "::", env=dated)
+    step.run("python3", "tools/nonos-fat-fill", "--image", part, "--to", "::/EFI", os.path.join(esp_root, "EFI"),
+             env=dated)
+    step.run("mcopy", "-i", part, "-m", os.path.join(esp_root, "startup.nsh"), "::/", env=dated)
     step.run("python3", "tools/nonos-store-pack", "--image", img, "--lba", STORE_LBA, *entries)
     stick_tier(step, img)
     return img

@@ -60,6 +60,13 @@ class GptIds(unittest.TestCase):
             self.assertEqual(uuid.UUID(g).version, 5)
         self.assertNotEqual(disk, part[2:])
 
+    def test_the_partition_guid_follows_the_partition_it_names(self):
+        args = gpt_ids.table(tree(self.FILES), 262144, "NONOS-ESP")
+        self.assertEqual(args[0], "-o")
+        self.assertLess(args.index("-n"), args.index("-u"))
+        self.assertEqual(args[args.index("-n") + 1], "1:262144:0")
+        self.assertEqual(args[args.index("-u") + 1], gpt_ids.flags(tree(self.FILES))[3])
+
 
 if __name__ == "__main__":
     unittest.main()

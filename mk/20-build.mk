@@ -1815,8 +1815,8 @@ nonos-mk-usb-img: nonos-mk-esp
 	@# As the seal's media step: GUIDs named by the ESP's files, a fixed FAT
 	@# serial, and every file dated 2026-01-01 00:00 UTC, so one commit gives
 	@# one image (tools/nonos_seal/gpt_ids.py, tools/nonos-image-twice).
-	@sgdisk -o $$(cd tools && $(NONOS_PYTHON) -c 'import sys; from nonos_seal import gpt_ids; print(" ".join(gpt_ids.flags(sys.argv[1])))' $(abspath $(ESP_DIR))) \
-		-n 1:$$(($(USB_ESP_MIB) * 2048)):0 -t 1:EF00 -c 1:NONOS-ESP $(USB_IMG) >/dev/null
+	@sgdisk $$(cd tools && $(NONOS_PYTHON) -m nonos_seal.gpt_ids $(abspath $(ESP_DIR)) $$(($(USB_ESP_MIB) * 2048)) NONOS-ESP) \
+		$(USB_IMG) >/dev/null
 	@find $(ESP_DIR) -exec env TZ=UTC touch -h -t 202601010000.00 {} +
 	@SOURCE_DATE_EPOCH=1767225600 mformat -i $(USB_IMG)@@$(USB_ESP_MIB)M -N 4e4f4e4f -F ::
 	@$(NONOS_PYTHON) tools/nonos-fat-fill --image $(USB_IMG)@@$(USB_ESP_MIB)M --to ::/EFI $(ESP_DIR)/EFI

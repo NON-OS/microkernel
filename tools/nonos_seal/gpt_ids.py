@@ -48,3 +48,18 @@ def flags(esp_root):
     disk = uuid.uuid5(NAMESPACE, "disk:" + name)
     esp = uuid.uuid5(NAMESPACE, "esp:" + name)
     return ["-U", str(disk), "-u", f"1:{esp}"]
+
+
+def table(esp_root, start, name):
+    """the arguments of sgdisk for a fresh table holding one ESP from sector
+    `start`, with both GUIDs named. sgdisk applies its options in order, so
+    the -u of the partition comes after the -n that creates partition 1: given
+    before it, -u finds no partition and -n draws a random GUID."""
+    u, disk, little_u, part = flags(esp_root)
+    return ["-o", u, disk, "-n", f"1:{start}:0", little_u, part, "-t", "1:EF00", "-c", f"1:{name}"]
+
+
+if __name__ == "__main__":
+    import sys
+
+    print(" ".join(table(sys.argv[1], int(sys.argv[2]), sys.argv[3])))
