@@ -4,6 +4,8 @@
 pub mod apple;
 
 #[cfg(test)]
+mod asc_mailbox_tests;
+#[cfg(test)]
 mod aic_layout_tests;
 #[cfg(test)]
 mod aic_tests;

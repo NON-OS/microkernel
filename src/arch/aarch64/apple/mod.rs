@@ -14,15 +14,19 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
-//! Apple silicon: the AIC and the FIQ sources each core has of its own.
+//! Apple silicon: the AIC, the FIQ sources each core has of its own, and
+//! the coprocessors' ASC mailbox and RTKit.
 //!
-//! `aic`, `aic_layout` and `fiq_sources` only compute and are tested on the
-//! host (userland/apple_proofs); `window` and `sysregs` are where they meet
-//! the machine.
+//! `aic`, `aic_layout`, `fiq_sources`, `asc_mailbox` and the `rtkit` files
+//! only compute and are tested and fuzzed on the host
+//! (userland/apple_proofs); `window`, `asc_window` and `sysregs` are where
+//! they meet the machine.
 
 pub mod aic;
 pub mod aic_layout;
 pub mod fiq_sources;
+pub mod asc_mailbox;
+pub mod asc_window;
 pub mod rtkit;
 pub mod rtkit_boot;
 pub mod rtkit_endpoints;

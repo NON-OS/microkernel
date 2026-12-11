@@ -1,0 +1,68 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+//! An ASC mailbox window as `asc_mailbox::AscRegs`: registers in a window
+//! the kernel mapped as device memory (`memory::mmio::map_device_memory`)
+//! and keeps for as long as the mailbox is used.
+
+use core::arch::asm;
+use core::ptr::{read_volatile, write_volatile};
+
+use super::asc_mailbox::{AscRegs, WINDOW_LEN};
+use crate::arch::aarch64::mmu::pointer::mapped;
+
+#[derive(Clone, Copy, Debug)]
+pub struct AscWindow {
+    va: u64,
+}
+
+impl AscWindow {
+    /// The mailbox window mapped at virtual `va`, `len` bytes long; None if
+    /// it is shorter than the registers the mailbox uses.
+    ///
+    /// # Safety
+    ///
+    /// `va` maps `len` bytes of the mailbox registers as device memory
+    /// for as long as any copy of the returned value is used.
+    pub unsafe fn new(va: u64, len: u64) -> Option<Self> {
+        (len >= WINDOW_LEN && va % 8 == 0).then_some(Self { va })
+    }
+}
+
+impl AscRegs for AscWindow {
+    fn read32(&self, offset: u64) -> u32 {
+        // SAFETY: `new` contract, and every offset `asc_mailbox` uses is
+        // below WINDOW_LEN, which `new` held the window to.
+        unsafe { read_volatile(mapped::<u32>(self.va, offset)) }
+    }
+
+    fn read64(&self, offset: u64) -> u64 {
+        // SAFETY: as for `read32`; the 64-bit registers are 8-byte aligned
+        // in a window `new` held to 8-byte alignment.
+        unsafe { read_volatile(mapped::<u64>(self.va, offset)) }
+    }
+
+    fn write64(&self, offset: u64, value: u64) {
+        // SAFETY: as for `read64`.
+        unsafe { write_volatile(mapped::<u64>(self.va, offset), value) }
+    }
+
+    fn barrier(&self) {
+        // SAFETY: a store barrier over the outer shareable domain, which the
+        // the DMA of the coprocessor is in; it touches no memory and no register.
+        unsafe { asm!("dmb oshst", options(nostack, preserves_flags)) }
+    }
+}
