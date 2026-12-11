@@ -257,3 +257,33 @@ streamed. Every class gives the same tokens, its receipts differing only
 in the class they name; and the scalar class gives the same receipts on
 aarch64 as on x86-64. What remains for a hardware run: two physical
 machines of one class, which the design and these runs predict agree.
+
+## Gate M8: agents as processes
+
+A session that is not riding the waves can sleep: its cache is written to
+a vault (a file per session on a host, a kernel object on the drive in
+NONOS) with a SHA-256 over every byte, its memory is given back, and it
+wakes with every byte as it was. `make_room` puts idle sessions to sleep,
+the longest idle first, until the caches in memory fit a budget;
+`wake_busy` wakes those given work. The proofs show a session that sleeps
+mid-request, at any width and on a shared prefix, makes the tokens and
+receipt it would have made awake, holds no cache while asleep, rides no
+wave, and that a cut or changed image is refused.
+
+Qwen3-0.6B resident, 1024 agents on a shared prefix at the 4-bit width,
+each asking its own question for 8 tokens, 32 riding a wave, the caches
+kept to what the agents of one wave need (`tide-agents`, vault on the
+container disk):
+
+| | |
+|---|---|
+| Agents alive | 1024 |
+| Tokens made | 8192 in 190.4 s |
+| Caches in memory | 18.8 MiB at the end, 37.9 MiB at most |
+| Caches in the vault | 573.7 MiB, 961 agents asleep |
+| One sleep | 2.53 ms on average, written and synced |
+| One wake | 3.43 ms on average |
+| Peak resident memory | 720 MiB, the 610 MiB model included |
+
+Memory holds the agents riding a wave, not the agents alive: a thousand
+agents cost the memory of the 32 at work.

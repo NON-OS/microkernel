@@ -50,6 +50,10 @@ name = "tide-det"
 path = "src/bin/tide_det.rs"
 
 [[bin]]
+name = "tide-agents"
+path = "src/bin/tide_agents.rs"
+
+[[bin]]
 name = "tide-kernels"
 path = "src/bin/tide_kernels.rs"
 

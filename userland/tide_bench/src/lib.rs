@@ -25,6 +25,7 @@ pub mod prompts;
 mod rss;
 mod streamed;
 mod threads;
+pub mod vault;
 
 pub use class::class_named;
 pub use load::Loaded;
