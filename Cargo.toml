@@ -91,6 +91,9 @@ nonos-proof-timer-fiq = []
 # aarch64 boot lane only: the boot CPU moves a pattern through SME Z, P,
 # ZA and ZT0 by the save and restore paths and says whether it came back.
 nonos-proof-sme = []
+# aarch64 boot lane only: tasks are offered SME, which no release does yet,
+# so the EL0 SME test of proof_io can hold the open way (fpu/sme_switch.rs).
+nonos-proof-sme-tasks = []
 # Apple first boot only: wake the SMC and print where its shared buffer and
 # RTKit buffers lie (apple/smc_window.rs), which finds the SMC SRAM of a new SoC.
 nonos-apple-smc-probe = []

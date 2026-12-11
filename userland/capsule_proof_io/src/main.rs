@@ -17,8 +17,12 @@
 #![no_std]
 #![no_main]
 
+#[cfg(target_arch = "aarch64")]
+mod sme_el0;
+
 use nonos_libc::{
-    slice::bytes::debug_line, mk_exit, mk_getpid, mk_job, syscall_raw, mk_time_millis, JOB_CONTINUE, JOB_STOP,
+    mk_exit, mk_getpid, mk_job, mk_time_millis, slice::bytes::debug_line, syscall_raw,
+    JOB_CONTINUE, JOB_STOP,
 };
 
 const BAD_TAG: i64 = 0x2144_4142;
@@ -104,5 +108,7 @@ pub unsafe extern "C" fn _start() -> ! {
         mk_exit(6);
     }
     let _ = debug_line(&PASS);
+    #[cfg(target_arch = "aarch64")]
+    sme_el0::run();
     mk_exit(0)
 }

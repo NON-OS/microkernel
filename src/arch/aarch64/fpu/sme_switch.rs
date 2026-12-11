@@ -36,12 +36,12 @@ use super::sme_layout::SmeLayout;
 use super::sme_open::{close, open, SMCR_LEN_M5};
 use crate::arch::aarch64::cpu::features::{has_feature, CpuFeature};
 
-/// Whether the SME trap of a task opens SME for it. Not yet: a signal handler
-/// must first find streaming mode left and ZA saved, which the NONOS
-/// library signal path (sig.c) and the kernel foreign-signal path do
-/// not do. Until both do, with an EL0 test each way, an SME instruction at
-/// EL0 takes SIGILL, as before this switch existed.
-pub(super) const OFFERED_TO_TASKS: bool = false;
+/// Whether the SME trap of a task opens SME for it. Not in a release yet: the
+/// gate opens once the kernel writes the hwcap words at spawn and the EL0
+/// test passes each way. Until then an SME instruction at EL0 takes SIGILL
+/// and the kernel says why. A proof image built with nonos-proof-sme-tasks
+/// opens it, so the EL0 test can hold the open way (proof_io sme_el0).
+pub(super) const OFFERED_TO_TASKS: bool = cfg!(feature = "nonos-proof-sme-tasks");
 
 /// Whether tasks are offered SME, which their HWCAP2 then names.
 pub fn offered() -> bool {

@@ -37,7 +37,7 @@ const EC_SVC64: u8 = 0x15;
 const EC_SME: u8 = 0x1D;
 /// ESR.ISS.SMTC for an SME instruction trapped because SME is shut. The
 /// other values (streaming mode or ZA off when needed) are the task
-/// fault and take the SIGILL of the trap contract.
+/// fault; every refusal ends the task with SIGILL and says why.
 const SMTC_SHUT: u64 = 0;
 
 /// # Safety
@@ -58,8 +58,11 @@ pub(crate) unsafe extern "C" fn aarch64_exc_sync_lower(frame: *mut ExceptionFram
         }
         refuse_fp(frame)
     }
-    if ec == EC_SME && frame.esr & 0x7 == SMTC_SHUT && try_sme_for_current_task() {
-        return;
+    if ec == EC_SME {
+        if frame.esr & 0x7 == SMTC_SHUT && try_sme_for_current_task() {
+            return;
+        }
+        refuse_sme(frame)
     }
     deliver(frame)
 }
@@ -72,6 +75,23 @@ pub(crate) unsafe extern "C" fn aarch64_exc_sync_lower(frame: *mut ExceptionFram
 /// The exit path needs no FP/SIMD: the kernel is built without it, so FPEN
 /// stays as the trap left it, and the next task `prepare_incoming` sets it
 /// before that task runs.
+/// An EL0 SME instruction the kernel will not run: SME is not offered to
+/// tasks (SMTC 0), or the instruction needed streaming mode or ZA the task
+/// had not turned on (SMTC 1 to 4). Either way the task, and SIGILL.
+fn refuse_sme(frame: &ExceptionFrame) -> ! {
+    let why: &[u8] = if frame.esr & 0x7 == SMTC_SHUT { b"not offered" } else { b"mode not on" };
+    Line::new()
+        .str(b"[SME] refused: EL0 SME instruction, ")
+        .str(why)
+        .str(b", pid=")
+        .dec(u64::from(crate::process::current_pid().unwrap_or(0)))
+        .str(b" elr=")
+        .hex(frame.elr)
+        .str(b" signal=SIGILL")
+        .end();
+    crate::process::terminate_process_on_fault(SIGILL)
+}
+
 fn refuse_fp(frame: &ExceptionFrame) -> ! {
     Line::new()
         .str(b"[FPU] refused: EL0 FP/SIMD access with no per-task FP slot, pid=")

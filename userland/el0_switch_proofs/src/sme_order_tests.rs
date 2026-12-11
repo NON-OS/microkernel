@@ -31,7 +31,9 @@ fn a_foreign_signal_is_refused_while_sme_is_live() {
 #[test]
 fn tasks_are_not_offered_sme_yet() {
     let gate = code("../../src/arch/aarch64/fpu/sme_switch.rs");
-    assert!(gate.contains("pub(super) const OFFERED_TO_TASKS: bool = false;"));
+    let only_proof =
+        r#"pub(super) const OFFERED_TO_TASKS: bool = cfg!(feature = "nonos-proof-sme-tasks");"#;
+    assert!(gate.contains(only_proof), "only a proof image offers SME");
     let lazy = code("../../src/arch/aarch64/fpu/lazy.rs");
     order(&lazy, &["fn try_sme_for_current_task(", "OFFERED_TO_TASKS &&", "first_use"]);
 }
