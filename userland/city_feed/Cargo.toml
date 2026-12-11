@@ -4,7 +4,7 @@
 # A host tool that writes NEVL event logs (abi/event_log.md) from what
 # really happened on a development machine: the commits of a repository, its
 # tree, and cargo test runs. The city replays what it writes; until the
-# agent loop emits its own records, this is where agent and test
+# agents emit their own records, this is where agent and test
 # records come from.
 [package]
 name = "city_feed"
