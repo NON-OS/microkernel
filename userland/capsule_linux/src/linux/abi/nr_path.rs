@@ -50,6 +50,7 @@ pub const PSELECT6: u64 = 270;
 pub const CHMOD: u64 = 90;
 pub const FCHMOD: u64 = 91;
 pub const FCHMODAT: u64 = 268;
+pub const FCHMODAT2: u64 = 452;
 pub const FACCESSAT: u64 = 269;
 pub const FACCESSAT2: u64 = 439;
 pub const STATFS: u64 = 137;

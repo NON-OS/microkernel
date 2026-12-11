@@ -19,6 +19,8 @@
 
 /* Mode bits, and whether a path can be reached. */
 
+use alloc::vec::Vec;
+
 use crate::linux::abi::errno;
 use crate::linux::guest::{Guest, Kind};
 
@@ -32,7 +34,11 @@ pub fn fchmodat(guest: &Guest, dirfd: u64, path: u64, mode: u64) -> u64 {
         Ok(at) => at,
         Err(e) => return errno::fail(e),
     };
-    let full = walk::follow(guest, at, true);
+    named(guest, walk::follow(guest, at, true), mode)
+}
+
+/* A full path: the user tree first, then the mode table. */
+pub(super) fn named(guest: &Guest, full: Vec<u8>, mode: u64) -> u64 {
     if let Some(done) = super::super::user::chmod(guest, &full, mode) {
         return done;
     }
