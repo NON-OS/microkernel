@@ -27,6 +27,10 @@
 //! [`seal_table`] refuses: no key of the session can reach a disk, so a
 //! record it sealed opens under nothing once the table is dropped.
 //!
+//! A [`Store`] keeps the sealed records and a word index in one partition
+//! per label, and [`Store::recall`] ranks only the partitions of the labels
+//! the caller is granted.
+//!
 //! The crate draws no randomness of its own; the capsule hands in the
 //! randomness of the TPM, and an all-zero key or nonce is refused as dead.
 
@@ -38,15 +42,20 @@ mod encode;
 mod error;
 mod keys;
 mod label;
+mod part;
+mod recall;
 mod record;
 mod sealed;
+mod store;
 mod wipe;
 
 pub use error::MemoryError;
 pub use keys::KeyTable;
 pub use label::{Label, RecordId};
+pub use recall::Hit;
 pub use record::{open, seal, Header, HEADER_LEN, OVERHEAD};
 pub use sealed::{open_table, seal_table, Opened, TABLE_RECORD};
+pub use store::Store;
 
 #[cfg(test)]
 mod tests;
