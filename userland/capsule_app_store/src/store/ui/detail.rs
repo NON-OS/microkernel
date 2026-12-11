@@ -66,6 +66,7 @@ pub fn paint(state: &State, fb: &mut PaintBuffer, x: u32, y: u32, w: u32, h: u32
         if let Some(p) = &listing.known.price {
             top = super::price_lines::paint(fb, p, left, room, top);
         }
+        top = super::reviews::paint(fb, listing, (left, room), top);
         top += drop(BEFORE_DESCRIPTION);
         let description = as_str(&d.description);
         for (start, end) in text::wrap(description, room, m.small_px).into_iter().take(4) {

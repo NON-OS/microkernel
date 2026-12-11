@@ -74,8 +74,12 @@ fn only_the_answer_to_this_request_is_read() {
 
 fn shown(id: &[u8], read: bool, vouched: bool) -> Listing {
     let mut l = described(listing(id, b"Hello"), b"d");
-    let release =
-        || Release { version: b"community.hello@1".to_vec(), note: vec![], proof_anchors: vec![] };
+    let release = || Release {
+        version: b"community.hello@1".to_vec(),
+        note: vec![],
+        package: [0; 32],
+        proof_anchors: vec![],
+    };
     l.known.release = read.then(release);
     l.known.vouched = vouched;
     l

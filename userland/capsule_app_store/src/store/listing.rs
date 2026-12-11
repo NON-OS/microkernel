@@ -59,6 +59,10 @@ pub struct Known {
     /// the developer key that signed it.
     pub vouched: bool,
     pub readiness: Option<Readiness>,
+    /// The package hash of the release shown, which its reviews name.
+    pub package: Option<[u8; 32]>,
+    /// The reviews of the listing, read and checked here (reviews.rs).
+    pub reviews: Option<super::reviews::Reviews>,
     /// What the release sells and how, from OP_GET_COMMERCE.
     pub price: Option<Price>,
     pub judged: bool,
