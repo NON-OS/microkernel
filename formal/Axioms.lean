@@ -275,3 +275,6 @@ import Formal
 #print axioms Formal.Nox.ShieldTree.close_full
 #print axioms Formal.Cap.made_of_step
 #print axioms Formal.Cap.made_bounded
+#print axioms Formal.Nox.Conserve.eth_conserves
+#print axioms Formal.Nox.Conserve.token_conserves
+#print axioms Formal.Nox.Conserve.wrap_without_bound

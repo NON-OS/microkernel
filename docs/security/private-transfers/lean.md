@@ -20,7 +20,13 @@ Every statement is closed without placeholders or new axioms.
    before it by one subtree insert, with the insert relation of the AIR as the
    hypothesis.
 
-Proved in `formal/Formal/Nox/Shield.lean` and `ShieldLedger.lean`, over a
+Theorem 1 is proved in `formal/Formal/Nox/ShieldConserve.lean`:
+`eth_conserves` for an ETH transfer summed equation of six terms a side,
+`token_conserves` for the two equations of a token transfer, each from the
+equation mod the Goldilocks prime and every term below 2^61.
+`wrap_without_bound` shows the bound is needed.
+
+The rest is proved in `formal/Formal/Nox/Shield.lean` and `ShieldLedger.lean`, over a
 state machine bound to this version of `nox/vyper/src/NoxShieldPool.vy`,
 with the hashes as parameters and their injectivity as hypotheses. Its calls
 are `settle` (the deposit taken, the fee and the tip sent to the payee, the

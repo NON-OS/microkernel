@@ -58,6 +58,7 @@ import Formal.Stark.Hybrid
 import Formal.Nox.Shield
 import Formal.Nox.ShieldLedger
 import Formal.Nox.ShieldTree
+import Formal.Nox.ShieldConserve
 import Formal.Nox.Bond
 import Formal.Nox.BondLedger
 import Formal.Nox.BondCover
