@@ -63,10 +63,12 @@ impl<'a> Chunk<'a> {
 
 /// Every RECEIPT body for `bundle`, in order; none for one over RECEIPT_MAX.
 pub fn receipt_bodies(bundle: &[u8]) -> Vec<Vec<u8>> {
-    let Some(total) = u32::try_from(bundle.len()).ok().filter(|_| bundle.len() <= RECEIPT_MAX) else {
+    let Some(total) = u32::try_from(bundle.len()).ok().filter(|_| bundle.len() <= RECEIPT_MAX)
+    else {
         return Vec::new();
     };
-    let at = |i: usize| i.checked_mul(CHUNK_MAX).and_then(|n| u32::try_from(n).ok()).unwrap_or(total);
+    let at =
+        |i: usize| i.checked_mul(CHUNK_MAX).and_then(|n| u32::try_from(n).ok()).unwrap_or(total);
     let chunk = |(i, chunk)| Chunk { total, offset: at(i), chunk }.encode();
     bundle.chunks(CHUNK_MAX).enumerate().map(chunk).collect()
 }
