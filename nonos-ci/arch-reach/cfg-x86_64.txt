@@ -214,6 +214,11 @@ src/memory/paging/manager/shootdown/mod.rs 1
 src/memory/paging/manager/shootdown/report.rs 1
     timeout dump prints the unclaimed NMI counts. Elsewhere: nothing: no NMI handler counts any
 
+src/memory/phys/allocator/heap_init.rs 1
+    A bitmap whose frames the walk cannot find is refused: x86_64 runs on the loader's tables,
+    which map the heap. Elsewhere: fallback: said on serial and left unreserved, the early walk
+    not proved there
+
 src/memory/unified/init/clear_low_half.rs 2
     GAP: drop low identity map. Elsewhere: low identity map kept; kernel still runs from it
 
