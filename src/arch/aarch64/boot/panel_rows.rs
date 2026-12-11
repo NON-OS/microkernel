@@ -33,3 +33,8 @@ pub(crate) fn rows() -> Option<(u32, u32, u32)> {
     let next = if col > 0 { row.saturating_add(CELL_H) } else { row };
     Some((TOP.load(Ordering::Relaxed), next, CELL_H))
 }
+
+/// Draw no more: a stop notice now owns the foot of the panel.
+pub(crate) fn release() {
+    BASE.store(0, Ordering::Release);
+}

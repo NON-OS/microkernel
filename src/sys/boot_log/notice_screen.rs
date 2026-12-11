@@ -21,9 +21,11 @@
 //! is sure to see. No allocation, no locks, every pixel write bounds-checked.
 //!
 
-use super::draw::{fill_rect, scale};
+use super::draw::{fill_rect, scale, scroll_up};
 use super::panic_screen::draw_text;
+use super::render::{line_height, whole_rows};
 use super::screen::screen;
+use crate::kernel_core::init::framebuffer::KernelFramebuffer;
 
 const TOP: u32 = 20;
 const PITCH: u32 = 28;
@@ -45,7 +47,7 @@ pub fn show_notice(title: &[u8], lines: &[&[u8]]) {
     // with no serial in reach, the lines before the stop say why. Else the
     // band goes at the head and the rest goes blank, since a stopped boot
     // left under the loader "Starting" would say two things at once.
-    let at = if keeps_log() { fb.height - band } else { 0 };
+    let at = if keeps_log() { room(fb, band) } else { 0 };
     fill_rect(fb, 0, at, fb.width, band, BAND_COLOR);
     if at == 0 {
         fill_rect(fb, 0, band, fb.width, fb.height - band, BLANK);
@@ -70,4 +72,39 @@ fn keeps_log() -> bool {
         return true;
     }
     super::on_screen()
+}
+
+/// Make the foot of the panel free for a band `band` high: the log moves up
+/// by whole rows until its last line ends above the band, and both consoles
+/// stop drawing, so the lines that say why the boot stopped stay in sight.
+/// The row where the band starts.
+fn room(fb: &KernelFramebuffer, band: u32) -> u32 {
+    let floor = fb.height - band;
+    if let Some((top, next, unit)) = extent(fb) {
+        if next > floor && unit != 0 && next > top {
+            let shift = (next - floor).div_ceil(unit).saturating_mul(unit).min(next - top);
+            scroll_up(fb, top, shift);
+        }
+    }
+    super::disable_display();
+    #[cfg(target_arch = "aarch64")]
+    crate::arch::aarch64::boot::panel_rows::release();
+    floor
+}
+
+/// The top of the log region, the row after its last line, and the whole-row
+/// unit a move keeps lines whole by: the boot log once it is on screen, else
+/// the panel console of a NONOS loader.
+fn extent(fb: &KernelFramebuffer) -> Option<(u32, u32, u32)> {
+    use super::state::{BAND_PITCH, LOG_Y, MIN_LOG_Y};
+    use core::sync::atomic::Ordering::Relaxed;
+    if super::on_screen() {
+        let unit = whole_rows(line_height(fb), BAND_PITCH.load(Relaxed));
+        return Some((MIN_LOG_Y.load(Relaxed), LOG_Y.load(Relaxed), unit));
+    }
+    #[cfg(target_arch = "aarch64")]
+    if let Some((top, next, pitch)) = crate::arch::aarch64::boot::panel_rows::rows() {
+        return Some((top, next, pitch));
+    }
+    None
 }
