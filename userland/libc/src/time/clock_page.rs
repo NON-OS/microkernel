@@ -24,14 +24,19 @@
 use core::sync::atomic::{fence, AtomicU64, Ordering};
 
 pub const MAGIC: u64 = u64::from_le_bytes(*b"NXCLKPG\0");
-pub const VERSION: u64 = 1;
+pub const VERSION: u64 = 2;
+/// The oldest page the clock reads from: version 2 only added a word.
+pub const MIN_VERSION: u64 = 1;
 pub const W_MAGIC: usize = 0;
 pub const W_VERSION: usize = 1;
 pub const W_SEQ: usize = 2;
 pub const W_FLAGS: usize = 3;
 pub const W_HZ: usize = 4;
 pub const W_BOOT_COUNT: usize = 5;
-pub const WORDS: usize = 6;
+/// The appearance epoch (version 2): it says the look of the desktop changed,
+/// never what to; compared for difference only.
+pub const W_APPEARANCE: usize = 6;
+pub const WORDS: usize = 7;
 pub const FLAG_USER_COUNTER: u64 = 1 << 0;
 
 /// Reads before giving up on a page the kernel is writing.
@@ -58,11 +63,37 @@ pub fn read(words: &[AtomicU64], count: impl Fn() -> u64) -> Option<u64> {
         if words[W_SEQ].load(Ordering::Relaxed) != before {
             continue;
         }
-        if magic != MAGIC || version != VERSION || flags & FLAG_USER_COUNTER == 0 || hz == 0 {
+        let known = (MIN_VERSION..=VERSION).contains(&version);
+        if magic != MAGIC || !known || flags & FLAG_USER_COUNTER == 0 || hz == 0 {
             return None;
         }
         let ms = (now.saturating_sub(boot) as u128 * 1000) / hz as u128;
         return Some(u64::try_from(ms).unwrap_or(u64::MAX));
+    }
+    None
+}
+
+/// The appearance epoch, or None on a page without one (another magic, a
+/// version before 2, a write that never settles): the caller then asks the
+/// policy store on its own schedule.
+pub fn appearance(words: &[AtomicU64]) -> Option<u64> {
+    if words.len() < WORDS {
+        return None;
+    }
+    for _ in 0..TRIES {
+        let before = words[W_SEQ].load(Ordering::Acquire);
+        if before & 1 != 0 {
+            core::hint::spin_loop();
+            continue;
+        }
+        let magic = words[W_MAGIC].load(Ordering::Relaxed);
+        let version = words[W_VERSION].load(Ordering::Relaxed);
+        let epoch = words[W_APPEARANCE].load(Ordering::Relaxed);
+        fence(Ordering::Acquire);
+        if words[W_SEQ].load(Ordering::Relaxed) != before {
+            continue;
+        }
+        return (magic == MAGIC && (2..=VERSION).contains(&version)).then_some(epoch);
     }
     None
 }

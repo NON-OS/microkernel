@@ -17,4 +17,6 @@
 pub(super) const KIND_BOOL: u32 = 1;
 pub(super) const KIND_I8: u32 = 2;
 pub(super) const KIND_STR: u32 = 3;
+/// No value: the field names something that happened (`sys::policy::bump`).
+pub(super) const KIND_BUMP: u32 = 4;
 pub(super) const STR_MAX: usize = 63;

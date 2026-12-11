@@ -40,6 +40,7 @@ fn reader_and_writer_share_one_layout() {
         (r::MAGIC, r::VERSION, r::W_MAGIC, r::W_VERSION, r::W_SEQ, r::W_FLAGS, r::W_HZ, r::W_BOOT_COUNT, r::WORDS)
     );
     assert_eq!(k::FLAG_USER_COUNTER, r::FLAG_USER_COUNTER);
+    assert_eq!(k::W_APPEARANCE, r::W_APPEARANCE);
 }
 
 #[test]

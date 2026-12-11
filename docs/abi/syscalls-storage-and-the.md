@@ -92,4 +92,4 @@ See [Capabilities](capabilities.md) for the bits.
 | `KWAI` | `0x4941574B` | `MkNtfWait` | valid token | `is_valid` `src/syscall/contract/cap_table/mk.rs:53` | Take and clear the pending bits of a notification, waiting up to a timeout for a signal; the bits are written, eight bytes. |
 | `ARBT` | `0x54425241` | `AdminReboot` | PowerControl | `can_power_control` `src/syscall/contract/cap_table/admin.rs:22` | Reboot. |
 | `ASDN` | `0x4E445341` | `AdminShutdown` | PowerControl | `can_power_control` `src/syscall/contract/cap_table/admin.rs:22` | Shut down. |
-| `APPS` | `0x53505041` | `AdminPolicyPush` | PolicyPush | `can_policy_push` `src/syscall/contract/cap_table/admin.rs:23` | Push one policy field. |
+| `APPS` | `0x53505041` | `AdminPolicyPush` | PolicyPush | `can_policy_push` `src/syscall/contract/cap_table/admin.rs:23` | Push one policy field, or, as kind 4 with no value, bump the appearance of the clock page epoch (field `0x0006`). |

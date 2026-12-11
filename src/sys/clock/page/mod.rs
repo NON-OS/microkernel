@@ -15,7 +15,8 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The clock page: one read-only page every capsule maps, from which its
-//! libc reads the monotonic clock with the cycle counter and no syscall.
+//! libc reads the monotonic clock with the cycle counter and no syscall,
+//! and the appearance epoch an app follows the look of the desktop by.
 //! The kernel writes it (`place`); user code never can, and nothing on it
 //! is executable. Layout and seqlock are here; libc keeps its own reader
 //! (`userland/libc/src/time/clock_page.rs`), held to this one in
@@ -26,4 +27,4 @@ pub mod mapping;
 mod place;
 
 pub use mapping::VA;
-pub use place::{is_frame, map_into, mapped_in, refresh};
+pub use place::{bump_appearance, is_frame, map_into, mapped_in, refresh};

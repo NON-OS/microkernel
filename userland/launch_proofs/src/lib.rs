@@ -51,4 +51,6 @@ mod clock_reader;
 mod clock_scale;
 
 #[cfg(test)]
+mod clock_epoch_tests;
+#[cfg(test)]
 mod clock_tests;

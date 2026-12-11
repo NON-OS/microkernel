@@ -18,10 +18,11 @@ use core::sync::atomic::{AtomicU64, Ordering};
 
 use spin::Mutex;
 
-use super::layout::{publish, Values, FLAG_USER_COUNTER, WORDS};
+use super::layout::{self, publish, Values, FLAG_USER_COUNTER, WORDS};
 use super::mapping::{PERMS, VA};
 use crate::memory::addr::{PhysAddr, VirtAddr};
 use crate::memory::layout::DIRECTMAP_BASE;
+use crate::memory::paging::manager::{map_page_in_asid, translate_in_asid};
 
 static FRAME: AtomicU64 = AtomicU64::new(0);
 static WRITER: Mutex<()> = Mutex::new(());
@@ -35,10 +36,11 @@ fn words(frame: u64) -> &'static [AtomicU64] {
 
 #[cfg(target_arch = "x86_64")]
 fn user_counter() -> u64 {
+    use core::arch::asm;
     const CR4_TSD: u64 = 1 << 2;
     let cr4: u64;
     // SAFETY: reading CR4 has no side effect; the kernel runs at CPL 0.
-    unsafe { core::arch::asm!("mov {}, cr4", out(reg) cr4, options(nomem, nostack, preserves_flags)) };
+    unsafe { asm!("mov {}, cr4", out(reg) cr4, options(nomem, nostack, preserves_flags)) };
     if cr4 & CR4_TSD == 0 {
         FLAG_USER_COUNTER
     } else {
@@ -46,23 +48,18 @@ fn user_counter() -> u64 {
     }
 }
 
-// No user-readable counter is promised on the other architectures yet;
-// their libc reads the clock by syscall.
+// Elsewhere no user-readable counter is promised; libc reads by syscall.
 #[cfg(not(target_arch = "x86_64"))]
 fn user_counter() -> u64 {
     0
 }
 
-/*
- * Writes the page from the current state of the clock, taking its frame the
- * first time. Called after `sys::clock::init`; the values it copies are
- * set there once per boot. Without a frame there is no page, and every
- * capsule reads the clock by syscall.
- */
+/// Writes the page from the state of the clock, set once per boot by
+/// `sys::clock::init`, taking its frame the first time. Without a frame
+/// there is no page, and every capsule reads the clock by syscall.
 pub fn refresh() {
-    // The riscv64 preview has no directmap until its VM layer is ported, so
-    // the page cannot be written there. It stays absent and capsules read the
-    // clock by syscall, as they do when no frame is free.
+    // The riscv64 preview has no directmap yet, so the page stays absent
+    // there and capsules read the clock by syscall, as with no frame free.
     if cfg!(target_arch = "riscv64") {
         return;
     }
@@ -70,7 +67,7 @@ pub fn refresh() {
     let mut frame = FRAME.load(Ordering::Acquire);
     if frame == 0 {
         let Some(f) = crate::memory::frame_alloc::allocate_frame() else {
-            crate::log::log_warning!("[CLOCK] no clock page: no frame; capsules read the clock by syscall");
+            crate::log::log_warning!("[CLOCK] no frame for the clock page: read by syscall");
             return;
         };
         // SAFETY: a fresh 4 KiB frame, reached through the directmap, not yet
@@ -93,6 +90,15 @@ pub fn refresh() {
     );
 }
 
+/// One more on the appearance of the page epoch; without a page, none to move.
+pub fn bump_appearance() {
+    let _held = WRITER.lock();
+    let frame = FRAME.load(Ordering::Acquire);
+    if frame != 0 {
+        layout::bump_appearance(words(frame));
+    }
+}
+
 /// Whether `phys` is the frame of the clock page, which no address space owns.
 pub fn is_frame(phys: u64) -> bool {
     let f = FRAME.load(Ordering::Acquire);
@@ -103,17 +109,14 @@ pub fn is_frame(phys: u64) -> bool {
 /// (an ELF segment placed there): the capsule then reads by syscall.
 pub fn map_into(asid: u32) -> bool {
     let f = FRAME.load(Ordering::Acquire);
-    if f == 0 || crate::memory::paging::manager::translate_in_asid(asid, VirtAddr::new(VA)).is_some() {
+    if f == 0 || translate_in_asid(asid, VirtAddr::new(VA)).is_some() {
         return false;
     }
-    crate::memory::paging::manager::map_page_in_asid(asid, VirtAddr::new(VA), PhysAddr::new(f), PERMS).is_ok()
+    map_page_in_asid(asid, VirtAddr::new(VA), PhysAddr::new(f), PERMS).is_ok()
 }
 
 /// Whether `asid` sees the clock page at `VA`.
 pub fn mapped_in(asid: u32) -> bool {
     let f = FRAME.load(Ordering::Acquire);
-    f != 0
-        && crate::memory::paging::manager::translate_in_asid(asid, VirtAddr::new(VA))
-            .map(|p| p.as_u64() & !0xFFF)
-            == Some(f)
+    f != 0 && translate_in_asid(asid, VirtAddr::new(VA)).map(|p| p.as_u64() & !0xFFF) == Some(f)
 }

@@ -14,6 +14,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+pub mod bump;
 pub mod field_id;
 pub mod hostname;
 pub mod kernel_preempt;
