@@ -23,4 +23,5 @@ mod snp_roots;
 mod tdx_accept;
 mod tdx_fields;
 mod tdx_refuse;
+mod tdx_revoke;
 mod x509_crl;

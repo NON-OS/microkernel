@@ -24,7 +24,10 @@ pub mod pck;
 pub mod pem;
 mod policy;
 pub mod quote;
+mod revoke;
+mod sgx_ext;
 pub mod sigdata;
 
 pub use check::{check, INTEL_QE_MRSIGNER, TDX_QE_PROD_ID};
 pub use policy::{TdxPolicy, TdxRefusal, TdxRelease, TdxVerdict};
+pub use revoke::judge as revocation;

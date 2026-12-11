@@ -39,6 +39,13 @@ pub struct TdxPolicy<'a> {
     pub min_sgx_tcb: SgxTcb,
     /// The lowest ISVSVN of the quoting enclave.
     pub min_qe_svn: u16,
+    /// Intel revocation lists, DER: the SGX Root CA list and the PCK
+    /// Platform and Processor CA lists. Both links of a chain need a
+    /// current list of their issuer.
+    pub crls: &'a [&'a [u8]],
+    /// The time of the check, in seconds since 1970, from the clock of the
+    /// client.
+    pub now: u64,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -61,6 +68,8 @@ pub enum TdxRefusal {
     Body,
     CertData,
     PckChain,
+    Revocation,
+    Revoked,
     QeSignature,
     QeBinding,
     QeIdentity,
@@ -86,6 +95,8 @@ impl TdxRefusal {
             R::Body => "tdx-body",
             R::CertData => "tdx-cert-data",
             R::PckChain => "tdx-pck-chain",
+            R::Revocation => "tdx-revocation",
+            R::Revoked => "tdx-revoked",
             R::QeSignature => "tdx-qe-signature",
             R::QeBinding => "tdx-qe-binding",
             R::QeIdentity => "tdx-qe-identity",

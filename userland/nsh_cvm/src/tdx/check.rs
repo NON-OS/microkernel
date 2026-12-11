@@ -63,7 +63,7 @@ pub fn check(
         QuoteFault::Body => R::Body,
     })?;
     let sd = sigdata::parse(q.sig_data).ok_or(R::CertData)?;
-    let pck = pck::check(sd.pem).ok_or(R::PckChain)?;
+    let pck = pck::check(sd.pem, policy.crls, policy.now)?;
     let (r, s) = halves(sd.qe_sig);
     if !verify_p256(&pck.key, &Sha256::digest(sd.qe_report), &r, &s) {
         return Err(R::QeSignature);
