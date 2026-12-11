@@ -28,3 +28,4 @@ mod tests_into;
 mod tests_out;
 mod tests_spawn;
 mod tests_surface;
+mod tests_wire;

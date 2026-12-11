@@ -17,7 +17,6 @@
 //! libc surface and input types, as libc holds them.
 
 /// Mounted whole; these tests use the two structs, not its constants.
-#[allow(dead_code)]
 #[path = "../../../libc/src/surface_registry/types.rs"]
 mod types;
-pub use types::{InputEvent, SurfaceDescriptor};
+pub use types::*;

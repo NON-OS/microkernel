@@ -16,10 +16,8 @@
 //! the slice forms of libc (libc/src/slice),
 //! the broker types of libc, each file as libc holds it.
 
-#[allow(dead_code)]
 #[path = "../../../libc/src/broker/types/bar.rs"]
 mod bar;
-#[allow(dead_code)]
 #[path = "../../../libc/src/broker/types/device.rs"]
 mod device;
 #[path = "../../../libc/src/broker/types/dma.rs"]
@@ -33,7 +31,8 @@ mod mmio;
 #[path = "../../../libc/src/broker/types/pio.rs"]
 mod pio;
 
-pub use device::DeviceRecord;
+pub use bar::*;
+pub use device::*;
 pub use dma::{DmaImportOut, DmaMapOut};
 pub use framebuffer::BootFramebufferInfo;
 pub use irq::{IrqBindOut, IrqPollOut};
