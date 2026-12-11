@@ -52,7 +52,8 @@ fn a_park_keeps_the_frames_and_only_a_later_answer_unmaps() {
     // O-K11: the hold ends only after the unmap, its invalidation waited on.
     let unmap = answered.find("confine::unmap(i.pid, i.iova, i.length, true)").expect("unmap");
     let release = answered.find("release(&i.runs)").expect("the hold released");
-    assert!(unmap < release);
+    let said = answered.find("parked lend fenced; frames returned").expect("the boot log line");
+    assert!(unmap < said && said < release);
 }
 
 #[test]

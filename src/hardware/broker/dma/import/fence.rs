@@ -54,7 +54,9 @@ pub(crate) fn mark() -> u64 {
 pub(crate) fn answered(driver: u32, sent_at: u64) {
     let out = take(|at, i| i.pid == driver && fenced(at, sent_at));
     for i in &out {
-        if !crate::hardware::broker::confine::unmap(i.pid, i.iova, i.length, true) {
+        if crate::hardware::broker::confine::unmap(i.pid, i.iova, i.length, true) {
+            crate::sys::serial::println(b"[DMA] parked lend fenced; frames returned");
+        } else {
             super::drop::quarantine(&i.runs);
         }
         release(&i.runs);
