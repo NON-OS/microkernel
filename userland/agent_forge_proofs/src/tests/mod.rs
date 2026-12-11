@@ -37,6 +37,7 @@ mod score_tests;
 mod sealed_tests;
 mod spec_tests;
 mod spend_tests;
+mod split_tests;
 mod tester_tests;
 mod tide_tests;
 mod tokens_tests;

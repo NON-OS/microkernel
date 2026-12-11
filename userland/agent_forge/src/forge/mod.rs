@@ -37,6 +37,7 @@ mod schedule;
 mod setup;
 mod ship;
 mod spec;
+mod split;
 mod steps;
 mod talk;
 mod tidy;

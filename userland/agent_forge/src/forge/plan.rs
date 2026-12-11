@@ -25,6 +25,7 @@ use agent_graph::{parse, Graph, Role};
 use super::compose::compose;
 use super::config::Config;
 use super::error::ForgeError;
+use super::split::split_in_name_only;
 use super::talk::keep;
 use crate::agents::planner;
 use crate::engine::{Ask, Engine};
@@ -71,7 +72,10 @@ pub fn plan<E: Engine>(
         tokens += answer.tokens_in + answer.tokens_out;
         let text = compose(project, prompt, seals, &answer.text, cfg);
         match parse(text.as_bytes()) {
-            Ok(graph) => return Ok(Plan { graph, text, tokens, planned: true }),
+            Ok(graph) => match split_in_name_only(&graph) {
+                None => return Ok(Plan { graph, text, tokens, planned: true }),
+                Some(why) => refused = Some((answer.text, why)),
+            },
             Err(e) => {
                 let why = match text.lines().nth(e.line.wrapping_sub(1)) {
                     Some(line) => format!("{} (in the line `{line}`)", e.why),

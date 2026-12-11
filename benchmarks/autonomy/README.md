@@ -93,3 +93,6 @@ tier 4 on a build with them measures them, and is published beside bench8, not m
   did not reach their cause. 17 of 36 consecutive pairs of red reports named the same errors.
 - the only task of a plan is told it is the whole project. 35 of 36 plans were one
   task, named after a part ("the lexer module", "the compiler module").
+- (see the commit after this list) a plan whose tasks all prove the same sealed tests goes
+  back to the planner: 36-ledger was split into three tasks that each had to turn the whole
+  project green alone.
