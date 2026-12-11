@@ -46,6 +46,7 @@ mod reply;
 mod rng;
 mod server;
 mod session;
+mod session_start;
 mod setup;
 mod shell;
 mod shell_host;

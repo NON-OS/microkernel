@@ -59,7 +59,8 @@ fn nsh_front_compiles_in_no_identity_and_holds_no_secret_key() {
 #[test]
 fn nsh_front_signs_through_nsh_attest_and_reads_records_per_connection() {
     let session = include_str!("../../../capsule_nsh_front/src/session.rs");
-    let start = &session[session.find("fn start(").expect("start")..];
+    let starts = include_str!("../../../capsule_nsh_front/src/session_start.rs");
+    let start = &starts[starts.find("fn start(").expect("start")..];
     let fetch = start.find("HostBridge::fetch(attest_port)").expect("the keys from nsh.attest");
     let records = start.find("records::fetch(attest_port)?").expect("the records");
     let server =

@@ -28,19 +28,16 @@
 
 use crate::attest::AttestBridge;
 use crate::host::HostBridge;
-use crate::limits::{HANDSHAKE_MS, IDLE_S, MAX_RECORD, SESSION_MAX_MS};
+use crate::limits::SESSION_MAX_MS;
 use crate::marks::Marks;
 use crate::newcomers;
-use crate::relay_said::Fault;
-use crate::relay_said::ST_NO_TPM;
 use crate::shell::Shell;
 use crate::sock::{Net, Recv};
 use crate::turn_away::Away;
-use crate::unready::Unready;
-use crate::{clock, records, rng};
+use crate::session_start::start;
+use crate::{clock, rng};
 use nonos_libc::{mk_debug, mk_idle_ms};
-use nsh_roles::PolicyError;
-use nsh_server::{busy, turned_away, Config, RoleStore, Server};
+use nsh_server::{busy, turned_away, RoleStore, Server};
 
 /// The server, specialised to the host of this capsule.
 pub type Host = Server<AttestBridge, HostBridge, RoleStore>;
@@ -77,29 +74,6 @@ pub fn serve(
     }
     newcomers::let_go(net, &mut away);
     away.listening()
-}
-
-/// A server for one connection, or why the host cannot serve anyone now.
-fn start(attest_port: u32, marks: &mut Marks) -> Result<Host, Unready<PolicyError>> {
-    let signer = HostBridge::fetch(attest_port).map_err(|f| match f {
-        Fault::Status(ST_NO_TPM) => Unready::NoTpm,
-        _ => Unready::NoAnswer,
-    })?;
-    let held = records::fetch(attest_port)?;
-    let roles = RoleStore::new(held.table, held.anchor, marks.serial(), held.list)
-        .map_err(Unready::Table)?;
-    if !marks.admit(roles.serial(), roles.issued_ms()) {
-        return Err(Unready::Older);
-    }
-    let cfg = Config {
-        enrol: held.enrol,
-        handshake_ms: HANDSHAKE_MS,
-        idle_s: IDLE_S,
-        ckpt_every: 0,
-        max_record: MAX_RECORD,
-    };
-    let kernel = AttestBridge::new(attest_port);
-    Server::new(cfg, kernel, signer, roles, clock::now()).map_err(|_| Unready::Enrol)
 }
 
 fn run(net: &mut Net, child: u32, listener: u32, s: &mut Host, away: &mut Away) {
