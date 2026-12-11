@@ -57,7 +57,7 @@ pub fn connect(guest: &mut Guest, fd: u64, at: u64, len: u64) -> u64 {
     }
 }
 
-/// True when this descriptor is one of ours rather than a network one.
+/// True when this descriptor is a Unix socket rather than a network one.
 pub fn is_unix(guest: &Guest, fd: u64) -> bool {
     matches!(guest.fds.get(fd as usize), Some(f) if f.kind == Kind::Unix)
 }

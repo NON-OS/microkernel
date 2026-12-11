@@ -41,7 +41,7 @@ pub fn address_for(guest: &mut Guest, host: &[u8]) -> Option<[u8; 4]> {
     Some(addr)
 }
 
-/// The name an address stands for, when it is one of ours.
+/// The name an address stands for, when it is one this map handed out.
 pub fn host_for(guest: &Guest, addr: [u8; 4]) -> Option<Vec<u8>> {
     if addr[0] != BASE[0] || addr[1] & 0xC0 != BASE[1] {
         return None;

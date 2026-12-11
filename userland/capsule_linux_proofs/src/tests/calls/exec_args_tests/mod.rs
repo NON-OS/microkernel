@@ -16,8 +16,8 @@
 
 //! execve argv and envp, read out of the guest. A vector is passed whole
 //! or refused: E2BIG for one too large, as Linux answers, and EFAULT for
-//! one it cannot read. A vector past the entry ceiling used to be cut
-//! there, starting the program on arguments it was never given.
+//! one it cannot read. A vector past the entry ceiling is refused, not cut
+//! there, so no program starts on arguments it was never given.
 
 mod refused;
 mod whole;

@@ -24,7 +24,7 @@
 pub enum Took {
     /// Nothing waiting, or the receive failed: the pass ends.
     Done,
-    /// A frame shorter than an input frame: not ours to read.
+    /// A frame shorter than an input frame: not this reader to read.
     Skip,
     /// `cap` bytes or more: an input frame, once its magic and sender agree.
     Frame,

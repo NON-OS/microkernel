@@ -16,9 +16,8 @@
 
 //! A path read out of a guest answers what the getname of Linux answers: the
 //! name, EFAULT for a pointer it cannot follow, ENAMETOOLONG for a name
-//! past the ceiling, and ENOENT for an empty name a call acts on, where
-//! every refusal used to be EFAULT and an empty name was the working
-//! directory.
+//! past the ceiling, and ENOENT for an empty name a call acts on: an empty
+//! name is not the working directory, and each refusal has its own errno.
 
 mod read;
 mod refused;

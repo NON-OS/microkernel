@@ -16,10 +16,10 @@
 
 //! The connect of a guest by name on a mixnet socket never reaches net.dns.
 //!
-//! The stream of the guest goes through the mixnet, but net.sockets used to
-//! resolve the name it was handed through net.dns first, in the clear, for
-//! every socket kind, so every host a guest program reached was named to
-//! the resolver and the path. The name now travels nowhere: the mixnet
+//! The stream of the guest goes through the mixnet, and net.sockets does not
+//! resolve the name it was handed through net.dns first: that lookup goes
+//! in the clear and would name every host a guest program reaches to the
+//! resolver and the path. The name travels nowhere: the mixnet
 //! frames carry an address, not a name, so the connect is refused and the
 //! guest is told the network is unreachable. Held end to end here: the
 //! the encoder of capsule, net.sockets' own reader, and its decision.

@@ -15,7 +15,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 //! The store Open of a program made for a terminal. A run started by the
-//! store has no terminal, so such a program used to start with nothing to
+//! store has no terminal, so such a program, started there, has nothing to
 //! show it on and nothing to type into. Its box says what it is: TTY and no
 //! WAYLAND. That run asks the desktop shell to run `linux <package>` in the
 //! Terminal instead, and ends before its guest starts. The shell takes the
