@@ -23,7 +23,6 @@
 pub mod descriptor;
 mod enable_tagged;
 mod kernel_address;
-mod ported;
 mod root;
 mod tagged_invalidate;
 mod tagged_tlb;
@@ -34,7 +33,6 @@ mod write_protect;
 
 pub use enable_tagged::enable_tagged_invalidation;
 pub use kernel_address::kernel_io;
-pub use ported::require_vm_port;
 pub use root::{read_root, write_root};
 pub use tagged_invalidate::invalidate_tagged;
 pub use tagged_tlb::supports_tagged_invalidation;

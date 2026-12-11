@@ -69,8 +69,8 @@ class Judge(unittest.TestCase):
         self.assertEqual(j.judge_arch(0, "", gic, ("[GIC] v3, distributor",)), (j.PASS, []))
         status, bad = j.judge_arch(1, "cell core FAILED\n", gic, ())
         self.assertEqual((status, [c for c, _ in bad]), (j.FAIL, [j.SELFTEST]))
-        _, bad = j.judge_arch(0, "", j.PORT_STOP + "\n", ("[GIC] v3",))
-        self.assertEqual([c for c, _ in bad], [j.NOT_PORTED, j.DEVICE])
+        _, bad = j.judge_arch(0, "", "[NONOS] Core ready\n", ("[KSEC] 4/4 sections mapped as declared",))
+        self.assertEqual([c for c, _ in bad], [j.DEVICE])
 
     def test_launcher_endings(self):
         self.assertEqual(j.launcher_ending(OUTS["stopped"]), j.QEMU_EXIT)

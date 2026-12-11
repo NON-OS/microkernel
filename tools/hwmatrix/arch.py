@@ -30,7 +30,8 @@ def argv(row, kernel, serial, timeout, python="python3"):
         gic = GIC.search(row.machine)
         return [python, CHECKS["aarch64"], "--cell", "core", "--elf", kernel, "--log", serial,
                 "--deadline", str(timeout), "--gic", gic.group(1) if gic else "3"]
-    return [python, CHECKS["riscv64"], "--kernel", kernel, "--timeout", str(timeout), "--log", serial]
+    return [python, CHECKS["riscv64"], "--kernel", kernel, "--timeout", str(timeout), "--log", serial,
+            "--cpu", row.cpu]
 
 
 def checker(row):

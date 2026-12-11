@@ -28,8 +28,8 @@
 
 /// Invalidate every translation tagged with `asid`, on a part that supports it.
 ///
-/// Does nothing where the feature is absent (riscv64, with no VM layer and so
-/// no ASID, always), so a caller that skipped the capability check gets a
+/// Does nothing where the feature is absent (riscv64, which runs every
+/// address space under ASID 0 and so has none to name), so a caller that skipped the capability check gets a
 /// no-op rather than an undefined instruction; that leaves stale entries, which
 /// is why the check is the job of the caller and is documented rather than hidden.
 #[inline]

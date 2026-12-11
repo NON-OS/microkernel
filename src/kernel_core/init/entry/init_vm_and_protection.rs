@@ -24,7 +24,6 @@ use crate::memory::mmu;
 pub(super) fn init_vm_and_protection() {
     // VM/paging must be ready before any process creator runs: the process
     // tables come after this, and init is created once in `microkernel_main`.
-    crate::arch::paging::require_vm_port();
     if let Err(e) = crate::memory::unified::init_unified_vm() {
         fatal("memory: init_unified_vm failed", e);
     }
