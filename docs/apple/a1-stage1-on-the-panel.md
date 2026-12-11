@@ -56,8 +56,9 @@ The whole panel, sharp enough to read every line, with: SoC t8142; the
 RAM size, which for 24 GB is about 24,000 MiB less the region iBoot
 keeps; AIC3; 10 cores; cores started and checked in both 9, the booting
 core being the tenth; and the final line with status 0x50. Two lines
-answer what the next rows depend on: the depth of the panel (30 means 10 bits a
-channel, which the console of the kernel does not yet draw), and whether iBoot
+answer what the next rows depend on: the depth of the panel (32 is 8 bits a
+channel, 30 is 10 bits a channel; the stage hands either over and the
+the console of kernel draws both), and whether iBoot
 left an entropy seed in `/chosen` (the line reads `no random-seed in
 /chosen` if not). The M5 has no RNDR instruction, so the kernel boot
 rule needs that seed, handed over as those of the firmware, to start. Any other final
