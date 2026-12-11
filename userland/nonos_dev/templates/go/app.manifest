@@ -1,0 +1,5 @@
+# What this app needs, and what it may ask the person for at the console,
+# one capability at a time. userland/nonos_dev/src/words.rs lists every phrase.
+name: app-name
+language: go
+needs: run, keep its own files

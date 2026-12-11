@@ -1,0 +1,22 @@
+# NØNOS userland: nonos_dev
+#
+# What `nonos dev` holds an app a person builds on this machine to: its
+# manifest, which names the language of the app and, in plain words, what it
+# needs and what it may ask for, read into the capability bits of the kernel.
+# Pure and no_std, so the rules are proved about the code that runs.
+
+[package]
+name = "nonos_dev"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "AGPL-3.0"
+description = "The app manifest nonos dev reads, in plain words, as capability bits; no_std"
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+
+[package.metadata.nonos]
+test-lane = true

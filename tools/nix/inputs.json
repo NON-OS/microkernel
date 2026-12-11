@@ -422,6 +422,15 @@
   "md": [],
   "signed": []
  },
+ "toolchain/nonos-sysroot": {
+  "exclude": [],
+  "include": [
+   ".cargo",
+   "toolchain/nonos-sysroot"
+  ],
+  "md": [],
+  "signed": []
+ },
  "tools/nonos-pack": {
   "exclude": [
    "userland/admission_proofs/fuzz"
@@ -1307,6 +1316,8 @@
    "tools/nix/capsules.json",
    "userland/aarch64-nonos-user.json",
    "userland/arch_reach_proofs",
+   "userland/capsule_install/src",
+   "userland/capsule_nonos_install/src",
    "userland/riscv64-nonos-user.json",
    "userland/x86_64-nonos-user.json"
   ],
@@ -5157,14 +5168,17 @@
  "userland/capsule_terminal": {
   "exclude": [
    "userland/market_proto/fuzz",
+   "userland/nonos_dev/templates/rust",
    "userland/nonos_git/fuzz",
    "userland/toolkit/image_tests"
   ],
   "include": [
    ".cargo",
    "VERSION",
+   "abi/receipt_chain.toml",
    "nonos-bench",
    "src/hardware/broker/acpi/dgon_wire.rs",
+   "src/security/local_build/rules_admit.rs",
    "src/userspace/init/app_choice/bits.rs",
    "tools/devnet/tls/root_spki.der",
    "tools/devnet/tls/root_subject.der",
@@ -5183,6 +5197,10 @@
    "userland/launch_proto",
    "userland/libc",
    "userland/market_proto",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/Cargo.toml",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/src",
    "userland/nonos_ed25519",
    "userland/nonos_git",
    "userland/nonos_gitcred",
@@ -5205,7 +5223,11 @@
    "userland/policy_proto",
    "userland/toolkit"
   ],
-  "md": [],
+  "md": [
+   "userland/nonos_dev/templates/rust/Cargo.toml",
+   "userland/nonos_dev/templates/rust/app.manifest",
+   "userland/nonos_dev/templates/rust/src"
+  ],
   "signed": []
  },
  "userland/capsule_text_editor": {
@@ -6309,6 +6331,10 @@
    "userland/libc",
    "userland/linux_userland/keymap-us.xkb",
    "userland/market_proto",
+   "userland/nonos_dev/templates/c",
+   "userland/nonos_dev/templates/go",
+   "userland/nonos_dev/templates/python",
+   "userland/nonos_dev/templates/rust",
    "userland/nonos_ed25519",
    "userland/nonos_git",
    "userland/nonos_gitcred",
@@ -6774,7 +6800,9 @@
    "userland/policy_proto",
    "userland/toolkit"
   ],
-  "md": [],
+  "md": [
+   "userland/editor_proofs/README.md"
+  ],
   "signed": []
  },
  "userland/ehci_proofs": {
@@ -8290,6 +8318,7 @@
    "userland/nonos_blk_client/src/disks/in_use.rs",
    "userland/nonos_blk_wire/src/limits.rs",
    "userland/nonos_blk_wire/src/ops.rs",
+   "userland/nonos_dev/src/words.rs",
    "userland/tool_install/Capsule.mk",
    "userland/toolkit/Capsule.mk"
   ],
@@ -9209,6 +9238,22 @@
    "userland/nonos_hash"
   ],
   "md": [],
+  "signed": []
+ },
+ "userland/nonos_dev": {
+  "exclude": [
+   "userland/nonos_dev/templates/rust"
+  ],
+  "include": [
+   ".cargo",
+   "abi/receipt_chain.toml",
+   "src/security/local_build/rules_admit.rs",
+   "userland/nonos_dev",
+   "userland/nonos_dev/templates/rust/app.manifest"
+  ],
+  "md": [
+   "userland/nonos_dev/templates/rust/app.manifest"
+  ],
   "signed": []
  },
  "userland/nonos_devmodel": {
@@ -11561,6 +11606,7 @@
    "userland/capsule_net_sockets/src/server/handlers/connect/pending/table.rs",
    "userland/capsule_net_sockets/src/server/handlers/connect/pending/verdict.rs",
    "userland/capsule_net_sockets/src/server/handlers/ephemeral.rs",
+   "userland/capsule_net_sockets/src/server/handlers/held.rs",
    "userland/capsule_net_sockets/src/server/handlers/io.rs",
    "userland/capsule_net_sockets/src/server/handlers/listen.rs",
    "userland/capsule_net_sockets/src/server/handlers/listen_route.rs",
@@ -11569,6 +11615,7 @@
    "userland/capsule_net_sockets/src/server/handlers/mixnet_residual",
    "userland/capsule_net_sockets/src/server/handlers/passive.rs",
    "userland/capsule_net_sockets/src/server/handlers/poll.rs",
+   "userland/capsule_net_sockets/src/server/handlers/shut.rs",
    "userland/capsule_net_sockets/src/server/parse_req.rs",
    "userland/capsule_net_sockets/src/server/request.rs",
    "userland/capsule_net_sockets/src/server/respond.rs",
@@ -11891,6 +11938,10 @@
    "userland/capsule_terminal/src/term",
    "userland/inflate",
    "userland/libc",
+   "userland/nonos_dev/templates/c",
+   "userland/nonos_dev/templates/go",
+   "userland/nonos_dev/templates/python",
+   "userland/nonos_dev/templates/rust",
    "userland/nonos_git",
    "userland/nonos_shell/src/flags",
    "userland/policy_proto",
@@ -11934,6 +11985,10 @@
    "userland/capsule_text_editor/src/editor/goto_line.rs",
    "userland/capsule_text_editor/src/editor/quick_open.rs",
    "userland/libc",
+   "userland/nonos_dev/templates/c",
+   "userland/nonos_dev/templates/go",
+   "userland/nonos_dev/templates/python",
+   "userland/nonos_dev/templates/rust",
    "userland/nonos_git",
    "userland/nonos_gitcred",
    "userland/nonos_route_link/src/direct_only.rs",
@@ -12082,7 +12137,9 @@
    "userland/tide_engine_proofs",
    "userland/tide_text"
   ],
-  "md": [],
+  "md": [
+   "userland/tide_engine/MODELS.md"
+  ],
   "signed": []
  },
  "userland/tide_serve": {
@@ -12603,11 +12660,16 @@
   "exclude": [],
   "include": [
    ".cargo",
+   "userland/upstream-src/README.md",
    "userland/upstream-src/atty-0.2.14",
    "userland/upstream-src/getrandom-0.2.17",
+   "userland/upstream-src/getrandom-0.3.1",
    "userland/upstream-src/pastel"
   ],
-  "md": [],
+  "md": [
+   "userland/upstream-src/README.md",
+   "userland/upstream-src/getrandom-0.3.1/README.md"
+  ],
   "signed": []
  },
  "userland/upstream-src/sd-1.0.0": {
