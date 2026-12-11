@@ -125,6 +125,32 @@ fn no_fresh_backup_too_little_room_or_a_second_run_changes_nothing() {
     assert_eq!(twice.ran.iter().filter(|c| c.contains("resizeContainer")).count(), 1);
 }
 
+/// A record holding only the size of the store, as a run left it before the
+/// store itself was recorded with it, refuses a second shrink too.
+#[test]
+fn a_size_alone_on_record_stops_a_second_shrink() {
+    let mut mac = Recorded::m5();
+    let r = Record { store_size: Some(store(&mac).size), ..Default::default() };
+    mac.put_record(REC, render(&r));
+    let r = partition(&mut mac, 0, REC, NOW);
+    assert_eq!(r, Err(Stop::Refused(Refusal::ShrunkAlready("unrecorded".into()))));
+    assert!(!mac.ran.iter().any(|c| c.contains("resizeContainer") || c.contains("addPartition")));
+}
+
+/// A resizeContainer that stops partway leaves the store on record, from
+/// before the shrink, so uninstall can grow it back and no second run
+/// shrinks it again.
+#[test]
+fn a_stop_in_the_shrink_leaves_the_store_on_record() {
+    let mut mac = Recorded::m5();
+    mac.resize_fails = true;
+    assert!(partition(&mut mac, 0, REC, NOW).is_err());
+    assert_eq!(parse(&mac.files[REC]).unwrap().store, Some(store(&mac).uuid));
+    mac.resize_fails = false;
+    let r = partition(&mut mac, 0, REC, NOW);
+    assert_eq!(r, Err(Stop::Refused(Refusal::ShrunkAlready(store(&mac).uuid))));
+}
+
 /// A run that stopped after the shrink and before any partition recorded
 /// only the store: another run must not shrink macOS a second time.
 #[test]
@@ -140,10 +166,10 @@ fn a_store_alone_on_record_stops_a_second_shrink() {
     assert!(!mac.ran.iter().any(|c| c.contains("resizeContainer") || c.contains("addPartition")));
 }
 
-/// The record holds only the size the store of macOS had, written before the
+/// The record holds the store and the size it had, written before the
 /// shrink; nothing is made, so nothing else is on it.
 #[test]
-fn a_resize_diskutil_refuses_adds_nothing_and_records_only_the_size() {
+fn a_resize_diskutil_refuses_adds_nothing_and_records_the_store_and_size() {
     let mut mac = Recorded::m5();
     mac.resize_fails = true;
     let before = mac.parts.clone();
@@ -154,7 +180,8 @@ fn a_resize_diskutil_refuses_adds_nothing_and_records_only_the_size() {
     assert_eq!(mac.parts, before);
     assert!(!mac.ran.iter().any(|c| c.contains("addPartition")));
     let r = parse(&mac.files[REC]).unwrap();
-    assert_eq!(r, Record { store_size: Some(store(&mac).size), ..Default::default() });
+    let s = store(&mac);
+    assert_eq!(r, Record { store: Some(s.uuid), store_size: Some(s.size), ..Default::default() });
 }
 
 /// A stop after the shrink reads the group of macOS again and tells the owner
@@ -184,18 +211,17 @@ fn an_unrecorded_step_names_exactly_what_to_undo() {
         mac.logged.iter().filter_map(|l| l.strip_prefix("  diskutil ")).map(str::to_owned).collect()
     };
     let unrecorded = Err(Stop::Command("writing the install record"));
-    // The size is on record, in both copies; the line of the store is not.
+    // The store is on record, in both copies, the boot area added but not.
     let mut mac = Recorded::m5();
     mac.writes_ok = Some(2);
     assert_eq!(partition(&mut mac, 0, REC, NOW), unrecorded);
-    assert_eq!(steps(&mac), ["apfs resizeContainer disk0s2 0"]);
-    assert!(!mac.logged.iter().any(|l| l.contains("uninstall` to restore")), "{:?}", mac.logged);
-    assert!(!mac.ran.iter().any(|c| c.contains("addPartition")));
-    // The store is on record, the boot area added but not.
+    assert_eq!(steps(&mac), ["eraseVolume free free disk0s3", "apfs resizeContainer disk0s2 0"]);
+    // The boot area on record, the data area added but not.
     let mut mac = Recorded::m5();
     mac.writes_ok = Some(4);
-    assert_eq!(partition(&mut mac, 0, REC, NOW), unrecorded);
-    assert_eq!(steps(&mac), ["eraseVolume free free disk0s3", "apfs resizeContainer disk0s2 0"]);
+    assert_eq!(partition(&mut mac, 100 * GIB, REC, NOW), unrecorded);
+    let data = ["eraseVolume free free disk0s4", "eraseVolume free free disk0s3"];
+    assert_eq!(steps(&mac), [&data[..], &["apfs resizeContainer disk0s2 0"]].concat());
     // Nothing written before the shrink: nothing shrunk, nothing to undo.
     let mut mac = Recorded::m5();
     mac.fail_writes = true;

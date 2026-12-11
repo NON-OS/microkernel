@@ -26,9 +26,10 @@ pub fn partition<M: Mac>(
     local_now: u64,
 ) -> Result<(), Stop> {
     let mut record = crate::records::load(mac, record_at)?.unwrap_or_default();
-    if let Some(store) = record.store.clone() {
-        // Recorded before any partition is added: a run that stopped after
-        // the shrink leaves only this, and another would shrink macOS again.
+    if record.store.is_some() || record.store_size.is_some() {
+        // Recorded before the shrink: a run that stopped in or after it
+        // leaves this, and another would shrink macOS again.
+        let store = record.store.clone().unwrap_or_else(|| "unrecorded".into());
         mac.log(&format!(
             "macOS's container was shrunk for NONOS already (store {store}, in {record_at}): \
              run `nonos-install-mac uninstall` first, which grows it back"
@@ -62,8 +63,10 @@ pub fn partition<M: Mac>(
     let new_size = plan(&store, c.free, data, MIN_FREE)
         .ok_or(Stop::Refused(Refusal::TooLittleFree { free: c.free }))?;
     let view = default_view(mac, &cs)?;
-    // The size to come back to, on record before anything changes.
-    let next = Record { store_size: Some(store.size), ..record.clone() };
+    // The store and the size to come back to, on record before anything
+    // changes: whatever stops the run from here, uninstall can restore it.
+    let next =
+        Record { store: Some(store.uuid.clone()), store_size: Some(store.size), ..record.clone() };
     if !crate::records::save(mac, record_at, &next) {
         return Err(Stop::Command("writing the install record"));
     }
@@ -73,7 +76,8 @@ pub fn partition<M: Mac>(
         store.device, sys.container, store.size
     ));
     if !mac.run("diskutil", &["apfs", "resizeContainer", &store.device, &new_size.to_string()]).ok {
-        mac.log("resizeContainer failed: diskutil changes nothing when it fails; macOS's group is read again below");
+        mac.log("resizeContainer failed: macOS's group is read again below");
+        mac.log("run `nonos-install-mac uninstall` to clear the record and grow macOS back if it shrank");
         let after = list(mac, "after")?;
         if default_view(mac, &after)? != view {
             return Err(Stop::Refused(Refusal::DefaultChanged));

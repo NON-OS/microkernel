@@ -68,9 +68,8 @@ pub fn areas<M: Mac>(
     record: &mut Record,
 ) -> Result<Partition, Stop> {
     let erase = |p: &Partition| format!("diskutil eraseVolume free free {}", p.device);
+    // The store is on record already, from before the shrink.
     let mut undo = vec![format!("diskutil apfs resizeContainer {} 0", store.device)];
-    let next = Record { store: Some(store.uuid.clone()), ..record.clone() };
-    save(mac, record_at, record, next, &undo)?;
     let boot = add(mac, &store.device, BOOT_TYPE, BOOT_SIZE)?;
     undo.insert(0, erase(&boot));
     let next = Record { boot: Some(boot.uuid.clone()), ..record.clone() };
