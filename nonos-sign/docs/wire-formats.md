@@ -49,13 +49,16 @@ capability ceiling nothing it signs may exceed.
 | publisher_keys[] | | per key: alg u8, key_id 16, pubkey_len u16, pubkey |
 | signature trailer | | trust-anchor signatures |
 
-## Schema 3: capsule manifest
+## Schemas 3 and 4: capsule manifest
 
 One capsule binary, bound to one certificate, signed by the publisher.
+The 0.9.4 release ships schema 3. The signer now writes schema 4, which
+adds the IPC peer list after the endpoints; verifiers read both
+(`tests/wire_formats.rs`, `src/wire/capsule_manifest/body_peer_tests.rs`).
 
 | Field | Size | Notes |
 |-------|------|-------|
-| schema_version | u16 | 3 |
+| schema_version | u16 | 3 or 4 |
 | nonos_id_cert_id | 32 | BLAKE3 of the exact certificate bytes |
 | namespace_len + namespace | u8 + bytes | ≤ 96, must match a cert glob |
 | version major, minor, patch | u32 ×3 | |
@@ -65,6 +68,7 @@ One capsule binary, bound to one certificate, signed by the publisher.
 | optional_caps | u64 | requestable |
 | endpoint_count | u8 | at most 16 |
 | endpoints[] | | per endpoint: kind u8, port u32, name_len u8 + name (≤ 48) |
+| ipc_peer_count + peers[] | u8 + per peer len u8 + name | schema 4 only: at most 64 peers, each 1 to 48 bytes, none repeated; the services the capsule may send to |
 | signature trailer | | publisher signatures |
 
 `required_caps | optional_caps` must fit under the certificate
@@ -73,10 +77,16 @@ publisher was ever allowed to grant.
 
 ## The signature trailer
 
-Identical shape everywhere: a count byte, then per signature the
-algorithm id, the 16-byte key id of the signing key, a u16 signature
-length, and the signature bytes. Hybrid means both algorithms must be
-present and both must verify:
+Two shapes, both opening with a count byte:
+
+- certificate: per signature the algorithm id, a u16 signature length
+  and the signature bytes. It names no key: the trust-anchor keys are
+  those of the policy, one per algorithm.
+- manifest: per signature the algorithm id, the 16-byte key id of the
+  signing key, a u16 signature length and the signature bytes.
+
+`tests/wire_formats.rs` holds both shapes to every committed artifact.
+Hybrid means both algorithms must be present and both must verify:
 
 | Alg id | Scheme | Public key | Signature |
 |--------|--------|------------|-----------|
@@ -91,6 +101,6 @@ allocated so a strength migration is an id, not a schema change.
 A verifier requires one valid signature from each required algorithm;
 extra signatures are permitted for rotation overlap, at most 4 total.
 The key id is BLAKE3 over the algorithm byte followed by the public
-key, truncated to 16 bytes, so a trailer names its keys without
+key, truncated to 16 bytes, so a manifest trailer names its keys without
 carrying them and an identical key under two algorithms still gets
 two distinct ids.
