@@ -197,14 +197,120 @@ def rules.may_merge
   then rules.bound_green proves before now
   else ok false
 
+/-- [nonos_x_agent_rules::state::State]
+    Source: 'src/../../../../../userland/agent_graph/src/state.rs', lines 20:0-30:1
+    Visibility: public -/
+@[discriminant isize]
+inductive state.State where
+| Pending : state.State
+| Ready : state.State
+| Building : state.State
+| Testing : state.State
+| Reviewing : state.State
+| Rewound : state.State
+| Merged : state.State
+| Exhausted : state.State
+| Blocked : state.State
+
+/-- [nonos_x_agent_rules::state::{nonos_x_agent_rules::state::State}::may_move]:
+    Source: 'src/../../../../../userland/agent_graph/src/state.rs', lines 46:4-57:5
+    Visibility: public -/
+def state.State.may_move
+  (self : state.State) (to1 : state.State) : Result Bool := do
+  match self with
+  | state.State.Pending =>
+    match to1 with
+    | state.State.Pending => ok false
+    | state.State.Ready => ok true
+    | state.State.Building => ok false
+    | state.State.Testing => ok false
+    | state.State.Reviewing => ok false
+    | state.State.Rewound => ok false
+    | state.State.Merged => ok false
+    | state.State.Exhausted => ok false
+    | state.State.Blocked => ok true
+  | state.State.Ready =>
+    match to1 with
+    | state.State.Pending => ok false
+    | state.State.Ready => ok false
+    | state.State.Building => ok true
+    | state.State.Testing => ok false
+    | state.State.Reviewing => ok false
+    | state.State.Rewound => ok false
+    | state.State.Merged => ok false
+    | state.State.Exhausted => ok false
+    | state.State.Blocked => ok false
+  | state.State.Building =>
+    match to1 with
+    | state.State.Pending => ok false
+    | state.State.Ready => ok false
+    | state.State.Building => ok false
+    | state.State.Testing => ok true
+    | state.State.Reviewing => ok false
+    | state.State.Rewound => ok true
+    | state.State.Merged => ok false
+    | state.State.Exhausted => ok true
+    | state.State.Blocked => ok false
+  | state.State.Testing =>
+    match to1 with
+    | state.State.Pending => ok false
+    | state.State.Ready => ok false
+    | state.State.Building => ok false
+    | state.State.Testing => ok false
+    | state.State.Reviewing => ok true
+    | state.State.Rewound => ok true
+    | state.State.Merged => ok false
+    | state.State.Exhausted => ok true
+    | state.State.Blocked => ok false
+  | state.State.Reviewing =>
+    match to1 with
+    | state.State.Pending => ok false
+    | state.State.Ready => ok false
+    | state.State.Building => ok false
+    | state.State.Testing => ok false
+    | state.State.Reviewing => ok false
+    | state.State.Rewound => ok true
+    | state.State.Merged => ok true
+    | state.State.Exhausted => ok true
+    | state.State.Blocked => ok false
+  | state.State.Rewound =>
+    match to1 with
+    | state.State.Pending => ok false
+    | state.State.Ready => ok true
+    | state.State.Building => ok false
+    | state.State.Testing => ok false
+    | state.State.Reviewing => ok false
+    | state.State.Rewound => ok false
+    | state.State.Merged => ok false
+    | state.State.Exhausted => ok true
+    | state.State.Blocked => ok false
+  | state.State.Merged => ok false
+  | state.State.Exhausted => ok false
+  | state.State.Blocked => ok false
+
+/-- [nonos_x_agent_rules::state::{nonos_x_agent_rules::state::State}::is_final]:
+    Source: 'src/../../../../../userland/agent_graph/src/state.rs', lines 60:4-62:5
+    Visibility: public -/
+def state.State.is_final (self : state.State) : Result Bool := do
+  match self with
+  | state.State.Pending => ok false
+  | state.State.Ready => ok false
+  | state.State.Building => ok false
+  | state.State.Testing => ok false
+  | state.State.Reviewing => ok false
+  | state.State.Rewound => ok false
+  | state.State.Merged => ok true
+  | state.State.Exhausted => ok true
+  | state.State.Blocked => ok true
+
 /-- [nonos_x_agent_rules::under]:
-    Source: 'src/lib.rs', lines 12:0-14:1
+    Source: 'src/lib.rs', lines 16:0-18:1
     Visibility: public -/
 def under (path : Slice Std.U8) (folder : Slice Std.U8) : Result Bool := do
   rules.under path folder
 
 /-- [nonos_x_agent_rules::under_any]:
-    Source: 'src/lib.rs', lines 16:0-18:1
+    Source: 'src/lib.rs', lines 20:0-22:1
     Visibility: public -/
 def under_any
   (path : Slice Std.U8) (sealed : Slice (alloc.vec.Vec Std.U8)) :
@@ -213,7 +319,7 @@ def under_any
   rules.under_any path sealed
 
 /-- [nonos_x_agent_rules::write_allowed]:
-    Source: 'src/lib.rs', lines 20:0-22:1
+    Source: 'src/lib.rs', lines 24:0-26:1
     Visibility: public -/
 def write_allowed
   (box_allows : Bool) (path : Slice Std.U8)
@@ -223,7 +329,7 @@ def write_allowed
   rules.write_allowed box_allows path sealed
 
 /-- [nonos_x_agent_rules::bound_green]:
-    Source: 'src/lib.rs', lines 24:0-26:1
+    Source: 'src/lib.rs', lines 28:0-30:1
     Visibility: public -/
 def bound_green
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool) :
@@ -232,7 +338,7 @@ def bound_green
   rules.bound_green proves before now
 
 /-- [nonos_x_agent_rules::may_merge]:
-    Source: 'src/lib.rs', lines 28:0-30:1
+    Source: 'src/lib.rs', lines 32:0-34:1
     Visibility: public -/
 def may_merge
   (proves : Slice Bool) (before : Slice Bool) (now : Slice Bool)
@@ -240,5 +346,17 @@ def may_merge
   Result Bool
   := do
   rules.may_merge proves before now approved
+
+/-- [nonos_x_agent_rules::may_move]:
+    Source: 'src/lib.rs', lines 36:0-38:1
+    Visibility: public -/
+def may_move (from1 : state.State) (to1 : state.State) : Result Bool := do
+  state.State.may_move from1 to1
+
+/-- [nonos_x_agent_rules::is_final]:
+    Source: 'src/lib.rs', lines 40:0-42:1
+    Visibility: public -/
+def is_final (s : state.State) : Result Bool := do
+  state.State.is_final s
 
 end nonos_x_agent_rules

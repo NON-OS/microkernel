@@ -18,6 +18,10 @@ coder makes and before every merge.
   (`merge_allowed_only_green_and_approved`). Nothing else takes part, a
   the test of the tester included.
 
+- A task moves only as section 4 of task_graph.md lists
+  (`may_move_is_the_listed_moves`); a final state never moves, a task merges
+  only from review and builds only when ready.
+
 What these do not say: that the forge passes the right lists. It builds
 `sealed` from the seal lines of the graph and `before`/`now` from the box test
 outcomes; those steps are Rust the host tests in agent_forge_proofs cover.
@@ -257,11 +261,49 @@ theorem write_allowed_never_touches_a_sealed_path (box : Bool) (path : Slice Std
     simp_all
   · simp [hb] at h
 
+/-! ### The task state machine (task_graph.md section 4) -/
+
+open state in
+/-- The moves section 4 lists, and only those. -/
+def listedMove : State → State → Bool
+  | .Pending, .Ready | .Pending, .Blocked => true
+  | .Ready, .Building => true
+  | .Building, .Testing | .Building, .Rewound | .Building, .Exhausted => true
+  | .Testing, .Reviewing | .Testing, .Rewound | .Testing, .Exhausted => true
+  | .Reviewing, .Merged | .Reviewing, .Rewound | .Reviewing, .Exhausted => true
+  | .Rewound, .Ready | .Rewound, .Exhausted => true
+  | _, _ => false
+
+/-- The extracted rule allows exactly the moves the ABI lists. -/
+theorem may_move_is_the_listed_moves (s t : state.State) :
+    may_move s t = ok (listedMove s t) := by
+  cases s <;> cases t <;> rfl
+
+/-- A merged, exhausted or blocked task never moves again. -/
+theorem a_final_state_never_moves (s t : state.State) (h : is_final s = ok true) :
+    may_move s t = ok false := by
+  cases s <;> cases t <;> simp_all [is_final, state.State.is_final, may_move, state.State.may_move]
+
+/-- A task merges only from review: no attempt skips the sealed tests and
+    the reviewer, and nothing merges twice. -/
+theorem merged_only_from_reviewing (s : state.State) (h : may_move s .Merged = ok true) :
+    s = .Reviewing := by
+  cases s <;> simp_all [may_move, state.State.may_move]
+
+/-- An attempt starts only from a task that is ready. -/
+theorem building_only_from_ready (s : state.State) (h : may_move s .Building = ok true) :
+    s = .Ready := by
+  cases s <;> simp_all [may_move, state.State.may_move]
+
 /-! ### Axiom profile -/
 
 #print axioms NonosExtraction.AgentRules.write_allowed_never_touches_a_sealed_path
 #print axioms NonosExtraction.AgentRules.merge_allowed_only_green_and_approved
 #print axioms NonosExtraction.AgentRules.may_merge_spec
 #print axioms NonosExtraction.AgentRules.under_spec
+#print axioms NonosExtraction.AgentRules.may_move_is_the_listed_moves
+#print axioms NonosExtraction.AgentRules.a_final_state_never_moves
+#print axioms NonosExtraction.AgentRules.merged_only_from_reviewing
+#print axioms NonosExtraction.AgentRules.building_only_from_ready
 
 end NonosExtraction.AgentRules

@@ -1,6 +1,7 @@
 // NONOS Operating System (AGPL-3.0-or-later)
 //! Extraction root for `userland/agent_graph/src/rules.rs`, the rules the
-//! forge runs for every write a coder makes and every merge. The forwarding
+//! forge runs for every write a coder makes and every merge, and `state.rs`,
+//! the moves a task may make, which the replay holds every log to. The forwarding
 //! functions exist because a Charon entry point names a crate-root item; they
 //! add no logic, and the refinement proves each one is its function.
 
@@ -8,6 +9,9 @@ extern crate alloc;
 
 #[path = "../../../../../userland/agent_graph/src/rules.rs"]
 pub mod rules;
+
+#[path = "../../../../../userland/agent_graph/src/state.rs"]
+pub mod state;
 
 pub fn under(path: &[u8], folder: &[u8]) -> bool {
     rules::under(path, folder)
@@ -27,4 +31,12 @@ pub fn bound_green(proves: &[bool], before: &[bool], now: &[bool]) -> bool {
 
 pub fn may_merge(proves: &[bool], before: &[bool], now: &[bool], approved: bool) -> bool {
     rules::may_merge(proves, before, now, approved)
+}
+
+pub fn may_move(from: state::State, to: state::State) -> bool {
+    from.may_move(to)
+}
+
+pub fn is_final(s: state::State) -> bool {
+    s.is_final()
 }
