@@ -21,9 +21,12 @@
 use std::fs;
 
 use agent_forge::agents::{close, MEND, WHOLE};
+use agent_forge::forge::Built;
 use agent_graph::Unit;
 
-use crate::project::{config, run, script, BAD, GOOD};
+use super::new_tests::{made, CODE, PLAN};
+use crate::project::{config, run, script, APPROVE, BAD, GOOD};
+use crate::script::Script;
 
 /// Fails the sealed test; its report names three checks passed, one failed.
 const NEAR: &str = "FILE: src/add.sh\n```\nfor c in a b c; do echo \"ok - $c\" >&2; done\n\
@@ -46,6 +49,33 @@ fn close_is_some_checks_failed_and_most_passed() {
     assert!(!close(&told("ok - a\nok - b\nok - c\nFAIL - d\nFAIL - e\nFAIL - f\n")));
     assert!(!close(&told("ok - a\nok - b\nok - c\nFAILED t.sh\n")), "no check is named as failed");
     assert!(!close("It wrote:\nok - a\nok - b\nok - c\nFAIL - d\n"), "there is no report");
+    let ends = |with: &str| told(&format!("FAILED t.py\nE  assert 2 == 3\n===== {with} =====\n"));
+    assert!(close(&ends("1 failed, 3 passed in 0.02s")), "the counts a pytest run ends with");
+    assert!(close(&ends("2 failed, 7 passed, 1 warning in 1.40s")));
+    assert!(!close(&ends("1 failed, 2 passed in 0.02s")), "two passed is not most");
+    assert!(!close(&ends("3 failed, 9 passed in 0.02s")));
+    assert!(!close(&ends("1 failed, 5 passed, 1 error in 0.02s")), "an error is never close");
+    assert!(!close(&ends("1 failed, 3 passed in the end")), "not the line a run ends with");
+}
+
+#[test]
+fn a_python_attempt_that_came_close_is_asked_for_an_edit() {
+    let s = crate::scratch::Scratch::new("close-py");
+    let test = "from double import double\n\ndef test_two():\n    assert double(2) == 4\n\n\
+                def test_zero():\n    assert double(0) == 0\n\n\
+                def test_minus():\n    assert double(-3) == -6\n\n\
+                def test_big():\n    assert double(500) == 1000\n";
+    let spec = format!(
+        "FILE: SPEC.md\n```\ndouble(n) is 2 * n\n```\nFILE: tests/sealed/test_double.py\n```\n{test}```\n"
+    );
+    let near =
+        "FILE: src/double.py\n```\ndef double(n):\n    return 2 * n if n < 100 else n\n```\n";
+    let mut engine = Script::default().answer("planner", &spec).answer("planner", PLAN);
+    engine = engine.answer("coder", near).answer("coder", CODE).answer("reviewer", APPROVE);
+    let (built, _) = made(&mut engine, &s.path().join("double"), true);
+    assert!(matches!(built, Some(Built::Ran { ref outcome, .. }) if outcome.shipped), "{built:?}");
+    let told = &engine.shown("coder")[1];
+    assert!(told.contains("1 failed, 3 passed") && told.contains(MEND), "{told}");
 }
 
 #[test]
