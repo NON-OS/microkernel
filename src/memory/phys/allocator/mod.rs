@@ -15,6 +15,8 @@ mod alloc;
 mod api;
 mod contiguous;
 mod init;
+mod heap_init;
+mod own_frames;
 mod query;
 mod random;
 mod reserve;
@@ -22,6 +24,7 @@ mod zeroing;
 
 pub use alloc::{allocate_frame, deallocate_frame, deallocate_frame_zeroed};
 pub use api::*;
+pub use heap_init::phys_init;
 pub use contiguous::{allocate_contiguous, free_contiguous};
 pub use init::init_with_bitmap;
 pub use query::{get_zone_stats, largest_free_run, managed_range, total_memory};

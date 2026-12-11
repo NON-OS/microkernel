@@ -75,3 +75,7 @@ pub mod lapic_shape;
 /// The capability table follows the word of the process on every change.
 #[path = "class_mask_follow_tests.rs"]
 mod class_mask_follow_tests;
+
+/// The frame allocator keeps its own frames and those of the image, and inits once.
+#[path = "phys_own_frames_tests.rs"]
+mod phys_own_frames_tests;

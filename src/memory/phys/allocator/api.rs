@@ -13,7 +13,6 @@
 
 extern crate alloc;
 use super::super::bitmap;
-use super::super::constants::{bitmap_bytes_for_frames, BITS_PER_BYTE, PAGE_SIZE};
 use super::super::error::PhysAllocResult;
 use super::super::types::{AllocFlags, AllocatorState, Frame, ZoneStats};
 use super::{
@@ -42,17 +41,6 @@ pub unsafe fn phys_init_with_bitmap(
     let mut state = ALLOCATOR.lock();
     // SAFETY: the contract of this function is that of init_with_bitmap, passed on.
     unsafe { init_with_bitmap(&mut state, managed_start, managed_end, bitmap_ptr, bitmap_bytes) }
-}
-
-pub fn phys_init(managed_start: PhysAddr, managed_end: PhysAddr) -> PhysAllocResult<()> {
-    let size = ((managed_end.as_u64().saturating_sub(managed_start.as_u64())) as usize / PAGE_SIZE)
-        + BITS_PER_BYTE;
-    let bytes = bitmap_bytes_for_frames(size);
-    let mut v = alloc::vec::Vec::new();
-    v.resize(bytes, 0u8);
-    // SAFETY: the leaked vector is `bytes` bytes that nothing frees and
-    // nothing else names: the allocator for the life of the kernel.
-    unsafe { phys_init_with_bitmap(managed_start, managed_end, v.leak().as_mut_ptr(), bytes) }
 }
 
 pub fn phys_allocate_frame(flags: AllocFlags) -> Option<Frame> {

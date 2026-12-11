@@ -1,0 +1,48 @@
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+//
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU Affero General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+// GNU Affero General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+//! The frame allocator manages a span its own bitmap and the kernel image
+//! can lie in: the fallback spans and the preview arches' entries reserve
+//! no gaps, and the bitmap comes from the bootstrap heap in the image. A
+//! frame of either could be handed out, and zeroed, and then every frame
+//! read free. phys_init now finds those frames first and reserves them
+//! before anything allocates, and a second init, which forgot every frame
+//! handed out under the first, is refused.
+
+const HEAP_INIT: &str = include_str!("../../../src/memory/phys/allocator/heap_init.rs");
+const INIT: &str = include_str!("../../../src/memory/phys/allocator/init.rs");
+
+fn flat(s: &str) -> String {
+    s.split_whitespace().collect()
+}
+
+#[test]
+fn a_running_allocator_is_not_initialized_again() {
+    let init = flat(INIT);
+    let refuse = init.find("ifstate.is_initialized(){returnErr(PhysAllocError::AlreadyInitialized);}").expect("init refuses");
+    assert!(refuse < init.find("state.frame_start=").expect("before any field is set"));
+    let heap = flat(HEAP_INIT);
+    assert!(heap.contains("ifALLOCATOR.lock().is_initialized(){returnErr(PhysAllocError::AlreadyInitialized);}"));
+}
+
+#[test]
+fn its_own_frames_are_found_first_and_reserved_before_it_returns() {
+    let heap = flat(HEAP_INIT);
+    let found = heap.find("own_frames::own_frames(bitmap,bytes)").expect("found");
+    let init = heap.find("phys_init_with_bitmap(managed_start,managed_end,bitmap,bytes)?").expect("init");
+    let kept = heap.find("forframeinown{reserve_range(&mutstate,frame,frame+PAGE_SIZEasu64);}").expect("reserved");
+    assert!(found < init && init < kept && heap[kept..].contains("Ok(())"));
+    assert!(heap.contains("Noneifcfg!(target_arch=\"x86_64\")=>returnErr(PhysAllocError::InvalidBitmapPointer)"));
+}

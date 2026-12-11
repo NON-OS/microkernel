@@ -32,6 +32,7 @@ impl PhysAllocError {
             Self::FrameNotAllocated => "Frame not allocated",
             Self::RangeBeyondManaged => "Range extends beyond managed memory",
             Self::ZeroFrameCount => "Zero frame count requested",
+            Self::AlreadyInitialized => "Physical memory allocator already initialized",
         }
     }
 

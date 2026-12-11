@@ -29,6 +29,7 @@ pub enum PhysAllocError {
     FrameNotAllocated,
     RangeBeyondManaged,
     ZeroFrameCount,
+    AlreadyInitialized,
 }
 
 pub type PhysAllocResult<T> = Result<T, PhysAllocError>;

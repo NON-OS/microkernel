@@ -35,6 +35,10 @@ pub unsafe fn init_with_bitmap(
     bitmap_ptr: *mut u8,
     bitmap_bytes: usize,
 ) -> PhysAllocResult<()> {
+    // A second init would forget every frame handed out under the first.
+    if state.is_initialized() {
+        return Err(PhysAllocError::AlreadyInitialized);
+    }
     if managed_end.as_u64() <= managed_start.as_u64() {
         return Err(PhysAllocError::InvalidRange);
     }
