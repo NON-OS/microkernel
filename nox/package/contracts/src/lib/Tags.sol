@@ -17,4 +17,6 @@ library Tags {
     bytes32 internal constant VAULT = keccak256("NONOS.nox.vault.v1");
     bytes32 internal constant JURY = keccak256("NONOS.nox.jury.v1");
     bytes32 internal constant ANCHOR = keccak256("NONOS.nox.anchor.v1");
+    bytes32 internal constant PROOF_BOUNTY = keccak256("NONOS.nox.proof.bounty.v1");
+    bytes32 internal constant PROOF_COMMIT = keccak256("NONOS.nox.proof.commit.v1");
 }

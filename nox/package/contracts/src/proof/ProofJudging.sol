@@ -1,0 +1,71 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// NONOS Operating System
+// Copyright (C) 2026 NONOS Contributors
+pragma solidity 0.8.31;
+import {ProofState} from "./ProofState.sol";
+
+/// @notice Judging a proof bounty after its reveal window. A jury of five
+/// bonded machines, none of them a claimant, runs the deterministic check
+/// on every revealed proof: `lake build` against the sealed statement and
+/// check_axioms. Bit i of the verdict is claim i's proof passing. The
+/// earliest revealed claim whose bit is set wins the reward; the jurors who
+/// voted with the outcome share the fee. No passing proof, or a jury that
+/// fails, returns the reward to the poster.
+abstract contract ProofJudging is ProofState {
+    function judge(bytes32 bountyId) external nonReentrant returns (bytes32 juryId) {
+        Bounty storage b = bounties[bountyId];
+        if (b.state != State.Open) revert WrongState(b.state);
+        if (block.timestamp < b.revealEnd) revert TooEarly();
+        if (b.revealed == 0) {
+            _close(b, b.poster, b.reward + b.juryFee);
+            emit Unmet(bountyId, UNMET_NO_PROOF);
+            return bytes32(0);
+        }
+        bytes32[] memory exclude = new bytes32[](b.claims);
+        for (uint256 i; i < b.claims; ++i) {
+            exclude[i] = b.claimants[i];
+        }
+        juryId = jury.open(SUBJECT_PROOF, bountyId, exclude);
+        b.state = State.Judging;
+        bountyOfJury[juryId] = bountyId;
+        emit Judging(bountyId, juryId);
+    }
+
+    function onVerdict(bytes32 juryId, uint256 outcome, bool failed, address[] calldata winners)
+        external
+        nonReentrant
+    {
+        if (msg.sender != address(jury)) revert NotJury();
+        bytes32 bountyId = bountyOfJury[juryId];
+        if (bountyId == bytes32(0)) revert UnknownJury(juryId);
+        delete bountyOfJury[juryId];
+        Bounty storage b = bounties[bountyId];
+        if (failed) {
+            _close(b, b.poster, b.reward + b.juryFee);
+            emit Unmet(bountyId, UNMET_JURY_FAILED);
+            return;
+        }
+        _payJurors(b.juryFee, winners);
+        for (uint256 i; i < b.claims; ++i) {
+            if (b.revealed & (1 << i) != 0 && (outcome >> i) & 1 != 0) {
+                bytes32 winner = b.claimants[i];
+                _close(b, bond.ownerOf(winner), b.reward);
+                emit Won(bountyId, winner, b.proofs[i]);
+                return;
+            }
+        }
+        _close(b, b.poster, b.reward);
+        emit Unmet(bountyId, UNMET_NONE_PASSED);
+    }
+
+    function _payJurors(uint256 fee, address[] calldata winners) private {
+        held -= fee;
+        uint256 n = winners.length;
+        if (n == 0) return _credit(treasury, fee);
+        uint256 share = fee / n;
+        for (uint256 i; i < n; ++i) {
+            _credit(winners[i], share);
+        }
+        _credit(treasury, fee - share * n);
+    }
+}

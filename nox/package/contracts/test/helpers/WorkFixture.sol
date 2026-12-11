@@ -4,6 +4,7 @@
 pragma solidity 0.8.31;
 import {NoxJury} from "../../src/NoxJury.sol";
 import {NoxMachineBond} from "../../src/NoxMachineBond.sol";
+import {NoxProofBounty} from "../../src/NoxProofBounty.sol";
 import {NoxReleaseRegistry} from "../../src/NoxReleaseRegistry.sol";
 import {NoxWorkSettlement} from "../../src/NoxWorkSettlement.sol";
 import {INoxJury} from "../../src/interfaces/INoxJury.sol";
@@ -24,6 +25,7 @@ abstract contract WorkFixture is BondFixture {
     NoxWorkSettlement internal work;
     NoxJury internal jury;
     NoxReleaseRegistry internal registry;
+    NoxProofBounty internal proofs;
     mapping(bytes32 => Rig) internal rigOf;
     Rig[] internal city;
 
@@ -31,8 +33,9 @@ abstract contract WorkFixture is BondFixture {
         uint64 nonce = vm.getNonce(address(this));
         settlementAddr = vm.computeCreateAddress(address(this), nonce + 1);
         juryAddr = vm.computeCreateAddress(address(this), nonce + 2);
-        address[] memory clients = new address[](1);
+        address[] memory clients = new address[](2);
         clients[0] = vm.computeCreateAddress(address(this), nonce + 3);
+        clients[1] = vm.computeCreateAddress(address(this), nonce + 4);
         bond = new NoxMachineBond(
             nox, treasury, settlementAddr, juryAddr, clients, timelock, guardian, MIN_BOND, CAP
         );
@@ -43,6 +46,7 @@ abstract contract WorkFixture is BondFixture {
         registry = new NoxReleaseRegistry(
             nox, bond, jury, treasury, timelock, guardian, JURY_FEE, ANCHOR_STAKE
         );
+        proofs = new NoxProofBounty(nox, bond, jury, treasury, timelock, guardian, JURY_FEE);
     }
 
     function funded(address who, uint256 amount) internal returns (address) {

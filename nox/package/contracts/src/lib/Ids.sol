@@ -114,4 +114,22 @@ library Ids {
     function claim(bytes32 anchorId, bytes32 digest) internal pure returns (bytes32) {
         return keccak256(abi.encode(anchorId, digest));
     }
+
+    function proofBounty(address bounties, address poster, uint256 nonce)
+        internal
+        view
+        returns (bytes32)
+    {
+        return keccak256(abi.encode(Tags.PROOF_BOUNTY, block.chainid, bounties, poster, nonce));
+    }
+
+    /// @dev What a claimant commits before the deadline, so a proof seen
+    /// later cannot be claimed by someone else.
+    function proofCommit(bytes32 bountyId, bytes32 machineId, bytes32 proofHash, bytes32 salt)
+        internal
+        pure
+        returns (bytes32)
+    {
+        return keccak256(abi.encode(Tags.PROOF_COMMIT, bountyId, machineId, proofHash, salt));
+    }
 }
