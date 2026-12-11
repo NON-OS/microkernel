@@ -33,10 +33,11 @@ use nonos_brand_spec::logo::{HEIGHT, PATH, WIDTH};
 use nonos_brand_spec::path::Edges;
 
 /// The mark box: left, top, width and height, in pixels, in the kit ratio:
-/// 112 px tall at 1080 lines, centred across, its centre at 38% down.
+/// 420 px tall at 1080 lines, centred across, its centre at 38% down: the
+/// mark leads the screen, the zero alone about 180 px while checks run.
 pub fn place() -> (u32, u32, u32, u32) {
     let (w, h) = get_dimensions();
-    let mh = at(112);
+    let mh = at(420);
     let mw = mh * WIDTH as u32 / HEIGHT as u32;
     (w / 2 - mw / 2, h * 38 / 100 - mh / 2, mw, mh)
 }
