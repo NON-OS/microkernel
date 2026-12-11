@@ -18,7 +18,7 @@ must agree on:
 It is a `no_std` library with no capsule, service or capability word. Its one
 user is `nonos_nox_broker`, and no capsule links either crate yet. The wallet
 and NOX are described in
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
+[docs/using/wallet.md](../../docs/using/wallet.md).
 
 ## Limits
 
@@ -32,7 +32,7 @@ is served elsewhere: a use paid as it happens is a meter voucher on a
 NoxWorkSettlement channel (`nonos_nox_meter`, PAY), and a tool bought
 once is a Work sale (nox/package/contracts/spec/INSTALL-GATE.md). The meter
 holds no Ed25519 key and reads no NXL1 record. Whether to retire this
-crate is the decision of the owner; until then it is kept building and tested.
+crate is the maintainers' decision; until then it is kept building and tested.
 
 ## Tests
 

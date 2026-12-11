@@ -18,7 +18,7 @@
 //! on arm64 (128, mapped to 219), and answered EINTR, the answer of Linux when no
 //! wait is left to resume. The personality never ends a wait with
 //! ERESTART_RESTARTBLOCK, so there is never one. the runs of cargo on Linux show
-//! the call (a ripgrep trace); before this it was unserved.
+//! the call (an strace of cargo building ripgrep); before this it was unserved.
 
 const SIG: &str = include_str!("../../../../capsule_linux/src/linux/serve/table/sig.rs");
 const NR: &str = include_str!("../../../../capsule_linux/src/linux/abi/nr_sig.rs");

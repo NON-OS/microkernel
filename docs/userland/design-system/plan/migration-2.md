@@ -28,7 +28,7 @@ clean. Hover and press come with the move of each app, not as a separate pass.
 - `capsule_input_probe/src/render/mod.rs` and `setup/mod.rs`: a debug probe `FG` and `BG`.
 - The desktop shell: toasts (`toasts.rs:35-37`) and their tints (`state/notify.rs:37-39`), the
   Delete button (`delete_prompt.rs:17`), and the shadow (`panel.rs:44`).
-- Kept by the decision of the owner, and not migrated: the boot splash, the installer, the wallet and
+- Kept by the maintainers' decision, and not migrated: the boot splash, the installer, the wallet and
   the setup wizard. The Browser letter tiles and reader themes are content.
 
 ## Known bugs and weak spots
@@ -43,8 +43,7 @@ clean. Hover and press come with the move of each app, not as a separate pass.
   count comes from the width of the manifest, not those of the window; below about 762 px the selection
   the last action of band runs past the band. `header_nav::can_fwd` and `paint_toolbar` still say
   there is no forward stack, though there is one.
-- App Store: the highlight of each tab was drawn 4 pixels narrower than its click area; fixed in
-  a later change.
+- App Store: the highlight of each tab was drawn 4 pixels narrower than its click area; fixed.
 - Process Manager: the protected-process note was a disabled button with no contrast floor; it is
   a muted Label now. Clicks and hover still pass through the open help overlay to the table under
   it, and below a 560 px pane the fixed columns of the table squeeze the name column to nothing. Its
@@ -62,15 +61,15 @@ clean. Hover and press come with the move of each app, not as a separate pass.
   `toolkit/src/design/color.rs`.
 - The toolkit service `TOOLKIT_OP_THEME_GET` and `TOOLKIT_OP_THEME_APPLY`, which nothing calls.
   Removing them is a wire change.
-- `app_skeleton` `component_render`, which had no caller before this branch.
+- `app_skeleton` `component_render`, which had no caller before this migration.
 - Apps still look the toolkit service up at start and wait for it. Ending that wait changes boot
-  order, so it is the call of the owner.
+  order, so it is the maintainers' call.
 - 13 icon files under `capsule_desktop_shell/src/render/icons/` that are not in the module tree.
   Pre-existing; reported, not deleted.
 
 ## Done when
 
-- No app outside the kept list of the owner draws a widget by hand. `app-inventory.md` middle column
+- No app outside the maintainers' kept list draws a widget by hand. `app-inventory.md` middle column
   is empty.
 - Every app shows hover, press and focus where it has controls.
 - Every app on the skeleton draws at the scale of the display, and its window grows to fit.

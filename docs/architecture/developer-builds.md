@@ -44,7 +44,7 @@ that takes a file out of a ledger is that the change of the file, not a ledger t
 
 ## The compiler `nonos dev build` runs (A2.2)
 
-The order of the owner is that 0.9.4 carries Stage 2, so `nonos dev build`
+0.9.4 carries Stage 2, so `nonos dev build`
 compiles on the machine. The compiler is the pinned nightly: rustc
 and cargo 1.94.0-nightly of 2026-01-16, the build Rust publishes for
 `x86_64-unknown-linux-musl` and `aarch64-unknown-linux-musl`, run under the

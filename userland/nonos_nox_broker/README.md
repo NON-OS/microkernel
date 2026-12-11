@@ -20,7 +20,7 @@ failed attempt never burns a payment and a repeat never mints a second grant.
 It is a `no_std` library with no capsule, service or capability word, and no
 capsule links it yet: no broker capsule exists in this tree. The wallet and
 NOX are described in
-[docs/handbook/apps/wallet.md](../../docs/handbook/apps/wallet.md).
+[docs/using/wallet.md](../../docs/using/wallet.md).
 
 ## Where it stands
 
@@ -29,7 +29,7 @@ is served elsewhere: a use paid as it happens is a meter voucher on a
 NoxWorkSettlement channel (`nonos_nox_meter`, PAY), and a tool bought
 once is a Work sale (nox/package/contracts/spec/INSTALL-GATE.md). The meter
 holds no Ed25519 key and reads no NXL1 record. Whether to retire this
-crate is the decision of the owner; until then it is kept building and tested.
+crate is the maintainers' decision; until then it is kept building and tested.
 
 ## Tests
 

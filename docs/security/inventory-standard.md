@@ -120,7 +120,7 @@ Unique totals over the 109 components and their 208 in-tree crate directories: a
 
 ## Not OS functionality, and where each is wired in
 
-Listed for the decision of the owner; nothing here is removed without it. Base
+Listed for the maintainers' decision; nothing here is removed without it. Base
 551bbd3470. "Embedded" means the standard kernel (`microkernel-full-gui` +
 `nonos-server`) carries the image; "on every disk" means the store set that
 `mk/40-run.mk` (`NONOS_STORE_DEMO_ENTRIES`, "every store a NONOS disk
@@ -141,7 +141,7 @@ publisher keys in `nonos-data/trust/keys/key-manifest.json`.
 | `capsule_egui_proof`, `capsule_std_proof` | proofs that unmodified crates run | on every disk, signed | `mk/40-run.mk`, `tools/nix/store.json`; legitimate as tests, questionable on install media |
 | `capsule_proof_io` | first-user-binary proof | embedded in standard, but init spawns it only with `capsule-serial-debug`, which standard drops (`src/userspace/init/entry.rs`): shipped and never run | `src/userspace/capsule_proof_io/`, init `run_user_entry_proof` |
 | `capsule_tokio_smoke`, `capsule_input_proof`, `capsule_input_probe`, `capsule_smp_stress` | smoke and probe capsules | signed (tokio-smoke, input-*) or not; no image profile enables them | their kernel mirrors and proofs |
-| `capsule_{csview,dotenv-linter,grex,huniq,jsonxf,pastel,tokei}` | ported command-line tools | signed | judgment for the owner: they are user tools, not OS functionality, and each is a third-party crate to keep patched |
+| `capsule_{csview,dotenv-linter,grex,huniq,jsonxf,pastel,tokei}` | ported command-line tools | signed | judgment for the maintainers: they are user tools, not OS functionality, and each is a third-party crate to keep patched |
 
 ## Evidence that points at nothing
 

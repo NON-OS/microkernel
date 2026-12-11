@@ -1,10 +1,10 @@
 # The NOX build package
 
-Everything the owner needs to build, test and deploy the NOX contracts on
+Everything the deployer needs to build, test and deploy the NOX contracts on
 their own network, with nothing left to guess. Nothing in this package has
 been deployed to any network, and no transaction has been sent. Every
 contract is built and tested here on a local fork of Ethereum mainnet with
-the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
+the live NOX V3_1 token bytecode; the deployer runs the deploy scripts.
 
 | Part | Where | State |
 |---|---|---|
@@ -21,7 +21,7 @@ the live NOX V3_1 token bytecode; the owner runs the deploy scripts.
 | Gas of every call, code size margins | `contracts/spec/GAS.md`, written by `contracts/tools/gas_table.py` | EXISTS, measured |
 | Economics: why NOX, where it is held, team revenue, capture cost | `contracts/spec/ECONOMICS.md`, `contracts/tools/capture_sim.py` | EXISTS; simulation inputs labelled |
 | Governance, pause and upgrade policy | `contracts/spec/GOVERNANCE.md` | EXISTS |
-| Deploy script the owner runs, with its refusals | `contracts/script/Deploy.s.sol`, `contracts/spec/DEPLOY.md`, `contracts/tools/rehearse_deploy.sh` | EXISTS, rehearsed on a local mainnet fork; never run on a network |
+| Deploy script the deployer runs, with its refusals | `contracts/script/Deploy.s.sol`, `contracts/spec/DEPLOY.md`, `contracts/tools/rehearse_deploy.sh` | EXISTS, rehearsed on a local mainnet fork; never run on a network |
 
 `contracts/tools/check.sh` runs the whole check: dependency pins, format,
 build with warnings denied, the ABI and layout drift check, then four

@@ -10,7 +10,7 @@ gate it names stays shut.
 Jurisdictions to cover first: United States (federal and the states where
 contributors or the operating entity sit), European Union (MiCA and the
 member state of any operating entity), United Kingdom, Switzerland,
-Singapore. Others may be added later.
+Singapore. The maintainers decide whether others are added.
 
 ## Facts every answer depends on
 

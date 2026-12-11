@@ -45,12 +45,12 @@ These steps follow [Display scale](../scaling.md).
 | Step | Change |
 |---|---|
 | 17.1 | Retire `theme/chrome/`, `components/` and `design/color.rs`, each in its own commit, once nothing reads them |
-| 17.2 | The toolkit service unused theme operations, and `component_render`: a wire change, proposed to the owner first |
-| 17.3 | The start-up wait for the toolkit service: open |
+| 17.2 | The toolkit service unused theme operations, and `component_render`: a wire change, proposed to the maintainers first |
+| 17.3 | The start-up wait for the toolkit service: the maintainers decide |
 | 17.4 | Verification: every proofs crate, every touched crate `cargo check` against its baseline, `make nonos-mk-static` |
-| 17.5 | On the machine of the owner: `make nonos-mk-verify`, `nix flake check`, and the boot |
+| 17.5 | On the machine of a maintainer: `make nonos-mk-verify`, `nix flake check`, and the boot |
 
 ## Done when
 
 [Migration, round 2](migration-2.md) lists the conditions. One pull request follows, if the
-owner asks for one.
+maintainers ask for one.

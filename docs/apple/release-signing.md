@@ -10,7 +10,7 @@ order. The development path, with scratch keys, is
 
 The build host holds only public material: the release Ed25519 public key
 and the release ML-DSA-65 public key. The private release keys stay on the
-Mac where the owner signs, and only signatures leave it.
+Mac where the release signer signs, and only signatures leave it.
 
 ```mermaid
 sequenceDiagram
@@ -38,7 +38,7 @@ the bytes the root measures are the bytes the stage is handed
 (`mk/20-build.mk`, `nonos-mk-arm-esp`). The root, `kernel_attest_root.bin`,
 is public.
 
-## 2. Signing the kernel, on the owner Mac
+## 2. Signing the kernel, on the release signer Mac
 
     sign-kernel --key <release ed25519 seed> \
         --mldsa65-key <release mldsa65 seed> --mldsa65-pub <release mldsa65.pub> \
@@ -106,7 +106,7 @@ index below the floor (refused before its proof is run), a truncated carry
 and bytes past the kernel. The two fuzz targets of the tool are the ELF symbol
 reader and the read-back (`fuzz/targets.json`).
 
-## 4. Signing boot.bin, on the owner Mac
+## 4. Signing boot.bin, on the release signer Mac
 
     sign-kernel --boot-object --key <release ed25519 seed> \
         --mldsa65-key <release mldsa65 seed> --mldsa65-pub <release mldsa65.pub> \
@@ -122,7 +122,7 @@ into the kernel
 keys.** Its stage would admit kernels signed by keys that were never
 release keys, and the release signature would vouch for it.
 
-## 5. The release installer, on the owner Mac
+## 5. The release installer, on the release signer Mac
 
     cd tools/nonos-install-mac
     NONOS_TRUST_ANCHOR_PUBKEY=<release ed25519.pub> \
@@ -149,5 +149,5 @@ after, as in steps 3, 4 and 6 of [install-a1-dev.md](install-a1-dev.md).
 Every artifact that crosses from the build host to the Mac is public or
 is about to be signed. The release seeds are read only by `sign-kernel` on
 the Mac, so a build host that is compromised can produce a bad `boot.bin`
-but cannot sign it; the owner check of the SHA-256 before step 4 is
+but cannot sign it; the release signer check of the SHA-256 before step 4 is
 where a bad object is caught.

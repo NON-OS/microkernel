@@ -5,7 +5,7 @@ machine, `nonos hwreport` takes the device inventory, the selftest and the
 benchmarks, and writes a receipt the TPM of the machine signed. The published
 compatibility list is made only of these receipts. This page records how
 each part is built from what the tree already has, and names the parts that
-need the decision of the owner before they can exist.
+need the maintainers' decision before they can exist.
 
 ## Built so far
 
@@ -90,7 +90,7 @@ image carries it.
   `Direct`. No relay is pinned, so today it answers `NO_RELAY`, hwreport
   says so in words, and no approval is spent.
 
-## Open: these need the owner
+## Open: these need the maintainers
 
 1. **The person yes before a receipt leaves the machine.** Settled as a
    consent call on the trusted console path. Built in the kernel:
@@ -111,7 +111,7 @@ image carries it.
    on the screen needs a kernel-drawn line that no capsule can read back,
    which does not exist yet. The approval is the send
    path to take (`take`), those of never the caller. Built: the carrier takes it
-   (see the sending path above). Open for the owner: where receipts are
+   (see the sending path above). Open for the maintainers: where receipts are
    sent. `capsule_prove_fetch` `RELAY` is `None`, so nothing leaves.
 2. **NVMe sequential read.** A benchmark of the disk needs raw reads from
    its driver. The disk drivers serve their medium only to the kernel and
@@ -129,4 +129,4 @@ image carries it.
    Still open before it runs on a machine: hwreport is not registered as a
    Terminal tool, so it has no manifest and no declared capabilities yet;
    it needs IPC to reach the carrier and AttestRead to quote and ask. The
-   relay destination is that of the owner.
+   relay destination is the maintainers'.

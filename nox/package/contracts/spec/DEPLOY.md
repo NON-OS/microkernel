@@ -1,7 +1,7 @@
 # Deploying the NOX contracts
 
 Status: the script is BUILT and rehearsed on a local fork of mainnet. It
-has never been run against any real network; the owner runs it.
+has never been run against any real network; the deployer runs it.
 
 The five contracts are deployed by one script, `script/Deploy.s.sol`, from
 five consecutive nonces of one sender, in the only order their immutables
@@ -15,7 +15,7 @@ allow:
 | n+3 | NoxReleaseRegistry | a client of the bond and the jury |
 | n+4 | NoxProofBounty | a client of the bond and the jury |
 
-Nothing about them can be upgraded: no proxy, no owner, no `selfdestruct`
+Nothing about them can be upgraded: no proxy, no owner role, no `selfdestruct`
 (GOVERNANCE.md). A mistake is fixed by deploying again, so the script
 refuses before sending anything it can check.
 
@@ -51,7 +51,7 @@ All are environment variables; none has a default.
 
 | Variable | Meaning |
 |---|---|
-| `NOX_CHAIN_ID` | the chain the owner means to deploy on |
+| `NOX_CHAIN_ID` | the chain the deployer means to deploy on |
 | `NOX_TOKEN` | the NOX V3_1 token |
 | `NOX_SAFE` | the 3/5 Safe that proposes and executes timelock calls |
 | `NOX_TIMELOCK` | the TimelockController (step 1) |
@@ -80,9 +80,9 @@ The guarded launch of GOVERNANCE.md sets the first caps small.
 5. Through the timelock: publish the first release, accept the enrolment
    root, then follow the guarded launch.
 
-## On the network of the owner
+## On a network of the deployer choice
 
-The script deploys on any EVM chain the owner names with `NOX_CHAIN_ID`.
+The script deploys on any EVM chain the deployer names with `NOX_CHAIN_ID`.
 What that chain must have, and what happens when it does not:
 
 - **The P256VERIFY precompile** (EIP-7951, address `0x100`). Without it a

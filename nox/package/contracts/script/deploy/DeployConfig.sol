@@ -4,7 +4,7 @@
 pragma solidity 0.8.31;
 import {Vm} from "forge-std/Vm.sol";
 
-/// @notice What the owner chooses for a deployment, read from the
+/// @notice What the deployer chooses for a deployment, read from the
 /// environment (spec/DEPLOY.md lists each variable). Nothing has a default:
 /// a variable left unset stops the script before anything is sent.
 library DeployConfig {
