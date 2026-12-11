@@ -20,34 +20,28 @@ Every statement is closed without placeholders or new axioms.
    before it by one subtree insert, with the insert relation of the AIR as the
    hypothesis.
 
-Proved so far, against the previous version of the pool (af457f22, with
-`settle` and an ERC-4337 `execute`, a gas reserve and a keccak frontier),
-in `formal/Formal/Nox/Shield.lean` and `ShieldLedger.lean`, over a state
-machine bound to `nox/vyper/src/NoxShieldPool.vy`, with the
-hashes as parameters and their injectivity as hypotheses. A record runs by
-`settle` (deposit taken, fee and tip sent to the payee) or by the ERC-4337
-`execute` (no deposit, fee to the reserve, tip paid or credited), and each
-payout is either paid or credited, as `shield_reserve.vy` `pay` does:
+Proved in `formal/Formal/Nox/Shield.lean` and `ShieldLedger.lean`, over a
+state machine bound to this version of `nox/vyper/src/NoxShieldPool.vy`,
+with the hashes as parameters and their injectivity as hypotheses. Its calls
+are `settle` (the deposit taken, the fee and the tip sent to the payee, the
+payout paid or, when refused, credited, as `shield_payout.vy` `pay` does)
+and `claim`:
 
 - `exec_nodup`: no nullifier is accepted twice.
-- `paid_from_notes`: an executed record spends only unspent leaves of the
+- `paid_from_notes`: a settled record spends only unspent leaves of the
   tree, two different ones, and per asset pays out (withdrawal, fee, tip)
   at most their value plus its deposit.
 - `pool_ledger`: over every run, per asset, the pool holds exactly the
-  unspent notes, plus payouts credited but not claimed, plus for ETH the
-  gas reserve, plus `burned`; and never less than zero.
+  unspent notes, plus payouts credited but not claimed, plus `burned`; and
+  never less than zero.
 
 `burned` exists because of a design gap the model found: a dummy input
 nullifier had no path check, so a holder could name their own unspent note
 as a dummy and lose it. The domain tag of the dummy nullifier, adopted for
-the AIR, closes it; once the AIR carries it the model drops `burned`. The
-keccak frontier of the previous version is proved in `ShieldTree.lean` over
-any hash:
-`close_root`, after fewer than 2^L inserts `close` returns the root of the
-full depth-L tree over the inserted leaves padded with the zero leaf, and
-`close_full`, at capacity the last insert leaves that root at level L. The
-model is being rebound to this version, which drops the frontier, the
-reserve and `execute`.
+the AIR, closes it; once the AIR carries it the model drops `burned`.
+Theorem 4, the root ring, is not proved yet. `ShieldTree.lean` proves the
+keccak frontier of the previous version (`close_root`, `close_full`), which
+this version replaces by a proved insert per transfer.
 
 Lean does not prove that the AIR implements the relation. That is held by
 differential vectors between the Rust relation, the AIR and a Python model.

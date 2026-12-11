@@ -7,7 +7,8 @@ the terms of the GNU Affero General Public License as published by the Free
 Software Foundation, either version 3 of the License, or (at your option) any
 later version. See <https://www.gnu.org/licenses/>.
 
-The note tree of the shielded pool, nox/vyper/src/shield_tree.vy: a frontier
+The note tree of the shielded pool as the pool kept it up to v2 (shield_tree.vy,
+removed in v3, where each transfer proves its own insert): a frontier
 holding one node per level, in the style of the Ethereum deposit contract.
 `ins` is `insert` (one frontier write, carrying up through full levels) and
 `cl` is `close` (the root folded up from the frontier and the zero

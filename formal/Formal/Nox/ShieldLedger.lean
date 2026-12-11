@@ -9,7 +9,7 @@ later version. See <https://www.gnu.org/licenses/>.
 
 The ledger of the shielded pool (`Shield.lean`): per asset, what the pool holds
 equals the value of unspent notes, plus payouts credited but not claimed,
-plus for ETH the gas reserve, plus `burned`. A ghost flag per leaf records
+plus `burned`. A ghost flag per leaf records
 whether it is spent (`Synced` ties the flags to the nullifier list), and
 `burned` grows only when the key destroys of a note it: a dummy input naming
 the unspent note of the holder, or a note inserted at a position its key had
@@ -88,7 +88,7 @@ def creditOf (x : Asset) : List (Addr × Asset × Nat) → Int
 /-- **The ledger.** -/
 def Ledger (s : St) (g : G) : Prop :=
   ∀ x, s.held x = sumU x (s.leaves.zip g.flags) + creditOf x s.credits +
-    (if x = ETH then s.reserve else 0) + g.burned x
+    g.burned x
 
 /-- Input `i` names an unspent leaf its key owns. -/
 def Match (H : Hashes) (leaves : List Note) (fl : List Bool) (i : Input) : Prop :=
@@ -263,55 +263,33 @@ noncomputable def gexec (H : Hashes) (s : St) (i0 i1 : Input) (r : Record) (g : 
   let nf := newFlags H (r.nf0 :: r.nf1 :: s.spent) s.leaves.length new
   { flags := g1.flags ++ nf, burned := fun x => g1.burned x + sumS x (new.zip nf) }
 
-/-- What a path sends out in ETH for a record fee and tip. -/
-def ethOut (path : Path) (pt : Bool) (r : Record) : Int :=
-  match path with
-  | .settle => (r.fee : Int) + r.tip
-  | .account => if pt then (r.tip : Int) else 0
-
-/-- What a path adds to the gas reserve. -/
-def toReserve (path : Path) (r : Record) : Int :=
-  match path with
-  | .settle => 0
-  | .account => r.fee
-
-/-- What a path credits in ETH for a refused tip. -/
-def tipCredit (path : Path) (pt : Bool) (r : Record) : Int :=
-  match path with
-  | .settle => 0
-  | .account => if pt then 0 else r.tip
-
-theorem exec_eq {path : Path} {po pt : Bool} {payee : Addr} {s s' : St} {r : Record}
-    (h : exec path po pt payee s r = some s') :
-    Admit path s r ∧ s'.leaves = s.leaves ++ (r.outs ++ [zeroNote]) ∧
-      s'.spent = r.nf0 :: r.nf1 :: s.spent ∧ s'.reserve = s.reserve + toReserve path r ∧
+theorem exec_eq {po : Bool} {s s' : St} {r : Record} (h : exec po s r = some s') :
+    Admit s r ∧ s'.leaves = s.leaves ++ (r.outs ++ [zeroNote]) ∧
+      s'.spent = r.nf0 :: r.nf1 :: s.spent ∧
       (∀ x, s'.held x = s.held x + (if x = r.asset then (r.amountIn : Int) else 0) -
-        (if x = ETH then ethOut path pt r else 0) -
+        (if x = ETH then (r.fee : Int) + r.tip else 0) -
         (if po = true ∧ x = r.asset then (r.amountOut : Int) else 0)) ∧
       (∀ x, creditOf x s'.credits = creditOf x s.credits +
-        (if x = ETH then tipCredit path pt r else 0) +
         (if po = false ∧ x = r.asset then (r.amountOut : Int) else 0)) := by
   unfold exec at h
   split at h
   · rename_i ha
     cases h
-    refine ⟨ha, by simp, rfl, ?_, fun x => ?_, fun x => ?_⟩
-    · cases path <;> simp [toReserve]
-    · cases path <;> cases po <;> cases pt <;>
+    refine ⟨ha, by simp, rfl, fun x => ?_, fun x => ?_⟩
+    · cases po <;>
         by_cases h1 : x = r.asset <;> by_cases h2 : x = ETH <;>
-        simp [upd, ethOut, h1, h2, eq_comm (a := r.asset)] <;> (repeat' split) <;> omega
-    · cases path <;> cases po <;> cases pt <;>
-        by_cases h1 : x = r.asset <;> by_cases h2 : x = ETH <;>
-        simp [creditOf, tipCredit, h1, h2, eq_comm (a := r.asset)] <;> (repeat' split) <;>
-        first | omega | (exfalso; apply h2; apply Eq.symm; assumption)
+        simp [upd, h1, h2, eq_comm (a := r.asset)] <;> (repeat' split) <;> omega
+    · cases po <;>
+        by_cases h1 : x = r.asset <;>
+        simp [creditOf, h1, eq_comm (a := r.asset)] <;> (repeat' split) <;> omega
   · cases h
 
 /-- **Executing a record keeps the flags in step with the nullifier list.** -/
-theorem exec_synced (H : Hashes) (I : Injective H) (path : Path) (po pt : Bool) (payee : Addr)
+theorem exec_synced (H : Hashes) (I : Injective H) (po : Bool)
     (s s' : St) (g : G) (i0 i1 : Input) (r : Record) (hR : Rel H s.leaves i0 i1 r)
-    (hS : Synced H s g) (h : exec path po pt payee s r = some s') :
+    (hS : Synced H s g) (h : exec po s r = some s') :
     Synced H s' (gexec H s i0 i1 r g) := by
-  obtain ⟨_, hlv, hsp, _, _, _⟩ := exec_eq h
+  obtain ⟨_, hlv, hsp, _, _⟩ := exec_eq h
   have hl1 : (mark H s.leaves i1 (mark H s.leaves i0 g)).flags.length = s.leaves.length := by
     rw [mark_length, mark_length]; exact hS.1
   refine ⟨?_, fun p n hp => ?_⟩
@@ -383,10 +361,10 @@ theorem creditOf_cons (x : Asset) (c : Addr) (a : Asset) (v : Nat) (cs : List (A
     creditOf x ((c, a, v) :: cs) = (if a = x then (v : Int) else 0) + creditOf x cs := rfl
 
 /-- **Executing a record keeps the ledger.** -/
-theorem exec_ledger (H : Hashes) (I : Injective H) (path : Path) (po pt : Bool) (payee : Addr) (s s' : St) (g : G)
+theorem exec_ledger (H : Hashes) (I : Injective H) (po : Bool) (s s' : St) (g : G)
     (i0 i1 : Input) (r : Record) (hR : Rel H s.leaves i0 i1 r) (hS : Synced H s g)
-    (hL : Ledger s g) (h : exec path po pt payee s r = some s') : Ledger s' (gexec H s i0 i1 r g) := by
-  obtain ⟨ha, hlv, hsp, hres, hheld, hcred⟩ := exec_eq h
+    (hL : Ledger s g) (h : exec po s r = some s') : Ledger s' (gexec H s i0 i1 r g) := by
+  obtain ⟨ha, hlv, hsp, hheld, hcred⟩ := exec_eq h
   have hne : H.nf i0.nk (H.cm i0.note) i0.pos ≠ H.nf i1.nk (H.cm i1.note) i1.pos := by
     rw [← hR.nf0, ← hR.nf1]; exact ha.1
   have m0 : i0.dummy = false → Match H s.leaves g.flags i0 := fun hd =>
@@ -409,13 +387,13 @@ theorem exec_ledger (H : Hashes) (I : Injective H) (path : Path) (po pt : Bool) 
   have hLx := hL x
   simp only [gexec]
   rw [hlv, sumU_append x s.leaves _ _ _ hl1, mark_sum, mark_sum, mark_burned, mark_burned,
-    hres, hheld x, hcred x]
-  cases path <;> cases po <;> cases pt <;>
+    hheld x, hcred x]
+  cases po <;>
     by_cases ha1 : x = r.asset <;> by_cases ha2 : x = ETH <;>
     (first | have e1 := eq_false ha1 | have e1 := eq_true ha1) <;>
     (first | have e1' := eq_false (Ne.symm ha1) | have e1' := eq_true ha1.symm) <;>
     (first | have e2 := eq_false ha2 | have e2 := eq_true ha2) <;>
-    simp only [ethOut, toReserve, tipCredit, e1, e1', e2, if_true, if_false, true_and, and_true,
+    simp only [e1, e1', e2, if_true, if_false, true_and, and_true,
       false_and, and_false, Bool.false_eq_true, Bool.true_eq_false] at hv hLx k0 k1 ⊢ <;> omega
 
 /-- A recipient credited value of asset `x`. -/
@@ -451,70 +429,54 @@ theorem sumS_nonneg (x : Asset) : ∀ l : List (Note × Bool), 0 ≤ sumS x l
   | [] => by simp [sumS]
   | (n, f) :: l => by simp only [sumS]; have := sumS_nonneg x l; split <;> omega
 
-/-- The calls of the pool. A batch is its records executed in order, each with a
-    witness; the batch fails as a whole if one record fails. -/
+/-- The calls of the pool: `settle` and `claim`. -/
 inductive Op where
-  /-- One record by `settle` or by the ERC-4337 `execute`; `po` and `pt` say
-      whether the payout and the tip were accepted rather than credited. -/
-  | exec (path : Path) (po pt : Bool) (payee : Addr) (r : Record) (i0 i1 : Input)
+  /-- One transfer settled; `po` says whether its payout was accepted
+      rather than credited. -/
+  | exec (po : Bool) (r : Record) (i0 i1 : Input)
   /-- A recipient takes its credited payouts. -/
   | claim (c : Addr)
-  /-- Validation pays the EntryPoint what it is missing, from the reserve. -/
-  | prefund (g : Nat)
-  /-- The deployer seed or an EntryPoint refund returns to the reserve. -/
-  | refund (g : Nat)
 
-/-- One call. An executed record must carry a witness satisfying the
+/-- One call. A settled record must carry a witness satisfying the
     relation: that is what the soundness of the proof gives. -/
 noncomputable def step (H : Hashes) (sg : St × G) : Op → Option (St × G)
-  | .exec path po pt payee r i0 i1 =>
+  | .exec po r i0 i1 =>
     if Rel H sg.1.leaves i0 i1 r then
-      (exec path po pt payee sg.1 r).map fun s' => (s', gexec H sg.1 i0 i1 r sg.2)
+      (exec po sg.1 r).map fun s' => (s', gexec H sg.1 i0 i1 r sg.2)
     else none
   | .claim c =>
     some ({ sg.1 with held := fun x => sg.1.held x - creditTo c x sg.1.credits,
                       credits := sg.1.credits.filter fun e => e.1 ≠ c }, sg.2)
-  | .prefund g =>
-    if (g : Int) ≤ sg.1.reserve then
-      some ({ sg.1 with reserve := sg.1.reserve - g, held := upd sg.1.held ETH (-(g : Int)) }, sg.2)
-    else none
-  | .refund g =>
-    some ({ sg.1 with reserve := sg.1.reserve + g, held := upd sg.1.held ETH (g : Int) }, sg.2)
 
 noncomputable def run (H : Hashes) (sg : St × G) : List Op → Option (St × G)
   | [] => some sg
   | op :: ops => (step H sg op).bind fun sg' => run H sg' ops
 
 /-- The pool at deployment, holding nothing. -/
-def init : St × G := (⟨[], [], fun _ => 0, 0, []⟩, ⟨[], fun _ => 0⟩)
+def init : St × G := (⟨[], [], fun _ => 0, []⟩, ⟨[], fun _ => 0⟩)
 
 /-- Everything the pool keeps true. -/
 structure Good (H : Hashes) (sg : St × G) : Prop where
   synced : Synced H sg.1 sg.2
   ledger : Ledger sg.1 sg.2
   nodup : sg.1.spent.Nodup
-  reserve : 0 ≤ sg.1.reserve
   burned : ∀ x, 0 ≤ sg.2.burned x
 
 theorem step_good (H : Hashes) (I : Injective H) (sg sg' : St × G) (op : Op) (G0 : Good H sg)
     (h : step H sg op = some sg') : Good H sg' := by
   obtain ⟨s, g⟩ := sg
-  have u : ∀ (f : Asset → Int) (a : Asset) (d : Int) (y : Asset),
-      upd f a d y = f y + (if y = a then d else 0) := fun f a d y => by unfold upd; split <;> simp
   cases op with
-  | exec path po pt payee r i0 i1 =>
+  | exec po r i0 i1 =>
     simp only [step] at h
     split at h
     · rename_i hR
-      cases he : exec path po pt payee s r with
+      cases he : exec po s r with
       | none => rw [he] at h; cases h
       | some s' =>
         rw [he] at h; cases h
-        refine ⟨exec_synced H I path po pt payee s s' g i0 i1 r hR G0.synced he,
-          exec_ledger H I path po pt payee s s' g i0 i1 r hR G0.synced G0.ledger he,
-          exec_nodup he G0.nodup, ?_, fun x => ?_⟩
-        · rw [(exec_eq he).2.2.2.1]; have := G0.reserve; simp only at this
-          cases path <;> simp [toReserve] <;> omega
+        refine ⟨exec_synced H I po s s' g i0 i1 r hR G0.synced he,
+          exec_ledger H I po s s' g i0 i1 r hR G0.synced G0.ledger he,
+          exec_nodup he G0.nodup, fun x => ?_⟩
         · simp only [gexec]
           rw [mark_burned, mark_burned]
           have hb := G0.burned x
@@ -525,36 +487,20 @@ theorem step_good (H : Hashes) (I : Injective H) (sg sg' : St × G) (op : Op) (G
     · cases h
   | claim c =>
     simp only [step] at h; cases h
-    refine ⟨G0.synced, fun x => ?_, G0.nodup, G0.reserve, G0.burned⟩
+    refine ⟨G0.synced, fun x => ?_, G0.nodup, G0.burned⟩
     have := G0.ledger x
     simp only at this ⊢
     rw [creditOf_split c x s.credits] at this
     simp only [ne_eq] at this ⊢
     omega
-  | prefund g =>
-    simp only [step] at h
-    split at h
-    · rename_i hg; cases h
-      refine ⟨G0.synced, fun x => ?_, G0.nodup, by simp only at hg ⊢; omega, G0.burned⟩
-      have := G0.ledger x
-      simp only [u]
-      by_cases hx : x = ETH <;> simp only [hx, if_true, if_false] at this ⊢ <;> omega
-    · cases h
-  | refund g =>
-    simp only [step] at h; cases h
-    refine ⟨G0.synced, fun x => ?_, G0.nodup, by have := G0.reserve; simp only at this ⊢; omega,
-      G0.burned⟩
-    have := G0.ledger x
-    simp only [u]
-    by_cases hx : x = ETH <;> simp only [hx, if_true, if_false] at this ⊢ <;> omega
 
 theorem init_good (H : Hashes) : Good H init :=
   ⟨⟨rfl, fun p n h => by simp [init] at h⟩, fun x => by simp [init, sumU, creditOf],
-    List.nodup_nil, Int.le_refl _, fun _ => Int.le_refl _⟩
+    List.nodup_nil, fun _ => Int.le_refl _⟩
 
 /-- **The pool ledger over every run from deployment.** Per asset, what the
-    pool holds equals the unspent notes, plus credited payouts, plus (for
-    ETH) the gas reserve, plus value burned by its own key; no nullifier is
+    pool holds equals the unspent notes, plus credited payouts, plus value
+    burned by its own key; no nullifier is
     accepted twice; and what it holds never goes below zero. -/
 theorem pool_ledger (H : Hashes) (I : Injective H) (ops : List Op) (s : St) (g : G)
     (h : run H init ops = some (s, g)) :
@@ -574,10 +520,9 @@ theorem pool_ledger (H : Hashes) (I : Injective H) (ops : List Op) (s : St) (g :
   have hl := G1.ledger x
   have h1 := sumU_nonneg x (s.leaves.zip g.flags)
   have h2 := creditOf_nonneg x s.credits
-  have h3 := G1.reserve
   have h4 := G1.burned x
-  simp only at hl h3 h4
-  split at hl <;> omega
+  simp only at hl h4
+  omega
 
 
 end Formal.Nox.Shield
