@@ -76,6 +76,7 @@ pub fn config(a: &Args) -> Result<Config, String> {
     let models = ROLES.map(|(role, default)| a.get(role).unwrap_or(default).to_string());
     let mut cfg = Config::new(models);
     cfg.testers = a.get("testers") != Some("off");
+    cfg.tools = a.get("tools").map(|t| t.split(',').map(PathBuf::from).collect()).unwrap_or_default();
     for (flag, unit) in
         [("attempts", Unit::Attempts), ("tokens", Unit::Tokens), ("wall", Unit::Wall)]
     {

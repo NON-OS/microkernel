@@ -19,7 +19,7 @@
 //! in a box. The word of the forge that it shipped green is not taken for it.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::check::run_tests;
 use crate::jail::Boxed;
@@ -27,7 +27,11 @@ use crate::tree::Tree;
 
 /// How many of the sealed tests pass on the package in `run`, and how many
 /// there are. A run with no package passes none.
-pub fn grade(run: &Path, seals: &[(String, String)]) -> Result<(usize, usize), String> {
+pub fn grade(
+    run: &Path,
+    seals: &[(String, String)],
+    tools: &[PathBuf],
+) -> Result<(usize, usize), String> {
     let shipped = run.join("package/tree");
     if !shipped.is_dir() {
         return Ok((0, seals.len()));
@@ -43,6 +47,6 @@ pub fn grade(run: &Path, seals: &[(String, String)]) -> Result<(usize, usize), S
     fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
     let paths: Vec<String> = seals.iter().map(|(p, _)| p.clone()).collect();
     let outcomes =
-        run_tests(&Boxed { stage: &stage, worktree: &wt, writes: &[], added: None }, &paths);
+        run_tests(&Boxed { stage: &stage, worktree: &wt, writes: &[], added: None, tools }, &paths);
     Ok((outcomes.iter().filter(|o| o.passed).count(), seals.len()))
 }

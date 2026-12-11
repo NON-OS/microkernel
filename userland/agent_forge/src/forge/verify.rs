@@ -54,7 +54,10 @@ pub fn test<E: Engine>(
         .map(|s| w.sealed[s].0.clone())
         .collect();
     let since = Instant::now();
-    let sealed = run_tests(&Boxed { stage: &stage, worktree: wt, writes, added: None }, &binding);
+    let sealed = run_tests(
+        &Boxed { stage: &stage, worktree: wt, writes, added: None, tools: &w.cfg.tools },
+        &binding,
+    );
     w.spent(i, n, 0, since)?;
     let mut added = Vec::new();
     if w.cfg.testers && sealed.iter().all(|o| o.passed) {
@@ -79,7 +82,13 @@ pub fn test<E: Engine>(
                 w.dir.join("added").join(format!("{}-{n}", String::from_utf8_lossy(&task.id)));
             fs::create_dir_all(&dir)?;
             fs::write(dir.join(&name), &extra.content)?;
-            let boxed = Boxed { stage: &stage, worktree: wt, writes, added: Some(&dir) };
+            let boxed = Boxed {
+                stage: &stage,
+                worktree: wt,
+                writes,
+                added: Some(&dir),
+                tools: &w.cfg.tools,
+            };
             let since = Instant::now();
             added = run_tests(&boxed, &[format!("{ADDED}/{name}")]);
             w.spent(i, n, 0, since)?;

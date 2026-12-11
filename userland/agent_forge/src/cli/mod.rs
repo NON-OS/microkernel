@@ -31,4 +31,4 @@ pub use bench_check::bench_check;
 pub use examples::examples;
 pub use project::{read_project, seal_root_of};
 pub use replay::replay;
-pub use run::{engine, run};
+pub use run::{config, engine, run};

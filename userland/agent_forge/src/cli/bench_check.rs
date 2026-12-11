@@ -16,18 +16,18 @@
 
 //! `forge bench-check <benchmark> <scratch>`: that a benchmark is fair.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::bench::{projects, verify};
 
 /// The tests of every project pass on its
 /// reference (`<benchmark>/reference/<project>`) and fail without it.
-pub fn bench_check(suite: &Path, scratch: &Path) -> Result<String, String> {
+pub fn bench_check(suite: &Path, scratch: &Path, tools: &[PathBuf]) -> Result<String, String> {
     let mut out = String::new();
     let mut bad = 0;
     for p in projects(suite)? {
         let (with, without) =
-            verify(&p, &suite.join("reference").join(&p.name), &scratch.join(&p.name))?;
+            verify(&p, &suite.join("reference").join(&p.name), &scratch.join(&p.name), tools)?;
         if !(with && without) {
             bad += 1;
         }

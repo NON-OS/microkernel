@@ -87,7 +87,7 @@ fn one(
     let since = Instant::now();
     let order = Order { project: &p.name, prompt: &p.prompt, seals: &p.seals, approver };
     let outcome = run_project(llama, &mut HostKeyring::default(), cfg, dir, &order);
-    let (passed, sealed) = grade(dir, &p.seals)?;
+    let (passed, sealed) = grade(dir, &p.seals, &cfg.tools)?;
     let mut e = Entry {
         name: p.name.clone(),
         tier: p.tier,

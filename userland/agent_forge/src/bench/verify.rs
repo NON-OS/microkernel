@@ -19,7 +19,7 @@
 //! agents' work is tested in.
 
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use crate::check::run_tests;
 use crate::jail::Boxed;
@@ -29,7 +29,12 @@ use super::suite::BenchProject;
 
 /// Whether the tests pass with the reference laid over them, and whether
 /// they all fail without it. `scratch` is a folder the check may fill.
-pub fn verify(p: &BenchProject, reference: &Path, scratch: &Path) -> Result<(bool, bool), String> {
+pub fn verify(
+    p: &BenchProject,
+    reference: &Path,
+    scratch: &Path,
+    tools: &[PathBuf],
+) -> Result<(bool, bool), String> {
     let mut tree = Tree::read(reference).map_err(|e| format!("{}: {e}", reference.display()))?;
     let mut bare = Tree::default();
     for (path, text) in &p.seals {
@@ -43,7 +48,7 @@ pub fn verify(p: &BenchProject, reference: &Path, scratch: &Path) -> Result<(boo
         let _ = fs::remove_dir_all(scratch.join(name));
         t.write(&wt).map_err(|e| e.to_string())?;
         fs::create_dir_all(&stage).map_err(|e| e.to_string())?;
-        let b = Boxed { stage: &stage, worktree: &wt, writes: &[], added: None };
+        let b = Boxed { stage: &stage, worktree: &wt, writes: &[], added: None, tools };
         Ok(run_tests(&b, &paths).iter().map(|o| o.passed).collect())
     };
     let with = run(&tree, "reference")?;

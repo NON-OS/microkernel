@@ -18,7 +18,8 @@
 //! namespaces (`unshare`, as any user), and a new root built on an empty
 //! staging folder holding the program folders of only the system, read-only, a
 //! fresh /tmp, and the worktree at /tmp/wt, read-only but for each of the
-//! the folders of the task bound back writable over it. Nothing else of the machine,
+//! the folders of the task bound back writable over it, and any toolchain the run
+//! names, read-only at its own path. Nothing else of the machine,
 //! no home and no other worktree, is in the box. Its network is its own
 //! loopback, brought up (SIOCSIFFLAGS, through the python3 of the system where
 //! there is one) so a server and its client can meet in the box. When the program ends or
@@ -26,7 +27,7 @@
 //! ends with it.
 
 use std::io;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
@@ -42,6 +43,9 @@ pub struct Boxed<'a> {
     pub writes: &'a [String],
     /// Tests to run that are not part of the tree, seen read-only at /tmp/added.
     pub added: Option<&'a Path>,
+    /// Toolchains the programs of the box may run, each seen read-only at its own
+    /// path: a compiler kept in a home folder, say, that the box otherwise hides.
+    pub tools: &'a [PathBuf],
 }
 
 #[derive(Debug)]
@@ -72,6 +76,13 @@ done
 mkdir -p "$root/dev" "$root/proc" "$root/tmp/wt" "$root/tmp/added"
 mount -n --rbind /dev "$root/dev"
 mount -n -t proc proc "$root/proc"
+while [ "$1" != "--" ]; do
+  mkdir -p "$root$1"
+  mount -n --rbind "$1" "$root$1"
+  mount -n -o remount,ro,bind "$root$1"
+  shift
+done
+shift
 if command -v python3 >/dev/null 2>&1; then
   python3 -c 'import fcntl, socket, struct
 s = socket.socket()
@@ -112,6 +123,8 @@ pub fn run(b: &Boxed, argv: &[&str], limit: Duration) -> io::Result<Ran> {
         .arg(b.stage)
         .arg(b.worktree)
         .arg(added)
+        .args(b.tools)
+        .arg("--")
         .args(b.writes)
         .arg("--")
         .args(argv)

@@ -26,7 +26,7 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use agent_forge::cli::{
-    bench, bench_check, examples, read_project, replay, run, seal_root_of, Args,
+    bench, bench_check, config, examples, read_project, replay, run, seal_root_of, Args,
 };
 use agent_graph::hash::hex;
 
@@ -45,7 +45,7 @@ fn main() -> ExitCode {
             println!("tasks {} merged {} shipped {}", o.tasks, o.merged, o.shipped);
         }),
         ["bench", suite, runs] => bench(&args, Path::new(suite), Path::new(runs)).map(|s| print!("{s}")),
-        ["bench-check", suite, scratch] => bench_check(Path::new(suite), Path::new(scratch)).map(|s| print!("{s}")),
+        ["bench-check", suite, scratch] => config(&args).and_then(|c| bench_check(Path::new(suite), Path::new(scratch), &c.tools)).map(|s| print!("{s}")),
         ["examples", runs, out] => examples(Path::new(runs), Path::new(out)).map(|s| print!("{s}")),
         ["replay", dir] => {
             replay(Path::new(dir), args.get("events") == Some("on")).map(|s| print!("{s}"))

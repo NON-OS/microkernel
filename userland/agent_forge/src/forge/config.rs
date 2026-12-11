@@ -16,6 +16,8 @@
 
 //! What a run is given beyond its prompt and tests.
 
+use std::path::PathBuf;
+
 use agent_graph::{Allowance, Unit};
 
 #[derive(Clone, Debug)]
@@ -34,6 +36,8 @@ pub struct Config {
     /// Who the owner allows every agent to pay, each up to its task NOX
     /// limit; none, and no agent may pay at all.
     pub pay: Vec<[u8; 20]>,
+    /// Toolchains the boxes may run, each bound read-only at its own path.
+    pub tools: Vec<PathBuf>,
 }
 
 impl Config {
@@ -50,6 +54,7 @@ impl Config {
             plans: 3,
             seed: 1,
             pay: Vec::new(),
+            tools: Vec::new(),
         }
     }
 }
