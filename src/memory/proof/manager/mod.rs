@@ -21,6 +21,7 @@ mod capsule;
 mod hash;
 mod helpers;
 mod proof;
+mod proof_ring;
 mod state;
 mod verify;
 

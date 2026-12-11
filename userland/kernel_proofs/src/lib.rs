@@ -41,6 +41,8 @@ mod mapping_records_tests;
 #[cfg(test)]
 mod mmio_va;
 #[cfg(test)]
+mod proof_ring;
+#[cfg(test)]
 mod rtc_time;
 #[cfg(test)]
 mod switch_refs_tests;

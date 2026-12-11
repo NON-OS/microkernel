@@ -36,7 +36,9 @@ impl ProofSystem {
 
         let hash = blake3_hash(&proof_data);
         let proof = MemoryProof { tag, start_addr: addr, size, hash, timestamp, nonce };
-        self.proofs.write().insert(proof_id, proof);
+        let mut proofs = self.proofs.write();
+        proofs.insert(proof_id, proof);
+        super::proof_ring::keep_newest(&mut proofs, super::proof_ring::PROOFS_MAX);
         proof_id
     }
 
