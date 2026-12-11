@@ -218,53 +218,112 @@ def refs(path):
     return text, out
 
 
+def impl_only(path):
+    """The types the inherent impl blocks of a module are for and the methods they
+    define, when those blocks are all it defines at its top level (besides
+    `use`); otherwise two empty sets. A trait impl is left out: a type
+    methods are what the closure misses, and a trait impl would bring the
+    the dependencies of trait."""
+    text = strip_off_cfg(re.sub(r'//[^\n]*', '', path.read_text(errors='replace')))
+    top = [l for l in text.split('\n') if l and not l[0].isspace() and not l.startswith(('}', '#'))]
+    names = set()
+    for l in top:
+        if l.startswith('use ') or l.startswith('pub use '):
+            continue
+        if re.match(r'impl\b.*\bfor\b', l):
+            return set(), set()
+        m = re.match(r'impl(?:<[^>]*>)?\s+(\w+)', l)
+        if not m:
+            return set(), set()
+        names.add(m.group(1))
+    fns = set(re.findall(r'\bfn\s+(\w+)', text))
+    return names, fns
+
+
 def closure(target, max_files):
     nodes = {}                      # comps -> 'file' | 'dir'
     todo = [target]
     seen = set()
     why = {target: None}
-    while todo:
-        f = todo.pop()
-        if f in seen:
-            continue
-        seen.add(f)
-        if len(seen) > max_files:
-            return None, 'closure over %d files' % max_files
-        text, rs = refs(f)
-        # `mod ring;` then `use ring::...` names a local module, not the crate
-        ext = set(EXTERNAL.findall(text)) - set(re.findall(r'\bmod\s+(\w+)\s*;', text))
-        DEPS.update(ext & set(SUPPORTED))
-        if (ext - set(SUPPORTED)) or len(seen) > max_files:
-            if os.environ.get('CLOSURE_TRACE'):
-                g = f
-                while g is not None:
-                    print('   <-', g.relative_to(ROOT), why[g][1] if why.get(g) else '')
-                    g = why[g][0] if why.get(g) else None
+    def drain():
+        while todo:
+            f = todo.pop()
+            if f in seen:
+                continue
+            seen.add(f)
             if len(seen) > max_files:
-                return None, 'closure over %d files' % max_files
-            return None, 'external crate %s in %s' % (sorted(ext - set(SUPPORTED)), f.relative_to(ROOT))
-        for r in rs:
-            hit = resolve(list(r))
-            if not hit:
-                continue
-            kind, comps = hit
-            if any(comps[:i] in nodes and nodes[comps[:i]] == 'dir' for i in range(1, len(comps))):
-                continue
-            if nodes.get(comps) == 'dir':
-                continue
-            if kind == 'file' and SRC.joinpath(*comps).is_dir():
-                comps = comps[:-1]
-                kind = 'dir'
-                if not comps or not (SRC.joinpath(*comps) / 'mod.rs').is_file():
-                    return None, 'module file with children and no parent mod.rs'
+                return 'closure over %d files' % max_files
+            text, rs = refs(f)
+            # `mod ring;` then `use ring::...` names a local module, not the crate
+            ext = set(EXTERNAL.findall(text)) - set(re.findall(r'\bmod\s+(\w+)\s*;', text))
+            DEPS.update(ext & set(SUPPORTED))
+            if (ext - set(SUPPORTED)) or len(seen) > max_files:
+                if os.environ.get('CLOSURE_TRACE'):
+                    g = f
+                    while g is not None:
+                        print('   <-', g.relative_to(ROOT), why[g][1] if why.get(g) else '')
+                        g = why[g][0] if why.get(g) else None
+                if len(seen) > max_files:
+                    return 'closure over %d files' % max_files
+                return 'external crate %s in %s' % (sorted(ext - set(SUPPORTED)), f.relative_to(ROOT))
+            for r in rs:
+                hit = resolve(list(r))
+                if not hit:
+                    continue
+                kind, comps = hit
+                if any(comps[:i] in nodes and nodes[comps[:i]] == 'dir' for i in range(1, len(comps))):
+                    continue
                 if nodes.get(comps) == 'dir':
                     continue
-            nodes[comps] = kind
-            if kind == 'file':
-                g = SRC.joinpath(*comps).with_suffix('.rs'); why.setdefault(g, (f, '::'.join(r))); todo.append(g)
-            else:
-                for g in compiled_files(SRC.joinpath(*comps) / 'mod.rs'):
-                    why.setdefault(g, (f, '::'.join(r) + ' [dir]')); todo.append(g)
+                if kind == 'file' and SRC.joinpath(*comps).is_dir():
+                    comps = comps[:-1]
+                    kind = 'dir'
+                    if not comps or not (SRC.joinpath(*comps) / 'mod.rs').is_file():
+                        return 'module file with children and no parent mod.rs'
+                    if nodes.get(comps) == 'dir':
+                        continue
+                nodes[comps] = kind
+                if kind == 'file':
+                    g = SRC.joinpath(*comps).with_suffix('.rs'); why.setdefault(g, (f, '::'.join(r))); todo.append(g)
+                else:
+                    for g in compiled_files(SRC.joinpath(*comps) / 'mod.rs'):
+                        why.setdefault(g, (f, '::'.join(r) + ' [dir]')); todo.append(g)
+        return None
+
+    while True:
+        err = drain()
+        if err:
+            return None, err
+        # A module holding only inherent impl blocks is named by no path, so
+        # the walk above never reaches it; a type in the closure whose methods
+        # live there would have none. Add every such sibling of a file already
+        # in the closure whose impl blocks are for a type the closure defines
+        # and one of whose methods the closure calls, and walk again until
+        # nothing new joins.
+        defined, text = set(), ''
+        for f in seen:
+            t = re.sub(r'//[^\n]*', '', f.read_text(errors='replace'))
+            defined |= set(re.findall(r'\b(?:struct|enum|union)\s+(\w+)', t))
+            text += t
+        added = False
+        for f in sorted(seen):
+            modrs = f.parent / 'mod.rs'
+            if not modrs.is_file():
+                continue
+            for g in compiled_files(modrs):
+                if g in seen or g in todo or g.parent != f.parent or g.name == 'mod.rs':
+                    continue
+                names, fns = impl_only(g)
+                called = any(re.search(r'(?:\.|::)%s\s*\(' % re.escape(n), text) for n in fns)
+                if names & defined and called:
+                    comps = tuple(module_of(g))
+                    if not any(comps[:i] in nodes and nodes[comps[:i]] == 'dir' for i in range(1, len(comps))):
+                        nodes[comps] = 'file'
+                    why.setdefault(g, (f, 'impl-only sibling'))
+                    todo.append(g)
+                    added = True
+        if not added:
+            break
     tcomps = tuple(module_of(target))
     if not any(tcomps[:i] in nodes and nodes[tcomps[:i]] == 'dir' for i in range(1, len(tcomps) + 1)):
         nodes[tcomps] = 'file'
