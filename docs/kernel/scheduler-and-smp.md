@@ -125,6 +125,7 @@ To stop the machine for a panic, `send_panic_ipi` sends every other CPU an NMI, 
 - There is no CPU affinity for processes. Any CPU may run any ready process that no other CPU holds.
 - There is no aging. A busy process gives way at each switch, since the pick skips it, but a band that keeps more processes ready than there are CPUs starves the bands below it.
 - The tick preempts only user code. A process looping inside the kernel without yielding keeps its CPU.
+- A woken `Normal` process does not preempt: only a woken `High` or `RealTime` one does (`band_wake.rs`). On one CPU, a `Normal` IPC server that shares the CPU with a thread that never blocks waits out the slice of that thread on each hop, so 100 ms per hop is the latency bound; measured, a round trip took about 50 ms on average and about 300 ms at most behind a spinning thread (NKA-2026-165). A capsule whose replies must be prompt goes in the `High` list in `priority.rs`; a shorter slice or a slice bound for a woken server is a scheduling decision not taken.
 - A CPU is started once, at boot. Nothing starts it again after it halts.
 - Secondary CPU stacks are mapped back to back by `allocate`, with no guard page between them (`src/smp/init/stack.rs:22-32`).
 
