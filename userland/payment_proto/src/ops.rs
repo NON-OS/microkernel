@@ -53,3 +53,6 @@ pub const OP_LISTING_CAP: u16 = 20;
 /// app.store: whether the channel of a voucher listing takes one more install,
 /// one byte the meter decides from the price of the listing (funded.rs).
 pub const OP_FUNDED: u16 = 21;
+/// Wallet: buy a paid install on NoxWorkSettlement with the meter key
+/// (buy.rs).
+pub const OP_BUY: u16 = 22;
